@@ -534,7 +534,10 @@ describe('2. All 19 Word Sounds Adapters UI & Accessibility Refinements', () => 
       tiles: [{ text: 'dog', image: 'i1' }, { text: 'cat', image: 'i2' }, { text: 'sun', image: 'i3' }],
     });
     expect(mSm.root.querySelector('ol.slots')).toBeTruthy();
-    expect(mSm.root.querySelector('[data-sm-arrow]').textContent).toBe('→');
+    const smArrow = mSm.root.querySelector('[data-sm-arrow]');
+    expect(smArrow.textContent).toBe('→');
+    expect(smArrow.closest('li').querySelector('button.slot')).toBeTruthy();
+    expect(mSm.root.querySelectorAll('ol.slots > li').length).toBe(2);
     expect(mSm.root.querySelector('[data-sm-clear]')).toBeTruthy();
     const smTiles = [...mSm.root.querySelectorAll('ul.choices button')];
     expect(smTiles[0].getAttribute('style')).not.toContain('background:#fff');
@@ -792,5 +795,13 @@ describe('4. Mobile audio focus & scroll-bounce stability (Blend these sounds)',
     chooses[wrongIdx].click();
     expect(retryFocusOpts.length).toBeGreaterThan(0);
     expect(retryFocusOpts[0]).toEqual({ preventScroll: true });
+
+    // 6. Slow-speed bar button stays LTR in RTL layouts, and enlarged phone titles wrap cleanly
+    const slowBtn = t.d.querySelector('[data-bar-audio-speed="0.75"]');
+    expect(slowBtn).toBeTruthy();
+    expect(slowBtn.getAttribute('dir')).toBe('ltr');
+    const styleText = [...t.d.querySelectorAll('style')].map((s) => s.textContent).join('\n');
+    expect(styleText).toContain('direction:ltr;unicode-bidi:isolate');
+    expect(styleText).toContain(':root:is([data-lt-size="2"],[data-lt-size="3"]) [data-step] h1{white-space:normal;overflow:visible;text-overflow:clip}');
   });
 });

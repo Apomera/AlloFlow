@@ -1184,4 +1184,18 @@ describe('Pick a place without changing the lesson', () => {
     win.dispatchEvent(new win.CustomEvent('alloflow:udl-change'));
     expect(a.get('[data-st-udl="readAloud"]').disabled).toBe(false);
   });
+
+  it('keeps English story punctuation attached via unicode-bidi:plaintext in standalone CSS', () => {
+    const html = trail.buildStandaloneStoryTrailHtml(lesson);
+    const css = (html.match(/<style>([\s\S]*?)<\/style>/) || [])[1] || '';
+    expect(css).toContain('.st-practice-instruction,.st-read-prompt');
+    expect(css).toContain('unicode-bidi:plaintext');
+  });
+
+  it('ships Safari/iPad-safe MP3/WAV audio with zero WebM clips in the base Story Trail bank and syllables pack', () => {
+    const rawBase = fs.readFileSync(path.join(ROOT, 'packets_story_trail_kokoro_bank.js'), 'utf8');
+    expect(rawBase).not.toContain('data:audio/webm');
+    const rawSounds = fs.readFileSync(path.join(ROOT, 'packets_story_trail_sounds.js'), 'utf8');
+    expect(rawSounds).not.toContain('data:audio/webm');
+  });
 });

@@ -274,7 +274,8 @@
     var sw = useCvd ? '2.4' : '2';
 
     if (entry.schema === 'compare') {
-      return '<svg viewBox="0 0 600 120" width="100%" height="96">' +
+      var cmpLabel = 'Compare word-problem bar model: top bar ' + entry.a + ', bottom bar ' + entry.b + ', unknown difference ' + entry.unknown;
+      return '<svg viewBox="0 0 600 120" width="100%" height="96" role="img" focusable="false" aria-label="' + escHtml(cmpLabel) + '">' +
         '<rect x="10" y="10" width="580" height="42" rx="6" fill="' + bgA + '" stroke="' + stA + '" stroke-width="' + sw + '"/>' +
         '<text x="300" y="36" text-anchor="middle" font-size="15" font-weight="700">' + escHtml(entry.a) + '</text>' +
         '<rect x="10" y="64" width="350" height="42" rx="6" fill="' + bgB + '" stroke="' + stB + '" stroke-width="' + sw + '"' + dashB + '/>' +
@@ -290,11 +291,13 @@
         boxes += '<rect x="' + bx + '" y="62" width="' + bw + '" height="46" rx="6" fill="' + bgA + '" stroke="' + stA + '" stroke-width="' + sw + '"/>' +
           '<text x="' + (bx + bw / 2) + '" y="90" text-anchor="middle" font-size="13" font-weight="700">' + escHtml(entry.b) + '</text>';
       }
-      return '<svg viewBox="0 0 600 120" width="100%" height="96">' +
+      var grpLabel = 'Equal-groups word-problem diagram: ' + n + ' groups of ' + entry.b + ', unknown total ' + entry.unknown;
+      return '<svg viewBox="0 0 600 120" width="100%" height="96" role="img" focusable="false" aria-label="' + escHtml(grpLabel) + '">' +
         '<rect x="10" y="10" width="580" height="40" rx="6" fill="' + bgU + '" stroke="' + stU + '" stroke-width="' + sw + '" stroke-dasharray="6 4"/>' +
         '<text x="300" y="35" text-anchor="middle" font-size="15" font-weight="700">? (' + escHtml(entry.unknown) + ')</text>' + boxes + '</svg>';
     }
-    return '<svg viewBox="0 0 600 120" width="100%" height="96">' +
+    var pwLabel = 'Part-part-whole word-problem diagram: whole ' + entry.unknown + ', part 1 ' + entry.a + ', part 2 ' + entry.b;
+    return '<svg viewBox="0 0 600 120" width="100%" height="96" role="img" focusable="false" aria-label="' + escHtml(pwLabel) + '">' +
       '<rect x="10" y="10" width="580" height="42" rx="6" fill="' + bgU + '" stroke="' + stU + '" stroke-width="' + sw + '" stroke-dasharray="6 4"/>' +
       '<text x="300" y="36" text-anchor="middle" font-size="15" font-weight="700">' + escHtml(entry.unknown) + '</text>' +
       '<rect x="10" y="64" width="285" height="44" rx="6" fill="' + bgA + '" stroke="' + stA + '" stroke-width="' + sw + '"/>' +

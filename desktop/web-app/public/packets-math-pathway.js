@@ -681,8 +681,24 @@
       return true;
     }
 
+    function isSrQuiet() {
+      try {
+        if (window.AlloPathwaySpeech && typeof window.AlloPathwaySpeech.isScreenReaderQuiet === 'function' && window.AlloPathwaySpeech.isScreenReaderQuiet()) {
+          return true;
+        }
+        if (window.AlloPacketUdl && typeof window.AlloPacketUdl.isScreenReaderQuiet === 'function' && window.AlloPacketUdl.isScreenReaderQuiet()) {
+          return true;
+        }
+        var docEl = document && document.documentElement;
+        if (docEl && docEl.dataset && (docEl.dataset.udlSrQuiet === '1' || docEl.dataset.alloSrQuiet === '1')) {
+          return true;
+        }
+      } catch (_) {}
+      return false;
+    }
+
     function playChime(kind) {
-      if (state.quietChimes) return;
+      if (state.quietChimes || isSrQuiet()) return;
       try {
         var Ctx = window.AudioContext || window.webkitAudioContext;
         if (!Ctx) return;
@@ -856,9 +872,10 @@
       if (speech) speech.cancel();
     }
 
-    function makeKaraokeOpts(spans, cleanText, markCount, bankKey) {
+    function makeKaraokeOpts(spans, cleanText, markCount, bankKey, userInitiated) {
       var opts = {};
       if (bankKey) opts.bankKey = bankKey;
+      if (userInitiated) opts.userInitiated = true;
       if (spans.length) {
         var mapIdx = buildKaraokeSpanMap(spans, cleanText, markCount);
         var litIdx = -1;
@@ -876,10 +893,12 @@
           }
         };
       }
-      return (opts.onWordIndex || opts.bankKey) ? opts : undefined;
+      return (opts.onWordIndex || opts.bankKey || opts.userInitiated) ? opts : undefined;
     }
 
-    function speakText(text, targetEl) {
+    function speakText(text, targetEl, speakOpts) {
+      var userInitiated = !!(speakOpts && speakOpts.userInitiated === true);
+      if (isSrQuiet() && !userInitiated) return false;
       var clean = mathTextToSpeech(text);
       if (!speech || !clean) return false;
       clearPromptKaraoke();
@@ -895,14 +914,14 @@
       var clipNow = lookupFn ? lookupFn(clean, legacyKey) : null;
       if (clipNow) {
         var clipMarks = Array.isArray(clipNow.marks) ? clipNow.marks.length : 0;
-        return !!speech.speak(clean, rate, clearPromptKaraoke, clearPromptKaraoke, makeKaraokeOpts(spans, clean, clipMarks, legacyKey));
+        return !!speech.speak(clean, rate, clearPromptKaraoke, clearPromptKaraoke, makeKaraokeOpts(spans, clean, clipMarks, legacyKey, userInitiated));
       }
       // Warm the active step's pre-baked audio shard in the background without blocking
       // the click gesture so iOS Safari and local/Heart-Fast speech work synchronously.
       if (!isNarrationShardReady(stepForAudio, modeForAudio)) {
         preloadNarrationAudio(stepForAudio, modeForAudio);
       }
-      return !!speech.speak(clean, rate, clearPromptKaraoke, clearPromptKaraoke, makeKaraokeOpts(spans, clean, 0, legacyKey));
+      return !!speech.speak(clean, rate, clearPromptKaraoke, clearPromptKaraoke, makeKaraokeOpts(spans, clean, 0, legacyKey, userInitiated));
     }
 
     function setFeedback(msg, tone) {
@@ -3684,7 +3703,7 @@
         profile.autoRead = state.autoRead;
         persistIfEnabled();
         e.currentTarget.setAttribute('aria-pressed', state.autoRead ? 'true' : 'false');
-        if (state.autoRead) {
+        if (state.autoRead && !isSrQuiet()) {
           if ($('mpw-read-prompt')) $('mpw-read-prompt').click();
         } else stopSpeech();
       });
@@ -3785,7 +3804,8 @@
         }
       });
     }
-    window.addEventListener('alloflow-udl-change', function (ev) {
+    function onMathUdlChange(ev) {
+      if (isSrQuiet()) stopSpeech();
       var detail = ev && ev.detail;
       if (!detail || typeof detail !== 'object') return;
       var nextLang = String(detail.lang || (detail.prefs && detail.prefs.lang) || 'en').trim().toLowerCase() || 'en';
@@ -3806,7 +3826,9 @@
       }
       syncLegacyUdlDuplicates();
       renderBilingualNote();
-    });
+    }
+    window.addEventListener('alloflow-udl-change', onMathUdlChange);
+    window.addEventListener('alloflow:udl-change', onMathUdlChange);
     if ($('mpw-skill-refresh')) $('mpw-skill-refresh').addEventListener('click', launchSkillRefresh);
     if ($('mpw-zen-skill-refresh')) $('mpw-zen-skill-refresh').addEventListener('click', launchSkillRefresh);
     syncLegacyUdlDuplicates();
@@ -3931,15 +3953,15 @@
       $('mpw-read-prompt').addEventListener('click', function () {
         if (state.mode === 'placement' && state.placement && !state.placement.done) {
           var it = state.placement.items[state.placement.idx];
-          if (it) speakText(it.prompt);
+          if (it) speakText(it.prompt, null, { userInitiated: true });
         } else if (state.mode === 'capstone' && state.capstone && !state.capstone.done) {
           var cit = state.capstone.items[state.capstone.idx];
-          if (cit) speakText(cit.prompt);
+          if (cit) speakText(cit.prompt, null, { userInitiated: true });
         } else if (state.mode === 'warmup' && state.warmup && !state.warmup.done) {
           var wit = state.warmup.deck && state.warmup.deck.cards && state.warmup.deck.cards[state.warmup.idx];
-          if (wit) speakText(wit.prompt);
+          if (wit) speakText(wit.prompt, null, { userInitiated: true });
         } else if (state.activeItem) {
-          speakText(state.activeItem.prompt);
+          speakText(state.activeItem.prompt, null, { userInitiated: true });
         }
       });
     }

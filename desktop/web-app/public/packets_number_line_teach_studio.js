@@ -941,8 +941,14 @@
       $('nl-cue-box').textContent = independent ? '' : rev ? (prob.jumpsText + ' → ' + prob.equation) : prob.cue;
 
       var visWrap = $('nl-visual');
+      var wasDisclosureOpen = !!(visWrap && visWrap.querySelector('details.math-model-table-disclosure[open]'));
       visWrap.replaceChildren();
       visWrap.appendChild(buildNumberLineSvg(doc, prob, showJ ? 'jumps' : 'start', { revealAnswer: rev, independent: independent }));
+      var nlDisc = buildNumberLineTableDisclosure(doc, prob, showJ, rev, independent);
+      if (nlDisc) {
+        if (wasDisclosureOpen) nlDisc.open = true;
+        visWrap.appendChild(nlDisc);
+      }
 
       renderBilingualBar(ph);
       $('nl-correction').hidden = ph !== 'fix';
@@ -1331,6 +1337,81 @@
 
   function buildLessonBlockHandoffHref(learners) { return CORE.buildLessonBlockHandoffHref("number_line_20", learners); }
 
+  function buildNumberLineTableDisclosure(doc, prob, showJumps, revealAnswer, independent) {
+    var d = doc || (typeof document === 'object' ? document : null);
+    if (!d || typeof d.createElement !== 'function' || !prob) return null;
+    var startStr = fmt100(prob.start100);
+    var dirStr = prob.op === 'add' ? 'Right (adding)' : 'Left (subtracting)';
+    var nlRows = [['Start', startStr, 'Starting point']];
+    if (showJumps && !independent && Array.isArray(prob.jumps)) {
+      prob.jumps.forEach(function (jp, idx) {
+        var isLast = idx === prob.jumps.length - 1;
+        var posTxt = (isLast && !revealAnswer) ? 'Landing point (?)' : ('Land on ' + fmt100(jp.to100));
+        nlRows.push(['Jump ' + (idx + 1), jp.label, posTxt + (jp.note ? (' (' + jp.note + ')') : '')]);
+      });
+    } else {
+      nlRows.push(['Move', (prob.op === 'add' ? '+' : '\u2212') + fmt100(Math.abs(prob.delta100)), dirStr]);
+    }
+    if (revealAnswer) {
+      nlRows.push(['Landing value', prob.answerText, 'Final position']);
+    }
+    var spec = {
+      kind: 'number-line',
+      caption: 'Open number line table for ' + prob.expr,
+      summary: 'Open number line starting at ' + startStr + ', moving ' + dirStr.toLowerCase() +
+        (revealAnswer ? (', landing on ' + prob.answerText + '.') : '.'),
+      headers: ['Step', 'Value / Jump', 'Position'],
+      rows: nlRows
+    };
+    var renderer = (typeof window === 'object' && window && window.AlloPacketMathRender)
+      || (typeof globalThis === 'object' && globalThis && globalThis.AlloPacketMathRender);
+    if (renderer && typeof renderer.createVisualModelDisclosure === 'function') {
+      return renderer.createVisualModelDisclosure(d, spec);
+    }
+    var details = d.createElement('details');
+    details.className = 'math-model-table-disclosure';
+    details.setAttribute('data-model-kind', 'number-line');
+    var sum = d.createElement('summary');
+    sum.textContent = 'Show visual model as text and table';
+    details.appendChild(sum);
+    var body = d.createElement('div');
+    body.className = 'math-model-table-body';
+    var p = d.createElement('p');
+    p.className = 'math-model-text-summary';
+    p.textContent = spec.summary;
+    body.appendChild(p);
+    var table = d.createElement('table');
+    table.className = 'math-model-data-table';
+    var cap = d.createElement('caption');
+    cap.textContent = spec.caption;
+    table.appendChild(cap);
+    var thead = d.createElement('thead');
+    var htr = d.createElement('tr');
+    spec.headers.forEach(function (h) {
+      var th = d.createElement('th');
+      th.setAttribute('scope', 'col');
+      th.textContent = h;
+      htr.appendChild(th);
+    });
+    thead.appendChild(htr);
+    table.appendChild(thead);
+    var tbody = d.createElement('tbody');
+    spec.rows.forEach(function (r) {
+      var tr = d.createElement('tr');
+      r.forEach(function (v, idx) {
+        var cell = d.createElement(idx === 0 ? 'th' : 'td');
+        if (idx === 0) cell.setAttribute('scope', 'row');
+        cell.textContent = v;
+        tr.appendChild(cell);
+      });
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    body.appendChild(table);
+    details.appendChild(body);
+    return details;
+  }
+
   var api = {
     FIRMUP_KIND: FIRMUP_KIND,
     PRESETS: PRESETS,
@@ -1340,6 +1421,7 @@
     analyzeNumberLine: analyzeNumberLine,
     parseNumberLineLines: parseNumberLineLines,
     buildNumberLineSvg: buildNumberLineSvg,
+    buildNumberLineTableDisclosure: buildNumberLineTableDisclosure,
     buildNumberLineFormLines: buildNumberLineFormLines,
     buildDriveFormHandoffHref: buildDriveFormHandoffHref,
     buildOfflineQuizHandoffHref: buildOfflineQuizHandoffHref,

@@ -44,7 +44,7 @@ describe('Wave D — Calm Student Practice View & Collapsible Teacher RTI Drawer
     const css = read('packets-pathway.css');
     const js = read('packets-pathway.js');
 
-    checkStrictCspAndNoInline(html, { scripts: 27, styles: 2, totalFiles: 31, fileCountWord: 'thirty-one' });
+    checkStrictCspAndNoInline(html, { scripts: 28, styles: 3, totalFiles: 33, fileCountWord: 'thirty-three' });
     expect(js).not.toMatch(UNSAFE_SINK_RE);
     expect(css).toMatch(/#main\[data-pw-mode="student"\]\s+\.pw-teacher-only\s*\{\s*display:\s*none;/);
 
@@ -115,7 +115,7 @@ describe('Wave D — Calm Student Practice View & Collapsible Teacher RTI Drawer
     const css = read('packets-math-pathway.css');
     const js = read('packets-math-pathway.js');
 
-    checkStrictCspAndNoInline(html, { scripts: 12, styles: 3, totalFiles: 17, fileCountWord: 'seventeen' });
+    checkStrictCspAndNoInline(html, { scripts: 13, styles: 4, totalFiles: 19, fileCountWord: 'nineteen' });
     expect(js.replace(/\/\/[^\n]*/g, '')).not.toMatch(UNSAFE_SINK_RE);
     expect(css).toMatch(/#main\[data-mpw-mode="student"\]\s+\.mpw-teacher-only\s*\{\s*display:\s*none;/);
 

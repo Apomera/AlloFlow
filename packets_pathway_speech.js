@@ -30,6 +30,35 @@
     return false;
   }
 
+  function isScreenReaderQuiet() {
+    try {
+      var doc = root.document;
+      if (doc && doc.documentElement && doc.documentElement.dataset) {
+        if (doc.documentElement.dataset.udlSrQuiet === '1' || doc.documentElement.dataset.alloSrQuiet === '1') {
+          return true;
+        }
+      }
+      var api = root.AlloPacketUdl;
+      if (api && typeof api.isScreenReaderQuiet === 'function' && api.isScreenReaderQuiet()) {
+        return true;
+      }
+      if (api && typeof api.getPrefs === 'function' && !!(api.getPrefs() || {}).srQuiet) {
+        return true;
+      }
+      var st = root.localStorage;
+      if (st && typeof st.getItem === 'function') {
+        var raw = st.getItem(UDL_KEY);
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object' && parsed.srQuiet === true) return true;
+        }
+        var mainQuiet = st.getItem('allo_sr_quiet_mode');
+        if (mainQuiet === '1' || mainQuiet === 'true') return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
   function effectiveRate(rate) {
     var base = Number(rate);
     if (!isFinite(base) || base <= 0) base = 1;
@@ -265,6 +294,10 @@
       } catch (_) { return unavailable(); }
     }
     function speak(text, rate, finished, failed, opts) {
+      if (isScreenReaderQuiet() && !(opts && (opts.userInitiated === true || opts.allowInSrQuiet === true))) {
+        cancel();
+        return false;
+      }
       cancel();
       var id = ticket;
       var reqRate = Number(rate);
@@ -354,9 +387,15 @@
     if (get('speech-stop')) get('speech-stop').addEventListener('click', owner.stop);
     if (synth && synth.addEventListener) synth.addEventListener('voiceschanged', refresh);
     root.addEventListener('pagehide', owner.stop);
-    root.addEventListener('alloflow-udl-change', function () {
+    function handleUdlChange() {
+      if (isScreenReaderQuiet()) {
+        cancel();
+        return;
+      }
       if (playing && playingIsPrebaked) applyAudioPlaybackRate(playing, playingRate);
-    });
+    }
+    root.addEventListener('alloflow-udl-change', handleUdlChange);
+    root.addEventListener('alloflow:udl-change', handleUdlChange);
     refresh();
 
     return {
@@ -382,6 +421,7 @@
     wordIndexForProgress: wordIndexForProgress,
     wordIndexForChar: wordIndexForChar,
     isSlowVoiceEnabled: isSlowVoiceEnabled,
+    isScreenReaderQuiet: isScreenReaderQuiet,
     effectiveRate: effectiveRate
   };
 })(window);

@@ -14993,6 +14993,7 @@ body.st-page:has(.st-shell[data-st-dusk="1"]) :is(.st-adv-editor,.st-setting-row
 [data-st-phase="read-together"] .st-practice-instruction,
 .st-read-prompt { color:var(--st-ink); font-size:1.14em; line-height:1.48; margin:0 auto .6em; max-width:44ch; text-wrap:pretty; }
 .st-read-prompt { font-weight:650; }
+.st-shell :is(.st-practice-instruction,.st-read-prompt,.st-copy,.st-prompt,.st-story-beat,.st-quest-ending,.st-book-line,.st-single-sentence,.st-feedback,.st-model,.st-practice-status,.st-audio-note) { unicode-bidi:plaintext; }
 .st-read-actions { display:flex; flex-wrap:wrap; justify-content:center; gap:.48em; margin-top:.64em; }
 .st-shell .st-read-actions button { min-height:2.8em; white-space:normal; overflow-wrap:anywhere; margin:0; }
 .st-read-actions .st-btn { flex:1 1 12em; }

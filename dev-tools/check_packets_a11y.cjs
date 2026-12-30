@@ -1097,6 +1097,7 @@ site('voice: meanings handed over', '/packets-voice.html#meanings=' + encodeURIC
     ['reading plans', '/packets-reading-plan.html', '#main h1'],
     ['my progress', '/packets-my-progress.html', '#main h1'],
     ['district console', '/packets-district-console.html', '#dc-title'],
+    ['typing', '/packets-typing.html', '#typing-host-bar'],
     ['adult study', '/pae-study.html', '#stage h1'],
     ['adult library', '/pae-library.html', '#title'],
     ['AlloPedia', '/allopedia-k3.html', '#allopedia-standalone .ap-title'],
@@ -1105,6 +1106,31 @@ site('voice: meanings handed over', '/packets-voice.html#meanings=' + encodeURIC
       await p.waitForSelector(selector, { timeout: 15000 });
     }, true);
   }
+  site('learning tools: adult study dashboard', '/pae-study.html', async (p) => {
+    await p.click('#wl-explore-label');
+    await p.waitForSelector('#title');
+  }, true);
+  site('learning tools: adult study in Arabic', '/pae-study.html', async (p) => {
+    await p.click('[data-wl-lang="ar"]');
+    await p.click('[data-wl-goal="esol"]');
+    await p.click('#wl-begin');
+    await p.waitForSelector('#wl-prompt .wl-gloss[lang="ar"]');
+  }, true);
+  site('learning tools: typing correction', '/packets-typing.html', async (p) => {
+    await p.fill('#typing-entry', 's');
+    await p.click('#typing-check');
+    await p.waitForSelector('#typing-entry[aria-invalid="true"]');
+  }, true);
+  site('story trail: cave practice', '/packets-story-trail.html', async (p) => {
+    await p.click('[data-st-setting="cave"]');
+    await p.click('[data-st-action="start-trail"]');
+    const stage = p.locator('.st-stage[data-st-world="cave"]');
+    await stage.locator('[data-st-choice]').first().waitFor();
+    // In a listening activity the first clue can start as audio only.
+    const reveal = stage.locator('[data-st-toggle-prompt]');
+    if (await stage.locator('.st-prompt[hidden]').count()) await reveal.click();
+    await stage.locator('.st-prompt').waitFor();
+  }, true);
   site('learning tools: quiz bank', '/packets-quiz-export.html', async (p) => {
     await p.click('#qe-bank > summary');
     await p.waitForSelector('#qe-bank-subject', { timeout: 10000 });
@@ -1117,8 +1143,9 @@ site('voice: meanings handed over', '/packets-voice.html#meanings=' + encodeURIC
   }, true);
   site('learning tools: district pilot export', '/packets-district-console.html', async (p) => {
     await p.click('#dc-load-demo');
-    await p.focus('#dc-tab-class');
+    await p.focus('#dc-exec-tab-triage');
     await p.keyboard.press('End');
+    await p.waitForSelector('#dc-exec-tab-rollup[aria-selected="true"]');
     await p.waitForSelector('#dc-panel-growth .af-pilot');
   }, true);
   return S;

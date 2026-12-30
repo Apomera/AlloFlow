@@ -291,7 +291,7 @@ describe('SEL Wave C — K-2/3-5 Differentiation, Counselor MTSS Rollup, 12-Lang
     expect(html).toContain('id="sel-mtss-rollup"');
     expect(html).toContain('id="sel-ppra-circles-fold"');
     expect(html).toContain('id="sel-ppra-circles"');
-    expect(html).toContain('<span id="file-count">eighteen</span>');
+    expect(html).toContain('<span id="file-count">twenty</span>');
     expect(html).toContain("style-src 'self'");
     expect(html).toContain("connect-src 'none'");
 
@@ -306,7 +306,8 @@ describe('SEL Wave C — K-2/3-5 Differentiation, Counselor MTSS Rollup, 12-Lang
       'desktop/web-app/build',
       'desktop/app-build'
     ].filter((dir) => fs.existsSync(path.join(ROOT, dir)));
-    expect(mirrors.length).toBeGreaterThanOrEqual(2);
+    // Only public ships in a fresh checkout. Compare every build that exists.
+    expect(mirrors).toContain('desktop/web-app/public');
     for (const file of deliverables) {
       const src = fs.readFileSync(path.join(ROOT, file));
       for (const dir of mirrors) {

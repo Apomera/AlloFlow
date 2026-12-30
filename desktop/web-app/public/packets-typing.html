@@ -11,7 +11,9 @@
 <link rel="icon" type="image/svg+xml" href="packets-mark.svg">
 <link rel="stylesheet" href="packets.css">
 <link rel="stylesheet" href="packets-typing.css">
+<link rel="stylesheet" href="packets-guided-reader.css">
 <script src="packets-page.js" defer></script>
+<script src="packets_guided_reader.js" defer></script>
 <script src="vendor/react.production.min.js" defer></script>
 <script src="vendor/react-dom.production.min.js" defer></script>
 <script src="packets_runtime/stem_lab/stem_tool_typingpractice.js" defer></script>
@@ -144,7 +146,7 @@
     <div class="wrap proof-body">
       <ul>
         <li>No AI models, API keys, or AI backend scripts are loaded on this page. AI passage generation and AI image features are completely disabled.</li>
-        <li>This page loads only local files from this site: <code>packets.css</code>, <code>packets-typing.css</code>, <code>packets-page.js</code>, local <code>vendor/react.production.min.js</code> and <code>vendor/react-dom.production.min.js</code>, <code>packets_runtime/stem_lab/stem_tool_typingpractice.js</code>, and <code>packets-typing.js</code> (plus <code>packets_qr_crypto.js</code> on demand when QR tools are opened).</li>
+        <li>This page loads only local files from this site: <code>packets.css</code>, <code>packets-typing.css</code>, <code>packets-guided-reader.css</code>, <code>packets-page.js</code>, <code>packets_guided_reader.js</code>, local <code>vendor/react.production.min.js</code> and <code>vendor/react-dom.production.min.js</code>, <code>packets_runtime/stem_lab/stem_tool_typingpractice.js</code>, and <code>packets-typing.js</code> (plus <code>packets_qr_crypto.js</code> on demand when QR tools are opened).</li>
         <li>Student progress, accommodations, custom drills, and IEP benchmarks save only in this browser&#39;s local storage. Export CSV/JSON backups or print an IEP progress report at any time.</li>
         <li>Network connections stay strictly dormant (zero requests) unless a teacher launches this page with an encrypted Mailbox Lite room link (<code>#lite-turnin=</code>) or school-owned District Progress Hub link (<code>localhost</code> or Google Apps Script).</li>
         <li>Optional device voice read-aloud is off by default; if turned on, it uses your browser&#39;s built-in speech synthesis.</li>
@@ -159,6 +161,8 @@
 
 <main id="main" tabindex="-1" class="tp-standalone-main">
   <div class="wrap">
+    <h1 class="sr-only">Accessible Typing Practice</h1>
+    <div data-udl-comfort-host></div>
     <section class="tp-host-bar" id="typing-host-bar" aria-label="Standalone Typing Practice session controls">
       <div class="tp-host-identity">
         <span class="tp-host-pill" id="tp-host-learner-pill">Local practice · No account</span>

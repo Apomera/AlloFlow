@@ -6,6 +6,7 @@
   var di = browser ? root.AlloPacketMathInstruction : require('./packets_math_instruction.js');
   var bank = browser ? root.AlloPacketMathRoutines : require('./packets_math_routines.js');
   var mathModels = browser ? root.AlloPacketMathModels : require('./packets_math_models.js');
+  var mathRender = browser ? root.AlloPacketMathRender : require('./packets_math_render.js');
   var models = mathModels();
   var verify = browser ? root.AlloPacketVerify : require('./packets_verify_core.js');
   var stationBi = browser ? (root.AlloPacketStationBilingual || null) : (function () { try { return require('./packets_station_bilingual.js'); } catch (_) { return null; } })();
@@ -6608,6 +6609,8 @@
     largeFile: largeFile, hintFile: hintFile, checkFile: checkFile, stepFile: stepFile, matFile: matFile, anotherWay: anotherWay,
     mixes: mixes, mixLesson: mixLesson, mixStudentFile: mixStudentFile, mixFile: mixFile,
     secondaryModels: SECONDARY_MODELS, secondaryHref: secondaryHref, secondaryMatFile: secondaryMatFile, secondaryDocxFileAsync: secondaryDocxFileAsync,
+    createModelTableDisclosure: models.createModelTableDisclosure,
+    createEquationMath: models.createEquationMath,
     homeLangs: HOME_LANGS, langGlossary: langGlossary, buildOfflineBilingualGlossary: buildOfflineBilingualGlossary, mount: mount };
   if (browser) { root.AlloPacketVisualMath = api; mount(root.document); }
   else module.exports = api;

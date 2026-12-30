@@ -258,7 +258,7 @@
       }
       return out;
     }
-    return '<svg viewBox="0 0 600 84" width="100%" height="74">' +
+    return '<svg viewBox="0 0 600 84" width="100%" height="74" role="img" focusable="false" aria-label="Fraction strip comparison for ' + escHtml(pair.labelA) + ' and ' + escHtml(pair.labelB) + '">' +
       strip(8, pair.da, pair.labelA, useCvd ? OKABE_ITO.blue : '#124e45', '') +
       strip(44, pair.db, pair.labelB, useCvd ? OKABE_ITO.vermillion : '#124e45', useCvd ? '5 2' : '') +
       '</svg>';
@@ -746,12 +746,18 @@
       $('fr-cue-box').textContent = independent ? '' : (rev || ph === 'fix') ? ('Proof: ' + pair.proof) : ('Strategy cue (' + strategy + '): ' + pair.strategyCue);
 
       var vis = $('fr-visual');
+      var wasDisclosureOpen = !!(vis && vis.querySelector('details.math-model-table-disclosure[open]'));
       vis.replaceChildren();
       if (ph === 'estimate' || independent) {
         vis.hidden = true;
       } else {
         vis.hidden = false;
         vis.appendChild(buildFractionCompareSvg(doc, pair));
+        var frDisc = buildFractionTableDisclosure(doc, pair, rev || ph === 'fix');
+        if (frDisc) {
+          if (wasDisclosureOpen) frDisc.open = true;
+          vis.appendChild(frDisc);
+        }
       }
 
       $('fr-correction').hidden = ph !== 'fix';
@@ -1155,6 +1161,69 @@
 
   function buildLessonBlockHandoffHref(learners) { return CORE.buildLessonBlockHandoffHref("fractions_mastery_20", learners); }
 
+  function buildFractionTableDisclosure(doc, pair, revealAnswer) {
+    var d = doc || (typeof document === 'object' ? document : null);
+    if (!d || typeof d.createElement !== 'function' || !pair) return null;
+    var spec = {
+      kind: 'fraction-bars',
+      caption: 'Fraction bars and number line table for ' + pair.labelA + ' and ' + pair.labelB,
+      summary: 'Equal-whole strips comparing ' + pair.labelA + ' (' + pair.na + ' of ' + pair.da + ' equal parts) and ' +
+        pair.labelB + ' (' + pair.nb + ' of ' + pair.db + ' equal parts) on a 0 to 1 number line.' +
+        (revealAnswer ? (' Comparison: ' + pair.labelA + ' ' + pair.rel + ' ' + pair.labelB + '.') : ''),
+      bars: [
+        { label: pair.labelA, shaded: pair.na, parts: pair.da },
+        { label: pair.labelB, shaded: pair.nb, parts: pair.db }
+      ]
+    };
+    var renderer = (typeof window === 'object' && window && window.AlloPacketMathRender)
+      || (typeof globalThis === 'object' && globalThis && globalThis.AlloPacketMathRender);
+    if (renderer && typeof renderer.createVisualModelDisclosure === 'function') {
+      return renderer.createVisualModelDisclosure(d, spec);
+    }
+    var details = d.createElement('details');
+    details.className = 'math-model-table-disclosure';
+    details.setAttribute('data-model-kind', 'fraction-bars');
+    var sum = d.createElement('summary');
+    sum.textContent = 'Show visual model as text and table';
+    details.appendChild(sum);
+    var body = d.createElement('div');
+    body.className = 'math-model-table-body';
+    var p = d.createElement('p');
+    p.className = 'math-model-text-summary';
+    p.textContent = spec.summary;
+    body.appendChild(p);
+    var table = d.createElement('table');
+    table.className = 'math-model-data-table';
+    var cap = d.createElement('caption');
+    cap.textContent = spec.caption;
+    table.appendChild(cap);
+    var thead = d.createElement('thead');
+    var htr = d.createElement('tr');
+    ['Fraction', 'Shaded pieces', 'Total equal pieces'].forEach(function (h) {
+      var th = d.createElement('th');
+      th.setAttribute('scope', 'col');
+      th.textContent = h;
+      htr.appendChild(th);
+    });
+    thead.appendChild(htr);
+    table.appendChild(thead);
+    var tbody = d.createElement('tbody');
+    [[pair.labelA, String(pair.na), String(pair.da)], [pair.labelB, String(pair.nb), String(pair.db)]].forEach(function (r) {
+      var tr = d.createElement('tr');
+      r.forEach(function (v, idx) {
+        var cell = d.createElement(idx === 0 ? 'th' : 'td');
+        if (idx === 0) cell.setAttribute('scope', 'row');
+        cell.textContent = v;
+        tr.appendChild(cell);
+      });
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    body.appendChild(table);
+    details.appendChild(body);
+    return details;
+  }
+
   var api = {
     FIRMUP_KIND: FIRMUP_KIND,
     PRESETS: PRESETS,
@@ -1162,6 +1231,7 @@
     parseFractionLines: parseFractionLines,
     parseLearnerCodes: parseLearnerCodes,
     buildFractionCompareSvg: buildFractionCompareSvg,
+    buildFractionTableDisclosure: buildFractionTableDisclosure,
     buildFractionFormLines: buildFractionFormLines,
     buildDriveFormHandoffHref: buildDriveFormHandoffHref,
     buildOfflineQuizHandoffHref: buildOfflineQuizHandoffHref,

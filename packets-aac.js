@@ -1394,7 +1394,8 @@
     var badge = cvdOn
       ? '<text x="156" y="36" text-anchor="end" font-family="Arial, sans-serif" font-size="16" font-weight="800" fill="' + stroke + '">' + svgEsc(cvdSpec.tag) + '</text>'
       : '';
-    var markup = '<svg xmlns="' + SVG_XMLNS + '" width="180" height="180" viewBox="0 0 180 180"' + (cvdOn ? ' data-cvd-palette="okabe-ito"' : '') + '>'
+    var tileLabel = String((tile && tile.label) || glyph || 'AAC symbol').trim();
+    var markup = '<svg xmlns="' + SVG_XMLNS + '" width="180" height="180" viewBox="0 0 180 180" role="img" focusable="false" aria-label="' + svgEsc(tileLabel) + '"' + (cvdOn ? ' data-cvd-palette="okabe-ito"' : '') + '>'
       + '<rect x="10" y="10" width="160" height="160" rx="28" fill="' + fill + '" stroke="' + stroke + '" stroke-width="8"' + dashAttr + '/>'
       + badge
       + '<text x="90" y="108" text-anchor="middle" font-family="Arial, sans-serif" font-size="' + fontSize + '" font-weight="700" fill="#111827">'

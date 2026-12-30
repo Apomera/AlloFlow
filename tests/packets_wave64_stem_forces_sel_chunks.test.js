@@ -189,8 +189,8 @@ describe('Wave 64 — Static CSP, Script Counts, Zero Inline Styles, Zero Raw UR
   it('enforces zero inline style="", zero raw URLs, unchanged script counts, and accurate "about X.X MB" loading text', () => {
     const htmlSpecs = [
       // Both include studio helpers. SEL also includes the advisory presenter and its stylesheet.
-      { file: 'packets-stem-lab.html', expectedScripts: 10, expectedAssets: 15 },
-      { file: 'packets-sel.html', expectedScripts: 11, expectedAssets: 17 },
+      { file: 'packets-stem-lab.html', expectedScripts: 12, expectedAssets: 17 },
+      { file: 'packets-sel.html', expectedScripts: 13, expectedAssets: 20 },
     ];
     const rawUrls = /(?:https?:)?\/\/[a-z0-9.-]+\.[a-z]{2,}/i;
     const british = /practis|standardis|licence|colour|\bmarking\b|\bmarked\b|\btick(?:ed|s)?\b|USB stick|\bwhilst\b|\bmaths\b|favour|behaviour|\bcentre\b/i;
@@ -231,7 +231,13 @@ describe('Wave 64 — Static CSP, Script Counts, Zero Inline Styles, Zero Raw UR
         const found = src.match(/https?:\/\/[^\s"'`<>)]+/gi) || [];
         for (const u of found) expect(allowedStemUrls.has(u), jsFile + ' unexpected URL ' + u).toBe(true);
       } else {
-        expect(src, jsFile + ' zero raw URLs').not.toMatch(rawUrls);
+        // The SVG namespace is an identifier passed to createElementNS.
+        // Exclude only that declaration and still check every destination.
+        const code = jsFile === 'packets-stem-lab.js'
+          ? src.replace("var NS = 'http://www.w3.org/2000/svg';", '')
+          : src;
+        if (code !== src) expect(src).toContain("document.createElementNS(NS, 'svg')");
+        expect(code, jsFile + ' zero raw URLs').not.toMatch(rawUrls);
       }
       expect(src, jsFile + ' zero markup sinks').not.toMatch(/\b(?:innerHTML|outerHTML|insertAdjacentHTML|document\.write)\b/);
       expect(src, jsFile + ' American English').not.toMatch(british);

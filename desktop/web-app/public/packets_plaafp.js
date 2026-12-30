@@ -475,9 +475,21 @@
       var b = el('button', parent, label, options.district ? 'dc-btn' : 'btn btn-small');
       b.type = 'button'; b.addEventListener('click', action); return b;
     }
+    var RTL_LANGS = { ar: true, fa: true, ps: true, ur: true, he: true, yi: true };
+    function dirOfLang(code) {
+      var base = String(code || 'en').trim().toLowerCase().split(/[-_]/)[0];
+      return RTL_LANGS[base] ? 'rtl' : 'ltr';
+    }
     function select(parent, label, values) {
       var node = input(parent, 'select', label);
-      values.forEach(function (v) { el('option', node, v.name).value = v.code; });
+      values.forEach(function (v) {
+        var opt = el('option', node, v.name);
+        opt.value = v.code;
+        if (v.lang) {
+          opt.setAttribute('lang', v.lang);
+          opt.setAttribute('dir', v.dir || dirOfLang(v.lang));
+        }
+      });
       return node;
     }
     function countInput(label, min) {
@@ -490,21 +502,94 @@
     el('p', panel, 'Uses a temporary learner number. Verify the results and keep copies in approved school records. The family sheet includes classroom counts.', 'hint');
     tools = el('div', panel, null, 'af-iep-actions');
     var copy = button(tools, 'Copy plain-language PLAAFP data summary', copyText);
+    var copyInline = el('span', tools, null, 'inline-action-status');
+    copyInline.setAttribute('aria-live', 'polite');
+    copyInline.setAttribute('aria-atomic', 'true');
+    var familyPreview = null;
     if (family) {
       var lang = select(tools, 'Family language', family.languages.map(function (l) {
-        return { code: l.code, name: l.name + (l.code === 'en' ? '' : ' + English') };
+        return { code: l.code, name: l.name + (l.code === 'en' ? '' : ' + English'), lang: l.code, dir: l.dir || dirOfLang(l.code) };
       }));
-      button(tools, 'Save family IEP prep sheet', function () {
+      var saveFamilyBtn = button(tools, 'Save family IEP prep sheet', function () {
         var url, link;
         try {
           url = win.URL.createObjectURL(new win.Blob([family.build(report.data, lang.value)], { type: 'text/html;charset=utf-8' }));
           link = el('a', doc.body); link.href = url; link.download = 'iep-prep-' + lang.value + '.html'; link.click();
           status.textContent = 'Family sheet prepared. Open the downloaded file to print it.';
-        } catch (_) { status.textContent = 'Check browser download permissions and try again.'; }
-        finally {
+          familyInline.textContent = 'Saved iep-prep-' + lang.value + '.html.';
+        } catch (_) {
+          status.textContent = 'Check browser download permissions and try again.';
+          familyInline.textContent = 'Could not save family sheet.';
+        } finally {
           if (link) link.remove();
           if (url) win.setTimeout(function () { try { win.URL.revokeObjectURL(url); } catch (_) {} }, 20000);
         }
+      });
+      var familyInline = el('span', tools, null, 'inline-action-status');
+      familyInline.setAttribute('aria-live', 'polite');
+      familyInline.setAttribute('aria-atomic', 'true');
+      if (typeof family.preview === 'function') {
+        familyPreview = el('div', panel, null, 'af-iep-family-note');
+        var renderFamilyPreview = function () {
+          familyPreview.textContent = '';
+          var code = lang.value || 'en';
+          if (code === 'en') {
+            familyPreview.hidden = true;
+            return;
+          }
+          var info = family.preview(code);
+          var dirVal = info && info.dir ? info.dir : dirOfLang(code);
+          familyPreview.hidden = false;
+          familyPreview.setAttribute('lang', info.code || code);
+          familyPreview.setAttribute('dir', dirVal);
+          var h = el('p', familyPreview, info.title, 'af-iep-family-title');
+          h.setAttribute('lang', info.code || code);
+          h.setAttribute('dir', dirVal);
+          var introP = el('p', familyPreview, info.intro, 'hint');
+          introP.setAttribute('lang', info.code || code);
+          introP.setAttribute('dir', dirVal);
+          if (info.ask) {
+            var askP = el('p', familyPreview, info.ask, 'hint');
+            askP.setAttribute('lang', info.code || code);
+            askP.setAttribute('dir', dirVal);
+          }
+        };
+        lang.addEventListener('change', renderFamilyPreview);
+        renderFamilyPreview();
+      }
+    }
+    if (options && Array.isArray(options.glossary) && options.glossary.length) {
+      var glossSec = el('div', panel, null, 'af-iep-glossary');
+      el('p', glossSec, 'Bilingual glossary terms', 'hint');
+      var glossUl = el('ul', glossSec, null, 'af-iep-glossary-list');
+      options.glossary.forEach(function (entry) {
+        if (!entry || typeof entry !== 'object') return;
+        var word = String(entry.word || entry.term || '').trim();
+        var tr = String(entry.translation || entry.text || '').trim();
+        var trLang = String(entry.lang || 'es').trim().toLowerCase();
+        if (!word && !tr) return;
+        var li = el('li', glossUl);
+        if (word) {
+          var enSpan = el('span', li, word, 'af-iep-gloss-en');
+          enSpan.setAttribute('lang', 'en');
+          enSpan.setAttribute('dir', 'ltr');
+        }
+        if (word && tr) li.appendChild(doc.createTextNode(' — '));
+        if (tr) {
+          var trSpan = el('span', li, tr, 'af-iep-gloss-tr');
+          trSpan.setAttribute('lang', trLang);
+          trSpan.setAttribute('dir', dirOfLang(trLang));
+        }
+      });
+    }
+    if (options && Array.isArray(options.passages) && options.passages.length) {
+      var passSec = el('div', panel, null, 'af-iep-passages');
+      options.passages.forEach(function (psg) {
+        if (!psg || typeof psg !== 'object' || !psg.text) return;
+        var pLang = String(psg.lang || 'en').trim().toLowerCase();
+        var pNode = el('p', passSec, String(psg.text), 'af-iep-passage');
+        pNode.setAttribute('lang', pLang);
+        pNode.setAttribute('dir', dirOfLang(pLang));
       });
     }
     var preview = el('details', panel);
@@ -513,6 +598,9 @@
     output.rows = 12; output.readOnly = true; output.value = report.text();
     var ordNum = Number.isInteger(options && options.ordinal) && options.ordinal > 0 && options.ordinal < 100000 ? options.ordinal : 1;
     var saveDraftRow = el('div', preview, null, 'af-iep-draft-actions');
+    var saveDraftInline = el('span', saveDraftRow, null, 'inline-action-status');
+    saveDraftInline.setAttribute('aria-live', 'polite');
+    saveDraftInline.setAttribute('aria-atomic', 'true');
     var saveDraft = button(saveDraftRow, 'Save PLAAFP draft (.txt)', function () {
       if (!update()) return;
       var url, link;
@@ -520,12 +608,17 @@
         url = win.URL.createObjectURL(new win.Blob([output.value + '\n'], { type: 'text/plain;charset=utf-8' }));
         link = el('a', doc.body); link.href = url; link.download = 'plaafp-draft-learner-' + String(ordNum).padStart(3, '0') + '.txt'; link.click();
         status.textContent = 'PLAAFP draft saved. Verify the evidence before sharing.';
-      } catch (_) { status.textContent = 'Check browser download permissions and try again.'; }
+        saveDraftInline.textContent = 'Saved PLAAFP draft (.txt).';
+      } catch (_) {
+        status.textContent = 'Check browser download permissions and try again.';
+        saveDraftInline.textContent = 'Could not save PLAAFP draft.';
+      }
       finally {
         if (link) link.remove();
         if (url) win.setTimeout(function () { try { win.URL.revokeObjectURL(url); } catch (_) {} }, 20000);
       }
     });
+    saveDraftRow.appendChild(saveDraftInline);
     var trial = el('fieldset', preview);
     el('legend', trial, 'Optional classroom comparison');
     el('p', trial, 'Use existing records of comparable tasks with the same number of items. Keep required supports in place. These counts stay in this view.', 'hint');
@@ -563,8 +656,12 @@
       function selectText() {
         preview.open = true; output.focus(); output.select();
         status.textContent = 'Use Copy on the selected draft. The text stays on this device.';
+        copyInline.textContent = 'Selected draft — press Copy.';
       }
-      function copied() { status.textContent = 'PLAAFP draft copied. Verify the evidence before sharing.'; }
+      function copied() {
+        status.textContent = 'PLAAFP draft copied. Verify the evidence before sharing.';
+        copyInline.textContent = 'Copied PLAAFP draft.';
+      }
       try {
         if (win.navigator.clipboard && win.navigator.clipboard.writeText) {
           Promise.resolve(win.navigator.clipboard.writeText(output.value)).then(copied, selectText);

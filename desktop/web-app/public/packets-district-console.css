@@ -217,6 +217,11 @@ main:has(#dc-dashboard:not([hidden])) .dc-hero-copy p { display: none; }
   margin-top: 0.65rem;
 }
 
+.dc-actions > select.dc-input {
+  min-width: 0;
+  max-width: 100%;
+}
+
 .dc-btn {
   min-height: 44px;
   padding: 0.5rem 0.95rem;
@@ -754,6 +759,34 @@ html[class~="theme-contrast"] {
   }
 }
 
+/* 300-500% Screen Magnification & Blind-Teacher Parity */
+main h1, main h2, main h3, main h4 {
+  scroll-margin-top: 5rem;
+}
+
+.inline-action-status {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--ink, #1e293b);
+  padding: 0.15rem 0.55rem;
+  border-radius: 6px;
+  border: 1px solid var(--accent, #0f766e);
+  background: var(--accent-soft, #f0fdfa);
+  overflow-wrap: anywhere;
+}
+
+.inline-action-status:empty {
+  display: none;
+}
+
+.dc-table-wrap:focus-visible {
+  outline: 3px solid var(--accent, #0f766e);
+  outline-offset: 2px;
+}
+
 @media (forced-colors: active) {
   .dc-card,
   .dc-stat,
@@ -767,6 +800,15 @@ html[class~="theme-contrast"] {
   input,
   select {
     border-color: CanvasText;
+  }
+  .inline-action-status {
+    background: Canvas;
+    color: CanvasText;
+    border: 2px solid CanvasText;
+  }
+  .dc-table-wrap:focus-visible {
+    outline: 3px solid Highlight;
+    outline-offset: 2px;
   }
   .dc-bar-fill,
   [aria-pressed="true"],

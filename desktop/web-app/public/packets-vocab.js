@@ -4448,6 +4448,180 @@
       }
       Promise.resolve(loadVocabPictures()).then(function () { fn(); }, function () { fn(); });
     };
+    var vocabDocxPromise = null;
+    function ensureVocabDocx() {
+      if (window.AlloPacketDocx && typeof window.AlloPacketDocx.buildVocabDocx === 'function' && typeof window.AlloPacketDocx.exportBraillePrepText === 'function') {
+        return Promise.resolve(window.AlloPacketDocx);
+      }
+      if (vocabDocxPromise) return vocabDocxPromise;
+      vocabDocxPromise = new Promise(function (resolve, reject) {
+        var existing = doc.querySelector('script[src="packets_docx.js"]');
+        if (existing && existing.getAttribute('data-loaded') === '1') {
+          if (window.AlloPacketDocx) resolve(window.AlloPacketDocx);
+          else reject(new Error('The worksheet tools did not load.'));
+          return;
+        }
+        var s = doc.createElement('script');
+        s.src = 'packets_docx.js';
+        s.async = false;
+        s.onload = function () {
+          s.setAttribute('data-loaded', '1');
+          if (window.AlloPacketDocx) resolve(window.AlloPacketDocx);
+          else reject(new Error('The worksheet tools did not load.'));
+        };
+        s.onerror = function () {
+          vocabDocxPromise = null;
+          reject(new Error('Could not load packets_docx.js'));
+        };
+        (doc.head || doc.documentElement).appendChild(s);
+      });
+      return vocabDocxPromise;
+    }
+
+    function buildVocabStudentTviData() {
+      var wsState = vocabWorksheetState();
+      var entries = Array.isArray(wsState.entries) ? wsState.entries.filter(function (e) { return e && e.word; }) : [];
+      var isCheck = wsState.mode === 'probe';
+      var sortedWords = entries.map(function (e) { return String(e.word); }).sort(function (a, b) { return a.localeCompare(b); });
+      var defList = entries.map(function (e, i) { return { text: String(e.meaning || ''), idx: i }; }).filter(function (d) { return d.text; });
+      // Deterministic non-aligned order for student matching (rotate by 1 or sort by definition text).
+      defList.sort(function (a, b) { return a.text.localeCompare(b.text); });
+      var matchWords = entries.map(function (e) { return { word: String(e.word) }; });
+      var matchDefs = defList.map(function (d, idx) {
+        return { letter: String.fromCharCode(65 + (idx % 26)), text: d.text };
+      });
+      var clozeItems = entries.map(function (e, idx) {
+        if (e.blank) {
+          return { num: idx + 1, sentence: String(e.blank), hasCloze: true };
+        }
+        return { num: idx + 1, word: String(e.word), hasCloze: false, prompt: 'Write a sentence using "' + String(e.word) + '":' };
+      });
+      var title = String(wsState.title || state.title || 'Vocabulary practice').trim() || 'Vocabulary practice';
+      var subtitle = isCheck ? 'Student Copy' : 'Vocabulary Practice (Student Copy)';
+      return {
+        title: title,
+        subtitle: subtitle,
+        isCheck: isCheck,
+        docxModel: {
+          title: title,
+          subtitle: subtitle,
+          mode: wsState.mode,
+          wordBankOn: !isCheck,
+          wordBank: isCheck ? [] : sortedWords,
+          matchWords: matchDefs.length ? matchWords : [],
+          matchDefs: matchDefs,
+          clozeItems: clozeItems,
+          entries: entries.map(function (e) { return { word: String(e.word) }; }),
+          answerKeyOn: false,
+          answerKey: false,
+          selfReflection: false
+        },
+        textPayload: {
+          title: title,
+          subtitle: subtitle,
+          directions: 'Match each vocabulary word to its meaning, then complete each sentence.',
+          sections: (isCheck ? [] : [{
+            heading: 'Word Bank',
+            items: [sortedWords.join(', ')]
+          }]).concat([
+            {
+              heading: 'Part 1 \u2014 Vocabulary Words',
+              directions: 'Write the letter of the matching meaning next to each word.',
+              items: entries.map(function (e) { return String(e.word) + ' \u2014 ____'; })
+            },
+            {
+              heading: 'Meanings',
+              items: matchDefs.map(function (d) { return d.letter + '. ' + d.text; })
+            },
+            {
+              heading: 'Part 2 \u2014 Fill in the Blank',
+              directions: 'Complete each sentence with the best vocabulary word.',
+              items: clozeItems.map(function (it) { return it.hasCloze ? it.sentence : it.prompt; })
+            }
+          ])
+        }
+      };
+    }
+
+    function saveVocabTviCopy(format) {
+      var status = $('vocab-tvi-status');
+      if (status && status.getAttribute('aria-busy') === 'true') return;
+      var data = buildVocabStudentTviData();
+      if (!data.docxModel.entries.length) {
+        if (status) status.textContent = 'Add vocabulary words first.';
+        return;
+      }
+      var large = format === 'large';
+      if (status) {
+        status.setAttribute('aria-busy', 'true');
+        status.textContent = 'Preparing the worksheet\u2026';
+      }
+      ensureVocabDocx().then(function (api) {
+        var baseName = fileName(data.title, '').replace(/\.html$/i, '') || 'vocabulary';
+        var filename, started;
+        if (format === 'text') {
+          filename = baseName + '-braille-prep.txt';
+          started = api.downloadText(api.exportBraillePrepText(data.textPayload), filename, window, doc);
+        } else {
+          var density = large ? 'largePrintAPH' : 'braillePrep';
+          filename = baseName + (large ? '-large-print.docx' : '-braille-prep.docx');
+          var res = api.buildVocabDocx(data.docxModel, {
+            zip: window.AlloPacketZip,
+            density: density,
+            answerKeyOn: false,
+            answerKey: false,
+            selfReflection: false,
+            filename: filename
+          });
+          filename = res.filename;
+          started = api.downloadDocx(res, window, doc);
+        }
+        if (!started) throw new Error('This browser could not start the download. Try another browser.');
+        if (status) status.textContent = 'Download started for ' + filename + '.';
+        announce('Download started for ' + filename + '.');
+      }).catch(function (err) {
+        if (status) status.textContent = 'Could not make the worksheet. ' + said(err);
+      }).then(function () {
+        if (status) status.removeAttribute('aria-busy');
+      });
+    }
+
+    function mountVocabTviExports() {
+      if ($('vocab-tvi-exports')) return;
+      var host = $('paper');
+      if (!host) return;
+      var sec = el('section', 'field');
+      sec.id = 'vocab-tvi-exports';
+      sec.setAttribute('aria-labelledby', 'vocab-accessible-copies');
+      var h = el('h4', '', 'Student copies for large print or braille preparation');
+      h.id = 'vocab-accessible-copies';
+      var hint = el('p', 'hint', 'These files contain the vocabulary practice items only. The answer key and teacher notes stay in the teacher copy. Ask a teacher of students with visual impairments to review the linear files before braille transcription.');
+      var row = el('div', 'actions');
+      [
+        ['large', 'APH Large Print \u00b7 20 pt (.docx)'],
+        ['braille', 'Braille-Prep Linear (.docx)'],
+        ['text', 'Braille-Prep Linear (.txt)']
+      ].forEach(function (pair) {
+        var b = el('button', 'btn btn-small', pair[1]);
+        b.type = 'button';
+        b.setAttribute('data-tvi-copy', pair[0]);
+        b.addEventListener('click', function () { saveVocabTviCopy(pair[0]); });
+        row.appendChild(b);
+      });
+      var st = el('p', 'actions-note');
+      st.id = 'vocab-tvi-status';
+      st.setAttribute('role', 'status');
+      st.setAttribute('aria-atomic', 'true');
+      sec.appendChild(h);
+      sec.appendChild(hint);
+      sec.appendChild(row);
+      sec.appendChild(st);
+      var anchor = $('bundle-hint');
+      if (anchor && anchor.parentNode === host) host.insertBefore(sec, anchor);
+      else host.appendChild(sec);
+    }
+    mountVocabTviExports();
+
     if ((cards ? typeof cards.buildVocabFrayerHtml === 'function' : canLazyScript()) && $('print-frayer')) {
       $('print-frayer').hidden = false;
       $('print-frayer').addEventListener('click', function () {

@@ -17,7 +17,8 @@ const read = (file) => readFileSync(file, 'utf8');
 const PAGE = 'packets-open.html';
 const SCRIPT = 'packets-open.js';
 // 2026-12-13 (47369aed58): the page also loads its live turn-in part, packets_mailbox_lite_turnin.js (same site, deferred).
-const SCRIPTS = ['packets-page.js', 'packets_studio_helpers.js', 'packets_verify_core.js', 'packets_handoff.js', 'packets_mailbox_lite_turnin.js', SCRIPT];
+const STYLES = ['packets.css', 'packets-open.css', 'packets-guided-reader.css'];
+const SCRIPTS = ['packets-page.js', 'packets_guided_reader.js', 'packets_studio_helpers.js', 'packets_verify_core.js', 'packets_handoff.js', 'packets_mailbox_lite_turnin.js', SCRIPT];
 const RULE = "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src data: blob:; font-src data:; "
   + "frame-src blob:; form-action 'none'; base-uri 'none'; connect-src https://script.google.com https://script.googleusercontent.com";
 const BRITISH = /practis|standardis|licence|colour|\bmarking\b|\bmarked\b|\btick(?:ed|s)?\b|USB stick|\bwhilst\b|\bmaths\b|favour|behaviour|\bcentre\b/i;
@@ -66,7 +67,8 @@ describe('the page as a file', () => {
     expect(head.slice(0, head.indexOf(meta)).every((node) => node.tagName === 'META')).toBe(true);
     expect([...doc.querySelectorAll('script')].map((s) => s.getAttribute('src'))).toEqual(SCRIPTS);
     expect([...doc.querySelectorAll('script')].every((s) => s.defer && !s.textContent.trim())).toBe(true);
-    expect([...doc.querySelectorAll('link[rel="stylesheet"]')].map((l) => l.getAttribute('href'))).toEqual(['packets.css', 'packets-open.css']);
+    expect([...doc.querySelectorAll('link[rel="stylesheet"]')].map((l) => l.getAttribute('href'))).toEqual(STYLES);
+    expect([...doc.querySelectorAll('link[rel=icon]')].map((l) => l.getAttribute('href'))).toEqual(['packets-mark.svg']);
     expect(doc.querySelectorAll('style, [style]')).toHaveLength(0);
     for (const node of doc.querySelectorAll('*')) for (const a of node.attributes) expect(/^on/i.test(a.name), node.tagName + ' ' + a.name).toBe(false);
     // The two addresses are the class mailbox's, in the rule only; the page's own code fetches nothing.
@@ -120,10 +122,12 @@ describe('the page as a file', () => {
     for (const line of read(SCRIPT).split('\n')) if (/\bAI\b/.test(line)) expect(line.trim().startsWith('//')).toBe(true);
     // The list of files it loads is the list of files it loads.
     const loads = [...doc.querySelectorAll('details.proof li')].find((li) => li.textContent.startsWith('This page loads')).textContent;
-    // 2026-12-21: ten files and six scripts with packets_studio_helpers.js.
-    expect(loads).toContain('ten files');
-    expect(loads).toContain('six scripts');
-    for (const file of [...SCRIPTS, 'packets.css', 'packets-open.css']) expect(loads, file).toContain(file);
+    // This checkout includes the guided reader. Count the page and tab icon too.
+    expect(2 + STYLES.length + SCRIPTS.length).toBe(12);
+    expect(loads).toContain('twelve files');
+    expect(loads).toContain('three stylesheets');
+    expect(loads).toContain('seven scripts');
+    for (const file of [...SCRIPTS, ...STYLES]) expect(loads, file).toContain(file);
   });
 });
 

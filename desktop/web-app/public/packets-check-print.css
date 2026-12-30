@@ -127,6 +127,38 @@
     background: #ffffff;
     color: #000000;
   }
+
+  /* TVI APH Large Print (20pt, Atkinson Hyperlegible, 1.5x line spacing, 1-inch margins, single-column, zero italics) */
+  @page check-large-aph { margin: 1in; }
+  body.print-large-aph,
+  .print-large-aph,
+  #paper.print-large-aph {
+    page: check-large-aph;
+    font-family: "Atkinson Hyperlegible", Verdana, Arial, sans-serif !important;
+    font-size: 20pt !important;
+    line-height: 1.5 !important;
+    color: #000000 !important;
+    background: #ffffff !important;
+  }
+  .print-large-aph *,
+  body.print-large-aph #paper * {
+    font-family: "Atkinson Hyperlegible", Verdana, Arial, sans-serif !important;
+    font-style: normal !important;
+    color: #000000 !important;
+    border-color: #000000 !important;
+  }
+  .print-large-aph .paper-items,
+  body.print-large-aph .paper-items {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .print-large-aph .paper-key,
+  body.print-large-aph .paper-key {
+    columns: 1 !important;
+  }
+  .print-large-aph .paper-title { font-size: 28pt !important; }
+  .print-large-aph .paper-how, .print-large-aph .paper-time, .print-large-aph .paper-sub { font-size: 20pt !important; line-height: 1.5 !important; }
+  .print-large-aph .pi { height: auto !important; padding: 3mm 0 !important; }
+  .print-large-aph .ps, .print-large-aph .pdv, .print-large-aph .pl, .print-large-aph .pp { font-size: 26pt !important; }
 }
 
 /* Screen-preview reading-theme, dark, and high-contrast parity (tokens inherited from packets.css) */

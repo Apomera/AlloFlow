@@ -511,6 +511,8 @@
       'ul{padding-inline-start:1.3rem}li{margin:.3rem 0}pre.draft{white-space:pre-wrap;font:inherit;margin:0}.badge{display:inline-block;padding:.2rem .65rem;border-radius:999px;background:#e9f6f2;color:#005f59;font-weight:700;border:1px solid #005f59}' +
       '.cert{border:4px double #005f59;border-radius:1rem;padding:2rem;text-align:center;background:#fbfefd}.cert h1{font-size:1.9rem}.cert .code{font-size:1.45rem;font-weight:700;margin:.9rem 0;color:#162f39}' +
       'table{width:100%;border-collapse:collapse;margin:.6rem 0}tr{break-inside:avoid}th,td{text-align:start;overflow-wrap:anywhere;padding:.4rem .5rem;border-bottom:1px solid #cbdad9;font-size:.95rem}' +
+      '.cert-hours{font-size:1.15rem;margin-top:1rem}.cert-list{text-align:left}.cert-start{text-align:start}.cert-info{margin-top:.85rem}.exam-score{font-size:1.2rem}.pb-rtl{text-align:right}.tvm-sign{margin-top:1rem}' +
+      '.qr-pair{display:flex;flex-wrap:wrap;gap:1.25rem;align-items:center;margin:1rem 0}.qr-border{padding:.5rem;border:1px solid #cbdad9;border-radius:.6rem;background:#fff}' +
       '@media print{body{margin:0;max-width:none}.no-print{display:none}}';
     const openStyle = '<' + 'style>';
     const closeStyle = '<' + '/style>';
@@ -1482,7 +1484,7 @@
       '<p><span class="badge">' + escHtml(milestoneStatusFor(mins)) + '</span></p>' +
       '<p><strong>' + escHtml(t('practiceTime')) + ' · <bdi>' + Math.floor(mins / 60) + ' h ' + mins % 60 + ' min</bdi></strong></p>' +
       '<p>' + escHtml(t('practiceDays')) + ' · ' + new Set(counted.map(r => r.date)).size + ' &nbsp; ' + escHtml(t('practiceLessons')) + ' · ' + lessons + '</p>' +
-      (tracksList ? '<div class="box" style="text-align:start"><strong>' + escHtml(t('practiceSkills')) + '</strong><ul lang="en" dir="ltr">' + tracksList + '</ul></div>' : '') +
+      (tracksList ? '<div class="box cert-start"><strong>' + escHtml(t('practiceSkills')) + '</strong><ul lang="en" dir="ltr">' + tracksList + '</ul></div>' : '') +
       '<p>' + escHtml(t('suggestedNextStep')) + ' · <bdi lang="en">' + escHtml(next) + '</bdi></p>' +
       '<p class="meta">' + escHtml(t('practiceOnly')) + '</p></div>';
     downloadZeroScriptHtml('AlloFlow-My-Learning-Record-' + todayIso() + '.html', t('studyHoursHeading'), body, '', uiLang);
@@ -1623,9 +1625,9 @@
       '<p>Independent practice</p>' +
       '<p class="code">' + escHtml(mod.certificateTitle || mod.title) + '</p>' +
       '<p><span class="badge">' + escHtml(mod.northstarStandard || mod.northstarArea) + '</span></p>' +
-      '<p style="margin-top:.85rem">Learner Code: <strong>' + escHtml(code) + '</strong> · Date: <strong>' + escHtml(todayIso()) + '</strong></p>' +
+      '<p class="cert-info">Learner Code: <strong>' + escHtml(code) + '</strong> · Date: <strong>' + escHtml(todayIso()) + '</strong></p>' +
       '<p>Practice result · <strong>' + escHtml(scoreLine) + '</strong></p>' +
-      '<div class="box" style="text-align:left"><strong>Skills to practice</strong><ul>' + checksHtml + '</ul></div>' +
+      '<div class="box cert-list"><strong>Skills to practice</strong><ul>' + checksHtml + '</ul></div>' +
       '<p class="meta">This personal practice record does not grant Northstar certification.</p>' +
       '<p class="meta">' + escHtml(t('practiceOnly')) + '</p>' +
       '</div>';
@@ -1973,7 +1975,7 @@
     }
     refreshVoice();
     view('lesson', 'prompt');
-    if (round.oral && $('auto').checked) speak(item.prompt);
+    if (round.oral && $('auto').checked && !window.AlloPacketUdl?.isScreenReaderQuiet?.() && document.documentElement.dataset.udlSrQuiet !== '1') speak(item.prompt);
   }
   function feedback() {
     if (!round || round.checked) return;
@@ -2071,7 +2073,7 @@
   function refreshVoice() {
     const available = !!localVoice();
     const hasAudioHook = canTryCompanionAudio();
-    $('auto').disabled = !available;
+    $('auto').disabled = !available || document.documentElement.dataset.udlSrQuiet === '1' || document.documentElement.dataset.alloSrQuiet === '1';
     $('auto-label').textContent = available ? t('readEachAloud', 'Read each question aloud') : 'Text mode · No local English voice';
     $('voice-note').textContent = available ? '' : 'No local English voice is available. Read the question on screen or ask a partner to read it.';
     $('hear-question').hidden = $('hear-answer').hidden = $('pace-label').hidden = !available;
@@ -2083,16 +2085,16 @@
   }
 
   function hideAllStopButtons() {
-    for (const id of ['stop-speech', 'esol-stop', 'casas-audio-stop', 'uscis-audio-stop', 'nmrc-audio-stop', 'rp-audio-stop', 'pb-audio-stop', 'prelit-audio-stop']) {
+    for (const id of ['wl-stop', 'stop-speech', 'esol-stop', 'casas-audio-stop', 'uscis-audio-stop', 'nmrc-audio-stop', 'rp-audio-stop', 'pb-audio-stop', 'prelit-audio-stop']) {
       if ($(id)) $(id).hidden = true;
     }
   }
 
-  function showMobileAudioBar(title, replayFn) {
+  function showMobileAudioBar(title, replayFn, language = 'en') {
     lastMobileAudioReplay = typeof replayFn === 'function' ? replayFn : null;
     if (!mobileAudioBar) return;
     const label = String(title || 'Audio playback').replace(/\s+/g, ' ').trim().slice(0, 64);
-    mobileAudioBar.show(label || 'Audio playback', true);
+    mobileAudioBar.show(label || 'Audio playback', true, language);
     if ($('pae-mobile-audio-bar')) $('pae-mobile-audio-bar').hidden = false;
   }
 
@@ -2221,7 +2223,7 @@
       utterance = next;
       if ($(stopBtnId)) $(stopBtnId).hidden = false;
       if ($(noteId)) $(noteId).textContent = '';
-      showMobileAudioBar(text, () => speakInLang(text, code, rateOverride, stopBtnId, noteId));
+      showMobileAudioBar(text, () => speakInLang(text, code, rateOverride, stopBtnId, noteId), code);
       next.onend = next.onerror = event => {
         if (utterance !== next) return;
         utterance = null;
@@ -2261,7 +2263,7 @@
     companionAudio = audio;
     if ($(stopBtnId)) $(stopBtnId).hidden = false;
     if ($(noteId)) $(noteId).textContent = '';
-    showMobileAudioBar(text || safeId, () => playPhrasebookAudio(safeLang, safeId, text, playRate, stopBtnId, noteId));
+    showMobileAudioBar(text || safeId, () => playPhrasebookAudio(safeLang, safeId, text, playRate, stopBtnId, noteId), safeLang);
     let fellBack = false;
     const fallback = () => {
       if (fellBack || companionAudio !== audio) return;
@@ -2308,7 +2310,7 @@
     companionAudio = audio;
     if ($(stopBtnId)) $(stopBtnId).hidden = false;
     if ($(noteId)) $(noteId).textContent = '';
-    showMobileAudioBar(text || safeId, () => playPrelitGlossAudio(safeLang, safeId, text, playRate, stopBtnId, noteId));
+    showMobileAudioBar(text || safeId, () => playPrelitGlossAudio(safeLang, safeId, text, playRate, stopBtnId, noteId), safeLang);
     let fellBack = false;
     const fallback = () => {
       if (fellBack || companionAudio !== audio) return;
@@ -2359,7 +2361,7 @@
       return speakInLang(text, cleanLang, 1, 'stop-speech', 'voice-note');
     }
     companionAudio = audio;
-    showMobileAudioBar(text || safeUrl, () => playGuidedAudioUrl(safeUrl, text, cleanLang));
+    showMobileAudioBar(text || safeUrl, () => playGuidedAudioUrl(safeUrl, text, cleanLang), cleanLang);
     let fellBack = false;
     const fallback = () => {
       if (fellBack || companionAudio !== audio) return;
@@ -2554,6 +2556,7 @@
         };
       }
       if (viewMode === 'coach') payload.viewMode = 'coach';
+      if (document.documentElement.dataset.udlSrQuiet === '1') payload.srQuiet = true;
       if (prelitAudioFirst) payload.prelitAudioFirst = true;
       const seed = JSON.stringify(payload).replace(/</g, '\\u003c');
       const marker = '<script id="pae-start" type="application/json">{}<\/script>';
@@ -3481,7 +3484,7 @@
     const body = '<h1>HiSET Coach Readiness Report</h1>' +
       '<p class="meta">Portland Adult Education · Learning Lab · Learner code: <strong>' + escHtml(code) + '</strong> · Date: ' + escHtml(lastHisetExam.date) + '</p>' +
       '<div class="box"><strong>' + escHtml(lastHisetExam.title) + '</strong>' +
-      '<p style="font-size:1.2rem"><strong>Overall Score: ' + lastHisetExam.correct + ' / ' + lastHisetExam.total + ' (' + lastHisetExam.percent + '%)</strong> · Time used: ' + escHtml(lastHisetExam.timeUsed) + '</p>' +
+      '<p class="exam-score"><strong>Overall Score: ' + lastHisetExam.correct + ' / ' + lastHisetExam.total + ' (' + lastHisetExam.percent + '%)</strong> · Time used: ' + escHtml(lastHisetExam.timeUsed) + '</p>' +
       '<p>Practice suggestion · <span class="badge">' + (lastHisetExam.percent >= 80 ? 'Review your work with a teacher' : 'Continue Targeted Subtest Practice') + '</span></p></div>' +
       '<h2>Subtest Breakdown</h2>' +
       '<table><thead><tr><th>HiSET Subtest</th><th>Correct</th><th>Percent</th><th>Readiness Indicator</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>' +
@@ -3958,7 +3961,7 @@
     const isRtl = langMeta.dir === 'rtl';
     const rows = vis.map(ph =>
       '<tr><td lang="en" dir="ltr"><strong>' + escHtml(ph.text.en) + '</strong><br><span class="meta">' + escHtml(ph.phonetic) + '</span></td>' +
-      '<td lang="' + escHtml(pbLang) + '" dir="' + (isRtl ? 'rtl' : 'ltr') + '"' + (isRtl ? ' style="text-align:right"' : '') + '>' + escHtml(ph.text[pbLang] || ph.text.en) + '</td></tr>'
+      '<td lang="' + escHtml(pbLang) + '" dir="' + (isRtl ? 'rtl' : 'ltr') + '"' + (isRtl ? ' class="pb-rtl"' : '') + '>' + escHtml(ph.text[pbLang] || ph.text.en) + '</td></tr>'
     ).join('');
     const body = '<h1>Portland Survival Bilingual Pocket Study Card</h1>' +
       '<p class="meta">Portland Adult Education · Learning Lab · English ↔ ' + escHtml(langMeta.nativeName + ' (' + langMeta.label + ')') + ' · ' + vis.length + ' phrases · ' + escHtml(todayIso()) + '</p>' +
@@ -6063,11 +6066,11 @@
     const unitRows = spec.units.map(u =>
       '<tr><td>[ ]</td><td><strong>' + escHtml(u.title) + '</strong><br><span class="meta">' + escHtml(u.verificationEvidence) + '</span></td></tr>'
     ).join('');
-    const body = '<div class="cert" style="text-align:left">' +
+    const body = '<div class="cert cert-list">' +
       '<p class="meta">PORTLAND ADULT EDUCATION · LEARNING LAB TAKE-HOME ASSIGNMENT SLIP</p>' +
       '<h1>' + escHtml(spec.title) + '</h1>' +
-      '<div style="display:flex;flex-wrap:wrap;gap:1.25rem;align-items:center;margin:1rem 0">' +
-      '<div style="padding:.5rem;border:1px solid #cbdad9;border-radius:.6rem;background:#fff">' + qrMarkup + '</div>' +
+      '<div class="qr-pair">' +
+      '<div class="qr-border">' + qrMarkup + '</div>' +
       '<div><p><strong>Share Code:</strong> <span class="badge">' + escHtml(spec.shareCode) + '</span></p>' +
       '<p><strong>Study link</strong> <code>' + escHtml(link) + '</code></p>' +
       '<p>' + escHtml(t('practiceOnly')) + ' · ' + escHtml(todayIso()) + '</p>' +
@@ -6718,6 +6721,45 @@
     hideMobileAudioBar();
   }
 
+  // This standalone file never reads saved browser preferences. Keep controls
+  // in memory and honor the host's accessibility events when it supplies them.
+  function initReadingComfort() {
+    const doc = document.documentElement;
+    const quiet = $('pae-sr-quiet');
+    const contrast = $('pae-contrast');
+    const readerQuiet = () => doc.dataset.udlSrQuiet === '1' || doc.dataset.alloSrQuiet === '1';
+    const host = window.AlloPacketUdl;
+    if (!host) window.AlloPacketUdl = { isScreenReaderQuiet: readerQuiet };
+
+    function setQuiet(value) {
+      if (value) doc.dataset.udlSrQuiet = '1';
+      else delete doc.dataset.udlSrQuiet;
+      quiet.setAttribute('aria-pressed', String(readerQuiet()));
+      if (readerQuiet()) {
+        $('auto').checked = false;
+        stopPlayback();
+        for (const sim of [rpVoiceSim, nmrcVoiceSim, n400VoiceSim]) sim?.stopPlayback?.();
+        window.speechSynthesis?.cancel?.();
+      }
+      refreshVoice();
+      window.AlloPacketGuidedReader?.syncSrQuiet?.();
+    }
+    const fromHost = event => {
+      const value = event.detail?.srQuiet ?? event.detail?.prefs?.srQuiet ?? host?.isScreenReaderQuiet?.();
+      if (typeof value === 'boolean') setQuiet(value);
+    };
+    window.addEventListener('alloflow:udl-change', fromHost);
+    window.addEventListener('alloflow-udl-change', fromHost);
+    quiet.onclick = () => setQuiet(!readerQuiet());
+    contrast.onclick = () => {
+      if (doc.dataset.udlHc === '1') delete doc.dataset.udlHc;
+      else doc.dataset.udlHc = '1';
+      contrast.setAttribute('aria-pressed', String(doc.dataset.udlHc === '1'));
+    };
+    setQuiet(readerQuiet() || initial.srQuiet === true || host?.isScreenReaderQuiet?.());
+  }
+
+
   // Initial render
   initStudioTabs();
   initViewModeSwitch();
@@ -6756,6 +6798,7 @@
   refreshVoice();
   renderBoard();
   applyUiLang(uiLang, { isBoot: true });
+  initReadingComfort();
   applyPlaylistFromHash();
   window.addEventListener('hashchange', () => {
     applyLangFromLocationChange();
