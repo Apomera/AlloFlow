@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-15T00:05:58.708Z",
+  "generated_at": "2026-12-30T02:36:23.877Z",
   "entries": [
     {
       "slug": "shapes_sorting_size_grade_k",
@@ -40,8 +40,20 @@
           "description": "classify objects into given categories and count the numbers of objects in each category"
         }
       ],
+      "learning_purpose": "Show how two flat shapes are alike by tracing their sides and counting their corners.",
       "review_status": null,
       "resource_count": 12,
+      "core_resource_count": 2,
+      "glossary_terms": [
+        "Circle",
+        "Triangle",
+        "Square and Rectangle",
+        "Hexagon",
+        "Cube",
+        "Sphere",
+        "Cylinder and Cone",
+        "Sorting Rule"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -132,8 +144,19 @@
           "description": "Acids and Bases: pH/pOH, strong vs. weak equilibria, titration curves, indicators, buffers, and Henderson-Hasselbalch"
         }
       ],
+      "learning_purpose": "Read a titration curve and explain how a buffer changes the way pH responds.",
       "review_status": null,
       "resource_count": 12,
+      "glossary_terms": [
+        "Proton Transfer",
+        "pH Scale",
+        "Dissociation",
+        "Conjugate Pair",
+        "Titration",
+        "Equivalence",
+        "Buffer",
+        "Indicator"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -228,8 +251,19 @@
           "description": "gather relevant information from multiple authoritative sources, assess credibility and accuracy, and avoid plagiarism"
         }
       ],
+      "learning_purpose": "Trace an AI-generated claim to its source and check its context against independent evidence.",
       "review_status": null,
       "resource_count": 12,
+      "glossary_terms": [
+        "Language Model",
+        "Hallucination",
+        "Training Data",
+        "Bias",
+        "Lateral Reading",
+        "Primary Source",
+        "Deepfake",
+        "Human-in-the-Loop"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -320,8 +354,22 @@
           "description": "apply the area and perimeter formulas for rectangles in real world problems"
         }
       ],
+      "learning_purpose": "Measure rectangles and explain why perimeter uses lengths and area uses square units.",
       "review_status": null,
       "resource_count": 16,
+      "core_resource_count": 2,
+      "glossary_terms": [
+        "Perimeter",
+        "Area",
+        "Length",
+        "Width",
+        "Rectangle",
+        "Square",
+        "Square unit",
+        "Formula",
+        "Dimension",
+        "Estimate"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -414,8 +462,19 @@
           "description": "gather and synthesize relevant information from multiple authoritative sources"
         }
       ],
+      "learning_purpose": "Write a debatable claim, combine evidence from sources and respond to a counterclaim.",
       "review_status": null,
       "resource_count": 12,
+      "glossary_terms": [
+        "Thesis",
+        "Synthesis",
+        "Counterclaim",
+        "Rebuttal",
+        "Concession",
+        "Straw Man",
+        "False Dilemma",
+        "Cohesion"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -506,8 +565,20 @@
           "description": "Responsible Decision-Making: weighing ethical and safety outcomes of choices"
         }
       ],
+      "learning_purpose": "Ask for a specific hint and show how upstanders can invite a classmate to join an activity.",
       "review_status": null,
       "resource_count": 12,
+      "core_resource_count": 2,
+      "glossary_terms": [
+        "Self-Advocacy",
+        "Asking for Help",
+        "Bystander",
+        "Upstander",
+        "Ally",
+        "Boundary",
+        "Tattling vs. Reporting",
+        "Belonging"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -597,8 +668,21 @@
           "description": "gather relevant information from multiple sources and assess the credibility and accuracy of each source"
         }
       ],
+      "learning_purpose": "Trace a claim to its original source, compare independent reports and decide what the evidence supports.",
       "review_status": "Illustrated original teaching draft; educator review pending",
       "resource_count": 21,
+      "glossary_terms": [
+        "Claim",
+        "Evidence",
+        "Publisher",
+        "Lateral reading",
+        "Original source",
+        "Corroboration",
+        "Scope",
+        "Causal claim",
+        "Conflict of interest",
+        "Uncertainty"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -704,8 +788,20 @@
           "description": "Self-Management: handling big feelings and using calm-down and stress tools safely"
         }
       ],
+      "learning_purpose": "Name a feeling in a pretend situation, notice a body clue and choose a calming tool.",
       "review_status": null,
       "resource_count": 12,
+      "core_resource_count": 2,
+      "glossary_terms": [
+        "Emotion",
+        "Body Clues",
+        "Calm-Down Corner",
+        "Breathing",
+        "Frustration",
+        "Sensory Tool",
+        "Self-Talk",
+        "Trusted Adult"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -797,8 +893,23 @@
           "description": "integrate quantitative or technical information expressed in words with a version expressed visually"
         }
       ],
+      "learning_purpose": "Trace how the lungs and heart work together when someone starts to run.",
       "review_status": null,
       "resource_count": 17,
+      "glossary_terms": [
+        "System",
+        "Respiratory",
+        "Circulatory",
+        "Digestive",
+        "Nervous",
+        "Skeletal",
+        "Muscular",
+        "Oxygen",
+        "Nutrient",
+        "Organ",
+        "Vessel",
+        "Coordinate"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -889,8 +1000,19 @@
           "description": "use observations or measurements as evidence of weathering effects or erosion rates"
         }
       ],
+      "learning_purpose": "Use clues in a landscape to tell where rock broke apart, moved and settled.",
       "review_status": "AI content and structural checks; educator review pending",
       "resource_count": 16,
+      "glossary_terms": [
+        "Weathering",
+        "Erosion",
+        "Sediment",
+        "Deposition",
+        "Slope",
+        "Runoff",
+        "Evidence",
+        "Model"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -978,8 +1100,23 @@
           "description": "explain the relationships between events in a historical text"
         }
       ],
+      "learning_purpose": "Compare British and colonial views on taxes and trace how a dispute grew into a revolution.",
       "review_status": null,
       "resource_count": 15,
+      "glossary_terms": [
+        "Colony",
+        "Parliament",
+        "Tax",
+        "Representation",
+        "Boycott",
+        "Protest",
+        "Militia",
+        "Repeal",
+        "Congress",
+        "Liberty",
+        "Loyalist",
+        "Patriot"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -1076,8 +1213,23 @@
           "description": "trace and evaluate the argument and specific claims in a text"
         }
       ],
+      "learning_purpose": "Support a text’s central idea with a quotation and explain why those words matter.",
       "review_status": null,
       "resource_count": 16,
+      "glossary_terms": [
+        "Central idea",
+        "Claim",
+        "Evidence",
+        "Cite",
+        "Relevant",
+        "Develop",
+        "Inference",
+        "Argument",
+        "Objective",
+        "Bias",
+        "Quotation",
+        "Support"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -1170,8 +1322,19 @@
           "description": "evaluate social and political systems in different contexts, times, and places"
         }
       ],
+      "learning_purpose": "Analyze how a veto, a nomination and judicial review distribute power across the three branches.",
       "review_status": null,
       "resource_count": 12,
+      "glossary_terms": [
+        "Checks & Balances",
+        "Veto",
+        "Judicial Review",
+        "Federalism",
+        "Bicameral",
+        "Confirmation",
+        "Amendment",
+        "Precedent"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -1262,8 +1425,19 @@
           "description": "apply scientific principles and evidence to provide an explanation about the effects of changing temperature or concentration on reaction rate"
         }
       ],
+      "learning_purpose": "Balance a reaction equation and use its coefficients to compare quantities of reactants and products.",
       "review_status": null,
       "resource_count": 12,
+      "glossary_terms": [
+        "Conservation",
+        "Coefficients",
+        "Mole",
+        "Molar Mass",
+        "Mole Ratio",
+        "Limiting Agent",
+        "Percent Yield",
+        "Catalyst"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -1354,8 +1528,20 @@
           "description": "co-creating and practicing positive classroom expectations"
         }
       ],
+      "learning_purpose": "Practice taking turns and show how a classroom agreement helps everyone join in.",
       "review_status": null,
       "resource_count": 12,
+      "core_resource_count": 2,
+      "glossary_terms": [
+        "Agreement",
+        "Respect",
+        "Listening",
+        "Taking Turns",
+        "Safe Hands",
+        "Include",
+        "Voice Level",
+        "Morning Meeting"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -1442,8 +1628,20 @@
           "description": "describe the goods and services that people in the local community produce and those that are produced in other communities"
         }
       ],
+      "learning_purpose": "Match helpers to their tools and tell a good you can hold from a service someone provides.",
       "review_status": null,
       "resource_count": 12,
+      "core_resource_count": 2,
+      "glossary_terms": [
+        "Community",
+        "Community Helper",
+        "Firefighter",
+        "Librarian",
+        "Nurse",
+        "Postal Worker",
+        "Goods",
+        "Services"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -1530,8 +1728,20 @@
           "description": "for any number from 1 to 9, find the number that makes 10 when added to the given number"
         }
       ],
+      "learning_purpose": "Count each object once, compare two groups and fill the empty spaces in a ten-frame.",
       "review_status": null,
       "resource_count": 12,
+      "core_resource_count": 2,
+      "glossary_terms": [
+        "Count",
+        "One-to-One Match",
+        "Five-Frame",
+        "Ten-Frame",
+        "More",
+        "Fewer",
+        "Equal",
+        "Partners of Ten"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -1628,8 +1838,22 @@
           "description": "teaching expected behaviors in context"
         }
       ],
+      "learning_purpose": "Turn a shared value into a classroom agreement that gives everyone a way to participate.",
       "review_status": null,
       "resource_count": 15,
+      "glossary_terms": [
+        "Norm",
+        "Rule",
+        "Crew",
+        "Specific",
+        "Shared",
+        "Revisit",
+        "Pass",
+        "Cooperate",
+        "Participation",
+        "Signal",
+        "HOWL"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -1732,8 +1956,23 @@
           "description": "restorative practices integrated with PBIS"
         }
       ],
+      "learning_purpose": "Compare two ways to respond to harm and choose a repair that considers who was affected.",
       "review_status": null,
       "resource_count": 15,
+      "glossary_terms": [
+        "Steward",
+        "Resource",
+        "Harm",
+        "Restorative",
+        "Repair",
+        "Responsibility",
+        "Affected",
+        "Apology",
+        "Routine",
+        "Standing",
+        "Crew",
+        "HOWL"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -1836,8 +2075,23 @@
           "description": "self-regulation as an expected behavior taught in context"
         }
       ],
+      "learning_purpose": "Use a fictional check-in to choose or ask for a support that fits the task.",
       "review_status": null,
       "resource_count": 15,
+      "glossary_terms": [
+        "State",
+        "Zone",
+        "Window",
+        "Activated",
+        "Shutdown",
+        "Mindful",
+        "Reset",
+        "Regulate",
+        "Sensory",
+        "Participate",
+        "Crew",
+        "HOWL"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -1936,8 +2190,23 @@
           "description": "teaching organizational routines as expected behaviors"
         }
       ],
+      "learning_purpose": "Design a routine for keeping track of assignments and decide how to tell whether it helps.",
       "review_status": null,
       "resource_count": 15,
+      "glossary_terms": [
+        "System",
+        "Willpower",
+        "Capture",
+        "Launch",
+        "Reset",
+        "Prepared",
+        "Thoughtful",
+        "Deadline",
+        "Chunk",
+        "Habit",
+        "Crew",
+        "HOWL"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -2040,8 +2309,23 @@
           "description": "teaching help-seeking as an expected behavior"
         }
       ],
+      "learning_purpose": "Rehearse a request for help that names the task, the sticking point and a useful next step.",
       "review_status": null,
       "resource_count": 15,
+      "glossary_terms": [
+        "Advocate",
+        "Describe",
+        "Express",
+        "Ask",
+        "Reinforce",
+        "Specific",
+        "Vague",
+        "Persevere",
+        "Script",
+        "Option",
+        "Crew",
+        "HOWL"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -2144,8 +2428,23 @@
           "description": "teaching academic perseverance as an expected behavior"
         }
       ],
+      "learning_purpose": "Use a rubric to compare feedback with a work sample and choose one revision.",
       "review_status": null,
       "resource_count": 15,
+      "glossary_terms": [
+        "Feedback",
+        "Verdict",
+        "Target",
+        "Rubric",
+        "Assess",
+        "Revise",
+        "Redo",
+        "Evidence",
+        "Gap",
+        "Yet",
+        "Crew",
+        "HOWL"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -2248,8 +2547,23 @@
           "description": "teaching perspective-taking as an expected behavior"
         }
       ],
+      "learning_purpose": "Separate what you observed from what you guessed and ask a question about another perspective.",
       "review_status": null,
       "resource_count": 15,
+      "glossary_terms": [
+        "Story",
+        "Fact",
+        "Attribution",
+        "Perspective",
+        "Assume",
+        "Open question",
+        "Viewpoint swap",
+        "Misunderstanding",
+        "Hold loosely",
+        "Cooperate",
+        "Crew",
+        "HOWL"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -2352,8 +2666,23 @@
           "description": "teaching bystander-to-upstander behavior in context"
         }
       ],
+      "learning_purpose": "Practice a small way to include someone who is left out or talked over.",
       "review_status": null,
       "resource_count": 15,
+      "glossary_terms": [
+        "Bystander",
+        "Upstander",
+        "Bystander effect",
+        "Small move",
+        "Exclude",
+        "Redirect",
+        "Low risk",
+        "Spectacle",
+        "Check in",
+        "Community",
+        "Crew",
+        "HOWL"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -2456,8 +2785,23 @@
           "description": "teaching device boundaries as expected behavior"
         }
       ],
+      "learning_purpose": "Spot a distraction and choose a way to focus that keeps needed tools within reach.",
       "review_status": null,
       "resource_count": 15,
+      "glossary_terms": [
+        "Attention",
+        "Pull",
+        "Boundary",
+        "Ban",
+        "Notification",
+        "Streak",
+        "Autoplay",
+        "Mindful",
+        "Catch up",
+        "Choice",
+        "Crew",
+        "HOWL"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -2560,8 +2904,23 @@
           "description": "teaching self-monitoring as an expected behavior"
         }
       ],
+      "learning_purpose": "Study a plan that stalled, find the step that broke down and decide what to check next.",
       "review_status": null,
       "resource_count": 15,
+      "glossary_terms": [
+        "Review",
+        "Checkpoint",
+        "Count",
+        "Revise",
+        "Wish",
+        "Collide",
+        "Trend",
+        "Prepared",
+        "Timely",
+        "System",
+        "Crew",
+        "HOWL"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -2664,8 +3023,23 @@
           "description": "teaching cooperative work as an expected behavior"
         }
       ],
+      "learning_purpose": "Map out a group project so teammates know which tasks depend on one another.",
       "review_status": null,
       "resource_count": 15,
+      "glossary_terms": [
+        "Part",
+        "Whole",
+        "Social loafing",
+        "Expedition",
+        "Depend",
+        "Deadline",
+        "Quality",
+        "Hope",
+        "Visible",
+        "Ask early",
+        "Crew",
+        "HOWL"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -2768,8 +3142,23 @@
           "description": "teaching self-assessment as an expected behavior"
         }
       ],
+      "learning_purpose": "Plan a student-led conference using a work sample to explain progress toward a goal.",
       "review_status": null,
       "resource_count": 15,
+      "glossary_terms": [
+        "Evidence",
+        "Claim",
+        "Adjective",
+        "Level",
+        "Gap",
+        "Student-led conference",
+        "Rehearse",
+        "Self-assess",
+        "Term",
+        "Believable",
+        "Crew",
+        "HOWL"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -2862,8 +3251,22 @@
           "code": "CCSS.ELA-LITERACY.SL.1.1 (participate in collaborative conversations about grade 1 topics with peers and adults). NOTE: "
         }
       ],
+      "learning_purpose": "Use a model of Earth’s spin to explain why we have day and night.",
       "review_status": null,
       "resource_count": 15,
+      "core_resource_count": 2,
+      "glossary_terms": [
+        "Sun",
+        "Star",
+        "Moon",
+        "Earth",
+        "Spin",
+        "Day",
+        "Night",
+        "Sunrise",
+        "Sunset",
+        "Pattern"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -2953,8 +3356,21 @@
           "description": "follow precisely a multistep procedure when carrying out experiments, taking measurements, or performing technical tasks"
         }
       ],
+      "learning_purpose": "Compare properties before and after a change to decide whether a new substance formed.",
       "review_status": null,
       "resource_count": 16,
+      "glossary_terms": [
+        "Reaction",
+        "Reactant",
+        "Product",
+        "Substance",
+        "Property",
+        "Physical",
+        "Precipitate",
+        "Indicator",
+        "Atom",
+        "Conserved"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -3047,8 +3463,19 @@
           "description": "make and defend a claim based on evidence that inheritable genetic variations may result from mutations"
         }
       ],
+      "learning_purpose": "Use a diagram to trace how a cell reads instructions from DNA to make a protein.",
       "review_status": null,
       "resource_count": 12,
+      "glossary_terms": [
+        "Double Helix",
+        "Nucleotide",
+        "Base Pairing",
+        "mRNA",
+        "Codon",
+        "Ribosome",
+        "tRNA",
+        "Protein Folding"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -3143,8 +3570,21 @@
           "description": "apply scientific ideas to design, test, and refine a device that converts energy from one form to another"
         }
       ],
+      "learning_purpose": "Use clues from moving or warming objects to show where energy went.",
       "review_status": null,
       "resource_count": 16,
+      "glossary_terms": [
+        "Energy",
+        "Motion",
+        "Speed",
+        "Transfer",
+        "Collide",
+        "Sound",
+        "Light",
+        "Heat",
+        "Current",
+        "Change"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -3237,8 +3677,22 @@
           "description": "apply properties of operations as strategies to multiply and divide"
         }
       ],
+      "learning_purpose": "Build arrays of equal groups in rows and columns. Write a multiplication equation for each array.",
       "review_status": null,
       "resource_count": 16,
+      "core_resource_count": 2,
+      "glossary_terms": [
+        "Multiply",
+        "Product",
+        "Factor",
+        "Array",
+        "Row",
+        "Column",
+        "Group",
+        "Equal",
+        "Total",
+        "Repeat"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -3332,8 +3786,21 @@
           "description": "determine the meaning of words and phrases as they are used in a text, including vocabulary specific to domains related to history and social studies"
         }
       ],
+      "learning_purpose": "Compare choices when time or resources are limited and name the next best option given up.",
       "review_status": null,
       "resource_count": 16,
+      "glossary_terms": [
+        "Scarcity",
+        "Scarce",
+        "Choice",
+        "Trade-off",
+        "Opportunity",
+        "Alternative",
+        "Benefit",
+        "Sunk",
+        "Marginal",
+        "Incentive"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -3430,8 +3897,19 @@
           "description": "practicing stress-management and self-regulation behaviors"
         }
       ],
+      "learning_purpose": "Break a study task into a first step and plan short sessions to practice recalling ideas.",
       "review_status": null,
       "resource_count": 12,
+      "glossary_terms": [
+        "Self-Management",
+        "Working Memory",
+        "Spaced Retrieval",
+        "Chunking",
+        "Friction Design",
+        "Eustress",
+        "Recovery",
+        "Self-Advocacy"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -3514,8 +3992,20 @@
           "description": "investigate evidence that vibrating materials can make sound and sound can make materials vibrate"
         }
       ],
+      "learning_purpose": "Compare sounds and point to the part of each object whose vibrations make the sound.",
       "review_status": "AI content and structural checks; educator review pending",
       "resource_count": 16,
+      "core_resource_count": 2,
+      "glossary_terms": [
+        "Sound",
+        "Vibrate",
+        "Drum",
+        "String",
+        "Loud",
+        "Quiet",
+        "Ears",
+        "Test"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -3602,8 +4092,21 @@
           "description": "determine the meaning of words and phrases, including figurative language"
         }
       ],
+      "learning_purpose": "Explain an author’s comparison, then write a metaphor of your own.",
       "review_status": null,
       "resource_count": 17,
+      "glossary_terms": [
+        "Simile",
+        "Metaphor",
+        "Personification",
+        "Hyperbole",
+        "Idiom",
+        "Literal",
+        "Figurative",
+        "Imagery",
+        "Compare",
+        "Symbol"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -3704,8 +4207,21 @@
           "description": "look for and make use of structure"
         }
       ],
+      "learning_purpose": "Count layers of unit cubes in a box and connect that count to the volume formula.",
       "review_status": null,
       "resource_count": 16,
+      "glossary_terms": [
+        "Volume",
+        "Unit",
+        "Cubic",
+        "Prism",
+        "Base",
+        "Layer",
+        "Area",
+        "Height",
+        "Capacity",
+        "Decompose"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -3799,8 +4315,23 @@
           "description": "explain relationships between concepts in a scientific text"
         }
       ],
+      "learning_purpose": "Follow energy through a food web and explain the roles of producers, consumers and decomposers.",
       "review_status": null,
       "resource_count": 17,
+      "glossary_terms": [
+        "Producer",
+        "Consumer",
+        "Decomposer",
+        "Herbivore",
+        "Carnivore",
+        "Omnivore",
+        "Food chain",
+        "Food web",
+        "Ecosystem",
+        "Energy",
+        "Nutrient",
+        "Population"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -3898,8 +4429,22 @@
           "description": "describe the relationship between a series of scientific ideas using language that pertains to cause and effect"
         }
       ],
+      "learning_purpose": "Compare pushes and pulls to explain how balanced and unbalanced forces affect motion.",
       "review_status": null,
       "resource_count": 16,
+      "core_resource_count": 2,
+      "glossary_terms": [
+        "Force",
+        "Push",
+        "Pull",
+        "Friction",
+        "Gravity",
+        "Motion",
+        "Balanced",
+        "Unbalanced",
+        "Pattern",
+        "Predict"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -3994,8 +4539,22 @@
           "description": "explain why fractions are equivalent"
         }
       ],
+      "learning_purpose": "Place a fraction on a number line and explain what the numerator and denominator tell you.",
       "review_status": null,
       "resource_count": 17,
+      "core_resource_count": 2,
+      "glossary_terms": [
+        "Fraction",
+        "Numerator",
+        "Denominator",
+        "Equivalent",
+        "Whole",
+        "Equal",
+        "Unit",
+        "Halves",
+        "Fourths",
+        "Compare"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -4092,8 +4651,19 @@
           "description": "Ideal Gas Law, Kinetic Molecular Theory, Maxwell-Boltzmann Distributions, Collision Theory, Activation Energy & Catalysts, Dynamic Equilibrium, Q vs. K, and Le Chatelier’s Principle"
         }
       ],
+      "learning_purpose": "Use particle models and graphs to explain gas pressure, reaction rates and equilibrium.",
       "review_status": null,
       "resource_count": 12,
+      "glossary_terms": [
+        "Kinetic Energy",
+        "Pressure",
+        "Energy Barrier",
+        "Catalyst",
+        "Collision",
+        "Equilibrium",
+        "Le Chatelier",
+        "Quotient"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -4192,8 +4762,19 @@
           "description": "interpersonal communication skills to enhance health and resolve conflict"
         }
       ],
+      "learning_purpose": "Rehearse a boundary that describes a conflict, names a need and makes a clear request.",
       "review_status": null,
       "resource_count": 12,
+      "glossary_terms": [
+        "Healthy Boundary",
+        "Assertiveness",
+        "Peer Pressure",
+        "Active Listening",
+        "I-Statement",
+        "De-escalation",
+        "Digital Respect",
+        "Repair"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -4288,8 +4869,22 @@
           "description": "recognize and read grade-appropriate irregularly spelled words"
         }
       ],
+      "learning_purpose": "Keep a word ending, change the first sound and read the new rhyming words.",
       "review_status": null,
       "resource_count": 15,
+      "core_resource_count": 2,
+      "glossary_terms": [
+        "Word",
+        "Letter",
+        "Sound",
+        "Chunk",
+        "Start",
+        "Family",
+        "Rhyme",
+        "Vowel",
+        "Blend",
+        "Pattern"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -4378,8 +4973,20 @@
           "description": "demonstrate basic knowledge of one-to-one letter-sound correspondences by producing the primary sound or many of the most frequent sounds for each consonant"
         }
       ],
+      "learning_purpose": "Listen for beginning sounds, match words that rhyme and blend sounds into a word.",
       "review_status": null,
       "resource_count": 12,
+      "core_resource_count": 2,
+      "glossary_terms": [
+        "Beginning Sound",
+        "Ending Sound",
+        "Rhyme",
+        "Word Family",
+        "Syllable",
+        "Blend",
+        "Vowel",
+        "Consonant"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -4470,8 +5077,19 @@
           "description": "develop and evaluate probability models"
         }
       ],
+      "learning_purpose": "Compare a probability model with results from trials and explain where they differ.",
       "review_status": "AI content and structural checks; educator review pending",
       "resource_count": 16,
+      "glossary_terms": [
+        "Outcome",
+        "Event",
+        "Trial",
+        "Probability",
+        "Model",
+        "Random",
+        "Replacement",
+        "Frequency"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -4558,8 +5176,23 @@
           "description": "construct a function to model a linear relationship, determining rate of change and initial value"
         }
       ],
+      "learning_purpose": "Read the starting value and slope of a line and explain what they mean in a real situation.",
       "review_status": null,
       "resource_count": 16,
+      "glossary_terms": [
+        "Linear",
+        "Slope",
+        "Intercept",
+        "Rise",
+        "Run",
+        "Rate",
+        "Origin",
+        "Variable",
+        "Positive",
+        "Negative",
+        "Function",
+        "Model"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -4648,8 +5281,20 @@
           "description": "use a model to represent the relationship between the needs of different plants or animals and the places they live"
         }
       ],
+      "learning_purpose": "Compare a plant and an animal and show how a habitat provides what living things need.",
       "review_status": null,
       "resource_count": 12,
+      "core_resource_count": 2,
+      "glossary_terms": [
+        "Living Thing",
+        "Nonliving Thing",
+        "Sunlight",
+        "Water",
+        "Air",
+        "Food",
+        "Shelter",
+        "Habitat"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -4741,8 +5386,22 @@
           "description": "follow precisely a multistep procedure when carrying out experiments or taking measurements"
         }
       ],
+      "learning_purpose": "Use a magnet’s poles and the materials around it to predict attraction or repulsion.",
       "review_status": null,
       "resource_count": 16,
+      "glossary_terms": [
+        "Magnet",
+        "Pole",
+        "Attract",
+        "Repel",
+        "Field",
+        "Magnetic",
+        "Electromagnet",
+        "Current",
+        "Compass",
+        "Force",
+        "Core"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -4835,8 +5494,21 @@
           "description": "refer to details and examples when explaining what a text says"
         }
       ],
+      "learning_purpose": "Name a passage’s topic, state its main idea and choose details that support it.",
       "review_status": null,
       "resource_count": 16,
+      "glossary_terms": [
+        "Main idea",
+        "Topic",
+        "Detail",
+        "Support",
+        "Summary",
+        "Stated",
+        "Implied",
+        "Evidence",
+        "Paragraph",
+        "Relevant"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -4929,8 +5601,20 @@
           "description": "use maps, globes, and other simple geographic models to identify cultural and environmental characteristics of places"
         }
       ],
+      "learning_purpose": "Compare a globe and a paper map, then use symbols and a key to map a familiar place.",
       "review_status": null,
       "resource_count": 12,
+      "core_resource_count": 2,
+      "glossary_terms": [
+        "Map",
+        "Globe",
+        "Land",
+        "Water",
+        "Map Symbol",
+        "Map Key",
+        "Near and Far",
+        "Neighborhood"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -5018,8 +5702,21 @@
           "description": "integrate quantitative or technical information expressed in words with a version expressed visually"
         }
       ],
+      "learning_purpose": "Use a model of the Sun, Earth and Moon to explain why the Moon’s shape seems to change.",
       "review_status": null,
       "resource_count": 16,
+      "glossary_terms": [
+        "Orbit",
+        "Phase",
+        "Crescent",
+        "Gibbous",
+        "Waxing",
+        "Waning",
+        "Eclipse",
+        "Shadow",
+        "Rotate",
+        "Model"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -5124,8 +5821,20 @@
           "description": "explain the relationship between investment in human capital, productivity, and future incomes"
         }
       ],
+      "learning_purpose": "Sort needs and wants, then identify who provides a good or a service in a community.",
       "review_status": null,
       "resource_count": 12,
+      "core_resource_count": 2,
+      "glossary_terms": [
+        "Need",
+        "Want",
+        "Goods",
+        "Services",
+        "Producer",
+        "Consumer",
+        "Scarcity",
+        "Savings"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -5216,8 +5925,19 @@
           "description": "design, build, and refine a device that works within given constraints to convert one form of energy into another form of energy"
         }
       ],
+      "learning_purpose": "Use diagrams and calculations to explain changes in motion, energy and electric circuits.",
       "review_status": null,
       "resource_count": 12,
+      "glossary_terms": [
+        "Net Force",
+        "Inertia",
+        "Kinetic Energy",
+        "Potential Energy",
+        "Conservation",
+        "Voltage",
+        "Resistance",
+        "Parallel Circuit"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -5304,8 +6024,23 @@
           "description": "use mathematical representations to support explanations of how natural selection may lead to increases and decreases of specific traits in populations over time"
         }
       ],
+      "learning_purpose": "Explain how an inherited trait can become more common in a population over generations.",
       "review_status": null,
       "resource_count": 17,
+      "glossary_terms": [
+        "Population",
+        "Variation",
+        "Heritable",
+        "Mutation",
+        "Frequency",
+        "Fitness",
+        "Selection",
+        "Acquired",
+        "Generation",
+        "Resistance",
+        "Environment",
+        "Adaptation"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -5406,8 +6141,19 @@
           "description": "Earning Income, Spending, Saving, Managing Credit"
         }
       ],
+      "learning_purpose": "Build a sample budget from take-home pay and compare simple and compound interest.",
       "review_status": null,
       "resource_count": 12,
+      "glossary_terms": [
+        "Budget",
+        "Net Pay",
+        "Emergency Fund",
+        "Simple Interest",
+        "Compounding",
+        "APR",
+        "Credit Score",
+        "Inflation"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -5499,8 +6245,22 @@
           "description": "determine the meaning of symbols, key terms, and domain-specific words as used in a scientific context"
         }
       ],
+      "learning_purpose": "Trace the carbon in a plant’s sugar back to carbon dioxide and explain how light supplies energy for plant growth.",
       "review_status": null,
       "resource_count": 18,
+      "core_resource_count": 2,
+      "glossary_terms": [
+        "Photosynthesis",
+        "Chlorophyll",
+        "Chloroplast",
+        "Glucose",
+        "Stomata",
+        "Respiration",
+        "Pigment",
+        "Reactant",
+        "Product",
+        "Energy"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -5602,8 +6362,23 @@
           "description": "cite specific textual evidence to support analysis of science and technical texts"
         }
       ],
+      "learning_purpose": "Use fossil clues and a plate map to explain how moving plates change Earth’s surface.",
       "review_status": null,
       "resource_count": 17,
+      "glossary_terms": [
+        "Plate",
+        "Crust",
+        "Mantle",
+        "Divergent",
+        "Convergent",
+        "Transform",
+        "Fault",
+        "Earthquake",
+        "Magma",
+        "Evidence",
+        "Mechanism",
+        "Fossil"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -5700,8 +6475,21 @@
           "description": "write narratives using effective technique and descriptive details"
         }
       ],
+      "learning_purpose": "Identify the narrator and show how their point of view limits what the reader can know.",
       "review_status": null,
       "resource_count": 16,
+      "glossary_terms": [
+        "Narrator",
+        "Perspective",
+        "Pronoun",
+        "Character",
+        "Dialogue",
+        "Thoughts",
+        "Scene",
+        "Retell",
+        "Compare",
+        "Contrast"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -5790,8 +6578,23 @@
           "description": "identify the constant of proportionality in tables, graphs, equations, and verbal descriptions"
         }
       ],
+      "learning_purpose": "Check a table or graph for a proportional relationship and find the constant of proportionality.",
       "review_status": null,
       "resource_count": 16,
+      "glossary_terms": [
+        "Proportional",
+        "Ratio",
+        "Constant",
+        "Origin",
+        "Unit rate",
+        "Equation",
+        "Input",
+        "Output",
+        "Table",
+        "Predict",
+        "Factor",
+        "Steepness"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -5884,8 +6687,19 @@
           "description": "interpret key features of graphs and tables in context"
         }
       ],
+      "learning_purpose": "Connect a quadratic equation to its graph by locating the vertex, line of symmetry and real roots.",
       "review_status": null,
       "resource_count": 12,
+      "glossary_terms": [
+        "Parabola",
+        "Vertex",
+        "Axis of Symmetry",
+        "Roots",
+        "y-Intercept",
+        "Maximum and Minimum",
+        "Discriminant",
+        "Projectile Path"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -5976,8 +6790,21 @@
           "description": "use ratio and rate reasoning to solve real-world problems"
         }
       ],
+      "learning_purpose": "Find the cost per unit to compare two sizes of the same product.",
       "review_status": null,
       "resource_count": 16,
+      "glossary_terms": [
+        "Ratio",
+        "Rate",
+        "Unit rate",
+        "Equivalent",
+        "Scale",
+        "Proportion",
+        "Per",
+        "Quantity",
+        "Compare",
+        "Convert"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -6071,8 +6898,22 @@
           "description": "use information gained from illustrations and the words in a text to demonstrate understanding"
         }
       ],
+      "learning_purpose": "Read maps using a key and compass rose, then choose landmarks to help a visitor follow a route.",
       "review_status": null,
       "resource_count": 18,
+      "core_resource_count": 2,
+      "glossary_terms": [
+        "Map",
+        "Symbol",
+        "Key",
+        "Compass",
+        "Scale",
+        "Border",
+        "Globe",
+        "Distance",
+        "Region",
+        "Landmark"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -6177,8 +7018,20 @@
           "description": "use information gained from illustrations and words in a text to demonstrate understanding"
         }
       ],
+      "learning_purpose": "Use headings, a glossary and an index to locate information and explain the main idea.",
       "review_status": null,
       "resource_count": 12,
+      "core_resource_count": 2,
+      "glossary_terms": [
+        "Main Idea",
+        "Key Detail",
+        "Heading",
+        "Caption",
+        "Diagram",
+        "Glossary",
+        "Fact",
+        "Opinion"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -6269,8 +7122,20 @@
           "description": "Responsible Decision-Making: weighing how our choices affect ourselves and others"
         }
       ],
+      "learning_purpose": "Explain the effect of a mistake and practice an apology with a specific way to repair it.",
       "review_status": null,
       "resource_count": 12,
+      "core_resource_count": 2,
+      "glossary_terms": [
+        "Mistake",
+        "Intent vs. Impact",
+        "Accountability",
+        "Empathy",
+        "Real Apology",
+        "Making Amends",
+        "Perspective",
+        "Rebuilding Trust"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -6357,8 +7222,19 @@
           "description": "delineate and evaluate the argument and specific claims in a text, assessing whether reasoning is valid and evidence is relevant and sufficient, and identify fallacious reasoning"
         }
       ],
+      "learning_purpose": "Analyze how a writer builds trust, uses evidence and appeals to an audience.",
       "review_status": null,
       "resource_count": 12,
+      "glossary_terms": [
+        "Ethos",
+        "Pathos",
+        "Logos",
+        "Audience",
+        "Claim and Evidence",
+        "Counterclaim",
+        "Tone",
+        "Logical Fallacy"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -6453,8 +7329,19 @@
           "description": "explain how the unit circle extends trigonometric functions to all real numbers"
         }
       ],
+      "learning_purpose": "Choose a trigonometric ratio to find a missing side or angle in a right triangle.",
       "review_status": null,
       "resource_count": 12,
+      "glossary_terms": [
+        "Right Triangle",
+        "Hypotenuse",
+        "Similarity",
+        "Triangle Legs",
+        "SOH-CAH-TOA",
+        "Inverse Trig",
+        "Elevation",
+        "Unit Circle"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -6541,8 +7428,20 @@
           "description": "read, write, and compare decimals to thousandths using place-value reasoning"
         }
       ],
+      "learning_purpose": "Compare decimals by place value and show when two different-looking numbers are equal.",
       "review_status": "AI content and structural checks; educator review pending",
       "resource_count": 16,
+      "glossary_terms": [
+        "Decimal",
+        "Digit",
+        "Point",
+        "Tenth",
+        "Hundredth",
+        "Thousandth",
+        "Equivalent",
+        "Compare",
+        "Unit"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -6629,8 +7528,21 @@
           "description": "cite textual evidence to support analysis of what the text says explicitly as well as inferences drawn from the text"
         }
       ],
+      "learning_purpose": "Take apart an argument and show how the reasoning connects a claim to its evidence.",
       "review_status": null,
       "resource_count": 17,
+      "glossary_terms": [
+        "Argument",
+        "Claim",
+        "Evidence",
+        "Reasoning",
+        "Counterclaim",
+        "Fact",
+        "Opinion",
+        "Relevant",
+        "Source",
+        "Rebuttal"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -6727,8 +7639,23 @@
           "code": "CCSS.ELA-LITERACY.RI.5.7 (draw on information from multiple sources to answer a question). NOTE: NGSS has no dedicated s"
         }
       ],
+      "learning_purpose": "Find a simple machine in an everyday object and explain the trade between force and distance.",
       "review_status": null,
       "resource_count": 17,
+      "glossary_terms": [
+        "Lever",
+        "Fulcrum",
+        "Pulley",
+        "Wedge",
+        "Screw",
+        "Incline",
+        "Axle",
+        "Force",
+        "Work",
+        "Friction",
+        "Effort",
+        "Load"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -6826,8 +7753,22 @@
           "description": "explain events, procedures, or concepts in a scientific text"
         }
       ],
+      "learning_purpose": "Use a particle model to explain what changes as a solid melts or a liquid becomes a gas.",
       "review_status": null,
       "resource_count": 16,
+      "glossary_terms": [
+        "Matter",
+        "Particle",
+        "Solid",
+        "Liquid",
+        "Gas",
+        "Melt",
+        "Freeze",
+        "Evaporate",
+        "Condense",
+        "Energy",
+        "Volume"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -6922,8 +7863,19 @@
           "description": "recognize the purposes of and differences among sample surveys, experiments, and observational studies"
         }
       ],
+      "learning_purpose": "Compare mean and median with an outlier and explain why a correlation alone cannot establish cause.",
       "review_status": null,
       "resource_count": 12,
+      "glossary_terms": [
+        "Outlier",
+        "Distribution",
+        "Deviation",
+        "Scatterplot",
+        "Correlation",
+        "Confounder",
+        "Randomization",
+        "Sampling Bias"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -7018,8 +7970,20 @@
           "description": "with prompting and support, describe the relationship between illustrations and the story in which they appear"
         }
       ],
+      "learning_purpose": "Identify the character and setting, then retell how Pip the Fox finds his missing scarf.",
       "review_status": null,
       "resource_count": 12,
+      "core_resource_count": 2,
+      "glossary_terms": [
+        "Character",
+        "Setting",
+        "Beginning",
+        "Middle",
+        "Ending",
+        "Illustration",
+        "Key Detail",
+        "Retell"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -7110,8 +8074,22 @@
           "description": "tell a story with relevant descriptive details, speaking audibly in coherent sentences"
         }
       ],
+      "learning_purpose": "Retell a story in order and show how a character’s problem gets solved.",
       "review_status": null,
       "resource_count": 16,
+      "core_resource_count": 2,
+      "glossary_terms": [
+        "Story",
+        "Beginning",
+        "Middle",
+        "End",
+        "Character",
+        "Setting",
+        "Problem",
+        "Solution",
+        "Retell",
+        "Order"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -7216,8 +8194,20 @@
           "description": "tell and write time to the nearest minute and measure time intervals"
         }
       ],
+      "learning_purpose": "Read clocks to the half hour, count coins of different values and measure lengths with a ruler.",
       "review_status": null,
       "resource_count": 12,
+      "core_resource_count": 2,
+      "glossary_terms": [
+        "Hour",
+        "Minute",
+        "Quarter Hour",
+        "Penny and Nickel",
+        "Dime and Quarter",
+        "Zero",
+        "Inch",
+        "Centimeter"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -7312,8 +8302,22 @@
           "description": "fluently add and subtract within 100 using strategies based on place value"
         }
       ],
+      "learning_purpose": "Build a three-digit number with hundreds, tens and ones and show what each digit is worth.",
       "review_status": null,
       "resource_count": 16,
+      "core_resource_count": 2,
+      "glossary_terms": [
+        "Digit",
+        "Ones",
+        "Tens",
+        "Hundreds",
+        "Bundle",
+        "Value",
+        "Regroup",
+        "Compare",
+        "Expand",
+        "Zero"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -7406,8 +8410,22 @@
           "description": "understand that the numbers from 11 to 19 are composed of a ten and some further ones"
         }
       ],
+      "learning_purpose": "Split ten objects into two groups and use those number partners to add.",
       "review_status": null,
       "resource_count": 16,
+      "core_resource_count": 2,
+      "glossary_terms": [
+        "Ten",
+        "Add",
+        "Sum",
+        "Partner",
+        "Bond",
+        "Break",
+        "Double",
+        "Left",
+        "Count",
+        "Equal"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -7501,8 +8519,23 @@
           "description": "integrate quantitative or technical information expressed in words with a version expressed visually"
         }
       ],
+      "learning_purpose": "Compare a plant cell with an animal cell and explain what each shared part does.",
       "review_status": null,
       "resource_count": 17,
+      "glossary_terms": [
+        "Cell",
+        "Membrane",
+        "Nucleus",
+        "Mitochondria",
+        "Cytoplasm",
+        "Ribosome",
+        "Vacuole",
+        "Chloroplast",
+        "Organelle",
+        "Function",
+        "Structure",
+        "Microscope"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -7600,8 +8633,23 @@
           "description": "determine the central ideas of a primary or secondary source"
         }
       ],
+      "learning_purpose": "Follow a veto and an override to see how branches of government check one another.",
       "review_status": null,
       "resource_count": 15,
+      "glossary_terms": [
+        "Constitution",
+        "Legislative",
+        "Executive",
+        "Judicial",
+        "Veto",
+        "Override",
+        "Federalism",
+        "Amendment",
+        "Ratify",
+        "Impeach",
+        "Unconstitutional",
+        "Compromise"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -7698,8 +8746,19 @@
           "description": "analyze how incentives influence choices that may result in policies with a range of costs and benefits"
         }
       ],
+      "learning_purpose": "Trace how steam power and factory work changed where people lived and worked.",
       "review_status": null,
       "resource_count": 12,
+      "glossary_terms": [
+        "Mechanization",
+        "Steam Engine",
+        "Factory System",
+        "Urbanization",
+        "Enclosure",
+        "Labor Union",
+        "Railroads",
+        "Social Reform"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -7794,8 +8853,19 @@
           "description": "explain how environmental characteristics and production of goods influence spatial patterns of world trade"
         }
       ],
+      "learning_purpose": "Follow goods across land and sea routes and explain how traders and seasons shaped the journey.",
       "review_status": null,
       "resource_count": 12,
+      "glossary_terms": [
+        "Caravan",
+        "Caravanserai",
+        "Cultural Diffusion",
+        "Oasis",
+        "Middleman",
+        "Maritime Trade",
+        "Monsoon Winds",
+        "Commodity"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -7883,8 +8953,21 @@
           "description": "determine the meaning of symbols, key terms, and domain-specific words as used in a scientific context"
         }
       ],
+      "learning_purpose": "Follow water through evaporation, condensation and precipitation and explain how clouds form.",
       "review_status": null,
       "resource_count": 16,
+      "glossary_terms": [
+        "Evaporation",
+        "Condensation",
+        "Precipitation",
+        "Collection",
+        "Transpiration",
+        "Runoff",
+        "Groundwater",
+        "Vapor",
+        "Gravity",
+        "Cycle"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -7987,8 +9070,22 @@
           "description": "determine the meaning of general academic and domain-specific words and phrases in a text"
         }
       ],
+      "learning_purpose": "Use context clues to work out word meanings, then reread each sentence to check that the meaning fits.",
       "review_status": null,
       "resource_count": 16,
+      "core_resource_count": 2,
+      "glossary_terms": [
+        "Context",
+        "Clue",
+        "Definition",
+        "Example",
+        "Synonym",
+        "Antonym",
+        "Prefix",
+        "Suffix",
+        "Root",
+        "Signal"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -8081,8 +9178,19 @@
           "description": "cite textual evidence to support analysis of what the text says explicitly as well as inferences drawn from the text"
         }
       ],
+      "learning_purpose": "Connect a character’s response at a turning point to the theme of the story.",
       "review_status": null,
       "resource_count": 12,
+      "glossary_terms": [
+        "Plot Arc",
+        "Exposition",
+        "Conflict",
+        "Climax",
+        "Resolution",
+        "Dynamic Character",
+        "Theme",
+        "Objective Summary"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -8173,8 +9281,22 @@
           "description": "generate questions about individuals and groups who have shaped a significant historical change"
         }
       ],
+      "learning_purpose": "Use a historical source to show one thing that changed over time and one thing that stayed the same.",
       "review_status": null,
       "resource_count": 15,
+      "core_resource_count": 2,
+      "glossary_terms": [
+        "Past",
+        "Present",
+        "Change",
+        "Same",
+        "History",
+        "Timeline",
+        "Order",
+        "Memory",
+        "Clue",
+        "Invent"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -8271,8 +9393,19 @@
           "description": "explain how human settlements and movements relate to locations and use of various natural resources"
         }
       ],
+      "learning_purpose": "Compare U.S. regions and explain how people adapt to or change the land around them.",
       "review_status": null,
       "resource_count": 12,
+      "glossary_terms": [
+        "Region",
+        "Landform",
+        "Climate",
+        "Natural Resource",
+        "Watershed",
+        "Adaptation",
+        "Modification",
+        "Migration"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -8359,8 +9492,21 @@
           "code": "CCSS.ELA-LITERACY.RI.5.9 (integrate information from several texts on the same topic in order to write or speak about th"
         }
       ],
+      "learning_purpose": "Compare a daily forecast with a long-term pattern to explain weather and climate.",
       "review_status": null,
       "resource_count": 17,
+      "glossary_terms": [
+        "Weather",
+        "Climate",
+        "Temperature",
+        "Precipitation",
+        "Average",
+        "Pattern",
+        "Forecast",
+        "Region",
+        "Trend",
+        "Atmosphere"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -8455,8 +9601,20 @@
           "description": "ask questions to obtain information about the purpose of weather forecasting to prepare for and respond to severe weather"
         }
       ],
+      "learning_purpose": "Compare sunny and shady spots and use what you notice to design a shade shelter.",
       "review_status": null,
       "resource_count": 12,
+      "core_resource_count": 2,
+      "glossary_terms": [
+        "Sunny",
+        "Rainy",
+        "Windy",
+        "Snowy",
+        "Sunlight",
+        "Shade",
+        "Seasons",
+        "Weather Forecast"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -8551,8 +9709,22 @@
           "description": "summarize numerical data sets in relation to their context"
         }
       ],
+      "learning_purpose": "Compare measures of a typical value and explain what a single statistic leaves out.",
       "review_status": null,
       "resource_count": 17,
+      "glossary_terms": [
+        "Data",
+        "Statistical",
+        "Mean",
+        "Median",
+        "Mode",
+        "Range",
+        "Outlier",
+        "Spread",
+        "Centre",
+        "Sample",
+        "Typical"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -8650,8 +9822,22 @@
           "description": "ask and answer questions to demonstrate understanding of a text"
         }
       ],
+      "learning_purpose": "Follow seeds as they sprout. Compare young bean plants to test how light or water affects plant growth.",
       "review_status": null,
       "resource_count": 16,
+      "core_resource_count": 2,
+      "glossary_terms": [
+        "Seed",
+        "Root",
+        "Stem",
+        "Leaf",
+        "Sunlight",
+        "Water",
+        "Warmth",
+        "Air",
+        "Grow",
+        "Oxygen"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -8746,8 +9932,23 @@
           "description": "cite the textual evidence that most strongly supports an analysis of what the text says explicitly as well as inferences drawn from the text"
         }
       ],
+      "learning_purpose": "Write a theme statement and trace how three moments in the story develop it.",
       "review_status": null,
       "resource_count": 18,
+      "glossary_terms": [
+        "Theme",
+        "Topic",
+        "Moral",
+        "Development",
+        "Motif",
+        "Objective",
+        "Inference",
+        "Evidence",
+        "Turning point",
+        "Counterevidence",
+        "Resolution",
+        "Summary"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -8847,8 +10048,17 @@
           "description": "follow precisely a multistep procedure when carrying out experiments or performing technical tasks"
         }
       ],
+      "learning_purpose": "Compare two paper bridge shapes in repeated trials and use the results to propose a fair next test.",
       "review_status": "Original illustrated teaching draft; educator review pending",
       "resource_count": 19,
+      "glossary_terms": [
+        "Fair comparison",
+        "Variable",
+        "Changed variable",
+        "Measured variable",
+        "Constant",
+        "Trial"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -8954,8 +10164,21 @@
           "description": "explain events, procedures, or ideas in a historical or technical text, including what happened and why"
         }
       ],
+      "learning_purpose": "Trace a local rule or budget choice to the people who make that decision.",
       "review_status": null,
       "resource_count": 14,
+      "glossary_terms": [
+        "Government",
+        "Local",
+        "Council",
+        "Mayor",
+        "Citizen",
+        "Vote",
+        "Budget",
+        "Ordinance",
+        "Petition",
+        "Service"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -9040,8 +10263,20 @@
           "description": "observe plants and animals to compare the diversity of life in different habitats"
         }
       ],
+      "learning_purpose": "Compare two habitats and point to evidence for how each meets living things’ needs.",
       "review_status": "AI content and structural checks; educator review pending",
       "resource_count": 16,
+      "core_resource_count": 2,
+      "glossary_terms": [
+        "Habitat",
+        "Plant",
+        "Animal",
+        "Pond",
+        "Forest",
+        "Observe",
+        "Compare",
+        "Diversity"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -9133,8 +10368,21 @@
           "description": "determine the central ideas of a primary or secondary source"
         }
       ],
+      "learning_purpose": "Follow the Nile flood cycle to explain how extra food made new kinds of work possible.",
       "review_status": null,
       "resource_count": 15,
+      "glossary_terms": [
+        "Nile",
+        "Silt",
+        "Surplus",
+        "Specialist",
+        "Hieroglyph",
+        "Bureaucracy",
+        "Pharaoh",
+        "Irrigation",
+        "Archaeologist",
+        "Evidence"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -9227,8 +10475,22 @@
           "description": "identify and explain how rules function in public settings"
         }
       ],
+      "learning_purpose": "Choose a classroom rule, explain who it helps and ask whether it treats people fairly.",
       "review_status": null,
       "resource_count": 17,
+      "core_resource_count": 2,
+      "glossary_terms": [
+        "Rule",
+        "Fair",
+        "Safe",
+        "Share",
+        "Turn",
+        "Agree",
+        "Vote",
+        "Change",
+        "Group",
+        "Ask"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",
@@ -9318,8 +10580,22 @@
           "description": "ask and answer such questions as who, what, where, when, why, and how to demonstrate understanding of key details in a text"
         }
       ],
+      "learning_purpose": "Compare how materials handle water and choose one that fits a job.",
       "review_status": null,
       "resource_count": 15,
+      "core_resource_count": 2,
+      "glossary_terms": [
+        "Material",
+        "Property",
+        "Hard",
+        "Soft",
+        "Bendy",
+        "Rough",
+        "Smooth",
+        "Waterproof",
+        "Absorb",
+        "Test"
+      ],
       "resource_types": [
         {
           "type": "anchor-chart",

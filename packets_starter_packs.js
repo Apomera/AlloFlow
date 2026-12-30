@@ -1906,6 +1906,42 @@
       benchmarkLink: { href: 'packets-cat.html', label: 'Word Reading Check (optional decoding screen)' },
       isHsReadingPathway: true,
     },
+    {
+      id: 'path_35_math',
+      gradeBand: '3-5',
+      label: 'Self-Paced Upper Elementary Math Pathway (Grades 3-5, Visual Routines & Multi-Digit Fluency)',
+      focus: 'Non-manipulative visual math lesson routines, partial-product multiplication and fraction strategy practice, multiplication fact-family rehearsal, division Cover-Copy-Compare, computation check draft, and a 4-stage Grades 3-5 Math Unit Playlist.',
+      standards: 'CCSS 3.OA.C.7 · 4.NBT.B.5 · 4.NF.A.1-2 · 5.NF.A.1 · IES Assisting Students Struggling with Mathematics (2021)',
+      packIds: ['oer_math_visual_routines_g35', 'oer_math_multidigit_fracs_g35', 'oer_math_rehearsal_mul6_g35', 'oer_math_facts_div4_g35', 'oer_math_check_g4_multidigit', 'oer_math_playlist_g35'],
+      benchmarkLink: { href: 'packets-math-routines.html', label: 'Visual Math Lessons' },
+      isMathPathway: true,
+      mathBand: '3-5',
+      mathTrackId: 'math_g35',
+    },
+    {
+      id: 'path_68_math',
+      gradeBand: '6-8',
+      label: 'Self-Paced Middle School Math Pathway (Grades 6-8, Placement Check & 3-Strand Practice)',
+      focus: 'Start with the 24-item 3-Strand Math Practice-Track Check (Rational Numbers & Integers, Proportions & Algebra, Linear/Geometry/Data), then work through signed integers, rational percents, unit rates and proportions, linear equations, and a structured Middle School Math Unit Playlist.',
+      standards: 'CCSS 6.NS.C · 6.RP.A · 7.NS.A · 7.EE.B · 8.EE.C · IES Assisting Students Struggling with Mathematics (2021)',
+      packIds: ['oer_math_placement_g612', 'oer_math_integers_ops_g68', 'oer_math_rational_pct_g68', 'oer_math_ratios_prop_g68', 'oer_math_linear_eq_g612', 'oer_math_playlist_g68'],
+      benchmarkLink: { href: 'packets-math-placement.html', label: '3-Strand Math Placement Check' },
+      isMathPathway: true,
+      mathBand: '6-8',
+      mathTrackId: 'math_g68',
+    },
+    {
+      id: 'path_912_math',
+      gradeBand: '9-12',
+      label: 'Self-Paced High School Math Foundations Pathway (Grades 9-12, Algebra, Slope & Data)',
+      focus: 'Start with the 24-item 3-Strand Math Practice-Track Check to pinpoint independent Bridge, Builder, or Stretch starting points, then practice rational percents, multi-step equations with variables on both sides, linear slope, geometry, data reasoning, and a High School Math Unit Playlist.',
+      standards: 'CCSS 8.F.B · HSA-REI.B.3 · HSG-GMD · HSS-ID.A · IES Assisting Students Struggling with Mathematics (2021)',
+      packIds: ['oer_math_placement_g612', 'oer_math_rational_pct_g68', 'oer_math_linear_eq_g612', 'oer_math_geo_slope_g912', 'oer_math_playlist_g912'],
+      benchmarkLink: { href: 'packets-math-placement.html', label: '3-Strand Math Placement Check' },
+      isMathPathway: true,
+      mathBand: '9-12',
+      mathTrackId: 'math_g912',
+    },
   ];
 
   // Self-Paced High School Reading Pathway: 3-Strand Placement Check + 36 Weekly Unit Playlists (3 tracks x 12 weeks across Semesters 1 & 2).
@@ -2901,7 +2937,622 @@
     }),
   ];
 
+  // Wave 1 (2026-12-26): Elementary Literacy Pathway (Grades 2-5, 12 structured weekly multi-stage playlists).
+  // Kept in ELEM_READING_PACKS so PACKS stays at exact length 67 while packById / buildPackFile / buildElemTrackZip serve all 12 files seamlessly.
+  var ELEM_READING_TRACKS = [
+    {
+      id: 'elem_early_bridge',
+      trackNum: 1,
+      label: 'Track 1: Early Readers Bridge (Grades 2\u20133)',
+      shortLabel: 'Early Readers Bridge',
+      summary: 'Weeks 1-6: Inflectional endings, compounds & everyday prefixes, complete sentences, vivid word jobs & compound sentences, Grades 2-3 Guided Comprehension with SWBST/Sequence/Compare-Contrast organizers & RACE/OREO writing, and Grades 2-3 Maze fluency.',
+      packIds: ['oer_elem_t1_w1', 'oer_elem_t1_w2', 'oer_elem_t1_w3', 'oer_elem_t1_w4', 'oer_elem_t1_w5', 'oer_elem_t1_w6'],
+    },
+    {
+      id: 'elem_upper_builder',
+      trackNum: 2,
+      label: 'Track 2: Upper Elementary Builder (Grades 4\u20135)',
+      shortLabel: 'Upper Elementary Builder',
+      summary: 'Weeks 7-12: Everyday suffixes, VCCV & consonant-le syllables, Because/When/If clauses, dialogue & apostrophes, subject-verb agreement & paragraph editing, Grades 4-5 Guided Comprehension with RACE/OREO/SWBST writing, and Grades 4-5 Maze fluency.',
+      packIds: ['oer_elem_t2_w7', 'oer_elem_t2_w8', 'oer_elem_t2_w9', 'oer_elem_t2_w10', 'oer_elem_t2_w11', 'oer_elem_t2_w12'],
+    },
+  ];
+
+  function makeElemWeeklyPack(cfg) {
+    return {
+      id: cfg.id,
+      title: cfg.title,
+      subject: 'Unit Playlist',
+      gradeBand: cfg.gradeBand || '3-5',
+      elemTrack: cfg.track,
+      elemWeek: cfg.week,
+      semester: cfg.week >= 7 ? 2 : 1,
+      standards: cfg.standards,
+      features: ['Practice', 'Print-Ready'],
+      summary: cfg.summary,
+      makerName: 'Unit Playlists',
+      makerHref: 'packets-playlist.html',
+      directDownload: true,
+      buildKind: 'playlist',
+      buildConfig: {
+        title: cfg.packetTitle,
+        weeklyPackId: cfg.id,
+        adaptiveScaffold: true,
+        stages: [
+          { activity: 'morph_peel', starterId: cfg.morphSet, label: 'Word Study: ' + cfg.morphLabel, wordCount: 6, maxItems: 3 },
+          { activity: 'gram_spot', starterId: cfg.gramUnit, label: 'Sentence Craft: ' + cfg.gramLabel, maxItems: 6 },
+          { activity: 'comp_passage_item', starterId: cfg.compId, label: 'Reading: ' + cfg.compLabel, includeReflect: true, includeOrganizer: true, maxItems: 5 },
+          { activity: 'maze_reading', starterId: cfg.mazeId, label: 'Fluency Maze: ' + cfg.mazeLabel, maxItems: 8 },
+        ],
+      },
+    };
+  }
+
+  var ELEM_READING_UNITS = [
+    makeElemWeeklyPack({
+      id: 'oer_elem_t1_w1', track: 'elem_early_bridge', week: 1, gradeBand: '2-3',
+      title: 'Elementary Bridge Week 1: Endings, Complete Sentences & School Pond',
+      packetTitle: 'Reading Practice: Early Bridge Week 1',
+      standards: 'CCSS RF.2-3.3 · L.2-3.1 · RI.2-3.1-2',
+      summary: 'Inflectional endings (-ing/-ed/-es), complete sentences vs. fragments, Busy Pond comprehension with Main Idea Web & RACE writing, and Pond Helpers Maze.',
+      morphSet: 'morph_elem_inflections', morphLabel: 'Inflectional Endings',
+      gramUnit: 'gram_elem_complete', gramLabel: 'Complete Sentences',
+      compId: 'comp_elem23_pond_helpers', compLabel: 'The Busy Pond Behind the School',
+      mazeId: 'g2_3_pond_helpers', mazeLabel: 'Busy Pond',
+    }),
+    makeElemWeeklyPack({
+      id: 'oer_elem_t1_w2', track: 'elem_early_bridge', week: 2, gradeBand: '2-3',
+      title: 'Elementary Bridge Week 2: Compounds, Vivid Words & Bean Sprouts',
+      packetTitle: 'Reading Practice: Early Bridge Week 2',
+      standards: 'CCSS RF.2-3.3 · L.2-3.1 · RI.2-3.3',
+      summary: 'Compound words, nouns/verbs/adjectives/adverbs, Bean Sprouts comprehension with Sequence Flow organizer, and Garden Pollinators Maze.',
+      morphSet: 'morph_elem_compounds', morphLabel: 'Compound Words',
+      gramUnit: 'gram_elem_parts_action', gramLabel: 'Word Jobs in Sentences',
+      compId: 'comp_elem23_bean_sprouts', compLabel: 'Watching a Bean Seed Grow',
+      mazeId: 'g2_3_garden_pollinators', mazeLabel: 'Garden Pollinators',
+    }),
+    makeElemWeeklyPack({
+      id: 'oer_elem_t1_w3', track: 'elem_early_bridge', week: 3, gradeBand: '2-3',
+      title: 'Elementary Bridge Week 3: Prefixes, Compound Sentences & Lantern Trail',
+      packetTitle: 'Reading Practice: Early Bridge Week 3',
+      standards: 'CCSS RF.2-3.3 · L.2-3.1 · RL.2-3.2-3',
+      summary: 'Everyday prefixes (un-/re-/pre-/dis-), compound sentences (and/but/so/or), Lantern by Cedar Creek story retell (SWBST), and School Library Maze.',
+      morphSet: 'morph_elem_prefixes', morphLabel: 'Everyday Prefixes',
+      gramUnit: 'gram_elem_compound', gramLabel: 'Compound Sentences',
+      compId: 'comp_elem23_lit_lantern_trail', compLabel: 'The Lantern by Cedar Creek (Story)',
+      mazeId: 'g2_3_school_library_map', mazeLabel: 'School Library',
+    }),
+    makeElemWeeklyPack({
+      id: 'oer_elem_t1_w4', track: 'elem_early_bridge', week: 4, gradeBand: '2-3',
+      title: 'Elementary Bridge Week 4: Endings, Sentences & Bakery Bread',
+      packetTitle: 'Reading Practice: Early Bridge Week 4',
+      standards: 'CCSS RF.2-3.3 · L.2-3.2 · RI.2-3.3',
+      summary: 'Inflectional endings review, complete sentences, How Bread Is Made with Sequence Flow & RACE writing, and Morning Bakery Maze.',
+      morphSet: 'morph_elem_inflections', morphLabel: 'Inflectional Endings',
+      gramUnit: 'gram_elem_complete', gramLabel: 'Complete Sentences',
+      compId: 'comp_elem23_morning_bakery', compLabel: 'How Bread Is Made at the Bakery',
+      mazeId: 'g2_3_morning_bakery', mazeLabel: 'Morning Bakery',
+    }),
+    makeElemWeeklyPack({
+      id: 'oer_elem_t1_w5', track: 'elem_early_bridge', week: 5, gradeBand: '2-3',
+      title: 'Elementary Bridge Week 5: Compounds, Word Jobs & Ribbon Tail Kite',
+      packetTitle: 'Reading Practice: Early Bridge Week 5',
+      standards: 'CCSS RF.2-3.3 · L.2-3.1 · RL.2-3.2',
+      summary: 'Compound words, adjectives & adverbs in action, Ribbon Tail Fix story retell (SWBST), and Rain Snails Maze.',
+      morphSet: 'morph_elem_compounds', morphLabel: 'Compound Words',
+      gramUnit: 'gram_elem_parts_action', gramLabel: 'Word Jobs in Sentences',
+      compId: 'comp_elem23_lit_kite_wind', compLabel: 'The Ribbon Tail Fix (Story)',
+      mazeId: 'g2_3_rain_snails', mazeLabel: 'Rain Snails',
+    }),
+    makeElemWeeklyPack({
+      id: 'oer_elem_t1_w6', track: 'elem_early_bridge', week: 6, gradeBand: '2-3',
+      title: 'Elementary Bridge Week 6: Prefixes, Compound Sentences & Paired Nature',
+      packetTitle: 'Reading Practice: Early Bridge Week 6',
+      standards: 'CCSS RF.2-3.3 · L.2-3.1 · RI.2-3.9',
+      summary: 'Everyday prefixes, compound sentences, Plant Shelf vs. Fish Tank paired texts with Compare & Contrast & OREO writing, and Falling Snow Maze.',
+      morphSet: 'morph_elem_prefixes', morphLabel: 'Everyday Prefixes',
+      gramUnit: 'gram_elem_compound', gramLabel: 'Compound Sentences',
+      compId: 'comp_elem23_pair_pets_garden', compLabel: 'Plant Shelf vs. Fish Tank (Paired)',
+      mazeId: 'g2_3_falling_snow', mazeLabel: 'Falling Snow',
+    }),
+    makeElemWeeklyPack({
+      id: 'oer_elem_t2_w7', track: 'elem_upper_builder', week: 7, gradeBand: '4-5',
+      title: 'Upper Elementary Week 7: Suffixes, Because/When/If & Monarch Journey',
+      packetTitle: 'Reading Practice: Upper Elementary Week 7',
+      standards: 'CCSS RF.4-5.3 · L.4-5.1 · RI.4-5.2-3',
+      summary: 'Everyday suffixes (-ful/-less/-er/-est/-ly), Because/When/If clauses, Monarch Butterflies with Sequence Flow & RACE writing, and Monarch Journey Maze.',
+      morphSet: 'morph_elem_suffixes', morphLabel: 'Everyday Suffixes',
+      gramUnit: 'gram_elem_subord', gramLabel: 'Because, When & If Clauses',
+      compId: 'comp_elem45_monarch_journey', compLabel: 'Monarch Butterflies Migration',
+      mazeId: 'g4_5_monarch_journey', mazeLabel: 'Monarch Journey',
+    }),
+    makeElemWeeklyPack({
+      id: 'oer_elem_t2_w8', track: 'elem_upper_builder', week: 8, gradeBand: '4-5',
+      title: 'Upper Elementary Week 8: VCCV Splits, Dialogue & Bridge Design',
+      packetTitle: 'Reading Practice: Upper Elementary Week 8',
+      standards: 'CCSS RF.4-5.3 · L.4-5.2 · RL.4-5.2-3',
+      summary: 'Two-syllable VCCV splits, dialogue quotation marks & apostrophes, Two Arches story retell (SWBST), and Beaver Wetlands Maze.',
+      morphSet: 'morph_elem_vccv', morphLabel: 'Elementary VCCV Splits',
+      gramUnit: 'gram_elem_dialogue', gramLabel: 'Dialogue & Apostrophes',
+      compId: 'comp_elem45_lit_bridge_design', compLabel: 'Two Arches and a Stack of Books (Story)',
+      mazeId: 'g4_5_beaver_wetlands', mazeLabel: 'Beaver Wetlands',
+    }),
+    makeElemWeeklyPack({
+      id: 'oer_elem_t2_w9', track: 'elem_upper_builder', week: 9, gradeBand: '4-5',
+      title: 'Upper Elementary Week 9: Consonant-le, Agreement & Night Owls',
+      packetTitle: 'Reading Practice: Upper Elementary Week 9',
+      standards: 'CCSS RF.4-5.3 · L.4-5.1 · RI.4-5.1-2',
+      summary: 'Consonant-le syllables, subject-verb agreement & consistent tense, How Owls Hunt with Main Idea Web & RACE writing, and Night Owls Maze.',
+      morphSet: 'morph_elem_cle', morphLabel: 'Consonant-le Syllables',
+      gramUnit: 'gram_elem_tense_agree', gramLabel: 'Agreement & Verb Tense',
+      compId: 'comp_elem45_night_owls', compLabel: 'How Owls Hunt in the Dark',
+      mazeId: 'g4_5_night_owls', mazeLabel: 'Night Owls',
+    }),
+    makeElemWeeklyPack({
+      id: 'oer_elem_t2_w10', track: 'elem_upper_builder', week: 10, gradeBand: '4-5',
+      title: 'Upper Elementary Week 10: Suffixes, Paragraph Editing & Island Volcanoes',
+      packetTitle: 'Reading Practice: Upper Elementary Week 10',
+      standards: 'CCSS RF.4-5.3 · L.4-5.2 · RI.4-5.3',
+      summary: 'Suffix review, capitalization & paragraph editing, Island Volcanoes with Sequence Flow & RACE writing, and Fossil Clues Maze.',
+      morphSet: 'morph_elem_suffixes', morphLabel: 'Everyday Suffixes',
+      gramUnit: 'gram_elem_editing_polish', gramLabel: 'Paragraph Editing & Clarity',
+      compId: 'comp_elem45_island_volcanoes', compLabel: 'How Volcanoes Build New Islands',
+      mazeId: 'g4_5_fossil_clues', mazeLabel: 'Fossil Clues',
+    }),
+    makeElemWeeklyPack({
+      id: 'oer_elem_t2_w11', track: 'elem_upper_builder', week: 11, gradeBand: '4-5',
+      title: 'Upper Elementary Week 11: VCCV Splits, Dialogue & Willow Creek Map',
+      packetTitle: 'Reading Practice: Upper Elementary Week 11',
+      standards: 'CCSS RF.4-5.3 · L.4-5.2 · RL.4-5.2',
+      summary: 'VCCV splits, dialogue & apostrophes, Stone Arch Under Willow Creek story retell (SWBST), and Heart Pump Maze.',
+      morphSet: 'morph_elem_vccv', morphLabel: 'Elementary VCCV Splits',
+      gramUnit: 'gram_elem_dialogue', gramLabel: 'Dialogue & Apostrophes',
+      compId: 'comp_elem45_lit_creek_map', compLabel: 'The Stone Arch Under Willow Creek (Story)',
+      mazeId: 'g4_5_heart_pump', mazeLabel: 'Heart Pump',
+    }),
+    makeElemWeeklyPack({
+      id: 'oer_elem_t2_w12', track: 'elem_upper_builder', week: 12, gradeBand: '4-5',
+      title: 'Upper Elementary Week 12: Consonant-le, Editing & Solar vs. Wind',
+      packetTitle: 'Reading Practice: Upper Elementary Week 12',
+      standards: 'CCSS RF.4-5.3 · L.4-5.2 · RI.4-5.9',
+      summary: 'Consonant-le syllables, paragraph editing & clarity, Solar vs. Wind paired texts with Compare & Contrast & OREO writing, and City Water Maze.',
+      morphSet: 'morph_elem_cle', morphLabel: 'Consonant-le Syllables',
+      gramUnit: 'gram_elem_editing_polish', gramLabel: 'Paragraph Editing & Clarity',
+      compId: 'comp_elem45_pair_solar_wind', compLabel: 'Rooftop Solar vs. Coastal Wind (Paired)',
+      mazeId: 'g4_5_city_water', mazeLabel: 'City Water',
+    }),
+  ];
+  var ELEM_READING_PACKS = ELEM_READING_UNITS.slice();
+
   var MS_READING_PACKS = [HS_READING_PLACEMENT].concat(MS_READING_UNITS);
+
+  // Grades 3-12 Math Expansion: 3-Strand Math Placement Check + Non-Manipulative Math Starter Packs + Structured Math Unit Playlists.
+  // Kept in dedicated exports (MATH_PLACEMENT_PACK, MATH_EXPANSION_PACKS, MATH_UNIT_PLAYLISTS, MATH_PATHWAY_PACKS) so PACKS stays at 67.
+  var MATH_SECONDARY_GLOSSARY = {
+    Integer: { es: 'Entero', ar: '\u0639\u062f\u062f \u0635\u062d\u064a\u062d', fr: 'Entier', zh: '\u6574\u6570', vi: 'S\u1ed1 nguy\u00ean', pt: 'Inteiro' },
+    Ratio: { es: 'Raz\u00f3n', ar: '\u0646\u0633\u0628\u0629', fr: 'Rapport', zh: '\u6bd4\u7387', vi: 'T\u1ec9 s\u1ed1', pt: 'Raz\u00e3o' },
+    Equation: { es: 'Ecuaci\u00f3n', ar: '\u0645\u0639\u0627\u062f\u0644\u0629', fr: '\u00c9quation', zh: '\u65b9\u7a0b', vi: 'Ph\u01b0\u01a1ng tr\u00ecnh', pt: 'Equa\u00e7\u00e3o' },
+    Variable: { es: 'Variable', ar: '\u0645\u062a\u063a\u064a\u0631', fr: 'Variable', zh: '\u53d8\u91cf', vi: 'Bi\u1ebfn s\u1ed1', pt: 'Vari\u00e1vel' },
+    Slope: { es: 'Pendiente', ar: '\u0627\u0644\u0645\u064a\u0644', fr: 'Pente', zh: '\u659c\u7387', vi: '\u0110\u1ed9 d\u1ed1c', pt: 'Inclina\u00e7\u00e3o' },
+    Percent: { es: 'Porcentaje', ar: '\u0646\u0633\u0628\u0629 \u0645\u0626\u0648\u064a\u0629', fr: 'Pourcentage', zh: '\u767e\u5206\u6bd4', vi: 'Ph\u1ea7n tr\u0103m', pt: 'Porcentagem' },
+  };
+
+  var MATH_PLACEMENT_PACK = {
+    id: 'oer_math_placement_g612',
+    title: 'Grades 6-12 3-Strand Math Practice-Track Check',
+    subject: 'Math',
+    gradeBand: '6-8',
+    mathBand: '6-12',
+    mathTrack: 'placement',
+    standards: 'Informal 3-strand starting check (not a standardized test)',
+    features: ['Check', 'Print-Ready'],
+    summary: 'Short 24-item offline check sampling Rational Numbers & Integers (8), Proportions, Expressions & Equations (8), and Linear Relationships, Geometry & Data (8) to suggest an independent Bridge, Builder, or Stretch track for each strand, with an automatic foundational bridge link when Zone 1 needs extra support.',
+    makerName: 'Math Practice-Track Check',
+    makerHref: 'packets-math-placement.html',
+    directDownload: true,
+    buildKind: 'math_placement',
+    buildConfig: {
+      title: '3-Strand Math Practice-Track Check',
+    },
+  };
+
+  var MATH_EXPANSION_PACKS = [
+    // Grades 3-5 Non-Manipulative Math Starter Packs
+    {
+      id: 'oer_math_multidigit_fracs_g35',
+      title: 'Multi-Digit Multiplication & Fraction Strategy Practice',
+      subject: 'Math',
+      gradeBand: '3-5',
+      mathBand: '3-5',
+      standards: 'CCSS 4.NBT.B.5 · 4.NF.A.1 · 5.NF.A.1',
+      features: ['Practice', 'Bilingual Family Kit', 'Print-Ready'],
+      summary: 'Non-manipulative strategy practice covering partial products, multi-digit regrouping, division with remainders, equivalent fractions, and like-denominator sums with worked models and step hints.',
+      makerName: 'Visual Math Lessons',
+      makerHref: 'packets-math-routines.html',
+      directDownload: true,
+      buildKind: 'math_secondary_practice',
+      buildConfig: {
+        moduleId: 'elem_multidigit_fractions_g35',
+        title: 'Multi-Digit & Fraction Strategy Practice',
+        homeLanguages: ['es', 'ar'],
+      },
+    },
+    {
+      id: 'oer_math_visual_routines_g35',
+      title: 'Visual Math Lesson Routines Check-In',
+      subject: 'Math',
+      gradeBand: '3-5',
+      mathBand: '3-5',
+      standards: 'CCSS 3.OA · 4.NF · 4.MD · Visual Math Routines',
+      features: ['Practice', 'Bilingual Family Kit', 'Print-Ready'],
+      summary: 'Interactive visual-routine questions using ten-frames, area partitions, fraction comparisons, and tape-diagram relationships without requiring full manipulative mats.',
+      makerName: 'Visual Math Lessons',
+      makerHref: 'packets-math-routines.html',
+      directDownload: true,
+      buildKind: 'math_secondary_practice',
+      buildConfig: {
+        moduleId: 'elem_visual_routines_g35',
+        activity: 'math_visual_routine',
+        title: 'Visual Math Lesson Routines',
+        homeLanguages: ['es', 'ar'],
+      },
+    },
+    {
+      id: 'oer_math_rehearsal_mul6_g35',
+      title: 'Multiplication & Inverse Fact-Family Rehearsal (x6)',
+      subject: 'Math',
+      gradeBand: '3-5',
+      mathBand: '3-5',
+      standards: 'CCSS 3.OA.C.7 · Fact-Family Rehearsal',
+      features: ['Practice', 'Bilingual Family Kit', 'Print-Ready'],
+      summary: 'Guided fact-family rehearsal pairing multiplication facts with friendly anchor splits (x5 + x1) and immediate offline feedback.',
+      makerName: 'Math Fact Practice',
+      makerHref: 'packets-math-practice.html',
+      directDownload: true,
+      buildKind: 'math_practice',
+      buildConfig: {
+        factSet: 'mul-6',
+        mode: 'rehearsal',
+        title: 'Multiplication Fact-Family Rehearsal',
+        homeLanguages: ['es', 'ar'],
+      },
+    },
+    {
+      id: 'oer_math_facts_div4_g35',
+      title: 'Division Facts Cover-Copy-Compare (div 4)',
+      subject: 'Math',
+      gradeBand: '3-5',
+      mathBand: '3-5',
+      standards: 'CCSS 3.OA.C.7 · Division Fluency',
+      features: ['Practice', 'Bilingual Family Kit', 'Print-Ready'],
+      summary: 'Evidence-based Cover-Copy-Compare fluency routine for division by 4, linking quotients to multiplication fact families completely offline.',
+      makerName: 'Math Fact Practice',
+      makerHref: 'packets-math-practice.html',
+      directDownload: true,
+      buildKind: 'math_practice',
+      buildConfig: {
+        factSet: 'div-4',
+        mode: 'ccc',
+        title: 'Division Facts Practice',
+        homeLanguages: ['es', 'ar'],
+      },
+    },
+    {
+      id: 'oer_math_check_g4_multidigit',
+      title: 'Multi-Digit Computation Check Draft (Grades 3-5)',
+      subject: 'Math',
+      gradeBand: '3-5',
+      mathBand: '3-5',
+      standards: 'CCSS 4.NBT.B · Computation Progress Check',
+      features: ['Check', 'Print-Ready'],
+      summary: 'Ready-to-customize multi-digit computation check sampling addition, subtraction with regrouping, multi-digit multiplication, and division facts.',
+      makerName: 'Math Computation Check',
+      makerHref: 'packets-check.html',
+      directDownload: false,
+      handoffReason: 'Opens in Math Computation Check so you can choose timed or untimed settings, generate Forms A-C, and attach your class Sealed QR key.',
+      draft: {
+        kind: 'math_check',
+        title: 'Multi-Digit Computation Check',
+        mode: 'probe',
+        sampleProblems: [
+          { expr: '24 x 6 =', answer: '144' },
+          { expr: '135 + 248 =', answer: '383' },
+          { expr: '412 - 165 =', answer: '247' },
+          { expr: '84 / 7 =', answer: '12' },
+          { expr: '32 x 14 =', answer: '448' },
+          { expr: '506 - 239 =', answer: '267' },
+        ],
+      },
+    },
+    // Grades 6-12 Non-Manipulative Math Starter Packs
+    {
+      id: 'oer_math_integers_ops_g68',
+      title: 'Signed Integers & Order of Operations Practice',
+      subject: 'Math',
+      gradeBand: '6-8',
+      mathBand: '6-8',
+      standards: 'CCSS 6.NS.C.6 · 7.NS.A.1-2 · 6.EE.A.1',
+      features: ['Practice', 'Bilingual Family Kit', 'Print-Ready'],
+      summary: 'Structured practice with positive and negative integer addition, subtraction, multiplication, division, absolute value, and order of operations with worked models and local read-aloud.',
+      makerName: 'Math Practice-Track Check',
+      makerHref: 'packets-math-placement.html',
+      directDownload: true,
+      buildKind: 'math_secondary_practice',
+      buildConfig: {
+        moduleId: 'ms_integers_order_ops',
+        title: 'Signed Integers & Order of Operations',
+        homeLanguages: ['es', 'ar'],
+      },
+    },
+    {
+      id: 'oer_math_rational_pct_g68',
+      title: 'Rational Operations & Benchmark Percents Practice',
+      subject: 'Math',
+      gradeBand: '6-8',
+      mathBand: '6-8',
+      standards: 'CCSS 7.NS.A.1-3 · 7.RP.A.3',
+      features: ['Practice', 'Bilingual Family Kit', 'Print-Ready'],
+      summary: 'Compute with signed fractions and decimals, convert rational equivalents, and apply benchmark percents, discounts, and markups with step-by-step hints.',
+      makerName: 'Math Practice-Track Check',
+      makerHref: 'packets-math-placement.html',
+      directDownload: true,
+      buildKind: 'math_secondary_practice',
+      buildConfig: {
+        moduleId: 'ms_rational_percents',
+        title: 'Rational Operations & Benchmark Percents',
+        homeLanguages: ['es', 'ar'],
+      },
+    },
+    {
+      id: 'oer_math_ratios_prop_g68',
+      title: 'Ratios, Unit Rates & Proportions Practice',
+      subject: 'Math',
+      gradeBand: '6-8',
+      mathBand: '6-8',
+      standards: 'CCSS 6.RP.A.2-3 · 7.RP.A.1-2',
+      features: ['Practice', 'Bilingual Family Kit', 'Print-Ready'],
+      summary: 'Solve unit-rate comparisons, recipe and map scaling, constant of proportionality tables, and real-world ratio problems offline.',
+      makerName: 'Math Practice-Track Check',
+      makerHref: 'packets-math-placement.html',
+      directDownload: true,
+      buildKind: 'math_secondary_practice',
+      buildConfig: {
+        moduleId: 'ms_ratios_proportions',
+        title: 'Ratios, Unit Rates & Proportions',
+        homeLanguages: ['es', 'ar'],
+      },
+    },
+    {
+      id: 'oer_math_linear_eq_g612',
+      title: 'Linear Equations, Distribution & Inequalities Practice',
+      subject: 'Math',
+      gradeBand: '9-12',
+      mathBand: '9-12',
+      standards: 'CCSS 7.EE.B.4 · 8.EE.C.7 · HSA-REI.B.3',
+      features: ['Practice', 'Bilingual Family Kit', 'Print-Ready'],
+      summary: 'Progressive algebra practice spanning distributive property expansion, one- and two-step equations, variables on both sides, and linear inequalities.',
+      makerName: 'Math Practice-Track Check',
+      makerHref: 'packets-math-placement.html',
+      directDownload: true,
+      buildKind: 'math_secondary_practice',
+      buildConfig: {
+        moduleId: 'ms_linear_equations',
+        title: 'Linear Equations & Inequalities',
+        homeLanguages: ['es', 'ar'],
+      },
+    },
+    {
+      id: 'oer_math_geo_slope_g912',
+      title: 'Linear Slope, Geometry & Data Reasoning Practice',
+      subject: 'Math',
+      gradeBand: '9-12',
+      mathBand: '9-12',
+      standards: 'CCSS 8.EE.B.5 · 8.F.B.4 · 7.G.B.5-6 · HSS-ID.A',
+      features: ['Practice', 'Bilingual Family Kit', 'Print-Ready'],
+      summary: 'Calculate slope and rate of change from tables and coordinates, find area, volume, and supplementary/triangle angles, and interpret mean, median, IQR, and simple probability.',
+      makerName: 'Math Practice-Track Check',
+      makerHref: 'packets-math-placement.html',
+      directDownload: true,
+      buildKind: 'math_secondary_practice',
+      buildConfig: {
+        moduleId: 'ms_geometry_slope_data',
+        title: 'Linear Slope, Geometry & Data Reasoning',
+        homeLanguages: ['es', 'ar'],
+      },
+    },
+  ];
+
+  var MATH_UNIT_PLAYLISTS = [
+    {
+      id: 'oer_math_playlist_g35',
+      title: 'Grades 3-5 Visual Routines, Multi-Digit & Area Model Unit Playlist',
+      subject: 'Unit Playlist',
+      gradeBand: '3-5',
+      mathBand: '3-5',
+      standards: 'CCSS 4.NBT.B.5 · 4.NF.A.1 · Visual Math Unit',
+      features: ['Practice', 'Bilingual Family Kit', 'Print-Ready'],
+      summary: 'Four-stage offline math unit combining Visual Math Lesson Routines, Multi-Digit & Fraction Strategy Practice, Partial-Products Area Model, and UDL Reflection.',
+      makerName: 'Unit Playlists',
+      makerHref: 'packets-playlist.html',
+      directDownload: true,
+      buildKind: 'playlist',
+      buildConfig: {
+        arcId: 'arc_math_fluency_routines_g35',
+        title: 'Visual Math Routines & Multi-Digit Unit',
+        adaptiveScaffold: true,
+        homeLanguages: ['es', 'ar'],
+      },
+    },
+    {
+      id: 'oer_math_playlist_g68',
+      title: 'Grades 6-8 Integers, Ratios & Linear Equations Unit Playlist',
+      subject: 'Unit Playlist',
+      gradeBand: '6-8',
+      mathBand: '6-8',
+      standards: 'CCSS 7.NS.A · 7.RP.A · 7.EE.B · Middle Math Unit',
+      features: ['Practice', 'Bilingual Family Kit', 'Print-Ready'],
+      summary: 'Four-stage offline secondary math playlist combining Signed Integers, Ratios & Proportions, Linear Equations, and UDL Support Reflection.',
+      makerName: 'Unit Playlists',
+      makerHref: 'packets-playlist.html',
+      directDownload: true,
+      buildKind: 'playlist',
+      buildConfig: {
+        arcId: 'arc_math_rational_algebra_g68',
+        title: 'Middle Grades Rational & Algebra Unit',
+        adaptiveScaffold: true,
+        homeLanguages: ['es', 'ar'],
+      },
+    },
+    {
+      id: 'oer_math_playlist_g912',
+      title: 'Grades 9-12 Percents, Multi-Step Equations & Slope/Data Unit Playlist',
+      subject: 'Unit Playlist',
+      gradeBand: '9-12',
+      mathBand: '9-12',
+      standards: 'CCSS HSA-REI.B · 8.F.B · HSS-ID.A · High School Math Unit',
+      features: ['Practice', 'Bilingual Family Kit', 'Print-Ready'],
+      summary: 'Four-stage offline high school foundations playlist pairing Rational Percents, Multi-Step Equations & Inequalities, Linear Slope/Geometry/Data, and UDL Reflection.',
+      makerName: 'Unit Playlists',
+      makerHref: 'packets-playlist.html',
+      directDownload: true,
+      buildKind: 'playlist',
+      buildConfig: {
+        arcId: 'arc_math_linear_geo_data_g912',
+        title: 'High School Algebra, Slope & Data Unit',
+        adaptiveScaffold: true,
+        homeLanguages: ['es', 'ar'],
+      },
+    },
+  ];
+
+  var MATH_PATHWAY_PACKS = [MATH_PLACEMENT_PACK].concat(MATH_EXPANSION_PACKS, MATH_UNIT_PLAYLISTS);
+
+  function makeWeeklyMathPack(trackKey, trackLabel, weekNum, title, summary, standards, ratUnitId, algUnitId, geoUnitId) {
+    return {
+      id: 'oer_math_' + trackKey + '_w' + weekNum,
+      title: 'Week ' + weekNum + ' (' + trackLabel + '): ' + title,
+      subject: 'Unit Playlist',
+      gradeBand: '6-12',
+      mathBand: '6-12',
+      mathWeeklyTrack: 'math_' + trackKey,
+      week: weekNum,
+      standards: standards,
+      features: ['Practice', 'Bilingual Family Kit', 'Print-Ready'],
+      summary: summary,
+      makerName: 'Secondary Math Practice Maker',
+      makerHref: 'packets-math-secondary.html#track=' + trackKey,
+      directDownload: true,
+      buildKind: 'playlist',
+      buildConfig: {
+        title: 'Week ' + weekNum + ' · ' + title,
+        adaptiveScaffold: true,
+        homeLanguages: ['es', 'ar'],
+        stages: [
+          { source: 'mathSecondary', activity: 'math_sec_rational', unitId: ratUnitId, label: 'Rational & Integers' },
+          { source: 'mathSecondary', activity: 'math_sec_algebra', unitId: algUnitId, label: 'Proportions & Algebra' },
+          { source: 'mathSecondary', activity: 'math_sec_geometry', unitId: geoUnitId, label: 'Linear, Geometry & Data' },
+          { stageId: 'st_sel_udl_reflect' },
+        ],
+      },
+    };
+  }
+
+  var MATH_WEEKLY_SPECS = [
+    // Track 1: Foundational Bridge (8 weeks)
+    ['bridge', 'Bridge', 1, 'Signed Integers, Unit Rates & Coordinate Plane', 'Build core signed integer sense on an open number line, scale unit rates in ratio tables, and plot coordinate quadrants.', 'CCSS 6.NS.C.6 · 6.RP.A.2 · 6.G.A.3', 'ms_rat_u1', 'ms_alg_u1', 'ms_geo_u1'],
+    ['bridge', 'Bridge', 2, 'Integer Multiplication, Proportional k & Angles', 'Connect integer sign rules, constant of proportionality k = y/x, and supplementary or complementary angle pairs.', 'CCSS 7.NS.A.2 · 7.RP.A.2 · 7.G.B.5', 'ms_rat_u2', 'ms_alg_u2', 'ms_geo_u4'],
+    ['bridge', 'Bridge', 3, 'Fraction-Decimal Benchmarks, Expressions & Area', 'Convert benchmark fractions/percents, combine like terms, and distinguish area from perimeter.', 'CCSS 6.RP.A.3c · 6.EE.A.2 · 7.G.B.4', 'ms_rat_u3', 'ms_alg_u3', 'ms_geo_u5'],
+    ['bridge', 'Bridge', 4, 'Signed Operations, Distributive Box & Coordinates', 'Reinforce integer operations, expand expressions with an area-model box, and compute coordinate distances.', 'CCSS 7.NS.A.1 · 6.EE.A.3 · 6.G.A.3', 'ms_rat_u1', 'ms_alg_u4', 'ms_geo_u1'],
+    ['bridge', 'Bridge', 5, 'Unlike Fractions, 2-Step Equations & Slope Triangles', 'Add and subtract unlike fractions, solve 1- and 2-step equations line by line, and measure rise over run.', 'CCSS 7.NS.A.1 · 7.EE.B.4a · 8.EE.B.6', 'ms_rat_u4', 'ms_alg_u5', 'ms_geo_u2'],
+    ['bridge', 'Bridge', 6, 'Benchmark Percents, Evaluating & 3D Volume', 'Compute discounts and tax, substitute signed values into expressions, and calculate prism volume and surface area.', 'CCSS 7.RP.A.3 · 6.EE.A.2 · 7.G.B.6', 'ms_rat_u5', 'ms_alg_u3', 'ms_geo_u6'],
+    ['bridge', 'Bridge', 7, 'Order of Operations, Equations & Sorting Medians', 'Practice step-by-step order of operations, fluent 2-step equations, and sorting data sets for median and IQR.', 'CCSS 6.EE.A.1 · 7.EE.B.4a · 6.SP.B.5', 'ms_rat_u6', 'ms_alg_u5', 'ms_geo_u8'],
+    ['bridge', 'Bridge', 8, 'Bridge Synthesis: Rationals, Distribution & Area', 'Consolidate rational arithmetic, distributive property area boxes, and circle or triangle area applications.', 'CCSS 7.NS.A · 7.EE.A.1 · 7.G.B', 'ms_rat_u4', 'ms_alg_u4', 'ms_geo_u5'],
+    // Track 2: Core Builder (8 weeks)
+    ['builder', 'Builder', 1, 'Rational Ops, Area-Model Distribution & Slope', 'Operate with signed fractions and decimals, distribute cleanly across both terms, and read rise/run slope triangles.', 'CCSS 7.NS.A · 7.EE.A.1 · 8.EE.B.6', 'ms_rat_u4', 'ms_alg_u4', 'ms_geo_u2'],
+    ['builder', 'Builder', 2, 'Percent Change, 2-Step Equations & y = mx + b', 'Apply multi-step percents, solve 2-step equations with inverse operations, and write slope-intercept equations.', 'CCSS 7.RP.A.3 · 7.EE.B.4a · 8.F.B.4', 'ms_rat_u5', 'ms_alg_u5', 'ms_geo_u3'],
+    ['builder', 'Builder', 3, 'Order of Operations, Variables Both Sides & Area', 'Avoid left-to-right traps, collect variables on one side, and solve triangle, rectangle, and circle measures.', 'CCSS 6.EE.A.1 · 8.EE.C.7 · 7.G.B.4', 'ms_rat_u6', 'ms_alg_u6', 'ms_geo_u5'],
+    ['builder', 'Builder', 4, 'Tax/Discount, Inequality Rays & 3D Geometry', 'Compute percent markups, plot open/closed inequality rays (flipping negative signs), and compute cylinder/prism volume.', 'CCSS 7.RP.A.3 · 7.EE.B.4b · 8.G.C.9', 'ms_rat_u5', 'ms_alg_u7', 'ms_geo_u6'],
+    ['builder', 'Builder', 5, 'Exponents, Both-Sides Equations & Pythagorean Theorem', 'Apply integer exponent rules, solve equations with variables on both sides, and find right-triangle side lengths.', 'CCSS 8.EE.A.1 · 8.EE.C.7 · 8.G.B.7', 'ms_rat_u7', 'ms_alg_u6', 'ms_geo_u7'],
+    ['builder', 'Builder', 6, 'Grouping Ops, Equation Check & Box-Plot IQR', 'Evaluate nested grouping expressions, verify 2-step solutions by substitution, and interpret dot-plots and box-plots.', 'CCSS 6.EE.A.1 · 7.EE.B.4a · 6.SP.B.5', 'ms_rat_u6', 'ms_alg_u5', 'ms_geo_u8'],
+    ['builder', 'Builder', 7, 'Scientific Notation, Negative Inequalities & Lines', 'Work with powers of 10, flip signs on negative inequalities, and connect linear graphs to y = mx + b.', 'CCSS 8.EE.A.3 · 7.EE.B.4b · 8.F.B.4', 'ms_rat_u7', 'ms_alg_u7', 'ms_geo_u3'],
+    ['builder', 'Builder', 8, 'Builder Synthesis: Multi-Step Mastery & Systems', 'Synthesize multi-step rational applications, linear systems by substitution, and Pythagorean distance.', 'CCSS 7.NS.A.3 · 8.EE.C.8 · 8.G.B.8', 'ms_rat_u8', 'ms_alg_u8', 'ms_geo_u7'],
+    // Track 3: Stretch & Mastery (8 weeks)
+    ['stretch', 'Stretch', 1, 'Complex Order of Ops, Both-Sides Equations & y = mx + b', 'Evaluate multi-step expressions, solve equations with variables on both sides, and model linear equations from data.', 'CCSS 7.NS.A.3 · 8.EE.C.7 · 8.F.B.4', 'ms_rat_u6', 'ms_alg_u6', 'ms_geo_u3'],
+    ['stretch', 'Stretch', 2, 'Exponent Laws, Inequality Rays & 3D Cylinders/Prisms', 'Simplify integer exponents, graph compound-step inequalities with sign flips, and compute surface area and volume.', 'CCSS 8.EE.A.1 · HSA-REI.B.3 · 8.G.C.9', 'ms_rat_u7', 'ms_alg_u7', 'ms_geo_u6'],
+    ['stretch', 'Stretch', 3, 'Multi-Step Rational Apps, Systems & Pythagorean Distance', 'Tackle multi-step rational word problems, solve 2x2 linear systems, and calculate right-triangle hypotenuses and legs.', 'CCSS 7.NS.A.3 · 8.EE.C.8 · 8.G.B.7', 'ms_rat_u8', 'ms_alg_u8', 'ms_geo_u7'],
+    ['stretch', 'Stretch', 4, 'Scientific Notation, Both-Sides Equations & IQR Spread', 'Operate with powers of 10, balance variables on both sides, and analyze median, mean, and IQR spread.', 'CCSS 8.EE.A.3 · 8.EE.C.7 · HSS-ID.A', 'ms_rat_u7', 'ms_alg_u6', 'ms_geo_u8'],
+    ['stretch', 'Stretch', 5, 'Rational Change, Negative Inequalities & Linear Models', 'Solve compound percent problems, flip inequality signs accurately, and compare linear rates of change.', 'CCSS 7.RP.A.3 · HSA-REI.B.3 · 8.F.B.4', 'ms_rat_u8', 'ms_alg_u7', 'ms_geo_u3'],
+    ['stretch', 'Stretch', 6, 'Order of Ops Mastery, Linear Systems & Pythagorean', 'Verify order-of-ops fluency, solve intersection systems cleanly, and solve missing right-triangle legs.', 'CCSS 7.NS.A.3 · 8.EE.C.8 · 8.G.B.7', 'ms_rat_u6', 'ms_alg_u8', 'ms_geo_u7'],
+    ['stretch', 'Stretch', 7, 'Multi-Step Rationals, Equations & 3D Applications', 'Connect multi-step rational problem solving, both-sides equations, and 3D volume/surface area.', 'CCSS 7.NS.A.3 · HSA-REI.B.3 · HSG-GMD', 'ms_rat_u8', 'ms_alg_u6', 'ms_geo_u6'],
+    ['stretch', 'Stretch', 8, 'Stretch Capstone: Multi-Step, Systems & Data Spread', 'Capstone 3-strand secondary math playlist uniting multi-step rationals, linear systems, and statistical spread.', 'CCSS HSA-REI · HSG-GMD · HSS-ID.A', 'ms_rat_u8', 'ms_alg_u8', 'ms_geo_u8'],
+  ];
+
+  var MATH_WEEKLY_UNITS = MATH_WEEKLY_SPECS.map(function (sp) {
+    return makeWeeklyMathPack(sp[0], sp[1], sp[2], sp[3], sp[4], sp[5], sp[6], sp[7], sp[8]);
+  });
+
+  var MATH_WEEKLY_TRACKS = [
+    {
+      id: 'math_bridge',
+      trackNum: 1,
+      zone: 'bridge',
+      label: 'Track 1: Foundational Bridge (8 Weeks)',
+      shortLabel: 'Math Bridge Track',
+      summary: 'Weeks 1-8 across all 3 strands: signed integers on number lines, ratio tables, distributive area boxes, 1- & 2-step equations, coordinate plane, area/angles, and sorting medians with 3-stage adaptive step-down rescue.',
+      packIds: ['oer_math_bridge_w1', 'oer_math_bridge_w2', 'oer_math_bridge_w3', 'oer_math_bridge_w4', 'oer_math_bridge_w5', 'oer_math_bridge_w6', 'oer_math_bridge_w7', 'oer_math_bridge_w8'],
+    },
+    {
+      id: 'math_builder',
+      trackNum: 2,
+      zone: 'builder',
+      label: 'Track 2: Core Builder (8 Weeks)',
+      shortLabel: 'Math Builder Track',
+      summary: 'Weeks 1-8 across all 3 strands: rational operations, percents, order of operations, distributive boxes, 2-step & both-sides equations, inequality rays, rise/run slope, y = mx + b, 3D volume, Pythagorean theorem, and IQR.',
+      packIds: ['oer_math_builder_w1', 'oer_math_builder_w2', 'oer_math_builder_w3', 'oer_math_builder_w4', 'oer_math_builder_w5', 'oer_math_builder_w6', 'oer_math_builder_w7', 'oer_math_builder_w8'],
+    },
+    {
+      id: 'math_stretch',
+      trackNum: 3,
+      zone: 'stretch',
+      label: 'Track 3: Stretch & Mastery (8 Weeks)',
+      shortLabel: 'Math Stretch Track',
+      summary: 'Weeks 1-8 across all 3 strands: exponents and scientific notation, multi-step rational applications, variables on both sides, negative inequalities, 2x2 linear systems, linear models, 3D geometry, Pythagorean theorem, and data spread.',
+      packIds: ['oer_math_stretch_w1', 'oer_math_stretch_w2', 'oer_math_stretch_w3', 'oer_math_stretch_w4', 'oer_math_stretch_w5', 'oer_math_stretch_w6', 'oer_math_stretch_w7', 'oer_math_stretch_w8'],
+    },
+  ];
+
+  var MATH_PATHWAY_TRACKS = [
+    {
+      id: 'math_g35',
+      band: '3-5',
+      label: 'Grades 3-5 Math Fluency & Visual Routines Bundle',
+      shortLabel: 'Grades 3-5 Math',
+      includePlacement: false,
+      summary: 'Visual Math Lesson Routines, Multi-Digit & Fraction Strategy Practice, x6 Fact-Family Rehearsal, div-4 Cover-Copy-Compare, and a 4-stage Upper Elementary Math Unit Playlist.',
+      packIds: ['oer_math_visual_routines_g35', 'oer_math_multidigit_fracs_g35', 'oer_math_rehearsal_mul6_g35', 'oer_math_facts_div4_g35', 'oer_math_playlist_g35'],
+      draftPackIds: ['oer_math_check_g4_multidigit'],
+    },
+    {
+      id: 'math_g68',
+      band: '6-8',
+      label: 'Grades 6-8 Rational Numbers, Ratios & Pre-Algebra Bundle',
+      shortLabel: 'Grades 6-8 Math',
+      includePlacement: true,
+      summary: 'Starts with the 24-item 3-Strand Math Practice-Track Check, then bundles Signed Integers & Order of Operations, Rational Operations & Percents, Ratios & Proportions, Linear Equations, and the Grades 6-8 Math Unit Playlist.',
+      packIds: ['oer_math_integers_ops_g68', 'oer_math_rational_pct_g68', 'oer_math_ratios_prop_g68', 'oer_math_linear_eq_g612', 'oer_math_playlist_g68'],
+      draftPackIds: [],
+    },
+    {
+      id: 'math_g912',
+      band: '9-12',
+      label: 'Grades 9-12 Algebra Foundations, Slope & Data Bundle',
+      shortLabel: 'Grades 9-12 Math',
+      includePlacement: true,
+      summary: 'Starts with the 24-item 3-Strand Math Practice-Track Check, then bundles Rational Percents, Multi-Step Linear Equations & Inequalities, Linear Slope/Geometry/Data Reasoning, and the Grades 9-12 Math Unit Playlist.',
+      packIds: ['oer_math_rational_pct_g68', 'oer_math_linear_eq_g612', 'oer_math_geo_slope_g912', 'oer_math_playlist_g912'],
+      draftPackIds: [],
+    },
+  ];
 
   function clone(v) {
     return JSON.parse(JSON.stringify(v));
@@ -2916,6 +3567,15 @@
     }
     for (var k = 0; k < MS_READING_PACKS.length; k++) {
       if (MS_READING_PACKS[k].id === id) return MS_READING_PACKS[k];
+    }
+    for (var m = 0; m < MATH_PATHWAY_PACKS.length; m++) {
+      if (MATH_PATHWAY_PACKS[m].id === id) return MATH_PATHWAY_PACKS[m];
+    }
+    for (var w = 0; w < MATH_WEEKLY_UNITS.length; w++) {
+      if (MATH_WEEKLY_UNITS[w].id === id) return MATH_WEEKLY_UNITS[w];
+    }
+    for (var e = 0; e < ELEM_READING_PACKS.length; e++) {
+      if (ELEM_READING_PACKS[e].id === id) return ELEM_READING_PACKS[e];
     }
     return null;
   }
@@ -3052,7 +3712,12 @@
       comprehension: g.comprehension || root.AlloPacketComprehension || null,
       grammar: g.grammar || root.AlloPacketGrammar || null,
       hsPlacement: g.hsPlacement || root.AlloPacketHsPlacement || null,
-      playlist: g.playlist || root.AlloPacketPlaylist || null,
+      mathPlacement: g.mathPlacement || root.AlloPacketMathPlacement || (typeof require === 'function' ? (function () { try { return require('./packet_math_placement_builder.js'); } catch (_) { return null; } })() : null),
+      mathSecondary: g.mathSecondary || root.AlloPacketMathSecondary || (typeof require === 'function' ? (function () { try { return require('./packet_math_secondary_builder.js'); } catch (_) { return null; } })() : null),
+      mathRender: g.mathRender || root.AlloPacketMathRender || (typeof require === 'function' ? (function () { try { return require('./packets_math_render.js'); } catch (_) { return null; } })() : null),
+      docx: g.docx || root.AlloPacketDocx || (typeof require === 'function' ? (function () { try { return require('./packets_docx.js'); } catch (_) { return null; } })() : null),
+      readAloudClips: g.readAloudClips || null,
+      playlist: g.playlist || root.AlloPacketPlaylist || (typeof require === 'function' ? (function () { try { return require('./packet_playlist_builder.js'); } catch (_) { return null; } })() : null),
     };
   }
 
@@ -3105,6 +3770,12 @@
     } else if (kind === 'math_practice') {
       var fs = String(cfg.factSet || '').toLowerCase();
       return /^(mul|div)/.test(fs) ? MATH_PRACTICE_MUL_DIV_GLOSSARY : MATH_PRACTICE_ADD_SUB_GLOSSARY;
+    } else if (kind === 'math_secondary_practice') {
+      if (deps.stationBilingual && typeof deps.stationBilingual.getMathGlossary === 'function') {
+        var secGloss = deps.stationBilingual.getMathGlossary('secondary', Array.isArray(cfg.homeLanguages) ? cfg.homeLanguages : ['es', 'ar']);
+        if (secGloss && typeof secGloss === 'object' && Object.keys(secGloss).length) return secGloss;
+      }
+      return MATH_SECONDARY_GLOSSARY;
     }
     return src && src.suggestedGlossary && typeof src.suggestedGlossary === 'object' ? src.suggestedGlossary : null;
   }
@@ -3306,8 +3977,44 @@
         stationBilingual: deps.stationBilingual,
         deviceVoice: cfg.deviceVoice === true ? true : undefined,
       }));
+    } else if (kind === 'math_placement') {
+      if (!deps.mathPlacement || typeof deps.mathPlacement.buildHtml !== 'function') {
+        throw new Error('Math Practice-Track Check builder is not loaded.');
+      }
+      var mpClips = deps.readAloudClips || (root && root.AlloPacketReadAloudClips && root.AlloPacketReadAloudClips.math_secondary) || undefined;
+      res = deps.mathPlacement.buildHtml(Object.assign({}, cfg, {
+        loader: deps.loader,
+        stationBilingual: deps.stationBilingual,
+        mathRender: deps.mathRender || undefined,
+        readAloudClips: mpClips,
+      }));
+    } else if (kind === 'math_secondary_practice') {
+      if (!deps.mathPlacement || typeof deps.mathPlacement.buildPracticeHtml !== 'function') {
+        throw new Error('Secondary Math Practice builder is not loaded.');
+      }
+      var mspClips = deps.readAloudClips || (root && root.AlloPacketReadAloudClips && root.AlloPacketReadAloudClips.math_secondary) || undefined;
+      res = deps.mathPlacement.buildPracticeHtml(Object.assign({}, cfg, {
+        loader: deps.loader,
+        bilingualGlossary: isCheckCfg ? undefined : cfg.bilingualGlossary,
+        stationBilingual: deps.stationBilingual,
+        mathRender: deps.mathRender || undefined,
+        readAloudClips: mspClips,
+      }));
+    } else if (kind === 'math_secondary') {
+      if (!deps.mathSecondary || typeof deps.mathSecondary.buildHtml !== 'function') {
+        throw new Error('Secondary Math Interactive builder is not loaded.');
+      }
+      var msClips = deps.readAloudClips || (root && root.AlloPacketReadAloudClips && root.AlloPacketReadAloudClips.math_secondary) || undefined;
+      res = deps.mathSecondary.buildHtml(Object.assign({}, cfg, {
+        loader: deps.loader,
+        bilingualGlossary: isCheckCfg ? undefined : cfg.bilingualGlossary,
+        stationBilingual: deps.stationBilingual,
+        mathRender: deps.mathRender || undefined,
+        readAloudClips: msClips,
+      }));
     } else if (kind === 'playlist') {
       if (!deps.playlist) throw new Error('Unit Playlist builder is not loaded.');
+      var plClips = deps.readAloudClips || undefined;
       res = deps.playlist.buildPlaylistPacket(Object.assign({}, cfg, {
         loader: deps.loader,
         builders: {
@@ -3321,8 +4028,12 @@
           morphology: deps.morphology,
           comprehension: deps.comprehension,
           grammar: deps.grammar,
+          mathPlacement: deps.mathPlacement,
+          mathSecondary: deps.mathSecondary,
         },
         stationBilingual: deps.stationBilingual,
+        mathRender: deps.mathRender || undefined,
+        readAloudClips: plClips,
       }));
     } else {
       throw new Error('Unsupported starter pack kind: ' + kind);
@@ -3337,6 +4048,8 @@
       name: fname,
       bytes: bytes,
       html: res.html,
+      lesson: res && res.lesson ? res.lesson : undefined,
+      stages: res && res.stages ? res.stages : undefined,
     };
   }
 
@@ -3452,6 +4165,54 @@
     };
   }
 
+  function elemTrackById(trackId) {
+    var key = String(trackId || '').trim().toLowerCase();
+    for (var i = 0; i < ELEM_READING_TRACKS.length; i++) {
+      if (ELEM_READING_TRACKS[i].id === key) return ELEM_READING_TRACKS[i];
+    }
+    return null;
+  }
+
+  function buildElemTrackZip(trackId, zipApi, depsInput) {
+    var track = elemTrackById(trackId);
+    if (!track) throw new Error('Unknown Elementary Reading track: ' + trackId);
+    var zApi = zipApi || root.AlloPacketZip || null;
+    if (!zApi || typeof zApi.create !== 'function') {
+      throw new Error('ZIP bundler (AlloPacketZip) is not loaded.');
+    }
+    var zip = zApi.create();
+    var fileList = [];
+    (track.packIds || []).forEach(function (pid, idx) {
+      var pack = packById(pid);
+      if (!pack) throw new Error('Missing Elementary Reading unit pack: ' + pid);
+      var built = buildPackFile(pack, depsInput);
+      var num = String(pack.elemWeek || (idx + 1));
+      if (num.length < 2) num = '0' + num;
+      var fname = num + '-' + (built.fileName || (pid + '.html'));
+      zip.add(fname, built.html);
+      fileList.push({ fileName: fname, packId: pid, title: pack.title });
+    });
+    var readme = [
+      'AlloFlow Packets - Elementary Literacy Pathway (' + track.label + ')',
+      '========================================================================',
+      '',
+      track.summary,
+      '',
+      'Runs without AI. No accounts. Every HTML file works offline in Chrome, Edge, or Safari.',
+      '',
+      'INCLUDED WEEKLY PACKETS:',
+    ].concat(fileList.map(function (f, i) { return (i + 1) + '. ' + f.fileName + ' - ' + f.title; })).join('\r\n') + '\r\n';
+    zip.add('00-START-HERE.txt', readme);
+    var parts = zip.finish();
+    return {
+      zipName: 'alloflow-elem-reading-' + track.id + '.zip',
+      parts: parts,
+      bytes: zip.bytes,
+      files: fileList,
+      startHere: readme,
+    };
+  }
+
   function msTrackById(trackId) {
     var key = String(trackId || '').trim().toLowerCase();
     for (var i = 0; i < MS_READING_TRACKS.length; i++) {
@@ -3564,6 +4325,408 @@
     };
   }
 
+  function mathTrackById(trackId) {
+    var key = String(trackId || '').trim().toLowerCase();
+    for (var i = 0; i < MATH_PATHWAY_TRACKS.length; i++) {
+      if (MATH_PATHWAY_TRACKS[i].id === key) return MATH_PATHWAY_TRACKS[i];
+    }
+    return null;
+  }
+
+  function buildMathTrackStartHere(track, fileList) {
+    var lines = [
+      'AlloFlow Packets - Self-Paced Math Routine (' + track.label + ')',
+      '==================================================================',
+      '',
+      track.summary,
+      '',
+      'IMPORTANT NOTE (Informal Practice):',
+      '- These files are free, offline practice and informal progress checks.',
+      '- They are NOT a standardized test, diagnostic tool, or school grade.',
+      '- Zero AI, zero accounts, zero cookies, and zero internet connections inside every file.',
+      '',
+      'HOW TO RUN THIS MATH ROUTINE (3 to 4 sessions per week, 15-20 minutes each):',
+      track.includePlacement
+        ? '1. Start with 00-Math-Placement-Check.html (about 10-12 minutes) to see independent Bridge, Builder, or Stretch starting points across Rational Numbers & Integers, Proportions & Algebra, and Linear/Geometry/Data.'
+        : '1. Start with Visual Math Lesson Routines to build number sense and visual models before moving to strategy practice.',
+      '2. Work through the strategy practice packets and the multi-stage Math Unit Playlist at your own pace.',
+      '3. Save your results file (.csv) at the end of each session using "Save my work".',
+      '4. Drop your saved CSV files on packets-my-progress.html ("My Learning Progress") to view your Reading & Math strand growth sparklines and printable study plan, or on packets-results.html ("Add up results") to share with a teacher or family.',
+      '',
+      'FILES INCLUDED IN THIS BUNDLE:',
+    ];
+    (fileList || []).forEach(function (entry, idx) {
+      lines.push((idx + 1) + '. ' + entry.fileName + ' - ' + entry.title);
+    });
+    lines.push('');
+    lines.push('Tip: Open any .html file directly in Chrome, Edge, Safari, or Firefox (no Wi-Fi needed).');
+    return lines.join('\r\n') + '\r\n';
+  }
+
+  function buildMathTrackZip(trackId, zipApi, depsInput) {
+    var track = mathTrackById(trackId);
+    if (!track) throw new Error('Unknown Math track: ' + trackId);
+    var zApi = zipApi || root.AlloPacketZip || null;
+    if (!zApi || typeof zApi.create !== 'function') {
+      throw new Error('ZIP bundler (AlloPacketZip) is not loaded.');
+    }
+    var zip = zApi.create();
+    var fileList = [];
+
+    if (track.includePlacement) {
+      var plBuilt = buildPackFile(MATH_PLACEMENT_PACK, depsInput);
+      var plName = '00-Math-Placement-Check.html';
+      zip.add(plName, plBuilt.html);
+      fileList.push({ fileName: plName, packId: MATH_PLACEMENT_PACK.id, title: MATH_PLACEMENT_PACK.title });
+    }
+
+    (track.packIds || []).forEach(function (pid, idx) {
+      var pack = packById(pid);
+      if (!pack || !pack.directDownload) return;
+      var built = buildPackFile(pack, depsInput);
+      var n = idx + 1;
+      var prefix = (n < 10 ? '0' : '') + n + '-';
+      var slug = pack.id.replace(/^oer_math_/, '').replace(/_/g, '-');
+      var fileName = prefix + slug + '.html';
+      zip.add(fileName, built.html);
+      fileList.push({ fileName: fileName, packId: pack.id, title: pack.title });
+    });
+
+    var startHere = buildMathTrackStartHere(track, fileList);
+    zip.add('START_HERE.txt', startHere);
+    var parts = zip.finish();
+    return {
+      track: track,
+      zipName: 'alloflow-math-pathway-' + track.band.replace(/[^0-9]+/g, '-') + '.zip',
+      parts: parts,
+      bytes: zip.bytes,
+      files: fileList,
+      startHere: startHere,
+    };
+  }
+
+  function mathWeeklyTrackById(trackId) {
+    var key = String(trackId || '').trim().toLowerCase();
+    for (var i = 0; i < MATH_WEEKLY_TRACKS.length; i++) {
+      if (MATH_WEEKLY_TRACKS[i].id === key || MATH_WEEKLY_TRACKS[i].zone === key) return MATH_WEEKLY_TRACKS[i];
+    }
+    return null;
+  }
+
+  function escPacingHtml(value) {
+    return String(value == null ? '' : value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function buildMathWeeklyPacingGuideHtml(trackOrId, opts) {
+    var track = (typeof trackOrId === 'string') ? mathWeeklyTrackById(trackOrId) : trackOrId;
+    if (!track) throw new Error('Unknown Secondary Math Weekly track: ' + trackOrId);
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var deps = resolveDeps(o);
+    var includeDocx = o.includeDocx !== false;
+    var pageSize = String(o.pageSize || 'letter').toLowerCase() === 'a4' ? 'A4' : 'letter';
+    var fontCss = String(o.fontCss || 'Arial, Helvetica, sans-serif');
+    var unitTitleFor = function (uid) {
+      if (!uid) return '';
+      if (deps.mathSecondary && typeof deps.mathSecondary.unitById === 'function') {
+        var u = deps.mathSecondary.unitById(uid);
+        if (u && u.title) return u.title;
+      }
+      return uid;
+    };
+    var rows = (track.packIds || []).map(function (pid, idx) {
+      var pack = packById(pid);
+      if (!pack) return '';
+      var wk = idx + 1;
+      var stages = (pack.buildConfig && Array.isArray(pack.buildConfig.stages)) ? pack.buildConfig.stages : [];
+      var strandList = stages.filter(function (st) { return st && st.source === 'mathSecondary'; }).map(function (st) {
+        return '<li><strong>' + escPacingHtml(st.label || 'Math') + ':</strong> ' + escPacingHtml(unitTitleFor(st.unitId)) + '</li>';
+      }).join('');
+      var htmlName = '0' + wk + '-Week-' + wk + '-' + track.zone + '.html';
+      var docxName = '0' + wk + '-Week-' + wk + '-' + track.zone + '-Handout.docx';
+      var focusTitle = String(pack.title || '').replace(/^Week\s+\d+\s*\([^)]*\):\s*/i, '');
+      return '<tr>'
+        + '<td class="wk-col"><strong>Week ' + wk + '</strong></td>'
+        + '<td><div class="wk-focus">' + escPacingHtml(focusTitle) + '</div>'
+        + (pack.standards ? ('<div class="wk-std">' + escPacingHtml(pack.standards) + '</div>') : '')
+        + (strandList ? ('<ul class="wk-strands">' + strandList + '</ul>') : '')
+        + '</td>'
+        + '<td class="files-col"><div><code>' + escPacingHtml(htmlName) + '</code></div>'
+        + (includeDocx ? ('<div><code>' + escPacingHtml(docxName) + '</code></div>') : '')
+        + '</td>'
+        + '<td class="chk-col"><span class="chk">&#9744; Digital</span><span class="chk">&#9744; Handout</span><span class="chk">&#9744; CSV saved</span></td>'
+        + '</tr>';
+    }).filter(Boolean).join('\n');
+
+    var csp = "default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'";
+    var css = [
+      '@page { size: ' + pageSize + ' landscape; margin: 12mm; }',
+      '* { box-sizing: border-box; }',
+      'body { margin: 0; padding: 14px 18px; font-family: ' + fontCss + '; color: #111111; background: #ffffff; line-height: 1.4; font-size: 13px; }',
+      'h1 { margin: 0 0 4px; font-size: 1.35rem; }',
+      '.sub { margin: 0 0 8px; color: #333333; }',
+      '.meta { display: flex; flex-wrap: wrap; gap: 10px 24px; border-bottom: 2px solid #111111; padding-bottom: 8px; margin-bottom: 10px; font-size: 0.92em; }',
+      '.calm-note { margin: 0 0 12px; padding: 8px 10px; border: 1.5px solid #222222; border-left: 4px solid #111111; background: #f8f8f8; font-size: 0.92em; }',
+      '.step0 { margin: 0 0 12px; padding: 8px 10px; border: 1px solid #444444; background: #ffffff; font-size: 0.92em; }',
+      'table { width: 100%; border-collapse: collapse; margin-bottom: 10px; }',
+      'th, td { border: 1px solid #222222; padding: 6px 8px; text-align: left; vertical-align: top; }',
+      'th { background: #efefef; font-weight: 700; }',
+      'tr { break-inside: avoid; }',
+      '.wk-col { width: 8%; white-space: nowrap; }',
+      '.wk-focus { font-weight: 700; margin-bottom: 2px; }',
+      '.wk-std { font-size: 0.85em; color: #444444; margin-bottom: 3px; }',
+      '.wk-strands { margin: 2px 0 0; padding-left: 16px; font-size: 0.88em; }',
+      '.wk-strands li { margin: 1px 0; }',
+      '.files-col { width: 25%; font-size: 0.86em; }',
+      '.files-col code { font-family: Consolas, Menlo, monospace; font-size: 0.92em; }',
+      '.chk-col { width: 17%; }',
+      '.chk { display: block; margin: 2px 0; font-size: 0.88em; }',
+      '.foot { margin-top: 8px; font-size: 0.85em; color: #333333; }',
+      '@media print { body { padding: 0; } }',
+    ].join('\n');
+
+    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+      + '<meta http-equiv="Content-Security-Policy" content="' + csp + '">\n'
+      + '<meta name="referrer" content="no-referrer">\n'
+      + '<title>8-Week Pacing Guide \u2014 ' + escPacingHtml(track.label) + '</title>\n'
+      + '<style>\n' + css + '\n</style>\n</head>\n<body>\n'
+      + '<main data-math-weekly-pacing-guide="' + escPacingHtml(track.id) + '">\n'
+      + '<h1>8-Week Math Pacing Guide \u2014 ' + escPacingHtml(track.label) + '</h1>\n'
+      + '<p class="sub">' + escPacingHtml(track.summary) + '</p>\n'
+      + '<div class="meta"><span><strong>Student code name:</strong> ________________________</span><span><strong>Start date:</strong> _______________</span><span><strong>Track:</strong> ' + escPacingHtml(track.shortLabel) + '</span></div>\n'
+      + '<p class="calm-note"><strong>Calm self-paced practice note:</strong> Informal practice and self-paced checks only (not a standardized exam or school grade). Every file runs offline with zero AI, zero accounts, and zero internet connections. Work steadily, use the 3-stage worked models whenever helpful, and save your CSV at the end of each week.</p>\n'
+      + '<p class="step0"><strong>Week 0 Starting Check:</strong> <code>00-Math-Placement-Check.html</code> (~10\u201312 min across Rational Numbers, Proportions &amp; Algebra, and Linear, Geometry &amp; Data) &nbsp; &#9744; Completed &nbsp; &#9744; CSV saved</p>\n'
+      + '<table><thead><tr><th>Week</th><th>Focus &amp; 3-Strand Units</th><th>Files in Bundle</th><th>Progress</th></tr></thead><tbody>\n'
+      + rows + '\n</tbody></table>\n'
+      + '<p class="foot">AlloFlow Packets \u00b7 Calm printable 8-week pacing guide \u00b7 Drop weekly CSVs onto <code>packets-my-progress.html</code> or <code>packets-results.html</code> \u00b7 Zero scripts, zero AI, offline.</p>\n'
+      + '</main>\n</body>\n</html>\n';
+  }
+
+  function buildMathWeeklyHandoutDocxModel(pack, weekNum, track, builtWeek, deps, opts) {
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var plApi = deps && deps.playlist;
+    var biLang = String(o.bilingualLang || (Array.isArray(o.homeLanguages) && o.homeLanguages[0]) || '').trim().toLowerCase();
+    var homeLangs = biLang ? [biLang] : (Array.isArray(o.homeLanguages) && o.homeLanguages.length ? o.homeLanguages.slice() : []);
+    var title = 'Week ' + weekNum + ' (' + track.shortLabel + '): ' + String(pack.title || '').replace(/^Week\s+\d+\s*\([^)]*\):\s*/i, '');
+    var subtitle = (pack.standards ? (pack.standards + ' \u00b7 ') : '') + 'Weekly 3-Strand Companion Handout & Teacher Answer Key';
+    if (plApi && typeof plApi.buildMathCompanionDocxModel === 'function' && builtWeek && builtWeek.lesson) {
+      return plApi.buildMathCompanionDocxModel(builtWeek, {
+        title: title,
+        subtitle: subtitle,
+        mode: 'practice',
+        bilingualLang: biLang,
+        homeLanguages: homeLangs,
+        stationBilingual: deps.stationBilingual || null,
+        fontFamily: o.fontFamily || undefined,
+        pageSize: o.pageSize || undefined,
+        answerKeyOn: true,
+      });
+    }
+    return null;
+  }
+
+  function buildMathWeeklyStartHere(track, fileList, hasDocx, hasAudio) {
+    return [
+      'AlloFlow Packets - Grades 6-12 Weekly 3-Strand Math Routine (' + track.label + ')',
+      '=================================================================================',
+      '',
+      track.summary,
+      '',
+      'IMPORTANT NOTE (Informal Practice):',
+      '- Informal practice and self-paced checks only (not a standardized test or school grade).',
+      '- Zero AI, zero accounts, zero cookies, and zero internet connections inside every file.',
+      hasAudio ? '- Pre-recorded spoken-math read-aloud audio clips are embedded inside the offline HTML files (with local device speech fallback).' : '- Spoken-math read-aloud uses on-device local speech when pressed.',
+      '',
+      'HOW TO USE THIS 8-WEEK BUNDLE:',
+      '1. Print or open 00-8-Week-Pacing-Guide.html for a calm 1-page roadmap of all 8 weeks.',
+      '2. Start with 00-Math-Placement-Check.html (~10-12 minutes) to check all 3 strands.',
+      '3. Complete one Weekly 3-Strand Playlist per week (Weeks 1 through 8). Each file includes interactive Order of Operations, Equation Solvers, Inequality Rays, Slope Triangles, Geometry/Data models, 3-stage adaptive step-down rescue, and UDL Reflection.',
+      hasDocx ? '4. Print or edit the companion Word Weekly Handout (.docx, with workspaces and Teacher Answer Key) alongside each week.' : '4. Pair digital practice with notebook work as needed.',
+      '5. Save your results (.csv) at the end of each week and drop onto packets-my-progress.html or packets-results.html.',
+      '',
+      'FILES INCLUDED:',
+    ].concat(fileList.map(function (f, i) { return (i + 1) + '. ' + f.fileName + ' - ' + f.title; })).join('\r\n') + '\r\n';
+  }
+
+  function buildMathWeeklyTrackZip(trackId, zipApi, depsInput) {
+    var track = mathWeeklyTrackById(trackId);
+    if (!track) throw new Error('Unknown Secondary Math Weekly track: ' + trackId);
+    var zApi = zipApi || root.AlloPacketZip || null;
+    if (!zApi || typeof zApi.create !== 'function') {
+      throw new Error('ZIP bundler (AlloPacketZip) is not loaded.');
+    }
+    var rawDeps = depsInput && typeof depsInput === 'object' ? depsInput : {};
+    var deps = resolveDeps(rawDeps);
+    var mathSecClips = rawDeps.readAloudClips || (root && root.AlloPacketReadAloudClips && root.AlloPacketReadAloudClips.math_secondary) || null;
+    var effectiveDeps = Object.assign({}, rawDeps, {
+      mathRender: deps.mathRender,
+      readAloudClips: mathSecClips || undefined,
+    });
+    var includeDocx = rawDeps.includeDocx !== false && !!(deps.docx && typeof deps.docx.buildVisualMathDocx === 'function');
+    var zip = zApi.create();
+    var fileList = [];
+    var docxCount = 0;
+
+    var pacingHtml = buildMathWeeklyPacingGuideHtml(track, {
+      mathSecondary: deps.mathSecondary,
+      includeDocx: includeDocx,
+      pageSize: rawDeps.pageSize,
+      fontCss: rawDeps.fontCss,
+    });
+    var pacingName = '00-8-Week-Pacing-Guide.html';
+    zip.add(pacingName, pacingHtml);
+    fileList.push({ fileName: pacingName, packId: track.id + '_pacing', title: '8-Week Pacing Guide (' + track.shortLabel + ')' });
+
+    var plBuilt = buildPackFile(MATH_PLACEMENT_PACK, effectiveDeps);
+    var plName = '00-Math-Placement-Check.html';
+    zip.add(plName, plBuilt.html);
+    fileList.push({ fileName: plName, packId: MATH_PLACEMENT_PACK.id, title: MATH_PLACEMENT_PACK.title });
+
+    (track.packIds || []).forEach(function (pid, idx) {
+      var pack = packById(pid);
+      if (!pack) throw new Error('Missing weekly math unit pack: ' + pid);
+      var built = buildPackFile(pack, effectiveDeps);
+      var wk = idx + 1;
+      var fname = '0' + wk + '-Week-' + wk + '-' + track.zone + '.html';
+      zip.add(fname, built.html);
+      fileList.push({ fileName: fname, packId: pack.id, title: pack.title });
+
+      if (includeDocx) {
+        var docxModel = buildMathWeeklyHandoutDocxModel(pack, wk, track, built, deps, rawDeps);
+        if (docxModel) {
+          var docxName = '0' + wk + '-Week-' + wk + '-' + track.zone + '-Handout.docx';
+          var dRes = deps.docx.buildVisualMathDocx(docxModel, {
+            zip: zApi,
+            filename: docxName,
+            fontFamily: rawDeps.fontFamily || undefined,
+            pageSize: rawDeps.pageSize || undefined,
+            bilingualLang: docxModel.bilingualLang || '',
+            bilingualGlossary: docxModel.bilingualGlossary || undefined,
+            answerKeyOn: true,
+          });
+          if (dRes && dRes.bytes) {
+            zip.add(docxName, dRes.bytes);
+            fileList.push({ fileName: docxName, packId: pack.id + '_docx', title: pack.title + ' — Word Handout & Teacher Key' });
+            docxCount++;
+          }
+        }
+      }
+    });
+
+    var startHere = buildMathWeeklyStartHere(track, fileList, docxCount > 0, !!mathSecClips);
+    zip.add('START_HERE.txt', startHere);
+    var parts = zip.finish();
+    return {
+      track: track,
+      zipName: 'alloflow-secondary-math-' + track.zone + '-8-weeks.zip',
+      parts: parts,
+      bytes: zip.bytes,
+      files: fileList,
+      startHere: startHere,
+      pacingGuideHtml: pacingHtml,
+      docxCount: docxCount,
+      audioClipsIncluded: !!mathSecClips,
+    };
+  }
+
+  function buildMathWeeklyTrackZipAsync(trackId, zipApi, depsInput) {
+    var track = mathWeeklyTrackById(trackId);
+    if (!track) return Promise.reject(new Error('Unknown Secondary Math Weekly track: ' + trackId));
+    var zApi = zipApi || root.AlloPacketZip || null;
+    if (!zApi || typeof zApi.create !== 'function') {
+      return Promise.reject(new Error('ZIP bundler (AlloPacketZip) is not loaded.'));
+    }
+    var rawDeps = depsInput && typeof depsInput === 'object' ? depsInput : {};
+    var deps = resolveDeps(rawDeps);
+    var canAsyncDocx = rawDeps.includeDocx !== false && !!(deps.docx && typeof deps.docx.buildVisualMathDocxAsync === 'function');
+    if (!canAsyncDocx) {
+      try { return Promise.resolve(buildMathWeeklyTrackZip(trackId, zipApi, depsInput)); }
+      catch (err) { return Promise.reject(err); }
+    }
+    var mathSecClips = rawDeps.readAloudClips || (root && root.AlloPacketReadAloudClips && root.AlloPacketReadAloudClips.math_secondary) || null;
+    var effectiveDeps = Object.assign({}, rawDeps, {
+      mathRender: deps.mathRender,
+      readAloudClips: mathSecClips || undefined,
+    });
+    var zip = zApi.create();
+    var fileList = [];
+    var docxCount = 0;
+
+    var pacingHtml = buildMathWeeklyPacingGuideHtml(track, {
+      mathSecondary: deps.mathSecondary,
+      includeDocx: true,
+      pageSize: rawDeps.pageSize,
+      fontCss: rawDeps.fontCss,
+    });
+    var pacingName = '00-8-Week-Pacing-Guide.html';
+    zip.add(pacingName, pacingHtml);
+    fileList.push({ fileName: pacingName, packId: track.id + '_pacing', title: '8-Week Pacing Guide (' + track.shortLabel + ')' });
+
+    var plBuilt = buildPackFile(MATH_PLACEMENT_PACK, effectiveDeps);
+    var plName = '00-Math-Placement-Check.html';
+    zip.add(plName, plBuilt.html);
+    fileList.push({ fileName: plName, packId: MATH_PLACEMENT_PACK.id, title: MATH_PLACEMENT_PACK.title });
+
+    var weekEntries = (track.packIds || []).map(function (pid, idx) {
+      var pack = packById(pid);
+      if (!pack) throw new Error('Missing weekly math unit pack: ' + pid);
+      var built = buildPackFile(pack, effectiveDeps);
+      var wk = idx + 1;
+      var fname = '0' + wk + '-Week-' + wk + '-' + track.zone + '.html';
+      zip.add(fname, built.html);
+      fileList.push({ fileName: fname, packId: pack.id, title: pack.title });
+      return { pack: pack, wk: wk, built: built };
+    });
+
+    var chain = Promise.resolve();
+    weekEntries.forEach(function (entry) {
+      chain = chain.then(function () {
+        var docxModel = buildMathWeeklyHandoutDocxModel(entry.pack, entry.wk, track, entry.built, deps, rawDeps);
+        if (!docxModel) return;
+        var docxName = '0' + entry.wk + '-Week-' + entry.wk + '-' + track.zone + '-Handout.docx';
+        return Promise.resolve(deps.docx.buildVisualMathDocxAsync(docxModel, {
+          zip: zApi,
+          filename: docxName,
+          fontFamily: rawDeps.fontFamily || undefined,
+          pageSize: rawDeps.pageSize || undefined,
+          bilingualLang: docxModel.bilingualLang || '',
+          bilingualGlossary: docxModel.bilingualGlossary || undefined,
+          answerKeyOn: true,
+          win: rawDeps.win || (typeof window !== 'undefined' ? window : root),
+          doc: rawDeps.doc || (typeof document !== 'undefined' ? document : null),
+          rasterizer: rawDeps.rasterizer,
+        })).then(function (dRes) {
+          if (dRes && dRes.bytes) {
+            zip.add(docxName, dRes.bytes);
+            fileList.push({ fileName: docxName, packId: entry.pack.id + '_docx', title: entry.pack.title + ' — Word Handout & Teacher Key' });
+            docxCount++;
+          }
+        });
+      });
+    });
+
+    return chain.then(function () {
+      var startHere = buildMathWeeklyStartHere(track, fileList, docxCount > 0, !!mathSecClips);
+      zip.add('START_HERE.txt', startHere);
+      var parts = zip.finish();
+      return {
+        track: track,
+        zipName: 'alloflow-secondary-math-' + track.zone + '-8-weeks.zip',
+        parts: parts,
+        bytes: zip.bytes,
+        files: fileList,
+        startHere: startHere,
+        pacingGuideHtml: pacingHtml,
+        docxCount: docxCount,
+        audioClipsIncluded: !!mathSecClips,
+      };
+    });
+  }
+
   var api = {
     VERSION: VERSION,
     SUBJECTS: SUBJECTS,
@@ -3574,18 +4737,36 @@
     HS_READING_PLACEMENT: HS_READING_PLACEMENT,
     HS_READING_UNITS: HS_READING_UNITS,
     HS_READING_PACKS: HS_READING_PACKS,
+    ELEM_READING_TRACKS: ELEM_READING_TRACKS,
+    ELEM_READING_UNITS: ELEM_READING_UNITS,
+    ELEM_READING_PACKS: ELEM_READING_PACKS,
     MS_READING_TRACKS: MS_READING_TRACKS,
     MS_READING_UNITS: MS_READING_UNITS,
     MS_READING_PACKS: MS_READING_PACKS,
+    MATH_PLACEMENT_PACK: MATH_PLACEMENT_PACK,
+    MATH_EXPANSION_PACKS: MATH_EXPANSION_PACKS,
+    MATH_UNIT_PLAYLISTS: MATH_UNIT_PLAYLISTS,
+    MATH_PATHWAY_PACKS: MATH_PATHWAY_PACKS,
+    MATH_PATHWAY_TRACKS: MATH_PATHWAY_TRACKS,
+    MATH_WEEKLY_UNITS: MATH_WEEKLY_UNITS,
+    MATH_WEEKLY_TRACKS: MATH_WEEKLY_TRACKS,
     SCOPE_PATHWAYS: SCOPE_PATHWAYS,
     packById: packById,
     hsTrackById: hsTrackById,
+    elemTrackById: elemTrackById,
     msTrackById: msTrackById,
+    mathTrackById: mathTrackById,
+    mathWeeklyTrackById: mathWeeklyTrackById,
     filterPacks: filterPacks,
     resolvePackGlossary: resolvePackGlossary,
     buildPackFile: buildPackFile,
     buildHsTrackZip: buildHsTrackZip,
+    buildElemTrackZip: buildElemTrackZip,
     buildMsTrackZip: buildMsTrackZip,
+    buildMathTrackZip: buildMathTrackZip,
+    buildMathWeeklyPacingGuideHtml: buildMathWeeklyPacingGuideHtml,
+    buildMathWeeklyTrackZip: buildMathWeeklyTrackZip,
+    buildMathWeeklyTrackZipAsync: buildMathWeeklyTrackZipAsync,
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

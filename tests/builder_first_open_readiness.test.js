@@ -207,7 +207,11 @@ describe('compact reading tools layout and builder zoom scaling', () => {
     expect(view).toContain('border-inline-start:1px solid rgba(255,255,255,0.28);');
     expect(view).toContain('data-builder-settings-close');
     expect(view).toContain('.allo-docsuite #builder-quick-access-customize > div { z-index:115; }');
-    expect(view).toContain('.allo-docsuite .builder-ribbon-tabs [role="tablist"] { flex:1 1 auto; min-width:0; flex-wrap:nowrap; overflow-x:auto;');
+    expect(view).toContain('.allo-docsuite .builder-ribbon-tabs [role="tablist"] { flex:1 1 auto; min-width:0; }');
+    expect(view).toContain('.allo-docsuite .builder-ribbon-tabs [aria-selected="false"] { display:none; }');
+    expect(view).toContain('.allo-docsuite #builder-ribbon-overflow { display:block;');
+    expect(view).toContain('ribbonTabs.filter(([tab]) => tab !== activeRibbonTab)');
+    expect(view).toContain('data-builder-show-tab={tab} aria-controls={`builder-ribbon-panel-${tab}`}');
     expect(view).toContain('details > summary:is([class*="bg-indigo-6"],[class*="bg-indigo-7"])');
     expect(view).toContain('button:is(:disabled,[aria-disabled="true"]){background-color:#000000!important;color:#cbd5e1!important;border:2px dashed #cbd5e1!important;opacity:1!important}');
     expect(view).toContain(':where(input,select,textarea):disabled{background-color:#000000!important;color:#cbd5e1!important;border:2px dashed #cbd5e1!important;opacity:1!important}');

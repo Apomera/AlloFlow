@@ -30,6 +30,35 @@ function _ensureLearningHubA11yCss() {
     '[data-learning-hub-modal="true"] button,[data-learning-hub-modal="true"] a,[data-learning-hub-modal="true"] input,[data-learning-hub-modal="true"] select,[data-learning-hub-modal="true"] summary{touch-action:manipulation;}',
     '[data-learning-hub-modal="true"] button:focus-visible,[data-learning-hub-modal="true"] a:focus-visible,[data-learning-hub-modal="true"] input:focus-visible,[data-learning-hub-modal="true"] select:focus-visible,[data-learning-hub-modal="true"] summary:focus-visible{outline:2px solid #4f46e5;outline-offset:2px;}',
     '@media (forced-colors: active){[data-learning-hub-modal="true"] :focus-visible{outline:2px solid Highlight;outline-offset:2px;}}',
+    `
+    [data-learning-hub-modal] [hidden]{display:none!important}
+    [data-learning-hub-modal] :is(button,summary,select){max-width:100%;overflow-wrap:anywhere}
+    [data-learning-hub-modal] :is(button,summary,select,input){scroll-margin-block:.5rem}
+    [data-learning-hub-modal] #learning-hub-search{font-size:1rem}
+    [data-learning-hub-modal] .lh-controls{display:flex;flex-wrap:wrap;gap:.5rem;align-items:start}
+    [data-learning-hub-modal] [data-hub-section-filter-bar] select{display:none}
+    [data-learning-hub-modal] [data-hub-more-options]{flex:1 1 auto;min-width:0}
+    [data-learning-hub-modal] [data-hub-more-options][open]{flex-basis:100%}
+    [data-learning-hub-modal] [data-hub-more-options] summary::after{content:"";width:.55rem;height:.55rem;border-inline-end:2px solid;border-bottom:2px solid;transform:rotate(45deg);flex-shrink:0}
+    [data-learning-hub-modal] [data-hub-more-options][dir=rtl] summary::after,[data-learning-hub-modal] [data-hub-more-options]:dir(rtl) summary::after{transform:rotate(-45deg)}
+    [data-learning-hub-modal] [data-hub-more-options][open] summary::after{rotate:180deg}
+    [data-learning-hub-modal] .lh-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+    [data-learning-hub-modal] .lh-shortcuts button{min-width:0;overflow-wrap:anywhere}
+    @media (max-width:639px){
+      [data-learning-hub-modal]{padding:.875rem;overscroll-behavior:contain}
+      [data-learning-hub-modal] #learning-hub-title{font-size:1.125rem;line-height:1.25;overflow-wrap:anywhere}
+      [data-learning-hub-modal] #learning-hub-subtitle,[data-learning-hub-modal] [data-learning-hub-listen] span:last-child,[data-learning-hub-modal] [data-hub-section-heading] p{display:none}
+      [data-learning-hub-modal] [data-learning-hub-listen]{padding-inline:.5rem}
+      [data-learning-hub-modal] [data-hub-section-filter-bar]{flex:1 1 8rem;min-width:0}
+      [data-learning-hub-modal] [data-hub-section-filter-bar] button,[data-learning-hub-modal] .lh-option-role{display:none}
+      [data-learning-hub-modal] [data-hub-section-filter-bar] select{display:block;width:100%;min-width:0;font-size:1rem;min-height:46px}
+      [data-learning-hub-modal] [data-hub-launch]{flex-direction:row;gap:.75rem;text-align:start;padding:.85rem;padding-inline-end:3.75rem}
+      [data-learning-hub-modal] [data-hub-launch]>[aria-hidden]{font-size:1.6rem;line-height:1}
+      [data-learning-hub-modal] [data-hub-launch]>div{min-width:0;overflow-wrap:anywhere}
+      [data-learning-hub-modal] [data-hub-id]{min-width:0}
+      [data-learning-hub-modal] #learning-tool-results{gap:.65rem}
+    }
+    `,
     '@media (prefers-reduced-motion: reduce){[data-learning-hub-modal="true"],[data-learning-hub-modal="true"] *,[data-learning-hub-modal="true"] *::before,[data-learning-hub-modal="true"] *::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important;}}',
     '@media screen {',
     '  :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-learning-hub-modal="true"][data-learning-hub-modal="true"][role="dialog"], [data-learning-hub-modal="true"][data-learning-hub-modal="true"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) { background-color: var(--allo-rt-surface-raised, #fffaf5) !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }',
@@ -96,6 +125,8 @@ function LearningHubModal(props) { if (props && typeof props.t === 'function') _
   } = props;
   const isOpen = showLearningHub !== false;
   const dialogRef = React.useRef(null);
+  const hubSearchRef = React.useRef(null);
+  const hubOptionsRef = React.useRef(null);
   const backdropMouseDownRef = React.useRef(false);
   const closeHandlerRef = React.useRef(setShowLearningHub);
   closeHandlerRef.current = setShowLearningHub;
@@ -162,7 +193,7 @@ function LearningHubModal(props) { if (props && typeof props.t === 'function') _
       });
     };
     _ensureLearningHubA11yCss();
-    const first = getFocusable()[0];
+    const first = (window.matchMedia?.('(min-width: 861px) and (pointer: fine)')?.matches && hubSearchRef.current) || getFocusable()[0];
     (first || dialog).focus();
     const onKeyDown = function (event) {
       if (event.defaultPrevented) return;
@@ -336,10 +367,19 @@ function LearningHubModal(props) { if (props && typeof props.t === 'function') _
       return false;
     } catch (_) { return true; }
   };
-  const [hubAiHidden, setHubAiHidden] = React.useState(readHubAiHidden);
+  const readHubAiStatus = () => {
+    if (!readHubAiHidden()) return '';
+    try {
+      if (!isTeacherMode && !window.__alloOfflineOnly && !window.__alloAiSecretsLocked &&
+          (window.__alloStudentAiDisabled || window.hideStudentAiFeatures || window._alloQrBlocked || window.callGemini?._alloQrBlocked)) return 'student';
+    } catch (_) {}
+    return 'unavailable';
+  };
+  const [hubAiStatus, setHubAiStatus] = React.useState(readHubAiStatus);
+  const hubAiHidden = Boolean(hubAiStatus);
   React.useEffect(() => {
     if (typeof window === 'undefined') return undefined;
-    const refresh = () => setHubAiHidden(readHubAiHidden());
+    const refresh = () => setHubAiStatus(readHubAiStatus());
     refresh();
     window.addEventListener('alloflow:student-ai-config-changed', refresh);
     window.addEventListener('alloflow:ai-config-changed', refresh);
@@ -349,7 +389,7 @@ function LearningHubModal(props) { if (props && typeof props.t === 'function') _
       window.removeEventListener('alloflow:ai-config-changed', refresh);
       window.removeEventListener('alloflow:ai-key-lock-changed', refresh);
     };
-  }, [showLearningHub]);
+  }, [showLearningHub, isTeacherMode]);
   const [hubQuery, setHubQuery] = React.useState('');
   const [hubCards, setHubCards] = React.useState([]);
   const getHubStorage = React.useCallback(() => {
@@ -375,6 +415,13 @@ function LearningHubModal(props) { if (props && typeof props.t === 'function') _
   const [hubFavoritesOnly, setHubFavoritesOnly] = React.useState(false);
   const [hubSectionFilter, setHubSectionFilter] = React.useState('all');
   const [hubManageFavorites, setHubManageFavorites] = React.useState(false);
+  const [hubMoreOpen, setHubMoreOpen] = React.useState(false);
+  const closeHubOptions = () => {
+    if (hubOptionsRef.current) hubOptionsRef.current.open = false;
+    setHubMoreOpen(false);
+    setHubManageFavorites(false);
+  };
+  const hubFiltered = Boolean(hubQuery.trim() || hubFavoritesOnly || hubSectionFilter !== 'all');
   const [hubVisibleCount, setHubVisibleCount] = React.useState(0);
   const [hubUsageCounts, setHubUsageCounts] = React.useState(() => {
     try {
@@ -392,14 +439,18 @@ function LearningHubModal(props) { if (props && typeof props.t === 'function') _
     try { const st = getHubStorage(); const value = st ? st.getItem('alloflow_hub_learning_role') : ''; return typeof value === 'string' ? value : ''; }
     catch (_) { return ''; }
   });
-  const toggleHubFavorite = (id) => setHubFavoriteIds((current) => current.includes(id) ? current.filter((value) => value !== id) : [...current, id]);
+  const toggleHubFavorite = (id) => {
+    if (hubFavoritesOnly && hubFavoriteIds.includes(id) && hubGridRef.current?.contains(document.activeElement)) hubSearchRef.current?.focus();
+    setHubFavoriteIds((current) => current.includes(id) ? current.filter((value) => value !== id) : [...current, id]);
+  };
   const toggleHubSection = (id) => setHubCollapsedSections((current) => current.includes(id) ? current.filter((value) => value !== id) : [...current, id]);
   const activateHubCard = (id) => {
     const grid = hubGridRef.current;
     if (!grid) return;
     const shell = Array.from(grid.querySelectorAll('[data-hub-id]')).find((element) => element.dataset.hubId === id);
+    if (shell?.dataset.hubAiOnly === 'true' && readHubAiHidden()) return;
     const launch = shell && shell.querySelector('[data-hub-launch]');
-    if (launch) launch.click();
+    if (launch && !launch.disabled) launch.click();
   };
   React.useEffect(() => {
     try { const st = getHubStorage(); if (st) st.setItem('alloflow_hub_learning_favorites', JSON.stringify(hubFavoriteIds)); } catch (_) {}
@@ -416,16 +467,18 @@ function LearningHubModal(props) { if (props && typeof props.t === 'function') _
   React.useEffect(() => {
     try { const st = getHubStorage(); if (st) st.setItem('alloflow_hub_learning_role', hubRoleOverride); } catch (_) {}
   }, [hubRoleOverride, getHubStorage]);
-  React.useEffect(() => {
+  React.useLayoutEffect(() => {
     const grid = hubGridRef.current;
     if (!grid) return undefined;
     const shells = Array.from(grid.querySelectorAll('[data-hub-id]')).filter((shell) => !(hubAiHidden && shell.dataset.hubAiOnly === 'true'));
-    setHubCards(shells.map((shell) => {
+    const cards = shells.map((shell) => {
       const launch = shell.querySelector('[data-hub-launch]');
       const titleEl = launch && launch.querySelector('.font-bold');
       const liveTitle = titleEl && typeof titleEl.textContent === 'string' ? titleEl.textContent.trim() : '';
       return { id: shell.dataset.hubId, label: liveTitle || shell.dataset.hubLabel, section: shell.dataset.hubSection };
-    }));
+    });
+    setHubCards(previous => previous.length === cards.length && cards.every((card, i) =>
+      card.id === previous[i].id && card.label === previous[i].label && card.section === previous[i].section) ? previous : cards);
     const remember = (event) => {
       const launch = event.target && event.target.closest ? event.target.closest('[data-hub-launch]') : null;
       const shell = launch && launch.closest('[data-hub-id]');
@@ -450,8 +503,8 @@ function LearningHubModal(props) { if (props && typeof props.t === 'function') _
     };
     grid.addEventListener('click', remember, true);
     return () => grid.removeEventListener('click', remember, true);
-  }, [hubAiHidden, t]);
-  React.useEffect(() => {
+  }, [isOpen, hubAiHidden, t, setIsReadingLibraryOpen, setStemLabTool, setLabToolData, setIsLinguaPracticeOpen, setIsTestPrepHubOpen, setShowLearningWebExplorer, setIsTimelineStudioOpen, setIsOpenGrooveOpen]);
+  React.useLayoutEffect(() => {
     const grid = hubGridRef.current;
     if (!grid) return;
     const query = hubQuery.trim().toLowerCase();
@@ -461,28 +514,33 @@ function LearningHubModal(props) { if (props && typeof props.t === 'function') _
     let count = 0;
     shells.forEach((shell) => {
       const text = (shell.textContent || '').toLowerCase();
+      const aliases = [shell.dataset.hubLabel, shell.dataset.hubId, shell.dataset.hubId.replace(/-/g, ' ')].join(' ').toLowerCase();
       const sectionCollapsed = hubCollapsedSections.includes(shell.dataset.hubSection);
       const aiOnlyHidden = hubAiHidden && shell.dataset.hubAiOnly === 'true';
       const sectionMatches = hubSectionFilter === 'all' || shell.dataset.hubSection === hubSectionFilter;
-      const visible = !aiOnlyHidden && sectionMatches && (!query || text.includes(query)) && (!hubFavoritesOnly || hubFavoriteIds.includes(shell.dataset.hubId)) && (!sectionCollapsed || filtered);
+      const visible = !aiOnlyHidden && sectionMatches && (!query || text.includes(query) || aliases.includes(query)) && (!hubFavoritesOnly || hubFavoriteIds.includes(shell.dataset.hubId)) && (!sectionCollapsed || filtered);
+      if (!visible && shell.contains(document.activeElement)) hubSearchRef.current?.focus();
       shell.hidden = !visible;
       shell.setAttribute('aria-hidden', visible ? 'false' : 'true');
       if (visible) { visibleSections.add(shell.dataset.hubSection); count += 1; }
     });
     Array.from(grid.querySelectorAll('[data-hub-section-heading]')).forEach((heading) => {
       const sectionId = heading.dataset.hubSectionHeading;
-      const visible = !filtered || visibleSections.has(sectionId);
+      const visible = filtered ? visibleSections.has(sectionId) : hubCards.some(card => card.section === sectionId);
       heading.hidden = !visible;
       const toggle = heading.querySelector('[data-hub-section-toggle]');
       if (toggle) {
         const collapsed = hubCollapsedSections.includes(sectionId);
         const effectiveCollapsed = collapsed && !filtered;
+        toggle.hidden = filtered;
+        const name = heading.querySelector('h3')?.textContent || '';
+        toggle.setAttribute('aria-label', (effectiveCollapsed ? tr('hub.expand_section', 'Expand section') : tr('hub.collapse_section', 'Collapse section')) + ' · ' + name);
         toggle.setAttribute('aria-expanded', effectiveCollapsed ? 'false' : 'true');
         toggle.textContent = effectiveCollapsed ? '+' : '-';
       }
     });
     setHubVisibleCount(count);
-  }, [hubQuery, hubFavoritesOnly, hubSectionFilter, hubFavoriteIds, hubCards, hubCollapsedSections, hubAiHidden]);
+  }, [isOpen, hubQuery, hubFavoritesOnly, hubSectionFilter, hubFavoriteIds, hubCards, hubCollapsedSections, hubAiHidden, t]);
   const hubSections = [
     { id: 'core', label: tr('learning_hub.section_core_title', 'Core learning') },
     { id: 'practice', label: tr('learning_hub.section_practice_title', 'Practice and progress') },
@@ -494,8 +552,7 @@ function LearningHubModal(props) { if (props && typeof props.t === 'function') _
     if (!grid || !hubQuery.trim()) return;
     const visibleShells = Array.from(grid.querySelectorAll('[data-hub-id]')).filter((el) => !el.hidden);
     if (visibleShells.length === 1) {
-      const launch = visibleShells[0].querySelector('[data-hub-launch]');
-      if (launch) launch.click();
+      activateHubCard(visibleShells[0].dataset.hubId);
     }
   };
   const hubRolePreference = hubRoleOverride || userRole || (isTeacherMode ? 'teacher' : 'student');
@@ -504,9 +561,13 @@ function LearningHubModal(props) { if (props && typeof props.t === 'function') _
   const hubRoleLabel = ({ teacher: tr('hub.role_teacher_lower', tr('hub.role_teacher', 'Teachers')), student: tr('hub.role_student_lower', tr('hub.role_student', 'Students')), family: tr('hub.role_family_lower', tr('hub.role_family', 'Families')) }[hubRoleKey] || tr('hub.role_learners_lower', tr('hub.role_student', 'Students')));
   const hubRoleRecommendations = { teacher: ['learning-web-explorer', 'timeline-studio', 'research-hub', 'stem-lab', 'reading-library'], student: ['reading-library', 'stem-lab', 'learning-web-explorer', 'lumen-study', 'text-inquiry'], family: ['reading-library', 'lingua-practice', 'sel-hub', 'allohaven', 'storyforge'] };
   const hubUsageRankedIds = Object.entries(hubUsageCounts).sort((a, b) => Number(b[1]) - Number(a[1])).map(([id]) => id);
-  const hubRecommendedIds = Array.from(new Set([...(hubRoleRecommendations[hubRoleKey] || hubRoleRecommendations.student), ...hubUsageRankedIds])).slice(0, 5);
-  const recommendedCards = hubRecommendedIds.map((id) => hubCards.find((card) => card.id === id)).filter(Boolean);
   const quickCards = Array.from(new Set([...hubFavoriteIds, ...hubRecentIds])).map((id) => hubCards.find((card) => card.id === id)).filter(Boolean);
+  const roleIds = hubRoleRecommendations[hubRoleKey] || hubRoleRecommendations.student;
+  const hubRecommendedIds = Array.from(new Set([...roleIds.slice(0, 2), ...hubUsageRankedIds, ...roleIds]));
+  const recommendedCards = hubRecommendedIds.map(id => hubCards.find(card => card.id === id))
+    .filter(card => card && !quickCards.includes(card)).slice(0, 5);
+  const showQuickCards = !hubMoreOpen && quickCards.length > 0;
+  const hubShortcuts = hubMoreOpen ? recommendedCards : (showQuickCards ? quickCards : recommendedCards).slice(0, 2);
   const toggleHubSpeech = () => {
     if (speakingHubRef.current) { stopHubSpeech(); return; }
     if (isHubGlobalMuted()) { stopHubSpeech(); return; }
@@ -553,12 +614,12 @@ function LearningHubModal(props) { if (props && typeof props.t === 'function') _
               remap (from-*-50 gradients -> dark tints, text-*-800/600 -> light). No-op in light
               mode: every .allo-docsuite rule is prefixed .theme-dark / .theme-contrast. */}
           <div ref={dialogRef} tabIndex={-1} data-learning-hub-modal="true" data-help-key="learning_hub_modal" data-reading-theme={readingTheme && readingTheme !== 'default' ? readingTheme : undefined} className="allo-docsuite bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-5 sm:p-8 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2" style={{ maxHeight: '90vh' }} role="dialog" aria-modal="true" aria-labelledby="learning-hub-title" aria-describedby="learning-hub-subtitle" onClick={(e) => e.stopPropagation()}>
-            <div className="flex flex-wrap items-start justify-between gap-2 mb-6">
-              <div>
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div className="min-w-0" style={{ flex: '1 1 7rem' }}>
                 <h2 id="learning-hub-title" className="text-xl font-bold text-slate-800 flex items-center gap-2"><svg width="23" height="23" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" className="text-indigo-700"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg> {t('learning_hub.title') || 'Learning Tools'}</h2>
                 <p id="learning-hub-subtitle" className="text-sm text-slate-600 mt-1">{bt(t('learning_hub.subtitle') || 'Choose a tool to explore')}</p>
               </div>
-              <div className="flex items-center gap-1.5">
+              <div className="flex flex-wrap items-center gap-1.5">
                 {rsReady && (
                   <button
                     type="button"
@@ -594,15 +655,15 @@ function LearningHubModal(props) { if (props && typeof props.t === 'function') _
               </div>
             </div>
 
-            <div className="mb-4 space-y-3" role="search" aria-label={tr('hub.search_label', 'Search tools')}>
+            <div className="mb-3 space-y-2" role="search" aria-label={tr('hub.search_label', 'Search tools')}>
               <div className="flex flex-wrap gap-2">
                 <label htmlFor="learning-hub-search" className="sr-only">{tr('hub.search_label', 'Search tools')}</label>
                 <input
-                  id="learning-hub-search"
+                  ref={hubSearchRef} id="learning-hub-search" dir="auto" autoComplete="off" aria-controls="learning-tool-results"
                   data-help-key="learning_hub_search"
                   type="search"
                   value={hubQuery}
-                  onChange={(event) => setHubQuery(event.target.value)}
+                  onChange={(event) => { closeHubOptions(); setHubQuery(event.target.value); }}
                   onKeyDown={(event) => {
                     if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
                     if (event.key === 'Escape' && hubQuery) {
@@ -616,7 +677,7 @@ function LearningHubModal(props) { if (props && typeof props.t === 'function') _
                       event.preventDefault();
                       launchSingleVisibleHubMatch();
                     } else if (event.key === 'ArrowDown') {
-                      const firstCard = dialogRef.current?.querySelector('[data-hub-recommendation]:not([disabled]), [data-hub-card-id] button:not([disabled]), [data-hub-card] button:not([disabled])');
+                      const firstCard = hubGridRef.current?.querySelector('[data-hub-id]:not([hidden]) [data-hub-launch]:not([disabled])');
                       if (firstCard) {
                         event.preventDefault();
                         firstCard.focus();
@@ -627,23 +688,145 @@ function LearningHubModal(props) { if (props && typeof props.t === 'function') _
                   style={{ flex: "1 1 min(100%, 9rem)", minWidth: 0 }}
                   className="min-h-11 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
-                {hubQuery && <button type="button" data-help-key="educator_hub_search_clear" onClick={() => { setHubQuery(''); try { document.getElementById('learning-hub-search')?.focus(); } catch (_) {} }} className="min-h-11 px-3 rounded-xl border border-slate-300 bg-white text-sm font-bold text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">{tr('hub.clear_search', 'Clear')}</button>}
-                <button type="button" data-help-key="learning_hub_favorites_only" aria-pressed={hubFavoritesOnly} onClick={() => setHubFavoritesOnly((value) => !value)} className={`min-h-11 px-3 rounded-xl border text-sm font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${hubFavoritesOnly ? 'border-amber-700 bg-amber-700 text-white hover:bg-amber-800' : 'border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100'}`}>{hubFavoritesOnly ? '★ ' : '☆ '}{tr('hub.favorites_only', 'Favorites')}</button>
+                {hubQuery && <button type="button" data-help-key="educator_hub_search_clear" onClick={() => { setHubQuery(''); hubSearchRef.current?.focus(); }} className="min-h-11 px-3 rounded-xl border border-slate-300 bg-white text-sm font-bold text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">{tr('hub.clear_search', 'Clear')}</button>}
+                <button type="button" data-help-key="learning_hub_favorites_only" aria-pressed={hubFavoritesOnly} onClick={() => { closeHubOptions(); setHubFavoritesOnly((value) => !value); }} className={`min-h-11 px-3 rounded-xl border text-sm font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${hubFavoritesOnly ? 'border-amber-700 bg-amber-700 text-white hover:bg-amber-800' : 'border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100'}`}>{hubFavoritesOnly ? '★ ' : '☆ '}{tr('hub.favorites_only', 'Favorites')}</button>
               </div>
-              {recommendedCards.length > 0 && (hubRoleKey !== 'student' || (!hubQuery.trim() && !hubFavoritesOnly && hubSectionFilter === 'all')) && (
-                <div data-help-key="learning_hub_recommended" className="rounded-xl border border-emerald-200 bg-emerald-50 p-3" role="region" aria-label={tr('hub.recommended', 'Recommended tools')}>
-                  <div className="flex items-center justify-between gap-2 mb-2">
-                    <h3 className="text-xs font-black uppercase tracking-wide text-emerald-800">{tr('hub.recommended', 'Recommended tools')}</h3>
-                    <span className="text-xs text-emerald-700">{tr('hub.recommended_for', 'For')} {hubRoleLabel}</span>
+              <div className="lh-controls">
+                {hubSections.length >= 2 && (
+                  <div data-hub-section-filter-bar="true" data-help-key="learning_hub_category_filter" className="flex flex-wrap items-center gap-1.5" role="group" aria-label={tr('hub.filter_by_category', 'Filter tools by category')} onKeyDown={(e) => {
+                    if (e.defaultPrevented || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+                    if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
+                    const btns = Array.from(e.currentTarget.querySelectorAll('button:not([disabled])')).filter(b => !b.hidden && !b.closest('[hidden], [inert]'));
+                    const cur = btns.indexOf(e.target);
+                    if (cur < 0 || btns.length < 2) return;
+                    let rtl = false;
+                    try { rtl = getComputedStyle(e.currentTarget).direction === 'rtl'; } catch (_) { rtl = false; }
+                    let nextIdx = cur;
+                    if (e.key === 'Home') nextIdx = 0;
+                    else if (e.key === 'End') nextIdx = btns.length - 1;
+                    else if ((e.key === 'ArrowRight' && !rtl) || (e.key === 'ArrowLeft' && rtl)) nextIdx = (cur + 1) % btns.length;
+                    else nextIdx = (cur - 1 + btns.length) % btns.length;
+                    e.preventDefault();
+                    btns[nextIdx]?.focus();
+                  }}>
+                    <button
+                      type="button"
+                      data-hub-section-filter="all"
+                      aria-pressed={hubSectionFilter === 'all'}
+                      onClick={() => { closeHubOptions(); setHubSectionFilter('all'); }}
+                      className={'min-h-11 rounded-lg border px-3 py-1.5 text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-indigo-600 ' + (hubSectionFilter === 'all' ? 'border-indigo-700 bg-indigo-700 text-white' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50')}
+                    >
+                      {tr('hub.section_all', 'All')}
+                    </button>
+                    {hubSections.map((sec) => {
+                      const selected = hubSectionFilter === sec.id;
+                      return (
+                        <button
+                          key={sec.id}
+                          type="button"
+                          data-hub-section-filter={sec.id}
+                          aria-pressed={selected}
+                          onClick={() => { closeHubOptions(); setHubSectionFilter(selected ? 'all' : sec.id); }}
+                          className={'min-h-11 rounded-lg border px-3 py-1.5 text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-indigo-600 ' + (selected ? 'border-indigo-700 bg-indigo-700 text-white' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50')}
+                        >
+                          {sec.label}
+                        </button>
+                      );
+                    })}
+                    <select value={hubSectionFilter} aria-label={tr('hub.filter_by_category', 'Filter tools by category')}
+                      onChange={(event) => { closeHubOptions(); setHubSectionFilter(event.target.value); }}
+                      className="rounded-xl border border-slate-300 bg-white px-2 font-semibold text-slate-700">
+                      <option value="all">{tr('educator_hub.all_categories', 'All categories')}</option>
+                      {hubSections.map(sec => <option key={sec.id} value={sec.id}>{sec.label}</option>)}
+                    </select>
                   </div>
-                  <div className="flex flex-wrap gap-2">
-                    {recommendedCards.map((card) => (
-                      <button key={card.id} type="button" data-hub-recommendation={card.id} onClick={() => activateHubCard(card.id)}
-                        className="min-h-11 min-w-0 rounded-xl border border-emerald-200 bg-white px-3 py-2 text-start text-sm font-bold text-emerald-900 hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2"
-                        style={{ flex: hubRoleKey === 'student' && ['reading-library', 'stem-lab'].includes(card.id) ? '1 0 min(100%, 8rem)' : '0 1 auto', overflowWrap: 'anywhere' }}>
+                )}
+                <details ref={hubOptionsRef} data-hub-more-options="true"
+                  onToggle={event => {
+                    setHubMoreOpen(event.currentTarget.open);
+                    if (!event.currentTarget.open) setHubManageFavorites(false);
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.key !== 'Escape' || event.defaultPrevented || !event.currentTarget.open || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return;
+                    const openSelect = event.target && typeof event.target.closest === 'function' ? event.target.closest('select') : null;
+                    if (openSelect) { try { if (openSelect.matches(':open')) return; } catch (_) {} }
+                    event.preventDefault();
+                    event.stopPropagation();
+                    if (event.nativeEvent && typeof event.nativeEvent.stopPropagation === 'function') event.nativeEvent.stopPropagation();
+                    closeHubOptions();
+                    event.currentTarget.querySelector('summary')?.focus();
+                  }} className="rounded-xl border border-slate-300 bg-slate-50 px-3">
+                  <summary className="cursor-pointer select-none min-h-11 flex items-center justify-between gap-2 text-xs font-bold text-slate-700">
+                    <span>{tr('common.more_options', 'More options')}</span>
+                    <span className="lh-option-role text-xs font-medium text-slate-600">{hubRoleLabel}</span>
+                  </summary>
+                  <div className="mt-2 pb-1.5 flex flex-wrap items-center gap-2">
+                    <label htmlFor="learning-hub-role" className="text-xs font-bold text-slate-600">{tr('hub.role_label', 'Recommendations for')}</label>
+                    <select id="learning-hub-role" data-help-key="learning_hub_role" value={hubRoleKey} onChange={(event) => setHubRoleOverride(event.target.value)} className="min-h-11 rounded-lg border border-slate-300 bg-white px-2 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <option value="teacher">{tr('hub.role_teacher', 'Teachers')}</option>
+                        <option value="student">{tr('hub.role_student', 'Students')}</option>
+                        <option value="family">{tr('hub.role_family', 'Families')}</option>
+                    </select>
+                    <button type="button" data-help-key="learning_hub_manage_favorites" aria-expanded={hubManageFavorites} onClick={() => setHubManageFavorites((value) => !value)} className={`min-h-11 px-3 rounded-xl border text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${hubManageFavorites ? 'border-indigo-300 bg-indigo-50 text-indigo-800 hover:bg-indigo-100' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'}`}>{tr('hub.manage_favorites', 'Manage favorites')}</button>
+                  </div>
+                  {hubManageFavorites && hubCards.length > 0 && (
+                    <div className="rounded-xl border border-slate-200 bg-slate-50 p-3" role="region" aria-label={tr('hub.manage_favorites', 'Manage favorites')}>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        {hubCards.map((card) => (
+                          <div key={card.id} className="flex items-center gap-2 rounded-lg bg-white border border-slate-200 p-2">
+                            <button type="button" onClick={() => activateHubCard(card.id)} className="min-h-11 flex-1 text-start text-sm font-semibold text-slate-700 hover:text-indigo-700">{card.label}</button>
+                            <button type="button" data-hub-favorite="true" aria-pressed={hubFavoriteIds.includes(card.id)} aria-label={hubFavoriteIds.includes(card.id) ? tr('hub.remove_favorite', 'Remove from favorites') + ': ' + card.label : tr('hub.add_favorite', 'Add to favorites') + ': ' + card.label} onClick={() => toggleHubFavorite(card.id)} className="min-w-11 min-h-11 inline-flex items-center justify-center rounded-full text-amber-700 text-lg hover:bg-amber-50">{hubFavoriteIds.includes(card.id) ? '★' : '☆'}</button>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  {!hubManageFavorites && quickCards.length > 0 && (
+                    <div data-help-key="learning_hub_quick_access" className="rounded-xl border border-indigo-200 bg-indigo-50 p-3" role="region" aria-label={tr('hub.quick_access', 'Quick access')}>
+                      <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <div className="flex items-center gap-2">
+                          <h3 className="text-xs font-black uppercase tracking-wide text-indigo-800">{tr('hub.quick_access', 'Quick access')}</h3>
+                          <span className="text-xs text-indigo-700">{tr('hub.quick_access_hint', 'Recent and favorite tools')}</span>
+                        </div>
+                        {hubRecentIds.length > 0 && (
+                          <button
+                            type="button"
+                            data-hub-clear-recent="true"
+                            onClick={() => { setHubRecentIds([]); hubOptionsRef.current?.querySelector('summary')?.focus(); }}
+                            className="min-h-11 rounded-lg border border-indigo-200 bg-white px-2.5 py-1 text-xs font-bold text-indigo-800 hover:bg-indigo-100 focus-visible:ring-2 focus-visible:ring-indigo-600"
+                          >
+                            {tr('hub.clear_recent', 'Clear recent')}
+                          </button>
+                        )}
+                      </div>
+                      <div className="flex flex-wrap gap-2">
+                        {quickCards.map((card) => (
+                          <div key={card.id} className="inline-flex min-w-0 max-w-full items-center rounded-lg border border-indigo-200 bg-white shadow-sm">
+                            <button type="button" onClick={() => activateHubCard(card.id)} className="min-w-0 min-h-11 px-3 text-start text-xs font-bold text-indigo-800 hover:bg-indigo-50">{card.label}</button>
+                            <button type="button" aria-pressed={hubFavoriteIds.includes(card.id)} aria-label={hubFavoriteIds.includes(card.id) ? tr('hub.remove_favorite', 'Remove from favorites') + ': ' + card.label : tr('hub.add_favorite', 'Add to favorites') + ': ' + card.label} onClick={() => toggleHubFavorite(card.id)} className="min-w-11 min-h-11 inline-flex items-center justify-center border-s border-indigo-200 text-amber-700 text-lg hover:bg-amber-50">{hubFavoriteIds.includes(card.id) ? '★' : '☆'}</button>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </details>
+              </div>
+              {!hubFiltered && !hubManageFavorites && hubShortcuts.length > 0 && (
+                <div data-help-key={showQuickCards ? 'learning_hub_quick_access' : 'learning_hub_recommended'}
+                  className="rounded-xl border border-emerald-200 bg-emerald-50 p-2" role="region"
+                  aria-label={showQuickCards ? tr('hub.quick_access', 'Quick access') : tr('hub.recommended', 'Recommended tools')}>
+                  <div className="flex flex-wrap items-center justify-between gap-1 mb-1">
+                    <h3 className="text-xs font-bold text-emerald-800">{showQuickCards ? tr('hub.quick_access', 'Quick access') : tr('hub.recommended', 'Recommended tools')}</h3>
+                    {!showQuickCards && <span className="text-xs text-emerald-800">{tr('hub.recommended_for', 'For')} {hubRoleLabel}</span>}
+                  </div>
+                  <div className="lh-shortcuts">
+                    {hubShortcuts.map((card) => (
+                      <button key={card.id} type="button" data-hub-recommendation={showQuickCards ? undefined : card.id}
+                        data-hub-quick-id={showQuickCards ? card.id : undefined} onClick={() => activateHubCard(card.id)}
+                        className="min-h-11 min-w-0 rounded-xl border border-emerald-200 bg-white px-2 py-2 text-start text-sm font-bold text-emerald-900 hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2">
                         {hubRoleKey === 'student' && (card.id === 'reading-library' || card.id === 'stem-lab') ? (
                           <span className="block">
-                            <svg width="80" height="42" viewBox="0 0 80 42" className="mb-1" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round">
+                            <svg width="56" height="30" viewBox="0 0 80 42" className="mb-1" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round">
                               {card.id === 'reading-library' ? <g>
                                 <path d="M2 12h51v25H2z" fill="#36b1a5" stroke="#13645f" />
                                 <path d="M27 11Q17 3 5 7v25q11-4 22 3 11-7 22-3V7Q37 3 27 11Z" fill="#fffaf1" stroke="#1e3a5f" />
@@ -663,129 +846,23 @@ function LearningHubModal(props) { if (props && typeof props.t === 'function') _
                       </button>
                     ))}
                   </div>
-                  <p className="text-xs text-emerald-700 mt-2">{bt(tr('hub.recommended_hint', 'Based on your role and local tool use'))}</p>
-                </div>
-              )}
-              <details data-hub-more-options="true" open={hubManageFavorites || undefined} onKeyDown={(event) => {
-                if (event.key !== 'Escape' || event.defaultPrevented || !event.currentTarget.open || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return;
-                const openSelect = event.target && typeof event.target.closest === 'function' ? event.target.closest('select') : null;
-                if (openSelect) { try { if (openSelect.matches(':open')) return; } catch (_) {} }
-                event.preventDefault();
-                event.stopPropagation();
-                if (event.nativeEvent && typeof event.nativeEvent.stopPropagation === 'function') event.nativeEvent.stopPropagation();
-                if (hubManageFavorites) setHubManageFavorites(false);
-                event.currentTarget.open = false;
-                event.currentTarget.querySelector('summary')?.focus();
-              }} className="rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-1.5">
-                <summary className="cursor-pointer select-none min-h-11 flex items-center justify-between gap-2 text-xs font-bold text-slate-700">
-                  <span>{tr('common.more_options', 'More options')}</span>
-                  <span className="text-[11px] font-medium text-slate-600">{hubRoleLabel}</span>
-                </summary>
-                <div className="mt-2 pb-1.5 flex flex-wrap items-center gap-2">
-                  <label htmlFor="learning-hub-role" className="text-xs font-bold text-slate-600">{tr('hub.role_label', 'Recommendations for')}</label>
-                  <select id="learning-hub-role" data-help-key="learning_hub_role" value={hubRoleKey} onChange={(event) => setHubRoleOverride(event.target.value)} className="min-h-11 rounded-lg border border-slate-300 bg-white px-2 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                      <option value="teacher">{tr('hub.role_teacher', 'Teachers')}</option>
-                      <option value="student">{tr('hub.role_student', 'Students')}</option>
-                      <option value="family">{tr('hub.role_family', 'Families')}</option>
-                  </select>
-                  <button type="button" data-help-key="learning_hub_manage_favorites" aria-expanded={hubManageFavorites} onClick={() => setHubManageFavorites((value) => !value)} className={`min-h-11 px-3 rounded-xl border text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${hubManageFavorites ? 'border-indigo-300 bg-indigo-50 text-indigo-800 hover:bg-indigo-100' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'}`}>{tr('hub.manage_favorites', 'Manage favorites')}</button>
-                </div>
-              </details>
-              {hubSections.length >= 2 && (
-                <div data-hub-section-filter-bar="true" data-help-key="learning_hub_category_filter" className="flex flex-wrap items-center gap-1.5" role="group" aria-label={tr('hub.filter_by_category', 'Filter tools by category')} onKeyDown={(e) => {
-                  if (e.defaultPrevented || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
-                  if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
-                  const btns = Array.from(e.currentTarget.querySelectorAll('button:not([disabled])')).filter(b => !b.hidden && !b.closest('[hidden], [inert]'));
-                  const cur = btns.indexOf(e.target);
-                  if (cur < 0 || btns.length < 2) return;
-                  let rtl = false;
-                  try { rtl = getComputedStyle(e.currentTarget).direction === 'rtl'; } catch (_) { rtl = false; }
-                  let nextIdx = cur;
-                  if (e.key === 'Home') nextIdx = 0;
-                  else if (e.key === 'End') nextIdx = btns.length - 1;
-                  else if ((e.key === 'ArrowRight' && !rtl) || (e.key === 'ArrowLeft' && rtl)) nextIdx = (cur + 1) % btns.length;
-                  else nextIdx = (cur - 1 + btns.length) % btns.length;
-                  e.preventDefault();
-                  btns[nextIdx]?.focus();
-                }}>
-                  <button
-                    type="button"
-                    data-hub-section-filter="all"
-                    aria-pressed={hubSectionFilter === 'all'}
-                    onClick={() => setHubSectionFilter('all')}
-                    className={'min-h-11 rounded-lg border px-3 py-1.5 text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-indigo-600 ' + (hubSectionFilter === 'all' ? 'border-indigo-700 bg-indigo-700 text-white' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50')}
-                  >
-                    {tr('hub.section_all', 'All')}
-                  </button>
-                  {hubSections.map((sec) => {
-                    const selected = hubSectionFilter === sec.id;
-                    return (
-                      <button
-                        key={sec.id}
-                        type="button"
-                        data-hub-section-filter={sec.id}
-                        aria-pressed={selected}
-                        onClick={() => setHubSectionFilter(selected ? 'all' : sec.id)}
-                        className={'min-h-11 rounded-lg border px-3 py-1.5 text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-indigo-600 ' + (selected ? 'border-indigo-700 bg-indigo-700 text-white' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50')}
-                      >
-                        {sec.label}
-                      </button>
-                    );
-                  })}
+                  {hubMoreOpen && <p className="text-xs text-emerald-800 mt-2">{bt(tr('hub.recommended_hint', 'Based on your role and local tool use'))}</p>}
                 </div>
               )}
               {hubAiHidden && (
                 <p role="note" data-hub-ai-hidden-note="" className="mb-3 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-600">
-                  {tr('hub.ai_tools_hidden', 'Some tools need AI and are turned off for students in this project. The tools shown here work without it.')}
+                  {hubAiStatus === 'student'
+                    ? tr('hub.ai_tools_hidden', 'Some tools need AI and are turned off for students in this project. The tools shown here work without it.')
+                    : tr('hub.ai_tools_unavailable', 'Tools that require AI are hidden in this session.')}
                 </p>
               )}
-              {hubManageFavorites && hubCards.length > 0 && (
-                <div className="rounded-xl border border-slate-200 bg-slate-50 p-3" role="region" aria-label={tr('hub.manage_favorites', 'Manage favorites')}>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    {hubCards.map((card) => (
-                      <div key={card.id} className="flex items-center gap-2 rounded-lg bg-white border border-slate-200 p-2">
-                        <button type="button" onClick={() => activateHubCard(card.id)} className="min-h-11 flex-1 text-start text-sm font-semibold text-slate-700 hover:text-indigo-700">{card.label}</button>
-                        <button type="button" data-hub-favorite="true" aria-pressed={hubFavoriteIds.includes(card.id)} aria-label={hubFavoriteIds.includes(card.id) ? tr('hub.remove_favorite', 'Remove from favorites') + ': ' + card.label : tr('hub.add_favorite', 'Add to favorites') + ': ' + card.label} onClick={() => toggleHubFavorite(card.id)} className="min-w-11 min-h-11 inline-flex items-center justify-center rounded-full text-amber-700 text-lg hover:bg-amber-50">{hubFavoriteIds.includes(card.id) ? '★' : '☆'}</button>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-              {quickCards.length > 0 && (
-                <div data-help-key="learning_hub_quick_access" className="rounded-xl border border-indigo-200 bg-indigo-50 p-3" role="region" aria-label={tr('hub.quick_access', 'Quick access')}>
-                  <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                    <div className="flex items-center gap-2">
-                      <h3 className="text-xs font-black uppercase tracking-wide text-indigo-800">{tr('hub.quick_access', 'Quick access')}</h3>
-                      <span className="text-xs text-indigo-700">{tr('hub.quick_access_hint', 'Recent and favorite tools')}</span>
-                    </div>
-                    {hubRecentIds.length > 0 && (
-                      <button
-                        type="button"
-                        data-hub-clear-recent="true"
-                        onClick={() => setHubRecentIds([])}
-                        className="min-h-11 rounded-lg border border-indigo-200 bg-white px-2.5 py-1 text-xs font-bold text-indigo-800 hover:bg-indigo-100 focus-visible:ring-2 focus-visible:ring-indigo-600"
-                      >
-                        {tr('hub.clear_recent', 'Clear recent')}
-                      </button>
-                    )}
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    {quickCards.map((card) => (
-                      <div key={card.id} className="inline-flex items-center rounded-lg border border-indigo-200 bg-white shadow-sm">
-                        <button type="button" onClick={() => activateHubCard(card.id)} className="min-h-11 px-3 text-start text-xs font-bold text-indigo-800 hover:bg-indigo-50">{card.label}</button>
-                        <button type="button" aria-pressed={hubFavoriteIds.includes(card.id)} aria-label={hubFavoriteIds.includes(card.id) ? tr('hub.remove_favorite', 'Remove from favorites') + ': ' + card.label : tr('hub.add_favorite', 'Add to favorites') + ': ' + card.label} onClick={() => toggleHubFavorite(card.id)} className="min-w-11 min-h-11 inline-flex items-center justify-center border-s border-indigo-200 text-amber-700 text-lg hover:bg-amber-50">{hubFavoriteIds.includes(card.id) ? '★' : '☆'}</button>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
               <p className="sr-only" aria-live="polite">{hubVisibleCount} {tr('hub.tools_available', 'tools available')}</p>
-              {hubVisibleCount === 0 && (hubQuery.trim() || hubFavoritesOnly || hubSectionFilter !== 'all') && (
+              {hubVisibleCount === 0 && hubFiltered && (
                 <div role="status" className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-center">
                   <p className="text-sm font-bold text-slate-700">{tr('hub.no_matching_tools', 'No tools match your current filters.')}</p>
                   <button
                     type="button"
-                    onClick={() => { setHubQuery(''); setHubFavoritesOnly(false); setHubSectionFilter('all'); }}
+                    onClick={() => { setHubQuery(''); setHubFavoritesOnly(false); setHubSectionFilter('all'); closeHubOptions(); hubSearchRef.current?.focus(); }}
                     className="mt-2 min-h-11 px-4 py-2 rounded-xl border border-indigo-300 bg-white text-xs font-bold text-indigo-800 hover:bg-indigo-50 focus-visible:ring-2 focus-visible:ring-indigo-600"
                   >
                     {tr('hub.clear_filters', 'Clear filters')}
@@ -793,7 +870,7 @@ function LearningHubModal(props) { if (props && typeof props.t === 'function') _
                 </div>
               )}
             </div>
-            <div ref={hubGridRef} className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div ref={hubGridRef} id="learning-tool-results" className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                             <div className="col-span-full mt-1 mb-[-0.25rem]" data-hub-section-heading="core">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">

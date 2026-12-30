@@ -129,7 +129,9 @@
     var end = profile.returnSequence;
     if (!delivery.pending && !profile.resultWindow.pending) delivery.until = end;
     for (;;) {
-      delivery.pending = result;
+      // Detach live progress (e.g. math strand totals) before the first send of each part.
+      if (result !== delivery.pending) delivery.pending = JSON.parse(JSON.stringify(result));
+      result = delivery.pending;
       if (hold(profile, result)) actions.persist();
       if (parts || result.moreToReturn) actions.progress(parts + 1);
       receipt = await actions.send(result);
@@ -160,8 +162,40 @@
       ? { stationId: entry.stationId } : null;
   }
 
+  // Next Student applies to this history entry, including reloads. Keep the
+  // saved learner available on a normal visit without storing a code here.
+  function setFreshStart(on) {
+    try {
+      var entry = root.history.state || {};
+      if ((entry.pathwayFresh === true) === on) return true;
+      var next = Object.assign({}, entry);
+      if (on) next.pathwayFresh = true;
+      else delete next.pathwayFresh;
+      root.history.replaceState(next, '');
+      return true;
+    } catch (_) { return false; }
+  }
+
+  // Only the primary backpack has a separate opt-in flag. If either write
+  // fails, leave the previous copy and its opt-in state alone.
+  function saveDeviceBackpack(storage, slot, text, flag) {
+    var previous = flag && storage.getItem(flag);
+    var mark = flag && previous !== '1';
+    if (mark) storage.setItem(flag, '1');
+    try {
+      storage.setItem(slot, text);
+    } catch (err) {
+      if (mark) {
+        if (previous == null) storage.removeItem(flag);
+        else storage.setItem(flag, previous);
+      }
+      throw err;
+    }
+    if (flag) setFreshStart(false);
+  }
+
   var api = { build: build, hold: hold, markReturned: markReturned, restore: restore,
-    deliver: deliver, stationEntry: stationEntry };
+    deliver: deliver, stationEntry: stationEntry, saveDeviceBackpack: saveDeviceBackpack, setFreshStart: setFreshStart };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (root) root.AlloPathwayReturns = api;
 }(typeof window !== 'undefined' ? window : (typeof globalThis !== 'undefined' ? globalThis : this)));

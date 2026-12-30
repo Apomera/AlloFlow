@@ -66,7 +66,13 @@
       "reviewReport": "reports/allopacks-collection-review-2026-11-02",
       "publication": "Local revision only; publication unchanged"
     },
-    "imageStatus": "illustrated-draft-educator-review-pending"
+    "imageStatus": "illustrated-draft-educator-review-pending",
+    "workflowRevision": {
+      "coreResourceIds": [
+        "pl-directions",
+        "pl-visual-2"
+      ]
+    }
   },
   "sourceTopic": "What Plants Need to Grow",
   "history": [
@@ -76,24 +82,24 @@
       "title": "Help a Seed Grow",
       "timestamp": "2026-07-21T18:00:00.000Z",
       "data": {
-        "body": "**Due:** (your teacher will tell you)\n\nA seed may look like a pebble, but a healthy seed contains a living young plant. With suitable conditions, it can begin to grow.\n\n1. Read **The Quiet Life of a Seed**.\n2. Learn the words in the **Glossary**, then win the **Matching** game.\n3. Look at the **What a Plant Needs** chart.\n4. Sort the cards in **Need or Not?**\n5. Practise explaining with **Plant Frames**, then check yourself against the rubric.\n6. Take the quiz — say each answer out loud first.\n7. Lock the ideas in with **Remember What a Plant Needs** — study the example aid, then make one your own.\n8. Finish with **Investigation: The Windowsill Test** — use what you learned on a real problem, and mark every guess as a guess.\n\nYour goal this week: watch a real plant or seed and notice what it does. Plants are slow, but they are always working. 🌱\n\nPicture panels: From seed to seedling; Parts, light, and water; Space, nutrients, and care; Food-making and continued growth. Use these alongside the activities.",
+        "body": "## What changed for the seedlings?\n\nIn the water comparison, one plant droops. I can describe what I see. To test a cause, I need to know which conditions changed.\n\n**Your turn**\n\nFind the light comparison. Describe one difference between the seedlings. Imagine testing the effect of light. What would you change? What would you keep the same?\n\n**Check your thinking**\n\nCan you point to the difference you noticed? Did you keep the water and kind of plant the same while changing the light?\n\nYou can use paper or share your idea in your own way. You can stop here.\n\n## More practice\n\nA seed can start growing with stored food. A young green plant needs light to keep making sugars. Look for changes you can observe and ideas you could test.\n\n1. Read **The Quiet Life of a Seed**.\n2. Explore **Plant Words**. For extra practice, try **Matching**. On paper, sketch or explain one term.\n3. Look at the **What a Plant Needs** chart.\n4. Sort the cards in **Need or Not?**\n5. Use **Plant Frames** to explain an observation. Check the rubric.\n6. Take the quiz. You can point to a picture before choosing.\n7. Use the example in **Remember What a Plant Needs** to make a reminder.\n8. Try **Investigation: The Windowsill Test**. Tell what you predict and what you can see.\n\nChoose a plant in the pictures or one nearby. Name one thing you notice and one condition that might help the plant grow.\n\nPicture panels: From seed to seedling; Parts, light, and water; Space, nutrients, and care; Food-making and continued growth. Use these alongside the activities.",
         "objectives": [
           {
+            "id": "pl-goal-show-learning",
+            "label": "I described a seedling and planned a fair light test",
+            "kind": "manual",
+            "resourceRef": "pl-visual-2"
+          },
+          {
             "id": "pl-goal-matching",
-            "label": "Win the Matching game",
+            "label": "Try every pair in Matching",
             "kind": "game",
             "gameType": "matching",
             "resourceRef": "pl-glossary"
           },
           {
-            "id": "pl-goal-xp",
-            "label": "Earn 20 XP",
-            "kind": "xp",
-            "amount": 20
-          },
-          {
             "id": "pl-goal-watch",
-            "label": "I looked at a real plant and told someone what it needs",
+            "label": "I used an observation to explain what a plant might need",
             "kind": "manual"
           }
         ],
@@ -124,7 +130,7 @@
           }
         ]
       },
-      "meta": "3rd Grade • 3 goals • observe a real plant"
+      "meta": "3rd Grade • 3 goals • picture task and longer practice"
     },
     {
       "id": "pl-reading",
@@ -1377,123 +1383,143 @@
         "questions": [
           {
             "type": "mcq",
-            "question": "Which of these is one thing a seed needs to begin growing?",
+            "question": "Which of these does a bean seed need to start growing?",
             "options": [
               "Music",
               "Water",
-              "A blanket",
-              "Being held"
+              "Fertilizer",
+              "Daylight"
             ],
             "correctAnswer": "Water",
             "conceptLabel": "seeds need water",
             "studyKey": "seed-needs",
             "optionFeedback": [
-              "Seeds cannot hear music — they respond to physical conditions like moisture, air, and warmth.",
-              "Water softens the seed coat and wakes up the young plant inside so germination can begin.",
-              "A seed needs a suitable temperature, oxygen, and water, not a blanket.",
-              "Seeds sprout in soil or damp paper without anyone holding them as long as they have water, air, and warmth."
+              "Music can play in a room with seeds, but which item can a dry bean soak up?",
+              "Taking in water helps the bean start growing. The seed also needs oxygen and a suitable temperature.",
+              "A bean carries stored food for its first growth. What can soften its dry seed coat?",
+              "Think of a seed starting under soil before a shoot sees the sun. What could the seed take in there?"
             ],
-            "transferPrompt": "Two dry bean seeds sit on a sunny shelf for a week and do not sprout, while two bean seeds on a damp paper towel in a warm room begin growing roots. Explain what made the difference."
+            "transferPrompt": "Two identical bean seeds have enough air and warmth. One stays dry and one rests on a damp towel. Which would you expect to sprout first? Why?",
+            "transferCriteria": [
+              "I compared how much water the seeds get.",
+              "I linked my prediction to what a seed needs."
+            ]
           },
           {
             "type": "mcq",
-            "question": "Which part of a plant grows DOWN to drink water?",
+            "question": "Which part of a bean plant takes up water from the soil?",
             "options": [
-              "The leaf",
+              "The leaves",
               "The stem",
-              "The root",
-              "The flower"
+              "The roots",
+              "The flowers"
             ],
-            "correctAnswer": "The root",
+            "correctAnswer": "The roots",
             "conceptLabel": "plant parts",
             "studyKey": "roots-down",
             "optionFeedback": [
-              "Leaves grow upward into the light to make food; a different part grows down into soil for water.",
-              "The stem grows upward to support the leaves and carry water from below.",
-              "The root grows downward first to anchor the young plant and absorb water and dissolved nutrients from soil.",
-              "Flowers grow later on mature plants to make new seeds, not underground to drink water."
+              "Leaves capture light. Trace the water’s path back to where it first enters the plant.",
+              "The stem carries water upward. Which part takes it in from the soil first?",
+              "Roots absorb water and dissolved nutrients. The stem helps carry them to other parts.",
+              "Flowers can help make seeds. Which part of this plant is in contact with the soil?"
             ],
-            "transferPrompt": "Suppose a sprouted bean seed is placed sideways on damp soil. Predict which way the root will curve and which way the shoot will grow, and explain why each direction helps the plant."
+            "transferPrompt": "Trace a drop of water from the soil to a leaf. Name the part that takes it in and the part that carries it upward.",
+            "transferCriteria": [
+              "I started the path in the soil.",
+              "I showed where water enters and how it moves up."
+            ]
           },
           {
             "type": "mcq",
-            "question": "A plant is kept in a dark closet with plenty of water. What happens?",
+            "question": "A green bean seedling gets water but very little light for several days. What change is likely?",
             "options": [
-              "It grows faster in the dark because it is resting",
-              "It turns a brighter, healthier green in the dark",
-              "Nothing changes at all as long as it has water",
-              "It grows pale and weak because it cannot make food without light"
+              "It grows more green leaves than before",
+              "Its leaves turn a much deeper green",
+              "It stays healthy with water alone",
+              "It may grow pale and stretched"
             ],
-            "correctAnswer": "It grows pale and weak because it cannot make food without light",
+            "correctAnswer": "It may grow pale and stretched",
             "conceptLabel": "plants need sunlight",
             "studyKey": "light-need",
             "optionFeedback": [
-              "Without light, green leaves cannot make food — so darkness weakens the plant rather than helping it grow strong.",
-              "Healthy green color and sturdy growth depend on light; plants kept in the dark turn pale and stretched.",
-              "Water is necessary, but water alone cannot replace the light energy leaves need to make food.",
-              "Without light, green leaves cannot make food, so the plant grows pale, stretched, and weak even when watered."
+              "Extra leaves need food to grow. Which condition helps the plant keep making food?",
+              "Compare the colors in the light picture. Which plant had less light?",
+              "Water is one need. What supplies the energy that green leaves use to make sugars?",
+              "A seedling can stretch as it grows in dim light. With too little light it cannot make enough food for healthy growth."
             ],
-            "transferPrompt": "A flat wooden board rests on a sunny green lawn for a week. When you lift the board, the grass underneath looks pale yellow. Explain what caused the grass to change."
+            "transferPrompt": "Two watered seedlings have different colors. What could you check about their light? What else would you compare before deciding why?",
+            "transferCriteria": [
+              "I asked about the light each plant got.",
+              "I named another condition worth checking."
+            ]
           },
           {
             "type": "mcq",
-            "question": "How does a green plant make food once its leaves develop?",
+            "question": "How do green leaves make sugars?",
             "options": [
-              "It uses light to make sugar from water and carbon dioxide",
-              "It takes ready-made sugar from tiny stones in the soil",
-              "It gets all its food by taking in water through roots",
-              "It gets all its food from heat that warms its leaves"
+              "Use light, water and carbon dioxide",
+              "Collect sugar from stones in soil",
+              "Turn water into sugar without light",
+              "Take in ready-made sugar from air"
             ],
-            "correctAnswer": "It uses light to make sugar from water and carbon dioxide",
+            "correctAnswer": "Use light, water and carbon dioxide",
             "conceptLabel": "plants make food",
             "studyKey": "make-food",
             "optionFeedback": [
-              "Once green leaves open, the plant uses light energy to turn water and carbon dioxide from air into its own sugar food.",
-              "Roots absorb dissolved minerals in water, not ready-made sugar or tiny stones from soil.",
-              "Water is an important ingredient, yet leaves still need light and carbon dioxide from the air to make food.",
-              "Warmth helps plants survive, but leaves use light energy — not just heat — to make sugars."
+              "Leaves use light energy to make sugars from water and carbon dioxide. The plant can use or store those sugars.",
+              "Roots take up water and minerals. What reaches the leaves from the air?",
+              "Water supplies part of what the plant needs. What gives leaves energy to make food?",
+              "The air supplies a gas rather than prepared sugar. Which choice names the gas and the energy source?"
             ],
-            "transferPrompt": "A basil plant grows healthy green leaves on a sunny windowsill with its roots in clean water and dissolved minerals, with no soil at all. Explain how the basil plant makes its food."
+            "transferPrompt": "Explain why extra water cannot take the place of light for a green bean plant.",
+            "transferCriteria": [
+              "I named a material leaves use to make sugars.",
+              "I explained what light supplies."
+            ]
           },
           {
             "type": "mcq",
-            "question": "What gas do green plants release while making food in light?",
+            "question": "Which gas do green leaves release as they make sugars in light?",
             "options": [
-              "Smoke",
-              "Water",
+              "Nitrogen",
+              "Hydrogen",
               "Oxygen",
-              "Sunlight"
+              "Helium"
             ],
             "correctAnswer": "Oxygen",
             "conceptLabel": "plants make oxygen",
             "studyKey": "oxygen-release",
             "optionFeedback": [
-              "Smoke comes from fire, not from living leaves making food.",
-              "Plants take in water through roots and release water vapor, but the gas released from making food in light is different.",
-              "While green leaves use light, water, and carbon dioxide to make sugar, they release oxygen gas into the air.",
-              "Sunlight is energy shining onto the leaf, not a gas released by the plant."
+              "That gas makes up much of the air. Check the arrow leaving the leaf in the food-making picture.",
+              "Water contains hydrogen. Which gas does the picture show leaving the leaf as food is made?",
+              "Making sugars in light releases oxygen. Plant cells also use oxygen when they release energy from food.",
+              "That gas can fill balloons. Check the label on the arrow leading away from the leaf."
             ],
-            "transferPrompt": "In a bright classroom aquarium, tiny gas bubbles rise from the green leaves of underwater pondweed whenever the lamp is turned on. Name the gas likely being released and explain why light matters."
+            "transferPrompt": "Draw or describe two arrows for food-making in a leaf. Name the gas that goes in and the gas that comes out.",
+            "transferCriteria": [
+              "I named both gases.",
+              "I showed which way each gas moves during food-making."
+            ]
           },
           {
             "type": "shortAnswer",
-            "question": "Name several things a growing green plant needs.",
-            "expectedAnswer": "Water, light, air, suitable temperatures, mineral nutrients, and room to grow.",
+            "question": "Show several things a growing green bean plant needs.",
+            "expectedAnswer": "Accept a suitable set of conditions such as light, water, air, mineral nutrients, a suitable temperature and room to grow.",
             "conceptLabel": "conditions for plant growth"
           },
           {
             "type": "shortAnswer",
-            "question": "Your friend keeps a plant in a dark corner and waters it every day, but it is turning pale. What is missing, and why does it matter?",
-            "expectedAnswer": "The plant is missing sunlight. Plants use sunlight to make their own food, so even with plenty of water a plant in the dark cannot make food and grows pale and weak.",
+            "question": "A watered seedling in a dim corner is pale. What might it need more of? How could you check?",
+            "expectedAnswer": "Limited light could make it hard to produce enough sugars. Accept a comparison with a similar seedling getting more light while water and other relevant conditions stay alike. Color alone does not prove a cause.",
             "conceptLabel": "plants need sunlight"
           }
         ],
         "reflections": [
           {
-            "text": "What is one plant you have seen this week? Where was it growing?"
+            "text": "Pick a plant from a lesson picture or one nearby. What can you tell by looking? What would you need to test?"
           },
           {
-            "text": "If you could grow any plant, what would it be, and how would you take care of it?"
+            "text": "Which plant would you like to grow? What conditions would you try to give it?"
           }
         ]
       },

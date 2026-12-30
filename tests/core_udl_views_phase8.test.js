@@ -559,6 +559,13 @@ describe('Phase 8 core UDL views, hubs, and safety verification', () => {
         if (file === 'annotation_suite_source.jsx') {
           expect(matches).toHaveLength(2);
           expect(src).not.toMatch(/\b(el|element|node)\.getClientRects\(\)/);
+        } else if (file === 'view_glossary_source.jsx') {
+          // Escape returns to the visible options button. This check never filters tab stops.
+          const withoutOptionsTrigger = src.replace(
+            /!glossaryOptionsRef\.current\?\.getClientRects\(\)\.length\) return;/,
+            ''
+          );
+          expect(withoutOptionsTrigger).not.toContain('.getClientRects()');
         } else {
           expect(matches, file).toHaveLength(0);
         }

@@ -1,4 +1,4 @@
-/* District Progress Console (packets-district-console.html) — Calm consolidated monitoring styles. */
+/* Class progress (packets-district-console.html) */
 
 .dc-hero {
   padding-block: 0.55rem 0.35rem;
@@ -13,12 +13,26 @@
 }
 
 .dc-hero-copy {
-  flex: 1 1 28rem;
+  flex: 1 1 100%;
+  max-width: 68ch;
   min-width: 0;
 }
 
 .dc-hero-copy h1 {
   margin-block: 0 0.35rem;
+}
+
+#dc-file-help { margin-top: 1rem; }
+
+/* Leave room for the roster once a teacher has opened a class. */
+main:has(#dc-dashboard:not([hidden])) .dc-hero-copy { flex: 1 1 auto; align-self: center; }
+main:has(#dc-dashboard:not([hidden])) .dc-hero-copy p { display: none; }
+.dc-class-tools { max-width: 100%; margin-inline-start: auto; }
+.dc-class-tools[open] { flex-basis: 100%; }
+.dc-class-tools summary { cursor: pointer; font-weight: 600; padding-block: .65rem; min-height: 44px; }
+.dc-filter-row:has(#dc-groups-link:not([hidden])) { column-gap: 1rem; }
+@media (max-width: 42rem) {
+  .dc-class-tools { margin-inline-start: 0; }
 }
 
 .dc-quick-bar {
@@ -34,6 +48,10 @@
   box-sizing: border-box;
 }
 
+/* A single class has no school rollup, live feed or hub credentials. */
+.dc-local-class #dc-panel-district,
+.dc-local-class #dc-pulse-bar,
+.dc-local-class label[for="dc-qr-include-sync"],
 .dc-tab-hidden {
   display: none !important;
 }
@@ -177,7 +195,8 @@
 
 .dc-form-grid input,
 .dc-form-grid select,
-.dc-filter-row select {
+.dc-filter-row select,
+.dc-actions .dc-input {
   width: 100%;
   min-height: 44px;
   padding: 0.45rem 0.7rem;
@@ -187,6 +206,8 @@
   background: var(--surface);
   color: inherit;
 }
+
+.dc-actions .dc-input { width: auto; max-width: 100%; min-width: 0; }
 
 .dc-actions {
   display: flex;
@@ -222,16 +243,8 @@
   border-color: var(--accent, #0f766e);
 }
 
-.dc-drop-label {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0.5rem 0.95rem;
-  border-radius: 10px;
-  border: 2px dashed var(--accent, #0f766e);
-  font-weight: 600;
-  cursor: pointer;
-}
+#dc-local-exports .dc-sr-input:focus-visible + label,
+#dc-drop-files:focus-visible + label { outline: 3px solid var(--accent); outline-offset: 3px; }
 
 .dc-sr-input {
   position: absolute;
@@ -284,6 +297,7 @@
 
 .dc-filter-row {
   display: flex;
+  flex: 1 1 100%;
   min-width: 0;
   max-width: 100%;
   flex-wrap: wrap;
@@ -385,6 +399,17 @@
   background: var(--accent-soft);
 }
 
+#dc-drop-files:disabled + label { cursor: wait; opacity: .7; }
+.dc-conference { flex-basis: 100%; min-width: 0; }
+.dc-conference summary { cursor: pointer; padding-block: .55rem; font-weight: 700; }
+.dc-conference p { margin-block: .5rem; max-width: 68ch; }
+#dc-local-tools .dc-card { min-width: 0; }
+#dc-local-tools .dc-actions { margin-block: .75rem; flex-wrap: wrap; }
+#dc-local-tools textarea { width: 100%; max-width: 100%; resize: vertical; }
+#dc-local-tools .dc-sr-input:focus-visible + label { outline: 3px solid currentColor; outline-offset: 3px; }
+#dc-ready-codes { overflow-wrap: anywhere; }
+#dc-local-tools [hidden], #dc-start-class[hidden] { display: none !important; }
+
 .dc-source-fold {
   border: 1px solid var(--line, #cbd5e1);
   border-radius: 14px;
@@ -430,6 +455,65 @@
   border-radius: 99px;
   font-size: 0.82rem;
   font-weight: 700;
+}
+
+/* Keep each student's figures and actions within the viewport on a phone.
+   The same headers and cells serve the table, the narrow view and print. */
+@media screen and (max-width: 56rem) {
+  .dc-learner-table { display: block; }
+  .dc-learner-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .dc-learner-table tbody {
+    display: grid;
+    gap: .85rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  }
+  .dc-learner-table tbody tr {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--line, #cbd5e1);
+    border-radius: .75rem;
+    overflow-wrap: anywhere;
+  }
+  .dc-learner-table th[scope="row"] {
+    border-start-start-radius: inherit;
+    border-start-end-radius: inherit;
+    font-size: 1.05em;
+  }
+  .dc-learner-table td {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    padding: .45rem .75rem;
+    gap: .65rem;
+  }
+  .dc-learner-table td[data-column]::before {
+    content: attr(data-column);
+    content: attr(data-column) / "";
+    font-weight: 600;
+  }
+  .dc-learner-table td:last-child { border-bottom: 0; }
+  .dc-learner-table .dc-badge { justify-self: start; white-space: normal; }
+  .dc-learner-table td.dc-no-print {
+    margin-block-start: auto;
+    display: block;
+    padding-block: .7rem;
+  }
+  .dc-learner-table .dc-row-actions { flex-wrap: wrap; }
+  .dc-learner-table .dc-row-actions .dc-btn {
+    flex: 1 1 6rem;
+    justify-content: center;
+    white-space: normal;
+    text-align: center;
+    max-width: 100%;
+  }
 }
 
 .dc-badge-met {

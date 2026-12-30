@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<!-- The product name is written once on this page, in #product-name. packets-page.js puts it in front of this title. -->
+<title>Classroom Projector &amp; SmartBoard Launch Wall</title>
+<meta name="description" content="Zero-AI fullscreen classroom projector launch wall: giant scannable QR code for Typing or 10-Lab NGSS STEM assignments, calm visual station timer with 20-20-20 stretch nudge, and posture reminders.">
+<link rel="icon" type="image/svg+xml" href="packets-mark.svg">
+<link rel="stylesheet" href="packets.css">
+<link rel="stylesheet" href="packets-fonts.css">
+<link rel="stylesheet" href="packets-projector.css">
+<script src="packets-page.js" defer></script>
+<script src="packets_qr_crypto.js" defer></script>
+<script src="packets-projector.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the main part</a>
+
+<header class="top proj-chrome">
+  <div class="wrap top-row">
+    <a class="brand" href="packets.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 3 7.5l9 4.5 9-4.5z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></svg>
+      <span id="product-name">AlloFlow Packets</span>
+    </a>
+    <details class="top-menu">
+      <summary>All tools</summary>
+      <nav aria-label="Other Packets tools">
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g1">
+          <span class="top-menu-label" id="top-menu-g1">Reading &amp; sounds</span>
+          <a href="packets-pathway.html">Guided Reading Pathway</a>
+          <a href="packets-make.html">Phonics &amp; Sounds</a>
+          <a href="packets-sound-check.html">Sound Skills Check</a>
+          <a href="packets-cat.html">Word Reading Check</a>
+          <a href="packets-literacy-cbm.html">Reading Fluency Checks</a>
+          <a href="packets-symbol-runner.html">Quick Naming</a>
+          <a href="packets-maze.html">Maze Reading</a>
+          <a href="packets-comprehension.html">Guided Comprehension</a>
+          <a href="packets-read-along.html">Read-Along</a>
+          <a href="packets-chain-teach.html">Teach Word Chaining</a>
+          <a href="packets-fluency-teach.html">Teach Fluency &amp; Echo Reading</a>
+          <a href="packets-story-trail.html">Wordwright&#39;s Cottage (Story Trail)</a>
+          <a href="packets-reading-plan.html">Reading plans</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g2">
+          <span class="top-menu-label" id="top-menu-g2">Vocabulary &amp; writing</span>
+          <a href="packets-vocab.html">Vocabulary</a>
+          <a href="packets-morphology.html">Multisyllabic Words &amp; Morphology</a>
+          <a href="packets-grammar.html">Grammar &amp; Academic Syntax</a>
+          <a href="packets-vocab-teach.html">Teach Vocabulary (On Screen)</a>
+          <a href="packets-morphology-teach.html">Teach Multisyllabic Words &amp; Morphology</a>
+          <a href="packets-spelling-teach.html">Teach Spelling &amp; Dictation</a>
+          <a href="packets-sentence-teach.html">Teach Sentence Building</a>
+          <a href="packets-choice.html">Choice, Sort &amp; Write</a>
+          <a href="packets-typing.html">Accessible Typing Practice</a>
+          <a href="packets-present-export.html">Present &amp; print</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g3">
+          <span class="top-menu-label" id="top-menu-g3">Math &amp; STEM</span>
+          <a href="packets-math-pathway.html">Guided Math Pathway</a>
+          <a href="packets-math-practice.html">Math Fact Practice</a>
+          <a href="packets-math-teach.html">Teach Math Facts (On Screen)</a>
+          <a href="packets-math-routines.html">Visual Math Lessons</a>
+          <a href="packets-place-value-teach.html">Teach Place Value &amp; Regrouping</a>
+          <a href="packets-area-model-teach.html">Teach Multiplication Area Models</a>
+          <a href="packets-word-problem-teach.html">Teach Word-Problem Schemas</a>
+          <a href="packets-fraction-teach.html">Teach Fraction Comparison</a>
+          <a href="packets-time-teach.html">Teach Clocks &amp; Elapsed Time</a>
+          <a href="packets-balance-teach.html">Teach Balance-Scale Equations</a>
+          <a href="packets-number-line-teach.html">Teach Open Number Lines &amp; Integers</a>
+          <a href="packets-check.html">Math Check</a>
+          <a href="packets-manipulatives.html">Visual Math Manipulatives</a>
+          <a href="packets-math-studio.html">Math Intervention Studio</a>
+          <a href="packets-math-placement.html">Math Practice-Track Check (Grades 6–12)</a>
+          <a href="packets-math-secondary.html">Secondary Math Practice Maker (Grades 6–12)</a>
+          <a href="packets-ratio-teach.html">Teach Ratios &amp; Double Number Lines</a>
+          <a href="packets-coord-teach.html">Teach Coordinate Plane &amp; Linear Slope</a>
+          <a href="packets-geom-teach.html">Teach Geometry, Angles &amp; Volume</a>
+          <a href="packets-data-teach.html">Teach Data, Statistics &amp; Probability</a>
+          <a href="packets-stem-lab.html">STEM Quick Checks</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g4">
+          <span class="top-menu-label" id="top-menu-g4">STEM labs</span>
+          <a href="packets-stem-suite.html">STEM Labs (Grades 6–12)</a>
+          <a href="packets-graphcalc.html">Accessible Graphing Calculator</a>
+          <a href="packets-algebra.html">Algebra &amp; Equation Lab</a>
+          <a href="packets-stats.html">Statistics &amp; Data Lab</a>
+          <a href="packets-calculus.html">Calculus &amp; Riemann Sums Lab</a>
+          <a href="packets-optics.html">Optics &amp; Wave Physics Lab</a>
+          <a href="packets-magnetism.html">Magnetism &amp; Electromagnetism Lab</a>
+          <a href="packets-physics.html">Physics Mechanics &amp; Projectile Lab</a>
+          <a href="packets-chemistry.html">Chemistry &amp; Equation Balancing Lab</a>
+          <a href="packets-genetics.html">Genetics &amp; Punnett Square Lab</a>
+          <a href="packets-dna.html">DNA &amp; CRISPR Lab</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g5">
+          <span class="top-menu-label" id="top-menu-g5">Life skills, communication &amp; focus</span>
+          <a href="packets-life-skills.html">Life Skills &amp; Transition</a>
+          <a href="packets-aac.html">AAC Boards</a>
+          <a href="packets-sel.html">Focus &amp; Calm-Down Tools</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g6">
+          <span class="top-menu-label" id="top-menu-g6">Packs &amp; playlists</span>
+          <a href="packets-class.html">Make for my class</a>
+          <a href="packets-lesson-block.html">Small-Group Lesson Block</a>
+          <a href="packets-projector.html" aria-current="page">Classroom Projector</a>
+          <a href="packets-desk-cards.html">Multi-Tool QR Desk Cards</a>
+          <a href="packets-week-planner.html">Weekly Rotation Planner</a>
+          <a href="packets-quiz-export.html">Offline Quiz &amp; Paper Exit Ticket</a>
+          <a href="packets-packs.html">Starter Pack Library</a>
+          <a href="packets-playlist.html">Unit Playlists</a>
+          <a href="packets-open.html">Open a practice file</a>
+          <a href="packets-compile.html">Bring In from AlloFlow</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g7">
+          <span class="top-menu-label" id="top-menu-g7">School resources</span>
+          <a href="packets-pilot-kit.html">School Pilot Kit</a>
+          <a href="packets-vpat.html">Accessibility reports &amp; IT brief</a>
+          <a href="packets-typing-vpat.html">Typing accessibility report</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g8">
+          <span class="top-menu-label" id="top-menu-g8">Results</span>
+          <a href="packets-results.html">Add up results</a>
+          <a href="packets-my-progress.html">My progress (reading, math and typing)</a>
+          <a href="packets-district-console.html">Class progress</a>
+          <a href="packets-district-setup.html">District Setup</a>
+          <a href="packets-rti.html">RTI studies and local norms</a>
+          <a href="packets-qr.html">Collect results by QR code</a>
+        </div>
+      </nav>
+    </details>
+    <a class="top-link" href="packets-pilot-kit.html">6-Week Pilot Kit</a>
+  </div>
+  <details class="proof">
+    <summary class="wrap">
+      <span class="proof-line">This page runs without AI. No account. Projector QR codes are built locally (<code>connect-src &#39;none&#39;</code>).</span>
+      <span class="proof-open proof-open-closed">See the details</span>
+      <span class="proof-open proof-open-opened">Hide the details</span>
+    </summary>
+    <div class="wrap proof-body">
+      <ul>
+        <li>Display this screen on a SmartBoard or projector during a 10–15 minute typing or STEM rotation. Zero logins, zero distracting ads, zero loud buzzers.</li>
+      </ul>
+      <p>The rule this page gives your browser:
+        <code class="rule-text" data-show-rule>It is the Content-Security-Policy line near the top of this page&#39;s source.</code>
+      </p>
+    </div>
+  </details>
+</header>
+
+<main id="main" tabindex="-1" class="proj-main">
+  <div class="wrap">
+    <section class="proj-controls proj-chrome" aria-labelledby="proj-setup-title">
+      <h1 id="proj-setup-title">Classroom Projector &amp; SmartBoard Launch Wall</h1>
+      <div id="proj-quick-picks" class="proj-quick-picks" role="group" aria-label="Daily classroom quick-pick presets">
+        <span class="proj-quick-label">Quick picks:</span>
+        <button type="button" class="btn proj-quick-chip" data-proj-pick="typing-15" aria-pressed="false">&#x2328; Typing Lesson (15m)</button>
+        <button type="button" class="btn proj-quick-chip" data-proj-pick="timed-10" aria-pressed="false">&#x23F1; 3-Min Test (10m)</button>
+        <button type="button" class="btn proj-quick-chip" data-proj-pick="dli-15" aria-pressed="false">&#x1F30E; Spanish DLI (15m)</button>
+        <button type="button" class="btn proj-quick-chip" data-proj-pick="chem-20" aria-pressed="false">&#x1F52C; NGSS Chemistry Lab (20m)</button>
+      </div>
+      <div class="proj-grid">
+        <div class="proj-field">
+          <label for="proj-station">Today&#39;s station activity</label>
+          <select id="proj-station">
+            <option value="packets-typing.html#zen=1&amp;autoStart=next-lesson">Typing Practice — Next Curriculum Lesson</option>
+            <option value="packets-typing.html#zen=1&amp;autoStart=picture-words">Typing Practice — K–2 Picture Words</option>
+            <option value="packets-typing.html#zen=1&amp;autoStart=timed-3">Typing Practice — 3-Minute Timed Test</option>
+            <option value="packets-typing.html#zen=1&amp;autoStart=state-test&amp;errorMode=flow">Typing Practice — State Test Writing (OSAS/SBAC)</option>
+            <option value="packets-typing.html#zen=1&amp;autoStart=es-accents">Typing Practice — Spanish Accents (DLI Chromebook)</option>
+            <option value="packets-typing.html#zen=1&amp;autoStart=numpad">Typing Practice — 10-Key Number Pad</option>
+            <option value="packets-pathway.html#zen=1">Core Foundations — Guided Reading Pathway</option>
+            <option value="packets-math-pathway.html#zen=1">Core Foundations — Guided Math Pathway</option>
+            <option value="packets-my-progress.html">Student Backpack — My Reading &amp; Math Progress</option>
+            <option value="packets-graphcalc.html#zen=1">STEM Lab — Accessible Graphing Calculator</option>
+            <option value="packets-algebra.html#zen=1">STEM Lab — Algebra &amp; Equation Lab</option>
+            <option value="packets-stats.html#zen=1">STEM Lab — Statistics &amp; Data Lab</option>
+            <option value="packets-calculus.html#zen=1">STEM Lab — Calculus &amp; Riemann Sums Lab</option>
+            <option value="packets-physics.html#zen=1">STEM Lab — Physics Mechanics &amp; Projectile Lab</option>
+            <option value="packets-optics.html#zen=1">STEM Lab — Optics &amp; Wave Physics Lab</option>
+            <option value="packets-magnetism.html#zen=1">STEM Lab — Magnetism &amp; Electromagnetism Lab</option>
+            <option value="packets-chemistry.html#zen=1">STEM Lab — Chemistry &amp; Equation Balancing Lab</option>
+            <option value="packets-genetics.html#zen=1">STEM Lab — Genetics &amp; Punnett Square Lab</option>
+            <option value="packets-dna.html#zen=1">STEM Lab — DNA &amp; CRISPR Lab</option>
+          </select>
+        </div>
+        <div class="proj-field">
+          <label for="proj-goal">Today&#39;s class goal (shown on wall &amp; pinned to STEM labs)</label>
+          <input id="proj-goal" type="text" maxlength="160" value="Accuracy comes first — steady pace follows naturally!">
+        </div>
+        <div class="proj-field">
+          <label for="proj-minutes">Calm visual timer (no loud buzzer)</label>
+          <select id="proj-minutes">
+            <option value="10">10 minutes</option>
+            <option value="15" selected>15 minutes</option>
+            <option value="20">20 minutes</option>
+            <option value="5">5 minutes</option>
+          </select>
+        </div>
+      </div>
+      <div class="proj-actions">
+        <button type="button" class="btn btn-primary" id="proj-timer-toggle">Start calm timer</button>
+        <button type="button" class="btn" id="proj-timer-reset">Reset timer</button>
+        <button type="button" class="btn" id="proj-hide-qr-btn" aria-pressed="false">Hide QR (Timer Focus)</button>
+        <button type="button" class="btn" id="proj-turnin-toggle" aria-pressed="false">Show Turn-In Reminder</button>
+        <button type="button" class="btn" id="proj-bilingual-btn" aria-pressed="false">Bilingual EN / ES</button>
+        <button type="button" class="btn" id="proj-deck-toggle" aria-pressed="false">Multi-Station Deck (2–4)</button>
+        <button type="button" class="btn" id="proj-wall-mode" aria-pressed="false">Fullscreen Wall Mode</button>
+        <button type="button" class="btn" id="proj-print-poster-btn">Print 1-Page Wall Poster</button>
+        <button type="button" class="btn" id="proj-sub-sheet-btn">Print 1-Page Sub Launch Sheet</button>
+        <button type="button" class="btn" id="proj-copy-link-btn">Copy Projector Link</button>
+      </div>
+      <label class="proj-chime-label"><input type="checkbox" id="proj-chime-opt"> Soft calm chime at 0:00 (off by default)</label>
+
+      <section id="proj-deck-panel" class="proj-deck-panel" aria-labelledby="proj-deck-title" hidden>
+        <div class="proj-deck-head">
+          <h2 id="proj-deck-title">Multi-Station Classroom Rotation Deck (2–4 Stations)</h2>
+          <div class="proj-deck-meta-controls">
+            <label for="proj-deck-count">Stations:</label>
+            <select id="proj-deck-count">
+              <option value="2">2 stations</option>
+              <option value="3" selected>3 stations</option>
+              <option value="4">4 stations</option>
+            </select>
+            <button type="button" class="btn btn-small" id="proj-deck-next-btn">Next Rotation →</button>
+          </div>
+        </div>
+        <p class="proj-shortcut-hint">Display 2–4 concurrent station QRs side-by-side on the SmartBoard and rotate groups cleanly when the calm timer ends.</p>
+        <div class="proj-deck-rows" id="proj-deck-rows">
+          <div class="proj-deck-row">
+            <label for="proj-deck-st-1">Station 1</label>
+            <select id="proj-deck-st-1" class="proj-deck-station-select"></select>
+            <input id="proj-deck-grp-1" type="text" maxlength="40" value="Group A" aria-label="Station 1 group label" placeholder="Group label">
+          </div>
+          <div class="proj-deck-row">
+            <label for="proj-deck-st-2">Station 2</label>
+            <select id="proj-deck-st-2" class="proj-deck-station-select"></select>
+            <input id="proj-deck-grp-2" type="text" maxlength="40" value="Group B" aria-label="Station 2 group label" placeholder="Group label">
+          </div>
+          <div class="proj-deck-row" id="proj-deck-row-3">
+            <label for="proj-deck-st-3">Station 3</label>
+            <select id="proj-deck-st-3" class="proj-deck-station-select"></select>
+            <input id="proj-deck-grp-3" type="text" maxlength="40" value="Group C" aria-label="Station 3 group label" placeholder="Group label">
+          </div>
+          <div class="proj-deck-row" id="proj-deck-row-4" hidden>
+            <label for="proj-deck-st-4">Station 4</label>
+            <select id="proj-deck-st-4" class="proj-deck-station-select"></select>
+            <input id="proj-deck-grp-4" type="text" maxlength="40" value="Group D" aria-label="Station 4 group label" placeholder="Group label">
+          </div>
+        </div>
+      </section>
+      <p id="proj-status" class="proj-shortcut-hint" role="status" aria-live="polite">Keyboard shortcuts in Wall Mode: <kbd>Space</kbd> starts or pauses the calm timer &middot; <kbd>Esc</kbd> exits fullscreen wall mode.</p>
+    </section>
+
+    <section class="proj-wall" id="proj-wall" aria-labelledby="proj-wall-heading">
+      <div class="proj-wall-top">
+        <div>
+          <p class="proj-wall-kicker" id="proj-wall-kicker">Zero-AI Classroom Station &middot; Scan to Start (No Login)</p>
+          <p class="proj-round-badge" id="proj-wall-round-badge" hidden>Rotation 1 of 3</p>
+          <h2 id="proj-wall-heading">Typing Practice — Next Curriculum Lesson</h2>
+          <p id="proj-wall-goal" class="proj-wall-goal">Accuracy comes first — steady pace follows naturally!</p>
+        </div>
+        <div class="proj-wall-actions">
+          <button type="button" class="btn btn-primary proj-wall-btn" id="proj-wall-timer-btn" hidden>Start timer</button>
+          <button type="button" class="btn proj-wall-btn" id="proj-wall-reset-btn" hidden>Reset</button>
+          <button type="button" class="btn proj-wall-btn" id="proj-wall-next-btn" hidden>Next Rotation →</button>
+          <button type="button" class="btn proj-wall-btn" id="proj-wall-turnin-btn" aria-pressed="false" hidden>Turn-In</button>
+          <button type="button" class="btn proj-wall-btn" id="proj-wall-qr-btn" aria-pressed="false" hidden>Hide QR</button>
+          <button type="button" class="btn proj-exit-wall proj-wall-btn" id="proj-exit-wall" hidden>Exit Wall Mode</button>
+        </div>
+      </div>
+
+      <div id="proj-deck-grid" class="proj-deck-grid" aria-label="Multi-station classroom rotation QR codes" hidden></div>
+
+      <div class="proj-wall-body">
+        <div class="proj-qr-card" id="proj-single-qr-card">
+          <div id="proj-qr-host" class="proj-qr-host" aria-label="Large scannable classroom station QR code"></div>
+          <p class="proj-qr-caption" id="proj-qr-caption">Point Chromebook or iPad camera here</p>
+        </div>
+
+        <div class="proj-info-col">
+          <div class="proj-timer-card">
+            <div class="proj-timer-row">
+              <strong id="proj-timer-label">Calm Station Timer</strong>
+              <span id="proj-timer-display" class="proj-timer-display">15:00</span>
+            </div>
+            <div class="proj-bar-track" role="progressbar" id="proj-progress" aria-label="Station time remaining" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+              <div class="proj-bar-fill" id="proj-bar-fill"></div>
+            </div>
+            <p id="proj-stretch-banner" class="proj-stretch-banner" hidden>20-20-20 Ergonomic Check: Shake out wrists gently and look 20 feet away for 20 seconds.</p>
+          </div>
+
+          <div class="proj-cues" id="proj-cues" aria-label="Classroom posture and focus reminders">
+            <div class="proj-cue"><strong>1. Feet Flat &amp; Wrists Floating</strong><span>Sit tall with curved fingers on F &amp; J bumps.</span></div>
+            <div class="proj-cue"><strong>2. Eyes on the Screen</strong><span>Feel for the bumps instead of looking down.</span></div>
+            <div class="proj-cue"><strong>3. Accuracy First</strong><span>Calm, steady rhythm builds real speed.</span></div>
+          </div>
+
+          <div id="proj-turnin-banner" class="proj-turnin-banner" hidden>
+            <strong>Wrap-Up &amp; Turn-In Time:</strong> Click <em>Turn-in QR</em> or <em>Turn in (.json)</em> at the top of your screen so your teacher can collect today&#39;s progress!
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+</body>
+</html>

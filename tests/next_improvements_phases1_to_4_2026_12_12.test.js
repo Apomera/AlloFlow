@@ -3,7 +3,7 @@
 // Phase 2: Present Cards interactive tappable phoneme tiles & 'D' Read meaning aloud shortcut
 // Phase 3: School Wi-Fi lazy-loading (Life Skills & Sound Check), opt-in packets-open-sw.js offline launcher, optional vault locks on Class & Results
 // Phase 4: Class Mailbox variant media deduplication, Adventure Choice rationale Cite pills + Developing revision target, & 4-copy mirror parity
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { sliceBetween } from './helpers/anchored_slice.js';
 import { createHash, webcrypto } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -175,7 +175,7 @@ describe('Phase 3 — Lazy-Loading, Opt-In Offline Launcher SW & Optional Passph
     expect(buildSite).toContain("'packets_rti_vault.js'");
   });
 
-  it('scopes packets-open-sw.js strictly to the 8 shell files and exposes an explicit opt-in button on packets-open.html', () => {
+  it('scopes packets-open-sw.js to launcher files and exposes an explicit opt-in button on packets-open.html', async () => {
     const swSrc = read('packets-open-sw.js');
     const version = swSrc.match(/var CACHE_NAME = '(alloflow-packets-open-shell-v\d+)'/);
     expect(version).toBeTruthy();
@@ -202,8 +202,10 @@ describe('Phase 3 — Lazy-Loading, Opt-In Offline Launcher SW & Optional Passph
     expect(registered).toEqual([]);
     const btn = d.getElementById('offline-launcher-btn');
     expect(d.getElementById('offline-launcher-row').hidden).toBe(false);
+    await vi.waitFor(() => expect(btn.disabled).toBe(false));
+    expect(registered).toEqual([]);
     btn.click();
-    expect(registered).toEqual([{ url: 'packets-open-sw.js', opts: { scope: './' } }]);
+    await vi.waitFor(() => expect(registered).toEqual([{ url: 'packets-open-sw.js', opts: { scope: './' } }]));
   });
 
   it('locks and unlocks a Class settings file via packets_rti_vault.js and packets_class_import.js', async () => {

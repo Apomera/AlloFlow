@@ -67,7 +67,13 @@
         "url": "https://spaceplace.nasa.gov/",
         "use": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
       }
-    ]
+    ],
+    "workflowRevision": {
+      "coreResourceIds": [
+        "dn-directions",
+        "dn-visual-1"
+      ]
+    }
   },
   "sourceTopic": "Day and Night, and Patterns in the Sky",
   "history": [
@@ -77,11 +83,17 @@
       "title": "Watch the Sky",
       "timestamp": "2026-09-05T21:10:00.000Z",
       "data": {
-        "body": "**Due:** (your teacher will tell you)\n\nThe sky looks different in the morning than it does at bedtime. This week you find out why — and the answer is not what most people guess.\n\n1. Read **Day Sky, Night Sky** with a grown-up or a partner.\n2. Learn the words in **Sky Words**, then win the **Matching** game and the **Memory** game.\n3. Look at the **What the Sky Does** chart.\n4. Play **True or Not True?** and put each card in the right pile.\n5. Take **Sky Check** — say each answer out loud before you pick it.\n6. Lock the big idea in with **Remember Why the Sky Changes**.\n7. Read **Sky Questions Kids Ask** if you are wondering about something.\n8. Finish with **Investigation: The Shadow Watch** — go outside and find out for yourself.\n\nYour job this week: look up at least once in the morning and once at night, and tell someone one thing you saw. ☀️🌙\n\nPicture panels: Earth turns; Patterns we observe; Sunlight and moonlight; Watch and record. Paper collage pictures are illustrative, not scale drawings or exact maps. Diagram arrows show light paths or turning; they are not solid beams or orbital paths. The Sun stays fixed only in this simplified daily-rotation model, not absolutely still in space. Left-to-right horizon panels represent apparent sky motion as Earth turns. Stars remain in space during daytime; they are usually hidden by bright sky. A Moon picture does not imply it is visible every night. Shadow panels show possible changes, not a guaranteed direction or length. Never look directly at the Sun.",
+        "body": "## Turn from day to night\n\nI can explain why it gets dark. Imagine a ball with one side lit. A dot on the lit side is in daytime.\n\n**Your turn**\n\nChoose a bright spot on Earth in the picture, or draw a dot on the lit side of a circle. Trace or tell how the spot moves as Earth spins. When is it night there?\n\n**Check your thinking**\n\nKeep the light in the same place. Did you turn Earth so your spot faces away from the light? Use a model or a picture. Never look directly at the Sun.\n\nYou can use paper or share your idea in your own way. You can stop here.\n\n## More practice\n\n**Due:** (your teacher will tell you)\n\nThe sky looks different in the morning than it does at bedtime. This week you find out why — and the answer is not what most people guess.\n\n1. Read **Day Sky, Night Sky** on your own, with a partner or with read-aloud.\n2. Learn the words in **Sky Words**. For extra practice, try **Matching** or **Memory**. On paper, sketch or explain one term in your own words.\n3. Look at the **What the Sky Does** chart.\n4. Play **True or Not True?** and put each card in the right pile.\n5. Take **Sky Check** — point to, draw or say your idea before you choose.\n6. Review the main idea with **Remember Why the Sky Changes**.\n7. Read **Sky Questions Kids Ask** if you are wondering about something.\n8. Finish with **Investigation: The Shadow Watch** — use a shadow picture or follow your teacher’s plan.\n\nCompare a morning sky and a night sky in pictures. Share one difference. You can use the sky pictures in class.\n\nPicture panels: Earth turns; Patterns we observe; Sunlight and moonlight; Watch and record. Paper collage pictures are illustrative, not scale drawings or exact maps. Diagram arrows show light paths or turning; they are not solid beams or orbital paths. The Sun stays fixed only in this simplified daily-rotation model, not absolutely still in space. Left-to-right horizon panels represent apparent sky motion as Earth turns. Stars remain in space during daytime; they are usually hidden by bright sky. A Moon picture does not imply it is visible every night. Shadow panels show possible changes, not a guaranteed direction or length. Never look directly at the Sun.",
         "objectives": [
           {
+            "id": "dn-goal-show-learning",
+            "kind": "manual",
+            "label": "I showed how Earth’s spin brings night to one place",
+            "resourceRef": "dn-visual-1"
+          },
+          {
             "id": "dn-goal-matching",
-            "label": "Win the Matching game",
+            "label": "Try every pair in Matching",
             "kind": "game",
             "gameType": "matching",
             "resourceRef": "dn-glossary"
@@ -94,14 +106,8 @@
             "resourceRef": "dn-glossary"
           },
           {
-            "id": "dn-goal-xp",
-            "label": "Earn 15 XP",
-            "kind": "xp",
-            "amount": 15
-          },
-          {
             "id": "dn-goal-look",
-            "label": "I looked at the sky in the morning and at night and told someone",
+            "label": "I shared one difference between a morning sky and a night sky",
             "kind": "manual"
           }
         ],
@@ -917,68 +923,123 @@
         "questions": [
           {
             "type": "mcq",
-            "question": "What makes day turn into night?",
+            "question": "Why does day turn to night?",
             "options": [
-              "The Sun flies away to another sky",
-              "Earth spins, and your side turns away",
-              "Clouds cover the Sun until morning",
-              "The Sun turns off its light at bedtime"
+              "The Sun flies away",
+              "Our spot turns away",
+              "Clouds hide the Sun",
+              "Sunlight switches off"
             ],
-            "correctAnswer": "Earth spins, and your side turns away",
+            "correctAnswer": "Our spot turns away",
             "conceptLabel": "earth spins",
-            "studyKey": "question-c6409ed64f"
+            "studyKey": "question-c6409ed64f",
+            "optionFeedback": [
+              "The Sun still lights another place. What moves on a globe?",
+              "Earth spins. Our part of Earth turns away from the Sun.",
+              "Night comes even when there are no clouds.",
+              "It is daytime somewhere else. Is the Sun still shining there?"
+            ],
+            "transferPrompt": "Imagine a lamp shining on a ball. Turn the ball to make night at a dot.",
+            "transferCriteria": [
+              "I used the ball for Earth.",
+              "I turned the dot out of the light."
+            ]
           },
           {
             "type": "mcq",
-            "question": "The Sun is really a ______.",
+            "question": "What kind of object is the Sun?",
             "options": [
-              "cloud that glows in the daytime",
-              "very big fire we lit long ago",
-              "star that is close to us",
-              "hole in the sky letting light in"
+              "A glowing cloud",
+              "A bright planet",
+              "A nearby star",
+              "A hole in space"
             ],
-            "correctAnswer": "star that is close to us",
+            "correctAnswer": "A nearby star",
             "conceptLabel": "the sun is a star",
-            "studyKey": "question-bafb103b46"
+            "studyKey": "question-bafb103b46",
+            "optionFeedback": [
+              "Clouds can hide the Sun. They drift past it.",
+              "Earth is a planet. What gives Earth its daylight?",
+              "The Sun is the closest star to Earth. Others are much farther away.",
+              "The Sun gives off its own light. It is not a gap for light to pass through."
+            ],
+            "transferPrompt": "Two lights are the same size. Which looks bigger, near or far? How is the Sun like that?",
+            "transferCriteria": [
+              "I picked the light that looks bigger.",
+              "I linked how close the Sun is to how big it looks."
+            ]
           },
           {
             "type": "mcq",
-            "question": "Where are the stars in the middle of the day?",
+            "question": "Why is it hard to see other stars by day?",
             "options": [
-              "Still in the sky, hidden by the bright blue",
-              "Gone away until the sky gets dark again",
-              "Sleeping behind the Moon until night",
-              "Falling down to the ground each morning"
+              "The sky is too bright.",
+              "The stars leave the sky.",
+              "The Moon covers them all.",
+              "The stars fall to Earth."
             ],
-            "correctAnswer": "Still in the sky, hidden by the bright blue",
+            "correctAnswer": "The sky is too bright.",
             "conceptLabel": "stars in daylight",
-            "studyKey": "question-dfc3e4d785"
+            "studyKey": "question-dfc3e4d785",
+            "optionFeedback": [
+              "The bright daytime sky makes faint stars hard to see.",
+              "We see the same patterns again. What changes as night comes?",
+              "The Moon covers a small patch. What about the rest of the sky?",
+              "The stars are far away. Think about what a bright light nearby can hide."
+            ],
+            "transferPrompt": "Would a tiny glow be easier to spot in a bright room or a dark one? Why?",
+            "transferCriteria": [
+              "I kept the tiny glow the same.",
+              "I explained what the light around it did."
+            ]
           },
           {
             "type": "mcq",
-            "question": "Why does the Moon glow?",
+            "question": "What lights up the Moon?",
             "options": [
-              "It is a small hot star of its own",
-              "It burns a fire deep inside itself",
-              "It catches light from the streets below",
-              "Sunlight lands on it and bounces to us"
+              "Light it makes itself",
+              "A fire on the Moon",
+              "Lights from a city",
+              "Light from the Sun"
             ],
-            "correctAnswer": "Sunlight lands on it and bounces to us",
+            "correctAnswer": "Light from the Sun",
             "conceptLabel": "the moon borrows light",
-            "studyKey": "question-c6f748b501"
+            "studyKey": "question-c6f748b501",
+            "optionFeedback": [
+              "Think of a ball in a dark room. What helps you see it?",
+              "The bright part faces the Sun. What shines on that side?",
+              "The Moon shines over places far from city lights, too.",
+              "Sunlight hits the Moon and bounces toward us."
+            ],
+            "transferPrompt": "Imagine a lamp lighting a ball. Trace how the light reaches your eyes.",
+            "transferCriteria": [
+              "I started at the light source.",
+              "I showed light bouncing off the ball to the viewer."
+            ]
           },
           {
             "type": "mcq",
-            "question": "You see a pale white Moon in a blue afternoon sky. What is going on?",
+            "question": "A child sees the Moon after lunch. How can that be?",
             "options": [
-              "Something is wrong; the Moon has lost its way",
-              "That can happen; the Moon is up in the daytime too",
-              "It must be a cloud, because the Moon comes only at night",
-              "The sky is getting ready to turn dark much too early"
+              "The Moon is lost.",
+              "It can be up by day.",
+              "It must be a cloud instead.",
+              "Night has to start right away."
             ],
-            "correctAnswer": "That can happen; the Moon is up in the daytime too",
+            "correctAnswer": "It can be up by day.",
             "conceptLabel": "the moon borrows light",
-            "studyKey": "question-7853b72794"
+            "studyKey": "question-7853b72794",
+            "optionFeedback": [
+              "The Moon follows a path around Earth. Is it always in the same spot?",
+              "The Moon can be above us while the Sun is lighting the sky.",
+              "A pale shape in a blue sky can be the real Moon.",
+              "The Moon can be visible with hours of daylight still to go."
+            ],
+            "transferPrompt": "Show a daytime sky with the Moon. Add a clue that it is day.",
+            "transferCriteria": [
+              "I showed a Moon in a daytime sky.",
+              "I added a clue that it is still light outside."
+            ]
           },
           {
             "type": "shortAnswer",

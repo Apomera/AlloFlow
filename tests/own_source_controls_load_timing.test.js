@@ -292,6 +292,75 @@ describe('source panel own-source controls', () => {
     } finally { root.unmount(); }
   });
 
+  it('requests the parked document library once when writing opens first, without opening Report Writer', async () => {
+    const prior = window.__alloPromoteModule;
+    const promote = vi.fn(name => {
+      if (name === 'OwnSources') window.AlloOwnSources = fakeOwnSources();
+      return true;
+    });
+    window.__alloPromoteModule = promote;
+    let root;
+    try {
+      const ui = await mount(panelProps());
+      root = ui.root;
+      expect(promote.mock.calls.filter(([name]) => name === 'OwnSources')).toHaveLength(1);
+      expect(await waitFor(() => !!ui.container.querySelector('#ownSourcesImport'))).toBe(true);
+      expect(ui.container.textContent).toContain('Rain notes');
+      expect(promote).not.toHaveBeenCalledWith('ReportWriter');
+      ui.flushSync(() => root.render(React.createElement(SourceGenPanel, panelProps({ sourceTopic: 'Clouds' }))));
+      expect(promote.mock.calls.filter(([name]) => name === 'OwnSources')).toHaveLength(1);
+    } finally {
+      root?.unmount();
+      if (prior === undefined) delete window.__alloPromoteModule;
+      else window.__alloPromoteModule = prior;
+    }
+  });
+
+  it('does not request documents while closed, and retries a failed load only on request', async () => {
+    const prior = window.__alloPromoteModule;
+    const registry = window.__alloModuleRegistry;
+    const { createRoot } = require(path.resolve(ROOT, 'desktop/web-app/node_modules/react-dom/client'));
+    const { flushSync } = require(path.resolve(ROOT, 'desktop/web-app/node_modules/react-dom'));
+    const host = document.createElement('div');
+    document.body.appendChild(host);
+    const root = createRoot(host);
+    let requests = 0;
+    try {
+      window.__alloModuleRegistry = {};
+      window.__alloPromoteModule = name => {
+        if (name !== 'OwnSources') return false;
+        requests++;
+        if (requests === 1) window.__alloModuleRegistry.OwnSources = { status: 'failed' };
+        else {
+          window.__alloModuleRegistry.OwnSources = { status: 'loaded' };
+          window.AlloOwnSources = fakeOwnSources({ listSources: async () => [] });
+        }
+        return true;
+      };
+      const render = open => flushSync(() => root.render(React.createElement(SourceGenPanel, panelProps({ showSourceGen: open }))));
+      render(false);
+      expect(requests).toBe(0);
+      render(true);
+      flushSync(() => host.querySelector('[aria-label="Research settings"]').click());
+      expect(requests).toBe(1);
+      expect(await waitFor(() => !!host.querySelector('[role="alert"]'))).toBe(true);
+      const retry = host.querySelector('[role="alert"]').parentElement.querySelector('button');
+      expect(retry.disabled).toBe(false);
+      expect(host.querySelector('#ownSourcesImport')).toBeNull();
+      flushSync(() => retry.click());
+      expect(await waitFor(() => !!host.querySelector('#ownSourcesImport'))).toBe(true);
+      expect(requests).toBe(2);
+      expect(host.querySelector('[role="alert"]')).toBeNull();
+    } finally {
+      root.unmount();
+      host.remove();
+      if (prior === undefined) delete window.__alloPromoteModule;
+      else window.__alloPromoteModule = prior;
+      if (registry === undefined) delete window.__alloModuleRegistry;
+      else window.__alloModuleRegistry = registry;
+    }
+  });
+
   it('shows document import once the own-sources module loads after settings opened', async () => {
     expect(typeof SourceGenPanel).toBe('function');
     const { container, root } = await mount(panelProps()); // module not loaded yet

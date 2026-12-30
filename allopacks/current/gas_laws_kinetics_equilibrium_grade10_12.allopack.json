@@ -44,7 +44,7 @@
       "timestamp": "2026-12-07T04:10:00.000Z",
       "meta": "Grades 10–12 • AP/Honors Chemistry guide • Pairs with AlloFlow Particle Lab 3D",
       "data": {
-        "body": "Goal: Connect particle motion ($PV=nRT$ & KMT) to collision theory, energy barriers, catalysts, dynamic equilibrium ($Q$ vs. $K$), and Le Châtelier shifts—then tune real reactor settings!\n\n1. Read **Gas Laws, Collision Kinetics & Chemical Equilibrium: From Molecular Speed to Reaction Yield**.\n2. Master the 8 core concepts in the **Gases, Kinetics & Equilibrium Glossary** and beat the **Crossword** and **Word Scramble**.\n3. Explore both visual sets—**Gas Laws in a Piston Cylinder & Catalyzed Activation Energy** and **Dynamic Equilibrium Rates & Le Châtelier’s Three Stress Shifts**—and toggle labels to quiz yourself.\n4. Keep the **KMT, Kinetics & Equilibrium Reference Chart** handy, and test Boyle’s Law, Maxwell–Boltzmann speeds, and Arrhenius collisions live inside AlloFlow’s Particle Lab 3D (`https://alloflow.dev/particle-lab3d`)!\n5. Complete **Sort It: Gas Laws & KMT, Collision Kinetics, or Dynamic Equilibrium?**\n6. Take **Check Your Gases, Kinetics & Equilibrium Mastery** and review **Common High School & AP Chemistry Kinetics & Equilibrium Questions**.\n7. Practice AP-style explanations with **Physical Chemistry CER Frames** and **Lock In KMT, Catalysts, Q vs. K, and Le Châtelier!**\n8. Solve a real industrial trade-off in **Engineering Challenge: Optimize the Haber–Bosch Ammonia Reactor!**\n\nYou may show gas-law math, draw energy or rate curves, collect live data in AlloFlow Particle Lab 3D, or record an engineering defense.",
+        "body": "Goal: Connect particle motion ($PV=nRT$ & KMT) to collision theory, energy barriers, catalysts, dynamic equilibrium ($Q$ vs. $K$), and Le Châtelier shifts—then tune real reactor settings!\n\n1. Read **Gas Laws, Collision Kinetics & Chemical Equilibrium: From Molecular Speed to Reaction Yield**.\n2. Review the 8 core concepts in the **Gases, Kinetics & Equilibrium Glossary**. In AlloFlow, practice with the **Crossword** and **Word Scramble**. On paper, sketch or explain one term in your own words.\n3. Explore both visual sets—**Gas Laws in a Piston Cylinder & Catalyzed Activation Energy** and **Dynamic Equilibrium Rates & Le Châtelier’s Three Stress Shifts**—and toggle labels to quiz yourself.\n4. Keep the **KMT, Kinetics & Equilibrium Reference Chart** handy, and test Boyle’s Law, Maxwell–Boltzmann speeds, and Arrhenius collisions live inside AlloFlow’s Particle Lab 3D (`https://alloflow.dev/particle-lab3d`)!\n5. Complete **Sort It: Gas Laws & KMT, Collision Kinetics, or Dynamic Equilibrium?**\n6. Take **Check Your Gases, Kinetics & Equilibrium Mastery** and review **Common High School & AP Chemistry Kinetics & Equilibrium Questions**.\n7. Practice AP-style explanations with **Physical Chemistry CER Frames** and **Lock In KMT, Catalysts, Q vs. K, and Le Châtelier!**\n8. Solve a real industrial trade-off in **Engineering Challenge: Optimize the Haber–Bosch Ammonia Reactor!**\n\nYou may show gas-law math, draw energy or rate curves, collect live data in AlloFlow Particle Lab 3D, or record an engineering defense.",
         "objectives": [
           {
             "id": "gke-goal-crossword",
@@ -55,7 +55,7 @@
           },
           {
             "id": "gke-goal-scramble",
-            "label": "Win the glossary Word Scramble",
+            "label": "Try every word in Word Scramble",
             "kind": "game",
             "gameType": "wordScramble",
             "resourceRef": "gke-glossary"
@@ -63,8 +63,9 @@
           {
             "id": "gke-goal-sort",
             "label": "Complete the Gases, Kinetics & Equilibrium Sort",
-            "kind": "visited",
-            "resourceRef": "gke-sort"
+            "kind": "game",
+            "resourceRef": "gke-sort",
+            "gameType": "conceptSort"
           },
           {
             "id": "gke-goal-quiz",

@@ -321,6 +321,12 @@
       box(29,14,6,11,1,aqua),pad('M31 14Q25 10 33 5Q39 12 34 14Z',gold,ink,1.4),
       line('M16 27L19 29M25 26L27 27M40 28L42 26M47 30L49 29',cream,2)
     ]);
+    picture('cone', mint, [
+      shade(32,55,24), box(8,46,48,7,2,orange),
+      pad('M15 46L28 11Q32 6 36 11L49 46Q32 50 15 46Z', orange),
+      pad('M25 19Q32 21 39 19L42 27Q32 30 22 27Z',white,false),
+      pad('M20 33Q32 36 44 33L47 41Q32 44 17 41Z',white,false)
+    ]);
     picture('kite', sky, [
       line('M33 45C33 60 11 43 12 58',ink,1.6),pad('M33 5L51 19L33 46L15 19Z',gold),
       pad('M33 6L50 19H33Z',red,false), pad('M16 19H33V45Z',blue,false),

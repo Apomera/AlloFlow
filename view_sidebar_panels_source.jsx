@@ -3187,6 +3187,7 @@ function SourceView(props) {
     : checkState === 'changed' ? say('analysis.recheck_reason', 'The source text changed. Run the analysis again to check its concepts, accuracy and reading demands.')
     : checkState === 'unavailable' ? say('source_view.check_unavailable', 'The source check needs AI, which isn’t set up here.')
     : say('source_view.check_none', 'Not checked yet.');
+  const TextChangeReview = typeof window !== 'undefined' && window.AlloModules?.TextChangeReview;
   const reviewTitle = replacement && replacement.reason === 'refine' ? say('source_view.review_refine_title', 'A suggested rewrite is ready') : say('sidebar.source_review_title', 'A new passage is ready');
   const reviewBody = !replacement ? '' : replacement.reason === 'refine' && replacement.previous !== text
     ? say('source_view.review_refine_changed', 'This rewrite is based on an earlier draft. Using it will replace your latest edits.')
@@ -3365,7 +3366,10 @@ function SourceView(props) {
         <section data-source-replacement-review aria-labelledby="source-replacement-review-title" className="rounded-xl border-2 border-amber-400 bg-amber-50 p-4 text-sm text-amber-950">
           <h3 id="source-replacement-review-title" className="font-bold">{reviewTitle}</h3>
           <p role="status" className="mt-1">{reviewBody}</p>
-          <div className="mt-2 max-h-64 overflow-y-auto whitespace-pre-wrap rounded border border-amber-200 bg-white p-3 text-slate-800" data-source-review-text>{replacement.text}</div>
+          {/* Compare the live draft that Use passage will replace and Undo will restore. */}
+          {typeof TextChangeReview === 'function' && typeof replacement.text === 'string'
+            ? <TextChangeReview t={t} rows={[{ id: 'source', label: say('source_view.title', 'Your source'), before: text, after: replacement.text }]} />
+            : <div className="mt-2 max-h-64 overflow-y-auto whitespace-pre-wrap rounded border border-amber-200 bg-white p-3 text-slate-800" data-source-review-text>{replacement.text}</div>}
           <div className="mt-2 flex flex-wrap gap-2">
             <button type="button" data-source-review-keep onClick={keepText} className="min-h-11 rounded-md border border-slate-400 bg-white px-3 font-bold text-slate-800 hover:bg-slate-50">{say('sidebar.source_change_cancel', 'Keep my source')}</button>
             <button type="button" data-source-review-replace onClick={usePassage} className="min-h-11 rounded-md bg-amber-800 px-3 font-bold text-white hover:bg-amber-900">{replacement.reason === 'refine' ? say('source_view.review_use_rewrite', 'Use this rewrite') : say('sidebar.source_review_replace', 'Replace with the new passage')}</button>
@@ -3665,7 +3669,8 @@ function SourceInputPanel(props) {
           showSourceGen, sourceCustomInstructions, sourceLength, sourceLevel, sourceTone,
           sourceTopic, sourceVocabulary, standardInputValue, standardMode, studentInterests: props.studentInterests, suggestedStandards,
           t, targetStandards, useOwnSources, setUseOwnSources, selectedOwnSourceIds, setSelectedOwnSourceIds, documentsOnly, setDocumentsOnly, generationStep, inputText,
-          reviewNewDraft: sourceReplacement?.status === 'change-pending' && sourceReplacement.previous === inputText && typeof setSourceReplacement === 'function',
+          sourceReplacement,
+          reviewNewDraft: !!String(inputText || '').trim() && typeof setSourceReplacement === 'function',
           setUniversalGrade: props.setUniversalGrade
                 })}
                 {sourceStatus === 'empty' ? (
@@ -7481,6 +7486,10 @@ function EmptyWorkspaceView({
   setShowSourceGen, BookOpen, Search, history, setIsHistoryPulsing, History,
 }) {
   const copy = (key, fallback) => { const value = t(key); return value && value !== key ? value : fallback; };
+  const editSource = () => {
+    setExpandedTools(prev => prev.includes('source-input') ? prev : ['source-input', ...prev]);
+    openSourceView({ focus: true });
+  };
   return (
     <div data-help-key="empty_workspace_view" className="mx-auto flex min-h-full w-full max-w-3xl flex-col items-center justify-center px-5 py-10 text-center text-slate-700 sm:px-8">
       <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl border border-indigo-100 bg-indigo-50 text-indigo-700 shadow-sm">
@@ -7531,24 +7540,17 @@ function EmptyWorkspaceView({
         <div className="mt-8 w-full max-w-2xl">
           {isWide && sidebarHasPaste ? (
             history.length === 0 && (
-              <section data-empty-lesson-sample aria-labelledby="empty-lesson-sample-title"
-                className="mx-auto max-w-xl rounded-2xl border border-indigo-200 bg-white p-5 text-start shadow-sm">
-                <p className="m-0 text-xs font-bold uppercase tracking-wider text-indigo-700">{copy('input.example_label', 'Example lesson')}</p>
-                <h3 id="empty-lesson-sample-title" className="mt-1 text-lg font-black text-slate-900">{copy('input.example_title', 'How plants make food')}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-700">{copy('input.example_reading', 'Plants use energy from sunlight to turn water and carbon dioxide into sugar. This process is called photosynthesis.')}</p>
-                <details className="mt-3 border-t border-slate-200 pt-2 text-sm">
-                  <summary className="min-h-11 cursor-pointer rounded-lg py-3 font-bold text-indigo-800 focus-visible:ring-2 focus-visible:ring-indigo-500">
-                    {copy('input.example_question', 'Where does a plant get the energy to make sugar?')}
-                  </summary>
-                  <p className="mb-1 rounded-lg bg-indigo-50 px-3 py-2 leading-relaxed text-indigo-950">{copy('input.example_answer', 'From sunlight. The leaves capture light energy and use it to make sugar.')}</p>
-                </details>
-              </section>
+              <button type="button" data-help-key="empty_workspace_paste_text" onClick={editSource}
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2 text-sm font-bold text-indigo-700 hover:bg-indigo-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2">
+                {copy('sidebar.needs_source_add', 'Add source material')}
+                <ArrowRight size={16} aria-hidden="true" className="shrink-0 rtl:rotate-180" />
+              </button>
             )
           ) : (
             <button
               type="button"
               data-help-key="empty_workspace_paste_text"
-              onClick={() => { setExpandedTools(prev => prev.includes('source-input') ? prev : ['source-input', ...prev]); openSourceView({ focus: true }); }}
+              onClick={editSource}
               className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-indigo-600 px-6 py-3 text-sm font-bold text-white shadow-md shadow-indigo-600/20 transition-colors motion-reduce:transition-none hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
             >
               <FileText size={18} aria-hidden="true" />

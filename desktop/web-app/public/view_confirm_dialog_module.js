@@ -413,7 +413,7 @@ function ConfirmDialog({ confirmDialog: rawConfirmDialog, setConfirmDialog, t })
       ), /* @__PURE__ */ React.createElement("h2", { id: "alloflow-confirm-title", className: "text-lg font-bold text-slate-800 leading-snug" }, dialogConfig.title || tx("common.confirm") || "Confirm"))),
       /* @__PURE__ */ React.createElement("p", { id: "alloflow-confirm-message", className: "text-sm text-slate-700 leading-relaxed mb-3 whitespace-pre-wrap" }, dialogConfig.message),
       dialogConfig.detail ? /* @__PURE__ */ React.createElement("p", { id: "alloflow-confirm-detail", className: "bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-700 leading-relaxed mb-5 whitespace-pre-wrap" }, dialogConfig.detail) : /* @__PURE__ */ React.createElement("div", { className: "mb-5" }),
-      /* @__PURE__ */ React.createElement("div", { "data-confirm-actions": "true", onKeyDown: handleConfirmActionsKeyDown, className: "flex flex-col sm:flex-row gap-3 justify-end" }, /* @__PURE__ */ React.createElement(
+      /* @__PURE__ */ React.createElement("div", { "data-confirm-actions": "true", onKeyDown: handleConfirmActionsKeyDown, className: "flex flex-col sm:flex-row sm:flex-wrap gap-3 justify-end" }, /* @__PURE__ */ React.createElement(
         "button",
         {
           ref: cancelBtnRef,
@@ -422,7 +422,23 @@ function ConfirmDialog({ confirmDialog: rawConfirmDialog, setConfirmDialog, t })
           className: "min-h-11 px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-slate-600"
         },
         dialogConfig.cancelText || tx("common.cancel") || "Cancel"
-      ), /* @__PURE__ */ React.createElement(
+      ), dialogConfig.submitText && typeof dialogConfig.onSubmit === "function" ? /* @__PURE__ */ React.createElement(
+        "button",
+        {
+          type: "button",
+          onClick: () => {
+            if (settledRef.current) return;
+            settledRef.current = true;
+            try {
+              dialogConfigRef.current.onSubmit();
+            } finally {
+              setConfirmDialogRef.current?.(null);
+            }
+          },
+          className: "min-h-11 px-5 py-2.5 border border-slate-300 text-slate-700 font-semibold rounded-xl hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600"
+        },
+        dialogConfig.submitText
+      ) : null, /* @__PURE__ */ React.createElement(
         "button",
         {
           type: "button",

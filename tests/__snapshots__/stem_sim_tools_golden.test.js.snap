@@ -340,13 +340,13 @@ exports[`science-sim + studio render goldens > renders + pins a digest for semic
 
 exports[`science-sim + studio render goldens > renders + pins a digest for spaceExplorer [ssr] 1`] = `
 {
-  "buttons": 10,
+  "buttons": 6,
   "canvases": 0,
   "inputs": 0,
-  "lengthBucket": 113,
-  "paths": 0,
-  "selects": 0,
-  "sha": "9bb4bb1dd55d281a",
+  "lengthBucket": 116,
+  "paths": 12,
+  "selects": 3,
+  "sha": "23c82f2c10faa04e",
   "svgs": 2,
 }
 `;
@@ -405,14 +405,14 @@ exports[`science-sim + studio render goldens > renders + pins a digest for water
 
 exports[`science-sim + studio render goldens > renders + pins a digest for wave [mount] 1`] = `
 {
-  "buttons": 62,
+  "buttons": 64,
   "canvases": 1,
   "inputs": 8,
-  "lengthBucket": 217,
-  "paths": 3,
-  "selects": 0,
-  "sha": "d183c6366e9d2b6e",
-  "svgs": 2,
+  "lengthBucket": 222,
+  "paths": 4,
+  "selects": 2,
+  "sha": "08c8154379f655b7",
+  "svgs": 3,
 }
 `;
 

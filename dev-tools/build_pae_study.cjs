@@ -9,7 +9,7 @@ const { createHash } = require('node:crypto');
 const { writeGeneratedFile } = require('./write_generated_file.cjs');
 
 const root = path.resolve(__dirname, '..');
-const page = path.join(root, 'pae-study.html');
+const { buildBridge } = require('./pae-study/bridge/build.cjs');
 const source = name => fs.readFileSync(path.join(__dirname, 'pae-study', name), 'utf8').replace(/\r\n/g, '\n');
 const digest = (data, encoding = 'hex') => createHash('sha256').update(data).digest(encoding);
 
@@ -261,7 +261,6 @@ function validateDigLit(diglit) {
   for (const mod of diglit.modules) {
     if (!mod.id || ids.has(mod.id) || !mod.title || !mod.summary ||
         !mod.northstarStandard || !mod.certificateTitle ||
-        !Number.isFinite(Number(mod.tvmHours)) || Number(mod.tvmHours) <= 0 ||
         !Array.isArray(mod.checklist) || mod.checklist.length < 4 || mod.checklist.length > 5 ||
         !Array.isArray(mod.tasks) || mod.tasks.length !== 5) {
       throw Error('Invalid Digital Literacy module ' + String(mod.id));
@@ -431,10 +430,8 @@ function validateDiagnosticAndTvm(dt) {
   if (!Array.isArray(diag.strands) || diag.strands.length !== 5 ||
       !Array.isArray(diag.formA) || diag.formA.length !== 15 ||
       !Array.isArray(diag.formB) || diag.formB.length !== 15 ||
-      !Array.isArray(diag.eflScale?.rawScoreTable) || diag.eflScale.rawScoreTable.length !== 16 ||
-      !Array.isArray(diag.eflScale?.eflBands) || diag.eflScale.eflBands.length !== 6 ||
       !diag.studyPlanMap) {
-    throw Error('Expected 5 strands, 15 Form A, 15 Form B, 16-row rawScoreTable, 6 EFL bands, and studyPlanMap.');
+    throw Error('Expected 5 strands, 15 Form A, 15 Form B, and a practice plan.');
   }
   const strandIds = new Set(diag.strands.map(s => s.id));
   for (const sid of strandIds) {
@@ -454,18 +451,15 @@ function validateDiagnosticAndTvm(dt) {
     }
   }
   if (!Array.isArray(dt.tvmCatalog.units) || dt.tvmCatalog.units.length !== 26) {
-    throw Error('Expected 26 Maine DOE WIOA TVM units in diagnostic_and_tvm.json.');
+    throw Error('Expected 26 review units in diagnostic_and_tvm.json.');
   }
   const unitMap = new Map();
-  const starsCodes = new Set();
   for (const u of dt.tvmCatalog.units) {
     if (!u.unitId || unitMap.has(u.unitId) || !u.title || !u.category || !u.tabTarget || !u.sectionTarget ||
-        !Number.isFinite(Number(u.tvmProxyHours)) || Number(u.tvmProxyHours) <= 0 ||
-        u.masteryThresholdPct !== 80 || !u.maineStarsCode || starsCodes.has(u.maineStarsCode)) {
-      throw Error('Invalid TVM unit ' + String(u && u.unitId));
+        !u.verificationEvidence) {
+      throw Error('Invalid review unit ' + String(u && u.unitId));
     }
     unitMap.set(u.unitId, u);
-    starsCodes.add(u.maineStarsCode);
   }
   if (dt.cohortPlaylists.length !== 6) {
     throw Error('Expected 6 Instructor Cohort Playlists in diagnostic_and_tvm.json.');
@@ -474,17 +468,11 @@ function validateDiagnosticAndTvm(dt) {
   const shareCodes = new Set();
   for (const pl of dt.cohortPlaylists) {
     if (!pl.id || plIds.has(pl.id) || !pl.title || !pl.shareCode || shareCodes.has(pl.shareCode) ||
-        !Array.isArray(pl.unitIds) || !pl.unitIds.length || !Number.isFinite(Number(pl.weeklyHours))) {
+        !Array.isArray(pl.unitIds) || !pl.unitIds.length || new Set(pl.unitIds).size !== pl.unitIds.length) {
       throw Error('Invalid cohort playlist ' + String(pl && pl.id));
     }
-    let hrs = 0;
     for (const uid of pl.unitIds) {
-      const u = unitMap.get(uid);
-      if (!u) throw Error('Playlist ' + pl.id + ' references unknown TVM unit ' + uid);
-      hrs += Number(u.tvmProxyHours);
-    }
-    if (Math.abs(hrs - Number(pl.weeklyHours)) > 0.01) {
-      throw Error('Playlist ' + pl.id + ' weeklyHours mismatch: ' + hrs + ' vs ' + pl.weeklyHours);
+      if (!unitMap.has(uid)) throw Error('Playlist ' + pl.id + ' references unknown review unit ' + uid);
     }
     plIds.add(pl.id);
     shareCodes.add(pl.shareCode);
@@ -640,6 +628,14 @@ function buildPaeStudy() {
   const esol = validateEsol(JSON.parse(source('esol_workforce.json')));
   const diglit = validateDigLit(JSON.parse(source('digital_literacy.json')));
   const i18n = validateI18n(JSON.parse(source('ui_i18n.json')));
+  for (const code of i18n.order) {
+    const texts = JSON.parse(source('bridge/' + code + '.json'));
+    Object.assign(i18n.languages[code].strings, {
+      returnGuided: texts.guide, clearAll: texts.clearAll, oldVersion: texts.oldVersion, missing: texts.missing,
+      offlineHomeSaveBtn: texts.download + ' · ' + texts.library,
+      offlineHomeHint: texts.audioPack, offlineHomeReady: texts.ready
+    });
+  }
   const casasDocs = validateCasasDocs(JSON.parse(source('casas_authentic_docs.json')));
   const uscisPrep = validateUscisPrep(JSON.parse(source('uscis_english_n400.json')));
   const nmrc = validateNmrc(JSON.parse(source('nmrc_interview.json')));
@@ -654,31 +650,41 @@ function buildPaeStudy() {
   const casasPractice = validateCasasPractice(JSON.parse(source('casas_steps_goals_practice.json')));
   const hisetWorkforceTools = validateHisetWorkforceTools(JSON.parse(source('hiset_workforce_tools.json')));
   const guidedPaths = validateGuidedPaths(JSON.parse(source('guided_learning_paths.json')));
-  const script = source('study_v4_addons.js') + '\n\n' + source('study_v4_guided_paths.js') + '\n\n' + source('study.js');
+  // Use the bundled Kazuhiko Arase encoder (MIT), excluding its HTML/image
+  // renderers. The study library draws its own accessible SVG from the matrix.
+  const qr = fs.readFileSync(path.join(root, 'qrcode.js'), 'utf8').replace(/\r\n/g, '\n')
+    .replace(/_this\.createTableTag = [\s\S]*?(?=return _this;)/, '')
+    .replace(/^\s*\/\/.*https?:\/\/.*$/gm, '');
+  const script = [qr, source('bridge/recording.js'), source('study_v4_addons.js'), source('study_v4_guided_paths.js'), source('study.js')].join('\n\n');
   const styles = source('study.css') + '\n\n' + source('study_v4_mobile.css');
   if (/<\/script/i.test(script) || /<\/style/i.test(styles)) throw Error('Unsafe inline closing tag in PAE source.');
-  if (/\beval\s*\(|\bFunction\s*\(|https?:\/\//i.test(script)) {
+  if (/\beval\s*\(|\bFunction\s*\(/.test(script) || /https?:\/\//i.test(script)) {
     throw Error('PAE study.js violated security/offline invariant (no eval, Function, or external URLs).');
   }
-  const data = JSON.stringify({
+  const content = {
     bank, credentials, civics, esol, diglit,
     i18n, casasDocs, uscisPrep, nmrc, hisetWriting,
     esolRoleplays, phrasebook, diglitSandboxes, workforceSpecials,
     prelitPhonics, diagnosticTvm,
     waitlistWelcome, casasPractice, hisetWorkforceTools, guidedPaths,
-  }).replace(/</g, '\\u003c');
-  const html = source('study.html')
+  };
+  const data = JSON.stringify(content).replace(/</g, '\\u003c');
+  const library = source('study.html')
     .replace('__CSS_HASH__', digest(styles, 'base64')).replace('__JS_HASH__', digest(script, 'base64'))
     .replace('__CSS__', () => styles).replace('__DATA__', () => data).replace('__JS__', () => script);
-  if (!html.includes("connect-src 'none'") || !html.includes("worker-src 'self'")) {
+  if (!library.includes("connect-src 'none'") || !library.includes("worker-src 'self'")) {
     throw Error("PAE offline bundle CSP must preserve connect-src 'none' and include worker-src 'self'.");
   }
-  if (/SpeechRecognition|localStorage|sessionStorage|indexedDB|document\.cookie|XMLHttpRequest|WebSocket|sendBeacon|<script[^>]+src=|\bfetch\(/i.test(html)) {
+  if (/SpeechRecognition|localStorage|sessionStorage|indexedDB|document\.cookie|XMLHttpRequest|WebSocket|sendBeacon|<script[^>]+src=|\bfetch\(/i.test(library)) {
     throw Error('PAE offline bundle violated privacy/offline invariant (no browser storage, speech recognition, or external fetch/script).');
   }
+  const { html, worker, prompts } = buildBridge(content, library, digest);
   return {
     html,
     sha256: digest(html),
+    library,
+    librarySha256: digest(library),
+    files: { 'pae-study.html': html, 'pae-library.html': library, 'pae-offline-sw.js': worker, 'pae_bridge_audio/manifest.json': prompts },
     tracks: bank.map(({ id, title, version, sha256 }) => ({ id, title, version, sha256 })),
     credentialTracks: credentials.map(({ id, title, version, sha256 }) => ({ id, title, version, sha256 })),
   };
@@ -687,19 +693,20 @@ function buildPaeStudy() {
 if (require.main === module) {
   const args = process.argv.slice(2);
   if (args.some(arg => arg !== '--check')) throw Error('Usage: node dev-tools/build_pae_study.cjs [--check]');
-  const { html } = buildPaeStudy();
-  if (args.includes('--check')) {
-    for (const folder of ['', 'desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']) {
-      if (fs.existsSync(path.join(root, folder)) && fs.readFileSync(path.join(root, folder, 'pae-study.html'), 'utf8') !== html) {
-        throw Error('PAE dashboard needs a rebuild or mirror in ' + (folder || 'root'));
+  const { files, html, library } = buildPaeStudy();
+  for (const [name, bytes] of Object.entries(files)) {
+    if (args.includes('--check')) {
+      for (const folder of ['', 'desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']) {
+        if (fs.existsSync(path.join(root, folder)) && fs.readFileSync(path.join(root, folder, name), 'utf8') !== bytes) {
+          throw Error(name + ' needs a rebuild or mirror in ' + (folder || 'root'));
+        }
       }
+    } else {
+      writeGeneratedFile(path.join(root, name), bytes);
     }
-  } else {
-    writeGeneratedFile(page, html);
   }
-  console.log('PAE Learning Lab Wave B ' + (args.includes('--check') ? 'verified' : 'built') +
-    ' · 8-Tab Goal Studio · 12 PPS langs · 600 items · Pre-Lit Phonics (26+30+18+12, 86 clips) · 14 Northstar (70 tasks) · 15+15 Diagnostic Pre/Post · 26 TVM Units · 6 Playlists + QR · 237 total studio audio IDs · ' +
-    Buffer.byteLength(html) + ' bytes');
+  console.log('PAE Waitlist Bridge ' + (args.includes('--check') ? 'verified' : 'built') +
+    ' · 16 guided languages · 6 goals · guided ' + Buffer.byteLength(html) + ' bytes · full library ' + Buffer.byteLength(library) + ' bytes');
 }
 
 module.exports = { buildPaeStudy };

@@ -174,6 +174,52 @@ async function expectNoAxeViolations(label) {
 }
 
 describe('Test Prep Hub render flow', () => {
+  it.each(['high-school-ap', 'healthcare-clinical'])('preserves unavailable %s without filtering out a later category and keeps focus on reset', async pinned => {
+    const pin = 'alloflow_test_prep_pinned_audience_v1';
+    localStorage.setItem(pin, pinned);
+    const previous = window.fetch;
+    const manifest = JSON.parse(fs.readFileSync(resolve('test_prep/pack_manifest.json'), 'utf8'));
+    // Keep all three categories while leaving both pinned pathways unavailable.
+    const entries = manifest.entries.filter(entry => /^(?:workplace-|eppp-|praxis-|parapro-|hiset-|accuplacer-)/.test(entry.id));
+    const fixture = { ...manifest, entries };
+    global.fetch = window.fetch = async url => String(url).includes('pack_manifest.json')
+      ? { ok: true, json: async () => fixture } : previous(url);
+    try {
+      await mount();
+      const goals = () => Array.from(host.querySelectorAll('[data-test-prep-audience-pathway]'));
+      const cards = () => Array.from(host.querySelectorAll('[data-test-prep-pack-id]'));
+      expect(host.querySelector('[data-test-prep-active-audience-banner]')).toBeNull();
+      expect(host.querySelector('[data-test-prep-audience-pathway="' + pinned + '"]')).toBeNull();
+      expect(localStorage.getItem(pin)).toBe(pinned);
+      expect(cards().length).toBeGreaterThan(6);
+      const availableIds = cards().map(card => card.dataset.testPrepPackId);
+      expect(availableIds).toContain('workplace-safety-foundations-demo');
+      expect(entries.some(entry => entry.visibility === 'internal' && availableIds.includes(entry.id))).toBe(false);
+      const category = id => host.querySelector('[data-test-prep-catalog-category="' + id + '"]');
+      await act(async () => category('workforce-vocational').click());
+      expect(cards().map(card => card.dataset.testPrepPackId)).toContain('workplace-safety-foundations-demo');
+      expect(host.querySelector('[data-test-prep-workforce-track="healthcare-clinical"]')).toBeNull();
+      expect(host.querySelector('[data-test-prep-workforce-track="all"]').getAttribute('aria-pressed')).toBe('true');
+      await act(async () => category('all').click());
+      expect(cards().length).toBe(availableIds.length);
+      expect(localStorage.getItem(pin)).toBe(pinned);
+      expect(goals().length).toBeGreaterThan(0);
+      for (const button of goals()) {
+        await act(async () => button.click());
+        expect(cards().length).toBeGreaterThan(0);
+        const reset = host.querySelector('[data-test-prep-audience-reset]');
+        await act(async () => { reset.focus(); reset.click(); });
+        expect(document.activeElement).toBe(button);
+        expect(cards().length).toBe(availableIds.length);
+      }
+      await act(async () => goals()[0].click());
+      const chip = host.querySelector('[data-test-prep-active-filter-chip="audience"]');
+      await act(async () => { chip.focus(); chip.click(); });
+      expect(document.activeElement).toBe(category('all'));
+      expect(cards().length).toBe(availableIds.length);
+    } finally { global.fetch = window.fetch = previous; }
+  });
+
   it('keeps an iPhone-style native picker open across host callback rerenders', async () => {
     const firstClose = vi.fn();
     const latestClose = vi.fn();

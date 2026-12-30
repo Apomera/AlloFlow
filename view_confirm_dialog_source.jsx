@@ -17,6 +17,8 @@
  *                        detail?,         (string — small print under message)
  *                        confirmText?,    (string — default "Confirm")
  *                        cancelText?,     (string — default "Cancel")
+ *                        submitText?,     (optional secondary action label)
+ *                        onSubmit?,       (() => void, paired with submitText)
  *                        tone?,           ('danger' | 'warning' | 'info' — default 'warning')
  *                        onCancel?,       (() => void)
  *                      }
@@ -400,7 +402,7 @@ function ConfirmDialog({ confirmDialog: rawConfirmDialog, setConfirmDialog, t })
         {dialogConfig.detail ? (
           <p id="alloflow-confirm-detail" className="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-700 leading-relaxed mb-5 whitespace-pre-wrap">{dialogConfig.detail}</p>
         ) : <div className="mb-5" />}
-        <div data-confirm-actions="true" onKeyDown={handleConfirmActionsKeyDown} className="flex flex-col sm:flex-row gap-3 justify-end">
+        <div data-confirm-actions="true" onKeyDown={handleConfirmActionsKeyDown} className="flex flex-col sm:flex-row sm:flex-wrap gap-3 justify-end">
           <button
             ref={cancelBtnRef}
             type="button"
@@ -409,6 +411,20 @@ function ConfirmDialog({ confirmDialog: rawConfirmDialog, setConfirmDialog, t })
           >
             {dialogConfig.cancelText || tx('common.cancel') || 'Cancel'}
           </button>
+          {dialogConfig.submitText && typeof dialogConfig.onSubmit === 'function' ? (
+            <button
+              type="button"
+              onClick={() => {
+                if (settledRef.current) return;
+                settledRef.current = true;
+                try { dialogConfigRef.current.onSubmit(); }
+                finally { setConfirmDialogRef.current?.(null); }
+              }}
+              className="min-h-11 px-5 py-2.5 border border-slate-300 text-slate-700 font-semibold rounded-xl hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600"
+            >
+              {dialogConfig.submitText}
+            </button>
+          ) : null}
           <button
             type="button"
             onClick={handleConfirm}

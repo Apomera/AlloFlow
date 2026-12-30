@@ -331,8 +331,12 @@ describe('MMC Audio Review — _headers, PPS district bundler nested audio suppo
 
     expect(launchHtml).toContain('624 studio MP3s (all 6 langs incl. Somali)');
     expect(launchJs).toContain('624 studio MP3s (all 6 langs incl. Somali)');
-    expect(launchHtml).toContain('12-lang Gemini TTS');
-    expect(launchJs).toContain('12-lang Gemini TTS');
+    expect(launchHtml).toContain('16 languages &middot; Guided learning');
+    expect(launchJs).toContain('16 languages \\u00b7 Guided learning');
+    for (const page of [launchHtml, launchJs]) {
+      expect(page).toContain('Waitlist Bridge');
+      expect(page).toContain('Start a guided lesson with pictures and sound.');
+    }
 
     const mirroredRelPaths = [
       'pps-launch.html',

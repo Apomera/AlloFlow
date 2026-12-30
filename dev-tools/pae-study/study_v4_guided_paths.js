@@ -26,7 +26,7 @@
     completeLesson: 'Complete Lesson',
     lessonComplete: 'Lesson Complete!',
     browseAllTabs: 'Browse All 8 Studio Tabs',
-    printProgressSlip: 'Print My Progress & TVM Slip',
+    printProgressSlip: 'Print my record',
     openFullActivity: 'Open Full Activity',
     dayLabel: 'Day {n}',
     statusCompleted: 'Completed',
@@ -35,8 +35,9 @@
     listenEnglish: 'Listen (English)',
     listenNative: 'Listen ({lang})',
     minutesShort: '~{min} min',
-    tvmUnitLabel: 'Maine DOE TVM Unit',
-    intakeSignOff: 'Bring this progress slip to Portland Adult Education intake at 14 Locust St, Portland, ME 04101.',
+    tvmUnitLabel: 'Practice topics',
+    intakeSignOff: 'For help, visit the Learning Lab in Room 2 at 14 Locust St. Share only if you choose.',
+    practiceOnly: 'This personal practice record does not grant attendance or academic credit.',
     paths: {
       'newcomer-starter': {
         title: 'Newcomer & Waitlist Starter',
@@ -313,7 +314,7 @@
     return speak();
   }
 
-  // ==================== PRINTABLE 1-PAGE PROGRESS & TVM SLIP EXPORTER ====================
+  // Printable record for the selected path. A lesson may cover just part of an assignment.
 
   function buildGuidedProgressSlipHtml(state, pathsData, langCode, paeData) {
     const st = (state && typeof state === 'object') ? state : {};
@@ -343,37 +344,11 @@
       }
     }
 
-    const completedRows = [];
-    const uniqueTvmIds = new Set();
-    for (const pathObj of paths) {
-      const pCopy = resolvePathCopy(pathObj, info);
-      const lessons = Array.isArray(pathObj.lessons) ? pathObj.lessons : [];
-      for (const lesson of lessons) {
-        if (completedSet.has(String(lesson.id))) {
-          const tvmId = String(lesson.tvmUnitId || '');
-          if (tvmId) uniqueTvmIds.add(tvmId);
-          const tvmMeta = tvmId ? idx.tvmUnits.get(tvmId) : null;
-          completedRows.push({
-            pathTitle: pCopy.title,
-            dayLabel: fmt(s.dayLabel, { n: lesson.day }),
-            title: stripDayPrefix(lesson.title),
-            focus: String(lesson.focus || ''),
-            tvmUnitId: tvmId,
-            tvmHours: tvmMeta && tvmMeta.tvmProxyHours ? (tvmMeta.tvmProxyHours + ' hrs') : '',
-          });
-        }
-      }
-    }
-
-    if (Array.isArray(st.completedTvmUnitIds)) {
-      for (const tvmId of st.completedTvmUnitIds) {
-        if (tvmId) uniqueTvmIds.add(String(tvmId));
-      }
-    }
-
     const activeLessons = Array.isArray(activePath.lessons) ? activePath.lessons : [];
-    const activeCompletedCount = activeLessons.filter(l => completedSet.has(String(l.id))).length;
-    const totalLessonsInPath = activeLessons.length || 12;
+    const completedRows = activeLessons.filter(l => completedSet.has(String(l.id)));
+    const activeCompletedCount = completedRows.length;
+    const totalLessonsInPath = activeLessons.length;
+    const topics = new Set(completedRows.map(l => idx.tvmUnits.get(l.tvmUnitId)?.category).filter(Boolean));
 
     const openStyle = '<' + 'style>';
     const closeStyle = '<' + '/style>';
@@ -395,51 +370,20 @@
       'table{width:100%;border-collapse:collapse;font-size:8.5pt;margin-bottom:8px}',
       'th,td{border:1px solid #9bb7b5;padding:4px 6px;text-align:start;vertical-align:top}',
       'th{background:#e9f6f2;color:#162f39;font-weight:700}',
-      '.mono{font-family:ui-monospace,Consolas,monospace;font-size:8pt}',
-      '.tvm-chips{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 9px;padding:0;list-style:none}',
-      '.tvm-chips li{padding:2px 7px;border:1px solid #005f59;border-radius:5px;background:#f4faf8;font-family:ui-monospace,Consolas,monospace;font-size:8pt;color:#162f39}',
       '.signoff{padding:8px 10px;border-radius:7px;background:#fffbeb;border:1.5px solid #d69e2e;margin-bottom:7px}',
       '.signoff p{margin:0 0 5px;font-size:8.8pt;color:#162f39}',
-      '.sign-lines{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:7px;font-size:8.2pt;color:#415b63}',
-      '.sign-line{border-top:1px solid #6b3800;padding-top:3px}',
       '.foot{font-size:7.6pt;color:#415b63;display:grid;gap:2px}',
       '.foot p{margin:0}',
       '@media print{body{padding:0}.slip{border-width:1.5px;max-width:none}}',
     ].join('');
 
-    let rowsHtml = '';
-    if (completedRows.length > 0) {
-      rowsHtml = completedRows.slice(0, 12).map(row => (
-        '<tr>' +
-        '<td>' + escHtml(row.dayLabel) + '</td>' +
-        '<td>' + escHtml(row.title) + '</td>' +
-        '<td>' + escHtml(row.pathTitle) + '</td>' +
-        '<td class="mono">' + escHtml(row.tvmUnitId || '—') + (row.tvmHours ? (' (' + escHtml(row.tvmHours) + ')') : '') + '</td>' +
-        '</tr>'
-      )).join('');
-    } else {
-      rowsHtml = activeLessons.slice(0, 12).map(lesson => (
-        '<tr>' +
-        '<td>[ ] ' + escHtml(fmt(s.dayLabel, { n: lesson.day })) + '</td>' +
-        '<td>' + escHtml(stripDayPrefix(lesson.title)) + '</td>' +
-        '<td>' + escHtml(lesson.focus || activeCopy.title) + '</td>' +
-        '<td class="mono">' + escHtml(lesson.tvmUnitId || '—') + '</td>' +
-        '</tr>'
-      )).join('');
-    }
-
-    const tvmList = Array.from(uniqueTvmIds);
-    const tvmHtml = tvmList.length > 0
-      ? '<ul class="tvm-chips">' + tvmList.map(id => {
-        const meta = idx.tvmUnits.get(id);
-        const label = meta && meta.maineStarsCode ? (id + ' · ' + meta.maineStarsCode) : id;
-        return '<li>' + escHtml(label) + '</li>';
-      }).join('') + '</ul>'
-      : '<p class="sub">' + escHtml(
-        activeLessons[0] && activeLessons[0].tvmUnitId
-          ? activeLessons[0].tvmUnitId
-          : 'tvm-prelit-phonics'
-      ) + '</p>';
+    const rowsHtml = (completedRows.length ? completedRows : activeLessons).map(lesson => (
+      '<tr>' +
+      '<td>' + (completedRows.length ? '✓ ' : '[ ] ') + escHtml(fmt(s.dayLabel, { n: lesson.day })) + '</td>' +
+      '<td lang="en" dir="ltr">' + escHtml(stripDayPrefix(lesson.title)) + '</td>' +
+      '<td lang="en" dir="ltr">' + escHtml(idx.tvmUnits.get(lesson.tvmUnitId)?.category || lesson.focus || '') + '</td>' +
+      '</tr>'
+    )).join('');
 
     const translationNoteHtml = (info.code !== 'en' && info.honestTranslationNote)
       ? '<p>' + escHtml(info.honestTranslationNote) + '</p>'
@@ -469,28 +413,20 @@
       '  <section class="summary-grid" aria-label="Progress summary">\n' +
       '    <div class="stat"><span class="stat-k">' + escHtml(s.sectionTitle) + '</span><span class="stat-v">' + escHtml(activeCopy.title) + '</span></div>\n' +
       '    <div class="stat"><span class="stat-k">' + escHtml(s.statusCompleted) + '</span><span class="stat-v">' + escHtml(String(activeCompletedCount) + ' / ' + String(totalLessonsInPath)) + '</span></div>\n' +
-      '    <div class="stat"><span class="stat-k">' + escHtml(s.tvmUnitLabel) + '</span><span class="stat-v">' + escHtml(String(tvmList.length)) + '</span></div>\n' +
+      '    <div class="stat"><span class="stat-k">' + escHtml(s.tvmUnitLabel) + '</span><span class="stat-v">' + escHtml(String(topics.size)) + '</span></div>\n' +
       '  </section>\n' +
-      '  <section aria-label="Lessons and Maine DOE TVM Units">\n' +
+      '  <section aria-label="Practice lessons">\n' +
       '    <h2>' + escHtml(completedRows.length > 0 ? s.statusCompleted : activeCopy.title) + '</h2>\n' +
       '    <table>\n' +
-      '      <thead><tr><th>Day</th><th>Lesson</th><th>Path / Focus</th><th>' + escHtml(s.tvmUnitLabel) + '</th></tr></thead>\n' +
+      '      <thead><tr><th lang="en">Day</th><th lang="en">Lesson</th><th>' + escHtml(s.tvmUnitLabel) + '</th></tr></thead>\n' +
       '      <tbody>' + rowsHtml + '</tbody>\n' +
       '    </table>\n' +
-      '    <h2>' + escHtml(s.tvmUnitLabel) + '</h2>\n' +
-      '    ' + tvmHtml + '\n' +
       '  </section>\n' +
-      '  <section class="signoff" aria-label="PAE Intake Sign-Off">\n' +
+      '  <section class="signoff" aria-label="Personal practice">\n' +
+      '    <p>' + escHtml(s.practiceOnly) + '</p>\n' +
       '    <p>' + escHtml(s.intakeSignOff) + '</p>\n' +
-      '    <p class="mono">' + escHtml(info.intakeAddress) + '</p>\n' +
-      '    <div class="sign-lines">\n' +
-      '      <div class="sign-line">Learner Lab Code (no full name required)</div>\n' +
-      '      <div class="sign-line">Date</div>\n' +
-      '      <div class="sign-line">PAE Intake / Coach Sign-Off · 14 Locust St</div>\n' +
-      '    </div>\n' +
       '  </section>\n' +
-      '  <footer class="foot">\n' +
-      '    <p>Zero login required. Session progress stays in browser tab memory only until printed or cleared.</p>\n' +
+      '  <footer class="foot" lang="en" dir="ltr">\n' +
       '    ' + translationNoteHtml + '\n' +
       '  </footer>\n' +
       '</main>\n' +
@@ -544,6 +480,25 @@
       }
     }
     initPathPointers();
+
+    // Restore only identifiers present in this curriculum. A shared-device reset starts fresh.
+    const saved = cfg.savedProgress;
+    if (saved && typeof saved === 'object') {
+      const completed = new Set(Array.isArray(saved.completedLessonIds) ? saved.completedLessonIds : []);
+      if (paths.some(p => p.id === saved.activePathId)) activePathId = saved.activePathId;
+      for (const p of paths) {
+        const index = saved.lessonIndexByPath?.[p.id];
+        if (Number.isInteger(index) && p.lessons[index]) lessonIndexByPath[p.id] = index;
+        for (const lesson of p.lessons) {
+          if (!completed.has(lesson.id)) continue;
+          completedByPath[p.id].add(lesson.id);
+          if (lesson.tvmUnitId) completedTvmUnits.add(lesson.tvmUnitId);
+        }
+      }
+      if (Number.isInteger(saved.activeStepIndex) && getActiveLesson()?.steps?.[saved.activeStepIndex]) {
+        activeStepIndex = saved.activeStepIndex;
+      }
+    }
 
     function getActivePath() {
       return paths.find(p => p.id === activePathId) || paths[0] || null;
@@ -1390,7 +1345,7 @@
         const metaBar = mk(doc, 'div', null, 'pae-gp-runner-meta');
         metaBar.append(
           mk(doc, 'span', activeLesson.focus, 'pae-gp-focus-text'),
-          mk(doc, 'span', s.tvmUnitLabel + ': ' + activeLesson.tvmUnitId, 'pae-gp-tvm-pill')
+          mk(doc, 'span', dataIdx.tvmUnits.get(activeLesson.tvmUnitId)?.category || activePath.title, 'pae-gp-tvm-pill')
         );
 
         // Mini 4-step indicator bar

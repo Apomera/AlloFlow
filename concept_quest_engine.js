@@ -187,9 +187,16 @@
   function isAnswerKeyDisputed(question) {
     if (!question || typeof question !== 'object' || !['mcq', 'multiple-choice', 'multiple-choice-question', 'single-select', 'true-false', 'tf'].includes(_safeStr(question.itemType || question.type || 'mcq').toLowerCase().replace(/_/g, '-'))) return false;
     var review = question.keyCheck;
-    var key = question.correctAnswer != null ? _safeStr(question.correctAnswer) : Number.isInteger(question.correctIndex) && Array.isArray(question.options) ? _safeStr(question.options[question.correctIndex]) : '';
     if (review && typeof review === 'object') {
-      if (review.checkedKey != null && _safeStr(review.checkedKey) !== key) return false;
+      if (review.checkedKey != null) {
+        // Imported answers can store a choice number while the check refers
+        // to the words printed on that choice. Older checks used the raw key.
+        var checked = _safeStr(review.checkedKey);
+        var index = storedAnswerIndex(question);
+        var option = index >= 0 ? (question.options || question.choices)[index] : null;
+        var key = _safeStr(option && typeof option === 'object' ? option.text || option.label : option);
+        if (checked !== _safeStr(question.correctAnswer) && (index < 0 || checked !== key)) return false;
+      }
       if (['confirmed', 'disputed', 'unclear', 'stale'].indexOf(review.status) >= 0) return review.status === 'disputed';
     }
     var fc = _safeStr(question.factCheck);
@@ -201,6 +208,10 @@
     if (isAnswerKeyDisputed(question)) return -1;
     var type = _safeStr(question.itemType || question.type || 'mcq').toLowerCase().replace(/_/g, '-');
     if (['mcq', 'multiple-choice', 'multiple-choice-question', 'single-select'].indexOf(type) < 0) return -1;
+    return storedAnswerIndex(question);
+  }
+
+  function storedAnswerIndex(question) {
     var options = question.options || question.choices;
     if (!Array.isArray(options) || options.length < 2 || options.length > 6) return -1;
     var text = function(value) { return _safeStr(value && typeof value === 'object' ? value.text || value.label || '' : value).normalize('NFC').trim().toLowerCase(); };
@@ -212,7 +223,7 @@
       var matched = options.findIndex(function(option) { return text(option) === text(answer); });
       if (matched >= 0) return matched;
       if (/^[A-F]$/i.test(answer.trim())) { var letter = answer.trim().toUpperCase().charCodeAt(0) - 65; return letter < options.length ? letter : -1; }
-      if (/^[0-5]$/.test(answer.trim())) { var number = Number(answer.trim()); return number < options.length ? number : -1; }
+      if (/^\d+$/.test(answer.trim())) { var number = Number(answer.trim()); return number < options.length ? number : -1; }
     }
     return -1;
   }
@@ -454,7 +465,7 @@
       prompt: questionText(question.question || question.prompt || question.text, textFromStrings(strings, 'question_default'), 500),
       options: options,
       correctIndex: correctIndex,
-      explanation: stripKeyMarker(questionText(question.explanation || question.feedback || question.rationale, textFromStrings(strings, 'explanation_default'), 500)) || textFromStrings(strings, 'explanation_default')
+      explanation: stripKeyMarker(questionText(question.explanation || question.feedback || question.rationale || question.answerExplanation, textFromStrings(strings, 'explanation_default'), 500)) || textFromStrings(strings, 'explanation_default')
     };
     var hintRaw = question.hint || (Array.isArray(question.hintSteps) ? question.hintSteps[0] : '');
     if (typeof hintRaw === 'string' && hintRaw.trim()) normalized.hint = stripKeyMarker(questionText(hintRaw, '', 300));

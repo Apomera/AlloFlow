@@ -313,7 +313,16 @@ describe('finding and measuring the main reading', () => {
     expect(h.computeDifferentiationCoverage(picked, harvest, 'English').status).toBe('Aligned');
     expect(h.computeContentAccuracy(harvest).status).toBe('Aligned');
     expect(harvest.accuracyRatings[0].verifiedFactCount).toBe(11);
-    expect(harvest.textAccess.readingLevelChecks).toEqual([{ id: 'ph-source-check', measured: 5.4, grade: '7th Grade', fit: 'fits' }]);
+    // The teacher's analysis and the supported student copy each have a primary ID.
+    const level = { measured: 5.4, grade: '7th Grade', fit: 'fits' };
+    expect(harvest.textAccess.supportedPrimaryArtifactIds).toEqual(['ph-reading']);
+    expect(harvest.textAccess.readingLevelChecks).toEqual([
+      { id: 'ph-source-check', ...level },
+      { id: 'ph-reading', ...level },
+    ]);
+    const shared = access(pack.history);
+    expect(shared.readingLevelChecks).toEqual([{ id: 'ph-reading', ...level }]);
+    expect(shared.primaryFromOnlyReading).toBe(false);
   });
 });
 

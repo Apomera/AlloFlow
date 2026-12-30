@@ -66,7 +66,7 @@ describe('the student waiting screen', () => {
 describe('a student on a phone (one tab at a time)', () => {
   it('every QR or link entry opens the Preview tab, where the waiting/loading message is', () => {
     const entries = anti.match(/setIsStudentLinkMode\(true\);\n\s+setShowStudentEntry\(true\);\n\s+setWorkspacePane\('preview'\);/g) || [];
-    expect(entries.length, 'live join, assignment, #allo_pack, mailbox live, mailbox homework').toBe(5);
+    expect(entries.length, 'LAN join, live join, assignment, #allo_pack, mailbox live, mailbox homework').toBe(6);
     expect(anti).not.toMatch(/setIsStudentLinkMode\(true\);\n\s+setShowStudentEntry\(true\);\n(?!\s+setWorkspacePane\('preview'\))/);
   });
   it('the tab names are translated', () => {

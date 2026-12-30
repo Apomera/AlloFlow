@@ -1,4 +1,5 @@
 import { Blob } from 'node:buffer';
+import { execFileSync } from 'node:child_process';
 import { createHash, webcrypto } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -8,9 +9,8 @@ import { loadAlloModule } from './setup.js';
 
 const require = createRequire(import.meta.url);
 const { JSDOM } = require('jsdom');
-const { buildPaeStudy } = require('../dev-tools/build_pae_study.cjs');
 const publicFile = file => readFileSync(resolve('desktop/web-app/public', file));
-const page = publicFile('pae-study.html').toString('utf8');
+const page = publicFile('pae-library.html').toString('utf8');
 const manifest = JSON.parse(publicFile('test_prep/pack_manifest.json'));
 const { bank, civics } = JSON.parse(page.match(/<script id="pae-bank" type="application\/json">(.*?)<\/script>/)[1]);
 const [hiset, casas, uscis] = bank;
@@ -56,10 +56,13 @@ afterEach(() => {
 
 describe('Adult education offline study file', () => {
   it('ships the same 300 questions as the three versioned Hub packs and uses no remote scripts or voice recognition', async () => {
-    const { html, sha256 } = buildPaeStudy();
-    expect(page).toBe(html);
-    expect(readFileSync('pae-study.html', 'utf8')).toBe(page);
-    expect(sha256).toBe(hash(page));
+    // The React launcher needs jsdom. Run the real, read-only builder with
+    // Node's own TextEncoder and typed arrays to check every shipped byte.
+    execFileSync(process.execPath, [resolve('dev-tools/build_pae_study.cjs'), '--check'], { windowsHide: true });
+    expect(readFileSync('pae-library.html', 'utf8')).toBe(page);
+    const hub = publicFile('test_prep_hub_module.js').toString('utf8');
+    const pins = JSON.parse(hub.match(/TEST_PREP_PAE_BUNDLE\s*=\s*(\{[^\n]+?\});/)[1]);
+    expect(pins.librarySha256).toBe(hash(page));
     for (const [, body] of page.matchAll(/<(?:style|script)>([\s\S]*?)<\/(?:style|script)>/g)) {
       expect(page.includes("'sha256-" + hash(body, 'base64') + "'")).toBe(true);
     }
@@ -267,7 +270,10 @@ describe('Test Prep Hub study download', () => {
     expect(snapshot).toEqual({ pack: hiset.id, marks: { 'hiset-001': false } });
   });
 
-  it('opens a public blank page, verifies the download and never sends a score in a request', async () => {
+  it.each([false, true])('uses the correct site root for both links and verified downloads without sending scores (desktop %s)', async desktop => {
+    const prior = location.href;
+    history.replaceState(null, '', '/app/index.html');
+    vi.stubGlobal('_isDesktopBundledApp', desktop);
     const { createRoot } = require(resolve('desktop/web-app/node_modules/react-dom/client'));
     const { act } = React;
     const save = vi.fn(() => 'blob:study');
@@ -295,6 +301,13 @@ describe('Test Prep Hub study download', () => {
       const link = card.querySelector('a');
       expect(link.href).toMatch(/\/pae-study\.html\?v=[0-9a-f]{12}$/);
       expect(link.rel).toContain('noreferrer');
+      const libraryLink = card.querySelector('a[href*="pae-library.html"]');
+      const prefix = desktop ? '/app/' : '/';
+      expect(new URL(link.href).pathname).toBe(prefix + 'pae-study.html');
+      expect(new URL(libraryLink.href).pathname).toBe(prefix + 'pae-library.html');
+      expect(libraryLink.href).toMatch(/\/pae-library\.html\?v=[0-9a-f]{12}$/);
+      expect(libraryLink.rel).toContain('noreferrer');
+      expect(request.mock.calls.filter(([url]) => String(url).includes('pae-library'))).toHaveLength(0);
       expect(request.mock.calls.filter(([url]) => String(url).includes('pae-study'))).toHaveLength(0);
       async function download() {
         await act(async () => button.click());
@@ -307,10 +320,10 @@ describe('Test Prep Hub study download', () => {
       expect(save).not.toHaveBeenCalled();
       bytes = Buffer.from(page);
       await download();
-      const requests = request.mock.calls.filter(([url]) => String(url).includes('pae-study'));
+      const requests = request.mock.calls.filter(([url]) => String(url).includes('pae-library'));
       expect(requests).toHaveLength(2);
       for (const [url, options] of requests) {
-        expect(new URL(url, location.href).href).toBe(link.href);
+        expect(new URL(url, location.href).href).toBe(libraryLink.href);
         expect(options.credentials).toBe('omit');
         expect(options.referrerPolicy).toBe('no-referrer');
         expect(options.body).toBeUndefined();
@@ -322,6 +335,7 @@ describe('Test Prep Hub study download', () => {
     } finally {
       await act(async () => root.unmount());
       host.remove();
+      history.replaceState(null, '', prior);
     }
   });
 });

@@ -181,6 +181,71 @@ describe('AlloCommandPalette focus behavior', () => {
 
 });
 
+describe('command search and the role chooser', () => {
+  const shortcut = options => act(() => window.dispatchEvent(new KeyboardEvent('keydown', {
+    key: 'k', ctrlKey: true, bubbles: true, cancelable: true, ...options,
+  })));
+  const request = query => act(() => window.dispatchEvent(new CustomEvent('alloflow:open-command-palette', { detail: { query } })));
+  function show(ctx) {
+    if (!root) {
+      opener = document.createElement('button');
+      host = document.createElement('div');
+      document.body.append(opener, host);
+      opener.focus();
+      root = ReactDOMClient.createRoot(host);
+    }
+    act(() => root.render(React.createElement(AlloCommandPalette, { ctx })));
+  }
+  const palette = () => host.querySelector('[data-allo-command-palette]');
+  const checkBlocked = () => {
+    for (const keys of [{}, { ctrlKey: false, metaKey: true }, { key: 'p', shiftKey: true }]) {
+      shortcut(keys);
+      expect(palette()).toBeNull();
+      expect(document.activeElement).toBe(opener);
+    }
+    request('Report Writer');
+    expect(palette()).toBeNull();
+    expect(document.activeElement).toBe(opener);
+  };
+
+  it('keeps focus on the chooser until the context and selected role are available', () => {
+    show(null);
+    checkBlocked();
+    for (const onboardingStage of ['path', 'role']) {
+      show({ isTeacherMode: true, onboardingStage });
+      checkBlocked();
+    }
+    show({ isTeacherMode: true });
+    expect(palette()).toBeNull();
+    shortcut();
+    expect(document.activeElement).toBe(palette().querySelector('[role="combobox"]'));
+    expect(document.activeElement.value).toBe('');
+  });
+
+  it('honors the active launch pad during a context transition', () => {
+    show({ isTeacherMode: true });
+    document.body.classList.add('alloflow-launchpad-active');
+    try { checkBlocked(); }
+    finally { document.body.classList.remove('alloflow-launchpad-active'); }
+    request('Report Writer');
+    expect(palette().querySelector('#allo-cmd-open_report_writer')).not.toBeNull();
+  });
+
+  it('clears an open staff search on re-entry and restores only student commands after selection', () => {
+    show({ isTeacherMode: true });
+    request('Report Writer');
+    expect(palette().querySelector('#allo-cmd-open_report_writer')).not.toBeNull();
+    show({ isTeacherMode: true, onboardingStage: 'path' });
+    expect(palette()).toBeNull();
+    show({ isTeacherMode: false });
+    expect(palette()).toBeNull();
+    request('Report Writer');
+    expect(palette().querySelector('#allo-cmd-open_report_writer')).toBeNull();
+    request('Test Prep Hub');
+    expect(palette().querySelector('#allo-cmd-open_test_prep_hub')).not.toBeNull();
+  });
+});
+
 describe('Teacher search for a named STEAM activity', () => {
   const fraction = { id: 'fractionViz', label: 'Fraction Lab', section: 'Math Fundamentals' };
   const numberLine = { id: 'numberline', label: 'Number Line', section: 'Math Fundamentals' };

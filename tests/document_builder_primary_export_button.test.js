@@ -96,6 +96,31 @@ describe('Document Builder primary export button', () => {
     expect(disabled).toContain("exportActionBusy || !!altExportBusy || (exportPreviewMode === 'slides' && !pptxLoaded)");
   });
 
+  it('separates the preview estimate from print pagination without describing HTML and Slides as print jobs', () => {
+    const start = indexOfOrThrow(source, 'const printPageHint = ');
+    const end = indexOfOrThrow(source, 'const ribbonTabs = ', { from: start });
+    const decide = new Function('exportPreviewMode', 'isRemediationDocument', 'builderText',
+      source.slice(start, end) + '\nreturn { printPageHint, exportDescription };');
+    const fallback = (_, english) => english;
+    for (const mode of ['print', 'worksheet']) {
+      const info = decide(mode, false, fallback);
+      expect(info.printPageHint).toContain('Preview pages are estimates.');
+      expect(info.printPageHint).toContain('final page count in the print window');
+      expect(info.exportDescription).toBe('builder-copy-summary builder-print-page-hint');
+    }
+    for (const mode of ['html', 'slides']) {
+      expect(decide(mode, false, fallback)).toEqual({ printPageHint: '', exportDescription: 'builder-copy-summary' });
+      expect(decide(mode, true, fallback).exportDescription).toBeUndefined();
+    }
+    expect(decide('print', true, fallback).exportDescription).toBe('builder-print-page-hint');
+    expect(headerBeforeMenu).toContain('aria-describedby={exportDescription}');
+    expect(menu).toContain('aria-describedby={exportDescription}');
+    for (const { file, text } of builds) {
+      expect(text, file).toContain('data-builder-preview-estimate');
+      expect(text, file).toContain('data-builder-print-hint');
+    }
+  });
+
   it('shows the button only where the header has room (1024px and wider)', () => {
     const cssStart = source.indexOf('const _BUILDER_RESPONSIVE_LAYOUT_CSS = `');
     const css = source.slice(cssStart, indexOfOrThrow(source, '`;', { from: cssStart }));

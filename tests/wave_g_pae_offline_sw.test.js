@@ -2,22 +2,21 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
-import vm from 'node:vm';
+import { paeWorker } from './pae_worker_harness.js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const require = createRequire(import.meta.url);
 const { JSDOM } = require('jsdom');
 const root = resolve(import.meta.dirname, '..');
-const swSource = readFileSync(resolve(root, 'pae-offline-sw.js'), 'utf8');
 const studyHtmlSource = readFileSync(resolve(root, 'dev-tools/pae-study/study.html'), 'utf8');
-const page = readFileSync(resolve(root, 'pae-study.html'), 'utf8');
+const page = readFileSync(resolve(root, 'pae-library.html'), 'utf8');
 const manifestJson = JSON.parse(readFileSync(resolve(root, 'pae_audio/manifest.json'), 'utf8'));
 const data = JSON.parse(page.match(/<script id="pae-bank" type="application\/json">(.*?)<\/script>/)[1]);
 const scriptBody = page.match(/<script>([\s\S]*?)<\/script>\s*<\/body>/)[1];
 const sha256 = (bytes, enc = 'hex') => createHash('sha256').update(bytes).digest(enc);
 const sessions = [];
 
-function openStudyPage({ beforeParse, html = page, url = 'https://alloflow.example/pae-study.html' } = {}) {
+function openStudyPage({ beforeParse, html = page, url = 'https://alloflow.example/pae-library.html' } = {}) {
   const { window: win } = new JSDOM(html, {
     url,
     runScripts: 'dangerously',
@@ -30,131 +29,6 @@ function openStudyPage({ beforeParse, html = page, url = 'https://alloflow.examp
   sessions.push(win);
   const $ = id => win.document.getElementById(id);
   return { win, $, click: id => $(id).click() };
-}
-
-function makeFakeResponse(body, { ok = true, status = 200, type = 'basic' } = {}) {
-  const textVal = typeof body === 'string' ? body : JSON.stringify(body);
-  const make = () => ({
-    ok,
-    status,
-    type,
-    async text() { return textVal; },
-    async json() { return JSON.parse(textVal); },
-    clone() { return make(); },
-  });
-  return make();
-}
-
-function createSwHarness({ origin = 'https://alloflow.example', basePath = '/pae-offline-sw.js', fetchImpl } = {}) {
-  const listeners = new Map();
-  const stores = new Map();
-
-  function normKey(req) {
-    const raw = typeof req === 'string' ? req : req.url;
-    return new URL(raw, origin + basePath).href;
-  }
-
-  function makeCacheObj(map) {
-    return {
-      async put(req, resp) { map.set(normKey(req), resp.clone()); },
-      async match(req) {
-        const hit = map.get(normKey(req));
-        return hit ? hit.clone() : undefined;
-      },
-      async keys() { return Array.from(map.keys()).map(u => ({ url: u })); },
-    };
-  }
-
-  const caches = {
-    async open(name) {
-      if (!stores.has(name)) stores.set(name, new Map());
-      return makeCacheObj(stores.get(name));
-    },
-    async has(name) { return stores.has(name); },
-    async keys() { return Array.from(stores.keys()); },
-    async delete(name) { return stores.delete(name); },
-    async match(req) {
-      for (const map of stores.values()) {
-        const hit = map.get(normKey(req));
-        if (hit) return hit.clone();
-      }
-      return undefined;
-    },
-  };
-
-  const skipWaiting = vi.fn(() => Promise.resolve());
-  const claim = vi.fn(() => Promise.resolve());
-  const swFetch = vi.fn(fetchImpl || (async () => makeFakeResponse('', { ok: false, status: 404 })));
-
-  const swSelf = {
-    location: new URL(origin + basePath),
-    caches,
-    fetch: swFetch,
-    skipWaiting,
-    clients: {
-      claim,
-      matchAll: vi.fn(async () => []),
-    },
-    addEventListener(type, fn) {
-      if (!listeners.has(type)) listeners.set(type, []);
-      listeners.get(type).push(fn);
-    },
-  };
-  swSelf.self = swSelf;
-
-  const ctx = vm.createContext({
-    self: swSelf,
-    URL,
-    Set,
-    Promise,
-    Error,
-    Object,
-    Array,
-    String,
-    RegExp,
-    JSON,
-  });
-  vm.runInContext(swSource, ctx, { filename: 'pae-offline-sw.js' });
-
-  async function dispatchLifecycle(type) {
-    const waits = [];
-    const evt = { waitUntil: p => waits.push(Promise.resolve(p)) };
-    for (const fn of listeners.get(type) || []) fn(evt);
-    await Promise.all(waits);
-  }
-
-  async function dispatchMessage(dataObj, { msgOrigin = origin, sourceUrl = origin + '/pae-study.html' } = {}) {
-    const posted = [];
-    const waits = [];
-    const evt = {
-      origin: msgOrigin,
-      data: dataObj,
-      source: {
-        url: sourceUrl,
-        postMessage: msg => posted.push(msg),
-      },
-      waitUntil: p => waits.push(Promise.resolve(p)),
-    };
-    for (const fn of listeners.get('message') || []) fn(evt);
-    await Promise.all(waits);
-    return posted;
-  }
-
-  function dispatchFetch(url, { method = 'GET' } = {}) {
-    let responded = false;
-    let responsePromise = null;
-    const evt = {
-      request: { url, method },
-      respondWith(p) {
-        responded = true;
-        responsePromise = Promise.resolve(p);
-      },
-    };
-    for (const fn of listeners.get('fetch') || []) fn(evt);
-    return { responded, responsePromise };
-  }
-
-  return { swSelf, stores, caches, swFetch, skipWaiting, claim, dispatchLifecycle, dispatchMessage, dispatchFetch };
 }
 
 afterEach(() => {
@@ -179,13 +53,14 @@ describe('Wave G — PAE Opt-In Offline Home Service Worker & CSP Security', () 
     // Zero inline style= attributes in study.html source
     expect(/\sstyle\s*=/i.test(studyHtmlSource)).toBe(false);
 
-    // Zero forbidden storage, network, or dynamic code execution in pae-study.html
+    // Zero forbidden storage, network, or dynamic code execution in pae-library.html
     expect(/SpeechRecognition|localStorage|sessionStorage|indexedDB|document\.cookie|XMLHttpRequest|WebSocket|sendBeacon|<script[^>]+src=|\bfetch\(/i.test(page)).toBe(false);
-    expect(/\beval\s*\(|\bFunction\s*\(|https?:\/\//i.test(scriptBody)).toBe(false);
+    expect(/\beval\s*\(|\bFunction\s*\(/.test(scriptBody)).toBe(false);
+    expect(/https?:\/\//i.test(scriptBody)).toBe(false);
 
-    // 3-way mirror parity for pae-offline-sw.js, pae-study.html, and test_prep_hub_module.js
+    // 3-way mirror parity for pae-offline-sw.js, pae-library.html, and test_prep_hub_module.js
     const mirrorDirs = ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'];
-    for (const file of ['pae-offline-sw.js', 'pae-study.html', 'test_prep_hub_module.js']) {
+    for (const file of ['pae-offline-sw.js', 'pae-study.html', 'pae-library.html', 'test_prep_hub_module.js']) {
       const rootBytes = readFileSync(resolve(root, file), 'utf8');
       for (const dir of mirrorDirs) {
         const dest = resolve(root, dir, file);
@@ -195,9 +70,9 @@ describe('Wave G — PAE Opt-In Offline Home Service Worker & CSP Security', () 
       }
     }
 
-    // TEST_PREP_PAE_BUNDLE.sha256 matches built pae-study.html
+    // TEST_PREP_PAE_BUNDLE.librarySha256 matches built pae-library.html
     const hubSource = readFileSync(resolve(root, 'test_prep_hub_module.js'), 'utf8');
-    expect(hubSource).toContain(`"sha256":"${sha256(page)}"`);
+    expect(hubSource).toContain(`"librarySha256":"${sha256(page)}"`);
 
     // 237/237 audio manifest count intact
     expect(manifestJson.clipCount).toBe(237);
@@ -208,7 +83,7 @@ describe('Wave G — PAE Opt-In Offline Home Service Worker & CSP Security', () 
     const register = vi.fn();
     const getRegistration = vi.fn(async () => undefined);
     openStudyPage({
-      url: 'https://alloflow.example/pae-study.html',
+      url: 'https://alloflow.example/pae-library.html',
       beforeParse(w) {
         Object.defineProperty(w.navigator, 'serviceWorker', {
           configurable: true,
@@ -225,7 +100,7 @@ describe('Wave G — PAE Opt-In Offline Home Service Worker & CSP Security', () 
 
     // Opening over file:// shows graceful message without throwing or calling register
     const fileSession = openStudyPage({
-      url: 'file:///C:/Users/learner/pae-study.html',
+      url: 'file:///C:/Users/learner/pae-library.html',
       beforeParse(w) {
         Object.defineProperty(w.navigator, 'serviceWorker', {
           configurable: true,
@@ -256,6 +131,7 @@ describe('Wave G — PAE Opt-In Offline Home Service Worker & CSP Security', () 
       postMessage: vi.fn(msg => postedToSw.push(msg)),
     };
     const fakeReg = {
+      scope: 'https://alloflow.example/pae-',
       active: fakeWorker,
       unregister,
     };
@@ -263,8 +139,9 @@ describe('Wave G — PAE Opt-In Offline Home Service Worker & CSP Security', () 
     const getRegistration = vi.fn(async () => undefined);
 
     const { win, $, click } = openStudyPage({
-      url: 'https://alloflow.example/pae-study.html',
+      url: 'https://alloflow.example/pae-library.html',
       beforeParse(w) {
+        w.confirm = () => true;
         w.caches = { delete: cacheDelete };
         Object.defineProperty(w.navigator, 'serviceWorker', {
           configurable: true,
@@ -286,7 +163,7 @@ describe('Wave G — PAE Opt-In Offline Home Service Worker & CSP Security', () 
 
     // Click Save for Offline Home Use
     click('pae-offline-save-btn');
-    await vi.waitFor(() => expect(register).toHaveBeenCalledWith('./pae-offline-sw.js', { scope: './' }));
+    await vi.waitFor(() => expect(register).toHaveBeenCalledWith('./pae-offline-sw.js', { scope: './pae-', updateViaCache: 'none' }));
     await vi.waitFor(() => expect(postedToSw).toContainEqual({ type: 'CACHE_PAE_OFFLINE' }));
 
     // Simulate SW progress message
@@ -306,11 +183,12 @@ describe('Wave G — PAE Opt-In Offline Home Service Worker & CSP Security', () 
     expect($('pae-offline-clear-btn').hidden).toBe(false);
     expect($('pae-offline-status').textContent).toContain('239 / 239');
 
-    // Click Remove Offline Copy -> sends CLEAR_PAE_OFFLINE, unregisters, hides clear button
+    // Click Remove Offline Copy -> sends CLEAR_PAE_OFFLINE, leaves other workers and unrelated caches alone
     click('pae-offline-clear-btn');
     await vi.waitFor(() => expect(postedToSw).toContainEqual({ type: 'CLEAR_PAE_OFFLINE' }));
-    await vi.waitFor(() => expect(unregister).toHaveBeenCalledOnce());
-    await vi.waitFor(() => expect(cacheDelete).toHaveBeenCalledWith('alloflow-pae-offline-v1'));
+    expect(unregister).not.toHaveBeenCalled();
+    expect(cacheDelete).not.toHaveBeenCalled();
+    for (const fn of swListeners) fn({ origin: 'https://alloflow.example', data: { type: 'PAE_OFFLINE_CLEARED' } });
     expect($('pae-offline-clear-btn').hidden).toBe(true);
 
     // Verify 12-language localization including Arabic RTL
@@ -333,123 +211,230 @@ describe('Wave G — PAE Opt-In Offline Home Service Worker & CSP Security', () 
     }
   });
 
-  it('caches pae-study.html + manifest + manifest-listed MP3s in batches of 6, checks status, clears cache, and enforces strict allowlist in fetch handler', async () => {
-    let activeMp3Fetches = 0;
-    let maxMp3Concurrency = 0;
-    const smallClips = {};
-    for (let i = 1; i <= 14; i += 1) {
-      const id = `clip-${String(i).padStart(2, '0')}`;
-      smallClips[id] = { file: `${id}.mp3` };
+
+  const save = { type: 'CACHE_PAE_OFFLINE', homeLang: 'en' };
+  const check = { type: 'CHECK_PAE_OFFLINE', verify: true };
+  const origin = 'https://alloflow.example';
+  it('ignores off-site and unrelated clients, unknown languages, and unsafe requests', async () => {
+    const h = paeWorker();
+    expect(await h.message(save, 'https://other.example')).toEqual([]);
+    expect(await h.message(save, origin, '/packets.html')).toEqual([]);
+    expect(await h.message({ ...save, homeLang: '../so' })).toEqual([]);
+    expect(await h.message({ ...save, mode: 'other' })).toEqual([]);
+    expect(h.stores.size).toBe(0);
+    expect(h.requests).toEqual([]);
+    expect(h.fetch('pae-study.html', { method: 'POST' })).toBeUndefined();
+    for (const bad of ['pae-study.html?v=abc123', 'pae-study.html?name=123', 'pae-library.html?lang=xx',
+      'pae_audio/not-in-manifest.mp3', 'pae_bridge_audio/goal.mp3?x=1', 'pae_audio/manifest.json',
+      'index.html', 'sub/pae-study.html', 'https://other.example/pae-study.html']) expect(h.fetch(bad)).toBeUndefined();
+  });
+
+  it('asks only neighboring study tabs to recheck and never broadcasts a language, progress or request ID', async () => {
+    const alerts = [];
+    const peer = (id, url) => ({ id, url: new URL(url, origin).href, postMessage: msg => alerts.push([id, msg]) });
+    const h = paeWorker({ clients: [
+      peer('sender', '/pae-study.html'),
+      peer('library', '/pae-library?lang=ar#coach'),
+      peer('second', '/pae-study.html?shared=1'),
+      peer('outside', '/lessons/pae-study.html'),
+      peer('another tool', '/pae-other.html'),
+      peer('different site', 'https://other.example/pae-study.html'),
+      { ...peer('closed', '/pae-library.html'), postMessage() { throw Error('Tab closed'); } }
+    ] });
+    const changed = [['library', { type: 'PAE_OFFLINE_CHANGED' }], ['second', { type: 'PAE_OFFLINE_CHANGED' }]];
+    const result = await h.message({ ...save, mode: 'guided', homeLang: 'so', requestId: 17 });
+    expect(result.at(-1)).toMatchObject({ type: 'PAE_OFFLINE_READY', lang: 'so', requestId: 17 });
+    expect(alerts.splice(0)).toEqual(changed);
+    await h.message({ ...check, verify: false });
+    expect(alerts).toEqual([]);
+    h.saved.delete(h.url('pae_bridge_audio/intro.mp3'));
+    expect((await h.message({ ...check, mode: 'guided' })).at(-1).ready).toBe(false);
+    expect(alerts.splice(0)).toEqual(changed);
+    await h.message({ type: 'CLEAR_PAE_OFFLINE', requestId: 19 });
+    expect(alerts).toEqual([['library', { type: 'PAE_OFFLINE_CLEARED' }], ['second', { type: 'PAE_OFFLINE_CLEARED' }]]);
+  });
+
+  it('finishes a removal before a neighboring tab can report an old copy or start a fresh save', async () => {
+    const h = paeWorker();
+    const guided = { ...save, mode: 'guided' };
+    await h.message(guided);
+    const removing = h.message({ type: 'CLEAR_PAE_OFFLINE' });
+    const status = h.message({ ...check, verify: false, mode: 'guided' }, origin, '/pae-library.html', 'library');
+    expect((await removing).at(-1).type).toBe('PAE_OFFLINE_CLEARED');
+    expect((await status).at(-1)).toMatchObject({ ready: false, present: false });
+    const duringSave = h.message(guided);
+    const cancel = h.message({ type: 'CLEAR_PAE_OFFLINE' }, origin, '/pae-library.html', 'library');
+    const retry = h.message(guided);
+    expect((await duringSave).some(msg => msg.type === 'PAE_OFFLINE_READY')).toBe(false);
+    expect((await cancel).at(-1).type).toBe('PAE_OFFLINE_CLEARED');
+    expect((await retry).at(-1).type).toBe('PAE_OFFLINE_READY');
+    expect((await h.message({ ...check, mode: 'guided' })).at(-1)).toMatchObject({ ready: true });
+  });
+
+  it('checks every saved file, including the actual English banks and selected language, then serves offline pages and ranges', async () => {
+    const h = paeWorker();
+    const prompts = Object.keys(JSON.parse(readFileSync(resolve(root, 'pae_bridge_audio/manifest.json'), 'utf8')).clips);
+    const total = 237 + 60 + 11 + prompts.length + 2;
+    const replies = await h.message(save, origin, '/pae-library.html?lang=en');
+    expect(replies[0]).toMatchObject({ type: 'PAE_OFFLINE_PROGRESS', cached: 0, total });
+    expect(replies.at(-1)).toMatchObject({ type: 'PAE_OFFLINE_READY', cached: total, total, libraryReady: true });
+    expect(h.saved.size).toBe(total);
+    expect(new Set(h.requests).size).toBe(total);
+    expect(h.requests.filter(path => path.startsWith('pae_audio/'))).toHaveLength(237);
+    expect((await h.message(check)).at(-1)).toMatchObject({ ready: true, cached: total, total, libraryReady: true });
+    expect((await h.message({ ...check, homeLang: 'so' })).at(-1)).toMatchObject({ ready: false, libraryReady: false, total: total + 59 + 48 });
+    const arabic = await h.message({ ...save, homeLang: 'ar', mode: 'guided' });
+    expect(arabic.at(-1)).toMatchObject({ type: 'PAE_OFFLINE_READY', libraryReady: false });
+    expect((await h.message({ ...check, mode: 'guided', homeLang: 'ar' })).at(-1)).toMatchObject({ ready: true, libraryReady: false });
+    h.offline();
+    h.requests.length = 0;
+    for (const url of ['pae-study.html?lang=ar', 'pae-study.html?lang=pt-BR', 'pae-study?v=1234abcd', 'pae-study.html?shared=1', 'pae-library.html?lang=en']) {
+      const bytes = await (await h.fetch(url)).text();
+      expect(sha256(bytes)).toBe(sha256(readFileSync(resolve(root, url.includes('library') ? 'pae-library.html' : 'pae-study.html'))));
     }
-    // Include malicious/invalid manifest entries that MUST be ignored
-    smallClips['../escape'] = { file: '../escape.mp3' };
-    smallClips['query-bad'] = { file: 'clip-01.mp3?token=1' };
-    const testManifest = { clipCount: 14, clips: smallClips };
+    const file = 'pae_bridge_audio/goal.mp3';
+    const mp3 = readFileSync(resolve(root, file));
+    for (const [range, start, end] of [['bytes=0-7', 0, 7], ['bytes=-4', mp3.length-4, mp3.length-1], ['bytes=8-', 8, mp3.length-1]]) {
+      const part = await h.fetch(file, { range });
+      expect(part.status).toBe(206);
+      expect(part.headers.get('Content-Range')).toBe('bytes ' + start + '-' + end + '/' + mp3.length);
+      expect(sha256(Buffer.from(await part.arrayBuffer()))).toBe(sha256(mp3.subarray(start, end + 1)));
+    }
+    for (const range of ['bytes=9-3', 'bytes=-', 'bytes=0-1,2-3', 'bytes=999999999-']) {
+      expect((await h.fetch(file, { range })).status).toBe(416);
+    }
+    expect(h.requests).toEqual([]);
+  }, 20000);
 
-    let online = true;
-    const harness = createSwHarness({
-      fetchImpl: async req => {
-        const url = typeof req === 'string' ? req : req.url;
-        if (!online) throw new Error('offline');
-        if (url.endsWith('pae_audio/manifest.json')) {
-          return makeFakeResponse(testManifest);
-        }
-        if (url.endsWith('pae-study.html')) {
-          return makeFakeResponse('<!doctype html><title>PAE Live</title>');
-        }
-        if (/pae_audio\/clip-\d+\.mp3$/.test(url)) {
-          activeMp3Fetches += 1;
-          maxMp3Concurrency = Math.max(maxMp3Concurrency, activeMp3Fetches);
-          await new Promise(r => setTimeout(r, 5));
-          activeMp3Fetches -= 1;
-          return makeFakeResponse('MP3:' + url);
-        }
-        return makeFakeResponse('NETWORK:' + url);
-      },
+  it('includes both pages in pack sizes and gets back to the guide if the optional library is missing', async () => {
+    const h = paeWorker();
+    const html = readFileSync(resolve(root, 'pae-study.html'), 'utf8');
+    const course = JSON.parse(html.match(/id="lesson-data">(.+?)<\/script>/)[1]);
+    for (const lang of h.catalog.languages) {
+      for (const mode of ['guided', 'library']) {
+        const rows = Object.values(h.catalog.files).filter(([, , core, code]) =>
+          (core || mode === 'library') && (!code || code === lang));
+        expect(course.sizes[lang][mode]).toBe(rows.reduce((sum, [, bytes]) => sum + bytes, 0));
+      }
+    }
+    await h.message({ ...save, mode: 'guided', homeLang: 'ar' });
+    const link = 'pae-library.html?lang=ar&shared=1&v=abcdef12';
+    expect((await h.fetch(link)).status).toBe(200);
+    h.offline();
+    const result = await h.fetch(link);
+    expect(result.status).toBe(302);
+    expect(result.headers.get('location')).toBe(h.url('pae-study.html?lang=ar&shared=1#library-offline'));
+    expect(await (await h.fetch(result.headers.get('location'))).text()).toBe(html);
+    await expect(h.fetch(link, { mode: 'cors' })).rejects.toThrow('Offline');
+  }, 20000);
+
+  it('uses the verified page when a Wi-Fi connection returns a truncated or changed 200 response', async () => {
+    const file = 'pae-study.html';
+    let mutation = null;
+    const h = paeWorker({ alter: (path, bytes) => path === file && mutation ? mutation(bytes) : bytes });
+    expect((await h.message({ ...save, mode: 'guided' })).at(-1).type).toBe('PAE_OFFLINE_READY');
+    const full = readFileSync(resolve(root, file));
+    const good = await h.fetch(file + '?lang=ar');
+    expect(good.url).toBe(h.url(file) + '?lang=ar');
+    for (mutation of [bytes => bytes.subarray(0, bytes.length - 100), bytes => {
+      bytes[bytes.length - 100] ^= 1;
+      return bytes;
+    }]) {
+      const response = await h.fetch(file);
+      expect(sha256(Buffer.from(await response.arrayBuffer()))).toBe(sha256(full));
+    }
+  }, 20000);
+
+  it('detects missing or corrupted bytes even when the cache count looks correct and repairs them without starting over', async () => {
+    const clip = 'pae_bridge_audio/intro.mp3';
+    const altered = readFileSync(resolve(root, clip));
+    altered[altered.length-1] ^= 1;
+    let bad = true;
+    const h = paeWorker({ alter: (path, buf) => path === clip && bad ? altered : buf });
+    const guided = { ...save, mode: 'guided' };
+    expect((await h.message(guided)).at(-1).type).toBe('PAE_OFFLINE_ERROR');
+    expect((await h.message(check)).at(-1)).toMatchObject({ ready: false, cached: 0, present: true });
+    bad = false;
+    expect((await h.message(guided)).at(-1)).toMatchObject({ type: 'PAE_OFFLINE_READY', libraryReady: false });
+    expect(h.requests.filter(url => url === 'pae_bridge_audio/language.mp3')).toHaveLength(1);
+    const verify = { ...check, mode: 'guided' };
+    expect((await h.message(verify)).at(-1).ready).toBe(true);
+    h.saved.set(h.url(clip), new Response(altered));
+    expect((await h.message(verify)).at(-1).ready).toBe(false);
+    const reopened = paeWorker({ stores:h.stores });
+    expect((await reopened.message({ ...verify, verify: false })).at(-1)).toMatchObject({ ready:false, available:[] });
+    expect(reopened.requests).toEqual([]);
+    h.saved.delete(h.url(clip));
+    h.saved.set(h.url('unknown'), new Response('extra'));
+    expect((await h.message({ ...verify, verify: false })).at(-1).ready).toBe(false);
+    h.requests.length = 0;
+    expect((await h.message(guided)).at(-1).type).toBe('PAE_OFFLINE_READY');
+    expect(h.requests).toEqual([clip]);
+  }, 15000);
+
+  it('distinguishes an unrequested language from a damaged one and leaves other language packs playable', async () => {
+    const h = paeWorker();
+    await h.message({ ...save, homeLang: 'so', mode: 'guided' });
+    const library = { ...save, homeLang: 'ar' };
+    await h.message(library);
+    const verify = { ...check, homeLang: 'so', mode: 'guided', requestId: 37 };
+    expect((await h.message({ ...verify, homeLang:'fr', verify:false })).at(-1)).toMatchObject({
+      ready:false, requested:false, available:['ar','so'], requestId:37
     });
+    const clip = 'pae_multilingual_audio/so/pb-hlth-02.mp3';
+    expect(h.saved.has(h.url(clip))).toBe(true);
+    h.saved.set(h.url(clip), new Response('partial'));
+    const events = await h.message(verify);
+    expect(events.every(msg => msg.requestId === 37)).toBe(true);
+    expect(events[0].type).toBe('PAE_OFFLINE_PROGRESS');
+    expect(events.at(-1)).toMatchObject({ready:false, requested:true, available:['ar']});
+    const other = paeWorker({stores:h.stores, online:false});
+    expect((await other.message({ ...check, homeLang:'ar', verify:false })).at(-1).libraryReady).toBe(true);
+    expect((await other.fetch('pae-library.html?lang=ar')).status).toBe(200);
+    expect(other.requests).toEqual([]);
+    h.requests.length = 0;
+    await h.message({ ...save, mode:'guided', homeLang:'so' });
+    expect(h.requests).toEqual([clip]);
+  }, 30000);
 
-    // Install must NOT fetch any files or populate cache
-    await harness.dispatchLifecycle('install');
-    expect(harness.skipWaiting).toHaveBeenCalledOnce();
-    expect(harness.swFetch).not.toHaveBeenCalled();
+  it('never serves altered page or range bytes from disk and keeps a neighboring installation during removal', async () => {
+    const h = paeWorker();
+    await h.message(save);
+    const foreignClip = h.url('app/pae_bridge_audio/intro.mp3');
+    const ownClip = 'pae_bridge_audio/intro.mp3';
+    const foreignPointer = h.url('app/pae-offline-sw.js');
+    const catalog = h.stores.get('alloflow-pae-v2-catalog');
+    catalog.set(foreignPointer, new Response('other location'));
+    h.saved.set(foreignClip, new Response('other audio'));
+    h.saved.set(h.url(ownClip), new Response('wrong recording'));
+    h.saved.set(h.url('pae-library.html'), new Response('<html>Wrong page</html>'));
+    h.offline();
+    expect((await h.fetch('pae-library.html')).headers.get('location')).toContain('pae-study.html#library-offline');
+    await expect(h.fetch(ownClip, {range:'bytes=0-5'})).rejects.toThrow('Offline');
+    await h.message({type:'CLEAR_PAE_OFFLINE'});
+    expect([...catalog.keys()]).toEqual([foreignPointer]);
+    expect([...h.saved.keys()]).toEqual([foreignClip]);
+    expect((await h.message(check)).at(-1)).toMatchObject({ready:false,present:false});
+  }, 30000);
 
-    // Activate deletes stale alloflow-pae-offline-v0 but preserves unrelated caches
-    harness.stores.set('alloflow-pae-offline-v0', new Map());
-    harness.stores.set('alloflow-packets-open-shell-v6', new Map());
-    await harness.dispatchLifecycle('activate');
-    expect(harness.stores.has('alloflow-pae-offline-v0')).toBe(false);
-    expect(harness.stores.has('alloflow-packets-open-shell-v6')).toBe(true);
-    expect(harness.claim).toHaveBeenCalledOnce();
-
-    // Cross-origin message MUST be ignored
-    const evilMsgs = await harness.dispatchMessage(
-      { type: 'CACHE_PAE_OFFLINE' },
-      { msgOrigin: 'https://evil.example', sourceUrl: 'https://evil.example/hack.html' },
-    );
-    expect(evilMsgs).toHaveLength(0);
-    expect(harness.stores.has('alloflow-pae-offline-v1')).toBe(false);
-
-    // Same-origin CACHE_PAE_OFFLINE fills 2 + 14 = 16 files in batches of 6
-    const msgs = await harness.dispatchMessage({ type: 'CACHE_PAE_OFFLINE' });
-    expect(maxMp3Concurrency).toBeGreaterThan(1);
-    expect(maxMp3Concurrency).toBeLessThanOrEqual(6);
-    expect(msgs.some(m => m.type === 'PAE_OFFLINE_PROGRESS' && m.total === 16)).toBe(true);
-    expect(msgs[msgs.length - 1]).toEqual({ type: 'PAE_OFFLINE_READY', cached: 16, total: 16 });
-    expect(harness.stores.get('alloflow-pae-offline-v1').size).toBe(16);
-
-    // CHECK_PAE_OFFLINE reports ready: true with exact count
-    const statusMsgs = await harness.dispatchMessage({ type: 'CHECK_PAE_OFFLINE' });
-    expect(statusMsgs).toEqual([{ type: 'PAE_OFFLINE_STATUS', cached: 16, total: 16, ready: true }]);
-
-    // Fetch allowlist rejections (must NOT call respondWith)
-    expect(harness.dispatchFetch('https://alloflow.example/pae-study.html', { method: 'POST' }).responded).toBe(false);
-    expect(harness.dispatchFetch('https://alloflow.example/pae-study.html?v=abc123').responded).toBe(false);
-    expect(harness.dispatchFetch('https://alloflow.example/pae_audio/clip-01.mp3?sig=1').responded).toBe(false);
-    expect(harness.dispatchFetch('https://alloflow.example/index.html').responded).toBe(false);
-    expect(harness.dispatchFetch('https://alloflow.example/student-hours.csv').responded).toBe(false);
-    expect(harness.dispatchFetch('https://alloflow.example/sub/pae-study.html').responded).toBe(false);
-    expect(harness.dispatchFetch('https://other.example/pae-study.html').responded).toBe(false);
-
-    // Allowlisted MP3 is served cache-first (zero network calls!)
-    harness.swFetch.mockClear();
-    const mp3Fetch = harness.dispatchFetch('https://alloflow.example/pae_audio/clip-01.mp3');
-    expect(mp3Fetch.responded).toBe(true);
-    const mp3Resp = await mp3Fetch.responsePromise;
-    expect(await mp3Resp.text()).toContain('MP3:./pae_audio/clip-01.mp3');
-    expect(harness.swFetch).not.toHaveBeenCalled();
-
-    // Unlisted MP3 is NEVER cached (passes straight through to network)
-    const unlistedFetch = harness.dispatchFetch('https://alloflow.example/pae_audio/not-in-manifest.mp3');
-    expect(unlistedFetch.responded).toBe(true);
-    const unlistedResp = await unlistedFetch.responsePromise;
-    expect(await unlistedResp.text()).toContain('NETWORK:https://alloflow.example/pae_audio/not-in-manifest.mp3');
-    expect(harness.stores.get('alloflow-pae-offline-v1').size).toBe(16);
-
-    // Offline fallback serves cached pae-study.html when network fails
-    online = false;
-    const offlinePage = harness.dispatchFetch('https://alloflow.example/pae-study.html');
-    expect(offlinePage.responded).toBe(true);
-    expect(await (await offlinePage.responsePromise).text()).toContain('PAE Live');
-
-    // CLEAR_PAE_OFFLINE deletes cache and resets status
-    const clearedMsgs = await harness.dispatchMessage({ type: 'CLEAR_PAE_OFFLINE' });
-    expect(clearedMsgs).toEqual([{ type: 'PAE_OFFLINE_CLEARED' }]);
-    expect(harness.stores.has('alloflow-pae-offline-v1')).toBe(false);
-    const postClearStatus = await harness.dispatchMessage({ type: 'CHECK_PAE_OFFLINE' });
-    expect(postClearStatus).toEqual([{ type: 'PAE_OFFLINE_STATUS', cached: 0, total: 0, ready: false }]);
-  });
-
-  it('handles the real 237-clip pae_audio/manifest.json cleanly (239 total cached entries)', async () => {
-    const harness = createSwHarness({
-      fetchImpl: async req => {
-        const url = typeof req === 'string' ? req : req.url;
-        if (url.endsWith('pae_audio/manifest.json')) return makeFakeResponse(manifestJson);
-        if (url.endsWith('pae-study.html')) return makeFakeResponse('<!doctype html>');
-        return makeFakeResponse('OK');
-      },
-    });
-    const msgs = await harness.dispatchMessage({ type: 'CACHE_PAE_OFFLINE' });
-    expect(msgs[msgs.length - 1]).toEqual({ type: 'PAE_OFFLINE_READY', cached: 239, total: 239 });
-    expect(harness.stores.get('alloflow-pae-offline-v1').size).toBe(239);
-  });
+  it('preserves prior verified downloads through a failed update and clears only study assets with an explicit request', async () => {
+    const h = paeWorker();
+    await h.message({ ...save, mode: 'guided' });
+    const prior = h.saved;
+    const source = h.source.replace(h.catalog.version, '11111111111111111111');
+    const updated = paeWorker({ stores: h.stores, source, online: false });
+    expect((await updated.message(check)).at(-1)).toMatchObject({ ready: false, stale: true });
+    expect((await updated.message(save)).at(-1).type).toBe('PAE_OFFLINE_ERROR');
+    expect(h.saved).toBe(prior);
+    expect((await updated.fetch('pae-study.html')).status).toBe(200);
+    const next = paeWorker({ stores: h.stores, source });
+    expect((await next.message(save)).at(-1)).toMatchObject({ type: 'PAE_OFFLINE_READY', libraryReady: true });
+    expect(h.saved).toBeUndefined();
+    expect(next.requests).not.toContain('pae_bridge_audio/intro.mp3');
+    h.stores.set('foreign-cache', new Map());
+    h.stores.set('alloflow-pae-offline-v1', new Map());
+    expect((await next.message({ type: 'CLEAR_PAE_OFFLINE' })).at(-1).type).toBe('PAE_OFFLINE_CLEARED');
+    expect([...h.stores.keys()]).toEqual(['foreign-cache']);
+    expect((await next.message(check)).at(-1)).toMatchObject({ ready: false, present: false, cached: 0 });
+  }, 20000);
 });

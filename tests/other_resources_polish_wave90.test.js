@@ -188,10 +188,10 @@ describe('Other Resources Polish — Wave 90 (MemoryAid, NoteTakingTemplates, Mi
     expect(await runAxe(mainEl)).toEqual([]);
   });
 
-  it('2. note_taking_templates_module.js: 4-way mirror, 35/35 typed buttons, scoped WCAG CSS, IME/modifier Escape guard, and 0 axe violations', async () => {
+  it('2. note_taking_templates_module.js: 4-way mirror, typed buttons, scoped WCAG CSS, IME/modifier Escape guard, and 0 axe violations', async () => {
     assertFourWayParity('note_taking_templates_module.js');
     const audit = auditModuleAst('note_taking_templates_module.js');
-    expect(audit.reactBtnTotal).toBe(39); // new typed buttons (bc583d1bb6..c81f628fba)
+    expect(audit.reactBtnTotal).toBe(43);
     expect(audit.reactBtnUntyped).toBe(0);
     expect(audit.reactBtnDupType).toBe(0);
 
@@ -243,10 +243,10 @@ describe('Other Resources Polish — Wave 90 (MemoryAid, NoteTakingTemplates, Mi
     expect(closeSpy).toHaveBeenCalledTimes(1);
   });
 
-  it('3. misc_components_module.js: 4-way mirror, 45/45 typed buttons, scoped WCAG CSS, IME/modifier Escape guard, and 0 axe violations', async () => {
+  it('3. misc_components_module.js: 4-way mirror, typed buttons, scoped WCAG CSS, IME/modifier Escape guard, and 0 axe violations', async () => {
     assertFourWayParity('misc_components_module.js');
     const audit = auditModuleAst('misc_components_module.js');
-    expect(audit.reactBtnTotal).toBe(46); // +1 typed button (674ad195a5)
+    expect(audit.reactBtnTotal).toBe(48);
     expect(audit.reactBtnUntyped).toBe(0);
     expect(audit.reactBtnDupType).toBe(0);
 

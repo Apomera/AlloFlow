@@ -40,7 +40,7 @@
       "timestamp": "2026-12-05T18:20:00.000Z",
       "meta": "Grades 9-10 • Lesson guide • 4 auto-checking goals",
       "data": {
-        "body": "**Due:** (your teacher will tell you)\n\nAnalyze how writers and speakers persuade specific audiences—and check whether their evidence and logic hold up.\n\n1. Read **Reading Between the Lines: Rhetorical Analysis & Persuasion**, including the River Road Greenway mentor testimony.\n2. Study the **Rhetorical Analysis Glossary** and win the **Crossword** and **Word Scramble**.\n3. Explore **The Rhetorical Situation & Three Appeals** and **Argument Structure & Public Persuasion**, toggling labels to review each part.\n4. Use **How to Analyze Any Persuasive Text** to separate *what* a text says from *how* it works.\n5. Complete **Sort It: Ethos, Pathos, Logos, or Logical Fallacy?**\n6. Take **Check Your Understanding: Rhetorical Analysis** and check **Common Questions About Rhetorical Analysis**.\n7. Practice analytical writing with **Write Like a Rhetorical Critic** and **Remember Rhetorical Moves**.\n8. Finish **Editorial Review Challenge: Comparing Two Public Comment Drafts** with clear rhetorical evidence.\n\nYou may write, speak, annotate, or use assistive tools to build your analysis.",
+        "body": "**Due:** (your teacher will tell you)\n\nAnalyze how writers and speakers persuade specific audiences—and check whether their evidence and logic hold up.\n\n1. Read **Reading Between the Lines: Rhetorical Analysis & Persuasion**, including the River Road Greenway mentor testimony.\n2. Study the **Rhetorical Analysis Glossary**. In AlloFlow, practice with the **Crossword** and **Word Scramble**. On paper, sketch or explain one term in your own words.\n3. Explore **The Rhetorical Situation & Three Appeals** and **Argument Structure & Public Persuasion**, toggling labels to review each part.\n4. Use **How to Analyze Any Persuasive Text** to separate *what* a text says from *how* it works.\n5. Complete **Sort It: Ethos, Pathos, Logos, or Logical Fallacy?**\n6. Take **Check Your Understanding: Rhetorical Analysis** and check **Common Questions About Rhetorical Analysis**.\n7. Practice analytical writing with **Write Like a Rhetorical Critic** and **Remember Rhetorical Moves**.\n8. Finish **Editorial Review Challenge: Comparing Two Public Comment Drafts** with clear rhetorical evidence.\n\nYou may write, speak, annotate, or use assistive tools to build your analysis.",
         "objectives": [
           {
             "id": "ra-goal-crossword",
@@ -51,7 +51,7 @@
           },
           {
             "id": "ra-goal-scramble",
-            "label": "Win the Word Scramble",
+            "label": "Try every word in Word Scramble",
             "kind": "game",
             "gameType": "wordScramble",
             "resourceRef": "ra-glossary"

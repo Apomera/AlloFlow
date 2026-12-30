@@ -290,10 +290,11 @@
 
   function inferStoryTrailSubject(doc, studioId) {
     var path = String((doc && doc.location && doc.location.pathname) || '').toLowerCase();
-    var target = String(studioId || '').toLowerCase() + ' ' + path;
-    if (/(?:chain|spelling|morph)/.test(target) || /^(?:wc|sp|mo)$/.test(String(studioId || '').toLowerCase())) return 'phonics';
-    if (/vocab/.test(target) || String(studioId || '').toLowerCase() === 'vt') return 'vocab';
-    if (/math-teach/.test(target) || String(studioId || '').toLowerCase() === 'mf') return 'math';
+    var id = String(studioId || '').toLowerCase();
+    var target = id + ' ' + path;
+    if (/(?:chain|spelling|morph)/.test(target) || /^(?:wc|sp|mo)$/.test(id)) return 'phonics';
+    if (/vocab/.test(target) || id === 'vt') return 'vocab';
+    if (/(?:math-teach|area-model-teach|balance-teach|fraction-teach|number-line-teach|place-value-teach|time-teach|word-problem-teach|coord-teach|ratio-teach|geom-teach|data-teach)/.test(target) || /^(?:mf|mft|mt|am|bs|fr|nl|pv|tm|wp|co|ra|ge|dt)$/.test(id)) return 'math';
     return '';
   }
 
@@ -736,6 +737,1016 @@
     return count;
   }
 
+  function parseSharedStudioHash(win, opts) {
+    var o = opts || {};
+    var hashStr = typeof o.hash === 'string'
+      ? o.hash
+      : (win && win.location && typeof win.location.hash === 'string' ? win.location.hash : '');
+    if ((!hashStr || hashStr === '#') && win && win.__alloSharedStudioHash && typeof win.__alloSharedStudioHash === 'object') {
+      return Object.assign(Object.create(null), win.__alloSharedStudioHash);
+    }
+    var out = Object.create(null);
+    if (!hashStr || hashStr === '#') return out;
+    var body = hashStr.charAt(0) === '#' ? hashStr.slice(1) : hashStr;
+    body.split('&').forEach(function (pair) {
+      if (!pair) return;
+      var eq = pair.indexOf('=');
+      if (eq <= 0) return;
+      var rawKey = pair.slice(0, eq);
+      var rawVal = pair.slice(eq + 1);
+      var k = '';
+      var v = '';
+      try { k = decodeURIComponent(rawKey).trim().toLowerCase(); } catch (_) { k = rawKey.trim().toLowerCase(); }
+      var preservePlus = k === 'rehearse' || k === 'facts' || k === 'problems' || k === 'equations' || k === 'pairs';
+      try { v = decodeURIComponent(preservePlus ? rawVal : rawVal.replace(/\+/g, ' ')); } catch (_) { v = rawVal; }
+      if (!k || Object.prototype.hasOwnProperty.call(PROTO_BLOCK, k)) return;
+      out[k] = v;
+    });
+    var normalized = Object.create(null);
+    var learnersRaw = out.learners || out.learner || '';
+    if (learnersRaw) {
+      var codes = parseLearnerCodes(learnersRaw);
+      if (codes.length && !(codes.length === 1 && codes[0] === 'SmallGroup' && !/smallgroup/i.test(learnersRaw))) {
+        normalized.learners = codes;
+        normalized.learnersText = codes.join(', ');
+      }
+    }
+    var presetRaw = out.preset || out.family || '';
+    if (presetRaw) normalized.preset = cleanStr(presetRaw, 64);
+    var problemsRaw = out.problems || out.rehearse || out.facts || out.pairs || out.equations || out.words || '';
+    if (problemsRaw) normalized.problems = String(problemsRaw).slice(0, 4000);
+    if (out.lang) normalized.lang = cleanStr(out.lang, 16).toLowerCase();
+    if (out.wait) normalized.wait = cleanStr(out.wait, 16).toLowerCase();
+    if (out.pace) normalized.pace = cleanStr(out.pace, 16).toLowerCase();
+    if (out.count) normalized.count = cleanStr(out.count, 16);
+    if (out.quick === '1' || out.askonly === '1' || out.quick === 'true') normalized.quick = true;
+    if (out.from) normalized.from = cleanStr(out.from, 40);
+    normalized.raw = out;
+    if (win) {
+      win.__alloSharedStudioHash = normalized;
+      if (normalized.wait) win.__alloPendingStudioWait = normalized.wait;
+    }
+    if (o.clear !== false && Object.keys(out).length && win && win.history && typeof win.history.replaceState === 'function' && win.location) {
+      try { win.history.replaceState(null, '', win.location.pathname + (win.location.search || '')); } catch (_) {}
+    }
+    return normalized;
+  }
+
+  var FROM_SOURCES = {
+    console: { key: 'console', label: 'District Console', href: 'packets-district-console.html' },
+    'district-console': { key: 'console', label: 'District Console', href: 'packets-district-console.html' },
+    'week-planner': { key: 'week-planner', label: 'Weekly Rotation Planner', href: 'packets-week-planner.html' },
+    week: { key: 'week-planner', label: 'Weekly Rotation Planner', href: 'packets-week-planner.html' },
+    'lesson-block': { key: 'lesson-block', label: 'Small-Group Lesson Block', href: 'packets-lesson-block.html' },
+    block: { key: 'lesson-block', label: 'Small-Group Lesson Block', href: 'packets-lesson-block.html' },
+    results: { key: 'results', label: 'Add up results', href: 'packets-results.html' }
+  };
+
+  function resolveFromContext(fromKey) {
+    var k = cleanStr(fromKey || '', 40).toLowerCase();
+    if (!k || !Object.prototype.hasOwnProperty.call(FROM_SOURCES, k)) return null;
+    return FROM_SOURCES[k];
+  }
+
+  function hasBothSidesEq(rawText) {
+    var parts = String(rawText || '').split(';').map(function (s) { return s.trim(); }).filter(Boolean);
+    return parts.length >= 2 && parts.every(function (p) { return p.indexOf('=') >= 0; });
+  }
+
+  function ensureCustomPresetOption(doc, presetSelect) {
+    if (!presetSelect || !presetSelect.options) return;
+    var found = null;
+    for (var i = 0; i < presetSelect.options.length; i++) {
+      if (presetSelect.options[i].value === '__custom__') {
+        found = presetSelect.options[i];
+        break;
+      }
+    }
+    if (!found && doc && typeof doc.createElement === 'function') {
+      found = doc.createElement('option');
+      found.value = '__custom__';
+      found.textContent = 'Carried from handoff';
+      presetSelect.appendChild(found);
+    }
+    presetSelect.value = '__custom__';
+  }
+
+  function mountReturnContextBanner(doc, win, opts) {
+    if (!doc || typeof doc.createElement !== 'function') return null;
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var shared = win && win.__alloSharedStudioHash && typeof win.__alloSharedStudioHash === 'object'
+      ? win.__alloSharedStudioHash : null;
+    var ctx = resolveFromContext(o.from || (shared && shared.from) || '');
+    if (!ctx) return null;
+
+    var rawLearners = o.learners != null ? o.learners : (shared && shared.learners);
+    var learnerList = Array.isArray(rawLearners)
+      ? rawLearners
+      : (rawLearners ? parseLearnerCodes(rawLearners) : []);
+    var names = learnerList.map(function (c) { return cleanCodeName(c, 40); })
+      .filter(function (c) { return c && c !== 'SmallGroup'; })
+      .slice(0, 6);
+
+    var hosts = [];
+    if (Array.isArray(o.hosts) && o.hosts.length) {
+      hosts = o.hosts.slice();
+    } else {
+      if (o.setupHost) hosts.push(o.setupHost);
+      if (o.doneHost) hosts.push(o.doneHost);
+      if (o.hostEl) hosts.push(o.hostEl);
+      if (!hosts.length && typeof doc.querySelector === 'function') {
+        var autoSetup = doc.querySelector('section[id$="-setup"]');
+        var autoDone = doc.querySelector('section[id$="-done"]');
+        if (autoSetup) hosts.push(autoSetup);
+        if (autoDone) hosts.push(autoDone);
+      }
+    }
+
+    var uniqueHosts = [];
+    hosts.forEach(function (h) {
+      if (h && uniqueHosts.indexOf(h) < 0) uniqueHosts.push(h);
+    });
+    if (!uniqueHosts.length) return null;
+
+    var msg = 'Launched from ' + ctx.label + (names.length ? (' for ' + names.join(', ')) : '');
+    var mounted = [];
+    uniqueHosts.forEach(function (host) {
+      if (typeof host.querySelectorAll === 'function') {
+        Array.prototype.forEach.call(host.querySelectorAll('[data-return-context-banner="1"]'), function (old) {
+          if (old && old.parentNode) old.parentNode.removeChild(old);
+        });
+      }
+      var box = doc.createElement('div');
+      box.className = 'ts-firmup-box ts-return-banner';
+      box.setAttribute('data-return-context-banner', '1');
+      box.setAttribute('data-return-from', ctx.key);
+      box.setAttribute('role', 'region');
+      box.setAttribute('aria-label', 'Launch context');
+
+      var p = doc.createElement('p');
+      var strong = doc.createElement('strong');
+      strong.textContent = msg;
+      p.appendChild(strong);
+      box.appendChild(p);
+
+      var actions = doc.createElement('div');
+      actions.className = 'actions';
+      var link = doc.createElement('a');
+      link.className = 'btn btn-small';
+      link.setAttribute('href', ctx.href);
+      link.setAttribute('data-return-context-link', ctx.key);
+      link.textContent = 'Return to ' + ctx.label;
+      actions.appendChild(link);
+      box.appendChild(actions);
+
+      var heading = typeof host.querySelector === 'function' ? host.querySelector('h2') : null;
+      if (heading && heading.parentNode === host) {
+        host.insertBefore(box, heading.nextSibling);
+      } else {
+        host.insertBefore(box, host.firstChild || null);
+      }
+      mounted.push(box);
+    });
+    return mounted[0] || null;
+  }
+
+  function applySharedStudioHash(doc, win, opts) {
+    var o = opts || {};
+    var parsed = parseSharedStudioHash(win, { hash: o.hash, clear: o.clear !== false });
+    if (!parsed || (!parsed.learners && !parsed.preset && !parsed.problems && !parsed.lang && !parsed.wait && !parsed.quick && !parsed.from)) {
+      return parsed;
+    }
+    var EventCtor = (win && typeof win.Event === 'function') ? win.Event : (typeof Event === 'function' ? Event : null);
+    if (parsed.learnersText && o.learnerInput) {
+      o.learnerInput.value = parsed.learnersText;
+      if (EventCtor) o.learnerInput.dispatchEvent(new EventCtor('input', { bubbles: true }));
+    }
+    if (parsed.preset && o.presetSelect) {
+      var hasOpt = Array.prototype.some.call(o.presetSelect.options || [], function (opt) { return opt.value === parsed.preset; });
+      if (hasOpt) {
+        o.presetSelect.value = parsed.preset;
+        if (EventCtor) o.presetSelect.dispatchEvent(new EventCtor('change', { bubbles: true }));
+      }
+    }
+    var fromCtx = resolveFromContext(parsed.from || '');
+    if (parsed.problems) {
+      if (typeof o.onProblems === 'function') {
+        o.onProblems(parsed.problems, parsed);
+      } else if (o.problemsInput) {
+        var text = String(parsed.problems).replace(/\r\n?/g, '\n').trim();
+        if (o.problemJoin === '\n' && o.preserveSemicolon !== true && text.indexOf('\n') < 0 && text.indexOf(';') >= 0 && text.indexOf('|') < 0 && !hasBothSidesEq(text)) {
+          text = text.split(';').map(function (s) { return s.trim(); }).filter(Boolean).join('\n');
+        }
+        var shouldApply = true;
+        var finalText = text;
+        var fallbackReason = '';
+        if (typeof o.validateProblems === 'function') {
+          var vRes = o.validateProblems(text, parsed);
+          if (typeof vRes === 'boolean') {
+            shouldApply = vRes;
+          } else if (typeof vRes === 'number') {
+            shouldApply = vRes > 0;
+            parsed.problemsCount = vRes;
+          } else if (vRes && typeof vRes === 'object') {
+            shouldApply = vRes.ok !== undefined ? !!vRes.ok : (Number(vRes.count) > 0);
+            if (typeof vRes.text === 'string' && vRes.text.trim()) finalText = vRes.text;
+            if (vRes.count != null) parsed.problemsCount = Number(vRes.count) || 0;
+            if (typeof vRes.fallbackReason === 'string') fallbackReason = vRes.fallbackReason;
+          } else {
+            shouldApply = false;
+          }
+        }
+        if (shouldApply) {
+          o.problemsInput.value = finalText;
+          ensureCustomPresetOption(doc, o.presetSelect);
+          if (EventCtor) o.problemsInput.dispatchEvent(new EventCtor('input', { bubbles: true }));
+          ensureCustomPresetOption(doc, o.presetSelect);
+          parsed.problemsApplied = true;
+        } else {
+          parsed.problemsApplied = false;
+          parsed.problemsFallback = true;
+          var statusTarget = o.statusEl || (doc && typeof doc.querySelector === 'function' ? doc.querySelector('[id$="-setup-status"]') : null);
+          if (statusTarget) {
+            statusTarget.textContent = fallbackReason || (
+              'Carried reference problems' + (fromCtx ? (' from ' + fromCtx.label) : '') + ' — select a preset or edit the lines below.'
+            );
+          }
+        }
+      }
+    }
+    if (parsed.lang && o.langSelect) {
+      var hasLang = Array.prototype.some.call(o.langSelect.options || [], function (opt) { return opt.value === parsed.lang; });
+      if (hasLang) {
+        o.langSelect.value = parsed.lang;
+        if (EventCtor) o.langSelect.dispatchEvent(new EventCtor('change', { bubbles: true }));
+      }
+    }
+    if (parsed.wait) {
+      var waitSel = o.waitSelect || (doc && typeof doc.querySelector === 'function' ? doc.querySelector('[data-wait-pace-select="1"]') : null);
+      if (waitSel && Array.prototype.some.call(waitSel.options || [], function (opt) { return opt.value === parsed.wait; })) {
+        waitSel.value = parsed.wait;
+        if (EventCtor) waitSel.dispatchEvent(new EventCtor('change', { bubbles: true }));
+      }
+    }
+    if (parsed.quick && o.quickCheckbox) {
+      o.quickCheckbox.checked = true;
+    }
+    if (fromCtx) {
+      mountReturnContextBanner(doc, win, {
+        from: fromCtx.key,
+        learners: parsed.learners,
+        setupHost: o.setupHost,
+        doneHost: o.doneHost,
+        hosts: o.returnHosts
+      });
+    }
+    if (typeof o.onApplied === 'function') o.onApplied(parsed);
+    return parsed;
+  }
+
+  function firmUpPartitionKey(learners) {
+    var codes = Array.isArray(learners) ? learners : parseLearnerCodes(learners);
+    var cleaned = codes.map(function (c) { return cleanCodeName(c, 40).toLowerCase(); })
+      .filter(function (c) { return c && c !== 'smallgroup'; })
+      .sort();
+    if (!cleaned.length) return 'default';
+    var joined = cleaned.join('|');
+    var h = 2166136261 >>> 0;
+    for (var i = 0; i < joined.length; i++) {
+      h ^= joined.charCodeAt(i);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    return 'grp_' + ('00000000' + h.toString(16)).slice(-8);
+  }
+
+  function wireFirmUpControls(opts) {
+    var o = opts || {};
+    var doc = o.doc || (typeof document !== 'undefined' ? document : null);
+    var win = o.win || (doc && doc.defaultView) || (typeof window !== 'undefined' ? window : null);
+    var storageKey = String(o.storageKey || '');
+    var kind = String(o.kind || storageKey);
+    var bucket = o.bucket === 'facts' ? 'facts' : (o.bucket === 'words' ? 'words' : 'items');
+    var normalizeStore = typeof o.normalizeStore === 'function' ? o.normalizeStore : function (x) { return x || { kind: kind, moveOnDays: 2 }; };
+    var mergeStores = typeof o.mergeStores === 'function' ? o.mergeStores : function (_a, b) { return normalizeStore(b); };
+    var activeEntries = typeof o.activeEntries === 'function' ? o.activeEntries : function () { return []; };
+    var rememberBox = o.rememberCheckbox || null;
+    var moveDaysEl = o.moveDaysSelect || null;
+    var bannerEl = o.bannerEl || null;
+    var learnerInput = o.learnerInput || null;
+    var statusEl = o.statusEl || null;
+    var onStoreChange = typeof o.onStoreChange === 'function' ? o.onStoreChange : function () {};
+
+    var partitions = Object.create(null);
+    var currentPartKey = firmUpPartitionKey(learnerInput ? learnerInput.value : '');
+    partitions[currentPartKey] = normalizeStore(null);
+
+    function getStorage() {
+      try { return (win && win.localStorage) || null; } catch (_) { return null; }
+    }
+
+    function readEnvelopeFromStorage() {
+      var st = getStorage();
+      if (!storageKey || !st || typeof st.getItem !== 'function') return null;
+      var raw = null;
+      try { raw = st.getItem(storageKey); } catch (_) { raw = null; }
+      if (!raw) return null;
+      var parsed = safeParseJson(raw);
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+      return parsed;
+    }
+
+    function loadInitial() {
+      var env = readEnvelopeFromStorage();
+      if (!env) {
+        onStoreChange(getStore());
+        return;
+      }
+      if (env.byGroup && typeof env.byGroup === 'object' && !Array.isArray(env.byGroup)) {
+        Object.keys(env.byGroup).forEach(function (gk) {
+          if (Object.prototype.hasOwnProperty.call(PROTO_BLOCK, gk)) return;
+          partitions[gk] = normalizeStore(env.byGroup[gk]);
+        });
+      } else {
+        // v1 backwards-compatible migration: preserve legacy global store under 'default' and initial partition
+        var legacyNorm = normalizeStore(env);
+        partitions['default'] = legacyNorm;
+        if (currentPartKey !== 'default') partitions[currentPartKey] = normalizeStore(env);
+      }
+      if (!partitions[currentPartKey]) partitions[currentPartKey] = normalizeStore(null);
+      if (rememberBox) rememberBox.checked = true;
+      onStoreChange(getStore());
+    }
+
+    function buildEnvelope() {
+      var mergedTop = normalizeStore(null);
+      var byGroupOut = Object.create(null);
+      var cur = getStore();
+      var moveDays = (cur && cur.moveOnDays) || 2;
+      Object.keys(partitions).forEach(function (gk) {
+        if (Object.prototype.hasOwnProperty.call(PROTO_BLOCK, gk)) return;
+        var norm = normalizeStore(partitions[gk]);
+        byGroupOut[gk] = norm;
+        var m = mergeStores(mergedTop, norm);
+        mergedTop = (m && m.store) ? m.store : m;
+      });
+      mergedTop = normalizeStore(mergedTop);
+      mergedTop.moveOnDays = moveDays;
+      var out = Object.assign({}, mergedTop, { kind: kind, version: 2, moveOnDays: moveDays, byGroup: byGroupOut });
+      if (!out[bucket]) out[bucket] = {};
+      return out;
+    }
+
+    function hasAnyActiveRecords() {
+      return Object.keys(partitions).some(function (gk) {
+        var norm = normalizeStore(partitions[gk]);
+        var map = norm && norm[bucket];
+        return map && Object.keys(map).length > 0;
+      });
+    }
+
+    function persist() {
+      var st = getStorage();
+      if (!storageKey || !st) return false;
+      try {
+        if (rememberBox && !rememberBox.checked) {
+          if (typeof st.removeItem === 'function') st.removeItem(storageKey);
+          return false;
+        }
+        if (!hasAnyActiveRecords()) {
+          if (typeof st.removeItem === 'function') st.removeItem(storageKey);
+          return true;
+        }
+        if (typeof st.setItem === 'function') {
+          st.setItem(storageKey, JSON.stringify(buildEnvelope()));
+          return true;
+        }
+      } catch (_) {}
+      return false;
+    }
+
+    function getStore() {
+      if (!partitions[currentPartKey]) partitions[currentPartKey] = normalizeStore(null);
+      return partitions[currentPartKey];
+    }
+
+    function setStore(nextStore, shouldPersist) {
+      partitions[currentPartKey] = normalizeStore(nextStore);
+      if (shouldPersist !== false) persist();
+      onStoreChange(getStore());
+      return getStore();
+    }
+
+    function mergeImported(rawIncoming) {
+      var res = mergeStores(getStore(), rawIncoming);
+      if (res && res.ok === false) return res;
+      var next = (res && res.store) ? res.store : res;
+      partitions[currentPartKey] = normalizeStore(next);
+      persist();
+      onStoreChange(getStore());
+      return res;
+    }
+
+    function clearActive() {
+      var cur = getStore();
+      var empty = normalizeStore({ kind: kind, moveOnDays: (cur && cur.moveOnDays) || 2 });
+      partitions[currentPartKey] = empty;
+      persist();
+      onStoreChange(getStore());
+      if (statusEl) statusEl.textContent = 'Cleared the firm-up list.';
+      return empty;
+    }
+
+    function syncPartition() {
+      var nextKey = firmUpPartitionKey(learnerInput ? learnerInput.value : '');
+      if (nextKey === currentPartKey) return getStore();
+      currentPartKey = nextKey;
+      if (!partitions[currentPartKey]) partitions[currentPartKey] = normalizeStore(null);
+      onStoreChange(getStore());
+      return getStore();
+    }
+
+    if (rememberBox) {
+      rememberBox.addEventListener('change', function () {
+        persist();
+      });
+    }
+    if (moveDaysEl) {
+      moveDaysEl.addEventListener('change', function () {
+        var cur = getStore();
+        cur.moveOnDays = Math.max(1, Math.min(3, Math.round(Number(moveDaysEl.value) || 2)));
+        partitions[currentPartKey] = normalizeStore(cur);
+        persist();
+      });
+    }
+    if (learnerInput) {
+      learnerInput.addEventListener('input', syncPartition);
+      learnerInput.addEventListener('change', syncPartition);
+    }
+
+    var clearBtn = o.clearBtn || null;
+    if (!clearBtn && bannerEl && doc) {
+      clearBtn = bannerEl.querySelector('[data-clear-firmup="1"]');
+      if (!clearBtn) {
+        clearBtn = doc.createElement('button');
+        clearBtn.type = 'button';
+        clearBtn.className = 'btn btn-small';
+        clearBtn.setAttribute('data-clear-firmup', '1');
+        if (o.clearBtnId) clearBtn.id = o.clearBtnId;
+        clearBtn.textContent = 'Clear firm-up list';
+        var actionsWrap = bannerEl.querySelector('.actions');
+        if (!actionsWrap) {
+          actionsWrap = doc.createElement('p');
+          actionsWrap.className = 'actions';
+          bannerEl.appendChild(actionsWrap);
+        }
+        actionsWrap.appendChild(clearBtn);
+      }
+    }
+    if (clearBtn && clearBtn.getAttribute('data-clear-firmup-wired') !== '1') {
+      clearBtn.setAttribute('data-clear-firmup-wired', '1');
+      clearBtn.addEventListener('click', clearActive);
+    }
+
+    loadInitial();
+
+    return {
+      getStore: getStore,
+      setStore: setStore,
+      mergeImported: mergeImported,
+      clearActive: clearActive,
+      persist: persist,
+      syncPartition: syncPartition,
+      getPartitionKey: function () { return currentPartKey; },
+      activeCount: function () { return activeEntries(getStore()).length; }
+    };
+  }
+
+  function applyOfflineOnlyStudioGuards(doc) {
+    if (!doc || typeof doc.querySelector !== 'function') return false;
+    var meta = doc.querySelector('meta[name="alloflow-offline-only"][content="1"]');
+    if (!meta) return false;
+    var selectors = [
+      'a[href*="packets-drive.html"]',
+      '[id$="-open-form-drive"]',
+      '[id$="-done-open-form"]',
+      '[id$="-send-drive"]',
+      '[id$="-send-sheets"]',
+      '[id$="-practice-drive"]',
+      '[id$="-build-form"]',
+      '[id$="-copy-form-lines"]',
+      '[id$="-done-copy-form"]'
+    ];
+    Array.prototype.forEach.call(doc.querySelectorAll(selectors.join(',')), function (el) {
+      el.hidden = true;
+      el.setAttribute('data-offline-hidden', '1');
+    });
+    return true;
+  }
+
+  function hasCustomizedGroupMarks(pendingMarks, learners) {
+    if (!Array.isArray(learners) || learners.length <= 1 || !pendingMarks) return false;
+    for (var i = 0; i < learners.length; i++) {
+      var v = pendingMarks[learners[i]];
+      if (v === false || v === 'prompted') return true;
+    }
+    return false;
+  }
+
+  function handleGroupMarkShortcut(session, pendingMarks, key) {
+    if (!session) return false;
+    var k = String(key || '').toLowerCase();
+    var learners = typeof session.learners === 'function' ? session.learners() : [];
+    if (learners.length <= 1) {
+      if (k === 'g') { session.mark(true); return true; }
+      if (k === 'n') { session.mark(false); return true; }
+      return false;
+    }
+    var customized = hasCustomizedGroupMarks(pendingMarks, learners);
+    if (k === 'g') {
+      if (customized && typeof session.markGroup === 'function') session.markGroup(pendingMarks);
+      else session.mark(true);
+      return true;
+    }
+    if (k === 'n') {
+      if (customized) return false; // Protect customized per-student marks from accidental all-Not-yet overwrite
+      session.mark(false);
+      return true;
+    }
+    return false;
+  }
+
+  function renderStudioBilingualGlossary(doc, hostEl, topicKey, langCode, stationBilingual) {
+    if (!doc || !hostEl) return false;
+    hostEl.replaceChildren();
+    var code = cleanStr(langCode || '', 16).toLowerCase();
+    if (!code || code === 'en' || !stationBilingual) {
+      hostEl.hidden = true;
+      return false;
+    }
+    var raw = null;
+    if (typeof stationBilingual.getMathGlossary === 'function') {
+      raw = stationBilingual.getMathGlossary(topicKey, code);
+    } else if (typeof stationBilingual.getMathTerms === 'function') {
+      raw = stationBilingual.getMathTerms(topicKey, code);
+    }
+    var terms = Array.isArray(raw) ? raw : (raw && Array.isArray(raw.terms) ? raw.terms : []);
+    if (!terms.length) {
+      hostEl.hidden = true;
+      return false;
+    }
+    var dir = (raw && (raw.dir === 'rtl' || raw.rtl)) ? 'rtl' : 'ltr';
+    if (dir === 'ltr' && typeof stationBilingual.getLanguagePack === 'function') {
+      var pk = stationBilingual.getLanguagePack(code);
+      if (pk && (pk.dir === 'rtl' || pk.rtl)) dir = 'rtl';
+    }
+    hostEl.setAttribute('dir', dir);
+    hostEl.setAttribute('lang', code);
+    var title = doc.createElement('strong');
+    title.textContent = (raw && raw.heading) ? String(raw.heading) : 'Key math words: ';
+    hostEl.appendChild(title);
+    terms.slice(0, 6).forEach(function (t, idx) {
+      var en = typeof t === 'string' ? t : (t.en || t.term || t.word || '');
+      var tr = typeof t === 'string' ? '' : (t.tr || t.translation || t.text || t.value || '');
+      if (!en && !tr) return;
+      if (idx > 0) hostEl.appendChild(doc.createTextNode(' · '));
+      var span = doc.createElement('span');
+      span.className = 'studio-gloss-item';
+      span.textContent = tr ? (en + ' = ' + tr) : en;
+      hostEl.appendChild(span);
+    });
+    hostEl.hidden = false;
+    return true;
+  }
+
+  var SAFE_STUDIO_SCRIPTS = {
+    'packets_math_render.js': 1,
+    'packets_zip.js': 1,
+    'packets_docx.js': 1,
+    'packets_math_visual_practice.js': 1
+  };
+  var scriptLoadCache = Object.create(null);
+
+  function loadStudioScript(doc, win, src) {
+    var cleanSrc = String(src || '').trim();
+    if (!Object.prototype.hasOwnProperty.call(SAFE_STUDIO_SCRIPTS, cleanSrc)) {
+      return Promise.resolve(false);
+    }
+    var w = win || (doc && doc.defaultView) || (typeof window !== 'undefined' ? window : null);
+    var d = doc || (w && w.document) || (typeof document !== 'undefined' ? document : null);
+    if (cleanSrc === 'packets_math_render.js' && w && w.AlloPacketMathRender) return Promise.resolve(true);
+    if (cleanSrc === 'packets_zip.js' && w && w.AlloPacketZip) return Promise.resolve(true);
+    if (cleanSrc === 'packets_docx.js' && w && w.AlloPacketDocx) return Promise.resolve(true);
+    if (cleanSrc === 'packets_math_visual_practice.js' && w && w.AlloPacketMathVisualPractice) return Promise.resolve(true);
+    if (!d || typeof d.createElement !== 'function') return Promise.resolve(false);
+    var head = d.head || d.documentElement || d.body;
+    if (!head || typeof head.appendChild !== 'function') return Promise.resolve(false);
+    var cacheKey = cleanSrc;
+    if (d.querySelector && d.querySelector('script[src="' + cleanSrc + '"]') && scriptLoadCache[cacheKey]) {
+      return scriptLoadCache[cacheKey];
+    }
+    var p = new Promise(function (resolve) {
+      var el = d.createElement('script');
+      el.src = cleanSrc;
+      el.async = false;
+      el.onload = function () { resolve(true); };
+      el.onerror = function () {
+        if (el.parentNode) { try { el.parentNode.removeChild(el); } catch (_) {} }
+        delete scriptLoadCache[cacheKey];
+        resolve(false);
+      };
+      head.appendChild(el);
+    });
+    scriptLoadCache[cacheKey] = p;
+    return p;
+  }
+
+  function resolveStudioMathRender(doc, opts) {
+    var o = opts && typeof opts === 'object' ? opts : {};
+    if (o.mathRender === false) return null;
+    if (o.mathRender && typeof o.mathRender === 'object') return o.mathRender;
+    var w = (doc && doc.defaultView) || (typeof window !== 'undefined' ? window : null);
+    if (w && w.AlloPacketMathRender && typeof w.AlloPacketMathRender === 'object') return w.AlloPacketMathRender;
+    if (root && root.AlloPacketMathRender && typeof root.AlloPacketMathRender === 'object') return root.AlloPacketMathRender;
+    if (typeof require === 'function') {
+      try {
+        var mod = require('./packets_math_render.js');
+        if (mod && typeof mod === 'object') return mod;
+      } catch (_) {}
+    }
+    return null;
+  }
+
+  function renderStudioMath(doc, expr, langOrOpts) {
+    var d = doc || (typeof document !== 'undefined' ? document : null);
+    if (!d || typeof d.createElement !== 'function') return null;
+    var o = typeof langOrOpts === 'string'
+      ? { lang: langOrOpts }
+      : (langOrOpts && typeof langOrOpts === 'object' ? langOrOpts : {});
+    var raw = String(expr == null ? '' : expr);
+    var w = d.defaultView || (typeof window !== 'undefined' ? window : null);
+    var lang = cleanStr(o.lang || 'en', 16).toLowerCase().split('-')[0] || 'en';
+    var bi = o.stationBilingual || (w && w.AlloPacketStationBilingual) || (root && root.AlloPacketStationBilingual) || null;
+    var mr = resolveStudioMathRender(d, o);
+    if (mr && typeof mr.renderMathNodes === 'function') {
+      var node = mr.renderMathNodes(d, raw, {
+        lang: lang,
+        stationBilingual: bi,
+        display: !!o.display,
+        className: o.className || '',
+        plainFractions: !!o.plainFractions
+      });
+      if (node) return node;
+    }
+    // Graceful pure-DOM standalone fallback when AlloPacketMathRender is absent
+    var span = d.createElement('span');
+    span.className = 'am-math' + (o.display ? ' am-math-display' : '') + (o.className ? (' ' + cleanStr(o.className, 40)) : '');
+    span.setAttribute('role', 'text');
+    span.setAttribute('aria-label', raw);
+    var vis = d.createElement('span');
+    vis.className = 'am-math-vis';
+    vis.setAttribute('aria-hidden', 'true');
+    var norm = raw.replace(/\u00b2/g, '^2').replace(/\u00b3/g, '^3');
+    var re = /\^(\d+)|([-\u2212])/g;
+    var last = 0;
+    var m;
+    while ((m = re.exec(norm)) !== null) {
+      if (m.index > last) vis.appendChild(d.createTextNode(norm.slice(last, m.index)));
+      if (m[1]) {
+        var sup = d.createElement('sup');
+        sup.className = 'am-sup';
+        sup.textContent = m[1];
+        vis.appendChild(sup);
+      } else {
+        var prev = m.index > 0 ? norm.charAt(m.index - 1) : '';
+        var next = norm.charAt(m.index + 1) || '';
+        vis.appendChild(d.createTextNode((/[a-zA-Z]/.test(prev) && /[a-zA-Z]/.test(next)) ? '-' : '\u2212'));
+      }
+      last = m.index + m[0].length;
+    }
+    if (last < norm.length) vis.appendChild(d.createTextNode(norm.slice(last)));
+    span.appendChild(vis);
+    return span;
+  }
+
+  function mountStudioMath(doc, hostEl, expr, langOrOpts) {
+    if (!doc || !hostEl) return null;
+    hostEl.replaceChildren();
+    var s = String(expr == null ? '' : expr);
+    if (!s) return null;
+    var node = renderStudioMath(doc, s, langOrOpts);
+    if (node) {
+      hostEl.appendChild(node);
+      return node;
+    }
+    hostEl.textContent = s;
+    return hostEl;
+  }
+
+  function buildSecondaryMathHandoffHref(strand, unit, learners) {
+    var st = String(strand || 'algebra').trim().toLowerCase();
+    if (st !== 'rational' && st !== 'algebra' && st !== 'geometry') st = 'algebra';
+    var parts = ['strand=' + encodeURIComponent(st)];
+    var cleanUnit = String(unit || '').replace(/[^a-zA-Z0-9_-]+/g, '').slice(0, 32);
+    if (cleanUnit) parts.push('unit=' + encodeURIComponent(cleanUnit));
+    var rawLearners = Array.isArray(learners) ? learners : parseLearnerCodes(learners);
+    var cleanCodes = rawLearners
+      .map(function (c) { return cleanCodeName(c); })
+      .filter(function (c) { return c && c !== 'SmallGroup'; })
+      .slice(0, 6);
+    if (cleanCodes.length) parts.push('learners=' + encodeURIComponent(cleanCodes.join(',')));
+    return 'packets-math-secondary.html#' + parts.join('&');
+  }
+
+  function serializeStudioSvg(svgOrStr) {
+    if (!svgOrStr) return '';
+    if (typeof svgOrStr === 'string') {
+      var s = svgOrStr.trim();
+      if (s.indexOf('<svg') !== 0) return '';
+      return s.replace(/<script[\s\S]*?<\/script>/gi, '')
+        .replace(/<foreignObject[\s\S]*?<\/foreignObject>/gi, '')
+        .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+        .replace(/javascript\s*:/gi, '');
+    }
+    var w = (svgOrStr.ownerDocument && svgOrStr.ownerDocument.defaultView) || (typeof window !== 'undefined' ? window : null);
+    if (w && typeof w.XMLSerializer === 'function') {
+      try {
+        return serializeStudioSvg(new w.XMLSerializer().serializeToString(svgOrStr));
+      } catch (_) {}
+    }
+    if (typeof svgOrStr.outerHTML === 'string') return serializeStudioSvg(svgOrStr.outerHTML);
+    return '';
+  }
+
+  function downloadBinaryBlob(doc, win, fileName, bytes, mime) {
+    if (!doc || !win || !bytes || !win.URL || typeof win.URL.createObjectURL !== 'function' || !doc.body) return false;
+    var blob = new win.Blob([bytes], { type: mime || 'application/octet-stream' });
+    var url = win.URL.createObjectURL(blob);
+    var a = doc.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    a.hidden = true;
+    var ok = false;
+    try {
+      doc.body.appendChild(a);
+      a.click();
+      ok = true;
+    } finally {
+      if (a.parentNode) a.parentNode.removeChild(a);
+      setTimeout(function () { try { win.URL.revokeObjectURL(url); } catch (_) {} }, ok ? 15000 : 0);
+    }
+    return ok;
+  }
+
+  function downloadStudioVisualDocx(opts) {
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var doc = o.doc || (typeof document !== 'undefined' ? document : null);
+    var win = o.win || (doc && doc.defaultView) || (typeof window !== 'undefined' ? window : null);
+    var statusEl = o.statusEl || null;
+    var title = cleanStr(o.title || o.studioLabel || 'Visual Math Worksheet', 110) || 'Visual Math Worksheet';
+    var prefix = String(o.studioKey || 'math').replace(/[^a-z0-9_-]+/gi, '').toLowerCase() || 'math';
+    var fileName = cleanStr(o.fileName || ('Packets-' + prefix + '-worksheet-' + todayIso(o.now) + '.docx'), 120);
+    var rawItems = Array.isArray(o.items) ? o.items : [];
+    if (!rawItems.length) {
+      if (statusEl) statusEl.textContent = 'Enter at least one problem first.';
+      return Promise.resolve({ ok: false, fileName: fileName, bytes: null, error: 'empty' });
+    }
+    var learners = Array.isArray(o.learners) ? o.learners : parseLearnerCodes(o.learners);
+    var homeLang = cleanStr(o.homeLang || '', 16).toLowerCase().split('-')[0];
+    if (homeLang === 'en') homeLang = '';
+    var bi = o.stationBilingual || (win && win.AlloPacketStationBilingual) || (root && root.AlloPacketStationBilingual) || null;
+    var bilingualGlossary = o.bilingualGlossary || null;
+    if (!bilingualGlossary && homeLang && bi && typeof bi.getMathGlossary === 'function') {
+      try { bilingualGlossary = bi.getMathGlossary(o.studioKey || 'mt', homeLang); } catch (_) { bilingualGlossary = null; }
+    }
+
+    var normItems = rawItems.map(function (it, idx) {
+      if (!it || typeof it !== 'object') return null;
+      var svgMarkup = it.svg ? serializeStudioSvg(it.svg) : (it.svgEl ? serializeStudioSvg(it.svgEl) : '');
+      var out = {
+        number: idx + 1,
+        prompt: cleanStr(it.prompt || it.expr || it.text || '', 360),
+        expression: cleanStr(it.expression || it.expr || '', 220),
+        answer: it.answer != null ? cleanStr(String(it.answer), 180) : '',
+        note: cleanStr(it.note || it.hint || it.cue || '', 260),
+        workspaceType: cleanStr(it.workspaceType || it.workspace || o.workspaceType || '', 40)
+      };
+      if (Array.isArray(it.steps) && it.steps.length) out.steps = it.steps.slice(0, 6);
+      if (svgMarkup) out.svg = svgMarkup;
+      if (typeof it.imageUri === 'string' && it.imageUri) out.imageUri = it.imageUri;
+      if (typeof it.aidUri === 'string' && it.aidUri) out.aidUri = it.aidUri;
+      if (it.imageAlt || it.aidLabel) out.imageAlt = cleanStr(it.imageAlt || it.aidLabel, 140);
+      return out;
+    }).filter(Boolean);
+
+    var normExamples = (Array.isArray(o.workedExamples) ? o.workedExamples : []).map(function (ex) {
+      if (!ex || typeof ex !== 'object') return ex;
+      var copy = Object.assign({}, ex);
+      if (copy.svgEl && !copy.svg) copy.svg = serializeStudioSvg(copy.svgEl);
+      else if (copy.svg) copy.svg = serializeStudioSvg(copy.svg);
+      delete copy.svgEl;
+      return copy;
+    });
+
+    var lesson = {
+      title: title,
+      subtitle: cleanStr(o.subtitle || o.studioLabel || '', 120),
+      directions: cleanStr(o.directions || 'Show your thinking using the visual model and workspace, then write your final answer.', 260),
+      bigIdea: cleanStr(o.bigIdea || '', 240),
+      strategyCue: cleanStr(o.strategyCue || '', 260),
+      workspaceType: cleanStr(o.workspaceType || '', 40),
+      homeLang: homeLang,
+      homeLanguages: homeLang ? [homeLang] : [],
+      bilingualGlossary: bilingualGlossary,
+      headerFields: {
+        name: learners.length && !(learners.length === 1 && learners[0] === 'SmallGroup') ? learners.join(', ') : '',
+        date: todayIso(o.now)
+      },
+      workedExamples: normExamples,
+      items: normItems,
+      answerKeyOn: o.answerKeyOn !== false
+    };
+
+    function ensureDocxApis() {
+      var docxApi = o.docx || (win && win.AlloPacketDocx) || (root && root.AlloPacketDocx) || null;
+      if (docxApi && (typeof docxApi.buildVisualMathDocxAsync === 'function' || typeof docxApi.buildVisualMathDocx === 'function')) {
+        return Promise.resolve(docxApi);
+      }
+      if (typeof require === 'function' && (!doc || !win || !doc.head)) {
+        try {
+          var loadedZip = require('./packets_zip.js');
+          var loadedDocx = require('./packets_docx.js');
+          if (win && loadedZip && !win.AlloPacketZip) win.AlloPacketZip = loadedZip;
+          if (win && loadedDocx && !win.AlloPacketDocx) win.AlloPacketDocx = loadedDocx;
+          if (loadedDocx) return Promise.resolve(loadedDocx);
+        } catch (_) {}
+      }
+      return loadStudioScript(doc, win, 'packets_zip.js').then(function () {
+        return loadStudioScript(doc, win, 'packets_docx.js');
+      }).then(function () {
+        return (win && win.AlloPacketDocx) || (root && root.AlloPacketDocx) || null;
+      });
+    }
+
+    if (statusEl) statusEl.textContent = 'Building editable Word worksheet (.docx)...';
+
+    return ensureDocxApis().then(function (docxApi) {
+      if (!docxApi) {
+        if (statusEl) statusEl.textContent = 'Word (.docx) export module is unavailable on this device.';
+        return { ok: false, fileName: fileName, bytes: null, error: 'missing_docx' };
+      }
+      var zipApi = o.zip || (win && win.AlloPacketZip) || (root && root.AlloPacketZip) || null;
+      var docxOpts = {
+        title: title,
+        subtitle: lesson.subtitle,
+        filename: fileName,
+        homeLang: homeLang,
+        bilingualLang: homeLang,
+        bilingualGlossary: bilingualGlossary,
+        answerKeyOn: o.answerKeyOn !== false,
+        workspaceType: lesson.workspaceType,
+        win: win,
+        doc: doc
+      };
+      if (zipApi) docxOpts.zip = zipApi;
+      if (typeof o.rasterizer === 'function') docxOpts.rasterizer = o.rasterizer;
+      var buildPromise = typeof docxApi.buildVisualMathDocxAsync === 'function'
+        ? Promise.resolve(docxApi.buildVisualMathDocxAsync(lesson, docxOpts))
+        : Promise.resolve(docxApi.buildVisualMathDocx(lesson, docxOpts));
+      return buildPromise.then(function (res) {
+        var bytes = (res instanceof Uint8Array) ? res : (res && res.bytes instanceof Uint8Array ? res.bytes : null);
+        if (!bytes || !bytes.length) {
+          if (statusEl) statusEl.textContent = 'Could not generate Word (.docx) worksheet.';
+          return { ok: false, fileName: fileName, bytes: null, error: 'empty_bytes' };
+        }
+        var ok = o.skipDownload ? true : downloadBinaryBlob(
+          doc, win, fileName, bytes,
+          'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+        );
+        if (statusEl) {
+          statusEl.textContent = ok
+            ? ('Downloaded ' + fileName + ' (editable Word worksheet with visual models and key).')
+            : 'Word (.docx) download is unavailable in this browser.';
+        }
+        return { ok: ok, fileName: fileName, bytes: bytes };
+      });
+    }).catch(function (err) {
+      if (statusEl) statusEl.textContent = 'Could not build Word (.docx) worksheet.';
+      return { ok: false, fileName: fileName, bytes: null, error: String((err && err.message) || err || 'error') };
+    });
+  }
+
+  function downloadStudioQuickCheck(opts) {
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var doc = o.doc || (typeof document !== 'undefined' ? document : null);
+    var win = o.win || (doc && doc.defaultView) || (typeof window !== 'undefined' ? window : null);
+    var statusEl = o.statusEl || null;
+    var rawPrefix = String(o.prefix || o.studioKey || 'pv').replace(/[^a-z0-9_-]+/gi, '').toLowerCase() || 'pv';
+    var validPrefixes = { mt: 1, pv: 1, am: 1, wp: 1, fr: 1, tm: 1, bs: 1, nl: 1, sec: 1 };
+    var prefix = validPrefixes[rawPrefix] ? rawPrefix : 'pv';
+    var studioTitle = cleanStr(o.studioTitle || o.studioLabel || 'Visual Math Check', 100) || 'Visual Math Check';
+    var title = cleanStr(o.title || (studioTitle + ' — Quick Exit Check'), 120) || (studioTitle + ' — Quick Exit Check');
+    var fileName = cleanStr(o.fileName || ('Packets-' + prefix + '-exit-check-' + todayIso(o.now) + '.html'), 120);
+    var maxItems = Number(o.maxItems) > 0 ? Math.max(1, Math.min(5, Math.floor(Number(o.maxItems)))) : 5;
+    var rawItems = Array.isArray(o.items) ? o.items : [];
+    var checkItems = [];
+    for (var i = 0; i < rawItems.length && checkItems.length < maxItems; i++) {
+      var raw = rawItems[i];
+      if (!raw || typeof raw !== 'object') continue;
+      var prompt = cleanStr(raw.prompt || raw.expr || raw.equation || raw.word || '', 360);
+      var targetVal = raw.target != null ? raw.target : (raw.ansDisp != null ? raw.ansDisp : raw.answer);
+      var target = targetVal != null ? cleanStr(String(targetVal), 160) : '';
+      if (!prompt || !target) continue;
+      var svgMarkup = raw.svgPrompt ? serializeStudioSvg(raw.svgPrompt)
+        : (raw.svg ? serializeStudioSvg(raw.svg) : (raw.svgEl ? serializeStudioSvg(raw.svgEl) : ''));
+      var item = {
+        id: cleanStr(raw.id || (prefix + '-chk-' + String(checkItems.length + 1).padStart(2, '0')), 40),
+        prompt: prompt,
+        word: cleanStr(raw.word || raw.expr || prompt, 80),
+        target: target,
+        answerKind: cleanStr(raw.answerKind || raw.kind || 'number', 24)
+      };
+      if (Array.isArray(raw.acceptedAnswers) && raw.acceptedAnswers.length) {
+        item.acceptedAnswers = raw.acceptedAnswers.map(function (a) { return cleanStr(String(a), 160); }).filter(Boolean).slice(0, 8);
+      }
+      if (Array.isArray(raw.choices) && raw.choices.length >= 2) {
+        item.choices = raw.choices.map(function (c) { return cleanStr(String(c), 120); }).filter(Boolean).slice(0, 6);
+      }
+      if (svgMarkup) item.svgPrompt = svgMarkup;
+      if (raw.tag) item.tag = cleanStr(raw.tag, 60);
+      // Check-mode integrity: hints, hintLadder, svgHint, solutionText, workedExample, diagHints are intentionally omitted.
+      checkItems.push(item);
+    }
+    if (!checkItems.length) {
+      if (statusEl) statusEl.textContent = 'Enter at least one problem before building an exit check.';
+      return Promise.resolve({ ok: false, fileName: fileName, html: '', itemCount: 0, mode: 'check', form: prefix + '-check', error: 'empty' });
+    }
+
+    var learners = Array.isArray(o.learners) ? o.learners : parseLearnerCodes(o.learners);
+    var homeLang = cleanStr(o.homeLang || '', 16).toLowerCase().split('-')[0];
+    if (homeLang === 'en') homeLang = '';
+    var bi = o.stationBilingual || (win && win.AlloPacketStationBilingual) || (root && root.AlloPacketStationBilingual) || null;
+    var mr = o.mathRender === false ? false : (o.mathRender || (win && win.AlloPacketMathRender) || (root && root.AlloPacketMathRender) || null);
+
+    function ensureVisualPracticeApi() {
+      var vp = o.visualPractice || (win && win.AlloPacketMathVisualPractice) || (root && root.AlloPacketMathVisualPractice) || null;
+      if (vp && typeof vp.buildHtml === 'function') return Promise.resolve(vp);
+      if (typeof require === 'function' && (!doc || !win || !doc.head)) {
+        try {
+          var loadedVp = require('./packets_math_visual_practice.js');
+          if (win && loadedVp && !win.AlloPacketMathVisualPractice) win.AlloPacketMathVisualPractice = loadedVp;
+          if (loadedVp && typeof loadedVp.buildHtml === 'function') return Promise.resolve(loadedVp);
+        } catch (_) {}
+      }
+      return loadStudioScript(doc, win, 'packets_math_visual_practice.js').then(function () {
+        return (win && win.AlloPacketMathVisualPractice) || (root && root.AlloPacketMathVisualPractice) || null;
+      });
+    }
+
+    if (statusEl) statusEl.textContent = 'Building offline Student Exit Check (.html)...';
+
+    return ensureVisualPracticeApi().then(function (vp) {
+      if (!vp || typeof vp.buildHtml !== 'function') {
+        if (statusEl) statusEl.textContent = 'Offline Exit Check builder is unavailable on this device.';
+        return { ok: false, fileName: fileName, html: '', itemCount: 0, mode: 'check', form: prefix + '-check', error: 'missing_builder' };
+      }
+      var html = vp.buildHtml({
+        mode: 'check',
+        prefix: prefix,
+        studioTitle: studioTitle,
+        title: title,
+        fileName: fileName,
+        learners: learners,
+        learner: o.learner || '',
+        homeLang: homeLang,
+        stationBilingual: bi,
+        mathRender: mr,
+        items: checkItems,
+        now: o.now
+      });
+      if (!html) {
+        if (statusEl) statusEl.textContent = 'Could not generate offline Student Exit Check.';
+        return { ok: false, fileName: fileName, html: '', itemCount: 0, mode: 'check', form: prefix + '-check', error: 'empty_html' };
+      }
+      var ok = o.skipDownload ? true : downloadBlob(doc, win, fileName, html, 'text/html;charset=utf-8');
+      if (statusEl) {
+        statusEl.textContent = ok
+          ? ('Downloaded ' + fileName + ' (lean ' + checkItems.length + '-item offline Student Exit Check, hints stripped).')
+          : 'Exit Check download is unavailable in this browser.';
+      }
+      return {
+        ok: ok,
+        fileName: fileName,
+        html: html,
+        itemCount: checkItems.length,
+        mode: 'check',
+        form: prefix + '-check'
+      };
+    }).catch(function (err) {
+      if (statusEl) statusEl.textContent = 'Could not build offline Student Exit Check.';
+      return { ok: false, fileName: fileName, html: '', itemCount: 0, mode: 'check', form: prefix + '-check', error: String((err && err.message) || err || 'error') };
+    });
+  }
+
   function sendCsvToAddUpResults(doc, win, opts) {
     var o = opts || {};
     var w = win || (doc && doc.defaultView) || (typeof window !== 'undefined' ? window : null);
@@ -838,6 +1849,7 @@
     var viewWin = doc.defaultView || (typeof window !== 'undefined' ? window : null);
     try {
       enhanceCustomBuilderFolds(doc, viewWin);
+      applyOfflineOnlyStudioGuards(doc);
     } catch (_) {}
     try {
       enhanceStudioResultsActions(doc, viewWin);
@@ -865,6 +1877,154 @@
     return !!(el && el.checked);
   }
 
+  function isEditableOrDialogTarget(doc, tgt) {
+    if (doc && typeof doc.querySelector === 'function' && doc.querySelector('dialog[open],[role="dialog"][aria-modal="true"]:not([hidden])')) {
+      return true;
+    }
+    var tag = tgt && tgt.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (tgt && tgt.isContentEditable)) return true;
+    if (tgt && typeof tgt.closest === 'function' && tgt.closest('[contenteditable]:not([contenteditable="false"]),dialog,[role="dialog"],[aria-modal="true"]')) {
+      return true;
+    }
+    return false;
+  }
+
+  function findVisibleSpeakButton(doc, liveEl) {
+    var scopes = [];
+    if (liveEl && typeof liveEl.querySelectorAll === 'function') scopes.push(liveEl);
+    if (doc && typeof doc.querySelectorAll === 'function') scopes.push(doc);
+    for (var s = 0; s < scopes.length; s++) {
+      var btns = scopes[s].querySelectorAll('[data-speak-prompt="1"]');
+      for (var i = 0; i < btns.length; i++) {
+        var b = btns[i];
+        if (!b || b.hidden || b.disabled) continue;
+        if (b.closest && b.closest('[hidden]')) continue;
+        return b;
+      }
+    }
+    return null;
+  }
+
+  function wireStudioShortcuts(doc, opts) {
+    if (!doc || typeof doc.addEventListener !== 'function') return null;
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var prefix = String(o.prefix || '').trim();
+    var getEl = function (id) { return id && doc.getElementById ? doc.getElementById(id) : null; };
+    var liveId = o.liveId || (prefix ? (prefix + '-live') : '');
+    var boardClass = o.boardClass || (prefix ? (prefix + '-board-mode') : '');
+    var boardToggleId = o.boardToggleId || (prefix ? (prefix + '-board-toggle') : '');
+    var textSizeId = o.textSizeId || (prefix ? (prefix + '-text-size') : '');
+    var saveGroupId = o.saveGroupId || (prefix ? (prefix + '-save-group-turn') : '');
+    var checkPhase = o.checkPhase || 'check';
+    var advancePhases = Array.isArray(o.advancePhases) ? o.advancePhases : [];
+
+    var handler = function (ev) {
+      var liveEl = liveId ? getEl(liveId) : null;
+      if (liveEl && liveEl.hidden) return;
+      var session = typeof o.getSession === 'function' ? o.getSession() : null;
+      if (!session) return;
+      if (ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      var tgt = ev.target;
+      if (isEditableOrDialogTarget(doc, tgt)) return;
+      var k = String(ev.key || '').toLowerCase();
+      var ph = typeof session.phase === 'function' ? session.phase() : '';
+      if (k === 'escape' && boardClass && doc.body && doc.body.classList && doc.body.classList.contains(boardClass)) {
+        ev.preventDefault();
+        wireBoardEscapeFocus(doc, { toggleId: boardToggleId });
+        return;
+      }
+      if (k === 'escape') {
+        var openDet = (tgt && typeof tgt.closest === 'function' && tgt.closest('details[open]')) || (doc.querySelector ? doc.querySelector('details[open]') : null);
+        if (openDet) {
+          ev.preventDefault();
+          openDet.open = false;
+          var sumEl = openDet.querySelector('summary');
+          if (sumEl && typeof sumEl.focus === 'function') { try { sumEl.focus(); } catch (_) {} }
+          return;
+        }
+      }
+      if ((k === 'arrowright' || k === 'arrowleft' || k === 'home' || k === 'end') && prefix && tgt && typeof tgt.closest === 'function') {
+        var grp = tgt.closest('.' + prefix + '-board-tools, .' + prefix + '-controls, #' + prefix + '-group-marks');
+        if (grp && typeof grp.querySelectorAll === 'function') {
+          var gItems = Array.prototype.filter.call(grp.querySelectorAll('button, a[href]'), function (el) {
+            return el && !el.hidden && !el.disabled && (!el.closest || !el.closest('[hidden]'));
+          });
+          var gIdx = gItems.indexOf(tgt);
+          if (gIdx >= 0 && gItems.length >= 2) {
+            var gNext = k === 'arrowright' ? (gIdx + 1) % gItems.length
+              : k === 'arrowleft' ? (gIdx - 1 + gItems.length) % gItems.length
+              : k === 'home' ? 0 : gItems.length - 1;
+            ev.preventDefault();
+            if (gItems[gNext] && typeof gItems[gNext].focus === 'function') gItems[gNext].focus();
+            return;
+          }
+        }
+      }
+      if (isSingleKeyDisabled(doc)) return;
+      if (k === 'a') {
+        var textBtn = getEl(textSizeId);
+        if (textBtn) { ev.preventDefault(); textBtn.click(); return; }
+      }
+      if (k === 'b') {
+        var boardBtn = getEl(boardToggleId);
+        if (boardBtn) { ev.preventDefault(); boardBtn.click(); return; }
+      }
+      if (k === 'c' && prefix) {
+        var cvdBtn = getEl(prefix + '-cvd-toggle');
+        if (cvdBtn) { ev.preventDefault(); cvdBtn.click(); return; }
+      }
+      if (k === 's') {
+        if (typeof o.onSpeak === 'function') {
+          if (o.onSpeak(ev) !== false) { ev.preventDefault(); return; }
+        } else {
+          var speakBtn = findVisibleSpeakButton(doc, liveEl);
+          if (speakBtn) { ev.preventDefault(); speakBtn.click(); return; }
+        }
+      }
+      if (k === 'z' && typeof session.canUndo === 'function' && session.canUndo()) {
+        ev.preventDefault();
+        if (session.undo()) {
+          if (typeof o.onAfterUndo === 'function') o.onAfterUndo();
+          else if (typeof o.renderLive === 'function') o.renderLive();
+        }
+        return;
+      }
+      if (typeof o.onKey === 'function' && o.onKey(k, ph, ev, tgt) === true) return;
+      if (k === ' ' || k === 'enter') {
+        if (tgt && typeof tgt.closest === 'function' && tgt.closest('button,a[href],summary,[role="button"],[role="tab"],[role="link"]')) return;
+        if (advancePhases.indexOf(ph) >= 0) {
+          ev.preventDefault();
+          if (typeof o.onAdvance === 'function') o.onAdvance(ph);
+          else {
+            session.advancePhase();
+            if (typeof o.renderLive === 'function') o.renderLive();
+          }
+        }
+      } else if (k === 'r' && ph === checkPhase && typeof session.revealed === 'function' && !session.revealed()) {
+        ev.preventDefault();
+        if (typeof o.onReveal === 'function') o.onReveal();
+        else {
+          session.reveal();
+          if (typeof o.renderLive === 'function') o.renderLive();
+        }
+      } else if ((k === 'g' || k === 'n') && ph === checkPhase) {
+        ev.preventDefault();
+        var pending = typeof o.getPendingMarks === 'function' ? o.getPendingMarks() : null;
+        if (handleGroupMarkShortcut(session, pending, k)) {
+          if (typeof o.onMarked === 'function') o.onMarked(k);
+          else if (typeof o.renderLive === 'function') o.renderLive();
+        } else if (k === 'n') {
+          var saveBtn = getEl(saveGroupId);
+          if (saveBtn && typeof saveBtn.focus === 'function') {
+            try { saveBtn.focus(); } catch (_) {}
+          }
+        }
+      }
+    };
+    doc.addEventListener('keydown', handler);
+    return handler;
+  }
+
   var api = {
     escHtml: escHtml,
     cleanStr: cleanStr,
@@ -878,11 +2038,28 @@
     copyTextViaTextarea: copyTextViaTextarea,
     copyTextOffline: copyTextOffline,
     readFragmentParams: readFragmentParams,
+    parseSharedStudioHash: parseSharedStudioHash,
+    applySharedStudioHash: applySharedStudioHash,
+    resolveFromContext: resolveFromContext,
+    mountReturnContextBanner: mountReturnContextBanner,
+    firmUpPartitionKey: firmUpPartitionKey,
+    wireFirmUpControls: wireFirmUpControls,
+    applyOfflineOnlyStudioGuards: applyOfflineOnlyStudioGuards,
+    hasCustomizedGroupMarks: hasCustomizedGroupMarks,
+    handleGroupMarkShortcut: handleGroupMarkShortcut,
+    renderStudioBilingualGlossary: renderStudioBilingualGlossary,
+    loadStudioScript: loadStudioScript,
+    renderStudioMath: renderStudioMath,
+    mountStudioMath: mountStudioMath,
+    buildSecondaryMathHandoffHref: buildSecondaryMathHandoffHref,
+    downloadStudioVisualDocx: downloadStudioVisualDocx,
+    downloadStudioQuickCheck: downloadStudioQuickCheck,
     buildFormHandoffHref: buildFormHandoffHref,
     buildDriveFormHandoffHref: buildDriveFormHandoffHref,
     buildOfflineQuizHandoffHref: buildOfflineQuizHandoffHref,
     buildLessonBlockHandoffHref: buildLessonBlockHandoffHref,
     buildStoryTrailHandoffHref: buildStoryTrailHandoffHref,
+    inferStoryTrailSubject: inferStoryTrailSubject,
     createFirmUpQueueHelpers: createFirmUpQueueHelpers,
     focusHeading: focusHeading,
     wireBoardEscapeFocus: wireBoardEscapeFocus,
@@ -891,7 +2068,9 @@
     mountSendToResultsButton: mountSendToResultsButton,
     enhanceStudioResultsActions: enhanceStudioResultsActions,
     mountShortcutToggle: mountShortcutToggle,
-    isSingleKeyDisabled: isSingleKeyDisabled
+    isSingleKeyDisabled: isSingleKeyDisabled,
+    isEditableOrDialogTarget: isEditableOrDialogTarget,
+    wireStudioShortcuts: wireStudioShortcuts
   };
 
   if (typeof module === 'object' && module.exports) module.exports = api;

@@ -13,7 +13,9 @@ describe('Body Systems aligned investigation',()=>{
   // (allopacks/body_systems_grade6.allopack.json); a deliberate content edit must re-pin the changed resource.
   // 2026-12-14: bs-challenge re-pinned (was 754888760b5af15e). The 2026-12-12 pedagogical-flag remediation
   // (fa4ff5a8f9) reworded its brief in plainer language; the case data and the four limits are unchanged.
-  const source={"bs-directions":"31d179230dd926d9","bs-reading":"4d82c1f91f1b5618","bs-glossary":"bdfc14e1ad3e1e22","bs-anchor":"1fa0592d7fcc18df","bs-outline":"81461c8e80985152","bs-memory":"0c3bd5dc1976813d","bs-sort":"c82aa19892ae4c71","bs-quiz":"075d3f2f25b9e8c7","bs-notes":"7a99e162fe3fce60","bs-faq":"2a061c87baf804c0","bs-challenge":"39fa97978de1c0a9"};
+  // 2026-12-29: pin the teaching order, revised Matching practice label and existing diagram study keys.
+  // Without the study keys the original quiz still hashes to 075d3f2f25b9e8c7.
+  const source={"bs-directions":"c02d5697c6564b2b","bs-reading":"4d82c1f91f1b5618","bs-glossary":"bdfc14e1ad3e1e22","bs-anchor":"1fa0592d7fcc18df","bs-outline":"81461c8e80985152","bs-memory":"0c3bd5dc1976813d","bs-sort":"c82aa19892ae4c71","bs-quiz":"3a26e36c33dffa4d","bs-notes":"7a99e162fe3fce60","bs-faq":"2a061c87baf804c0","bs-challenge":"39fa97978de1c0a9"};
   for(const [id,hash] of Object.entries(source)){const actual=clean(pack.history.find(x=>x.id===id));if(actual.type==='directions'){expect(actual.data.body).toContain('\n\nPicture panels:');actual.data.body=actual.data.body.split('\n\nPicture panels:')[0];}expect(digest(actual),id).toBe(hash);}
  });
  for(const [edition,p] of [['current',pack]]){

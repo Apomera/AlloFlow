@@ -116,6 +116,7 @@ describe('the race verdict matches the model', () => {
     reduce = true;
     const box = mount({ _heatLab: { hotEnd: 90 } });
     const seen = [];
+    const winningSides = new Set();
     for (let round = 0; round < 5; round++) {
       const { a, b } = box.d().firstRace || { a: 'copper', b: 'wood' };
       lockGuess('a');
@@ -127,10 +128,31 @@ describe('the race verdict matches the model', () => {
       expect(Math.abs(fr.reachA - cfg.models.midReachTime(mat(fr.a), 90)) / fr.reachA).toBeLessThan(0.02);
       expect(Math.abs(fr.reachB - cfg.models.midReachTime(mat(fr.b), 90)) / fr.reachB).toBeLessThan(0.02);
       expect(fr.correct).toBe(fr.winner === 'a');
+      winningSides.add(fr.winner);
       seen.push(fr.a + '-' + fr.b);
       click(host.querySelector('[data-ht-fr-next]'));
     }
     expect(new Set(seen).size).toBe(5);
+    expect(winningSides).toEqual(new Set(['a', 'b']));
+    expect(box.d().firstRace).toMatchObject({ a: 'wood', b: 'copper', round: 6, pick: null, stage: 'predict' });
+    expect(box.xp).toEqual([]);
+  });
+
+  it('preserves the materials and prediction in an older save, then advances to the next pair', () => {
+    const firstRace = {
+      a: 'water', b: 'wood', round: 3, stage: 'done', pick: 'b', winner: 'a', correct: false,
+      reachA: 18236, reachB: 22218, hotC: 200, explanation: 'Water reached 50 degrees first.',
+    };
+    const box = mount({ _heatLab: { firstRace } });
+    expect(card().textContent).toContain('Still water reached 50 °C first');
+    expect(card().textContent).toContain('Your guess: Wood (locked)');
+    click(card().querySelector('[data-ht-fr-next]'));
+    expect(box.d().log).toHaveLength(1);
+    expect(box.d().log[0]).toMatchObject({
+      matA: 'water', matB: 'wood', guess: 'b', first: 'a', reachA_s: 18236, reachB_s: 22218,
+      explanation: firstRace.explanation,
+    });
+    expect(box.d().firstRace).toMatchObject({ a: 'glass', b: 'aerogel', round: 4, pick: null, stage: 'predict' });
     expect(box.xp).toEqual([]);
   });
 
@@ -239,10 +261,26 @@ describe('canvas colours (measured from real pixels in probe_host.cjs)', () => {
     mount({}, { theme, isDark: theme !== 'light', isContrast: theme === 'contrast' });
     ops.length = 0;
     React.act(() => canvas()._heatDraw());
-    const at = ops.findIndex((o) => o.op === 'text' && o.text === 'drag');
+    // The two arrows are now drawn beside the combined label, before P2.
+    const at = ops.findIndex((o) => o.op === 'text' && o.text === 'P1 · drag');
+    const next = ops.findIndex((o) => o.op === 'text' && o.text === 'P2');
     expect(at).toBeGreaterThan(1);
-    const before = ops.slice(0, at).filter((o) => o.op === 'fill').slice(-2);
-    expect(before.map((o) => o.style)).toEqual(['#ffffff', '#ffffff']);
+    expect(next).toBeGreaterThan(at);
+    const arrows = ops.slice(at + 1, next).filter((o) => o.op === 'fill');
+    expect(arrows.map((o) => o.style)).toEqual(['#ffffff', '#ffffff']);
+  });
+
+  it('keeps three probe labels separate when all measure the same point', () => {
+    mount({ _heatLab: { probes: [1, 2, 3].map(() => ({ cm: 10, bar: 'a' })) } });
+    texts.length = 0;
+    React.act(() => canvas()._heatDraw());
+    const labels = texts.filter(o => /^P[123]$/.test(o.text));
+    expect(labels.map(o => o.text)).toEqual(['P1', 'P2', 'P3']);
+    expect(texts.filter(o => /^P[123] · 10 cm$/.test(o.text))).toHaveLength(3);
+    expect(new Set(labels.map(o => o.x)).size).toBe(1);
+    expect(labels[1].y - labels[0].y).toBeGreaterThanOrEqual(12);
+    expect(labels[2].y - labels[1].y).toBeGreaterThanOrEqual(12);
+    expect(labels.map(o => o.style)).toEqual(['#ffffff', '#ffffff', '#ffffff']);
   });
 });
 

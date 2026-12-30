@@ -885,7 +885,7 @@
     try {
       var scripts = document.getElementsByTagName('script');
       for (var i = 0; i < scripts.length; i++) {
-        var src = scripts[i].src || '';
+        var src = scripts[i].alloAssetUrl || scripts[i].src || '';
         var idx = src.indexOf('mind_map_module.js');
         if (idx >= 0) return { base: src.slice(0, idx), query: src.slice(idx + 'mind_map_module.js'.length) };
       }
@@ -918,8 +918,7 @@
         var s = document.createElement('script');
         s.referrerPolicy = 'no-referrer';
         if (typeof window !== 'undefined' && typeof window.__alloConfigureTrustedScript === 'function') {
-          try { window.__alloConfigureTrustedScript(s, safeUrl); }
-          catch (_) { s.src = safeUrl; }
+          window.__alloConfigureTrustedScript(s, safeUrl);
         } else {
           s.src = safeUrl;
         }

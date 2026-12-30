@@ -14,7 +14,7 @@ function harness(host, href = 'https://school.example/') {
   const setTimeout = callback => { timers.set(++timerId, callback); return timerId; }, clearTimeout = id => timers.delete(id);
   const window = { location: new URL(href), setTimeout, clearTimeout, dispatchEvent: event => events.push(event.type) };
   const document = { createElement: () => ({ dataset: {}, remove() {} }), head: { appendChild: script => scripts.push(script) } };
-  const libraries = Object.fromEntries(['vexflow', 'jsonrepair', 'jszip', 'lamejs', 'pptxgenjs'].map(key => [key, { asset: `vendor/${key}.js`, integrity, bytes: 7,
+  const libraries = Object.fromEntries(['vexflow', 'jsonrepair', 'jszip', 'lamejs', 'pptxgenjs', 'three-core'].map(key => [key, { asset: `vendor/${key}.js`, integrity, bytes: 7,
     mirrors: [{ url: `https://cdn.jsdelivr.net/npm/${key}@1.2.3/index.js`, integrity, bytes: 7 }] }]));
   const context = vm.createContext({ URL, window, document, console: { warn() {} }, Promise, CustomEvent: class { constructor(type) { this.type = type; } } });
   vm.runInContext(policySource + '\n' + loaderSource + '\nconst _alloOptionalBrowserDeliveryId="fixture";\nconst _alloOptionalBrowserDeliveryManifest=' + JSON.stringify({ schemaVersion: 1, libraries }) + ';\n' + source.slice(start, end), context);
@@ -60,6 +60,27 @@ describe.each(hosts)('actual optional host routes: %s', host => {
       expect(f.scripts[0].src).toBe(new URL('./vendor/jszip.js', href).href);
       f.scripts[0].onerror(); await expect(load).resolves.toBe(false); expect(f.scripts).toHaveLength(1);
     }
+  });
+  it('loads Concept Space through the local three-core entry and can retry a missing library', async () => {
+    const href = 'http://127.0.0.1:8000/app/';
+    const f = harness(host, href);
+    vm.runInNewContext(fs.readFileSync('concept_graph_3d_module.js', 'utf8'), { window: f.window });
+    const { loadThree } = f.window.AlloModules.ConceptGraph3D;
+    const first = loadThree().catch(error => error);
+    expect(f.scripts).toHaveLength(1);
+    expect(f.scripts[0].src).toBe(new URL('./vendor/three-core.js', href).href);
+    expect(f.scripts[0].integrity).toBe(integrity);
+    f.scripts[0].onload(); // A completed request without THREE must still fail.
+    expect((await first).message).toMatch(/three\.js/i);
+    const retry = loadThree(), otherView = loadThree();
+    expect(f.scripts).toHaveLength(2);
+    f.window.THREE = { REVISION: '128' };
+    f.scripts[1].onload();
+    await expect(retry).resolves.toBe(f.window.THREE);
+    await expect(otherView).resolves.toBe(f.window.THREE);
+    await expect(loadThree()).resolves.toBe(f.window.THREE);
+    expect(f.scripts).toHaveLength(2);
+    expect(f.timers.size).toBe(0);
   });
   it('announces VexFlow readiness once only after approved registration', async () => {
     const f = harness(host), first = f.window.__alloLazyVexFlow(), second = f.window.__alloLazyVexFlow();

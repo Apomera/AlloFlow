@@ -44,6 +44,35 @@ describe('teacher host liveness lease', () => {
     expect(helpers.getLiveHostConnectionState(null, 245001)).toBe('unknown');
   });
 
+  it('compares heartbeat expiry to the same clock as the running or cleared class timer', () => {
+    const start = anti.indexOf('const [liveHostNow, setLiveHostNow] = useState(() => Date.now());');
+    const end = anti.indexOf('const [dismissedLiveHostWarningKey', start);
+    expect(start).toBeGreaterThan(0);
+    expect(end).toBeGreaterThan(start);
+    const status = new Function('liveHostNow', 'sessionData', 'liveTimerSyncRef', '_alloMbBridgeState',
+      'getLiveHostConnectionState', 'liveTimerRoom', 'activeSessionCode', 'isTeacherMode',
+      anti.slice(anti.indexOf(';', start) + 1, end) + '\nreturn liveHostConnectionState;');
+    const hostPresence = helpers.buildLiveHostPresence('test-lease', 1000000);
+    const bridge = { code: 'ABC', timerClock: { offset: 200000 } };
+    const check = (now, sample, liveTimer, link = bridge, liveTimerClockMs) => status(now, { hostPresence, liveTimer, liveTimerClockMs },
+      { current: sample }, link, helpers.getLiveHostConnectionState, 'room', 'ABC', false);
+    // At first join and after a reset, there may be no countdown at all.
+    expect(check(1210000, null, null, bridge, -7000)).toBe('online');
+    expect(check(1300000, null, null, bridge, -7000)).toBe('reconnecting');
+    expect(check(1350000, null, null, bridge, -7000)).toBe('stale');
+    expect(check(1210000, null, null, { ...bridge, code: 'other' }, -7000)).toBe('stale');
+    expect(check(1210000, null, null, bridge, 'bad')).toBe('stale');
+    const paired = { server: true, room: 'room', offset: 207000 };
+    expect(check(1210000, null, { mailboxClockMs: -7000 })).toBe('online');
+    expect(check(1210000, paired, null)).toBe('online');
+    expect(check(1300000, paired, null)).toBe('reconnecting');
+    expect(check(1350000, paired, null)).toBe('stale');
+    expect(check(1210000, { ...paired, room: 'other' }, null)).toBe('stale');
+    expect(check(1210000, null, { mailboxClockMs: -7000 }, { ...bridge, code: 'other' })).toBe('stale');
+    expect(check(1010000, { direct: true, room: 'room', offset: -167000 }, null)).toBe('stale');
+    expect(check(1210000, { room: 'room', offset: 207000 }, null)).toBe('stale');
+  });
+
   it('starts the lease from existing session creation and refreshes it through the existing write gate', () => {
     expect(phase).toContain('const hostPresence = {');
     expect(phase).toContain('hostPresence,');

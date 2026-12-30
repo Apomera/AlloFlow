@@ -179,6 +179,88 @@ function bootPacket(html, { holdAudio = false, trackIntervals = false } = {}) {
 }
 
 describe('1. Shared Player Shell & CSS optimizations', () => {
+  it.each(['segmentation', 'mapping', 'word_scramble'])('keeps the %s controls with the sound board in an exported lesson', (activity) => {
+    const parts = ['k', 'a', 't'];
+    const row = {
+      word: 'cat', targetWord: 'cat', phonemes: parts, phonemeCount: parts.length,
+      _ttsAssets: { cat: wav('cat') },
+      activityItems: {
+        segmentation: { chips: ['m', 't', 'k', 'a'].map(phoneme => ({ phoneme })) },
+        mapping: { graphemes: ['c', 'a', 't'] },
+      },
+    };
+    const made = loader.lessonFromPack([row], { core, banks: BANKS, activities: [activity], title: 'Sound practice', fewerWords: true });
+    const html = loader.buildHtml(made.lesson, { core });
+    const t = bootPacket(html, { holdAudio: true });
+    expect(t.d.querySelector('[data-sound-board]')).toBeNull();
+    if (activity === 'segmentation') {
+      t.d.querySelector('[data-tools-open]').click();
+      const quiet = t.d.querySelector('[data-tool-sr-quiet]');
+      quiet.click();
+      expect(quiet.getAttribute('aria-pressed')).toBe('true');
+    }
+    t.start();
+    t.d.querySelector('[data-name-prompt-skip]')?.click();
+    const board = t.d.querySelector('[data-question-card] > [data-sound-board]');
+    expect(board).toBeTruthy();
+    expect(t.d.querySelector('[data-question] #app > h2 + .lt-bar [data-tools-open]')).toBeTruthy();
+    expect(t.d.querySelector('[data-progress-host]')).toBeTruthy();
+    const tray = board.querySelector('[data-seg-tray],[data-map-tray],[data-ws-tray]');
+    expect(tray.querySelectorAll('button').length).toBeGreaterThanOrEqual(3);
+    expect(board.querySelector('.letters').compareDocumentPosition(tray) & t.w.Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(t.w.getComputedStyle(tray).justifyContent).toBe('center');
+    const hear = board.querySelector('[data-hear-row]');
+    if (activity === 'segmentation') {
+      expect(hear.querySelector('[data-hear-all]')).toBeTruthy();
+      expect(t.playCalls).toHaveLength(0);
+      tray.querySelector('[data-seg-tile]').click();
+      expect(t.playCalls).toHaveLength(1);
+      expect(tray.querySelector('[data-seg-tile]').getAttribute('aria-pressed')).toBe('true');
+    }
+    if (hear) expect(t.w.getComputedStyle(hear).justifyContent).toBe('center');
+    const next = t.d.querySelector('[data-next]');
+    expect(next.hidden).toBe(true);
+    expect(t.w.getComputedStyle(next).display).toBe('none');
+  });
+
+  it.each([
+    ['missing_letter', { letters: ['c', '', 't'], hiddenIndex: 1, options: ['o', 'a', 'u'], target: 'a' }, true],
+    ['syllable_counting', { count: 1, target: '1' }, true],
+    ['read_sentence', { before: 'I see a ', after: '.', answer: 'cat', target: 'cat', options: ['hat', 'cat', 'cup'] }, false],
+  ])('aligns controls to the task without changing reading order in %s', (activity, item, short) => {
+    const row = { word: 'cat', targetWord: 'cat', _ttsAssets: { cat: wav('cat') }, activityItems: { spelling_bee: {} } };
+    const { lesson } = loader.lessonFromPack([row], { core, banks: BANKS, activities: ['spelling_bee'], title: 'One word' });
+    const source = lesson.blocks[0].items[0];
+    const current = { word: 'cat', id: activity + '-0', wordAudio: source.wordAudio, prompt: source.promptAudio, promptAudio: source.promptAudio, ...item };
+    lesson.blocks = [{ activity, items: [current] }];
+    const t = bootPacket(loader.buildHtml(lesson, { core }), { holdAudio: true });
+    t.start();
+    t.d.querySelector('[data-name-prompt-skip]')?.click();
+    const card = t.d.querySelector('[data-question-card]');
+    expect(card).toBeTruthy();
+    expect(card.querySelector('[data-sound-board]')?.getAttribute('data-sound-board')).toBe(short ? activity : undefined);
+    if (activity === 'missing_letter') {
+      const buttons = Array.from(card.querySelectorAll('li.choice button'));
+      expect(buttons.map(b => b.textContent.trim().toLowerCase())).toEqual(item.options);
+    }
+    const passage = card.querySelector('[data-reading-board]');
+    if (short) {
+      expect(passage).toBeNull();
+    } else {
+      expect(passage.getAttribute('data-reading-board')).toBe(activity);
+      expect(passage.querySelector('[data-read][dir="ltr"]').textContent).toContain(item.before.trim());
+      const options = Array.from(passage.querySelectorAll('li.choice button'));
+      const cue = passage.querySelector('[data-di-retry-cue]');
+      expect(cue.hidden).toBe(true);
+      options[0].click();
+      expect(cue.hidden).toBe(false);
+      options[1].click();
+      expect(cue.hidden).toBe(true);
+      expect(card.querySelector('[data-next]').hidden).toBe(false);
+      expect(card.querySelector('[data-feedback]').classList.contains('ok')).toBe(true);
+    }
+  });
+
   it('removes phone layout jump CSS, adds 44px Reading Tools targets, large-text 1fr phone collapse, and visible 0.75x bar toggle + [data-playing="true"]', () => {
     const row = {
       word: 'cat', targetWord: 'cat',
@@ -195,9 +277,11 @@ describe('1. Shared Player Shell & CSS optimizations', () => {
     const t = bootPacket(html, { holdAudio: true });
     const css = t.d.querySelector('style').textContent;
 
-    // No 100%-width wrapping on Stop audio on phones
+    // Keep Stop audio compact, and wrap before Aa or the focus ring is pushed offscreen.
     expect(css).not.toContain('[data-player-stop-audio]{flex-basis:100%}');
-    expect(css).toContain('[data-step] .lt-bar{min-height:48px;margin:0 0 8px;flex-wrap:nowrap');
+    expect(css).toContain('[data-step] .lt-bar{min-height:48px;margin:0 0 8px;gap:6px;flex-wrap:wrap;justify-content:center}');
+    expect(css).toContain('[data-step] .lt-bar>.lt-slow{padding-inline:6px;min-width:44px}');
+    expect(css).toContain('[data-player-stop-audio]{flex:0 1 auto;max-width:100%');
     // 44px touch targets in Reading Tools
     expect(css).toContain('.lt-ruler-sub button{min-height:44px;min-width:44px');
     expect(css).toContain('.lt-custom-colors input[type=color]{width:44px;height:44px;min-height:44px');
@@ -208,6 +292,9 @@ describe('1. Shared Player Shell & CSS optimizations', () => {
 
     t.start();
 
+    // The label, input and on-screen letter keys share the answer area.
+    const spelling = t.d.querySelector('[data-sound-board="spelling_bee"]');
+    expect(spelling.querySelector('input + [role="group"]')).toBeTruthy();
     // Visible inline 0.75x bar pill synced with Aa audioSpeed
     const barSlow = t.d.querySelector('.lt-bar [data-bar-audio-speed="0.75"]');
     expect(barSlow).toBeTruthy();
@@ -266,6 +353,8 @@ describe('1. Shared Player Shell & CSS optimizations', () => {
 
     expect(t.d.querySelector('[data-ws-box="0"]').textContent).toBe('r');
     expect(t.d.querySelector('[data-ws-box="0"]').getAttribute('data-ws-matched')).toBe('true');
+    expect(t.d.querySelector('[data-ws-box="0"]').getAttribute('aria-label')).toContain('right spot');
+    expect(t.d.querySelector('[data-di-retry-cue]').textContent).toContain('check mark');
     expect(t.d.querySelector('[data-ws-box="1"]').textContent).toBe('');
 
     // Now press global H -> clicks [data-ws-hint="true"] (Show word) and reveals the word!
@@ -463,6 +552,20 @@ describe('2. All 19 Word Sounds Adapters UI & Accessibility Refinements', () => 
     smSlots[1].click(); // lift slot 1
     mSm.root.querySelector('[data-sm-put-back]').click(); // returns to tray
     expect(smSlots[1].getAttribute('aria-label')).toContain('empty');
+
+    smTiles[1].click();
+    smTiles[2].click();
+    const cue = mSm.root.querySelector('[data-di-retry-cue]');
+    expect(cue.hidden).toBe(false);
+    expect(cue.textContent).toContain('question mark');
+    expect(smSlots[0].getAttribute('aria-label')).toContain('Picture 2. Right spot');
+    expect(smSlots[1].getAttribute('aria-label')).toContain('Picture 3. Check this spot');
+    expect(smSlots[1].getAttribute('aria-label')).not.toContain('dog');
+    smTiles[1].click();
+    expect(cue.hidden).toBe(true);
+    expect(mSm.root.querySelector('[data-retry-mark]')).toBeNull();
+    mSm.handle.reveal(true);
+    expect(smSlots[1].getAttribute('aria-label')).toBe('Slot 2: dog.');
   });
 
   it('orthography & spelling_bee: 0.75x slow rate, per-letter diff in orthography, demoted Hear the word & empty aria-disabled Check in spelling_bee', () => {
@@ -489,6 +592,10 @@ describe('2. All 19 Word Sounds Adapters UI & Accessibility Refinements', () => 
     expect(hearWord.classList.contains('primary')).toBe(false);
     expect(checkBtn.classList.contains('primary')).toBe(true);
     expect(checkBtn.getAttribute('aria-disabled')).toBe('true');
+    const remove = mSb.root.querySelector('[aria-label="Delete the last letter"]');
+    expect(remove.style.minWidth).toBe('44px');
+    expect(remove.style.minHeight).toBe('44px');
+    expect(remove.style.paddingInline).toBe('2px');
     const slowSb = [...mSb.root.querySelectorAll('button')].find((b) => b.textContent === 'Hear it slowly');
     slowSb.click();
     expect(mSb.played[0].rate).toBe(0.75);
@@ -637,7 +744,8 @@ describe('4. Mobile audio focus & scroll-bounce stability (Blend these sounds)',
     // 2. .hear-now reserves its own full-width row; .lt-bar prevents vertical/horizontal bounce and scroll anchoring
     expect(css).toContain('.hear-now{flex:1 0 100%;min-height:1.5em;margin:0}');
     expect(css).toContain('.lt-bar{min-height:48px;overflow-anchor:none}.lt-bar>button{white-space:nowrap;flex-shrink:0}');
-    expect(css).toContain('@media (max-width:480px){[data-step] .lt-bar{max-width:100%;overflow-x:auto;scrollbar-width:none}}');
+    expect(css).toContain('.lt-bar{max-width:100%;flex-wrap:wrap}');
+    expect(css).not.toMatch(/\.lt-bar\s*\{[^}]*overflow-x:(?:hidden|auto)/);
 
     t.start();
 
@@ -649,14 +757,18 @@ describe('4. Mobile audio focus & scroll-bounce stability (Blend these sounds)',
     if (a.onended) a.onended();
     expect(stopBtn.hidden).toBe(false);
 
-    // Explicit Stop click hides Stop audio immediately and restores focus with preventScroll: true
+    // A stopped question keeps its space at high zoom. Stop leaves the tab order.
+    expect(stopBtn.disabled).toBe(false);
     const toolsBtn = t.d.querySelector('[data-tools-open]');
     const focusOpts = [];
     const origFocus = toolsBtn.focus.bind(toolsBtn);
     toolsBtn.focus = (opts) => { focusOpts.push(opts); origFocus(opts); };
     stopBtn.focus();
     stopBtn.click();
-    expect(stopBtn.hidden).toBe(true);
+    expect(stopBtn.disabled).toBe(true);
+    expect(stopBtn.hidden).toBe(false);
+    stopBtn.focus();
+    expect(t.d.activeElement).toBe(toolsBtn);
     expect(focusOpts.length).toBeGreaterThan(0);
     expect(focusOpts[focusOpts.length - 1]).toEqual({ preventScroll: true });
 
@@ -665,6 +777,7 @@ describe('4. Mobile audio focus & scroll-bounce stability (Blend these sounds)',
     expect(hearBtn).toBeTruthy();
     hearBtn.getBoundingClientRect = () => ({ width: 184.2, height: 48, top: 0, left: 0, right: 184.2, bottom: 48 });
     hearBtn.click();
+    expect(stopBtn.disabled).toBe(false);
     expect(hearBtn.style.minWidth).toBe('185px');
     hearBtn.click();
     expect(hearBtn.style.minWidth).toBe('');

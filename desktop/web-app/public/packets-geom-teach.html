@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<!-- The product name is written once on this page, in #product-name. packets-page.js puts it in front of this title. -->
+<title>Teach Geometry — Angles, Area, Volume &amp; Pythagorean</title>
+<meta name="description" content="On-screen Direct Instruction CRA studio for angle pairs, unit-square area vs perimeter, 3D prism/cylinder layer volume, and Pythagorean a²+b²=c² squares. Runs without AI. No accounts.">
+<link rel="icon" type="image/svg+xml" href="packets-mark.svg">
+<link rel="stylesheet" href="packets.css">
+<link rel="stylesheet" href="packets-make.css">
+<link rel="stylesheet" href="packets-teach-studio.css">
+<link rel="stylesheet" href="packets-geom-teach.css">
+<script src="packets-page.js" defer></script>
+<script src="packets_station_bilingual.js" defer></script>
+<script src="packets_handoff.js" defer></script>
+<script src="packets_family_note.js" defer></script>
+<script src="packets_studio_helpers.js" defer></script>
+<script src="packets_teach_studio_core.js" defer></script>
+<script src="packets_teach_studio_shell.js" defer></script>
+<script src="packets_math_render.js" defer></script>
+<script src="packets_math_instruction.js" defer></script>
+<script src="packets_math_visual_practice.js" defer></script>
+<script src="packets_zip.js" defer></script>
+<script src="packets_docx.js" defer></script>
+<script src="packets_geom_teach_studio.js" defer></script>
+<script src="packets_di_audio_refresher.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the main part</a>
+
+<header class="top">
+  <div class="wrap wrap-narrow top-row">
+    <a class="brand" href="packets.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 3 7.5l9 4.5 9-4.5z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></svg>
+      <span id="product-name">AlloFlow Packets</span>
+    </a>
+    <details class="top-menu">
+      <summary>All tools</summary>
+      <nav aria-label="Other Packets tools">
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g1">
+          <span class="top-menu-label" id="top-menu-g1">Reading &amp; sounds</span>
+          <a href="packets-pathway.html">Guided Reading Pathway</a>
+          <a href="packets-make.html">Phonics &amp; Sounds</a>
+          <a href="packets-sound-check.html">Sound Skills Check</a>
+          <a href="packets-cat.html">Word Reading Check</a>
+          <a href="packets-literacy-cbm.html">Reading Fluency Checks</a>
+          <a href="packets-symbol-runner.html">Quick Naming</a>
+          <a href="packets-maze.html">Maze Reading</a>
+          <a href="packets-comprehension.html">Guided Comprehension</a>
+          <a href="packets-read-along.html">Read-Along</a>
+          <a href="packets-chain-teach.html">Teach Word Chaining</a>
+          <a href="packets-fluency-teach.html">Teach Fluency &amp; Echo Reading</a>
+          <a href="packets-story-trail.html">Wordwright&#39;s Cottage (Story Trail)</a>
+          <a href="packets-reading-plan.html">Reading plans</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g2">
+          <span class="top-menu-label" id="top-menu-g2">Vocabulary &amp; writing</span>
+          <a href="packets-vocab.html">Vocabulary</a>
+          <a href="packets-morphology.html">Multisyllabic Words &amp; Morphology</a>
+          <a href="packets-grammar.html">Grammar &amp; Academic Syntax</a>
+          <a href="packets-vocab-teach.html">Teach Vocabulary (On Screen)</a>
+          <a href="packets-morphology-teach.html">Teach Multisyllabic Words &amp; Morphology</a>
+          <a href="packets-spelling-teach.html">Teach Spelling &amp; Dictation</a>
+          <a href="packets-sentence-teach.html">Teach Sentence Building</a>
+          <a href="packets-choice.html">Choice, Sort &amp; Write</a>
+          <a href="packets-typing.html">Accessible Typing Practice</a>
+          <a href="packets-present-export.html">Present &amp; print</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g3">
+          <span class="top-menu-label" id="top-menu-g3">Math &amp; STEM</span>
+          <a href="packets-math-pathway.html">Guided Math Pathway</a>
+          <a href="packets-math-practice.html">Math Fact Practice</a>
+          <a href="packets-math-teach.html">Teach Math Facts (On Screen)</a>
+          <a href="packets-math-routines.html">Visual Math Lessons</a>
+          <a href="packets-place-value-teach.html">Teach Place Value &amp; Regrouping</a>
+          <a href="packets-area-model-teach.html">Teach Multiplication Area Models</a>
+          <a href="packets-word-problem-teach.html">Teach Word-Problem Schemas</a>
+          <a href="packets-fraction-teach.html">Teach Fraction Comparison</a>
+          <a href="packets-time-teach.html">Teach Clocks &amp; Elapsed Time</a>
+          <a href="packets-balance-teach.html">Teach Balance-Scale Equations</a>
+          <a href="packets-number-line-teach.html">Teach Open Number Lines &amp; Integers</a>
+          <a href="packets-check.html">Math Check</a>
+          <a href="packets-manipulatives.html">Visual Math Manipulatives</a>
+          <a href="packets-math-studio.html">Math Intervention Studio</a>
+          <a href="packets-math-placement.html">Math Practice-Track Check (Grades 6–12)</a>
+          <a href="packets-math-secondary.html">Secondary Math Practice Maker (Grades 6–12)</a>
+          <a href="packets-ratio-teach.html">Teach Ratios &amp; Double Number Lines</a>
+          <a href="packets-coord-teach.html">Teach Coordinate Plane &amp; Linear Slope</a>
+          <a href="packets-geom-teach.html" aria-current="page">Teach Geometry, Angles &amp; Volume</a>
+          <a href="packets-data-teach.html">Teach Data, Statistics &amp; Probability</a>
+          <a href="packets-stem-lab.html">STEM Quick Checks</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g4">
+          <span class="top-menu-label" id="top-menu-g4">STEM labs</span>
+          <a href="packets-stem-suite.html">STEM Labs (Grades 6–12)</a>
+          <a href="packets-graphcalc.html">Accessible Graphing Calculator</a>
+          <a href="packets-algebra.html">Algebra &amp; Equation Lab</a>
+          <a href="packets-stats.html">Statistics &amp; Data Lab</a>
+          <a href="packets-calculus.html">Calculus &amp; Riemann Sums Lab</a>
+          <a href="packets-optics.html">Optics &amp; Wave Physics Lab</a>
+          <a href="packets-magnetism.html">Magnetism &amp; Electromagnetism Lab</a>
+          <a href="packets-physics.html">Physics Mechanics &amp; Projectile Lab</a>
+          <a href="packets-chemistry.html">Chemistry &amp; Equation Balancing Lab</a>
+          <a href="packets-genetics.html">Genetics &amp; Punnett Square Lab</a>
+          <a href="packets-dna.html">DNA &amp; CRISPR Lab</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g5">
+          <span class="top-menu-label" id="top-menu-g5">Life skills, communication &amp; focus</span>
+          <a href="packets-life-skills.html">Life Skills &amp; Transition</a>
+          <a href="packets-aac.html">AAC Boards</a>
+          <a href="packets-sel.html">Focus &amp; Calm-Down Tools</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g6">
+          <span class="top-menu-label" id="top-menu-g6">Packs &amp; playlists</span>
+          <a href="packets-class.html">Make for my class</a>
+          <a href="packets-lesson-block.html">Small-Group Lesson Block</a>
+          <a href="packets-projector.html">Classroom Projector</a>
+          <a href="packets-desk-cards.html">Multi-Tool QR Desk Cards</a>
+          <a href="packets-week-planner.html">Weekly Rotation Planner</a>
+          <a href="packets-quiz-export.html">Offline Quiz &amp; Paper Exit Ticket</a>
+          <a href="packets-packs.html">Starter Pack Library</a>
+          <a href="packets-playlist.html">Unit Playlists</a>
+          <a href="packets-open.html">Open a practice file</a>
+          <a href="packets-compile.html">Bring In from AlloFlow</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g7">
+          <span class="top-menu-label" id="top-menu-g7">School resources</span>
+          <a href="packets-pilot-kit.html">School Pilot Kit</a>
+          <a href="packets-vpat.html">Accessibility reports &amp; IT brief</a>
+          <a href="packets-typing-vpat.html">Typing accessibility report</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g8">
+          <span class="top-menu-label" id="top-menu-g8">Results</span>
+          <a href="packets-results.html">Add up results</a>
+          <a href="packets-my-progress.html">My progress (reading, math and typing)</a>
+          <a href="packets-district-console.html">Class progress</a>
+          <a href="packets-district-setup.html">District Setup</a>
+          <a href="packets-rti.html">RTI studies and local norms</a>
+          <a href="packets-qr.html">Collect results by QR code</a>
+        </div>
+      </nav>
+    </details>
+    <a class="top-link" href="packets-results.html">Add up results</a>
+  </div>
+<details class="proof">
+  <summary class="wrap wrap-narrow">
+    <span class="proof-line">This page runs without AI. No account. Every geometric figure, layer slicer, and mark stays on your device.</span>
+    <span class="proof-open proof-open-closed">See the details</span>
+    <span class="proof-open proof-open-opened">Hide the details</span>
+  </summary>
+  <div class="wrap wrap-narrow proof-body">
+    <ul>
+      <li>Every interactive SVG geometry diagram, unit-square grid, 3D prism layer slicer, Pythagorean side-squares visual, OMML DOCX handout, and Results CSV runs offline in your browser (<code>connect-src 'none'</code>).</li>
+      <li>Session recovery uses tab-only <code>sessionStorage</code> with zero student PII.</li>
+    </ul>
+    <p>The rule this page gives your browser. The browser refuses anything the rule does not allow:
+      <code class="rule-text" data-show-rule>It is the Content-Security-Policy line near the top of this page's source.</code>
+    </p>
+  </div>
+</details>
+</header>
+
+<main id="main" tabindex="-1" class="maker">
+  <div class="wrap wrap-narrow">
+    <noscript><p class="note note-problem">Turn on JavaScript to run the live interactive Geometry, Angles &amp; Volume Studio on this page.</p></noscript>
+    <h1 class="gm-hide-board">Teach Geometry — Angles, Area, Volume &amp; Pythagorean</h1>
+    <p class="lead gm-hide-board">Explicit CRA routine for spatial reasoning: <strong>Inspect attributes &amp; units (I do)</strong> &rarr; <strong>Overlay grids, slice 3D layers, or compare side squares (We do)</strong> &rarr; <strong>Compute &amp; label units independently (You do)</strong>.</p>
+
+    <section class="strand" id="gm-setup" aria-labelledby="gm-setup-title">
+      <h2 id="gm-setup-title">1. Choose geometry problems</h2>
+      <div id="gm-firmup-banner" class="ts-firmup-box" hidden>
+        <p><strong id="gm-firmup-heading">1-minute firm-up ready</strong></p>
+        <p id="gm-firmup-list" class="small"></p>
+        <label class="ack"><input type="checkbox" id="gm-include-firmup" checked> <span>Start with this 1-minute firm-up before new problems</span></label>
+        <div class="actions">
+          <button type="button" class="btn btn-small" id="gm-clear-firmup">Clear firm-up list</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="gm-preset">Ready progression deck</label>
+        <select id="gm-preset"></select>
+      </div>
+      <div class="field">
+        <label for="gm-problems">Problems (one per line: <code>comp 35</code>, <code>supp 118</code>, <code>tri 45, 65</code>, <code>rect 8 x 5</code>, <code>tri b=10 h=6</code>, <code>prism 6 x 4 x 3</code>, <code>cyl r=3 h=8</code>, <code>pyth a=6 b=8</code>, <code>pyth a=5 c=13</code>)</label>
+        <textarea id="gm-problems" rows="5" spellcheck="false" placeholder="rect 8 x 5&#10;supp 118&#10;prism 6 x 4 x 3&#10;pyth a=6 b=8"></textarea>
+        <p id="gm-problems-hint" class="hint" role="status" aria-live="polite"></p>
+      </div>
+      <div class="field">
+        <label for="gm-learner">Code name(s) (1 student or up to 6 small-group code names, comma-separated)</label>
+        <input type="text" id="gm-learner" maxlength="200" autocomplete="off" spellcheck="false" placeholder="SmallGroup (or BlueFox, RedPanda)">
+      </div>
+      <div class="field">
+        <label for="gm-home-lang">Optional bilingual math vocabulary support</label>
+        <select id="gm-home-lang">
+          <option value="en">English only</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="ack"><input type="checkbox" id="gm-remember-firmup"> <span>Remember <strong>Not yet</strong> problems on this device for tomorrow’s 1-minute firm-up (optional, partitioned by group)</span></label>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="gm-start">Start live teaching studio</button>
+        <button type="button" class="btn" id="gm-setup-docx">Download OMML worksheet (.docx)</button>
+        <button type="button" class="btn" id="gm-setup-exit-check">Build 5-item Exit Check (.html)</button>
+      </div>
+      <p id="gm-setup-status" class="hint" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="strand" id="gm-live" aria-labelledby="gm-live-title" hidden>
+      <div class="ts-stage-card">
+        <div class="gm-stage-top">
+          <span class="gm-badge" id="gm-progress">1 of 4</span>
+          <span class="gm-badge gm-badge-soft" id="gm-tag">Model</span>
+          <div class="gm-stage-tools">
+            <button type="button" class="btn btn-small" id="gm-speak" data-speak-prompt="1">Read aloud (S)</button>
+            <button type="button" class="btn btn-small" id="gm-text-size" aria-pressed="false">Larger text (A+)</button>
+            <button type="button" class="btn btn-small" id="gm-board-toggle" aria-pressed="false">Board view (B)</button>
+          </div>
+        </div>
+        <h2 id="gm-live-title" class="gm-step-label">Step 1 · Inspect Attributes &amp; Units (I do)</h2>
+        <p id="gm-prompt" class="gm-prompt"></p>
+        <div id="gm-vocab-glossary" class="gm-vocab-glossary" hidden></div>
+        <div id="gm-expr" class="gm-expr-display" aria-live="polite"></div>
+
+        <div id="gm-visual" class="gm-visual-host"></div>
+
+        <p id="gm-cue-box" class="gm-cue-box"></p>
+        <div id="gm-answer-box" class="gm-ans-box" aria-live="polite"></div>
+
+        <div id="gm-group-chips" class="ts-group-row" hidden></div>
+
+        <div id="gm-correction" class="gm-correction" hidden>
+          <p><strong>Immediate CRA correction:</strong> <span id="gm-fix-note"></span></p>
+          <div id="gm-diag-row" class="gm-diag-row"></div>
+          <button type="button" class="btn btn-primary" id="gm-fix-continue">Continue (Space)</button>
+        </div>
+
+        <div class="actions gm-live-controls">
+          <button type="button" class="btn btn-primary" id="gm-next-phase">Next step (Space)</button>
+          <button type="button" class="btn btn-primary" id="gm-reveal" hidden>Reveal formula &amp; answer (R)</button>
+          <button type="button" class="btn btn-primary" id="gm-got-it" hidden>Got it (G)</button>
+          <button type="button" class="btn" id="gm-not-yet" hidden>Not yet (N)</button>
+          <button type="button" class="btn btn-primary" id="gm-save-group-turn" hidden>Save group marks</button>
+          <button type="button" class="btn btn-small" id="gm-undo" hidden>Undo (Z)</button>
+          <button type="button" class="btn btn-small" id="gm-finish-early">Finish &amp; save</button>
+          <button type="button" class="btn btn-small" id="gm-cancel">Back to setup</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="strand" id="gm-done" aria-labelledby="gm-done-title" hidden>
+      <h2 id="gm-done-title">Teaching session complete</h2>
+      <p id="gm-done-lead"></p>
+      <div class="ts-recap-bar">
+        <button type="button" class="btn btn-primary" id="gm-save-csv">Download Results CSV</button>
+        <button type="button" class="btn" id="gm-open-results">Open in Add up results</button>
+        <button type="button" class="btn" id="gm-copy-summary">Copy plain-text recap</button>
+        <button type="button" class="btn" id="gm-done-docx">Download OMML worksheet (.docx)</button>
+        <button type="button" class="btn" id="gm-done-exit-check">Build 5-item Exit Check (.html)</button>
+        <button type="button" class="btn" id="gm-done-family-note">Family practice note (.html)</button>
+        <a class="btn" id="gm-done-secondary" href="packets-math-secondary.html#strand=geometry">Open Secondary Math Studio</a>
+        <button type="button" class="btn" id="gm-save-firmup">Save firm-up list (.json)</button>
+        <button type="button" class="btn" id="gm-teach-again">Teach another set</button>
+      </div>
+      <p id="gm-done-status" class="hint" role="status" aria-live="polite"></p>
+    </section>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap wrap-narrow foot-row">
+    <p>Free to use. Open source, license AGPL-3.0.</p>
+    <p><a href="packets-verify.html">Look inside a file</a> <a href="packets-feedback.html#from-packets-geom-teach">Send feedback</a> <a href="./">More from AlloFlow</a></p>
+  </div>
+</footer>
+</body>
+</html>

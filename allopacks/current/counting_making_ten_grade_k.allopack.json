@@ -1,6 +1,12 @@
 {
   "allopack": {
     "spec": "0.1",
+    "workflowRevision": {
+      "coreResourceIds": [
+        "km-directions",
+        "km-visual-counting"
+      ]
+    },
     "title": "Counting, Comparing & Making Ten — Illustrated Edition",
     "author": "AlloFlow flagship; authored with AI-generated illustrations, educator review pending",
     "license": "CC-BY-4.0",
@@ -40,27 +46,20 @@
       "timestamp": "2026-12-05T19:30:00.000Z",
       "meta": "Kindergarten • Read-aloud guide • 4 auto-checking goals",
       "data": {
-        "body": "Teacher & Family Note: Turn on *Read Aloud* so children can listen, point to objects on screen, and use real counters or fingers alongside every step!\n\n1. Listen to **Touch, Count, and Make Ten!** together and point to each group.\n2. Explore **Counting & Making Ten Picture Glossary** and play the **Crossword** or **Word Scramble** with a helper.\n3. Open **Touch-and-Count & Inside a Ten-Frame** and **Comparing Rows & Ways to Make Ten**, and tap the labels to check your count.\n4. Keep **Counting & Making Ten Classroom Poster** handy while you practice.\n5. Play **Sort It: How Are We Using Numbers?** and tell a partner why each picture fits.\n6. Try **Check Your Counting & Making Ten** together.\n7. Practice talking like a mathematician with **Math Talk Starters**, **Fun Tricks to Remember Counting & Ten**, and **Curious Questions About Counting & Ten**.\n8. Build your own snack tray in **Design Challenge: Picnic Snack Box of Ten!**\n\nChildren can point, count aloud, draw, tap buttons, or use real blocks and counters to share their thinking.",
+        "body": "## Fill a ten-frame\n\nI draw two rows of five spaces. I fill the top row. Five spaces have dots and five are empty. Five and five make ten.\n\n**Your turn**\n\nFind the frame with eight dots in the picture, or draw two rows of five and fill eight spaces. How many more dots fit? Point, draw or say the two numbers that make ten.\n\n**Check your thinking**\n\nCount each space once. Did you fill ten spaces without putting two dots in one?\n\nYou can stop here. Use the picture or try the task on paper.\n\n## More practice\n\nTeacher & Family Note: Turn on *Read Aloud* so children can listen, point to objects on screen, and use real counters or fingers alongside every step!\n\n1. Listen to **Touch, Count, and Make Ten!** together and point to each group.\n2. Explore **Counting & Making Ten Picture Glossary**. Make ten with two groups of counters. Point to the groups, draw them or say how many are in each. For extra practice, try **Crossword** or **Word Scramble** with a helper.\n3. Open **Touch-and-Count & Inside a Ten-Frame** and **Comparing Rows & Ways to Make Ten**, and tap the labels to check your count.\n4. Keep **Counting & Making Ten Classroom Poster** handy while you practice.\n5. Play **Sort It: How Are We Using Numbers?** and show a partner why a picture fits.\n6. Try **Check Your Counting & Making Ten** together.\n7. Practice talking like a mathematician with **Math Talk Starters**, **Fun Tricks to Remember Counting & Ten**, and **Curious Questions About Counting & Ten**.\n8. Build your own snack tray in **Design Challenge: Picnic Snack Box of Ten!**\n\nChildren can point, count aloud, draw, tap buttons, or use real blocks and counters to share their thinking.",
         "objectives": [
           {
-            "id": "km-goal-crossword",
-            "label": "Try the glossary Crossword with a helper",
-            "kind": "game",
-            "gameType": "crossword",
-            "resourceRef": "km-glossary"
-          },
-          {
-            "id": "km-goal-scramble",
-            "label": "Try the glossary Word Scramble with a helper",
-            "kind": "game",
-            "gameType": "wordScramble",
-            "resourceRef": "km-glossary"
+            "id": "km-goal-show",
+            "label": "I showed two groups that make ten",
+            "kind": "manual",
+            "resourceRef": "km-visual-counting"
           },
           {
             "id": "km-goal-sort",
-            "label": "Play the Counting & Comparing Concept Sort",
-            "kind": "visited",
-            "resourceRef": "km-sort"
+            "label": "Sort all the counting cards",
+            "kind": "game",
+            "resourceRef": "km-sort",
+            "gameType": "conceptSort"
           },
           {
             "id": "km-goal-quiz",
@@ -1002,123 +1001,147 @@
         "questions": [
           {
             "type": "mcq",
-            "question": "Maya touches each block in a line once and says \"1, 2, 3, 4, 5, 6.\" How many blocks does Maya have in all?",
+            "question": "Maya touches each block once. She says “1, 2, 3, 4, 5, 6.” How many blocks are there?",
             "options": [
-              "5 blocks, because you stop one before the end",
-              "6 blocks, because the last number tells how many",
-              "7 blocks, because you add one more at the end",
-              "1 block, because you started counting at one"
+              "5 blocks",
+              "6 blocks",
+              "7 blocks",
+              "1 block"
             ],
-            "correctAnswer": "6 blocks, because the last number tells how many",
+            "correctAnswer": "6 blocks",
             "conceptLabel": "cardinality",
             "studyKey": "last-number-total",
             "optionFeedback": [
-              "Do not drop the last block! When you touch each block once, the final number you say tells the total.",
-              "Yes! Touching each block once and ending on \"6\" means there are 6 blocks in all.",
-              "Do not add an extra number after the last block—stop right on the final block you touch.",
-              "1 is only the very first block; keep counting all the way to the last block (6)."
+              "Maya keeps going after five. Listen for the last number she says.",
+              "The last number tells how many. Maya stops at six, so there are six blocks.",
+              "Stop when Maya touches the last block. Does she touch another one after six?",
+              "One is where Maya starts. What number does she say when she stops?"
             ],
-            "transferPrompt": "You touch every crayon in a box once and say \"1, 2, 3, 4, 5, 6, 7, 8.\" How many crayons are in the box?"
+            "transferPrompt": "Pretend to touch each crayon once as you count to eight. Show or say how many crayons there are.",
+            "transferCriteria": [
+              "I counted each crayon once.",
+              "I showed the total."
+            ]
           },
           {
             "type": "mcq",
-            "question": "A ten-frame has a full top row of 5 red counters and 3 yellow counters on the bottom row. How many counters are in the frame?",
+            "question": "A ten-frame has 5 red dots on top and 3 yellow dots below. How many dots in all?",
             "options": [
-              "5 counters, because only the top row is full",
-              "3 counters, because yellow dots are on bottom",
-              "10 counters, because a ten-frame holds ten",
-              "8 counters, because 5 on top plus 3 more is 8"
+              "5 dots",
+              "3 dots",
+              "10 dots",
+              "8 dots"
             ],
-            "correctAnswer": "8 counters, because 5 on top plus 3 more is 8",
+            "correctAnswer": "8 dots",
             "conceptLabel": "reading a ten-frame",
             "studyKey": "ten-frame-eight",
             "optionFeedback": [
-              "5 counts only the top red row—remember to count on the 3 yellow counters on the bottom row too!",
-              "3 counts only the yellow counters on bottom—add them to the full row of 5 on top.",
-              "A ten-frame has 10 boxes total, but 2 boxes are still empty here!",
-              "Spot on! A full top row of 5 plus 3 yellow counters underneath makes 8 in all."
+              "You counted the top row. Keep counting as you touch the yellow dots below.",
+              "You counted the yellow dots. What about the red ones?",
+              "There are ten spaces. Look for spaces with no dot. Count just the dots.",
+              "Start at five and count on three more. Six, seven, eight. There are eight dots."
             ],
-            "transferPrompt": "Suppose a ten-frame has a full top row of 5 counters and 4 counters on the bottom row. How many counters are inside without recounting from 1?"
+            "transferPrompt": "Show 5 dots in one row and 4 below. Start at 5 and count on. How many in all?",
+            "transferCriteria": [
+              "I started at five.",
+              "I counted on for the next row."
+            ]
           },
           {
             "type": "mcq",
-            "question": "If there are 8 counters inside a ten-frame, how many more counters do you need to make 10?",
+            "question": "A ten-frame holds 8 dots. How many more dots will fill it?",
             "options": [
-              "2 more counters to fill the 2 empty boxes",
-              "3 more counters to fill the bottom row",
-              "5 more counters to fill another whole row",
-              "8 more counters to match the ones inside"
+              "2 more",
+              "3 more",
+              "5 more",
+              "8 more"
             ],
-            "correctAnswer": "2 more counters to fill the 2 empty boxes",
+            "correctAnswer": "2 more",
             "conceptLabel": "making ten from 8",
             "studyKey": "eight-to-ten",
             "optionFeedback": [
-              "Yes! Look at the 2 empty boxes on the bottom right: 8 counters + 2 more make 10.",
-              "3 more would give 11 counters—there are only 2 empty boxes left in the ten-frame.",
-              "5 more would fill a whole extra row—only 2 boxes are empty after 8.",
-              "8 + 8 makes 16, which is way more than 10! Count the empty spaces right next to the 8 counters."
+              "Two spaces are empty. One dot in each space makes ten in all.",
+              "Count on from eight. How many steps do you take before you reach ten?",
+              "Five would fill a whole row. Is a whole row still empty?",
+              "Eight tells how many spaces are filled. Touch only the empty spaces this time."
             ],
-            "transferPrompt": "Your ten-frame holds 6 red counters. How many empty boxes do you see, and what partner makes 10 with 6?"
+            "transferPrompt": "Show 6 dots in a ten-frame. Count the empty spaces. What number goes with 6 to make 10?",
+            "transferCriteria": [
+              "I counted the empty spaces.",
+              "I showed a way to make ten."
+            ]
           },
           {
             "type": "mcq",
-            "question": "You line up 6 ladybugs on top and 4 bumblebees right underneath. Which group has MORE?",
+            "question": "You have 6 ladybugs and 4 bees. Which group has more?",
             "options": [
-              "The bumblebees, because their row sits below",
-              "Neither group, because both rows start together",
-              "The ladybugs, because 2 extra have no partner",
-              "Both groups, because bugs are the same size"
+              "The bees",
+              "They are equal",
+              "The ladybugs",
+              "I need their sizes"
             ],
-            "correctAnswer": "The ladybugs, because 2 extra have no partner",
+            "correctAnswer": "The ladybugs",
             "conceptLabel": "comparing more and fewer",
             "studyKey": "compare-more",
             "optionFeedback": [
-              "Look closely at the matched pairs: every bee has a ladybug partner, and 2 extra ladybugs sit on top!",
-              "Both rows line up at the left, so check which row stretches further to the right with extras.",
-              "Exactly! Matching one-to-one leaves 2 extra ladybugs with no bee partner, so 6 ladybugs is MORE.",
-              "Same bug size does not mean same count—count or match one-to-one to compare!"
+              "Match each bee to a ladybug. Which group still has bugs left?",
+              "Equal groups make pairs with none left over. Can you pair up every bug?",
+              "Four pairs use up all the bees. Two ladybugs are left over, so there are more ladybugs.",
+              "Even a very small bug counts as one. Compare the number in each group."
             ],
-            "transferPrompt": "You line up 5 stars on top and 8 hearts underneath. Which group has FEWER, and how many extra hearts have no partner?"
+            "transferPrompt": "Match 5 stars with 8 hearts. Tell or show which group has fewer and how many shapes are left over.",
+            "transferCriteria": [
+              "I made pairs.",
+              "I counted the extra shapes."
+            ]
           },
           {
             "type": "mcq",
-            "question": "One green plate has 4 red berries and the second green plate also has 4 red berries. Which word describes the two plates?",
+            "question": "Each of two plates holds 4 berries. How does the first plate compare with the second?",
             "options": [
-              "Fewer, because four is a small number",
-              "Equal, because both plates have the exact same amount",
-              "More, because berries are bright and big",
-              "Empty, because no extra berries are left over"
+              "It has fewer.",
+              "They are equal.",
+              "It has more.",
+              "It is empty."
             ],
-            "correctAnswer": "Equal, because both plates have the exact same amount",
+            "correctAnswer": "They are equal.",
             "conceptLabel": "equal groups",
             "studyKey": "equal-plates",
             "optionFeedback": [
-              "Both plates hold the exact same count (4 and 4), so neither plate has fewer.",
-              "Yes! When two groups have the exact same number (4 and 4), they are EQUAL.",
-              "Color or size does not make one plate have more—check the count on each plate.",
-              "Empty means 0! Both plates have 4 berries, which makes them equal."
+              "Match one berry on the first plate with one on the second. Will the first plate run out early?",
+              "Four matches four. Each berry has a partner. The plates hold equal numbers.",
+              "After you make pairs, look for any extra berries on the first plate.",
+              "An empty plate has no berries. How many do you see on the first plate?"
             ],
-            "transferPrompt": "One basket has 5 red apples and another basket has 5 green apples. Are the baskets equal even though the apples are different colors?"
+            "transferPrompt": "One basket holds 5 red apples. Another holds 5 green apples. Show if the numbers are equal and how you know.",
+            "transferCriteria": [
+              "I compared the two groups.",
+              "I showed how I know."
+            ]
           },
           {
             "type": "mcq",
-            "question": "A shelf holds 10 pieces of fruit. There are 7 red apples on the left. How many green pears fit on the right to make 10?",
+            "question": "A shelf has room for 10 fruits. There are 7 apples. How many pears will fill the shelf?",
             "options": [
-              "2 green pears, because 7 and 2 make nine",
-              "5 green pears, because five is half of ten",
-              "4 green pears, because 6 and 4 make ten",
-              "3 green pears, because 7 and 3 make ten"
+              "2 pears",
+              "5 pears",
+              "4 pears",
+              "3 pears"
             ],
-            "correctAnswer": "3 green pears, because 7 and 3 make ten",
+            "correctAnswer": "3 pears",
             "conceptLabel": "partners of ten",
             "studyKey": "seven-and-three",
             "optionFeedback": [
-              "Check 7 + 2: that stops at 9, leaving 1 empty space on the shelf of 10!",
-              "5 and 5 make 10, so when you already have 7 apples you need fewer than 5 pears.",
-              "6 and 4 make 10—since there are 7 apples (one more than 6), you need one fewer pear (3).",
-              "Spot on! 7 red apples and 3 green pears fill the whole shelf of 10."
+              "Seven and two make nine. Is the shelf full yet?",
+              "Five goes with five to make ten. You already have more than five apples.",
+              "Start at seven. Count on four times. Did you pass ten?",
+              "Count on from seven. Eight, nine, ten. You added three pears to fill the shelf."
             ],
-            "transferPrompt": "You want 10 snacks in a picnic box and already packed 4 pretzels. How many strawberries fill the rest of the box to make 10?"
+            "transferPrompt": "A picnic box holds 10 snacks. Show 4 pretzels. How many strawberries could fill the rest of the box?",
+            "transferCriteria": [
+              "I started with four.",
+              "I checked that I had ten in all."
+            ]
           },
           {
             "type": "shortAnswer",

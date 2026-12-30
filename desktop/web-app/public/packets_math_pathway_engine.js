@@ -639,9 +639,9 @@
     profile.weeklyLog = log;
   }
 
-  function getWeeklyActiveMinutes(profile, now) {
-    if (!profile) return 0;
-    var log = dailyUsage(profile.weeklyLog);
+  function getWeeklyUsage(profile, now) {
+    var log = dailyUsage(profile && profile.weeklyLog);
+    var goal = Math.max(15, Math.min(120, Number(profile && profile.weeklyGoalMin) || 45));
     var d = now instanceof Date ? new Date(now.getTime()) : Number.isFinite(now) ? new Date(now) : new Date();
     d.setHours(12, 0, 0, 0);
     var totalSec = 0;
@@ -649,7 +649,17 @@
       totalSec += log[todayKey(d)] || 0;
       d.setDate(d.getDate() - 1);
     }
-    return Math.round(totalSec / 60);
+    // Use seconds for the bar so a partial final minute cannot complete the goal.
+    return {
+      weeklySeconds: totalSec,
+      weeklyMinutes: Math.floor(totalSec / 60),
+      goalMin: goal,
+      pct: Math.min(100, Math.floor(totalSec * 100 / (goal * 60))),
+    };
+  }
+
+  function getWeeklyActiveMinutes(profile, now) {
+    return getWeeklyUsage(profile, now).weeklyMinutes;
   }
 
   function newWindow(after, activeBase) {
@@ -794,6 +804,16 @@
         autoRead: parsed.autoRead,
         weeklyGoalMin: parsed.weeklyGoalMin,
       });
+      if (typeof parsed.focusGoal === 'string' && parsed.focusGoal.length <= 120) base.focusGoal = parsed.focusGoal;
+      var reflection = parsed.udlReflection;
+      if (reflection && typeof reflection === 'object' && !Array.isArray(reflection)) {
+        base.udlReflection = {
+          feeling: typeof reflection.feeling === 'string' ? reflection.feeling.slice(0, 40) : '',
+          focusGoal: typeof reflection.focusGoal === 'string' ? reflection.focusGoal.slice(0, 120) : '',
+          context: typeof reflection.context === 'string' ? reflection.context.slice(0, 60) : '',
+          updatedAt: typeof reflection.updatedAt === 'string' ? reflection.updatedAt.slice(0, 20) : '',
+        };
+      }
       if (parsed.milestones && typeof parsed.milestones === 'object') {
         Object.keys(base.milestones).forEach(function (k) {
           if (parsed.milestones[k] && typeof parsed.milestones[k] === 'object') {
@@ -1928,9 +1948,7 @@
         blockingPrereqId: blockedSet[d.domainId] || '',
       };
     });
-    var weeklyMin = getWeeklyActiveMinutes(profile);
-    var weeklyGoalMin = (profile && profile.weeklyGoalMin) || 45;
-    var weeklyGoalPct = Math.min(100, Math.round((weeklyMin / Math.max(1, weeklyGoalMin)) * 100));
+    var usage = getWeeklyUsage(profile);
     var overallMasteryPct = list.length ? Math.round((masteredCount / list.length) * 100) : 0;
     return {
       enabled: hs.enabled,
@@ -1938,9 +1956,9 @@
       totalDomains: list.length,
       masteredCount: masteredCount,
       overallMasteryPct: overallMasteryPct,
-      weeklyMinutes: weeklyMin,
-      weeklyGoalMin: weeklyGoalMin,
-      weeklyGoalPct: weeklyGoalPct,
+      weeklyMinutes: usage.weeklyMinutes,
+      weeklyGoalMin: usage.goalMin,
+      weeklyGoalPct: usage.pct,
       routingActive: hs.routing.active,
       activeRoute: topFrame ? Object.assign({}, topFrame, {
         targetLabel: bank.getHsRtiDomain(topFrame.targetDomainId).shortLabel,
@@ -2084,6 +2102,7 @@
     pickNextItem: pickNextItem,
     evaluateAttempt: evaluateAttempt,
     recordActiveSeconds: recordActiveSeconds,
+    getWeeklyUsage: getWeeklyUsage,
     getWeeklyActiveMinutes: getWeeklyActiveMinutes,
     buildTakeHomeResult: buildTakeHomeResult,
     holdReturn: returns.hold,

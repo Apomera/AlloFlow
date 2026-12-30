@@ -28,9 +28,27 @@ describe('preview host boundary (candidate until integrated)',()=>{
    const tFrom=after.indexOf('  const t = useCallback((keyString, paramsOrFallback = {}, maybeParams) => {'),tTo=after.indexOf('  return { t, isTranslating,',tFrom);
    if(tFrom<0||tTo<0)throw new Error('host translator not found');
    const hostT=new Function('languagePack','UI_STRINGS','WORD_SOUNDS_STRINGS','const useCallback = fn => fn; '+after.slice(tFrom,tTo)+'\nreturn t;')(null,{},{});
-   const node=modal(),toggle=vi.fn();const deps={isHelpMode:false,isSpotlightMode:false,setIsSpotlightMode:vi.fn(),handleToggleIsHelpMode:toggle,runTour:false,addToast:vi.fn(),t:hostT,setIsHelpMode:vi.fn()};
+   const node=modal(),toggle=vi.fn();const deps={isHelpMode:false,isSpotlightMode:false,setIsSpotlightMode:vi.fn(),handleToggleIsHelpMode:toggle,runTour:false,boardHelpSlot:null,addToast:vi.fn(),t:hostT,setIsHelpMode:vi.fn()};
    effect(after,'const onHelpKeyDown =',deps);node.firstChild.dispatchEvent(new KeyboardEvent('keydown',{key:'?',bubbles:true,cancelable:true}));expect(toggle).not.toHaveBeenCalled();
    node.remove();document.body.dispatchEvent(new KeyboardEvent('keydown',{key:'?',bubbles:true,cancelable:true}));expect(toggle).toHaveBeenCalledOnce();
+ });
+ it('keeps Escape in the reading preview even when the game board has a Help button',()=>{
+   const slot=document.createElement('div'), button=document.createElement('button');
+   slot.append(button);
+   document.body.append(slot);
+   const node=modal(), toggle=vi.fn();
+   effect(after,'const onHelpKeyDown =',{
+     isHelpMode:true,isSpotlightMode:false,handleToggleIsHelpMode:toggle,runTour:false,boardHelpSlot:slot
+   });
+   const escape=()=>new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true});
+   node.firstChild.focus();
+   expect(node.firstChild.dispatchEvent(escape())).toBe(true);
+   expect(toggle).not.toHaveBeenCalled();
+   expect(document.activeElement).toBe(node.firstChild);
+   node.remove();
+   expect(document.body.dispatchEvent(escape())).toBe(false);
+   expect(toggle).toHaveBeenCalledOnce();
+   expect(document.activeElement).toBe(button);
  });
  it('lets native preview controls work while the existing Help click-capture handler is active',()=>{
    const node=modal(),action=vi.fn(),spotlight=vi.fn();node.firstChild.addEventListener('click',action);

@@ -116,13 +116,15 @@
   if (diglit && Array.isArray(diglit.modules) && initial.diglitScores) {
     for (const mod of diglit.modules) {
       const sc = initial.diglitScores[mod.id];
-      if (sc && Number.isInteger(sc.correct) && Number.isInteger(sc.total) && sc.total > 0) {
-        diglitScores[mod.id] = {
-          answers: Object.create(null),
-          correct: Math.max(0, Math.min(sc.total, sc.correct)),
-          total: sc.total,
-          pct: Math.round((100 * Math.max(0, Math.min(sc.total, sc.correct))) / sc.total),
-        };
+      if (!sc || sc.total !== mod.tasks.length) continue;
+      const answers = Object.create(null);
+      mod.tasks.forEach((_, idx) => {
+        if (typeof sc.answers?.[idx] === 'boolean') answers[idx] = sc.answers[idx];
+      });
+      // Earlier downloads include a score only. Preserve it until the learner starts a new attempt.
+      const correct = Object.keys(answers).length ? Object.values(answers).filter(Boolean).length : sc.correct;
+      if (Number.isInteger(correct) && correct >= 0 && correct <= sc.total) {
+        diglitScores[mod.id] = { answers, correct, total: sc.total, pct: Math.round(100 * correct / sc.total) };
       }
     }
   }
@@ -130,38 +132,37 @@
   if (initial.diagResults && typeof initial.diagResults === 'object') {
     for (const fk of ['formA', 'formB']) {
       const r = initial.diagResults[fk];
-      if (r && Number.isInteger(r.rawScore) && r.rawScore >= 0 && r.rawScore <= 15 && Number.isInteger(r.nrsEfl)) {
+      if (r && Number.isInteger(r.rawScore) && r.rawScore >= 0 && r.rawScore <= 15) {
+        const strands = {};
+        for (const strand of diagnosticTvm.diagnostic.strands) {
+          const score = r.strands?.[strand.id];
+          if (score && Number.isInteger(score.correct) && score.correct >= 0 &&
+              score.correct <= score.total && score.total === diagnosticTvm.diagnostic.itemsPerStrand) {
+            strands[strand.id] = { correct: score.correct, total: score.total };
+          }
+        }
         diagResults[fk] = {
           rawScore: r.rawScore,
-          estimatedCasasScale: Number(r.estimatedCasasScale) || 180,
-          casasBand: String(r.casasBand || ''),
-          nrsEfl: r.nrsEfl,
-          eflLabel: String(r.eflLabel || ''),
-          hisetReadinessTier: String(r.hisetReadinessTier || ''),
           date: String(r.date || todayIso()).slice(0, 10),
-          strands: (r.strands && typeof r.strands === 'object') ? r.strands : {},
+          strands,
         };
       }
     }
   }
-  const tvmOverrides = Object.create(null);
-  if (diagnosticTvm?.tvmCatalog?.units && initial.tvmOverrides) {
-    for (const u of diagnosticTvm.tvmCatalog.units) {
-      if (typeof initial.tvmOverrides[u.unitId] === 'boolean') tvmOverrides[u.unitId] = initial.tvmOverrides[u.unitId];
-    }
-  }
+  // Old "overrides" could be set by completing one lesson. Never carry them into a teacher's review.
+  const reviewNotes = Object.create(null);
 
   let studyLog = [];
   if (Array.isArray(initial.studyLog)) {
     studyLog = initial.studyLog
-      .filter(r => r && Number.isFinite(Number(r.minutes)) && Number(r.minutes) > 0 && Number(r.minutes) <= 600)
-      .slice(0, 200)
+      .filter(r => r && Number.isInteger(Number(r.minutes)) && Number(r.minutes) > 0 && Number(r.minutes) <= 600)
       .map(r => ({
         date: String(r.date || '').slice(0, 10) || todayIso(),
         code: sanitizeCode(r.code || ''),
         track: String(r.track || 'Learning Lab').slice(0, 40),
         note: String(r.note || '').slice(0, 80),
-        minutes: Math.round(Number(r.minutes)),
+        minutes: Number(r.minutes),
+        source: ['timer', 'self'].includes(r.source) ? r.source : 'prior',
       }));
   }
   function normalizeLangCode(raw) {
@@ -248,6 +249,8 @@
   let cmTopicFilter = 'all';
   let rollupRows = [];
   let rollupFileCount = 0;
+  let rollupEpoch = 0;
+  let rollupSample = false;
   let shadowCapture = null;
   let shadowClip = null;
   let shadowClipOwner = null;
@@ -271,8 +274,15 @@
   let tvmCatFilter = 'all';
   let activePlaylistId = diagnosticTvm?.cohortPlaylists?.[0]?.id || '';
   let customPlaylistUnitIds = null;
-  let activeAssignedPlaylist = null;
+  let activeAssignedPlaylist = resolvePlaylistFromCode(initial.assignedPlaylistCode);
   const assignedUnitDone = Object.create(null);
+  for (const u of diagnosticTvm.tvmCatalog.units) {
+    if (initial.assignedUnitDone?.[u.unitId] === true) assignedUnitDone[u.unitId] = true;
+    const note = initial.reviewNotes?.[u.unitId];
+    if (note && typeof note.evidence === 'string' && typeof note.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(note.date)) {
+      reviewNotes[u.unitId] = { date: note.date, evidence: note.evidence.slice(0, 350) };
+    }
+  }
 
   // PAE v4 module handles
   let mobileAudioBar = null;
@@ -290,7 +300,8 @@
   let guidedCtrl = null;
 
   function todayIso() {
-    return new Date().toISOString().slice(0, 10);
+    const now = new Date();
+    return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   }
   function sanitizeCode(raw) {
     return String(raw || '').replace(/[\r\n]/g, ' ').trim().slice(0, 32);
@@ -341,6 +352,16 @@
     const langObj = i18n.languages[uiLang];
     document.documentElement.lang = uiLang;
     document.documentElement.dir = langObj.dir === 'rtl' ? 'rtl' : 'ltr';
+    const guidedHint = parseLangFromSearch(window.location.search);
+    const guidedLang = isInitialBoot && ['km', 'rn', 'ps', 'fa'].includes(guidedHint) ? guidedHint : uiLang;
+    const loaner = new URLSearchParams(window.location.search).get('shared') === '1';
+    $('pae-return-guided').href = './pae-study.html?lang=' + guidedLang + (loaner ? '&shared=1' : '');
+    $('pae-return-guided').hidden = location.protocol === 'file:' && !/\/pae-library\.html$/.test(location.pathname);
+    if (!isInitialBoot && offlineSwReg?.active) {
+      offlineSwReady = false;
+      setOfflineStatus('');
+      offlineSwReg.active.postMessage({ type: 'CHECK_PAE_OFFLINE', homeLang: uiLang });
+    }
     if ($('ui-lang') && $('ui-lang').value !== uiLang) $('ui-lang').value = uiLang;
     for (const node of document.querySelectorAll('[data-i18n]')) {
       const key = node.dataset.i18n;
@@ -402,6 +423,7 @@
         guidedCtrl.setLanguage(uiLang);
       }
     }
+    renderHoursTracker();
     updateSaveButtonLabels();
   }
 
@@ -469,7 +491,8 @@
     return spoken ? 'Last interview · ' + spoken.correct + ' of ' + spoken.total + ' self-rated correct' : '';
   }
   function hasAnySavedWork() {
-    return !!(spoken || Object.keys(marks).length || Object.keys(credMarks).length ||
+    const guided = guidedCtrl?.getState();
+    return !!(guided?.totalCompletedCount || guided?.activeStepIndex || guided?.activeLessonIndex || spoken || Object.keys(marks).length || Object.keys(credMarks).length ||
       Object.keys(esolDone).length || Object.keys(diglitDone).length ||
       Object.keys(casasMarks).length || Object.keys(readingDone).length ||
       Object.keys(writingDone).length || hisetDraft.trim() ||
@@ -477,22 +500,22 @@
       Object.keys(rpDone).length || Object.keys(shadowDone).length ||
       Object.keys(signMarks).length || Object.keys(cmMarks).length || lastHisetExam ||
       Object.keys(prelitDrillMarks).length || Object.keys(diglitScores).length ||
-      diagResults.formA || diagResults.formB || Object.keys(tvmOverrides).length);
+      diagResults.formA || diagResults.formB || Object.keys(reviewNotes).length || Object.keys(assignedUnitDone).length);
   }
 
   // Zero-script printable HTML download helper (CSP script-src 'none', zero script tags)
-  function downloadZeroScriptHtml(filename, docTitle, bodyHtml, extraCss = '') {
+  function downloadZeroScriptHtml(filename, docTitle, bodyHtml, extraCss = '', lang = 'en') {
     const baseCss = 'body{font:11pt/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:#162f39;max-width:48rem;margin:2rem auto;padding:0 1.25rem}' +
       'h1{font-size:1.55rem;margin:0 0 .35rem;color:#005f59}h2{font-size:1.12rem;margin:1.25rem 0 .4rem;color:#162f39;border-bottom:1px solid #cbdad9;padding-bottom:.25rem}' +
       'p{margin:.4rem 0}.meta{color:#415b63;font-size:.92rem}.box{border:1px solid #cbdad9;border-radius:.6rem;padding:.85rem 1rem;margin:.75rem 0;background:#f8fbfb}' +
-      'ul{padding-left:1.3rem}li{margin:.3rem 0}pre.draft{white-space:pre-wrap;font:inherit;margin:0}.badge{display:inline-block;padding:.2rem .65rem;border-radius:999px;background:#e9f6f2;color:#005f59;font-weight:700;border:1px solid #005f59}' +
+      'ul{padding-inline-start:1.3rem}li{margin:.3rem 0}pre.draft{white-space:pre-wrap;font:inherit;margin:0}.badge{display:inline-block;padding:.2rem .65rem;border-radius:999px;background:#e9f6f2;color:#005f59;font-weight:700;border:1px solid #005f59}' +
       '.cert{border:4px double #005f59;border-radius:1rem;padding:2rem;text-align:center;background:#fbfefd}.cert h1{font-size:1.9rem}.cert .code{font-size:1.45rem;font-weight:700;margin:.9rem 0;color:#162f39}' +
-      'table{width:100%;border-collapse:collapse;margin:.6rem 0}th,td{text-align:left;padding:.4rem .5rem;border-bottom:1px solid #cbdad9;font-size:.95rem}' +
+      'table{width:100%;border-collapse:collapse;margin:.6rem 0}tr{break-inside:avoid}th,td{text-align:start;overflow-wrap:anywhere;padding:.4rem .5rem;border-bottom:1px solid #cbdad9;font-size:.95rem}' +
       '@media print{body{margin:0;max-width:none}.no-print{display:none}}';
     const openStyle = '<' + 'style>';
     const closeStyle = '<' + '/style>';
-    const html = '<!doctype html>\n<html lang="en">\n<head>\n' +
-      '<meta charset="utf-8">\n' +
+    const html = '<!doctype html>\n<html lang="' + escHtml(lang) + '" dir="' + (i18n.languages[lang]?.dir === 'rtl' ? 'rtl' : 'ltr') + '">\n<head>\n' +
+      '<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n' +
       '<meta name="referrer" content="no-referrer">\n' +
       '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; connect-src \'none\'; base-uri \'none\'; form-action \'none\'; style-src \'unsafe-inline\'">\n' +
       '<title>' + escHtml(docTitle) + '</title>\n' +
@@ -1426,35 +1449,43 @@
     }
   }
 
-  // ==================== MILESTONE CERTIFICATE (ZERO-SCRIPT HTML) ====================
-  function downloadMilestoneCertificate() {
+  function downloadLearningRecord() {
     const mins = totalStudyMinutes();
-    const hrs = (mins / 60).toFixed(2);
     const code = sanitizeCode($('learner-code')?.value) || learnerCode || 'PAE-Learner';
-    const tier = mins >= 2400 ? '40-Hour WIOA Post-Test Milestone'
-      : mins >= 1200 ? '20-Hour Learning Lab Champion'
-      : mins >= 600 ? '10-Hour Learning Lab Milestone'
-      : 'Learning Lab Progress Record (Working Toward 10-Hour Milestone)';
-    const practiced = new Set(studyLog.map(r => r.track));
-    if (Object.keys(esolDone).length) practiced.add('ESOL & Workforce English (' + Object.keys(esolDone).length + ' lessons)');
-    if (Object.keys(diglitDone).length) practiced.add('Digital Literacy (' + Object.keys(diglitDone).length + ' modules)');
-    if (Object.keys(casasMarks).length) practiced.add('CASAS Authentic Documents (' + Object.keys(casasMarks).length + ' Q)');
-    if (spoken) practiced.add('USCIS Oral Civics Mock Interview');
-    if (hisetDraft.trim()) practiced.add('HiSET Writing & Essay Workshop');
-    if (Object.keys(nmrcNotes).length) practiced.add('NMRC Job Interview Simulator');
-    const tracksList = practiced.size ? Array.from(practiced).map(x => '<li>' + escHtml(x) + '</li>').join('') : '<li>General Learning Lab Self-Study</li>';
+    const counted = studyLog.filter(r => r.source !== 'prior');
+    const practiced = new Set(counted.map(r => r.track));
+    const done = new Set(guidedCtrl?.getState()?.completedLessonIds || []);
+    for (const path of guidedPaths.paths) {
+      for (const lesson of path.lessons) if (done.has(lesson.id)) practiced.add(lesson.title);
+    }
+    for (const mod of esol.modules) if (esolDone[mod.id]) practiced.add(mod.title);
+    for (const mod of diglit.modules) if (diglitDone[mod.id]) practiced.add(mod.title);
+    for (const scene of esolRoleplays.roleplays) if (rpDone[scene.id]) practiced.add(scene.title);
+    if (Object.keys(casasMarks).length) practiced.add('CASAS everyday documents');
+    if (spoken) practiced.add('USCIS oral civics interview');
+    if (hisetDraft.trim()) practiced.add('HiSET writing');
+    if (Object.keys(nmrcNotes).length) practiced.add('Job interviews');
+    const lessons = done.size + Object.keys(esolDone).length + Object.keys(diglitDone).length + Object.keys(rpDone).length;
+    const tracksList = Array.from(practiced).map(x => '<li>' + escHtml(x) + '</li>').join('');
+    const current = guidedCtrl?.getState();
+    const path = guidedPaths.paths.find(p => p.id === current?.activePathId);
+    const assigned = activeAssignedPlaylist?.units.find(unit => !assignedUnitDone[unit.unitId]);
+    const next = assigned?.title ||
+      (done.size && path?.lessons.find(l => !done.has(l.id))?.title) ||
+      (Object.keys(esolDone).length && esol.modules.find(m => !esolDone[m.id])?.title) ||
+      (Object.keys(diglitDone).length && diglit.modules.find(m => !diglitDone[m.id])?.title) ||
+      pack.title + ' · ' + recommend(stats(pack, marks)).label;
     const body = '<div class="cert">' +
-      '<p class="meta">PORTLAND ADULT EDUCATION · ALLOFLOW LEARNING LAB</p>' +
-      '<h1>Learning Lab Milestone Certificate</h1>' +
-      '<p>This certificate recognizes dedicated self-paced study by learner code:</p>' +
+      '<p class="meta">AlloFlow · ' + escHtml(todayIso()) + '</p>' +
+      '<h1>' + escHtml(t('studyHoursHeading')) + '</h1>' +
       '<p class="code">' + escHtml(code) + '</p>' +
-      '<p><span class="badge">' + escHtml(tier) + '</span></p>' +
-      '<p style="font-size:1.15rem;margin-top:1rem"><strong>' + escHtml(hrs) + ' total study hours</strong> (' + mins + ' minutes logged)</p>' +
-      '<p class="meta">Issued: ' + escHtml(todayIso()) + '</p>' +
-      '<div class="box" style="text-align:left"><strong>Tracks &amp; Labs Practiced</strong><ul>' + tracksList + '</ul></div>' +
-      '<p class="meta">Informal study-hour recognition generated offline with zero scripts and zero personal information. Official WIOA/NRS attendance verification is maintained by Portland Adult Education staff.</p>' +
-      '</div>';
-    downloadZeroScriptHtml('PAE-Milestone-Certificate-' + todayIso() + '.html', 'PAE Learning Lab Milestone Certificate', body);
+      '<p><span class="badge">' + escHtml(milestoneStatusFor(mins)) + '</span></p>' +
+      '<p><strong>' + escHtml(t('practiceTime')) + ' · <bdi>' + Math.floor(mins / 60) + ' h ' + mins % 60 + ' min</bdi></strong></p>' +
+      '<p>' + escHtml(t('practiceDays')) + ' · ' + new Set(counted.map(r => r.date)).size + ' &nbsp; ' + escHtml(t('practiceLessons')) + ' · ' + lessons + '</p>' +
+      (tracksList ? '<div class="box" style="text-align:start"><strong>' + escHtml(t('practiceSkills')) + '</strong><ul lang="en" dir="ltr">' + tracksList + '</ul></div>' : '') +
+      '<p>' + escHtml(t('suggestedNextStep')) + ' · <bdi lang="en">' + escHtml(next) + '</bdi></p>' +
+      '<p class="meta">' + escHtml(t('practiceOnly')) + '</p></div>';
+    downloadZeroScriptHtml('AlloFlow-My-Learning-Record-' + todayIso() + '.html', t('studyHoursHeading'), body, '', uiLang);
   }
 
   // ==================== ESOL / WAITLIST / DIGITAL LITERACY / HOURS ====================
@@ -1582,21 +1613,21 @@
     if (!mod) return;
     const code = sanitizeCode($('learner-code')?.value) || learnerCode || 'PAE-Learner';
     const sc = diglitModuleScore(mod);
-    const scoreLine = sc.pct >= 80
-      ? sc.correct + ' / ' + sc.total + ' (' + sc.pct + '% — Mastery Achieved)'
-      : 'Completed Hands-On Skills Checklist & Module Practice';
+    const scoreLine = diglitScores[mod.id] && (sc.correct || Object.keys(sc.answers).length)
+      ? sc.correct + ' / ' + sc.total + ' practice tasks correct (' + sc.pct + '%)'
+      : 'Marked complete by learner. No quiz result recorded.';
     const checksHtml = mod.checklist.map(step => '<li>' + escHtml(step) + '</li>').join('');
     const body = '<div class="cert">' +
       '<p class="meta">PORTLAND ADULT EDUCATION · ALLOFLOW LEARNING LAB</p>' +
       '<h1>Northstar Digital Literacy Practice Certificate</h1>' +
-      '<p>This Practice Mastery Certificate recognizes completion of:</p>' +
+      '<p>Independent practice</p>' +
       '<p class="code">' + escHtml(mod.certificateTitle || mod.title) + '</p>' +
-      '<p><span class="badge">' + escHtml(mod.northstarStandard || mod.northstarArea) + ' · ' + escHtml(String(mod.tvmHours || 1.5)) + ' hrs WIOA TVM</span></p>' +
+      '<p><span class="badge">' + escHtml(mod.northstarStandard || mod.northstarArea) + '</span></p>' +
       '<p style="margin-top:.85rem">Learner Code: <strong>' + escHtml(code) + '</strong> · Date: <strong>' + escHtml(todayIso()) + '</strong></p>' +
-      '<p>Practice Mastery Check: <strong>' + escHtml(scoreLine) + '</strong></p>' +
-      '<div class="box" style="text-align:left"><strong>Verified Practice Skills Checklist</strong><ul>' + checksHtml + '</ul></div>' +
-      '<p class="meta"><strong>Disclaimer:</strong> Practice Mastery Certificate — Official proctored Northstar Digital Literacy Certificates are issued by authorized PAE proctors.</p>' +
-      '<p class="meta">Generated 100% offline with zero scripts and zero personal data stored.</p>' +
+      '<p>Practice result · <strong>' + escHtml(scoreLine) + '</strong></p>' +
+      '<div class="box" style="text-align:left"><strong>Skills to practice</strong><ul>' + checksHtml + '</ul></div>' +
+      '<p class="meta">This personal practice record does not grant Northstar certification.</p>' +
+      '<p class="meta">' + escHtml(t('practiceOnly')) + '</p>' +
       '</div>';
     downloadZeroScriptHtml('PAE-Northstar-Practice-Cert-' + mod.id + '-' + todayIso() + '.html', 'Northstar Practice Certificate · ' + mod.title, body);
   }
@@ -1636,13 +1667,13 @@
       const tile = el('div', undefined, 'mod-tile' + (diglitDone[mod.id] ? ' done' : ''));
       tile.dataset.diglitMod = mod.id;
       const meta = el('div', undefined, 'mod-meta');
+      const result = sc && (sc.correct || Object.keys(sc.answers).length) ? sc.correct + '/' + sc.total + ' tasks correct' : '';
       const statusText = diglitDone[mod.id]
-        ? (sc && sc.pct ? 'Completed · ' + sc.pct + '%' : 'Completed')
-        : (sc && sc.correct ? sc.pct + '% tried' : '5 tasks');
+        ? (result ? 'Completed · ' + result : 'Completed')
+        : (result || mod.tasks.length + ' tasks');
       meta.append(el('span', mod.northstarArea), el('span', statusText));
       const badges = el('div', undefined, 'ns-badges');
       if (mod.northstarStandard) badges.append(el('span', mod.northstarStandard, 'ns-pill'));
-      if (mod.tvmHours) badges.append(el('span', mod.tvmHours + ' hrs TVM', 'ns-pill tvm'));
       if (mod.level) badges.append(el('span', mod.level, 'ns-pill'));
       const top = el('div');
       top.append(meta, el('h3', mod.title), badges, el('p', mod.summary));
@@ -1663,7 +1694,7 @@
   function openDigLitModule(mod) {
     releaseAudio();
     activeDigLitMod = mod;
-    $('diglit-area-badge').textContent = (mod.northstarStandard || mod.northstarArea) + (mod.tvmHours ? ' · ' + mod.tvmHours + ' hrs TVM' : '');
+    $('diglit-area-badge').textContent = mod.northstarStandard || mod.northstarArea;
     $('diglit-mod-title').textContent = mod.title;
     $('diglit-mod-summary').textContent = mod.summary;
     $('diglit-checklist').replaceChildren();
@@ -1719,20 +1750,21 @@
     view('diglit-view', 'diglit-mod-title');
   }
 
+  // Entries in older downloads may include lesson estimates. Keep them visible for confirmation.
   function totalStudyMinutes() {
-    return studyLog.reduce((sum, entry) => sum + entry.minutes, 0);
+    return studyLog.reduce((sum, entry) => sum + (entry.source === 'prior' ? 0 : entry.minutes), 0);
   }
+  const milestones = [30, 60, 180, 600, 1200, 2400];
   function milestoneStatusFor(totalMins) {
-    if (totalMins >= 2400) return '40+ hr WIOA Post-Test Milestone';
-    if (totalMins >= 1200) return '20+ hr Learning Lab Champion';
-    if (totalMins >= 600) return '10+ hr Learning Lab Milestone';
-    return 'Working toward 10-hour milestone';
+    const hit = milestones.filter(m => totalMins >= m).pop();
+    return !hit ? '→ 30 min' : '★ ' + (hit < 60 ? hit + ' min' : hit / 60 + ' h');
   }
-  function logStudyMinutes(minutes, trackName, noteText) {
-    const mins = Math.round(Number(minutes));
-    if (!Number.isFinite(mins) || mins < 1 || mins > 600) {
-      notify('Enter between 1 and 600 minutes to log a study session.');
-      return;
+  function logStudyMinutes(minutes, trackName, noteText, source = 'self') {
+    const mins = Number(minutes);
+    const max = source === 'timer' ? 600 : 300;
+    if (!Number.isInteger(mins) || mins < 1 || mins > max) {
+      notify('Enter 1 to ' + max + ' whole minutes of practice.');
+      return false;
     }
     learnerCode = sanitizeCode($('learner-code').value) || learnerCode || 'PAE-Learner';
     $('learner-code').value = learnerCode;
@@ -1743,43 +1775,41 @@
       track: String(trackName || $('log-track').value || 'Learning Lab').slice(0, 40),
       note: String(noteText !== undefined ? noteText : $('log-note').value).trim().slice(0, 80),
       minutes: mins,
+      source,
     });
     const nextMins = totalStudyMinutes();
     renderHoursTracker();
     updateSaveButtonLabels();
-    if (prevMins < 600 && nextMins >= 600) {
-      notify('Milestone reached! You passed 10 study hours (' + (nextMins / 60).toFixed(2) + ' hrs) in the PAE Learning Lab!');
+    if (milestones.some(m => m > prevMins && m <= nextMins)) {
+      notify('Milestone reached! ' + milestoneStatusFor(nextMins));
     } else {
       notify('Logged ' + mins + ' minutes under ' + (trackName || $('log-track').value) + '.');
     }
+    return true;
   }
   function renderHoursTracker() {
     const mins = totalStudyMinutes();
     const hrs = (mins / 60).toFixed(2);
-    $('hours-total').textContent = hrs + ' hrs logged (' + mins + ' min)';
+    $('hours-total').textContent = uiLang === 'en' ? hrs + ' hrs logged (' + mins + ' min)' : hrs + ' h (' + mins + ' min)';
     if ($('learner-code').value !== learnerCode && document.activeElement !== $('learner-code')) {
       $('learner-code').value = learnerCode;
     }
     const meter = $('milestone-meter');
-    const goalMins = mins >= 1200 ? 2400 : mins >= 600 ? 1200 : 600;
-    meter.max = goalMins;
-    meter.value = Math.min(mins, goalMins);
-    const box = $('milestone-box');
-    const reached10 = mins >= 600;
-    box.classList.toggle('celebrate', reached10);
-    $('milestone-label').textContent = reached10
-      ? 'Celebration · ' + hrs + ' study hours completed!'
-      : 'Goal: 10.0 study hours (' + mins + ' / 600 minutes)';
+    const next = milestones.find(m => m > mins);
+    meter.max = next || milestones[milestones.length - 1];
+    meter.value = Math.min(mins, meter.max);
+    meter.setAttribute('aria-label', t('milestoneGoal'));
+    const reached = mins >= milestones[0];
+    $('milestone-box').classList.toggle('celebrate', reached);
+    $('milestone-label').textContent = t('milestoneGoal');
     $('milestone-badge').textContent = milestoneStatusFor(mins);
-    $('milestone-badge').className = 'flag ' + (reached10 ? 'ready' : '');
-    $('milestone-msg').textContent = reached10
-      ? 'Congratulations on crossing the 10-hour PAE Learning Lab milestone! Export your WIOA proxy-hour CSV or print your Milestone Certificate.'
-      : 'Log ' + (600 - mins) + ' more minutes (' + ((600 - mins) / 60).toFixed(1) + ' hrs) to celebrate your 10-hour Learning Lab milestone.';
+    $('milestone-badge').className = 'flag ' + (reached ? 'ready' : '');
+    $('milestone-msg').textContent = next ? (next - mins) + ' min → ' + (next < 60 ? next + ' min' : next / 60 + ' h') : t('practiceOnly');
     const tbody = $('hours-tbody');
     tbody.replaceChildren();
     if (!studyLog.length) {
       const tr = tbody.insertRow();
-      const td = el('td', 'No study sessions logged yet. Start the timer or tap +15 / +30 / +60 min.', 'small');
+      const td = el('td', 'Start the timer or enter the minutes you practiced.', 'small');
       td.colSpan = 6;
       tr.append(td);
       return;
@@ -1791,11 +1821,20 @@
         el('td', entry.code || 'PAE-Learner'),
         el('td', entry.track),
         el('td', entry.note || '—'),
-        el('td', String(entry.minutes)),
+        el('td', entry.minutes + (entry.source === 'prior' ? ' · Earlier estimate, excluded' : entry.source === 'timer' ? ' · Timer' : ' · Self-reported')),
       );
       const act = el('td');
+      if (entry.source === 'prior') {
+        act.append(button('I practiced ' + entry.minutes + ' min', () => {
+          entry.source = 'self';
+          renderHoursTracker();
+          updateSaveButtonLabels();
+          notify('Included these minutes as self-reported practice.');
+        }));
+      }
       act.append(button('Remove', () => {
         studyLog.splice(idx, 1);
+        updateSaveButtonLabels();
         renderHoursTracker();
         notify('Removed logged session.');
       }, 'Remove study session ' + (idx + 1)));
@@ -1815,37 +1854,32 @@
     }
     $('timer-toggle').textContent = t('startTimer', 'Start timer');
   }
-  function exportWioaCsv() {
-    if (!studyLog.length) {
-      notify('Log at least one study session before exporting your WIOA CSV.');
+  function exportPracticeCsv() {
+    const counted = studyLog.filter(r => r.source !== 'prior');
+    if (!counted.length) {
+      notify('Log a practice session before exporting.');
       return;
     }
-    const header = ['learner_code', 'session_date', 'program_track', 'activity_note', 'minutes', 'proxy_hours', 'cumulative_hours', 'milestone_status'].join(',');
-    let runningMins = 0;
-    const lines = [header];
-    for (const row of studyLog) {
-      runningMins += row.minutes;
-      const proxyHrs = (row.minutes / 60).toFixed(2);
-      const cumHrs = (runningMins / 60).toFixed(2);
+    const lines = ['learner_code,session_date,program_track,activity_note,minutes,practice_source,record_type'];
+    for (const row of counted) {
       lines.push([
         csvCell(row.code || 'PAE-Learner'),
         csvCell(row.date),
         csvCell(row.track),
         csvCell(row.note || 'Learning Lab self-study'),
         row.minutes,
-        proxyHrs,
-        cumHrs,
-        csvCell(milestoneStatusFor(runningMins)),
+        csvCell(row.source === 'timer' ? 'Learner timer' : 'Self-reported'),
+        csvCell('Independent practice only'),
       ].join(','));
     }
     const csvText = lines.join('\r\n') + '\r\n';
     const link = el('a');
     try {
       link.href = URL.createObjectURL(new Blob([csvText], { type: 'text/csv;charset=utf-8' }));
-      link.download = 'PAE-WIOA-study-hours-' + todayIso() + '.csv';
+      link.download = 'AlloFlow-Personal-Practice-' + todayIso() + '.csv';
       document.body.append(link);
       link.click();
-      notify('Downloaded WIOA proxy-hour CSV (' + studyLog.length + ' sessions, zero PII).');
+      notify('Personal practice CSV saved. Share only if you choose.');
     } catch (_) {
       notify('This browser could not download the CSV file.');
     } finally {
@@ -2133,7 +2167,7 @@
     stopPlayback();
     let audio;
     try {
-      audio = new Audio('./pae_audio/' + safeId + '.mp3');
+      audio = practiceRecordings.create('./pae_audio/' + safeId + '.mp3');
       audio.playbackRate = playRate;
     } catch (_) {
       return speak(text, playRate, stopBtnId, noteId);
@@ -2159,7 +2193,7 @@
       hideMobileAudioBar();
     };
     try {
-      const result = audio.play();
+      const result = practiceRecordings.play(audio, () => companionAudio === audio);
       if (result && typeof result.catch === 'function') result.catch(fallback);
     } catch (_) {
       fallback();
@@ -2219,7 +2253,7 @@
     stopPlayback();
     let audio;
     try {
-      audio = new Audio('./pae_multilingual_audio/' + safeLang + '/' + safeId + '.mp3');
+      audio = practiceRecordings.create('./pae_multilingual_audio/' + safeLang + '/' + safeId + '.mp3');
       audio.playbackRate = playRate;
     } catch (_) {
       return speakInLang(text, safeLang, playRate, stopBtnId, noteId);
@@ -2245,7 +2279,7 @@
       hideMobileAudioBar();
     };
     try {
-      const result = audio.play();
+      const result = practiceRecordings.play(audio, () => companionAudio === audio);
       if (result && typeof result.catch === 'function') result.catch(fallback);
     } catch (_) {
       fallback();
@@ -2266,7 +2300,7 @@
     stopPlayback();
     let audio;
     try {
-      audio = new Audio('./pae_prelit_audio/' + safeLang + '/' + safeId + '.mp3');
+      audio = practiceRecordings.create('./pae_prelit_audio/' + safeLang + '/' + safeId + '.mp3');
       audio.playbackRate = playRate;
     } catch (_) {
       return speakInLang(text, safeLang, playRate, stopBtnId, noteId);
@@ -2292,7 +2326,7 @@
       hideMobileAudioBar();
     };
     try {
-      const result = audio.play();
+      const result = practiceRecordings.play(audio, () => companionAudio === audio);
       if (result && typeof result.catch === 'function') result.catch(fallback);
     } catch (_) {
       fallback();
@@ -2319,7 +2353,7 @@
     stopPlayback();
     let audio;
     try {
-      audio = new Audio(safeUrl);
+      audio = practiceRecordings.create(safeUrl);
       audio.playbackRate = 1;
     } catch (_) {
       return speakInLang(text, cleanLang, 1, 'stop-speech', 'voice-note');
@@ -2341,7 +2375,7 @@
       hideMobileAudioBar();
     };
     try {
-      const result = audio.play();
+      const result = practiceRecordings.play(audio, () => companionAudio === audio);
       if (result && typeof result.catch === 'function') result.catch(fallback);
     } catch (_) {
       fallback();
@@ -2470,7 +2504,8 @@
     sheet.append(el('p', oralNote() || 'Spoken civics interview · No completed round yet.'));
     const mins = totalStudyMinutes();
     if (mins > 0) {
-      sheet.append(el('p', 'Learning Lab study hours · ' + (mins / 60).toFixed(2) + ' hrs (' + mins + ' min) · ' + milestoneStatusFor(mins)));
+      sheet.append(el('p', 'Independent practice logged · ' + (mins / 60).toFixed(2) + ' hrs (' + mins + ' min) · ' + milestoneStatusFor(mins)));
+      sheet.append(el('p', t('practiceOnly')));
     }
     sheet.append(el('p', 'Next step · ' + pack.title + ' · ' + recommend(stats(pack, marks)).label, 'next'));
     sheet.append(el('p', 'When I will practice again ____________________________________'));
@@ -2504,11 +2539,20 @@
       if (Object.keys(prelitDrillMarks).length) payload.prelitDrillMarks = prelitDrillMarks;
       const savedDigLitScores = {};
       for (const [k, sc] of Object.entries(diglitScores)) {
-        if (sc && sc.correct > 0) savedDigLitScores[k] = { correct: sc.correct, total: sc.total, pct: sc.pct };
+        if (sc && (sc.correct || Object.keys(sc.answers).length)) savedDigLitScores[k] = sc;
       }
       if (Object.keys(savedDigLitScores).length) payload.diglitScores = savedDigLitScores;
       if (diagResults.formA || diagResults.formB) payload.diagResults = diagResults;
-      if (Object.keys(tvmOverrides).length) payload.tvmOverrides = tvmOverrides;
+      if (Object.keys(reviewNotes).length) payload.reviewNotes = reviewNotes;
+      if (Object.keys(assignedUnitDone).length) payload.assignedUnitDone = assignedUnitDone;
+      if (activeAssignedPlaylist) payload.assignedPlaylistCode = activeAssignedPlaylist.shareCode;
+      const guided = guidedCtrl?.getState();
+      if (guided && (guided.totalCompletedCount || guided.activeStepIndex || guided.activeLessonIndex)) {
+        payload.guided = {
+          activePathId: guided.activePathId, lessonIndexByPath: guided.lessonIndexByPath,
+          activeStepIndex: guided.activeStepIndex, completedLessonIds: guided.completedLessonIds,
+        };
+      }
       if (viewMode === 'coach') payload.viewMode = 'coach';
       if (prelitAudioFirst) payload.prelitAudioFirst = true;
       const seed = JSON.stringify(payload).replace(/</g, '\\u003c');
@@ -2561,7 +2605,8 @@
     Object.keys(sbRenameAnswers).forEach(id => delete sbRenameAnswers[id]);
     Object.keys(prelitDrillMarks).forEach(id => delete prelitDrillMarks[id]);
     Object.keys(diglitScores).forEach(id => delete diglitScores[id]);
-    Object.keys(tvmOverrides).forEach(id => delete tvmOverrides[id]);
+    Object.keys(reviewNotes).forEach(id => delete reviewNotes[id]);
+    $('custom-min').value = '';
     Object.keys(assignedUnitDone).forEach(id => delete assignedUnitDone[id]);
     diagResults.formA = null;
     diagResults.formB = null;
@@ -2855,7 +2900,7 @@
       return;
     }
     const level = Math.max(1, Math.min(5, right));
-    $('waitlist-result').textContent = 'Self-check: ' + right + ' of 5 correct · Suggested starting point: ESOL Level ' + level + '. Tap Level ' + level + ' below to begin!';
+    $('waitlist-result').textContent = right + ' of 5 correct. Try the highlighted English lessons below. Only your program can determine placement.';
     esolFilter = 'esol-' + level;
     for (const btn of $('esol-filters').children) btn.setAttribute('aria-pressed', String(btn.dataset.esolFilter === esolFilter));
     renderEsolGrid();
@@ -2877,14 +2922,11 @@
   $('esol-complete-btn').onclick = () => {
     if (!activeEsolMod) return;
     esolDone[activeEsolMod.id] = true;
-    const area = activeEsolMod.group === 'esol' ? 'ESOL Levels 1-5' : 'Workforce English';
-    logStudyMinutes(20, area, activeEsolMod.title);
     home();
   };
   $('diglit-complete-btn').onclick = () => {
     if (!activeDigLitMod) return;
     diglitDone[activeDigLitMod.id] = true;
-    logStudyMinutes(20, 'Digital Literacy', activeDigLitMod.title);
     home();
   };
   if ($('diglit-cert-btn')) {
@@ -2893,7 +2935,7 @@
     };
   }
 
-  // Study-Hour & 10/20/40-Hour Milestone Tracker controls
+  // Learner-controlled practice log
   $('learner-code').oninput = () => { learnerCode = sanitizeCode($('learner-code').value); };
   $('timer-toggle').onclick = () => {
     if (timerId) {
@@ -2902,32 +2944,38 @@
     } else {
       timerId = setInterval(() => {
         timerSeconds += 1;
+        if (timerSeconds >= 600 * 60) stopTimer();
         updateTimerDisplay();
       }, 1000);
       $('timer-toggle').textContent = t('stopTimer', 'Stop timer');
     }
   };
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && timerId) stopTimer();
+  });
   $('timer-log').onclick = () => {
-    const mins = Math.max(1, Math.round(timerSeconds / 60));
+    const mins = Math.floor(timerSeconds / 60);
+    if (!mins) return;
     stopTimer();
-    timerSeconds = 0;
+    if (!logStudyMinutes(mins, $('log-track').value, $('log-note').value || 'Timed study', 'timer')) return;
+    timerSeconds %= 60;
     updateTimerDisplay();
-    logStudyMinutes(mins, $('log-track').value, $('log-note').value || 'Timed Learning Lab session');
     $('log-note').value = '';
   };
   for (const btn of document.querySelectorAll('[data-quick-min]')) {
     btn.onclick = () => {
-      logStudyMinutes(Number(btn.dataset.quickMin), $('log-track').value, $('log-note').value || 'Learning Lab self-study');
-      $('log-note').value = '';
+      $('custom-min').value = btn.dataset.quickMin;
+      $('custom-min').focus();
     };
   }
   $('add-custom-min').onclick = () => {
-    const mins = Number($('custom-min').value);
-    logStudyMinutes(mins, $('log-track').value, $('log-note').value || 'Learning Lab study block');
-    $('log-note').value = '';
+    if (logStudyMinutes($('custom-min').value, $('log-track').value, $('log-note').value || 'Independent practice')) {
+      $('log-note').value = '';
+      $('custom-min').value = '';
+    }
   };
-  $('export-csv').onclick = exportWioaCsv;
-  $('print-cert-btn').onclick = downloadMilestoneCertificate;
+  $('export-csv').onclick = exportPracticeCsv;
+  $('print-cert-btn').onclick = downloadLearningRecord;
   $('clear-hours').onclick = () => {
     stopTimer();
     timerSeconds = 0;
@@ -2936,12 +2984,14 @@
     learnerCode = '';
     $('learner-code').value = '';
     $('log-note').value = '';
-    Object.keys(tvmOverrides).forEach(id => delete tvmOverrides[id]);
+    Object.keys(reviewNotes).forEach(id => delete reviewNotes[id]);
+    $('custom-min').value = '';
     clearRollupData(true);
     releaseAudio();
     renderHoursTracker();
     renderTvmTable();
-    notify('Cleared study-hour log, TVM overrides, coordinator rollup, and recordings from this borrowed device.');
+    updateSaveButtonLabels();
+    notify('Cleared the practice log, review notes, practice summary and recordings on this device.');
   };
 
   window.speechSynthesis?.addEventListener?.('voiceschanged', refreshVoice);
@@ -3001,6 +3051,7 @@
 
   function setPaeViewMode(mode, opts = {}) {
     viewMode = mode === 'coach' ? 'coach' : 'learner';
+    if (viewMode === 'coach' && activeStudioTab === 'tab-hours') renderTvmTable();
     document.documentElement.dataset.paeMode = viewMode;
     if (document.body) document.body.dataset.paeMode = viewMode;
     if ($('pae-mode-learner')) $('pae-mode-learner').setAttribute('aria-pressed', String(viewMode === 'learner'));
@@ -3061,6 +3112,7 @@
   function setStudioTab(tabId, opts = {}) {
     if (!STUDIO_TABS.includes(tabId)) return;
     activeStudioTab = tabId;
+    if (tabId === 'tab-hours') renderTvmTable();
     for (const id of STUDIO_TABS) {
       const panel = $(id);
       const btn = document.querySelector('#studio-tabs [data-studio-tab="' + id + '"]');
@@ -3373,7 +3425,7 @@
     const usedSec = Math.max(0, hisetExam.totalSeconds - hisetExam.secondsLeft);
     const subtests = Array.from(byDomain.values()).map(r => {
       const p = Math.round((100 * r.correct) / r.total);
-      const status = p >= 80 ? 'Ready to Schedule (≥80%)' : p >= 60 ? 'Building Readiness (60–79%)' : 'Needs Review (<60%)';
+      const status = p >= 80 ? 'Practice target reached (≥80%)' : p >= 60 ? 'Building Readiness (60–79%)' : 'Needs Review (<60%)';
       return { ...r, percent: p, status };
     });
     lastHisetExam = {
@@ -3390,7 +3442,7 @@
     $('hiset-exam-runner').hidden = true;
     $('hiset-exam-results').hidden = false;
     $('hiset-exam-score-headline').textContent = (timedOut ? 'Time expired · ' : '') + totalCorrect + ' of ' + total + ' correct (' + pct + '%)';
-    $('hiset-exam-time-used').textContent = 'Time used: ' + formatMmSs(usedSec) + ' · ' + (pct >= 80 ? 'Ready to Schedule' : 'Keep Building');
+    $('hiset-exam-time-used').textContent = 'Time used: ' + formatMmSs(usedSec) + ' · ' + (pct >= 80 ? 'Practice target reached' : 'Keep Building');
     $('hiset-exam-breakdown').replaceChildren();
     for (const row of subtests) {
       const tr = $('hiset-exam-breakdown').insertRow();
@@ -3424,16 +3476,16 @@
     if (!lastHisetExam) return;
     const code = sanitizeCode($('learner-code')?.value) || learnerCode || 'PAE-Learner';
     const rowsHtml = lastHisetExam.subtests.map(r =>
-      '<tr><td>' + escHtml(r.label) + '</td><td>' + r.correct + ' / ' + r.total + '</td><td>' + r.percent + '%</td><td><span class="badge">' + escHtml(r.status) + '</span></td></tr>'
+      '<tr><td>' + escHtml(r.label) + '</td><td>' + r.correct + ' / ' + r.total + '</td><td>' + r.percent + '%</td><td><span class="badge">' + (r.percent >= 80 ? 'Practice target reached' : 'Try another set') + '</span></td></tr>'
     ).join('');
     const body = '<h1>HiSET Coach Readiness Report</h1>' +
       '<p class="meta">Portland Adult Education · Learning Lab · Learner code: <strong>' + escHtml(code) + '</strong> · Date: ' + escHtml(lastHisetExam.date) + '</p>' +
       '<div class="box"><strong>' + escHtml(lastHisetExam.title) + '</strong>' +
       '<p style="font-size:1.2rem"><strong>Overall Score: ' + lastHisetExam.correct + ' / ' + lastHisetExam.total + ' (' + lastHisetExam.percent + '%)</strong> · Time used: ' + escHtml(lastHisetExam.timeUsed) + '</p>' +
-      '<p>Scheduling recommendation: <span class="badge">' + (lastHisetExam.percent >= 80 ? 'Ready to Discuss Official HiSET Scheduling' : 'Continue Targeted Subtest Practice') + '</span></p></div>' +
+      '<p>Practice suggestion · <span class="badge">' + (lastHisetExam.percent >= 80 ? 'Review your work with a teacher' : 'Continue Targeted Subtest Practice') + '</span></p></div>' +
       '<h2>Subtest Breakdown</h2>' +
       '<table><thead><tr><th>HiSET Subtest</th><th>Correct</th><th>Percent</th><th>Readiness Indicator</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>' +
-      '<p class="meta">Independent practice report generated offline with zero scripts or external tracking. Unaffiliated with HiSET / PSI; official readiness is confirmed by Portland Adult Education staff.</p>';
+      '<p class="meta">Independent practice only. Ask your program about testing arrangements.</p>';
     downloadZeroScriptHtml('PAE-HiSET-Readiness-Report-' + todayIso() + '.html', 'HiSET Coach Readiness Report', body);
   }
 
@@ -3823,7 +3875,7 @@
     $('rp-finish-btn').onclick = () => {
       if (!activeRp) return;
       rpDone[activeRp.id] = true;
-      logStudyMinutes(15, 'ESOL Role-Play & Shadowing', activeRp.title);
+      renderTvmTable();
       renderRoleplayList();
       updateSaveButtonLabels();
     };
@@ -4648,7 +4700,7 @@
     return out.map(cell => cell.trim().replace(/^'(?=[=+\-@])/, ''));
   }
 
-  function parseWioaCsvText(csvText) {
+  function parsePracticeCsvText(csvText) {
     const lines = String(csvText || '').split(/\r?\n/).filter(l => l.trim());
     if (lines.length < 2) return [];
     const header = parseCsvRow(lines[0]).map(h => h.toLowerCase());
@@ -4664,15 +4716,15 @@
       const cols = parseCsvRow(lines[r]);
       const mins = Number(cols[iMin]);
       if (!Number.isFinite(mins) || mins <= 0 || mins > 6000) continue;
-      const note = iNote >= 0 ? cols[iNote] : '';
-      let hisetPct = iHiset >= 0 ? Number(cols[iHiset]) : NaN;
+      const note = (iNote >= 0 && cols[iNote]) || '';
+      let hisetPct = iHiset >= 0 && cols[iHiset] ? Number(cols[iHiset]) : NaN;
       if (!Number.isFinite(hisetPct)) {
         const m = note.match(/HiSET[^0-9]*(\d{2,3})%/i);
         if (m) hisetPct = Number(m[1]);
       }
       rows.push({
         code: sanitizeCode(cols[iCode] || 'PAE-Learner') || 'PAE-Learner',
-        date: iDate >= 0 ? cols[iDate].slice(0, 10) : todayIso(),
+        date: iDate >= 0 && cols[iDate] ? cols[iDate].slice(0, 10) : todayIso(),
         track: (iTrack >= 0 && cols[iTrack]) ? cols[iTrack].slice(0, 40) : 'Learning Lab',
         note: note.slice(0, 80),
         minutes: Math.round(mins),
@@ -4683,7 +4735,12 @@
   }
 
   function clearRollupData(silent = false) {
+    rollupEpoch += 1;
+    rollupSample = false;
     rollupRows = [];
+    for (const id of ['rollup-kpis', 'rollup-honor-badges', 'rollup-hiset-alerts', 'rollup-skills-tbody', 'rollup-learners-tbody']) {
+      $(id)?.replaceChildren();
+    }
     rollupFileCount = 0;
     if ($('rollup-file-input')) $('rollup-file-input').value = '';
     if ($('rollup-output')) $('rollup-output').hidden = true;
@@ -4720,10 +4777,7 @@
       for (const [tr, m] of lr.tracks.entries()) {
         if (m > topMins) { topMins = m; topTrack = tr; }
       }
-      const tier = lr.minutes >= 2400 ? '40-Hr Post-Test'
-        : lr.minutes >= 1200 ? '20-Hr Champion'
-        : lr.minutes >= 600 ? '10-Hr Milestone'
-        : 'In Progress';
+      const tier = milestoneStatusFor(lr.minutes);
       return { ...lr, hours: +(lr.minutes / 60).toFixed(2), topTrack, tier };
     }).sort((a, b) => b.minutes - a.minutes);
     const skills = Array.from(bySkill.values()).sort((a, b) => b.minutes - a.minutes);
@@ -4744,14 +4798,14 @@
 
     $('rollup-output').hidden = false;
     $('rollup-clear').hidden = false;
-    $('rollup-status-badge').textContent = rollupFileCount + ' file' + (rollupFileCount === 1 ? '' : 's') + ' · ' + sum.learners.length + ' learners';
+    $('rollup-status-badge').textContent = (rollupSample ? 'Sample · ' : '') + rollupFileCount + ' file' + (rollupFileCount === 1 ? '' : 's') + ' · ' + sum.learners.length + ' learners';
 
     $('rollup-kpis').replaceChildren();
     const kpis = [
       ['Total Learners', String(sum.learners.length), true],
-      ['Total Lab Hours', sum.totalHours.toFixed(2) + ' hrs', true],
-      ['Chalkboard Honor Roll', honor.length + ' learner' + (honor.length === 1 ? '' : 's') + ' (10/20/40+ hr)', honor.length > 0],
-      ['HiSET Ready-to-Schedule (≥80%)', hisetReady.length + ' alert' + (hisetReady.length === 1 ? '' : 's'), hisetReady.length > 0],
+      ['Reported practice hours', sum.totalHours.toFixed(2) + ' hrs', true],
+      ['Practice milestones', honor.length + ' learner' + (honor.length === 1 ? '' : 's') + ' (10/20/40+ hr)', honor.length > 0],
+      ['HiSET practice at 80% or higher', hisetReady.length + ' alert' + (hisetReady.length === 1 ? '' : 's'), hisetReady.length > 0],
     ];
     for (const [k, v, good] of kpis) {
       const card = el('div', undefined, 'metric-card ' + (good ? 'pass' : ''));
@@ -4761,11 +4815,11 @@
 
     $('rollup-honor-badges').replaceChildren();
     if (!honor.length) {
-      $('rollup-honor-badges').append(el('span', 'No learners have crossed 10 hours yet in this cohort.', 'chalk-badge'));
+      $('rollup-honor-badges').append(el('span', 'No one has logged 10 hours of independent practice yet.', 'chalk-badge'));
     } else {
       for (const lr of honor) {
         const tierClass = lr.minutes >= 2400 ? 'tier-40' : lr.minutes >= 1200 ? 'tier-20' : 'tier-10';
-        const badge = el('span', '★ ' + lr.code + ' · ' + lr.hours.toFixed(1) + ' hrs (' + lr.tier + ')', 'chalk-badge ' + tierClass);
+        const badge = el('span', lr.code + ' · ' + lr.hours.toFixed(1) + ' hrs (' + lr.tier + ')', 'chalk-badge ' + tierClass);
         $('rollup-honor-badges').append(badge);
       }
     }
@@ -4774,7 +4828,7 @@
     if (hisetReady.length) {
       $('rollup-hiset-alerts-box').hidden = false;
       for (const lr of hisetReady) {
-        $('rollup-hiset-alerts').append(el('li', lr.code + ' — HiSET Simulated Exam ' + lr.maxHisetPct + '% (Ready to discuss official HiSET scheduling)'));
+        $('rollup-hiset-alerts').append(el('li', lr.code + ' — HiSET Simulated Exam ' + lr.maxHisetPct + '% (review practice with a teacher)'));
       }
     } else {
       $('rollup-hiset-alerts-box').hidden = true;
@@ -4800,8 +4854,9 @@
       'learner_code,session_date,program_track,activity_note,minutes,hiset_readiness_pct\nPAE-Harbor-31,2027-04-13,Maine CNA,Clinical math & vitals,720,',
       'learner_code,session_date,program_track,activity_note,minutes,hiset_readiness_pct\nPAE-Bayside-04,2027-04-15,Digital Literacy,Phishing inbox & file sorter,390,',
     ];
-    rollupRows = [];
-    for (const csv of sampleCsvs) rollupRows.push(...parseWioaCsvText(csv));
+    clearRollupData(true);
+    rollupSample = true;
+    for (const csv of sampleCsvs) rollupRows.push(...parsePracticeCsvText(csv));
     rollupFileCount = sampleCsvs.length;
     renderRollupDashboard();
     notify('Loaded 5 sample PAE learners (100% fictional pseudonym cohort).');
@@ -4810,12 +4865,15 @@
   function ingestRollupFiles(fileList) {
     const files = Array.from(fileList || []).slice(0, 50);
     if (!files.length) return;
+    if (rollupSample) clearRollupData(true);
+    const epoch = rollupEpoch;
     let remaining = files.length;
     let addedFiles = 0;
     for (const file of files) {
       const reader = new FileReader();
       reader.onload = () => {
-        const parsed = parseWioaCsvText(String(reader.result || ''));
+        if (epoch !== rollupEpoch) return;
+        const parsed = parsePracticeCsvText(String(reader.result || ''));
         if (parsed.length) {
           rollupRows.push(...parsed);
           addedFiles += 1;
@@ -4824,10 +4882,11 @@
         if (remaining === 0) {
           rollupFileCount += addedFiles;
           renderRollupDashboard();
-          notify('Parsed ' + addedFiles + ' WIOA CSV file' + (addedFiles === 1 ? '' : 's') + ' locally in browser memory.');
+          notify('Parsed ' + addedFiles + ' practice CSV file' + (addedFiles === 1 ? '' : 's') + ' locally in browser memory.');
         }
       };
       reader.onerror = () => {
+        if (epoch !== rollupEpoch) return;
         remaining -= 1;
         if (remaining === 0) renderRollupDashboard();
       };
@@ -4838,7 +4897,7 @@
   function exportCombinedRollupCsv() {
     if (!rollupRows.length) return;
     const sum = summarizeRollup();
-    const header = ['learner_code', 'sessions', 'total_minutes', 'total_hours', 'top_study_area', 'milestone_tier', 'hiset_ready_pct'].join(',');
+    const header = ['learner_code', 'sessions', 'reported_minutes', 'reported_practice_hours', 'top_study_area', 'milestone_tier', 'hiset_practice_pct', 'record_type'].join(',');
     const lines = [header];
     for (const lr of sum.learners) {
       lines.push([
@@ -4849,16 +4908,17 @@
         csvCell(lr.topTrack),
         csvCell(lr.tier),
         lr.maxHisetPct !== null ? lr.maxHisetPct + '%' : '',
+        csvCell(rollupSample ? 'Fictional sample' : 'Independent practice only'),
       ].join(','));
     }
     const csvText = lines.join('\r\n') + '\r\n';
     const link = el('a');
     try {
       link.href = URL.createObjectURL(new Blob([csvText], { type: 'text/csv;charset=utf-8' }));
-      link.download = 'PAE-Cohort-WIOA-Rollup-' + todayIso() + '.csv';
+      link.download = 'AlloFlow-Group-Practice-' + todayIso() + '.csv';
       document.body.append(link);
       link.click();
-      notify('Downloaded combined formula-guarded WIOA Cohort CSV (' + sum.learners.length + ' learners).');
+      notify('Private practice summary saved (' + sum.learners.length + ' learners).');
     } catch (_) {
       notify('This browser could not download the combined CSV.');
     } finally {
@@ -5342,7 +5402,7 @@
     const strand = diagnosticTvm.diagnostic.strands.find(s => s.id === item.strand);
     $('diag-form-meta').textContent = diagSession.label;
     $('diag-q-pos').textContent = 'Question ' + (idx + 1) + ' of ' + diagSession.items.length;
-    $('diag-strand-badge').textContent = (strand ? strand.label : item.strand) + ' · EFL Target ' + item.eflTarget;
+    $('diag-strand-badge').textContent = strand ? strand.label : item.strand;
     $('diag-prompt').textContent = item.prompt;
     $('diag-prev').disabled = idx === 0;
     $('diag-next').disabled = idx === diagSession.items.length - 1;
@@ -5379,14 +5439,8 @@
         if (ok) strands[item.strand].correct += 1;
       }
     });
-    const row = diag.eflScale.rawScoreTable.find(r => r.rawScore === rawScore) || diag.eflScale.rawScoreTable[0];
     diagResults[diagSession.formKey] = {
       rawScore,
-      estimatedCasasScale: row.estimatedCasasScale,
-      casasBand: row.casasBand,
-      nrsEfl: row.nrsEfl,
-      eflLabel: row.eflLabel,
-      hisetReadinessTier: row.hisetReadinessTier,
       date: todayIso(),
       strands,
     };
@@ -5396,7 +5450,7 @@
     renderDiagnosticResults();
     renderTvmTable();
     updateSaveButtonLabels();
-    notify('Scored ' + label + ': ' + rawScore + '/15 · Estimated CASAS ' + row.estimatedCasasScale + ' · NRS EFL ' + row.nrsEfl + '.');
+    notify(label + ' · ' + rawScore + ' of 15 practice questions correct.');
   }
 
   function renderDiagnosticResults() {
@@ -5415,48 +5469,28 @@
 
     const diag = diagnosticTvm.diagnostic;
     if ($('diag-status-badge')) {
-      $('diag-status-badge').textContent = pre && post
-        ? 'Pre EFL ' + pre.nrsEfl + ' → Post EFL ' + post.nrsEfl + ' (' + (post.estimatedCasasScale - pre.estimatedCasasScale >= 0 ? '+' : '') + (post.estimatedCasasScale - pre.estimatedCasasScale) + ' CASAS pts)'
-        : (post ? 'Post-Test EFL ' + post.nrsEfl : 'Pre-Test EFL ' + pre.nrsEfl) + ' · CASAS ' + latest.casasBand;
+      $('diag-status-badge').textContent = (post ? 'Form B' : 'Form A') + ' · ' + latest.rawScore + ' of 15 correct';
     }
-
-    // Matched Pre -> Post EFL Gain Delta & MSG Highlight
+    $('diag-gain-panel').hidden = !(pre && post);
     if (pre && post) {
-      const scaleDelta = post.estimatedCasasScale - pre.estimatedCasasScale;
-      const eflDelta = post.nrsEfl - pre.nrsEfl;
-      const hasMsg = post.nrsEfl > pre.nrsEfl || scaleDelta >= 5;
-      $('diag-gain-panel').hidden = false;
-      $('diag-gain-headline').textContent = 'Pre ' + pre.rawScore + '/15 (CASAS ' + pre.estimatedCasasScale + ', EFL ' + pre.nrsEfl + ') → Post ' + post.rawScore + '/15 (CASAS ' + post.estimatedCasasScale + ', EFL ' + post.nrsEfl + ')';
-      $('diag-msg-badge').textContent = hasMsg ? 'Estimated NRS Measurable Skill Gain (MSG) Achieved!' : 'Keep Building Toward Estimated MSG';
-      $('diag-msg-badge').className = 'flag ' + (hasMsg ? 'ready' : 'practice');
+      const delta = post.rawScore - pre.rawScore;
+      $('diag-gain-headline').textContent = 'Form A ' + pre.rawScore + '/15 → Form B ' + post.rawScore + '/15';
+      $('diag-msg-badge').textContent = delta > 0 ? 'More correct answers on Form B' : 'Try the practice ideas below';
+      $('diag-msg-badge').className = 'flag ' + (delta > 0 ? 'ready' : 'practice');
       $('diag-gain-metrics').replaceChildren();
-      const gainCards = [
-        ['CASAS Scale Gain', (scaleDelta >= 0 ? '+' : '') + scaleDelta + ' pts (' + pre.estimatedCasasScale + ' → ' + post.estimatedCasasScale + ')', scaleDelta >= 5],
-        ['NRS EFL Gain', (eflDelta >= 0 ? '+' : '') + eflDelta + ' EFL level' + (Math.abs(eflDelta) === 1 ? '' : 's') + ' (EFL ' + pre.nrsEfl + ' → ' + post.nrsEfl + ')', eflDelta > 0],
-        ['Estimated NRS MSG', hasMsg ? 'Yes — Meets MSG Gain Rule (postEfl > preEfl or +5 scale pts)' : 'Not yet — Target +5 scale pts or +1 EFL level', hasMsg],
-      ];
-      for (const [k, v, good] of gainCards) {
-        const card = el('div', undefined, 'metric-card ' + (good ? 'pass' : 'warn'));
-        card.append(el('strong', k), el('span', v));
+      for (const strand of diag.strands) {
+        const a = pre.strands[strand.id], b = post.strands[strand.id];
+        if (!a || !b || b.correct <= a.correct) continue;
+        const card = el('div', undefined, 'metric-card pass');
+        card.append(el('strong', strand.label), el('span', a.correct + '/' + a.total + ' → ' + b.correct + '/' + b.total));
         $('diag-gain-metrics').append(card);
       }
-    } else {
-      $('diag-gain-panel').hidden = true;
     }
 
-    // Latest Summary KPIs
     $('diag-summary-kpis').replaceChildren();
-    const kpis = [
-      ['Latest Raw Score', latest.rawScore + ' / 15 (' + Math.round((100 * latest.rawScore) / 15) + '%)', latest.rawScore >= 10],
-      ['Estimated CASAS Scale Band', latest.casasBand + ' (Est. ' + latest.estimatedCasasScale + ')', latest.estimatedCasasScale >= 215],
-      ['Estimated NRS EFL', latest.eflLabel, latest.nrsEfl >= 4],
-      ['HiSET Readiness Tier', latest.hisetReadinessTier, latest.nrsEfl >= 5],
-    ];
-    for (const [k, v, good] of kpis) {
-      const card = el('div', undefined, 'metric-card ' + (good ? 'pass' : ''));
-      card.append(el('strong', k), el('span', v));
-      $('diag-summary-kpis').append(card);
-    }
+    const summary = el('div', undefined, 'metric-card');
+    summary.append(el('strong', post ? 'Form B practice' : 'Form A practice'), el('span', latest.rawScore + ' / 15 (' + Math.round((100 * latest.rawScore) / 15) + '%)'));
+    $('diag-summary-kpis').append(summary);
 
     // Strand-by-Strand table
     $('diag-strand-tbody').replaceChildren();
@@ -5538,17 +5572,9 @@
     if (!pre && !post) return;
     const code = sanitizeCode($('learner-code')?.value) || learnerCode || 'PAE-Learner';
     const diag = diagnosticTvm.diagnostic;
-    let deltaHtml = '';
-    if (pre && post) {
-      const scaleDelta = post.estimatedCasasScale - pre.estimatedCasasScale;
-      const eflDelta = post.nrsEfl - pre.nrsEfl;
-      const hasMsg = post.nrsEfl > pre.nrsEfl || scaleDelta >= 5;
-      deltaHtml = '<div class="box"><h2>Matched Pre → Post EFL Gain &amp; Estimated MSG</h2>' +
-        '<p><strong>Form A Pre-Test:</strong> ' + pre.rawScore + '/15 · Est. CASAS ' + pre.estimatedCasasScale + ' (' + escHtml(pre.casasBand) + ') · NRS EFL ' + pre.nrsEfl + '</p>' +
-        '<p><strong>Form B Post-Test:</strong> ' + post.rawScore + '/15 · Est. CASAS ' + post.estimatedCasasScale + ' (' + escHtml(post.casasBand) + ') · NRS EFL ' + post.nrsEfl + '</p>' +
-        '<p><strong>Scale Gain:</strong> ' + (scaleDelta >= 0 ? '+' : '') + scaleDelta + ' CASAS pts · <strong>EFL Gain:</strong> ' + (eflDelta >= 0 ? '+' : '') + eflDelta + ' level(s)</p>' +
-        '<p><span class="badge">' + (hasMsg ? 'Estimated NRS Measurable Skill Gain (MSG) Achieved' : 'Working Toward Estimated MSG (+5 scale pts or +1 EFL)') + '</span></p></div>';
-    }
+    const deltaHtml = pre && post
+      ? '<div class="box"><h2>Practice comparison</h2><p>Form A ' + pre.rawScore + '/15 → Form B ' + post.rawScore + '/15</p></div>'
+      : '';
     const strandRows = diag.strands.map(st => {
       const pA = pre?.strands?.[st.id];
       const pB = post?.strands?.[st.id];
@@ -5567,7 +5593,7 @@
     const body = '<h1>PAE Adaptive Diagnostic Pre/Post Growth Summary</h1>' +
       '<p class="meta">Portland Adult Education · Learning Lab · Learner code: <strong>' + escHtml(code) + '</strong> · Printed: ' + escHtml(todayIso()) + '</p>' +
       deltaHtml +
-      '<div class="box"><strong>Latest Estimate:</strong> ' + latest.rawScore + '/15 · CASAS ' + escHtml(latest.casasBand) + ' · ' + escHtml(latest.eflLabel) + ' · ' + escHtml(latest.hisetReadinessTier) + '</div>' +
+      '<div class="box"><strong>Practice result</strong> · Form ' + (post ? 'B' : 'A') + ' · ' + latest.rawScore + ' of 15 correct</div>' +
       '<h2>5-Strand Breakdown</h2>' +
       '<table><thead><tr><th>Skill Strand</th><th>Alignment</th><th>Form A Pre</th><th>Form B Post</th></tr></thead><tbody>' + strandRows + '</tbody></table>' +
       '<h2>Personalized Study Plan</h2>' + planBlocks +
@@ -5601,144 +5627,93 @@
     renderDiagnosticResults();
   }
 
-  // ==================== WAVE B MODULE 3: MAINE DOE WIOA TVM / MASTERY VERIFICATION (26 UNITS) ====================
-  function computeTvmAutoMastery(unitId) {
-    const pctOf = (done, total) => total > 0 ? Math.round((100 * done) / total) : 0;
-    const domainStat = (trackId, domId, mapObj) => {
-      const tr = bank.find(p => p.id === trackId) || credentials.find(p => p.id === trackId);
-      if (!tr) return { total: 0, correct: 0, pct: 0 };
-      const items = domId ? tr.items.filter(it => it.domainId === domId) : tr.items;
-      const done = items.filter(it => typeof mapObj[it.id] === 'boolean');
-      const correct = done.filter(it => mapObj[it.id]).length;
-      return { total: done.length, correct, pct: pctOf(correct, done.length) };
+  // Existing unit IDs also identify printed playlists. They carry no attendance or credit.
+  function practiceEvidence(unitId) {
+    const count = map => Object.values(map).filter(Boolean).length;
+    const accuracy = (items, marksById, label) => {
+      const tried = items.filter(it => typeof marksById[it.id] === 'boolean');
+      return tried.length ? tried.filter(it => marksById[it.id]).length + '/' + tried.length + ' ' + label + ' correct' : '';
     };
-    const digLitGroupPct = ids => {
-      const done = ids.filter(id => diglitDone[id] || (diglitScores[id]?.pct >= 80)).length;
-      return pctOf(done, ids.length);
+    const moduleCount = (mods, map) => {
+      const n = mods.filter(m => map[m.id]).length;
+      return n ? n + '/' + mods.length + ' modules marked complete' : '';
     };
+    const parts = [];
     if (unitId === 'tvm-diagnostic-check') {
-      const done = !!(diagResults.formA || diagResults.formB);
-      return { pct: done ? 100 : 0, autoMastered: done, source: done ? 'Session Diagnostic' : 'Not started' };
-    }
-    if (unitId === 'tvm-prelit-phonics') {
-      const total = prelitPhonics?.audioMatchDrills?.length || 12;
-      const correct = Object.values(prelitDrillMarks).filter(Boolean).length;
-      const pct = pctOf(correct, total);
-      return { pct, autoMastered: pct >= 80, source: correct ? correct + '/' + total + ' drills' : 'Not started' };
-    }
-    if (unitId === 'tvm-esol-l1-l2') {
-      const mods = (esol?.modules || []).filter(m => m.group === 'esol' && (m.level === 1 || m.level === 2));
-      const done = mods.filter(m => esolDone[m.id]).length;
-      const pct = pctOf(done, mods.length);
-      return { pct, autoMastered: pct >= 80, source: done + '/' + mods.length + ' lessons' };
-    }
-    if (unitId === 'tvm-esol-l3-l5') {
-      const mods = (esol?.modules || []).filter(m => m.group === 'esol' && m.level >= 3);
-      const done = mods.filter(m => esolDone[m.id]).length;
-      const pct = pctOf(done, mods.length);
-      return { pct, autoMastered: pct >= 80, source: done + '/' + mods.length + ' lessons' };
-    }
-    if (unitId === 'tvm-esol-workforce') {
-      const mods = (esol?.modules || []).filter(m => m.group === 'workforce');
-      const done = mods.filter(m => esolDone[m.id]).length;
-      const pct = pctOf(Math.min(done, 6), 6);
-      return { pct, autoMastered: done >= 6, source: done + '/' + mods.length + ' modules' };
-    }
-    if (unitId === 'tvm-esol-roleplays') {
-      const rpC = Object.keys(rpDone).length;
-      const shC = Object.keys(shadowDone).length;
-      const pct = pctOf(rpC + shC, 18);
-      return { pct, autoMastered: pct >= 80, source: rpC + '/6 role-plays · ' + shC + '/12 drills' };
-    }
-    if (unitId === 'tvm-casas-docs-l2-l3' || unitId === 'tvm-casas-docs-l4-l6') {
+      for (const [label, form] of [['A', diagResults.formA], ['B', diagResults.formB]]) {
+        if (form) parts.push('Form ' + label + ' · ' + form.rawScore + '/15 correct');
+      }
+    } else if (unitId === 'tvm-prelit-phonics') {
+      parts.push(accuracy(prelitPhonics.audioMatchDrills, prelitDrillMarks, 'audio matches'));
+    } else if (unitId === 'tvm-esol-l1-l2' || unitId === 'tvm-esol-l3-l5' || unitId === 'tvm-esol-workforce') {
+      const modules = esol.modules.filter(m => unitId === 'tvm-esol-workforce' ? m.group === 'workforce'
+        : m.group === 'esol' && (unitId === 'tvm-esol-l1-l2' ? m.level <= 2 : m.level >= 3));
+      parts.push(moduleCount(modules, esolDone));
+    } else if (unitId === 'tvm-esol-roleplays') {
+      if (count(rpDone) || count(shadowDone)) parts.push(count(rpDone) + ' role-plays and ' + count(shadowDone) + ' drills marked complete');
+    } else if (unitId === 'tvm-casas-docs-l2-l3' || unitId === 'tvm-casas-docs-l4-l6') {
       const efls = unitId === 'tvm-casas-docs-l2-l3' ? ['EFL 2', 'EFL 3'] : ['EFL 4', 'EFL 5', 'EFL 6'];
-      const qs = (casasDocs?.documents || []).filter(d => efls.includes(d.efl)).flatMap(d => d.questions);
-      const correct = qs.filter(q => casasMarks[q.id] === true).length;
-      const pct = pctOf(correct, qs.length);
-      return { pct, autoMastered: pct >= 80, source: correct + '/' + qs.length + ' Qs' };
+      const qs = casasDocs.documents.filter(d => efls.includes(d.efl)).flatMap(d => d.questions);
+      parts.push(accuracy(qs, casasMarks, 'document answers'));
+    } else if (unitId === 'tvm-casas-core-bank') {
+      parts.push(accuracy(bank.find(p => p.title === 'CASAS').items, marks, 'practice answers'));
+    } else if (unitId.startsWith('tvm-northstar-')) {
+      const ids = {
+        'tvm-northstar-core': ['dl-chromebook', 'dl-windows', 'dl-macos', 'dl-scam-safety'],
+        'tvm-northstar-office': ['dl-email', 'dl-docs-sheets', 'dl-word-docs', 'dl-excel-sheets', 'dl-slides-ppt'],
+        'tvm-northstar-life': ['dl-job-apps', 'dl-telehealth', 'dl-info-literacy', 'dl-social-privacy', 'dl-k12-distance'],
+      }[unitId] || [];
+      parts.push(moduleCount(diglit.modules.filter(m => ids.includes(m.id)), diglitDone));
+      for (const id of ids) {
+        const sc = diglitScores[id];
+        if (!sc || !(sc.correct || Object.keys(sc.answers).length)) continue;
+        parts.push(id.slice(3) + ' · ' + sc.correct + '/' + sc.total + ' tasks correct');
+      }
+    } else if (unitId === 'tvm-diglit-sandboxes') {
+      parts.push(accuracy(diglitSandboxes.emailInbox.emails, sbEmailVerdicts, 'email choices'));
+      const files = diglitSandboxes.fileOrganizer.files.filter(f => sbFileFolders[f.id]);
+      if (files.length) parts.push(files.filter(f => sbFileFolders[f.id] === f.targetFolder).length + '/' + files.length + ' files sorted correctly');
+    } else if (unitId === 'tvm-hiset-essays') {
+      const words = analyzeHisetDraft(hisetDraft, activeHisetPrompt).wordCount;
+      if (words || count(hisetRubric)) parts.push(words + ' words · ' + count(hisetRubric) + '/6 self-checks');
+    } else if (unitId.startsWith('tvm-hiset-')) {
+      const domain = hisetPack.domains.find(d => d.id === unitId.slice(4));
+      if (domain) {
+        parts.push(accuracy(hisetPack.items.filter(it => it.domainId === domain.id), marks, 'practice answers'));
+        const sub = Array.isArray(lastHisetExam?.subtests) && lastHisetExam.subtests.find(s => s.label === domain.label);
+        if (sub) parts.push(sub.correct + '/' + sub.total + ' timed answers correct');
+      }
+    } else if (unitId === 'tvm-uscis-civics') {
+      parts.push(oralNote());
+    } else if (unitId === 'tvm-uscis-english-n400') {
+      if (count(readingDone) || count(writingDone)) parts.push(count(readingDone) + ' reading cards · ' + count(writingDone) + ' dictations matched');
+    } else if (unitId === 'tvm-cna-clinical-math') {
+      parts.push(accuracy(workforceSpecials.clinicalMath, cmMarks, 'math answers'));
+    } else if (unitId === 'tvm-nmrc-interview') {
+      if (count(nmrcNotes)) parts.push(count(nmrcNotes) + ' interview drafts');
+    } else {
+      const title = { 'tvm-maine-cna': 'Maine CNA', 'tvm-maine-cdl': 'Driver & CDL-B', 'tvm-accuplacer': 'ACCUPLACER' }[unitId];
+      const track = credentials.find(p => p.title === title);
+      if (track) parts.push(accuracy(track.items, credMarks, 'practice answers'));
+      if (unitId === 'tvm-maine-cdl') parts.push(accuracy(workforceSpecials.roadSigns, signMarks, 'road signs'));
     }
-    if (unitId === 'tvm-casas-core-bank') {
-      const st = domainStat('casas-nrs-efl-foundation-pilot', null, marks);
-      return { pct: st.pct, autoMastered: st.total >= 25 && st.pct >= 80, source: st.correct + '/' + st.total + ' tried' };
-    }
-    if (unitId === 'tvm-northstar-core') {
-      const pct = digLitGroupPct(['dl-chromebook', 'dl-windows', 'dl-macos', 'dl-scam-safety']);
-      return { pct, autoMastered: pct >= 80, source: pct + '% core OS modules' };
-    }
-    if (unitId === 'tvm-northstar-office') {
-      const pct = digLitGroupPct(['dl-email', 'dl-docs-sheets', 'dl-word-docs', 'dl-excel-sheets', 'dl-slides-ppt']);
-      return { pct, autoMastered: pct >= 80, source: pct + '% software modules' };
-    }
-    if (unitId === 'tvm-northstar-life') {
-      const pct = digLitGroupPct(['dl-job-apps', 'dl-telehealth', 'dl-info-literacy', 'dl-social-privacy', 'dl-k12-distance']);
-      return { pct, autoMastered: pct >= 80, source: pct + '% daily-life modules' };
-    }
-    if (unitId === 'tvm-diglit-sandboxes') {
-      const emRight = Object.values(sbEmailVerdicts).filter(Boolean).length;
-      const fRight = (diglitSandboxes?.fileOrganizer?.files || []).filter(f => sbFileFolders[f.id] === f.targetFolder).length;
-      const pct = pctOf(emRight + fRight, 20);
-      return { pct, autoMastered: pct >= 80, source: emRight + '/8 emails · ' + fRight + '/12 files' };
-    }
-    const hisetMap = {
-      'tvm-hiset-reading': 'hiset-reading',
-      'tvm-hiset-writing': 'hiset-writing',
-      'tvm-hiset-math': 'hiset-math',
-      'tvm-hiset-science': 'hiset-science',
-      'tvm-hiset-social-studies': 'hiset-social-studies',
-    };
-    if (hisetMap[unitId]) {
-      const st = domainStat('hiset-complete-foundation-pilot', hisetMap[unitId], marks);
-      const examSub = lastHisetExam?.subtests?.find(s => s.label && s.label.toLowerCase().includes(hisetMap[unitId].replace('hiset-', '').replace('-', ' ')));
-      const bestPct = Math.max(st.pct, examSub ? examSub.percent : 0);
-      const mastered = (st.total >= 5 && st.pct >= 80) || (!!examSub && examSub.percent >= 80);
-      return { pct: bestPct, autoMastered: mastered, source: mastered ? bestPct + '% mastery' : st.total + ' items tried' };
-    }
-    if (unitId === 'tvm-hiset-essays') {
-      const m = analyzeHisetDraft(hisetDraft, activeHisetPrompt);
-      const rub = Object.values(hisetRubric).filter(Boolean).length;
-      const pct = Math.min(100, Math.round(((Math.min(m.wordCount, 300) / 300) * 50) + ((rub / 6) * 50)));
-      return { pct, autoMastered: m.wordCount >= 300 && rub >= 5, source: m.wordCount + ' words · ' + rub + '/6 rubric' };
-    }
-    if (unitId === 'tvm-uscis-civics') {
-      const pct = spoken ? pctOf(spoken.correct, spoken.total) : 0;
-      return { pct, autoMastered: !!spoken && spoken.total >= 10 && pct >= 80, source: spoken ? spoken.correct + '/' + spoken.total + ' oral' : 'Not started' };
-    }
-    if (unitId === 'tvm-uscis-english-n400') {
-      const wC = Object.keys(writingDone).length;
-      const pct = pctOf(wC, 24);
-      return { pct, autoMastered: wC >= 20, source: wC + '/24 dictation matched' };
-    }
-    if (unitId === 'tvm-maine-cna') {
-      const st = domainStat('maine-cna-medical-foundation-pilot', null, credMarks);
-      return { pct: st.pct, autoMastered: st.total >= 5 && st.pct >= 80, source: st.correct + '/' + st.total + ' tried' };
-    }
-    if (unitId === 'tvm-cna-clinical-math') {
-      const right = Object.values(cmMarks).filter(Boolean).length;
-      const pct = pctOf(right, 18);
-      return { pct, autoMastered: pct >= 80, source: right + '/18 drills' };
-    }
-    if (unitId === 'tvm-maine-cdl') {
-      const sRight = Object.values(signMarks).filter(Boolean).length;
-      const st = domainStat('maine-driver-cdl-b-foundation-pilot', null, credMarks);
-      const sPct = pctOf(sRight, 18);
-      const best = Math.max(sPct, st.pct);
-      return { pct: best, autoMastered: sPct >= 80 || (st.total >= 5 && st.pct >= 80), source: sRight + '/18 signs · ' + st.total + ' Qs' };
-    }
-    if (unitId === 'tvm-accuplacer') {
-      const st = domainStat('accuplacer-college-transitions-foundation-pilot', null, credMarks);
-      return { pct: st.pct, autoMastered: st.total >= 5 && st.pct >= 80, source: st.correct + '/' + st.total + ' tried' };
-    }
-    if (unitId === 'tvm-nmrc-interview') {
-      const cnt = Object.keys(nmrcNotes).length;
-      const pct = pctOf(Math.min(cnt, 4), 4);
-      return { pct, autoMastered: cnt >= 4, source: cnt + ' STAR drafts' };
-    }
-    return { pct: 0, autoMastered: false, source: 'Not started' };
+    const completed = guidedCtrl?.getState()?.completedLessonIds || [];
+    const lessons = guidedPaths.paths.flatMap(path => path.lessons).filter(l => l.tvmUnitId === unitId && completed.includes(l.id));
+    if (lessons.length) parts.push('Guided lessons completed · ' + lessons.length);
+    return parts.filter(Boolean).join(' · ') || 'No practice results yet';
   }
 
-  function isTvmUnitVerified(unitId) {
-    if (typeof tvmOverrides[unitId] === 'boolean') return tvmOverrides[unitId];
-    return computeTvmAutoMastery(unitId).autoMastered;
+  function reviewRecord(unit) {
+    const id = unit.unitId;
+    const done = !!assignedUnitDone[id];
+    const assigned = activeAssignedPlaylist?.units.some(u => u.unitId === id);
+    const completion = done ? 'Learner marked done' : (assigned ? 'Assigned' : '—');
+    const evidence = practiceEvidence(id);
+    const snapshot = completion + ' · ' + evidence;
+    const note = reviewNotes[id];
+    const reviewed = !!note && note.evidence === snapshot;
+    const status = reviewed ? 'Review noted ' + note.date : note ? 'Changed since review' : 'Awaiting review';
+    return { completion, evidence, snapshot, reviewed, status };
   }
 
   function jumpToTvmUnit(unit) {
@@ -5779,124 +5754,70 @@
         btn.setAttribute('aria-pressed', String(btn.dataset.tvmCat === tvmCatFilter));
       }
     }
-    let verifiedCount = 0;
-    let verifiedHours = 0;
-    for (const u of units) {
-      if (isTvmUnitVerified(u.unitId)) {
-        verifiedCount += 1;
-        verifiedHours += Number(u.tvmProxyHours);
-      }
-    }
-    $('tvm-total-hours').textContent = verifiedHours.toFixed(1) + ' verified TVM hrs (' + verifiedCount + ' of ' + units.length + ' units)';
-
-    const vis = units.filter(u => tvmCatFilter === 'all' || u.category === tvmCatFilter);
+    const records = new Map(units.map(unit => [unit.unitId, reviewRecord(unit)]));
+    const total = units.filter(u => records.get(u.unitId).reviewed).length;
+    $('tvm-total-hours').textContent = total + ' of ' + units.length + ' units reviewed';
     $('tvm-tbody').replaceChildren();
-    for (const u of vis) {
-      const auto = computeTvmAutoMastery(u.unitId);
-      const checked = isTvmUnitVerified(u.unitId);
+    for (const u of units) {
+      if (tvmCatFilter !== 'all' && u.category !== tvmCatFilter) continue;
+      const row = records.get(u.unitId);
       const tr = $('tvm-tbody').insertRow();
       tr.dataset.tvmUnit = u.unitId;
-
       const tdCheck = el('td');
       const cb = el('input');
       cb.type = 'checkbox';
-      cb.checked = checked;
+      cb.checked = row.reviewed;
       cb.dataset.tvmCheck = u.unitId;
-      cb.setAttribute('aria-label', 'Verify mastery for ' + u.title);
+      cb.setAttribute('aria-label', 'Mark reviewed · ' + u.title);
       cb.onchange = () => {
-        tvmOverrides[u.unitId] = cb.checked;
+        if (cb.checked) reviewNotes[u.unitId] = { date: todayIso(), evidence: reviewRecord(u).snapshot };
+        else delete reviewNotes[u.unitId];
         renderTvmTable();
+        $('tvm-tbody').querySelector('[data-tvm-check="' + u.unitId + '"]')?.focus({ preventScroll: true });
         updateSaveButtonLabels();
       };
-      tdCheck.append(cb);
-
+      tdCheck.append(cb, el('span', row.status, 'small'));
       const tdUnit = el('td');
-      tdUnit.append(
-        el('strong', u.title),
-        el('p', u.maineStarsCode + ' · ' + u.category + ' · ' + u.verificationEvidence, 'small'),
-      );
-
-      const tdHrs = el('td', Number(u.tvmProxyHours).toFixed(1) + ' hrs');
-
-      const statusLabel = checked
-        ? (auto.autoMastered && tvmOverrides[u.unitId] !== true ? 'Auto ≥80% (' + auto.pct + '%)' : 'Coach Verified (' + Math.max(auto.pct, 80) + '%)')
-        : (auto.pct > 0 ? auto.pct + '% · ' + auto.source : auto.source);
-      const tdStatus = el('td', statusLabel, 'flag ' + (checked ? 'ready' : ''));
-
+      tdUnit.append(el('strong', u.title), el('p', u.verificationEvidence, 'small'));
       const tdAct = el('td');
       tdAct.append(button('Open', () => jumpToTvmUnit(u), 'Open ' + u.title));
-
-      tr.append(tdCheck, tdUnit, tdHrs, tdStatus, tdAct);
+      tr.append(tdCheck, tdUnit, el('td', row.completion), el('td', row.evidence), tdAct);
     }
   }
 
-  function downloadTvmSignOffSheet() {
-    if (!diagnosticTvm?.tvmCatalog) return;
+  function downloadTeacherReview() {
     const code = sanitizeCode($('learner-code')?.value) || learnerCode || 'PAE-Learner';
-    const units = diagnosticTvm.tvmCatalog.units;
-    let verifiedHours = 0;
-    let verifiedCount = 0;
-    const rowsHtml = units.map(u => {
-      const auto = computeTvmAutoMastery(u.unitId);
-      const ok = isTvmUnitVerified(u.unitId);
-      if (ok) {
-        verifiedHours += Number(u.tvmProxyHours);
-        verifiedCount += 1;
-      }
-      const pctText = ok ? Math.max(auto.pct, 80) + '%' : auto.pct + '%';
-      return '<tr><td>' + (ok ? '[X]' : '[ ]') + '</td><td><strong>' + escHtml(u.maineStarsCode) + '</strong><br>' + escHtml(u.title) + '</td><td>' +
-        Number(u.tvmProxyHours).toFixed(1) + ' hrs</td><td>' + escHtml(pctText) + '</td><td>' + escHtml(u.verificationEvidence) + '</td></tr>';
+    const rowsHtml = diagnosticTvm.tvmCatalog.units.map(u => {
+      const row = reviewRecord(u);
+      return '<tr><td><strong>' + escHtml(u.title) + '</strong><br>' + escHtml(u.verificationEvidence) + '</td><td>' +
+        escHtml(row.completion) + '</td><td>' + escHtml(row.evidence) + '</td><td>' + escHtml(row.status) + '</td></tr>';
     }).join('');
-    const body = '<h1>Maine DOE WIOA TVM Instructor Sign-Off Verification Sheet</h1>' +
-      '<p class="meta">Portland Adult Education · Learning Lab · Learner Code (Zero-PII): <strong>' + escHtml(code) + '</strong> · Verification Date: <strong>' + escHtml(todayIso()) + '</strong></p>' +
-      '<div class="box"><p><strong>Verified TVM Proxy Hours:</strong> <span class="badge">' + verifiedHours.toFixed(1) + ' hrs (' + verifiedCount + ' of ' + units.length + ' units verified at ≥80% mastery)</span></p>' +
-      '<p class="meta">' + escHtml(diagnosticTvm.tvmCatalog.complianceNote) + '</p></div>' +
-      '<table><thead><tr><th>Verified</th><th>MaineSTARS Code &amp; Unit</th><th>TVM Hours</th><th>Mastery %</th><th>Verification Evidence</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>' +
-      '<div class="box"><h2>Instructor / Coach Verification Sign-Off</h2>' +
-      '<p>Instructor Printed Name: ___________________________________________ &nbsp;&nbsp; Date: ___________________</p>' +
-      '<p style="margin-top:1rem">Instructor Signature: _______________________________________________ &nbsp;&nbsp; MaineSTARS Entry Initials: _________</p></div>' +
-      '<p class="meta">Zero-script offline verification packet. No student personal information stored.</p>';
-    downloadZeroScriptHtml('PAE-WIOA-TVM-SignOff-' + todayIso() + '.html', 'Maine DOE WIOA TVM Sign-Off Verification Sheet', body);
+    const body = '<h1>' + escHtml(t('tvmTitle')) + '</h1>' +
+      '<p class="meta">AlloFlow · ' + escHtml(code) + ' · ' + escHtml(todayIso()) + '</p>' +
+      '<p>' + escHtml(t('practiceOnly')) + '</p>' +
+      '<p class="meta">' + escHtml(t('reviewNotice')) + '</p>' +
+      '<table lang="en" dir="ltr"><thead><tr><th>Practice unit and review prompt</th><th>Checklist</th><th>Evidence</th><th>Review note</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>' +
+      '<h2 lang="en">Next practice together</h2><p>_______________________________________________________</p>';
+    downloadZeroScriptHtml('AlloFlow-Teacher-Review-' + todayIso() + '.html', t('tvmTitle'), body, '', uiLang);
   }
 
-  function exportMaineStarsTvmCsv() {
-    if (!diagnosticTvm?.tvmCatalog) return;
+  function exportTeacherReviewCsv() {
     const code = sanitizeCode($('learner-code')?.value) || learnerCode || 'PAE-Learner';
-    const header = [
-      'learner_code', 'verification_date', 'unit_id', 'mainestars_code',
-      'unit_title', 'category', 'tvm_proxy_hours', 'mastery_pct',
-      'mastery_status', 'verification_source', 'verification_evidence',
-    ].join(',');
-    const lines = [header];
+    const lines = ['learner_code,export_date,unit_id,unit_title,category,learner_checklist,practice_evidence,review_note,discussion_prompt,record_type'];
     for (const u of diagnosticTvm.tvmCatalog.units) {
-      const auto = computeTvmAutoMastery(u.unitId);
-      const ok = isTvmUnitVerified(u.unitId);
-      const masteryPct = ok ? Math.max(auto.pct, 80) : auto.pct;
-      const source = ok ? (auto.autoMastered && tvmOverrides[u.unitId] !== true ? 'Auto >=80%' : 'Coach Verified') : 'In Progress';
-      lines.push([
-        csvCell(code),
-        csvCell(todayIso()),
-        csvCell(u.unitId),
-        csvCell(u.maineStarsCode),
-        csvCell(u.title),
-        csvCell(u.category),
-        Number(u.tvmProxyHours).toFixed(1),
-        masteryPct,
-        csvCell(ok ? 'Verified Mastery (>=80%)' : 'In Progress'),
-        csvCell(source),
-        csvCell(u.verificationEvidence),
-      ].join(','));
+      const row = reviewRecord(u);
+      lines.push([code, todayIso(), u.unitId, u.title, u.category, row.completion, row.evidence, row.status,
+        u.verificationEvidence, 'Informal review only'].map(csvCell).join(','));
     }
-    const csvText = lines.join('\r\n') + '\r\n';
     const link = el('a');
     try {
-      link.href = URL.createObjectURL(new Blob([csvText], { type: 'text/csv;charset=utf-8' }));
-      link.download = 'PAE-MaineSTARS-TVM-Batch-' + todayIso() + '.csv';
+      link.href = URL.createObjectURL(new Blob([lines.join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8' }));
+      link.download = 'AlloFlow-Teacher-Review-' + todayIso() + '.csv';
       document.body.append(link);
       link.click();
-      notify('Exported MaineSTARS-ready formula-guarded TVM Batch CSV (26 units).');
+      notify('Teacher review CSV saved. Keep it private.');
     } catch (_) {
-      notify('This browser could not download the MaineSTARS CSV.');
+      notify('This browser could not download the review CSV.');
     } finally {
       link.remove();
       if (link.href) setTimeout(() => URL.revokeObjectURL(link.href), 5000);
@@ -5905,163 +5826,27 @@
 
   function initTvmLab() {
     if (!diagnosticTvm?.tvmCatalog || !$('tvm-lab')) return;
-    if ($('tvm-compliance-note')) $('tvm-compliance-note').textContent = diagnosticTvm.tvmCatalog.complianceNote || '';
+    if ($('tvm-compliance-note')) $('tvm-compliance-note').textContent = t('reviewNotice', diagnosticTvm.tvmCatalog.complianceNote);
     renderTvmFilters();
     renderTvmTable();
-    $('tvm-print-sheet').onclick = downloadTvmSignOffSheet;
-    $('tvm-export-csv').onclick = exportMaineStarsTvmCsv;
+    $('tvm-print-sheet').onclick = downloadTeacherReview;
+    $('tvm-export-csv').onclick = exportTeacherReviewCsv;
   }
 
   // ==================== WAVE B MODULE 4: PURE-JS OFFLINE SVG QR & INSTRUCTOR QUICK-ASSIGN PLAYLISTS ====================
-  // Compact ISO/IEC 18004 QR Code Version 1–4 Byte-Mode ECC-L encoder (zero dependencies, pure SVG vector)
+  // Use the project's QR encoder for complete URLs, including long custom playlists.
   function encodeQrMatrix(text) {
-    const raw = String(text || '#playlist=PAE-ESOL1');
-    const bytes = [];
-    for (let i = 0; i < raw.length; i += 1) {
-      const code = raw.charCodeAt(i);
-      if (code < 0x80) bytes.push(code);
-      else if (code < 0x800) bytes.push(0xc0 | (code >> 6), 0x80 | (code & 0x3f));
-      else bytes.push(0xe0 | (code >> 12), 0x80 | ((code >> 6) & 0x3f), 0x80 | (code & 0x3f));
-    }
-    const specs = [
-      { ver: 1, size: 21, dataBytes: 19, ecBytes: 7, align: 0 },
-      { ver: 2, size: 25, dataBytes: 34, ecBytes: 10, align: 18 },
-      { ver: 3, size: 29, dataBytes: 55, ecBytes: 15, align: 22 },
-      { ver: 4, size: 33, dataBytes: 80, ecBytes: 20, align: 26 },
-    ];
-    const spec = specs.find(s => bytes.length <= s.dataBytes - 2) || specs[specs.length - 1];
-    const payloadBytes = bytes.slice(0, spec.dataBytes - 2);
+    const code = qrcode(0, 'M');
+    code.addData(String(text), 'Byte');
+    code.make();
+    const dimension = code.getModuleCount();
+    return Array.from({ length: dimension }, (_, r) =>
+      Array.from({ length: dimension }, (_, c) => code.isDark(r, c)));
+  }
 
-    // Build bit stream: Mode 0100 (Byte), 8-bit length, data, 0000 terminator
-    const bits = [];
-    const pushBits = (val, len) => {
-      for (let i = len - 1; i >= 0; --i) bits.push((val >> i) & 1);
-    };
-    pushBits(0x4, 4);
-    pushBits(payloadBytes.length, 8);
-    for (const b of payloadBytes) pushBits(b, 8);
-    pushBits(0, Math.min(4, spec.dataBytes * 8 - bits.length));
-    while (bits.length % 8 !== 0) bits.push(0);
-    const dataCw = [];
-    for (let i = 0; i < bits.length; i += 8) {
-      let v = 0;
-      for (let b = 0; b < 8; b += 1) v = (v << 1) | bits[i + b];
-      dataCw.push(v);
-    }
-    let padToggle = 0;
-    while (dataCw.length < spec.dataBytes) {
-      dataCw.push(padToggle % 2 === 0 ? 0xec : 0x11);
-      padToggle += 1;
-    }
-
-    // GF(256) Reed-Solomon error correction (primitive poly 0x11d)
-    const gfMul = (a, b) => {
-      let res = 0;
-      let x = a;
-      let y = b;
-      while (y > 0) {
-        if (y & 1) res ^= x;
-        x = (x << 1) ^ (x & 0x80 ? 0x11d : 0);
-        y >>= 1;
-      }
-      return res;
-    };
-    let gen = [1];
-    let root = 1;
-    for (let i = 0; i < spec.ecBytes; i += 1) {
-      const next = new Array(gen.length + 1).fill(0);
-      for (let j = 0; j < gen.length; j += 1) {
-        next[j] ^= gen[j];
-        next[j + 1] ^= gfMul(gen[j], root);
-      }
-      gen = next;
-      root = gfMul(root, 2);
-    }
-    const ec = new Array(spec.ecBytes).fill(0);
-    for (const cw of dataCw) {
-      const factor = cw ^ ec.shift();
-      ec.push(0);
-      for (let j = 0; j < spec.ecBytes; j += 1) {
-        ec[j] ^= gfMul(gen[j + 1], factor);
-      }
-    }
-    const allCw = dataCw.concat(ec);
-
-    // Initialize matrix and function-module mask
-    const n = spec.size;
-    const grid = Array.from({ length: n }, () => new Array(n).fill(0));
-    const reserved = Array.from({ length: n }, () => new Array(n).fill(false));
-    const setMod = (r, c, dark) => {
-      if (r >= 0 && r < n && c >= 0 && c < n) {
-        grid[r][c] = dark ? 1 : 0;
-        reserved[r][c] = true;
-      }
-    };
-    const drawFinder = (tr, tc) => {
-      for (let dr = -1; dr <= 7; dr += 1) {
-        for (let dc = -1; dc <= 7; dc += 1) {
-          const inBox = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
-          const dark = inBox && (dr === 0 || dr === 6 || dc === 0 || dc === 6 || (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4));
-          setMod(tr + dr, tc + dc, dark);
-        }
-      }
-    };
-    drawFinder(0, 0);
-    drawFinder(0, n - 7);
-    drawFinder(n - 7, 0);
-    for (let i = 8; i < n - 8; i += 1) {
-      setMod(6, i, i % 2 === 0);
-      setMod(i, 6, i % 2 === 0);
-    }
-    if (spec.align) {
-      for (let dr = -2; dr <= 2; dr += 1) {
-        for (let dc = -2; dc <= 2; dc += 1) {
-          const dark = Math.max(Math.abs(dr), Math.abs(dc)) !== 1;
-          setMod(spec.align + dr, spec.align + dc, dark);
-        }
-      }
-    }
-    // Format info reserved areas + fixed dark module
-    for (let i = 0; i < 9; i += 1) {
-      if (!reserved[8][i]) reserved[8][i] = true;
-      if (!reserved[i][8]) reserved[i][8] = true;
-    }
-    for (let i = n - 8; i < n; i += 1) {
-      reserved[8][i] = true;
-      reserved[i][8] = true;
-    }
-    setMod(4 * spec.ver + 9, 8, true);
-
-    // Place data + EC bits in standard zig-zag order with Mask 0 ((r + c) % 2 === 0)
-    let bitIdx = 0;
-    const totalBits = allCw.length * 8;
-    let upward = true;
-    for (let col = n - 1; col >= 1; col -= 2) {
-      if (col === 6) col = 5;
-      for (let step = 0; step < n; step += 1) {
-        const r = upward ? n - 1 - step : step;
-        for (let dc = 0; dc < 2; dc += 1) {
-          const c = col - dc;
-          if (reserved[r][c]) continue;
-          const bit = bitIdx < totalBits ? ((allCw[bitIdx >> 3] >> (7 - (bitIdx & 7))) & 1) : 0;
-          bitIdx += 1;
-          grid[r][c] = bit ^ (((r + c) % 2 === 0) ? 1 : 0);
-        }
-      }
-      upward = !upward;
-    }
-
-    // Write ISO/IEC 18004 format bits for ECC-L (01) + Mask 0 (000) -> 0x77C4
-    const fmt = 0x77c4;
-    const fmtBit = i => (fmt >> (14 - i)) & 1;
-    const coordsA = [[8, 0], [8, 1], [8, 2], [8, 3], [8, 4], [8, 5], [8, 7], [8, 8], [7, 8], [5, 8], [4, 8], [3, 8], [2, 8], [1, 8], [0, 8]];
-    const coordsB = [[n - 1, 8], [n - 2, 8], [n - 3, 8], [n - 4, 8], [n - 5, 8], [n - 6, 8], [n - 7, 8], [8, n - 8], [8, n - 7], [8, n - 6], [8, n - 5], [8, n - 4], [8, n - 3], [8, n - 2], [8, n - 1]];
-    for (let i = 0; i < 15; i += 1) {
-      const bit = fmtBit(i);
-      grid[coordsA[i][0]][coordsA[i][1]] = bit;
-      grid[coordsB[i][0]][coordsB[i][1]] = bit;
-    }
-    return grid;
+  function publicStudyLink(suffix) {
+    const relative = 'pae-study.html' + suffix;
+    return /^https?:$/.test(location.protocol) ? new URL(relative, location.href).href : relative;
   }
 
   function renderQrSvg(text, ariaLabel = 'Offline QR code') {
@@ -6103,18 +5888,17 @@
     const preset = diagnosticTvm.cohortPlaylists.find(p => p.id === activePlaylistId) || diagnosticTvm.cohortPlaylists[0];
     const unitIds = customPlaylistUnitIds ? Array.from(customPlaylistUnitIds) : preset.unitIds.slice();
     const resolvedUnits = unitIds.map(id => units.find(u => u.unitId === id)).filter(Boolean);
-    const totalHours = resolvedUnits.reduce((s, u) => s + Number(u.tvmProxyHours), 0);
     let shareCode = preset.shareCode;
     let title = preset.title;
     let coachNote = preset.coachNote;
     if (customPlaylistUnitIds) {
       const idxList = resolvedUnits.map(u => units.findIndex(x => x.unitId === u.unitId) + 1).filter(n => n > 0);
       shareCode = 'PAE-C-' + (idxList.length ? idxList.join('-') : '1');
-      title = 'Custom Weekly Playlist (' + resolvedUnits.length + ' units · ' + totalHours.toFixed(1) + ' hrs/wk)';
+      title = 'Custom Weekly Playlist (' + resolvedUnits.length + ' units)';
       coachNote = 'Custom adjunct assignment. Share code ' + shareCode + ' or print the take-home assignment slip.';
     }
     const hashRef = '#playlist=' + shareCode;
-    return { title, audience: preset.audience, coachNote, shareCode, hashRef, totalHours, units: resolvedUnits };
+    return { title, audience: preset.audience, coachNote, shareCode, hashRef, units: resolvedUnits };
   }
 
   function resolvePlaylistFromCode(rawCode) {
@@ -6129,7 +5913,6 @@
         shareCode: preset.shareCode,
         title: preset.title,
         coachNote: preset.coachNote,
-        totalHours: resolved.reduce((s, u) => s + Number(u.tvmProxyHours), 0),
         units: resolved,
       };
     }
@@ -6141,8 +5924,7 @@
         return {
           shareCode: code,
           title: 'Assigned Custom Weekly Playlist (' + resolved.length + ' units)',
-          coachNote: 'Complete each assigned Learning Lab unit below and print your scorecard or TVM sheet for your instructor.',
-          totalHours: resolved.reduce((s, u) => s + Number(u.tvmProxyHours), 0),
+          coachNote: 'Check off each activity as you finish. You can choose to show your practice record to a teacher.',
           units: resolved,
         };
       }
@@ -6161,11 +5943,11 @@
     banner.hidden = false;
     $('assigned-playlist-code').textContent = pl.shareCode;
     $('assigned-playlist-title').textContent = pl.title;
-    $('assigned-playlist-hours').textContent = pl.totalHours.toFixed(1) + ' hrs/wk · ' + pl.units.length + ' assigned unit' + (pl.units.length === 1 ? '' : 's');
+    $('assigned-playlist-hours').textContent = pl.units.length + ' assigned unit' + (pl.units.length === 1 ? '' : 's');
     $('assigned-playlist-note').textContent = pl.coachNote;
     $('assigned-playlist-units').replaceChildren();
     for (const u of pl.units) {
-      const done = !!(assignedUnitDone[u.unitId] || isTvmUnitVerified(u.unitId));
+      const done = !!assignedUnitDone[u.unitId];
       const row = el('div', undefined, 'assigned-unit-row' + (done ? ' done' : ''));
       row.dataset.assignedUnit = u.unitId;
       const lab = el('label');
@@ -6173,10 +5955,13 @@
       cb.type = 'checkbox';
       cb.checked = done;
       cb.onchange = () => {
-        assignedUnitDone[u.unitId] = cb.checked;
-        renderAssignedPlaylistBanner();
+        if (cb.checked) assignedUnitDone[u.unitId] = true;
+        else delete assignedUnitDone[u.unitId];
+        row.classList.toggle('done', cb.checked);
+        renderTvmTable();
+        updateSaveButtonLabels();
       };
-      lab.append(cb, el('span', u.title + ' (' + Number(u.tvmProxyHours).toFixed(1) + ' hrs · ' + u.maineStarsCode + ')'));
+      lab.append(cb, el('span', u.title));
       const openBtn = button('Open Unit →', () => jumpToTvmUnit(u));
       openBtn.className = 'primary';
       row.append(lab, openBtn);
@@ -6250,12 +6035,12 @@
   function renderPlaylistDrawer() {
     const spec = currentPlaylistSpec();
     if (!spec || !$('playlist-share-code')) return;
-    $('playlist-hours-badge').textContent = spec.totalHours.toFixed(1) + ' hrs/wk · ' + spec.units.length + ' unit' + (spec.units.length === 1 ? '' : 's');
+    $('playlist-hours-badge').textContent = spec.units.length + ' unit' + (spec.units.length === 1 ? '' : 's');
     $('playlist-audience').textContent = 'Target cohort: ' + spec.audience;
     $('playlist-coach-note').textContent = spec.coachNote;
     $('playlist-share-code').textContent = spec.shareCode;
-    $('playlist-share-link').value = 'pae-study.html' + spec.hashRef;
-    $('playlist-qr-wrap').replaceChildren(renderQrSvg(spec.hashRef, 'QR code for playlist ' + spec.shareCode));
+    $('playlist-share-link').value = publicStudyLink(spec.hashRef);
+    $('playlist-qr-wrap').replaceChildren(renderQrSvg(publicStudyLink(spec.hashRef), 'QR code for playlist ' + spec.shareCode));
 
     if ($('playlist-preset-cards')) {
       for (const btn of $('playlist-preset-cards').children) {
@@ -6273,9 +6058,10 @@
   function downloadStudentAssignmentSlip() {
     const spec = currentPlaylistSpec();
     if (!spec) return;
-    const qrMarkup = renderQrSvgMarkup(spec.hashRef);
+    const link = publicStudyLink(spec.hashRef);
+    const qrMarkup = renderQrSvgMarkup(link);
     const unitRows = spec.units.map(u =>
-      '<tr><td>[ ]</td><td><strong>' + escHtml(u.title) + '</strong><br><span class="meta">' + escHtml(u.maineStarsCode) + ' · ' + escHtml(u.verificationEvidence) + '</span></td><td>' + Number(u.tvmProxyHours).toFixed(1) + ' hrs</td></tr>'
+      '<tr><td>[ ]</td><td><strong>' + escHtml(u.title) + '</strong><br><span class="meta">' + escHtml(u.verificationEvidence) + '</span></td></tr>'
     ).join('');
     const body = '<div class="cert" style="text-align:left">' +
       '<p class="meta">PORTLAND ADULT EDUCATION · LEARNING LAB TAKE-HOME ASSIGNMENT SLIP</p>' +
@@ -6283,12 +6069,12 @@
       '<div style="display:flex;flex-wrap:wrap;gap:1.25rem;align-items:center;margin:1rem 0">' +
       '<div style="padding:.5rem;border:1px solid #cbdad9;border-radius:.6rem;background:#fff">' + qrMarkup + '</div>' +
       '<div><p><strong>Share Code:</strong> <span class="badge">' + escHtml(spec.shareCode) + '</span></p>' +
-      '<p><strong>Offline Link:</strong> <code>pae-study.html' + escHtml(spec.hashRef) + '</code></p>' +
-      '<p><strong>Weekly Target:</strong> ' + spec.totalHours.toFixed(1) + ' WIOA TVM proxy hours · Date: ' + escHtml(todayIso()) + '</p>' +
+      '<p><strong>Study link</strong> <code>' + escHtml(link) + '</code></p>' +
+      '<p>' + escHtml(t('practiceOnly')) + ' · ' + escHtml(todayIso()) + '</p>' +
       '<p class="meta">' + escHtml(spec.coachNote) + '</p></div></div>' +
       '<h2>Weekly Learning Lab Checklist</h2>' +
-      '<table><thead><tr><th>Done</th><th>Assigned Unit &amp; Mastery Goal (≥80%)</th><th>TVM Hrs</th></tr></thead><tbody>' + unitRows + '</tbody></table>' +
-      '<p class="meta">Scan the QR code or open <code>pae-study.html' + escHtml(spec.hashRef) + '</code> on any Learning Lab Chromebook or home device. Zero login, works offline, zero scripts.</p>' +
+      '<table><thead><tr><th>Done</th><th>Assigned unit and practice prompt</th></tr></thead><tbody>' + unitRows + '</tbody></table>' +
+      '<p class="meta">Open the study link on Wi-Fi. Download the full library and check that it is ready before leaving.</p>' +
       '</div>';
     downloadZeroScriptHtml('PAE-Assignment-Slip-' + spec.shareCode + '-' + todayIso() + '.html', 'Student Assignment Slip · ' + spec.shareCode, body);
   }
@@ -6308,7 +6094,7 @@
       card.className = 'doc-pick-btn';
       card.dataset.presetId = pl.id;
       card.dataset.shareCode = pl.shareCode;
-      card.append(el('strong', pl.shareCode + ' · ' + pl.weeklyHours + ' hrs/wk'), el('small', pl.title));
+      card.append(el('strong', pl.shareCode + ' · ' + pl.unitIds.length + ' units'), el('small', pl.title));
       $('playlist-preset-cards').append(card);
     }
     $('playlist-preset-select').value = activePlaylistId;
@@ -6329,14 +6115,14 @@
         customPlaylistUnitIds = picked.length ? new Set(picked) : null;
         renderPlaylistDrawer();
       };
-      lab.append(cb, el('span', u.title + ' (' + Number(u.tvmProxyHours).toFixed(1) + ' hrs)'));
+      lab.append(cb, el('span', u.title));
       $('playlist-custom-units').append(lab);
     }
 
     $('playlist-copy-btn').onclick = async () => {
       const spec = currentPlaylistSpec();
       if (!spec) return;
-      const shareText = 'PAE Weekly Playlist ' + spec.shareCode + ': pae-study.html' + spec.hashRef;
+      const shareText = 'PAE Weekly Playlist ' + spec.shareCode + ' · ' + publicStudyLink(spec.hashRef);
       try {
         if (navigator.clipboard?.writeText) {
           await navigator.clipboard.writeText(shareText);
@@ -6369,7 +6155,6 @@
   // ==================== WAVE G: OPT-IN OFFLINE HOME SERVICE WORKER ====================
   // Strictly opt-in: NEVER registers pae-offline-sw.js automatically on page load.
   // All same-origin caching happens inside pae-offline-sw.js via postMessage so connect-src 'none' stays intact.
-  const PAE_OFFLINE_CACHE_NAME = 'alloflow-pae-offline-v1';
   let offlineSwBusy = false;
   let offlineSwReady = false;
   let offlineSwReg = null;
@@ -6393,8 +6178,7 @@
 
   function waitForOfflineWorker(reg) {
     if (!reg) return Promise.reject(new Error('Service worker registration unavailable.'));
-    if (reg.active) return Promise.resolve(reg.active);
-    const pending = reg.waiting || reg.installing;
+    const pending = reg.installing || reg.waiting || reg.active;
     if (!pending) return Promise.reject(new Error('Service worker instance unavailable.'));
     if (pending.state === 'activated' || typeof pending.addEventListener !== 'function') {
       return Promise.resolve(pending);
@@ -6408,7 +6192,7 @@
         if (ok) resolve(val);
         else reject(val);
       };
-      const timer = setTimeout(() => done(true, reg.active || pending), 2500);
+      const timer = setTimeout(() => done(false, new Error('Worker timeout')), 20000);
       pending.addEventListener('statechange', () => {
         if (pending.state === 'activated') done(true, reg.active || pending);
         else if (pending.state === 'redundant') done(false, new Error('Offline service worker stopped before activating.'));
@@ -6419,7 +6203,28 @@
   function isPaeOfflineRegistration(reg) {
     if (!reg) return false;
     const worker = reg.active || reg.waiting || reg.installing;
-    return !!(worker && String(worker.scriptURL || '').includes('pae-offline-sw.js'));
+    return !!(worker && worker.scriptURL === new URL('./pae-offline-sw.js', location.href).href &&
+      reg.scope === new URL('./pae-', location.href).href);
+  }
+
+  // A different study tab may change this shared download. Look up the
+  // current registration without registering or starting a new download.
+  async function refreshOfflineHome() {
+    if (offlineSwBusy || !/^https?:$/.test(location.protocol) || !navigator.serviceWorker?.getRegistration) return;
+    try {
+      const reg = await navigator.serviceWorker.getRegistration(location.href);
+      if (offlineSwBusy) return;
+      if (isPaeOfflineRegistration(reg)) {
+        offlineSwReg = reg;
+        const worker = reg.active || reg.waiting || reg.installing;
+        worker.postMessage({ type: 'CHECK_PAE_OFFLINE', homeLang: uiLang });
+        return;
+      }
+    } catch (_) { /* The browser may have evicted the registration. */ }
+    if (offlineSwReg && !offlineSwBusy) {
+      offlineSwReg = null;
+      handleOfflineSwMessage({ data: { type: 'PAE_OFFLINE_STATUS', ready: false } });
+    }
   }
 
   function handleOfflineSwMessage(event) {
@@ -6428,6 +6233,17 @@
       return;
     }
     const msg = event.data;
+    if (event.source && event.source.scriptURL !== new URL('./pae-offline-sw.js', location.href).href) return;
+    if (msg.type === 'PAE_OFFLINE_CHANGED' && event.source) return refreshOfflineHome();
+    if (msg.lang && msg.lang !== uiLang) {
+      if (msg.type === 'PAE_OFFLINE_READY' || msg.type === 'PAE_OFFLINE_ERROR') {
+        offlineSwBusy = false;
+        $('pae-offline-save-btn').disabled = false;
+        setOfflineProgress(false, 0, 1);
+        offlineSwReg?.active?.postMessage({ type: 'CHECK_PAE_OFFLINE', homeLang: uiLang });
+      }
+      return;
+    }
     const saveBtn = $('pae-offline-save-btn');
     const clearBtn = $('pae-offline-clear-btn');
     if (msg.type === 'PAE_OFFLINE_PROGRESS') {
@@ -6452,6 +6268,7 @@
       notify(readyText);
     } else if (msg.type === 'PAE_OFFLINE_ERROR') {
       offlineSwBusy = false;
+      if (clearBtn) { clearBtn.disabled = false; clearBtn.hidden = false; }
       setOfflineProgress(false, 0, 1);
       if (saveBtn) saveBtn.disabled = false;
       const errText = t('offlineHomeError', 'Could not finish saving for offline use. Check your connection and try again.') +
@@ -6471,6 +6288,7 @@
       setOfflineStatus(clearedText);
       notify(clearedText);
     } else if (msg.type === 'PAE_OFFLINE_STATUS') {
+      if (offlineSwBusy) return;
       const cached = Number(msg.cached) || 0;
       const total = Number(msg.total) || 0;
       offlineSwReady = !!msg.ready;
@@ -6481,9 +6299,12 @@
           (total ? ' (' + cached + ' / ' + total + ')' : ''),
           'is-ready'
         );
-      } else if (cached > 0) {
+      } else if (msg.present || cached > 0) {
         if (clearBtn) clearBtn.hidden = false;
-        setOfflineStatus(t('offlineHomeDownloading', 'Saving for offline home use…') + (total ? ' (' + cached + ' / ' + total + ')' : ' (' + cached + ')'));
+        setOfflineStatus(t(msg.stale ? 'oldVersion' : 'missing'));
+      } else {
+        if (clearBtn) clearBtn.hidden = true;
+        setOfflineStatus('');
       }
     }
   }
@@ -6504,17 +6325,11 @@
       swApi.addEventListener('message', handleOfflineSwMessage);
     }
 
-    // Read-only check for an existing user-opted registration (NEVER registers automatically).
-    if (swApi && isHttpOrigin() && typeof swApi.getRegistration === 'function') {
-      Promise.resolve().then(() => swApi.getRegistration('./')).then(reg => {
-        if (isPaeOfflineRegistration(reg)) {
-          offlineSwReg = reg;
-          const worker = reg.active || reg.waiting || reg.installing;
-          if (worker && typeof worker.postMessage === 'function') {
-            try { worker.postMessage({ type: 'CHECK_PAE_OFFLINE' }); } catch (_) {}
-          }
-        }
-      }).catch(() => {});
+    if (swApi && isHttpOrigin()) {
+      refreshOfflineHome();
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) refreshOfflineHome();
+      });
     }
 
     const startOfflineHomeSave = async () => {
@@ -6531,7 +6346,7 @@
       saveBtn.disabled = true;
       setOfflineStatus(t('offlineHomeDownloading', 'Saving for offline home use…'));
       try {
-        const reg = await api.register('./pae-offline-sw.js', { scope: './' });
+        const reg = await api.register('./pae-offline-sw.js', { scope: './pae-', updateViaCache: 'none' });
         offlineSwReg = reg;
         const worker = await waitForOfflineWorker(reg);
         if (!worker || typeof worker.postMessage !== 'function') {
@@ -6553,41 +6368,16 @@
     };
 
     const clearOfflineHomeCopy = async () => {
+      if (!window.confirm(t('clearAll'))) return;
+      offlineSwBusy = true;
       clearBtn.disabled = true;
-      const api = getSwApi();
-      let sentClear = false;
+      saveBtn.disabled = true;
       try {
-        let reg = offlineSwReg;
-        if (!reg && api && typeof api.getRegistration === 'function') {
-          reg = await api.getRegistration('./');
-        }
-        if (reg) {
-          const worker = reg.active || reg.waiting || reg.installing;
-          if (worker && typeof worker.postMessage === 'function') {
-            try {
-              worker.postMessage({ type: 'CLEAR_PAE_OFFLINE' });
-              sentClear = true;
-            } catch (_) {}
-          }
-          if (typeof reg.unregister === 'function') {
-            try { await reg.unregister(); } catch (_) {}
-          }
-        }
-        offlineSwReg = null;
-        if (window.caches && typeof window.caches.delete === 'function') {
-          try { await window.caches.delete(PAE_OFFLINE_CACHE_NAME); } catch (_) {}
-        }
-      } catch (_) {}
-      offlineSwBusy = false;
-      offlineSwReady = false;
-      setOfflineProgress(false, 0, 1);
-      saveBtn.disabled = false;
-      clearBtn.hidden = true;
-      clearBtn.disabled = false;
-      if (!sentClear || $('pae-offline-status').textContent !== t('offlineHomeCleared', 'Offline home copy removed from this browser.')) {
-        const clearedText = t('offlineHomeCleared', 'Offline home copy removed from this browser.');
-        setOfflineStatus(clearedText);
-        notify(clearedText);
+        const reg = offlineSwReg || await getSwApi()?.getRegistration(location.href);
+        if (!isPaeOfflineRegistration(reg) || !reg.active) throw Error('Unavailable');
+        reg.active.postMessage({ type: 'CLEAR_PAE_OFFLINE' });
+      } catch (_) {
+        handleOfflineSwMessage({ data: { type: 'PAE_OFFLINE_ERROR' } });
       }
     };
 
@@ -6613,7 +6403,7 @@
   // ==================== PAE v4 FLAGSHIP UPGRADES (#1–#6) ====================
   function waitlistShareUrlFor(code) {
     const safe = normalizeLangCode(code) || 'en';
-    return 'pae-study.html?lang=' + safe + '#playlist=waitlist-esol-beg';
+    return publicStudyLink('?lang=' + safe);
   }
 
   function renderWaitlistWelcomeCard() {
@@ -6636,7 +6426,7 @@
       }
     }
     if ($('waitlist-welcome-intake-note')) {
-      $('waitlist-welcome-intake-note').textContent = entry.intakeReturnNote + ' · ' + (waitlistWelcome.intakeAddress || '');
+      $('waitlist-welcome-intake-note').textContent = entry.intakeReturnNote;
     }
     if ($('waitlist-welcome-qr')) {
       $('waitlist-welcome-qr').replaceChildren(renderQrSvg(shareUrl, 'Waitlist welcome QR code for ' + entry.label));
@@ -6784,6 +6574,8 @@
       paeData: paeBankData,
       lang: uiLang,
       nativeLang: uiLang !== 'en' ? uiLang : 'pt',
+      savedProgress: initial.guided,
+      onStateChange: updateSaveButtonLabels,
       playAudio: (url, fallbackText, lang) => playGuidedAudioUrl(url, fallbackText, lang),
       onJumpToTab: (tabId, context) => {
         if ($('dashboard').hidden) view('dashboard');
@@ -6816,35 +6608,21 @@
         }
         notify('All 8 Learning Lab studio tabs are ready above.');
       },
-      onCompleteLesson: info => {
-        if (!info) return;
-        const mins = Math.max(1, Math.min(600, Math.round(Number(info.estimatedMinutes) || 15)));
-        const pathLabels = {
-          'newcomer-starter': 'Guided Path · Newcomer',
-          'work-portland-life': 'Guided Path · Work & Life',
-          'citizenship-driving': 'Guided Path · Citizenship',
-        };
-        const trackLabel = pathLabels[info.pathId] || 'Guided Path';
-        const note = ('Day ' + (info.day || info.lessonNumber || 1) + ': ' + (info.title || info.lessonId || 'Lesson')).slice(0, 80);
-        logStudyMinutes(mins, trackLabel, note);
-        if (info.tvmUnitId && diagnosticTvm?.tvmCatalog?.units?.some(u => u.unitId === info.tvmUnitId)) {
-          tvmOverrides[info.tvmUnitId] = true;
-          renderTvmTable();
-          renderAssignedPlaylistBanner();
-          updateSaveButtonLabels();
-        }
+      onCompleteLesson: () => {
+        renderTvmTable();
+        updateSaveButtonLabels();
       },
       onPrintSlip: htmlString => {
         const link = el('a');
-        const filename = 'PAE-Guided-Progress-TVM-Slip-' + uiLang + '-' + todayIso() + '.html';
+        const filename = 'AlloFlow-Guided-Practice-' + uiLang + '-' + todayIso() + '.html';
         try {
           link.href = URL.createObjectURL(new Blob([String(htmlString || '')], { type: 'text/html;charset=utf-8' }));
           link.download = filename;
           document.body.append(link);
           link.click();
-          notify('Downloaded printable 1-page Progress & TVM Slip: ' + filename + ' (zero scripts).');
+          notify('Downloaded printable 1-page practice summary: ' + filename + ' (zero scripts).');
         } catch (_) {
-          notify('This browser could not download the Progress & TVM Slip.');
+          notify('This browser could not download the practice summary.');
         } finally {
           link.remove();
           if (link.href) setTimeout(() => URL.revokeObjectURL(link.href), 5000);
@@ -6969,6 +6747,7 @@
   renderNmrcStage();
   initTvmLab();
   initPlaylistDrawer();
+  renderAssignedPlaylistBanner();
   initCoachRollup();
   renderTutorGuides();
   initOfflineHomeSw();

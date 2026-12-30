@@ -43,10 +43,32 @@ function host(inputText = ORIGINAL) {
     get inputText() { return state.inputText; } };
   const h = createHostHandlers(d);
   return { state, h, textSteps, current: () => state.history[0],
-    rerender: () => createHostHandlers({ ...d, generatedContent: state.generatedContent }) };
+    rerender: (overrides = {}) => createHostHandlers({ ...d, generatedContent: state.generatedContent, ...overrides }) };
 }
 
 describe('undoing a correction that rewrote the source', () => {
+  it('can propose a refinement with no side effects, then saves and undoes just that change', async () => {
+    const { state, current, rerender, textSteps } = host();
+    const before = JSON.stringify(state);
+    const setInstruction = vi.fn();
+    const h = rerender({ sourceRefineInstruction: 'Fix the verb.', setSourceRefineInstruction: setInstruction,
+      callGemini: vi.fn(async () => 'The dog runs fast.'), setIsProcessing: vi.fn(), setGenerationStep: vi.fn(),
+      addToast: vi.fn(), warnLog: vi.fn(), t: k => k });
+    const proposed = await h.handleAiRefineSource({ previewOnly: true });
+    expect(proposed).toEqual({ ok: true, resourceId: 'analysis-a', original: ORIGINAL, corrected: 'The dog runs fast.' });
+    expect(JSON.stringify(state)).toBe(before);
+    expect(textSteps).toHaveLength(0);
+    expect(setInstruction).not.toHaveBeenCalled();
+    expect(h.getAnalysisSourceUndo('analysis-a', ORIGINAL)).toBeNull();
+    expect(h.onCorrectAnalysisText(proposed.resourceId, proposed.original, proposed.corrected, [])).toBe(true);
+    expect(current().data.originalText).toBe(proposed.corrected);
+    expect(h.onUndoAnalysisSourceEdit('analysis-a').ok).toBe(true);
+    const { updatedAt, ...restored } = current();
+    expect(typeof updatedAt).toBe('string');
+    expect(restored).toStrictEqual(report());
+    expect(state.inputText).toBe(ORIGINAL);
+  });
+
   it('keeps Undo available across renders and scoped to the corrected copy, even with identical wording', () => {
     const { state, rerender } = host();
     const corrected = 'The dog runs fast.';
@@ -142,7 +164,7 @@ describe('the analysis view says the source changed and offers Undo', () => {
   beforeAll(() => {
     React = require(resolve(modulesDir, 'react'));
     ({ createRoot } = require(resolve(modulesDir, 'react-dom/client')));
-    ({ act } = require(resolve(modulesDir, 'react-dom/test-utils')));
+    act = React.act || require(resolve(modulesDir, 'react-dom/test-utils')).act;
     global.React = React; window.React = React; global.IS_REACT_ACT_ENVIRONMENT = true;
     const Stub = () => React.createElement('span');
     window.AlloIcons = new Proxy({}, { get: () => Stub, has: () => true });
@@ -163,6 +185,94 @@ describe('the analysis view says the source changed and offers Undo', () => {
     BilingualFieldRenderer: () => null, SourceReferencesPanel: () => null, ...overrides,
   });
   const mount = (p) => { container = document.createElement('div'); document.body.append(container); root = createRoot(container); act(() => root.render(React.createElement(AnalysisView, p))); return container; };
+
+  const reviewProps = overrides => props({
+    sourceRefineInstruction: 'Make it more descriptive.',
+    handleAiRefineSource: vi.fn().mockResolvedValue({ ok: true, resourceId: 'analysis-a',
+      original: 'The dog runs fast.', corrected: 'The dog runs swiftly.' }),
+    onCorrectAnalysisText: vi.fn().mockReturnValue(true), ...overrides,
+  });
+  const refine = () => container.querySelector('button[aria-label="common.ai_refine_source"]');
+  const show = async () => { await act(async () => { refine().click(); }); };
+  const preview = () => document.querySelector('[data-analysis-edit-preview]');
+  const saveEdit = () => document.querySelector('[data-analysis-edit-save]');
+  const update = p => act(() => { root.render(React.createElement(AnalysisView, p)); });
+
+  it('previews a refinement before saving, lets Escape or Keep retain the text and instruction, and restores focus', async () => {
+    const p = reviewProps();
+    mount(p);
+    refine().focus();
+    await show();
+    expect(p.handleAiRefineSource).toHaveBeenCalledWith({ previewOnly: true });
+    expect(preview().textContent).toContain('The dog runs fast.');
+    expect(preview().textContent).toContain('The dog runs swiftly.');
+    act(() => { saveEdit().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); });
+    expect(preview()).toBeNull();
+    expect(document.activeElement).toBe(refine());
+    await show();
+    act(() => document.querySelector('[data-analysis-edit-keep]').click());
+    expect(preview()).toBeNull();
+    expect(p.onCorrectAnalysisText).not.toHaveBeenCalled();
+    expect(p.setSourceRefineInstruction).not.toHaveBeenCalled();
+    await show();
+    await act(async () => { saveEdit().click(); saveEdit().click(); });
+    expect(p.onCorrectAnalysisText).toHaveBeenCalledTimes(1);
+    expect(p.onCorrectAnalysisText).toHaveBeenCalledWith('analysis-a', 'The dog runs fast.', 'The dog runs swiftly.', []);
+    expect(p.setSourceRefineInstruction).toHaveBeenCalledWith('');
+    expect(preview()).toBeNull();
+  });
+
+  it('blocks a stale save, including when the words are restored after a newer edit', async () => {
+    const p = reviewProps();
+    mount(p);
+    await show();
+    update({ ...p, generatedContent: { ...p.generatedContent, data: { ...p.generatedContent.data, originalText: 'New words.' } } });
+    expect(saveEdit().disabled).toBe(true);
+    update(p);
+    expect(saveEdit().disabled).toBe(true);
+    act(() => saveEdit().click());
+    expect(p.onCorrectAnalysisText).not.toHaveBeenCalled();
+    update({ ...p, isTeacherMode: false });
+    expect(preview()).toBeNull();
+    update(p);
+    expect(preview()).toBeNull();
+  });
+
+  it.each(['workspace', 'instance', 'resource', 'teacher'])('drops a late proposal after switching %s and back', async kind => {
+    let resolve;
+    const p = reviewProps({ handleAiRefineSource: vi.fn(() => new Promise(done => { resolve = done; })) });
+    mount(p);
+    await show();
+    update({ ...p, ...(kind === 'workspace' ? { readingWorkspaceKey: 'other' } :
+      kind === 'teacher' ? { isTeacherMode: false } :
+      { generatedContent: { ...p.generatedContent, [kind === 'instance' ? '_artifactInstanceId' : 'id']: 'other' } }) });
+    update(p);
+    await act(async () => resolve({ ok: true, resourceId: 'analysis-a', original: 'The dog runs fast.', corrected: 'Earlier draft.' }));
+    expect(preview()).toBeNull();
+    expect(p.onCorrectAnalysisText).not.toHaveBeenCalled();
+    expect(p.setSourceRefineInstruction).not.toHaveBeenCalled();
+  });
+
+  it('never erases a newer instruction, even when a teacher saves a valid earlier suggestion', async () => {
+    const p = reviewProps();
+    mount(p);
+    await show();
+    update({ ...p, sourceRefineInstruction: 'Now shorten it.' });
+    await act(async () => saveEdit().click());
+    expect(p.onCorrectAnalysisText).toHaveBeenCalledOnce();
+    expect(p.setSourceRefineInstruction).not.toHaveBeenCalled();
+  });
+
+  it('declines a suggestion that drops the original source citation', async () => {
+    const original = 'The dog runs fast. [⁽¹⁾](https://example.org/dogs)';
+    const p = reviewProps({ generatedContent: { ...report(), data: { ...report().data, originalText: original } },
+      handleAiRefineSource: vi.fn().mockResolvedValue({ ok: true, resourceId: 'analysis-a', original, corrected: 'The dog runs swiftly.' }) });
+    mount(p);
+    await show();
+    expect(preview()).toBeNull();
+    expect(p.onCorrectAnalysisText).not.toHaveBeenCalled();
+    expect(p.addToast).toHaveBeenCalledWith(expect.stringContaining('citation'), 'warning');
+  });
 
   it('shows the note with Undo while a change can be undone, and Undo reports what came back', () => {
     const p = props({ getAnalysisSourceUndo: vi.fn(() => ({ previousText: 'The dog run fast.' })), onUndoAnalysisSourceEdit: vi.fn(() => ({ ok: true, sourceRestored: true })) });

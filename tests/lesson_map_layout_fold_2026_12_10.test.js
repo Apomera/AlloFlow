@@ -39,8 +39,9 @@ afterEach(() => {
   localStorage.clear();
 });
 
-function open(props = {}) {
+function open(props = {}, asScroller = false) {
   host = document.createElement('div');
+  if (asScroller) host.id = 'allo-resource';
   document.body.append(host);
   root = createRoot(host);
   act(() => { root.render(React.createElement(LM, { aiTextAvailable: true, callGemini: vi.fn(), addToast: vi.fn(), ...props })); });
@@ -302,6 +303,39 @@ describe('moving through a lesson and its resources', () => {
     window.dispatchEvent(new Event('resize'));
     act(() => root.render(null));
     expect(host.style.scrollPaddingBlockStart).toBe('5px');
+  });
+
+  it('keeps the current control visible across width changes only', () => {
+    let notify;
+    const disconnect = vi.fn();
+    vi.stubGlobal('ResizeObserver', class {
+      constructor(callback) { this.callback = callback; }
+      observe(el) { if (el === host) notify = this.callback; }
+      disconnect() { disconnect(); }
+    });
+    try {
+      open({ inputText: SOURCE, history: HISTORY }, true);
+      let width = 1000;
+      host.getBoundingClientRect = () => ({ top: 80, bottom: 720, width });
+      const button = $('[data-lesson-map-to-activities]');
+      button.focus();
+      button.scrollIntoView = vi.fn();
+      button.getBoundingClientRect = () => ({ top: 240, bottom: 284, height: 44 });
+      notify();
+      width = 390;
+      notify();
+      expect(button.scrollIntoView).not.toHaveBeenCalled();
+      button.getBoundingClientRect = () => ({ top: 1020, bottom: 1064, height: 44 });
+      notify();
+      expect(button.scrollIntoView).not.toHaveBeenCalled();
+      width = 320;
+      notify();
+      expect(button.scrollIntoView).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ block: 'nearest' }));
+      expect(document.activeElement).toBe(button);
+      act(() => root.unmount());
+      root = null;
+      expect(disconnect).toHaveBeenCalled();
+    } finally { vi.unstubAllGlobals(); }
   });
 
   it('moves focus into each requested step and marks the current destination', () => {
@@ -598,18 +632,99 @@ describe('teacher shortcuts and the resource title', () => {
     return render;
   };
 
-  it('offers five real routes before any materials, and returns focus on Back and Hide', () => {
+  it('starts with the material, single tool and no-AI lesson before the optional tasks', async () => {
+    const onLoadFinishedExample = vi.fn(async () => ({ ok: false })), onExitToFullWorkspace = vi.fn(), callGemini = vi.fn();
+    open({ teacherGuide: guide(), onLoadFinishedExample, onExitToFullWorkspace, aiTextAvailable: false, callGemini });
+    const start = $('[data-lesson-map-start="teacher"]');
+    expect([...start.querySelectorAll('button')].map(b => b.dataset.lessonMapBranch || 'example')).toEqual(['lesson', 'grab', 'example']);
+    expect(text(start)).toContain('Create a lesson');
+    expect(text(start)).toContain('See a finished lesson (no AI needed)');
+    expect($('[data-lesson-guide-task]')).toBeNull();
+    expect(text($(toggle))).toContain('More teaching tasks');
+    expect($('[data-lesson-map-exit]').closest('details')).toBeNull();
+    press('[data-lesson-map-exit]');
+    expect(onExitToFullWorkspace).toHaveBeenCalledOnce();
+    await act(async () => $('[data-lesson-map-finished-example]').click());
+    expect(onLoadFinishedExample).toHaveBeenCalledOnce();
+    expect(callGemini).not.toHaveBeenCalled();
+    for (const branch of ['grab', 'packets', 'lesson']) {
+      const choice = '[data-lesson-map-branch="' + branch + '"]';
+      press(choice);
+      const destination = branch === 'lesson' ? '[data-lesson-map-step="1"]' : '[data-lesson-map-' + branch + ']';
+      expect(document.activeElement).toBe($(destination + ' h3'));
+      press('[data-lesson-map-return]');
+      expect(document.activeElement).toBe($(choice));
+      expect($('[data-lesson-map-start="teacher"]')).toBeTruthy();
+    }
+  });
+
+  it('gets from teacher home to an editable passage in two actions and preserves the text through an original preview', () => {
+    const handleGenerate = vi.fn(), callGemini = vi.fn(), onReadOriginal = vi.fn();
+    const teacherGuide = guide();
+    function Teacher() {
+      const [inputText, setInputText] = React.useState('');
+      return React.createElement(LM, { teacherGuide, inputText, setInputText, onReadOriginal, handleGenerate, callGemini, aiTextAvailable: false });
+    }
+    host = document.createElement('div');
+    document.body.append(host);
+    root = createRoot(host);
+    act(() => root.render(React.createElement(Teacher)));
+    press('[data-lesson-map-branch="lesson"]');
+    press('[data-lesson-map-source="paste"]');
+    const field = $('[data-lesson-map-paste-textarea]');
+    expect(document.activeElement).toBe(field);
+    act(() => {
+      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(field, SOURCE);
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    expect(document.activeElement).toBe(field);
+    press('[data-lesson-map-use-material]');
+    expect(document.activeElement).toBe($('[data-lesson-map-step="2"] h3'));
+    press('[data-lesson-map-to-activities]');
+    expect(document.activeElement).toBe($('[data-lesson-map-step="3"] h3'));
+    press('[data-lesson-map-card-read-original]');
+    expect(onReadOriginal).toHaveBeenCalledOnce();
+    press('[data-lesson-map-edit-source]');
+    expect($('[data-lesson-map-paste-textarea]').value).toBe(SOURCE);
+    expect(handleGenerate).not.toHaveBeenCalled();
+    expect(callGemini).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['two words', [], '[data-lesson-map-paste-textarea]'],
+    [SOURCE, [], '[data-lesson-map-step="3"] h3'],
+    [SOURCE, HISTORY, '[data-lesson-map-shelf-open]'],
+  ])('resumes a teacher draft or ready resource on request (#%#)', (inputText, history, destination) => {
+    const setInputText = vi.fn(), onLoadFinishedExample = vi.fn(), handleGenerate = vi.fn();
+    const before = document.activeElement;
+    open({ teacherGuide: guide(), inputText, history, setInputText, onLoadFinishedExample, handleGenerate, autoLoadFinishedExample: true });
+    expect(document.activeElement).toBe(before);
+    expect($('[data-lesson-map-start="teacher"]')).toBeNull();
+    expect($('[data-lesson-map-finished-example-step3]')).toBeNull();
+    press('[data-lesson-map-resume]');
+    expect(document.activeElement).toBe($(destination));
+    expect(onLoadFinishedExample).not.toHaveBeenCalled();
+    expect(setInputText).not.toHaveBeenCalled();
+    expect(handleGenerate).not.toHaveBeenCalled();
+  });
+
+  it('keeps five teaching tasks behind the disclosure and returns focus on Back and Hide', () => {
     const teacherGuide = guide();
     const popup = vi.spyOn(window, 'open').mockReturnValue({ opener: null });
     try {
       open({ teacherGuide, resolvePacketsPageUrl: path => '/static/' + path });
+      expect($(toggle).getAttribute('aria-expanded')).toBe('false');
+      press(toggle);
       expect($$('[data-lesson-guide-task]').map(text)).toEqual([
-        'Create a lesson', 'Adapt materials', 'Assign practice', 'Review work', 'Plan next steps',
+        'Quick Start', 'Adapt materials', 'Assign practice', 'Review work', 'Plan next steps',
       ]);
+      press(task('wizard'));
+      expect(teacherGuide.quickStart).toHaveBeenCalledOnce();
+      press('[data-lesson-map-branch="lesson"]');
       press(task('create'));
       expect(document.activeElement).toBe($(action('lesson')));
       press(action('wizard'));
-      expect(teacherGuide.quickStart).toHaveBeenCalledOnce();
+      expect(teacherGuide.quickStart).toHaveBeenCalledTimes(2);
       press(action('lesson'));
       expect(document.activeElement).toBe($('[data-lesson-map-step="1"] h3'));
       press(task('adapt'));
@@ -665,6 +780,8 @@ describe('teacher shortcuts and the resource title', () => {
     localStorage.setItem('alloflow_lesson_map_teacher_guide', 'show');
     open({ teacherGuide: guide(), [role]: true, isTeacherMode: role !== 'student' });
     expect($(toggle)).toBeNull();
+    expect($('[data-lesson-map-start="teacher"]')).toBeNull();
+    expect($$('[data-lesson-map-start="full"] [data-lesson-map-branch]')).toHaveLength(3);
   });
 
   it('does not enroll existing teachers or change a Full Workspace choice', () => {
@@ -745,6 +862,10 @@ describe('teacher shortcuts and the resource title', () => {
     const blocked = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('blocked'); });
     try {
       open({ teacherGuide: guide() });
+      press(toggle);
+      close();
+      open({ teacherGuide: guide() });
+      expect($(toggle).getAttribute('aria-expanded')).toBe('true');
       press(toggle);
       close();
       open({ teacherGuide: guide() });

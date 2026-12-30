@@ -260,6 +260,9 @@
       var m = narration.model(it);
       var illustration = m && (m.context ? m.picture : m.word);
       if (illustration && artBank.PICTURE_SPECS[illustration]) reading.illustrations[illustration] = artBank.PICTURE_SPECS[illustration];
+      if (!it.pictureChoices && narration.listeningTask(it) && it.choices.every(function (w) { return artBank.PICTURE_SPECS[w]; })) {
+        it.choices.forEach(function (w) { reading.illustrations[w] = artBank.PICTURE_SPECS[w]; });
+      }
     });
     var warmup = steps.reduce(function (map, step) { map[step] = bank.getWarmUpCards(step); return map; }, {});
     return {
@@ -697,6 +700,25 @@
       return /^(?:pl_2a|pl_2b|pl_5a|pl_7b|s1_0[4-8]|s2_0[1-4]|s2_09|s2_10|s3_02|s8_03|s8_06|pa_syl_.+|pa_blend_.+|s2_(?:blend|mid|end)_.+)$/.test(it.id) ||
         (/^recheck_|^extend_/.test(it.id) && /^(?:how many .*beats|blend|join these sounds)/i.test(it.prompt));
     }
+    // Only independent listening activities can hide print. Spelling,
+    // letter selection, reading passages and worked examples need their text.
+    function listeningTask(it) {
+      if (!it || it.step > 2 || !Array.isArray(it.choices)) return '';
+      if (it.pictureChoices) return it.soundTask === 'rhyme' ? 'Which picture rhymes?' :
+        it.soundTask === 'middle' ? 'Which picture has the same middle sound?' : 'Which picture starts with the same sound?';
+      if (it.itemType && it.itemType !== 'mc') return '';
+      if (it.strand !== 'phonological' && !/^short_vowel_[aeiou]$/.test(it.skillCode)) return '';
+      if (it.skillCode === 'rhyme_odd') return 'Which word does not rhyme?';
+      if (/^rhyme/.test(it.skillCode)) return 'Which word rhymes?';
+      if (it.skillCode === 'syllable_count') return 'How many beats do you hear?';
+      if (it.skillCode === 'segment_count') return 'How many sounds do you hear?';
+      if (it.skillCode === 'initial_sound') return 'Which word starts with the same sound?';
+      if (it.skillCode === 'final_sound') return 'What sound comes last?';
+      if (it.skillCode === 'sound_swap_start') return 'Change the first sound. What word do you hear?';
+      if (/^short_vowel_/.test(it.skillCode)) return 'Which word has the same vowel sound?';
+      if (/blend/.test(it.skillCode)) return 'Put the sounds together. Which word do you hear?';
+      return 'Listen to the question and choose an answer.';
+    }
     function shown(it, phase, audio) {
       var check = phase === 'micro_lesson';
       if (!check && phase !== 'guided' && it.guidedPreview) return '';
@@ -722,6 +744,9 @@
       var extra = check ? (lesson.checkAudioWord || (it.source === 'cat_pool' && it.targetWord)) :
         (it.letterKey || it.itemType === 'audio_dictation_spell' || it.source === 'cat_pool' || it.source === 'wordlist_bank') ? it.targetWord : '';
       var result = question(ask);
+      // The choices are read in display order. The original stimulus lists
+      // these same words in another order, which would give two sets of cues.
+      if (!check && it.skillCode === 'rhyme_odd') return result;
       if (check && lesson.checkChange) return result.concat(change(lesson.checkChange));
       if (!check && it.chain) return result.concat(change(it.chain[rung || 0]));
       if (extra && /^[a-z]+$/i.test(extra)) return result.concat([word(extra)]);
@@ -812,7 +837,7 @@
     }
     return { option: option, plan: plan, clips: clips, id: id, bucket: bucket, display: display, printed: printed, soundKeys: soundKeys, soundOption: soundOption,
       evidence: evidence, change: change, correctChange: correctChange, soundClue: soundClue,
-      model: model, soundSequence: soundSequence, hearModel: hearModel, shown: shown,
+      model: model, soundSequence: soundSequence, hearModel: hearModel, shown: shown, listeningTask: listeningTask,
       question: question, label: label, prompt: prompt, hint: hint, lesson: lesson, line: line };
   }
   var narration = readingNarration();
@@ -1146,13 +1171,132 @@
     });
   }
 
+  // Both players keep the original answer buttons and their scoring handlers.
+  // A replay is a separate button, including when the word has no illustration.
+  function listeningView(host, it, opts) {
+    var direction = narration.listeningTask(it);
+    if (!direction) return null;
+    var doc = host.ownerDocument;
+    var title = host.querySelector('h2, h3');
+    var buttons = Array.prototype.slice.call(host.querySelectorAll('[data-pw-choice]'));
+    if (!title || buttons.length !== it.choices.length) return null;
+    // The normal blend prompt omits the sounds. Include them in the optional
+    // transcript so a reader can still model the question without audio.
+    var full = narration.display(it.prompt);
+    var stimulus = host.querySelector('.pw-stim, .pw-stimulus');
+    var anchor = host.querySelector('[data-model-word] strong');
+    var captions = [], labels = [];
+    var tools = doc.createElement('div');
+    tools.className = 'pw-listening-tools';
+    tools.setAttribute('role', 'group');
+    tools.setAttribute('aria-label', 'Listening options');
+    if (opts.playback) tools.appendChild(opts.playback);
+    function action(parent, name, run) {
+      var btn = doc.createElement('button');
+      btn.type = 'button';
+      btn.className = 'pw-btn pw-btn-quiet';
+      btn.textContent = name;
+      btn.addEventListener('click', function () { if (btn.isConnected) run(); });
+      parent.appendChild(btn);
+      return btn;
+    }
+    if (opts.stopHere) action(tools, 'Stop', opts.stop).setAttribute('aria-label', 'Stop audio');
+    var auto = action(tools, '', function () {
+      waitingForTap = false;
+      opts.prefs.auto = !opts.prefs.auto;
+      syncAuto();
+      if (opts.prefs.auto) opts.listen(true);
+      else opts.stop();
+    });
+    auto.setAttribute('data-pw-auto', '');
+    auto.setAttribute('aria-label', 'Auto-play');
+    function syncAuto() {
+      auto.textContent = opts.prefs.auto ? 'Auto-play on' : 'Auto-play off';
+      auto.setAttribute('aria-pressed', String(opts.prefs.auto));
+    }
+    syncAuto();
+    var words = action(tools, '', function () {
+      opts.prefs.words = !showing;
+      display(opts.prefs.words);
+    });
+    words.setAttribute('data-pw-words', '');
+    title.insertAdjacentElement('afterend', tools);
+    // Use pictures only if every option has one. A lone picture can cue the answer.
+    var draw = !it.pictureChoices && it.choices.every(function (v) { return opts.pictures && opts.pictures[v]; });
+    buttons.forEach(function (b, i) {
+      var word = it.choices[i], number = String(i + 1);
+      if (!it.pictureChoices) {
+        var pair = b.parentNode;
+        var count = /^(\d+) (?:beats?|sounds?)$/.exec(word);
+        if (!b.previousElementSibling || !b.previousElementSibling.hasAttribute('data-replay-sound')) {
+          pair = doc.createElement('div');
+          b.parentNode.insertBefore(pair, b);
+          pair.appendChild(b);
+          var replay = action(pair, count || draw ? 'Hear' : 'Hear ' + number, function () { opts.replay(word, b); });
+          replay.classList.add('pw-replay');
+          replay.prepend(opts.speaker());
+          replay.setAttribute('aria-label', 'Hear choice ' + number + ', ' + word);
+          replay.setAttribute('data-replay-choice', String(i));
+        }
+        pair.classList.add('pw-listening-pair');
+        b.textContent = '';
+        b.setAttribute('aria-label', count ? word : 'Choose ' + number + ', ' + word);
+        if (draw) opts.draw(b, word);
+        else {
+          var short = doc.createElement('span');
+          short.textContent = count ? count[1] : 'Choose ' + number;
+          labels.push(short);
+          b.appendChild(short);
+        }
+      }
+      var caption = doc.createElement('span');
+      caption.setAttribute('data-pw-caption', '');
+      caption.textContent = narration.display(word);
+      captions.push(caption);
+      b.appendChild(caption);
+    });
+    var showing;
+    function display(on) {
+      showing = on;
+      title.textContent = on ? full : direction;
+      if (anchor) anchor.hidden = !on;
+      if (stimulus) stimulus.hidden = !on || it.skillCode === 'rhyme_odd' ||
+        full.toLowerCase().indexOf(stimulus.textContent.toLowerCase()) !== -1;
+      words.textContent = on ? 'Hide words' : 'Show words';
+      captions.forEach(function (c) { c.hidden = !on; });
+      labels.forEach(function (c) { c.hidden = on; });
+    }
+    display(opts.prefs.words);
+    // Browsers may require one intentional tap. Keep the first attempt oral
+    // and reveal the text if playback still fails after that tap.
+    var blockedOnce = false, waitingForTap = false;
+    return {
+      reveal: function (blocked) {
+        waitingForTap = blocked === true && !blockedOnce && opts.prefs.auto;
+        if (!waitingForTap) display(true);
+        blockedOnce = true;
+      },
+      // Starting blocked automatic audio is still the first presentation.
+      resumeAuto: function () {
+        var first = waitingForTap;
+        waitingForTap = false;
+        return first;
+      }
+    };
+  }
+
   function illustratedReading(data, controls) {
     var doc = controls.document;
     var stopButton = doc.getElementById('pw-stop');
+    var playback = doc.getElementById('pw-playback');
+    var header = playback.parentNode;
+    function speaker() { return doc.getElementById('pw-speaker').content.firstElementChild.cloneNode(true); }
+    doc.getElementById('pw-listen').prepend(speaker());
     var status = doc.getElementById('pw-audio-status');
     var pauseButton, playing, timer, current, serial = 0;
     var pageAt = controls.pageAt || {};
     var listen = null;
+    var prefs = { auto: true, words: false }, listening, lastRound;
     function add(to, tag, cls, text) {
       var n = doc.createElement(tag);
       if (cls) n.className = cls;
@@ -1213,10 +1357,12 @@
       var id = serial;
       var at = 0;
       stopButton.hidden = false;
-      function unavailable() {
+      function unavailable(blocked) {
         if (id !== serial) return;
         stop();
-        status.textContent = 'Audio is unavailable here. Read along or ask someone to read with you.';
+        if (listening) listening.reveal(blocked === true);
+        status.textContent = blocked === true ? 'Press Listen to start the sound.' :
+          'Audio is unavailable here. Read along or ask someone to read with you.';
       }
       function next() {
         if (id !== serial) return;
@@ -1248,7 +1394,9 @@
             timer = setInterval(follow, 55);
           }
           var started = audio.play();
-          if (started && started.catch) started.catch(function () {
+          if (started && started.catch) started.catch(function (err) {
+            if (audio !== playing || id !== serial) return;
+            if (err && err.name === 'NotAllowedError') { unavailable(true); return; }
             if (!pauseButton || pauseButton.textContent !== 'Resume') failed();
           });
         } catch (_) { fallback(); }
@@ -1315,26 +1463,33 @@
     function showPractice(host, it, phase, heard) {
       var lesson = phase === 'micro_lesson';
       var list = lesson ? it.microLesson.checkChoices : phase === 'guided' ? it.guidedChoices : it.choices;
-      function read(entries, pressed) {
-        heard();
+      function read(entries, pressed, automatic, withChoices) {
+        if (!automatic) heard();
         var targets = soundTargets(host, entries, pressed);
-        play(entries.map(function (part, n) {
+        var tracks = entries.map(function (part, n) {
           var src = data.practiceAudio && data.practiceAudio[narration.id(part)];
-          return { src: src, text: part[0] === 'sounds' ? '' : part[1], node: targets[n] };
-        }));
+          return { src: src, text: part[0] === 'sounds' ? '' : part[1], node: targets[n] || host.querySelector('h2') };
+        });
+        if (withChoices) list.forEach(function (value, i) {
+          var choice = host.querySelector('[data-pw-choice="' + i + '"]');
+          narration.option(value, it, phase).forEach(function (part) {
+            tracks.push({ src: data.practiceAudio[narration.id(part)], text: part[0] === 'sounds' ? '' : part[1], node: choice });
+          });
+        });
+        play(tracks);
       }
       if (phase === 'guided') {
         soundModelPanel(host, it, function (node, word) { art(node, word, false); }, read,
           function (key) { return !!data.practiceAudio['sounds:' + key]; });
       }
-      listen = function () { read(narration.plan(it, lesson ? 'mini' : phase)); };
+      var hearing = narration.listeningTask(it);
+      listen = function (automatic) { read(narration.plan(it, lesson ? 'mini' : phase), null, automatic === true, !!hearing); };
+      if (hearing && phase === 'standard') return;
       var controls = add(host, 'div', 'pw-bar');
-      button(controls, lesson ? 'Hear lesson' : 'Hear question', listen).setAttribute('data-pw-listen', 'prompt');
+      button(controls, lesson ? 'Hear lesson' : hearing ? 'Hear question and choices' : 'Hear question', listen).setAttribute('data-pw-listen', 'prompt');
       if (phase !== 'warmup' && list && list.length) {
         button(controls, 'Hear choices', function () {
-          var clips = [];
-          list.forEach(function (value) { clips = clips.concat(narration.option(value, it, phase)); });
-          read(clips);
+          read([], null, false, true);
         }).setAttribute('data-pw-listen', 'choices');
       }
       if (phase === 'guided') {
@@ -1376,7 +1531,7 @@
         return entries.map(function (part) {
           var group = part[0], key = part[1];
           if (group === 'words') active = references[key];
-          if (group === 'lines') active = key === prompt.textContent ? prompt : hint;
+          if (group === 'lines') active = key === questionText ? prompt : hint;
           // No device voice can substitute for a missing phoneme recording.
           return { src: audio[group][key], text: group === 'sounds' ? '' : key, node: active };
         });
@@ -1404,17 +1559,18 @@
         if (!art(b, word, false)) b.textContent = word;
         var clip = { src: audio.words[word], text: word, node: b };
         var replay = button(pair, 'Hear', function () { heard(); play([clip]); }, 'pw-replay');
-        replay.prepend(doc.getElementById('pw-speaker').content.firstElementChild.cloneNode(true));
+        replay.prepend(speaker());
         replay.setAttribute('data-replay-picture', word);
         replay.setAttribute('aria-label', 'Hear ' + word);
         return clip;
       });
-      listen = function () {
+      var questionText = prompt.textContent;
+      listen = function (automatic) {
         var plan = lesson ? cues.check : guided ? (compare || cues.model) : [];
-        heard();
-        play(partsFor(plan.concat([['lines', prompt.textContent]])).concat(clips));
+        if (automatic !== true) heard();
+        play(partsFor(plan.concat([['lines', questionText]])).concat(clips));
       };
-      button(bar, 'Hear question and pictures', listen, 'pw-primary');
+      if (guided || lesson || !narration.listeningTask(it)) button(bar, 'Hear question and pictures', listen, 'pw-primary');
       if (guided || (lesson && it.phonemeKey)) {
         button(bar, it.phonemeKey ? 'Hear the sound' : 'Hear a rhyme', function () {
           heard();
@@ -1422,10 +1578,31 @@
         }).setAttribute('data-pw-listen', 'phoneme');
       }
     }
+    function beginListening(host, it, br, heard) {
+      if (br.phase !== 'standard' || !narration.listeningTask(it)) return;
+      listening = listeningView(host, it, {
+        prefs: prefs, pictures: data.illustrations, draw: art, stop: controls.stop, listen: listen,
+        playback: playback, speaker: speaker,
+        replay: function (value, b) {
+          heard();
+          play(narration.option(value, it, 'standard').map(function (part) {
+            return { src: data.practiceAudio[narration.id(part)], text: part[0] === 'sounds' ? '' : part[1], node: b };
+          }));
+        }
+      });
+      // Returning from a book or closing a panel must not restart a stopped question.
+      if (br !== lastRound && prefs.auto && !doc.hidden) listen(true);
+      lastRound = br;
+    }
     return {
       stop: stop,
-      reset: function () { listen = null; pauseButton = null; },
-      listen: function () { if (!listen) return false; listen(); return true; },
+      reset: function () {
+        if (listening) header.prepend(playback);
+        listen = null; pauseButton = null; listening = null;
+      },
+      beginListening: beginListening,
+      auto: function () { if (prefs.auto && listen) listen(true); },
+      listen: function () { if (!listen) return false; listen(listening && listening.resumeAuto()); return true; },
       page: showPage,
       practice: showPractice,
       choices: choices,
@@ -1649,6 +1826,7 @@
       storyPanel.toString(),
       bookWord.toString(),
       readingGuide.toString(),
+      listeningView.toString(),
       illustratedReading.toString(),
       'var DATA = JSON.parse(document.getElementById("pw-data").textContent);',
       'var state = {',
@@ -1743,7 +1921,7 @@
       '  if(!it || !br || br!==expected || br.phase!==phase || state.book || state.story || state.warmUp || state.celebration) return;',
       '  answerPractice(it,br,idx);',
       '  focusQuestion();',
-      '  if(br===state.branch && br.phase!==phase && (it.pictureChoices ? DATA.pictureAudio.lines[it.prompt] : DATA.practiceAudio[narration.id(narration.question(it.prompt)[0])])) reader.listen();',
+      '  if(br===state.branch && br.phase!==phase && (it.pictureChoices ? DATA.pictureAudio.lines[it.prompt] : DATA.practiceAudio[narration.id(narration.question(it.prompt)[0])])) reader.auto();',
       '}',
       'function answerPractice(it,br,idx){',
       '  var options = br.phase==="micro_lesson" ? it.microLesson.checkChoices : (br.phase==="guided" ? it.guidedChoices : it.choices);',
@@ -2124,13 +2302,15 @@
       '    reader.choices(stage,it,shown,answer,heard);',
       '  }',
       '  if(br.phase==="standard"){',
+      '      reader.beginListening(stage,it,br,heard);',
       '      var help=el("button","pw-btn",it.pictureChoices?(it.phonemeKey?"Hear the sound (clue)":"Hear a rhyme (clue)"):"Show a clue"); help.type="button"; help.setAttribute("data-pw-help","1");',
       '      help.addEventListener("click",function(){',
       '        if(state.branch!==br || br.phase!=="standard") return;',
       '        br.phase="guided"; br.helpLevel=1; br.stepsSeen=2;',
       '        state.feedback="Use the clue, then try the question. This counts as guided practice."; render();',
       '        var hint=stage.querySelector(".pw-word-model, .pw-cue, .pw-picture-model"); if(hint){ hint.tabIndex=-1; hint.focus(); }',
-      '        if(it.pictureChoices || DATA.practiceAudio[narration.id(narration.question(it.prompt)[0])]) reader.listen();',
+      '        if(it.pictureChoices) reader.listen();',
+      '        else if(DATA.practiceAudio[narration.id(narration.question(it.prompt)[0])]) reader.auto();',
       '      }); stage.appendChild(help);',
       '  }',
       '}',
@@ -2171,6 +2351,7 @@
       '  if(!$("pw-work") || $("pw-work").hidden || (e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))) return;',
       '  if(e.defaultPrevented || e.repeat || e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;',
       '  if(e.key === "Escape" && state.celebration){ state.celebration = null; render(); }',
+      '  else if(e.key === "Escape"){ stopPlayback(); }',
       '  else if(e.key === "r" || e.key === "R" || e.key === "h" || e.key === "H"){ speakNow(); }',
       '  else if(/^[1-4]$/.test(e.key) && state.warmUp && !state.warmUp.done){ var wb = document.querySelector("[data-wu-choice=\\""+(Number(e.key)-1)+"\\"]"); if(wb) wb.click(); }',
       '  else if(/^[1-4]$/.test(e.key) && !state.celebration && !state.warmUp){ var pb = document.querySelector("[data-pw-choice=\\""+(Number(e.key)-1)+"\\"]"); if(pb) pb.click(); }',
@@ -2206,6 +2387,11 @@
       'body.is-hc .pw-stim{background:#111;border:2px solid #ff0}',
       '.pw-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(12rem,100%),1fr));gap:.75rem;margin-top:1rem}',
       '.pw-choice{text-align:left;padding:.85rem 1rem;font-size:1.05rem}',
+      '.pw-listening-tools{display:flex;gap:.4rem;flex-wrap:wrap;margin:.5rem 0}.pw-listening-tools button{padding:.4rem .65rem}.pw-listening-tools button[aria-pressed=true]{background:#ddf5ec;color:#105343;border-color:#257663}',
+      '.pw-listening-tools #pw-playback button{background:#0f625c;color:white;border-color:#0f625c}.pw-listening-pair{display:grid;gap:.35rem;min-width:0}.pw-listening-pair button{padding:.5rem;overflow-wrap:anywhere}.pw-listening-pair .pw-choice{text-align:center}.pw-listening-pair .pw-choice svg{display:block;margin:auto;width:min(100%,6rem);max-height:13vh}',
+      '@media(max-width:36rem){.pw-listening-tools button{font-size:.93em;padding-inline:.42rem}.pw-listening-tools button:only-child{width:100%}}',
+      '.pw-choices:has(.pw-listening-pair){grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:1rem}@media(max-width:36rem){.pw-choices:has(.pw-listening-pair){grid-template-columns:repeat(2,minmax(0,1fr))}}',
+      '.pw-card [hidden]{display:none!important}.pw-picture [data-pw-caption]{display:block}.pw-card .pw-picture-grid .pw-picture span{overflow-wrap:anywhere}',
       '.pw-wrap{overflow-wrap:anywhere}button:disabled{opacity:.65;cursor:default}',
       '.pw-capstone-passage{line-height:1.75;margin:1rem 0}.pw-evidence-sentence{display:block;width:100%;text-align:left;margin:.55rem 0}',
       '.pw-story-panel button{min-height:44px}.pw-story-panel .pw-choices{margin-top:1rem}.pw-story-panel .is-speaking{outline:3px solid #ac640c;background:#ffebae;color:#241502}',
@@ -2224,7 +2410,7 @@
       '.pw-wrap{font-variant-numeric:tabular-nums}.pw-top{gap:.45rem;margin-bottom:.35rem}.pw-top h1{font-size:1.24em;line-height:1.2;margin:0}.pw-top p{margin:.2rem 0 0}',
       '.pw-top button,.pw-top summary{padding:.4rem .7rem;font-size:.96em}.pw-top summary{min-height:44px;cursor:pointer;color:#0f5a55;font-weight:700;text-decoration:underline;text-underline-offset:.24em}',
       '.pw-top details[open]{width:100%}#pw-map{margin-top:.6rem}.pw-wrap p:empty,#pw-alerts:empty{display:none}',
-      '#pw-stop,#pw-listen{min-width:4.3em}#pw-stop:not([hidden])+#pw-listen{display:none}.pw-top>.pw-bar{width:100%;align-items:baseline}',
+      '#pw-playback{display:contents}#pw-stop,#pw-listen{min-width:5.5em}#pw-stop:not([hidden])+#pw-listen{display:none}.pw-top>.pw-bar{width:100%;align-items:baseline}',
       '.pw-replay{display:flex;align-items:center;justify-content:center;gap:.45rem}.pw-replay svg{width:1.2em;height:1.2em}.pw-top button{max-width:100%}',
       '.pw-word-model{display:grid;gap:.65rem;max-width:34rem;margin:.4rem auto .85rem;}',
       '.pw-word-model .pw-context{font-size:1.15em;line-height:1.6;overflow-wrap:anywhere;}',
@@ -2282,8 +2468,8 @@
       '<header class="pw-top">',
       '<div><h1>' + escapeHtml(title) + '</h1><p class="pw-meta"><span id="pw-learner"></span> · Offline practice</p></div>',
       '<div class="pw-bar">',
-      '<button type="button" id="pw-stop" aria-label="Stop reading" hidden>Stop</button>',
-      '<button type="button" id="pw-listen">Listen</button>',
+      '<span id="pw-playback"><button type="button" id="pw-stop" aria-label="Stop reading" hidden>Stop</button>',
+      '<button type="button" id="pw-listen" class="pw-replay">Listen</button></span>',
       '<button type="button" id="pw-book">Mini-book</button>',
       '<button type="button" id="pw-story">Story Check</button>',
       '<button type="button" id="pw-json" class="pw-primary" aria-label="Save work as a JSON results file" disabled>Save work</button>',
@@ -2322,6 +2508,7 @@
     stepMedia: stepMedia,
     buildPayload: buildPayload,
     narration: narration,
+    listeningView: listeningView,
     soundModelPanel: soundModelPanel,
     soundTargets: soundTargets,
     storyPanel: storyPanel,

@@ -61,7 +61,7 @@ describe('Sprint 37: Air-gapped Mode A offline-only build, link pruning, subset 
       log: () => {},
     });
 
-    for (const page of ['index.html', 'packets.html', 'packets-district-setup.html', 'packets-morphology-teach.html', 'packets-quiz-export.html', 'packets-it.html', 'allopedia-k3.html', 'pae-study.html']) {
+    for (const page of ['index.html', 'packets.html', 'packets-district-setup.html', 'packets-morphology-teach.html', 'packets-quiz-export.html', 'packets-it.html', 'allopedia-k3.html', 'pae-study.html', 'pae-library.html']) {
       const builtHtml = fs.readFileSync(path.join(out, page), 'utf8');
       expect(builtHtml).toContain('<meta name="alloflow-offline-only" content="1">');
     }

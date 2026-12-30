@@ -1,9 +1,9 @@
 {
-  "version": "1.0.0",
-  "title": "PAE Learning Lab Adaptive Diagnostic Pre/Post EFL Gain Engine, Maine DOE WIOA TVM Proxy-Hour Catalog & Instructor Cohort Pacing Presets",
-  "disclaimer": "Independent adult-education practice and instructor-verified distance-education tracking for Portland Adult Education learners. Unaffiliated with CASAS, HiSET, USCIS, Northstar Digital Literacy, Maine DOE, or MaineSTARS. Informal diagnostic scores and study plans support instruction only; official WIOA Title II NRS pre/post placement and Measurable Skill Gains (MSG) remain proctored CASAS eTests and MaineSTARS records.",
+  "version": "2.0.0",
+  "title": "Learning Lab practice checks, teacher review and weekly playlists",
+  "disclaimer": "Use these practice questions to choose what to study next. They do not determine a placement level, an official test score or a measurable skill gain.",
   "diagnostic": {
-    "title": "PAE Adaptive 15-Item Diagnostic Pre/Post EFL Check",
+    "title": "Two 15-question practice checks and a study plan",
     "itemsPerForm": 15,
     "itemsPerStrand": 3,
     "strands": [
@@ -522,201 +522,6 @@
         "explanation": "Commenter access allows feedback without accidental overwrites, and a unique 12+ character passphrase paired with 2FA strongly protects personal email accounts."
       }
     ],
-    "eflScale": {
-      "scaleFloor": 180,
-      "scaleCeiling": 255,
-      "pointsPerRawItem": 5,
-      "maxWeightedScore": 75,
-      "weightedFormulaNote": "Unweighted estimate: 180 + (rawScore × 5). Weighted estimate: 180 + sum(casasWeight of correct items), also spanning 180–255.",
-      "msgRule": {
-        "eflAdvanceRequired": true,
-        "scalePointGainThreshold": 5,
-        "operator": "OR",
-        "formula": "postEfl > preEfl || (postScale - preScale) >= 5",
-        "label": "Estimated Learning Lab Measurable Skill Gain (MSG) Indicator",
-        "description": "Learner meets the informal Learning Lab MSG benchmark when Post-Test EFL exceeds Pre-Test EFL OR estimated CASAS scale score increases by at least +5 points. Official WIOA Title II NRS MSG requires proctored CASAS eTests and MaineSTARS reporting."
-      },
-      "eflBands": [
-        {
-          "nrsEfl": 1,
-          "eflLabel": "NRS EFL 1 — Beginning Literacy",
-          "rawMin": 0,
-          "rawMax": 2,
-          "casasRange": "180–194",
-          "hisetReadinessTier": "Foundation Ramp (Pre-Literate / EFL 1)"
-        },
-        {
-          "nrsEfl": 2,
-          "eflLabel": "NRS EFL 2 — Low Beginning",
-          "rawMin": 3,
-          "rawMax": 4,
-          "casasRange": "195–204",
-          "hisetReadinessTier": "Early ABE / ESOL Building"
-        },
-        {
-          "nrsEfl": 3,
-          "eflLabel": "NRS EFL 3 — High Beginning",
-          "rawMin": 5,
-          "rawMax": 6,
-          "casasRange": "205–214",
-          "hisetReadinessTier": "Developing Literacy & Numeracy"
-        },
-        {
-          "nrsEfl": 4,
-          "eflLabel": "NRS EFL 4 — Low Intermediate",
-          "rawMin": 7,
-          "rawMax": 9,
-          "casasRange": "215–229",
-          "hisetReadinessTier": "Pre-HiSET Bridge"
-        },
-        {
-          "nrsEfl": 5,
-          "eflLabel": "NRS EFL 5 — High Intermediate",
-          "rawMin": 10,
-          "rawMax": 12,
-          "casasRange": "230–244",
-          "hisetReadinessTier": "HiSET Core Practice"
-        },
-        {
-          "nrsEfl": 6,
-          "eflLabel": "NRS EFL 6 — Advanced / Adult Secondary",
-          "rawMin": 13,
-          "rawMax": 15,
-          "casasRange": "245–255",
-          "hisetReadinessTier": "HiSET & College-Transitions Ready"
-        }
-      ],
-      "rawScoreTable": [
-        {
-          "rawScore": 0,
-          "estimatedCasasScale": 180,
-          "casasBand": "180–184",
-          "nrsEfl": 1,
-          "eflLabel": "NRS EFL 1 — Beginning Literacy",
-          "hisetReadinessTier": "Foundation Ramp (Pre-Literate / EFL 1)"
-        },
-        {
-          "rawScore": 1,
-          "estimatedCasasScale": 185,
-          "casasBand": "185–189",
-          "nrsEfl": 1,
-          "eflLabel": "NRS EFL 1 — Beginning Literacy",
-          "hisetReadinessTier": "Foundation Ramp (Pre-Literate / EFL 1)"
-        },
-        {
-          "rawScore": 2,
-          "estimatedCasasScale": 190,
-          "casasBand": "190–194",
-          "nrsEfl": 1,
-          "eflLabel": "NRS EFL 1 — Beginning Literacy",
-          "hisetReadinessTier": "Foundation Ramp (EFL 1)"
-        },
-        {
-          "rawScore": 3,
-          "estimatedCasasScale": 195,
-          "casasBand": "195–199",
-          "nrsEfl": 2,
-          "eflLabel": "NRS EFL 2 — Low Beginning",
-          "hisetReadinessTier": "Early ABE / ESOL Building"
-        },
-        {
-          "rawScore": 4,
-          "estimatedCasasScale": 200,
-          "casasBand": "200–204",
-          "nrsEfl": 2,
-          "eflLabel": "NRS EFL 2 — Low Beginning",
-          "hisetReadinessTier": "Early ABE / ESOL Building"
-        },
-        {
-          "rawScore": 5,
-          "estimatedCasasScale": 205,
-          "casasBand": "205–209",
-          "nrsEfl": 3,
-          "eflLabel": "NRS EFL 3 — High Beginning",
-          "hisetReadinessTier": "Developing Literacy & Numeracy"
-        },
-        {
-          "rawScore": 6,
-          "estimatedCasasScale": 210,
-          "casasBand": "210–214",
-          "nrsEfl": 3,
-          "eflLabel": "NRS EFL 3 — High Beginning",
-          "hisetReadinessTier": "Developing Literacy & Numeracy"
-        },
-        {
-          "rawScore": 7,
-          "estimatedCasasScale": 215,
-          "casasBand": "215–219",
-          "nrsEfl": 4,
-          "eflLabel": "NRS EFL 4 — Low Intermediate",
-          "hisetReadinessTier": "Pre-HiSET Bridge"
-        },
-        {
-          "rawScore": 8,
-          "estimatedCasasScale": 220,
-          "casasBand": "220–224",
-          "nrsEfl": 4,
-          "eflLabel": "NRS EFL 4 — Low Intermediate",
-          "hisetReadinessTier": "Pre-HiSET Bridge"
-        },
-        {
-          "rawScore": 9,
-          "estimatedCasasScale": 225,
-          "casasBand": "225–229",
-          "nrsEfl": 4,
-          "eflLabel": "NRS EFL 4 — Low Intermediate",
-          "hisetReadinessTier": "Pre-HiSET Bridge"
-        },
-        {
-          "rawScore": 10,
-          "estimatedCasasScale": 230,
-          "casasBand": "230–234",
-          "nrsEfl": 5,
-          "eflLabel": "NRS EFL 5 — High Intermediate",
-          "hisetReadinessTier": "HiSET Core Practice"
-        },
-        {
-          "rawScore": 11,
-          "estimatedCasasScale": 235,
-          "casasBand": "235–239",
-          "nrsEfl": 5,
-          "eflLabel": "NRS EFL 5 — High Intermediate",
-          "hisetReadinessTier": "HiSET Core Practice"
-        },
-        {
-          "rawScore": 12,
-          "estimatedCasasScale": 240,
-          "casasBand": "240–244",
-          "nrsEfl": 5,
-          "eflLabel": "NRS EFL 5 — High Intermediate",
-          "hisetReadinessTier": "HiSET Near-Ready"
-        },
-        {
-          "rawScore": 13,
-          "estimatedCasasScale": 245,
-          "casasBand": "245–249",
-          "nrsEfl": 6,
-          "eflLabel": "NRS EFL 6 — Advanced / Adult Secondary",
-          "hisetReadinessTier": "HiSET Practice-Exam Ready"
-        },
-        {
-          "rawScore": 14,
-          "estimatedCasasScale": 250,
-          "casasBand": "250–254",
-          "nrsEfl": 6,
-          "eflLabel": "NRS EFL 6 — Advanced / Adult Secondary",
-          "hisetReadinessTier": "HiSET Ready to Schedule Official Exam"
-        },
-        {
-          "rawScore": 15,
-          "estimatedCasasScale": 255,
-          "casasBand": "255+",
-          "nrsEfl": 6,
-          "eflLabel": "NRS EFL 6 — Advanced / Adult Secondary",
-          "hisetReadinessTier": "HiSET & College-Transitions Ready"
-        }
-      ]
-    },
     "studyPlanMap": {
       "esol_reading": {
         "strandId": "esol_reading",
@@ -728,7 +533,7 @@
         "recommendedUnitIds": ["tvm-prelit-phonics", "tvm-esol-l1-l2", "tvm-casas-docs-l2-l3"],
         "recommendedWeeklyHours": 2.5,
         "actionSteps": [
-          "Open ESOL Practice and complete 3 listening-and-reading modules matched to your starting EFL level.",
+          "Open ESOL Practice and try 3 listening and reading lessons that feel useful.",
           "Open CASAS Docs and practice 4 authentic Portland documents (clinic labels, Metro notices, and bills) with slow audio.",
           "Review CASAS Basic Communication and Community Health items on the Dashboard until reaching 80% accuracy."
         ]
@@ -796,20 +601,16 @@
     }
   },
   "tvmCatalog": {
-    "modelName": "Maine DOE WIOA Title II Distance Education — Teacher Verification Model (TVM) & Learner Mastery Model",
-    "defaultMasteryThresholdPct": 80,
-    "complianceNote": "WIOA Title II / NRS Teacher Verification Model (TVM) & Learner Mastery Model reference table. Each PAE Learning Lab unit carries fixed instructor-verified proxy hours awarded when a learner demonstrates >=80% mastery on embedded checks or submits a completed offline artifact (printable scorecard, essay draft, STAR interview sheet, or signed coach packet). Official WIOA Title II NRS pre/post placement and Measurable Skill Gains (MSG) remain proctored CASAS eTests and MaineSTARS entries governed by current Maine DOE Adult Education Distance Education Policy.",
+    "modelName": "Teacher Review Record",
+    "complianceNote": "Review the work with the learner. The checkbox records a discussion in this file. It cannot verify identity, award credit, record attendance or establish a measurable skill gain. Keep the learner’s copy private.",
     "units": [
       {
         "unitId": "tvm-diagnostic-check",
         "title": "PAE Adaptive 15-Item Diagnostic Pre/Post Self-Check & Study Plan",
         "category": "Diagnostic & Pacing",
         "tabTarget": "tab-dashboard",
-        "sectionTarget": "dashboard",
-        "tvmProxyHours": 0.5,
-        "masteryThresholdPct": 80,
-        "verificationEvidence": "Completed 15-item Form A or Form B diagnostic + printed Personalized Study Plan reviewed with coach",
-        "maineStarsCode": "DE-DIAG-CHECK"
+        "sectionTarget": "diagnostic-lab",
+        "verificationEvidence": "Use the two practice forms to choose one skill to practice together."
       },
       {
         "unitId": "tvm-prelit-phonics",
@@ -817,10 +618,7 @@
         "category": "Pre-Literate & ESOL",
         "tabTarget": "tab-esol",
         "sectionTarget": "esol-lab",
-        "tvmProxyHours": 1.5,
-        "masteryThresholdPct": 80,
-        "verificationEvidence": "Completed >=80% on 12 audio-match drills + oral alphabet/sign check with tutor",
-        "maineStarsCode": "DE-ESOL-PRELIT"
+        "verificationEvidence": "Ask the learner to match a sound to a familiar letter or sign."
       },
       {
         "unitId": "tvm-esol-l1-l2",
@@ -828,10 +626,7 @@
         "category": "Pre-Literate & ESOL",
         "tabTarget": "tab-esol",
         "sectionTarget": "esol-lab",
-        "tvmProxyHours": 2.0,
-        "masteryThresholdPct": 80,
-        "verificationEvidence": "Completed 6 Level 1–2 modules at >=80% comprehension + shadowing checklist verified",
-        "maineStarsCode": "DE-ESOL-L1L2"
+        "verificationEvidence": "Listen together and ask the learner to identify a greeting or an appointment time."
       },
       {
         "unitId": "tvm-esol-l3-l5",
@@ -839,10 +634,7 @@
         "category": "Pre-Literate & ESOL",
         "tabTarget": "tab-esol",
         "sectionTarget": "esol-lab",
-        "tvmProxyHours": 2.5,
-        "masteryThresholdPct": 80,
-        "verificationEvidence": "Completed 9 Level 3–5 modules at >=80% comprehension + exported WIOA study log",
-        "maineStarsCode": "DE-ESOL-L3L5"
+        "verificationEvidence": "Ask the learner to explain the main idea of a listening passage in their own words."
       },
       {
         "unitId": "tvm-esol-workforce",
@@ -850,10 +642,7 @@
         "category": "Pre-Literate & ESOL",
         "tabTarget": "tab-esol",
         "sectionTarget": "phrasebook-lab",
-        "tvmProxyHours": 2.0,
-        "masteryThresholdPct": 80,
-        "verificationEvidence": "Completed >=6 Workforce English modules at >=80% + printed bilingual pocket phrase card",
-        "maineStarsCode": "DE-ESOL-WF"
+        "verificationEvidence": "Choose a workplace phrase and practice it in a short exchange."
       },
       {
         "unitId": "tvm-esol-roleplays",
@@ -861,10 +650,7 @@
         "category": "Pre-Literate & ESOL",
         "tabTarget": "tab-esol",
         "sectionTarget": "roleplay-lab",
-        "tvmProxyHours": 1.5,
-        "masteryThresholdPct": 80,
-        "verificationEvidence": "Completed 6 Portland role-play scenarios + >=10 of 12 voice shadowing drills verified by coach",
-        "maineStarsCode": "DE-ESOL-SPEAK"
+        "verificationEvidence": "Try one conversation together. The learner can point to an answer or say it aloud."
       },
       {
         "unitId": "tvm-casas-docs-l2-l3",
@@ -872,10 +658,7 @@
         "category": "CASAS Everyday Docs",
         "tabTarget": "tab-casas",
         "sectionTarget": "casas-docs-lab",
-        "tvmProxyHours": 1.5,
-        "masteryThresholdPct": 80,
-        "verificationEvidence": "Completed EFL 2–3 Portland documents at >=80% accuracy on reading and voicemail listening items",
-        "maineStarsCode": "DE-CASAS-DOC1"
+        "verificationEvidence": "Use an everyday document and ask the learner to find the time or address."
       },
       {
         "unitId": "tvm-casas-docs-l4-l6",
@@ -883,10 +666,7 @@
         "category": "CASAS Everyday Docs",
         "tabTarget": "tab-casas",
         "sectionTarget": "casas-docs-lab",
-        "tvmProxyHours": 2.0,
-        "masteryThresholdPct": 80,
-        "verificationEvidence": "Completed EFL 4–6 workplace and housing documents at >=80% accuracy + coach check",
-        "maineStarsCode": "DE-CASAS-DOC2"
+        "verificationEvidence": "Choose a workplace or housing notice and identify a deadline together."
       },
       {
         "unitId": "tvm-casas-core-bank",
@@ -894,10 +674,7 @@
         "category": "CASAS Everyday Docs",
         "tabTarget": "tab-dashboard",
         "sectionTarget": "dashboard",
-        "tvmProxyHours": 2.0,
-        "masteryThresholdPct": 80,
-        "verificationEvidence": "Completed >=25 items across CASAS domains at >=80% mastery + printed scorecard",
-        "maineStarsCode": "DE-CASAS-BANK"
+        "verificationEvidence": "Ask which detail supports an answer on the practice scorecard."
       },
       {
         "unitId": "tvm-northstar-core",
@@ -905,10 +682,7 @@
         "category": "Northstar Digital Literacy",
         "tabTarget": "tab-diglit",
         "sectionTarget": "diglit-lab",
-        "tvmProxyHours": 1.5,
-        "masteryThresholdPct": 80,
-        "verificationEvidence": "Completed 4 Northstar core computer/OS modules at >=80% mastery + hands-on checklist",
-        "maineStarsCode": "DE-DIGLIT-CORE"
+        "verificationEvidence": "Ask the learner to demonstrate a computer task using a practice file."
       },
       {
         "unitId": "tvm-northstar-office",
@@ -916,10 +690,7 @@
         "category": "Northstar Digital Literacy",
         "tabTarget": "tab-diglit",
         "sectionTarget": "diglit-lab",
-        "tvmProxyHours": 2.0,
-        "masteryThresholdPct": 80,
-        "verificationEvidence": "Completed 5 Northstar email & productivity modules at >=80% mastery + formatted PDF artifact",
-        "maineStarsCode": "DE-DIGLIT-OFF"
+        "verificationEvidence": "Review a sample document or spreadsheet together."
       },
       {
         "unitId": "tvm-northstar-life",
@@ -927,10 +698,7 @@
         "category": "Northstar Digital Literacy",
         "tabTarget": "tab-diglit",
         "sectionTarget": "diglit-lab",
-        "tvmProxyHours": 2.0,
-        "masteryThresholdPct": 80,
-        "verificationEvidence": "Completed 5 Northstar daily-life modules at >=80% mastery + signed coach verification",
-        "maineStarsCode": "DE-DIGLIT-LIFE"
+        "verificationEvidence": "Practice using a sample portal without entering personal information."
       },
       {
         "unitId": "tvm-diglit-sandboxes",
@@ -938,10 +706,7 @@
         "category": "Northstar Digital Literacy",
         "tabTarget": "tab-diglit",
         "sectionTarget": "diglit-sandboxes-lab",
-        "tvmProxyHours": 1.5,
-        "masteryThresholdPct": 80,
-        "verificationEvidence": "Scored >=80% on 8-email phishing inbox, 6-rule mock job portal, and 12-file organizer",
-        "maineStarsCode": "DE-DIGLIT-LAB"
+        "verificationEvidence": "Ask the learner to identify a suspicious message or organize a practice file."
       },
       {
         "unitId": "tvm-hiset-reading",
@@ -949,10 +714,7 @@
         "category": "HiSET Diploma Prep",
         "tabTarget": "tab-hiset",
         "sectionTarget": "hiset-exam-lab",
-        "tvmProxyHours": 1.5,
-        "masteryThresholdPct": 80,
-        "verificationEvidence": "Completed HiSET Reading practice & timed simulated subtest at >=80% + Coach Readiness Report",
-        "maineStarsCode": "DE-HISET-RLA-R"
+        "verificationEvidence": "Ask the learner to point to evidence for a reading answer."
       },
       {
         "unitId": "tvm-hiset-writing",
@@ -960,10 +722,7 @@
         "category": "HiSET Diploma Prep",
         "tabTarget": "tab-hiset",
         "sectionTarget": "hiset-exam-lab",
-        "tvmProxyHours": 1.5,
-        "masteryThresholdPct": 80,
-        "verificationEvidence": "Completed HiSET Writing editing items & timed simulated subtest at >=80% + Coach Report",
-        "maineStarsCode": "DE-HISET-RLA-W"
+        "verificationEvidence": "Discuss one edit and why it makes a sentence clearer."
       },
       {
         "unitId": "tvm-hiset-essays",
@@ -971,10 +730,7 @@
         "category": "HiSET Diploma Prep",
         "tabTarget": "tab-hiset",
         "sectionTarget": "hiset-writing-lab",
-        "tvmProxyHours": 1.5,
-        "masteryThresholdPct": 80,
-        "verificationEvidence": "Submitted printable zero-script 300+ word essay draft meeting >=5 of 6 rubric criteria",
-        "maineStarsCode": "DE-HISET-ESSAY"
+        "verificationEvidence": "Read the draft together and use the rubric to choose a revision."
       },
       {
         "unitId": "tvm-hiset-math",
@@ -982,10 +738,7 @@
         "category": "HiSET Diploma Prep",
         "tabTarget": "tab-hiset",
         "sectionTarget": "hiset-exam-lab",
-        "tvmProxyHours": 2.5,
-        "masteryThresholdPct": 80,
-        "verificationEvidence": "Completed HiSET Math subtest with formula sheet at >=80% + missed-item review packet",
-        "maineStarsCode": "DE-HISET-MATH"
+        "verificationEvidence": "Ask the learner to show the steps of one math problem."
       },
       {
         "unitId": "tvm-hiset-science",
@@ -993,10 +746,7 @@
         "category": "HiSET Diploma Prep",
         "tabTarget": "tab-hiset",
         "sectionTarget": "hiset-exam-lab",
-        "tvmProxyHours": 1.5,
-        "masteryThresholdPct": 80,
-        "verificationEvidence": "Completed HiSET Science practice & timed subtest at >=80% + printable Coach Report",
-        "maineStarsCode": "DE-HISET-SCI"
+        "verificationEvidence": "Discuss what a graph or table tells the reader."
       },
       {
         "unitId": "tvm-hiset-social-studies",
@@ -1004,10 +754,7 @@
         "category": "HiSET Diploma Prep",
         "tabTarget": "tab-hiset",
         "sectionTarget": "hiset-exam-lab",
-        "tvmProxyHours": 1.5,
-        "masteryThresholdPct": 80,
-        "verificationEvidence": "Completed HiSET Social Studies practice & timed subtest at >=80% + printable Coach Report",
-        "maineStarsCode": "DE-HISET-SS"
+        "verificationEvidence": "Use a primary source to explain one response."
       },
       {
         "unitId": "tvm-uscis-civics",
@@ -1015,10 +762,7 @@
         "category": "USCIS Citizenship (IELCE)",
         "tabTarget": "tab-uscis",
         "sectionTarget": "uscis-suite",
-        "tvmProxyHours": 2.0,
-        "masteryThresholdPct": 80,
-        "verificationEvidence": "Completed 20-question oral mock interview at >=80% self-rated/coach-verified accuracy",
-        "maineStarsCode": "DE-ELCIV-CIV"
+        "verificationEvidence": "Try a practice interview and agree on one topic to review."
       },
       {
         "unitId": "tvm-uscis-english-n400",
@@ -1026,10 +770,7 @@
         "category": "USCIS Citizenship (IELCE)",
         "tabTarget": "tab-uscis",
         "sectionTarget": "uscis-suite",
-        "tvmProxyHours": 2.0,
-        "masteryThresholdPct": 80,
-        "verificationEvidence": "Matched >=20 of 24 writing dictation sentences exactly + practiced 24 reading & 18 N-400 terms",
-        "maineStarsCode": "DE-ELCIV-N400"
+        "verificationEvidence": "Practice one reading or writing prompt using fictional details."
       },
       {
         "unitId": "tvm-maine-cna",
@@ -1037,10 +778,7 @@
         "category": "Maine Workforce & College",
         "tabTarget": "tab-career",
         "sectionTarget": "cred-lab",
-        "tvmProxyHours": 2.0,
-        "masteryThresholdPct": 80,
-        "verificationEvidence": "Completed >=40 Maine CNA items across all 5 domains at >=80% + printed scorecard",
-        "maineStarsCode": "DE-IET-CNA"
+        "verificationEvidence": "Review a practice scenario and ask the learner to explain their choice."
       },
       {
         "unitId": "tvm-cna-clinical-math",
@@ -1048,10 +786,7 @@
         "category": "Maine Workforce & College",
         "tabTarget": "tab-career",
         "sectionTarget": "clinical-math-lab",
-        "tvmProxyHours": 1.5,
-        "masteryThresholdPct": 80,
-        "verificationEvidence": "Completed >=15 of 18 clinical & paycheck math drills correctly (>=80%) with coach review",
-        "maineStarsCode": "DE-IET-CMATH"
+        "verificationEvidence": "Review one worked example and check the units together."
       },
       {
         "unitId": "tvm-maine-cdl",
@@ -1059,10 +794,7 @@
         "category": "Maine Workforce & College",
         "tabTarget": "tab-career",
         "sectionTarget": "road-signs-lab",
-        "tvmProxyHours": 1.5,
-        "masteryThresholdPct": 80,
-        "verificationEvidence": "Completed 18-sign quiz and >=25 Driver/CDL-B practice items at >=80% accuracy",
-        "maineStarsCode": "DE-IET-CDL"
+        "verificationEvidence": "Ask the learner to match a road sign with its meaning."
       },
       {
         "unitId": "tvm-accuplacer",
@@ -1070,10 +802,7 @@
         "category": "Maine Workforce & College",
         "tabTarget": "tab-career",
         "sectionTarget": "cred-lab",
-        "tvmProxyHours": 2.0,
-        "masteryThresholdPct": 80,
-        "verificationEvidence": "Completed >=30 Next-Generation ACCUPLACER items across target domains at >=80% accuracy",
-        "maineStarsCode": "DE-COLL-ACCU"
+        "verificationEvidence": "Choose one college practice question and discuss another way to solve it."
       },
       {
         "unitId": "tvm-nmrc-interview",
@@ -1081,90 +810,81 @@
         "category": "Maine Workforce & College",
         "tabTarget": "tab-career",
         "sectionTarget": "nmrc-interview-lab",
-        "tvmProxyHours": 1.5,
-        "masteryThresholdPct": 80,
-        "verificationEvidence": "Completed STAR drafts for >=4 Maine hiring-sector questions + downloaded Printable Prep Sheet",
-        "maineStarsCode": "DE-WF-NMRC"
+        "verificationEvidence": "Review an interview example and ask about the action and result."
       }
     ]
   },
   "cohortPlaylists": [
     {
       "id": "waitlist-esol-beg",
-      "title": "Waitlisted ESOL Beginner (Pre-Literate & EFL 1–2 — 4 hrs/wk)",
+      "title": "Beginning English while you wait",
       "audience": "Waitlisted ESOL learners, emergent/SLIFE readers, and CASAS EFL 1–2 beginners",
-      "weeklyHours": 4,
       "unitIds": [
         "tvm-diagnostic-check",
         "tvm-prelit-phonics",
         "tvm-esol-l1-l2"
       ],
-      "coachNote": "Share code PAE-ESOL1 at orientation. Have learners switch the top-right Language selector to their home language, finish the Pre-Literate Phonics audio ramp first, and export their WIOA CSV on Friday for MaineSTARS TVM sign-off.",
+      "coachNote": "Choose a language and try a listening activity. Use the practice check if it helps. Joining in is optional and does not change your place on the waitlist.",
       "shareCode": "PAE-ESOL1"
     },
     {
       "id": "interm-esol-workplace",
-      "title": "Intermediate ESOL & Portland Workplace (EFL 3–4 — 5 hrs/wk)",
+      "title": "Everyday and workplace English",
       "audience": "CASAS EFL 3–4 ESOL learners building Portland workplace speaking and everyday reading skills",
-      "weeklyHours": 5,
       "unitIds": [
         "tvm-esol-workforce",
         "tvm-esol-roleplays",
         "tvm-casas-docs-l2-l3"
       ],
-      "coachNote": "Share code PAE-ESOL3. Assign 2 Workforce English lessons, 2 Portland Role-Plays with private voice shadowing, and 2 CASAS Everyday Documents per week; verify >=80% mastery during the 10-minute Friday lab check-in.",
+      "coachNote": "Try two workplace lessons, two short role-plays and two everyday documents. Choose one conversation to practice together.",
       "shareCode": "PAE-ESOL3"
     },
     {
       "id": "hiset-math-data-sprint",
-      "title": "HiSET Math & Data Sprint (6 hrs/wk)",
+      "title": "HiSET math and data",
       "audience": "ABE/ASE learners preparing for HiSET Mathematics, CASAS GOALS Math, and practical workplace numeracy",
-      "weeklyHours": 6,
       "unitIds": [
         "tvm-hiset-math",
         "tvm-cna-clinical-math",
         "tvm-casas-docs-l4-l6"
       ],
-      "coachNote": "Share code PAE-MATH6. Pair 18 worked Clinical/Paycheck Math drills with the Timed HiSET Math Simulated Exam (Formula Sheet + Calculator open) and EFL 4–6 paystub/budget documents. Collect the Printable Coach Readiness Report at >=80%.",
+      "coachNote": "Practice with a pay stub or budget. Try a timed math set with the formula sheet, then review missed questions.",
       "shareCode": "PAE-MATH6"
     },
     {
       "id": "hiset-rla-sci-ss-prep",
-      "title": "HiSET Reading, Writing & Science/SS Prep (6 hrs/wk)",
+      "title": "HiSET reading, writing, science and social studies",
       "audience": "ASE diploma candidates preparing for HiSET Reading, Evidence-Based Essay, Science, and Social Studies",
-      "weeklyHours": 6,
       "unitIds": [
         "tvm-hiset-reading",
         "tvm-hiset-essays",
         "tvm-hiset-science",
         "tvm-hiset-social-studies"
       ],
-      "coachNote": "Share code PAE-HISET6. Rotate one timed subtest per session plus one 45-minute paired-passage essay draft per week. Collect the zero-script printable essay draft and Coach Readiness Report to schedule official HiSET testing.",
+      "coachNote": "Alternate timed practice with an essay draft. Choose an example to discuss with a teacher.",
       "shareCode": "PAE-HISET6"
     },
     {
       "id": "uscis-citizenship-6wk",
-      "title": "USCIS Citizenship 6-Week Bootcamp (4 hrs/wk)",
+      "title": "Citizenship practice",
       "audience": "Naturalization candidates (including 65/20 special-consideration learners) preparing for the 4-part USCIS interview",
-      "weeklyHours": 4,
       "unitIds": [
         "tvm-uscis-civics",
         "tvm-uscis-english-n400"
       ],
-      "coachNote": "Share code PAE-USCIS4. Toggle the 65/20 filter when applicable. Have learners run one 20-question oral mock civics round, 4 reading flashcards, 4 exact-match writing dictations, and 3 zero-PII N-400 terms each week.",
+      "coachNote": "Try a civics round, four reading cards, four dictation prompts and three interview terms. Use fictional details.",
       "shareCode": "PAE-USCIS4"
     },
     {
       "id": "maine-workforce-cna-cdl-northstar",
-      "title": "Maine Workforce: CNA / Driver-CDL / Northstar Digital (5 hrs/wk)",
+      "title": "Maine careers, driving and digital skills",
       "audience": "IELCE and Maine career-pathway learners pursuing CNA, Driver/CDL-B, and Northstar Digital certificates",
-      "weeklyHours": 5,
       "unitIds": [
         "tvm-maine-cna",
         "tvm-maine-cdl",
         "tvm-northstar-core"
       ],
-      "coachNote": "Share code PAE-WORK5. Learners pair their target Maine credential bank (CNA Registry or Driver/CDL-B + 18 SVG Road Signs) with Northstar Essential Computer Skills and export one combined WIOA CSV for coach rollup.",
+      "coachNote": "Choose a nursing assistant or driving activity. Try one computer skill and decide what to practice next.",
       "shareCode": "PAE-WORK5"
     }
   ]

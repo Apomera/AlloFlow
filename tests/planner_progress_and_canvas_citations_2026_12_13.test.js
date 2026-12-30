@@ -759,8 +759,10 @@ describe('Canvas / WebSearchProvider inline citation matching regression fix', (
     const lmSrc = readFileSync(resolve(process.cwd(), 'view_lesson_map_source.jsx'), 'utf8');
     expect(lmSrc).toContain('...(typeof plan.standardsInput === \'string\' ? { standards: plan.standardsInput } : {}),');
     expect(lmSrc).toContain('const refinedLocal = (prevDraftPlan && !isFreshStandaloneGoal)');
-    expect(lmSrc).toContain('waitForHashChangeFrom: hasMaterial ? currentSourceHash : null');
-    expect(lmSrc).toContain('const waitingForReplacementSource = Boolean(');
+    // Changes to an unrelated passage no longer signal that this plan is ready.
+    expect(lmSrc).toContain('onSourceResult: outcome => { result = outcome; }');
+    expect(lmSrc).toContain('inputText !== result.text');
+    expect(lmSrc).toContain("result.status === 'review' && (!sameProposal || change.status !== 'replaced')");
 
     const poSrc = readFileSync(resolve(process.cwd(), 'phase_o_misc_handlers_source.jsx'), 'utf8');
     expect(poSrc).toContain("_emitBlueprintProgress('failed', loadingMessage);");
@@ -3377,7 +3379,12 @@ describe('Canvas / WebSearchProvider inline citation matching regression fix', (
     const lmSurface = { current: null };
     const onOpenExport = vi.fn();
     const failGen = vi.fn(async () => { throw new Error('box failed'); });
-    const genSourceOk = vi.fn(async () => true);
+    const writtenPassage = 'The Louvre opened to the public in Paris in 1793 and houses masterpieces like the Mona Lisa.';
+    const genSourceOk = vi.fn(async ({ onSourceResult }) => {
+      renderLm(writtenPassage);
+      onSourceResult({ status: 'published', text: writtenPassage, at: 123 });
+      return true;
+    });
     const renderLm = (inputTextVal) => lmRoot.render(React.createElement(LessonMapMod.LessonMapView, {
       isTeacherMode: true,
       inputText: inputTextVal,
@@ -3399,10 +3406,8 @@ describe('Canvas / WebSearchProvider inline citation matching regression fix', (
     await act(async () => {
       await lmSurface.current.invoke('approveBuild', {});
     });
-    // Simulate new source text landing -> triggers pendingAfterSourceRef queued box (quiz) which fails
-    await act(async () => {
-      renderLm('The Louvre opened to the public in Paris in 1793 and houses masterpieces like the Mona Lisa.');
-    });
+    // Publication of this exact source triggers the queued box (quiz) which fails.
+    expect(genSourceOk).toHaveBeenCalledTimes(1);
     await act(async () => { await new Promise(r => setTimeout(r, 40)); });
     expect(failGen).toHaveBeenCalled();
     expect(onOpenExport).not.toHaveBeenCalled();

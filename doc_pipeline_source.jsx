@@ -71045,6 +71045,8 @@ function projectStudentGuideData(data, mode) {
             .page-break { display: block; page-break-before: right; break-before: right; border: none; color: transparent; margin: 0; padding: 0; }
             .teacher-view { break-before: right; page-break-before: right; }
             .alloflow-cutout-sheet, .alloflow-tl-cuttable, .alloflow-cs-cutout { break-before: right; page-break-before: right; break-after: right; page-break-after: right; }
+            /* A completed sort can leave an empty pool. Only the cutouts need their own sheet. */
+            .alloflow-cs-cutout:not(:has(.alloflow-cs-strip)), .alloflow-tl-cuttable:not(:has(.alloflow-tl-strip)) { break-before: auto; page-break-before: auto; break-after: auto; page-break-after: auto; }
             .alloflow-options-2col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 16px; }
             .alloflow-cspace-header, .alloflow-palace-header, .alloflow-bridge-box { background: #ffffff !important; color: #111827 !important; border: 1.5px solid #475569 !important; box-shadow: none !important; }
             .page-break:after { content: ""; }
@@ -76703,9 +76705,11 @@ function projectStudentGuideData(data, mode) {
                     sections.forEach(function(ctrl) {
                         if (ctrl.__alloRuntimeBound === '1') return;
                         ctrl.__alloRuntimeBound = '1';
-                        var sectionId = ctrl.getAttribute('data-cs-section');
-                        var stripsContainer = document.querySelector('.alloflow-cs-strips[data-cs-section="' + sectionId + '"]');
-                        var categoriesContainer = document.querySelector('.alloflow-cs-categories[data-cs-section="' + sectionId + '"]');
+                        // The student and teacher copies share a resource ID. Bind within this
+                        // copy so restoring or resetting one cannot move cards out of the other.
+                        var section = ctrl.closest('.section') || ctrl.parentElement;
+                        var stripsContainer = section.querySelector('.alloflow-cs-strips');
+                        var categoriesContainer = section.querySelector('.alloflow-cs-categories');
                         var checkBtn = ctrl.querySelector('.alloflow-cs-check-btn');
                         var resetBtn = ctrl.querySelector('.alloflow-cs-reset-btn');
                         var resultsEl = ctrl.querySelector('.alloflow-cs-results');
@@ -76735,10 +76739,7 @@ function projectStudentGuideData(data, mode) {
                         };
                         // Wire each strip
                         var allStrips = function() {
-                            return Array.prototype.slice.call(document.querySelectorAll(
-                                '.alloflow-cs-strips[data-cs-section="' + sectionId + '"] .alloflow-cs-strip, ' +
-                                '.alloflow-cs-categories[data-cs-section="' + sectionId + '"] .alloflow-cs-strip'
-                            ));
+                            return Array.prototype.slice.call(section.querySelectorAll('.alloflow-cs-strip'));
                         };
                         var setResponse = function(s, categoryId, emit) {
                             var response = s && s.querySelector('.alloflow-cs-response');
@@ -76749,7 +76750,8 @@ function projectStudentGuideData(data, mode) {
                         var restorePlacements = function() {
                             allStrips().forEach(function(s) {
                                 var response = s.querySelector('.alloflow-cs-response');
-                                var categoryId = response && response.value;
+                                if (!response) return; // Teacher cards have no saved learner response.
+                                var categoryId = response.value;
                                 var target = categoryId ? categoriesContainer.querySelector('[data-dropzone-for="' + categoryId + '"]') : null;
                                 if (target) {
                                     target.appendChild(s);
@@ -76782,7 +76784,7 @@ function projectStudentGuideData(data, mode) {
                                 if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); }
                             });
                         };
-                        stripsContainer.querySelectorAll('.alloflow-cs-strip').forEach(wireStrip);
+                        allStrips().forEach(wireStrip);
                         var placeInto = function(z) {
                             var target = z.querySelector('.alloflow-cs-dropzone-target');
                             if (!selectedStrip || !target) return;
@@ -76912,8 +76914,8 @@ function projectStudentGuideData(data, mode) {
                     sections.forEach(function(ctrl) {
                         if (ctrl.__alloRuntimeBound === '1') return;
                         ctrl.__alloRuntimeBound = '1';
-                        var sectionId = ctrl.getAttribute('data-tl-section');
-                        var container = document.querySelector('.alloflow-tl-strips[data-tl-section="' + sectionId + '"]');
+                        var section = ctrl.closest('.section') || ctrl.parentElement;
+                        var container = section.querySelector('.alloflow-tl-strips');
                         if (!container) return;
                         var shuffleBtn = ctrl.querySelector('.alloflow-tl-shuffle-btn');
                         var checkBtn = ctrl.querySelector('.alloflow-tl-check-btn');

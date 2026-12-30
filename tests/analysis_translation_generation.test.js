@@ -44,6 +44,150 @@ function fixture(result = report(), overrides = {}) {
   return { deps, callGemini, calculateReadability };
 }
 
+describe('reading fit in the original source report', () => {
+  const rating = () => ({
+    vocabulary: { score: 0, reason: 'Orbit is defined by the motion described.' },
+    sentenceStructure: { score: '+2', reason: 'A time phrase follows the verb and object.' },
+    conceptDensity: { score: -1, reason: 'The passage connects one orbit with a year.' },
+  });
+  const analyze = (f, options = {}) => dispatcher.handleGenerate('analysis', null, false, null, { rethrowErrors: true, ...options }, true, f.deps);
+  const teacher = { isTeacherMode: true, checkAccuracyWithSearch: false, leveledTextLanguage: 'English' };
+
+  it('requests distinct evidence in the existing call and binds the result to the actual grade and original text', async () => {
+    const f = fixture({ ...report(), readingRubric: { ...rating(), confirmedLevel: '12th Grade', targetGradeLevel: '11th Grade', contentFingerprint: 'forged' } }, teacher);
+    const item = await analyze(f);
+    expect(f.callGemini).toHaveBeenCalledTimes(1);
+    const prompt = f.callGemini.mock.calls[0][0];
+    expect(prompt).toContain('Reading fit for 8th Grade');
+    expect(prompt).toContain('0 (exact match)');
+    expect(prompt).toContain('Do not repeat the overall reading-level explanation');
+    for (const name of ['readingRubric', 'vocabulary', 'sentenceStructure', 'conceptDensity']) expect(prompt).toContain('"' + name + '"');
+    expect(item.levelCheck).toEqual({
+      origin: 'source-analysis', contentFingerprint: window.AlloModules.InstructionalContext.fingerprintText(source),
+      targetGradeLevel: '8th Grade', checkedChars: source.length, totalChars: source.length,
+      rubric: { ...rating(), sentenceStructure: { ...rating().sentenceStructure, score: 2 } }
+    });
+    expect(item.data.originalText).toBe(source);
+    expect(item.data.readingLevel).toEqual(report().readingLevel);
+    expect(item.data).not.toHaveProperty('readingRubric');
+    expect(item.data.analysisTargets.grade).toBe('8th Grade');
+    expect(f.deps.setGeneratedContent.mock.calls.at(-1)[0].levelCheck).toEqual(item.levelCheck);
+  });
+
+  it('replaces the previous scores with the rechecked version, and drops them from an incomplete checkpoint', async () => {
+    const shell=readFileSync(resolve('AlloFlowANTI.txt'),'utf8');
+    const start=indexOfOrThrow(shell,'  const recheckSourceAnalysis = async');
+    const end=indexOfOrThrow(shell,'  const handleRestoreView = ',{from:start});
+    const sourceReport={id:'r',type:'analysis',data:{originalText:source,analysisTargets:{grade:'8th Grade',dok:'Level 2'}},levelCheck:{rubric:{older:true}}};
+    let current=sourceReport;
+    const fresh=await analyze(fixture({...report(), readingRubric:rating()}, {...teacher,returnAnalysisDraft:true}));
+    const generate=vi.fn(async (...args)=>{
+      args.at(-1).onAnalysisSectionChecked({...sourceReport.data,analysisIncomplete:true});
+      expect(current.levelCheck).toBeUndefined();
+      return fresh;
+    });
+    const replace=(_id,update)=>{current=update(current);return current;};
+    const recheck=new Function('handleGenerate','onUpdateResource','isTeacherMode','isProcessing','_resourceMutationStateRef','gradeLevel','dokLevel',
+      shell.slice(start,end)+'\nreturn recheckSourceAnalysis;')(generate,replace,true,false,{current:{isTeacherMode:true}},'2nd Grade','Level 1');
+    await recheck(sourceReport,{replace:true});
+    expect(generate).toHaveBeenCalledTimes(1);
+    expect(current.levelCheck).toEqual(fresh.levelCheck);
+    expect(current.levelCheck.targetGradeLevel).toBe('8th Grade');
+    expect(current.data.originalText).toBe(source);
+    expect(sourceReport.levelCheck.rubric).toEqual({older:true});
+  });
+
+  it('keeps partial feedback, rejects bad scores and never invents an on-target rating', async () => {
+    const f = fixture({ ...report(), readingRubric: {
+      vocabulary: { score: '', reason: ' An uncommon word. ' }, sentenceStructure: { score: 7, reason: 'Two clauses.' },
+      conceptDensity: { score: false, reason: { value: 'Not a string.' } },
+    } }, teacher);
+    const item = await analyze(f);
+    expect(item.levelCheck.rubric).toEqual({vocabulary:{score:null, reason:'An uncommon word.'}, sentenceStructure:{score:null, reason:'Two clauses.'}});
+    expect(f.callGemini).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps an otherwise complete legacy response usable without a repair request', async () => {
+    const f = fixture(report(), teacher);
+    const item = await analyze(f);
+    expect(item.levelCheck).toBeUndefined();
+    expect(item.data.readingLevel).toEqual(report().readingLevel);
+    expect(f.callGemini).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([{skipAutoLevelCheck:true},{grade:'No fixed grade'}])('leaves the breakdown out when unavailable or disabled (%j)', async options => {
+    // An invalid per-call grade alone falls back to the teacher's saved grade.
+    const f=fixture({ ...report(), readingRubric: rating() },{...teacher,gradeLevel:options.grade || '8th Grade'});
+    const item=await analyze(f, options);
+    expect(item.levelCheck).toBeUndefined();
+    expect(f.callGemini.mock.calls[0][0]).not.toContain('readingRubric');
+  });
+
+  it('uses the same recognized fallback grade as the rest of the report', async () => {
+    const f=fixture({ ...report(), readingRubric: rating() },teacher);
+    const item=await analyze(f,{grade:'No fixed grade'});
+    expect(item.levelCheck.targetGradeLevel).toBe('8th Grade');
+    expect(item.levelCheck.targetGradeLevel).toBe(item.data.analysisTargets.grade);
+    expect(f.callGemini.mock.calls[0][0]).toContain('Reading fit for 8th Grade');
+  });
+
+  it('respects the saved preference without changing an existing report', async () => {
+    const old=localStorage.getItem('alloflow_auto_level_check');
+    try {
+      localStorage.setItem('alloflow_auto_level_check','off');
+      const f=fixture({...report(),readingRubric:rating()},teacher);
+      const item=await analyze(f);
+      expect(item.levelCheck).toBeUndefined();
+      expect(f.callGemini.mock.calls[0][0]).not.toContain('readingRubric');
+    } finally {
+      if (old === null) localStorage.removeItem('alloflow_auto_level_check');
+      else localStorage.setItem('alloflow_auto_level_check',old);
+    }
+  });
+
+  it('keeps the extra teacher reporting out of student generation', async () => {
+    const f = fixture({ ...report(), readingRubric: rating() }, { ...teacher, isTeacherMode: false });
+    const item = await analyze(f);
+    expect(f.callGemini.mock.calls[0][0]).not.toContain('readingRubric');
+    expect(item.levelCheck).toBeUndefined();
+  });
+
+  it('does not rate a passage with additional teacher-only material', async () => {
+    const prior = window.AlloModules.StudentSources;
+    try {
+      const visible = 'Earth orbits the Sun.';
+      window.AlloModules.StudentSources = { forText: () => null, publicText: () => visible };
+      const f = fixture({ ...report(), readingRubric: rating() }, teacher);
+      const item = await analyze(f);
+      expect(f.callGemini.mock.calls[0][0]).not.toContain('readingRubric');
+      expect(item.data.originalText).toBe(visible);
+      expect(item.levelCheck).toBeUndefined();
+    } finally {
+      if (prior === undefined) delete window.AlloModules.StudentSources;
+      else window.AlloModules.StudentSources = prior;
+    }
+  });
+
+  it('retains each section on a complete local review and never supplies a combined score', async () => {
+    const prior = window.__alloActiveAIBackend;
+    try {
+      window.__alloActiveAIBackend = {backend:'ollama'};
+      const text = ('First the Earth moves. Then we can compare its position.\n\n').repeat(480);
+      const f = fixture({ ...report(), readingRubric: rating() }, { ...teacher, inputText:text, returnAnalysisDraft:true });
+      const item = await analyze(f);
+      const parts = item.data.analysisCoverage.sections;
+      expect(parts.length).toBeGreaterThan(1);
+      expect(item.levelCheck.sectionRubrics.map(r=>r.section)).toEqual(parts.map((_,i)=>i+1));
+      expect(item.levelCheck.sectionRubrics[0].rubric.vocabulary.score).toBe(0);
+      expect(item.levelCheck.rubric).toBeUndefined();
+      expect(f.callGemini).toHaveBeenCalledTimes(parts.length);
+    } finally {
+      if (prior === undefined) delete window.__alloActiveAIBackend;
+      else window.__alloActiveAIBackend=prior;
+    }
+  });
+});
+
 describe('source-bound multilingual analysis generation', () => {
   it('writes the findings in the app language (not the output language) and keeps translations out of the check call', async () => {
     const f = fixture(report(), { appLanguage: 'French', currentUiLanguage: 'French' });

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import fs from 'node:fs';
 import { sliceBetween } from './helpers/anchored_slice.js';
 
@@ -25,10 +25,41 @@ describe('Document Builder dialog accessibility', () => {
     try { expect(targets(box).map((el) => el.id)).toEqual(['a', 'frame', 't']); }
     finally { Element.prototype.getClientRects = rects; box.remove(); }
     expect(source).toContain('const getFocusable = () => _builderKeyboardTargets(dialog);');
-    const onKey = sliceBetween(source, 'const getFocusable = () => _builderKeyboardTargets(dialog);', "if (event.key !== 'Tab') return;", { file: 'view_export_preview_source.jsx', label: 'focus trap key handler' });
-    expect(onKey).toContain("if (event.key === 'Escape') {\n        event.preventDefault();");
-    expect(onKey).toContain('} else setShowExportPreview(false);');
     expect(source).toContain("if (event.key !== 'Tab') return");
+  });
+
+  it('leaves Escape to native selects and reading settings before dismissing settings or the builder', () => {
+    const body = sliceBetween(source, 'const getFocusable = () => _builderKeyboardTargets(dialog);',
+      "dialog.addEventListener('keydown', onKeyDown);", { file: 'view_export_preview_source.jsx', label: 'focus trap key handler' });
+    const dialog = document.createElement('div');
+    dialog.innerHTML = '<div id="builder-tool-tray" hidden></div>';
+    const closeSettings = vi.fn(), setShowExportPreview = vi.fn();
+    const onKeyDown = new Function('dialog', '_builderKeyboardTargets', 'closeBuilderSettings', 'setShowExportPreview',
+      body + '\nreturn onKeyDown;')(dialog, () => [], closeSettings, setShowExportPreview);
+    const escape = (selectOpen = false) => {
+      const event = {
+        key: 'Escape', target: { matches: selector => selectOpen && selector === 'select:open' },
+        preventDefault: vi.fn(), stopPropagation: vi.fn(),
+      };
+      onKeyDown(event);
+      return event;
+    };
+    dialog.dataset.builderSettingsOpen = 'true';
+    expect(escape(true).preventDefault).not.toHaveBeenCalled();
+    const reading = document.createElement('div');
+    reading.setAttribute('data-allo-reading-settings', '');
+    document.body.append(reading);
+    try { expect(escape().preventDefault).not.toHaveBeenCalled(); }
+    finally { reading.remove(); }
+    expect(closeSettings).not.toHaveBeenCalled();
+    const first = escape();
+    expect(first.preventDefault).toHaveBeenCalledOnce();
+    expect(first.stopPropagation).toHaveBeenCalledOnce();
+    expect(closeSettings).toHaveBeenCalledOnce();
+    expect(setShowExportPreview).not.toHaveBeenCalled();
+    dialog.dataset.builderSettingsOpen = 'false';
+    expect(escape().preventDefault).toHaveBeenCalledOnce();
+    expect(setShowExportPreview).toHaveBeenCalledWith(false);
   });
 
   it('uses an independent named and described image dialog', () => {

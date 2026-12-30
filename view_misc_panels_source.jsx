@@ -3395,6 +3395,173 @@ function SourceResearchReviewPanel({ topic, includeWeb, includeDocuments, docume
   </section>;
 }
 
+// A visual comparison is never the source of the saved value. Keep the
+// original strings (including spaces, paragraphs and right-to-left text).
+function changeTextParts(before, after) {
+  const plain = (oldType, newType) => ({ full: [[{ text: before, type: oldType }], [{ text: after, type: newType }]] });
+  if (before === after) return plain('same', 'same');
+  const diff = typeof window !== 'undefined' && window.AlloModules?.PureHelpers?.diffWords;
+  if (!before || !after || typeof diff !== 'function' || before.length + after.length > 120000) return plain('del', 'add');
+  let runs;
+  try { runs = diff(before, after, {}); } catch (_) { return plain('del', 'add'); }
+  if (!Array.isArray(runs) || !runs.length || runs.length > 12000 ||
+      runs.some(token => !token || !['same', 'del', 'add'].includes(token.type) ||
+        typeof token.value !== 'string' || !token.value)) return plain('del', 'add');
+  // Match only non-whitespace runs. Tokens supplied by the helper contain
+  // no whitespace, so reconstruct highlights from slices of each original.
+  const matches = [[], []];
+  const sides = [before, after].map((raw, side) => {
+    const tokens = runs.filter(token => token.type !== (side ? 'del' : 'add'));
+    const parts = [];
+    let cursor = 0;
+    for (const token of tokens) {
+      const start = token.value ? raw.indexOf(token.value, cursor) : -1;
+      if (start < cursor || raw.slice(cursor, start).trim()) return null;
+      const end = start + token.value.length;
+      if (token.type === 'same') matches[side].push({ start, end });
+      const last = parts[parts.length - 1];
+      if (last && last.type === token.type) last.text += raw.slice(cursor, end);
+      else {
+        if (start > cursor) parts.push({ type: 'same', text: raw.slice(cursor, start) });
+        parts.push({ type: token.type, text: raw.slice(start, end) });
+      }
+      cursor = end;
+    }
+    if (raw.slice(cursor).trim()) return null;
+    if (cursor < raw.length) parts.push({ type: 'same', text: raw.slice(cursor) });
+    return parts;
+  });
+  if (!sides.every(Boolean)) return plain('del', 'add');
+  return { full: sides, excerpts: changeExcerpts([before, after], matches, sides) };
+}
+
+// Pair excerpts around the same edits on both sides, including insertions
+// with no deleted words and deletions with no replacements. Only skip spans
+// verified identical in the original strings, including their whitespace.
+function changeExcerpts(texts, matches, sides) {
+  const [old, next] = matches;
+  if (Math.max(...texts.map(text => text.length)) < 320 || !old.length) return null;
+  const cuts = [];
+  for (let first = 0; first < old.length;) {
+    let last = first;
+    while (last + 1 < old.length &&
+      texts[0].slice(old[last].end, old[last + 1].start) ===
+      texts[1].slice(next[last].end, next[last + 1].start)) last++;
+    const prefix = !first && texts[0].slice(0, old[first].start) === texts[1].slice(0, next[first].start);
+    const suffix = last === old.length - 1 && texts[0].slice(old[last].end) === texts[1].slice(next[last].end);
+    const left = prefix ? first : first + 9;
+    const right = suffix ? last : last - 9;
+    if (right > left && old[right].end - old[left].start >= 100) {
+      cuts.push(matches.map((words, side) => [
+        prefix ? 0 : words[left].start, suffix ? texts[side].length : words[right].end
+      ]));
+    }
+    first = last + 1;
+  }
+  if (!cuts.length) return null;
+
+  // Slice the already highlighted runs in order. Never diff excerpts again:
+  // repeated words might align differently without the rest of the passage.
+  const position = [0, 0], offset = [0, 0], pairs = [];
+  let start = [0, 0];
+  for (let i = 0; i <= cuts.length; i++) {
+    const end = texts.map((text, side) => i < cuts.length ? cuts[i][side][0] : text.length);
+    if (end.some((value, side) => value > start[side])) {
+      pairs.push(sides.map((tokens, side) => {
+        const excerpt = [];
+        if (start[side]) excerpt.push({ type: 'same', text: '…' });
+        while (position[side] < tokens.length && offset[side] < end[side]) {
+          const token = tokens[position[side]], from = offset[side], to = from + token.text.length;
+          if (to > start[side]) excerpt.push({
+            type: token.type, text: token.text.slice(Math.max(0, start[side] - from), end[side] - from)
+          });
+          if (to > end[side]) break;
+          offset[side] = to;
+          position[side]++;
+        }
+        if (end[side] < texts[side].length) excerpt.push({ type: 'same', text: '…' });
+        return excerpt;
+      }));
+    }
+    if (i < cuts.length) start = cuts[i].map(cut => cut[1]);
+  }
+  return pairs.length ? pairs : null;
+}
+
+function TextChangeRow({ row, beforeLabel, afterLabel, empty, spacing, t }) {
+  const before = String(row.before ?? '');
+  const after = String(row.after ?? '');
+  const { full, excerpts } = React.useMemo(() => changeTextParts(before, after), [before, after]);
+  const [expanded, setExpanded] = React.useState(false);
+  const pairs = excerpts && !expanded ? excerpts : [full];
+  // For a wholesale rewrite there may be no common text to shorten.
+  // Let a reader bypass the first long panel when the two columns stack.
+  const canJump = before.length >= 320 && after.length > 0 && (!excerpts || expanded);
+  const jump = event => {
+    const button = event.currentTarget;
+    const target = button.closest('[data-change-pair]')?.querySelector('[data-change-side="' + button.dataset.changeJump + '"]');
+    if (target) {
+      target.focus({ preventScroll: true });
+      target.scrollIntoView?.({ block: 'start', inline: 'nearest' });
+    }
+  };
+  const spaceOnly = before !== after && before.trim().replace(/\s+/g, ' ') === after.trim().replace(/\s+/g, ' ');
+  return (
+    <div data-text-change-row={row.id} className="min-w-0 space-y-1">
+      {row.label && <div className="text-xs font-bold">{row.label}</div>}
+      {spaceOnly && <div className="text-xs">{spacing}</div>}
+      {excerpts && <div className="flex flex-wrap items-center justify-between gap-1">
+        {!expanded && <span className="text-xs">{_mpCopy(t, 'change_review.excerpts', 'Unchanged text shortened')}</span>}
+        <button type="button" data-change-expand="" aria-expanded={expanded}
+          className="min-h-[44px] rounded-lg px-2 text-sm font-bold underline"
+          onClick={() => setExpanded(value => !value)}>
+          {expanded ? _mpCopy(t, 'change_review.show_edits', 'Show excerpts') : _mpCopy(t, 'change_review.show_full', 'Show full text')}
+        </button>
+      </div>}
+      {canJump && <style>{'@container allo-changes (min-width: 30.5rem) { [data-change-jump] { display: none !important; } }'}</style>}
+      {pairs.map((parts, pair) => (
+        <div key={pair} data-change-pair="" style={{ container: canJump ? 'allo-changes / inline-size' : undefined, display: 'grid', gap: '.5rem', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,15rem),1fr))' }}>
+          {parts.map((tokens, side) => (
+            <div key={side} data-change-side={side ? 'after' : 'before'}
+              tabIndex={canJump ? -1 : undefined} style={canJump ? { scrollMarginBlockStart: '1rem' } : undefined}
+              className="min-w-0 rounded-lg border border-slate-300 p-2">
+              <div className="mb-1 flex flex-wrap items-center gap-1 text-xs font-bold">
+                <span aria-hidden="true">{side ? '+' : '−'}</span>{side ? afterLabel : beforeLabel}
+                {canJump && <button type="button" data-change-jump={side ? 'before' : 'after'} onClick={jump}
+                  className="min-h-[44px] rounded-lg px-2 text-sm underline" style={{ marginInlineStart: 'auto' }}>
+                  {side ? _mpCopy(t, 'change_review.jump_before', 'See original text') : _mpCopy(t, 'change_review.jump_after', 'See proposed text')}
+                </button>}
+              </div>
+              <div dir="auto" data-change-text="" className="text-sm font-normal leading-relaxed" style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', textAlign: 'start' }}>
+                {!(side ? after : before) ? <em>{empty}</em> : tokens.map((token, index) =>
+                  token.type === 'add' ? <ins key={index} className="rounded-sm bg-emerald-100 text-emerald-950">{token.text}</ins>
+                  : token.type === 'del' ? <del key={index} className="rounded-sm bg-rose-100 text-rose-950">{token.text}</del>
+                  : token.text)}
+              </div>
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function TextChangeReview({ t, rows }) {
+  const changed = (rows || []).filter(row => row && String(row.before ?? '') !== String(row.after ?? ''));
+  return (
+    <div data-text-change-review="" className="min-w-0 space-y-3">
+      {changed.length ? changed.map((row, index) =>
+        <TextChangeRow key={row.id ?? index} row={row} t={t}
+          beforeLabel={_mpCopy(t, 'chat_guide.revision_before', 'Before')}
+          afterLabel={_mpCopy(t, 'chat_guide.revision_after', 'After')}
+          empty={_mpCopy(t, 'change_review.no_text', 'No text')}
+          spacing={_mpCopy(t, 'change_review.spacing', 'Only spacing or line breaks changed.')} />)
+        : <p className="text-sm">{_mpCopy(t, 'change_review.no_changes', 'The text is unchanged.')}</p>}
+    </div>
+  );
+}
+TextChangeReview.Dialog = SourceResearchDialog;
+
 function SourceGenPanel(props) { if (props && typeof props.t === 'function') _alloS2PropT = props.t; 
   React.useEffect(() => { _ensureMiscPanelsA11yCss(); }, []);
   const {
@@ -3448,6 +3615,9 @@ function SourceGenPanel(props) { if (props && typeof props.t === 'function') _al
   React.useEffect(() => { setReviewTranscripts(cache => cache?.topic === sourceTopic.trim() ? cache : null); }, [sourceTopic]);
   const [settingsOpen, setSettingsOpen] = React.useState(false);
   const [reviewOpen, setReviewOpen] = React.useState(false);
+  React.useEffect(() => {
+    if (props.sourceReplacement?.status === 'review') setReviewOpen(false);
+  }, [props.sourceReplacement]);
   const [draftConfig, setDraftConfig] = React.useState(null);
   const [draftUrls, setDraftUrls] = React.useState('');
   const [settingsError, setSettingsError] = React.useState('');
@@ -3500,7 +3670,7 @@ function SourceGenPanel(props) { if (props && typeof props.t === 'function') _al
   const canGenerateSource = (!!sourceTopic.trim() || targetStandards.length > 0)
     && !ownSourceControlsBusy && (!researchDocuments || researchConfig.mode !== 'sources' || researchConfig.urls.length > 0 || reviewPacket?.topic === sourceTopic.trim() && reviewPacket.items?.some(item => item.included && item.kind !== 'document') || (ownSourceCount > 0 && !ownSourceLoading && !ownSourceReadError));
   const submitSource = async (confirmed) => {
-    if (!aiTextAvailable) return;
+    if (!aiTextAvailable || props.sourceReplacement?.status === 'review') return;
     if (reviewBeforeWriting) { setReviewOpen(true); return; }
     if (!canGenerateSource) return;
     if (existingSourceWords > 0 && !props.reviewNewDraft && confirmed !== true) { setConfirmReplace(true); return; }
@@ -3661,15 +3831,19 @@ function SourceGenPanel(props) { if (props && typeof props.t === 'function') _al
     setPendingRemoveId(null);
     setOwnSourceImportMsg('');
     setOwnSourceImportFailures([]);
-    // own_sources_module and Lumen load in the background after boot. Opening
-    // this panel before they arrived counted "0 documents" once, which hid the
-    // toggle and the manage list until the panel was reopened. Keep checking.
+    // OwnSources can stay parked for the entire session when the writer is
+    // the first tool opened. Ask once per opening or user-requested retry.
+    // A late library still needs the existing wait for both Lumen modules.
+    if (typeof window !== 'undefined' && !window.AlloOwnSources) {
+      try { window.__alloPromoteModule?.('OwnSources'); } catch (_) {}
+    }
     const refresh = async () => {
       if (cancelled || revision !== ownSourceRevision.current) return;
       const OS = (typeof window !== 'undefined' && window.AlloOwnSources) || null;
+      const failed = !OS && typeof window !== 'undefined' && window.__alloModuleRegistry?.OwnSources?.status === 'failed';
       const ready = !!(OS && (typeof OS.readLibrary === 'function' || typeof OS.listSources === 'function')
         && (typeof OS.available !== 'function' || OS.available()));
-      if (!ready && Date.now() - startedAt < 30000) {
+      if (!ready && !failed && Date.now() - startedAt < 30000) {
         if (OS && typeof OS.ensureLumen === 'function') Promise.resolve(OS.ensureLumen(1)).catch(() => {});
         timer = setTimeout(refresh, 1000);
         return;
@@ -3727,8 +3901,12 @@ function SourceGenPanel(props) { if (props && typeof props.t === 'function') _al
     const values = { source: gradeName(sourceGradeMismatch.sourceGrade), other: gradeName(sourceGradeMismatch.instructionalGrade) };
     return String(sourceText(key, fallback, values)).replace(/\{(source|other)\}/g, (_, name) => values[name]);
   };
-  return (
-                  <div data-source-writer data-misc-panel="true" className="p-4 bg-violet-50/60 border-b border-violet-200 animate-in motion-reduce:animate-none slide-in-from-top-2 space-y-3">
+  // Lesson Map and the sidebar share one writer. The compact layout supplies
+  // the topic, length and grade controls, but research, its review and the
+  // replacement confirmation all stay in this component.
+  const inMap = typeof props.renderLessonMapWriter === 'function';
+  const basics = !inMap && (
+    <>
                       <div>
                         <h3 className="text-sm font-bold text-violet-950">{sourceText('input.write_source_heading', 'Write a new source passage with AI')}</h3>
                         <p data-source-writer-intro className="mt-1 text-xs text-violet-900">{props.reviewNewDraft
@@ -3804,6 +3982,10 @@ function SourceGenPanel(props) { if (props && typeof props.t === 'function') _al
                             </select>
                           </div>
                       </div>
+    </>
+  );
+  const gradeNotice = (
+    <>
                       {sourceGradeMismatch && (
                         <div role="status" data-source-grade-mismatch="true" className="rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-xs leading-relaxed text-slate-800">
                           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -3832,6 +4014,10 @@ function SourceGenPanel(props) { if (props && typeof props.t === 'function') _al
                           </div>
                         </div>
                       )}
+    </>
+  );
+  const requirements = (
+    <>
                       <details className="bg-slate-50 p-2.5 rounded-lg border border-slate-300 group/sgstd" data-help-key="source_settings_standards" open={targetStandards.length > 0 || undefined}>
                             <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 text-xs font-bold text-slate-700 select-none [&::-webkit-details-marker]:hidden">
                                 <span className="flex items-center gap-1.5">
@@ -3989,6 +4175,9 @@ function SourceGenPanel(props) { if (props && typeof props.t === 'function') _al
                           aria-label={t('input.vocab')}
                         />
                       </div>
+    </>
+  );
+  const lengthPicker = !inMap && (
                       <div data-help-key="source_settings_length">
                         <label className="block text-xs font-medium text-indigo-900 mb-1">
                           {t('input.length')} <span className="text-indigo-600 font-normal">{t('input.approx_words')}</span>
@@ -4029,6 +4218,8 @@ function SourceGenPanel(props) { if (props && typeof props.t === 'function') _al
                           })}
                         </div>
                       </div>
+  );
+  const instructions = (
                       <div data-help-key="source_settings_instructions">
                         <label className="block text-xs font-medium text-indigo-900 mb-1">
                           {t('input.custom_instructions')} <span className="text-indigo-600 font-normal">{t('common.optional')}</span>
@@ -4041,7 +4232,9 @@ function SourceGenPanel(props) { if (props && typeof props.t === 'function') _al
                           aria-label={t('wizard.input_instructions_label')}
                         />
                       </div>
-                      <div className="flex flex-wrap items-center gap-2 border-y border-slate-200 py-2 text-sm" data-help-key="source_verify_checkbox">
+  );
+  const research = (
+                      <div className="flex flex-wrap items-center gap-2 border-y border-slate-200 py-2 text-sm" data-help-key="source_verify_checkbox" data-lesson-map-research-toggle={inMap ? true : undefined}>
                           <div className="flex items-center gap-2">
                               <input aria-label={sourceText('input.research_toggle', 'Research')}
                                   id="includeCitations"
@@ -4061,8 +4254,14 @@ function SourceGenPanel(props) { if (props && typeof props.t === 'function') _al
                             {reviewBeforeWriting && ` · ${sourceText('input.research_review_enabled', 'Review first')}`}
                           </span>
                           <button type="button" data-help-key="source_research_settings_btn" onClick={openSettings} disabled={ownSourceControlsBusy} title={sourceText('input.research_settings', 'Research settings')} aria-label={sourceText('input.research_settings', 'Research settings')}
-                            className="w-11 h-11 shrink-0 flex items-center justify-center rounded border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 disabled:opacity-50"><Settings size={18} aria-hidden="true" /></button>
+                            className={'min-h-11 min-w-11 max-w-full flex items-center justify-center gap-1.5 rounded border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 disabled:opacity-50' + (inMap ? ' px-2 text-xs font-bold' : ' shrink-0')}>
+                            <Settings size={18} aria-hidden="true" />
+                            {inMap && <span>{sourceText('lesson_map.research_settings', 'Settings')}</span>}
+                          </button>
                       </div>
+  );
+  const dialogs = (
+    <>
                       {settingsOpen && draftConfig && <SourceResearchDialog title={sourceText('input.research_settings', 'Research settings')} onClose={cancelSettings} sourceText={sourceText} busy={ownSourceControlsBusy}>
                         <fieldset className="space-y-2" disabled={ownSourceControlsBusy}>
                           <legend className="text-sm font-bold">{sourceText('input.research_source_mode', 'Sources')}</legend>
@@ -4113,7 +4312,7 @@ function SourceGenPanel(props) { if (props && typeof props.t === 'function') _al
                                       type="file"
                                       multiple
                                       className="sr-only"
-                                      accept={ownSourcesApi ? ownSourcesApi.acceptAttribute() : undefined}
+                                      accept={ownSourcesApi?.acceptAttribute?.()}
                                       disabled={ownSourceControlsBusy || ownSourceLoading || !!ownSourceReadError}
                                       onChange={handleImportOwnSources}
                                   />
@@ -4244,12 +4443,28 @@ function SourceGenPanel(props) { if (props && typeof props.t === 'function') _al
                           </div>
                         );
                       })()}
+    </>
+  );
+  const writeDisabled = confirmReplace || props.sourceReplacement?.status === 'review' || !aiTextAvailable || (reviewBeforeWriting ? ownSourceControlsBusy || !sourceTopic.trim() : !canGenerateSource);
+  if (inMap) return props.renderLessonMapWriter({
+    gradeNotice, requirements, instructions, research, dialogs, typeTopic,
+    submitSource, writeButtonRef, writeDisabled, confirmReplace, reviewBeforeWriting
+  });
+  return (
+                  <div data-source-writer data-misc-panel="true" className="p-4 bg-violet-50/60 border-b border-violet-200 animate-in motion-reduce:animate-none slide-in-from-top-2 space-y-3">
+                      {basics}
+                      {gradeNotice}
+                      {requirements}
+                      {lengthPicker}
+                      {instructions}
+                      {research}
+                      {dialogs}
                       <button type="button"
                         ref={writeButtonRef}
                         hidden={confirmReplace} style={confirmReplace ? { display: 'none' } : undefined}
                         data-help-key="source_generate_button"
                         onClick={submitSource}
-                        disabled={confirmReplace || !aiTextAvailable || (reviewBeforeWriting ? ownSourceControlsBusy || !sourceTopic.trim() : !canGenerateSource)} aria-busy={isGeneratingSource}
+                        disabled={writeDisabled} aria-busy={isGeneratingSource}
                         title={aiDisabledTitle}
                         className="w-full min-h-11 bg-violet-700 text-white text-sm font-medium py-2 rounded-md hover:bg-violet-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                       >

@@ -7,19 +7,22 @@
 <meta name="referrer" content="no-referrer">
 <meta name="alloflow-mailbox-domain" content="">
 <!-- The product name is written once on this page, in #product-name. packets-page.js puts it in front of this title. -->
-<title>District Progress Console</title>
-<meta name="description" content="Consolidated classroom, school, and district reading progress monitoring controlled entirely by the district. Works locally with dropped student files, a sample school demo, or your own self-hosted District Hub or Google Workspace Apps Script endpoint. Runs without AI.">
+<title>Class progress</title>
+<meta name="description" content="Track reading and math progress for one class or several. Open saved class files on this device or connect to a shared school or district hub.">
 <link rel="icon" type="image/svg+xml" href="packets-mark.svg">
 <link rel="stylesheet" href="packets.css">
 <link rel="stylesheet" href="packets-district-console.css">
 <link rel="stylesheet" href="packets-evidence.css">
 <script src="packets-page.js" defer></script>
-<script src="packets_results_reader.js" defer></script>
+<script src="packets_handoff.js" defer></script>
+<script src="packets_runtime/packets_results_reader.js" defer></script>
 <script src="packets_qr_crypto.js" defer></script>
 <script src="packets_district_sync.js" defer></script>
 <script src="packets_iep_family.js" defer></script>
 <script src="packets_plaafp.js" defer></script>
 <script src="packets_pilot.js" defer></script>
+<script src="packets_zip.js" defer></script>
+<script src="packets_runtime/packets_class_reports.js" defer></script>
 <script src="packets-district-console.js" defer></script>
 </head>
 <body>
@@ -34,85 +37,114 @@
     <details class="top-menu">
       <summary>All tools</summary>
       <nav aria-label="Other Packets tools">
-                          <div class="top-menu-group" role="group" aria-labelledby="top-menu-g1">
-                            <span class="top-menu-label" id="top-menu-g1">Reading &amp; sounds</span>
-                            <a href="packets-pathway.html">Guided Reading Pathway</a>
-                            <a href="packets-make.html">Phonics &amp; Sounds</a>
-                            <a href="packets-sound-check.html">Sound Skills Check</a>
-                            <a href="packets-cat.html">Word Reading Check</a>
-                            <a href="packets-literacy-cbm.html">Reading Fluency Checks</a>
-                            <a href="packets-symbol-runner.html">Quick Naming</a>
-                            <a href="packets-maze.html">Maze Reading</a>
-                            <a href="packets-comprehension.html">Guided Comprehension</a>
-                            <a href="packets-read-along.html">Read-Along</a>
-                            <a href="packets-chain-teach.html">Teach Word Chaining</a>
-                            <a href="packets-fluency-teach.html">Teach Fluency &amp; Echo Reading</a>
-                            <a href="packets-story-trail.html">Wordwright&#39;s Cottage (Story Trail)</a>
-                            <a href="packets-reading-plan.html">Reading plans</a>
-                          </div>
-                          <div class="top-menu-group" role="group" aria-labelledby="top-menu-g2">
-                            <span class="top-menu-label" id="top-menu-g2">Vocabulary &amp; writing</span>
-                            <a href="packets-vocab.html">Vocabulary</a>
-                            <a href="packets-morphology.html">Multisyllabic Words &amp; Morphology</a>
-                            <a href="packets-grammar.html">Grammar &amp; Academic Syntax</a>
-                            <a href="packets-vocab-teach.html">Teach Vocabulary (On Screen)</a>
-                            <a href="packets-morphology-teach.html">Teach Multisyllabic Words &amp; Morphology</a>
-                            <a href="packets-spelling-teach.html">Teach Spelling &amp; Dictation</a>
-                            <a href="packets-sentence-teach.html">Teach Sentence Building</a>
-                            <a href="packets-choice.html">Choice, Sort &amp; Write</a>
-                            <a href="packets-present-export.html">Present &amp; print</a>
-                          </div>
-                          <div class="top-menu-group" role="group" aria-labelledby="top-menu-g3">
-                            <span class="top-menu-label" id="top-menu-g3">Math &amp; STEM</span>
-                            <a href="packets-math-pathway.html">Guided Math Pathway</a>
-                            <a href="packets-math-practice.html">Math Fact Practice</a>
-                            <a href="packets-math-teach.html">Teach Math Facts (On Screen)</a>
-                            <a href="packets-math-routines.html">Visual Math Lessons</a>
-                            <a href="packets-place-value-teach.html">Teach Place Value &amp; Regrouping</a>
-                            <a href="packets-area-model-teach.html">Teach Multiplication Area Models</a>
-                            <a href="packets-word-problem-teach.html">Teach Word-Problem Schemas</a>
-                            <a href="packets-fraction-teach.html">Teach Fraction Comparison</a>
-                            <a href="packets-time-teach.html">Teach Clocks &amp; Elapsed Time</a>
-                            <a href="packets-balance-teach.html">Teach Balance-Scale Equations</a>
-                            <a href="packets-number-line-teach.html">Teach Open Number Lines &amp; Integers</a>
-                            <a href="packets-check.html">Math Check</a>
-                            <a href="packets-manipulatives.html">Visual Math Manipulatives</a>
-                            <a href="packets-math-studio.html">Math Intervention Studio</a>
-                            <a href="packets-stem-lab.html">STEM Quick Checks</a>
-                          </div>
-                          <div class="top-menu-group" role="group" aria-labelledby="top-menu-g4">
-                            <span class="top-menu-label" id="top-menu-g4">Life skills, communication &amp; focus</span>
-                            <a href="packets-life-skills.html">Life Skills &amp; Transition</a>
-                            <a href="packets-aac.html">AAC Boards</a>
-                            <a href="packets-sel.html">Focus &amp; Calm-Down Tools</a>
-                          </div>
-                          <div class="top-menu-group" role="group" aria-labelledby="top-menu-g5">
-                            <span class="top-menu-label" id="top-menu-g5">Packs &amp; playlists</span>
-                            <a href="packets-class.html">Make for my class</a>
-                            <a href="packets-lesson-block.html">Small-Group Lesson Block</a>
-                            <a href="packets-week-planner.html">Weekly Rotation Planner</a>
-                            <a href="packets-quiz-export.html">Offline Quiz &amp; Paper Exit Ticket</a>
-                            <a href="packets-packs.html">Starter Pack Library</a>
-                            <a href="packets-playlist.html">Unit Playlists</a>
-                            <a href="packets-open.html">Open a practice file</a>
-                            <a href="packets-compile.html">Bring In from AlloFlow</a>
-                          </div>
-                          <div class="top-menu-group" role="group" aria-labelledby="top-menu-g6">
-                            <span class="top-menu-label" id="top-menu-g6">Results</span>
-                            <a href="packets-results.html">Add up results</a>
-                            <a href="packets-my-progress.html">My Reading Progress (Students)</a>
-                            <a href="packets-district-console.html" aria-current="page">District Progress Console</a>
-                            <a href="packets-district-setup.html">District Setup</a>
-                            <a href="packets-rti.html">RTI studies and local norms</a>
-                            <a href="packets-qr.html">Collect results by QR code</a>
-                          </div>
-                                                </nav>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g1">
+          <span class="top-menu-label" id="top-menu-g1">Reading &amp; sounds</span>
+          <a href="packets-pathway.html">Guided Reading Pathway</a>
+          <a href="packets-make.html">Phonics &amp; Sounds</a>
+          <a href="packets-sound-check.html">Sound Skills Check</a>
+          <a href="packets-cat.html">Word Reading Check</a>
+          <a href="packets-literacy-cbm.html">Reading Fluency Checks</a>
+          <a href="packets-symbol-runner.html">Quick Naming</a>
+          <a href="packets-maze.html">Maze Reading</a>
+          <a href="packets-comprehension.html">Guided Comprehension</a>
+          <a href="packets-read-along.html">Read-Along</a>
+          <a href="packets-chain-teach.html">Teach Word Chaining</a>
+          <a href="packets-fluency-teach.html">Teach Fluency &amp; Echo Reading</a>
+          <a href="packets-story-trail.html">Wordwright&#39;s Cottage (Story Trail)</a>
+          <a href="packets-reading-plan.html">Reading plans</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g2">
+          <span class="top-menu-label" id="top-menu-g2">Vocabulary &amp; writing</span>
+          <a href="packets-vocab.html">Vocabulary</a>
+          <a href="packets-morphology.html">Multisyllabic Words &amp; Morphology</a>
+          <a href="packets-grammar.html">Grammar &amp; Academic Syntax</a>
+          <a href="packets-vocab-teach.html">Teach Vocabulary (On Screen)</a>
+          <a href="packets-morphology-teach.html">Teach Multisyllabic Words &amp; Morphology</a>
+          <a href="packets-spelling-teach.html">Teach Spelling &amp; Dictation</a>
+          <a href="packets-sentence-teach.html">Teach Sentence Building</a>
+          <a href="packets-choice.html">Choice, Sort &amp; Write</a>
+          <a href="packets-typing.html">Accessible Typing Practice</a>
+          <a href="packets-present-export.html">Present &amp; print</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g3">
+          <span class="top-menu-label" id="top-menu-g3">Math &amp; STEM</span>
+          <a href="packets-math-pathway.html">Guided Math Pathway</a>
+          <a href="packets-math-practice.html">Math Fact Practice</a>
+          <a href="packets-math-teach.html">Teach Math Facts (On Screen)</a>
+          <a href="packets-math-routines.html">Visual Math Lessons</a>
+          <a href="packets-place-value-teach.html">Teach Place Value &amp; Regrouping</a>
+          <a href="packets-area-model-teach.html">Teach Multiplication Area Models</a>
+          <a href="packets-word-problem-teach.html">Teach Word-Problem Schemas</a>
+          <a href="packets-fraction-teach.html">Teach Fraction Comparison</a>
+          <a href="packets-time-teach.html">Teach Clocks &amp; Elapsed Time</a>
+          <a href="packets-balance-teach.html">Teach Balance-Scale Equations</a>
+          <a href="packets-number-line-teach.html">Teach Open Number Lines &amp; Integers</a>
+          <a href="packets-check.html">Math Check</a>
+          <a href="packets-manipulatives.html">Visual Math Manipulatives</a>
+          <a href="packets-math-studio.html">Math Intervention Studio</a>
+          <a href="packets-math-placement.html">Math Practice-Track Check (Grades 6–12)</a>
+          <a href="packets-math-secondary.html">Secondary Math Practice Maker (Grades 6–12)</a>
+          <a href="packets-ratio-teach.html">Teach Ratios &amp; Double Number Lines</a>
+          <a href="packets-coord-teach.html">Teach Coordinate Plane &amp; Linear Slope</a>
+          <a href="packets-geom-teach.html">Teach Geometry, Angles &amp; Volume</a>
+          <a href="packets-data-teach.html">Teach Data, Statistics &amp; Probability</a>
+          <a href="packets-stem-lab.html">STEM Quick Checks</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g4">
+          <span class="top-menu-label" id="top-menu-g4">STEM labs</span>
+          <a href="packets-stem-suite.html">STEM Labs (Grades 6–12)</a>
+          <a href="packets-graphcalc.html">Accessible Graphing Calculator</a>
+          <a href="packets-algebra.html">Algebra &amp; Equation Lab</a>
+          <a href="packets-stats.html">Statistics &amp; Data Lab</a>
+          <a href="packets-calculus.html">Calculus &amp; Riemann Sums Lab</a>
+          <a href="packets-optics.html">Optics &amp; Wave Physics Lab</a>
+          <a href="packets-magnetism.html">Magnetism &amp; Electromagnetism Lab</a>
+          <a href="packets-physics.html">Physics Mechanics &amp; Projectile Lab</a>
+          <a href="packets-chemistry.html">Chemistry &amp; Equation Balancing Lab</a>
+          <a href="packets-genetics.html">Genetics &amp; Punnett Square Lab</a>
+          <a href="packets-dna.html">DNA &amp; CRISPR Lab</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g5">
+          <span class="top-menu-label" id="top-menu-g5">Life skills, communication &amp; focus</span>
+          <a href="packets-life-skills.html">Life Skills &amp; Transition</a>
+          <a href="packets-aac.html">AAC Boards</a>
+          <a href="packets-sel.html">Focus &amp; Calm-Down Tools</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g6">
+          <span class="top-menu-label" id="top-menu-g6">Packs &amp; playlists</span>
+          <a href="packets-class.html">Make for my class</a>
+          <a href="packets-lesson-block.html">Small-Group Lesson Block</a>
+          <a href="packets-projector.html">Classroom Projector</a>
+          <a href="packets-desk-cards.html">Multi-Tool QR Desk Cards</a>
+          <a href="packets-week-planner.html">Weekly Rotation Planner</a>
+          <a href="packets-quiz-export.html">Offline Quiz &amp; Paper Exit Ticket</a>
+          <a href="packets-packs.html">Starter Pack Library</a>
+          <a href="packets-playlist.html">Unit Playlists</a>
+          <a href="packets-open.html">Open a practice file</a>
+          <a href="packets-compile.html">Bring In from AlloFlow</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g7">
+          <span class="top-menu-label" id="top-menu-g7">School resources</span>
+          <a href="packets-pilot-kit.html">School Pilot Kit</a>
+          <a href="packets-vpat.html">Accessibility reports &amp; IT brief</a>
+          <a href="packets-typing-vpat.html">Typing accessibility report</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g8">
+          <span class="top-menu-label" id="top-menu-g8">Results</span>
+          <a href="packets-results.html">Add up results</a>
+          <a href="packets-my-progress.html">My progress (reading, math and typing)</a>
+          <a href="packets-district-console.html" aria-current="page">Class progress</a>
+          <a href="packets-district-setup.html">District Setup</a>
+          <a href="packets-rti.html">RTI studies and local norms</a>
+          <a href="packets-qr.html">Collect results by QR code</a>
+        </div>
+      </nav>
     </details>
-    <a class="top-link" href="packets-district-setup.html">District Setup</a>
+    <a class="top-link" href="packets-results.html">Review packet results</a>
   </div>
 <details class="proof">
   <summary class="wrap">
-    <span class="proof-line">This page runs without AI. No central vendor server. Connects only if you point it at your own district hub.</span>
+    <span class="proof-line">This page runs without AI. It connects only if you choose a shared hub.</span>
     <span class="proof-open proof-open-closed">See the details</span>
     <span class="proof-open proof-open-opened">Hide the details</span>
   </summary>
@@ -120,7 +152,7 @@
     <ul>
       <li>By default, nothing leaves this browser tab. You can drop saved student CSV or JSON files locally or open the built-in sample school demo with zero network activity.</li>
       <li>When your district deploys its own self-hosted District Hub (<code>district-hub/</code>) or Google Workspace Apps Script Hub (<code>apps_script/district_progress_hub/</code>), entering that endpoint connects strictly to your district&#39;s server.</li>
-      <li>This page loads <span id="file-count">thirteen</span> files from this site. They include the page, three stylesheets (<code>packets.css</code>, <code>packets-district-console.css</code>, <code>packets-evidence.css</code>), eight scripts (<code>packets-page.js</code>, <code>packets_results_reader.js</code>, <code>packets_qr_crypto.js</code>, <code>packets_district_sync.js</code>, <code>packets_iep_family.js</code>, <code>packets_plaafp.js</code>, <code>packets_pilot.js</code>, <code>packets-district-console.js</code>) and the tab icon.</li>
+      <li>This page loads <span id="file-count">sixteen</span> files from this site. They include the page, three stylesheets (<code>packets.css</code>, <code>packets-district-console.css</code>, <code>packets-evidence.css</code>), eleven scripts (<code>packets-page.js</code>, <code>packets_handoff.js</code>, <code>packets_runtime/packets_results_reader.js</code>, <code>packets_qr_crypto.js</code>, <code>packets_district_sync.js</code>, <code>packets_iep_family.js</code>, <code>packets_plaafp.js</code>, <code>packets_pilot.js</code>, <code>packets_zip.js</code>, <code>packets_runtime/packets_class_reports.js</code>, <code>packets-district-console.js</code>) and the tab icon.</li>
       <li>There are no cookies, no trackers, and no vendor accounts.</li>
     </ul>
     <p>The rule this page gives your browser:
@@ -132,38 +164,79 @@
 
 <main id="main" tabindex="-1">
   <div class="wrap">
-    <nav class="sec-ribbon dc-no-print" aria-label="District monitoring workspace">
-      <span class="sec-ribbon-label">Consolidated monitoring</span>
-      <a href="packets-district-console.html" aria-current="page">District Console</a>
-      <a href="packets-district-setup.html">5-Min District Setup</a>
-      <a href="packets-pathway.html">Guided Reading Pathway</a>
-      <a href="packets-results.html">Add up results</a>
-      <a href="packets-rti.html">RTI &amp; Local Norms</a>
-    </nav>
-
     <section class="dc-hero dc-no-print" aria-labelledby="dc-title">
       <div class="dc-hero-head">
         <div class="dc-hero-copy">
-          <h1 id="dc-title">District Progress Console</h1>
+          <h1 id="dc-title">Class progress</h1>
           <noscript><p>Turn on JavaScript to open results files, view progress or connect to your district hub. You can still open a saved CSV in a spreadsheet.</p></noscript>
-          <p>Consolidated classroom, building, and district reading and math progress monitoring controlled entirely by your school district. View weekly active minutes, milestone progression (Reading Steps 1–16 and Guided Math Steps 1–20), and skill-grouped 5-minute Direct Instruction queues.</p>
-          <p class="dc-disclaimer" id="dc-disclaimer">Criterion-referenced instructional monitoring — not a standardized test or school grade. All records stay on this device or inside your district&#39;s own hosted hub.</p>
+          <p>Check weekly practice time, reading and math steps, and typing speed and accuracy.</p>
+          <p id="dc-file-help"><strong>For one class,</strong> open your students’ saved results together. Files stay on this device and are grouped by subject. No district setup is needed.</p>
         </div>
-        <div class="dc-quick-bar" aria-label="Quick local launch">
-          <button type="button" class="dc-btn dc-btn-primary" id="dc-load-demo">Load Sample School Demo</button>
-          <label class="dc-drop-label" for="dc-drop-files">Drop saved CSV / JSON files</label>
-          <input class="dc-sr-input" type="file" id="dc-drop-files" multiple accept=".csv,.json,text/csv,application/json">
+        <div class="dc-quick-bar" role="group" aria-label="Open class progress">
+          <input class="dc-sr-input" type="file" id="dc-drop-files" disabled aria-describedby="dc-file-help" multiple accept=".csv,.json,text/csv,application/json">
+          <label class="dc-btn dc-btn-primary" for="dc-drop-files">Open class files (CSV or JSON)</label>
+          <button type="button" class="dc-btn" id="dc-load-demo">Try sample classes</button>
         </div>
       </div>
       <p class="hint" id="dc-local-status" role="status"></p>
+      <div id="dc-local-exports" class="dc-actions" hidden>
+        <input class="dc-sr-input" type="file" id="dc-add-files" multiple accept=".csv,.json,text/csv,application/json" aria-describedby="dc-add-help">
+        <label class="dc-btn" for="dc-add-files">Add more files</label>
+        <span class="sr-only" id="dc-add-help">Keep these results and add more from the same class. Repeated sessions count once. Adding files stops any folder watch.</span>
+        <button type="button" class="dc-btn" id="dc-handoff-to-results">Review details in Add up results</button>
+        <button type="button" class="dc-btn" id="dc-save-snapshot">Save class results</button>
+      </div>
     </section>
 
+      <details id="dc-local-tools" class="dc-source-fold dc-no-print">
+        <summary>Class folders, rosters and oral reading</summary>
+        <div class="dc-connect-grid">
+          <div class="dc-card">
+            <h2>Class folder</h2>
+            <p id="dc-folder-help">Choose a folder of saved CSV and JSON results for one class. The browser checks the folder and its subfolders for new results. You can stop at any time.</p>
+            <div class="dc-actions">
+              <button type="button" class="dc-btn" id="dc-open-class-folder" aria-describedby="dc-folder-help">Choose class folder</button>
+              <button type="button" class="dc-btn" id="dc-rescan-folder" hidden>Check now</button>
+              <button type="button" class="dc-btn" id="dc-stop-folder" hidden>Stop watching</button>
+            </div>
+            <p id="dc-folder-status" class="hint" role="status"></p>
+            <h2>Oral reading</h2>
+            <p>Play a student’s saved audio or open a recording from a Turn In file to mark words and save a score.</p>
+            <a href="packets-literacy-cbm.html#lit-cbm-clip-fold">Review an oral reading recording</a>
+          </div>
+          <div class="dc-card">
+            <h2>Start with a roster</h2>
+            <p id="dc-roster-help">Use code names only. Enter up to 60, one per line, or open a roster CSV or a saved Packets class.</p>
+            <label for="dc-roster-codes">Student codes</label>
+            <textarea class="dc-input" id="dc-roster-codes" rows="3" maxlength="3000" aria-describedby="dc-roster-help" placeholder="Owl14&#10;Fox07"></textarea>
+            <div class="dc-actions">
+              <button type="button" class="dc-btn" id="dc-roster-start-btn">Use these codes</button>
+              <input type="file" class="dc-sr-input" id="dc-roster-file" accept=".txt,.csv,.json,text/csv,application/json">
+              <label class="dc-btn" for="dc-roster-file">Open roster</label>
+            </div>
+            <p id="dc-roster-status" class="hint" role="status"></p>
+            <a href="packets-class.html">Set up practice or print class QR cards</a>
+          </div>
+        </div>
+      </details>
+
+      <section id="dc-start-class" class="dc-card" aria-labelledby="dc-roster-title" hidden>
+        <h2 id="dc-roster-title" tabindex="-1">Class roster</h2>
+        <p id="dc-ready-codes"></p>
+        <p>Students can choose their code to start practice. Open their results here when they finish.</p>
+        <div class="dc-actions">
+          <a class="dc-btn" id="dc-start-reading">Start reading</a>
+          <a class="dc-btn" id="dc-start-math">Start math</a>
+          <button class="dc-btn" id="dc-close-roster" type="button">Clear roster</button>
+        </div>
+      </section>
+
     <details id="dc-source-fold" class="dc-source-fold dc-no-print">
-      <summary id="dc-source-summary">Connect to your District Hub (Self-Hosted Docker or Google Apps Script)</summary>
+      <summary id="dc-source-summary">Connect to a shared hub for multiple classes (optional)</summary>
       <section class="dc-connect-grid" aria-label="Choose a data source">
       <div class="dc-card">
-        <h2>Connect to your District Hub</h2>
-        <p class="hint">Point to your self-hosted Docker Hub (<code>district-hub/</code>) or district Google Apps Script Web App URL. Local CSV/JSON files and the sample demo above run with zero network activity.</p>
+        <h2>Connect to your school or district hub</h2>
+        <p class="hint">Use the address and token from your school to switch between the classes you have access to. Setting up a hub for your team? <a href="packets-district-setup.html">Open the district setup guide</a>.</p>
         <div class="dc-form-grid">
           <div>
             <label for="dc-hub-mode">Deployment tier</label>
@@ -190,10 +263,25 @@
     </section>
     </details>
 
-    <div id="dc-exec-tabs" class="dc-exec-tabs dc-no-print" role="tablist" aria-label="Executive monitoring views">
-      <button type="button" class="dc-exec-tab" role="tab" id="dc-exec-tab-triage" aria-controls="dc-exec-panel-triage" aria-selected="true" tabindex="0" data-dc-exec="triage">Building Triage &amp; 5-Min DI Queue</button>
-      <button type="button" class="dc-exec-tab" role="tab" id="dc-exec-tab-milestones" aria-controls="dc-exec-panel-milestones" aria-selected="false" tabindex="-1" data-dc-exec="milestones">K–12 Reading &amp; Math Milestones</button>
-      <button type="button" class="dc-exec-tab" role="tab" id="dc-exec-tab-rollup" aria-controls="dc-exec-panel-rollup" aria-selected="false" tabindex="-1" data-dc-exec="rollup">District Rollup, OneRoster 1.1 &amp; ESSA Pilot Growth</button>
+    <p class="dc-disclaimer" id="dc-disclaimer">Use these results to plan instruction. They are not a standardized test or a school grade.</p>
+    <details id="dc-typing" class="dc-card" hidden>
+      <summary id="dc-typing-title">Typing practice</summary>
+      <p class="hint">Each row shows the latest drill for one student. Typing time is separate from reading and math goals.</p>
+      <div class="dc-table-wrap">
+        <table class="dc-table dc-learner-table" role="table" aria-labelledby="dc-typing-title">
+          <thead role="rowgroup"><tr role="row">
+            <th role="columnheader" scope="col">Student</th><th role="columnheader" scope="col">Sessions</th><th role="columnheader" scope="col">Latest drill</th>
+            <th role="columnheader" scope="col">Words per minute</th><th role="columnheader" scope="col">Accuracy</th>
+          </tr></thead>
+          <tbody role="rowgroup" id="dc-typing-rows"></tbody>
+        </table>
+      </div>
+    </details>
+
+    <div id="dc-exec-tabs" class="dc-exec-tabs dc-no-print" role="tablist" aria-label="Progress views" hidden>
+      <button type="button" class="dc-exec-tab" role="tab" id="dc-exec-tab-triage" aria-controls="dc-exec-panel-triage" aria-selected="true" tabindex="0" data-dc-exec="triage">Class roster and groups</button>
+      <button type="button" class="dc-exec-tab" role="tab" id="dc-exec-tab-milestones" aria-controls="dc-exec-panel-milestones" aria-selected="false" tabindex="-1" data-dc-exec="milestones">Reading and math milestones</button>
+      <button type="button" class="dc-exec-tab" role="tab" id="dc-exec-tab-rollup" aria-controls="dc-exec-panel-rollup" aria-selected="false" tabindex="-1" data-dc-exec="rollup">District reports and growth</button>
     </div>
 
     <section id="dc-dashboard" class="dc-dashboard" hidden aria-label="Consolidated monitoring views">
@@ -207,13 +295,20 @@
         <div class="dc-filter-row">
           <label for="dc-class-select">Class</label>
           <select id="dc-class-select"></select>
-          <button type="button" class="dc-btn" id="dc-export-csv">Export Consolidated CSV</button>
-          <button type="button" class="dc-btn" id="dc-open-kiosk">Chromebook Class Picker</button>
-          <button type="button" class="dc-btn" id="dc-print-badges">Print QR Student Cards</button>
-          <label class="dc-inline-check" for="dc-qr-include-sync">
-            <input type="checkbox" id="dc-qr-include-sync">
-            <span>Include one-scan Hub sync (ingest-only token)</span>
-          </label>
+          <a href="#dc-groups-title" id="dc-groups-link" hidden>Go to small groups</a>
+          <details class="dc-class-tools">
+            <summary>Class export, Chromebook and QR tools</summary>
+            <div class="dc-actions">
+              <button type="button" class="dc-btn" id="dc-export-csv">Export Consolidated CSV</button>
+              <button type="button" class="dc-btn" id="dc-handoff-to-rti">Use class codes in an RTI study</button>
+              <button type="button" class="dc-btn" id="dc-open-kiosk">Chromebook Class Picker</button>
+              <button type="button" class="dc-btn" id="dc-print-badges">Print QR Student Cards</button>
+              <label class="dc-inline-check" for="dc-qr-include-sync">
+                <input type="checkbox" id="dc-qr-include-sync">
+                <span>Include one-scan Hub sync (ingest-only token)</span>
+              </label>
+            </div>
+          </details>
         </div>
       </div>
 
@@ -224,14 +319,8 @@
       <div id="dc-exec-panel-triage" class="dc-exec-panel" role="tabpanel" aria-labelledby="dc-exec-tab-triage">
       <section id="dc-panel-class" class="dc-panel" role="tabpanel" aria-labelledby="dc-tab-class" tabindex="0">
         <div class="dc-card">
-          <h2>Skill-Grouped 5-Minute Direct Instruction Queue</h2>
-          <p class="hint">Students flagged by the Guided Reading Pathway or Guided Math Pathway anti-frustration rule (2 missed mini-lesson cycles) are automatically grouped by shared skill for targeted 5-minute small-group instruction.</p>
-          <div id="dc-skill-groups"></div>
-        </div>
-
-        <div class="dc-card">
-          <h2>Classroom Usage &amp; Milestone Roster</h2>
-          <p class="hint">Weekly active minutes (idle-paused), current K-12 step (Reading Steps 1–10 Core &amp; Reading Studio (Steps 11–16), plus Guided Math Steps 1–20), first-try rate, oral WCPM, and teacher overrides.</p>
+          <h2 id="dc-student-heading">Student progress</h2>
+          <p class="hint">Choose Details to see one student’s progress over time or adjust their weekly goal.</p>
           <div class="dc-actions dc-no-print" role="search" aria-label="Filter classroom roster">
             <input type="search" id="dc-roster-search" class="dc-input" placeholder="Search learner code..." aria-label="Search learner code">
             <select id="dc-roster-filter" class="dc-input" aria-label="Filter learners by status">
@@ -246,50 +335,67 @@
               <option value="minutes_asc">Sort: Minutes (Low to High)</option>
               <option value="step_asc">Sort: Step (Low to High)</option>
             </select>
+            <span id="dc-roster-count" class="hint" aria-live="polite"></span>
+          </div>
+          <div class="dc-table-wrap">
+            <table class="dc-table dc-learner-table" role="table" id="dc-student-table" aria-labelledby="dc-student-heading">
+              <thead role="rowgroup">
+                <tr role="row">
+                  <th role="columnheader" scope="col">Student code</th>
+                  <th role="columnheader" scope="col">Current step</th>
+                  <th role="columnheader" scope="col">Weekly practice</th>
+                  <th role="columnheader" scope="col">Weekly goal</th>
+                  <th role="columnheader" scope="col">First-try accuracy</th>
+                  <th role="columnheader" scope="col">Oral reading</th>
+                  <th role="columnheader" scope="col">Needs a short lesson</th>
+                  <th role="columnheader" scope="col" class="dc-no-print">Actions</th>
+                </tr>
+              </thead>
+              <tbody role="rowgroup" id="dc-student-tbody"></tbody>
+            </table>
+          </div>
+          <div class="dc-actions dc-no-print">
             <button type="button" class="dc-btn" id="dc-export-filtered-csv">Export Filtered CSV</button>
             <select id="dc-note-lang" class="dc-input" aria-label="Caregiver note language">
               <option value="en">Notes: English</option>
               <option value="es">Notas: Español</option>
             </select>
-            <button type="button" class="dc-btn" id="dc-export-class-notes">Download Class Caregiver Notes (.html)</button>
-            <span id="dc-roster-count" class="hint" aria-live="polite"></span>
-          </div>
-          <div class="dc-table-wrap">
-            <table class="dc-table" id="dc-student-table">
-              <thead>
-                <tr>
-                  <th scope="col">Learner Code</th>
-                  <th scope="col">Current Step</th>
-                  <th scope="col">Weekly Active Time</th>
-                  <th scope="col">Usage Status</th>
-                  <th scope="col">First-Try</th>
-                  <th scope="col">Oral WCPM</th>
-                  <th scope="col">Needs 5-Min DI</th>
-                  <th scope="col" class="dc-no-print">Actions</th>
-                </tr>
-              </thead>
-              <tbody id="dc-student-tbody"></tbody>
-            </table>
+            <button type="button" class="dc-btn" id="dc-export-class-notes">Download caregiver notes</button>
+            <details class="dc-conference">
+              <summary>Family conferences and take-home cards</summary>
+              <p id="dc-conference-help">The ZIP includes the filtered roster, individual caregiver notes and teacher reports. Keep the ZIP private and share only each family’s own materials.</p>
+              <div class="dc-actions">
+                <button type="button" class="dc-btn" id="dc-export-conference-zip" aria-describedby="dc-conference-help">Download conference pack (.zip)</button>
+                <button type="button" class="dc-btn" id="dc-download-parent-qr-sheet" aria-describedby="dc-home-card-help">Download take-home QR cards</button>
+              </div>
+              <p id="dc-home-card-help" class="hint">Cards open practice for the student’s code and step. Print and cut them apart before sharing.</p>
+              <p id="dc-conference-status" role="status" class="hint"></p>
+            </details>
           </div>
         </div>
-        <section id="dc-student-drawer" class="dc-card dc-drawer dc-no-print" hidden aria-label="Student Deep-Dive and Teacher Overrides"></section>
+        <section id="dc-student-drawer" class="dc-card dc-drawer dc-no-print" hidden aria-label="Student details"></section>
+        <div class="dc-card">
+          <h2 id="dc-groups-title" tabindex="-1">Small groups for a 5-minute lesson</h2>
+          <p class="hint">Students who need help after two mini-lessons are grouped by the skill they’re practicing.</p>
+          <div id="dc-skill-groups"></div>
+        </div>
       </section>
       </div>
 
       <div id="dc-exec-panel-milestones" class="dc-exec-panel dc-tab-hidden" role="tabpanel" aria-labelledby="dc-exec-tab-milestones">
       <section id="dc-panel-school" class="dc-panel" role="tabpanel" aria-labelledby="dc-tab-school" tabindex="0" hidden>
         <div class="dc-card">
-          <h2>Building-Wide K-12 Reading Milestone Distribution (Steps 1–10 Core &amp; Reading Studio (Steps 11–16))</h2>
+          <h2>Students by reading step (1–16)</h2>
           <div id="dc-step-chart" class="dc-chart-host" aria-label="Milestone distribution bar chart"></div>
           <div id="dc-step-dist" class="dc-step-dist"></div>
         </div>
         <div id="dc-math-step-section" class="dc-card" hidden>
-          <h2>Building-Wide Guided Math Milestone Distribution (Steps 1–10 Core CRA &amp; Steps 11–20 Secondary / HS RTI)</h2>
+          <h2>Students by math step (1–20)</h2>
           <div id="dc-math-step-chart" class="dc-chart-host" aria-label="Math milestone distribution bar chart"></div>
           <div id="dc-math-step-dist" class="dc-step-dist"></div>
         </div>
         <div class="dc-card">
-          <h2>Classes in This Building</h2>
+          <h2 id="dc-classes-title">Classes in this school</h2>
           <div class="dc-table-wrap">
             <table class="dc-table">
               <thead>

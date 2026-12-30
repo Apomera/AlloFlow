@@ -151,6 +151,21 @@ describe('STEM hub catalog: one field for search and for the AI picker', () => {
     expect(host.querySelector('[data-stem-exact]')).toBeNull();
   });
 
+  it('finds Probability under its in-tool title without leaving the current station', async () => {
+    const { tools_menu: menu } = JSON.parse(readFileSync('i18n_src/en/stem/tools_menu.json', 'utf8'));
+    await mountHub({
+      activeStation: { id: 'stats', name: 'Chance', tools: ['probability'] },
+      t: (key, fallback) => (key.startsWith('stem.tools_menu.') && menu[key.slice('stem.tools_menu.'.length)]) || fallback || key,
+    });
+    for (const query of ['Probability', '  Probability Lab  ', 'probability lab']) {
+      await type(search(), query);
+      expect(cards().map(card => card.dataset.stemToolId), query).toEqual(['probability']);
+    }
+    await type(search(), 'Water Cycle');
+    expect(cards()).toHaveLength(0);
+    expect(suggest()).toBeNull();
+  });
+
   it('keeps an exact translated title outside a restricted station until the learner leaves it', async () => {
     const title = 'دورة المياه';
     await mountHub({

@@ -604,6 +604,9 @@ body:has([data-educator-hub-modal="true"]) [data-allobot-control-surface="true"]
 .eh-dialog .eh-recent,.eh-dialog .eh-results{margin-top:.75rem;gap:.5rem}
 .eh-dialog .eh-results strong{font-size:.975rem;color:var(--eh-text)}
 .eh-dialog .eh-recent .eh-action{font-size:.825rem}
+.eh-dialog .eh-specialist{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));gap:.5rem;margin-bottom:.75rem}
+.eh-dialog .eh-specialist .eh-action{background:var(--eh-accent);color:var(--eh-brand);border-color:var(--eh-brand);padding-inline:.45rem;min-width:0}
+.eh-dialog .eh-specialist .eh-action:hover{background:var(--eh-soft)}
 .eh-dialog .eh-grid,.eh-dialog .eh-routines,.eh-dialog .eh-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem}
 .eh-dialog [data-hub-section-heading]{grid-column:1/-1;margin-top:.65rem}
 .eh-dialog [data-hub-section-heading] h3,.eh-dialog .eh-title{
@@ -1581,6 +1584,8 @@ function EducatorHubModal(props) {
   const hubUsageRankedIds = Object.keys(hubUsageCounts).filter((id) => hubUsageCounts[id] > 0 && hubCardMap.has(id)).sort((a, b) => hubUsageCounts[b] - hubUsageCounts[a]);
   const roleIds = hubRoleRecommendations[hubRoleKey];
   const quickCards = availableCards([...hubFavoriteIds, ...hubRecentIds]);
+  const specialistCards = staffTools && userRole === "specialist" ? availableCards(["behavior-lens", "report-writer"]).filter((card) => typeof (card.id === "behavior-lens" ? props.setShowBehaviorLens : props.setShowReportWriter) === "function") : [];
+  const browseQuickCards = quickCards.filter((card) => !specialistCards.some((shortcut2) => shortcut2.id === card.id));
   const recentCards = availableCards(hubRecentIds);
   const favoriteCards = availableCards(hubFavoriteIds);
   const recommendedCards = availableCards([...roleIds.slice(0, 2), ...hubUsageRankedIds, ...roleIds]).filter((card) => !hubFavoriteIds.includes(card.id)).slice(0, 5);
@@ -1751,7 +1756,8 @@ function EducatorHubModal(props) {
       return Array.from(new Set(cards.map((c) => c.label))).join(", ");
     }
     const ids = Array.from(hubGridRef.current?.querySelectorAll("[data-hub-id]:not([hidden])") || [], (el) => el.dataset.hubId);
-    return [relatedLabel, ...availableCards(ids).map((c) => {
+    const browseIds = hubFiltered ? ids : [...specialistCards.map((card) => card.id), ...ids];
+    return [relatedLabel, ...availableCards(browseIds).map((c) => {
       if (c.id === "symbol-studio" && studioTab) return c.label + " \xB7 " + studioTabLabel(studioTab);
       if (c.id === "teaching-workspace" && task === "exit") return c.label + " \xB7 " + ticketLabel;
       return c.label;
@@ -2017,7 +2023,18 @@ function EducatorHubModal(props) {
         !!count && /* @__PURE__ */ React.createElement("span", { className: "eh-count", "aria-hidden": "true" }, count)
       ))),
       pdfBatchIntakeProgress && /* @__PURE__ */ React.createElement("div", { className: "eh-batch rounded-xl border border-teal-300 bg-teal-50 p-3", role: "region", "aria-label": _alloS2T("educator_hub.ui.pdf_batch_preparation_progress", "PDF batch preparation progress") }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-3" }, /* @__PURE__ */ React.createElement("div", { className: "min-w-0", role: "status", "aria-live": "polite" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm font-bold text-teal-900" }, _alloS2T("educator_hub.ui.preparing_pdf_batch", "Preparing PDF batch:"), " ", pdfBatchIntakeProgress.completed, "/", pdfBatchIntakeProgress.total), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-teal-700 truncate" }, pdfBatchIntakeProgress.currentName ? _alloS2T("educator_hub.ui.reading", "Reading") + " " + pdfBatchIntakeProgress.currentIndex + " of " + pdfBatchIntakeProgress.total + ": " + pdfBatchIntakeProgress.currentName : _alloS2T("educator_hub.ui.starting", "Starting\u2026"))), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => _cancelPdfBatchIntake(true), className: "min-h-11 px-3 py-2 rounded-lg border border-rose-300 bg-white text-rose-700 text-xs font-bold hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600" }, _alloS2T("educator_hub.ui.cancel", "Cancel"))), /* @__PURE__ */ React.createElement("progress", { className: "w-full mt-2 accent-teal-600", max: pdfBatchIntakeProgress.total, value: pdfBatchIntakeProgress.completed, "aria-label": _alloS2T("educator_hub.ui.pdfs_prepared", "PDFs prepared") })),
-      /* @__PURE__ */ React.createElement("div", { className: "eh-scroll", "data-voice-scroll-body": "true", ref: hubBodyRef }, activePage && /* @__PURE__ */ React.createElement(
+      /* @__PURE__ */ React.createElement("div", { className: "eh-scroll", "data-voice-scroll-body": "true", ref: hubBodyRef }, !activePage && specialistCards.length > 0 && (hubView === "browse" && !hubFiltered || hubView === "routines" && activeRoutine) && /* @__PURE__ */ React.createElement("div", { className: "eh-specialist", role: "group", "aria-label": tr("launch_pad.professional_tools", "Professional tools") }, specialistCards.map((card) => /* @__PURE__ */ React.createElement(
+        "button",
+        {
+          key: card.id,
+          type: "button",
+          className: "eh-action",
+          "data-educator-specialist-shortcut": card.id,
+          onClick: () => activateHubCard(card.id)
+        },
+        /* @__PURE__ */ React.createElement(EducatorIcon, { name: card.id === "behavior-lens" ? "Eye" : "Edit", size: 18, fallback: card.id === "behavior-lens" ? "\u25C9" : "\u270E" }),
+        /* @__PURE__ */ React.createElement("span", { dir: "auto" }, card.label)
+      ))), activePage && /* @__PURE__ */ React.createElement(
         EducatorTaskPanel,
         {
           key: activePage,
@@ -2422,7 +2439,7 @@ function EducatorHubModal(props) {
               event.preventDefault();
               launchSingleVisibleHubMatch();
             } else if (event.key === "ArrowDown") {
-              const firstMatch = dialogRef.current?.querySelector("#educator-browse [data-educator-match]:not([disabled]), #educator-browse [data-quick-tool-match]:not([disabled]), #educator-tool-results button:not([disabled])");
+              const firstMatch = dialogRef.current?.querySelector("#educator-browse [data-educator-match]:not([disabled]), #educator-browse [data-quick-tool-match]:not([disabled]), #educator-tool-results [data-hub-id]:not([hidden]) [data-hub-launch]:not([disabled])");
               if (firstMatch) {
                 event.preventDefault();
                 firstMatch.focus();
@@ -2534,7 +2551,7 @@ function EducatorHubModal(props) {
         /* @__PURE__ */ React.createElement(EducatorIcon, { name: relatedQuickTool.icon, size: 18, fallback: "\u2726" }),
         tr("educator_hub.quick_tool_match", "Quick Tool \xB7 {title}", { title: relatedQuickTool.title }),
         /* @__PURE__ */ React.createElement(EducatorIcon, { name: "ArrowRight", size: 16, fallback: "\u2192" })
-      ), !hubFiltered && hubCards.length > 0 && hubVisibleCount === 0 && /* @__PURE__ */ React.createElement("button", { type: "button", className: "eh-action", onClick: () => setHubCollapsedSections([]) }, tr("educator_hub.expand_all", "Expand all categories")), !hubFiltered && quickCards.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "eh-row eh-recent" }, /* @__PURE__ */ React.createElement("span", null, tr("hub.quick_access", "Quick access")), quickCards.slice(0, 3).map((card) => /* @__PURE__ */ React.createElement("button", { type: "button", className: "eh-action", key: card.id, disabled: card.id === "pdf-accessibility" && !!pdfBatchIntakeProgress, onClick: () => activateHubCard(card.id) }, card.label))), /* @__PURE__ */ React.createElement(
+      ), !hubFiltered && hubCards.length > 0 && hubVisibleCount === 0 && /* @__PURE__ */ React.createElement("button", { type: "button", className: "eh-action", onClick: () => setHubCollapsedSections([]) }, tr("educator_hub.expand_all", "Expand all categories")), !hubFiltered && browseQuickCards.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "eh-row eh-recent" }, /* @__PURE__ */ React.createElement("span", null, tr("hub.quick_access", "Quick access")), browseQuickCards.slice(0, 3).map((card) => /* @__PURE__ */ React.createElement("button", { type: "button", className: "eh-action", key: card.id, disabled: card.id === "pdf-accessibility" && !!pdfBatchIntakeProgress, onClick: () => activateHubCard(card.id) }, card.label))), /* @__PURE__ */ React.createElement(
         "div",
         {
           ref: hubGridRef,

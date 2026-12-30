@@ -296,7 +296,7 @@
         }
     }
 
-    function _assetCandidates(relPath) {
+    function _assetCandidates(relPath, studentHeart) {
         const urls = [];
         const desktop = _isDesktopBundledApp();
         const offlineOnly = _isOfflineOnlyPolicy();
@@ -307,7 +307,9 @@
                 if (!desktop) urls.push(new URL('/' + relPath, href).href);
             }
         } catch (_) {}
-        if (!desktop && !offlineOnly) {
+        // A packaged desktop still uses only its own files. The worker
+        // checks consent and the exact Heart asset before any remote fetch.
+        if (!desktop && (!offlineOnly || studentHeart === 'download' || studentHeart === 'cached')) {
             urls.push(CDN_ORIGIN + '/' + relPath);
         }
         return Array.from(new Set(urls));
@@ -1599,7 +1601,11 @@ function tokenize(ps) {
             return true;
         }
 
-        async function _fetchVerifiedAsset(spec, candidates, offlineOnly) {
+        async function _fetchVerifiedAsset(spec, candidates, offlineOnly, studentHeart) {
+            // The opt-in is confined to these three public, integrity-pinned
+            // files for this init. Never relax the worker's offline policy.
+            const heartFile = spec.path === ASSETS.model.path || spec.path === ASSETS.lexicon.path || spec.path === ASSETS.tokenizer.path;
+            const heartUrl = studentHeart && heartFile ? 'https://alloflow-cdn.pages.dev/' + spec.path : null;
             const cacheKey = (candidates && candidates[candidates.length - 1]) || ('https://alloflow-cdn.pages.dev/' + spec.path);
             for (const url of candidates) {
                 try {
@@ -1613,16 +1619,17 @@ function tokenize(ps) {
                     if (hit && hit.ok && hit.buffer && await _verifyAssetBytes(hit.buffer, spec)) return hit.buffer;
                 } catch (_) {}
             }
+            if (studentHeart === 'cached') throw new Error('Saved voice file unavailable');
             let lastErr = null;
             for (const url of candidates) {
-                const isRemoteHttps = /^https:\/\//i.test(url);
-                if (offlineOnly && isRemoteHttps) {
+                const isWebUrl = /^https?:/i.test(url);
+                if (offlineOnly && isWebUrl && !(studentHeart === 'download' && url === heartUrl)) {
                     try {
                         if (typeof self.location === 'object' && new URL(url).origin !== self.location.origin) continue;
                     } catch (_) { continue; }
                 }
                 try {
-                    const init = isRemoteHttps ? { credentials: 'omit', referrerPolicy: 'no-referrer' } : undefined;
+                    const init = isWebUrl ? { credentials: 'omit', referrerPolicy: 'no-referrer' } : undefined;
                     const res = await fetch(url, init);
                     if (!res.ok) { lastErr = new Error('HTTP ' + res.status + ' for ' + spec.path); continue; }
                     const buf = await res.arrayBuffer();
@@ -1767,7 +1774,7 @@ function tokenize(ps) {
         const _sessions = new Map(); // voiceId -> { session, spec }
         const _voiceCandidates = new Map();
 
-        async function _ensureCore(lexCandidates, tokCandidates, offlineOnly) {
+        async function _ensureCore(lexCandidates, tokCandidates, offlineOnly, studentHeart) {
             _offlineOnly = !!offlineOnly;
             if (_frontendReady && _ort) return;
             self.postMessage({ type: 'progress', stage: 'Loading ONNX runtime', pct: 0.1 });
@@ -1782,8 +1789,8 @@ function tokenize(ps) {
             }
             self.postMessage({ type: 'progress', stage: 'Loading English lexicon', pct: 0.3 });
             const [lexBuf, tokBuf] = await Promise.all([
-                _fetchVerifiedAsset(ASSETS.lexicon, lexCandidates, _offlineOnly),
-                _fetchVerifiedAsset(ASSETS.tokenizer, tokCandidates, _offlineOnly),
+                _fetchVerifiedAsset(ASSETS.lexicon, lexCandidates, _offlineOnly, studentHeart),
+                _fetchVerifiedAsset(ASSETS.tokenizer, tokCandidates, _offlineOnly, studentHeart),
             ]);
             const tokJson = JSON.parse(new TextDecoder('utf-8').decode(tokBuf));
             await loadTokenizer(tokJson);
@@ -1792,7 +1799,7 @@ function tokenize(ps) {
             _frontendReady = true;
         }
 
-        async function _ensureVoiceSession(voiceId, modelCandidates) {
+        async function _ensureVoiceSession(voiceId, modelCandidates, studentHeart) {
             const vid = Object.prototype.hasOwnProperty.call(ASSETS.voices, voiceId) ? voiceId : DEFAULT_VOICE_ID;
             if (_sessions.has(vid)) {
                 // Bump LRU order
@@ -1814,7 +1821,7 @@ function tokenize(ps) {
             }
 
             self.postMessage({ type: 'progress', stage: 'Loading ' + spec.name + ' (' + spec.sizeLabel + ')', pct: 0.55 });
-            const modelBuf = await _fetchVerifiedAsset(spec, cands, _offlineOnly);
+            const modelBuf = await _fetchVerifiedAsset(spec, cands, _offlineOnly, studentHeart);
             self.postMessage({ type: 'progress', stage: 'Preparing ' + spec.name + ' voice model', pct: 0.85 });
             // Phonon ONNX models trigger an ORT-1.21 GatherSliceToSplitFusion duplicate-name
             // bug under graphOptimizationLevel:'all'; Heart v2g runs cleanly on 'all'.
@@ -1921,8 +1928,9 @@ function tokenize(ps) {
                     if (data.candidates && data.candidates.voices) {
                         for (const [k, v] of Object.entries(data.candidates.voices)) _voiceCandidates.set(k, v);
                     }
-                    await _ensureCore(data.candidates.lexicon, data.candidates.tokenizer, !!data.offlineOnly);
-                    await _ensureVoiceSession(vid, data.candidates.model);
+                    const studentHeart = vid === DEFAULT_VOICE_ID ? data.studentHeart : null;
+                    await _ensureCore(data.candidates.lexicon, data.candidates.tokenizer, !!data.offlineOnly, studentHeart);
+                    await _ensureVoiceSession(vid, data.candidates.model, studentHeart);
                     self.postMessage({ type: 'progress', stage: 'Ready', pct: 1.0 });
                     self.postMessage({ type: 'ready', id: data.id || '__init__', voice: vid });
                     return;
@@ -2200,7 +2208,7 @@ function tokenize(ps) {
         return map;
     }
 
-    async function init(onProgress, voiceId) {
+    async function init(onProgress, voiceId, options) {
         if (typeof onProgress === 'function') _onProgress = onProgress;
         else if (typeof onProgress === 'string' && !voiceId) voiceId = onProgress;
         if (isIosCanvasRuntime()) {
@@ -2212,8 +2220,15 @@ function tokenize(ps) {
         if (_ready && _worker && _readyVoices.has(vid)) return true;
         if (_voiceInitPromises.has(vid)) return _voiceInitPromises.get(vid);
 
+        const studentHeart = options?.studentHeart;
+        if (studentHeart && (vid !== DEFAULT_FAST_VOICE_ID || !['cached', 'download'].includes(studentHeart))) return false;
+        const downloadBlocked = () => studentHeart === 'download' && (window.__alloLearnerRoleActive !== true
+            || window.__alloOfflineOnly === true || window.__alloAiSecretsLocked === true || window.navigator?.onLine === false
+            || window.AlloModules?.AlloCommands?.modelCache?.policy?.() === 'off');
+        if (downloadBlocked()) return false;
         const promise = (async () => {
             const w = await _createWorker();
+            if (downloadBlocked()) return false;
             const initId = '__init_' + vid + '_' + (++_msgId);
             return await new Promise((resolve, reject) => {
                 _pending.set(initId, { resolve, reject });
@@ -2222,11 +2237,12 @@ function tokenize(ps) {
                     type: 'init',
                     id: initId,
                     voice: vid,
+                    studentHeart,
                     offlineOnly: _isOfflineOnlyPolicy(),
                     candidates: {
-                        model: _assetCandidates(VOICE_BY_ID[vid].path),
-                        lexicon: _assetCandidates(ASSETS.lexicon.path),
-                        tokenizer: _assetCandidates(ASSETS.tokenizer.path),
+                        model: _assetCandidates(VOICE_BY_ID[vid].path, studentHeart),
+                        lexicon: _assetCandidates(ASSETS.lexicon.path, studentHeart),
+                        tokenizer: _assetCandidates(ASSETS.tokenizer.path, studentHeart),
                         voices: _allVoiceCandidates(),
                     },
                 });

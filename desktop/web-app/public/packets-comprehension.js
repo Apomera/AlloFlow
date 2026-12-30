@@ -215,6 +215,8 @@
       if (!raw) return;
       var obj = safeParse(raw);
       if (!obj || typeof obj !== 'object') return;
+      if (typeof obj.zoneFilter === 'string' && /^(all|elem|elem_23|elem_45|hilo|ms|hs)$/.test(obj.zoneFilter)) state.zoneFilter = obj.zoneFilter;
+      if (typeof obj.genreFilter === 'string' && /^(all|informational|literary|argumentative|paired_synthesis)$/.test(obj.genreFilter)) state.genreFilter = obj.genreFilter;
       if (typeof obj.passageId === 'string' && bank && bank.getPassage(obj.passageId)) state.passageId = obj.passageId;
       if (typeof obj.customTitle === 'string') state.customTitle = obj.customTitle.slice(0, 80);
       if (typeof obj.customText === 'string') state.customText = obj.customText.slice(0, 6000);
@@ -240,12 +242,12 @@
     try { if (window.localStorage) window.localStorage.setItem(STORE_KEY, JSON.stringify(prefs)); } catch (_) {}
   }
 
-  var ZONE_LABELS = { hilo: 'Accessible Hi-Lo', ms: 'Middle School (6\u20138)', hs: 'Grade-Level HS' };
+  var ZONE_LABELS = { elem: 'Elementary (2–5)', elem_23: 'Early Readers (2\u20133)', elem_45: 'Upper Elementary (4\u20135)', hilo: 'Accessible Hi-Lo', ms: 'Middle School (6\u20138)', hs: 'Grade-Level HS' };
   var GENRE_LABELS = { informational: 'Informational', literary: 'Literary', argumentative: 'Paired Arguments', paired_synthesis: 'Paired Texts' };
 
   function normalizeZone(rawZone, band) {
     var z = String(rawZone || '').trim().toLowerCase();
-    if (z === 'hilo' || z === 'ms' || z === 'hs') return z;
+    if (z === 'elem' || z === 'elem_23' || z === 'elem_45' || z === 'hilo' || z === 'ms' || z === 'hs') return z;
     if (z === 'bridge') return 'hilo';
     if (z === 'builder') return 'ms';
     if (z === 'advanced') return 'hs';
@@ -256,9 +258,25 @@
     return '';
   }
 
-  function showHandoffBanner(message) {
+  var COMP_FROM_MAP = {
+    console: { label: 'Class progress', href: 'packets-district-console.html' },
+    'district-console': { label: 'Class progress', href: 'packets-district-console.html' },
+    'week-planner': { label: 'Weekly Rotation Planner', href: 'packets-week-planner.html' },
+    week: { label: 'Weekly Rotation Planner', href: 'packets-week-planner.html' },
+    'lesson-block': { label: 'Small-Group Lesson Block', href: 'packets-lesson-block.html' },
+    block: { label: 'Small-Group Lesson Block', href: 'packets-lesson-block.html' },
+    results: { label: 'Add up results', href: 'packets-results.html' },
+    progress: { label: 'My Reading & Math Progress', href: 'packets-my-progress.html' },
+    alloflow: { label: 'AlloFlow', href: 'packets.html' }
+  };
+
+  function showHandoffBanner(message, opts) {
+    var o = opts && typeof opts === 'object' ? opts : {};
     var text = String(message || '').trim();
-    if (!text) return;
+    var fromKey = String(o.from || '').trim().toLowerCase();
+    var fromCtx = fromKey && Object.prototype.hasOwnProperty.call(COMP_FROM_MAP, fromKey) ? COMP_FROM_MAP[fromKey] : null;
+    var words = Array.isArray(o.words) ? o.words.filter(Boolean) : [];
+    if (!text && !fromCtx && !words.length) return;
     var step1 = $('step-1');
     if (!step1) return;
     var banner = $('handoff-banner');
@@ -275,7 +293,31 @@
         step1.appendChild(banner);
       }
     }
-    banner.textContent = text;
+    banner.textContent = '';
+    if (text) {
+      banner.appendChild(el('p', '', text));
+    }
+    if (words.length) {
+      var pillWrap = el('div', 'scaffolder-chips');
+      pillWrap.id = 'handoff-words-strip';
+      pillWrap.setAttribute('data-handoff-words', '1');
+      pillWrap.setAttribute('role', 'region');
+      pillWrap.setAttribute('aria-label', 'Carried focus words');
+      var lbl = el('span', 'result-sub', 'Focus words: ');
+      pillWrap.appendChild(lbl);
+      words.forEach(function (w) {
+        pillWrap.appendChild(el('span', 'scaffolder-chip', w));
+      });
+      banner.appendChild(pillWrap);
+    }
+    if (fromCtx) {
+      var retRow = el('div', 'actions');
+      var retLink = el('a', 'btn btn-small', 'Return to ' + fromCtx.label);
+      retLink.setAttribute('href', fromCtx.href);
+      retLink.setAttribute('data-return-context-link', fromKey);
+      retRow.appendChild(retLink);
+      banner.appendChild(retRow);
+    }
     banner.hidden = false;
   }
 
@@ -381,35 +423,92 @@
 
   function applyHash() {
     var raw = String((window.location && window.location.hash) || '').replace(/^#/, '');
-    if (!raw || raw === 'import-draft') return '';
-    if (raw === 'check-mode') { state.mode = 'probe'; return ''; }
-    if (raw === 'practice-mode') { state.mode = 'practice'; return ''; }
-    var params = {};
+    if (!raw || raw === 'import-draft' || raw === 'open-file') return null;
+    if (raw === 'check-mode' || raw === 'practice-mode') {
+      state.mode = raw === 'check-mode' ? 'probe' : 'practice';
+      if (window.history && typeof window.history.replaceState === 'function' && window.location) {
+        try { window.history.replaceState(null, '', window.location.pathname + (window.location.search || '')); } catch (_) {}
+      }
+      return null;
+    }
+    var params = Object.create(null);
     raw.split('&').forEach(function (pair) {
       var eq = pair.indexOf('=');
       if (eq > 0) {
-        try { params[pair.slice(0, eq)] = decodeURIComponent(pair.slice(eq + 1)); } catch (_) {}
+        var k = pair.slice(0, eq).trim().toLowerCase();
+        if (!k || k === '__proto__' || k === 'constructor' || k === 'prototype') return;
+        try { params[k] = decodeURIComponent(pair.slice(eq + 1).replace(/\+/g, ' ')); } catch (_) {}
       }
     });
-    if (params.passage && bank && bank.getPassage(params.passage)) state.passageId = params.passage;
+    var hasKnown = false;
+    if (params.passage && bank && bank.getPassage(params.passage)) { state.passageId = params.passage; hasKnown = true; }
     var mappedZone = normalizeZone(params.zone, '');
-    if (mappedZone) state.zoneFilter = mappedZone;
+    if (mappedZone) { state.zoneFilter = mappedZone; hasKnown = true; }
     var validGenre = params.genre && /^(informational|literary|argumentative|paired_synthesis)$/.test(params.genre) ? params.genre : '';
-    if (validGenre) state.genreFilter = validGenre;
+    if (validGenre) { state.genreFilter = validGenre; hasKnown = true; }
     if ((mappedZone || validGenre) && !params.passage && bank) {
       var list = bank.filterPassages({ zone: state.zoneFilter, genre: state.genreFilter });
       if (list && list.length) state.passageId = list[0].id;
     }
-    if (typeof params.title === 'string' && params.title.trim()) state.title = params.title.trim().slice(0, 80);
-    if (params.mode === 'probe' || params.mode === 'check') state.mode = 'probe';
-    if (params.mode === 'practice') state.mode = 'practice';
+    if (typeof params.title === 'string' && params.title.trim()) { state.title = params.title.trim().slice(0, 80); hasKnown = true; }
+    if (params.mode === 'probe' || params.mode === 'check') { state.mode = 'probe'; hasKnown = true; }
+    if (params.mode === 'practice') { state.mode = 'practice'; hasKnown = true; }
+
+    var carriedLearners = [];
+    var learnersRaw = params.learners || params.learner || '';
+    if (learnersRaw) {
+      hasKnown = true;
+      var seenL = Object.create(null);
+      learnersRaw.split(/[\r\n,;]+/).forEach(function (tok) {
+        var clean = String(tok || '').replace(/[^\w .-]+/g, '').replace(/\s+/g, ' ').trim().slice(0, 40);
+        if (!clean || clean === 'SmallGroup' || seenL[clean.toLowerCase()] || carriedLearners.length >= MAX_STUDENTS) return;
+        seenL[clean.toLowerCase()] = true;
+        carriedLearners.push(clean);
+      });
+      if (carriedLearners.length && $('f-batch-names')) {
+        $('f-batch-names').value = carriedLearners.join('\n');
+        if ($('batch')) $('batch').open = true;
+      }
+    }
+
+    var carriedWords = [];
+    if (params.words) {
+      hasKnown = true;
+      var seenW = Object.create(null);
+      params.words.split(/[\r\n,;]+/).forEach(function (tok) {
+        var cleanW = String(tok || '').replace(/[^A-Za-z0-9' -]+/g, '').replace(/\s+/g, ' ').trim().slice(0, 48);
+        if (!cleanW || seenW[cleanW.toLowerCase()] || carriedWords.length >= 16) return;
+        seenW[cleanW.toLowerCase()] = true;
+        carriedWords.push(cleanW);
+      });
+    }
+
+    var fromKey = params.from ? String(params.from).trim().toLowerCase().slice(0, 40) : '';
+    var fromCtx = fromKey && Object.prototype.hasOwnProperty.call(COMP_FROM_MAP, fromKey) ? COMP_FROM_MAP[fromKey] : null;
+    if (fromKey) hasKnown = true;
+
+    if (hasKnown && window.history && typeof window.history.replaceState === 'function' && window.location) {
+      try {
+        window.history.replaceState(null, '', window.location.pathname + (window.location.search || ''));
+      } catch (_) {}
+    }
+
+    var msgParts = [];
+    if (fromCtx) {
+      msgParts.push('Launched from ' + fromCtx.label + (carriedLearners.length ? (' for ' + carriedLearners.join(', ')) : '') + '.');
+    } else if (carriedLearners.length) {
+      msgParts.push('Loaded code name' + (carriedLearners.length === 1 ? '' : 's') + ': ' + carriedLearners.join(', ') + '.');
+    }
     if (mappedZone || validGenre) {
       var parts = [];
       if (mappedZone && ZONE_LABELS[mappedZone]) parts.push(ZONE_LABELS[mappedZone]);
       if (validGenre && GENRE_LABELS[validGenre]) parts.push(GENRE_LABELS[validGenre]);
-      return 'Loaded recommended comprehension practice from My Reading Progress (' + parts.join(' \u00b7 ') + ').';
+      msgParts.push('Loaded recommended comprehension practice' + (fromCtx ? '' : ' from My Reading Progress') + ' (' + parts.join(' \u00b7 ') + ').');
     }
-    return '';
+    if (msgParts.length || carriedWords.length || fromCtx) {
+      return { text: msgParts.join(' '), from: fromKey, words: carriedWords, learners: carriedLearners };
+    }
+    return null;
   }
 
   function fileSize(bytes) {
@@ -424,9 +523,9 @@
     var host = $('passage-list');
     if (!host || !bank) return;
     host.textContent = '';
-    var zoneLabel = { hilo: 'Accessible Hi-Lo', ms: 'Middle School (6\u20138)', hs: 'Grade-Level HS' };
+    var zoneLabel = { elem_23: 'Early Readers (2\u20133)', elem_45: 'Upper Elementary (4\u20135)', hilo: 'Accessible Hi-Lo', ms: 'Middle School (6\u20138)', hs: 'Grade-Level HS' };
     var genreLabel = { informational: 'Informational', literary: 'Literary', argumentative: 'Paired Arguments', paired_synthesis: 'Paired Texts' };
-    var orgLabel = { main_idea_web: 'Main Idea Web', cause_effect: 'Cause & Effect', plot_arc: 'Plot Arc', claim_counterclaim: 'Claim & Counterclaim' };
+    var orgLabel = { main_idea_web: 'Main Idea Web', cause_effect: 'Cause & Effect', plot_arc: 'Plot Arc', claim_counterclaim: 'Claim & Counterclaim', story_retell_swbst: 'Story Retell (SWBST)', compare_contrast: 'Compare & Contrast', sequence_flow: 'Sequence Flow' };
     var list = bank.filterPassages({ zone: state.zoneFilter, genre: state.genreFilter });
     list.forEach(function (p) {
       var card = el('button', 'template-card');
@@ -787,7 +886,16 @@
     show('save', false);
     show('try', false);
     try {
-      var res = builder.buildHtml(currentBuildOptions());
+      var optsNow = currentBuildOptions();
+      var wantCog = optsNow.mode !== 'probe' && Array.isArray(optsNow.homeLanguages) && optsNow.homeLanguages.some(function (c) {
+        var base = String(c || '').toLowerCase().split(/[-_]/)[0];
+        return base === 'es' || base === 'fr' || base === 'pt';
+      });
+      if (wantCog && !window.AlloPacketCognateBridge) {
+        loadScriptOnce('packets_cognate_bridge.js').then(function () { buildPacket(); }, function () {});
+      }
+      if (window.AlloPacketCognateBridge) optsNow.cognateBridge = window.AlloPacketCognateBridge;
+      var res = builder.buildHtml(optsNow);
       built = { html: res.html, fileName: res.fileName, itemCount: res.itemCount };
       if ($('f-title') && !$('f-title').value.trim()) $('f-title').value = res.lesson.title;
       var bytes = new Blob([res.html], { type: 'text/html' }).size;
@@ -821,10 +929,15 @@
     a.href = url;
     a.download = name;
     a.hidden = true;
-    doc.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 15000);
+    var okD = false;
+    try {
+      doc.body.appendChild(a);
+      a.click();
+      okD = true;
+    } finally {
+      if (a.parentNode) a.parentNode.removeChild(a);
+      setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, okD ? 15000 : 0);
+    }
   }
 
   function loadScriptOnce(src) {
@@ -1309,6 +1422,106 @@
       });
     });
 
+    if ($('btn-k5-unit-bundle')) $('btn-k5-unit-bundle').addEventListener('click', function () {
+      var btn = $('btn-k5-unit-bundle');
+      btn.disabled = true;
+      setText('k5-bundle-status', 'Building offline K–5 Literacy Unit Bundle (.zip)...');
+      Promise.all([
+        loadScriptOnce('packets_k5_bundle.js'),
+        loadScriptOnce('packets_morphology_bank.js'),
+        loadScriptOnce('packet_morphology_builder.js'),
+        loadScriptOnce('packets_heart_words_en.js'),
+        loadScriptOnce('packets_vocab_bank_en.js'),
+        loadScriptOnce('packet_vocab_builder.js'),
+        loadScriptOnce('packet_read_along_builder.js'),
+        loadScriptOnce('packets_cognate_bridge.js'),
+        loadScriptOnce('packets_family_note.js'),
+        loadScriptOnce('packets_literacy_desk_cards.js'),
+      ]).then(function () {
+        if (window.AlloVocabBank && typeof window.AlloVocabBank.load === 'function') {
+          return window.AlloVocabBank.load().catch(function () {});
+        }
+      }).then(function () {
+        if (!window.AlloPacketK5Bundle || typeof window.AlloPacketK5Bundle.buildK5UnitBundleZip !== 'function') {
+          throw new Error('Could not load K-5 unit bundle builder.');
+        }
+        var opts = currentBuildOptions();
+        var bundle = window.AlloPacketK5Bundle.buildK5UnitBundleZip({
+          zipApi: window.AlloPacketZip,
+          loader: loader,
+          compBuilder: builder,
+          compBank: bank,
+          morphBank: window.AlloMorphologyBank,
+          morphBuilder: window.AlloPacketMorphology,
+          heartWords: window.AlloPacketHeartWords,
+          vocabBuilder: window.AlloPacketVocab,
+          vocabBank: window.AlloVocabBank,
+          readAlongBuilder: window.AlloPacketReadAlong,
+          cognateBridge: window.AlloPacketCognateBridge,
+          familyNote: window.AlloPacketFamilyNote,
+          deskCards: window.AlloPacketLiteracyDeskCards,
+          stationBilingual: window.AlloPacketStationBilingual,
+          passageId: opts.passageId,
+          customPassage: opts.customPassage,
+          title: opts.title,
+          learner: opts.learner,
+          readAloud: opts.readAloud,
+          homeLanguages: opts.homeLanguages,
+          stationMode: opts.stationMode,
+          qrPublicKey: opts.qrPublicKey,
+        });
+        triggerDownload(bundle.fileName, new Blob(bundle.parts, { type: 'application/zip' }), 'application/zip');
+        setText('k5-bundle-status', 'Downloaded ' + bundle.fileName + ' (' + bundle.files.length + ' files: Word Study, Deep Vocabulary, Phrase-Cued Read-Along, Comprehension, Family Slip & Teacher Guide).');
+      }).catch(function (err) {
+        setText('k5-bundle-status', 'Could not build K–5 unit bundle: ' + String((err && err.message) || err));
+      }).finally(function () {
+        btn.disabled = false;
+      });
+    });
+
+    if ($('btn-comp-family-slip')) $('btn-comp-family-slip').addEventListener('click', function () {
+      var btn = $('btn-comp-family-slip');
+      btn.disabled = true;
+      setText('k5-bundle-status', 'Building 2-up Family Reading Conversation Slip (.html)...');
+      loadScriptOnce('packets_family_note.js').then(function () {
+        var fnApi = window.AlloPacketFamilyNote;
+        if (!fnApi || typeof fnApi.buildFamilyPracticeNoteHtml !== 'function') {
+          throw new Error('Family note builder did not load.');
+        }
+        var opts = currentBuildOptions();
+        var curated = opts.passageId && bank
+          ? (typeof bank.resolvePassage === 'function' ? bank.resolvePassage(opts.passageId) : bank.getPassage(opts.passageId))
+          : null;
+        var title = String(opts.title || (curated && curated.title) || 'Classroom Reading').trim();
+        var items = [];
+        if (curated && Array.isArray(curated.vocab)) {
+          curated.vocab.slice(0, 6).forEach(function (v) {
+            if (v && v.word) items.push({ primary: v.word, secondary: v.def || '' });
+          });
+        }
+        if (!items.length) {
+          items.push({ primary: 'Main Idea & Evidence', secondary: 'Retell the passage in 1–2 sentences and share one supporting detail.' });
+        }
+        var firstLang = (Array.isArray(opts.homeLanguages) && opts.homeLanguages[0]) || 'en';
+        var html = fnApi.buildFamilyPracticeNoteHtml({
+          title: title,
+          studioLabel: 'AlloFlow Guided Comprehension',
+          homeLang: firstLang,
+          literacySkill: 'comprehension_talk',
+          items: items,
+          stationBilingual: window.AlloPacketStationBilingual,
+        });
+        var slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'reading-passage';
+        var fname = slug + '__family-reading-slip.html';
+        triggerDownload(fname, new Blob([html], { type: 'text/html;charset=utf-8' }), 'text/html;charset=utf-8');
+        setText('k5-bundle-status', 'Downloaded ' + fname + ' (2-up zero-script Family Reading Conversation Slip).');
+      }).catch(function (err) {
+        setText('k5-bundle-status', 'Could not build Family Reading Slip: ' + String((err && err.message) || err));
+      }).finally(function () {
+        btn.disabled = false;
+      });
+    });
+
     function applyReopenedHtml(htmlText, label) {
       var got = builder.reopenFromHtml(String(htmlText || ''));
       show('reopen-note', true);
@@ -1414,7 +1627,10 @@
     mountCvdPaletteToggle();
     syncUi();
     applyCvdPalette(!!state.cvdPalette);
-    if (hashBanner) showHandoffBanner(hashBanner);
+    if (hashBanner) {
+      if (typeof hashBanner === 'string') showHandoffBanner(hashBanner);
+      else showHandoffBanner(hashBanner.text, hashBanner);
+    }
     bindEvents();
     consumeIncomingHandoff();
     if (state.useAudioShards && !usingCustom()) loadAudioShardForCurrentPassage();

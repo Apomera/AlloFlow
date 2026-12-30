@@ -103,8 +103,8 @@ const createTTS = deps => {
   // preference as district approval. Local/device speech remains available.
   // Student AI off (owner decision 2026-11-04): learners get no cloud voice.
   // Prepared clips play first in each surface. An on-device engine (Kokoro,
-  // Piper) that is ALREADY on this device may still read, since nothing
-  // leaves the device; it is never downloaded for the learner. Otherwise
+  // Piper) already on this device may still read. A separate foreground
+  // Listen action can ask for a local Heart Fast download. Otherwise
   // callers receive the existing "no URL" result and read aloud with the
   // device voice (speechSynthesis). Teachers never carry this flag.
   const _studentCloudTtsOff = () => {
@@ -1112,17 +1112,23 @@ const createTTS = deps => {
   // the model cache and fetches nothing. Desktop keeps its existing licence
   // to fetch, since that build ships expecting the local voice.
   let kokoroFastLoadPromise = null;
-  const kokoroFastModelOnDevice = async () => {
+  const fastVoiceReady = (engine, id) => !!(engine?.ready && (typeof engine.isVoiceReady !== 'function' || engine.isVoiceReady(id)));
+  const kokoroFastModelOnDevice = async voiceId => {
     try {
-      if (window._kokoroFastTTS && window._kokoroFastTTS.ready) return true;
+      if (voiceId ? fastVoiceReady(window._kokoroFastTTS, voiceId) : window._kokoroFastTTS?.ready) return true;
       const mc = window.AlloModules && window.AlloModules.AlloCommands && window.AlloModules.AlloCommands.modelCache;
+      if (voiceId && typeof mc?.hasUrlLike === 'function') {
+        // A saved Wren (or any other Fast voice) is not a saved Heart.
+        const file = voiceId === FAST_KOKORO_VOICE_ID ? 'heart_v2g_noint8.onnx' : voiceId.split('_')[1] + '.onnx';
+        return !!(await mc.hasUrlLike(['runtime_assets/tts/', file]));
+      }
       if (!mc || typeof mc.hasKokoroFast !== 'function') return false;
       return !!(await mc.hasKokoroFast());
     } catch (_) {
       return false;
     }
   };
-  const ensureKokoroFastTts = async (timeoutMs, signal, allowDownload, voiceId, allowStudentExplicitLoad = false) => {
+  const ensureKokoroFastTts = async (timeoutMs, signal, allowDownload, voiceId, allowStudentExplicitLoad = false, studentHeart = null) => {
     try {
       const throwIfCancelled = () => {
         if (!signal?.aborted) return;
@@ -1138,7 +1144,9 @@ const createTTS = deps => {
       if (typeof window.__loadKokoroFastTTS !== 'function') {
         return window._kokoroFastTTS && window._kokoroFastTTS.ready ? window._kokoroFastTTS : null;
       }
-      const onDevice = await kokoroFastModelOnDevice();
+      // The foreground reader already checked the exact model with a
+      // deadline. Do not wait on the storage bridge again here.
+      const onDevice = studentHeart ? studentHeart === 'cached' : await kokoroFastModelOnDevice(_studentCloudTtsOff() ? targetVoice : undefined);
       throwIfCancelled();
       const canFetch = allowDownload === true && (!_studentCloudTtsOff() || allowStudentExplicitLoad === true);
       if (!onDevice && !canFetch && (!window._isDesktopBundledApp || _studentCloudTtsOff())) {
@@ -1147,7 +1155,13 @@ const createTTS = deps => {
       }
       if (!kokoroFastLoadPromise) {
         window.__kokoroFastTTSDownloading = true;
-        kokoroFastLoadPromise = Promise.resolve(window.__loadKokoroFastTTS(null, targetVoice)).then(() => window._kokoroFastTTS && window._kokoroFastTTS.ready ? window._kokoroFastTTS : null).catch(error => {
+        const mode = studentHeart || (_studentCloudTtsOff() && !canFetch && targetVoice === FAST_KOKORO_VOICE_ID ? 'cached' : null);
+        kokoroFastLoadPromise = Promise.resolve().then(() => {
+          throwIfCancelled();
+          return mode ? window.__loadKokoroFastTTS(null, targetVoice, {
+            studentHeart: mode
+          }) : window.__loadKokoroFastTTS(null, targetVoice);
+        }).then(() => window._kokoroFastTTS && window._kokoroFastTTS.ready ? window._kokoroFastTTS : null).catch(error => {
           console.warn('[TTS] Heart Fast loader failed:', _ttsDiagnosticCode(error));
           return null;
         }).finally(() => {
@@ -1380,15 +1394,14 @@ const createTTS = deps => {
         }
         const isKokoroVoice = KOKORO_VOICE_PREFIX.test(voice);
         const isFastVoice = _isFastKokoroVoice(voice);
-        const fastVoiceAllowed = isFastVoice || !(window._kokoroTTS && window._kokoroTTS.ready && isKokoroVoice) && (window._kokoroFastTTS?.ready || (await kokoroFastModelOnDevice()) || allowLocalNeuralLoad && typeof window.__loadKokoroFastTTS === 'function');
+        const targetFastVoice = _resolveFastKokoroVoice(voice);
+        const fastVoiceAllowed = isFastVoice || !(window._kokoroTTS && window._kokoroTTS.ready && isKokoroVoice) && ((await kokoroFastModelOnDevice(targetFastVoice)) || allowLocalNeuralLoad && typeof window.__loadKokoroFastTTS === 'function');
         if (fastVoiceAllowed) {
-          const targetFastVoice = _resolveFastKokoroVoice(voice);
           let fastEngine = window._kokoroFastTTS;
-          const fastVoiceReady = !!(fastEngine && fastEngine.ready && (typeof fastEngine.isVoiceReady !== 'function' || fastEngine.isVoiceReady(targetFastVoice)));
-          if (!fastVoiceReady && typeof window.__loadKokoroFastTTS === 'function' && (allowLocalNeuralLoad || (await kokoroFastModelOnDevice()))) {
+          if (!fastVoiceReady(fastEngine, targetFastVoice) && typeof window.__loadKokoroFastTTS === 'function' && (allowLocalNeuralLoad || (await kokoroFastModelOnDevice(targetFastVoice)))) {
             fastEngine = await ensureKokoroFastTts(undefined, signal, allowLocalNeuralLoad, targetFastVoice, allowLocalNeuralLoad);
           }
-          if (fastEngine && fastEngine.ready) {
+          if (fastVoiceReady(fastEngine, targetFastVoice)) {
             const speakFn = streaming && typeof fastEngine.speakStreaming === 'function' ? fastEngine.speakStreaming : fastEngine.speak;
             const url = await speakFn.call(fastEngine, localText, targetFastVoice, speed, word === true ? {
               signal,
@@ -3187,10 +3200,86 @@ const createTTS = deps => {
     console.error("[TTS-Bot] ❌ All retries exhausted after backoff:", _ttsDiagnosticCode(lastError));
     throw lastError;
   };
+
+  // Only the foreground reader calls this, after it has tried the teacher's
+  // recording. A warm-up, automatic speech or background request never asks.
+  const prepareStudentReadAloud = async ({
+    voice,
+    language,
+    signal,
+    addToast
+  }) => {
+    const heart = FAST_KOKORO_VOICE_ID;
+    const isCurrent = () => {
+      const provider = String(getAiUserConfig()?.ttsProvider || 'auto').trim().toLowerCase();
+      return !signal?.aborted && window.__alloLearnerRoleActive === true && !isGlobalMuted?.() && !window.__alloIsGlobalMuted?.() && !window.__alloIsTtsOff?.() && provider !== 'off' && provider !== 'browser' && (provider === 'auto' || _studentCloudTtsOff());
+    };
+    const canDownload = () => isCurrent() && window.__alloOfflineOnly !== true && window.__alloAiSecretsLocked !== true && window.navigator?.onLine !== false && window.AlloModules?.AlloCommands?.modelCache?.policy?.() !== 'off';
+    if (!isCurrent() || !/^(?:english\b|en(?:[-_]|$))/i.test(String(language || '').trim()) || /^(?:browser|piper:)/i.test(voice || '') || window._isIOSCanvasEnv || window.__alloForceIosCanvas || typeof window.__loadKokoroFastTTS !== 'function' || typeof window.__alloCreateVerifiedWorker !== 'function' || typeof window.Worker !== 'function' || typeof WebAssembly === 'undefined' || state.studentVoicePending || fastVoiceReady(window._kokoroFastTTS, _resolveFastKokoroVoice(voice))) return;
+    if (state.studentVoiceDeclined) return 'browser';
+    state.studentVoicePending = true;
+    try {
+      // QR student links defer AlloCommands, which owns the model cache
+      // and routes binary files through AlloFlow Device Storage.
+      if (!window.AlloModules?.AlloCommands?.modelCache) {
+        const load = () => window.__alloPromoteModule('AlloCommands');
+        await awaitTtsHardDeadline(window.__alloEnsureLazyModule('AlloCommands', load, 'AlloCommands'), 6000, null, null, signal);
+      }
+      if (!isCurrent() || !window.AlloModules?.AlloCommands?.modelCache) return;
+      const checkCache = check => awaitTtsHardDeadline(check, 6000, null, 'Voice storage check timed out', signal);
+      if (KOKORO_VOICE_PREFIX.test(voice) && !_isFastKokoroVoice(voice) && (await checkCache(kokoroModelOnDevice()))) return;
+      if (_isFastKokoroVoice(voice) && voice !== heart && (await checkCache(kokoroFastModelOnDevice(voice)))) return;
+      if (await checkCache(kokoroFastModelOnDevice(heart))) {
+        const cached = await ensureKokoroFastTts(undefined, signal, false, heart, false, 'cached');
+        if (fastVoiceReady(cached, heart)) return heart;
+      }
+      if (!canDownload() || typeof setShowKokoroOfferModal !== 'function' || window.__kokoroFastTTSDownloading) return;
+      if (!window.AlloModules?.KokoroOfferModal?.KokoroOfferModal) {
+        await awaitTtsHardDeadline(window.__alloEnsureLazyModule('KokoroOfferModal', '__alloLazyKokoroOfferModal', 'KokoroOfferModal'), 6000, null, null, signal);
+      }
+      if (!canDownload() || !window.AlloModules?.KokoroOfferModal?.KokoroOfferModal) return;
+      // Do not place a synthesis timeout on a student's choice.
+      const accepted = await new Promise(resolve => {
+        let settled = false;
+        const cancel = () => studentChoice(null);
+        const studentChoice = value => {
+          if (settled) return;
+          settled = true;
+          signal?.removeEventListener('abort', cancel);
+          setShowKokoroOfferModal(current => current?.studentChoice === studentChoice ? false : current);
+          if (value === false) state.studentVoiceDeclined = true;
+          resolve(value === true);
+        };
+        signal?.addEventListener('abort', cancel, {
+          once: true
+        });
+        setShowKokoroOfferModal({
+          studentChoice
+        });
+      });
+      if (!accepted || !canDownload()) return 'browser';
+      const loaded = await ensureKokoroFastTts(undefined, signal, true, heart, true, 'download');
+      if (!isCurrent()) return;
+      if (fastVoiceReady(loaded, heart)) {
+        window.__alloSelectVoice?.(heart);
+        return heart;
+      }
+      const key = 'voice_engine.student_choice_failed';
+      const message = window.__alloT?.(key);
+      addToast?.(message && message !== key ? message : 'Heart Fast could not load. Using the device voice.', 'info');
+      return 'browser';
+    } catch (error) {
+      if (error?.name !== 'AbortError') _ttsTrace('student-voice:unavailable', null);
+      return 'browser';
+    } finally {
+      state.studentVoicePending = false;
+    }
+  };
   return {
     fetchTTSBytes,
     callTTS,
-    callTTSDirect
+    callTTSDirect,
+    prepareStudentReadAloud
   };
 };
 
@@ -3536,14 +3625,29 @@ const createSpeechPlayback = ({
   const play = async (request, o, id, signal) => {
     const {
       text,
-      voice,
       language,
       locale
     } = request;
+    let voice = request.voice;
     const {
       rate,
       volume
     } = o;
+    // This player is also used for automatic feedback and narration.
+    // A real button action (or an explicit caller signal) distinguishes
+    // foreground Listen from a timer or a speculative request.
+    const event = window.event;
+    const manual = o.userInitiated === true || o.userInitiated !== false && event?.isTrusted && /^(click|keydown|pointerup|touchend)$/.test(event.type);
+    if (manual && window.__alloLearnerRoleActive === true && typeof window.__alloPrepareStudentReadAloud === 'function') {
+      const choice = await window.__alloPrepareStudentReadAloud({
+        voice,
+        language,
+        signal,
+        addToast: _toast
+      });
+      if (signal?.aborted || !isCurrent(id) || choice === 'browser') return null;
+      if (choice) voice = choice;
+    }
     const isKokoroStreaming = typeof callTTS === 'function' && /^(?:af|am|bf|bm)_/i.test(String(voice || '')) && /^(?:english$|en(?:[-_]|$))/i.test(String(language || 'English').trim()) && window._kokoroTTS && window._kokoroTTS.ready && text.length > 120;
     const streamChunks = isKokoroStreaming ? _splitKokoroChunks(text) : [];
     if (streamChunks.length >= 2) {
@@ -3586,7 +3690,7 @@ const createSpeechPlayback = ({
       }
     }
     let url = null;
-    const warmEntry = o.force === true ? null : _prefetchInFlight.get(request.key);
+    const warmEntry = o.force === true || voice !== request.voice ? null : _prefetchInFlight.get(request.key);
     if (warmEntry) {
       url = await _awaitPrefetch(warmEntry, signal);
       if (!isCurrent(id)) return null;

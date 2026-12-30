@@ -38,7 +38,7 @@ beforeAll(() => {
   expect(end).toBeGreaterThan(start);
   const declarations = sliceBetween(host, '  const _saveChipIsWarning =', '  const [saveChipHidden,', { file: 'AlloFlowANTI.txt' });
   const jsx = host.slice(start, end).trim().slice(1, -1);
-  const code = `function SaveChip(p) { const {isTeacherMode,isCanvas,isCloudSyncEnabled,pdfAuditResult,pdfAuditLoading,showExportPreview,saveChipHidden,isDraftSaving,draftSaveStatus,retryDraftSave,inputText,pendingSync,studentWorkStatus,cloudSyncStatus,isStorageDisabled,t,retryStudentWorkSave}=p; ${declarations} return (${jsx}); }`;
+  const code = `function SaveChip(p) { const {isTeacherMode,isCanvas,isCloudSyncEnabled,pdfAuditResult,pdfAuditLoading,showExportPreview,isCommunityCatalogOpen,activeView,lastSaved,saveChipHidden,isDraftSaving,draftSaveStatus,retryDraftSave,inputText,pendingSync,studentWorkStatus,cloudSyncStatus,isStorageDisabled,t,retryStudentWorkSave}=p; ${declarations} return (${jsx}); }`;
   SaveChip = new Function('React', transformSync(code, { plugins: ['@babel/plugin-transform-react-jsx'], babelrc: false, configFile: false }).code + '; return SaveChip;')(React);
 });
 
@@ -51,6 +51,50 @@ afterEach(() => {
 
 describe('truthful save feedback', () => {
   const common = { isTeacherMode: true, isCanvas: false, isCloudSyncEnabled: false, saveChipHidden: true, isDraftSaving: false, pendingSync: false, studentWorkStatus: 'saved', cloudSyncStatus: 'idle', isStorageDisabled: false, t };
+  it('requires a save receipt before confirming a fresh workspace', () => {
+    const idle = { ...common, saveChipHidden: false, draftSaveStatus: 'idle', studentWorkStatus: 'idle' };
+    const { container, rerender } = mount(SaveChip, idle);
+    expect(container.querySelector('[data-save-chip]')).toBeNull();
+    rerender({ ...idle, lastSaved: new Date(1) });
+    expect(container.textContent).toContain('Saved on device');
+    rerender({ ...idle, isTeacherMode: false, lastSaved: new Date(1), isCloudSyncEnabled: true, cloudSyncStatus: 'saved' });
+    expect(container.querySelector('[data-save-chip]')).toBeNull();
+    rerender({ ...idle, isStorageDisabled: true });
+    expect(container.querySelector('[data-save-chip="attention"]')).not.toBeNull();
+  });
+  it.each([true, false])('keeps quiz progress separate from project receipts and preserves failures (teacher %s)', isTeacherMode => {
+    const quiz = { ...common, isTeacherMode, saveChipHidden: false, activeView: 'quiz', retryStudentWorkSave: vi.fn() };
+    const { container, rerender } = mount(SaveChip, quiz);
+    expect(container.querySelector('[data-save-chip]')).toBeNull();
+    rerender({ ...quiz, isCloudSyncEnabled: true, cloudSyncStatus: 'saved' });
+    expect(container.querySelector('[data-save-chip]')).toBeNull();
+    rerender({ ...quiz, pendingSync: true });
+    expect(container.textContent).toContain('Workspace · Saving');
+    expect(container.textContent).not.toContain('Unsaved');
+    rerender({ ...quiz, studentWorkStatus: 'saving' });
+    expect(container.querySelector('[data-save-chip="attention"]').textContent).toContain('Workspace · Saving');
+    expect(container.querySelector('.animate-ping, .animate-pulse')).toBeNull();
+    rerender({ ...quiz, studentWorkStatus: 'saved' });
+    expect(container.querySelector('[data-save-chip]')).toBeNull();
+    rerender({ ...quiz, isDraftSaving: true });
+    expect(container.textContent).toContain('Workspace · Saving draft');
+    rerender({ ...quiz, isCloudSyncEnabled: true, cloudSyncStatus: 'syncing' });
+    if (isTeacherMode) expect(container.textContent).toContain('Workspace · Syncing');
+    else expect(container.querySelector('[data-save-chip]')).toBeNull();
+    rerender({ ...quiz, studentWorkStatus: 'conflict', pendingSync: true });
+    expect(container.textContent).toMatch(/Workspace · Not saved.*conflict/);
+    rerender({ ...quiz, isStorageDisabled: true, pendingSync: true });
+    expect(container.textContent).toContain('Workspace · status.storage_disabled');
+    expect(container.textContent).not.toContain('Saving');
+    rerender({ ...quiz, studentWorkStatus: 'error' });
+    expect(container.textContent).toContain('Workspace · Save failed');
+    act(() => container.querySelector('[data-save-chip="attention"] button').click());
+    expect(quiz.retryStudentWorkSave).toHaveBeenCalledOnce();
+    rerender({ ...quiz, activeView: 'glossary', pendingSync: true });
+    expect(container.textContent).toContain('Unsaved');
+    rerender({ ...quiz, activeView: 'glossary' });
+    expect(container.textContent).toContain('Saved on device');
+  });
   it('does not cover the document workspace with idle status, and still reports save failures', () => {
     const visible = { ...common, saveChipHidden: false };
     const { container, rerender } = mount(SaveChip, { ...visible, pdfAuditResult: { _choosing: true } });
@@ -62,6 +106,15 @@ describe('truthful save feedback', () => {
     expect(container.querySelector('[data-save-chip="attention"]')).not.toBeNull();
     rerender(visible);
     expect(container.textContent).toContain('Saved on device');
+    expect(container.querySelector('[data-save-chip="confirmed"]')).not.toBeNull();
+  });
+  it('keeps the catalog clear of routine save notices while retaining warnings', () => {
+    const opened = { ...common, saveChipHidden: false, isCommunityCatalogOpen: true };
+    const { container, rerender } = mount(SaveChip, opened);
+    expect(container.querySelector('[data-save-chip]')).toBeNull();
+    rerender({ ...opened, studentWorkStatus: 'error' });
+    expect(container.querySelector('[data-save-chip="attention"] button')).not.toBeNull();
+    rerender({ ...opened, isCommunityCatalogOpen: false });
     expect(container.querySelector('[data-save-chip="confirmed"]')).not.toBeNull();
   });
   it('leaves the builder save status clear while surfacing pending saves and errors', () => {
@@ -197,12 +250,14 @@ describe('image description recovery', () => {
   });
   it('preserves valid descriptions and explicit decorative choices', () => {
     const { container, rerender } = mount(ImageView, imageProps({ altText: 'A river divides two towns.' }));
+    // The persistent screen-reader announcement region should stay silent.
+    const statusText = () => [...container.querySelectorAll('[role=status]')].map(el => el.textContent.trim()).filter(Boolean);
     expect(container.querySelector('img').alt).toBe('A river divides two towns.');
-    expect(container.querySelector('[role=status]')).toBeNull();
+    expect(statusText()).toEqual([]);
     rerender(imageProps({ decorative: true }));
     expect(container.querySelector('img').alt).toBe('');
     expect(container.querySelector('img').getAttribute('role')).toBe('presentation');
-    expect(container.querySelector('[role=status]')).toBeNull();
+    expect(statusText()).toEqual([]);
   });
   it('does not present a description for an earlier image as current', () => {
     window.AlloModules.AltText = { hashImage: () => 'new-picture' };

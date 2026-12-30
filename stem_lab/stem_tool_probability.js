@@ -122,6 +122,40 @@ window.StemLab = window.StemLab || {
       '[data-probability-root] .prob-fold{margin-bottom:8px}',
       '[data-probability-root] .prob-fold[open]>summary{margin-bottom:6px}',
       '[data-probability-root] .prob-live-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));align-items:start}',
+      '[data-probability-root] .prob-with-ten{grid-template-columns:minmax(0,1fr)}.prob-with-ten>*{min-width:0}.prob-with-ten .prob-ten{align-self:stretch;display:flex;justify-content:center;flex-direction:column}',
+      '.prob-ten .prob-guess-dots{display:flex;justify-content:space-between;gap:4px;margin:10px 0 3px}.prob-guess-dots>i{display:grid;place-items:center;flex:1;aspect-ratio:1;max-width:34px;background:#171630;border:1px dashed #d5ccf5;border-radius:50%}.prob-guess-dots>i[data-guess=true]{border:2px solid #ded6fd;background:#baaeff}.prob-guess-dots>i[data-guess=true]:before{content:"";width:36%;height:36%;border-radius:50%;background:#311e64}',
+      '.theme-contrast .prob-guess-dots>i{border-color:#ff0}.theme-contrast .prob-guess-dots>i[data-guess=true]{background:#ff0}.theme-contrast .prob-guess-dots>i[data-guess=true]:before{background:#000}',
+      '@media(forced-colors:active){.prob-guess-dots>i[data-guess=true]:before{background:ButtonText;forced-color-adjust:none}}',
+      '[data-probability-root] .prob-ten{padding:clamp(14px,2cqi,22px);border-radius:14px;background:linear-gradient(125deg,#151d40,#322566 94%);border:1px solid #6552a6;min-width:0;color:#f8faff;font-size:.94rem;line-height:1.45;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}',
+      '[data-probability-root] .prob-ten-caption{font-size:1.04rem;font-weight:750}.prob-ten .prob-ten-slider{display:grid;align-items:center;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;font-size:.9rem;font-weight:700;color:#e8e0ff}',
+      '.prob-ten .prob-ten-slider input{display:block;min-width:0;width:100%;height:44px;appearance:auto;accent-color:#b7a4ff;background:transparent;cursor:pointer}.prob-ten .prob-ten-action{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;font-size:.94rem}',
+      '[data-probability-root] .prob-ten-action button{color:#113631;background:#8df5d7;padding:9px 14px;min-height:44px;line-height:1.4;border-radius:10px;border:1px solid #8df5d7;font-weight:800;cursor:pointer}.prob-ten-action button:disabled{cursor:default;text-decoration:line-through}.prob-ten-action button:hover:not(:disabled){background:#d0fff3!important}',
+      '[data-probability-root] .prob-ten :is(button,input):focus-visible{outline-color:#fef08a}.prob-ten .prob-ten-record{border-top:1px solid #8177a2;padding-top:10px;margin-top:12px;color:#f3f1ff}.prob-ten .prob-ten-record p+p{font-size:.86rem;margin-top:4px;color:#d8d8f9}',
+      '.prob-ten .prob-ten-marks{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:clamp(2px,.5cqi,5px);margin:8px 0}.prob-ten-marks>span{display:grid;place-items:center;height:30px;border-radius:6px;font-weight:800;border:1px dashed #b6b3d9;background:#191931}.prob-ten-marks [data-hit=true]{background:#87efcd;color:#053d33;border:1px solid #c6ffef}',
+      '@container(min-width:700px){[data-probability-root] .prob-live-grid{grid-template-columns:minmax(0,1.06fr) minmax(0,1fr);gap:18px}[data-probability-root] .prob-study{padding:18px}[data-probability-root] .prob-run-grid{gap:8px}}',
+      // Keep the sample readout beside the expanded odds, so a learner can
+      // compare the real run with the model without scrolling past a blank column.
+      '@container(min-width:700px){' +
+        '.prob-with-ten:has(.prob-ten details[open]){grid-template-rows:min-content min-content auto}' +
+        '.prob-with-ten .prob-ten:has(details[open]){grid-area:1 / 2 / 3 / 3}' +
+        '.prob-with-ten .prob-ten:has(.prob-odds[open]){grid-row-end:4}' +
+        '.prob-ten:has(.prob-odds[open])~.prob-study{grid-area:3 / 1}' +
+        '.prob-ten:has(.prob-ten-log[open]):not(:has(.prob-odds[open]))~.prob-study{grid-column:1/-1;grid-template-columns:1fr 1fr;column-gap:32px;align-items:center}' +
+        '.prob-ten:has(.prob-ten-log[open]):not(:has(.prob-odds[open]))~.prob-study .prob-share{grid-column:2}' +
+        '.prob-ten:has(.prob-ten-log[open]):not(:has(.prob-odds[open]))~.prob-study .prob-scrub{grid-area:2 / 1}' +
+        '.prob-ten:has(.prob-ten-log[open]):not(:has(.prob-odds[open]))~.prob-study .prob-takeaway{grid-area:3 / 1}}',
+      '.prob-odds{border-top:1px solid #8177a2;margin-top:9px;font-size:.87rem;color:#eeecff}.prob-odds summary{cursor:pointer;font-size:.94rem;font-weight:750;min-height:44px;padding:11px 0}.prob-odds summary:focus-visible{outline:2px solid #fef08a;outline-offset:2px}.prob-odds-body{display:grid;gap:8px;overflow-wrap:anywhere}.prob-odds-modes{display:flex;flex-wrap:wrap;gap:5px}',
+      '[data-probability-root] .prob-odds button{min-height:42px;font-size:.84rem;font-weight:750;color:#f4f1ff;background:#201b44;padding:5px 7px;flex:1 1 auto;cursor:pointer;border-radius:9px;border:1px solid #968fb7}[data-probability-root] .prob-odds button[aria-pressed=true]{background:#9ff4dc;color:#082c39;border-color:#9ff4dc;text-decoration:underline;text-underline-offset:3px}.prob-odds [role=status]{display:flex;flex-wrap:wrap;gap:4px;justify-content:space-between;align-items:baseline;line-height:1.25;font-weight:700}.prob-odds [role=status] strong{font-size:1.45rem;color:#b1fce2;font-variant-numeric:tabular-nums}',
+      '.prob-odds-plot{background:#100e2785;border-radius:10px;padding:10px 5px 0}.prob-odds-bars{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));text-align:center;cursor:ew-resize;touch-action:pan-y pinch-zoom;-webkit-user-select:none;user-select:none}.prob-odds-bars span{display:grid;grid-template-rows:76px auto;align-items:end;justify-items:center;gap:4px;font-weight:700;font-size:.82rem}.prob-odds-bars i{width:78%;border-radius:3px 3px 0 0;background:#9890c1}.prob-odds-bars [data-included=true] i{background:repeating-linear-gradient(135deg,#a3f9e2 0 4px,#2f8975 4px 7px)}.prob-odds-bars [data-pick]{color:#fff19b;text-decoration:underline;text-underline-offset:2px;text-decoration-thickness:2px}.prob-odds-bars [data-pick] i{outline:2px solid #ffe789;outline-offset:1px}',
+      '.prob-odds-plot input{display:block;width:100%;height:40px;margin:0;accent-color:#f5dd89;cursor:pointer;appearance:auto;background:transparent}.prob-odds-caption{color:#e5e3ff;font-size:.82rem}.theme-contrast .prob-odds [aria-pressed=true]{outline:2px solid #ff0;outline-offset:-4px}@media(forced-colors:active){.prob-odds .prob-odds-bars i{forced-color-adjust:none;background:GrayText!important}.prob-odds .prob-odds-bars [data-included=true] i{background:repeating-linear-gradient(135deg,CanvasText 0 4px,Canvas 4px 7px)!important;box-shadow:inset 0 0 0 1px CanvasText!important}.prob-odds-bars [data-pick] i{outline-color:CanvasText}.prob-odds [aria-pressed=true]{outline:2px solid Highlight;outline-offset:-4px}}',
+      '.prob-odds .prob-odds-plot{padding-top:17px}.prob-odds-bars [data-observed]{position:relative}.prob-odds-bars [data-observed]:before,.prob-odds [data-odds-reset]:before{content:"";display:inline-block;border:6px solid transparent;border-top:8px solid #fdf4ae;vertical-align:middle;margin-inline-end:6px}.prob-odds-bars [data-observed]:before{position:absolute;left:50%;top:-12px;transform:translateX(-50%)}.prob-odds-bars span{position:relative;padding-bottom:7px}.prob-odds-bars [data-included=true]{font-weight:850}.prob-odds-bars [data-included=true]:after{content:"";position:absolute;inset: auto 0 0;height:3px;background:#a3f9e2}.prob-odds-bars [data-pick] i[data-empty]{outline:none}',
+      '@media(forced-colors:active){.prob-odds-bars [data-included=true]:after{forced-color-adjust:none;background:CanvasText}.prob-odds-bars [data-observed]:before,.prob-odds [data-odds-reset]:before{forced-color-adjust:none;border-top-color:CanvasText}}',
+      '@container(max-width:400px){[data-probability-root] .prob-ten-action button{flex:1 1 100%}}',
+      '.prob-ten .prob-ten-again,.prob-ten-log p{margin-top:7px;font-size:.86rem;color:#bdf9ea}.prob-ten-log{margin-top:8px;border-top:1px solid #8177a2}.prob-ten-log summary{font-size:.92rem;font-weight:750;cursor:pointer;min-height:44px;padding:10px 0}.prob-ten-log summary:focus-visible{outline:2px solid #fef08a;outline-offset:2px}.prob-ten-traces{display:grid;gap:4px}.prob-ten-traces>div,.prob-ten-traces button{display:grid;grid-template-columns:1fr 1.2fr 1.2fr;padding:3px 8px;gap:6px;align-items:center;font-size:.83rem;text-align:start;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;font-weight:700}',
+      '[data-probability-root] .prob-ten-traces button{min-height:44px;color:#f2f1ff;background:#171935;border:1px solid #8b85ad;border-radius:8px;cursor:pointer}.prob-ten-traces button:hover{border-color:#fff!important}.prob-ten-traces button[aria-pressed=true]{background:#30275d;border-color:#c1baff;box-shadow:inset 3px 0 0 #c1baff}.prob-ten-traces [aria-pressed=true]>span:first-child{text-decoration:underline;text-underline-offset:3px}.prob-ten-bar{display:grid;grid-template-columns:minmax(0,1fr) 2.3ch;gap:4px;align-items:center;text-align:end}.prob-ten-bar i{background:#46435f;height:10px;border-radius:2px}.prob-ten-bar b{display:block;height:100%;background:#c2b3ff;border-radius:inherit}.prob-ten-bar+.prob-ten-bar b{background:#89f2d2}',
+      '.theme-contrast .prob-ten-traces button{background:#000!important;color:#fff!important}.theme-contrast .prob-ten-traces [aria-pressed=true]{outline:2px solid #ff0;outline-offset:-4px}@media(forced-colors:active){.prob-ten-traces [aria-pressed=true]{outline:2px solid Highlight;outline-offset:-4px}.prob-ten-bar i{border:1px solid ButtonText}.prob-ten-bar b:before{content:"";display:block;height:100%;forced-color-adjust:none;background:CanvasText!important}}',
+      '.theme-contrast [data-probability-root] .prob-ten,.theme-contrast .prob-ten-marks>span{background:#000!important;color:#fff!important;border-color:#ff0}.theme-contrast .prob-ten-marks [data-hit=true]{border:2px solid #0f0!important}.theme-contrast .prob-ten .prob-ten-action button{background:#000!important;border-color:#ff0}',
+      '@media(forced-colors:active){.prob-ten-marks>span{border-color:CanvasText} .prob-ten :is(button,input):focus-visible{outline-color:Highlight!important}}',
       '[data-probability-root] .prob-study{display:grid;gap:14px;min-width:0;padding:14px;border-radius:12px;line-height:1.4;font-size:14px;overflow-wrap:anywhere}',
       '[data-probability-root] .prob-follow,.prob-scrub{display:grid;gap:3px;min-width:0;font-weight:800}',
       '[data-probability-root] .prob-follow{grid-template-columns:auto minmax(96px,1fr);align-items:center;gap:8px}',
@@ -400,7 +434,7 @@ window.StemLab = window.StemLab || {
 
   function probabilityResetPatch() {
     return {
-      results: [], trials: 0, convergenceHistory: [], lastResult: null,
+      results: [], trials: 0, convergenceHistory: [], lastResult: null, tenPrediction: null,
       _mbRemaining: null, _piPoints: [], _piTotal: 0, _piInside: 0,
       _lastPair: null, animTick: 0, _mbShaking: false,
       _autoRunning: false, _piSlowRunning: false, galtonFalling: [],
@@ -2091,7 +2125,7 @@ window.StemLab = window.StemLab || {
         }
         if (L.cw >= 26) pile.push(text(cx, L.base - top - 5, String(c), { key: 'cn' + i, anchor: 'middle', size: G.FONT, weight: 800 }));
         if (i % labelStride === 0) {
-          var raw = kind === 'coin' ? String(o.key) : String(o.label);
+          var raw = kind === 'coin' && L.cw >= 55 ? nameOf(o.key) : String(o.label);
           var room = Math.max(1, Math.floor((L.cw * labelStride) / 8.8));
           // Narrow columns keep the first letters; wider ones mark the cut with an ellipsis.
           pile.push(text(cx, L.base + 16, raw.length > room ? (room <= 3 ? raw.slice(0, room) : raw.slice(0, room - 1) + '…') : raw, { key: 'lb' + i, anchor: 'middle', size: G.FONT, fill: soft }));
@@ -2135,6 +2169,11 @@ window.StemLab = window.StemLab || {
         if (showTurn) face = ((turns - Math.floor(theta / Math.PI + 0.5)) % 2 === 0) ? coinFace : (coinFace === 'H' ? 'T' : 'H');
         var blankCoin = coinFace == null || landN === 0 || (turning && !showTurn);
         var sy = turning ? Math.max(0.06, Math.abs(Math.cos(theta))) : 1;
+        if (!n) {
+          app.push(h('g', { key: 'ready', fill: 'none', stroke: accent, strokeWidth: 1.6, strokeLinecap: 'round' },
+            h('path', { d: 'M31 127a55 55 0 0 1 102 -38', strokeDasharray: '4 5', opacity: .68 }),
+            h('path', { d: 'M126 87l9 6 1 -11M37 77h10m-5 -5v10M121 52h8m-4 -4v8M70 46h6m-3 -3v6' })));
+        }
         app.push(h('ellipse', { key: 'sh', cx: 84, cy: 171, rx: 30 - rise * 0.16, ry: 4.5 - rise * 0.03, fill: shade }));
         app.push(h('g', { key: 'coin', transform: 'translate(84 ' + (128 - rise).toFixed(2) + ') scale(1 ' + sy.toFixed(3) + ') translate(-42 -42)' },
           glyph.coin ? glyph.coin(blankCoin ? null : face, { blank: blankCoin, noShadow: true }) : null));
@@ -2277,6 +2316,8 @@ window.StemLab = window.StemLab || {
         viewBox: '0 0 ' + G.W + ' ' + G.H, width: '100%', style: { display: 'block', maxWidth: 560, margin: '0 auto', height: 'auto' }
       },
         h('rect', { x: 0.75, y: 0.75, width: G.W - 1.5, height: G.H - 1.5, rx: 12, fill: bg, stroke: frame, strokeWidth: 1.5 }),
+        h('path', { d: 'M12 34H328', stroke: frame, opacity: .65, 'aria-hidden': 'true' }),
+        h('path', { d: 'M180 56H332M180 86H332M180 116H332M180 146H332', stroke: frame, strokeDasharray: '2 3', opacity: .36, 'aria-hidden': 'true' }),
         text(12, 23, caption, { key: 'cap', size: 16, weight: 900 }),
         h('g', { 'aria-hidden': 'true' }, pile),
         h('g', { 'aria-hidden': 'true' }, app),
@@ -2355,10 +2396,11 @@ window.StemLab = window.StemLab || {
     }
 
     return h('div', { 'data-probability-stage-wrap': kind },
-      h('div', { className: 'prob-live-grid' },
-        h('div', { style: { minWidth: 0 } }, stageEl, props.children),
-        props.comparison
-      ),
+      props.forecast && stageEl
+        ? h('div', { className: 'prob-live-grid prob-with-ten' },
+            stageEl, props.forecast, h('div', null, props.children), props.comparison)
+        : h('div', { className: 'prob-live-grid' },
+            h('div', { style: { minWidth: 0 } }, stageEl, props.children), props.comparison),
       chartEl ? h('div', { style: { marginTop: 10 } },
         h('p', { className: 'text-xs font-bold uppercase tracking-wider mb-1', style: { color: accent } }, chart.title),
         chartEl,
@@ -2367,6 +2409,256 @@ window.StemLab = window.StemLab || {
     );
   }
 
+  // Keep four disjoint windows. Each points into the real run, never a second simulation.
+  function probabilityForecasts(latest, mode, results, profile) {
+    // Keep trial data shared. A forecast, including each history row, belongs
+    // to its author. Only an unprofiled session can read an older untagged guess.
+    function valid(row, end) {
+      return row && row.mode === mode && typeof row.outcome === 'string' &&
+        (Object.prototype.hasOwnProperty.call(row, 'profile') ? row.profile === profile : profile === '') &&
+        Number.isInteger(row.guess) && row.guess >= 0 && row.guess <= 10 &&
+        Number.isInteger(row.start) && row.start >= 0 && row.start <= end - 10;
+    }
+    if (!Array.isArray(results) || !valid(latest, results.length)) return [];
+    function copy(row) { return { profile: profile, mode: mode, outcome: row.outcome, guess: row.guess, start: row.start }; }
+    var rows = [copy(latest)], earlier = latest.earlier;
+    if (Array.isArray(earlier)) {
+      for (var i = earlier.length - 1; i >= Math.max(0, earlier.length - 3); i--) {
+        if (valid(earlier[i], rows[0].start)) rows.unshift(copy(earlier[i]));
+      }
+    }
+    return rows;
+  }
+
+  // Starting with zero hits, each independent trial either leaves the count
+  // unchanged or adds one. This also covers certain and impossible outcomes.
+  function probabilityTenChances(p) {
+    var chances = Array(11).fill(0);
+    chances[0] = 1;
+    for (var trial = 1; trial <= 10; trial++) {
+      for (var k = trial; k >= 1; k--) chances[k] = chances[k] * (1 - p) + chances[k - 1] * p;
+      chances[0] *= 1 - p;
+    }
+    return chances;
+  }
+
+  function ProbabilityTenOdds(props) {
+    var h = props.React.createElement, t = props.t;
+    var count = props.React.useState(props.hits), mode = props.React.useState(0);
+    // Only the model changes. A trial, its observed count and the learner's draft stay intact.
+    var alternative = props.React.useState(null), comparing = alternative[0] != null;
+    var sweep = props.React.useRef(null);
+    var chances = probabilityTenChances(props.expected);
+    var other = comparing ? probabilityTenChances(alternative[0] / 100) : null;
+    var peak = Math.max.apply(null, comparing ? chances.concat(other) : chances);
+    var options = [t('stem.probability.odds_exact', 'Exactly'), t('stem.probability.odds_min', 'At least'), t('stem.probability.odds_max', 'At most')];
+    function included(n) { return mode[0] === 0 ? n === count[0] : mode[0] === 1 ? n >= count[0] : n <= count[0]; }
+    function measure(distribution) {
+      var total = 0, outside = 0;
+      distribution.forEach(function(prob, n) { if (included(n)) total += prob; else outside += prob; });
+      // Rounding a sum close to one must not present a possible outcome as certain.
+      var label = !outside ? '100%' : !total ? '0%' : outside < 0.0001 ? '>99.99%' : probabilityPercentLabel(100 * total) + '%';
+      return { total: total, label: label };
+    }
+    var original = measure(chances), chance = original.label, scenario = comparing && measure(other);
+    function comparison() {
+      var delta = scenario.total - original.total, magnitude = Math.round(Math.abs(delta) * 100);
+      // Exactly five out of ten is equally likely for complementary models.
+      var symmetric = mode[0] === 0 && count[0] === 5 && props.expected * 100 + alternative[0] === 100;
+      if (symmetric || !scenario.total && !original.total || alternative[0] / 100 === props.expected || mode[0] === 1 && count[0] === 0 || mode[0] === 2 && count[0] === 10)
+        return t('stem.probability.what_equal', 'Both models give this event the same chance.');
+      if (magnitude === 1) return delta > 0 ? t('stem.probability.what_one_more', 'With the new chance, about one more group in 100 would match.')
+        : t('stem.probability.what_one_less', 'With the new chance, about one fewer group in 100 would match.');
+      if (magnitude < 1) return t('stem.probability.what_near', 'The two estimates are within one matching group per 100.');
+      return (delta > 0 ? t('stem.probability.what_more', 'With the new chance, about {n} more groups in 100 would match.')
+        : t('stem.probability.what_fewer', 'With the new chance, about {n} fewer groups in 100 would match.')).replace('{n}', magnitude);
+    }
+    function models() {
+      return h('div', { className: 'prob-scenarios', dir: 'ltr' },
+        h('span', null, t('stem.probability.what_model', 'Model') + ' · ' + probabilityPercentLabel(props.expected * 100) + '%',
+          h('strong', { 'data-odds-chance': chance }, chance)),
+        h('span', null, t('stem.probability.what_new', 'What if') + ' · ' + alternative[0] + '%',
+          h('strong', { 'data-odds-hypothesis': scenario.label }, scenario.label)));
+    }
+    function experiment() {
+      var label = t('stem.probability.what_label', 'What if the chance per trial changed?');
+      return h('div', { className: 'prob-alternate' },
+        h('style', null,
+          '.prob-odds .prob-scenarios{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,6.3rem),1fr));gap:6px;width:100%;font-variant-numeric:tabular-nums;font-size:.83rem}.prob-scenarios span{padding:7px 5px;border-radius:9px;background:#131335;border:1px solid #746ba2;text-align:center}.prob-odds .prob-scenarios strong{display:block;margin-top:3px}' +
+          '.prob-odds .prob-scenarios span+span strong,.prob-odds .prob-alternate b{color:#ffe294}.prob-scenarios span:before{content:"";display:inline-block;background:repeating-linear-gradient(135deg,#a3f9e2 0 3px,#2f8975 3px 5px);width:11px;height:13px;vertical-align:middle;margin-right:5px;border-radius:2px}.prob-scenarios span+span:before{background:#ffcc75}' +
+          '.prob-odds .prob-alternate label{display:block;color:#fff;font-weight:700}.prob-odds .prob-alternate input{display:block;height:42px;width:100%;min-width:0;accent-color:#ffcc75;cursor:pointer;background:transparent;appearance:auto}.prob-odds .prob-alternate p{font-size:.84rem;color:#f1efff;margin-top:2px}' +
+          '.prob-odds .prob-side span{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:1px;padding-inline:1px}.prob-odds .prob-side i,.prob-side em,.prob-odds .prob-side [data-pick] i{display:block;width:100%;border-radius:2px 2px 0 0;outline:none}.prob-odds .prob-side [data-pick]{outline:2px solid #ffe789;outline-offset:-1px;border-radius:4px;background:#ffe78914;z-index:1}.prob-side em{background:#b9a5aa}.prob-side [data-included=true] em{background:#ffcc75}.prob-side b{grid-column:1/-1;text-decoration:inherit;font-weight:inherit}' +
+          '@media(forced-colors:active){.prob-odds .prob-side [data-pick]{outline-color:CanvasText}.prob-odds .prob-side em{forced-color-adjust:none;background:GrayText!important}.prob-odds .prob-side [data-included=true] em{background:CanvasText!important}.prob-scenarios span:before{forced-color-adjust:none}.prob-scenarios span+span:before{background:CanvasText}.prob-scenarios span:first-child:before{background:repeating-linear-gradient(135deg,CanvasText 0 3px,Canvas 3px 5px);border:1px solid CanvasText}}'),
+        h('label', null, label, ' ', h('b', null, alternative[0] + '%'),
+          h('input', { type: 'range', dir: 'ltr', min: 0, max: 100, step: 1, value: alternative[0],
+            'aria-label': label, 'aria-valuetext': alternative[0] + '%', 'data-odds-other': true,
+            onChange: function(e) { alternative[1](Number(e.target.value)); } })),
+        h('p', null, t('stem.probability.what_preserve', 'Each group has ten trials. Your experiment and results stay unchanged.')));
+    }
+    var selected = t('stem.probability.ten_value', '{n} out of 10').replace('{n}', count[0]);
+    function point(e) {
+      var rect = e.currentTarget.getBoundingClientRect();
+      if (rect.width > 0) count[1](Math.max(0, Math.min(10, Math.floor(11 * (e.clientX - rect.left) / rect.width))));
+    }
+    // Wait for a horizontal gesture. A scroll through the chart must not
+    // change the question, and an interrupted sweep restores the old count.
+    function beginSweep(e) {
+      if (e.button !== 0 || e.isPrimary === false) return;
+      // A pen and a finger can both be primary. Only the pointer that
+      // began this sweep owns its starting count until release or cancel.
+      if (sweep.current && sweep.current.id !== e.pointerId) return;
+      sweep.current = { id: e.pointerId, x: e.clientX, y: e.clientY, before: count[0] };
+      if (e.currentTarget.setPointerCapture) {
+        try { e.currentTarget.setPointerCapture(e.pointerId); } catch (_) { /* Pointer already lifted. */ }
+      }
+    }
+    function cancelSweep(e) {
+      var start = sweep.current;
+      if (!start || start.id !== e.pointerId || (e.type === 'lostpointercapture' && e.target !== e.currentTarget)) return;
+      sweep.current = null;
+      if (start.dragging) count[1](start.before);
+    }
+    function updateSweep(e) {
+      var start = sweep.current;
+      if (!start || start.id !== e.pointerId) return;
+      var end = e.type === 'pointerup';
+      if (!end && e.pointerType === 'mouse' && !(e.buttons & 1)) return cancelSweep(e);
+      if (!start.dragging) {
+        var dx = Math.abs(e.clientX - start.x), dy = Math.abs(e.clientY - start.y);
+        if (dy >= 6 && dy > dx) return cancelSweep(e);
+        if (!end && dx < 6) return;
+        start.dragging = true;
+      }
+      if (end) sweep.current = null;
+      point(e);
+    }
+    return h('div', { className: 'prob-odds-body' },
+      h('span', null, t('stem.probability.odds_model', 'Chance of {outcome} on each trial · {p}%')
+        .replace('{p}', probabilityPercentLabel(props.expected * 100)).replace('{outcome}', function() { return props.label; })),
+      h('div', { className: 'prob-odds-modes', role: 'group', 'aria-label': t('stem.probability.odds_range', 'Choose which counts to include') },
+        options.map(function(label, i) {
+          return h('button', { key: i, type: 'button', 'data-odds-type': i, 'aria-pressed': mode[0] === i, onClick: function() { mode[1](i); } }, label);
+        })),
+      h('button', { type: 'button', 'data-odds-compare': true, 'aria-expanded': comparing,
+        onClick: function(ev) {
+          alternative[1](comparing ? null : props.expected <= .5 ? 75 : 25);
+          var panel = ev && ev.currentTarget.parentElement;
+          if (!comparing && panel && panel.scrollIntoView) requestAnimationFrame(function() {
+            if (panel.isConnected) panel.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+          });
+        } },
+        comparing ? t('stem.probability.what_close', 'Back to one model') : t('stem.probability.what_open', 'Compare a different chance')),
+      h('div', { role: 'status', 'aria-atomic': 'true' }, h('span', null, options[mode[0]] + ' ' + selected),
+        comparing ? models() : h('strong', { dir: 'ltr', 'data-odds-chance': chance }, chance),
+        comparing && h('span', { 'data-odds-change': true }, comparison())),
+      h('div', { className: 'prob-odds-plot', dir: 'ltr' },
+        h('div', { className: comparing ? 'prob-odds-bars prob-side' : 'prob-odds-bars', 'aria-hidden': 'true',
+          onClick: typeof window !== 'undefined' && window.PointerEvent ? undefined : point,
+          onPointerDown: beginSweep, onPointerMove: updateSweep, onPointerUp: updateSweep,
+          onPointerCancel: cancelSweep, onLostPointerCapture: cancelSweep },
+          chances.map(function(prob, n) {
+            return h('span', { key: n, 'data-included': included(n), 'data-pick': n === count[0] || undefined,
+              'data-observed': n === props.hits || undefined },
+              h('i', { 'data-empty': !prob || undefined, style: { height: (prob * 100 / peak) + '%', minHeight: prob > 0 ? 1 : 0 } }),
+              comparing && h('em', { style: { height: (other[n] * 100 / peak) + '%', minHeight: other[n] > 0 ? 1 : 0 } }),
+              comparing ? h('b', null, n) : n);
+          })),
+        h('input', { type: 'range', min: 0, max: 10, step: 1, value: count[0], 'aria-valuetext': selected,
+          'aria-label': t('stem.probability.odds_count', 'Number of hits in 10 trials'), onChange: function(e) { count[1](Number(e.target.value)); } })),
+      comparing && experiment(),
+      h('span', { className: 'prob-odds-caption' }, comparing ?
+        t('stem.probability.what_read', 'Left bar = model. Right bar = what if. The line marks the included counts.') : t('stem.probability.odds_explain', 'Taller bars mean more likely counts. The model adds the chances of the striped bars.')),
+      h('button', { type: 'button', 'data-odds-reset': true, onClick: function() { count[1](props.hits); mode[1](0); alternative[1](null); } },
+        t('stem.probability.odds_back', 'Show my count · {n} of 10').replace('{n}', props.hits)));
+  }
+
+  function ProbabilityTen(props) {
+    var h = props.React.createElement, t = props.t;
+    var draft = props.React.useState(null), inspect = props.React.useState(null);
+    var results = props.results || [], marks = null;
+    props.React.useEffect(function() {
+      if (!props.results || !props.results.length) { draft[1](null); inspect[1](null); }
+    }, [props.results]);
+    var samples = probabilityForecasts(props.forecast, props.mode, results, props.profile).filter(function(entry) { return entry.outcome === props.outcome; });
+    samples.forEach(function(entry) {
+      entry.hits = 0;
+      for (var j = entry.start; j < entry.start + 10; j++) if (String(results[j]) === props.outcome) entry.hits++;
+    });
+    var newest = samples[samples.length - 1];
+    var forecast = samples.find(function(entry) { return entry.start === inspect[0]; }) || newest;
+    // The host may remount the stage after the first award. The saved guess
+    // stays visible until the learner explicitly starts another draft.
+    var guess = draft[0] == null ? (newest ? newest.guess : 5) : draft[0];
+    if (forecast) {
+      marks = results.slice(forecast.start, forecast.start + 10).map(function(value, i) {
+        var match = String(value) === props.outcome;
+        return h('span', { key: i, 'data-hit': String(match) }, match ? '✓' : '–');
+      });
+    }
+    var prompt = t('stem.probability.ten_prompt', 'How many times will you get {outcome} in the next 10 trials?').replace('{outcome}', function() { return props.label; });
+    function span(entry) {
+      return t('stem.probability.ten_span', 'Trials {start}–{end}').replace('{start}', entry.start + 1).replace('{end}', entry.start + 10);
+    }
+    function observed(entry) {
+      return t('stem.probability.ten_seen', 'You predicted {guess}. You got {hits} out of 10.')
+        .replace('{guess}', entry.guess).replace('{hits}', entry.hits);
+    }
+    function comparisons() {
+      if (!forecast) return null;
+      if (samples.length === 1) return h('p', { className: 'prob-ten-again' }, t('stem.probability.ten_again', 'Predict again to compare two groups of 10.'));
+      var total = samples.reduce(function(sum, entry) { return sum + entry.hits; }, 0);
+      var combined = t('stem.probability.ten_combined', '{outcome} appeared {hits} times in the {n} trials shown.');
+      if (total === 1) combined = combined.replace('{hits} times', '{hits} time');
+      function bar(n) {
+        return h('span', { className: 'prob-ten-bar' }, h('i', null, h('b', { style: { width: n * 10 + '%' } })), n);
+      }
+      return h('details', { className: 'prob-ten-log', open: true },
+        h('summary', null, t('stem.probability.ten_compare', 'Compare your predictions')),
+        h('div', { className: 'prob-ten-traces', role: 'group', 'aria-label': t('stem.probability.ten_review', 'Choose a group to review') },
+          h('div', { 'aria-hidden': 'true' },
+            h('span', null, t('stem.probability.ten_trials', 'Trials')),
+            h('span', null, t('stem.probability.ten_guess', 'My guess')),
+            h('span', null, t('stem.probability.ten_actual', 'Actual'))),
+          samples.map(function(entry) {
+            return h('button', { key: entry.start, type: 'button', 'data-ten-start': entry.start,
+              'aria-label': span(entry) + '. ' + observed(entry), 'aria-pressed': entry === forecast,
+              onClick: function() { inspect[1](entry.start); } },
+              h('span', { dir: 'ltr' }, (entry.start + 1) + '–' + (entry.start + 10)), bar(entry.guess), bar(entry.hits));
+          })),
+        h('p', null, combined
+          .replace('{hits}', total).replace('{n}', samples.length * 10).replace('{outcome}', function() { return props.label; })));
+    }
+    return h('section', { className: 'prob-ten', 'aria-label': t('stem.probability.ten_title', 'Predict the next 10') },
+      h('label', null,
+        h('span', { className: 'prob-ten-caption' }, prompt),
+        h('span', { className: 'prob-guess-dots', 'aria-hidden': 'true', dir: 'ltr' },
+          Array.from({ length: 10 }, function(_, i) { return h('i', { key: i, 'data-guess': i < guess }); })),
+        h('span', { className: 'prob-ten-slider' }, h('span', { 'aria-hidden': 'true' }, '0'),
+          h('input', { type: 'range', min: 0, max: 10, step: 1, value: guess, 'aria-label': prompt,
+            'aria-valuetext': t('stem.probability.ten_value', '{n} out of 10').replace('{n}', guess),
+            onChange: function(e) { draft[1](Number(e.target.value)); } }),
+          h('span', { 'aria-hidden': 'true' }, '10'))),
+      h('div', { className: 'prob-ten-action' },
+        h('strong', null, t('stem.probability.ten_guess', 'My guess') + '  ' + guess + ' / 10'),
+        h('button', { type: 'button', disabled: props.busy, 'data-probability-predict-ten': 'true', onClick: function() { draft[1](null); inspect[1](null); props.commit(guess); } },
+          props.busy ? t('stem.probability.ten_pause', 'Pause Auto-Run first') : t('stem.probability.ten_run', 'Predict & run 10'))),
+      h('div', { role: 'status', 'aria-atomic': 'true' },
+        forecast && h('div', { className: 'prob-ten-record', 'data-probability-window': forecast.start },
+          h('strong', null, span(forecast)),
+          h('span', { className: 'prob-ten-marks', 'aria-hidden': 'true', dir: 'ltr' }, marks),
+          h('p', null, observed(forecast)),
+          h('p', null, props.independent ?
+            t('stem.probability.ten_average', 'The model predicts an average of {n} per 10 over many runs.').replace('{n}', String(Math.round(props.expected * 1000) / 100)) :
+            t('stem.probability.ten_bag', 'Each draw changes what is left in the bag. The bag refills when empty.'))
+        )),
+      comparisons(),
+      forecast && props.independent && props.hasModel && Number.isFinite(props.expected) && props.expected >= 0 && props.expected <= 1 &&
+        h('details', { className: 'prob-odds' },
+          h('summary', null, t('stem.probability.odds_open', 'How likely was that count?')),
+          h(ProbabilityTenOdds, { key: forecast.start + '/' + forecast.hits + '/' + props.expected,
+            React: props.React, t: t, label: props.label, hits: forecast.hits, expected: props.expected }))
+    );
+  }
   function ProbabilityPrintSheetBtn(p) {
     var R = p.React;
     var st = R.useState(false);
@@ -3529,6 +3821,11 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
 
             return React.createElement("svg", coinA11y,
               !isContrast && React.createElement("defs", null,
+                React.createElement("radialGradient", { id: "prob-coin-ready", cx: "30%", cy: "24%", r: "75%" },
+                  React.createElement("stop", { offset: "0%", stopColor: "#ffffff" }),
+                  React.createElement("stop", { offset: "60%", stopColor: "#ddd6fe" }),
+                  React.createElement("stop", { offset: "100%", stopColor: "#ab97f5" })
+                ),
                 React.createElement("radialGradient", { id: "prob-coin-gold", cx: "32%", cy: "28%", r: "74%" },
                   React.createElement("stop", { offset: "0%", stopColor: "#fef3c7" }),
                   React.createElement("stop", { offset: "42%", stopColor: "#fbbf24" }),
@@ -3543,7 +3840,8 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
                 )
               ),
               !isContrast && !noShadow && React.createElement("ellipse", { cx: 42, cy: 82, rx: 28, ry: 4, fill: isDark ? "rgba(0,0,0,0.52)" : "rgba(15,23,42,0.20)" }),
-              React.createElement("circle", { cx: 42, cy: 42, r: 36, fill: blank ? (isContrast ? '#000000' : '#ddd6fe') : isContrast ? (isH ? '#fbbf24' : '#94a3b8') : 'url(#' + coinGrad + ')', stroke: blank ? (isContrast ? '#ffff00' : '#6d28d9') : isH ? '#92400e' : '#475569', strokeWidth: 3 }),
+              React.createElement("circle", { cx: 42, cy: 42, r: 36, fill: blank ? (isContrast ? '#000000' : 'url(#prob-coin-ready)') : isContrast ? (isH ? '#fbbf24' : '#94a3b8') : 'url(#' + coinGrad + ')', stroke: blank ? (isContrast ? '#ffff00' : '#6d28d9') : isH ? '#92400e' : '#475569', strokeWidth: 3 }),
+              blank && React.createElement("path", { d: 'M32 34a10 10 0 1 1 15 9q-5 3 -5 6M42 57v1', fill: 'none', stroke: isContrast ? '#ffff00' : '#50239e', strokeWidth: 5, strokeLinecap: 'round' }),
               React.createElement("circle", { cx: 42, cy: 42, r: 30.5, fill: "none", stroke: blank ? (isContrast ? '#ffff00' : '#6d28d9') : isH ? '#fef3c7' : '#f1f5f9', strokeWidth: 1.2, strokeDasharray: "2 2.5", opacity: isContrast ? 0.9 : 0.72 }),
               !isContrast && React.createElement("path", { d: "M 20 26 A 30 30 0 0 1 56 16", fill: "none", stroke: "#ffffff", strokeWidth: 3, strokeLinecap: "round", opacity: 0.45 }),
 
@@ -4442,14 +4740,15 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
               },
                 React.createElement('div', { className: 'flex items-center gap-2 flex-wrap' },
                   React.createElement('span', { className: 'text-xs font-bold uppercase tracking-wider', style: { color: isContrast ? '#ffff00' : isDark ? '#c4b5fd' : '#7c3aed' } }, 'Last ' + last20.length + ':'),
-                  React.createElement('div', { className: 'flex flex-wrap items-center gap-0.5' },
+                  React.createElement('div', { 'data-probability-recent': true, dir: 'ltr',
+                    style: { display: 'grid', gridTemplateColumns: 'repeat(10, minmax(0, 1fr))', width: '100%', gap: '3px', order: 1 } },
                     last20.map(function(r, idx) {
                       return React.createElement('span', {
                         key: 'strip-' + idx,
                         title: String(r),
                         style: {
                           display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-                          width: '22px', height: '22px',
+                          width: '100%', height: '24px',
                           borderRadius: '4px',
                           // High contrast forces all lettering yellow, so the square goes
                           // black and the outcome's color moves to a thick edge.
@@ -4875,6 +5174,7 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
               h('label', { className: 'prob-follow' },
                 h('span', { style: { color: purple } }, t('stem.probability.follow_choose', 'Follow an outcome')),
                 h('select', {
+                  'aria-label': t('stem.probability.follow_choose', 'Follow an outcome'),
                   value: followKey, onChange: function(e) { upd('followOutcome', e.target.value); },
                   style: { background: _cardBg, color: _text, border: '1px solid ' + _muted }
                 }, Object.keys(expected).map(function(key) {
@@ -4889,6 +5189,7 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
                 h('span', null, t('stem.probability.follow_compare_to', 'Earlier sample size')),
                 h('input', {
                   type: 'range', min: 1, max: statN - 1, step: 1, value: compareAt,
+                  'aria-label': t('stem.probability.follow_compare_to', 'Earlier sample size'),
                   'aria-valuetext': compareName + ', ' + trackedLabel + ' ' + compareHits + ' / ' + compareAt + ', ' + pctText(compareHits / compareAt),
                   onChange: function(e) { upd('compareAt', Number(e.target.value)); },
                   style: { accentColor: purple }
@@ -4925,6 +5226,20 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
               theme: { isDark: isDark, isContrast: isContrast },
               runKey: d.mode,
               comparison: renderRunComparison(),
+              forecast: customCanRun && d.mode !== 'pi' && h(ProbabilityTen, {
+                key: JSON.stringify([_probActiveProfile, d.mode, followKey, diceSides]), profile: _probActiveProfile,
+                React: React, t: t, mode: d.mode, outcome: followKey, label: trackedLabel,
+                expected: samplingExpected, independent: samplingIndependent, hasModel: Object.prototype.hasOwnProperty.call(expected, followKey),
+                results: d.results, forecast: d.tenPrediction, busy: !!d._autoRunning,
+                commit: function(guess) {
+                  if (d._autoRunning) return;
+                  var record = { profile: _probActiveProfile, mode: d.mode, start: statN, outcome: followKey, guess: guess };
+                  var earlier = probabilityForecasts(d.tenPrediction, d.mode, d.results, _probActiveProfile).slice(-3);
+                  if (earlier.length) record.earlier = earlier;
+                  upd('tenPrediction', record);
+                  runTrial(10);
+                }
+              }),
               chart: {
                 trackedKey: followed,
                 compareAt: compareAt,
@@ -4958,6 +5273,7 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
               width: '100%',
               minWidth: 0,
               boxSizing: 'border-box',
+              maxWidth: probHasRunControls ? 1024 : undefined,
               color: _text,
               background: outerBg,
               borderRadius: outerBg ? 16 : undefined,
@@ -7555,7 +7871,9 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
                       h('li', null, t('stem.probability.what_raw_weights_produce_a_peaked_shap', 'What raw weights produce a peaked shape?')))),
                   h('div', { className: 'p-2 rounded', style: { background: isContrast ? '#000000' : isDark ? 'rgba(16,185,129,0.08)' :'#ecfdf5', border: '1px solid ' + (isContrast ? '#00ff00' : isDark ? 'rgba(16,185,129,0.3)' :'#a7f3d0') } },
                     h('label', { className: 'flex items-center gap-1 text-xs font-bold cursor-pointer', style: { color: isContrast ? '#00ff00' : isDark ? '#34d399' :'#047857' } },
-                      h('input', { type: 'checkbox', checked: !!iq.understood, onChange: function(e) { setIQ({ understood: e.target.checked }); }, className: 'w-3 h-3' }),
+                      h('input', { type: 'checkbox', checked: !!iq.understood,
+                        'aria-label': t('stem.probability.i_understand_explain_in_my_own_words', 'I understand \u2014 explain in my own words'),
+                        onChange: function(e) { setIQ({ understood: e.target.checked }); }, className: 'w-4 h-4' }),
                       t('stem.probability.i_understand_explain_in_my_own_words', 'I understand \u2014 explain in my own words')),
                     iq.understood && h('textarea', { 'aria-label': t('stem.probability.explanation_label', 'Explain how relative weights produce the distribution shape'), value: iq.explanation || '', onChange: function(e) { var nextVal = e.target.value; var sc = PROBABILITY_ENGINE.screenProbabilitySafety(nextVal, onSafetyFlag); setIQ(sc.blocked ? { explanation: nextVal, safetyNotice: sc.message } : { explanation: nextVal }); },
                       placeholder: t('stem.probability.explain_how_relative_weights_produce_s', 'Explain how relative weights produce shape.'),

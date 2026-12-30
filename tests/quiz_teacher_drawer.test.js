@@ -30,6 +30,39 @@ beforeAll(() => { global.React = window.React = React; global.IS_REACT_ACT_ENVIR
 afterEach(async () => { if (root) await act(async () => root.unmount()); host?.remove(); root = host = null; localStorage.clear(); sessionStorage.clear(); });
 
 describe('the teacher settings drawer', () => {
+  it('keeps ordinary preview actions together without hiding the settings or the first item', async () => {
+    await render(props({ isTeacherMode: true }));
+    const actions = node('[data-assessment-teacher-actions]');
+    const trigger = actions.querySelector('summary');
+    expect(trigger.textContent).toContain('Present, play, edit & answer key');
+    expect(actions.open).toBe(false);
+    expect(actions.contains(node('[data-assessment-settings-toggle]'))).toBe(false);
+    expect(actions.contains(node('#assessment-question-0'))).toBe(false);
+    expect(actions.contains(node('[data-assessment-skip]'))).toBe(false);
+    expect(node('[data-assessment-next-unanswered]')).toBeNull();
+    await act(async () => trigger.click());
+    const present = actions.querySelector('[data-assessment-presentation-toggle]');
+    const games = actions.querySelector('[data-quiz-games-toggle]');
+    await act(async () => games.click());
+    expect(games.getAttribute('aria-expanded')).toBe('true');
+    await act(async () => games.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })));
+    expect(games.getAttribute('aria-expanded')).toBe('false');
+    expect(document.activeElement).toBe(games);
+    expect(actions.open).toBe(true);
+    await act(async () => {
+      present.focus();
+      present.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    });
+    expect(actions.open).toBe(false);
+    expect(document.activeElement).toBe(trigger);
+  });
+  it.each([{ showQuizAnswers: true }, { activeSessionCode: 'LOCAL' }, { isEditingQuiz: true }])(
+    'keeps active teacher controls visible for %o', async extra => {
+      await render(props({ isTeacherMode: true, ...extra }));
+      expect(node('[data-assessment-teacher-actions]')).toBeNull();
+      expect(node('[data-assessment-facilitator-tools]')).not.toBeNull();
+    }
+  );
   it('holds the delivery settings, closed, and its button names what is set', async () => {
     await render(props({ isTeacherMode: true }));
     const toggle = node('[data-assessment-settings-toggle]');
@@ -55,6 +88,7 @@ describe('the teacher settings drawer', () => {
   it('is not there for a student', async () => {
     await render(props());
     expect(node('[data-assessment-settings-drawer]')).toBeNull();
+    expect(node('[data-assessment-teacher-actions]')).toBeNull();
   });
 });
 

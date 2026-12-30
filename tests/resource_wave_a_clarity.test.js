@@ -335,7 +335,7 @@ describe('Wave A: Host output header titles and prop wiring', () => {
         const start = src.indexOf('React.createElement(window.AlloModules.' + view + ', {');
         expect(start, view).toBeGreaterThan(0);
         const props = src.slice(start, start + 1400);
-        expect(props, view).toContain('key: activeResponseId, studentResponses: activeStudentResponses, handleStudentInput,');
+        expect(props, view).toContain('key: resourceWorkScope, studentResponses: activeStudentResponses, handleStudentInput, studentWorkStatus,');
       }
     }
   });

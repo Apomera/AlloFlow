@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -7,14 +8,14 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 const require = createRequire(import.meta.url);
 const { JSDOM } = require('jsdom');
 const root = resolve(import.meta.dirname, '..');
-const page = readFileSync(resolve(root, 'desktop/web-app/public/pae-study.html'), 'utf8');
+const page = readFileSync(resolve(root, 'desktop/web-app/public/pae-library.html'), 'utf8');
 const data = JSON.parse(page.match(/<script id="pae-bank" type="application\/json">(.*?)<\/script>/)[1]);
 const styleBody = page.match(/<style>([\s\S]*?)<\/style>/)[1];
 const scriptBody = page.match(/<script>([\s\S]*?)<\/script>\s*<\/body>/)[1];
 const sha256 = (bytes, enc = 'hex') => createHash('sha256').update(bytes).digest(enc);
 const sessions = [];
 
-function openSimpleUx({ scores, beforeParse, html = page, url = 'http://localhost/pae-study.html' } = {}) {
+function openSimpleUx({ scores, beforeParse, html = page, url = 'http://localhost/pae-library.html' } = {}) {
   if (scores) {
     html = html.replace('id="pae-start" type="application/json">{}', () =>
       'id="pae-start" type="application/json">' + JSON.stringify(scores).replace(/</g, '\\u003c'));
@@ -76,13 +77,13 @@ describe('PAE Learning Lab Wave D — Clean Learner UX & Audio-First Mode', () =
       expect(det.open).toBe(false);
     }
 
-    // Clicking "Check My Starting Level (15-min Diagnostic)" opens the Diagnostic disclosure cleanly
-    expect($('welcome-diagnostic-link').textContent).toContain('15-min Diagnostic');
+    // Clicking "Choose what to practice (15-min self-check)" opens the Diagnostic disclosure cleanly
+    expect($('welcome-diagnostic-link').textContent).toContain('15-min self-check');
     click('welcome-diagnostic-link');
     expect($('more-tools-diagnostic').open).toBe(true);
   });
 
-  it('switches to Teacher / Coach Mode to reveal TVM, QR Playlists, Coordinator CSV Rollup, Tutor Guides, and Coach Banner — and auto-switches on Coach quick-jump', () => {
+  it('switches to Teacher / Coach Mode to reveal the teacher review, QR playlists, Coordinator CSV Rollup, Tutor Guides, and Coach Banner — and auto-switches on Coach quick-jump', () => {
     const { win, $, click, displayOf } = openSimpleUx();
 
     // Switch via top-bar Teacher / Coach button
@@ -194,7 +195,7 @@ describe('PAE Learning Lab Wave D — Clean Learner UX & Audio-First Mode', () =
     // Even if saved state had viewMode: 'coach', opening a student #playlist= link forces Learner Mode
     const { win, $, displayOf } = openSimpleUx({
       scores: { viewMode: 'coach' },
-      url: 'http://localhost/pae-study.html#playlist=PAE-ESOL1',
+      url: 'http://localhost/pae-library.html#playlist=PAE-ESOL1',
     });
 
     expect(win.document.body.dataset.paeMode).toBe('learner');
@@ -208,7 +209,7 @@ describe('PAE Learning Lab Wave D — Clean Learner UX & Audio-First Mode', () =
 
   it('auto-activates Teacher / Coach Mode and opens tab-hours when loaded with #coach or on hashchange to #coach', () => {
     // 1. Direct load with #coach (linked from pps-launch.html Door 4)
-    const direct = openSimpleUx({ url: 'http://localhost/pae-study.html#coach' });
+    const direct = openSimpleUx({ url: 'http://localhost/pae-library.html#coach' });
     expect(direct.win.document.documentElement.dataset.paeMode).toBe('coach');
     expect(direct.win.document.body.dataset.paeMode).toBe('coach');
     expect(direct.$('pae-mode-coach').getAttribute('aria-pressed')).toBe('true');
@@ -241,7 +242,8 @@ describe('PAE Learning Lab Wave D — Clean Learner UX & Audio-First Mode', () =
 
     // Zero browser storage / external network / eval / external URLs
     expect(/SpeechRecognition|localStorage|sessionStorage|indexedDB|document\.cookie|XMLHttpRequest|WebSocket|sendBeacon|<script[^>]+src=|\bfetch\(/i.test(page)).toBe(false);
-    expect(/\beval\s*\(|\bFunction\s*\(|https?:\/\//i.test(scriptBody)).toBe(false);
+    expect(/\beval\s*\(|\bFunction\s*\(/.test(scriptBody)).toBe(false);
+    expect(/https?:\/\//i.test(scriptBody)).toBe(false);
 
     // Exact 237/237 studio audio IDs preserved
     const audioIds = new Set();
@@ -260,15 +262,24 @@ describe('PAE Learning Lab Wave D — Clean Learner UX & Audio-First Mode', () =
     for (const d of data.prelitPhonics.audioMatchDrills) audioIds.add(d.audioId);
     expect(audioIds.size).toBe(237);
 
-    // 3-way mirror parity + TEST_PREP_PAE_BUNDLE.sha256 pin match
-    const rootHtml = readFileSync(resolve(root, 'pae-study.html'), 'utf8');
+    // Check both entry pages against their own bundle pins.
+    const rootHtml = readFileSync(resolve(root, 'pae-library.html'), 'utf8');
     const expectedHash = sha256(rootHtml);
     expect(page).toBe(rootHtml);
-    for (const rel of ['desktop/web-app/public/pae-study.html', 'desktop/web-app/build/pae-study.html', 'desktop/app-build/pae-study.html']) {
+    for (const rel of ['desktop/web-app/public/pae-library.html', 'desktop/web-app/build/pae-library.html', 'desktop/app-build/pae-library.html']) {
       const full = resolve(root, rel);
       if (existsSync(full)) expect(readFileSync(full, 'utf8')).toBe(rootHtml);
     }
     const hubMod = readFileSync(resolve(root, 'test_prep_hub_module.js'), 'utf8');
-    expect(hubMod).toContain(`"sha256":"${expectedHash}"`);
+    const { buildPaeStudy } = require('../dev-tools/build_pae_study.cjs');
+    const bundle = buildPaeStudy();
+    expect(bundle.library).toBe(rootHtml);
+    expect(bundle.librarySha256).toBe(expectedHash);
+    const guidedHtml = readFileSync(resolve(root, 'pae-study.html'), 'utf8');
+    expect(bundle.sha256).toBe(sha256(guidedHtml));
+    expect(bundle.sha256).not.toBe(bundle.librarySha256);
+    const pins = JSON.parse(hubMod.match(/TEST_PREP_PAE_BUNDLE\s*=\s*(\{[^\n]+?\});/)[1]);
+    expect(pins.librarySha256).toBe(bundle.librarySha256);
+    expect(pins.sha256).toBe(bundle.sha256);
   });
 });

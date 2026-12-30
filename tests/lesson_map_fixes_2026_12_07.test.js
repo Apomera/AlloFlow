@@ -178,13 +178,23 @@ describe('voice actions report what actually happened', () => {
     expect(handleGenerate).not.toHaveBeenCalled();
   });
   it('reports a failed example load, and still accepts a host that returns nothing', async () => {
-    const failing = mountVoice({ onLoadFinishedExample: vi.fn(async () => ({ ok: false })) });
+    const failing = mountVoice({ inputText: '', onLoadFinishedExample: vi.fn(async () => ({ ok: false })) });
     const failed = await invoke(failing, 'loadSample', { kind: 'finished' });
     expect(failed.ok).toBe(false);
     expect(failed.narration).toMatch(/could not be loaded/);
     act(() => root.unmount()); host.remove(); root = null; host = null;
-    const legacy = mountVoice({ onLoadFinishedExample: vi.fn(async () => undefined) });
+    const legacy = mountVoice({ inputText: '', onLoadFinishedExample: vi.fn(async () => undefined) });
     expect((await invoke(legacy, 'loadSample', { kind: 'finished' })).ok).toBe(true);
+  });
+  it('keeps an existing project safe when voice asks for a sample or finished lesson', async () => {
+    const onLoadFinishedExample = vi.fn(), setInputText = vi.fn();
+    const surface = mountVoice({ inputText: 'My draft', onLoadFinishedExample, setInputText });
+    for (const kind of ['starter', 'finished']) {
+      const result = await invoke(surface, 'loadSample', { kind });
+      expect(result).toMatchObject({ ok: false, narration: expect.stringContaining('Your work is still here') });
+    }
+    expect(onLoadFinishedExample).not.toHaveBeenCalled();
+    expect(setInputText).not.toHaveBeenCalled();
   });
   it('says the pop-up was blocked instead of "opened"', async () => {
     const origOpen = window.open;

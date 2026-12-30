@@ -216,10 +216,10 @@ function syncMenus(rootDir) {
     let navIndex = 0;
     const next = html.replace(menuRe, (match, openTag, _inner, closeTag) => {
       if (/\bdata-static-menu\b/i.test(openTag)) return match;
-      const closeIndentMatch = closeTag.match(/^([ \t]*)/);
-      const indent = closeIndentMatch ? closeIndentMatch[1] : '      ';
-      const inner = renderCanonicalMenuInner(groups, page, indent, navIndex++);
-      return openTag + inner + closeTag;
+      // The renderer supplies the closing indent. Derive it from the opening tag so a second sync is a no-op.
+      const nav = openTag.match(/\n([ \t]*)<nav\b/i);
+      const inner = renderCanonicalMenuInner(groups, page, nav && nav[1], navIndex++);
+      return openTag + inner + closeTag.trimStart();
     });
     if (next !== html) {
       fs.writeFileSync(full, next, 'utf8');

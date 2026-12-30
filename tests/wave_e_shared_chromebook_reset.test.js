@@ -11,7 +11,7 @@ const root = resolve(import.meta.dirname, '..');
 const readUtf8 = rel => readFileSync(resolve(root, rel), 'utf8').replace(/\r\n?/g, '\n');
 const sha256 = (bytes, enc = 'hex') => createHash('sha256').update(bytes).digest(enc);
 
-const paeHtml = readFileSync(resolve(root, 'pae-study.html'), 'utf8');
+const paeHtml = readFileSync(resolve(root, 'pae-library.html'), 'utf8');
 const paeData = JSON.parse(paeHtml.match(/<script id="pae-bank" type="application\/json">(.*?)<\/script>/)[1]);
 const paeStyle = paeHtml.match(/<style>([\s\S]*?)<\/style>/)[1];
 const paeScript = paeHtml.match(/<script>([\s\S]*?)<\/script>\s*<\/body>/)[1];
@@ -25,7 +25,7 @@ const allopediaI18n = JSON.parse(readUtf8('allopedia/interface.json'));
 const openWins = [];
 const cleanups = [];
 
-function openPae({ scores, beforeParse, url = 'http://localhost/pae-study.html' } = {}) {
+function openPae({ scores, beforeParse, url = 'http://localhost/pae-library.html' } = {}) {
   let html = paeHtml;
   if (scores) {
     html = html.replace('id="pae-start" type="application/json">{}', () =>
@@ -71,7 +71,7 @@ describe('Wave E — Shared-Chromebook 1-Click "Next Student" Reset (PAE Learnin
         marks: { 'hiset-001': true, 'hiset-002': false },
         hisetDraft: 'Portland Adult Education student draft essay paragraph.',
         learnerCode: 'LAB-42',
-        studyLog: [{ date: '2026-12-28', code: 'LAB-42', track: 'HiSET', note: 'Practice', minutes: 45 }],
+        studyLog: [{ date: '2026-12-28', code: 'LAB-42', track: 'HiSET', note: 'Practice', minutes: 45, source: 'self' }],
         diagResults: {
           formA: {
             rawScore: 10,
@@ -415,14 +415,15 @@ describe('Wave E — Shared-Chromebook 1-Click "Next Student" Reset (PAE Learnin
     }
   });
 
-  it('preserves strict CSP SHA-256 hashes, 0 external URLs, 0 storage writes, compact 1366x768 styles (>=44px K-3 targets), TEST_PREP_PAE_BUNDLE.sha256, and 3-way mirror parity', () => {
+  it('preserves strict CSP SHA-256 hashes, 0 external URLs, 0 storage writes, compact 1366x768 styles (>=44px K-3 targets), TEST_PREP_PAE_BUNDLE.librarySha256, and 3-way mirror parity', () => {
     // PAE CSP & privacy
     expect(paeHtml).toContain("default-src 'none'");
     expect(paeHtml).toContain("connect-src 'none'");
     expect(paeHtml).toContain("'sha256-" + sha256(paeStyle, 'base64') + "'");
     expect(paeHtml).toContain("'sha256-" + sha256(paeScript, 'base64') + "'");
     expect(/SpeechRecognition|localStorage|sessionStorage|indexedDB|document\.cookie|XMLHttpRequest|WebSocket|sendBeacon|<script[^>]+src=|\bfetch\(/i.test(paeHtml)).toBe(false);
-    expect(/\beval\s*\(|\bFunction\s*\(|https?:\/\//i.test(paeScript)).toBe(false);
+    expect(/\beval\s*\(|\bFunction\s*\(/.test(paeScript)).toBe(false);
+    expect(/https?:\/\//i.test(paeScript)).toBe(false);
     expect(paeStyle).toContain('.next-student-btn');
 
     // AlloPedia CSP, privacy, and >=44px touch targets
@@ -433,14 +434,14 @@ describe('Wave E — Shared-Chromebook 1-Click "Next Student" Reset (PAE Learnin
     expect(/localStorage|sessionStorage|indexedDB|document\.cookie|XMLHttpRequest|WebSocket|sendBeacon|\bfetch\(/i.test(allopediaScript)).toBe(false);
     expect(allopediaCss).toMatch(/\.ap-next-student[^}]*min-height:\s*46px/);
 
-    // TEST_PREP_PAE_BUNDLE.sha256 matches rebuilt pae-study.html
+    // TEST_PREP_PAE_BUNDLE.librarySha256 matches rebuilt pae-library.html
     const hubModule = readFileSync(resolve(root, 'test_prep_hub_module.js'), 'utf8');
     const paeHash = sha256(paeHtml);
-    expect(hubModule).toContain(`"sha256":"${paeHash}"`);
+    expect(hubModule).toContain(`"librarySha256":"${paeHash}"`);
 
     // 3-way desktop mirrors match root byte-for-byte
     const mirrors = ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'];
-    for (const file of ['pae-study.html', 'test_prep_hub_module.js', 'allopedia-k3.html', 'allopedia_k3_articles.js']) {
+    for (const file of ['pae-study.html', 'pae-library.html', 'test_prep_hub_module.js', 'allopedia-k3.html', 'allopedia_k3_articles.js']) {
       const rootBytes = readFileSync(resolve(root, file));
       for (const dir of mirrors) {
         const dest = resolve(root, dir, file);

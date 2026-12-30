@@ -29,7 +29,13 @@
       }
     ],
     "imageStatus": "illustrated-draft-educator-review-pending",
-    "review_status": "AI content and structural checks; educator review pending"
+    "review_status": "AI content and structural checks; educator review pending",
+    "workflowRevision": {
+      "coreResourceIds": [
+        "sbf-directions",
+        "sbf-visual-tools"
+      ]
+    }
   },
   "sourceTopic": "Naming Emotions, Noticing Body Clues, Calm-Down Tools, Helpful Self-Talk, and Trusted Adults (Grades K-3 SEL)",
   "history": [
@@ -38,29 +44,22 @@
       "type": "directions",
       "title": "Your Feelings & Calm-Down Toolkit Mission",
       "timestamp": "2026-12-06T00:15:00.000Z",
-      "meta": "Grades K-3 • SEL self-management guide • 4 auto-checking goals",
+      "meta": "Grades K-3 • SEL self-management guide • picture task and longer practice",
       "data": {
-        "body": "Teacher & Family Note: Practice breathing and body-clue spotting when kids are already calm! Turn on *Read Aloud* so learners can listen and follow along.\n\n1. Read or listen to **Big Feelings Visit, and Calm Tools Help!** together.\n2. Explore **Feelings & Calm Tools Picture Glossary** and try the **Crossword** or **Word Scramble**.\n3. Open **Feelings Weather & Listening to Body Clues** and **Four Calm-Down Tools & Riding Out the Storm**, and tap labels to check each clue and tool.\n4. Keep **My Calm-Down Toolkit Classroom Poster** nearby in your room or study spot.\n5. Play **Sort It: Feeling Clue, Body Tool, or Mind/Adult Support?** and share which tools you like best.\n6. Take **Check Your Calm-Down Skills**.\n7. Practice naming feelings kindly with **Feelings Talk Starters**, **Calm-Down Memory Tricks**, and **Common Questions About Big Feelings**.\n8. Build your own personal kit in **Design Challenge: My Personal Calm-Down Menu!**\n\nLearners can draw, point, act out, speak aloud, or write to share their choices.",
+        "body": "## A puzzle break\n\nA puzzle piece will not fit. Jo puts it down and points to a picture of a glitter jar. Jo can take a break.\n\n**Your turn**\n\nLook at the four tools. Point to one the child in the puzzle picture could try. Show what the child could do next.\n\n**Check your thinking**\n\nDid you pick a tool and show a next step? The child can ask for help or take more time.\n\nYou can use paper or share your idea in your own way. You can stop here.\n\n## More practice\n\nUse a made-up story. Nobody has to share a feeling or try a tool. A partner can read aloud. Different people may choose different tools.\n\n1. Read or listen to **Big Feelings Visit, and Calm Tools Help!** together.\n2. Explore **Feelings & Calm Tools Picture Glossary**. For extra practice, try **Crossword** or **Word Scramble** with a helper.\n3. Open **Feelings Weather & Listening to Body Clues** and **Four Calm-Down Tools & Riding Out the Storm**, and tap labels to check each clue and tool.\n4. Keep **My Calm-Down Toolkit Classroom Poster** nearby in your room or study spot.\n5. Play **Sort It: Feeling Clue, Body Tool, or Mind/Adult Support?** and share which tools you like best.\n6. Take **Check Your Calm-Down Skills**.\n7. Practice naming feelings kindly with **Feelings Talk Starters**, **Calm-Down Memory Tricks**, and **Common Questions About Big Feelings**.\n8. Make a card for yourself or a made-up character in **Design Challenge: My Personal Calm-Down Menu!**",
         "objectives": [
           {
-            "id": "sbf-goal-crossword",
-            "label": "Win the glossary Crossword",
-            "kind": "game",
-            "gameType": "crossword",
-            "resourceRef": "sbf-glossary"
-          },
-          {
-            "id": "sbf-goal-scramble",
-            "label": "Win the glossary Word Scramble",
-            "kind": "game",
-            "gameType": "wordScramble",
-            "resourceRef": "sbf-glossary"
+            "id": "sbf-goal-show-learning",
+            "label": "I showed a tool and a next step for the child",
+            "kind": "manual",
+            "resourceRef": "sbf-visual-tools"
           },
           {
             "id": "sbf-goal-sort",
             "label": "Complete the Feelings & Tools Concept Sort",
-            "kind": "visited",
-            "resourceRef": "sbf-sort"
+            "kind": "game",
+            "resourceRef": "sbf-sort",
+            "gameType": "conceptSort"
           },
           {
             "id": "sbf-goal-quiz",
@@ -70,7 +69,7 @@
           },
           {
             "id": "sbf-goal-challenge",
-            "label": "Create my Personal Calm-Down Menu",
+            "label": "I made a menu of three tools for me or a character",
             "kind": "manual",
             "resourceRef": "sbf-challenge"
           }
@@ -960,100 +959,166 @@
         "questions": [
           {
             "type": "mcq",
-            "question": "Leo feels angry after his block tower crashes to the floor. Which statement is TRUE about Leo’s feeling?",
+            "question": "Leo is mad. His block tower fell. What can Leo do with that feeling?",
             "options": [
-              "Angry feelings are bad and Leo must pretend to smile",
-              "Feeling angry is normal, and Leo can pause and choose a safe tool",
-              "Feeling angry means Leo is allowed to throw blocks across the rug",
-              "Only younger children ever feel frustrated when things break"
+              "Hide it with a smile",
+              "Name it and pause",
+              "Knock down another tower",
+              "Say it never happened"
             ],
-            "correctAnswer": "Feeling angry is normal, and Leo can pause and choose a safe tool",
+            "correctAnswer": "Name it and pause",
             "conceptLabel": "feelings vs safe choices",
-            "studyKey": "question-1c233ed917"
+            "studyKey": "question-1c233ed917",
+            "optionFeedback": [
+              "A smile may hide the feeling. What could Leo say about how he feels?",
+              "Leo can say “I’m mad” and take a moment. He gets to choose his next move.",
+              "Leo can be mad and still leave other people’s blocks alone. What could he do before touching them?",
+              "The tower did fall. What could Leo say that is true about his feeling?"
+            ],
+            "transferPrompt": "A crayon snaps. Show how a character can name a feeling and choose what to do with the crayon.",
+            "transferCriteria": [
+              "I named a feeling for the character.",
+              "I showed a choice that keeps people and things safe."
+            ]
           },
           {
             "type": "mcq",
-            "question": "Which of these is an early BODY CLUE that a big feeling might be starting to grow?",
+            "question": "Which clue does Ana feel in her body?",
             "options": [
-              "Your backpack zipper gets stuck on your lunchbox",
-              "The classroom clock ticks toward outdoor recess time",
-              "Your cheeks feel warm, shoulders tighten, and your heart beats faster",
-              "Your pencil breaks while drawing a colorful rainbow"
+              "A zipper gets stuck",
+              "A loud bell rings",
+              "Her shoulders feel tight",
+              "Her pencil tip breaks"
             ],
-            "correctAnswer": "Your cheeks feel warm, shoulders tighten, and your heart beats faster",
+            "correctAnswer": "Her shoulders feel tight",
             "conceptLabel": "identifying body clues",
-            "studyKey": "question-86a3229eff"
+            "studyKey": "question-86a3229eff",
+            "optionFeedback": [
+              "The zipper is on Ana’s bag. What might Ana notice in her own body?",
+              "A bell makes a sound in the room. Look for a clue inside Ana.",
+              "Her shoulders are part of her body. Ana could notice that change and decide to pause.",
+              "That tells us what changed on the pencil. What might change in Ana?"
+            ],
+            "transferPrompt": "Point to a part of a story character’s body. Tell or draw one clue the character might notice there.",
+            "transferCriteria": [
+              "I chose a body part.",
+              "I showed a clue the character might feel there."
+            ]
           },
           {
             "type": "mcq",
-            "question": "Why does slow belly breathing help when you feel worried or mad?",
+            "question": "Why might the child try a slow pinwheel breath?",
             "options": [
-              "It tells your racing heart and brain that you are safe so your body slows down",
-              "It makes every tricky math problem or puzzle disappear right away",
-              "It stops you from ever having another big feeling all school year",
-              "It makes your voice louder so the whole room hears you sigh"
+              "To take a pause",
+              "To finish the puzzle",
+              "To find a piece",
+              "To call a friend"
             ],
-            "correctAnswer": "It tells your racing heart and brain that you are safe so your body slows down",
+            "correctAnswer": "To take a pause",
             "conceptLabel": "how breathing helps",
-            "studyKey": "question-cef6315000"
+            "studyKey": "question-cef6315000",
+            "optionFeedback": [
+              "A slow breath gives the child a moment before choosing what to do. A different tool is fine too.",
+              "The puzzle still needs to be put together. What could the child do before trying again?",
+              "Looking under the table might help with a lost piece. What is the pinwheel for?",
+              "A wave could get a friend’s attention. Think about the child taking a break."
+            ],
+            "transferPrompt": "A child puts a book down for a moment. Show how the pinwheel or another tool could be part of the break.",
+            "transferCriteria": [
+              "I picked a tool for the child.",
+              "I showed how the child could pause."
+            ]
           },
           {
             "type": "mcq",
-            "question": "Maya feels frustrated during a hard puzzle and wants to rip the pieces. What is the BEST next step?",
+            "question": "Maya wants to tear a puzzle piece. What could help her keep it whole and take a break?",
             "options": [
-              "Hide the puzzle pieces under the carpet so nobody sees them",
-              "Shout at her table partner and push her chair over backward",
-              "Never try another puzzle again because mistakes are embarrassing",
-              "Take a short calm-down break with 5-finger breathing, then try again"
+              "Bend the piece hard",
+              "Hide every puzzle piece",
+              "Rush to finish it",
+              "Set the piece down"
             ],
-            "correctAnswer": "Take a short calm-down break with 5-finger breathing, then try again",
+            "correctAnswer": "Set the piece down",
             "conceptLabel": "using calm-down tools",
-            "studyKey": "question-013a926cab"
+            "studyKey": "question-013a926cab",
+            "optionFeedback": [
+              "Bending a piece could break it. Where could Maya leave it while she pauses?",
+              "Hiding all the pieces will make it hard to return. Where could Maya leave them in sight?",
+              "Rushing means working faster. Look for a choice that gives Maya time to stop.",
+              "She can leave the piece on the table. She can rest or ask for help before she tries again."
+            ],
+            "transferPrompt": "A child is stuck on a drawing. Show where the pencil could go during a break and how the child could start again.",
+            "transferCriteria": [
+              "I showed a place for the pencil.",
+              "I showed one way to return to the drawing."
+            ]
           },
           {
             "type": "mcq",
-            "question": "Which sentence is an example of HELPFUL SELF-TALK when something feels hard?",
+            "question": "Which words give Jay one small step to try?",
             "options": [
-              "\"This is tricky right now, so I can breathe and try one piece at a time.\"",
-              "\"I am terrible at everything and I will never figure this out.\"",
-              "\"Nothing ever goes right for me so I should just give up now.\"",
-              "\"Everyone else is already finished so I should quit right away.\""
+              "I can try one part",
+              "I have to finish first",
+              "I must do it all",
+              "I can never do this"
             ],
-            "correctAnswer": "\"This is tricky right now, so I can breathe and try one piece at a time.\"",
-            "conceptLabel": "helpful self-talk"
+            "correctAnswer": "I can try one part",
+            "conceptLabel": "helpful self-talk",
+            "optionFeedback": [
+              "One part is a place to begin. Jay can leave the other parts for later.",
+              "Finishing first makes it a race. What small thing can Jay do now?",
+              "Doing it all at once may feel like too much. Could Jay pick just one part?",
+              "“Never” closes the door on a new try. Which words give Jay a place to start?"
+            ],
+            "transferPrompt": "Jay sees a long row of words. What could Jay say to make a start? Show the first small step.",
+            "transferCriteria": [
+              "I gave Jay kind words to say.",
+              "I showed one small step."
+            ]
           },
           {
             "type": "mcq",
-            "question": "When is a good time to visit the Calm-Down Corner or talk with a trusted adult?",
+            "question": "Rae starts to feel upset. When can Rae ask a teacher for help?",
             "options": [
-              "Only after you have already yelled or hurt a classmate’s feelings",
-              "Never, because calm-down tools are only meant as a punishment",
-              "As soon as you notice big body clues and need a reset to stay safe",
-              "Only on Fridays right before the dismissal bell rings"
+              "After the last bell",
+              "After finishing every page",
+              "As soon as needed",
+              "After the next game"
             ],
-            "correctAnswer": "As soon as you notice big body clues and need a reset to stay safe",
+            "correctAnswer": "As soon as needed",
             "conceptLabel": "proactive use of support",
-            "studyKey": "question-9c21366241"
+            "studyKey": "question-9c21366241",
+            "optionFeedback": [
+              "That could be a long wait. Could Rae ask while school is still going on?",
+              "Rae can get help with unfinished work. Does the page have to be done first?",
+              "Rae can ask now or later. A word, a sign or a help card can start the conversation.",
+              "The game might happen much later. What can Rae do if help is needed now?"
+            ],
+            "transferPrompt": "Rae wants help during a story. Show a word, sign or picture Rae could use. Who could see it?",
+            "transferCriteria": [
+              "I showed a way to ask.",
+              "I chose a grown-up who could help."
+            ]
           },
           {
             "type": "shortAnswer",
-            "question": "Where in your body do you notice an early clue when a big feeling starts to grow?",
-            "expectedAnswer": "Accept any real body clue such as warm cheeks, fast heartbeat, tight shoulders or fists, stiff jaw, or butterflies in the tummy.",
+            "question": "A story character is starting to feel upset. What clue might the character notice in their body?",
+            "expectedAnswer": "Accept a possible clue such as warm cheeks, a fast heartbeat, tense shoulders or a fluttery tummy. No personal example is needed.",
             "conceptLabel": "identifying body clues"
           },
           {
             "type": "shortAnswer",
-            "question": "Name TWO safe calm-down tools you can use at school and ONE trusted adult you can check in with.",
-            "expectedAnswer": "Accept any two safe tools (such as belly breathing, 5-finger tracing, gentle wall push, stress ball, glitter jar, quiet headphones, or kind self-talk) paired with any trusted adult (teacher, counselor, nurse, or caregiver).",
+            "question": "Show two tools a character could try at school. What grown-up could help?",
+            "expectedAnswer": "Accept two tools from the lesson or other suitable choices and a trusted adult’s role, such as a teacher. No names are needed.",
             "conceptLabel": "using calm-down tools"
           }
         ],
         "reflections": [
           {
-            "text": "Where in your own body do you first notice when you start feeling worried or frustrated (cheeks, heart, hands, shoulders, or tummy)?"
+            "text": "Invent a character for the puzzle picture. How could the character tell it is time for a break?"
           },
           {
-            "text": "Which TWO calm-down tools feel best for YOU when you need a reset, and who is one trusted adult you can check in with at school or home?"
+            "text": "Which two tools could the character choose from? How could they ask a grown-up for help?"
           }
         ]
       }

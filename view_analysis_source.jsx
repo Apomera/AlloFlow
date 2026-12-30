@@ -616,6 +616,85 @@ var _lazyIcon = function (name) {
     </section>;
   }
 
+  // The review is teacher-only, ephemeral UI. No draft is saved in a
+  // lesson, learner handout, or history entry until the teacher accepts it.
+  function AnalysisSourceReview({ proposal, label, t, busy, stale, keep, save }) {
+    const [Compare, setCompare] = React.useState(() => window.AlloModules?.TextChangeReview);
+    const [Dialog] = React.useState(() => Compare?.Dialog);
+    const root = React.useRef(null);
+    const native = !Dialog && typeof window.HTMLDialogElement?.prototype?.showModal === 'function';
+    React.useEffect(() => {
+      if (Compare || typeof window.__alloEnsureLazyModule !== 'function') return;
+      let active = true;
+      Promise.resolve().then(() => window.__alloEnsureLazyModule('MiscPanels', '__alloLazyMiscPanels', 'TextChangeReview'))
+        .then(() => {
+          const loaded = window.AlloModules?.TextChangeReview;
+          if (active && typeof loaded === 'function') setCompare(() => loaded);
+        }).catch(() => { /* The unmarked columns work offline too. */ });
+      return () => { active = false; };
+    }, [Compare]);
+    React.useLayoutEffect(() => {
+      const panel = root.current;
+      if (!panel) return;
+      if (native) panel.showModal();
+      panel.focus();
+      return () => {
+        if (native && panel.open) panel.close();
+      };
+    }, [native]);
+    const title = label('change_review.passage', 'Compare passages');
+    const before = proposal.original;
+    const after = proposal.corrected;
+    const content = <div data-analysis-edit-preview={proposal.kind} className="flex min-h-0 min-w-0 flex-col overflow-y-auto text-sm" style={{ overflowWrap: 'anywhere' }}>
+      <div role="region" aria-label={title} tabIndex={0} data-review-scroll
+        className="min-w-0 space-y-3 overflow-y-auto overscroll-contain p-3 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-indigo-600"
+        style={{ minHeight: 'min(8rem, 30dvh)' }}>
+        {Compare ? <Compare t={t} rows={[{ id: 'source', before, after }]} /> :
+          <div style={{ display: 'grid', gap: '.5rem', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,15rem),1fr))' }}>
+            {[before, after].map((value, idx) => <div key={idx} className="min-w-0">
+              <h4 className="font-bold">{idx ? label('chat_guide.revision_after', 'After') : label('chat_guide.revision_before', 'Before')}</h4>
+              <div dir="auto" className="text-sm leading-relaxed" style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{value}</div>
+            </div>)}
+          </div>}
+      </div>
+      <div data-review-actions className="shrink-0 space-y-2 border-t border-slate-300 p-3">
+        {stale && <p role="alert" className="font-semibold text-rose-900">{label('analysis.refine_source_changed', 'The source changed. Review the latest text and try again.')}</p>}
+        <div className="flex flex-wrap justify-end gap-2">
+          <button type="button" data-analysis-edit-keep disabled={busy} onClick={keep}
+            className="min-h-11 rounded-lg border border-slate-400 bg-white px-3 py-2 font-bold text-slate-900">
+            {stale ? label('common.close', 'Close') : label('change_review.keep', 'Keep original')}
+          </button>
+          <button type="button" data-analysis-edit-save disabled={stale || busy} onClick={save}
+            className="min-h-11 rounded-lg bg-indigo-700 px-3 py-2 font-bold text-white hover:bg-indigo-800 disabled:opacity-50">
+            {label('change_review.save', 'Save changes')}
+          </button>
+        </div>
+      </div>
+    </div>;
+    if (Dialog) return <Dialog title={title} sourceText={label} onClose={keep} busy={busy} scrollBody={false}>{content}</Dialog>;
+    const onKey = e => {
+      if (e.key !== 'Escape' || e.defaultPrevented || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return;
+      e.stopPropagation(); e.preventDefault();
+      if (!busy) keep();
+    };
+    const body = <>
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-3 py-2">
+        <h3 className="font-bold">{title}</h3>
+        <button type="button" className="min-h-11 rounded-lg border border-slate-400 px-3 py-2 font-bold" onClick={keep} disabled={busy}>
+          {label('common.close', 'Close')}
+        </button>
+      </div>
+      {content}
+    </>;
+    if (native) return <dialog ref={root} aria-label={title} onKeyDown={onKey} onCancel={e => { e.preventDefault(); if (!busy) keep(); }}
+      className="m-auto rounded-xl border-2 border-indigo-400 bg-white p-0 text-slate-900 shadow-xl"
+      style={{ width: 'min(50rem, calc(100vw - 1rem))', maxWidth: 'calc(100vw - 1rem)', maxHeight: 'calc(100dvh - 2rem)', overflow: 'auto', overscrollBehavior: 'contain' }}>
+      <div className="flex min-h-0 flex-col" style={{ maxHeight: 'calc(100dvh - 2.5rem)' }}>{body}</div>
+    </dialog>;
+    return <section ref={root} aria-label={title} tabIndex={-1} onKeyDown={onKey}
+      className="mb-4 rounded-xl border-2 border-indigo-400 bg-white text-slate-900">{body}</section>;
+  }
+
   function AnalysisView(props) {
     React.useEffect(() => { _ensureAnalysisViewA11yCss(); }, []);
     // State reads
@@ -689,6 +768,21 @@ var _lazyIcon = function (name) {
     var BilingualFieldRenderer = props.BilingualFieldRenderer;
     var SourceReferencesPanel = props.SourceReferencesPanel;
     const readingApi = window.AlloModules && window.AlloModules.InstructionalContext;
+    const [, refreshReadingApi] = React.useReducer(n => n + 1, 0);
+    React.useEffect(() => {
+      if (readingApi || typeof window === 'undefined' || typeof window.__alloPromoteModule !== 'function') return;
+      let waiting = true;
+      const ready = () => {
+        if (!waiting || !window.AlloModules?.InstructionalContext) return;
+        waiting = false;
+        window.removeEventListener('alloflow:module-registry-changed', ready);
+        refreshReadingApi();
+      };
+      window.addEventListener('alloflow:module-registry-changed', ready);
+      try { window.__alloPromoteModule('InstructionalContext'); } catch (_) {}
+      ready();
+      return () => window.removeEventListener('alloflow:module-registry-changed', ready);
+    }, [readingApi]);
     const readingProfile = readingApi?.getInstructionalText?.(generatedContent) || generatedContent?.instructionalText || { role: 'unspecified', form: 'original' };
     const roleMainLabel = analysisLabel('simplified.role_main_reading', 'Main reading');
     const roleSupportingLabel = analysisLabel('simplified.role_supporting_reading', 'Supporting reading');
@@ -841,8 +935,10 @@ var _lazyIcon = function (name) {
       return fresh && fresh.words === savedStats.words && fresh.syllables === savedStats.syllables ? fresh : savedStats;
     }, [savedStats, measure, analysisData.originalText]);
     const complexityTarget = analysisTargets.grade && typeof readingApi?.getComplexityTarget === 'function' ? readingApi.getComplexityTarget(analysisTargets.grade) : null;
-    const measuredGrade = fitStats && fitStats.score != null && String(fitStats.score).trim() ? Number(fitStats.score) : NaN;
-    const englishSource = typeof readingApi?.isEnglishLanguage !== 'function' || readingApi.isEnglishLanguage(asText(analysisData.sourceLanguage) || 'English');
+    const measuredGrade = fitStats && asText(fitStats.score).trim() ? Number(fitStats.score) : NaN;
+    const sourceLanguageName = asText(analysisData.sourceLanguage).trim() || 'English';
+    const englishSource = typeof readingApi?.isEnglishLanguage === 'function'
+      ? readingApi.isEnglishLanguage(sourceLanguageName) : /^(?:english|en)(?:$|[-_ ])/i.test(sourceLanguageName);
     // The grade picker's own translated labels, keyed like its options.
     const gradeName = label => {
       const key = /^kindergarten$/i.test(label) ? 'k' : /^college$/i.test(label) ? 'college' : /^graduate/i.test(label) ? 'grad' : (String(label).match(/^(\d+)(?:st|nd|rd|th) Grade$/i) || [])[1] ? 'g' + String(label).match(/^(\d+)/)[1] : '';
@@ -852,7 +948,7 @@ var _lazyIcon = function (name) {
       const status = measuredGrade > complexityTarget.fkRange.max ? 'above' : measuredGrade < complexityTarget.fkRange.min ? 'below' : 'within';
       const asl = fitStats.sentences ? fitStats.words / fitStats.sentences : NaN;
       const asw = fitStats.words ? fitStats.syllables / fitStats.words : NaN;
-      return { status, asl, asw, aslMax: complexityTarget.averageSentenceLengthMax, aswMax: complexityTarget.averageSyllablesPerWordMax, range: complexityTarget.fkLabel, grade: gradeName(complexityTarget.label), score: measuredGrade.toFixed(1) };
+      return { status, asl, asw, aslMax: complexityTarget.averageSentenceLengthMax, aswMax: complexityTarget.averageSyllablesPerWordMax, range: complexityTarget.fkLabel, grade: gradeName(complexityTarget.label) };
     })() : null;
     const baseDok = isRecord(analysisData.depthOfKnowledge) && Number(analysisData.depthOfKnowledge.level) >= 1 ? analysisData.depthOfKnowledge : null;
     const dok = baseDok ? { ...baseDok, ...(isRecord(reportData.depthOfKnowledge) ? reportData.depthOfKnowledge : {}), level: Number(baseDok.level) } : null;
@@ -862,7 +958,8 @@ var _lazyIcon = function (name) {
     const dokIdeas = dok && Array.isArray(dok.ideas) ? dok.ideas.map(asText).filter(idea => idea.trim()) : [];
     const sourceText = asText(analysisData.originalText);
     const detailed = generatedContent?.levelCheck;
-    const checkedLevel = detailed?.contentFingerprint && detailed.contentFingerprint === readingApi?.fingerprintText?.(sourceText)
+    const sourceFingerprint = React.useMemo(() => readingApi?.fingerprintText?.(sourceText), [readingApi, sourceText]);
+    const checkedLevel = detailed?.contentFingerprint && detailed.contentFingerprint === sourceFingerprint
       && (!analysisTargets.grade || detailed.targetGradeLevel === analysisTargets.grade) ? detailed : null;
     const estimate = asText(checkedLevel?.confirmedLevel || readingLevel?.range || (!readingLevel && analysisData.readingLevel));
     // Compare only explicit school grade ranges, never a year, age or reading age.
@@ -870,6 +967,32 @@ var _lazyIcon = function (name) {
     const targetNumber = complexityTarget?.numericGrade;
     const qualitativeFit = gradeRange && Number(gradeRange[1]) <= 12 && Number(gradeRange[2] || gradeRange[1]) <= 12 && Number.isFinite(targetNumber)
       ? Number(gradeRange[1]) > targetNumber ? 'above' : Number(gradeRange[2] || gradeRange[1]) < targetNumber ? 'below' : 'within' : null;
+    // Keep each measurement and its explanation in Complexity. This second
+    // view answers a different question using the saved data and selected target.
+    const formulaFit = englishSource ? gradeFit : null;
+    const checkedEstimate = asText(checkedLevel?.confirmedLevel).trim();
+    const showCheckedEstimate = checkedEstimate && normTerm(checkedEstimate) !== normTerm(asText(readingLevel?.range || (!readingLevel && analysisData.readingLevel)));
+    const fitAgrees = formulaFit && qualitativeFit && qualitativeFit === formulaFit.status;
+    const fitDiffers = formulaFit && qualitativeFit && !fitAgrees;
+    const longSentences = formulaFit?.status === 'above' && formulaFit.asl > formulaFit.aslMax;
+    const longWords = formulaFit?.status === 'above' && formulaFit.asw > formulaFit.aswMax;
+    const fitStatus = status => status === 'above' ? analysisLabel('analysis.fit_status_above', 'Above target')
+      : status === 'below' ? analysisLabel('analysis.fit_status_below', 'Below target')
+      : analysisLabel('analysis.fit_status_within', 'Within target');
+    const nextReadingStep = (() => {
+      if (!isTeacherMode || needsRecheck || !complexityTarget || (!formulaFit && !qualitativeFit)) return '';
+      const term = vocabularyList.find(word => word.trim().length <= 60 && !focusTermSet.has(normTerm(word)))?.trim();
+      const concept = conceptList.find(idea => idea.trim().length <= 70)?.trim();
+      if (qualitativeFit === 'above' || formulaFit?.status === 'above') {
+        if (longSentences && (!longWords || !term)) return analysisLabel('analysis.fit_split', 'Pause after each idea in a long sentence. Ask students to restate it before continuing.');
+        if (term) return fillLabel(analysisLabel('analysis.fit_term', 'Introduce “{term}” with an example before reading. Ask students to find it in context.'), { term });
+        if (concept) return fillLabel(analysisLabel('analysis.fit_background', 'Ask what students already know about “{term}” before they read.'), { term: concept });
+        return analysisLabel('analysis.fit_background_general', 'Preview the main idea and ask which words need an explanation.');
+      }
+      if (fitDiffers) return analysisLabel('analysis.fit_check_first', 'Ask students to paraphrase a short passage before deciding whether to adapt it.');
+      if ((formulaFit?.status || qualitativeFit) === 'below') return analysisLabel('analysis.fit_extend', 'Ask students which details support the main idea and how they connect.');
+      return concept ? fillLabel(analysisLabel('analysis.fit_connect', 'Ask students to explain “{term}” in their own words.'), { term: concept }) : '';
+    })();
     const ideaDraftKey = JSON.stringify([generatedContent?.id, sourceText]);
     if (!analysisIdeaDrafts.has(ideaDraftKey)) {
       const restored = restoreAnalysisIdeaDrafts(analysisData.analysisIdeaDrafts, generatedContent?.id, sourceText);
@@ -919,7 +1042,38 @@ var _lazyIcon = function (name) {
       ['outline', analysisLabel('sidebar.tool_outline', 'Graphic organizer')],
       ['sentence-frames', analysisLabel('sidebar.tool_sentence_frames', 'Writing supports')]
     ];
-    const targetFitCard = (targetsDiffer || gradeFit || (complexityTarget && !englishSource) || dok) && <section data-analysis-target-fit data-help-key="analysis_target_fit" className="bg-white p-5 rounded-xl border border-slate-400 shadow-sm mb-6 text-sm text-slate-700">
+    // Legacy two-pass checks and new, single-request reports share the same
+    // scale. Never substitute a zero for a missing, blank or invalid score.
+    const canShowLevel = isTeacherMode && !comparingTargets && !needsRecheck && !!complexityTarget && !!sourceText
+      && (!!checkedLevel || typeof props.onCheckSourceLevel === 'function');
+    const reasonKey = value => normTerm(asText(value)).replace(/[.!?。]+$/, '');
+    const levelGroups = [];
+    if (canShowLevel && checkedLevel) {
+      const groups = Array.isArray(checkedLevel.sectionRubrics) ? checkedLevel.sectionRubrics : [{ rubric: checkedLevel.rubric }];
+      for (const group of groups) {
+        if (!isRecord(group?.rubric)) continue;
+        const sectionOverview = Number.isInteger(group.section)
+          ? analysisData.analysisCoverage?.sections?.[group.section - 1]?.report?.readingLevel?.explanation : '';
+        const shown = new Set([baseReadingLevel?.explanation, readingLevel?.explanation, sectionOverview].map(reasonKey));
+        const rows = [['vocabulary', 'Vocabulary'], ['sentenceStructure', 'Sentence structure'], ['conceptDensity', 'Concept density']].map(([key, name]) => {
+          const row = group.rubric[key];
+          const raw = typeof row?.score === 'string' && /^\s*[+-]?\d+(?:\.\d+)?\s*$/.test(row.score) ? Number(row.score) : row?.score;
+          const score = Number.isFinite(raw) && Math.abs(raw) <= 5 ? raw : null;
+          const phrase = reasonKey(row?.reason);
+          const reason = phrase && !shown.has(phrase) ? asText(row.reason).trim() : '';
+          shown.add(phrase);
+          return { key, name, score, reason };
+        });
+        const hasScores = rows.some(row => row.score !== null);
+        if (hasScores || rows.some(row => row.reason)) levelGroups.push({ section: Number.isInteger(group.section) ? group.section : undefined, rows, hasScores });
+      }
+    }
+    const allOnTarget = levelGroups.length === 1 && !levelGroups[0].section && !(checkedLevel.checkedChars < checkedLevel.totalChars)
+      && levelGroups[0].rows.every(row => row.score !== null && Math.abs(row.score) <= 1);
+    const summary = asText(checkedLevel?.nuanceSummary || checkedLevel?.feedback).trim();
+    const levelSummary = !levelGroups.some(group => group.rows.some(row => row.reason))
+      && ![baseReadingLevel?.explanation, readingLevel?.explanation].some(line => reasonKey(line) === reasonKey(summary)) ? summary : '';
+    const targetFitCard = (canShowLevel || targetsDiffer || formulaFit || (complexityTarget && (qualitativeFit || showCheckedEstimate || !englishSource)) || dok) && <section data-analysis-target-fit data-help-key="analysis_target_fit" className="bg-white p-5 rounded-xl border border-slate-400 shadow-sm mb-6 text-sm text-slate-700">
       <h4 className="text-xs font-bold text-slate-600 uppercase tracking-wider mb-3">{analysisLabel(comparingTargets ? 'analysis.fit_current_title' : 'analysis.fit_saved_title', comparingTargets ? 'Fit to current targets' : 'Fit to saved targets')}</h4>
       {targetsDiffer && <div data-analysis-target-comparison className="mb-4 rounded-lg border border-indigo-200 bg-indigo-50 p-3">
         <p><strong>{analysisLabel('analysis.saved_targets', 'Saved report targets')}:</strong> {gradeName(savedAnalysisTargets.grade || '') || '—'} · {asText(savedAnalysisTargets.dok) || '—'}</p>
@@ -927,37 +1081,94 @@ var _lazyIcon = function (name) {
         <button type="button" aria-pressed={comparingTargets} className="my-2 min-h-11 rounded border border-indigo-600 bg-white px-3 font-semibold text-indigo-900" onClick={() => setSelectedComparison(comparingTargets ? null : comparisonKey)}>{comparingTargets ? analysisLabel('analysis.show_saved_targets', 'Show saved targets') : analysisLabel('analysis.compare_current_targets', 'Compare with current targets')}</button>
         {comparingTargets && <p role="status">{analysisLabel('analysis.comparison_only', 'This comparison uses the report’s existing estimates. No new analysis is run, and the saved report is unchanged.')}</p>}
       </div>}
-      {gradeFit && englishSource && <div data-grade-fit={gradeFit.status} className="mb-3">
-        <p className="font-semibold">{analysisLabel('analysis.formula_estimate', 'Sentence and word length')}</p>
-        <p className="leading-relaxed">{fillLabel(gradeFit.status === 'within' ? analysisLabel('analysis.fit_within', 'Reads within your target for {grade} (Flesch-Kincaid {range}).')
-          : gradeFit.status === 'above' ? analysisLabel('analysis.fit_above', 'Reads above your target for {grade}: Flesch-Kincaid {score}, target {range}.')
-          : analysisLabel('analysis.fit_below', 'Flesch-Kincaid {score} is below the reference range for {grade} ({range}).'), gradeFit)}</p>
-        {gradeFit.status === 'above' && <ul className="mt-2 list-disc ps-5 space-y-1">
-          {gradeFit.asl > gradeFit.aslMax && <li data-fit-tip="sentences">{fillLabel(analysisLabel('analysis.fit_sentences', 'Sentences average {value} words; for this grade aim for about {max} or fewer.'), { value: gradeFit.asl.toFixed(1), max: gradeFit.aslMax })}</li>}
-          {gradeFit.asw > gradeFit.aswMax && <li data-fit-tip="syllables">{fillLabel(analysisLabel('analysis.fit_syllables', 'Words average {value} syllables; for this grade aim for about {max} or fewer.'), { value: gradeFit.asw.toFixed(2), max: gradeFit.aswMax.toFixed(2) })}</li>}
-        </ul>}
-      </div>}
       {complexityTarget && !englishSource && <p className="mb-3 leading-relaxed">{analysisLabel('analysis.fit_not_english', 'Readability formulas measure English text only, so there is no grade comparison for this source.')}</p>}
-      {complexityTarget && estimate && <div data-qualitative-fit={qualitativeFit || 'unclassified'} className="mb-3">
-        <p><strong>{analysisLabel('analysis.qualitative_estimate', 'AI estimate of reading demands')}</strong> · {gradeName(estimate)}</p>
-        {readingLevel?.explanation && !checkedLevel && <p>{formatInlineText(asText(readingLevel.explanation), false)}</p>}
-        {gradeFit && englishSource && qualitativeFit && qualitativeFit !== gradeFit.status && <p data-fit-disagreement className="mt-2 rounded-lg bg-amber-50 p-2 text-amber-950">{analysisLabel('analysis.fit_disagreement', 'The estimates differ. Consider the vocabulary, concepts and background knowledge this passage asks of your readers.')}</p>}
+      {complexityTarget && (formulaFit || qualitativeFit || showCheckedEstimate) && <div data-reading-fit className="mb-3 space-y-2 break-words">
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <strong>{gradeName(complexityTarget.label)}</strong>
+          {formulaFit && <span className="text-xs text-slate-600">{fillLabel(analysisLabel('analysis.fit_reference', 'Target range {range}'), formulaFit)}</span>}
+          {showCheckedEstimate && <span>{analysisLabel('analysis.fit_checked', 'Detailed check')} · {rangeText(checkedEstimate)}</span>}
+        </div>
+        <div className="flex flex-wrap gap-x-4 gap-y-1">
+          {formulaFit && <span data-grade-fit={formulaFit.status} data-qualitative-fit={fitAgrees ? qualitativeFit : undefined}>
+            {fitAgrees ? analysisLabel('analysis.fit_both', 'Both estimates') : analysisLabel('analysis.formula_estimate', 'Sentence and word length')} · <strong>{fitStatus(formulaFit.status)}</strong>
+          </span>}
+          {!fitAgrees && qualitativeFit && <span data-qualitative-fit={qualitativeFit}>
+            {analysisLabel('analysis.fit_review', 'Reading demands')} · <strong>{fitStatus(qualitativeFit)}</strong>
+          </span>}
+        </div>
+        {nextReadingStep && <p data-analysis-next-step className={fitDiffers ? 'rounded-lg bg-amber-50 p-2 leading-relaxed text-amber-950' : 'leading-relaxed'}>
+          <strong data-fit-disagreement={fitDiffers ? true : undefined}>{fitDiffers ? analysisLabel('analysis.fit_contrast', 'The estimates differ.') : analysisLabel('analysis.fit_next', 'Try this')}</strong>{fitDiffers ? ' ' : ' · '}{nextReadingStep}
+        </p>}
+        {(longSentences || longWords) && <details>
+          <summary className="cursor-pointer py-2 font-semibold">{analysisLabel('analysis.fit_details', 'Sentence and word averages')}</summary>
+          <ul className="list-disc ps-5 space-y-1">
+            {longSentences && <li data-fit-tip="sentences">{fillLabel(analysisLabel('analysis.fit_average_words', 'Sentences average {value} words. Aim for about {max} or fewer.'), { value: formulaFit.asl.toFixed(1), max: formulaFit.aslMax })}</li>}
+            {longWords && <li data-fit-tip="syllables">{fillLabel(analysisLabel('analysis.fit_average_syllables', 'Words average {value} syllables. Aim for about {max} or fewer.'), { value: formulaFit.asw.toFixed(2), max: formulaFit.aswMax.toFixed(2) })}</li>}
+          </ul>
+        </details>}
       </div>}
-      {!comparingTargets && complexityTarget && sourceText && typeof props.onCheckSourceLevel === 'function' && <details className="mb-3 rounded-lg border p-3">
-        <summary className="cursor-pointer font-semibold">{analysisLabel('analysis.detailed_level', 'Detailed level check')}</summary>
-        {checkedLevel && <div className="mt-2" data-source-level-rubric><p>{asText(checkedLevel.nuanceSummary || checkedLevel.feedback)}</p>
-          <dl>{[['vocabulary', 'Vocabulary'], ['sentenceStructure', 'Sentence structure'], ['conceptDensity', 'Concept density']].map(([key, label]) => {
-            const row = checkedLevel.rubric?.[key]; if (!row) return null;
-            // Scores are relative to the target grade (-5..+5). 0 means "fits", never "none".
-            const raw = typeof row.score === 'string' && /^\s*[+-]?\d+(\.\d+)?\s*$/.test(row.score) ? Number(row.score) : row.score;
-            const score = typeof raw === 'number' && Number.isFinite(raw) && raw >= -5 && raw <= 5 ? raw : null;
-            const signed = score === null ? '' : (score > 0 ? '+' : '') + score;
-            const verdict = score === null ? analysisLabel('analysis.rubric_not_reported', 'score not reported')
-              : fillLabel(score > 1 ? analysisLabel('analysis.rubric_above', 'harder than your target grade ({score})') : score < -1 ? analysisLabel('analysis.rubric_below', 'easier than your target grade ({score})') : analysisLabel('analysis.rubric_fits', 'fits your target grade ({score})'), { score: signed });
-            return <React.Fragment key={key}><dt className="mt-2 font-semibold" data-rubric-score={score === null ? 'none' : score}>{analysisLabel('analysis.rubric_' + key, label)}: <span className="font-normal">{verdict}</span></dt><dd>{asText(row.reason)}</dd></React.Fragment>;
-          })}</dl><p className="mt-2 text-xs text-slate-600" data-rubric-scale>{analysisLabel('analysis.rubric_scale', 'Each score compares the passage with your target grade, from -5 (much easier) to +5 (much harder). 0 means it fits your target, not that the passage has none of it.')}</p>{checkedLevel.checkedChars < checkedLevel.totalChars && <p>{fillLabel(analysisLabel('analysis.checked_excerpt', 'Based on the first {count} characters.'), { count: checkedLevel.checkedChars })}</p>}</div>}
-        <p className="my-2">{analysisLabel('analysis.level_help', 'Use the same two-pass review as Adapted Text to check vocabulary, sentence structure and concept density against your target grade.')}</p>
-        <button type="button" disabled={props.isCheckingLevel === true || isProcessing || analysisAiOff} title={analysisAiTitle} onClick={props.onCheckSourceLevel} className="min-h-11 rounded border px-3 font-bold disabled:opacity-50 disabled:cursor-not-allowed">{props.isCheckingLevel === true ? analysisLabel('simplified.checking', 'Checking…') : analysisLabel('simplified.check_level', 'Check level')}</button>
+      {canShowLevel && <details key={JSON.stringify([generatedContent?.id, savedAnalysisTargets.grade, sourceFingerprint])}
+        data-analysis-level-details className="mb-3 rounded-xl border border-slate-300 bg-white px-3">
+        <summary className="min-h-11 cursor-pointer py-3 font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600">
+          {analysisLabel('analysis.detailed_level', 'Detailed level check')}{' '}
+          {allOnTarget && <span className="ms-2 inline-block rounded-full bg-teal-50 px-2 py-1 text-xs font-semibold text-teal-900" data-rubric-match>
+            {analysisLabel('analysis.rubric_all_match', 'All three on target')}
+          </span>}
+        </summary>
+        <div className="pb-3">
+          {levelGroups.length > 0 && <div data-source-level-rubric>
+            {levelGroups.some(group => group.hasScores) && <p className="mb-3 text-sm leading-relaxed" data-rubric-scale>
+              {checkedLevel.origin === 'lesson-example' && <span className="block text-xs font-semibold text-slate-600" data-rubric-example>{analysisLabel('analysis.rubric_example', 'Example ratings')}</span>}
+              <strong>{fillLabel(analysisLabel('analysis.rubric_zero', '0 matches {grade}.'), { grade: gradeName(complexityTarget.label) })}</strong>{' '}
+              {analysisLabel('analysis.rubric_scale', 'Scores from −1 to +1 are on target.')}
+            </p>}
+            {levelGroups.map(({ section, rows, hasScores }) => <div key={section || 'source'} className="mt-3">
+              {section && <h5 className="mb-2 font-bold">{fillLabel(analysisLabel('analysis.rubric_section', 'Section {number}'), { number: section })}</h5>}
+              {hasScores && <div dir="ltr" className="mx-2 grid gap-1 break-words text-xs font-semibold text-slate-600" style={{ gridTemplateColumns: 'minmax(0, 1fr) auto minmax(0, 1fr)' }} data-rubric-axis>
+                <span>−5 <bdi>{analysisLabel('analysis.rubric_easier', 'Easier')}</bdi></span>
+                <span>0</span>
+                <span className="text-end"><bdi>{analysisLabel('analysis.rubric_harder', 'Harder')}</bdi> +5</span>
+              </div>}
+              <dl className="mt-1 divide-y divide-slate-200">
+                {rows.map(({ key, name, score, reason }) => {
+                  const fit = score === null ? 'missing' : score < -1 ? 'below' : score > 1 ? 'above' : 'within';
+                  const status = fit === 'within' ? analysisLabel('analysis.rubric_fits', 'On target · {score}')
+                    : fit === 'above' ? analysisLabel('analysis.rubric_above', 'Harder · {score}')
+                    : fit === 'below' ? analysisLabel('analysis.rubric_below', 'Easier · {score}')
+                    : analysisLabel('analysis.rubric_not_reported', 'Not assessed');
+                  return <div key={key} className="py-3">
+                    <dt className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 font-semibold" data-rubric-score={score ?? 'none'} data-rubric-fit={fit}>
+                      <span>{analysisLabel('analysis.rubric_' + key, name)}</span>{' '}
+                      <span className={'rounded-full px-2 py-1 text-xs font-semibold ' + (fit === 'within' ? 'bg-teal-50 text-teal-900' : 'bg-slate-100 text-slate-800')}>
+                        {fillLabel(status, { score: score === null ? '' : (score > 0 ? '+' : '') + score })}
+                      </span>
+                    </dt>
+                    <dd>
+                      {score !== null && <div className="relative mx-2 my-3 h-2 rounded-full border border-slate-400 bg-slate-100" dir="ltr" aria-hidden="true" data-rubric-track>
+                        <span className="absolute border-x-2 border-teal-700 bg-teal-200" style={{ left: '40%', width: '20%', top: -3, bottom: -3 }} />
+                        <span className="absolute border-l border-teal-800" style={{ left: '50%', top: -3, bottom: -3 }} />
+                        <span data-rubric-marker className={'absolute h-3 w-3 rounded-full border-2 border-white ' + (fit === 'within' ? 'bg-teal-800 text-teal-800' : 'bg-indigo-800 text-indigo-800')}
+                          style={{ top: '50%', left: ((score + 5) * 10) + '%', transform: 'translate(-50%, -50%)', outline: '2px solid currentColor' }} />
+                      </div>}
+                      {reason && <p className="break-words leading-relaxed">{reason}</p>}
+                    </dd>
+                  </div>;
+                })}
+              </dl>
+            </div>)}
+          </div>}
+          {levelSummary && <p className="mb-3">{levelSummary}</p>}
+          {checkedLevel && checkedLevel.checkedChars < checkedLevel.totalChars && <p className="mb-2 text-xs">{fillLabel(analysisLabel('analysis.checked_excerpt', 'Based on the first {count} characters.'), { count: checkedLevel.checkedChars })}</p>}
+          {typeof props.onCheckSourceLevel === 'function' && <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-slate-200 pt-3">
+            <button type="button" disabled={props.isCheckingLevel === true || isProcessing || analysisAiOff} title={analysisAiTitle} onClick={props.onCheckSourceLevel} className="min-h-11 rounded-lg border border-slate-400 px-3 font-semibold text-indigo-900 disabled:cursor-not-allowed disabled:opacity-50">
+              {props.isCheckingLevel === true ? analysisLabel('simplified.checking', 'Checking…') : checkedLevel ? analysisLabel('analysis.rubric_recheck', 'Recheck with AI') : analysisLabel('simplified.check_level', 'Check level')}
+            </button>
+            <p className="flex-1 text-xs leading-relaxed text-slate-600" style={{ minWidth: 'min(100%, 11rem)' }}>
+              {analysisAiOff ? (analysisAiTitle && analysisAiTitle !== 'ai.setup_required' ? analysisAiTitle : analysisLabel('ai.setup_required', 'Set up AI to use this feature'))
+                : checkedLevel ? analysisLabel('analysis.rubric_recheck_help', 'This optional review uses two AI requests to estimate the level and check it against the passage.') : analysisLabel('analysis.level_help', 'Check vocabulary, sentence structure and concept density against the saved grade using two AI requests.')}
+            </p>
+          </div>}
+        </div>
       </details>}
       {dok && <div data-dok-level={dok.level} data-dok-target={dokTarget || undefined}>
         <p className="leading-relaxed"><strong>{fillLabel(analysisLabel('analysis.dok_supports', 'This text supports up to Depth of Knowledge {name}.'), { name: dokName(dok.level) })}</strong>{asText(dok.reason) ? ' ' : ''}{formatInlineText(asText(dok.reason), false)}</p>
@@ -984,7 +1195,108 @@ var _lazyIcon = function (name) {
     const DISCREPANCY_FIXED_PREFIX = '✓ FIXED: ';
     const isFixedDiscrepancy = note => typeof note === 'string' && note.startsWith('✓ FIXED:');
     const [factualProposal, setFactualProposal] = React.useState(null);
-    const activeFactualProposal = factualProposal && factualProposal.resourceId === generatedContent?.id ? factualProposal : null;
+    // Bind proposals to a particular teacher, report, and edit. Returning
+    // to the same words after leaving the report must not revive an old job.
+    const sourceContext = React.useMemo(() => ({}), [
+      props.readingWorkspaceKey, generatedContent?.id, generatedContent?.unitId,
+      generatedContent?._artifactInstanceId, readingProfile.role, isTeacherMode,
+      isTranslatedReport, analysisData.sourceLanguage
+    ]);
+    const sourceRevision = React.useMemo(() => ({ context: sourceContext, original: analysisData.originalText }),
+      [sourceContext, analysisData.originalText]);
+    const lastSource = React.useRef(null);
+    const refining = React.useRef(null);
+    const saving = React.useRef(null);
+    const [proposal, setProposal] = React.useState(null);
+    const [savingProposal, setSavingProposal] = React.useState(false);
+    React.useLayoutEffect(() => {
+      lastSource.current = { revision: sourceRevision, instruction: sourceRefineInstruction };
+      return () => { lastSource.current = null; };
+    }, [sourceRevision, sourceRefineInstruction]);
+    React.useEffect(() => {
+      setProposal(null);
+      setFactualProposal(null);
+    }, [sourceContext]);
+
+    const reportChanged = kind => addToast(
+      t(kind === 'grammar' ? 'analysis.grammar_source_changed' : 'analysis.refine_source_changed') ||
+        'The source changed. Check the latest text and try again.', 'warning');
+    const returnFocus = React.useRef(null);
+    const sourceToolbar = React.useRef(null);
+    const proposeSourceEdit = (kind, result, trigger) => {
+      if (!isTeacherMode || sourceContext !== lastSource.current?.revision.context) return;
+      if (sourceRevision !== lastSource.current.revision || result.resourceId !== generatedContent?.id ||
+          result.original !== sourceRevision.original) return reportChanged(kind);
+      if (typeof result.corrected !== 'string' || !result.corrected.trim() || result.corrected === result.original) {
+        addToast(analysisLabel('change_review.no_changes', 'The text is unchanged.'), 'info');
+        return;
+      }
+      // The AI is asked to keep citations. Reject a lost or altered citation
+      // even if the revised passage is otherwise a plausible length.
+      const citations = text => (String(text).match(/\[(?:⁽[⁰¹²³⁴⁵⁶⁷⁸⁹]+⁾|\d+)\]\((?:[^()\n]|\([^()\n]*\))*\)/g) || []).sort().join('\n');
+      if (citations(result.corrected) !== citations(result.original)) {
+        addToast(analysisLabel('analysis.factual_fix_citations', 'The proposed fix changed a source citation. Try again or edit the text by hand.'), 'warning');
+        return;
+      }
+      returnFocus.current = { trigger, context: sourceContext };
+      setProposal({ ...result, kind, revision: sourceRevision, instruction: sourceRefineInstruction });
+    };
+    const requestSourceRefinement = async event => {
+      const trigger = event?.currentTarget || document.activeElement;
+      if (!isTeacherMode || analysisAiOff || isProcessing || refining.current === sourceRevision ||
+          grammarFixInFlightRef.current || proposal || !String(sourceRefineInstruction || '').trim() ||
+          typeof handleAiRefineSource !== 'function') return;
+      refining.current = sourceRevision;
+      try {
+        const result = await handleAiRefineSource({ previewOnly: true });
+        if (result?.ok) proposeSourceEdit('refine', result, trigger);
+      } catch (error) {
+        warnLog('Refinement preview failed:', error);
+        if (lastSource.current?.revision === sourceRevision) addToast(t('toasts.refinement_failed'), 'error');
+      } finally {
+        if (refining.current === sourceRevision) refining.current = null;
+      }
+    };
+    const visibleProposal = isTeacherMode && proposal?.revision.context === sourceContext ? proposal : null;
+    // Wait until React has enabled the invoking control again. After a
+    // successful save it may be gone, in which case Undo is the next action.
+    React.useEffect(() => {
+      if (visibleProposal || !returnFocus.current) return;
+      const { trigger, context } = returnFocus.current;
+      returnFocus.current = null;
+      if (context !== sourceContext) return;
+      if (trigger?.isConnected && !trigger.disabled) trigger.focus();
+      else {
+        const target = sourceToolbar.current?.closest('[data-analysis-view]')?.querySelector('[data-analysis-source-undo-button]');
+        (target || sourceToolbar.current)?.focus();
+      }
+    }, [visibleProposal, sourceContext]);
+    const saveSourceEdit = async () => {
+      const edit = visibleProposal;
+      if (!edit || saving.current || isProcessing || lastSource.current?.revision !== edit.revision) return;
+      if (typeof props.onCorrectAnalysisText !== 'function') {
+        addToast(t('process.correction_error') || 'The source editor is unavailable.', 'error');
+        return;
+      }
+      saving.current = edit;
+      setSavingProposal(true);
+      try {
+        const applied = await props.onCorrectAnalysisText(edit.resourceId, edit.original, edit.corrected, edit.notes || []);
+        if (sourceContext !== lastSource.current?.revision.context) return;
+        setProposal(current => current === edit ? null : current);
+        if (applied === false) return reportChanged(edit.kind);
+        if (edit.kind === 'grammar') setSelectedGrammarErrors(new Set());
+        else if (edit.instruction === lastSource.current.instruction) setSourceRefineInstruction?.('');
+        addToast(t(edit.kind === 'grammar' ? 'process.grammar_fixed' : 'toasts.text_refined') || 'Changes saved.', 'success');
+      } catch (error) {
+        warnLog('Applying source revision failed:', error);
+        if (lastSource.current?.revision === sourceRevision) addToast(t('process.correction_error') || 'The change could not be applied.', 'error');
+      } finally {
+        saving.current = null;
+        if (passageMountedRef.current) setSavingProposal(false);
+      }
+    };
+    const activeFactualProposal = factualProposal?.revision.context === sourceContext && factualProposal.resourceId === generatedContent?.id ? factualProposal : null;
     const barrierSource = isRecord(reportData.learnerBarriers) ? reportData.learnerBarriers : isRecord(analysisData.learnerBarriers) ? analysisData.learnerBarriers : null;
     const barrierGroups = barrierSource ? [
       ['backgroundKnowledge', analysisLabel('analysis.barriers_background', 'Background knowledge')],
@@ -1034,9 +1346,10 @@ var _lazyIcon = function (name) {
       setFactualProposal(null);
       let result = null;
       try { result = await handleAutoCorrectSource(); } catch (err) { warnLog('Factual fix failed:', err); }
-      if (!passageMountedRef.current) return;
+      if (!passageMountedRef.current || sourceContext !== lastSource.current?.revision.context) return;
       if (result && result.ok === true && typeof result.corrected === 'string' && typeof result.original === 'string') {
-        setFactualProposal({ ...result, resourceId: result.resourceId || generatedContent?.id });
+        if (sourceRevision !== lastSource.current.revision) return reportChanged('refine');
+        setFactualProposal({ ...result, revision: sourceRevision, resourceId: result.resourceId || generatedContent?.id });
         return;
       }
       const message = result && typeof result.reason === 'string' && Object.prototype.hasOwnProperty.call(factualFixMessages, result.reason)
@@ -1047,6 +1360,7 @@ var _lazyIcon = function (name) {
       const proposal = activeFactualProposal;
       if (!proposal) return;
       setFactualProposal(null);
+      if (proposal.revision !== lastSource.current?.revision) return reportChanged('refine');
       if (typeof props.onCorrectAnalysisText !== 'function') {
         addToast(t('process.grammar_fix_failed') || 'The source editor is unavailable. Please reload and try again.', 'error');
         return;
@@ -1181,7 +1495,7 @@ var _lazyIcon = function (name) {
     const readWithSupportsButton = props.onReadOriginal && <button type="button" data-read-original data-read-language={shownPassageLanguage || undefined} onClick={() => shownPassageLanguage ? props.onReadOriginal(generatedContent, { language: shownPassageLanguage }) : props.onReadOriginal(generatedContent)} className={'min-h-11 max-w-full rounded-xl bg-indigo-700 px-4 py-2 font-bold text-white focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2' + (isTeacherMode ? ' w-full sm:w-auto' : '')}>{analysisLabel('analysis.read_with_supports', 'Read with supports')}{shownPassageLanguage ? <> · {languageLabel(shownPassageLanguage)}</> : null}</button>;
     const readingRoleControl = <section data-source-instructional-role={readingProfile.role} data-help-key="analysis_reading_role" className="rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-800">
       <div className="flex flex-wrap items-center gap-2"><strong>{readingFormLabel}</strong><span aria-hidden="true">·</span><span>{readingRoleLabel}{mainNeedsReview ? ' (' + analysisLabel('analysis.needs_review', 'needs review') + ')' : ''}</span></div>
-      {isTeacherMode && <div className="mt-3 flex flex-wrap items-center gap-3"><label className="inline-flex flex-wrap items-center gap-2">{analysisLabel('simplified.role_use_in_this_lesson', 'Use in this lesson')}<select aria-label={analysisLabel('simplified.role_use_in_this_lesson', 'Use in this lesson')} value={readingProfile.role} disabled={isProcessing || !props.onInstructionalRoleChange} onChange={event => changeReadingRole(event.target.value)} className="min-h-11 rounded-lg border border-slate-300 bg-white px-2"><option value="primary">{roleMainLabel}</option><option value="supplemental">{roleSupportingLabel}</option><option value="unspecified">{roleNoneLabel}</option></select></label>{mainNeedsReview && <button type="button" onClick={() => changeReadingRole('primary')} className="min-h-11 rounded-lg border border-amber-400 px-3">{analysisLabel('simplified.role_review_main_reading_choice', 'Review main-reading choice')}</button>}{props.onSelectReadingSource && <button type="button" disabled={isProcessing} onClick={() => props.onSelectReadingSource(generatedContent)} className="min-h-11 rounded-lg border border-indigo-300 px-3 text-indigo-900">{analysisLabel('simplified.role_use_for_activities', 'Use for activities')}</button>}{readWithSupportsButton}</div>}
+      {isTeacherMode && <div className="mt-3 flex flex-wrap items-center gap-3"><label className="inline-flex min-w-0 max-w-full flex-wrap items-center gap-2">{analysisLabel('simplified.role_use_in_this_lesson', 'Use in this lesson')}<select aria-label={analysisLabel('simplified.role_use_in_this_lesson', 'Use in this lesson')} value={readingProfile.role} disabled={isProcessing || !props.onInstructionalRoleChange} onChange={event => changeReadingRole(event.target.value)} className="min-h-11 min-w-0 max-w-full rounded-lg border border-slate-300 bg-white px-2"><option value="primary">{roleMainLabel}</option><option value="supplemental">{roleSupportingLabel}</option><option value="unspecified">{roleNoneLabel}</option></select></label>{mainNeedsReview && <button type="button" onClick={() => changeReadingRole('primary')} className="min-h-11 rounded-lg border border-amber-400 px-3">{analysisLabel('simplified.role_review_main_reading_choice', 'Review main-reading choice')}</button>}{props.onSelectReadingSource && <button type="button" disabled={isProcessing} onClick={() => props.onSelectReadingSource(generatedContent)} className="min-h-11 rounded-lg border border-indigo-300 px-3 text-indigo-900">{analysisLabel('simplified.role_use_for_activities', 'Use for activities')}</button>}{readWithSupportsButton}</div>}
     </section>;
     const passageButton = pressed => 'min-h-11 rounded-lg border px-3 text-xs font-bold focus-visible:ring-2 focus-visible:ring-indigo-500 ' + (pressed ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-slate-300 bg-white text-slate-700 hover:border-indigo-400');
     const passageLanguageBar = (passageVersions.length > 0 || passageCandidates.length > 0 || refreshLanguages.length > 0) && <div data-passage-languages data-help-key="analysis_passage_languages" className="mb-4 space-y-2 font-sans">
@@ -1393,7 +1707,10 @@ var _lazyIcon = function (name) {
           { id: 'analysis-sec-verification', label: analysisLabel('output.analysis_verification', 'Verification') },
           { id: 'analysis-sec-grammar', label: analysisLabel('output.analysis_grammar', 'Grammar') + (openGrammarBadgeCount > 0 ? ` (${openGrammarBadgeCount})` : '') },
           { id: 'analysis-sec-source', label: analysisLabel('output.common_original', 'Original Text') },
-        ].map(item => <button key={item.id} type="button" data-analysis-jump={item.id} onClick={() => jumpToAnalysisSection(item.id)} className="min-h-11 rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-indigo-50 hover:border-indigo-300 hover:text-indigo-800 transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-2">{item.label}</button>)}</nav><div id="analysis-sec-complexity" data-help-key="analysis_complexity" tabIndex={-1} className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6"><div className="bg-white p-5 rounded-xl border border-slate-400 shadow-sm flex flex-col"><h4 className="text-xs font-bold text-slate-600 uppercase tracking-wider mb-3">{t('output.analysis_complexity')}</h4>{readingLevel ? <><div className="text-2xl font-bold text-indigo-600 mb-2">{rangeText(readingLevel.range) || analysisLabel('analysis.rating_unknown', 'Not rated')}</div><div className="text-sm text-slate-600 leading-relaxed">{formatInlineText(asText(readingLevel.explanation), false)}</div></> : <div className="text-2xl font-bold text-indigo-600">{asText(analysisData.readingLevel)}</div>}{fitStats && <div className="mt-auto pt-4 border-t border-slate-100"><div className="flex items-center justify-between gap-2 mb-2"><div><span className="text-xs font-bold text-slate-700 block">{t('analysis.readability.fk_score')}</span><span data-analysis-fk-caption="true" className="block text-xs text-slate-600">{analysisLabel('analysis.readability.fk_caption', 'Grade-level readability estimate')}</span></div><span className="text-sm font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded cursor-help border border-indigo-100 shrink-0" title={`${t('analysis.readability.formula')}: (0.39 × ASL) + (11.8 × ASW) - 15.59\n\n${t('analysis.readability.words')}: ${fitStats.words}\n${t('analysis.readability.sentences')}: ${fitStats.sentences}\n${t('analysis.readability.syllables')}: ${fitStats.syllables}\n\nASL (${t('analysis.readability.asl')}): ${fitStats.sentences > 0 ? (fitStats.words / fitStats.sentences).toFixed(2) : '0.00'}\nASW (${t('analysis.readability.asw')}): ${fitStats.words > 0 ? (fitStats.syllables / fitStats.words).toFixed(2) : '0.00'}`}>{fitStats.score}</span></div><div className="grid grid-cols-3 gap-2 text-xs text-slate-600 text-center"><div className="bg-slate-50 rounded p-1 border border-slate-100"><span className="block font-bold text-slate-700 text-xs">{fitStats.words}</span> {t('analysis.readability.label_words')}</div><div className="bg-slate-50 rounded p-1 border border-slate-100"><span className="block font-bold text-slate-700 text-xs">{fitStats.sentences}</span> {t('analysis.readability.label_sent')}</div><div className="bg-slate-50 rounded p-1 border border-slate-100"><span className="block font-bold text-slate-700 text-xs">{fitStats.syllables}</span> {t('analysis.readability.label_syll')}</div></div></div>}</div><div className="bg-white p-5 rounded-xl border border-slate-400 shadow-sm flex flex-col"><h4 className="text-xs font-bold text-slate-600 uppercase tracking-wider mb-3">{t('output.analysis_concepts')}</h4><div className="flex flex-wrap gap-2 content-start">{conceptList.map((concept, idx) => <span key={idx} className="bg-indigo-50 text-indigo-700 px-3 py-1 rounded-md text-sm font-medium border border-indigo-100">{formatInlineText(concept, false)}</span>)}</div>{vocabularyList.length > 0 && <div data-analysis-vocabulary data-help-key="analysis_vocab_actions" className="mt-4 pt-4 border-t border-slate-100"><div className="flex flex-wrap items-center justify-between gap-2 mb-3"><h4 className="text-xs font-bold text-slate-600 uppercase tracking-wider">{analysisLabel('output.analysis_vocabulary', 'Key Vocabulary')} ({vocabularyList.length})</h4>{(typeof props.onSendVocabToFocus === 'function' || typeof props.onGenerateGlossaryFromVocab === 'function' || hasOpenableExistingGlossary) && <div className="flex flex-wrap items-center gap-2">{typeof props.onSendVocabToFocus === 'function' && <button type="button" data-analysis-send-vocab data-analysis-vocab-in-focus={allVocabInFocus ? 'true' : undefined} onClick={() => { const added = props.onSendVocabToFocus(vocabularyList); if (typeof addToast === 'function') addToast(added === 0 ? analysisLabel('analysis.vocab_already_in_focus', 'Those vocabulary terms are already in Vocabulary Focus.') : fillLabel(analysisLabel('analysis.vocab_sent_to_focus', 'Added {count} vocabulary terms to Vocabulary Focus.'), { count: typeof added === 'number' ? added : vocabularyList.length }), 'success'); }} className={allVocabInFocus ? 'inline-flex items-center gap-1 min-h-8 rounded-md border border-teal-600 bg-teal-50 px-2.5 py-1 text-xs font-semibold text-teal-800 hover:bg-teal-100 focus-visible:outline-2 focus-visible:outline-teal-600 focus-visible:outline-offset-2' : 'min-h-8 rounded-md border border-teal-600 bg-white px-2.5 py-1 text-xs font-semibold text-teal-800 hover:bg-teal-50 focus-visible:outline-2 focus-visible:outline-teal-600 focus-visible:outline-offset-2'}>{allVocabInFocus && <CheckCircle2 size={12} className="shrink-0" aria-hidden="true" />}{allVocabInFocus ? analysisLabel('analysis.vocab_in_focus', 'In Vocabulary Focus') : analysisLabel('analysis.send_vocab_focus', 'Use as Vocabulary Focus')}</button>}{hasOpenableExistingGlossary && <button type="button" data-analysis-open-glossary onClick={() => props.onOpenExistingGlossary(existingGlossary)} className="min-h-8 rounded-md bg-teal-700 px-2.5 py-1 text-xs font-semibold text-white hover:bg-teal-800 focus-visible:outline-2 focus-visible:outline-teal-700 focus-visible:outline-offset-2">{analysisLabel('analysis.open_existing_glossary', 'Open Glossary')}</button>}{typeof props.onGenerateGlossaryFromVocab === 'function' && (!hasOpenableExistingGlossary || glossaryHasUncoveredTerms) && <button type="button" data-analysis-build-glossary disabled={isProcessing || analysisAiOff} title={analysisAiTitle} onClick={() => props.onGenerateGlossaryFromVocab(vocabularyList)} className={hasOpenableExistingGlossary ? 'min-h-8 rounded-md border border-teal-600 bg-white px-2.5 py-1 text-xs font-semibold text-teal-800 hover:bg-teal-50 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-teal-600 focus-visible:outline-offset-2' : 'min-h-8 rounded-md bg-teal-700 px-2.5 py-1 text-xs font-semibold text-white hover:bg-teal-800 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-teal-700 focus-visible:outline-offset-2'}>{hasOpenableExistingGlossary ? analysisLabel('analysis.rebuild_glossary_vocab', 'Rebuild Glossary') : analysisLabel('analysis.build_glossary_vocab', 'Build Glossary')}</button>}</div>}</div><div className="flex flex-wrap gap-2 content-start">{vocabularyList.map((term, idx) => <span key={idx} className="bg-teal-50 text-teal-800 px-3 py-1 rounded-md text-sm font-medium border border-teal-200">{formatInlineText(term, false)}</span>)}</div></div>}</div></div>{targetFitCard}{learnerBarriersCard}<div id="analysis-sec-verification" data-help-key="analysis_verification" tabIndex={-1} className="bg-white p-5 rounded-xl border border-slate-400 shadow-sm mb-6"><div className="flex flex-wrap items-center gap-3 mb-3"><h4 className="text-xs font-bold text-slate-600 uppercase tracking-wider">{t('output.analysis_verification')}</h4>{accuracyBadge}</div><p className="text-sm text-slate-600 leading-relaxed">{formatInlineText(asText(accuracy.reason), false)}</p>{asText(accuracy.verificationDetails) && <div className="mt-4 pt-4 border-t border-slate-100"><h5 className="text-xs font-bold text-blue-700 uppercase tracking-wider mb-2 flex items-center gap-1"><Search size={10} /> {t('analysis.verification_details')}</h5><div className="text-xs text-slate-600 bg-blue-50 p-3 rounded border border-blue-100 leading-relaxed">{renderFormattedText(asText(accuracy.verificationDetails), false)}</div></div>}{(() => {
+        ].map(item => <button key={item.id} type="button" data-analysis-jump={item.id} onClick={() => jumpToAnalysisSection(item.id)} className="min-h-11 rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-indigo-50 hover:border-indigo-300 hover:text-indigo-800 transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-2">{item.label}</button>)}</nav><div id="analysis-sec-complexity" data-help-key="analysis_complexity" tabIndex={-1} className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6"><div className="bg-white p-5 rounded-xl border border-slate-400 shadow-sm flex flex-col"><h4 className="text-xs font-bold text-slate-600 uppercase tracking-wider mb-3">{t('output.analysis_complexity')}</h4>
+        {(readingLevel || asText(analysisData.readingLevel)) && <p className="text-sm font-semibold text-slate-700">{analysisLabel('analysis.qualitative_estimate', 'AI estimate of reading demands')}</p>}
+        {readingLevel ? <><div className="text-2xl font-bold text-indigo-600 mb-2">{rangeText(readingLevel.range) || analysisLabel('analysis.rating_unknown', 'Not rated')}</div><div className="text-sm text-slate-600 leading-relaxed">{formatInlineText(asText(readingLevel.explanation), false)}</div></> : <div className="text-2xl font-bold text-indigo-600">{asText(analysisData.readingLevel)}</div>}
+        {englishSource && Number.isFinite(measuredGrade) && <div data-analysis-readability className="mt-auto pt-4 border-t border-slate-100"><div className="flex items-center justify-between gap-2 mb-2"><div><span className="text-xs font-bold text-slate-700 block">{t('analysis.readability.fk_score')}</span><span data-analysis-fk-caption="true" className="block text-xs text-slate-600">{analysisLabel('analysis.readability.fk_caption', 'Grade-level readability estimate')}</span></div><span className="text-sm font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded cursor-help border border-indigo-100 shrink-0" title={`${t('analysis.readability.formula')}: (0.39 × ASL) + (11.8 × ASW) - 15.59\n\n${t('analysis.readability.words')}: ${fitStats.words}\n${t('analysis.readability.sentences')}: ${fitStats.sentences}\n${t('analysis.readability.syllables')}: ${fitStats.syllables}\n\nASL (${t('analysis.readability.asl')}): ${fitStats.sentences > 0 ? (fitStats.words / fitStats.sentences).toFixed(2) : '0.00'}\nASW (${t('analysis.readability.asw')}): ${fitStats.words > 0 ? (fitStats.syllables / fitStats.words).toFixed(2) : '0.00'}`}>{asText(fitStats.score)}</span></div><div className="flex flex-wrap gap-2 text-xs text-slate-600 text-center"><div className="flex-1 max-w-full break-words bg-slate-50 rounded p-1 border border-slate-100"><span className="block font-bold text-slate-700 text-xs">{fitStats.words}</span> {t('analysis.readability.label_words')}</div><div className="flex-1 max-w-full break-words bg-slate-50 rounded p-1 border border-slate-100"><span className="block font-bold text-slate-700 text-xs">{fitStats.sentences}</span> {t('analysis.readability.label_sent')}</div><div className="flex-1 max-w-full break-words bg-slate-50 rounded p-1 border border-slate-100"><span className="block font-bold text-slate-700 text-xs">{fitStats.syllables}</span> {t('analysis.readability.label_syll')}</div></div></div>}</div><div className="bg-white p-5 rounded-xl border border-slate-400 shadow-sm flex flex-col"><h4 className="text-xs font-bold text-slate-600 uppercase tracking-wider mb-3">{t('output.analysis_concepts')}</h4><div className="flex flex-wrap gap-2 content-start">{conceptList.map((concept, idx) => <span key={idx} className="bg-indigo-50 text-indigo-700 px-3 py-1 rounded-md text-sm font-medium border border-indigo-100">{formatInlineText(concept, false)}</span>)}</div>{vocabularyList.length > 0 && <div data-analysis-vocabulary data-help-key="analysis_vocab_actions" className="mt-4 pt-4 border-t border-slate-100"><div className="flex flex-wrap items-center justify-between gap-2 mb-3"><h4 className="text-xs font-bold text-slate-600 uppercase tracking-wider">{analysisLabel('output.analysis_vocabulary', 'Key Vocabulary')} ({vocabularyList.length})</h4>{(typeof props.onSendVocabToFocus === 'function' || typeof props.onGenerateGlossaryFromVocab === 'function' || hasOpenableExistingGlossary) && <div className="flex flex-wrap items-center gap-2">{typeof props.onSendVocabToFocus === 'function' && <button type="button" data-analysis-send-vocab data-analysis-vocab-in-focus={allVocabInFocus ? 'true' : undefined} onClick={() => { const added = props.onSendVocabToFocus(vocabularyList); if (typeof addToast === 'function') addToast(added === 0 ? analysisLabel('analysis.vocab_already_in_focus', 'Those vocabulary terms are already in Vocabulary Focus.') : fillLabel(analysisLabel('analysis.vocab_sent_to_focus', 'Added {count} vocabulary terms to Vocabulary Focus.'), { count: typeof added === 'number' ? added : vocabularyList.length }), 'success'); }} className={allVocabInFocus ? 'inline-flex items-center gap-1 min-h-8 rounded-md border border-teal-600 bg-teal-50 px-2.5 py-1 text-xs font-semibold text-teal-800 hover:bg-teal-100 focus-visible:outline-2 focus-visible:outline-teal-600 focus-visible:outline-offset-2' : 'min-h-8 rounded-md border border-teal-600 bg-white px-2.5 py-1 text-xs font-semibold text-teal-800 hover:bg-teal-50 focus-visible:outline-2 focus-visible:outline-teal-600 focus-visible:outline-offset-2'}>{allVocabInFocus && <CheckCircle2 size={12} className="shrink-0" aria-hidden="true" />}{allVocabInFocus ? analysisLabel('analysis.vocab_in_focus', 'In Vocabulary Focus') : analysisLabel('analysis.send_vocab_focus', 'Use as Vocabulary Focus')}</button>}{hasOpenableExistingGlossary && <button type="button" data-analysis-open-glossary onClick={() => props.onOpenExistingGlossary(existingGlossary)} className="min-h-8 rounded-md bg-teal-700 px-2.5 py-1 text-xs font-semibold text-white hover:bg-teal-800 focus-visible:outline-2 focus-visible:outline-teal-700 focus-visible:outline-offset-2">{analysisLabel('analysis.open_existing_glossary', 'Open Glossary')}</button>}{typeof props.onGenerateGlossaryFromVocab === 'function' && (!hasOpenableExistingGlossary || glossaryHasUncoveredTerms) && <button type="button" data-analysis-build-glossary disabled={isProcessing || analysisAiOff} title={analysisAiTitle} onClick={() => props.onGenerateGlossaryFromVocab(vocabularyList)} className={hasOpenableExistingGlossary ? 'min-h-8 rounded-md border border-teal-600 bg-white px-2.5 py-1 text-xs font-semibold text-teal-800 hover:bg-teal-50 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-teal-600 focus-visible:outline-offset-2' : 'min-h-8 rounded-md bg-teal-700 px-2.5 py-1 text-xs font-semibold text-white hover:bg-teal-800 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-teal-700 focus-visible:outline-offset-2'}>{hasOpenableExistingGlossary ? analysisLabel('analysis.rebuild_glossary_vocab', 'Rebuild Glossary') : analysisLabel('analysis.build_glossary_vocab', 'Build Glossary')}</button>}</div>}</div><div className="flex flex-wrap gap-2 content-start">{vocabularyList.map((term, idx) => <span key={idx} className="bg-teal-50 text-teal-800 px-3 py-1 rounded-md text-sm font-medium border border-teal-200">{formatInlineText(term, false)}</span>)}</div></div>}</div></div>{targetFitCard}{learnerBarriersCard}<div id="analysis-sec-verification" data-help-key="analysis_verification" tabIndex={-1} className="bg-white p-5 rounded-xl border border-slate-400 shadow-sm mb-6"><div className="flex flex-wrap items-center gap-3 mb-3"><h4 className="text-xs font-bold text-slate-600 uppercase tracking-wider">{t('output.analysis_verification')}</h4>{accuracyBadge}</div><p className="text-sm text-slate-600 leading-relaxed">{formatInlineText(asText(accuracy.reason), false)}</p>{asText(accuracy.verificationDetails) && <div className="mt-4 pt-4 border-t border-slate-100"><h5 className="text-xs font-bold text-blue-700 uppercase tracking-wider mb-2 flex items-center gap-1"><Search size={10} /> {t('analysis.verification_details')}</h5><div className="text-xs text-slate-600 bg-blue-50 p-3 rounded border border-blue-100 leading-relaxed">{renderFormattedText(asText(accuracy.verificationDetails), false)}</div></div>}{(() => {
           const shownDiscrepancies = Array.isArray(accuracy.discrepancies) ? accuracy.discrepancies : [];
           const baseDiscrepancies = Array.isArray(baseAccuracy.discrepancies) ? baseAccuracy.discrepancies : [];
           // A translated report keeps the fixed status of the source-language note it explains.
@@ -1496,8 +1813,9 @@ var _lazyIcon = function (name) {
         };
         // Notes describe the source; the displayed text is a translation, so an AI fix would edit the wrong text.
         const canFixGrammar = canChangeReportNotes && !isTranslatedDisplay;
-        const handleFixGrammarErrors = async () => {
-          if (isProcessing || grammarFixInFlightRef.current || !canFixGrammar || !analysisData.originalText || selectedGrammarErrors.size === 0) return;
+        const handleFixGrammarErrors = async event => {
+          const trigger = event?.currentTarget || document.activeElement;
+          if (isProcessing || refining.current === sourceRevision || visibleProposal || grammarFixInFlightRef.current || !canFixGrammar || !analysisData.originalText || selectedGrammarErrors.size === 0) return;
           const targetResourceId = generatedContent?.id;
           grammarFixInFlightRef.current = true;
           setIsProcessing(true);
@@ -1592,15 +1910,9 @@ ${safeOriginalText}
               addToast(t('process.grammar_fix_failed') || 'The source editor is unavailable. Please reload and try again.', 'error');
               return;
             }
-            const applied = await props.onCorrectAnalysisText(targetResourceId, originalText, cleaned, errorsToFix);
-            if (applied === false) {
-              addToast(t('analysis.grammar_source_changed') || 'The source changed while the correction was being prepared. Review it and try again.', 'warning');
-              return;
-            }
-            addToast(t('process.grammar_fixed') || 'Grammar errors fixed!', 'success');
-            if (passageMountedRef.current && activeResourceIdRef.current === targetResourceId) {
-              setSelectedGrammarErrors(new Set());
-            }
+            proposeSourceEdit('grammar', {
+              resourceId: targetResourceId, original: originalText, corrected: cleaned, notes: errorsToFix
+            }, trigger);
           } catch (err) {
             warnLog('Grammar fix error:', err);
             addToast(t('process.grammar_fix_failed') || 'Failed to fix grammar errors.', 'error');
@@ -1637,7 +1949,11 @@ ${safeOriginalText}
               }));
               addToast(t('analysis.grammar_dismissed') || 'Grammar notices cleared.', 'success');
             }} className="w-full flex items-center justify-center gap-2 bg-green-50 border border-green-200 text-green-800 hover:bg-green-100 px-3 py-1.5 rounded text-xs font-bold transition-colors shadow-sm"><CheckCircle2 size={12} />{t('analysis.dismiss_fixed') || 'Dismiss Fixed Notices'}</button>}</> : unreadableGrammarNotes > 0 ? null : <div className="flex items-center gap-2 text-sm text-green-800"><CheckCircle2 size={16} /><span>{t('analysis.no_grammar_errors') || 'No grammar or spelling issues detected.'}</span></div>}{unreadableGrammarNotes > 0 && <p role="status" className="mt-3 text-xs font-bold text-amber-900 bg-amber-50 border border-amber-200 rounded p-2">{analysisLabel('analysis.grammar_unreadable', 'Some grammar notes could not be read. Run the analysis again to review them.')}</p>}</div>;
-      })()}</>}{analysisSourceUndo && <div data-analysis-source-undo className="mb-4 flex flex-wrap items-center gap-2 rounded-lg border border-violet-200 bg-violet-50 p-3 text-sm text-violet-950"><p role="status" className="m-0 flex-1">{analysisLabel('analysis.source_updated_note', 'Your passage was updated in the source box too. The earlier wording is kept.')}</p><button type="button" data-analysis-source-undo-button onClick={undoAnalysisSourceEdit} className="min-h-11 rounded-full border border-violet-300 bg-white px-3 font-bold text-violet-800 hover:bg-violet-100">{analysisLabel('analysis.source_updated_undo', 'Undo this change')}</button></div>}<div id="analysis-sec-source" data-help-key="analysis_source_tools" tabIndex={-1} data-karaoke-active={passageIsSpeaking && useAnalysisKaraoke ? 'true' : undefined} className={'bg-slate-50 p-6 rounded-xl border relative group transition-colors motion-reduce:transition-none ' + (passageIsSpeaking && useAnalysisKaraoke ? 'border-amber-400 ring-2 ring-amber-400' : 'border-slate-400')}><div className="flex justify-between items-center mb-3 flex-wrap gap-2"><h4 className="text-xs font-bold text-slate-600 uppercase tracking-wider">{shownPassage && !isEditingAnalysis ? <>{analysisLabel('analysis.translated_passage', 'Translated passage')} · {languageLabel(shownPassageLanguage)}</> : t('output.common_original')}</h4><div className="flex flex-wrap items-center gap-2">{(canSpeakPassage || useAnalysisKaraoke) && <button type="button" data-analysis-listen aria-pressed={passageIsSpeaking} onClick={onPassageListen} className="no-print min-h-11 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border border-indigo-300 bg-white text-indigo-800 hover:bg-indigo-50 transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-2"><span aria-hidden="true">{passageIsSpeaking ? '⏹' : '🔊'}</span><span>{passageIsSpeaking ? analysisLabel('common.stop', 'Stop') : analysisLabel('common.listen', 'Listen')}</span></button>}{isTeacherMode && analysisKR && analysisAudio && analysisAudio.totalCount > 0 && <analysisKR.KaraokeAudioControls audio={analysisAudio} isTeacherMode={true} t={t} hidePlayButton />}<button type="button" data-analysis-download-brief="true" disabled={!canDownloadAnalysisBrief} onClick={handleDownloadAnalysisBrief} className="no-print min-h-11 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border border-indigo-300 bg-white text-indigo-800 hover:bg-indigo-50 transition-colors motion-reduce:transition-none disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-2">{isTeacherMode ? '📄 Analysis Brief HTML' : '📄 Reading Copy HTML'}</button>{isTeacherMode && <><button type="button" title={t('common.download_audio') || 'Download audio'} data-help-key="analysis_download_audio" onClick={() => handleDownloadAudio && (shownPassage && !isEditingAnalysis
+      })()}</>}
+      {visibleProposal && <AnalysisSourceReview label={analysisLabel} t={t} proposal={visibleProposal}
+        busy={savingProposal || isProcessing} stale={visibleProposal.revision !== sourceRevision}
+        keep={() => { if (!saving.current) setProposal(null); }} save={saveSourceEdit} />}
+      {analysisSourceUndo && <div data-analysis-source-undo className="mb-4 flex flex-wrap items-center gap-2 rounded-lg border border-violet-200 bg-violet-50 p-3 text-sm text-violet-950"><p role="status" className="m-0 flex-1">{analysisLabel('analysis.source_updated_note', 'Your passage was updated in the source box too. The earlier wording is kept.')}</p><button type="button" data-analysis-source-undo-button onClick={undoAnalysisSourceEdit} className="min-h-11 rounded-full border border-violet-300 bg-white px-3 font-bold text-violet-800 hover:bg-violet-100">{analysisLabel('analysis.source_updated_undo', 'Undo this change')}</button></div>}<div ref={sourceToolbar} id="analysis-sec-source" data-help-key="analysis_source_tools" tabIndex={-1} data-karaoke-active={passageIsSpeaking && useAnalysisKaraoke ? 'true' : undefined} className={'bg-slate-50 p-6 rounded-xl border relative group transition-colors motion-reduce:transition-none ' + (passageIsSpeaking && useAnalysisKaraoke ? 'border-amber-400 ring-2 ring-amber-400' : 'border-slate-400')}><div className="flex justify-between items-center mb-3 flex-wrap gap-2"><h4 className="text-xs font-bold text-slate-600 uppercase tracking-wider">{shownPassage && !isEditingAnalysis ? <>{analysisLabel('analysis.translated_passage', 'Translated passage')} · {languageLabel(shownPassageLanguage)}</> : t('output.common_original')}</h4><div className="flex flex-wrap items-center gap-2">{(canSpeakPassage || useAnalysisKaraoke) && <button type="button" data-analysis-listen aria-pressed={passageIsSpeaking} onClick={onPassageListen} className="no-print min-h-11 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border border-indigo-300 bg-white text-indigo-800 hover:bg-indigo-50 transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-2"><span aria-hidden="true">{passageIsSpeaking ? '⏹' : '🔊'}</span><span>{passageIsSpeaking ? analysisLabel('common.stop', 'Stop') : analysisLabel('common.listen', 'Listen')}</span></button>}{isTeacherMode && analysisKR && analysisAudio && analysisAudio.totalCount > 0 && <analysisKR.KaraokeAudioControls audio={analysisAudio} isTeacherMode={true} t={t} hidePlayButton />}<button type="button" data-analysis-download-brief="true" disabled={!canDownloadAnalysisBrief} onClick={handleDownloadAnalysisBrief} className="no-print min-h-11 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border border-indigo-300 bg-white text-indigo-800 hover:bg-indigo-50 transition-colors motion-reduce:transition-none disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-2">{isTeacherMode ? '📄 Analysis Brief HTML' : '📄 Reading Copy HTML'}</button>{isTeacherMode && <><button type="button" title={t('common.download_audio') || 'Download audio'} data-help-key="analysis_download_audio" onClick={() => handleDownloadAudio && (shownPassage && !isEditingAnalysis
                 ? handleDownloadAudio(_analysisCleanTextForSpeech(shownPassage), 'passage-' + (shownPassageLanguage.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'translated'), 'dl-analysis-source', shownPassageLanguage)
                 : handleDownloadAudio(_analysisCleanTextForSpeech(analysisData.originalText), 'original-source-text', 'dl-analysis-source'))} disabled={downloadingContentId === 'dl-analysis-source' || !analysisData.originalText} className="flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold transition-all text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 border border-transparent hover:border-indigo-100 disabled:opacity-50 disabled:cursor-not-allowed">{downloadingContentId === 'dl-analysis-source' ? <RefreshCw size={14} className="animate-spin motion-reduce:animate-none" /> : <Download size={14} />}{downloadingContentId === 'dl-analysis-source' ? (t('common.downloading') || 'Downloading...') : (t('common.download_audio') || 'Download audio')}</button><button type="button" aria-pressed={!!isEditingAnalysis} onClick={handleToggleIsEditingAnalysis} className={`flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold transition-all ${isEditingAnalysis ? 'bg-indigo-600 text-white shadow-md' : 'text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 border border-transparent hover:border-indigo-100'}`}>{isEditingAnalysis ? <CheckCircle2 size={14} /> : <Pencil size={14} />}{isEditingAnalysis ? (t('common.done') || 'Done') : (t('common.edit') || 'Edit')}</button></>}</div></div>{isTeacherMode && analysisAiOff && typeof window.AlloAiSetupNotice === 'function' && <div data-analysis-ai-setup className="mb-2"><window.AlloAiSetupNotice t={t} /></div>}
         {isTeacherMode && !isEditingAnalysis && !shownPassage && sourceText.trim() && typeof props.onPreviewAnalysisAdaptation === 'function' &&
@@ -1647,7 +1963,7 @@ ${safeOriginalText}
             onPreview={props.onPreviewAnalysisAdaptation} renderReadingOffer={props.renderReadingOffer} history={props.history} onOpen={props.onOpenReadingArtifact}
             isProcessing={isProcessing} aiOff={analysisAiOff || !callGemini} aiTitle={analysisAiTitle} passageFontStyle={passageFontStyle} />}
         {isTeacherMode && isEditingAnalysis && <p className="mb-2 text-sm font-semibold text-indigo-900">{analysisLabel('analysis.edit_original_note', 'Editing the original changes the source passage. To make a separate copy, choose Done and adjust the reading level.')}</p>}
-        {isTeacherMode && (isEditingAnalysis || !props.onPreviewAnalysisAdaptation) && <div className="mb-4 flex gap-2 animate-in fade-in motion-reduce:animate-none slide-in-from-top-1"><div className="relative flex-grow"><div className="absolute inset-y-0 start-0 ps-3 flex items-center pointer-events-none text-indigo-600"><Sparkles size={14} /></div><input aria-label={t('common.enter_source_refine_instruction') || 'Enter source refinement instruction'} type="text" value={sourceRefineInstruction || ''} onChange={e => setSourceRefineInstruction(e.target.value)} onKeyDown={e => { if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Enter' && !analysisAiOff) handleAiRefineSource(); }} placeholder={t('analysis.refine_placeholder') || 'Ask AI to refine the source text...'} className="w-full ps-9 pe-3 py-2 text-xs border border-indigo-600 rounded-lg focus:ring-2 focus:ring-indigo-200 focus:border-indigo-400 focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-2 transition-all shadow-sm bg-white" disabled={isProcessing} aria-busy={isProcessing} /></div><button type="button" aria-label={t('common.ai_refine_source') || 'Refine source text'} onClick={handleAiRefineSource} disabled={!String(sourceRefineInstruction || '').trim() || isProcessing || analysisAiOff} title={analysisAiTitle} aria-busy={isProcessing} className="bg-indigo-100 text-indigo-700 hover:bg-indigo-200 px-4 py-2 rounded-lg text-xs font-bold transition-colors disabled:opacity-50 disabled:cursor-not-allowed">{isProcessing ? <RefreshCw size={14} className="animate-spin motion-reduce:animate-none" /> : <Send size={14} />}</button></div>}{isTeacherMode && isEditingAnalysis ? <div className="w-full bg-white border border-indigo-200 rounded-lg overflow-hidden shadow-sm"><div className="flex flex-wrap items-center gap-1 p-2 bg-indigo-50 border-b border-indigo-100"><button type="button" aria-label={t('formatting.bold') || 'Bold'} onClick={() => handleFormatText('bold', analysisEditorRef, analysisData.originalText, handleAnalysisTextChange)} className="p-1.5 rounded hover:bg-indigo-200 text-indigo-800 transition-colors" title={t('formatting.bold')}><Bold size={16} strokeWidth={3} /></button><button type="button" aria-label={t('formatting.italic') || 'Italic'} onClick={() => handleFormatText('italic', analysisEditorRef, analysisData.originalText, handleAnalysisTextChange)} className="p-1.5 rounded hover:bg-indigo-200 text-indigo-800 transition-colors" title={t('formatting.italic')}><Italic size={16} /></button><button type="button" aria-label={t('formatting.highlight') || 'Highlight'} onClick={() => handleFormatText('highlight', analysisEditorRef, analysisData.originalText, handleAnalysisTextChange)} className="p-1.5 rounded hover:bg-indigo-200 text-indigo-800 transition-colors" title={t('formatting.highlight')}><Highlighter size={16} /></button><div className="w-px h-4 bg-indigo-200 mx-1" /><button type="button" aria-label={t('formatting.h1') || 'Heading 1'} onClick={() => handleFormatText('h1', analysisEditorRef, analysisData.originalText, handleAnalysisTextChange)} className="p-1.5 rounded hover:bg-indigo-200 text-indigo-800 transition-colors font-bold text-xs" title={t('formatting.h1')}>H1</button><button type="button" aria-label={t('formatting.h2') || 'Heading 2'} onClick={() => handleFormatText('h2', analysisEditorRef, analysisData.originalText, handleAnalysisTextChange)} className="p-1.5 rounded hover:bg-indigo-200 text-indigo-800 transition-colors font-bold text-xs" title={t('formatting.h2')}>H2</button><button type="button" aria-label={t('formatting.h3') || 'Heading 3'} onClick={() => handleFormatText('h3', analysisEditorRef, analysisData.originalText, handleAnalysisTextChange)} className="p-1.5 rounded hover:bg-indigo-200 text-indigo-800 transition-colors font-bold text-xs" title={t('formatting.h3') || 'Heading 3'}>H3</button><div className="w-px h-4 bg-indigo-200 mx-1" /><button type="button" aria-label={t('formatting.list') || 'Bulleted list'} onClick={() => handleFormatText('list', analysisEditorRef, analysisData.originalText, handleAnalysisTextChange)} className="p-1.5 rounded hover:bg-indigo-200 text-indigo-800 transition-colors" title={t('formatting.list')}><List size={16} /></button><button type="button" aria-label={t('formatting.numlist') || 'Numbered list'} onClick={() => handleFormatText('numlist', analysisEditorRef, analysisData.originalText, handleAnalysisTextChange)} className="p-1.5 rounded hover:bg-indigo-200 text-indigo-800 transition-colors" title={t('formatting.numlist') || 'Numbered List'}><ListOrdered size={16} /></button>{(() => { const TableChartTools = window.AlloModules && window.AlloModules.ViewRenderers && window.AlloModules.ViewRenderers.TableChartTools; return TableChartTools ? <TableChartTools t={t} textareaRef={analysisEditorRef} getText={() => analysisData.originalText} onChange={handleAnalysisTextChange} tone="indigo" /> : null; })()}</div><textarea aria-label={t('common.edit_source_text') || 'Edit source text'} data-allo-textundo="analysis" ref={analysisEditorRef} value={analysisData.originalText} onChange={e => handleAnalysisTextChange(e.target.value)} className="w-full min-h-[300px] bg-white p-4 focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-2 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-1 text-sm text-slate-700 font-serif leading-relaxed resize-y" style={passageFontStyle} placeholder={t('common.edit_source_text')} spellCheck={true} /></div> : <div className="text-sm text-slate-700 font-serif leading-relaxed max-w-none" style={passageFontStyle}>{passageLanguageBar}{shownPassage ? (() => {
+        {isTeacherMode && (isEditingAnalysis || !props.onPreviewAnalysisAdaptation) && <div className="mb-4 flex gap-2 animate-in fade-in motion-reduce:animate-none slide-in-from-top-1"><div className="relative flex-grow"><div className="absolute inset-y-0 start-0 ps-3 flex items-center pointer-events-none text-indigo-600"><Sparkles size={14} /></div><input aria-label={t('common.enter_source_refine_instruction') || 'Enter source refinement instruction'} type="text" value={sourceRefineInstruction || ''} onChange={e => setSourceRefineInstruction(e.target.value)} onKeyDown={e => { if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Enter' && !analysisAiOff) { e.preventDefault(); requestSourceRefinement(e); } }} placeholder={t('analysis.refine_placeholder') || 'Ask AI to refine the source text...'} className="w-full ps-9 pe-3 py-2 text-xs border border-indigo-600 rounded-lg focus:ring-2 focus:ring-indigo-200 focus:border-indigo-400 focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-2 transition-all shadow-sm bg-white" disabled={isProcessing} aria-busy={isProcessing} /></div><button type="button" aria-label={t('common.ai_refine_source') || 'Refine source text'} onClick={requestSourceRefinement} disabled={!!visibleProposal || !String(sourceRefineInstruction || '').trim() || isProcessing || analysisAiOff} title={analysisAiTitle} aria-busy={isProcessing} className="bg-indigo-100 text-indigo-700 hover:bg-indigo-200 px-4 py-2 rounded-lg text-xs font-bold transition-colors disabled:opacity-50 disabled:cursor-not-allowed">{isProcessing ? <RefreshCw size={14} className="animate-spin motion-reduce:animate-none" /> : <Send size={14} />}</button></div>}{isTeacherMode && isEditingAnalysis ? <div className="w-full bg-white border border-indigo-200 rounded-lg overflow-hidden shadow-sm"><div className="flex flex-wrap items-center gap-1 p-2 bg-indigo-50 border-b border-indigo-100"><button type="button" aria-label={t('formatting.bold') || 'Bold'} onClick={() => handleFormatText('bold', analysisEditorRef, analysisData.originalText, handleAnalysisTextChange)} className="p-1.5 rounded hover:bg-indigo-200 text-indigo-800 transition-colors" title={t('formatting.bold')}><Bold size={16} strokeWidth={3} /></button><button type="button" aria-label={t('formatting.italic') || 'Italic'} onClick={() => handleFormatText('italic', analysisEditorRef, analysisData.originalText, handleAnalysisTextChange)} className="p-1.5 rounded hover:bg-indigo-200 text-indigo-800 transition-colors" title={t('formatting.italic')}><Italic size={16} /></button><button type="button" aria-label={t('formatting.highlight') || 'Highlight'} onClick={() => handleFormatText('highlight', analysisEditorRef, analysisData.originalText, handleAnalysisTextChange)} className="p-1.5 rounded hover:bg-indigo-200 text-indigo-800 transition-colors" title={t('formatting.highlight')}><Highlighter size={16} /></button><div className="w-px h-4 bg-indigo-200 mx-1" /><button type="button" aria-label={t('formatting.h1') || 'Heading 1'} onClick={() => handleFormatText('h1', analysisEditorRef, analysisData.originalText, handleAnalysisTextChange)} className="p-1.5 rounded hover:bg-indigo-200 text-indigo-800 transition-colors font-bold text-xs" title={t('formatting.h1')}>H1</button><button type="button" aria-label={t('formatting.h2') || 'Heading 2'} onClick={() => handleFormatText('h2', analysisEditorRef, analysisData.originalText, handleAnalysisTextChange)} className="p-1.5 rounded hover:bg-indigo-200 text-indigo-800 transition-colors font-bold text-xs" title={t('formatting.h2')}>H2</button><button type="button" aria-label={t('formatting.h3') || 'Heading 3'} onClick={() => handleFormatText('h3', analysisEditorRef, analysisData.originalText, handleAnalysisTextChange)} className="p-1.5 rounded hover:bg-indigo-200 text-indigo-800 transition-colors font-bold text-xs" title={t('formatting.h3') || 'Heading 3'}>H3</button><div className="w-px h-4 bg-indigo-200 mx-1" /><button type="button" aria-label={t('formatting.list') || 'Bulleted list'} onClick={() => handleFormatText('list', analysisEditorRef, analysisData.originalText, handleAnalysisTextChange)} className="p-1.5 rounded hover:bg-indigo-200 text-indigo-800 transition-colors" title={t('formatting.list')}><List size={16} /></button><button type="button" aria-label={t('formatting.numlist') || 'Numbered list'} onClick={() => handleFormatText('numlist', analysisEditorRef, analysisData.originalText, handleAnalysisTextChange)} className="p-1.5 rounded hover:bg-indigo-200 text-indigo-800 transition-colors" title={t('formatting.numlist') || 'Numbered List'}><ListOrdered size={16} /></button>{(() => { const TableChartTools = window.AlloModules && window.AlloModules.ViewRenderers && window.AlloModules.ViewRenderers.TableChartTools; return TableChartTools ? <TableChartTools t={t} textareaRef={analysisEditorRef} getText={() => analysisData.originalText} onChange={handleAnalysisTextChange} tone="indigo" /> : null; })()}</div><textarea aria-label={t('common.edit_source_text') || 'Edit source text'} data-allo-textundo="analysis" ref={analysisEditorRef} value={analysisData.originalText} onChange={e => handleAnalysisTextChange(e.target.value)} className="w-full min-h-[300px] bg-white p-4 focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-2 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-1 text-sm text-slate-700 font-serif leading-relaxed resize-y" style={passageFontStyle} placeholder={t('common.edit_source_text')} spellCheck={true} /></div> : <div className="text-sm text-slate-700 font-serif leading-relaxed max-w-none" style={passageFontStyle}>{passageLanguageBar}{shownPassage ? (() => {
             const _shownParts = typeof splitReferencesFromBody === 'function'
               ? (splitReferencesFromBody(shownPassage) || { body: shownPassage, references: '' })
               : { body: shownPassage, references: '' };

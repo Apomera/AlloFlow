@@ -29,7 +29,13 @@
       }
     ],
     "imageStatus": "illustrated-draft-educator-review-pending",
-    "review_status": "AI content and structural checks; educator review pending"
+    "review_status": "AI content and structural checks; educator review pending",
+    "workflowRevision": {
+      "coreResourceIds": [
+        "itf-directions",
+        "itf-visual-main-idea"
+      ]
+    }
   },
   "sourceTopic": "Early Elementary Informational Reading Comprehension: Main Idea vs. Supporting Key Details, Nonfiction Text Features (Headings, Captions, Diagrams, Glossary, Index, Table of Contents), and Fact vs. Opinion (Grades 1-3)",
   "history": [
@@ -38,29 +44,22 @@
       "type": "directions",
       "title": "Your Nonfiction Detective Mission",
       "timestamp": "2026-12-06T09:50:00.000Z",
-      "meta": "Grades 1-3 • Informational reading guide • 4 auto-checking goals",
+      "meta": "Grades 1-3 • Informational reading guide • picture task and longer practice",
       "data": {
-        "body": "Goal: Find the main idea and key details in a nonfiction book, use text features to find facts fast, and tell facts apart from opinions.\n\n1. Read **Nonfiction Detective: Main Idea, Key Details & Text Features!**\n2. Study **Nonfiction Reading & Text Features Glossary** and play the **Crossword** and **Word Scramble**.\n3. Explore **The Main Idea Umbrella & Nonfiction Page Tour** and **Fact vs. Opinion & Finding Information Fast**, and toggle labels to review.\n4. Keep **Nonfiction Detective Checklist** open whenever you read science or social studies books.\n5. Complete **Sort It: Big Point & Proof, Picture Signposts, Word Tools, or Fact vs. Feeling?**\n6. Take **Check Your Nonfiction Detective Skills**.\n7. Practice talking about nonfiction with **Nonfiction Detective Discussion Frames**, **Remember Umbrella Ideas, Book Finders & Fact Clues**, and **Common Questions About Reading Nonfiction**.\n8. Create a mini-page in **Create Challenge: Build Your Own Animal Nonfiction Page!**\n\nYou may write, draw a labeled animal diagram, highlight features in a real book, or record a voice tour.",
+        "body": "## Find the idea that fits\n\nI can link a detail to a big idea. My big idea is that a turtle has body parts that help it live. Its flippers help it swim. That is one detail.\n\n**Your turn**\n\nLook at the turtle picture. Find a different body part. Point, draw or tell how it helps the turtle live.\n\n**Check your thinking**\n\nTell how the part helps the turtle swim, eat or stay safe. Does your detail fit the big idea?\n\nYou can use paper or share your idea in your own way. You can stop here.\n\n## More practice\n\nUse details to explain a big idea. Try headings, captions and labels to find information in a book.\n\n1. Read **Nonfiction Detective: Main Idea, Key Details & Text Features!**\n2. Explore **Nonfiction Reading & Text Features Glossary**. For extra practice, try **Crossword** or **Word Scramble** with a helper.\n3. Explore **The Main Idea Umbrella & Nonfiction Page Tour** and **Fact vs. Opinion & Finding Information Fast**, and toggle labels to review.\n4. Keep **Nonfiction Detective Checklist** open whenever you read science or social studies books.\n5. Complete **Sort It: Big Point & Proof, Picture Signposts, Word Tools, or Fact vs. Feeling?**\n6. Take **Check Your Nonfiction Detective Skills**.\n7. Practice talking about nonfiction with **Nonfiction Detective Discussion Frames**, **Remember Umbrella Ideas, Book Finders & Fact Clues**, and **Common Questions About Reading Nonfiction**.\n8. Create a mini-page in **Create Challenge: Build Your Own Animal Nonfiction Page!**\n\nYou may write, draw a labeled animal diagram, highlight features in a real book, or record a voice tour.",
         "objectives": [
           {
-            "id": "itf-goal-crossword",
-            "label": "Win the glossary Crossword",
-            "kind": "game",
-            "gameType": "crossword",
-            "resourceRef": "itf-glossary"
-          },
-          {
-            "id": "itf-goal-scramble",
-            "label": "Win the glossary Word Scramble",
-            "kind": "game",
-            "gameType": "wordScramble",
-            "resourceRef": "itf-glossary"
+            "id": "itf-goal-show-learning",
+            "kind": "manual",
+            "resourceRef": "itf-visual-main-idea",
+            "label": "I connected a detail to a main idea"
           },
           {
             "id": "itf-goal-sort",
             "label": "Complete the Nonfiction Features Sort",
-            "kind": "visited",
-            "resourceRef": "itf-sort"
+            "kind": "game",
+            "resourceRef": "itf-sort",
+            "gameType": "conceptSort"
           },
           {
             "id": "itf-goal-quiz",
@@ -70,7 +69,7 @@
           },
           {
             "id": "itf-goal-challenge",
-            "label": "Complete my Animal Nonfiction Page",
+            "label": "I shared a page with a fact and a picture label",
             "kind": "manual",
             "resourceRef": "itf-challenge"
           }
@@ -352,7 +351,7 @@
               "type": "image",
               "title": "Spotting headings, captions, diagrams, and bold-word boxes on a page",
               "imagenPrompt": "Open illustrated wildlife book spread on cream: left page has glowing blue top bar, sea turtle picture with gold bar below, and gray bars; right page has monarch butterfly with dotted color pins and gold diamond box",
-              "caption": "Scan the heading bar, photo caption, labeled parts sketch, and highlighted word box to understand a nonfiction spread twice as fast!",
+              "caption": "Use a heading to find a section. Look near a picture for its caption. Follow a label to the part it names.",
               "imageUrl": "data:image/webp;base64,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",
               "alt": "An open wildlife book spread: left page displays a glowing blue top bar, a sea-turtle picture with a gold lower bar, and gray stripes; right page displays a butterfly with three dotted color dots and a gold diamond box.",
               "altSource": "vision",
@@ -998,143 +997,167 @@
         "questions": [
           {
             "type": "mcq",
-            "question": "A paragraph says: \"Bees help plants grow new seeds. Fuzzy hairs on a bee’s body trap yellow pollen. As bees fly from flower to flower, they drop pollen onto new blossoms.\" What is the MAIN IDEA?",
+            "question": "Bees carry pollen between flowers. This helps plants make seeds. Which idea fits both sentences?",
             "options": [
-              "Bees have fuzzy yellow hairs on their legs",
-              "Bees help flowering plants make new seeds",
-              "Flowers can be yellow, pink, or purple",
-              "Honey tastes delicious on warm toast"
+              "Pollen can stick to bees",
+              "Bees help plants make seeds",
+              "Bees fly from flower to flower",
+              "Flowers grow in many colors"
             ],
-            "correctAnswer": "Bees help flowering plants make new seeds",
+            "correctAnswer": "Bees help plants make seeds",
             "conceptLabel": "identifying main idea over single detail",
             "studyKey": "main-idea",
             "optionFeedback": [
-              "Fuzzy hairs are one supporting detail—look for the big umbrella idea every sentence holds up.",
-              "Yes! Every sentence explains how bees carry pollen so flowering plants can make new seeds.",
-              "Flower colors are not even what the paragraph is about; check the opening big point.",
-              "Honey on toast is a tasty opinion, not the main idea of this pollination paragraph."
+              "This detail helps explain how bees carry pollen. What happens to the plants?",
+              "This connects what the bees do with how the plants make seeds.",
+              "This tells where the bees go. What happens because they move pollen?",
+              "Read both sentences again. Do they give a clue about color?"
             ],
-            "transferPrompt": "A paragraph explains how sea turtles have flippers for swimming, hard shells for protection, and beaks for eating seagrass. What is the main idea?"
+            "transferPrompt": "Flippers help a turtle swim. A hard shell protects it. Give a big idea that fits both details.",
+            "transferCriteria": [
+              "I gave a big idea.",
+              "I checked it against both details."
+            ]
           },
           {
             "type": "mcq",
-            "question": "You are reading a book about volcanoes and spot the bold word \"magma\" that you do not know. Which text feature helps you find its meaning fastest?",
+            "question": "The word magma is in bold. Where would you look for its meaning?",
             "options": [
-              "The glossary in the back of the book",
-              "The front cover illustration only",
-              "A photo caption on an unrelated page",
-              "The author’s dedication sentence"
+              "The glossary",
+              "The index",
+              "The cover",
+              "The contents"
             ],
-            "correctAnswer": "The glossary in the back of the book",
+            "correctAnswer": "The glossary",
             "conceptLabel": "using a glossary for bold words",
             "studyKey": "glossary-meaning",
             "optionFeedback": [
-              "Spot on! A glossary sits in the back of a nonfiction book and gives definitions of bold vocabulary words.",
-              "The cover shows the book’s overall topic, not the definition of an unfamiliar bold word.",
-              "A caption only explains the photograph sitting right above it.",
-              "An author’s dedication thanks family or friends—it does not define science vocabulary."
+              "A glossary gives word meanings. Search for the word in ABC order.",
+              "An index points to pages about a topic. Which part explains a word?",
+              "The cover shows what the book is about. Look for a list of words and their meanings.",
+              "A contents page lists sections. You need a short explanation of one word."
             ],
-            "transferPrompt": "You read the bold word \"nectar\" on page 14 of a butterfly book. Which back-of-book tool tells you what \"nectar\" means?"
+            "transferPrompt": "A book highlights the word nectar. Show where you could find its meaning and which letter to start with.",
+            "transferCriteria": [
+              "I chose a book tool.",
+              "I showed the first letter to look for."
+            ]
           },
           {
             "type": "mcq",
-            "question": "You want to know which exact pages in a 60-page animal book talk about \"hibernation.\" Where should you look first?",
+            "question": "Where can you look up hibernation in ABC order to find its page numbers?",
             "options": [
-              "Read every single page starting from page 1",
-              "Check the price tag on the back cover",
-              "Look up \"hibernation\" in the back ABC index",
-              "Pick a random page in the middle chapter"
+              "The glossary",
+              "The caption",
+              "The index",
+              "The diagram"
             ],
-            "correctAnswer": "Look up \"hibernation\" in the back ABC index",
+            "correctAnswer": "The index",
             "conceptLabel": "using an index to locate specific pages",
             "studyKey": "index-pages",
             "optionFeedback": [
-              "Reading all 60 pages from page 1 takes way too long when you only need one topic!",
-              "The price tag on the back cover never lists book page numbers.",
-              "Yes! The ABC index at the back lists specific topics and every exact page number where they appear.",
-              "Flipping to a random page is guessing—use the alphabetical index to jump straight there."
+              "A glossary gives a meaning. You need to find where the topic comes up.",
+              "A caption helps you understand one picture. Can it guide you to several pages?",
+              "An index lists topics in ABC order with page numbers.",
+              "A diagram shows parts or steps. Look for a topic with numbers beside it."
             ],
-            "transferPrompt": "How do you choose between checking the Table of Contents at the front versus the Index at the back when looking for one narrow topic like \"blubber\"?"
+            "transferPrompt": "A book says “Whales 12, 19, 26” at the back. Which tool is this? Show how to find the second page about whales.",
+            "transferCriteria": [
+              "I identified the tool.",
+              "I used the second page number."
+            ]
           },
           {
             "type": "mcq",
-            "question": "What is the job of a CAPTION sitting right underneath a nonfiction photograph?",
+            "question": "What does a photo caption help you do?",
             "options": [
-              "To tell a made-up joke unrelated to the chapter",
-              "To explain what is shown in that specific photograph",
-              "To list every chapter title in the entire book",
-              "To replace the need for any words in the book"
+              "Find all the chapters",
+              "Understand what the photo shows",
+              "Learn about the author",
+              "Find every page about whales"
             ],
-            "correctAnswer": "To explain what is shown in that specific photograph",
+            "correctAnswer": "Understand what the photo shows",
             "conceptLabel": "purpose of photo captions",
             "studyKey": "photo-caption",
             "optionFeedback": [
-              "Nonfiction captions give real information tied directly to the photo, not unrelated jokes.",
-              "Right! A caption explains what is happening in that specific photograph so readers understand the picture.",
-              "Listing all chapter titles in order is the Table of Contents’ job, not a photo caption’s.",
-              "Captions work together with headings and body text—they do not replace reading."
+              "A contents page lists chapters. Look at the words right by a photo.",
+              "A caption adds information about the picture beside it.",
+              "An author note tells who wrote the book. What is beside the photo?",
+              "That job needs a list of topics and page numbers. This text goes with one picture."
             ],
-            "transferPrompt": "A photo in a weather book shows spinning dark clouds over a field. Write a one-sentence caption that explains what the photo shows."
+            "transferPrompt": "A photo shows a turtle on a rock with its front legs stretched out. Make a short caption using something you can see.",
+            "transferCriteria": [
+              "I named what is in the photo.",
+              "I added a visible detail."
+            ]
           },
           {
             "type": "mcq",
-            "question": "Which sentence is a verifiable FACT rather than an opinion?",
+            "question": "Which sentence gives a fact you can check?",
             "options": [
-              "Emperor penguins are the cutest birds on Earth",
-              "Winter in Antarctica is way too boring for anyone",
-              "Everyone should adopt a penguin as a favorite pet",
-              "Emperor penguins live in Antarctica and cannot fly"
+              "Penguins have the cutest walk.",
+              "Cold places are too boring.",
+              "Penguins are the best birds.",
+              "Emperor penguins live in Antarctica."
             ],
-            "correctAnswer": "Emperor penguins live in Antarctica and cannot fly",
+            "correctAnswer": "Emperor penguins live in Antarctica.",
             "conceptLabel": "distinguishing fact from opinion",
             "studyKey": "fact-opinion",
             "optionFeedback": [
-              "\"Cutest\" is a personal feeling—someone else might think owls or puppies are cuter.",
-              "\"Too boring\" is a feeling word that cannot be proven true for everyone.",
-              "\"Everyone should\" states a personal belief or recommendation, which makes it an opinion.",
-              "Yes! You can verify with science sources that Emperor penguins live in Antarctica and cannot fly."
+              "Someone might like a different walk. Which claim could you check in an animal book?",
+              "Boring tells how someone feels about a place. Can everyone check that feeling?",
+              "People can pick different favorites. Look for information they can check together.",
+              "You can use a wildlife book or a range map to check where these penguins live."
             ],
-            "transferPrompt": "Turn this opinion into a checkable fact: \"Monarch butterflies are the most amazing insects in the world.\""
+            "transferPrompt": "Look at the turtle picture. Give one detail someone else can check and one opinion you have about it.",
+            "transferCriteria": [
+              "I gave a checkable detail.",
+              "I gave a personal opinion."
+            ]
           },
           {
             "type": "mcq",
-            "question": "Why does a science book include a labeled DIAGRAM of a butterfly instead of only a paragraph of text?",
+            "question": "How can a labeled butterfly diagram help a reader?",
             "options": [
-              "Because science authors are not allowed to write full sentences",
-              "To hide the main idea so readers have to guess the topic",
-              "To turn the nonfiction science book into a fairy tale",
-              "So readers can see each body part and where it connects"
+              "It lists all the chapters.",
+              "It names the book’s author.",
+              "It gives each topic’s page.",
+              "It shows where parts connect."
             ],
-            "correctAnswer": "So readers can see each body part and where it connects",
+            "correctAnswer": "It shows where parts connect.",
             "conceptLabel": "how diagrams complement informational text",
             "studyKey": "labeled-diagram",
             "optionFeedback": [
-              "Science books include both clear paragraphs and diagrams—visuals add information rather than following a rule against sentences.",
-              "Diagrams clarify ideas rather than hiding them!",
-              "Nonfiction diagrams present real facts, not fairy tales.",
-              "Exactly! A labeled diagram shows each body part and how the parts connect at a glance."
+              "Chapter lists guide you through a book. Trace the lines in a drawing instead.",
+              "The name on the cover tells who wrote the book. Where does the label line end?",
+              "A topic list gives page numbers. A label points to one part of a picture.",
+              "A line can connect a part name to its place, such as a wing on the butterfly."
             ],
-            "transferPrompt": "If you were writing a nonfiction page about bicycles, what 3 parts would you point to on a labeled diagram?"
+            "transferPrompt": "Draw or point to two parts of a bike. Show where each label would go and how the parts fit together.",
+            "transferCriteria": [
+              "I identified two parts.",
+              "I pointed each label to the right place."
+            ]
           },
           {
             "type": "shortAnswer",
-            "question": "Write ONE true fact you can check and ONE personal opinion about your favorite animal.",
+            "question": "Choose an animal. Share a fact you can check and an opinion about that animal.",
             "expectedAnswer": "Accept any verifiable statement as the fact (such as what the animal eats, where it lives, or a body feature) paired with a feeling or preference statement as the opinion (using words like best, cutest, or favorite).",
             "conceptLabel": "distinguishing fact from opinion"
           },
           {
             "type": "shortAnswer",
-            "question": "How is a Glossary different from an Index when both sit at the back of a nonfiction book?",
+            "question": "How is a glossary different from an index?",
             "expectedAnswer": "A Glossary gives the meanings (definitions) of bold vocabulary words in ABC order, while an Index gives the exact page numbers where topics appear in the book.",
             "conceptLabel": "using a glossary for bold words"
           }
         ],
         "reflections": [
           {
-            "text": "Write ONE verifiable FACT and ONE personal OPINION about your favorite animal."
+            "text": "Pick a picture in a book. Tell one detail you can check and one opinion about it."
           },
           {
-            "text": "Explain the difference between a Table of Contents (front of book) and an Index (back of book) in your own words."
+            "text": "Which tool would help you find a chapter? Which would help you find a topic on several pages?"
           }
         ]
       }

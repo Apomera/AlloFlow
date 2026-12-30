@@ -42,11 +42,11 @@ exports[`STEM tool render goldens (default state) > renders + pins a digest for 
 
 exports[`STEM tool render goldens (default state) > renders + pins a digest for cellularLab 1`] = `
 {
-  "buttons": 71,
+  "buttons": 75,
   "inputs": 9,
-  "lengthBucket": 260,
-  "sha": "b886fc93c4ec9fb4",
-  "svgs": 3,
+  "lengthBucket": 297,
+  "sha": "91a4bd2bf98ed513",
+  "svgs": 7,
 }
 `;
 
@@ -102,11 +102,11 @@ exports[`STEM tool render goldens (default state) > renders + pins a digest for 
 
 exports[`STEM tool render goldens (default state) > renders + pins a digest for musicSynth 1`] = `
 {
-  "buttons": 127,
+  "buttons": 131,
   "inputs": 15,
-  "lengthBucket": 358,
-  "sha": "5ddf12c2fbdbce03",
-  "svgs": 5,
+  "lengthBucket": 418,
+  "sha": "c11f1fd937b2ad90",
+  "svgs": 8,
 }
 `;
 

@@ -30,8 +30,7 @@ const MAILBOX = { url: 'https://script.google.com/macros/s/AKfycbTEST/exec', pac
 const build = (labels, submit) => TH.buildHtml(TH.lessonFromPack(PACK(), { core, banks: BANKS, title: 'Short a', lessonId: 'L-safety-' + (++seq), submit: submit ? MAILBOX : null }).lesson, { core, labels });
 
 // Opens a built file with its script running. Audio is a stand-in that records each element made and each play.
-function open({ labels, beforeParse, submit } = {}) {
-  const html = build(labels, submit);
+function open({ labels, beforeParse, submit, html = build(labels, submit) } = {}) {
   const audio = { made: 0, plays: [] };
   const downloads = [];
   const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://take-home.test/', beforeParse(w) {
@@ -66,6 +65,126 @@ function open({ labels, beforeParse, submit } = {}) {
   };
   return { html, dom, w, d, audio, downloads, buttons, button, key, heading, stored, items, finish };
 }
+
+describe('hearing the last sound before feedback', () => {
+  // Build a real packet. Hold the media end event until after the answer
+  // appears so that even a very short final sound can expose an interruption.
+  function answer(activity, { wrong, pair, guided } = {}) {
+    const word = pair ? 'tax' : 'cat', phonemes = pair ? ['t','a','k','s'] : ['k','a','t'];
+    const pack = [{
+      word, targetWord: word, term: word, phonemes, phonemeCount: phonemes.length,
+      _ttsAssets: { [word]: { mime: 'audio/wav', base64: wav(word) } },
+      activityItems: {
+        segmentation: { chips: ['k', 'a', 't', 'm'].map(phoneme => ({ phoneme })) },
+        mapping: { graphemes: word.split(''), chipSpans: pair ? [1, 1, 2] : [1, 1, 1] },
+      },
+    }];
+    const banks = { ...BANKS, instructions: { ...BANKS.instructions, inst_segmentation: uri('parts'), mapping: uri('map') } };
+    const helpPlan = guided ? { mode: 'dynamic', before: false, afterMiss: true, ladder: 'full' } : null;
+    const { lesson, exceptions } = TH.lessonFromPack(pack, { core, banks, activities: [activity], helpPlan });
+    if (!lesson.blocks.length) throw Error(JSON.stringify(exceptions));
+    const item = lesson.blocks[0].items[0], mapping = activity === 'mapping';
+    const ids = (mapping ? item.graphemes : item.sounds).map(label =>
+      item.chips.findIndex(chip => (mapping ? chip.text : chip.label) === label));
+    if (wrong) [ids[0], ids[1]] = [ids[1], ids[0]];
+    const log = [];
+    let current;
+    const app = open({ html: TH.buildHtml(lesson, { core }), beforeParse(w) {
+      w.Audio = class {
+        play() {
+          current = { src: this.src, ended: this.onended, error: this.onerror };
+          log.push(current);
+          return Promise.resolve();
+        }
+        pause() { if (current && !current.finished) current.cut = true; }
+      };
+    } });
+    const tap = selector => app.d.querySelector(selector).click();
+    tap('#app button.primary');
+    app.d.querySelector('[data-name-prompt-skip]')?.click();
+    const prefix = mapping ? 'map' : 'seg';
+    ids.forEach((index, where) => {
+      tap('[data-' + prefix + '-tile="' + index + '"]');
+      tap('[data-' + prefix + (mapping ? '-slot' : '-box') + '="' + where + '"]');
+    });
+    if (!mapping) app.button('Check').click();
+    const finish = async (event = 'ended') => {
+      current.finished = true;
+      current[event]();
+      await new Promise(resolve => setTimeout(resolve, 0));
+    };
+    return { ...app, log, finish };
+  }
+
+  for (const activity of ['segmentation', 'mapping']) {
+    it(activity + ' shows the result immediately and waits for the last sound', async () => {
+      const a = answer(activity);
+      try {
+        expect(a.d.querySelector('[data-next]').hidden).toBe(false);
+        expect(a.log.at(-1).src).toBe(uri('t'));
+        expect(a.log.at(-1).cut).toBeFalsy();
+        await a.finish();
+        expect(a.log.at(-1).src).toBe(uri('gj'));
+      } finally { a.w.close(); }
+    });
+  }
+
+  it('lets both parts of a spelling finish before the retry prompt', async () => {
+    const a = answer('mapping', { wrong: true, pair: true });
+    try {
+      expect(a.d.querySelector('[data-next]').hidden).toBe(true);
+      expect(a.log.at(-1).src).toBe(uri('k'));
+      await a.finish();
+      expect(a.log.at(-1).src).toBe(uri('s'));
+      await a.finish();
+      expect(a.log.at(-1).src).toBe(uri('ta'));
+    } finally { a.w.close(); }
+  });
+
+  it('shows a guided retry at once, then plays its spoken model after the tile', async () => {
+    const a = answer('segmentation', { wrong: true, guided: true });
+    try {
+      expect(a.d.querySelector('[data-help-step]')?.dataset.helpStep).toBe('again');
+      expect(a.log.at(-1).src).toBe(uri('t'));
+      await a.finish();
+      expect(a.log.at(-1).src).toBe(uri('cat'));
+    } finally { a.w.close(); }
+  });
+
+  for (const action of ['next', 'quiet']) {
+    it('does not speak old feedback after ' + action, async () => {
+      const a = answer('mapping');
+      try {
+        const held = a.log.at(-1);
+        expect(held.src).toBe(uri('t'));
+        if (action === 'next') a.d.querySelector('[data-next]').click();
+        else {
+          a.d.querySelector('[data-tools-open]').click();
+          a.d.querySelector('[data-tool-sr-quiet]').click();
+        }
+        held.ended();
+        await new Promise(resolve => setTimeout(resolve, 0));
+        expect(a.log.some(clip => clip.src === uri('gj'))).toBe(false);
+      } finally { a.w.close(); }
+    });
+  }
+
+  it('recovers from an unavailable final clip and respects an explicit stop', async () => {
+    const a = answer('segmentation');
+    try {
+      await a.finish('error');
+      expect(a.log.at(-1).src).toBe(uri('gj'));
+    } finally { a.w.close(); }
+    const b = answer('mapping');
+    try {
+      const count = b.log.length;
+      b.key('Escape');
+      expect(b.log.at(-1).cut).toBe(true);
+      await b.finish();
+      expect(b.log).toHaveLength(count);
+    } finally { b.w.close(); }
+  });
+});
 
 describe('a preview that does not run the file', () => {
   it('shows a plain note in #app, in the file language, and the player replaces it on start', () => {

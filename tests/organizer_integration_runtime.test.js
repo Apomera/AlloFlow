@@ -93,6 +93,104 @@ describe('organizer live launch behavior',()=>{
 });
 
 describe('diagram and interactive activity integration',()=>{
+ it('keeps Venn setup open in a Mailbox class and delivers the edited cards only on Start', async () => {
+  const resource = fixture('Venn Diagram');
+  resource.data.branches.push({ title: 'Both', items: ['Shared'] });
+  const {state, writes, api} = hostHarness(resource);
+  state._alloMbBridgeActive = () => true;
+  state.sessionData = {};
+  const deps = {
+    generatedContent: resource, activeSessionCode: state.activeSessionCode,
+    broadcastInteractiveOrganizer: api.broadcastInteractiveOrganizer,
+    isTeacherMode: true, vennInputs: {}, leveledTextLanguage: 'English',
+    setVennGameData: data => { deps.vennGameData = data; },
+    setIsInteractiveVenn: value => { deps.isInteractiveVenn = value; },
+    setIsVennPlaying: value => { deps.isVennPlaying = value; },
+    handleSetIsVennPlayingToTrue: vi.fn(),
+  };
+  state._setOnlyInteractiveOrganizer = type => deps.setIsInteractiveVenn(type === 'venn');
+  const setup = host.slice(host.indexOf('const handleInitializeVenn ='), host.indexOf('const handleAddVennItem ='));
+  deps.handleInitializeVenn = new Function(...Object.keys(deps), setup + '\nreturn handleInitializeVenn;')(...Object.values(deps));
+  const diagram = mountOutline(deps);
+  await click(diagram.container.querySelector('[data-venn-interactive-start]'));
+  expect(writes).not.toHaveBeenCalled();
+  expect(deps.isInteractiveVenn).toBe(true);
+  deps.vennGameData.shared.push({ text: 'Another shared trait', translation: null });
+  const editor = mountOutline(deps);
+  await click(findButton(editor.container, 'Start activity for students'));
+  expect(writes).toHaveBeenCalledTimes(1);
+  const arm = writes.mock.calls[0][1].interactiveOrganizer;
+  expect(arm).toMatchObject({ type: 'venn', resourceId: resource.id, gameData: deps.vennGameData });
+  expect(deps.handleSetIsVennPlayingToTrue).toHaveBeenCalledOnce();
+  const learner = { generatedContent: resource, isTeacherMode: false, activeSessionCode: 'SESSION1',
+    VennGame: window.AlloModules.VennGame, leveledTextLanguage: 'English', handleInitializeVenn: vi.fn() };
+  const receive = (remote, current = resource) => {
+    const bindings = {
+      ...learner, generatedContent: current, sessionData: { interactiveOrganizer: remote },
+      useMemo: fn => fn(), getLiveOrganizerReadiness: contracts.readiness, getLiveOrganizerResourceRevision: contracts.revision,
+      normalizeInteractiveVennGameData: x => x, isPlayableInteractiveVennData: x => !!x?.shared?.length,
+      setVennGameData: data => { learner.vennGameData = data; }, setIsInteractiveMap: vi.fn(),
+      _setOnlyInteractiveOrganizer: type => { learner.isInteractiveVenn = type === 'venn'; },
+    };
+    const start = host.indexOf('const liveStudentOrganizer = useMemo(');
+    const body = host.slice(start, host.indexOf('const broadcastInteractiveOrganizer =', start));
+    const options = new Function(...Object.keys(bindings), body + '\nreturn { liveOrganizer:liveStudentOrganizer, resumeLiveOrganizer };')(...Object.values(bindings));
+    return mountOutline({ ...learner, generatedContent: current, ...options }).container;
+  };
+  const button = '[data-venn-interactive-start]';
+  const before = receive(null);
+  expect(before.textContent).toContain('First');
+  expect(before.querySelector(button)).toBeNull();
+  expect(receive({ ...arm, resourceRevision: 'stale' }).querySelector(button)).toBeNull();
+  expect(receive({ ...arm, gameData: {} }).querySelector(button)).toBeNull();
+  const invited = receive(arm);
+  await click(invited.querySelector(button));
+  expect(learner.handleInitializeVenn).not.toHaveBeenCalled();
+  expect(learner.vennGameData).toEqual(arm.gameData);
+  expect(receive(arm).textContent).toContain('Another shared trait');
+  expect(receive(arm, { ...resource, id: 'other' }).textContent).not.toContain('Another shared trait');
+  const after = receive(null);
+  expect(after.textContent).toContain('First');
+  expect(after.textContent).not.toContain('Another shared trait');
+  expect(after.querySelector(button)).toBeNull();
+  expect(writes).toHaveBeenCalledOnce();
+ });
+
+ it('lets a student listen to a Venn card without selecting it or entering the editor', async () => {
+   const speak = vi.fn();
+   vi.stubGlobal('__alloLearnerRoleActive', true);
+   vi.stubGlobal('AlloSpeechPlayer', { speak, isPlaying: () => false, stop: vi.fn() });
+   try {
+     const game = mountGame('VennGame', {
+       data: { setA: ['Acorns', 'Broad leaves'], setB: ['Pine cones'], shared: ['Tree bark'] },
+       titles: { setA: 'Oak', setB: 'Pine', shared: 'Both' }, onClose: vi.fn(),
+     });
+     mounted.push(game);
+     const view = game.container;
+     const card = [...view.querySelectorAll('[data-org-bank] [data-org-card]')].find(node => node.textContent.includes('Acorns'));
+     expect(speak).not.toHaveBeenCalled();
+     await click(card.querySelector('[data-speak-btn]'));
+     expect(speak).toHaveBeenCalledExactlyOnceWith('Acorns', { userInitiated: true });
+     expect(card.querySelector('[data-org-card-btn]').getAttribute('aria-pressed')).toBe('false');
+     expect(view.querySelector('[data-org-subdialog]')).toBeNull();
+     expect(view.querySelector('[data-help-key="venn_back_btn"]').textContent).toContain('organizer_reflection.back_diagram');
+   } finally { vi.unstubAllGlobals(); }
+ });
+
+ it('keeps the shared T-chart readable until its own practice activity is available', async () => {
+   const resource = fixture('T-Chart');
+   const join = vi.fn();
+   const props = { generatedContent: resource, activeSessionCode: 'SESSION1', isTeacherMode: false,
+     resumeLiveOrganizer: join, setIsTChartPlaying: vi.fn(), isTChartPlaying: true };
+   const diagram = mountOutline(props);
+   expect(diagram.container.textContent).toContain('First');
+   expect(diagram.container.querySelector('[aria-describedby*="game-btn-hint"]')).toBeNull();
+   const prepared = mountOutline({ ...props, liveOrganizer: { type:'tchart', resourceId: resource.id, activityId:'act' } });
+   await click(prepared.container.querySelector('[aria-describedby*="game-btn-hint"]'));
+   expect(join).toHaveBeenCalledWith('tchart');
+   expect(props.setIsTChartPlaying).not.toHaveBeenCalled();
+ });
+
  it('keeps reflection controls available after closing a teacher sorting preview',()=>{const m=mountOutline({activeSessionCode:'SESSION1',isInteractiveTChart:true,isTChartPlaying:false});expect(findButton(m.container,'Start reflection for students')).toBeTruthy();});
 
  it('lets a teacher practice locally during a live session without broadcasting',async()=>{const local=vi.fn(),broadcast=vi.fn();const m=mountOutline({activeSessionCode:'SESSION1',broadcastInteractiveOrganizer:broadcast,setIsTChartPlaying:local});await click(findButton(m.container,'Practice activity'));expect(local).toHaveBeenCalledWith(true);expect(broadcast).not.toHaveBeenCalled();});
@@ -110,6 +208,17 @@ describe('diagram and interactive activity integration',()=>{
   expect(local).toHaveBeenCalledWith(true);expect(broadcast).not.toHaveBeenCalled();
  });
  const cer=()=>({id:'cer-1',type:'outline',data:{main:'Why do plants grow?',structureType:'Claim-Evidence-Reasoning',branches:[{title:'Claim',items:['Plants need light']},{title:'Evidence',items:['Plant A grew','Plant B did not']},{title:'Reasoning',items:['Light provides energy']}]}});
+ it.each(['outline','problemsolution'])('only offers %s when that activity is prepared for this student', async type => {
+   const resource = type === 'outline' ? cer() : fixture('Problem Solution');
+   const resumeLiveOrganizer = vi.fn();
+   const props = { generatedContent: resource, activeSessionCode: 'SESSION1', isTeacherMode: false, resumeLiveOrganizer };
+   const control = view => view.container.querySelector('[aria-describedby*="game-btn-hint"]');
+   expect(control(mountOutline(props))).toBeNull();
+   const liveOrganizer = { type, resourceId: resource.id, activityId: 'act' };
+   await click(control(mountOutline({ ...props, liveOrganizer })));
+   expect(resumeLiveOrganizer).toHaveBeenCalledWith(type);
+ });
+
  it('offers a playable CER activity and validates all three sections',async()=>{
   const resource=cer(),local=vi.fn();expect(contracts.readiness('outline',resource).ok).toBe(true);
   const m=mountOutline({generatedContent:resource,setIsOutlineSortPlaying:local});await click(findButton(m.container,'Practice CER sorting'));expect(local).toHaveBeenCalledWith(true);

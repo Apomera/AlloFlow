@@ -513,7 +513,7 @@ describe('Change this file', () => {
 });
 
 describe('where people are pointed to it', () => {
-  it('the four makers say it after saving, and the front door says it twice, briefly', () => {
+  it('the four makers, one shared file shortcut and the offline instructions point to the launcher', () => {
     // 2026-11-14 (T1): packets-open.html is named "Open a practice file or check", and all four makers take handed files.
     // 2026-11-17 (review D14 and 2.9): any device that will not open the file, and the address is filled in by the page it is on.
     const LINE = 'If the file does not open on a device (a phone, a tablet, or a school computer that will not open downloaded files), a student opens it on Open a practice file or check: apomera.github.io/AlloFlow/packets-open.html.';
@@ -527,8 +527,12 @@ describe('where people are pointed to it', () => {
     const door = parse('packets.html');
     // 2026-11-16: also a card of its own, so a student finds it on the first screens (it was only a link 3,215 px down a phone page).
     // 2026-11-18 (owner): the student's way in now leads the section, a button in its own box above the cards.
-    expect([...door.querySelectorAll('a[href="packets-open.html"]')].map((a) => [a.textContent, !!a.closest('.student-door')])).toEqual([['Open a practice file or check', true], ['Open a practice file or check', false]]);
-    expect(door.getElementById('what').textContent).toContain('On a phone or tablet, the student opens it on Open a practice file or check.');
+    const openLinks = [...door.querySelectorAll('a[href="packets-open.html"]')];
+    expect(openLinks.map(a => a.textContent)).toEqual(['Open a saved file (.html)', 'Open a practice file or check']);
+    expect(openLinks[0].closest('#practice-files')).toBeTruthy();
+    expect(openLinks[0].closest('[hidden], details')).toBeNull();
+    expect(openLinks[1].closest('#what')).toBeTruthy();
+    expect(door.getElementById('what').textContent).toContain('On a phone or tablet, visit Open a practice file or check while connected. If available, choose Save this launcher for offline use and wait for confirmation.');
     // All four makers can open a file again and take the handed file.
     for (const file of ['packets-make.html', 'packets-vocab.html', 'packets-check.html', 'packets-math-practice.html']) {
       expect([...parse(file).querySelectorAll('script')].map((s) => s.getAttribute('src')), file).toContain('packets_handoff.js');

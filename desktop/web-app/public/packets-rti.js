@@ -304,10 +304,15 @@
     const url = URL.createObjectURL(new Blob([data], { type }));
     a.download = file;
     a.href = url;
-    document.body.append(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 15000);
+    let ok = false;
+    try {
+      document.body.append(a);
+      a.click();
+      ok = true;
+    } finally {
+      if (a.parentNode) a.parentNode.removeChild(a);
+      setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, ok ? 15000 : 0);
+    }
   }
   function choose(accept, callback, multiple = false) {
     const input = $('pick-file');
@@ -526,7 +531,7 @@
     $('merge').disabled = !db || db.demo || !!db.config.rehearsal;
     put('roster-result', db ? db.roster.length + ' eligible codes. The roster locks when data collection starts.' : 'Start a study to load a CSV with code and site columns.');
     all('[data-step]').forEach(b => { b.disabled = !db && b.dataset.step !== 'setup' && b.dataset.step !== 'support'; });
-    for (const id of ['returns', 'record', 'miss', 'load-reference', 'export-scores', 'outcomes', 'outcome-template', 'log-plan', 'log-visit', 'visit-import', 'visit-template', 'log-review', 'freeze', 'print-summary', 'review-growth', 'earlier-load', 'print-landmarks', 'makeup-list', 'analyze', 'print-evidence', 'pilot-print', 'partner-open', 'room-plan', 'room-template', 'room-import', 'schedule-draft', 'schedule-load', 'schedule-copy', 'schedule-export', 'instruction-missing', 'instruction-status', 'print-delivery', 'instruction-draft', 'instruction-load', 'instruction-copy', 'download', 'print-probe', 'timer', 'order-import', 'allocation-draw', 'allocation-load', 'allocation-save', 'rule-add', 'print-plan']) {
+    for (const id of ['returns', 'record', 'miss', 'load-reference', 'export-scores', 'outcomes', 'outcome-template', 'log-plan', 'log-visit', 'visit-import', 'visit-import-pathway', 'visit-template', 'log-review', 'freeze', 'print-summary', 'review-growth', 'earlier-load', 'print-landmarks', 'makeup-list', 'analyze', 'print-evidence', 'pilot-print', 'partner-open', 'room-plan', 'room-template', 'room-import', 'schedule-draft', 'schedule-load', 'schedule-copy', 'schedule-export', 'instruction-missing', 'instruction-status', 'print-delivery', 'instruction-draft', 'instruction-load', 'instruction-copy', 'download', 'print-probe', 'timer', 'order-import', 'allocation-draw', 'allocation-load', 'allocation-save', 'rule-add', 'print-plan']) {
       if ($(id)) $(id).disabled = !db || db.demo || !db.roster.length;
     }
     if (db) {
@@ -661,7 +666,7 @@
     put('measure-info', (s.digital ? 'Student file' : 'Adult scored') + ' · ' + s.unit + ' · 3 benchmarks and ' +
       (F.list(key).length - 3) + ' candidate monitoring forms. ' +
       (['orf', 'maze'].includes(key) ? 'Maze and oral reading share passages. Assign distinct texts if using both.'
-        : key === 'arithmetic' ? 'Whole-number fluency only. Use separate evidence for algebra.' : 'Form comparability requires local study.'));
+        : key === 'arithmetic' ? 'Secondary computation (signed integers, exponents/order of operations, percents/fractions of whole numbers, and multi-digit operations). Use Secondary Math or Placement for full algebra and geometry.' : 'Form comparability requires local study.'));
   }
   function windows(dates) {
     $('windows').replaceChildren(...F.seasons.map((s, i) => {
@@ -899,9 +904,23 @@
   function drawForm() {
     const f = T.canonical(db, val('letter'));
     const digital = !!f.lesson;
+    const isMathPaper = digital && ['math', 'arithmetic', 'missing', 'quantity'].includes(f.measure);
     show('digital', digital);
     show('returns', digital);
     for (const id of ['counts', 'adult', 'record']) show(id, !digital);
+    const dlBtn = $('download');
+    if (dlBtn && dlBtn.parentNode) {
+      let mathPrintBtn = $('print-math-probe');
+      if (!mathPrintBtn) {
+        mathPrintBtn = el('button', 'Print paper probe & digit key', 'btn');
+        mathPrintBtn.type = 'button';
+        mathPrintBtn.id = 'print-math-probe';
+        mathPrintBtn.setAttribute('data-rti-print-math-probe', '1');
+        mathPrintBtn.addEventListener('click', guard(() => printMathProbe(T.canonical(db, val('letter')))));
+        dlBtn.parentNode.append(mathPrintBtn);
+      }
+      mathPrintBtn.hidden = !isMathPaper;
+    }
     put('form-name', f.title);
     put('miss-form', 'Recording for ' + f.purpose + ' · Form ' + f.letter);
     if (f.purpose === 'Monitor') $('miss-code').value = val('rotation');
@@ -925,6 +944,8 @@
       $('attempted').max = f.total;
       $('attempted').value = f.lower ? f.total : '';
       $('errors').value = '';
+      if ($('orf-sc-wrap')) show('orf-sc-wrap', f.measure === 'orf');
+      if ($('orf-sc')) $('orf-sc').value = '';
       $('seconds').value = f.limit || '';
     }
     $('attest').checked = false;
@@ -1025,13 +1046,17 @@
     return val('condition');
   }
   on('record', () => {
-    const row = T.oralRecord(db, { code: val('oral-code'), date: val('oral-date'), letter: val('letter'), attempted: number('attempted'),
-      errors: number('errors'), seconds: number('seconds'), condition: attest() });
+    const rawSc = $('orf-sc') && !($('orf-sc-wrap') && $('orf-sc-wrap').hidden) ? val('orf-sc') : '';
+    const fields = { code: val('oral-code'), date: val('oral-date'), letter: val('letter'), attempted: number('attempted'),
+      errors: number('errors'), seconds: number('seconds'), condition: attest() };
+    if (rawSc !== '') fields.selfCorrections = number('orf-sc');
+    const row = T.oralRecord(db, fields);
     const result = T.append(db, [row]);
     changed();
     drawForm();
     const held = T.audit(db).held.find(h => h.row.sid === row.sid);
-    notify(result.added ? row.code + ' · ' + row.score + ' ' + F.specs[db.config.measure].unit +
+    const scLabel = row.selfCorrections != null ? (' · ' + row.selfCorrections + ' SC') : '';
+    notify(result.added ? row.code + ' · ' + row.score + ' ' + F.specs[db.config.measure].unit + scLabel +
       (held ? ' · Held for review • ' + held.why.join(', ') : ' · Recorded') : 'This score is already in the study.');
   });
   on('returns', () => {
@@ -1084,6 +1109,51 @@
     show('printout', false);
     $('printout').replaceChildren();
   });
+  function printMathProbe(f) {
+    const items = (f.items || []).filter(it => it && !it.practice);
+    const practice = (f.items || []).filter(it => it && it.practice);
+    const isDigits = f.measure === 'math' || f.measure === 'arithmetic';
+    const student = el('div', null, 'paper'), teacher = el('div', null, 'paper');
+    const title = f.title + ' · Form ' + f.letter;
+    student.append(el('h2', title), el('p', 'Study code __________   Date __________   Time limit: ' + (f.limit || 120) + ' s'));
+    student.append(el('p', f.instructions));
+    const itemLabel = it => {
+      if (it.left != null && it.right != null) return 'Circle the greater number:   ' + it.left + '    or    ' + it.right;
+      const expr = String(it.shown || it.display || it.word || '').trim();
+      return expr.endsWith('=') ? expr : (expr.includes('=') || /\bof\b/i.test(expr) ? (expr + ' =') : (expr + ' ='));
+    };
+    if (practice.length) {
+      student.append(el('h3', 'Practice (untimed)'));
+      const pList = el('ol');
+      practice.forEach(it => pList.append(el('li', itemLabel(it) + ' ________')));
+      student.append(pList);
+    }
+    student.append(el('h3', 'Timed Probe — Start Here'));
+    const sList = el('ol');
+    items.forEach(it => sList.append(el('li', itemLabel(it) + ' ____________')));
+    student.append(sList);
+    teacher.append(
+      el('h2', 'Examiner Scoring Key · ' + title),
+      el('p', 'Study code __________   Date __________   Form ID ' + f.fp.slice(0, 10) + '   Time: ' + (f.limit || 120) + ' s'),
+      el('p', 'Read aloud • ' + f.instructions),
+      el('p', isDigits
+        ? 'CBM Digits-Correct Scoring: award 1 point for each correct digit in its correct place value (wrong sign earns 0 digits). Divide total digits correct by minutes used for DCPM.'
+        : 'Award 1 point per correct item. Record items attempted, correct, and elapsed seconds.')
+    );
+    let cum = 0;
+    const keyRows = items.map((it, idx) => {
+      const ansStr = String(it.answer != null ? it.answer : '');
+      const pts = isDigits ? String(Math.abs(Number(ansStr))).length : 1;
+      cum += pts;
+      return [String(idx + 1), itemLabel(it), ansStr, String(pts), String(cum)];
+    });
+    teacher.append(
+      table('Answer key & cumulative ' + (isDigits ? 'digits' : 'points'),
+        ['#', 'Item', 'Answer', isDigits ? 'Digits' : 'Pts', 'Cumulative'], keyRows),
+      el('p', 'Attempted ____    ' + (isDigits ? 'Digits correct ____    DCPM ____' : 'Correct ____') + '    Seconds ____    Condition __________')
+    );
+    return print(student, teacher);
+  }
   on('print-probe', () => {
     const f = T.canonical(db, val('letter')), data = f.lit.data;
     const student = el('div', null, 'paper'), teacher = el('div', null, 'paper');
@@ -1242,7 +1312,8 @@
             drawNorms();
             notify('Entry removed. Record the correction in your local log. Previously frozen references have not changed.');
           }));
-          return [r.code, r.date, r.letter, r.score, r.condition, reason.get(r.sid) || rowPurpose(r), button];
+          const useNote = (reason.get(r.sid) || rowPurpose(r)) + (r.selfCorrections != null ? (' · SC: ' + r.selfCorrections) : '');
+          return [r.code, r.date, r.letter, r.score, r.condition, useNote, button];
         })));
         if (view.length > 50) {
           const nav = el('div', null, 'rti-actions');
@@ -1322,12 +1393,16 @@
   on('export-scores', () => {
     const a = T.audit(db), sites = new Map(db.roster.map(r => [r.code, r.site]));
     const held = new Map(a.held.map(h => [h.row.sid, h.why.join(' | ')]));
-    const rows = [['study', 'site', 'code', 'grade', 'measure', 'unit', 'date', 'form', 'fingerprint', 'purpose', 'score', 'attempted',
-      'correct', 'seconds', 'condition', 'exclusion', 'reference', 'band']];
+    const rows = [['study', 'site', 'code', 'grade', 'measure', 'unit', 'date', 'form', 'fingerprint', 'purpose', 'score', 'digits_correct', 'attempted',
+      'correct', 'seconds', 'condition', 'exclusion', 'diag_summary', 'reference', 'band', 'self_corrections']];
     db.rows.forEach(r => {
       const f = T.canonical(db, r.letter), ref = !held.has(r.sid) && refs['ABC'.indexOf(r.letter)];
+      const diagSummary = r.diag && typeof r.diag === 'object'
+        ? Object.keys(r.diag).sort().map(k => k + ':' + r.diag[k]).join('; ')
+        : '';
       rows.push([db.config.study, sites.get(r.code), r.code, f.grade, f.measure, f.unit, r.date, r.letter, r.fp, rowPurpose(r),
-        r.score, r.attempted, r.correct, r.seconds, r.condition, held.get(r.sid) || '', ref ? ref.version : '', ref ? T.band(ref, r) : '']);
+        r.score, r.digits != null ? r.digits : '', r.attempted, r.correct, r.seconds, r.condition, held.get(r.sid) || '', diagSummary, ref ? ref.version : '', ref ? T.band(ref, r) : '',
+        r.selfCorrections != null ? r.selfCorrections : '']);
     });
     download(rows.map(row => row.map(csvCell).join(',')).join('\r\n'), 'RTI-restricted-scores-' + db.config.study + '-' + db.config.measure + '.csv', 'text/csv');
     notify('Staff export includes coded student data across all windows. Keep it restricted.');
@@ -1612,7 +1687,7 @@
   }
   on('schedule-copy', () => scheduleCsv(false));
   on('schedule-export', () => scheduleCsv(true));
-  function chart(label, coords, axes, goal) {
+  function chart(label, coords, axes, goal, fit) {
     const svg = (tag, attrs) => {
       const n = document.createElementNS('http://www.w3.org/2000/svg', tag);
       for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
@@ -1636,6 +1711,17 @@
     line(x(0), y(0), x(xMax), y(0));
     line(x(0), y(0), x(0), y(yMax));
     line(x(0), y(goal[1]), x(goal[0]), y(goal[2]), true);
+    if (fit && Number.isFinite(fit.slope) && Number.isFinite(fit.intercept) && coords.length >= 2) {
+      const tx1 = coords[0][0], tx2 = Math.max(coords[coords.length - 1][0], tx1 + 0.01);
+      const clampY = v => Math.max(0, Math.min(yMax, v));
+      const ty1 = clampY(fit.intercept + fit.slope * tx1);
+      const ty2 = clampY(fit.intercept + fit.slope * tx2);
+      figure.append(svg('line', {
+        x1: x(tx1), y1: y(ty1), x2: x(tx2), y2: y(ty2),
+        stroke: 'currentColor', 'stroke-width': 1.8, 'stroke-dasharray': '2 3',
+        class: 'ols-trend', 'data-ols-trend': '1'
+      }));
+    }
     labelAt(fmt(yMax), 38, 26, 'end');
     labelAt('0', 38, 194, 'end');
     labelAt(fmt(xMax), 452, 208);
@@ -1859,11 +1945,41 @@
     notify('Restricted day list includes all calendar and extra days. Keep it with authorized staff.');
   });
   on('print-delivery', () => print(heading('Instructional delivery'), $('delivery-report')));
+  const RTI_MATH_STUDIO_SKILLS = Object.freeze([
+    ['Core Skills (18)', [
+      ['parts', 'Split a set'], ['ten', 'Complete a ten'], ['teen', 'Build teen numbers'],
+      ['bridge', 'Make ten to add'], ['back', 'Subtract through ten'], ['trade', 'Regroup ten ones'],
+      ['groups', 'Count equal groups'], ['share', 'Share equally'], ['half', 'Find half of a set'],
+      ['tenths', 'Connect tenths to percent'], ['story', 'Find the change'], ['box', 'Solve for a missing part'],
+      ['line', 'Count on a number line'], ['columns', 'Add tens and ones'], ['unbundle', 'Exchange a ten to subtract'],
+      ['quarters', 'Find one quarter'], ['fraction', 'Find several equal parts'], ['factor', 'Find a missing factor'],
+    ]],
+    ['Worksheet & Upper-Grade Skills (32)', [
+      ['makeWhole', 'Complete a whole'], ['equivalent', 'Make equivalent fractions'], ['compareHalf', 'Compare with one half'],
+      ['equivalentScale', 'Equivalent fractions (×3, ×4 & simplify)'], ['mixedImproper', 'Mixed numbers & improper fractions'],
+      ['fractionOps', 'Multiply & divide fractions'], ['columnSubtract', 'Subtract tens and ones · no trade'],
+      ['regroupAdd', 'Add two-digit numbers · regroup'], ['regroupSubtract', 'Subtract two-digit numbers · trade'],
+      ['doubles', 'Add doubles'], ['nearDoubles', 'Add near doubles'], ['startMinus', 'Find the starting amount (subtraction)'],
+      ['missingTake', 'Find the amount taken away'], ['startDivide', 'Find the total in equal groups'],
+      ['missingGroups', 'Find the number of equal groups'], ['wideAdd', 'Add 3- and 4-digit numbers · no regrouping'],
+      ['carryPlaces', 'Add 3- and 4-digit numbers · regroup'], ['wideSubtract', 'Subtract 3- and 4-digit numbers · no trade'],
+      ['tradePlaces', 'Subtract 3- and 4-digit numbers · trade'], ['crossZeros', 'Subtract across zeros'],
+      ['fiveGroups', 'Multiply from five groups'], ['splitTimes', 'Multiply by tens and ones (area model)'],
+      ['areaTwoDigit', '2-digit × 2-digit area-model multiplication'], ['shareTens', 'Divide by place · no trade'],
+      ['shareTrade', 'Divide by place · trade tens'], ['shareRemainders', 'Divide with remainders'],
+      ['shareThreeDigit', '3-digit ÷ 1-digit by place'], ['decimalAdd', 'Add decimals (tenths & hundredths)'],
+      ['decimalSubtract', 'Subtract decimals (tenths & hundredths)'], ['signedOps', 'Signed integer operations on the number line'],
+      ['ratioRate', 'Ratios & unit rates'], ['linearEq', '1-step & 2-step linear equations'],
+    ]],
+  ]);
+  function cleanRtiStudentCode(rawCode) {
+    let cur = '';
+    const src = String(rawCode || '');
+    try { cur = (src.normalize ? src.normalize('NFC') : src).replace(new RegExp('[^\\p{L}\\p{M}\\p{N} ._-]+', 'gu'), ''); } catch (_) { cur = src.replace(/[^\w .-]+/g, ''); }
+    return cur.replace(/\s+/g, ' ').trim().slice(0, 40).trim();
+  }
   function sanitizeLearnerCode(raw) {
-    const s = String(raw || '');
-    let clean = '';
-    try { clean = (s.normalize ? s.normalize('NFC') : s).replace(new RegExp('[^\\p{L}\\p{M}\\p{N} ._-]+', 'gu'), ''); } catch (_) { clean = s.replace(/[^\w .-]+/g, ''); }
-    return clean.replace(/\s+/g, ' ').trim().slice(0, 40).trim();
+    return cleanRtiStudentCode(raw);
   }
   function isMathMeasureId(measure) {
     const mId = String(measure || '').toLowerCase();
@@ -1927,6 +2043,7 @@
     if (!measure) return;
     const mId = String(measure).toLowerCase();
     const isMathMeasure = isMathMeasureId(mId);
+    const isSecondaryMath = isMathMeasure && (/arithmetic|secondary|algebra|geom/.test(mId) || (db && db.config && Number(db.config.grade) >= 6));
     const curCode = sanitizeLearnerCode(val('student'));
     if (diLink) {
       const baseDi = /maze/.test(mId) ? 'packets-maze.html#practice-mode&script=1'
@@ -2013,13 +2130,115 @@
         } else if (/word.?prob/.test(mId)) {
           mathTeachLink.href = withLearnersHash('packets-word-problem-teach.html', curCode);
           mathTeachLink.textContent = 'Teach word-problem schemas live';
+        } else if (isSecondaryMath) {
+          mathTeachLink.href = 'packets-number-line-teach.html' + (curCode ? ('#learners=' + encodeURIComponent(curCode)) : '');
+          mathTeachLink.textContent = 'Teach integers on number line live';
         } else {
           mathTeachLink.href = withLearnersHash('packets-math-teach.html', curCode);
           mathTeachLink.textContent = 'Teach math facts live';
         }
       }
+      if (mathTeachLink.parentNode) {
+        let visLink = $('rti-visual-studio-link');
+        if (!visLink) {
+          visLink = document.createElement('a');
+          visLink.className = 'btn';
+          visLink.id = 'rti-visual-studio-link';
+          visLink.setAttribute('data-rti-visual-studio', '1');
+          visLink.target = '_blank';
+          visLink.rel = 'noopener';
+          mathTeachLink.parentNode.insertBefore(visLink, mathTeachLink.nextSibling);
+        }
+        visLink.hidden = !isMathMeasure;
+        if (isMathMeasure) {
+          const learnerQ = curCode ? ('#learners=' + encodeURIComponent(curCode)) : '';
+          if (isSecondaryMath) {
+            visLink.href = 'packets-math-secondary.html' + (curCode ? ('#strand=rational&learners=' + encodeURIComponent(curCode)) : '#strand=rational');
+            visLink.textContent = 'Open Secondary Math Studio (6–12)';
+          } else if (/quantity|qd/.test(mId)) {
+            visLink.href = 'packets-place-value-teach.html' + learnerQ;
+            visLink.textContent = 'Open Place-Value Teach Studio';
+          } else if (/missing|mn/.test(mId)) {
+            visLink.href = 'packets-balance-teach.html' + learnerQ;
+            visLink.textContent = 'Open Balance-Scale Teach Studio';
+          } else {
+            visLink.href = 'packets-math-routines.html' + learnerQ;
+            visLink.textContent = 'Open Visual Math Lessons';
+          }
+        }
+        let plLink = $('rti-placement-link');
+        if (!plLink) {
+          plLink = document.createElement('a');
+          plLink.className = 'btn';
+          plLink.id = 'rti-placement-link';
+          plLink.setAttribute('data-rti-math-placement', '1');
+          plLink.target = '_blank';
+          plLink.rel = 'noopener';
+          visLink.parentNode.insertBefore(plLink, visLink.nextSibling);
+        }
+        plLink.hidden = !isSecondaryMath;
+        if (isSecondaryMath) {
+          plLink.href = 'packets-math-placement.html' + (curCode ? ('#learners=' + encodeURIComponent(curCode)) : '');
+          plLink.textContent = 'Open 6–12 Math Placement Check';
+        }
+        let studioBar = $('rti-math-studio-picker');
+        const actionsRow = mathTeachLink.parentNode;
+        if (!studioBar && actionsRow && actionsRow.parentNode) {
+          studioBar = el('div', null, 'rti-actions');
+          studioBar.id = 'rti-math-studio-picker';
+          studioBar.setAttribute('data-rti-math-studio-picker', '1');
+          const lbl = el('label', 'Math Intervention Studio (50 skills)');
+          const sel = el('select');
+          sel.id = 'rti-math-studio-skill';
+          sel.setAttribute('aria-label', 'Math Intervention Studio skill');
+          for (const [grpLabel, list] of RTI_MATH_STUDIO_SKILLS) {
+            const og = document.createElement('optgroup');
+            og.label = grpLabel;
+            for (const [sid, title] of list) {
+              const opt = el('option', title);
+              opt.value = sid;
+              og.append(opt);
+            }
+            sel.append(og);
+          }
+          lbl.append(sel);
+          const openBtn = document.createElement('a');
+          openBtn.className = 'btn';
+          openBtn.id = 'rti-math-studio-open';
+          openBtn.setAttribute('data-rti-math-studio-open', '1');
+          openBtn.target = '_blank';
+          openBtn.rel = 'noopener';
+          openBtn.textContent = 'Open Math Studio skill';
+          const syncStudioHref = () => {
+            const sid = sel.value || 'bridge';
+            const who = cleanRtiStudentCode(val('student'));
+            openBtn.href = 'packets-math-studio.html#from=rti&skill=' + encodeURIComponent(sid) + (who ? ('&learners=' + encodeURIComponent(who)) : '');
+          };
+          sel.addEventListener('change', syncStudioHref);
+          studioBar.append(lbl, openBtn);
+          actionsRow.parentNode.insertBefore(studioBar, actionsRow.nextSibling);
+        }
+        if (studioBar) {
+          studioBar.hidden = !isMathMeasure;
+          const sel = $('rti-math-studio-skill');
+          const openBtn = $('rti-math-studio-open');
+          if (isMathMeasure && sel && openBtn) {
+            const defaultSkill = isSecondaryMath ? 'signedOps'
+              : /quantity|qd/.test(mId) ? 'unbundle'
+              : /missing|mn/.test(mId) ? 'box'
+              : /frac/.test(mId) ? 'equivalent'
+              : /word.?prob/.test(mId) ? 'story'
+              : 'bridge';
+            if (sel.dataset.measure !== mId) {
+              sel.value = defaultSkill;
+              sel.dataset.measure = mId;
+            }
+            openBtn.href = 'packets-math-studio.html#from=rti&skill=' + encodeURIComponent(sel.value || defaultSkill) + (curCode ? ('&learners=' + encodeURIComponent(curCode)) : '');
+          }
+        }
+      }
     }
-    const anchorForLb = mathTeachLink || teachLink || diLink;
+    const anchorForLb = $('rti-placement-link') || $('rti-visual-studio-link') || mathTeachLink || teachLink || diLink;
     if (anchorForLb && anchorForLb.parentNode) {
       let lbLink = $('rti-lesson-block-link');
       if (!lbLink) {
@@ -2033,7 +2252,9 @@
         anchorForLb.parentNode.insertBefore(lbLink, anchorForLb.nextSibling);
       }
       const lbSteps = isMathMeasure
-        ? (/quantity|qd/.test(mId)
+        ? (isSecondaryMath
+          ? ['5 | Signed Integers & Number Line | number_line | Model signed jumps and order of operations', '7 | Secondary Math Interactive Practice | math_secondary | Multi-step rational, algebra, or geometry practice', '3 | Computation Fluency Check | math_check | Progress check']
+          : /quantity|qd/.test(mId)
           ? ['8 | Place Value & Base-10 | place_value | Compare and decompose multi-digit numbers', '4 | Supporting Math Facts | math | Quick fluency warm-up', '3 | 1-Minute Math Check | math_check | Progress check']
           : /missing|mn/.test(mId)
             ? ['8 | Open Number Line & Missing Numbers | number_line | Solve missing-addend jumps visually', '4 | Balance-Scale Equivalence | balance | Reinforce relational equals sign', '3 | 1-Minute Math Check | math_check | Progress check']
@@ -2546,6 +2767,153 @@
       return null;
     }
   }
+  const RTI_DIAG_ALIASES = {
+    negative_sign_flip: 'diag_sign_error',
+    diag_neg_sign: 'diag_sign_error',
+    diag_added_denoms: 'diag_frac_add_den',
+    fraction_decimal_error: 'diag_frac_add_den',
+    diag_inverse_sign: 'diag_eq_inverse',
+    relational_equals: 'diag_eq_inverse',
+    subtraction_missing_inversion: 'diag_eq_inverse',
+    diag_slope_invert: 'diag_slope_inverted_run_rise',
+    diag_slope_run_over_rise: 'diag_slope_inverted_run_rise',
+    diag_order_ops: 'diag_order_ops_ltr',
+    order_of_operations: 'diag_order_ops_ltr',
+    diag_geom_area_perim: 'diag_area_perimeter_swap',
+    diag_keyword_guess: 'diag_keyword_trap',
+    diag_ratio_add: 'diag_ratio_scale',
+    diag_unbalanced_move: 'diag_one_side_only'
+  };
+  const RTI_DIAG_COACHING_FALLBACK = {
+    diag_order_ops_ltr: {
+      code: 'diag_order_ops_ltr',
+      concrete: 'Build equal groups with counters for the multiplication or division chunk first, then combine remaining single counters.',
+      representational: 'Draw a box around grouping symbols or the multiplication/division chunk before computing addition or subtraction.',
+      abstract: 'Rewrite the expression line by line replacing one boxed chunk at a time, then compare with the left-to-right attempt.'
+    },
+    diag_one_side_only: {
+      code: 'diag_one_side_only',
+      concrete: 'Place equal counter sets on both pans of a balance model and remove or add the same amount on both pans to keep them level.',
+      representational: 'Draw a vertical line through the equals sign and write the matching inverse step directly underneath both sides.',
+      abstract: 'Complete both sides before simplifying, then substitute the solution back into the original equation to verify equality.'
+    },
+    diag_wrong_inverse: {
+      code: 'diag_wrong_inverse',
+      concrete: 'Model the equation with algebra tiles or cups and counters; show that adding more counters grows the side instead of creating zero pairs.',
+      representational: 'Label the operation attached to the variable and draw an arrow to its opposite pair before solving.',
+      abstract: 'Apply the inverse operation to both sides, confirm the constant cancels to zero or one, and substitute to check.'
+    },
+    diag_distribute_second_term: {
+      code: 'diag_distribute_second_term',
+      concrete: 'Build repeated groups of the entire binomial with tiles so both inside terms scale together.',
+      representational: 'Sketch a 1-by-2 area-model rectangle with the outside factor on the left and both inside terms across the top.',
+      abstract: 'Draw distribution arcs from the outside factor to every term inside parentheses, record both partial products, and simplify.'
+    },
+    diag_inequality_flip_sign: {
+      code: 'diag_inequality_flip_sign',
+      concrete: 'Mark two numbers such as 2 and 5 on a number line, then reflect both across zero to -2 and -5 to see the order reverse.',
+      representational: 'Highlight the negative coefficient before dividing, circle the inequality symbol as a reversal reminder, and shade the solution ray.',
+      abstract: 'Solve the inequality, reverse the symbol when multiplying or dividing by a negative, and test a shaded value.'
+    },
+    diag_slope_inverted_run_rise: {
+      code: 'diag_slope_inverted_run_rise',
+      concrete: 'Walk up and over on a stair or pegboard grid, naming vertical height first and horizontal step second.',
+      representational: 'Draw a right-angled rise/run triangle between two plotted points, labeling the vertical leg "rise (change in y)" first.',
+      abstract: 'Write m = (y2 - y1) / (x2 - x1) before substituting coordinates, keeping y-values in the numerator and x-values in the denominator.'
+    },
+    diag_area_perimeter_swap: {
+      code: 'diag_area_perimeter_swap',
+      concrete: 'Cover the inside of a rectangle with square tiles for area, then trace the outer border with string for perimeter.',
+      representational: 'Label the grid with square units inside ("cover = area") and linear edge lengths around the outside ("fence = perimeter").',
+      abstract: 'Write the matching formula with explicit units (square units for area, linear units for perimeter) before calculating.'
+    },
+    diag_median_unsorted: {
+      code: 'diag_median_unsorted',
+      concrete: 'Write each data value on a slip of paper and line the slips up from smallest to largest before finding the middle.',
+      representational: 'Plot every value on a dot plot and cross off pairs from the lowest and highest ends inward toward the center.',
+      abstract: 'Rewrite the ordered dataset, verify the count matches, and take the middle value (or average of the two middle values).'
+    },
+    diag_sign_error: {
+      code: 'diag_sign_error',
+      concrete: 'Use two-color zero-pair chips (+1 yellow, -1 red) to pair and cancel opposites, then count the color that remains.',
+      representational: 'Mark zero on an open number line, place a starting dot, and draw a labeled arrow left for negative moves and right for positive moves.',
+      abstract: 'Predict the sign of the answer before computing magnitude, then verify whether the move crosses zero.'
+    },
+    diag_frac_add_den: {
+      code: 'diag_frac_add_den',
+      concrete: 'Align fraction strips of the same whole and trade pieces until both fractions use equal-size parts before joining them.',
+      representational: 'Draw two equal-length fraction bars partitioned into a common denominator so the piece size stays the same.',
+      abstract: 'Rename both fractions with a common denominator, add or subtract only the numerators, keep the common denominator, and simplify.'
+    },
+    diag_decimal_place: {
+      code: 'diag_decimal_place',
+      concrete: 'Model tenths with base-ten rods and hundredths with unit cubes so students trade 10 hundredths for 1 tenth before combining.',
+      representational: 'Write each number in a place-value grid with decimal points stacked vertically and trailing zeros filled in.',
+      abstract: 'Estimate with whole numbers first, align decimal points vertically, compute, and check reasonableness against the estimate.'
+    },
+    diag_eq_inverse: {
+      code: 'diag_eq_inverse',
+      concrete: 'Build the equation with balance counters and show how removing the known part reveals the unknown weight on the other pan.',
+      representational: 'Draw a two-pan balance sketch, name the inverse operation underneath both sides, and cross out the canceled constant.',
+      abstract: 'Isolate the variable step by step using inverse operations on both sides, then plug the answer back into the original equation to verify.'
+    }
+  };
+  function resolveRtiDiagCoaching(code) {
+    const raw = typeof code === 'string' ? code.trim().toLowerCase() : '';
+    if (!raw) return null;
+    const lib = window.AlloPacketMathInstruction;
+    if (lib && typeof lib.resolveDiagCoaching === 'function') {
+      const direct = lib.resolveDiagCoaching(raw);
+      if (direct) return direct;
+    }
+    const canonical = (lib && lib.DIAG_ALIASES && Object.prototype.hasOwnProperty.call(lib.DIAG_ALIASES, raw))
+      ? lib.DIAG_ALIASES[raw]
+      : (Object.prototype.hasOwnProperty.call(RTI_DIAG_ALIASES, raw) ? RTI_DIAG_ALIASES[raw] : raw);
+    if (lib && typeof lib.resolveDiagCoaching === 'function') {
+      const resolved = lib.resolveDiagCoaching(canonical);
+      if (resolved) return resolved;
+    }
+    if (lib && typeof lib.getDiagCoaching === 'function') {
+      const hit = lib.getDiagCoaching(canonical) || lib.getDiagCoaching(raw);
+      if (hit) return hit;
+    }
+    return Object.prototype.hasOwnProperty.call(RTI_DIAG_COACHING_FALLBACK, canonical)
+      ? Object.assign({}, RTI_DIAG_COACHING_FALLBACK[canonical])
+      : null;
+  }
+  let rtiDocxLoadPromise = null;
+  function loadRtiLocalScript(file, marker, isReady) {
+    if (isReady()) return Promise.resolve(true);
+    return new Promise(resolve => {
+      const existing = document.querySelector('script[' + marker + '="1"]');
+      if (existing) {
+        if (isReady()) { resolve(true); return; }
+        existing.addEventListener('load', () => resolve(isReady()), { once: true });
+        existing.addEventListener('error', () => resolve(false), { once: true });
+        return;
+      }
+      const s = document.createElement('script');
+      s.src = file;
+      s.setAttribute(marker, '1');
+      s.addEventListener('load', () => resolve(isReady()), { once: true });
+      s.addEventListener('error', () => resolve(false), { once: true });
+      (document.head || document.documentElement).appendChild(s);
+    });
+  }
+  function ensureRtiDocxTools() {
+    if (window.AlloPacketDocx && typeof window.AlloPacketDocx.buildGeneralHandoutDocx === 'function' && window.AlloPacketZip) {
+      return Promise.resolve(window.AlloPacketDocx);
+    }
+    if (rtiDocxLoadPromise) return rtiDocxLoadPromise;
+    rtiDocxLoadPromise = loadRtiLocalScript('packets_zip.js', 'data-rti-zip', () => !!(window.AlloPacketZip && typeof window.AlloPacketZip.create === 'function'))
+      .then(zipOk => {
+        if (!zipOk) return null;
+        return loadRtiLocalScript('packets_docx.js', 'data-rti-docx', () => !!(window.AlloPacketDocx && typeof window.AlloPacketDocx.buildGeneralHandoutDocx === 'function' && typeof window.AlloPacketDocx.downloadDocx === 'function'))
+          .then(docxOk => (docxOk ? window.AlloPacketDocx : null));
+      });
+    return rtiDocxLoadPromise;
+  }
+
   function drawProgress() {
     const id = val('student'), area = $('progress'), spec = F.specs[db.config.measure];
     if (db && db.config && db.config.measure) syncDiLinksForMeasure(db.config.measure);
@@ -2558,6 +2926,101 @@
       return;
     }
     const checked = T.audit(db), phases = T.progress(db, id, checked), phasesChrono = phases.slice();
+    const isMathStudy = ['math', 'arithmetic', 'missing', 'quantity'].includes(db.config.measure);
+    if (isMathStudy && typeof T.buildTwoWeekMathRtiPlanModel === 'function') {
+      const planBar = el('div', null, 'rti-actions');
+      const planBtn = el('button', 'Download 2-Week Math RTI Plan (.docx)', 'btn btn-small');
+      planBtn.type = 'button';
+      planBtn.id = 'rti-download-math-plan';
+      planBtn.setAttribute('data-rti-math-plan', '1');
+      planBtn.addEventListener('click', guard(async () => {
+        planBtn.disabled = true;
+        try {
+          notify('Preparing editable 2-Week Math RTI Plan (.docx)...');
+          const docxLib = await ensureRtiDocxTools();
+          if (!docxLib || typeof docxLib.buildGeneralHandoutDocx !== 'function' || !window.AlloPacketZip) {
+            throw new Error('Could not load the Word document builder on this page. Reload and try again.');
+          }
+          const model = T.buildTwoWeekMathRtiPlanModel(db, id, checked, {
+            today: today(),
+            mathInstruction: window.AlloPacketMathInstruction,
+          });
+          const fname = 'RTI-2-week-math-plan-' + (cleanRtiStudentCode(id) || 'student') + '-' + today() + '.docx';
+          const built = docxLib.buildGeneralHandoutDocx(model, {
+            zip: window.AlloPacketZip,
+            filename: fname,
+            mathTypography: true,
+            hideHeaderFields: true,
+            answerKeyOn: false,
+          });
+          if (built && docxLib.downloadDocx(built)) {
+            notify('Downloaded editable 2-Week Math RTI Plan (.docx) for ' + id + '.');
+          } else {
+            throw new Error('Could not save the 2-Week Math RTI Plan in this browser.');
+          }
+        } finally {
+          planBtn.disabled = false;
+        }
+      }));
+      planBar.append(planBtn);
+      area.append(planBar);
+    }
+    if (typeof T.mathDiagnostics === 'function') {
+      const studentDiag = T.mathDiagnostics(db, id, checked);
+      const cohortDiag = !studentDiag.patterns.length ? T.mathDiagnostics(db, null, checked) : null;
+      const shownDiag = studentDiag.patterns.length ? studentDiag : (cohortDiag && cohortDiag.patterns.length ? cohortDiag : null);
+      if (shownDiag && shownDiag.patterns.length) {
+        const headingText = studentDiag.patterns.length
+          ? 'Error-pattern cues for ' + id + ' (' + shownDiag.sessionsWithDiag + (shownDiag.sessionsWithDiag === 1 ? ' check' : ' checks') + ')'
+          : 'Group error-pattern cues across returned checks (' + shownDiag.sessionsWithDiag + (shownDiag.sessionsWithDiag === 1 ? ' check' : ' checks') + ')';
+        const whoEnc = cleanRtiStudentCode(id);
+        const rows = shownDiag.patterns.slice(0, 6).map(p => {
+          const actions = el('div', null, 'rti-actions');
+          const stLink = document.createElement('a');
+          stLink.className = 'btn btn-small';
+          stLink.target = '_blank';
+          stLink.rel = 'noopener';
+          stLink.href = p.studioHref;
+          stLink.textContent = p.studioLabel;
+          const msLink = document.createElement('a');
+          msLink.className = 'btn btn-small';
+          msLink.target = '_blank';
+          msLink.rel = 'noopener';
+          msLink.href = 'packets-math-studio.html#from=rti&skill=' + encodeURIComponent(p.studioSkill) + (whoEnc ? ('&learners=' + encodeURIComponent(whoEnc)) : '');
+          msLink.textContent = 'Math Studio (' + p.studioSkill + ')';
+          actions.append(stLink, msLink);
+          const coaching = resolveRtiDiagCoaching(p.code);
+          let cueCell = p.cue;
+          if (coaching) {
+            const cellWrap = el('div', null, 'rti-cra-cell');
+            cellWrap.append(el('p', p.cue));
+            const craCard = el('div', null, 'rti-cra-note cra-coaching-card');
+            craCard.setAttribute('data-rti-cra-code', coaching.code);
+            const steps = [
+              ['Concrete', coaching.concrete],
+              ['Representational', coaching.representational],
+              ['Abstract', coaching.abstract]
+            ];
+            for (const [stepName, stepText] of steps) {
+              if (!stepText) continue;
+              const line = el('p');
+              line.append(el('strong', stepName + ': '), document.createTextNode(stepText));
+              craCard.append(line);
+            }
+            cellWrap.append(craCard);
+            cueCell = cellWrap;
+          }
+          return [p.label, String(p.count), cueCell, actions];
+        });
+        area.append(table(headingText, ['Pattern', 'Count', 'Teaching cue', 'Targeted studio'], rows));
+        const topSkill = shownDiag.patterns[0].studioSkill;
+        const skillSel = $('rti-math-studio-skill'), studioBtn = $('rti-math-studio-open');
+        if (topSkill && skillSel && studioBtn && Array.from(skillSel.options).some(o => o.value === topSkill)) {
+          skillSel.value = topSkill;
+          studioBtn.href = 'packets-math-studio.html#from=rti&skill=' + encodeURIComponent(topSkill) + (whoEnc ? ('&learners=' + encodeURIComponent(whoEnc)) : '');
+        }
+      }
+    }
     $('next-probe').disabled = !!phases.at(-1)?.closed;
     if ($('follow-up').parentElement.open) drawFollowUp(checked);
     const first = phases[0]?.plan.date || '9999-12-31';
@@ -2573,9 +3036,30 @@
         metrics([['Probes', g.n], ['Weeks observed', fmt(g.span)], ['Observed / week', fmt(g.fit?.slope)], ['Goal / week', fmt(g.weekly)]]));
       if (g.n) {
         const pts = g.points.map(r => [(S.day(r.date) - start) / 7, r.score]);
-        area.append(el('p', 'Solid line and dots show observed scores. Dashed line shows the goal. ' +
+        let decisionBadge = null;
+        if (pts.length >= 4 && Number.isFinite(g.weekly)) {
+          const last4 = pts.slice(-4);
+          const allBelow = last4.every(([wk, sc]) => {
+            const aim = p.baseline + wk * g.weekly;
+            return spec.lower ? (sc > aim) : (sc < aim);
+          });
+          const allAtOrAbove = last4.every(([wk, sc]) => {
+            const aim = p.baseline + wk * g.weekly;
+            return spec.lower ? (sc <= aim) : (sc >= aim);
+          });
+          const ruleText = allBelow
+            ? '4-Point Aimline Rule: Last 4 consecutive scores are below the goal aimline \u2014 review or intensify instructional support.'
+            : (allAtOrAbove
+              ? '4-Point Aimline Rule: Last 4 consecutive scores are at or above the goal aimline \u2014 consider raising the goal or fading support.'
+              : '4-Point Aimline Rule: Recent scores cross the goal aimline \u2014 continue current plan and monitor.');
+          decisionBadge = el('p', ruleText, 'note');
+          decisionBadge.setAttribute('data-rti-four-point-rule', allBelow ? 'below' : (allAtOrAbove ? 'above' : 'mixed'));
+        }
+        area.append(el('p', 'Solid line and dots show observed scores. Dashed line shows the goal aimline.' +
+          (g.fit ? ' Dotted line shows the OLS observed trend.' : '') + ' ' +
           (spec.lower ? 'Lower times indicate stronger performance.' : 'Higher scores indicate stronger performance.')),
-          chart('Observed scores and goal for ' + id + '. Exact scores follow.', pts, 'Weeks since plan began', [(S.day(p.target) - start) / 7, p.baseline, p.goal]),
+          chart('Observed scores, goal aimline' + (g.fit ? ', and OLS trend' : '') + ' for ' + id + '. Exact scores follow.', pts, 'Weeks since plan began', [(S.day(p.target) - start) / 7, p.baseline, p.goal], g.fit),
+          ...(decisionBadge ? [decisionBadge] : []),
           table('Monitoring observations', ['Date', 'Form', spec.unit, 'Goal on date'],
             g.points.map((r, i) => [r.date, r.letter, r.score, r.date > p.target ? 'Past target' : fmt(p.baseline + pts[i][0] * g.weekly)])));
       }
@@ -2646,6 +3130,21 @@
     if (result.added) { changed(); drawProgress(); }
     notify(result.added + ' daily logs added · ' + result.copies + ' duplicates skipped. Check the totals and save the study.');
   }));
+  if ($('visit-import-pathway')) {
+    on('visit-import-pathway', () => choose('.json', async files => {
+      const texts = [];
+      for (const file of files) texts.push(await file.text());
+      const res = T.importPathwayVisits(db, texts);
+      if (res.added) { changed(); drawProgress(); }
+      const details = [];
+      if (res.skippedUnmatched) details.push(res.skippedUnmatched + ' unmatched code(s)');
+      if (res.skippedNoPlan) details.push(res.skippedNoPlan + ' without active plan on date');
+      if (res.skippedOutOfYear) details.push(res.skippedOutOfYear + ' outside school year');
+      if (res.skippedExisting) details.push(res.skippedExisting + ' date(s) already logged');
+      notify(res.added + ' Pathway practice log(s) added to Implementation Log (local norms unchanged).' +
+        (details.length ? (' Skipped: ' + details.join(', ') + '.') : ''));
+    }, true));
+  }
   on('log-review', () => {
     record('reviews', { date: val('review-date'), action: val('decision'), next: val('next-date'), note: val('review-note') });
     $('review-note').value = '';
@@ -2913,9 +3412,56 @@
     notify('Saved unmatched codes and reasons only. Keep the file in restricted storage.');
   });
   on('print-evidence', () => print(heading('Evidence review'), $('research')));
+  let workspaceHandoff = null;
+  async function consumeWorkspaceHandoff() {
+    if (!window.location || window.location.hash !== '#class-roster') return null;
+    try { window.history.replaceState(null, '', window.location.pathname + (window.location.search || '')); } catch (_) {}
+    let raw = '';
+    try {
+      const file = window.AlloPacketHandoff && await window.AlloPacketHandoff.take();
+      if (file && file.bytes) raw = decodeHandoffBytes(file.bytes);
+    } catch (_) { /* An expired or blocked transfer leaves the study unchanged. */ }
+    if (!raw) return null;
+    let payload = null;
+    try { payload = parseJsonStrict(raw); } catch (_) { return null; }
+    if (!payload || payload.kind !== 'alloflow-educator-handoff/1') return null;
+    const snap = payload.snapshot && typeof payload.snapshot === 'object' ? payload.snapshot : null;
+    const dashboards = snap && snap.classDashboards && typeof snap.classDashboards === 'object' ? snap.classDashboards : null;
+    const cid = payload.classId || (snap && snap.activeClassId) || (dashboards ? Object.keys(dashboards)[0] : '');
+    const cls = dashboards && cid ? dashboards[cid] : null;
+    const students = (cls && Array.isArray(cls.students)) ? cls.students : [];
+    const codes = students.map(s => String((s && s.code) || '').trim()).filter(Boolean).slice(0, 500);
+    const className = String(payload.className || (cls && ((cls.classInfo && cls.classInfo.name) || cls.name)) || 'Console Class').trim().slice(0, 60);
+    workspaceHandoff = {
+      from: String(payload.from || 'console'),
+      className,
+      domain: String((cls && cls.domain) || (snap && snap.domain) || 'reading'),
+      codes,
+      receivedAt: String(payload.createdAt || today()),
+    };
+    const safeStudy = className.toUpperCase().replace(/[^A-Z0-9_-]+/g, '').slice(0, 18) || 'CLASSRTI';
+    if ($('study') && !$('study').value.trim()) $('study').value = safeStudy;
+    const siteTag = safeStudy.slice(0, 12) || 'CLASS';
+    setRoleTab('setup');
+    const rosterHost = $('roster-result');
+    if (rosterHost && codes.length) {
+      rosterHost.replaceChildren();
+      rosterHost.append(el('span', 'Codes from Class progress · ' + className + ' (' + codes.length + ' student code' + (codes.length === 1 ? '' : 's') + '). '));
+      const dlBtn = el('button', 'Download handed-off roster CSV (code,site)', 'btn btn-small');
+      dlBtn.type = 'button';
+      dlBtn.id = 'rti-download-handoff-roster';
+      dlBtn.addEventListener('click', () => {
+        const lines = ['code,site', ...codes.map(c => csvCell(c) + ',' + csvCell(siteTag))];
+        download(lines.join('\r\n') + '\r\n', 'RTI-console-handoff-roster-' + safeStudy + '.csv', 'text/csv;charset=utf-8');
+      });
+      rosterHost.append(dlBtn);
+    }
+    notify('Received ' + className + ' (' + codes.length + ' code' + (codes.length === 1 ? '' : 's') + ') from Class progress. Press Start study, then load the handed-off roster CSV.');
+    return workspaceHandoff;
+  }
   function applyRoleHash(rawHash) {
     const hash = String(rawHash != null ? rawHash : (window.location && window.location.hash) || '').trim().toLowerCase();
-    if (!hash || hash === '#' || /^#handoff=/.test(hash)) return null;
+    if (!hash || hash === '#' || /^#handoff=/.test(hash) || hash === '#class-roster') return null;
     const token = hash.replace(/^#/, '').split('&')[0].replace(/^(?:tab|section|role)=/, '');
     if (token === 'plaafp' || token === 'intervention' || token === 'interventions' || token === 'iep' || token === 'support') {
       setRoleTab('interventions', { stepId: 'support' });
@@ -2973,6 +3519,8 @@
   });
   window.AlloPacketRtiTools = {
     syncDiLinksForMeasure,
+    consumeWorkspaceHandoff,
+    getWorkspaceHandoff: () => workspaceHandoff,
     buildWeekPlannerHrefForRti,
     mathPathwayStepForMeasure,
     buildRtiPlaafpDraft,
@@ -2988,9 +3536,11 @@
   };
   window.addEventListener('hashchange', () => {
     consumeResultsHandoff();
+    consumeWorkspaceHandoff();
     applyRoleHash();
   });
   load(null, 'support');
   consumeResultsHandoff();
+  consumeWorkspaceHandoff();
   applyRoleHash();
 })();

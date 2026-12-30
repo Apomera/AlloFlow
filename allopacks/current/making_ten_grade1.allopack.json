@@ -69,7 +69,13 @@
         "url": "https://illustrativemathematics.org/k-5/",
         "use": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
       }
-    ]
+    ],
+    "workflowRevision": {
+      "coreResourceIds": [
+        "mn-directions",
+        "mnx-visual-1"
+      ]
+    }
   },
   "sourceTopic": "Making Ten as an Addition Strategy",
   "history": [
@@ -79,11 +85,17 @@
       "title": "Find the Ten",
       "timestamp": "2026-09-06T00:50:00.000Z",
       "data": {
-        "body": "**Due:** (your teacher will tell you)\n\nMaking a ten can help you add. Use counters, pictures or fingers if they work for you. Take the time you need.\n\n1. Read **Ten Is a Friendly Number** with a grown-up or a partner.\n2. Learn the words in **Number Words**, then win the **Matching** game and the **Memory** game.\n3. Look at the **Ways to Make Ten** chart.\n4. Sort the cards in **Makes Ten or Not?**\n5. Try **Make-Ten Problems** with counters.\n6. Take **Number Check** — say, point to or show each answer first.\n7. Lock it in with **Remember the Partners**.\n8. Read **Number Questions Kids Ask**.\n9. Finish with **Investigation: The Ten Frame Hunt**.\n\nYour job this week: find ten of something at home and show two ways to split it. 🔟\n\nPicture panels: Find and split ten; Fill the empty spaces; Make a ten first; Another way to make ten. Pictures have no printed labels. Count each object once. Captions explain how to read before-and-after pictures. Use counters, drawings, spoken answers or supported pointing. Educator review is pending.",
+        "body": "## Find two parts of ten\n\nI can split ten into two groups. Two rows of five buttons make ten. That is one way to split them.\n\n**Your turn**\n\nUse the buttons in the picture or draw ten dots. Pick six for one group. Point to the ones left over or tell how many are left.\n\n**Check your thinking**\n\nCount both groups together. Did you use each button once? Show the two numbers that make ten.\n\nYou can use paper or share your idea in your own way. You can stop here.\n\n## More practice\n\n**Due:** (your teacher will tell you)\n\nMaking a ten can help you add. Use counters, pictures or fingers if they work for you. Take the time you need.\n\n1. Read **Ten Is a Friendly Number** on your own, with a partner or with read-aloud.\n2. Learn the words in **Number Words**. For extra practice, try **Matching** or **Memory**. On paper, sketch or explain one term in your own words.\n3. Look at the **Ways to Make Ten** chart.\n4. Sort the cards in **Makes Ten or Not?**\n5. Try **Make-Ten Problems** with counters.\n6. Take **Number Check** — say, point to or show each answer first.\n7. Review with **Remember the Partners**.\n8. Read **Number Questions Kids Ask**.\n9. Finish with **Investigation: The Ten Frame Hunt**.\n\nUse ten objects in class or at home, or draw ten marks. Show two ways to split the ten.\n\nPicture panels: Find and split ten; Fill the empty spaces; Make a ten first; Another way to make ten. Pictures have no printed labels. Count each object once. Captions explain how to read before-and-after pictures. Use counters, drawings, spoken answers or supported pointing. Educator review is pending.",
         "objectives": [
           {
+            "id": "mn-goal-show-learning",
+            "kind": "manual",
+            "label": "I split ten into two groups and checked the total",
+            "resourceRef": "mnx-visual-1"
+          },
+          {
             "id": "mn-goal-matching",
-            "label": "Win the Matching game",
+            "label": "Try every pair in Matching",
             "kind": "game",
             "gameType": "matching",
             "resourceRef": "mn-glossary"
@@ -96,14 +108,8 @@
             "resourceRef": "mn-glossary"
           },
           {
-            "id": "mn-goal-xp",
-            "label": "Earn 15 XP",
-            "kind": "xp",
-            "amount": 15
-          },
-          {
             "id": "mn-goal-find",
-            "label": "I found ten things at home and split them two ways",
+            "label": "I showed two ways to split ten things",
             "kind": "manual"
           }
         ],
@@ -1016,7 +1022,7 @@
         "questions": [
           {
             "type": "mcq",
-            "question": "Which two numbers are partners that make ten?",
+            "question": "Which pair makes ten?",
             "options": [
               "6 and 3",
               "7 and 3",
@@ -1025,24 +1031,46 @@
             ],
             "correctAnswer": "7 and 3",
             "conceptLabel": "partners make ten",
-            "studyKey": "question-188424c379"
-          },
-          {
-            "type": "mcq",
-            "question": "For 8 + 5, how much does the 8 need to make ten?",
-            "options": [
-              "It needs 1 more",
-              "It needs 3 more",
-              "It needs 2 more",
-              "It needs 5 more"
+            "studyKey": "question-188424c379",
+            "optionFeedback": [
+              "Count up three steps from six. Did you reach ten?",
+              "Seven dots leave three spaces in a ten-frame.",
+              "Start with eight dots. Can four more fit in the ten-frame?",
+              "Fill one row of five and four more spots. Is the frame full?"
             ],
-            "correctAnswer": "It needs 2 more",
-            "conceptLabel": "ask what it needs",
-            "studyKey": "question-3141b35b2c"
+            "transferPrompt": "Imagine ten buttons. Hide four. How many can you still see? Show the two groups together.",
+            "transferCriteria": [
+              "I made a hidden group and a visible group.",
+              "I checked that they make ten."
+            ]
           },
           {
             "type": "mcq",
-            "question": "You break 5 into 2 and 3, and give the 2 away. What is left?",
+            "question": "For 8 + 5, how many does 8 need to make ten?",
+            "options": [
+              "1",
+              "3",
+              "2",
+              "5"
+            ],
+            "correctAnswer": "2",
+            "conceptLabel": "ask what it needs",
+            "studyKey": "question-3141b35b2c",
+            "optionFeedback": [
+              "One more than eight is nine. Is the ten-frame full yet?",
+              "Count the empty spots after eight. Would that many fit?",
+              "Eight needs two. Split the five into two and three.",
+              "You have five to use. Move only enough to fill the frame."
+            ],
+            "transferPrompt": "Try 7 + 5. How many move to the seven? Show how many are left outside the ten.",
+            "transferCriteria": [
+              "I filled the ten without moving too many.",
+              "I kept track of the part left over."
+            ]
+          },
+          {
+            "type": "mcq",
+            "question": "Split 5 into 2 and 3. Move the 2 away. How many stay?",
             "options": [
               "3",
               "2",
@@ -1051,7 +1079,18 @@
             ],
             "correctAnswer": "3",
             "conceptLabel": "break and give",
-            "studyKey": "question-56f5f4dd9f"
+            "studyKey": "question-56f5f4dd9f",
+            "optionFeedback": [
+              "Three stay. Put the two back to check that there were five.",
+              "That is the part you moved. Count the other group.",
+              "Five was the starting group. Some moved away.",
+              "Did you add new objects or move some of the ones you had?"
+            ],
+            "transferPrompt": "Start with six dots. Circle two to move. How many stay outside the circle? Show both parts.",
+            "transferCriteria": [
+              "I showed the two dots that moved.",
+              "I checked that the two parts still make six."
+            ]
           },
           {
             "type": "mcq",
@@ -1063,20 +1102,42 @@
               "13"
             ],
             "correctAnswer": "13",
-            "conceptLabel": "ask what it needs"
+            "conceptLabel": "ask what it needs",
+            "optionFeedback": [
+              "After you move one to nine, count all the dots left from four.",
+              "Did you add the whole four after using one of its dots already?",
+              "One dot fills the ten. Is there only one more dot left from four?",
+              "Move one to the nine. Ten and the three left over make thirteen."
+            ],
+            "transferPrompt": "Try 9 + 6. Make ten, then show how the leftover dots help you find the sum.",
+            "transferCriteria": [
+              "I used one dot from six to make ten.",
+              "I added only the dots that were left."
+            ]
           },
           {
             "type": "mcq",
-            "question": "When you move some over to make a ten, what happens to the answer?",
+            "question": "You move dots between two groups to make ten. What happens to the total?",
             "options": [
-              "It stays the same",
-              "It gets bigger",
-              "It gets smaller",
-              "It goes to ten"
+              "It stays the same.",
+              "It gets bigger.",
+              "It gets smaller.",
+              "It always becomes ten."
             ],
-            "correctAnswer": "It stays the same",
+            "correctAnswer": "It stays the same.",
             "conceptLabel": "the sum does not change",
-            "studyKey": "question-53588fef7f"
+            "studyKey": "question-53588fef7f",
+            "optionFeedback": [
+              "You moved dots without adding or losing any. The total stays the same.",
+              "One group grew. What happened to the other group?",
+              "One group shrank. Did any dots leave the two groups?",
+              "One group now has ten. Are there still dots in the other group?"
+            ],
+            "transferPrompt": "Show 8 + 4. Move dots until one group has ten. Compare the total before and after.",
+            "transferCriteria": [
+              "I moved dots without adding or losing any.",
+              "I checked both totals."
+            ]
           },
           {
             "type": "shortAnswer",

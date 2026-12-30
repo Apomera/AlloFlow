@@ -77,7 +77,9 @@ const savedFile = async () => JSON.parse(await downloads.at(-1).blob.text());
 beforeAll(() => {
   anti = readFileSync(resolve(process.cwd(), 'AlloFlowANTI.txt'), 'utf8');
   hostSource = slice('const _alloAwaitModules = (mods', '\n  const generateBilingualText') + '\n'
-    + slice('const executeSaveFile = async (interactionOptions)', '\n  const _studentSavePrivateFilenameTokens')
+    // Use the regular dialog path through the live-class save wrapper.
+    + 'const showSaveModal = true, studentClassSwitchRef = { current: { save: null } };\n'
+    + slice('const executeSaveFile = async ', '\n  const _studentSavePrivateFilenameTokens')
     + '\nreturn executeSaveFile;';
   // The host's own translator, run with no language pack and no registered strings: a key
   // resolves to its fallback argument, or to undefined so the caller's `|| 'English'` applies.
@@ -441,6 +443,62 @@ describe('project state that changes while the save waits', () => {
     const { result } = upgrade(history);
     expect(result).not.toBe(history);
     expect(result[0]._artifactInstanceId).not.toBe(result[1]._artifactInstanceId);
+  });
+
+  // A first learner download can be the event that loads FirestoreSync.
+  // Run the component's context update while the real handler awaits it.
+  function renderStudentSave(deps, ref, hydration = null, over = {}) {
+    const scope = {
+      projectSaveContextRef: ref, _alloPhaseKHelpersDeps: () => deps,
+      bootHistoryHydrationRef: { current: hydration }, projectSaveBusyRef: { current: !!hydration },
+      showSaveModal: true, saveEncryptPassword: '', saveEncryptPasswordConfirm: '', teacherSaveScope: 'full',
+      inputText: '', generatedContent: deps.history.at(-1), isTeacherMode: false, isIndependentMode: false,
+      activeSessionCode: 'TEST1', activeSessionAppId: 'class', ...deps, ...over,
+    };
+    const update = slice('  const projectSaveContext = [showSaveModal,', '  useEffect(() => () => { ++projectSaveRequestRef.current;');
+    new Function(...Object.keys(scope), update)(...Object.values(scope));
+  }
+
+  it('saves the current live answer on the first click as an unmarked reading is hydrated', async () => {
+    const activity = { id: 'frame', type: 'sentence-frames', title: 'Sentence', data: { text: 'A tree uses [word].' }, _artifactInstanceId: 'artifact-frame001' };
+    const history = [{ id: 'text', type: 'simplified', data: 'A tree uses light.', _artifactInstanceId: 'artifact-text0001' }, activity];
+    const responses = { frame: { 0: 'light' } };
+    const deps = saveDeps({ history, studentResponses: responses });
+    const ref = { current: null };
+    renderStudentSave(deps, ref);
+    const ensure = window.__alloEnsureLazyModule;
+    window.__alloEnsureLazyModule = async (name, loader, readyKey) => {
+      const value = await ensure(name, loader, readyKey);
+      if (name === 'FirestoreSync') {
+        const { result, hydration } = upgrade(history, window.hydrateHistory);
+        expect(result).not.toBe(history);
+        expect(result[0].dataEncoding).toBe('text/v1');
+        renderStudentSave({ ...deps, history: result }, ref, hydration);
+      }
+      return value;
+    };
+    const result = await hostSave(deps, ref);
+    expect(result).toMatchObject({ ok: true });
+    expect(downloads).toHaveLength(1);
+    const file = await savedFile();
+    expect(file.history.map(item => item.id)).toEqual(['text', 'frame']);
+    expect(file.responses).toEqual(responses);
+  });
+
+  it.each([
+    ['filename', { saveFileName: 'other-file' }],
+    ['learner', { studentNickname: 'Another' }],
+    ['class', { activeSessionCode: 'OTHER' }],
+    ['dialog', { showSaveModal: false }],
+    ['resource', { generatedContent: { id: 'other' } }],
+  ])('still cancels on a changed %s during the startup conversion', (label, edit) => {
+    const deps = saveDeps();
+    const ref = { current: null };
+    renderStudentSave(deps, ref);
+    const before = ref.current;
+    const hydrated = [...deps.history];
+    renderStudentSave({ ...deps, history: hydrated }, ref, { previous: deps.history, current: hydrated }, edit);
+    expect(ref.current).not.toBe(before);
   });
 
   it('a real change during the wait discards the stale save, says so, and the next press saves', async () => {

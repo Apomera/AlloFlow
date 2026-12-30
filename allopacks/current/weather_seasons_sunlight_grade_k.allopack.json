@@ -1,6 +1,12 @@
 {
   "allopack": {
     "spec": "0.1",
+    "workflowRevision": {
+      "coreResourceIds": [
+        "wss-directions",
+        "wss-visual-weather-seasons"
+      ]
+    },
     "title": "Weather, Seasons & Sunlight Warmth — Illustrated Edition",
     "author": "AlloFlow flagship; authored with AI-generated illustrations, educator review pending",
     "license": "CC-BY-4.0",
@@ -40,27 +46,20 @@
       "timestamp": "2026-12-07T03:46:00.000Z",
       "meta": "Kindergarten • Science guide • 4 auto-checking goals",
       "data": {
-        "body": "Goal: Observe daily weather and seasonal patterns, discover how sunlight warms the ground while shade cools it down, and design a shady shelter for a sunny playground!\n\n1. Read or listen to **Watching the Sky: Weather, Seasons & How Sunlight Warms the Earth!**\n2. Study **Weather & Sunlight Picture Glossary** and play the **Crossword** and **Word Scramble**.\n3. Explore **Daily Weather Conditions & The Four Seasons Cycle** and **Sunlight Warmth vs. Cool Shade & Dressing for the Forecast**.\n4. Keep **Weather Watcher Reference Chart** handy by the classroom window.\n5. Play **Sort It: Daily Sky Weather, Sunlight & Shade, or Seasons & Planning?**\n6. Try **Check Your Weather Scientist Skills!**\n7. Practice talking like a scientist with **Weather Observation Sentence Starters**, **Remember Weather Types, Seasons & Sun vs. Shade!**, and **Curious Kindergarten Questions About Weather & Sunlight!**\n8. Build a model canopy in **Design Challenge: Build a Cool Shade Shelter for Sunny Playtime!**\n\nYou may draw, build with paper and craft sticks, point to weather pictures, or record your voice.",
+        "body": "## What is the weather doing?\n\nI see a kite tugging at a string and a tree bending. Those clues tell me the wind is blowing.\n\n**Your turn**\n\nPick a weather picture that looks like today, or imagine a day you remember. Show, draw or say what the weather is like. Give one clue that helped you.\n\n**Check your thinking**\n\nShow your clue to someone. Could they guess the weather from that clue?\n\nYou can stop here. Use the picture or try the task on paper.\n\n## More practice\n\nGoal: Observe daily weather and seasonal patterns, discover how sunlight warms the ground while shade cools it down, and design a shady shelter for a sunny playground!\n\n1. Read or listen to **Watching the Sky: Weather, Seasons & How Sunlight Warms the Earth!**\n2. Explore **Weather & Sunlight Picture Glossary**. Look outside. Point to a weather picture, draw what you see or tell a partner about the sky. For extra practice, try **Crossword** or **Word Scramble** with a helper.\n3. Explore **Daily Weather Conditions & The Four Seasons Cycle** and **Sunlight Warmth vs. Cool Shade & Dressing for the Forecast**.\n4. Keep **Weather Watcher Reference Chart** handy by the classroom window.\n5. Play **Sort It: Daily Sky Weather, Sunlight & Shade, or Seasons & Planning?**\n6. Try **Check Your Weather Scientist Skills!**\n7. Practice talking like a scientist with **Weather Observation Sentence Starters**, **Remember Weather Types, Seasons & Sun vs. Shade!**, and **Curious Kindergarten Questions About Weather & Sunlight!**\n8. Build a model canopy in **Design Challenge: Build a Cool Shade Shelter for Sunny Playtime!**\n\nYou may draw, build with paper and craft sticks, point to weather pictures, or record your voice.",
         "objectives": [
           {
-            "id": "wss-goal-crossword",
-            "label": "Win the glossary Crossword",
-            "kind": "game",
-            "gameType": "crossword",
-            "resourceRef": "wss-glossary"
-          },
-          {
-            "id": "wss-goal-scramble",
-            "label": "Win the glossary Word Scramble",
-            "kind": "game",
-            "gameType": "wordScramble",
-            "resourceRef": "wss-glossary"
+            "id": "wss-goal-show",
+            "label": "I showed what the weather is like today",
+            "kind": "manual",
+            "resourceRef": "wss-visual-weather-seasons"
           },
           {
             "id": "wss-goal-sort",
-            "label": "Complete the Weather & Sunlight Concept Sort",
-            "kind": "visited",
-            "resourceRef": "wss-sort"
+            "label": "Sort all the weather and season cards",
+            "kind": "game",
+            "resourceRef": "wss-sort",
+            "gameType": "conceptSort"
           },
           {
             "id": "wss-goal-quiz",
@@ -937,80 +936,146 @@
         "questions": [
           {
             "type": "mcq",
-            "question": "On a bright summer afternoon, two cups of sand sit outside—Cup A sits in direct sunlight and Cup B sits under a shady tree. Which cup of sand feels WARMER?",
+            "question": "Two cups of sand start equally warm. One sits in summer sun and one in shade. What will likely happen?",
             "options": [
-              "Cup B under the shady tree feels much hotter in the sun",
-              "Both cups of sand freeze into solid ice on sunny days",
-              "Sunlight only warms high clouds and never warms sand",
-              "Cup A in direct sun feels warmer because sun warms sand"
+              "The shade cup is warmer.",
+              "Both cups freeze.",
+              "Both stay the same.",
+              "The sun cup is warmer."
             ],
-            "correctAnswer": "Cup A in direct sun feels warmer because sun warms sand",
+            "correctAnswer": "The sun cup is warmer.",
             "conceptLabel": "sunlight warms earth surfaces vs shade",
-            "studyKey": "question-90731aaeb9"
+            "studyKey": "question-90731aaeb9",
+            "optionFeedback": [
+              "A tree blocks some sunlight. Which cup gets more light from the sun?",
+              "Imagine a sunny summer day. What happens to an ice cube left in the sun?",
+              "One cup gets light all the time. The other is in a shadow. What can sunlight do to sand?",
+              "Sunlight warms sand. The cup in direct sun gets more light than the one in shade."
+            ],
+            "transferPrompt": "Think of two matching benches. One is in sun and one is in shade. Draw or tell which might be cooler and why.",
+            "transferCriteria": [
+              "I chose a bench.",
+              "I used a clue about sunlight."
+            ]
           },
           {
             "type": "mcq",
-            "question": "Why does a playground canopy or big umbrella help keep kids cool on a sunny day?",
+            "question": "How does a big umbrella keep a sunny play spot cooler?",
             "options": [
-              "It turns bright afternoon sunshine into falling winter snow",
-              "It blocks direct sunlight and creates a cool shady spot",
-              "It makes the warm sun shine twice as brightly underneath",
-              "It stops the four yearly seasons from changing outside"
+              "It makes rain.",
+              "It makes shade.",
+              "It makes more sunlight.",
+              "It makes wind."
             ],
-            "correctAnswer": "It blocks direct sunlight and creates a cool shady spot",
+            "correctAnswer": "It makes shade.",
             "conceptLabel": "shade structures reduce sunlight warming",
-            "studyKey": "question-99f81fe9bd"
+            "studyKey": "question-99f81fe9bd",
+            "optionFeedback": [
+              "An umbrella can stop raindrops from reaching you. How could it help on a dry day?",
+              "An umbrella blocks some sunlight. The shadow underneath is a shady place to play.",
+              "Look under the umbrella in your mind. Would that spot be brighter or darker?",
+              "The air can be still under the umbrella. What does the top of the umbrella block?"
+            ],
+            "transferPrompt": "A toy needs a shady spot. Show or describe how to make one with a piece of paper.",
+            "transferCriteria": [
+              "I showed where the paper goes.",
+              "I showed where the shadow falls."
+            ]
           },
           {
             "type": "mcq",
-            "question": "Which season comes right AFTER summer, bringing cooler breezes and colorful falling leaves?",
+            "question": "In a place with four seasons, which season comes just after summer?",
             "options": [
-              "Spring season",
-              "Winter season",
-              "Fall (Autumn)",
-              "Summer season"
+              "Spring",
+              "Winter",
+              "Fall",
+              "Summer"
             ],
-            "correctAnswer": "Fall (Autumn)",
+            "correctAnswer": "Fall",
             "conceptLabel": "repeating pattern of the four seasons",
-            "studyKey": "question-7e1ba4dd87"
+            "studyKey": "question-7e1ba4dd87",
+            "optionFeedback": [
+              "Spring comes as the weather warms up after winter. Think about when leaves start to change color.",
+              "Winter can bring snow. Which season fits between the warm summer and cold winter?",
+              "Fall is also called autumn. It follows summer. Many trees lose their leaves then.",
+              "Summer is where we start. Move one step ahead in the circle of seasons."
+            ],
+            "transferPrompt": "Start with winter. Say or draw the four seasons in order. What comes around again?",
+            "transferCriteria": [
+              "I showed four seasons.",
+              "I showed how they repeat."
+            ]
           },
           {
             "type": "mcq",
-            "question": "You look outside and see tree branches bending sideways and colorful kites soaring high. What weather are you observing?",
+            "question": "A kite pulls on its string. Branches bend and leaves blow past. What is the weather like?",
             "options": [
-              "Windy weather",
-              "Snowy weather",
-              "Calm sunshine",
-              "Indoor weather"
+              "Windy",
+              "Snowy",
+              "Calm",
+              "Foggy"
             ],
-            "correctAnswer": "Windy weather",
+            "correctAnswer": "Windy",
             "conceptLabel": "observing windy weather clues",
-            "studyKey": "question-91c95c2685"
+            "studyKey": "question-91c95c2685",
+            "optionFeedback": [
+              "Moving air pushes leaves and pulls the kite along. Those are clues that the wind is blowing.",
+              "Snowflakes would tell you about snow. What is making the leaves move sideways?",
+              "In calm air a kite may fall. What could keep the kite pulling on the string?",
+              "Fog can make it hard to see. Look for the clue about why the branches move."
+            ],
+            "transferPrompt": "Pretend to be a tree on a calm day. Then show or describe what changes on a windy day.",
+            "transferCriteria": [
+              "I showed a calm tree.",
+              "I showed what moving air does."
+            ]
           },
           {
             "type": "mcq",
-            "question": "Why do families and schools check a WEATHER FORECAST before going outside?",
+            "question": "Why check the weather forecast before a class trip?",
             "options": [
-              "So families can tell gray storm clouds to stop raining",
-              "Because forecasts show which classroom toy is heaviest",
-              "Because outdoor weather never changes all year around",
-              "So families dress right and stay safe if storms come"
+              "To stop the rain",
+              "To choose a story",
+              "To change the season",
+              "To pick our clothes"
             ],
-            "correctAnswer": "So families dress right and stay safe if storms come",
+            "correctAnswer": "To pick our clothes",
             "conceptLabel": "purpose of weather forecasting and safety",
-            "studyKey": "question-eddd66e200"
+            "studyKey": "question-eddd66e200",
+            "optionFeedback": [
+              "A forecast tells what may happen. Can telling someone about rain make it stop?",
+              "The cover of a book gives story clues. What clues about the day come from a forecast?",
+              "The seasons follow a pattern. What can you choose for a cold or warm day?",
+              "A forecast gives clues about the weather ahead. A cool, rainy day might call for a raincoat."
+            ],
+            "transferPrompt": "The forecast says it may be cold and snowy. Draw, name or point to something to wear and tell how it helps.",
+            "transferCriteria": [
+              "I chose something to wear.",
+              "I matched it to the weather."
+            ]
           },
           {
             "type": "mcq",
-            "question": "If your class marks a sunny sticker on Monday, Tuesday, Wednesday, and Thursday, what did you discover by recording weather over time?",
+            "question": "You put a sun sticker on Monday, Tuesday, Wednesday and Thursday. What do those stickers show?",
             "options": [
-              "That cold snow only ever falls on Friday mornings",
-              "A clear pattern of mostly sunny days this week",
-              "That rain clouds will never return again forever",
-              "That bright sunlight makes playground rocks freeze"
+              "It snowed four days.",
+              "It was sunny four days.",
+              "It will rain on Friday.",
+              "It will always be sunny."
             ],
-            "correctAnswer": "A clear pattern of mostly sunny days this week",
-            "conceptLabel": "noticing weather patterns over time"
+            "correctAnswer": "It was sunny four days.",
+            "conceptLabel": "noticing weather patterns over time",
+            "optionFeedback": [
+              "Count the stickers. Now check the picture on each one. What kind of day does a sun show?",
+              "Each sun marks one sunny day. Four suns in a row show a pattern in the days you watched.",
+              "Find Friday. Is there a sticker yet? Look at the days that already have marks.",
+              "The stickers tell about four days. Could the weather be different on the next day?"
+            ],
+            "transferPrompt": "Add a rain sticker for Friday. Draw or tell the new weather story for all five days.",
+            "transferCriteria": [
+              "I showed the days in order.",
+              "I showed what changed on Friday."
+            ]
           },
           {
             "type": "shortAnswer",

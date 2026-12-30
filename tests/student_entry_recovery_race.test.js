@@ -14,6 +14,7 @@ function make({ entry = true, delivered = true, canvas = false, saved = null } =
   let callback, cleanup;
   const env = {
     lzLoaded: true, isCanvas: canvas, isTeacherMode: true, isStorageDisabled: false, activeSessionCode: '', isHistoryLoaded: false,
+    liveStudentWorkspaceRef: { current: null },
     entry, receivedDeliveryResources: delivered ? packet : [], history: delivered ? packet : [], generatedContent: delivered ? packet[0] : null,
     _alloHasAnyStudentEntry: () => env.entry, _alloMbBridgeActive: () => false, _alloReadMailboxEntryParam: () => '',
     canvasRecoveryBootCheckedRef: { current: false }, studentEntryRecoveryProtectedRef: { current: false }, isStudentWorkLoaded: { current: true },

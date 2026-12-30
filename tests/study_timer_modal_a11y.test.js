@@ -37,7 +37,10 @@ describe('Study Timer modal accessibility', () => {
     expect(source).toContain('htmlFor="study-timer-task"');
     expect(source).toContain('id="study-timer-task"');
     expect(source).toContain('aria-pressed={studyDuration === min * 60 && !customTimerMinutes}');
-    expect(source).toContain("aria-label={isStudyTimerRunning ? t('timer.pause') : t('timer.start')}");
+    expect(source).toContain("const resumeLabel = timerTx('timer.resume', 'Resume')");
+    expect(source).toContain("const actionLabel = isStudyTimerRunning ? t('timer.pause') : paused ? resumeLabel : t('timer.start')");
+    expect(source).toContain('aria-label={actionLabel}');
+    expect(source).toMatch(/\{actionLabel\}\s*<\/button>/);
     expect(source).not.toContain("aria-label={t('common.pause')}");
   });
 

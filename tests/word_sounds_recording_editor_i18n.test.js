@@ -179,8 +179,8 @@ describe('keys, fallbacks and copies stay in step', () => {
   });
 
   it('the setup source still compiles', () => {
-    const { transformSync } = require(resolve(REPO, 'node_modules/@babel/core'));
-    expect(() => transformSync(setup, { plugins: [require.resolve(resolve(REPO, 'node_modules/@babel/plugin-transform-react-jsx'))], configFile: false, babelrc: false, compact: true })).not.toThrow();
+    const { transformSync } = require('@babel/core');
+    expect(() => transformSync(setup, { plugins: [require.resolve('@babel/plugin-transform-react-jsx')], configFile: false, babelrc: false, compact: true })).not.toThrow();
     expect(setup.includes("{tf('word_sounds.syllable_recordings_heading', 'Word-specific syllable recordings')}")).toBe(true);
   }, 30000); // compiling the ~475 KB setup source takes several seconds under load
 });

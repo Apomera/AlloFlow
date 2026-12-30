@@ -20,7 +20,7 @@ var _lazyIcon = function (name) {
     return I ? React.createElement(I, props) : null;
   };
 };
-// Icons across all 6 components (de-duplicated):
+// Icons across all 7 components (de-duplicated):
 var ArrowRight = _lazyIcon('ArrowRight');
 var ChevronLeft = _lazyIcon('ChevronLeft');
 var ChevronRight = _lazyIcon('ChevronRight');
@@ -3053,6 +3053,154 @@ function SourceResearchReviewPanel({ topic, includeWeb, includeDocuments, docume
     setOutcome(sourceText("input.research_cancelled", "Research cancelled."));
   } }, sourceText("input.review_cancel", "Cancel research")) : /* @__PURE__ */ React.createElement("button", { ref: generateControl, type: "button", "aria-label": sourceText("input.review_generate", "Generate from included passages"), className: "min-h-11 px-3 py-2 bg-indigo-600 text-white rounded disabled:opacity-50 max-w-full", disabled: disabled || !ready || !selected.length, onClick: () => run("write") }, sourceText("input.research_generate_short", "Generate")))));
 }
+function changeTextParts(before, after) {
+  const plain = (oldType, newType) => ({ full: [[{ text: before, type: oldType }], [{ text: after, type: newType }]] });
+  if (before === after) return plain("same", "same");
+  const diff = typeof window !== "undefined" && window.AlloModules?.PureHelpers?.diffWords;
+  if (!before || !after || typeof diff !== "function" || before.length + after.length > 12e4) return plain("del", "add");
+  let runs;
+  try {
+    runs = diff(before, after, {});
+  } catch (_) {
+    return plain("del", "add");
+  }
+  if (!Array.isArray(runs) || !runs.length || runs.length > 12e3 || runs.some((token) => !token || !["same", "del", "add"].includes(token.type) || typeof token.value !== "string" || !token.value)) return plain("del", "add");
+  const matches = [[], []];
+  const sides = [before, after].map((raw, side) => {
+    const tokens = runs.filter((token) => token.type !== (side ? "del" : "add"));
+    const parts = [];
+    let cursor = 0;
+    for (const token of tokens) {
+      const start = token.value ? raw.indexOf(token.value, cursor) : -1;
+      if (start < cursor || raw.slice(cursor, start).trim()) return null;
+      const end = start + token.value.length;
+      if (token.type === "same") matches[side].push({ start, end });
+      const last = parts[parts.length - 1];
+      if (last && last.type === token.type) last.text += raw.slice(cursor, end);
+      else {
+        if (start > cursor) parts.push({ type: "same", text: raw.slice(cursor, start) });
+        parts.push({ type: token.type, text: raw.slice(start, end) });
+      }
+      cursor = end;
+    }
+    if (raw.slice(cursor).trim()) return null;
+    if (cursor < raw.length) parts.push({ type: "same", text: raw.slice(cursor) });
+    return parts;
+  });
+  if (!sides.every(Boolean)) return plain("del", "add");
+  return { full: sides, excerpts: changeExcerpts([before, after], matches, sides) };
+}
+function changeExcerpts(texts, matches, sides) {
+  const [old, next] = matches;
+  if (Math.max(...texts.map((text) => text.length)) < 320 || !old.length) return null;
+  const cuts = [];
+  for (let first = 0; first < old.length; ) {
+    let last = first;
+    while (last + 1 < old.length && texts[0].slice(old[last].end, old[last + 1].start) === texts[1].slice(next[last].end, next[last + 1].start)) last++;
+    const prefix = !first && texts[0].slice(0, old[first].start) === texts[1].slice(0, next[first].start);
+    const suffix = last === old.length - 1 && texts[0].slice(old[last].end) === texts[1].slice(next[last].end);
+    const left = prefix ? first : first + 9;
+    const right = suffix ? last : last - 9;
+    if (right > left && old[right].end - old[left].start >= 100) {
+      cuts.push(matches.map((words, side) => [
+        prefix ? 0 : words[left].start,
+        suffix ? texts[side].length : words[right].end
+      ]));
+    }
+    first = last + 1;
+  }
+  if (!cuts.length) return null;
+  const position = [0, 0], offset = [0, 0], pairs = [];
+  let start = [0, 0];
+  for (let i = 0; i <= cuts.length; i++) {
+    const end = texts.map((text, side) => i < cuts.length ? cuts[i][side][0] : text.length);
+    if (end.some((value, side) => value > start[side])) {
+      pairs.push(sides.map((tokens, side) => {
+        const excerpt = [];
+        if (start[side]) excerpt.push({ type: "same", text: "\u2026" });
+        while (position[side] < tokens.length && offset[side] < end[side]) {
+          const token = tokens[position[side]], from = offset[side], to = from + token.text.length;
+          if (to > start[side]) excerpt.push({
+            type: token.type,
+            text: token.text.slice(Math.max(0, start[side] - from), end[side] - from)
+          });
+          if (to > end[side]) break;
+          offset[side] = to;
+          position[side]++;
+        }
+        if (end[side] < texts[side].length) excerpt.push({ type: "same", text: "\u2026" });
+        return excerpt;
+      }));
+    }
+    if (i < cuts.length) start = cuts[i].map((cut) => cut[1]);
+  }
+  return pairs.length ? pairs : null;
+}
+function TextChangeRow({ row, beforeLabel, afterLabel, empty, spacing, t }) {
+  const before = String(row.before ?? "");
+  const after = String(row.after ?? "");
+  const { full, excerpts } = React.useMemo(() => changeTextParts(before, after), [before, after]);
+  const [expanded, setExpanded] = React.useState(false);
+  const pairs = excerpts && !expanded ? excerpts : [full];
+  const canJump = before.length >= 320 && after.length > 0 && (!excerpts || expanded);
+  const jump = (event) => {
+    const button = event.currentTarget;
+    const target = button.closest("[data-change-pair]")?.querySelector('[data-change-side="' + button.dataset.changeJump + '"]');
+    if (target) {
+      target.focus({ preventScroll: true });
+      target.scrollIntoView?.({ block: "start", inline: "nearest" });
+    }
+  };
+  const spaceOnly = before !== after && before.trim().replace(/\s+/g, " ") === after.trim().replace(/\s+/g, " ");
+  return /* @__PURE__ */ React.createElement("div", { "data-text-change-row": row.id, className: "min-w-0 space-y-1" }, row.label && /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold" }, row.label), spaceOnly && /* @__PURE__ */ React.createElement("div", { className: "text-xs" }, spacing), excerpts && /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-1" }, !expanded && /* @__PURE__ */ React.createElement("span", { className: "text-xs" }, _mpCopy(t, "change_review.excerpts", "Unchanged text shortened")), /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      type: "button",
+      "data-change-expand": "",
+      "aria-expanded": expanded,
+      className: "min-h-[44px] rounded-lg px-2 text-sm font-bold underline",
+      onClick: () => setExpanded((value) => !value)
+    },
+    expanded ? _mpCopy(t, "change_review.show_edits", "Show excerpts") : _mpCopy(t, "change_review.show_full", "Show full text")
+  )), canJump && /* @__PURE__ */ React.createElement("style", null, "@container allo-changes (min-width: 30.5rem) { [data-change-jump] { display: none !important; } }"), pairs.map((parts, pair) => /* @__PURE__ */ React.createElement("div", { key: pair, "data-change-pair": "", style: { container: canJump ? "allo-changes / inline-size" : void 0, display: "grid", gap: ".5rem", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,15rem),1fr))" } }, parts.map((tokens, side) => /* @__PURE__ */ React.createElement(
+    "div",
+    {
+      key: side,
+      "data-change-side": side ? "after" : "before",
+      tabIndex: canJump ? -1 : void 0,
+      style: canJump ? { scrollMarginBlockStart: "1rem" } : void 0,
+      className: "min-w-0 rounded-lg border border-slate-300 p-2"
+    },
+    /* @__PURE__ */ React.createElement("div", { className: "mb-1 flex flex-wrap items-center gap-1 text-xs font-bold" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, side ? "+" : "\u2212"), side ? afterLabel : beforeLabel, canJump && /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        "data-change-jump": side ? "before" : "after",
+        onClick: jump,
+        className: "min-h-[44px] rounded-lg px-2 text-sm underline",
+        style: { marginInlineStart: "auto" }
+      },
+      side ? _mpCopy(t, "change_review.jump_before", "See original text") : _mpCopy(t, "change_review.jump_after", "See proposed text")
+    )),
+    /* @__PURE__ */ React.createElement("div", { dir: "auto", "data-change-text": "", className: "text-sm font-normal leading-relaxed", style: { whiteSpace: "pre-wrap", overflowWrap: "anywhere", textAlign: "start" } }, !(side ? after : before) ? /* @__PURE__ */ React.createElement("em", null, empty) : tokens.map((token, index) => token.type === "add" ? /* @__PURE__ */ React.createElement("ins", { key: index, className: "rounded-sm bg-emerald-100 text-emerald-950" }, token.text) : token.type === "del" ? /* @__PURE__ */ React.createElement("del", { key: index, className: "rounded-sm bg-rose-100 text-rose-950" }, token.text) : token.text))
+  )))));
+}
+function TextChangeReview({ t, rows }) {
+  const changed = (rows || []).filter((row) => row && String(row.before ?? "") !== String(row.after ?? ""));
+  return /* @__PURE__ */ React.createElement("div", { "data-text-change-review": "", className: "min-w-0 space-y-3" }, changed.length ? changed.map((row, index) => /* @__PURE__ */ React.createElement(
+    TextChangeRow,
+    {
+      key: row.id ?? index,
+      row,
+      t,
+      beforeLabel: _mpCopy(t, "chat_guide.revision_before", "Before"),
+      afterLabel: _mpCopy(t, "chat_guide.revision_after", "After"),
+      empty: _mpCopy(t, "change_review.no_text", "No text"),
+      spacing: _mpCopy(t, "change_review.spacing", "Only spacing or line breaks changed.")
+    }
+  )) : /* @__PURE__ */ React.createElement("p", { className: "text-sm" }, _mpCopy(t, "change_review.no_changes", "The text is unchanged.")));
+}
+TextChangeReview.Dialog = SourceResearchDialog;
 function SourceGenPanel(props) {
   if (props && typeof props.t === "function") _alloS2PropT = props.t;
   React.useEffect(() => {
@@ -3155,6 +3303,9 @@ function SourceGenPanel(props) {
   }, [sourceTopic]);
   const [settingsOpen, setSettingsOpen] = React.useState(false);
   const [reviewOpen, setReviewOpen] = React.useState(false);
+  React.useEffect(() => {
+    if (props.sourceReplacement?.status === "review") setReviewOpen(false);
+  }, [props.sourceReplacement]);
   const [draftConfig, setDraftConfig] = React.useState(null);
   const [draftUrls, setDraftUrls] = React.useState("");
   const [settingsError, setSettingsError] = React.useState("");
@@ -3210,7 +3361,7 @@ function SourceGenPanel(props) {
   const ownSourceControlsBusy = ownSourceBusy || ownSourceImporting || isGeneratingSource;
   const canGenerateSource = (!!sourceTopic.trim() || targetStandards.length > 0) && !ownSourceControlsBusy && (!researchDocuments || researchConfig.mode !== "sources" || researchConfig.urls.length > 0 || reviewPacket?.topic === sourceTopic.trim() && reviewPacket.items?.some((item) => item.included && item.kind !== "document") || ownSourceCount > 0 && !ownSourceLoading && !ownSourceReadError);
   const submitSource = async (confirmed) => {
-    if (!aiTextAvailable) return;
+    if (!aiTextAvailable || props.sourceReplacement?.status === "review") return;
     if (reviewBeforeWriting) {
       setReviewOpen(true);
       return;
@@ -3391,11 +3542,18 @@ function SourceGenPanel(props) {
     setPendingRemoveId(null);
     setOwnSourceImportMsg("");
     setOwnSourceImportFailures([]);
+    if (typeof window !== "undefined" && !window.AlloOwnSources) {
+      try {
+        window.__alloPromoteModule?.("OwnSources");
+      } catch (_) {
+      }
+    }
     const refresh = async () => {
       if (cancelled || revision !== ownSourceRevision.current) return;
       const OS = typeof window !== "undefined" && window.AlloOwnSources || null;
+      const failed = !OS && typeof window !== "undefined" && window.__alloModuleRegistry?.OwnSources?.status === "failed";
       const ready = !!(OS && (typeof OS.readLibrary === "function" || typeof OS.listSources === "function") && (typeof OS.available !== "function" || OS.available()));
-      if (!ready && Date.now() - startedAt < 3e4) {
+      if (!ready && !failed && Date.now() - startedAt < 3e4) {
         if (OS && typeof OS.ensureLumen === "function") Promise.resolve(OS.ensureLumen(1)).catch(() => {
         });
         timer = setTimeout(refresh, 1e3);
@@ -3444,7 +3602,8 @@ function SourceGenPanel(props) {
     const values = { source: gradeName(sourceGradeMismatch.sourceGrade), other: gradeName(sourceGradeMismatch.instructionalGrade) };
     return String(sourceText(key, fallback, values)).replace(/\{(source|other)\}/g, (_, name) => values[name]);
   };
-  return /* @__PURE__ */ React.createElement("div", { "data-source-writer": true, "data-misc-panel": "true", className: "p-4 bg-violet-50/60 border-b border-violet-200 animate-in motion-reduce:animate-none slide-in-from-top-2 space-y-3" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h3", { className: "text-sm font-bold text-violet-950" }, sourceText("input.write_source_heading", "Write a new source passage with AI")), /* @__PURE__ */ React.createElement("p", { "data-source-writer-intro": true, className: "mt-1 text-xs text-violet-900" }, props.reviewNewDraft ? sourceText("input.write_source_review_draft", "AI writes a new draft from your topic. Review it before deciding whether to replace your current source.") : existingSourceWords > 0 ? sourceText("input.write_source_intro_existing", "This writes new text from the topic below. It does not use your current source. To make resources from your own text, close this and open your source.") : sourceText("input.write_source_intro", "AI writes a new passage from the topic below. To use your own text instead, choose Paste or type your own text."))), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { htmlFor: "allo-source-topic", className: "block text-xs font-medium text-indigo-900 mb-1" }, t("input.topic")), /* @__PURE__ */ React.createElement(
+  const inMap = typeof props.renderLessonMapWriter === "function";
+  const basics = !inMap && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h3", { className: "text-sm font-bold text-violet-950" }, sourceText("input.write_source_heading", "Write a new source passage with AI")), /* @__PURE__ */ React.createElement("p", { "data-source-writer-intro": true, className: "mt-1 text-xs text-violet-900" }, props.reviewNewDraft ? sourceText("input.write_source_review_draft", "AI writes a new draft from your topic. Review it before deciding whether to replace your current source.") : existingSourceWords > 0 ? sourceText("input.write_source_intro_existing", "This writes new text from the topic below. It does not use your current source. To make resources from your own text, close this and open your source.") : sourceText("input.write_source_intro", "AI writes a new passage from the topic below. To use your own text instead, choose Paste or type your own text."))), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { htmlFor: "allo-source-topic", className: "block text-xs font-medium text-indigo-900 mb-1" }, t("input.topic")), /* @__PURE__ */ React.createElement(
     "input",
     {
       id: "allo-source-topic",
@@ -3505,7 +3664,8 @@ function SourceGenPanel(props) {
     /* @__PURE__ */ React.createElement("option", { value: "12th Grade" }, t("input.level_options.g12")),
     /* @__PURE__ */ React.createElement("option", { value: "College" }, t("input.level_options.college")),
     /* @__PURE__ */ React.createElement("option", { value: "Graduate Level" }, t("input.level_options.grad"))
-  ))), sourceGradeMismatch && /* @__PURE__ */ React.createElement("div", { role: "status", "data-source-grade-mismatch": "true", className: "rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-xs leading-relaxed text-slate-800" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-2" }, /* @__PURE__ */ React.createElement("p", { className: "min-w-0 flex-1" }, gradeNote("input.grade_differs_note", "This passage will be written for {source}. Your other tools are still set to {other}.")), typeof setUniversalGrade === "function" ? /* @__PURE__ */ React.createElement(
+  ))));
+  const gradeNotice = /* @__PURE__ */ React.createElement(React.Fragment, null, sourceGradeMismatch && /* @__PURE__ */ React.createElement("div", { role: "status", "data-source-grade-mismatch": "true", className: "rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-xs leading-relaxed text-slate-800" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-2" }, /* @__PURE__ */ React.createElement("p", { className: "min-w-0 flex-1" }, gradeNote("input.grade_differs_note", "This passage will be written for {source}. Your other tools are still set to {other}.")), typeof setUniversalGrade === "function" ? /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
@@ -3522,7 +3682,8 @@ function SourceGenPanel(props) {
       className: "min-h-11 shrink-0 rounded-md border border-slate-400 bg-white px-2.5 py-1.5 font-bold text-slate-900 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
     },
     gradeNote("input.grade_use_other", "Use {other}")
-  ))), /* @__PURE__ */ React.createElement("details", { className: "bg-slate-50 p-2.5 rounded-lg border border-slate-300 group/sgstd", "data-help-key": "source_settings_standards", open: targetStandards.length > 0 || void 0 }, /* @__PURE__ */ React.createElement("summary", { className: "flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 text-xs font-bold text-slate-700 select-none [&::-webkit-details-marker]:hidden" }, /* @__PURE__ */ React.createElement("span", { className: "flex items-center gap-1.5" }, /* @__PURE__ */ React.createElement(CheckCircle, { size: 12, className: "text-green-600 shrink-0" }), " ", isIndependentMode ? t("wizard.learning_goal_header") : t("standards.target_standard")), /* @__PURE__ */ React.createElement("span", { className: "flex items-center gap-1.5 text-xs font-medium text-slate-500" }, /* @__PURE__ */ React.createElement("span", null, targetStandards.length > 0 ? `${targetStandards.length} ${t("universal.summary_selected") || "selected"}` : t("common.none") || "None"), /* @__PURE__ */ React.createElement("span", { className: "inline-block text-slate-400 transition-transform group-open/sgstd:rotate-180", "aria-hidden": "true" }, "\u25BE"))), /* @__PURE__ */ React.createElement("div", { className: "pt-2" }, !isIndependentMode && /* @__PURE__ */ React.createElement("div", { className: "flex justify-end items-center mb-2" }, /* @__PURE__ */ React.createElement("div", { className: "flex bg-white rounded-md border border-slate-400 p-0.5 shadow-sm" }, /* @__PURE__ */ React.createElement(
+  ))));
+  const requirements = /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("details", { className: "bg-slate-50 p-2.5 rounded-lg border border-slate-300 group/sgstd", "data-help-key": "source_settings_standards", open: targetStandards.length > 0 || void 0 }, /* @__PURE__ */ React.createElement("summary", { className: "flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 text-xs font-bold text-slate-700 select-none [&::-webkit-details-marker]:hidden" }, /* @__PURE__ */ React.createElement("span", { className: "flex items-center gap-1.5" }, /* @__PURE__ */ React.createElement(CheckCircle, { size: 12, className: "text-green-600 shrink-0" }), " ", isIndependentMode ? t("wizard.learning_goal_header") : t("standards.target_standard")), /* @__PURE__ */ React.createElement("span", { className: "flex items-center gap-1.5 text-xs font-medium text-slate-500" }, /* @__PURE__ */ React.createElement("span", null, targetStandards.length > 0 ? `${targetStandards.length} ${t("universal.summary_selected") || "selected"}` : t("common.none") || "None"), /* @__PURE__ */ React.createElement("span", { className: "inline-block text-slate-400 transition-transform group-open/sgstd:rotate-180", "aria-hidden": "true" }, "\u25BE"))), /* @__PURE__ */ React.createElement("div", { className: "pt-2" }, !isIndependentMode && /* @__PURE__ */ React.createElement("div", { className: "flex justify-end items-center mb-2" }, /* @__PURE__ */ React.createElement("div", { className: "flex bg-white rounded-md border border-slate-400 p-0.5 shadow-sm" }, /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
@@ -3641,7 +3802,8 @@ function SourceGenPanel(props) {
       className: "w-full text-sm p-2 border border-indigo-200 rounded-md focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/30 outline-none transition-shadow duration-300",
       "aria-label": t("input.vocab")
     }
-  )), /* @__PURE__ */ React.createElement("div", { "data-help-key": "source_settings_length" }, /* @__PURE__ */ React.createElement("label", { className: "block text-xs font-medium text-indigo-900 mb-1" }, t("input.length"), " ", /* @__PURE__ */ React.createElement("span", { className: "text-indigo-600 font-normal" }, t("input.approx_words"))), /* @__PURE__ */ React.createElement(
+  )));
+  const lengthPicker = !inMap && /* @__PURE__ */ React.createElement("div", { "data-help-key": "source_settings_length" }, /* @__PURE__ */ React.createElement("label", { className: "block text-xs font-medium text-indigo-900 mb-1" }, t("input.length"), " ", /* @__PURE__ */ React.createElement("span", { className: "text-indigo-600 font-normal" }, t("input.approx_words"))), /* @__PURE__ */ React.createElement(
     "input",
     {
       type: "number",
@@ -3674,7 +3836,8 @@ function SourceGenPanel(props) {
       },
       val
     );
-  }))), /* @__PURE__ */ React.createElement("div", { "data-help-key": "source_settings_instructions" }, /* @__PURE__ */ React.createElement("label", { className: "block text-xs font-medium text-indigo-900 mb-1" }, t("input.custom_instructions"), " ", /* @__PURE__ */ React.createElement("span", { className: "text-indigo-600 font-normal" }, t("common.optional"))), /* @__PURE__ */ React.createElement(
+  })));
+  const instructions = /* @__PURE__ */ React.createElement("div", { "data-help-key": "source_settings_instructions" }, /* @__PURE__ */ React.createElement("label", { className: "block text-xs font-medium text-indigo-900 mb-1" }, t("input.custom_instructions"), " ", /* @__PURE__ */ React.createElement("span", { className: "text-indigo-600 font-normal" }, t("common.optional"))), /* @__PURE__ */ React.createElement(
     "textarea",
     {
       value: sourceCustomInstructions,
@@ -3683,7 +3846,8 @@ function SourceGenPanel(props) {
       className: "w-full text-sm p-2 border border-indigo-200 rounded-md focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/30 outline-none resize-none h-16 transition-shadow duration-300",
       "aria-label": t("wizard.input_instructions_label")
     }
-  )), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2 border-y border-slate-200 py-2 text-sm", "data-help-key": "source_verify_checkbox" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement(
+  ));
+  const research = /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2 border-y border-slate-200 py-2 text-sm", "data-help-key": "source_verify_checkbox", "data-lesson-map-research-toggle": inMap ? true : void 0 }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement(
     "input",
     {
       "aria-label": sourceText("input.research_toggle", "Research"),
@@ -3702,10 +3866,12 @@ function SourceGenPanel(props) {
       disabled: ownSourceControlsBusy,
       title: sourceText("input.research_settings", "Research settings"),
       "aria-label": sourceText("input.research_settings", "Research settings"),
-      className: "w-11 h-11 shrink-0 flex items-center justify-center rounded border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 disabled:opacity-50"
+      className: "min-h-11 min-w-11 max-w-full flex items-center justify-center gap-1.5 rounded border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 disabled:opacity-50" + (inMap ? " px-2 text-xs font-bold" : " shrink-0")
     },
-    /* @__PURE__ */ React.createElement(Settings, { size: 18, "aria-hidden": "true" })
-  )), settingsOpen && draftConfig && /* @__PURE__ */ React.createElement(SourceResearchDialog, { title: sourceText("input.research_settings", "Research settings"), onClose: cancelSettings, sourceText, busy: ownSourceControlsBusy }, /* @__PURE__ */ React.createElement("fieldset", { className: "space-y-2", disabled: ownSourceControlsBusy }, /* @__PURE__ */ React.createElement("legend", { className: "text-sm font-bold" }, sourceText("input.research_source_mode", "Sources")), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 sm:grid-cols-4 gap-2" }, [
+    /* @__PURE__ */ React.createElement(Settings, { size: 18, "aria-hidden": "true" }),
+    inMap && /* @__PURE__ */ React.createElement("span", null, sourceText("lesson_map.research_settings", "Settings"))
+  ));
+  const dialogs = /* @__PURE__ */ React.createElement(React.Fragment, null, settingsOpen && draftConfig && /* @__PURE__ */ React.createElement(SourceResearchDialog, { title: sourceText("input.research_settings", "Research settings"), onClose: cancelSettings, sourceText, busy: ownSourceControlsBusy }, /* @__PURE__ */ React.createElement("fieldset", { className: "space-y-2", disabled: ownSourceControlsBusy }, /* @__PURE__ */ React.createElement("legend", { className: "text-sm font-bold" }, sourceText("input.research_source_mode", "Sources")), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 sm:grid-cols-4 gap-2" }, [
     ["off", sourceText("input.research_off", "Off")],
     ["web", sourceText("input.research_web", "Web search")],
     ["sources", sourceText("input.research_sources", "My sources")],
@@ -3745,7 +3911,7 @@ function SourceGenPanel(props) {
       type: "file",
       multiple: true,
       className: "sr-only",
-      accept: ownSourcesApi ? ownSourcesApi.acceptAttribute() : void 0,
+      accept: ownSourcesApi?.acceptAttribute?.(),
       disabled: ownSourceControlsBusy || ownSourceLoading || !!ownSourceReadError,
       onChange: handleImportOwnSources
     }
@@ -3841,7 +4007,22 @@ function SourceGenPanel(props) {
       /* @__PURE__ */ React.createElement("p", { id: "allo-source-replace-desc", className: "mt-1 text-xs text-amber-950" }, fill(sourceText("input.replace_source_body", "Your source has {words} words. A new passage about \u201C{topic}\u201D will replace them. You can undo this afterwards.", values), values)),
       /* @__PURE__ */ React.createElement("div", { className: "mt-2 flex flex-wrap gap-2" }, /* @__PURE__ */ React.createElement("button", { type: "button", ref: replaceKeepRef, "data-source-replace-keep": true, onClick: keepText, className: "min-h-11 rounded-md border border-slate-400 bg-white px-3 text-sm font-bold text-slate-800 hover:bg-slate-50" }, sourceText("sidebar.source_change_cancel", "Keep my source")), /* @__PURE__ */ React.createElement("button", { type: "button", "data-source-replace-confirm-button": true, onClick: () => submitSource(true), disabled: !canGenerateSource || !aiTextAvailable, className: "min-h-11 rounded-md bg-amber-800 px-3 text-sm font-bold text-white hover:bg-amber-900 disabled:opacity-50" }, sourceText("input.replace_source_confirm", "Replace with a new passage")))
     );
-  })(), /* @__PURE__ */ React.createElement(
+  })());
+  const writeDisabled = confirmReplace || props.sourceReplacement?.status === "review" || !aiTextAvailable || (reviewBeforeWriting ? ownSourceControlsBusy || !sourceTopic.trim() : !canGenerateSource);
+  if (inMap) return props.renderLessonMapWriter({
+    gradeNotice,
+    requirements,
+    instructions,
+    research,
+    dialogs,
+    typeTopic,
+    submitSource,
+    writeButtonRef,
+    writeDisabled,
+    confirmReplace,
+    reviewBeforeWriting
+  });
+  return /* @__PURE__ */ React.createElement("div", { "data-source-writer": true, "data-misc-panel": "true", className: "p-4 bg-violet-50/60 border-b border-violet-200 animate-in motion-reduce:animate-none slide-in-from-top-2 space-y-3" }, basics, gradeNotice, requirements, lengthPicker, instructions, research, dialogs, /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
@@ -3850,7 +4031,7 @@ function SourceGenPanel(props) {
       style: confirmReplace ? { display: "none" } : void 0,
       "data-help-key": "source_generate_button",
       onClick: submitSource,
-      disabled: confirmReplace || !aiTextAvailable || (reviewBeforeWriting ? ownSourceControlsBusy || !sourceTopic.trim() : !canGenerateSource),
+      disabled: writeDisabled,
       "aria-busy": isGeneratingSource,
       title: aiDisabledTitle,
       className: "w-full min-h-11 bg-violet-700 text-white text-sm font-medium py-2 rounded-md hover:bg-violet-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
@@ -5445,10 +5626,11 @@ window.AlloModules = window.AlloModules || {};
 window.AlloModules.PdfDiffViewer = (typeof PdfDiffViewer !== 'undefined') ? PdfDiffViewer : null;
 window.AlloModules.GroupSessionModal = (typeof GroupSessionModal !== 'undefined') ? GroupSessionModal : null;
 window.AlloModules.FluencyModePanel = (typeof FluencyModePanel !== 'undefined') ? FluencyModePanel : null;
+window.AlloModules.TextChangeReview = TextChangeReview;
 window.AlloModules.SourceGenPanel = (typeof SourceGenPanel !== 'undefined') ? SourceGenPanel : null;
 window.AlloModules.TourOverlay = (typeof TourOverlay !== 'undefined') ? TourOverlay : null;
 window.AlloModules.VolumeBuilderView = (typeof VolumeBuilderView !== 'undefined') ? VolumeBuilderView : null;
 window.AlloModules.ViewMiscPanelsModule = true;
 window.AlloModules.MiscPanels = true;  // satisfies loadModule('MiscPanels', ...) registration check
-console.log('[CDN] ViewMiscPanelsModule loaded — 6 components registered');
+console.log('[CDN] ViewMiscPanelsModule loaded — 7 components registered');
 })();

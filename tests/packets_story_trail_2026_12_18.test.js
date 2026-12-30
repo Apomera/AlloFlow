@@ -517,7 +517,9 @@ describe("Wordwright's Cottage & Story Trail (Milestones 1–6)", () => {
 
     const mount = window.document.getElementById('st-app');
     expect(mount.querySelector('[data-st-udl="readAloud"]').getAttribute('aria-pressed')).toBe('false');
-    expect(mount.querySelector('[data-st-udl="readAloud"]').textContent).toBe('Kokoro voice');
+    expect(mount.querySelector('[data-st-udl="sound"]').textContent).toBe('Chimes');
+    expect(mount.querySelector('[data-st-udl="readAloud"]').textContent).toBe('Read aloud');
+    expect(mount.querySelector('[data-st-udl="readAloud"]').getAttribute('aria-label')).toContain('directions and feedback');
     expect(trailEngine.speakOfflineText(window, 'hello')).toBe(false); // graceful no-op without voice bank
 
     // Journal collection summary
@@ -721,6 +723,7 @@ describe("Wordwright's Cottage & Story Trail (Milestones 1–6)", () => {
     expect(link).not.toContain('SecretStudent');
 
     // Interactive companion greeting & visitor portrait
+    const lineKeys = window.AlloPacketStoryTrail.COMPANION_LINE_KEYS;
     const mount = window.document.getElementById('st-app');
     expect(mount.querySelector('.st-visitor-row [data-st-visitor-svg]')).toBeTruthy();
     const played = [];
@@ -729,6 +732,7 @@ describe("Wordwright's Cottage & Story Trail (Milestones 1–6)", () => {
       version: 1, engine: 'Kokoro-82M', voice: 'af_heart',
       words: { ship: makeUri('word:ship') },
       phonemes: { sh: makeUri('ph:sh') },
+      companion: Object.fromEntries(Object.values(lineKeys).map(key => [key, makeUri(key)])),
       cues: {
         fb_keep_going: makeUri('cue:fb_keep_going'),
         di_model_intro: makeUri('cue:di_model_intro'),
@@ -744,6 +748,11 @@ describe("Wordwright's Cottage & Story Trail (Milestones 1–6)", () => {
     const q2 = mount.querySelector('[data-st-companion-quip="1"]').textContent;
     expect(q1).not.toBe(q2);
     expect(played.length).toBe(3);
+    for (const [index, quote] of [q1, q2].entries()) {
+      const line = Object.keys(lineKeys).find(text => quote.includes(text));
+      expect(line).toBeTruthy();
+      expect(played[index + 1]).toBe(makeUri(lineKeys[line]));
+    }
 
     // End-of-errand summary + 1-click campfire firm-up next run
     const sHost = window.document.createElement('div');
@@ -1278,7 +1287,7 @@ describe("Wordwright's Cottage & Story Trail (Milestones 1–6)", () => {
     await new Promise((r) => setTimeout(r, 20));
     expect(ensureCalled).toBe(1);
     expect(capturedHtml).toContain('window.AlloPacketStoryTrailVoices=');
-    expect(window.document.getElementById('st-teacher-status').textContent).toContain('with embedded Kokoro voices');
+    expect(window.document.getElementById('st-teacher-status').textContent).toContain('with recorded speech for offline use');
 
     // Stopping audio on navigation transitions (Back to Cottage)
     api.ensureKokoroVoices = origEnsure;

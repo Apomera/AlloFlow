@@ -199,12 +199,13 @@ describe('drag and arrow-key hints', () => {
   it('draws "drag" by P1 until a thermometer moves, and shows the arrow-key hint while the bar has focus', () => {
     mount({});
     expect(canvas().dataset.dragHint).toBe('on');
-    expect(drawn).toContain('drag');
+    expect(drawn).toContain('P1 · drag');
     setRange(host.querySelector('#heat-probe-0'), 7);
     expect(canvas().dataset.dragHint).toBe('off');
     drawn.length = 0;
     React.act(() => canvas()._heatDraw());
-    expect(drawn).not.toContain('drag');
+    expect(drawn).toContain('P1');
+    expect(drawn.some(text => /\bdrag\b/i.test(text))).toBe(false);
     expect(host.querySelector('[data-ht-key-hint]')).toBeNull();
     React.act(() => canvas().focus());
     expect(host.querySelector('[data-ht-key-hint]').textContent).toMatch(/Arrow keys change the hot end/);

@@ -368,15 +368,16 @@ describe('AlloFlow District Progress Hub (Self-Hosted Server + RBAC + Sync Clien
       url: 'https://packets.test/packets-district-console.html',
     });
     const doc = dom.window.document;
-    expect(doc.getElementById('file-count')?.textContent.trim()).toBe('thirteen');
-    expect(1 + doc.querySelectorAll('link[href], script[src]').length).toBe(13);
+    expect(doc.getElementById('file-count')?.textContent.trim()).toBe('sixteen');
+    expect(1 + doc.querySelectorAll('link[href], script[src]').length).toBe(16);
     const mainText = doc.querySelector('main')?.textContent || '';
     expect(mainText).not.toMatch(BRITISH);
     expect(mainText).not.toMatch(PROMISES);
 
     const scripts = [...doc.querySelectorAll('script[src]')].map(s => s.getAttribute('src'));
-    expect(scripts).toEqual(['packets-page.js', 'packets_results_reader.js', 'packets_qr_crypto.js', 'packets_district_sync.js',
-      'packets_iep_family.js', 'packets_plaafp.js', 'packets_pilot.js', 'packets-district-console.js']);
+    expect(scripts).toEqual(['packets-page.js', 'packets_handoff.js', 'packets_runtime/packets_results_reader.js', 'packets_qr_crypto.js', 'packets_district_sync.js',
+      'packets_iep_family.js', 'packets_plaafp.js', 'packets_pilot.js', 'packets_zip.js',
+      'packets_runtime/packets_class_reports.js', 'packets-district-console.js']);
     for (const s of scripts) {
       dom.window.eval(read(s));
     }

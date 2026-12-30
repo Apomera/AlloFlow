@@ -38,6 +38,29 @@ describe('Shared confirmation dialog runtime accessibility', () => {
     delete window.__alloFocusTrapStack;
   });
 
+  it('keeps Cancel first and handles the optional class-switch action once with keyboard navigation', async () => {
+    const choices = [];
+    const ConfirmDialog = window.AlloModules.ConfirmDialog.ConfirmDialog;
+    const config = {
+      title: 'Switch classes?', message: 'Save your work first?',
+      confirmText: 'Save my work', submitText: 'Join without saving', cancelText: 'Cancel',
+      onConfirm: () => choices.push('save'), onSubmit: () => choices.push('join'), onCancel: () => choices.push('cancel'),
+    };
+    await act(async () => {
+      root.render(React.createElement(ConfirmDialog, {
+        confirmDialog: config, setConfirmDialog: value => choices.push(value), t: () => '',
+      }));
+    });
+    const actions = host.querySelector('[data-confirm-actions]');
+    const buttons = [...actions.querySelectorAll('button')];
+    expect(buttons.map(btn => btn.textContent)).toEqual(['Cancel', 'Join without saving', 'Save my work']);
+    expect(document.activeElement).toBe(buttons[0]);
+    await act(async () => buttons[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true })));
+    expect(document.activeElement).toBe(buttons[1]);
+    await act(async () => { buttons[1].click(); buttons[2].click(); buttons[0].click(); });
+    expect(choices).toEqual(['join', null]);
+  });
+
   it('inerts background siblings, starts on Cancel, and restores both state and focus on Escape', async () => {
     const ConfirmDialog = window.AlloModules.ConfirmDialog.ConfirmDialog;
     function Harness() {

@@ -505,7 +505,11 @@ function renderEngine(src, spellings, sentences, divisions, scripts) {
     '  var TRAIL_LEXICON = ' + JSON.stringify(di.LEXICON.filter(w => spellings[w] && !skipAutomatic.has(w)).join(' ')) + ".split(' ');",
     '  // END generated sound index',
   ].join('\n');
-  const css = fs.readFileSync(path.join(ROOT, 'packets-story-trail.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ').trim();
+  // Story settings travel in each lesson. Keep the assignment editor and
+  // teacher-only preview styles on the setup page, alongside their tools.
+  const css = fs.readFileSync(path.join(ROOT, 'packets-story-trail.css'), 'utf8')
+    .replace(/^\/\* BEGIN teacher tools \*\/[\s\S]*?^\/\* END teacher tools \*\//gm, '')
+    .replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ').trim();
   if (/<\/style|@import/i.test(css)) throw new Error('Unsafe offline stylesheet');
   const studentCss = '    // BEGIN generated student CSS\n    var css = ' + JSON.stringify(css) + ';\n    // END generated student CSS';
   const replaceBlock = (text, name, value) => {
@@ -604,6 +608,25 @@ function applyReviewedGlides(words, phonemes, spellings) {
 
 // A bank key is the complete printed line. Fail the build if an edit
 // creates a gap or leaves an obsolete take in an offline reading.
+function readCompanionNarration() {
+  const source = readJson(path.join(__dirname, 'story_trail_companion_en.json'));
+  const lines = require(ENGINE_FILE).COMPANION_LINE_KEYS;
+  const companion = {};
+  for (const [line, key] of Object.entries(lines)) {
+    const clip = source.clips[key];
+    const note = source.meta[key];
+    if (!isAudioUri(clip) || !clip.startsWith('data:audio/mpeg;base64,') || !note ||
+        note.text !== line || note.bytes !== Buffer.from(clip.split(',')[1], 'base64').length) {
+      throw new Error('Check the displayed line and recording for ' + key);
+    }
+    companion[key] = clip;
+  }
+  if (!Object.keys(companion).length || Object.keys(companion).length !== Object.keys(source.clips).length) {
+    throw new Error('Companion recording inventory does not match Story Trail');
+  }
+  return companion;
+}
+
 function readNarration() {
   const scripts = require(ENGINE_FILE).narrationScripts();
   const result = {};
@@ -809,6 +832,12 @@ function makeBundles(payload, primary, support) {
   // supporting words from every reading together so one sentence cannot
   // require a download of the whole alphabet.
   const initial = { ...payload, version: 3, wordPacks: {}, words: {} };
+  // Revise the setting stories and companion lines independently of each
+  // other and the larger collection of village and word recordings.
+  const companion = { companion: readCompanionNarration() };
+  const worlds = { worlds: payload.worlds, worldsAt: payload.worldsAt };
+  delete initial.worlds;
+  delete initial.worldsAt;
   const extra = {
     listening: { listening: payload.listening,
       listeningQuestions: payload.listeningQuestions, listeningQuestionsAt: payload.listeningQuestionsAt },
@@ -857,7 +886,9 @@ function makeBundles(payload, primary, support) {
   const imports = [];
   const revision = require('node:crypto').createHash('sha256').update(JSON.stringify([packs, extra])).digest('hex').slice(0, 14);
   initial.packRevision = revision;
-  function addFile(id, pack, destination) {
+  initial.worldsRevision = require('node:crypto').createHash('sha256').update(JSON.stringify(worlds)).digest('hex').slice(0, 14);
+  initial.companionRevision = require('node:crypto').createHash('sha256').update(JSON.stringify(companion)).digest('hex').slice(0, 14);
+  function addFile(id, pack, destination, revisionKey = 'packRevision') {
     const file = 'packets_story_trail_' + id + '.js';
     imports.push("    Object.assign(" + destination + ", require('./" + file + "'));");
     const js = [
@@ -866,7 +897,7 @@ function makeBundles(payload, primary, support) {
       "  'use strict';",
       '  var clips = ' + JSON.stringify(pack) + ';',
       '  var bank = root && root.AlloPacketStoryTrailVoices;',
-      "  if (bank && bank.packRevision === '" + revision + "') Object.assign(" + destination + ", clips);",
+      "  if (bank && bank." + revisionKey + " === '" + initial[revisionKey] + "') Object.assign(" + destination + ", clips);",
       "  if (typeof module === 'object' && module.exports) module.exports = clips;",
       "})(typeof window !== 'undefined' ? window : null);",
       '',
@@ -876,6 +907,8 @@ function makeBundles(payload, primary, support) {
   }
   packs.forEach((pack, i) => addFile('words_' + (i + 1), pack, 'bank.words'));
   for (const [id, pack] of Object.entries(extra)) addFile(id, pack, 'bank');
+  addFile('worlds', worlds, 'bank', 'worldsRevision');
+  addFile('companion', companion, 'bank', 'companionRevision');
   files.set(OUT_FILE, [
     header,
     '// Kokoro words and local sound clips. Gemini Aoede teaching, syllables, directions and replaying.',

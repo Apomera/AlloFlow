@@ -355,6 +355,43 @@ describe('existing CDN gate with the shared sidebar registration', () => {
     }
   });
 
+  it.each([
+    ['SidebarTabsNav.WorkspacePaneTabs', '__alloEnsureSidebarTabsNav', false, 0],
+    ['SidebarPanels.SourceInputShellView', '__alloEnsureSidebarPanels', false, 0],
+    ['SidebarPanels.SourceInputShellView', '__alloEnsureSidebarPanels', true, 1],
+    ['LessonMapView', '__alloLazyLessonMapView', false, 1],
+  ])('requests studio strings only when needed for %s via %s (student link %s)', (moduleKey, loaderName, student, expected) => {
+    vi.useFakeTimers();
+    const strings = vi.fn(), load = vi.fn();
+    vi.stubGlobal('__alloEnsureStudioStrings', strings);
+    vi.stubGlobal('__alloIsStudentLinkBoot', student);
+    vi.stubGlobal(loaderName, load);
+    delete window.AlloModules.SidebarPanels;
+    host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host);
+    act(() => root.render(React.createElement(Gate, { moduleKey, loaderName, size: 'inline' }, () => null)));
+    expect(load).toHaveBeenCalledTimes(1);
+    expect(strings).toHaveBeenCalledTimes(expected);
+  });
+
+  it('checks a student link for studio strings before the host installs its sidebar loader, without retrying on every poll', () => {
+    vi.useFakeTimers();
+    const strings = vi.fn(), load = vi.fn();
+    vi.stubGlobal('__alloEnsureStudioStrings', strings);
+    vi.stubGlobal('__alloIsStudentLinkBoot', undefined);
+    vi.stubGlobal('_alloHasAnyStudentEntry', () => true);
+    delete window.AlloModules.SidebarPanels;
+    host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host);
+    act(() => root.render(React.createElement(Gate, {
+      moduleKey: 'SidebarPanels.SourceInputShellView', loaderName: '__alloEnsureSidebarPanels', size: 'inline',
+    }, () => null)));
+    expect(strings).toHaveBeenCalledTimes(1);
+    act(() => vi.advanceTimersByTime(300));
+    vi.stubGlobal('__alloEnsureSidebarPanels', load);
+    act(() => vi.advanceTimersByTime(100));
+    expect(load).toHaveBeenCalledTimes(1);
+    expect(strings).toHaveBeenCalledTimes(1);
+  });
+
   it('announces failure, retries the existing request, then renders current host props', () => {
     vi.useFakeTimers(); delete window.AlloModules.SidebarPanels;
     window.__alloModuleRegistry = { SidebarPanels: { status: 'failed' } };

@@ -45,8 +45,8 @@ function fixture() {
   };
 }
 
-function harness(app) {
-  const base = 'https://example.test/app/', events = new Map(), stores = new Map(), requests = [];
+function harness(app, base = 'https://example.test/app/') {
+  const events = new Map(), stores = new Map(), requests = [];
   const key = request => typeof request === 'string' ? request : request.url;
   let network = request => {
     const name = new URL(key(request)).pathname.replace('/app/', '');
@@ -206,6 +206,33 @@ describe('approved browser release assets', () => {
     const recovered = await env.fetch(asset);
     expect(recovered.status).toBe(200);
     expect(await recovered.text()).toBe(app.read('static/js/main.12345678.js'));
+  });
+
+  it.each(['127.0.0.1', 'localhost', '[::1]'])('leaves bundled packet and adult study navigation to the desktop server on %s', async host => {
+    const app = fixture(), env = harness(app, 'http://' + host + ':32173/app/');
+    await env.install();
+    const navigate = relative => env.fetch(relative, { mode: 'navigate' });
+    // An unhandled fetch lets the runtime serve the requested standalone document.
+    for (const page of [
+      'packets.html', 'packets-open.html', 'packets-quiz-export.html?via=practice', 'packets-results.html',
+      'pae-study.html?v=123', 'pae-library.html?v=456',
+    ]) {
+      expect(await navigate(page)).toBeUndefined();
+    }
+    for (const route of [
+      './', 'index.html', 'lesson/packets.html', 'packets-help', 'packets.html/extra',
+      'pae.html', 'pae-other.html', 'lesson/pae-study.html', 'pae-library.html/extra',
+    ]) {
+      expect(await (await navigate(route)).text()).toBe(app.read('index.html'));
+    }
+  });
+
+  it('keeps hosted app navigation bound to its release even for bundled desktop page names', async () => {
+    const app = fixture(), env = harness(app);
+    await env.install();
+    for (const page of ['packets.html', 'pae-study.html', 'pae-library.html']) {
+      expect(await (await env.fetch(page, { mode: 'navigate' })).text()).toBe(app.read('index.html'));
+    }
   });
 
   it('keeps shell A until activation and never caches shell B under worker A', async () => {

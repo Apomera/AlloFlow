@@ -51,8 +51,14 @@ describe('Simplified View read-aloud sentence alignment', () => {
     // hidden (bug_sweep_wave3 #14 pins the same lines). Every 'simplified-main' call must read from it.
     expect(source).toContain('var parts = getSideBySideContent(simplifiedReadAloudText);');
     expect(source).toContain("var activeReadAloudText = effectiveHideTranslations ? parts.source.join('\\n\\n') : simplifiedReadAloudText;");
+    // The picture's sentence button is a third entry point. It is available
+    // only in ordinary reading, never when cloze terms should be masked.
+    expect(source).toMatch(/const ordinaryText = eligible && [^;]+interactionMode === 'read';/);
+    expect(source).toContain('const linked = ordinaryText && Array.isArray(companions?.links)');
+    expect(source).toContain("speak={i => { stopHelpAudio(); handleSpeak(activeReadAloudText, 'simplified-main', i, true, activeReadAloudLanguage); }}");
     const mainSpeakTexts = [...source.matchAll(/handleSpeak\(([^;]*?), 'simplified-main',/g)].map((call) => call[1]);
     expect(mainSpeakTexts).toEqual([
+      'activeReadAloudText',
       'activeReadAloudText',
       "interactionMode === 'cloze' ? maskClozeTerms(activeReadAloudText) : activeReadAloudText",
     ]);

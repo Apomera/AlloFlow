@@ -5756,6 +5756,20 @@
     var _th = useState(function () { return loadReaderPrefs(props.readingScope).theme; }); var readerThemeId = _th[0]; var setReaderThemeId = _th[1];
     var containerRef = useRef(null);
 
+    // Capture the launcher once. Catalog fetches and reader changes must
+    // leave the user's current focus in place.
+    useEffect(function () {
+      var dialog = containerRef.current;
+      if (!dialog || typeof document === 'undefined') return;
+      var opener = document.activeElement;
+      if (!dialog.contains(opener)) dialog.focus({ preventScroll: true });
+      return function () {
+        if (document.activeElement !== document.body && !dialog.contains(document.activeElement)) return;
+        if (opener && opener.isConnected && opener !== document.body && !opener.disabled &&
+            !opener.closest('[hidden], [inert], [aria-hidden="true"]')) opener.focus({ preventScroll: true });
+      };
+    }, []);
+
     useEffect(function () {
       ensureReaderFonts();
       ensureReaderThemes();
@@ -5773,6 +5787,7 @@
     useEffect(function () {
       var onKey = function (ev) {
         if (ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+        if (ev.target && ev.target.closest && ev.target.closest('[data-allo-command-palette]')) return;
         // These exact library-launched overlays own their Escape/Tab handling.
         var nestedReader = openBook && containerRef.current && containerRef.current.querySelector('[aria-labelledby="focus-reader-dialog-title"], [aria-labelledby="karaoke-reader-dialog-title"], [aria-labelledby="perspective-crawl-dialog-title"]');
         if (nestedReader && (ev.key === 'Escape' || ev.key === 'Tab')) return;
@@ -5797,7 +5812,7 @@
           });
           if (!els.length) return;
           var first = els[0]; var last = els[els.length - 1];
-          if (!containerRef.current.contains(document.activeElement)) { ev.preventDefault(); (ev.shiftKey ? last : first).focus(); }
+          if (document.activeElement === containerRef.current || !containerRef.current.contains(document.activeElement)) { ev.preventDefault(); (ev.shiftKey ? last : first).focus(); }
           else if (ev.shiftKey && document.activeElement === first) { ev.preventDefault(); last.focus(); }
           else if (!ev.shiftKey && document.activeElement === last) { ev.preventDefault(); first.focus(); }
         }
@@ -6637,7 +6652,7 @@
       e('div', {
         ref: containerRef,
         className: 'relative bg-white w-full h-full max-w-none flex flex-col p-4 ' + chromeThemeClass(readerThemeId),
-        role: 'dialog', 'aria-modal': 'true', 'aria-label': tr('readinglib_title', 'Reading Library'),
+        role: 'dialog', tabIndex: -1, 'aria-modal': 'true', 'aria-label': tr('readinglib_title', 'Reading Library'),
       },
         e('div', { className: 'flex flex-wrap items-center justify-between gap-2 pb-2' },
           e('h2', { className: 'text-xl font-extrabold text-slate-800' }, '📚 ' + tr('readinglib_title', 'Reading Library')),

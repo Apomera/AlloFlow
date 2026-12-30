@@ -1,6 +1,12 @@
 {
   "allopack": {
     "spec": "0.1",
+    "workflowRevision": {
+      "coreResourceIds": [
+        "ke-directions",
+        "ke-visual-sounds"
+      ]
+    },
     "title": "Letter Sounds, Rhyming & Syllables — Illustrated Edition",
     "author": "AlloFlow flagship; authored with AI-generated illustrations, educator review pending",
     "license": "CC-BY-4.0",
@@ -40,27 +46,20 @@
       "timestamp": "2026-12-05T19:35:00.000Z",
       "meta": "Kindergarten • Read-aloud guide • 4 auto-checking goals",
       "data": {
-        "body": "Teacher & Family Note: Use *Read Aloud* and say every word slowly out loud! All pictures are completely letter-free so children listen closely with their ears first.\n\n1. Listen to **Listen Close: Sounds, Rhymes & Claps!** and clap along with every word.\n2. Explore **Sound & Rhyme Picture Glossary** and try the **Crossword** or **Word Scramble** with a helper.\n3. Open **Beginning Sounds & Rhyming Meadow** and **Clap the Beats & The Sound Train**, and toggle the labels after guessing aloud.\n4. Keep **Sound Detective Classroom Poster** nearby for quick practice.\n5. Play **Sort It: Which Sound Skill Are We Using?** and say each picture’s name out loud.\n6. Try **Check Your Sound Ears** together.\n7. Share your ideas using **Sound Talk Starters**, **Fun Sound & Rhyme Tricks**, and **Curious Questions About Sounds & Rhymes**.\n8. Go on **Explore Challenge: Sound & Rhyme Scavenger Hunt!**\n\nChildren can speak, point, clap, draw, or tap answers with a partner or helper.",
+        "body": "## Listen for the ending\n\nI say cat and hat slowly. I hear the same ending in both words. They rhyme.\n\n**Your turn**\n\nLook for a frog on a log and a bee by a tree. Say or listen to the words. Point to a rhyming pair or tell someone two words that rhyme.\n\n**Check your thinking**\n\nTry mixing up the pairs. Does frog rhyme with tree? Put the rhyming words back together.\n\nYou can stop here. Use the picture or try the task on paper.\n\n## More practice\n\nTeacher & Family Note: Use *Read Aloud* and say every word slowly out loud! All pictures are completely letter-free so children listen closely with their ears first.\n\n1. Listen to **Listen Close: Sounds, Rhymes & Claps!** and clap along with every word.\n2. Explore **Sound & Rhyme Picture Glossary**. Listen to cat, sun and hat. Point to pictures, draw or say the two that rhyme. For extra practice, try **Crossword** or **Word Scramble** with a helper.\n3. Open **Beginning Sounds & Rhyming Meadow** and **Clap the Beats & The Sound Train**, and toggle the labels after guessing aloud.\n4. Keep **Sound Detective Classroom Poster** nearby for quick practice.\n5. Play **Sort It: Which Sound Skill Are We Using?** and point to or say the sounds you hear.\n6. Try **Check Your Sound Ears** together.\n7. Share your ideas using **Sound Talk Starters**, **Fun Sound & Rhyme Tricks**, and **Curious Questions About Sounds & Rhymes**.\n8. Go on **Explore Challenge: Sound & Rhyme Scavenger Hunt!**\n\nChildren can speak, point, clap, draw, or tap answers with a partner or helper.",
         "objectives": [
           {
-            "id": "ke-goal-crossword",
-            "label": "Try the glossary Crossword with a helper",
-            "kind": "game",
-            "gameType": "crossword",
-            "resourceRef": "ke-glossary"
-          },
-          {
-            "id": "ke-goal-scramble",
-            "label": "Try the glossary Word Scramble with a helper",
-            "kind": "game",
-            "gameType": "wordScramble",
-            "resourceRef": "ke-glossary"
+            "id": "ke-goal-show",
+            "label": "I found two words that rhyme",
+            "kind": "manual",
+            "resourceRef": "ke-visual-sounds"
           },
           {
             "id": "ke-goal-sort",
-            "label": "Play the Sound Skills Concept Sort",
-            "kind": "visited",
-            "resourceRef": "ke-sort"
+            "label": "Sort all the sound cards",
+            "kind": "game",
+            "resourceRef": "ke-sort",
+            "gameType": "conceptSort"
           },
           {
             "id": "ke-goal-quiz",
@@ -932,80 +931,146 @@
         "questions": [
           {
             "type": "mcq",
-            "question": "Which picture word begins with the same /b/ sound as ball and boat?",
+            "question": "Which word starts with the same sound as ball and boat?",
             "options": [
-              "Banana, because it begins with the /b/ sound",
-              "Mitten, because it begins with the /m/ sound",
-              "Sock, because it begins with the /s/ sound",
-              "Moon, because it begins with the /m/ sound"
+              "Banana",
+              "Mitten",
+              "Sock",
+              "Moon"
             ],
-            "correctAnswer": "Banana, because it begins with the /b/ sound",
+            "correctAnswer": "Banana",
             "conceptLabel": "beginning sounds",
-            "studyKey": "question-cdf64cdd87"
+            "studyKey": "question-cdf64cdd87",
+            "optionFeedback": [
+              "Ball, boat and banana all begin with the same little pop of your lips. Say them slowly.",
+              "Stretch the first sound in mitten. Can you hear a hum? Listen for how ball starts.",
+              "Say sock very slowly. You can hold its first sound. Try holding the first sound in ball.",
+              "Moon starts with your lips together and a hum. Listen for a quick pop like the start of boat."
+            ],
+            "transferPrompt": "Say bear and bed. Find or name one more thing that starts with the same sound.",
+            "transferCriteria": [
+              "I named a new word.",
+              "I can say its first sound."
+            ]
           },
           {
             "type": "mcq",
-            "question": "Listen closely to the end of the word FROG. Which word rhymes with frog?",
+            "question": "Which word rhymes with frog?",
             "options": [
-              "Fish, because both words start with /f/",
-              "Friend, because frogs and friends are fun",
-              "Log, because frog and log both end with -og",
-              "Sun, because frogs like to sit in the sun"
+              "Fish",
+              "Friend",
+              "Log",
+              "Sun"
             ],
-            "correctAnswer": "Log, because frog and log both end with -og",
+            "correctAnswer": "Log",
             "conceptLabel": "recognizing rhymes",
-            "studyKey": "question-73987c95bf"
+            "studyKey": "question-73987c95bf",
+            "optionFeedback": [
+              "Say frog, fish. The first sounds match. Listen to the ends this time.",
+              "Say frog, friend. Try stretching the end of each word. Do they sound alike?",
+              "Frog and log rhyme. Say them together and listen for the same ending.",
+              "A frog can sit in the sun. Say the two words aloud. Do they end with the same sound?"
+            ],
+            "transferPrompt": "A dog sees a frog. Say the two words. Make up a short rhyme with dog.",
+            "transferCriteria": [
+              "I said two rhyming words.",
+              "I listened to their endings."
+            ]
           },
           {
             "type": "mcq",
-            "question": "Which pair of words belongs in the same -ug word family as BUG?",
+            "question": "Which two words belong to the same word family as bug?",
             "options": [
-              "Ball and bat, because they start with /b/",
-              "Mug and rug, because both end with -ug",
-              "Bee and tree, because both end with -ee",
-              "Cat and hat, because both end with -at"
+              "Ball and bat",
+              "Mug and rug",
+              "Bee and tree",
+              "Cat and hat"
             ],
-            "correctAnswer": "Mug and rug, because both end with -ug",
-            "conceptLabel": "word families"
+            "correctAnswer": "Mug and rug",
+            "conceptLabel": "word families",
+            "optionFeedback": [
+              "Ball and bat start like bug. Say the last part of each word instead.",
+              "Bug, mug and rug all end with the same sound. Change just the first sound to make each word.",
+              "Bee and tree rhyme with each other. Now say bug. Does it share their ending?",
+              "Cat and hat end in the sound you hear in at. Listen for the ending of bug."
+            ],
+            "transferPrompt": "Say sun and fun. Can you make another word by changing the first sound in sun?",
+            "transferCriteria": [
+              "I changed the first sound.",
+              "I kept the ending."
+            ]
           },
           {
             "type": "mcq",
-            "question": "Say the word ELEPHANT slowly and clap every beat. How many syllables does elephant have?",
+            "question": "Say elephant slowly. How many beats, or syllables, do you hear?",
             "options": [
-              "1 clap, because it names one big animal",
-              "2 claps, because it has two big ears",
-              "4 claps, because it is a very long word",
-              "3 claps, because you hear el-e-phant"
+              "One beat",
+              "Two beats",
+              "Four beats",
+              "Three beats"
             ],
-            "correctAnswer": "3 claps, because you hear el-e-phant",
+            "correctAnswer": "Three beats",
             "conceptLabel": "counting syllables",
-            "studyKey": "question-20a5f9e94b"
+            "studyKey": "question-20a5f9e94b",
+            "optionFeedback": [
+              "One animal can have a name with many beats. Say elephant with your hand under your chin.",
+              "Clap when your voice starts each new beat. Listen for the small beat in the middle.",
+              "Try saying elephant at speaking speed. Tap only when you hear a new beat.",
+              "El, e, phant. Your voice makes three beats. Try one clap for each beat."
+            ],
+            "transferPrompt": "Say banana. Clap, tap or nod once for each beat. Show how many beats you heard.",
+            "transferCriteria": [
+              "I moved once for each beat.",
+              "I showed my count."
+            ]
           },
           {
             "type": "mcq",
-            "question": "Ride the sound train and blend these three sounds smoothly together: /k/ … /a/ … /t/. What word do you hear?",
+            "question": "Blend the sounds /k/ … /a/ … /t/. Use the short a in apple. What word do you hear?",
             "options": [
-              "Cat, when you slide /k/, /a/, and /t/ smoothly",
-              "Dog, when you slide /d/, /o/, and /g/ smoothly",
-              "Sun, when you slide /s/, /u/, and /n/ smoothly",
-              "Hat, when you slide /h/, /a/, and /t/ smoothly"
+              "Cat",
+              "Cap",
+              "Cut",
+              "Hat"
             ],
-            "correctAnswer": "Cat, when you slide /k/, /a/, and /t/ smoothly",
+            "correctAnswer": "Cat",
             "conceptLabel": "blending phonemes",
-            "studyKey": "question-4d1bb4bd09"
+            "studyKey": "question-4d1bb4bd09",
+            "optionFeedback": [
+              "The sounds slide together to make cat. Listen for the first sound in kitten and the last sound in hat.",
+              "Cap ends with your lips together. Listen to the last sound again. Do your lips close or does your tongue tap?",
+              "Say cut. Now use the short a in apple in the middle. What word do you hear?",
+              "Hat has a breathy sound at the start. Try the first sound in kite instead."
+            ],
+            "transferPrompt": "Change the first sound in cat to the first sound in moon. Slide the sounds together. Say or point to the new word.",
+            "transferCriteria": [
+              "I changed the first sound.",
+              "I put the sounds together."
+            ]
           },
           {
             "type": "mcq",
-            "question": "A friend says \"cat and car rhyme because they both start the same!\" What should you tell your friend?",
+            "question": "Cat and car start alike. What do you listen for to check if two words rhyme?",
             "options": [
-              "Yes, any two words that start alike always rhyme",
-              "Yes, because both words have three letters inside",
-              "No, rhyming words must match at the ending sound",
-              "No, only animal names are allowed to rhyme"
+              "The first sound",
+              "The number of letters",
+              "The ending sounds",
+              "The number of beats"
             ],
-            "correctAnswer": "No, rhyming words must match at the ending sound",
+            "correctAnswer": "The ending sounds",
             "conceptLabel": "rhyme vs beginning sound",
-            "studyKey": "question-0386e94e55"
+            "studyKey": "question-0386e94e55",
+            "optionFeedback": [
+              "Try sun and sock. Their first sound matches. Listen to how different the rest sounds.",
+              "Cat and dog each have three letters. Say them out loud. Do they rhyme?",
+              "Listen from the vowel to the end. Cat and hat rhyme. Cat and car end in different sounds.",
+              "Dog and sun each have one beat. Say them together and listen to the part after the first sound."
+            ],
+            "transferPrompt": "Do boat and goat rhyme? Do boat and ball rhyme? Say each pair and show which pair belongs together.",
+            "transferCriteria": [
+              "I tried both pairs.",
+              "I showed which sounds match."
+            ]
           },
           {
             "type": "shortAnswer",

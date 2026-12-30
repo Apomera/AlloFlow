@@ -254,8 +254,7 @@ describe('Live Class Share — Teacher Hub <-> Student Client P2P end-to-end', (
       onStateChange: (snap) => { badStatus = snap.status; }
     });
     badStudent.connect();
-    await new Promise(r => setTimeout(r, 30));
-    expect(badStatus).toBe('pin_rejected');
+    await vi.waitFor(() => expect(badStatus).toBe('pin_rejected'));
 
     // 2. Legitimate student joins with correct PIN
     let studentSnap = null;
@@ -272,17 +271,16 @@ describe('Live Class Share — Teacher Hub <-> Student Client P2P end-to-end', (
       onResource: (item, flags) => receivedResources.push({ item, flags })
     });
     student.connect();
-    await new Promise(r => setTimeout(r, 40));
-
-    expect(studentSnap.status).toBe('connected');
-    expect(studentSnap.transport).toBe('direct');
-    expect(hub.getSnapshot().peers.some(p => p.codename === 'Solar Otter' && p.verified && p.transport === 'direct')).toBe(true);
+    await vi.waitFor(() => {
+      expect(studentSnap?.status).toBe('connected');
+      expect(studentSnap.transport).toBe('direct');
+      expect(hub.getSnapshot().peers.some(p => p.codename === 'Solar Otter' && p.verified && p.transport === 'direct')).toBe(true);
+    });
 
     // 3. Push a chunked lesson over P2P
     const pushRes = await hub.pushResource({ id: 'res-1', type: 'simplified', title: 'Photosynthesis (Grade 5)', body: 'Plants make food using sunlight.' });
-    await new Promise(r => setTimeout(r, 30));
     expect(pushRes).toEqual({ delivered: 1, failed: 0, total: 1 });
-    expect(receivedResources).toHaveLength(1);
+    await vi.waitFor(() => expect(receivedResources).toHaveLength(1));
     expect(receivedResources[0].item.title).toBe('Photosynthesis (Grade 5)');
 
     // 4. Unified single-channel Session Adapter syncs Live Poll doc over the SAME DataChannel
@@ -291,15 +289,15 @@ describe('Live Class Share — Teacher Hub <-> Student Client P2P end-to-end', (
     student.sessionAdapter.onSnapshot(sessRef, (snap) => { if (snap.exists()) pollSnaps.push(snap.data()); });
     const teacherSessRef = hub.sessionAdapter.refFromArgs(['artifacts', 'app1', 'public', 'data', 'sessions', 'M4N7Q']);
     await hub.sessionAdapter.setDoc(teacherSessRef, { activePoll: { question: 'What pigment captures light?', options: ['Chlorophyll', 'Water'] } });
-    await new Promise(r => setTimeout(r, 30));
-    expect(pollSnaps[pollSnaps.length - 1]?.activePoll?.question).toBe('What pigment captures light?');
+    await vi.waitFor(() => expect(pollSnaps[pollSnaps.length - 1]?.activePoll?.question).toBe('What pigment captures light?'));
 
     // 5. Student raises hand & sends an answer -> lands in teacher RAM only, wiped by clearClassData()
     student.setHandRaised(true);
     student.sendAnswer('res-1', { choice: 'Chlorophyll' });
-    await new Promise(r => setTimeout(r, 30));
-    expect(hub.getSnapshot().peers.find(p => p.codename === 'Solar Otter')?.handRaised).toBe(true);
-    expect(hub.getResponses()).toHaveLength(1);
+    await vi.waitFor(() => {
+      expect(hub.getSnapshot().peers.find(p => p.codename === 'Solar Otter')?.handRaised).toBe(true);
+      expect(hub.getResponses()).toHaveLength(1);
+    });
     expect(hub.getResponses()[0].payload).toEqual({ choice: 'Chlorophyll' });
 
     hub.clearClassData();
@@ -512,6 +510,23 @@ describe('Live Class Share — Teacher Hub <-> Student Client P2P end-to-end', (
     } finally { window.AlloModules.LiveShareView = LS; }
   });
 
+  it('queues the selected adaptation when the safety projection adds its original first', async () => {
+    const original = { id: 'original', type: 'simplified', data: 'Original passage.' };
+    const adapted = { id: 'adapted', type: 'simplified', data: 'Shorter passage.' };
+    const pushResource = vi.fn(async () => ({ delivered: 1, total: 1 }));
+    const snap = { code: 'B4C9D', status: 'live', peers: [], responses: [], groups: [] };
+    localStorage.setItem('alloflow_live_share_matchmaker_url', 'wss://match.test/ws');
+    act(() => root.render(React.createElement(LS.LiveSharePanel, {
+      activeResource: adapted, history: [original, adapted],
+      getStudentSafeResources: items => items.length === 1 ? [original, ...items] : items,
+      createHub: opts => ({ start: async () => opts.onStateChange(snap), getSnapshot: () => snap,
+        endSession: vi.fn(), buildJoinUrl: () => '', pushResource }),
+    })));
+    await act(async () => host.querySelector('[data-live-share-auto-push]').click());
+    await act(async () => host.querySelector('[data-live-share-start]').click());
+    expect(pushResource).toHaveBeenCalledWith(adapted, { open: true });
+  });
+
   it('renders Japanese group messages in local word order and keeps mixed-script names literal', async () => {
     const pack = JSON.parse(readFileSync(resolve('lang/japanese.js'), 'utf8'));
     const t = key => key.split('.').reduce((value, part) => value?.[part], pack);
@@ -596,16 +611,16 @@ describe('Live Class Share — Teacher Hub <-> Student Client P2P end-to-end', (
       onResource: (item, flags) => firstReceived.push({ item, flags })
     });
     s1.connect();
-    await new Promise(r => setTimeout(r, 35));
+    await vi.waitFor(() => expect(hub.getSnapshot().peers.some(p =>
+      p.codename === 'Bright Lynx' && p.state === 'open')).toBe(true));
 
     const pack = [
-      { id: 'item-1', type: 'simplified', title: 'Reading' },
+      { id: 'item-1', type: 'simplified', title: 'Reading', data: 'Plants need water.' },
       { id: 'item-2', type: 'glossary', title: 'Vocabulary' }
     ];
     const packRes = await hub.pushAllResources(pack, { openId: 'item-1' });
-    await new Promise(r => setTimeout(r, 35));
+    await vi.waitFor(() => expect(firstReceived).toHaveLength(2));
     expect(packRes.itemsSent).toBe(2);
-    expect(firstReceived).toHaveLength(2);
     expect(firstReceived.find(x => x.item.id === 'item-1')?.flags.open).toBe(true);
     expect(firstReceived.find(x => x.item.id === 'item-2')?.flags.quiet).toBe(true);
 
@@ -622,8 +637,9 @@ describe('Live Class Share — Teacher Hub <-> Student Client P2P end-to-end', (
       onResource: (item, flags) => lateReceived.push({ item, flags })
     });
     s2.connect();
-    await new Promise(r => setTimeout(r, 45));
-    expect(lateReceived).toHaveLength(2);
+    await vi.waitFor(() => expect(lateReceived).toHaveLength(2));
+    expect(lateReceived.filter(x => x.flags.open).map(x => x.item)).toEqual([pack[0]]);
+    expect(lateReceived.find(x => x.item.id === 'item-2')?.flags.quiet).toBe(true);
 
     hub.endSession();
     s1.disconnect();
@@ -774,16 +790,16 @@ describe('Live Class Share — Teacher Hub <-> Student Client P2P end-to-end', (
       onStateChange: (snap) => { studentSnap = snap; }
     });
     student.connect();
-    await new Promise(r => setTimeout(r, 35));
+    await vi.waitFor(() => expect(student.getSnapshot().status).toBe('connected'));
 
     hub.sendPulsePrompt({ question: 'Ready for the quiz?', options: ['✅ Got it', '⏳ Need a moment'] });
-    await new Promise(r => setTimeout(r, 25));
-    expect(studentSnap.activePulse?.question).toBe('Ready for the quiz?');
+    await vi.waitFor(() => expect(studentSnap.activePulse?.question).toBe('Ready for the quiz?'));
 
     student.sendPulseReply('✅ Got it');
-    await new Promise(r => setTimeout(r, 25));
-    expect(hub.getSnapshot().activePulse?.counts['✅ Got it']).toBe(1);
-    expect(hub.getSnapshot().activePulse?.totalReplies).toBe(1);
+    await vi.waitFor(() => {
+      expect(hub.getSnapshot().activePulse?.counts['✅ Got it']).toBe(1);
+      expect(hub.getSnapshot().activePulse?.totalReplies).toBe(1);
+    });
 
     const csv = LS.formatLiveShareResponsesCsv(hub.getResponses());
     expect(csv).toContain('Gentle Robin');
@@ -800,8 +816,7 @@ describe('Live Class Share — Teacher Hub <-> Student Client P2P end-to-end', (
     expect(hub.getResponses()).toHaveLength(0);
 
     hub.clearPulsePrompt();
-    await new Promise(r => setTimeout(r, 25));
-    expect(studentSnap.activePulse).toBeNull();
+    await vi.waitFor(() => expect(studentSnap.activePulse).toBeNull());
 
     hub.endSession();
     student.disconnect();
@@ -1040,30 +1055,29 @@ describe('Live Class Share — Teacher Hub <-> Student Client P2P end-to-end', (
       onStateChange: (snap) => { s1Snap = snap; }
     });
     s1.connect();
-    await new Promise(r => setTimeout(r, 35));
+    await vi.waitFor(() => expect(s1Snap?.status).toBe('connected'));
 
     // Student raises hand and answers -> teacher lowers hand non-destructively -> hand drops on BOTH ends while response stays!
     s1.setHandRaised(true);
     s1.sendAnswer('r1', { choice: 'B' });
-    await new Promise(r => setTimeout(r, 30));
+    await vi.waitFor(() => {
+      expect(hub.getSnapshot().peers[0]?.handRaised).toBe(true);
+      expect(hub.getResponses()).toHaveLength(1);
+    });
     const peerId = hub.getSnapshot().peers[0].peerId;
-    expect(hub.getSnapshot().peers[0].handRaised).toBe(true);
     expect(s1Snap.handRaised).toBe(true);
 
     hub.lowerHand(peerId);
-    await new Promise(r => setTimeout(r, 30));
+    await vi.waitFor(() => expect(s1Snap.handRaised).toBe(false));
     expect(hub.getSnapshot().peers[0].handRaised).toBe(false);
-    expect(s1Snap.handRaised).toBe(false);
     expect(hub.getResponses()).toHaveLength(1);
 
     // lowerAllHands resets raised hands cleanly too
     s1.setHandRaised(true);
-    await new Promise(r => setTimeout(r, 25));
-    expect(hub.getSnapshot().peers[0].handRaised).toBe(true);
+    await vi.waitFor(() => expect(hub.getSnapshot().peers[0].handRaised).toBe(true));
     hub.lowerAllHands();
-    await new Promise(r => setTimeout(r, 25));
+    await vi.waitFor(() => expect(s1Snap.handRaised).toBe(false));
     expect(hub.getSnapshot().peers[0].handRaised).toBe(false);
-    expect(s1Snap.handRaised).toBe(false);
     expect(hub.getResponses()).toHaveLength(1);
     hub.endSession();
     s1.disconnect();
@@ -1201,14 +1215,15 @@ describe('Live Class Share — Teacher Hub <-> Student Client P2P end-to-end', (
       onStateChange: (snap) => { s1Snap = snap; }
     });
     s1.connect();
-    await new Promise(r => setTimeout(r, 35));
+    await vi.waitFor(() => expect(s1.getSnapshot().status).toBe('connected'));
 
     // Teacher enables Eyes-Up pause -> student receives immediately over DTLS
     hub.setAttentionPause(true, 'Eyes up — look at the whiteboard');
-    await new Promise(r => setTimeout(r, 25));
-    expect(hub.getSnapshot().attentionPaused).toBe(true);
-    expect(s1Snap.attentionPaused).toBe(true);
-    expect(s1Snap.attentionMessage).toBe('Eyes up — look at the whiteboard');
+    await vi.waitFor(() => {
+      expect(hub.getSnapshot().attentionPaused).toBe(true);
+      expect(s1Snap.attentionPaused).toBe(true);
+      expect(s1Snap.attentionMessage).toBe('Eyes up — look at the whiteboard');
+    });
 
     // Late joiner immediately receives active Eyes-Up pause state on connect
     let s2Snap = null;
@@ -1223,8 +1238,7 @@ describe('Live Class Share — Teacher Hub <-> Student Client P2P end-to-end', (
       onStateChange: (snap) => { s2Snap = snap; }
     });
     s2.connect();
-    await new Promise(r => setTimeout(r, 40));
-    expect(s2Snap.attentionPaused).toBe(true);
+    await vi.waitFor(() => expect(s2Snap.attentionPaused).toBe(true));
 
     // Privacy invariant: Eyes-Up message NEVER crossed the Matchmaker WebSocket!
     const allSignaling = net.signalLog.map(x => x.raw).join('\n');
@@ -1233,9 +1247,10 @@ describe('Live Class Share — Teacher Hub <-> Student Client P2P end-to-end', (
 
     // Teacher resumes -> both students clear cleanly
     hub.setAttentionPause(false);
-    await new Promise(r => setTimeout(r, 25));
-    expect(s1Snap.attentionPaused).toBe(false);
-    expect(s2Snap.attentionPaused).toBe(false);
+    await vi.waitFor(() => {
+      expect(s1Snap.attentionPaused).toBe(false);
+      expect(s2Snap.attentionPaused).toBe(false);
+    });
     hub.endSession();
     s1.disconnect();
     s2.disconnect();
@@ -1373,7 +1388,11 @@ describe('Live Class Share — Teacher Hub <-> Student Client P2P end-to-end', (
     });
     s1.connect();
     s2.connect();
-    await new Promise(r => setTimeout(r, 45));
+    await vi.waitFor(() => {
+      expect(s1Snap?.status).toBe('connected');
+      expect(s2Snap?.status).toBe('connected');
+      expect(hub.getSnapshot().peers.filter(p => p.verified)).toHaveLength(2);
+    });
 
     // 1. Private individual UDL push sends 3rd Grade Spanish version ONLY to Solar Otter!
     const otterPeer = hub.getSnapshot().peers.find(p => p.codename === 'Solar Otter');
@@ -1382,25 +1401,28 @@ describe('Live Class Share — Teacher Hub <-> Student Client P2P end-to-end', (
       { id: 'udl-3-es', type: 'simplified', title: 'Reading (3rd · Spanish)' },
       { open: true, peerIds: [otterPeer.peerId] }
     );
-    await new Promise(r => setTimeout(r, 30));
     expect(privRes).toEqual({ delivered: 1, failed: 0, total: 1 });
-    expect(s1Resources.map(x => x.id)).toEqual(['udl-3-es']);
+    await vi.waitFor(() => expect(s1Resources.map(x => x.id)).toEqual(['udl-3-es']));
     expect(s2Resources).toHaveLength(0); // Bright Owl never received Solar Otter's private scaffold!
 
     // 2. Synchronized DTLS classroom timer reaches connected students (zero signaling leakage!)
     const timer = hub.startTimer(120_000, 'Read & highlight');
-    await new Promise(r => setTimeout(r, 25));
     expect(timer.endsAt).toBeGreaterThan(Date.now());
-    expect(s1Snap.activeTimer?.endsAt).toBe(timer.endsAt);
-    expect(s2Snap.activeTimer?.endsAt).toBe(timer.endsAt);
+    await vi.waitFor(() => {
+      expect(s1Snap.activeTimer?.endsAt).toBe(timer.endsAt);
+      expect(s2Snap.activeTimer?.endsAt).toBe(timer.endsAt);
+    });
+    expect(s2Resources).toHaveLength(0);
 
     const allSignalingBeforeLock = net.signalLog.map(x => x.raw).join('\n');
     expect(allSignalingBeforeLock).not.toContain('Read & highlight');
     expect(allSignalingBeforeLock).not.toContain('udl-3-es');
 
     hub.clearTimer();
-    await new Promise(r => setTimeout(r, 25));
-    expect(s1Snap.activeTimer).toBeNull();
+    await vi.waitFor(() => {
+      expect(s1Snap.activeTimer).toBeNull();
+      expect(s2Snap.activeTimer).toBeNull();
+    });
 
     // 3. Locking room keeps connected students live while rejecting new joiners cleanly with room_locked
     hub.setRoomLocked(true);
@@ -1416,8 +1438,7 @@ describe('Live Class Share — Teacher Hub <-> Student Client P2P end-to-end', (
       onStateChange: (snap) => { lockedSnap = snap; }
     });
     stranger.connect();
-    await new Promise(r => setTimeout(r, 35));
-    expect(lockedSnap?.status).toBe('room_locked');
+    await vi.waitFor(() => expect(lockedSnap?.status).toBe('room_locked'));
     expect(hub.getSnapshot().peers).toHaveLength(2); // Existing 2 students unaffected!
 
     hub.endSession();
@@ -1507,6 +1528,23 @@ describe('Live Class Share — Teacher Hub <-> Student Client P2P end-to-end', (
       emitStudent({ code: 'U7D3L', codename: 'Solar Otter', status: 'connected', transport: 'direct', handRaised: false, hasConnectedOnce: true, activePulse: null, myPulseChoice: '', activeTimer: { endsAt: Date.now() + 90_000, label: '' } });
     });
     expect(host.querySelector('[data-live-share-student-timer]').textContent).toContain('⏱');
+    vi.useFakeTimers();
+    const now = Date.now();
+    const activeTimer = { endsAt: now + 300000 + 60300, clockOffsetMs: 300000, label: 'Read' };
+    act(() => emitStudent({ code: 'U7D3L', codename: 'Solar Otter', status: 'connected', transport: 'direct', handRaised: false, hasConnectedOnce: true, activePulse: null, myPulseChoice: '', activeTimer }));
+    const studentTimerText = () => host.querySelector('[data-live-share-student-timer]').textContent;
+    expect(studentTimerText()).toContain('01:01');
+    act(() => vi.advanceTimersByTime(300));
+    expect(studentTimerText()).toContain('01:00');
+    vi.setSystemTime(now + 59200);
+    act(() => window.dispatchEvent(new Event('pageshow')));
+    expect(studentTimerText()).toContain('00:02');
+    act(() => vi.advanceTimersByTime(1100));
+    expect(studentTimerText()).toContain("Time's up");
+    act(() => emitStudent({ code: 'U7D3L', codename: 'Solar Otter', status: 'connected', transport: 'direct', handRaised: false, hasConnectedOnce: true, activeTimer: { paused:true, remainingMs: 59400 } }));
+    expect(studentTimerText()).toContain('Paused 01:00');
+    act(() => vi.advanceTimersByTime(10000));
+    expect(studentTimerText()).toContain('Paused 01:00');
   });
 
   it('supports small-group multi-select UDL push, End-class 2-step safety confirm, True/False Pulse preset + Enter, roster filter (>=6 peers), projector lock warning, and Share Chooser theme CSS', async () => {
@@ -1654,16 +1692,16 @@ describe('Live Class Share — Teacher Hub <-> Student Client P2P end-to-end', (
       onStateChange: (snap) => { s1Snap = snap; }
     });
     s1.connect();
-    await new Promise(r => setTimeout(r, 35));
+    await vi.waitFor(() => expect(s1.getSnapshot().status).toBe('connected'));
 
     // 1. Short-Answer Exit Ticket Pulse over DTLS (zero signaling leakage + unwrapped CSV cell!)
     hub.sendPulsePrompt({ question: 'Why do plants need chlorophyll?', responseType: 'text', options: [] });
-    await new Promise(r => setTimeout(r, 25));
-    expect(s1Snap.activePulse?.responseType).toBe('text');
+    await vi.waitFor(() => expect(s1Snap.activePulse?.responseType).toBe('text'));
     s1.sendPulseReply('It absorbs sunlight to make glucose.');
-    await new Promise(r => setTimeout(r, 25));
-    expect(hub.getSnapshot().activePulse?.totalReplies).toBe(1);
-    expect(hub.getSnapshot().activePulse?.replies[0].choice).toBe('It absorbs sunlight to make glucose.');
+    await vi.waitFor(() => {
+      expect(hub.getSnapshot().activePulse?.totalReplies).toBe(1);
+      expect(hub.getSnapshot().activePulse?.replies[0].choice).toBe('It absorbs sunlight to make glucose.');
+    });
 
     const csv = LS.formatLiveShareResponsesCsv(hub.getResponses());
     expect(csv).toContain('Solar Otter');
@@ -1688,7 +1726,7 @@ describe('Live Class Share — Teacher Hub <-> Student Client P2P end-to-end', (
       registerGlobalAdapter: false
     });
     s1Rejoined.connect();
-    await new Promise(r => setTimeout(r, 40));
+    await vi.waitFor(() => expect(s1Rejoined.getSnapshot().status).toBe('connected'));
     expect(hub.getSnapshot().peers.filter(p => p.codename === 'Solar Otter')).toHaveLength(1);
     expect(hub.getSnapshot().peers[0].state).toBe('open');
 
@@ -1824,7 +1862,7 @@ describe('Live Class Share — Teacher Hub <-> Student Client P2P end-to-end', (
       registerGlobalAdapter: false
     });
     s1.connect();
-    await new Promise(r => setTimeout(r, 35));
+    await vi.waitFor(() => expect(s1.getSnapshot().status).toBe('connected'));
 
     const peerId = hub.getSnapshot().peers[0].peerId;
     await hub.pushResource({ id: 'r-es', type: 'simplified', title: 'Reading (3rd · Spanish)' }, { open: true, peerIds: [peerId] });
@@ -1915,6 +1953,90 @@ describe('Live Class Share — Teacher Hub <-> Student Client P2P end-to-end', (
     expect(host.querySelector('[data-live-share-student-waiting]')).toBeNull();
   });
 
+  it('shares one dock timer and keeps targeted sends current when the host projects a fresh copy on each render', async () => {
+    const onLiveAdapterChange = vi.fn(), onClassTimerAction = vi.fn(), setClassTimer = vi.fn(), pushResource = vi.fn();
+    const state = {
+      code: 'T6M1X', secret: 'SecretTokenValue12345678', pin: '', matchmakerUrl: 'wss://match.test/ws',
+      status: 'live', lastError: '', activeTimer: { paused: true, remainingMs: 39500 },
+      peers: [{peerId:'p1', codename:'Sky', state:'open', transport:'direct', verified:true}], responses:[]
+    };
+    const createHub = opts => ({
+      start: async () => opts.onStateChange(state), setClassTimer, pushResource, endSession:vi.fn(),
+      getSnapshot: () => ({ code: state.code, status: 'connecting', peers: [], responses: [] }),
+      getResponses: () => [], buildJoinUrl: () => 'https://class.test/app/?liveShare=T6M1X'
+    });
+    const render = title => act(() => root.render(React.createElement(LS.LiveSharePanel, {
+      createHub, onLiveAdapterChange, onClassTimerAction,
+      activeResource: title ? {id:'r1', type:'simplified', title} : null
+    })));
+    localStorage.setItem('alloflow_live_share_matchmaker_url', 'wss://match.test/ws');
+    render('Version 1');
+    await act(async () => host.querySelector('[data-live-share-start]').click());
+    const adapter = onLiveAdapterChange.mock.lastCall[0];
+    expect(adapter.code).toBe(state.code);
+    adapter.setClassTimer(state.activeTimer);
+    expect(setClassTimer).toHaveBeenCalledWith(state.activeTimer);
+    expect(host.querySelector('[data-live-share-timer-badge]').textContent).toContain('Paused 00:40');
+    const preset = host.querySelector('[data-live-share-timer-preset]');
+    act(() => preset.click());
+    expect(onClassTimerAction).toHaveBeenLastCalledWith('start', Number(preset.dataset.liveShareTimerPreset) * 60);
+    act(() => host.querySelector('[data-live-share-timer-extend]').click());
+    expect(onClassTimerAction).toHaveBeenLastCalledWith('extend');
+    act(() => host.querySelector('[data-live-share-timer-clear]').click());
+    expect(onClassTimerAction).toHaveBeenLastCalledWith('clear');
+    onLiveAdapterChange.mockClear();
+    // Host state updates recreate the projected object. Emitting an adapter
+    // for every copy feeds back into the host and can cause a render loop.
+    render('Version 1');
+    render('Version 2');
+    expect(onLiveAdapterChange).not.toHaveBeenCalled();
+    adapter.pushCurrentResource('p1');
+    expect(pushResource).toHaveBeenCalledWith(expect.objectContaining({ title:'Version 2' }), { peerIds:['p1'] });
+    render(null);
+    adapter.pushCurrentResource('p1');
+    expect(pushResource).toHaveBeenCalledOnce();
+  });
+
+  it.each([-300000, 300000])('matches teacher time for a late joiner with a %d ms device offset, then extends and clears', async shift => {
+    // Load a second copy with a separate clock, as on a student's phone.
+    const studentWindow = { React, AlloModules: {}, addEventListener: vi.fn(), removeEventListener: vi.fn() };
+    const StudentDate = class extends Date { static now() { return Date.now() + shift; } };
+    new Function('window', 'Date', readFileSync('live_share_module.js', 'utf8'))(studentWindow, StudentDate);
+    const net = createSimulatedNetwork('host');
+    const common = {
+      code: 'T6M1X', secret: 'SecretTokenValue12345678', matchmakerUrl: 'wss://match.test/ws',
+      WebSocketImpl: net.FakeWebSocket, RTCPeerConnectionImpl: net.FakeRTCPeerConnection, registerGlobalAdapter: false
+    };
+    const hub = LS.createLiveShareTeacherHub({ ...common, persistSession: false });
+    const student = studentWindow.AlloModules.createLiveShareStudentClient({ ...common, codename: 'Golden Lynx' });
+    try {
+      await hub.start();
+      const first = hub.startTimer(65000, 'Read');
+      student.connect();
+      const check = timer => {
+        const received = student.getSnapshot().activeTimer;
+        expect(received?.endsAt).toBe(timer.endsAt);
+        const studentLeft = received.endsAt - (StudentDate.now() + received.clockOffsetMs);
+        expect(Math.abs(studentLeft - (timer.endsAt - Date.now()))).toBeLessThan(250);
+      };
+      await vi.waitFor(() => check(first));
+      const second = hub.extendTimer(60000);
+      await vi.waitFor(() => check(second));
+      hub.setClassTimer({ remainingMs: 71500, paused: true, running: false, label: 'Read' });
+      await vi.waitFor(() => expect(student.getSnapshot().activeTimer).toMatchObject({ paused: true, remainingMs: 71500 }));
+      expect(hub.extendTimer().remainingMs).toBe(131500);
+      await vi.waitFor(() => expect(student.getSnapshot().activeTimer.remainingMs).toBe(131500));
+      const resumed = hub.setClassTimer({ running:true, endsAt: Date.now() + 131500, label:'Read' });
+      await vi.waitFor(() => check(resumed));
+      hub.clearTimer();
+      await vi.waitFor(() => expect(student.getSnapshot().activeTimer).toBeNull());
+      expect(net.signalLog.map(m => m.raw).join(' ')).not.toMatch(/timer-probe|timer-clock|Read/);
+    } finally {
+      hub.endSession();
+      student.disconnect();
+    }
+  });
+
   it('supports +1m DTLS timer extend, WCAG aria-live="off" timer role, Quick Pulse participation counter, clickable dock hands button, and zero-PII IT self-test report copy', async () => {
     // 1. extendTimer adds 60s cleanly over DTLS to connected students
     const net = createSimulatedNetwork('host');
@@ -1941,14 +2063,13 @@ describe('Live Class Share — Teacher Hub <-> Student Client P2P end-to-end', (
       onStateChange: (snap) => { sSnap = snap; }
     });
     student.connect();
-    await new Promise(r => setTimeout(r, 35));
+    await vi.waitFor(() => expect(sSnap?.status).toBe('connected'));
 
     const t1 = hub.startTimer(60_000);
-    await new Promise(r => setTimeout(r, 20));
+    await vi.waitFor(() => expect(sSnap.activeTimer?.endsAt).toBe(t1.endsAt));
     const t2 = hub.extendTimer(60_000);
-    await new Promise(r => setTimeout(r, 25));
     expect(t2.endsAt - t1.endsAt).toBeGreaterThanOrEqual(59_000);
-    expect(sSnap.activeTimer?.endsAt).toBe(t2.endsAt);
+    await vi.waitFor(() => expect(sSnap.activeTimer?.endsAt).toBe(t2.endsAt));
     hub.endSession();
     student.disconnect();
 
@@ -2128,7 +2249,7 @@ describe('Live Class Share — Teacher Hub <-> Student Client P2P end-to-end', (
       onFocusResource: (rid, title) => focusedEvents.push({ rid, title })
     });
     student.connect();
-    await new Promise(r => setTimeout(r, 35));
+    await vi.waitFor(() => expect(student.getSnapshot().status).toBe('connected'));
 
     await hub.pushResource({ id: 'r1', title: 'Reading Passage', type: 'simplified' });
     await hub.pushResource({ id: 'r2', title: 'Vocabulary Cards', type: 'glossary' });
@@ -2136,9 +2257,10 @@ describe('Live Class Share — Teacher Hub <-> Student Client P2P end-to-end', (
 
     const signalCountBefore = net.signalLog.length;
     const focusRes = hub.focusResource('r1', 'Reading Passage');
-    await new Promise(r => setTimeout(r, 25));
-    expect(focusRes).toEqual({ focused: 1, total: 1 });
-    expect(focusedEvents).toEqual([{ rid: 'r1', title: 'Reading Passage' }]);
+    await vi.waitFor(() => {
+      expect(focusRes).toEqual({ focused: 1, total: 1 });
+      expect(focusedEvents).toEqual([{ rid: 'r1', title: 'Reading Passage' }]);
+    });
     expect(net.signalLog.length).toBe(signalCountBefore); // Zero signaling bytes!
     hub.endSession();
     student.disconnect();
@@ -2460,9 +2582,10 @@ describe('Live Class Share — Teacher Hub <-> Student Client P2P end-to-end', (
       persistSession: false
     });
     await hub.start();
-    await new Promise(r => setTimeout(r, 30));
-    expect(hub.getSnapshot().status).toBe('live');
-    expect(hub.getSnapshot().signalTransport).toBe('http');
+    await vi.waitFor(() => {
+      expect(hub.getSnapshot().status).toBe('live');
+      expect(hub.getSnapshot().signalTransport).toBe('http');
+    });
 
     const received = [];
     const student = LS.createLiveShareStudentClient({
@@ -2477,17 +2600,18 @@ describe('Live Class Share — Teacher Hub <-> Student Client P2P end-to-end', (
       onResource: (item) => received.push(item)
     });
     student.connect();
-    await new Promise(r => setTimeout(r, 80));
-
-    expect(student.getSnapshot().status).toBe('connected');
-    expect(student.getSnapshot().signalTransport).toBe('http');
-    expect(hub.getSnapshot().peers.some(p => p.codename === 'Cosmic Falcon' && p.verified)).toBe(true);
+    await vi.waitFor(() => {
+      expect(student.getSnapshot().status).toBe('connected');
+      expect(student.getSnapshot().signalTransport).toBe('http');
+      expect(hub.getSnapshot().peers.some(p => p.codename === 'Cosmic Falcon' && p.verified)).toBe(true);
+    });
 
     const pushRes = await hub.pushResource({ id: 'canvas-res-1', type: 'simplified', title: 'Canvas Push Test', data: { text: 'Works!' } });
     expect(pushRes.delivered).toBe(1);
-    await new Promise(r => setTimeout(r, 40));
-    expect(received).toHaveLength(1);
-    expect(received[0].title).toBe('Canvas Push Test');
+    await vi.waitFor(() => {
+      expect(received).toHaveLength(1);
+      expect(received[0].title).toBe('Canvas Push Test');
+    });
 
     hub.endSession();
     student.disconnect();
@@ -2646,15 +2770,15 @@ describe('Live Class Share — Teacher Hub <-> Student Client P2P end-to-end', (
       onFocusResource: (id) => focusCalls.push(id)
     });
     stu.connect();
-    await new Promise(r => setTimeout(r, 40));
+    await vi.waitFor(() => expect(stu.getSnapshot().status).toBe('connected'));
     await hub.pushResource({ id: 'page-a', type: 'simplified', title: 'Page A' });
     hub.setFollowTeacher(true);
-    await new Promise(r => setTimeout(r, 30));
-    expect(stu.getSnapshot().followTeacher).toBe(true);
-    expect(focusCalls).toContain('page-a');
+    await vi.waitFor(() => {
+      expect(stu.getSnapshot().followTeacher).toBe(true);
+      expect(focusCalls).toContain('page-a');
+    });
     hub.setFollowTeacher(false);
-    await new Promise(r => setTimeout(r, 30));
-    expect(stu.getSnapshot().followTeacher).toBe(false);
+    await vi.waitFor(() => expect(stu.getSnapshot().followTeacher).toBe(false));
 
     hub.endSession();
     stu.disconnect();
@@ -2663,7 +2787,7 @@ describe('Live Class Share — Teacher Hub <-> Student Client P2P end-to-end', (
   it('guards Student View against stuck floating help ? button and unintended Adventure panel in AlloFlowANTI.txt', () => {
     const anti = readFileSync('AlloFlowANTI.txt', 'utf8');
     // 1. Floating ? button only uses showWizard when QuickStartWizard is actually open (teacher + role selected + not gate)
-    expect(anti).toContain('(isHelpMode || (showWizard && hasSelectedRole && isTeacherMode && !isGateOpen) || isWordSoundsMode');
+    expect(anti).toContain('(isHelpMode || (showWizard && hasSelectedRole && isTeacherMode && !isGateOpen) || (isWordSoundsMode && !studentSoundPractice)');
     expect(anti).not.toContain('(isHelpMode || showWizard || isWordSoundsMode');
     // 2. Live Share student entry clears showWizard and passes t + onFollowTeacherChange
     expect(anti).toContain('onFollowTeacherChange: setLiveShareFollowTeacher');

@@ -172,10 +172,32 @@ describe('Round 8 UX & Print/Keyboard Polish across Present Mode, Results, Pathw
   });
 
   it('packets-pathway.js: marks Arabic/Persian family notes RTL, handles Escape for print preview & narration stop, and revokes blobs at 15s', () => {
+    const dom = new JSDOM(read('packets-pathway.html'), {
+      url: 'https://packets.example.test/packets-pathway.html#step=3&teacher=1',
+      runScripts: 'outside-only'
+    });
+    const w = dom.window;
+    openWindows.push(w);
+    const doc = w.document;
+    w.matchMedia = () => ({ matches: false, addEventListener() {}, addListener() {} });
+    for (const script of doc.querySelectorAll('script[src]')) {
+      w.eval(read(script.getAttribute('src').split('?')[0]));
+    }
+    doc.dispatchEvent(new w.Event('DOMContentLoaded'));
+    const select = doc.getElementById('pw-home-lang');
+    const sheet = doc.getElementById('pw-builder-sheet');
+    for (const lang of ['ar', 'fa', 'ps', 'ur', 'en']) {
+      select.value = lang;
+      select.dispatchEvent(new w.Event('change', { bubbles: true }));
+      doc.getElementById('pw-print-family').click();
+      const note = sheet.querySelector('[data-print-kind="family_note"]');
+      expect(sheet.hidden).toBe(false);
+      expect(note.lang).toBe(lang);
+      expect(note.dir || 'ltr').toBe(lang === 'en' ? 'ltr' : 'rtl');
+      doc.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      expect(sheet.hidden).toBe(true);
+    }
     const src = read('packets-pathway.js');
-    expect(src).toContain("if (note.languageCode === 'ar' || note.languageCode === 'fa')");
-    expect(src).toContain("box.setAttribute('dir', 'rtl')");
-    expect(src).toContain("var printSheet = $('pw-builder-sheet');");
     expect(src).toContain('stopNarration();');
     expect(src).toContain('}, 15000);');
     expect(src).not.toContain('}, 2500);');

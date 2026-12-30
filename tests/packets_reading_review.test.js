@@ -8,6 +8,8 @@ const page = readFileSync('packets-reading-plan.html', 'utf8');
 for (const [, src] of page.matchAll(/<script defer src="([^"]+)"/g)) {
   if (src !== 'packets-page.js' && src !== 'packets-reading-plan.js') require('../' + src);
 }
+// Opening staff review loads the starter, weekly and pathway question builders.
+for (const file of require('../dev-tools/build_packets_reading_kit.cjs').PLANNER_SCRIPTS) require('../' + file);
 const review = require('../packets_reading_review.js');
 const lessons = require('../packets_reading_lessons.js');
 const catalog = require('../packets_starter_packs.js');

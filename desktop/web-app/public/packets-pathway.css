@@ -2317,6 +2317,63 @@ body:not(.pw-high-contrast) .pw-picture-focus [data-pw-listen="prompt"] {
     grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .pw-picture-focus .pw-picture-model + .pw-pic-grid { margin-top: .5rem; }
+.pw-listening-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+  margin-block: .45rem;
+}
+.pw-listening-tools .pw-btn {
+  font-size: .9em;
+  min-height: 44px;
+  padding: .35em .7em;
+}
+.pw-listening-tools .pw-sound-long { display: none; }
+.pw-listening-tools .pw-sound-short { display: inline-flex; align-items: center; flex-direction: row; gap: .25rem; }
+.pw-picture-focus .pw-listening-tools { display: grid; grid-template-columns: .95fr .7fr 1.5fr 1.45fr; }
+.pw-picture-focus .pw-listening-tools .pw-btn { min-width: 0; height: auto; padding-inline: .15em; overflow-wrap: anywhere; }
+.pw-listening-tools .pw-btn, .pw-listening-tools ~ .pw-audio-row .pw-btn { justify-content: center; text-align: center; }
+.pw-picture-focus #pw-stage-host:has(.pw-listening-tools) h3 { min-height: 0; }
+@media (max-width: 23rem) {
+  .pw-picture-focus .pw-listening-tools { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+body:not(.pw-high-contrast) .pw-listening-tools [aria-pressed="true"] {
+  background: #e4f6ef;
+  color: #13503f;
+  border-color: #377861;
+}
+#pw-stage-host [hidden] { display: none !important; }
+#pw-stage-host .pw-choices-grid:has(.pw-listening-pair) {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .65rem;
+}
+.pw-listening-pair {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-width: 0;
+  gap: .4rem;
+}
+.pw-listening-pair button {
+  min-width: 0;
+  min-height: 44px;
+  padding: .5em;
+  overflow-wrap: anywhere;
+  justify-content: center;
+  text-align: center;
+}
+.pw-listening-pair .pw-pic-svg {
+  display: block;
+  width: min(100%, 6rem);
+  height: auto;
+  margin: 0 auto .3em;
+}
+.pw-listening-pair .pw-choice-btn[aria-keyshortcuts]::before { display: none; }
+.pw-listening-pair .pw-replay { display: flex; align-items: center; gap: .4rem; }
+.pw-listening-pair .pw-replay svg { width: 1.2em; height: 1.2em; }
+@media (max-width: 42rem) {
+  #pw-stage-host .pw-choices-grid:has(.pw-listening-pair) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pw-listening-tools .pw-btn { flex: 1 1 5.5em; padding-inline: .2em; }
+}
 .pw-picture-focus #pw-stage-host .pw-lesson-box h3 { min-height: 0; }
 .pw-picture-focus .pw-pic-grid {
   grid-template-columns: repeat(2, minmax(0, 1fr));

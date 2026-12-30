@@ -25,7 +25,7 @@ const activeDoms = [];
 const cleanups = [];
 
 function createTestHost(html = '<!doctype html><html lang="en"><head><title>PAE v4 Test</title></head><body><main><h1>PAE Learning Lab</h1><h2>Widget Host</h2><div id="mount"></div></main></body></html>') {
-  const dom = new JSDOM(html, { url: 'http://localhost/pae-study.html' });
+  const dom = new JSDOM(html, { url: 'http://localhost/pae-library.html' });
   activeDoms.push(dom);
   const { window: win } = dom;
   const mount = win.document.getElementById('mount');
@@ -81,7 +81,7 @@ describe('PAE v4 Modular Addons & Mobile CSS — Security, CSP & Responsive Cont
   it('enforces zero innerHTML, zero inline styles, zero eval/Function, zero storage, zero network, and zero literal style/script tags in study_v4_addons.js', () => {
     expect(/\binnerHTML\b|\bouterHTML\b|\binsertAdjacentHTML\b|document\.write\s*\(/i.test(addonsSrc)).toBe(false);
     expect(/\.style\s*\.|\bsetAttribute\s*\(\s*['"]style['"]/i.test(addonsSrc)).toBe(false);
-    expect(/\beval\s*\(|\bFunction\s*\(|new\s+Function/i.test(addonsSrc)).toBe(false);
+    expect(/\beval\s*\(|\bFunction\s*\(|new\s+Function/.test(addonsSrc)).toBe(false);
     expect(/https?:\/\//i.test(addonsSrc)).toBe(false);
     expect(/SpeechRecognition|localStorage|sessionStorage|indexedDB|document\.cookie|XMLHttpRequest|WebSocket|sendBeacon|\bfetch\s*\(/i.test(addonsSrc)).toBe(false);
     expect(/<(?:style|script)\b/i.test(addonsSrc)).toBe(false);
@@ -107,7 +107,7 @@ describe('PAE v4 Modular Addons & Mobile CSS — Security, CSP & Responsive Cont
 
   it('attaches window.PaeStudyV4Addons cleanly in a browser/JSDOM script context', () => {
     const dom = new JSDOM('<!doctype html><html lang="en"><body></body></html>', {
-      url: 'http://localhost/pae-study.html',
+      url: 'http://localhost/pae-library.html',
       runScripts: 'dangerously',
     });
     activeDoms.push(dom);
@@ -125,7 +125,7 @@ describe('Upgrade #1 — 12-Language Waitlist Welcome Packet & SMS Share', () =>
   it('generates standalone zero-script 1-page printable HTML across all 12 PAE languages including Arabic RTL', () => {
     expect(welcomeData.order).toHaveLength(12);
     for (const code of welcomeData.order) {
-      const shareUrl = 'pae-study.html?lang=' + code + '#playlist=PAE-WAIT-1';
+      const shareUrl = 'http://localhost/pae-study.html?lang=' + code;
       const html = Addons.buildWaitlistWelcomeHtml(code, welcomeData, sampleQrSvg, shareUrl);
       const expectedDir = code === 'ar' ? 'rtl' : 'ltr';
 
@@ -140,13 +140,19 @@ describe('Upgrade #1 — 12-Language Waitlist Welcome Packet & SMS Share', () =>
       // 3 steps + 4-week paper tracker rows + decoded title text
       const dom = new JSDOM(html);
       activeDoms.push(dom);
-      expect(dom.window.document.body.textContent).toContain(welcomeData.languages[code].title);
+      const body = dom.window.document.body.textContent;
+      expect(body).toContain(welcomeData.languages[code].title);
+      expect(body).toContain(welcomeData.languages[code].subtitle);
+      expect(body).toContain(welcomeData.languages[code].intakeReturnNote);
+      expect(body).toContain(shareUrl);
+      expect(body).not.toContain('#playlist=');
       expect(dom.window.document.querySelectorAll('.steps li')).toHaveLength(3);
       expect(dom.window.document.querySelectorAll('tbody tr')).toHaveLength(4);
 
       const sms = Addons.buildSmsShareText(code, welcomeData, shareUrl);
       expect(sms).toContain(shareUrl);
       expect(sms).not.toContain('{URL}');
+      expect(sms).not.toContain('#playlist=');
     }
   });
 
@@ -453,7 +459,7 @@ describe('Upgrade #6A — Safe Recursive-Descent Scientific Calculator & HiSET F
 });
 
 describe('Upgrade #5 — CASAS STEPS & GOALS Practice Simulator', () => {
-  it('estimates honest NRS EFL 1-6 bands accurately across thresholds', () => {
+  it('routes six score ranges to practice playlists without estimating placement', () => {
     const efl1 = Addons.estimateCasasEflBand(2, 20, casasData.eflBands);
     const efl2 = Addons.estimateCasasEflBand(6, 20, casasData.eflBands);
     const efl3 = Addons.estimateCasasEflBand(10, 20, casasData.eflBands);
@@ -467,7 +473,11 @@ describe('Upgrade #5 — CASAS STEPS & GOALS Practice Simulator', () => {
     expect(efl4.efl).toBe(4);
     expect(efl5.efl).toBe(5);
     expect(efl6.efl).toBe(6);
-    expect(efl6.isPracticeEstimate).toBe(true);
+    for (const band of [efl1, efl2, efl3, efl4, efl5, efl6]) {
+      expect(band.isPracticeEstimate).toBe(true);
+      expect(band).not.toHaveProperty('scaleRangeLabel');
+      expect(band.label).not.toMatch(/\b(?:NRS|EFL|placement)\b/i);
+    }
     expect(efl6.recommendedPlaylistId).toBe('hiset-rla-sci-ss-prep');
   });
 
@@ -513,7 +523,11 @@ describe('Upgrade #5 — CASAS STEPS & GOALS Practice Simulator', () => {
     // Submit & verify report card + 1-click playlist jump + axe
     const report = sim.submit();
     expect(report.band.efl).toBeGreaterThanOrEqual(1);
-    expect(mount.querySelector('.pae-casas-report')).not.toBeNull();
+    const advice = mount.querySelector('.pae-casas-report .pae-casas-efl-card');
+    expect(advice.textContent).toContain('Suggested practice');
+    expect(advice.textContent).toContain(report.band.label);
+    expect(advice.textContent).toContain('1 of 20 correct (5%)');
+    expect(advice.textContent).not.toMatch(/\b(?:EFL|NRS|placement|MSG)\b|estimated (?:score|practice band)/i);
     mount.querySelector('.pae-casas-jump-btn').click();
     expect(jumpedPlaylists).toHaveLength(1);
     expect(jumpedPlaylists[0].playlistId).toBe(report.band.recommendedPlaylistId);

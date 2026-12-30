@@ -2,16 +2,19 @@
   {
     "path": "allopacks/current/american_revolution_causes_grade5.allopack.json",
     "slug": "american_revolution_causes_grade5",
+    "learning_purpose": "Compare British and colonial views on taxes and trace how a dispute grew into a revolution.",
     "submitted_at": "2026-07-21T11:00:00.000Z"
   },
   {
     "path": "allopacks/current/ancient_egypt_grade6.allopack.json",
     "slug": "ancient_egypt_grade6",
+    "learning_purpose": "Follow the Nile flood cycle to explain how extra food made new kinds of work possible.",
     "submitted_at": "2026-09-05T22:50:00.000Z"
   },
   {
     "path": "allopacks/current/area_perimeter_grade4.allopack.json",
     "slug": "area_perimeter_grade4",
+    "learning_purpose": "Measure rectangles and explain why perimeter uses lengths and area uses square units.",
     "submitted_at": "2026-07-21T12:00:00.000Z",
     "credit": "AlloFlow flagship; AI-assisted illustrations and authored diagrams, educator review pending",
     "tags": [
@@ -25,6 +28,7 @@
   {
     "path": "allopacks/current/argument_evidence_grade6.allopack.json",
     "slug": "argument_evidence_grade6",
+    "learning_purpose": "Take apart an argument and show how the reasoning connects a claim to its evidence.",
     "submitted_at": "2026-09-06T00:30:00.000Z",
     "credit": "AlloFlow flagship; AI-assisted illustrations and authored diagrams, educator review pending",
     "tags": [
@@ -38,6 +42,7 @@
   {
     "path": "allopacks/current/body_systems_grade6.allopack.json",
     "slug": "body_systems_grade6",
+    "learning_purpose": "Trace how the lungs and heart work together when someone starts to run.",
     "submitted_at": "2026-07-21T17:00:00.000Z",
     "credit": "AlloFlow flagship; AI-assisted illustrations and authored diagrams, educator review pending",
     "tags": [
@@ -52,6 +57,7 @@
   {
     "path": "allopacks/current/cell_structure_grade7.allopack.json",
     "slug": "cell_structure_grade7",
+    "learning_purpose": "Compare a plant cell with an animal cell and explain what each shared part does.",
     "submitted_at": "2026-07-21T01:00:00.000Z",
     "credit": "AlloFlow flagship; AI-assisted illustrations and authored diagrams, educator review pending",
     "tags": [
@@ -66,6 +72,7 @@
   {
     "path": "allopacks/current/central_idea_grade7.allopack.json",
     "slug": "central_idea_grade7",
+    "learning_purpose": "Support a text’s central idea with a quotation and explain why those words matter.",
     "submitted_at": "2026-07-21T14:00:00.000Z",
     "credit": "AlloFlow flagship; AI-assisted illustrations and authored diagrams, educator review pending",
     "tags": [
@@ -79,6 +86,7 @@
   {
     "path": "allopacks/current/chemical_reactions_grade8.allopack.json",
     "slug": "chemical_reactions_grade8",
+    "learning_purpose": "Compare properties before and after a change to decide whether a new substance formed.",
     "submitted_at": "2026-09-06T00:10:00.000Z",
     "credit": "AlloFlow flagship; AI-assisted illustrations and authored diagrams, educator review pending",
     "tags": [
@@ -93,11 +101,13 @@
   {
     "path": "allopacks/current/constitution_grade8.allopack.json",
     "slug": "constitution_grade8",
+    "learning_purpose": "Follow a veto and an override to see how branches of government check one another.",
     "submitted_at": "2026-07-21T04:00:00.000Z"
   },
   {
     "path": "allopacks/current/context_clues_grade3.allopack.json",
     "slug": "context_clues_grade3",
+    "learning_purpose": "Use context clues to work out word meanings, then reread each sentence to check that the meaning fits.",
     "submitted_at": "2026-09-05T23:10:00.000Z",
     "credit": "AlloFlow flagship; AI-assisted illustrations and authored diagrams, educator review pending",
     "tags": [
@@ -111,66 +121,79 @@
   {
     "path": "allopacks/current/crew_ask_grade6_8.allopack.json",
     "slug": "crew_ask_grade6_8",
+    "learning_purpose": "Rehearse a request for help that names the task, the sticking point and a useful next step.",
     "submitted_at": "2026-09-13T18:00:00.000Z"
   },
   {
     "path": "allopacks/current/crew_attention_grade6_8.allopack.json",
     "slug": "crew_attention_grade6_8",
+    "learning_purpose": "Spot a distraction and choose a way to focus that keeps needed tools within reach.",
     "submitted_at": "2026-09-13T18:00:00.000Z"
   },
   {
     "path": "allopacks/current/crew_feedback_grade6_8.allopack.json",
     "slug": "crew_feedback_grade6_8",
+    "learning_purpose": "Use a rubric to compare feedback with a work sample and choose one revision.",
     "submitted_at": "2026-09-13T18:00:00.000Z"
   },
   {
     "path": "allopacks/current/crew_halfway_grade6_8.allopack.json",
     "slug": "crew_halfway_grade6_8",
+    "learning_purpose": "Study a plan that stalled, find the step that broke down and decide what to check next.",
     "submitted_at": "2026-09-13T18:00:00.000Z"
   },
   {
     "path": "allopacks/current/crew_norms_grade6_8.allopack.json",
     "slug": "crew_norms_grade6_8",
+    "learning_purpose": "Turn a shared value into a classroom agreement that gives everyone a way to participate.",
     "submitted_at": "2026-09-13T18:00:00.000Z"
   },
   {
     "path": "allopacks/current/crew_perspective_grade6_8.allopack.json",
     "slug": "crew_perspective_grade6_8",
+    "learning_purpose": "Separate what you observed from what you guessed and ask a question about another perspective.",
     "submitted_at": "2026-09-13T18:00:00.000Z"
   },
   {
     "path": "allopacks/current/crew_repair_grade6_8.allopack.json",
     "slug": "crew_repair_grade6_8",
+    "learning_purpose": "Compare two ways to respond to harm and choose a repair that considers who was affected.",
     "submitted_at": "2026-09-13T18:00:00.000Z"
   },
   {
     "path": "allopacks/current/crew_story_grade6_8.allopack.json",
     "slug": "crew_story_grade6_8",
+    "learning_purpose": "Plan a student-led conference using a work sample to explain progress toward a goal.",
     "submitted_at": "2026-09-13T18:00:00.000Z"
   },
   {
     "path": "allopacks/current/crew_system_grade6_8.allopack.json",
     "slug": "crew_system_grade6_8",
+    "learning_purpose": "Design a routine for keeping track of assignments and decide how to tell whether it helps.",
     "submitted_at": "2026-09-13T18:00:00.000Z"
   },
   {
     "path": "allopacks/current/crew_teamwork_grade6_8.allopack.json",
     "slug": "crew_teamwork_grade6_8",
+    "learning_purpose": "Map out a group project so teammates know which tasks depend on one another.",
     "submitted_at": "2026-09-13T18:00:00.000Z"
   },
   {
     "path": "allopacks/current/crew_upstander_grade6_8.allopack.json",
     "slug": "crew_upstander_grade6_8",
+    "learning_purpose": "Practice a small way to include someone who is left out or talked over.",
     "submitted_at": "2026-09-13T18:00:00.000Z"
   },
   {
     "path": "allopacks/current/crew_zones_grade6_8.allopack.json",
     "slug": "crew_zones_grade6_8",
+    "learning_purpose": "Use a fictional check-in to choose or ask for a support that fits the task.",
     "submitted_at": "2026-09-13T18:00:00.000Z"
   },
   {
     "path": "allopacks/current/data_and_typical_grade6.allopack.json",
     "slug": "data_and_typical_grade6",
+    "learning_purpose": "Compare measures of a typical value and explain what a single statistic leaves out.",
     "submitted_at": "2026-09-06T04:10:00.000Z",
     "credit": "AlloFlow flagship; AI-assisted illustrations and authored diagrams, educator review pending",
     "tags": [
@@ -184,6 +207,7 @@
   {
     "path": "allopacks/current/day_night_sky_grade1.allopack.json",
     "slug": "day_night_sky_grade1",
+    "learning_purpose": "Use a model of Earth’s spin to explain why we have day and night.",
     "submitted_at": "2026-09-05T21:10:00.000Z",
     "credit": "AlloFlow flagship; AI-assisted illustrations and authored diagrams, educator review pending",
     "tags": [
@@ -198,6 +222,7 @@
   {
     "path": "allopacks/current/decimal_place_value_grade5.allopack.json",
     "slug": "decimal_place_value_grade5",
+    "learning_purpose": "Compare decimals by place value and show when two different-looking numbers are equal.",
     "submitted_at": "2026-09-08T00:00:00.000Z",
     "credit": "AlloFlow flagship; AI-assisted illustrations and authored diagrams, educator review pending",
     "tags": [
@@ -211,6 +236,7 @@
   {
     "path": "allopacks/current/ecosystems_food_webs_grade5.allopack.json",
     "slug": "ecosystems_food_webs_grade5",
+    "learning_purpose": "Follow energy through a food web and explain the roles of producers, consumers and decomposers.",
     "submitted_at": "2026-07-21T08:00:00.000Z",
     "credit": "AlloFlow flagship; AI-assisted illustrations and authored diagrams, educator review pending",
     "tags": [
@@ -225,6 +251,7 @@
   {
     "path": "allopacks/current/energy_transfer_grade4.allopack.json",
     "slug": "energy_transfer_grade4",
+    "learning_purpose": "Use clues from moving or warming objects to show where energy went.",
     "submitted_at": "2026-09-06T04:20:00.000Z",
     "credit": "AlloFlow flagship; AI-assisted illustrations and authored diagrams, educator review pending",
     "tags": [
@@ -238,6 +265,7 @@
   {
     "path": "allopacks/current/equal_groups_grade3.allopack.json",
     "slug": "equal_groups_grade3",
+    "learning_purpose": "Build arrays of equal groups in rows and columns. Write a multiplication equation for each array.",
     "submitted_at": "2026-09-06T03:30:00.000Z",
     "credit": "AlloFlow flagship; AI-assisted illustrations and authored diagrams, educator review pending",
     "tags": [
@@ -251,6 +279,7 @@
   {
     "path": "allopacks/current/figurative_language_grade5.allopack.json",
     "slug": "figurative_language_grade5",
+    "learning_purpose": "Explain an author’s comparison, then write a metaphor of your own.",
     "submitted_at": "2026-07-20T03:00:00.000Z",
     "credit": "AlloFlow flagship; AI-assisted illustrations and authored diagrams, educator review pending",
     "tags": [
@@ -264,6 +293,7 @@
   {
     "path": "allopacks/current/forces_motion_grade3.allopack.json",
     "slug": "forces_motion_grade3",
+    "learning_purpose": "Compare pushes and pulls to explain how balanced and unbalanced forces affect motion.",
     "submitted_at": "2026-09-05T13:20:00.000Z",
     "credit": "AlloFlow flagship; AI-generated illustrations, educator review pending",
     "tags": [
@@ -276,6 +306,7 @@
   {
     "path": "allopacks/current/fractions_number_line_grade4.allopack.json",
     "slug": "fractions_number_line_grade4",
+    "learning_purpose": "Place a fraction on a number line and explain what the numerator and denominator tell you.",
     "submitted_at": "2026-07-21T02:00:00.000Z",
     "credit": "AlloFlow flagship; AI-assisted illustrations and authored diagrams, educator review pending",
     "tags": [
@@ -289,6 +320,7 @@
   {
     "path": "allopacks/current/habitats_diversity_grade2.allopack.json",
     "slug": "habitats_diversity_grade2",
+    "learning_purpose": "Compare two habitats and point to evidence for how each meets living things’ needs.",
     "submitted_at": "2026-09-08T00:00:00.000Z",
     "credit": "AlloFlow flagship; AI-assisted illustrations and authored diagrams, educator review pending",
     "tags": [
@@ -302,6 +334,7 @@
   {
     "path": "allopacks/current/linear_equations_grade8.allopack.json",
     "slug": "linear_equations_grade8",
+    "learning_purpose": "Read the starting value and slope of a line and explain what they mean in a real situation.",
     "submitted_at": "2026-07-21T16:00:00.000Z",
     "credit": "AlloFlow flagship; AI-assisted illustrations and authored diagrams, educator review pending",
     "tags": [
@@ -315,11 +348,13 @@
   {
     "path": "allopacks/current/local_government_grade4.allopack.json",
     "slug": "local_government_grade4",
+    "learning_purpose": "Trace a local rule or budget choice to the people who make that decision.",
     "submitted_at": "2026-09-06T01:30:00.000Z"
   },
   {
     "path": "allopacks/current/magnetism_grade6.allopack.json",
     "slug": "magnetism_grade6",
+    "learning_purpose": "Use a magnet’s poles and the materials around it to predict attraction or repulsion.",
     "submitted_at": "2026-07-21T07:00:00.000Z",
     "credit": "AlloFlow flagship; AI-assisted illustrations and authored diagrams, educator review pending",
     "tags": [
@@ -334,6 +369,7 @@
   {
     "path": "allopacks/current/main_idea_grade4.allopack.json",
     "slug": "main_idea_grade4",
+    "learning_purpose": "Name a passage’s topic, state its main idea and choose details that support it.",
     "submitted_at": "2026-07-21T10:00:00.000Z",
     "credit": "AlloFlow flagship; AI-assisted illustrations and authored diagrams, educator review pending",
     "tags": [
@@ -347,6 +383,7 @@
   {
     "path": "allopacks/current/making_ten_grade1.allopack.json",
     "slug": "making_ten_grade1",
+    "learning_purpose": "Split ten objects into two groups and use those number partners to add.",
     "submitted_at": "2026-09-06T00:50:00.000Z",
     "credit": "AlloFlow flagship; AI-assisted illustrations and authored diagrams, educator review pending",
     "tags": [
@@ -360,11 +397,13 @@
   {
     "path": "allopacks/current/map_skills_grade3.allopack.json",
     "slug": "map_skills_grade3",
+    "learning_purpose": "Read maps using a key and compass rose, then choose landmarks to help a visitor follow a route.",
     "submitted_at": "2026-09-05T22:30:00.000Z"
   },
   {
     "path": "allopacks/current/materials_grade2.allopack.json",
     "slug": "materials_grade2",
+    "learning_purpose": "Compare how materials handle water and choose one that fits a job.",
     "submitted_at": "2026-09-05T23:50:00.000Z",
     "credit": "AlloFlow flagship; AI-generated illustrations, educator review pending",
     "tags": [
@@ -377,6 +416,7 @@
   {
     "path": "allopacks/current/moon_phases_grade6.allopack.json",
     "slug": "moon_phases_grade6",
+    "learning_purpose": "Use a model of the Sun, Earth and Moon to explain why the Moon’s shape seems to change.",
     "submitted_at": "2026-09-05T13:00:00.000Z",
     "credit": "AlloFlow flagship; AI-assisted illustrations and authored diagrams, educator review pending",
     "tags": [
@@ -391,6 +431,7 @@
   {
     "path": "allopacks/current/natural_selection_grade8.allopack.json",
     "slug": "natural_selection_grade8",
+    "learning_purpose": "Explain how an inherited trait can become more common in a population over generations.",
     "submitted_at": "2026-09-06T04:30:00.000Z",
     "credit": "AlloFlow flagship; AI-assisted illustrations and authored diagrams, educator review pending",
     "tags": [
@@ -404,6 +445,7 @@
   {
     "path": "allopacks/current/photosynthesis_grade7.allopack.json",
     "slug": "photosynthesis_grade7",
+    "learning_purpose": "Trace the carbon in a plant’s sugar back to carbon dioxide and explain how light supplies energy for plant growth.",
     "submitted_at": "2026-07-20T01:00:00.000Z",
     "credit": "AlloFlow flagship; AI-assisted illustrations and authored diagrams, educator review pending",
     "tags": [
@@ -418,6 +460,7 @@
   {
     "path": "allopacks/current/place_value_grade2.allopack.json",
     "slug": "place_value_grade2",
+    "learning_purpose": "Build a three-digit number with hundreds, tens and ones and show what each digit is worth.",
     "submitted_at": "2026-09-05T22:10:00.000Z",
     "credit": "AlloFlow flagship; AI-assisted illustrations and authored diagrams, educator review pending",
     "tags": [
@@ -431,6 +474,7 @@
   {
     "path": "allopacks/current/plant_needs_grade3.allopack.json",
     "slug": "plant_needs_grade3",
+    "learning_purpose": "Follow seeds as they sprout. Compare young bean plants to test how light or water affects plant growth.",
     "submitted_at": "2026-07-21T18:00:00.000Z",
     "credit": "AlloFlow flagship; AI-generated illustrations, educator review pending",
     "tags": [
@@ -443,6 +487,7 @@
   {
     "path": "allopacks/current/plate_tectonics_grade6.allopack.json",
     "slug": "plate_tectonics_grade6",
+    "learning_purpose": "Use fossil clues and a plate map to explain how moving plates change Earth’s surface.",
     "submitted_at": "2026-07-21T05:00:00.000Z",
     "credit": "AlloFlow flagship; AI-assisted illustrations and authored diagrams, educator review pending",
     "tags": [
@@ -457,6 +502,7 @@
   {
     "path": "allopacks/current/point_of_view_grade4.allopack.json",
     "slug": "point_of_view_grade4",
+    "learning_purpose": "Identify the narrator and show how their point of view limits what the reader can know.",
     "submitted_at": "2026-09-05T13:40:00.000Z",
     "credit": "AlloFlow flagship; AI-assisted illustrations and authored diagrams, educator review pending",
     "tags": [
@@ -470,6 +516,7 @@
   {
     "path": "allopacks/current/probability_models_grade7.allopack.json",
     "slug": "probability_models_grade7",
+    "learning_purpose": "Compare a probability model with results from trials and explain where they differ.",
     "submitted_at": "2026-09-08T00:00:00.000Z",
     "credit": "AlloFlow flagship; AI-assisted illustrations and authored diagrams, educator review pending",
     "tags": [
@@ -483,6 +530,7 @@
   {
     "path": "allopacks/current/proportional_relationships_grade7.allopack.json",
     "slug": "proportional_relationships_grade7",
+    "learning_purpose": "Check a table or graph for a proportional relationship and find the constant of proportionality.",
     "submitted_at": "2026-07-21T15:00:00.000Z",
     "credit": "AlloFlow flagship; AI-assisted illustrations and authored diagrams, educator review pending",
     "tags": [
@@ -496,6 +544,7 @@
   {
     "path": "allopacks/current/ratios_real_life_grade6.allopack.json",
     "slug": "ratios_real_life_grade6",
+    "learning_purpose": "Find the cost per unit to compare two sizes of the same product.",
     "submitted_at": "2026-07-21T06:00:00.000Z",
     "credit": "AlloFlow flagship; AI-assisted illustrations and authored diagrams, educator review pending",
     "tags": [
@@ -509,11 +558,13 @@
   {
     "path": "allopacks/current/rules_and_fairness_grade1.allopack.json",
     "slug": "rules_and_fairness_grade1",
+    "learning_purpose": "Choose a classroom rule, explain who it helps and ask whether it treats people fairly.",
     "submitted_at": "2026-09-06T03:10:00.000Z"
   },
   {
     "path": "allopacks/current/scarcity_choice_grade7.allopack.json",
     "slug": "scarcity_choice_grade7",
+    "learning_purpose": "Compare choices when time or resources are limited and name the next best option given up.",
     "submitted_at": "2026-09-06T01:50:00.000Z",
     "credit": "AlloFlow flagship; AI-assisted illustrations and authored diagrams, educator review pending",
     "tags": [
@@ -528,6 +579,7 @@
   {
     "path": "allopacks/current/simple_machines_grade5.allopack.json",
     "slug": "simple_machines_grade5",
+    "learning_purpose": "Find a simple machine in an everyday object and explain the trade between force and distance.",
     "submitted_at": "2026-07-21T13:00:00.000Z",
     "credit": "AlloFlow flagship; AI-assisted illustrations and authored diagrams, educator review pending",
     "tags": [
@@ -542,6 +594,7 @@
   {
     "path": "allopacks/current/sound_vibration_grade1.allopack.json",
     "slug": "sound_vibration_grade1",
+    "learning_purpose": "Compare sounds and point to the part of each object whose vibrations make the sound.",
     "submitted_at": "2026-09-08T00:00:00.000Z",
     "credit": "AlloFlow flagship; AI-assisted illustrations and authored diagrams, educator review pending",
     "tags": [
@@ -555,6 +608,7 @@
   {
     "path": "allopacks/current/states_of_matter_grade4.allopack.json",
     "slug": "states_of_matter_grade4",
+    "learning_purpose": "Use a particle model to explain what changes as a solid melts or a liquid becomes a gas.",
     "submitted_at": "2026-07-21T09:00:00.000Z",
     "credit": "AlloFlow flagship; AI-generated illustrations, educator review pending",
     "tags": [
@@ -567,6 +621,7 @@
   {
     "path": "allopacks/current/story_retell_grade2.allopack.json",
     "slug": "story_retell_grade2",
+    "learning_purpose": "Retell a story in order and show how a character’s problem gets solved.",
     "submitted_at": "2026-09-05T21:20:00.000Z",
     "credit": "AlloFlow flagship; AI-assisted illustrations and authored diagrams, educator review pending",
     "tags": [
@@ -580,6 +635,7 @@
   {
     "path": "allopacks/current/theme_development_grade8.allopack.json",
     "slug": "theme_development_grade8",
+    "learning_purpose": "Write a theme statement and trace how three moments in the story develop it.",
     "submitted_at": "2026-09-06T03:40:00.000Z",
     "credit": "AlloFlow flagship; AI-assisted illustrations and authored diagrams, educator review pending",
     "tags": [
@@ -593,11 +649,13 @@
   {
     "path": "allopacks/current/then_and_now_grade2.allopack.json",
     "slug": "then_and_now_grade2",
+    "learning_purpose": "Use a historical source to show one thing that changed over time and one thing that stayed the same.",
     "submitted_at": "2026-09-06T03:20:00.000Z"
   },
   {
     "path": "allopacks/current/volume_grade5.allopack.json",
     "slug": "volume_grade5",
+    "learning_purpose": "Count layers of unit cubes in a box and connect that count to the volume formula.",
     "submitted_at": "2026-09-05T23:30:00.000Z",
     "credit": "AlloFlow flagship; AI-assisted illustrations and authored diagrams, educator review pending",
     "tags": [
@@ -611,6 +669,7 @@
   {
     "path": "allopacks/current/water_cycle_grade6.allopack.json",
     "slug": "water_cycle_grade6",
+    "learning_purpose": "Follow water through evaporation, condensation and precipitation and explain how clouds form.",
     "submitted_at": "2026-07-20T00:00:00.000Z",
     "subject": "Science",
     "grade_level": "6",
@@ -628,6 +687,7 @@
   {
     "path": "allopacks/current/weather_vs_climate_grade5.allopack.json",
     "slug": "weather_vs_climate_grade5",
+    "learning_purpose": "Compare a daily forecast with a long-term pattern to explain weather and climate.",
     "submitted_at": "2026-07-20T02:00:00.000Z",
     "credit": "AlloFlow flagship; AI-generated illustrations, educator review pending",
     "tags": [
@@ -640,6 +700,7 @@
   {
     "path": "allopacks/current/weathering_erosion_grade4.allopack.json",
     "slug": "weathering_erosion_grade4",
+    "learning_purpose": "Use clues in a landscape to tell where rock broke apart, moved and settled.",
     "submitted_at": "2026-09-08T00:00:00.000Z",
     "credit": "AlloFlow flagship; AI-assisted illustrations and authored diagrams, educator review pending",
     "tags": [
@@ -653,6 +714,7 @@
   {
     "path": "allopacks/current/word_families_grade1.allopack.json",
     "slug": "word_families_grade1",
+    "learning_purpose": "Keep a word ending, change the first sound and read the new rhyming words.",
     "submitted_at": "2026-09-06T01:10:00.000Z",
     "credit": "AlloFlow flagship; AI-assisted illustrations and authored diagrams, educator review pending",
     "tags": [
@@ -666,6 +728,7 @@
   {
     "path": "allopacks/current/source_media_literacy_grade7_8.allopack.json",
     "slug": "source_media_literacy_grade7_8",
+    "learning_purpose": "Trace a claim to its original source, compare independent reports and decide what the evidence supports.",
     "subject": "English Language Arts",
     "tags": [
       "teacher-review-draft",
@@ -679,6 +742,7 @@
   {
     "path": "allopacks/current/paper_bridge_fair_test_grade5_6.allopack.json",
     "slug": "paper_bridge_fair_test_grade5_6",
+    "learning_purpose": "Compare two paper bridge shapes in repeated trials and use the results to propose a fair next test.",
     "subject": "Science",
     "tags": [
       "teacher-review-draft",
@@ -692,171 +756,205 @@
   {
     "path": "allopacks/current/checks_balances_constitution_grade9_12.allopack.json",
     "slug": "checks_balances_constitution_grade9_12",
+    "learning_purpose": "Analyze how a veto, a nomination and judicial review distribute power across the three branches.",
     "submitted_at": "2026-12-05T18:30:00.000Z"
   },
   {
     "path": "allopacks/current/dna_protein_synthesis_grade9_10.allopack.json",
     "slug": "dna_protein_synthesis_grade9_10",
+    "learning_purpose": "Use a diagram to trace how a cell reads instructions from DNA to make a protein.",
     "submitted_at": "2026-12-05T18:10:00.000Z"
   },
   {
     "path": "allopacks/current/quadratic_functions_grade9_10.allopack.json",
     "slug": "quadratic_functions_grade9_10",
+    "learning_purpose": "Connect a quadratic equation to its graph by locating the vertex, line of symmetry and real roots.",
     "submitted_at": "2026-12-05T18:00:00.000Z"
   },
   {
     "path": "allopacks/current/rhetorical_analysis_grade9_10.allopack.json",
     "slug": "rhetorical_analysis_grade9_10",
+    "learning_purpose": "Analyze how a writer builds trust, uses evidence and appeals to an audience.",
     "submitted_at": "2026-12-05T18:20:00.000Z"
   },
   {
     "path": "allopacks/current/counting_making_ten_grade_k.allopack.json",
     "slug": "counting_making_ten_grade_k",
+    "learning_purpose": "Count each object once, compare two groups and fill the empty spaces in a ten-frame.",
     "submitted_at": "2026-12-05T19:30:00.000Z"
   },
   {
     "path": "allopacks/current/letter_sounds_rhyming_grade_k.allopack.json",
     "slug": "letter_sounds_rhyming_grade_k",
+    "learning_purpose": "Listen for beginning sounds, match words that rhyme and blend sounds into a word.",
     "submitted_at": "2026-12-05T19:35:00.000Z"
   },
   {
     "path": "allopacks/current/community_helpers_grade_k.allopack.json",
     "slug": "community_helpers_grade_k",
+    "learning_purpose": "Match helpers to their tools and tell a good you can hold from a service someone provides.",
     "submitted_at": "2026-12-05T19:45:00.000Z"
   },
   {
     "path": "allopacks/current/living_things_needs_grade_k.allopack.json",
     "slug": "living_things_needs_grade_k",
+    "learning_purpose": "Compare a plant and an animal and show how a habitat provides what living things need.",
     "submitted_at": "2026-12-05T19:40:00.000Z"
   },
   {
     "path": "allopacks/current/sel_asking_help_upstander_grade3_5.allopack.json",
     "slug": "sel_asking_help_upstander_grade3_5",
+    "learning_purpose": "Ask for a specific hint and show how upstanders can invite a classmate to join an activity.",
     "submitted_at": "2026-12-06T00:25:00.000Z"
   },
   {
     "path": "allopacks/current/sel_big_feelings_tools_grade_k_3.allopack.json",
     "slug": "sel_big_feelings_tools_grade_k_3",
+    "learning_purpose": "Name a feeling in a pretend situation, notice a body clue and choose a calming tool.",
     "submitted_at": "2026-12-06T00:15:00.000Z"
   },
   {
     "path": "allopacks/current/sel_classroom_agreements_grade_k_2.allopack.json",
     "slug": "sel_classroom_agreements_grade_k_2",
+    "learning_purpose": "Practice taking turns and show how a classroom agreement helps everyone join in.",
     "submitted_at": "2026-12-06T00:10:00.000Z"
   },
   {
     "path": "allopacks/current/sel_repair_mistakes_grade2_5.allopack.json",
     "slug": "sel_repair_mistakes_grade2_5",
+    "learning_purpose": "Explain the effect of a mistake and practice an apology with a specific way to repair it.",
     "submitted_at": "2026-12-06T00:20:00.000Z"
   },
   {
     "path": "allopacks/current/ai_literacy_verification_grade7_12.allopack.json",
     "slug": "ai_literacy_verification_grade7_12",
+    "learning_purpose": "Trace an AI-generated claim to its source and check its context against independent evidence.",
     "submitted_at": "2026-12-06T00:36:00.000Z"
   },
   {
     "path": "allopacks/current/personal_finance_budgeting_grade8_12.allopack.json",
     "slug": "personal_finance_budgeting_grade8_12",
+    "learning_purpose": "Build a sample budget from take-home pay and compare simple and compound interest.",
     "submitted_at": "2026-12-06T00:45:00.000Z"
   },
   {
     "path": "allopacks/current/chemistry_stoichiometry_reactions_grade10_12.allopack.json",
     "slug": "chemistry_stoichiometry_reactions_grade10_12",
+    "learning_purpose": "Balance a reaction equation and use its coefficients to compare quantities of reactants and products.",
     "submitted_at": "2026-12-06T01:10:00.000Z"
   },
   {
     "path": "allopacks/current/sel_executive_function_stress_grade9_12.allopack.json",
     "slug": "sel_executive_function_stress_grade9_12",
+    "learning_purpose": "Break a study task into a first step and plan short sessions to practice recalling ideas.",
     "submitted_at": "2026-12-06T01:05:00.000Z"
   },
   {
     "path": "allopacks/current/argumentative_writing_counterclaims_grade10_12.allopack.json",
     "slug": "argumentative_writing_counterclaims_grade10_12",
+    "learning_purpose": "Write a debatable claim, combine evidence from sources and respond to a counterclaim.",
     "submitted_at": "2026-12-06T09:25:00.000Z"
   },
   {
     "path": "allopacks/current/industrial_revolution_urbanization_grade9_12.allopack.json",
     "slug": "industrial_revolution_urbanization_grade9_12",
+    "learning_purpose": "Trace how steam power and factory work changed where people lived and worked.",
     "submitted_at": "2026-12-06T09:15:00.000Z"
   },
   {
     "path": "allopacks/current/physics_forces_energy_circuits_grade9_12.allopack.json",
     "slug": "physics_forces_energy_circuits_grade9_12",
+    "learning_purpose": "Use diagrams and calculations to explain changes in motion, energy and electric circuits.",
     "submitted_at": "2026-12-06T09:10:00.000Z"
   },
   {
     "path": "allopacks/current/statistics_correlation_causation_grade9_12.allopack.json",
     "slug": "statistics_correlation_causation_grade9_12",
+    "learning_purpose": "Compare mean and median with an outlier and explain why a correlation alone cannot establish cause.",
     "submitted_at": "2026-12-06T09:20:00.000Z"
   },
   {
     "path": "allopacks/current/time_money_measurement_grade1_3.allopack.json",
     "slug": "time_money_measurement_grade1_3",
+    "learning_purpose": "Read clocks to the half hour, count coins of different values and measure lengths with a ruler.",
     "submitted_at": "2026-12-06T09:45:00.000Z"
   },
   {
     "path": "allopacks/current/informational_text_features_grade1_3.allopack.json",
     "slug": "informational_text_features_grade1_3",
+    "learning_purpose": "Use headings, a glossary and an index to locate information and explain the main idea.",
     "submitted_at": "2026-12-06T09:50:00.000Z"
   },
   {
     "path": "allopacks/current/needs_wants_economics_grade1_3.allopack.json",
     "slug": "needs_wants_economics_grade1_3",
+    "learning_purpose": "Sort needs and wants, then identify who provides a good or a service in a community.",
     "submitted_at": "2026-12-06T09:55:00.000Z"
   },
   {
     "path": "allopacks/current/sel_healthy_boundaries_conflict_grade9_12.allopack.json",
     "slug": "sel_healthy_boundaries_conflict_grade9_12",
+    "learning_purpose": "Rehearse a boundary that describes a conflict, names a need and makes a clear request.",
     "submitted_at": "2026-12-06T10:00:00.000Z"
   },
   {
     "path": "allopacks/current/silk_road_trade_networks_grade6_8.allopack.json",
     "slug": "silk_road_trade_networks_grade6_8",
+    "learning_purpose": "Follow goods across land and sea routes and explain how traders and seasons shaped the journey.",
     "submitted_at": "2026-12-06T19:05:00.000Z"
   },
   {
     "path": "allopacks/current/theme_plot_character_grade6.allopack.json",
     "slug": "theme_plot_character_grade6",
+    "learning_purpose": "Connect a character’s response at a turning point to the theme of the story.",
     "submitted_at": "2026-12-06T19:10:00.000Z"
   },
   {
     "path": "allopacks/current/us_regions_geography_grade4_5.allopack.json",
     "slug": "us_regions_geography_grade4_5",
+    "learning_purpose": "Compare U.S. regions and explain how people adapt to or change the land around them.",
     "submitted_at": "2026-12-06T19:00:00.000Z"
   },
   {
     "path": "allopacks/current/maps_globes_places_grade_k.allopack.json",
     "slug": "maps_globes_places_grade_k",
+    "learning_purpose": "Compare a globe and a paper map, then use symbols and a key to map a familiar place.",
     "submitted_at": "2026-12-07T03:48:00.000Z"
   },
   {
     "path": "allopacks/current/shapes_sorting_size_grade_k.allopack.json",
     "slug": "shapes_sorting_size_grade_k",
+    "learning_purpose": "Show how two flat shapes are alike by tracing their sides and counting their corners.",
     "submitted_at": "2026-12-07T03:45:00.000Z"
   },
   {
     "path": "allopacks/current/story_characters_setting_grade_k.allopack.json",
     "slug": "story_characters_setting_grade_k",
+    "learning_purpose": "Identify the character and setting, then retell how Pip the Fox finds his missing scarf.",
     "submitted_at": "2026-12-07T03:47:00.000Z"
   },
   {
     "path": "allopacks/current/weather_seasons_sunlight_grade_k.allopack.json",
     "slug": "weather_seasons_sunlight_grade_k",
+    "learning_purpose": "Compare sunny and shady spots and use what you notice to design a shade shelter.",
     "submitted_at": "2026-12-07T03:46:00.000Z"
   },
   {
     "path": "allopacks/current/acids_bases_buffers_titration_grade10_12.allopack.json",
     "slug": "acids_bases_buffers_titration_grade10_12",
+    "learning_purpose": "Read a titration curve and explain how a buffer changes the way pH responds.",
     "submitted_at": "2026-12-07T04:05:00.000Z"
   },
   {
     "path": "allopacks/current/gas_laws_kinetics_equilibrium_grade10_12.allopack.json",
     "slug": "gas_laws_kinetics_equilibrium_grade10_12",
+    "learning_purpose": "Use particle models and graphs to explain gas pressure, reaction rates and equilibrium.",
     "submitted_at": "2026-12-07T04:10:00.000Z"
   },
   {
     "path": "allopacks/current/right_triangle_trigonometry_grade9_11.allopack.json",
     "slug": "right_triangle_trigonometry_grade9_11",
+    "learning_purpose": "Choose a trigonometric ratio to find a missing side or angle in a right triangle.",
     "submitted_at": "2026-12-07T04:25:00.000Z"
   }
 ]

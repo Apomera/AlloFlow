@@ -21,6 +21,7 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 3 7.5l9 4.5 9-4.5z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></svg>
       <span id="product-name">AlloFlow Packets</span>
     </a>
+    <a class="top-link" href="#student-practice-title">Student practice</a>
   </div>
 <details class="proof">
   <summary class="wrap">
@@ -32,7 +33,7 @@
     <ul>
       <li>Nothing is generated when you make a file or when a student uses it. The spoken sounds were recorded ahead of time with two AI voices (Kokoro and Google Gemini).</li>
       <li>This page loads four files, all from this site: the page itself, one stylesheet (<code>packets.css</code>), one small script (<code>packets-page.js</code>) and the icon in the browser tab. It loads no fonts, no trackers and nothing from another site.</li>
-      <li>It sets no cookies and stores nothing on your device.</li>
+      <li>This page sets no cookies. If you choose a home language or change Reading Comfort settings, this browser remembers those preferences.</li>
       <li>There is nothing to sign in to.</li>
       <li>Like any website, the server that sends these files can see that your browser asked for them. It receives nothing else.</li>
     </ul>
@@ -54,7 +55,7 @@
         <li><strong>K–12 Self-Paced Pathways</strong> <span>Reading 1–16 · Math 1–20 · Story Trail</span></li>
         <li><strong>Ready to Teach</strong> <span>67 starter packs · 14 live DI studios</span></li>
         <li><strong>Built-In UDL Access</strong> <span>22 home languages + RTL · Reading Comfort</span></li>
-        <li><strong>Privacy by Architecture</strong> <span>100% offline · zero student AI · zero accounts</span></li>
+        <li><strong>Offline practice</strong> <span>Save the student file first · no account needed</span></li>
       </ul>
     </div>
   </section>
@@ -67,45 +68,69 @@
       <div class="guide-choices">
         <a class="guide-choice" href="#practice">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h8M4 9h5M15 20H4v-4L16 4a2.8 2.8 0 0 1 4 4L8 20m6-14 4 4"/></svg>
-          <strong>Make practice</strong><span>Students get help as they go.</span>
+          <strong>Make practice</strong><span>Give students hints and feedback as they work.</span>
         </a>
         <a class="guide-choice" href="#progress">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4H5v17h14V4h-3M8 3h8v4H8zM8 14l3 3 5-6"/></svg>
+          <strong>Give a quick check</strong><span>See what students can do on their own.</span>
+        </a>
+        <a class="guide-choice" href="packets-district-console.html">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-5m7 5v-8m7 8V9M4 8l3 3 7-8"/></svg>
-          <strong>Check progress</strong><span>See what students can do on their own.</span>
+          <strong>Track class progress</strong><span>See weekly progress for one class or several. No district setup needed to open saved files.</span>
         </a>
         <a class="guide-choice" href="#teach">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v12H3zM12 16v5m-5 0h10M7 8h10m-10 4h5"/></svg>
-          <strong>Teach together</strong><span>Show a lesson or make classroom materials.</span>
+          <strong>Teach together</strong><span>Lead a lesson or make classroom materials.</span>
         </a>
       </div>
       <div class="guide-next"></div>
       <a class="guide-shortcut" hidden></a>
-      <div class="guide-links">
-        <a href="packets-class.html">Make for my class</a>
-        <a href="packets-reading-plan.html">Plan a reading group</a>
-        <a href="packets-lesson-block.html#triage">3-step Pathway Triage</a>
-        <a href="packets-story-trail.html">Wordwright's Cottage</a>
-        <a href="#results">View student results</a>
-        <a href="#tools">See all tools</a>
-      </div>
+      <div class="guide-search"><a href="#tools">See all tools</a></div>
     </nav>
-    <div class="student-door">
-      <div class="student-door-head">
-        <p><strong>Students,</strong> got a file from your teacher or ready to practice reading or math?</p>
-      </div>
+    <div class="actions actions-file" id="practice-files" role="group" aria-labelledby="practice-files-title" aria-describedby="practice-file-hint">
+      <h2 id="practice-files-title">Packet files</h2>
+      <a class="btn btn-primary" href="packets-open.html">Open a saved file (.html)</a>
+      <a class="btn" href="packets-quiz-export.html">Make a quiz</a>
+      <a class="btn" href="packets-results.html">Read results (.csv)</a>
+      <p class="actions-note" id="practice-file-hint">Connect to load the web tools. For offline practice, save the launcher and the student file separately.</p>
+    </div>
+    <section class="student-door" aria-labelledby="student-practice-title">
+      <h2 id="student-practice-title" tabindex="-1">Student practice</h2>
       <div class="student-door-primary" role="group" aria-label="Main student tools">
-        <a class="btn btn-primary" href="packets-open.html">Open a practice file or check</a>
         <a class="btn" href="packets-pathway.html#zen=1">Guided Reading Pathway</a>
         <a class="btn" href="packets-math-pathway.html#zen=1">Guided Math Pathway</a>
-        <a class="btn" href="packets-story-trail.html">Wordwright's Cottage (Story Trail)</a>
-        <a class="btn" href="packets-my-progress.html">My Reading Progress</a>
+        <a class="btn" href="packets-typing.html#zen=1">Accessible Typing Practice</a>
+        <a class="btn" href="packets-story-trail.html">Story Trail</a>
+        <a class="btn" href="packets-my-progress.html">My progress</a>
       </div>
-      <div class="student-door-more" role="group" aria-label="More self-paced study">
-        <span class="student-door-more-label">More self-paced study:</span>
-        <a class="btn btn-small" href="packets-packs.html#path=path_912_reading">Grades 6–12 Reading</a>
-        <a class="btn btn-small" href="allopedia-k3.html">AlloPedia K–3 · Read and listen</a>
-        <a class="btn btn-small" href="pae-study.html">Adult study · HiSET, CASAS &amp; civics</a>
-      </div>
+    </section>
+    <div class="guide-links">
+      <details class="student-door-more">
+        <summary>More student activities</summary>
+        <a href="packets-packs.html#path=path_912_reading">Grades 6–12 Reading</a>
+        <a href="packets-math-placement.html">Math Practice-Track Check (Grades 6–12)</a>
+        <a href="packets-stem-suite.html">Explore STEM labs</a>
+        <a href="allopedia-k3.html">AlloPedia K–3 · Read and listen</a>
+        <a href="pae-study.html">Adult study · Start learning while you wait</a>
+      </details>
+      <details>
+        <summary>More classroom tools</summary>
+        <a href="packets-class.html">Make for my class</a>
+        <a href="packets-packs.html">Browse starter packs</a>
+        <a href="packets-reading-plan.html">Plan a reading group</a>
+        <a href="packets-lesson-block.html#triage">3-step Pathway Triage</a>
+        <a href="packets-projector.html">Classroom projector</a>
+        <a href="packets-desk-cards.html">Print QR desk cards</a>
+        <a href="#results">Compare results and collect work</a>
+      </details>
+      <details>
+        <summary>School and district tools</summary>
+        <a href="packets-pilot-kit.html">Plan a school pilot</a>
+        <a href="packets-vpat.html">Accessibility reports</a>
+        <a href="packets-district-setup.html">Set up a shared progress hub</a>
+        <a href="packets-rti.html">RTI studies and local norms</a>
+        <a href="packets-it.html">Guide for school IT</a>
+      </details>
     </div>
     <div id="tools">
     <h2 class="group-title">Make practice or a check</h2>
@@ -118,16 +143,18 @@
           <a class="goal-btn" href="packets-make.html#help=standard"><strong>Practice letter sounds, rhyme or spelling</strong><span>Practice · ~10 min (Phonics &amp; sounds)</span></a>
           <a class="goal-pack" href="packets-packs.html#pack=oer_phonics_cvc_k2">Or start from a ready pack</a>
           <a class="goal-pack" href="packets-make.html#help=dynamic">Or teach on a miss: Dynamic check with a Teacher script</a>
-          <a class="goal-pack" href="packets-story-trail.html">Or play Wordwright's Cottage (90s story trail &amp; cottage)</a>
+          <a class="goal-pack" href="packets-story-trail.html">Play Story Trail · Choose from nine settings, from the beach to dinosaur country and outer space</a>
         </li>
         <li class="goal-item">
           <a class="goal-btn" href="packets-vocab.html#practice-mode"><strong>Learn a unit's words</strong><span>Practice or Check · ~5 min (Vocabulary)</span></a>
           <a class="goal-pack" href="packets-vocab.html#check-mode">Open Vocabulary check</a>
+          <a class="goal-pack" href="packets-story-trail.html#subject=vocab">Practice word meanings in Story Trail</a>
         </li>
         <li class="goal-item">
           <a class="goal-btn" href="packets-math-practice.html"><strong>Practice math facts</strong><span>Practice with feedback · 1–5 min (Math)</span></a>
           <a class="goal-pack" href="packets-math-pathway.html">Or try the Guided Math Pathway (Steps 1–20 with visual models, spiral review and Skill Refresh spaced review)</a>
           <a class="goal-pack" href="packets-check.html">Switch to timed Math check</a>
+          <a class="goal-pack" href="packets-story-trail.html#subject=math">Make 10 in Story Trail</a>
         </li>
         <li class="goal-item">
           <a class="goal-btn" href="packets-symbol-runner.html#practice-mode"><strong>Name letters, sounds or numbers quickly</strong><span>Practice or Check · 1 min (Quick naming)</span></a>
@@ -162,7 +189,7 @@
     <p class="group-line">Open a subject to see what it holds. The All tools menu at the top of every maker uses the same subjects.</p>
     <div class="door-folds">
       <details class="door-fold" id="more-words" data-open-by-address>
-        <summary><h3>Vocabulary &amp; writing</h3><span class="door-fold-hint">Sorts, timelines and writing frames, word cards, pictures</span></summary>
+        <summary><h3>Vocabulary &amp; writing</h3><span class="door-fold-hint">Typing, writing frames, sorts, word cards and pictures</span></summary>
         <div class="door-fold-body">
           <ul class="door-more-list">
             <li><a href="packets-vocab-teach.html">Teach Vocabulary (On Screen)</a> <span>Explicit Say It, Use It, Own It vocabulary lessons with group turns and bilingual cues.</span></li>
@@ -175,6 +202,8 @@
             <li><a href="packets-sentence-teach.html">Teach Sentence Building &amp; Combining</a> <span>Explicit sentence expansion and combining frames modeled live on screen.</span></li>
             <li><a href="packets-grammar.html">Grammar &amp; Academic Syntax</a> <span>Interactive clause building, sentence combining, agreement and editing packets with grammar rule cards.</span></li>
             <li><a href="packets-choice.html">Choice, Sort &amp; Write</a> <span>Build concept sorts, timelines, tiered writing frames and UDL choice boards with Word and paper backups.</span></li>
+            <li><a href="packets-choice.html#mode=writing">Structured Writing Studio</a> <span>Plan, draft and revise with sentence frames or a model.</span></li>
+            <li><a href="packets-typing.html">Accessible Typing Practice</a> <span>Practice keyboard skills at your own pace with optional audio and motor supports.</span></li>
             <li><a href="packets-present-export.html">Present &amp; print word cards</a> <span>Present a word list in class, match or import pictures, and export HTML or individual PowerPoint slides.</span></li>
             <li><a href="packets-pictures.html">Find a picture</a> <span>Add your own pictures, use the offline draw and crop picture studio, or pick built-in diagrams for word lists.</span></li>
           </ul>
@@ -195,7 +224,31 @@
             <li><a href="packets-number-line-teach.html">Teach Open Number Lines &amp; Integers</a> <span>Live open number-line jumps for whole numbers, integers and decimals.</span></li>
             <li><a href="packets-manipulatives.html">Visual Math Manipulatives</a> <span>Build numbers and equations with Base-10 blocks, fraction bars, number lines, balance scales, clocks and area models.</span></li>
             <li><a href="packets-math-studio.html">Math Intervention Studio</a> <span>Explicit step-by-step elementary math lessons, visual models, worksheet planner, small-group boards and delayed informal checks.</span></li>
+            <li><a href="packets-math-placement.html">Math Practice-Track Check (Grades 6–12)</a> <span>Choose a starting point for number, algebra or geometry practice.</span></li>
+            <li><a href="packets-math-secondary.html">Secondary Math Practice Maker (Grades 6–12)</a> <span>Make a packet for a specific math skill or practice on screen.</span></li>
+            <li><a href="packets-ratio-teach.html">Teach Ratios &amp; Double Number Lines</a> <span>Model equivalent ratios, rates and percentages.</span></li>
+            <li><a href="packets-coord-teach.html">Teach Coordinate Plane &amp; Linear Slope</a> <span>Plot coordinates and compare the slopes of lines.</span></li>
+            <li><a href="packets-geom-teach.html">Teach Geometry, Angles &amp; Volume</a> <span>Model angles, area, volume and the Pythagorean theorem.</span></li>
+            <li><a href="packets-data-teach.html">Teach Data, Statistics &amp; Probability</a> <span>Explore data displays, measures of center and probability.</span></li>
             <li><a href="packets-stem-lab.html">STEM quick checks</a> <span>Short checks on circuits, motion data, geometry and forces, each with a link to go deeper in AlloFlow.</span></li>
+          </ul>
+        </div>
+      </details>
+      <details class="door-fold" id="more-stem" data-open-by-address>
+        <summary><h3>STEM labs</h3><span class="door-fold-hint">Graphing, algebra, statistics, calculus and six science labs for grades 6–12</span></summary>
+        <div class="door-fold-body">
+          <ul class="door-more-list">
+            <li><a href="packets-stem-suite.html">STEM Labs (Grades 6–12)</a> <span>Browse all ten labs and make a student link or QR code.</span></li>
+            <li><a href="packets-graphcalc.html">Accessible Graphing Calculator</a> <span>Graph functions, explore tables and hear a graph.</span></li>
+            <li><a href="packets-algebra.html">Algebra &amp; Equation Lab</a> <span>Work through equations and inequalities.</span></li>
+            <li><a href="packets-stats.html">Statistics &amp; Data Lab</a> <span>Explore distributions and summarize data.</span></li>
+            <li><a href="packets-calculus.html">Calculus &amp; Riemann Sums Lab</a> <span>Explore derivatives and area under a curve.</span></li>
+            <li><a href="packets-optics.html">Optics &amp; Wave Physics Lab</a> <span>Explore how light and waves behave.</span></li>
+            <li><a href="packets-magnetism.html">Magnetism &amp; Electromagnetism Lab</a> <span>Investigate magnets and fields.</span></li>
+            <li><a href="packets-physics.html">Physics Mechanics &amp; Projectile Lab</a> <span>Model motion and trajectories.</span></li>
+            <li><a href="packets-chemistry.html">Chemistry &amp; Equation Balancing Lab</a> <span>Balance reactions and count atoms.</span></li>
+            <li><a href="packets-genetics.html">Genetics &amp; Punnett Square Lab</a> <span>Explore inheritance and probability.</span></li>
+            <li><a href="packets-dna.html">DNA &amp; CRISPR Lab</a> <span>Practice reading genetic sequences.</span></li>
           </ul>
         </div>
       </details>
@@ -214,11 +267,23 @@
         <div class="door-fold-body">
           <ul class="door-more-list">
             <li><a href="packets-lesson-block.html">Small-Group Lesson Block Runner</a> <span>Run a timed 10–20 minute Tier-1 or Tier-2 direct instruction block linking straight into each live studio.</span></li>
+            <li><a href="packets-projector.html">Classroom Projector</a> <span>Show activities and student launch codes on a shared screen.</span></li>
+            <li><a href="packets-desk-cards.html">Multi-Tool QR Desk Cards</a> <span>Print a set of activity links for each learner.</span></li>
             <li><a href="packets-week-planner.html">Weekly Small-Group Rotation Planner</a> <span>Plan Monday–Friday small-group rotations and launch each day's live studio in 1 click.</span></li>
             <li><a href="packets-quiz-export.html">Offline Quiz &amp; Paper Exit Ticket</a> <span>Build printable paper exit tickets, quiz sheets, and offline answer keys from any studio or check.</span></li>
             <li><a href="packets-packs.html">Starter Pack Library</a> <span>Browse and download ready-to-use open-source starter packets across every subject.</span></li>
             <li><a href="packets-playlist.html">Unit Playlists</a> <span>Combine stages from any maker into one student unit file with a stage roadmap and 1-click classroom bundles.</span></li>
             <li><a href="packets-compile.html">Turn an AlloFlow activity into a packet</a> <span>Convert exported AlloFlow JSON activities into offline student files.</span></li>
+          </ul>
+        </div>
+      </details>
+      <details class="door-fold" id="more-school" data-open-by-address>
+        <summary><h3>School resources</h3><span class="door-fold-hint">Pilot planning and accessibility reports for school teams</span></summary>
+        <div class="door-fold-body">
+          <ul class="door-more-list">
+            <li><a href="packets-pilot-kit.html">School Pilot Kit</a> <span>Plan a six-week pilot with your team.</span></li>
+            <li><a href="packets-vpat.html">Accessibility reports &amp; IT brief</a> <span>Review accessibility support across Packets.</span></li>
+            <li><a href="packets-typing-vpat.html">Typing accessibility report</a> <span>Review keyboard, screen reader and motor access for typing.</span></li>
           </ul>
         </div>
       </details>
@@ -238,10 +303,9 @@
     <h2 class="group-title">Results</h2>
     <div class="door-results">
       <div class="door-results-main">
-        <p>Put the results files your students hand back on one page. See the group together and each student over time, and export progress summaries to CSV or IEP RTI/MTSS progress reports in Word. After Dynamic check, it also shows which sounds held and which to teach again. Read in your browser, not uploaded.</p>
-        <a class="btn" href="packets-results.html">Add up results</a>
-        <p><a href="packets-rti.html">RTI studies and local norms</a> · Run fixed pilot checks, track an intervention and review local scores.</p>
-        <p>Print 1-Page Para/Sub Group Scripts, use 1-Click Open in RTI Studies (with PLAAFP and 22-Language IEP Family Prep), and track Dual-Domain Reading and Math Backpacks separately.</p>
+        <p><a href="packets-district-console.html">Track class progress</a><br>Open class files to see weekly reading and math progress and typing results. Use a shared hub to switch between classes.</p>
+        <p><a href="packets-results.html">Add up results</a><br>Review answers, group students by skill and see each student over time. Your files are not uploaded. You can export individual progress reports.</p>
+        <p><a href="packets-rti.html">RTI studies and local norms</a><br>Run a pilot, track an intervention and compare scores with a local group.</p>
       </div>
       <p class="door-or">Or <a href="packets-qr.html">collect results by QR code</a>: turn on Show QR code at end in any maker, students show a QR code at the end, and you scan it at your desk. Only your key can read it.</p>
     </div>
@@ -256,15 +320,15 @@
       <ol class="how">
         <li>
           <h3>You make one file</h3>
-          <p>Pick the activities and the words. The file is put together in your browser. Nothing is uploaded.</p>
+          <p>Download the student file (<code>.html</code>) made in your browser. Open it from Downloads with Wi-Fi off and check that the questions appear before sharing it. Keep editable drafts and answer keys separate.</p>
         </li>
         <li>
           <h3>A student opens it</h3>
-          <p>It opens in a web browser such as Chrome, Edge or Safari. The questions, the sounds and the scoring are inside the file, so it works with no internet. On a phone or tablet, the student opens it on <a href="packets-open.html">Open a practice file or check</a>.</p>
+          <p>Open the downloaded file in a browser. On a phone or tablet, visit <a href="packets-open.html">Open a practice file or check</a> while connected. If available, choose <strong>Save this launcher for offline use</strong> and wait for confirmation. Use that same browser to choose your saved file.</p>
         </li>
         <li>
           <h3>The student saves a results file</h3>
-          <p>At the end the student presses <strong>Save my work</strong>. In a check the button says <strong>Save results as a spreadsheet file (CSV)</strong>. Either one saves a spreadsheet file (CSV), which you open in a spreadsheet: one row for each question.</p>
+          <p>Choose <strong>Save my work</strong> in practice, <strong>Save results as a spreadsheet file (CSV)</strong> in a check or <strong>Save my results (.csv)</strong> in a quiz. Return the spreadsheet to your teacher through your usual school channel. Teachers can open it in <a href="packets-results.html">Add up results</a>.</p>
         </li>
       </ol>
       <p class="facts door-sizes">One file. Phonics and sound practice is usually 0.5 to 2 MB. Vocabulary practice is about 180 KB, or about 0.4 MB for ten words with their recordings. Math and quick-naming files are about 150 to 400 KB. Works with no internet.</p>
@@ -332,7 +396,7 @@
 <footer class="foot">
   <div class="wrap foot-row">
     <p>Free to use. Open source, license AGPL-3.0.</p>
-    <p class="door-foot-links"><a href="packets-about.html">About Packets</a> <a href="packets-research.html">What it is based on</a> <a href="packets-it.html">Guide for school IT</a> <a href="packets-feedback.html#from-packets">Send feedback</a> <a href="./">More from AlloFlow</a></p>
+    <p class="door-foot-links"><a href="packets-about.html">About Packets</a> <a href="packets-research.html">What it is based on</a> <a href="packets-it.html">Guide for school IT</a> <a href="manuals.html">Manuals</a> <a href="about.html">About AlloFlow</a> <a href="packets-feedback.html#from-packets">Send feedback</a> <a href="./">More from AlloFlow</a></p>
   </div>
 </footer>
 </body>

@@ -608,6 +608,7 @@ function TimelineView(props) {
     setAltStatus(null);
     setStudyMaskMode('none');
     setRevealedSteps(new Set());
+    setLocalTimelineReasoning('');
     setActiveTimelineJumpIdx(-1);
     stopActiveSeqSpeech();
     setSpeakingSequence(false);
@@ -781,7 +782,63 @@ function TimelineView(props) {
   const timelineEditorRef = React.useRef(null),
     timelineMoveFocus = React.useRef(null);
   const rawTimelineItems = Array.isArray(generatedContent?.data) ? generatedContent.data : generatedContent?.data?.items || [];
-  const timelineItems = rawTimelineItems.filter(it => it && typeof it === 'object');
+  const timelineItems = Array.isArray(rawTimelineItems) ? rawTimelineItems.filter(it => it && typeof it === 'object') : [];
+  const imageReads = React.useRef(new Map());
+  React.useEffect(() => {
+    const pending = imageReads.current;
+    return () => {
+      pending.forEach(reader => reader.abort?.());
+      pending.clear();
+    };
+  }, [generatedContent?.id, isEditingTimeline, isTeacherMode, isIndependentMode, isTimelineGame]);
+  const readTimelineImage = (event, item, idx) => {
+    const file = event.currentTarget.files?.[0];
+    event.currentTarget.value = '';
+    if (!file) return;
+    const pending = imageReads.current;
+    const prior = pending.get(idx);
+    pending.delete(idx);
+    prior?.abort?.();
+    const report = (key, fallback) => {
+      const message = _timelineReviewLabel(t, key, fallback);
+      announceTimeline(message);
+      props.addToast?.(message, 'error');
+    };
+    if (file.size > 4 * 1024 * 1024 || !/^image\/(?:png|jpeg|gif|webp|avif)$/i.test(file.type || '')) {
+      report('timeline.visuals.invalid_file', 'Choose a PNG, JPEG, GIF, WebP or AVIF image up to 4 MB.');
+      return;
+    }
+    const reader = new FileReader();
+    pending.set(idx, reader);
+    const finish = data => {
+      if (pending.get(idx) !== reader) return;
+      pending.delete(idx);
+      const latest = altLiveRef.current;
+      if (!timelineMountedRef.current || !latest.isEditingTimeline || latest.generatedContent?.id !== generatedContent?.id) return;
+      const raw = latest.generatedContent?.data;
+      const rows = Array.isArray(raw) ? raw : raw?.items;
+      if (rows?.[idx] !== item) {
+        report('timeline.visuals.upload_changed', 'The step changed. Choose the image again for the updated step.');
+        return;
+      }
+      const image = _safeTimelineImageSrc(data);
+      if (!image) {
+        report('timeline.visuals.read_error', 'Could not read image file.');
+        return;
+      }
+      latest.handleTimelineChange?.(idx, {
+        image,
+        alt: item.alt || `${item.date || ''}: ${item.event || ''}`.trim()
+      });
+    };
+    reader.onload = () => finish(reader.result);
+    reader.onerror = () => finish('');
+    try {
+      reader.readAsDataURL(file);
+    } catch (_) {
+      finish('');
+    }
+  };
   const timelinePositionLabel = index => _timelineReviewLabel(t, 'timeline.item_position_aria', 'Timeline item {position} of {total}').replace('{position}', String(index + 1)).replace('{total}', String(timelineItems.length));
   // Order rules: steps that may go in either order, and named paths. The
   // rules and their storage live in timeline_revision_source.jsx.
@@ -1184,7 +1241,8 @@ function TimelineView(props) {
   var timelineProgressionLabel = !Array.isArray(generatedContent?.data) && generatedContent?.data?.progressionLabel ? String(generatedContent.data.progressionLabel) : '';
   var timelineResId = generatedContent && generatedContent.id;
   var tlOwnResp = props.studentResponses && typeof props.studentResponses === 'object' && timelineResId != null && Object.prototype.hasOwnProperty.call(props.studentResponses, timelineResId) ? props.studentResponses[timelineResId] : null;
-  var timelineStudentReasoning = tlOwnResp && typeof tlOwnResp.reasoning === 'string' ? tlOwnResp.reasoning : localTimelineReasoning;
+  var timelineControlled = timelineResId != null && props.studentResponses != null && typeof props.handleStudentInput === 'function';
+  var timelineStudentReasoning = tlOwnResp && typeof tlOwnResp.reasoning === 'string' ? tlOwnResp.reasoning : timelineControlled ? '' : localTimelineReasoning;
   var _tlCrisisState = React.useState('');
   var tlCrisisMsg = _tlCrisisState[0];
   var setTlCrisisMsg = _tlCrisisState[1];
@@ -1266,7 +1324,7 @@ function TimelineView(props) {
   };
   var updateTimelineReasoning = function (val) {
     var nextVal = String(val || '').slice(0, 2000);
-    setLocalTimelineReasoning(nextVal);
+    if (!timelineControlled) setLocalTimelineReasoning(nextVal);
     if (typeof props.handleStudentInput === 'function' && timelineResId != null) {
       props.handleStudentInput(timelineResId, 'reasoning', nextVal);
     }
@@ -1982,25 +2040,7 @@ function TimelineView(props) {
       accept: "image/png,image/jpeg,image/gif,image/webp,image/avif",
       "aria-label": `${_timelineReviewLabel(t, 'timeline.visuals.upload_image_title', 'Upload image from device')} ${timelinePositionLabel(idx)}`,
       className: "sr-only",
-      onChange: e => {
-        const file = e.target.files?.[0];
-        e.target.value = '';
-        if (!file || file.size > 4 * 1024 * 1024 || !/^image\/(?:png|jpeg|gif|webp|avif)$/i.test(file.type || '')) return;
-        const startResourceId = generatedContent?.id;
-        const reader = new FileReader();
-        reader.onload = () => {
-          if (!timelineMountedRef.current || altLiveRef.current?.generatedContent?.id !== startResourceId) return;
-          const safeData = _safeTimelineImageSrc(typeof reader.result === 'string' ? reader.result : '');
-          if (safeData && typeof handleTimelineChange === 'function') handleTimelineChange(idx, {
-            image: safeData,
-            alt: item.alt || `${item.date || ''}: ${item.event || ''}`.trim()
-          });
-        };
-        reader.onerror = () => {
-          if (typeof addToast === 'function') addToast(t('timeline.visuals.read_error') || 'Could not read image file.', 'error');
-        };
-        reader.readAsDataURL(file);
-      }
+      onChange: e => readTimelineImage(e, item, idx)
     })), safeImg && /*#__PURE__*/React.createElement("button", {
       type: "button",
       "data-timeline-remove-image": idx,
@@ -2304,7 +2344,7 @@ function TimelineView(props) {
   }, /*#__PURE__*/React.createElement("label", {
     htmlFor: "timeline-reasoning-input",
     className: "block text-xs font-bold text-indigo-900 uppercase tracking-wider"
-  }, _timelineReviewLabel(t, 'timeline.reasoning_label', 'Why do these steps happen in this order?')), timelineStudentReasoning.trim().length > 0 && typeof props.handleStudentInput === 'function' && /*#__PURE__*/React.createElement("span", {
+  }, _timelineReviewLabel(t, 'timeline.reasoning_label', 'Why do these steps happen in this order?')), timelineStudentReasoning.trim().length > 0 && props.studentWorkStatus === 'saved' && typeof props.handleStudentInput === 'function' && /*#__PURE__*/React.createElement("span", {
     role: "status",
     "data-timeline-reasoning-saved": "true",
     className: "text-xs font-semibold text-emerald-700"
@@ -2353,7 +2393,8 @@ function TimelineView(props) {
       var after = prev.slice(end);
       var lead = before && !/[\s(\[“‘]$/.test(before) ? ' ' : '';
       var trail = after && !/^[\s.,?!:)\]”’،؛؟]/.test(after) ? ' ' : '';
-      var nextVal = (before + lead + clean + trail + after).slice(0, 2000);
+      var nextVal = before + lead + clean + trail + after;
+      if (nextVal.length > 2000) return 'character-limit';
       updateTimelineReasoning(nextVal);
       if (el && el.isConnected && typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
         var caretPos = Math.min(nextVal.length, before.length + lead.length + clean.length);

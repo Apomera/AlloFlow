@@ -1,4 +1,4 @@
-// Shared by the Packets pages. No network, nothing stored:
+// Shared by the Packets pages. No network. Only opt-in Reading Comfort preferences are stored.
 // 1. The product name is written once on each page (in #product-name); it is put in front of the page title.
 // 2. The page's own Content-Security-Policy is shown, word for word, wherever [data-show-rule] asks for it.
 // 3. The Open page's address is filled in where a page names it (below).
@@ -27,30 +27,38 @@
     };
     return {
       practice: subjects('Make practice', 'What should students practice?', '#reading', '#math-practice', ['Browse ready-made activities', 'packets-packs.html']),
-      progress: subjects('Check progress', 'What would you like to check?', '#reading-checks', 'packets-check.html', ['Check quick naming', 'packets-symbol-runner.html#check-mode']),
+      progress: subjects('Give a quick check', 'What would you like to check?', '#reading-checks', 'packets-check.html', ['Check quick naming', 'packets-symbol-runner.html#check-mode']),
       teach: subjects('Teach together', 'What are you teaching?', '#reading-together', '#math-together', ['More tools (AAC, Focus, Quiz, Pictures, Voice, RTI)', '#more-tools']),
       reading: { parent: 'practice', title: 'What should students work on?', choices: [
-        ['Guided Reading Pathway (Steps 1–16 · adaptive practice & mini-books)', 'packets-pathway.html'],
-        ["Wordwright's Cottage & Story Trail (cozy phonics, vocab & storybooks)", 'packets-story-trail.html'],
+        ['Guided Reading Pathway (Steps 1–16 · choose a step, practice or download a packet)', 'packets-pathway.html'],
+        ['Story Trail · Practice words in an illustrated adventure', 'packets-story-trail.html'],
         ['Letter sounds, rhyming or spelling', 'packets-make.html#help=standard'],
         ['Vocabulary', 'packets-vocab.html#practice-mode'],
         ['Listen and read along', 'packets-read-along.html'],
         ['Choose missing words in a passage', 'packets-maze.html#practice-mode'],
         ['Name letters or sounds quickly', 'packets-symbol-runner.html#mode=letter_sounds']
-      ], shortcut: ['Middle & High School readers, Grades 6–12 (Morphology, Comprehension, Grammar, 6-Week Pathways)', '#reading-hs'] },
-      'reading-hs': { parent: 'reading', title: 'Which Middle or High School reading skill?', choices: [
-        ['Multisyllabic words & morphology', 'packets-morphology.html'],
-        ['Guided reading comprehension', 'packets-comprehension.html'],
-        ['Grammar & academic syntax', 'packets-grammar.html'],
+      ], shortcut: ['Reading and writing by grade (Grades 2–12)', '#reading-hs'] },
+      'reading-hs': { parent: 'reading', title: 'Reading and writing by grade', choices: [
+        ['Elementary word parts and morphology', 'packets-morphology.html#zone=elem'],
+        ['Elementary reading comprehension', 'packets-comprehension.html#zone=elem'],
+        ['Elementary grammar and syntax', 'packets-grammar.html#zone=elem'],
+        ['Structured Writing Studio', 'packets-choice.html#mode=writing'],
+        ['Elementary Reading Pathway (Grades 2–5)', 'packets-packs.html#path=path_25_reading'],
         ['Middle School Reading Pathway (Grades 6–8 · 3 tracks)', 'packets-packs.html#path=path_68_reading'],
         ['High School Reading Pathway (Grades 9–12 · 3 tracks)', 'packets-packs.html#path=path_912_reading']
       ] },
       'math-practice': { parent: 'practice', title: 'Which math skill?', choices: [
         ['Guided Math Pathway (Steps 1–20 · visual models & spiral review)', 'packets-math-pathway.html'],
         ['Practice math facts', 'packets-math-practice.html'],
+        ['Story Trail · Make 10 in an illustrated adventure', 'packets-story-trail.html#subject=math'],
         ['Build with visual math manipulatives', 'packets-manipulatives.html'],
         ['Find the number that makes 10', 'packets-symbol-runner.html#mode=math_make_10'],
         ['Explore STEM math quick checks', 'packets-stem-lab.html'],
+        ['Explore the STEM labs', 'packets-stem-suite.html']
+      ], shortcut: ['Grades 6–12 math and life skills', '#math-practice-more'] },
+      'math-practice-more': { parent: 'math-practice', title: 'Grades 6–12 math and life skills', choices: [
+        ['Find a starting point with the Math Practice-Track Check', 'packets-math-placement.html'],
+        ['Make secondary math practice', 'packets-math-secondary.html'],
         ['Practice money, schedules and life skills', 'packets-life-skills.html']
       ] },
       'math-together': { parent: 'teach', title: 'What math skill are you teaching?', choices: [
@@ -58,8 +66,11 @@
         ['Teach a short visual math lesson (20 lessons)', 'packets-math-routines.html'],
         ['Model with visual math manipulatives', 'packets-manipulatives.html'],
         ['Open Math Intervention Studio (18 lessons)', 'packets-math-studio.html'],
-        ['Run a timed small-group lesson block', 'packets-lesson-block.html']
-      ], shortcut: ['More math studios (Place Value, Area Models, Word Problems, Fractions, Time, Equations, Number Lines, Rotations)', '#math-together-more'] },
+        ['Ratios, graphs, geometry, data and applied math', '#math-applied'],
+        ['Warm up make-10 or number sense', 'packets-symbol-runner.html#mode=math_make_10'],
+        ['Run a timed small-group lesson block', 'packets-lesson-block.html'],
+        ['Plan Mon–Fri small-group rotations', 'packets-week-planner.html']
+      ], shortcut: ['More math studios and teaching tools', '#math-together-more'] },
       'math-together-more': { parent: 'math-together', title: 'More live math teaching studios', choices: [
         ['Teach math facts with a teacher script', 'packets-math-practice.html#script=1'],
         ['Teach place value & regrouping (on screen)', 'packets-place-value-teach.html'],
@@ -68,9 +79,13 @@
         ['Teach fraction comparison & equivalence (on screen)', 'packets-fraction-teach.html'],
         ['Teach analog clocks & elapsed time (on screen)', 'packets-time-teach.html'],
         ['Teach balance-scale equations (on screen)', 'packets-balance-teach.html'],
-        ['Teach open number lines, integers & decimals (on screen)', 'packets-number-line-teach.html'],
-        ['Plan Mon–Fri small-group rotations', 'packets-week-planner.html'],
-        ['Warm up make-10 or number sense', 'packets-symbol-runner.html#mode=math_make_10'],
+        ['Teach open number lines, integers & decimals (on screen)', 'packets-number-line-teach.html']
+      ] },
+      'math-applied': { parent: 'math-together', title: 'Which topic would you like to model?', choices: [
+        ['Teach Ratios & Double Number Lines', 'packets-ratio-teach.html'],
+        ['Teach Coordinate Plane & Linear Slope', 'packets-coord-teach.html'],
+        ['Teach Geometry, Angles & Volume', 'packets-geom-teach.html'],
+        ['Teach Data, Statistics & Probability', 'packets-data-teach.html'],
         ['Model a STEM quick check lab', 'packets-stem-lab.html'],
         ['Model money, schedules or life skills', 'packets-life-skills.html']
       ] },
@@ -123,20 +138,27 @@
   var guide = document.getElementById('start');
   if (guide && guide.classList.contains('home-guide')) {
     var tools = document.getElementById('tools'), results = document.getElementById('results');
+    var practiceFiles = document.getElementById('practice-files'), studentDoor = document.querySelector('.student-door');
+    // Keep the overview in the no-script page, but put tasks first in the guided view.
+    var facts = document.querySelector('.hero .showcase-facts'), aboutPackets = document.querySelector('#what .wrap');
+    if (facts && aboutPackets) aboutPackets.appendChild(facts);
     var question = guide.querySelector('h2'), shortcut = guide.querySelector('.guide-shortcut');
     var first = guide.querySelector('.guide-choices'), next = guide.querySelector('.guide-next');
-    var back = guide.querySelector('.guide-back'), links = guide.querySelector('.guide-links');
+    var back = guide.querySelector('.guide-back'), links = document.querySelector('.guide-links');
+    var searchRow = guide.querySelector('.guide-search');
     var homeTitle = question.textContent, steps = guideSteps();
     var showPath = function (event) {
       var id = (at.hash || '').slice(1), target = id && document.getElementById(id);
       var step = Object.prototype.hasOwnProperty.call(steps, id) ? steps[id] : null;
       var all = !!target && tools.contains(target), scores = !!target && results.contains(target);
       var home = !step && !all && !scores;
-      document.querySelector('.student-door').hidden = !home;
+      if (studentDoor) studentDoor.hidden = !home;
+      if (practiceFiles) practiceFiles.hidden = !home;
       tools.hidden = !all;
       results.hidden = !scores && !all;
       first.hidden = !home;
       links.hidden = !home;
+      if (searchRow) searchRow.hidden = !home;
       back.hidden = home;
       back.href = '#' + (step && step.parent || 'start');
       back.textContent = step && step.parent ? 'Back' : 'Back to start';
@@ -164,8 +186,13 @@
         link.setAttribute('href', guidedHref(id, choice[1]));
         next.appendChild(link);
       });
+      // The offline build's initial pruning pass cannot see links added on later visits.
+      if (event && isOfflineOnly) applyOfflineOnlyPrune(next);
       guide.hidden = false;
-      if (event && (step || id === 'start' || id === 'tools' || id === 'results' || !id)) {
+      if (id === 'student-practice-title' && target) {
+        target.focus({ preventScroll: true });
+        if (target.scrollIntoView) target.scrollIntoView({ block: 'start' });
+      } else if (event && (step || id === 'start' || id === 'tools' || id === 'results' || !id)) {
         question.focus({ preventScroll: true });
         if (guide.scrollIntoView) guide.scrollIntoView({ block: 'nearest' });
       } else if (all && target !== tools && target.scrollIntoView) target.scrollIntoView();
@@ -173,6 +200,31 @@
     document.getElementById('main').classList.add('home-guided');
     showPath();
     window.addEventListener('hashchange', showPath);
+  }
+
+  // Skip the optional question bank without changing the maker's draft or its incoming URL fragment.
+  var quizBank = document.getElementById('qe-bank'), quizTitle = document.getElementById('qe-title');
+  if (quizBank && quizTitle) {
+    var writeQuestions = document.createElement('button');
+    writeQuestions.type = 'button';
+    writeQuestions.className = 'btn no-print';
+    writeQuestions.id = 'qe-write-questions';
+    writeQuestions.textContent = 'Write my own questions';
+    writeQuestions.addEventListener('click', function () {
+      quizTitle.focus();
+      if (quizTitle.scrollIntoView) quizTitle.scrollIntoView({ block: 'center' });
+    });
+    quizBank.parentNode.insertBefore(writeQuestions, quizBank);
+  }
+  var downloadQuiz = document.getElementById('qe-download-offline');
+  if (downloadQuiz) {
+    var quizHelp = document.createElement('p');
+    quizHelp.id = 'qe-offline-hint';
+    quizHelp.className = 'hint no-print';
+    quizHelp.textContent = 'For students, choose Download Offline Quiz (.html). Open that file from Downloads with Wi-Fi off and check for the questions. Students save a separate results file (.csv) to return.';
+    var quizDescription = downloadQuiz.getAttribute('aria-describedby') || '';
+    downloadQuiz.setAttribute('aria-describedby', (quizDescription + ' ' + quizHelp.id).trim());
+    downloadQuiz.parentNode.insertAdjacentElement('afterend', quizHelp);
   }
 
   // 4. On arrival and when a link on the page goes to the fold. Without this script the link still lands on the fold's summary.
@@ -219,6 +271,7 @@
         ['packets-spelling-teach.html', 'Teach Spelling & Dictation'],
         ['packets-sentence-teach.html', 'Teach Sentence Building'],
         ['packets-choice.html', 'Choice, Sort & Write'],
+        ['packets-typing.html', 'Accessible Typing Practice'],
         ['packets-present-export.html', 'Present & print'],
       ],
     },
@@ -239,7 +292,29 @@
         ['packets-check.html', 'Math Check'],
         ['packets-manipulatives.html', 'Visual Math Manipulatives'],
         ['packets-math-studio.html', 'Math Intervention Studio'],
+        ['packets-math-placement.html', 'Math Practice-Track Check (Grades 6–12)'],
+        ['packets-math-secondary.html', 'Secondary Math Practice Maker (Grades 6–12)'],
+        ['packets-ratio-teach.html', 'Teach Ratios & Double Number Lines'],
+        ['packets-coord-teach.html', 'Teach Coordinate Plane & Linear Slope'],
+        ['packets-geom-teach.html', 'Teach Geometry, Angles & Volume'],
+        ['packets-data-teach.html', 'Teach Data, Statistics & Probability'],
         ['packets-stem-lab.html', 'STEM Quick Checks'],
+      ],
+    },
+    {
+      label: 'STEM labs',
+      links: [
+        ['packets-stem-suite.html', 'STEM Labs (Grades 6–12)'],
+        ['packets-graphcalc.html', 'Accessible Graphing Calculator'],
+        ['packets-algebra.html', 'Algebra & Equation Lab'],
+        ['packets-stats.html', 'Statistics & Data Lab'],
+        ['packets-calculus.html', 'Calculus & Riemann Sums Lab'],
+        ['packets-optics.html', 'Optics & Wave Physics Lab'],
+        ['packets-magnetism.html', 'Magnetism & Electromagnetism Lab'],
+        ['packets-physics.html', 'Physics Mechanics & Projectile Lab'],
+        ['packets-chemistry.html', 'Chemistry & Equation Balancing Lab'],
+        ['packets-genetics.html', 'Genetics & Punnett Square Lab'],
+        ['packets-dna.html', 'DNA & CRISPR Lab'],
       ],
     },
     {
@@ -255,6 +330,8 @@
       links: [
         ['packets-class.html', 'Make for my class'],
         ['packets-lesson-block.html', 'Small-Group Lesson Block'],
+        ['packets-projector.html', 'Classroom Projector'],
+        ['packets-desk-cards.html', 'Multi-Tool QR Desk Cards'],
         ['packets-week-planner.html', 'Weekly Rotation Planner'],
         ['packets-quiz-export.html', 'Offline Quiz & Paper Exit Ticket'],
         ['packets-packs.html', 'Starter Pack Library'],
@@ -264,11 +341,19 @@
       ],
     },
     {
+      label: 'School resources',
+      links: [
+        ['packets-pilot-kit.html', 'School Pilot Kit'],
+        ['packets-vpat.html', 'Accessibility reports & IT brief'],
+        ['packets-typing-vpat.html', 'Typing accessibility report'],
+      ],
+    },
+    {
       label: 'Results',
       links: [
         ['packets-results.html', 'Add up results'],
-        ['packets-my-progress.html', 'My Reading Progress (Students)'],
-        ['packets-district-console.html', 'District Progress Console'],
+        ['packets-my-progress.html', 'My progress (reading, math and typing)'],
+        ['packets-district-console.html', 'Class progress'],
         ['packets-district-setup.html', 'District Setup'],
         ['packets-rti.html', 'RTI studies and local norms'],
         ['packets-qr.html', 'Collect results by QR code'],
@@ -276,21 +361,21 @@
     },
   ];
   var currentFile = String((at && at.pathname) || '').split('/').pop().toLowerCase();
-  // The standalone site serves both /packets-make and /packets-make.html.
-  if (/^packets-[a-z0-9-]+$/.test(currentFile)) currentFile += '.html';
+  // The standalone site serves /packets and its tools with or without .html.
+  if (/^packets(?:-[a-z0-9-]+)?$/.test(currentFile)) currentFile += '.html';
   function showGuideTrail(id) {
     var routes = guideSteps(), heading = document.querySelector('main h1');
     if (!heading || !Object.prototype.hasOwnProperty.call(routes, id)) return;
-    var step = routes[id], goal = step.parent || id;
+    var step = routes[id];
     function opensHere(choice) {
       if (choice[1].split('#')[0] === currentFile) return true;
       if (id === 'teach' && choice[1] === '#math-together' && currentFile === 'packets-manipulatives.html') return true;
       return false;
     }
     if (!step.choices.some(opensHere) && !(step.shortcut && opensHere(step.shortcut))) return;
-    var subject = routes[goal].choices.find(function (choice) {
-      return step.parent ? choice[1] === '#' + id : opensHere(choice);
-    });
+    // Follow the full trail through subject shortcuts, including nested teaching studios.
+    var trailIds = [id];
+    while (routes[trailIds[0]].parent) trailIds.unshift(routes[trailIds[0]].parent);
     var tool;
     TOP_MENU_GROUPS.forEach(function (group) {
       group.links.forEach(function (pair) { if (pair[0] === currentFile) tool = pair[1]; });
@@ -309,8 +394,17 @@
       if (target) item.href = 'packets.html#' + target;
       trail.appendChild(item);
     }
-    part(routes[goal].goal, goal);
-    if (subject) part(subject[0], step.parent && id);
+    trailIds.forEach(function (key, index) {
+      var route = routes[key];
+      if (!index) { part(route.goal, key); return; }
+      var prev = routes[trailIds[index - 1]];
+      var choice = prev.choices.find(function (entry) { return entry[1] === '#' + key; });
+      part(choice ? choice[0] : route.title, key);
+    });
+    if (!step.parent) {
+      var subject = step.choices.find(opensHere);
+      if (subject) part(subject[0]);
+    }
     part(tool);
     trail.lastChild.setAttribute('aria-current', 'page');
     heading.parentNode.insertBefore(trail, heading);
@@ -328,7 +422,7 @@
     var paper = sheet.querySelector('#paper-choices, #paper, #sr-more, #ra-paper-exports, #print-options, details[id^="paper-"][id$="-fold"]');
     if (!preview || !paper || typeof window.MutationObserver !== 'function') return;
     var names = sheet.querySelector('#f-batch-names, #sr-learners');
-    var teaching = via && (via[1] === 'teach' || via[1] === 'reading-together' || via[1] === 'reading-together-more' || via[1] === 'math-together' || via[1] === 'math-together-more') && document.querySelector('.guide-trail');
+    var teaching = via && (via[1] === 'teach' || via[1] === 'reading-together' || via[1] === 'reading-together-more' || via[1] === 'math-together' || via[1] === 'math-together-more' || via[1] === 'math-applied') && document.querySelector('.guide-trail');
     function node(tag, cls, label) {
       var el = document.createElement(tag);
       if (cls) el.className = cls;
@@ -742,6 +836,21 @@
   };
   var offlineOnlyMeta = document.querySelector('meta[name="alloflow-offline-only"]');
   var isOfflineOnly = !!(offlineOnlyMeta && String(offlineOnlyMeta.getAttribute('content') || '').trim() === '1');
+  var fileHint = document.getElementById('practice-file-hint');
+  var localPractice = at && (at.protocol === 'file:' ||
+    (/^(?:localhost|127\.0\.0\.1|\[::1\])$/.test(host) && /^\/app\//.test(at.pathname)));
+  if (fileHint && (isOfflineOnly || localPractice)) {
+    fileHint.textContent = 'These tools are included here. Save the student file (.html) separately and keep the returned results (.csv) for review.';
+  }
+  if (fileHint && localPractice) {
+    var launcher = document.querySelector('#what .how a[href="packets-open.html"]');
+    if (launcher && launcher.parentNode.tagName === 'P') {
+      var instructions = launcher.parentNode;
+      instructions.textContent = 'Open the downloaded file in a browser or choose ';
+      instructions.appendChild(launcher);
+      instructions.appendChild(document.createTextNode(' and select the saved student file (.html). The launcher is included here.'));
+    }
+  }
 
   function extractPageName(href) {
     var raw = String(href || '').trim();
@@ -933,15 +1042,21 @@
       var hrefs = Array.prototype.map.call(el.querySelectorAll('a[href]'), function (a) { return String(a.getAttribute('href') || '').toLowerCase(); }).join(' ');
       var txt = (String(el.textContent || '') + ' ' + hrefs).toLowerCase();
       var t = { all: true };
-      if (/packets-(?:pathway|make|sound-check|cat|literacy-cbm|symbol-runner|story-trail|chain-teach|spelling-teach|fluency-teach|read-along|vocab|maze)/.test(hrefs)) t.k5 = true;
-      if (/packets-(?:pathway|comprehension|morphology|grammar|my-progress|vocab|maze|choice|playlist|packs|sentence-teach|morphology-teach|fluency-teach)/.test(hrefs) || /6–12|6-12|secondary|high school|multisyllabic|syntax|morphology|comprehension/.test(txt)) t['612'] = true;
-      if (/packets-(?:math-pathway|math|check|manipulatives|stem|place-value|area-model|word-problem|fraction|time|balance|number-line)/.test(hrefs)) t.math = true;
-      if (/packets-(?:life-skills|aac|sel|choice|read-along|present-export|pictures)/.test(hrefs) || /udl|aac|calm|life skills|focus|switch/.test(txt)) t.sped = true;
-      if (/packets-(?:class|reading-plan|district-console|lesson-block|week-planner|quiz-export|packs|playlist|compile|results|rti|qr|it|verify|district-setup|voice|present-export|pictures)|-teach\.html/.test(hrefs)) t.teacher = true;
+      if (/packets-(?:typing|pathway|make|sound-check|cat|literacy-cbm|symbol-runner|story-trail|chain-teach|spelling-teach|fluency-teach|read-along|vocab|maze)/.test(hrefs)) t.k5 = true;
+      if (/packets-(?:typing|pathway|comprehension|morphology|grammar|my-progress|vocab|maze|choice|playlist|packs|sentence-teach|morphology-teach|fluency-teach)/.test(hrefs) || /6–12|6-12|secondary|high school|multisyllabic|syntax|morphology|comprehension/.test(txt)) t['612'] = true;
+      if (/packets-(?:math-pathway|math|check|manipulatives|stem|ratio-teach|coord-teach|geom-teach|data-teach|graphcalc|algebra|stats|calculus|place-value|area-model|word-problem|fraction|time|balance|number-line)/.test(hrefs)) t.math = true;
+      if (el.closest('#more-stem') || /packets-(?:ratio|coord|data|geom)-teach/.test(hrefs)) t['612'] = true;
+      if (/packets-(?:typing|life-skills|aac|sel|choice|read-along|present-export|pictures)/.test(hrefs) || /udl|aac|calm|life skills|focus|switch/.test(txt)) t.sped = true;
+      if (/packets-(?:class|reading-plan|district-console|projector|desk-cards|pilot-kit|vpat|typing-vpat|lesson-block|week-planner|quiz-export|packs|playlist|compile|results|rti|qr|it|verify|district-setup|voice|present-export|pictures)|-teach\.html/.test(hrefs)) t.teacher = true;
       return t;
     }
 
-    var allEntries = goalItems.concat(foldItems).map(function (el) {
+    var allEntries = goalItems.concat(foldItems).filter(function (el) {
+      // A search or a reset must never restore an omitted tool in an offline-only build.
+      if (!isOfflineOnly || !el.querySelector('a[hidden]') || el.querySelector('a[href]:not([hidden])')) return true;
+      el.hidden = true;
+      return false;
+    }).map(function (el) {
       return { el: el, text: String(el.textContent || '').toLowerCase(), tags: tagsForItem(el), fold: el.closest('details.door-fold') };
     });
 
@@ -1025,7 +1140,7 @@
       qfInp.type = 'search';
       qfInp.id = 'home-quick-find-input';
       qfInp.className = 'hub-search-input';
-      qfInp.placeholder = 'Know what you want? Type a tool or skill (e.g., Story Trail, Math Pathway, Phonics, AAC, Lesson Block)\u2026';
+      qfInp.placeholder = 'Search tools or skills';
       qfInp.autocomplete = 'off';
       var qfKbd = document.createElement('kbd');
       qfKbd.className = 'home-quick-find-kbd';
@@ -1047,24 +1162,69 @@
       qfList.className = 'home-quick-find-results';
       qfList.hidden = true;
       qf.append(qfLbl, qfRow, qfStatus, qfList);
-      startNav.insertBefore(qf, firstChoices);
+      var searchHost = startNav.querySelector('.guide-search');
+      if (searchHost) searchHost.prepend(qf);
+      else startNav.appendChild(qf);
 
       var catalog = [];
       var seenHref = Object.create(null);
+      var trailPlaces = {
+        beach: 'beach shore seaside coast sand crab kite dot',
+        ocean: 'ocean sea underwater reef turtle coral nori',
+        space: 'outer space planets moon rocket spaceship rover luma orbit',
+        cave: 'cave caves caving spelunking underground crystal bat echo',
+        dino: 'dino dinos dinosaur dinosaurs prehistoric footprints tracks moss valley',
+        forest: 'forest rainforest jungle tropical vine toucan sunny woodpecker drummer',
+        arctic: 'arctic polar snow ice frost fox northern aurora borealis',
+        castle: 'castle medieval party dragon ruby mouse shadow mystery'
+      };
+      // Keep generic searches open. An explicit creative activity can start
+      // without the learner answering a question or changing a practice score.
+      var trailArt = {
+        beach: { label:'Decorate a kite', terms:'decorate decoration decorations tail' },
+        ocean: { label:'Lead a reef parade', terms:'parade' },
+        space: { label:'Send a signal', terms:'signal secret lights' },
+        cave: { label:'Make a crystal song', terms:'song tune music' },
+        dino: { label:'Stamp a track trail', terms:'stamp stamps stamping' },
+        forest: { label:'Make a forest beat', terms:'beat beats rhythm rhythms clap' },
+        arctic: { label:'Paint the northern lights', terms:'paint painting' },
+        castle: { label:'Design a royal banner', terms:'banner banners royal shield crown' }
+      };
+      var placeNames = Object.keys(trailPlaces);
+      var trailBooks = {
+        beach:'the wobbly kite', ocean:'the reef reunion', space:'a light for luma', cave:'the crystal song',
+        dino:'the shrinking tracks', forest:'the hidden drummer', arctic:'the lights below', castle:'a giant at the party'
+      };
+      var trailNames = {dino:'Dinosaurs',forest:'Rainforest'};
+      var fileTerms = {
+        'packets-story-trail.html': 'storybooks stories adventure village read together reading phonics spelling vocabulary word meanings math facts creative activity science ' +
+          placeNames.map(function (id) { return trailPlaces[id] + ' ' + trailBooks[id] + ' ' + trailArt[id].label + ' ' + trailArt[id].terms; }).join(' '),
+        'packets-typing.html': 'accessible keyboard keyboarding touch type home row keys motor typing practice K–12',
+        'packets-stem-suite.html': 'NGSS STEM labs science physics math biology chemistry',
+        'packets-projector.html': 'classroom smartboard launch wall student links',
+        'packets-pilot-kit.html': 'school district six week pilot in a box',
+        'packets-my-progress.html': 'my reading and math progress students typing',
+        'packets-open.html': 'open a saved practice file .html downloaded teacher file launcher offline',
+        'packets-quiz-export.html': 'make a quiz builder write questions download .html print',
+        'packets-results.html': 'read returned results .csv spreadsheet answers import student file',
+        'packets-district-console.html': 'track my classroom progress monitoring reading math minutes pathway steps multiple classes school district progress console'
+      };
       function pushCatalog(href, title, group) {
+        href = rewriteOfflineHref(href);
         if (!href || !title) return;
         var key = href.toLowerCase();
         if (seenHref[key]) return;
         seenHref[key] = true;
-        catalog.push({ href: href, title: title, group: group, haystack: (title + ' ' + group + ' ' + href).toLowerCase() });
+        catalog.push({ href: href, title: title, group: group, haystack: (title + ' ' + group + ' ' + href + ' ' + (fileTerms[key] || '')).toLowerCase() });
       }
+      pushCatalog('packets-choice.html#mode=writing', 'Structured Writing Studio', 'Vocabulary & writing');
       pushCatalog('packets-math-pathway.html', 'Guided Math Pathway (Steps 1\u201320)', 'Math & STEM');
       TOP_MENU_GROUPS.forEach(function (g) {
         g.links.forEach(function (pair) { pushCatalog(pair[0], pair[1], g.label); });
       });
 
       var activeQfIdx = -1;
-      function syncQfHighlight() {
+      function syncQfHighlight(announce) {
         var links = Array.prototype.slice.call(qfList.querySelectorAll('.home-quick-find-link'));
         if (!links.length) { activeQfIdx = -1; return; }
         if (activeQfIdx >= links.length) activeQfIdx = links.length - 1;
@@ -1073,6 +1233,11 @@
           a.classList.toggle('is-kb-active', on);
           a.setAttribute('aria-current', on ? 'true' : 'false');
         });
+        if (announce) {
+          var current = links[activeQfIdx];
+          qfStatus.textContent = (activeQfIdx + 1) + ' of ' + links.length + '. ' + current.querySelector('strong').textContent + '. Press Enter to open.';
+          if (current.scrollIntoView) current.scrollIntoView({ block: 'nearest' });
+        }
       }
       function updateQuickFind() {
         var q = String(qfInp.value || '').trim().toLowerCase();
@@ -1086,8 +1251,28 @@
           return;
         }
         var tokens = q.split(/\s+/).filter(Boolean);
+        // "Going to the beach" and "Let's go spelunking!" should work
+        // alongside short searches. Leave other tools' matching untouched.
+        var phrase=q.replace(/[?!.,:;/"“”()&–—-]+/g,' ').replace(/\s+/g,' ').trim();
+        var storyTokens=phrase.split(' ').filter(Boolean).map(function (word) { return word.replace(/['’]s$/, ''); });
+        function matchesPlace(terms) {
+          return storyTokens.some(function (token) {
+            if (token.length === 3) return terms.split(' ').indexOf(token) >= 0;
+            return token.length > 3 && (' ' + terms).indexOf(' ' + token) >= 0;
+          });
+        }
+        var bookIds=placeNames.filter(function (id) {return (' '+phrase+' ').indexOf(' '+trailBooks[id]+' ')>=0;});
+        var named=bookIds.length || placeNames.some(function (id) {
+          return matchesPlace(trailPlaces[id]) || matchesPlace(trailArt[id].terms);
+        });
+        if (named) {
+          storyTokens=storyTokens.filter(function (t) {
+            return !/^(a|an|the|and|or|to|at|in|into|on|with|for|of|under|out|about|i|we|my|me|please|can|want|would|like|love|let|lets|go|going|take|visit|visiting|do|try|explore|exploring|play|game|practice)$/.test(t);
+          });
+        }
         var hits = catalog.filter(function (item) {
-          return tokens.every(function (tk) { return item.haystack.indexOf(tk) >= 0; });
+          var words = item.href === 'packets-story-trail.html' ? storyTokens : tokens;
+          return words.length > 0 && words.every(function (tk) { return item.haystack.indexOf(tk) >= 0; });
         }).slice(0, 10);
         if (!hits.length) {
           qfList.hidden = true;
@@ -1102,9 +1287,36 @@
           a.href = item.href;
           var t = document.createElement('strong');
           t.textContent = item.title;
+          var resultGroup = item.group;
+          if (item.href === 'packets-story-trail.html') {
+            // Only use known destinations. A general or mixed search keeps the free choice.
+            // A place name is more specific than an activity word. For
+            // example, “northern lights” belongs in the Arctic. Two named
+            // places still leave the choice open.
+            var places = placeNames.filter(function (id) { return bookIds.indexOf(id)>=0 || matchesPlace(trailPlaces[id]); });
+            if (!places.length) places = placeNames.filter(function (id) { return matchesPlace(trailArt[id].terms); });
+            if (places.length === 1) {
+              var place = places[0];
+              var math = storyTokens.some(function (w) { return /^(math|facts)$/.test(w); });
+              var vocab = storyTokens.some(function (w) { return /^(vocab|vocabulary|meaning|meanings)$/.test(w); });
+              var subject = math === vocab ? '' : math ? 'math' : 'vocab';
+              var art = trailArt[place];
+              var practice = math || vocab || storyTokens.some(function (w) { return /^(reading|spelling|phonics)$/.test(w); });
+              var reading = !practice && storyTokens.indexOf('read')>=0 && storyTokens.indexOf('together')>=0;
+              var creative = !bookIds.length && !practice && !reading &&
+                storyTokens.some(function (w) { return art.terms.split(' ').indexOf(w) >= 0 || /^(make|creative|activity)$/.test(w); });
+              if (subject === 'math') resultGroup = 'Math & STEM';
+              if (subject === 'vocab') resultGroup = 'Vocabulary & writing';
+              if (creative) resultGroup = 'Creative activity · No score';
+              if (reading) resultGroup = 'Shared reading · No score';
+              a.href = item.href + (reading ? '#read=' + place : creative ? '#make=' + place : '#setting=' + place + (subject ? '&subject=' + subject : ''));
+              t.textContent = 'Story Trail · ' + (trailNames[place] || place.charAt(0).toUpperCase() + place.slice(1)) + ' · ' +
+                (reading ? 'Read together' : creative ? art.label : subject === 'math' ? 'Make 10' : subject === 'vocab' ? 'Science vocabulary' : 'Phonics');
+            }
+          }
           var b = document.createElement('span');
           b.className = 'home-quick-find-group';
-          b.textContent = item.group;
+          b.textContent = resultGroup;
           a.append(t, b);
           li.appendChild(a);
           qfList.appendChild(li);
@@ -1117,6 +1329,7 @@
       }
       qfInp.addEventListener('input', updateQuickFind);
       qfInp.addEventListener('keydown', function (ev) {
+        if (ev.defaultPrevented || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
         var links = Array.prototype.slice.call(qfList.querySelectorAll('.home-quick-find-link'));
         if ((ev.key === 'Escape' || ev.key === 'Esc') && qfInp.value) {
           ev.preventDefault();
@@ -1127,13 +1340,13 @@
         if (ev.key === 'ArrowDown' && links.length) {
           ev.preventDefault();
           activeQfIdx = (activeQfIdx + 1) % links.length;
-          syncQfHighlight();
+          syncQfHighlight(true);
           return;
         }
         if (ev.key === 'ArrowUp' && links.length) {
           ev.preventDefault();
           activeQfIdx = activeQfIdx <= 0 ? links.length - 1 : activeQfIdx - 1;
-          syncQfHighlight();
+          syncQfHighlight(true);
           return;
         }
         if (ev.key === 'Enter' && links.length) {

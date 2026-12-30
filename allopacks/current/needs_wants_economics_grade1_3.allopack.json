@@ -29,7 +29,13 @@
       }
     ],
     "imageStatus": "illustrated-draft-educator-review-pending",
-    "review_status": "AI content and structural checks; educator review pending"
+    "review_status": "AI content and structural checks; educator review pending",
+    "workflowRevision": {
+      "coreResourceIds": [
+        "nwe-directions",
+        "nwe-visual-needs-goods"
+      ]
+    }
   },
   "sourceTopic": "Early Elementary Economics & Social Studies: Needs vs. Wants, Goods vs. Services, Producers vs. Consumers, Scarcity & Opportunity Cost, and Spend/Save/Share Smart Money Choices (Grades 1-3)",
   "history": [
@@ -38,29 +44,22 @@
       "type": "directions",
       "title": "Your Young Economist Mission",
       "timestamp": "2026-12-06T09:55:00.000Z",
-      "meta": "Grades 1-3 • Community economics guide • 4 auto-checking goals",
+      "meta": "Grades 1-3 • Community economics guide • picture task and longer practice",
       "data": {
-        "body": "Goal: Tell needs apart from wants, split goods from services, tell how producers and consumers work as a team, and make smart Spend, Save, and Share choices.\n\n1. Read **Needs, Wants, Goods, Services & Smart Choices!**\n2. Study **Elementary Economics Glossary** and play the **Crossword** and **Word Scramble**.\n3. Explore **Needs vs. Wants & Goods vs. Services** and **From Producer to Consumer & Smart Saving Choices**, and toggle labels to review.\n4. Keep **Smart Shopper & Saver Guide** handy for class projects.\n5. Complete **Sort It: Needs & Wants, Goods & Services, Community Roles, or Money Choices?**\n6. Take **Check Your Community Economics Skills**.\n7. Practice explaining your choices with **Smart Choice & Economics Talk Frames**, **Remember Needs, Goods vs. Services & Three Money Jars**, and **Common Questions About Needs, Wants & Saving**.\n8. Plan a budget in **Decide Challenge: Plan Your $12 Community Fair & Three-Jar Budget!**\n\nYou may write, draw your three coin jars, cut out pictures, or explain your plan aloud.",
+        "body": "## Pack for a snowy day\n\nI can explain why something is needed. Water helps me stay healthy. A sticker can be fun, and I can still get through my day without it.\n\n**Your turn**\n\nImagine a class trip in the snow. Choose one thing in the picture that would keep you warm. Choose a fun extra too. Draw, point or say what each one does.\n\n**Check your thinking**\n\nIf you left each thing behind, what would change? Explain which one helps keep you warm.\n\nYou can use paper or share your idea in your own way. You can stop here.\n\n## More practice\n\nFind needs and wants, compare goods and services, and look for the choices people make when time or money is limited.\n\n1. Read **Needs, Wants, Goods, Services & Smart Choices!**\n2. Explore **Elementary Economics Glossary**. For extra practice, try **Crossword** or **Word Scramble** with a helper.\n3. Explore **Needs vs. Wants & Goods vs. Services** and **From Producer to Consumer & Smart Saving Choices**, and toggle labels to review.\n4. Keep **Smart Shopper & Saver Guide** handy for class projects.\n5. Complete **Sort It: Needs & Wants, Goods & Services, Community Roles, or Money Choices?**\n6. Take **Check Your Community Economics Skills**.\n7. Practice explaining your choices with **Smart Choice & Economics Talk Frames**, **Remember Needs, Goods vs. Services & Three Money Jars**, and **Common Questions About Needs, Wants & Saving**.\n8. Plan a budget in **Decide Challenge: Plan Your $12 Community Fair & Three-Jar Budget!**\n\nYou may write, draw your three coin jars, cut out pictures, or explain your plan aloud.",
         "objectives": [
           {
-            "id": "nwe-goal-crossword",
-            "label": "Win the glossary Crossword",
-            "kind": "game",
-            "gameType": "crossword",
-            "resourceRef": "nwe-glossary"
-          },
-          {
-            "id": "nwe-goal-scramble",
-            "label": "Win the glossary Word Scramble",
-            "kind": "game",
-            "gameType": "wordScramble",
-            "resourceRef": "nwe-glossary"
+            "id": "nwe-goal-show-learning",
+            "kind": "manual",
+            "resourceRef": "nwe-visual-needs-goods",
+            "label": "I showed what someone needs and explained why"
           },
           {
             "id": "nwe-goal-sort",
             "label": "Complete the Community Economics Sort",
-            "kind": "visited",
-            "resourceRef": "nwe-sort"
+            "kind": "game",
+            "resourceRef": "nwe-sort",
+            "gameType": "conceptSort"
           },
           {
             "id": "nwe-goal-quiz",
@@ -70,7 +69,7 @@
           },
           {
             "id": "nwe-goal-challenge",
-            "label": "Complete my $12 Smart Choice & Three-Jar Plan",
+            "label": "I explained a choice in my pretend budget",
             "kind": "manual",
             "resourceRef": "nwe-challenge"
           }
@@ -940,143 +939,167 @@
         "questions": [
           {
             "type": "mcq",
-            "question": "Which item is a true human NEED rather than an optional want?",
+            "question": "You are going out in freezing snow. What would help meet a need?",
             "options": [
-              "A glowing remote-control toy car",
-              "A warm winter coat for freezing snow",
-              "A jumbo double-scoop sundae cone",
-              "A new shiny video game controller"
+              "A new toy truck",
+              "A warm winter coat",
+              "A shiny toy robot",
+              "A set of stickers"
             ],
-            "correctAnswer": "A warm winter coat for freezing snow",
+            "correctAnswer": "A warm winter coat",
             "conceptLabel": "distinguishing needs from wants",
             "studyKey": "human-need",
             "optionFeedback": [
-              "A toy car is fun to play with, but people can stay healthy and safe without it—that makes it a want.",
-              "Yes! A warm winter coat protects your body in freezing snow, so it is a true human need.",
-              "Ice cream is a delicious treat, not an essential food you must have to survive.",
-              "A video game controller is an optional entertainment want, not a survival need."
+              "A truck can be fun in the snow. Would it keep your body warm?",
+              "A coat protects you from the cold. Here, keeping warm is the need.",
+              "Imagine playing with a robot outside. Would it protect you from the cold?",
+              "Stickers could decorate a bag. What would help your body in the snow?"
             ],
-            "transferPrompt": "Plain water to drink is a need, while a sparkly soda pop is a want. Name another pair where one version is a need and a fancy version is a want!"
+            "transferPrompt": "Imagine a very hot day. Choose a drink and a fun extra for a picnic. Explain what each one helps you do.",
+            "transferCriteria": [
+              "I chose something needed.",
+              "I explained my choice."
+            ]
           },
           {
             "type": "mcq",
-            "question": "Dr. Ortiz checks your teeth at the dental office and cleans them carefully. What is Dr. Ortiz providing?",
+            "question": "Dr. Ortiz cleans your teeth. What is the cleaning?",
             "options": [
-              "A physical good you put in your backpack",
-              "An example of scarcity in the grocery aisle",
-              "A helpful service performed for patients",
-              "A savings jar for collecting loose coins"
+              "A good to keep",
+              "A choice given up",
+              "A service for you",
+              "A way to save"
             ],
-            "correctAnswer": "A helpful service performed for patients",
+            "correctAnswer": "A service for you",
             "conceptLabel": "identifying a service vs a good",
             "studyKey": "dental-service",
             "optionFeedback": [
-              "A physical good is an object you can hold and carry—a dental checkup is a helpful action someone performs for you.",
-              "Scarcity means not having enough of something for everyone’s wants—here Dr. Ortiz is doing a helpful job.",
-              "Spot on! Cleaning and checking your teeth is a service—helpful work a person does for others.",
-              "A savings jar is a tool for holding money, not the dental care Dr. Ortiz provides."
+              "You can take home a toothbrush. Can you carry the cleaning itself in your bag?",
+              "An option you give up matters when you must choose. What did the dentist do?",
+              "Cleaning teeth is work someone does for you. That work is a service.",
+              "Saving means keeping something for later. Is Dr. Ortiz setting money aside?"
             ],
-            "transferPrompt": "When you visit a barber shop or library, tell whether the worker is giving you a physical good or performing a service, and explain how you know."
+            "transferPrompt": "At a bike shop, a worker sells you a bell and fixes your tire. Point out the good and the service.",
+            "transferCriteria": [
+              "I found the thing I can hold.",
+              "I found the work someone did."
+            ]
           },
           {
             "type": "mcq",
-            "question": "A local farmer grows crisp strawberries and sells baskets of them at the Saturday market. In this story, the farmer is the:",
+            "question": "A farmer grows berries. Which role fits the farmer when growing them?",
             "options": [
               "Consumer",
-              "Opportunity cost",
-              "Savings jar",
+              "Buyer",
+              "Saver",
               "Producer"
             ],
             "correctAnswer": "Producer",
             "conceptLabel": "identifying producer role",
             "studyKey": "farmer-producer",
             "optionFeedback": [
-              "The consumer is the shopper who buys and eats the strawberries—the farmer who grows them is the producer!",
-              "Opportunity cost is the choice you give up when picking between two options, not the person growing food.",
-              "A savings jar holds coins for later goals, not the worker who grows crops.",
-              "Yes! Anyone who grows food, builds goods, or performs a helpful job is a producer."
+              "A consumer uses the berries. Which role gets the berries ready to sell?",
+              "A customer buys something. What is the farmer doing before anyone buys?",
+              "A saver puts something away for later. What does the farmer grow?",
+              "Growing food makes the farmer a producer. The person eating it is a consumer."
             ],
-            "transferPrompt": "A baker mixes dough and bakes warm muffins while a neighbor buys two muffins for breakfast. Who is the producer and who is the consumer?"
+            "transferPrompt": "A baker makes muffins. A neighbor buys one for a snack. Show the two roles and what each person does.",
+            "transferCriteria": [
+              "I identified who made the food.",
+              "I identified who used it."
+            ]
           },
           {
             "type": "mcq",
-            "question": "Nora has $8—just enough to buy EITHER a soccer ball OR a puzzle set, not both. She picks the soccer ball. What is her opportunity cost?",
+            "question": "Nora can buy a ball or a puzzle. She picks the ball. What is her opportunity cost?",
             "options": [
-              "The soccer ball she carried home",
-              "The puzzle set she had to give up",
-              "The store clerk who scanned the ball",
-              "The park where she plans to play"
+              "The ball she buys",
+              "The puzzle she leaves",
+              "The shop she visits",
+              "The coins she keeps"
             ],
-            "correctAnswer": "The puzzle set she had to give up",
+            "correctAnswer": "The puzzle she leaves",
             "conceptLabel": "understanding opportunity cost",
             "studyKey": "opportunity-cost",
             "optionFeedback": [
-              "The soccer ball is what Nora CHOSE—opportunity cost is the next-best option she gave up!",
-              "Spot on! Because Nora had $8 and chose the soccer ball, the puzzle set she gave up is her opportunity cost.",
-              "The store clerk is a community worker helping at checkout, not the item Nora gave up.",
-              "The park is where she plays—opportunity cost is the other item ($8 puzzle set) she could not buy."
+              "The ball is what Nora got. Think about the other choice.",
+              "The puzzle was her next choice. It is what she gave up to get the ball.",
+              "The shop is where the choice happens. Which item stays on the shelf?",
+              "Think about the other thing the same money could buy."
             ],
-            "transferPrompt": "After school you have 30 minutes of free time to EITHER ride your bike OR draw comics. You pick riding your bike. What is your opportunity cost?"
+            "transferPrompt": "You have time for drawing or a board game. Choose one. What is the next thing you give up?",
+            "transferCriteria": [
+              "I showed my choice.",
+              "I named what I gave up."
+            ]
           },
           {
             "type": "mcq",
-            "question": "Can the SAME person be both a producer AND a consumer in the same week?",
+            "question": "Who acts as both a producer and a consumer?",
             "options": [
-              "No—each person may only ever do one role for life",
-              "No—only grown-ups can ever be consumers in a store",
-              "Yes—for example, a teacher teaches class and buys groceries",
-              "Only if they never use money or trade anything"
+              "Jo buys bread for a snack",
+              "Dee makes bread for the shop",
+              "Lee bakes bread and buys milk",
+              "Paz buys milk and apples"
             ],
-            "correctAnswer": "Yes—for example, a teacher teaches class and buys groceries",
+            "correctAnswer": "Lee bakes bread and buys milk",
             "conceptLabel": "dual producer and consumer roles",
             "studyKey": "dual-roles",
             "optionFeedback": [
-              "People switch roles every day—almost every worker produces something at their job and consumes goods at home!",
-              "Kids are consumers too whenever they use school supplies, eat lunch, or buy a book.",
-              "Exactly! A teacher acts as a producer when teaching students and as a consumer when shopping for groceries.",
-              "Trading or spending money is how producers and consumers connect in a community."
+              "Buying bread shows how Jo gets food to use. What did Jo make?",
+              "Dee supplies bread to others. Look for someone who also gets something to use.",
+              "Lee makes bread and gets milk to use. The role changes with the action.",
+              "Paz is shopping for two goods. Is making a good or doing a job shown too?"
             ],
-            "transferPrompt": "Think of a firefighter or a baker. Tell one way they act as a producer at work and one way they act as a consumer after work."
+            "transferPrompt": "Make up a person with two roles at a fair. What do they provide? What do they use?",
+            "transferCriteria": [
+              "I showed what they provided.",
+              "I showed what they used."
+            ]
           },
           {
             "type": "mcq",
-            "question": "Why does putting $2 into a Save Jar every week help a second grader buy a $14 art kit?",
+            "question": "A kit costs $14. Why put $2 in a jar each week?",
             "options": [
-              "Because waiting and adding up savings lets you afford bigger goals",
-              "Because stores automatically give away art kits for free",
-              "Because scarcity disappears once you buy a glass jar",
-              "Because saving turns optional wants into human needs"
+              "The money adds up",
+              "The price goes down",
+              "The kit becomes a need",
+              "The jar adds extra coins"
             ],
-            "correctAnswer": "Because waiting and adding up savings lets you afford bigger goals",
+            "correctAnswer": "The money adds up",
             "conceptLabel": "purpose of saving for larger goals",
             "studyKey": "save-jar",
             "optionFeedback": [
-              "Yes! Saving small amounts regularly lets your coins add up until you can reach a bigger $14 goal.",
-              "Stores still charge the full price—saving patiently is how you gather enough money to pay for it.",
-              "Scarcity still exists because money is limited; saving simply helps you plan for a bigger priority.",
-              "An art kit is still a fun want—saving is a smart way to earn wants without overspending."
+              "Saving another $2 each week brings the total closer to the price.",
+              "The shop still charges $14. What changes inside the jar?",
+              "Something fun can be worth saving for. Does saving change what the kit does?",
+              "Check where each new coin comes from. Who puts it in the jar?"
             ],
-            "transferPrompt": "If Leo saves $2 every week, how many weeks will it take him to save enough for a $14 art kit?"
+            "transferPrompt": "Draw a jar that starts empty. Put in two pretend dollars each week. Show when the jar holds eight dollars.",
+            "transferCriteria": [
+              "I added two dollars each week.",
+              "I counted the weeks to reach eight."
+            ]
           },
           {
             "type": "shortAnswer",
-            "question": "Name ONE good and ONE service your family used this week, and tell who produced each one.",
+            "question": "Make up a shop. Show one good and one service. Who makes the good? Who does the work?",
             "expectedAnswer": "Accept any tangible item as a good (such as bread from a baker or apples from a farmer) and any helpful action as a service (such as a haircut from a barber, checkup from a nurse, or class taught by a teacher).",
             "conceptLabel": "identifying a service vs a good"
           },
           {
             "type": "shortAnswer",
-            "question": "Tell about a time you had to choose between two things (with money or time). What did you pick, and what was your opportunity cost?",
+            "question": "Invent two things you could do at recess. There is time for one. Which do you choose? What is your opportunity cost?",
             "expectedAnswer": "Accept any real or realistic choice where the student names both options, identifies what they picked, and correctly names the next-best option they gave up as the opportunity cost.",
             "conceptLabel": "understanding opportunity cost"
           }
         ],
         "reflections": [
           {
-            "text": "Name ONE good and ONE service that your family used this week, and tell who produced each one."
+            "text": "Think of a pretend town. What good or service could you offer there? Who could use it?"
           },
           {
-            "text": "Tell about a time you faced scarcity (not enough time or money for two choices)—what did you pick, and what was your opportunity cost?"
+            "text": "Imagine two ways to use the last sheet of paper. Choose one. What do you give up?"
           }
         ]
       }

@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'; media-src 'self'; style-src 'sha256-__STYLE__'; script-src 'sha256-__SCRIPT__'">
+<title>Guided learning language review · AlloFlow</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f9f8f2;color:#142e42;font:1rem/1.5 system-ui,sans-serif}
+main{margin:auto;padding:1.25rem;max-width:61rem;border-top:.4rem solid #00665e}
+h1,h2,p{margin:.35rem 0 .65rem}
+h1{line-height:1.12;font-size:clamp(1.8rem,5vw,2.5rem)}
+h2{font-size:1.32rem}
+header p{max-width:76ch}
+header strong,.note{color:#00665e}
+.controls{display:flex;flex-wrap:wrap;gap:1rem;margin:1.2rem 0;align-items:flex-end}
+label{display:block;min-width:0;flex:1 1 14rem;font-weight:700}
+select,button,textarea,input{min-height:46px;padding:.5rem .8rem;font:inherit;border-radius:.6rem;max-width:100%}
+select,input,textarea{display:block;width:100%;background:white;border:1px solid #567773;color:inherit;margin-top:.25rem}
+button{cursor:pointer;font-weight:650;border:0;background:#00665e;color:white}
+:is(select,button,summary,input,textarea):focus-visible{outline:3px solid #b54d0d;outline-offset:3px}
+details{border:1px solid #89b4a9;border-radius:.8rem;margin:.9rem 0;padding:0 1rem;background:#e4f3ed}
+#device[hidden]{display:none}
+summary{padding:.8rem 0;color:#004e49;font-weight:700;cursor:pointer;min-height:48px}
+#device label{display:block;margin:.65rem 0;max-width:30rem}
+#sample{padding:.75rem;background:white;border-radius:.4rem;font-size:1.16rem;overflow-wrap:anywhere}
+#device-play.playing{background:#fae1a5;color:#142e42}
+#device-status{font-weight:650;margin:.55rem 0 .8rem}
+#sound{position:sticky;z-index:1;top:0;padding:.5rem 1rem;background:#d8eee8;border-bottom:1px solid #46736b}
+#sound p{margin:0}
+audio{vertical-align:middle;width:min(100%,26rem);height:42px}
+ol{list-style:none;padding:0}
+li{display:grid;grid-template-columns:1fr 1fr;gap:.65rem 1.6rem;background:white;padding:1rem;margin:0 0 .7rem;border:1px solid #c2d4ce;border-radius:.75rem;break-inside:avoid}
+li div{display:flex;flex-direction:column;align-items:flex-start;min-width:0;overflow-wrap:anywhere}
+li span{font-size:1.16rem;width:100%;text-align:start}
+li small{color:#3d566b;font-weight:650}
+li button{margin-top:.55rem;background:#d8eee8;color:#004e49}
+.key{grid-column:1/-1;font:600 .86rem/1.4 monospace;color:#00665e;overflow-wrap:anywhere}
+.key .note-tools{font:1rem/1.42 system-ui,sans-serif;width:100%;margin-top:.4rem;display:none}
+.taking-notes .key .note-tools{display:flex;gap:.6rem;align-items:flex-start;flex-flow:row wrap}
+.note-tools select{width:min(100%,14rem);font-size:.96rem}
+.note-tools textarea{flex:1 1 18rem;resize:vertical;font-weight:400}
+.key .printed-note{display:none}
+#review-status{color:#07534e;font-weight:700}
+#overview table{width:100%;border-collapse:collapse;text-align:start;font-variant-numeric:tabular-nums}
+#overview th,#overview td{padding:.55rem .5rem;text-align:start;border-block-end:1px solid #8ca5a3;overflow-wrap:anywhere}
+#overview thead th{color:#07534e}
+#overview th bdi,#overview td span{display:block}
+#overview th bdi{font-weight:500}
+#overview .attention{font-weight:700;color:#963900}
+#overview .column-name{display:none}
+#overview .next{text-align:end}
+#overview h2,#heading{scroll-margin-top:1rem}
+#overview h2:focus-visible,#heading:focus-visible{outline:3px solid #b54d0d;outline-offset:3px}
+@media screen and (max-width:49rem){
+ #overview table,#overview tbody,#overview tr,#overview td,#overview th{display:block}
+ #overview thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ #overview tr{border:1px solid #8ca5a3;border-radius:.8rem;padding:.8rem;margin-bottom:.8rem;background:white}
+ #overview th,#overview td{padding:.5rem 0}
+ #overview td.next{border:0;text-align:start}
+ #overview .column-name{display:block;color:#07534e;font-weight:650}
+}
+#note-notice{font-weight:650}
+#file-notes,[hidden]{display:none!important}
+#rows>li{scroll-margin-top:8.5rem}
+li.flagged{border-inline-start:.35rem solid #a4430e}
+li.checked{border-inline-start:.35rem solid #007060}
+@media(max-width:36rem){li{grid-template-columns:1fr}main{padding:1rem}}
+@media print{
+ @page{margin:.55in}
+ body,li{background:white;color:#172f45;font-size:10pt}
+ main{padding:0;border:0}
+ .controls,header,#sound,button,#voice,details,#no-rows,.taking-notes .key .note-tools{display:none}
+ .key .printed-note:not(:empty){display:block;font:600 11pt/1.5 system-ui,sans-serif;white-space:pre-wrap;unicode-bidi:plaintext;margin-top:.22rem}
+ li.flagged{padding-inline-start:.7rem}
+ li.flagged::after{content:"";grid-column:1/-1;margin-top:.32in;border-bottom:1px dotted #6b858b}
+ li{border:none;border-bottom:1pt solid #879aab;border-radius:0;grid-template-columns:1fr 1fr;padding:.25rem 0 .55rem;gap:.25rem 1rem}
+ li span{font-size:11pt}.key{font-size:9pt}
+ h2{break-after:avoid}
+ #overview h2{outline:none;font-size:16pt}
+ #overview table{font-size:10pt}
+ #overview tr{break-inside:avoid}
+ #overview th,#overview td{padding:.2rem .32rem}
+ #overview td span{display:inline}
+ #overview td span+span::before{content:" · "}
+ /* Keep the separator between the English and native names, even in RTL. */
+ #overview th bdi{display:inline-block;unicode-bidi:isolate;margin-left:.48em;padding-left:.48em;border-left:1px solid #6b858b}
+ #overview .column-name,#overview .next,#overview #batch-notice{display:none}
+ #overview td .column-name+span::before{content:""}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<strong>AlloFlow · Learning Lab · Staff copy</strong>
+<h1>Guided learning language review</h1>
+<p>Read the two versions aloud. Does each one mean the same thing in everyday speech? Check that a new learner can tell what to tap, that practice is optional and who can see a record.</p>
+<p>Listen to any clips and check pronunciation and pace. Try the buttons in the guided lesson on the intended phone too. Some English word recordings include an example sentence. Keep this folder beside the extracted <strong>site</strong> folder.</p>
+</header>
+<section id="overview" aria-labelledby="progress-title" hidden>
+<h2 id="progress-title" tabindex="-1">Language review progress</h2>
+<p id="batch-notice" role="status"></p>
+<p>Only reviews open in this tab count. Start and safety is part of the total. Each item counts once per language, even if it appears in more than one section.</p>
+<p class="note">Check flagged items with a fluent speaker. These counts do not confirm translation quality, phone playback or program approval.</p>
+<div class="controls">
+<button type="button" id="back-to-review">Back to review</button>
+<button type="button" id="print-overview">Print counts only</button>
+</div>
+<table aria-label="Review counts by language">
+<thead><tr><th scope="col">Language</th><th scope="col">Start and safety</th><th scope="col">All items</th><th scope="col" class="next">Continue</th></tr></thead>
+<tbody id="progress-list"></tbody>
+</table>
+</section>
+<div id="individual">
+<div class="controls">
+<label>Review language<select id="language"></select></label>
+<label>Section<select id="section">
+<option value="first">Start and safety</option>
+<option value="all">All interface text</option>
+<option value="words">Words and phrases</option>
+<option value="phrases">Everyday phrase cards</option>
+<option value="replies">Spoken answer choices</option>
+</select></label>
+<button type="button" id="print">Print this section</button>
+</div>
+<h2 id="heading" aria-live="polite" tabindex="-1"></h2>
+<p id="voice" class="note"></p>
+<details id="device">
+<summary>Try this device’s voice</summary>
+<p>Check a prompt on the phone the learner will use. This check uses only a matching voice the browser identifies as local. Try again with Wi-Fi and mobile data off.</p>
+<label>Sample prompt<select id="sample-key">
+<option value="goal">Choosing a goal</option>
+<option value="helpText">Help me choose</option>
+<option value="picture">Matching a picture</option>
+<option value="lab">Learning Lab invitation</option>
+<option value="privacy">Shared-device privacy</option>
+<option value="personal">Personal learning record</option>
+</select></label>
+<p id="sample"></p>
+<button type="button" id="device-play">Play device voice</button>
+<p id="device-status" role="status"></p>
+</details>
+<details id="review-notes">
+<summary>Keep review notes on this device</summary>
+<p>Choose a result for each item you check. Flag wording, audio or both and add a suggested correction if useful. Leave out names and learner information. A review is not program approval.</p>
+<p>Notes stay in this tab. Save a review file for each language before closing or reloading. Open it later with the same wording and recordings. Changes are never sent anywhere.</p>
+<div class="controls">
+<button type="button" id="save-notes">Save language review</button>
+<button type="button" id="load-notes">Open review files</button>
+<button type="button" id="show-progress">Review progress</button>
+<input type="file" id="file-notes" multiple accept=".json,application/json" aria-label="Language review files">
+</div>
+<p>Open up to 16 files together. If two reviewers disagree, no notes change. Choose <strong>Review progress</strong> to find flagged items and see which prompts still need checking.</p>
+<p id="note-notice" role="status"></p>
+</details>
+<div class="controls">
+<label>Find text or an item code<input type="search" id="find-item" autocomplete="off"></label>
+<label>Show<select id="filter"><option value="all">All items</option><option value="pending">Not yet checked</option><option value="flagged">Flagged for changes</option></select></label>
+</div>
+<p id="review-status" role="status"></p>
+<p id="no-rows" hidden>No matching items in this section. Change the filter or the search.</p>
+<p>Draft for fluent review. On paper, note the item code with each correction. Leave out names and learner information.</p>
+<div id="sound" hidden>
+<p role="status" id="status"></p>
+<audio controls id="player" aria-label="Selected recording" preload="none"></audio>
+</div>
+<ol id="rows" role="list"></ol>
+</div>
+</main>
+<script type="application/json" id="content">__DATA__</script>
+<script>
+'use strict';
+__SOUND__
+const { languages, ui, words, recordings, replies, edition } = JSON.parse(document.getElementById('content').textContent);
+const first = ['intro','lab','privacyNotice','language','preview','listen','stop','goal','english','school','citizen','drive','health','job',
+  'help','helpText','quiet','short','continue','soundHelp','download','verify','ready','missing',
+  'quietText','unmute','libraryOffline','audioTest','audioPlayed','audioYes','audioNo','audioTips','volatile',
+  'shared','guest','privacy','remember','repeatCode','private','personal','evidence','exitGuest',
+  'localKit','kitHelp','savedLanguages','resumePack','chooseRecord','previewOnly','myPhrases','phraseTip'];
+const el = id => document.getElementById(id);
+const player = el('player');
+const test = el('device-play');
+const fallback = 'No matching voice played. Check the phone’s language and speech settings or try another device. The guide can still use English recordings and pictures.';
+let timer;
+function resetSample(message = '') {
+  clearTimeout(timer);
+  test.textContent = 'Play device voice';
+  el('device-status').textContent = message;
+}
+const voice = createSound(() => resetSample(fallback));
+function chooseSample() {
+  stop();
+  const { code, dir } = languages.find(item => item.code === el('language').value);
+  const sample = el('sample');
+  sample.lang = code;
+  sample.dir = dir;
+  sample.textContent = ui[code][el('sample-key').value];
+}
+test.onclick = () => {
+  const playing = test.classList.contains('playing');
+  stop();
+  if (playing) return;
+  test.textContent = 'Stop voice';
+  el('device-status').textContent = 'Listen for the words shown above.';
+  timer = setTimeout(() => { voice.stop(); resetSample(fallback); }, 30000);
+  voice.speak(test, el('sample').textContent, el('sample').lang, '', true, () =>
+    resetSample('Playback ended. Could you hear the whole prompt clearly, in the right language?'));
+};
+el('sample-key').onchange = chooseSample;
+el('device').ontoggle = () => { if (!el('device').open) stop(); };
+document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
+window.addEventListener('pagehide', stop);
+const make = (tag, text) => {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  return node;
+};
+function stop() {
+  voice.stop();
+  resetSample();
+  if (player.hasAttribute('src')) {
+    player.pause();
+    player.removeAttribute('src');
+    player.load();
+  }
+  el('sound').hidden = true;
+}
+function part(label, text, lang, dir, file, key) {
+  const cell = make('div', '');
+  const line = make('span', text);
+  line.lang = lang;
+  line.dir = dir;
+  cell.append(make('small', label), line);
+  if (file) {
+    const button = make('button', lang === 'en' ? 'Listen in English' : 'Listen · ' + label);
+    button.setAttribute('aria-label', button.textContent + ' · ' + key);
+    button.onclick = async () => {
+      stop();
+      el('sound').hidden = false;
+      el('status').textContent = label + ' · ' + key;
+      player.src = '../site/' + file;
+      const url = player.src;
+      try { await player.play(); }
+      catch {
+        if (player.src === url) el('status').textContent = 'Could not play this recording. Extract the whole kit and try again.';
+      }
+    };
+    cell.append(button);
+  }
+  return cell;
+}
+__NOTES__
+function render() {
+  chooseSample();
+  el('find-item').value = '';
+  el('note-notice').textContent = '';
+  const { code, dir, name, recorded, voiceNote, libraryNote } = languages.find(item => item.code === el('language').value);
+  const section = el('section').value;
+  const entries = [];
+  const answers = section === 'replies';
+  el('device').hidden = answers;
+  if (answers) {
+    entries.push(...replies);
+  } else if (section === 'words' || section === 'phrases') {
+    for (const [id, word] of words) {
+      if (section === 'phrases' && word.letter) continue;
+      entries.push([id, word.en, code === 'en' ? word.example || word.en : word.meaning[code],
+        word.audio, recorded && code !== 'en' ? word.native.replace('@', code) : '']);
+    }
+  } else {
+    const list = section === 'first' ? first : Object.keys(ui.en);
+    for (const key of list) entries.push([key, ui.en[key], ui[code][key], recordings[key]]);
+    if (voiceNote) entries.push(['voiceNote', 'English recordings are included. Speech in your language depends on voices installed on this device.', voiceNote]);
+    if (libraryNote) entries.push(['libraryNote', 'The full study library opens in English.', libraryNote]);
+  }
+  el('heading').textContent = (answers ? 'English' : name) + ' · ' + el('section').selectedOptions[0].text + ' · ' + entries.length + ' items';
+  el('voice').textContent = answers
+    ? 'These English choices are the same in every language. Listen for the number on each bus, the time on each clock and every digit in the sample phone numbers.'
+    : !recorded
+    ? 'Home-language speech needs a voice on the phone. Check the written fallback too.'
+    : code === 'en' ? 'Check each English recording against the text and any example sentence.'
+    : 'Select Words and phrases for recordings in this language. Spoken instructions may use a device voice or English.';
+  el('rows').replaceChildren();
+  for (const [key, english, local, source, voice] of entries) {
+    const row = make('li', '');
+    const id = make('div', key);
+    id.className = 'key';
+    const group = answers ? 'choice' : section === 'words' || section === 'phrases' ? 'word' : 'text';
+    attachReview(row, id, group + '.' + key, code, key, english, local);
+    if (answers) {
+      row.append(id, part('On the button', english, 'en', 'ltr', '', key),
+        part('Spoken in English', local, 'en', 'ltr', source, key));
+    } else {
+      row.append(id, part('English reference', english, 'en', 'ltr', source, key),
+        part(code === 'en' ? 'English for review' : name, local, code, dir, voice, key));
+    }
+    el('rows').append(row);
+  }
+  filterRows();
+}
+for (const item of languages) {
+  const label = item.englishName === item.name ? item.name : item.englishName + ' · \u2068' + item.name + '\u2069';
+  el('language').add(new Option(label, item.code));
+}
+el('language').value = 'pt';
+el('language').onchange = render;
+el('section').onchange = render;
+el('print').onclick = () => { stop(); filterRows(); window.print(); };
+render();
+</script>
+</body>
+</html>

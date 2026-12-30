@@ -258,6 +258,12 @@ body:has(#practice-backup[open]) > :not(main), .classroom:has(#practice-backup[o
 .pathways p { margin-block: 0 .4rem; }
 .progress-card { scroll-margin: 1rem; }
 .progress-actions { padding-block: .6rem; background: var(--surface); border-top: 1px solid var(--line); }
+.today-multi { margin: .55rem 0 .45rem; padding: .55rem .75rem; border: 1px solid var(--line); border-radius: .65rem; background: var(--bg); }
+.today-multi legend { font-weight: 600; padding-inline: .25rem; }
+.today-multi-list { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .35rem; }
+.today-multi-chip { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; padding: .25rem .65rem; border: 1px solid var(--line); border-radius: .55rem; background: var(--surface); font-size: .9rem; cursor: pointer; }
+.today-multi-chip:has(input:checked) { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-dark); font-weight: 600; }
+.today-multi-chip input { width: 1.05rem; height: 1.05rem; margin: 0; }
 .progress-actions:has(.btn:not([hidden])) { position: sticky; bottom: 0; box-shadow: 0 -.45rem .7rem -.6rem var(--line-strong); }
 .progress-actions .bare { margin-inline-start: auto; }
 #progress :is(button, select, summary) { scroll-margin-block: 1rem 9rem; }

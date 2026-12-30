@@ -265,7 +265,7 @@ function AllobotCommandCompletion({ completion, operationId, tx, disabled, style
   </div>;
 }
 
-function AllobotLessonRevision({ revision, operationId, tx, disabled, styles, onChoose }) {
+function AllobotLessonRevision({ revision, operationId, t, tx, disabled, styles, onChoose }) {
   const [selection, setSelection] = React.useState(() => revision?.selectedIds || []);
   const [instruction, setInstruction] = React.useState(() => revision?.instruction || '');
   const [followup, setFollowup] = React.useState(() => revision?.followupText || '');
@@ -283,6 +283,7 @@ function AllobotLessonRevision({ revision, operationId, tx, disabled, styles, on
     heading?.focus({ preventScroll: true });
   }, [revision?.requestId, revision?.mode]);
   if (!revision || revision.requestId !== operationId) return null;
+  const TextChangeReview = typeof window !== 'undefined' && window.AlloModules?.TextChangeReview;
   const resources = Array.isArray(revision.resources) ? revision.resources : [];
   const pendingRequest = ['preparing', 'refining', 'questioning'].includes(revision.mode);
   const busy = pendingRequest || ['applying', 'undoing'].includes(revision.mode);
@@ -379,16 +380,24 @@ function AllobotLessonRevision({ revision, operationId, tx, disabled, styles, on
       <p className="text-xs">{tx('chat_guide.revision_review_hint', 'Compare each proposed change. Your lesson stays unchanged until you choose Apply edits.')}</p>
       {(revision.warnings || []).map((warning, index) => <p key={index} className="text-xs font-semibold break-words" style={{ overflowWrap: 'anywhere' }}>{warningText(warning)}</p>)}
       <ol className="space-y-3" aria-label={tx('chat_guide.revision_changes', 'Proposed changes')}>
-        {(revision.changes || []).map((change, index) => <li key={index} className="min-w-0 rounded-lg border p-2 space-y-2">
-          <p className="text-xs font-semibold break-words" style={{ overflowWrap: 'anywhere' }}>{index + 1}. {change.resourceTitle || resources.find(item => item.id === change.resourceId)?.title || tx('chat_guide.revision_resource', 'Resource')}: {humanLabel(change.label || tx('chat_guide.revision_content', 'Content'))}</p>
-          <details open className="min-w-0 text-xs">
-            <summary className="cursor-pointer font-semibold" style={{ minHeight: 24 }}>{tx('chat_guide.revision_compare', 'Before and after')}</summary>
-            <p className="mt-2 font-semibold">{tx('chat_guide.revision_before', 'Before')}</p>
-            <pre className="mt-1 whitespace-pre-wrap break-words font-sans" style={{ overflowWrap: 'anywhere' }}>{display(change.before)}</pre>
-            <p className="mt-2 font-semibold">{tx('chat_guide.revision_after', 'After')}</p>
-            <pre className="mt-1 whitespace-pre-wrap break-words font-sans" style={{ overflowWrap: 'anywhere' }}>{display(change.after)}</pre>
-          </details>
-        </li>)}
+        {(revision.changes || []).map((change, index) => {
+          const resource = change.resourceTitle || resources.find(item => item.id === change.resourceId)?.title || tx('chat_guide.revision_resource', 'Resource');
+          const label = humanLabel(change.label || tx('chat_guide.revision_content', 'Content'));
+          // New items and structured answers still need the native field labels and ID filtering.
+          const compareText = typeof TextChangeReview === 'function' && typeof change.before === 'string' && typeof change.after === 'string';
+          return <li key={index} className="min-w-0 rounded-lg border p-2 space-y-2">
+            <p className="text-xs font-semibold break-words" style={{ overflowWrap: 'anywhere' }}>{index + 1}. {resource}{!compareText && ': ' + label}</p>
+            <details open className="min-w-0 text-xs">
+              <summary className="cursor-pointer font-semibold" style={{ minHeight: 24 }}>{tx('chat_guide.revision_compare', 'Before and after')}</summary>
+              {compareText ? <TextChangeReview t={t} rows={[{ id: 'lesson-revision-' + index, label, before: change.before, after: change.after }]} /> : <>
+                <p className="mt-2 font-semibold">{tx('chat_guide.revision_before', 'Before')}</p>
+                <pre className="mt-1 whitespace-pre-wrap break-words font-sans" style={{ overflowWrap: 'anywhere' }}>{display(change.before)}</pre>
+                <p className="mt-2 font-semibold">{tx('chat_guide.revision_after', 'After')}</p>
+                <pre className="mt-1 whitespace-pre-wrap break-words font-sans" style={{ overflowWrap: 'anywhere' }}>{display(change.after)}</pre>
+              </>}
+            </details>
+          </li>;
+        })}
       </ol>
       {revision.answer && <section className="rounded-lg border p-2 text-sm" aria-label={tx('chat_guide.revision_answer', 'Answer about the proposal')}>
         <h4 className="font-semibold mb-1">{tx('chat_guide.revision_answer', 'Answer about the proposal')}</h4>
@@ -1320,7 +1329,7 @@ function UDLGuideModal(props) { if (props && typeof props.t === 'function') _all
                 <div role="status" aria-live="polite">{renderFormattedText(activeOperation.text)}</div>
                 {activeOperation.operationKind === 'lesson-revision' && <AllobotLessonRevision key={activeOperation.operationId}
                   revision={activeOperation.lessonRevision} operationId={activeOperation.operationId}
-                  tx={tx} disabled={isChatProcessing} styles={chatStyles} onChoose={handleSendUDLMessage} />}
+                  t={t} tx={tx} disabled={isChatProcessing} styles={chatStyles} onChoose={handleSendUDLMessage} />}
                 {activeOperation.operationKind === 'command' && activeOperation.operationStatus === 'pending' && activeOperation.commandProgress &&
                   <AllobotCommandProgress key={activeOperation.operationId} progress={activeOperation.commandProgress} tx={tx} />}
                 {activeOperation.operationKind === 'command' && activeOperation.operationStatus === 'review' && activeOperation.commandClarification &&

@@ -2419,58 +2419,77 @@
         }
       }, function () {});
     }
+    // Registering or removing a worker affects the whole directory, including a running app.
+    function launcherState(reg) {
+      if (!reg || (reg.scope && reg.scope !== new URL('./', window.location.href).href)) return 'empty';
+      var ownScript = new URL('packets-open-sw.js', window.location.href).href;
+      var workers = [reg.active, reg.installing, reg.waiting].filter(Boolean);
+      if (!workers.length || workers.some(function (worker) { return worker.scriptURL !== ownScript; })) return 'other';
+      return reg.active && (!reg.active.state || reg.active.state === 'activated') ? 'ready' : 'pending';
+    }
     function syncOfflineLauncher(reg) {
-      if (!offlineRow || !offlineBtn) return;
-      var active = !!(reg && ((reg.active && String(reg.active.scriptURL || '').indexOf('packets-open-sw.js') >= 0)
-        || (reg.installing && String(reg.installing.scriptURL || '').indexOf('packets-open-sw.js') >= 0)
-        || (reg.waiting && String(reg.waiting.scriptURL || '').indexOf('packets-open-sw.js') >= 0)));
+      var state = launcherState(reg);
+      var active = state === 'ready';
+      offlineBtn.disabled = state === 'other' || state === 'pending';
+      offlineBtn.hidden = state === 'other';
       offlineBtn.setAttribute('data-offline-ready', active ? '1' : '0');
       offlineBtn.textContent = active ? 'Remove offline launcher' : 'Save this launcher for offline use';
+      if (state === 'other') {
+        setText('offline-launcher-said', 'Saving this launcher is unavailable here. Keep the downloaded student file (.html) to open in your browser.');
+        return;
+      }
+      if (state === 'pending') {
+        setText('offline-launcher-said', 'Saving this launcher for offline use…');
+        var pending = reg.installing || reg.waiting || reg.active;
+        pending.addEventListener('statechange', function changed() {
+          if (pending.state !== 'activated' && pending.state !== 'redundant') return;
+          pending.removeEventListener('statechange', changed);
+          if (pending.state === 'activated') swApi.getRegistration('./').then(syncOfflineLauncher, launcherFailed);
+          else launcherFailed();
+        });
+        return;
+      }
       setText('offline-launcher-said', active
         ? 'Ready offline on this browser (caches only this launcher page, never student files).'
         : 'Optional for iPads and tablets: keeps only this launcher page ready when Wi-Fi is off.');
-      if (active) {
-        refreshOfflineCacheReadout();
-        var pending = reg && (reg.installing || reg.waiting);
-        if (pending && typeof pending.addEventListener === 'function') {
-          pending.addEventListener('statechange', function () {
-            if (pending.state === 'installed' || pending.state === 'activated') refreshOfflineCacheReadout();
-          });
-        }
-      }
+      if (active) refreshOfflineCacheReadout();
     }
-    if (swSupported && offlineRow && offlineBtn) {
+    function launcherFailed() {
+      offlineBtn.disabled = false;
+      setText('offline-launcher-said', 'Offline launcher is unavailable in this browser.');
+    }
+    var bundledLauncher = window.location && /^(?:localhost|127\.0\.0\.1|\[::1\])$/.test(window.location.hostname)
+      && window.location.pathname === '/app/packets-open.html';
+    if (bundledLauncher && offlineRow && offlineBtn) {
       offlineRow.hidden = false;
-      swApi.getRegistration('./').then(syncOfflineLauncher, function () { syncOfflineLauncher(null); });
+      offlineBtn.hidden = true;
+      setText('offline-launcher-said', 'The launcher is included in AlloFlow Desktop. Keep the downloaded student file (.html) separately to open it offline.');
+    } else if (swSupported && offlineRow && offlineBtn) {
+      offlineRow.hidden = false;
+      offlineBtn.disabled = true;
+      swApi.getRegistration('./').then(syncOfflineLauncher, launcherFailed);
       offlineBtn.addEventListener('click', function () {
         offlineBtn.disabled = true;
         var isReady = offlineBtn.getAttribute('data-offline-ready') === '1';
-        if (isReady) {
-          swApi.getRegistration('./').then(function (reg) {
-            if (reg && reg.active) { try { reg.active.postMessage({ type: 'CLEAR_OPEN_CACHE' }); } catch (_) {} }
-            return reg ? reg.unregister() : false;
-          }).then(function () {
+        swApi.getRegistration('./').then(function (reg) {
+          if (launcherState(reg) !== (isReady ? 'ready' : 'empty')) return syncOfflineLauncher(reg);
+          if (!isReady) {
+            setText('offline-launcher-said', 'Saving this launcher for offline use…');
+            return swApi.register('packets-open-sw.js', { scope: './' }).then(syncOfflineLauncher);
+          }
+          try { reg.active.postMessage({ type: 'CLEAR_OPEN_CACHE' }); } catch (_) {}
+          return reg.unregister().then(function () {
             if (window.caches && typeof window.caches.delete === 'function') {
               return window.caches.delete(shellCache).catch(function () {});
             }
           }).then(function () {
-            offlineBtn.disabled = false;
             syncOfflineLauncher(null);
             setText('offline-launcher-said', 'Removed the offline launcher from this browser.');
           }, function () {
             offlineBtn.disabled = false;
             setText('offline-launcher-said', 'Could not remove the offline launcher.');
           });
-        } else {
-          setText('offline-launcher-said', 'Saving this launcher for offline use\u2026');
-          swApi.register('packets-open-sw.js', { scope: './' }).then(function (reg) {
-            offlineBtn.disabled = false;
-            syncOfflineLauncher(reg);
-          }, function () {
-            offlineBtn.disabled = false;
-            setText('offline-launcher-said', 'Offline launcher is unavailable in this browser.');
-          });
-        }
+        }).catch(launcherFailed);
       });
     }
     $('forget').addEventListener('click', function () {

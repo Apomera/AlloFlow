@@ -177,6 +177,49 @@ describe('reader toolbar on a phone', () => {
     } finally { await page.close(); }
   }, 60000);
 
+  it('lets the teacher read source analysis between the rail and footer at double text size', async () => {
+    const page = await browser.newPage({ viewport: { width: 320, height: 635 }, reducedMotion: 'reduce' });
+    try {
+      await page.setContent(`<!doctype html><html lang="en"><body><div id="styles"></div>
+        <div data-activity-notices-inline style="min-height:100vh">
+          <header style="height:7rem"></header>
+          <main id="main-content" style="height:480px">
+            <div id="workspace-preview-pane">
+              <div data-lesson-resource-bar data-lesson-map-bar="title" style="min-height:6rem;flex:none">
+                <button data-lesson-map-rail>Lesson Map</button>
+              </div>
+              <div id="allo-resource"><div data-analysis-view="true">
+                <section style="min-height:300vh">Analyzed source</section>
+              </div></div>
+              <footer data-resource-clarity-footer style="min-height:7rem;flex:none">Before sharing</footer>
+            </div>
+          </main>
+        </div></body></html>`);
+      await page.addStyleTag({ content: css });
+      await page.addStyleTag({ content: [
+        ':where(#main-content,#workspace-preview-pane){overflow:hidden}',
+        ':where(#workspace-preview-pane){height:100%;display:flex;flex-direction:column}',
+        ':where(#allo-resource){overflow:auto;flex:1}',
+      ].join(' ') });
+      await page.addScriptTag({ content: runtime });
+      await page.addScriptTag({ content: appStyles });
+      await page.evaluate(() => {
+        createRoot(document.querySelector('#styles')).render(React.createElement(AlloModules.AppStyles.AppStyles));
+        document.documentElement.style.setProperty('font-size','32px','important');
+      });
+      const panel = page.locator('#allo-resource');
+      await expect.poll(() => panel.evaluate(el => getComputedStyle(el).overflowY)).toBe('visible');
+      const text = page.locator('[data-analysis-view] section');
+      await text.evaluate(el => el.scrollIntoView({ block: 'center' }));
+      await expect.poll(() => text.evaluate(el => [0.12, 0.5, 0.88].every(fraction =>
+        el.contains(document.elementFromPoint(innerWidth / 2, innerHeight * fraction))))).toBe(true);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+      await page.setViewportSize({ width: 1366, height: 850 });
+      await page.evaluate(() => document.documentElement.style.removeProperty('font-size'));
+      await expect.poll(() => panel.evaluate(el => getComputedStyle(el).overflowY)).toBe('auto');
+    } finally { await page.close(); }
+  }, 30000);
+
   it.each([
     [568, 320, true], [844, 390, false], [1024, 660, false], [320, 640, true],
     [720, 990, true], [768, 1024, false], [1280, 900, false],

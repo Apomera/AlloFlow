@@ -181,16 +181,24 @@ describe('2. fact-check verdicts', () => {
     expect(keyQuality.auditAssessment({ questions: [planetQuestion({ factCheck: CONFIRMED })] }).ready).toBe(true);
   });
 
-  it('teacher sees Key disputed and a Use suggested key action, not a VERIFIED stamp', async () => {
+  it('reviews a disputed key before saving without a VERIFIED stamp', async () => {
     const handleQuizChange = vi.fn();
     const quiz = { id: 'quiz-teacher', type: 'quiz', data: { questions: [planetQuestion({ factCheck: DISPUTED })] } };
-    await render(React.createElement(QuizView, quizBase({ isTeacherMode: true, generatedContent: quiz, handleQuizChange })));
+    const handleQuizQuestionAction = vi.fn((index, action, request) => action === 'preview-change'
+      ? { status: 'preview', question: { ...quiz.data.questions[index], ...request.value, keyCheck: null, factCheck: null } }
+      : false);
+    await render(React.createElement(QuizView, quizBase({ isTeacherMode: true, generatedContent: quiz, handleQuizChange, handleQuizQuestionAction })));
     expect(host.textContent).toContain('Key disputed');
     expect(host.querySelector('[data-stamp="quiz.verified_stamp"]')).toBeNull();
     const use = buttonNamed('Use suggested key');
     expect(use).toBeTruthy();
     await act(async () => use.click());
-    expect(handleQuizChange).toHaveBeenCalledWith(0, 'correctAnswer', 'Mercury');
+    expect(handleQuizChange).not.toHaveBeenCalled();
+    expect(handleQuizQuestionAction).toHaveBeenCalledTimes(1);
+    expect(handleQuizQuestionAction).toHaveBeenCalledWith(0, 'preview-change',
+      expect.objectContaining({ action: 'patch', value: expect.objectContaining({ correctAnswer: 'Mercury' }) }),
+      expect.objectContaining({ previewOnly: true, question: quiz.data.questions[0] }));
+    expect(host.querySelector('[data-quiz-change-review="0"]')).toBeTruthy();
   });
 
   it('a facilitator cannot project a disputed check (a confirmed one stays revealable)', async () => {

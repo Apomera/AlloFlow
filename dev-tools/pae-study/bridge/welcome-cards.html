@@ -1,0 +1,667 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; media-src data:; base-uri 'none'; form-action 'none'; style-src 'sha256-__STYLE__'; script-src 'sha256-__SCRIPT__'">
+<title>Welcome cards · AlloFlow Learning Lab</title>
+<style>
+*{box-sizing:border-box}
+:root{font:16px/1.45 "Segoe UI",system-ui,sans-serif;color:#143248;background:#f6f6ef;--ink:#143248;--green:#00645b}
+body,h1,h2,p,ul{margin:0}
+main{width:min(75rem,100%);margin:auto;padding:clamp(1rem,3.3vw,2.6rem)}
+header{border-top:5px solid var(--green);margin-bottom:1.55rem}
+header strong{display:block;color:var(--green);padding-top:.9rem;font-size:.94rem}
+h1{line-height:1.14;font-size:clamp(1.9rem,5vw,2.6rem);letter-spacing:-.035em;margin:.45rem 0}
+header p{max-width:71ch}
+#work{display:grid;grid-template-columns:minmax(17rem,21rem) minmax(0,1fr);gap:clamp(1.25rem,3.1vw,2.2rem)}
+#setup{min-width:0}
+label{display:block;font-weight:700;margin:1rem 0 .35rem}
+label:first-child{margin-top:0}
+input,select,button{display:block;width:100%;min-height:48px;padding:.7rem .8rem;font:inherit;color:inherit;border:1px solid #537773;border-radius:.65rem;background:white}
+select,button{cursor:pointer}
+button{margin:.8rem 0 .6rem;background:var(--green);color:white;border:none;font-weight:700;display:flex;justify-content:center;align-items:center;gap:.7rem}
+button svg{width:1.5rem;height:1.5rem}
+button:disabled{color:#3b535b;background:#dce4e1;cursor:default}
+:is(input,select,button):focus-visible{outline:3px solid #145bc2;outline-offset:3px}
+[aria-invalid=true]{border:2px solid #982a0b}
+#status{color:#006159;font-size:.94rem;margin:.4rem 0}
+#status.warning{color:#8a2b0d;font-weight:650}
+#note,#setup p{font-size:.95rem}
+#note{margin-top:1.25rem;border-top:1px solid #adc4bb;padding-top:1rem}
+#note p+p{margin-top:.7rem}
+#steps-note{padding:.7rem;margin-top:.6rem;background:#e6f3ed;border-radius:.5rem}
+#sheet{min-width:0;align-self:start}
+#sheet article{min-width:0;overflow-wrap:anywhere;background:white;border:1px solid #b1c7c0;border-radius:1.1rem;padding:clamp(1rem,2.6vw,1.65rem)}
+#sheet article+article,#no-print{display:none}
+.top,.brand,.tip,.tools,.option{display:flex;align-items:center}
+.top{gap:.95rem;justify-content:space-between}
+.brand{font-weight:750;color:var(--green);gap:.45rem;font-size:.96rem;flex-wrap:wrap}
+.brand bdi{padding:.2em .55em;border-radius:.4rem;background:#e2f3ec}
+.coast{width:27%;max-width:11rem;flex:none}
+h2{font-size:clamp(1.65rem,3vw,2.1rem);margin:.3em 0 .15em;line-height:1.25}
+.middle{display:grid;grid-template-columns:minmax(0,40%) minmax(0,1fr);align-items:center;gap:1.1rem;margin:1.15rem 0 .35rem}
+.code{background:white;aspect-ratio:1;display:grid;place-items:center}
+.code svg{display:block;width:100%;height:auto}
+.blank{border:2px dashed #8bb3aa;border-radius:.8rem;padding:1rem;color:#345461;text-align:center}
+ul{padding:0;list-style:none;display:grid;gap:.55rem}
+.tip{background:#ecf6f1;border:1px solid #aac9bf;border-radius:.8rem;padding:.65rem .75rem;gap:.75rem;min-height:4.3rem;font-weight:720;font-size:1.12rem;line-height:1.3}
+.tip span,.option span{min-width:0}
+.tip svg{width:2.7rem;height:2.7rem;flex:none;color:var(--green)}
+.tip .art{width:3.1rem;margin-inline:-.2rem}
+[dir=rtl] .i-next{transform:scaleX(-1)}
+.address{text-align:center;font-size:.94rem;font-weight:650;color:#17485b;overflow-wrap:anywhere;margin:.75rem 0}
+.tools{gap:1rem;flex-wrap:wrap;justify-content:center;padding:.65rem 0;color:var(--green);font-weight:700;border-block:1px solid #b1c7c0}
+.option{gap:.5rem}
+.option svg{width:1.45rem;height:1.45rem;flex:none}
+.invitation{font-size:1rem;line-height:1.52;margin-top:.8rem}
+.path-intro{font-size:1.15rem;line-height:1.4;margin:.4rem 0;font-weight:620}
+.path{list-style:none;display:grid;gap:.48rem;margin:.8rem 0;padding:0}
+.path li{display:grid;grid-template-columns:2.15rem minmax(0,1fr) 1.4rem minmax(0,1fr);align-items:center;gap:.75rem;min-height:4.15rem;padding:.65rem .8rem;border:1px solid #9bbab2;border-radius:.85rem}
+.num{width:2.15rem;height:2.15rem;display:grid;place-items:center;border:2px solid var(--green);border-radius:50%;color:var(--green);font-size:1.22rem;font-weight:780}
+.path .option,.return .option{font-weight:720;font-size:1.1rem;line-height:1.25}
+.path .option svg,.return .option svg,.step-arrow svg{color:var(--green);width:1.85rem;height:1.85rem;flex:none}
+.step-arrow svg{display:block;width:1.35rem;height:1.35rem}
+.after{display:grid;gap:.35rem}
+.after .option{background:#e6f3ed;color:#004f48;border-radius:.45rem;padding:.48rem .65rem}
+.after .option+.option{background:#f9f2de;color:#58380d}
+.sound-tip{display:flex;gap:.65rem;line-height:1.4;margin:.35rem 0 .5rem}
+.sound-tip svg{width:1.6rem;height:1.6rem;flex:none}
+.return{display:grid;grid-template-columns:minmax(9rem,31%) minmax(0,1fr);gap:1rem;align-items:center;margin:.4rem 0}
+.return .option{color:var(--green);font-size:1.35rem}
+.return .option svg{order:2}
+.return .tools{border:0;justify-content:flex-start;padding:.55rem 0}
+.return .tools .option{font-size:1rem}
+.return .tools .option svg{width:1.35rem;height:1.35rem;order:0}
+.return .address{margin:.1rem 0;font-size:1rem;text-align:start}
+.offline-sheet .invitation{border-top:1px solid #b1c7c0;padding-top:.65rem;margin-top:.25rem}
+@media screen and (max-width:575px){
+ .path li{grid-template-columns:2rem minmax(0,1fr);gap:.45rem .65rem;padding:.6rem}
+ .num{width:2rem;height:2rem}
+ .after{grid-column:2}
+ .path .option,.path-intro{font-size:1rem}
+ .step-arrow{display:none}
+ .return{display:flex;flex-direction:column;gap:.15rem}
+ .return .option{font-size:1.13rem}
+}
+@media print{
+ .path-intro{font-size:15pt}
+ .path{gap:.06in;margin:.05in 0}
+ .path li{gap:.12in;padding:.085in .13in;min-height:.7in;border-color:#73968e}
+ .path .option{font-size:13.5pt}
+ .after .option{padding:.04in .06in}
+ .return{grid-template-columns:1.98in minmax(0,1fr);gap:.2in;margin:.03in 0}
+ .return .address{font-size:12pt}
+ .sound-tip{font-size:12.5pt}
+ .offline-sheet .invitation{font-size:12pt;line-height:1.35}
+}
+@media screen and (max-width:900px){
+ #work{grid-template-columns:minmax(0,1fr)}
+ #note{margin-top:.75rem}
+ main{max-width:45rem}
+}
+@media screen and (max-width:575px){
+ .top{flex-direction:column-reverse;align-items:stretch;gap:.35rem}.coast{width:7.2rem;align-self:center}
+ .middle{grid-template-columns:minmax(0,1fr);margin-top:.65rem;gap:.8rem}
+ .code{width:min(14.5rem,100%);justify-self:center}
+ .tip{min-height:3.5rem;padding:.45rem .65rem;font-size:1rem}
+ .tools{flex-direction:column;gap:.45rem;align-items:start}
+ .address{font-size:.92rem}
+}
+@page{size:letter;margin:.42in}
+@media print{
+ :root{background:white;font-size:13pt}
+ header,#setup{display:none}
+ main,#work{display:block;width:100%;padding:0}
+ body:not(.ready) #sheet{display:none}
+ body:not(.ready) #no-print{display:block}
+ #sheet article{display:flex;flex-direction:column;justify-content:space-between;min-height:9.45in;border:0;border-top:4px solid var(--green);border-radius:0;padding:.22in .06in;break-inside:avoid}
+ .coast{width:2.12in}
+ .brand{font-size:14pt}
+ h2{font-size:25pt}
+ .middle{grid-template-columns:46% minmax(0,1fr);gap:.2in;margin:.22in 0 .07in}
+ .address{font-size:14pt}
+ .tip{min-height:.96in;border-color:#75988e;font-size:16pt}
+ .tools{justify-content:space-evenly;font-size:14pt}
+ .invitation{font-size:15pt;line-height:1.45}
+ body.pair{font-size:11pt}
+ .pair #sheet article{min-height:4.64in;border:1px solid #819d94;border-radius:.1in;padding:.13in .19in}
+ .pair #sheet article+article{display:flex;margin-top:.27in}
+ .pair .brand{font-size:10.5pt}
+ .pair h2{font-size:16pt;line-height:1.18;margin:.15em 0 0}
+ .pair .coast{width:1.28in}
+ .pair .middle{grid-template-columns:2in minmax(0,1fr);gap:.23in;margin:.05in 0}
+ .pair ul{gap:.04in}
+ .pair .tip{border:0;min-height:.56in;padding:.01in .12in;font-size:12.5pt}
+ .pair .tip svg{width:.42in;height:.42in}
+ .pair .tip .art{margin:0}
+ .pair .tools{padding:.04in 0;font-size:11pt}
+ .pair .option svg{width:.2in;height:.2in}
+ .pair .address{font-size:11pt;margin:.04in 0 .07in}
+ .pair .invitation{font-size:11pt;line-height:1.32;margin-top:.06in}
+}
+[hidden]{display:none!important}
+#find,#offer,.board-controls button{background:white;border:1px solid #337569;color:#005c53}
+#setup button,.board-controls button,#board,#invitation{overflow-wrap:anywhere}
+#setup button svg,.board-controls button svg{flex:none}
+.board-controls{display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
+.board-controls button{width:auto;margin:0}
+.board-title{border-top:5px solid var(--green);margin:1.25rem 0 0;padding-top:.75rem;display:flex;align-items:center;justify-content:space-between}
+.board-title p{font-weight:700;color:var(--green)}
+#board-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:.8rem;margin:1.25rem 0}
+.language{display:flex;align-items:center;background:white;border:1px solid #9cbeb7;border-radius:1rem;gap:.4rem;padding:.55rem;break-inside:avoid}
+.language button{margin:0;min-width:0;color:var(--ink);background:white}
+.language .pick-language{align-self:stretch;flex:1;display:block;text-align:start;padding:.3rem .4rem;line-height:1.28}
+.pick-language strong{font-size:1.35rem;display:block}
+.pick-language small{display:block;font-size:.92rem;color:#005c53;font-weight:650}
+.language[dir=rtl] .pick-language small{text-align:right}
+.pick-language span{display:block;font-weight:400;margin-top:.45rem}
+.language .hear{background:#def2eb;color:#005c53;padding:.6rem;width:48px;flex:none;border-radius:50%}
+.language .hear.playing{background:#ffd278;color:#142f40;outline:3px solid #8c5800}
+.language .hear.playing:focus-visible{outline:3px solid #145bc2}
+.language.has-error{border-color:#993a10;flex-wrap:wrap}
+.language .notice{font-size:.94rem;color:#873313;flex:1 0 100%}
+.language .notice:empty{position:absolute;width:1px;height:1px;overflow:hidden}
+.board-help{color:#345264;max-width:74ch}
+#invitation{max-width:50rem;margin:auto}
+.offer-copy{margin:1rem 0;background:white;border:1px solid #a1bfb5;border-top:5px solid var(--green);padding:clamp(1rem,3vw,2rem);border-radius:.85rem}
+.offer-copy .top{gap:1rem;flex-wrap:wrap}
+.offer-language{font-size:1.2rem;color:var(--green);font-weight:730}
+.offer-title{font-size:clamp(1.6rem,4vw,2.25rem);letter-spacing:normal;line-height:1.3;margin:.5rem 0 1rem}
+@media screen{#offer-title:focus-visible,#board-heading:focus-visible{outline:3px solid #145bc2;outline-offset:5px}}
+#offer-play{width:auto;margin:0}
+#offer-play svg,.offer-choice svg{flex:none;width:1.55rem;height:1.55rem}
+#offer-play .halt,#offer-play.playing .start{display:none}
+#offer-play.playing{background:#ffd278;color:#142f40;box-shadow:inset 0 0 0 2px #8c5800}
+#offer-play.playing .halt,#offer-play .start,.offer-choice{display:flex;align-items:center;gap:.6rem}
+.offer-message,.offer-choice{font-size:clamp(1.25rem,3vw,1.65rem);line-height:1.52}
+.offer-choice{margin-top:1.25rem;padding:.8rem;color:#004f48;background:#e0f2eb;border-radius:.6rem;font-weight:700}
+.offer-reference{padding:0 .5rem;font-size:1.1rem}
+.offer-reference strong{display:block;font-size:1.25rem}
+.offer-options{grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));margin:1.4rem 0 .8rem;gap:.8rem}
+.offer-options li{display:flex;align-items:center;gap:.85rem;border-block-start:2px solid #94b6aa;padding:.8rem .4rem .2rem}
+.offer-options svg{width:3.2rem;height:3.2rem;color:var(--green);flex:none}
+.offer-options strong{font-size:1.2rem;line-height:1.32}
+.offer-options small{display:block;font-size:1rem;color:#385765;margin-top:.2rem}
+.offer-options[dir=rtl] small{text-align:right}
+.page-number,#set-pages,.set-help{display:none}
+#offer-notice{color:#893411;font-size:1.08rem}
+#offer-notice:not(:empty){margin-top:.9rem}
+.staff-help{color:#345264;margin:1rem .5rem 0}
+@media(hover:hover){.language .pick-language:hover,#find:hover,#offer:hover,.board-controls button:hover{background:#e2f3ec}}
+@media print{
+ #invitation .board-controls,#offer-play,#offer-notice,.staff-help{display:none}
+ .offer-copy{margin:.17in 0;padding:.24in;border-width:1pt;border-top-width:4pt}
+ .offer-title{font-size:24pt;outline:none}
+ .offer-message,.offer-choice{font-size:18pt}
+ .offer-reference,.offer-reference strong{font-size:14pt;line-height:1.4}
+ .offer-options{grid-template-columns:repeat(2,minmax(0,1fr));gap:.13in .2in;margin:.22in 0 0}
+ .offer-options li{min-height:1.5in;padding:.14in;gap:.14in;border:1.2pt solid #729e94;border-radius:.12in}
+ .offer-reference[hidden]+.offer-options li{min-height:1.95in}
+ .offer-reference[hidden]+.offer-options strong{font-size:19pt}
+ .offer-options strong{font-size:16pt}
+ .offer-options small{font-size:13pt}
+ .offer-options svg{width:.82in;height:.82in}
+ .print-set #set-pages,.print-set .set-help{display:block}
+ .print-set .single-help{display:none}
+ .print-set .page-number{display:grid;place-items:center;width:.43in;height:.43in;flex:none;font-weight:750;border-radius:50%;border:1.5pt solid #14655b;background:#e0f2eb;color:#004f48;text-decoration:none}
+ #set-pages>article{break-before:page;overflow-wrap:anywhere;font:13pt/1.45 "Segoe UI",system-ui,sans-serif}
+ .folio{display:flex;align-items:center;justify-content:space-between;gap:.15in;color:#005c53;font-size:11pt;font-weight:700}
+ .folio a{color:inherit;display:flex;align-items:center;gap:.06in}
+ .folio svg{width:.22in;height:.22in}
+ #board{font:12pt/1.24 "Segoe UI",sans-serif}
+ #board .board-controls,#board .hear,#board .notice,#board .board-help,.board-title .coast{display:none}
+ .board-title{margin:0;padding-top:.08in}
+ .board-title h1{font-size:21pt;margin:.05in 0;outline:none}
+ #board-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.065in .1in;margin:.14in 0 0}
+ #board .language{padding:.06in .11in;min-height:1in;border:1px solid #638379;border-radius:.075in}
+ .language .pick-language{padding:0;min-height:0;outline:none}
+ .pick-language strong{display:inline;font-size:15pt}
+ .pick-language small{display:inline;font-size:11pt;margin-inline:.1in}
+ .pick-language span{margin-top:.025in;font-size:11pt}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<strong>AlloFlow · Learning Lab · Staff copy</strong>
+<h1>Print a welcome card</h1>
+<p>Give learners a way to start English practice on their own phones. Choose the language for the card and the first screen they will see.</p>
+</header>
+<div id="work">
+<section id="setup" aria-label="Card settings">
+<label for="address">Approved learning page</label>
+<input id="address" type="url" dir="ltr" inputmode="url" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="https://…/pae-study.html" aria-describedby="status">
+<p id="status" role="status"></p>
+<label for="language">First screen on a new phone</label>
+<select id="language">
+<option value="">Choose a language · English card</option>
+</select>
+<button type="button" id="find" aria-controls="board">Find a language together</button>
+<button type="button" id="offer" aria-controls="invitation">Show the invitation</button>
+<label for="format">Print layout</label>
+<select id="format">
+<option value="single">One large card</option>
+<option value="pair">Two cards per sheet</option>
+<option value="offline">Take home · offline steps</option>
+</select>
+<p id="steps-note" hidden>Use after the first activity. Follow the pictures together on Wi-Fi. If quiet mode is on, let the learner decide whether to turn on audio for the sound check. Reopen the same address in the same browser.</p>
+<button type="button" id="print" disabled>Print or save PDF</button>
+<div id="note">
+<p>Use the public HTTPS address approved by the program. Paste the page address without extra settings, learner details or assignment codes.</p>
+<p>Check the wording with a fluent speaker. Scan the preview with a second phone and open the first activity before handing out copies. Turn off browser print headers and footers.</p>
+<p>This tool makes the code on this device. It does not open, check, publish or save the web address.</p>
+</div>
+</section>
+<div id="sheet"></div>
+<p id="no-print">Enter the approved guided learning address before printing.</p>
+</div>
+<section id="board" hidden aria-labelledby="board-heading">
+<div class="board-controls">
+<button type="button" id="back">Back to cards</button>
+<button type="button" id="print-board">Print this board</button>
+<button type="button" id="print-set">Print board and 16 invitations</button>
+</div>
+<div class="board-title"><div><p>AlloFlow · Learning Lab</p>
+<h1 id="board-heading" tabindex="-1">Choose your language</h1></div></div>
+<p class="single-help">Point to your language or choose it below.</p>
+<p class="set-help">Point to your language. Use the page number to find the invitation.</p>
+<p class="board-help">Tap a speaker to hear “Nice to meet you.” Tap a language name to make a card.</p>
+<div id="board-grid"></div>
+<p class="board-help">Khmer, Kirundi, Pashto and Persian need an installed voice. If a greeting is unavailable, try the printed board or offer an interpreter.</p>
+</section>
+<section id="invitation" hidden aria-labelledby="offer-title">
+<div class="board-controls">
+<button type="button" id="offer-back">Back to cards</button>
+<button type="button" id="offer-print">Print the invitation</button>
+</div>
+<div id="offer-paper">
+<div class="offer-copy" id="offer-copy">
+<div class="top"><p class="offer-language" id="offer-language"></p><button type="button" id="offer-play"></button></div>
+<h1 class="offer-title" id="offer-title" tabindex="-1"></h1>
+<p class="offer-message" id="offer-message"></p>
+<p class="offer-choice" id="offer-choice"></p>
+<div id="offer-notice" role="status"></div>
+</div>
+<div class="offer-reference" id="offer-reference" lang="en" dir="ltr"></div>
+<ul class="offer-options" role="list"></ul>
+</div>
+<p class="staff-help">The speaker button uses an installed voice for this language. If it is missing or unclear, offer an interpreter. Ask separately before observing a lesson or following up.</p>
+</section>
+<div id="set-pages"></div>
+</main>
+<script type="application/json" id="content">__DATA__</script>
+<script>
+'use strict';
+__ENCODER__
+__ART__
+__SOUND__
+const $ = id => document.getElementById(id);
+const data = JSON.parse($('content').textContent);
+const input = $('address');
+const lang = $('language');
+const tag = (name, css, text) => {
+  const node = document.createElement(name);
+  node.className = css;
+  if (text) node.textContent = text;
+  return node;
+};
+function pageLink(raw) {
+  // Invitations are for a learner's own phone. Do not propagate an old
+  // assignment, staff view, query tag, shared-device mode or sign-in URL.
+  if (!/^https:\/\/[^/]+\/(?:[^/?#]+\/)*pae-study\.html$/i.test(raw) || /[\s\\@?#]/.test(raw)) return null;
+  let url;
+  try { url = new URL(raw); } catch (_) { return null; }
+  const host = url.hostname.replace(/\.$/, '');
+  if (url.username || url.password || !url.pathname.endsWith('/pae-study.html') ||
+    /(^|\.)(localhost|local)$|^(0|127|10)\.|^192\.168\.|^172\.(1[6-9]|2\d|3[01])\.|^169\.254\.|^\[(:{2}1?|f[cd][\da-f]{2}:.*|fe[89ab][\da-f]:.*)\]$/i.test(host) ||
+    (!host.includes('.') && !host.startsWith('['))) return null;
+  if (lang.value) url.searchParams.set('lang', lang.value);
+  return url.href;
+}
+function qrImage(url) {
+  const qr = qrcode(0, 'M');
+  qr.addData(url, 'Byte');
+  qr.make();
+  const size = qr.getModuleCount(), width = size + 8;
+  let cells = '';
+  for (let r = 0; r < size; r++) {
+    for (let c = 0; c < size; c++) {
+      if (qr.isDark(r, c)) cells += 'M' + (c + 4) + ',' + (r + 4) + 'h1v1h-1z';
+    }
+  }
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 ' + width + ' ' + width);
+  svg.setAttribute('role', 'img');
+  svg.setAttribute('aria-label', url);
+  svg.setAttribute('shape-rendering', 'crispEdges');
+  const paper = document.createElementNS(svg.namespaceURI, 'rect');
+  paper.setAttribute('width', width);
+  paper.setAttribute('height', width);
+  paper.setAttribute('fill', '#fff');
+  const ink = document.createElementNS(svg.namespaceURI, 'path');
+  ink.setAttribute('d', cells);
+  ink.setAttribute('fill', '#000');
+  svg.append(paper, ink);
+  return svg;
+}
+function tip(group, image, label) {
+  const item = tag(group.tagName === 'UL' ? 'li' : 'div', group.tagName === 'UL' ? 'tip' : 'option');
+  item.innerHTML = image;
+  item.append(tag('span', '', label));
+  group.append(item);
+}
+// Use the same controls a learner will look for on the phone. The code
+// reopens the guided page without a learner identifier or staff settings.
+function offlinePath(card, box, link, tools, text, code) {
+  const path = tag('ol', 'path');
+  function step(image, label, choices) {
+    const row = tag('li', '');
+    const num = tag('span', 'num', (path.children.length + 1).toLocaleString(code));
+    num.setAttribute('aria-hidden', 'true');
+    row.append(num);
+    tip(row, image ? icon(image) : '', label);
+    const arrow = tag('span', 'step-arrow');
+    arrow.innerHTML = icon('next');
+    const after = tag('div', 'after');
+    for (const [symbol, caption] of choices) tip(after, symbol ? icon(symbol) : '', caption);
+    row.append(arrow, after);
+    path.append(row);
+  }
+  step('wifi', text.online, [['', text.offline]]);
+  step('', text.guide, [['download', text.download]]);
+  step('check', text.verify, [['check', text.ready]]);
+  step('listen', text.audioTest, [['check', text.audioYes], ['mute', text.audioNo]]);
+  const help = tag('div', 'sound-tip');
+  help.innerHTML = icon('mute');
+  help.append(tag('p', '', text.audioTips));
+  const home = tag('div', 'return');
+  const actions = tag('div', '');
+  tip(actions, icon('next'), text.continue);
+  actions.append(tools);
+  if (link) actions.append(link);
+  home.append(box, actions);
+  card.append(tag('p', 'path-intro', text.offlineInvite), path, help, home);
+}
+function draw() {
+  // Clear the old code immediately, including any duplicate for printing.
+  const sheet = $('sheet');
+  sheet.replaceChildren();
+  $('print').disabled = true;
+  document.body.classList.remove('ready');
+  const { code, dir, name, text } = data.find(x => x.code === (lang.value || 'en'));
+  const value = input.value.trim();
+  const address = pageLink(value);
+  let picture, message = value
+    ? 'Use the public HTTPS link ending in /pae-study.html. Remove any extra settings, question mark or #.'
+    : 'Paste the approved address to show a QR code.';
+  if (address) {
+    try {
+      picture = qrImage(address);
+      message = (lang.value ? 'A new learner starts at goal choice.' : 'A new learner starts at language choice.') +
+        ' Scan the code to check the link.';
+    } catch (_) { message = 'This address is too long for a QR code. Ask the program for a shorter address.'; }
+  }
+  input.setAttribute('aria-invalid', String(!!value && !picture));
+  $('status').classList.toggle('warning', !!value && !picture);
+  $('status').textContent = message;
+  const steps = $('format').value === 'offline';
+  $('steps-note').hidden = !steps;
+  const card = tag('article', steps ? 'card offline-sheet' : 'card');
+  card.lang = code;
+  card.dir = dir;
+  const top = tag('div', 'top');
+  const title = tag('div', 'title');
+  const brand = tag('div', 'brand');
+  const mark = tag('span', '', 'AlloFlow · Learning Lab');
+  mark.lang = 'en';
+  mark.dir = 'ltr';
+  brand.append(mark);
+  if (lang.value) brand.append(tag('bdi', '', name));
+  title.append(brand, tag('h2', '', steps ? text.offline : text.intro));
+  top.innerHTML = coast;
+  top.prepend(title);
+  card.append(top);
+  const box = tag('div', picture ? 'code' : 'code blank');
+  if (picture) box.append(picture);
+  else {
+    box.textContent = 'Preview only. Add the approved link to create the code.';
+    box.lang = 'en';
+    box.dir = 'ltr';
+  }
+  const link = picture ? tag('p', 'address', address) : null;
+  if (link) link.dir = 'ltr';
+  const tools = tag('div', 'tools');
+  tip(tools, icon('timer'), text.short);
+  tip(tools, icon('mute'), text.quiet);
+  if (steps) offlinePath(card, box, link, tools, text, code);
+  else {
+    const middle = tag('div', 'middle');
+    const tips = tag('ul', 'tips');
+    if (!lang.value) tip(tips, icon('globe'), text.language);
+    tip(tips, art('english'), text.english);
+    tip(tips, icon('listen'), text.listen);
+    if (lang.value) tip(tips, icon('next'), text.continue);
+    middle.append(box, tips);
+    card.append(middle);
+    if (link) card.append(link);
+    card.append(tools);
+  }
+  card.append(tag('p', 'invitation', text.lab));
+  sheet.append(card);
+  document.body.classList.toggle('pair', $('format').value === 'pair');
+  if (picture) {
+    if ($('format').value === 'pair') sheet.append(card.cloneNode(true));
+    document.body.classList.add('ready');
+    $('print').disabled = false;
+  }
+}
+// Only embedded greetings are playable. Never use the address field for
+// playback. For languages without a clip, the guide tries a local voice.
+const pathFor = code => 'pae_multilingual_audio/' + code + '/pb-pol-09.mp3';
+const samples = new Map(data.filter(x => x.clip).map(x => ['./' + pathFor(x.code), x.clip]));
+const practiceRecordings = {
+  create(file) {
+    const src = samples.get(file);
+    if (!src?.startsWith('data:audio/mpeg;base64,')) throw Error('Missing local greeting');
+    return new Audio(src);
+  },
+  play(item) { return item.play(); }
+};
+const board = $('board');
+const invitation = $('invitation');
+const speaker = createSound((button, text, code) => {
+  if (button === $('offer-play') && !invitation.hidden) {
+    const warning = tag('p', '', data.find(x => x.code === code).text.soundHelp);
+    const help = tag('p', '', 'No matching voice played. Offer an interpreter.');
+    help.lang = 'en';
+    help.dir = 'ltr';
+    $('offer-notice').replaceChildren(warning, help);
+    return;
+  }
+  if (board.hidden) return;
+  const notice = button.parentElement.querySelector('.notice');
+  notice.textContent = data.find(x => x.code === code).text.soundHelp;
+  button.parentElement.classList.add('has-error');
+});
+function stopSound() {
+  speaker.stop();
+  $('offer-notice').replaceChildren();
+  for (const tile of board.querySelectorAll('.has-error')) {
+    tile.classList.remove('has-error');
+    tile.querySelector('.notice').textContent = '';
+  }
+}
+function showPanel(panel, target) {
+  stopSound();
+  clearSet();
+  document.querySelector('header').hidden = $('work').hidden = !!panel;
+  board.hidden = panel !== board;
+  invitation.hidden = panel !== invitation;
+  target.focus({ preventScroll: true });
+  if (panel) panel.scrollIntoView?.({ block: 'start' });
+  else target.scrollIntoView?.({ block: 'nearest' });
+}
+// Keep the invitation independent of the QR address and any response.
+// Only the chosen language is spoken. Never read the English reference
+// as a substitute if that voice is unavailable.
+function fillInvitation(sheet, { code, dir, name, text }) {
+  const english = data.find(x => x.code === 'en').text;
+  const copy = sheet.querySelector('.offer-copy');
+  copy.lang = code;
+  copy.dir = dir;
+  sheet.querySelector('.offer-language').textContent = name;
+  sheet.querySelector('.offer-title').textContent = text.intro;
+  sheet.querySelector('.offer-message').textContent = text.lab;
+  const choice = sheet.querySelector('.offer-choice');
+  choice.innerHTML = icon('lock');
+  choice.append(tag('span', '', text.privacyNotice));
+  const reference = sheet.querySelector('.offer-reference');
+  reference.hidden = code === 'en';
+  reference.replaceChildren();
+  if (!reference.hidden) reference.append(tag('strong', '', english.intro), tag('p', '', english.lab + ' ' + english.privacyNotice));
+  const options = sheet.querySelector('.offer-options');
+  options.lang = code;
+  options.dir = dir;
+  options.replaceChildren();
+  for (const [key, image] of [['english', art('english')], ['listen', icon('listen')], ['short', icon('timer')], ['quiet', icon('mute')]]) {
+    const point = tag('li', '');
+    point.innerHTML = image;
+    const label = tag('div', '');
+    label.append(tag('strong', '', text[key]));
+    if (code !== 'en') {
+      const translation = tag('small', '', english[key]);
+      translation.lang = 'en';
+      translation.dir = 'ltr';
+      label.append(translation);
+    }
+    point.append(label);
+    options.append(point);
+  }
+}
+function showOffer() {
+  const item = data.find(x => x.code === (lang.value || 'en'));
+  const { code, text } = item;
+  fillInvitation($('offer-paper'), item);
+  const hear = $('offer-play');
+  hear.replaceChildren();
+  for (const [style, symbol, label] of [['start', 'listen', text.listen], ['halt', 'stop', text.stop]]) {
+    const part = tag('span', style);
+    part.innerHTML = icon(symbol);
+    part.append(tag('span', '', label));
+    hear.append(part);
+  }
+  hear.onclick = () => {
+    const active = hear.classList.contains('playing');
+    stopSound();
+    if (!active) speaker.speak(hear, [text.intro, text.lab, text.privacyNotice].join('\n'), code);
+  };
+  showPanel(invitation, $('offer-title'));
+}
+// Build only the public explanation. Never copy a link, a QR code or any
+// invitation from a previous print job into the paper set.
+function clearSet() {
+  document.body.classList.remove('print-set');
+  board.querySelectorAll('.page-number').forEach(item => item.remove());
+  $('set-pages').replaceChildren();
+}
+function printSet() {
+  if (board.hidden) return;
+  stopSound();
+  clearSet();
+  const tiles = board.querySelectorAll('.language');
+  data.forEach((item, i) => {
+    const n = i + 2;
+    const page = tag('article', '');
+    page.id = 'message-' + item.code;
+    const link = tag('a', 'page-number', String(n));
+    link.dir = 'ltr';
+    link.lang = 'en';
+    link.href = '#' + page.id;
+    link.setAttribute('aria-label', item.englishName + ' · Page ' + n);
+    tiles[i].append(link);
+    const top = tag('div', 'folio');
+    const back = tag('a', '');
+    back.href = '#board';
+    back.innerHTML = icon('back');
+    back.append('Languages · 1');
+    top.append(back, tag('span', '', item.englishName + ' · ' + n + ' / ' + (data.length + 1)));
+    const content = $('offer-paper').cloneNode(true);
+    content.removeAttribute('id');
+    content.querySelector('#offer-play').remove();
+    content.querySelector('#offer-notice').remove();
+    content.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
+    fillInvitation(content, item);
+    page.append(top, content);
+    $('set-pages').append(page);
+  });
+  document.body.classList.add('print-set');
+  window.print();
+}
+for (const item of data) {
+  const { name, englishName, code, dir, greeting } = item;
+  const label = englishName === name ? name : englishName + ' · \u2068' + name + '\u2069';
+  lang.add(new Option(label, code));
+  const tile = tag('div', 'language');
+  tile.lang = code;
+  tile.dir = dir;
+  const pick = tag('button', 'pick-language');
+  pick.type = 'button';
+  pick.value = code;
+  pick.append(tag('strong', '', name));
+  if (englishName !== name) {
+    const helper = tag('small', '', englishName);
+    helper.lang = 'en';
+    helper.dir = 'ltr';
+    pick.append(helper);
+  }
+  pick.append(tag('span', '', greeting));
+  pick.onclick = () => { lang.value = code; draw(); showPanel(null, lang); };
+  const hear = tag('button', 'hear');
+  hear.type = 'button';
+  hear.innerHTML = icon('listen');
+  hear.setAttribute('aria-label', item.text.preview + ' · ' + name);
+  hear.onclick = () => {
+    const active = hear.classList.contains('playing');
+    stopSound();
+    if (!active) speaker.speak(hear, greeting, code, item.clip ? pathFor(code) : '');
+  };
+  const notice = tag('div', 'notice');
+  notice.setAttribute('role', 'status');
+  tile.append(pick, hear, notice);
+  $('board-grid').append(tile);
+}
+document.querySelector('.board-title').insertAdjacentHTML('beforeend', coast);
+$('find').insertAdjacentHTML('afterbegin', icon('globe'));
+$('back').insertAdjacentHTML('afterbegin', icon('back'));
+$('print-board').insertAdjacentHTML('afterbegin', icon('print'));
+$('print-set').insertAdjacentHTML('afterbegin', icon('book'));
+$('offer').insertAdjacentHTML('afterbegin', icon('people'));
+$('offer-back').insertAdjacentHTML('afterbegin', icon('back'));
+$('offer-print').insertAdjacentHTML('afterbegin', icon('print'));
+$('find').onclick = () => showPanel(board, $('board-heading'));
+$('back').onclick = () => showPanel(null, $('find'));
+$('offer').onclick = showOffer;
+$('offer-back').onclick = () => showPanel(null, $('offer'));
+$('print-set').onclick = printSet;
+$('print-board').onclick = $('offer-print').onclick = () => { stopSound(); clearSet(); window.print(); };
+window.addEventListener('afterprint', clearSet);
+document.addEventListener('keydown', event => {
+  if (event.key !== 'Escape') return;
+  if (!board.hidden) showPanel(null, $('find'));
+  else if (!invitation.hidden) showPanel(null, $('offer'));
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden) stopSound(); });
+window.addEventListener('pagehide', stopSound);
+input.addEventListener('input', draw);
+lang.onchange = $('format').onchange = draw;
+$('print').insertAdjacentHTML('afterbegin', icon('print'));
+$('print').onclick = () => { draw(); if (!$('print').disabled) window.print(); };
+window.addEventListener('beforeprint', () => { stopSound(); if (!$('work').hidden) draw(); });
+window.addEventListener('pageshow', draw);
+draw();
+</script>
+</body>
+</html>

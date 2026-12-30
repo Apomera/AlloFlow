@@ -148,6 +148,7 @@ describe('Front-door #triage entry on packets.html', () => {
     expect(link).toBeTruthy();
     expect(link.textContent).toBe('3-step Pathway Triage');
     expect(d.getElementById('start').hidden).toBe(false);
-    expect(d.querySelectorAll('.guide-choice')).toHaveLength(3);
+    expect(d.querySelectorAll('.guide-choice')).toHaveLength(4);
+    expect(link.closest('details').open).toBe(false);
   });
 });

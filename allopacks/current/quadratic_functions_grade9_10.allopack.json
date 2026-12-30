@@ -51,7 +51,7 @@
           },
           {
             "id": "qf-goal-scramble",
-            "label": "Win the Word Scramble",
+            "label": "Try every word in Word Scramble",
             "kind": "game",
             "gameType": "wordScramble",
             "resourceRef": "qf-glossary"
@@ -59,8 +59,9 @@
           {
             "id": "qf-goal-sort",
             "label": "Complete the Quadratic Features Concept Sort",
-            "kind": "visited",
-            "resourceRef": "qf-sort"
+            "kind": "game",
+            "resourceRef": "qf-sort",
+            "gameType": "conceptSort"
           },
           {
             "id": "qf-goal-quiz",

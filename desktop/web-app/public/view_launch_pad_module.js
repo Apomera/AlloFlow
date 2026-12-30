@@ -771,6 +771,11 @@
   var resumeGuidedTitle = resumeOpensLessonMap ? copy('lesson_map.title', 'Lesson Map') : guidedTitle;
   var resumeLabel = resumeRoleLabel + (resumeWorkspace && resumeWorkspace.role === 'teacher' ? ' - ' + (resumeWorkspace.workspace === 'guided' ? resumeGuidedTitle : fullTitle) : '');
   var switchHint = copy('launch_pad.switch_hint', 'You can switch modes later.');
+  var bundledPractice = typeof window !== 'undefined' && window._isDesktopBundledApp === true;
+  var practiceUrl = bundledPractice ? '/app/packets.html' : 'https://alloflow.dev/packets.html';
+  // Use the exact launcher URL prepared by the optional offline service worker.
+  var savedPracticeUrl = bundledPractice ? '/app/packets-open.html' : 'https://alloflow.dev/packets-open.html';
+  var canReplaceTab = typeof window !== 'undefined' && window.top === window.self && !bundledPractice && !_isCanvasEnv;
   var toggleLaunchPadSpeech = function () {
     if (speakingLpRef.current) {
       stopLaunchPadSpeech();
@@ -1272,6 +1277,21 @@
       });
     }
     field.focus();
+    var viewport = window.visualViewport;
+    function keepCodeVisible() {
+      var pad = launchPadRef.current;
+      if (!pad || document.activeElement !== field) return;
+      var bounds = field.getBoundingClientRect();
+      var top = viewport ? viewport.offsetTop : 0;
+      var bottom = top + (viewport ? viewport.height : window.innerHeight);
+      if (bounds.bottom > bottom) pad.scrollTop += bounds.bottom - bottom + 12;else if (bounds.top < top) pad.scrollTop -= top - bounds.top + 12;
+    }
+    window.addEventListener('resize', keepCodeVisible);
+    if (viewport) viewport.addEventListener('resize', keepCodeVisible);
+    return function () {
+      window.removeEventListener('resize', keepCodeVisible);
+      if (viewport) viewport.removeEventListener('resize', keepCodeVisible);
+    };
   }, [studentOpen]);
   // Always show both names when they differ, matching the header picker. The
   // separator avoids nested parentheses for regional language variants.
@@ -1552,6 +1572,10 @@
             .lp-extra-link { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 16px; border: 1px solid rgba(148,163,184,.24); border-radius: 999px; background: rgba(15,23,42,.55); color: #dbe4f3; font: inherit; font-size: 0.8125rem; font-weight: 700; text-decoration: none; cursor: pointer; transition: background .18s ease, border-color .18s ease, color .18s ease; }
             .lp-extra-link:hover { background: rgba(30,41,67,.92); border-color: rgba(165,180,252,.48); color: #ffffff; text-decoration: underline; }
             .lp-extra-link:focus-visible { outline: 3px solid #facc15; outline-offset: 3px; }
+            .lp-extra-links > * { max-width: 100%; overflow-wrap: anywhere; text-align: center; }
+            .lp-practice-hint { flex-basis: 100%; margin: 0; color: #cbd5e1; font-size: 0.8125rem; line-height: 1.5; }
+            .lp-practice-hint a { display: inline-flex; align-items: center; min-height: 44px; max-width: 100%; color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+            .lp-practice-hint a:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
             .lp-lang-trigger, .lp-lang-item, .lp-mic-actions button, .lp-download-button, .lp-ai-settings { min-height: 44px; }
             @media (max-width: 680px), (max-height: 820px) { .lp-root { justify-content: flex-start !important; } }
             @media (max-width: 680px) {
@@ -1637,6 +1661,11 @@
               :is(.theme-contrast,[data-reading-theme="highContrast"]) .lp-root :focus-visible { outline: 3px solid #ffff00 !important; outline-offset: 3px !important; }
             }
             @media (forced-colors: active) {
+              .lp-root { color-scheme: light dark; }
+              .lp-root .lp-section-title, .lp-root .lp-independent-entry > span { color: CanvasText !important; }
+              .lp-root :is(.lp-utility-btn, .lp-lang-trigger, .lp-ai-settings, .lp-role-link):not(:disabled),
+              .lp-root :is(.lp-card-title, .lp-card-desc) { color: ButtonText !important; }
+              .lp-root .lp-extra-link { color: LinkText !important; }
               .lp-root h1 { background: none !important; color: CanvasText !important; -webkit-text-fill-color: CanvasText !important; }
               .lp-root :focus-visible { outline: 3px solid Highlight !important; outline-offset: 3px !important; }
               .lp-card, .lp-download-button, .lp-ai-settings, .lp-lang-trigger, .lp-voice-disclosure > summary, .lp-code-input { border: 1px solid ButtonText !important; }
@@ -2179,10 +2208,11 @@
     "aria-label": copy('launch_pad.more_ways_label', 'More ways to start')
   }, /*#__PURE__*/React.createElement("a", {
     className: "lp-extra-link",
-    href: "https://alloflow.dev/packets.html",
+    href: practiceUrl,
     target: "_blank",
-    rel: "noopener noreferrer"
-  }, copy('launch_pad.packets_link_offline', 'Quick practice files (works offline)'), /*#__PURE__*/React.createElement("svg", {
+    rel: "noopener noreferrer",
+    "aria-describedby": "launch-pad-practice-hint"
+  }, copy('launch_pad.practice_files', 'Quick practice files'), /*#__PURE__*/React.createElement("svg", {
     width: 12,
     height: 12,
     viewBox: "0 0 24 24",
@@ -2204,7 +2234,13 @@
     d: "M10 14 21 3"
   }), /*#__PURE__*/React.createElement("path", {
     d: "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"
-  }))), typeof onOpenCommunityCatalog === 'function' ? /*#__PURE__*/React.createElement("button", {
+  }))), /*#__PURE__*/React.createElement("a", {
+    className: "lp-extra-link",
+    href: savedPracticeUrl,
+    target: "_blank",
+    rel: "noopener noreferrer",
+    "aria-describedby": "launch-pad-practice-hint"
+  }, copy('launch_pad.practice_open_saved', 'Open a saved practice file')), typeof onOpenCommunityCatalog === 'function' ? /*#__PURE__*/React.createElement("button", {
     type: "button",
     className: "lp-extra-link",
     "data-launch-pad-catalog": "true",
@@ -2240,7 +2276,15 @@
     d: "M10 14 21 3"
   }), /*#__PURE__*/React.createElement("path", {
     d: "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"
-  })))), /*#__PURE__*/React.createElement("section", {
+  }))), /*#__PURE__*/React.createElement("p", {
+    className: "lp-practice-hint"
+  }, /*#__PURE__*/React.createElement("span", {
+    id: "launch-pad-practice-hint"
+  }, bundledPractice ? copy('launch_pad.practice_desktop_hint', 'Practice tools are included on this device. Save the practice file to use it offline.') : copy('launch_pad.practice_web_hint', 'Connect the first time. Save the launcher and your practice file separately for offline use.')), ' ', canReplaceTab && /*#__PURE__*/React.createElement("a", {
+    href: practiceUrl,
+    target: "_self",
+    rel: "noreferrer"
+  }, copy('launch_pad.practice_same_tab', 'Open tools in this tab')))), /*#__PURE__*/React.createElement("section", {
     className: "lp-voice-setup",
     "data-help-key": "launch_pad_voice_setup",
     "aria-labelledby": "launch-pad-offline-voice-title"

@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 const require = createRequire(import.meta.url);
 const { JSDOM } = require('jsdom');
 const root = resolve(import.meta.dirname, '..');
-const page = readFileSync(resolve(root, 'desktop/web-app/public/pae-study.html'), 'utf8');
+const page = readFileSync(resolve(root, 'desktop/web-app/public/pae-library.html'), 'utf8');
 const data = JSON.parse(page.match(/<script id="pae-bank" type="application\/json">(.*?)<\/script>/)[1]);
 const sha256 = (bytes, enc = 'hex') => createHash('sha256').update(bytes).digest(enc);
 const sessions = [];
@@ -333,7 +333,7 @@ describe('PAE Learning Lab v2 Integration Suite', () => {
     expect(html).toContain('Reduced material waste by 15%');
   });
 
-  it('generates zero-script 10/20/40-hour Milestone Certificates and renders all 6 Volunteer Tutor 15-Minute Quick-Launch guides', async () => {
+  it('exports a personal learning record at 20 and 40 hours and renders all 6 Volunteer Tutor 15-Minute Quick-Launch guides', async () => {
     const downloads = [];
     const { win, $, click } = openV2({
       beforeParse(w) {
@@ -350,7 +350,7 @@ describe('PAE Learning Lab v2 Integration Suite', () => {
     const hrefs = Array.from($('tutor-guides-grid').querySelectorAll('a')).map(a => a.getAttribute('href'));
     expect(hrefs).toEqual(['#esol-lab', '#dashboard', '#hiset-writing-lab', '#interview-title', '#diglit-lab', '#nmrc-interview-lab']);
 
-    // Log 20 hours (1200 min) under pseudonym code & download Milestone Certificate
+    // Log practice under a pseudonym. The learner chooses whether to export.
     $('learner-code').value = 'PAE-Casco-<b>20</b>';
     $('learner-code').dispatchEvent(new win.Event('input'));
     for (let i = 0; i < 4; i += 1) {
@@ -358,23 +358,40 @@ describe('PAE Learning Lab v2 Integration Suite', () => {
       click('add-custom-min');
     }
     expect($('hours-total').textContent).toBe('20.00 hrs logged (1200 min)');
+    expect(downloads).toHaveLength(0);
     click('print-cert-btn');
     expect(downloads).toHaveLength(1);
     const cert20 = await downloads[0].text();
     expect(cert20).toContain("script-src 'none'");
     expect(/<script\b/i.test(cert20)).toBe(false);
-    expect(cert20).toContain('20-Hour Learning Lab Champion');
-    expect(cert20).toContain('20.00 total study hours');
+    expect(cert20).toContain('My Learning Record');
+    expect(cert20).toContain('★ 20 h');
+    expect(cert20).toContain('20 h 0 min');
+    expect(cert20).toContain('Days logged · 1');
+    expect(cert20).toContain('Lessons marked complete · 0');
+    expect(cert20).toContain(data.i18n.languages.en.strings.practiceOnly);
+    expect(cert20).toContain(data.i18n.languages.en.strings.suggestedNextStep);
     expect(cert20).toContain('PAE-Casco-&lt;b&gt;20&lt;/b&gt;');
 
-    // Add 20 more hours (2400 min total) -> 40-Hour WIOA Post-Test Milestone
+    // The 40-hour milestone remains personal, with no testing recommendation.
     for (let i = 0; i < 4; i += 1) {
       $('custom-min').value = '300';
       click('add-custom-min');
     }
     click('print-cert-btn');
     const cert40 = await downloads[1].text();
-    expect(cert40).toContain('40-Hour WIOA Post-Test Milestone');
-    expect(cert40).toContain('40.00 total study hours');
+    expect(cert40).toContain('★ 40 h');
+    expect(cert40).toContain('40 h 0 min');
+    expect(cert40).toContain(data.i18n.languages.en.strings.practiceOnly);
+    expect(cert40).not.toMatch(/WIOA|MaineSTARS|proxy hours|post-test|certificate|signature/i);
+
+    $('ui-lang').value = 'ar';
+    $('ui-lang').dispatchEvent(new win.Event('change'));
+    click('print-cert-btn');
+    const arabic = await downloads[2].text();
+    expect(arabic).toContain('<html lang="ar" dir="rtl">');
+    expect(arabic).toContain(data.i18n.languages.ar.strings.practiceOnly);
+    expect(arabic).toContain('40 h 0 min');
+    expect(arabic).not.toMatch(/<script\b/i);
   });
 });

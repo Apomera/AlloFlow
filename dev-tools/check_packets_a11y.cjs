@@ -1097,7 +1097,8 @@ site('voice: meanings handed over', '/packets-voice.html#meanings=' + encodeURIC
     ['reading plans', '/packets-reading-plan.html', '#main h1'],
     ['my progress', '/packets-my-progress.html', '#main h1'],
     ['district console', '/packets-district-console.html', '#dc-title'],
-    ['adult study', '/pae-study.html', '#title'],
+    ['adult study', '/pae-study.html', '#stage h1'],
+    ['adult library', '/pae-library.html', '#title'],
     ['AlloPedia', '/allopedia-k3.html', '#allopedia-standalone .ap-title'],
   ]) {
     site('learning tools: ' + name, url, async (p) => {

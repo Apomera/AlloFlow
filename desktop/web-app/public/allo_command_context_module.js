@@ -901,8 +901,24 @@ function buildAlloCommandContext(deps) {
     return true;
   };
   // @section VOICE_SEMANTIC_HOST
-  // State-derived orientation: direct app state only, never simulated clicks.
+  // The open flag is set before the tool mounts. Read only the active host
+  // gate's own localized status and controls, never the underlying workspace.
+  const activeModuleGate = () => {
+    const traps = typeof window !== 'undefined' && window.__alloFocusTrapStack;
+    const root = traps?.[traps.length - 1]?.root;
+    if (!root?.isConnected) return null;
+    const status = root.querySelector?.('[role="status"][id^="allo-module-loading-"]');
+    if (!status || status.id !== root.getAttribute('aria-labelledby')) return null;
+    const actions = Array.from(root.querySelectorAll('button:not([disabled])'), button => button.textContent.trim());
+    return {
+      id: status.id,
+      message: [status.textContent.trim(), ...actions].join(' ')
+    };
+  };
+  // State-derived orientation, never simulated clicks.
   const describeCurrentScreen = () => {
+    const gate = activeModuleGate();
+    if (gate) return gate.message;
     if (confirmDialog) return _alloS2T("cmd_context.orientation.confirm", "A confirmation dialog is open. {message} Say {choices}.", {
       message: String(confirmDialog.message || confirmDialog.title || ''),
       choices: spokenOptions('confirm', 'cancel')
@@ -1044,6 +1060,7 @@ function buildAlloCommandContext(deps) {
     return _alloS2T("cmd_context.ui.alloflow_workspace_is_open", "AlloFlow workspace is open.");
   };
   const listCurrentActions = () => {
+    if (activeModuleGate()) return [spokenExample('close')];
     // Production responses come from the same gated registry that will
     // execute the spoken phrase. The static branches below remain only as a
     // compatibility fallback while the command module is still loading.
@@ -1775,6 +1792,17 @@ function buildAlloCommandContext(deps) {
     return 'Using option ' + number + ': ' + option.title + '. I started that next step.';
   };
   const requestTestPrepVoiceControl = (action = 'status') => {
+    const gate = activeModuleGate();
+    if (isTestPrepHubOpen && gate?.id === 'allo-module-loading-TestPrepHub') {
+      const failed = window.__alloModuleRegistry?.TestPrepHub?.status === 'failed';
+      return {
+        ok: false,
+        ready: false,
+        active: false,
+        state: failed ? 'failed' : 'loading',
+        message: gate.message
+      };
+    }
     let response = null;
     try {
       const requestId = `global-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
@@ -2832,12 +2860,15 @@ function buildAlloCommandContext(deps) {
       setIsReadingLibraryOpen(true);
     },
     findReadingBooks: params => {
+      const opening = _alloS2T('socratic.opening_view', 'Opening {label}.', {
+        label: _alloS2T('learning_hub.reading_library_title', 'Reading Library')
+      });
       const AC = window.AlloModules && window.AlloModules.AlloCommands;
       const index = readingLibraryIndexForBot;
       const books = index && Array.isArray(index.books) ? index.books : [];
       if (!AC || typeof AC.findReadingMatches !== 'function' || !books.length) {
         setIsReadingLibraryOpen(true);
-        return 'I opened the Reading Library. The librarian index is still loading, so try that topic again in a moment.';
+        return opening + ' ' + _alloS2T('cmd.reading_index_loading', 'The librarian index is still loading. Try that topic again in a moment.');
       }
       const matches = AC.findReadingMatches(index, params || {}, {
         limit: 4
@@ -2846,7 +2877,7 @@ function buildAlloCommandContext(deps) {
         setIsReadingLibraryOpen(true);
         const req = typeof AC.normalizeReadingRequest === 'function' ? AC.normalizeReadingRequest(params || {}) : params || {};
         const topic = req && req.topic ? ' for "' + req.topic + '"' : '';
-        return 'I opened the Reading Library. I could not find a strong match' + topic + ' yet.';
+        return opening + ' ' + _alloS2T('cmd.reading_no_match', 'I could not find a strong match yet') + topic + '.';
       }
       const top = matches[0].book || {};
       if (top.slug) setPendingReadingBookSlug(top.slug);
@@ -2855,7 +2886,7 @@ function buildAlloCommandContext(deps) {
       if (top.language) details.push(top.language);
       if (top.source && top.source.name) details.push(top.source.name);else if (top.sourceId) details.push(top.sourceId);
       if (top.level) details.push('level ' + top.level);
-      let msg = 'I found a good match and opened it: "' + (top.title || 'this book') + '".';
+      let msg = opening + ' ' + _alloS2T('cmd.reading_match', 'I found a good match') + ': "' + (top.title || 'this book') + '".';
       if (details.length) msg += ' ' + details.join(', ') + '.';
       const why = typeof AC.readingMatchWhyText === 'function' ? AC.readingMatchWhyText(matches[0], params || {}) : (matches[0].why || []).join(', ');
       if (why) msg += ' Why this fits: ' + why + '.';

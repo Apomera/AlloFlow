@@ -8,7 +8,7 @@ import { JSDOM } from 'jsdom';
 
 const require = createRequire(import.meta.url);
 const ROOT = resolve(__dirname, '..');
-const reader = require(resolve(ROOT, 'packets_results_reader.js'));
+const reader = require(resolve(ROOT, 'packets_runtime/packets_results_reader.js'));
 const read = (file) => readFileSync(resolve(ROOT, file), 'utf8');
 
 function makeExitTicketCsv({ code, sid, items, day = '2026-12-27' }) {
@@ -266,7 +266,7 @@ describe('Drift reconciliation: quizItemAnalysisReport & infiniteCampusGradebook
       expect(dl.body).toContain('"STD CCSS.MATH.6.EE.B.7 (%)"');
 
       // Exact script count and zero network invariant preserved
-      expect(page.d.querySelectorAll('script')).toHaveLength(9);
+      expect(page.d.querySelectorAll('script')).toHaveLength(12);
       expect(page.reached).toEqual([]);
     } finally {
       page.dom.window.close();
@@ -274,7 +274,7 @@ describe('Drift reconciliation: quizItemAnalysisReport & infiniteCampusGradebook
   });
 
   it('keeps packets_results_reader.js, packets-results.html, and packets-results.js synchronized with desktop mirrors', () => {
-    for (const file of ['packets_results_reader.js', 'packets-results.html', 'packets-results.js']) {
+    for (const file of ['packets_results_reader.js', 'packets_runtime/packets_results_reader.js', 'packets-results.html', 'packets-results.js']) {
       const rootBuf = readFileSync(resolve(ROOT, file));
       for (const dir of ['desktop/web-app/public', 'desktop/web-app/build']) {
         const mirrorBuf = readFileSync(resolve(ROOT, dir, file));

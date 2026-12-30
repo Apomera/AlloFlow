@@ -51,7 +51,7 @@
           },
           {
             "id": "urg-goal-scramble",
-            "label": "Win the glossary Word Scramble",
+            "label": "Try every word in Word Scramble",
             "kind": "game",
             "gameType": "wordScramble",
             "resourceRef": "urg-glossary"
@@ -59,8 +59,9 @@
           {
             "id": "urg-goal-sort",
             "label": "Complete the U.S. Geography Concept Sort",
-            "kind": "visited",
-            "resourceRef": "urg-sort"
+            "kind": "game",
+            "resourceRef": "urg-sort",
+            "gameType": "conceptSort"
           },
           {
             "id": "urg-goal-quiz",

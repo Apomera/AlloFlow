@@ -126,6 +126,45 @@ window.StemLab = window.StemLab || {
       '#volume-3d-workspace .vol-camera{order:1;padding:7px;flex-shrink:0;background:#091a2b;border-top:1px solid #29465d;border-radius:0 0 15px 15px}',
       '#volume-3d-workspace .vol-zoom{padding-inline-start:10px;border-inline-start:1px solid #49637c}#volume-3d-workspace .vol-zoom span{color:#e0f2fe}#volume-3d-workspace .vol-zoom button{background:#1e3549;color:#f0fdfa;border-color:#5e7f92}',
       '#volume-3d-workspace .vol-camera button:focus-visible{outline-color:#5eead4}',
+      '#volume-3d-workspace .vol-order{min-width:0;background:#102d40;color:#eefbff;border-top:1px solid #426173;padding:clamp(14px,2.2cqi,24px);display:grid;align-content:center;gap:11px;font-size:.89rem;line-height:1.4;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}',
+      '#volume-3d-workspace .vol-order-nav{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.vol-order-nav>span{margin-inline-end:auto;font-size:.78rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#9bf5de}',
+      '#volume-3d-workspace .vol-order button{border:1px solid #7193a5;border-radius:9px;min-width:40px;min-height:40px;padding:6px 10px;background:#193b50;color:#f0f9ff;font-size:.86rem;font-weight:750}.vol-order button:hover{border-color:#b6f8f2!important}#volume-3d-workspace .vol-order button:focus-visible{outline-color:#fcd34d}',
+      '#volume-3d-workspace .vol-order button[aria-pressed=true]{background:#92f7da;color:#063040;border-color:#92f7da;text-decoration:underline;text-underline-offset:3px}.vol-order h4{font-size:clamp(1.25rem,2.5cqi,1.7rem);line-height:1.18;font-weight:800;letter-spacing:-.02em}.vol-order p{color:#d1e3f2;margin-top:4px}',
+      '.vol-order .vol-crate{display:grid;gap:5px;margin:2px 0}.vol-crate svg{width:100%;display:block;max-height:26px}.vol-order strong{color:#fff}.vol-order .vol-fit{border-inline-start:3px solid #ffc369;padding-inline-start:10px}.vol-order .vol-fit[data-fit=yes]{border-color:#5eead4}.vol-fit .vol-equation{font-size:1.04rem;font-weight:800;color:#fff;direction:ltr;unicode-bidi:isolate}.vol-fit .vol-feedback{display:block;color:#ffdb9c;font-weight:700}.vol-fit[data-fit=yes] .vol-feedback{color:#86f6de}',
+      '#volume-3d-workspace .vol-order-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}#volume-3d-workspace .vol-next{background:#94f9de;color:#092f37;border-color:#94f9de}.vol-order-actions button{flex:auto}.vol-order .vol-help{padding:8px 10px;background:#071f33;border-radius:8px}',
+      '#volume-3d-workspace .vol-axis label{font-size:.9rem}.vol-order-stage #volume-3d-viewport:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#7dd3fc14 1px,transparent 1px),linear-gradient(90deg,#7dd3fc14 1px,transparent 1px);background-size:32px 32px;mask-image:radial-gradient(ellipse,#000,transparent 85%)}',
+      '.vol-order-stage .vol-camera{border-radius:0!important}.vol-order-stage .vol-rotate-note{position:absolute;inset-inline:12px;top:12px;display:flex;justify-content:space-between;gap:8px;font-size:.8rem;font-weight:650;color:#bce0f1;pointer-events:none;z-index:7}.vol-rotate-note>span{background:#071d30df;padding:4px 8px;border-radius:6px}',
+      '@container vol (min-width:760px){#volume-3d-workspace.vol-order-stage{display:grid;grid-template-columns:minmax(0,1.94fr) minmax(305px,1fr);grid-template-rows:1fr auto auto}#volume-3d-workspace.vol-order-stage .vol-order{grid-column:2;grid-row:1/3;border:0;border-inline-start:1px solid #426173;border-start-end-radius:15px}#volume-3d-workspace.vol-order-stage #volume-3d-viewport{grid-column:1;grid-row:1;min-height:clamp(328px,39vh,430px)!important;border-start-end-radius:0}#volume-3d-workspace.vol-order-stage .vol-camera{grid-row:2;grid-column:1}#volume-3d-workspace.vol-order-stage fieldset{grid-column:1/-1;grid-row:3}}',
+      // In a tall comparison the sliders belong under the model they edit.
+      // Let the order, drawing and evidence share the full height on the right.
+      '@container vol (min-width:760px){' +
+        '#volume-3d-workspace.vol-order-stage:has(.vol-twins){grid-template-columns:minmax(0,1.23fr) minmax(330px,1fr)}' +
+        '#volume-3d-workspace.vol-order-stage:has(.vol-twins) .vol-order{grid-row:1/4;border-end-end-radius:15px}' +
+        '#volume-3d-workspace.vol-order-stage:has(.vol-twins) fieldset{grid-area:3/1;border-end-end-radius:0}' +
+        '#volume-3d-workspace.vol-order-stage:has(.vol-twins) fieldset>div{grid-template-columns:minmax(0,1fr);gap:3px}' +
+        '#volume-3d-workspace.vol-order-stage:has(.vol-twins) .vol-axis{grid-template-columns:minmax(4rem,max-content) minmax(0,1fr) 3ch}' +
+        '#volume-3d-workspace.vol-order-stage:has(.vol-twins) .vol-axis input{height:42px}}',
+      '@container vol (max-width:759px){.vol-order-stage .vol-rotate-note>span+span{display:none}#volume-3d-workspace.vol-order-stage fieldset{border-radius:0}#volume-3d-workspace .vol-order{border-radius:0 0 15px 15px}.vol-order .vol-crate svg{max-height:20px}.vol-order .vol-crate{gap:3px;max-width:320px}}',
+      '.vol-order-stage .vol-rotate-note .vol-goal{display:none}.vol-order-stage .vol-rotate-note{align-items:flex-start}',
+      '.vol-twins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;align-items:stretch}.vol-twin{background:#0b2032;padding:7px 3px;display:grid;grid-template-rows:1fr auto auto auto auto;place-items:center;border-radius:10px;border:1px dashed #90b8cb;font-size:.82rem;line-height:1.45;text-align:center;font-variant-numeric:tabular-nums}.vol-twin+.vol-twin{background:#103b46;border:1px solid #72dbc3}.vol-twin b{color:#a1fee3;font-size:.95rem}.vol-twin svg{display:block;width:100%;height:78px;margin:4px 0}.vol-order .vol-delta{color:#c6eaff;font-weight:600;margin:4px 0 0}.theme-contrast .vol-twin{background:#000!important;color:white!important}.vol-twin svg{forced-color-adjust:none}',
+      '@container vol (max-width:759px){.vol-order-stage .vol-rotate-note .vol-goal{display:block;color:#96f8dc;border:1px solid #4b9d95;padding:3px 8px;text-align:end}.vol-order-stage .vol-rotate-note{top:8px;inset-inline:8px;font-size:.76rem}}',
+      '#volume-3d-workspace:is(:fullscreen,[data-allo-fullscreen-active=true]) .vol-order{display:none}#volume-3d-workspace:-webkit-full-screen .vol-order{display:none}',
+      '#volume-3d-workspace:is(:fullscreen,[data-allo-fullscreen-active=true],:-webkit-full-screen) .vol-goal{display:block;color:#96f8dc}',
+      '.theme-contrast #volume-3d-workspace .vol-order,.theme-contrast .vol-order .vol-help{background:#000!important;color:#fff!important}.theme-contrast .vol-order button[aria-pressed=true]{outline:2px solid #ff0;outline-offset:-4px}',
+      '#volume-3d-workspace .vol-collection{display:grid;gap:6px;padding:10px;background:#071f33;border-radius:11px;font-size:.82rem}.vol-collection h5{margin:0;color:#a8f9e4;font-size:.96rem;font-weight:800}.vol-collection p{margin:0;color:#e1edf6}.vol-collection .vol-rank{display:flex;justify-content:space-between;gap:4px;font-weight:700;color:#d0deeb;flex-wrap:wrap}',
+      '#volume-3d-workspace .vol-collection [data-vol-shape]{display:grid;gap:3px 8px;grid-template-columns:46px minmax(0,1fr) auto;align-items:center;text-align:start;font-variant-numeric:tabular-nums;padding:5px 8px;font-size:.84rem}.vol-collection [data-vol-shape] svg{display:block;width:100%;height:36px;grid-row:1/3;grid-column:1;forced-color-adjust:none}.vol-collection .vol-area{border-radius:3px;grid-column:2/-1;background:#476679}.vol-area i{display:block;height:5px;background:#abcbff;border-radius:3px}.vol-collection [data-best] i{background:#8df7d7}.vol-collection [aria-current]{outline:2px solid #8df7d7;outline-offset:-3px;text-decoration:underline}',
+      '#volume-3d-workspace [data-vol-save]{background:#92f7da;color:#072e36}#volume-3d-workspace [data-vol-save][aria-disabled=true]{background:#123147;color:#e5eefb;border-style:dashed;cursor:default}.vol-collection [role=status]{color:#bdf9e9;font-weight:700}.vol-order-head{display:flex;align-items:center;gap:5px;justify-content:space-between;flex-wrap:wrap}#volume-3d-workspace [data-vol-collect]{font-size:.82rem;padding:5px 8px;border-color:#86cfcc}.vol-collection .vol-shape-count{color:#c4f8ed}',
+      '@media(forced-colors:active){.vol-order button[aria-pressed=true]{outline:2px solid Highlight;outline-offset:-4px}.vol-order .vol-crate svg{forced-color-adjust:none}.vol-collection [aria-current]{outline-color:Highlight}#volume-3d-workspace .vol-collection .vol-area{outline:1px solid ButtonText}#volume-3d-workspace .vol-collection .vol-area i{background:ButtonText!important;forced-color-adjust:none}}',
+      // Keep the pour predictions together and give each choice room for a tap.
+      '[data-volume-root] #volume-pour-pred-label+[role=radiogroup]{max-width:100%;min-width:0;flex-wrap:wrap}',
+      '[data-volume-root] #volume-pour-pred-label+[role=radiogroup] button{min-width:44px;min-height:44px;flex:1 1 44px;padding-inline:6px}',
+      '[data-volume-root] label>input[type=checkbox]{flex:none;width:clamp(24px,1rem,32px);height:clamp(24px,1rem,32px)}',
+      '[data-volume-root] label:has(>input[type=checkbox]){min-height:44px;overflow-wrap:anywhere}',
+      '[data-volume-root] .vol-solids .truncate{white-space:normal;overflow-wrap:anywhere}',
+      '@container vol (max-width:29rem){.vol-solids{grid-template-columns:repeat(2,minmax(0,1fr))}.vol-solids button{flex-direction:column;text-align:center}.vol-solids button>div{flex:auto;max-width:100%}}',
+      '@container vol (max-width:16rem){[data-volume-root] :is(.vol-solids,.vol-totals){grid-template-columns:minmax(0,1fr)}.vol-solids button{padding:8px;gap:6px}'
+        + '.vol-layer-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}.vol-layer-row #volume-visible-layers{grid-area:2/1/3/3;min-width:0;width:100%}}',
+      '[data-volume-root] select:not([multiple]):not([size]){max-width:100%;padding-right:24px;background-size:16px;background-position:right 4px center}',
       '#volume-3d-workspace [data-volume-dimension-controls]{border-radius:0 0 15px 15px;background:#f8fbff;border:0;margin:0;padding:10px 16px}',
       '#volume-3d-workspace .vol-axis{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;padding:0;min-width:0;color:var(--axis)}',
       '#volume-3d-workspace .vol-axis input{min-width:0;height:32px;accent-color:var(--axis);background:transparent;appearance:auto}',
@@ -2090,6 +2129,123 @@ window.StemLab = window.StemLab || {
     { id: 'shapeEfficient',  icon: '\u2696\uFE0F', label: 'Shape Efficient',  desc: 'Discover same-volume comparison (square-cube law)' },
     { id: 'displacementScientist', icon: '\uD83E\uDDEA', label: 'Displacement Scientist', desc: 'Complete 3 water-displacement trials' }
   ];
+
+  // This inspector is local to the comparison. Reading saved designs here must
+  // never replace the live dimensions or the box the learner pinned.
+  function VolumeFacePairs(p) {
+    var h = p.React.createElement, tr = p.tr, selected = p.React.useState(null), picks = p.React.useState(null);
+    var active = selected[0], open = active !== null, saved = p.boxes;
+    var toggle = h('button', { type: 'button', 'data-vol-faces': saved ? 'saved' : 'live', 'aria-expanded': open,
+      style: { scrollMarginBlockStart: '10px', scrollMarginBlockEnd: open ? 'min(3.5rem, 12vh)' : '10px' },
+      onClick: function(ev) {
+        var button = ev && ev.currentTarget, group = button && button.parentElement;
+        selected[1](open ? null : 0);
+        if (group && group.scrollIntoView) requestAnimationFrame(function() {
+          if (!group.isConnected || !button.isConnected) return;
+          var nearest = { block: 'nearest', inline: 'nearest', behavior: 'instant' };
+          group.scrollIntoView(nearest);
+          // A tall pair of drawings can push the focused control below a short viewport.
+          if (button.matches(':focus-visible')) button.scrollIntoView(nearest);
+        });
+      } },
+      open ? tr('stem.volume.faces_close', 'Close face comparison') :
+      saved ? tr('stem.volume.faces_saved', 'Compare saved boxes') : tr('stem.volume.faces_open', 'Compare face areas'));
+    // Keep the disclosure mounted when saved drawings open so keyboard
+    // focus stays on the control directly before the two selectors.
+    function frame(drawings, detail) {
+      return h('div', { className: 'vol-face-compare', style: { display: 'grid', gap: '6px', minWidth: 0, scrollMarginBlock: '10px' } },
+        saved && toggle, drawings, !saved && toggle, detail);
+    }
+    if (saved && !open) return frame(null, null);
+    function size(d) { return [d.l, d.w, d.h].join(' × '); }
+    var a = p.fixed, b = p.live;
+    if (saved) {
+      var first = saved[0], last = saved[saved.length - 1];
+      // A snapshot can keep just one of the chosen designs. Keep that side
+      // where it was and fill the empty side with a different box.
+      var pick = picks[0] || [];
+      a = saved.find(function(d) { return size(d) === pick[0]; });
+      b = saved.find(function(d) { return size(d) === pick[1]; });
+      if (!a) a = b === last ? first : last;
+      if (!b || b === a) b = a === first ? last : first;
+    }
+    var names = saved ? [tr('stem.volume.faces_a', 'Box A'), tr('stem.volume.faces_b', 'Box B')] :
+      [tr('stem.volume.pack_saved', 'Pinned box'), tr('stem.volume.pack_live', 'Live box')];
+    var draw = p.drawings([a, b], false);
+    var pairs = [
+      [tr('stem.volume.faces_tb', 'Top + bottom'), 'l', 'w', 2],
+      [tr('stem.volume.faces_fb', 'Front + back'), 'l', 'h', 1],
+      [tr('stem.volume.faces_lr', 'Left + right'), 'w', 'h', 0]
+    ];
+    function both(d, pair) { return 2 * d[pair[1]] * d[pair[2]]; }
+    function signed(n) { return n > 0 ? '+' + n : String(n); }
+    function difference(n) {
+      if (!n) return tr('stem.volume.faces_same', 'the same area');
+      return (n < 0 ? tr('stem.volume.faces_less', '{n} fewer square units')
+        : tr('stem.volume.faces_more', '{n} more square units')).replace('{n}', Math.abs(n));
+    }
+    function picture(d, i) {
+      var pair = open ? pairs[active] : null;
+      return h('div', { className: 'vol-twin' },
+        h('strong', null, (open && !saved ? (i ? 'B · ' : 'A · ') : '') + names[i]),
+        saved && h('select', { 'aria-label': names[i], dir: 'ltr', value: size(d), 'data-vol-pick': i,
+          onChange: function(e) {
+            var next = [size(a), size(b)];
+            if (next[1 - i] === e.target.value) next[1 - i] = next[i];
+            next[i] = e.target.value;
+            picks[1](next);
+          } }, saved.map(function(item) { return h('option', { key: size(item), value: size(item) }, [item.l, item.w, item.h].join('×')); })),
+        draw(d, pair && pair[3], open ? selected[1] : null),
+        !saved && h('b', { dir: 'ltr' }, size(d)),
+        h('span', null, tr('stem.volume.volume', 'Volume') + ' ' + volumeAnalyticVolume('prism', d.l, d.w, d.h)),
+        h('span', null, tr('stem.volume.surface_area', 'Surface Area') + ' ' + p.area(d)),
+        pair && h('b', { dir: 'ltr', 'data-vol-factors': true }, '2 × ' + d[pair[1]] + ' × ' + d[pair[2]] + ' = ' + both(d, pair)));
+    }
+    var twins = h('div', { className: 'vol-twins' }, picture(a, 0), picture(b, 1));
+    function breakdown() {
+      var delta = p.area(b) - p.area(a);
+      var pair = pairs[active], change = both(b, pair) - both(a, pair);
+      // Scale all six measurements against the same area, including when
+      // the selected face is on the smaller box. The numbers stay exact.
+      var peak = pairs.reduce(function(max, item) { return Math.max(max, both(a, item), both(b, item)); }, 1);
+      function measure(value) {
+        return h('span', null, value, h('i', { className: 'vol-face-scale', 'aria-hidden': 'true' },
+          h('i', { style: { width: (100 * value / peak) + '%' } })));
+      }
+      return h('div', { className: 'vol-faces' },
+        h('style', null,
+          '#volume-3d-workspace .vol-faces{display:grid;gap:4px;font-size:.83rem;line-height:1.35}.vol-faces p{margin:0 0 3px}' +
+          '#volume-3d-workspace .vol-faces .vol-face-row{display:grid;width:100%;align-items:center;grid-template-columns:minmax(0,1fr) repeat(3,minmax(0,18%));gap:3px;padding:5px 4px;font-size:inherit;text-align:center;white-space:normal}' +
+          '.vol-face-row span:first-child{text-align:start}.vol-face-row:not(button){color:#d0e4f6;font-weight:700}.vol-face-row:last-of-type{font-weight:800}.vol-faces [role=status]{color:#fff;font-weight:650}' +
+          '.vol-face-scale,.vol-face-scale>i{display:block;height:4px;border-radius:3px}.vol-face-scale{background:#8aadc466;margin:3px 1px 0}.vol-face-scale>i{min-width:1px;background:currentColor}' +
+          '@media(forced-colors:active){#volume-3d-workspace .vol-face-scale{outline:1px solid currentColor;forced-color-adjust:none}#volume-3d-workspace .vol-face-scale>i{background:currentColor!important}}' +
+          '#volume-3d-workspace .vol-twin{grid-template-columns:minmax(0,1fr)}.vol-twin [data-vol-factors]{font-size:.84rem;color:#ffe39c}.vol-collection .vol-twin select{width:100%;min-width:0;background:#14384d;color:#fff;border:1px solid #8bcfc8;border-radius:7px;min-height:42px;font-size:.86rem;padding:4px 1px}' +
+          // Two labels and their illustrated boxes need the same amount of room.
+          '.vol-collection .vol-twins{grid-template-columns:repeat(auto-fit,minmax(min(100%,6.8rem),1fr))}' +
+          '#volume-3d-workspace .vol-faces{container-name:face-areas;container-type:inline-size}' +
+          '@container face-areas (max-width:12rem){#volume-3d-workspace .vol-faces .vol-face-row{grid-template-columns:repeat(3,minmax(0,1fr))}.vol-faces .vol-face-row span:first-child{grid-column:1/-1;text-align:center}}' +
+          '@media (forced-colors:none){#volume-3d-workspace .vol-twin select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 16 16\'%3E%3Cpath d=\'M3 6l5 5 5-5\' stroke=\'%23e2f8ff\' stroke-width=\'2\' fill=\'none\'/%3E%3C/svg%3E");background-repeat:no-repeat}}' +
+          '.vol-twin svg [data-vol-lit]{fill:#ffeb96;stroke:#fff7c8;stroke-width:1.7}.vol-twin svg polygon:not([data-vol-lit]){fill:#608598}.vol-twin svg polygon{pointer-events:all;cursor:pointer}.vol-twin svg path{pointer-events:none}@media(hover:hover){.vol-twin svg polygon:hover{stroke:#fff;stroke-width:2}}' +
+          '@media(forced-colors:active){.vol-twin svg{background:#0b2032;border-radius:6px}.vol-twin svg [data-vol-lit]{fill:#fff;stroke:#fff}.vol-twin svg polygon:not([data-vol-lit]){fill:#628099}}'),
+        h('p', null, tr('stem.volume.faces_prompt', 'Tap a face or choose a row. Each area counts the highlighted face and its opposite.')),
+        h('div', { className: 'vol-face-row', 'aria-hidden': 'true', dir: 'ltr' },
+          h('span', null, tr('stem.volume.faces_area', 'Area (units²)')), h('span', null, 'A'), h('span', null, 'B'), h('span', null, 'B−A')),
+        pairs.map(function(item, i) {
+          var x = both(a, item), y = both(b, item);
+          return h('button', { type: 'button', key: i, className: 'vol-face-row', dir: 'ltr', 'data-vol-side': i,
+            'aria-label': item[0] + '. ' + names[0] + ' ' + x + '. ' + names[1] + ' ' + y + '. ' +
+              tr('stem.volume.faces_change', 'Box B needs {area}.').replace('{area}', difference(y - x)),
+            'aria-pressed': i === active, onClick: function() { selected[1](i); } },
+            h('span', null, item[0]), measure(x), measure(y), h('b', null, signed(y - x)));
+        }),
+        h('div', { dir: 'ltr', className: 'vol-face-row', 'data-vol-net-change': delta },
+          h('span', null, tr('stem.volume.faces_all', 'All six')), h('b', null, p.area(a)), h('b', null, p.area(b)), h('b', null, signed(delta))),
+        h('div', { role: 'status', 'aria-atomic': 'true' },
+          tr('stem.volume.faces_net', 'Box B needs {pair} on this pair and {rest} on the other four faces. Total change {total} square units.')
+            .replace('{pair}', difference(change)).replace('{rest}', difference(delta - change)).replace('{total}', signed(delta))));
+    }
+    return frame(twins, open && breakdown());
+  }
 
   window.StemLab.registerTool('volume', {
     icon: '\uD83D\uDCE6', label: '3D Volume Explorer',
@@ -4442,6 +4598,17 @@ window.StemLab = window.StemLab || {
       // ══════════ RENDER ══════════
       var bgClass = isDisplacement ? 'allo-vol-bg-displacement' : (isWord ? 'allo-vol-bg-word' : (isFreeform ? 'allo-vol-bg-freeform' : 'allo-vol-bg-slider'));
       var volumeModeLabel = isDisplacement ? 'Displacement' : (isWord ? 'Word problem' : (isFreeform ? 'Freeform' : 'Dimensions'));
+      // Practice uses the full box. Keep live measurements out of an open question.
+      var packingVisible = mode === 'slider' && !challenge && !answerMasked && volPredPhase === 'idle' &&
+        solid === 'prism' && !allowFractional && !showCrossSection && volumeLayerStack(dims.l, dims.w, dims.h).whole;
+      var packingIndex = _v.packingOrder === 1 || _v.packingOrder === 2 ? _v.packingOrder : 0;
+      var packingTarget = [24, 36, 48][packingIndex];
+      var packingTitle = tr('stem.volume.pack_title', 'Pack {n} cubes').replace('{n}', packingTarget);
+      var packingDirections = [
+        tr('stem.volume.pack_goal', 'Use the sliders to make a box with no empty space.'),
+        tr('stem.volume.pack_height', 'The shelf fits exactly 2 layers. Set the height to 2 and fill both layers.'),
+        tr('stem.volume.pack_wrap', 'Use at most 80 square units of cardboard for all six faces.')
+      ];
       var volumeNext = isDisplacement
         ? (dispSubmerged && dispOverflow
           ? 'Lower the initial water level and repeat so the final reading stays within the cylinder.'
@@ -4456,6 +4623,8 @@ window.StemLab = window.StemLab || {
         ? 'Choose a build layer, then select squares in the placement grid to add unit cubes.'
         : isWord
           ? 'Identify length, width, and height in the context before multiplying.'
+          : packingVisible
+            ? packingTitle + '. ' + packingDirections[packingIndex]
           : score.total === 0
             ? 'Predict the volume, then use layers to verify length × width × height.'
             : 'Change one dimension and explain how volume and surface area respond.';
@@ -4502,7 +4671,7 @@ window.StemLab = window.StemLab || {
       };
       var renderLayerStack = function() {
         var model = solid === 'prism' ? volumeLayerStack(dims.l, dims.w, dims.h, layersShownNow) : { whole: false };
-        var layerRow = h('div', { className: 'flex items-center gap-2 bg-emerald-50 rounded-lg p-2 border border-emerald-100' },
+        var layerRow = h('div', { className: 'vol-layer-row flex items-center gap-2 bg-emerald-50 rounded-lg p-2 border border-emerald-100' },
           h('label', { htmlFor: 'volume-visible-layers', className: 'text-xs font-bold text-emerald-700' }, 'Layers:'),
           h('input', { id: 'volume-visible-layers',
             type: 'range', min: '1', max: dims.h,
@@ -4732,6 +4901,201 @@ window.StemLab = window.StemLab || {
         );
       };
 
+      function renderPackingOrder() {
+        var order = packingIndex, target = packingTarget, columns = [6, 9, 8][order];
+        var left = target - volume;
+        var fits = !left && (order !== 1 || dims.h === 2) && (order !== 2 || surfaceArea <= 80);
+        var partial = layersShownNow < dims.h;
+        var feedback = fits ? tr('stem.volume.pack_fit', '✓ Exact fit!') :
+          left > 0 ? tr('stem.volume.pack_small', 'Make room for {n} more.').replace('{n}', left) :
+          left === -1 ? tr('stem.volume.pack_one', 'The box has one extra space.') :
+          left < 0 ? tr('stem.volume.pack_large', 'The box has {n} extra spaces.').replace('{n}', -left) :
+          order === 1 ? tr('stem.volume.pack_tall', 'Right capacity. Now make the height 2.') :
+          tr('stem.volume.pack_excess', 'Right capacity. Reduce the surface by at least {n}.').replace('{n}', surfaceArea - 80);
+        var base = dims.l * dims.w;
+        var hint = order === 2 ? tr('stem.volume.pack_compact', 'A long, thin box needs more cardboard. Try a square base with sides close to the height.') :
+          order === 1 ? tr('stem.volume.pack_half', 'Divide 36 by 2. What length and width make that many cubes in one layer?') :
+          target % base || target / base > VOLUME_DIM_MAX ?
+            tr('stem.volume.pack_factor', 'Choose a base that divides 24 evenly. Try 4, 6 or 8 cubes per layer.') :
+            tr('stem.volume.pack_divide', 'One layer holds {n} cubes. Divide 24 by {n} to find the height.').replace(/\{n\}/g, base);
+        var fixed = _volSafeOwnGet(_v, 'packingReference', null);
+        function validBox(d) {
+          return ['l', 'w', 'h'].every(function(k) {
+            var value = _volSafeOwnGet(d, k);
+            return Number.isInteger(value) && value >= 1 && value <= VOLUME_DIM_MAX;
+          });
+        }
+        if (_volSafeOwnGet(fixed, 'profile') !== activeProfileId || _volSafeOwnGet(fixed, 'order') !== order || !validBox(fixed)) fixed = null;
+        function saveBox() { return { profile: activeProfileId, order: order, l: dims.l, w: dims.w, h: dims.h }; }
+        function select(next) { upd({ packingOrder: next, packingHint: false, packingExplore: false, packingReference: next === order ? fixed : null }); }
+        function showBox(d, pin) {
+          if (window._volStackTimer) { clearTimeout(window._volStackTimer); window._volStackTimer = 0; }
+          if (window._volSrTimer) clearTimeout(window._volSrTimer);
+          upd({ packingReference: pin, dims: { l: d.l, w: d.w, h: d.h }, feedback: null, showLayers: null });
+        }
+        function swapBoxes() { showBox(fixed, saveBox()); }
+
+        // Count unordered factor triples. Retain the learner's actual orientation
+        // when reopening a box, since the shelf still cares which side is up.
+        var collecting = _volSafeOwnGet(_v, 'packingExplore') === true;
+        var possibilities = getFactorizations(target).filter(function(v) { return v[2] <= VOLUME_DIM_MAX; });
+        function boxId(d) { return [d.l, d.w, d.h].sort(function(a, b) { return a - b; }).join('x'); }
+        function area(d) { return analyticSurfaceArea('prism', d.l, d.w, d.h); }
+        var collection = _volSafeOwnGet(_v, 'packingShapes', null);
+        var raw = _volSafeOwnGet(collection, 'profile') === activeProfileId && _volSafeOwnGet(collection, 'boxes');
+        var boxes = [], found = [], seen = new Set();
+        if (Array.isArray(raw)) raw.slice(0, 16).forEach(function(d) {
+          if (!validBox(d)) return;
+          var amount = d.l * d.w * d.h;
+          if ([24, 36, 48].indexOf(amount) < 0 || seen.has(boxId(d))) return;
+          seen.add(boxId(d));
+          var box = { l: d.l, w: d.w, h: d.h };
+          boxes.push(box);
+          if (amount === target) found.push(box);
+        });
+        var progress = found.length + '/' + possibilities.length;
+        function gallery() {
+          var duplicate = seen.has(boxId(dims)), canSave = !left && !duplicate && validBox(dims);
+          var maxArea = Math.max.apply(null, possibilities.map(function(v) { return analyticSurfaceArea('prism', v[0], v[1], v[2]); }));
+          found.sort(function(a, b) { return area(a) - area(b); });
+          var draw = boxDrawings(found, true);
+          var complete = found.length === possibilities.length;
+          return h('div', { className: 'vol-collection', id: 'vol-shapes' },
+            h('h5', { 'aria-live': 'polite', 'aria-atomic': 'true' }, tr('stem.volume.shape_title', 'Shapes for {n} cubes').replace('{n}', target) + ' · ' + progress),
+            h('p', null, tr('stem.volume.shape_rule', 'Only volume counts here. Turning a box keeps the same shape.')),
+            h('button', { type: 'button', 'data-vol-save': true, 'aria-disabled': !canSave,
+              onClick: function() {
+                if (canSave) upd({ packingShapes: { profile: activeProfileId, boxes: boxes.concat({ l: dims.l, w: dims.w, h: dims.h }) } });
+              } }, complete ? tr('stem.volume.shape_full', 'All {n} shapes saved').replace('{n}', found.length) :
+                left ? tr('stem.volume.shape_need', 'Reach {n} cubes to save').replace('{n}', target) :
+                duplicate ? tr('stem.volume.shape_already', 'Shape already saved') : tr('stem.volume.shape_save', 'Save this shape')),
+            found.length > 0 && h('div', { className: 'vol-rank' },
+              h('span', null, tr('stem.volume.shape_load', 'Select to rebuild')), h('span', null, tr('stem.volume.shape_area', 'Area (units²)'))),
+            found.map(function(d, i) {
+              var size = [d.l, d.w, d.h].join(' × '), surface = area(d);
+              return h('button', { key: boxId(d), type: 'button', 'data-vol-shape': boxId(d), 'data-best': i === 0 || undefined,
+                'aria-current': dims.l === d.l && dims.w === d.w && dims.h === d.h ? 'true' : undefined,
+                'aria-label': tr('stem.volume.shape_show', 'Rebuild {size}, surface area {n} square units').replace('{size}', size).replace('{n}', surface),
+                onClick: function() { showBox(d, fixed); } },
+                draw(d), h('span', { dir: 'ltr' }, size), h('b', null, surface),
+                h('span', { className: 'vol-area', 'aria-hidden': 'true' }, h('i', { style: { width: (100 * surface / maxArea) + '%' } })));
+            }),
+            h('div', { role: 'status', 'aria-atomic': 'true' },
+              complete ? tr('stem.volume.shape_done', 'All shapes found! The smallest area is {n} square units.').replace('{n}', area(found[0])) :
+              found.length > 1 ? tr('stem.volume.shape_best', 'Least cardboard so far · {n} square units').replace('{n}', area(found[0])) :
+              tr('stem.volume.shape_tip', 'Keep one side fixed and try new pairs for the other two.')),
+            found.length > 1 && boxPair(found));
+        }
+        if (collecting) {
+          var remaining = possibilities.find(function(v) { return !seen.has(v.join('x')); });
+          hint = remaining ? tr('stem.volume.shape_hint', 'Try a side of {size}. Which two sides multiply to {n}?')
+            .replace('{size}', remaining[0]).replace('{n}', target / remaining[0]) :
+            tr('stem.volume.shape_finish', 'Rebuild two shapes. What happens to the area as their sides become more alike?');
+        }
+        // Use one scale for the boxes shown together. A unit edge must
+        // stay the same length even if one design is tall and another flat.
+        function boxDrawings(group, compact) {
+          function width(d) { return (d.l + d.w) * 8; }
+          function height(d) { return (d.l + d.w) * 4 + d.h * 9; }
+          var span = Math.max.apply(null, [0].concat(group.map(width))) + 4;
+          var rise = Math.max.apply(null, [0].concat(group.map(height))) + 4;
+          return function(d, side, selectSide) {
+            var l = d.l, w = d.w, z = d.h;
+            // The three labeled rows provide the same action from a keyboard.
+            function pick(face) {
+              return selectSide ? function() { selectSide(face); } : undefined;
+            }
+            function point(a, b, c) {
+              return ((span - width(d)) / 2 + 8 * (w + a - b)) + ',' + (rise - 2 - 4 * (a + b) - 9 * c);
+            }
+            var grid = '';
+            for (var a = 1; a < l; a++) grid += 'M' + point(a,0,0) + 'L' + point(a,0,z) + ' ' + point(a,w,z);
+            for (var b = 1; b < w; b++) grid += 'M' + point(0,b,0) + 'L' + point(0,b,z) + ' ' + point(l,b,z);
+            for (var c = 1; c < z; c++) grid += 'M' + point(l,0,c) + 'L' + point(0,0,c) + ' ' + point(0,w,c);
+            var front = point(0,0,z), right = point(l,0,z), left = point(0,w,z);
+            return h('svg', { 'aria-hidden': 'true', focusable: 'false', viewBox: '0 0 ' + span + ' ' + rise, stroke: '#09333a', strokeWidth: compact ? 1.2 : .55 },
+              h('polygon', { fill: '#64dac2', 'data-vol-lit': side === 0 || undefined, onClick: pick(2), points: [front, left, point(0,w,0), point(0,0,0)].join(' ') }),
+              h('polygon', { fill: '#38aca3', 'data-vol-lit': side === 1 || undefined, onClick: pick(1), points: [front, right, point(l,0,0), point(0,0,0)].join(' ') }),
+              h('polygon', { fill: '#b8f9e6', 'data-vol-lit': side === 2 || undefined, onClick: pick(0), points: [front, left, point(l,w,z), right].join(' ') }),
+              grid && h('path', { d: grid, fill: 'none', strokeWidth: compact ? .9 : .38 }));
+          };
+        }
+        function boxPair(saved) {
+          return h(VolumeFacePairs, { key: activeProfileId + '|' + order + (saved ? '|list' : '|pin'),
+            React: React, tr: tr, fixed: fixed, live: dims, boxes: saved, drawings: boxDrawings, area: area });
+        }
+        function difference() {
+          var capacity = fixed.l * fixed.w * fixed.h;
+          var delta = surfaceArea - analyticSurfaceArea('prism', fixed.l, fixed.w, fixed.h);
+          if (fixed.l === dims.l && fixed.w === dims.w && fixed.h === dims.h) {
+            var other = getFactorizations(capacity).some(function(d) {
+              return d[2] <= VOLUME_DIM_MAX && analyticSurfaceArea('prism', d[0], d[1], d[2]) !== surfaceArea;
+            });
+            if (!other) return tr('stem.volume.pack_try', 'Move a slider. How do volume and surface area change together?');
+            return tr('stem.volume.pack_reshape', 'Change the sliders. Can you keep the volume and change the surface area?');
+          }
+          if (volume !== capacity) {
+            function signed(n) { return n > 0 ? '+' + n : String(n); }
+            return tr('stem.volume.pack_delta', 'Volume {v} units³ · Surface {s} units²').replace('{v}', signed(volume - capacity)).replace('{s}', signed(delta));
+          }
+          if (delta < 0) return tr('stem.volume.pack_less', 'Same volume! The live box saves {n} square units of cardboard.').replace('{n}', -delta);
+          if (delta > 0) return tr('stem.volume.pack_more', 'Same volume. The live box needs {n} more square units of cardboard.').replace('{n}', delta);
+          return [dims.l, dims.w, dims.h].sort().join() === [fixed.l, fixed.w, fixed.h].sort().join()
+            ? tr('stem.volume.pack_turn', 'You rotated the same box. Its volume and surface area stayed the same.')
+            : tr('stem.volume.pack_equal', 'Different boxes, same volume and surface area.');
+        }
+        var rows = [];
+        for (var row = 0; !collecting && !fixed && row < target / columns; row++) {
+          var cells = [];
+          for (var col = 0; col < columns; col++) {
+            var filled = row * columns + col < volume;
+            cells.push(h('g', { key: col, transform: 'translate(' + (col * 32 + 1) + ' 1)' },
+              h('path', { d: 'M1 6L14 0L27 6V19L14 25L1 19Z', fill: filled ? '#35bda0' : '#0a2033',
+                stroke: filled ? '#9afce7' : '#87a6bd', strokeDasharray: filled ? undefined : '3 2' }),
+              filled && h('path', { d: 'M1 6L14 0L27 6L14 12Z', fill: '#96f6d8' }),
+              filled && h('path', { d: 'M14 12L27 6V19L14 25Z', fill: '#118279' })));
+          }
+          rows.push(h('svg', { key: row, viewBox: '0 0 ' + (columns * 32) + ' 28', focusable: 'false' }, cells));
+        }
+        return h('section', { className: 'vol-order', 'data-volume-order': order + 1, 'aria-labelledby': 'vol-order-title' },
+          h('div', { className: 'vol-order-nav', role: 'group', 'aria-label': tr('stem.volume.pack_choose', 'Choose a packing challenge') },
+            h('span', null, tr('stem.volume.pack_design', 'Box design')),
+            [0, 1, 2].map(function(i) {
+              return h('button', { key: i, type: 'button', 'aria-pressed': order === i,
+                'aria-label': tr('stem.volume.pack_order', 'Order {n}').replace('{n}', i + 1) + '. ' + packingDirections[i],
+                onClick: function() { select(i); } }, i + 1);
+            })),
+          h('div', null,
+            h('div', { className: 'vol-order-head' },
+              h('h4', { id: 'vol-order-title' }, packingTitle),
+              h('button', { type: 'button', 'data-vol-collect': progress, 'aria-expanded': collecting, 'aria-controls': collecting ? 'vol-shapes' : undefined,
+                onClick: function() { upd({ packingExplore: !collecting, packingHint: false }); } },
+                collecting ? tr('stem.volume.shape_close', 'Back to boxes') : tr('stem.volume.shape_open', 'Find shapes') + ' · ' + progress)),
+            h('p', null, order === 0 && !fixed && !collecting ? tr('stem.volume.pack_intro', 'Change the dimensions to fit the order. Each filled cube shows one space in your box.') : packingDirections[order])),
+          collecting ? gallery() : fixed ? boxPair() : h('div', { className: 'vol-crate', 'aria-hidden': 'true' }, rows),
+          h('div', { className: 'vol-fit', 'data-fit': fits ? 'yes' : 'no', role: 'status', 'aria-atomic': 'true' },
+            partial && h('strong', null, tr('stem.volume.pack_full', 'Capacity of the full box')),
+            h('div', { className: 'vol-equation' }, dims.l + ' × ' + dims.w + ' × ' + dims.h + ' = ' + volume),
+            order === 2 && h('div', null, tr('stem.volume.pack_area', 'Surface area {n} / 80').replace('{n}', surfaceArea)),
+            h('span', { className: 'vol-feedback' }, feedback),
+            fixed && !collecting && h('p', { className: 'vol-delta' }, difference())),
+          h('div', { className: 'vol-order-actions' },
+            h('button', { type: 'button', 'aria-expanded': !!_v.packingHint,
+              onClick: function() { upd({ packingHint: !_v.packingHint }); } },
+              _v.packingHint ? tr('stem.volume.pack_close', 'Hide hint') : tr('stem.volume.pack_show', 'Get a hint')),
+            !collecting && h('button', { type: 'button', 'data-vol-pin': true, 'aria-expanded': !!fixed,
+              onClick: function() { upd({ packingReference: fixed ? null : saveBox() }); } },
+              fixed ? tr('stem.volume.pack_unpin', 'Unpin box') : tr('stem.volume.pack_pin', 'Pin to compare')),
+            !collecting && fixed && h('button', { type: 'button', 'data-vol-swap': true, onClick: swapBoxes }, tr('stem.volume.pack_swap', 'Swap boxes')),
+            fits && h('button', { type: 'button', className: 'vol-next',
+              onClick: function(ev) {
+                var next = (order + 1) % 3;
+                ev.currentTarget.closest('.vol-order').querySelectorAll('.vol-order-nav button')[next].focus();
+                select(next);
+              } }, order < 2 ? tr('stem.volume.pack_next', 'Next order →') : tr('stem.volume.pack_again', 'Back to order 1'))),
+          _v.packingHint && h('p', { className: 'vol-help' }, hint)
+        );
+      }
       var renderDimensionSliders = function() {
         if (!isSlider) return null;
         return h('fieldset', {
@@ -5720,6 +6084,7 @@ window.StemLab = window.StemLab || {
                 dims: {l:3,w:2,h:2}, mode: 'slider',
                 positions: [], rotation: {x:-25,y:-35}, scale: 1.0,
                 activeBuildLayer: 0, layerColors: {},
+                packingReference: null, packingHint: false, packingOrder: 0, packingExplore: false, packingShapes: null,
                 challenge: null, answer: '', feedback: null, showLayers: null,
                 builderChallenge: null, builderFeedback: null,
                 paintSurfaceArea: false,
@@ -6056,7 +6421,7 @@ window.StemLab = window.StemLab || {
           'data-volume-workspace': 'true',
           role: 'region',
           'aria-label': isSlider ? 'Rectangular prism model and dimension controls' : '3D volume model workspace',
-          className: 'rounded-2xl'
+          className: 'rounded-2xl' + (packingVisible ? ' vol-order-stage' : '')
         },
           h('style', null,
             '#volume-3d-workspace:fullscreen,#volume-3d-workspace:-webkit-full-screen,' +
@@ -6103,6 +6468,10 @@ window.StemLab = window.StemLab || {
           onKeyDown: handleViewportKeyDown,
           onWheel: function(e) { upd({ scale: Math.max(0.4, Math.min(2.5, scale + (e.deltaY > 0 ? -0.08 : 0.08))) }); }
         },
+          packingVisible && h('div', { className: 'vol-rotate-note', 'aria-hidden': 'true' },
+            h('span', { dir: 'ltr' }, dims.l + ' × ' + dims.w + ' × ' + dims.h + ' = ' + volume),
+            h('span', { className: 'vol-goal' }, packingTitle),
+            h('span', null, tr('stem.volume.pack_rotate', 'Drag or use arrow keys to rotate'))),
           isFreeform && h('div', { className: 'pointer-events-none absolute left-3 top-3 z-20 rounded-full border border-indigo-300/40 bg-slate-950/80 px-3 py-1 text-[0.6875rem] font-bold text-indigo-100' }, '3D preview - build with the layer grid above'),
           glMode && glModel.rulers && h('svg', {
             'data-volume-rulers': 'true', 'aria-hidden': 'true', focusable: false,
@@ -6249,7 +6618,8 @@ window.StemLab = window.StemLab || {
               h('button', { type: 'button', 'aria-label': __alloT('stem.volume.zoom_in', 'Zoom in'), onClick: function() { upd({ scale: Math.min(2.5, scale + 0.15) }); }, className: 'w-7 h-7 rounded-full bg-white border border-emerald-600 text-emerald-700 font-bold text-sm hover:bg-emerald-100 flex items-center justify-center' }, '+'),
               h('button', { type: 'button', 'aria-label': __alloT('stem.volume.reset_3d_view_rotation_and_zoom', 'Reset 3D view rotation and zoom'), onClick: function() { upd({ rotation: { x: -25, y: -35 }, scale: 1.0 }); }, className: 'ml-1 px-2 py-1 rounded-md bg-white border border-emerald-600 text-emerald-700 font-bold text-[0.6875rem] hover:bg-emerald-100' }, '\u21BA'))
           ),
-          renderDimensionSliders()
+          renderDimensionSliders(),
+          packingVisible && renderPackingOrder()
         ),
 
         // Layer slider (slider mode) with the count-by-layers picture.
@@ -6280,7 +6650,7 @@ window.StemLab = window.StemLab || {
               })
             )
           ),
-          h('div', { className: 'grid grid-cols-2 sm:grid-cols-4 gap-2', role: 'radiogroup', 'aria-label': __alloT('stem.volume.shape_selector', 'Shape selector') },
+          h('div', { className: 'vol-solids grid grid-cols-2 sm:grid-cols-4 gap-2', role: 'radiogroup', 'aria-label': __alloT('stem.volume.shape_selector', 'Shape selector') },
             SHAPES_META.map(function(s) {
               var active = shape === s.id;
               return h('button', {
@@ -6454,7 +6824,7 @@ window.StemLab = window.StemLab || {
         isSlider && shape === 'prism' && showCompare && renderCompare(),
 
         // Stats
-        !isDisplacement && h('div', { className: 'grid grid-cols-2 gap-3' },
+        !isDisplacement && h('div', { className: 'vol-totals grid grid-cols-2 gap-3' },
           h('div', { className: 'bg-white rounded-xl p-3 border border-emerald-100 text-center flex flex-col items-center justify-center' },
             h('div', { className: 'text-xs font-bold text-emerald-700 uppercase mb-1' }, __alloT('stem.volume.volume', 'Volume')),
             h('div', { className: 'text-xl font-bold text-emerald-800' },
@@ -6606,7 +6976,9 @@ window.StemLab = window.StemLab || {
                 h('li', null, __alloT('stem.volume.try_halving_one_dimension_what_happens', 'Try halving one dimension — what happens to volume?')),
                 h('li', null, __alloT('stem.volume.when_are_predictions_hardest_when_easi', 'When are predictions hardest? When easiest?')))),
             h('label', { className: 'flex items-center gap-1 text-[0.6875rem] font-bold text-emerald-800 cursor-pointer' },
-              h('input', { type: 'checkbox', checked: !!iq.understood, onChange: function(e) { setIQ({ understood: e.target.checked }); }, className: 'w-3 h-3' }),
+              h('input', { type: 'checkbox', checked: !!iq.understood,
+                'aria-label': __alloT('stem.volume.i_understand_explain_in_own_words', 'I understand — explain in own words'),
+                onChange: function(e) { setIQ({ understood: e.target.checked }); }, className: 'w-4 h-4' }),
               __alloT('stem.volume.i_understand_explain_in_own_words', 'I understand — explain in own words')),
             iq.understood && h('textarea', { id: 'volume-predictor-explanation', 'aria-label': __alloT('stem.volume.a11y_explain_how_each_dimension_contributes_to_total', 'Explain how each dimension contributes to total volume'), value: effExpText, onChange: function(e) { _volProfileTracker.hadUserEdit = true; var val = e.target.value; var nextPred = _volSafeAssignPlain(iq, { explanation: val }); var patch = { _volPred: nextPred, _w43DraftProfile: activeProfileId }; if (!_volScreenCrisis(val, 'volume_predictor_explanation').flagged && !(_volScreenCrisis(effDispExpText, 'volume_displacement_explanation').flagged || _volScreenCrisis(effHypText, 'volume_predictor_hypothesis').flagged || _volScreenCrisis(effCoachText, 'volume_offline_coach').flagged)) { _volClearPersistedCrisis(activeProfileId); patch._w43CrisisState = null; } upd(patch); }, onBlur: function(e) { _volCheckInputOnBlur(e.target.value, 'volume_predictor_explanation'); }, placeholder: __alloT('stem.volume.explain_how_each_dimension_contributes', 'Explain how each dimension contributes to total volume.'),
               className: 'w-full text-[0.6875rem] border border-emerald-300 rounded p-1 font-mono leading-snug mt-1', rows: 3 }),

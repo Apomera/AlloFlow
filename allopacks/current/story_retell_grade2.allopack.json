@@ -69,7 +69,13 @@
         "url": "https://www.readingrockets.org/reading-101/reading-and-writing-basics",
         "use": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
       }
-    ]
+    ],
+    "workflowRevision": {
+      "coreResourceIds": [
+        "st-directions",
+        "stx-visual-2"
+      ]
+    }
   },
   "sourceTopic": "Story Structure and Retelling",
   "history": [
@@ -79,8 +85,14 @@
       "title": "Tell It Back",
       "timestamp": "2026-09-05T21:20:00.000Z",
       "data": {
-        "body": "**Due:** (your teacher will tell you)\n\nWhen someone asks what a book was about, it is easy to say \"it was good\" and get stuck. This week you learn a useful way to organize a retelling.\n\n1. Read **Retell a Story in Three Parts**.\n2. Learn the words in **Story Words**, then win the **Crossword** and the **Matching** game.\n3. Keep the **Retell It in Three Parts** chart where you can see it.\n4. Sort the cards in **Beginning, Middle, or End?**\n5. Use the **Retelling Frames** out loud with a partner before you write anything.\n6. Take **Story Check**.\n7. Lock it in with **Remember the Three Parts**.\n8. Peek at **Story Questions Kids Ask** if something is bugging you.\n9. Finish with **Design: A Retelling Card for a Reading Buddy** — make something a younger kid can really use.\n\nYour job this week: retell one book out loud to somebody at home, in order, without skipping the middle. 📚\n\nPicture panels: Meet the story; Trouble and attempts; An ending; Retell and check. Pictures support the lesson text and do not replace decoding or evidence from narration. Key lesson word-part examples have native editable labels; other schematic marks illustrate organization. Read sort statements in their supplied context. Educator review is pending.\n\nSort context: Sam receives a bike on a summer morning in his driveway. Its wheel wobbles; trying to straighten it himself does not work. He stops riding. His aunt helps repair it and checks that it is safe. He reaches the park, puts away the wrench and thanks her. Sort the cards within this sequence, not by assuming a bicycle or wrench always belongs in one story part.",
+        "body": "## Tell how a problem gets solved\n\nI can retell a story in order. First, a bird builds a nest. Next, the wind blows it down. Last, the bird rebuilds it in a sheltered spot.\n\n**Your turn**\n\nAda brings a puppy home. It chews her shoe. Ada gives it a rope toy, and the puppy chews that instead. Use the shoe picture, draw three scenes or tell the story in order.\n\n**Check your thinking**\n\nDid you include the problem in the middle? Show how Ada’s idea helped at the end.\n\nYou can use paper or share your idea in your own way. You can stop here.\n\n## More practice\n\n**Due:** (your teacher will tell you)\n\nWhen someone asks what a book was about, it is easy to say \"it was good\" and get stuck. This week you learn a useful way to organize a retelling.\n\n1. Read **Retell a Story in Three Parts**.\n2. Learn the words in **Story Words**. For extra practice, try **Crossword** with a helper or play **Matching**. On paper, sketch or explain one term in your own words.\n3. Keep the **Retell It in Three Parts** chart where you can see it.\n4. Sort the cards in **Beginning, Middle, or End?**\n5. Use the **Retelling Frames** to draw, sign, write or tell what happens.\n6. Take **Story Check**.\n7. Review with **Remember the Three Parts**.\n8. Peek at **Story Questions Kids Ask** if something is bugging you.\n9. Finish with **Design: A Retelling Card for a Reading Buddy** — make something a younger kid can really use.\n\nChoose a story in class or at home. Retell it in order. Use three pictures, words or a communication device.\n\nPicture panels: Meet the story; Trouble and attempts; An ending; Retell and check. Pictures support the lesson text and do not replace decoding or evidence from narration. Educator review is pending.\n\nSort context: Sam receives a bike on a summer morning in his driveway. Its wheel wobbles; trying to straighten it himself does not work. He stops riding. His aunt helps repair it and checks that it is safe. He reaches the park, puts away the wrench and thanks her. Sort the cards within this sequence, not by assuming a bicycle or wrench always belongs in one story part.",
         "objectives": [
+          {
+            "id": "st-goal-show-learning",
+            "kind": "manual",
+            "label": "I retold a beginning, a problem and a solution in order",
+            "resourceRef": "stx-visual-2"
+          },
           {
             "id": "st-goal-crossword",
             "label": "Win the Crossword",
@@ -90,20 +102,14 @@
           },
           {
             "id": "st-goal-matching",
-            "label": "Win the Matching game",
+            "label": "Try every pair in Matching",
             "kind": "game",
             "gameType": "matching",
             "resourceRef": "st-glossary"
           },
           {
-            "id": "st-goal-xp",
-            "label": "Earn 20 XP",
-            "kind": "xp",
-            "amount": 20
-          },
-          {
             "id": "st-goal-retell",
-            "label": "I retold a book out loud at home, in order",
+            "label": "I retold a story in order",
             "kind": "manual"
           }
         ],
@@ -952,67 +958,122 @@
         "questions": [
           {
             "type": "mcq",
-            "question": "In our three-part practice frame, which part introduces the character and setting?",
+            "question": "“Ada lives with her puppy in a blue house.” Where does this fit our story plan?",
             "options": [
-              "The middle, once the trouble starts",
-              "The end, after everything calms down",
-              "The beginning, before much happens",
-              "Any part; it does not really matter"
+              "The problem",
+              "The solution",
+              "The beginning",
+              "A change of plan"
             ],
-            "correctAnswer": "The beginning, before much happens",
+            "correctAnswer": "The beginning",
             "conceptLabel": "story parts",
-            "studyKey": "question-b5308e15c1"
+            "studyKey": "question-b5308e15c1",
+            "optionFeedback": [
+              "What trouble do you hear? This line tells us who and where.",
+              "Look for a problem that gets fixed. Do you hear one yet?",
+              "We meet Ada and the puppy and learn where they live.",
+              "A change needs a plan first. Have we heard a plan yet?"
+            ],
+            "transferPrompt": "Begin a story about a puppy in a park. Show who is there and where.",
+            "transferCriteria": [
+              "I introduced a character.",
+              "I gave the story a place."
+            ]
           },
           {
             "type": "mcq",
-            "question": "In a story, the problem is ______.",
+            "question": "What is the problem in a story?",
             "options": [
-              "the trouble that gets in the way",
-              "the place where the story happens",
-              "the person the story is about",
-              "the last thing that happens"
+              "What gets in the way",
+              "Where the story takes place",
+              "Who the story is about",
+              "How the trouble gets fixed"
             ],
-            "correctAnswer": "the trouble that gets in the way",
+            "correctAnswer": "What gets in the way",
             "conceptLabel": "problem and solution",
-            "studyKey": "question-60a4ef5415"
+            "studyKey": "question-60a4ef5415",
+            "optionFeedback": [
+              "A problem makes it harder for a character to get what they want.",
+              "The place is the setting. What makes things hard there?",
+              "A person can be a character. What trouble does that person face?",
+              "The fix is the solution. What trouble needed fixing?"
+            ],
+            "transferPrompt": "Ada wants to ride her bike. The tire is flat. Tell what Ada wants and what stops her.",
+            "transferCriteria": [
+              "I said what Ada wanted.",
+              "I named the trouble in her way."
+            ]
           },
           {
             "type": "mcq",
-            "question": "Ada gives the puppy a rope toy, and it stops chewing her shoes. That is the ______.",
+            "question": "Ada gives her puppy a toy. It stops chewing her shoes. Which story part is Ada’s action?",
             "options": [
-              "setting of the story",
-              "problem of the story",
-              "character of the story",
-              "solution of the story"
+              "The setting",
+              "The problem",
+              "The character",
+              "The solution"
             ],
-            "correctAnswer": "solution of the story",
+            "correctAnswer": "The solution",
             "conceptLabel": "problem and solution",
-            "studyKey": "question-435adbb6f8"
+            "studyKey": "question-435adbb6f8",
+            "optionFeedback": [
+              "A setting tells where or when. What did Ada do to help?",
+              "Chewing the shoes caused trouble. What changed that?",
+              "Ada and the puppy are characters. Think about the action Ada took.",
+              "The toy gives the puppy something else to chew, so the shoes are safe."
+            ],
+            "transferPrompt": "The puppy spills its water. What could Ada do next? Show how that action would help.",
+            "transferCriteria": [
+              "I chose an action Ada could take.",
+              "I explained how it would help with the spill."
+            ]
           },
           {
             "type": "mcq",
-            "question": "Why does the order matter when you retell?",
+            "question": "Why tell events in order?",
             "options": [
-              "It sounds nicer when you go fastest at the end",
-              "It helps listeners follow how one event leads to another",
-              "Teachers just like it to be done that way",
-              "It makes the story much shorter to tell"
+              "To finish as fast as possible",
+              "To show what led to what",
+              "To keep every sentence the same",
+              "To leave out all the names"
             ],
-            "correctAnswer": "It helps listeners follow how one event leads to another",
+            "correctAnswer": "To show what led to what",
             "conceptLabel": "retelling in order",
-            "studyKey": "question-471a110276"
+            "studyKey": "question-471a110276",
+            "optionFeedback": [
+              "Speed is how fast you talk. Can listeners tell what happened first?",
+              "Listeners can follow the cause and see what happened next.",
+              "Sentences can sound different. Think about how the events fit together.",
+              "Names tell us who was there. What helps us follow the action?"
+            ],
+            "transferPrompt": "Ada mops the floor. The puppy spills water. Put these events in order. Why that order?",
+            "transferCriteria": [
+              "I told what happened first and next.",
+              "I explained why Ada needed the mop."
+            ]
           },
           {
             "type": "mcq",
-            "question": "Where in a story can a clue word like \"but\" show that events are changing (even though it is not a strict rule)?",
+            "question": "“Ada wants to play, but it starts to rain.” Which word signals a change?",
             "options": [
-              "Right at the very first sentence you read",
-              "Right after the last sentence has ended",
-              "Right at a word like but, where things change",
-              "Right where the pictures stop appearing"
+              "wants",
+              "outside",
+              "but",
+              "play"
             ],
-            "correctAnswer": "Right at a word like but, where things change",
-            "conceptLabel": "story parts"
+            "correctAnswer": "but",
+            "conceptLabel": "story parts",
+            "optionFeedback": [
+              "Wants tells us the plan. Which word connects it to a surprise?",
+              "Outside tells where. Find the word before the new event.",
+              "But joins the plan to something that may change it.",
+              "Play tells what Ada hopes to do. What word comes just before the rain begins?"
+            ],
+            "transferPrompt": "Finish “The puppy ran to its bowl, but …” Add a surprise and tell what happens next.",
+            "transferCriteria": [
+              "I added something that changed the plan.",
+              "I made the next event fit that change."
+            ]
           },
           {
             "type": "shortAnswer",

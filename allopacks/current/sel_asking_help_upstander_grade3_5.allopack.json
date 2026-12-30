@@ -29,7 +29,13 @@
       }
     ],
     "imageStatus": "illustrated-draft-educator-review-pending",
-    "review_status": "AI content and structural checks; educator review pending"
+    "review_status": "AI content and structural checks; educator review pending",
+    "workflowRevision": {
+      "coreResourceIds": [
+        "shu-directions",
+        "shu-visual-advocacy"
+      ]
+    }
   },
   "sourceTopic": "Self-Advocacy, Specific Help-Seeking, Safe Upstander Moves, Boundaries, and Tattling vs. Reporting (Grades 3-5 SEL)",
   "history": [
@@ -38,29 +44,22 @@
       "type": "directions",
       "title": "Your Self-Advocacy & Upstander Mission",
       "timestamp": "2026-12-06T00:25:00.000Z",
-      "meta": "Grades 3-5 • SEL leadership guide • 4 auto-checking goals",
+      "meta": "Grades 3-5 • SEL leadership guide • picture task and longer practice",
       "data": {
-        "body": "Goal: Practice asking clearly for specific help when class work gets tough, and use four safe ways to stand up for belonging at school.\n\n1. Read **Speaking Up for Yourself and Standing Up for Others** (use *Read Aloud* if helpful).\n2. Study **Advocacy & Belonging Picture Glossary** and practice with the **Crossword** and **Word Scramble**.\n3. Explore **Asking for Specific Help & Bystander to Upstander** and **Four Safe Upstander Moves & Tattling vs. Reporting**, and toggle labels to review each move.\n4. Keep **Self-Advocacy & Upstander Reference Chart** handy.\n5. Complete **Sort It: Self-Advocacy, Upstander Action, or Safety Check?**\n6. Take **Check Your Upstander Judgment**.\n7. Practice calm, clear words with **Assertive Advocacy & Upstander Talk Starters**, **Remember Advocacy & Upstander Moves**, and **Real Questions About Speaking Up & Reporting**.\n8. Solve a real school scene in **Decide Challenge: What Would an Upstander Do?**\n\nYou may write, speak aloud, role-play, or storyboard your plan.",
+        "body": "## A clue that helps you keep going\n\n“I drew three groups. I’m stuck on how to count them. Can you give me a clue?” The listener knows just where to help.\n\n**Your turn**\n\nLook at the first picture. Imagine a student has read a story and needs help finding its main idea. Show where the student got stuck and ask for a hint.\n\n**Check your thinking**\n\nCould the listener tell what the student tried and where to help? Leave a step for the student to try.\n\nYou can use paper or share your idea in your own way. You can stop here.\n\n## More practice\n\nUse the made-up classroom scenes. A student can point, write, speak or use a communication device. A short request for help is always welcome.\n\n1. Read **Speaking Up for Yourself and Standing Up for Others** (use *Read Aloud* if helpful).\n2. Explore **Advocacy & Belonging Picture Glossary**. For extra practice, try **Crossword** or **Word Scramble** with a helper.\n3. Explore **Asking for Specific Help & Bystander to Upstander** and **Four Safe Upstander Moves & Tattling vs. Reporting**, and toggle labels to review each move.\n4. Keep **Self-Advocacy & Upstander Reference Chart** handy.\n5. Complete **Sort It: Self-Advocacy, Upstander Action, or Safety Check?**\n6. Take **Check Your Upstander Judgment**.\n7. Practice calm, clear words with **Assertive Advocacy & Upstander Talk Starters**, **Remember Advocacy & Upstander Moves**, and **Real Questions About Speaking Up & Reporting**.\n8. Use the two made-up scenes in **Decide Challenge: What Would an Upstander Do?**",
         "objectives": [
           {
-            "id": "shu-goal-crossword",
-            "label": "Win the glossary Crossword",
-            "kind": "game",
-            "gameType": "crossword",
-            "resourceRef": "shu-glossary"
-          },
-          {
-            "id": "shu-goal-scramble",
-            "label": "Win the glossary Word Scramble",
-            "kind": "game",
-            "gameType": "wordScramble",
-            "resourceRef": "shu-glossary"
+            "id": "shu-goal-show-learning",
+            "label": "I showed a stuck spot and asked for a hint",
+            "kind": "manual",
+            "resourceRef": "shu-visual-advocacy"
           },
           {
             "id": "shu-goal-sort",
             "label": "Complete the Upstander & Advocacy Concept Sort",
-            "kind": "visited",
-            "resourceRef": "shu-sort"
+            "kind": "game",
+            "resourceRef": "shu-sort",
+            "gameType": "conceptSort"
           },
           {
             "id": "shu-goal-quiz",
@@ -70,7 +69,7 @@
           },
           {
             "id": "shu-goal-challenge",
-            "label": "Create my safe Upstander & Help-Seeking action plan",
+            "label": "I made a help request and a plan to include someone",
             "kind": "manual",
             "resourceRef": "shu-challenge"
           }
@@ -932,101 +931,167 @@
         "questions": [
           {
             "type": "mcq",
-            "question": "Which request is the MOST helpful example of specific self-advocacy during independent math time?",
+            "question": "Noor finished step one. Which request tells a helper exactly where to give a clue?",
             "options": [
-              "\"This whole math page is way too hard, so do it for me!\"",
-              "\"I finished steps one and two, and got stuck here. Could I get a hint?\"",
-              "Closing the workbook quietly and staring at the desk until the bell rings",
-              "Copying a neighbor’s finished answers fast without asking how they work"
+              "Can you do this page for me?",
+              "Could I get a hint for step two?",
+              "Will you tell me all the answers?",
+              "Can we talk about the whole book later?"
             ],
-            "correctAnswer": "\"I finished steps one and two, and got stuck here. Could I get a hint?\"",
+            "correctAnswer": "Could I get a hint for step two?",
             "conceptLabel": "specific help-seeking",
-            "studyKey": "question-879a067fda"
+            "studyKey": "question-879a067fda",
+            "optionFeedback": [
+              "A finished page leaves little for Noor to try. Where does Noor need help getting started?",
+              "The helper knows the step and can offer a clue. Noor can still try the work.",
+              "Noor needs a way to start the next part. Which question asks for less than a solution?",
+              "The book has many parts. Which question points to the very next one?"
+            ],
+            "transferPrompt": "An artist has drawn a house and is stuck on the roof. Make a request for a clue. Show what the artist could try after getting it.",
+            "transferCriteria": [
+              "I pointed out the part that is tricky.",
+              "I left a next step for the artist."
+            ]
           },
           {
             "type": "mcq",
-            "question": "At lunch, you notice two students whispering and pointing at a new classmate sitting alone looking embarrassed. What makes you an UPSTANDER?",
+            "question": "Kids point and laugh at a new classmate at lunch. Which offer makes room for the classmate to choose?",
             "options": [
-              "Staring quietly from across the cafeteria hoping someone else helps",
-              "Laughing nervously so the whispering kids will think you agree",
-              "Walking over with your tray to sit beside the new classmate and chat warmly",
-              "Shouting insults across the room so the whole cafeteria gets upset"
+              "I already moved your tray over here.",
+              "Everyone, look who is sitting alone!",
+              "Would you like to sit with us?",
+              "You need to come to our table."
             ],
-            "correctAnswer": "Walking over with your tray to sit beside the new classmate and chat warmly",
+            "correctAnswer": "Would you like to sit with us?",
             "conceptLabel": "befriend and include upstander move",
-            "studyKey": "question-bfa7ea16ff"
+            "studyKey": "question-bfa7ea16ff",
+            "optionFeedback": [
+              "Moving someone’s things decides for them. How could the student offer a seat first?",
+              "Calling attention to the person may add to the discomfort. Which words offer a choice quietly?",
+              "The invitation makes space for an answer. The classmate may say yes, say no or use a gesture.",
+              "That tells the classmate what to do. Which offer leaves the decision open?"
+            ],
+            "transferPrompt": "A student watches a drawing game. Give an invitation that works even if the student wants to keep watching.",
+            "transferCriteria": [
+              "I offered a way to join.",
+              "I left room for the student to decline."
+            ]
           },
           {
             "type": "mcq",
-            "question": "Which situation calls for REPORTING to a trusted adult right away rather than handling it as a tiny annoyance?",
+            "question": "Which report gives an adult a clear example of repeated targeting at recess?",
             "options": [
-              "A student keeps cornering a younger child at recess and taking their snack every day",
-              "A table partner accidentally drops their eraser on the floor near your shoe",
-              "Two friends disagree once about whose turn it is to bounce the four-square ball",
-              "A classmate drew a goofy cartoon spaceship on their own scrap notebook page"
+              "They block Ari’s path every school day.",
+              "The ball bounced over the fence once.",
+              "We both asked for the first turn.",
+              "An eraser fell near my shoe today."
             ],
-            "correctAnswer": "A student keeps cornering a younger child at recess and taking their snack every day",
+            "correctAnswer": "They block Ari’s path every school day.",
             "conceptLabel": "tattling vs reporting safety check",
-            "studyKey": "question-a0ca42641d"
+            "studyKey": "question-a0ca42641d",
+            "optionFeedback": [
+              "The report names what happens, to whom and how often. The adult can follow up. A child can also ask for help the first time.",
+              "This describes one event involving a ball. Which report describes the same child being targeted several times?",
+              "Two players want a turn. Which words show a pattern aimed at one person?",
+              "A dropped eraser is one event. Look for a specific action that keeps happening to someone."
+            ],
+            "transferPrompt": "A story says the same players leave Pat out every day. Give a trusted adult a short report using just the facts in the story.",
+            "transferCriteria": [
+              "I said what happened and how often.",
+              "I asked the adult for help."
+            ]
           },
           {
             "type": "mcq",
-            "question": "Why is \"Distract and Redirect\" (like inviting a targeted classmate over to play basketball) such a useful upstander move?",
+            "question": "A student invites a classmate away from teasing to help choose a game. What does this redirect offer?",
             "options": [
-              "It ignores the hurt classmate so they have to handle teasing alone",
-              "It stops teasing safely and shifts the group to fair play without a fight",
-              "It means you never have to talk to a teacher about school safety again",
-              "It proves that yelling back loudly is the only way to stop teasing"
+              "A chance to decide who started it",
+              "A different activity they can join",
+              "A guarantee the teasing will stop",
+              "A reason to keep the teasing secret"
             ],
-            "correctAnswer": "It stops teasing safely and shifts the group to fair play without a fight",
+            "correctAnswer": "A different activity they can join",
             "conceptLabel": "distract and redirect strategy",
-            "studyKey": "question-d354d1c562"
+            "studyKey": "question-d354d1c562",
+            "optionFeedback": [
+              "The invitation is about what they can do next. Does it ask anyone to decide blame?",
+              "A new activity can make room for the classmate. The student can still get help from a trusted adult.",
+              "One invitation cannot promise what others will do later. What does it offer right now?",
+              "An invitation does not require secrecy. Which choice describes the game itself?"
+            ],
+            "transferPrompt": "Write an invitation that changes the activity and gives a classmate a real role if they want it.",
+            "transferCriteria": [
+              "I suggested a different activity.",
+              "I offered a role the classmate could choose."
+            ]
           },
           {
             "type": "mcq",
-            "question": "A classmate keeps grabbing your sketchbook to tease you, and you want to set a clear BOUNDARY. Which response works best?",
+            "question": "A classmate takes Kai’s sketchbook. Which sentence says what Kai wants now and next time?",
             "options": [
-              "Grab their backpack and hide it behind the lockers to get even fast",
-              "Say nothing at all and hope they stop taking your things next month",
-              "Say calmly and firmly: \"Please give my sketchbook back and ask first.\"",
-              "Rip up your own sketchbook so nobody else can look at your drawings"
+              "I need my sketchbook for art.",
+              "You do this every single time.",
+              "Please return it and ask next time.",
+              "That sketchbook has my name on it."
             ],
-            "correctAnswer": "Say calmly and firmly: \"Please give my sketchbook back and ask first.\"",
+            "correctAnswer": "Please return it and ask next time.",
             "conceptLabel": "setting calm boundaries",
-            "studyKey": "question-d7181dbf00"
+            "studyKey": "question-d7181dbf00",
+            "optionFeedback": [
+              "That explains why Kai needs it. Which response also names a rule for borrowing?",
+              "This says how often it happens. What two actions does Kai want?",
+              "Kai names the action needed now and a boundary for borrowing later. Kai can also ask an adult to help.",
+              "That identifies the owner. Which sentence asks for a change in the other person’s actions?"
+            ],
+            "transferPrompt": "A character’s markers are being used without asking. Give the character words or a sign for a boundary.",
+            "transferCriteria": [
+              "I said what I want to happen now.",
+              "I explained how to ask next time."
+            ]
           },
           {
             "type": "mcq",
-            "question": "What is the main difference between tattling and reporting?",
+            "question": "Which detail shows that a student is reporting a problem to get someone help?",
             "options": [
-              "Tattling happens indoors while reporting only happens outdoors at recess",
-              "Tattling is always spoken aloud while reporting is always written in a note",
-              "Reporting only counts when five or more witnesses saw what happened",
-              "Tattling tries to get someone in trouble; reporting gets safety help fast"
+              "They tell the story after lunch.",
+              "They put the message in writing.",
+              "They include the names of both teams.",
+              "They ask an adult to help someone."
             ],
-            "correctAnswer": "Tattling tries to get someone in trouble; reporting gets safety help fast",
+            "correctAnswer": "They ask an adult to help someone.",
             "conceptLabel": "defining tattling vs reporting",
-            "studyKey": "question-1b08eab179"
+            "studyKey": "question-1b08eab179",
+            "optionFeedback": [
+              "The time of day does not tell us the purpose. What does the student want the adult to do?",
+              "Writing and speaking are both ways to ask. Look at the purpose of the message.",
+              "Names may describe who was there. Which detail says what support is needed?",
+              "The goal is to get support for someone. A student can ask for help even if they are unsure what to call the problem."
+            ],
+            "transferPrompt": "A character sees a classmate being pushed out of a game. What could the character tell an adult? What help could they ask for?",
+            "transferCriteria": [
+              "I described what the character noticed.",
+              "I asked for help with the situation."
+            ]
           },
           {
             "type": "shortAnswer",
-            "question": "Turn \"I do not get this math page at all!\" into a clear, specific help request.",
-            "expectedAnswer": "Accept any polite request that names what the student tried first, points to the exact stuck step, and asks for a clue (for example: 'I solved the first part, and I am stuck on step two—could you show me a clue?').",
+            "question": "Turn “I do not get this math page!” into a request for a specific clue.",
+            "expectedAnswer": "Accept a spoken, signed, drawn or written request identifying a tricky step and asking for a hint. A learner can point to the step.",
             "conceptLabel": "specific help-seeking"
           },
           {
             "type": "shortAnswer",
-            "question": "Explain how the Safety Check helps you decide whether a recess issue is tattling or reporting.",
-            "expectedAnswer": "Ask if you are trying to get someone in trouble over a small harmless annoyance (tattling) or trying to get someone help when safety, injury, or repeated bullying is involved (reporting).",
+            "question": "A character sees the same child being pushed out of a game every day. What can the character tell a trusted adult?",
+            "expectedAnswer": "Accept a report that names what happened and asks for help. A learner need not wait for a pattern, prove harm or approach the other children first.",
             "conceptLabel": "tattling vs reporting safety check"
           }
         ],
         "reflections": [
           {
-            "text": "Think of a time you felt nervous to raise your hand in class. What specific sentence could make asking for help feel easier next time?"
+            "text": "How could a character ask a teacher for a clue without speaking in front of the class?"
           },
           {
-            "text": "Of the four upstander moves (Befriend, Redirect, Speak Up Calmly, Get an Adult), which TWO feel most natural and safe for you to use, and why?"
+            "text": "Give a character two ways to include a classmate. How could the character get an adult’s help?"
           }
         ]
       }

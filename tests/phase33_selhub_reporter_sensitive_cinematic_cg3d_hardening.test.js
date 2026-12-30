@@ -115,7 +115,7 @@ describe('Phase 33: ConceptGraph 3D hardening', () => {
     expect(src).toContain('removeEventListener(\'selectstart\'');
     expect(src).toContain('planeTex.dispose');
     expect(src).toContain('m.covered ? (m.coverText || \'?\') : n.label');
-    expect(src).toContain('window.__alloLoadOptionalScript(\'three-core\')');
+    expect(src).toContain("window.__alloLoadOptionalScript('three-core', undefined, function () { return !!window.THREE; })");
     expect(src).toContain('window.__alloConfigureTrustedScript(s, url)');
 
     const sandbox = { window: { AlloModules: {} }, console };

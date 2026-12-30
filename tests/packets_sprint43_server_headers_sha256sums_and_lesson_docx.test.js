@@ -58,7 +58,7 @@ describe('Sprint 43: Server header microphone parity, SHA256SUMS.txt district ch
     const apacheB = DistrictSetup.formatServerHeadersConfig('apache', modeB);
     const apacheA = DistrictSetup.formatServerHeadersConfig('apache', modeA);
     for (const config of [apacheA, apacheB]) {
-      expect(config.content).toContain('^(packets-make|packets-read-along|packets-pathway|packets-literacy-cbm|packets-story-trail|pae-study)(\\.html)?$');
+      expect(config.content).toContain('^(packets-make|packets-read-along|packets-pathway|packets-literacy-cbm|packets-story-trail|pae-library)(\\.html)?$');
       expect(config.content).not.toMatch(/voice|allopedia-k3/);
     }
 

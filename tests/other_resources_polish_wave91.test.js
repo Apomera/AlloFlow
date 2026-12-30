@@ -198,7 +198,10 @@ describe('Other Resources Polish — Wave 91 (ExportHandlers, AnalysisView, Visu
   it('view_analysis_module.js: mirror parity, typed buttons, live mount WCAG CSS, keyboard guard, and 0 axe violations', async () => {
     assertFourWayParity('view_analysis_module.js');
     const ast = auditModuleAst('view_analysis_module.js');
-    expect(ast.reactBtnTotal).toBe(45); // Includes comparison modes and retry in the reading preview.
+    expect(ast.reactBtnTotal).toBe(48); // Includes source change review and recovery controls.
+    for (const marker of ['data-analysis-edit-keep', 'data-analysis-edit-save', 'data-analysis-source-undo-button']) {
+      expect(ast.src).toContain(marker);
+    }
     expect(ast.reactBtnUntyped).toBe(0);
     expect(ast.reactBtnDupType).toBe(0);
 

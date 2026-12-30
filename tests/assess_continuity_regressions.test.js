@@ -33,7 +33,8 @@ beforeAll(() => {
 });
 afterEach(async () => {
   if (root) await act(async () => root.unmount());
-  host?.remove(); root = host = null; localStorage.clear(); vi.restoreAllMocks(); vi.useRealTimers();
+  host?.remove(); root = host = null; localStorage.clear(); sessionStorage.clear();
+  vi.unstubAllGlobals(); vi.restoreAllMocks(); vi.useRealTimers();
 });
 async function render(p) {
   if (!root) { host = document.createElement('div'); document.body.append(host); root = createRoot(host); }
@@ -53,15 +54,116 @@ async function submit() {
 }
 
 describe('Assess answer and attempt continuity', () => {
+  it('keeps the tab draft separate from a completed quiz and navigates without grading', async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal('__alloStudentView', true);
+    const p = props({ onRecordQuizResponses: vi.fn(), onSubmitLiveAnswer: vi.fn() });
+    p.generatedContent.data.deliverySettings = { pacing: 'all-at-once', feedbackTiming: 'teacher-release', allowRetakes: false };
+    p.generatedContent.data.questions = Array.from({ length: 7 }, (_, n) => ({
+      ...questions()[1], question: 'Plant ' + (n + 1), explanation: 'Teacher-only explanation',
+    }));
+    await render(p);
+    const next = () => host.querySelector('[data-assessment-question-shortcuts] [data-assessment-next-unanswered]');
+    const answer = index => click(host.querySelector('#assessment-question-' + index + ' [data-assessment-choice="0"]'));
+    const count = () => host.querySelector('[data-assessment-answered-count]').textContent;
+    const status = () => host.querySelector('[data-assessment-draft-status] [role="status"]').textContent;
+    expect(count()).toBe('0 / 7');
+    expect(next().getAttribute('aria-label')).toBe('Next unanswered · Question 1');
+    await answer(0);
+    expect(count()).toBe('1 / 7');
+    expect(next().getAttribute('aria-label')).toBe('Next unanswered · Question 2');
+    const other = document.createElement('div');
+    other.id = 'assessment-question-1';
+    document.body.prepend(other);
+    try {
+      await click(next());
+      await act(async () => vi.advanceTimersByTime(450));
+      expect(document.activeElement).toBe(host.querySelector('[id="assessment-question-1"]'));
+      expect(other.hasAttribute('tabindex')).toBe(false);
+    } finally { other.remove(); }
+    expect(status()).toContain('Quiz draft · Saved in this tab');
+    expect(status()).not.toMatch(/received|submitted|saved locally/i);
+    expect(Object.keys(localStorage).some(k => k.startsWith('alloflow_assess_'))).toBe(false);
+    await act(async () => root.unmount()); host.remove(); root = null;
+    await render(p);
+    expect(count()).toBe('1 / 7');
+    expect(host.querySelector('#assessment-question-0 [data-assessment-choice="0"]').getAttribute('aria-pressed')).toBe('true');
+    await click(button('Review & submit'));
+    const dialog = host.querySelector('[role="dialog"]');
+    expect(dialog).not.toBeNull();
+    await act(async () => dialog.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })));
+    expect(host.querySelector('[role="dialog"]')).toBeNull();
+    for (let i = 1; i < 7; i++) await answer(i);
+    expect(count()).toBe('7 / 7');
+    expect(host.querySelector('[data-assessment-next-unanswered]')).toBeNull();
+    expect(host.querySelector('[data-assessment-submitted]')).toBeNull();
+    expect(host.textContent).not.toContain('Teacher-only explanation');
+    expect(p.onSubmitLiveAnswer).not.toHaveBeenCalled();
+    expect(p.onResourceComplete).not.toHaveBeenCalled();
+    await submit();
+    expect(host.querySelector('[data-assessment-draft-status]')).toBeNull();
+    expect(host.querySelector('[data-assessment-delivery-status]').textContent).toBe('Saved in this tab');
+    expect(host.textContent).not.toContain('Teacher-only explanation');
+    expect(p.onResourceComplete).toHaveBeenCalledTimes(1);
+    expect(p.onSubmitLiveAnswer).not.toHaveBeenCalled();
+    const receipts = () => Object.keys(sessionStorage).filter(k => k.startsWith('alloflow_assess_attempt_v1:'));
+    expect(receipts()).toHaveLength(1);
+    const receipt = sessionStorage.getItem(receipts()[0]);
+    await act(async () => root.unmount()); host.remove(); root = null;
+    await render(p);
+    expect(host.querySelector('[data-assessment-retake-locked]')).not.toBeNull();
+    expect(host.querySelector('[data-assessment-start-another],[data-assessment-submit-footer],[data-assessment-next-unanswered]')).toBeNull();
+    expect(host.textContent).not.toContain('Teacher-only explanation');
+    expect(receipts()).toHaveLength(1);
+    expect(sessionStorage.getItem(receipts()[0])).toBe(receipt);
+    expect(p.onResourceComplete).toHaveBeenCalledTimes(1);
+    expect(p.onSubmitLiveAnswer).not.toHaveBeenCalled();
+  });
+
+  it('wraps to the first skipped question without changing pacing, timing or flags', async () => {
+    vi.useFakeTimers();
+    const p = props();
+    p.generatedContent.data.deliverySettings.timeLimitMinutes = 10;
+    await render(p);
+    const next = () => host.querySelector('[data-assessment-next-unanswered]');
+    const flag = () => [...host.querySelectorAll('[id^="assessment-question-"] button')].find(el => /Flag(ged)? for review/.test(el.textContent));
+    const remaining = () => host.querySelector('[aria-label="Assessment timer"] [role="timer"]').textContent;
+    expect(remaining()).toBe('10:00');
+    await click(flag());
+    expect(next().getAttribute('data-assessment-next-unanswered')).toBe('1');
+    await click(next());
+    await act(async () => vi.advanceTimersByTime(1000));
+    expect(host.querySelector('#assessment-question-1')).not.toBeNull();
+    expect(flag().getAttribute('aria-pressed')).toBe('false');
+    expect(remaining()).toBe('9:59');
+    expect(next().getAttribute('data-assessment-next-unanswered')).toBe('0');
+    await click(next());
+    await act(async () => vi.advanceTimersByTime(1000));
+    expect(host.querySelector('#assessment-question-0')).not.toBeNull();
+    expect(flag().getAttribute('aria-pressed')).toBe('true');
+    expect(host.querySelector('[data-assessment-answered-count]').textContent).toBe('0 / 2');
+    expect(remaining()).toBe('9:58');
+    expect(p.onResourceComplete).not.toHaveBeenCalled();
+  });
+
+  it('respects a hidden progress setting without removing the review dialog', async () => {
+    const p = props();
+    p.generatedContent.data.deliverySettings = { pacing: 'all-at-once', showProgress: false, feedbackTiming: 'teacher-graded' };
+    await render(p);
+    expect(host.querySelector('[data-assessment-next-unanswered]')).toBeNull();
+    expect(host.querySelector('[data-assessment-answered-count]')).toBeNull();
+    await click(button('Review & submit'));
+    expect(host.querySelector('[role="dialog"]')).not.toBeNull();
+  });
   it('keeps the latest answer during navigation before the autosave delay', async () => {
     vi.useFakeTimers(); await render(props());
     await fill(host.querySelector('textarea'), 'My latest response');
-    await click(button('Next')); await click(button('Previous'));
+    await click(button('Next question')); await click(button('Previous question'));
     expect(host.querySelector('textarea').value).toBe('My latest response');
     const saved = [...Array(localStorage.length)].map((_, i) => localStorage.getItem(localStorage.key(i)));
     expect(saved.join('')).toContain('My latest response');
     await fill(host.querySelector('textarea'), 'An updated response');
-    await click(button('Next')); await click(button('Previous'));
+    await click(button('Next question')); await click(button('Previous question'));
     expect(host.querySelector('textarea').value).toBe('An updated response');
     await submit();
     expect(host.querySelector('[data-assessment-attempt-feedback]').textContent).toContain('An updated response');

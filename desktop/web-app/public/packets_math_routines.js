@@ -6,8 +6,39 @@
   var drawings = Object.create(null);
   var categories = [
     'Number sense', 'Addition and subtraction', 'Division',
-    'Fraction operations', 'Decimals and percentages', 'Multi-step word problems'
+    'Fraction operations', 'Decimals and percentages', 'Multi-step word problems',
+    'Algebra & data (6–12)'
   ];
+
+  // Contextual Live CRA Teach Studio lookup for every Visual Math Lesson (K–12).
+  var STUDIO_BY_ROUTINE = {
+    'five-frame': { href: 'packets-math-teach.html', label: 'Open Math Facts Studio' },
+    'ten-frame': { href: 'packets-math-teach.html', label: 'Open Math Facts Studio' },
+    'count-on': { href: 'packets-number-line-teach.html', label: 'Open Number Line Studio' },
+    'doubles': { href: 'packets-math-teach.html', label: 'Open Math Facts Studio' },
+    'near-doubles': { href: 'packets-math-teach.html', label: 'Open Math Facts Studio' },
+    'make-ten': { href: 'packets-number-line-teach.html', label: 'Open Number Line Studio' },
+    'bridge-ten': { href: 'packets-number-line-teach.html', label: 'Open Number Line Studio' },
+    'equal-sharing': { href: 'packets-area-model-teach.html', label: 'Open Area Model Studio' },
+    'equal-groups': { href: 'packets-area-model-teach.html', label: 'Open Area Model Studio' },
+    'full-groups': { href: 'packets-area-model-teach.html', label: 'Open Area Model Studio' },
+    'enough-space': { href: 'packets-area-model-teach.html', label: 'Open Area Model Studio' },
+    'equivalent-fractions': { href: 'packets-fraction-teach.html', label: 'Open Fraction Comparison Studio' },
+    'like-denominators': { href: 'packets-fraction-teach.html', label: 'Open Fraction Comparison Studio' },
+    'unlike-denominators': { href: 'packets-fraction-teach.html', label: 'Open Fraction Comparison Studio' },
+    'decimal-to-percent': { href: 'packets-ratio-teach.html', label: 'Open Ratios & DNL Studio' },
+    'percent-to-decimal': { href: 'packets-ratio-teach.html', label: 'Open Ratios & DNL Studio' },
+    'fraction-to-percent': { href: 'packets-ratio-teach.html', label: 'Open Ratios & DNL Studio' },
+    'combine-and-share': { href: 'packets-word-problem-teach.html', label: 'Open Word-Problem Studio' },
+    'groups-then-change': { href: 'packets-word-problem-teach.html', label: 'Open Word-Problem Studio' },
+    'missing-start': { href: 'packets-word-problem-teach.html', label: 'Open Word-Problem Studio' },
+    'linear-systems-intersect': { href: 'packets-coord-teach.html', label: 'Open Coordinate Plane Studio' },
+    'quadratic-area-factor': { href: 'packets-area-model-teach.html', label: 'Open Area Model Studio' },
+    'data-center-outlier': { href: 'packets-data-teach.html', label: 'Open Data & Statistics Studio' }
+  };
+  function studioForRoutine(id) {
+    return STUDIO_BY_ROUTINE[id] || { href: 'packets-math-studio.html', label: 'Open Live CRA Teach Studio' };
+  }
 
   // Keep the cold review separate from the demonstration. The third problem
   // changes the context. The same builders check the math and draw every form.
@@ -65,6 +96,21 @@
       [[5, -3], 16, 'We got 5 new books and lent out 3. Now we have 16. How many books did we have to start?', 'books'],
       [[-6, 4], 15, 'After giving away 6 marbles and winning 4 more, I have 15. How many marbles did I have at first?', 'marbles'],
       [[12, -8], 31, 'A museum let in 12 visitors, then 8 left. Now 31 are inside. How many visitors were there before the changes?', 'visitors']
+    ],
+    'linear-systems-intersect': [
+      [2, 1, 1, 5],
+      [3, -1, 1, 5],
+      [2, 2, 1, 6, 'Plan A charges $2 per ride plus $2 entry. Plan B charges $1 per ride plus $6 entry. At how many rides do both plans cost the same?', 'rides']
+    ],
+    'quadratic-area-factor': [
+      [2, 5, 'const'],
+      [3, 4, 'mid'],
+      [4, 6, 'const', 'A rectangular garden has side lengths (x + 4) and (x + 6) meters. What is the constant corner area when expanded?', 'sq meters']
+    ],
+    'data-center-outlier': [
+      [[9, 3, 11, 5, 7], 'median'],
+      [[14, 4, 10, 6, 8], 'median'],
+      [[12, 6, 4, 10, 8], 'median', 'Five daily step scores are 12, 6, 4, 10, 8 (in thousands). What is the median score?', 'thousand steps']
     ]
   };
 
@@ -124,6 +170,21 @@
       [[6, -4], 17, 'Some birds were at a pond. Then 6 arrived and 4 flew away. Now there are 17 birds. How many were there at first?', 'birds'],
       [[-5, 8], 21, 'We used 5 pencils and found 8 more. We now have 21. How many pencils did we have to start?', 'pencils'],
       [[-9, 3], 23, 'A train stopped. At the stop 9 riders got off and 3 got on. Now it has 23 riders. How many were on it before the stop?', 'riders']
+    ],
+    'linear-systems-intersect': [
+      [2, 0, 1, 3],
+      [4, 1, 2, 5],
+      [4, 0, 2, 6, 'Runner A walks 4 m/s from 0 m. Runner B walks 2 m/s from 6 m. After how many seconds do they meet?', 'seconds']
+    ],
+    'quadratic-area-factor': [
+      [1, 6, 'mid'],
+      [2, 7, 'const'],
+      [3, 8, 'mid', 'A patio has dimensions (x + 3) by (x + 8). What is the middle x-coefficient in x² + bx + c?', '']
+    ],
+    'data-center-outlier': [
+      [[10, 2, 8, 6, 4], 'median'],
+      [[6, 8, 10, 12], 'mean'],
+      [[15, 5, 11, 9, 7], 'median', 'Five quiz scores are 15, 5, 11, 9, 7. What is the median quiz score?', 'points']
     ]
   };
 
@@ -149,7 +210,10 @@
     'fraction-to-percent': ['How many groups of 25 make 100?', 4, 'Count equal jumps of 25. You land on 25, 50, 75 and 100 in four jumps.'],
     'combine-and-share': ['There are 8 red and 7 blue tiles. How many tiles are there before sharing?', 15, 'Join the two parts. Eight plus seven gives a total of fifteen to share.'],
     'groups-then-change': ['You have 3 bags of 5 apples. How many apples are there before anyone eats one?', 15, 'Count five for each bag. Five, ten, fifteen is the starting total.'],
-    'missing-start': ['I gained 4 points and ended with 10. How many points did I start with?', 6, 'Undo the gain. Ten minus four is six. Check forward by adding four back.']
+    'missing-start': ['I gained 4 points and ended with 10. How many points did I start with?', 6, 'Undo the gain. Ten minus four is six. Check forward by adding four back.'],
+    'linear-systems-intersect': ['If y = 2x + 1, what is y when x = 3?', 7, 'Substitute x = 3 into 2x + 1: 2(3) + 1 = 7.'],
+    'quadratic-area-factor': ['What is 3 × 5 and what is 3 + 5?', 8, 'The sum is 3 + 5 = 8 and the product is 3 × 5 = 15. Factoring links both!'],
+    'data-center-outlier': ['Put 9, 3, 7 in order from least to greatest. Which number is in the middle?', 7, 'Sorted order is 3, 7, 9. The middle value is 7.']
   };
 
   // Ask for a reason after the shared example. The learner may point or draw.
@@ -174,7 +238,10 @@
     'fraction-to-percent': ['Why is a hundred grid useful for changing a fraction to a percent?', 'I can divide the grid into equal groups and shade the fraction. The shaded count out of a hundred is the percent.'],
     'combine-and-share': ['Why combine the two amounts before sharing?', 'Every share comes from the whole collection. Adding both parts gives the total to divide equally.'],
     'groups-then-change': ['What does the first calculation tell you in the story?', 'Each group starts with the same number. Multiplying gives the total before anything is taken away.'],
-    'missing-start': ['How can you check a starting amount you found by working backward?', 'I start with my answer and make both changes in the order in the story. I should reach the given ending amount.']
+    'missing-start': ['How can you check a starting amount you found by working backward?', 'I start with my answer and make both changes in the order in the story. I should reach the given ending amount.'],
+    'linear-systems-intersect': ['Why does the intersection point satisfy both equations?', 'At the crossing point both lines share the exact same x and y coordinates, so plugging x into either equation gives the same y.'],
+    'quadratic-area-factor': ['Why do the two diagonal x-boxes add to make the middle term bx?', 'Both boxes contain x-terms (ax and bx), so combining like terms gives (a + b)x while the corner gives a × b.'],
+    'data-center-outlier': ['Why must you sort data before finding the median, and why does median resist outliers?', 'Sorting orders values from least to greatest so the middle position is true. An extreme high outlier pulls the mean up, while the middle rank barely moves.']
   };
 
   // A separate example for discussing someone else's reasoning. The first
@@ -284,7 +351,22 @@
       'I undo the loss by adding two to fifteen. That gives seventeen.', 'I add eight to seventeen. The player started with twenty-five.',
       'B', 'Which operation undoes a gain? Check your start by playing the changes forward.',
       'The first change added eight, so undo it by subtracting eight from seventeen. Starting at nine gives fifteen at the end.',
-      'What would happen if you started at twenty-five and played the changes forward?')
+      'What would happen if you started at twenty-five and played the changes forward?'),
+    'linear-systems-intersect': caseStudy([3, 1, 1, 9],
+      'I set 3x + 1 equal to x + 9 to find where the two lines share the same y.', 'I add x to both sides and get 4x + 1 = 9.',
+      'B', 'How do you move +x off the right side to keep both sides balanced?',
+      'Subtract x from both sides: 3x − x = 2x, so 2x + 1 = 9, 2x = 8, and x = 4.',
+      'How can you check x = 4 in both y = 3x + 1 and y = x + 9?'),
+    'quadratic-area-factor': caseStudy([3, 7, 'const'],
+      'I fill the top-left box with x² and the two middle boxes with 3x and 7x.', 'I add 3 + 7 to put 10 in the bottom-right constant corner.',
+      'B', 'Each box inside an area model is found by multiplying its row edge by its column edge.',
+      'The constant corner is 3 × 7 = 21, not 3 + 7. Adding gives the middle term 10x, multiplying gives 21.',
+      'Which two boxes add to 10x and which box multiplies to 21?'),
+    'data-center-outlier': caseStudy([[18, 4, 14, 6, 8], 'median'],
+      'I look at the list 18, 4, 14, 6, 8 and pick the middle position right away.', 'So the median must be 14.',
+      'A', 'Are the values ordered from least to greatest yet?',
+      'You must sort first: 4, 6, 8, 14, 18. The true middle value is 8, not 14.',
+      'Why does picking the middle of an unsorted list give the wrong median?')
   };
 
   var reasonReplies = {
@@ -307,7 +389,10 @@
     'fraction-to-percent': 'Each twentieth is five squares, so I would shade five more.',
     'combine-and-share': 'Three shares of eight give 3 × 8 = 24 beads. That matches 18 + 6.',
     'groups-then-change': 'I draw three rows of seven dots and count 7, 14, 21. Then I cross out six dots.',
-    'missing-start': 'I would get 25 + 8 − 2 = 31. The story ends at 15, so 25 cannot be the start.'
+    'missing-start': 'I would get 25 + 8 − 2 = 31. The story ends at 15, so 25 cannot be the start.',
+    'linear-systems-intersect': 'At x = 4, the first rule gives 3(4) + 1 = 13 and the second gives 4 + 9 = 13. Both lines pass through (4, 13).',
+    'quadratic-area-factor': 'The two x terms add to 3x + 7x = 10x. The constant term is 3 × 7 = 21.',
+    'data-center-outlier': 'Because any value could be typed in the middle spot; only sorted order puts half the values below and half above the median.'
   };
 
   // Keep these four tasks together and out of the cold review. A models one
@@ -485,7 +570,37 @@
       'Work backward from 19. Imagine putting back the blocks taken out in each story.',
       'More blocks came out in B. Undo that last change before undoing the 6 that went in.',
       'Why must B start with two more blocks even though the endings match?',
-      'I undo the loss first. I get 22 in A and 24 in B. Removing the 6 added to each leaves starting amounts of 16 and 18.')
+      'I undo the loss first. I get 22 in A and 24 in B. Removing the 6 added to each leaves starting amounts of 16 and 18.'),
+    'linear-systems-intersect': pair([
+      [2, 2, 1, 4],
+      [2, 2, 1, 6],
+      [3, 1, 1, 5],
+      [2, 2, 1, 5, 'Two streaming plans cost y = 2x + 2 and y = x + 5. At how many months x do they cost the same?', 'months']
+    ], 'Line 2 starts higher in B (y = x + 6 vs y = x + 4). How does the meeting x-value change?', 'It moves right (larger x)', 'It moves left (smaller x)',
+      'Compare how many steps x it takes for the steeper line (slope 2) to catch up to the higher head start.',
+      'The steeper line needs more steps to close a bigger starting gap, so x grows from 2 to 4.',
+      'Why did raising the y-intercept by 2 move the intersection x by 2?',
+      'Line 1 gains 1 unit per step on Line 2 (slope difference 2 − 1 = 1), so catching up 2 extra units takes 2 more steps.'),
+    'quadratic-area-factor': pair([
+      [2, 3, 'mid'],
+      [3, 4, 'const'],
+      [4, 5, 'const'],
+      [4, 5, 'mid', 'Find the middle x-coefficient b when expanding (x + 4)(x + 5) = x² + bx + 20.', '']
+    ], 'Changing (x + 2)(x + 3) to (x + 3)(x + 4) increases each edge by 1. How does the constant corner change?', 'Grows from 6 to 12', 'Stays at 6',
+      'Multiply row edge × column edge in both constant corners: 2 × 3 = 6 versus 3 × 4 = 12.',
+      'Increasing each edge by 1 multiplies 3 × 4 = 12 instead of 2 × 3 = 6.',
+      'How did the constant corner change compared to the middle term?',
+      'The middle term grew from 5x to 7x (+2x), while the corner grew from 2 × 3 = 6 to 3 × 4 = 12 (+6).'),
+    'data-center-outlier': pair([
+      [[4, 6, 8, 10, 12], 'mean'],
+      [[4, 6, 8, 10, 32], 'mean'],
+      [[13, 3, 9, 5, 7], 'median'],
+      [[10, 2, 8, 4, 6], 'median', 'Five travel times are 10, 2, 8, 4, 6 minutes. What is the median time?', 'minutes']
+    ], 'The highest value jumps from 12 to 32 in B. Which measure shifts much more?', 'The Mean', 'The Median',
+      'Compute the middle position (8) versus the average when 20 extra points are shared across 5 values.',
+      'The mean jumps by 20 ÷ 5 = 4 (from 8 to 12), while the median stays right at 8.',
+      'Why is median preferred when a dataset has an extreme outlier?',
+      'The mean shares the outlier across every value, pulling it up; the median only depends on the middle rank.')
   };
 
   // Observable starting points for teachers, never labels in a learner file.
@@ -509,7 +624,10 @@
     'fraction-to-percent': 'The learner uses the numerator as a percent without comparing it to one hundred.',
     'combine-and-share': 'The learner shares one amount and leaves out the other part of the total.',
     'groups-then-change': 'The learner adds the number of groups to the group size or stops at the starting total.',
-    'missing-start': 'The learner begins at the ending amount and repeats the changes in the same direction.'
+    'missing-start': 'The learner begins at the ending amount and repeats the changes in the same direction.',
+    'linear-systems-intersect': 'The learner solves only one line or adds instead of subtracting variable terms when setting equations equal.',
+    'quadratic-area-factor': 'The learner writes (x + a)(x + b) = x² + ab, dropping the middle linear terms ax + bx.',
+    'data-center-outlier': 'The learner picks the middle of an unsorted list or confuses mean and median under outliers.'
   };
 
   // Three separate checks. Within each set of three the last task asks
@@ -682,6 +800,21 @@
       [[11, -4], 28, 'We added 11 beads and removed 4. There are 28 beads now. How many were there at first?', 'beads'],
       [[-5, 9], 20, '5 birds flew away and 9 landed. There are 20 birds now. How many were there before any flew away?', 'birds'],
       [[9, -7], 24, 'A library got 9 new books and lent out 7. Now it has 24 books on the shelf. How many were on the shelf at first?', 'books']
+    ],
+    'linear-systems-intersect': [
+      [2, 1, 1, 2], [3, 0, 1, 2], [2, 3, 1, 6, 'Bike shop A charges $2/hr + $3. Shop B charges $1/hr + $6. At how many hours do they cost the same?', 'hours'],
+      [3, 1, 1, 7], [2, 0, 1, 5], [4, 1, 2, 7, 'Tank A fills at 4 L/min from 1 L. Tank B fills at 2 L/min from 7 L. After how many minutes are they equal?', 'minutes'],
+      [3, 2, 1, 6], [2, -1, 1, 3], [5, 0, 3, 8, 'Car A travels 5 km/min from 0. Car B travels 3 km/min from 8 km ahead. After how many minutes do they meet?', 'minutes']
+    ],
+    'quadratic-area-factor': [
+      [1, 3, 'const'], [2, 5, 'mid'], [3, 4, 'const', 'A square frame expands to (x + 3) by (x + 4). What is the constant corner area?', ''],
+      [2, 6, 'mid'], [3, 6, 'const'], [4, 7, 'mid', 'Expand (x + 4)(x + 7). What is the coefficient of x in the middle term?', ''],
+      [1, 5, 'const'], [5, 6, 'mid'], [2, 8, 'const', 'Expand (x + 2)(x + 8). What is the constant term c?', '']
+    ],
+    'data-center-outlier': [
+      [[8, 2, 10, 4, 6], 'median'], [[3, 5, 7, 9], 'mean'], [[14, 6, 12, 8, 10], 'median', 'Five heights are 14, 6, 12, 8, 10 cm. What is the median?', 'cm'],
+      [[7, 3, 11, 5, 9], 'median'], [[2, 4, 6, 8], 'mean'], [[15, 5, 25, 10, 20], 'median', 'Five test times are 15, 5, 25, 10, 20 min. What is the median?', 'min'],
+      [[9, 1, 7, 3, 5], 'median'], [[5, 7, 9, 11], 'mean'], [[18, 6, 12, 8, 10], 'median', 'Five lap counts are 18, 6, 12, 8, 10. What is the median?', 'laps']
     ]
   };
 
@@ -799,10 +932,49 @@
         [[4, -3], 13, 'I added 4 blocks and removed 3. There are now 13 blocks. How many did I start with?', 'blocks'],
         [[7, -2], 19, 'We found 7 shells and gave away 2. Now we have 19 shells. How many did we start with?', 'shells'],
         [[-7, 4], 15, 'You used 7 beads and then bought 4. Now you have 15 beads. How many did you have at first?', 'beads']
+      ]),
+    'linear-systems-intersect': sequence('Set both y expressions equal', 'Collect x-terms on one side', 'Solve for x and check y',
+      'How do you verify your intersection point?', 'Plug x into both equations; both produce the same y value.', [
+        [2, 3, 1, 7],
+        [3, 0, 1, 6],
+        [2, 3, 1, 7, 'Club A costs $2 per week + $3. Club B costs $1 per week + $7. At how many weeks do they cost the same?', 'weeks']
+      ]),
+    'quadratic-area-factor': sequence('Label the four edge pieces', 'Fill all four inner boxes', 'Combine like x-terms',
+      'Why are there four boxes inside (x + a)(x + b)?', 'Each term of the first binomial multiplies both terms of the second binomial.', [
+        [2, 4, 'const'],
+        [3, 5, 'mid'],
+        [2, 6, 'const', 'Expand the area of a (x + 2) by (x + 6) frame. What is the constant corner area?', '']
+      ]),
+    'data-center-outlier': sequence('Sort least to greatest', 'Find the middle rank', 'Compare Median and Mean',
+      'Why does sorting come before picking the middle?', 'Without sorting, the middle position is arbitrary and does not split the data in half.', [
+        [[16, 4, 12, 6, 8], 'median'],
+        [[7, 9, 11, 13], 'mean'],
+        [[14, 4, 10, 6, 8], 'median', 'Five scores are 14, 4, 10, 6, 8. What is the median score?', 'points']
       ])
   };
 
+  function buildCompletion(item) {
+    if (!item) return null;
+    var work = Array.isArray(item.work) ? item.work : [];
+    return {
+      itemId: item.id,
+      prompt: item.prompt,
+      answer: String(item.answer),
+      unit: item.unit || '',
+      givenSteps: work.map(function (w, i) {
+        return { label: i === 0 ? 'Step A' : 'Step B', question: w.question, model: w.model };
+      }),
+      blankPrompt: item.finish || 'Complete the final step to find the answer.',
+      hint: item.hint || '',
+      explanation: item.explanation || '',
+      stage: 'working'
+    };
+  }
+
+  var buildersById = Object.create(null);
+
   function lesson(category, id, title, goal, examples, build) {
+    buildersById[id] = build;
     function make(args, index) {
       var item = build.apply(null, args);
       item.id = id + '-' + (typeof index === 'string' ? index : index + 1);
@@ -820,7 +992,10 @@
     var contrast = comparisons[id];
     if ((routines.length + Math.floor(routines.length / 2)) % 2) contrast.predict.choices.reverse();
     var practice = stepPractice[id];
+    var studio = studioForRoutine(id);
     routines.push({ category: categories[category], id: id, title: title, goal: goal, when: whenToTeach[id],
+      studioHref: studio.href, studioLabel: studio.label,
+      completion: buildCompletion(series[1]),
       practice: { names: practice.names, ask: practice.ask, listen: practice.listen,
         items: practice.examples.map(function (args, i) { return make(args, 'step-' + (i + 1)); }) },
       rounds: rounds[id].map(function (args, i) { return make(args, i + 14); }),
@@ -837,11 +1012,27 @@
       items: series.slice(0, examples.length), review: series.slice(examples.length, endReview), extra: series.slice(endReview) });
   }
 
+  var freshDrawings = Object.create(null);
+  var freshDrawingOrder = [];
+  function registerFreshDrawing(id, fn) {
+    if (!Object.prototype.hasOwnProperty.call(freshDrawings, id)) {
+      freshDrawingOrder.push(id);
+      if (freshDrawingOrder.length > 240) {
+        var drop = freshDrawingOrder.shift();
+        delete freshDrawings[drop];
+      }
+    }
+    freshDrawings[id] = fn;
+  }
+
   // Look up an immutable drawing by ID. Never interpolate values supplied by a caller.
   function visual(item, stage) {
-    var draw = item && typeof item.id === 'string' && drawings[item.id];
+    var id = item && typeof item.id === 'string' ? item.id : '';
+    var draw = id && (Object.prototype.hasOwnProperty.call(drawings, id)
+      ? drawings[id]
+      : (Object.prototype.hasOwnProperty.call(freshDrawings, id) ? freshDrawings[id] : null));
     if (!draw) return '';
-    // After the learner constructs the first quantity, keep the final result covered.
+    // After the student constructs the first quantity, keep the final result covered.
     if (stage === 'working') return draw(false, false, 1, true);
     return draw(stage === 'model', stage === 'hint', stage === 'first' ? 1 : stage === 'second' ? 2 : 0);
   }
@@ -1664,7 +1855,484 @@
     [[-12, 7], 28, 'A shop sold 12 kites in the morning and received 7 more in the afternoon. It closed with 28 kites. How many did it have at opening?', 'kites']
   ], missingStart);
 
-  var api = { routines: routines, visual: visual };
+  // Grades 6–12 Visual Math Routines (Category 6: Algebra & data (6–12))
+  function fmtLinExpr(m, b) {
+    var mStr = m === 1 ? 'x' : (m === -1 ? '−x' : m + 'x');
+    if (b === 0) return 'y = ' + mStr;
+    return 'y = ' + mStr + (b > 0 ? ' + ' + b : ' − ' + Math.abs(b));
+  }
+
+  function linearSystems(m1, b1, m2, b2, context, unit) {
+    var dm = m1 - m2;
+    var db = b2 - b1;
+    var xInt = Math.round((db / dm) * 100) / 100;
+    var yInt = Math.round((m1 * xInt + b1) * 100) / 100;
+    var e1 = fmtLinExpr(m1, b1);
+    var e2 = fmtLinExpr(m2, b2);
+    var stepEq = dm + 'x = ' + db;
+    return {
+      prompt: context || ('Where do ' + e1 + ' and ' + e2 + ' intersect? Find the x-coordinate.'),
+      answer: xInt,
+      unit: unit || '',
+      build: { kind: 'coordinate', m: [m1, 1], b: b1, m2: m2, b2: b2, p1: [0, b1], p2: [xInt, yInt] },
+      work: [
+        part('Set both y expressions equal and collect the x-terms: (' + m1 + ' − ' + m2 + ')x = ? What is the coefficient of x?', dm,
+          'Subtract ' + m2 + 'x from ' + m1 + 'x to put all x-terms on one side.',
+          'Subtracting ' + m2 + 'x from both sides leaves ' + dm + 'x.'),
+        part('Collect the constant terms on the other side: ' + b2 + ' − (' + b1 + ') = ?', db,
+          'Undo ' + (b1 >= 0 ? '+ ' + b1 : '− ' + Math.abs(b1)) + ' on the left side by doing the inverse to ' + b2 + '.',
+          'The constant side simplifies to ' + db + ', giving ' + stepEq + '.')
+      ],
+      finish: 'Divide ' + db + ' by ' + dm + ' to find x, then check that both equations give y = ' + yInt + '.',
+      step: focusStep('What is the first step to solve ' + e1 + ' and ' + e2 + ' by substitution?',
+        'Set ' + e1.slice(4) + ' = ' + e2.slice(4), 'Add the two slopes together',
+        'At the crossing point both equations share the same y-value, so set the two right-hand expressions equal.',
+        db !== xInt ? db : yInt,
+        db !== xInt
+          ? ('That is the constant difference before dividing by ' + dm + '. Divide to finish finding x.')
+          : ('That is the y-coordinate at the crossing point! The question asks for the x-coordinate.')),
+      steps: [
+        'At the intersection, both lines have the same y: ' + e1.slice(4) + ' = ' + e2.slice(4) + '.',
+        'Subtract ' + m2 + 'x and adjust constants: ' + stepEq + '.',
+        'Divide by ' + dm + ': x = ' + xInt + ', and y = ' + yInt + ' in both equations.'
+      ],
+      hint: 'Set both expressions equal, move x-terms to one side and constants to the other.',
+      misconception: 'Adding the two x-terms instead of subtracting when moving across the equals sign.',
+      correction: 'Subtract ' + m2 + 'x from both sides so ' + stepEq + '. Then x = ' + xInt + ' and y = ' + yInt + '.',
+      explanation: 'At (' + xInt + ', ' + yInt + '), both ' + e1 + ' and ' + e2 + ' evaluate to ' + yInt + '.',
+      draw: function (model, hint, step, working) {
+        if (working) step = 1;
+        var gx = 54, gy = 14, gw = 200, gh = 152;
+        var maxX = Math.max(6, Math.ceil(xInt) + 2);
+        var maxY = Math.max(10, Math.ceil(Math.max(yInt, m1 * maxX + b1, m2 * maxX + b2)) + 2);
+        var minY = Math.min(0, Math.floor(Math.min(b1, b2)) - 1);
+        var px = function (xv) { return (gx + (xv / maxX) * gw).toFixed(1); };
+        var py = function (yv) { return (gy + gh - ((yv - minY) / Math.max(1, maxY - minY)) * gh).toFixed(1); };
+        var parts = box(gx, gy, gw, gh, white);
+        parts += line(gx, py(0), gx + gw, py(0)) + line(px(0), gy, px(0), gy + gh);
+        parts += '<line x1="' + px(0) + '" y1="' + py(b1) + '" x2="' + px(maxX) + '" y2="' + py(m1 * maxX + b1) + '" stroke="' + teal + '" stroke-width="3"/>';
+        parts += '<line x1="' + px(0) + '" y1="' + py(b2) + '" x2="' + px(maxX) + '" y2="' + py(m2 * maxX + b2) + '" stroke="' + blue + '" stroke-width="3" stroke-dasharray="6 4"/>';
+        if (model || step === 2) {
+          parts += dot(px(xInt), py(yInt), 6, false);
+        }
+        parts += label(368, 42, e1, 16) + label(368, 70, e2, 16);
+        parts += label(368, 112, model ? ('(' + xInt + ', ' + yInt + ')') : (step === 2 ? stepEq : (hint || step === 1 ? 'Set y equal' : 'Crossing x = ?')), 18);
+        return svg(182, 'Two-line graph of ' + e1 + ' and ' + e2 + (model ? (' intersecting at (' + xInt + ', ' + yInt + ').') : step === 2 ? ' Collect like terms to get ' + stepEq + '.' : step === 1 ? ' Set the two expressions for y equal.' : '.'), parts);
+      }
+    };
+  }
+
+  function quadraticArea(a, b, askKind, context, unit) {
+    var mid = a + b;
+    var cst = a * b;
+    var askConst = askKind === 'const';
+    var ans = askConst ? cst : mid;
+    var expr = '(x + ' + a + ')(x + ' + b + ')';
+    var expanded = 'x² + ' + mid + 'x + ' + cst;
+    return {
+      prompt: context || (askConst
+        ? ('Use the 2×2 area box to expand ' + expr + '. What is the constant corner term?')
+        : ('Use the 2×2 area box to expand ' + expr + '. What is the middle x-coefficient b in x² + bx + ' + cst + '?')),
+      answer: ans,
+      unit: unit || '',
+      build: { kind: 'distributive', binomial: true, a: a, b: b, variable: 'x', askConst: askConst },
+      work: [
+        part('Multiply the two outer variable-by-constant boxes: ' + a + 'x + ' + b + 'x = ?x (enter the coefficient)', mid,
+          'Add the two x-boxes diagonally: ' + a + 'x and ' + b + 'x combine to (' + a + ' + ' + b + ')x.',
+          'Combining the two x-boxes gives ' + mid + 'x.'),
+        part('Multiply the bottom-right constant corner: ' + a + ' × ' + b + ' = ?', cst,
+          'Multiply row edge ' + a + ' by column edge ' + b + ' (do not add them).',
+          'The constant corner area is ' + a + ' × ' + b + ' = ' + cst + '.')
+      ],
+      finish: askConst ? 'Write the constant corner product a × b.' : 'Write the combined middle x-coefficient a + b.',
+      step: !askConst ? focusStep('How do you find the coefficient of x in ' + expr + '?',
+        'Add the two x coefficients', 'Multiply the two constants',
+        'The two x terms combine because they have the same variable.', cst,
+        'That product gives the constant term. Combine the two x terms instead.') : focusStep('How do you find the bottom-right constant box in ' + expr + '?',
+        'Multiply ' + a + ' × ' + b, 'Add ' + a + ' + ' + b,
+        'Area of a rectangle is length × width, so the constant corner multiplies ' + a + ' × ' + b + ' while the two x-boxes add.',
+        askConst ? mid : cst, askConst ? 'That is the sum for the middle x-term. Multiply for the constant corner!' : 'That is the constant corner product. Add the two x-boxes for the middle term!'),
+      steps: [
+        'Label the top edges x and +' + a + ', and the left edges x and +' + b + '.',
+        'Fill all four boxes: x², ' + a + 'x, ' + b + 'x, and ' + cst + '.',
+        'Combine like terms: ' + expr + ' = ' + expanded + '.'
+      ],
+      hint: 'Each box is row edge × column edge; then add the two diagonal x-boxes.',
+      misconception: 'Dropping the middle linear boxes (writing x² + ' + cst + ') or adding instead of multiplying in the constant corner.',
+      correction: 'Four boxes give x² + ' + a + 'x + ' + b + 'x + ' + cst + ' = ' + expanded + '.',
+      explanation: expr + ' expands to ' + expanded + ' (middle coefficient ' + mid + ', constant ' + cst + ').',
+      draw: function (model, hint, step, working) {
+        if (working) step = 2;
+        var x0 = 96, y0 = 36, cw = 110, ch = 56;
+        var parts = label(x0 + cw / 2, 24, 'x', 18) + label(x0 + cw * 1.5, 24, '+' + a, 18) +
+          label(x0 - 24, y0 + ch / 2 + 6, 'x', 18) + label(x0 - 24, y0 + ch * 1.5 + 6, '+' + b, 18);
+        parts += box(x0, y0, cw, ch, '#e2f5ee') + label(x0 + cw / 2, y0 + 35, 'x²', 20);
+        parts += box(x0 + cw, y0, cw, ch, (model || step >= 1) ? '#eef5ff' : white) + label(x0 + cw * 1.5, y0 + 35, (model || step >= 1) ? (a + 'x') : '?', 19);
+        parts += box(x0, y0 + ch, cw, ch, (model || step >= 1) ? '#eef5ff' : white) + label(x0 + cw / 2, y0 + ch + 35, (model || step >= 1) ? (b + 'x') : '?', 19);
+        parts += box(x0 + cw, y0 + ch, cw, ch, model ? mint : white) + label(x0 + cw * 1.5, y0 + ch + 35, model ? String(cst) : (step === 2 ? (a + '×' + b) : '?'), 19);
+        parts += label(406, 94, model ? expanded : (hint ? '4 boxes' : expr), 16);
+        return svg(170, '2 by 2 quadratic area box for ' + expr + (model ? (' showing ' + expanded + '.') : step === 2 ? ' Multiply the two constant edges.' : step === 1 ? ' Fill the two boxes with one x edge.' : '.'), parts);
+      }
+    };
+  }
+
+  function dataCenterOutlier(vals, measure, context, unit) {
+    var sorted = vals.slice().sort(function (u, v) { return u - v; });
+    var n = sorted.length;
+    var sum = sorted.reduce(function (acc, v) { return acc + v; }, 0);
+    var mean = Math.round((sum / n) * 100) / 100;
+    var midIdx = Math.floor(n / 2);
+    var median = n % 2 === 1 ? sorted[midIdx] : (sorted[midIdx - 1] + sorted[midIdx]) / 2;
+    var unsortedMid = vals[midIdx];
+    var isMean = measure === 'mean';
+    var ans = isMean ? mean : median;
+    return {
+      prompt: context || (isMean
+        ? ('Find the mean (balance point) of the data set: ' + vals.join(', ') + '.')
+        : ('Sort the data set and find the median: ' + vals.join(', ') + '.')),
+      answer: ans,
+      unit: unit || '',
+      build: { kind: 'data_plot', values: vals.slice(), measure: measure },
+      work: [
+        part('Write the smallest value after sorting least to greatest.', sorted[0],
+          'Scan the whole list [' + vals.join(', ') + '] to find the minimum.',
+          'Sorted order starts at ' + sorted[0] + ': [' + sorted.join(', ') + '].'),
+        part(isMean ? ('What is the sum of all ' + n + ' values?') : 'Write the largest value in the sorted list.', isMean ? sum : sorted[n - 1],
+          isMean ? 'Add all ' + n + ' values carefully before dividing by ' + n + '.' : 'Check the right end of the sorted list.',
+          isMean ? ('The sum is ' + sum + '; next divide by ' + n + '.') : ('The sorted list runs from ' + sorted[0] + ' to ' + sorted[n - 1] + '.'))
+      ],
+      finish: isMean ? ('Divide the sum ' + sum + ' by ' + n + ' to find the mean.') : 'Pick the exact middle value of the sorted list to find the median.',
+      step: isMean ? focusStep('How do you find the mean?',
+        'Add the values and divide by the count', 'Pick the middle value after sorting',
+        'Sharing the total equally gives the mean.', sum, 'That is the total. Divide it by the number of values.') : focusStep('What must you do BEFORE picking the middle number for the median?',
+        'Sort from least to greatest', 'Pick the middle of the raw list',
+        'The median is the center of the ordered data. For two middle values, use their average.',
+        unsortedMid !== median ? unsortedMid : sorted[n - 1],
+        'Cross off one value at each end of the sorted list until you reach the middle.'),
+      steps: [
+        'Sort least to greatest: ' + sorted.join(', ') + '.',
+        isMean ? ('Add all ' + n + ' values: sum = ' + sum + '.') : ('Cross off pairs from both ends to reach the middle rank.'),
+        isMean ? ('Divide by ' + n + ': mean = ' + sum + ' ÷ ' + n + ' = ' + mean + '.') : ('The true median is ' + median + ' (mean = ' + mean + ').')
+      ],
+      hint: isMean ? 'Mean is the balance point: sum ÷ count.' : 'Always sort from least to greatest before finding the middle value.',
+      misconception: isMean ? 'Forgetting to divide the sum by how many data points there are.' : 'Picking the middle of an unsorted list.',
+      correction: 'Sorted: [' + sorted.join(', ') + ']. Median = ' + median + ', Mean = ' + sum + ' ÷ ' + n + ' = ' + mean + '.',
+      explanation: 'In sorted order [' + sorted.join(', ') + '], median is ' + median + ' and mean is ' + mean + '.',
+      draw: function (model, hint, step, working) {
+        if (working) step = 2;
+        var axL = 44, axR = 436, axY = 112;
+        var lo = sorted[0] - 1, hi = sorted[n - 1] + 1, sp = Math.max(2, hi - lo);
+        var px = function (v) { return (axL + ((v - lo) / sp) * (axR - axL)).toFixed(1); };
+        var parts = line(axL, axY, axR, axY);
+        var seen = Object.create(null);
+        sorted.forEach(function (v) {
+          seen[v] = (seen[v] || 0) + 1;
+          parts += dot(px(v), axY - 14 - (seen[v] - 1) * 16, 6, false);
+          if (seen[v] === 1) parts += label(px(v), axY + 22, String(v), 14);
+        });
+        if (model) {
+          var markX = px(ans);
+          parts += '<line x1="' + markX + '" y1="42" x2="' + markX + '" y2="' + axY + '" stroke="' + blue + '" stroke-width="3" stroke-dasharray="4 3"/>';
+        }
+        parts += label(240, 26, (model || step >= 1) ? ('Sorted: ' + sorted.join(', ')) : ('Raw: ' + vals.join(', ')), 16);
+        parts += label(240, 158, model ? ((isMean ? 'Mean = ' : 'Median = ') + ans) : (step === 2 ? (isMean ? 'Add each value once' : 'Cross off pairs from the ends') : hint ? (isMean ? 'Sum ÷ ' + n : 'Sort first!') : (isMean ? 'Balance point?' : 'Middle value?')), 17);
+        return svg(172, 'Dot plot of ' + sorted.join(', ') + (model ? (' showing ' + (isMean ? 'mean ' : 'median ') + ans + '.') : step === 2 ? (isMean ? ' Add all values.' : ' Take one from each end.') : step === 1 ? ' The values are in order.' : '.'), parts);
+      }
+    };
+  }
+
+  lesson(6, 'linear-systems-intersect', 'Systems of two linear equations', 'Graph two lines and set expressions equal to find the shared intersection point.', [
+    [2, 1, 1, 3],
+    [3, 0, 1, 4],
+    [2, 2, 1, 5],
+    [3, 1, 1, 7, 'Gym A charges $3 per visit plus $1. Gym B charges $1 per visit plus $7. At how many visits do they cost the same?', 'visits']
+  ], linearSystems);
+
+  lesson(6, 'quadratic-area-factor', 'Quadratic area box & factoring', 'Use a 2×2 area model to connect (x + a)(x + b) to x² + (a+b)x + ab.', [
+    [2, 3, 'const'],
+    [2, 4, 'mid'],
+    [3, 5, 'const'],
+    [4, 5, 'mid', 'A rectangular deck has length (x + 4) and width (x + 5). What is the middle x-coefficient when expanded?', '']
+  ], quadraticArea);
+
+  lesson(6, 'data-center-outlier', 'Center, spread & outliers', 'Sort data before finding the median and compare how outliers shift the mean.', [
+    [[11, 3, 9, 5, 7], 'median'],
+    [[4, 6, 8, 10], 'mean'],
+    [[12, 4, 10, 6, 8], 'median'],
+    [[16, 4, 12, 6, 8], 'median', 'Five daily reading times are 16, 4, 12, 6, 8 minutes. What is the median reading time?', 'minutes']
+  ], dataCenterOutlier);
+
+  // Parametric Fresh Numbers generator: builds 3 mathematically verified fresh
+  // extra-practice items for any of the 20 lessons using a seeded PRNG.
+  function mulberry32(seed) {
+    var a = (Number(seed) >>> 0) || 1;
+    return function () {
+      a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function generateFreshPractice(routineId, seedInput) {
+    var r = routines.find(function (entry) { return entry.id === routineId; });
+    if (!r || !buildersById[routineId]) throw Error('Choose a lesson from the list.');
+    var seed = seedInput != null && isFinite(Number(seedInput))
+      ? ((Math.abs(Math.floor(Number(seedInput))) % 999983) || 1)
+      : ((Date.now() % 999983) || 1);
+    var rnd = mulberry32(seed);
+    function pick(arr) { return arr[Math.floor(rnd() * arr.length)]; }
+    function intIn(lo, hi) { return lo + Math.floor(rnd() * (hi - lo + 1)); }
+    function shuffleBits(len, count) {
+      var arr = [];
+      for (var i = 0; i < len; i++) arr.push(i < count ? '1' : '0');
+      for (var j = len - 1; j > 0; j--) {
+        var k = Math.floor(rnd() * (j + 1));
+        var tmp = arr[j]; arr[j] = arr[k]; arr[k] = tmp;
+      }
+      return arr.join('');
+    }
+    var knownPrompts = Object.create(null);
+    r.items.concat(r.review, r.extra).forEach(function (it) { knownPrompts[it.prompt] = true; });
+
+    function sampleArgs(slot) {
+      var isStory = slot === 2;
+      switch (routineId) {
+        case 'five-frame': {
+          var first = intIn(1, 2), second = intIn(1, 3);
+          var pat = shuffleBits(2, first) + shuffleBits(3, second);
+          var pText = isStory
+            ? pick([
+                ['Each dot marks a sticker on a chart. How many stickers are there?', 'stickers'],
+                ['Each dot marks a marble in a tray. How many marbles are there?', 'marbles'],
+                ['Each dot marks a stamp in a row. How many stamps are there?', 'stamps']
+              ])
+            : [pick(['How many dots are in this frame?', 'How many spaces have a dot?', 'How many dots do you see?']), undefined];
+          return [pat, first, second, pText[0], pText[1]];
+        }
+        case 'ten-frame': {
+          var bot = intIn(1, 4);
+          var tpat = '11111' + shuffleBits(5, bot);
+          var tp = isStory
+            ? pick([
+                ['Each dot marks a crayon in a box. How many crayons are there?', 'crayons'],
+                ['Each dot marks a leaf on a branch. How many leaves are there?', 'leaves'],
+                ['Each dot marks a coin in a tray. How many coins are there?', 'coins']
+              ])
+            : [pick(['How many dots are in this ten-frame?', 'How many dots are in the two rows?', 'How many dots do you see?']), undefined];
+          return [tpat, 5, bot, tp[0], tp[1]];
+        }
+        case 'count-on': {
+          var big = intIn(5, 14), sm = intIn(2, Math.min(4, 19 - big));
+          var swap = rnd() < 0.5;
+          var a1 = swap ? sm : big, b1 = swap ? big : sm;
+          if (!isStory) return [a1, b1];
+          var noun = pick(['shells', 'beads', 'cards', 'coins', 'stickers']);
+          return [a1, b1, 'You have ' + a1 + ' blue ' + noun + ' and ' + b1 + ' green ' + noun + '. How many ' + noun + ' do you have?', noun];
+        }
+        case 'doubles': {
+          var n = intIn(3, 12);
+          if (!isStory) return [n, n];
+          var ctx = pick([
+            ['Two boxes each hold ' + n + ' markers. How many markers in all?', 'markers'],
+            ['Two shelves each hold ' + n + ' books. How many books in all?', 'books'],
+            ['Two rows each have ' + n + ' chairs. How many chairs in all?', 'chairs']
+          ]);
+          return [n, n, ctx[0], ctx[1]];
+        }
+        case 'near-doubles': {
+          var lo = intIn(3, 11), hi = lo + 1;
+          var a2 = rnd() < 0.5 ? lo : hi, b2 = a2 === lo ? hi : lo;
+          if (!isStory) return [a2, b2];
+          var itemN = pick(['pencils', 'leaves', 'blocks', 'beads']);
+          return [a2, b2, 'One jar has ' + a2 + ' ' + itemN + ' and another has ' + b2 + '. How many ' + itemN + ' in all?', itemN];
+        }
+        case 'make-ten': {
+          var s = intIn(6, 9), need = 10 - s, add = intIn(need + 1, Math.min(9, 19 - s));
+          if (!isStory) return [s, add, false];
+          var ob = pick(['apples', 'stickers', 'blocks', 'marbles']);
+          return [s, add, false, 'You have ' + s + ' ' + ob + ' and get ' + add + ' more. How many ' + ob + ' do you have now?', ob];
+        }
+        case 'bridge-ten': {
+          var st = intIn(11, 18), toTen = st - 10, sub = intIn(toTen + 1, Math.min(9, st - 2));
+          if (!isStory) return [st, sub, true];
+          var ob2 = pick(['tickets', 'grapes', 'cards', 'pencils']);
+          return [st, sub, true, 'You had ' + st + ' ' + ob2 + ' and used ' + sub + '. How many ' + ob2 + ' are left?', ob2];
+        }
+        case 'equal-sharing': {
+          var gr = intIn(2, 6), each = intIn(2, 5);
+          var tot = gr * each;
+          if (!isStory) return [tot, gr, 'share'];
+          var sc = pick([
+            ['Share ' + tot + ' stickers equally among ' + gr + ' students. How many stickers does each student get?', 'stickers per student'],
+            ['Share ' + tot + ' crackers equally onto ' + gr + ' plates. How many crackers go on each plate?', 'crackers per plate']
+          ]);
+          return [tot, gr, 'share', sc[0], sc[1]];
+        }
+        case 'equal-groups': {
+          var sz = intIn(2, 6), cnt = intIn(3, 5);
+          var tot2 = sz * cnt;
+          if (!isStory) return [tot2, sz, 'group'];
+          var sc2 = pick([
+            ['Put ' + sz + ' apples in each bag. How many bags can you fill with ' + tot2 + ' apples?', 'bags', 'apples'],
+            ['Pack ' + sz + ' crayons in each box. How many boxes can you fill with ' + tot2 + ' crayons?', 'boxes', 'crayons']
+          ]);
+          return [tot2, sz, 'group', sc2[0], sc2[1], sc2[2]];
+        }
+        case 'full-groups': {
+          var sz3 = intIn(3, 6), cnt3 = intIn(3, 5), rem = intIn(1, sz3 - 1);
+          var tot3 = sz3 * cnt3 + rem;
+          if (!isStory) return [tot3, sz3, 'full'];
+          return [tot3, sz3, 'full', 'A kit needs ' + sz3 + ' clips. How many complete kits can you make from ' + tot3 + ' clips?', 'kits', 'clips'];
+        }
+        case 'enough-space': {
+          var sz4 = intIn(3, 6), cnt4 = intIn(3, 5), rem4 = intIn(1, sz4 - 1);
+          var tot4 = sz4 * cnt4 + rem4;
+          if (!isStory) return [tot4, sz4, 'fit'];
+          return [tot4, sz4, 'fit', 'A bench seats up to ' + sz4 + ' students. How many benches are needed for all ' + tot4 + ' students?', 'benches', 'students'];
+        }
+        case 'equivalent-fractions': {
+          var pair = pick([[1, 2, 3], [1, 2, 4], [1, 2, 5], [1, 3, 2], [1, 3, 4], [2, 3, 2], [2, 3, 4], [1, 4, 2], [1, 4, 3], [3, 4, 3], [2, 5, 2], [3, 5, 2], [4, 5, 2]]);
+          if (!isStory) return pair;
+          var tDen = pair[1] * pair[2];
+          var denNames = { 4: 'fourths', 6: 'sixths', 8: 'eighths', 9: 'ninths', 10: 'tenths', 12: 'twelfths' };
+          return [pair[0], pair[1], pair[2], 'A bar is ' + pair[0] + '/' + pair[1] + ' shaded. Write the same amount in ' + (denNames[tDen] || (tDen + 'ths')) + '.'];
+        }
+        case 'like-denominators': {
+          var d = pick([5, 6, 7, 8, 9, 10]);
+          var isSub = rnd() < 0.5;
+          var n1 = isSub ? intIn(3, d - 1) : intIn(1, d - 2);
+          var n2 = isSub ? intIn(1, n1 - 1) : intIn(1, d - n1);
+          var sg = isSub ? '−' : '+';
+          if (!isStory) return [n1, d, n2, d, sg];
+          return [n1, d, n2, d, sg, isSub
+            ? 'A ribbon is ' + n1 + '/' + d + ' meter long. You cut off ' + n2 + '/' + d + ' meter. What length is left in meters?'
+            : 'You walk ' + n1 + '/' + d + ' mile, then ' + n2 + '/' + d + ' mile. How far do you walk in miles?', isSub ? 'meter' : 'mile'];
+        }
+        case 'unlike-denominators': {
+          var combos = [
+            [1, 2, 1, 3, '+'], [1, 2, 1, 4, '+'], [1, 2, 1, 6, '+'], [1, 3, 1, 4, '+'],
+            [1, 3, 1, 6, '+'], [1, 4, 1, 6, '+'], [2, 3, 1, 4, '+'], [1, 2, 1, 5, '+'],
+            [2, 3, 1, 2, '−'], [3, 4, 1, 2, '−'], [5, 6, 1, 3, '−'], [4, 5, 1, 2, '−'],
+            [3, 4, 1, 6, '−'], [5, 6, 1, 4, '−'], [3, 5, 1, 2, '−'], [7, 8, 1, 4, '−']
+          ];
+          var c = pick(combos);
+          if (!isStory) return c;
+          return [c[0], c[1], c[2], c[3], c[4], c[4] === '+'
+            ? 'A recipe uses ' + c[0] + '/' + c[1] + ' cup of water and ' + c[2] + '/' + c[3] + ' cup of juice. How many cups of liquid are used?'
+            : 'A board is ' + c[0] + '/' + c[1] + ' meter long. You saw off ' + c[2] + '/' + c[3] + ' meter. How many meters remain?', c[4] === '+' ? 'cup' : 'meter'];
+        }
+        case 'decimal-to-percent': {
+          var pct = intIn(2, 96);
+          if (!isStory) return [pct, 'decimal'];
+          return [pct, 'decimal', 'A progress bar is ' + String(pct / 100) + ' full. What percentage is full?'];
+        }
+        case 'percent-to-decimal': {
+          var pct2 = intIn(2, 96);
+          if (!isStory) return [pct2, 'percent'];
+          return [pct2, 'percent', 'A rain barrel is ' + pct2 + '% full. Write the full part as a decimal.'];
+        }
+        case 'fraction-to-percent': {
+          var frac = pick([[1, 4], [3, 4], [1, 5], [2, 5], [3, 5], [4, 5], [1, 10], [3, 10], [7, 10], [9, 10], [1, 20], [3, 20], [7, 20], [9, 20], [11, 20], [13, 20], [17, 20], [19, 20]]);
+          if (!isStory) return [frac, 'fraction'];
+          return [frac, 'fraction', 'A class completed ' + frac[0] + '/' + frac[1] + ' of its reading goal. What percentage is complete?'];
+        }
+        case 'combine-and-share': {
+          var shares = intIn(3, 6), per = intIn(4, 9), sum = shares * per;
+          var p1 = intIn(Math.max(4, Math.floor(sum / 3)), sum - 4), p2 = sum - p1;
+          var decoy = intIn(2, 7);
+          var tmpl = pick([
+            ['We share ' + p1 + ' red and ' + p2 + ' blue tiles equally among ' + shares + ' tables. Each round takes ' + decoy + ' minutes. How many tiles per table?',
+              [p1 + ' red tiles', p2 + ' blue tiles', shares + ' tables', decoy + ' minutes'], 'tiles per table', 3],
+            ['A room has ' + decoy + ' posters. Share ' + p1 + ' big and ' + p2 + ' small marbles equally among ' + shares + ' jars. How many marbles per jar?',
+              [decoy + ' posters', p1 + ' big marbles', p2 + ' small marbles', shares + ' jars'], 'marbles per jar', 0]
+          ]);
+          return ['share', p1, p2, shares, tmpl[0], tmpl[1], tmpl[2], tmpl[3]];
+        }
+        case 'groups-then-change': {
+          var gCnt = intIn(3, 7), gSz = intIn(4, 9), tot5 = gCnt * gSz;
+          var taken = intIn(4, Math.min(18, tot5 - 3)), decoy2 = intIn(2, 8);
+          var tmpl2 = pick([
+            ['A baker packs ' + gCnt + ' boxes of ' + gSz + ' muffins and sells ' + taken + ' muffins. The shop has ' + decoy2 + ' shelves. How many muffins are left?',
+              [gCnt + ' boxes', gSz + ' per box', taken + ' sold', decoy2 + ' shelves'], 'muffins', 3],
+            ['A class has ' + decoy2 + ' tables. It opens ' + gCnt + ' packs of ' + gSz + ' markers and uses ' + taken + ' markers. How many markers remain?',
+              [decoy2 + ' tables', gCnt + ' packs', gSz + ' per pack', taken + ' used'], 'markers', 0]
+          ]);
+          return ['take', gCnt, gSz, taken, tmpl2[0], tmpl2[1], tmpl2[2], tmpl2[3]];
+        }
+        case 'missing-start': {
+          var startVal = intIn(8, 28);
+          var c1 = intIn(3, 11) * (rnd() < 0.5 ? 1 : -1);
+          var c2 = intIn(2, 9) * (c1 > 0 ? -1 : 1);
+          if (Math.abs(c1) === Math.abs(c2)) c2 = c2 > 0 ? c2 + 1 : c2 - 1;
+          if (startVal + c1 < 2) startVal += Math.abs(c1) + 4;
+          var endVal = startVal + c1 + c2;
+          if (endVal < 4) { startVal += 10; endVal += 10; }
+          var thing = pick(['books', 'marbles', 'cards', 'stickers', 'blocks']);
+          var t1 = c1 > 0 ? 'gained ' + c1 : 'gave away ' + Math.abs(c1);
+          var t2 = c2 > 0 ? 'added ' + c2 + ' more' : 'used ' + Math.abs(c2);
+          return [[c1, c2], endVal, 'A bin had some ' + thing + '. We ' + t1 + ' and then ' + t2 + '. Now there are ' + endVal + ' ' + thing + '. How many were there at first?', thing];
+        }
+        case 'linear-systems-intersect': {
+          var dm = pick([1, 2]);
+          var m2 = intIn(1, 2);
+          var m1 = m2 + dm;
+          var xSol = intIn(2, 6);
+          var b1 = intIn(0, 4);
+          var b2 = b1 + dm * xSol;
+          if (!isStory) return [m1, b1, m2, b2];
+          var unitN = pick(['hours', 'rides', 'weeks', 'months']);
+          return [m1, b1, m2, b2, 'Plan A costs $' + m1 + ' per ' + unitN.slice(0, -1) + ' + $' + b1 + '. Plan B costs $' + m2 + ' per ' + unitN.slice(0, -1) + ' + $' + b2 + '. At how many ' + unitN + ' do they cost the same?', unitN];
+        }
+        case 'quadratic-area-factor': {
+          var qa = intIn(1, 7), qb = intIn(2, 8);
+          var askK = rnd() < 0.5 ? 'const' : 'mid';
+          if (!isStory) return [qa, qb, askK];
+          return [qa, qb, askK, askK === 'const'
+            ? ('A rectangular plot measures (x + ' + qa + ') by (x + ' + qb + ') meters. What is the constant corner term?')
+            : ('A rectangular tile frame measures (x + ' + qa + ') by (x + ' + qb + '). What is the middle x-coefficient b?'), ''];
+        }
+        case 'data-center-outlier': {
+          var baseV = intIn(2, 8);
+          var stepV = pick([2, 3]);
+          var sortedD = [baseV, baseV + stepV, baseV + stepV * 2, baseV + stepV * 3, baseV + stepV * 4];
+          var rawD = [sortedD[4], sortedD[0], sortedD[2], sortedD[1], sortedD[3]];
+          var meas = slot === 1 ? 'mean' : 'median';
+          if (!isStory) return [rawD, meas];
+          var nounD = pick(['quiz scores', 'daily miles', 'minutes', 'lap counts']);
+          return [rawD, 'median', 'Five ' + nounD + ' are ' + rawD.join(', ') + '. What is the median?', nounD];
+        }
+        default:
+          throw Error('Unsupported routine for fresh generation: ' + routineId);
+      }
+    }
+
+    var builder = buildersById[routineId];
+    var freshItems = [];
+    var usedPrompts = Object.create(null);
+    for (var i = 0; i < 3; i++) {
+      var built = null;
+      for (var attempt = 0; attempt < 24; attempt++) {
+        var cand = builder.apply(null, sampleArgs(i));
+        if (!usedPrompts[cand.prompt] && (attempt > 12 || !knownPrompts[cand.prompt])) {
+          built = cand;
+          break;
+        }
+      }
+      if (!built) built = builder.apply(null, sampleArgs(i));
+      usedPrompts[built.prompt] = true;
+      built.id = routineId + '-fresh-' + seed + '-' + (i + 1);
+      built.answer = String(built.answer);
+      if (built.step && ((seed + i) % 2)) built.step.choices.reverse();
+      if (built.step && built.step.match === built.answer) built.step.match = '';
+      registerFreshDrawing(built.id, built.draw);
+      delete built.draw;
+      freshItems.push(built);
+    }
+    return { routineId: routineId, seed: seed, items: freshItems };
+  }
+
+  var api = { routines: routines, visual: visual, buildCompletion: buildCompletion, generateFreshPractice: generateFreshPractice, studioForRoutine: studioForRoutine, STUDIO_BY_ROUTINE: STUDIO_BY_ROUTINE };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.AlloPacketMathRoutines = api;
 })(typeof window === 'object' ? window : globalThis);

@@ -49,6 +49,109 @@ const prepareSelectionPack = pack => {
 };
 
 describe('published lesson permalinks', () => {
+  it('ranks a title match before incidental mentions in another lesson', async () => {
+    const related = { ...entry, title: 'Living things', tags: ['what', 'plants', 'need'] };
+    const exact = { ...entry, slug: 'plants', path: 'allopacks/plants.allopack.json', title: 'What Plants Need — Illustrated Edition' };
+    fetcher.mockResolvedValueOnce({ ok: true, json: async () => ({ entries: [related, exact] }) });
+    await render({});
+    const input = container.querySelector('#cat-filter-search');
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, 'what plants need');
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    const titles = () => Array.from(container.querySelectorAll('[data-result-card] h3'), el => el.textContent);
+    expect(titles()).toEqual(['What Plants Need', 'Living things']);
+    await click('Clear');
+    expect(titles()).toEqual(['Living things', 'What Plants Need']);
+    expect(document.activeElement).toBe(input);
+  });
+  it('requires a deliberate handoff from a populated workspace on a card or preview', async () => {
+    const load = vi.fn(() => ({success:true})), dismissed = vi.fn();
+    await render({ loadProjectFromJson: load, hasWorkspaceContent: true, onLessonImported: dismissed });
+    const original = Array.from(container.querySelectorAll('button')).find(button => button.textContent === 'Load in AlloFlow');
+    await click('Load in AlloFlow');
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(document.activeElement.textContent).toBe('Keep current work');
+    expect(container.querySelector('[data-catalog-confirm]').textContent).toContain(entry.title);
+    await act(async () => document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles:true })));
+    expect(document.activeElement.textContent).toBe(original.textContent);
+    expect(container.querySelector('[data-catalog-confirm]')).toBeNull();
+    await click('Preview lesson');
+    const frame = container.querySelector('iframe');
+    await click('Load in AlloFlow');
+    expect(container.querySelectorAll('[data-catalog-confirm]')).toHaveLength(1);
+    expect(container.textContent).not.toContain('Loading this lesson replaces the current workspace.');
+    await click('Keep current work');
+    expect(container.querySelector('iframe')).toBe(frame);
+    expect(load).not.toHaveBeenCalled();
+    expect(dismissed).not.toHaveBeenCalled();
+    await click('Load in AlloFlow');
+    await click('Replace and load');
+    expect(load).toHaveBeenCalledExactlyOnceWith(lesson);
+    expect(dismissed).toHaveBeenCalledTimes(1);
+  });
+  it('shows the authored short task and keeps optional resources out of the initial print selection', async () => {
+    const pack = selectionPack(['start', 'record']);
+    pack.history[0] = { ...pack.history[0], type: 'directions', data: { body: 'A model.\n\n**Your turn**\n\nPoint to two corners.\n\n**Check your thinking**\n\nTry again.' } };
+    const generate = prepareSelectionPack(pack);
+    await render({ selectedSlug:entry.slug });
+    expect(container.querySelector('[data-catalog-sample]').textContent).toContain('Point to two corners.');
+    expect(generate.mock.calls[0][0].map(row => row.id)).toEqual(['start','record']);
+    await selectPrint('all');
+    expect(generate.mock.calls.at(-1)[0].map(row => row.id)).toEqual(['start','record','extra']);
+    expect(container.querySelector('[data-catalog-sample]')).toBeNull();
+  });
+  it('offers connection guidance and keeps the linked lesson on a network retry', async () => {
+    fetcher.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+    await render({ selectedSlug: entry.slug });
+    const error = container.querySelector('[role="alert"]');
+    expect(error.textContent).toContain('Check your connection');
+    expect(error.textContent).not.toContain('Failed to fetch');
+    await click('Retry loading catalog');
+    expect(container.querySelector('iframe')).toBeTruthy();
+    expect(container.textContent).toContain(entry.title);
+  });
+  it('previews a matched activity with no answers and retains both the complete pack and the search', async () => {
+    const quiz = { id: 'check', title: 'Talk moves', type: 'quiz', data: { questions: [
+      { question: 'What could you say next?', options: ['A', 'B'], answer: 'private answer key' }
+    ] } };
+    const pack = selectionPack(['start']);
+    pack.history.push(quiz);
+    const generate = prepareSelectionPack(pack);
+    const row = { ...entry, resource_types: [{ type: 'quiz', count: 1 }] };
+    fetcher.mockResolvedValueOnce({ ok: true, json: async () => ({ entries: [row] }) });
+    const load = vi.fn();
+    await render({ loadProjectFromJson: load });
+    const input = container.querySelector('#cat-filter-search');
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, 'discussion quiz');
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await click('Preview quiz');
+    expect(container.querySelector('#catalog-print-selection').value).toBe('resource:check');
+    expect(generate.mock.calls[0][0].map(item => item.id)).toEqual(['check']);
+    expect(container.querySelector('[data-catalog-sample]').textContent).toContain('What could you say next?');
+    expect(container.textContent).not.toContain('private answer key');
+    expect(load).not.toHaveBeenCalled();
+    await selectPrint('teacher');
+    expect(container.querySelector('[data-catalog-sample]')).toBeNull();
+    await click('Load in AlloFlow');
+    expect(load).toHaveBeenCalledExactlyOnceWith(pack);
+    await click('Back to catalog');
+    expect(container.querySelector('#cat-filter-search').value).toBe('discussion quiz');
+    expect(document.activeElement.textContent).toBe('Preview quiz');
+  });
+  it('moves focus into a preview and back to the same result', async () => {
+    const second = { ...entry, slug: 'second-lesson', title: 'Second lesson', path: 'allopacks/second-lesson.allopack.json' };
+    fetcher.mockResolvedValueOnce({ ok: true, json: async () => ({ entries: [entry, second] }) });
+    await render({});
+    const previews = () => [...container.querySelectorAll('button')].filter(button => button.textContent === 'Preview lesson');
+    expect(previews()).toHaveLength(2);
+    await act(async () => { previews()[1].focus(); previews()[1].click(); });
+    expect(document.activeElement.textContent).toBe('Back to catalog');
+    await click('Back to catalog');
+    expect(document.activeElement).toBe(previews()[1]);
+  });
   it('builds a stable browser-app link while preserving catalog identity', () => {
     expect(catalog._catalogLessonPermalink('reading_space_grade6')).toBe('https://alloflow.dev/app/?lesson=reading_space_grade6');
     for (const slug of ['../private', 'https://evil.test', 'a?file=other', '', 'a'.repeat(129)]) expect(() => catalog._catalogLessonPermalink(slug)).toThrow();
@@ -115,6 +218,7 @@ describe('published lesson permalinks', () => {
     expect(fetcher).toHaveBeenCalledTimes(1);
     expect(container.textContent).toContain('Lesson not found');
     await click('Back to catalog');
+    expect(document.activeElement).toBe(container.querySelector('#cat-filter-search'));
     expect(container.textContent).toContain('Preview lesson');
     expect(container.textContent).toContain('Copy lesson link');
   });
@@ -248,6 +352,41 @@ describe('published lesson permalinks', () => {
       expect(JSON.stringify(sample)).toBe(before);
     }
   });
+  it.each([
+    'counting_making_ten_grade_k', 'fractions_number_line_grade4', 'photosynthesis_grade7',
+    'sel_big_feelings_tools_grade_k_3', 'forces_motion_grade3', 'map_skills_grade3',
+  ])(
+    'keeps the short handout independent of the longer directions in %s', async slug => {
+      const pack = JSON.parse(readFileSync('allopacks/current/' + slug + '.allopack.json', 'utf8'));
+      const original = pack.history.find(resource => resource.type === 'directions');
+      const before = JSON.stringify(original), generate = prepareSelectionPack(pack);
+      await catalog._generateCatalogPreview(pack, entry, 'core');
+      const [short, image] = generate.mock.calls[0][0];
+      expect(short.data.body).toContain('**Check your thinking**');
+      expect(short.data.body).not.toContain('## More practice');
+      expect(short.data.objectives).toEqual([original.data.objectives[0]]);
+      expect(short.data.resourceOrder).toEqual([{ resourceRef: image.id }]);
+      expect(JSON.stringify(original)).toBe(before);
+      for (const selection of ['all', 'resource:' + original.id]) {
+        await catalog._generateCatalogPreview(pack, entry, selection);
+        const full = generate.mock.calls.at(-1)[0].find(resource => resource.id === original.id);
+        expect(full).toEqual(original);
+        expect(full.data.body).toContain('## More practice');
+      }
+    }
+  );
+  it('preserves other two-resource directions even when they include a practice section', async () => {
+    const pack = selectionPack(['start', 'record']);
+    pack.history[0] = { id: 'start', type: 'directions', data: {
+      body: 'Discuss the picture.\n\n## More practice\n\nKeep this part.',
+      objectives: [{ kind: 'manual', label: 'Talk about the picture', resourceRef: 'record' }]
+    } };
+    pack.history[1].type = 'image';
+    const generate = prepareSelectionPack(pack);
+    await catalog._generateCatalogPreview(pack, entry, 'core');
+    expect(generate.mock.calls[0][0][0]).toEqual(pack.history[0]);
+    expect(generate.mock.calls[0][0][0].data.body).toContain('Keep this part.');
+  });
   it('starts with the explicitly authored core and labels the remaining collection clearly', async () => {
     const pack = selectionPack(['record', 'start']), generate = prepareSelectionPack(pack);
     await render({ selectedSlug: entry.slug });
@@ -256,6 +395,9 @@ describe('published lesson permalinks', () => {
     expect(container.textContent).toContain('Core lesson (2 resources)');
     expect(container.textContent).toContain('All student resources (3)');
     expect(container.textContent).toContain('Other student resources are available in the full collection.');
+    expect(container.querySelector('iframe').nextElementSibling.textContent).toBe('Back to preview controls');
+    await click('Back to preview controls');
+    expect(document.activeElement.id).toBe('catalog-print-selection');
   });
   it.each([[], ['start', 'missing'], ['start', 'start'], ['start', 'teacher'], undefined])('falls back to the full student collection for incomplete or invalid core metadata: %j', async core => {
     const generate = prepareSelectionPack(selectionPack(core));
@@ -320,6 +462,43 @@ describe('published lesson permalinks', () => {
     expect(container.querySelector('#catalog-print-selection').disabled).toBe(true);
     await act(async () => finishImport(false));
     expect(container.querySelector('#catalog-print-selection').disabled).toBe(false);
+  });
+  it('pairs each shape label with its own marker and restarts numbering on the next picture', async () => {
+    new Function('window', readFileSync('doc_pipeline_browser_module.js', 'utf8'))(win);
+    const pack = JSON.parse(readFileSync('allopacks/current/shapes_sorting_size_grade_k.allopack.json', 'utf8'));
+    const before = JSON.stringify(pack);
+    const html = await catalog._generateCatalogPreview(pack, entry, 'core');
+    const printed = new DOMParser().parseFromString(html, 'text/html');
+    const pictures = [...printed.querySelectorAll('.vp-image-wrap')];
+    expect(pictures).toHaveLength(2);
+    expect(printed.querySelector('script')).toBeNull();
+    expect(html).toContain("script-src 'none'");
+    const panels = pack.history.find(item => item.id === 'sss-visual-shapes').data.visualPlan.panels;
+    for (const [i, picture] of pictures.entries()) {
+      const pins = [...picture.querySelectorAll('.catalog-picture-pin')];
+      expect(pins).toHaveLength(panels[i].labels.length);
+      expect(picture.querySelector('img').alt).toBe(panels[i].alt);
+      for (const [index, pin] of pins.entries()) {
+        const label = pin.nextElementSibling;
+        expect(pin.getAttribute('aria-hidden')).toBe('true');
+        expect(pin.textContent).toBe(String(index + 1));
+        expect(label.querySelector('.catalog-picture-number').textContent).toBe(pin.textContent);
+        expect(label.lastChild.textContent).toBe(panels[i].labels[index].text);
+        expect(pin.getAttribute('style')).toContain(label.style.left);
+        expect(pin.getAttribute('style')).toContain(label.style.top);
+      }
+    }
+    expect(JSON.stringify(pack)).toBe(before);
+  });
+  it('keeps a static print document even when the export includes a runtime and embedded data', async () => {
+    const html = '<html><head><script type="application/json">{"id":1}</script></head><body>' +
+      '<p>Compare &lt;script&gt; with &lt;/script&gt;.</p><script>window.demo = true;</script><p>Try again</p></body></html>';
+    win.AlloModules.createDocPipeline = () => ({ generateFullPackHTML: () => html });
+    const printed = new DOMParser().parseFromString(await catalog._generateCatalogPreview(lesson, entry), 'text/html');
+    expect(printed.querySelector('script')).toBeNull();
+    expect(printed.querySelector('.catalog-picture-pin')).toBeNull();
+    expect(printed.body.textContent).toContain('Compare <script> with </script>.');
+    expect(printed.body.textContent).toContain('Try again');
   });
   it('supports explicit full/core/individual previews without mutating source data and keeps print chrome concise', async () => {
     new Function('window', readFileSync('doc_pipeline_module.js', 'utf8'))(win);

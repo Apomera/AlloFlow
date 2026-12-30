@@ -1,6 +1,6 @@
 {
-  "generated": "2026-12-12",
-  "count": 314,
+  "generated": "2026-12-29",
+  "count": 320,
   "keys": [
     "t",
     "addToast",
@@ -111,6 +111,11 @@
     "stemLabOpen",
     "stemLabTool",
     "behaviorLensOpen",
+    "typedAdjustments",
+    "canSuggestLesson",
+    "startAdjustmentPlan",
+    "adjustmentType",
+    "openResourceAdjustments",
     "contentLoaded",
     "hasSourceText",
     "commandGradeLevel",
@@ -123,6 +128,7 @@
     "generateQuiz",
     "generateGlossary",
     "generateSimplified",
+    "generateMathPractice",
     "generateSentenceFrames",
     "generateAnalysis",
     "submitWork",

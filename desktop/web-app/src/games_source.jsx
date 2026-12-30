@@ -945,6 +945,56 @@ var GAME_HOVER_CSS = [
   "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) :where([data-game-review=\"true\"],[data-organizer-game],[data-help-key=\"concept_sort_game\"]) button:hover:not(:disabled):not([aria-disabled=\"true\"]):not([data-org-card-btn=\"true\"]){background-color:#00ff00 !important;background-image:none !important;color:#000000 !important;}",
   "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) :where([data-game-review=\"true\"],[data-organizer-game],[data-help-key=\"concept_sort_game\"]) button:hover:not(:disabled):not([aria-disabled=\"true\"]):not([data-org-card-btn=\"true\"]) *{color:#000000 !important;}",
   '}',
+  // At phone widths two 500px circles used to coincide. Stack the lobes
+  // vertically and reserve the intersection for the shared cards only.
+  `@media (max-width:819px), (max-height:580px) {
+    [data-organizer-game="venn"] [data-org-canvas] { min-height:0; justify-content:flex-start; }
+    [data-organizer-game="venn"] [data-org-canvas] > [role="presentation"] { position:fixed; }
+    [data-organizer-game="venn"] [data-org-subdialog] { max-height:calc(100dvh - 2rem); overflow:auto; overflow-wrap:anywhere; }
+    [data-venn-labels] { display:none; }
+    [data-venn-board] {
+      display:grid; grid-template:repeat(3,minmax(0,1fr)) / minmax(0,1fr); align-items:stretch;
+      width:min(96%,34rem); flex:1 0 18rem; max-height:35rem; margin:auto; padding-block:.375rem;
+      transform:none; isolation:isolate;
+    }
+    [data-venn-board] > [data-org-zone] {
+      grid-column:1; position:relative; inset:auto; width:auto; height:auto; max-width:none; max-height:none;
+      min-height:0; aspect-ratio:auto; padding:0; align-items:center; border-radius:48% / 28%; transform:none;
+    }
+    [data-venn-board] > [data-help-key="venn_drop_zone_a"] { grid-row:1/3; justify-content:flex-start; }
+    [data-venn-board] > [data-help-key="venn_drop_zone_b"] { grid-row:2/4; justify-content:flex-end; }
+    [data-venn-board] > [data-help-key="venn_drop_zone_shared"] { grid-row:2; padding:.375rem 8%; }
+    [data-venn-board] [data-org-zone] > div {
+      flex:none; width:84%; height:50%; min-height:0; align-content:safe center;
+      gap:.375rem; padding:.375rem; overflow:auto; overflow-wrap:anywhere;
+    }
+    [data-venn-board] [data-help-key="venn_drop_zone_shared"] > div { width:100%; height:auto; flex:0 1 auto; }
+    [data-venn-board] [data-org-zone-header] {
+      display:block; max-width:100%; margin:0; flex:none; text-align:center; line-height:1.25;
+      text-transform:uppercase; font-size:.8125rem; font-weight:800; overflow-wrap:anywhere;
+    }
+    [data-venn-board] [data-org-zone] > div > [data-org-zone-header] { flex-basis:100%; border-radius:1rem; }
+    [data-venn-board] [data-venn-item-id] { max-width:100%; font-size:.875rem; padding-inline:.5rem; }
+    [data-organizer-game="venn"] [data-org-bank] { flex:none; display:flex; flex-direction:column; height:clamp(9rem,25dvh,14rem); padding:.625rem; }
+    [data-organizer-game="venn"] [data-org-bank] > div:last-child { flex:1; align-content:flex-start; height:auto; padding:.25rem; gap:.5rem; }
+    [data-organizer-game="venn"] [data-org-bank] [data-org-card] { min-width:0; max-width:100%; overflow-wrap:anywhere; }
+    [data-organizer-game="venn"] [data-org-card-btn] { min-width:0; padding-inline:.5rem; }
+  }
+  @media (max-height:580px) {
+    [data-organizer-game="venn"] [data-game-header] { flex:none; max-height:30dvh; overflow:auto; padding:.5rem; gap:.375rem; }
+    [data-organizer-game="venn"] #venn-game-title { font-size:.875rem; }
+    [data-organizer-game="venn"] [data-game-header] > div { gap:.25rem; }
+    [data-organizer-game="venn"] [data-org-bank] { height:clamp(7.5rem,34dvh,10rem); }
+  }
+  @media (min-width:540px) and (max-height:580px) {
+    [data-venn-board] { grid-template:minmax(0,1fr) / repeat(3,minmax(0,1fr)); width:min(96%,52rem); flex-basis:9rem; max-height:20rem; }
+    [data-venn-board] > [data-org-zone] { border-radius:28% / 48%; justify-content:center; }
+    [data-venn-board] > [data-help-key="venn_drop_zone_a"] { grid-area:1/1/2/3; align-items:flex-start; }
+    [data-venn-board] > [data-help-key="venn_drop_zone_b"] { grid-area:1/2/2/4; align-items:flex-end; }
+    [data-venn-board] > [data-help-key="venn_drop_zone_shared"] { grid-area:1/2/2/3; padding:.25rem .5rem; }
+    [data-venn-board] [data-org-zone] > div { width:50%; height:86%; padding-inline:.75rem; }
+    [data-venn-board] [data-help-key="venn_drop_zone_shared"] > div { width:100%; height:auto; padding:.375rem; }
+  }`,
   '[data-gm-end="4"]{inset-inline-end:1rem;}',
   '[data-gm-end-neg="2"]{inset-inline-end:-0.5rem;}',
   '[data-gm-rounded-s="md"]{border-start-start-radius:0.375rem;border-end-start-radius:0.375rem;}',
@@ -1036,7 +1086,7 @@ const SpeakButton = ({ text, size = 13, className = "" }) => {
     if (isThisPlaying) {
       player.stop();
     } else {
-      player.speak(String(text));
+      player.speak(String(text), { userInitiated: true });
     }
   };
   // Falls back to the English template when the locale string is missing so
@@ -5547,7 +5597,7 @@ const VennGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGameCo
                        data-help-key="venn_back_btn"
                       className="min-h-11 flex items-center gap-1 text-xs font-bold bg-indigo-700 hover:bg-indigo-500 px-3 py-1.5 rounded-full transition-colors border border-indigo-400 focus:ring-2 focus:ring-white"
                   >
-                      <ArrowDown className="rotate-90" size={14} aria-hidden="true"/> {t('concept_map.venn.back_to_editor')}
+                      <ArrowDown className="rotate-90" size={14} aria-hidden="true"/> {typeof window !== 'undefined' && window.__alloLearnerRoleActive ? t('organizer_reflection.back_diagram') : t('concept_map.venn.back_to_editor')}
                   </button>
               </div>
           </div>
@@ -5629,7 +5679,7 @@ const VennGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGameCo
                     </div>
                 </div>
               )}
-              <div className="w-full max-w-[800px] flex justify-between px-4 md:px-12 mb-2 z-20 pointer-events-none">
+              <div data-venn-labels="true" className="w-full max-w-[800px] flex justify-between px-4 md:px-12 mb-2 z-20 pointer-events-none">
                   <div lang={getTitleLang('setA')} data-org-zone-header="true" className="bg-rose-100/95 backdrop-blur-sm border-2 border-rose-300 text-rose-800 font-black uppercase tracking-widest px-6 py-2 rounded-2xl shadow-sm max-w-[300px] text-center pointer-events-auto transform -rotate-2">
                       {getTitle('setA')}
                   </div>
@@ -5637,7 +5687,7 @@ const VennGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGameCo
                       {getTitle('setB')}
                   </div>
               </div>
-              <div className="relative w-full max-w-[800px] h-[300px] md:h-[500px] flex items-center justify-center select-none scale-[0.6] md:scale-100 origin-center">
+              <div data-venn-board="true" className="relative w-full max-w-[800px] h-[300px] md:h-[500px] flex items-center justify-center select-none">
                   <div
                       onDrop={(e) => handleDrop(e, 'setA')}
                       onDragOver={(e) => handleDragOver(e, 'setA')}
@@ -5650,6 +5700,7 @@ const VennGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGameCo
                       data-help-key="venn_drop_zone_a"
                   >
                       <div className="flex flex-wrap gap-2 w-64 content-center justify-center pe-12 h-64 overflow-y-auto custom-scrollbar">
+                          <h4 lang={getTitleLang('setA')} data-org-zone-header="true" className="hidden text-rose-800">{getTitle('setA')}</h4>
                           {vennSetA.map(item => (
                               <button
                                 key={item.id}
@@ -5679,6 +5730,7 @@ const VennGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGameCo
                       data-help-key="venn_drop_zone_b"
                   >
                       <div className="flex flex-wrap gap-2 w-64 content-center justify-center ps-12 h-64 overflow-y-auto custom-scrollbar">
+                          <h4 lang={getTitleLang('setB')} data-org-zone-header="true" className="hidden text-blue-800">{getTitle('setB')}</h4>
                           {vennSetB.map(item => (
                               <button
                                 key={item.id}
@@ -5729,7 +5781,7 @@ const VennGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGameCo
               </div>
           </div>
           <div data-org-bank="true" className="h-44 bg-slate-50 border-t border-slate-200 p-4 shadow-[0_-4px_20px_rgba(0,0,0,0.05)] z-40" data-help-key="venn_item_bank">
-              <div className="text-xs font-bold text-slate-700 uppercase tracking-widest mb-2 text-center">{t('concept_sort.instructions')}</div>
+              <div className="text-xs font-bold text-slate-700 mb-2 text-center">{t('concept_map.overlay.venn_instructions_tap')}</div>
               <div className="flex flex-wrap gap-3 justify-center overflow-y-auto h-full pb-8">
                   {vennBank.map(item => (
                       <div

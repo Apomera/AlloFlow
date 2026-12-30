@@ -40,7 +40,7 @@
       "timestamp": "2026-12-05T18:30:00.000Z",
       "meta": "Grades 9-12 • Lesson guide • 4 auto-checking goals",
       "data": {
-        "body": "**Due:** (your teacher will tell you)\n\nTrace how constitutional rules share power across branches and levels of government—and analyze how disputes over authority get resolved.\n\n1. Read **Shared Authority by Design: Checks, Balances, and Constitutional Interpretation**.\n2. Study the **Constitutional Systems Glossary** and win the **Crossword** and **Word Scramble**.\n3. Explore **Three Branches & the Veto Override Process** and **Federalism & Constitutional Interpretation**, and toggle labels to review each check.\n4. Keep **Quick Map of Constitutional Checks & Federalism** nearby as a reference.\n5. Complete **Sort It: Which Constitutional Check or Level of Power Applies?**\n6. Take **Check Your Understanding: Checks, Balances & Federalism** and review **Common Questions About Checks, Balances & the Constitution**.\n7. Practice civic reasoning with **Analyze Like a Constitutional Scholar** and **Remember Constitutional Checks & Powers**.\n8. Finish **Constitutional Brief Challenge: Resolving a Disputed Civic Policy** using branch checks and federalism evidence.\n\nYou may write, speak, diagram, or use assistive tools to share your analysis.",
+        "body": "**Due:** (your teacher will tell you)\n\nTrace how constitutional rules share power across branches and levels of government—and analyze how disputes over authority get resolved.\n\n1. Read **Shared Authority by Design: Checks, Balances, and Constitutional Interpretation**.\n2. Study the **Constitutional Systems Glossary**. In AlloFlow, practice with the **Crossword** and **Word Scramble**. On paper, sketch or explain one term in your own words.\n3. Explore **Three Branches & the Veto Override Process** and **Federalism & Constitutional Interpretation**, and toggle labels to review each check.\n4. Keep **Quick Map of Constitutional Checks & Federalism** nearby as a reference.\n5. Complete **Sort It: Which Constitutional Check or Level of Power Applies?**\n6. Take **Check Your Understanding: Checks, Balances & Federalism** and review **Common Questions About Checks, Balances & the Constitution**.\n7. Practice civic reasoning with **Analyze Like a Constitutional Scholar** and **Remember Constitutional Checks & Powers**.\n8. Finish **Constitutional Brief Challenge: Resolving a Disputed Civic Policy** using branch checks and federalism evidence.\n\nYou may write, speak, diagram, or use assistive tools to share your analysis.",
         "objectives": [
           {
             "id": "cb-goal-crossword",
@@ -51,7 +51,7 @@
           },
           {
             "id": "cb-goal-scramble",
-            "label": "Win the Word Scramble",
+            "label": "Try every word in Word Scramble",
             "kind": "game",
             "gameType": "wordScramble",
             "resourceRef": "cb-glossary"

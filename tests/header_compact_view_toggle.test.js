@@ -1,6 +1,5 @@
-// The compact header kept Dashboard, Session and Setup but dropped the
-// teacher/student switch, so checking the student side meant expanding the
-// header first. It now carries the same gated switch, labeled.
+// Compact and expanded headers share the same gated teacher/student switch.
+// On phones it belongs in the first row when opening More from either workspace.
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
@@ -44,6 +43,21 @@ function mount(role, extra = {}) {
 }
 const toggle = () => host.querySelector('[data-compact-view-toggle]');
 const expandedControls = { UiLanguageSelector: () => null, GlobalMuteButton: () => null, AnimatedNumber: () => null };
+
+describe('privacy reminder while starting up', () => {
+  it.each(['missing', 'key'])('keeps the appropriate notice visible when labels return %s', mode => {
+    const t = key => key.startsWith('header.pii_warning_') && mode === 'missing' ? undefined : STRINGS[key] || key;
+    const update = mount({ isTeacherMode: true }, { t });
+    const notice = () => host.querySelector('.allo-premium-pii-text').textContent;
+    expect(notice()).toMatch(/student names/);
+    update({ isParentMode: true });
+    expect(notice()).toMatch(/student names/);
+    update({ isIndependentMode: true });
+    expect(notice()).toMatch(/student names/);
+    update({ isTeacherMode: false });
+    expect(notice()).toMatch(/your real name/);
+  });
+});
 
 describe('student status translations', () => {
   it.each([
@@ -195,6 +209,7 @@ describe('compact header view switch', () => {
     const setIsTeacherMode = vi.fn();
     mount({ isTeacherMode: true, isIndependentMode: false, isParentMode: false, setIsTeacherMode });
     expect(host.querySelector('[data-help-key="header_rerun_wizard"]'), 'compact header is mounted').not.toBeNull();
+    expect(toggle().title).toBe('Switch to Student View');
     expect(toggle().getAttribute('aria-label')).toBe('Switch to Student View');
     expect(toggle().textContent).toBe('Student view');
     expect(toggle().closest('nav'), 'outside the scrolling nav').toBeNull();
@@ -234,5 +249,164 @@ describe('compact header view switch', () => {
     expect(expanded).toContain('{viewModeAvailable && (');
     expect(expanded).toContain('onClick={toggleViewMode}');
     expect(src.split("setPendingRole('toggle_view')").length - 1, 'one gate, not two copies').toBe(1);
+  });
+});
+
+describe('phone role and workspace routes', () => {
+  const more = () => host.querySelector('[data-help-key="header_settings_toggle"]');
+  const workspace = () => host.querySelector('[data-header-lesson-map-toggle]');
+  const currentRole = () => host.querySelector('[data-header-current-role]');
+  const press = button => act(() => { button.focus(); button.click(); });
+  const toggleBar = () => {
+    press(more());
+    act(() => vi.advanceTimersByTime(50));
+    expect(document.activeElement).toBe(more());
+  };
+  const escape = element => act(() => {
+    element.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+  });
+  const checkDestination = (button, label) => {
+    expect(button.querySelector('span:not([aria-hidden])').textContent).toBe(label);
+    expect(button.getAttribute('aria-label').toLowerCase()).toContain(label.toLowerCase());
+  };
+  let priorWidth;
+  beforeEach(() => {
+    priorWidth = window.innerWidth;
+    window.innerWidth = 390;
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    window.innerWidth = priorWidth;
+  });
+
+  it.each([
+    ['spanish_latin_america', true], ['spanish_castilian', false],
+    ['arabic', true], ['arabic', false],
+  ])('keeps More and the role round trip distinct from workspace navigation in %s (map %s)', (slug, lessonMapMode) => {
+    const pack = JSON.parse(readFileSync(resolve('lang', slug + '.js'), 'utf8'));
+    const t = key => key.split('.').reduce((v, k) => v?.[k], pack);
+    const role = { isTeacherMode: true, setIsTeacherMode: vi.fn() };
+    const onToggleLessonMap = vi.fn(), handleSetActiveViewToDashboard = vi.fn();
+    const update = mount(role, {
+      ...expandedControls, t, lessonMapMode, onToggleLessonMap, handleSetActiveViewToDashboard
+    });
+    const destination = lessonMapMode ? pack.lesson_map.rail_full_workspace : pack.lesson_map.title;
+    const phoneMore = () => more().querySelector('.allo-compact-phone-label').textContent.trim();
+    expect(phoneMore().endsWith(pack.common.more)).toBe(true);
+    expect(phoneMore()).not.toContain(pack.lesson_map.workspace_menu);
+    expect(currentRole().textContent).toBe(pack.roles.teacher);
+    checkDestination(toggle(), pack.header.nav_student_view);
+    checkDestination(workspace(), destination);
+    expect(host.querySelector('.allo-premium-pii-text').textContent).toBe(pack.header.pii_warning_plain);
+
+    toggleBar();
+    expect(host.querySelector('.allo-expanded-pii-chip').textContent).toContain(pack.header.pii_warning_plain);
+    checkDestination(workspace(), destination);
+    const student = host.querySelector('[data-help-key="header_view_student"]');
+    expect(host.querySelector('[data-more-current="tools"] #tour-header-tools button')).toBe(student);
+    checkDestination(student, pack.header.nav_student_view);
+    press(student);
+    expect(role.setIsTeacherMode).toHaveBeenLastCalledWith(false);
+    update({ ...role, isTeacherMode: false });
+    expect(document.activeElement).toBe(more());
+    expect(currentRole().textContent).toBe(pack.roles.student);
+    expect(workspace()).toBeNull();
+
+    toggleBar();
+    const teacher = host.querySelector('[data-help-key="header_view_teacher"]');
+    checkDestination(teacher, pack.header.nav_teacher_view);
+    press(teacher);
+    expect(role.setIsTeacherMode).toHaveBeenLastCalledWith(true);
+    update(role);
+    expect(document.activeElement).toBe(more());
+    expect(onToggleLessonMap).not.toHaveBeenCalled();
+    expect(handleSetActiveViewToDashboard).not.toHaveBeenCalled();
+    checkDestination(workspace(), destination);
+    press(workspace());
+    expect(onToggleLessonMap).toHaveBeenCalledOnce();
+    expect(role.setIsTeacherMode).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([true, false])('opens on Tools again after Escape from another section (map %s)', lessonMapMode => {
+    window.innerWidth = 320;
+    mount({ isTeacherMode: true }, { ...expandedControls, lessonMapMode });
+    const workspaceAction = lessonMapMode ? 'Switch to Full Workspace' : 'Open Lesson Map';
+    expect(workspace().getAttribute('aria-label')).toBe(workspaceAction);
+    toggleBar();
+    expect(workspace().getAttribute('aria-label')).toBe(workspaceAction);
+    const deck = host.querySelector('#allo-expanded-controls');
+    deck.scrollTop = 80;
+    const language = host.querySelector('[data-more-section="language"]');
+    press(language);
+    expect(deck.scrollTop).toBe(0);
+    expect(language.getAttribute('aria-pressed')).toBe('true');
+    escape(language);
+    expect(document.activeElement).toBe(more());
+    expect(more().getAttribute('aria-expanded')).toBe('false');
+    toggleBar();
+    const student = host.querySelector('[data-more-current="tools"] [data-help-key="header_view_student"]');
+    expect(student).not.toBeNull();
+    student.focus();
+    escape(student);
+    expect(document.activeElement).toBe(more());
+  });
+
+  it('does not reopen if Escape arrives during a pending Collapse', () => {
+    mount({ isTeacherMode: true }, expandedControls);
+    toggleBar();
+    press(more());
+    escape(document);
+    act(() => vi.advanceTimersByTime(50));
+    expect(more().getAttribute('aria-expanded')).toBe('false');
+    expect(document.activeElement).toBe(more());
+  });
+
+  it('leaves Escape to a modal while the header is open', () => {
+    mount({ isTeacherMode: true }, expandedControls);
+    toggleBar();
+    const modal = document.createElement('div');
+    modal.setAttribute('aria-modal', 'true');
+    document.body.append(modal);
+    try {
+      escape(more());
+      expect(more().getAttribute('aria-expanded')).toBe('true');
+    } finally {
+      modal.remove();
+    }
+    escape(more());
+    expect(more().getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('shows the active learner role after a family handoff and keeps the adult controls gated', () => {
+    const role = { isTeacherMode: true, isParentMode: true, setIsTeacherMode: vi.fn() };
+    const setIsGateOpen = vi.fn(), setPendingRole = vi.fn();
+    const update = mount(role, {
+      ...expandedControls, APP_CONFIG: { _cfg_validation_key: 'k' }, setIsGateOpen, setPendingRole
+    });
+    expect(host.querySelector('[data-help-key="header_home_behavior_tools"]')).not.toBeNull();
+    toggleBar();
+    press(host.querySelector('[data-help-key="header_view_student"]'));
+    update({ ...role, isTeacherMode: false });
+    expect(currentRole().textContent).toBe('Student');
+    expect(host.querySelector('[data-help-key="header_home_behavior_tools"]')).toBeNull();
+    toggleBar();
+    expect(host.querySelector('[data-help-key="header_home_behavior_tools"]')).toBeNull();
+    press(host.querySelector('[data-help-key="header_view_teacher"]'));
+    expect(setPendingRole).toHaveBeenCalledWith('toggle_view');
+    expect(setIsGateOpen).toHaveBeenCalledWith(true);
+    expect(role.setIsTeacherMode.mock.calls).toEqual([[false]]);
+  });
+
+  it.each([true, false])('keeps role switching unavailable in both layouts (student link %s)', isStudentLinkMode => {
+    mount({ isTeacherMode: !isStudentLinkMode, isIndependentMode: !isStudentLinkMode }, {
+      ...expandedControls, isStudentLinkMode
+    });
+    const switches = '[data-help-key="header_view_student"], [data-help-key="header_view_teacher"]';
+    expect(host.querySelector(switches)).toBeNull();
+    toggleBar();
+    expect(host.querySelector(switches)).toBeNull();
+    expect(host.querySelector('[data-help-key="header_educator_hub"]')).toBeNull();
+    expect(host.querySelector('[data-help-key="header_settings_voice"]')).not.toBeNull();
   });
 });

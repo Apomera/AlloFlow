@@ -381,20 +381,33 @@ function DbqProvenanceEditor(props) {
 }
 // Every document needs a unique id: responses and navigation are keyed by it.
 function dbqNormalizeDocs(documents) {
+  const docs = (Array.isArray(documents) ? documents : []).filter(doc => doc && typeof doc === 'object' && !Array.isArray(doc));
+  // A generated id must not claim a later document's saved answers.
+  const reserved = new Set(docs.map(doc => String(doc.id ?? '').trim()));
   const used = new Set();
+  let next = 0;
   const nextId = () => {
-    for (let n = 0;; n++) {
+    for (;;) {
+      const n = next++;
       const id = String.fromCharCode(65 + n % 26) + (n >= 26 ? Math.floor(n / 26) + 1 : '');
-      if (!used.has(id)) return id;
+      if (!reserved.has(id)) return id;
     }
   };
-  return (Array.isArray(documents) ? documents : []).filter(doc => doc && typeof doc === 'object' && !Array.isArray(doc)).map(doc => {
+  // Preserve question positions because the answer key includes that index.
+  const questions = value => {
+    if (typeof value === 'string' && value.trim()) return [value];
+    if (!Array.isArray(value)) return [];
+    return value.map(q => typeof q === 'string' ? q : typeof q?.question === 'string' ? q.question : '');
+  };
+  return docs.map(doc => {
     let id = doc.id == null ? '' : String(doc.id).trim();
     if (!id || used.has(id)) id = nextId();
     used.add(id);
-    return id === doc.id ? doc : {
+    return {
       ...doc,
-      id
+      id,
+      sourcingQuestions: questions(doc.sourcingQuestions),
+      analysisQuestions: questions(doc.analysisQuestions)
     };
   });
 }
@@ -1402,13 +1415,13 @@ function DbqView(props) {
   const docsMissing = docCount && Number(docCount.requested) > docs.length ? Number(docCount.requested) - docs.length : 0;
   const docIdSet = new Set(docs.map(doc => doc.id));
   const knownDocIds = ids => (Array.isArray(ids) ? ids : []).map(String).filter(id => docIdSet.has(id));
-  const rubric = dbqData.rubric || [];
+  const rubric = (Array.isArray(dbqData.rubric) ? dbqData.rubric : []).filter(row => typeof row?.criteria === 'string' && row.criteria.trim());
   const claims = (Array.isArray(dbqData.corroborationClaims) ? dbqData.corroborationClaims : []).filter(claim => claim && typeof claim === 'object').map(claim => ({
     ...claim,
     supportingDocs: knownDocIds(claim.supportingDocs),
     challengingDocs: knownDocIds(claim.challengingDocs)
   }));
-  const resId = generatedContent?.id || 'dbq';
+  const resId = generatedContent?.id ?? 'dbq';
   const r = studentResponses && studentResponses[resId] || {};
   const tabKeys = ['documents', 'corroboration', 'essay', 'rubric'];
   const dbqTab = tabKeys.includes(r._dbqTab) ? r._dbqTab : 'documents';
@@ -1427,7 +1440,8 @@ function DbqView(props) {
       behavior: 'instant'
     });
   }, [dbqTab]);
-  const dbqActiveDoc = String(r._dbqActiveDoc || docs[0]?.id || 'A');
+  const requestedDoc = String(r._dbqActiveDoc ?? '');
+  const dbqActiveDoc = docIdSet.has(requestedDoc) ? requestedDoc : docs[0]?.id || 'A';
   // The briefing card (title, historical context, print/timer, progress steps)
   // is reference material, not work surface. On a short window, or with a long
   // historical context, it crowded the documents into a few visible lines with
@@ -1440,17 +1454,30 @@ function DbqView(props) {
   // (The excerpt's Highlight/Listen/Vocab row is a normal row above the text;
   // it was absolutely positioned over the first lines on phones.)
   const [speakingDocId, setSpeakingDocId] = React.useState(null);
-  const [manualQuote, setManualQuote] = React.useState('');
-  const [manualNote, setManualNote] = React.useState('');
+  const [annotationDrafts, setAnnotationDrafts] = React.useState({});
+  const {
+    quote: manualQuote = '',
+    note: manualNote = ''
+  } = annotationDrafts[dbqActiveDoc] || {};
+  const editAnnotation = patch => setAnnotationDrafts(prev => ({
+    ...prev,
+    [dbqActiveDoc]: {
+      ...prev[dbqActiveDoc],
+      ...patch
+    }
+  }));
   const [refDrawerOpen, setRefDrawerOpen] = React.useState(false);
   const [refDrawerDocId, setRefDrawerDocId] = React.useState(null);
+  const [insertNotice, setInsertNotice] = React.useState('');
   const bionicOn = typeof window !== 'undefined' && typeof window.__alloUseBionic === 'function' ? window.__alloUseBionic() : false;
   const bt = s => bionicOn && typeof s === 'string' && typeof window !== 'undefined' && typeof window.__alloBionicReact === 'function' ? window.__alloBionicReact(s) : s;
   const excerptBodyRef = React.useRef(null);
   const speechListenerRef = React.useRef(null);
+  const speechRunRef = React.useRef(0);
   const speakingDocIdRef = React.useRef(null);
   speakingDocIdRef.current = speakingDocId;
   const stopSpeechListener = () => {
+    speechRunRef.current++;
     if (speechListenerRef.current) window.removeEventListener('allo-speech-state', speechListenerRef.current);
     speechListenerRef.current = null;
   };
@@ -1468,20 +1495,21 @@ function DbqView(props) {
   React.useEffect(() => {
     stopActiveDbqSpeech();
     setSpeakingDocId(null);
-    setManualQuote('');
-    setManualNote('');
+    setAnnotationDrafts({});
     setRefDrawerOpen(false);
     setRefDrawerDocId(null);
-  }, [resId]);
+  }, [resId, props.feedbackScopeKey]);
   const speakDbqText = (slotId, rawText) => {
     const text = String(rawText || '').trim();
     if (!text && speakingDocId !== slotId) return;
     const player = typeof window !== 'undefined' ? window.AlloSpeechPlayer : null;
+    stopSpeechListener();
+    const run = speechRunRef.current;
     const finished = () => {
+      if (speechRunRef.current !== run) return;
       stopSpeechListener();
       setSpeakingDocId(current => current === slotId ? null : current);
     };
-    stopSpeechListener();
     if (speakingDocId === slotId) {
       if (player) player.stop();else if (window.speechSynthesis) window.speechSynthesis.cancel();
       setSpeakingDocId(null);
@@ -1501,14 +1529,18 @@ function DbqView(props) {
       speechListenerRef.current = onState;
       window.addEventListener('allo-speech-state', onState);
       setSpeakingDocId(slotId);
-      Promise.resolve(player.speak(text, {
-        voice: selectedVoice || 'Kore',
-        ...(docLang ? {
-          language: docLang
-        } : {})
-      })).then(result => {
-        if (result === null && ourId === null) finished();
-      }, finished);
+      try {
+        Promise.resolve(player.speak(text, {
+          voice: selectedVoice || 'Kore',
+          ...(docLang ? {
+            language: docLang
+          } : {})
+        })).then(result => {
+          if (result === null) finished();
+        }, finished);
+      } catch (_) {
+        finished();
+      }
     } else if (window.speechSynthesis) {
       if (window.__alloMuted === true) return;
       setSpeakingDocId(slotId);
@@ -1579,6 +1611,7 @@ function DbqView(props) {
   }, [feedbackScope]);
   const setDbq = (key, val) => {
     if (feedbackLive.current.scope !== feedbackScope) return;
+    if (key === '_essayText' || key === '_dbqTab') setInsertNotice('');
     feedbackLive.current = {
       ...feedbackLive.current,
       responses: {
@@ -1648,8 +1681,20 @@ function DbqView(props) {
   };
   const setDoc = docId => setDbq('_dbqActiveDoc', docId);
   const activeDoc = docs.find(d => d.id === dbqActiveDoc) || docs[0];
-  const annotations = r._annotations || {};
-  const essayText = r._essayText || '';
+  const annotations = Object.fromEntries(Object.entries(r._annotations || {}).filter(([, rows]) => Array.isArray(rows)).map(([id, rows]) => [id, rows.filter(row => typeof row?.text === 'string').map(row => typeof row.note === 'string' ? row : {
+    ...row,
+    note: ''
+  })]));
+  const essayText = typeof r._essayText === 'string' ? r._essayText : '';
+  const appendEvidence = text => {
+    const sep = essayText && !/\s$/.test(essayText) ? ' ' : '';
+    const next = essayText + sep + text;
+    if (next.length > DBQ_LIMITS.essay) {
+      setInsertNotice(dbqT(t, 'dbq.essay_insert_limit', 'This would exceed the character limit. Shorten your essay and try again.'));
+      return;
+    }
+    setDbq('_essayText', next);
+  };
   const aiFeedback = feedbackFor('_aiFeedback') || '';
   const selfScores = r._selfScores || {};
   const rubricScores = rubric.filter(row => ['1', '2', '3', '4'].includes(String(selfScores[row.criteria]))).map(row => [row.criteria, Number(selfScores[row.criteria])]);
@@ -1690,6 +1735,7 @@ function DbqView(props) {
   const renderDbqDictation = (label, currentValue, onApply, maxLen) => {
     if (typeof window === 'undefined' || typeof window.AlloDictationButton !== 'function') return null;
     return React.createElement(window.AlloDictationButton, {
+      key: dbqActiveDoc,
       t,
       language: props.language || generatedContent?.config?.language,
       label,
@@ -1706,7 +1752,8 @@ function DbqView(props) {
         const after = cur.slice(end);
         const lead = before && !/[\s(\[“‘]$/.test(before) ? ' ' : '';
         const trail = after && !/^[\s.,?!:)\]”’،؛؟]/.test(after) ? ' ' : '';
-        const nextVal = (before + lead + clean + trail + after).slice(0, maxLen);
+        const nextVal = before + lead + clean + trail + after;
+        if (nextVal.length > maxLen) return 'character-limit';
         onApply(nextVal);
         if (el && el.isConnected && typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
           const caretPos = Math.min(nextVal.length, before.length + lead.length + clean.length);
@@ -2343,11 +2390,7 @@ function DbqView(props) {
       key: doc.id,
       type: "button",
       "aria-pressed": dbqActiveDoc === doc.id,
-      onClick: () => {
-        setDoc(doc.id);
-        setManualQuote('');
-        setManualNote('');
-      },
+      onClick: () => setDoc(doc.id),
       style: {
         textAlign: 'start'
       },
@@ -2451,97 +2494,7 @@ function DbqView(props) {
           if (docKaraokePlaying || dbqAudio.isPlaying) dbqAudio.stop();else dbqAudio.playFrom(docStartIdx);
           return;
         }
-        const text = activeDoc.excerpt || '';
-        if (!text) return;
-        const docId = activeDoc.id;
-        const player = typeof window !== 'undefined' ? window.AlloSpeechPlayer : null;
-        const finished = () => {
-          stopSpeechListener();
-          setSpeakingDocId(current => current === docId ? null : current);
-        };
-        stopSpeechListener();
-        if (speakingDocId === docId) {
-          if (player) player.stop();else if (window.speechSynthesis) window.speechSynthesis.cancel();
-          setSpeakingDocId(null);
-          return;
-        }
-        if (player) {
-          let ourId = null;
-          const onState = e => {
-            const d = e.detail || {};
-            if (ourId === null) {
-              if (d.isPlaying) ourId = d.currentId;
-              return;
-            }
-            if (!d.isPlaying || d.currentId !== ourId) finished();
-          };
-          speechListenerRef.current = onState;
-          window.addEventListener('allo-speech-state', onState);
-          setSpeakingDocId(docId);
-          const docLang = window.AlloModules?.TextPipelineHelpers?.getArtifactPrimaryLanguage?.(generatedContent) || generatedContent?.config?.language || generatedContent?.language || undefined;
-          Promise.resolve(player.speak(text, {
-            voice: selectedVoice || 'Kore',
-            ...(docLang ? {
-              language: docLang
-            } : {})
-          })).then(result => {
-            if (result === null && ourId === null) finished();
-          }, finished);
-        } else if (window.speechSynthesis) {
-          if (window.__alloMuted === true) return;
-          const docLang = window.AlloModules?.TextPipelineHelpers?.getArtifactPrimaryLanguage?.(generatedContent) || generatedContent?.config?.language || generatedContent?.language || undefined;
-          setSpeakingDocId(docId);
-          window.speechSynthesis.cancel();
-          const u = new SpeechSynthesisUtterance(text);
-          if (docLang && typeof window.languageToTTSCode === 'function') {
-            try {
-              u.lang = window.languageToTTSCode(docLang);
-            } catch (_) {}
-          }
-          u.rate = window.__alloPlaybackRate || 1;
-          u.volume = Number.isFinite(window.__alloVoiceVolume) ? Math.max(0, Math.min(1, window.__alloVoiceVolume)) : 1;
-          if (typeof window.__alloIsGlobalMuted === 'function' ? window.__alloIsGlobalMuted() : !!(window._alloGlobalMute || window.__alloMuted)) {
-            finished();
-            return;
-          }
-          u.onend = finished;
-          u.onerror = finished;
-          (function (_u) {
-            try {
-              if (typeof window !== "undefined") {
-                if (typeof window.__alloIsGlobalMuted === "function" && window.__alloIsGlobalMuted() || window._alloGlobalMute === true || window._alloGlobalMuted === true || window.__alloFlowMuted === true || window.__alloSoundMuted === true || typeof window.__alloIsTtsOff === "function" && window.__alloIsTtsOff() || typeof window.__alloIsTtsDisabled === "function" && window.__alloIsTtsDisabled()) {
-                  try {
-                    if (_u && typeof _u.onend === "function") _u.onend();
-                  } catch (_) {}
-                  return;
-                }
-                try {
-                  var _rc = window.localStorage && window.localStorage.getItem("alloflow_ai_config");
-                  if (_rc) {
-                    var _pc = JSON.parse(_rc, function (k, v) {
-                      return k === "__proto__" || k === "constructor" || k === "prototype" ? undefined : v;
-                    });
-                    if (_pc && _pc.ttsProvider === "off") {
-                      try {
-                        if (_u && typeof _u.onend === "function") _u.onend();
-                      } catch (_) {}
-                      return;
-                    }
-                  }
-                } catch (_) {}
-                if (_u) {
-                  if (!_u.lang || !/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(String(_u.lang))) {
-                    var _dl = typeof document !== "undefined" && document.documentElement && document.documentElement.lang || "en";
-                    _u.lang = /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(_dl) ? _dl : "en";
-                  }
-                  if (typeof window.__alloVoiceVolume === "number" && isFinite(window.__alloVoiceVolume)) _u.volume = Math.max(0, Math.min(1, window.__alloVoiceVolume));
-                  if (typeof window.__alloPlaybackRate === "number" && isFinite(window.__alloPlaybackRate) && window.__alloPlaybackRate > 0) _u.rate = Math.max(0.5, Math.min(2, window.__alloPlaybackRate));
-                }
-              }
-            } catch (_) {}
-            window.speechSynthesis.speak(_u);
-          })(u);
-        }
+        speakDbqText(activeDoc.id, activeDoc.excerpt);
       },
       "data-dbq-listen": true,
       "aria-pressed": docListenActive,
@@ -2648,7 +2601,9 @@ function DbqView(props) {
     type: "text",
     maxLength: DBQ_LIMITS.annotationNote,
     value: manualQuote,
-    onChange: e => setManualQuote(e.target.value.slice(0, DBQ_LIMITS.annotationNote)),
+    onChange: e => editAnnotation({
+      quote: e.target.value.slice(0, DBQ_LIMITS.annotationNote)
+    }),
     placeholder: L('dbq.quote_placeholder', 'Paste or type a quote from the document...'),
     "aria-label": L('dbq.quote_aria', 'Quote from document'),
     className: "flex-1 min-h-11 text-xs border border-slate-400 rounded px-2.5 py-1.5 bg-white text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600"
@@ -2656,7 +2611,9 @@ function DbqView(props) {
     type: "text",
     maxLength: DBQ_LIMITS.annotationNote,
     value: manualNote,
-    onChange: e => setManualNote(e.target.value.slice(0, DBQ_LIMITS.annotationNote)),
+    onChange: e => editAnnotation({
+      note: e.target.value.slice(0, DBQ_LIMITS.annotationNote)
+    }),
     placeholder: t("placeholders.add_note") || L('dbq.note_placeholder', 'Add note...'),
     "aria-label": L('dbq.note_aria', 'Note about this quote'),
     className: "flex-1 min-h-11 text-xs border border-slate-400 rounded px-2.5 py-1.5 bg-white text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600"
@@ -2677,8 +2634,10 @@ function DbqView(props) {
           id: Date.now()
         }]
       });
-      setManualQuote('');
-      setManualNote('');
+      editAnnotation({
+        quote: '',
+        note: ''
+      });
       addToast && addToast(t("toasts.highlight_saved"));
     },
     className: "min-h-11 text-xs font-bold bg-yellow-200 hover:bg-yellow-300 text-yellow-950 px-3 py-1.5 rounded-lg border border-yellow-400 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600"
@@ -3193,11 +3152,7 @@ Rules:
     }, prevDoc ? /*#__PURE__*/React.createElement("button", {
       type: "button",
       "data-dbq-nav-prev": true,
-      onClick: () => {
-        setDoc(prevDoc.id);
-        setManualQuote('');
-        setManualNote('');
-      },
+      onClick: () => setDoc(prevDoc.id),
       className: "min-h-11 inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
     }, "← ", L('dbq.prev_doc', 'Previous: {doc}', {
       doc: docLabel(prevDoc.id)
@@ -3210,11 +3165,7 @@ Rules:
     })), nextDoc ? /*#__PURE__*/React.createElement("button", {
       type: "button",
       "data-dbq-nav-next": true,
-      onClick: () => {
-        setDoc(nextDoc.id);
-        setManualQuote('');
-        setManualNote('');
-      },
+      onClick: () => setDoc(nextDoc.id),
       className: "min-h-11 inline-flex items-center gap-1.5 rounded-xl border border-indigo-300 bg-indigo-50 px-3.5 py-2 text-xs font-bold text-indigo-800 hover:bg-indigo-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
     }, L('dbq.next_doc', 'Next: {doc}', {
       doc: docLabel(nextDoc.id)
@@ -3582,7 +3533,10 @@ Score strictly according to ${dbqEscapeUntrusted(gradeLevel, DBQ_LIMITS.promptGr
     return totalSaved > 0 ? ' · ' + totalSaved + ' ' + L('dbq.saved_quotes_short', 'saved quotes') : '';
   })(), ")"), /*#__PURE__*/React.createElement("span", {
     className: "text-xs font-semibold text-amber-800"
-  }, L('dbq.open_while_writing', 'Open while writing'))), refDrawerDocId && /*#__PURE__*/React.createElement("div", {
+  }, L('dbq.open_while_writing', 'Open while writing'))), insertNotice && /*#__PURE__*/React.createElement("p", {
+    role: "status",
+    className: "mt-2 text-sm font-semibold text-amber-950"
+  }, insertNotice), refDrawerDocId && /*#__PURE__*/React.createElement("div", {
     className: "mt-2 flex items-center justify-between gap-2 rounded-lg bg-indigo-50 border border-indigo-200 px-3 py-1.5 text-xs"
   }, /*#__PURE__*/React.createElement("span", {
     className: "font-bold text-indigo-900"
@@ -3607,9 +3561,7 @@ Score strictly according to ${dbqEscapeUntrusted(gradeLevel, DBQ_LIMITS.promptGr
     }, docLabel(doc.id), doc.title ? ': ' + doc.title : ''), /*#__PURE__*/React.createElement("button", {
       type: "button",
       onClick: () => {
-        const cite = `According to Document ${doc.id}, `;
-        const sep = essayText && !/\s$/.test(essayText) ? ' ' : '';
-        setDbq('_essayText', (essayText + sep + cite).slice(0, DBQ_LIMITS.essay));
+        appendEvidence(`According to Document ${doc.id}, `);
       },
       className: "min-h-11 text-xs font-bold px-3 py-1.5 rounded-md border border-indigo-300 bg-indigo-50 text-indigo-800 hover:bg-indigo-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
     }, "+ ", L('dbq.cite_doc', 'Cite {doc}', {
@@ -3633,9 +3585,7 @@ Score strictly according to ${dbqEscapeUntrusted(gradeLevel, DBQ_LIMITS.promptGr
       type: "button",
       "data-dbq-insert-quote": `${doc.id}-${ai}`,
       onClick: () => {
-        const snippet = `"${ann.text}" (Document ${doc.id})`;
-        const sep = essayText && !/\s$/.test(essayText) ? ' ' : '';
-        setDbq('_essayText', (essayText + sep + snippet).slice(0, DBQ_LIMITS.essay));
+        appendEvidence(`"${ann.text}" (Document ${doc.id})`);
       },
       className: "min-h-11 shrink-0 text-xs font-bold px-3 py-1.5 rounded border border-amber-400 bg-amber-100 text-amber-950 hover:bg-amber-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600"
     }, L('dbq.insert_quote', 'Insert quote'))))));
@@ -3658,15 +3608,7 @@ Score strictly according to ${dbqEscapeUntrusted(gradeLevel, DBQ_LIMITS.promptGr
     n: essayText.split(/\s+/).filter(Boolean).length
   }))), /*#__PURE__*/React.createElement("div", {
     className: "flex gap-3 items-center flex-wrap"
-  }, typeof window !== 'undefined' && typeof window.AlloDictationButton === 'function' && React.createElement(window.AlloDictationButton, {
-    t,
-    language: props.language || generatedContent?.config?.language,
-    label: L('dbq.dictate_essay', 'Dictate essay'),
-    onTranscript: spoken => {
-      const sep = essayText && !/\s$/.test(essayText) ? ' ' : '';
-      setDbq('_essayText', (essayText + sep + spoken).slice(0, DBQ_LIMITS.essay));
-    }
-  }), /*#__PURE__*/React.createElement("button", {
+  }, renderDbqDictation(L('dbq.dictate_essay', 'Dictate essay'), essayText, nextVal => setDbq('_essayText', nextVal), DBQ_LIMITS.essay), /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-dbq-listen-essay": true,
     "aria-pressed": speakingDocId === '__essay__',

@@ -298,43 +298,53 @@ function EndSessionPreview({
     { id: 'extend', label: tx('end_session.note_chip_extend', '+ Ready to extend'), snippet: tx('end_session.note_snippet_extend', 'Ready for extension challenge: ') },
     { id: 'vocab', label: tx('end_session.note_chip_vocab', '+ Revisit key terms'), snippet: tx('end_session.note_snippet_vocab', 'Revisit key vocabulary with: ') },
   ];
-  const noteSelectionRef = React.useRef({ start: null, end: null });
-  const captureNoteSelection = (el) => {
+  const [noteStarterNeedsSpace, setNoteStarterNeedsSpace] = React.useState(false);
+  const noteSelectionRef = React.useRef(null);
+  const pendingNoteCaretRef = React.useRef(null);
+  const captureNoteSelection = el => {
     if (!el || typeof el.selectionStart !== 'number' || typeof el.selectionEnd !== 'number') return;
-    noteSelectionRef.current = { start: el.selectionStart, end: el.selectionEnd };
+    noteSelectionRef.current = { value: el.value, start: el.selectionStart, end: el.selectionEnd };
   };
+  const focusNote = caret => {
+    const box = effectiveDialogRef.current?.querySelector('#end-session-note');
+    if (!box) return;
+    box.focus();
+    box.setSelectionRange(caret, caret);
+    captureNoteSelection(box);
+  };
+  // Restore the caret after React commits the controlled value. Focusing
+  // before the commit can put the caret at the end of the old text.
+  React.useEffect(() => {
+    const pending = pendingNoteCaretRef.current;
+    pendingNoteCaretRef.current = null;
+    if (pending?.value === endSessionNote) focusNote(pending.caret);
+  }, [endSessionNote]);
   const appendNoteStarter = snippet => {
     if (typeof setEndSessionNote !== 'function') return;
-    const base = String(endSessionNote || '');
-    const saved = noteSelectionRef.current || {};
-    let nextValue;
-    let nextCaret;
-    const hasMidSelection = typeof saved.start === 'number' && typeof saved.end === 'number'
-      && saved.start >= 0 && saved.end <= base.length
-      && (saved.start !== saved.end || (saved.start > 0 && saved.start < base.length));
-    if (hasMidSelection) {
-      const before = base.slice(0, saved.start);
-      const after = base.slice(saved.end);
-      const needsLeadSpace = before.length > 0 && !/\s$/.test(before) && !/^\s/.test(snippet);
-      const insertText = (needsLeadSpace ? ' ' : '') + snippet;
-      nextValue = (before + insertText + after).slice(0, 500);
-      nextCaret = Math.min(nextValue.length, before.length + insertText.length);
-    } else {
-      const prefix = base.trim() ? (base.trimEnd() + '\n') : '';
-      nextValue = (prefix + snippet).slice(0, 500);
-      nextCaret = Math.min(nextValue.length, prefix.length + snippet.length);
+    const box = effectiveDialogRef.current?.querySelector('#end-session-note');
+    // Some activations leave focus in the textarea and never trigger blur.
+    if (box && box.ownerDocument.activeElement === box) captureNoteSelection(box);
+    const base = endSessionNote;
+    const saved = noteSelectionRef.current;
+    const inline = saved?.value === base && saved.start < base.length;
+    const before = inline ? base.slice(0, saved.start) : base;
+    const after = inline ? base.slice(saved.end) : '';
+    const separator = inline
+      ? (before && !/\s$/.test(before) && !/^\s/.test(snippet) ? ' ' : '')
+      : (before && !before.endsWith('\n') ? '\n' : '');
+    const prefix = before + separator + snippet;
+    const next = prefix + after;
+    if (next.length > 500) {
+      setNoteStarterNeedsSpace(true);
+      return;
     }
-    setEndSessionNote(nextValue);
-    noteSelectionRef.current = { start: nextCaret, end: nextCaret };
-    Promise.resolve().then(() => {
-      try {
-        const box = effectiveDialogRef.current?.querySelector('#end-session-note');
-        if (box && typeof box.focus === 'function') {
-          box.focus();
-          if (typeof box.setSelectionRange === 'function') box.setSelectionRange(nextCaret, nextCaret);
-        }
-      } catch (_) {}
-    });
+    setNoteStarterNeedsSpace(false);
+    if (next === base) {
+      focusNote(prefix.length);
+      return;
+    }
+    pendingNoteCaretRef.current = { value: next, caret: prefix.length };
+    setEndSessionNote(next);
   };
   const handleNoteChipsKeyDown = (event) => {
     if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
@@ -645,7 +655,12 @@ function EndSessionPreview({
             ))}
           </div>
         )}
-        <textarea id="end-session-note" aria-describedby="end-session-note-privacy" value={endSessionNote} maxLength={500} onChange={event => { captureNoteSelection(event.target); if (typeof setEndSessionNote === 'function') setEndSessionNote(event.target.value.slice(0, 500)); }} onSelect={event => captureNoteSelection(event.target)} onKeyUp={event => captureNoteSelection(event.target)} onClick={event => captureNoteSelection(event.target)} onBlur={event => captureNoteSelection(event.target)} rows={3} placeholder={tx('end_session.teacher_note_placeholder', 'Example: Azure Fox may benefit from a fractions review')} className="w-full rounded-xl border border-slate-300 p-3 text-sm focus:ring-2 focus:ring-indigo-400 focus:outline-none" />
+        <textarea id="end-session-note" aria-describedby="end-session-note-privacy" value={endSessionNote} maxLength={500} onChange={event => { setNoteStarterNeedsSpace(false); captureNoteSelection(event.target); if (typeof setEndSessionNote === 'function') setEndSessionNote(event.target.value.slice(0, 500)); }} onSelect={event => captureNoteSelection(event.target)} onKeyUp={event => captureNoteSelection(event.target)} onClick={event => captureNoteSelection(event.target)} onBlur={event => captureNoteSelection(event.target)} rows={3} placeholder={tx('end_session.teacher_note_placeholder', 'Example: Azure Fox may benefit from a fractions review')} className="w-full rounded-xl border border-slate-300 p-3 text-sm focus:ring-2 focus:ring-indigo-400 focus:outline-none" />
+        {noteStarterNeedsSpace && (
+          <p role="status" data-note-starter-limit="true" className="my-1 text-sm font-semibold text-amber-900">
+            {tx('end_session.note_starter_limit', 'Shorten the note or select more text to fit this starter.')}
+          </p>
+        )}
         <div className="flex items-start justify-between gap-3 text-xs text-slate-600"><span id="end-session-note-privacy">{tx('end_session.note_privacy_guidance', 'Use codenames only. This note is stored with the roster summary and included in roster backups.')}</span><span className="shrink-0">{endSessionNote.length}/500</span></div>
         {!rosterKey && <p className="mt-2 text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-lg p-2">{tx('end_session.roster_required_notice', 'Create or import a class roster to save longitudinal summaries. You can still end this session normally.')}</p>}
         <div className="flex flex-col sm:flex-row gap-2 mt-5 justify-end">

@@ -259,11 +259,24 @@ describe('teacher review', () => {
     expect($('[data-adapted-word-help]')).not.toBeNull();
   });
 
-  it('keeps the narration strip to one row until it is opened', () => {
-    const src = readFileSync(process.env.ALLO_VIEW_SOURCE_CANDIDATE || 'view_simplified_source.jsx', 'utf8');
-    const strip = src.slice(src.indexOf('var renderEditAudioSentenceTools = function () {'), src.indexOf('var instructionalTextProfile = getSimplifiedInstructionalText(generatedContent);'));
-    expect(strip).toContain("className={editAudioOpen ? 'px-3 pt-3 text-sm font-semibold text-slate-800' : 'sr-only'}");
-    expect(strip).toContain('{editAudioOpen && <><button type="button" onClick={copyTtsDiagnostics}');
+  it('keeps the narration strip to one row until it is opened', async () => {
+    mount(item(), teacher);
+    const strip = $('[data-narration-tools]');
+    const toggle = strip.querySelector('[data-manage-narration]');
+    const scope = () => document.getElementById(toggle.getAttribute('aria-describedby'));
+    const expectCompact = () => {
+      expect(toggle.getAttribute('aria-expanded')).toBe('false');
+      expect(scope().classList.contains('sr-only')).toBe(true);
+      expect(strip.querySelectorAll('button, input')).toHaveLength(1);
+    };
+    expectCompact();
+    await click(toggle);
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(scope().classList.contains('sr-only')).toBe(false);
+    expect(strip.querySelector('button[title*="technical trace"]')).not.toBeNull();
+    expect(strip.querySelector('input[type="checkbox"]')).not.toBeNull();
+    await click(strip.querySelector('[data-close-narration]'));
+    expectCompact();
   });
 });
 

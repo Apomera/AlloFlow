@@ -948,6 +948,7 @@
     '[data-perception-camera-window]{filter:drop-shadow(0 0 3px rgba(56,189,248,.48))}',
     '.theme-contrast [data-perception-lab]{--pl-ink:#fff;--pl-soft:#fff;--pl-panel:#000;--pl-ground:#000;--pl-border:#ffff00;--pl-control:#ffff00;--pl-accent:#ffff00;--pl-active:#ffff00;--pl-active-ink:#000;--pl-shadow:none}',
     '.theme-contrast [data-perception-lab] button[aria-pressed=true]{background:#ffff00;color:#000;border-color:#ffff00}',
+    '.theme-contrast [data-perception-lab] :is(.perception-evidence,.perception-subject-pill,[data-perception-condition][data-revealed=true]),[data-perception-theme=contrast] :is(.perception-evidence,.perception-subject-pill,[data-perception-condition][data-revealed=true]){background:#000!important;color:#ffff00!important;border:2px solid #ffff00!important}',
     '.theme-contrast [data-perception-lab] .perception-reading a{color:#ffff00}',
     '[data-perception-theme=contrast] .perception-camera-viewport::after,.theme-contrast [data-perception-lab] .perception-camera-viewport::after{display:none!important}',
     '[data-perception-theme=contrast] .perception-reading,[data-perception-theme=contrast] .perception-context-explanation,.theme-contrast [data-perception-lab] .perception-reading,.theme-contrast [data-perception-lab] .perception-context-explanation{background-image:none!important;animation:none!important}',
@@ -957,9 +958,86 @@
     '@media(forced-colors:active){.perception-camera-viewport::after{display:none!important}.perception-reading,.perception-context-explanation,.perception-pair-dot,.perception-pair-median-mark{animation:none!important;background-image:none!important;box-shadow:none!important}[data-perception-camera-window]{filter:none!important}}',
     '@media(prefers-reduced-motion:reduce){.perception-capacity-fill,.perception-camera-layer,[data-perception-lab] .perception-experiments button,.perception-slide-divider{transition:none}.perception-camera-viewport::after,.perception-reading,.perception-context-explanation,.perception-pair-dot,.perception-pair-median-mark{animation:none!important;background-image:none!important}}',
     '[data-perception-reduce-motion=true] .perception-capacity-fill,[data-perception-reduce-motion=true] .perception-camera-layer,[data-perception-reduce-motion=true] .perception-experiments button,[data-perception-reduce-motion=true] .perception-slide-divider{transition:none}[data-perception-reduce-motion=true] .perception-camera-viewport::after,[data-perception-reduce-motion=true] .perception-reading,[data-perception-reduce-motion=true] .perception-context-explanation,[data-perception-reduce-motion=true] .perception-pair-dot,[data-perception-reduce-motion=true] .perception-pair-median-mark{animation:none!important;background-image:none!important}',
+    '[data-perception-lab]{padding:clamp(9px,1.2vw,16px)}[data-perception-lab] .perception-heading{padding:0 0 10px;gap:10px;align-items:center}[data-perception-lab] .perception-hero-brand{align-items:center;gap:10px;flex:1 1 auto}[data-perception-lab] .perception-heading h2{font-size:1.35rem;line-height:1.25}[data-perception-lab] .perception-hero-emblem{width:44px;height:44px;flex-basis:44px;border-radius:11px}[data-perception-lab] .perception-hero-emblem svg{width:34px;height:34px}',
+    '[data-perception-lab] .perception-heading .perception-eyebrow{font-size:.7rem;margin:0 0 3px}.perception-lab-menu summary{display:flex;cursor:pointer;align-items:center;gap:7px;padding:6px 12px;border-radius:9px;border:1px solid var(--pl-control);background:var(--pl-panel);font-weight:700;font-size:.875rem;min-height:44px}.perception-lab-menu summary:after{content:"+"}.perception-lab-menu[open] summary:after{content:"−"}.perception-lab-menu[open]{width:100%}.perception-lab-menu .perception-actions{margin-top:10px}',
+    '[data-perception-lab] .perception-experiments{grid-template-columns:repeat(7,minmax(0,1fr));margin:10px 0 14px;gap:6px}[data-perception-lab] .perception-experiments button{padding:6px 4px;display:flex;flex-direction:column;gap:4px;align-items:center;text-align:center;min-height:76px;justify-content:flex-start;overflow-wrap:anywhere}[data-perception-lab] .perception-experiments .perception-experiment-copy strong{font-size:.79rem;line-height:1.25;display:block}[data-perception-lab] .perception-experiments .perception-experiment-thumbnail{width:66px;height:36px;flex:0 0 36px}[data-perception-lab] .perception-experiments .perception-experiment-copy small{display:none}',
+    '[data-perception-lab] .perception-workspace{gap:14px}.perception-live-stage[data-first-look=true]{padding:12px}.perception-live-stage[data-first-look=true]>.perception-figure figcaption{margin-bottom:6px;gap:4px 12px}.perception-live-stage[data-first-look=true] .perception-drawing-conditions{margin:0;flex:1 1 auto;justify-content:flex-end}',
+    '.perception-first-response{margin:8px 0 12px;padding:10px 12px;background:var(--pl-ground);border:1px solid var(--pl-border);border-radius:12px;display:flex;gap:8px 12px;flex-wrap:wrap;align-items:flex-end}.perception-first-response .perception-observation{flex:1 1 300px;min-width:0;margin:0}.perception-first-response .perception-observation legend{margin-bottom:6px;font-size:1rem;font-weight:800}.perception-first-response .perception-choices{grid-template-columns:repeat(4,minmax(0,1fr))}.perception-first-response .perception-choices button{padding:5px;overflow-wrap:anywhere}.perception-first-response>button{flex:1 1 auto}',
+    '[data-perception-lab] .perception-first-response>button:not([aria-pressed=true]){background:var(--pl-accent);color:var(--pl-panel);border-color:var(--pl-accent)}.perception-evidence{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:10px;padding:12px;margin-bottom:12px;border:1px solid var(--pl-control);border-radius:10px;background:var(--pl-active);color:var(--pl-active-ink);font-size:.9375rem;overflow-wrap:anywhere}.perception-evidence dt{font-size:.8rem;font-weight:600;margin-bottom:4px}.perception-evidence dd{font-weight:800;margin:0}.perception-evidence>div+div{border-inline-start:1px solid var(--pl-control);padding-inline-start:12px}.perception-evidence svg{width:100%;height:24px;margin-top:7px}',
+    '@media(min-width:701px) and (max-width:960px){[data-perception-lab] .perception-experiments .perception-experiment-copy strong{font-size:.75rem}}@media(max-width:700px){[data-perception-lab] .perception-experiments{display:none}[data-perception-lab] .perception-heading{gap:6px}[data-perception-lab] .perception-hero-brand{flex:1 1 125px}[data-perception-lab] .perception-heading h2{font-size:1.1rem}[data-perception-lab] .perception-hero-emblem{display:none}[data-perception-lab] .perception-eyebrow{display:none}.perception-lab-menu summary{font-size:.8rem;padding:5px 9px}[data-perception-lab] .perception-mobile-picker{margin:8px 0 4px;font-size:.82rem}[data-perception-lab] .perception-mobile-picker select{margin-top:3px}[data-perception-lab] .perception-mobile-gallery{border:none;padding:0;background:transparent;box-shadow:none;margin:0 0 6px}[data-perception-lab] .perception-mobile-gallery summary{padding:8px 2px;min-height:44px;font-size:.8rem}.perception-live-stage[data-first-look=true]{padding:8px}.perception-live-stage[data-first-look=true] .perception-drawing-conditions{justify-content:flex-start}.perception-first-response{padding:8px;margin-top:6px}.perception-first-response .perception-observation legend{font-size:.9rem}.perception-first-response .perception-choices{grid-template-columns:repeat(auto-fit,minmax(min(100%,58px),1fr))}.perception-first-response .perception-choices button{font-size:.8rem}.perception-evidence{font-size:.86rem;padding:8px}}',
+    '@media(max-width:370px){.perception-first-response .perception-choices{grid-template-columns:repeat(2,minmax(0,1fr))}.perception-evidence{grid-template-columns:1fr}.perception-evidence>div+div{border:0;padding:0}}',
+    '@media(min-width:701px){.perception-live-stage[data-first-look=true] .perception-camera-viewport{--perception-view-height:clamp(240px,calc(100dvh - 518px),530px);margin-inline:auto}.perception-live-stage[data-first-look=true]>.perception-figure{background:#fff;border-radius:9px;overflow:visible}.perception-live-stage[data-first-look=true]>.perception-figure figcaption{background:var(--pl-panel);padding-bottom:6px;margin-bottom:0}}',
+    '.perception-first-response [data-perception-reveal][aria-pressed=true]::before{content:"✓ ";font-weight:800}.perception-first-response .perception-choices button[aria-pressed=true]{box-shadow:inset 0 -3px currentColor}.perception-first-response [data-perception-reveal]{font-weight:800}',
+    '.pl-look{margin-bottom:12px;overflow-wrap:anywhere}.pl-look>button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:750;text-align:start}.pl-look>button:after{content:"+";font-size:20px}.pl-look>button[aria-expanded=true]:after{content:"−"}.pl-look-body{padding:10px;background:var(--pl-ground);border:1px solid var(--pl-border);border-radius:10px;margin-top:8px}',
+    '.pl-look-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:stretch}.pl-look-pair button{font-weight:750}.pl-look-pair button[aria-pressed=true]{box-shadow:inset 0 -3px currentColor}.pl-look-body>svg{display:block;margin:10px auto;background:white;border-radius:8px;width:100%;max-width:576px;aspect-ratio:5/3;forced-color-adjust:none}.pl-look-body .perception-observation{margin:8px 0}.pl-look-body .perception-choices{grid-template-columns:repeat(4,minmax(0,1fr))}.pl-look-body .perception-choices button{padding-inline:4px}.pl-look-body [role=status]{color:var(--pl-ink);font-weight:700;font-size:.935rem;line-height:1.5;margin-block:8px}.pl-look-body [role=status]:empty{display:none}.pl-look-body .pl-look-answer{background:var(--pl-panel);border-radius:8px;padding:8px 10px;display:grid;gap:5px}',
+    '@media(max-width:480px){.pl-look-body .perception-choices{grid-template-columns:repeat(2,minmax(0,1fr))}.pl-look-body{padding:8px}.pl-look-pair button{padding:5px}}@media(forced-colors:active){.pl-look-pair button[aria-pressed=true]{outline:2px solid Highlight;outline-offset:-5px}}',
     '.perception-reading-header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.perception-tts-btn{flex:0 0 auto;min-height:36px;padding:6px 12px;font-size:.8125rem;border-color:var(--pl-accent);color:var(--pl-ink);background:var(--pl-panel)}.perception-diagnosis{margin:10px 0;padding:10px 12px;border:1px solid var(--pl-border);border-radius:8px;background:var(--pl-panel);color:var(--pl-ink)}.perception-diagnosis p{margin:6px 0;font-size:.875rem;line-height:1.5;color:var(--pl-ink)}.perception-diagnosis p:first-child{margin-top:0}.perception-diagnosis p:last-child{margin-bottom:0}.perception-coach{margin-top:14px;padding:12px 14px;border:1px solid var(--pl-border);border-inline-start:4px solid var(--pl-accent);border-radius:10px;background:var(--pl-ground);color:var(--pl-ink)}.perception-coach>summary{cursor:pointer;min-height:44px;display:list-item;padding:8px 0;font-weight:700;font-size:.9375rem;color:var(--pl-ink)}.perception-coach-body{margin-top:8px;display:grid;gap:8px}.perception-coach-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.perception-coach-body p{margin:0;font-size:.875rem;line-height:1.55;color:var(--pl-ink)}.perception-coach-tips{margin:4px 0 0;padding-left:20px;font-size:.8125rem;line-height:1.55;color:var(--pl-soft)}.perception-coach-tips li{margin:4px 0}@media(forced-colors:active){.perception-diagnosis,.perception-coach,.perception-tts-btn{border-color:CanvasText;background:Canvas;color:CanvasText}}'
   ].join('\n');
   var studySerial = 0;
+  // This comparison is local to one already-revealed observation. Its second
+  // response stays local unless the student explicitly adds it to their note.
+  function PerceptionSecondLook(props) {
+    var React = props.React, h = React.createElement, t = props.t, meta = props.meta;
+    var open = React.useState(false), showB = React.useState(true), answer = React.useState('');
+    var panel = React.useRef(null);
+    React.useEffect(function () {
+      if (open[0] && panel.current && panel.current.scrollIntoView) panel.current.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    }, [open[0], answer[0]]);
+    var a = Object.assign({}, props.model, { reveal: false }), b = Object.assign({}, a, { context: !a.context });
+    var first = props.contextHeading(a), second = props.contextHeading(b);
+    if (meta.cue) {
+      var cue = a.context ? a.cue : 'none';
+      b.context = true;
+      b.cue = cue === 'front' ? 'back' : 'front';
+      function face(key) {
+        return key === 'front' ? t('lower_left_face', 'Lower left face') : key === 'back' ? t('upper_right_face', 'Upper right face') : t('no_cue', 'No cue');
+      }
+      first = face(cue); second = face(b.cue);
+    } else if (meta.id === 'cafeWall' && a.context) {
+      // Removing every tile would leave a featureless grey rectangle.
+      b.context = true; b.offset = a.offset ? 0 : 50;
+      first = format(t('look_tiles', 'Row offset {n}%'), { n: a.offset });
+      second = format(t('look_tiles', 'Row offset {n}%'), { n: b.offset });
+    }
+    var shown = showB[0] ? b : a;
+    var detail = props.describe(meta.id, shown), question = t(meta.id + '_question', meta.question);
+    var fact = props.measured;
+    if (meta.id === 'moire') {
+      // Hiding the second grid removes the crossing angle, not the spacing.
+      if (!shown.context) detail = t('look_lines', 'One set of evenly spaced parallel lines.');
+      if (!b.context) question = t('look_structure', 'Which patterns do you see in this drawing?');
+      fact = format(t('look_grids', 'Line spacing stays at {spacing} units. The angle between the grids is {angle}°.'), a);
+    }
+    if (meta.id === 'cafeWall' && !shown.context) detail = t('look_no_tiles', 'A flat gray field with the tiles hidden.');
+    var pair = first + ' · ' + props.impression(a) + ' → ' + second + ' · ' + props.impression({ prediction: answer[0] });
+    var kept = a.note.split('\n').indexOf(pair) >= 0;
+    var fits = a.note.length + (a.note ? 1 : 0) + pair.length <= 500;
+    var caption = format(t('look_again', 'Look again with one change · {view}'), { view: second });
+    return h('div', { className: 'pl-look', ref: panel },
+      h('button', { type: 'button', 'data-perception-look': true, 'aria-expanded': open[0], 'aria-controls': props.id,
+        onClick: function () { open[1](!open[0]); } }, caption),
+      h('div', { id: props.id, hidden: !open[0] }, open[0] && h('div', { className: 'pl-look-body' },
+        h('div', { role: 'group', className: 'pl-look-pair', 'aria-label': t('look_switch', 'Switch drawings at the same scale') },
+          [first, second].map(function (name, i) {
+            return h('button', { type: 'button', key: i, 'data-perception-look-view': i, 'aria-pressed': showB[0] === !!i,
+              onClick: function () { showB[1](!!i); } }, (i ? 'B' : 'A') + ' · ' + name);
+          })),
+        h('svg', { viewBox: '0 0 800 480', role: 'img', 'data-perception-look-stage': showB[0] ? 'b' : 'a',
+          'aria-label': (showB[0] ? second : first) + '. ' + detail }, scene(meta.id, shown, t).map(props.renderNode)),
+        showB[0] ? h('fieldset', { className: 'perception-observation' },
+          h('legend', null, 'B · ' + question),
+          h('div', { className: 'perception-choices' }, meta.choices.map(function (choice, i) {
+            return h('button', { type: 'button', key: choice, 'aria-pressed': choice === answer[0],
+              'data-perception-second-choice': choice, onClick: function () { answer[1](choice); } }, t(meta.id + '_choice_' + i, choice));
+          }))) : h('p', null, format(t('look_first', 'Your first impression was “{choice}”. Switch to B to look again.'), { choice: props.impression(a) })),
+        h('div', { role: 'status', 'aria-atomic': true }, answer[0] && h('div', { className: 'pl-look-answer' },
+          h('bdi', { dir: 'auto', 'data-perception-look-result': true }, pair),
+          h('span', null, answer[0] === a.prediction ? t('look_same', 'Your impression stayed the same.') : t('look_different', 'Your impression changed.')),
+          h('span', null, fact))),
+        answer[0] && (fits || kept ? h('button', { type: 'button', 'data-perception-keep-look': true, 'aria-disabled': kept,
+          onClick: function () { if (!kept) props.keep(pair); } }, kept ? t('look_saved', '✓ Both impressions in your note') : t('look_keep', 'Add both impressions to my note'))
+          : h('p', null, t('look_full', 'Your note has too little space for both impressions. The original note is unchanged.'))))));
+  }
   function PerceptionAdjustment(props) {
     var React = props.React, h = React.createElement, control = props.control, value = props.value, id = props.id, t = props.t;
     var draftPair = React.useState(null), draft = draftPair[0], setDraft = draftPair[1], exactRef = React.useRef(null), resetFocus = React.useRef(false);
@@ -2986,6 +3064,47 @@
           'data-perception-impression-shortcut': true, 'aria-controls': uid + '-impression-choices', 'aria-describedby': uid + '-impression-prompt-question', disabled: comparisonLocked || controlsBusy || importBusy
         }));
     }
+    // One set of choices and a single reveal action wherever the drawing is viewed.
+    // Keep the locked study, matching and paired layouts on their original controls.
+    var requestedEvidence = React.useRef(false);
+    React.useEffect(function () {
+      if (!requestedEvidence.current) return;
+      requestedEvidence.current = false;
+      var panel = document.getElementById(uid + '-drawing-evidence');
+      if (panel && panel.scrollIntoView) panel.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    }, [model.reveal, meta.id]);
+    var firstLook = !hasComparison && !focusValid && !state.expanded && !studyLocked && !model.matching;
+    var impressionChoices = h('fieldset', { id: uid + '-impression-choices', className: 'perception-observation' }, h('legend', null, t(meta.id + '_question', meta.question)),
+              h('div', { className: 'perception-choices' }, meta.choices.map(function (choice, i) { return button(t(meta.id + '_choice_' + i, choice), function () { change({ prediction: choice }); }, { key: choice, 'aria-pressed': model.prediction === choice, 'data-perception-choice': choice, disabled: comparisonLocked || controlsBusy }); })));
+    var revealButton = button(t('reveal_measurements', 'Reveal measurements'), function () {
+      if (studyLocked || controlsBusy || studyBusyRef.current || focusBrowse.current || matchStart.current || inquiryRequest.current) return;
+      stop();
+      var revealing = !model.reveal;
+      requestedEvidence.current = firstLook && revealing;
+      var revealXpKey = (revealing && !!model.prediction && canCreditXP('reveal:' + meta.id)) ? ('reveal:' + meta.id) : '';
+      if (revealXpKey) creditXPMilestone(revealXpKey, 10, t('stem.perception.xp_reveal_reason', 'Revealed measurement after recording an impression'));
+      update(function (next) {
+        next.models[meta.id] = normalizeModel(meta.id, Object.assign({}, next.models[meta.id], { reveal: revealing }));
+        return revealXpKey ? markXPInState(next, revealXpKey) : next;
+      });
+    }, { 'data-perception-reveal': true, 'aria-pressed': model.reveal, disabled: studyLocked || controlsBusy });
+    function impressionEvidence() {
+      if (!model.reveal || studyLocked || maskStudyViews) return null;
+      var reading = measurements(meta.id, activeModel);
+      var visual = null;
+      if (reading || meta.id === 'ponzo') {
+        var tones = meta.id === 'brightness', max = tones ? 255 : meta.id === 'ponzo' ? 300 : MATCHING[meta.id].max;
+        var values = reading ? [reading.reference, reading.comparison] : [240, 240];
+        visual = h('svg', { viewBox: '0 0 240 24', preserveAspectRatio: 'none', 'aria-hidden': true },
+          values.map(function(v, i) {
+            return h('rect', { key: i, x: tones ? i*120 : 0, y: tones ? 0 : i*14, width: tones ? 120 : v*240/max,
+              height: tones ? 24 : 10, rx: tones ? 0 : 4, fill: tones ? 'rgb(' + v + ',' + v + ',' + v + ')' : 'currentColor' });
+          }));
+      }
+      return h('dl', { className: 'perception-evidence', id: uid + '-drawing-evidence', 'data-perception-evidence': meta.id, 'aria-live': 'polite', 'aria-atomic': true },
+        h('div', null, h('dt', null, t('stem.perception.look_impression', 'Your impression')), h('dd', { dir: 'auto' }, impressionText(model))),
+        h('div', null, h('dt', null, t('stem.perception.look_measurement', 'In the drawing')), h('dd', null, resultText(meta.id, activeModel), visual)));
+    }
     var controls = h('aside', { className: 'perception-controls perception-card', 'aria-label': t('experiment_controls', 'Experiment controls'), 'aria-busy': controlsBusy },
       controlsBusy && pendingStudy.current && pendingStudy.current.kind === 'start' && pendingStudy.current.guide && button(t('cancel_study_plan', 'Cancel study plan'), cancelGuidePlan),
       h('details', { open: controlsOpen, onToggle: function (event) { setControlsOpen(event.currentTarget.open); } },
@@ -3044,9 +3163,8 @@
                 h('p', { id: uid + '-inquiry-report-hint' }, t('inquiry_report_hint', 'Keep both drawings, settings, impressions, and notes in a file you can read or print. The report captures the current visible frame.'))),
               h('p', null, inquiryPrompt(meta.id)),
               meta.id === 'ponzo' && h('p', null, t('ponzo_controls_hint', 'Rail convergence at 0% gives parallel rails. Larger values narrow their upper opening. Increasing Upper bar position moves that bar downward; both bars keep their 240-unit width.'))),
-            h('fieldset', { id: uid + '-impression-choices', className: 'perception-observation' }, h('legend', null, t(meta.id + '_question', meta.question)),
-              h('div', { className: 'perception-choices' }, meta.choices.map(function (choice, i) { return button(t(meta.id + '_choice_' + i, choice), function () { change({ prediction: choice }); }, { key: choice, 'aria-pressed': model.prediction === choice, 'data-perception-choice': choice, disabled: comparisonLocked || controlsBusy }); }))),
-            h('p', null, t('observation_hint', 'Record your impression. You can revise it; this is an observation, not a scored test.')),
+            !firstLook && impressionChoices,
+            !firstLook && h('p', null, t('observation_hint', 'Record your impression. You can revise it; this is an observation, not a scored test.')),
             h('div', { className: 'perception-actions perception-observation-navigation' }, button(t('go_to_drawing', 'Go to drawing'), returnToDrawing, { 'data-perception-return-drawing': true, 'aria-controls': uid + '-live-pair', disabled: controlsBusy || importBusy })),
             h('p', { id: uid + '-precision-hint' }, t('precision_hint', 'Exact values apply on Enter or when you leave the field. Escape cancels an edit.')),
             meta.controls.filter(function (control) { return !(model.matching && meta.id === 'brightness' && control.key === 'target'); }).map(function (control) {
@@ -3056,7 +3174,7 @@
                 onReset: function () { stop(); if (activeModel[control.key] !== control.value) { var changeSet = {}; changeSet[control.key] = control.value; change(changeSet); } announce(format(t('setting_reset', '{setting} reset to {value}{unit}.'), { setting: name, value: control.value, unit: control.unit })); } });
             }),
             meta.cue && h('label', { className: 'perception-field', htmlFor: 'perception-cue' }, t('depth_cue', 'Face cue'), h('select', { id: 'perception-cue', value: model.cue, disabled: controlsBusy, onChange: function (event) { change({ cue: event.target.value }); } }, h('option', { value: 'none' }, t('no_cue', 'No cue')), h('option', { value: 'front' }, t('lower_left_face', 'Lower left face')), h('option', { value: 'back' }, t('upper_right_face', 'Upper right face')))),
-            h('div', { className: 'perception-actions' }, button(t('remove_surroundings', 'Remove surroundings'), function () { stop(); change({ context: !model.context }); }, { id: uid + '-context-toggle', 'data-perception-context-toggle': true, 'aria-pressed': !model.context, disabled: studyLocked || controlsBusy }), button(t('reveal_measurements', 'Reveal measurements'), function () { stop(); if (focusBrowse.current || matchStart.current || inquiryRequest.current) return; var revealing = !model.reveal; var revealXpKey = (revealing && !!model.prediction && canCreditXP('reveal:' + meta.id)) ? ('reveal:' + meta.id) : ''; if (revealXpKey) creditXPMilestone(revealXpKey, 10, t('stem.perception.xp_reveal_reason', 'Revealed measurement after recording an impression')); update(function (next) { next.models[meta.id] = normalizeModel(meta.id, Object.assign({}, next.models[meta.id], { reveal: revealing })); return revealXpKey ? markXPInState(next, revealXpKey) : next; }); }, { 'aria-pressed': model.reveal, disabled: studyLocked || controlsBusy })),
+            h('div', { className: 'perception-actions' }, button(t('remove_surroundings', 'Remove surroundings'), function () { stop(); change({ context: !model.context }); }, { id: uid + '-context-toggle', 'data-perception-context-toggle': true, 'aria-pressed': !model.context, disabled: studyLocked || controlsBusy }), !firstLook && revealButton),
             own(MATCHING, meta.id) && button(t('swap_surroundings', 'Swap surroundings'), function () { change({ swap: !model.swap }); }, { 'aria-pressed': model.swap, disabled: studyLocked || controlsBusy || !model.context }),
             meta.id === 'moire' && button(playing ? t('pause_rotation', 'Pause rotation') : t('play_rotation', 'Play slow rotation'), function () { if (focusBrowse.current || inquiryRequest.current) return; if (playing || reducedMotion || (motionMedia && motionMedia.matches)) stop(); else setPlaying(true); }, { disabled: !model.context || reducedMotion || controlsBusy, 'aria-pressed': playing }),
             meta.id === 'moire' && reducedMotion && h('p', null, t('reduced_motion_hint', 'Reduced motion is enabled. Use the crossing-angle slider to compare still frames.')),
@@ -3227,7 +3345,27 @@
           hasComparison && liveFrameStatus(),
           h('div', { className: 'perception-live-pair', id: uid + '-live-pair', tabIndex: -1, role: 'region', 'aria-label': t('experiment_drawings', 'Experiment drawings'), 'data-comparing': String(hasComparison), 'data-layout': liveLayout },
           liveLayout === 'slide' ? slideComparison() : h(React.Fragment, null,
-          h('div', { className: 'perception-card perception-live-stage', 'data-comparison-inactive': String(showingPinned), 'aria-hidden': showingPinned ? true : undefined, inert: showingPinned ? '' : undefined },
+          h('div', { className: 'perception-card perception-live-stage', 'data-first-look': String(firstLook), 'data-comparison-inactive': String(showingPinned), 'aria-hidden': showingPinned ? true : undefined, inert: showingPinned ? '' : undefined },
+          firstLook && figure(meta.id, activeModel, false),
+          firstLook && h('div', { className: 'perception-first-response', 'data-perception-impression-prompt': true }, impressionChoices, revealButton),
+          firstLook && impressionEvidence(),
+          firstLook && model.reveal && model.prediction && !maskStudyViews && !controlsBusy && !importBusy && !playing &&
+            h(PerceptionSecondLook, { key: JSON.stringify([ctx.activeProfileId, meta.id, Object.assign({}, activeModel, { note: '' })]),
+              id: uid + '-second-look', React: React, t: t, meta: meta, model: activeModel,
+              describe: descriptionText, renderNode: renderNode, contextHeading: contextHeading, impression: impressionText,
+              measured: resultText(meta.id, activeModel),
+              keep: function (line) {
+                if (studyBusyRef.current || importBusyRef.current || ctx.activeProfileId !== importProfile.current ||
+                    focusBrowse.current || matchStart.current || inquiryRequest.current) return;
+                update(function (next) {
+                  var current = next.models[meta.id];
+                  if (next.experiment !== meta.id || JSON.stringify(current) !== JSON.stringify(model) || current.note.split('\n').indexOf(line) >= 0) return next;
+                  var joined = (current.note ? current.note + '\n' : '') + line;
+                  if (joined.length <= 500) current.note = joined;
+                  return next;
+                });
+              }
+            }),
           !hasComparison && sceneActions,
            !hasComparison && drawingInspectionTools(),
            !hasComparison && liveFrameStatus(),
@@ -3297,8 +3435,9 @@
               );
             })()
           ),
-          figure(meta.id, activeModel, false, contextComparing ? contextHeading(activeModel) : undefined),
-           impressionPrompt(),
+          !firstLook && figure(meta.id, activeModel, false, contextComparing ? contextHeading(activeModel) : undefined),
+           !firstLook && impressionPrompt(),
+          !firstLook && impressionEvidence(),
           renderOfflineCoach(),
           renderRevealReading(null)),
           hasComparison && h('div', { className: 'perception-card perception-comparison', 'data-comparison-inactive': String(liveLayout === 'switch' && !showingPinned), 'aria-hidden': liveLayout === 'switch' && !showingPinned ? true : undefined, inert: liveLayout === 'switch' && !showingPinned ? '' : undefined },
@@ -3325,16 +3464,18 @@
           ),
           h('div', null,
             h('div', { className: 'perception-eyebrow' }, t('eyebrow', 'Observe · adjust · compare')),
-            h('h2', null, t('title', 'Perception Lab')),
+            h('h2', null, t('title', 'Perception Lab'))
+          )
+        ),
+        h('details', { className: 'perception-lab-menu' },
+          h('summary', null, t('stem.perception.look_more', 'More tools')),
             h('p', null, t('intro', 'Explore how an image and its surroundings shape what you see. Make a prediction, change one variable, then reveal the drawing.')),
             h('div', { className: 'perception-hero-pills' },
               h('span', { className: 'perception-subject-pill' }, t('subject_badge', 'Science \u00B7 Arts \u00B7 Psychophysics')),
               h('span', { className: 'perception-telemetry-pill' }, t(meta.id + '_family', meta.family)),
               h('span', { className: 'perception-telemetry-pill' }, format(t('telemetry_saved_short', '{saved}/{limit} saved'), capacity))
-            )
-          )
-        ),
-        h('div', { className: 'perception-actions' }, props.onOpenGallery && button(t('open_gallery', '3D gallery'), function () { stop(); props.onOpenGallery(); }, { 'data-perception-open-gallery': true, disabled: focusBrowseLocked }), !ctx.embedded && button(t('all_tools', 'All tools'), function () { openTool(null); }), button(t('open_art', 'Open Art Studio'), function () { openTool('artStudio'); }), button(t('open_optics', 'Open Optics Lab'), function () { openTool('opticsLab'); }))),
+            ),
+          h('div', { className: 'perception-actions' }, props.onOpenGallery && button(t('open_gallery', '3D gallery'), function () { stop(); props.onOpenGallery(); }, { 'data-perception-open-gallery': true, disabled: focusBrowseLocked }), !ctx.embedded && button(t('all_tools', 'All tools'), function () { openTool(null); }), button(t('open_art', 'Open Art Studio'), function () { openTool('artStudio'); }), button(t('open_optics', 'Open Optics Lab'), function () { openTool('opticsLab'); })))),
       h('nav', { className: 'perception-experiments', 'aria-label': t('choose_experiment', 'Choose an experiment') }, EXPERIMENTS.map(function (item, index) { return button(h(React.Fragment, null, experimentThumbnails[index], h('span', { className: 'perception-experiment-copy' }, h('strong', null, t(item.id + '_title', item.title)), h('small', null, t(item.id + '_family', item.family)))), function () { selectExperiment(item.id); }, { key: item.id, 'aria-pressed': item.id === meta.id, 'data-perception-experiment': item.id }); })),
       h('label', { className: 'perception-mobile-picker', htmlFor: 'perception-experiment-picker' }, t('choose_experiment', 'Choose an experiment'), h('select', { id: 'perception-experiment-picker', value: meta.id, onChange: function (event) { selectExperiment(event.target.value); } }, EXPERIMENTS.map(function (item) { return h('option', { key: item.id, value: item.id }, t(item.id + '_title', item.title)); }))),
       h('details', { ref: mobileGalleryRef, className: 'perception-mobile-gallery', 'data-perception-mobile-gallery': true, open: mobileGalleryOpen, onToggle: function (event) { setMobileGalleryOpen(event.currentTarget.open); } },

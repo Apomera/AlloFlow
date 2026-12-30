@@ -15,11 +15,78 @@ const shell = { window: { React: { createElement() {} } }, console: { log() {}, 
 vm.createContext(shell);
 vm.runInContext(fs.readFileSync('catalog_module.js', 'utf8'), shell);
 const catalog = shell.window.AlloModules.CommunityCatalog;
-function render(url = 'https://alloflow.dev/library') {
+function render(url = 'https://alloflow.dev/library', beforeScript) {
   const dom = new JSDOM(html, { url, runScripts: 'outside-only' });
+  if (beforeScript) beforeScript(dom.window);
   dom.window.eval(script);
   return dom;
 }
+
+describe('using the library on small screens and by keyboard', () => {
+  it('shows existing filters, keeps them on collapse and leaves focus on a visible control when resizing', () => {
+    let resize;
+    const media = { matches: true, addEventListener(type, fn) { if (type === 'change') resize = fn; } };
+    const dom = render('https://alloflow.dev/library?subject=Science&grade=7', win => {
+      win.matchMedia = query => query.includes('max-width') ? media : { matches: false };
+    });
+    try {
+      const doc = dom.window.document, toggle = doc.getElementById('pack-options');
+      const grade = doc.getElementById('pack-grade'), status = doc.getElementById('pack-applied');
+      const palette = doc.getElementById('pack-cvd-toggle');
+      expect(toggle.hidden).toBe(false);
+      expect(toggle.getAttribute('aria-expanded')).toBe('false');
+      expect(toggle.getAttribute('aria-controls').split(' ').every(id => doc.getElementById(id)?.hidden)).toBe(true);
+      expect(status.textContent).toBe('Science · Grade 7');
+      toggle.click();
+      expect(toggle.getAttribute('aria-expanded')).toBe('true');
+      expect(grade.closest('[hidden]')).toBeNull();
+      palette.click();
+      grade.focus();
+      grade.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+      expect(doc.activeElement).toBe(toggle);
+      expect(grade.value).toBe('7');
+      expect(palette.hidden).toBe(true);
+      expect(status.textContent).toContain('Colorblind palette on');
+      expect(toggle.getAttribute('aria-describedby')).toBe(status.id);
+      media.matches = false;
+      resize();
+      expect(toggle.hidden).toBe(true);
+      expect(doc.activeElement).toBe(doc.getElementById('pack-subject'));
+      media.matches = true;
+      resize();
+      expect(toggle.getAttribute('aria-expanded')).toBe('true');
+      expect(doc.activeElement.closest('[hidden]')).toBeNull();
+      toggle.click();
+      doc.getElementById('pack-filters').reset();
+      expect(status.textContent).toBe('Colorblind palette on');
+      expect(grade.value).toBe('');
+      expect(doc.getElementById('pack-short').hidden).toBe(false);
+    } finally { dom.window.close(); }
+  });
+  it('jumps to the first ranked topic and returns to the original query, including with a keyboard', () => {
+    const dom = render('https://alloflow.dev/library?q=what+plants+need');
+    try {
+      const doc = dom.window.document, search = doc.getElementById('pack-search');
+      const jump = doc.getElementById('pack-jump'), form = doc.getElementById('pack-filters');
+      const submit = () => form.dispatchEvent(new dom.window.Event('submit', { bubbles: true, cancelable: true }));
+      expect(jump.hidden).toBe(false);
+      const first = doc.querySelector('.pack-topic:not([hidden]) h3');
+      expect(first.textContent).toMatch(/^What Plants Need/i);
+      jump.click();
+      expect(doc.activeElement).toBe(first);
+      first.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+      expect(doc.activeElement).toBe(search);
+      expect(search.value).toBe('what plants need');
+      submit();
+      expect(doc.activeElement).toBe(first);
+      search.value = 'no-such-library-activity';
+      submit();
+      expect(jump.hidden).toBe(true);
+      expect(doc.activeElement).toBe(search);
+      expect(doc.getElementById('pack-empty').hidden).toBe(false);
+    } finally { dom.window.close(); }
+  });
+});
 
 describe('separate review and reuse presentation', () => {
   it('shows review placeholders as review status, never a license', () => {
@@ -64,6 +131,7 @@ describe('complete, generated AlloPack library', () => {
   });
   it('is current and identical on both deployment surfaces', () => {
     expect(() => links.writeArtifacts(manifest, true)).not.toThrow();
+    expect(fs.readFileSync('library.html', 'utf8')).not.toMatch(/^[ \t]+$/m);
     for (const name of ['library.html', '_redirects', 'allopack-library.js', 'allopack-library.css', 'catalog_module.js']) expect(fs.readFileSync('desktop/web-app/public/' + name, 'utf8')).toBe(fs.readFileSync(name, 'utf8'));
   });
   it('gives every version a distinct static redirect without changing catalog ids', () => {
@@ -119,6 +187,8 @@ describe('complete, generated AlloPack library', () => {
     for (const e of entries) {
       const card = [...d.querySelectorAll('[data-pack-id]')].find(card => card.dataset.packId === e.slug);
       expect(card.querySelector('.pack-resource-count').textContent).toContain(e.resource_count + ' resources');
+      expect(e.learning_purpose, e.slug).toMatch(/\S{2,}/);
+      expect(card.querySelector(':scope > .pack-purpose')?.textContent).toBe(e.learning_purpose);
     }
     // The core-route example (Katie's pack) is unlisted pending author review; use a listed pack.
     const water = d.querySelector('[data-pack-id="water_cycle_grade6"]');
@@ -141,10 +211,90 @@ describe('complete, generated AlloPack library', () => {
       expect(links.renderResourceDetails({resource_count:2,resource_types:[{type:'quiz',count:2}],core_resource_count})).not.toContain('pack-core-route');
     }
   });
+  it('uses the same activity inventory and exact standards on both search surfaces', () => {
+    const dom = render(), doc = dom.window.document, input = doc.querySelector('#pack-search');
+    const find = query => {
+      input.value = query;
+      input.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+      const shown = [...doc.querySelectorAll('.pack-topic:not([hidden]) [data-pack-id]')].map(node => node.dataset.packId).sort();
+      const app = manifest.entries.filter(row => catalog._catalogEntryMatches(row, { search: query })).map(row => row.slug).sort();
+      expect(shown, query).toEqual(app);
+      return shown;
+    };
+    try {
+      for (const [query, type] of [['quiz', 'quiz'], ['vocabulary', 'glossary'], ['concept sort', 'concept-sort'],
+        ['sentence starters', 'sentence-frames'], ['timeline', 'timeline'], ['teacher guide', 'lesson-plan']]) {
+        const actual = manifest.entries.filter(row => row.resource_types?.some(r => r.type === type && r.count > 0));
+        expect(find(query), query).toEqual(actual.map(row => row.slug).sort());
+      }
+      for (const query of ['photosynthesis quiz', 'MS-LS1-6', 'grade 7 photosynthesis', 'quiz NGSS MS-LS1-6', '7th grade photosynthesis']) {
+        expect(find(query)).toEqual(['photosynthesis_grade7']);
+      }
+      const shorter = manifest.entries.filter(row => row.core_resource_count > 0 && row.core_resource_count < row.resource_count);
+      const shortButton = doc.querySelector('#pack-short');
+      find('');
+      expect(shortButton.hidden).toBe(false);
+      shortButton.click();
+      expect(doc.activeElement).toBe(input);
+      expect(shortButton.hidden).toBe(true);
+      expect(input.value).toBe('short lessons');
+      expect(find(input.value)).toEqual(shorter.map(row => row.slug).sort());
+      // A K–2 lesson should appear for each included grade, including K.
+      for (const [query, grade] of [['kindergarten', 0], ['grade 1', 1], ['grade 2', 2], ['grade 3', 3]]) {
+        const expected = shorter.filter(row => {
+          const [low, high = low] = row.grade_level.split('-').map(g => g === 'K' ? 0 : Number(g));
+          return low <= grade && grade <= high;
+        });
+        expect(find('short lesson ' + query), query).toEqual(expected.map(row => row.slug).sort());
+      }
+      expect(find('short lesson kindergarten classroom agreements')).toEqual(['sel_classroom_agreements_grade_k_2']);
+      expect(find('short lesson grade 3 classroom agreements')).toEqual([]);
+      expect(find('short lesson grade 3 coins')).toEqual(['time_money_measurement_grade1_3']);
+      for (const [query, slug] of [
+        ['grade 3 maps', 'map_skills_grade3'],
+        ['grade 3 multiplication arrays', 'equal_groups_grade3'],
+        ['grade 3 pushes and pulls', 'forces_motion_grade3'],
+        ['grade 3 seeds', 'plant_needs_grade3'],
+        ['grade 3 upstanders', 'sel_asking_help_upstander_grade3_5'],
+        ['grade 4 rectangles', 'area_perimeter_grade4'],
+        ['grade 3 word meanings', 'context_clues_grade3'],
+        ['grade 1 clocks', 'time_money_measurement_grade1_3'],
+        ['grade 1 vibrations', 'sound_vibration_grade1']
+      ]) {
+        expect(find('short lessons ' + query), query).toContain(slug);
+      }
+      expect(find('short lesson grade 4 denominator')).toEqual(['fractions_number_line_grade4']);
+      expect(find('mini-lesson MS-LS1-6')).toEqual(['photosynthesis_grade7']);
+      expect(find('short lessons water cycle grade 6')).toEqual([]);
+      const misleading = { ...manifest.entries[0], title: 'Short lesson', resource_count: 3 };
+      for (const k of [0, -1, 3, 4, '2', null]) {
+        expect(catalog._catalogEntryMatches({ ...misleading, core_resource_count: k }, { search: 'short lesson' })).toBe(false);
+      }
+      expect(find('MS-LS1-60')).toEqual([]);
+      expect(find('photosynthesis grade 10')).toEqual([]);
+      expect(find('main idea sentence frames').length).toBeGreaterThan(0);
+      expect(find('chloroplast')).toContain('photosynthesis_grade7');
+      expect(find('denominator')).toContain('fractions_number_line_grade4');
+      expect(find('grades 3–4 fractions')).toContain('fractions_number_line_grade4');
+      expect(find('kindergarten shapes')).toContain('shapes_sorting_size_grade_k');
+      expect(find('plant growth')).toEqual(expect.arrayContaining(['photosynthesis_grade7','plant_needs_grade3']));
+      const ordered = () => [...doc.querySelectorAll('.pack-topic:not([hidden]) [data-pack-id]')].map(el => el.dataset.packId);
+      find('');
+      const initial = ordered();
+      find('What Plants Need');
+      expect(ordered()[0]).toBe('plant_needs_grade3');
+      expect(find('water memory aid')).toContain('plant_needs_grade3');
+      expect(ordered()[0]).toBe('water_cycle_grade6');
+      expect(find('Nile flood cycle')).toContain('ancient_egypt_grade6');
+      find('');
+      expect(ordered()).toEqual(initial);
+    } finally { dom.window.close(); }
+  });
   it('filters by words, subject, and overlapping grade; reset restores all versions', () => {
     const dom = render(), d = dom.window.document, event = () => d.getElementById('pack-search').dispatchEvent(new dom.window.Event('input', {bubbles:true}));
-    d.getElementById('pack-search').value = 'water memory aid'; event();
+    d.getElementById('pack-search').value = 'water cycle memory aid'; event();
     expect(d.querySelectorAll('.pack-topic:not([hidden])').length).toBe(1);
+    expect(d.querySelector('.pack-topic:not([hidden]) [data-pack-id]').dataset.packId).toBe('water_cycle_grade6');
     d.getElementById('pack-subject').value = 'Math'; event();
     expect(d.getElementById('pack-empty').hidden).toBe(false);
     d.getElementById('pack-filters').reset();

@@ -211,7 +211,7 @@
       liveAdventureSceneImageRef, _mbSendAdventureSceneImageToChannel, warnLog, _alloWaitIceComplete,
       _alloMailboxCallWithRetry, mbUpCursorRef, _alloMbRecvDocPs, _alloMailboxCall, setMbNow,
       _alloMbRecvDocsDelivered, setMbLive, ALLO_MB_LIVE_KEY, setMbStatus, t, _alloNextPollDelay,
-      _alloMbReadDelay, _alloMbSetNudgeSender, _mbCloseTeacherPeers, removedLiveStudentsRef, getActiveLiveTimer, getAttentionPaused,
+      _alloMbReadDelay, _alloMbSetNudgeSender, _mbCloseTeacherPeers, removedLiveStudentsRef, getActiveLiveTimer, getLiveTimerVersion, getAttentionPaused,
     } = deps;
     let cancelled = false;
     let timer = null;
@@ -278,6 +278,7 @@
                 peer.dc = ev.channel;
                 const channel = peer.dc;
                 const isCurrentChannel = () => isCurrentPeer() && peer.dc === channel;
+                let lastTimerProbe = 0;
                 peer.dc.onmessage = (msgEv) => {
                     if (!isCurrentChannel()) return;
                     try {
@@ -285,6 +286,14 @@
                         // Bridge nudge: a student just wrote to the session
                         // doc store — pull it now, not on the next poll.
                         if (parsed && parsed.kind === 'sdocv') { _alloMbNudge(); return; }
+                        if (parsed && parsed.kind === 'live_timer_probe') {
+                            const now = Date.now();
+                            if (Number.isSafeInteger(parsed.at) && parsed.at > 0 && now - lastTimerProbe >= 250 && typeof getActiveLiveTimer === 'function') {
+                                lastTimerProbe = now;
+                                channel.send(JSON.stringify({ kind: 'live_timer', timer: getActiveLiveTimer() || null, at: getLiveTimerVersion?.() || 0, sentAt: now, echo: parsed.at }));
+                            }
+                            return;
+                        }
                         if (parsed && parsed.kind === 'hw-evidence') { applyHwEvidence(parsed); return; }
                         if (parsed && parsed.kind === 'adv_proposal' && typeof parsed.text === 'string' && parsed.text.trim()) {
                             const entry = {
@@ -341,8 +350,8 @@
                             }
                             if (isCurrentChannel() && typeof getActiveLiveTimer === 'function') {
                                 const activeTimer = getActiveLiveTimer();
-                                if (activeTimer && activeTimer.endsAt > Date.now()) {
-                                    try { channel.send(JSON.stringify({ kind: 'live_timer', timer: activeTimer })); } catch (_) {}
+                                if (activeTimer && (activeTimer.paused || activeTimer.endsAt > Date.now())) {
+                                    try { channel.send(JSON.stringify({ kind: 'live_timer', timer: activeTimer, at: getLiveTimerVersion?.() || 0, sentAt: Date.now() })); } catch (_) {}
                                 }
                             }
                             if (isCurrentChannel() && typeof getAttentionPaused === 'function' && getAttentionPaused()) {
@@ -497,7 +506,8 @@
         const endMsg = tr(t, 'toasts.teacher_ended_live_session', 'The teacher ended this live session.');
         addToast(endMsg, 'info');
         _announceMailboxLiveStatus(endMsg);
-        setMbStudent(null);
+        if (typeof deps.onEndedFromSession === 'function') deps.onEndedFromSession();
+        else setMbStudent(null);
         return;
     }
     if (v.kind === 'removed_from_session') {
@@ -512,7 +522,9 @@
         return;
     }
     if (v.kind === 'live_timer') {
-        if (typeof deps.setLiveSessionTimer === 'function') deps.setLiveSessionTimer(v.timer || null);
+        if (typeof deps.setLiveSessionTimer === 'function') {
+            deps.setLiveSessionTimer(v.timer || null, { at: v.at, sentAt: v.sentAt, echo: v.echo });
+        }
         return;
     }
     if (v.kind === 'attention_pause') {
@@ -624,6 +636,8 @@
                 setMbResourceReceiveError(Object.keys(store.failures || {}).length > 0);
                 return;
             }
+            // Keep the wire fingerprint, even if the local copy needs a workspace identity.
+            if (deps.identifyReceivedResource) resource = deps.identifyReceivedResource(resource);
             mbReceivedRevisionRef.current.set(resource, receivedFingerprint);
             setReceivedDeliveryResources(prev => [...prev.filter(item => item.id !== resource.id), resource]);
             hydratedHistoryRef.current = [...hydratedHistoryRef.current.filter(item => item && item.id !== resource.id), resource];
@@ -640,8 +654,19 @@
             // open=true (default) follows the teacher like sync mode.
             if (v.open !== false) setPendingQrAssignmentResource(resource);
             else {
-                const session = deps._alloMbBridgeState?.docs.get('s');
-                if (session?.d?.mode === 'sync' && session.d.currentResourceId === resource.id) _alloMbStoreAndFire('s', session);
+                // The session instruction can beat the final resource chunk.
+                // Retry only this learner's effective target. The router still
+                // owns revision checks and consumes each activity just once.
+                const bridge = deps._alloMbBridgeState;
+                const session = bridge?.docs.get('s');
+                const data = session?.d;
+                const learner = data?.roster?.[bridge.uid];
+                const organizer = data?.interactiveOrganizer;
+                const target = organizer?.type && organizer.resourceId
+                    || learner?.resourceId
+                    || (learner?.groupId && data?.groups?.[learner.groupId]?.resourceId)
+                    || (data?.mode === 'sync' && data.currentResourceId);
+                if (target && String(target) === String(resource.id)) _alloMbStoreAndFire('s', session);
             }
             _alloFinishResChunk(store, v.rid, true, pending);
             setMbResourceReceiveError(Object.keys(store.failures || {}).length > 0);
@@ -711,7 +736,7 @@
              if (Array.isArray(res.docs)) _alloMbRecvDocsDelivered(res.docs, requestedAt);
             if (!mbStudentConnectedRef.current) {
                 mbStudentConnectedRef.current = true;
-                const connMsg = tr(t, 'toasts.connected_to_class_waiting', 'Connected to class {code}. Waiting for your teacher to share.', { code: mbStudent.code });
+                const connMsg = tr(t, 'mailbox.join_connected', 'Connected to class {code}.', { code: mbStudent.code });
                 addToast(connMsg, 'success');
                 _announceMailboxLiveStatus(connMsg);
             }
@@ -732,6 +757,10 @@
                             continue;
                         }
                         await applyMbDownPayload(v);
+                        if (v.kind === 'end' || v.kind === 'removed_from_session') {
+                            cancelled = true;
+                            return;
+                        }
                     }
                 }
             }
@@ -745,8 +774,9 @@
                 const errMsg = mbStudentConnectedRef.current ? tr(t, 'toasts.live_session_ended', 'This live session has ended.') : tr(t, 'toasts.live_session_not_found', 'Could not find this live session — it may have ended. Ask your teacher for a new QR code.');
                 addToast(errMsg, 'error');
                 _announceMailboxLiveStatus(errMsg);
-                setMbStudent(null);
-            setMbJoinError(true);
+                if (typeof deps.onEndedFromSession === 'function') deps.onEndedFromSession();
+                else setMbStudent(null);
+                setMbJoinError(true);
                 setMbJoinRetryable(false);
                 return;
             }
@@ -822,6 +852,12 @@
         if (retryTimer) clearTimeout(retryTimer);
         retryTimer = setTimeout(attempt, Math.min(15000 * Math.pow(2, Math.max(0, tries - 1)), 60000));
     };
+    // No recurring traffic. Correct clock skew on connection, timer changes
+    // and returning to the tab. Replies carry echo and never trigger a probe.
+    const requestTimerSample = dc => {
+        if (cancelled || dc?.readyState !== 'open') return;
+        try { dc.send(JSON.stringify({ kind: 'live_timer_probe', at: Date.now() })); } catch (_) {}
+    };
     const onRtcVisible = () => {
         if (typeof document === 'undefined' || document.hidden || cancelled) return;
         const dc = mbRtcRef.current?.dc;
@@ -829,7 +865,7 @@
             tries = 0;
             if (retryTimer) clearTimeout(retryTimer);
             retryTimer = setTimeout(attempt, 800);
-        }
+        } else requestTimerSample(dc);
     };
     try { document.addEventListener('visibilitychange', onRtcVisible); } catch (_) {}
     // Network return / bfcache restore: reset the backoff and re-offer —
@@ -842,7 +878,7 @@
             tries = 0;
             if (retryTimer) clearTimeout(retryTimer);
             retryTimer = setTimeout(attempt, 1200);
-        }
+        } else requestTimerSample(dc);
     };
     const onRtcPageShow = (event) => { if (event && event.persisted) onRtcNetBack(); };
     try { window.addEventListener('online', onRtcNetBack); window.addEventListener('pageshow', onRtcPageShow); } catch (_) {}
@@ -872,6 +908,7 @@
                 if (!isCurrentPeer()) return;
                 tries = 0;
                 _alloMbSetRtcOpen(true);
+                requestTimerSample(dc);
                 try { dc.send(JSON.stringify({ kind: 'student', uid: mbStudent.uid, name: mbNicknameRef.current, hand: mbHandRef.current })); } catch (_) {}
             };
             dc.onmessage = (ev) => {
@@ -879,6 +916,7 @@
                 try {
                     const v = JSON.parse(ev.data);
                     applyMbDownPayload(v);
+                    if (v?.kind === 'live_timer' && v.timer?.endsAt && v.sentAt && !v.echo) requestTimerSample(dc);
                 } catch (_) {}
             };
             dc.onclose = () => {

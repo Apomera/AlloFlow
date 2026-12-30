@@ -94,6 +94,55 @@ function answer(d, math) {
   }
 }
 
+function delayCsvLoader(w) {
+  const head = w.document.head;
+  const append = head.appendChild.bind(head);
+  head.appendChild = node => {
+    if (node.getAttribute('src') !== 'word_sounds_take_home_loader.js') return append(node);
+    w.finishCsvLoad = success => {
+      if (success) w.eval(read('word_sounds_take_home_loader.js'));
+      if (success) node.onload();
+      else node.onerror();
+    };
+    return node;
+  };
+}
+
+function pendingBackpack(env, math, step) {
+  const { w } = env;
+  const engine = math ? w.AlloMathPathway : w.AlloReadingPathway;
+  const text = engine.exportBackpack(engine.createProfile({ learnerCode: 'Otter1', startStep: step }));
+  let pending;
+  const fileReader = w.FileReader;
+  w.FileReader = class { readAsText() { pending = this; } };
+  try { importThroughPicker(env, math ? 'mpw' : 'pw', text); }
+  finally { w.FileReader = fileReader; }
+  return (ok = true) => {
+    if (ok) { pending.result = text; pending.onload(); }
+    else if (pending.onerror) pending.onerror();
+  };
+}
+
+function reachCheckIn(env, math) {
+  const { d, id } = env;
+  if (math) {
+    id('mpw-open-warmup').click();
+    for (let i = 0; i < 10; i++) d.querySelector('[data-mpw-warmup] [data-mpw-choice-idx]').click();
+  } else {
+    // Finish the first phonics unit in the authored Step 3 sequence.
+    for (const word of ['hop', 'big red van', 'On a big log', 'Low on light']) {
+      const choices = [...d.querySelectorAll('#pw-stage-host [data-pw-choice]')];
+      expect(choices.map(b => b.textContent)).toContain(word);
+      choices.find(b => b.textContent === word).click();
+    }
+    for (const tile of 'hop') {
+      [...d.querySelectorAll('#pw-stage-host .pw-tile-btn')].find(b => b.textContent === tile).click();
+    }
+    [...d.querySelectorAll('#pw-stage-host button')].find(b => b.textContent === 'Check sound boxes').click();
+  }
+  return d.querySelector(math ? '[data-udl93-strip]' : '[data-udl-reflection]');
+}
+
 for (const math of [false, true]) {
   const subject = math ? 'math' : 'reading';
   const file = math ? 'packets-math-pathway.html' : 'packets-pathway.html';
@@ -103,6 +152,421 @@ for (const math of [false, true]) {
   ])).hash;
 
   describe(subject + ' student and station returns', () => {
+    it('honors Quick Placement and assigned steps on class stations and individual links', async () => {
+      const cfg = credentials();
+      const level = math ? 20 : 4;
+      const roster = [{ code: 'Owl14', step: 'place' }, { code: 'Fox07', step: level }];
+      const hash = new URL(room.buildClassKioskTurnInUrl(origin + file, cfg, roster)).hash;
+      const placement = math ? '[data-mpw-placement-read]' : '#pw-placement-pause';
+      const { d, id } = await page(file, hash);
+      const newReader = d.querySelector('[data-kiosk-code="Owl14"]');
+      expect(newReader.textContent).toContain('Quick Placement');
+      newReader.click();
+      expect(d.querySelector(placement)).toBeTruthy();
+      id(prefix + 'zen-switch').click();
+      d.querySelector('[data-kiosk-code="Fox07"]').click();
+      expect(d.querySelector(placement)).toBeNull();
+      expect(id(prefix + 'step-select').value).toBe(String(level));
+
+      const links = room.buildPerStudentTurnInLinks(origin + file, cfg, roster);
+      expect(links.map(row => row.code)).toEqual(['Owl14', 'Fox07']);
+      expect(links[1].url).toContain('#student=Fox07&step=' + level + '&');
+      const individual = await page(file, new URL(links[0].url).hash);
+      expect(individual.d.querySelector(placement)).toBeTruthy();
+      expect(individual.id(prefix + 'learner-code').value).toBe('Owl14');
+    });
+
+    it('starts Next Student with saving off and leaves both prior device copies intact', async () => {
+      const { w, id } = await page(file, '#step=3');
+      const key = (math ? w.AlloMathPathway : w.AlloReadingPathway).STORAGE_KEY;
+      const code = id(prefix + 'learner-code');
+      const remember = id(prefix + 'remember-device');
+      const change = (control, value) => {
+        control.value = value;
+        control.dispatchEvent(new w.Event('change', { bubbles: true }));
+      };
+      for (const name of ['Otter1', 'Otter2']) {
+        change(code, name);
+        remember.click();
+      }
+      const before = Object.fromEntries(Object.entries(w.localStorage));
+      expect(JSON.parse(before[key]).learnerCode).toBe('Otter1');
+      expect(JSON.parse(before[key + '/Otter2']).learnerCode).toBe('Otter2');
+      id(prefix + 'next-student-btn').click();
+      expect(remember.checked).toBe(false);
+      expect(id(prefix + 'erase-device').disabled).toBe(true);
+      change(id(prefix + 'weekly-goal'), '30');
+      expect(Object.fromEntries(Object.entries(w.localStorage))).toEqual(before);
+      remember.click();
+      expect(w.localStorage.getItem(key)).toBe(before[key]);
+      expect(w.localStorage.getItem(key + '/Otter2')).toBe(before[key + '/Otter2']);
+      expect(JSON.parse(w.localStorage.getItem(key + '/' + code.value)).weeklyGoalMin).toBe(30);
+    });
+
+    it('keeps a cleared student screen clear on reload without deleting remembered work', async () => {
+      const { w, id } = await page(file, '#step=3');
+      const code = id(prefix + 'learner-code');
+      const initial = code.value;
+      code.value = 'Otter1';
+      code.dispatchEvent(new w.Event('change', { bubbles: true }));
+      id(prefix + 'remember-device').click();
+      const before = Object.entries(w.localStorage);
+      id(prefix + 'next-student-btn').click();
+      const reopen = state => page(file, w.location.hash, win => {
+        before.forEach(([k, v]) => win.localStorage.setItem(k, v));
+        win.history.replaceState(state, '', win.location.href);
+      });
+      expect(JSON.stringify(w.history.state)).not.toContain('Otter1');
+      const refreshed = await reopen(w.history.state);
+      expect(refreshed.id(prefix + 'learner-code').value).toBe(initial);
+      expect(refreshed.id(prefix + 'remember-device').checked).toBe(false);
+      expect(Object.entries(refreshed.w.localStorage)).toEqual(before);
+      const ordinary = await reopen(null);
+      expect(ordinary.id(prefix + 'learner-code').value).toBe('Otter1');
+      expect(ordinary.id(prefix + 'remember-device').checked).toBe(true);
+    });
+
+    it('resumes an explicitly saved primary backpack after a fresh start', async () => {
+      const { w, id } = await page(file, '#step=3');
+      id(prefix + 'next-student-btn').click();
+      const code = id(prefix + 'learner-code');
+      code.value = 'Otter2';
+      code.dispatchEvent(new w.Event('change', { bubbles: true }));
+      id(prefix + 'remember-device').click();
+      const reloaded = await page(file, w.location.hash, win => {
+        Object.entries(w.localStorage).forEach(([k, v]) => win.localStorage.setItem(k, v));
+        win.history.replaceState(w.history.state, '', win.location.href);
+      });
+      expect(reloaded.id(prefix + 'learner-code').value).toBe('Otter2');
+      expect(reloaded.id(prefix + 'remember-device').checked).toBe(true);
+    });
+
+    it.each(['opt-in', 'backpack'])('does not leave a hidden device copy when saving the %s fails', async failure => {
+      const { w, id } = await page(file, '#step=3');
+      const store = w.Storage.prototype.setItem;
+      w.Storage.prototype.setItem = function (key, value) {
+        if (this === w.localStorage && key.endsWith('-remember/1') === (failure === 'opt-in')) throw new Error('Storage full');
+        store.call(this, key, value);
+      };
+      if (!math) id('pw-open-backpack').click();
+      id(math ? 'mpw-remember-device' : 'pw-student-remember-device').click();
+      expect(id(prefix + 'remember-device').checked).toBe(false);
+      if (!math) expect(id('pw-student-remember-device').checked).toBe(false);
+      expect(w.localStorage.length).toBe(0);
+      w.Storage.prototype.setItem = store;
+      id(prefix + 'remember-device').click();
+      expect(id(prefix + 'erase-device').disabled).toBe(false);
+      id(prefix + 'erase-device').click();
+      expect(w.localStorage.length).toBe(0);
+    });
+
+    it('stops autosaving even when the device cannot erase a prior copy yet', async () => {
+      const { w, id } = await page(file, '#step=3');
+      const key = (math ? w.AlloMathPathway : w.AlloReadingPathway).STORAGE_KEY;
+      id(prefix + 'remember-device').click();
+      const earlier = w.localStorage.getItem(key);
+      const remove = w.Storage.prototype.removeItem;
+      w.Storage.prototype.removeItem = function (name) {
+        if (name === key) throw new Error('Storage blocked');
+        remove.call(this, name);
+      };
+      id(prefix + 'erase-device').click();
+      expect(id(prefix + 'remember-device').checked).toBe(false);
+      expect(id(prefix + 'erase-device').disabled).toBe(false);
+      expect(id(prefix + 'export-status').textContent).toMatch(/could not erase/i);
+      id(prefix + 'toggle-slow').click();
+      expect(w.localStorage.getItem(key)).toBe(earlier);
+      w.Storage.prototype.removeItem = remove;
+      id(prefix + 'erase-device').click();
+      expect(w.localStorage.getItem(key)).toBeNull();
+    });
+
+    it('keeps keyboard focus on check-in choices and returns it to practice after Skip', async () => {
+      const env = await page(file, station(credentials()));
+      const { d } = env;
+      d.querySelector('[data-kiosk-code="Otter1"]').click();
+      const strip = reachCheckIn(env, math);
+      const feeling = strip.querySelector(math ? '[data-udl93-feeling="growing"]' : '[data-udl-feeling="getting_hang"]');
+      const goal = strip.querySelector(math ? '[data-udl93-goal="take_my_time"]' : '[data-udl-focus-goal="take_my_time"]');
+      for (const button of [feeling, goal]) {
+        button.focus();
+        button.click();
+        expect(d.activeElement === button).toBe(true);
+        expect(button.getAttribute('aria-pressed')).toBe('true');
+      }
+      expect(feeling.getAttribute('aria-pressed')).toBe('true');
+      goal.click();
+      expect(goal.getAttribute('aria-pressed')).toBe('false');
+      expect(feeling.getAttribute('aria-pressed')).toBe('true');
+      if (math) {
+        const skip = strip.querySelector('[data-udl93-skip]');
+        skip.focus();
+        skip.click();
+        expect(d.activeElement.tagName).toBe('BUTTON');
+        expect(d.activeElement.textContent).toBe('Return to Visual Math Stage');
+      } else {
+        const status = env.id('pw-udl-reflection-status');
+        expect(status.textContent).toContain('Getting the hang of it');
+        expect(status.textContent).not.toContain('Take my time');
+        strip.querySelector('[data-udl-feeling="ready"]').click();
+        expect(feeling.getAttribute('aria-pressed')).toBe('false');
+        expect(status.textContent).toContain('Ready to keep going');
+      }
+    });
+
+    it('keeps check-in selections and skips separate on a shared station', async () => {
+      const env = await page(file, station(credentials()));
+      const { d, id } = env;
+      d.querySelector('[data-kiosk-code="Otter1"]').click();
+      const first = reachCheckIn(env, math);
+      expect(first).toBeTruthy();
+      if (math) first.querySelector('[data-udl93-skip]').click();
+      else first.querySelector('[data-udl-feeling="teacher_checkin"]').click();
+      id(prefix + 'zen-switch').click();
+      d.querySelector('[data-kiosk-code="Otter2"]').click();
+      const second = reachCheckIn(env, math);
+      expect(second).toBeTruthy();
+      expect(second.querySelector('[aria-pressed="true"]')).toBeNull();
+      second.querySelector(math ? '[data-udl93-goal="take_my_time"]' : '[data-udl-focus-goal="take_my_time"]').click();
+      id(prefix + 'export-backpack').click();
+      const copy = JSON.parse(await env.files[0].blob.text());
+      expect(copy.udlReflection).toMatchObject({ feeling: '', focusGoal: 'Take my time' });
+    });
+
+    it('restores the right check-in and goal from the saved station without putting them in scored results', async () => {
+      const env = await page(file, station(credentials()));
+      const { d, w } = env;
+      d.querySelector('[data-kiosk-code="Otter1"]').click();
+      reachCheckIn(env, math);
+      d.querySelector(math ? '[data-udl93-feeling="growing"]' : '[data-udl-feeling="getting_hang"]').click();
+      d.querySelector(math ? '[data-udl93-goal="take_my_time"]' : '[data-udl-focus-goal="take_my_time"]').click();
+      // Reload directly, before another answer or a learner switch can save the selection.
+      const saved = Object.entries(w.sessionStorage);
+      expect(JSON.stringify(saved)).toContain('Take my time');
+      expect(JSON.stringify(Object.entries(w.localStorage))).not.toContain('Take my time');
+      const reloaded = await page(file, w.location.hash, win => {
+        saved.forEach(([k, v]) => win.sessionStorage.setItem(k, v));
+        win.history.replaceState(w.history.state, '', win.location.href);
+      });
+      reloaded.d.querySelector('[data-kiosk-code="Otter1"]').click();
+      reloaded.id(prefix + 'export-backpack').click();
+      const copy = JSON.parse(await reloaded.files[0].blob.text());
+      expect(copy.udlReflection).toMatchObject({
+        feeling: math ? 'growing' : 'Getting the hang of it', focusGoal: 'Take my time'
+      });
+      if (math) expect(copy.focusGoal).toBe('Take my time');
+      const engine = math ? reloaded.w.AlloMathPathway : reloaded.w.AlloReadingPathway;
+      const loaded = engine.importBackpack(JSON.stringify(copy));
+      const result = engine.buildTakeHomeResult(math ? loaded : loaded.profile);
+      expect(JSON.stringify(result)).not.toMatch(/udlReflection|focusGoal|Take my time/);
+    });
+
+    it('keeps a new focus goal when an older backpack finishes loading', async () => {
+      const env = await page(file, station(credentials()));
+      env.d.querySelector('[data-kiosk-code="Otter1"]').click();
+      const strip = reachCheckIn(env, math);
+      const finish = pendingBackpack(env, math, 7);
+      strip.querySelector(math ? '[data-udl93-goal="take_my_time"]' : '[data-udl-focus-goal="take_my_time"]').click();
+      finish();
+      await tick();
+      expect(env.id(prefix + 'import-status').textContent).toMatch(/work changed/i);
+      env.id(prefix + 'export-backpack').click();
+      const saved = JSON.parse(await env.files[0].blob.text());
+      expect(saved.currentStep).toBe(3);
+      expect(saved.udlReflection.focusGoal).toBe('Take my time');
+    });
+
+    it('only opens the most recently selected backpack when two reads overlap', async () => {
+      const env = await page(file, '#step=3&student=Otter1');
+      const first = pendingBackpack(env, math, 4);
+      const last = pendingBackpack(env, math, 7);
+      first();
+      last();
+      await tick();
+      env.id(prefix + 'export-backpack').click();
+      expect(JSON.parse(await env.files[0].blob.text()).currentStep).toBe(7);
+    });
+
+    it('keeps a new answer instead of replacing it when a backpack finishes loading late', async () => {
+      const env = await page(file, '#step=3&student=Otter1');
+      const finish = pendingBackpack(env, math, 7);
+      answer(env.d, math);
+      finish();
+      await tick();
+      env.id(prefix + 'export-backpack').click();
+      const saved = JSON.parse(await env.files[0].blob.text());
+      expect(saved.currentStep).toBe(3);
+      expect(saved.attemptHistory).toHaveLength(1);
+      expect(env.id(prefix + 'import-status').textContent).toMatch(/changed|new work/i);
+    });
+
+    it('discards delayed imports across station visits and reports a failed file read on retry', async () => {
+      const env = await page(file, station(credentials()));
+      const choose = () => env.d.querySelector('[data-kiosk-code="Otter1"]').click();
+      choose();
+      const finish = pendingBackpack(env, math, 7);
+      env.id(prefix + 'zen-switch').click();
+      choose();
+      finish();
+      await tick();
+      expect(env.id(prefix + 'import-status').textContent).toBe('');
+      if (!math) env.id('pw-zen-backpack').click();
+      pendingBackpack(env, math, 4)(false);
+      expect(env.id(prefix + 'import-status').textContent).toMatch(/could not read/i);
+      if (!math) expect(env.id('pw-student-backpack-status').textContent).toMatch(/could not read/i);
+      pendingBackpack(env, math, 4)();
+      expect(env.id(prefix + 'import-status').textContent).toContain('Step 4');
+    });
+
+    it('cancels a stale local handoff fallback on returning to the same learner', async () => {
+      const { d, w, id, files } = await page(file, station(credentials()));
+      const choose = () => d.querySelector('[data-kiosk-code="Otter1"]').click();
+      choose();
+      answer(d, math);
+      let reject;
+      w.open = () => ({ close() {} });
+      w.AlloPacketHandoff = { put: () => new Promise((_, fail) => { reject = fail; }) };
+      id(prefix + 'send-results').click();
+      id(prefix + 'zen-switch').click();
+      choose();
+      reject(new Error('Storage unavailable'));
+      await tick();
+      expect(files).toHaveLength(0);
+      expect(id(prefix + 'export-status').textContent).toBe('');
+      id(prefix + 'export-backpack').click();
+      expect(JSON.parse(await files[0].blob.text()).resultWindow.closed).toBeFalsy();
+    });
+
+    it('leaves the previous learner’s download messages behind when switching', async () => {
+      const { d, id, files } = await page(file, station(credentials()));
+      d.querySelector('[data-kiosk-code="Otter1"]').click();
+      id(math ? 'mpw-hs-export-queue-csv' : 'pw-export-backpack').click();
+      expect(files[0].name).toContain('otter1');
+      id(prefix + 'zen-switch').click();
+      d.querySelector('[data-kiosk-code="Otter2"]').click();
+      if (!math) id('pw-zen-backpack').click();
+      expect(id(math ? 'mpw-hs-export-status' : 'pw-student-backpack-status').textContent).toBe('');
+    });
+
+    it('cancels a delayed offline packet even after reopening the same learner', async () => {
+      const { d, id, files, w } = await page(file, station(credentials()), delayCsvLoader);
+      const choose = () => d.querySelector('[data-kiosk-code="Otter1"]').click();
+      choose();
+      if (!math) id('pw-window-audio').checked = false;
+      const button = id(prefix + 'download-window');
+      button.click();
+      id(prefix + 'zen-switch').click();
+      choose();
+      w.finishCsvLoad(true);
+      await tick();
+      expect(files).toHaveLength(0);
+      expect(id(prefix + 'export-status').textContent).toBe('');
+      expect(button.disabled).toBe(false);
+      button.click();
+      await tick();
+      expect(files).toHaveLength(1);
+      expect(files[0].name).toContain('otter1');
+    });
+
+    it('cancels a delayed CSV save when the station switches learners', async () => {
+      const { d, w, files, id } = await page(file, station(credentials()), delayCsvLoader);
+      d.querySelector('[data-kiosk-code="Otter1"]').click();
+      answer(d, math);
+      id(prefix + 'export-csv').click();
+      id(prefix + 'zen-switch').click();
+      d.querySelector('[data-kiosk-code="Otter2"]').click();
+      answer(d, math);
+      w.finishCsvLoad(true);
+      await tick();
+      expect(files.map(f => f.name)).toEqual([]);
+      expect(id(prefix + 'export-status').textContent).toBe('');
+      id(prefix + 'export-backpack').click();
+      expect(JSON.parse(await files[0].blob.text()).resultWindow.closed).toBeFalsy();
+    });
+
+    it('does not revive a canceled CSV when the same learner reopens practice', async () => {
+      const { d, w, files, id } = await page(file, station(credentials()), delayCsvLoader);
+      const choose = () => d.querySelector('[data-kiosk-code="Otter1"]').click();
+      choose();
+      answer(d, math);
+      id(prefix + 'export-csv').click();
+      id(prefix + 'zen-switch').click();
+      choose();
+      w.finishCsvLoad(true);
+      await tick();
+      expect(files).toHaveLength(0);
+      expect(id(prefix + 'export-status').textContent).toBe('');
+      id(prefix + 'export-csv').click();
+      expect(files).toHaveLength(1);
+    });
+
+    it('starts one CSV download when clicked twice during loading', async () => {
+      const { d, w, files, id } = await page(file, '#step=3&student=Otter1', delayCsvLoader);
+      answer(d, math);
+      id(prefix + 'export-csv').click();
+      id(prefix + 'export-csv').click();
+      w.finishCsvLoad(true);
+      await tick();
+      expect(files).toHaveLength(1);
+      expect(files[0].name).toMatch(/\.csv$/);
+    });
+
+    it('does not download a group file after a failed handoff if a learner is now practicing', async () => {
+      const { d, w, files, id } = await page(file, station(credentials()));
+      d.querySelector('[data-kiosk-code="Otter1"]').click();
+      answer(d, math);
+      id(prefix + 'zen-switch').click();
+      let reject;
+      const close = vi.fn();
+      w.open = () => ({ close });
+      w.AlloPacketHandoff = { put: () => new Promise((_, fail) => { reject = fail; }) };
+      d.querySelector('[data-kiosk-open-results]').click();
+      d.querySelector('[data-kiosk-code="Otter2"]').click();
+      reject(new Error('Storage unavailable'));
+      await tick();
+      expect(close).toHaveBeenCalledOnce();
+      expect(files).toHaveLength(0);
+    });
+
+    it('cancels a pending group CSV when practice starts and keeps a single return verifiable', async () => {
+      const { d, w, files, id } = await page(file, station(credentials()), delayCsvLoader);
+      d.querySelector('[data-kiosk-code="Otter1"]').click();
+      answer(d, math);
+      id(prefix + 'zen-switch').click();
+      d.querySelector('[data-kiosk-export-all="csv"]').click();
+      d.querySelector('[data-kiosk-code="Otter2"]').click();
+      w.finishCsvLoad(true);
+      await tick();
+      expect(files.map(f => f.name)).toEqual([]);
+      id(prefix + 'zen-switch').click();
+      d.querySelector('[data-kiosk-export-all="csv"]').click();
+      await tick();
+      const parsed = await reader.read(await files[0].blob.text(), { name: files[0].name });
+      expect(parsed.sessions).toHaveLength(1);
+      expect(parsed.sessions[0]).toMatchObject({ learner: 'Otter1', integrity: 'ok' });
+    });
+
+    it('keeps the return open when CSV tools fail and retries with complete answers', async () => {
+      const { d, w, files, id } = await page(file, '#step=3&student=Otter1', delayCsvLoader);
+      answer(d, math);
+      id(prefix + 'export-csv').click();
+      w.finishCsvLoad(false);
+      await tick();
+      expect(files.map(f => f.name)).toEqual([]);
+      expect(id(prefix + 'export-status').textContent).toMatch(/JSON/);
+      id(prefix + 'export-backpack').click();
+      const saved = JSON.parse(await files[0].blob.text());
+      expect(saved.resultWindow.closed).toBeFalsy();
+      id(prefix + 'export-csv').click();
+      w.finishCsvLoad(true);
+      await tick();
+      const csv = files[1];
+      expect(csv.name).toMatch(/\.csv$/);
+      const parsed = await reader.read(await csv.blob.text(), { name: csv.name });
+      expect(parsed.sessions[0].sessionId).toBe(saved.resultWindow.id);
+      expect(parsed.sessions[0].items[0].responses.length).toBeGreaterThan(0);
+    });
+
     it('moves keyboard focus to the visible Tools control and back to the teacher button', async () => {
       const { d, id } = await page(file, '#step=3');
       const tools = id(prefix + 'zen-tools');
@@ -270,7 +734,9 @@ for (const math of [false, true]) {
         await tick();
         const saved = files.at(-1);
         expect(saved.name.endsWith(ext)).toBe(true);
-        const parsed = await reader.read(await saved.blob.text(), { name: saved.name });
+        const text = await saved.blob.text();
+        if (ext === 'csv') expect(text).not.toMatch(/^"?#integrity"?,/m);
+        const parsed = await reader.read(text, { name: saved.name });
         expect(parsed.ok).toBe(true);
         expect(parsed.sessions.map(s => s.learner)).toEqual(['Otter1', 'Otter2']);
         expect(parsed.sessions.map(s => [s.summary.done, s.summary.correct, s.summary.firstTry])).toEqual([[1, 1, 1], [1, 1, 1]]);
@@ -412,6 +878,39 @@ for (const math of [false, true]) {
   });
 }
 
+describe('Math offline downloads', () => {
+  it.each(['learner', 'step'])('does not build a file for a newly selected %s during packager loading', async which => {
+    const { w, id, files } = await page('packets-math-pathway.html', '#step=3', delayCsvLoader);
+    const button = id('mpw-download-window');
+    button.click();
+    const field = id(which === 'step' ? 'mpw-student-step-select' : 'mpw-learner-code');
+    field.value = which === 'step' ? '4' : 'Otter2';
+    field.dispatchEvent(new w.Event('change', { bubbles: true }));
+    w.finishCsvLoad(true);
+    await tick();
+    expect(files).toHaveLength(0);
+    expect(id('mpw-export-status').textContent).not.toMatch(/Loading|Downloaded/);
+    button.click();
+    await tick();
+    expect(files).toHaveLength(1);
+    expect(files[0].name).toContain(which === 'step' ? 'math-step-4-' : 'otter2');
+  });
+
+  it.each(['download-window', 'hs-export-results-csv'])('coalesces delayed %s requests and allows another save', async action => {
+    const { d, w, id, files } = await page('packets-math-pathway.html', '#step=3', delayCsvLoader);
+    answer(d, true);
+    const button = id('mpw-' + action);
+    button.click();
+    button.click();
+    w.finishCsvLoad(true);
+    await tick();
+    expect(files).toHaveLength(1);
+    button.click();
+    await tick();
+    expect(files).toHaveLength(2);
+  });
+});
+
 describe('mini-book narration', () => {
   it('uses the latest map step after a higher-level round and resumes the same guided question after reading', async () => {
     const engine = require('../packets_pathway_engine.js');
@@ -531,6 +1030,174 @@ function importThroughPicker(env, prefix, content) {
   Object.defineProperty(input, 'files', { value: [file], configurable: true });
   input.dispatchEvent(new env.w.Event('change', { bubbles: true }));
 }
+
+it('erases a remembered reader independently of a blocked tab recovery copy and warns before switching', async () => {
+  const { w, id } = await page('packets-pathway.html', '#step=3&student=Otter1', win => {
+    win.history.replaceState({ readingTab: 'reading-test' }, '', win.location.href);
+  });
+  id('pw-remember-device').click();
+  const key = 'alloflow-reading-tab/1/reading-test';
+  const device = w.AlloReadingPathway.STORAGE_KEY;
+  w.sessionStorage.setItem(key, w.localStorage.getItem(device));
+  const remove = w.Storage.prototype.removeItem;
+  w.Storage.prototype.removeItem = function (name) {
+    if (name === key) throw new Error('Storage blocked');
+    remove.call(this, name);
+  };
+  id('pw-erase-device').click();
+  expect(w.localStorage.getItem(device)).toBeNull();
+  expect(id('pw-erase-device').disabled).toBe(false);
+  id('pw-next-student-btn').click();
+  expect(id('pw-reset-status').textContent).toMatch(/close this tab/i);
+  expect(w.sessionStorage.getItem(key)).toBeTruthy();
+  w.Storage.prototype.removeItem = remove;
+  id('pw-next-student-btn').click();
+  expect(w.sessionStorage.getItem(key)).toBeNull();
+  expect(id('pw-reset-status').textContent).toMatch(/screen cleared/i);
+});
+
+it('keeps reading recovery and Story Trail available if a local activity script is missing', async () => {
+  const errors = [];
+  const { w, id, files } = await page('packets-pathway.html', '#step=1', win => {
+    win.document.querySelector('script[src="packet_pathway_builder.js"]').remove();
+    win.addEventListener('error', event => { errors.push(event.message); event.preventDefault(); });
+  });
+  w.document.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'r' }));
+  expect(errors).toEqual([]);
+  expect(id('pw-stage-host').textContent).toMatch(/backpack/i);
+  expect(id('pw-story-trail-link').hash).toContain('step=1');
+  expect(id('pw-download-window').disabled).toBe(true);
+  id('pw-export-backpack').click();
+  expect(JSON.parse(await files[0].blob.text()).attemptHistory).toEqual([]);
+});
+
+it('refreshes the weekly goal, language and untimed controls for the current reader', async () => {
+  const { w, id } = await page('packets-pathway.html', '#step=3');
+  const select = (name, value) => {
+    id('pw-' + name).value = value;
+    id('pw-' + name).dispatchEvent(new w.Event('change', { bubbles: true }));
+  };
+  select('weekly-goal', '30');
+  select('home-lang', 'es');
+  id('pw-toggle-untimed').click();
+  select('learner-code', 'Otter2');
+  expect(id('pw-weekly-goal').value).toBe('45');
+  expect(id('pw-home-lang').value).toBe('en');
+  expect(id('pw-toggle-untimed').getAttribute('aria-pressed')).toBe('false');
+  select('learner-code', 'Reader1');
+  expect(id('pw-weekly-goal').value).toBe('30');
+  expect(id('pw-home-lang').value).toBe('es');
+  expect(id('pw-toggle-untimed').getAttribute('aria-pressed')).toBe('true');
+});
+
+it('resumes one math practice timer after Back without counting a hidden page', async () => {
+  const ticks = new Set();
+  const { w, id, files } = await page('packets-math-pathway.html', '#step=3', win => {
+    const start = win.setInterval.bind(win), stop = win.clearInterval.bind(win);
+    win.setInterval = (fn, ms) => {
+      if (ms !== 5000) return start(fn, ms);
+      ticks.add(fn);
+      return fn;
+    };
+    win.clearInterval = timer => { if (!ticks.delete(timer)) stop(timer); };
+  });
+  const practice = () => ticks.forEach(fn => fn());
+  practice();
+  for (let visit = 0; visit < 2; visit++) {
+    w.dispatchEvent(new w.PageTransitionEvent('pagehide', { persisted: true }));
+    Object.defineProperty(w.document, 'hidden', { value: true, configurable: true });
+    practice();
+    delete w.document.hidden;
+    w.dispatchEvent(new w.PageTransitionEvent('pageshow', { persisted: true }));
+    w.document.dispatchEvent(new w.Event('pointerdown'));
+    practice();
+  }
+  id('mpw-export-backpack').click();
+  expect(JSON.parse(await files[0].blob.text()).activeSeconds).toBe(15);
+  w.dispatchEvent(new w.PageTransitionEvent('pagehide'));
+  expect(ticks.size).toBe(0);
+});
+
+it('keeps weekly math progress below 100% until the last five seconds are practiced', async () => {
+  const env = await page('packets-math-pathway.html', '#step=3');
+  const math = env.w.AlloMathPathway;
+  const p = math.createProfile({ learnerCode: 'Otter1', startStep: 3, weeklyGoalMin: 20 });
+  math.recordActiveSeconds(p, 1195);
+  importThroughPicker(env, 'mpw', math.exportBackpack(p));
+  await until(() => expect(env.id('mpw-learner-code').value).toBe('Otter1'));
+  expect(env.id('mpw-hs-weekly-bar').getAttribute('aria-valuenow')).toBe('99');
+  expect(env.id('mpw-usage-text').textContent).toContain('19 of 20 min');
+  expect(math.buildTakeHomeResult(p).weeklyMinutes).toBe(19);
+  expect(math.getHsRtiSkillTreeSummary(p)).toMatchObject({ weeklyMinutes: 19, weeklyGoalPct: 99 });
+  math.recordActiveSeconds(p, 5);
+  expect(math.buildTakeHomeResult(p).weeklyMinutes).toBe(20);
+  expect(math.getHsRtiSkillTreeSummary(p)).toMatchObject({ weeklyMinutes: 20, weeklyGoalPct: 100 });
+});
+
+it('retries the original math totals after further practice and puts the next answer in a new return', async () => {
+  const { w } = await page('packets-math-pathway.html', '#step=3');
+  const math = w.AlloMathPathway;
+  const p = math.createProfile({ learnerCode: 'Otter1', startStep: 3 });
+  const mailbox = w.AlloPacketMailboxLiteTurnIn;
+  const delivery = { config: { mode: 'full' } };
+  const sent = [];
+  mailbox.sendFullClassMailbox = async req => {
+    sent.push({ id: req.sid, text: JSON.stringify(req.resultObj) });
+    return sent.length === 1 ? { ok: false } : { ok: true, filename: 'math.json' };
+  };
+  function practice(index) {
+    const item = w.AlloMathPathwayBank.getMilestone(3).items[index];
+    math.evaluateAttempt(p, math.createBranchState(item), item, true, { response: 'Answer ' + index });
+  }
+  const next = () => math.buildTakeHomeResult(p);
+  const send = () => w.AlloPathwayReturns.deliver(p, delivery, delivery.pending || next(), {
+    current: () => true, next, persist() {}, progress() {},
+    send: part => mailbox.sendPathwayReturn(delivery, part, 'math.json')
+  });
+  practice(0);
+  await expect(send()).rejects.toThrow(/confirm/);
+  practice(1);
+  await send();
+  expect(sent[1]).toEqual(sent[0]);
+  await send();
+  expect(sent[2].id).not.toBe(sent[0].id);
+  const latest = JSON.parse(sent[2].text);
+  expect(latest.sessionId).not.toBe(JSON.parse(sent[0].text).sessionId);
+  expect(latest.items.map(it => it.responses)).toEqual([['Answer 1']]);
+});
+
+it.each([false, true])('keeps writing, oral observations and answers aligned in a mixed station CSV (writing first: %s)', async writingFirst => {
+  const roster = [{ code: 'Otter1', step: 3 }, { code: 'Otter2', step: 12 }];
+  const hash = new URL(room.buildClassKioskTurnInUrl(origin + 'packets-pathway.html', credentials(), roster)).hash;
+  const env = await page('packets-pathway.html', hash);
+  const { d, w, id, files } = env;
+  const e = w.AlloReadingPathway;
+  const writing = '=A1, "quoted" | evidence\nNext line';
+  for (const { code, step } of writingFirst ? roster.slice().reverse() : roster) {
+    d.querySelector('[data-kiosk-code="' + code + '"]').click();
+    if (step === 3) answer(d, false);
+    else {
+      const p = e.createProfile({ learnerCode: code, startStep: step });
+      e.recordEvidenceWrite(p, { id: 'write1', step, prompt: 'Which detail?', text: writing, support: 'read_aloud' });
+      e.recordOralReadingCheck(p, { step, wordsRead: 64, errors: 4, seconds: 60 });
+      importThroughPicker(env, 'pw', e.exportBackpack(p));
+      await until(() => expect(id('pw-import-status').textContent).toContain('Loaded backpack'));
+    }
+    id('pw-zen-switch').click();
+  }
+  d.querySelector('[data-kiosk-export-all="csv"]').click();
+  await tick();
+  const parsed = await reader.read(await files[0].blob.text(), { name: files[0].name });
+  expect(parsed.ok).toBe(true);
+  const regular = parsed.sessions.find(s => s.learner === 'Otter1');
+  const observed = parsed.sessions.find(s => s.learner === 'Otter2');
+  expect(observed.items.find(it => it.activity === 'pathway_cer_write')).toMatchObject({
+    responses: [writing], writing_support: 'read_aloud', prompt: 'Which detail?', practice: true
+  });
+  expect(observed.items.find(it => it.activity === 'pathway_oral_wcpm')).toMatchObject({ wcpm: 60, practice: true });
+  expect(regular.items[0]).toMatchObject({ responses: ['hop'], firstTry: true, helpMode: 'standard' });
+  expect(regular.pathwayEvidence.route).toBe('full');
+});
 
 describe('Reading supports with the full student page', () => {
   const due = (page, step, skillCode) => {

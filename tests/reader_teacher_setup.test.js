@@ -88,6 +88,26 @@ const expanded = () => toggle().getAttribute('aria-expanded') === 'true';
 const shown = node => !!node && !node.closest('[hidden]') && !node.closest('[style*="display: none"]');
 
 describe('original Lesson Map reading', () => {
+  it('shows the verified passage title once and keeps access to the reader and teacher controls', () => {
+    const title = 'How plants grow';
+    const passage = '## ' + title + '\n\n' + TEXT;
+    const original = contract.createSupportedReading(passage, { id: 'reading', title, sourceArtifactId: 'fact-check' });
+    const page = mount({ inLessonMapViewer: true, generatedContent: original, history: [original], sourceTopic: 'Plants' });
+    expect(find('[data-original-source]').textContent).toContain(TEXT);
+    expect(find('[data-original-lesson-heading] h3')).toBeNull();
+    expect(find('[data-reading-source-warning]')).toBeNull();
+    expect(shown(find('[data-reader-listen]'))).toBe(true);
+    expect(shown(find('[data-original-tools-toggle]'))).toBe(true);
+    expect(shown(toggle())).toBe(true);
+    page.render({ isTeacherMode: false, isZenMode: true, inLessonMapViewer: false });
+    expect(find('[data-reader-quick-tools]')).not.toBeNull();
+    expect(find('[data-reader-mode-toggle]')).not.toBeNull();
+    expect(find('[data-reader-metadata] h4')).toBeNull();
+    expect(find('[data-original-source]').textContent).toContain(TEXT);
+    expect(find('[data-student-role-note]').textContent).toBe('This is the original text.');
+    expect(setup()).toBeNull();
+  });
+
   it('uses the authored diagram only for the exact sample and follows real sentence boundaries', () => {
     loadAlloModule('view_lesson_map_module.js');
     const MapView = window.AlloModules.LessonMapView;
@@ -229,6 +249,65 @@ describe('original Lesson Map reading', () => {
 });
 
 describe('one teacher setup panel', () => {
+  it('distinguishes a saved link from an owned capture and routes Original to its verified reading', () => {
+    const { original, adapted } = pair();
+    delete adapted.sourceSnapshot;
+    adapted.instructionalText.sourceArtifactId = original.id;
+    adapted.sourceFamilyId = original.sourceFamilyId;
+    const onReadOriginal = vi.fn();
+    mount({ inLessonMapViewer: true, generatedContent: adapted, history: [adapted, original], onReadOriginal });
+    expect(find('[data-teacher-setup-attention]').textContent).toContain('A saved original is linked');
+    expect(find('[data-reading-version="both"]').disabled).toBe(false);
+    click(find('[data-reading-version="original"]'));
+    expect(onReadOriginal).toHaveBeenCalledWith(original);
+    click(toggle());
+    expect(find('[data-reading-source-review]').textContent).toBe('Compare with original');
+    expect(adapted.sourceSnapshot).toBeUndefined();
+  });
+
+  it('offers explicit review of repeated IDs without selecting a source or changing the saved adaptation', () => {
+    const { adapted } = pair();
+    delete adapted.sourceSnapshot;
+    adapted.instructionalText.sourceArtifactId = 'linked';
+    const a = { id: 'linked', type: 'analysis', title: 'Plants', data: { originalText: 'First saved reading.' } };
+    const b = { ...a, data: { originalText: 'Second saved reading.' } };
+    const before = JSON.stringify([adapted, a, b]);
+    const page = mount({ inLessonMapViewer: true, generatedContent: adapted, history: [a, b, adapted],
+      setIsCompareMode: value => page.render({ isCompareMode: value }) });
+    expect(find('[data-teacher-setup-attention]').textContent).toContain('More than one source');
+    click(toggle());
+    expect(find('[data-reading-version="original"]').disabled).toBe(true);
+    click(find('[data-reading-source-review]'));
+    const choices = find('[data-compare-reading-choice]');
+    expect(shown(choices)).toBe(true);
+    expect(document.activeElement).toBe(choices);
+    expect(choices.options[0].text).toBe('Choose a saved reading');
+    expect(new Set([...choices.options].map(option => option.value)).size).toBe(3);
+    const source = () => find('[data-compare-version="source"]').textContent;
+    expect(source()).not.toContain('saved reading.');
+    act(() => { choices.selectedIndex = 2; choices.dispatchEvent(new Event('change', { bubbles: true })); });
+    expect(source()).toContain('Second saved reading.');
+    page.render({ history: [b, a, adapted] });
+    expect(source()).toContain('Second saved reading.');
+    page.render({ history: [a, adapted] });
+    expect(find('[data-compare-reading-choice]')).toBeNull();
+    expect(JSON.stringify([adapted, a, b])).toBe(before);
+  });
+
+  it('keeps failed verification and recovery instructions teacher-only', () => {
+    const { original } = pair();
+    original.data = 'A changed passage.';
+    const page = mount({ inLessonMapViewer: true, generatedContent: original, history: [original] });
+    expect(find('[data-reading-source-warning]').textContent).toContain('could not be verified');
+    expect(find('[data-reading-version="original"]').disabled).toBe(true);
+    expect(find('[data-instructional-role]').textContent).toContain('Open the matching reading');
+    expect(find('[data-reading-passage]').textContent).toContain(original.data);
+    page.render({ isTeacherMode: false, inLessonMapViewer: false });
+    expect(find('[data-reading-source-warning]')).toBeNull();
+    expect(host.textContent).not.toMatch(/before sharing|could not be verified|This is the original text/);
+    expect(find('[data-reading-passage]').textContent).toContain(original.data);
+  });
+
   it('keeps original word help authoring in setup while reading controls stay visible', () => {
     const { original, adapted } = pair();
     original.readingSupports = contract.upsertReadingSupport(original, undefined, { id: 'plants', start: 0, end: 6, quote: 'Plants', text: 'Living things that grow.', origin: 'educator' });

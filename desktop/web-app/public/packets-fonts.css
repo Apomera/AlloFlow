@@ -1,0 +1,35 @@
+/* Vendored offline accessible fonts for AlloFlow Packets (SIL Open Font License 1.1).
+   Zero external network requests; only loaded on pages whose CSP allows font-src 'self'.
+   Canonical @font-face declarations provide both Allo*-prefixed names and standard family aliases
+   with full 400–700 weight coverage so headings and keys avoid faux-bold smearing. */
+@font-face {
+  font-family: "AlloLexend";
+  src: url("vendor/fonts/Lexend-latin.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Lexend";
+  src: url("vendor/fonts/Lexend-latin.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "AlloAtkinson";
+  src: url("vendor/fonts/AtkinsonHyperlegible-latin.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  src: url("vendor/fonts/AtkinsonHyperlegible-latin.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}

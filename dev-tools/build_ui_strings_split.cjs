@@ -78,7 +78,9 @@ const STUDIO_STRING_SECTIONS = new Set([
   'udl_walkthrough', 'diagnosis_eligibility', 'poet_tree', 'lit_lab', 'open_groove',
   'remediation', 'accessibility_lab', 'audit_remediator', 'cinematic_studio',
   'community_catalog', 'own_sources', 'unit_path', 'mind_map', 'pd',
-  'alignment_report', 'lesson_plan',
+  // Keep lesson_plan in the boot file. Teacher and Family can open its
+  // sidebar controls as soon as they enter the workspace.
+  'alignment_report',
 ]);
 const STUDIO_STRING_PREFIXES = [
   'sel_', 'lesson_board_', 'educator_eval', 'pdf_audit_', 'behavior_lens_',
@@ -123,7 +125,10 @@ function derive(sourceText, files = readerFiles(), { root = ROOT } = {}) {
     else boot[top] = value;
   }
   const io = require('./i18n/lang_pack_io.cjs');
-  const shardIndex = io.readShardIndex(path.join(root, 'lang')) || io.computeShardIndex(strings);
+  const index = io.readShardIndex(path.join(root, 'lang')) || io.computeShardIndex(strings);
+  // English can outgrow the translated packs between full rebalances.
+  // Apply only the overrides published alongside this particular index.
+  const shardIndex = index.englishTools ? { ...index, tools: { ...index.tools, ...index.englishTools } } : index;
   const aliasShards = new Map();
   if (shardIndex && shardIndex.tools && typeof shardIndex.tools === 'object') {
     for (const [k, v] of Object.entries(shardIndex.tools)) {

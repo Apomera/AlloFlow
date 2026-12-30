@@ -2464,6 +2464,13 @@
       naturalVoice: parsed.naturalVoice,
       weeklyGoalMin: parsed.weeklyGoalMin,
     });
+    var reflection = parsed.udlReflection;
+    if (reflection && typeof reflection === 'object' && !Array.isArray(reflection)) {
+      base.udlReflection = {
+        feeling: typeof reflection.feeling === 'string' ? reflection.feeling.slice(0, 40) : '',
+        focusGoal: typeof reflection.focusGoal === 'string' ? reflection.focusGoal.slice(0, 120) : '',
+      };
+    }
     base.activeMinutes = Math.max(0, Number(parsed.activeMinutes) || 0);
     base.activeSeconds = Math.max(0, Number(parsed.activeSeconds) || Math.round(base.activeMinutes * 60));
     base.weeklyLog = dailyUsage(parsed.weeklyLog);

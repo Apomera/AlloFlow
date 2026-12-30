@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "title": "CASAS STEPS & GOALS 2-Form Practice Simulator",
-  "disclaimer": "Practice estimator only — not an official CASAS eTest. Maps practice accuracy to estimated NRS EFL 1–6 and recommended study playlist.",
+  "disclaimer": "This practice set suggests a playlist. It is not an official CASAS score or NRS EFL placement.",
   "domains": [
     {
       "id": "steps_reading",
@@ -20,43 +20,37 @@
     {
       "efl": 1,
       "minPct": 0,
-      "label": "NRS EFL 1 — Beginning Literacy",
-      "scaleRangeLabel": "Estimated Practice Band ~180–194 (EFL 1)",
+      "label": "Letters and everyday words",
       "recommendedPlaylistId": "waitlist-esol-beg"
     },
     {
       "efl": 2,
       "minPct": 25,
-      "label": "NRS EFL 2 — Low Beginning",
-      "scaleRangeLabel": "Estimated Practice Band ~195–204 (EFL 2)",
+      "label": "Everyday words and signs",
       "recommendedPlaylistId": "waitlist-esol-beg"
     },
     {
       "efl": 3,
       "minPct": 45,
-      "label": "NRS EFL 3 — High Beginning",
-      "scaleRangeLabel": "Estimated Practice Band ~205–214 (EFL 3)",
+      "label": "Workplace conversations",
       "recommendedPlaylistId": "interm-esol-workplace"
     },
     {
       "efl": 4,
       "minPct": 60,
-      "label": "NRS EFL 4 — Low Intermediate",
-      "scaleRangeLabel": "Estimated Practice Band ~215–229 (EFL 4)",
+      "label": "Workplace reading",
       "recommendedPlaylistId": "interm-esol-workplace"
     },
     {
       "efl": 5,
       "minPct": 75,
-      "label": "NRS EFL 5 — High Intermediate",
-      "scaleRangeLabel": "Estimated Practice Band ~230–244 (EFL 5)",
+      "label": "Applied math",
       "recommendedPlaylistId": "hiset-math-data-sprint"
     },
     {
       "efl": 6,
       "minPct": 90,
-      "label": "NRS EFL 6 — Advanced / Adult Secondary",
-      "scaleRangeLabel": "Estimated Practice Band ~245–255 (EFL 6)",
+      "label": "Reading and writing",
       "recommendedPlaylistId": "hiset-rla-sci-ss-prep"
     }
   ],

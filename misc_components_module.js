@@ -541,14 +541,16 @@ const WordSoundsReviewPanel = ({
   const [fixingGap, setFixingGap] = React.useState(null);
   const [gapFixResult, setGapFixResult] = React.useState(null);
   const unmountedRef = React.useRef(false);
+  const phonemeRunRef = React.useRef(0);
   const latestWordsRef = React.useRef(preloadedWords);
   latestWordsRef.current = preloadedWords;
   const gapBusyRef = React.useRef(false);
   React.useEffect(() => {
+    unmountedRef.current = false;
     _ensureMiscComponentsA11yCss();
     return () => {
       unmountedRef.current = true;
-      if (typeof window !== "undefined") window._currentPhonemeSeqId = null;
+      phonemeRunRef.current += 1;
     };
   }, []);
   const GAP_FIX_GIVE_UP_AFTER = 3;
@@ -1412,6 +1414,7 @@ const WordSoundsReviewPanel = ({
             onClick: async (e) => {
               e.stopPropagation();
               if (!onPlayAudio || playingWordIndex !== null) return;
+              phonemeRunRef.current += 1;
               setPlayingWordIndex(idx);
               try {
                 const timeoutPromise = new Promise(
@@ -1446,20 +1449,17 @@ const WordSoundsReviewPanel = ({
             onClick: async (e) => {
               e.stopPropagation();
               if (onPlayAudio) {
-                const seqId = Date.now();
-                window._currentPhonemeSeqId = seqId;
-                for (const phoneme of word.phonemes) {
-                  if (unmountedRef.current || window._currentPhonemeSeqId !== seqId) {
-                    debugLog("Phoneme sequence cancelled");
-                    break;
-                  }
+                const run = ++phonemeRunRef.current;
+                for (let i = 0; i < word.phonemes.length; i++) {
+                  if (unmountedRef.current || phonemeRunRef.current !== run) break;
                   try {
-                    await onPlayAudio(phonemeLabel(phoneme));
+                    await onPlayAudio(phonemeLabel(word.phonemes[i]));
                   } catch (err) {
                     warnLog("Play phoneme error:", err);
                   }
-                  if (unmountedRef.current || window._currentPhonemeSeqId !== seqId) break;
-                  await new Promise((r) => setTimeout(r, 900));
+                  if (i + 1 < word.phonemes.length && phonemeRunRef.current === run) {
+                    await new Promise((r) => setTimeout(r, 900));
+                  }
                 }
               }
             },
@@ -2416,6 +2416,10 @@ const DictationButton = ({ onTranscript, language, disabled = false, label, stop
   };
   React.useEffect(() => {
     mountedRef.current = true;
+    if (disabled) {
+      setListening(false);
+      setStatusNote("");
+    }
     return () => {
       mountedRef.current = false;
       const rec = recognitionRef.current;
@@ -2434,7 +2438,7 @@ const DictationButton = ({ onTranscript, language, disabled = false, label, stop
         }
       }
     };
-  }, []);
+  }, [disabled]);
   const Ctor = getRecognitionCtor();
   if (!Ctor) return null;
   const tr = (key, fallback) => {
@@ -2464,10 +2468,10 @@ const DictationButton = ({ onTranscript, language, disabled = false, label, stop
     if (disabled) return;
     if (listening) {
       try {
-        recognitionRef.current && recognitionRef.current.stop();
+        recognitionRef.current?.stop();
       } catch (_) {
+        recognitionRef.current = null;
       }
-      recognitionRef.current = null;
       setListening(false);
       return;
     }
@@ -2489,8 +2493,8 @@ const DictationButton = ({ onTranscript, language, disabled = false, label, stop
         }
         const spoken = chunks.join(" ").trim();
         if (spoken && typeof onTranscriptRef.current === "function") {
-          onTranscriptRef.current(spoken);
-          setStatusNote(tr("common.dictation_added", "Added spoken text."));
+          const result = onTranscriptRef.current(spoken);
+          setStatusNote(result === "character-limit" ? tr("common.dictation_too_long", "That exceeds the character limit. Try a shorter phrase.") : tr("common.dictation_added", "Added spoken text."));
         }
       };
       rec.onerror = (event) => {

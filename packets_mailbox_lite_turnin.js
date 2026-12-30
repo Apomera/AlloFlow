@@ -207,7 +207,8 @@
         throw new Error('Use different station codes of up to 40 letters, numbers, spaces, periods, underscores or dashes.');
       }
       used[code.toLowerCase()] = true;
-      var level = Math.max(1, Math.min(math ? 20 : 16, Math.round(Number(entry.step || opts.step) || 1)));
+      var target = entry.step || opts.step;
+      var level = target === 'place' ? 'place' : Math.max(1, Math.min(math ? 20 : 16, Math.round(Number(target) || 1)));
       return encodeURIComponent(code) + ':' + level;
     }).join(',');
     full.hash = 'zen=1&' + (math ? 'kiosk' : 'roster') + '=' + rosterVal + '&' + full.hash.slice(1);
@@ -225,11 +226,15 @@
     var list = Array.isArray(codes) ? codes : [];
     var out = [];
     for (var i = 0; i < list.length; i++) {
-      var code = String(list[i] || '').trim().slice(0, 40);
+      var entry = list[i];
+      var code = String((entry && typeof entry === 'object' ? entry.code : entry) || '').trim().slice(0, 40);
       if (!code) continue;
       var url;
       if (isPathway) {
-        url = prefix + '#student=' + encodeURIComponent(code) + '&' + turnInParam;
+        var step = entry && entry.step;
+        var target = step === 'place' ? '&step=place&placement=1' :
+          Number.isInteger(step) && step > 0 && step <= (pageName.indexOf('packets-math-pathway') >= 0 ? 20 : 16) ? '&step=' + step : '';
+        url = prefix + '#student=' + encodeURIComponent(code) + target + '&' + turnInParam;
       } else if (isStoryTrail) {
         url = prefix + '#learner=' + encodeURIComponent(code) + '&' + turnInParam;
       } else {
@@ -1531,23 +1536,47 @@
   }
 
 
+  function stationCsv(tables, files) {
+    if (files.length === 1) return files[0];
+    // Each learner can have different optional columns (help, writing, oral checks).
+    var columns = [];
+    tables.forEach(function (table) {
+      table.header.forEach(function (key) {
+        if (columns.indexOf(key) < 0) columns.push(key);
+      });
+    });
+    return tables.map(function (table, i) {
+      var csv = files[i];
+      var order = columns.map(function (key) { return table.header.indexOf(key); });
+      if (order.some(function (source, target) { return source !== target; })) {
+        // Align the temporary table before the standard writer quotes its cells.
+        // The original sealed files remain intact for the ZIP fallback.
+        table.rows.forEach(function (row, n) {
+          table.rows[n] = order.map(function (index) { return index < 0 ? '' : row[index]; });
+        });
+        table.header.length = 0;
+        columns.forEach(function (key) { table.header.push(key); });
+        csv = table.text();
+      }
+      var body = i ? csv.slice(csv.indexOf('\n') + 1) : csv;
+      // An individual file's check value does not apply to a combined file.
+      return body.replace(/\r?\n"?#integrity"?,[^\n]*\s*$/, '').replace(/\r?\n$/, '');
+    }).join('\r\n');
+  }
+
   function stationFile(domain, entries, format) {
     var isCsv = format === 'csv';
     var sessions = entries.map(function (e) { return e.result; });
+    var tables = [];
     var files = sessions.map(function (result) {
       if (!isCsv) return JSON.stringify(result);
       var loader = root.AlloWordSoundsTakeHome;
       if (!loader || !loader.resultsCsv) throw new Error('CSV is unavailable. Choose JSON.');
       var table = loader.resultsCsv(result);
+      tables.push(table);
       return table.text({ method: 'sha256', value: loader.sha256(table.basis).hex });
     });
-    var content = isCsv ? files.map(function (csv, i) {
-      // Preserve line breaks inside quoted questions. An integrity row for a
-      // single learner must not be presented as a seal on the combined file.
-      if (files.length === 1) return csv;
-      var body = i ? csv.slice(csv.indexOf('\n') + 1) : csv;
-      return body.replace(/\r?\n#integrity,[^\n]*\s*$/, '').replace(/\r?\n$/, '');
-    }).join('\r\n') : JSON.stringify({
+    var content = isCsv ? stationCsv(tables, files) : JSON.stringify({
       kind: 'alloflow-kiosk-station-bundle', domain: domain, exportedAt: new Date().toISOString(), sessions: sessions
     });
     var file = {
@@ -1596,18 +1625,22 @@
     async function send(format, open) {
       if (busy) return;
       busy = true;
-      var group = returns();
       var routed = false;
       try {
+        var group = returns();
         if (format === 'csv' && (!root.AlloWordSoundsTakeHome || !root.AlloWordSoundsTakeHome.resultsCsv) && typeof opts.ensureCsvLoader === 'function') {
           await opts.ensureCsvLoader();
+          if (host.hidden || !host.contains(actions)) return;
         }
         var file = stationFile(opts.domain, group, format);
         if (open) {
           try {
             await openResultsTab(file.name, file.content);
             routed = true;
-          } catch (_) { /* Fall back to a local copy without leaving the station. */ }
+          } catch (_) {
+            // Only fall back to a group download while the same roster is still on screen.
+            if (host.hidden || !host.contains(actions)) return;
+          }
         }
         if (!routed && !opts.download(file.name, file.content, file.type)) {
           status.textContent = 'The download did not start. Keep this tab open and try again.';

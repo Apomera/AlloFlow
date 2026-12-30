@@ -1,0 +1,214 @@
+/* AlloFlow Packets: Coordinate Plane & Linear Functions Studio (lean domain overrides; base styles in packets-teach-studio.css) */
+.cp-stage-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+.cp-stage-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.cp-badge {
+  display: inline-block;
+  padding: 0.2rem 0.75rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--accent, #124e45);
+  font-weight: 700;
+  font-size: 0.88rem;
+}
+.cp-badge-soft {
+  background: var(--soft, #e8f3ef);
+}
+.cp-step-label {
+  margin: 0.35rem 0;
+  font-size: 1.25rem;
+}
+.cp-prompt {
+  margin: 0.35rem auto 0.75rem;
+  max-width: 44rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+.cp-expr-display {
+  font-size: clamp(1.45rem, 4vw, 2.2rem);
+  font-weight: 800;
+  margin: 0.5rem auto 0.85rem;
+  color: var(--ink, #172320);
+}
+.cp-board-layout {
+  display: grid;
+  grid-template-columns: minmax(260px, 1.45fr) minmax(170px, 0.8fr);
+  gap: 1rem;
+  align-items: start;
+  margin: 0.75rem auto;
+  max-width: 100%;
+}
+.cp-visual-host {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.cp-visual-svg {
+  width: 100%;
+  max-width: 440px;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+.cp-xy-host {
+  text-align: left;
+  border: 1.5px solid var(--line, #c6d6d0);
+  border-radius: 12px;
+  padding: 0.65rem;
+  background: var(--soft, #e8f3ef);
+  max-width: 100%;
+}
+.cp-xy-title {
+  margin: 0 0 0.45rem;
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: var(--ink, #172320);
+}
+.cp-xy-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.95rem;
+}
+.cp-xy-table th,
+.cp-xy-table td {
+  border: 1px solid var(--line, #c6d6d0);
+  padding: 0.35rem 0.5rem;
+  text-align: center;
+  background: var(--card, #fff);
+}
+.cp-xy-table th {
+  background: var(--soft, #e8f3ef);
+  font-weight: 800;
+}
+.cp-xy-row-hit td {
+  background: #d1fae5;
+  font-weight: 800;
+  color: #065f46;
+}
+.cp-cue-box {
+  margin: 0.65rem auto;
+  max-width: 44rem;
+  font-size: 0.96rem;
+  color: var(--muted, #3b524c);
+}
+.cp-ans-box {
+  margin: 0.5rem auto 0.85rem;
+  padding: 0.55rem 1rem;
+  max-width: 34rem;
+  border: 2px dashed var(--accent, #124e45);
+  border-radius: 10px;
+  background: var(--soft, #e8f3ef);
+  font-weight: 800;
+  font-size: 1.08rem;
+}
+.cp-ans-revealed {
+  border-style: solid;
+  background: #d1fae5;
+  border-color: #047857;
+  color: #065f46;
+}
+.cp-correction {
+  margin: 0.75rem auto;
+  padding: 0.85rem 1rem;
+  max-width: 44rem;
+  border: 2px solid #b45309;
+  border-radius: 12px;
+  background: #fffbeb;
+  text-align: left;
+}
+.cp-diag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 0.5rem 0 0.75rem;
+}
+.cp-bilingual-bar,
+.cp-vocab-glossary {
+  margin: 0.5rem auto;
+  max-width: 44rem;
+  padding: 0.5rem 0.8rem;
+  border-radius: 10px;
+  border: 1.5px solid var(--line, #c6d6d0);
+  background: var(--soft, #e8f3ef);
+  font-size: 0.92rem;
+}
+.cp-board-actions,
+.cp-live-controls {
+  justify-content: center;
+  margin-top: 0.6rem;
+}
+.cp-board-actions .btn,
+.cp-live-controls .btn,
+.cp-diag-row .btn {
+  min-height: 44px;
+}
+body.cp-board-mode .cp-hide-board,
+body.cp-board-mode header.top,
+body.cp-board-mode footer.foot {
+  display: none;
+}
+body.cp-text-lg .cp-prompt,
+body.cp-text-lg .cp-cue-box {
+  font-size: 1.3rem;
+}
+body.cp-text-lg .cp-expr-display {
+  font-size: 2.6rem;
+}
+
+@media (max-width: 680px) {
+  .cp-board-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .cp-xy-host,
+  .cp-ans-box,
+  .cp-bilingual-bar,
+  .cp-vocab-glossary {
+    background: var(--soft, #1a2c28);
+    color: var(--ink, #eaf4f0);
+  }
+  .cp-xy-table td {
+    background: var(--card, #121c1a);
+    color: var(--ink, #eaf4f0);
+  }
+  .cp-ans-revealed,
+  .cp-xy-row-hit td {
+    background: #14532d;
+    color: #dcfce7;
+  }
+  .cp-correction {
+    background: #3b2a0f;
+    color: #fef3c7;
+    border-color: #f59e0b;
+  }
+}
+
+@media (forced-colors: active) {
+  .cp-xy-host,
+  .cp-ans-box,
+  .cp-correction,
+  .cp-badge {
+    border: 2px solid CanvasText;
+    background: Canvas;
+    color: CanvasText;
+  }
+}
+
+@media print {
+  .cp-stage-tools,
+  .cp-board-actions,
+  .cp-live-controls {
+    display: none;
+  }
+}

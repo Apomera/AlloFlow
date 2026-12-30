@@ -2551,6 +2551,10 @@ function createLiveShareTeacherHub(options = {}) {
     });
   };
 
+  const sendTimerToPeer = peer => sendToPeer(peer, {
+    kind: 'timer', ...(activeTimer || { endsAt: 0, label: '' }), sentAt: Date.now()
+  });
+
   const _processPeerDataMessage = (peer, msg) => {
 
     if (msg.kind === 'hello') {
@@ -2613,18 +2617,21 @@ function createLiveShareTeacherHub(options = {}) {
         sendToPeer(peer, { kind: 'follow-teacher', enabled: true, activeResourceId: lastFocusedResourceId });
       }
       // Sync active classroom countdown timer to late joiner if still running.
-      if (activeTimer && activeTimer.endsAt > Date.now()) {
-        sendToPeer(peer, { kind: 'timer', endsAt: activeTimer.endsAt, label: activeTimer.label });
-      }
+      if (activeTimer && (activeTimer.paused || activeTimer.endsAt > Date.now())) sendTimerToPeer(peer);
       // Send pushed pack resources (and assigned group resource if any) to late joiner.
       const assignedGroup = peer.groupId ? groups.get(peer.groupId) : null;
       const groupRec = assignedGroup && assignedGroup.lastPushedRecord ? assignedGroup.lastPushedRecord : null;
       if (sentResources.length > 0 || groupRec) {
         (async () => {
-          for (let i = 0; i < sentResources.length; i += 1) {
-            const rec = sentResources[i];
-            const isLast = !groupRec && i === sentResources.length - 1;
-            await pushResourceToSinglePeer(peer, rec.item, rec.encoded, rec.parts, rec.rid, { open: isLast, quiet: !isLast });
+          // Pack order can end with a quiet companion. Replay the last class
+          // selection when it is still available, with a group assignment
+          // continuing to take priority over every class-wide item.
+          const replay = sentResources.slice();
+          const selected = groupRec ? null : replay.find(rec => String(rec.item.id) === lastFocusedResourceId)
+            || replay[replay.length - 1];
+          for (const rec of replay) {
+            const open = rec === selected;
+            await pushResourceToSinglePeer(peer, rec.item, rec.encoded, rec.parts, rec.rid, { open, quiet: !open });
           }
           if (groupRec) {
             await pushResourceToSinglePeer(peer, groupRec.item, groupRec.encoded, groupRec.parts, groupRec.rid, { open: true, quiet: false });
@@ -2636,6 +2643,15 @@ function createLiveShareTeacherHub(options = {}) {
     }
 
     if (!peer.verified) return;
+
+    if (msg.kind === 'timer-probe') {
+      const now = Date.now();
+      if (activeTimer && Number.isSafeInteger(msg.at) && msg.at > 0 && now - (peer.lastTimerProbe || 0) >= 250) {
+        peer.lastTimerProbe = now;
+        sendToPeer(peer, { kind: 'timer-clock', echo: msg.at, sentAt: now });
+      }
+      return;
+    }
 
     if (msg.kind === 'hand') {
       peer.handRaised = !!msg.raised;
@@ -3448,44 +3464,36 @@ function createLiveShareTeacherHub(options = {}) {
     return roomLocked;
   };
 
+  const setClassTimer = (timer) => {
+    const label = String(timer?.label || '').trim().slice(0, 80);
+    const next = timer?.paused && Number.isFinite(timer.remainingMs) && timer.remainingMs > 0
+      ? { paused: true, remainingMs: timer.remainingMs, label }
+      : Number.isFinite(timer?.endsAt) && timer.endsAt > 0 ? { endsAt: timer.endsAt, label } : null;
+    if (!next && !activeTimer) return null;
+    activeTimer = next;
+    for (const peer of peers.values()) {
+      if (peer.verified && peer.dc && peer.dc.readyState === 'open') sendTimerToPeer(peer);
+    }
+    notify();
+    return activeTimer ? { ...activeTimer } : null;
+  };
+
   const startTimer = (durationMs, label = '') => {
     const ms = Math.max(1000, Math.min(3 * 3600_000, Number(durationMs) || 0));
     if (!Number.isFinite(ms) || ms <= 0) return null;
-    const cleanLabel = String(label || '').trim().slice(0, 60);
-    activeTimer = { endsAt: Date.now() + ms, label: cleanLabel };
-    for (const peer of peers.values()) {
-      if (peer.verified && peer.dc && peer.dc.readyState === 'open') {
-        sendToPeer(peer, { kind: 'timer', endsAt: activeTimer.endsAt, label: activeTimer.label });
-      }
-    }
-    notify();
-    return { ...activeTimer };
+    return setClassTimer({ endsAt: Date.now() + ms, label: String(label || '').trim().slice(0, 60) });
   };
 
   const extendTimer = (addMs = 60_000) => {
     const delta = Math.max(1000, Math.min(3600_000, Number(addMs) || 0));
     if (!Number.isFinite(delta) || delta <= 0) return null;
-    const base = activeTimer && activeTimer.endsAt > Date.now() ? activeTimer.endsAt : Date.now();
-    activeTimer = { endsAt: base + delta, label: activeTimer?.label || '' };
-    for (const peer of peers.values()) {
-      if (peer.verified && peer.dc && peer.dc.readyState === 'open') {
-        sendToPeer(peer, { kind: 'timer', endsAt: activeTimer.endsAt, label: activeTimer.label });
-      }
-    }
-    notify();
-    return { ...activeTimer };
+    if (activeTimer?.paused) return setClassTimer({ ...activeTimer, remainingMs: activeTimer.remainingMs + delta });
+    const now = Date.now();
+    const base = activeTimer && activeTimer.endsAt > now ? activeTimer.endsAt : now;
+    return setClassTimer({ endsAt: base + delta, label: activeTimer?.label || '' });
   };
 
-  const clearTimer = () => {
-    if (!activeTimer) return;
-    activeTimer = null;
-    for (const peer of peers.values()) {
-      if (peer.verified && peer.dc && peer.dc.readyState === 'open') {
-        sendToPeer(peer, { kind: 'timer', endsAt: 0, label: '' });
-      }
-    }
-    notify();
-  };
+  const clearTimer = () => { setClassTimer(null); };
 
   const setAttentionPause = (paused, message = 'Eyes up — teacher is speaking') => {
     attentionPaused = Boolean(paused);
@@ -3966,6 +3974,7 @@ function createLiveShareTeacherHub(options = {}) {
     setAttentionPause,
     setFollowTeacher,
     setRoomLocked,
+    setClassTimer,
     startTimer,
     extendTimer,
     clearTimer,
@@ -4024,7 +4033,8 @@ function createLiveShareStudentClient(options = {}) {
   let attentionMessage = 'Eyes up — teacher is speaking';
   let followTeacher = false;
   let lockedResourceId = '';
-  let activeTimer = null; // { endsAt, label }
+  let activeTimer = null; // { endsAt, label, clockOffsetMs }
+  let pendingTimerProbe = 0;
   let groupId = '';
   let groupName = '';
   let groupColor = '';
@@ -4162,6 +4172,10 @@ function createLiveShareStudentClient(options = {}) {
   const _processDataMessage = async (msg) => {
 
     if (msg.kind === 'welcome-p2p') {
+      // The welcome is followed by the active timer, if any. A timer
+      // cancelled during disconnection must not survive a reconnection.
+      activeTimer = null;
+      pendingTimerProbe = 0;
       clearTimer();
       clearReconnectTimer();
       reconnectAttempts = 0;
@@ -4268,10 +4282,34 @@ function createLiveShareStudentClient(options = {}) {
 
     if (msg.kind === 'timer') {
       const endsAt = Number(msg.endsAt || 0);
-      activeTimer = Number.isFinite(endsAt) && endsAt > 0
-        ? { endsAt, label: String(msg.label || '').trim().slice(0, 60) }
-        : null;
+      const now = Date.now();
+      const timed = Number.isSafeInteger(msg.sentAt) && msg.sentAt > 0;
+      const skew = timed ? msg.sentAt - now : 0;
+      const clockOffsetMs = activeTimer?.clockOffsetMs ?? (Math.abs(skew) > 750 ? skew : 0);
+      const label = String(msg.label || '').trim().slice(0, 80);
+      activeTimer = msg.paused === true && Number.isFinite(msg.remainingMs) && msg.remainingMs > 0
+        ? { paused: true, remainingMs: msg.remainingMs, label, clockOffsetMs }
+        : Number.isFinite(endsAt) && endsAt > 0 ? { endsAt, label, clockOffsetMs } : null;
+      if (!activeTimer) pendingTimerProbe = 0;
+      else if (timed && (!pendingTimerProbe || now - pendingTimerProbe > 3000)) {
+        pendingTimerProbe = now;
+        sendData({ kind: 'timer-probe', at: now });
+      }
       notify();
+      return;
+    }
+
+    if (msg.kind === 'timer-clock') {
+      if (!activeTimer || !pendingTimerProbe || msg.echo !== pendingTimerProbe) return;
+      pendingTimerProbe = 0;
+      const rtt = Date.now() - msg.echo;
+      if (rtt >= 0 && rtt <= 3000 && Number.isSafeInteger(msg.sentAt) && msg.sentAt > 0) {
+        const clockOffsetMs = msg.sentAt - Math.round(msg.echo + rtt / 2);
+        if (activeTimer.clockOffsetMs !== clockOffsetMs) {
+          activeTimer = { ...activeTimer, clockOffsetMs };
+          notify();
+        }
+      }
       return;
     }
 
@@ -5099,6 +5137,39 @@ function _lsFormatRemaining(expiresAt) {
   return `${mins}m`;
 }
 
+// Both panels tick at the teacher's second boundaries. A late packet or
+// a backgrounded tab must not leave the two displays a second apart.
+function useLiveShareTimerNow(timer) {
+  const endsAt = timer?.endsAt;
+  const offset = timer?.clockOffsetMs || 0;
+  const [now, setNow] = React.useState(() => Date.now() + offset);
+  React.useEffect(() => {
+    if (!endsAt) return undefined;
+    let timeout;
+    const tick = () => {
+      clearTimeout(timeout);
+      const current = Date.now() + offset;
+      setNow(current);
+      const left = endsAt - current;
+      if (left > 0) timeout = setTimeout(tick, left % 1000 || 1000);
+    };
+    tick();
+    document.addEventListener('visibilitychange', tick);
+    window.addEventListener('pageshow', tick);
+    return () => {
+      clearTimeout(timeout);
+      document.removeEventListener('visibilitychange', tick);
+      window.removeEventListener('pageshow', tick);
+    };
+  }, [endsAt, offset]);
+  return now;
+}
+
+function _lsTimerLabel(timer, now, tx) {
+  if (timer.paused) return tx('session.timer_paused', 'Paused') + ' ' + _lsFormatCountdown(timer.remainingMs, 0);
+  return timer.endsAt <= now ? tx('live_share.times_up', "Time's up") : _lsFormatCountdown(timer.endsAt, now);
+}
+
 function _lsFormatCountdown(endsAt, nowMs = Date.now()) {
   const remSec = Math.ceil((Number(endsAt || 0) - nowMs) / 1000);
   if (!Number.isFinite(remSec)) return '';
@@ -5276,15 +5347,8 @@ function LiveSharePanel(props) {
   const selfTestSeqRef = React.useRef(0);
   const [selfTestCopied, setSelfTestCopied] = React.useState(false);
   const [relayLinkCopied, setRelayLinkCopied] = React.useState(false);
-  const [timerNow, setTimerNow] = React.useState(() => Date.now());
+  const timerNow = useLiveShareTimerNow(hubState?.activeTimer);
   const hubRef = React.useRef(null);
-
-  React.useEffect(() => {
-    if (!hubState?.activeTimer?.endsAt) return undefined;
-    setTimerNow(Date.now());
-    const id = setInterval(() => setTimerNow(Date.now()), 1000);
-    return () => clearInterval(id);
-  }, [hubState?.activeTimer?.endsAt]);
 
   const safeHistory = React.useMemo(
     () => _lsFilterStudentSafeResources(history, getStudentSafeResources),
@@ -5294,7 +5358,7 @@ function LiveSharePanel(props) {
   const safeActiveResource = React.useMemo(() => {
     if (!activeResource || !activeResource.id) return null;
     const ok = _lsFilterStudentSafeResources([activeResource], getStudentSafeResources);
-    return ok.length ? ok[0] : null;
+    return ok.find(item => item.id === activeResource.id) || null;
   }, [activeResource, getStudentSafeResources]);
 
   const targetResource = React.useMemo(() => {
@@ -6319,6 +6383,14 @@ function LiveSharePanel(props) {
     }
   }, [hubState?.followTeacher, activeResource?.id]);
 
+  // Host projections may create a new object on every render. Keep the
+  // latest selection for dock actions without publishing another adapter
+  // (and causing another parent render) for a resource-only change.
+  const dockActionsRef = React.useRef(null);
+  React.useLayoutEffect(() => {
+    dockActionsRef.current = { safeActiveResource, handleUnifiedPush, handleToggleScreenLock };
+  });
+
   React.useEffect(() => {
     if (typeof props.onLiveAdapterChange !== 'function') return undefined;
     if (!isLive || !hubState?.code) {
@@ -6335,19 +6407,22 @@ function LiveSharePanel(props) {
       roomLocked: Boolean(hubState.roomLocked),
       handChime: Boolean(handAlertSound),
       activeTimer: hubState.activeTimer || null,
+      setClassTimer: timer => hubRef.current?.setClassTimer?.(timer),
       openConnectionDrawer: () => { setMinimized(false); },
       openProjectorQr: () => { setMinimized(false); setProjectorOpen(true); },
       copyJoinUrl: () => { try { copyJoinUrl(); } catch (_) {} },
-      toggleFollowTeacher: () => { try { handleToggleScreenLock(); } catch (_) {} },
+      toggleFollowTeacher: () => { try { dockActionsRef.current?.handleToggleScreenLock(); } catch (_) {} },
       toggleAttentionPause: () => { try { hubRef.current?.setAttentionPause?.(!hubState.attentionPaused); } catch (_) {} },
       toggleRoomLock: () => { try { hubRef.current?.setRoomLocked?.(!hubState.roomLocked); } catch (_) {} },
       toggleHandChime: () => setHandAlertSound(v => !v),
       pushCurrentResource: (peerId) => {
         try {
-          if (peerId && hubRef.current?.pushResource && activeResource) {
-            hubRef.current.pushResource(activeResource, { peerIds: [peerId] });
-          } else {
-            handleUnifiedPush();
+          const actions = dockActionsRef.current;
+          if (!peerId) return actions?.handleUnifiedPush();
+          // A missing/private resource must never turn a single-student
+          // request into a send to the entire class.
+          if (actions?.safeActiveResource) {
+            return hubRef.current?.pushResource?.(actions.safeActiveResource, { peerIds: [peerId] });
           }
         } catch (_) {}
       },
@@ -6355,7 +6430,7 @@ function LiveSharePanel(props) {
       endSession: () => { try { hubRef.current?.endSession?.(); } catch (_) {} },
     });
     return undefined;
-  }, [isLive, hubState?.code, hubState?.peers, hubState?.followTeacher, hubState?.attentionPaused, hubState?.roomLocked, hubState?.activeTimer, handAlertSound, joinUrl, activeResource, props.onLiveAdapterChange]);
+  }, [isLive, hubState?.code, hubState?.peers, hubState?.followTeacher, hubState?.attentionPaused, hubState?.roomLocked, hubState?.activeTimer, handAlertSound, joinUrl, props.onLiveAdapterChange]);
   React.useEffect(() => () => {
     if (typeof props.onLiveAdapterChange === 'function') props.onLiveAdapterChange(null);
   }, [props.onLiveAdapterChange]);
@@ -6410,9 +6485,9 @@ function LiveSharePanel(props) {
                   📌
                 </span>
               )}
-              {hubState.activeTimer?.endsAt > 0 && (
+              {(hubState.activeTimer?.endsAt > 0 || hubState.activeTimer?.paused) && (
                 <span data-live-share-dock-timer role="timer" aria-live="off" className={`rounded-full px-1.5 py-0.5 font-mono text-[11px] font-black ${hubState.activeTimer.endsAt - timerNow <= 30000 ? 'bg-amber-200 text-amber-950' : 'bg-indigo-100 text-indigo-950'}`}>
-                  ⏱ {hubState.activeTimer.endsAt <= timerNow ? tx('live_share.times_up', "Time's up") : _lsFormatCountdown(hubState.activeTimer.endsAt, timerNow)}
+                  ⏱ {_lsTimerLabel(hubState.activeTimer, timerNow, tx)}
                 </span>
               )}
               <span aria-hidden="true" className="text-[11px] opacity-70">▴</span>
@@ -6468,9 +6543,9 @@ function LiveSharePanel(props) {
               </button>
             );
           })()}
-          {hubState.activeTimer?.endsAt > 0 && (
+          {(hubState.activeTimer?.endsAt > 0 || hubState.activeTimer?.paused) && (
             <span data-live-share-dock-timer role="timer" aria-live="off" className={`rounded-full px-2 py-0.5 font-mono text-[11px] font-black ${hubState.activeTimer.endsAt - timerNow <= 30000 ? 'bg-amber-200 text-amber-950' : 'bg-indigo-100 text-indigo-950'}`}>
-              ⏱ {hubState.activeTimer.endsAt <= timerNow ? tx('live_share.times_up', "Time's up") : _lsFormatCountdown(hubState.activeTimer.endsAt, timerNow)}
+              ⏱ {_lsTimerLabel(hubState.activeTimer, timerNow, tx)}
             </span>
           )}
           <button
@@ -7314,7 +7389,7 @@ function LiveSharePanel(props) {
               <div data-live-share-timer-box data-help-key="live_share_timer" className="allo-live-share-card flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs">
                 <div className="flex items-center gap-2 font-bold text-slate-800">
                   <span>⏱ {tx('live_share.timer_heading', 'Classroom Timer')}</span>
-                  {hubState.activeTimer?.endsAt > 0 && (
+                  {(hubState.activeTimer?.endsAt > 0 || hubState.activeTimer?.paused) && (
                     <>
                       <span
                         data-live-share-timer-badge
@@ -7322,9 +7397,7 @@ function LiveSharePanel(props) {
                         aria-live="off"
                         className={`rounded-full px-2.5 py-0.5 font-mono text-xs font-black ${hubState.activeTimer.endsAt - timerNow <= 30000 ? 'bg-amber-200 text-amber-950' : 'bg-indigo-100 text-indigo-950'}`}
                       >
-                        {hubState.activeTimer.endsAt <= timerNow
-                          ? tx('live_share.times_up', "Time's up")
-                          : _lsFormatCountdown(hubState.activeTimer.endsAt, timerNow)}
+                        {_lsTimerLabel(hubState.activeTimer, timerNow, tx)}
                       </span>
                       {hubState.activeTimer.endsAt <= timerNow && (
                         <span role="status" aria-live="polite" className="sr-only">
@@ -7341,18 +7414,18 @@ function LiveSharePanel(props) {
                       type="button"
                       data-live-share-timer-preset={mins}
                       disabled={verifiedCount === 0}
-                      onClick={() => hubRef.current && hubRef.current.startTimer && hubRef.current.startTimer(mins * 60_000)}
+                      onClick={() => props.onClassTimerAction ? props.onClassTimerAction('start', mins * 60) : hubRef.current?.startTimer?.(mins * 60_000)}
                       className="allo-live-share-soft-btn min-h-11 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-bold text-slate-800 hover:bg-indigo-50 disabled:opacity-50"
                     >
                       {mins}m
                     </button>
                   ))}
-                  {hubState.activeTimer?.endsAt > 0 && (
+                  {(hubState.activeTimer?.endsAt > 0 || hubState.activeTimer?.paused) && (
                     <>
                       <button
                         type="button"
                         data-live-share-timer-extend
-                        onClick={() => hubRef.current && hubRef.current.extendTimer && hubRef.current.extendTimer(60_000)}
+                        onClick={() => props.onClassTimerAction ? props.onClassTimerAction('extend') : hubRef.current?.extendTimer?.(60_000)}
                         className="allo-live-share-soft-btn min-h-11 rounded-lg border border-indigo-300 bg-indigo-50 px-2.5 py-1 text-[11px] font-bold text-indigo-900 hover:bg-indigo-100"
                       >
                         +1m
@@ -7360,7 +7433,7 @@ function LiveSharePanel(props) {
                       <button
                         type="button"
                         data-live-share-timer-clear
-                        onClick={() => hubRef.current && hubRef.current.clearTimer && hubRef.current.clearTimer()}
+                        onClick={() => props.onClassTimerAction ? props.onClassTimerAction('clear') : hubRef.current?.clearTimer?.()}
                         className="allo-live-share-soft-btn min-h-11 rounded-lg border border-rose-300 bg-rose-50 px-2.5 py-1 text-[11px] font-bold text-rose-900 hover:bg-rose-100"
                       >
                         {tx('live_share.clear_timer', 'Clear')}
@@ -8547,7 +8620,7 @@ function LiveShareStudentJoin(props) {
   const [activeItemId, setActiveItemId] = React.useState('');
   const [unreadIds, setUnreadIds] = React.useState([]);
   const [recentReceivedTitle, setRecentReceivedTitle] = React.useState('');
-  const [studentTimerNow, setStudentTimerNow] = React.useState(() => Date.now());
+  const studentTimerNow = useLiveShareTimerNow(clientState?.activeTimer);
   const [barCollapsed, setBarCollapsed] = React.useState(false);
   const clientRef = React.useRef(null);
   const receivedItemsRef = React.useRef([]);
@@ -8581,13 +8654,6 @@ function LiveShareStudentJoin(props) {
       setWorkspaceDraftText(ws.draft);
     }
   }, [clientState?.groupWorkspace?.id, clientState?.groupWorkspace?.resourceId, clientState?.groupWorkspace?.draft, clientState?.groupWorkspace?.draftAuthor, clientState?.codename]);
-
-  React.useEffect(() => {
-    if (!clientState?.activeTimer?.endsAt) return undefined;
-    setStudentTimerNow(Date.now());
-    const id = setInterval(() => setStudentTimerNow(Date.now()), 1000);
-    return () => clearInterval(id);
-  }, [clientState?.activeTimer?.endsAt]);
 
   React.useEffect(() => () => {
     if (receivedTimerRef.current) {
@@ -8857,16 +8923,14 @@ function LiveShareStudentJoin(props) {
               />
               {isFollowingTeacher && <span title={tx('live_share.following_teacher_short', 'Following teacher')} role="img" aria-label={tx('live_share.following_teacher_short', 'Following teacher')}>📌</span>}
               <span className="font-mono font-black"><bdi dir="ltr">{clientState.code}</bdi></span>
-              {clientState.activeTimer?.endsAt > 0 && (
+              {(clientState.activeTimer?.endsAt > 0 || clientState.activeTimer?.paused) && (
                 <span
                   data-live-share-student-timer
                   role="timer"
                   aria-live="off"
                   className={`rounded-full px-1.5 py-0.5 font-mono text-xs font-black ${clientState.activeTimer.endsAt - studentTimerNow <= 30000 ? 'bg-amber-200 text-amber-950' : 'bg-indigo-100 text-indigo-950'}`}
                 >
-                  ⏱ {clientState.activeTimer.endsAt <= studentTimerNow
-                    ? tx('live_share.times_up', "Time's up")
-                    : _lsFormatCountdown(clientState.activeTimer.endsAt, studentTimerNow)}
+                  ⏱ {_lsTimerLabel(clientState.activeTimer, studentTimerNow, tx)}
                 </span>
               )}
               <button
@@ -9055,7 +9119,7 @@ function LiveShareStudentJoin(props) {
                   ⏳ {tx('live_share.waiting_for_teacher_page', 'Waiting for teacher to send a page…')}
                 </span>
               )}
-              {clientState.activeTimer?.endsAt > 0 && !isReconnecting && (
+              {(clientState.activeTimer?.endsAt > 0 || clientState.activeTimer?.paused) && !isReconnecting && (
                 <>
                   <span
                     data-live-share-student-timer
@@ -9063,9 +9127,7 @@ function LiveShareStudentJoin(props) {
                     aria-live="off"
                     className={`rounded-full border px-2 py-0.5 font-mono text-[11px] font-black ${clientState.activeTimer.endsAt - studentTimerNow <= 30000 ? 'border-amber-400 bg-amber-100 text-amber-950' : 'allo-live-share-student-chip border-indigo-300 bg-white text-indigo-950'}`}
                   >
-                    ⏱ {clientState.activeTimer.endsAt <= studentTimerNow
-                      ? tx('live_share.times_up', "Time's up")
-                      : _lsFormatCountdown(clientState.activeTimer.endsAt, studentTimerNow)}
+                    ⏱ {_lsTimerLabel(clientState.activeTimer, studentTimerNow, tx)}
                   </span>
                   {clientState.activeTimer.endsAt <= studentTimerNow && (
                     <span role="status" aria-live="polite" className="sr-only">

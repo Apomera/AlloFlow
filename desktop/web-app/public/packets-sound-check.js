@@ -820,7 +820,7 @@
     if ($('sc-done-title')) $('sc-done-title').textContent = hideTeacher ? 'All done!' : 'Check summary';
     if ($('sc-student-done-msg')) $('sc-student-done-msg').hidden = !hideTeacher;
     if ($('sc-teacher-summary')) $('sc-teacher-summary').open = !hideTeacher;
-    ['sc-open-results', 'sc-download-docx', 'sc-copy-summary', 'sc-print-summary', 'sc-make-practice', 'sc-open-script', 'sc-open-teach', 'sc-word-cards', 'sc-copy-missed', 'sc-spelling-live', 'sc-chain-live'].forEach(function (id) {
+    ['sc-open-results', 'sc-download-docx', 'sc-copy-summary', 'sc-print-summary', 'sc-make-practice', 'sc-open-script', 'sc-open-teach', 'sc-download-sound-wall', 'sc-word-cards', 'sc-copy-missed', 'sc-spelling-live', 'sc-chain-live'].forEach(function (id) {
       if ($(id)) $(id).hidden = hideTeacher;
     });
     $('sc-done-lead').textContent = codeName + ' · Form ' + sum.form + ' · ' + sum.totalRight + ' of ' + sum.itemsGiven + ' right (' + sum.totalAutomatic + ' quick, under 2.5 seconds).';
@@ -919,6 +919,39 @@
       if (resetLink) resetLink.href = scRehearsePrefix ? ('packets-make.html#' + scRehearsePrefix.slice(0, -1) + scL1Param) : (scL1Param ? ('packets-make.html#' + scL1Param.slice(1)) : 'packets-make.html');
       if (resetScriptLink) resetScriptLink.href = 'packets-make.html#' + scRehearsePrefix + 'script=1' + scL1Param;
       if (resetTeachLink) resetTeachLink.href = 'packets-make.html#' + scRehearsePrefix + (scMissedWords.length ? 'teach=words' : 'teach=1') + scL1Param;
+    }
+    var scAcc = sum.itemsGiven > 0 ? (sum.totalRight / sum.itemsGiven) : 0;
+    var scPathStep = scAcc < 0.75 ? 1 : 2;
+    var scStudentParam = codeName ? ('&student=' + encodeURIComponent(codeName)) : '';
+    var scPathLangParam = scL1Param ? ('&lang=' + encodeURIComponent(scLangVal)) : '';
+    var scPathZenHref = 'packets-pathway.html#from=sound_check&step=' + scPathStep + scStudentParam + '&zen=1' + scPathLangParam;
+    var scPathTeacherHref = 'packets-pathway.html#from=sound_check&step=' + scPathStep + scStudentParam + '&zen=0' + scPathLangParam;
+    var scPathWrap = el('p', 'actions');
+    var scPathLink = el('a', 'btn btn-small', 'Continue in Guided Reading Pathway (Step ' + scPathStep + ' \u00b7 Student Focus)');
+    scPathLink.id = 'sc-pathway-link';
+    scPathLink.setAttribute('data-sc-guided-pathway', '1');
+    scPathLink.href = scPathZenHref;
+    scPathWrap.appendChild(scPathLink);
+    if (!hideTeacher) {
+      var scPathTeacher = el('a', 'btn btn-small', 'Open Pathway Teacher View (Step ' + scPathStep + ')');
+      scPathTeacher.setAttribute('data-sc-guided-pathway-teacher', '1');
+      scPathTeacher.href = scPathTeacherHref;
+      scPathWrap.appendChild(scPathTeacher);
+    }
+    nextBox.appendChild(scPathWrap);
+    var scDoneAnchor = $('sc-make-practice') || $('sc-restart');
+    if (scDoneAnchor && scDoneAnchor.parentNode) {
+      var scDonePath = $('sc-done-pathway');
+      if (!scDonePath) {
+        scDonePath = el('a', 'btn', 'Continue in Guided Reading Pathway');
+        scDonePath.id = 'sc-done-pathway';
+        scDonePath.setAttribute('data-sc-continue-pathway', '1');
+        scDoneAnchor.parentNode.insertBefore(scDonePath, scDoneAnchor);
+      }
+      scDonePath.href = scPathZenHref;
+      scDonePath.textContent = hideTeacher
+        ? 'Continue in Guided Reading Pathway'
+        : ('Continue in Guided Reading Pathway (Step ' + scPathStep + ')');
     }
     // 2026-12-13 (Wave 21): Mount teacher-only Word-Card DI drill and Copy missed words beside #sc-open-teach
     // whenever missed words are present (hidden when hideTeacher is true or zero words were missed).
@@ -1547,6 +1580,40 @@
     if ($('sc-print-summary')) {
       $('sc-print-summary').addEventListener('click', function () {
         if (typeof window.print === 'function') window.print();
+      });
+    }
+    if ($('sc-download-sound-wall')) {
+      $('sc-download-sound-wall').addEventListener('click', function () {
+        var btn = $('sc-download-sound-wall');
+        btn.disabled = true;
+        var ensureSw = function () {
+          if (window.AlloPacketSoundWallCard && typeof window.AlloPacketSoundWallCard.buildSoundWallDeskCardHtml === 'function') {
+            return Promise.resolve(window.AlloPacketSoundWallCard);
+          }
+          return new Promise(function (resolve, reject) {
+            var s = document.createElement('script');
+            s.src = 'packets_sound_wall_card.js';
+            s.async = true;
+            s.onload = function () {
+              if (window.AlloPacketSoundWallCard && typeof window.AlloPacketSoundWallCard.buildSoundWallDeskCardHtml === 'function') resolve(window.AlloPacketSoundWallCard);
+              else reject(new Error('Sound-Wall card builder did not load.'));
+            };
+            s.onerror = function () { reject(new Error('Could not load packets_sound_wall_card.js')); };
+            (document.head || document.body || document.documentElement).appendChild(s);
+          });
+        };
+        ensureSw().then(function (swApi) {
+          var res = swApi.buildSoundWallDeskCardHtml({ tier: 'k', heartWordCount: 24 });
+          var blob = new Blob([res.html], { type: 'text/html;charset=utf-8' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url; a.download = res.fileName;
+          document.body.appendChild(a); a.click(); document.body.removeChild(a);
+          setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
+          if ($('sc-done-said')) $('sc-done-said').textContent = 'Downloaded ' + res.fileName + ' (2-up printable Sound-Wall & Heart-Word Desk Card).';
+        }).catch(function (err) {
+          if ($('sc-done-said')) $('sc-done-said').textContent = 'Could not build Sound-Wall Desk Card: ' + String((err && err.message) || err);
+        }).finally(function () { btn.disabled = false; });
       });
     }
     if ($('sc-restart')) restartLabel = $('sc-restart').textContent;

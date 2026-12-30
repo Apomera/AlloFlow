@@ -1,6 +1,12 @@
 {
   "allopack": {
     "spec": "0.1",
+    "workflowRevision": {
+      "coreResourceIds": [
+        "kss-directions",
+        "kss-visual-neighborhood"
+      ]
+    },
     "title": "Community Helpers, Goods & Services — Illustrated Edition",
     "author": "AlloFlow flagship; authored with AI-generated illustrations, educator review pending",
     "license": "CC-BY-4.0",
@@ -36,27 +42,20 @@
       "timestamp": "2026-12-05T19:45:00.000Z",
       "meta": "Kindergarten • Read-aloud civics guide • 4 auto-checking goals",
       "data": {
-        "body": "Teacher & Family Note: Use *Read Aloud* and invite children to talk about real helpers they recognize in their own town, school, or neighborhood!\n\n1. Listen to **Helpers All Around Our Community!** together.\n2. Explore **Community Helpers Picture Glossary** and try the **Crossword** or **Word Scramble** with a helper.\n3. Open **Our Neighborhood Places & Helper Tools** and **Goods vs. Services & How Kids Help**, and tap the labels to explore.\n4. Keep **Our Caring Community Poster** nearby while you talk.\n5. Play **Sort It: Safety/Health, Learning/Mail, Good, or Service?** and share your thinking aloud.\n6. Try **Check Your Community Know-How** together.\n7. Practice sharing ideas with **Neighborhood Talk Starters**, **Community Helper Memory Tricks**, and **Curious Questions About Our Community**.\n8. Complete **Propose Challenge: Community Helper Thank-You & Action Plan!**\n\nChildren can speak, point, draw, or act out a helper job to share what they learned.",
+        "body": "## Who uses this tool?\n\nA firefighter uses a hose to spray water. I can match a helper, a tool and a job.\n\n**Your turn**\n\nPick a different helper from the picture or name one you know. Point to a tool they use, draw it or pretend to use it. What does the helper do for someone?\n\n**Check your thinking**\n\nCould a partner guess the job from your tool and your action?\n\nYou can stop here. Use the picture or try the task on paper.\n\n## More practice\n\nTeacher & Family Note: Use *Read Aloud* and invite children to talk about real helpers they recognize in their own town, school, or neighborhood!\n\n1. Listen to **Helpers All Around Our Community!** together.\n2. Explore **Community Helpers Picture Glossary**. Choose a helper. Point to the tools they use, act out a job or tell how they help. For extra practice, try **Crossword** or **Word Scramble** with a helper.\n3. Open **Our Neighborhood Places & Helper Tools** and **Goods vs. Services & How Kids Help**, and tap the labels to explore.\n4. Keep **Our Caring Community Poster** nearby while you talk.\n5. Play **Sort It: Safety/Health, Learning/Mail, Good, or Service?** and point to or explain one clue.\n6. Try **Check Your Community Know-How** together.\n7. Practice sharing ideas with **Neighborhood Talk Starters**, **Community Helper Memory Tricks**, and **Curious Questions About Our Community**.\n8. Complete **Propose Challenge: Community Helper Thank-You & Action Plan!**\n\nChildren can speak, point, draw, or act out a helper job to share what they learned.",
         "objectives": [
           {
-            "id": "kss-goal-crossword",
-            "label": "Try the glossary Crossword with a helper",
-            "kind": "game",
-            "gameType": "crossword",
-            "resourceRef": "kss-glossary"
-          },
-          {
-            "id": "kss-goal-scramble",
-            "label": "Try the glossary Word Scramble with a helper",
-            "kind": "game",
-            "gameType": "wordScramble",
-            "resourceRef": "kss-glossary"
+            "id": "kss-goal-show",
+            "label": "I showed how a community helper helps",
+            "kind": "manual",
+            "resourceRef": "kss-visual-neighborhood"
           },
           {
             "id": "kss-goal-sort",
-            "label": "Play the Helpers, Goods & Services Sort",
-            "kind": "visited",
-            "resourceRef": "kss-sort"
+            "label": "Sort all the helper, goods and services cards",
+            "kind": "game",
+            "resourceRef": "kss-sort",
+            "gameType": "conceptSort"
           },
           {
             "id": "kss-goal-quiz",
@@ -936,81 +935,147 @@
         "questions": [
           {
             "type": "mcq",
-            "question": "Which community helper organizes books and helps families find stories to read?",
+            "question": "Who helps you find a story to borrow at the library?",
             "options": [
-              "A firefighter spraying a safety hose",
-              "A librarian working at the public library",
-              "A postal worker sorting stamped mail",
-              "A bus driver stopping at each corner"
+              "A firefighter",
+              "A librarian",
+              "A mail carrier",
+              "A bus driver"
             ],
-            "correctAnswer": "A librarian working at the public library",
+            "correctAnswer": "A librarian",
             "conceptLabel": "matching helper roles",
-            "studyKey": "question-c5f610eb00"
+            "studyKey": "question-c5f610eb00",
+            "optionFeedback": [
+              "A firefighter helps put out fires. Who can show you where the storybooks are?",
+              "A librarian sorts books and helps you borrow one you like.",
+              "A mail carrier brings letters. Who helps at the desk where you borrow books?",
+              "A bus driver could take you to the library. Who helps you find a book inside?"
+            ],
+            "transferPrompt": "Pretend a friend wants a book about bears. Show or say how someone at the library could help.",
+            "transferCriteria": [
+              "I showed what my friend needs.",
+              "I showed how to help."
+            ]
           },
           {
             "type": "mcq",
-            "question": "Which of these is a GOOD (a physical thing you can hold and carry home)?",
+            "question": "Which is a good, a thing you can take home?",
             "options": [
-              "Getting a safe ride on the yellow bus",
-              "Having a nurse check your heartbeat",
-              "Receiving a neat haircut at a shop",
-              "A fresh red apple and a cozy scarf"
+              "A bus ride",
+              "A checkup",
+              "A haircut",
+              "An apple"
             ],
-            "correctAnswer": "A fresh red apple and a cozy scarf",
+            "correctAnswer": "An apple",
             "conceptLabel": "identifying goods",
-            "studyKey": "question-1d38d7ab81"
+            "studyKey": "question-1d38d7ab81",
+            "optionFeedback": [
+              "Someone drives the bus for you. Think of a thing that could fit in your bag.",
+              "A checkup is something a person does for you. What could you carry away?",
+              "Someone cuts your hair. Can you pack that action in a lunch box?",
+              "An apple is a good. You can hold it, take it home or share it."
+            ],
+            "transferPrompt": "Pretend you are packing a bag for school. Draw or name two goods that could go inside.",
+            "transferCriteria": [
+              "I chose two things.",
+              "I can show how to use them."
+            ]
           },
           {
             "type": "mcq",
-            "question": "A nurse checks a child’s fever and bandages a scraped knee. Is this a good or a service?",
+            "question": "A nurse helps someone feel better. What do we call the help the nurse gives?",
             "options": [
-              "A service, because it is a caring action done for someone",
-              "A good, because a nurse wears a cheerful bright badge",
-              "Neither, because only stores can provide services",
-              "A good, because clinics have comfy waiting chairs"
+              "A service",
+              "A good",
+              "A tool",
+              "A place"
             ],
-            "correctAnswer": "A service, because it is a caring action done for someone",
+            "correctAnswer": "A service",
             "conceptLabel": "identifying services",
-            "studyKey": "question-6e4dd08489"
+            "studyKey": "question-6e4dd08489",
+            "optionFeedback": [
+              "A service is something one person does for another. The nurse gives care.",
+              "A bandage is a good you can hold. Is helping a person a thing or an action?",
+              "A nurse can use a tool. Think about the work the nurse does with it.",
+              "A clinic is a place. The question asks about the help you get there."
+            ],
+            "transferPrompt": "A bus driver takes a class to the zoo. Point out or name the bus. Then act out the service.",
+            "transferCriteria": [
+              "I named or showed a thing.",
+              "I showed what the driver does."
+            ]
           },
           {
             "type": "mcq",
-            "question": "Why does a neighborhood need MANY different kinds of helpers instead of just one job?",
+            "question": "Why does a neighborhood need people who do different jobs?",
             "options": [
-              "Because only grown-ups who wear uniforms can help",
-              "Because neighborhoods only need buildings, not workers",
-              "Because families need safety, health, food, mail, and learning",
-              "Because every worker does the exact same daily task"
+              "All jobs use one tool.",
+              "Buildings do all the work.",
+              "People need many things.",
+              "Every job is the same."
             ],
-            "correctAnswer": "Because families need safety, health, food, mail, and learning",
+            "correctAnswer": "People need many things.",
             "conceptLabel": "interdependence in a community",
-            "studyKey": "question-3569846ff2"
+            "studyKey": "question-3569846ff2",
+            "optionFeedback": [
+              "Think of a baker and a bus driver. Would a mixing bowl help them both do their jobs?",
+              "A library has shelves of books. Who helps you find a story there?",
+              "One person can bake bread. Another can deliver mail. Each helps with a different need.",
+              "Imagine driving a bus and growing food. What is different about those jobs?"
+            ],
+            "transferPrompt": "Pretend your class wants to ride to the library and borrow books. Name or act out two jobs that could help.",
+            "transferCriteria": [
+              "I showed two jobs.",
+              "I showed how each job helps."
+            ]
           },
           {
             "type": "mcq",
-            "question": "How can a Kindergartener be a real community helper today?",
+            "question": "How can you help in your classroom today?",
             "options": [
-              "Wait until adulthood before helping anyone nearby",
-              "Pick up park litter, shelve books, and welcome friends",
-              "Drive a big fire truck down a busy city avenue",
-              "Keep all shared classroom crayons hidden away"
+              "Hide the crayons.",
+              "Put shared books back.",
+              "Leave a game out.",
+              "Keep all the blocks."
             ],
-            "correctAnswer": "Pick up park litter, shelve books, and welcome friends",
+            "correctAnswer": "Put shared books back.",
             "conceptLabel": "children as community helpers",
-            "studyKey": "question-7fdb80d7b5"
+            "studyKey": "question-7fdb80d7b5",
+            "optionFeedback": [
+              "A friend wants to draw. Where could you put the crayons so everyone can find them?",
+              "Putting books back helps the next reader find a story. Children can be helpers too.",
+              "Someone might need the table next. How could you make room for them?",
+              "A friend wants to build too. What could you do together with the blocks?"
+            ],
+            "transferPrompt": "A classmate is new today. Show or say one way you could help them feel welcome.",
+            "transferCriteria": [
+              "I chose something I can do.",
+              "I showed how it helps a friend."
+            ]
           },
           {
             "type": "mcq",
-            "question": "Which special tool matches a postal worker’s job in the neighborhood?",
+            "question": "What could a mail carrier use to carry letters from door to door?",
             "options": [
-              "A garden watering hose for blooming flower beds",
-              "A doctor’s stethoscope for listening to heartbeats",
-              "A big wooden mixing spoon for baking warm bread",
-              "A sturdy shoulder mailbag for delivering letters safely"
+              "A garden hose",
+              "A mixing bowl",
+              "A bus key",
+              "A mailbag"
             ],
-            "correctAnswer": "A sturdy shoulder mailbag for delivering letters safely",
+            "correctAnswer": "A mailbag",
             "conceptLabel": "helper tools",
-            "studyKey": "question-bee77c335b"
+            "studyKey": "question-bee77c335b",
+            "optionFeedback": [
+              "A hose carries water. What would keep letters together on a walk?",
+              "A baker uses a bowl to mix food. What could hang from a shoulder and hold letters?",
+              "A key can start a bus. Which tool has room inside for many letters?",
+              "A mailbag holds letters together while a mail carrier walks between homes."
+            ],
+            "transferPrompt": "Pick another helper. Pretend to use a tool. See if someone can guess the job.",
+            "transferCriteria": [
+              "I chose a job and a tool.",
+              "I showed how they go together."
+            ]
           },
           {
             "type": "shortAnswer",

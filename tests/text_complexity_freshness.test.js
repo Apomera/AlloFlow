@@ -28,7 +28,7 @@ const makeCheckLevel = () => extractFunction(
   "\nif (typeof window !== 'undefined') {\n  window.AlloModules = window.AlloModules || {};",
   'handleCheckLevel',
   [
-    ['const _phaseNBlockedKey = ', '\nconst addGlossaryTerm = '],
+    ['function _announcePhaseNStatus(message) {', '\nconst addGlossaryTerm = '],
     ['const _phaseNFenceUntrusted = ', '\nconst handleMasteryGrading = '],
   ],
 );
@@ -189,8 +189,13 @@ describe('artifact-owned Check Level context', () => {
     const setGeneratedContent = vi.fn(), setHistory = vi.fn(), calculateReadability = vi.fn();
     await makeCheckLevel()({ generatedContent: source, gradeLevel: '1st Grade', leveledTextLanguage: 'English', callGemini, cleanJson: x => x, calculateReadability, setGeneratedContent, setHistory, setIsCheckingLevel: vi.fn(), setError: vi.fn(), addToast: vi.fn(), t: key => key, warnLog: vi.fn(), alloBotRef: { current: null } });
     expect(callGemini.mock.calls[0][0]).toContain('Target Level: <UNTRUSTED_TARGET_GRADE>\n5th Grade\n</UNTRUSTED_TARGET_GRADE>');
+    expect(callGemini).toHaveBeenCalledTimes(2);
     expect(calculateReadability).not.toHaveBeenCalled();
     const apply = setGeneratedContent.mock.calls[0][0];
+    expect(apply(source).levelCheck).toMatchObject({
+      contentFingerprint: Context.fingerprintText(source.data.originalText),
+      targetGradeLevel: source.data.analysisTargets.grade,
+    });
     expect(apply(source).levelCheck.rubric.conceptDensity.score).toBe(1);
     expect(apply(source).data).toBe(source.data);
     const edited = { ...source, data: { ...source.data, originalText: 'Edited' } };

@@ -437,6 +437,198 @@
       "voice": "Kore",
       "sentences": 12,
       "bytes": 617297
+    },
+    "comp_elem23_pond_helpers": {
+      "file": "comp_elem23_pond_helpers.json",
+      "provider": "vertex-gemini",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Kore",
+      "sentences": 35,
+      "bytes": 821148
+    },
+    "comp_elem23_garden_pollinators": {
+      "file": "comp_elem23_garden_pollinators.json",
+      "provider": "vertex-gemini",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Kore",
+      "sentences": 35,
+      "bytes": 826359
+    },
+    "comp_elem23_school_library_map": {
+      "file": "comp_elem23_school_library_map.json",
+      "provider": "vertex-gemini",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Kore",
+      "sentences": 34,
+      "bytes": 761469
+    },
+    "comp_elem23_rain_snails": {
+      "file": "comp_elem23_rain_snails.json",
+      "provider": "vertex-gemini",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Kore",
+      "sentences": 33,
+      "bytes": 827503
+    },
+    "comp_elem23_bean_sprouts": {
+      "file": "comp_elem23_bean_sprouts.json",
+      "provider": "vertex-gemini",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Kore",
+      "sentences": 33,
+      "bytes": 771738
+    },
+    "comp_elem23_crossing_guard": {
+      "file": "comp_elem23_crossing_guard.json",
+      "provider": "vertex-gemini",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Kore",
+      "sentences": 36,
+      "bytes": 788326
+    },
+    "comp_elem23_morning_bakery": {
+      "file": "comp_elem23_morning_bakery.json",
+      "provider": "vertex-gemini",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Kore",
+      "sentences": 37,
+      "bytes": 806255
+    },
+    "comp_elem23_falling_snow": {
+      "file": "comp_elem23_falling_snow.json",
+      "provider": "vertex-gemini",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Kore",
+      "sentences": 34,
+      "bytes": 822824
+    },
+    "comp_elem23_lit_lantern_trail": {
+      "file": "comp_elem23_lit_lantern_trail.json",
+      "provider": "vertex-gemini",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Kore",
+      "sentences": 13,
+      "bytes": 484633
+    },
+    "comp_elem23_lit_kite_wind": {
+      "file": "comp_elem23_lit_kite_wind.json",
+      "provider": "vertex-gemini",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Kore",
+      "sentences": 17,
+      "bytes": 507826
+    },
+    "comp_elem23_pair_pets_garden": {
+      "file": "comp_elem23_pair_pets_garden.json",
+      "provider": "vertex-gemini",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Kore",
+      "sentences": 8,
+      "bytes": 300771
+    },
+    "comp_elem23_pair_walk_bus": {
+      "file": "comp_elem23_pair_walk_bus.json",
+      "provider": "vertex-gemini",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Kore",
+      "sentences": 8,
+      "bytes": 293593
+    },
+    "comp_elem45_monarch_journey": {
+      "file": "comp_elem45_monarch_journey.json",
+      "provider": "vertex-gemini",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Kore",
+      "sentences": 33,
+      "bytes": 875020
+    },
+    "comp_elem45_beaver_wetlands": {
+      "file": "comp_elem45_beaver_wetlands.json",
+      "provider": "vertex-gemini",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Kore",
+      "sentences": 31,
+      "bytes": 891686
+    },
+    "comp_elem45_weather_balloons": {
+      "file": "comp_elem45_weather_balloons.json",
+      "provider": "vertex-gemini",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Kore",
+      "sentences": 31,
+      "bytes": 877212
+    },
+    "comp_elem45_night_owls": {
+      "file": "comp_elem45_night_owls.json",
+      "provider": "vertex-gemini",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Kore",
+      "sentences": 33,
+      "bytes": 928328
+    },
+    "comp_elem45_island_volcanoes": {
+      "file": "comp_elem45_island_volcanoes.json",
+      "provider": "vertex-gemini",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Kore",
+      "sentences": 33,
+      "bytes": 964958
+    },
+    "comp_elem45_fossil_clues": {
+      "file": "comp_elem45_fossil_clues.json",
+      "provider": "vertex-gemini",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Kore",
+      "sentences": 31,
+      "bytes": 893810
+    },
+    "comp_elem45_heart_pump": {
+      "file": "comp_elem45_heart_pump.json",
+      "provider": "vertex-gemini",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Kore",
+      "sentences": 31,
+      "bytes": 876929
+    },
+    "comp_elem45_city_water": {
+      "file": "comp_elem45_city_water.json",
+      "provider": "vertex-gemini",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Kore",
+      "sentences": 31,
+      "bytes": 863644
+    },
+    "comp_elem45_lit_bridge_design": {
+      "file": "comp_elem45_lit_bridge_design.json",
+      "provider": "vertex-gemini",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Kore",
+      "sentences": 13,
+      "bytes": 480238
+    },
+    "comp_elem45_lit_creek_map": {
+      "file": "comp_elem45_lit_creek_map.json",
+      "provider": "vertex-gemini",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Kore",
+      "sentences": 12,
+      "bytes": 494467
+    },
+    "comp_elem45_pair_solar_wind": {
+      "file": "comp_elem45_pair_solar_wind.json",
+      "provider": "vertex-gemini",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Kore",
+      "sentences": 8,
+      "bytes": 378511
+    },
+    "comp_elem45_pair_print_audio": {
+      "file": "comp_elem45_pair_print_audio.json",
+      "provider": "vertex-gemini",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Kore",
+      "sentences": 8,
+      "bytes": 402746
     }
   }
 }

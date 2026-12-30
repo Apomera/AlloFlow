@@ -13,10 +13,11 @@ let Panel, root, container, state;
 
 beforeAll(() => {
   // Run canonical JSX so these behavior checks do not require generated files.
-  const source = transformSync(readFileSync('misc_components_source.jsx', 'utf8'), {
+  const source = transformSync(readFileSync(require.resolve('../misc_components_source.jsx'), 'utf8'), {
     plugins: ['@babel/plugin-transform-react-jsx'], configFile: false, babelrc: false,
   }).code;
   Panel = new Function('React', `
+    const debugLog = () => {}, warnLog = () => {};
     const Ban = () => null, CheckCircle2 = Ban, ChevronDown = Ban, ChevronLeft = Ban,
       ImageIcon = Ban, Play = Ban, RefreshCw = Ban, Send = Ban, Sparkles = Ban, Volume2 = Ban;
     ${source}
@@ -42,7 +43,7 @@ const lessonWord = (word = 'cat', choices = ['cat', 'dog', 'fish', 'dog']) => ({
 const gap = () => container.querySelector('[data-review-gap="images"]');
 const wait = () => { let resolve; const promise = new Promise(done => { resolve = done; }); return { promise, resolve }; };
 
-async function mount(words, generate, props = {}) {
+async function mount(words, generate, props = {}, { strict = false } = {}) {
   vi.useFakeTimers();
   state = {};
   state.generate = vi.fn((...args) => generate(...args));
@@ -55,7 +56,8 @@ async function mount(words, generate, props = {}) {
     });
   }
   container = document.createElement('div'); document.body.appendChild(container); root = createRoot(container);
-  await act(async () => root.render(React.createElement(Host)));
+  const panel = React.createElement(Host);
+  await act(async () => root.render(strict ? React.createElement(React.StrictMode, null, panel) : panel));
   await act(async () => vi.advanceTimersByTime(0));
 }
 
@@ -70,7 +72,52 @@ async function flushRepair() {
 }
 async function startRepair() { await act(async () => gap().querySelector('button').click()); }
 
+describe('Word Sounds review playback', () => {
+  const play = async key => {
+    const control = container.querySelector('[data-help-key="word_sounds_review_play_' + key + '"]');
+    expect(control?.disabled).toBe(false);
+    await act(async () => { control.click(); });
+  };
+
+  it('plays all the sounds after StrictMode remount without continuing a superseded sequence', async () => {
+    const onPlayAudio = vi.fn(async () => {});
+    await mount([lessonWord()], saveChoice, { onPlayAudio }, { strict: true });
+    await play('phonemes');
+    await play('phonemes');
+    await act(async () => vi.advanceTimersByTimeAsync(3000));
+    expect(onPlayAudio.mock.calls.map(([sound]) => sound)).toEqual(['k', 'k', 'a', 't']);
+  });
+
+  it('stops the old sequence when the learner plays the whole word', async () => {
+    const onPlayAudio = vi.fn(async () => {});
+    await mount([lessonWord()], saveChoice, { onPlayAudio });
+    await play('phonemes');
+    await play('word');
+    await act(async () => vi.advanceTimersByTimeAsync(3000));
+    expect(onPlayAudio.mock.calls.map(([sound]) => sound)).toEqual(['k', 'cat']);
+  });
+
+  it('does not speak another sound after the review is closed', async () => {
+    const onPlayAudio = vi.fn(async () => {});
+    await mount([lessonWord()], saveChoice, { onPlayAudio });
+    await play('phonemes');
+    await act(async () => { root.unmount(); root = null; });
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(onPlayAudio).toHaveBeenCalledExactlyOnceWith('k');
+  });
+});
+
 describe('Read & Match picture repairs in the review panel', () => {
+  it('runs the requested repair and releases its controls after a StrictMode remount', async () => {
+    await mount([lessonWord('cat', ['cat', 'dog'])], saveChoice, {}, { strict: true });
+    await startRepair();
+    await flushRepair();
+    expect(state.generate).toHaveBeenCalledExactlyOnceWith(0, 'dog', { purpose: 'decoding-choice' });
+    expect(state.words[0]._decodingAssets.dog).toBe('data:image/png;base64,dog');
+    expect(container.textContent).toContain('1 fixed');
+    expect(gap()).toBeNull();
+  });
+
   it('requests only missing unique choices, preserves existing art, and clears the warning with an accurate result', async () => {
     await mount([lessonWord()], async (index, choice, options) => {
       expect(options).toEqual({ purpose: 'decoding-choice' });

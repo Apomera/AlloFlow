@@ -73,9 +73,18 @@ describe('Live session & student UI polish (2026-12-17)', () => {
 
     for (const host of HOSTS) {
       const src = readFileSync(host, 'utf8');
-      expect(src, host).toContain('fixed bottom-4 left-4 z-[140]');
-      expect(src, host).toContain('data-student-live-timer="true"');
-      expect(src, host).toContain('data-student-live-timer-dismiss="true"');
+      // The hand and the timer used to cover the footer and class button.
+      // They now share a normal layout row above the live workspace.
+      const start = src.indexOf('data-student-live-controls="true"');
+      const end = src.indexOf('<MailboxImageDeliveryMonitor', start);
+      expect(start, host).toBeGreaterThan(0);
+      expect(end, host).toBeGreaterThan(start);
+      const controls = src.slice(start, end);
+      expect(controls, host).toContain('data-student-live-hand="true"');
+      expect(controls, host).toContain('aria-pressed={mbHandUp}');
+      expect(controls, host).toContain('data-student-live-timer="true"');
+      expect(controls, host).toContain('data-student-live-timer-dismiss="true"');
+      expect(controls, host).not.toMatch(/\b(?:fixed|absolute)\b/);
       expect(src, host).toContain("{ kind: 'live_timer', timer: timerPayload }");
       expect(src, host).toContain('const startFreshLiveStudent = React.useCallback(');
       expect(src, host).toContain('startFresh: startFreshLiveStudent');

@@ -255,9 +255,22 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     var sub = Math.max(1, Math.ceil(dt / stable));
     var sdt = dt / sub;
     var r = alpha * sdt / (dx * dx);
+    // The comparison lens replays one chunk on a copy. Keep the original
+    // substeps and interpolate only its last increment, as for state.reach.
+    var lastDt = null;
+    if (Number.isFinite(o.stopAt) && o.stopAt < state.clock + dt) {
+      if (o.stopAt <= state.clock) return state;
+      var span = o.stopAt - state.clock;
+      sub = Math.min(sub, Math.ceil(span / sdt));
+      lastDt = span - (sub - 1) * sdt;
+    }
     var kA = material.k * area / dx;          // W per kelvin across one spacing
     var prev = state._prev && state._prev.length === n ? state._prev : (state._prev = new Float64Array(n));
     for (var s = 0; s < sub; s++) {
+      if (lastDt !== null && s === sub - 1) {
+        sdt = lastDt;
+        r = alpha * sdt / (dx * dx);
+      }
       T[0] = hot;
       T[n - 1] = HEAT_COLD_C;
       prev.set(T);
@@ -417,7 +430,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
   // Seconds as an axis or readout label: 45 s, 2.5 min, 3.2 h.
   function heatTimeLabel(s) {
     if (!isFinite(s)) return '—';
-    if (Math.abs(s) < 120) return (Math.abs(s) < 10 && s % 1 ? s.toFixed(1) : Math.round(s)) + ' s';
+    if (Math.abs(s) < 120) return (s % 1 ? Number(s.toFixed(1)) : s) + ' s';
     if (Math.abs(s) < 7200) return (Math.round(s / 6) / 10) + ' min';
     return (Math.round(s / 360) / 10) + ' h';
   }
@@ -3317,6 +3330,13 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     ],
 
     render: function (ctx) {
+      // Keep the running simulation and its pending observations with the learner.
+      return ctx.React.createElement(HeatLabSession, { key: ctx.activeProfileId || '', ctx: ctx });
+    }
+  });
+
+  function HeatLabSession(props) {
+      var ctx = props.ctx;
       try { __alloEnsureHeatLabW22A11yCss(); } catch (e) {}
       try { __alloCtx_heatlab = ctx; } catch (e) {}
       var React = ctx.React;
@@ -3500,6 +3520,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       var raceLive = stRaceLive[0], setRaceLive = stRaceLive[1];
       var stRacePaused = React.useState(false);
       var racePaused = stRacePaused[0], setRacePaused = stRacePaused[1];
+      var frLens = React.useState(10);
       var stKAlpha = React.useState(false);
       var kAlphaOpen = stKAlpha[0], setKAlphaOpen = stKAlpha[1];
       // Stage B: thermal-camera canvases, the two-block charts, the notebook
@@ -3754,6 +3775,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           sim.b = heatRaceState(N);
           sim.runHot = null;
           sim.hotMixed = false;
+          sim.firstProfile = null;
           freshHistory();
           last = 0;
           setRaceStatus(htFmt(t('stem.heatlab.bars_reset_to_20_c_the', 'Bars reset to 20 °C. The finish line is {0} °C at the midpoint.'), [HEAT_FINISH_C]));
@@ -3761,6 +3783,23 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         }
         function hotEndNowRaw() { return clamp(parseFloat(el.dataset.hot || '200'), HEAT_HOT_MIN, HEAT_HOT_MAX); }
 
+        // Freeze both bars at the very first measured 50 °C crossing. A
+        // regular chart sample can miss that moment by minutes at auto speed.
+        var priorA = heatRaceState(N), priorB = heatRaceState(N);
+        function keepProfile(copy, state) {
+          copy.clock = state.clock;
+          copy.reach = null;
+          copy.inJ = state.inJ;
+          copy.outJ = state.outJ;
+          copy.T.set(state.T);
+        }
+        function sampleProfile(copy, mat, hot, chunk, time) {
+          heatRaceAdvance(copy, mat, hot, chunk, Object.assign({}, raceOpts, { stopAt: time }));
+          var points = [];
+          // Round once to the same precision as the probe labels.
+          for (var cm = 0; cm <= 20; cm++) points.push(Math.round(probeTemp(copy.T, cm) * 10) / 10);
+          return points;
+        }
         function step(dt) {
           var hot = hotEndNowRaw();
           if (sim.runHot == null) sim.runHot = hot;
@@ -3775,8 +3814,15 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           // big reduced-motion step.
           while (remaining > 1e-9 && guard++ < 100000) {
             var chunk = Math.min(remaining, Math.max(1e-6, sim.nextSample - sim.a.clock));
+            var watch = racing && !sim.hotMixed && sim.a.reach === null && sim.b.reach === null;
+            if (watch) { keepProfile(priorA, sim.a); keepProfile(priorB, sim.b); }
             heatRaceAdvance(sim.a, mA, hot, chunk, raceOpts);
             if (racing) heatRaceAdvance(sim.b, mB, hot, chunk, raceOpts);
+            if (watch && (sim.a.reach !== null || sim.b.reach !== null)) {
+              var at = Math.min(sim.a.reach == null ? Infinity : sim.a.reach, sim.b.reach == null ? Infinity : sim.b.reach);
+              sim.firstProfile = { time: at, aId: mA.id, bId: mB.id, hot: hot,
+                a: sampleProfile(priorA, mA, hot, chunk, at), b: sampleProfile(priorB, mB, hot, chunk, at) };
+            }
             remaining -= chunk;
             if (sim.a.clock >= sim.nextSample - 1e-9) sample();
           }
@@ -3821,6 +3867,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           }
           return {
             clock: sim.a.clock, racing: racing, hot: hot, hotMixed: !!sim.hotMixed,
+            firstProfile: racing && !sim.hotMixed && sim.a.reach !== null && sim.b.reach !== null ? sim.firstProfile : null,
             a: barInfo(sim.a, mA), b: racing ? barInfo(sim.b, mB) : null,
             cross: irMode() ? probeTemp(sim.a.T, crossCm()) : null,
             probes: readProbes().map(function (p) {
@@ -3909,11 +3956,15 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         // picture says "they bump each other"; no dot travels along the bar.
         function drawParticles(T, top, barH, pad, which) {
           var span = W - pad * 2;
-          var cols = clamp(Math.round(span / u(narrow() ? 11 : 13)), 8, 80);
-          var rows = barH >= u(60) ? 3 : 2;
+          // Leave a band for the probe handles. Use the same lattice on both
+          // bars so the apparent particle size cannot suggest a race winner.
+          var tagBand = readProbes().length ? Math.min(u(25), barH * 0.38) : 0;
+          top += tagBand; barH -= tagBand;
+          var cols = clamp(Math.round(span / u(narrow() ? 25 : 30)), 8, 64);
+          var rows = barH >= u(78) ? 3 : 2;
           var list = heatBarParticles(T, { cols: cols, rows: rows });
           var colW = span / cols, rowH = barH / rows;
-          var sp = Math.min(colW, rowH), rad = sp * 0.25;
+          var sp = Math.min(colW, rowH), rad = sp * 0.27;
           var still = reduce || el.dataset.paused === 'on';
           var tsec = still ? 0 : frameTs / 1000;
           var out = [], i, p;
@@ -3925,8 +3976,8 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             out.push({ col: p.col, row: p.row, f: p.f, cm: p.cm, T: p.T, amp: p.amp, ampPx: ampPx, dx: dx, dy: dy,
               x: pad + p.f * span + dx, y: top + (p.row + 0.5) * rowH + dy });
           }
-          c.strokeStyle = 'rgba(2,6,23,0.32)';
-          c.lineWidth = Math.max(1, dpr * 0.8);
+          c.strokeStyle = 'rgba(255,255,255,0.36)';
+          c.lineWidth = u(1);
           c.beginPath();
           for (i = 0; i < out.length; i++) {
             p = out[i];
@@ -3939,15 +3990,22 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             p = out[i];
             // Still frame: a faint ring shows how far this particle swings.
             if (still) {
-              c.strokeStyle = 'rgba(2,6,23,0.28)';
-              c.lineWidth = Math.max(1, dpr * 0.8);
+              c.strokeStyle = 'rgba(255,255,255,0.65)';
+              c.lineWidth = u(1);
               c.beginPath(); c.arc(p.x, p.y, rad + p.ampPx, 0, 6.2832); c.stroke();
             }
             c.fillStyle = colourFor(p.T);
+            if (c.createRadialGradient && !irMode()) {
+              var sphere = c.createRadialGradient(p.x - rad*0.3, p.y - rad*0.3, 0, p.x, p.y, rad);
+              sphere.addColorStop(0, '#ffffff'); sphere.addColorStop(0.45, colourFor(p.T)); sphere.addColorStop(1, '#112741');
+              c.fillStyle = sphere;
+            }
             c.beginPath(); c.arc(p.x, p.y, rad, 0, 6.2832); c.fill();
-            c.strokeStyle = 'rgba(2,6,23,0.62)';
-            c.lineWidth = Math.max(1, dpr);
-            c.stroke();
+            // Dual outline against the local temperature, even on the pale hot end.
+            c.strokeStyle = '#0b132a'; c.lineWidth = u(2.8); c.stroke();
+            c.strokeStyle = '#ffffff'; c.lineWidth = u(1.2); c.stroke();
+            c.fillStyle = 'rgba(255,255,255,0.85)';
+            c.beginPath(); c.arc(p.x - rad*0.26, p.y - rad*0.28, rad*0.16, 0, 6.2832); c.fill();
           }
           drawnParts[which] = out;
           drawnParts[which + 'T'] = Array.prototype.slice.call(T);
@@ -3987,7 +4045,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         function drawColourKey(cy) {
           var s = skin();
           var hot = hotEndNow();
-          var kw = Math.min(W * 0.42, u(230)), kh = u(9);
+          var kw = Math.max(u(60), Math.min(W - u(124), u(600))), kh = u(14);
           var kx = (W - kw) / 2, ky = cy - kh / 2;
           var g = c.createLinearGradient(kx, 0, kx + kw, 0), i;
           for (i = 0; i <= 10; i++) g.addColorStop(i / 10, rampC(i / 10));
@@ -4002,11 +4060,11 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             var tx = kx + kw * (tk / 4);
             c.beginPath(); c.moveTo(tx, ky + kh * 0.55); c.lineTo(tx, ky + kh); c.stroke();
           }
-          c.strokeStyle = s.glass;
+          c.strokeStyle = s.rule;
           c.lineWidth = Math.max(1, dpr);
           c.strokeRect(kx, ky, kw, kh);
 
-          c.font = '700 ' + fpx(9.5) + 'px system-ui, sans-serif';
+          c.font = '700 ' + fpx(13) + 'px system-ui, sans-serif';
           c.textBaseline = 'middle';
           c.fillStyle = s.dim;
           c.textAlign = 'right';
@@ -4023,11 +4081,21 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             c.beginPath();
             c.moveTo(fx, ky - u(3)); c.lineTo(fx, ky + kh + u(3));
             c.stroke();
-            c.font = '700 ' + fpx(8.5) + 'px system-ui, sans-serif';
+            c.font = '700 ' + fpx(12) + 'px system-ui, sans-serif';
             c.textAlign = 'center';
             c.textBaseline = 'top';
             c.fillStyle = s.dim;
-            c.fillText(htFmt(t('stem.heatlab.finish', 'finish {0}°'), [HEAT_FINISH_C]), fx, ky + kh + u(4));
+            c.fillText(htFmt(t('stem.heatlab.finish', 'finish {0}°'), [HEAT_FINISH_C]), fx, ky + kh + u(7));
+            // Place only labels that fit alongside the actual finish tick.
+            var finishLabel = htFmt(t('stem.heatlab.finish', 'finish {0}°'), [HEAT_FINISH_C]);
+            var edge = fx + c.measureText(finishLabel).width / 2 + u(12);
+            [0.25, 0.5, 0.75].forEach(function(f) {
+              var tick = fmt(20 + (hot - 20)*f, 1).replace(/\.0$/, '') + '°C';
+              var cx = kx + kw*f, half = c.measureText(tick).width / 2;
+              if (cx - half < edge || cx + half > kx + kw) return;
+              c.fillText(tick, cx, ky + kh + u(7));
+              edge = cx + half + u(9);
+            });
           }
         }
 
@@ -4106,7 +4174,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           c.arc(pad + u(4), top - u(9), u(3.5), 0, 6.2832);
           c.fill();
 
-          c.font = '700 ' + fpx(10) + 'px system-ui, sans-serif';
+          c.font = '700 ' + fpx(13) + 'px system-ui, sans-serif';
           c.textBaseline = 'alphabetic';
           c.textAlign = 'left';
           c.fillStyle = s.ink;
@@ -4120,7 +4188,12 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
               : t('stem.heatlab.canvas_never_reaches', '{t}°C at the middle; it can never reach the finish at this hot end').replace('{t}', fmt(T[MID], 0)))
             : htFmt(t('stem.heatlab.middle_hit_c_in_s', 'middle hit {0}°C in {1} s'), [HEAT_FINISH_C, secs(reached)]);
           // The top race bar's label row runs under the 34 px fullscreen button.
-          var rightX = top - u(6) < u(46) ? W - u(48) : W - pad;
+          var rightX = top - u(6) < u(58) || (which === 'a' && racingNow()) ? W - u(50) : W - pad;
+          var available = rightX - pad - u(22) - c.measureText(label).width;
+          if (c.measureText(rightText).width > available) {
+            rightText = reached === null ? t('stem.heatlab.sensor_middle', 'Middle') + ' · ' + fmt(T[MID], 1) + ' °C' : '✓ ' + HEAT_FINISH_C + ' °C · ' + heatTimeLabel(reached);
+          }
+          if (c.measureText(rightText).width > available) rightText = (reached === null ? '' : '✓ ') + fmt(T[MID], 0) + ' °C';
           c.fillText(rightText, rightX, top - u(6));
           // Finish flag on the midpoint, only once the model says this middle
           // has crossed the line (state.reach), and only where it clears the label.
@@ -4136,15 +4209,18 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
 
           // Which end is heated was never stated anywhere on the canvas.
           if (showEnds) {
-            c.font = '700 ' + fpx(9) + 'px system-ui, sans-serif';
+            c.font = '700 ' + fpx(12) + 'px system-ui, sans-serif';
             c.textBaseline = 'top';
-            c.fillStyle = s.dim;
-            c.textAlign = 'left';
-            c.fillText(htFmt(t('stem.heatlab.held_at_c', '🔥 held at {0}°C'), [fmt(hotEndNow(), 0)]), pad, top + barH + u(5));
-            c.textAlign = 'center';
-            c.fillText(t('stem.heatlab.midpoint', 'midpoint'), W / 2, top + barH + u(5));
-            c.textAlign = 'right';
-            c.fillText(t('stem.heatlab.held_at_20_c', 'held at 20°C ❄'), W - pad, top + barH + u(5));
+            c.fillStyle = s.ink;
+            var hotLabel = htFmt(t('stem.heatlab.held_at_c', '🔥 held at {0}°C'), [fmt(hotEndNow(), 0)]);
+            var midLabel = t('stem.heatlab.midpoint', 'midpoint');
+            var coldLabel = t('stem.heatlab.held_at_20_c', 'held at 20°C ❄');
+            if (W - 2*pad < 2*Math.max(c.measureText(hotLabel).width, c.measureText(coldLabel).width) + c.measureText(midLabel).width + u(20)) {
+              hotLabel = '🔥 ' + fmt(hotEndNow(), 0) + '°C'; midLabel = '10 cm'; coldLabel = '20°C ❄';
+            }
+            c.textAlign = 'left'; c.fillText(hotLabel, pad, top + barH + u(7));
+            c.textAlign = 'center'; c.fillText(midLabel, W / 2, top + barH + u(7));
+            c.textAlign = 'right'; c.fillText(coldLabel, W - pad, top + barH + u(7));
           }
         }
 
@@ -4161,7 +4237,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           return clamp(Math.round(((x - pad) / cellW - 0.5) / (N - 1) * 20), 1, 19);
         }
         function drawProbes(which, top, barH, pad) {
-          var racing = racingNow();
+          var racing = racingNow(), occupied = [];
           readProbes().forEach(function (p, i) {
             var onBar = (p.bar === 'b' && racing) ? 'b' : 'a';
             if (onBar !== which) return;
@@ -4174,9 +4250,20 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             c.strokeStyle = colour;
             c.beginPath(); c.moveTo(x, top - u(2)); c.lineTo(x, top + barH + u(2)); c.stroke();
             var tag = 'P' + (i + 1);
-            c.font = '800 ' + fpx(9) + 'px system-ui, sans-serif';
-            var tw = c.measureText(tag).width + u(8);
-            var ty = top + u(3), tagH = Math.max(u(13), fpx(9) + u(3));
+            c.font = '800 ' + fpx(12) + 'px system-ui, sans-serif';
+            var nearest = Math.min(x, W - x);
+            readProbes().forEach(function (other, j) {
+              if (i !== j) nearest = Math.min(nearest, Math.abs(probeX(other.cm, pad) - x) - u(17));
+            });
+            var hint = i === 0 && el.dataset.dragHint === 'on' && nearest > u(25);
+            var dragTag = tag + ' · ' + t('stem.heatlab.canvas_drag_me', 'drag');
+            if (hint && c.measureText(dragTag).width / 2 + u(16) < nearest) tag = dragTag;
+            var tw = c.measureText(tag).width + u(11);
+            var tagH = u(20), lane = 0;
+            // Stagger labels for coincident probes without moving their measuring lines.
+            while (occupied.some(function (other) { return other.lane === lane && Math.abs(other.x - x) < (tw + other.width) / 2 + u(4); })) lane++;
+            occupied.push({ lane: lane, x: x, width: tw });
+            var ty = top + u(3) + lane*(tagH + u(1));
             c.fillStyle = 'rgba(2,6,23,0.88)';
             c.fillRect(x - tw / 2, ty, tw, tagH);
             c.strokeStyle = colour;
@@ -4186,9 +4273,8 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             c.textAlign = 'center';
             c.textBaseline = 'middle';
             c.fillText(tag, x, ty + tagH / 2);
-            // "Drag me": arrowheads either side of P1's tag and a word under
-            // it, until a thermometer has been moved this session.
-            if (i === 0 && el.dataset.dragHint === 'on') {
+            // The word and arrowheads share the tag row, clear of the lattice.
+            if (hint) {
               var ay = ty + tagH / 2, gap = tw / 2 + u(3);
               c.fillStyle = '#ffffff';
               c.strokeStyle = 'rgba(2,6,23,0.85)';
@@ -4201,13 +4287,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                 c.closePath();
                 c.fill(); c.stroke();
               });
-              var word = t('stem.heatlab.canvas_drag_me', 'drag');
-              c.font = '800 ' + fpx(9) + 'px system-ui, sans-serif';
-              var ww = c.measureText(word).width + u(8);
-              c.fillStyle = 'rgba(2,6,23,0.88)';
-              c.fillRect(x - ww / 2, ty + tagH + u(3), ww, tagH);
-              c.fillStyle = '#ffffff';
-              c.fillText(word, x, ty + tagH * 1.5 + u(3));
+
             }
           });
         }
@@ -4224,7 +4304,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           c.lineWidth = u(1.5); c.strokeStyle = '#00ffff';
           c.beginPath(); c.moveTo(x - u(12), y); c.lineTo(x + u(12), y); c.moveTo(x, y - u(12)); c.lineTo(x, y + u(12)); c.stroke();
           var tag = fmt(temp, 1) + ' °C';
-          c.font = '800 ' + fpx(10) + 'px system-ui, sans-serif';
+          c.font = '800 ' + fpx(12) + 'px system-ui, sans-serif';
           var tw = c.measureText(tag).width + u(8);
           var tx = x + u(14) + tw > W - u(2) ? x - u(14) - tw : x + u(14), ty = y - u(7);
           c.fillStyle = 'rgba(0,0,0,0.88)'; c.fillRect(tx, ty, tw, u(14));
@@ -4234,7 +4314,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         }
         function drawBar(ts) {
           var racing = racingNow();
-          var pad = u(26);
+          var pad = u(narrow() ? 14 : 26);
           var s = backdrop();
 
           var mA = matOf(el.dataset.material, MATERIALS[0]);
@@ -4242,30 +4322,30 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           drawnParts = { a: [], b: [], finished: { a: false, b: false } };
           if (racing) {
             var mB = matOf(el.dataset.materialB, MATERIALS[5]);
-            var bh = H * 0.20;
+            var bh = H * 0.205;
             oneBar(sim.a.T, mA, H * 0.14, bh, pad, sim.a.reach, mA.name, false, 'a');
             oneBar(sim.b.T, mB, H * 0.44, bh, pad, sim.b.reach, mB.name, true, 'b');
             drawProbes('a', H * 0.14, bh, pad);
             drawProbes('b', H * 0.44, bh, pad);
             drawCross(H * 0.14, bh, pad);
             geo = { pad: pad, a: { top: H * 0.14, h: bh }, b: { top: H * 0.44, h: bh } };
-            drawColourKey(H * (narrow() ? 0.77 : 0.81));
+            drawColourKey(H * (narrow() ? 0.755 : 0.79));
           } else {
-            oneBar(sim.a.T, mA, H * 0.22, H * 0.30, pad, sim.a.reach, mA.name, true, 'a');
-            drawProbes('a', H * 0.22, H * 0.30, pad);
-            drawCross(H * 0.22, H * 0.30, pad);
-            geo = { pad: pad, a: { top: H * 0.22, h: H * 0.30 }, b: null };
-            drawColourKey(H * 0.72);
+            oneBar(sim.a.T, mA, H * 0.18, H * 0.375, pad, sim.a.reach, mA.name, true, 'a');
+            drawProbes('a', H * 0.18, H * 0.375, pad);
+            drawCross(H * 0.18, H * 0.375, pad);
+            geo = { pad: pad, a: { top: H * 0.18, h: H * 0.375 }, b: null };
+            drawColourKey(H * 0.735);
           }
           c.textAlign = 'center';
           c.textBaseline = 'alphabetic';
           c.fillStyle = s.dim;
-          c.font = '600 ' + fpx(10) + 'px system-ui, sans-serif';
+          c.font = '600 ' + fpx(12) + 'px system-ui, sans-serif';
           var state = el.dataset.paused === 'on' ? t('stem.heatlab.canvas_paused', 'paused')
             : (reduce ? t('stem.heatlab.canvas_step_mode', 'step with the Advance button') : t('stem.heatlab.canvas_running', 'running'));
           fillWrapped(t('stem.heatlab.canvas_bar_caption', '20 cm bar, held at {hot}°C and 20°C · {scale}× real time · t = {time} s · {state}')
-            .replace('{hot}', fmt(hotEndNow(), 0)).replace('{scale}', fmt(scaleNow(), 0))
-            .replace('{time}', secs(sim.a.clock)).replace('{state}', state), W / 2, H - u(9), W - u(16), fpx(10) * 1.25, true);
+            .replace('{hot}', fmt(hotEndNow(), 0)).replace('{scale}', fmt(scaleNow(), scaleNow() % 1 ? 1 : 0))
+            .replace('{time}', secs(sim.a.clock)).replace('{state}', state), W / 2, H - u(9), W - u(16), fpx(12) * 1.25, true);
         }
 
         // ── Convection ────────────────────────────────────────────────────
@@ -4644,9 +4724,13 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         // Stage D: each thermometer's T(t) points, for "Hear it" and "Describe".
         el._heatProbeSeries = function () { return chartCfg().series.map(function (s) { return s.points.slice(); }); };
         // Manual step: one press = one real second at the chosen time scale.
-        el._heatStep = function () {
+        el._heatStep = function (toFinish) {
           if ((el.dataset.mode || 'conduction') !== 'conduction') return;
-          step(scaleNow());
+          // Skip the animation, never the solver or its sampling history.
+          var steps = toFinish === true && racingNow() ? 20 : 1;
+          do {
+            step(scaleNow());
+          } while (--steps && (sim.a.reach === null || sim.b.reach === null));
           if (c) drawBar(0);
           pushLive(true);
           paintChart(true);
@@ -5399,7 +5483,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           hidden: shownHere ? undefined : true,
           'data-ht-guide-open': HT_SECTION_WORDS[id] ? String(expanded) : undefined,
           'data-ht-current': id === htCurrent && !htAll ? 'true' : undefined,
-          style: Object.assign({}, node.props.style, { scrollMarginTop: '72px' })
+          style: Object.assign({}, node.props.style, { scrollMarginTop: 'var(--ht-scroll-gap,72px)' })
         });
       };
       var heading = function (accent, text) {
@@ -5548,14 +5632,16 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       // The guess is locked by the same press that starts the race, the speed
       // is the auto scale (both finish inside ~20 s), and the verdict is read
       // off the race itself once both middles have crossed 50 °C.
-      var FR_PAIRS = [['copper', 'wood'], ['aluminium', 'steel'], ['water', 'wood'], ['glass', 'aerogel'], ['steel', 'glass']];
+      // Vary the order so choosing the first option is not a winning strategy.
+      var FR_PAIRS = [['copper', 'wood'], ['aluminium', 'steel'], ['wood', 'water'], ['glass', 'aerogel'], ['glass', 'steel']];
       var fr = d.firstRace && typeof d.firstRace === 'object' ? d.firstRace : {};
       function matById(id, fallback) { return MATERIALS.filter(function (m) { return m.id === id; })[0] || fallback; }
       var frA = matById(fr.a, matById('copper', MATERIALS[0]));
       var frB = matById(fr.b, matById('wood', MATERIALS[5]));
       var frPick = fr.pick === 'a' || fr.pick === 'b' || fr.pick === 'tie' ? fr.pick : null;
       // A saved stage past "predict" with no guess in it never happened.
-      var frStage = frPick && (fr.stage === 'racing' || fr.stage === 'done') ? fr.stage : 'predict';
+      var frMeasured = Number.isFinite(fr.reachA) && fr.reachA > 0 && Number.isFinite(fr.reachB) && fr.reachB > 0;
+      var frStage = frPick && (fr.stage === 'racing' || (fr.stage === 'done' && frMeasured)) ? fr.stage : 'predict';
       function frGuessName(p) { return p === 'a' ? frA.name : p === 'b' ? frB.name : t('stem.heatlab.fr_tie', 'A tie'); }
       var frOnTrack = raceOn && matId === frA.id && matBId === frB.id;
       var frPairRacing = raceOn && (frOnTrack || (matId === frB.id && matBId === frA.id));
@@ -5569,40 +5655,58 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         if (cardEl) { try { cardEl.focus({ preventScroll: true }); } catch (e) {} }
       });
       function frSet(patch) { upd({ firstRace: Object.assign({}, fr, { a: frA.id, b: frB.id }, patch) }); }
+      function resetFirstRace() {
+        frLens[1](10);
+        var el = canvasRef.current;
+        if (el && el._heatReset) el._heatReset();
+      }
       function frStart() {
         if (!frPick) return;
         upd({
-          firstRace: Object.assign({}, fr, { a: frA.id, b: frB.id, pick: frPick, stage: 'racing', winner: null, correct: null, reachA: null, reachB: null }),
+          firstRace: Object.assign({}, fr, { a: frA.id, b: frB.id, pick: frPick, stage: 'racing', firstProfile: null, winner: null, correct: null, reachA: null, reachB: null }),
           mode: 'conduction', raceOn: true, matId: frA.id, matBId: frB.id, timeScale: 'auto'
         });
         pushAll('materialsTried', [frA.id, frB.id]);
         setRacePaused(false);
         frFocusRef.current = true;
-        var el = canvasRef.current;
-        if (el && el._heatReset) el._heatReset();
+        if (frStage === 'racing') resetFirstRace();
         if (typeof announceToSR === 'function') {
           announceToSR(t('stem.heatlab.sr_fr_locked', 'Guess locked: {g}. The race is on.').replace('{g}', function () { return frGuessName(frPick); }));
         }
       }
       function frNext() {
         var i = -1;
-        FR_PAIRS.forEach(function (p, k) { if (p[0] === frA.id && p[1] === frB.id) i = k; });
+        // Preserve the order of a saved race, including older saves. Only a
+        // new prediction switches sides on the next pass through the pairs.
+        FR_PAIRS.forEach(function (p, k) {
+          if ((p[0] === frA.id && p[1] === frB.id) || (p[0] === frB.id && p[1] === frA.id)) i = k;
+        });
         var nx = FR_PAIRS[(i + 1) % FR_PAIRS.length];
+        var previousRound = Number(fr.round);
+        var nextRound = (Number.isSafeInteger(previousRound) && previousRound > 0 ? previousRound : i + 1) + 1;
+        var flip = Math.floor((nextRound - 1) / FR_PAIRS.length) % 2 === 1;
         frFocusRef.current = true;
-        upd({ firstRace: { a: nx[0], b: nx[1], stage: 'predict', pick: null, round: (Number(fr.round) || 1) + 1 }, raceOn: false });
+        upd({ firstRace: { a: nx[flip ? 1 : 0], b: nx[flip ? 0 : 1], stage: 'predict', pick: null, round: nextRound }, raceOn: false });
         var el = canvasRef.current;
         if (el && el._heatReset) el._heatReset();
       }
       // The verdict comes from the live race, never from a precomputed answer.
       var frLiveA = live.a && live.a.reach, frLiveB = live.b && live.b.reach;
+      var previousRaceStage = React.useRef(frStage);
       React.useEffect(function () {
+        // Restoring a pending run skips the Start button. Require fresh readings
+        // even if its two materials are identical to the last completed run.
+        var entering = frStage === 'racing' && previousRaceStage.current !== 'racing';
+        previousRaceStage.current = frStage;
+        if (entering) { resetFirstRace(); return; }
         if (frStage !== 'racing' || !frOnTrack || !live.racing || !live.b) return;
         if (live.a.matId !== frA.id || live.b.matId !== frB.id || live.hotMixed) return;
         var ra = live.a.reach, rb = live.b.reach;
         if (ra === null || rb === null || ra === undefined || rb === undefined) return;
         var winner = Math.abs(ra - rb) <= 0.02 * Math.max(ra, rb) ? 'tie' : (ra < rb ? 'a' : 'b');
         var correct = frPick === winner;
-        frSet({ stage: 'done', reachA: ra, reachB: rb, winner: winner, correct: correct });
+        frSet({ stage: 'done', hotC: live.hot, firstProfile: live.firstProfile, reachA: ra, reachB: rb, winner: winner, correct: correct });
+        if (typeof document !== 'undefined' && document.activeElement && document.activeElement.matches('[data-ht-finish],[data-ht-fr-advance]')) frFocusRef.current = true;
         if (typeof announceToSR === 'function') {
           announceToSR(t('stem.heatlab.fr_done', 'Middle reached 50 °C: {a} after {ta}, {b} after {tb}.')
             .replace('{a}', function () { return frA.name; }).replace('{ta}', heatTimeLabel(ra))
@@ -5611,6 +5715,92 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
               .replace('{g}', function () { return frGuessName(frPick); }));
         }
       }, [frStage, frOnTrack, frLiveA, frLiveB]);
+      function frProgress(which, mat, reading) {
+        if (!reading || reading.matId !== mat.id) return null;
+        var complete = Number.isFinite(reading.reach);
+        var pct = complete ? 100 : clamp(100*(reading.mid - HEAT_COLD_C)/(HEAT_FINISH_C - HEAT_COLD_C), 0, 100);
+        return h('div', { key: which, 'data-ht-lane': which, style: { flex: '1 1 180px', minWidth: 0, fontSize: 13, fontWeight: 750, color: bodyInk, fontVariantNumeric: 'tabular-nums' } },
+          h('div', { style: { display: 'flex', justifyContent: 'space-between', gap: 5, flexWrap: 'wrap' } },
+            h('span', null, mat.name), h('span', null, complete ? '✓ ' + HEAT_FINISH_C + ' °C · ' + heatTimeLabel(reading.reach) : fmt(reading.mid, 1) + ' / ' + HEAT_FINISH_C + ' °C')),
+          h('div', { 'aria-hidden': true, style: { height: 10, marginTop: 4, borderRadius: 6, overflow: 'hidden', border: '1px solid ' + softInk, background: isContrast ? '#000' : isDark ? '#1e293b' : '#eef2f7' } },
+            h('div', { style: { width: pct + '%', height: '100%', background: isContrast ? '#ff0' : ink(complete ? '#16a34a' : '#fb923c') } })));
+      }
+      function frCompare() {
+        var shot = fr.firstProfile;
+        // Older races keep their measured times. Do not infer missing temperatures.
+        function valid(p) {
+          return Array.isArray(p) && p.length === 21 && Array.from(p).every(function(v) {
+            return Number.isFinite(v) && v >= HEAT_COLD_C && v <= shot.hot;
+          });
+        }
+        if (!shot || shot.aId !== frA.id || shot.bId !== frB.id || shot.time !== Math.min(fr.reachA, fr.reachB) ||
+            shot.hot !== fr.hotC || !Number.isFinite(shot.hot) || shot.hot < HEAT_HOT_MIN || shot.hot > HEAT_HOT_MAX ||
+            !valid(shot.a) || !valid(shot.b) || Math.max(shot.a[10], shot.b[10]) !== HEAT_FINISH_C) return null;
+        var cm = frLens[0], pos = cm * 5 + '%';
+        var gap = htFmt(t('stem.heatlab.race_difference', 'Difference {0} °C'), [fmt(Math.abs(shot.a[cm] - shot.b[cm]), 1)]);
+        var reading = htFmt(t('stem.heatlab.race_probe_read', '{0} cm, {1} {2} °C, {3} {4} °C'),
+          [cm, frA.name, fmt(shot.a[cm], 1), frB.name, fmt(shot.b[cm], 1)]);
+        function row(id, material, profile) {
+          var stops = profile.map(function(v) {
+            var f = (v - HEAT_COLD_C) / (shot.hot - HEAT_COLD_C);
+            return irOn ? heatIrColour(f, irPalette) : heatRampColour(f);
+          });
+          var trace = profile.map(function(v, index) {
+            return (index ? 'L' : 'M') + index * 5 + ' ' + (94 - 88 * (v - HEAT_COLD_C) / (shot.hot - HEAT_COLD_C)).toFixed(1);
+          }).join(' ');
+          return h('div', { 'data-ht-frozen': id },
+            h('div', { className: 'ht-pair-readout' }, h('b', null, material.name), h('strong', null, fmt(profile[cm], 1) + ' °C')),
+            h('div', { className: 'ht-pair-strip', 'aria-hidden': true, style: { background: 'linear-gradient(to right,' + stops.join(',') + ')' } },
+              h('svg', { width: '100%', height: '100%', preserveAspectRatio: 'none', viewBox: '0 0 100 100' },
+                h('path', { d: trace, stroke: '#051329', strokeWidth: 3.5, vectorEffect: 'non-scaling-stroke', fill: 'none' }),
+                h('path', { d: trace, stroke: 'white', strokeWidth: 1.5, vectorEffect: 'non-scaling-stroke', fill: 'none' })),
+              h('i', { style: { left: pos } })));
+        }
+        return h('div', { key: 'compare', 'data-ht-first-snapshot': shot.time, className: 'ht-pair', style: { color: bodyInk } },
+          h('strong', null, htFmt(t('stem.heatlab.race_freeze', 'First midpoint at 50 °C · {0}'), [heatTimeLabel(shot.time)])),
+          row('a', frA, shot.a), row('b', frB, shot.b),
+          h('div', { className: 'ht-pair-scale', 'aria-hidden': true },
+            h('span', null, '0 cm · ' + shot.hot + ' °C'), h('span', null, '10 cm'), h('span', null, '20 cm · ' + HEAT_COLD_C + ' °C')),
+          h('input', { type: 'range', min: 0, max: 20, step: 1, value: cm, id: 'ht-compare-cm', 'aria-valuetext': reading + '. ' + gap,
+            onChange: function(e) { frLens[1](Number(e.target.value)); } }),
+          h('div', { className: 'ht-pair-readout' },
+            h('div', null, h('label', { htmlFor: 'ht-compare-cm' }, t('stem.heatlab.race_same_place', 'Compare at'),
+              h('span', { 'aria-hidden': true }, ' ' + cm + ' cm')),
+              h('strong', { 'data-ht-difference': true, style: { display: 'block' } }, gap)),
+            h('button', { type: 'button', className: 'px-2 rounded-lg font-bold', style: neutralBtnStyle(false),
+              onClick: function() { frLens[1](10); } }, t('stem.heatlab.sensor_middle', 'Middle'))));
+      }
+      function frNotes() {
+        var text = typeof fr.explanation === 'string' ? fr.explanation : '';
+        var saved = !!text && fr.savedExplanation === text;
+        var pending = !!text.trim() && !saved;
+        var full = logCount >= HEAT_LOG_MAX;
+        function save(next) {
+          if (pending) {
+            if (full) return;
+            recordTrial({ kind: 'conduction-race', section: 'conduction', at: Date.now(), matA: frA.id, matB: frB.id,
+              hotC: Number.isFinite(fr.hotC) ? fr.hotC : null, finishC: HEAT_FINISH_C, reachA_s: fr.reachA, reachB_s: fr.reachB,
+              guess: frPick, first: fr.winner, explanation: text });
+            if (!next) frSet({ savedExplanation: text });
+          }
+          if (next) frNext();
+        }
+        return h('div', { key: 'notes', style: { marginTop: 9, color: bodyInk } },
+          h('label', { htmlFor: 'ht-fr-explain', style: { fontWeight: 800 } },
+            t('stem.heatlab.race_prompt', 'Which middle warmed first? Use both times to explain what happened to your prediction.')),
+          h('textarea', { id: 'ht-fr-explain', value: text, rows: 2, maxLength: 600,
+            style: { display: 'block', width: '100%', resize: 'vertical', border: '1px solid ' + softInk, borderRadius: 8, background: isDark ? '#0f172a' : '#fff', color: bodyInk, padding: 9, fontSize: 16, marginTop: 5 },
+            onChange: function(e) { frSet({ explanation: e.target.value }); } }),
+          h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 7 } },
+            h('button', { type: 'button', 'data-ht-save-explain': true, className: 'min-h-11 px-3 py-2 rounded-lg font-bold',
+              disabled: !pending || full, onClick: function() { save(false); }, style: neutralBtnStyle(pending && !full) },
+              t('stem.heatlab.race_save', 'Save with times to lab log')),
+            h('button', { type: 'button', onClick: function() { save(true); }, 'data-ht-fr-next': 'true', disabled: pending && full,
+              className: 'min-h-11 px-3 py-2 rounded-lg font-bold', style: neutralBtnStyle(false) },
+              pending ? t('stem.heatlab.race_save_next', 'Save and try another pair') : '🎲 ' + t('stem.heatlab.fr_new', 'New race, new guess')),
+            h('span', { role: 'status', style: { fontSize: 13, fontWeight: 750 } }, saved ? t('stem.heatlab.race_saved', 'Explanation and times saved.') :
+              pending && full ? t('stem.heatlab.race_full', 'Your log is full. Your draft stays here until you make space.') : '')));
+      }
       function firstRaceCard() {
         if (mode !== 'conduction') return null;
         var accent = '#fb923c';
@@ -5651,7 +5841,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           body.push(frOnTrack && !frHotMoved
             ? h('p', { key: 'r', className: 'text-[0.6875rem] mt-1 leading-relaxed', 'data-ht-fr-speed': String(timeScale), style: { color: softInk } },
               prefersReducedMotion
-                ? t('stem.heatlab.fr_racing_rm', 'Press “Advance” under the bars to step the race. Each press is {t} of real time.').replace('{t}', heatTimeLabel(timeScale))
+                ? t('stem.heatlab.race_step', 'Press “Advance” below to step through {t} of simulated time.').replace('{t}', heatTimeLabel(timeScale))
                 : (timeScaleAuto
                   ? t('stem.heatlab.fr_racing', 'The race is on. 1 s here = {t} of real time, so the slower bar finishes in about 20 s.')
                   : t('stem.heatlab.fr_racing_manual', 'The race is on. 1 s here = {t} of real time. Auto speed finishes it in about 20 s.')).replace('{t}', heatTimeLabel(timeScale)))
@@ -5664,12 +5854,29 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
               h('button', { type: 'button', onClick: frStart, 'data-ht-fr-again': 'true',
                 className: 'mt-1 min-h-11 px-3 py-2 rounded-lg text-[0.6875rem] font-bold', style: neutralBtnStyle(false) },
                 '↺ ' + t('stem.heatlab.fr_again', 'Race them again'))));
+          if (frOnTrack && !frHotMoved) {
+            body.push(h('div', { key: 'lanes', className: 'ht-lanes' },
+              frProgress('a', frA, live.a), frProgress('b', frB, live.b),
+              h('div', { style: { display: 'flex', gap: 7, flexWrap: 'wrap' } },
+                (prefersReducedMotion || racePaused) ? h('button', { type: 'button', 'data-ht-fr-advance': true,
+                  className: 'min-h-11 px-3 py-2 rounded-lg font-bold', style: neutralBtnStyle(false),
+                  onClick: function() { var el = canvasRef.current; if (el && el._heatStep) el._heatStep(); }
+                }, t('stem.heatlab.advance_n_s', 'Advance {n} s').replace('{n}', fmt(timeScale, timeScale % 1 ? 1 : 0))) : null,
+                timeScaleAuto ? h('button', { type: 'button', 'data-ht-finish': true,
+                  className: 'min-h-11 px-3 py-2 rounded-lg font-bold', style: neutralBtnStyle(true),
+                  onClick: function() { var el = canvasRef.current; if (el && el._heatStep) el._heatStep(true); }
+                }, t('stem.heatlab.race_finish', 'Run to finish')) : null)));
+          }
         }
         if (frStage === 'done') {
           var ra = Number(fr.reachA), rb = Number(fr.reachB);
           var pred = heatRacePrediction(frA, frB);
           var ratio = pred.ratio >= 10 ? Math.round(pred.ratio).toLocaleString() : pred.ratio.toFixed(1);
-          body.push(h('div', { key: 'v', role: 'status', className: 'mt-1.5 rounded-lg border p-2', 'data-ht-fr-result': fr.correct ? 'right' : 'wrong', style: panelStyle(fr.correct ? '#16a34a' : '#f59e0b') },
+          var comparison = frCompare();
+          body.push(h('div', { key: 'results', className: 'ht-race-report' },
+            h('div', { key: 'v', className: 'mt-1.5 rounded-lg border p-2', 'data-ht-fr-result': fr.correct ? 'right' : 'wrong', style: panelStyle(fr.correct ? '#16a34a' : '#f59e0b') },
+            h('strong', { style: { fontSize: 16, color: bodyInk } }, fr.winner === 'tie' ? frGuessName('tie') :
+              htFmt(t('stem.heatlab.race_first', '{0} reached 50 °C first'), [frGuessName(fr.winner)])),
             h('p', { className: 'text-[0.6875rem] font-black', style: { color: isContrast ? '#ffffff' : fr.correct ? ink('#16a34a') : (isDark ? '#fcd34d' : '#92400e') } },
               (fr.correct ? '✅ ' + t('stem.heatlab.fr_right', 'You guessed {g}: right!') : '🔁 ' + t('stem.heatlab.fr_wrong', 'You guessed {g}: not this time.'))
                 .replace('{g}', function () { return frGuessName(frPick); })),
@@ -5677,21 +5884,26 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
               t('stem.heatlab.fr_done', 'Middle reached 50 °C: {a} after {ta}, {b} after {tb}.')
                 .replace('{a}', function () { return frA.name; }).replace('{ta}', heatTimeLabel(ra))
                 .replace('{b}', function () { return frB.name; }).replace('{tb}', heatTimeLabel(rb))),
-            h('p', { className: 'text-[0.6875rem] mt-1 leading-relaxed', style: { color: bodyInk } },
-              fr.winner === 'tie'
-                ? t('stem.heatlab.fr_why_tie', 'Same diffusivity, same race: a dead heat.')
+            h('details', { style: { marginTop: 11 } },
+              h('summary', { style: { cursor: 'pointer', fontWeight: 800, fontSize: 13, paddingBlock: 8, marginBottom: 9, minHeight: 38, color: bodyInk } }, t('stem.heatlab.race_why', 'What explains these times?')),
+              h('p', { style: { color: bodyInk } }, fr.winner === 'tie'
+                ? t('stem.heatlab.race_close', 'The two times were within 2% of each other. This race counts that as a tie.')
                 : t('stem.heatlab.fr_why', '{f} spreads a temperature change {r}× faster than {s}, so its middle warms first. Scientists call this diffusivity.')
-                  .replace('{f}', function () { return pred.fasterName; }).replace('{r}', ratio).replace('{s}', function () { return pred.slowerName; }))),
-            h('button', { key: 'n', type: 'button', onClick: frNext, 'data-ht-fr-next': 'true',
-              className: 'mt-2 min-h-11 px-3 py-2 rounded-lg text-[0.6875rem] font-bold', style: neutralBtnStyle(false) },
-              '🎲 ' + t('stem.heatlab.fr_new', 'New race, new guess')));
+                  .replace('{f}', function () { return pred.fasterName; }).replace('{r}', ratio).replace('{s}', function () { return pred.slowerName; })))),
+            comparison, frNotes()));
         }
         return h('div', { 'data-ht-first-race': frStage, role: 'group', 'aria-labelledby': qId, tabIndex: -1,
           className: 'mb-2 rounded-lg border p-2.5', style: Object.assign({},panelStyle(accent),frStage==='predict'?{display:'flex',flexWrap:'wrap',alignItems:'center',gap:'5px 10px',padding:'8px 11px'}:null) },
+          h('div', { style: { display: 'flex', gap: 6, flexBasis: '100%', marginBottom: frStage === 'predict' ? 0 : 6, fontSize: 12, fontWeight: 800 } },
+            [t('stem.heatlab.race_predict', 'Predict'), t('stem.heatlab.race_watch', 'Run'), t('stem.heatlab.race_explain', 'Explain')].map(function(label, i) {
+              var active = ['predict', 'racing', 'done'][i] === frStage;
+              return h('span', { key: i, 'aria-current': active ? 'step' : undefined, style: { flex: 1, padding: '4px 6px', textAlign: 'center', borderRadius: 5,
+                color: active ? '#fff' : softInk, background: active ? '#9a3412' : isContrast ? '#000' : isDark ? '#1e293b' : '#f1f5f9' } }, (i+1) + ' · ' + label);
+            })),
           h('p', { id: qId, className: 'text-[0.75rem] font-black leading-snug', style: { flex:'1 1 235px', color: isContrast ? '#fbbf24' : ink(accent) } },
             '🏁 ' + t('stem.heatlab.fr_q', '{a} or {b}: whose middle reaches 50 °C first?')
               .replace('{a}', function () { return frA.name; }).replace('{b}', function () { return frB.name; })),
-          frStage === 'predict' ? h('div', { style:{display:'flex',flexWrap:'wrap',alignItems:'center',gap:'6px 12px',maxWidth:'100%'} }, body) : body);
+          frStage === 'predict' ? h('div', { className: 'ht-predict', style:{display:'flex',flexWrap:'wrap',alignItems:'center',gap:'6px 12px',maxWidth:'100%'} }, body) : body);
       }
 
       // ── Predict-observe-explain cards ─────────────────────────────────
@@ -7787,7 +7999,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         style: {
           zIndex: 30,
           borderColor: 'rgba(251,146,60,0.4)',
-          background: isDark ? 'rgba(15,23,42,0.97)' : 'rgba(255,255,255,0.97)'
+          background: isContrast ? '#000' : isDark ? '#0f172a' : '#fff'
         }
       },
         h('div', { className: 'flex flex-wrap items-center gap-2' },
@@ -8118,7 +8330,29 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         style: isContrast ? { background: '#000000', color: '#ffffff', borderRadius: 12, padding: 10 } : isDark ? { background: '#0b1120', borderRadius: 12, padding: 10 } : null },
         // The topic bar sticks only where it costs little: wide AND tall
         // screens. Phones and short landscape windows get a static bar.
-        h('style', null, '[data-heat-lab] [data-ht-stage]{height:260px}@media (max-width:600px){[data-heat-lab] [data-ht-stage]{height:300px}}[data-heat-lab] [data-ht-topicbar]{position:static}@media (min-width:640px) and (min-height:501px){[data-heat-lab] [data-ht-topicbar]{position:sticky;top:0}[data-heat-lab] :is(a,button,input,select,textarea,canvas,summary,[tabindex]){scroll-margin-top:72px}}' +
+        // Allow for the shell padding, Topics bar and the focus ring.
+        h('style', null, '[data-heat-lab] [data-ht-stage]{height:260px}@media (max-width:600px){[data-heat-lab] [data-ht-stage]{height:300px}}[data-heat-lab] [data-ht-topicbar]{position:static}@media (min-width:640px) and (min-height:501px){[data-heat-lab] [data-ht-topicbar]{position:sticky;top:0}[data-heat-lab]{--ht-scroll-gap:max(96px,6rem)}[data-heat-lab] :is(a,button,input,select,textarea,canvas,summary,[tabindex]){scroll-margin-top:var(--ht-scroll-gap)}}' +
+          '[data-heat-lab] [data-ht-bars=one]{height:282px}[data-heat-lab] [data-ht-bars=two]{height:338px}' +
+          '[data-heat-lab] .ht-lanes{display:grid;grid-template-columns:1fr 1fr auto;gap:8px 18px;align-items:center;margin-top:7px}@media(max-width:700px){[data-heat-lab] .ht-lanes{grid-template-columns:minmax(0,1fr)}}' +
+          '@media(max-width:640px){[data-heat-lab] [data-heatlab-hero][data-ht-host-title=true]{position:absolute;clip-path:inset(50%);width:1px;height:1px;padding:0;border:0;margin:0}[data-heat-lab] [data-ht-topic-now]:not([data-ht-topic-now=all]){position:absolute;clip-path:inset(50%);width:1px;height:1px}[data-ht-topicbar]>div:first-child{justify-content:space-between}[data-ht-topicbar]>div:first-child>button{flex:1 1 auto}[data-heat-lab] [data-ht-topicbar] button{font-size:13px}}' +
+          '@media(min-width:366px) and (max-width:560px){[data-heat-lab] .ht-predict{width:100%;display:grid!important;grid-template-columns:minmax(0,2.1fr) minmax(84px,1fr);align-items:stretch!important;gap:7px!important}.ht-predict fieldset{display:grid;align-items:stretch}.ht-predict fieldset>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.ht-predict [data-ht-fr-opt]{flex-direction:column;justify-content:center;gap:3px;text-align:center;padding:5px 2px!important}.ht-predict [data-ht-fr-start]{padding:5px 4px;line-height:1.25!important}}' +
+          '@media(max-width:365px){[data-heat-lab] .ht-predict,[data-heat-lab] .ht-predict button{width:100%}.ht-predict fieldset,.ht-predict label{flex:1 1 auto}.ht-predict [data-ht-fr-opt]{gap:4px;font-size:12px}}' +
+          '[data-heat-lab] .ht-race-report{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(285px,100%),1fr));gap:10px 14px;align-items:start;margin-top:6px}.ht-race-report>*{min-width:0;overflow-wrap:anywhere}' +
+          '[data-heat-lab] .ht-pair{font-size:13px;line-height:1.45;font-variant-numeric:tabular-nums;padding:8px 2px}.ht-pair-readout,.ht-pair-scale{display:flex;flex-wrap:wrap;gap:4px 9px;justify-content:space-between;align-items:center}.ht-pair-readout{margin-block:5px 3px;font-weight:700}.ht-pair-readout strong{font-size:15px}.ht-pair-scale{font-weight:650;font-size:12px;direction:ltr}.ht-pair-readout button{min-height:40px}' +
+          '[data-heat-lab] .ht-pair-strip{height:27px;position:relative;border-radius:6px;border:1px solid currentColor}.ht-pair-strip i{position:absolute;top:-2px;bottom:-2px;transform:translateX(-50%);border-radius:3px;width:7px;background:#fff;border:2px solid #071220}.ht-pair input{width:100%;margin:0;height:36px;accent-color:#c2410c;direction:ltr}.ht-pair :focus-visible{outline:3px solid currentColor;outline-offset:2px}' +
+          '[data-heat-lab] .ht-pair-scale{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:start}.ht-pair-scale span:last-child{text-align:right}' +
+          '@media(forced-colors:active){[data-heat-lab] .ht-pair-strip{forced-color-adjust:none;border-color:CanvasText}}' +
+          '[data-heat-lab] .ht-sensor-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:8px}' +
+          '.ht-sensor-strip button{border-radius:10px;padding:6px;min-height:48px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 12px;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.ht-sensor-strip strong{font-size:16px}' +
+          '[data-heat-lab] [data-ht-sec=conduction] [data-ht-guide-btn]{display:inline-flex;align-items:center;gap:6px}' +
+          '[data-heat-lab] [data-ht-sec=conduction][data-ht-guide-open=false] :is([data-ht-terms],[data-ht-plain]){display:none}' +
+          '[data-heat-lab] [data-ht-sec=conduction] :is([data-ht-vis-note],[data-ht-thermal-scale] span,#heat-race-status){font-size:13px}' +
+          '[data-heat-lab] [data-ht-first-race] :is(p,label,button){font-size:13px;line-height:1.45;overflow-wrap:anywhere}[data-ht-first-race] #ht-fr-q{font-size:15px}' +
+          '[data-ht-first-race] label:focus-within,[data-heat-lab] .ht-sensor-strip button:focus-visible{outline:3px solid currentColor;outline-offset:2px}' +
+          '@media(max-width:640px){[data-heat-lab] [data-ht-bars=one]{height:308px}[data-heat-lab] [data-ht-bars=two]{height:360px}.ht-sensor-strip button{font-size:12px;padding:4px}.ht-sensor-strip strong{font-size:14px}' +
+            '[data-heat-lab] [data-heatlab-hero] h3{margin:0}[data-heat-lab] [data-heatlab-hero] h3+span,[data-heatlab-hero] h3~span,[data-heatlab-hero]>div>div:last-child,[data-heatlab-hero] div:has(+h3){display:none}' +
+            '[data-ht-first-race] #ht-fr-q{font-size:13px}[data-heat-lab] [data-ht-sec=conduction] [data-ht-fr-opt]{font-size:12px;padding-inline:6px}' +
+          '}' +
           '[data-heat-lab] [data-ht-guide-btn]{display:none;min-height:44px}' +
           '@media(max-width:640px){' +
             '[data-heat-lab] [data-ht-guide-btn]{display:inline-flex;align-items:center;gap:6px}' +
@@ -8131,14 +8365,14 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           '[data-ht-hc] section[data-ht-sec],[data-ht-hc] nav{background:#000!important;border:2px solid #fbbf24!important}' +
           '[data-ht-hc] :is(p,span,label,dt,dd,td,th,caption,legend,output,b,div):not([data-ht-keep]){color:#fff!important}[data-ht-hc] h4{color:#fbbf24!important}' +
           '[data-ht-hc] button{background:#000!important;color:#fff!important;border:2px solid #fbbf24!important}' +
-          '[data-ht-hc] button[aria-pressed=true],[data-ht-hc] [aria-current=step]{background:#fbbf24!important;color:#000!important}' +
+          '[data-ht-hc] button[aria-pressed=true],[data-ht-hc] [data-ht-first-race] span[aria-current=step],[data-ht-hc] [aria-current=step]{background:#fbbf24!important;color:#000!important}' +
           '[data-ht-hc] button[aria-pressed=true] :is(span,b),[data-ht-hc] [aria-current=step] :is(span,b){color:#000!important}' +
           '[data-ht-hc] input,[data-ht-hc] textarea{background:#000!important;color:#fff!important;border:2px solid #fff!important}' +
           '[data-ht-hc] :focus-visible{outline:3px solid #00ffff!important;outline-offset:2px}'),
 
         // ── header ──
         h('section', {
-          'data-heatlab-hero': 'true',
+          'data-heatlab-hero': 'true', 'data-ht-host-title': !!(ctx && ctx.hostOwnsBack),
           className: 'relative overflow-hidden rounded-2xl border mb-2 px-4 py-3 shadow-lg',
           style: isContrast
             ? { backgroundColor: '#000000', color: '#ffffff', border: '2px solid #fbbf24' }
@@ -8238,7 +8472,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           h('div', { ref: heatStageRef, 'data-allo-fs-stage': 'true', className: 'relative rounded-lg overflow-hidden border',
             style: heatFs
               ? { borderColor: 'rgba(251,146,60,0.35)', height: '100%', display: 'flex', flexDirection: 'column', padding: 12, boxSizing: 'border-box' }
-              : { borderColor: 'rgba(251,146,60,0.35)' }, 'data-ht-stage': 'true' },
+              : { borderColor: 'rgba(251,146,60,0.35)' }, 'data-ht-stage': 'true', 'data-ht-bars': mode === 'conduction' ? (raceOn ? 'two' : 'one') : undefined },
             h('button', {
               type: 'button',
               onClick: function () { if (typeof window.__alloStemFS === 'function') window.__alloStemFS(heatStageRef.current); },
@@ -8321,20 +8555,23 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           },
             h('span', { className: 'text-[0.6875rem] font-bold', style: { color: isContrast ? '#fbbf24' : (isDark ? '#fdba74' : '#9a3412') } },
               t('stem.heatlab.scale_hot_end', 'Hot end') + ': ' + fmt(hotEnd, 0) + ' °C'),
-            h('svg', { width: 190, height: 18, viewBox: '0 0 190 18', 'aria-hidden': 'true', style: { flex: '1 1 130px', maxWidth: 240, display: 'block' } },
-              h('defs', null,
-                h('linearGradient', { id: 'ht-bar-scale-grad', x1: '0%', y1: '0%', x2: '100%', y2: '0%' },
-                  h('stop', { offset: '0%', stopColor: isContrast ? '#fbbf24' : '#f97316' }),
-                  h('stop', { offset: '50%', stopColor: isContrast ? '#ffffff' : '#f59e0b' }),
-                  h('stop', { offset: '100%', stopColor: isContrast ? '#00ffff' : '#38bdf8' })
-                )
-              ),
-              h('rect', { x: 2, y: 4, width: 186, height: 10, rx: 5, fill: 'url(#ht-bar-scale-grad)', stroke: isContrast ? '#ffffff' : 'rgba(100,116,139,0.45)', strokeWidth: 1 }),
-              h('line', { x1: 95, y1: 2, x2: 95, y2: 16, stroke: isContrast ? '#000000' : '#0f172a', strokeWidth: 1.5 })
-            ),
+            h('svg', { width: 150, height: 18, viewBox: '0 0 150 18', 'aria-hidden': true, style: { flex: '1 1 66px', maxWidth: 220 } },
+              h('path', { d: 'M2 9H145M137 2L146 9L137 16', stroke: isContrast ? '#fff' : ink('#fb923c'), strokeWidth: 3, fill: 'none', strokeLinecap: 'round', strokeLinejoin: 'round' })),
             h('span', { className: 'text-[0.6875rem] font-bold', style: { color: isContrast ? '#00ffff' : (isDark ? '#7dd3fc' : '#0369a1') } },
               t('stem.heatlab.scale_room_end', 'Room') + ': ' + fmt(HEAT_COLD_C, 0) + ' °C · ' + t('stem.heatlab.scale_flow_dir', 'Heat flows Hot → Cool'))
           ) : null,
+          mode === 'conduction' && probes.length ? h('div', { className: 'ht-sensor-strip', 'data-ht-sensors': true },
+            probes.map(function(p, i) {
+              var which = raceOn ? (p.bar === 'b' ? materialB.name : material.name) : '';
+              return h('button', { key: i, type: 'button', style: Object.assign({}, neutralBtnStyle(false), { borderTop: '4px solid ' + PROBE_COLOURS[i] }),
+                'aria-label': htFmt(t('stem.heatlab.sensor_jump', 'Adjust P{0}, {1} cm, {2} °C'), [i + 1, p.cm, probeReading(i).toFixed(1)]) + ' ' + which,
+                onClick: function() {
+                  var control = document.getElementById('heat-probe-' + i);
+                  if (control) { control.focus(); if (control.scrollIntoView) control.scrollIntoView({ block: 'center' }); }
+                }
+              }, h('span', null, 'P' + (i+1) + ' · ' + p.cm + ' cm'), h('strong', null, probeReading(i).toFixed(1) + ' °C'),
+                which ? h('span', null, which) : null);
+            })) : null,
           mode === 'conduction' ? h('p', { 'data-ht-vis-note': 'particles', className: 'text-[0.6875rem] mt-1.5 leading-relaxed', style: { color: bodyInk } },
             t('stem.heatlab.vis_particles_note', 'Each dot is a particle of the bar. Hotter particles jiggle harder and bump their neighbors, and that is how heat moves along. No particle travels down the bar.')) : null,
           mode === 'convection' ? h('p', { 'data-ht-vis-note': 'sketch', className: 'text-[0.6875rem] mt-1.5 leading-relaxed', style: { color: bodyInk } },
@@ -8461,7 +8698,8 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                 }, st.label);
               })
             ) : null,
-            raceOn && !(frStage === 'predict' && frPairRacing) ? h('p', { className: 'text-[0.6875rem] mb-1', style: { color: softInk } },
+            raceOn && !(frStage === 'predict' && frPairRacing) ? h('details', { className: 'text-[0.6875rem] mb-1', style: { color: softInk } },
+              h('summary', { style: { cursor: 'pointer', fontSize: 13, fontWeight: 700, paddingBlock: 8 } }, t('stem.heatlab.race_theory', 'Compare with the model prediction')),
               material.id === materialB.id
                 ? t('stem.heatlab.prediction_identical_materials_should_tie', 'Prediction: identical materials should tie.')
                 : htFmt(t('stem.heatlab.prediction_should_reach_the_midpoint_about', 'Prediction: {0} should reach the midpoint about {1}× sooner than {2}. Does the clock agree?'), [racePrediction.fasterName, raceRatioText, racePrediction.slowerName])) : null,
@@ -10793,6 +11031,5 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         h('p', { className: 'text-[0.625rem] mt-3 text-center', style: { color: isDark ? '#94a3b8' : '#475569' } },
           t('stem.heatlab.models_are_real_1_d_heat', 'Models are real: 1-D heat equation, R-values, Q = mcΔT, latent heats of water, and the Carnot limit. Figures are order-of-magnitude accurate for teaching, not for engineering design.'))
       );
-    }
-  });
+  }
 })();

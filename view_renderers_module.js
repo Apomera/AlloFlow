@@ -1570,8 +1570,11 @@ const renderOutlineContentCore = (deps) => {
   const organizerResource = { ...generatedContent, data: organizerData };
   const _readinessFor = (activityType) => _liveReadinessFor(activityType, organizerResource);
   const organizerLaunchReadiness = organizerActivityType ? _readinessFor(organizerActivityType) : { ok: true };
-  const showGameButton = !!organizerActivityType;
+  const liveStudent = !isTeacherMode && !!deps.activeSessionCode;
+  const canJoin = (activityType) => !liveStudent || deps.liveOrganizer?.type === activityType && String(deps.liveOrganizer.resourceId) === String(generatedContent.id);
+  const showGameButton = !!organizerActivityType && canJoin(organizerActivityType);
   const _startOrganizerGame = async (activityType, startLocal, activityConfig = null) => {
+    if (liveStudent) return canJoin(activityType) && deps.resumeLiveOrganizer?.(activityType);
     const readiness = _readinessFor(activityType);
     if (!readiness.ok) {
       if (typeof deps.addToast === "function") deps.addToast(readiness.message || _vrCopy(t, "organizer.setup_incomplete", "Finish setting up this organizer before starting the activity."), "info");
@@ -2052,12 +2055,12 @@ const renderOutlineContentCore = (deps) => {
         isTeacherMode && deps.activeSessionCode ? _alloW2T("renderers.ui.start_activity_for_students", "Start activity for students") : _alloW2T("renderers.ui.practice_activity", "Practice activity")
       ), !isVennGameReady && /* @__PURE__ */ React.createElement("p", { id: "venn-game-readiness", role: "status", className: "mt-3 text-center text-sm font-bold text-amber-800" }, _alloW2T("renderers.ui.add_at_least_one_card_to", "Add at least one card to each region and four cards total before starting the student activity.")));
     }
-    return /* @__PURE__ */ React.createElement("div", { className: "max-w-3xl mx-auto py-8" }, /* @__PURE__ */ React.createElement("div", { className: "flex justify-center mb-8 gap-3" }, /* @__PURE__ */ React.createElement(
+    return /* @__PURE__ */ React.createElement("div", { className: "max-w-3xl mx-auto py-8" }, /* @__PURE__ */ React.createElement("div", { className: "flex justify-center mb-8 gap-3" }, canJoin("venn") && /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
         "data-venn-interactive-start": true,
-        onClick: handleInitializeVenn,
+        onClick: liveStudent ? () => deps.resumeLiveOrganizer?.("venn") : handleInitializeVenn,
         className: "flex items-center gap-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 px-4 py-2 rounded-full font-bold text-sm transition-colors border border-indigo-200 shadow-sm"
       },
       /* @__PURE__ */ React.createElement(Gamepad2, { size: 16 }),
@@ -2404,7 +2407,7 @@ const renderOutlineContentCore = (deps) => {
     );
     const outcomeBranch = outcomeIndex !== -1 ? branches[outcomeIndex] : null;
     const solutionBranches = branches.filter((_, i) => i !== outcomeIndex);
-    const showPSGame = !!organizerActivityType;
+    const showPSGame = showGameButton;
     if (isProblemSolutionSortPlaying || isInteractiveProblemSolutionSort && !isTeacherMode) {
       return /* @__PURE__ */ React.createElement(ErrorBoundary, { fallbackMessage: "Solution Sort encountered an error." }, /* @__PURE__ */ React.createElement(
         ProblemSolutionSortGame,
@@ -2700,7 +2703,7 @@ const renderOutlineContentCore = (deps) => {
       sky: { shell: "border-sky-300 bg-sky-50/70", badge: "bg-sky-600", text: "text-sky-950", dot: "bg-sky-500" },
       emerald: { shell: "border-emerald-300 bg-emerald-50/70", badge: "bg-emerald-600", text: "text-emerald-950", dot: "bg-emerald-500" }
     };
-    return /* @__PURE__ */ React.createElement("div", { className: "max-w-6xl mx-auto px-4 py-6" }, renderMainTitle(), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center justify-center gap-3 mb-4" }, renderGameButtonHint(), /* @__PURE__ */ React.createElement(
+    return /* @__PURE__ */ React.createElement("div", { className: "max-w-6xl mx-auto px-4 py-6" }, renderMainTitle(), showGameButton && /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center justify-center gap-3 mb-4" }, renderGameButtonHint(), /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
@@ -2955,7 +2958,7 @@ function _voCg3dSelfBase() {
   try {
     var scripts = document.getElementsByTagName("script");
     for (var i = 0; i < scripts.length; i++) {
-      var src = scripts[i].src || "";
+      var src = scripts[i].alloAssetUrl || scripts[i].src || "";
       var idx = src.indexOf("view_renderers_module.js");
       if (idx >= 0) return { base: src.slice(0, idx), query: src.slice(idx + "view_renderers_module.js".length) };
     }
@@ -2978,7 +2981,8 @@ function _voCg3dLoadScript(url) {
         return;
       }
       var s = document.createElement("script");
-      s.src = url;
+      if (typeof window.__alloConfigureTrustedScript === "function") window.__alloConfigureTrustedScript(s, url);
+      else s.src = url;
       s.async = true;
       s.setAttribute("data-cg-src", url);
       s.onload = function() {
@@ -2986,6 +2990,7 @@ function _voCg3dLoadScript(url) {
         resolve();
       };
       s.onerror = function() {
+        s.remove();
         reject(new Error("load failed: " + url));
       };
       document.head.appendChild(s);
@@ -3352,6 +3357,11 @@ const ConceptSpace3DView = ({ data, title, t, addToast, onSafetyFlag, callImagen
   const [ready, setReady] = React.useState(false);
   const [failed, setFailed] = React.useState(false);
   const [arranging, setArranging] = React.useState(false);
+  const arrangementRun = React.useRef(0);
+  const cancelArrangement = React.useCallback(() => {
+    arrangementRun.current += 1;
+    setArranging(false);
+  }, []);
   const [nonce, setNonce] = React.useState(0);
   const persist = typeof onPersist === "function" ? onPersist : null;
   const canImagen = typeof callImagen === "function" && _alloAiUsableKind("images", callImagen);
@@ -3367,11 +3377,19 @@ const ConceptSpace3DView = ({ data, title, t, addToast, onSafetyFlag, callImagen
   const [constelBusy, setConstelBusy] = React.useState(false);
   const [selectedNode, setSelectedNode] = React.useState(null);
   const selectedNodeRef = React.useRef(null);
-  const artRef = React.useRef({});
-  artRef.current = data?.conceptArt || {};
+  const dataKey = JSON.stringify({ m: data?.main, b: (Array.isArray(data?.branches) ? data.branches : []).map((b) => ({ t: b?.title, i: Array.isArray(b?.items) ? b.items : [] })) });
+  const artRef = React.useRef(data?.conceptArt || {});
+  const lastArtRef = React.useRef({ key: dataKey, art: data?.conceptArt });
+  if (lastArtRef.current.key !== dataKey || lastArtRef.current.art !== data?.conceptArt) {
+    lastArtRef.current = { key: dataKey, art: data?.conceptArt };
+    artRef.current = data?.conceptArt || {};
+  }
   const artAliveRef = React.useRef(true);
-  React.useEffect(() => () => {
-    artAliveRef.current = false;
+  React.useEffect(() => {
+    artAliveRef.current = true;
+    return () => {
+      artAliveRef.current = false;
+    };
   }, []);
   const [artType, setArtType] = React.useState("sculpture");
   const [directPrompt, setDirectPrompt] = React.useState("");
@@ -3379,11 +3397,26 @@ const ConceptSpace3DView = ({ data, title, t, addToast, onSafetyFlag, callImagen
   const [directBusy, setDirectBusy] = React.useState(null);
   const [refinePrompt, setRefinePrompt] = React.useState("");
   const [refineBusy, setRefineBusy] = React.useState(false);
+  const nodeRequestRef = React.useRef(0);
+  const beginNodeRequest = () => {
+    const id = ++nodeRequestRef.current;
+    return () => artAliveRef.current && nodeRequestRef.current === id;
+  };
+  const selectArtNode = React.useCallback((node) => {
+    nodeRequestRef.current += 1;
+    selectedNodeRef.current = node;
+    setSelectedNode(node);
+    setDirectBusy(null);
+    setRefineBusy(false);
+    setDirectEval(null);
+    setDirectPrompt("");
+    setRefinePrompt("");
+  }, []);
   const [furnishOpen, setFurnishOpen] = React.useState(false);
   const [furnishMode, setFurnishMode] = React.useState("sculpture");
   const [furnishing, setFurnishing] = React.useState(null);
   const [useMnemonics, setUseMnemonics] = React.useState(true);
-  const genCancelRef = React.useRef(false);
+  const furnishRunRef = React.useRef(null);
   const [recall, setRecall] = React.useState(null);
   const [recallIdx, setRecallIdx] = React.useState(0);
   const [recallAnswerMode, setRecallAnswerMode] = React.useState("bank");
@@ -3395,6 +3428,7 @@ const ConceptSpace3DView = ({ data, title, t, addToast, onSafetyFlag, callImagen
   const recallFinishedRef = React.useRef(false);
   const recallStartedByArmRef = React.useRef(false);
   const recallTimersRef = React.useRef([]);
+  const recallLaunchRef = React.useRef(0);
   const recallHeadingRef = React.useRef(null);
   React.useEffect(() => () => {
     recallTimersRef.current.forEach(clearTimeout);
@@ -3408,9 +3442,16 @@ const ConceptSpace3DView = ({ data, title, t, addToast, onSafetyFlag, callImagen
   const [elapsed, setElapsed] = React.useState(0);
   const elapsedRef = React.useRef(0);
   const [won, setWon] = React.useState(false);
+  const challengeWonRef = React.useRef(false);
   const [lastScore, setLastScore] = React.useState(null);
   const [hint, setHint] = React.useState(null);
   const [hintLoading, setHintLoading] = React.useState(false);
+  const hintRun = React.useRef(0);
+  const clearHint = React.useCallback(() => {
+    hintRun.current += 1;
+    setHint(null);
+    setHintLoading(false);
+  }, []);
   const fmtTime = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
   const challengeEligible = React.useMemo(() => {
     const branches = Array.isArray(data?.branches) ? data.branches : [];
@@ -3420,7 +3461,6 @@ const ConceptSpace3DView = ({ data, title, t, addToast, onSafetyFlag, callImagen
     }, 0);
     return branches.length >= 2 && items >= 4;
   }, [data]);
-  const dataKey = JSON.stringify({ m: data?.main, b: (Array.isArray(data?.branches) ? data.branches : []).map((b) => ({ t: b?.title, i: Array.isArray(b?.items) ? b.items : [] })) });
   React.useEffect(() => {
     let alive = true;
     _voCg3dEnsure().then((ok) => {
@@ -3454,6 +3494,7 @@ const ConceptSpace3DView = ({ data, title, t, addToast, onSafetyFlag, callImagen
       if (data?.conceptSpace && E.applyArrangement) graph = E.applyArrangement(graph, data.conceptSpace);
       graphRef.current = graph;
     }
+    let sceneActive = true;
     handleRef.current = CG3D.render(hostRef.current, graph, {
       t,
       autoRotate: false,
@@ -3463,22 +3504,28 @@ const ConceptSpace3DView = ({ data, title, t, addToast, onSafetyFlag, callImagen
       // Selection bridge → React art panel. Clears the in-flight prompt/eval
       // when moving to a different node so stale suggestions don't linger.
       onSelectNode: (id, meta) => {
-        selectedNodeRef.current = meta;
-        setSelectedNode(meta);
-        setDirectEval(null);
-        setDirectPrompt("");
-        setRefinePrompt("");
+        if (sceneActive) selectArtNode(meta);
       },
       onArrangementChange: challenge ? ((arr) => {
+        if (!sceneActive || challengeWonRef.current) return;
         const placed = {};
         challenge.targets.forEach((id) => {
           if (arr && arr.categories && arr.categories[id]) placed[id] = arr.categories[id];
         });
+        if (challenge.targets.some((id) => placedRef.current[id] !== placed[id])) {
+          setLastScore(null);
+          clearHint();
+        }
         placedRef.current = placed;
         setPlacedCount(Object.keys(placed).length);
-      }) : persist ? ((arr) => persist(arr, "conceptSpace")) : void 0
+      }) : persist ? ((arr) => {
+        if (!sceneActive) return;
+        cancelArrangement();
+        persist(arr, "conceptSpace");
+      }) : void 0
     });
     return () => {
+      sceneActive = false;
       try {
         if (handleRef.current && handleRef.current.destroy) handleRef.current.destroy();
       } catch (e) {
@@ -3492,9 +3539,29 @@ const ConceptSpace3DView = ({ data, title, t, addToast, onSafetyFlag, callImagen
     elapsedRef.current = 0;
     setElapsed(0);
     setWon(false);
+    challengeWonRef.current = false;
     setLastScore(null);
-    setHint(null);
+    clearHint();
   };
+  const activityKeyRef = React.useRef(dataKey);
+  React.useEffect(() => {
+    if (activityKeyRef.current === dataKey) return;
+    activityKeyRef.current = dataKey;
+    setChallenge(null);
+    _resetRunState();
+    attemptsRef.current = 0;
+    startedByArmRef.current = false;
+    recallLaunchRef.current += 1;
+    recallTimersRef.current.forEach(clearTimeout);
+    recallTimersRef.current = [];
+    recallStartedByArmRef.current = false;
+    setRecall(null);
+    setRecallIdx(0);
+    setTypedAnswer("");
+    setRecallFeedback(null);
+    setRecallScore(null);
+    setDescribeOpen(false);
+  }, [dataKey]);
   const startChallenge = (viaArm) => {
     if (isTeacherMode && viaArm !== true && challengeLiveReadiness?.ok === false) {
       if (addToast) addToast(challengeLiveReadiness.message || _vrCopy(t, "concept_space.setup_incomplete", "Finish setting up this organizer before starting the student activity."), "info");
@@ -3507,6 +3574,7 @@ const ConceptSpace3DView = ({ data, title, t, addToast, onSafetyFlag, callImagen
       if (addToast) addToast(t("concept_space.challenge_empty") || "No concepts to sort yet.", "info");
       return;
     }
+    recallLaunchRef.current += 1;
     _resetRunState();
     attemptsRef.current = 0;
     startedByArmRef.current = viaArm === true;
@@ -3553,7 +3621,8 @@ const ConceptSpace3DView = ({ data, title, t, addToast, onSafetyFlag, callImagen
   }, [armed, isTeacherMode, ready, failed, challenge]);
   const checkChallenge = () => {
     const E = window.AlloModules && window.AlloModules.ConceptGraphEngine;
-    if (!E || !challenge || !handleRef.current) return;
+    if (!E || !challenge || !handleRef.current || challengeWonRef.current) return;
+    clearHint();
     attemptsRef.current += 1;
     const score = E.scoreStrandChallenge(challenge.answerKey, placedRef.current);
     setLastScore(score);
@@ -3565,6 +3634,7 @@ const ConceptSpace3DView = ({ data, title, t, addToast, onSafetyFlag, callImagen
       return n && n.label || id;
     };
     if (score.complete) {
+      challengeWonRef.current = true;
       setWon(true);
       if (playSound) playSound("correct");
       if (addToast) addToast(t("concept_space.challenge_win") || "\u{1F389} Every concept is on the right strand!", "success");
@@ -3603,14 +3673,19 @@ const ConceptSpace3DView = ({ data, title, t, addToast, onSafetyFlag, callImagen
       strands: challenge.strands,
       topic: data?.main || title || ""
     });
+    const request = ++hintRun.current;
+    const current = () => artAliveRef.current && hintRun.current === request;
     setHintLoading(true);
-    Promise.resolve(window.callGemini(prompt)).then((res) => {
+    Promise.resolve().then(() => window.callGemini(prompt)).then((res) => {
+      if (!current()) return;
       const text = typeof res === "string" ? res : res && (res.text || res.output || res.response) || "";
       const clean = String(text).trim().slice(0, 400);
       if (clean) setHint({ label: n && n.label || badId, text: clean });
     }).catch(() => {
-      if (addToast) addToast(t("concept_space.hint_failed") || "Could not fetch a hint right now.", "error");
-    }).then(() => setHintLoading(false));
+      if (current() && addToast) addToast(t("concept_space.hint_failed") || "Could not fetch a hint right now.", "error");
+    }).finally(() => {
+      if (current()) setHintLoading(false);
+    });
   };
   const handleArrange = () => {
     const E = window.AlloModules && window.AlloModules.ConceptGraphEngine;
@@ -3618,8 +3693,11 @@ const ConceptSpace3DView = ({ data, title, t, addToast, onSafetyFlag, callImagen
     if (!E || !graphRef.current || !_alloRuntimeAiAvailable()) return;
     setArranging(true);
     const startGraph = graphRef.current;
-    E.layoutWithGemini(graphRef.current, window.callGemini, { topic: data?.main || title || "" }).then((merged) => {
+    const request = ++arrangementRun.current;
+    const current = () => artAliveRef.current && arrangementRun.current === request;
+    Promise.resolve().then(() => E.layoutWithGemini(startGraph, window.callGemini, { topic: data?.main || title || "" })).then((merged) => {
       if (!artAliveRef.current || graphRef.current !== startGraph) return;
+      if (arrangementRun.current !== request) return;
       graphRef.current = merged;
       if (persist && E.extractArrangement) {
         persist(E.extractArrangement(merged), "conceptSpace");
@@ -3632,8 +3710,10 @@ const ConceptSpace3DView = ({ data, title, t, addToast, onSafetyFlag, callImagen
         handleRef.current = CG3D.render(hostRef.current, merged, { t, autoRotate: false });
       }
     }).catch(() => {
-      if (addToast) addToast(t("concept_map.view_3d_arrange_failed") || "AI arrange failed", "error");
-    }).then(() => setArranging(false));
+      if (current() && addToast) addToast(t("concept_map.view_3d_arrange_failed") || "AI arrange failed", "error");
+    }).finally(() => {
+      if (current()) setArranging(false);
+    });
   };
   const handleFullscreen = () => {
     openConceptMap3D({
@@ -3657,7 +3737,16 @@ const ConceptSpace3DView = ({ data, title, t, addToast, onSafetyFlag, callImagen
     } catch (e) {
       return [];
     }
-  }, [data, hasContent]);
+  }, [data, hasContent, ready]);
+  const constelRequestRef = React.useRef(0);
+  React.useEffect(() => {
+    constelRequestRef.current += 1;
+    setConstelA("");
+    setConstelB("");
+    setConstelWhy("");
+    setConstelW(0.5);
+    setConstelBusy(false);
+  }, [dataKey]);
   React.useEffect(() => {
     const H = handleRef.current;
     if (H && H.setConstellation) {
@@ -3694,9 +3783,11 @@ const ConceptSpace3DView = ({ data, title, t, addToast, onSafetyFlag, callImagen
     if (!CG3D || !persist || !constelA || !constelB || constelA === constelB || !_alloRuntimeAiAvailable() || constelBusy) return;
     const la = (constelNodes.find((n) => n.id === constelA) || {}).label || constelA;
     const lb = (constelNodes.find((n) => n.id === constelB) || {}).label || constelB;
+    const request = ++constelRequestRef.current;
+    const current = () => artAliveRef.current && constelRequestRef.current === request;
     setConstelBusy(true);
-    Promise.resolve(window.callGemini(CG3D.buildRelatednessPrompt(la, lb, data?.main || title || ""), true)).then((res) => {
-      if (!artAliveRef.current) return;
+    Promise.resolve().then(() => window.callGemini(CG3D.buildRelatednessPrompt(la, lb, data?.main || title || ""), true)).then((res) => {
+      if (!current()) return;
       const parsed = CG3D.parseRelatedness(_gemText(res));
       if (!parsed) {
         if (addToast) addToast(t("cg3d.constel_ai_failed") || "Could not get an AI rating \u2014 try again.", "error");
@@ -3711,9 +3802,9 @@ const ConceptSpace3DView = ({ data, title, t, addToast, onSafetyFlag, callImagen
       _constelApply(next, mode);
       if (addToast) addToast((t("cg3d.constel_ai_rated") || "AI rating: {s}. {why}").replace("{s}", String(Math.round(parsed.score * 100) / 100)).replace("{why}", parsed.why || ""), "info");
     }).catch(() => {
-      if (addToast) addToast(t("cg3d.constel_ai_failed") || "Could not get an AI rating \u2014 try again.", "error");
+      if (current() && addToast) addToast(t("cg3d.constel_ai_failed") || "Could not get an AI rating \u2014 try again.", "error");
     }).then(() => {
-      if (artAliveRef.current) setConstelBusy(false);
+      if (current()) setConstelBusy(false);
     });
   };
   const _gemText = (res) => typeof res === "string" ? res : res && (res.text || res.output || res.response) || "";
@@ -3742,9 +3833,10 @@ const ConceptSpace3DView = ({ data, title, t, addToast, onSafetyFlag, callImagen
     const P3D = window.AlloModules && window.AlloModules.Prim3D;
     const cur = selectedNodeRef.current;
     if (!P3D || !cur || !persist || directBusy || !_alloRuntimeAiAvailable()) return;
+    const current = beginNodeRequest();
     setDirectBusy("generating");
-    Promise.resolve(window.callGemini(P3D.buildRecipePrompt(cur.label), true)).then((res) => {
-      if (!artAliveRef.current) return;
+    Promise.resolve().then(() => window.callGemini(P3D.buildRecipePrompt(cur.label), true)).then((res) => {
+      if (!current()) return;
       const recipe = P3D.parseRecipe(_gemText(res));
       if (recipe) {
         recipe.name = cur.label;
@@ -3752,19 +3844,20 @@ const ConceptSpace3DView = ({ data, title, t, addToast, onSafetyFlag, callImagen
         if (addToast) addToast(t("concept_space.art_placed") || "\u2728 Placed! Refine it, or click another concept.", "success");
       } else if (addToast) addToast(t("concept_space.art_failed") || "Could not create that \u2014 try again.", "error");
     }).catch(() => {
-      if (addToast && artAliveRef.current) addToast(t("concept_space.art_failed") || "Could not create that \u2014 try again.", "error");
+      if (addToast && current()) addToast(t("concept_space.art_failed") || "Could not create that \u2014 try again.", "error");
     }).then(() => {
-      if (artAliveRef.current) setDirectBusy(null);
+      if (current()) setDirectBusy(null);
     });
   };
   const handleArtGenerate = (finalPrompt) => {
     const cur = selectedNodeRef.current;
     if (!cur || !persist) return;
     const P3D = window.AlloModules && window.AlloModules.Prim3D;
+    const current = beginNodeRequest();
     setDirectBusy("generating");
     setDirectEval(null);
     const finish = (art) => {
-      if (!artAliveRef.current) return;
+      if (!current()) return;
       if (art) {
         _persistNodeArt(cur.id, art);
         if (addToast) addToast(t("concept_space.art_placed") || "\u2728 Placed! Refine it, or click another concept.", "success");
@@ -3777,7 +3870,7 @@ const ConceptSpace3DView = ({ data, title, t, addToast, onSafetyFlag, callImagen
         setDirectBusy(null);
         return;
       }
-      Promise.resolve(window.callGemini(P3D.buildRecipePrompt(finalPrompt), true)).then((res) => {
+      Promise.resolve().then(() => window.callGemini(P3D.buildRecipePrompt(finalPrompt), true)).then((res) => {
         const r = P3D.parseRecipe(_gemText(res));
         finish(r ? { type: "sculpture", recipe: r } : null);
       }).catch(() => finish(null));
@@ -3787,7 +3880,7 @@ const ConceptSpace3DView = ({ data, title, t, addToast, onSafetyFlag, callImagen
         if (addToast) addToast(t("concept_space.art_no_imagen") || "Image generation is unavailable here \u2014 try a sculpture.", "info");
         return;
       }
-      callImagen("A vivid, memorable, slightly surreal illustration: " + finalPrompt + ". Single clear subject, bright colors, centered composition, storybook style, no text, no words.", 400).then((base64) => finish(_asDataUrl(base64) ? { type: "image", dataUrl: _asDataUrl(base64) } : null)).catch(() => finish(null));
+      Promise.resolve().then(() => callImagen("A vivid, memorable, slightly surreal illustration: " + finalPrompt + ". Single clear subject, bright colors, centered composition, storybook style, no text, no words.", 400)).then((base64) => finish(_asDataUrl(base64) ? { type: "image", dataUrl: _asDataUrl(base64) } : null)).catch(() => finish(null));
     }
   };
   const handleArtSubmit = () => {
@@ -3801,11 +3894,12 @@ const ConceptSpace3DView = ({ data, title, t, addToast, onSafetyFlag, callImagen
       handleArtGenerate(userPrompt);
       return;
     }
+    const current = beginNodeRequest();
     setDirectBusy("evaluating");
     setDirectEval(null);
     const prompt = MP.buildPromptEvalPrompt({ userPrompt, itemLabel: cur.label, mnemonic: "", topic: data?.main || title || "", mode: artType });
-    Promise.resolve(window.callGemini(prompt, true)).then((res) => {
-      if (!artAliveRef.current) return;
+    Promise.resolve().then(() => window.callGemini(prompt, true)).then((res) => {
+      if (!current()) return;
       const ev = MP.parsePromptEval(_gemText(res)) || { verdict: "ok", reason: "", enhancedPrompt: userPrompt };
       if (ev.verdict === "ok") handleArtGenerate(ev.enhancedPrompt || userPrompt);
       else {
@@ -3813,10 +3907,7 @@ const ConceptSpace3DView = ({ data, title, t, addToast, onSafetyFlag, callImagen
         setDirectBusy(null);
       }
     }).catch(() => {
-      if (artAliveRef.current) {
-        setDirectBusy(null);
-        handleArtGenerate(userPrompt);
-      }
+      if (current()) handleArtGenerate(userPrompt);
     });
   };
   const handleArtManualTweak = (kind) => {
@@ -3845,24 +3936,29 @@ const ConceptSpace3DView = ({ data, title, t, addToast, onSafetyFlag, callImagen
     if (!art || art.type !== "sculpture" || !art.recipe || !instr) return;
     if (_vrCheckStudentPromptSafety(instr, "concept_space_refine", addToast, onSafetyFlag)) return;
     const rec = art.recipe;
+    const current = beginNodeRequest();
     setRefineBusy(true);
-    Promise.resolve(window.callGemini(P3D.buildRefinePrompt(rec, instr), true)).then((res) => {
-      if (!artAliveRef.current) return;
+    Promise.resolve().then(() => window.callGemini(P3D.buildRefinePrompt(rec, instr), true)).then((res) => {
+      if (!current()) return;
       const newRec = P3D.parseRecipe(_gemText(res));
+      const latest = artRef.current[cur.id]?.recipe;
+      if (!latest) return;
       if (newRec) {
-        _persistNodeArt(cur.id, { type: "sculpture", recipe: { ...newRec, scale: rec.scale, rotY: rec.rotY, tint: rec.tint } });
+        const { scale, rotY, tint } = latest;
+        _persistNodeArt(cur.id, { type: "sculpture", recipe: { ...newRec, scale, rotY, tint } });
         setRefinePrompt("");
         if (addToast) addToast(t("concept_space.refine_done") || "\u2728 Refined!", "success");
       } else if (addToast) addToast(t("concept_space.refine_failed") || "Could not refine \u2014 try rephrasing.", "error");
     }).catch(() => {
-      if (addToast && artAliveRef.current) addToast(t("concept_space.refine_failed") || "Could not refine \u2014 try rephrasing.", "error");
+      if (addToast && current()) addToast(t("concept_space.refine_failed") || "Could not refine \u2014 try rephrasing.", "error");
     }).then(() => {
-      if (artAliveRef.current) setRefineBusy(false);
+      if (current()) setRefineBusy(false);
     });
   };
   const handleArtClear = () => {
     const cur = selectedNodeRef.current;
     if (!cur || !persist) return;
+    selectArtNode(cur);
     _persistNodeArt(cur.id, null);
     if (addToast) addToast(t("concept_space.art_removed") || "Removed.", "info");
   };
@@ -3881,11 +3977,18 @@ const ConceptSpace3DView = ({ data, title, t, addToast, onSafetyFlag, callImagen
   const furnishEstMb = Math.round(furnishNoteCount * 0.3 * 10) / 10;
   const furnishHeavy = furnishMode === "image" && furnishEstMb >= 3;
   const stopFurnish = () => {
-    genCancelRef.current = true;
+    const batch = furnishRunRef.current;
+    if (!batch) return;
+    furnishRunRef.current = null;
+    setFurnishing(null);
+    if (addToast) addToast((t("concept_space.furnish_stopped") || "Stopped \u2014 {ok} made so far.").replace("{ok}", String(batch.done)), "info");
   };
   React.useEffect(() => {
-    if (challenge) genCancelRef.current = true;
-  }, [challenge]);
+    selectArtNode(null);
+    cancelArrangement();
+    furnishRunRef.current = null;
+    setFurnishing(null);
+  }, [dataKey, challenge, recall, selectArtNode, cancelArrangement]);
   const [clearArmed, setClearArmed] = React.useState(false);
   React.useEffect(() => {
     if (!furnishOpen) setClearArmed(false);
@@ -3897,6 +4000,7 @@ const ConceptSpace3DView = ({ data, title, t, addToast, onSafetyFlag, callImagen
       setClearArmed(true);
       return;
     }
+    selectArtNode(selectedNodeRef.current);
     setClearArmed(false);
     const H = handleRef.current;
     const ids = Object.keys(artRef.current || {});
@@ -3935,29 +4039,34 @@ const ConceptSpace3DView = ({ data, title, t, addToast, onSafetyFlag, callImagen
       if (addToast) addToast(t("concept_space.furnish_done_already") || "Every concept already has art.", "info");
       return;
     }
-    genCancelRef.current = false;
+    const batch = { done: 0 };
+    furnishRunRef.current = batch;
+    const current = () => artAliveRef.current && furnishRunRef.current === batch;
     setFurnishing({ done: 0, total: targets.length });
-    let done = 0, failures = 0, storageFailed = false;
+    let failures = 0, storageFailed = false;
     const finishBatch = () => {
+      if (!current()) return;
+      const done = batch.done;
+      furnishRunRef.current = null;
       setFurnishing(null);
-      if (!addToast || !artAliveRef.current) return;
+      if (!addToast) return;
       if (storageFailed) addToast((t("concept_space.furnish_storage_full") || "Stopped at {ok} \u2014 there is no room left to save more art. Remove some, or use sculptures instead of images.").replace("{ok}", String(done)), "error");
-      else if (genCancelRef.current) addToast((t("concept_space.furnish_stopped") || "Stopped \u2014 {ok} made so far.").replace("{ok}", String(done)), "info");
       else if (failures) addToast((t("concept_space.furnish_partial") || "Made art for {ok} concepts; {fail} could not be generated.").replace("{ok}", String(done)).replace("{fail}", String(failures)), "info");
       else addToast(t("concept_space.furnish_done") || "\u2728 Every concept furnished \u2014 orbit the space to meet them.", "success");
     };
     const place = (id, art) => {
+      if (!current() || artRef.current[id]) return;
       try {
         _persistNodeArt(id, art);
-        done += 1;
+        batch.done += 1;
       } catch (e) {
         storageFailed = true;
-        genCancelRef.current = true;
       }
     };
     const run = (mnemonics) => {
       const step = (i) => {
-        if (i >= targets.length || genCancelRef.current || !artAliveRef.current) {
+        if (!current()) return;
+        if (i >= targets.length || storageFailed) {
           finishBatch();
           return;
         }
@@ -3965,13 +4074,13 @@ const ConceptSpace3DView = ({ data, title, t, addToast, onSafetyFlag, callImagen
         const mnem = mnemonics && mnemonics[n.id] || null;
         const subject = mnem || n.label;
         const after = () => {
-          if (!artAliveRef.current) return;
+          if (!current()) return;
           setFurnishing({ done: i + 1, total: targets.length });
           step(i + 1);
         };
         if (wantImages) {
-          Promise.resolve(callImagen("A vivid, memorable, slightly surreal illustration: " + subject + ". Single clear subject, bright colors, centered composition, storybook style, no text, no words.", 400)).then((b64) => {
-            if (!artAliveRef.current) return;
+          Promise.resolve().then(() => callImagen("A vivid, memorable, slightly surreal illustration: " + subject + ". Single clear subject, bright colors, centered composition, storybook style, no text, no words.", 400)).then((b64) => {
+            if (!current()) return;
             const url = _asDataUrl(b64);
             if (url) place(n.id, mnem ? { type: "image", dataUrl: url, mnemonic: mnem } : { type: "image", dataUrl: url });
             else failures += 1;
@@ -3979,8 +4088,8 @@ const ConceptSpace3DView = ({ data, title, t, addToast, onSafetyFlag, callImagen
             failures += 1;
           }).then(after);
         } else {
-          Promise.resolve(window.callGemini(P3D.buildRecipePrompt(subject), true)).then((res) => {
-            if (!artAliveRef.current) return;
+          Promise.resolve().then(() => window.callGemini(P3D.buildRecipePrompt(subject), true)).then((res) => {
+            if (!current()) return;
             const recipe = P3D.parseRecipe(_gemText(res));
             if (recipe) {
               recipe.name = n.label;
@@ -3994,10 +4103,10 @@ const ConceptSpace3DView = ({ data, title, t, addToast, onSafetyFlag, callImagen
       step(0);
     };
     if (useMnemonics && E && E.buildNodeMnemonicPrompt && E.parseNodeMnemonics) {
-      Promise.resolve(window.callGemini(E.buildNodeMnemonicPrompt(targets, { topic: data?.main || title || "" }), true)).then((res) => {
-        if (artAliveRef.current) run(E.parseNodeMnemonics(_gemText(res)));
+      Promise.resolve().then(() => window.callGemini(E.buildNodeMnemonicPrompt(targets, { topic: data?.main || title || "" }), true)).then((res) => {
+        if (current()) run(E.parseNodeMnemonics(_gemText(res)));
       }).catch(() => {
-        if (artAliveRef.current) run(null);
+        if (current()) run(null);
       });
     } else run(null);
   };
@@ -4037,7 +4146,9 @@ const ConceptSpace3DView = ({ data, title, t, addToast, onSafetyFlag, callImagen
       if (addToast) addToast(recallLiveReadiness.message || _vrCopy(t, "concept_space.recall_setup_incomplete", "Finish setting up Concept Recall before starting the student activity."), "info");
       return;
     }
+    const launch = ++recallLaunchRef.current;
     const begin = () => {
+      if (recallLaunchRef.current !== launch) return;
       const MP2 = window.AlloModules && window.AlloModules.MemoryPalace;
       if (!MP2 || !MP2.buildRecallBank) {
         if (addToast) addToast(t("concept_space.recall_unavailable") || "The recall game could not load \u2014 try again.", "error");
@@ -4080,6 +4191,7 @@ const ConceptSpace3DView = ({ data, title, t, addToast, onSafetyFlag, callImagen
     });
   };
   const exitRecall = () => {
+    recallLaunchRef.current += 1;
     recallTimersRef.current.forEach(clearTimeout);
     recallTimersRef.current = [];
     recallFinishedRef.current = false;
@@ -4280,7 +4392,7 @@ const ConceptSpace3DView = ({ data, title, t, addToast, onSafetyFlag, callImagen
     {
       type: "button",
       onClick: checkChallenge,
-      disabled: placedCount === 0,
+      disabled: won || placedCount === 0,
       className: "flex items-center gap-1 bg-emerald-700 text-white px-3 py-1.5 rounded-full text-xs font-bold shadow-sm hover:bg-emerald-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
     },
     "\u2714 ",
@@ -4675,10 +4787,7 @@ const ConceptSpace3DView = ({ data, title, t, addToast, onSafetyFlag, callImagen
   )), /* @__PURE__ */ React.createElement("div", { className: "relative rounded-2xl overflow-hidden border-2 border-slate-700 shadow-xl", style: { background: "#0b1020", height: "min(64vh, 560px)", minHeight: "380px" } }, !hasContent ? /* @__PURE__ */ React.createElement("div", { className: "h-full flex flex-col items-center justify-center gap-2 text-center p-8", role: "status" }, /* @__PURE__ */ React.createElement("div", { className: "text-3xl", "aria-hidden": "true" }, "\u{1F9CA}"), /* @__PURE__ */ React.createElement("p", { className: "text-sm font-bold text-slate-200" }, t("concept_space.empty_title") || "Nothing to map yet"), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-400 max-w-sm" }, t("concept_space.empty_body") || "Generate this organizer from a source text (or add sections in Edit text) and the concepts will appear here as an orbitable 3D space.")) : failed ? /* @__PURE__ */ React.createElement("div", { className: "p-6 text-slate-200 text-sm overflow-auto h-full", role: "status" }, /* @__PURE__ */ React.createElement("p", { className: "mb-3 text-amber-300" }, t("cg3d.load_error") || "The 3D library could not load. Showing the reading-order outline instead."), /* @__PURE__ */ React.createElement("ol", { className: "list-decimal ps-6 space-y-2" }, (Array.isArray(data?.branches) ? data.branches : []).filter(Boolean).map((b, bi) => /* @__PURE__ */ React.createElement("li", { key: bi }, /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, b.title), Array.isArray(b.items) && b.items.length > 0 && /* @__PURE__ */ React.createElement("ul", { className: "list-disc ps-5 mt-1 space-y-0.5" }, b.items.map((it, ii) => {
     const txt = it && typeof it === "object" ? it.text || it.label || it.name || it.title || "" : it == null ? "" : String(it);
     return txt ? /* @__PURE__ */ React.createElement("li", { key: ii }, txt) : null;
-  })))))) : /* @__PURE__ */ React.createElement("div", { ref: hostRef, className: "absolute inset-0" }), !challenge && !recall && persist && selectedNode && !failed && /* @__PURE__ */ React.createElement("div", { className: "absolute start-3 bottom-3 z-10 w-72 max-w-[85%] max-h-[80%] overflow-auto rounded-xl bg-white/95 backdrop-blur border border-fuchsia-300 shadow-xl p-3 text-slate-800", role: "group", "aria-label": t("concept_space.art_panel_aria") || "Concept art" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between mb-1.5" }, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-extrabold text-fuchsia-700 truncate pe-2" }, "\u{1F3A8} ", selectedNode.label), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => {
-    setSelectedNode(null);
-    selectedNodeRef.current = null;
-  }, "aria-label": t("common.close") || "Close", className: "text-slate-600 hover:text-slate-700 font-bold text-sm leading-none" }, "\u2715")), nodeArtType ? /* @__PURE__ */ React.createElement("div", { className: "space-y-2" }, /* @__PURE__ */ React.createElement("div", { className: "text-xs text-slate-600" }, nodeArtType === "sculpture" ? t("concept_space.art_has_sculpture") || "A sculpture floats above this concept." : t("concept_space.art_has_image") || "An image floats above this concept."), nodeArtType === "sculpture" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-1" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => handleArtManualTweak("bigger"), className: "px-2 py-1 rounded-full text-xs font-bold bg-fuchsia-50 text-fuchsia-700 border border-fuchsia-200 hover:bg-fuchsia-100" }, "\u{1F50D}+ ", t("memory_palace.refine_bigger") || "Bigger"), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => handleArtManualTweak("smaller"), className: "px-2 py-1 rounded-full text-xs font-bold bg-fuchsia-50 text-fuchsia-700 border border-fuchsia-200 hover:bg-fuchsia-100" }, "\u{1F50D}\u2212 ", t("memory_palace.refine_smaller") || "Smaller"), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => handleArtManualTweak("rotate"), className: "px-2 py-1 rounded-full text-xs font-bold bg-fuchsia-50 text-fuchsia-700 border border-fuchsia-200 hover:bg-fuchsia-100" }, "\u27F3 ", t("memory_palace.refine_rotate") || "Rotate"), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => handleArtManualTweak("recolor"), className: "px-2 py-1 rounded-full text-xs font-bold bg-fuchsia-50 text-fuchsia-700 border border-fuchsia-200 hover:bg-fuchsia-100" }, "\u{1F3A8} ", t("memory_palace.refine_recolor") || "Recolor")), _alloRuntimeAiAvailable() && /* @__PURE__ */ React.createElement("form", { onSubmit: (e) => {
+  })))))) : /* @__PURE__ */ React.createElement("div", { ref: hostRef, className: "absolute inset-0" }), !challenge && !recall && persist && selectedNode && !failed && /* @__PURE__ */ React.createElement("div", { className: "absolute start-3 bottom-3 z-10 w-72 max-w-[85%] max-h-[80%] overflow-auto rounded-xl bg-white/95 backdrop-blur border border-fuchsia-300 shadow-xl p-3 text-slate-800", role: "group", "aria-label": t("concept_space.art_panel_aria") || "Concept art" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between mb-1.5" }, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-extrabold text-fuchsia-700 truncate pe-2" }, "\u{1F3A8} ", selectedNode.label), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => selectArtNode(null), "aria-label": t("common.close") || "Close", className: "text-slate-600 hover:text-slate-700 font-bold text-sm leading-none" }, "\u2715")), nodeArtType ? /* @__PURE__ */ React.createElement("div", { className: "space-y-2" }, /* @__PURE__ */ React.createElement("div", { className: "text-xs text-slate-600" }, nodeArtType === "sculpture" ? t("concept_space.art_has_sculpture") || "A sculpture floats above this concept." : t("concept_space.art_has_image") || "An image floats above this concept."), nodeArtType === "sculpture" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-1" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => handleArtManualTweak("bigger"), className: "px-2 py-1 rounded-full text-xs font-bold bg-fuchsia-50 text-fuchsia-700 border border-fuchsia-200 hover:bg-fuchsia-100" }, "\u{1F50D}+ ", t("memory_palace.refine_bigger") || "Bigger"), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => handleArtManualTweak("smaller"), className: "px-2 py-1 rounded-full text-xs font-bold bg-fuchsia-50 text-fuchsia-700 border border-fuchsia-200 hover:bg-fuchsia-100" }, "\u{1F50D}\u2212 ", t("memory_palace.refine_smaller") || "Smaller"), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => handleArtManualTweak("rotate"), className: "px-2 py-1 rounded-full text-xs font-bold bg-fuchsia-50 text-fuchsia-700 border border-fuchsia-200 hover:bg-fuchsia-100" }, "\u27F3 ", t("memory_palace.refine_rotate") || "Rotate"), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => handleArtManualTweak("recolor"), className: "px-2 py-1 rounded-full text-xs font-bold bg-fuchsia-50 text-fuchsia-700 border border-fuchsia-200 hover:bg-fuchsia-100" }, "\u{1F3A8} ", t("memory_palace.refine_recolor") || "Recolor")), _alloRuntimeAiAvailable() && /* @__PURE__ */ React.createElement("form", { onSubmit: (e) => {
     e.preventDefault();
     handleArtRefine();
   }, className: "flex gap-1" }, /* @__PURE__ */ React.createElement("input", { value: refinePrompt, onChange: (e) => setRefinePrompt(e.target.value), disabled: refineBusy || !_alloRuntimeAiAvailable(), placeholder: t("concept_space.refine_placeholder") || "Tell the AI what to change\u2026", "aria-label": t("concept_space.refine_placeholder") || "Tell the AI what to change", className: "flex-1 min-w-0 text-xs px-2 py-1.5 rounded-lg border border-fuchsia-200 focus:ring-2 focus:ring-fuchsia-400 disabled:opacity-50" }), /* @__PURE__ */ React.createElement("button", { type: "submit", "aria-label": _alloW2T("renderers.ui.apply_art_change", "Apply art change"), disabled: !refinePrompt.trim() || refineBusy || !_alloRuntimeAiAvailable(), className: "px-2.5 py-1.5 rounded-lg text-xs font-bold bg-fuchsia-600 text-white hover:bg-fuchsia-700 disabled:opacity-50" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u2728")))), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: handleArtClear, className: "w-full px-2 py-1.5 rounded-lg text-xs font-bold bg-white text-rose-800 border border-rose-200 hover:bg-rose-50" }, "\u{1F5D1} ", t("concept_space.art_remove") || "Remove art")) : /* @__PURE__ */ React.createElement("div", { className: "space-y-2" }, directBusy ? /* @__PURE__ */ React.createElement("div", { className: "text-xs text-fuchsia-700 font-bold py-2 text-center", role: "status" }, directBusy === "evaluating" ? t("concept_space.art_checking") || "\u2026 Checking your idea" : t("concept_space.art_creating") || "\u2026 Creating") : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: doSculptFromLabel, disabled: !_alloRuntimeAiAvailable(), className: "w-full px-2 py-1.5 rounded-lg text-xs font-bold bg-fuchsia-600 text-white hover:bg-fuchsia-700 disabled:opacity-50" }, "\u{1F9CA} ", t("concept_space.art_sculpt_auto") || "Sculpt from this concept"), /* @__PURE__ */ React.createElement("div", { className: "text-xs text-slate-600 text-center" }, t("concept_space.art_or_direct") || "or describe your own:"), /* @__PURE__ */ React.createElement("div", { className: "flex gap-1" }, /* @__PURE__ */ React.createElement("button", { type: "button", "aria-pressed": artType === "sculpture", onClick: () => setArtType("sculpture"), className: `flex-1 px-2 py-1 rounded-full text-xs font-bold border ${artType === "sculpture" ? "bg-fuchsia-600 text-white border-fuchsia-600" : "bg-white text-fuchsia-700 border-fuchsia-300"}` }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F9CA}"), " ", t("memory_palace.direct_sculpture") || "Sculpture"), /* @__PURE__ */ React.createElement("button", { type: "button", "aria-pressed": artType === "image", onClick: () => setArtType("image"), disabled: !canImagen, title: !canImagen ? t("concept_space.art_no_imagen") || "Image generation is unavailable here \u2014 try a sculpture." : void 0, className: `flex-1 px-2 py-1 rounded-full text-xs font-bold border disabled:opacity-40 ${artType === "image" ? "bg-fuchsia-600 text-white border-fuchsia-600" : "bg-white text-fuchsia-700 border-fuchsia-300"}` }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F5BC}"), " ", t("memory_palace.direct_image") || "Image")), directEval && directEval.verdict === "reject" && /* @__PURE__ */ React.createElement("div", { className: "text-xs bg-amber-50 border border-amber-200 rounded-lg p-1.5 text-amber-900" }, /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, t("memory_palace.direct_rejected") || "Let\u2019s adjust:"), " ", directEval.reason), directEval && directEval.verdict === "enhance" && /* @__PURE__ */ React.createElement("div", { className: "text-xs bg-fuchsia-50 border border-fuchsia-200 rounded-lg p-1.5" }, directEval.reason && /* @__PURE__ */ React.createElement("div", { className: "mb-1 text-fuchsia-900" }, directEval.reason), directEval.enhancedPrompt && /* @__PURE__ */ React.createElement("div", { className: "italic text-fuchsia-800 mb-1" }, "\u201C", directEval.enhancedPrompt, "\u201D"), /* @__PURE__ */ React.createElement("div", { className: "flex gap-1" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => handleArtGenerate(directEval.enhancedPrompt || directPrompt), className: "flex-1 px-2 py-1 rounded-full text-xs font-bold bg-fuchsia-600 text-white hover:bg-fuchsia-700" }, "\u2728 ", t("memory_palace.direct_use_enhanced") || "Use the improved version"), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => handleArtGenerate(directPrompt), className: "px-2 py-1 rounded-full text-xs font-bold bg-white text-fuchsia-700 border border-fuchsia-300 hover:bg-fuchsia-50" }, t("memory_palace.direct_use_mine") || "Use mine"))), (!directEval || directEval.verdict === "reject") && /* @__PURE__ */ React.createElement("form", { onSubmit: (e) => {
@@ -7802,6 +7911,27 @@ const renderOutlineContent = (deps) => {
   const type = data.structureType;
   const remote = deps.liveOrganizer;
   const live = !deps.isTeacherMode && remote?.activityId && String(remote.resourceId || "") === String(resource.id || "");
+  if (!deps.isTeacherMode && deps.activeSessionCode) {
+    deps = { ...deps };
+    const games = {
+      venn: "Venn",
+      tchart: "TChart",
+      cesort: "CESort",
+      pipeline: "Pipeline",
+      conceptmap: "ConceptMapSort",
+      outline: "OutlineSort",
+      fishbone: "FishboneSort",
+      problemsolution: "ProblemSolutionSort",
+      frayer: "FrayerSort",
+      seethinkwonder: "SeeThinkWonderSort",
+      storymap: "StoryMapSort"
+    };
+    for (const [key, name] of Object.entries(games)) {
+      deps["is" + name + "Playing"] = false;
+      if (!live || remote.type !== key) deps["isInteractive" + name] = false;
+    }
+    if (!live || remote.type !== "reflection") deps.isInteractiveReflection = false;
+  }
   const reflectionOpen = deps.isInteractiveReflection || deps.isReflectionPlaying && (!live || remote.type === "reflection");
   const activityFlags = {
     venn: deps.isVennPlaying || deps.isInteractiveVenn && !deps.isTeacherMode,

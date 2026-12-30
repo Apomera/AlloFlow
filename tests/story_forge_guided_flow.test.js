@@ -277,8 +277,11 @@ describe('StoryForge guided information architecture', () => {
     expect(source).toContain("ta('a11y.storyforge_ui_practice_or_record_my_voice')");
     expect(source).toContain('data-sf-microphone-error');
     expect(source).toContain('Retry microphone');
-    expect(source).toContain('const result = await recorder.startRecording();');
-    expect(source).toContain('if (result?.ok) {\n      setRecordingParagraphId(paragraphId);');
+    // The paragraph must own the permission prompt so Stop can cancel it, too.
+    const start = source.slice(source.indexOf('const startRecordingParagraph ='), source.indexOf('const stopRecordingParagraph ='));
+    expect(start).toMatch(/setRecordingParagraphId\(paragraphId\);[\s\S]*await recorder\.startRecording\(\)/);
+    expect(start).toContain('run !== recordingRunRef.current || result?.ok || result?.cancelled');
+    expect(start).toMatch(/setRecordingParagraphId\(null\);\s*setRecordingError\(/);
     expect(source).toContain('px-3 py-4 sm:p-6');
   });
 });

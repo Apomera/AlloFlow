@@ -10,7 +10,7 @@ const root = resolve(import.meta.dirname, '..');
 const readText = (rel) => readFileSync(resolve(root, rel), 'utf8').replace(/\r\n?/g, '\n');
 const sha256 = (bytes, enc = 'hex') => createHash('sha256').update(bytes).digest(enc);
 
-const paeHtml = readFileSync(resolve(root, 'pae-study.html'), 'utf8');
+const paeHtml = readFileSync(resolve(root, 'pae-library.html'), 'utf8');
 const paeData = JSON.parse(paeHtml.match(/<script id="pae-bank" type="application\/json">(.*?)<\/script>/)[1]);
 const allopediaHtml = readText('allopedia-k3.html');
 const allopediaScript = readText('allopedia_k3_articles.js');
@@ -18,7 +18,7 @@ const allopediaCss = readText('allopedia/reader.css');
 
 const sessions = [];
 
-function openPae(url = 'http://localhost/pae-study.html', { scores, beforeParse } = {}) {
+function openPae(url = 'http://localhost/pae-library.html', { scores, beforeParse } = {}) {
   let html = paeHtml;
   if (scores) {
     html = html.replace('id="pae-start" type="application/json">{}', () =>
@@ -83,51 +83,65 @@ afterEach(() => {
 
 describe('Wave I — Multilingual ?lang= Handoff for PAE Learning Lab & AlloPedia K–3', () => {
   describe('PAE Learning Lab (?lang= and #lang= receiver across all 12 UI_I18N languages)', () => {
-    it('boots in every supported UI_I18N language via ?lang= with accurate lang, dir, #ui-lang value, and translated strings', () => {
-      const langs = paeData.i18n.order;
-      expect(langs).toHaveLength(12);
-
-      for (const code of langs) {
-        const expectedDir = paeData.i18n.languages[code].dir === 'rtl' ? 'rtl' : 'ltr';
-        const expectedTitle = paeData.i18n.languages[code].strings.pageTitle;
-        const { win, $ } = openPae(`http://localhost/pae-study.html?lang=${code}`);
-
-        expect(win.document.documentElement.lang, code).toBe(code);
-        expect(win.document.documentElement.dir, code).toBe(expectedDir);
-        expect($('ui-lang').value, code).toBe(code);
-        expect($('title').textContent, code).toBe(expectedTitle);
-      }
+    it.each(paeData.i18n.order)('boots the full library in %s and keeps the language on the guided return link', async code => {
+      expect(paeData.i18n.order).toHaveLength(12);
+      const expectedDir = paeData.i18n.languages[code].dir === 'rtl' ? 'rtl' : 'ltr';
+      const expectedTitle = paeData.i18n.languages[code].strings.pageTitle;
+      const { win, $ } = openPae(`http://localhost/pae-library.html?lang=${code}`);
+      expect(win.document.documentElement.lang).toBe(code);
+      expect(win.document.documentElement.dir).toBe(expectedDir);
+      expect($('ui-lang').value).toBe(code);
+      expect($('title').textContent).toBe(expectedTitle);
+      expect($('pae-return-guided').href).toBe('http://localhost/pae-study.html?lang=' + code);
+      // Yield between full bank renders so jsdom can release closed documents.
+      await new Promise(resolve => setTimeout(resolve, 0));
     });
 
-    it('normalizes uppercase and BCP-47 region tags (?lang=AR, ?lang=pt-BR) and defaults safely to en on absent/unknown/proto inputs', () => {
-      const arUpper = openPae('http://localhost/pae-study.html?lang=AR');
+    it('retains only the chosen language and dedicated loaner setting on return to the guide', () => {
+      const {win, $} = openPae('http://localhost/app/pae-library.html?lang=fa&shared=1&extra=discard#coach');
+      const target = 'http://localhost/app/pae-study.html?lang=';
+      expect($('pae-return-guided').href).toBe(target + 'fa&shared=1');
+      $('ui-lang').value = 'ar';
+      $('ui-lang').dispatchEvent(new win.Event('change', {bubbles:true}));
+      expect($('pae-return-guided').href).toBe(target + 'ar&shared=1');
+      const normal = openPae('http://localhost/app/pae-library.html?lang=pt&shared=0');
+      expect(normal.$('pae-return-guided').href).toBe(target + 'pt');
+    });
+
+    it('normalizes uppercase and BCP-47 region tags (?lang=AR, ?lang=pt-BR) and defaults safely to en on absent/unknown/proto inputs', async () => {
+      const arUpper = openPae('http://localhost/pae-library.html?lang=AR');
       expect(arUpper.win.document.documentElement.lang).toBe('ar');
       expect(arUpper.win.document.documentElement.dir).toBe('rtl');
       expect(arUpper.$('ui-lang').value).toBe('ar');
+      arUpper.win.close();
 
-      const ptBr = openPae('http://localhost/pae-study.html?lang=pt-BR');
+      const ptBr = openPae('http://localhost/pae-library.html?lang=pt-BR');
       expect(ptBr.win.document.documentElement.lang).toBe('pt');
       expect(ptBr.win.document.documentElement.dir).toBe('ltr');
       expect(ptBr.$('ui-lang').value).toBe('pt');
+      ptBr.win.close();
 
       for (const url of [
-        'http://localhost/pae-study.html',
-        'http://localhost/pae-study.html?lang=',
-        'http://localhost/pae-study.html?lang=zz',
-        'http://localhost/pae-study.html?lang=km',
-        'http://localhost/pae-study.html?lang=__proto__',
-        'http://localhost/pae-study.html?lang=constructor',
+        'http://localhost/pae-library.html',
+        'http://localhost/pae-library.html?lang=',
+        'http://localhost/pae-library.html?lang=zz',
+        'http://localhost/pae-library.html?lang=km',
+        'http://localhost/pae-library.html?lang=__proto__',
+        'http://localhost/pae-library.html?lang=constructor',
       ]) {
         const { win, $ } = openPae(url);
         expect(win.document.documentElement.lang, url).toBe('en');
         expect(win.document.documentElement.dir, url).toBe('ltr');
         expect($('ui-lang').value, url).toBe('en');
+        if (url.endsWith('?lang=km')) expect($('pae-return-guided').href).toBe('http://localhost/pae-study.html?lang=km');
+        win.close();
+        await new Promise(resolve => setTimeout(resolve, 0));
       }
     });
 
     it('works seamlessly alongside #coach and #playlist= (both ?lang= query and hash fallback)', () => {
       // ?lang=ar#coach -> Arabic RTL Coach Mode
-      const arCoach = openPae('http://localhost/pae-study.html?lang=ar#coach');
+      const arCoach = openPae('http://localhost/pae-library.html?lang=ar#coach');
       expect(arCoach.win.document.documentElement.lang).toBe('ar');
       expect(arCoach.win.document.documentElement.dir).toBe('rtl');
       expect(arCoach.$('ui-lang').value).toBe('ar');
@@ -137,7 +151,7 @@ describe('Wave I — Multilingual ?lang= Handoff for PAE Learning Lab & AlloPedi
       expect(arCoach.$('status').textContent).toBe(paeData.i18n.languages.ar.strings.coachBannerTitle);
 
       // ?lang=es#playlist=PAE-ESOL1 -> Spanish LTR + assigned playlist banner
-      const esPlaylist = openPae('http://localhost/pae-study.html?lang=es#playlist=PAE-ESOL1');
+      const esPlaylist = openPae('http://localhost/pae-library.html?lang=es#playlist=PAE-ESOL1');
       expect(esPlaylist.win.document.documentElement.lang).toBe('es');
       expect(esPlaylist.win.document.documentElement.dir).toBe('ltr');
       expect(esPlaylist.$('ui-lang').value).toBe('es');
@@ -145,13 +159,13 @@ describe('Wave I — Multilingual ?lang= Handoff for PAE Learning Lab & AlloPedi
       expect(esPlaylist.$('assigned-playlist-code').textContent).toBe('PAE-ESOL1');
 
       // Hash fallback: #coach&lang=ar
-      const hashCoach = openPae('http://localhost/pae-study.html#coach&lang=ar');
+      const hashCoach = openPae('http://localhost/pae-library.html#coach&lang=ar');
       expect(hashCoach.win.document.documentElement.lang).toBe('ar');
       expect(hashCoach.win.document.documentElement.dir).toBe('rtl');
       expect(hashCoach.win.document.documentElement.dataset.paeMode).toBe('coach');
 
       // Hash fallback: #playlist=PAE-USCIS4&lang=fr
-      const hashPlaylist = openPae('http://localhost/pae-study.html#playlist=PAE-USCIS4&lang=fr');
+      const hashPlaylist = openPae('http://localhost/pae-library.html#playlist=PAE-USCIS4&lang=fr');
       expect(hashPlaylist.win.document.documentElement.lang).toBe('fr');
       expect(hashPlaylist.win.document.documentElement.dir).toBe('ltr');
       expect(hashPlaylist.$('assigned-playlist-banner').hidden).toBe(false);
@@ -159,7 +173,7 @@ describe('Wave I — Multilingual ?lang= Handoff for PAE Learning Lab & AlloPedi
     });
 
     it('updates language live on hashchange without clobbering manual #ui-lang selection on unrelated anchor hashes', () => {
-      const { win, $ } = openPae('http://localhost/pae-study.html?lang=es');
+      const { win, $ } = openPae('http://localhost/pae-library.html?lang=es');
       expect(win.document.documentElement.lang).toBe('es');
 
       // Live hashchange to Arabic RTL Coach Mode
@@ -304,14 +318,14 @@ describe('Wave I — Multilingual ?lang= Handoff for PAE Learning Lab & AlloPedi
       expect(alloStaticMarkup).not.toMatch(/\sstyle\s*=/i);
       expect(allopediaScript).not.toMatch(/localStorage|sessionStorage|indexedDB|document\.cookie|\bfetch\s*\(|XMLHttpRequest|WebSocket|sendBeacon/i);
 
-      // TEST_PREP_PAE_BUNDLE.sha256 pin matches rebuilt pae-study.html
+      // TEST_PREP_PAE_BUNDLE.librarySha256 pin matches rebuilt pae-library.html
       const expectedPaeSha = sha256(paeHtml);
       const hubMod = readFileSync(resolve(root, 'test_prep_hub_module.js'), 'utf8');
-      expect(hubMod).toContain(`"sha256":"${expectedPaeSha}"`);
+      expect(hubMod).toContain(`"librarySha256":"${expectedPaeSha}"`);
 
       // 3-way mirror parity for all 4 deliverables
       const mirrorDirs = ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'];
-      for (const file of ['pae-study.html', 'test_prep_hub_module.js', 'allopedia-k3.html', 'allopedia_k3_articles.js']) {
+      for (const file of ['pae-study.html', 'pae-library.html', 'test_prep_hub_module.js', 'allopedia-k3.html', 'allopedia_k3_articles.js']) {
         const rootBytes = readFileSync(resolve(root, file));
         for (const dir of mirrorDirs) {
           const dest = resolve(root, dir, file);

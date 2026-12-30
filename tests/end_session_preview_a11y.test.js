@@ -117,7 +117,7 @@ const basePreview = (rich = false, busy = false) => {
   };
 };
 
-async function renderDialog({ rich = false, busy = false } = {}) {
+async function renderDialog({ rich = false, busy = false, initialNote = '' } = {}) {
   opener = document.createElement('button');
   opener.textContent = 'Open end-session review';
   document.body.appendChild(opener);
@@ -130,7 +130,7 @@ async function renderDialog({ rich = false, busy = false } = {}) {
   function Fixture() {
     const [open, setOpen] = React.useState(true);
     const [preview, setPreview] = React.useState(() => basePreview(rich, busy));
-    const [note, setNote] = React.useState('');
+    const [note, setNote] = React.useState(initialNote);
     const dialogRef = React.useRef(null);
     useHostFocusTrap(dialogRef, open, () => {
       if (preview.busy || preview.followUpBusy) return;
@@ -230,5 +230,68 @@ describe('End Session Preview accessibility', () => {
     expect(source.match(/<summary tabIndex=\{0\}/g)).toHaveLength(2);
     expect(source).toContain('bg-amber-700 text-white');
     expect(contrast('b45309', 'ffffff')).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+describe('End Session note starters', () => {
+  const starter = 'Plan small-group follow-up for: ';
+  const controls = async initialNote => {
+    const { dialog } = await renderDialog({ initialNote });
+    return {
+      note: dialog.querySelector('#end-session-note'),
+      chip: dialog.querySelector('[data-end-session-note-chip="small-group"]'),
+      warning: () => dialog.querySelector('[data-note-starter-limit]'),
+    };
+  };
+
+  it('respects Home and restores the caret before the old text after a controlled update', async () => {
+    const { note, chip } = await controls('Azure Fox');
+    note.focus();
+    note.setSelectionRange(0, 0);
+    await act(async () => { chip.click(); });
+    expect(note.value).toBe(starter + 'Azure Fox');
+    expect(document.activeElement).toBe(note);
+    expect([note.selectionStart, note.selectionEnd]).toEqual([starter.length, starter.length]);
+  });
+
+  it('appends on a new line when the teacher has not chosen a position', async () => {
+    const { note, chip } = await controls('Azure Fox');
+    await act(async () => { chip.focus(); chip.click(); });
+    expect(note.value).toBe('Azure Fox\n' + starter);
+    expect(note.selectionStart).toBe(note.value.length);
+  });
+
+  it('keeps all 500 characters when a starter cannot fit, then replaces just the selection on retry', async () => {
+    const ending = 'Keep this observation.';
+    const initial = 'A '.repeat(250).slice(0, 500 - ending.length) + ending;
+    const { note, chip, warning } = await controls(initial);
+    note.focus();
+    note.setSelectionRange(2, 3);
+    await act(async () => { chip.focus(); chip.click(); });
+    expect(note.value).toBe(initial);
+    expect(warning()?.getAttribute('role')).toBe('status');
+    expect(warning().textContent).toContain('select more text');
+    note.focus();
+    note.setSelectionRange(2, 2 + starter.length);
+    await act(async () => { chip.focus(); chip.click(); });
+    expect(note.value).toBe('A ' + starter + initial.slice(2 + starter.length));
+    expect(note.value).toHaveLength(500);
+    expect(note.selectionStart).toBe(2 + starter.length);
+    expect(warning()).toBeNull();
+  });
+
+  it('never appends part of a starter and clears the warning when the teacher edits', async () => {
+    const initial = 'x'.repeat(500 - starter.length);
+    const { note, chip, warning } = await controls(initial);
+    await act(async () => { chip.click(); });
+    expect(note.value).toBe(initial);
+    expect(warning()).not.toBeNull();
+    const setValue = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set;
+    await act(async () => {
+      setValue.call(note, 'Review');
+      note.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    expect(warning()).toBeNull();
+    expect(note.value).toBe('Review');
   });
 });

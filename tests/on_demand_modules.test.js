@@ -19,8 +19,8 @@ function section(from, to) {
 function makeHost({ search = '', stored = null, studentEntry = false } = {}) {
   const loaded = [];
   const listeners = [];
-  const window = { AlloModules: {}, __alloModuleLoadDiagnostics: null, addEventListener: (type, fn) => listeners.push([type, fn]) };
   const location = { search };
+  const window = { location, AlloModules: {}, __alloModuleLoadDiagnostics: null, addEventListener: (type, fn) => listeners.push([type, fn]) };
   const localStorage = { getItem: () => stored };
   const code = section('    const __alloDeferredModuleNames = Object.create(null);', '    const __alloLoadModuleNow = (name, url) => {')
     + section('    const loadModule = (name, url) => {', '    window.__alloRetryModule = function(name) {')
@@ -197,6 +197,103 @@ describe('CDNModuleGate asks the host for its module', () => {
     React, Gate, key => key === 'dashboard.teacher_dashboard' ? 'Teacher Dashboard' : undefined
   );
 
+  it('restores a Blueprint before the editor arrives and retries the same saved plan after a failed load', () => {
+    vi.useFakeTimers();
+    const js = transformSync(
+      section('const InteractiveBlueprintCard = React.memo', 'const HarmonyMeter = '),
+      { configFile: false, babelrc: false, presets: [require.resolve(resolve('desktop/web-app/node_modules/@babel/preset-react'))] }
+    ).code;
+    const Editor = Function('React', 'CDNModuleGate', 't', js + '\nreturn InteractiveBlueprintCard;')(React, Gate, () => undefined);
+    const plan = { title: 'Light and plants', resourcePlan: [{ tool: 'glossary' }] };
+    const queue = makeHost();
+    queue.loadModule('PersonaUIModule', 'persona_ui_module.js');
+    queue.endBoot();
+    const onConfirm = vi.fn();
+    const promote = vi.fn(queue.window.__alloPromoteModuleForKey);
+    window.__alloPromoteModuleForKey = promote;
+    window.__alloModuleOwnerForKey = queue.window.__alloModuleOwnerForKey;
+    window.__alloModuleRegistry = { PersonaUIModule: { status: 'pending' } };
+    try {
+      expect(queue.loaded).toEqual([]);
+      const host = render(React.createElement(Editor, { config: plan, onConfirm }));
+      expect(queue.loaded).toEqual([['PersonaUIModule', 'persona_ui_module.js']]);
+      expect(host.querySelector('[role="dialog"]')).toBeNull();
+      expect(host.querySelector('[role="status"]').textContent).toMatch(/blueprint/i);
+      act(() => { window.__alloModuleRegistry.PersonaUIModule.status = 'failed'; vi.advanceTimersByTime(300); });
+      const before = promote.mock.calls.length;
+      act(() => vi.advanceTimersByTime(1000));
+      expect(promote).toHaveBeenCalledTimes(before);
+      act(() => [...host.querySelectorAll('button')].find(b => /retry/i.test(b.textContent)).click());
+      expect(promote).toHaveBeenCalledTimes(before + 1);
+      expect(promote).toHaveBeenLastCalledWith('InteractiveBlueprintCard');
+      act(() => {
+        window.AlloModules.InteractiveBlueprintCard = props =>
+          React.createElement('button', { onClick: () => props.onConfirm(props.config) }, props.config.title);
+        window.__alloModuleRegistry.PersonaUIModule.status = 'loaded';
+        vi.advanceTimersByTime(1000);
+      });
+      expect(host.textContent).toBe(plan.title);
+      expect(onConfirm).not.toHaveBeenCalled();
+      act(() => host.querySelector('button').click());
+      expect(onConfirm.mock.calls[0][0]).toBe(plan);
+    } finally {
+      delete window.__alloModuleOwnerForKey;
+      delete window.__alloModuleRegistry;
+    }
+  });
+
+  const gamesJs = transformSync(
+    section('function renderGatedView(', 'const CDNModuleGate =') +
+    section('const _alloGameView = ', 'const SkeletonLoader = '),
+    { configFile: false, babelrc: false, presets: [require.resolve(resolve('desktop/web-app/node_modules/@babel/preset-react'))] }
+  ).code;
+  const Matching = Function('React', 'CDNModuleGate', 't', gamesJs + '\nreturn MatchingGame;')(
+    React, Gate, (_, fallback) => typeof fallback === 'string' ? fallback : undefined
+  );
+  it('promotes every game through the shared bundle when opened early', () => {
+    const keys = [...source.matchAll(/ = _alloGameView\('(\w+)'/g)].map(m => m[1]);
+    expect(keys).toEqual(expect.arrayContaining(['MemoryGame', 'MatchingGame', 'CrosswordGame', 'WordScrambleGame',
+      'BingoGame', 'StudentBingoGame', 'DefinitionDetectiveGame', 'FillTheGapGame', 'ConceptSortGame', 'TimelineGame']));
+    const host = makeHost();
+    host.loadModule('GamesBundle', 'games.js');
+    host.endBoot();
+    expect(host.loaded).toEqual([]);
+    for (const key of keys) {
+      expect(host.window.__alloModuleOwnerForKey(key), key).toBe('GamesBundle');
+      host.window.__alloPromoteModuleForKey(key);
+    }
+    expect(host.loaded).toEqual([['GamesBundle', 'games.js']]);
+    expect(source).not.toContain('MatchingGame: window.AlloModules');
+  });
+  it('keeps the selected Matching board through a slow start, failure and retry', () => {
+    vi.useFakeTimers();
+    const onClose = vi.fn(), onGameComplete = vi.fn(), data = [{ term: 'carbon' }];
+    const promote = vi.fn(() => true);
+    window.__alloModuleOwnerForKey = makeHost().window.__alloModuleOwnerForKey;
+    window.__alloModuleRegistry = { GamesBundle: { status: 'pending' } };
+    window.__alloPromoteModuleForKey = promote;
+    try {
+      const host = render(React.createElement(Matching, { data, roundSize: 4, onClose, onGameComplete }));
+      expect(host.querySelector('[role="dialog"]').textContent).toContain('Matching');
+      expect(promote).toHaveBeenCalledWith('MatchingGame');
+      act(() => { window.__alloModuleRegistry.GamesBundle.status = 'failed'; vi.advanceTimersByTime(250); });
+      const retry = [...host.querySelectorAll('button')].find(b => /retry/i.test(b.textContent));
+      const calls = promote.mock.calls.length;
+      act(() => retry.click());
+      expect(promote).toHaveBeenCalledTimes(calls + 1);
+      const play = vi.fn(() => React.createElement('button', null, 'First pair'));
+      window.AlloModules.MatchingGame = play;
+      act(() => { window.dispatchEvent(new CustomEvent('alloflow:module-registry-changed')); vi.advanceTimersByTime(250); });
+      expect(host.textContent).toBe('First pair');
+      expect(play.mock.calls[0][0]).toMatchObject({ data, roundSize: 4, onClose, onGameComplete });
+      expect(onClose).not.toHaveBeenCalled();
+      expect(onGameComplete).not.toHaveBeenCalled();
+    } finally {
+      delete window.__alloModuleOwnerForKey;
+      delete window.__alloModuleRegistry;
+    }
+  });
+
   it('opens the queued Dashboard on demand and updates an early import when the scorer registers', () => {
     vi.useFakeTimers();
     const queue = makeHost();
@@ -345,6 +442,38 @@ describe('CDNModuleGate asks the host for its module', () => {
     act(() => host.querySelector('button').click());
     expect(promote.mock.calls.length).toBe(calls + 1);
     delete window.__alloModuleOwnerForKey; delete window.__alloModuleRegistry;
+  });
+  it('keeps the keyboard inside a dismissible loading overlay through a failed request', () => {
+    vi.useFakeTimers();
+    const trigger = document.createElement('button');
+    document.body.appendChild(trigger);
+    trigger.focus();
+    window.__alloModuleRegistry = { TestPrepHub: { status: 'pending' } };
+    const onClose = vi.fn();
+    function Host() {
+      const [open, setOpen] = React.useState(true);
+      return React.createElement(Gate, { moduleKey: 'TestPrepHub', displayName: 'Test Prep Hub',
+        isOpen: open, onClose: () => { onClose(); setOpen(false); } });
+    }
+    const key = (key, shiftKey = false) => act(() => {
+      document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key, shiftKey, bubbles: true, cancelable: true }));
+    });
+    try {
+      const host = render(React.createElement(Host));
+      const dialog = host.querySelector('[role=dialog][aria-modal=true]');
+      expect(dialog).not.toBeNull();
+      expect(document.activeElement).toBe(dialog);
+      act(() => { window.__alloModuleRegistry.TestPrepHub.status = 'failed'; vi.advanceTimersByTime(200); });
+      const [retry, close] = dialog.querySelectorAll('button');
+      expect(retry.textContent).toMatch(/retry/i);
+      key('Tab');
+      expect(document.activeElement).toBe(retry);
+      key('Tab', true);
+      expect(document.activeElement).toBe(close);
+      key('Escape');
+      expect(onClose).toHaveBeenCalledOnce();
+      expect(document.activeElement).toBe(trigger);
+    } finally { delete window.__alloModuleRegistry; }
   });
   it('a gate with its own loader does not use the host promote', () => {
     const promote = vi.fn();

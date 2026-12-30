@@ -42,7 +42,7 @@ describe('Wave 14: Visual/Media, Study Notes, Memory Aid, Math, DBQ & Cloze hard
     expect(src).toContain('window.sanitizeHtml');
   });
 
-  it('visual_panel_source: protects challenge answer key, blocks SVG upload, and preserves exact 53-button WCAG contract', () => {
+  it('visual_panel_source: protects challenge answer key, blocks SVG upload, and gives every button an explicit type', () => {
     const src = readFileSync(resolve(process.cwd(), 'visual_panel_source.jsx'), 'utf8');
     expect(src).toContain('answerKeyRevealed');
     expect(src).toContain('confirmClearDrawings');
@@ -51,8 +51,8 @@ describe('Wave 14: Visual/Media, Study Notes, Memory Aid, Math, DBQ & Cloze hard
     expect(src).toContain('role="radiogroup"');
     const buttonCount = (src.match(/<button\b/g) || []).length;
     const typeButtonCount = (src.match(/<button\b[^>]*type="button"/g) || []).length;
-    expect(buttonCount).toBe(53);
-    expect(typeButtonCount).toBe(53);
+    expect(buttonCount).toBe(69);
+    expect(typeButtonCount).toBe(buttonCount);
   });
 
   it('note_taking_templates_module: handles invalid timestamps safely and resets Guided Notes reveal on resource switch', async () => {
@@ -87,7 +87,7 @@ describe('Wave 14: Visual/Media, Study Notes, Memory Aid, Math, DBQ & Cloze hard
     const blankInput = host.querySelector('input[aria-label="Blank 1"]');
     expect(blankInput).not.toBeNull();
     expect(blankInput.readOnly).toBe(true);
-    expect(blankInput.style.maxWidth).toBe('100%');
+    expect(blankInput.style.maxWidth).toBe('calc(100% - 0.5rem)');
 
     const revealBtn = [...host.querySelectorAll('button')].find(b => /check answers/i.test(b.textContent));
     expect(revealBtn).toBeTruthy();

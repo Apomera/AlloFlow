@@ -8210,6 +8210,32 @@ const hasOwn = Object.prototype.hasOwnProperty;
       if (hostRef.current) hostRef.current.featureSessionQaQuestion(questionId);
     };
 
+    // The session keeps this panel mounted when it is hidden. Handle keys
+    // inside the open dialog so no conditional hooks or global listeners
+    // outlive the activity. Use the same disabled and moderation checks as
+    // the corresponding teacher controls.
+    const handlePresenterShortcut = function (event) {
+      if (!event.altKey || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.repeat) return;
+      if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return;
+      if (event.currentTarget.getAttribute('aria-hidden') === 'true') return;
+      const target = event.target;
+      if (target?.isContentEditable || target?.closest?.('input, textarea, select, [contenteditable="true"], [role="textbox"]')) return;
+      const key = String(event.key || '').toUpperCase();
+      if (key !== 'P' && key !== 'L' && key !== 'R') return;
+      const control = event.currentTarget.querySelector('[aria-keyshortcuts="Alt+' + key + '"]');
+      if (!control || control.disabled) return;
+      event.preventDefault();
+      control.click();
+      if (typeof window.alloAnnounce === 'function') {
+        const message = key === 'P'
+          ? (control.checked ? tr('Project anonymous view on') : tr('Project anonymous view off'))
+          : key === 'L'
+            ? (activePoll.submissionsLocked ? tr('Poll submissions resumed') : tr('Poll submissions paused for review'))
+            : tr('Anonymous results shared');
+        window.alloAnnounce(message, 'polite');
+      }
+    };
+
     const renderStudentActivityDetail = function () {
       if (selectedStudentActivityUid === null) return null;
       const detail = selectedStudentActivityDetail;
@@ -8349,9 +8375,11 @@ const hasOwn = Object.prototype.hasOwnProperty;
       },
         ce('div', {
           ref: hostDialogRef,
+          onKeyDown: handlePresenterShortcut,
           tabIndex: -1,
           role: 'dialog',
           'data-live-command-center': '',
+          'data-live-polling-shortcuts': 'Alt+P Alt+L Alt+R',
           'aria-modal': 'true',
           'aria-labelledby': 'live-polling-host-title',
           'aria-describedby': 'live-polling-host-description',
@@ -8385,6 +8413,7 @@ const hasOwn = Object.prototype.hasOwnProperty;
               checked: projectorSafe,
               onChange: function (event) { setProjectorSafe(!!event.target.checked); },
               'aria-label': tr('Project anonymous view'),
+              'aria-keyshortcuts': 'Alt+P',
               style: { width: 16, height: 16, cursor: 'pointer' }
             }),
             tr('Project anonymous view')
@@ -8968,8 +8997,8 @@ const hasOwn = Object.prototype.hasOwnProperty;
               ce('div', { style: { fontWeight: 600, marginTop: 2 } }, activePoll.prompt)
             ),
             ce('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap', justifyContent: 'flex-end' } },
-              ce('button', { type: 'button', 'aria-pressed': !!activePoll.submissionsLocked, onClick: function () { setPollCollectionLocked(!activePoll.submissionsLocked); }, style: { minHeight: 44, padding: '0.35rem 0.7rem', borderRadius: 6, border: '1px solid #b45309', background: activePoll.submissionsLocked ? '#fffbeb' : 'white', color: '#92400e', cursor: 'pointer', fontWeight: 800, fontSize: '0.8rem' } }, activePoll.submissionsLocked ? tr('Resume collecting') : tr('Pause and review')),
-              !activeFeedbackConfig.enabled ? ce('button', { type: 'button', onClick: shareResults, disabled: !canShareActiveResults, style: { minHeight: 44, padding: '0.35rem 0.7rem', borderRadius: 6, border: '1px solid ' + (!canShareActiveResults ? '#cbd5e1' : '#2563eb'), background: 'white', color: !canShareActiveResults ? '#475569' : '#1d4ed8', cursor: !canShareActiveResults ? 'default' : 'pointer', fontWeight: 700, fontSize: '0.8rem' } }, activePoll.type === 'wordcloud' ? (lastSharedResultsAt ? tr('Reveal updated word cloud') : tr('Reveal approved word cloud')) : (lastSharedResultsAt ? tr('Share updated results') : tr('Share anonymous results'))) : null,
+              ce('button', { type: 'button', 'aria-pressed': !!activePoll.submissionsLocked, 'aria-keyshortcuts': 'Alt+L', onClick: function () { setPollCollectionLocked(!activePoll.submissionsLocked); }, style: { minHeight: 44, padding: '0.35rem 0.7rem', borderRadius: 6, border: '1px solid #b45309', background: activePoll.submissionsLocked ? '#fffbeb' : 'white', color: '#92400e', cursor: 'pointer', fontWeight: 800, fontSize: '0.8rem' } }, activePoll.submissionsLocked ? tr('Resume collecting') : tr('Pause and review')),
+              !activeFeedbackConfig.enabled ? ce('button', { type: 'button', onClick: shareResults, disabled: !canShareActiveResults, 'aria-keyshortcuts': 'Alt+R', style: { minHeight: 44, padding: '0.35rem 0.7rem', borderRadius: 6, border: '1px solid ' + (!canShareActiveResults ? '#cbd5e1' : '#2563eb'), background: 'white', color: !canShareActiveResults ? '#475569' : '#1d4ed8', cursor: !canShareActiveResults ? 'default' : 'pointer', fontWeight: 700, fontSize: '0.8rem' } }, activePoll.type === 'wordcloud' ? (lastSharedResultsAt ? tr('Reveal updated word cloud') : tr('Reveal approved word cloud')) : (lastSharedResultsAt ? tr('Share updated results') : tr('Share anonymous results'))) : null,
               ce('button', { type: 'button', onClick: requestClosePoll, style: { minHeight: 44, padding: '0.35rem 0.7rem', borderRadius: 6, border: '1px solid #b91c1c', background: 'white', color: '#b91c1c', cursor: 'pointer', fontWeight: 700, fontSize: '0.8rem' } }, tr('End poll'))
             )
           ),

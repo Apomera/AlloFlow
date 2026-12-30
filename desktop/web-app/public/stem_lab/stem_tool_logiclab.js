@@ -2250,6 +2250,276 @@ window.StemLab = window.StemLab || {
     }, p.label);
   }
 
+  // Pair rows differing in exactly one input. Count each pair once, independent
+  // of which direction the learner flips the switch.
+  function LogicOneSwitch(p) {
+    var R = p.React, h = R.createElement, t = p.t, rows = p.table.rows, vars = p.table.vars;
+    var watched = R.useState(0), vote = R.useState(null);
+    var review = R.useState(false), filtered = R.useState(false);
+    var letter = vars[watched[0]], bit = 1 << (vars.length - 1 - watched[0]);
+    var low = p.index & ~bit, high = low | bit;
+    var changes = rows[low].result !== rows[high].result;
+    // Changing the fixed inputs on the switchboard can leave the filtered set.
+    // Clear the filter before paint so a quick return to a changing pair
+    // cannot briefly hide the other rows or pull focus out of the map.
+    (R.useLayoutEffect || R.useEffect)(function() {
+      if (!changes) filtered[1](false);
+    }, [changes]);
+    var answered = vote[0] && vote[0].pair === low;
+    var question = t('stem.logiclab.probe_ask', 'If only {letter} flips, will the result change?').replace('{letter}', letter);
+    var pairCount = rows.length / 2, affected = 0, other = -1, contrast = -1;
+    for (var offset = 1; offset <= rows.length; offset++) {
+      var i = (low + offset) % rows.length;
+      if (i & bit) continue;
+      var flips = rows[i].result !== rows[i | bit].result;
+      if (flips) affected++;
+      // Prefer a contrasting case when one exists, preserving the watched value.
+      if (i !== low && other < 0) other = i;
+      if (flips !== changes && contrast < 0) contrast = i;
+    }
+    if (contrast >= 0) other = contrast;
+    function closeMap() { review[1](false); filtered[1](false); }
+    function pick(index) { watched[1](index); vote[1](null); closeMap(); }
+    function pairMap() {
+      var fixed = vars.filter(function(v) { return v !== letter; });
+      var flipOnly = filtered[0] && changes && affected < pairCount;
+      var pairs = [];
+      for (var n = 0; n < rows.length; n++) {
+        if (!(n & bit) && (!flipOnly || rows[n].result !== rows[n | bit].result)) pairs.push(n);
+      }
+      var start = Math.max(0, Math.floor(pairs.indexOf(low) / 4) * 4);
+      function load(index) { p.select(index | (p.index & bit)); }
+      function output(value) {
+        return h('span', { 'data-true': value }, p.word(value));
+      }
+      var instruction = t('stem.logiclab.map_read', 'Choose a pair. Read the result with {letter} off, then on.').replace('{letter}', letter);
+      return h('div', { className: 'll-map', 'data-many': fixed.length > 2 || undefined },
+        h('style', null,
+          '.ll-probe .ll-map{container:llmap / inline-size;display:grid;gap:6px;min-width:0;scroll-margin-block:10px}.ll-probe .ll-map p{font-size:.88rem;color:#e7e7ff}.ll-map .ll-key,.ll-map button[data-ll-case]{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,24%) 18px minmax(0,24%);align-items:center;gap:2px;padding:6px 8px;text-align:center;font-size:.84rem;line-height:1.35;white-space:normal}' +
+          '.ll-map .ll-key{font-weight:700;color:#c6c7fe;padding-block:0}.ll-map .ll-key span:first-child{text-align:start}.ll-map [data-ll-case] b{display:flex;flex-wrap:wrap;gap:3px}.ll-map b i{padding:2px 5px;border-radius:5px;border:1px dashed #adbbdc;font-style:normal}.ll-map b i[data-on=true]{border-style:solid;background:#0f524e;border-color:#6adbc7}' +
+          '.ll-map [data-ll-case] em{font-style:normal;font-size:1.1rem}.ll-map [data-ll-case] [data-true]{color:#ffb6ad}.ll-map [data-ll-case] [data-true=true]{color:#85f7d4}.ll-map [data-change=true]{border-inline-start:4px solid #91f1da}.ll-map [data-change=true] em{color:#91f1da}' +
+          '.ll-probe .ll-map-nav{display:flex;gap:5px;align-items:center;flex-wrap:wrap;justify-content:center;font-size:.84rem}.ll-map .ll-map-nav button{padding:6px 8px;min-width:44px;flex:0 1 auto}.ll-map .ll-map-nav button[aria-disabled=true]{opacity:.64}.ll-map-nav button[aria-pressed=true]:before{content:"✓ "}' +
+          '@container llmap (max-width:32rem){.ll-map[data-many] .ll-key,.ll-map[data-many] button[data-ll-case]{grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr);row-gap:4px}.ll-map[data-many] .ll-key span:first-child,.ll-map[data-many] [data-ll-case] b{grid-column:1/-1;text-align:center;justify-content:center}}@container llmap (max-width:320px){.ll-map .ll-key,.ll-map button[data-ll-case]{padding-inline:4px;font-size:.82rem}}'),
+        h('p', null, instruction),
+        affected > 0 && affected < pairCount && h('div', { className: 'll-map-nav' },
+          h('button', { type: 'button', 'data-ll-filter': true, 'aria-pressed': flipOnly,
+            onClick: function() {
+              if (!flipOnly && !changes) load(contrast);
+              filtered[1](!flipOnly);
+            } }, t('stem.logiclab.map_filter', 'Only pairs that change') + ' · ' + affected)),
+        h('div', { className: 'll-key', dir: 'ltr', 'aria-hidden': 'true' },
+          h('span', null, t('stem.logiclab.map_fixed', 'Fixed inputs')),
+          h('span', null, letter + ' = 0'), h('span', null, '→'), h('span', null, letter + ' = 1')),
+        pairs.slice(start, start + 4).map(function(i) {
+          var a = rows[i], b = rows[i | bit], changed = a.result !== b.result;
+          var phrase = fixed.map(function(v) { return v + ' = ' + p.word(a.env[v]); }).join(', ');
+          return h('button', { type: 'button', key: i, 'data-ll-case': i, 'data-change': changed,
+            'aria-pressed': low === i, dir: 'ltr',
+            'aria-label': phrase + '. ' + letter + ' = ' + p.word(false) + ': ' + p.word(a.result) + '. ' + letter + ' = ' + p.word(true) + ': ' + p.word(b.result) + '.',
+            onClick: function() { load(i); } },
+            h('b', null, fixed.map(function(v) {
+              return h('i', { key: v, 'data-on': a.env[v] }, v + (a.env[v] ? '=1' : '=0'));
+            })),
+            output(a.result), h('em', null, changed ? '≠' : '='), output(b.result));
+        }),
+        pairs.length > 4 && h('div', { className: 'll-map-nav', dir: 'ltr' },
+          h('button', { type: 'button', 'aria-disabled': !start, 'data-ll-previous': true,
+            'aria-label': t('stem.logiclab.map_prev', 'Previous pairs'), onClick: function() { if (start) load(pairs[start - 4]); } }, '←'),
+          h('span', { role: 'status' }, (start + 1) + '–' + Math.min(start + 4, pairs.length) + ' / ' + pairs.length),
+          h('button', { type: 'button', 'aria-disabled': start + 4 >= pairs.length, 'data-ll-more': true,
+            'aria-label': t('stem.logiclab.map_next', 'Next pairs'), onClick: function() { if (start + 4 < pairs.length) load(pairs[start + 4]); } }, '→')),
+        h('span', { className: 'll-fixed' }, '0 = ' + p.word(false) + ' · 1 = ' + p.word(true)));
+    }
+
+    function showRow(index) {
+      var item = rows[index];
+      return h('button', { type: 'button', 'data-ll-pair': index, 'aria-pressed': p.index === index,
+        onClick: function() { p.select(index); } },
+        h('small', null, p.rowName(index)),
+        h('span', null, letter + ' = ' + p.word(item.env[letter])),
+        h('b', { 'data-on': item.result }, t('stem.logiclab.probe_result', 'Result {value}').replace('{value}', p.word(item.result))));
+    }
+    var result = changes ?
+      t('stem.logiclab.probe_flips', 'Flipping {letter} changes the result in this pair.') :
+      t('stem.logiclab.probe_same', 'Flipping {letter} leaves the result unchanged here.');
+    var tally = affected === 0 ? t('stem.logiclab.probe_never', 'Changing {letter} alone never changes the result.') :
+      affected === pairCount ? t('stem.logiclab.probe_always', '{letter} changes the result in every pair.') :
+      t('stem.logiclab.probe_count', '{letter} changes the result in {n} of {all} pairs.').replace('{n}', affected).replace('{all}', pairCount);
+    return h('div', { className: 'll-probe', id: 'll-one-switch' },
+      h('div', { className: 'll-probe-vars', role: 'group', 'aria-label': t('stem.logiclab.probe_pick', 'Choose one input to test') },
+        vars.map(function(v, n) {
+          return h('button', { type: 'button', key: v, 'data-ll-watch': v, 'aria-pressed': n === watched[0],
+            onClick: function() { pick(n); } }, v);
+        })),
+      h('div', { 'aria-live': 'polite' },
+        vars.length > 1 && h('span', { className: 'll-fixed' },
+          t('stem.logiclab.probe_fixed', 'Keep {values} fixed.').replace('{values}', vars.filter(function(v) { return v !== letter; })
+            .map(function(v) { return v + ' = ' + p.word(rows[low].env[v]); }).join(', '))),
+        h('p', { className: 'll-probe-question' }, review[0] ? result.replace('{letter}', letter) : question)),
+      !review[0] && h('div', { className: 'll-probe-choices', role: 'group', 'aria-label': question },
+        [true, false].map(function(prediction) {
+          return h('button', { type: 'button', key: String(prediction), 'data-ll-vote': prediction,
+            'aria-pressed': !!answered && vote[0].guess === prediction,
+            onClick: function() { vote[1]({ pair: low, guess: prediction }); } },
+            prediction ? t('stem.logiclab.probe_change', 'It changes') : t('stem.logiclab.probe_stays', 'It stays the same'));
+        })),
+      h('div', { role: 'status', 'aria-atomic': 'true' }, !review[0] && answered && h('p', null,
+        h('strong', null, vote[0].guess === changes ? t('stem.logiclab.probe_right', 'Correct!') : t('stem.logiclab.probe_check', 'Check the pair.')),
+        ' ', result.replace('{letter}', letter))),
+      (answered || review[0]) && h('div', { className: 'll-probe-results' },
+        h('div', { className: 'll-probe-pair', dir: 'ltr' }, showRow(low),
+          h('span', { 'aria-hidden': 'true' }, changes ? '≠' : '='), showRow(high)),
+        h('div', { className: 'll-probe-score', 'data-ll-affected': affected, 'data-ll-pairs': pairCount },
+          h('div', { 'aria-hidden': 'true' }, h('i', { style: { width: (100 * affected / pairCount) + '%' } })),
+          tally.replace('{letter}', letter))),
+      pairCount > 1 && (answered || review[0]) && h('button', { type: 'button', 'data-ll-map': true, 'aria-expanded': review[0],
+        style: { scrollMarginBlock: '8px' },
+        onClick: function(ev) {
+          var button = ev && ev.currentTarget;
+          if (review[0]) {
+            if (!answered) button.closest('.ll-probe').querySelector('[data-ll-watch][aria-pressed=true]').focus();
+            closeMap();
+          } else {
+            review[1](true);
+          }
+          if (button && button.scrollIntoView) requestAnimationFrame(function() {
+            if (!button.isConnected) return;
+            var list = button.nextElementSibling;
+            var nearest = { block: 'nearest', inline: 'nearest', behavior: 'instant' };
+            if (list && list.classList.contains('ll-map')) list.scrollIntoView(nearest);
+            // Closing the map can move the button below the fold in landscape.
+            if (button.matches(':focus-visible')) button.scrollIntoView(nearest);
+          });
+        } }, review[0] ? t('stem.logiclab.map_close', 'Back to prediction') : t('stem.logiclab.map_open', 'Explore all {n} pairs').replace('{n}', pairCount)),
+      review[0] && pairMap(),
+      !review[0] && other >= 0 && h('button', { type: 'button', 'data-ll-next-pair': true, onClick: function() {
+        closeMap(); vote[1](null); p.select(other | (p.index & bit));
+      } }, t('stem.logiclab.probe_next', 'Try another pair')));
+  }
+
+  // Use the same bit order and row values as the table, including for nested formulas.
+  function LogicSwitchboard(props) {
+    var h = props.React.createElement, t = props.t;
+    var pinned = props.React.useState(null), probing = props.React.useState(false);
+    var table = props.table, index = props.index, row = table.rows[index], vars = table.vars;
+    var anchor = pinned[0], base = anchor && table.rows[anchor.index];
+    var word = function(v) { return v ? t('stem.logiclab.switch_true', 'True') : t('stem.logiclab.switch_false', 'False'); };
+    var rowName = function(i) { return t('stem.logiclab.switch_row', 'Row {n}').replace('{n}', i + 1); };
+    var changed = function(other) { return vars.filter(function(v) { return other.env[v] !== base.env[v]; }); };
+    var formula = props.expr.replace(/[A-Z]/g, function(v) { return row.env[v] ? 'T' : 'F'; });
+    var main = LOGICLAB_ENGINE.parseFormula(props.expr).node;
+    var reason = props.rule(main.type === 'not' ? '¬' : main.op);
+    function compareRows() {
+      // Read the same parsed formula in both environments, from the inputs up.
+      var cells = [], seen = new Set(), held;
+      function visit(node) {
+        var inputs = node.type === 'not' ? [visit(node.child)] :
+          node.type === 'bin' ? [visit(node.left), visit(node.right)] : [];
+        var name = props.text(node, true);
+        var before = LOGICLAB_ENGINE.evalNode(node, base.env), after = LOGICLAB_ENGINE.evalNode(node, row.env);
+        if (!seen.has(name)) {
+          seen.add(name);
+          cells.push({ name: name, before: before, after: after });
+          if (before === after && inputs.some(Boolean) && !held) {
+            held = t('stem.logiclab.compare_held', 'The inputs to {part} changed, but it stayed {value}.')
+              .replace('{part}', name).replace('{value}', word(after)) + ' ' + props.rule(node.op);
+          }
+        }
+        return before !== after;
+      }
+      visit(main);
+      var title = t('stem.logiclab.compare_steps', 'What changed?');
+      var note = held || (index === anchor.index
+        ? t('stem.logiclab.compare_move', 'Flip a switch or pick another row to compare.')
+        : t('stem.logiclab.compare_arrow', 'An arrow marks each value that changed.'));
+      var panel = h('details', { className: 'll-diff', open: !anchor.challenge },
+        h('summary', null, title),
+        anchor.challenge && h('p', { role: 'status' }, note),
+        h('div', { className: 'll-diff-scroll', tabIndex: cells.length > 5 ? 0 : undefined, role: 'region', 'aria-label': title },
+          h('table', { 'aria-label': title, dir: 'ltr' },
+            h('thead', null, h('tr', null,
+              h('th', { scope: 'col' }, t('stem.logiclab.compare_part', 'Part')),
+              h('th', { scope: 'col' }, rowName(anchor.index)),
+              h('th', { scope: 'col' }, rowName(index)))),
+            h('tbody', null, cells.map(function(c) {
+              var change = c.before !== c.after;
+              return h('tr', { key: c.name, 'data-ll-part': c.name, 'data-changed': change },
+                h('th', { scope: 'row' }, h('code', null, c.name)),
+                h('td', null, word(c.before)),
+                h('td', null, change && h('span', { 'aria-hidden': 'true' }, '→ '), word(c.after)));
+            })))));
+      return { panel: panel, note: note };
+    }
+    var constant = table.type !== 'contingency', feedback;
+    var different = base ? changed(row) : [];
+    var comparison = base && compareRows(), comparing = comparison && !anchor.challenge;
+    if (base && !anchor.challenge) {
+      feedback = index === anchor.index ? '' : row.result === base.result
+        ? t('stem.logiclab.compare_same', 'The result stayed {value}.').replace('{value}', word(row.result))
+        : t('stem.logiclab.compare_flip', 'The result changed to {value}.').replace('{value}', word(row.result));
+    } else if (constant) {
+      feedback = t('stem.logiclab.switch_constant', 'Try any input combination. Every row gives the same result.');
+    } else if (!base) {
+      feedback = t('stem.logiclab.switch_hint', 'Flip a switch to follow a different row in the table and tree.');
+    } else {
+      var fewest = table.rows.reduce(function(best, r) {
+        return r.result === base.result ? best : Math.min(best, changed(r).length);
+      }, vars.length);
+      feedback = row.result === base.result
+        ? t('stem.logiclab.switch_goal', 'Can you make the result {value}? Try changing as few inputs as possible.').replace('{value}', word(!base.result))
+        : different.length === fewest
+          ? t('stem.logiclab.switch_won', 'You flipped the result with the fewest possible changes!')
+          : t('stem.logiclab.switch_closer', 'You flipped the result. Can you do it with fewer changes?');
+    }
+    return h('section', { className: 'll-board', 'data-ll-switchboard': index, 'aria-label': t('stem.logiclab.switch_title', 'Test the inputs') },
+      h('div', { className: 'll-board-head' },
+        h('h3', null, t('stem.logiclab.switch_title', 'Test the inputs')),
+        h('span', null, rowName(index) + ' / ' + table.rows.length)),
+      h('div', { className: 'll-switch-bank', dir: 'ltr', 'data-switch-count': vars.length },
+        vars.map(function(v, i) {
+          var on = row.env[v];
+          return h('button', { type: 'button', role: 'switch', key: v, 'aria-checked': on,
+            'data-ll-input': v, 'aria-label': t('stem.logiclab.switch_input', 'Input {letter}').replace('{letter}', v),
+            onClick: function() { props.select(index ^ (1 << (vars.length - 1 - i))); } },
+            h('b', null, v), h('i', { 'aria-hidden': 'true' }), h('span', null, word(on)));
+        })
+      ),
+      h('div', { className: 'll-signal-path', 'aria-hidden': 'true', dir: 'ltr' },
+        h('svg', { viewBox: '0 0 280 24', preserveAspectRatio: 'none', focusable: 'false' },
+          vars.length <= 3 ? vars.map(function(v, i) {
+            var x = 280 * (i + .5) / vars.length;
+            return h('path', { key: v, d: 'M' + x + ' 0V6Q' + x + ' 12 ' + (x + (140 - x) * .12) + ' 12H140V24',
+              fill: 'none', stroke: row.env[v] ? '#80f1cf' : '#9da6c5', strokeWidth: 2, strokeDasharray: row.env[v] ? undefined : '4 3' });
+          }) : h('path', { d: 'M140 0V24', fill: 'none', stroke: '#b8acf6', strokeWidth: 2 }))
+      ),
+      h('div', { className: 'll-output', 'data-result': String(row.result), dir: 'ltr' },
+        h('div', null,
+          h('code', null, props.expr),
+          h('code', { 'data-ll-values': 'true' }, formula)),
+        h('strong', null, h('span', { 'aria-hidden': 'true' }, row.result ? '✓' : '×'), word(row.result))),
+      reason && !comparing && !probing[0] && h('p', { className: 'll-why' }, reason),
+      h('div', { className: probing[0] ? 'sr-only' : 'll-switch-goal', role: 'status', 'aria-atomic': 'true' },
+        h('span', { className: 'sr-only' }, rowName(index) + '. ' + word(row.result) + '. '),
+        base && h('p', null, rowName(anchor.index) + ' · ' + word(base.result) + ' → ' + rowName(index) + ' · ' + word(row.result),
+          different.length > 0 && ' · ' + t('stem.logiclab.switch_changes', 'Changed {letters}').replace('{letters}', different.join(', '))),
+        probing[0] ? t('stem.logiclab.probe_hint', 'Test one input while the others stay fixed.') : comparing ? h('span', { className: 'll-row-reason' },
+          h('span', { className: 'sr-only' }, feedback + ' '), comparison.note) : feedback),
+      h('div', { className: probing[0] ? 'll-probe-head' : constant ? 'll-compare-actions' : 'll-switch-actions' },
+        probing[0] && h('span', null, t('stem.logiclab.probe_pick', 'Choose one input to test')),
+        !probing[0] && !constant && (!base || anchor.challenge) && h('button', { type: 'button', onClick: function() { pinned[1](base ? null : { index: index, challenge: true }); } },
+          base ? t('stem.logiclab.switch_finish', 'End challenge') : t('stem.logiclab.switch_start', 'Try a flip challenge')),
+        !probing[0] && (!base || !anchor.challenge) && h('button', { type: 'button', 'data-ll-compare': true,
+          onClick: function() { pinned[1](base ? null : { index: index, challenge: false }); } },
+          base ? t('stem.logiclab.compare_end', 'End comparison') : t('stem.logiclab.compare_start', 'Compare two rows')),
+        !base && vars.length > 0 && h('button', { type: 'button', 'data-ll-probe': true, 'aria-expanded': probing[0], 'aria-controls': probing[0] ? 'll-one-switch' : undefined,
+          onClick: function() { probing[1](!probing[0]); } },
+          probing[0] ? t('stem.logiclab.probe_close', 'Close switch test') : t('stem.logiclab.probe_open', 'Test one switch')),
+        base && h('button', { type: 'button', onClick: function() { props.select(anchor.index); } },
+          t('stem.logiclab.switch_restore', 'Restore row {n}').replace('{n}', anchor.index + 1))),
+      probing[0] && h(LogicOneSwitch, { React: props.React, t: t, table: table, index: index, select: props.select, word: word, rowName: rowName }),
+      comparison && comparison.panel
+    );
+  }
   window.StemLab.registerTool('logicLab', {
     icon: '\u2234',
     label: 'Logic Lab',
@@ -3661,10 +3931,7 @@ window.StemLab = window.StemLab || {
           };
 
           // Evaluation tree: the parse tree, worked out bottom-up for one table row (shape + color + check/cross).
-          var explainOperation = function(tr, nd) {
-            if (!nd || !nd.children.length) return null;
-            var values = nd.children.map(function(i) { return llTF(tr.nodes[i].value); });
-            var op = nd.label;
+          var operationRule = function(op) {
             var reason;
             if (op === '∧') reason = t('stem.logiclab.why_and', 'AND needs both sides to be true.');
             if (op === '∨') reason = t('stem.logiclab.why_or', 'OR needs at least one true side. Both can be true.');
@@ -3672,6 +3939,13 @@ window.StemLab = window.StemLab || {
             if (op === '¬') reason = t('stem.logiclab.why_not', 'NOT flips the truth value.');
             if (op === '→') reason = t('stem.logiclab.why_if', 'An if–then rule fails only when the first part is true and the second is false.');
             if (op === '↔') reason = t('stem.logiclab.why_iff', 'The two sides of ↔ must have the same truth value.');
+            return reason;
+          };
+          var explainOperation = function(tr, nd) {
+            if (!nd || !nd.children.length) return null;
+            var values = nd.children.map(function(i) { return llTF(tr.nodes[i].value); });
+            var op = nd.label;
+            var reason = operationRule(op);
             var operation = op === '¬' ? '¬' + values[0] : values.join(' ' + op + ' ');
             return h('div', { 'data-ll-rule': op, className: 'my-2 rounded-lg p-2 text-sm', style: { background: llSubtleBg } },
               h('code', { dir: 'ltr', className: 'block font-black mb-1', style: { color: llVP.hi } }, operation + ' = ' + llTF(nd.value)), reason);
@@ -4049,11 +4323,45 @@ window.StemLab = window.StemLab || {
           };
 
           return React.createElement("div", { className: "max-w-4xl mx-auto", "data-logiclab-root": "true", "data-ll-theme": llTheme,
-            style: { containerType: 'inline-size', containerName: 'logiclab', minWidth: 0, overflowWrap: 'anywhere' } },
+            style: { containerType: 'inline-size', containerName: 'logiclab', minWidth: 0, overflowWrap: 'anywhere', maxWidth: mode === 'truth' ? 1080 : undefined } },
 
             // CSS animations (pulse propagation, pin resonance, LED bloom & gate transition flash — respects prefers-reduced-motion)
             React.createElement("style", null,
               '[data-logiclab-root] .ll-editor{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}' +
+              '[data-logiclab-root] .ll-board{display:flex;flex-direction:column;justify-content:center;min-width:0;padding:clamp(14px,2cqi,22px);border:1px solid #54588e;border-radius:15px;color:#f5f5ff;background:radial-gradient(ellipse at 85% 14%,#30295e,transparent 65%),#121930;line-height:1.4;font-size:.9rem}' +
+              '.ll-board .ll-board-head,.ll-board .ll-switch-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.ll-board-head h3{font-size:1.05rem;font-weight:800;color:#fff}.ll-board-head>span{font-weight:650;color:#ded9ff;font-size:.84rem}' +
+              '.ll-board .ll-switch-bank{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(95px,100%),1fr));gap:8px;margin-top:12px}.ll-board button{cursor:pointer;border:1px solid #8b94bf;border-radius:10px;background:#242b49;min-height:44px;color:#f8f8ff;font-weight:700;line-height:1.3;padding:8px}' +
+              '.ll-board [role=switch]{display:flex;align-items:center;justify-content:center;gap:6px 9px;flex-wrap:wrap}.ll-board [role=switch] b{font-size:1.1rem}.ll-board [role=switch][aria-checked=true]{background:#113f42;border-color:#70e8c6;color:#adfae2}.ll-board [role=switch] i{border:1px solid #bcc3da;width:36px;border-radius:20px;padding:3px;display:flex;background:#11172e}.ll-board [role=switch] i:before{content:"";width:12px;height:12px;background:#e0e7ff;border-radius:50%}' +
+              '.ll-board [role=switch][aria-checked=true] i{border-color:#71e6cb;justify-content:flex-end}.ll-board [role=switch][aria-checked=true] i:before{background:#71e6cb}.ll-board .ll-signal-path svg{display:block;width:100%;height:24px}' +
+              '.ll-board .ll-output{border:1px solid #656d92;border-radius:12px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#0a1125}.ll-output code{display:block;font-size:.95rem;color:#c9c9f8;white-space:normal;overflow-wrap:anywhere}.ll-output code+code{font-size:1.26rem;font-weight:800;color:#fff}.ll-output strong{display:flex;align-items:center;gap:8px;font-size:1.1rem;color:#ffbcad}' +
+              '.ll-output strong span{display:grid;place-items:center;border-radius:50%;width:34px;height:34px;border:2px dashed currentColor;font-size:1.4rem;line-height:1}.ll-output[data-result=true] strong{color:#82f6d1}.ll-output[data-result=true] strong span{background:#82f6d1;border-style:solid;color:#073830;box-shadow:0 0 16px #54f6bc40}' +
+              '.ll-board .ll-switch-goal{margin:12px 0;color:#e1e8ff}.ll-board .ll-switch-goal p{color:#c9bcff;font-weight:750;margin-bottom:4px}.ll-board .ll-switch-actions button{font-size:.875rem;flex:auto;background:#393564;border-color:#9386d2}.ll-board button:hover{border-color:#fff;box-shadow:inset 0 0 0 1px currentColor}' +
+              '[data-logiclab-root] .ll-board button:focus-visible{outline-color:#fef08a!important;box-shadow:none}.theme-contrast .ll-board,.theme-contrast .ll-board .ll-output,.theme-contrast .ll-board button{background:#000!important;color:#ff0!important;border-color:#ff0!important}.theme-contrast .ll-board button[aria-checked=true]{text-decoration:underline;outline:2px solid #0f0;outline-offset:-4px}' +
+              '@media(forced-colors:active){.ll-board button[aria-checked=true]{outline:2px solid Highlight;outline-offset:-4px}.ll-board [role=switch] i{forced-color-adjust:none;background:Canvas!important;border-color:CanvasText!important}.ll-board [role=switch] i:before{background:CanvasText!important}.ll-board .ll-signal-path path{stroke:CanvasText!important}}' +
+              '@container logiclab (min-width:850px){[data-logiclab-root] .ll-with-board{display:grid;grid-template-columns:minmax(0,1.13fr) minmax(0,1fr);column-gap:18px;align-items:start}[data-logiclab-root] .ll-with-board>*{min-width:0;grid-column:1}[data-logiclab-root] .ll-with-board .ll-board{grid-row:1/7;grid-column:2;align-self:stretch}[data-logiclab-root] .ll-with-board .ll-tiles{grid-template-columns:minmax(0,1fr)}[data-logiclab-root] .ll-with-board .ll-operators{grid-template-columns:repeat(3,minmax(0,1fr))}}' +
+              // Give the switch test space for the current case beside the full list.
+              // Keep the expression editable and the same tab order at every width.
+              '@container logiclab (min-width:940px){' +
+                '[data-logiclab-root] .ll-with-board:has(.ll-probe){grid-template-columns:minmax(0,1fr) minmax(0,2.12fr)}' +
+                '[data-logiclab-root] .ll-with-board:has(.ll-probe) .ll-editor{grid-template-columns:minmax(0,1fr)}' +
+                '[data-logiclab-root] .ll-with-board:has(.ll-probe) .ll-letters{grid-template-columns:repeat(3,minmax(0,1fr))}' +
+                '[data-logiclab-root] .ll-with-board:has(.ll-probe) .ll-operators{grid-template-columns:repeat(2,minmax(0,1fr))}}' +
+              '@container llboard (min-width:540px){' +
+                '.ll-probe:has(.ll-map){grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr);column-gap:14px;align-items:center}' +
+                '.ll-probe:has(.ll-map) .ll-map{grid-area:1 / 2 / 5 / 3;align-self:start;align-content:start;border-inline-start:1px solid #727999;padding-inline-start:12px}}' +
+              '@container logiclab (max-width:849px){.ll-board{margin-top:12px}}' +
+              '.ll-board .ll-why{margin-top:10px;font-size:.88rem;color:#b6e8ff}.ll-board .ll-switch-bank[data-switch-count="3"]{grid-template-columns:repeat(3,minmax(0,1fr))}' +
+              '.ll-board .ll-compare-actions{display:flex;flex-wrap:wrap;gap:8px}.ll-compare-actions button{flex:auto}.ll-board .ll-diff{margin-top:8px}.ll-diff summary{font-weight:750;cursor:pointer;min-height:44px;padding:11px 0;color:#c7deff}.ll-diff-scroll{overflow:auto;max-height:16rem;border-radius:10px;border:1px solid #636b94}.ll-diff-scroll table{width:100%;table-layout:fixed;color:#edf4ff;font-size:.86rem;text-align:center;background:#0c142d}.ll-diff-scroll :is(th,td){text-align:center;overflow-wrap:anywhere;padding:8px 4px}.ll-diff-scroll th:first-child{width:42%;text-align:start;padding-inline-start:10px}.ll-diff-scroll thead th{background:#2b3254;position:sticky;top:0}.ll-diff-scroll tbody tr+tr{border-top:1px solid #343f62}.ll-diff-scroll tr[data-changed=true] td:last-child{background:#124343;color:#a3f9d9;font-weight:800}.ll-diff-scroll tbody tr:last-child{border-top:2px solid #9b97d1;font-weight:800}.ll-diff code{white-space:normal;color:inherit}.ll-diff p{color:#bde9ff;font-size:.86rem;margin:8px 0 0}.ll-diff :focus-visible{outline:2px solid #fff;outline-offset:2px}.theme-contrast .ll-diff :is(table,th,td){background:#000!important;color:#fff!important;border-color:#fff}' +
+              '.ll-board .ll-switch-bank[data-switch-count="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}.ll-switch-bank button{min-width:0;overflow-wrap:anywhere}' +
+              '.ll-board .ll-row-reason{color:#c2edff}.ll-board .ll-diff p{margin:0 0 8px}.ll-board .ll-diff-scroll :is(th,td){padding-block:5px}.ll-board .ll-diff{margin-top:1px}.ll-diff-scroll tbody tr[data-changed=true] th{color:#9bffe7}.ll-board .ll-diff-scroll th code{font-size:.86rem}.ll-board .ll-diff-scroll th:first-child{width:45%}' +
+              '.ll-board .ll-switch-bank[data-switch-count="3"] button{padding-inline:3px;gap:5px}.ll-board{container:llboard / inline-size}' +
+              '.ll-probe-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0;font-size:.86rem;color:#d8d9ff;font-weight:700;overflow-wrap:anywhere}.ll-board .ll-probe-head button{max-width:49%;flex-shrink:0;font-size:.81rem;padding:5px 8px;overflow-wrap:anywhere}' +
+              '.ll-probe{display:grid;gap:8px;font-size:.89rem}.ll-probe>div:empty{display:none}.ll-probe-vars,.ll-probe-choices{display:flex;flex-wrap:wrap;gap:6px}.ll-probe button{flex:auto;min-width:44px;overflow-wrap:anywhere}.ll-probe-choices button{flex:1 1 100px}.ll-probe .ll-probe-question{font-size:.95rem;font-weight:750;color:#fff}.ll-probe button[aria-pressed=true]{background:#2e3768;border-color:#aca8ff;box-shadow:inset 0 0 0 1px #aca8ff;text-decoration:underline}' +
+              '.ll-probe [role=status] strong{color:#b0f7e2}.ll-probe-pair{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center}.ll-probe-pair>span{font-size:1.4rem;font-weight:800}.ll-probe-pair button>*{display:block}.ll-probe-pair small{color:#dadbff;font-size:.78rem}.ll-probe-pair b{color:#ffb6ad;font-size:1.08rem}.ll-probe-pair b[data-on=true]{color:#85f7d4}.ll-probe-score{color:#e0e4ff}.ll-probe-score>div{height:8px;border-radius:8px;background:#484661;overflow:hidden;margin:12px 0 6px}.ll-probe-score i{display:block;background:#85f7d4;height:100%}' +
+              '.ll-probe .ll-fixed{display:block;color:#d1d8fd;font-size:.86rem;margin-bottom:3px}.ll-probe-pair button{white-space:normal;padding:8px 3px}' +
+              '@media(forced-colors:active){.ll-probe-score>div{border:1px solid CanvasText}.ll-probe .ll-probe-score i{background:CanvasText!important;forced-color-adjust:none}.ll-probe button[aria-pressed=true]{outline:2px solid Highlight;outline-offset:-4px}}' +
+              '@container llboard (max-width:330px){.ll-board .ll-switch-bank[data-switch-count="3"] button{flex-direction:column;font-size:.83rem}.ll-board [role=switch] i{max-width:100%}}' +
+              '.theme-contrast [data-logiclab-root] .ll-output strong span{color:#ff0!important;background:#000!important;border-color:#ff0!important}' +
               '[data-logiclab-root] .ll-tiles{display:grid;grid-template-columns:1fr;gap:12px;margin-top:16px}' +
               '[data-logiclab-root] .ll-tile-label{font-size:12px;font-weight:800;margin-bottom:6px}' +
               '[data-logiclab-root] .ll-letters,[data-logiclab-root] .ll-operators{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}' +
@@ -4096,7 +4404,11 @@ window.StemLab = window.StemLab || {
                   : { background: _gViolet, borderColor: '#6d28d9', boxShadow: '0 8px 28px rgba(91,33,182,0.28)', color: '#ffffff' }
               },
                 React.createElement("div", { className: "flex items-center gap-3", style: { minWidth: 0 } },
-                  React.createElement("span", { className: "text-3xl shrink-0", "aria-hidden": "true" }, "\uD83E\uDDE0"),
+                  h('svg', { viewBox: '0 0 44 44', width: 44, height: 44, 'aria-hidden': 'true', focusable: false, className: 'shrink-0' },
+                    h('rect', { x: 1, y: 1, width: 42, height: 42, rx: 12, fill: '#16173d', stroke: '#b4a7fa' }),
+                    h('path', { d: 'M9 12h5l8 10 -8 10H9M22 22h13', stroke: '#c7bbff', strokeWidth: 2, fill: 'none' }),
+                    [12, 32].map(function(y) { return h('circle', { key: y, cx: 9, cy: y, r: 3.5, fill: '#afa2ff' }); }),
+                    h('circle', { cx: 32, cy: 22, r: 5, fill: '#70f3cd', stroke: '#fff' })),
                   React.createElement("div", { style: { minWidth: 0 } },
                     React.createElement("div", { className: "ll-subtitle flex items-center gap-2 flex-wrap" },
                       React.createElement("span", {
@@ -4336,7 +4648,8 @@ window.StemLab = window.StemLab || {
                   }, h('span', { 'aria-hidden': true, style: { fontSize: 19 } }, sym),
                     op && h('span', { style: { fontSize: 12 } }, sym === '↔' ? 'IFF' : sym === '→' ? 'IF…THEN' : op.eng));
                 };
-                return h('div', { 'data-logic-expression-builder': true, className: 'rounded-2xl border-2', style: { padding: 'clamp(12px, 2vw, 20px)', background: llCardBg, borderColor: llBorder, color: llInk } },
+                var switchboard = truthTable && !_llPredictLocked && expr.length <= 100;
+                return h('div', { 'data-logic-expression-builder': true, className: 'rounded-2xl border-2' + (switchboard ? ' ll-with-board' : ''), style: { padding: 'clamp(12px, 2vw, 20px)', background: llCardBg, borderColor: llBorder, color: llInk } },
                   h('div', { className: 'flex flex-wrap items-center justify-between gap-2 mb-2' },
                     h('h3', { className: 'font-black text-base' }, t('stem.logiclab.expression_builder', 'Expression builder')),
                     h('button', {
@@ -4393,6 +4706,8 @@ window.StemLab = window.StemLab || {
                   showEnglish && truthTable && h('div', {
                     className: 'mt-2 p-3 rounded-xl text-sm', style: { background: llSubtleBg, color: llInk }
                   }, nodeToEng(LOGICLAB_ENGINE.parseFormula(expr).node)),
+                  switchboard && h(LogicSwitchboard, { key: _llActiveProfile + '|' + expr,
+                    React: React, t: t, table: truthTable, expr: expr, index: selectedRow, select: selectRow, rule: operationRule, text: llNodeText }),
                   h('div', { className: 'll-tiles' },
                     h('div', { role: 'group', 'aria-label': t('stem.logiclab.variables', 'Variables') },
                       h('div', { className: 'll-tile-label', style: { color: llMuted } }, t('stem.logiclab.variables_and_groups', 'Variables and parentheses')),

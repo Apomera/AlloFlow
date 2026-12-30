@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 const require = createRequire(import.meta.url);
 const { JSDOM } = require('jsdom');
 const root = resolve(import.meta.dirname, '..');
-const page = readFileSync(resolve(root, 'desktop/web-app/public/pae-study.html'), 'utf8');
+const page = readFileSync(resolve(root, 'desktop/web-app/public/pae-library.html'), 'utf8');
 const data = JSON.parse(page.match(/<script id="pae-bank" type="application\/json">(.*?)<\/script>/)[1]);
 const sessions = [];
 
@@ -35,7 +35,7 @@ afterEach(() => {
 });
 
 describe('PAE Learning Lab 100% Instructional Suite', () => {
-  it('ships 600 offline items, 25 ESOL/Workforce modules, 6 Digital Literacy modules, and zero network/storage APIs', () => {
+  it('ships 600 offline items, 25 ESOL/Workforce modules, 14 Digital Literacy modules, and zero network/storage APIs', () => {
     expect(data.bank).toHaveLength(3);
     expect(data.credentials).toHaveLength(3);
     expect(data.credentials.map(c => c.title)).toEqual(['Maine CNA', 'Driver & CDL-B', 'ACCUPLACER']);
@@ -43,6 +43,7 @@ describe('PAE Learning Lab 100% Instructional Suite', () => {
     expect(data.esol.modules).toHaveLength(25);
     expect(data.esol.placementFinder).toHaveLength(5);
     expect(data.diglit.modules).toHaveLength(14);
+    for (const module of data.diglit.modules) expect(module).not.toHaveProperty('tvmHours');
     expect(data.diglit.modules.reduce((s, m) => s + m.tasks.length, 0)).toBe(70);
     expect(data.diglit.typingPracticeLink).toBe('./tool-typing-practice.html');
     expect(page.includes("connect-src 'none'")).toBe(true);
@@ -61,13 +62,15 @@ describe('PAE Learning Lab 100% Instructional Suite', () => {
     expect($('esol-grid').children).toHaveLength(25);
     click('waitlist-toggle');
     expect($('waitlist-body').hidden).toBe(false);
-    // Answer 3 of 5 correctly -> suggests ESOL Level 3 and filters grid to 3 lessons
+    // Three correct answers narrow the practice choices without assigning a level.
     data.esol.placementFinder.forEach((q, idx) => {
       const pick = idx < 3 ? q.answerIndex : (q.answerIndex + 1) % q.choices.length;
       $('waitlist-quiz').querySelector(`input[name="wl-${q.id}"][value="${pick}"]`).click();
     });
     click('waitlist-score-btn');
-    expect($('waitlist-result').textContent).toContain('ESOL Level 3');
+    expect($('waitlist-result').textContent).toContain('3 of 5 correct');
+    expect($('waitlist-result').textContent).toContain('Only your program can determine placement');
+    expect($('waitlist-result').textContent).not.toMatch(/ESOL Level|NRS|EFL/i);
     expect($('esol-grid').children).toHaveLength(3);
 
     // Filter to Healthcare/CNA workforce track
@@ -86,7 +89,8 @@ describe('PAE Learning Lab 100% Instructional Suite', () => {
     expect(speak).toHaveBeenCalledTimes(2);
     click('esol-complete-btn');
     expect($('esol-progress').textContent).toBe('1 of 25 lessons completed');
-    expect($('hours-total').textContent).toContain('20 min');
+    expect($('hours-total').textContent).toBe('0.00 hrs logged (0 min)');
+    expect($('tvm-total-hours').textContent).toBe('0 of 26 units reviewed');
   });
 
   it('runs Digital Literacy Skills Lab tasks, links cleanly to Typing Practice, and logs module completion', () => {
@@ -102,7 +106,8 @@ describe('PAE Learning Lab 100% Instructional Suite', () => {
     expect($('diglit-tasks').querySelector('.quiz-fb').textContent).toContain('Correct');
     click('diglit-complete-btn');
     expect($('diglit-progress').textContent).toBe('1 of 14 modules completed');
-    expect($('hours-total').textContent).toContain('20 min');
+    expect($('hours-total').textContent).toBe('0.00 hrs logged (0 min)');
+    expect($('tvm-total-hours').textContent).toBe('0 of 26 units reviewed');
   });
 
   it('practices the 3 new PAE credential packs (Maine CNA, Driver/CDL-B, ACCUPLACER) and tracks accuracy', () => {
@@ -125,7 +130,77 @@ describe('PAE Learning Lab 100% Instructional Suite', () => {
     expect($('cred-domains').textContent).toContain('100%');
   });
 
-  it('celebrates 10+ study hours, neutralizes CSV formula injection in WIOA export, persists offline, and clears cleanly on borrowed device', async () => {
+  it('requires confirmation of legacy time and each manual entry before counting personal milestones', () => {
+    const { $, click, win } = openLab({ scores: {
+      studyLog: [{ minutes: 15, note: 'Earlier module estimate' }],
+    } });
+    expect($('hours-total').textContent).toBe('0.00 hrs logged (0 min)');
+    expect($('hours-tbody').textContent).toContain('Earlier module estimate');
+    $('hours-tbody').querySelector('button').click();
+    expect($('hours-total').textContent).toBe('0.25 hrs logged (15 min)');
+    for (const input of ['0', '-1', '1.5', '301']) {
+      $('custom-min').value = input;
+      click('add-custom-min');
+      expect($('hours-total').textContent).toBe('0.25 hrs logged (15 min)');
+    }
+    for (const [entry, total, milestone] of [[15, 30, '30 min'], [30, 60, '1 h'], [60, 120, '1 h'], [60, 180, '3 h']]) {
+      const before = $('hours-total').textContent;
+      win.document.querySelector('[data-quick-min="' + entry + '"]').click();
+      expect($('custom-min').value).toBe(String(entry));
+      expect($('hours-total').textContent).toBe(before);
+      click('add-custom-min');
+      expect($('hours-total').textContent).toContain('(' + total + ' min)');
+      expect($('milestone-badge').textContent).toBe('★ ' + milestone);
+      expect($('custom-min').value).toBe('');
+    }
+    expect($('tvm-total-hours').textContent).toBe('0 of 26 units reviewed');
+  });
+
+  it('pauses the timer when hidden and logs only whole minutes on request, excluding older estimates', async () => {
+    const downloads = [];
+    const { $, click, win } = openLab({
+      scores: { studyLog: [{ minutes: 30, note: 'Older estimate' }] },
+      beforeParse(w) {
+        w.Blob = Blob;
+        w.URL.createObjectURL = blob => { downloads.push(blob); return 'blob:timer'; };
+        w.URL.revokeObjectURL = vi.fn();
+        w.HTMLAnchorElement.prototype.click = vi.fn();
+      },
+    });
+    const timer = vi.spyOn(win, 'setInterval').mockReturnValue(123);
+    const pause = vi.spyOn(win, 'clearInterval');
+    Object.defineProperty(win.document, 'hidden', { value: false, configurable: true });
+    click('timer-toggle');
+    const [tick, delay] = timer.mock.calls[0];
+    expect(delay).toBe(1000);
+    for (let i = 0; i < 59; i++) tick();
+    expect($('timer-log').disabled).toBe(true);
+    Object.defineProperty(win.document, 'hidden', { value: true, configurable: true });
+    win.document.dispatchEvent(new win.Event('visibilitychange'));
+    expect(pause).toHaveBeenCalledWith(123);
+    expect($('hours-total').textContent).toBe('0.00 hrs logged (0 min)');
+
+    Object.defineProperty(win.document, 'hidden', { value: false, configurable: true });
+    win.document.dispatchEvent(new win.Event('visibilitychange'));
+    expect(timer).toHaveBeenCalledOnce();
+    click('timer-toggle');
+    for (let i = 0; i < 32; i++) timer.mock.calls[1][0]();
+    expect($('timer-log').disabled).toBe(false);
+    expect($('hours-total').textContent).toBe('0.00 hrs logged (0 min)');
+    click('timer-log');
+    expect($('timer-display').textContent).toBe('00:31');
+    expect($('timer-log').disabled).toBe(true);
+    expect($('hours-total').textContent).toContain('(1 min)');
+    expect(downloads).toHaveLength(0);
+
+    click('export-csv');
+    const csv = await downloads[0].text();
+    expect(csv.trim().split(/\r?\n/)).toHaveLength(2);
+    expect(csv).toContain(',1,"Learner timer","Independent practice only"');
+    expect(csv).not.toContain('Older estimate');
+  });
+
+  it('celebrates 10 hours, guards learner-requested practice CSVs, persists a private copy, and clears a borrowed device', async () => {
     const downloads = [];
     const { win, $, click } = openLab({
       beforeParse(w) {
@@ -148,17 +223,21 @@ describe('PAE Learning Lab 100% Instructional Suite', () => {
     // 600 min = 10.00 hrs -> 10-hour milestone celebration triggered!
     expect($('hours-total').textContent).toContain('10.00 hrs logged (600 min)');
     expect($('milestone-box').classList.contains('celebrate')).toBe(true);
-    expect($('milestone-badge').textContent).toContain('10+ hr Learning Lab Milestone');
+    expect($('milestone-badge').textContent).toBe('★ 10 h');
+    expect(downloads).toHaveLength(0);
+    expect($('tvm-total-hours').textContent).toBe('0 of 26 units reviewed');
 
-    // Export WIOA CSV and verify formula-injection neutralization
+    // Export only personal practice rows and check formula-injection protection.
     click('export-csv');
     expect(downloads).toHaveLength(1);
     const csv = await downloads[0].text();
-    expect(csv).toContain('learner_code,session_date,program_track,activity_note,minutes,proxy_hours,cumulative_hours,milestone_status');
+    expect(csv).toContain('learner_code,session_date,program_track,activity_note,minutes,practice_source,record_type');
     expect(csv).toContain('"\'=CMD|"" /C calc""!A0"');
     expect(csv).toContain('"\'+SUM(A1:A5)"');
     expect(csv).toContain('"\'-2+3@HYPERLINK(""http://evil"")"');
-    expect(csv).toContain('10.00,"10+ hr Learning Lab Milestone"');
+    expect(csv.trim().split(/\r?\n/)).toHaveLength(3);
+    expect(csv.match(/,300,"Self-reported","Independent practice only"/g)).toHaveLength(2);
+    expect(csv).not.toMatch(/proxy_hours|attendance|WIOA|MaineSTARS/i);
 
     // Save offline HTML copy and verify studyLog + learnerCode round-trip cleanly
     click('save');

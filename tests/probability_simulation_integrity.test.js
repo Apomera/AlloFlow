@@ -63,6 +63,7 @@ describe('Probability Lab simulation integrity', () => {
       trials: 2,
       convergenceHistory: [{ n: 2, p: 0.5 }],
       lastResult: 9,
+      tenPrediction: { mode: 'dice2', outcome: '9', guess: 2, start: 0 },
       _mbRemaining: ['Red'],
       _piPoints: [{ x: 0.1, y: 0.1, inside: true }],
       _piTotal: 37,
@@ -82,6 +83,7 @@ describe('Probability Lab simulation integrity', () => {
 
     expect(patch).toEqual({
       results: [], trials: 0, convergenceHistory: [], lastResult: null,
+      tenPrediction: null,
       _mbRemaining: null, _piPoints: [], _piTotal: 0, _piInside: 0,
       _lastPair: null, animTick: 0, _mbShaking: false,
       _autoRunning: false, _piSlowRunning: false, galtonFalling: [],

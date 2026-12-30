@@ -110,12 +110,12 @@ exports[`basic-math manipulatives render goldens (default state) > renders + pin
 
 exports[`basic-math manipulatives render goldens (default state) > renders + pins a digest for volume 1`] = `
 {
-  "buttons": 41,
+  "buttons": 47,
   "circles": 0,
   "inputs": 6,
-  "lengthBucket": 328,
+  "lengthBucket": 358,
   "rects": 17,
-  "sha": "1cf3b4c54a3891c4",
-  "svgs": 9,
+  "sha": "618263404f720a57",
+  "svgs": 13,
 }
 `;

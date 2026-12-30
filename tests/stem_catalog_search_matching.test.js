@@ -88,6 +88,7 @@ function loadMatcher() {
   const source = readHost();
   const sandbox = {
     window: {},
+    _showPinnedOnly: false,
     _stemToolIndexById: null,
     expectMissing: null
   };
@@ -129,6 +130,30 @@ function aliasTools(sandbox) {
 }
 
 describe('STEM hub tool search', () => {
+  it('finds the five investigations by their full toolbar titles before the tools load', () => {
+    const hub = readHost();
+    const catalog = hub.lastIndexOf('var _allStemTools = [');
+    expect(catalog).toBeGreaterThan(0);
+    const titles = {
+      probability: 'Probability Lab', musicSynth: 'Music Synthesizer', logicLab: 'Logic Lab',
+      volume: '3D Volume Explorer', spaceExplorer: 'Space Explorer'
+    };
+    const cards = Object.keys(titles).map(id => {
+      const at = hub.indexOf("id: '" + id + "'", catalog);
+      expect(at, id).toBeGreaterThan(catalog);
+      const tile = extractBalanced(hub, hub.lastIndexOf('{', at), '{', '}');
+      return runInNewContext('(' + tile + ')', { t: (_, fallback) => fallback });
+    });
+    const matcher = loadMatcher();
+    for (const index of [null, JSON.parse(readFileSync('tool_index.json', 'utf8'))]) {
+      matcher.window.ALLO_TOOL_INDEX = index;
+      for (const [id, title] of Object.entries(titles)) {
+        expect(matcher.grid(title, cards)[0], title).toBe(id);
+        expect(matcher.localMatches(title, cards)[0]?.id, title).toBe(id);
+      }
+    }
+  });
+
   it('finds the avian labs by the activity names learners see before plugins load', () => {
     const hub = readHost();
     const matcher = loadMatcher();

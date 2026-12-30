@@ -834,6 +834,7 @@ function ConceptSortView(props) {
   React.useEffect(function () {
     setReviewFilter('');
     setOpenRefineItemId(null);
+    _localReasoningState[1]('');
     _localPlacementReasonsState[1]({});
     if (speakingCsRef.current || spokeRef.current) stopConceptSortSpeech();
   }, [csResId]);
@@ -945,8 +946,9 @@ function ConceptSortView(props) {
     }
   };
   var ownResp = props.studentResponses && typeof props.studentResponses === 'object' && csResId != null && Object.prototype.hasOwnProperty.call(props.studentResponses, csResId) ? props.studentResponses[csResId] : null;
-  var studentReasoning = ownResp && typeof ownResp.reasoning === 'string' ? ownResp.reasoning : _localReasoningState[0];
-  var studentPlacementReasons = ownResp && ownResp.placementReasons && typeof ownResp.placementReasons === 'object' && !Array.isArray(ownResp.placementReasons) ? conceptSortNormalizePlacementReasons(ownResp.placementReasons) : _localPlacementReasonsState[0];
+  var controlledResponses = csResId != null && props.studentResponses != null && typeof props.handleStudentInput === 'function';
+  var studentReasoning = ownResp && typeof ownResp.reasoning === 'string' ? ownResp.reasoning : controlledResponses ? '' : _localReasoningState[0];
+  var studentPlacementReasons = ownResp && ownResp.placementReasons && typeof ownResp.placementReasons === 'object' && !Array.isArray(ownResp.placementReasons) ? conceptSortNormalizePlacementReasons(ownResp.placementReasons) : controlledResponses ? {} : _localPlacementReasonsState[0];
   var _csCrisisState = React.useState('');
   var csCrisisMsg = _csCrisisState[0];
   var setCsCrisisMsg = _csCrisisState[1];
@@ -1028,7 +1030,7 @@ function ConceptSortView(props) {
   };
   var updateStudentReasoning = function (val) {
     var nextVal = String(val || '').slice(0, 2000);
-    _localReasoningState[1](nextVal);
+    if (!controlledResponses) _localReasoningState[1](nextVal);
     if (typeof props.handleStudentInput === 'function' && csResId != null) {
       props.handleStudentInput(csResId, 'reasoning', nextVal);
     }
@@ -1040,7 +1042,7 @@ function ConceptSortView(props) {
   };
   var updatePlacementReasons = function (nextMap) {
     var cleaned = conceptSortNormalizePlacementReasons(nextMap);
-    _localPlacementReasonsState[1](cleaned);
+    if (!controlledResponses) _localPlacementReasonsState[1](cleaned);
     if (typeof props.handleStudentInput === 'function' && csResId != null) {
       props.handleStudentInput(csResId, 'placementReasons', cleaned);
     }
@@ -1429,7 +1431,7 @@ function ConceptSortView(props) {
   }, /*#__PURE__*/React.createElement("label", {
     htmlFor: "concept-sort-reasoning-input",
     className: "block text-xs font-bold text-indigo-900 uppercase tracking-wider"
-  }, _conceptSortText(t, 'concept_sort.reasoning_label', 'Why did you group the cards this way?')), hasAnyReasoning && typeof props.handleStudentInput === 'function' && /*#__PURE__*/React.createElement("span", {
+  }, _conceptSortText(t, 'concept_sort.reasoning_label', 'Why did you group the cards this way?')), hasAnyReasoning && props.studentWorkStatus === 'saved' && typeof props.handleStudentInput === 'function' && /*#__PURE__*/React.createElement("span", {
     role: "status",
     "data-concept-sort-reasoning-saved": "true",
     className: "text-xs font-semibold text-emerald-700"
@@ -1516,7 +1518,8 @@ function ConceptSortView(props) {
       var after = prev.slice(end);
       var lead = before && !/[\s(\[“‘]$/.test(before) ? ' ' : '';
       var trail = after && !/^[\s.,?!:)\]”’،؛؟]/.test(after) ? ' ' : '';
-      var nextVal = (before + lead + clean + trail + after).slice(0, 2000);
+      var nextVal = before + lead + clean + trail + after;
+      if (nextVal.length > 2000) return 'character-limit';
       updateStudentReasoning(nextVal);
       if (el && el.isConnected && typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
         var caretPos = Math.min(nextVal.length, before.length + lead.length + clean.length);

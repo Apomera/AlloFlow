@@ -140,7 +140,8 @@ describe('glossary sort (host)', () => {
 describe('host wiring', () => {
   it('owns glossarySort state and hands it to the glossary view', () => {
     expect(ANTI.includes("const [glossarySort, setGlossarySort] = useState('lesson');"), 'glossarySort state').toBe(true);
-    const props = sliceBetween(ANTI, 'React.createElement(window.AlloModules.GlossaryView, {', 'WordScrambleGame: window.AlloModules', { label: 'GlossaryView props' });
+    // The games now use local adapters. Bound this check to the view's own props.
+    const props = sliceBetween(ANTI, 'React.createElement(window.AlloModules.GlossaryView, {', '\n                })}', { label: 'GlossaryView props' });
     expect(props.includes('glossarySearchTerm, glossaryFilter, glossaryImageSize, glossaryRefinementInputs,\n                    glossarySort, setGlossarySort,\n'), 'props line').toBe(true);
   });
   it('returns nothing for a non-glossary resource', () => {

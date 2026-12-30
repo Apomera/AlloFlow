@@ -47,6 +47,8 @@ describe('PAE v4 Data Banks — Schema, Content Integrity, Safety & Parity', () 
     expect(waitlist.honestTranslationNote.length).toBeGreaterThan(30);
     expect(waitlist.intakeAddress).toContain('14 Locust St');
 
+    expect(waitlist.languages.en.subtitle).toMatch(/optional.*no effect.*waitlist/i);
+    expect(waitlist.languages.en.intakeReturnNote).toMatch(/Room 2.*share .*only if you want/i);
     const seenTitles = new Set();
     for (const code of EXPECTED_LANGS) {
       const entry = waitlist.languages[code];
@@ -83,6 +85,7 @@ describe('PAE v4 Data Banks — Schema, Content Integrity, Safety & Parity', () 
 
       expect(typeof entry.smsShareTemplate).toBe('string');
       expect(entry.smsShareTemplate).toContain('{URL}');
+      expect(JSON.stringify(entry)).not.toMatch(/\b(?:TVM|WIOA|MaineSTARS|MSG)\b|#playlist=/i);
       expect(entry.smsShareTemplate.trim().length).toBeGreaterThan(30);
 
       expect(typeof entry.privacyNote).toBe('string');
@@ -90,7 +93,7 @@ describe('PAE v4 Data Banks — Schema, Content Integrity, Safety & Parity', () 
     }
   });
 
-  it('validates casas_steps_goals_practice.json (40 items across Form A & B, balanced domains, valid EFL bands & playlist links)', () => {
+  it('validates casas_steps_goals_practice.json (40 items across Form A & B, balanced domains, suggested topics and playlist links)', () => {
     expect(casas.disclaimer).toMatch(/not an official CASAS/i);
     expect(casas.disclaimer).toMatch(/NRS EFL/i);
 
@@ -103,7 +106,8 @@ describe('PAE v4 Data Banks — Schema, Content Integrity, Safety & Parity', () 
       expect(band.minPct).toBeGreaterThan(prevMinPct);
       prevMinPct = band.minPct;
       expect(band.label.length).toBeGreaterThan(5);
-      expect(band.scaleRangeLabel).toMatch(/Estimated Practice Band/i);
+      expect(band).not.toHaveProperty('scaleRangeLabel');
+      expect(band.label).not.toMatch(/\b(?:EFL|NRS|CASAS|placement)\b/i);
       expect(validPlaylistIds.has(band.recommendedPlaylistId)).toBe(true);
     }
 

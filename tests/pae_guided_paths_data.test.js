@@ -68,6 +68,7 @@ const REQUIRED_I18N_KEYS = [
   'minutesShort',
   'tvmUnitLabel',
   'intakeSignOff',
+  'practiceOnly',
 ];
 
 describe('PAE Guided Learning Paths Data — 3 Paths × 12 Lessons × 4 Steps + 12-Lang i18n', () => {
@@ -91,6 +92,8 @@ describe('PAE Guided Learning Paths Data — 3 Paths × 12 Lessons × 4 Steps + 
     expect(guided.honestTranslationNote.trim().length).toBeGreaterThan(30);
     expect(Object.keys(guided.i18n).sort()).toEqual([...EXPECTED_LANGS].sort());
 
+    expect(guided.i18n.en.strings.intakeSignOff).toMatch(/share .*only if you want/i);
+    expect(guided.i18n.en.strings.practiceOnly).toMatch(/practice/i);
     const seenSectionTitles = new Set();
     for (const code of EXPECTED_LANGS) {
       const entry = guided.i18n[code];
@@ -114,6 +117,9 @@ describe('PAE Guided Learning Paths Data — 3 Paths × 12 Lessons × 4 Steps + 
       expect(entry.strings.listenNative).toContain('{lang}');
       expect(entry.strings.minutesShort).toContain('{min}');
       expect(entry.strings.intakeSignOff).toContain('14 Locust St');
+      for (const key of ['printProgressSlip', 'tvmUnitLabel', 'intakeSignOff', 'practiceOnly']) {
+        expect(entry.strings[key]).not.toMatch(/\b(?:TVM|WIOA|MaineSTARS|MSG)\b/i);
+      }
 
       for (const pathId of EXPECTED_PATH_IDS) {
         const pStrings = entry.strings.paths?.[pathId];

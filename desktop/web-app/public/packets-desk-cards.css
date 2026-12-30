@@ -1,0 +1,428 @@
+/* Multi-Tool Zero-Storage Student QR Desk Card Sheet stylesheet.
+   Zero inline styles; WCAG 2.1 AA compliant across Light, Dark, Forced-Colors, 320px, and Print. */
+.dc-main {
+  padding: 20px 0 48px;
+}
+
+.dc-card-panel {
+  padding: 20px 22px;
+  border-radius: 14px;
+  border: 1px solid var(--line, #cbd5e1);
+  background: var(--surface, #ffffff);
+  margin-bottom: 18px;
+}
+
+.dc-card-panel h1 {
+  margin: 0 0 8px;
+  font-size: 1.55rem;
+}
+
+.dc-card-panel h2 {
+  margin: 0 0 8px;
+  font-size: 1.15rem;
+}
+
+.dc-presets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.dc-presets-label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--ink, #0f172a);
+}
+
+.dc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.dc-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dc-field label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--ink, #0f172a);
+}
+
+.dc-field textarea,
+.dc-field select,
+.dc-school-input,
+.dc-compact-select {
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line-strong, #64748b);
+  background: var(--surface, #ffffff);
+  color: var(--ink, #0f172a);
+  font: inherit;
+  font-size: 0.9rem;
+}
+
+.dc-compact-select {
+  padding: 4px 8px;
+  font-size: 0.84rem;
+}
+
+.dc-school-input {
+  min-width: 170px;
+  max-width: 240px;
+}
+
+.dc-inline-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.dc-checks {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 10px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--line, #cbd5e1);
+  background: var(--note, #f1f5f9);
+}
+
+.dc-tool-summary-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.dc-tool-count-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  background: var(--surface, #ffffff);
+  color: var(--ink, #0f172a);
+  border: 1px solid var(--line-strong, #64748b);
+}
+
+.dc-tool-count-badge[data-crowded="true"] {
+  border-color: #b45309;
+  color: #92400e;
+  background: #fef3c7;
+}
+
+:is(html[data-theme="dark"], html[data-reading-theme="dark"], html.theme-dark) .dc-tool-count-badge[data-crowded="true"] {
+  border-color: #f59e0b;
+  color: #fde68a;
+  background: #451a03;
+}
+
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .dc-tool-count-badge[data-crowded="true"] {
+  border: 2px solid var(--accent, #ffff00);
+  color: var(--accent, #ffff00);
+  background: var(--surface, #000000);
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-theme="contrast"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]):not([data-reading-theme="highContrast"]) .dc-tool-count-badge[data-crowded="true"] {
+    border-color: #f59e0b;
+    color: #fde68a;
+    background: #451a03;
+  }
+}
+
+.dc-tool-group {
+  border-top: 1px solid var(--line, #cbd5e1);
+  padding-top: 8px;
+}
+
+.dc-tool-group-title {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted, #475569);
+  margin-bottom: 6px;
+}
+
+.dc-tool-group-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
+  gap: 6px 10px;
+}
+
+.dc-checks label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  min-height: 36px;
+  cursor: pointer;
+}
+
+.dc-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 14px;
+}
+
+.dc-status {
+  margin: 8px 0 0;
+  font-size: 0.88rem;
+  color: var(--muted, #475569);
+  font-weight: 600;
+}
+
+.dc-sheet {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.dc-student-card {
+  border: 2px solid var(--ink, #0f172a);
+  border-radius: 12px;
+  padding: 12px 14px;
+  background: #ffffff;
+  color: #0f172a;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.dc-student-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  border-bottom: 1.5px solid #cbd5e1;
+  padding-bottom: 6px;
+  margin-bottom: 10px;
+}
+
+.dc-student-head strong {
+  font-size: 1.05rem;
+}
+
+.dc-student-meta {
+  font-size: 0.76rem;
+  color: #475569;
+  font-weight: 600;
+}
+
+.dc-qr-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 8px;
+}
+
+.dc-qr-tile {
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 8px;
+  text-align: center;
+  background: #ffffff;
+  forced-color-adjust: none;
+}
+
+.dc-qr-tile img {
+  width: 112px;
+  height: 112px;
+  display: block;
+  margin: 0 auto 6px;
+  padding: 6px;
+  background: #ffffff;
+  image-rendering: pixelated;
+  forced-color-adjust: none;
+}
+
+.dc-qr-label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.dc-card-footer {
+  margin: 8px 0 0;
+  padding-top: 6px;
+  border-top: 1px dashed #cbd5e1;
+  font-size: 0.74rem;
+  color: #334155;
+  text-align: center;
+  font-weight: 600;
+}
+
+.dc-group-header {
+  grid-column: 1 / -1;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1.5px solid var(--ink, #0f172a);
+  background: var(--note, #f1f5f9);
+  color: var(--ink, #0f172a);
+  font-size: 0.92rem;
+  font-weight: 800;
+}
+
+.dc-tent-back {
+  display: none;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 2px dashed #64748b;
+  text-align: center;
+  font-size: 0.82rem;
+  color: #334155;
+}
+
+/* Format-specific layouts (zero inline styles) */
+.dc-sheet[data-print-format="quarter"] .dc-qr-tile img {
+  width: 120px;
+  height: 120px;
+}
+
+.dc-sheet[data-print-format="badge"] {
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 8px;
+}
+
+.dc-sheet[data-print-format="badge"] .dc-student-card {
+  padding: 8px 10px;
+  border-width: 1.5px;
+}
+
+.dc-sheet[data-print-format="badge"] .dc-qr-row {
+  grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+  gap: 6px;
+}
+
+.dc-sheet[data-print-format="badge"] .dc-qr-tile {
+  padding: 4px;
+}
+
+.dc-sheet[data-print-format="badge"] .dc-qr-tile img {
+  width: 80px;
+  height: 80px;
+  padding: 4px;
+}
+
+.dc-sheet[data-print-format="tent"] {
+  grid-template-columns: 1fr;
+}
+
+.dc-sheet[data-print-format="tent"] .dc-tent-back {
+  display: block;
+}
+
+.dc-sheet[data-print-format="large"] {
+  grid-template-columns: 1fr;
+}
+
+.dc-sheet[data-print-format="large"] .dc-student-card {
+  padding: 20px 22px;
+  border-width: 3px;
+}
+
+.dc-sheet[data-print-format="large"] .dc-student-head strong {
+  font-size: 1.45rem;
+}
+
+.dc-sheet[data-print-format="large"] .dc-qr-tile img {
+  width: 148px;
+  height: 148px;
+  padding: 8px;
+}
+
+.dc-sheet[data-print-format="large"] .dc-qr-label {
+  font-size: 0.96rem;
+}
+
+@media (forced-colors: active) {
+  .dc-card-panel,
+  .dc-student-card,
+  .dc-group-header {
+    border: 1px solid CanvasText;
+    background: Canvas;
+    color: CanvasText;
+  }
+  .dc-tool-count-badge[data-crowded="true"] {
+    border: 2px solid Highlight;
+    background: Highlight;
+    color: HighlightText;
+  }
+  .dc-qr-tile,
+  .dc-qr-tile img {
+    forced-color-adjust: none;
+    background: #ffffff;
+    color: #000000;
+    border-color: CanvasText;
+  }
+  .dc-qr-label {
+    color: #000000;
+  }
+}
+
+@media print {
+  .skip,
+  .top,
+  .foot,
+  .no-print {
+    display: none !important;
+  }
+  .dc-main {
+    padding: 0;
+  }
+  .dc-sheet {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 0;
+    overflow: visible;
+  }
+  .dc-student-card,
+  .dc-qr-row,
+  .dc-qr-tile {
+    overflow: visible;
+  }
+  .dc-qr-tile,
+  .dc-qr-tile img {
+    background: #ffffff;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .dc-sheet[data-print-format="badge"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .dc-sheet[data-print-format="tent"],
+  .dc-sheet[data-print-format="large"] {
+    grid-template-columns: 1fr;
+  }
+  .dc-sheet[data-print-format="tent"] .dc-student-card,
+  .dc-sheet[data-print-format="large"] .dc-student-card {
+    break-after: page;
+    page-break-after: always;
+  }
+  .dc-group-header:not(:first-child) {
+    break-before: page;
+    page-break-before: always;
+  }
+  body {
+    background: #ffffff;
+    color: #000000;
+    color-scheme: light;
+  }
+}

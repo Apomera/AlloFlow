@@ -405,22 +405,30 @@ if(plt7125624Pack.id!=='praxis-plt-grades-7-12-5624'||plt7125624Pack.items?.leng
 if(schoolLibrarian5312Pack.id!=='praxis-school-librarian-5312'||schoolLibrarian5312Pack.items?.length!==500)throw Error('School Librarian 5312 release pack invalid');
 // Keep the guided-review API for callers that register compact packs.
 const guidedCore = require('./test_prep_guided_expansion_core.cjs');
-// Keep this downloadable file lazy. The hub needs only its digest and the
-// three current pack identities to carry independent results into a copy.
+// The guided entry is small. Only the separately pinned, self-contained
+// library can be downloaded with a learner's own question marks.
 const pae = require('./build_pae_study.cjs').buildPaeStudy();
-const paePage = path.join(root, 'pae-study.html');
-const paePublic = path.join(root, 'desktop/web-app/public/pae-study.html');
-if ([paePage, paePublic].some(file => !fs.existsSync(file) || fs.readFileSync(file, 'utf8') !== pae.html)) {
-  if (checkOnly) throw Error('PAE dashboard is stale. Rebuild with node dev-tools/build_pae_study.cjs and mirror pae-study.html.');
-  if (fs.existsSync(paePublic) && fs.readFileSync(paePublic, 'utf8') !== pae.html &&
-      (!fs.existsSync(paePage) || !fs.readFileSync(paePage).equals(fs.readFileSync(paePublic)))) {
-    throw Error('Review the differing PAE dashboard mirror before rebuilding.');
+const stalePae = [];
+for (const [name, text] of Object.entries(pae.files)) {
+  const page = path.join(root, name);
+  const previous = fs.existsSync(page) && fs.readFileSync(page, 'utf8');
+  let stale = previous !== text;
+  for (const folder of ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']) {
+    if (!fs.existsSync(path.join(root, folder))) continue;
+    const peer = path.join(root, folder, name);
+    const current = fs.existsSync(peer) && fs.readFileSync(peer, 'utf8');
+    if (current && current !== text && current !== previous) throw Error('Review differing PAE mirror ' + peer);
+    if (current !== text) stale = true;
   }
-  writeGeneratedFile(paePage, pae.html);
-  require('./mirror_deliverables.cjs').mirrorDeliverables(['pae-study.html']);
+  if (stale) stalePae.push(name);
+}
+if (stalePae.length) {
+  if (checkOnly) throw Error('Rebuild and mirror PAE files: ' + stalePae.join(', '));
+  for (const name of stalePae) writeGeneratedFile(path.join(root, name), pae.files[name]);
+  require('./mirror_deliverables.cjs').mirrorDeliverables(stalePae);
 }
 const prelude = 'const TEST_PREP_GUIDED_EXPANSION = (' + guidedCore.factorySource + ')();\n\n'
-  + 'const TEST_PREP_PAE_BUNDLE = ' + JSON.stringify({ sha256: pae.sha256, tracks: pae.tracks }) + ';\n\n'
+  + 'const TEST_PREP_PAE_BUNDLE = ' + JSON.stringify({ sha256: pae.sha256, librarySha256: pae.librarySha256, tracks: pae.tracks }) + ';\n\n'
   + 'const TEST_PREP_REFERENCE_CATALOG = ' + JSON.stringify(referenceCatalog) + ';\n\n'
   + 'const EPPP_INTEGRATED_2027_PREVIEW_PACK = ' + JSON.stringify(eppp2027PreviewPack) + ';\n\n';
 // Compile only the JSX source. Keeping the already-serialized data prelude

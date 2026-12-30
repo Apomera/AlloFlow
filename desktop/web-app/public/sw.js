@@ -325,6 +325,10 @@ self.addEventListener('fetch', (event) => {
     }
 
     if (event.request.mode === 'navigate') {
+        // The desktop server bundles these standalone documents beside the app shell.
+        if (self.registration.scope === url.origin + '/app/'
+            && /^(?:localhost|127\.0\.0\.1|\[::1\])$/.test(url.hostname)
+            && /^\/app\/(?:packets(?:-[a-z0-9]+)*|pae-study|pae-library)\.html$/.test(url.pathname)) return;
         // New HTML belongs to its own waiting worker. Never refresh A's shell
         // to B while a classroom has chosen Later or is still using A.
         event.respondWith(releaseResponse(SHELL_URL));

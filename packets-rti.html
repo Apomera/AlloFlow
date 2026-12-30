@@ -22,6 +22,7 @@
 <script src="packets_rti_math.js" defer></script>
 <script src="packets_rti_forms.js" defer></script>
 <script src="packets_rti_stats.js" defer></script>
+<script src="packets_math_instruction.js" defer></script>
 <script src="packets_rti_study.js" defer></script>
 <script src="packets_rti_vault.js" defer></script>
 <script src="packets_studio_helpers.js" defer></script>
@@ -42,79 +43,108 @@
     <details class="top-menu">
       <summary>All tools</summary>
       <nav aria-label="Other Packets tools">
-                                  <div class="top-menu-group" role="group" aria-labelledby="top-menu-g1">
-                                    <span class="top-menu-label" id="top-menu-g1">Reading &amp; sounds</span>
-                                    <a href="packets-pathway.html">Guided Reading Pathway</a>
-                                    <a href="packets-make.html">Phonics &amp; Sounds</a>
-                                    <a href="packets-sound-check.html">Sound Skills Check</a>
-                                    <a href="packets-cat.html">Word Reading Check</a>
-                                    <a href="packets-literacy-cbm.html">Reading Fluency Checks</a>
-                                    <a href="packets-symbol-runner.html">Quick Naming</a>
-                                    <a href="packets-maze.html">Maze Reading</a>
-                                    <a href="packets-comprehension.html">Guided Comprehension</a>
-                                    <a href="packets-read-along.html">Read-Along</a>
-                                    <a href="packets-chain-teach.html">Teach Word Chaining</a>
-                                    <a href="packets-fluency-teach.html">Teach Fluency &amp; Echo Reading</a>
-                                    <a href="packets-story-trail.html">Wordwright&#39;s Cottage (Story Trail)</a>
-                                    <a href="packets-reading-plan.html">Reading plans</a>
-                                  </div>
-                                  <div class="top-menu-group" role="group" aria-labelledby="top-menu-g2">
-                                    <span class="top-menu-label" id="top-menu-g2">Vocabulary &amp; writing</span>
-                                    <a href="packets-vocab.html">Vocabulary</a>
-                                    <a href="packets-morphology.html">Multisyllabic Words &amp; Morphology</a>
-                                    <a href="packets-grammar.html">Grammar &amp; Academic Syntax</a>
-                                    <a href="packets-vocab-teach.html">Teach Vocabulary (On Screen)</a>
-                                    <a href="packets-morphology-teach.html">Teach Multisyllabic Words &amp; Morphology</a>
-                                    <a href="packets-spelling-teach.html">Teach Spelling &amp; Dictation</a>
-                                    <a href="packets-sentence-teach.html">Teach Sentence Building</a>
-                                    <a href="packets-choice.html">Choice, Sort &amp; Write</a>
-                                    <a href="packets-present-export.html">Present &amp; print</a>
-                                  </div>
-                                  <div class="top-menu-group" role="group" aria-labelledby="top-menu-g3">
-                                    <span class="top-menu-label" id="top-menu-g3">Math &amp; STEM</span>
-                                    <a href="packets-math-pathway.html">Guided Math Pathway</a>
-                                    <a href="packets-math-practice.html">Math Fact Practice</a>
-                                    <a href="packets-math-teach.html">Teach Math Facts (On Screen)</a>
-                                    <a href="packets-math-routines.html">Visual Math Lessons</a>
-                                    <a href="packets-place-value-teach.html">Teach Place Value &amp; Regrouping</a>
-                                    <a href="packets-area-model-teach.html">Teach Multiplication Area Models</a>
-                                    <a href="packets-word-problem-teach.html">Teach Word-Problem Schemas</a>
-                                    <a href="packets-fraction-teach.html">Teach Fraction Comparison</a>
-                                    <a href="packets-time-teach.html">Teach Clocks &amp; Elapsed Time</a>
-                                    <a href="packets-balance-teach.html">Teach Balance-Scale Equations</a>
-                                    <a href="packets-number-line-teach.html">Teach Open Number Lines &amp; Integers</a>
-                                    <a href="packets-check.html">Math Check</a>
-                                    <a href="packets-manipulatives.html">Visual Math Manipulatives</a>
-                                    <a href="packets-math-studio.html">Math Intervention Studio</a>
-                                    <a href="packets-stem-lab.html">STEM Quick Checks</a>
-                                  </div>
-                                  <div class="top-menu-group" role="group" aria-labelledby="top-menu-g4">
-                                    <span class="top-menu-label" id="top-menu-g4">Life skills, communication &amp; focus</span>
-                                    <a href="packets-life-skills.html">Life Skills &amp; Transition</a>
-                                    <a href="packets-aac.html">AAC Boards</a>
-                                    <a href="packets-sel.html">Focus &amp; Calm-Down Tools</a>
-                                  </div>
-                                  <div class="top-menu-group" role="group" aria-labelledby="top-menu-g5">
-                                    <span class="top-menu-label" id="top-menu-g5">Packs &amp; playlists</span>
-                                    <a href="packets-class.html">Make for my class</a>
-                                    <a href="packets-lesson-block.html">Small-Group Lesson Block</a>
-                                    <a href="packets-week-planner.html">Weekly Rotation Planner</a>
-                                    <a href="packets-quiz-export.html">Offline Quiz &amp; Paper Exit Ticket</a>
-                                    <a href="packets-packs.html">Starter Pack Library</a>
-                                    <a href="packets-playlist.html">Unit Playlists</a>
-                                    <a href="packets-open.html">Open a practice file</a>
-                                    <a href="packets-compile.html">Bring In from AlloFlow</a>
-                                  </div>
-                                  <div class="top-menu-group" role="group" aria-labelledby="top-menu-g6">
-                                    <span class="top-menu-label" id="top-menu-g6">Results</span>
-                                    <a href="packets-results.html">Add up results</a>
-                                    <a href="packets-my-progress.html">My Reading Progress (Students)</a>
-                                    <a href="packets-district-console.html">District Progress Console</a>
-                                    <a href="packets-district-setup.html">District Setup</a>
-                                    <a href="packets-rti.html" aria-current="page">RTI studies and local norms</a>
-                                    <a href="packets-qr.html">Collect results by QR code</a>
-                                  </div>
-                                                                </nav>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g1">
+          <span class="top-menu-label" id="top-menu-g1">Reading &amp; sounds</span>
+          <a href="packets-pathway.html">Guided Reading Pathway</a>
+          <a href="packets-make.html">Phonics &amp; Sounds</a>
+          <a href="packets-sound-check.html">Sound Skills Check</a>
+          <a href="packets-cat.html">Word Reading Check</a>
+          <a href="packets-literacy-cbm.html">Reading Fluency Checks</a>
+          <a href="packets-symbol-runner.html">Quick Naming</a>
+          <a href="packets-maze.html">Maze Reading</a>
+          <a href="packets-comprehension.html">Guided Comprehension</a>
+          <a href="packets-read-along.html">Read-Along</a>
+          <a href="packets-chain-teach.html">Teach Word Chaining</a>
+          <a href="packets-fluency-teach.html">Teach Fluency &amp; Echo Reading</a>
+          <a href="packets-story-trail.html">Wordwright&#39;s Cottage (Story Trail)</a>
+          <a href="packets-reading-plan.html">Reading plans</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g2">
+          <span class="top-menu-label" id="top-menu-g2">Vocabulary &amp; writing</span>
+          <a href="packets-vocab.html">Vocabulary</a>
+          <a href="packets-morphology.html">Multisyllabic Words &amp; Morphology</a>
+          <a href="packets-grammar.html">Grammar &amp; Academic Syntax</a>
+          <a href="packets-vocab-teach.html">Teach Vocabulary (On Screen)</a>
+          <a href="packets-morphology-teach.html">Teach Multisyllabic Words &amp; Morphology</a>
+          <a href="packets-spelling-teach.html">Teach Spelling &amp; Dictation</a>
+          <a href="packets-sentence-teach.html">Teach Sentence Building</a>
+          <a href="packets-choice.html">Choice, Sort &amp; Write</a>
+          <a href="packets-typing.html">Accessible Typing Practice</a>
+          <a href="packets-present-export.html">Present &amp; print</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g3">
+          <span class="top-menu-label" id="top-menu-g3">Math &amp; STEM</span>
+          <a href="packets-math-pathway.html">Guided Math Pathway</a>
+          <a href="packets-math-practice.html">Math Fact Practice</a>
+          <a href="packets-math-teach.html">Teach Math Facts (On Screen)</a>
+          <a href="packets-math-routines.html">Visual Math Lessons</a>
+          <a href="packets-place-value-teach.html">Teach Place Value &amp; Regrouping</a>
+          <a href="packets-area-model-teach.html">Teach Multiplication Area Models</a>
+          <a href="packets-word-problem-teach.html">Teach Word-Problem Schemas</a>
+          <a href="packets-fraction-teach.html">Teach Fraction Comparison</a>
+          <a href="packets-time-teach.html">Teach Clocks &amp; Elapsed Time</a>
+          <a href="packets-balance-teach.html">Teach Balance-Scale Equations</a>
+          <a href="packets-number-line-teach.html">Teach Open Number Lines &amp; Integers</a>
+          <a href="packets-check.html">Math Check</a>
+          <a href="packets-manipulatives.html">Visual Math Manipulatives</a>
+          <a href="packets-math-studio.html">Math Intervention Studio</a>
+          <a href="packets-math-placement.html">Math Practice-Track Check (Grades 6–12)</a>
+          <a href="packets-math-secondary.html">Secondary Math Practice Maker (Grades 6–12)</a>
+          <a href="packets-ratio-teach.html">Teach Ratios &amp; Double Number Lines</a>
+          <a href="packets-coord-teach.html">Teach Coordinate Plane &amp; Linear Slope</a>
+          <a href="packets-geom-teach.html">Teach Geometry, Angles &amp; Volume</a>
+          <a href="packets-data-teach.html">Teach Data, Statistics &amp; Probability</a>
+          <a href="packets-stem-lab.html">STEM Quick Checks</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g4">
+          <span class="top-menu-label" id="top-menu-g4">STEM labs</span>
+          <a href="packets-stem-suite.html">STEM Labs (Grades 6–12)</a>
+          <a href="packets-graphcalc.html">Accessible Graphing Calculator</a>
+          <a href="packets-algebra.html">Algebra &amp; Equation Lab</a>
+          <a href="packets-stats.html">Statistics &amp; Data Lab</a>
+          <a href="packets-calculus.html">Calculus &amp; Riemann Sums Lab</a>
+          <a href="packets-optics.html">Optics &amp; Wave Physics Lab</a>
+          <a href="packets-magnetism.html">Magnetism &amp; Electromagnetism Lab</a>
+          <a href="packets-physics.html">Physics Mechanics &amp; Projectile Lab</a>
+          <a href="packets-chemistry.html">Chemistry &amp; Equation Balancing Lab</a>
+          <a href="packets-genetics.html">Genetics &amp; Punnett Square Lab</a>
+          <a href="packets-dna.html">DNA &amp; CRISPR Lab</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g5">
+          <span class="top-menu-label" id="top-menu-g5">Life skills, communication &amp; focus</span>
+          <a href="packets-life-skills.html">Life Skills &amp; Transition</a>
+          <a href="packets-aac.html">AAC Boards</a>
+          <a href="packets-sel.html">Focus &amp; Calm-Down Tools</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g6">
+          <span class="top-menu-label" id="top-menu-g6">Packs &amp; playlists</span>
+          <a href="packets-class.html">Make for my class</a>
+          <a href="packets-lesson-block.html">Small-Group Lesson Block</a>
+          <a href="packets-projector.html">Classroom Projector</a>
+          <a href="packets-desk-cards.html">Multi-Tool QR Desk Cards</a>
+          <a href="packets-week-planner.html">Weekly Rotation Planner</a>
+          <a href="packets-quiz-export.html">Offline Quiz &amp; Paper Exit Ticket</a>
+          <a href="packets-packs.html">Starter Pack Library</a>
+          <a href="packets-playlist.html">Unit Playlists</a>
+          <a href="packets-open.html">Open a practice file</a>
+          <a href="packets-compile.html">Bring In from AlloFlow</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g7">
+          <span class="top-menu-label" id="top-menu-g7">School resources</span>
+          <a href="packets-pilot-kit.html">School Pilot Kit</a>
+          <a href="packets-vpat.html">Accessibility reports &amp; IT brief</a>
+          <a href="packets-typing-vpat.html">Typing accessibility report</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g8">
+          <span class="top-menu-label" id="top-menu-g8">Results</span>
+          <a href="packets-results.html">Add up results</a>
+          <a href="packets-my-progress.html">My progress (reading, math and typing)</a>
+          <a href="packets-district-console.html">Class progress</a>
+          <a href="packets-district-setup.html">District Setup</a>
+          <a href="packets-rti.html" aria-current="page">RTI studies and local norms</a>
+          <a href="packets-qr.html">Collect results by QR code</a>
+        </div>
+      </nav>
     </details>
     <a class="top-link" href="packets-results.html">Add up results</a>
   </div>
@@ -129,8 +159,8 @@
       <li>Your browser reads and builds study files on this device. Nothing is uploaded.</li>
       <li>Nothing is sent. This page cannot connect to anything: the rule below tells the browser to refuse every connection, and the browser enforces it.</li>
       <li>This page runs without AI. Forms, participation checks, and local statistics run from fixed local rules in this tab.</li>
-      <li>Work stays in memory only until you save a study file or close this tab (an optional one-time handoff from Add up results is read and immediately removed on arrival). Nothing is written to cookies.</li>
-      <li>This page initially loads <span id="file-count">twenty-two</span> files, all from this site: the page itself, three stylesheets (<code>packets.css</code>, <code>packets-rti.css</code>, <code>packets-evidence.css</code>), seventeen scripts (<code>packets-page.js</code>, <code>psychometric_math_probes.js</code>, <code>psychometric_literacy_probes.js</code>, <code>packet_check_builder.js</code>, <code>packets_results_reader.js</code>, <code>packets_zip.js</code>, <code>packets_rti_math.js</code>, <code>packets_rti_forms.js</code>, <code>packets_rti_stats.js</code>, <code>packets_rti_study.js</code>, <code>packets_rti_vault.js</code>, <code>packets_studio_helpers.js</code>, <code>packets_pilot.js</code>, <code>packets_handoff.js</code>, <code>packets_plaafp.js</code>, <code>packets_iep_family.js</code>, <code>packets-rti.js</code>) and the icon in the browser tab. When you open, start, lock, or export a study, the page loads up to four additional local scripts from this site on demand (<code>word_sounds_wordlist_en.js</code>, <code>word_sounds_take_home_loader.js</code>, <code>packet_maze_builder.js</code>, <code>packets_qr_crypto.js</code>). It loads no fonts, no trackers and nothing from another site.</li>
+      <li>Work stays in memory only until you save a study file or close this tab (the page reads and removes any one-time handoff from Add up results or Class progress on arrival). Nothing is written to cookies.</li>
+      <li>This page initially loads <span id="file-count">twenty-three</span> files, all from this site: the page itself, three stylesheets (<code>packets.css</code>, <code>packets-rti.css</code>, <code>packets-evidence.css</code>), eighteen scripts (<code>packets-page.js</code>, <code>psychometric_math_probes.js</code>, <code>psychometric_literacy_probes.js</code>, <code>packet_check_builder.js</code>, <code>packets_results_reader.js</code>, <code>packets_zip.js</code>, <code>packets_rti_math.js</code>, <code>packets_rti_forms.js</code>, <code>packets_rti_stats.js</code>, <code>packets_math_instruction.js</code>, <code>packets_rti_study.js</code>, <code>packets_rti_vault.js</code>, <code>packets_studio_helpers.js</code>, <code>packets_pilot.js</code>, <code>packets_handoff.js</code>, <code>packets_plaafp.js</code>, <code>packets_iep_family.js</code>, <code>packets-rti.js</code>) and the icon in the browser tab. When you open, start, lock, or export a study, the page loads up to four additional local scripts from this site on demand (<code>word_sounds_wordlist_en.js</code>, <code>word_sounds_take_home_loader.js</code>, <code>packet_maze_builder.js</code>, <code>packets_qr_crypto.js</code>). It loads no fonts, no trackers and nothing from another site.</li>
       <li>There are no cookies and nothing to sign in to.</li>
     </ul>
     <p>The rule this page gives your browser. The browser refuses anything the rule does not allow:
@@ -143,6 +173,12 @@
   <p class="rti-cap">Response to intervention · Staff pilot</p>
   <h1>RTI studies and local norms</h1>
   <p class="intro">Give the same check under the same conditions, see who participated and follow students receiving extra support. These forms are being field tested. Keep your school’s established screening and referral procedures in place.</p>
+  <nav class="sec-ribbon" aria-label="Educator results workspace" data-educator-wayfinding="1">
+    <span class="sec-ribbon-label">Educator workspace</span>
+    <a href="packets-district-console.html">District Console</a>
+    <a href="packets-results.html">Add up results</a>
+    <a href="packets-rti.html" aria-current="page">RTI &amp; Local Norms</a>
+  </nav>
   <noscript><p>This workspace needs JavaScript. It runs on this device.</p></noscript>
   <div class="workbar">
     <div><strong id="scope">No study open</strong><p id="state">Files stay on this device. Save before closing.</p></div>
@@ -262,7 +298,9 @@
       <div class="rti-actions">
         <button type="button" class="btn" id="visit-template">Save daily log template</button>
         <button type="button" class="btn" id="visit-import">Load completed log</button>
+        <button type="button" class="btn" id="visit-import-pathway">Import Pathway session minutes into Implementation Log</button>
       </div>
+      <p class="sub">Import Guided Reading (Steps 1–16) or Guided Math (Steps 1–20) backpacks or take-home JSON files to log dated practice minutes for matching study codes. Imported practice minutes stay strictly in the Implementation Log and never enter local norms.</p>
     </details>
     <details><summary>Document a team review</summary>
       <div class="fields">
@@ -383,6 +421,7 @@
       <label>Date<input type="date" id="oral-date"></label>
       <label><span id="attempt-name">Attempted</span><input type="number" min="1" id="attempted"></label>
       <label>Errors<input type="number" min="0" id="errors"></label>
+      <label id="orf-sc-wrap" hidden>Self-corrections (SC, optional)<input type="number" min="0" id="orf-sc"></label>
       <label>Elapsed seconds<input type="number" min="0.1" step="0.1" id="seconds"></label>
     </div>
     <label class="tick"><input type="checkbox" id="attest">I verified the codes, supervision, conditions and assigned forms for these returns. I recorded any changes above.</label>
@@ -401,7 +440,7 @@
       <button type="button" id="miss" class="btn">Record missed check</button>
     </details>
     <details><summary>Where do custom checks belong?</summary>
-      <p>Use <a href="packets-maze.html">custom passages</a>, <a href="packets-check.html">your own math problems</a> or <a href="packets-make.html#help=dynamic">response to teaching</a> to identify what to teach. Review these files in <a href="packets-results.html">Add up results</a> and summarize the finding in a team review. Classroom returns stay outside this study’s norms.</p>
+      <p>Use <a href="packets-pathway.html">Guided Reading Pathway</a>, <a href="packets-math-pathway.html">Guided Math Pathway</a>, <a href="packets-maze.html">custom passages</a>, <a href="packets-check.html">your own math problems</a> or <a href="packets-make.html#help=dynamic">response to teaching</a> to identify what to teach. Review classroom files in <a href="packets-results.html">Add up results</a> or <a href="packets-district-console.html">District Progress Console</a>, or log Pathway practice minutes in the Implementation Log under Interventions. Classroom returns stay outside this study’s norms.</p>
     </details>
   </section>
   </div>

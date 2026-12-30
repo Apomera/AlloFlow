@@ -564,7 +564,8 @@
       "recovery_help": "Keep this page open. Retry saving or download a copy before leaving.",
       "expiration": "Drafts expire after 7 days.",
       "retry": "Retry save",
-      "submission_failed": "Your assessment has not been submitted because this browser could not save it. Keep this page open, download your draft, or retry submission when local saving is available."
+      "submission_failed": "Your assessment has not been submitted because this browser could not save it. Keep this page open, download your draft, or retry submission when local saving is available.",
+      "label": "Quiz draft"
     },
     "review": {
       "download_draft": "Download draft",
@@ -624,7 +625,8 @@
       "confidence_need_support": "I need support",
       "confidence_unsure_now": "I am unsure",
       "selected": "Selected",
-      "skipped": "Response skipped"
+      "skipped": "Response skipped",
+      "next_unanswered": "Next unanswered"
     },
     "fill_blank": {
       "key_match": "Correct. Your answer matches the answer key.",
@@ -1361,6 +1363,57 @@
       "your_teacher_will_release_feedback_after": "Your teacher will release feedback after submission.",
       "explain_highlight": "Explain "
     },
-    "download_my_portfolio": "Download my portfolio"
+    "download_my_portfolio": "Download my portfolio",
+    "teacher_actions": "Present, play, edit & answer key",
+    "change_review": {
+      "conflict": "The answer text and saved choice number disagree. Review the key for this question.",
+      "review_suggestion": "Review suggested key for Q{n}",
+      "check": "Check Q{n} only",
+      "rewrite": "Rewrite Q{n} only",
+      "correct": "Correct the key for Q{n}",
+      "compare": "Compare changes",
+      "all": "Repair the entire assessment",
+      "whole_warning": "This can rewrite every question, answer choice and explanation. You can compare the proposed assessment before saving.",
+      "media": "Embedded file",
+      "type": "Question type",
+      "prompt": "Question",
+      "position": "Correct choice number",
+      "answers": "Correct answers",
+      "explanation": "Explanation",
+      "rationale": "Rationale",
+      "feedback": "Feedback",
+      "option_feedback": "Feedback for each choice",
+      "previous_check": "Previous fact check",
+      "verdict": "Verification status",
+      "concept": "Concept",
+      "updated": "{name} (updated)",
+      "question": "Question {n}",
+      "all_title": "Review the entire assessment",
+      "item_title": "Review changes to question {n}",
+      "count": "{changed} questions changed or added. Review every change before saving.",
+      "limited": "Only question {n} will change. All other questions will stay as they are.",
+      "verify_note": "Check that the explanation and choice feedback still fit the answer. Run the fact check again to verify the new key.",
+      "drafted": "The previous check supplied this draft explanation. Edit it before sharing with students.",
+      "reuse": "Use the previous check as a draft",
+      "restore_note": "Use the original explanation",
+      "removal": "I reviewed the explanations or feedback that will be removed.",
+      "stale": "This question or assessment changed during review. Close this comparison and start again.",
+      "saving": "Saving…",
+      "save_all": "Save all changes",
+      "failed": "The change could not be verified. Your current work was kept. Reopen the question to try again.",
+      "invalid": "The proposed questions failed the answer-key or format checks. Your assessment was kept.",
+      "restored": "Original restored.",
+      "unconfirmed": "The change is still unconfirmed. Check the current question before trying again.",
+      "saved_all": "Applied changes to this assessment.",
+      "saved": "Applied changes to question {n}.",
+      "undo_all": "Undo all changes",
+      "undo": "Undo question {n}",
+      "incomplete": "The response was incomplete or changed the question mix. Your original assessment was kept.",
+      "compare_checks": "Compare checks for Q{n}",
+      "earlier_check": "Use earlier wording",
+      "latest_check": "Use latest wording",
+      "check_diff": "Fact-check wording",
+      "note_only": "Review the explanation before sharing it with students. Saving here keeps the current answer and the latest check."
+    }
   }
 }

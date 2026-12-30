@@ -1525,29 +1525,132 @@ html[class~="theme-contrast"] .meter-fill {
   color: #065f46;
 }
 
+.vault-fold {
+  margin-top: 0.9rem;
+  padding: 0.75rem 0.95rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+}
+.vault-fold summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--ink);
+}
+.vault-status {
+  margin: 0.45rem 0 0;
+  font-weight: 600;
+  color: var(--ink);
+}
+.vault-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.55rem;
+}
+.vault-pass {
+  min-width: 14rem;
+  max-width: 22rem;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+@media (forced-colors: active) {
+  .vault-fold,
+  .math-placement-banner,
+  .math-launchpad-section,
+  .math-strand-card {
+    border-color: CanvasText;
+  }
+}
+
+.math-placement-banner {
+  border-inline-start: 4px solid var(--accent);
+}
+
+.math-plan-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.math-launchpad-section,
+.math-strand-section {
+  margin-top: 1.5rem;
+}
+
+.empty-guide-primary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+}
+
+.math-skills-section {
+  margin-top: 1.5rem;
+}
+
+.math-skill-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.7rem;
+  margin: 0.25rem 0.35rem 0.25rem 0;
+  border: 1.5px solid var(--line-strong, #94a3b8);
+  border-radius: 999px;
+  background: var(--surface, #ffffff);
+  color: var(--ink, #111827);
+  font-size: 0.88rem;
+}
+
+.math-skill-pill.is-mastered {
+  border-color: #065f46;
+  background: #ecfdf5;
+  color: #065f46;
+}
+
 @media screen and (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="contrast"]):not([data-udl-warm="1"]):not([data-udl-hc="1"]) .growth-wins-strip {
+  :root:where(:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-theme="contrast"]):not([data-udl-warm="1"]):not([data-udl-hc="1"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]):not([data-reading-theme="highContrast"]):not(.theme-contrast)) .growth-wins-strip,
+  :root:where(:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-theme="contrast"]):not([data-udl-warm="1"]):not([data-udl-hc="1"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]):not([data-reading-theme="highContrast"]):not(.theme-contrast)) .math-skill-pill.is-mastered {
+    border-color: #34d399;
     background: #052e16;
     color: #d1fae5;
-    border-color: #34d399;
   }
-  :root:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="contrast"]):not([data-udl-warm="1"]):not([data-udl-hc="1"]) .growth-wins-label {
+  :root:where(:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-theme="contrast"]):not([data-udl-warm="1"]):not([data-udl-hc="1"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]):not([data-reading-theme="highContrast"]):not(.theme-contrast)) .growth-wins-label {
     color: #6ee7b7;
   }
 }
 
-html[data-theme="dark"] .growth-wins-strip,
-html[data-reading-theme="dark"] .growth-wins-strip,
+:root[data-theme="dark"] .growth-wins-strip,
+:root[data-reading-theme="dark"] .growth-wins-strip,
+html.dark .growth-wins-strip,
 html[class~="theme-dark"] .growth-wins-strip,
 html[data-theme="dim"] .growth-wins-strip,
-html[data-reading-theme="dim"] .growth-wins-strip {
+html[data-reading-theme="dim"] .growth-wins-strip,
+:root[data-theme="dark"] .math-skill-pill.is-mastered,
+:root[data-reading-theme="dark"] .math-skill-pill.is-mastered,
+html.dark .math-skill-pill.is-mastered,
+html[class~="theme-dark"] .math-skill-pill.is-mastered,
+html[data-theme="dim"] .math-skill-pill.is-mastered,
+html[data-reading-theme="dim"] .math-skill-pill.is-mastered {
   background: #052e16;
   color: #d1fae5;
   border-color: #34d399;
 }
 
-html[data-theme="dark"] .growth-wins-label,
-html[data-reading-theme="dark"] .growth-wins-label,
+:root[data-theme="dark"] .growth-wins-label,
+:root[data-reading-theme="dark"] .growth-wins-label,
+html.dark .growth-wins-label,
 html[class~="theme-dark"] .growth-wins-label,
 html[data-theme="dim"] .growth-wins-label,
 html[data-reading-theme="dim"] .growth-wins-label {
@@ -1558,7 +1661,12 @@ html[data-reading-theme="dim"] .growth-wins-label {
 html[data-theme="warm"] .growth-wins-strip,
 html[data-reading-theme="warm"] .growth-wins-strip,
 html[data-theme="sepia"] .growth-wins-strip,
-html[data-reading-theme="sepia"] .growth-wins-strip {
+html[data-reading-theme="sepia"] .growth-wins-strip,
+:root[data-udl-warm="1"] .math-skill-pill.is-mastered,
+html[data-theme="warm"] .math-skill-pill.is-mastered,
+html[data-reading-theme="warm"] .math-skill-pill.is-mastered,
+html[data-theme="sepia"] .math-skill-pill.is-mastered,
+html[data-reading-theme="sepia"] .math-skill-pill.is-mastered {
   background: var(--accent-soft, #f7ebd9);
   color: var(--ink, #432714);
   border-color: var(--line-strong, #9a7449);
@@ -1575,7 +1683,11 @@ html[data-reading-theme="sepia"] .growth-wins-label {
 :root[data-udl-hc="1"] .growth-wins-strip,
 html[data-theme="contrast"] .growth-wins-strip,
 html[data-reading-theme="highContrast"] .growth-wins-strip,
-html[class~="theme-contrast"] .growth-wins-strip {
+html[class~="theme-contrast"] .growth-wins-strip,
+:root[data-udl-hc="1"] .math-skill-pill.is-mastered,
+html[data-theme="contrast"] .math-skill-pill.is-mastered,
+html[data-reading-theme="highContrast"] .math-skill-pill.is-mastered,
+html[class~="theme-contrast"] .math-skill-pill.is-mastered {
   background: #000000;
   color: #ffffff;
   border: 2px solid #ffff00;
@@ -1586,6 +1698,39 @@ html[data-theme="contrast"] .growth-wins-label,
 html[data-reading-theme="highContrast"] .growth-wins-label,
 html[class~="theme-contrast"] .growth-wins-label {
   color: #ffff00;
+}
+
+@media (prefers-contrast: more) {
+  :root:where(:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-theme="dark"]):not([data-udl-warm="1"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]):not([data-reading-theme="dark"]):not(.theme-dark)) .growth-wins-strip,
+  :root:where(:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-theme="dark"]):not([data-udl-warm="1"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]):not([data-reading-theme="dark"]):not(.theme-dark)) .math-skill-pill.is-mastered {
+    border-color: #00ff66;
+    background: #000000;
+    color: #ffffff;
+  }
+  :root:where(:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-theme="dark"]):not([data-udl-warm="1"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]):not([data-reading-theme="dark"]):not(.theme-dark)) .growth-wins-label {
+    color: #00ff66;
+  }
+}
+
+@media print {
+  .growth-wins-strip {
+    border-color: #047857 !important;
+    background: #ecfdf5 !important;
+    color: #064e3b !important;
+    break-inside: avoid;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .growth-wins-label {
+    color: #065f46 !important;
+  }
+  .math-skill-pill.is-mastered {
+    border-color: #065f46 !important;
+    background: #ecfdf5 !important;
+    color: #065f46 !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
 }
 
 .math-pathway-snapshot {
@@ -1719,10 +1864,14 @@ html[class~="theme-contrast"] .growth-wins-label {
   .device-pathway-card,
   .device-pathway-badge,
   .growth-wins-strip,
-  .math-pathway-snapshot-chip {
+  .math-pathway-snapshot-chip,
+  .math-skill-pill,
+  .math-skill-pill.is-mastered {
     border-color: CanvasText;
   }
-  .growth-wins-strip {
+  .growth-wins-strip,
+  .math-skill-pill,
+  .math-skill-pill.is-mastered {
     background: Canvas;
     color: CanvasText;
   }

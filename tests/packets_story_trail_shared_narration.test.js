@@ -13,17 +13,25 @@ const PACKS = { 1: 'steps_01_04.js', 5: 'steps_05_08.js', 9: 'steps_09_12.js', 1
 const REST_FRAMES = 12;
 const read = (file) => readFileSync(resolve(ROOT, file), 'utf8');
 
-// MPEG-2 Layer III, mono. Mini-books: 48 kbit/s, 22.05 kHz, 156 bytes, plus one
-// if padded. Comprehension clips: 32 kbit/s, 24 kHz, 96 bytes.
+// The current mono 24 kHz mini-books use 64 kbit/s with an ID3 tag and an
+// Info frame. Comprehension uses raw 32 kbit/s frames at the same sample rate.
 const isComp = (id) => typeof api.MINIBOOK_READS[id] === 'string';
-const frameSeconds = (id) => 576 / (isComp(id) ? 24000 : 22050);
-function countFrames(bytes, id) {
-  const kind = isComp(id) ? 0x44 : 0x60;
+const frameSeconds = 576 / 24000;
+function countFrames(bytes, id, page = false) {
+  const kind = isComp(id) ? 0x44 : 0x84;
+  const size = isComp(id) ? 96 : 192;
   let at = 0;
+  if (page && !isComp(id)) {
+    expect(bytes.toString('ascii', 0, 3)).toBe('ID3');
+    at = 10 + bytes.subarray(6, 10).reduce((n, b) => n * 128 + b, 0);
+    expect(bytes.readUIntBE(at, 3)).toBe(0xfff384);
+    expect(bytes.toString('ascii', at + 13, at + 17)).toBe('Info');
+    at += size;
+  }
   let frames = 0;
   while (at < bytes.length) {
     if (bytes[at] !== 0xff || bytes[at + 1] !== 0xf3 || (bytes[at + 2] & 0xfd) !== kind) return -1;
-    at += (kind === 0x44 ? 96 : 156) + ((bytes[at + 2] >> 1) & 1);
+    at += size + ((bytes[at + 2] >> 1) & 1);
     frames += 1;
   }
   return at === bytes.length ? frames : -1;
@@ -54,25 +62,28 @@ describe('Story Trail passages that share recordings with other Packets pages', 
   it('prints exactly what each recording says, with the recorded word times', () => {
     expect(ids).toHaveLength(21);
     expect(ids.filter(isComp)).toEqual(['read26', 'read27', 'read28', 'read29', 'read30']);
+    const bank = { words: {}, wordPacks: {} };
+    api.adoptMinibookReads(win, bank);
     for (const id of ids) {
       const pages = pagesFor(id);
-      const data = task(id).data;
-      expect(Array.from(data.sentences), id).toEqual(pages.map((page) => page.text));
+      const data = api.minibookTiming(win, bank, id);
+      expect(data.sampleRate, id).toBe(24000);
+      expect(Array.from(task(id).data.sentences), id).toEqual(pages.map((page) => page.text));
       if (!isComp(id)) expect(data.wordMarks.map((row) => Array.from(row)), id).toEqual(pages.map((page) => Array.from(page.marks)));
       let frames = 0;
       pages.forEach((page, i) => {
-        expect(data.marks[i], `${id} sentence ${i + 1}`).toBeCloseTo(frames * frameSeconds(id), 2);
-        const count = countFrames(decode(page.src), id);
+        expect(data.marks[i], `${id} sentence ${i + 1}`).toBeCloseTo(frames * frameSeconds, 2);
+        const count = countFrames(decode(page.src), id, true);
         expect(count, `${id} sentence ${i + 1}`).toBeGreaterThan(0);
         // One time per word, always moving forward, and all inside the clip.
         const times = Array.from(data.wordMarks[i]);
         expect(times, `${id} sentence ${i + 1}`).toHaveLength(page.text.split(/\s+/).length);
         expect(times[0]).toBe(0);
         expect(times.every((ms, k) => k === 0 || ms > times[k - 1]), `${id} sentence ${i + 1}`).toBe(true);
-        expect(times[times.length - 1]).toBeLessThan(count * frameSeconds(id) * 1000);
+        expect(times[times.length - 1]).toBeLessThan(count * frameSeconds * 1000);
         frames += count + (i < pages.length - 1 ? REST_FRAMES : 0);
       });
-      expect(data.duration, id).toBeCloseTo(frames * frameSeconds(id), 2);
+      expect(data.duration, id).toBeCloseTo(frames * frameSeconds, 2);
     }
   });
 
@@ -82,7 +93,21 @@ describe('Story Trail passages that share recordings with other Packets pages', 
     expect(Object.keys(bank.bookReads)).toEqual(ids);
     for (const id of ids) {
       const joined = countFrames(decode(api.minibookRecording(win, bank, id)), id);
-      expect(joined * frameSeconds(id), id).toBeCloseTo(task(id).data.duration, 2);
+      expect(joined * frameSeconds, id).toBeCloseTo(api.minibookTiming(win, bank, id).duration, 2);
+    }
+  });
+
+  it('still joins older 22.05 kHz pages but rejects truncated or mismatched replacements', () => {
+    const frame = Buffer.alloc(156);
+    frame.writeUInt32BE(0xfff360c4);
+    const uri = (b) => 'data:audio/mpeg;base64,' + b.toString('base64');
+    const bank = { bookReads: { read10: [uri(frame), uri(frame)] } };
+    expect(api.minibookTiming(win, bank, 'read10').sampleRate).toBe(22050);
+    expect(decode(api.minibookRecording(win, bank, 'read10'))).toHaveLength((REST_FRAMES + 2) * 156);
+    for (const replacement of [uri(frame.subarray(0, 155)), pagesFor('read10')[0].src]) {
+      bank.bookReads.read10 = [uri(frame), replacement];
+      expect(api.minibookTiming(win, bank, 'read10')).toBeNull();
+      expect(api.minibookRecording(win, bank, 'read10')).toBe('');
     }
   });
 

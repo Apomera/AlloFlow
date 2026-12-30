@@ -71,7 +71,7 @@
       '.graphcalc-shell{--gc-panel:var(--allo-stem-panel,#f8fafc);--gc-deeper:var(--allo-stem-deeper,#e2e8f0);--gc-card:#eef2ff;--gc-card-strong:#e0e7ff;--gc-text:var(--allo-stem-text,#0f172a);--gc-muted:#475569;--gc-border:var(--allo-stem-border,#cbd5e1);--gc-accent:#4338ca;--gc-accent-soft:#e0e7ff;--gc-accent-border:#818cf8;--gc-button-bg:#eef2ff;--gc-button-text:#3730a3;--gc-danger:#991b1b;--gc-trace:#b45309;}',
       '.theme-dark .graphcalc-shell{--gc-card:rgba(99,102,241,.16);--gc-card-strong:rgba(99,102,241,.24);--gc-muted:#cbd5e1;--gc-accent:#c7d2fe;--gc-accent-soft:rgba(99,102,241,.22);--gc-accent-border:#818cf8;--gc-button-bg:rgba(99,102,241,.18);--gc-button-text:#c7d2fe;--gc-danger:#fca5a5;--gc-trace:#fbbf24;}',
       '.theme-contrast .graphcalc-shell{--gc-card:var(--allo-stem-panel,#fff);--gc-card-strong:var(--allo-stem-panel,#fff);--gc-muted:var(--allo-stem-text,#000);--gc-accent:var(--allo-stem-text,#000);--gc-accent-soft:var(--allo-stem-button-bg,#fff);--gc-accent-border:var(--allo-stem-border,#000);--gc-button-bg:var(--allo-stem-button-bg,#fff);--gc-button-text:var(--allo-stem-button-text,#000);--gc-danger:var(--allo-stem-text,#000);--gc-trace:var(--allo-stem-text,#000);}',
-      '@media (max-width:640px){.graphcalc-shell{height:auto!important;min-height:100%;overflow:visible!important}.graphcalc-header{align-items:flex-start!important;flex-wrap:wrap}.graphcalc-header-actions{margin-left:0!important;flex-wrap:wrap}.graphcalc-layout{flex:none!important;flex-direction:column!important;overflow:visible!important;min-width:0}.graphcalc-left-sidebar,.graphcalc-main-panel,.graphcalc-right-sidebar{width:100%!important;min-width:0}.graphcalc-left-sidebar,.graphcalc-right-sidebar{display:block!important}.graphcalc-left-sidebar{border-right:0!important;border-bottom:1px solid var(--gc-border)}.graphcalc-main-panel{flex:none!important;min-height:360px}.graphcalc-right-sidebar{border-left:0!important;border-top:1px solid var(--gc-border)}.graphcalc-side-tabs{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))}.graphcalc-side-tabs button{min-width:0;min-height:44px}}'
+      '@media (max-width:980px){.graphcalc-shell{height:auto!important;min-height:100%;overflow:visible!important}.graphcalc-header{align-items:flex-start!important;flex-wrap:wrap}.graphcalc-header-actions{margin-left:0!important;flex-wrap:wrap}.graphcalc-layout{flex:none!important;flex-direction:column!important;overflow:visible!important;min-width:0}.graphcalc-left-sidebar,.graphcalc-main-panel,.graphcalc-right-sidebar{width:100%!important;min-width:0}.graphcalc-left-sidebar,.graphcalc-right-sidebar{display:block!important}.graphcalc-left-sidebar{border-right:0!important;border-bottom:1px solid var(--gc-border)}.graphcalc-main-panel{flex:none!important;min-height:360px}.graphcalc-right-sidebar{border-left:0!important;border-top:1px solid var(--gc-border)}.graphcalc-side-tabs{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))}.graphcalc-side-tabs button{min-width:0;min-height:44px}}'
     ].join('');
     document.head.appendChild(st);
   })();
@@ -85,6 +85,29 @@
     st.textContent = [
       '.graphcalc-shell button{transition:background-color .14s ease,border-color .14s ease,transform .12s ease;}',
       '.graphcalc-shell button:focus-visible,.graphcalc-shell input:focus-visible,.graphcalc-shell select:focus-visible,.graphcalc-shell textarea:focus-visible{outline:2px solid var(--gc-accent,#6366f1);outline-offset:2px;}',
+      '.graphcalc-shell{border-radius:14px;border:1px solid var(--gc-border);container-type:inline-size}',
+      '.graphcalc-header :is(button,select):focus-visible{outline-color:white!important}.graphcalc-left-sidebar input::placeholder{color:var(--gc-muted);opacity:1;font-weight:400}',
+      '.gc-preview{flex:1 0 auto;display:flex;flex-direction:column;background:var(--gc-panel);font-size:13px;line-height:1.45;min-width:0}',
+      '.gc-preview h3{font-size:16px;font-weight:850;line-height:1.3}.gc-preview-head{padding:12px 54px 10px 14px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between}',
+      '.gc-picks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;padding:0 12px 10px}.gc-picks button{display:grid;justify-items:center;align-content:center;padding:7px 4px;border:1px solid var(--gc-border);border-radius:9px;background:var(--gc-panel);color:var(--gc-text);overflow-wrap:anywhere;min-height:78px}',
+      '.gc-picks button[aria-pressed=true]{background:var(--gc-card-strong);box-shadow:inset 0 0 0 1px var(--gc-accent);border-color:var(--gc-accent);color:var(--gc-accent)}.gc-picks small{font-size:12px}.gc-picks svg{width:100%;height:32px}',
+      '.gc-plot{position:relative;flex:1 0 auto;height:clamp(210px,29vh,365px);background:var(--allo-stem-canvas,#fff);border-block:1px solid var(--gc-border);overflow:hidden}.gc-plot svg{position:absolute;width:100%;height:100%}.gc-plot span{position:absolute;font:600 12px system-ui;color:var(--gc-muted);background:var(--allo-stem-canvas);padding:0 2px;transform:translate(-50%,-50%)}',
+      '.gc-try{background:var(--gc-card);border-top:1px solid var(--gc-border);padding:10px 14px;display:grid;gap:5px}.gc-try>div{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-weight:750}.gc-try input{min-width:90px;flex:1;height:36px;accent-color:var(--gc-accent)}',
+      '.gc-plot:focus-within{box-shadow:inset 0 0 0 3px var(--gc-accent)}.gc-plot .gc-probe{position:absolute!important;inset-block:0;margin:0!important;padding:0!important;height:100%!important;max-width:none!important;cursor:crosshair;touch-action:pan-y;opacity:0;direction:ltr}.gc-probe::-webkit-slider-thumb{width:16px}.gc-probe::-moz-range-thumb{width:16px;border:0}',
+      '.gc-preview .gc-landmarks{display:flex;align-items:center;flex-wrap:wrap;gap:5px;padding:5px 12px;color:var(--gc-muted)}.gc-landmarks label{flex:1 1 125px;cursor:pointer;font-weight:650}.gc-landmarks button{min-width:44px;min-height:38px;padding:4px 9px;font-size:13px;border-radius:8px;border:1px solid var(--gc-border);background:var(--gc-panel);color:var(--gc-text);font-weight:700}.gc-landmarks button[aria-pressed=true]{background:var(--gc-card-strong);color:var(--gc-accent);border-color:var(--gc-accent);box-shadow:inset 0 0 0 1px currentColor}',
+      '.gc-try [role=status]{display:flex;flex-wrap:wrap;gap:3px 10px;align-items:center;font-variant-numeric:tabular-nums}.gc-try [role=status] b{font:700 13px system-ui;color:var(--gc-accent)}.gc-try p{margin:0}.gc-legend span{overflow-wrap:anywhere}.gc-plot .gc-probe-marker{font-weight:800;white-space:nowrap;line-height:1.45;padding:0 6px;border-radius:5px;background:var(--gc-text);color:var(--gc-panel)}',
+      '@media(forced-colors:none){.theme-contrast .gc-plot .gc-probe-marker{background:var(--gc-panel)!important;color:var(--gc-text)!important;-webkit-text-fill-color:currentColor!important;outline:2px solid currentColor}}',
+      '@media(forced-colors:active){.gc-plot:focus-within{outline:3px solid Highlight;outline-offset:-3px}.gc-plot .gc-probe-marker,.gc-landmarks button[aria-pressed=true]{outline:2px solid Highlight}.gc-preview svg [stroke]{stroke:CanvasText}',
+      '.gc-picks button[aria-pressed=true] svg{forced-color-adjust:none;border-color:HighlightText!important}.gc-picks button[aria-pressed=true] svg [stroke]{stroke:HighlightText}',
+      '.gc-preview .gc-plot svg svg,.gc-preview .gc-legend svg{border:0!important}',
+      '.gc-plot svg [data-gc-marker]{forced-color-adjust:none;fill:Canvas;stroke:CanvasText}.gc-plot svg [data-gc-marker=adjusted]{fill:CanvasText;stroke:Canvas}}',
+      '.gc-actions,.gc-legend{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;padding:9px 14px}.gc-legend{padding-block:4px 9px;font-weight:700;font-variant-numeric:tabular-nums}.gc-legend span{display:flex;align-items:center;gap:6px}',
+      '@container (min-width:521px){.gc-preview[data-empty=true] .gc-plot{max-height:clamp(210px,calc(100dvh - 646px),500px)}}',
+      '.graphcalc-main-panel{container-type:inline-size}.graphcalc-main-panel:has(.gc-preview) [data-graphcalc-fs]{top:10px!important}.graphcalc-main-panel:has(.gc-preview)>.gc-my-curves{padding-right:12px!important}',
+      '.graphcalc-main-panel:has(.gc-preview[data-empty=true])>:is(canvas,.gc-my-curves,[data-graphcalc-access]){display:none!important}',
+      '@container (max-width:520px){.gc-picks{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding-inline:8px}.gc-picks button{grid-template-columns:minmax(32px,34%) 1fr;align-items:center;justify-items:start;text-align:left;min-height:56px;gap:0 5px;padding:5px}.gc-picks svg{grid-row:span 2}.gc-picks small{font-size:11px}.gc-plot{height:clamp(170px,26vh,248px)}.gc-preview-head{padding-block:8px}.gc-preview h3{font-size:14px}.gc-legend,.gc-actions,.gc-try{padding-inline:9px;gap:5px 9px}.gc-legend{font-size:12px}}',
+      '@container (max-width:880px){.graphcalc-shell .graphcalc-layout{flex-direction:column!important;overflow:visible!important}.graphcalc-layout>.graphcalc-main-panel{order:-1;flex:none!important;width:100%;overflow:visible!important}.graphcalc-layout>:is(.graphcalc-left-sidebar,.graphcalc-right-sidebar){width:100%!important;border:0!important;display:block!important}.graphcalc-header{padding:8px!important;gap:6px!important;align-items:center!important}.graphcalc-header-actions{width:100%;justify-content:space-between}.graphcalc-header-actions>*{font-size:12px!important}.graphcalc-header .graphcalc-header-pill,.graphcalc-header .gc-intro,.graphcalc-header>svg{display:none}.gc-formulas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:4px}.graphcalc-main-panel canvas{max-height:50vh}}',
+      '@container (max-width:520px){.gc-export-full{display:none}}@container (min-width:521px){.gc-export-short{display:none}}',
       '.graphcalc-preset-chip:hover{filter:brightness(1.06);}',
       '.theme-contrast .graphcalc-header{background:#000000 !important;border-bottom:2px solid #ffff00 !important;color:#ffffff !important;}',
       '.theme-contrast .graphcalc-header button,.theme-contrast .graphcalc-header select{background:#000000 !important;color:#ffff00 !important;border:1px solid #ffff00 !important;}',
@@ -1100,8 +1123,18 @@
   window.GraphCalcPure = GraphCalcPure;
 
   // Tiny pure recursive-descent evaluator fallback when math.js isn't loaded yet (zero eval/new Function).
-  function gcFallbackEval(raw, xVal, scope) {
-    var s = String(raw || '').replace(/\s+/g, '').replace(/−/g, '-').replace(/×/g, '*').replace(/÷/g, '/').replace(/(\d)([xXa-c(])/g, '$1*$2').replace(/\^/g, '**');
+  function gcFallbackEval(raw, xVal, scope, checkSyntax) {
+    // 2e-1 is scientific notation, whereas 2e - 1 uses the constant e.
+    var s = String(raw || '').replace(/(\d)(?:\s+(?=e)|(?=e\s))/gi, '$1*')
+      .replace(/\s+/g, '').replace(/−/g, '-').replace(/×/g, '*').replace(/÷/g, '/')
+      .replace(/([\d)])(?=[a-zA-Z(])/g, function (last, digit, pos, input) {
+        // Preserve the exponent in 1e-3 and the digits in log10. Other factors multiply.
+        if (digit !== ')' && /^[eE][+-]?\d/.test(input.slice(pos + 1))) return last;
+        return input.slice(Math.max(0, pos - 4), pos + 1).toLowerCase() === 'log10' ? last : last + '*';
+      }).replace(/\^/g, '**');
+    // A domain gap (e.g. sqrt at a negative x) is valid syntax. Do not treat it as a parse error.
+    var valid = true;
+    function invalid() { valid = false; return NaN; }
     var i = 0, ch = function () { return s[i] || ''; };
     function expr() {
       var v = term();
@@ -1109,44 +1142,55 @@
       return v;
     }
     function term() {
-      var v = pow();
+      var v = unary();
       while (ch() === '*' || ch() === '/') {
         if (s[i] === '*' && s[i + 1] === '*') break;
-        var op = s[i++]; v = op === '*' ? v * pow() : v / pow();
+        var op = s[i++]; v = op === '*' ? v * unary() : v / unary();
       }
       return v;
     }
     function pow() {
-      var b = unary();
-      if (s[i] === '*' && s[i + 1] === '*') { i += 2; return Math.pow(b, pow()); }
+      var b = atom();
+      if (s[i] === '*' && s[i + 1] === '*') { i += 2; return Math.pow(b, unary()); }
       return b;
     }
     function unary() {
       if (ch() === '+') { i++; return unary(); }
       if (ch() === '-') { i++; return -unary(); }
-      return atom();
+      return pow();
     }
     function atom() {
-      if (ch() === '(') { i++; var v = expr(); if (ch() === ')') i++; return v; }
-      var numM = s.slice(i).match(/^\d+(?:\.\d+)?/);
+      if (ch() === '(') { i++; var v = expr(); if (ch() !== ')') return invalid(); i++; return v; }
+      var numM = s.slice(i).match(/^(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?/);
       if (numM) { i += numM[0].length; return parseFloat(numM[0]); }
-      var idM = s.slice(i).match(/^[a-zA-Z]+/);
+      var idM = s.slice(i).match(/^(?:log10|[a-zA-Z]+)/i);
       if (idM) {
         var name = idM[0].toLowerCase(); i += name.length;
         if (ch() === '(') {
-          i++; var arg = expr(); if (ch() === ')') i++;
-          var fn = { sin: Math.sin, cos: Math.cos, tan: Math.tan, abs: Math.abs, sqrt: Math.sqrt, exp: Math.exp, ln: Math.log, log: Math.log10 }[name];
-          return fn ? fn(arg) : NaN;
+          i++; var arg = expr(); if (ch() !== ')') return invalid(); i++;
+          var fn = { sin: Math.sin, cos: Math.cos, tan: Math.tan, abs: Math.abs, sqrt: Math.sqrt, exp: Math.exp, log: Math.log, log10: Math.log10 }[name];
+          return typeof fn === "function" && name !== "constructor" ? fn(arg) : invalid();
         }
         if (name === 'x') return xVal;
         if (name === 'pi') return Math.PI;
         if (name === 'e') return Math.E;
         if (scope && Object.prototype.hasOwnProperty.call(scope, name) && Number.isFinite(Number(scope[name]))) return Number(scope[name]);
-        return NaN;
+        return invalid();
       }
-      return NaN;
+      return invalid();
     }
-    try { var res = expr(); return (i === s.length && Number.isFinite(res)) ? res : NaN; } catch (_) { return NaN; }
+    try {
+      var res = expr();
+      if (checkSyntax) return valid && i === s.length;
+      return valid && i === s.length && Number.isFinite(res) ? res : NaN;
+    } catch (_) { return checkSyntax ? false : NaN; }
+  }
+
+  // The desktop shell can run without math.js. Never evaluate example text as JS.
+  function gcPlotExpression(expr, parameters) {
+    if (window.math && typeof window.math.compile === 'function') return window.math.compile(expr);
+    if (parameters && !gcFallbackEval(expr, 0, parameters, true)) throw new SyntaxError('Unsupported graph expression');
+    return { evaluate: function(scope) { return gcFallbackEval(expr, scope.x, scope); } };
   }
 
   var GC_STUDY_CFG = {
@@ -1317,11 +1361,20 @@
 
         /* ── State ── */
         var tier = d.tier || 'explorer';
-        var funcs = Array.isArray(d.funcs) ? d.funcs : [
+        var defaultRows = [
           { expr: '', color: '#38bdf8' }, { expr: '', color: '#f472b6' },
           { expr: '', color: '#34d399' }, { expr: '', color: '#fbbf24' },
           { expr: '', color: '#a78bfa' }, { expr: '', color: '#fb923c' }
         ];
+        function gcRows(savedRows) {
+          if (!Array.isArray(savedRows)) return defaultRows;
+          if (savedRows.length >= 6) return savedRows;
+          return savedRows.concat(defaultRows.slice(savedRows.length));
+        }
+        // A short saved list can have empty editing slots without acquiring
+        // extra evidence rows or invalidating its saved analysis.
+        var funcs = Array.isArray(d.funcs) ? d.funcs : defaultRows;
+        var editorRows = gcRows(funcs);
         var DEFAULT_WINDOW = { xmin: -10, xmax: 10, ymin: -10, ymax: 10 };
         function finiteOr(value, fallback) { return Number.isFinite(value) ? value : fallback; }
         function normalizeWindow(raw) {
@@ -1444,7 +1497,7 @@
         });
 
         function insertSymbol(text) {
-          var nf = funcs.slice();
+          var nf = editorRows.slice();
           var idx = focusedInput;
           nf[idx] = Object.assign({}, nf[idx], { expr: (nf[idx].expr || '') + text });
           upd('funcs', nf);
@@ -1542,9 +1595,9 @@
 
         /* ── Table computation ── */
         var tableRows = [];
-        if (showTable && funcs[0] && funcs[0].expr && window.math) {
+        if (showTable && funcs[0] && funcs[0].expr) {
           try {
-            var tCompiled = math.compile(gcCleanExpr(funcs[0].expr));
+            var tCompiled = gcPlotExpression(gcCleanExpr(funcs[0].expr));
             gcBuildTableXValues(tableX, tableStep, 11).forEach(function(tx) {
               try {
                 var _tScope = { x: tx };
@@ -1601,19 +1654,17 @@
         var analysisCurrent=d._analysisKey===analysisKey;
         function runAnalysis() {
           var provenance=gcAnalysisContext(funcs,win,d);
-          if (!window.math) { updMulti({showAnalysis:true,_analysisContext:provenance,_analysisSelection:'',_analysisKey:analysisKey,_analysis:{error:'The math engine is still loading. Try Analyze again.',errorCode:'loading'},_zeros:[],_intersections:[]}); return; }
-          SOUNDS.analyzeComplete();
           var zeros=[],inters=[],report={error:'Enter a function in the first row.',errorCode:'empty'};
           var scope={};if(d.sliderA!=null)scope.a=d.sliderA;if(d.sliderB!=null)scope.b=d.sliderB;if(d.sliderC!=null)scope.c=d.sliderC;
           try {
             if(funcs[0]&&funcs[0].expr.trim()){
-              var c1=math.compile(gcCleanExpr(funcs[0].expr));
+              var c1=gcPlotExpression(gcCleanExpr(funcs[0].expr),scope);
               var f=function(x){return c1.evaluate(Object.assign({},scope,{x:x}));};
               report=gcScanRoots(f,win.xmin,win.xmax);zeros=report.candidates;
               for(var i=1;i<funcs.length;i++){
                 if(!funcs[i]||!funcs[i].expr.trim())continue;
                 try{
-                  var c2=math.compile(gcCleanExpr(funcs[i].expr));
+                  var c2=gcPlotExpression(gcCleanExpr(funcs[i].expr),scope);
                   var crossing=gcScanRoots(function(x){return f(x)-c2.evaluate(Object.assign({},scope,{x:x}));},win.xmin,win.xmax);
                   if(crossing.zeroThroughoutSamples){report.overlapComparisons=(report.overlapComparisons||[]).concat([i+1]);}
                   crossing.candidates.forEach(function(pt){inters.push(Object.assign({},pt,{y:f(pt.x),f2:i}));});
@@ -1621,6 +1672,12 @@
               }
             }
           }catch(e){report={error:'The first function could not be parsed. Check its expression.',errorCode:'parse'};}
+          if (report.error) {
+            updMulti({showAnalysis:true,_analysisContext:null,_analysisSelection:'',_analysisKey:analysisKey,_analysis:report,_zeros:[],_intersections:[]});
+            if (announceToSR) announceToSR(gcAnalysisError(report));
+            return;
+          }
+          SOUNDS.analyzeComplete();
           updMulti({showAnalysis:true,_analysisContext:provenance,_analysisSelection:'',_zeros:zeros,_intersections:inters,_analysis:report,_analysisKey:analysisKey,_analyzed:true,_foundZero:!!d._foundZero||zeros.length>0,_foundIntersection:!!d._foundIntersection||inters.length>0});
           if(announceToSR)announceToSR(gcFill(__alloT('stem.graphcalc.analysis_done','Numerical analysis complete. {z} zero candidates and {i} intersection candidates.'),{z:zeros.length,i:inters.length}));
         }
@@ -1629,10 +1686,10 @@
           return (d._zeros||[]).map(function(row,i){return {id:'zero-'+i,point:row,label:gcFill(__alloT('stem.graphcalc.cand_zero','Zero {n} at x ≈ {x}'),{n:i+1,x:Number(row.x.toPrecision(8))})};}).concat((d._intersections||[]).map(function(row,i){return {id:'intersection-'+i,point:row,comparison:row.f2,label:gcFill(__alloT('stem.graphcalc.cand_cross','f1 and f{n} at x ≈ {x}'),{n:row.f2+1,x:Number(row.x.toPrecision(8))})};}));
         }
         function selectedEvidence(choice) {
-          if(!choice||!d._analysisContext||!window.math)return null;
+          if(!choice||!d._analysisContext)return null;
           try{
-            var source=d._analysisContext,first=math.compile(gcCleanExpr(source.expressions[0]));
-            var other=choice.comparison!=null?math.compile(gcCleanExpr(source.expressions[choice.comparison])):null;
+            var source=d._analysisContext,first=gcPlotExpression(gcCleanExpr(source.expressions[0]),source.parameters);
+            var other=choice.comparison!=null?gcPlotExpression(gcCleanExpr(source.expressions[choice.comparison]),source.parameters):null;
             function evaluate(compiled,x){return compiled.evaluate(Object.assign({},source.parameters,{x:x}));}
             var evidence=gcCandidateEvidence(function(x){return evaluate(first,x);},choice.point.x,d._analysis.step,source.interval[0],source.interval[1],other?function(x){return evaluate(other,x);}:null);
             evidence.label=choice.label;evidence.comparison=other?'f'+(choice.comparison+1):null;return evidence;
@@ -1787,9 +1844,9 @@
 
         // Use the same estimate for the canvas and its readable explanation.
         var tangentEstimate = { y: NaN, slope: NaN };
-        if (d.showDeriv && window.math && funcs[0] && funcs[0].expr) {
+        if (d.showDeriv && funcs[0] && funcs[0].expr) {
           try {
-            var tangentCompiled = window.math.compile(gcCleanExpr(funcs[0].expr));
+            var tangentCompiled = gcPlotExpression(gcCleanExpr(funcs[0].expr));
             var tangentScope = { x: derivX };
             if (d.sliderA != null) tangentScope.a = d.sliderA;
             if (d.sliderB != null) tangentScope.b = d.sliderB;
@@ -1807,17 +1864,17 @@
         // Canvas colours cannot read CSS var(); pick the literal palette for the app theme.
         var gcTheme = ctx.isContrast ? 'contrast' : ctx.isDark ? 'dark' : 'light';
         var gcPal = GA ? GA.palette(gcTheme) : null;
-        function gcCurveStyle(i) { return gcPal ? gcPal.curve(i) : { color: (funcs[i] && funcs[i].color) || '#38bdf8', dash: [] }; }
+        function gcCurveStyle(i) { return gcPal ? gcPal.curve(i) : { color: (editorRows[i] && editorRows[i].color) || '#38bdf8', dash: [] }; }
         var gaRows = [];
         funcs.forEach(function(fn, i) { if (fn && typeof fn.expr === 'string' && fn.expr.trim()) gaRows.push(i); });
         var gaFn = gaRows.indexOf(d._gaFn) >= 0 ? d._gaFn : (gaRows.indexOf(focusedInput) >= 0 ? focusedInput : (gaRows.length ? gaRows[0] : -1));
         function gcAccessFor(index) {
-          if (!GA || index < 0 || !window.math) return null;
+          if (!GA || index < 0) return null;
           var expr = funcs[index].expr;
-          var key = JSON.stringify([expr, index, win.xmin, win.xmax, win.ymin, win.ymax, d.sliderA, d.sliderB, d.sliderC, __alloT('stem.graph_access.graph_of', 'Graph of {name}.')]);
+          var key = JSON.stringify([!!window.math, expr, index, win.xmin, win.xmax, win.ymin, win.ymax, d.sliderA, d.sliderB, d.sliderC, __alloT('stem.graph_access.graph_of', 'Graph of {name}.')]);
           if (_gcAccessCache.key === key) return _gcAccessCache.value;
           var compiled;
-          try { compiled = window.math.compile(gcCleanExpr(expr)); } catch (e) { return null; }
+          try { compiled = gcPlotExpression(gcCleanExpr(expr)); } catch (e) { return null; }
           var scope = {};
           if (d.sliderA != null) scope.a = d.sliderA;
           if (d.sliderB != null) scope.b = d.sliderB;
@@ -1860,8 +1917,8 @@
         if (d.sliderB != null) gcSliderScope.b = d.sliderB;
         if (d.sliderC != null) gcSliderScope.c = d.sliderC;
         function gcCompile(expr) {
-          if (!window.math || typeof expr !== 'string' || !expr.trim()) return null;
-          try { var cc = window.math.compile(gcCleanExpr(expr)); return function(x) { var v = cc.evaluate(Object.assign({}, gcSliderScope, { x: x })); return typeof v === 'number' ? v : NaN; }; } catch (e) { return null; }
+          if (typeof expr !== 'string' || !expr.trim()) return null;
+          try { var cc = gcPlotExpression(gcCleanExpr(expr), gcSliderScope); return function(x) { var v = cc.evaluate(Object.assign({}, gcSliderScope, { x: x })); return typeof v === 'number' ? v : NaN; }; } catch (e) { return null; }
         }
         // Rate of change on the selected function: A and B, dragged on the canvas or set by keys.
         var rocShow = !!gcRoc.on && !!gaInfo;
@@ -1899,16 +1956,8 @@
         /* ── Challenge checks, from the graphed state ── */
         var gcRowEvaluators = null;
         function gcRowsDrawing(target) {
-          if (!window.math) return [];
           if (!gcRowEvaluators) {
-            var rowScope = {};
-            if (d.sliderA != null) rowScope.a = d.sliderA;
-            if (d.sliderB != null) rowScope.b = d.sliderB;
-            if (d.sliderC != null) rowScope.c = d.sliderC;
-            gcRowEvaluators = funcs.map(function(fn) {
-              if (!fn || typeof fn.expr !== 'string' || !fn.expr.trim()) return null;
-              try { var cc = window.math.compile(gcCleanExpr(fn.expr)); return function(x) { var v = cc.evaluate(Object.assign({}, rowScope, { x: x })); return typeof v === 'number' ? v : NaN; }; } catch (e) { return null; }
-            });
+            gcRowEvaluators = funcs.map(function(fn) { return fn ? gcCompile(fn.expr) : null; });
           }
           var rows = [];
           gcRowEvaluators.forEach(function(ev, i) { if (ev && gcSameCurve(ev, target)) rows.push(i); });
@@ -1955,6 +2004,10 @@
         /* ── Canvas (callback ref, zero-GC live-motion engine, no useEffect) ── */
         var canvasRef = function(canvas) {
           if (!canvas) return;
+          if (exampleOpen && blankPlot) {
+            if (canvas._gcMotion) { canvas._gcMotion.snap = null; canvas._gcMotion.syncLoop(); }
+            return;
+          }
           var c = canvas._gcCtx || (canvas._gcCtx = canvas.getContext('2d'));
           if (!c) return;
           var dpr = window.devicePixelRatio || 1;
@@ -2069,13 +2122,13 @@
 
           for (var ci = 0; ci < GC_MAX_CURVES; ci++) {
             M.curveActive[ci] = 0; M.ptLen[ci] = 0; M.asymLen[ci] = 0; M.traceActive[ci] = 0;
-            if (!window.math) continue;
+
             var fn = funcs[ci];
             if (!fn || !fn.expr || !fn.expr.trim()) continue;
             try {
               var expr = gcCleanExpr(fn.expr);
               if (/sin|cos|tan/.test(expr)) usedTrig = true;
-              var compiled = math.compile(expr);
+              var compiled = gcPlotExpression(expr);
               var cs = gcCurveStyle(ci);
               M.curveHex[ci] = cs.color;
               M.curveDash[ci] = cs.dash || [];
@@ -2102,6 +2155,7 @@
               }
               M.ptLen[ci] = count;
               M.asymLen[ci] = aCount;
+              if (!count && !window.math) continue;
               M.curveActive[ci] = 1;
               graphCount++;
               legendEntries.push({ text: 'y' + (ci + 1) + ' = ' + fn.expr, color: cs.color, fi: ci });
@@ -2164,6 +2218,7 @@
             W: W, H: H, P: P, isHC: isHC, isDarkTheme: isDarkTheme,
             win: win, xRange: xRange, yRange: yRange,
             xStep: xStep, yStep: yStep, xLabelStep: xLabelStep, yLabelStep: yLabelStep,
+            tickWidths: Object.create(null),
             ax: ax, ay: ay, gaFn: gaFn, legendEntries: legendEntries,
             gcPwPlan: gcPwPlan, pwColor: gcCurveStyle(4).color,
             gcDataParsed: gcDataParsed, gcFitResult: gcFitResult, fitPtsCache: fitPtsCache, gcDataResid: !!(gcData && gcData.resid),
@@ -2173,6 +2228,14 @@
             traceMode: !!d.traceMode, traceX: traceX, gaPoint: gaPoint,
             gcRocPts: gcRocPts, rocColor: gaInfo ? gcCurveStyle(gaInfo.index === 4 ? 1 : 4).color : '#6d28d9'
           };
+
+          function tickWidth(cache, text) {
+            if (cache[text] === undefined) {
+              var ink = typeof c.measureText === 'function' && c.measureText(text);
+              cache[text] = ink && ink.width || text.length * 8;
+            }
+            return cache[text];
+          }
 
           function drawFrame(frameNow) {
             var S = M.snap;
@@ -2254,11 +2317,23 @@
             c.strokeStyle = P2.grid; c.lineWidth = 1;
             for (var gx = Math.ceil(w2.xmin / S.xStep) * S.xStep; gx <= w2.xmax; gx += S.xStep) {
               var gpx = pxX(gx); c.beginPath(); c.moveTo(gpx, 0); c.lineTo(gpx, H2); c.stroke();
-              if (Math.abs(gx) > S.xStep * 0.01 && onStep(gx, S.xLabelStep)) { c.fillStyle = P2.label; c.font = '12px system-ui'; c.textAlign = 'center'; c.fillText(Number(gx.toPrecision(6)), gpx, Math.min(Math.max(ax2 + 16, 14), H2 - 6)); }
+              if (Math.abs(gx) > S.xStep * 0.01 && onStep(gx, S.xLabelStep)) {
+                // The end ticks sit on the canvas edge. Keep the entire label
+                // inside the graph so a clipped −10 cannot look like 0.
+                c.fillStyle = P2.label; c.font = '12px system-ui'; c.textAlign = 'center';
+                var xText = String(Number(gx.toPrecision(6)));
+                var half = tickWidth(S.tickWidths, xText) / 2 + 3;
+                c.fillText(xText, clampTo(gpx, half, W2 - half), clampTo(ax2 + 16, 14, H2 - 6));
+              }
             }
             for (var gy = Math.ceil(w2.ymin / S.yStep) * S.yStep; gy <= w2.ymax; gy += S.yStep) {
               var gpy = pxY(gy); c.beginPath(); c.moveTo(0, gpy); c.lineTo(W2, gpy); c.stroke();
-              if (Math.abs(gy) > S.yStep * 0.01 && onStep(gy, S.yLabelStep)) { c.fillStyle = P2.label; c.font = '12px system-ui'; c.textAlign = 'right'; c.fillText(Number(gy.toPrecision(6)), Math.min(Math.max(ay2 - 5, 36), W2 - 4), gpy + 4); }
+              if (Math.abs(gy) > S.yStep * 0.01 && onStep(gy, S.yLabelStep)) {
+                c.fillStyle = P2.label; c.font = '12px system-ui'; c.textAlign = 'right';
+                var yText = String(Number(gy.toPrecision(6)));
+                var inset = Math.max(36, tickWidth(S.tickWidths, yText) + 3);
+                c.fillText(yText, clampTo(ay2 - 5, inset, W2 - 4), clampTo(gpy + 4, 13, H2 - 5));
+              }
             }
 
             // Principal axes with luminous under-glow + breathing Cartesian crosshair origin reticle
@@ -2760,6 +2835,204 @@
         }
         var gaButton = Object.assign({ minHeight: 44, padding: '6px 12px', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', maxWidth: '100%' }, gcButtonStyle(false));
 
+        // This sandbox never supplies rows to the challenge, analysis or badge engines.
+        // The only transfer to student work is an explicit, all-or-nothing append.
+        var examples = [
+          { id: 'parab', title: __alloT('stem.graphcalc.preview_parabola', 'Parabola'), base: 'x^2 - 4', form: 'x² − 4', x: 5, lo: -10, hi: 10, probe: 2,
+            y: function(x, a) { return a*x*x - 4; }, expr: function(a) { return a + '*x^2 - 4'; },
+            question: __alloT('stem.graphcalc.preview_width', 'Try a = 2. Does the vertex move when the curve gets narrower?') },
+          { id: 'cross', title: __alloT('stem.graphcalc.preview_crossing', 'Crossing'), base: '-x + 5', pair: 'x - 1', form: '−x + 5', x: 7, lo: -5, hi: 12, probe: 2,
+            y: function(x, a) { return -a*x + 5; }, expr: function(a) { return (-a) + '*x + 5'; }, other: function(x) { return x - 1; },
+            question: __alloT('stem.graphcalc.preview_slope', 'Which point stays fixed when the slope changes?') },
+          { id: 'trig', title: __alloT('stem.graphcalc.preview_wave', 'Trig wave'), base: 'sin(x)', pair: 'cos(x)', form: 'sin(x)', x: 7, lo: -3, hi: 3, probe: Math.PI / 2,
+            y: function(x, a) { return a*Math.sin(x); }, expr: function(a) { return a + '*sin(x)'; }, other: Math.cos,
+            question: __alloT('stem.graphcalc.preview_height', 'Change the height. Do the zeros move?') },
+          { id: 'exp', title: __alloT('stem.graphcalc.preview_growth', 'Growth'), base: '2^x', pair: '2*x + 1', form: '2ˣ', x: 5, lo: -5, hi: 12, probe: 0,
+            y: function(x, a) { return a*Math.pow(2, x); }, expr: function(a) { return a + '*2^x'; }, other: function(x) { return 2*x + 1; },
+            question: __alloT('stem.graphcalc.preview_intercept', 'What happens to the y-intercept when you double a?') }
+        ];
+        // The app supplies all four default bounds on first launch. Leave a
+        // saved custom window in view, even when its equations are blank.
+        var atDefaultWindow = !d.window || Object.keys(DEFAULT_WINDOW).every(function(key) {
+          return d.window[key] === DEFAULT_WINDOW[key];
+        });
+        var blankPlot = atDefaultWindow && !gaRows.length && !gcData.on && !gcPw.on && !showWindow && !showTable &&
+          !d.traceMode && !d.showAnalysis && !d.showDeriv && !tasksOpen;
+        var exampleOpen = !!d._example || (d._example !== false && blankPlot);
+        function gcFocus(selector) {
+          setTimeout(function() {
+            var node = _gcMountState.node && _gcMountState.node.querySelector(selector);
+            if (node && node.isConnected) node.focus();
+          }, 0);
+        }
+        function gcEmptyRows(rows) {
+          var free = [];
+          rows.forEach(function(row, i) { if (i < 6 && row && !row.expr) free.push(i); });
+          return free;
+        }
+        function appendExample(expressions) {
+          setLabToolData(function(prev) {
+            var state = prev.graphCalc || {}, rows = gcRows(state.funcs);
+            var empty = gcEmptyRows(rows);
+            if (empty.length < expressions.length) return prev;
+            var next = rows.slice();
+            expressions.forEach(function(expr, index) { var i = empty[index]; next[i] = Object.assign({}, rows[i], { expr: expr }); });
+            var notice = gcFill(__alloT('stem.graphcalc.preview_added', 'Added to {rows}. Your other rows are unchanged.'), {
+              rows: empty.slice(0, expressions.length).map(function(i) { return 'y' + (i + 1); }).join(', ')
+            });
+            return Object.assign({}, prev, { graphCalc: Object.assign({}, state, { funcs: next, _example: false, _srMsg: notice }) });
+          });
+          gcFocus('[data-gc-examples]');
+        }
+        // The preview has its own bounds, independent of the saved graph.
+        var previewExample = exampleOpen && (examples.find(function(ex) { return ex.id === (d._example || {}).id; }) || examples[0]);
+        function renderExamples() {
+          var current = previewExample;
+          var a = Number.isFinite((d._example || {}).a) ? clampTo(d._example.a, -1, 2) : 0.5;
+          // Use the exact colour and line pattern the two free rows will get.
+          var slots = gcEmptyRows(editorRows);
+          var fromStyle = gcCurveStyle(slots.length ? slots[0] : 0);
+          var toStyle = gcCurveStyle(slots.length >= 2 ? slots[1] : slots[0] === 1 ? 2 : 1);
+          var original = fromStyle.color, changed = toStyle.color;
+          var dashFrom = fromStyle.dash.join(' ') || null, dashTo = toStyle.dash.join(' ') || '10 5';
+          // Store a tick so multiples of π stay exact across edits.
+          var pair = !!(current.pair && d._example && d._example.pair === true);
+          var trig = current.id === 'trig', unit = trig ? Math.PI / 4 : 0.5;
+          var limit = Math.floor((current.x - 0.5) / unit);
+          var tick = (d._example || {}).tick;
+          if (!Number.isInteger(tick) || Math.abs(tick) > limit) tick = Math.round(current.probe / unit);
+          var probe = tick * unit;
+          function tickLabel(i) {
+            if (!trig || !i) return String(i * unit);
+            var n = Math.abs(i);
+            return (i < 0 ? '−' : '') + ['', 'π/4', 'π/2', '3π/4', 'π', '5π/4', '3π/2', '7π/4', '2π'][n];
+          }
+          function setExample(ex, value, point, withPair) {
+            var initial = Math.round(ex.probe / (ex.id === 'trig' ? Math.PI / 4 : 0.5));
+            upd('_example', { id: ex.id, a: value, tick: point == null ? initial : point, pair: !!withPair });
+          }
+          function pathFor(ex, value, other, count) {
+            var pts = [];
+            for (var i = 0; i <= count; i++) {
+              var x = (2*i/count - 1)*ex.x, y = other ? ex.other(x) : ex.y(x, value);
+              pts.push((i ? 'L' : 'M') + (100*i/count).toFixed(2) + ' ' + (100*(ex.hi-y)/(ex.hi-ex.lo)).toFixed(2));
+            }
+            return pts.join(' ');
+          }
+          function line(path, color, dash, weight) {
+            return h('path', { d: path, fill: 'none', stroke: color, strokeDasharray: dash, strokeWidth: weight, vectorEffect: 'non-scaling-stroke', strokeLinejoin: 'round' });
+          }
+          function px(x) { return (50 + 50*x/current.x) + '%'; }
+          function py(y) { return 100*(current.hi-y)/(current.hi-current.lo) + '%'; }
+          function value(y) { return String(Number(y.toFixed(2))); }
+          function pretty(expr) { return expr.replace(/\^2/g, '²').replace(/2\^x/g, '2ˣ').replace(/\*/g, '·').replace(/-/g, '−'); }
+          var equation = pair ? current.pair : a === 1 ? current.base : current.expr(a);
+          var start = current.y(probe, 1), end = pair ? current.other(probe) : current.y(probe, a);
+          var xlabel = tickLabel(tick), delta = end - start;
+          var reading = Math.abs(delta) < 1e-10
+            ? gcFill(__alloT('stem.graphcalc.probe_equal', 'At x = {x}, both curves have y = {y}.'), { x: xlabel, y: value(start) })
+            : gcFill(__alloT('stem.graphcalc.preview_measure', 'At x = {x}, y goes from {first} to {last}.'), { x: xlabel, first: value(start), last: value(end) });
+          var coincident = !pair && a === 1;
+          var measure = coincident ? __alloT('stem.graphcalc.preview_match', 'The two curves coincide. Move a to separate them.') : reading;
+          var reason = current.question;
+          if (pair) reason = Math.abs(delta) < 1e-10
+            ? __alloT('stem.graphcalc.pair_meet', 'You found an intersection. Both equations give the same point.')
+            : __alloT('stem.graphcalc.pair_find', 'Move x to find an intersection. Look for Δy = 0.');
+          else if (a === 1) reason = reading;
+          else if (!a) reason = gcFill(__alloT('stem.graphcalc.probe_zero', 'At a = 0 the changing term vanishes. Follow the horizontal line at y = {y}.'), { y: value(end) });
+          else if (current.id === 'parab' && !tick) reason = __alloT('stem.graphcalc.probe_vertex', 'Both vertices are at (0, −4). Try x = 2 to compare the widths.');
+          else if (current.id === 'cross' && !tick) reason = __alloT('stem.graphcalc.probe_slope', 'Both lines pass through (0, 5). Test the slope on either side.');
+          else if (trig && tick % 4 === 0) reason = __alloT('stem.graphcalc.probe_sine', 'Both curves cross zero here. Compare their heights at π/2.');
+          else if (current.id === 'exp' && !tick && a !== 0.5) reason = __alloT('stem.graphcalc.probe_exp', 'Since 2⁰ = 1, the new y-intercept is a. Try x = 1.');
+          else if (current.id === 'parab' && a === 2) reason = __alloT('stem.graphcalc.probe_narrow', 'Now compare the two curves at x = 0. Did the vertex move?');
+          var diff = value(delta);
+          var difference = 'Δy = ' + (Number(diff) > 0 ? '+' : '') + diff;
+          var outside = Math.min(start, end) < current.lo || Math.max(start, end) > current.hi;
+          if (outside) reason = __alloT('stem.graphcalc.probe_off', 'A point is beyond the graph. Move x toward zero to bring both points back.');
+          function dot(y, first) {
+            var ink = first ? original : changed;
+            if (y < current.lo || y > current.hi) {
+              var high = y > current.hi;
+              return h('svg', { x: px(probe), y: high ? '0%' : '100%', overflow: 'visible' },
+                h('path', { d: 'M-6 12L0 3L6 12', transform: 'translate(' + (first ? -6 : 6) + ' 0) scale(1 ' + (high ? 1 : -1) + ')', stroke: ink, strokeWidth: 3, fill: 'none' }));
+            }
+            return h('circle', { 'data-gc-marker': first ? 'base' : 'adjusted', cx: px(probe), cy: py(y), r: first ? 7 : 4.5, fill: first ? gcPanel : ink, stroke: first ? ink : gcPanel, strokeWidth: first ? 3 : 1.5 });
+          }
+          var grid = [], labels = [];
+          for (var gx = -current.x + 1; gx < current.x; gx++) {
+            grid.push(h('line', { key: 'x'+gx, x1: px(gx), x2: px(gx), y2: '100%', stroke: gx ? gcBorder : gcMuted, strokeWidth: gx ? 0.75 : 1.5 }));
+            if (gx%2 === 0) labels.push(h('span', { key: 'x'+gx, style: { left: px(gx), bottom: -5 } }, gx));
+          }
+          var dy = current.hi > 5 ? 2 : 1;
+          for (var gy = Math.ceil((current.lo + 1)/dy)*dy; gy < current.hi; gy += dy) {
+            grid.push(h('line', { key: 'y'+gy, y1: py(gy), y2: py(gy), x2: '100%', stroke: gy ? gcBorder : gcMuted, strokeWidth: gy ? 0.75 : 1.5 }));
+            if (gy !== current.lo + 1) labels.push(h('span', { key: 'y'+gy, style: { left: 14, top: py(gy) } }, gy));
+          }
+          var free = slots.length;
+          var add = coincident ? [current.base] : [current.base, equation];
+          var preset = current.pair ? [current.base, current.pair] : [current.base];
+          var editLabel = !blankPlot ? __alloT('stem.graphcalc.preview_return', 'Back to my graph') : __alloT('stem.graphcalc.preview_own', 'Type my own');
+          function legend(color, dash, label) {
+            return h('span', null, h('svg', { width: 32, height: 10, 'aria-hidden': true },
+              line('M0 5H32', color, dash, 3)), label);
+          }
+          return h('section', { className: 'gc-preview', 'data-empty': String(blankPlot), 'aria-label': __alloT('stem.graphcalc.preview_label', 'Graph example preview') },
+            h('div', { className: 'gc-preview-head' },
+              h('h3', null, __alloT('stem.graphcalc.preview_title', 'Try a curve')),
+              h('button', { type: 'button', onClick: function() { upd('_example', false); gcFocus(!blankPlot ? '[data-gc-examples]' : '[data-gc-row="0"]'); }, style: Object.assign({}, gaButton, { minHeight: 34 }) }, editLabel)),
+            h('div', { className: 'gc-picks' }, examples.map(function(ex) {
+              return h('button', { type: 'button', key: ex.id, 'data-gc-example': ex.id, 'aria-pressed': ex === current, className: 'graphcalc-preset-chip', onClick: function() { setExample(ex, 0.5); } },
+                h('svg', { 'aria-hidden': true, viewBox: '0 0 100 100', preserveAspectRatio: 'none' },
+                  line('M0 ' + (100*ex.hi/(ex.hi-ex.lo)) + 'h100M50 0v100', gcBorder, null, 1),
+                  ex.other ? line(pathFor(ex, 1, true, 40), changed, dashTo, 2) : null,
+                  line(pathFor(ex, 1, false, 48), original, dashFrom, 2.5)),
+                h('strong', null, ex.title), h('small', null, ex.form));
+            })),
+            h('div', { className: 'gc-legend' },
+              legend(original, dashFrom, __alloT('stem.graphcalc.preview_base', 'Original') + '  y = ' + current.form),
+              legend(changed, dashTo, __alloT('stem.graphcalc.preview_new', 'Preview') + '  y = ' + pretty(equation)),
+              current.pair && h('button', { type: 'button', 'data-gc-pair': true, style: Object.assign({}, gaButton, { marginInlineStart: 'auto', minHeight: 40 }),
+                onClick: function() { setExample(current, a, tick, !pair); } },
+                pair ? gcFill(__alloT('stem.graphcalc.pair_back', 'Back to a = {a}'), { a: value(a) })
+                  : gcFill(__alloT('stem.graphcalc.pair_see', 'Compare with y = {expr}'), { expr: pretty(current.pair) }))),
+            h('div', { className: 'gc-plot' },
+              h('svg', { role: 'img', 'aria-label': current.title + '. ' + current.form + ' → ' + pretty(equation) + '. ' + reading }, grid,
+                h('svg', { viewBox: '0 0 100 100', preserveAspectRatio: 'none' },
+                  line(pathFor(current, 1, false, 160), original, dashFrom, 3),
+                  line(pathFor(current, a, pair, 160), changed, dashTo, 3.5)),
+                h('line', { x1: px(probe), x2: px(probe), y2: '100%', stroke: gcMuted, strokeWidth: 1.5, strokeDasharray: '4 4' }),
+                h('line', { x1: px(probe), x2: px(probe), y1: py(start), y2: py(end), stroke: gcText, strokeWidth: 2.5 }),
+                dot(start, true), dot(end, false)), labels,
+              h('span', { style: { left: '97%', top: 'calc(' + py(0) + ' - 13px)' } }, 'x'),
+              h('span', { style: { left: 'calc(50% + 12px)', top: Math.abs(probe) < 0.32 * current.x ? 43 : 12 } }, 'y'),
+              h('span', { className: 'gc-probe-marker', 'aria-hidden': true, style: { left: 'clamp(38px,' + px(probe) + ',100% - 38px)', top: Math.max(start, end) > current.hi - 0.22 * (current.hi - current.lo) ? 'calc(100% - 36px)' : 16 } }, 'x = ' + xlabel),
+              h('input', { type: 'range', className: 'gc-probe', id: 'gc-preview-x', min: -limit, max: limit, step: 1, value: tick,
+                style: { left: 'calc(' + px(-limit * unit) + ' - 8px)', width: 'calc(' + (100 * limit * unit / current.x) + '% + 16px)' },
+                'aria-valuetext': reading,
+                onChange: function(e) { setExample(current, a, Number(e.target.value), pair); } })),
+            h('div', { className: 'gc-landmarks' },
+              h('label', { htmlFor: 'gc-preview-x' }, __alloT('stem.graphcalc.probe_hint', 'Move x on the graph or use ← →')),
+              (trig ? (pair ? [0, 1, 2] : [0, 2, 4]) : current.id === 'exp' ? [-2, 0, 2] : pair ? [0, 4, 6] : [-4, 0, 4]).map(function(i) {
+                return h('button', { type: 'button', key: i, 'aria-pressed': i === tick, 'data-gc-x': tickLabel(i),
+                  onClick: function() { setExample(current, a, i, pair); } }, 'x = ' + tickLabel(i));
+              })),
+            h('div', { className: 'gc-try' },
+              !pair && h('div', null, __alloT('stem.graphcalc.preview_coefficient', 'Change a') + ' = ' + a,
+                h('input', { type: 'range', min: -1, max: 2, step: 0.25, value: a, 'aria-valuetext': 'a = ' + a + ', y = ' + pretty(equation), 'aria-label': __alloT('stem.graphcalc.preview_slider', 'Coefficient a'), onChange: function(e) { setExample(current, Number(e.target.value), tick); } }),
+                h('button', { type: 'button', style: Object.assign({}, gaButton, { minHeight: 36 }), onClick: function() { setExample(current, 1, tick); } }, __alloT('stem.graphcalc.preview_reset', 'Match original'))),
+              h('strong', { role: 'status', 'aria-atomic': true }, measure,
+                coincident ? null : h('b', { 'data-gc-delta': diff }, difference)),
+              h('p', { style: { color: gcMuted } }, reason)),
+            h('div', { className: 'gc-actions' },
+              free >= add.length ? h('button', { type: 'button', 'data-gc-add': pair ? 'preset' : 'compare', style: Object.assign({}, gaButton, { background: gcAccent, color: gcPanel }), onClick: function() { appendExample(add); } },
+                add.length === 1 ? __alloT('stem.graphcalc.preview_add_one', 'Add to empty row') : __alloT('stem.graphcalc.preview_add_two', 'Add both to empty rows')) : null,
+              !pair && free >= preset.length && (current.pair || add.length > 1) ? h('button', { type: 'button', 'data-gc-add': 'preset', onClick: function() { appendExample(preset); }, style: gaButton },
+                gcFill(__alloT('stem.graphcalc.preview_preset', 'Add example · {equations}'), { equations: preset.map(pretty).join(' / ') })) : null,
+              free < add.length || (current.pair && free < 2) ? h('span', { role: 'status' }, free === 0
+                ? __alloT('stem.graphcalc.preview_full', 'All six rows are in use. You can still compare curves here.')
+                : __alloT('stem.graphcalc.preview_space', 'Keep exploring here. A pair needs two empty rows.')) : null));
+        }
+
         /* ── Stage B panels ── */
         var gcCoreStyles = {
           wrap: null, button: gaButton, text: { color: gcText, fontSize: 13 }, help: { color: gcMuted, fontSize: 12 },
@@ -2854,7 +3127,7 @@
             : gcFill(R.kind === 'linear' ? __alloT('stem.graphcalc.fit_r2_linear', 'r² = {r2}: the line explains this share of the variation in y.') : R.kind === 'quadratic' ? __alloT('stem.graphcalc.fit_r2_quadratic', 'R² = {r2}: the curve explains this share of the variation in y.') : __alloT('stem.graphcalc.fit_r2_exponential', 'R² = {r2} for the line through (x, ln y): it measures the fit on the log scale.'), { r2: gcSig(R.r2, 4) });
           function graphFit() {
             if (!R || R.error) return;
-            var nf = funcs.slice(), slot = -1;
+            var nf = editorRows.slice(), slot = -1;
             nf.forEach(function(f, i) { if (slot < 0 && (!f || !f.expr || !String(f.expr).trim())) slot = i; });
             if (slot < 0) slot = nf.length - 1;
             nf[slot] = Object.assign({}, nf[slot], { expr: R.expr });
@@ -2997,7 +3270,7 @@
         }
 
         var traceValues = [];
-        if (d.traceMode && window.math) {
+        if (d.traceMode) {
           var traceScope = { x: traceX };
           if (d.sliderA != null) traceScope.a = d.sliderA;
           if (d.sliderB != null) traceScope.b = d.sliderB;
@@ -3005,7 +3278,7 @@
           funcs.forEach(function(fn, index) {
             if (!fn.expr || !fn.expr.trim()) return;
             try {
-              var value = window.math.compile(gcCleanExpr(fn.expr)).evaluate(traceScope);
+              var value = gcPlotExpression(gcCleanExpr(fn.expr)).evaluate(traceScope);
               traceValues.push('y' + (index + 1) + ' = ' + (typeof value === 'number' && isFinite(value) ? Number(value.toPrecision(5)) : __alloT('stem.graphcalc.undefined_real_value','Undefined in the real numbers')));
             } catch (e) { traceValues.push('y'+(index+1)+': '+__alloT('stem.graphcalc.cannot_evaluate','Cannot evaluate')); }
           });
@@ -3033,11 +3306,14 @@
                 h('div', { style: { fontWeight: 900, fontSize: '16px', color: '#ffffff' } }, __alloT('stem.graphcalc.graphing_calculator', '\uD83D\uDCC8 Graphing Calculator')),
                 h('span', { className: 'graphcalc-header-pill', style: { background: 'rgba(56,189,248,0.18)', border: '1px solid rgba(125,211,252,0.5)', color: '#bae6fd', padding: '2px 7px', borderRadius: '999px', fontSize: '10px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.05em' } }, 'Math · Lab')
               ),
-              h('span', { style: { fontSize: '11px', color: '#e0e7ff', maxWidth: '340px', overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis' } }, gradeIntros[band] || '')
+              h('span', { className: 'gc-intro', style: { fontSize: '11px', color: '#e0e7ff', maxWidth: '435px' } },
+                previewExample ? __alloT('stem.graphcalc.preview_label', 'Graph example preview') + ' · ' + previewExample.title : gradeIntros[band] || '')
             ),
             h('div', { className: 'graphcalc-header-actions', style: { marginLeft: 'auto', display: 'flex', gap: '7px', alignItems: 'center', flexWrap: 'wrap' } },
-              h('span', { className: 'graphcalc-header-pill', style: { background: 'rgba(15,23,42,0.55)', border: '1px solid rgba(199,210,254,0.35)', color: '#e2e8f0', padding: '3px 8px', borderRadius: '999px', fontSize: '10px', fontWeight: 700, fontFamily: 'monospace' } }, gaRows.length + ' curve' + (gaRows.length === 1 ? '' : 's') + ' · [' + win.xmin + ',' + win.xmax + ']'),
-              h('span', { className: 'graphcalc-header-pill', style: { background: 'rgba(15,23,42,0.65)', color: '#f8fafc', padding: '3px 10px', borderRadius: '20px', fontSize: '11px', fontWeight: 'bold', border: '1px solid ' + tierInfo.color } }, tierInfo.icon + ' ' + tierInfo.name),
+              h('span', { className: 'graphcalc-header-pill', style: { background: 'rgba(15,23,42,0.55)', border: '1px solid rgba(199,210,254,0.35)', color: '#e2e8f0', padding: '3px 8px', borderRadius: '999px', fontSize: previewExample ? '12px' : '10px', fontWeight: 700, fontFamily: 'monospace' } },
+                previewExample ? '−' + previewExample.x + ' ≤ x ≤ ' + previewExample.x + ' · ' + String(previewExample.lo).replace('-', '−') + ' ≤ y ≤ ' + previewExample.hi
+                  : gaRows.length + ' curve' + (gaRows.length === 1 ? '' : 's') + ' · [' + win.xmin + ',' + win.xmax + ']'),
+
               h('select', { value: tier, onChange: function(e) { SOUNDS.tierChange(); upd('tier', e.target.value); }, 'aria-label': __alloT('stem.graphcalc.difficulty_tier', 'Difficulty tier'), style: { background: '#0f172a', border: '1px solid #818cf8', borderRadius: '6px', padding: '4px 8px', color: '#f8fafc', fontSize: '11px', fontWeight: 700, cursor: 'pointer' } },
                 h('option', { value: 'explorer' }, __alloT('stem.graphcalc.explorer_2', '\uD83D\uDFE2 Explorer')), h('option', { value: 'analyst' }, __alloT('stem.graphcalc.analyst_2', '\uD83D\uDFE1 Analyst')),
                 h('option', { value: 'engineer' }, __alloT('stem.graphcalc.engineer_2', '\uD83D\uDD35 Engineer')), h('option', { value: 'researcher' }, __alloT('stem.graphcalc.researcher_2', '\uD83D\uDFE3 Researcher'))
@@ -3050,8 +3326,8 @@
                 onClick: function() {
                   var esc = function(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
                   var fnRows = (Array.isArray(gaRows) && gaRows.length ? gaRows : []).map(function(row, idx) {
-                    var exprStr = (row && (row.expr || row.expression)) ? String(row.expr || row.expression) : ('f' + (idx + 1) + '(x)');
-                    return '<tr><td><strong>y' + (idx + 1) + '</strong></td><td><code>' + esc(exprStr) + '</code></td></tr>';
+                    var exprStr = funcs[row].expr;
+                    return '<tr><td><strong>y' + (row + 1) + '</strong></td><td><code>' + esc(exprStr) + '</code></td></tr>';
                   }).join('') || '<tr><td colspan="2">No active functions plotted yet. Enter an equation like y = x^2 - 4 to analyze its graph.</td></tr>';
                   var metaRows = [
                     ['Difficulty Tier', tierInfo && tierInfo.name ? tierInfo.name : String(tier || 'explorer')],
@@ -3085,7 +3361,7 @@
                   } catch (_) {}
                 },
                 style: { background: 'rgba(56,189,248,0.22)', border: '1px solid rgba(125,211,252,0.65)', borderRadius: '6px', padding: '5px 9px', color: '#e0f2fe', fontSize: '11px', fontWeight: 'bold', cursor: 'pointer', minHeight: '36px' }
-              }, '\u2B07 ' + __alloT('stem.graphcalc.export_study_sheet', 'Export Study Sheet (.html)')),
+              }, '\u2B07 ', h('span', { className: 'gc-export-full' }, __alloT('stem.graphcalc.export_study_sheet', 'Export Study Sheet (.html)')), h('span', { className: 'gc-export-short' }, __alloT('stem.graphcalc.preview_sheet', 'Study sheet'))),
               badges.length > 0 ? h('span', { className: 'graphcalc-header-pill', style: { background: 'rgba(167,139,250,0.22)', border: '1px solid rgba(196,181,253,0.45)', color: '#ede9fe', padding: '3px 8px', borderRadius: '12px', fontSize: '10px', fontWeight: 'bold' } }, '\uD83C\uDFC5 ' + badges.length) : null
             )
           ),
@@ -3099,40 +3375,16 @@
                 h('span', null, __alloT('stem.graphcalc.functions', '\uD83D\uDCDD FUNCTIONS')),
                 h('span', { style: { fontSize: '10px', color: gcMuted, fontWeight: 700 } }, gaRows.length + '/6')
               ),
-              // Quick-start function preset chips
-              h('div', { style: { padding: '6px 8px', borderBottom: '1px solid ' + gcBorder, background: gcCard } },
-                h('div', { style: { fontSize: '10px', fontWeight: 700, color: gcMuted, marginBottom: '4px' } }, __alloT('stem.graphcalc.quick_presets', 'QUICK EXAMPLES')),
-                h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '4px' } },
-                  [
-                    { id: 'parab', label: 'Parabola', exprs: ['x^2 - 4', ''] },
-                    { id: 'cross', label: 'Crossing', exprs: ['-x + 5', 'x - 1'] },
-                    { id: 'trig', label: 'Trig Wave', exprs: ['sin(x)', 'cos(x)'] },
-                    { id: 'exp', label: 'Growth', exprs: ['2^x', '2*x + 1'] }
-                  ].map(function(pr) {
-                    return h('button', {
-                      key: pr.id,
-                      type: 'button',
-                      className: 'graphcalc-preset-chip',
-                      onClick: function() {
-                        var nf = funcs.map(function(f, idx) { return Object.assign({}, f, { expr: pr.exprs[idx] || '' }); });
-                        updMulti({ funcs: nf, _gaFn: 0, _gaIdx: -1 });
-                        if (announceToSR) announceToSR('Loaded ' + pr.label + ' example: ' + pr.exprs.filter(Boolean).join(' and '));
-                      },
-                      style: { padding: '3px 7px', borderRadius: '999px', background: gcButtonBg, color: gcButtonText, border: '1px solid ' + gcBorder, fontSize: '10px', fontWeight: 700, cursor: 'pointer' }
-                    }, pr.label);
-                  })
-                )
-              ),
-              h('div', { style: { flex: 1, overflowY: 'auto', padding: '8px' } },
-                funcs.map(function(fn, i) {
+              h('div', { className: 'gc-formulas', style: { flex: 1, overflowY: 'auto', padding: '10px' } },
+                editorRows.map(function(fn, i) {
                   return h('div', { key: 'f' + i, style: { marginBottom: '8px' } },
                     h('div', { style: { display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '3px' } },
                       // Swatch shows the row's colour and dash pattern, as drawn on the graph.
                       h('svg', { width: 28, height: 10, 'aria-hidden': 'true', style: { flexShrink: 0 } }, h('line', { x1: 1, y1: 5, x2: 27, y2: 5, stroke: gcCurveStyle(i).color, strokeWidth: 3, strokeLinecap: 'round', strokeDasharray: gcCurveStyle(i).dash.length ? gcCurveStyle(i).dash.join(' ') : undefined })),
                       h('span', { style: { fontSize: '10px', color: gcMuted, fontWeight: 700 } }, 'y' + (i + 1) + ' =')
                     ),
-                    h('input', { type: 'text', value: fn.expr || '', placeholder: i === 0 ? '2x + 3' : i === 1 ? 'x^2 - 4' : 'sin(x)',
-                      onChange: function(e) { var nf = funcs.slice(); nf[i] = Object.assign({}, nf[i], { expr: e.target.value }); upd('funcs', nf); },
+                    h('input', { type: 'text', 'data-gc-row': i, value: fn.expr || '', placeholder: i === 0 ? __alloT('stem.graphcalc.preview_input', 'Type a function') : '',
+                      onChange: function(e) { var nf = editorRows.slice(); nf[i] = Object.assign({}, nf[i], { expr: e.target.value }); updMulti({ funcs: nf, _example: false }); },
                       onFocus: function() { upd('focusedInput', i); },
                       'aria-label': gcFill(t('stem.graphcalc.aria_function_expr', 'Function y{n} expression'), { n: i + 1 }),
                       className: 'focus:ring-2 focus:ring-indigo-500',
@@ -3217,12 +3469,12 @@
                 h('p', { 'data-analysis-provenance':true, style:{fontSize:12,color:gcText,lineHeight:1.6} },
                   d._analysis && d._analysis.error ? gcAnalysisError(d._analysis) :
                   gcFill(__alloT('stem.graphcalc.analysis_method', 'Search interval [{lo}, {hi}]; 501 grid samples, sign-change refinement, and local minima of |f|. Absolute residual threshold: 1e-8. A candidate is numerical evidence, not proof of a root or a complete solution set.'), { lo: win.xmin, hi: win.xmax })),
-                h('p', { style:{fontSize:12,color:gcMuted} }, __alloT('stem.graphcalc.analysis_advice', 'Narrow or shift the window to check missed roots. Discontinuities and near-zero minima require further investigation. Zeros use the first function; intersections compare it with each other row.')),
+                !(d._analysis && d._analysis.error) && h('p', { style:{fontSize:12,color:gcMuted} }, __alloT('stem.graphcalc.analysis_advice', 'Narrow or shift the window to check missed roots. Discontinuities and near-zero minima require further investigation. Zeros use the first function; intersections compare it with each other row.')),
                 d._analysis && d._analysis.invalidEvaluations ? h('p',{role:'status'},gcFill(__alloT('stem.graphcalc.analysis_invalid', '{n} evaluations of f1 were non-finite or outside the real domain. Check the domain before interpreting gaps.'), { n: d._analysis.invalidEvaluations })) : null,
                 d._analysis && d._analysis.zeroThroughoutSamples ? h('p',{role:'status'},__alloT('stem.graphcalc.analysis_all_zero', 'The first function equals zero at every sampled point. A finite list of isolated roots would be misleading; inspect the expression and interval.')) : null,
                 d._analysis && d._analysis.overlapComparisons ? h('p',{role:'status'},gcFill(__alloT('stem.graphcalc.analysis_overlap', 'The first function matches {list} at every sampled point. This may be an overlap, not isolated intersections.'), { list: 'f' + d._analysis.overlapComparisons.join(', f') })) : null,
                 d._analysis && d._analysis.intersectionWarning ? h('p',{role:'status'},d._analysis.intersectionWarningCode === 'compare_parse' ? __alloT('stem.graphcalc.analysis_compare_parse', 'At least one comparison function could not be parsed.') : d._analysis.intersectionWarning) : null,
-                h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap' } },
+                !(d._analysis && d._analysis.error) && h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap' } },
                   h('div', { style: { flex: 1 } },
                     h('div', { style: { fontSize: '11px', color: gcAccent, fontWeight: 'bold' } }, __alloT('stem.graphcalc.zeros', 'Zeros')),
                     (d._zeros && d._zeros.length > 0) ? d._zeros.map(function(z, zi) { return h('div', { key: zi, style: { fontSize: '10px', fontFamily: 'monospace', color: gcText } }, 'x≈' + Number(z.x.toPrecision(8)) + '; |f(x)|=' + Number(z.residual).toExponential(2) + '; ' + gcMethodName(z.method)); }) : h('div', { style: { fontSize: '10px', color: gcMuted } }, __alloT('stem.graphcalc.analysis_no_zeros', 'No zero candidates found in this interval'))
@@ -3232,7 +3484,7 @@
                     (d._intersections && d._intersections.length > 0) ? d._intersections.map(function(pt, pi) { return h('div', { key: pi, style: { fontSize: '10px', fontFamily: 'monospace', color: gcText } }, 'f1 & f' + (pt.f2 + 1) + ': (' + Number(pt.x.toPrecision(8)) + ', ' + Number(pt.y.toPrecision(8)) + '); |f1−f' + (pt.f2 + 1) + '|=' + Number(pt.residual).toExponential(2)); }) : h('div', { style: { fontSize: '10px', color: gcMuted } }, funcs.filter(function(f){return f.expr && f.expr.trim();}).length < 2 ? __alloT('stem.graphcalc.analysis_add_second', 'Add a second function to compare') : __alloT('stem.graphcalc.analysis_no_crossings', 'No intersection candidates found in this interval'))
                   )
                 ),
-                renderCandidateInspector(),
+                !(d._analysis && d._analysis.error) && renderCandidateInspector(),
                 h('button', {
                   type: 'button',
                   'data-graphcalc-analysis-coach': 'true',
@@ -3252,11 +3504,13 @@
               ref: function (node) { if (node && typeof window.__alloStemFsBind === 'function') window.__alloStemFsBind(node.querySelector('[data-graphcalc-fs]'), node); },
               // Scrolls in a short viewport so the Describe panel never hides the window or table fields.
               style: { flex: 1, display: 'flex', flexDirection: 'column', position: 'relative', minWidth: 0, minHeight: 0, overflowY: 'auto' } },
+              exampleOpen ? renderExamples() : null,
               // Live curve legend & active-mode strip
-              h('div', { style: { display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', padding: '6px 46px 6px 12px', background: gcPanel, borderBottom: '1px solid ' + gcBorder, fontSize: '11px', color: gcText } },
+              h('div', { className: 'gc-my-curves', style: { display: 'flex', overflowWrap: 'anywhere', alignItems: 'center', gap: '8px', flexWrap: 'wrap', padding: '6px 46px 6px 12px', background: gcPanel, borderBottom: '1px solid ' + gcBorder, fontSize: '11px', color: gcText } },
+                !exampleOpen ? h('button', { type: 'button', 'data-gc-examples': true, style: gaButton, onClick: function() { upd('_example', { id: 'parab', a: 0.5 }); gcFocus('[data-gc-example]'); } }, __alloT('stem.graphcalc.preview_examples', 'Try examples')) : null,
                 gaRows.length > 0 ? gaRows.map(function(ri) {
                   var cs = gcCurveStyle(ri);
-                  return h('span', { key: 'lg-' + ri, style: { display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '2px 7px', borderRadius: '999px', background: gcCard, border: '1px solid ' + gcBorder, fontFamily: 'monospace', fontWeight: 700 } },
+                  return h('span', { key: 'lg-' + ri, style: { display: 'inline-flex', minWidth: 0, alignItems: 'center', gap: '5px', padding: '2px 7px', borderRadius: '999px', background: gcCard, border: '1px solid ' + gcBorder, fontFamily: 'monospace', fontWeight: 700 } },
                     h('svg', { width: 18, height: 8, 'aria-hidden': 'true' }, h('line', { x1: 1, y1: 4, x2: 17, y2: 4, stroke: cs.color, strokeWidth: 2.5, strokeDasharray: cs.dash.length ? cs.dash.join(' ') : undefined })),
                     'y' + (ri + 1) + ' = ' + String(funcs[ri].expr || '').slice(0, 22)
                   );

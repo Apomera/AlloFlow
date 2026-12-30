@@ -333,6 +333,107 @@
     }).join('\n');
   }
 
+  function formatMentorText(list) {
+    return (Array.isArray(list) ? list : []).map(function (m) {
+      if (!m || typeof m !== 'object' || !m.text) return '';
+      return (m.role || 'Part') + ' | ' + m.text;
+    }).filter(Boolean).join('\n');
+  }
+
+  function parseMentorText(text) {
+    return splitLines(text).slice(0, 8).map(function (line) {
+      var idx = line.indexOf('|');
+      if (idx > 0) return { role: line.slice(0, idx).trim().slice(0, 32) || 'Part', text: line.slice(idx + 1).trim().slice(0, 220) };
+      return { role: 'Model', text: line.slice(0, 220) };
+    }).filter(function (m) { return !!m.text; });
+  }
+
+  function formatPlannerFields(list) {
+    return (Array.isArray(list) ? list : []).map(function (pf) {
+      if (!pf) return '';
+      if (typeof pf === 'string') return pf;
+      return pf.label ? (pf.placeholder ? (pf.label + ' | ' + pf.placeholder) : pf.label) : '';
+    }).filter(Boolean).join('\n');
+  }
+
+  function parsePlannerFields(text) {
+    return splitLines(text).slice(0, 5).map(function (line, i) {
+      var idx = line.indexOf('|');
+      if (idx > 0) return { id: 'p' + (i + 1), label: line.slice(0, idx).trim().slice(0, 48), placeholder: line.slice(idx + 1).trim().slice(0, 120) };
+      return { id: 'p' + (i + 1), label: line.slice(0, 48), placeholder: '' };
+    }).filter(function (pf) { return !!pf.label; });
+  }
+
+  function formatCombineWarmup(list) {
+    return (Array.isArray(list) ? list : []).map(function (cw) {
+      if (!cw || typeof cw !== 'object' || !cw.a || !cw.b) return '';
+      return [cw.a, cw.b, cw.cue || 'because / while', cw.model || ''].join(' | ');
+    }).filter(Boolean).join('\n');
+  }
+
+  function parseCombineWarmup(text) {
+    return splitLines(text).slice(0, 3).map(function (line) {
+      var parts = line.split('|').map(function (p) { return p.trim(); });
+      var a = (parts[0] || '').slice(0, 140);
+      var b = (parts[1] || '').slice(0, 140);
+      if (!a || !b) return null;
+      return { a: a, b: b, cue: (parts[2] || 'because / while / and').slice(0, 40), model: (parts[3] || '').slice(0, 240) };
+    }).filter(Boolean);
+  }
+
+  function cloneExemplar(ex) {
+    if (!ex || typeof ex !== 'object') return { weak: '', weakNotes: [], strong: '', strongNotes: [], checks: [] };
+    return {
+      weak: String(ex.weak || '').slice(0, 600),
+      weakNotes: Array.isArray(ex.weakNotes) ? ex.weakNotes.slice(0, 4) : [],
+      strong: String(ex.strong || '').slice(0, 900),
+      strongNotes: Array.isArray(ex.strongNotes) ? ex.strongNotes.slice(0, 4) : [],
+      checks: Array.isArray(ex.checks) ? ex.checks.slice(0, 5).map(function (c) { return { label: c.label, weakPass: !!c.weakPass, strongPass: c.strongPass !== false }; }) : [],
+    };
+  }
+
+  function renderExemplarPreview() {
+    var host = $('tw-exemplar-preview');
+    if (!host || !state || !state.write) return;
+    host.textContent = '';
+    var ex = state.write.exemplar;
+    if (!ex || (!ex.weak && !ex.strong)) {
+      host.appendChild(el('p', 'hint', 'Add a Weak Draft and Strong Exemplar below to show students a side-by-side annotated comparison.'));
+      return;
+    }
+    var weakCard = el('div', 'template-card');
+    weakCard.setAttribute('data-choice-ex-weak', '1');
+    weakCard.appendChild(el('span', 'template-tag', '\u2717 NEEDS REVISION (Weak Draft)'));
+    weakCard.appendChild(el('p', '', ex.weak || '(Add a weak draft)'));
+    if (Array.isArray(ex.weakNotes) && ex.weakNotes.length) {
+      var wu = el('ul', '');
+      ex.weakNotes.forEach(function (n) { wu.appendChild(el('li', '', n)); });
+      weakCard.appendChild(wu);
+    }
+    var strongCard = el('div', 'template-card');
+    strongCard.setAttribute('data-choice-ex-strong', '1');
+    strongCard.appendChild(el('span', 'template-tag', '\u2713 STRONG MODEL (Exemplar)'));
+    strongCard.appendChild(el('p', '', ex.strong || '(Add a strong exemplar)'));
+    if (Array.isArray(ex.strongNotes) && ex.strongNotes.length) {
+      var su = el('ul', '');
+      ex.strongNotes.forEach(function (n) { su.appendChild(el('li', '', n)); });
+      strongCard.appendChild(su);
+    }
+    host.appendChild(weakCard);
+    host.appendChild(strongCard);
+    if (Array.isArray(ex.checks) && ex.checks.length) {
+      var ckBox = el('div', 'template-card');
+      ckBox.setAttribute('data-choice-ex-checks', '1');
+      ckBox.appendChild(el('span', 'template-tag', 'Deterministic Structural Checklist'));
+      var cu = el('ul', '');
+      ex.checks.forEach(function (c) {
+        cu.appendChild(el('li', '', c.label + ' — Weak: ' + (c.weakPass ? '\u2713' : '\u2717') + ' | Strong: ' + (c.strongPass ? '\u2713' : '\u2717')));
+      });
+      ckBox.appendChild(cu);
+      host.appendChild(ckBox);
+    }
+  }
+
   function defaultStateFromTemplates() {
     var tpl = builder.templateById('sci_ecosystems_choice') || builder.templates()[0];
     var sortTpl = builder.templateById('sci_states_matter_sort');
@@ -388,6 +489,11 @@
         minWords: writeTpl.item.minWords || 14,
         defaultLevel: 'frames',
         bankText: (writeTpl.item.wordBank || []).join(', '),
+        transitionBank: Array.isArray(writeTpl.item.transitionBank) ? writeTpl.item.transitionBank.slice() : [],
+        mentorText: Array.isArray(writeTpl.item.mentorText) ? writeTpl.item.mentorText.slice() : [],
+        plannerFields: Array.isArray(writeTpl.item.plannerFields) ? writeTpl.item.plannerFields.slice() : [],
+        combineWarmup: Array.isArray(writeTpl.item.combineWarmup) ? writeTpl.item.combineWarmup.slice() : [],
+        exemplar: cloneExemplar(writeTpl.item.exemplar),
         framesText: (writeTpl.item.frames || []).join('\n'),
         startersText: (writeTpl.item.starters || []).join('\n'),
         checklistText: (writeTpl.item.checklist || []).join('\n'),
@@ -482,6 +588,11 @@
         minWords: tpl.item.minWords || 14,
         defaultLevel: tpl.item.defaultLevel || 'frames',
         bankText: (tpl.item.wordBank || []).join(', '),
+        transitionBank: Array.isArray(tpl.item.transitionBank) ? tpl.item.transitionBank.slice() : [],
+        mentorText: Array.isArray(tpl.item.mentorText) ? tpl.item.mentorText.slice() : [],
+        plannerFields: Array.isArray(tpl.item.plannerFields) ? tpl.item.plannerFields.slice() : [],
+        combineWarmup: Array.isArray(tpl.item.combineWarmup) ? tpl.item.combineWarmup.slice() : [],
+        exemplar: cloneExemplar(tpl.item.exemplar),
         framesText: (tpl.item.frames || []).join('\n'),
         startersText: (tpl.item.starters || []).join('\n'),
         checklistText: (tpl.item.checklist || []).join('\n'),
@@ -659,6 +770,11 @@
         minWords: Math.max(3, Math.min(250, Number(state.write.minWords) || 14)),
         defaultLevel: state.write.defaultLevel || 'frames',
         wordBank: splitComma(state.write.bankText),
+        transitionBank: Array.isArray(state.write.transitionBank) ? state.write.transitionBank.slice() : [],
+        mentorText: Array.isArray(state.write.mentorText) ? state.write.mentorText.slice() : [],
+        plannerFields: Array.isArray(state.write.plannerFields) ? state.write.plannerFields.slice() : [],
+        combineWarmup: Array.isArray(state.write.combineWarmup) ? state.write.combineWarmup.slice() : [],
+        exemplar: state.write.exemplar && state.write.exemplar.weak && state.write.exemplar.strong ? cloneExemplar(state.write.exemplar) : null,
         frames: splitLines(state.write.framesText),
         starters: splitLines(state.write.startersText),
         checklist: splitLines(state.write.checklistText),
@@ -1047,6 +1163,16 @@
     $('f-tw-frames').value = state.write.framesText || '';
     $('f-tw-starters').value = state.write.startersText || '';
     $('f-tw-checklist').value = state.write.checklistText || '';
+    if ($('f-tw-transitions')) $('f-tw-transitions').value = (Array.isArray(state.write.transitionBank) ? state.write.transitionBank : []).join(', ');
+    if ($('f-tw-mentor')) $('f-tw-mentor').value = formatMentorText(state.write.mentorText);
+    if ($('f-tw-planner')) $('f-tw-planner').value = formatPlannerFields(state.write.plannerFields);
+    if ($('f-tw-combine')) $('f-tw-combine').value = formatCombineWarmup(state.write.combineWarmup);
+    var exObj = state.write.exemplar || { weak: '', weakNotes: [], strong: '', strongNotes: [], checks: [] };
+    if ($('f-tw-ex-weak')) $('f-tw-ex-weak').value = exObj.weak || '';
+    if ($('f-tw-ex-strong')) $('f-tw-ex-strong').value = exObj.strong || '';
+    if ($('f-tw-ex-weak-notes')) $('f-tw-ex-weak-notes').value = (exObj.weakNotes || []).join('\n');
+    if ($('f-tw-ex-strong-notes')) $('f-tw-ex-strong-notes').value = (exObj.strongNotes || []).join('\n');
+    renderExemplarPreview();
 
     $('f-cb-topic').value = state.choice.topic || '';
     $('f-cb-goal').value = state.choice.goal || '';
@@ -1585,6 +1711,9 @@
       passage: data.passage || '',
       minWords: data.minWords || 0,
       wordBank: opts.form !== 'A' ? shuffleForForm(bank, opts.form, seedTag + ':wbank') : bank,
+      transitionBank: opts.isCheck ? [] : (Array.isArray(data.transitionBank) ? data.transitionBank.slice() : []),
+      mentorText: opts.isCheck ? [] : (Array.isArray(data.mentorText) ? data.mentorText.slice() : []),
+      plannerFields: opts.isCheck ? [] : (Array.isArray(data.plannerFields) ? data.plannerFields.slice() : []),
       frames: opts.isCheck ? [] : (Array.isArray(data.frames) ? data.frames.slice() : []),
       starters: opts.form !== 'A' ? shuffleForForm(starters, opts.form, seedTag + ':starters') : starters,
       checklist: opts.isCheck ? [] : (Array.isArray(data.checklist) ? data.checklist.slice() : [])
@@ -2912,10 +3041,15 @@
     var a = document.createElement('a');
     a.href = url;
     a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    if (a.parentNode) a.parentNode.removeChild(a);
-    setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 60000);
+    var ok = false;
+    try {
+      document.body.appendChild(a);
+      a.click();
+      ok = true;
+    } finally {
+      if (a.parentNode) a.parentNode.removeChild(a);
+      setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, ok ? 60000 : 0);
+    }
   }
 
   function saveFile() {
@@ -3071,6 +3205,11 @@
           minWords: first.minWords || 14,
           defaultLevel: first.defaultLevel || 'frames',
           bankText: (first.wordBank || []).join(', '),
+          transitionBank: Array.isArray(first.transitionBank) ? first.transitionBank.slice() : [],
+          mentorText: Array.isArray(first.mentorText) ? first.mentorText.slice() : [],
+          plannerFields: Array.isArray(first.plannerFields) ? first.plannerFields.slice() : [],
+          combineWarmup: Array.isArray(first.combineWarmup) ? first.combineWarmup.slice() : [],
+          exemplar: cloneExemplar(first.exemplar),
           framesText: (first.frames || []).join('\n'),
           startersText: (first.starters || []).join('\n'),
           checklistText: (first.checklist || []).join('\n'),
@@ -3286,6 +3425,15 @@
     bindInput('f-tw-frames', function (v) { state.write.framesText = v; });
     bindInput('f-tw-starters', function (v) { state.write.startersText = v; });
     bindInput('f-tw-checklist', function (v) { state.write.checklistText = v; });
+    if ($('f-tw-transitions')) bindInput('f-tw-transitions', function (v) { state.write.transitionBank = splitComma(v); });
+    if ($('f-tw-mentor')) bindInput('f-tw-mentor', function (v) { state.write.mentorText = parseMentorText(v); });
+    if ($('f-tw-planner')) bindInput('f-tw-planner', function (v) { state.write.plannerFields = parsePlannerFields(v); });
+    if ($('f-tw-combine')) bindInput('f-tw-combine', function (v) { state.write.combineWarmup = parseCombineWarmup(v); });
+    var ensureEx = function () { if (!state.write.exemplar) state.write.exemplar = { weak: '', weakNotes: [], strong: '', strongNotes: [], checks: [] }; return state.write.exemplar; };
+    if ($('f-tw-ex-weak')) bindInput('f-tw-ex-weak', function (v) { ensureEx().weak = v.slice(0, 600); renderExemplarPreview(); });
+    if ($('f-tw-ex-strong')) bindInput('f-tw-ex-strong', function (v) { ensureEx().strong = v.slice(0, 900); renderExemplarPreview(); });
+    if ($('f-tw-ex-weak-notes')) bindInput('f-tw-ex-weak-notes', function (v) { ensureEx().weakNotes = splitLines(v).slice(0, 4); renderExemplarPreview(); });
+    if ($('f-tw-ex-strong-notes')) bindInput('f-tw-ex-strong-notes', function (v) { ensureEx().strongNotes = splitLines(v).slice(0, 4); renderExemplarPreview(); });
 
     bindInput('f-cb-topic', function (v) { state.choice.topic = v; });
     bindInput('f-cb-goal', function (v) { state.choice.goal = v; });
@@ -3485,6 +3633,70 @@
     if (bundleBtn) {
       bundleBtn.addEventListener('click', function () { downloadChoiceClassroomBundle(); });
     }
+    var deskBtn = $('btn-writing-desk-card');
+    if (deskBtn) {
+      deskBtn.addEventListener('click', function () {
+        deskBtn.disabled = true;
+        announce('Building printable Writing & Transition Desk Card (.html)...');
+        loadLocalScript('packets_literacy_desk_cards.js', 'data-allo-desk-cards', function () {
+          return !!(window.AlloPacketLiteracyDeskCards && typeof window.AlloPacketLiteracyDeskCards.buildWritingGrammarDeskCardHtml === 'function');
+        }).then(function (ok) {
+          if (!ok) { announce('Could not load the Writing Desk Card builder.'); return; }
+          var title = String(($('f-title') && $('f-title').value) || 'Academic Writing, Transitions & Revision Desk Card').trim();
+          var res = window.AlloPacketLiteracyDeskCards.buildWritingGrammarDeskCardHtml({
+            title: 'Academic Writing, Transitions & Revision Desk Card',
+            focusRule: title,
+          });
+          var blob = new Blob([res.html], { type: 'text/html;charset=utf-8' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = res.fileName;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
+          announce('Downloaded ' + res.fileName + ' (2-up printable Writing & Transition Desk Card).');
+        }).finally(function () { deskBtn.disabled = false; });
+      });
+    }
+    var famWritingBtn = $('btn-writing-family-slip');
+    if (famWritingBtn) {
+      famWritingBtn.addEventListener('click', function () {
+        famWritingBtn.disabled = true;
+        announce('Building Family Writing Conversation Slip (.html)...');
+        loadLocalScript('packets_family_note.js', 'data-allo-family-note', function () {
+          return !!(window.AlloPacketFamilyNote && typeof window.AlloPacketFamilyNote.buildFamilyPracticeNoteHtml === 'function');
+        }).then(function (ok) {
+          if (!ok) { announce('Could not load the Family Slip builder.'); return; }
+          var title = String(($('f-title') && $('f-title').value) || 'Structured Writing Practice').trim();
+          var promptTxt = String(($('f-tw-prompt') && $('f-tw-prompt').value) || '').trim();
+          var transTxt = String(($('f-tw-transitions') && $('f-tw-transitions').value) || '').trim();
+          var items = [];
+          if (promptTxt) items.push({ primary: 'Writing Prompt', secondary: promptTxt.slice(0, 180) });
+          if (transTxt) items.push({ primary: 'Helpful Transition Words', secondary: transTxt.slice(0, 180) });
+          if (!items.length) items.push({ primary: 'Ask at home', secondary: 'Have your student read their draft aloud and share one reason or detail.' });
+          var hLang = (typeof selectedHomeLanguages === 'function' && selectedHomeLanguages()[0]) || 'en';
+          var html = window.AlloPacketFamilyNote.buildFamilyPracticeNoteHtml({
+            title: title,
+            studioLabel: 'AlloFlow K–12 Structured Writing Studio',
+            homeLang: hLang,
+            literacySkill: 'comprehension_talk',
+            items: items,
+            stationBilingual: window.AlloPacketStationBilingual,
+          });
+          var slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'writing';
+          var fname = slug + '__family-writing-slip.html';
+          var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url; a.download = fname;
+          document.body.appendChild(a); a.click(); document.body.removeChild(a);
+          setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
+          announce('Downloaded ' + fname + ' (2-up zero-script Family Writing Slip).');
+        }).finally(function () { famWritingBtn.disabled = false; });
+      });
+    }
 
     $('reopen-choose').addEventListener('click', function () { $('reopen-file').click(); });
     $('reopen-file').addEventListener('change', function (e) {
@@ -3558,30 +3770,171 @@
     });
     if (drafts) drafts.loadLocal();
     // 2026-12-13 (Wave 19): Order-independent hash support (#script=1, #practice-mode, #check-mode, #activity=...)
+    // plus AlloFlow Main App handoffs for Concept Sort, Sequence Order (Timeline), and Tiered Writing (Sentence Frames)
     // with strict Check-mode protection (Check mode never auto-opens the Teacher DI script).
+    var CHOICE_FROM_MAP = {
+      results: { label: 'Add up results', href: 'packets-results.html' },
+      console: { label: 'Class progress', href: 'packets-district-console.html' },
+      'district-console': { label: 'Class progress', href: 'packets-district-console.html' },
+      'week-planner': { label: 'Weekly Rotation Planner', href: 'packets-week-planner.html' },
+      week: { label: 'Weekly Rotation Planner', href: 'packets-week-planner.html' },
+      'lesson-block': { label: 'Small-Group Lesson Block', href: 'packets-lesson-block.html' },
+      block: { label: 'Small-Group Lesson Block', href: 'packets-lesson-block.html' },
+      progress: { label: 'My Reading & Math Progress', href: 'packets-my-progress.html' },
+      alloflow: { label: 'AlloFlow', href: 'packets.html' },
+    };
+    var showChoiceHandoffBanner = function (fromKey, learners, words, extraText) {
+      var fKey = String(fromKey || '').trim().toLowerCase();
+      var fromCtx = fKey && Object.prototype.hasOwnProperty.call(CHOICE_FROM_MAP, fKey) ? CHOICE_FROM_MAP[fKey] : null;
+      var lList = Array.isArray(learners) ? learners.filter(Boolean) : [];
+      var wList = Array.isArray(words) ? words.filter(Boolean) : [];
+      if (!fromCtx && !lList.length && !wList.length && !extraText) return;
+      var host = $('step-2') && !$('step-2').hidden ? $('step-2') : ($('step-1') || document.body);
+      var banner = $('choice-handoff-banner');
+      if (!banner) {
+        banner = el('div', 'note');
+        banner.id = 'choice-handoff-banner';
+        banner.setAttribute('data-handoff-banner', '');
+        banner.setAttribute('role', 'status');
+        banner.setAttribute('aria-live', 'polite');
+      }
+      if (banner.parentNode !== host) {
+        if (host.firstChild) host.insertBefore(banner, host.firstChild);
+        else host.appendChild(banner);
+      }
+      banner.textContent = '';
+      var msg = [];
+      if (fromCtx) msg.push('Launched from ' + fromCtx.label + (lList.length ? (' for ' + lList.join(', ')) : '') + '.');
+      else if (lList.length) msg.push('Loaded code name' + (lList.length === 1 ? '' : 's') + ': ' + lList.join(', ') + '.');
+      if (wList.length) msg.push('Focus words: ' + wList.join(', ') + '.');
+      if (extraText) msg.push(extraText);
+      if (msg.length) banner.appendChild(el('p', '', msg.join(' ')));
+      if (fromCtx) {
+        var row = el('div', 'actions');
+        var link = el('a', 'btn btn-small', 'Return to ' + fromCtx.label);
+        link.href = fromCtx.href;
+        link.setAttribute('data-return-context-link', fKey);
+        row.appendChild(link);
+        banner.appendChild(row);
+      }
+      banner.hidden = false;
+    };
+
     var rawStartHash = String(window.location && window.location.hash ? window.location.hash : '');
-    var startKind = '', startAct = '', startScript = false;
+    var startKind = '', startAct = '', startScript = false, startWritingStudio = false, hasAnyHashParam = false;
+    var startTopic = '', startCats = '', startCards = '', startSteps = '', startFrames = '', startStarters = '', startBank = '', startPrompt = '', startFrom = '';
+    var startLearners = [], startWords = [];
     if (rawStartHash && rawStartHash.charAt(0) === '#') {
       rawStartHash.slice(1).split('&').forEach(function (seg) {
         var trimmed = String(seg || '').trim();
         if (!trimmed) return;
         var low = trimmed.toLowerCase();
-        if (low === 'check-mode') { startKind = 'check'; return; }
-        if (low === 'practice-mode') { if (startKind !== 'check') startKind = 'practice'; return; }
+        if (low === 'check-mode') { startKind = 'check'; hasAnyHashParam = true; return; }
+        if (low === 'practice-mode') { if (startKind !== 'check') startKind = 'practice'; hasAnyHashParam = true; return; }
         var eq = trimmed.indexOf('=');
         if (eq <= 0) return;
         var k = trimmed.slice(0, eq).trim().toLowerCase();
-        var v = trimmed.slice(eq + 1).trim().toLowerCase();
-        if (k === 'script' && v === '1') startScript = true;
-        else if (k === 'activity' && /^(?:concept_sort|sequence_order|tiered_writing|choice_board)$/.test(v)) startAct = v;
+        var rawV = trimmed.slice(eq + 1);
+        var decV = rawV;
+        try { decV = decodeURIComponent(rawV.replace(/\+/g, ' ')); } catch (_) {}
+        var v = decV.trim().toLowerCase();
+        if (k === 'script' && v === '1') { startScript = true; hasAnyHashParam = true; }
+        else if (k === 'activity' && /^(?:concept_sort|sequence_order|tiered_writing|choice_board)$/.test(v)) { startAct = v; hasAnyHashParam = true; }
+        else if (k === 'mode' && v === 'writing') { startAct = 'tiered_writing'; startWritingStudio = true; hasAnyHashParam = true; }
+        else if (k === 'topic') { startTopic = decV.trim().slice(0, 80); hasAnyHashParam = true; }
+        else if (k === 'prompt') { startPrompt = decV.trim().slice(0, 220); hasAnyHashParam = true; }
+        else if (k === 'cats') { startCats = decV.trim().slice(0, 1200); hasAnyHashParam = true; }
+        else if (k === 'cards') { startCards = decV.trim().slice(0, 3600); hasAnyHashParam = true; }
+        else if (k === 'steps') { startSteps = decV.trim().slice(0, 2400); hasAnyHashParam = true; }
+        else if (k === 'frames') { startFrames = decV.trim().slice(0, 2400); hasAnyHashParam = true; }
+        else if (k === 'starters') { startStarters = decV.trim().slice(0, 1600); hasAnyHashParam = true; }
+        else if (k === 'bank') { startBank = decV.trim().slice(0, 1200); hasAnyHashParam = true; }
+        else if (k === 'from') { startFrom = v.slice(0, 40); hasAnyHashParam = true; }
+        else if (k === 'learners' || k === 'learner') {
+          hasAnyHashParam = true;
+          var seenL = Object.create(null);
+          decV.split(/[\r\n,;]+/).forEach(function (tok) {
+            var clean = String(tok || '').replace(/[^\w .-]+/g, '').replace(/\s+/g, ' ').trim().slice(0, 40);
+            if (!clean || /^smallgroup$/i.test(clean) || seenL[clean.toLowerCase()] || startLearners.length >= MAX_STUDENTS) return;
+            seenL[clean.toLowerCase()] = true;
+            startLearners.push(clean);
+          });
+        } else if (k === 'words') {
+          hasAnyHashParam = true;
+          var seenW = Object.create(null);
+          decV.split(/[\r\n,;]+/).forEach(function (tok) {
+            var cw = String(tok || '').replace(/[^A-Za-z0-9' -]+/g, '').replace(/\s+/g, ' ').trim().slice(0, 48);
+            if (!cw || seenW[cw.toLowerCase()] || startWords.length >= 16) return;
+            seenW[cw.toLowerCase()] = true;
+            startWords.push(cw);
+          });
+        }
       });
     }
-    if (startAct) {
+    var loadedCustomSort = false;
+    var loadedCustomLabel = '';
+    if (startWritingStudio && !startFrames && !startStarters && !startBank) {
+      var writingTpl = builder.templateById('write_35_opinion_oreo') || builder.templateById('ela_claim_evidence_write');
+      if (writingTpl) applyTemplate(writingTpl);
+      else state.activity = 'tiered_writing';
+    } else if (startAct) {
       state.activity = startAct;
       state.templateId = '';
     }
+    if ((startCats || startCards) && (!startAct || startAct === 'concept_sort')) {
+      state.activity = 'concept_sort';
+      state.templateId = '';
+      if (startTopic) {
+        state.title = startTopic;
+        state.sort.topic = startTopic;
+      }
+      if (startPrompt) state.sort.prompt = startPrompt;
+      else if (startTopic) state.sort.prompt = 'Sort each card into the best category for ' + startTopic + '.';
+      if (startCats) state.sort.catsText = startCats;
+      if (startCards) state.sort.cardsText = startCards;
+      state.sort.catIcons = {};
+      state.sort.cardIcons = {};
+      loadedCustomSort = true;
+      loadedCustomLabel = 'Concept Sort';
+    } else if (startSteps && (!startAct || startAct === 'sequence_order')) {
+      state.activity = 'sequence_order';
+      state.templateId = '';
+      if (startTopic) {
+        state.title = startTopic;
+        state.seq.topic = startTopic;
+      }
+      if (startPrompt) state.seq.prompt = startPrompt;
+      else if (startTopic) state.seq.prompt = 'Put the steps of ' + startTopic + ' in order from first to last.';
+      state.seq.stepsText = startSteps;
+      loadedCustomSort = true;
+      loadedCustomLabel = 'Sequence Order';
+    } else if ((startFrames || startStarters || startBank) && (!startAct || startAct === 'tiered_writing')) {
+      state.activity = 'tiered_writing';
+      state.templateId = '';
+      if (startTopic) {
+        state.title = startTopic;
+        state.write.topic = startTopic;
+      }
+      if (startPrompt) state.write.prompt = startPrompt;
+      else if (startTopic) state.write.prompt = 'Write your response about ' + startTopic + ' using the sentence frames and word bank.';
+      if (startFrames) state.write.framesText = startFrames;
+      if (startStarters) state.write.startersText = startStarters;
+      if (startBank) state.write.bankText = startBank;
+      loadedCustomSort = true;
+      loadedCustomLabel = 'Tiered Writing';
+    }
+    if (startWords.length && state.activity === 'tiered_writing' && !startBank) {
+      var curBank = splitComma(state.write.bankText);
+      var mergedBank = startWords.slice();
+      curBank.forEach(function (w) { if (mergedBank.indexOf(w) < 0 && mergedBank.length < 16) mergedBank.push(w); });
+      state.write.bankText = mergedBank.join(', ');
+    }
+    if (startLearners.length && $('f-batch-names')) {
+      $('f-batch-names').value = startLearners.join('\n');
+      if ($('batch')) $('batch').open = true;
+    }
     var wantStartScript = false;
-    if (startKind || startScript || startAct) {
+    if (startKind || startScript || startAct || loadedCustomSort || hasAnyHashParam) {
       if (startKind === 'check') {
         if (!startAct && !(builder.CHECK_CAPABLE && builder.CHECK_CAPABLE[state.activity])) {
           state.activity = 'concept_sort';
@@ -3593,7 +3946,9 @@
         if (startScript) wantStartScript = true;
       }
       remember();
-      try { window.history.replaceState(null, '', window.location.href.split('#')[0]); } catch (_) {}
+      if (rawStartHash !== '#import-draft' && rawStartHash !== '#open-file') {
+        try { window.history.replaceState(null, '', window.location.pathname + (window.location.search || '')); } catch (_) {}
+      }
     }
     if ($('f-ws-form')) $('f-ws-form').value = wsNormalizeForm(state.wsForm);
     if ($('f-ws-font')) $('f-ws-font').value = wsNormalizeFontFamily(state.wsFont);
@@ -3615,8 +3970,18 @@
           if (pc && typeof pc.openChoiceDiScript === 'function') pc.openChoiceDiScript(choiceDiScriptState(startCfg));
         }).catch(function () {});
       }
+    } else if (loadedCustomSort || startWritingStudio) {
+      drawStep1();
+      gotoStep(2, false);
+      if ($('tw-studio-fold')) $('tw-studio-fold').open = true;
+      if (loadedCustomSort) {
+        announce('Loaded ' + (loadedCustomLabel || 'Concept Sort') + (startFrom === 'alloflow' ? ' from AlloFlow' : '') + ' — review details, then build your offline student file.');
+      }
     } else {
       gotoStep(1, false);
+    }
+    if (startFrom || startLearners.length || startWords.length) {
+      showChoiceHandoffBanner(startFrom, startLearners, startWords, '');
     }
     checkHandoff();
   }

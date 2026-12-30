@@ -25,6 +25,7 @@ const PPS_FLAGSHIP_FILES = [
   'pps-launch.js',
   'pps-launch.css',
   'pae-study.html',
+  'pae-library.html',
   'pae-offline-sw.js',
   'allopedia-k3.html',
   'allopedia-offline-sw.js',
@@ -48,6 +49,7 @@ const PPS_EXTRA_HTML_PAGES = [
 const PPS_HEADER_PAGES = [
   'pps-launch.html',
   'pae-study.html',
+  'pae-library.html',
   'allopedia-k3.html',
   'ada-title2-workbench.html',
   'remediation.html',
@@ -55,8 +57,9 @@ const PPS_HEADER_PAGES = [
 
 const PPS_AUDIO_DIRS = [
   { dir: 'pae_audio', label: 'PAE Adult Ed audio' },
+  { dir: 'pae_bridge_audio', label: 'PAE guided instructions' },
   { dir: 'pae_multilingual_audio', label: 'PAE 12-Language Phrasebook audio' },
-  { dir: 'pae_prelit_audio', label: 'PAE Pre-Literate 12-Language Gloss audio', optional: true },
+  { dir: 'pae_prelit_audio', label: 'PAE Pre-Literate 12-Language Gloss audio' },
   { dir: 'allopedia_audio', label: 'AlloPedia K-3 audio' },
   { dir: 'phs_hilo_audio', label: 'PHS PowerUp Hi-Lo audio' },
   { dir: 'orf_model_audio', label: 'ORF Fluency Model audio' },
@@ -239,6 +242,9 @@ function headersText(basePages, extraPages) {
     '  X-Content-Type-Options: nosniff',
     '  Permissions-Policy: ' + videoPolicy,
     '  Cache-Control: no-cache',
+    '/pae_bridge_audio/*',
+    '  Cache-Control: public, max-age=0, must-revalidate',
+    '  X-Content-Type-Options: nosniff',
     '/pae_audio/*',
     '  Cache-Control: public, max-age=31536000, immutable',
     '  X-Content-Type-Options: nosniff',
@@ -379,7 +385,7 @@ function buildBundle(options) {
 
   // 4. In --offline-only mode, enforce air-gap meta + zero-external CSP on extra HTML pages too.
   if (opt.offlineOnly) {
-    const extraOfflineHtml = ['pae-study.html', 'allopedia-k3.html'].concat(PPS_EXTRA_HTML_PAGES);
+    const extraOfflineHtml = ['pae-study.html', 'pae-library.html', 'allopedia-k3.html'].concat(PPS_EXTRA_HTML_PAGES);
     for (const htmlRel of extraOfflineHtml) {
       stampOfflineHtml(path.join(out, htmlRel), !!opt.allowLoopbackHub);
     }

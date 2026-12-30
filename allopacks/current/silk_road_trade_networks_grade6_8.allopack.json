@@ -51,7 +51,7 @@
           },
           {
             "id": "srn-goal-scramble",
-            "label": "Win the glossary Word Scramble",
+            "label": "Try every word in Word Scramble",
             "kind": "game",
             "gameType": "wordScramble",
             "resourceRef": "srn-glossary"
@@ -59,8 +59,9 @@
           {
             "id": "srn-goal-sort",
             "label": "Complete the Silk Road Concept Sort",
-            "kind": "visited",
-            "resourceRef": "srn-sort"
+            "kind": "game",
+            "resourceRef": "srn-sort",
+            "gameType": "conceptSort"
           },
           {
             "id": "srn-goal-quiz",

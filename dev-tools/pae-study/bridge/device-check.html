@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; style-src 'sha256-__CSS__'; script-src 'sha256-__JS__'">
+<title>Test a phone offline · AlloFlow Waitlist Bridge</title>
+<style>
+*{box-sizing:border-box}
+:root{color:#153249;--teal:#005e55;--line:#b4cbc5;background:#f8f9f4;font:16px/1.45 "Segoe UI",system-ui,sans-serif;overflow-wrap:anywhere}
+body{margin:0 auto;max-width:57rem;padding:1rem clamp(.9rem,4vw,2.5rem) 2.5rem}
+header{border-top:5px solid var(--teal);padding-top:.7rem}
+h1,h2,p{margin:0 0 .5em}
+h1,h2{line-height:1.18;letter-spacing:-.02em}
+h1{font-size:clamp(1.9rem,5vw,2.6rem);margin:.2em 0 .4em}
+h2{font-size:1.32rem;margin-top:1.35rem;color:var(--teal)}
+small,.eyebrow{color:var(--teal);font-size:.89rem;font-weight:720}
+.eyebrow{letter-spacing:.065em;text-transform:uppercase}
+#tools,.choices,.row,.result,.actions{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+#tools{margin:1rem 0 .8rem;align-items:end}
+#tools label{flex:1 1 12rem;min-width:0;font-weight:700}
+button,select,.choices label{min-height:48px;font:inherit;color:inherit;cursor:pointer;border:1px solid #749790;background:white;border-radius:.65rem}
+button{padding:.65rem .9rem;font-weight:690}
+#paper{color:white;background:var(--teal)}
+select{width:100%;display:block;margin-top:.3rem;padding:.4rem;font-weight:500}
+select:disabled{opacity:1;color:#153249;background:#edf3f0}
+:focus-visible{outline:3px solid #1657b3;outline-offset:3px}
+.row{gap:.75rem;padding:.9rem 1rem;margin-top:.55rem;background:white;border:1px solid var(--line);border-radius:.85rem}
+.row p{margin:0;flex:1 1 17rem}
+.row bdi{display:block;color:var(--teal);font-weight:650;margin-top:.3rem}
+.choices{flex:0 1 18rem;gap:.32rem;min-width:0}
+.choices label{flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;gap:.3rem;padding:.4rem .45rem;font-size:.94rem;font-weight:600}
+input{margin:0;width:1.15rem;height:1.15rem;accent-color:var(--teal)}
+.choices label:has(:checked){border:2px solid var(--teal);background:#e5f4ea;color:var(--teal)}
+.choices label:has([value=problem]:checked){border-color:#83351f;color:#752012;background:#fff2dc}
+.row aside{flex-basis:100%;padding:.65rem .8rem;background:#fff2dc;color:#5b2c16;border-left:4px solid #9d451d}
+.result{align-items:start;justify-content:space-between;background:#e4f2ec;padding:.9rem 1rem;border-radius:.8rem;margin-top:1rem}
+.result p{margin:0;font-weight:650}
+.actions{margin:.9rem 0 .65rem}
+.note{color:#365165;font-size:.96rem}
+[hidden]{display:none!important}
+.print-only{display:none}
+@media(max-width:670px){
+ .choices{flex:1 1 100%}
+ .row{padding:.8rem}
+ .choices label{padding:.35rem .28rem}
+}
+@media(forced-colors:active){.choices label:has(:checked){outline:2px solid Highlight}}
+@page{size:letter;margin:.45in .55in}
+@media print{
+ :root{background:white;color:#102e41;font:10pt/1.28 Arial,sans-serif}
+ body{padding:0;max-width:none}
+ header{padding-top:6pt;border-width:3pt}
+ .screen,#tools,.actions,.choices,.row aside,.row bdi,.result{display:none!important}
+ .print-only{display:block}
+ .eyebrow,small{font-size:9pt}
+ h1{font-size:19pt;margin:3pt 0 5pt}
+ h2{font-size:12pt;margin:9pt 0 1pt}
+ .row{border:0;border-bottom:1px solid #819590;border-radius:0;margin:0;padding:6pt 0;flex-wrap:nowrap;break-inside:avoid;gap:10pt}
+ .row strong{display:inline}
+ .row .print-only{width:64pt;flex:none;text-align:center;font-weight:700}
+ #paper-status{margin-top:9pt}
+ .note{font-size:9.3pt}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<p class="eyebrow">AlloFlow · Learning Lab · Staff check</p>
+<h1>Test a phone offline</h1>
+<p>Use a test profile on a device you may take offline. Keep real learner records, names and codes out of this check. Restore the original settings afterward.</p>
+<p class="screen">Keep this sheet on a second device or print a blank copy. On the phone, use the approved HTTPS link. Opening the extracted files cannot test a browser download.</p>
+</header>
+<noscript>Print a blank sheet and mark each result by hand. Use the approved HTTPS link on the phone.</noscript>
+<form id="check" autocomplete="off">
+<div id="tools" class="screen">
+<label>Device<select id="device"><option>Choose a device</option><option>Android phone</option><option>iPhone</option><option>Chromebook</option><option>Other device</option></select></label>
+<label>Browser<select id="browser"><option>Choose a browser</option><option>Chrome</option><option>Safari</option><option>Firefox</option><option>Edge</option><option>Other browser</option></select></label>
+<label>Guide language<select id="language"><option>Choose a language</option></select></label>
+</div>
+<p class="screen note" id="sound" role="status">Select the guide language to see the words to look for on the phone.</p>
+<p class="screen note" id="lock">Use one sheet per device, browser and language. You can print a blank sheet at any time.</p>
+<p class="print-only" id="paper-setup">Device ______________ &nbsp; Browser ______________ &nbsp; Language ______________</p>
+<p class="print-only note">Use the approved HTTPS link. Mark each row Worked, Problem or Skip. Blank means untested.</p>
+<div class="actions">
+<button type="button" id="paper">Print this sheet</button>
+<button type="button" id="clear">Start another check</button>
+</div>
+<div id="steps">
+<h2>1 · Start on Wi-Fi</h2>
+<div class="row" id="start">
+<p><strong>Start without help.</strong> Scan the printed code, choose a language and Learn English. Check that a lesson opens without a sign-in.<bdi data-key="english"></bdi></p>
+<aside hidden>Check the printed address on a second phone. Open it in the regular browser, outside the camera preview or messaging app.</aside>
+</div>
+<div class="row" id="access">
+<p><strong>Use another way to learn.</strong> Enlarge text and try the screen reader or keyboard. Turn on Quiet mode, answer silently, then turn sound back on.<bdi data-key="quiet"></bdi></p>
+<aside hidden>Try portrait and landscape. If text or a control disappears, note the screen and setting. Offer the paper cards or support in the Lab.</aside>
+</div>
+<div class="row" id="retry">
+<p><strong>Interrupt the download.</strong> Start the guided pack. With permission, disconnect partway, reconnect and retry. Skip if it finishes too soon.<bdi data-key="download"></bdi></p>
+<aside hidden>Keep the tab open. Reconnect to Wi-Fi and retry from the same browser. Confirm the remaining files finish downloading.</aside>
+</div>
+<div class="row" id="verify">
+<p><strong>Verify the saved files.</strong> Choose Check download. Confirm the selected language is ready before leaving Wi-Fi.<bdi data-key="verify"></bdi></p>
+<aside hidden>Use a regular tab with storage space. Check the language and download again. Do not clear another person’s browser data.</aside>
+</div>
+<h2>2 · Turn off both Wi-Fi and mobile data</h2>
+<div class="row" id="open">
+<p><strong>Reopen offline.</strong> Close the lesson tab. Open the same saved link in the same browser with both connections still off.<bdi data-key="continue"></bdi></p>
+<aside hidden>Confirm the original site address and browser. Reconnect and repeat verification. Opening an old tab or the extracted kit cannot establish a successful reopen.</aside>
+</div>
+<div class="row" id="english-sound">
+<p><strong>Hear English.</strong> Tap Test saved audio. Listen for clear English through the end of the recording.<bdi data-key="audioTest"></bdi></p>
+<aside hidden>Check Quiet mode, volume and headphones with permission. Try a lesson recording. A progress indicator alone cannot confirm sound.</aside>
+</div>
+<div class="row" id="language-sound">
+<p><strong>Hear the selected language.</strong> Ask a fluent listener to try a phrase and a spoken instruction offline. Skip if no listener is available.<bdi data-key="listen"></bdi></p>
+<aside hidden>Check the language pack and installed voice separately. If no clear voice is available, plan spoken support and offer the bilingual cards.</aside>
+</div>
+<div class="row" id="resume">
+<p><strong>Resume and finish.</strong> Pause mid-lesson, reload and return to the same question. Finish, reload again and check the completed lesson count.<bdi data-key="record"></bdi></p>
+<aside hidden>Use a saved test profile in a regular tab. Guest visits are temporary. Try a backup on a disposable test profile before relying on this device.</aside>
+</div>
+<h2>3 · Check privacy and restore settings</h2>
+<div class="row" id="show">
+<p><strong>Preview one lesson.</strong> Choose one example for teacher review. Check the print preview for unrelated work. Cancel without sending anything.<bdi data-key="review"></bdi></p>
+<aside hidden>Check which record and goal are selected. Stop sharing if another lesson, profile, private backup or practice time appears in a single example.</aside>
+</div>
+<div class="row" id="privacy">
+<p><strong>Lock and switch.</strong> Set a code, sign back in and open the record. Leave the app, return and try Back. Confirm a guest cannot see the record.<bdi data-key="protect"></bdi></p>
+<aside hidden>Pause shared use. Close the record and ask staff to review the problem using only the test profile. Never photograph someone’s record or code.</aside>
+</div>
+<div class="row" id="restore">
+<p><strong>Return the device.</strong> End the guest visit. Restore the original connections, text, audio and accessibility settings.<bdi data-key="switch"></bdi></p>
+<aside hidden>Return to the profile picker. Ask the owner to confirm the original settings and remove only your own disposable test files with permission.</aside>
+</div>
+</div>
+<div class="result" role="status" aria-live="polite" aria-atomic="true">
+<p id="summary"></p>
+<p id="next"></p>
+</div>
+<p class="print-only" id="paper-status">Keep this sheet with staff. Never count a device test as a learner visit.</p>
+<p class="note">This sheet does not test the phone automatically, store results or send them anywhere. Print only if you need a staff copy. Test results are separate from volunteer outcomes.</p>
+<small>Waitlist Bridge · Guide __RELEASE__</small>
+</form>
+</main>
+<script id="cues" type="application/json">__CUES__</script>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const cues = JSON.parse(byId('cues').textContent);
+const setup = [...document.querySelectorAll('#tools select')];
+const rows = [...document.querySelectorAll('.row')];
+const choices = { worked: 'Worked', problem: 'Problem', skip: 'Skip' };
+const message = byId('lock').textContent;
+const prompt = byId('sound').textContent;
+const ready = () => setup.every(el => el.selectedIndex > 0);
+const result = row => row.querySelector(':checked')?.value || '';
+for (const lang of cues) {
+  const item = new Option(lang.englishName === lang.name ? lang.name : lang.englishName + ' · \u2068' + lang.name + '\u2069', lang.code);
+  byId('language').add(item);
+}
+for (const row of rows) {
+  const group = document.createElement('div');
+  const title = row.querySelector('strong');
+  title.id = row.id + '-title';
+  group.className = 'choices';
+  group.setAttribute('role', 'radiogroup');
+  group.setAttribute('aria-labelledby', title.id);
+  for (const [value, text] of Object.entries(choices)) {
+    const label = document.createElement('label');
+    const input = document.createElement('input');
+    input.type = 'radio';
+    input.name = 'test-' + row.id;
+    input.value = value;
+    label.append(input, text);
+    group.append(label);
+  }
+  const mark = document.createElement('span');
+  mark.className = 'print-only';
+  row.querySelector('aside').before(group, mark);
+}
+function show() {
+  const selected = byId('language').selectedIndex;
+  const lang = cues[selected - 1];
+  const totals = { worked: 0, problem: 0, skip: 0, blank: 0 };
+  for (const row of rows) {
+    const cue = row.querySelector('[data-key]');
+    cue.lang = lang?.code || 'en';
+    cue.dir = lang?.dir || 'ltr';
+    cue.textContent = lang && lang.code !== 'en' ? lang.labels[cue.dataset.key] : '';
+    const value = result(row);
+    totals[value || 'blank']++;
+    row.querySelector('aside').hidden = value !== 'problem';
+    row.querySelector('.print-only').textContent = choices[value] || '__________';
+    for (const input of row.querySelectorAll('input')) input.disabled = !ready();
+  }
+  const started = totals.blank !== rows.length;
+  for (const el of setup) el.disabled = started;
+  byId('lock').textContent = started ? 'Start another check to change devices, browsers or languages. Print first if you need these results.' :
+    ready() ? 'Mark each check below. Choose Problem for a suggested next step.' : 'Choose a device, browser and language to mark results. ' + message;
+  byId('sound').textContent = !lang ? prompt : lang.code === 'en' ? 'Try the English recording and a spoken instruction separately.' :
+    lang.recorded ? 'The pack includes English and ' + lang.englishName + ' recordings. Spoken instructions may also use an installed voice.' :
+    'The pack includes English recordings. ' + lang.englishName + ' speech needs an installed voice. Check it offline with a fluent listener.';
+  const issues = totals.problem === 1 ? '1 problem' : totals.problem + ' problems';
+  byId('summary').textContent = totals.worked + ' worked · ' + issues + ' · ' + totals.skip + ' skipped · ' + totals.blank + ' untested';
+  const caution = ['privacy','show'].some(key => result(byId(key)) === 'problem') ?
+    'Pause shared use until the privacy problem is resolved.' :
+    totals.problem ? 'Review the marked problems and repeat those checks.' :
+    totals.blank || totals.skip ? 'Skipped or untested steps do not establish that a feature works.' :
+    'These checks cover this setup only. Repeat on the other devices and languages planned for the pilot.';
+  byId('next').textContent = caution;
+  const label = (el, name) => el.selectedIndex > 0 ? el.selectedOptions[0].text : name + ' __________';
+  byId('paper-setup').textContent = [label(byId('device'), 'Device'), label(byId('browser'), 'Browser'),
+    lang?.englishName || 'Language __________'].join('     ·     ');
+  byId('paper-status').textContent = started ? byId('summary').textContent + '. ' + caution :
+    'Keep this sheet with staff. Never count a device test as a learner visit.';
+}
+byId('check').addEventListener('submit', event => event.preventDefault());
+byId('check').addEventListener('change', show);
+byId('paper').addEventListener('click', () => { show(); window.print(); });
+byId('clear').addEventListener('click', () => {
+  if (rows.some(result) && !window.confirm('Clear these test results and start a new sheet?')) return;
+  byId('check').reset();
+  show();
+  byId('device').focus();
+});
+show();
+</script>
+</body>
+</html>

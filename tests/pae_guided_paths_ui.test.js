@@ -35,7 +35,7 @@ const activeDoms = [];
 const cleanups = [];
 
 function createTestHost(html = '<!doctype html><html lang="en"><head><title>PAE Guided Paths Test</title></head><body><main><h1>My study dashboard</h1><div id="mount"></div></main></body></html>') {
-  const dom = new JSDOM(html, { url: 'http://localhost/pae-study.html' });
+  const dom = new JSDOM(html, { url: 'http://localhost/pae-library.html' });
   activeDoms.push(dom);
   const { window: win } = dom;
   const mount = win.document.getElementById('mount');
@@ -91,7 +91,7 @@ describe('PAE Guided 3-Path Stepper — Strict CSP, Offline & Static Scan Contra
   it('enforces zero innerHTML, zero inline styles, zero eval/Function/anonymous function(, zero storage, zero network, and zero literal style/script tags', () => {
     expect(/\binnerHTML\b|\bouterHTML\b|\binsertAdjacentHTML\b|document\.write\s*\(/i.test(moduleSrc)).toBe(false);
     expect(/\.style\s*\.|\bsetAttribute\s*\(\s*['"]style['"]/i.test(moduleSrc)).toBe(false);
-    expect(/\beval\s*\(|\bFunction\s*\(|new\s+Function/i.test(moduleSrc)).toBe(false);
+    expect(/\beval\s*\(|\bFunction\s*\(|new\s+Function/.test(moduleSrc)).toBe(false);
     expect(/\bfunction\s*\(/.test(moduleSrc)).toBe(false);
     expect(/https?:\/\/|www\./i.test(moduleSrc)).toBe(false);
     expect(/SpeechRecognition|localStorage|sessionStorage|indexedDB|document\.cookie|XMLHttpRequest|WebSocket|sendBeacon|\bfetch\s*\(/i.test(moduleSrc)).toBe(false);
@@ -100,7 +100,7 @@ describe('PAE Guided 3-Path Stepper — Strict CSP, Offline & Static Scan Contra
 
   it('attaches window.PaeGuidedPaths cleanly in a browser/JSDOM script context', () => {
     const dom = new JSDOM('<!doctype html><html lang="en"><body></body></html>', {
-      url: 'http://localhost/pae-study.html',
+      url: 'http://localhost/pae-library.html',
       runScripts: 'dangerously',
     });
     activeDoms.push(dom);
@@ -114,7 +114,7 @@ describe('PAE Guided 3-Path Stepper — Strict CSP, Offline & Static Scan Contra
 });
 
 describe('PAE Guided 3-Path Daily Learner Stepper — Full Interactive Flow', () => {
-  it('mounts with real guided_learning_paths.json + PAE data, walks Path A Lesson 1 Steps 1→4 → Complete Lesson ✓, verifies real audio URLs, TVM emission, and Lesson 2 advance', async () => {
+  it('mounts with real guided_learning_paths.json + PAE data, walks Path A Lesson 1 Steps 1→4 → Complete Lesson ✓, verifies real audio URLs, practice unit references, and Lesson 2 advance', async () => {
     const { win, doc, mount } = createTestHost();
     const playAudio = vi.fn();
     const onJumpToTab = vi.fn();
@@ -247,7 +247,7 @@ describe('PAE Guided 3-Path Daily Learner Stepper — Full Interactive Flow', ()
     expect(completeBtn).not.toBeNull();
     completeBtn.click();
 
-    // Verify onCompleteLesson emitted valid Maine DOE TVM unit ID
+    // Use the stable curriculum ID for assignment cross-references only.
     expect(onCompleteLesson).toHaveBeenCalledTimes(1);
     const completionPayload = onCompleteLesson.mock.calls[0][0];
     expect(completionPayload).toMatchObject({
@@ -257,6 +257,9 @@ describe('PAE Guided 3-Path Daily Learner Stepper — Full Interactive Flow', ()
       tvmUnitId: 'tvm-prelit-phonics',
     });
     expect(validTvmIds.has(completionPayload.tvmUnitId)).toBe(true);
+    for (const key of ['tvmProxyHours', 'verified', 'minutesLogged', 'maineStarsCode']) {
+      expect(completionPayload).not.toHaveProperty(key);
+    }
 
     // Verify Lesson 1 marked Completed ✓ and pointer advanced to Lesson 2 Step 1
     const updatedDays = mount.querySelectorAll('.pae-gp-day-btn');
@@ -380,8 +383,8 @@ describe('PAE Guided 3-Path Daily Learner Stepper — Full Interactive Flow', ()
   }, 20000);
 });
 
-describe('PAE Guided Progress & TVM Slip Exporter (Zero-Script 1-Page Printable HTML)', () => {
-  it('generates zero-script, strictly 1-page printable HTML across all 12 languages including Arabic RTL with TVM units, 14 Locust St sign-off, and 0 axe violations', async () => {
+describe('PAE Guided Personal Progress Slip (Zero-Script 1-Page Printable HTML)', () => {
+  it('generates zero-script, strictly 1-page printable HTML across all 12 languages including Arabic RTL with completed lessons, an optional Learning Lab visit, and 0 axe violations', async () => {
     const sampleState = {
       activePathId: 'newcomer-starter',
       completedLessonIds: ['ns-day-01', 'ns-day-02'],
@@ -400,8 +403,15 @@ describe('PAE Guided Progress & TVM Slip Exporter (Zero-Script 1-Page Printable 
       expect(/\sstyle="/i.test(html)).toBe(false);
       expect(/https?:\/\//i.test(html)).toBe(false);
       expect(html).toContain('14 Locust St');
-      expect(html).toContain('tvm-prelit-phonics');
-      expect(html).toContain('tvm-esol-workforce');
+      const fragment = JSDOM.fragment(html);
+      const body = fragment.textContent;
+      expect(body).toContain(pathsData.i18n[code].strings.practiceOnly);
+      expect(body).toContain(pathsData.i18n[code].strings.intakeSignOff);
+      expect(body).toContain('2 / 12');
+      expect(Array.from(fragment.querySelectorAll('tbody tr'), row => row.cells[1].textContent)).toEqual(
+        pathsData.paths[0].lessons.slice(0, 2).map(lesson => lesson.title.replace(/^Day \d+: /, ''))
+      );
+      expect(body).not.toMatch(/tvm-|TVM|proxy hours|signature|MaineSTARS|WIOA/i);
       expect(html).toContain('@page{size:letter portrait;margin:10mm}');
     }
 

@@ -9,46 +9,16 @@ var React = window.React;
 // exact-name reading-theme list below never cleared them: Cornell/notes cards, teacher
 // comments and concept-sort rows stayed light while dark themes forced light text.
 // Word-start matches only, so a hover:-only variant cannot clear a solid chip at rest.
-const READING_THEME_TINT_VARIANTS = ['slate', 'gray', 'stone', 'zinc', 'neutral', 'red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink', 'rose'].flatMap(family => ['50', '100'].flatMap(shade => ['[class^="bg-', '[class*=" bg-'].map(start => '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) ' + start + family + '-' + shade + '/"]'))).join(',\n        ');
-// Several screens repaint every coloured card slate in dark mode, so one long list of cards lost all
+const READING_THEME_TINT_VARIANTS=['slate','gray','stone','zinc','neutral','red','orange','amber','yellow','lime','green','emerald','teal','cyan','sky','blue','indigo','violet','purple','fuchsia','pink','rose'].flatMap(family=>['50','100'].flatMap(shade=>['[class^="bg-','[class*=" bg-'].map(start=>'[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) '+start+family+'-'+shade+'/"]'))).join(',\n        ');// Several screens repaint every coloured card slate in dark mode, so one long list of cards lost all
 // its colour. Inside those screens a card keeps the hue its class names, as a deep tint. No tint is
 // lighter than that slate (#1e293b), so light text reads at least as well as it did there.
 // The unused id in each selector outranks those screens' long :not() chains.
-const DARK_TINTS = {
-  red: ['#450a0a', '#dc2626', '#fca5a5'],
-  orange: ['#3b1a0b', '#c2560c', '#fdba74'],
-  amber: ['#451a03', '#b45309', '#fcd34d'],
-  yellow: ['#422006', '#a16207', '#fde047'],
-  lime: ['#1a2e05', '#4d7c0f', '#bef264'],
-  green: ['#052e16', '#15803d', '#86efac'],
-  emerald: ['#022c22', '#059669', '#6ee7b7'],
-  teal: ['#042c2b', '#0d9488', '#5eead4'],
-  cyan: ['#072c3b', '#0891b2', '#67e8f9'],
-  sky: ['#082943', '#0284c7', '#7dd3fc'],
-  blue: ['#172554', '#3b82f6', '#93c5fd'],
-  indigo: ['#1e1b4b', '#6366f1', '#a5b4fc'],
-  violet: ['#2e1065', '#8b5cf6', '#c4b5fd'],
-  purple: ['#3b0764', '#a855f7', '#d8b4fe'],
-  fuchsia: ['#4a044e', '#c026d3', '#f0abfc'],
-  pink: ['#500724', '#db2777', '#f9a8d4'],
-  rose: ['#400a1f', '#e8557a', '#fda4af']
-};
-const DARK_TINT_SCOPES = ['admin-hub', 'classroom-image-picker', 'alt-text-field', 'behavior-lens-learning', 'image-asset-editor', 'image-asset-picker', 'onboarding-coach', 'persona-ui', 'quickstart-wizard', 'analysis-view', 'assignment-center', 'canvas-recovery-dialog', 'cold-path-surface', 'dbq-view', 'directions-composer', 'directions-result', 'educator-hub-modal', 'end-session-preview', 'faq-view', 'full-pack-run', 'hints-modal', 'image-view', 'learning-hub-modal', 'lesson-plan', 'teaching-script-plan', 'spoken-directions', 'live-session-dock', 'math-view', 'outline-view', 'persona-chat-dialog', 'persona-role-swap', 'persona-workspace', 'project-settings', 'session-modal', 'socratic-chat', 'study-timer-modal', 'timeline-view', 'video-library', 'video-ref-player', 'visual-supports-modal'].map(name => '[data-' + name + ']').concat('[data-sentence-frames-view]', '[data-help-key="concept_sort_panel"]', '[data-help-key="brainstorm_panel"]', '.curriculum-audit-report', '#ui-roster-strip', '[data-note-taking-dialog="true"],[data-help-key="cornell_notes_panel"],[data-help-key="lab_report_panel"],[data-help-key="reading_response_panel"],[data-help-key="double_entry_panel"],[data-help-key="guided_notes_panel"],[data-help-key="qanda_panel"]').join(',');
-const DARK_TINT_CLASSES = hue => ['50', '100', '200'].flatMap(shade => ['bg', 'from'].flatMap(kind => {
-  const name = kind + '-' + hue + '-' + shade;
-  return ['[class~="' + name + '"]', '[class^="' + name + '/"]', '[class*=" ' + name + '/"]'];
-})).join(',');
-const DARK_TINT_TEXT = hue => ['600', '700', '800', '900', '950'].map(shade => '[class~="text-' + hue + '-' + shade + '"]').join(',');
-// Dots, bars and connecting lines: no text inside, so they can keep a bright colour.
-const DARK_TINT_MARKS = hue => ['300', '400', '500', '600', '700'].map(shade => '[class~="bg-' + hue + '-' + shade + '"]').join(',');
-const DARK_TINT_HUES = Object.keys(DARK_TINTS);
-const DARK_TINT_CSS = '@media screen {\n' + DARK_TINT_HUES.map(hue => ':where(' + DARK_TINT_CLASSES(hue) + ',' + DARK_TINT_MARKS(hue) + '){--allo-dark-tint:' + DARK_TINTS[hue][0] + ';--allo-dark-edge:' + DARK_TINTS[hue][1] + ';}\n' + ':where(h1,h2,h3,h4,h5,h6):where(' + DARK_TINT_TEXT(hue) + '){--allo-dark-ink:' + DARK_TINTS[hue][2] + ';}\n').join('') +
-// Dark app theme or dark reading theme, but not inside a light reading theme or high contrast.
-[[DARK_TINT_HUES.map(DARK_TINT_CLASSES).join(','), ':not(:where(button:not([data-hub-launch]),:disabled,input,select,textarea,a,[role="button"],[aria-disabled="true"]))', 'background-color:var(--allo-dark-tint) !important;background-image:none !important;border-color:var(--allo-dark-edge) !important;'], [DARK_TINT_HUES.map(DARK_TINT_MARKS).join(','), ':empty:where(div,span)', 'background-color:var(--allo-dark-edge) !important;'], [DARK_TINT_HUES.map(DARK_TINT_TEXT).join(','), ':is(h1,h2,h3,h4,h5,h6)', 'color:var(--allo-dark-ink) !important;']].map(([match, only, body]) => ':is(.theme-dark,[data-reading-theme="dark"],#allo-dark-tint) :is(' + DARK_TINT_SCOPES + ') :is(' + match + ')' + only + ':not(:where(.theme-contrast *,.allo-rt-light *,[data-reading-theme]:not([data-reading-theme=""],[data-reading-theme="default"],[data-reading-theme="dark"]) *))' + '{' + body + '}').join('\n') + '\n}';
-// Static application styles are hoisted into a zero-prop memoized component so
+const DARK_TINTS={red:['#450a0a','#dc2626','#fca5a5'],orange:['#3b1a0b','#c2560c','#fdba74'],amber:['#451a03','#b45309','#fcd34d'],yellow:['#422006','#a16207','#fde047'],lime:['#1a2e05','#4d7c0f','#bef264'],green:['#052e16','#15803d','#86efac'],emerald:['#022c22','#059669','#6ee7b7'],teal:['#042c2b','#0d9488','#5eead4'],cyan:['#072c3b','#0891b2','#67e8f9'],sky:['#082943','#0284c7','#7dd3fc'],blue:['#172554','#3b82f6','#93c5fd'],indigo:['#1e1b4b','#6366f1','#a5b4fc'],violet:['#2e1065','#8b5cf6','#c4b5fd'],purple:['#3b0764','#a855f7','#d8b4fe'],fuchsia:['#4a044e','#c026d3','#f0abfc'],pink:['#500724','#db2777','#f9a8d4'],rose:['#400a1f','#e8557a','#fda4af']};const DARK_TINT_SCOPES=['admin-hub','classroom-image-picker','alt-text-field','behavior-lens-learning','image-asset-editor','image-asset-picker','onboarding-coach','persona-ui','quickstart-wizard','analysis-view','assignment-center','canvas-recovery-dialog','cold-path-surface','dbq-view','directions-composer','directions-result','educator-hub-modal','end-session-preview','faq-view','full-pack-run','hints-modal','image-view','learning-hub-modal','lesson-plan','teaching-script-plan','spoken-directions','live-session-dock','math-view','outline-view','persona-chat-dialog','persona-role-swap','persona-workspace','project-settings','session-modal','socratic-chat','study-timer-modal','timeline-view','video-library','video-ref-player','visual-supports-modal'].map(name=>'[data-'+name+']').concat('[data-sentence-frames-view]','[data-help-key="concept_sort_panel"]','[data-help-key="brainstorm_panel"]','.curriculum-audit-report','#ui-roster-strip','[data-note-taking-dialog="true"],[data-help-key="cornell_notes_panel"],[data-help-key="lab_report_panel"],[data-help-key="reading_response_panel"],[data-help-key="double_entry_panel"],[data-help-key="guided_notes_panel"],[data-help-key="qanda_panel"]').join(',');const DARK_TINT_CLASSES=hue=>['50','100','200'].flatMap(shade=>['bg','from'].flatMap(kind=>{const name=kind+'-'+hue+'-'+shade;return['[class~="'+name+'"]','[class^="'+name+'/"]','[class*=" '+name+'/"]'];})).join(',');const DARK_TINT_TEXT=hue=>['600','700','800','900','950'].map(shade=>'[class~="text-'+hue+'-'+shade+'"]').join(',');// Dots, bars and connecting lines: no text inside, so they can keep a bright colour.
+const DARK_TINT_MARKS=hue=>['300','400','500','600','700'].map(shade=>'[class~="bg-'+hue+'-'+shade+'"]').join(',');const DARK_TINT_HUES=Object.keys(DARK_TINTS);const DARK_TINT_CSS='@media screen {\n'+DARK_TINT_HUES.map(hue=>':where('+DARK_TINT_CLASSES(hue)+','+DARK_TINT_MARKS(hue)+'){--allo-dark-tint:'+DARK_TINTS[hue][0]+';--allo-dark-edge:'+DARK_TINTS[hue][1]+';}\n'+':where(h1,h2,h3,h4,h5,h6):where('+DARK_TINT_TEXT(hue)+'){--allo-dark-ink:'+DARK_TINTS[hue][2]+';}\n').join('')+// Dark app theme or dark reading theme, but not inside a light reading theme or high contrast.
+[[DARK_TINT_HUES.map(DARK_TINT_CLASSES).join(','),':not(:where(button:not([data-hub-launch]),:disabled,input,select,textarea,a,[role="button"],[aria-disabled="true"]))','background-color:var(--allo-dark-tint) !important;background-image:none !important;border-color:var(--allo-dark-edge) !important;'],[DARK_TINT_HUES.map(DARK_TINT_MARKS).join(','),':empty:where(div,span)','background-color:var(--allo-dark-edge) !important;'],[DARK_TINT_HUES.map(DARK_TINT_TEXT).join(','),':is(h1,h2,h3,h4,h5,h6)','color:var(--allo-dark-ink) !important;']].map(([match,only,body])=>':is(.theme-dark,[data-reading-theme="dark"],#allo-dark-tint) :is('+DARK_TINT_SCOPES+') :is('+match+')'+only+':not(:where(.theme-contrast *,.allo-rt-light *,[data-reading-theme]:not([data-reading-theme=""],[data-reading-theme="default"],[data-reading-theme="dark"]) *))'+'{'+body+'}').join('\n')+'\n}';// Static application styles are hoisted into a zero-prop memoized component so
 // changing typography sliders (baseFontSize, lineHeight, letterSpacing) or
 // disableAnimations never re-allocates or re-parses the ~320 KB static sheets.
-const AppStylesStatic = React.memo(() => /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("style", null, `
+const AppStylesStatic=React.memo(()=>/*#__PURE__*/React.createElement(React.Fragment,null,/*#__PURE__*/React.createElement("style",null,`
         @media (prefers-reduced-motion: reduce) {
           .animate-pulse, .animate-bounce, .animate-spin, .animate-ping {
             animation: none !important;
@@ -59,7 +29,7 @@ const AppStylesStatic = React.memo(() => /*#__PURE__*/React.createElement(React.
             transition-duration: 0.01ms !important;
           }
         }
-      `), /*#__PURE__*/React.createElement("style", null, `
+      `),/*#__PURE__*/React.createElement("style",null,`
         @media screen { .theme-contrast .bg-yellow-200,
         .theme-contrast .bg-yellow-300,
         .theme-contrast .bg-yellow-400 {
@@ -67,12 +37,10 @@ const AppStylesStatic = React.memo(() => /*#__PURE__*/React.createElement(React.
             color: #000000 !important;
             border: 2px solid #FFFFFF !important;
         } }
-      `), /*#__PURE__*/React.createElement("style", null, `
+      `),/*#__PURE__*/React.createElement("style",null,`
         header.min-w-max { min-width: 0 !important; }
         .prose.max-w-none { max-width: none !important; width: 100%; }
-      `), /*#__PURE__*/React.createElement("style", {
-  "data-docsuite-theme": "v1"
-}, `
+      `),/*#__PURE__*/React.createElement("style",{"data-docsuite-theme":"v1"},`
 /* ── Scoped theme remaps (GENERATED — do not hand-edit) ──
  * Source of truth: dev-tools/gen_docsuite_theme.cjs (re-apply via
  * dev-tools/_apply_docsuite_theme.cjs when any scanned file gains new
@@ -342,7 +310,7 @@ const AppStylesStatic = React.memo(() => /*#__PURE__*/React.createElement(React.
 .theme-contrast .allo-docsuite [class~="disabled:border-slate-200"]:disabled, .theme-contrast .allo-docsuite [class~="disabled:border-slate-300"]:disabled, .theme-contrast .allo-docsuite [class~="disabled:hover:border-fuchsia-100"]:disabled:hover, .theme-contrast .allo-docsuite [class~="enabled:hover:border-indigo-300"]:enabled:hover, .theme-contrast .allo-docsuite [class~="enabled:hover:border-indigo-400"]:enabled:hover, .theme-contrast .allo-docsuite [class~="enabled:hover:border-indigo-600"]:enabled:hover, .theme-contrast .allo-docsuite [class~="focus-visible:border-amber-500"]:focus-visible, .theme-contrast .allo-docsuite [class~="focus-visible:border-blue-500"]:focus-visible, .theme-contrast .allo-docsuite [class~="focus-visible:border-cyan-500"]:focus-visible, .theme-contrast .allo-docsuite [class~="focus-visible:border-emerald-600"]:focus-visible, .theme-contrast .allo-docsuite [class~="focus-visible:border-indigo-400"]:focus-visible, .theme-contrast .allo-docsuite [class~="focus-visible:border-indigo-500"]:focus-visible, .theme-contrast .allo-docsuite [class~="focus-visible:border-indigo-600"]:focus-visible, .theme-contrast .allo-docsuite [class~="focus-visible:border-orange-500"]:focus-visible, .theme-contrast .allo-docsuite [class~="focus-visible:border-rose-500"]:focus-visible, .theme-contrast .allo-docsuite [class~="focus-visible:border-sky-500"]:focus-visible, .theme-contrast .allo-docsuite [class~="focus-visible:border-teal-500"]:focus-visible, .theme-contrast .allo-docsuite [class~="focus-visible:border-violet-500"]:focus-visible, .theme-contrast .allo-docsuite [class~="focus-visible:border-yellow-400"]:focus-visible, .theme-contrast .allo-docsuite [class~="focus:border-amber-400"]:focus, .theme-contrast .allo-docsuite [class~="focus:border-amber-500"]:focus, .theme-contrast .allo-docsuite [class~="focus:border-amber-600"]:focus, .theme-contrast .allo-docsuite [class~="focus:border-blue-400"]:focus, .theme-contrast .allo-docsuite [class~="focus:border-blue-500"]:focus, .theme-contrast .allo-docsuite [class~="focus:border-cyan-400"]:focus, .theme-contrast .allo-docsuite [class~="focus:border-cyan-500"]:focus, .theme-contrast .allo-docsuite [class~="focus:border-cyan-600"]:focus, .theme-contrast .allo-docsuite [class~="focus:border-emerald-400"]:focus, .theme-contrast .allo-docsuite [class~="focus:border-emerald-500"]:focus, .theme-contrast .allo-docsuite [class~="focus:border-emerald-600"]:focus, .theme-contrast .allo-docsuite [class~="focus:border-fuchsia-400"]:focus, .theme-contrast .allo-docsuite [class~="focus:border-fuchsia-500"]:focus, .theme-contrast .allo-docsuite [class~="focus:border-green-500"]:focus, .theme-contrast .allo-docsuite [class~="focus:border-indigo-200"]:focus, .theme-contrast .allo-docsuite [class~="focus:border-indigo-300"]:focus, .theme-contrast .allo-docsuite [class~="focus:border-indigo-400"]:focus, .theme-contrast .allo-docsuite [class~="focus:border-indigo-500"]:focus, .theme-contrast .allo-docsuite [class~="focus:border-indigo-600"]:focus, .theme-contrast .allo-docsuite [class~="focus:border-orange-400"]:focus, .theme-contrast .allo-docsuite [class~="focus:border-purple-400"]:focus, .theme-contrast .allo-docsuite [class~="focus:border-purple-500"]:focus, .theme-contrast .allo-docsuite [class~="focus:border-red-400"]:focus, .theme-contrast .allo-docsuite [class~="focus:border-rose-300"]:focus, .theme-contrast .allo-docsuite [class~="focus:border-rose-500"]:focus, .theme-contrast .allo-docsuite [class~="focus:border-rose-600"]:focus, .theme-contrast .allo-docsuite [class~="focus:border-sky-500"]:focus, .theme-contrast .allo-docsuite [class~="focus:border-sky-600"]:focus, .theme-contrast .allo-docsuite [class~="focus:border-slate-400"]:focus, .theme-contrast .allo-docsuite [class~="focus:border-slate-500"]:focus, .theme-contrast .allo-docsuite [class~="focus:border-slate-600"]:focus, .theme-contrast .allo-docsuite [class~="focus:border-teal-400"]:focus, .theme-contrast .allo-docsuite [class~="focus:border-teal-500"]:focus, .theme-contrast .allo-docsuite [class~="focus:border-violet-300"]:focus, .theme-contrast .allo-docsuite [class~="focus:border-violet-400"]:focus, .theme-contrast .allo-docsuite [class~="focus:border-violet-500"]:focus, .theme-contrast .allo-docsuite .group:hover [class~="group-hover:border-indigo-400"], .theme-contrast .allo-docsuite [class~="hover:border-amber-200"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-amber-300"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-amber-400"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-amber-400/50"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-amber-500"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-amber-500/50"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-blue-200"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-blue-300"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-blue-400"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-blue-600"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-cyan-200"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-cyan-300"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-cyan-400"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-cyan-500"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-cyan-600"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-emerald-200"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-emerald-300"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-emerald-400"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-emerald-500"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-emerald-600"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-fuchsia-300"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-fuchsia-400"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-fuchsia-500/50"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-green-300"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-indigo-100"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-indigo-200"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-indigo-300"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-indigo-400"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-indigo-500"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-indigo-600"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-indigo-700"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-lime-300"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-orange-200"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-orange-300"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-orange-400"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-pink-200"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-pink-300"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-pink-400"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-purple-200"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-purple-300"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-purple-400"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-purple-500"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-purple-600"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-red-100"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-red-200"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-red-300"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-red-400"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-red-500"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-rose-200"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-rose-300"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-rose-400"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-rose-500/40"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-rose-500/50"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-rose-600"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-sky-200"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-sky-300"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-sky-400"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-sky-500"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-slate-200"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-slate-300"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-slate-400"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-slate-500"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-slate-600"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-teal-200"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-teal-300"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-teal-400"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-teal-500"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-teal-600"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-violet-200"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-violet-300"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-violet-400"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-violet-500"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-violet-600"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-violet-700"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-white/30"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-yellow-200"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-yellow-300"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-yellow-300/70"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-yellow-400"]:hover { border-color:#ffff00 !important; }
 .theme-contrast .allo-docsuite [class~="disabled:hover:text-slate-600"]:disabled:hover, .theme-contrast .allo-docsuite [class~="disabled:text-amber-700"]:disabled, .theme-contrast .allo-docsuite [class~="disabled:text-purple-900"]:disabled, .theme-contrast .allo-docsuite [class~="disabled:text-slate-400"]:disabled, .theme-contrast .allo-docsuite [class~="disabled:text-slate-500"]:disabled, .theme-contrast .allo-docsuite [class~="disabled:text-slate-600"]:disabled, .theme-contrast .allo-docsuite [class~="disabled:text-slate-900"]:disabled, .theme-contrast .allo-docsuite [class~="enabled:hover:text-indigo-900"]:enabled:hover, .theme-contrast .allo-docsuite [class~="file:text-fuchsia-900"]::file-selector-button, .theme-contrast .allo-docsuite [class~="focus:text-red-700"]:focus, .theme-contrast .allo-docsuite [class~="focus:text-white"]:focus, .theme-contrast .allo-docsuite .group:hover [class~="group-hover:text-amber-600"], .theme-contrast .allo-docsuite .group:hover [class~="group-hover:text-amber-700"], .theme-contrast .allo-docsuite .group:hover [class~="group-hover:text-black/30"], .theme-contrast .allo-docsuite .group:hover [class~="group-hover:text-cyan-600"], .theme-contrast .allo-docsuite .group:hover [class~="group-hover:text-cyan-700"], .theme-contrast .allo-docsuite .group:hover [class~="group-hover:text-emerald-800"], .theme-contrast .allo-docsuite .group:hover [class~="group-hover:text-emerald-900"], .theme-contrast .allo-docsuite .group:hover [class~="group-hover:text-indigo-300"], .theme-contrast .allo-docsuite .group:hover [class~="group-hover:text-indigo-600"], .theme-contrast .allo-docsuite .group:hover [class~="group-hover:text-indigo-700"], .theme-contrast .allo-docsuite .group:hover [class~="group-hover:text-indigo-800"], .theme-contrast .allo-docsuite .group:hover [class~="group-hover:text-indigo-900"], .theme-contrast .allo-docsuite .group:hover [class~="group-hover:text-purple-600"], .theme-contrast .allo-docsuite .group:hover [class~="group-hover:text-purple-700"], .theme-contrast .allo-docsuite .group:hover [class~="group-hover:text-rose-600"], .theme-contrast .allo-docsuite .group:hover [class~="group-hover:text-rose-700"], .theme-contrast .allo-docsuite .group:hover [class~="group-hover:text-sky-700"], .theme-contrast .allo-docsuite .group:hover [class~="group-hover:text-sky-800"], .theme-contrast .allo-docsuite .group:hover [class~="group-hover:text-slate-700"], .theme-contrast .allo-docsuite .group:hover [class~="group-hover:text-teal-600"], .theme-contrast .allo-docsuite .group:hover [class~="group-hover:text-teal-700"], .theme-contrast .allo-docsuite .group:hover [class~="group-hover:text-teal-800"], .theme-contrast .allo-docsuite .group:hover [class~="group-hover:text-violet-600"], .theme-contrast .allo-docsuite .group:hover [class~="group-hover:text-violet-700"], .theme-contrast .allo-docsuite [class~="hover:text-amber-200"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-amber-600"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-amber-700"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-amber-800"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-amber-900"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-amber-950"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-black"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-blue-50"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-blue-500"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-blue-600"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-blue-700"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-blue-800"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-blue-900"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-cyan-100"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-cyan-200"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-cyan-300"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-cyan-700"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-cyan-900"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-emerald-600"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-emerald-700"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-emerald-800"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-emerald-900"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-emerald-950"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-fuchsia-300"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-fuchsia-900"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-green-700"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-green-800"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-green-900"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-indigo-200"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-indigo-500"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-indigo-600"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-indigo-700"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-indigo-800"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-indigo-900"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-indigo-950"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-orange-600"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-orange-800"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-orange-900"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-pink-800"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-pink-900"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-purple-100"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-purple-200"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-purple-500"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-purple-700"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-purple-800"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-red-300"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-red-400"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-red-500"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-red-600"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-red-700"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-red-800"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-red-900"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-rose-300"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-rose-500"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-rose-600"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-rose-700"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-rose-800"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-rose-900"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-sky-800"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-sky-900"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-sky-950"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-slate-200"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-slate-600"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-slate-700"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-slate-800"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-slate-900"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-slate-950"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-teal-600"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-teal-700"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-teal-800"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-teal-950"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-violet-500"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-violet-600"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-violet-700"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-violet-800"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-violet-900"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-violet-950"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-white"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-yellow-800"]:hover { color:#ffff00 !important; }
 }
-      `), /*#__PURE__*/React.createElement("style", null, `
+      `),/*#__PURE__*/React.createElement("style",null,`
         /* ── Polish pass May 2026: global a11y baselines ── */
         /* Respect prefers-reduced-motion across all CDN tools that animate. */
         @media (prefers-reduced-motion: reduce) {
@@ -1675,6 +1643,13 @@ const AppStylesStatic = React.memo(() => /*#__PURE__*/React.createElement(React.
             [data-lesson-actions] [data-lesson-continue] { flex:1 1 auto; }
             [data-lesson-actions] [data-lesson-continue] svg, [data-lesson-menu] > svg { display:none; }
         }
+        @container resource-nav (11.75rem < width <= 16rem) {
+            /* Leave enough room for the lesson menu beside the destination
+               when the voice controls share the bottom row. */
+            [data-lesson-actions]:has([data-lesson-quiz-exit]) [data-lesson-menu] {
+                flex: 0 0 auto; max-inline-size: 27%; font-size: .75rem;
+            }
+        }
         @container resource-nav (max-width: 16rem) {
             [data-lesson-actions] [data-lesson-menu] small { display:none; }
             [data-lesson-navigator] [data-lesson-actions] button,
@@ -1741,6 +1716,10 @@ const AppStylesStatic = React.memo(() => /*#__PURE__*/React.createElement(React.
         [data-allo-notices] > [data-allo-module-loading-pill] {
             pointer-events: auto; max-inline-size: 100%; min-inline-size: 0;
         }
+        /* The loading dialog owns Retry and announces its status. Restore the
+           global retry option once the dialog closes, including other failures. */
+        body:has([role="dialog"][aria-modal="true"][aria-labelledby^="allo-module-loading-"])
+        [data-allo-notices] > [data-allo-module-loading-pill] { display: none; }
         [data-activity-notices-inline] [data-allo-notices] > [data-allo-module-loading-pill] {
             position: static; padding: 2px; align-self: center; box-shadow: none;
             border-radius: .875rem; font-size: .875rem; line-height: 1.25;
@@ -1871,6 +1850,15 @@ const AppStylesStatic = React.memo(() => /*#__PURE__*/React.createElement(React.
                 display: none;
             }
         }
+        /* Let longer translated counts use more space before breaking a word. */
+        [aria-labelledby="assessment-review-title"] { overflow-wrap: anywhere; }
+        [data-assessment-review-counts] > div { min-width: 0; }
+        @media screen and (max-width: 30rem) {
+            [aria-labelledby="assessment-review-title"] { padding: .75rem; }
+            [data-assessment-review-counts] { display: flex; gap: .375rem; }
+            [data-assessment-review-counts] > div { flex: 1 1 auto; padding: .5rem .25rem; }
+            [data-assessment-review-counts] > div > :last-child { text-transform: none; }
+        }
         /* Review must scroll as a single dialog when the action row wraps. */
         @media screen and (max-height: 36rem), screen and (max-width: 40rem) {
             [aria-labelledby="assessment-review-title"] > .sticky { position: static; }
@@ -1879,7 +1867,8 @@ const AppStylesStatic = React.memo(() => /*#__PURE__*/React.createElement(React.
         /* Keep compact educator dialogs clear. Live voice controls and save
            warnings stay available. Confirmations still use their live region. */
         @media screen and (max-width: 63.99rem), screen and (max-height: 32rem) {
-            body:has([data-teacher-surface="dashboard"][aria-modal="true"], [data-communications-studio="true"][aria-modal="true"],
+            body:has([data-test-prep-hub-root="true"][aria-modal="true"], [aria-labelledby="assessment-review-title"][aria-modal="true"],
+                     [data-teacher-surface="dashboard"][aria-modal="true"], [data-communications-studio="true"][aria-modal="true"],
                      [data-directions-composer="true"][aria-modal="true"], [data-da-host-entry], [aria-labelledby="sa-ac-title"][aria-modal="true"])
             [data-allobot-control-surface="true"][data-allobot-control-live="false"] { display: none !important; }
             body:has([data-teacher-surface="dashboard"][aria-modal="true"], [data-communications-studio="true"][aria-modal="true"],
@@ -3136,7 +3125,23 @@ const AppStylesStatic = React.memo(() => /*#__PURE__*/React.createElement(React.
            so enlarged text and short landscape screens get the same treatment. */
         @media screen {
             [data-activity-notices-inline]:has(#workspace-preview-pane[role="tabpanel"] > [data-lesson-resource-bar]):has(#allo-resource [data-adapted-reader="student"]),
+            [data-activity-notices-inline]:has(#workspace-preview-pane > [data-lesson-map-bar="title"][data-lesson-resource-bar]:not([data-lesson-full-page])):has(#allo-resource [data-analysis-view="true"]),
             [data-activity-notices-inline]:has([data-lesson-resource-bar]:not([data-lesson-full-page])):has([data-lesson-map-rail]):has([data-adapted-reader="teacher"]) {
+                container: allo-lesson / size;
+            }
+        }
+        /* A narrow reading column can be a wide physical screen with large
+           text. Give the report the full line and let long terms wrap. */
+        @container allo-lesson (max-width: 32rem) {
+            #allo-resource [data-analysis-view="true"] { overflow-wrap: anywhere; }
+            #allo-resource [data-analysis-view="true"] .p-5 { padding-inline: clamp(8px, 3cqi, 1.25rem); }
+            #allo-resource [data-analysis-view="true"] #analysis-sec-complexity { grid-template-columns: minmax(0, 1fr); }
+            #allo-resource [data-analysis-readability] > div:first-child { flex-wrap: wrap; }
+        }
+        /* Short teacher previews have two toolbars and a lesson footer.
+           Let those scroll with questions and vocabulary just as in the reader. */
+        @media screen and (max-height: 32rem) {
+            [data-activity-notices-inline]:has(#workspace-preview-pane > [data-lesson-map-bar="title"][data-lesson-resource-bar]):has(#allo-resource :is([data-quiz-view="true"], [data-glossary-view="true"])) {
                 container: allo-lesson / size;
             }
         }
@@ -3648,7 +3653,7 @@ const AppStylesStatic = React.memo(() => /*#__PURE__*/React.createElement(React.
                 box-shadow: none !important;
             }
         }
-      `), /*#__PURE__*/React.createElement("style", null, `
+      `),/*#__PURE__*/React.createElement("style",null,`
         @media screen {
           .theme-dark .ac-root { --allo-ac-paper: #0f172a; --allo-ac-surface: #1e293b; --allo-ac-fg: #e2e8f0; --allo-ac-border: #94a3b8; }
           .theme-contrast .ac-root { --allo-ac-paper: #000000; --allo-ac-surface: #000000; --allo-ac-fg: #ffff00; --allo-ac-border: #ffff00; }
@@ -3696,9 +3701,7 @@ const AppStylesStatic = React.memo(() => /*#__PURE__*/React.createElement(React.
             fill: #000000 !important;
           }
         }
-      `), /*#__PURE__*/React.createElement("style", {
-  "data-allo-rtl": "v1"
-}, `
+      `),/*#__PURE__*/React.createElement("style",{"data-allo-rtl":"v1"},`
         [dir="rtl"] .text-left {
           text-align: right;
         }
@@ -3746,30 +3749,22 @@ const AppStylesStatic = React.memo(() => /*#__PURE__*/React.createElement(React.
           direction: ltr;
           unicode-bidi: isolate;
         }
-      `)));
-const AppStyles = ({
-  disableAnimations = false,
-  baseFontSize = 16,
-  lineHeight = 1.5,
-  letterSpacing = 0
-}) => /*#__PURE__*/React.createElement(React.Fragment, null, disableAnimations && /*#__PURE__*/React.createElement("style", null, `
+      `)));const AppStyles=({disableAnimations=false,baseFontSize=16,lineHeight=1.5,letterSpacing=0})=>/*#__PURE__*/React.createElement(React.Fragment,null,disableAnimations&&/*#__PURE__*/React.createElement("style",null,`
           *, *::before, *::after {
             animation: none !important;
             transition: none !important;
             scroll-behavior: auto !important;
           }
-        `), /*#__PURE__*/React.createElement(AppStylesStatic, null), /*#__PURE__*/React.createElement("style", {
-  "data-allo-dynamic-typography": "true"
-}, `
+        `),/*#__PURE__*/React.createElement(AppStylesStatic,null),/*#__PURE__*/React.createElement("style",{"data-allo-dynamic-typography":"true"},`
         html {
             font-size: ${baseFontSize}px;
             transition: font-size 0.2s ease-out;
         }
-        ${lineHeight !== 1.5 || letterSpacing !== 0 ? `:is(body, p, h1, h2, h3, h4, h5, h6, li, a, span, button, input, textarea, select, label, legend, summary, td, th, caption, blockquote, dt, dd, figcaption, strong, em, mark, small):not(svg, svg *, math, math *, .katex, .katex *, .temml, .temml *, math-field, math-field *) {
+        ${lineHeight!==1.5||letterSpacing!==0?`:is(body, p, h1, h2, h3, h4, h5, h6, li, a, span, button, input, textarea, select, label, legend, summary, td, th, caption, blockquote, dt, dd, figcaption, strong, em, mark, small):not(svg, svg *, math, math *, .katex, .katex *, .temml, .temml *, math-field, math-field *) {
             line-height: ${lineHeight} !important;
             letter-spacing: ${letterSpacing}em !important;
             transition: line-height 0.2s ease-out, letter-spacing 0.2s ease-out;
-        }` : `body {
+        }`:`body {
             line-height: 1.5;
             letter-spacing: 0em;
         }`}
@@ -3784,12 +3779,8 @@ const AppStyles = ({
             line-height: ${lineHeight} !important;
             letter-spacing: ${letterSpacing}em !important;
         }
-      `));
-window.AlloModules = window.AlloModules || {};
-// Only typography and motion preferences affect this stylesheet tree.
+      `));window.AlloModules=window.AlloModules||{};// Only typography and motion preferences affect this stylesheet tree.
 // Skip rebuilding its large dynamic CSS string on unrelated workspace updates.
-window.AlloModules.AppStyles = {
-  AppStyles: React.memo(AppStyles)
-};
+window.AlloModules.AppStyles={AppStyles:React.memo(AppStyles)};
 console.log('[CDN] AppStyles loaded');
 })();

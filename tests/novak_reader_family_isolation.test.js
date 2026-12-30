@@ -58,6 +58,32 @@ describe('reader source-family isolation', () => {
     expect(helpers.companion([adapted(original)], forged, forged.sourceSnapshot)).toBeNull();
   });
 
+  it('never matches anonymous captures on wording, even when the titles coincide', () => {
+    const original = contract.createSupportedReading(text, { id: 'unlinked', title: 'Plants' });
+    const current = { ...adapted(original), sourceFamilyId: null, title: 'Plants', sourceSnapshot: { ...original.sourceSnapshot } };
+    expect(helpers.resolve([], current).selection).toBe('captured-source');
+    expect(helpers.supports([original], current, current.sourceSnapshot)).toBeNull();
+    expect(helpers.companion([current], original, original.sourceSnapshot)).toBeNull();
+  });
+
+  it('requires matching capture identities within a shared family', () => {
+    const original = reading(), current = adapted(original);
+    current.sourceSnapshot = contract.createSourceSnapshot(text, { sourceArtifactId: 'new-source' });
+    expect(helpers.supports([original], current, current.sourceSnapshot)).toBeNull();
+    expect(helpers.companion([current], original, original.sourceSnapshot)).toBeNull();
+  });
+
+  it('retains an explicitly shared anonymous capture only inside its own lesson and source family', () => {
+    const original = contract.createSupportedReading(text, { id: 'reading', unitId: 'unit-a' });
+    const current = { ...adapted(original), sourceFamilyId: null };
+    expect(helpers.supports([original], current, current.sourceSnapshot)).toBe(original);
+    expect(helpers.companion([current], original, original.sourceSnapshot)).toBe(current);
+    expect(helpers.companion([{ ...current, unitId: 'unit-b' }], original, original.sourceSnapshot)).toBeNull();
+    expect(helpers.companion([{ ...current, sourceFamilyId: 'unrelated' }], original, original.sourceSnapshot)).toBeNull();
+    const explicit = (item, id) => ({ ...item, instructionalText: { ...item.instructionalText, sourceArtifactId: id } });
+    expect(helpers.companion([explicit(current, 'a')], explicit(original, 'b'), original.sourceSnapshot)).toBeNull();
+  });
+
   it('opens the matching companion even when an identical passage exists in another family', () => {
     const original = reading();
     const matching = adapted(original, 'matching');
@@ -142,5 +168,32 @@ describe('legacy comparison links without a captured snapshot', () => {
     const result = helpers.resolve([analysis('another-lesson', 'another-family')], item, 'Unrelated input.');
     expect(result.selection).toBe('captured-source');
     expect(result.text).toBe(text);
+  });
+
+  it('requires a source reference rather than matching a title, body or current input', () => {
+    const sample = { type: 'simplified', id: 'example', title: 'Shared title', data: text };
+    expect(helpers.resolve([{ ...analysis(), title: sample.title }], sample, text)).toEqual({
+      text: '', artifact: null, selection: 'original-not-captured',
+    });
+  });
+
+  it('accepts one linked, verified original and rejects multiple plausible originals in either order', () => {
+    const original = contract.createSupportedReading(text, { id: 'legacy-source', sourceArtifactId: 'analysis-1', unitId: 'lesson-a', sourceFamilyId: 'family-a' });
+    const first = analysis(), second = { ...analysis(), data: { originalText: 'A newer passage.' } };
+    expect(helpers.resolve([original], legacy())).toMatchObject({ selection: 'linked-artifact', artifact: original, text });
+    for (const choices of [[first, second], [second, first], [first, original]]) {
+      expect(helpers.resolve(choices, legacy())).toMatchObject({ text: '', artifact: null, reason: 'ambiguous' });
+    }
+  });
+
+  it('does not repair damage with a history lookup, or substitute another adaptation', () => {
+    const snapshot = contract.createSourceSnapshot(text, { sourceArtifactId: 'legacy-source' });
+    const forged = { ...legacy(), sourceSnapshot: { ...snapshot, text: text + '!' } };
+    const reject = { text: '', artifact: null, reason: 'unverified' };
+    expect(helpers.resolve([analysis()], forged)).toMatchObject(reject);
+    expect(helpers.resolve([{ ...analysis(), data: { originalText: 'Changed.' }, sourceSnapshot: snapshot }], legacy())).toMatchObject(reject);
+    expect(helpers.resolve([{ ...analysis(), syncTruncated: true }], legacy())).toMatchObject(reject);
+    expect(helpers.resolve([{ ...adapted(reading()), id: 'legacy-source', sourceFamilyId: 'family-a' }], legacy())).toMatchObject(reject);
+    expect(helpers.resolve([], { ...reading(), data: 'Edited original.' })).toMatchObject(reject);
   });
 });

@@ -1110,10 +1110,13 @@
 
     var list = el('div', { class: 'mp-choices', role: 'group', 'aria-label': 'Meaning choices for ' + word });
     choices.forEach(function (choiceText, idx) {
+      var shortcutL = letters.charAt(idx) || '';
       var btn = el('button', {
         type: 'button',
         class: 'mp-choice',
         'data-morph-choice': String(idx),
+        'aria-keyshortcuts': shortcutL ? (shortcutL + ' ' + (idx + 1)) : String(idx + 1),
+        title: shortcutL ? ('Shortcut: ' + shortcutL + ' or ' + (idx + 1)) : ('Shortcut: ' + (idx + 1)),
         on: {
           click: function () {
             if (locked || ctx.isDone() || tried[idx]) return;
@@ -1335,9 +1338,31 @@
     wrap.appendChild(rescueSlot);
     ctx.root.appendChild(wrap);
 
+    var kbDoc = (wrap.ownerDocument) || (typeof document !== 'undefined' ? document : null);
+    function onMorphKey(e) {
+      if (locked || ctx.isDone() || e.metaKey || e.altKey || e.ctrlKey || e.repeat) return;
+      var tag = e.target && e.target.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      var k = String(e.key || ''), low = k.toLowerCase(), pick = -1;
+      if (low.length === 1 && letters.toLowerCase().indexOf(low) >= 0) pick = letters.toLowerCase().indexOf(low);
+      else if (/^[1-9]$/.test(k)) pick = Number(k) - 1;
+      if (pick >= 0 && pick < buttons.length && !buttons[pick].disabled && !tried[pick]) {
+        e.preventDefault(); buttons[pick].focus(); buttons[pick].click(); return;
+      }
+      if (k === 'ArrowDown' || k === 'ArrowRight' || k === 'ArrowUp' || k === 'ArrowLeft' || k === 'Home' || k === 'End') {
+        var idx = kbDoc ? buttons.indexOf(kbDoc.activeElement) : -1;
+        if (idx < 0) return;
+        var step = (k === 'ArrowDown' || k === 'ArrowRight') ? 1 : -1;
+        var next = k === 'Home' ? 0 : (k === 'End' ? buttons.length - 1 : ((idx + step + buttons.length) % buttons.length));
+        if (buttons[next] && !buttons[next].disabled) { e.preventDefault(); buttons[next].focus(); }
+      }
+    }
+    if (kbDoc && typeof kbDoc.addEventListener === 'function') kbDoc.addEventListener('keydown', onMorphKey);
+    function cleanupMorphKey() { if (kbDoc && typeof kbDoc.removeEventListener === 'function') kbDoc.removeEventListener('keydown', onMorphKey); }
+
     return {
-      stop: function (lock) { if (lock !== false) { locked = true; buttons.forEach(function (b) { b.disabled = true; }); } },
-      reveal: function () { locked = true; buttons.forEach(function (b) { b.disabled = true; }); if (!isCheck) showMorphemeScaffold(true); },
+      stop: function (lock) { cleanupMorphKey(); if (lock !== false) { locked = true; buttons.forEach(function (b) { b.disabled = true; }); } },
+      reveal: function () { cleanupMorphKey(); locked = true; buttons.forEach(function (b) { b.disabled = true; }); if (!isCheck) showMorphemeScaffold(true); },
     };
   }
 
@@ -1458,7 +1483,7 @@
         if (/e$/.test(a) && /^[aeiouy]/.test(b)) return 'Spelling seam tip: silent-e + vowel suffix ("' + a + '" + "' + b + '") often drops the silent e.';
         if (/[^aeiou]y$/.test(a) && !/^i/.test(b)) return 'Spelling seam tip: consonant + y ("' + a + '" + "' + b + '") often shifts y to i.';
         if (a.charAt(a.length - 1) === b.charAt(0) && /[bcdfghjklmnpqrstvwxyz]/.test(b.charAt(0))) {
-          return 'Spelling seam tip: watch doubled consonant seam ("' + a + ' | ' + b + '") — assimilated prefixes keep both letters.';
+          return 'Spelling seam tip: watch the doubled consonant seam ("' + a + ' | ' + b + '") — prefixes that blend with the next letter keep both letters.';
         }
       }
       return '';
@@ -2774,10 +2799,22 @@
         : undefined;
     }
     function cloneCognate(wRec) {
-      if (isCheck || !bank || typeof bank.getCognateBridge !== 'function') return undefined;
-      var rawC = bank.getCognateBridge(wRec);
-      if (!rawC || !rawC.root) return undefined;
-      return { root: String(rawC.root), meaning: String(rawC.meaning || ''), es: String(rawC.es || ''), fr: String(rawC.fr || ''), pt: String(rawC.pt || '') };
+      if (isCheck) return undefined;
+      if (bank && typeof bank.getCognateBridge === 'function') {
+        var rawC = bank.getCognateBridge(wRec);
+        if (rawC && rawC.root) {
+          return { root: String(rawC.root), meaning: String(rawC.meaning || ''), es: String(rawC.es || ''), fr: String(rawC.fr || ''), pt: String(rawC.pt || '') };
+        }
+      }
+      var cBridge = opts.cognateBridge || (typeof globalThis !== 'undefined' && globalThis.AlloPacketCognateBridge) || null;
+      if (cBridge && Array.isArray(cBridge.COGNATES) && wRec && wRec.word) {
+        var wLow = String(wRec.word).toLowerCase().trim();
+        var hit = cBridge.COGNATES.find(function (c) { return c && c.en === wLow; });
+        if (hit) {
+          return { root: String(hit.root || hit.en), meaning: String(hit.def || ''), es: String(hit.es || ''), fr: String(hit.fr || ''), pt: String(hit.pt || '') };
+        }
+      }
+      return undefined;
     }
     function attachMorphRescue(itObj) {
       if (wantSprint) itObj.fluencySprint = true;
@@ -3199,11 +3236,17 @@
         ],
       },
     ];
-    if (bank && typeof bank.getCognateBridge === 'function') {
+    var cBridgeDocx = opts.cognateBridge || (typeof globalThis !== 'undefined' && globalThis.AlloPacketCognateBridge) || null;
+    if ((bank && typeof bank.getCognateBridge === 'function') || (cBridgeDocx && Array.isArray(cBridgeDocx.COGNATES))) {
       var cogRows = [];
       var seenRoot = Object.create(null);
       words.forEach(function (w) {
-        var cg = bank.getCognateBridge(w);
+        var cg = (bank && typeof bank.getCognateBridge === 'function') ? bank.getCognateBridge(w) : null;
+        if (!cg && cBridgeDocx && Array.isArray(cBridgeDocx.COGNATES) && w && w.word) {
+          var wl = String(w.word).toLowerCase().trim();
+          var hit = cBridgeDocx.COGNATES.find(function (c) { return c && c.en === wl; });
+          if (hit) cg = { root: String(hit.root || hit.en), meaning: String(hit.def || ''), es: String(hit.es || ''), fr: String(hit.fr || ''), pt: String(hit.pt || '') };
+        }
         if (cg && cg.root && !seenRoot[cg.root]) {
           seenRoot[cg.root] = true;
           cogRows.push({

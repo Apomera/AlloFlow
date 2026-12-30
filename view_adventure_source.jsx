@@ -1381,18 +1381,28 @@ function AdventureView(props) {
   var [p2pBallotTimerSec, setP2pBallotTimerSec] = React.useState(60);
   var [myRankedChoices, setMyRankedChoices] = React.useState([]);
   var [myBallotSubmittedRound, setMyBallotSubmittedRound] = React.useState('');
+  var voteClockOffset = !isTeacherMode && Number.isFinite(Number(props.classClockOffsetMs)) ? Number(props.classClockOffsetMs) : 0;
+  var sessionVoteEndsAt = Number(sessionData?.democracy?.isActive && sessionData?.democracy?.timerEndsAt) || 0;
+  var p2pVoteEndsAt = Number(p2pAdventureBallot?.open && p2pAdventureBallot?.timerEndsAt) || 0;
+  var localSessionVoteEndsAt = sessionVoteEndsAt ? sessionVoteEndsAt + voteClockOffset : 0;
+  var localP2pVoteEndsAt = p2pVoteEndsAt ? p2pVoteEndsAt + voteClockOffset : 0;
   var [democracyClockNow, setDemocracyClockNow] = React.useState(() => Date.now());
-  var activeTimerEndsAt = Number(p2pAdventureBallot?.open && p2pAdventureBallot?.timerEndsAt) || Number(sessionData?.democracy?.timerEndsAt) || 0;
   React.useEffect(() => {
-    if (!activeTimerEndsAt) return undefined;
-    setDemocracyClockNow(Date.now());
-    const id = window.setInterval(() => {
-      const now = Date.now();
-      setDemocracyClockNow(now);
-      if (now >= activeTimerEndsAt + 1000) window.clearInterval(id);
-    }, 1000);
-    return () => window.clearInterval(id);
-  }, [activeTimerEndsAt]);
+    var deadlines = [localSessionVoteEndsAt, localP2pVoteEndsAt].filter((v, i, a) => v > 0 && a.indexOf(v) === i);
+    if (!deadlines.length) return undefined;
+    var watch = typeof props.watchDeadline === 'function' ? props.watchDeadline : null;
+    var cleanups = deadlines.map(function (endsAt) {
+      if (watch) return watch(endsAt, function (now) { setDemocracyClockNow(now); });
+      setDemocracyClockNow(Date.now());
+      var id = window.setInterval(function () {
+        var now = Date.now();
+        setDemocracyClockNow(now);
+        if (now >= endsAt + 1000) window.clearInterval(id);
+      }, 1000);
+      return function () { window.clearInterval(id); };
+    });
+    return function () { cleanups.forEach(function (fn) { if (typeof fn === 'function') fn(); }); };
+  }, [localSessionVoteEndsAt, localP2pVoteEndsAt, props.watchDeadline]);
   React.useEffect(() => {
     setMyRankedChoices([]);
     setMyBallotSubmittedRound('');
@@ -2428,14 +2438,14 @@ function AdventureView(props) {
           if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.nativeEvent?.keyCode === 229 || e.altKey) return;
           if (isRigorous) {
             // Multi-sentence academic writing: bare Enter inserts a newline; Ctrl/Cmd + Enter submits.
-            if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && adventureTextInput.trim() && !adventureState.isLoading) {
+            if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && String(adventureTextInput || '').trim() && !adventureState.isLoading) {
               e.preventDefault();
               handleAdventureTextSubmit();
             }
             return;
           }
           if (e.ctrlKey || e.metaKey) return;
-          if (e.key === 'Enter' && !e.shiftKey && adventureTextInput.trim() && !adventureState.isLoading) {
+          if (e.key === 'Enter' && !e.shiftKey && String(adventureTextInput || '').trim() && !adventureState.isLoading) {
             e.preventDefault();
             handleAdventureTextSubmit();
           }
@@ -2521,7 +2531,7 @@ function AdventureView(props) {
           <span>{isDictationMode ? adventureSettingsText(t, 'response_dictation_stop', 'Stop dictation') : adventureSettingsText(t, 'response_dictation_start', 'Dictate')}</span>
         </button>
         <button type="button" data-help-key="adventure_input_send" onClick={() => handleAdventureTextSubmit()}
-          disabled={!adventureTextInput.trim() || adventureState.isLoading}
+          disabled={!String(adventureTextInput || '').trim() || adventureState.isLoading}
           aria-busy={adventureState.isLoading ? 'true' : undefined}
           className="min-h-11 min-w-0 rounded-xl border border-[var(--av-accent)] bg-[var(--av-accent)] px-5 py-2.5 text-sm font-black text-[var(--av-surface)] flex items-center justify-center gap-2 hover:underline disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--av-surface)]"
         >
@@ -2581,7 +2591,7 @@ function AdventureView(props) {
   };
   var formatCountdown = function (endsAt) {
     if (!endsAt) return '';
-    var remSec = Math.max(0, Math.ceil((endsAt - democracyClockNow) / 1000));
+    var remSec = Math.max(0, Math.ceil((endsAt + voteClockOffset - democracyClockNow) / 1000));
     if (remSec <= 0) return 'Time’s up!';
     var mins = Math.floor(remSec / 60);
     var secs = remSec % 60;

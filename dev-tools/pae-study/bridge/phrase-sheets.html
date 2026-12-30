@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-__STYLE__'; base-uri 'none'; form-action 'none'">
+<title>Everyday phrases · AlloFlow</title>
+<style>
+* { box-sizing:border-box }
+body { margin:0; background:#eaf1f2; color:#15364a; font-family:"Segoe UI",Arial,sans-serif }
+[lang=km] { font-family:"Khmer UI","Leelawadee UI","Noto Sans Khmer",sans-serif }
+[lang=zh] { font-family:"Microsoft YaHei","Noto Sans CJK SC",sans-serif }
+[dir=rtl] { font-family:Tahoma,"Segoe UI","Noto Sans Arabic",sans-serif }
+.intro, .sheet { width:min(100%,8.5in); margin:0 auto 18px; background:white; padding:clamp(14px,4vw,.35in) }
+h1 { margin:0 }
+.intro p { margin:10px 0 16px; line-height:1.5 }
+nav { display:flex; flex-wrap:wrap; gap:6px }
+a { display:inline-flex; gap:6px; align-items:center; justify-content:center; min-height:46px; padding:.5rem .8rem; color:#074959; border:1px solid #70929d; border-radius:.6rem; font-weight:600 }
+a:focus-visible { outline:3px solid #a24710; outline-offset:2px }
+a:hover { background:#e3f6f2 }
+.sheet { scroll-margin-top:8px }
+.sheet:target { outline:3px solid #077363 }
+main:has(.sheet:target) .sheet:not(:target) { display:none }
+header, footer { display:flex; gap:8px; justify-content:space-between; align-items:center }
+header { padding:0 0 10px }
+header span { font-size:10pt; letter-spacing:.05em; font-weight:700; color:#09615d; text-transform:uppercase }
+h2 { font-size:20pt; line-height:1.4; margin:0 }
+.guide { text-align:right; line-height:1.35; font-size:11pt }
+ol { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); padding:0; margin:0; list-style:none; border:1px dashed #5f7780 }
+li { display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; position:relative; padding:11px 14px; gap:7px; break-inside:avoid; overflow-wrap:anywhere }
+li:nth-child(odd) { border-right:1px dashed #5f7780 }
+li:nth-child(n+3) { border-top:1px dashed #5f7780 }
+.number { position:absolute; top:11px; left:13px; color:#416173; font-size:11pt; font-weight:600; line-height:1 }
+.language { position:absolute; top:9px; right:10px; font-size:11pt; font-weight:700; line-height:1.22; color:#075456; max-width:35% }
+.art { flex:none; width:68px; height:54px }
+li strong { display:block; font-size:15pt; line-height:1.18; text-wrap:balance }
+li p { margin:0; font-size:13pt; line-height:1.32; color:#074f51; text-wrap:balance }
+li p[lang=km], li p[dir=rtl] { line-height:1.53 }
+.line { width:85%; height:1.5em; border-bottom:1px solid #74868a }
+footer { font-size:10pt; padding-top:10px; color:#355462 }
+.back { margin-top:16px }
+@media screen and (max-width:620px) {
+  ol { grid-template-columns:minmax(0,1fr) }
+  li:nth-child(odd) { border-right:0 }
+  li+li { border-top:1px dashed #5f7780 }
+  header { display:block }
+  .guide { text-align:left; font-size:1rem }
+  li { padding:18px 12px }
+}
+@page { size:Letter; margin:.35in }
+@media print {
+  body { background:white; print-color-adjust:exact; -webkit-print-color-adjust:exact }
+  .intro, .back { display:none }
+  .sheet { display:grid; grid-template-rows:.76in minmax(0,1fr) .32in; width:100%; height:10.22in; padding:0; margin:0; break-after:page; outline:none !important }
+  .sheet:last-child, .sheet:target { break-after:auto }
+  ol { grid-template-rows:repeat(4,minmax(0,1fr)) }
+  li { padding:7px 14px; gap:6px }
+  footer { padding-top:5px }
+}
+</style>
+</head>
+<body>
+<div class="intro" id="all">
+<h1>Everyday phrases</h1>
+<p>Choose one language to view its eight cards. Use your browser’s Print option or open the PDF and print the matching page number. On the English sheet you can add your own words below each phrase.</p>
+<nav aria-label="Choose a sheet"><a href="#all">All languages</a>
+__LINKS__</nav>
+</div>
+<main>
+__SHEETS__
+</main>
+</body>
+</html>

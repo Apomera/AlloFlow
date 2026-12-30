@@ -5100,6 +5100,9 @@ const _BUILDER_RESPONSIVE_LAYOUT_CSS = `
 .allo-docsuite .builder-compact-format select { max-width:9rem; }
 .allo-docsuite .builder-ribbon-tabs { margin-inline-start:auto; }
 .allo-docsuite .builder-ribbon-tabs button { min-height:2rem; }
+.allo-docsuite #builder-ribbon-overflow,.allo-docsuite .builder-tab-arrow,.allo-docsuite [data-builder-mobile-output] { display:none; }
+.allo-docsuite [data-builder-preview-estimate] { overflow-wrap:anywhere; }
+.allo-docsuite [data-builder-preview-estimate] > span:first-child { margin-inline-end:.4em; }
 .allo-docsuite .builder-tool-search-panel { position:absolute; top:100%; inset-inline-start:.5rem; width:min(32rem,calc(100% - 1rem)); max-height:min(60dvh,30rem); overflow:auto; overscroll-behavior:contain; z-index:110; padding:.75rem; border:1px solid #94a3b8; border-radius:.75rem; background:#fff; color:#334155; box-shadow:0 12px 32px #0f172a33; }
 .allo-docsuite .builder-tool-search-panel input { width:100%; min-height:2.75rem; border:1px solid #64748b; border-radius:.5rem; padding:.5rem; background:#fff; color:#0f172a; }
 .allo-docsuite .builder-tool-search-panel button { min-height:2.75rem; }
@@ -5185,18 +5188,31 @@ const _BUILDER_RESPONSIVE_LAYOUT_CSS = `
   .allo-docsuite .builder-workspace-actions > button { padding-inline:.4rem; }
   .allo-docsuite .builder-header-menu > summary { display:flex; align-items:center; justify-content:center; gap:.25rem; padding-inline:.6rem; }
   .allo-docsuite .builder-export-panel { inset-inline:auto .375rem; max-width:calc(100% - .75rem); max-height:calc(100dvh - 100% - 1.5rem); }
+  .allo-docsuite .builder-delivery-fields { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .allo-docsuite .builder-delivery-fields > label { flex-direction:column; align-items:stretch; justify-content:space-between; }
+  .allo-docsuite .builder-delivery-fields > label > span { width:auto; }
+  .allo-docsuite .builder-delivery-fields > label > select { flex:none !important; }
+  .allo-docsuite .builder-header-menu > summary { flex-wrap:wrap; row-gap:0; padding-block:.25rem; }
+  .allo-docsuite [data-builder-mobile-output] { display:block; flex-basis:100%; text-align:center; font-weight:500; }
+  .allo-docsuite .builder-format-switch-menu button { min-width:0; overflow-wrap:anywhere; }
   .allo-docsuite .builder-command-bar { padding:.2rem .375rem; gap:.25rem; }
   .allo-docsuite #builder-quick-access-toolbar { flex-wrap:wrap; min-width:0; max-width:100%; }
   .allo-docsuite #builder-quick-access-customize { position:static; }
   .allo-docsuite #builder-quick-access-customize > div { inset-inline:.375rem auto; max-width:calc(100% - .75rem); max-height:50dvh; overflow:auto; }
   .allo-docsuite .builder-compact-format { flex-wrap:wrap; }
   .allo-docsuite .builder-ribbon-tabs { flex:1 1 12rem; min-width:0; flex-wrap:nowrap; gap:.25rem; }
-  .allo-docsuite .builder-ribbon-tabs [role="tablist"] { flex:1 1 auto; min-width:0; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; -webkit-overflow-scrolling:touch; padding-inline-end:.25rem; border-inline-end:1px solid #e2e8f0; }
-  .allo-docsuite .builder-ribbon-tabs [role="tablist"]::-webkit-scrollbar { display:none; }
-  .allo-docsuite .builder-ribbon-tabs button { padding-inline:.5rem; }
-  .allo-docsuite .builder-ribbon-tabs [role="tablist"]:focus-within { scrollbar-width:thin; }
+  /* One visible tab keeps its existing arrow-key navigation. The rest are available without sideways scrolling. */
+  .allo-docsuite .builder-ribbon-tabs [role="tablist"] { flex:1 1 auto; min-width:0; }
+  .allo-docsuite .builder-ribbon-tabs [aria-selected="false"] { display:none; }
+  .allo-docsuite .builder-ribbon-tabs [role="tab"] { width:100%; min-width:0; overflow-wrap:anywhere; padding-inline:.25rem; border:1px solid #cbd5e1; }
+  .allo-docsuite .builder-tab-arrow { display:inline; }
   .allo-docsuite .builder-ribbon-tabs [role="tab"]:focus-visible { outline-offset:-2px; }
-  .allo-docsuite .builder-ribbon-tabs .builder-ribbon-toggle { justify-content:center; min-width:44px; margin:0; }
+  .allo-docsuite .builder-ribbon-tabs .builder-ribbon-toggle { display:none; }
+  .allo-docsuite #builder-ribbon-overflow { display:block; min-width:0; max-width:50%; }
+  .allo-docsuite #builder-ribbon-overflow > summary { display:flex; align-items:center; justify-content:center; overflow-wrap:anywhere; min-width:44px; padding-inline:.5rem; }
+  .allo-docsuite #builder-ribbon-overflow > summary::-webkit-details-marker { display:none; }
+  .allo-docsuite #builder-ribbon-overflow > div { position:absolute; inset-inline-end:.375rem; top:100%; z-index:110; width:min(16rem,calc(100% - .75rem)); max-height:55dvh; overflow:auto; overscroll-behavior:contain; }
+  .allo-docsuite #builder-ribbon-overflow button { min-height:44px; overflow-wrap:anywhere; }
   .allo-docsuite .builder-ribbon-toggle > span:first-child,
   .allo-docsuite .builder-wide-label { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; white-space:nowrap; clip-path:inset(50%); }
   .allo-docsuite .builder-details-short { display:inline; }
@@ -5213,7 +5229,8 @@ const _BUILDER_RESPONSIVE_LAYOUT_CSS = `
   .allo-docsuite .builder-status-main,.allo-docsuite .builder-status-zoom { display:contents; }
   .allo-docsuite [data-builder-save-status] { min-width:0; flex:1 1 0; overflow-wrap:anywhere; }
   .allo-docsuite .builder-page-summary { display:none; }
-  .allo-docsuite [data-builder-status-toggle] { display:inline-block; }
+  .allo-docsuite [data-builder-status-toggle] { display:inline-block; max-width:42%; }
+  .allo-docsuite [data-builder-preview-estimate] > span:first-child { display:block; margin-inline-end:0; }
   .allo-docsuite .builder-status-zoom > select { max-width:38%; min-width:0; padding-inline:.25rem; }
   .allo-docsuite [data-status-open="false"] :is(.builder-editing-state,[data-tracking-active="false"],#builder-status-info > div,.builder-status-details,#builder-zoom-buttons) { display:none; }
   .allo-docsuite .builder-status-zoom > select,.allo-docsuite .builder-compact-format select { padding-inline-end:1.1rem !important; background-position:right .1rem center !important; background-size:1rem !important; text-overflow:ellipsis; }
@@ -5266,6 +5283,9 @@ const _BUILDER_RESPONSIVE_LAYOUT_CSS = `
   .allo-docsuite .builder-document-heading { display:block; flex:1 1 0; min-width:0; }
   .allo-docsuite .builder-document-heading h2 { max-width:100%; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
   .allo-docsuite .builder-workspace-actions { width:auto; flex-wrap:nowrap; }
+  .allo-docsuite [data-builder-mobile-output] { display:none; }
+  .allo-docsuite #builder-ribbon-overflow > summary { padding-inline:.15rem; }
+  .allo-docsuite #builder-ribbon-overflow > summary > span:first-child { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
   .allo-docsuite .builder-header-menu { flex:0 1 auto; }
   .allo-docsuite .builder-header-menu > summary { padding-inline:.5rem; }
   .allo-docsuite .builder-command-bar { padding:.125rem .375rem; }
@@ -5290,8 +5310,10 @@ const _BUILDER_RESPONSIVE_LAYOUT_CSS = `
   .allo-docsuite .builder-find-icon { display:block; margin:auto; }
   .allo-docsuite .builder-find-icon + span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
 }
-/* Keep high-contrast outlines on the controls, without boxing every parent. */
 @media(max-width:1023px) and (max-height:600px) {
+  /* Let two-line labels use the touch target itself on short screens. */
+  .allo-docsuite .builder-ribbon-tabs [role="tab"],.allo-docsuite [data-builder-status-toggle] { min-height:44px; padding-block:0; }
+  /* Keep high-contrast outlines on the controls, without boxing every parent. */
   :is(.theme-contrast,[data-reading-theme="highContrast"]) .allo-docsuite :is(.builder-dialog,.builder-preview-shell,#builder-quick-access-toolbar,.builder-command-bar,[data-builder-status-bar]) { border-width:0 !important; }
   :is(.theme-contrast,[data-reading-theme="highContrast"]) .allo-docsuite .builder-dialog :is(.builder-workspace-header,[data-builder-left-out]) { border-width:0 0 2px !important; }
   :is(.theme-contrast,[data-reading-theme="highContrast"]) .allo-docsuite :is(.builder-workspace-header,.builder-command-bar,[data-builder-status-bar]) { padding-block:1px; }
@@ -6699,6 +6721,7 @@ function ExportPreviewView(props) {
   const [isFocusMode, setIsFocusMode] = React.useState(false);
   const [mobileSettingsOpen, setMobileSettingsOpen] = React.useState(() => (typeof window === "undefined" || !window.matchMedia?.("(max-width:1023px)").matches) && _readBuilderViewPreferences().settingsOpen);
   const mobileSettingsButtonRef = React.useRef(null);
+  const resourceReviewOpenerRef = React.useRef(null);
   const [editorZoom, setEditorZoom] = React.useState(() => _readBuilderViewPreferences().zoom);
   const [editorZoomMode, setEditorZoomMode] = React.useState(() => _readBuilderViewPreferences().zoomMode);
   const [editorPageView, setEditorPageView] = React.useState(() => _readBuilderViewPreferences().pageView);
@@ -6954,6 +6977,7 @@ function ExportPreviewView(props) {
   const citationEditorOpenerRef = React.useRef(null);
   const citationDoiRunRef = React.useRef(0);
   const imageInsertRunRef = React.useRef(0);
+  const imageTargetRef = React.useRef(null);
   const writingCheckRunRef = React.useRef(0);
   const auditRunRef = React.useRef(0);
   const expertRunRef = React.useRef(0);
@@ -7003,18 +7027,22 @@ function ExportPreviewView(props) {
     }
     return window.AlloFlowUX.prompt(message, defaultValue || "", options || {});
   }, [addToast]);
-  React.useEffect(() => () => {
-    mountedRef.current = false;
-    draftCaptureRef.current?.cancel();
-    imageInsertRunRef.current += 1;
-    writingCheckRunRef.current += 1;
-    auditRunRef.current += 1;
-    expertRunRef.current += 1;
-    citationDoiRunRef.current += 1;
-    try {
-      rulerDragCleanupRef.current?.();
-    } catch (_) {
-    }
+  React.useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      draftCaptureRef.current?.cancel();
+      imageInsertRunRef.current += 1;
+      imageTargetRef.current = null;
+      writingCheckRunRef.current += 1;
+      auditRunRef.current += 1;
+      expertRunRef.current += 1;
+      citationDoiRunRef.current += 1;
+      try {
+        rulerDragCleanupRef.current?.();
+      } catch (_) {
+      }
+    };
   }, []);
   React.useEffect(() => {
     if (!showExportPreview) return void 0;
@@ -7166,7 +7194,7 @@ function ExportPreviewView(props) {
         return;
       }
       const dialog = exportDialogRef.current;
-      const menu = dialog?.querySelector("#builder-export-menu[open]");
+      const menu = dialog?.querySelector("#builder-export-menu[open]") || dialog?.querySelector("#builder-ribbon-overflow[open]");
       if (menu) {
         menu.open = false;
         menu.querySelector("summary")?.focus();
@@ -7222,8 +7250,10 @@ function ExportPreviewView(props) {
     };
   }, [showExportPreview, isFocusMode, setBuilderFocusMode, openFindTools, toolSearchOpen, closeBuilderToolSearch, openBuilderToolSearch]);
   const closeBuilderSettings = React.useCallback(() => {
+    const opener = resourceReviewOpenerRef.current || mobileSettingsButtonRef.current;
+    resourceReviewOpenerRef.current = null;
     setMobileSettingsOpen(false);
-    window.setTimeout(() => mobileSettingsButtonRef.current?.focus(), 0);
+    window.setTimeout(() => opener?.focus(), 0);
   }, []);
   const closeBuilderMenu = React.useCallback((menu, restoreFocus = true) => {
     if (!menu) return;
@@ -7236,8 +7266,23 @@ function ExportPreviewView(props) {
     event.stopPropagation();
     closeBuilderMenu(event.currentTarget);
   }, [closeBuilderMenu]);
+  const reviewResources = (event) => {
+    const menu = event.currentTarget.closest("details");
+    resourceReviewOpenerRef.current = menu?.querySelector("summary");
+    closeBuilderMenu(menu, false);
+    if (isFocusMode) setBuilderFocusMode(false);
+    if (mobileSettingsOpen && !isFocusMode) exportDialogRef.current?.querySelector("#builder-included-resources")?.focus();
+    else setMobileSettingsOpen(true);
+  };
   React.useEffect(() => {
-    if (!showExportPreview || !mobileSettingsOpen || isFocusMode) return;
+    if (!showExportPreview || !mobileSettingsOpen || isFocusMode) {
+      resourceReviewOpenerRef.current = null;
+      return;
+    }
+    if (resourceReviewOpenerRef.current) {
+      exportDialogRef.current?.querySelector("#builder-included-resources")?.focus();
+      return;
+    }
     if (typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(max-width:1023px)").matches) {
       const timer = window.setTimeout(() => (document.querySelector("#builder-settings-panel [data-builder-settings-close]") || document.querySelector("#builder-settings-panel button"))?.focus(), 0);
       return () => window.clearTimeout(timer);
@@ -7246,22 +7291,35 @@ function ExportPreviewView(props) {
   React.useEffect(() => {
     if (!showExportPreview) return;
     const closeOutsideMenu = (event) => {
-      exportDialogRef.current?.querySelectorAll("#builder-export-menu[open], .builder-status-details[open], #builder-quick-access-customize[open], #builder-styles-manager[open], #builder-document-templates[open]").forEach((menu) => {
+      exportDialogRef.current?.querySelectorAll("#builder-export-menu[open], .builder-status-details[open], #builder-quick-access-customize[open], #builder-ribbon-overflow[open], #builder-styles-manager[open], #builder-document-templates[open]").forEach((menu) => {
         if (!menu.contains(event.target)) closeBuilderMenu(menu, false);
       });
     };
     document.addEventListener("pointerdown", closeOutsideMenu, true);
     return () => document.removeEventListener("pointerdown", closeOutsideMenu, true);
   }, [showExportPreview, closeBuilderMenu]);
-  const closeImageDialog = React.useCallback(() => {
+  const rememberImageTarget = React.useCallback(() => {
+    const doc = exportPreviewRef.current?.contentDocument;
+    imageTargetRef.current = { doc, body: doc?.body, token: doc?.__alloBuilderCaptureToken, context: draftContextRef.current };
+  }, [exportPreviewRef]);
+  const resetImageDialog = React.useCallback(() => {
     imageInsertRunRef.current += 1;
+    imageTargetRef.current = null;
+    imageInsertionRangeRef.current = null;
     setImageInsertBusy(false);
     setPendingImageFile(null);
     setImageAltText("");
     setImageDecorative(false);
     setImageAltError("");
-    window.setTimeout(() => (imageOpenerRef.current || imageAddButtonRef.current)?.focus(), 0);
   }, []);
+  const closeImageDialog = React.useCallback(() => {
+    resetImageDialog();
+    window.setTimeout(() => (imageOpenerRef.current || imageAddButtonRef.current)?.focus(), 0);
+  }, [resetImageDialog]);
+  React.useEffect(() => {
+    const target = imageTargetRef.current;
+    if (target && (!showExportPreview || target.context !== draftContext)) resetImageDialog();
+  }, [showExportPreview, draftContext, resetImageDialog]);
   React.useEffect(() => {
     if (!showExportPreview || pendingImageFile || pendingBackup) return void 0;
     const dialog = exportDialogRef.current;
@@ -7286,8 +7344,7 @@ function ExportPreviewView(props) {
           statusToggle.focus();
         } else if (dialog.getAttribute("data-builder-settings-open") === "true") {
           event.stopPropagation();
-          setMobileSettingsOpen(false);
-          window.setTimeout(() => mobileSettingsButtonRef.current?.focus(), 0);
+          closeBuilderSettings();
         } else if (dialog.getAttribute("data-builder-focus") === "true") {
           setBuilderFocusMode(false);
         } else if (!dialog.querySelector("#builder-tool-tray")?.hidden) {
@@ -7314,7 +7371,7 @@ function ExportPreviewView(props) {
     };
     dialog.addEventListener("keydown", onKeyDown);
     return () => dialog.removeEventListener("keydown", onKeyDown);
-  }, [showExportPreview, pendingImageFile, Boolean(pendingBackup), setShowExportPreview, setBuilderFocusMode]);
+  }, [showExportPreview, pendingImageFile, Boolean(pendingBackup), setShowExportPreview, setBuilderFocusMode, closeBuilderSettings]);
   React.useEffect(() => {
     if (!pendingImageFile) return void 0;
     const dialog = imageDialogRef.current;
@@ -7381,14 +7438,22 @@ function ExportPreviewView(props) {
       return;
     }
     const runId = ++imageInsertRunRef.current;
+    const target = imageTargetRef.current;
+    const doc = target?.doc;
+    const canInsert = () => {
+      if (!mountedRef.current || runId !== imageInsertRunRef.current) return false;
+      if (doc?.body && doc === exportPreviewRef.current?.contentDocument && doc.body === target.body && doc.__alloBuilderCaptureToken === target.token && draftContextRef.current === target.context) return true;
+      closeImageDialog();
+      addToast && addToast(builderText("export_preview.ui.the_image_changed_while_its_description", "The image changed while its description was open. Select it again."), "info");
+      return false;
+    };
+    if (!canInsert()) return;
     setImageInsertBusy(true);
     const reader = new FileReader();
     reader.onload = (ev) => {
-      if (!mountedRef.current || runId !== imageInsertRunRef.current) return;
-      const iframe = exportPreviewRef.current;
-      const doc = iframe?.contentDocument;
+      if (!canInsert()) return;
       const dataUrl = ev?.target?.result;
-      if (!doc || typeof dataUrl !== "string") {
+      if (typeof dataUrl !== "string") {
         setImageInsertBusy(false);
         addToast && addToast(builderText("export_preview.ui.preview_not_ready_yet", "Preview not ready yet."), "error");
         return;
@@ -7404,7 +7469,7 @@ function ExportPreviewView(props) {
       img.setAttribute("tabindex", "0");
       img.setAttribute("data-allo-crop-tabindex-added", "added");
       img.onload = () => {
-        if (!mountedRef.current || runId !== imageInsertRunRef.current) return;
+        if (!canInsert()) return;
         const pixels = (img.naturalWidth || 0) * (img.naturalHeight || 0);
         if (!img.naturalWidth || img.naturalWidth > 1e4 || img.naturalHeight > 1e4 || pixels > 25e6) {
           img.onload = null;
@@ -7430,23 +7495,26 @@ function ExportPreviewView(props) {
           doc.body?.dispatchEvent(new InputEventCtor("input", { bubbles: true }));
         } catch (_) {
         }
-        imageInsertionRangeRef.current = null;
         closeImageDialog();
         addToast && addToast(decorative ? builderText("export_preview.ui.decorative_image_inserted", "Decorative image inserted.") : builderText("export_preview.ui.image_inserted_with_alternative_text", "Image inserted with alternative text."), "success");
       };
       img.onerror = () => {
-        if (!mountedRef.current || runId !== imageInsertRunRef.current) return;
+        if (!canInsert()) return;
         setImageInsertBusy(false);
         addToast && addToast(builderText("export_preview.ui.could_not_decode_that_image", "Could not decode that image."), "error");
       };
       img.src = dataUrl;
     };
-    reader.onerror = () => {
-      if (!mountedRef.current || runId !== imageInsertRunRef.current) return;
+    reader.onabort = reader.onerror = () => {
+      if (!canInsert()) return;
       setImageInsertBusy(false);
       addToast && addToast(builderText("export_preview.ui.could_not_read_that_image", "Could not read that image."), "error");
     };
-    reader.readAsDataURL(file);
+    try {
+      reader.readAsDataURL(file);
+    } catch (_) {
+      reader.onerror();
+    }
   }, [pendingImageFile, imageInsertBusy, imageDecorative, imageAltText, exportPreviewRef, addToast, closeImageDialog]);
   const applyPageSetup = React.useCallback((nextSetup, options = {}) => {
     const normalized = {
@@ -8275,7 +8343,9 @@ ${_builderEditorZoomCss(zoom)}`;
       const scrollTop = Number(doc.defaultView?.scrollY || doc.documentElement?.scrollTop || doc.body?.scrollTop || 0);
       const bodyTop = doc.body.getBoundingClientRect().top + scrollTop;
       const contentHeight = Math.max(doc.body.scrollHeight, doc.body.offsetHeight);
-      const count = Math.max(1, Math.min(200, Math.ceil(contentHeight / pageAdvanceBase)));
+      const estimatedPages = Math.max(1, Math.ceil(contentHeight / pageAdvanceBase));
+      const count = Math.min(200, estimatedPages);
+      const capped = estimatedPages > count;
       const pageForNode = (node) => {
         if (!node?.getBoundingClientRect) return 0;
         const top = node.getBoundingClientRect().top + scrollTop - bodyTop;
@@ -8298,7 +8368,7 @@ ${_builderEditorZoomCss(zoom)}`;
         const previousDocumentSections = previous.documentSections || [];
         const sameHeadings = previousHeadings.length === sections.length && previousHeadings.every((item, index) => item.page === sections[index].page && item.level === sections[index].level && item.text === sections[index].text);
         const sameDocumentSections = previousDocumentSections.length === documentSections.length && previousDocumentSections.every((item, index) => item.id === documentSections[index].id && item.name === documentSections[index].name && item.startType === documentSections[index].startType && item.page === documentSections[index].page);
-        return previous.count === count && previous.active === active && previous.activeSection === activeSection && sameHeadings && sameDocumentSections ? previous : { count, active, sections, documentSections, activeSection };
+        return previous.count === count && previous.capped === capped && previous.active === active && previous.activeSection === activeSection && sameHeadings && sameDocumentSections ? previous : { count, capped, active, sections, documentSections, activeSection };
       });
     } catch (_) {
     }
@@ -8799,11 +8869,12 @@ ${_builderEditorZoomCss(zoom)}`;
   const openImagePicker = React.useCallback((event) => {
     imageOpenerRef.current = event?.currentTarget || imageAddButtonRef.current;
     restoreEditorSelection();
+    rememberImageTarget();
     const doc = exportPreviewRef.current?.contentDocument;
     const selection = doc?.getSelection();
     imageInsertionRangeRef.current = selection && selection.rangeCount > 0 ? selection.getRangeAt(0).cloneRange() : null;
     imageFileInputRef.current?.click();
-  }, [exportPreviewRef, restoreEditorSelection]);
+  }, [exportPreviewRef, restoreEditorSelection, rememberImageTarget]);
   const applyParagraphLayout = React.useCallback((patch = {}, options = {}) => {
     const doc = exportPreviewRef.current?.contentDocument;
     const win = exportPreviewRef.current?.contentWindow;
@@ -11521,7 +11592,27 @@ ${_builderEditorZoomCss(zoom)}`;
   const showDisplayModes = hasGlossary || hasTimeline || hasBrainstorm || hasConceptSort || hasSortableOrganizer || hasMemoryAid;
   const effectiveOrganizerExportMode = exportConfig.assessmentMode === true ? "activity" : _builderOrganizerExportMode(exportConfig);
   const textAccessExportReview = React.useMemo(() => _builderReadingAccessReview(history, exportConfig), [history, exportConfig]);
-  const pageSummary = /* @__PURE__ */ React.createElement(React.Fragment, null, builderText("export_preview.ui.page", "Page"), " ", pageMetrics.active + 1, " ", builderText("export_preview.ui.of", "of"), " ", pageMetrics.count);
+  const printPageHint = exportPreviewMode === "print" || exportPreviewMode === "worksheet" ? builderText("export_preview.ui.print_page_hint", "Preview pages are estimates. Check the final page count in the print window.") : "";
+  const exportDescription = [!isRemediationDocument && "builder-copy-summary", printPageHint && "builder-print-page-hint"].filter(Boolean).join(" ") || void 0;
+  const ribbonTabs = [
+    ["home", builderText("common.home", "Home")],
+    ["insert", builderText("export_preview.ui.insert", "Insert")],
+    ["layout", builderText("export_preview.ui.ribbon_layout", "Layout")],
+    ["review", builderText("common.review", "Review") + (preflightResult && preflightResult.errors + preflightResult.warnings > 0 ? ` \xB7 ${preflightResult.errors + preflightResult.warnings}` : "")],
+    ["view", builderText("export_preview.ui.view", "View")],
+    ["expert", "\u{1F916} " + builderText("export_preview.ui.expert_workbench", "Expert Workbench") + (isAgentRunning ? " \u2022" : "")]
+  ];
+  const openRibbonTab = (tab) => {
+    setActiveRibbonTab(tab);
+    setRibbonCollapsed(false);
+    window.setTimeout(() => {
+      const target = document.getElementById(`builder-ribbon-tab-${tab}`);
+      target?.focus({ preventScroll: true });
+      target?.scrollIntoView?.({ block: "nearest", inline: "nearest", behavior: "instant" });
+    }, 0);
+  };
+  const previewPagesLabel = builderText("export_preview.ui.preview_pages", "Preview pages");
+  const pageSummary = /* @__PURE__ */ React.createElement("span", { "data-builder-preview-estimate": true, title: printPageHint || void 0 }, /* @__PURE__ */ React.createElement("span", null, builderText("export_preview.ui.preview_estimate", "Preview estimate")), " ", /* @__PURE__ */ React.createElement("span", null, builderText("export_preview.ui.page", "Page"), " ", pageMetrics.active + 1, " ", builderText("export_preview.ui.of", "of"), " ", pageMetrics.count, pageMetrics.capped ? "+" : ""));
   if (!showExportPreview) return null;
   try {
     _ensureExportPreviewA11yCss();
@@ -11649,7 +11740,7 @@ ${_builderEditorZoomCss(zoom)}`;
         onClick: runExportFromPreview,
         disabled: exportActionDisabled,
         "aria-busy": exportActionBusy,
-        "aria-describedby": isRemediationDocument ? void 0 : "builder-copy-summary",
+        "aria-describedby": exportDescription,
         title: exportPreviewMode === "slides" && !pptxLoaded ? builderText("export_preview.ui.slides_library_still_loading", "Slides library still loading...") : void 0,
         className: "builder-export-primary min-h-9 items-center gap-1.5 rounded-lg bg-indigo-700 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-800 disabled:cursor-not-allowed disabled:opacity-50"
       },
@@ -11658,7 +11749,7 @@ ${_builderEditorZoomCss(zoom)}`;
       exportActionLabel
     ), /* @__PURE__ */ React.createElement("details", { id: "builder-export-menu", className: "builder-header-menu", onToggle: (e) => {
       if (e.currentTarget.open) refreshCopyCounts();
-    }, onKeyDownCapture: handleBuilderMenuEscape }, /* @__PURE__ */ React.createElement("summary", { className: "min-h-9 rounded-lg bg-indigo-700 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-800 cursor-pointer list-none" }, exportActionBusy || altExportBusy ? builderText("export_preview.ui.preparing_export", "Preparing export\u2026") : builderText("export_preview.ui.export", "Export"), " ", /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u25BE")), /* @__PURE__ */ React.createElement("div", { className: "builder-export-panel bg-white border border-slate-300 rounded-xl shadow-xl", role: "region", "aria-label": t("export_preview.accessibility.export_document") || "Export document" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-2" }, /* @__PURE__ */ React.createElement("h3", { className: "text-sm font-bold text-slate-800" }, builderText("export_preview.export_document", "Export document")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: (event) => closeBuilderMenu(event.currentTarget.closest("details")), className: "min-h-8 rounded px-2 text-xs font-bold text-slate-600 hover:bg-slate-100", "aria-label": t("export_preview.accessibility.close_export_menu") || "Close export menu" }, builderText("export_preview.ui.close", "Close"))), !isRemediationDocument && /* @__PURE__ */ React.createElement("div", { className: "space-y-1.5 rounded-lg border border-slate-200 bg-slate-50 p-2 text-xs text-slate-800", "data-builder-delivery-options": true }, /* @__PURE__ */ React.createElement("div", { className: "grid gap-2" }, /* @__PURE__ */ React.createElement("label", { className: "flex flex-wrap items-center gap-1.5 min-w-0 font-semibold" }, /* @__PURE__ */ React.createElement("span", { className: "w-16 break-words" }, builderText("export_preview.ui.copy_for", "Copy for")), /* @__PURE__ */ React.createElement(
+    }, onKeyDownCapture: handleBuilderMenuEscape }, /* @__PURE__ */ React.createElement("summary", { className: "min-h-9 rounded-lg bg-indigo-700 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-800 cursor-pointer list-none" }, exportActionBusy || altExportBusy ? builderText("export_preview.ui.preparing_export", "Preparing export\u2026") : builderText("export_preview.ui.export", "Export"), " ", /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u25BE"), /* @__PURE__ */ React.createElement("span", { "data-builder-mobile-output": true }, exportFormatChoices.find(([mode]) => mode === exportPreviewMode)?.[1])), /* @__PURE__ */ React.createElement("div", { className: "builder-export-panel bg-white border border-slate-300 rounded-xl shadow-xl", role: "region", "aria-label": t("export_preview.accessibility.export_document") || "Export document" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-2" }, /* @__PURE__ */ React.createElement("h3", { className: "text-sm font-bold text-slate-800" }, builderText("export_preview.export_document", "Export document")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: (event) => closeBuilderMenu(event.currentTarget.closest("details")), className: "min-h-8 rounded px-2 text-xs font-bold text-slate-600 hover:bg-slate-100", "aria-label": t("export_preview.accessibility.close_export_menu") || "Close export menu" }, builderText("export_preview.ui.close", "Close"))), !isRemediationDocument && /* @__PURE__ */ React.createElement("div", { className: "space-y-1.5 rounded-lg border border-slate-200 bg-slate-50 p-2 text-xs text-slate-800", "data-builder-delivery-options": true }, /* @__PURE__ */ React.createElement("div", { className: "builder-delivery-fields grid gap-2" }, /* @__PURE__ */ React.createElement("label", { className: "flex flex-wrap items-center gap-1.5 min-w-0 font-semibold" }, /* @__PURE__ */ React.createElement("span", { className: "w-16 break-words" }, builderText("export_preview.ui.copy_for", "Copy for")), /* @__PURE__ */ React.createElement(
       "select",
       {
         style: { flex: "1 1 11rem" },
@@ -11684,14 +11775,24 @@ ${_builderEditorZoomCss(zoom)}`;
       /* @__PURE__ */ React.createElement("option", { value: "blank" }, builderText("export_preview.ui.blank_practice", "Blank practice")),
       /* @__PURE__ */ React.createElement("option", { value: "graded" }, builderText("export_preview.ui.graded", "Assessment")),
       /* @__PURE__ */ React.createElement("option", { value: "completed" }, builderText("export_preview.ui.completed_work", "Include saved work"))
-    ))), /* @__PURE__ */ React.createElement("p", { id: "builder-copy-summary", role: "status", className: "font-semibold leading-snug" }, deliverySummary), deliveryAudience === "all" && !deliverySplit && /* @__PURE__ */ React.createElement("p", { className: "font-medium text-amber-900" }, builderText("export_preview.ui.private_copy_warning", "This file includes the key. Select Students before sharing it with learners.")), !deliveryGraded && exportPreviewMode === "html" && deliveryAudience !== "teacher" && copyCounts.questions > copyCounts.protectedQuestions && /* @__PURE__ */ React.createElement("p", { className: "leading-snug" }, builderText("export_preview.ui.practice_answers", "Self-check can store answers in the file. Choose Assessment for graded work.")), deliveryPurpose === "completed" && copyCounts.filled > 0 && deliveryAudience !== "teacher" && /* @__PURE__ */ React.createElement("p", { className: "font-medium text-amber-900" }, builderText("export_preview.ui.saved_work_warning", "This copy includes entered responses. Check the recipient before sharing.")), deliveryPurpose === "completed" && copyCounts.protectedQuestions > 0 && deliveryAudience !== "teacher" && /* @__PURE__ */ React.createElement("p", { className: "leading-snug" }, builderText("export_preview.ui.graded_work_omitted", "Graded quizzes always open blank, including quizzes with delayed feedback. Other activities can include saved work."))), renderFormatSwitch("menu"), /* @__PURE__ */ React.createElement(
+    ))), /* @__PURE__ */ React.createElement("p", { id: "builder-copy-summary", role: "status", className: "font-semibold leading-snug" }, deliverySummary), deliveryAudience === "all" && !deliverySplit && /* @__PURE__ */ React.createElement("p", { className: "font-medium text-amber-900" }, builderText("export_preview.ui.private_copy_warning", "This file includes the key. Select Students before sharing it with learners.")), !deliveryGraded && exportPreviewMode === "html" && deliveryAudience !== "teacher" && copyCounts.questions > copyCounts.protectedQuestions && /* @__PURE__ */ React.createElement("p", { className: "leading-snug" }, builderText("export_preview.ui.practice_answers", "Self-check can store answers in the file. Choose Assessment for graded work.")), deliveryPurpose === "completed" && copyCounts.filled > 0 && deliveryAudience !== "teacher" && /* @__PURE__ */ React.createElement("p", { className: "font-medium text-amber-900" }, builderText("export_preview.ui.saved_work_warning", "This copy includes entered responses. Check the recipient before sharing.")), deliveryPurpose === "completed" && copyCounts.protectedQuestions > 0 && deliveryAudience !== "teacher" && /* @__PURE__ */ React.createElement("p", { className: "leading-snug" }, builderText("export_preview.ui.graded_work_omitted", "Graded quizzes always open blank, including quizzes with delayed feedback. Other activities can include saved work."))), !isRemediationDocument && resourceItems.length > 0 && /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        "data-builder-review-resources": true,
+        "aria-controls": "builder-settings-panel",
+        onClick: reviewResources,
+        className: "min-h-11 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-start text-xs font-bold text-indigo-800 hover:bg-indigo-100"
+      },
+      builderText("export_preview.ui.review_resources", "Review resources ({included} of {total})", { included: includedResourceCount, total: resourceItems.length })
+    ), renderFormatSwitch("menu"), /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
         "data-help-key": "doc_builder_export_action",
         onClick: runExportFromPreview,
         disabled: exportActionDisabled,
-        "aria-describedby": isRemediationDocument ? void 0 : "builder-copy-summary",
+        "aria-describedby": exportDescription,
         "aria-busy": exportActionBusy,
         "aria-label": exportActionBusy ? builderText("export_preview.ui.export_in_progress", "Export in progress") : void 0,
         className: "bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-4 py-2 rounded-lg shadow-md hover:shadow-lg transition-all flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed",
@@ -11700,7 +11801,7 @@ ${_builderEditorZoomCss(zoom)}`;
       /* @__PURE__ */ React.createElement(Download, { size: 14 }),
       " ",
       exportActionBusy ? builderText("export_preview.ui.preparing_export_2", "Preparing export...") : exportActionLabel
-    ), exportPreviewMode === "slides" && typeof openInAlloStudio === "function" && /* @__PURE__ */ React.createElement(
+    ), printPageHint && /* @__PURE__ */ React.createElement("p", { id: "builder-print-page-hint", "data-builder-print-hint": true, className: "text-xs leading-snug text-slate-700" }, printPageHint), exportPreviewMode === "slides" && typeof openInAlloStudio === "function" && /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
@@ -14014,6 +14115,9 @@ ${_builderEditorZoomCss(zoom)}`;
             addToast && addToast(builderText("export_preview.ui.that_image_is_larger_than_8", "That image is larger than 8 MB. Resize or compress it before inserting."), "error");
             return;
           }
+          if (!imageTargetRef.current) rememberImageTarget();
+          imageInsertRunRef.current += 1;
+          setImageInsertBusy(false);
           setImageAltText("");
           setImageDecorative(false);
           setImageAltError("");
@@ -14030,8 +14134,7 @@ ${_builderEditorZoomCss(zoom)}`;
           if (event.key !== "Escape" || !mobileSettingsOpen) return;
           event.preventDefault();
           event.stopPropagation();
-          setMobileSettingsOpen(false);
-          window.setTimeout(() => mobileSettingsButtonRef.current?.focus(), 0);
+          closeBuilderSettings();
         },
         className: "builder-settings-panel bg-gradient-to-b from-slate-50 to-white border-s border-slate-200 p-4 space-y-3"
       },
@@ -14039,7 +14142,7 @@ ${_builderEditorZoomCss(zoom)}`;
       Array.isArray(builderResourceIds) && exportPreviewSource === "history" && /* @__PURE__ */ React.createElement("p", { role: "status", className: "rounded-lg border border-indigo-200 bg-indigo-50 p-2 text-xs text-indigo-950" }, (t("guided.export_scope_label") || "Current lesson: {count} selected resources.").replace("{count}", builderResourceIds.length), history.length === 0 && /* @__PURE__ */ React.createElement("span", { className: "block" }, t("guided.export_resources_missing") || "This lesson has no available resources, or some are missing. Review History before opening its package.")),
       exportPreviewSource === "remediation" && /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 gap-1 rounded-lg border border-slate-300 bg-slate-100 p-1", role: "group", "aria-label": t("export_preview.accessibility.document_builder_workspace") || "Document Builder workspace" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setBuilderWorkspaceMode?.("author"), "aria-pressed": !isAdvancedReview, className: `min-h-9 rounded-md px-2 text-xs font-bold ${!isAdvancedReview ? "bg-white text-slate-900 shadow-sm ring-1 ring-slate-300" : "text-slate-600 hover:bg-white"}` }, builderText("export_preview.ui.standard", "Standard")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setBuilderWorkspaceMode?.("advanced-review"), "aria-pressed": isAdvancedReview, className: `min-h-9 rounded-md px-2 text-xs font-bold ${isAdvancedReview ? "bg-indigo-700 text-white shadow-sm" : "text-indigo-800 hover:bg-white"}` }, builderText("export_preview.ui.advanced_review", "Advanced Review"))),
       exportPreviewSource === "remediation" && /* @__PURE__ */ React.createElement("div", { className: "bg-emerald-50 border border-emerald-300 rounded-lg px-2.5 py-1.5 text-xs text-emerald-800", role: "status" }, /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, "\u267F ", t("export_preview.remediation_banner_title") || "Editing the remediated document."), " ", t("export_preview.remediation_banner_body") || "Your edits here are saved back into it when you close the builder, so the Tagged PDF / Word / PowerPoint downloads include them."),
-      !isRemediationDocument && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("h3", { className: "text-xs font-black text-indigo-600 uppercase tracking-[2px] flex items-center gap-2" }, /* @__PURE__ */ React.createElement("span", { className: "flex-1 h-px bg-indigo-100" }), builderText("export_preview.ui.content", "Content"), /* @__PURE__ */ React.createElement("span", { className: "flex-1 h-px bg-indigo-100" })), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between mb-1.5" }, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-slate-600 uppercase" }, builderText("export_preview.ui.include_resources", "Include Resources"), resourceItems.length > 0 && /* @__PURE__ */ React.createElement("span", { className: "ms-1 font-semibold text-slate-500 normal-case" }, "(", includedResourceCount, "/", resourceItems.length, ")")), (() => {
+      !isRemediationDocument && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("h3", { className: "text-xs font-black text-indigo-600 uppercase tracking-[2px] flex items-center gap-2" }, /* @__PURE__ */ React.createElement("span", { className: "flex-1 h-px bg-indigo-100" }), builderText("export_preview.ui.content", "Content"), /* @__PURE__ */ React.createElement("span", { className: "flex-1 h-px bg-indigo-100" })), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between mb-1.5" }, /* @__PURE__ */ React.createElement("h4", { id: "builder-included-resources", tabIndex: -1, className: "text-xs font-bold text-slate-600 uppercase" }, builderText("export_preview.ui.include_resources", "Include Resources"), resourceItems.length > 0 && /* @__PURE__ */ React.createElement("span", { className: "ms-1 font-semibold text-slate-500 normal-case" }, "(", includedResourceCount, "/", resourceItems.length, ")")), (() => {
         const available = _builderResourceOptions(history, t);
         const allOn = available.length > 0 && available.every(([key]) => _builderResourceIncluded(exportConfig, key));
         return available.length > 0 && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => {
@@ -15087,14 +15190,7 @@ ${_builderEditorZoomCss(zoom)}`;
       const selected = quickAccessItems.includes(option.id);
       const position = quickAccessItems.indexOf(option.id);
       return /* @__PURE__ */ React.createElement("div", { key: option.id, className: "flex min-h-7 items-center gap-1 rounded px-1 hover:bg-slate-50" }, /* @__PURE__ */ React.createElement("label", { className: "flex min-w-0 flex-1 cursor-pointer items-center gap-2 text-xs font-semibold text-slate-700" }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: selected, onChange: () => toggleQuickAccessItem(option.id), className: "accent-indigo-700" }), " ", /* @__PURE__ */ React.createElement("span", { className: "truncate" }, option.label)), selected && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("button", { type: "button", disabled: position === 0, onClick: () => moveQuickAccessItem(option.id, -1), className: "h-6 w-6 rounded text-xs font-bold text-slate-600 hover:bg-slate-200 disabled:opacity-30", "aria-label": builderText("export_preview.ui.move", "Move") + " " + option.shortLabel + (" " + builderText("export_preview.ui.left", "left")) }, "\u2190"), /* @__PURE__ */ React.createElement("button", { type: "button", disabled: position === quickAccessItems.length - 1, onClick: () => moveQuickAccessItem(option.id, 1), className: "h-6 w-6 rounded text-xs font-bold text-slate-600 hover:bg-slate-200 disabled:opacity-30", "aria-label": builderText("export_preview.ui.move", "Move") + " " + option.shortLabel + (" " + builderText("export_preview.ui.right", "right")) }, "\u2192")));
-    })), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setQuickAccessItems([..._BUILDER_QUICK_ACCESS_DEFAULT]), className: "mt-2 w-full rounded border border-slate-300 px-2 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100" }, builderText("export_preview.ui.reset_quick_access", "Reset Quick Access"))))), /* @__PURE__ */ React.createElement("div", { className: "builder-compact-format", "data-context-tools": hasSelectedImage || tableContext.active ? "true" : "false", role: "group", "aria-label": hasSelectedImage ? builderText("export_preview.ui.selected_image_tools", "Selected image tools") : tableContext.active ? builderText("export_preview.selected_table_tools", "Selected table tools") : builderText("export_preview.ui.quick_formatting", "Quick formatting") }, hasSelectedImage ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "text-xs font-semibold text-slate-600" }, builderText("export_preview.ui.image", "Image")), /* @__PURE__ */ React.createElement("button", { type: "button", onMouseDown: (event) => event.preventDefault(), onClick: editSelectedImageAlt, className: "min-h-8 rounded px-2 text-xs font-bold text-indigo-700 hover:bg-indigo-50" }, builderText("export_preview.ui.alt_text", "Alt text")), /* @__PURE__ */ React.createElement("button", { type: "button", onMouseDown: (event) => event.preventDefault(), onClick: cropSelectedImage, "aria-label": t("export_preview.accessibility.crop_selected_image") || "Crop selected image", className: "min-h-8 rounded px-2 text-xs font-bold text-indigo-700 hover:bg-indigo-50" }, builderText("export_preview.crop_button", "Crop"))) : tableContext.active ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "text-xs font-semibold text-slate-600" }, builderText("export_preview.ui.table", "Table")), /* @__PURE__ */ React.createElement("button", { type: "button", onMouseDown: (event) => event.preventDefault(), onClick: () => editSelectedTable("add-row"), "aria-label": t("export_preview.accessibility.add_table_row") || "Add table row", className: "min-h-8 rounded px-2 text-xs font-bold text-indigo-700 hover:bg-indigo-50" }, builderText("export_preview.ui.row", "+ Row")), /* @__PURE__ */ React.createElement("button", { type: "button", onMouseDown: (event) => event.preventDefault(), onClick: () => editSelectedTable("add-column"), "aria-label": t("export_preview.accessibility.add_table_column") || "Add table column", className: "min-h-8 rounded px-2 text-xs font-bold text-indigo-700 hover:bg-indigo-50" }, builderText("export_preview.ui.column", "+ Column")), /* @__PURE__ */ React.createElement("button", { type: "button", onMouseDown: (event) => event.preventDefault(), onClick: () => revealBuilderTool({ tab: "insert", selector: "#builder-table-context-tools button" }), "aria-label": t("export_preview.accessibility.more_table_tools") || "More table tools", className: "min-h-8 rounded px-2 text-xs font-bold text-slate-700 hover:bg-indigo-50" }, builderText("export_preview.ui.more_2", "More"))) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("select", { "aria-label": t("export_preview.accessibility.paragraph_style") || "Paragraph style", value: formatState.namedStyle, onChange: (event) => applyBuilderStyle(event.target.value), className: "h-8 rounded border border-slate-300 bg-white px-2 text-xs text-slate-700" }, builderStyleGallery.map((option) => /* @__PURE__ */ React.createElement("option", { key: option.id, value: option.id }, option.label))), ["bold", "italic", "underline"].map((command) => /* @__PURE__ */ React.createElement("button", { key: command, type: "button", onMouseDown: (event) => event.preventDefault(), onClick: () => runEditorCommand(command), "aria-label": command === "bold" ? builderText("export_preview.ui.bold", "Bold") : command === "italic" ? builderText("export_preview.ui.italic", "Italic") : builderText("export_preview.ui.underline", "Underline"), "aria-pressed": formatState[command], className: "w-8 h-8 rounded text-sm font-bold " + (formatState[command] ? "bg-indigo-700 text-white" : "text-slate-700 hover:bg-indigo-50") }, /* @__PURE__ */ React.createElement("span", { style: { fontStyle: command === "italic" ? "italic" : void 0, textDecoration: command === "underline" ? "underline" : void 0 } }, command[0].toUpperCase()))))), /* @__PURE__ */ React.createElement("div", { className: "builder-tool-nav" }, /* @__PURE__ */ React.createElement("button", { ref: toolSearchButtonRef, type: "button", onClick: openBuilderToolSearch, "aria-keyshortcuts": "Alt+Q", "aria-expanded": toolSearchOpen, "aria-controls": "builder-tool-search-panel", className: "min-h-8 rounded border border-slate-300 px-2 text-xs font-bold text-slate-700 hover:bg-indigo-50", title: t("export_preview.accessibility.find_a_document_tool_alt_q") || "Find a document tool (Alt+Q)" }, /* @__PURE__ */ React.createElement("svg", { className: "builder-find-icon", width: "18", height: "18", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("circle", { cx: "10.5", cy: "10.5", r: "6.5" }), /* @__PURE__ */ React.createElement("path", { d: "m16 16 5 5" })), /* @__PURE__ */ React.createElement("span", null, builderText("export_preview.ui.find_a_tool", "Find a tool"))), /* @__PURE__ */ React.createElement("div", { className: "builder-ribbon-tabs flex flex-wrap items-center gap-1" }, /* @__PURE__ */ React.createElement("div", { role: "tablist", "aria-label": t("export_preview.accessibility.document_builder_ribbon") || "Document Builder ribbon", className: "flex flex-wrap items-center gap-1" }, [
-      ["home", builderText("common.home", "Home")],
-      ["insert", builderText("export_preview.ui.insert", "Insert")],
-      ["layout", builderText("export_preview.ui.ribbon_layout", "Layout")],
-      ["review", builderText("common.review", "Review")],
-      ["view", builderText("export_preview.ui.view", "View")],
-      ["expert", "\u{1F916} " + builderText("export_preview.ui.expert_workbench", "Expert Workbench") + (isAgentRunning ? " \u2022" : "")]
-    ].map(([tab, label]) => {
+    })), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setQuickAccessItems([..._BUILDER_QUICK_ACCESS_DEFAULT]), className: "mt-2 w-full rounded border border-slate-300 px-2 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100" }, builderText("export_preview.ui.reset_quick_access", "Reset Quick Access"))))), /* @__PURE__ */ React.createElement("div", { className: "builder-compact-format", "data-context-tools": hasSelectedImage || tableContext.active ? "true" : "false", role: "group", "aria-label": hasSelectedImage ? builderText("export_preview.ui.selected_image_tools", "Selected image tools") : tableContext.active ? builderText("export_preview.selected_table_tools", "Selected table tools") : builderText("export_preview.ui.quick_formatting", "Quick formatting") }, hasSelectedImage ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "text-xs font-semibold text-slate-600" }, builderText("export_preview.ui.image", "Image")), /* @__PURE__ */ React.createElement("button", { type: "button", onMouseDown: (event) => event.preventDefault(), onClick: editSelectedImageAlt, className: "min-h-8 rounded px-2 text-xs font-bold text-indigo-700 hover:bg-indigo-50" }, builderText("export_preview.ui.alt_text", "Alt text")), /* @__PURE__ */ React.createElement("button", { type: "button", onMouseDown: (event) => event.preventDefault(), onClick: cropSelectedImage, "aria-label": t("export_preview.accessibility.crop_selected_image") || "Crop selected image", className: "min-h-8 rounded px-2 text-xs font-bold text-indigo-700 hover:bg-indigo-50" }, builderText("export_preview.crop_button", "Crop"))) : tableContext.active ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "text-xs font-semibold text-slate-600" }, builderText("export_preview.ui.table", "Table")), /* @__PURE__ */ React.createElement("button", { type: "button", onMouseDown: (event) => event.preventDefault(), onClick: () => editSelectedTable("add-row"), "aria-label": t("export_preview.accessibility.add_table_row") || "Add table row", className: "min-h-8 rounded px-2 text-xs font-bold text-indigo-700 hover:bg-indigo-50" }, builderText("export_preview.ui.row", "+ Row")), /* @__PURE__ */ React.createElement("button", { type: "button", onMouseDown: (event) => event.preventDefault(), onClick: () => editSelectedTable("add-column"), "aria-label": t("export_preview.accessibility.add_table_column") || "Add table column", className: "min-h-8 rounded px-2 text-xs font-bold text-indigo-700 hover:bg-indigo-50" }, builderText("export_preview.ui.column", "+ Column")), /* @__PURE__ */ React.createElement("button", { type: "button", onMouseDown: (event) => event.preventDefault(), onClick: () => revealBuilderTool({ tab: "insert", selector: "#builder-table-context-tools button" }), "aria-label": t("export_preview.accessibility.more_table_tools") || "More table tools", className: "min-h-8 rounded px-2 text-xs font-bold text-slate-700 hover:bg-indigo-50" }, builderText("export_preview.ui.more_2", "More"))) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("select", { "aria-label": t("export_preview.accessibility.paragraph_style") || "Paragraph style", value: formatState.namedStyle, onChange: (event) => applyBuilderStyle(event.target.value), className: "h-8 rounded border border-slate-300 bg-white px-2 text-xs text-slate-700" }, builderStyleGallery.map((option) => /* @__PURE__ */ React.createElement("option", { key: option.id, value: option.id }, option.label))), ["bold", "italic", "underline"].map((command) => /* @__PURE__ */ React.createElement("button", { key: command, type: "button", onMouseDown: (event) => event.preventDefault(), onClick: () => runEditorCommand(command), "aria-label": command === "bold" ? builderText("export_preview.ui.bold", "Bold") : command === "italic" ? builderText("export_preview.ui.italic", "Italic") : builderText("export_preview.ui.underline", "Underline"), "aria-pressed": formatState[command], className: "w-8 h-8 rounded text-sm font-bold " + (formatState[command] ? "bg-indigo-700 text-white" : "text-slate-700 hover:bg-indigo-50") }, /* @__PURE__ */ React.createElement("span", { style: { fontStyle: command === "italic" ? "italic" : void 0, textDecoration: command === "underline" ? "underline" : void 0 } }, command[0].toUpperCase()))))), /* @__PURE__ */ React.createElement("div", { className: "builder-tool-nav" }, /* @__PURE__ */ React.createElement("button", { ref: toolSearchButtonRef, type: "button", onClick: openBuilderToolSearch, "aria-keyshortcuts": "Alt+Q", "aria-expanded": toolSearchOpen, "aria-controls": "builder-tool-search-panel", className: "min-h-8 rounded border border-slate-300 px-2 text-xs font-bold text-slate-700 hover:bg-indigo-50", title: t("export_preview.accessibility.find_a_document_tool_alt_q") || "Find a document tool (Alt+Q)" }, /* @__PURE__ */ React.createElement("svg", { className: "builder-find-icon", width: "18", height: "18", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("circle", { cx: "10.5", cy: "10.5", r: "6.5" }), /* @__PURE__ */ React.createElement("path", { d: "m16 16 5 5" })), /* @__PURE__ */ React.createElement("span", null, builderText("export_preview.ui.find_a_tool", "Find a tool"))), /* @__PURE__ */ React.createElement("div", { className: "builder-ribbon-tabs flex flex-wrap items-center gap-1" }, /* @__PURE__ */ React.createElement("div", { role: "tablist", "aria-label": t("export_preview.accessibility.document_builder_ribbon") || "Document Builder ribbon", className: "flex flex-wrap items-center gap-1" }, ribbonTabs.map(([tab, label]) => {
       const selected = activeRibbonTab === tab;
       return /* @__PURE__ */ React.createElement(
         "button",
@@ -15112,27 +15208,51 @@ ${_builderEditorZoomCss(zoom)}`;
             setRibbonCollapsed(activeRibbonTab === tab ? !ribbonCollapsed : false);
           },
           onKeyDown: (event) => {
-            const tabs = ["home", "insert", "layout", "review", "view", "expert"];
+            const tabs = ribbonTabs.map(([id]) => id);
             const current = tabs.indexOf(tab);
             const right = getComputedStyle(event.currentTarget).direction === "rtl" ? -1 : 1;
             const next = event.key === "ArrowRight" ? (current + right + tabs.length) % tabs.length : event.key === "ArrowLeft" ? (current - right + tabs.length) % tabs.length : event.key === "Home" ? 0 : event.key === "End" ? tabs.length - 1 : -1;
             if (next < 0) return;
             event.preventDefault();
-            setActiveRibbonTab(tabs[next]);
-            setRibbonCollapsed(false);
-            window.setTimeout(() => {
-              const target = document.getElementById(`builder-ribbon-tab-${tabs[next]}`);
-              if (!target) return;
-              target.focus({ preventScroll: true });
-              target.scrollIntoView?.({ block: "nearest", inline: "nearest", behavior: "instant" });
-            }, 0);
+            openRibbonTab(tabs[next]);
           },
           className: `shrink-0 rounded px-3 py-1.5 text-xs font-bold transition-colors ${selected && !ribbonCollapsed ? "bg-white text-indigo-800 shadow-sm ring-1 ring-slate-300" : "text-slate-600 hover:bg-white hover:text-indigo-700"}`
         },
         label,
-        tab === "review" && preflightResult && preflightResult.errors + preflightResult.warnings > 0 ? ` \xB7 ${preflightResult.errors + preflightResult.warnings}` : ""
+        /* @__PURE__ */ React.createElement("span", { className: "builder-tab-arrow", "aria-hidden": "true" }, ribbonCollapsed ? " \u25BE" : " \u25B4")
       );
-    })), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setRibbonCollapsed((value) => !value), "aria-expanded": !ribbonCollapsed, "aria-controls": `builder-ribbon-panel-${activeRibbonTab}`, className: `builder-ribbon-toggle ms-auto inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold shadow-sm transition-colors ${ribbonCollapsed ? "border-indigo-300 bg-indigo-50 text-indigo-800 hover:bg-indigo-100" : "border-slate-300 bg-white text-slate-800 hover:bg-slate-100"}`, title: ribbonCollapsed ? builderText("export_preview.ui.expand_the_ribbon", "Expand the ribbon") : builderText("export_preview.ui.collapse_the_ribbon", "Collapse the ribbon") }, /* @__PURE__ */ React.createElement("span", null, ribbonCollapsed ? builderText("export_preview.ui.expand_ribbon", "Expand ribbon") : builderText("export_preview.ui.collapse_ribbon", "Collapse ribbon")), /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true", className: "text-xs leading-none" }, ribbonCollapsed ? "\u25BE" : "\u25B4"))))), toolSearchOpen && /* @__PURE__ */ React.createElement("section", { id: "builder-tool-search-panel", "data-builder-tool-search": true, role: "dialog", "aria-modal": "false", "aria-labelledby": "builder-tool-search-title", className: "builder-tool-search-panel", onKeyDown: (event) => {
+    })), /* @__PURE__ */ React.createElement(
+      "details",
+      {
+        id: "builder-ribbon-overflow",
+        onKeyDownCapture: handleBuilderMenuEscape,
+        onToggle: (event) => {
+          if (event.currentTarget.open) {
+            closeBuilderToolSearch(false);
+            setRibbonCollapsed(true);
+          }
+        },
+        onBlur: (event) => {
+          if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) closeBuilderMenu(event.currentTarget, false);
+        }
+      },
+      /* @__PURE__ */ React.createElement("summary", { className: "min-h-8 cursor-pointer list-none rounded border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:bg-indigo-50" }, /* @__PURE__ */ React.createElement("span", null, builderText("export_preview.ui.more_tabs", "More tabs")), /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true", className: "ms-1" }, "\u22EF")),
+      /* @__PURE__ */ React.createElement("div", { className: "rounded-lg border border-slate-300 bg-white p-1 shadow-xl" }, ribbonTabs.filter(([tab]) => tab !== activeRibbonTab).map(([tab, label]) => /* @__PURE__ */ React.createElement(
+        "button",
+        {
+          key: tab,
+          type: "button",
+          "data-builder-show-tab": tab,
+          "aria-controls": `builder-ribbon-panel-${tab}`,
+          className: "block w-full rounded px-3 py-2 text-start text-xs font-bold text-slate-700 hover:bg-indigo-50",
+          onClick: (event) => {
+            closeBuilderMenu(event.currentTarget.closest("details"), false);
+            openRibbonTab(tab);
+          }
+        },
+        label
+      )))
+    ), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setRibbonCollapsed((value) => !value), "aria-expanded": !ribbonCollapsed, "aria-controls": `builder-ribbon-panel-${activeRibbonTab}`, className: `builder-ribbon-toggle ms-auto inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold shadow-sm transition-colors ${ribbonCollapsed ? "border-indigo-300 bg-indigo-50 text-indigo-800 hover:bg-indigo-100" : "border-slate-300 bg-white text-slate-800 hover:bg-slate-100"}`, title: ribbonCollapsed ? builderText("export_preview.ui.expand_the_ribbon", "Expand the ribbon") : builderText("export_preview.ui.collapse_the_ribbon", "Collapse the ribbon") }, /* @__PURE__ */ React.createElement("span", null, ribbonCollapsed ? builderText("export_preview.ui.expand_ribbon", "Expand ribbon") : builderText("export_preview.ui.collapse_ribbon", "Collapse ribbon")), /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true", className: "text-xs leading-none" }, ribbonCollapsed ? "\u25BE" : "\u25B4"))))), toolSearchOpen && /* @__PURE__ */ React.createElement("section", { id: "builder-tool-search-panel", "data-builder-tool-search": true, role: "dialog", "aria-modal": "false", "aria-labelledby": "builder-tool-search-title", className: "builder-tool-search-panel", onKeyDown: (event) => {
       if (event.key === "Escape") {
         if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return;
         event.preventDefault();
@@ -15159,11 +15279,7 @@ ${_builderEditorZoomCss(zoom)}`;
       }
     } }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-3" }, /* @__PURE__ */ React.createElement("strong", { id: "builder-tool-search-title", className: "text-sm" }, builderText("export_preview.ui.find_a_tool", "Find a tool")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => closeBuilderToolSearch(), className: "rounded px-2 text-xs font-bold", "aria-label": t("export_preview.accessibility.close_tool_search") || "Close tool search" }, builderText("export_preview.ui.close", "Close"))), /* @__PURE__ */ React.createElement("label", { className: "sr-only", htmlFor: "builder-tool-query" }, builderText("export_preview.ui.find_a_document_tool", "Find a document tool")), /* @__PURE__ */ React.createElement("input", { id: "builder-tool-query", type: "search", value: toolSearchQuery, onChange: (event) => setToolSearchQuery(event.target.value), onKeyDown: (event) => {
       if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
-      if (event.key === "Escape" && toolSearchQuery) {
-        event.preventDefault();
-        event.stopPropagation();
-        setToolSearchQuery("");
-      } else if (event.key === "Enter") {
+      if (event.key === "Enter") {
         const matches = _builderFilterTools(toolSearchItems, toolSearchQuery).filter((tItem) => !tItem.disabled);
         if (matches.length === 1) {
           event.preventDefault();
@@ -15823,7 +15939,7 @@ ${_builderEditorZoomCss(zoom)}`;
     }, className: "text-xs text-cyan-300 hover:text-cyan-200 underline", title: t("export_preview.accessibility.copy_the_full_agent_pipeline_log_to_the_clipboard") || "Copy the full agent/pipeline log to the clipboard" }, builderText("export_preview.ui.copy_log", "\u{1F4CB} Copy log")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => {
       setAgentActivityLog([]);
       console.info("[ExpertWorkbench] log cleared");
-    }, className: "text-xs text-slate-300 hover:text-white underline ms-auto" }, builderText("export_preview.ui.clear", "Clear"))))))), !isFocusMode && !leftOutDismissed && leftOutResources.total > 0 && /* @__PURE__ */ React.createElement("div", { "data-builder-left-out": true, role: "status", className: "flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 border-b border-amber-300 bg-amber-50 px-3 py-1.5 text-xs text-amber-950" }, /* @__PURE__ */ React.createElement("strong", null, builderText("export_preview.ui.left_out_heading", "Left out of this document")), leftOutResources.optional.length > 0 && /* @__PURE__ */ React.createElement("span", { className: "inline-flex flex-wrap items-center gap-1.5" }, leftOutResources.optional.map((entry) => entry.label).join(", "), /* @__PURE__ */ React.createElement("button", { type: "button", "data-builder-left-out-include": true, onClick: () => setExportConfigAndRefresh((p) => ({ ...p, ...Object.fromEntries(leftOutResources.optional.map((entry) => [entry.key, true])) })), className: "min-h-7 rounded border border-amber-700 bg-white px-2 font-bold text-amber-950 hover:bg-amber-100" }, builderText("export_preview.ui.left_out_include", "Include"))), leftOutResources.teacherOnly.length > 0 && /* @__PURE__ */ React.createElement("span", { className: "inline-flex flex-wrap items-center gap-1.5" }, leftOutResources.teacherOnly.map((entry) => entry.label).join(", "), " ", builderText("export_preview.ui.left_out_teacher_only", "(teacher copy only)"), exportConfig?.assessmentMode !== true && /* @__PURE__ */ React.createElement("button", { type: "button", "data-builder-left-out-teacher": true, onClick: () => setExportConfigAndRefresh((p) => ({ ...p, includeTeacherKey: true })), className: "min-h-7 rounded border border-amber-700 bg-white px-2 font-bold text-amber-950 hover:bg-amber-100" }, builderText("export_preview.ui.left_out_add_teacher_copy", "Add teacher copy"))), leftOutResources.interactive.length > 0 && /* @__PURE__ */ React.createElement("span", { className: "inline-flex flex-wrap items-center gap-1.5" }, leftOutResources.interactive.slice(0, 4).join(", "), leftOutResources.interactive.length > 4 ? " +" + (leftOutResources.interactive.length - 4) : "", " ", builderText("export_preview.ui.left_out_interactive", "(interactive: exports from its own tool)"), /* @__PURE__ */ React.createElement("button", { type: "button", "data-builder-left-out-details": true, onClick: () => setMobileSettingsOpen(true), className: "min-h-7 rounded border border-amber-700 bg-white px-2 font-bold text-amber-950 hover:bg-amber-100" }, builderText("export_preview.ui.left_out_details", "Details"))), /* @__PURE__ */ React.createElement("button", { type: "button", "data-builder-left-out-dismiss": true, onClick: () => setLeftOutDismissed(true), "aria-label": builderText("export_preview.ui.left_out_dismiss", "Hide this notice"), className: "ms-auto min-h-7 min-w-7 rounded px-1.5 text-base font-bold leading-none text-amber-950 hover:bg-amber-100" }, "\xD7")), /* @__PURE__ */ React.createElement("div", { className: "builder-preview-stage flex flex-1 min-h-0 overflow-hidden bg-slate-100" }, showNavigationPane && /* @__PURE__ */ React.createElement("aside", { id: "document-builder-navigation", role: "complementary", "aria-label": t("export_preview.accessibility.document_navigation") || "Document navigation", className: "relative flex max-w-[55vw] shrink-0 flex-col border-e border-slate-300 bg-white", style: { width: navigationPaneWidth } }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between border-b border-slate-200 px-3 py-2" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-black uppercase tracking-wider text-slate-700" }, builderText("export_preview.ui.navigation", "Navigation")), /* @__PURE__ */ React.createElement("div", { className: "text-xs text-slate-500" }, navigationPaneTab === "headings" ? headingOutline.length + " heading" + (headingOutline.length === 1 ? "" : "s") : navigationPaneTab === "sections" ? pageMetrics.documentSections.length + " section" + (pageMetrics.documentSections.length === 1 ? "" : "s") : navigationPaneTab === "references" ? (documentReferences.sources?.length || 0) + " source" + (documentReferences.sources?.length === 1 ? "" : "s") + " \xB7 " + (documentReferences.citations?.length || 0) + " citation" + (documentReferences.citations?.length === 1 ? "" : "s") + (documentReferences.brokenCount ? " \xB7 " + documentReferences.brokenCount + " broken" : "") : navigationPaneTab === "comments" ? unresolvedReviewCommentCount + (" " + builderText("export_preview.ui.open_2", "open /") + " ") + reviewComments.length + " total" : navigationPaneTab === "changes" ? pendingTrackedChangeCount + (" " + builderText("export_preview.ui.pending_change_2", "pending change")) + (pendingTrackedChangeCount === 1 ? "" : "s") : pageMetrics.count + " page" + (pageMetrics.count === 1 ? "" : "s"))), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setShowNavigationPane(false), "aria-label": t("export_preview.accessibility.close_document_navigation") || "Close document navigation", className: "min-w-6 min-h-6 rounded px-1.5 py-0.5 text-lg leading-none text-slate-600 hover:bg-slate-100 hover:text-slate-800" }, "\xD7")), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-3 gap-1 border-b border-slate-200 bg-slate-50 p-1", role: "tablist", "aria-label": t("export_preview.accessibility.navigation_view") || "Navigation view" }, /* @__PURE__ */ React.createElement("button", { id: "builder-navigation-tab-headings", type: "button", role: "tab", "aria-selected": navigationPaneTab === "headings", "aria-controls": "builder-navigation-panel-headings", tabIndex: navigationPaneTab === "headings" ? 0 : -1, onClick: () => setNavigationPaneTab("headings"), onKeyDown: (event) => handleNavigationTabKeyDown(event, "headings"), className: `rounded px-0.5 py-1.5 text-xs font-bold ${navigationPaneTab === "headings" ? "bg-white text-indigo-800 shadow-sm ring-1 ring-slate-300" : "text-slate-600 hover:bg-white"}` }, builderText("export_preview.ui.headings_2", "Headings")), /* @__PURE__ */ React.createElement("button", { id: "builder-navigation-tab-pages", type: "button", role: "tab", "aria-selected": navigationPaneTab === "pages", "aria-controls": "builder-navigation-panel-pages", tabIndex: navigationPaneTab === "pages" ? 0 : -1, onClick: () => setNavigationPaneTab("pages"), onKeyDown: (event) => handleNavigationTabKeyDown(event, "pages"), className: `rounded px-0.5 py-1.5 text-xs font-bold ${navigationPaneTab === "pages" ? "bg-white text-indigo-800 shadow-sm ring-1 ring-slate-300" : "text-slate-600 hover:bg-white"}` }, builderText("export_preview.ui.pages", "Pages")), /* @__PURE__ */ React.createElement("button", { id: "builder-navigation-tab-sections", type: "button", role: "tab", "aria-selected": navigationPaneTab === "sections", "aria-controls": "builder-navigation-panel-sections", tabIndex: navigationPaneTab === "sections" ? 0 : -1, onClick: () => setNavigationPaneTab("sections"), onKeyDown: (event) => handleNavigationTabKeyDown(event, "sections"), className: `rounded px-0.5 py-1.5 text-xs font-bold ${navigationPaneTab === "sections" ? "bg-white text-indigo-800 shadow-sm ring-1 ring-slate-300" : "text-slate-600 hover:bg-white"}` }, builderText("export_preview.ui.sections", "Sections")), /* @__PURE__ */ React.createElement("button", { id: "builder-navigation-tab-references", type: "button", role: "tab", "aria-selected": navigationPaneTab === "references", "aria-controls": "builder-navigation-panel-references", tabIndex: navigationPaneTab === "references" ? 0 : -1, onClick: () => setNavigationPaneTab("references"), onKeyDown: (event) => handleNavigationTabKeyDown(event, "references"), className: "rounded px-0.5 py-1.5 text-xs font-bold " + (navigationPaneTab === "references" ? "bg-white text-cyan-900 shadow-sm ring-1 ring-cyan-300" : "text-slate-600 hover:bg-white") }, builderText("export_preview.ui.references", "References")), /* @__PURE__ */ React.createElement("button", { id: "builder-navigation-tab-comments", type: "button", role: "tab", "aria-selected": navigationPaneTab === "comments", "aria-controls": "builder-navigation-panel-comments", tabIndex: navigationPaneTab === "comments" ? 0 : -1, onClick: () => setNavigationPaneTab("comments"), onKeyDown: (event) => handleNavigationTabKeyDown(event, "comments"), className: `rounded px-0.5 py-1.5 text-xs font-bold ${navigationPaneTab === "comments" ? "bg-white text-amber-800 shadow-sm ring-1 ring-amber-300" : "text-slate-600 hover:bg-white"}` }, builderText("export_preview.ui.comments_2", "Comments")), /* @__PURE__ */ React.createElement("button", { id: "builder-navigation-tab-changes", type: "button", role: "tab", "aria-selected": navigationPaneTab === "changes", "aria-controls": "builder-navigation-panel-changes", tabIndex: navigationPaneTab === "changes" ? 0 : -1, onClick: () => setNavigationPaneTab("changes"), onKeyDown: (event) => handleNavigationTabKeyDown(event, "changes"), className: `rounded px-0.5 py-1.5 text-xs font-bold ${navigationPaneTab === "changes" ? "bg-white text-violet-800 shadow-sm ring-1 ring-violet-300" : "text-slate-600 hover:bg-white"}` }, builderText("export_preview.ui.changes_3", "Changes"))), navigationPaneTab === "headings" ? /* @__PURE__ */ React.createElement("nav", { id: "builder-navigation-panel-headings", role: "tabpanel", "aria-labelledby": "builder-navigation-tab-headings", "aria-label": t("export_preview.accessibility.document_heading_navigation") || "Document heading navigation", className: "min-h-0 flex-1 overflow-y-auto p-2" }, headingOutline.length ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("p", { className: "mb-2 rounded bg-indigo-50 px-2 py-1.5 text-xs leading-snug text-indigo-800" }, builderText("export_preview.ui.drag_headings_or_use_the_arrow", "Drag headings, or use the arrow buttons, to move a heading and all content beneath it. Nested headings stay with their section.")), headingOutline.map((heading) => /* @__PURE__ */ React.createElement(
+    }, className: "text-xs text-slate-300 hover:text-white underline ms-auto" }, builderText("export_preview.ui.clear", "Clear"))))))), !isFocusMode && !leftOutDismissed && leftOutResources.total > 0 && /* @__PURE__ */ React.createElement("div", { "data-builder-left-out": true, role: "status", className: "flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 border-b border-amber-300 bg-amber-50 px-3 py-1.5 text-xs text-amber-950" }, /* @__PURE__ */ React.createElement("strong", null, builderText("export_preview.ui.left_out_heading", "Left out of this document")), leftOutResources.optional.length > 0 && /* @__PURE__ */ React.createElement("span", { className: "inline-flex flex-wrap items-center gap-1.5" }, leftOutResources.optional.map((entry) => entry.label).join(", "), /* @__PURE__ */ React.createElement("button", { type: "button", "data-builder-left-out-include": true, onClick: () => setExportConfigAndRefresh((p) => ({ ...p, ...Object.fromEntries(leftOutResources.optional.map((entry) => [entry.key, true])) })), className: "min-h-7 rounded border border-amber-700 bg-white px-2 font-bold text-amber-950 hover:bg-amber-100" }, builderText("export_preview.ui.left_out_include", "Include"))), leftOutResources.teacherOnly.length > 0 && /* @__PURE__ */ React.createElement("span", { className: "inline-flex flex-wrap items-center gap-1.5" }, leftOutResources.teacherOnly.map((entry) => entry.label).join(", "), " ", builderText("export_preview.ui.left_out_teacher_only", "(teacher copy only)"), exportConfig?.assessmentMode !== true && /* @__PURE__ */ React.createElement("button", { type: "button", "data-builder-left-out-teacher": true, onClick: () => setExportConfigAndRefresh((p) => ({ ...p, includeTeacherKey: true })), className: "min-h-7 rounded border border-amber-700 bg-white px-2 font-bold text-amber-950 hover:bg-amber-100" }, builderText("export_preview.ui.left_out_add_teacher_copy", "Add teacher copy"))), leftOutResources.interactive.length > 0 && /* @__PURE__ */ React.createElement("span", { className: "inline-flex flex-wrap items-center gap-1.5" }, leftOutResources.interactive.slice(0, 4).join(", "), leftOutResources.interactive.length > 4 ? " +" + (leftOutResources.interactive.length - 4) : "", " ", builderText("export_preview.ui.left_out_interactive", "(interactive: exports from its own tool)"), /* @__PURE__ */ React.createElement("button", { type: "button", "data-builder-left-out-details": true, onClick: () => setMobileSettingsOpen(true), className: "min-h-7 rounded border border-amber-700 bg-white px-2 font-bold text-amber-950 hover:bg-amber-100" }, builderText("export_preview.ui.left_out_details", "Details"))), /* @__PURE__ */ React.createElement("button", { type: "button", "data-builder-left-out-dismiss": true, onClick: () => setLeftOutDismissed(true), "aria-label": builderText("export_preview.ui.left_out_dismiss", "Hide this notice"), className: "ms-auto min-h-7 min-w-7 rounded px-1.5 text-base font-bold leading-none text-amber-950 hover:bg-amber-100" }, "\xD7")), /* @__PURE__ */ React.createElement("div", { className: "builder-preview-stage flex flex-1 min-h-0 overflow-hidden bg-slate-100" }, showNavigationPane && /* @__PURE__ */ React.createElement("aside", { id: "document-builder-navigation", role: "complementary", "aria-label": t("export_preview.accessibility.document_navigation") || "Document navigation", className: "relative flex max-w-[55vw] shrink-0 flex-col border-e border-slate-300 bg-white", style: { width: navigationPaneWidth } }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between border-b border-slate-200 px-3 py-2" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-black uppercase tracking-wider text-slate-700" }, builderText("export_preview.ui.navigation", "Navigation")), /* @__PURE__ */ React.createElement("div", { className: "text-xs text-slate-500" }, navigationPaneTab === "headings" ? headingOutline.length + " heading" + (headingOutline.length === 1 ? "" : "s") : navigationPaneTab === "sections" ? pageMetrics.documentSections.length + " section" + (pageMetrics.documentSections.length === 1 ? "" : "s") : navigationPaneTab === "references" ? (documentReferences.sources?.length || 0) + " source" + (documentReferences.sources?.length === 1 ? "" : "s") + " \xB7 " + (documentReferences.citations?.length || 0) + " citation" + (documentReferences.citations?.length === 1 ? "" : "s") + (documentReferences.brokenCount ? " \xB7 " + documentReferences.brokenCount + " broken" : "") : navigationPaneTab === "comments" ? unresolvedReviewCommentCount + (" " + builderText("export_preview.ui.open_2", "open /") + " ") + reviewComments.length + " total" : navigationPaneTab === "changes" ? pendingTrackedChangeCount + (" " + builderText("export_preview.ui.pending_change_2", "pending change")) + (pendingTrackedChangeCount === 1 ? "" : "s") : previewPagesLabel + " " + pageMetrics.count + (pageMetrics.capped ? "+" : ""))), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setShowNavigationPane(false), "aria-label": t("export_preview.accessibility.close_document_navigation") || "Close document navigation", className: "min-w-6 min-h-6 rounded px-1.5 py-0.5 text-lg leading-none text-slate-600 hover:bg-slate-100 hover:text-slate-800" }, "\xD7")), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-3 gap-1 border-b border-slate-200 bg-slate-50 p-1", role: "tablist", "aria-label": t("export_preview.accessibility.navigation_view") || "Navigation view" }, /* @__PURE__ */ React.createElement("button", { id: "builder-navigation-tab-headings", type: "button", role: "tab", "aria-selected": navigationPaneTab === "headings", "aria-controls": "builder-navigation-panel-headings", tabIndex: navigationPaneTab === "headings" ? 0 : -1, onClick: () => setNavigationPaneTab("headings"), onKeyDown: (event) => handleNavigationTabKeyDown(event, "headings"), className: `rounded px-0.5 py-1.5 text-xs font-bold ${navigationPaneTab === "headings" ? "bg-white text-indigo-800 shadow-sm ring-1 ring-slate-300" : "text-slate-600 hover:bg-white"}` }, builderText("export_preview.ui.headings_2", "Headings")), /* @__PURE__ */ React.createElement("button", { id: "builder-navigation-tab-pages", type: "button", role: "tab", "aria-selected": navigationPaneTab === "pages", "aria-controls": "builder-navigation-panel-pages", tabIndex: navigationPaneTab === "pages" ? 0 : -1, onClick: () => setNavigationPaneTab("pages"), onKeyDown: (event) => handleNavigationTabKeyDown(event, "pages"), className: `rounded px-0.5 py-1.5 text-xs font-bold ${navigationPaneTab === "pages" ? "bg-white text-indigo-800 shadow-sm ring-1 ring-slate-300" : "text-slate-600 hover:bg-white"}` }, builderText("export_preview.ui.pages", "Pages")), /* @__PURE__ */ React.createElement("button", { id: "builder-navigation-tab-sections", type: "button", role: "tab", "aria-selected": navigationPaneTab === "sections", "aria-controls": "builder-navigation-panel-sections", tabIndex: navigationPaneTab === "sections" ? 0 : -1, onClick: () => setNavigationPaneTab("sections"), onKeyDown: (event) => handleNavigationTabKeyDown(event, "sections"), className: `rounded px-0.5 py-1.5 text-xs font-bold ${navigationPaneTab === "sections" ? "bg-white text-indigo-800 shadow-sm ring-1 ring-slate-300" : "text-slate-600 hover:bg-white"}` }, builderText("export_preview.ui.sections", "Sections")), /* @__PURE__ */ React.createElement("button", { id: "builder-navigation-tab-references", type: "button", role: "tab", "aria-selected": navigationPaneTab === "references", "aria-controls": "builder-navigation-panel-references", tabIndex: navigationPaneTab === "references" ? 0 : -1, onClick: () => setNavigationPaneTab("references"), onKeyDown: (event) => handleNavigationTabKeyDown(event, "references"), className: "rounded px-0.5 py-1.5 text-xs font-bold " + (navigationPaneTab === "references" ? "bg-white text-cyan-900 shadow-sm ring-1 ring-cyan-300" : "text-slate-600 hover:bg-white") }, builderText("export_preview.ui.references", "References")), /* @__PURE__ */ React.createElement("button", { id: "builder-navigation-tab-comments", type: "button", role: "tab", "aria-selected": navigationPaneTab === "comments", "aria-controls": "builder-navigation-panel-comments", tabIndex: navigationPaneTab === "comments" ? 0 : -1, onClick: () => setNavigationPaneTab("comments"), onKeyDown: (event) => handleNavigationTabKeyDown(event, "comments"), className: `rounded px-0.5 py-1.5 text-xs font-bold ${navigationPaneTab === "comments" ? "bg-white text-amber-800 shadow-sm ring-1 ring-amber-300" : "text-slate-600 hover:bg-white"}` }, builderText("export_preview.ui.comments_2", "Comments")), /* @__PURE__ */ React.createElement("button", { id: "builder-navigation-tab-changes", type: "button", role: "tab", "aria-selected": navigationPaneTab === "changes", "aria-controls": "builder-navigation-panel-changes", tabIndex: navigationPaneTab === "changes" ? 0 : -1, onClick: () => setNavigationPaneTab("changes"), onKeyDown: (event) => handleNavigationTabKeyDown(event, "changes"), className: `rounded px-0.5 py-1.5 text-xs font-bold ${navigationPaneTab === "changes" ? "bg-white text-violet-800 shadow-sm ring-1 ring-violet-300" : "text-slate-600 hover:bg-white"}` }, builderText("export_preview.ui.changes_3", "Changes"))), navigationPaneTab === "headings" ? /* @__PURE__ */ React.createElement("nav", { id: "builder-navigation-panel-headings", role: "tabpanel", "aria-labelledby": "builder-navigation-tab-headings", "aria-label": t("export_preview.accessibility.document_heading_navigation") || "Document heading navigation", className: "min-h-0 flex-1 overflow-y-auto p-2" }, headingOutline.length ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("p", { className: "mb-2 rounded bg-indigo-50 px-2 py-1.5 text-xs leading-snug text-indigo-800" }, builderText("export_preview.ui.drag_headings_or_use_the_arrow", "Drag headings, or use the arrow buttons, to move a heading and all content beneath it. Nested headings stay with their section.")), headingOutline.map((heading) => /* @__PURE__ */ React.createElement(
       "div",
       {
         key: heading.index + "-" + heading.text,
@@ -16002,7 +16118,7 @@ ${_builderEditorZoomCss(zoom)}`;
             if (!doc || doc.__alloPasteGuard) return;
             doc.__alloPasteGuard = true;
             doc.addEventListener("pointerdown", () => {
-              exportDialogRef.current?.querySelectorAll("#builder-export-menu[open], .builder-status-details[open], #builder-quick-access-customize[open]").forEach((menu) => closeBuilderMenu(menu, false));
+              exportDialogRef.current?.querySelectorAll("#builder-export-menu[open], .builder-status-details[open], #builder-quick-access-customize[open], #builder-ribbon-overflow[open]").forEach((menu) => closeBuilderMenu(menu, false));
               setRibbonCollapsed(true);
             });
             syncPageSetupFromDocument();
@@ -16240,13 +16356,13 @@ ${_builderEditorZoomCss(zoom)}`;
       /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, compactStatusOpen ? "\u25BE" : "\u25B4"),
       /* @__PURE__ */ React.createElement("span", { className: "sr-only" }, " ", t("export_preview.accessibility.document_status_bar") || "Document status bar")
     ), /* @__PURE__ */ React.createElement("div", { id: "builder-status-info", className: "contents" }, /* @__PURE__ */ React.createElement("button", { type: "button", "data-tracking-active": trackChangesEnabled || pendingTrackedChangeCount > 0, onClick: () => openTrackedChanges(activeTrackedChangeId), "aria-controls": showNavigationPane ? "document-builder-navigation" : void 0, className: `rounded px-1.5 py-1 font-semibold ${trackChangesEnabled ? "bg-violet-100 text-violet-800 hover:bg-violet-200" : pendingTrackedChangeCount ? "bg-amber-100 text-amber-800 hover:bg-amber-200" : "text-slate-600 hover:bg-slate-200"}`, title: t("export_preview.accessibility.open_tracked_changes_review") || "Open tracked changes review" }, builderText("export_preview.ui.track", "Track:"), " ", trackChangesEnabled ? builderText("export_preview.ui.on", "On") : builderText("export_preview.ui.off", "Off"), " \xB7 ", pendingTrackedChangeCount, " ", builderText("export_preview.ui.change", "change"), pendingTrackedChangeCount === 1 ? "" : "s"), /* @__PURE__ */ React.createElement("div", { className: "relative" }, /* @__PURE__ */ React.createElement("button", { ref: wordCountButtonRef, type: "button", onClick: (event) => showWordCountDetails ? closeWordCountDetails(true) : openWordCountDetails(event), "aria-expanded": showWordCountDetails, "aria-controls": "builder-word-count-panel", "aria-keyshortcuts": "Control+Shift+G", className: "rounded px-1.5 py-1 font-semibold text-slate-700 hover:bg-indigo-100 hover:text-indigo-800", title: t("export_preview.accessibility.open_detailed_word_count_ctrl_shift_g") || "Open detailed Word Count (Ctrl+Shift+G)" }, selectionStatistics.active ? builderText("export_preview.ui.words_of", "Words: {v1} of {v2}", { v1: selectionStatistics.words.toLocaleString(), v2: wordCount.toLocaleString() }) : builderText("export_preview.ui.words_2", "Words: {v1}", { v1: wordCount.toLocaleString() })), showWordCountDetails && /* @__PURE__ */ React.createElement("section", { ref: wordCountPanelRef, id: "builder-word-count-panel", tabIndex: -1, role: "dialog", "aria-modal": "false", "aria-labelledby": "builder-word-count-title", "aria-describedby": "builder-word-count-description", className: "absolute bottom-full start-0 z-[90] mb-2 w-80 max-w-[calc(100vw-2rem)] rounded-xl border border-slate-300 bg-white p-3 text-slate-700 shadow-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-start justify-between gap-3" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h4", { id: "builder-word-count-title", className: "text-sm font-black text-slate-900" }, builderText("export_preview.ui.word_count", "Word Count")), /* @__PURE__ */ React.createElement("p", { id: "builder-word-count-description", className: "text-xs text-slate-500" }, builderText("export_preview.ui.live_statistics_for_this_document", "Live statistics for this document"), selectionStatistics.active ? " " + builderText("export_preview.ui.and_the_selected_text", "and the selected text") : "", ".")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => closeWordCountDetails(true), className: "min-h-8 rounded px-2 text-xs font-bold text-slate-500 hover:bg-slate-100 hover:text-slate-800", "aria-label": t("export_preview.accessibility.close_word_count_details") || "Close Word Count details" }, builderText("export_preview.ui.close", "Close"))), /* @__PURE__ */ React.createElement("div", { className: "mt-2 overflow-hidden rounded-lg border border-slate-200" }, /* @__PURE__ */ React.createElement("table", { className: "w-full border-collapse text-xs" }, /* @__PURE__ */ React.createElement("caption", { className: "sr-only" }, builderText("export_preview.ui.document_and_selection_statistics", "Document and selection statistics")), /* @__PURE__ */ React.createElement("thead", { className: "bg-slate-100 text-xs font-black uppercase tracking-wider text-slate-600" }, /* @__PURE__ */ React.createElement("tr", null, /* @__PURE__ */ React.createElement("th", { scope: "col", className: "px-2 py-1 text-start" }, builderText("export_preview.ui.statistic", "Statistic")), /* @__PURE__ */ React.createElement("th", { scope: "col", className: "px-2 py-1 text-end" }, builderText("export_preview.ui.document", "Document")), selectionStatistics.active && /* @__PURE__ */ React.createElement("th", { scope: "col", className: "px-2 py-1 text-end" }, builderText("export_preview.ui.selection", "Selection")))), /* @__PURE__ */ React.createElement("tbody", null, [
-      ["Pages", pageMetrics.count, null],
+      [previewPagesLabel, pageMetrics.count, null],
       ["Words", documentStatistics.words, selectionStatistics.words],
       ["Characters (no spaces)", documentStatistics.charactersWithoutSpaces, selectionStatistics.charactersWithoutSpaces],
       ["Characters (with spaces)", documentStatistics.charactersWithSpaces, selectionStatistics.charactersWithSpaces],
       ["Paragraphs", documentStatistics.paragraphs, selectionStatistics.paragraphs],
       ["Sentences", documentStatistics.sentences, selectionStatistics.sentences]
-    ].map(([label, documentValue, selectionValue]) => /* @__PURE__ */ React.createElement("tr", { key: label, className: "border-t border-slate-100" }, /* @__PURE__ */ React.createElement("th", { scope: "row", className: "px-2 py-1 text-start font-semibold text-slate-600" }, label), /* @__PURE__ */ React.createElement("td", { className: "px-2 py-1 text-end tabular-nums" }, Number(documentValue || 0).toLocaleString()), selectionStatistics.active && /* @__PURE__ */ React.createElement("td", { className: "px-2 py-1 text-end tabular-nums" }, selectionValue == null ? /* @__PURE__ */ React.createElement("span", { role: "img", "aria-label": t("export_preview.accessibility.not_applicable") || "Not applicable" }, "\u2014") : Number(selectionValue || 0).toLocaleString())))))), /* @__PURE__ */ React.createElement("dl", { className: "mt-2 grid grid-cols-2 gap-2 text-xs" }, /* @__PURE__ */ React.createElement("div", { className: "rounded-lg bg-indigo-50 px-2 py-1.5" }, /* @__PURE__ */ React.createElement("dt", { className: "font-bold text-indigo-800" }, builderText("export_preview.ui.reading_time", "Reading time")), /* @__PURE__ */ React.createElement("dd", null, documentStatistics.readingMinutes || 0, " ", builderText("export_preview.ui.min_at_225_wpm", "min at 225 wpm"))), /* @__PURE__ */ React.createElement("div", { className: "rounded-lg bg-violet-50 px-2 py-1.5" }, /* @__PURE__ */ React.createElement("dt", { className: "font-bold text-violet-800" }, builderText("export_preview.ui.speaking_time", "Speaking time")), /* @__PURE__ */ React.createElement("dd", null, documentStatistics.speakingMinutes || 0, " ", builderText("export_preview.ui.min_at_130_wpm", "min at 130 wpm"))), /* @__PURE__ */ React.createElement("div", { className: "col-span-2 rounded-lg bg-emerald-50 px-2 py-1.5", "data-builder-readability-metric": true }, /* @__PURE__ */ React.createElement("dt", { className: "font-bold text-emerald-800" }, builderText("export_preview.ui.readability_flesch_kincaid", "Readability (Flesch\u2013Kincaid)")), /* @__PURE__ */ React.createElement("dd", null, documentStatistics.words > 0 && documentStatistics.fkGrade != null ? builderText("export_preview.ui.grade_ease_100", "Grade {v1} \xB7 Ease {v2}/100", { v1: documentStatistics.fkGrade, v2: documentStatistics.readingEase }) : "\u2014"))), /* @__PURE__ */ React.createElement("div", { className: "mt-2 rounded-lg border border-slate-200 bg-slate-50 p-2" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "builder-word-count-goal", className: "text-xs font-bold text-slate-600" }, builderText("export_preview.ui.word_goal", "Word goal")), /* @__PURE__ */ React.createElement("input", { id: "builder-word-count-goal", type: "number", min: "0", step: "50", value: wordGoal || "", onChange: (event) => setWordGoal(Math.max(0, parseInt(event.target.value, 10) || 0)), placeholder: builderText("export_preview.ui.none", "None"), className: "h-7 w-24 rounded border border-slate-400 bg-white px-1.5 text-xs" }), /* @__PURE__ */ React.createElement("span", { className: "ms-auto text-xs font-semibold text-slate-600" }, wordGoalProgress.goal > 0 ? `${wordGoalProgress.percent}%` : builderText("export_preview.ui.no_goal", "No goal"))), /* @__PURE__ */ React.createElement("div", { className: "mt-1.5 h-1.5 overflow-hidden rounded-full bg-slate-200", role: "progressbar", "aria-label": t("export_preview.accessibility.word_count_goal_progress") || "Word-count goal progress", "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": wordGoalProgress.percent, "aria-valuetext": wordGoalProgress.goal > 0 ? builderText("export_preview.ui.of_words", "{v1} of {v2} words", { v1: wordGoalProgress.count, v2: wordGoalProgress.goal }) : builderText("export_preview.ui.no_word_count_goal_set", "No word-count goal set") }, /* @__PURE__ */ React.createElement("div", { className: "h-full rounded-full bg-indigo-600 transition-all motion-reduce:transition-none", style: { width: `${wordGoalProgress.percent}%` } }))), /* @__PURE__ */ React.createElement("p", { className: "mt-2 text-xs leading-snug text-slate-500" }, builderText("export_preview.ui.counts_exclude_headers_footers_page_controls", "Counts exclude headers, footers, page controls, and other editor-only interface text.")))), /* @__PURE__ */ React.createElement("span", { className: "builder-page-summary" }, pageSummary), /* @__PURE__ */ React.createElement("details", { className: "builder-status-details relative", onKeyDownCapture: handleBuilderMenuEscape }, /* @__PURE__ */ React.createElement("summary", { className: "cursor-pointer rounded px-2 py-1 font-semibold hover:bg-slate-200" }, /* @__PURE__ */ React.createElement("span", { className: "builder-wide-label" }, builderText("export_preview.ui.details_shortcuts", "Details & shortcuts")), /* @__PURE__ */ React.createElement("span", { className: "builder-details-short", "aria-hidden": "true" }, builderText("export_preview.ui.left_out_details", "Details"))), /* @__PURE__ */ React.createElement("div", { className: "builder-status-popover absolute bottom-full start-0 mb-2 rounded-lg border border-slate-300 bg-white p-3 shadow-xl space-y-2" }, /* @__PURE__ */ React.createElement("p", { "data-builder-document-context": true }, documentSourceLabel, !isRemediationDocument && " \xB7 " + includedResourceCount + " of " + resourceItems.length + " resources"), /* @__PURE__ */ React.createElement("p", null, headingOutline.length, " ", builderText("export_preview.ui.headings_section", "headings \xB7 Section"), " ", pageMetrics.activeSection + 1, " ", builderText("export_preview.ui.of", "of"), " ", pageMetrics.documentSections.length, ": ", activeDocumentSection.name), /* @__PURE__ */ React.createElement("p", null, builderText("export_preview.edit_text_mode_title", "Focus the preview and edit text directly")), /* @__PURE__ */ React.createElement("p", null, builderText("export_preview.ui.ctrl_enter_page_break_ctrl_alt", "Ctrl+Enter page break \xB7 Ctrl+Alt+F footnote \xB7 F9 update fields \xB7 Ctrl+Shift+Enter focus mode \xB7 Ctrl+Shift+G word count \xB7 Ctrl+Z undo")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: resetBuilderViewPreferences, className: "min-h-8 rounded border border-indigo-200 bg-indigo-50 px-2.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 transition-colors", "aria-label": t("export_preview.accessibility.reset_builder_view_preferences") || "Reset Builder view preferences" }, builderText("export_preview.ui.reset_view", "Reset view")))))), /* @__PURE__ */ React.createElement("div", { className: "builder-status-zoom flex flex-wrap items-center gap-2" }, /* @__PURE__ */ React.createElement("select", { "aria-label": t("export_preview.accessibility.preview_zoom_mode") || "Preview zoom mode", value: editorZoomMode, onChange: (event) => {
+    ].map(([label, documentValue, selectionValue]) => /* @__PURE__ */ React.createElement("tr", { key: label, className: "border-t border-slate-100" }, /* @__PURE__ */ React.createElement("th", { scope: "row", className: "px-2 py-1 text-start font-semibold text-slate-600" }, label), /* @__PURE__ */ React.createElement("td", { className: "px-2 py-1 text-end tabular-nums" }, Number(documentValue || 0).toLocaleString(), label === previewPagesLabel && pageMetrics.capped ? "+" : ""), selectionStatistics.active && /* @__PURE__ */ React.createElement("td", { className: "px-2 py-1 text-end tabular-nums" }, selectionValue == null ? /* @__PURE__ */ React.createElement("span", { role: "img", "aria-label": t("export_preview.accessibility.not_applicable") || "Not applicable" }, "\u2014") : Number(selectionValue || 0).toLocaleString())))))), /* @__PURE__ */ React.createElement("dl", { className: "mt-2 grid grid-cols-2 gap-2 text-xs" }, /* @__PURE__ */ React.createElement("div", { className: "rounded-lg bg-indigo-50 px-2 py-1.5" }, /* @__PURE__ */ React.createElement("dt", { className: "font-bold text-indigo-800" }, builderText("export_preview.ui.reading_time", "Reading time")), /* @__PURE__ */ React.createElement("dd", null, documentStatistics.readingMinutes || 0, " ", builderText("export_preview.ui.min_at_225_wpm", "min at 225 wpm"))), /* @__PURE__ */ React.createElement("div", { className: "rounded-lg bg-violet-50 px-2 py-1.5" }, /* @__PURE__ */ React.createElement("dt", { className: "font-bold text-violet-800" }, builderText("export_preview.ui.speaking_time", "Speaking time")), /* @__PURE__ */ React.createElement("dd", null, documentStatistics.speakingMinutes || 0, " ", builderText("export_preview.ui.min_at_130_wpm", "min at 130 wpm"))), /* @__PURE__ */ React.createElement("div", { className: "col-span-2 rounded-lg bg-emerald-50 px-2 py-1.5", "data-builder-readability-metric": true }, /* @__PURE__ */ React.createElement("dt", { className: "font-bold text-emerald-800" }, builderText("export_preview.ui.readability_flesch_kincaid", "Readability (Flesch\u2013Kincaid)")), /* @__PURE__ */ React.createElement("dd", null, documentStatistics.words > 0 && documentStatistics.fkGrade != null ? builderText("export_preview.ui.grade_ease_100", "Grade {v1} \xB7 Ease {v2}/100", { v1: documentStatistics.fkGrade, v2: documentStatistics.readingEase }) : "\u2014"))), /* @__PURE__ */ React.createElement("div", { className: "mt-2 rounded-lg border border-slate-200 bg-slate-50 p-2" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "builder-word-count-goal", className: "text-xs font-bold text-slate-600" }, builderText("export_preview.ui.word_goal", "Word goal")), /* @__PURE__ */ React.createElement("input", { id: "builder-word-count-goal", type: "number", min: "0", step: "50", value: wordGoal || "", onChange: (event) => setWordGoal(Math.max(0, parseInt(event.target.value, 10) || 0)), placeholder: builderText("export_preview.ui.none", "None"), className: "h-7 w-24 rounded border border-slate-400 bg-white px-1.5 text-xs" }), /* @__PURE__ */ React.createElement("span", { className: "ms-auto text-xs font-semibold text-slate-600" }, wordGoalProgress.goal > 0 ? `${wordGoalProgress.percent}%` : builderText("export_preview.ui.no_goal", "No goal"))), /* @__PURE__ */ React.createElement("div", { className: "mt-1.5 h-1.5 overflow-hidden rounded-full bg-slate-200", role: "progressbar", "aria-label": t("export_preview.accessibility.word_count_goal_progress") || "Word-count goal progress", "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": wordGoalProgress.percent, "aria-valuetext": wordGoalProgress.goal > 0 ? builderText("export_preview.ui.of_words", "{v1} of {v2} words", { v1: wordGoalProgress.count, v2: wordGoalProgress.goal }) : builderText("export_preview.ui.no_word_count_goal_set", "No word-count goal set") }, /* @__PURE__ */ React.createElement("div", { className: "h-full rounded-full bg-indigo-600 transition-all motion-reduce:transition-none", style: { width: `${wordGoalProgress.percent}%` } }))), /* @__PURE__ */ React.createElement("p", { className: "mt-2 text-xs leading-snug text-slate-500" }, builderText("export_preview.ui.counts_exclude_headers_footers_page_controls", "Counts exclude headers, footers, page controls, and other editor-only interface text.")))), /* @__PURE__ */ React.createElement("span", { className: "builder-page-summary" }, pageSummary), /* @__PURE__ */ React.createElement("details", { className: "builder-status-details relative", onKeyDownCapture: handleBuilderMenuEscape }, /* @__PURE__ */ React.createElement("summary", { className: "cursor-pointer rounded px-2 py-1 font-semibold hover:bg-slate-200" }, /* @__PURE__ */ React.createElement("span", { className: "builder-wide-label" }, builderText("export_preview.ui.details_shortcuts", "Details & shortcuts")), /* @__PURE__ */ React.createElement("span", { className: "builder-details-short", "aria-hidden": "true" }, builderText("export_preview.ui.left_out_details", "Details"))), /* @__PURE__ */ React.createElement("div", { className: "builder-status-popover absolute bottom-full start-0 mb-2 rounded-lg border border-slate-300 bg-white p-3 shadow-xl space-y-2" }, /* @__PURE__ */ React.createElement("p", { "data-builder-document-context": true }, documentSourceLabel, !isRemediationDocument && " \xB7 " + includedResourceCount + " of " + resourceItems.length + " resources"), /* @__PURE__ */ React.createElement("p", null, headingOutline.length, " ", builderText("export_preview.ui.headings_section", "headings \xB7 Section"), " ", pageMetrics.activeSection + 1, " ", builderText("export_preview.ui.of", "of"), " ", pageMetrics.documentSections.length, ": ", activeDocumentSection.name), /* @__PURE__ */ React.createElement("p", null, builderText("export_preview.edit_text_mode_title", "Focus the preview and edit text directly")), /* @__PURE__ */ React.createElement("p", null, builderText("export_preview.ui.ctrl_enter_page_break_ctrl_alt", "Ctrl+Enter page break \xB7 Ctrl+Alt+F footnote \xB7 F9 update fields \xB7 Ctrl+Shift+Enter focus mode \xB7 Ctrl+Shift+G word count \xB7 Ctrl+Z undo")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: resetBuilderViewPreferences, className: "min-h-8 rounded border border-indigo-200 bg-indigo-50 px-2.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 transition-colors", "aria-label": t("export_preview.accessibility.reset_builder_view_preferences") || "Reset Builder view preferences" }, builderText("export_preview.ui.reset_view", "Reset view")))))), /* @__PURE__ */ React.createElement("div", { className: "builder-status-zoom flex flex-wrap items-center gap-2" }, /* @__PURE__ */ React.createElement("select", { "aria-label": t("export_preview.accessibility.preview_zoom_mode") || "Preview zoom mode", value: editorZoomMode, onChange: (event) => {
       if (event.target.value === "custom") {
         setCompactStatusOpen(true);
         setCustomEditorZoom(editorZoom);
@@ -16646,7 +16762,7 @@ ${_builderEditorZoomCss(_editorZoom)}`;
             e.preventDefault();
             const _parentDoc = window.parent && window.parent.document;
             const _toolTray = _parentDoc?.getElementById("builder-tool-tray");
-            if (_parentDoc?.querySelector("#builder-tool-search-panel,#builder-export-menu[open]") || _toolTray && !_toolTray.hidden && _toolTray.getClientRects().length) {
+            if (_parentDoc?.querySelector("#builder-tool-search-panel,#builder-export-menu[open],#builder-ribbon-overflow[open]") || _toolTray && !_toolTray.hidden && _toolTray.getClientRects().length) {
               _parentDoc.dispatchEvent(new window.parent.CustomEvent("alloflow-builder-dismiss-tools"));
               return;
             }

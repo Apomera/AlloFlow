@@ -420,11 +420,21 @@ function findReadingMatches(catalog, params = {}, opts = {}) {
   return out.slice(0, limit);
 }
 
+// Requesting a panel does not confirm a mount. The host gate owns load status and recovery.
+function openingView(ctx, label) {
+  return tx(ctx, 'socratic.opening_view', 'Opening {label}.', { label });
+}
+
+function isPanelRequest(id) {
+  return /^open_/.test(id) || ['find_reading', 'use_gemini_canvas', 'read_this_page', 'read_page_aloud',
+    'edit_assignment_directions', 'read_assignment_directions', 'jump_to_lesson_plan'].includes(id);
+}
+
 function readingRecommendationText(matches, params, t) {
   const req = normalizeReadingRequest(params);
   const topicText = req.topic ? (' about ' + req.topic) : '';
   if (!matches || !matches.length) {
-    return t('cmd.find_reading_none', 'I opened the Reading Library, but I could not find a strong match yet') + topicText + '.';
+    return t('cmd.reading_no_match', 'I could not find a strong match yet') + topicText + '.';
   }
   const top = matches[0].book;
   const bits = [String(top.title || 'this book')];
@@ -432,7 +442,7 @@ function readingRecommendationText(matches, params, t) {
   if (top.source && top.source.name) bits.push(top.source.name);
   else if (top.sourceId) bits.push(top.sourceId);
   if (top.level) bits.push('level ' + top.level);
-  let msg = (t('cmd.find_reading_done', 'I found a good match and opened it') + ': "' + bits[0] + '".');
+  let msg = t('cmd.reading_match', 'I found a good match') + ': "' + bits[0] + '".';
   const detail = bits.slice(1).join(', ');
   if (detail) msg += ' ' + detail + '.';
   const why = readingMatchWhyText(matches[0], req);
@@ -446,9 +456,11 @@ function runFindReadingCommand(c, params, t) {
   if (c && typeof c.findReadingBooks === 'function') return c.findReadingBooks(params || {});
   const catalog = (c && (c.readingLibraryIndex || c.readingBooks || c.catalog)) || [];
   const matches = findReadingMatches(catalog, params || {}, { limit: 4 });
+  const recommendation = readingRecommendationText(matches, params || {}, t);
   if (matches.length && c && typeof c.openReadingBook === 'function') c.openReadingBook(matches[0].book.slug);
   else if (c && typeof c.openReadingLibrary === 'function') c.openReadingLibrary();
-  return readingRecommendationText(matches, params || {}, t);
+  else return recommendation;
+  return openingView(c, t('learning_hub.reading_library_title', 'Reading Library')) + ' ' + recommendation;
 }
 
 // Command contracts are shared by AlloBot plans and Demo Autopilot. They make
@@ -818,24 +830,26 @@ function resolveStemTool(query) {
 
 function runOpenStemToolCommand(c, params, t) {
   const query = String((params && (params.tool || params.query || params.raw)) || '').trim();
-  const openLab = () => { try { c.openStemLab(); } catch (_) {} };
+  const unavailable = () => ({ ok: false, narration: t('cmd.failed', 'That command is not available here.') });
+  const openLab = (hint) => {
+    if (typeof c.openStemLab !== 'function' || c.openStemLab() === false) {
+      return unavailable();
+    }
+    return openingView(c, t('learning_hub.stem_title', 'STEAM Lab')) + ' ' + hint;
+  };
   if (typeof c.openStemTool !== 'function') {
-    openLab();
-    return t('cmd.open_stem_tool_unsupported', 'STEAM Lab opened. This build cannot jump straight to a named tool.');
+    return openLab(t('cmd.stem_named_unavailable', 'This build cannot jump straight to a named tool.'));
   }
   if (!query) {
-    openLab();
-    return t('cmd.open_stem_tool_none', 'STEAM Lab opened. Name a tool and I can go straight to it.');
+    return openLab(t('cmd.stem_name_prompt', 'Name a tool and I can go straight to it.'));
   }
   const res = resolveStemTool(query);
   if (res.noCatalog) {
-    openLab();
-    return t('cmd.open_stem_tool_no_index', 'STEAM Lab opened. The tool catalog was not available, so browse the list.');
+    return openLab(t('cmd.stem_catalog_unavailable', 'The tool catalog was not available, so browse the list.'));
   }
   const best = res.matches[0];
   if (!best) {
-    openLab();
-    return t('cmd.open_stem_tool_miss', 'No STEM tool matched ') + JSON.stringify(query) + t('cmd.open_stem_tool_miss_tail', '. STEAM Lab opened so you can browse.');
+    return openLab(t('cmd.open_stem_tool_miss', 'No STEM tool matched ') + JSON.stringify(query) + '.');
   }
   // On a near-tie, open nothing and ask. Silently opening the wrong tool is a
   // worse failure than one extra turn, especially for the agent, which cannot
@@ -844,8 +858,8 @@ function runOpenStemToolCommand(c, params, t) {
   if (!res.exact && runnerUp && runnerUp.score >= best.score) {
     return t('cmd.open_stem_tool_ambiguous', 'More than one tool matches that: ') + res.matches.slice(0, 4).map((m) => m.label).join(', ') + '.';
   }
-  c.openStemTool(best.id);
-  return t('cmd.open_stem_tool_done', 'Opened ') + best.label + '.';
+  if (c.openStemTool(best.id) === false) return unavailable();
+  return openingView(c, best.label);
 }
 
 function getCommandContract(commandOrId) {
@@ -1125,36 +1139,36 @@ function buildAlloCommands(ctx, opts = {}) { if (ctx && typeof ctx.t === 'functi
     { id: 'close_current_surface', icon: '✕', roles: 'all', when: (c) => typeof c.closeCurrentSurface === 'function', label: t('cmd.close_current_surface', 'Close the current surface'), aliases: ['close this', 'close this screen', 'close this dialog', 'dismiss this', 'exit this screen'], hint: t('cmd.close_current_surface_hint', 'Close the active dialog, panel, or tool'), run: (c) => { const value = c.closeCurrentSurface(); return typeof value === 'string' && value.trim() ? value : t('cmd.close_current_surface_done', 'Closed the current surface.'); } },
     { id: 'repeat_last_response', icon: '🔁', roles: 'all', when: (c) => typeof c.repeatLastResponse === 'function', label: t('cmd.repeat_last_response', 'Repeat the last response'), aliases: ['repeat that', 'say that again', 'repeat the last response', 'what did you say'], hint: t('cmd.repeat_last_response_hint', 'Hear the most recent app response again'), run: (c) => { const value = c.repeatLastResponse(); return typeof value === 'string' && value.trim() ? value : t('cmd.repeat_last_response_done', 'Repeated the last response.'); } },
 
-    { id: 'open_educator_hub', opensPanel: 'educatorHub', icon: '🏫', roles: 'teacher', label: t('cmd.open_educator_hub', 'Open Educator Tools'), aliases: ['educator tools', 'open the educator tools', 'educator hub', 'open the educator hub', 'teacher hub', 'hub', 'document pipeline', 'remediation pipeline', 'make a document accessible', 'fix a pdf'], hint: t('cmd.open_educator_hub_hint', 'Lesson tools + the Document Pipeline card'), run: (c) => { c.setShowEducatorHub(true); return t('cmd.open_educator_hub_done', 'Educator Tools opened. The Document Pipeline card is near the top.'); } },
-    { id: 'open_learning_hub', opensPanel: 'learningHub', icon: '🎓', roles: 'all', label: t('cmd.open_learning_hub', 'Open the Learning Hub'), aliases: ['learning hub', 'student hub', 'games'], hint: t('cmd.open_learning_hub_hint', 'Games, practice, and study tools'), run: (c) => { c.setShowLearningHub(true); return t('cmd.open_learning_hub_done', 'Learning Hub opened.'); } },
+    { id: 'open_educator_hub', opensPanel: 'educatorHub', icon: '🏫', roles: 'teacher', label: t('cmd.open_educator_hub', 'Open Educator Tools'), aliases: ['educator tools', 'open the educator tools', 'educator hub', 'open the educator hub', 'teacher hub', 'hub', 'document pipeline', 'remediation pipeline', 'make a document accessible', 'fix a pdf'], hint: t('cmd.open_educator_hub_hint', 'Lesson tools + the Document Pipeline card'), run: (c) => { c.setShowEducatorHub(true); return openingView(c, t('educator_hub.title', 'Educator Tools')); } },
+    { id: 'open_learning_hub', opensPanel: 'learningHub', icon: '🎓', roles: 'all', label: t('cmd.open_learning_hub', 'Open the Learning Hub'), aliases: ['learning hub', 'student hub', 'games'], hint: t('cmd.open_learning_hub_hint', 'Games, practice, and study tools'), run: (c) => { c.setShowLearningHub(true); return openingView(c, t('learning_hub.title', 'Learning Hub')); } },
     // Leadership Hub pass 2026-08-17: the nine admin tools had NO palette/voice
     // door — reachable only via Educator Hub -> card. roles 'teacher' matches
     // X7's card scoping (parent/independent resolve to their own audiences).
-    { id: 'open_leadership_hub', icon: '🏛️', roles: 'teacher', when: (c) => typeof c.openLeadershipHub === 'function', label: t('cmd.open_leadership_hub', 'Open the Leadership Hub'), aliases: ['leadership hub', 'admin tools', 'principal tools', 'walkthrough tools', 'mtss', 'disproportionality', 'sped timelines', 'meeting documentation', 'family announcements'], hint: t('cmd.open_leadership_hub_hint', 'Walkthroughs, MTSS triage, equity analytics, timelines, meeting docs, and family announcements'), run: (c) => { c.openLeadershipHub(); return t('cmd.open_leadership_hub_done', 'Leadership Hub opened. Nine tools for principals, coaches, and student-services leaders.'); } },
-    { id: 'open_source_input', icon: '📝', roles: ['teacher', 'independent', 'parent'], label: t('cmd.open_source_input', 'Open source input'), aliases: ['source input', 'source material', 'input panel', 'paste text', 'write text', 'add source', 'new source'], hint: t('cmd.open_source_input_hint', 'Paste, write, search, or generate source material'), run: (c) => { c.openSourceInput(); return t('cmd.open_source_input_done', 'Source input opened.'); } },
-    { id: 'open_source_url', icon: '🔎', roles: ['teacher', 'independent', 'parent'], label: t('cmd.open_source_url', 'Find a resource online'), aliases: ['find a resource online', 'resource online', 'paste a link', 'add a link', 'url input', 'import from url', 'web source', 'source link'], hint: t('cmd.open_source_url_hint', 'Paste a URL or search for a source'), run: (c) => { c.openSourceUrl(); return t('cmd.open_source_url_done', 'Resource finder opened.'); } },
-    { id: 'open_source_generator', icon: '✨', roles: ['teacher', 'independent', 'parent'], label: t('cmd.open_source_generator', 'Generate source from a topic'), aliases: ['generate source', 'generate from a topic', 'source generator', 'write source text', 'make source text', 'generate reading passage', 'ai writes it'], hint: t('cmd.open_source_generator_hint', 'Open the topic-to-source generator'), run: (c) => { c.openSourceGenerator(); return t('cmd.open_source_generator_done', 'Source generator opened.'); } },
+    { id: 'open_leadership_hub', icon: '🏛️', roles: 'teacher', when: (c) => typeof c.openLeadershipHub === 'function', label: t('cmd.open_leadership_hub', 'Open the Leadership Hub'), aliases: ['leadership hub', 'admin tools', 'principal tools', 'walkthrough tools', 'mtss', 'disproportionality', 'sped timelines', 'meeting documentation', 'family announcements'], hint: t('cmd.open_leadership_hub_hint', 'Walkthroughs, MTSS triage, equity analytics, timelines, meeting docs, and family announcements'), run: (c) => { c.openLeadershipHub(); return openingView(c, t('educator_hub.admin_hub_title', 'Leadership Hub')); } },
+    { id: 'open_source_input', icon: '📝', roles: ['teacher', 'independent', 'parent'], label: t('cmd.open_source_input', 'Open source input'), aliases: ['source input', 'source material', 'input panel', 'paste text', 'write text', 'add source', 'new source'], hint: t('cmd.open_source_input_hint', 'Paste, write, search, or generate source material'), run: (c) => { c.openSourceInput(); return openingView(c, t('cmd.ui.source_text', 'Source text')); } },
+    { id: 'open_source_url', icon: '🔎', roles: ['teacher', 'independent', 'parent'], label: t('cmd.open_source_url', 'Find a resource online'), aliases: ['find a resource online', 'resource online', 'paste a link', 'add a link', 'url input', 'import from url', 'web source', 'source link'], hint: t('cmd.open_source_url_hint', 'Paste a URL or search for a source'), run: (c) => { c.openSourceUrl(); return openingView(c, t('voice.screen.url_source', 'Online resource finder')); } },
+    { id: 'open_source_generator', icon: '✨', roles: ['teacher', 'independent', 'parent'], label: t('cmd.open_source_generator', 'Generate source from a topic'), aliases: ['generate source', 'generate from a topic', 'source generator', 'write source text', 'make source text', 'generate reading passage', 'ai writes it'], hint: t('cmd.open_source_generator_hint', 'Open the topic-to-source generator'), run: (c) => { c.openSourceGenerator(); return openingView(c, t('voice.screen.source_gen', 'Source generator')); } },
     // W3 2026-08-16 (C5). Math Fluency and Fluency Maze had ZERO palette entries and
     // exactly one door each: the 5th and 6th <option> of the Mode <select> inside the
     // collapsed Math accordion. A 6,000-line CBM probe instrument was reachable only by
     // someone who already knew where it was. Student audience is excluded on purpose:
     // the panel lives in the create sidebar, which a student view does not render, so
     // the command would report success and show nothing.
-    { id: 'open_math_fluency', icon: '⏱️', roles: ['teacher', 'independent', 'parent'], when: (c) => typeof c.openMathFluency === 'function', label: t('cmd.open_math_fluency', 'Open Math Fluency probes'), aliases: ['fluency probe', 'fluency probes', 'math fluency', 'timed math', 'math minute', 'cbm probe', 'curriculum based measurement', 'mad minute', 'timed math facts', 'math facts practice'], hint: t('cmd.open_math_fluency_hint', 'Timed math fact probes with a score history'), run: (c) => { c.openMathFluency(); return t('cmd.open_math_fluency_done', 'Math Fluency probes opened in the Math tool.'); } },
-    { id: 'open_fluency_maze', icon: '🎯', roles: ['teacher', 'independent', 'parent'], when: (c) => typeof c.openFluencyMaze === 'function', label: t('cmd.open_fluency_maze', 'Open the Fluency Maze'), aliases: ['fluency maze', 'math maze', 'maze', 'math maze game', 'fluency game'], hint: t('cmd.open_fluency_maze_hint', 'A maze students solve by answering math facts'), run: (c) => { c.openFluencyMaze(); return t('cmd.open_fluency_maze_done', 'Fluency Maze opened in the Math tool.'); } },
+    { id: 'open_math_fluency', icon: '⏱️', roles: ['teacher', 'independent', 'parent'], when: (c) => typeof c.openMathFluency === 'function', label: t('cmd.open_math_fluency', 'Open Math Fluency probes'), aliases: ['fluency probe', 'fluency probes', 'math fluency', 'timed math', 'math minute', 'cbm probe', 'curriculum based measurement', 'mad minute', 'timed math facts', 'math facts practice'], hint: t('cmd.open_math_fluency_hint', 'Timed math fact probes with a score history'), run: (c) => { c.openMathFluency(); return openingView(c, t('math_fluency.title', 'Math Fluency')); } },
+    { id: 'open_fluency_maze', icon: '🎯', roles: ['teacher', 'independent', 'parent'], when: (c) => typeof c.openFluencyMaze === 'function', label: t('cmd.open_fluency_maze', 'Open the Fluency Maze'), aliases: ['fluency maze', 'math maze', 'maze', 'math maze game', 'fluency game'], hint: t('cmd.open_fluency_maze_hint', 'A maze students solve by answering math facts'), run: (c) => { c.openFluencyMaze(); return openingView(c, t('math.modes.fluency_maze', 'Fluency Maze')); } },
     // 2026-11-07: Word Sounds had no command. Teachers can say their goals ("make phonics words for short a");
     // they land in Describe your goals and nothing is generated until the teacher asks and reviews.
-    { id: 'open_word_sounds', icon: '🔤', roles: ['teacher'], when: (c) => typeof c.openWordSounds === 'function', label: t('cmd.open_word_sounds', 'Open Word Sounds'), aliases: ['word sounds', 'phonics', 'phonics words', 'phonics lesson', 'phonemic awareness', 'sound practice', 'decodable words', 'word sounds lesson'], hint: t('cmd.open_word_sounds_hint', 'Phonics and sound practice. Tell me your goals and I will fill them in for you to review.'), run: (c, params) => { const goal = params && typeof params.goal === 'string' ? params.goal.trim().slice(0, 1500) : ''; c.openWordSounds(goal); return goal ? t('cmd.open_word_sounds_goal_done', 'Opened Word Sounds with your goals in Describe your goals. Press Suggest a lesson, then review it before using it.') : t('cmd.open_word_sounds_done', 'Opened Word Sounds.'); } },
+    { id: 'open_word_sounds', icon: '🔤', roles: ['teacher'], when: (c) => typeof c.openWordSounds === 'function', label: t('cmd.open_word_sounds', 'Open Word Sounds'), aliases: ['word sounds', 'phonics', 'phonics words', 'phonics lesson', 'phonemic awareness', 'sound practice', 'decodable words', 'word sounds lesson'], hint: t('cmd.open_word_sounds_hint', 'Phonics and sound practice. Tell me your goals and I will fill them in for you to review.'), run: (c, params) => { const goal = params && typeof params.goal === 'string' ? params.goal.trim().slice(0, 1500) : ''; c.openWordSounds(goal); return goal ? t('cmd.word_sounds_goal_request', 'Opening Word Sounds with your goals in Describe your goals. Press Suggest a lesson, then review it before using it.') : openingView(c, t('word_sounds.title', 'Word Sounds')); } },
     // X6 2026-08-17: doors for the six surfaces that joined the coverage
     // baseline on 2026-08-16. Same shape as the W3 math-fluency pair above:
     // every capability is host-supplied and `when`-guarded, so a host that
     // lacks the seam never lists a command that would report success and do
     // nothing (the silent-announcer class).
-    { id: 'use_gemini_canvas', icon: '🚀', roles: ['teacher', 'parent', 'independent'], when: (c) => typeof c.setShowAIBackendModal === 'function', label: t('cmd.use_gemini_canvas', 'Use AlloFlow inside Gemini Canvas'), aliases: ['gemini canvas', 'use canvas', 'canvas setup', 'free ai', 'ai without a key', 'no api key'], hint: t('cmd.use_gemini_canvas_hint', 'Open AI setup, where the no-setup Canvas option leads'), run: (c) => { c.setShowAIBackendModal(true); return t('cmd.use_gemini_canvas_done', 'AI setup opened. The first card explains using AlloFlow inside Gemini Canvas with no setup.'); } },
-    { id: 'open_brainstorm_modes', icon: '🧩', roles: ['teacher', 'independent', 'parent'], when: (c) => typeof c.openBrainstormActivity === 'function', label: t('cmd.open_brainstorm_modes', 'Choose a brainstorm activity type'), aliases: ['brainstorm modes', 'activity type', 'brainstorm activity', 'class activity types'], hint: t('cmd.open_brainstorm_modes_hint', 'Ideas web, discussion kit, jigsaw, or simulation'), run: (c) => { c.openBrainstormActivity(null); return t('cmd.open_brainstorm_modes_done', 'Brainstorm activity types opened. Pick ideas, discussion, jigsaw, or simulation.'); } },
-    { id: 'open_discussion_builder', icon: '💬', roles: ['teacher', 'independent', 'parent'], when: (c) => typeof c.openBrainstormActivity === 'function', label: t('cmd.open_discussion_builder', 'Build a class discussion'), aliases: ['discussion kit', 'class discussion', 'discussion protocol', 'socratic seminar', 'think pair share'], hint: t('cmd.open_discussion_builder_hint', 'A discussion kit with protocols like think-pair-share'), run: (c) => { c.openBrainstormActivity('discussion'); return t('cmd.open_discussion_builder_done', 'Discussion builder opened in the Brainstorm tool. Choose a protocol, then generate.'); } },
-    { id: 'open_jigsaw_builder', icon: '🧩', roles: ['teacher', 'independent', 'parent'], when: (c) => typeof c.openBrainstormActivity === 'function', label: t('cmd.open_jigsaw_builder', 'Build a jigsaw activity'), aliases: ['jigsaw', 'jigsaw activity', 'expert groups', 'jigsaw groups'], hint: t('cmd.open_jigsaw_builder_hint', 'Jigsaw expert-group activity with a group size you set'), run: (c) => { c.openBrainstormActivity('jigsaw'); return t('cmd.open_jigsaw_builder_done', 'Jigsaw builder opened in the Brainstorm tool. Set the group size, then generate.'); } },
-    { id: 'jump_to_lesson_plan', icon: '📋', roles: ['teacher', 'independent', 'parent'], when: (c) => typeof c.jumpToLatestLessonPlan === 'function', label: t('cmd.jump_to_lesson_plan', 'Jump to my lesson plan'), aliases: ['lesson plan', 'my lesson plan', 'latest lesson plan', 'jump to lesson', 'back to the lesson plan', 'show the lesson plan'], hint: t('cmd.jump_to_lesson_plan_hint', 'Reopen the most recent lesson plan'), run: (c) => { c.jumpToLatestLessonPlan(); return t('cmd.jump_to_lesson_plan_done', 'Latest lesson plan opened.'); } },
+    { id: 'use_gemini_canvas', icon: '🚀', roles: ['teacher', 'parent', 'independent'], when: (c) => typeof c.setShowAIBackendModal === 'function', label: t('cmd.use_gemini_canvas', 'Use AlloFlow inside Gemini Canvas'), aliases: ['gemini canvas', 'use canvas', 'canvas setup', 'free ai', 'ai without a key', 'no api key'], hint: t('cmd.use_gemini_canvas_hint', 'Open AI setup, where the no-setup Canvas option leads'), run: (c) => { c.setShowAIBackendModal(true); return t('cmd.canvas_setup_request', 'Opening AI setup. The first card explains using AlloFlow inside Gemini Canvas with no setup.'); } },
+    { id: 'open_brainstorm_modes', icon: '🧩', roles: ['teacher', 'independent', 'parent'], when: (c) => typeof c.openBrainstormActivity === 'function', label: t('cmd.open_brainstorm_modes', 'Choose a brainstorm activity type'), aliases: ['brainstorm modes', 'activity type', 'brainstorm activity', 'class activity types'], hint: t('cmd.open_brainstorm_modes_hint', 'Ideas web, discussion kit, jigsaw, or simulation'), run: (c) => { c.openBrainstormActivity(null); return openingView(c, t('export_preview.ui.brainstorm', 'Brainstorm')) + ' ' + t('cmd.open_brainstorm_modes_hint', 'Ideas web, discussion kit, jigsaw, or simulation'); } },
+    { id: 'open_discussion_builder', icon: '💬', roles: ['teacher', 'independent', 'parent'], when: (c) => typeof c.openBrainstormActivity === 'function', label: t('cmd.open_discussion_builder', 'Build a class discussion'), aliases: ['discussion kit', 'class discussion', 'discussion protocol', 'socratic seminar', 'think pair share'], hint: t('cmd.open_discussion_builder_hint', 'A discussion kit with protocols like think-pair-share'), run: (c) => { c.openBrainstormActivity('discussion'); return openingView(c, t('brainstorm.mode_discussion', 'Discussion Kit')) + ' ' + t('cmd.open_discussion_builder_hint', 'A discussion kit with protocols like think-pair-share'); } },
+    { id: 'open_jigsaw_builder', icon: '🧩', roles: ['teacher', 'independent', 'parent'], when: (c) => typeof c.openBrainstormActivity === 'function', label: t('cmd.open_jigsaw_builder', 'Build a jigsaw activity'), aliases: ['jigsaw', 'jigsaw activity', 'expert groups', 'jigsaw groups'], hint: t('cmd.open_jigsaw_builder_hint', 'Jigsaw expert-group activity with a group size you set'), run: (c) => { c.openBrainstormActivity('jigsaw'); return openingView(c, t('brainstorm.mode_jigsaw', 'Jigsaw')) + ' ' + t('cmd.open_jigsaw_builder_hint', 'Jigsaw expert-group activity with a group size you set'); } },
+    { id: 'jump_to_lesson_plan', icon: '📋', roles: ['teacher', 'independent', 'parent'], when: (c) => typeof c.jumpToLatestLessonPlan === 'function', label: t('cmd.jump_to_lesson_plan', 'Jump to my lesson plan'), aliases: ['lesson plan', 'my lesson plan', 'latest lesson plan', 'jump to lesson', 'back to the lesson plan', 'show the lesson plan'], hint: t('cmd.jump_to_lesson_plan_hint', 'Reopen the most recent lesson plan'), run: (c) => { c.jumpToLatestLessonPlan(); return openingView(c, t('sidebar.tool_lesson', 'Lesson Plan')); } },
     { id: 'open_block_suggestions', icon: '💡', roles: ['teacher', 'parent', 'independent'], when: (c) => typeof c.openExportPreview === 'function', label: t('cmd.open_block_suggestions', 'Get document block suggestions'), aliases: ['block suggestions', 'suggest blocks', 'what should i add to this document', 'document suggestions'], hint: t('cmd.open_block_suggestions_hint', 'Open the Document Builder, where suggestions sit at the top'), run: (c) => {
       // The suggestions panel starts collapsed (0bb48eb97). Asking for it opens it: a one-shot flag
       // the panel consumes when it mounts, or directly when the builder is already open.
@@ -1162,9 +1176,9 @@ function buildAlloCommands(ctx, opts = {}) { if (ctx && typeof ctx.t === 'functi
       c.openExportPreview();
       const panel = typeof document !== 'undefined' ? document.querySelector('details[data-help-key="doc_builder_block_suggestions"]') : null;
       if (panel) { panel.open = true; window.__alloOpenBlockSuggestions = false; }
-      return t('cmd.open_block_suggestions_done', 'Document Builder opened. Block suggestions are in the highlighted panel near the top.');
+      return t('cmd.block_suggestions_request', 'Opening Document Builder. Look for Block suggestions in the highlighted panel near the top.');
     } },
-    { id: 'open_history', icon: '🕘', roles: 'all', label: t('cmd.open_history', 'Open history'), aliases: ['history', 'my history', 'saved work', 'previous work', 'recent lessons', 'projects'], hint: t('cmd.open_history_hint', 'Browse saved lessons and projects'), run: (c) => { c.openHistory(); return t('cmd.open_history_done', 'History opened.'); } },
+    { id: 'open_history', icon: '🕘', roles: 'all', label: t('cmd.open_history', 'Open history'), aliases: ['history', 'my history', 'saved work', 'previous work', 'recent lessons', 'projects'], hint: t('cmd.open_history_hint', 'Browse saved lessons and projects'), run: (c) => { c.openHistory(); return openingView(c, t('common.history', 'History')); } },
     { id: 'open_project_save', icon: '\u{1F4BE}', roles: ['teacher', 'parent', 'independent'],
       when: (c) => c.canSaveTeacherProject === true && typeof c.openProjectSave === 'function',
       label: t('cmd.open_project_save', 'Save project'), aliases: ['save project', 'save teacher project', 'save project file', 'back up this project'],
@@ -1172,22 +1186,22 @@ function buildAlloCommands(ctx, opts = {}) { if (ctx && typeof ctx.t === 'functi
       run: (c) => c.openProjectSave() === false
         ? { ok: false, narration: t('cmd.open_project_save_unavailable', 'Save Project is not available for the current work.') }
         : t('cmd.open_project_save_done', 'Save Project opened. Review the file name and choose Save to download your project.') },
-    { id: 'open_document_builder', opensPanel: 'exportPreview', icon: '📝', roles: ['teacher', 'parent', 'independent'], label: t('cmd.open_document_builder', 'Open the Document Builder'), aliases: ['document builder', 'builder', 'export preview', 'differentiate'], hint: t('cmd.open_document_builder_hint', 'Build and export differentiated documents'), run: (c) => { c.openExportPreview(); return t('cmd.open_document_builder_done', 'Document Builder opened.'); } },
+    { id: 'open_document_builder', opensPanel: 'exportPreview', icon: '📝', roles: ['teacher', 'parent', 'independent'], label: t('cmd.open_document_builder', 'Open the Document Builder'), aliases: ['document builder', 'builder', 'export preview', 'differentiate'], hint: t('cmd.open_document_builder_hint', 'Build and export differentiated documents'), run: (c) => { c.openExportPreview(); return openingView(c, t('guided.open_builder', 'Document Builder')); } },
     { id: 'open_wizard', icon: '🪄', roles: ['teacher', 'parent', 'independent'], label: t('cmd.open_wizard', 'Start the lesson wizard'), aliases: ['wizard', 'new lesson', 'create lesson', 'guided setup'], hint: t('cmd.open_wizard_hint', 'Step-by-step lesson creation'), run: (c) => { c.setShowWizard(true); return t('cmd.open_wizard_done', 'Lesson wizard started.'); } },
-    { id: 'open_notebook', opensPanel: 'notebook', icon: '📓', roles: 'all', label: t('cmd.open_notebook', 'Open my notebook'), aliases: ['notebook', 'notes'], hint: t('cmd.open_notebook_hint', 'Saved notes and entries'), run: (c) => { c.setShowNotebook(true); return t('cmd.open_notebook_done', 'Notebook opened.'); } },
-    { id: 'open_translate', icon: '🌐', roles: ['teacher', 'parent', 'independent'], label: t('cmd.open_translate', 'Open translation'), aliases: ['translate', 'translation', 'language', 'translate to', 'translate into'], hint: t('cmd.open_translate_hint', 'Translate the current content'), run: (c) => { c.openTranslateModal(); return t('cmd.open_translate_done', 'Translation dialog opened.'); } },
-    { id: 'open_class_session', opensPanel: 'sessionModal', icon: '👥', roles: 'teacher', label: t('cmd.open_class_session', 'Open class session'), aliases: ['class session', 'session', 'live class', 'class code'], hint: t('cmd.open_class_session_hint', 'Start or join a live class session'), run: (c) => { c.setShowSessionModal(true); return t('cmd.open_class_session_done', 'Class session dialog opened.'); } },
-    { id: 'open_live_session_center', icon: '🎛️', roles: 'teacher', when: (c) => !!c.activeSessionCode && !!c.openLiveSessionCenter, label: t('cmd.open_live_session_center', 'Open Live Session Center'), aliases: ['live session center', 'live session', 'session center', 'classroom controls', 'live dock'], hint: t('cmd.open_live_session_center_hint', 'Polls, groups, Pictionary, and session controls'), run: (c) => { c.openLiveSessionCenter(); return t('cmd.open_live_session_center_done', 'Live Session Center opened.'); } },
-    { id: 'open_live_poll', icon: '📊', roles: 'teacher', when: (c) => !!c.activeSessionCode && !!c.openLivePoll, label: t('cmd.open_live_poll', 'Start a live poll'), aliases: ['live poll', 'poll the class', 'class poll', 'ask a poll', 'student poll'], hint: t('cmd.open_live_poll_hint', 'Compose a live poll for the active session'), run: (c) => { c.openLivePoll(); return t('cmd.open_live_poll_done', 'Live poll composer opened. Review it, then broadcast from there.'); } },
-    { id: 'open_quick_check', icon: '⚡', roles: 'teacher', when: (c) => !!c.activeSessionCode && !!c.openQuickCheck, label: t('cmd.open_quick_check', 'Run a quick check'), aliases: ['quick check', 'check understanding', 'confused ready', 'how is this landing', 'ready check'], hint: t('cmd.open_quick_check_hint', 'Prepare a 1-3 confused-to-ready check-in'), run: (c) => { c.openQuickCheck(); return t('cmd.open_quick_check_done', 'Quick Check opened. Review it, then broadcast from there.'); } },
+    { id: 'open_notebook', opensPanel: 'notebook', icon: '📓', roles: 'all', label: t('cmd.open_notebook', 'Open my notebook'), aliases: ['notebook', 'notes'], hint: t('cmd.open_notebook_hint', 'Saved notes and entries'), run: (c) => { c.setShowNotebook(true); return openingView(c, t('voice.screen.notebook', 'Notebook')); } },
+    { id: 'open_translate', icon: '🌐', roles: ['teacher', 'parent', 'independent'], label: t('cmd.open_translate', 'Open translation'), aliases: ['translate', 'translation', 'language', 'translate to', 'translate into'], hint: t('cmd.open_translate_hint', 'Translate the current content'), run: (c) => { c.openTranslateModal(); return openingView(c, t('voice.screen.translate', 'Translation')); } },
+    { id: 'open_class_session', opensPanel: 'sessionModal', icon: '👥', roles: 'teacher', label: t('cmd.open_class_session', 'Open class session'), aliases: ['class session', 'session', 'live class', 'class code'], hint: t('cmd.open_class_session_hint', 'Start or join a live class session'), run: (c) => { c.setShowSessionModal(true); return openingView(c, t('voice.screen.class_session', 'Live class session')); } },
+    { id: 'open_live_session_center', icon: '🎛️', roles: 'teacher', when: (c) => !!c.activeSessionCode && !!c.openLiveSessionCenter, label: t('cmd.open_live_session_center', 'Open Live Session Center'), aliases: ['live session center', 'live session', 'session center', 'classroom controls', 'live dock'], hint: t('cmd.open_live_session_center_hint', 'Polls, groups, Pictionary, and session controls'), run: (c) => { c.openLiveSessionCenter(); return openingView(c, t('live_dock.title', 'Live Dashboard')); } },
+    { id: 'open_live_poll', icon: '📊', roles: 'teacher', when: (c) => !!c.activeSessionCode && !!c.openLivePoll, label: t('cmd.open_live_poll', 'Start a live poll'), aliases: ['live poll', 'poll the class', 'class poll', 'ask a poll', 'student poll'], hint: t('cmd.open_live_poll_hint', 'Compose a live poll for the active session'), run: (c) => { c.openLivePoll(); return openingView(c, t('live_polling.button', 'Live Polling')) + ' ' + t('cmd.poll_review_before_broadcast', 'Review it before you broadcast. Nothing has been sent.'); } },
+    { id: 'open_quick_check', icon: '⚡', roles: 'teacher', when: (c) => !!c.activeSessionCode && !!c.openQuickCheck, label: t('cmd.open_quick_check', 'Run a quick check'), aliases: ['quick check', 'check understanding', 'confused ready', 'how is this landing', 'ready check'], hint: t('cmd.open_quick_check_hint', 'Prepare a 1-3 confused-to-ready check-in'), run: (c) => { c.openQuickCheck(); return openingView(c, t('live_dock.quick_check', 'Quick Check')) + ' ' + t('cmd.poll_review_before_broadcast', 'Review it before you broadcast. Nothing has been sent.'); } },
     { id: 'open_pictionary_host', icon: '🎨', roles: 'teacher', when: (c) => !!c.activeSessionCode && !!c.openPictionaryHost, label: t('cmd.open_pictionary_host', 'Start Concept Pictionary'), aliases: ['concept pictionary', 'pictionary', 'drawing game', 'draw a concept', 'class drawing game'], hint: t('cmd.open_pictionary_host_hint', 'Open the teacher host for Concept Pictionary'), run: (c) => { c.openPictionaryHost(); return t('cmd.open_pictionary_host_done', 'Concept Pictionary opened. Choose a concept and start the round from there.'); } },
-    { id: 'open_group_tools', icon: '👥', roles: 'teacher', when: (c) => !!c.activeSessionCode && !!c.openGroupTools, label: t('cmd.open_group_tools', 'Open group tools'), aliases: ['group tools', 'groups', 'manage groups', 'student groups', 'make groups'], hint: t('cmd.open_group_tools_hint', 'Manage live-session groups'), run: (c) => { c.openGroupTools(); return t('cmd.open_group_tools_done', 'Group tools opened.'); } },
+    { id: 'open_group_tools', icon: '👥', roles: 'teacher', when: (c) => !!c.activeSessionCode && !!c.openGroupTools, label: t('cmd.open_group_tools', 'Open group tools'), aliases: ['group tools', 'groups', 'manage groups', 'student groups', 'make groups'], hint: t('cmd.open_group_tools_hint', 'Manage live-session groups'), run: (c) => { c.openGroupTools(); return openingView(c, t('voice.screen.group_session', 'Class groups')); } },
     { id: 'open_student_signal', icon: '✋', roles: 'student', when: (c) => !!c.activeSessionCode && !c.isTeacherMode && !!c.openStudentSignals, label: t('cmd.open_student_signal', 'Send a teacher signal'), aliases: ['signal teacher', 'help signal', 'quick signal', 'i need help', 'i am confused', 'send signal'], hint: t('cmd.open_student_signal_hint', 'Tell the teacher you need help, more time, or are ready'), run: (c) => { c.openStudentSignals(); return t('cmd.open_student_signal_done', 'Teacher signal panel opened. Pick one option to send.'); } },
-    { id: 'open_class_analytics', opensPanel: 'classAnalytics', icon: '📈', roles: 'teacher', label: t('cmd.open_class_analytics', 'Open class analytics'), aliases: ['analytics', 'class data', 'progress data', 'assessment center', 'educator hub assessment center', 'progress monitoring'], hint: t('cmd.open_class_analytics_hint', 'Whole-class progress'), run: (c) => { c.setShowClassAnalytics(true); return t('cmd.open_class_analytics_done', 'Class analytics opened.'); } },
-    { id: 'open_research_suite', opensPanel: 'researchSuite', icon: '📇', roles: 'teacher', when: (c) => typeof c.setIsResearchSuiteOpen === 'function', label: t('cmd.open_research_suite', 'Open Research Suite'), aliases: ['research suite', 'educator hub research suite', 'research dashboard', 'embedded research', 'study dashboard', 'irb study', 'likert study'], hint: t('cmd.open_research_suite_hint', 'Open study design, consent, fidelity, and research export tools'), run: (c) => { if (typeof c.setShowClassAnalytics === 'function') c.setShowClassAnalytics(false); c.setIsResearchSuiteOpen(true); return t('cmd.open_research_suite_done', 'Research Suite opened.'); } },
-    { id: 'open_share_collect', opensPanel: 'recentQrShares', icon: '🔗', roles: 'teacher', label: t('cmd.open_share_collect', 'Open Share & Collect'), aliases: ['share and collect', 'share collect', 'polls', 'poll results', 'sign-up sheet', 'signup results', 'survey', 'surveys', 'send survey', 'survey link', 'survey results', 'collect responses', 'availability poll', 'parent survey'], hint: t('cmd.open_share_collect_hint', 'Polls, sign-ups, surveys and their results'), run: (c) => { c.setShowRecentQrShares(true); return t('cmd.open_share_collect_done', 'Share & Collect opened.'); } },
-    { id: 'open_export_menu', opensPanel: 'exportMenu', icon: '📤', roles: ['teacher', 'parent', 'independent'], label: t('cmd.open_export_menu', 'Open the export menu'), aliases: ['export', 'download menu', 'share'], hint: t('cmd.open_export_menu_hint', 'Export the current content'), run: (c) => { c.setShowExportMenu(true); return t('cmd.open_export_menu_done', 'Export menu opened.'); } },
-    { id: 'open_ai_settings', icon: '🤖', roles: ['teacher', 'parent', 'independent'], label: t('cmd.open_ai_settings', 'Open AI settings'), aliases: ['ai settings', 'ai backend', 'api key', 'model settings', 'configure Gemini voice', 'Gemini cloud services key', 'forget Gemini backend key'], hint: t('cmd.open_ai_settings_hint', 'Configure the AI backend'), run: (c) => { c.setShowAIBackendModal(true); return t('cmd.open_ai_settings_done', 'AI settings opened.'); } },
+    { id: 'open_class_analytics', opensPanel: 'classAnalytics', icon: '📈', roles: 'teacher', label: t('cmd.open_class_analytics', 'Open class analytics'), aliases: ['analytics', 'class data', 'progress data', 'assessment center', 'educator hub assessment center', 'progress monitoring'], hint: t('cmd.open_class_analytics_hint', 'Whole-class progress'), run: (c) => { c.setShowClassAnalytics(true); return openingView(c, t('class_analytics.title', 'Class analytics')); } },
+    { id: 'open_research_suite', opensPanel: 'researchSuite', icon: '📇', roles: 'teacher', when: (c) => typeof c.setIsResearchSuiteOpen === 'function', label: t('cmd.open_research_suite', 'Open Research Suite'), aliases: ['research suite', 'educator hub research suite', 'research dashboard', 'embedded research', 'study dashboard', 'irb study', 'likert study'], hint: t('cmd.open_research_suite_hint', 'Open study design, consent, fidelity, and research export tools'), run: (c) => { if (typeof c.setShowClassAnalytics === 'function') c.setShowClassAnalytics(false); c.setIsResearchSuiteOpen(true); return openingView(c, t('educator_hub.research_suite_title', 'Research Suite')); } },
+    { id: 'open_share_collect', opensPanel: 'recentQrShares', icon: '🔗', roles: 'teacher', label: t('cmd.open_share_collect', 'Open Share & Collect'), aliases: ['share and collect', 'share collect', 'polls', 'poll results', 'sign-up sheet', 'signup results', 'survey', 'surveys', 'send survey', 'survey link', 'survey results', 'collect responses', 'availability poll', 'parent survey'], hint: t('cmd.open_share_collect_hint', 'Polls, sign-ups, surveys and their results'), run: (c) => { c.setShowRecentQrShares(true); return openingView(c, t('share_collect.title', 'Share & Collect')); } },
+    { id: 'open_export_menu', opensPanel: 'exportMenu', icon: '📤', roles: ['teacher', 'parent', 'independent'], label: t('cmd.open_export_menu', 'Open the export menu'), aliases: ['export', 'download menu', 'share'], hint: t('cmd.open_export_menu_hint', 'Export the current content'), run: (c) => { c.setShowExportMenu(true); return openingView(c, t('voice.screen.export_menu', 'Export menu')); } },
+    { id: 'open_ai_settings', icon: '🤖', roles: ['teacher', 'parent', 'independent'], label: t('cmd.open_ai_settings', 'Open AI settings'), aliases: ['ai settings', 'ai backend', 'api key', 'model settings', 'configure Gemini voice', 'Gemini cloud services key', 'forget Gemini backend key'], hint: t('cmd.open_ai_settings_hint', 'Configure the AI backend'), run: (c) => { c.setShowAIBackendModal(true); return openingView(c, t('lesson_map.ai_settings_short', 'AI settings')); } },
     // The standalone Screen Coach: a separate top-level page, because the site
     // it coaches is not AlloFlow. Posture is decided HERE, from the app's own
     // mode, and is bound to the app's opener session. The URL carries only a
@@ -1236,14 +1250,14 @@ function buildAlloCommands(ctx, opts = {}) { if (ctx && typeof ctx.t === 'functi
 
     // ── Navigate (added 2026-06-13: dashboard + roster + project-settings parity) ──
     { id: 'go_dashboard', opensPanel: 'dashboard', icon: '🏠', roles: 'all', label: t('cmd.go_dashboard', 'Go to the dashboard'), aliases: ['dashboard', 'home', 'go home', 'main view', 'overview'], hint: t('cmd.go_dashboard_hint', 'Back to the main lesson view'), run: (c) => { c.goToDashboard(); return t('cmd.go_dashboard_done', 'Dashboard.'); } },
-    { id: 'open_lesson_map', icon: '🗺️', roles: ['teacher', 'parent', 'independent'], when: (c) => typeof c.openLessonMap === 'function', label: t('cmd.open_lesson_map', 'Open Lesson Map'), aliases: ['lesson map', 'open lesson map', 'back to lesson map', 'go to lesson map', 'simple flow'], hint: t('cmd.open_lesson_map_hint', 'Return to the calm step-by-step Lesson Map'), run: (c) => { c.openLessonMap(); return t('cmd.open_lesson_map_done', 'Lesson Map opened.'); } },
+    { id: 'open_lesson_map', icon: '🗺️', roles: ['teacher', 'parent', 'independent'], when: (c) => typeof c.openLessonMap === 'function', label: t('cmd.open_lesson_map', 'Open Lesson Map'), aliases: ['lesson map', 'open lesson map', 'back to lesson map', 'go to lesson map', 'simple flow'], hint: t('cmd.open_lesson_map_hint', 'Return to the calm step-by-step Lesson Map'), run: (c) => { c.openLessonMap(); return openingView(c, t('lesson_map.title', 'Lesson Map')); } },
     { id: 'start_lesson_walkthrough', icon: '🎧', roles: ['teacher', 'parent', 'independent'], when: (c) => typeof c.startLessonWalkthrough === 'function' && (Number(c.commandResourceCount) || 0) > 0, label: t('cmd.start_lesson_walkthrough', 'Preview walkthrough of this lesson'), aliases: ['preview lesson', 'preview my lesson', 'preview walkthrough', 'walk me through it', 'walk me through my lesson', 'walk me through the lesson', 'rehearse lesson', 'spoken walkthrough', 'auto preview', 'play walkthrough', 'vista previa de la leccion', 'recorrer la leccion'], hint: t('cmd.start_lesson_walkthrough_hint', 'Step through built resources privately with spoken transitions'), run: (c, p) => { const autoPlay = !!(p && p.autoPlay); const res = c.startLessonWalkthrough({ source: 'command', autoPlay }); if (res && typeof res === 'object' && res.narration) return res; return typeof res === 'string' && res.trim() ? res : t('cmd.start_lesson_walkthrough_done', 'Starting private lesson preview walkthrough.'); } },
     { id: 'return_to_start', icon: '↩️', roles: 'all', when: (c) => typeof c.returnToStart === 'function', label: t('cmd.return_to_start', 'Return to Start'), aliases: ['return to start', 'back to start', 'start screen', 'launch screen', 'choose another mode'], hint: t('cmd.return_to_start_hint', 'Return to the AlloFlow launch choices without reloading'), run: (c) => { c.returnToStart(); return t('cmd.return_to_start_done', 'Returned to Start.'); } },
     { id: 'open_roster', icon: '🧑‍🤝‍🧑', roles: 'teacher', label: t('cmd.open_roster', 'Open the class roster'), aliases: ['roster', 'manage roster', 'class roster', 'roster key'], hint: t('cmd.open_roster_hint', 'Manage your class groups'), run: (c) => { c.openRoster(); return t('cmd.open_roster_done', 'Class roster opened.'); } },
-    { id: 'open_project_settings', icon: '⚙️', roles: ['teacher', 'parent', 'independent'], label: t('cmd.open_project_settings', 'Open project settings'), aliases: ['project settings', 'student settings', 'lesson settings', 'permissions', 'allow ai'], hint: t('cmd.open_project_settings_hint', 'Per-project AI, dictation, and Socratic gating'), run: (c) => { c.openProjectSettings(); return t('cmd.open_project_settings_done', 'Project settings opened.'); } },
-    { id: 'edit_assignment_directions', icon: '\u{1F4CB}', roles: 'teacher', requiresCapabilities: ['assignmentDirectionsEditor'], label: t('cmd.edit_assignment_directions', 'Edit assignment directions'), aliases: ['edit directions', 'assignment directions editor', 'write directions', 'change assignment directions'], hint: t('cmd.edit_assignment_directions_hint', 'Open the directions and goals composer'), run: (c) => { c.editAssignmentDirections(); return t('cmd.edit_assignment_directions_done', 'Assignment directions editor opened.'); } },
-    { id: 'open_assessment_builder', icon: '\u{1F9ED}', roles: 'teacher', requiresCapabilities: ['assessmentBuilder'], label: t('cmd.open_assessment_builder', 'Open Assessment Builder'), aliases: ['assessment builder', 'build assessment', 'make an assessment', 'assessment tools'], hint: t('cmd.open_assessment_builder_hint', 'Design an assessment and supporting activities'), run: (c) => { c.openAssessmentBuilder(); return t('cmd.open_assessment_builder_done', 'Assessment Builder opened.'); } },
-    { id: 'open_udl_guide', icon: '\u267F', roles: ['teacher', 'parent', 'independent'], requiresCapabilities: ['udlGuide'], label: t('cmd.open_udl_guide', 'Open the UDL Guide'), aliases: ['udl guide', 'universal design guide', 'udl help', 'accessibility guide'], hint: t('cmd.open_udl_guide_hint', 'Review UDL supports for the current lesson'), run: (c) => { c.openUdlGuide(); return t('cmd.open_udl_guide_done', 'UDL Guide opened.'); } },
+    { id: 'open_project_settings', icon: '⚙️', roles: ['teacher', 'parent', 'independent'], label: t('cmd.open_project_settings', 'Open project settings'), aliases: ['project settings', 'student settings', 'lesson settings', 'permissions', 'allow ai'], hint: t('cmd.open_project_settings_hint', 'Per-project AI, dictation, and Socratic gating'), run: (c) => { c.openProjectSettings(); return openingView(c, t('voice.screen.project_settings', 'Project settings')); } },
+    { id: 'edit_assignment_directions', icon: '\u{1F4CB}', roles: 'teacher', requiresCapabilities: ['assignmentDirectionsEditor'], label: t('cmd.edit_assignment_directions', 'Edit assignment directions'), aliases: ['edit directions', 'assignment directions editor', 'write directions', 'change assignment directions'], hint: t('cmd.edit_assignment_directions_hint', 'Open the directions and goals composer'), run: (c) => { c.editAssignmentDirections(); return openingView(c, t('directions.assignment_directions_title', 'Assignment directions')); } },
+    { id: 'open_assessment_builder', icon: '\u{1F9ED}', roles: 'teacher', requiresCapabilities: ['assessmentBuilder'], label: t('cmd.open_assessment_builder', 'Open Assessment Builder'), aliases: ['assessment builder', 'build assessment', 'make an assessment', 'assessment tools'], hint: t('cmd.open_assessment_builder_hint', 'Design an assessment and supporting activities'), run: (c) => { c.openAssessmentBuilder(); return openingView(c, t('math_create.ui.assessment_builder', 'Assessment Builder')); } },
+    { id: 'open_udl_guide', icon: '\u267F', roles: ['teacher', 'parent', 'independent'], requiresCapabilities: ['udlGuide'], label: t('cmd.open_udl_guide', 'Open the UDL Guide'), aliases: ['udl guide', 'universal design guide', 'udl help', 'accessibility guide'], hint: t('cmd.open_udl_guide_hint', 'Review UDL supports for the current lesson'), run: (c) => { c.openUdlGuide(); return openingView(c, t('voice.screen.udl_guide', 'UDL Guide')); } },
     ...['resource','lesson'].map(scope => ({
       id: 'suggest_' + scope + '_adjustments', icon: '✦', roles: 'teacher',
       when: c => c.typedAdjustments && !c.generationBusy && (scope === 'resource'
@@ -1398,18 +1412,18 @@ function buildAlloCommands(ctx, opts = {}) { if (ctx && typeof ctx.t === 'functi
     // ── Open a tool (added 2026-06-13) — quick-launch the workspaces that normally live behind a
     //    hub card. Each is opensPanel-tagged so launching it CLOSES any open hub / other tool (the
     //    panel-stacking fix) instead of stacking. The ctx open-closures mirror the hub cards. ──
-    { id: 'open_stem_lab', opensPanel: 'stemLab', icon: '🔬', roles: 'all', label: t('cmd.open_stem_lab', 'Open the STEAM Lab'), aliases: ['steam lab', 'steam', 'stem lab', 'stem', 'open the stem lab', 'open the steam lab', 'science lab', 'math lab', 'simulations', 'labs'], hint: t('cmd.open_stem_lab_hint', 'Interactive science & math tools'), run: (c) => { c.openStemLab(); return t('cmd.open_stem_lab_done', 'STEAM Lab opened.'); } },
-    { id: 'open_storyforge', opensPanel: 'storyForge', icon: '✍️', roles: 'all', label: t('cmd.open_storyforge', 'Open StoryForge'), aliases: ['storyforge', 'story forge', 'creative writing', 'write a story'], hint: t('cmd.open_storyforge_hint', 'Guided creative writing'), run: (c) => { c.openStoryForge(); return t('cmd.open_storyforge_done', 'StoryForge opened.'); } },
-    { id: 'open_allohaven', opensPanel: 'alloHaven', icon: '🏝️', roles: 'all', label: t('cmd.open_allohaven', 'Open AlloHaven'), aliases: ['allohaven', 'allo haven', 'haven', 'calm space', 'regulation space', 'break space'], hint: t('cmd.open_allohaven_hint', 'A calm, regulating space'), run: (c) => { c.openAlloHaven(); return t('cmd.open_allohaven_done', 'AlloHaven opened.'); } },
-    { id: 'open_behavior_lens', opensPanel: 'behaviorLens', icon: '🔎', roles: 'teacher', label: t('cmd.open_behavior_lens', 'Open the Behavior Lens'), aliases: ['behavior lens', 'behaviour lens', 'abc data', 'behavior data', 'fba', 'observation'], hint: t('cmd.open_behavior_lens_hint', 'Behavior observation & analysis'), run: (c) => { c.openBehaviorLens(); return t('cmd.open_behavior_lens_done', 'Behavior Lens opened.'); } },
-    { id: 'open_report_writer', opensPanel: 'reportWriter', icon: '📄', roles: 'teacher', label: t('cmd.open_report_writer', 'Open the Report Writer'), aliases: ['report writer', 'write a report', 'evaluation report', 'psych report', 'reports'], hint: t('cmd.open_report_writer_hint', 'Draft evaluation reports'), run: (c) => { c.openReportWriter(); return t('cmd.open_report_writer_done', 'Report Writer opened.'); } },
-    { id: 'open_symbol_studio', opensPanel: 'symbolStudio', icon: '🔣', roles: 'teacher', label: t('cmd.open_symbol_studio', 'Open Symbol Studio'), aliases: ['symbol studio', 'aac', 'communication board', 'picture symbols', 'symbols', 'visual schedule'], hint: t('cmd.open_symbol_studio_hint', 'AAC boards & visual supports'), run: (c) => { c.openSymbolStudio(); return t('cmd.open_symbol_studio_done', 'Symbol Studio opened.'); } },
-    { id: 'open_video_studio', opensPanel: 'videoStudio', icon: '🎥', roles: 'teacher', label: t('cmd.open_video_studio', 'Open Video Studio'), aliases: ['video studio', 'screen recorder', 'record a demo', 'demo recorder', 'tutorial recorder'], hint: t('cmd.open_video_studio_hint', 'Record, caption, and edit walkthroughs'), run: (c) => { c.openVideoStudio(); return t('cmd.open_video_studio_done', 'Video Studio opened.'); } },
-    { id: 'open_cinematic_studio', opensPanel: 'cinematicStudio', icon: '🎬', roles: 'teacher', label: t('cmd.open_cinematic_studio', 'Open Cinematic Studio'), aliases: ['cinematic studio', 'cinematic crawl', 'title crawl', 'intro video', 'video opener'], hint: t('cmd.open_cinematic_studio_hint', 'Create cinematic intros and explainers'), run: (c) => { c.openCinematicStudio(); return t('cmd.open_cinematic_studio_done', 'Cinematic Studio opened.'); } },
-    { id: 'open_allo_studio', opensPanel: 'alloStudio', icon: '🖼️', roles: 'teacher', label: t('cmd.open_allo_studio', 'Open Page Designer'), aliases: ['allostudio', 'allo studio', 'page designer', 'design studio', 'poster editor', 'worksheet editor', 'flyer studio', 'slide deck', 'powerpoint'], hint: t('cmd.open_allo_studio_hint', 'Design accessible posters, flyers, worksheets, and slide decks'), run: (c) => { c.openAlloStudio(); return t('cmd.open_allo_studio_done', 'Page Designer opened.'); } },
-    { id: 'open_accessibility_lab', opensPanel: 'accessibilityLab', icon: '♿', roles: ['teacher', 'parent', 'independent'], label: t('cmd.open_accessibility_lab', 'Open the Accessibility Lab'), aliases: ['accessibility lab', 'a11y lab', 'accessibility checker', 'wcag', 'contrast checker'], hint: t('cmd.open_accessibility_lab_hint', 'Check & improve accessibility'), run: (c) => { c.openAccessibilityLab(); return t('cmd.open_accessibility_lab_done', 'Accessibility Lab opened.'); } },
-    { id: 'open_lumen', opensPanel: 'stemLab', icon: '💡', roles: 'teacher', label: t('cmd.open_lumen', 'Open Lumen (data canvas)'), aliases: ['lumen', 'data canvas', 'chart data', 'graph data', 'progress charts', 'visualize data'], hint: t('cmd.open_lumen_hint', 'Turn assessment data into charts'), run: (c) => { c.openLumen(); return t('cmd.open_lumen_done', 'Lumen opened in the STEAM Lab.'); } },
-    { id: 'open_free_forms', opensPanel: 'stemLab', icon: '🏛️', roles: 'all', label: t('cmd.open_free_forms', 'Open Free Forms'), aliases: ['free forms', 'world of forms', 'forms', 'build a venn', 'story mountain', '3d organizer', 'build my own organizer'], hint: t('cmd.open_free_forms_hint', 'Build your own 3D World of Forms'), run: (c) => { c.openFreeForms(); return t('cmd.open_free_forms_done', 'Free Forms opened.'); } },
+    { id: 'open_stem_lab', opensPanel: 'stemLab', icon: '🔬', roles: 'all', label: t('cmd.open_stem_lab', 'Open the STEAM Lab'), aliases: ['steam lab', 'steam', 'stem lab', 'stem', 'open the stem lab', 'open the steam lab', 'science lab', 'math lab', 'simulations', 'labs'], hint: t('cmd.open_stem_lab_hint', 'Interactive science & math tools'), run: (c) => { c.openStemLab(); return openingView(c, t('learning_hub.stem_title', 'STEAM Lab')); } },
+    { id: 'open_storyforge', opensPanel: 'storyForge', icon: '✍️', roles: 'all', label: t('cmd.open_storyforge', 'Open StoryForge'), aliases: ['storyforge', 'story forge', 'creative writing', 'write a story'], hint: t('cmd.open_storyforge_hint', 'Guided creative writing'), run: (c) => { c.openStoryForge(); return openingView(c, t('learning_hub.storyforge_title', 'StoryForge')); } },
+    { id: 'open_allohaven', opensPanel: 'alloHaven', icon: '🏝️', roles: 'all', label: t('cmd.open_allohaven', 'Open AlloHaven'), aliases: ['allohaven', 'allo haven', 'haven', 'calm space', 'regulation space', 'break space'], hint: t('cmd.open_allohaven_hint', 'A calm, regulating space'), run: (c) => { c.openAlloHaven(); return openingView(c, t('learning_hub.allohaven_title', 'AlloHaven')); } },
+    { id: 'open_behavior_lens', opensPanel: 'behaviorLens', icon: '🔎', roles: 'teacher', label: t('cmd.open_behavior_lens', 'Open the Behavior Lens'), aliases: ['behavior lens', 'behaviour lens', 'abc data', 'behavior data', 'fba', 'observation'], hint: t('cmd.open_behavior_lens_hint', 'Behavior observation & analysis'), run: (c) => { c.openBehaviorLens(); return openingView(c, t('educator_hub.behavior_lens_title', 'Behavior Lens')); } },
+    { id: 'open_report_writer', opensPanel: 'reportWriter', icon: '📄', roles: 'teacher', label: t('cmd.open_report_writer', 'Open the Report Writer'), aliases: ['report writer', 'write a report', 'evaluation report', 'psych report', 'reports'], hint: t('cmd.open_report_writer_hint', 'Draft evaluation reports'), run: (c) => { c.openReportWriter(); return openingView(c, t('educator_hub.report_writer_title', 'Report Writer')); } },
+    { id: 'open_symbol_studio', opensPanel: 'symbolStudio', icon: '🔣', roles: 'teacher', label: t('cmd.open_symbol_studio', 'Open Symbol Studio'), aliases: ['symbol studio', 'aac', 'communication board', 'picture symbols', 'symbols', 'visual schedule'], hint: t('cmd.open_symbol_studio_hint', 'AAC boards & visual supports'), run: (c) => { c.openSymbolStudio(); return openingView(c, t('educator_hub.symbol_studio_title', 'Symbol Studio')); } },
+    { id: 'open_video_studio', opensPanel: 'videoStudio', icon: '🎥', roles: 'teacher', label: t('cmd.open_video_studio', 'Open Video Studio'), aliases: ['video studio', 'screen recorder', 'record a demo', 'demo recorder', 'tutorial recorder'], hint: t('cmd.open_video_studio_hint', 'Record, caption, and edit walkthroughs'), run: (c) => { c.openVideoStudio(); return openingView(c, t('educator_hub.video_studio_title', 'Video Studio')); } },
+    { id: 'open_cinematic_studio', opensPanel: 'cinematicStudio', icon: '🎬', roles: 'teacher', label: t('cmd.open_cinematic_studio', 'Open Cinematic Studio'), aliases: ['cinematic studio', 'cinematic crawl', 'title crawl', 'intro video', 'video opener'], hint: t('cmd.open_cinematic_studio_hint', 'Create cinematic intros and explainers'), run: (c) => { c.openCinematicStudio(); return openingView(c, t('cmd.cinematic_studio_title', 'Cinematic Studio')); } },
+    { id: 'open_allo_studio', opensPanel: 'alloStudio', icon: '🖼️', roles: 'teacher', label: t('cmd.open_allo_studio', 'Open Page Designer'), aliases: ['allostudio', 'allo studio', 'page designer', 'design studio', 'poster editor', 'worksheet editor', 'flyer studio', 'slide deck', 'powerpoint'], hint: t('cmd.open_allo_studio_hint', 'Design accessible posters, flyers, worksheets, and slide decks'), run: (c) => { c.openAlloStudio(); return openingView(c, t('educator_hub.allo_studio_title', 'Page Designer')); } },
+    { id: 'open_accessibility_lab', opensPanel: 'accessibilityLab', icon: '♿', roles: ['teacher', 'parent', 'independent'], label: t('cmd.open_accessibility_lab', 'Open the Accessibility Lab'), aliases: ['accessibility lab', 'a11y lab', 'accessibility checker', 'wcag', 'contrast checker'], hint: t('cmd.open_accessibility_lab_hint', 'Check & improve accessibility'), run: (c) => { c.openAccessibilityLab(); return openingView(c, t('educator_hub.accessibility_lab_title', 'Accessibility Lab')); } },
+    { id: 'open_lumen', opensPanel: 'stemLab', icon: '💡', roles: 'teacher', label: t('cmd.open_lumen', 'Open Lumen (data canvas)'), aliases: ['lumen', 'data canvas', 'chart data', 'graph data', 'progress charts', 'visualize data'], hint: t('cmd.open_lumen_hint', 'Turn assessment data into charts'), run: (c) => { c.openLumen(); return openingView(c, t('educator_hub.lumen_title', 'Lumen')); } },
+    { id: 'open_free_forms', opensPanel: 'stemLab', icon: '🏛️', roles: 'all', label: t('cmd.open_free_forms', 'Open Free Forms'), aliases: ['free forms', 'world of forms', 'forms', 'build a venn', 'story mountain', '3d organizer', 'build my own organizer'], hint: t('cmd.open_free_forms_hint', 'Build your own 3D World of Forms'), run: (c) => { c.openFreeForms(); return openingView(c, t('stem.freeforms.title', 'Free Forms')); } },
     { id: 'open_stem_tool', opensPanel: 'stemLab', icon: '🧪', roles: 'all', label: t('cmd.open_stem_tool', 'Open a specific STEM tool'), aliases: ['open stem tool', 'launch stem tool', 'open simulation', 'open simulator', 'start stem tool', 'open lab tool', 'jump to tool'], hint: t('cmd.open_stem_tool_hint', 'Name any STEAM Lab tool and go straight to it'), run: (c, params) => runOpenStemToolCommand(c, params || {}, t) },
     // ── Restored to the canonical source (2026-08-04) ──────────────────────
     // These 27 shipped in the BUILT module only (0c8bd276e), so every rebuild
@@ -1449,11 +1463,11 @@ function buildAlloCommands(ctx, opts = {}) { if (ctx && typeof ctx.t === 'functi
     { id: "read_page_aloud", icon: "\u{1F508}", roles: "all", when: (c) => typeof c.startReadThisPage === "function" || typeof c.openReadThisPage === "function" || typeof c.setShowReadThisPage === "function", label: t("cmd.read_page_aloud", "Read this page aloud"), aliases: ["read this page", "read aloud", "read it to me", "read the page"], hint: t("cmd.read_page_aloud_hint", "Starts reading the current page aloud"), run: (c) => {
       if (typeof c.startReadThisPage === "function") {
         c.startReadThisPage();
-        return t("cmd.read_page_aloud_done", "Reading this page aloud.");
+        return openingView(c, t('read_this_page.title', 'Read This Page'));
       }
       if (typeof c.openReadThisPage === "function") c.openReadThisPage();
       else c.setShowReadThisPage(true);
-      return t("cmd.read_page_aloud_opened", "Page reader opened. Choose where to start.");
+      return openingView(c, t('read_this_page.title', 'Read This Page'));
     } },
     { id: "set_model_download_policy", icon: "\u2699\uFE0F", roles: "all", when: () => true, label: t("cmd.set_model_download_policy", "Set model download policy"), aliases: ["model download policy", "auto download models", "stop model downloads"], hint: t("cmd.set_model_download_policy_hint", "ask (default), auto (fetch on first voice use), or off"), run: (c, p) => {
       var v = modelCache.setPolicy(p && p.policy);
@@ -1693,20 +1707,20 @@ function buildAlloCommands(ctx, opts = {}) { if (ctx && typeof ctx.t === 'functi
       const es = _isSpanishUi(c);
       return res.moved ? (es ? "Desplazado al final." : "Scrolled to the bottom.") : (es ? "Ya estás al final." : "Already at the bottom.");
     } },
-    { id: 'open_community_catalog', opensPanel: 'communityCatalog', icon: '🗂️', roles: ['teacher', 'parent', 'independent'], label: t('cmd.open_community_catalog', 'Open the Community Catalog'), aliases: ['community catalog', 'catalog', 'shared lessons', 'browse lessons', 'community'], hint: t('cmd.open_community_catalog_hint', 'Browse shared community lessons'), run: (c) => { c.openCommunityCatalog(); return t('cmd.open_community_catalog_done', 'Community Catalog opened.'); } },
-    { id: 'open_dynamic_assessment', opensPanel: 'dynamicAssessment', icon: '📊', roles: 'teacher', label: t('cmd.open_dynamic_assessment', 'Open Dynamic Assessment'), aliases: ['dynamic assessment', 'progress monitoring', 'probe', 'cbm', 'assessment'], hint: t('cmd.open_dynamic_assessment_hint', 'Run a dynamic assessment'), run: (c) => { c.openDynamicAssessment(); return t('cmd.open_dynamic_assessment_done', 'Dynamic Assessment opened.'); } },
-    { id: 'open_reading_library', opensPanel: 'readingLibrary', icon: '📚', roles: 'all', label: t('cmd.open_reading_library', 'Open the Reading Library'), aliases: ['reading library', 'library', 'books', 'picture books', 'storyweaver', 'read a book'], hint: t('cmd.open_reading_library_hint', 'Browse open picture books in 10 languages'), run: (c) => { c.openReadingLibrary(); return t('cmd.open_reading_library_done', 'Reading Library opened.'); } },
-    { id: 'open_open_groove', opensPanel: 'openGroove', icon: '🎛️', roles: 'all', label: t('cmd.open_open_groove', 'Open Open Groove Studio'), aliases: ['open groove', 'groove studio', 'music studio', 'beat maker', 'beats', 'synth', 'composer'], hint: t('cmd.open_open_groove_hint', 'Make beats, synth patterns, and notation-aware music'), run: (c) => { c.openOpenGroove(); return t('cmd.open_open_groove_done', 'Open Groove Studio opened.'); } },
-    { id: 'open_timeline_studio', opensPanel: 'timelineStudio', icon: '🕰️', roles: 'all', label: t('cmd.open_timeline_studio', 'Open Timeline Studio'), aliases: ['timeline studio', 'timeline maker', 'sequence builder', 'chronology', 'history timeline'], hint: t('cmd.open_timeline_studio_hint', 'Build and verify accessible timelines'), run: (c) => { c.openTimelineStudio(); return t('cmd.open_timeline_studio_done', 'Timeline Studio opened.'); } },
-    { id: 'open_lingua_practice', opensPanel: 'linguaPractice', icon: 'A/文', roles: 'all', label: t('cmd.open_lingua_practice', 'Open Lingua Practice'), aliases: ['lingua practice', 'language practice', 'practice language', 'vocabulary practice', 'multilingual practice'], hint: t('cmd.open_lingua_practice_hint', 'Practice vocabulary and language from the current source'), run: (c) => { c.openLinguaPractice(); return t('cmd.open_lingua_practice_done', 'Lingua Practice opened.'); } },
-    { id: 'open_test_prep_hub', opensPanel: 'testPrepHub', icon: '📝', roles: 'all', label: t('cmd.open_test_prep_hub', 'Open Test Prep Hub'), aliases: ['test prep', 'test prep hub', 'exam prep', 'practice questions', 'study exams'], hint: t('cmd.open_test_prep_hub_hint', 'Open free practice sets and study tools'), run: (c) => { c.openTestPrepHub(); return t('cmd.open_test_prep_hub_done', 'Test Prep Hub opened.'); } },
+    { id: 'open_community_catalog', opensPanel: 'communityCatalog', icon: '🗂️', roles: ['teacher', 'parent', 'independent'], label: t('cmd.open_community_catalog', 'Open the Community Catalog'), aliases: ['community catalog', 'catalog', 'shared lessons', 'browse lessons', 'community'], hint: t('cmd.open_community_catalog_hint', 'Browse shared community lessons'), run: (c) => { c.openCommunityCatalog(); return openingView(c, t('educator_hub.community_catalog_title', 'Community Catalog')); } },
+    { id: 'open_dynamic_assessment', opensPanel: 'dynamicAssessment', icon: '📊', roles: 'teacher', label: t('cmd.open_dynamic_assessment', 'Open Dynamic Assessment'), aliases: ['dynamic assessment', 'progress monitoring', 'probe', 'cbm', 'assessment'], hint: t('cmd.open_dynamic_assessment_hint', 'Run a dynamic assessment'), run: (c) => { c.openDynamicAssessment(); return openingView(c, t('educator_hub.dynamic_assessment_title', 'Dynamic Assessment')); } },
+    { id: 'open_reading_library', opensPanel: 'readingLibrary', icon: '📚', roles: 'all', label: t('cmd.open_reading_library', 'Open the Reading Library'), aliases: ['reading library', 'library', 'books', 'picture books', 'storyweaver', 'read a book'], hint: t('cmd.open_reading_library_hint', 'Browse open picture books in 10 languages'), run: (c) => { c.openReadingLibrary(); return openingView(c, t('learning_hub.reading_library_title', 'Reading Library')); } },
+    { id: 'open_open_groove', opensPanel: 'openGroove', icon: '🎛️', roles: 'all', label: t('cmd.open_open_groove', 'Open Open Groove Studio'), aliases: ['open groove', 'groove studio', 'music studio', 'beat maker', 'beats', 'synth', 'composer'], hint: t('cmd.open_open_groove_hint', 'Make beats, synth patterns, and notation-aware music'), run: (c) => { c.openOpenGroove(); return openingView(c, t('learning_hub.open_groove_title', 'Open Groove Studio')); } },
+    { id: 'open_timeline_studio', opensPanel: 'timelineStudio', icon: '🕰️', roles: 'all', label: t('cmd.open_timeline_studio', 'Open Timeline Studio'), aliases: ['timeline studio', 'timeline maker', 'sequence builder', 'chronology', 'history timeline'], hint: t('cmd.open_timeline_studio_hint', 'Build and verify accessible timelines'), run: (c) => { c.openTimelineStudio(); return openingView(c, t('learning_hub.timeline_studio_title', 'Timeline Studio')); } },
+    { id: 'open_lingua_practice', opensPanel: 'linguaPractice', icon: 'A/文', roles: 'all', label: t('cmd.open_lingua_practice', 'Open Lingua Practice'), aliases: ['lingua practice', 'language practice', 'practice language', 'vocabulary practice', 'multilingual practice'], hint: t('cmd.open_lingua_practice_hint', 'Practice vocabulary and language from the current source'), run: (c) => { c.openLinguaPractice(); return openingView(c, t('learning_hub.lingua_title', 'Lingua Practice')); } },
+    { id: 'open_test_prep_hub', opensPanel: 'testPrepHub', icon: '📝', roles: 'all', label: t('cmd.open_test_prep_hub', 'Open Test Prep Hub'), aliases: ['test prep', 'test prep hub', 'exam prep', 'practice questions', 'study exams'], hint: t('cmd.open_test_prep_hub_hint', 'Open free practice sets and study tools'), run: (c) => { c.openTestPrepHub(); return openingView(c, t('learning_hub.test_prep_title', 'Test Prep Hub')); } },
     { id: 'start_test_prep_hands_free', icon: '\uD83C\uDFA4', roles: 'all', when: (c) => !!c.testPrepHubOpen && typeof c.requestTestPrepVoiceControl === 'function', label: t('cmd.start_test_prep_hands_free', 'Start hands-free Test Prep'), aliases: ['start hands free test prep', 'start test prep voice', 'hands free practice', 'voice practice', 'begin hands free'], hint: t('cmd.start_test_prep_hands_free_hint', 'Start voice control for the active Test Prep practice set'), run: (c) => { const status = c.requestTestPrepVoiceControl('start'); return status && status.message ? status.message : t('cmd.start_test_prep_hands_free_unavailable', 'Hands-free Test Prep is not ready yet.'); } },
     { id: 'test_prep_hands_free_status', icon: '\u2139\uFE0F', roles: 'all', when: (c) => !!c.testPrepHubOpen && typeof c.requestTestPrepVoiceControl === 'function', label: t('cmd.test_prep_hands_free_status', 'Check Test Prep voice status'), aliases: ['test prep voice status', 'hands free status', 'is test prep listening', 'can i start hands free'], hint: t('cmd.test_prep_hands_free_status_hint', 'Hear whether the active Test Prep set is ready for voice control'), run: (c) => { const status = c.requestTestPrepVoiceControl('status'); return status && status.message ? status.message : t('cmd.test_prep_hands_free_status_unavailable', 'Test Prep voice status is unavailable while the hub is loading.'); } },
-    { id: 'open_research_hub', opensPanel: 'researchHub', icon: '🔍', roles: 'all', label: t('cmd.open_research_hub', 'Open Research Hub'), aliases: ['research hub', 'research', 'credible sources', 'source finder', 'find sources', 'research tool'], hint: t('cmd.open_research_hub_hint', 'Find and organize credible research sources'), run: (c) => { c.openResearchHub(); return t('cmd.open_research_hub_done', 'Research Hub opened.'); } },
-    { id: 'open_lit_lab', opensPanel: 'litLab', icon: '📚', roles: 'all', label: t('cmd.open_lit_lab', 'Open Lit Lab'), aliases: ['lit lab', 'literature lab', 'reading lab', 'story lab', 'literature tools'], hint: t('cmd.open_lit_lab_hint', 'Explore literature and reading activities'), run: (c) => { c.openLitLab(); return t('cmd.open_lit_lab_done', 'Lit Lab opened.'); } },
-    { id: 'open_learning_web_explorer', opensPanel: 'learningWebExplorer', icon: '🕸️', roles: 'all', label: t('cmd.open_learning_web_explorer', 'Open Learning Web: Explore'), aliases: ['learning web explorer', 'explore learning web', 'knowledge graph', 'standards graph', 'connections map', 'learning graph'], hint: t('cmd.open_learning_web_explorer_hint', 'Explore standards, concepts, lessons, evidence, and word connections in one map'), run: (c) => { c.openLearningWebExplorer(); return t('cmd.open_learning_web_explorer_done', 'Learning Web: Explore opened.'); } },
-    { id: 'open_mind_map', opensPanel: 'mindMap', icon: '🗺️', roles: 'teacher', label: t('cmd.open_mind_map', 'Open Learning Web: Unit Path'), aliases: ['learning web', 'unit path', 'throughline', 'mind map', 'unit map', 'concept map', 'visual map'], hint: t('cmd.open_mind_map_hint', 'Map lessons and explore linked standards, evidence, and unit connections'), run: (c) => { c.openMindMap(); return t('cmd.open_mind_map_done', 'Learning Web: Unit Path opened.'); } },
-    { id: 'open_poet_tree', opensPanel: 'poetTree', icon: '🌳', roles: 'all', label: t('cmd.open_poet_tree', 'Open Poet Tree'), aliases: ['poet tree', 'poetry tree', 'poem builder', 'poetry lab', 'write poetry'], hint: t('cmd.open_poet_tree_hint', 'Build poems with guided branches'), run: (c) => { c.openPoetTree(); return t('cmd.open_poet_tree_done', 'Poet Tree opened.'); } },
+    { id: 'open_research_hub', opensPanel: 'researchHub', icon: '🔍', roles: 'all', label: t('cmd.open_research_hub', 'Open Research Hub'), aliases: ['research hub', 'research', 'credible sources', 'source finder', 'find sources', 'research tool'], hint: t('cmd.open_research_hub_hint', 'Find and organize credible research sources'), run: (c) => { c.openResearchHub(); return openingView(c, t('learning_hub.research_title', 'Research Hub')); } },
+    { id: 'open_lit_lab', opensPanel: 'litLab', icon: '📚', roles: 'all', label: t('cmd.open_lit_lab', 'Open Lit Lab'), aliases: ['lit lab', 'literature lab', 'reading lab', 'story lab', 'literature tools'], hint: t('cmd.open_lit_lab_hint', 'Explore literature and reading activities'), run: (c) => { c.openLitLab(); return openingView(c, t('learning_hub.litlab_title', 'Lit Lab')); } },
+    { id: 'open_learning_web_explorer', opensPanel: 'learningWebExplorer', icon: '🕸️', roles: 'all', label: t('cmd.open_learning_web_explorer', 'Open Learning Web: Explore'), aliases: ['learning web explorer', 'explore learning web', 'knowledge graph', 'standards graph', 'connections map', 'learning graph'], hint: t('cmd.open_learning_web_explorer_hint', 'Explore standards, concepts, lessons, evidence, and word connections in one map'), run: (c) => { c.openLearningWebExplorer(); return openingView(c, t('learning_hub.learning_web_explorer_title', 'Learning Web: Explore')); } },
+    { id: 'open_mind_map', opensPanel: 'mindMap', icon: '🗺️', roles: 'teacher', label: t('cmd.open_mind_map', 'Open Learning Web: Unit Path'), aliases: ['learning web', 'unit path', 'throughline', 'mind map', 'unit map', 'concept map', 'visual map'], hint: t('cmd.open_mind_map_hint', 'Map lessons and explore linked standards, evidence, and unit connections'), run: (c) => { c.openMindMap(); return openingView(c, t('learning_hub.throughline_title', 'Learning Web: Unit Path')); } },
+    { id: 'open_poet_tree', opensPanel: 'poetTree', icon: '🌳', roles: 'all', label: t('cmd.open_poet_tree', 'Open Poet Tree'), aliases: ['poet tree', 'poetry tree', 'poem builder', 'poetry lab', 'write poetry'], hint: t('cmd.open_poet_tree_hint', 'Build poems with guided branches'), run: (c) => { c.openPoetTree(); return openingView(c, t('learning_hub.poettree_title', 'Poet Tree')); } },
     { id: 'find_reading', opensPanel: 'readingLibrary', icon: '📚', roles: 'all', label: t('cmd.find_reading', 'Find the right book'), aliases: ['find a book', 'find books about', 'recommend a book', 'suggest a book', 'book about', 'books about', 'reading about', 'learn about', 'science article about', 'primary source about'], hint: t('cmd.find_reading_hint', 'Ask by topic, grade, language, source, or type'), run: (c, params) => runFindReadingCommand(c, params || {}, t) },
 
     // ── Create from this content (author roles) + submit (student) ──
@@ -1721,11 +1735,11 @@ function buildAlloCommands(ctx, opts = {}) { if (ctx && typeof ctx.t === 'functi
     { id: 'generate_sentence_frames', icon: '🧩', roles: ['teacher', 'parent', 'independent'], when: (c) => !!c.hasSourceOrAnalysis, label: t('cmd.generate_sentence_frames', 'Make writing supports'), aliases: ['writing supports', 'writing scaffolds', 'make sentence frames', 'sentence frames', 'sentence starters', 'scaffolds', 'language support'], hint: t('cmd.generate_sentence_frames_hint', 'Generate writing supports from the current content'), run: (c, p) => { _runResourceGeneration(c, 'generateSentenceFrames', p); return t('cmd.generate_sentence_frames_done', 'Generating writing supports…'); }, runAsync: (c, p) => Promise.resolve(_runResourceGeneration(c, 'generateSentenceFrames', p)).then(() => t('cmd.generate_sentence_frames_ready', 'Writing supports ready.')) },
     { id: 'generate_analysis', icon: '🔬', roles: ['teacher', 'parent', 'independent'], when: (c) => !!c.hasSourceOrAnalysis, label: t('cmd.generate_analysis', 'Analyze this source'), aliases: ['analyze', 'analysis', 'source analysis', 'analyze this'], hint: t('cmd.generate_analysis_hint', 'Run a source analysis on the current content'), run: (c) => { c.generateAnalysis(); return t('cmd.generate_analysis_done', 'Analyzing this source…'); }, runAsync: (c) => Promise.resolve(c.generateAnalysis()).then(() => t('cmd.generate_analysis_ready', 'Source analysis ready.')) },
     { id: 'submit_work', icon: '📨', roles: 'student', when: (c) => !c.isTeacherMode, label: t('cmd.submit_work', 'Submit my work'), aliases: ['submit', 'submit my work', 'hand it in', 'turn in'], hint: t('cmd.submit_work_hint', 'Send your work to your teacher'), run: (c) => { c.submitWork(); return t('cmd.submit_work_done', 'Opening the submit dialog…'); } },
-    { id: 'open_assignment_directions', icon: '📋', roles: 'student', when: (c) => !!c.hasAssignmentDirections && !!c.openAssignmentDirections, label: t('directions.title', 'Open assignment directions'), aliases: ['assignment directions', 'read directions', 'show directions', 'what do i do', 'what am i supposed to do'], hint: t('directions.subtitle', 'Open the directions and goals for this assignment'), run: (c) => { c.openAssignmentDirections(); return 'Assignment directions opened.'; } },
+    { id: 'open_assignment_directions', icon: '📋', roles: 'student', when: (c) => !!c.hasAssignmentDirections && !!c.openAssignmentDirections, label: t('directions.title', 'Open assignment directions'), aliases: ['assignment directions', 'read directions', 'show directions', 'what do i do', 'what am i supposed to do'], hint: t('directions.subtitle', 'Open the directions and goals for this assignment'), run: (c) => { c.openAssignmentDirections(); return openingView(c, t('directions.assignment_directions_title', 'Assignment directions')); } },
     { id: 'check_assignment_progress', icon: '🎯', roles: 'student', when: (c) => !!c.getAssignmentProgress && !!c.getAssignmentProgress(), label: t('directions.your_goals', 'Check assignment progress'), aliases: ['check my progress', 'my progress', 'how am i doing', 'what is left', 'goals left'], hint: t('directions.signals_note', 'Hear how many assignment goals are complete'), run: (c) => { const p = c.getAssignmentProgress(); return p ? ((p.title ? p.title + ': ' : '') + p.done + ' of ' + p.total + ' goals complete.') : 'No assignment progress is available yet.'; } },
     { id: 'save_my_work', icon: '💾', roles: 'student', when: (c) => !!c.canSaveStudentWork && !!c.saveStudentWork, label: t('modals.save_project.title', 'Save my work'), aliases: ['save my work', 'download my work', 'save project', 'keep my work'], hint: t('modals.save_project.filename_label', 'Save a student work file on this device'), run: (c) => { c.saveStudentWork(); return 'Save my work dialog opened.'; } },
     { id: 'next_assignment_step', icon: '\u27A1\uFE0F', roles: 'student', when: (c) => !!c.getNextAssignmentStep && !!c.getNextAssignmentStep() && !!c.openNextAssignmentStep, label: t('cmd.next_assignment_step', 'What should I do next?'), aliases: ['what should i do next', 'next step', 'where do i go next', 'next activity', 'continue assignment'], hint: t('cmd.next_assignment_step_hint', 'Open the recommended next activity or goal'), run: (c) => { const step = c.openNextAssignmentStep(); return step ? ((step.goalLabel ? step.goalLabel + ': ' : '') + 'Opening ' + (step.title || 'your next activity') + '.') : t('directions.all_done', 'Every assignment goal is complete.'); } },
-    { id: 'read_assignment_directions', icon: '\u{1F50A}', roles: 'student', when: (c) => !!c.hasAssignmentDirections && !!c.readAssignmentDirections, label: t('cmd.read_assignment_directions', 'Read my directions aloud'), aliases: ['read directions aloud', 'read my directions', 'say the directions', 'listen to directions'], hint: t('cmd.read_assignment_directions_hint', 'Open the directions and start read-aloud'), run: (c) => { c.readAssignmentDirections(); return t('cmd.read_assignment_directions_done', 'Assignment directions opened for read-aloud.'); } },
+    { id: 'read_assignment_directions', icon: '\u{1F50A}', roles: 'student', when: (c) => !!c.hasAssignmentDirections && !!c.readAssignmentDirections, label: t('cmd.read_assignment_directions', 'Read my directions aloud'), aliases: ['read directions aloud', 'read my directions', 'say the directions', 'listen to directions'], hint: t('cmd.read_assignment_directions_hint', 'Open the directions and start read-aloud'), run: (c) => { c.readAssignmentDirections(); return openingView(c, t('directions.assignment_directions_title', 'Assignment directions')); } },
     { id: 'show_success_criteria', icon: '\u{1F3C1}', roles: 'student', when: (c) => !!c.getSuccessCriteria && !!c.getSuccessCriteria(), label: t('cmd.show_success_criteria', 'Show the success criteria'), aliases: ['show rubric', 'what does success look like', 'success criteria', 'grading rubric', 'how will this be graded'], hint: t('cmd.show_success_criteria_hint', 'Hear the assignment goals or current rubric criteria'), run: (c) => { const r = c.getSuccessCriteria(); return r && r.criteria && r.criteria.length ? ((r.title ? r.title + ': ' : '') + r.criteria.slice(0, 6).join('; ') + '.') : t('cmd.show_success_criteria_none', 'No success criteria are available yet.'); } },
     { id: 'send_teacher_signal', icon: '\u270B', roles: 'student', when: (c) => !!c.activeSessionCode && !c.isTeacherMode && !!c.sendTeacherSignal, label: t('cmd.send_teacher_signal', 'Ask my teacher for help'), aliases: ['tell teacher i am stuck', 'ask teacher to slow down', 'ask teacher to repeat', 'tell teacher i am ready'], hint: t('cmd.send_teacher_signal_hint', 'Send one private, fixed-choice signal in the live session'), run: (c, p) => { const raw = String((p && p.signal) || '').toLowerCase(); const signal = /slow/.test(raw) ? 'slow' : /repeat|again/.test(raw) ? 'repeat' : /ready|done/.test(raw) ? 'ready' : /stuck|help|confus/.test(raw) ? 'stuck' : ''; if (!signal) { if (c.openStudentSignals) c.openStudentSignals(); return t('cmd.open_student_signal_done', 'Teacher signal panel opened. Pick one option to send.'); } const sent = c.sendTeacherSignal(signal); return sent === false ? t('cmd.send_teacher_signal_failed', 'The signal could not be sent. Check the live session and try again.') : t('live_signals.sent', 'Signal sent to your teacher.'); } },
     { id: 'review_teacher_feedback', icon: '\u{1F4AC}', roles: 'student', when: (c) => !!c.getTeacherFeedback && !!c.getTeacherFeedback(), label: t('cmd.review_teacher_feedback', 'Review teacher feedback'), aliases: ['teacher feedback', 'review feedback', 'what did my teacher say', 'returned feedback', 'comments from teacher'], hint: t('cmd.review_teacher_feedback_hint', 'Hear returned feedback when it is available'), run: (c) => { const f = c.getTeacherFeedback(); return f ? ((f.title ? f.title + ': ' : '') + f.text) : t('cmd.review_teacher_feedback_none', 'No returned teacher feedback is available yet.'); } },
@@ -1734,9 +1748,9 @@ function buildAlloCommands(ctx, opts = {}) { if (ctx && typeof ctx.t === 'functi
     { id: 'font_bigger', icon: '🔍', roles: 'all', label: t('cmd.font_bigger', 'Make the text bigger'), aliases: ['bigger text', 'larger text', 'increase font', 'increase text size', 'make text bigger', 'zoom in text'], hint: t('cmd.font_bigger_hint', '+2 to the reading font size'), run: (c) => { const v = c.fontBigger(); return t('cmd.font_bigger_done', 'Text size increased to ') + v + '.'; } },
     { id: 'font_smaller', icon: '🔎', roles: 'all', label: t('cmd.font_smaller', 'Make the text smaller'), aliases: ['smaller text', 'decrease font', 'reduce text', 'make text smaller'], hint: t('cmd.font_smaller_hint', '−2 to the reading font size'), run: (c) => { const v = c.fontSmaller(); return t('cmd.font_smaller_done', 'Text size decreased to ') + v + '.'; } },
     { id: 'font_reset', icon: '↩️', roles: 'all', label: t('cmd.font_reset', 'Reset the text size'), aliases: ['reset font', 'normal text size', 'default font'], hint: t('cmd.font_reset_hint', 'Back to the default size'), run: (c) => { c.resetFontSize(); return t('cmd.font_reset_done', 'Text size reset to default.'); } },
-    { id: 'open_text_settings', icon: '🔤', roles: 'all', label: t('cmd.open_text_settings', 'Open text settings'), aliases: ['text settings', 'font settings', 'dyslexia font', 'spacing'], hint: t('cmd.open_text_settings_hint', 'Font, spacing, and color options'), run: (c) => { c.setShowTextSettings(true); return t('cmd.open_text_settings_done', 'Text settings opened.'); } },
-    { id: 'open_voice_settings', icon: '🗣️', roles: 'all', label: t('cmd.open_voice_settings', 'Open voice settings'), aliases: ['voice settings', 'speech settings', 'tts settings', 'speaking voice', 'volume'], hint: t('cmd.open_voice_settings_hint', 'Voice, speed, and volume'), run: (c) => { c.setShowVoiceSettings(true); return t('cmd.open_voice_settings_done', 'Voice settings opened.'); } },
-    { id: 'read_this_page', opensPanel: 'readThisPage', icon: '📖', roles: 'all', label: t('cmd.read_this_page', 'Read this page to me'), aliases: ['read aloud', 'read page', 'read it', 'listen'], hint: t('cmd.read_this_page_hint', 'Opens the page reader'), run: (c) => { c.setShowReadThisPage(true); return t('cmd.read_this_page_done', 'Page reader opened — choose where to start.'); } },
+    { id: 'open_text_settings', icon: '🔤', roles: 'all', label: t('cmd.open_text_settings', 'Open text settings'), aliases: ['text settings', 'font settings', 'dyslexia font', 'spacing'], hint: t('cmd.open_text_settings_hint', 'Font, spacing, and color options'), run: (c) => { c.setShowTextSettings(true); return openingView(c, t('voice.screen.text_settings', 'Text settings')); } },
+    { id: 'open_voice_settings', icon: '🗣️', roles: 'all', label: t('cmd.open_voice_settings', 'Open voice settings'), aliases: ['voice settings', 'speech settings', 'tts settings', 'speaking voice', 'volume'], hint: t('cmd.open_voice_settings_hint', 'Voice, speed, and volume'), run: (c) => { c.setShowVoiceSettings(true); return openingView(c, t('voice.screen.voice_settings', 'Voice settings')); } },
+    { id: 'read_this_page', opensPanel: 'readThisPage', icon: '📖', roles: 'all', label: t('cmd.read_this_page', 'Read this page to me'), aliases: ['read aloud', 'read page', 'read it', 'listen'], hint: t('cmd.read_this_page_hint', 'Opens the page reader'), run: (c) => { c.setShowReadThisPage(true); return openingView(c, t('read_this_page.title', 'Read This Page')); } },
     // Adventure accessibility parity. These commands call host-owned state
     // seams, so chat, browser speech, and Whisper all reach the same behavior
     // as the visible controls. The launch command is intentionally interactive
@@ -1791,9 +1805,9 @@ function buildAlloCommands(ctx, opts = {}) { if (ctx && typeof ctx.t === 'functi
     { id: 'cycle_reading_theme', icon: '🎨', roles: 'all', label: t('cmd.cycle_reading_theme', 'Change the reading theme'), aliases: ['reading theme', 'next reading theme', 'sepia', 'dyslexia theme', 'reading color', 'paper color'], hint: t('cmd.cycle_reading_theme_hint', 'Cycle warm, sepia, dark, dyslexia-friendly, and more'), run: (c) => { const th = c.cycleReadingTheme(); return t('cmd.cycle_reading_theme_done', 'Reading theme: ') + th + '.'; } },
     { id: 'line_spacing_more', icon: '↕️', roles: 'all', label: t('cmd.line_spacing_more', 'Increase line spacing'), aliases: ['more line spacing', 'increase spacing', 'wider lines', 'space out lines'], hint: t('cmd.line_spacing_more_hint', '+0.1 to the line height'), run: (c) => { const v = c.lineSpacingMore(); return t('cmd.line_spacing_more_done', 'Line spacing set to ') + v + '.'; } },
     { id: 'line_spacing_less', icon: '🤏', roles: 'all', label: t('cmd.line_spacing_less', 'Decrease line spacing'), aliases: ['less line spacing', 'decrease spacing', 'tighter lines'], hint: t('cmd.line_spacing_less_hint', '−0.1 to the line height'), run: (c) => { const v = c.lineSpacingLess(); return t('cmd.line_spacing_less_done', 'Line spacing set to ') + v + '.'; } },
-    { id: 'open_study_timer', icon: '⏲️', roles: 'all', label: t('cmd.open_study_timer', 'Start a study timer'), aliases: ['study timer', 'timer', 'pomodoro', 'focus timer', 'countdown'], hint: t('cmd.open_study_timer_hint', 'A focus / break timer'), run: (c) => { c.openStudyTimer(); return t('cmd.open_study_timer_done', 'Study timer opened.'); } },
-    { id: 'open_sel_hub', opensPanel: 'selHub', icon: '💚', roles: 'all', label: t('cmd.open_sel_hub', 'Open the SEL Hub'), aliases: ['sel hub', 'social emotional', 'feelings', 'check in', 'emotions', 'calm corner'], hint: t('cmd.open_sel_hub_hint', 'Social-emotional learning tools'), run: (c) => { c.openSelHub(); return t('cmd.open_sel_hub_done', 'SEL Hub opened.'); } },
-    { id: 'open_submission_inbox', icon: '📥', roles: 'teacher', label: t('cmd.open_submission_inbox', 'Open the submission inbox'), aliases: ['submission inbox', 'submissions', 'student work', 'turned in', 'inbox'], hint: t('cmd.open_submission_inbox_hint', 'Review work students have submitted'), run: (c) => { c.openSubmissionInbox(); return t('cmd.open_submission_inbox_done', 'Submission inbox opened.'); } },
+    { id: 'open_study_timer', icon: '⏲️', roles: 'all', label: t('cmd.open_study_timer', 'Start a study timer'), aliases: ['study timer', 'timer', 'pomodoro', 'focus timer', 'countdown'], hint: t('cmd.open_study_timer_hint', 'A focus / break timer'), run: (c) => { c.openStudyTimer(); return openingView(c, t('voice.screen.timer', 'Study timer')); } },
+    { id: 'open_sel_hub', opensPanel: 'selHub', icon: '💚', roles: 'all', label: t('cmd.open_sel_hub', 'Open the SEL Hub'), aliases: ['sel hub', 'social emotional', 'feelings', 'check in', 'emotions', 'calm corner'], hint: t('cmd.open_sel_hub_hint', 'Social-emotional learning tools'), run: (c) => { c.openSelHub(); return openingView(c, t('learning_hub.sel_title', 'SEL Hub')); } },
+    { id: 'open_submission_inbox', icon: '📥', roles: 'teacher', label: t('cmd.open_submission_inbox', 'Open the submission inbox'), aliases: ['submission inbox', 'submissions', 'student work', 'turned in', 'inbox'], hint: t('cmd.open_submission_inbox_hint', 'Review work students have submitted'), run: (c) => { c.openSubmissionInbox(); return openingView(c, t('cmd.submission_inbox_title', 'Submission inbox')); } },
     { id: 'toggle_cloud_sync', icon: '☁️', roles: 'teacher', label: t('cmd.toggle_cloud_sync', 'Turn cloud sync on or off'), aliases: ['cloud sync', 'sync', 'cloud save', 'backup', 'enable sync'], hint: t('cmd.toggle_cloud_sync_hint', 'Sync your work to the cloud (asks consent the first time)'), run: (c) => { const r = c.toggleCloudSync(); return r === 'off' ? t('cmd.toggle_cloud_sync_off', 'Cloud sync turned off.') : t('cmd.toggle_cloud_sync_consent', 'Opening the cloud-sync consent dialog — confirm there to turn it on.'); } },
     { id: 'generate_outline', icon: '🗂️', roles: ['teacher', 'parent', 'independent'], when: (c) => !!c.hasSourceOrAnalysis, label: t('cmd.generate_outline', 'Make a concept outline'), aliases: ['outline', 'concept outline', 'make an outline', 'structure', 'summary outline'], hint: t('cmd.generate_outline_hint', 'Generate an outline from the current content'), run: (c) => { c.generateOutline(); return t('cmd.generate_outline_done', 'Generating an outline…'); } },
     { id: 'export_pack', icon: '📦', roles: ['teacher', 'parent', 'independent'], when: (c) => !!c.hasSourceOrAnalysis, label: t('cmd.export_pack', 'Download the lesson pack'), aliases: ['export pack', 'download pack', 'download lesson', 'save lesson', 'export html'], hint: t('cmd.export_pack_hint', 'Download the lesson as a self-contained file'), run: (c) => { c.exportPack(); return t('cmd.export_pack_done', 'Preparing the lesson pack download…'); } },
@@ -1801,7 +1815,7 @@ function buildAlloCommands(ctx, opts = {}) { if (ctx && typeof ctx.t === 'functi
     // ── Round-2 coverage (2026-06-14, discovery wfi4bz28q) — each maps to ONE App-scope handler
     //    (verified by symbol). pipeline_* gate on pipelineOpen / pipelineFixRunning. ──
     { id: 'launch_flashcards', icon: '🃏', roles: 'all', when: (c) => !!c.contentIsGlossary, label: t('cmd.launch_flashcards', 'Study with flashcards'), aliases: ['flashcards', 'flash cards', 'study cards', 'review cards', 'study mode'], hint: t('cmd.launch_flashcards_hint', 'Study this glossary as a flashcard deck'), run: (c) => { c.launchFlashcards(); return t('cmd.launch_flashcards_done', 'Flashcards ready.'); } },
-    { id: 'open_persona_chat', icon: '🎭', roles: 'all', when: (c) => !c.studentAiFeaturesHidden && typeof c.openPersona === 'function', label: t('cmd.open_persona_chat', 'Open Persona interview'), aliases: ['persona', 'interview', 'interview mode', 'talk to a character', 'role play', 'historical figure'], hint: t('cmd.open_persona_chat_hint', 'Interview an AI persona about this topic'), run: (c) => { c.openPersona(); return t('cmd.open_persona_chat_done', 'Persona interview opened.'); } },
+    { id: 'open_persona_chat', icon: '🎭', roles: 'all', when: (c) => !c.studentAiFeaturesHidden && typeof c.openPersona === 'function', label: t('cmd.open_persona_chat', 'Open Persona interview'), aliases: ['persona', 'interview', 'interview mode', 'talk to a character', 'role play', 'historical figure'], hint: t('cmd.open_persona_chat_hint', 'Interview an AI persona about this topic'), run: (c) => { c.openPersona(); return openingView(c, t('tour.persona_title', 'Persona interview')); } },
     { id: 'clear_my_answers', icon: '🧹', roles: 'all', when: (c) => !!c.contentLoaded, label: t('cmd.clear_my_answers', 'Clear my answers (start over)'), aliases: ['clear answers', 'reset answers', 'start over', 'erase my answers', 'redo activity'], hint: t('cmd.clear_my_answers_hint', 'Reset your responses on this activity'), run: (c) => { c.resetScaffolds(); return t('cmd.clear_my_answers_done', 'Confirm in the dialog to clear your answers.'); } },
     { id: 'clear_workspace', icon: '🗑️', roles: 'teacher', destructive: true, label: t('cmd.clear_workspace', 'Clear everything and start fresh'), aliases: ['clear workspace', 'clear all', 'start fresh', 'clear history', 'reset everything', 'blank slate'], hint: t('cmd.clear_workspace_hint', 'Removes the current content and history — asks first'), run: (c) => { c.clearWorkspace(); return t('cmd.clear_workspace_done', 'Workspace cleared.'); } },
     { id: 'undo_settings', icon: '⏪', roles: ['teacher', 'parent', 'independent'], label: t('cmd.undo_settings', 'Undo my last settings change'), aliases: ['undo settings', 'restore settings', 'revert settings', 'undo that change'], hint: t('cmd.undo_settings_hint', 'Restore the previous lesson settings (not generated content)'), run: (c) => { c.restoreLastSettings(); return t('cmd.undo_settings_done', 'Restored your previous settings (if there was a change to undo).'); } },
@@ -1810,7 +1824,12 @@ function buildAlloCommands(ctx, opts = {}) { if (ctx && typeof ctx.t === 'functi
     { id: 'set_ui_language', icon: '🌐', roles: 'all', label: t('cmd.set_ui_language', 'Change the interface language'), aliases: ['interface language', 'app language', 'ui language', 'menu language', 'change interface language', 'language of the app', 'change language', 'switch language', 'my language'], hint: t('cmd.set_ui_language_hint', 'Jump to the language picker in the header'), run: (c) => { return c.spotlightUiLanguage() ? t('cmd.set_ui_language_done', 'Pointed you to the language picker in the header — choose your language there.') : t('cmd.set_ui_language_miss', 'The interface-language picker is in the top menu bar.'); } },
     { id: 'pipeline_new_doc', icon: '🆕', roles: 'teacher', destructive: true, when: (c) => !!c.pipelineOpen, label: t('cmd.pipeline_new_doc', 'Start over with a new document'), aliases: ['new document', 'new pdf', 'another document', 'clear pipeline', 'upload new'], hint: t('cmd.pipeline_new_doc_hint', 'Clear this result and upload a new file'), run: (c) => { c.startNewPdfAudit(); return t('cmd.pipeline_new_doc_done', 'Cleared — upload a new document to begin.'); } },
   ];
-  const startPageReader = (c) => { if (typeof c.startReadThisPage === 'function') { c.startReadThisPage(); return t('cmd.read_this_page_done', 'Reading this page aloud.'); } if (typeof c.openReadThisPage === 'function') c.openReadThisPage(); else c.setShowReadThisPage(true); return t('cmd.read_this_page_opened', 'Page reader opened. Choose where to start.'); };
+  const startPageReader = (c) => {
+    if (typeof c.startReadThisPage === 'function') c.startReadThisPage();
+    else if (typeof c.openReadThisPage === 'function') c.openReadThisPage();
+    else c.setShowReadThisPage(true);
+    return openingView(c, t('read_this_page.title', 'Read This Page'));
+  };
   cmds.filter((command) => command.id === 'read_page_aloud' || command.id === 'read_this_page').forEach((command) => { command.when = (c) => typeof c.startReadThisPage === 'function' || typeof c.openReadThisPage === 'function' || typeof c.setShowReadThisPage === 'function'; command.hint = t('cmd.read_this_page_hint', 'Starts reading the current page aloud'); command.run = startPageReader; });
   cmds.push(
     { id: 'pause_read_this_page', icon: '\u23F8', roles: 'all', when: (c) => !!c.readThisPageIsOpen && typeof c.pauseReadThisPage === 'function' && (!c.readThisPagePlaybackState || c.readThisPagePlaybackState === 'reading'), label: t('cmd.pause_read_this_page', 'Pause page reading'), aliases: ['pause page reader', 'pause reading', 'pause read aloud', 'hold reading'], hint: t('cmd.pause_read_this_page_hint', 'Pause the current page narration'), run: (c) => c.pauseReadThisPage() ? t('cmd.pause_read_this_page_done', 'Page reading paused.') : t('cmd.pause_read_this_page_idle', 'Nothing is currently being read.') },
@@ -10710,7 +10729,7 @@ function createVoiceLoop(getCtx, opts = {}) {
         announce(prompt);
       }
       else if (r && r.handled) {
-        announce(r.narration, !r.suppressVoiceReply);
+        announce(r.narration, !r.suppressVoiceReply, { toast: !isPanelRequest(r.commandId) });
         if (r.pending && r.completion && typeof r.completion.then === "function") {
           const completionSession = sessionSerial;
           r.completion.then((done) => {
@@ -11420,6 +11439,7 @@ const COMMAND_FAVORITES_LIMIT = 8;
 const COMMAND_USAGE_KEY = 'allo_command_usage_v1';
 const COMMAND_USAGE_LIMIT = 80;
 const ALLO_COMMAND_PALETTE_OPEN_EVENT = 'alloflow:open-command-palette';
+const LOADING_DIALOG = '[role="dialog"][aria-modal="true"][aria-labelledby^="allo-module-loading-"]';
 
 function _safeCommandId(value) {
   const id = String(value || '');
@@ -11512,6 +11532,14 @@ function _ensureAlloCommandsA11yCss() {
     '@media (forced-colors: active) { [data-allo-command-palette="true"] .allo-docsuite { border: 1px solid CanvasText !important; } [data-allo-command-palette="true"] :focus-visible, [data-allo-command-progress="true"] :focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; } }',
     '@media (prefers-reduced-motion: reduce) { [data-allo-command-palette="true"], [data-allo-command-palette="true"] *, [data-allo-command-progress="true"], [data-allo-command-progress="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }',
     '[data-acmd-end="4"]{inset-inline-end:1rem;}',
+    '[data-allo-command-progress][data-allo-progress-edge] { inset-inline-end: env(safe-area-inset-right, 0px); }',
+    '[data-allo-progress-edge]:dir(rtl) { inset-inline-end: env(safe-area-inset-left, 0px); }',
+    '[data-allo-progress-edge]:dir(rtl) svg { transform: scaleX(-1); }',
+    '[data-allo-progress-edge] [data-allo-progress-pill], [data-allo-progress-edge] button { border-start-start-radius: 1rem; border-end-start-radius: 1rem; border-start-end-radius: 0; border-end-end-radius: 0; }',
+    '[data-allo-command-progress][data-allo-progress-edge] button { min-height: 44px; min-width: 44px; }',
+    'body:has([data-live-dock-launcher="true"]) [data-allo-progress-edge] { --allo-progress-dock-gap: 3.5rem; }',
+    '@media (forced-colors: active) { [data-allo-progress-edge] [data-allo-progress-pill] { border: 1px solid ButtonText !important; } [data-allo-progress-edge] button { background: ButtonFace !important; color: ButtonText !important; } }',
+    '[data-allo-command-progress][data-allo-progress-edge] button:focus-visible { outline-offset: -4px !important; }',
     ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) :is([data-allo-command-palette="true"],[data-allo-command-progress="true"]) button:is(:disabled,[aria-disabled="true"]) { background-color: #1e293b !important; color: #cbd5e1 !important; border: 2px dashed #64748b !important; opacity: 1 !important; cursor: not-allowed !important; }',
     ':is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-allo-command-palette="true"],[data-allo-command-progress="true"]) button:is(:disabled,[aria-disabled="true"]), :is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-allo-command-palette="true"],[data-allo-command-progress="true"]) button:is(:disabled,[aria-disabled="true"]):hover { background-color: #000000 !important; background-image: none !important; color: #e2e8f0 !important; border: 2px dashed #94a3b8 !important; opacity: 1 !important; cursor: not-allowed !important; }',
   ].join('\n');
@@ -11552,7 +11580,11 @@ function _namedPaletteTool(ctx, commands, query) {
 }
 
 const AlloCommandPalette = ({ ctx }) => {
-  const [open, setOpen] = useState(false);
+  // Before a role is chosen, the host's default teacher flag is provisional.
+  // Keep the chooser in control, including on a return from the workspace.
+  const choosingRole = !ctx || ctx.onboardingStage === 'path' || ctx.onboardingStage === 'role';
+  const [requestedOpen, setOpen] = useState(false);
+  const open = requestedOpen && !choosingRole;
   const [query, setQuery] = useState('');
   const [sel, setSel] = useState(0);
   const [confirming, setConfirming] = useState(null);
@@ -11568,6 +11600,7 @@ const AlloCommandPalette = ({ ctx }) => {
   const inputRef = useRef(null);
   const prevFocusRef = useRef(null);
   const executedCommandRef = useRef(false);
+  const launchRef = useRef(null);
   const t = _mkT(ctx && ctx.t);
 
   const commands = useMemo(() => (open && ctx ? buildAlloCommands(ctx, { includeUnavailable: getCommandAudience(ctx) === 'teacher' }) : []), [open, ctx]);
@@ -11662,6 +11695,14 @@ const AlloCommandPalette = ({ ctx }) => {
   })();
 
   useEffect(() => {
+    if (choosingRole) {
+      prevFocusRef.current = null;
+      launchRef.current = null;
+      setOpen(false);
+      setQuery('');
+      setConfirming(null);
+    }
+    const blocked = () => choosingRole || document.body?.classList.contains('alloflow-launchpad-active');
     const rememberCurrentFocus = () => {
       try { prevFocusRef.current = document.activeElement; } catch (_) {}
     };
@@ -11670,6 +11711,7 @@ const AlloCommandPalette = ({ ctx }) => {
       const k = (e.key || '').toLowerCase();
       if (((e.ctrlKey || e.metaKey) && !e.shiftKey && k === 'k') || ((e.ctrlKey || e.metaKey) && e.shiftKey && k === 'p')) {
         e.preventDefault();
+        if (blocked()) return;
         setOpen((v) => {
           if (!v) rememberCurrentFocus();
           return !v;
@@ -11678,6 +11720,7 @@ const AlloCommandPalette = ({ ctx }) => {
       }
     };
     const onOpenRequest = (event) => {
+      if (blocked()) return;
       const requested = event && event.detail ? event.detail.query : '';
       const initialQuery = typeof requested === 'string' ? requested.trim().slice(0, 160) : '';
       setOpen((wasOpen) => {
@@ -11694,7 +11737,7 @@ const AlloCommandPalette = ({ ctx }) => {
       window.removeEventListener('keydown', onKey);
       window.removeEventListener(ALLO_COMMAND_PALETTE_OPEN_EVENT, onOpenRequest);
     };
-  }, []);
+  }, [choosingRole]);
 
   useEffect(() => {
     const onUsage = () => setUsageVersion((version) => version + 1);
@@ -11745,6 +11788,8 @@ const AlloCommandPalette = ({ ctx }) => {
         return;
       }
       if (event.key !== 'Tab') return;
+      // A loading dialog can remain underneath a reopened palette.
+      if (window.__alloFocusTrapStack?.length) event.stopPropagation();
       const focusable = getFocusable();
       if (!focusable.length) {
         event.preventDefault();
@@ -11800,6 +11845,34 @@ const AlloCommandPalette = ({ ctx }) => {
     try { if (window.alloAnnounce) window.alloAnnounce(msg); } catch (_) {}
     try { if (ctx && ctx.addToast) ctx.addToast(msg, type); } catch (_) {}
   }, [ctx]);
+  React.useLayoutEffect(() => {
+    const launch = launchRef.current;
+    // Warm dialogs capture their return target on mount without a loading gate.
+    // Yield to any panel that has already focused its own controls.
+    if (open || !launch?.restoreOnMount || document.activeElement !== document.body ||
+        document.querySelector(LOADING_DIALOG)) return;
+    const opener = launch.opener;
+    if (opener?.isConnected && opener !== document.body && !opener.disabled &&
+        !opener.closest('[hidden], [inert], [aria-hidden="true"]')) opener.focus({ preventScroll: true });
+  }, [open]);
+  useEffect(() => {
+    if (open || !launchRef.current) return;
+    const { message, priorDialogs, opener } = launchRef.current;
+    launchRef.current = null;
+    // After the commit a pending or failed gate already has a live status.
+    // Give only the newly mounted dialog a return target for Close or Escape.
+    const dialogs = Array.from(document.querySelectorAll(LOADING_DIALOG));
+    const added = dialogs.filter(dialog => !priorDialogs.has(dialog));
+    if (added.length === 1 && opener?.isConnected && opener !== document.body && opener !== document.documentElement) {
+      added[0].__alloReturnFocus = opener;
+    }
+    if (dialogs.length) return;
+    // Otherwise use a single informational channel, without a success badge.
+    try {
+      if (typeof ctx?.addToast === 'function') ctx.addToast(message, 'info');
+      else window.alloAnnounce?.(message);
+    } catch (_) {}
+  }, [open, ctx]);
   const toggleSelectedFavorite = useCallback(() => {
     if (!selectedCommandId || !selectedCommand || selectedCommand.available === false) return;
     setFavoriteCommandIds((previous) => {
@@ -11831,6 +11904,7 @@ const AlloCommandPalette = ({ ctx }) => {
     if (cmd.destructive && (!confirming || confirming !== cmd.id)) { setConfirming(cmd.id); return; }
     setConfirming(null);
     const opts = { confirmed: true, via: 'palette' };
+    const priorDialogs = isPanelRequest(cmd.id) ? new Set(document.querySelectorAll(LOADING_DIALOG)) : null;
     const stillListed = cmd.paletteToolId && _paletteStemTools(ctx, commands).some((tool) =>
       tool.id === cmd.id && tool.paletteToolId === cmd.paletteToolId && tool.label === cmd.label);
     const result = !cmd.paletteToolId ? executeCommand(ctx, cmd, {}, opts)
@@ -11843,8 +11917,15 @@ const AlloCommandPalette = ({ ctx }) => {
     }
     rememberCommand(cmd.id);
     executedCommandRef.current = true;
+    if (result.narration && !result.pending && priorDialogs) {
+      const previous = prevFocusRef.current;
+      const opener = previous?.closest?.(LOADING_DIALOG)?.__alloReturnFocus || previous;
+      const restoreOnMount = ['open_test_prep_hub', 'open_timeline_studio', 'open_reading_library', 'find_reading'].includes(result.commandId);
+      launchRef.current = { message: result.narration, priorDialogs, opener, restoreOnMount };
+    } else if (result.narration) {
+      announce(result.narration, result.pending ? 'info' : 'success');
+    }
     setOpen(false);
-    if (result.narration) announce(result.narration, result.pending ? 'info' : 'success');
   }, [ctx, commands, confirming, announce, rememberCommand, t]);
 
   if (!open) return null;
@@ -12165,6 +12246,14 @@ const AlloCommandProgress = ({ ctx }) => {
 
   if (minimized) {
     const pct = primaryProg ? Math.round((Math.min(primaryProg.total, primaryProg.doneCount + primaryProg.failedCount) / primaryProg.total) * 100) : 0;
+    const stepCount = primaryPending && primaryProg
+      ? `${primaryProg.currentIndex || Math.min(primaryProg.total, primaryProg.doneCount + 1)}/${primaryProg.total}`
+      : '';
+    const edgePlan = !!stepCount && ['run_lesson_blueprint', 'generate_full_pack', 'rebuild_lesson_step', 'blueprint_run', 'lesson_map_pack'].includes(primary.commandId);
+    // The stack reports its measured top. The optional Live Dashboard sits just above it.
+    const minimizedStyle = edgePlan ? {
+      bottom: 'max(calc(4.75rem + var(--alloflow-host-corner-clear, 0px)), calc(4.75rem + env(safe-area-inset-bottom, 0px)), calc(var(--alloflow-fab-stack-clear, 5.5rem) + var(--allo-progress-dock-gap, 0px)))',
+    } : progressDockStyle;
     const compactText = primaryProg
       ? (!primaryPending
         ? (primary.status === 'success'
@@ -12174,29 +12263,44 @@ const AlloCommandProgress = ({ ctx }) => {
             : primaryProg.failedCount > 0
               ? `${primaryProg.doneCount}/${primaryProg.total} · ${primaryProg.failedCount} ${t('palette.progress_failed', 'failed')}`
               : `${primaryProg.doneCount}/${primaryProg.total} · ${t('palette.progress_paused', 'Paused')}`)
-        : `${primaryProg.currentIndex || Math.min(primaryProg.total, primaryProg.doneCount + 1)}/${primaryProg.total} · ${primaryProg.remainingCount} ${t('palette.progress_left', 'left')}${primaryProg.currentLabel ? ' · ' + primaryProg.currentLabel : ''}`)
+        : `${stepCount} · ${primaryProg.remainingCount} ${t('palette.progress_left', 'left')}${primaryProg.currentLabel ? ' · ' + primaryProg.currentLabel : ''}`)
       : (primary.label || primary.commandId);
     return (
-      <section data-allo-command-progress="true" data-allo-progress-minimized="true" aria-label={t('palette.command_progress', 'Command progress')} data-help-ignore="true" data-acmd-end="4" className="fixed bottom-16 end-4 z-[11900] flex flex-col items-end gap-1.5 no-print" style={progressDockStyle}>
+      <section data-allo-command-progress="true" data-allo-progress-minimized="true" data-allo-progress-edge={edgePlan ? 'true' : undefined} aria-label={t('palette.command_progress', 'Command progress')} data-help-ignore="true" data-acmd-end="4" className="fixed bottom-16 end-4 z-[11900] flex flex-col items-end gap-1.5 no-print" style={minimizedStyle}>
         <span className="sr-only" data-allo-progress-live-status role="status" aria-live={primaryFailed ? 'assertive' : 'polite'} aria-atomic="true">{compactText}</span>
         <div data-allo-progress-pill="true"
           className={`overflow-hidden rounded-full border shadow-lg ${primaryFailed ? 'border-rose-300 bg-rose-50 text-rose-950' : primaryCancelled ? 'border-amber-300 bg-amber-50 text-amber-950' : primary.status === 'success' ? 'border-emerald-300 bg-emerald-50 text-emerald-950' : 'border-indigo-300 bg-white/95 text-slate-900 backdrop-blur-sm'}`}>
-          <div className="flex items-center gap-1 ps-1 pe-1.5 py-0.5">
+          <div className={edgePlan ? 'flex items-center' : 'flex items-center gap-1 ps-1 pe-1.5 py-0.5'}>
             <button
               ref={toggleBtnRef}
               type="button"
               data-allo-progress-toggle="expand"
               aria-expanded="false"
+              title={edgePlan ? compactText : undefined}
               onClick={() => { focusAfterToggleRef.current = true; setMinimized(false); }}
               aria-label={t('palette.expand_progress', 'Expand progress details') + ': ' + compactText}
-              className="flex min-h-11 items-center gap-2 rounded-full ps-2.5 pe-2 py-1 text-start hover:bg-indigo-50/70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+              className={edgePlan
+                ? 'flex min-h-11 min-w-11 items-center justify-center gap-1 px-2 py-1 text-xs font-bold tabular-nums hover:bg-indigo-50'
+                : 'flex min-h-11 items-center gap-2 rounded-full ps-2.5 pe-2 py-1 text-start hover:bg-indigo-50/70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600'}
             >
-              <span className={`text-sm ${primaryPending ? 'animate-pulse motion-reduce:animate-none' : ''}`} aria-hidden="true">{primaryPending ? '⏳' : primaryFailed ? '⚠️' : primaryCancelled ? '⏹️' : '✅'}</span>
-              <span className="max-w-[14rem] truncate text-xs font-bold">{compactText}</span>
+              {edgePlan ? (
+                <>
+                  <svg aria-hidden="true" focusable="false" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M10 3 5 8l5 5" />
+                  </svg>
+                  <bdi dir="ltr" data-allo-progress-step-count aria-hidden="true">{stepCount}</bdi>
+                  <span className="sr-only">{compactText}</span>
+                </>
+              ) : (
+                <>
+                  <span className={`text-sm ${primaryPending ? 'animate-pulse motion-reduce:animate-none' : ''}`} aria-hidden="true">{primaryPending ? '⏳' : primaryFailed ? '⚠️' : primaryCancelled ? '⏹️' : '✅'}</span>
+                  <span className="max-w-[14rem] truncate text-xs font-bold">{compactText}</span>
+                </>
+              )}
               {items.length > 1 && <span className="rounded-full bg-indigo-100 px-1.5 py-0.5 text-xs font-bold text-indigo-800">+{items.length - 1}</span>}
-              <span data-allo-progress-details-badge className="rounded-full border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-xs font-bold text-indigo-800">
+              {!edgePlan && <span data-allo-progress-details-badge className="rounded-full border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-xs font-bold text-indigo-800">
                 {t('palette.expand', 'Details')}
-              </span>
+              </span>}
             </button>
             {!primaryPending && (
               <button
@@ -12373,7 +12477,7 @@ function createHostVoiceControls({
   colorOverlay, resetFontSize, setSliderFontSize, setLineHeight, READING_THEME_IDS, setReadingTheme,
   setSelectedFont, handleToggleReadingRuler, handleToggleFocusMode, setIsLineFocusMode, setColorOverlay,
   handleSetShowTextSettingsToFalse, setPromptDialog, isStudyTimerRunning, studyTimeLeft, studyDuration,
-  studyTaskLabel, setStudyDuration, setStudyTimeLeft, setIsStudyTimerRunning, setCustomTimerMinutes,
+  studyTaskLabel, setStudyDuration, setStudyTimeLeft, extendStudyTimer, setIsStudyTimerRunning, setCustomTimerMinutes,
   setStudyTaskLabel, handleSetShowStudyTimerModalToFalse, studentResponses, notebookVisibleEntriesRef, handleSelectNotebookEntry,
   setShowNotebook, sourceTopic, sourceLevel, sourceLength, sourceTone, isGeneratingSource, setSourceTopic,
   chooseSourceLevel, setSourceLength, setSourceTone, handleGenerateSource, setShowSourceGen,
@@ -12965,6 +13069,10 @@ function createHostVoiceControls({
         }
         if (action === 'extend') {
           const added = Math.max(1, Math.min(180, Math.round(Number(params.minutes) || 5))) * 60;
+          if (typeof extendStudyTimer === 'function') {
+            extendStudyTimer(added);
+            return true;
+          }
           const nextLeft = Math.max(0, Number(studyTimeLeft) || 0) + added;
           const nextDur = Math.max(nextLeft, (Number(studyDuration) || 0) + added);
           setStudyDuration(nextDur);

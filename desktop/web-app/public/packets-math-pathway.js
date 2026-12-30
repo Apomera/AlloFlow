@@ -173,13 +173,13 @@
     var s = String(raw || '').trim();
     if (!s) return [];
     var out = [];
-    s.split(',').slice(0, 40).forEach(function (tok) {
+    s.split(',').slice(0, 60).forEach(function (tok) {
       var clean = tok.trim();
       if (!clean) return;
       var parts = clean.split(':');
-      var code = String(parts[0] || '').replace(/[^\w .-]+/g, '').trim().slice(0, 40);
+      var code = String(parts[0] || '').replace(/[^\p{L}\p{M}\p{N} ._-]+/gu, '').trim().slice(0, 40);
       var step = Math.max(1, Math.min(20, Math.round(Number(parts[1]) || 1)));
-      if (code && !out.some(function (row) { return row.code.toLowerCase() === code.toLowerCase(); })) out.push({ code: code, step: step });
+      if (code && !out.some(function (row) { return row.code.toLowerCase() === code.toLowerCase(); })) out.push({ code: code, step: step, placement: /^(place|placement)$/i.test(parts[1] || '') });
     });
     return out;
   }
@@ -387,6 +387,7 @@
 
     var rawHash = (window.location && window.location.hash) || '';
     var hashParams = parseHashParams(rawHash);
+    var freshStart = !!(window.history && window.history.state && window.history.state.pathwayFresh);
     var stationEntry = (hashParams.kiosk || hashParams.roster) ? window.AlloPathwayReturns.stationEntry(
       hashParams['lite-turnin'] || hashParams.mb || hashParams.practice || hashParams.mailbox || hashParams.hub) : null;
     var hasSensitiveHash = !!(hashParams.student || hashParams.learner || hashParams['lite-turnin'] || hashParams.mb || hashParams.practice || hashParams.mailbox || hashParams.hub || hashParams.token || hashParams.syncToken || hashParams.kiosk || hashParams.roster);
@@ -397,7 +398,8 @@
           ['student', 'learner', 'step', 'zen', 'kiosk', 'roster', 'from', 'builder', 'print', 'lang', 'std', 'hs', 'domain'].forEach(function (key) {
             if (hashParams[key]) keep.push(key + '=' + encodeURIComponent(hashParams[key]));
           });
-          window.history.replaceState(stationEntry, '', window.location.pathname + window.location.search + (keep.length ? '#' + keep.join('&') : ''));
+          var entry = stationEntry || (freshStart ? { pathwayFresh: true } : null);
+          window.history.replaceState(entry, '', window.location.pathname + window.location.search + (keep.length ? '#' + keep.join('&') : ''));
         }
       } catch (_) {}
     }
@@ -412,10 +414,10 @@
     var fractionTrail = null;
     var checkingFractionTrail = false;
 
-    function mathProfileFor(code) {
+    function mathProfileFor(code, fresh) {
       var restored = null;
       storageSlot = engine.STORAGE_KEY;
-      if (!roster.length) {
+      if (!fresh && !roster.length) {
         try {
           var storage = window.localStorage;
           var primary = storage.getItem(engine.STORAGE_KEY);
@@ -432,7 +434,7 @@
       return profilesHere[code] || restored || engine.createProfile({ learnerCode: code || 'MathExplorer1' });
     }
 
-    var profile = mathProfileFor(roster.length ? '' : assigned);
+    var profile = mathProfileFor(roster.length || freshStart ? '' : assigned, freshStart);
     if (hashParams.step && isFinite(Number(hashParams.step))) {
       var reqStep = Math.max(1, Math.min(bank.MILESTONES.length, Math.round(Number(hashParams.step))));
       profile.currentStep = reqStep;
@@ -506,7 +508,13 @@
     };
 
     if ($('mpw-unit-progress') && window.matchMedia && window.matchMedia('(max-width: 44rem)').matches) $('mpw-unit-progress').open = false;
+    // Reopening the same profile still starts a new visit to the station.
+    var learnerView = 0;
     function resetMathView() {
+      learnerView++;
+      ['mpw-download-window', 'mpw-export-csv', 'mpw-hs-export-results-csv'].forEach(function (id) {
+        if ($(id)) $(id).disabled = false;
+      });
       if ($('mpw-zen-tools')) $('mpw-zen-tools').open = false;
       if ($('mpw-unit-progress')) $('mpw-unit-progress').open = !(window.matchMedia && window.matchMedia('(max-width: 44rem)').matches);
       stopSpeech();
@@ -514,6 +522,10 @@
       state.naturalVoice = Boolean(profile.naturalVoice);
       if (speech) speech.reset();
       state.rememberDevice = !roster.length && remembered;
+      var udl = window.AlloPacketUdl;
+      if (udl && udl.getLang && udl.setLang && udl.getLang() !== profile.homeLanguage) {
+        udl.setLang(profile.homeLanguage || 'en', { fromPageSelect: true, persist: false });
+      }
       state.warmup = null;
       state.capstone = null;
       state.celebration = null;
@@ -536,7 +548,7 @@
       if ($('mpw-erase-device')) $('mpw-erase-device').disabled = !state.rememberDevice;
       if ($('mpw-scratchpad-input')) $('mpw-scratchpad-input').value = '';
       if ($('mpw-scratchpad-box')) $('mpw-scratchpad-box').hidden = true;
-      ['mpw-builder-sheet', 'mpw-mailbox-status', 'mpw-import-status', 'mpw-export-status'].forEach(function (id) {
+      ['mpw-builder-sheet', 'mpw-mailbox-status', 'mpw-import-status', 'mpw-export-status', 'mpw-hs-export-status'].forEach(function (id) {
         if ($(id)) $(id).textContent = '';
       });
       if ($('mpw-builder-sheet')) $('mpw-builder-sheet').hidden = true;
@@ -548,7 +560,7 @@
     function getKioskSessionKey() {
       if (!state.kioskRoster || !state.kioskRoster.length) return '';
       var sig = state.kioskRoster.map(function (r) {
-        return String(r.code || '').toLowerCase() + ':' + r.step;
+        return String(r.code || '').toLowerCase() + ':' + (r.placement ? 'place' : r.step);
       }).join(',');
       return 'alloflow-kiosk-session/math/' + (stationEntry ? stationEntry.stationId + '/' : '') + sig;
     }
@@ -638,8 +650,8 @@
         var storage = window.localStorage;
         var saved = engine.importBackpack(storage.getItem(storageSlot));
         if (storageSlot === engine.STORAGE_KEY && saved && saved.learnerCode !== profile.learnerCode) storageSlot += '/' + profile.learnerCode;
-        storage.setItem(storageSlot, engine.exportBackpack(profile, true));
-        if (storageSlot === engine.STORAGE_KEY) storage.setItem(rememberKey, '1');
+        window.AlloPathwayReturns.saveDeviceBackpack(storage, storageSlot, engine.exportBackpack(profile, true),
+          storageSlot === engine.STORAGE_KEY ? rememberKey : null);
         if ($('mpw-erase-device')) $('mpw-erase-device').disabled = false;
       } catch (_) {
         state.rememberDevice = false;
@@ -649,16 +661,23 @@
     }
 
     function forgetMathProfile() {
+      state.rememberDevice = false;
+      if ($('mpw-remember-device')) $('mpw-remember-device').checked = false;
       try {
         var stored = engine.importBackpack(window.localStorage.getItem(storageSlot));
         if (stored && stored.learnerCode === profile.learnerCode) {
           window.localStorage.removeItem(storageSlot);
           if (storageSlot === engine.STORAGE_KEY) window.localStorage.removeItem(rememberKey);
         }
-      } catch (_) { setFeedback('Could not erase this saved learner.', 'warn'); return false; }
-      state.rememberDevice = false;
-      if ($('mpw-remember-device')) $('mpw-remember-device').checked = false;
+      } catch (_) {
+        var warning = 'Could not erase the saved math work. Saving is off for this tab. Try erasing again before sharing this device.';
+        if ($('mpw-export-status')) $('mpw-export-status').textContent = warning;
+        if ($('mpw-erase-device')) $('mpw-erase-device').disabled = false;
+        setFeedback(warning, 'warn');
+        return false;
+      }
       if ($('mpw-erase-device')) $('mpw-erase-device').disabled = true;
+      setFeedback('Cleared saved progress for this learner. Your current work is still open.', 'good');
       return true;
     }
 
@@ -896,8 +915,9 @@
     }
 
     function updateUsageStrip() {
-      var mins = engine.getWeeklyActiveMinutes(profile);
-      var goal = profile.weeklyGoalMin || 45;
+      var usage = engine.getWeeklyUsage(profile);
+      var mins = usage.weeklyMinutes;
+      var goal = usage.goalMin;
       if ($('mpw-usage-text')) {
         $('mpw-usage-text').textContent = 'Weekly active math time: ' + mins + ' of ' + goal + ' min (pauses automatically when idle)';
       }
@@ -916,7 +936,7 @@
         var curP = state.freshPoolByStep[state.activeStep || profile.currentStep] || 0;
         $('mpw-fresh-pool').textContent = curP > 0 ? ('Load fresh problems (Pool ' + (curP + 1) + ')') : 'Load fresh problems';
       }
-      var weeklyPct = Math.min(100, Math.round((mins / Math.max(1, goal)) * 100));
+      var weeklyPct = usage.pct;
       if ($('mpw-hs-weekly-text')) $('mpw-hs-weekly-text').textContent = mins + ' of ' + goal + ' min (' + weeklyPct + '%)';
       if ($('mpw-hs-weekly-bar')) $('mpw-hs-weekly-bar').setAttribute('aria-valuenow', String(weeklyPct));
       if ($('mpw-hs-weekly-fill')) $('mpw-hs-weekly-fill').style.width = weeklyPct + '%';
@@ -1200,10 +1220,11 @@
         var kKey = entry.code.toLowerCase();
         var savedK = state.kioskProfiles[kKey];
         var showStep = savedK ? savedK.currentStep : entry.step;
+        var needsPlacement = entry.placement && !(savedK && savedK.placement);
         var solvedN = savedK && Array.isArray(savedK.completedItemIds) ? savedK.completedItemIds.length : 0;
         tile.appendChild(el('span', 'pw-kiosk-icon', icons[idx % icons.length]));
         tile.appendChild(el('span', '', entry.code));
-        tile.appendChild(el('span', 'pw-kiosk-sub', 'Step ' + showStep + (solvedN ? (' · ' + solvedN + ' solved') : '')));
+        tile.appendChild(el('span', 'pw-kiosk-sub', needsPlacement ? 'Quick Placement' : 'Step ' + showStep + (solvedN ? (' · ' + solvedN + ' solved') : '')));
         tile.addEventListener('click', function () {
           if (state.kioskActiveCode) {
             var prevKey = state.kioskActiveCode.toLowerCase();
@@ -1234,7 +1255,8 @@
           saveKioskSession();
           host.hidden = true;
           setZenMode(true);
-          loadNextPractice({ step: profile.currentStep });
+          if (entry.placement && !profile.placement) startPlacement();
+          else loadNextPractice({ step: profile.currentStep });
           var heading = $('mpw-stage-heading');
           if (heading) { heading.tabIndex = -1; heading.focus({ preventScroll: true }); }
         });
@@ -1408,8 +1430,9 @@
       { id: 'take_my_time', label: 'Take my time' },
     ];
 
-    function buildUdl93ReflectionStrip(contextTag) {
-      if (state.udl93DismissedContext === contextTag) return null;
+    var dismissedReflection = new WeakMap();
+    function buildUdl93ReflectionStrip(contextTag, continueButton) {
+      if (dismissedReflection.get(profile) === contextTag) return null;
       var strip = el('div', 'pw-udl93-strip pw-no-print');
       strip.setAttribute('data-udl93-strip', '1');
       strip.setAttribute('role', 'region');
@@ -1422,8 +1445,11 @@
       skipBtn.type = 'button';
       skipBtn.setAttribute('data-udl93-skip', '1');
       skipBtn.addEventListener('click', function () {
-        state.udl93DismissedContext = contextTag;
+        if (!strip.isConnected) return;
+        dismissedReflection.set(profile, contextTag);
+        var moveFocus = strip.contains(document.activeElement);
         if (strip.parentNode) strip.parentNode.removeChild(strip);
+        if (moveFocus && continueButton && continueButton.isConnected) continueButton.focus();
       });
       head.appendChild(skipBtn);
       strip.appendChild(head);
@@ -1444,6 +1470,7 @@
         b.setAttribute('data-udl93-feeling', opt.id);
         b.setAttribute('aria-pressed', curFeeling === opt.id ? 'true' : 'false');
         b.addEventListener('click', function () {
+          if (!strip.isConnected) return;
           curFeeling = curFeeling === opt.id ? '' : opt.id;
           profile.udlReflection = {
             feeling: curFeeling,
@@ -1473,6 +1500,7 @@
         gb.setAttribute('data-udl93-goal', g.id);
         gb.setAttribute('aria-pressed', curGoal === g.label ? 'true' : 'false');
         gb.addEventListener('click', function () {
+          if (!strip.isConnected) return;
           curGoal = curGoal === g.label ? '' : g.label;
           profile.focusGoal = curGoal;
           profile.udlReflection = {
@@ -1528,7 +1556,7 @@
       actions.appendChild(capBtn);
       actions.appendChild(certBtn);
       card.appendChild(actions);
-      var refStrip = buildUdl93ReflectionStrip('milestone-' + c.step);
+      var refStrip = buildUdl93ReflectionStrip('milestone-' + c.step, cont);
       if (refStrip) card.appendChild(refStrip);
       host.appendChild(card);
       if (typeof cont.focus === 'function') {
@@ -1565,7 +1593,7 @@
           cActs.appendChild(backC);
           cActs.appendChild(retryC);
           capBox.appendChild(cActs);
-          var capRef = buildUdl93ReflectionStrip('capstone-' + cap.step);
+          var capRef = buildUdl93ReflectionStrip('capstone-' + cap.step, backC);
           if (capRef) capBox.appendChild(capRef);
           host.appendChild(capBox);
           return;
@@ -1683,7 +1711,7 @@
           wActs.appendChild(retBtn);
           wActs.appendChild(againBtn);
           boxW.appendChild(wActs);
-          var wuRef = buildUdl93ReflectionStrip('warmup-' + wu.deck.step);
+          var wuRef = buildUdl93ReflectionStrip('warmup-' + wu.deck.step, retBtn);
           if (wuRef) boxW.appendChild(wuRef);
           host.appendChild(boxW);
           return;
@@ -2187,17 +2215,41 @@
       return { ms: ms, lesson: lesson, homeLangs: homeLangs };
     }
 
+    async function withDownloadTools(button, status, loading, failure, run) {
+      if (button.disabled || (roster.length && !state.kioskActiveCode)) return false;
+      var view = learnerView;
+      button.disabled = true;
+      try {
+        var loader = window.AlloWordSoundsTakeHome;
+        if (!loader) {
+          if (status) status.textContent = loading;
+          loader = await ensureOptionalScript('word_sounds_take_home_loader.js');
+        }
+        if (view !== learnerView) return false;
+        if (!loader) throw new Error('Download tools unavailable');
+        return run(loader);
+      } catch (_) {
+        if (view === learnerView && status) status.textContent = failure;
+        return false;
+      } finally {
+        if (view === learnerView) button.disabled = false;
+      }
+    }
+
     function downloadOfflineWindow() {
+      var status = $('mpw-export-status');
       if (!manips || typeof manips.buildManipulativePacket !== 'function') {
-        if ($('mpw-export-status')) $('mpw-export-status').textContent = 'Offline manipulative packager is not ready on this page.';
+        if (status) status.textContent = 'Offline manipulative packager is not ready on this page.';
         return Promise.resolve(false);
       }
-      var runDownload = function (loader) {
-        if (!loader) {
-          if ($('mpw-export-status')) $('mpw-export-status').textContent = 'Offline manipulative packager could not be loaded on this page.';
+      var step = state.activeStep || profile.currentStep;
+      return withDownloadTools($('mpw-download-window'), status, 'Loading offline math packager…',
+        'Could not prepare the math packet. Check the local files and try again.', function (loader) {
+        if (step !== (state.activeStep || profile.currentStep)) {
+          if (status) status.textContent = 'The step changed. Make a new packet for the current step.';
           return false;
         }
-        var builtSpec = buildOfflineLessonForStep(state.activeStep || profile.currentStep);
+        var builtSpec = buildOfflineLessonForStep(step);
         var built = manips.buildManipulativePacket({
           loader: loader,
           lesson: builtSpec.lesson,
@@ -2208,7 +2260,7 @@
           manipLabelMode: 'after',
         });
         var htmlOut = (built && built.html) || '';
-        if (!htmlOut) return false;
+        if (!htmlOut) throw new Error('Empty math packet');
         var fname = 'math-step-' + builtSpec.ms.step + '-' + safeFileStem(profile.learnerCode) + '.html';
         if (!downloadBlob(fname, htmlOut, 'text/html;charset=utf-8')) {
           if ($('mpw-export-status')) $('mpw-export-status').textContent = 'The packet download did not start. Keep this tab open and try again.';
@@ -2216,12 +2268,7 @@
         }
         if ($('mpw-export-status')) $('mpw-export-status').textContent = 'Downloaded standalone offline math packet (' + fname + ', ' + builtSpec.lesson.blocks.length + ' activity block' + (builtSpec.lesson.blocks.length === 1 ? '' : 's') + '). Works completely offline.';
         return true;
-      };
-      if (window.AlloWordSoundsTakeHome) {
-        return Promise.resolve(runDownload(window.AlloWordSoundsTakeHome));
-      }
-      if ($('mpw-export-status')) $('mpw-export-status').textContent = 'Loading offline math packager…';
-      return ensureOptionalScript('word_sounds_take_home_loader.js').then(runDownload);
+      });
     }
     if (window.AlloMathPathwayMailbox) {
       window.AlloMathPathwayMailbox.buildOfflineLessonForStep = buildOfflineLessonForStep;
@@ -3528,7 +3575,7 @@
       }
       box.appendChild(actRow);
       if (hsState.resolved && hsState.domainMastered) {
-        var hsRef = buildUdl93ReflectionStrip('hs-domain-' + (item.domainId || 'mastered'));
+        var hsRef = buildUdl93ReflectionStrip('hs-domain-' + (item.domainId || 'mastered'), nextBtn);
         if (hsRef) box.appendChild(hsRef);
       }
       host.appendChild(box);
@@ -3691,25 +3738,15 @@
           if (status) status.textContent = 'Solve at least one problem before exporting HS Math RTI results CSV.';
           return;
         }
-        var runExport = function () {
-          if (owner !== profile) return;
-          try {
+        withDownloadTools(this, status, 'Loading CSV export tools…',
+          'Could not export HS Math RTI results CSV. Try again.', function () {
             var csv = engine.buildHsRtiResultsCsv(owner);
             var fname = 'hs-math-rti-results-' + safeFileStem(owner.learnerCode) + '.csv';
             var ok = downloadBlob(fname, csv, 'text/csv;charset=utf-8');
             if (status) status.textContent = ok
               ? ('Downloaded 24-column Results CSV (' + fname + ') with std:CCSS tags — drop into Add up results for Heatmap & PLAAFP.')
               : 'CSV download did not start. Try again.';
-          } catch (err) {
-            if (status) status.textContent = (err && err.message) || 'Could not export HS Math RTI results CSV.';
-          }
-        };
-        if (window.AlloWordSoundsTakeHome) {
-          runExport();
-          return;
-        }
-        if (status) status.textContent = 'Loading CSV export tools…';
-        ensureOptionalScript('word_sounds_take_home_loader.js').then(runExport);
+          });
       });
     }
     if ($('mpw-hs-export-queue-csv')) {
@@ -3970,35 +4007,54 @@
       });
     }
     if ($('mpw-start-placement')) {
-      $('mpw-start-placement').addEventListener('click', function () {
-        markActive();
-        state.mode = 'placement';
-        state.placement = engine.startPlacement();
-        preloadNarrationAudio(1, 'placement');
-        setFeedback('Answer ' + state.placement.items.length + ' quick visual math items to find your recommended starting step.', '');
-        renderStage();
-        if (state.autoRead && state.placement && state.placement.items && state.placement.items[0]) {
-          speakText(state.placement.items[0].prompt);
-        }
-      });
+      $('mpw-start-placement').addEventListener('click', startPlacement);
+    }
+    function startPlacement() {
+      if (roster.length && !state.kioskActiveCode) return;
+      markActive();
+      state.mode = 'placement';
+      state.placement = engine.startPlacement();
+      preloadNarrationAudio(1, 'placement');
+      setFeedback('Answer ' + state.placement.items.length + ' quick visual math items to find your recommended starting step.', '');
+      renderStage();
+      if (state.autoRead && state.placement && state.placement.items && state.placement.items[0]) {
+        speakText(state.placement.items[0].prompt);
+      }
     }
     if ($('mpw-jump-step')) {
       $('mpw-jump-step').addEventListener('click', function () {
         jumpToMathStep(sel ? sel.value : 1);
       });
     }
+    var importRequest = 0;
     if ($('mpw-import-file')) {
       $('mpw-import-file').addEventListener('change', function (e) {
         var file = e.target.files && e.target.files[0];
         e.target.value = '';
         if (!file) return;
         var owner = profile;
+        var view = learnerView, request = ++importRequest;
+        var sequence = owner.returnSequence;
+        var reflection = owner.udlReflection;
+        var scratchpad = $('mpw-scratchpad-input');
+        var notes = scratchpad && scratchpad.value;
+        function reportImportError(message) {
+          if ($('mpw-import-status')) $('mpw-import-status').textContent = message;
+          setFeedback(message, 'warn');
+        }
+        function currentImport() {
+          if (request !== importRequest || view !== learnerView || owner !== profile) return false;
+          if (sequence === owner.returnSequence && reflection === owner.udlReflection &&
+              (!scratchpad || notes === scratchpad.value)) return true;
+          reportImportError('Your work changed while the file was opening. Save your new work before opening it again.');
+          return false;
+        }
         var fr = new FileReader();
         fr.onload = function () {
-          if (owner !== profile) return;
+          if (!currentImport()) return;
           var rawTxt = String(fr.result || '');
           var processImport = function () {
-            if (owner !== profile) return;
+            if (!currentImport()) return;
             var imported = typeof engine.importExternalMathResults === 'function'
               ? engine.importExternalMathResults(rawTxt)
               : (function () {
@@ -4006,34 +4062,16 @@
                   return l ? { profile: l, summary: 'Loaded Math Backpack for ' + l.learnerCode + ' (Step ' + l.currentStep + ').' } : null;
                 })();
             if (!imported || !imported.profile) {
-              var badImportMsg = 'Could not read a Math Backpack, Math Placement Check, or Math Results file from that upload.';
-              if ($('mpw-import-status')) $('mpw-import-status').textContent = badImportMsg;
-              setFeedback(badImportMsg, 'warn');
+              reportImportError('Could not read a Math Backpack, Math Placement Check, or Math Results file from that upload.');
               return;
             }
             if ((assigned && assigned !== imported.profile.learnerCode) || (roster.length && state.kioskActiveCode !== imported.profile.learnerCode)) {
-              var matchMsg = 'Open this file under its matching learner code.';
-              if ($('mpw-import-status')) $('mpw-import-status').textContent = matchMsg;
-              setFeedback(matchMsg, 'warn');
+              reportImportError('Open this file under its matching learner code.');
               return;
             }
             profilesHere[profile.learnerCode] = profile;
             var prior = mathProfileFor(imported.profile.learnerCode);
             profile = imported.source === 'backpack' ? imported.profile : prior;
-            if (imported.source === 'backpack') {
-              var rawParsed = safeJsonParse(rawTxt);
-              if (rawParsed && typeof rawParsed === 'object') {
-                if (typeof rawParsed.focusGoal === 'string' && rawParsed.focusGoal.length <= 120) profile.focusGoal = rawParsed.focusGoal;
-                if (rawParsed.udlReflection && typeof rawParsed.udlReflection === 'object') {
-                  profile.udlReflection = {
-                    feeling: typeof rawParsed.udlReflection.feeling === 'string' ? rawParsed.udlReflection.feeling.slice(0, 40) : '',
-                    focusGoal: typeof rawParsed.udlReflection.focusGoal === 'string' ? rawParsed.udlReflection.focusGoal.slice(0, 120) : '',
-                    context: typeof rawParsed.udlReflection.context === 'string' ? rawParsed.udlReflection.context.slice(0, 60) : '',
-                    updatedAt: typeof rawParsed.udlReflection.updatedAt === 'string' ? rawParsed.udlReflection.updatedAt.slice(0, 20) : '',
-                  };
-                }
-              }
-            }
             if (imported.source !== 'backpack') {
               profile.currentStep = imported.profile.currentStep;
               profile.milestones[profile.currentStep].unlocked = true;
@@ -4055,10 +4093,10 @@
           }
           processImport();
         };
-        fr.onerror = function () {
-          if (owner === profile && $('mpw-import-status')) $('mpw-import-status').textContent = 'Could not read this file. Your current progress is unchanged.';
+        fr.onerror = fr.onabort = function () {
+          if (currentImport()) reportImportError('Could not read this file. Your current progress is unchanged.');
         };
-        fr.readAsText(file);
+        try { fr.readAsText(file); } catch (_) { fr.onerror(); }
       });
     }
     function canExport(result) {
@@ -4084,21 +4122,14 @@
       $('mpw-export-csv').addEventListener('click', function () {
         var owner = profile;
         var result = resultForFile();
-        var fname = 'math-pathway-results-' + safeFileStem(owner.learnerCode) + '.csv';
-        var runCsvExport = function () {
-          if (owner !== profile) return;
-          try {
+        if (!canExport(result)) return;
+        var status = $('mpw-export-status');
+        withDownloadTools(this, status, 'Loading CSV export tools…',
+          'CSV tools are unavailable. Try again or save JSON instead.', function () {
+            if (owner.resultWindow.id !== result.sessionId) return;
+            var fname = 'math-pathway-results-' + safeFileStem(owner.learnerCode) + '.csv';
             saveReturn(result, fname, engine.buildCsvExport(owner, result), 'text/csv;charset=utf-8');
-          } catch (_) {
-            if ($('mpw-export-status')) $('mpw-export-status').textContent = 'CSV tools are unavailable. Save JSON instead.';
-          }
-        };
-        if (window.AlloWordSoundsTakeHome) {
-          runCsvExport();
-          return;
-        }
-        if ($('mpw-export-status')) $('mpw-export-status').textContent = 'Loading CSV export tools…';
-        ensureOptionalScript('word_sounds_take_home_loader.js').then(runCsvExport);
+          });
       });
     }
     if ($('mpw-export-json')) {
@@ -4118,6 +4149,7 @@
 
     if ($('mpw-send-results')) {
       $('mpw-send-results').addEventListener('click', async function () {
+        var view = learnerView;
         var owner = profile;
         var result = resultForFile();
         if (!canExport(result)) return;
@@ -4130,11 +4162,11 @@
           engine.markReturned(owner, result);
           if (owner === profile) {
             persistIfEnabled();
-            if ($('mpw-export-status')) $('mpw-export-status').textContent = 'Sent your file to Add up results in another tab.' +
+            if (view === learnerView && $('mpw-export-status')) $('mpw-export-status').textContent = 'Sent your file to Add up results in another tab.' +
               (owner.returnSequence > result.returnSequence ? ' Open the next part to include the rest of your work.' : '');
           } else if (state.kioskRoster.length) saveKioskSession();
         } catch (_) {
-          if (owner === profile) saveReturn(result, fname, content, 'application/json');
+          if (view === learnerView && owner === profile && owner.resultWindow.id === result.sessionId) saveReturn(result, fname, content, 'application/json');
         } finally {
           button.disabled = false;
         }
@@ -4324,8 +4356,9 @@
         } catch (_) {}
       }
     }
-    window.addEventListener('pagehide', function () {
-      try { clearInterval(activeTimerId); } catch (_) {}
+    window.addEventListener('pagehide', function (event) {
+      // The browser freezes this timer in the back/forward cache and resumes it on return.
+      if (!event.persisted) window.clearInterval(activeTimerId);
       while (preloadTimers.length) {
         try { clearTimeout(preloadTimers.pop()); } catch (_) {}
       }
@@ -4779,12 +4812,11 @@
       state.placement = null;
       state.activeItem = null;
       state.branchState = null;
-      profile = engine.createProfile({ learnerCode: 'MathExplorer1' });
+      profile = mathProfileFor('', true);
       profile.currentStep = keepStep;
       for (var s = 1; s <= keepStep; s += 1) {
         if (profile.milestones[s]) profile.milestones[s].unlocked = true;
       }
-      remembered = false;
       resetMathView();
       setViewMode('student');
       if (state.zenMode) setZenMode(false);
@@ -4796,8 +4828,10 @@
       } else {
         loadNextPractice({ step: keepStep });
       }
-      var msg = 'Screen cleared for the next student. Ready in Student Practice mode.';
-      setFeedback(msg, 'good');
+      var cleared = roster.length || window.AlloPathwayReturns.setFreshStart(true);
+      var msg = cleared ? 'Screen cleared for the next student. Ready in Student Practice mode.'
+        : 'Screen cleared, but refreshing may reopen saved work. Close this tab before sharing the device.';
+      setFeedback(msg, cleared ? 'good' : 'warn');
       if ($('mpw-reset-status')) $('mpw-reset-status').textContent = msg;
     }
 
@@ -4844,6 +4878,8 @@
     setZenMode(state.zenMode);
     if (hashParams.std) {
       applyMathStandardFromCode(hashParams.std);
+    } else if (!roster.length && !profile.placement && (hashParams.step === 'place' || hashParams.placement === '1')) {
+      startPlacement();
     } else if (hashParams.hs === '1' || (profile.hsRti && profile.hsRti.enabled && profile.currentStep >= 14)) {
       loadHsRtiProblem(hashParams.domain || (profile.currentStep >= 11 ? profile.currentStep : 'hs_linear_equations'));
     } else {

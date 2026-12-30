@@ -120,18 +120,27 @@ describe('the reachability premise this widening rests on', () => {
     expect(guard).not.toContain('!isIndependentMode');
   });
 
-  it('the host defines only a handful of school-only guards, none on these doors', () => {
+  it('limits teacher and learner role checks to their existing surfaces', () => {
     const anti = readFileSync('AlloFlowANTI.txt', 'utf8');
-    // Quick-roster permission + teaching script + the two Guided-mode
-    // continue guards + student-mode derivation. If a future change adds a
-    // school-only guard to one of the widened doors, this count moves and the
-    // pin above should be revisited.
-    const schoolOnly = anti.match(/isTeacherMode\s*&&\s*!isParentMode\s*&&\s*!isIndependentMode/g) || [];
-    expect(schoolOnly.length).toBe(5);
-    const lines = anti.split('\n').filter((line) => /isTeacherMode\s*&&\s*!isParentMode\s*&&\s*!isIndependentMode/.test(line));
-    expect(lines).toHaveLength(5);
-    for (const line of lines) {
-      expect(line).toMatch(/quickRosterPermissionRef\.current = |const teachingScriptTeacher = |canContinueGuided=|data\.continueIn === 'guided'|isStudentMode=\{!isTeacherMode/);
-    }
+    // Pin each use, including its polarity. Moving a guard to another
+    // workspace door must fail even when the total count stays the same.
+    const checks = [...anti.matchAll(/isTeacherMode\s*&&\s*!isParentMode\s*&&\s*!isIndependentMode/g)];
+    const sites = checks.map(({ index }) => anti.slice(anti.lastIndexOf('\n', index) + 1, index).trim());
+    expect(sites.sort()).toEqual([
+      'quickRosterPermissionRef.current = !!',
+      'const canUseEducatorInbox =',
+      'const onRehearseDirections =',
+      'const teachingScriptTeacher =',
+      'connection:',
+      'const adaptationView = showEducatorHub &&',
+      'const adjustmentAuthor =',
+      'const adjustmentPanel =',
+      'const renderReadingOffer =',
+      'canContinueGuided={',
+      "if (data && data.continueIn === 'guided' &&",
+      'const canReviewWriting = !',
+      'isStudentMode={!',
+    ].sort());
+    expect(anti).toContain('connection: isTeacherMode && !isParentMode && !isIndependentMode && !mbBusy ? mbConfig : null');
   });
 });

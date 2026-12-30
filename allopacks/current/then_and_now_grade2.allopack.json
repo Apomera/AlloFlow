@@ -67,7 +67,13 @@
         "url": "https://www.loc.gov/programs/teachers/classroom-materials/",
         "use": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
       }
-    ]
+    ],
+    "workflowRevision": {
+      "coreResourceIds": [
+        "tw-directions",
+        "tw-reading-illustrations"
+      ]
+    }
   },
   "sourceTopic": "Then and Now: How Communities and Everyday Life Change",
   "history": [
@@ -77,11 +83,17 @@
       "title": "Then and Now Week",
       "timestamp": "2026-09-06T03:20:00.000Z",
       "data": {
-        "body": "**Due:** (your teacher will tell you)\n\nThings around you have not always been this way. This week you find out what changed.\n\n1. Read **Life Was Different Then** with a partner.\n2. Learn the words in **Time Words**, then win the **Matching** game and the **Memory** game.\n3. Walk through **A Hundred and Fifty Years** and look at the order.\n4. Look at the **Then and Now** chart.\n5. Sort the cards in **Changed a Lot or Stayed Mostly the Same?**\n6. Take **Time Check**.\n7. Lock it in with **Remember the Order**.\n8. Read **Time Questions Kids Ask**.\n9. Finish with **Investigation: Explore Then and Now**.\n\nYour job this week: use a teacher-provided source, or choose a trusted-adult interview with permission, to find one change and one thing that continued.",
+        "body": "## Spot a change and a match\n\nI can compare two times. In a drawing of a school long ago I see a slate to write on. Today I see a tablet. Children can write on both.\n\n**Your turn**\n\nThe street drawings show children playing with hoops near a horse cart, then children riding scooters near a car. Point to, draw or tell one change and one thing that stayed alike.\n\n**Check your thinking**\n\nWhich detail from each scene supports your idea? The drawings are examples. What could you check in an old photograph?\n\nYou can use paper or share your idea in your own way. You can stop here.\n\n## More practice\n\n**Due:** (your teacher will tell you)\n\nThings around you have not always been this way. This week you find out what changed.\n\n1. Read **Life Was Different Then** on your own, with a partner or with read-aloud.\n2. Learn the words in **Time Words**. For extra practice, try **Matching** or **Memory**. On paper, sketch or explain one term in your own words.\n3. Walk through **A Hundred and Fifty Years** and look at the order.\n4. Look at the **Then and Now** chart.\n5. Sort the cards in **Changed a Lot or Stayed Mostly the Same?**\n6. Take **Time Check**.\n7. Review with **Remember the Order**.\n8. Read **Time Questions Kids Ask**.\n9. Finish with **Investigation: Explore Then and Now**.\n\nYour job this week: use a teacher-provided source, or choose a trusted-adult interview with permission, to find one change and one thing that continued.",
         "objectives": [
           {
+            "id": "tw-goal-show-learning",
+            "kind": "manual",
+            "label": "I used a detail from each scene to compare then and now",
+            "resourceRef": "tw-reading-illustrations"
+          },
+          {
             "id": "tw-goal-matching",
-            "label": "Win the Matching game",
+            "label": "Try every pair in Matching",
             "kind": "game",
             "gameType": "matching",
             "resourceRef": "tw-glossary"
@@ -92,12 +104,6 @@
             "kind": "game",
             "gameType": "memory",
             "resourceRef": "tw-glossary"
-          },
-          {
-            "id": "tw-goal-xp",
-            "label": "Earn 20 XP",
-            "kind": "xp",
-            "amount": 20
           },
           {
             "id": "tw-goal-ask",
@@ -884,68 +890,123 @@
         "questions": [
           {
             "type": "mcq",
-            "question": "What does a timeline show you?",
+            "question": "What do you learn from a timeline of events?",
             "options": [
-              "What order things happened in",
-              "How long something took",
-              "Who was the most important",
-              "Where things happened"
+              "Which event happened first",
+              "Which place is farthest away",
+              "Who was most important",
+              "Who drew each picture"
             ],
-            "correctAnswer": "What order things happened in",
+            "correctAnswer": "Which event happened first",
             "conceptLabel": "order of events",
-            "studyKey": "question-dc947189a1"
+            "studyKey": "question-dc947189a1",
+            "optionFeedback": [
+              "On a timeline, the events go from earlier to later.",
+              "A map helps compare places. What do the dates show?",
+              "An event can be important anywhere on the line. What do dates tell you?",
+              "Artists can make pictures. Think about why we put the pictures in order."
+            ],
+            "transferPrompt": "Make a tiny timeline of three things you did yesterday. How could someone tell what happened first?",
+            "transferCriteria": [
+              "I put three events in time order.",
+              "I marked where the timeline starts."
+            ]
           },
           {
             "type": "mcq",
-            "question": "Which came first, the telephone or the pocket smartphone?",
+            "question": "Which invention came first?",
             "options": [
-              "The pocket smartphone",
-              "The telephone",
-              "They came at the same time",
-              "Neither one is older"
+              "A smartphone",
+              "A corded telephone",
+              "A video chat app",
+              "A touchscreen phone"
             ],
-            "correctAnswer": "The telephone",
+            "correctAnswer": "A corded telephone",
             "conceptLabel": "order of events",
-            "studyKey": "question-7854c77046"
+            "studyKey": "question-7854c77046",
+            "optionFeedback": [
+              "Think about how people made calls before they carried phones in their pockets.",
+              "People used telephones with cords long before they had smartphones.",
+              "People could talk by phone before they could see a caller on a screen.",
+              "Think of a phone with no screen. How did people make calls long ago?"
+            ],
+            "transferPrompt": "Compare a corded phone and a smartphone. What changed? What job do they share?",
+            "transferCriteria": [
+              "I described a difference I could point to.",
+              "I found a job the two phones share."
+            ]
           },
           {
             "type": "mcq",
-            "question": "What does the reading say about how things change?",
+            "question": "A sign changes in a day. A tree grows for years. What does this show?",
             "options": [
-              "Everything changes fast at the exact same time",
-              "Things only change when a famous person helps",
-              "Some changes are slow and others are quick",
-              "Tools only change inside very big cities"
+              "The tree changes faster.",
+              "Both changes take one day.",
+              "Changes can take different times.",
+              "Both changes take many years."
             ],
-            "correctAnswer": "Some changes are slow and others are quick",
+            "correctAnswer": "Changes can take different times.",
             "conceptLabel": "change can happen at different speeds",
-            "studyKey": "question-2f3bc6bd47"
+            "studyKey": "question-2f3bc6bd47",
+            "optionFeedback": [
+              "Compare a day with several years. Which takes less time?",
+              "The sign took a day. Check the time given for the tree.",
+              "The sign changed quickly. Growing the tree took much longer.",
+              "The tree took years. What about the sign?"
+            ],
+            "transferPrompt": "Think of two changes at a school. Tell which could happen sooner and explain why.",
+            "transferCriteria": [
+              "I named two different changes.",
+              "I gave a reason one could take longer."
+            ]
           },
           {
             "type": "mcq",
-            "question": "Which of these has stayed mostly the same over a very long time?",
+            "question": "An old photo shows kids playing tag. A new one shows kids playing soccer. What stayed alike?",
             "options": [
-              "How people wash clothes",
-              "How people travel far",
-              "How food is kept cold",
-              "Kids playing together"
+              "The game they played",
+              "The year of the photo",
+              "The need for a ball",
+              "Children playing with others"
             ],
-            "correctAnswer": "Kids playing together",
+            "correctAnswer": "Children playing with others",
             "conceptLabel": "what stayed the same",
-            "studyKey": "question-f1e7926656"
+            "studyKey": "question-f1e7926656",
+            "optionFeedback": [
+              "The children switched from tag to soccer. What did both groups do?",
+              "One picture is old and one is new. Look at the children instead of the date.",
+              "One game uses a ball and one does not. Look for a shared activity.",
+              "The games changed, but both photos show children playing with others."
+            ],
+            "transferPrompt": "A class once read on paper. Now it reads on tablets. What changed? What stayed alike?",
+            "transferCriteria": [
+              "I used a clue from each photo description.",
+              "I named one change and one thing that stayed alike."
+            ]
           },
           {
             "type": "mcq",
-            "question": "Which of these is a clue about the past?",
+            "question": "What could show how a classroom looked long ago?",
             "options": [
-              "A good guess",
-              "A wish about it",
-              "An old photo",
-              "A rule at school"
+              "A guess about it",
+              "A wish for tomorrow",
+              "An old class photo",
+              "A rule written today"
             ],
-            "correctAnswer": "An old photo",
+            "correctAnswer": "An old class photo",
             "conceptLabel": "how we know",
-            "studyKey": "question-e5621d741f"
+            "studyKey": "question-e5621d741f",
+            "optionFeedback": [
+              "A guess gives an idea to check. What could you look at to check it?",
+              "A wish tells what you hope for. Look for a clue from the past.",
+              "A photo can show desks, tools and other details from that time.",
+              "A new rule tells what to do now. What could show an earlier room?"
+            ],
+            "transferPrompt": "Imagine a photo of a classroom with a chalkboard. What can it show? What can’t it tell you?",
+            "transferCriteria": [
+              "I named a detail I could see.",
+              "I asked something the photo alone could not tell me."
+            ]
           },
           {
             "type": "shortAnswer",

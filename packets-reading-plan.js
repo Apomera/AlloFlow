@@ -27,7 +27,7 @@
     'packets_pathway_checks.js': function () { return w.AlloPathwayChecks || null; },
     'packets_pathway_bank.js': function () { return w.AlloReadingPathwayBank || null; },
     'packets_pathway_deep_banks.js': function () { return w.AlloReadingPathwayDeepBanks || null; },
-    'packets_pathway_expanded_modes.js': function () { return w.AlloReadingPathwayExpanded || null; },
+    'packets_pathway_expanded_modes.js': function () { return w.AlloReadingPathwayExpandedModes || null; },
     'packets_pathway_powerup.js': function () { return w.AlloReadingPathwayPowerUp || null; },
     'packets_pathway_minibooks.js': function () { return w.AlloReadingPathwayMiniBooks || null; },
     'packets_pathway_generators.js': function () { return w.AlloReadingPathwayGenerators || null; },
@@ -353,16 +353,30 @@
     $('rp-group').value = ''; $('rp-codes').value = '';
     preview();
   }
+  async function prepareDownload(control, scripts) {
+    if (!control || control.disabled) return false;
+    var version = generation, view = page;
+    control.disabled = true;
+    try {
+      await ensureOptionalScripts(scripts);
+      return generation === version && page === view && control.isConnected;
+    } finally {
+      if (generation === version) control.disabled = false;
+    }
+  }
   async function starter(form) {
-    await ensureOptionalScripts(STARTER_SCRIPTS);
+    var lang = $('rp-lang').value;
+    var voice = $('rp-device-voice').checked;
+    if (!await prepareDownload($('rp-' + form.toLowerCase()), STARTER_SCRIPTS)) return;
+    if (lang !== $('rp-lang').value || voice !== $('rp-device-voice').checked) {
+      show('The directions or voice setting changed. Choose the starter again to use the new settings.');
+      return;
+    }
     if (!w.AlloPacketHsPlacement || typeof w.AlloPacketHsPlacement.buildHtml !== 'function') {
       throw new Error('Starter file builder could not load. Check the local files and try again.');
     }
     var opts = { placementForm: form };
-    if ($('rp-device-voice') && $('rp-device-voice').checked) {
-      opts.deviceVoice = true;
-    }
-    var lang = $('rp-lang') ? String($('rp-lang').value || 'en').trim().toLowerCase() : 'en';
+    if (voice) opts.deviceVoice = true;
     if (lang && lang !== 'en') {
       opts.homeLanguages = [lang];
       if (w.AlloPacketStationBilingual) opts.stationBilingual = w.AlloPacketStationBilingual;
@@ -460,14 +474,22 @@
     }, 'rp-hide-guided-lesson');
     if (focus) h.focus();
   }
-  function requestedLesson(hash) {
+  async function requestedLesson(hash) {
     // Accept catalog entries only. A shared URL carries no work or reader code.
-    var pathway = getPathway();
-    if (!pathway || !pathway.teacherReview) return;
     var match = /^guided=([1-9]|1[0-6])&lesson=([a-zA-Z]{1,28})(?:&skill=([a-z0-9_]{1,48}))?$/.exec(hash);
     if (!match) return;
+    if (!getPathway() || !getReadingBank()) {
+      var token = readToken;
+      await ensureOptionalScripts(['packets_pathway_checks.js', 'packets_pathway_bank.js',
+        'packets_pathway_returns.js', 'packets_pathway_oral.js', 'packets_pathway_engine.js']);
+      if (token !== readToken || page !== 'build' || w.location.hash.slice(1) !== hash) return;
+    }
+    var pathway = getPathway();
+    if (!pathway || !pathway.teacherReview || !getReadingBank()) {
+      throw new Error('The guided lesson could not load. Reopen the link or check the local reading files.');
+    }
     var suggestion = pathway.teacherReview(Number(match[1]), match[3] || '', match[2]);
-    if (suggestion && (!match[3] || suggestion.skill === match[3])) showLesson(suggestion, true);
+    if (suggestion && (!match[3] || suggestion.skill === match[3])) showLesson(suggestion, d.activeElement === d.body);
   }
   function readingRecord(host, it) {
     var panel = add(host, 'details');
@@ -580,7 +602,15 @@
     if (token !== readToken) return;
     var reader = w.AlloPacketResults;
     if (!reader || typeof reader.read !== 'function') throw new Error('Results reader could not load. Check the local files and try again.');
-    var result = await reader.read(await readFile(file, 8000000), { name: file.name });
+    var result;
+    try {
+      var text = await readFile(file, 8000000);
+      if (token !== readToken) return;
+      result = await reader.read(text, { name: file.name });
+    } catch (e) {
+      if (token !== readToken) return;
+      throw e;
+    }
     if (token !== readToken) return;
     if (result && Array.isArray(result.sessions) && result.sessions.some(function (s) { return !!(s && s.pathwayEvidence); })) {
       await ensureOptionalScripts(PATHWAY_SCRIPTS);
@@ -699,9 +729,12 @@
       answerKey(add(box, 'section'), p, which);
     });
   }
-  async function bundle(p) {
-    await ensureOptionalScripts(BUNDLE_SCRIPTS);
-    var practice = m.practicePacket(p), zip = w.AlloPacketZip.create();
+  async function downloadPractice(p, weekly) {
+    if (!await prepareDownload($(weekly ? 'rp-zip' : 'rp-practice'), BUNDLE_SCRIPTS)) return;
+    if (page !== 'teach' || current() !== p) return;
+    var practice = m.practicePacket(p);
+    if (!weekly) return save(p.group + '-practice.html', practice.html, 'text/html;charset=utf-8');
+    var zip = w.AlloPacketZip.create();
     zip.add('1-Practice.html', practice.html);
     zip.add('2-Your-turn.html', m.studentHtml(p, 'apply'));
     zip.add('Read-first.txt', [
@@ -996,11 +1029,8 @@
       link(week, 'Practice sh and ch in Step 4', 'packets-pathway.html#step=4&school=1&skin=cards');
     }
     var buttons = actions(week);
-    button(buttons, 'Download weekly ZIP', function () { return bundle(p); }, 'rp-zip', true);
-    button(buttons, 'Practice only', function () {
-      var packet = m.practicePacket(p);
-      save(p.group + '-practice.html', packet.html, 'text/html;charset=utf-8');
-    }, 'rp-practice');
+    button(buttons, 'Download weekly ZIP', function () { return downloadPractice(p, true); }, 'rp-zip', true);
+    button(buttons, 'Practice only', function () { return downloadPractice(p, false); }, 'rp-practice');
     note(week, 'Preview optional practice results in Plan. Send Your turn files to Returns.');
     guidedPractice(side, p);
     transferMaterials(left, p);
@@ -1718,6 +1748,7 @@
 
   function replaceStudy(next) {
     generation++; sourceClear(); importLog = []; study = next;
+    $('rp-a').disabled = $('rp-b').disabled = false;
     dirty = false; phase = 'apply'; sharePhase = 'apply'; reviewing = '';
     ['rp-teach', 'rp-returns', 'rp-groups', 'rp-pilot', 'rp-print'].forEach(function (id) { clear($(id)); });
     resetDraft();
@@ -1796,15 +1827,25 @@
         dirty = false; sync(); $('rp-unsaved').textContent = 'Backup requested · check Downloads';
       });
     };
+    var openRequest = 0;
     $('rp-open').onclick = function () { $('rp-open-file').click(); };
     $('rp-open-file').onchange = function () {
       var f = this.files && this.files[0]; this.value = '';
       if (!f) return;
-      var gen = generation;
+      var gen = generation, request = ++openRequest;
       safely(async function () {
-        var next = m.restore(parsed(await readFile(f, 30000000)));
-        if (gen !== generation) return;
-        if ((dirty || study.plans.length) && !w.confirm('Replace this workspace with the selected backup? Save any changes first.')) return;
+        var text;
+        try {
+          text = await readFile(f, 30000000);
+        } catch (e) {
+          if (gen !== generation || request !== openRequest) return;
+          throw e;
+        }
+        if (gen !== generation || request !== openRequest) return;
+        var next = m.restore(parsed(text));
+        var draft = $('rp-group').value.trim() || $('rp-codes').value.trim();
+        if ((dirty || study.plans.length || draft) &&
+            !w.confirm('Replace this workspace with the selected backup? This clears the current draft and any unsaved changes.')) return;
         replaceStudy(next);
         show('Teacher file opened. Review the selected group before importing work.', false, true);
       });
@@ -1854,7 +1895,7 @@
     w.addEventListener('pageshow', function (e) { if (e.persisted) replaceStudy(m.emptyStudy()); });
     var requested = w.location.hash.slice(1);
     if (['build', 'teach', 'returns', 'groups', 'pilot'].includes(requested)) navigate(requested);
-    else { navigate('build', true); requestedLesson(requested); }
+    else { navigate('build', true); return requestedLesson(requested); }
   }
   safely(init);
 })(window);

@@ -126,6 +126,30 @@ describe('role-first launch pathways', () => {
     expect(b.props.onChooseRole).toHaveBeenCalledExactlyOnceWith('student_code', { code: 'ABC12' });
   });
 
+  it('keeps class entry visible when the keyboard reduces the viewport without stealing focus', () => {
+    const viewport = Object.assign(new EventTarget(), { offsetTop: 20, height: 360 });
+    vi.stubGlobal('visualViewport', viewport);
+    const b = mount();
+    click(b.query('[data-pathway="student"]'));
+    const input = b.query('#launch-pad-class-code');
+    const pad = b.query('.lp-root');
+    type(input, 'AB');
+    const rect = vi.spyOn(input, 'getBoundingClientRect').mockReturnValue({ top: 540, bottom: 584 });
+    viewport.dispatchEvent(new Event('resize'));
+    expect(pad.scrollTop).toBeGreaterThanOrEqual(204);
+    expect(document.activeElement).toBe(input);
+    expect(input.value).toBe('AB');
+    const adjusted = pad.scrollTop;
+    rect.mockReturnValue({ top: 200, bottom: 244 });
+    window.dispatchEvent(new Event('resize'));
+    expect(pad.scrollTop).toBe(adjusted);
+    b.query('.lp-student-option > button').focus();
+    rect.mockReturnValue({ top: 480, bottom: 524 });
+    viewport.dispatchEvent(new Event('resize'));
+    expect(pad.scrollTop).toBe(adjusted);
+    expect(b.props.onChooseRole).not.toHaveBeenCalled();
+  });
+
   it('dismisses Student with Escape and returns focus to its disclosure', () => {
     const b = mount();
     const student = b.query('[data-pathway="student"]');
@@ -218,7 +242,8 @@ describe('role-first launch pathways', () => {
       expect(nav).not.toBeNull();
       const links = [...nav.querySelectorAll('a.lp-extra-link')];
       expect(links.map((a) => [a.textContent, a.getAttribute('href'), a.getAttribute('target'), a.getAttribute('rel')])).toEqual([
-        ['Quick practice files (works offline)', 'https://alloflow.dev/packets.html', '_blank', 'noopener noreferrer'],
+        ['Quick practice files', 'https://alloflow.dev/packets.html', '_blank', 'noopener noreferrer'],
+        ['Open a saved practice file', 'https://alloflow.dev/packets-open.html', '_blank', 'noopener noreferrer'],
         ['Ready-made lessons', 'https://alloflow.dev/packs', '_blank', 'noopener noreferrer'],
       ]);
       expect(b.host.querySelectorAll('.lp-card')).toHaveLength(4);
@@ -231,6 +256,44 @@ describe('role-first launch pathways', () => {
     click(catalogBtn);
     expect(onOpenCommunityCatalog).toHaveBeenCalledOnce();
     expect(wired.query('nav.lp-extra-links a[href="https://alloflow.dev/packs"]')).toBeNull();
+  });
+
+  it('opens the included practice tools in the bundled desktop app without a trip to the public site', () => {
+    vi.stubGlobal('_isDesktopBundledApp', true);
+    const bundled = mount({ onOpenCommunityCatalog: vi.fn() });
+    const link = bundled.query('nav.lp-extra-links a.lp-extra-link');
+    expect(link.getAttribute('href')).toBe('/app/packets.html');
+    expect(link.getAttribute('target')).toBe('_blank');
+    expect(link.getAttribute('rel')).toBe('noopener noreferrer');
+    expect(bundled.query('a[href="/app/packets-open.html"]').target).toBe('_blank');
+    expect(bundled.query('.lp-extra-links a[target="_self"]')).toBeNull();
+    expect(bundled.query('#launch-pad-practice-hint').textContent).toMatch(/included on this device/);
+    expect(bundled.query('[data-launch-pad-catalog="true"]')).not.toBeNull();
+    vi.stubGlobal('_isDesktopBundledApp', false);
+    expect(mount().query('nav.lp-extra-links a.lp-extra-link').href).toBe('https://alloflow.dev/packets.html');
+  });
+
+  it('distinguishes first-use setup from a saved file and keeps class codes out of the links', () => {
+    const b = mount();
+    click(b.query('[data-pathway="student"]'));
+    type(b.query('#launch-pad-class-code'), 'ABC12');
+    const help = b.query('#launch-pad-practice-hint');
+    expect(help.textContent).toMatch(/Connect the first time.*launcher.*practice file separately/);
+    const links = [...b.host.querySelectorAll('[aria-describedby="launch-pad-practice-hint"]')];
+    expect(links.map(a => a.href)).toEqual(['https://alloflow.dev/packets.html', 'https://alloflow.dev/packets-open.html']);
+    const fallback = b.query('.lp-extra-links a[target="_self"]');
+    expect(fallback.href).toBe(links[0].href);
+    expect(fallback.rel).toBe('noreferrer');
+    const open = vi.spyOn(window, 'open').mockReturnValue(null);
+    for (const link of links.concat(fallback)) {
+      // Intercept the native navigation without allowing JSDOM to leave the test page.
+      link.addEventListener('click', e => e.preventDefault(), { once: true });
+      click(link);
+    }
+    expect(open).not.toHaveBeenCalled();
+    expect(b.props.onChooseRole).not.toHaveBeenCalled();
+    expect(b.query('#launch-pad-class-code').value).toBe('ABC12');
+    expect(mount({ _isCanvasEnv: true }).query('.lp-extra-links a[target="_self"]')).toBeNull();
   });
 
   it('keeps Lesson Map visible and re-enables it on click even after a previous off preference', () => {

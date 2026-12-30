@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; worker-src 'self'; base-uri 'none'; form-action 'none'; media-src 'self' blob:; img-src data:; style-src 'sha256-__CSS_HASH__'; script-src 'sha256-__JS_HASH__'">
-  <meta name="description" content="Portland Adult Education Learning Lab Wave B offline suite: 8-Tab Goal Studio, 12 PPS languages, Pre-Literate Phonics Ramp (86 studio clips), 14 Northstar Digital Literacy modules + Practice Certificates, 15-item Adaptive Diagnostic Pre/Post EFL Gain Engine, Timed HiSET Simulated Exam + Essay Workshop, ESOL Role-Plays &amp; Voice Shadowing, 12-Language Phrasebook, CASAS Portland documents, 4-part USCIS naturalization suite, 3 DigLit Sandboxes, 18 SVG Road Signs, 18 Clinical Math drills, 26 Maine DOE WIOA TVM units, and Instructor Quick-Assign QR Playlists.">
+  <meta name="description" content="AlloFlow Full Study Library for adults. Practice English, high school skills, citizenship, digital literacy and workplace skills. Keep your own learning record and share it by choice.">
   <title>My study dashboard · Adult education · AlloFlow</title>
   <style>__CSS__</style>
 </head>
@@ -20,6 +20,7 @@
       <strong>AlloFlow</strong> <span data-i18n="brandSub">Portland Adult Education · Learning Lab</span>
     </div>
     <div class="mast-controls">
+      <a id="pae-return-guided" class="coach-jump-pill" href="./pae-study.html" data-i18n="returnGuided">Guided learning</a>
       <div id="pae-view-mode-switch" class="mode-switch" role="group" aria-label="View mode">
         <button type="button" id="pae-mode-learner" data-pae-mode-btn="learner" aria-pressed="true" data-i18n="viewModeLearner">Learner Mode</button>
         <button type="button" id="pae-mode-coach" data-pae-mode-btn="coach" aria-pressed="false" data-i18n="viewModeCoach">Teacher / Coach</button>
@@ -49,13 +50,13 @@
           <div>
             <p class="overline">PAE Staff, Instructors &amp; Volunteer Tutors</p>
             <h2 id="pae-coach-banner-title" data-i18n="coachBannerTitle">Teacher / Coach Mode Active</h2>
-            <p class="small" data-i18n="coachBannerDesc">Coordinator WIOA CSV Rollup, Maine DOE TVM Sign-Off, Quick-Assign QR Playlists, and Volunteer Tutor Guides are now unlocked.</p>
+            <p class="small" data-i18n="coachBannerDesc">Review practice with a learner, assign a playlist or open a tutor guide.</p>
           </div>
           <div class="actions pae-mt-0">
-            <a class="coach-jump-pill" href="#tvm-lab" data-coach-jump="tvm-lab">TVM Sign-Off</a>
+            <a class="coach-jump-pill" href="#tvm-lab" data-coach-jump="tvm-lab" data-i18n="tvmTitle">Teacher Review Record</a>
             <a class="coach-jump-pill" href="#playlist-lab" data-coach-jump="playlist-lab">QR Playlists</a>
             <a class="coach-jump-pill" href="#waitlist-welcome-card" data-coach-jump="waitlist-welcome-card">Waitlist Packet</a>
-            <a class="coach-jump-pill" href="#coach-rollup-lab" data-coach-jump="coach-rollup-lab">WIOA Rollup</a>
+            <a class="coach-jump-pill" href="#coach-rollup-lab" data-coach-jump="coach-rollup-lab" data-i18n="coachRollupTitle">Group practice summary</a>
             <a class="coach-jump-pill" href="#tutor-quick-launch" data-coach-jump="tutor-quick-launch">Tutor Guides</a>
           </div>
         </div>
@@ -129,11 +130,11 @@
             <button type="button" class="launcher-card pae-coach-only" data-launch-tab="tab-hours">
               <span class="launcher-icon" aria-hidden="true">⏱️</span>
               <strong data-i18n="tabHours">Study Hours</strong>
-              <small>10/20/40-Hr Milestone · 26 Maine DOE TVM Units · Quick-Assign QR Playlists · Coach Rollup</small>
+              <small>Personal milestones · Teacher review · QR playlists</small>
             </button>
           </div>
           <div class="welcome-strip">
-            <button type="button" id="welcome-diagnostic-link" class="welcome-diag-btn" data-i18n="welcomeDiagnosticLink">Check My Starting Level (15-min Diagnostic)</button>
+            <button type="button" id="welcome-diagnostic-link" class="welcome-diag-btn" data-i18n="welcomeDiagnosticLink">Choose what to practice (15-min self-check)</button>
             <div class="welcome-strip-right">
               <button type="button" class="pae-learner-only" data-launch-tab="tab-diglit" data-i18n="tabDiglit">Digital Skills</button>
               <button type="button" id="pae-offline-home-shortcut" class="pae-offline-shortcut-btn" data-i18n="offlineHomeSaveBtn">Save for Offline Home Use (~10 MB)</button>
@@ -199,13 +200,13 @@
           </section>
         </div>
 
-        <!-- Wave B: Adaptive 15-Item Diagnostic Pre-Test -> Study Plan -> Matched Post-Test EFL Gain Delta -->
+        <!-- Compare practice answers and choose a next activity. -->
         <details class="pae-more-tools" id="more-tools-diagnostic">
           <summary><span data-i18n="moreToolsGeneric">More Study Tools &amp; Printables</span> · <span data-i18n="diagnosticTitle">Adaptive Diagnostic Pre/Post Check &amp; Study Plan</span></summary>
         <section class="lab-card" id="diagnostic-lab" aria-labelledby="diagnostic-title">
           <div class="score-heading">
             <div>
-              <p class="overline">PAE Adaptive Check · CASAS 180–255 · NRS EFL 1–6 · Form A Pre / Form B Post</p>
+              <p class="overline">Two practice checks · 15 questions each</p>
               <h2 id="diagnostic-title" tabindex="-1" data-i18n="diagnosticTitle">Adaptive Diagnostic Pre/Post Check &amp; Study Plan</h2>
             </div>
             <div class="count" id="diag-status-badge">15-Item Pre &amp; Matched Post · Informal Practice</div>
@@ -241,7 +242,7 @@
             <div id="diag-gain-panel" class="sub-banner" hidden>
               <div class="score-heading">
                 <div>
-                  <p class="overline">Matched Pre → Post EFL Growth Analysis</p>
+                  <p class="overline">Practice results by skill</p>
                   <h3 id="diag-gain-headline"></h3>
                 </div>
                 <span class="flag ready" id="diag-msg-badge"></span>
@@ -411,23 +412,23 @@
             <div class="waitlist-head">
               <div>
                 <strong data-i18n="waitlistBannerTitle">Zero-Account Waitlist Self-Study Mode</strong>
-                <p class="small" data-i18n="waitlistBannerDesc">On the PAE ESOL waitlist? Start building hours today with a quick 5-question Self-Check Level Finder and orientation checklist—no login required.</p>
+                <p class="small" data-i18n="waitlistBannerDesc">Practice is optional. It has no effect on your place on the waitlist.</p>
               </div>
               <button type="button" id="waitlist-toggle" aria-expanded="false" aria-controls="waitlist-body" data-i18n="waitlistOpen">Open Waitlist Self-Study</button>
             </div>
             <div id="waitlist-body" hidden>
               <div class="waitlist-grid">
                 <div>
-                  <h3 data-i18n="waitlistQuizHeading">5-Question Self-Check Level Finder</h3>
-                  <p class="small">Pick the best answer for each question to see a suggested starting ESOL level (1–5). This is informal practice, not an official CASAS placement.</p>
+                  <h3 data-i18n="waitlistQuizHeading">Five practice questions</h3>
+                  <p class="small">Try these questions for a lesson suggestion. Only your program can determine placement.</p>
                   <div id="waitlist-quiz" lang="en" dir="ltr"></div>
                   <div class="actions">
-                    <button type="button" class="primary" id="waitlist-score-btn" data-i18n="checkSuggestedLevel">Check suggested level</button>
+                    <button type="button" class="primary" id="waitlist-score-btn" data-i18n="checkSuggestedLevel">Suggest a lesson</button>
                   </div>
                   <p id="waitlist-result" class="highlight" role="status"></p>
                 </div>
                 <div>
-                  <h3 data-i18n="waitlistChecklistHeading">10-Hour Waitlist Orientation Checklist</h3>
+                  <h3 data-i18n="waitlistChecklistHeading">Practice ideas while you wait</h3>
                   <ul id="waitlist-checklist" class="check-list"></ul>
                 </div>
               </div>
@@ -516,7 +517,7 @@
             <div class="actions">
               <button type="button" id="rp-prev-turn">← Previous turn</button>
               <button type="button" class="primary" id="rp-next-turn">Next turn →</button>
-              <button type="button" class="primary" id="rp-finish-btn" hidden>Complete role-play &amp; log 15 min</button>
+              <button type="button" class="primary" id="rp-finish-btn" hidden>Mark role-play complete</button>
             </div>
           </div>
 
@@ -805,7 +806,7 @@
         <section class="lab-card" id="casas-v4-sim-lab" aria-labelledby="casas-v4-sim-heading">
           <div class="score-heading">
             <div>
-              <p class="overline">PAE Placement Readiness · Form A &amp; Form B (40 Items · NRS EFL 1–6)</p>
+              <p class="overline">Practice reading, listening and math · Two sets of 20 questions</p>
               <h2 id="casas-v4-sim-heading" tabindex="-1">CASAS STEPS &amp; GOALS Practice Simulator</h2>
             </div>
             <div class="count">2 Timed Forms · 25 Min · Cohort Playlist Jump</div>
@@ -929,7 +930,7 @@
             </div>
             <div class="count" id="diglit-progress">0 of 14 modules completed</div>
           </div>
-          <p>Zero-login interactive modules aligned to all 14 Northstar Digital Literacy areas—covering Chromebook, Windows, macOS, Email, Scam Safety, Word/Docs, Excel/Sheets, PowerPoint/Slides, Job Applications, Telehealth, Information Literacy, Social Media, and K–12 Distance Learning—with printable Practice Mastery Certificates.</p>
+          <p>Zero-login interactive modules aligned to all 14 Northstar Digital Literacy areas—covering Chromebook, Windows, macOS, Email, Scam Safety, Word/Docs, Excel/Sheets, PowerPoint/Slides, Job Applications, Telehealth, Information Literacy, Social Media, and K–12 Distance Learning—with printable personal practice certificates.</p>
           <div class="filter-bar" id="diglit-area-filters" role="group" aria-label="Filter Northstar Digital Literacy modules"></div>
           <div class="module-grid" id="diglit-grid" lang="en" dir="ltr"></div>
           <div class="typing-bridge">
@@ -1235,22 +1236,23 @@
 
       <!-- ==================== TAB 8: STUDY HOURS & COACH ROLLUP ==================== -->
       <div id="tab-hours" class="studio-panel" role="tabpanel" aria-labelledby="studio-tab-hours" hidden>
-        <!-- Learning Lab Study-Hour & 10/20/40-Hour Milestone Tracker -->
+        <!-- Personal practice log -->
         <section class="lab-card" id="hours-lab" aria-labelledby="hours-title">
           <div class="score-heading">
             <div>
-              <p class="overline">PAE Learning Lab · WIOA Proxy-Hour Log</p>
-              <h2 id="hours-title" tabindex="-1" data-i18n="studyHoursHeading">Study-Hour &amp; 10-Hour Milestone Tracker</h2>
+              <p class="overline">Independent practice</p>
+              <h2 id="hours-title" tabindex="-1" data-i18n="studyHoursHeading">My Learning Record</h2>
             </div>
             <div class="count" id="hours-total">0.00 hrs logged (0 min)</div>
           </div>
-          <p class="small" data-i18n="privacySharedDevice">Built for shared Learning Lab Chromebooks: keeps study minutes in this tab’s memory only (zero browser storage left behind). Use a nickname or lab code—never enter your full name, email, or student ID.</p>
+          <p data-i18n="practiceOnly">This is your personal practice record. Official attendance and credit require program verification.</p>
+          <p class="small" data-i18n="privacySharedDevice">Use a lab code, never your full name. Keep downloaded files private.</p>
           <div class="milestone-box" id="milestone-box">
             <div class="milestone-head">
-              <strong id="milestone-label" data-i18n="milestoneGoal">Goal: 10.0 study hours (600 minutes)</strong>
+              <strong id="milestone-label" data-i18n="milestoneGoal">Personal milestones · 30 min · 1 h · 3 h · 10 h</strong>
               <span id="milestone-badge" class="flag">In progress</span>
             </div>
-            <progress id="milestone-meter" max="600" value="0" aria-label="Progress toward 10-hour study milestone"></progress>
+            <progress id="milestone-meter" max="600" value="0" aria-label="Progress toward the next personal practice milestone"></progress>
             <p id="milestone-msg" class="small" role="status" aria-live="polite"></p>
           </div>
           <div class="tracker-controls">
@@ -1275,7 +1277,7 @@
                 <option value="ACCUPLACER">ACCUPLACER</option>
               </select>
             </label>
-            <label>Short activity note (optional, no PII)
+            <label>Activity note (optional, no personal details)
               <input type="text" id="log-note" maxlength="80" placeholder="e.g. Level 2 listening + shadowing" autocomplete="off">
             </label>
           </div>
@@ -1284,15 +1286,15 @@
             <div class="actions">
               <button type="button" class="primary" id="timer-toggle" data-i18n="startTimer">Start timer</button>
               <button type="button" id="timer-log" disabled>Log timer session</button>
-              <button type="button" data-quick-min="15">+15 min</button>
-              <button type="button" data-quick-min="30">+30 min</button>
-              <button type="button" data-quick-min="60">+60 min</button>
             </div>
           </div>
           <div class="manual-log">
-            <label for="custom-min">Custom minutes (1–300)</label>
-            <input type="number" id="custom-min" min="1" max="300" step="1" value="25">
-            <button type="button" id="add-custom-min" data-i18n="logMinutes">Add minutes</button>
+            <label for="custom-min">Minutes you practiced (1–300)</label>
+            <button type="button" data-quick-min="15">15 min</button>
+            <button type="button" data-quick-min="30">30 min</button>
+            <button type="button" data-quick-min="60">60 min</button>
+            <input type="number" id="custom-min" min="1" max="300" step="1" inputmode="numeric">
+            <button type="button" id="add-custom-min" data-i18n="logMinutes">Log minutes</button>
           </div>
           <div class="table-wrap">
             <table class="log-table" aria-label="Logged study sessions">
@@ -1307,44 +1309,51 @@
                 </tr>
               </thead>
               <tbody id="hours-tbody">
-                <tr><td colspan="6" class="small">No study sessions logged yet. Start the timer or tap +15 / +30 / +60 min.</td></tr>
+                <tr><td colspan="6" class="small">Start the timer or enter the minutes you practiced.</td></tr>
               </tbody>
             </table>
           </div>
           <div class="actions">
-            <button type="button" class="primary" id="export-csv" data-i18n="exportWioaCsv">Export WIOA CSV</button>
-            <button type="button" id="print-cert-btn" data-i18n="printMilestoneCert">Print Milestone Certificate</button>
+            <button type="button" class="primary" id="export-csv" data-i18n="exportPracticeCsv">Save practice CSV</button>
+            <button type="button" id="print-cert-btn" data-i18n="printMilestoneCert">Print my record</button>
             <button type="button" id="clear-hours" data-i18n="clearBorrowed">Clear on borrowed device</button>
+          </div>
+        </section>
+
+        <section class="sub-banner" aria-labelledby="official-attendance-title">
+          <div>
+            <h3 id="official-attendance-title" data-i18n="officialTitle">Official Attendance Record</h3>
+            <p class="small" data-i18n="officialProgram">Only your program keeps official attendance. AlloFlow does not issue or submit attendance records.</p>
           </div>
         </section>
 
         <div id="hours-coach-teaser" class="sub-banner pae-learner-only">
           <div>
             <strong data-i18n="viewModeCoach">Teacher / Coach</strong>
-            <p class="small">Open Maine DOE TVM Sign-Off, Quick-Assign QR Playlists, Coordinator WIOA CSV Rollup, and Volunteer Tutor Guides.</p>
+            <p class="small" data-i18n="coachBannerDesc">Review practice with a learner, assign a playlist or open a tutor guide.</p>
           </div>
           <button type="button" id="hours-open-coach-tools" data-coach-jump="tvm-lab">Open Teacher / Coach Tools →</button>
         </div>
 
-        <!-- Wave B: Maine DOE WIOA TVM / Learner Mastery Verification Packet (26 Units) -->
+        <!-- Teacher discussion checklist, separate from self-reported completion. -->
         <section class="lab-card pae-coach-only" id="tvm-lab" aria-labelledby="tvm-title">
           <div class="score-heading">
             <div>
-              <p class="overline">Maine DOE WIOA Title II · Teacher Verification Model (TVM) &amp; Learner Mastery</p>
-              <h2 id="tvm-title" tabindex="-1" data-i18n="tvmTitle">Maine DOE WIOA TVM &amp; Mastery Verification</h2>
+              <p class="overline">Review with a teacher</p>
+              <h2 id="tvm-title" tabindex="-1" data-i18n="tvmTitle">Teacher Review Record</h2>
             </div>
-            <div class="count" id="tvm-total-hours">0.0 verified TVM hrs (0 of 26 units)</div>
+            <div class="count" id="tvm-total-hours">0 of 26 units reviewed</div>
           </div>
-          <p class="small" id="tvm-compliance-note"></p>
-          <div class="filter-bar" id="tvm-cat-filters" role="group" aria-label="Filter Maine DOE TVM units by category"></div>
+          <p class="small" id="tvm-compliance-note" data-i18n="reviewNotice"></p>
+          <div class="filter-bar" id="tvm-cat-filters" role="group" aria-label="Filter activities by category"></div>
           <div class="table-wrap" lang="en" dir="ltr">
-            <table class="log-table" aria-label="Maine DOE WIOA TVM mastery verification table">
+            <table class="log-table" aria-label="Teacher review of learner practice" lang="en" dir="ltr">
               <thead>
                 <tr>
-                  <th scope="col">Verified</th>
-                  <th scope="col">Unit &amp; MaineSTARS Code</th>
-                  <th scope="col">Proxy Hrs</th>
-                  <th scope="col">Mastery Status (≥80%)</th>
+                  <th scope="col">Review note</th>
+                  <th scope="col">Unit and discussion prompt</th>
+                  <th scope="col">Learner checklist</th>
+                  <th scope="col">Practice evidence</th>
                   <th scope="col">Open</th>
                 </tr>
               </thead>
@@ -1352,8 +1361,8 @@
             </table>
           </div>
           <div class="actions">
-            <button type="button" class="primary" id="tvm-print-sheet" data-i18n="tvmPrintSheet">Print TVM Sign-Off Sheet</button>
-            <button type="button" id="tvm-export-csv" data-i18n="tvmExportCsv">Export MaineSTARS Batch CSV</button>
+            <button type="button" class="primary" id="tvm-print-sheet" data-i18n="tvmPrintSheet">Print review record</button>
+            <button type="button" id="tvm-export-csv" data-i18n="tvmExportCsv">Save review CSV</button>
           </div>
         </section>
 
@@ -1364,9 +1373,9 @@
               <p class="overline">PAE Adjunct Quick-Assign (&lt;2 Min Setup) · 6 Cohort Presets + Custom Share Code &amp; SVG QR</p>
               <h2 id="playlist-title" tabindex="-1" data-i18n="playlistTitle">Instructor Quick-Assign Weekly Playlist</h2>
             </div>
-            <div class="count" id="playlist-hours-badge">4.0 hrs/wk · 3 units</div>
+            <div class="count" id="playlist-hours-badge">3 units</div>
           </div>
-          <p class="small">Pick a ready-made PAE cohort playlist or check custom TVM units to generate a compact Share Code, offline pure-vector SVG QR code, and zero-script printable Student Take-Home Assignment Slip. Opening any link with <code>#playlist=CODE</code> automatically opens the learner’s assigned checklist.</p>
+          <p class="small">Choose a playlist or select activities for a custom assignment. Print the slip or share its QR code. Opening any link with <code>#playlist=CODE</code> automatically opens the learner’s assigned checklist.</p>
           <div class="doc-picker-grid" id="playlist-preset-cards" lang="en" dir="ltr"></div>
           <div class="playlist-layout" lang="en" dir="ltr">
             <div class="sub-box pae-mt-0">
@@ -1376,7 +1385,7 @@
               <p id="playlist-audience" class="small"></p>
               <p id="playlist-coach-note" class="small highlight"></p>
               <details id="playlist-custom-details">
-                <summary>Customize assigned units (pick from all 26 TVM units)</summary>
+                <summary>Customize assigned units (choose from 26 activities)</summary>
                 <div id="playlist-custom-units" class="check-list"></div>
               </details>
             </div>
@@ -1434,14 +1443,14 @@
           <div class="score-heading">
             <div>
               <p class="overline">PAE Staff &amp; Coordinator Tool · 100% Local FileReader · Zero Upload</p>
-              <h2 id="coach-rollup-title" tabindex="-1" data-i18n="coachRollupTitle">PAE Coach &amp; Tutor WIOA Rollup</h2>
+              <h2 id="coach-rollup-title" tabindex="-1" data-i18n="coachRollupTitle">Group practice summary</h2>
             </div>
             <div class="count" id="rollup-status-badge">0 files loaded</div>
           </div>
-          <p class="small" data-i18n="dropCsvPrompt">Drop learner WIOA CSV files here to tally hours (stays 100% local in your browser)</p>
+          <p class="small" data-i18n="dropCsvPrompt">Only open practice files that learners chose to share.</p>
           <div id="rollup-dropzone" class="dropzone" tabindex="0">
-            <p><strong>Select or drop 1–50 pseudonym-only PAE WIOA CSV files</strong></p>
-            <p class="small">Everything is parsed locally in browser memory via FileReader—never uploaded or saved.</p>
+            <p><strong>Choose up to 50 practice CSV files with learner codes</strong></p>
+            <p class="small">Use one file per learner with a distinct code. These totals reflect learner reports, including any estimates in earlier files. Keep the summary private.</p>
             <div class="actions">
               <label class="file-btn">
                 <span>Choose CSV files</span>
@@ -1457,12 +1466,12 @@
 
             <div class="chalkboard-panel" id="rollup-honor-roll">
               <p class="chalk-overline">PORTLAND ADULT EDUCATION · LEARNING LAB</p>
-              <h3>Chalkboard Honor Roll (10 / 20 / 40-Hour Milestones)</h3>
+              <h3>Personal practice milestones (10 / 20 / 40 hours)</h3>
               <div id="rollup-honor-badges" class="chalk-badges"></div>
             </div>
 
             <div class="sub-banner" id="rollup-hiset-alerts-box" hidden>
-              <strong>HiSET Ready-to-Schedule (≥80%) Alerts</strong>
+              <strong>HiSET practice scores of 80% or higher</strong>
               <ul id="rollup-hiset-alerts"></ul>
             </div>
 
@@ -1488,7 +1497,7 @@
             </div>
 
             <div class="actions">
-              <button type="button" class="primary" id="rollup-export-csv">Export Combined WIOA Summary CSV (Formula-Guarded)</button>
+              <button type="button" class="primary" id="rollup-export-csv">Save group practice CSV</button>
             </div>
           </div>
         </section>
@@ -1601,7 +1610,7 @@
           <div id="esol-shadow-list"></div>
         </div>
         <div class="actions">
-          <button type="button" class="primary" id="esol-complete-btn">Mark lesson complete &amp; log 20 min</button>
+          <button type="button" class="primary" id="esol-complete-btn">Mark lesson complete</button>
           <button type="button" id="esol-done-btn" data-i18n="backToDashboard">Back to dashboard</button>
         </div>
       </article>
@@ -1626,7 +1635,7 @@
           <div id="diglit-tasks"></div>
         </div>
         <div class="actions">
-          <button type="button" class="primary" id="diglit-complete-btn">Mark module complete &amp; log 20 min</button>
+          <button type="button" class="primary" id="diglit-complete-btn">Mark module complete</button>
           <button type="button" id="diglit-cert-btn" hidden data-i18n="northstarCertBtn">Print Northstar Practice Certificate</button>
           <button type="button" id="diglit-done-btn" data-i18n="backToDashboard">Back to dashboard</button>
         </div>

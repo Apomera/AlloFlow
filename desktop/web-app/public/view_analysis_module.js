@@ -1034,6 +1034,159 @@ function AnalysisReadingLevel({
     "aria-hidden": "true"
   }), label('analysis.adapt_retained', 'Original stays unchanged'))));
 }
+
+// The review is teacher-only, ephemeral UI. No draft is saved in a
+// lesson, learner handout, or history entry until the teacher accepts it.
+function AnalysisSourceReview({
+  proposal,
+  label,
+  t,
+  busy,
+  stale,
+  keep,
+  save
+}) {
+  const [Compare, setCompare] = React.useState(() => window.AlloModules?.TextChangeReview);
+  const [Dialog] = React.useState(() => Compare?.Dialog);
+  const root = React.useRef(null);
+  const native = !Dialog && typeof window.HTMLDialogElement?.prototype?.showModal === 'function';
+  React.useEffect(() => {
+    if (Compare || typeof window.__alloEnsureLazyModule !== 'function') return;
+    let active = true;
+    Promise.resolve().then(() => window.__alloEnsureLazyModule('MiscPanels', '__alloLazyMiscPanels', 'TextChangeReview')).then(() => {
+      const loaded = window.AlloModules?.TextChangeReview;
+      if (active && typeof loaded === 'function') setCompare(() => loaded);
+    }).catch(() => {/* The unmarked columns work offline too. */});
+    return () => {
+      active = false;
+    };
+  }, [Compare]);
+  React.useLayoutEffect(() => {
+    const panel = root.current;
+    if (!panel) return;
+    if (native) panel.showModal();
+    panel.focus();
+    return () => {
+      if (native && panel.open) panel.close();
+    };
+  }, [native]);
+  const title = label('change_review.passage', 'Compare passages');
+  const before = proposal.original;
+  const after = proposal.corrected;
+  const content = /*#__PURE__*/React.createElement("div", {
+    "data-analysis-edit-preview": proposal.kind,
+    className: "flex min-h-0 min-w-0 flex-col overflow-y-auto text-sm",
+    style: {
+      overflowWrap: 'anywhere'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    role: "region",
+    "aria-label": title,
+    tabIndex: 0,
+    "data-review-scroll": true,
+    className: "min-w-0 space-y-3 overflow-y-auto overscroll-contain p-3 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-indigo-600",
+    style: {
+      minHeight: 'min(8rem, 30dvh)'
+    }
+  }, Compare ? /*#__PURE__*/React.createElement(Compare, {
+    t: t,
+    rows: [{
+      id: 'source',
+      before,
+      after
+    }]
+  }) : /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'grid',
+      gap: '.5rem',
+      gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,15rem),1fr))'
+    }
+  }, [before, after].map((value, idx) => /*#__PURE__*/React.createElement("div", {
+    key: idx,
+    className: "min-w-0"
+  }, /*#__PURE__*/React.createElement("h4", {
+    className: "font-bold"
+  }, idx ? label('chat_guide.revision_after', 'After') : label('chat_guide.revision_before', 'Before')), /*#__PURE__*/React.createElement("div", {
+    dir: "auto",
+    className: "text-sm leading-relaxed",
+    style: {
+      whiteSpace: 'pre-wrap',
+      overflowWrap: 'anywhere'
+    }
+  }, value))))), /*#__PURE__*/React.createElement("div", {
+    "data-review-actions": true,
+    className: "shrink-0 space-y-2 border-t border-slate-300 p-3"
+  }, stale && /*#__PURE__*/React.createElement("p", {
+    role: "alert",
+    className: "font-semibold text-rose-900"
+  }, label('analysis.refine_source_changed', 'The source changed. Review the latest text and try again.')), /*#__PURE__*/React.createElement("div", {
+    className: "flex flex-wrap justify-end gap-2"
+  }, /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-analysis-edit-keep": true,
+    disabled: busy,
+    onClick: keep,
+    className: "min-h-11 rounded-lg border border-slate-400 bg-white px-3 py-2 font-bold text-slate-900"
+  }, stale ? label('common.close', 'Close') : label('change_review.keep', 'Keep original')), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-analysis-edit-save": true,
+    disabled: stale || busy,
+    onClick: save,
+    className: "min-h-11 rounded-lg bg-indigo-700 px-3 py-2 font-bold text-white hover:bg-indigo-800 disabled:opacity-50"
+  }, label('change_review.save', 'Save changes')))));
+  if (Dialog) return /*#__PURE__*/React.createElement(Dialog, {
+    title: title,
+    sourceText: label,
+    onClose: keep,
+    busy: busy,
+    scrollBody: false
+  }, content);
+  const onKey = e => {
+    if (e.key !== 'Escape' || e.defaultPrevented || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return;
+    e.stopPropagation();
+    e.preventDefault();
+    if (!busy) keep();
+  };
+  const body = /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+    className: "flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-3 py-2"
+  }, /*#__PURE__*/React.createElement("h3", {
+    className: "font-bold"
+  }, title), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "min-h-11 rounded-lg border border-slate-400 px-3 py-2 font-bold",
+    onClick: keep,
+    disabled: busy
+  }, label('common.close', 'Close'))), content);
+  if (native) return /*#__PURE__*/React.createElement("dialog", {
+    ref: root,
+    "aria-label": title,
+    onKeyDown: onKey,
+    onCancel: e => {
+      e.preventDefault();
+      if (!busy) keep();
+    },
+    className: "m-auto rounded-xl border-2 border-indigo-400 bg-white p-0 text-slate-900 shadow-xl",
+    style: {
+      width: 'min(50rem, calc(100vw - 1rem))',
+      maxWidth: 'calc(100vw - 1rem)',
+      maxHeight: 'calc(100dvh - 2rem)',
+      overflow: 'auto',
+      overscrollBehavior: 'contain'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "flex min-h-0 flex-col",
+    style: {
+      maxHeight: 'calc(100dvh - 2.5rem)'
+    }
+  }, body));
+  return /*#__PURE__*/React.createElement("section", {
+    ref: root,
+    "aria-label": title,
+    tabIndex: -1,
+    onKeyDown: onKey,
+    className: "mb-4 rounded-xl border-2 border-indigo-400 bg-white text-slate-900"
+  }, body);
+}
 function AnalysisView(props) {
   React.useEffect(() => {
     _ensureAnalysisViewA11yCss();
@@ -1107,6 +1260,23 @@ function AnalysisView(props) {
   var BilingualFieldRenderer = props.BilingualFieldRenderer;
   var SourceReferencesPanel = props.SourceReferencesPanel;
   const readingApi = window.AlloModules && window.AlloModules.InstructionalContext;
+  const [, refreshReadingApi] = React.useReducer(n => n + 1, 0);
+  React.useEffect(() => {
+    if (readingApi || typeof window === 'undefined' || typeof window.__alloPromoteModule !== 'function') return;
+    let waiting = true;
+    const ready = () => {
+      if (!waiting || !window.AlloModules?.InstructionalContext) return;
+      waiting = false;
+      window.removeEventListener('alloflow:module-registry-changed', ready);
+      refreshReadingApi();
+    };
+    window.addEventListener('alloflow:module-registry-changed', ready);
+    try {
+      window.__alloPromoteModule('InstructionalContext');
+    } catch (_) {}
+    ready();
+    return () => window.removeEventListener('alloflow:module-registry-changed', ready);
+  }, [readingApi]);
   const readingProfile = readingApi?.getInstructionalText?.(generatedContent) || generatedContent?.instructionalText || {
     role: 'unspecified',
     form: 'original'
@@ -1288,8 +1458,9 @@ function AnalysisView(props) {
     return fresh && fresh.words === savedStats.words && fresh.syllables === savedStats.syllables ? fresh : savedStats;
   }, [savedStats, measure, analysisData.originalText]);
   const complexityTarget = analysisTargets.grade && typeof readingApi?.getComplexityTarget === 'function' ? readingApi.getComplexityTarget(analysisTargets.grade) : null;
-  const measuredGrade = fitStats && fitStats.score != null && String(fitStats.score).trim() ? Number(fitStats.score) : NaN;
-  const englishSource = typeof readingApi?.isEnglishLanguage !== 'function' || readingApi.isEnglishLanguage(asText(analysisData.sourceLanguage) || 'English');
+  const measuredGrade = fitStats && asText(fitStats.score).trim() ? Number(fitStats.score) : NaN;
+  const sourceLanguageName = asText(analysisData.sourceLanguage).trim() || 'English';
+  const englishSource = typeof readingApi?.isEnglishLanguage === 'function' ? readingApi.isEnglishLanguage(sourceLanguageName) : /^(?:english|en)(?:$|[-_ ])/i.test(sourceLanguageName);
   // The grade picker's own translated labels, keyed like its options.
   const gradeName = label => {
     const key = /^kindergarten$/i.test(label) ? 'k' : /^college$/i.test(label) ? 'college' : /^graduate/i.test(label) ? 'grad' : (String(label).match(/^(\d+)(?:st|nd|rd|th) Grade$/i) || [])[1] ? 'g' + String(label).match(/^(\d+)/)[1] : '';
@@ -1306,8 +1477,7 @@ function AnalysisView(props) {
       aslMax: complexityTarget.averageSentenceLengthMax,
       aswMax: complexityTarget.averageSyllablesPerWordMax,
       range: complexityTarget.fkLabel,
-      grade: gradeName(complexityTarget.label),
-      score: measuredGrade.toFixed(1)
+      grade: gradeName(complexityTarget.label)
     };
   })() : null;
   const baseDok = isRecord(analysisData.depthOfKnowledge) && Number(analysisData.depthOfKnowledge.level) >= 1 ? analysisData.depthOfKnowledge : null;
@@ -1327,12 +1497,43 @@ function AnalysisView(props) {
   const dokIdeas = dok && Array.isArray(dok.ideas) ? dok.ideas.map(asText).filter(idea => idea.trim()) : [];
   const sourceText = asText(analysisData.originalText);
   const detailed = generatedContent?.levelCheck;
-  const checkedLevel = detailed?.contentFingerprint && detailed.contentFingerprint === readingApi?.fingerprintText?.(sourceText) && (!analysisTargets.grade || detailed.targetGradeLevel === analysisTargets.grade) ? detailed : null;
+  const sourceFingerprint = React.useMemo(() => readingApi?.fingerprintText?.(sourceText), [readingApi, sourceText]);
+  const checkedLevel = detailed?.contentFingerprint && detailed.contentFingerprint === sourceFingerprint && (!analysisTargets.grade || detailed.targetGradeLevel === analysisTargets.grade) ? detailed : null;
   const estimate = asText(checkedLevel?.confirmedLevel || readingLevel?.range || !readingLevel && analysisData.readingLevel);
   // Compare only explicit school grade ranges, never a year, age or reading age.
   const gradeRange = /^(?:grades?\s*)?(\d{1,2})(?:st|nd|rd|th)?(?:\s*(?:[-–—]|to)\s*(\d{1,2})(?:st|nd|rd|th)?)?(?:\s*grades?)?$/i.exec(estimate.trim());
   const targetNumber = complexityTarget?.numericGrade;
   const qualitativeFit = gradeRange && Number(gradeRange[1]) <= 12 && Number(gradeRange[2] || gradeRange[1]) <= 12 && Number.isFinite(targetNumber) ? Number(gradeRange[1]) > targetNumber ? 'above' : Number(gradeRange[2] || gradeRange[1]) < targetNumber ? 'below' : 'within' : null;
+  // Keep each measurement and its explanation in Complexity. This second
+  // view answers a different question using the saved data and selected target.
+  const formulaFit = englishSource ? gradeFit : null;
+  const checkedEstimate = asText(checkedLevel?.confirmedLevel).trim();
+  const showCheckedEstimate = checkedEstimate && normTerm(checkedEstimate) !== normTerm(asText(readingLevel?.range || !readingLevel && analysisData.readingLevel));
+  const fitAgrees = formulaFit && qualitativeFit && qualitativeFit === formulaFit.status;
+  const fitDiffers = formulaFit && qualitativeFit && !fitAgrees;
+  const longSentences = formulaFit?.status === 'above' && formulaFit.asl > formulaFit.aslMax;
+  const longWords = formulaFit?.status === 'above' && formulaFit.asw > formulaFit.aswMax;
+  const fitStatus = status => status === 'above' ? analysisLabel('analysis.fit_status_above', 'Above target') : status === 'below' ? analysisLabel('analysis.fit_status_below', 'Below target') : analysisLabel('analysis.fit_status_within', 'Within target');
+  const nextReadingStep = (() => {
+    if (!isTeacherMode || needsRecheck || !complexityTarget || !formulaFit && !qualitativeFit) return '';
+    const term = vocabularyList.find(word => word.trim().length <= 60 && !focusTermSet.has(normTerm(word)))?.trim();
+    const concept = conceptList.find(idea => idea.trim().length <= 70)?.trim();
+    if (qualitativeFit === 'above' || formulaFit?.status === 'above') {
+      if (longSentences && (!longWords || !term)) return analysisLabel('analysis.fit_split', 'Pause after each idea in a long sentence. Ask students to restate it before continuing.');
+      if (term) return fillLabel(analysisLabel('analysis.fit_term', 'Introduce “{term}” with an example before reading. Ask students to find it in context.'), {
+        term
+      });
+      if (concept) return fillLabel(analysisLabel('analysis.fit_background', 'Ask what students already know about “{term}” before they read.'), {
+        term: concept
+      });
+      return analysisLabel('analysis.fit_background_general', 'Preview the main idea and ask which words need an explanation.');
+    }
+    if (fitDiffers) return analysisLabel('analysis.fit_check_first', 'Ask students to paraphrase a short passage before deciding whether to adapt it.');
+    if ((formulaFit?.status || qualitativeFit) === 'below') return analysisLabel('analysis.fit_extend', 'Ask students which details support the main idea and how they connect.');
+    return concept ? fillLabel(analysisLabel('analysis.fit_connect', 'Ask students to explain “{term}” in their own words.'), {
+      term: concept
+    }) : '';
+  })();
   const ideaDraftKey = JSON.stringify([generatedContent?.id, sourceText]);
   if (!analysisIdeaDrafts.has(ideaDraftKey)) {
     const restored = restoreAnalysisIdeaDrafts(analysisData.analysisIdeaDrafts, generatedContent?.id, sourceText);
@@ -1465,7 +1666,45 @@ function AnalysisView(props) {
   const ideaDraft = ideaState?.drafts[ideaState.selected];
   const activeIdea = ideaDraft?.id === generatedContent?.id && ideaDraft?.source === sourceText && dokIdeas[ideaDraft.index] === ideaDraft.idea ? ideaDraft : null;
   const ideaTypes = [['brainstorm', analysisLabel('sidebar.tool_brainstorm', 'Discussion activity')], ['quiz', analysisLabel('sidebar.tool_quiz', 'Quiz')], ['outline', analysisLabel('sidebar.tool_outline', 'Graphic organizer')], ['sentence-frames', analysisLabel('sidebar.tool_sentence_frames', 'Writing supports')]];
-  const targetFitCard = (targetsDiffer || gradeFit || complexityTarget && !englishSource || dok) && /*#__PURE__*/React.createElement("section", {
+  // Legacy two-pass checks and new, single-request reports share the same
+  // scale. Never substitute a zero for a missing, blank or invalid score.
+  const canShowLevel = isTeacherMode && !comparingTargets && !needsRecheck && !!complexityTarget && !!sourceText && (!!checkedLevel || typeof props.onCheckSourceLevel === 'function');
+  const reasonKey = value => normTerm(asText(value)).replace(/[.!?。]+$/, '');
+  const levelGroups = [];
+  if (canShowLevel && checkedLevel) {
+    const groups = Array.isArray(checkedLevel.sectionRubrics) ? checkedLevel.sectionRubrics : [{
+      rubric: checkedLevel.rubric
+    }];
+    for (const group of groups) {
+      if (!isRecord(group?.rubric)) continue;
+      const sectionOverview = Number.isInteger(group.section) ? analysisData.analysisCoverage?.sections?.[group.section - 1]?.report?.readingLevel?.explanation : '';
+      const shown = new Set([baseReadingLevel?.explanation, readingLevel?.explanation, sectionOverview].map(reasonKey));
+      const rows = [['vocabulary', 'Vocabulary'], ['sentenceStructure', 'Sentence structure'], ['conceptDensity', 'Concept density']].map(([key, name]) => {
+        const row = group.rubric[key];
+        const raw = typeof row?.score === 'string' && /^\s*[+-]?\d+(?:\.\d+)?\s*$/.test(row.score) ? Number(row.score) : row?.score;
+        const score = Number.isFinite(raw) && Math.abs(raw) <= 5 ? raw : null;
+        const phrase = reasonKey(row?.reason);
+        const reason = phrase && !shown.has(phrase) ? asText(row.reason).trim() : '';
+        shown.add(phrase);
+        return {
+          key,
+          name,
+          score,
+          reason
+        };
+      });
+      const hasScores = rows.some(row => row.score !== null);
+      if (hasScores || rows.some(row => row.reason)) levelGroups.push({
+        section: Number.isInteger(group.section) ? group.section : undefined,
+        rows,
+        hasScores
+      });
+    }
+  }
+  const allOnTarget = levelGroups.length === 1 && !levelGroups[0].section && !(checkedLevel.checkedChars < checkedLevel.totalChars) && levelGroups[0].rows.every(row => row.score !== null && Math.abs(row.score) <= 1);
+  const summary = asText(checkedLevel?.nuanceSummary || checkedLevel?.feedback).trim();
+  const levelSummary = !levelGroups.some(group => group.rows.some(row => row.reason)) && ![baseReadingLevel?.explanation, readingLevel?.explanation].some(line => reasonKey(line) === reasonKey(summary)) ? summary : '';
+  const targetFitCard = (canShowLevel || targetsDiffer || formulaFit || complexityTarget && (qualitativeFit || showCheckedEstimate || !englishSource) || dok) && /*#__PURE__*/React.createElement("section", {
     "data-analysis-target-fit": true,
     "data-help-key": "analysis_target_fit",
     className: "bg-white p-5 rounded-xl border border-slate-400 shadow-sm mb-6 text-sm text-slate-700"
@@ -1481,72 +1720,155 @@ function AnalysisView(props) {
     onClick: () => setSelectedComparison(comparingTargets ? null : comparisonKey)
   }, comparingTargets ? analysisLabel('analysis.show_saved_targets', 'Show saved targets') : analysisLabel('analysis.compare_current_targets', 'Compare with current targets')), comparingTargets && /*#__PURE__*/React.createElement("p", {
     role: "status"
-  }, analysisLabel('analysis.comparison_only', 'This comparison uses the report’s existing estimates. No new analysis is run, and the saved report is unchanged.'))), gradeFit && englishSource && /*#__PURE__*/React.createElement("div", {
-    "data-grade-fit": gradeFit.status,
-    className: "mb-3"
-  }, /*#__PURE__*/React.createElement("p", {
-    className: "font-semibold"
-  }, analysisLabel('analysis.formula_estimate', 'Sentence and word length')), /*#__PURE__*/React.createElement("p", {
-    className: "leading-relaxed"
-  }, fillLabel(gradeFit.status === 'within' ? analysisLabel('analysis.fit_within', 'Reads within your target for {grade} (Flesch-Kincaid {range}).') : gradeFit.status === 'above' ? analysisLabel('analysis.fit_above', 'Reads above your target for {grade}: Flesch-Kincaid {score}, target {range}.') : analysisLabel('analysis.fit_below', 'Flesch-Kincaid {score} is below the reference range for {grade} ({range}).'), gradeFit)), gradeFit.status === 'above' && /*#__PURE__*/React.createElement("ul", {
-    className: "mt-2 list-disc ps-5 space-y-1"
-  }, gradeFit.asl > gradeFit.aslMax && /*#__PURE__*/React.createElement("li", {
-    "data-fit-tip": "sentences"
-  }, fillLabel(analysisLabel('analysis.fit_sentences', 'Sentences average {value} words; for this grade aim for about {max} or fewer.'), {
-    value: gradeFit.asl.toFixed(1),
-    max: gradeFit.aslMax
-  })), gradeFit.asw > gradeFit.aswMax && /*#__PURE__*/React.createElement("li", {
-    "data-fit-tip": "syllables"
-  }, fillLabel(analysisLabel('analysis.fit_syllables', 'Words average {value} syllables; for this grade aim for about {max} or fewer.'), {
-    value: gradeFit.asw.toFixed(2),
-    max: gradeFit.aswMax.toFixed(2)
-  })))), complexityTarget && !englishSource && /*#__PURE__*/React.createElement("p", {
+  }, analysisLabel('analysis.comparison_only', 'This comparison uses the report’s existing estimates. No new analysis is run, and the saved report is unchanged.'))), complexityTarget && !englishSource && /*#__PURE__*/React.createElement("p", {
     className: "mb-3 leading-relaxed"
-  }, analysisLabel('analysis.fit_not_english', 'Readability formulas measure English text only, so there is no grade comparison for this source.')), complexityTarget && estimate && /*#__PURE__*/React.createElement("div", {
-    "data-qualitative-fit": qualitativeFit || 'unclassified',
-    className: "mb-3"
-  }, /*#__PURE__*/React.createElement("p", null, /*#__PURE__*/React.createElement("strong", null, analysisLabel('analysis.qualitative_estimate', 'AI estimate of reading demands')), " · ", gradeName(estimate)), readingLevel?.explanation && !checkedLevel && /*#__PURE__*/React.createElement("p", null, formatInlineText(asText(readingLevel.explanation), false)), gradeFit && englishSource && qualitativeFit && qualitativeFit !== gradeFit.status && /*#__PURE__*/React.createElement("p", {
-    "data-fit-disagreement": true,
-    className: "mt-2 rounded-lg bg-amber-50 p-2 text-amber-950"
-  }, analysisLabel('analysis.fit_disagreement', 'The estimates differ. Consider the vocabulary, concepts and background knowledge this passage asks of your readers.'))), !comparingTargets && complexityTarget && sourceText && typeof props.onCheckSourceLevel === 'function' && /*#__PURE__*/React.createElement("details", {
-    className: "mb-3 rounded-lg border p-3"
+  }, analysisLabel('analysis.fit_not_english', 'Readability formulas measure English text only, so there is no grade comparison for this source.')), complexityTarget && (formulaFit || qualitativeFit || showCheckedEstimate) && /*#__PURE__*/React.createElement("div", {
+    "data-reading-fit": true,
+    className: "mb-3 space-y-2 break-words"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "flex flex-wrap items-baseline gap-x-3 gap-y-1"
+  }, /*#__PURE__*/React.createElement("strong", null, gradeName(complexityTarget.label)), formulaFit && /*#__PURE__*/React.createElement("span", {
+    className: "text-xs text-slate-600"
+  }, fillLabel(analysisLabel('analysis.fit_reference', 'Target range {range}'), formulaFit)), showCheckedEstimate && /*#__PURE__*/React.createElement("span", null, analysisLabel('analysis.fit_checked', 'Detailed check'), " · ", rangeText(checkedEstimate))), /*#__PURE__*/React.createElement("div", {
+    className: "flex flex-wrap gap-x-4 gap-y-1"
+  }, formulaFit && /*#__PURE__*/React.createElement("span", {
+    "data-grade-fit": formulaFit.status,
+    "data-qualitative-fit": fitAgrees ? qualitativeFit : undefined
+  }, fitAgrees ? analysisLabel('analysis.fit_both', 'Both estimates') : analysisLabel('analysis.formula_estimate', 'Sentence and word length'), " · ", /*#__PURE__*/React.createElement("strong", null, fitStatus(formulaFit.status))), !fitAgrees && qualitativeFit && /*#__PURE__*/React.createElement("span", {
+    "data-qualitative-fit": qualitativeFit
+  }, analysisLabel('analysis.fit_review', 'Reading demands'), " · ", /*#__PURE__*/React.createElement("strong", null, fitStatus(qualitativeFit)))), nextReadingStep && /*#__PURE__*/React.createElement("p", {
+    "data-analysis-next-step": true,
+    className: fitDiffers ? 'rounded-lg bg-amber-50 p-2 leading-relaxed text-amber-950' : 'leading-relaxed'
+  }, /*#__PURE__*/React.createElement("strong", {
+    "data-fit-disagreement": fitDiffers ? true : undefined
+  }, fitDiffers ? analysisLabel('analysis.fit_contrast', 'The estimates differ.') : analysisLabel('analysis.fit_next', 'Try this')), fitDiffers ? ' ' : ' · ', nextReadingStep), (longSentences || longWords) && /*#__PURE__*/React.createElement("details", null, /*#__PURE__*/React.createElement("summary", {
+    className: "cursor-pointer py-2 font-semibold"
+  }, analysisLabel('analysis.fit_details', 'Sentence and word averages')), /*#__PURE__*/React.createElement("ul", {
+    className: "list-disc ps-5 space-y-1"
+  }, longSentences && /*#__PURE__*/React.createElement("li", {
+    "data-fit-tip": "sentences"
+  }, fillLabel(analysisLabel('analysis.fit_average_words', 'Sentences average {value} words. Aim for about {max} or fewer.'), {
+    value: formulaFit.asl.toFixed(1),
+    max: formulaFit.aslMax
+  })), longWords && /*#__PURE__*/React.createElement("li", {
+    "data-fit-tip": "syllables"
+  }, fillLabel(analysisLabel('analysis.fit_average_syllables', 'Words average {value} syllables. Aim for about {max} or fewer.'), {
+    value: formulaFit.asw.toFixed(2),
+    max: formulaFit.aswMax.toFixed(2)
+  }))))), canShowLevel && /*#__PURE__*/React.createElement("details", {
+    key: JSON.stringify([generatedContent?.id, savedAnalysisTargets.grade, sourceFingerprint]),
+    "data-analysis-level-details": true,
+    className: "mb-3 rounded-xl border border-slate-300 bg-white px-3"
   }, /*#__PURE__*/React.createElement("summary", {
-    className: "cursor-pointer font-semibold"
-  }, analysisLabel('analysis.detailed_level', 'Detailed level check')), checkedLevel && /*#__PURE__*/React.createElement("div", {
-    className: "mt-2",
+    className: "min-h-11 cursor-pointer py-3 font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600"
+  }, analysisLabel('analysis.detailed_level', 'Detailed level check'), ' ', allOnTarget && /*#__PURE__*/React.createElement("span", {
+    className: "ms-2 inline-block rounded-full bg-teal-50 px-2 py-1 text-xs font-semibold text-teal-900",
+    "data-rubric-match": true
+  }, analysisLabel('analysis.rubric_all_match', 'All three on target'))), /*#__PURE__*/React.createElement("div", {
+    className: "pb-3"
+  }, levelGroups.length > 0 && /*#__PURE__*/React.createElement("div", {
     "data-source-level-rubric": true
-  }, /*#__PURE__*/React.createElement("p", null, asText(checkedLevel.nuanceSummary || checkedLevel.feedback)), /*#__PURE__*/React.createElement("dl", null, [['vocabulary', 'Vocabulary'], ['sentenceStructure', 'Sentence structure'], ['conceptDensity', 'Concept density']].map(([key, label]) => {
-    const row = checkedLevel.rubric?.[key];
-    if (!row) return null;
-    // Scores are relative to the target grade (-5..+5). 0 means "fits", never "none".
-    const raw = typeof row.score === 'string' && /^\s*[+-]?\d+(\.\d+)?\s*$/.test(row.score) ? Number(row.score) : row.score;
-    const score = typeof raw === 'number' && Number.isFinite(raw) && raw >= -5 && raw <= 5 ? raw : null;
-    const signed = score === null ? '' : (score > 0 ? '+' : '') + score;
-    const verdict = score === null ? analysisLabel('analysis.rubric_not_reported', 'score not reported') : fillLabel(score > 1 ? analysisLabel('analysis.rubric_above', 'harder than your target grade ({score})') : score < -1 ? analysisLabel('analysis.rubric_below', 'easier than your target grade ({score})') : analysisLabel('analysis.rubric_fits', 'fits your target grade ({score})'), {
-      score: signed
-    });
-    return /*#__PURE__*/React.createElement(React.Fragment, {
-      key: key
-    }, /*#__PURE__*/React.createElement("dt", {
-      className: "mt-2 font-semibold",
-      "data-rubric-score": score === null ? 'none' : score
-    }, analysisLabel('analysis.rubric_' + key, label), ": ", /*#__PURE__*/React.createElement("span", {
-      className: "font-normal"
-    }, verdict)), /*#__PURE__*/React.createElement("dd", null, asText(row.reason)));
-  })), /*#__PURE__*/React.createElement("p", {
-    className: "mt-2 text-xs text-slate-600",
+  }, levelGroups.some(group => group.hasScores) && /*#__PURE__*/React.createElement("p", {
+    className: "mb-3 text-sm leading-relaxed",
     "data-rubric-scale": true
-  }, analysisLabel('analysis.rubric_scale', 'Each score compares the passage with your target grade, from -5 (much easier) to +5 (much harder). 0 means it fits your target, not that the passage has none of it.')), checkedLevel.checkedChars < checkedLevel.totalChars && /*#__PURE__*/React.createElement("p", null, fillLabel(analysisLabel('analysis.checked_excerpt', 'Based on the first {count} characters.'), {
+  }, checkedLevel.origin === 'lesson-example' && /*#__PURE__*/React.createElement("span", {
+    className: "block text-xs font-semibold text-slate-600",
+    "data-rubric-example": true
+  }, analysisLabel('analysis.rubric_example', 'Example ratings')), /*#__PURE__*/React.createElement("strong", null, fillLabel(analysisLabel('analysis.rubric_zero', '0 matches {grade}.'), {
+    grade: gradeName(complexityTarget.label)
+  })), ' ', analysisLabel('analysis.rubric_scale', 'Scores from −1 to +1 are on target.')), levelGroups.map(({
+    section,
+    rows,
+    hasScores
+  }) => /*#__PURE__*/React.createElement("div", {
+    key: section || 'source',
+    className: "mt-3"
+  }, section && /*#__PURE__*/React.createElement("h5", {
+    className: "mb-2 font-bold"
+  }, fillLabel(analysisLabel('analysis.rubric_section', 'Section {number}'), {
+    number: section
+  })), hasScores && /*#__PURE__*/React.createElement("div", {
+    dir: "ltr",
+    className: "mx-2 grid gap-1 break-words text-xs font-semibold text-slate-600",
+    style: {
+      gridTemplateColumns: 'minmax(0, 1fr) auto minmax(0, 1fr)'
+    },
+    "data-rubric-axis": true
+  }, /*#__PURE__*/React.createElement("span", null, "−5 ", /*#__PURE__*/React.createElement("bdi", null, analysisLabel('analysis.rubric_easier', 'Easier'))), /*#__PURE__*/React.createElement("span", null, "0"), /*#__PURE__*/React.createElement("span", {
+    className: "text-end"
+  }, /*#__PURE__*/React.createElement("bdi", null, analysisLabel('analysis.rubric_harder', 'Harder')), " +5")), /*#__PURE__*/React.createElement("dl", {
+    className: "mt-1 divide-y divide-slate-200"
+  }, rows.map(({
+    key,
+    name,
+    score,
+    reason
+  }) => {
+    const fit = score === null ? 'missing' : score < -1 ? 'below' : score > 1 ? 'above' : 'within';
+    const status = fit === 'within' ? analysisLabel('analysis.rubric_fits', 'On target · {score}') : fit === 'above' ? analysisLabel('analysis.rubric_above', 'Harder · {score}') : fit === 'below' ? analysisLabel('analysis.rubric_below', 'Easier · {score}') : analysisLabel('analysis.rubric_not_reported', 'Not assessed');
+    return /*#__PURE__*/React.createElement("div", {
+      key: key,
+      className: "py-3"
+    }, /*#__PURE__*/React.createElement("dt", {
+      className: "flex flex-wrap items-center justify-between gap-x-2 gap-y-1 font-semibold",
+      "data-rubric-score": score ?? 'none',
+      "data-rubric-fit": fit
+    }, /*#__PURE__*/React.createElement("span", null, analysisLabel('analysis.rubric_' + key, name)), ' ', /*#__PURE__*/React.createElement("span", {
+      className: 'rounded-full px-2 py-1 text-xs font-semibold ' + (fit === 'within' ? 'bg-teal-50 text-teal-900' : 'bg-slate-100 text-slate-800')
+    }, fillLabel(status, {
+      score: score === null ? '' : (score > 0 ? '+' : '') + score
+    }))), /*#__PURE__*/React.createElement("dd", null, score !== null && /*#__PURE__*/React.createElement("div", {
+      className: "relative mx-2 my-3 h-2 rounded-full border border-slate-400 bg-slate-100",
+      dir: "ltr",
+      "aria-hidden": "true",
+      "data-rubric-track": true
+    }, /*#__PURE__*/React.createElement("span", {
+      className: "absolute border-x-2 border-teal-700 bg-teal-200",
+      style: {
+        left: '40%',
+        width: '20%',
+        top: -3,
+        bottom: -3
+      }
+    }), /*#__PURE__*/React.createElement("span", {
+      className: "absolute border-l border-teal-800",
+      style: {
+        left: '50%',
+        top: -3,
+        bottom: -3
+      }
+    }), /*#__PURE__*/React.createElement("span", {
+      "data-rubric-marker": true,
+      className: 'absolute h-3 w-3 rounded-full border-2 border-white ' + (fit === 'within' ? 'bg-teal-800 text-teal-800' : 'bg-indigo-800 text-indigo-800'),
+      style: {
+        top: '50%',
+        left: (score + 5) * 10 + '%',
+        transform: 'translate(-50%, -50%)',
+        outline: '2px solid currentColor'
+      }
+    })), reason && /*#__PURE__*/React.createElement("p", {
+      className: "break-words leading-relaxed"
+    }, reason)));
+  }))))), levelSummary && /*#__PURE__*/React.createElement("p", {
+    className: "mb-3"
+  }, levelSummary), checkedLevel && checkedLevel.checkedChars < checkedLevel.totalChars && /*#__PURE__*/React.createElement("p", {
+    className: "mb-2 text-xs"
+  }, fillLabel(analysisLabel('analysis.checked_excerpt', 'Based on the first {count} characters.'), {
     count: checkedLevel.checkedChars
-  }))), /*#__PURE__*/React.createElement("p", {
-    className: "my-2"
-  }, analysisLabel('analysis.level_help', 'Use the same two-pass review as Adapted Text to check vocabulary, sentence structure and concept density against your target grade.')), /*#__PURE__*/React.createElement("button", {
+  })), typeof props.onCheckSourceLevel === 'function' && /*#__PURE__*/React.createElement("div", {
+    className: "flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-slate-200 pt-3"
+  }, /*#__PURE__*/React.createElement("button", {
     type: "button",
     disabled: props.isCheckingLevel === true || isProcessing || analysisAiOff,
     title: analysisAiTitle,
     onClick: props.onCheckSourceLevel,
-    className: "min-h-11 rounded border px-3 font-bold disabled:opacity-50 disabled:cursor-not-allowed"
-  }, props.isCheckingLevel === true ? analysisLabel('simplified.checking', 'Checking…') : analysisLabel('simplified.check_level', 'Check level'))), dok && /*#__PURE__*/React.createElement("div", {
+    className: "min-h-11 rounded-lg border border-slate-400 px-3 font-semibold text-indigo-900 disabled:cursor-not-allowed disabled:opacity-50"
+  }, props.isCheckingLevel === true ? analysisLabel('simplified.checking', 'Checking…') : checkedLevel ? analysisLabel('analysis.rubric_recheck', 'Recheck with AI') : analysisLabel('simplified.check_level', 'Check level')), /*#__PURE__*/React.createElement("p", {
+    className: "flex-1 text-xs leading-relaxed text-slate-600",
+    style: {
+      minWidth: 'min(100%, 11rem)'
+    }
+  }, analysisAiOff ? analysisAiTitle && analysisAiTitle !== 'ai.setup_required' ? analysisAiTitle : analysisLabel('ai.setup_required', 'Set up AI to use this feature') : checkedLevel ? analysisLabel('analysis.rubric_recheck_help', 'This optional review uses two AI requests to estimate the level and check it against the passage.') : analysisLabel('analysis.level_help', 'Check vocabulary, sentence structure and concept density against the saved grade using two AI requests.'))))), dok && /*#__PURE__*/React.createElement("div", {
     "data-dok-level": dok.level,
     "data-dok-target": dokTarget || undefined
   }, /*#__PURE__*/React.createElement("p", {
@@ -1627,7 +1949,116 @@ function AnalysisView(props) {
   const DISCREPANCY_FIXED_PREFIX = '✓ FIXED: ';
   const isFixedDiscrepancy = note => typeof note === 'string' && note.startsWith('✓ FIXED:');
   const [factualProposal, setFactualProposal] = React.useState(null);
-  const activeFactualProposal = factualProposal && factualProposal.resourceId === generatedContent?.id ? factualProposal : null;
+  // Bind proposals to a particular teacher, report, and edit. Returning
+  // to the same words after leaving the report must not revive an old job.
+  const sourceContext = React.useMemo(() => ({}), [props.readingWorkspaceKey, generatedContent?.id, generatedContent?.unitId, generatedContent?._artifactInstanceId, readingProfile.role, isTeacherMode, isTranslatedReport, analysisData.sourceLanguage]);
+  const sourceRevision = React.useMemo(() => ({
+    context: sourceContext,
+    original: analysisData.originalText
+  }), [sourceContext, analysisData.originalText]);
+  const lastSource = React.useRef(null);
+  const refining = React.useRef(null);
+  const saving = React.useRef(null);
+  const [proposal, setProposal] = React.useState(null);
+  const [savingProposal, setSavingProposal] = React.useState(false);
+  React.useLayoutEffect(() => {
+    lastSource.current = {
+      revision: sourceRevision,
+      instruction: sourceRefineInstruction
+    };
+    return () => {
+      lastSource.current = null;
+    };
+  }, [sourceRevision, sourceRefineInstruction]);
+  React.useEffect(() => {
+    setProposal(null);
+    setFactualProposal(null);
+  }, [sourceContext]);
+  const reportChanged = kind => addToast(t(kind === 'grammar' ? 'analysis.grammar_source_changed' : 'analysis.refine_source_changed') || 'The source changed. Check the latest text and try again.', 'warning');
+  const returnFocus = React.useRef(null);
+  const sourceToolbar = React.useRef(null);
+  const proposeSourceEdit = (kind, result, trigger) => {
+    if (!isTeacherMode || sourceContext !== lastSource.current?.revision.context) return;
+    if (sourceRevision !== lastSource.current.revision || result.resourceId !== generatedContent?.id || result.original !== sourceRevision.original) return reportChanged(kind);
+    if (typeof result.corrected !== 'string' || !result.corrected.trim() || result.corrected === result.original) {
+      addToast(analysisLabel('change_review.no_changes', 'The text is unchanged.'), 'info');
+      return;
+    }
+    // The AI is asked to keep citations. Reject a lost or altered citation
+    // even if the revised passage is otherwise a plausible length.
+    const citations = text => (String(text).match(/\[(?:⁽[⁰¹²³⁴⁵⁶⁷⁸⁹]+⁾|\d+)\]\((?:[^()\n]|\([^()\n]*\))*\)/g) || []).sort().join('\n');
+    if (citations(result.corrected) !== citations(result.original)) {
+      addToast(analysisLabel('analysis.factual_fix_citations', 'The proposed fix changed a source citation. Try again or edit the text by hand.'), 'warning');
+      return;
+    }
+    returnFocus.current = {
+      trigger,
+      context: sourceContext
+    };
+    setProposal({
+      ...result,
+      kind,
+      revision: sourceRevision,
+      instruction: sourceRefineInstruction
+    });
+  };
+  const requestSourceRefinement = async event => {
+    const trigger = event?.currentTarget || document.activeElement;
+    if (!isTeacherMode || analysisAiOff || isProcessing || refining.current === sourceRevision || grammarFixInFlightRef.current || proposal || !String(sourceRefineInstruction || '').trim() || typeof handleAiRefineSource !== 'function') return;
+    refining.current = sourceRevision;
+    try {
+      const result = await handleAiRefineSource({
+        previewOnly: true
+      });
+      if (result?.ok) proposeSourceEdit('refine', result, trigger);
+    } catch (error) {
+      warnLog('Refinement preview failed:', error);
+      if (lastSource.current?.revision === sourceRevision) addToast(t('toasts.refinement_failed'), 'error');
+    } finally {
+      if (refining.current === sourceRevision) refining.current = null;
+    }
+  };
+  const visibleProposal = isTeacherMode && proposal?.revision.context === sourceContext ? proposal : null;
+  // Wait until React has enabled the invoking control again. After a
+  // successful save it may be gone, in which case Undo is the next action.
+  React.useEffect(() => {
+    if (visibleProposal || !returnFocus.current) return;
+    const {
+      trigger,
+      context
+    } = returnFocus.current;
+    returnFocus.current = null;
+    if (context !== sourceContext) return;
+    if (trigger?.isConnected && !trigger.disabled) trigger.focus();else {
+      const target = sourceToolbar.current?.closest('[data-analysis-view]')?.querySelector('[data-analysis-source-undo-button]');
+      (target || sourceToolbar.current)?.focus();
+    }
+  }, [visibleProposal, sourceContext]);
+  const saveSourceEdit = async () => {
+    const edit = visibleProposal;
+    if (!edit || saving.current || isProcessing || lastSource.current?.revision !== edit.revision) return;
+    if (typeof props.onCorrectAnalysisText !== 'function') {
+      addToast(t('process.correction_error') || 'The source editor is unavailable.', 'error');
+      return;
+    }
+    saving.current = edit;
+    setSavingProposal(true);
+    try {
+      const applied = await props.onCorrectAnalysisText(edit.resourceId, edit.original, edit.corrected, edit.notes || []);
+      if (sourceContext !== lastSource.current?.revision.context) return;
+      setProposal(current => current === edit ? null : current);
+      if (applied === false) return reportChanged(edit.kind);
+      if (edit.kind === 'grammar') setSelectedGrammarErrors(new Set());else if (edit.instruction === lastSource.current.instruction) setSourceRefineInstruction?.('');
+      addToast(t(edit.kind === 'grammar' ? 'process.grammar_fixed' : 'toasts.text_refined') || 'Changes saved.', 'success');
+    } catch (error) {
+      warnLog('Applying source revision failed:', error);
+      if (lastSource.current?.revision === sourceRevision) addToast(t('process.correction_error') || 'The change could not be applied.', 'error');
+    } finally {
+      saving.current = null;
+      if (passageMountedRef.current) setSavingProposal(false);
+    }
+  };
+  const activeFactualProposal = factualProposal?.revision.context === sourceContext && factualProposal.resourceId === generatedContent?.id ? factualProposal : null;
   const barrierSource = isRecord(reportData.learnerBarriers) ? reportData.learnerBarriers : isRecord(analysisData.learnerBarriers) ? analysisData.learnerBarriers : null;
   const barrierGroups = barrierSource ? [['backgroundKnowledge', analysisLabel('analysis.barriers_background', 'Background knowledge')], ['figurativeLanguage', analysisLabel('analysis.barriers_figurative', 'Idioms and figurative language')], ['textStructure', analysisLabel('analysis.barriers_structure', 'Text structure')], ['biasRepresentation', analysisLabel('analysis.barriers_bias', 'Bias and representation')]].map(([key, label]) => ({
     key,
@@ -1706,10 +2137,12 @@ function AnalysisView(props) {
     } catch (err) {
       warnLog('Factual fix failed:', err);
     }
-    if (!passageMountedRef.current) return;
+    if (!passageMountedRef.current || sourceContext !== lastSource.current?.revision.context) return;
     if (result && result.ok === true && typeof result.corrected === 'string' && typeof result.original === 'string') {
+      if (sourceRevision !== lastSource.current.revision) return reportChanged('refine');
       setFactualProposal({
         ...result,
+        revision: sourceRevision,
         resourceId: result.resourceId || generatedContent?.id
       });
       return;
@@ -1721,6 +2154,7 @@ function AnalysisView(props) {
     const proposal = activeFactualProposal;
     if (!proposal) return;
     setFactualProposal(null);
+    if (proposal.revision !== lastSource.current?.revision) return reportChanged('refine');
     if (typeof props.onCorrectAnalysisText !== 'function') {
       addToast(t('process.grammar_fix_failed') || 'The source editor is unavailable. Please reload and try again.', 'error');
       return;
@@ -1962,13 +2396,13 @@ function AnalysisView(props) {
   }, "·"), /*#__PURE__*/React.createElement("span", null, readingRoleLabel, mainNeedsReview ? ' (' + analysisLabel('analysis.needs_review', 'needs review') + ')' : '')), isTeacherMode && /*#__PURE__*/React.createElement("div", {
     className: "mt-3 flex flex-wrap items-center gap-3"
   }, /*#__PURE__*/React.createElement("label", {
-    className: "inline-flex flex-wrap items-center gap-2"
+    className: "inline-flex min-w-0 max-w-full flex-wrap items-center gap-2"
   }, analysisLabel('simplified.role_use_in_this_lesson', 'Use in this lesson'), /*#__PURE__*/React.createElement("select", {
     "aria-label": analysisLabel('simplified.role_use_in_this_lesson', 'Use in this lesson'),
     value: readingProfile.role,
     disabled: isProcessing || !props.onInstructionalRoleChange,
     onChange: event => changeReadingRole(event.target.value),
-    className: "min-h-11 rounded-lg border border-slate-300 bg-white px-2"
+    className: "min-h-11 min-w-0 max-w-full rounded-lg border border-slate-300 bg-white px-2"
   }, /*#__PURE__*/React.createElement("option", {
     value: "primary"
   }, roleMainLabel), /*#__PURE__*/React.createElement("option", {
@@ -2400,13 +2834,16 @@ function AnalysisView(props) {
     className: "bg-white p-5 rounded-xl border border-slate-400 shadow-sm flex flex-col"
   }, /*#__PURE__*/React.createElement("h4", {
     className: "text-xs font-bold text-slate-600 uppercase tracking-wider mb-3"
-  }, t('output.analysis_complexity')), readingLevel ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+  }, t('output.analysis_complexity')), (readingLevel || asText(analysisData.readingLevel)) && /*#__PURE__*/React.createElement("p", {
+    className: "text-sm font-semibold text-slate-700"
+  }, analysisLabel('analysis.qualitative_estimate', 'AI estimate of reading demands')), readingLevel ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
     className: "text-2xl font-bold text-indigo-600 mb-2"
   }, rangeText(readingLevel.range) || analysisLabel('analysis.rating_unknown', 'Not rated')), /*#__PURE__*/React.createElement("div", {
     className: "text-sm text-slate-600 leading-relaxed"
   }, formatInlineText(asText(readingLevel.explanation), false))) : /*#__PURE__*/React.createElement("div", {
     className: "text-2xl font-bold text-indigo-600"
-  }, asText(analysisData.readingLevel)), fitStats && /*#__PURE__*/React.createElement("div", {
+  }, asText(analysisData.readingLevel)), englishSource && Number.isFinite(measuredGrade) && /*#__PURE__*/React.createElement("div", {
+    "data-analysis-readability": true,
     className: "mt-auto pt-4 border-t border-slate-100"
   }, /*#__PURE__*/React.createElement("div", {
     className: "flex items-center justify-between gap-2 mb-2"
@@ -2418,18 +2855,18 @@ function AnalysisView(props) {
   }, analysisLabel('analysis.readability.fk_caption', 'Grade-level readability estimate'))), /*#__PURE__*/React.createElement("span", {
     className: "text-sm font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded cursor-help border border-indigo-100 shrink-0",
     title: `${t('analysis.readability.formula')}: (0.39 × ASL) + (11.8 × ASW) - 15.59\n\n${t('analysis.readability.words')}: ${fitStats.words}\n${t('analysis.readability.sentences')}: ${fitStats.sentences}\n${t('analysis.readability.syllables')}: ${fitStats.syllables}\n\nASL (${t('analysis.readability.asl')}): ${fitStats.sentences > 0 ? (fitStats.words / fitStats.sentences).toFixed(2) : '0.00'}\nASW (${t('analysis.readability.asw')}): ${fitStats.words > 0 ? (fitStats.syllables / fitStats.words).toFixed(2) : '0.00'}`
-  }, fitStats.score)), /*#__PURE__*/React.createElement("div", {
-    className: "grid grid-cols-3 gap-2 text-xs text-slate-600 text-center"
+  }, asText(fitStats.score))), /*#__PURE__*/React.createElement("div", {
+    className: "flex flex-wrap gap-2 text-xs text-slate-600 text-center"
   }, /*#__PURE__*/React.createElement("div", {
-    className: "bg-slate-50 rounded p-1 border border-slate-100"
+    className: "flex-1 max-w-full break-words bg-slate-50 rounded p-1 border border-slate-100"
   }, /*#__PURE__*/React.createElement("span", {
     className: "block font-bold text-slate-700 text-xs"
   }, fitStats.words), " ", t('analysis.readability.label_words')), /*#__PURE__*/React.createElement("div", {
-    className: "bg-slate-50 rounded p-1 border border-slate-100"
+    className: "flex-1 max-w-full break-words bg-slate-50 rounded p-1 border border-slate-100"
   }, /*#__PURE__*/React.createElement("span", {
     className: "block font-bold text-slate-700 text-xs"
   }, fitStats.sentences), " ", t('analysis.readability.label_sent')), /*#__PURE__*/React.createElement("div", {
-    className: "bg-slate-50 rounded p-1 border border-slate-100"
+    className: "flex-1 max-w-full break-words bg-slate-50 rounded p-1 border border-slate-100"
   }, /*#__PURE__*/React.createElement("span", {
     className: "block font-bold text-slate-700 text-xs"
   }, fitStats.syllables), " ", t('analysis.readability.label_syll'))))), /*#__PURE__*/React.createElement("div", {
@@ -2695,8 +3132,9 @@ function AnalysisView(props) {
     };
     // Notes describe the source; the displayed text is a translation, so an AI fix would edit the wrong text.
     const canFixGrammar = canChangeReportNotes && !isTranslatedDisplay;
-    const handleFixGrammarErrors = async () => {
-      if (isProcessing || grammarFixInFlightRef.current || !canFixGrammar || !analysisData.originalText || selectedGrammarErrors.size === 0) return;
+    const handleFixGrammarErrors = async event => {
+      const trigger = event?.currentTarget || document.activeElement;
+      if (isProcessing || refining.current === sourceRevision || visibleProposal || grammarFixInFlightRef.current || !canFixGrammar || !analysisData.originalText || selectedGrammarErrors.size === 0) return;
       const targetResourceId = generatedContent?.id;
       grammarFixInFlightRef.current = true;
       setIsProcessing(true);
@@ -2795,15 +3233,12 @@ ${safeOriginalText}
           addToast(t('process.grammar_fix_failed') || 'The source editor is unavailable. Please reload and try again.', 'error');
           return;
         }
-        const applied = await props.onCorrectAnalysisText(targetResourceId, originalText, cleaned, errorsToFix);
-        if (applied === false) {
-          addToast(t('analysis.grammar_source_changed') || 'The source changed while the correction was being prepared. Review it and try again.', 'warning');
-          return;
-        }
-        addToast(t('process.grammar_fixed') || 'Grammar errors fixed!', 'success');
-        if (passageMountedRef.current && activeResourceIdRef.current === targetResourceId) {
-          setSelectedGrammarErrors(new Set());
-        }
+        proposeSourceEdit('grammar', {
+          resourceId: targetResourceId,
+          original: originalText,
+          corrected: cleaned,
+          notes: errorsToFix
+        }, trigger);
       } catch (err) {
         warnLog('Grammar fix error:', err);
         addToast(t('process.grammar_fix_failed') || 'Failed to fix grammar errors.', 'error');
@@ -2908,7 +3343,17 @@ ${safeOriginalText}
       role: "status",
       className: "mt-3 text-xs font-bold text-amber-900 bg-amber-50 border border-amber-200 rounded p-2"
     }, analysisLabel('analysis.grammar_unreadable', 'Some grammar notes could not be read. Run the analysis again to review them.')));
-  })()), analysisSourceUndo && /*#__PURE__*/React.createElement("div", {
+  })()), visibleProposal && /*#__PURE__*/React.createElement(AnalysisSourceReview, {
+    label: analysisLabel,
+    t: t,
+    proposal: visibleProposal,
+    busy: savingProposal || isProcessing,
+    stale: visibleProposal.revision !== sourceRevision,
+    keep: () => {
+      if (!saving.current) setProposal(null);
+    },
+    save: saveSourceEdit
+  }), analysisSourceUndo && /*#__PURE__*/React.createElement("div", {
     "data-analysis-source-undo": true,
     className: "mb-4 flex flex-wrap items-center gap-2 rounded-lg border border-violet-200 bg-violet-50 p-3 text-sm text-violet-950"
   }, /*#__PURE__*/React.createElement("p", {
@@ -2920,6 +3365,7 @@ ${safeOriginalText}
     onClick: undoAnalysisSourceEdit,
     className: "min-h-11 rounded-full border border-violet-300 bg-white px-3 font-bold text-violet-800 hover:bg-violet-100"
   }, analysisLabel('analysis.source_updated_undo', 'Undo this change'))), /*#__PURE__*/React.createElement("div", {
+    ref: sourceToolbar,
     id: "analysis-sec-source",
     "data-help-key": "analysis_source_tools",
     tabIndex: -1,
@@ -3007,7 +3453,10 @@ ${safeOriginalText}
     onChange: e => setSourceRefineInstruction(e.target.value),
     onKeyDown: e => {
       if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
-      if (e.key === 'Enter' && !analysisAiOff) handleAiRefineSource();
+      if (e.key === 'Enter' && !analysisAiOff) {
+        e.preventDefault();
+        requestSourceRefinement(e);
+      }
     },
     placeholder: t('analysis.refine_placeholder') || 'Ask AI to refine the source text...',
     className: "w-full ps-9 pe-3 py-2 text-xs border border-indigo-600 rounded-lg focus:ring-2 focus:ring-indigo-200 focus:border-indigo-400 focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-2 transition-all shadow-sm bg-white",
@@ -3016,8 +3465,8 @@ ${safeOriginalText}
   })), /*#__PURE__*/React.createElement("button", {
     type: "button",
     "aria-label": t('common.ai_refine_source') || 'Refine source text',
-    onClick: handleAiRefineSource,
-    disabled: !String(sourceRefineInstruction || '').trim() || isProcessing || analysisAiOff,
+    onClick: requestSourceRefinement,
+    disabled: !!visibleProposal || !String(sourceRefineInstruction || '').trim() || isProcessing || analysisAiOff,
     title: analysisAiTitle,
     "aria-busy": isProcessing,
     className: "bg-indigo-100 text-indigo-700 hover:bg-indigo-200 px-4 py-2 rounded-lg text-xs font-bold transition-colors disabled:opacity-50 disabled:cursor-not-allowed"

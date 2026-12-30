@@ -79,6 +79,30 @@ function hostWith(quiz) {
   return { state, handlers: createHandlers(deps) };
 }
 
+// Exercise the real read-only preview and the separate, guarded write. The
+// editor must not replace the current or the saved item before confirmation.
+async function saveReviewedEdit(props, action, initiate) {
+  const original = props.generatedContent;
+  const { state, handlers } = hostWith(original);
+  const send = props.handleQuizQuestionAction;
+  send.mockClear().mockImplementation(handlers.handleQuizQuestionAction);
+  await initiate();
+  expect(send.mock.calls).toEqual([[0, 'preview-change', expect.objectContaining({ action }),
+    expect.objectContaining({ resourceId: original.id, questionIndex: 0, previewOnly: true })]]);
+  expect(state.content).toBe(original);
+  expect(state.history[0]).toBe(original);
+  const save = document.querySelector('[data-quiz-save-changes]');
+  expect(save?.disabled).toBe(false);
+  await click(save);
+  expect(send.mock.calls.map(([, kind]) => kind)).toEqual(['preview-change', action]);
+  expect(state.content.data.questions[0]).toEqual(state.history[0].data.questions[0]);
+  expect(state.content.data.questions.slice(1)).toEqual(original.data.questions.slice(1));
+  props.generatedContent = state.content;
+  await render(React.createElement(QuizView, props));
+  expect(document.querySelector('[data-quiz-change-review]')).toBeNull();
+  return send.mock.calls[1];
+}
+
 describe('host: insert, and structural edits become the recipe', () => {
   it('inserts after the chosen item, or first with -1, and clears any old check', async () => {
     const quiz = quizOf([mcq(1), mcq(2)]);
@@ -169,11 +193,13 @@ describe('writing a multiple-choice question', () => {
   it('updates both the answer and its index when changing or clearing an imported key', async () => {
     const props = quizBase({ generatedContent: quizOf([mcq(1, { options: ['Leaf', 'Root', 'Stem'], correctAnswer: 'Root', correctIndex: 1 })]) });
     await render(React.createElement(QuizView, props));
-    const select = host.querySelector('[data-assess-mcq-key] select');
-    await setSelect(select, 'Stem');
-    expect(props.handleQuizQuestionAction).toHaveBeenLastCalledWith(0, 'patch', { correctAnswer: 'Stem', correctIndex: 2 });
-    await setSelect(select, '');
-    expect(props.handleQuizQuestionAction).toHaveBeenLastCalledWith(0, 'patch', { correctAnswer: '', correctIndex: null });
+    for (const [correctAnswer, correctIndex] of [['Stem', 2], ['', null]]) {
+      const change = await saveReviewedEdit(props, 'patch', () =>
+        setSelect(host.querySelector('[data-assess-mcq-key] select'), correctAnswer));
+      const retained = correctAnswer ? {} : { optionFeedback: [] };
+      expect(change[2]).toEqual({ correctAnswer, correctIndex, ...retained });
+      expect(props.generatedContent.data.questions[0]).toMatchObject({ correctAnswer, correctIndex });
+    }
   });
 
   it('shows choice letters in the key, keeps answer text as the value and preserves verification in preview', async () => {
@@ -182,8 +208,9 @@ describe('writing a multiple-choice question', () => {
     const select = host.querySelector('[data-assess-mcq-key] select');
     expect(select.selectedOptions[0].textContent).toBe('B. Root');
     expect([...select.options].map(option => option.disabled)).toEqual([false, false, false, true, true]);
-    await setSelect(select, 'Leaf');
-    expect(props.handleQuizQuestionAction).toHaveBeenCalledWith(0, 'patch', { correctAnswer: 'Leaf' });
+    const change = await saveReviewedEdit(props, 'patch', () => setSelect(select, 'Leaf'));
+    expect(change[2]).toEqual({ correctAnswer: 'Leaf' });
+    expect(props.generatedContent.data.questions[0].correctAnswer).toBe('Leaf');
     await render(React.createElement(QuizView, { ...props, isEditingQuiz: false }));
     const item = host.querySelector('#assessment-question-0');
     expect(item.querySelector('[data-assess-item-actions],[data-assess-mcq-prompt],[data-assess-mcq-choice]')).toBeNull();
@@ -192,6 +219,28 @@ describe('writing a multiple-choice question', () => {
 });
 
 describe('edit bar: add item below', () => {
+  it('focuses the new prompt in the editor when an attached preview shares its question ID', async () => {
+    const preview = document.createElement('div');
+    preview.id = 'assessment-question-1';
+    preview.append(document.createElement('textarea'));
+    document.body.append(preview);
+    try {
+      const first = mcq(1);
+      const props = quizBase({ generatedContent: quizOf([first]) });
+      await render(React.createElement(QuizView, props));
+      await click(host.querySelector('[data-assess-add-toggle]'));
+      await click(host.querySelector('[data-assess-add-blank]'));
+      const [, action, { question }] = props.handleQuizQuestionAction.mock.calls[0];
+      expect(action).toBe('insert');
+      await render(React.createElement(QuizView, { ...props, generatedContent: quizOf([first, question]) }));
+      const field = host.querySelector('[id="assessment-question-1"] [data-assess-mcq-prompt]');
+      expect(field).toBeTruthy();
+      expect(document.activeElement).toBe(field);
+    } finally {
+      preview.remove();
+    }
+  });
+
   it('Start blank inserts an empty item of the chosen type after that item', async () => {
     const props = quizBase({ generatedContent: quizOf([mcq(1), mcq(2)]) });
     await render(React.createElement(QuizView, props));
@@ -406,9 +455,10 @@ describe('edit bar: change type', () => {
     expect(prompt).toContain('Rewrite one assessment item as a different item type');
     expect(prompt).toContain('The type must be "answer-evidence"');
     expect(prompt).toContain('Question 1?');
-    await act(async () => { resolve(JSON.stringify({ type: 'mcq', question: 'Which claim fits?', answerOptions: ['W', 'X', 'Y', 'Z'], correctAnswer: 'X', evidencePrompt: 'Why?', evidenceOptions: ['P', 'Q', 'R', 'S'], correctEvidence: 'Q' })); });
-    await flush();
-    const replace = props.handleQuizQuestionAction.mock.calls.find(call => call[1] === 'replace');
+    const replace = await saveReviewedEdit(props, 'replace', async () => {
+      await act(async () => { resolve(JSON.stringify({ type: 'mcq', question: 'Which claim fits?', answerOptions: ['W', 'X', 'Y', 'Z'], correctAnswer: 'X', evidencePrompt: 'Why?', evidenceOptions: ['P', 'Q', 'R', 'S'], correctEvidence: 'Q' })); });
+      await flush();
+    });
     expect(replace[0]).toBe(0);
     expect(replace[2]).toMatchObject({ type: 'answer-evidence', question: 'Which claim fits?', imageUrl: 'data:image/png;base64,AAAA', imageAltText: 'A river valley' });
     expect(replace[3]).toMatchObject({ resourceId: 'quiz-authoring', questionIndex: 0, retargetMix: true });
@@ -421,9 +471,10 @@ describe('edit bar: change type', () => {
     await render(React.createElement(QuizView, props));
     await click(buttons('Regenerate item')[0]);
     expect(callGemini.mock.calls[0][0]).toContain('The type must remain "mcq"');
-    await act(async () => { resolve(JSON.stringify(mcq(5))); });
-    await flush();
-    const replace = props.handleQuizQuestionAction.mock.calls.find(call => call[1] === 'replace');
+    const replace = await saveReviewedEdit(props, 'replace', async () => {
+      await act(async () => { resolve(JSON.stringify(mcq(5))); });
+      await flush();
+    });
     expect(replace[3].retargetMix).toBe(false);
   });
 });

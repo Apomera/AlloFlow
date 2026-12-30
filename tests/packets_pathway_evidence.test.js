@@ -388,7 +388,10 @@ describe('Guided reading evidence', () => {
         }
       }
     }
-    expect(units.size).toBe(opts.grammarBank.UNITS.length);
+    // Guided Reading draws on the three upper tracks. The elementary units
+    // are a separate starting option in the grammar maker.
+    const pathwayUnits = opts.grammarBank.UNITS.filter(u => u.zone !== 'elem');
+    expect(units).toEqual(new Set(pathwayUnits.map(u => u.id)));
     expect(seen).toEqual(fresh);
     expect(positions.size).toBe(2);
   });

@@ -66,7 +66,13 @@
       "reviewReport": "reports/allopacks-collection-review-2026-11-02",
       "publication": "Local revision only; publication unchanged"
     },
-    "imageStatus": "illustrated-draft-educator-review-pending"
+    "imageStatus": "illustrated-draft-educator-review-pending",
+    "workflowRevision": {
+      "coreResourceIds": [
+        "mt-directions",
+        "mt-visual-4"
+      ]
+    }
   },
   "sourceTopic": "Properties of Materials and Their Uses",
   "history": [
@@ -76,11 +82,17 @@
       "title": "Look at What Things Are Made Of",
       "timestamp": "2026-09-05T23:50:00.000Z",
       "data": {
-        "body": "**Due:** (your teacher will tell you)\n\nClear glass is useful for windows. Wool is useful for sweaters. This week you find out why, and it turns out there is a rule behind it.\n\n1. Read **Why Windows Are Not Wool** with a partner.\n2. Learn the words in **Material Words**, then win the **Matching** game and the **Memory** game.\n3. Look at the **Pick the Right Stuff** chart.\n4. Play **Which Job Is It For?** and sort the cards.\n5. Take **Material Check** — say each answer out loud first.\n6. Lock it in with **Remember the Rule**.\n7. Read **Material Questions Kids Ask**.\n8. Finish with **Investigation: The Spill Test** — compare how three samples behave when they meet water.\n\nYour job this week: pick one thing in your home and say why it is made of what it is made of. 🧱\n\nPicture panels: Materials fit a job; Look closely at properties; Make a fair comparison; Materials around us. Use these alongside the activities.",
+        "body": "## Choose a material for the job\n\nI can match a material to a job. Clear glass lets light through. That helps me see through a window.\n\n**Your turn**\n\nA kitchen has a metal pot and a cloth towel. Which would you use to soak up spilled water? Point to it in the picture, draw it or explain your choice.\n\n**Check your thinking**\n\nWhat will the drops do on metal? What will they do on cloth? Use that difference to check your choice.\n\nYou can use paper or share your idea in your own way. You can stop here.\n\n## More practice\n\n**Due:** (your teacher will tell you)\n\nClear glass is useful for windows. Wool is useful for sweaters. This week you find out why, and it turns out there is a rule behind it.\n\n1. Read **Why Windows Are Not Wool** on your own, with a partner or with read-aloud.\n2. Learn the words in **Material Words**. For extra practice, try **Matching** or **Memory**. On paper, sketch or explain one term in your own words.\n3. Look at the **Pick the Right Stuff** chart.\n4. Play **Which Job Is It For?** and sort the cards.\n5. Take **Material Check** — show your idea by pointing, drawing or using words.\n6. Review with **Remember the Rule**.\n7. Read **Material Questions Kids Ask**.\n8. Finish with **Investigation: The Spill Test** — compare how three samples behave when they meet water.\n\nChoose one object in class, in a picture or at home. Show why its material fits the job.\n\nPicture panels: Materials fit a job; Look closely at properties; Make a fair comparison; Materials around us. Use these alongside the activities.",
         "objectives": [
           {
+            "id": "mt-goal-show-learning",
+            "kind": "manual",
+            "label": "I compared how two materials handle water",
+            "resourceRef": "mt-visual-4"
+          },
+          {
             "id": "mt-goal-matching",
-            "label": "Win the Matching game",
+            "label": "Try every pair in Matching",
             "kind": "game",
             "gameType": "matching",
             "resourceRef": "mt-glossary"
@@ -93,14 +105,8 @@
             "resourceRef": "mt-glossary"
           },
           {
-            "id": "mt-goal-xp",
-            "label": "Earn 15 XP",
-            "kind": "xp",
-            "amount": 15
-          },
-          {
             "id": "mt-goal-home",
-            "label": "I picked one thing at home and said why it is made of that",
+            "label": "I showed why a material fits an object’s job",
             "kind": "manual"
           }
         ],
@@ -1053,67 +1059,122 @@
         "questions": [
           {
             "type": "mcq",
-            "question": "Why is clear glass useful for a window?",
+            "question": "Why use clear glass in a window?",
             "options": [
-              "It lets us see outside and resists dents",
-              "Glass costs less money than wool does",
-              "Wool had not been invented when windows were made",
-              "Glass is the only material anyone knows how to shape"
+              "It lets light through.",
+              "It soaks up water.",
+              "It bends like cloth.",
+              "It blocks our view."
             ],
-            "correctAnswer": "It lets us see outside and resists dents",
+            "correctAnswer": "It lets light through.",
             "conceptLabel": "the material fits the job",
-            "studyKey": "question-eb383ff855"
+            "studyKey": "question-eb383ff855",
+            "optionFeedback": [
+              "Light can pass through clear glass, so we can see what is outside.",
+              "A towel can do that job. What needs to reach your eyes?",
+              "Think about what helps you see through a window. Does it need to fold?",
+              "A wall can block a view. What should a clear window let you see?"
+            ],
+            "transferPrompt": "Pick clear plastic or thick cardboard for a toy bus window. Why can a rider see out?",
+            "transferCriteria": [
+              "I chose a material that lets light pass.",
+              "I linked that property to the job."
+            ]
           },
           {
             "type": "mcq",
-            "question": "A towel and a raincoat both meet water. What is different?",
+            "question": "How do a towel and a raincoat handle water?",
             "options": [
-              "A towel keeps water out; a raincoat soaks it up",
-              "A towel soaks water up; a raincoat keeps it out",
-              "They both soak up water, just at different speeds",
-              "They both keep water out, so either one works"
+              "Only the coat soaks it up.",
+              "The towel soaks it up.",
+              "Both let it soak right through.",
+              "Both keep it all out."
             ],
-            "correctAnswer": "A towel soaks water up; a raincoat keeps it out",
+            "correctAnswer": "The towel soaks it up.",
             "conceptLabel": "two opposite water jobs",
-            "studyKey": "question-6d14cce31b"
+            "studyKey": "question-6d14cce31b",
+            "optionFeedback": [
+              "Think of a raincoat keeping someone dry. Where do the drops go?",
+              "A towel absorbs water. A raincoat helps keep water out.",
+              "A towel can soak up a spill. Would you want rain to reach your shirt?",
+              "What has happened to the water when your towel feels damp?"
+            ],
+            "transferPrompt": "Compare a cover for a picnic and a cloth for a spill. Which should soak up water? Why?",
+            "transferCriteria": [
+              "I matched each material to a job.",
+              "I explained what the water should do each time."
+            ]
           },
           {
             "type": "mcq",
-            "question": "What is a property of a material?",
+            "question": "Which is a property of a material?",
             "options": [
-              "The place where somebody first found it",
-              "The price a shop asks you to pay for it",
-              "Something you can notice about it, like hard or soft",
-              "The name of the person who made it first"
+              "Where it was found",
+              "How much it costs",
+              "How soft it feels",
+              "Who made it first"
             ],
-            "correctAnswer": "Something you can notice about it, like hard or soft",
+            "correctAnswer": "How soft it feels",
             "conceptLabel": "properties are what you notice",
-            "studyKey": "question-ced1a1c9a0"
+            "studyKey": "question-ced1a1c9a0",
+            "optionFeedback": [
+              "The same material can be found in many places. What could you notice about it?",
+              "A shop can change the price. What could you test on a sample?",
+              "Softness describes the material itself. We can compare it across samples.",
+              "That tells about a person. Look for something you could observe about the material."
+            ],
+            "transferPrompt": "Pick two familiar materials. Name one property you could compare. Tell how the two materials differ.",
+            "transferCriteria": [
+              "I used the same property for both materials.",
+              "I described a difference I could observe."
+            ]
           },
           {
             "type": "mcq",
-            "question": "Is paper a good material or a bad one?",
+            "question": "Paper works for drawing but tears in the rain. What does that show?",
             "options": [
-              "Good, because you can draw and write on it",
-              "Bad, because it tears and gets wet so easily",
-              "Good, because it can be made into almost anything",
-              "Neither; it fits some jobs and not others"
+              "It works for every job.",
+              "It never works well.",
+              "It should always get wet.",
+              "It fits some jobs."
             ],
-            "correctAnswer": "Neither; it fits some jobs and not others",
-            "conceptLabel": "the material fits the job"
+            "correctAnswer": "It fits some jobs.",
+            "conceptLabel": "the material fits the job",
+            "optionFeedback": [
+              "Think about a job outdoors in the rain. Would the paper last?",
+              "Drawing is one job paper can do well. What changes in the rain?",
+              "Water can weaken paper. Does a drawing need the paper to be wet?",
+              "A useful property for one job may be a poor fit for another."
+            ],
+            "transferPrompt": "Pick materials for a note and a rain cover for it. Explain each choice.",
+            "transferCriteria": [
+              "I named what each job needed.",
+              "I matched each job to a property."
+            ]
           },
           {
             "type": "mcq",
-            "question": "Which plan makes a water comparison fairer?",
+            "question": "We compare two dry materials. Which water test is fairer?",
             "options": [
-              "Give more water to your favorite sample",
-              "Use different sizes and compare after different times",
-              "Use equal-size dry samples, equal water amounts, and the same waiting time",
-              "Use a wet sample for one material and a dry one for another"
+              "Same size, more drops on one piece.",
+              "Same drops, check one piece much later.",
+              "Same size, equal drops, same waiting time.",
+              "Same time, one piece twice as big."
             ],
-            "correctAnswer": "Use equal-size dry samples, equal water amounts, and the same waiting time",
+            "correctAnswer": "Same size, equal drops, same waiting time.",
             "conceptLabel": "a fair test changes one thing",
-            "studyKey": "question-ad8316c7fb"
+            "studyKey": "question-ad8316c7fb",
+            "optionFeedback": [
+              "Extra water can change how wet a sample gets. How many drops should each get?",
+              "Waiting longer gives water more time to soak in. What should the clock show?",
+              "Only the material changes. Give equal pieces the same number of drops. Check both after the same wait.",
+              "A larger piece may hold more water. How could you match the pieces?"
+            ],
+            "transferPrompt": "Two dry squares get three drops each. Check one after a minute and one after five. What needs fixing?",
+            "transferCriteria": [
+              "I found the part that was different.",
+              "I made the wait the same for both pieces."
+            ]
           },
           {
             "type": "shortAnswer",

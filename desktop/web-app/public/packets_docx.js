@@ -21,6 +21,7 @@
   var NS_WP = XMLNS_PROTO + 'schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing';
   var NS_A = XMLNS_PROTO + 'schemas.openxmlformats.org/drawingml/2006/main';
   var NS_PIC = XMLNS_PROTO + 'schemas.openxmlformats.org/drawingml/2006/picture';
+  var NS_M = XMLNS_PROTO + 'schemas.openxmlformats.org/officeDocument/2006/math';
   var EMU_PER_INCH = 914400;
 
   var PAGE_W = 12240; // 8.5 in (US Letter) in twips
@@ -123,12 +124,35 @@
       margin: 1080,
       cellPadV: 110,
       cellPadH: 130
+    },
+    large_print: {
+      name: 'large_print',
+      bodyHp: 36,
+      smallHp: 32,
+      dirHp: 34,
+      wordHp: 44,
+      headingHp: 40,
+      titleHp: 48,
+      traceHp: 84,
+      lineTw: 420,
+      paraAfter: 200,
+      itemBefore: 180,
+      itemAfter: 200,
+      secBefore: 340,
+      secAfter: 160,
+      writeLineHeight: 820,
+      boxHeight: 860,
+      boxWidth: 900,
+      margin: 1080,
+      cellPadV: 140,
+      cellPadH: 150
     }
   };
 
   function resolveDensity(raw) {
-    var key = String(raw == null ? 'standard' : raw).trim().toLowerCase();
+    var key = String(raw == null ? 'standard' : raw).trim().toLowerCase().replace(/[\s-]+/g, '_');
     if (key === 'compact' || key === 'tight') return DENSITY.compact;
+    if (key === 'large_print' || key === 'largeprint' || key === 'low_vision' || key === 'aph' || key === '18pt') return DENSITY.large_print;
     if (key === 'primary' || key === 'large' || key === 'k1') return DENSITY.primary;
     return DENSITY.standard;
   }
@@ -427,7 +451,7 @@
   function rXml(text, opt) {
     var o = opt || {};
     var pr = '';
-    if (o.font || o.bold || o.italic || o.color || o.sz || o.underline || o.rtl !== undefined) {
+    if (o.font || o.bold || o.italic || o.color || o.sz || o.underline || o.vertAlign || o.rtl !== undefined) {
       pr += '<w:rPr>';
       if (o.font) {
         var fn = xmlEsc(o.font);
@@ -439,6 +463,9 @@
       if (o.color) pr += '<w:color w:val="' + xmlEsc(o.color) + '"/>';
       if (o.sz) pr += '<w:sz w:val="' + Math.round(o.sz) + '"/><w:szCs w:val="' + Math.round(o.sz) + '"/>';
       if (o.underline) pr += '<w:u w:val="single"/>';
+      if (o.vertAlign === 'superscript' || o.vertAlign === 'subscript') {
+        pr += '<w:vertAlign w:val="' + o.vertAlign + '"/>';
+      }
       if (o.rtl === true) pr += '<w:rtl/>';
       else if (o.rtl === false) pr += '<w:rtl w:val="0"/>';
       pr += '</w:rPr>';
@@ -1218,14 +1245,40 @@
     return false;
   }
 
+  function normalizeGlossarySource(rawSrc, fallbackLang) {
+    if (!rawSrc || typeof rawSrc !== 'object') return null;
+    if (!Array.isArray(rawSrc)) {
+      if (rawSrc.glossary && typeof rawSrc.glossary === 'object' && !Array.isArray(rawSrc.glossary)) return rawSrc.glossary;
+      if (Array.isArray(rawSrc.terms) && rawSrc.terms.length) return normalizeGlossarySource(rawSrc.terms, rawSrc.lang || fallbackLang);
+      return rawSrc;
+    }
+    var out = Object.create(null);
+    var defLang = normalizeBilingualLangCode(fallbackLang) || 'es';
+    rawSrc.slice(0, 32).forEach(function (row) {
+      if (!row || typeof row !== 'object') return;
+      var term = String(row.term || row.en || row.word || row.english || '').replace(/\s+/g, ' ').trim();
+      if (!term || term === '__proto__' || term === 'constructor' || term === 'prototype') return;
+      if (row.translations && typeof row.translations === 'object' && !Array.isArray(row.translations)) {
+        out[term] = Object.assign(Object.create(null), out[term] || {}, row.translations);
+        return;
+      }
+      var trans = String(row.translation || row.translated || row.text || row.def || row.meaning || '').replace(/\s+/g, ' ').trim();
+      var lc = normalizeBilingualLangCode(row.lang || row.code) || defLang;
+      if (!trans || !lc) return;
+      if (!out[term]) out[term] = Object.create(null);
+      out[term][lc] = trans;
+    });
+    return Object.keys(out).length ? out : null;
+  }
+
   function buildBilingualGlossaryBoxXml(model, opts, d, contentW) {
     var textHp = Math.max(24, d.bodyHp);
     var m = model && typeof model === 'object' ? model : {};
     var o = opts && typeof opts === 'object' ? opts : {};
     if (isCheckModeDocx(m, o)) return '';
-    var raw = (o.bilingualGlossary && typeof o.bilingualGlossary === 'object' && !Array.isArray(o.bilingualGlossary))
-      ? o.bilingualGlossary
-      : ((m.bilingualGlossary && typeof m.bilingualGlossary === 'object' && !Array.isArray(m.bilingualGlossary)) ? m.bilingualGlossary : null);
+    var fallbackLang = resolveBilingualLang(m, o);
+    var rawCandidate = o.bilingualGlossary || m.bilingualGlossary || null;
+    var raw = normalizeGlossarySource(rawCandidate, fallbackLang);
     if (!raw) return '';
     var explicitLang = (o && typeof o.bilingualLang === 'string' && o.bilingualLang.trim()) ? resolveBilingualLang({}, o) : '';
     var modelLangs = [];
@@ -1306,8 +1359,9 @@
       });
   }
 
-  function answerKeyXml(headingText, keySections, d, contentW) {
+  function answerKeyXml(headingText, keySections, d, contentW, opt) {
     if (!keySections || !keySections.length) return '';
+    var useMath = !!(opt && opt.mathTypography);
     var out = [];
     out.push(pageBreakXml());
     out.push(shadedBoxXml(
@@ -1331,10 +1385,15 @@
         keepNext: true
       }));
       sec.lines.forEach(function (line, idx) {
+        var lineStr = String(line == null ? '' : line);
+        var hasStrictMath = /\\(?:d|t)?frac\b|\\sqrt\b|\\(?:times|div|pm|leq?|geq?|neq?|pi|theta|Delta)\b|\^|_(?:\{|\d)|\u221A|[\u2070\u00B9\u00B2\u00B3\u2074-\u2079\u2080-\u2089]/.test(lineStr);
+        var keyFracs = !!(opt && opt.keyFractions);
+        var lineRuns = ((useMath && (keyFracs || hasStrictMath)) || hasStrictMath) && !/[\u0590-\u06FF\u0750-\u077F]/.test(lineStr)
+          ? formatMathRunsXml(lineStr, { sz: d.bodyHp, color: '000000' }, { fractions: keyFracs })
+          : [rXml(lineStr, { sz: d.bodyHp, color: '000000' })];
         out.push(pXml([
-          rXml((idx + 1) + '. ', { bold: true, sz: d.bodyHp, color: '000000' }),
-          rXml(line, { sz: d.bodyHp, color: '000000' })
-        ], {
+          rXml((idx + 1) + '. ', { bold: true, sz: d.bodyHp, color: '000000' })
+        ].concat(lineRuns), {
           before: 25,
           after: 40,
           indentLeft: 360,
@@ -1662,8 +1721,8 @@
       return Promise.resolve(svgUri);
     }
     var rOpts = opts && typeof opts === 'object' ? opts : {};
-    var maxW = Number(rOpts.maxW) > 0 ? Math.min(960, Math.round(Number(rOpts.maxW))) : 0;
-    var maxH = Number(rOpts.maxH) > 0 ? Math.min(480, Math.round(Number(rOpts.maxH))) : 0;
+    var maxW = Number(rOpts.maxW) > 0 ? Math.min(1800, Math.round(Number(rOpts.maxW))) : 0;
+    var maxH = Number(rOpts.maxH) > 0 ? Math.min(1400, Math.round(Number(rOpts.maxH))) : 0;
     var canvas = null;
     var ctx = null;
     try {
@@ -1702,10 +1761,10 @@
         var img = new w.Image();
         img.onload = function () {
           try {
-            var nw = Number(img.naturalWidth) || Number(img.width) || 180;
-            var nh = Number(img.naturalHeight) || Number(img.height) || 180;
-            var limW = maxW || (nw / Math.max(1, nh) > 1.8 ? 640 : 180);
-            var limH = maxH || (nw / Math.max(1, nh) > 1.8 ? 220 : 180);
+            var nw = Number(img.naturalWidth) || Number(img.width) || 360;
+            var nh = Number(img.naturalHeight) || Number(img.height) || 360;
+            var limW = maxW || (nw / Math.max(1, nh) > 1.8 ? 1400 : 1200);
+            var limH = maxH || (nw / Math.max(1, nh) > 1.8 ? 600 : 1200);
             var scale = Math.min(limW / nw, limH / nh);
             var cw = Math.max(1, Math.min(limW, Math.round(nw * scale)));
             var ch = Math.max(1, Math.min(limH, Math.round(nh * scale)));
@@ -1729,23 +1788,68 @@
     });
   }
 
-  function prepareImagesAsync(model, win, doc) {
+  function sanitizeStaticSvgForDocx(rawSvg) {
+    var text = String(rawSvg == null ? '' : rawSvg).trim();
+    if (!text || text.length > 260000) return '';
+    if (/<!(?:doctype|entity)/i.test(text) || /<\?(?!xml\s)/i.test(text)) return '';
+    var open = /<\s*(?:[a-z][a-z0-9._-]*:)?svg(?:\s[^>]*)?(\/?)>/i.exec(text);
+    if (!open) return '';
+    if (open[1] !== '/' && !/<\s*\/\s*(?:[a-z][a-z0-9._-]*:)?svg\s*>/i.test(text)) return '';
+    var plain = text
+      .replace(/&#x([0-9a-f]+);?/gi, function (_, hex) { return String.fromCharCode(parseInt(hex, 16) & 0xFFFF); })
+      .replace(/&#(\d+);?/g, function (_, dec) { return String.fromCharCode(Number(dec) & 0xFFFF); })
+      .replace(/&(colon|newline|tab);/gi, function (_, nm) { return nm.toLowerCase() === 'colon' ? ':' : ''; });
+    var packed = plain.replace(/[\x00-\x20]+/g, '');
+    if (/<\s*(?:[^\s<>"'=/:]+:)?(?:script|foreignObject|iframe|embed|object|audio|video|animate\w*|set|handler|listener)\b/i.test(plain)) return '';
+    if (/[\s"'\/]on[a-z]+\s*=/i.test(plain)) return '';
+    if (/(?:java|vb|live)script:/i.test(packed)) return '';
+    if (/xml:base\s*=/i.test(plain) || /[\s"'\/]src(?:doc)?\s*=/i.test(plain)) return '';
+    if (!/\bxmlns\s*=/i.test(open[0])) {
+      text = text.replace(/<\s*svg\b/i, '<svg xmlns="http' + '://www.w3.org/2000/svg"');
+    }
+    return text;
+  }
+
+  function svgStringToDataUri(raw) {
+    var trimmed = String(raw == null ? '' : raw).trim();
+    if (!trimmed) return '';
+    if (/^data:image\/svg\+xml/i.test(trimmed)) return trimmed;
+    if (trimmed.indexOf('<svg') < 0 && trimmed.indexOf('<SVG') < 0) return '';
+    var clean = sanitizeStaticSvgForDocx(trimmed);
+    if (!clean) return '';
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(clean);
+  }
+
+  function prepareImagesAsync(model, win, doc, opts) {
     if (!model || typeof model !== 'object') return Promise.resolve(model);
+    var pOpts = opts && typeof opts === 'object' ? opts : {};
+    var customRasterizer = typeof pOpts.rasterizer === 'function' ? pOpts.rasterizer : null;
     var w = win || (typeof window === 'object' && window !== null ? window : root);
     var d = doc || (w && w.document) || (typeof document === 'object' && document !== null ? document : null);
     var out = Object.assign({}, model);
     var cache = Object.create(null);
     var jobs = [];
     var wordUriMap = Object.create(null);
-    var URI_KEYS = ['uri', 'imgUri', 'pictureUri', 'picture', 'imageUri', 'iconUri', 'icon'];
+    var URI_KEYS = ['uri', 'imgUri', 'pictureUri', 'picture', 'imageUri', 'iconUri', 'icon', 'svgUri', 'visualUri', 'diagramUri'];
+    var RAW_SVG_KEYS = ['svg', 'svgMarkup', 'visualSvg', 'diagramSvg', 'aidSvg'];
+
+    function normalizeForRaster(val) {
+      var trimmed = String(val || '').trim();
+      if (!trimmed) return '';
+      if (needsWordRasterization(trimmed)) return trimmed;
+      if (trimmed.indexOf('<svg') >= 0 || trimmed.indexOf('<SVG') >= 0) return svgStringToDataUri(trimmed);
+      return '';
+    }
 
     function queueRaster(svgUri, onDone, rOpts) {
-      var trimmed = String(svgUri || '').trim();
-      if (!needsWordRasterization(trimmed)) return;
+      var normalized = normalizeForRaster(svgUri);
+      if (!normalized) return;
       var dimTag = rOpts && (rOpts.maxW || rOpts.maxH) ? ('|' + (rOpts.maxW || 0) + 'x' + (rOpts.maxH || 0)) : '';
-      var cacheKey = trimmed + dimTag;
+      var cacheKey = normalized + dimTag;
       if (!cache[cacheKey]) {
-        cache[cacheKey] = rasterizeSvgDataUri(trimmed, w, d, rOpts);
+        cache[cacheKey] = customRasterizer
+          ? Promise.resolve(customRasterizer(normalized, rOpts || {})).catch(function () { return normalized; })
+          : rasterizeSvgDataUri(normalized, w, d, rOpts);
       }
       jobs.push(cache[cacheKey].then(function (resolved) {
         onDone(resolved);
@@ -1759,16 +1863,18 @@
       var wKey = wordHint ? String(wordHint).toLowerCase() : (cloned.word ? String(cloned.word).toLowerCase() : '');
       URI_KEYS.forEach(function (k) {
         var val = cloned[k];
-        if (typeof val === 'string' && needsWordRasterization(val)) {
+        if (typeof val === 'string' && normalizeForRaster(val)) {
           queueRaster(val, function (pngUri) {
             cloned[k] = pngUri;
+            if ((k === 'svgUri' || k === 'visualUri') && !cloned.aidUri) cloned.aidUri = pngUri;
+            if (k === 'diagramUri' && !cloned.aidUri) cloned.aidUri = pngUri;
             if (wKey) wordUriMap[wKey] = pngUri;
-          });
+          }, (k === 'svgUri' || k === 'visualUri' || k === 'diagramUri' || k === 'imageUri') ? { maxW: 1280, maxH: 640 } : { maxW: 1200, maxH: 1200 });
         } else if (typeof val === 'string' && isRasterDataUri(val) && wKey) {
           wordUriMap[wKey] = val;
         } else if (val && typeof val === 'object' && !Array.isArray(val)) {
           var subUri = extractImageUri(val);
-          if (subUri && needsWordRasterization(subUri)) {
+          if (subUri && normalizeForRaster(subUri)) {
             var subClone = Object.assign({}, val);
             cloned[k] = subClone;
             var subField = typeof subClone.uri === 'string' ? 'uri'
@@ -1784,10 +1890,20 @@
           }
         }
       });
-      if (typeof cloned.aidUri === 'string' && needsWordRasterization(cloned.aidUri)) {
+      RAW_SVG_KEYS.forEach(function (rk) {
+        var rawSvg = cloned[rk];
+        if (typeof rawSvg === 'string' && normalizeForRaster(rawSvg)) {
+          queueRaster(rawSvg, function (pngUri) {
+            if (rk === 'diagramSvg') cloned.diagramUri = pngUri;
+            if (!cloned.aidUri || !isRasterDataUri(cloned.aidUri)) cloned.aidUri = pngUri;
+            if (!cloned.imageUri || !isRasterDataUri(cloned.imageUri)) cloned.imageUri = pngUri;
+          }, { maxW: 1280, maxH: 640 });
+        }
+      });
+      if (typeof cloned.aidUri === 'string' && normalizeForRaster(cloned.aidUri)) {
         queueRaster(cloned.aidUri, function (pngUri) {
           cloned.aidUri = pngUri;
-        }, { maxW: 440, maxH: 220 });
+        }, { maxW: 1280, maxH: 640 });
       }
       if (typeof cloned.traceStripUri === 'string' && needsWordRasterization(cloned.traceStripUri)) {
         queueRaster(cloned.traceStripUri, function (pngUri) {
@@ -1861,6 +1977,14 @@
     }
     if (Array.isArray(out.facts)) {
       out.facts = out.facts.map(function (fact) { return cloneAndQueueObj(fact); });
+    }
+    if (Array.isArray(out.problems)) {
+      out.problems = out.problems.map(function (prob) { return cloneAndQueueObj(prob); });
+    }
+    if (Array.isArray(out.workedExamples)) {
+      out.workedExamples = out.workedExamples.map(function (ex) {
+        return ex && typeof ex === 'object' ? cloneAndQueueObj(ex) : ex;
+      });
     }
     if (Array.isArray(out.cards)) {
       out.cards = out.cards.map(function (card) { return cloneAndQueueObj(card); });
@@ -1960,6 +2084,19 @@
         if (Array.isArray(sClone.cards)) {
           sClone.cards = sClone.cards.map(function (c) { return cloneAndQueueObj(c); });
         }
+        if (Array.isArray(sClone.questions)) {
+          sClone.questions = sClone.questions.map(function (q) { return cloneAndQueueObj(q); });
+        }
+        if (Array.isArray(sClone.problems)) {
+          sClone.problems = sClone.problems.map(function (pr) { return cloneAndQueueObj(pr); });
+        }
+        if (Array.isArray(sClone.rows)) {
+          sClone.rows = sClone.rows.map(function (row) {
+            if (!Array.isArray(row)) return row && typeof row === 'object' ? cloneAndQueueObj(row) : row;
+            return row.map(function (cell) { return cell && typeof cell === 'object' ? cloneAndQueueObj(cell) : cell; });
+          });
+        }
+        sClone = cloneAndQueueObj(sClone);
         if (sClone.first && typeof sClone.first === 'object') {
           sClone.first = cloneAndQueueObj(sClone.first);
         }
@@ -2032,7 +2169,7 @@
       normalizedBody = normalizedBody + '\n<w:p><w:pPr><w:spacing w:before="0" w:after="0"/></w:pPr></w:p>';
     }
     return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
-      + '<w:document xmlns:w="' + NS_W + '" xmlns:r="' + NS_R + '" xmlns:wp="' + NS_WP + '" xmlns:a="' + NS_A + '" xmlns:pic="' + NS_PIC + '">\n'
+      + '<w:document xmlns:w="' + NS_W + '" xmlns:r="' + NS_R + '" xmlns:wp="' + NS_WP + '" xmlns:a="' + NS_A + '" xmlns:pic="' + NS_PIC + '" xmlns:m="' + NS_M + '">\n'
       + '  <w:body>\n'
       + normalizedBody + '\n'
       + '    <w:sectPr>\n'
@@ -3734,7 +3871,8 @@
   }
 
   // ---------------------------------------------------------------------------
-  // 5. Math Worksheet (.docx) — Horizontal & Vertical Problem Grids + Answer Key
+  // 5. Math Worksheet (.docx) — Per-Item Stacking, Division Brackets, OMML Math,
+  //    Structured Workspaces, Separated Practice, Teacher DCPM Scoring & Visual Math
   // ---------------------------------------------------------------------------
   function formatDurationLabel(seconds) {
     var s = Math.round(Number(seconds) || 0);
@@ -3760,21 +3898,1132 @@
     return { key: '', sym: '' };
   }
 
+  function decimalScaleOf(numStr) {
+    var s = String(numStr == null ? '' : numStr).trim();
+    var dot = s.indexOf('.');
+    return dot >= 0 ? (s.length - dot - 1) : 0;
+  }
+
+  function formatCleanDecimal(val, maxScale) {
+    if (!Number.isFinite(val)) return '';
+    var sc = Math.max(0, Math.min(6, Number(maxScale) || 0));
+    if (sc === 0) return String(Math.round(val));
+    var fixed = val.toFixed(sc);
+    return fixed.replace(/\.?0+$/, '') || '0';
+  }
+
   function computeMathAnswer(a, b, opKey) {
     if (!Number.isFinite(a) || !Number.isFinite(b)) return '';
-    if (opKey === 'add') return String(a + b);
-    if (opKey === 'sub') return String(a - b);
-    if (opKey === 'mul') return String(a * b);
-    if (opKey === 'div' && b !== 0 && a % b === 0) return String(a / b);
+    var scaleA = decimalScaleOf(a);
+    var scaleB = decimalScaleOf(b);
+    if (opKey === 'add') return formatCleanDecimal(a + b, Math.max(scaleA, scaleB));
+    if (opKey === 'sub') return formatCleanDecimal(a - b, Math.max(scaleA, scaleB));
+    if (opKey === 'mul') return formatCleanDecimal(a * b, scaleA + scaleB);
+    if (opKey === 'div' && b !== 0) {
+      if (scaleA === 0 && scaleB === 0 && a % b === 0) return String(a / b);
+      var q = a / b;
+      var rounded = Math.round(q * 1e6) / 1e6;
+      if (Math.abs(q - rounded) < 1e-9 && decimalScaleOf(rounded) <= 4) return formatCleanDecimal(rounded, 4);
+    }
     return '';
+  }
+
+  function computeSumAnswer(operandStrs) {
+    if (!Array.isArray(operandStrs) || operandStrs.length < 2) return '';
+    var maxScale = 0;
+    var total = 0;
+    for (var i = 0; i < operandStrs.length; i++) {
+      var n = Number(operandStrs[i]);
+      if (!Number.isFinite(n)) return '';
+      maxScale = Math.max(maxScale, decimalScaleOf(operandStrs[i]));
+      total += n;
+    }
+    return formatCleanDecimal(total, maxScale);
+  }
+
+  // OOXML Math (OMML) recursive helpers for native Word equations, fractions, roots, superscripts, subscripts & delimiters.
+  var DOCX_SUP_CHARS = '\u2070\u00B9\u00B2\u00B3\u2074\u2075\u2076\u2077\u2078\u2079\u207A\u207B\u207D\u207E\u2071\u207F';
+  var DOCX_SUB_CHARS = '\u2080\u2081\u2082\u2083\u2084\u2085\u2086\u2087\u2088\u2089\u208A\u208B\u208D\u208E';
+  var DOCX_SCRIPT_NORM = '0123456789+-()in';
+
+  function mapDocxScriptRun(run, table) {
+    var out = '';
+    for (var i = 0; i < run.length; i++) {
+      var idx = table.indexOf(run.charAt(i));
+      out += idx >= 0 ? DOCX_SCRIPT_NORM.charAt(idx) : run.charAt(i);
+    }
+    return out;
+  }
+
+  function expandUnicodeScriptsForDocx(raw) {
+    return String(raw == null ? '' : raw)
+      .replace(/[\u2070\u00B9\u00B2\u00B3\u2074\u2075\u2076\u2077\u2078\u2079\u207A\u207B\u207D\u207E\u2071\u207F]+/g, function (run) {
+        return '^{' + mapDocxScriptRun(run, DOCX_SUP_CHARS) + '}';
+      })
+      .replace(/[\u2080\u2081\u2082\u2083\u2084\u2085\u2086\u2087\u2088\u2089\u208A\u208B\u208D\u208E]+/g, function (run) {
+        return '_{' + mapDocxScriptRun(run, DOCX_SUB_CHARS) + '}';
+      });
+  }
+
+  function hasMathDocxNotation(raw) {
+    var s = String(raw == null ? '' : raw);
+    if (!s) return false;
+    return /\\(?:d|t)?frac\b|\\sqrt\b|\\(?:times|div|pm|leq?|geq?|neq?|pi|theta|Delta)\b|\^|_(?:\{|\d)|\u221A|[\u2070\u00B9\u00B2\u00B3\u2074-\u2079\u2080-\u2089]|(?:^|[^0-9/])\d{1,3}\s*\/\s*\d{1,3}(?![0-9/])|\|[^\s|](?:[^|\n]{0,60}[^\s|])?\||(?:^|[^A-Za-z0-9.])\d+(?:\.\d+)?[eE][+-]?\d+(?![A-Za-z0-9.])|[+\-\u2212]?\d+(?:\.\d+)?\s*(?:<=|>=|<|>|\u2264|\u2265)\s*[A-Za-z0-9+\-\u2212\s*/^()]+\s*(?:<=|>=|<|>|\u2264|\u2265)\s*[+\-\u2212]?\d+/.test(s);
+  }
+
+  function oMathRPrXml(opt) {
+    var o = opt || {};
+    var pr = '';
+    if (o.bold || o.sz || o.color || o.font) {
+      pr += '<w:rPr>';
+      if (o.font) {
+        var fn = xmlEsc(o.font);
+        pr += '<w:rFonts w:ascii="' + fn + '" w:hAnsi="' + fn + '" w:cs="' + xmlEsc(complexScriptFont(o.font)) + '"/>';
+      }
+      if (o.bold) pr += '<w:b/><w:bCs/>';
+      if (o.color) pr += '<w:color w:val="' + xmlEsc(o.color) + '"/>';
+      if (o.sz) pr += '<w:sz w:val="' + Math.round(o.sz) + '"/><w:szCs w:val="' + Math.round(o.sz) + '"/>';
+      pr += '</w:rPr>';
+    }
+    return pr;
+  }
+
+  function oMathRunXml(txt, opt) {
+    return '<m:r><m:rPr><m:nor/></m:rPr>' + oMathRPrXml(opt) + '<m:t xml:space="preserve">' + xmlEsc(txt) + '</m:t></m:r>';
+  }
+
+  function oMathFracInnerXml(numInner, denInner) {
+    return '<m:f><m:num>' + numInner + '</m:num><m:den>' + denInner + '</m:den></m:f>';
+  }
+
+  function oMathFracXml(num, den, opt) {
+    var fracOpt = Object.assign({}, opt || {}, {
+      sz: opt && opt.sz ? Math.max(16, Math.round(opt.sz * 0.88)) : undefined
+    });
+    return '<m:oMath>' + oMathFracInnerXml(oMathRunXml(num, fracOpt), oMathRunXml(den, fracOpt)) + '</m:oMath>';
+  }
+
+  function oMathRadInnerXml(radInner, degInner) {
+    if (degInner) {
+      return '<m:rad><m:deg>' + degInner + '</m:deg><m:e>' + radInner + '</m:e></m:rad>';
+    }
+    return '<m:rad><m:radPr><m:degHide m:val="1"/></m:radPr><m:deg/><m:e>' + radInner + '</m:e></m:rad>';
+  }
+
+  function oMathSqrtXml(radicand, opt) {
+    return '<m:oMath>' + oMathRadInnerXml(oMathRunXml(radicand, opt), '') + '</m:oMath>';
+  }
+
+  function oMathSupInnerXml(baseInner, supInner) {
+    return '<m:sSup><m:e>' + baseInner + '</m:e><m:sup>' + supInner + '</m:sup></m:sSup>';
+  }
+
+  function oMathSubInnerXml(baseInner, subInner) {
+    return '<m:sSub><m:e>' + baseInner + '</m:e><m:sub>' + subInner + '</m:sub></m:sSub>';
+  }
+
+  function oMathSubSupInnerXml(baseInner, subInner, supInner) {
+    return '<m:sSubSup><m:e>' + baseInner + '</m:e><m:sub>' + subInner + '</m:sub><m:sup>' + supInner + '</m:sup></m:sSubSup>';
+  }
+
+  function oMathDelimInnerXml(innerXml, begChr, endChr) {
+    var b = xmlEsc(begChr || '(');
+    var e = xmlEsc(endChr || ')');
+    return '<m:d><m:dPr><m:begChr m:val="' + b + '"/><m:endChr m:val="' + e + '"/></m:dPr><m:e>' + innerXml + '</m:e></m:d>';
+  }
+
+  function readBracedGroup(src, startIdx) {
+    var j = startIdx;
+    while (j < src.length && src.charAt(j) === ' ') j += 1;
+    if (src.charAt(j) !== '{') return null;
+    var depth = 0;
+    for (var i = j; i < src.length; i++) {
+      var ch = src.charAt(i);
+      if (ch === '{') depth += 1;
+      else if (ch === '}') {
+        depth -= 1;
+        if (depth === 0) return { inner: src.slice(j + 1, i), end: i + 1 };
+      }
+    }
+    return null;
+  }
+
+  function readBracketGroup(src, startIdx) {
+    var j = startIdx;
+    while (j < src.length && src.charAt(j) === ' ') j += 1;
+    if (src.charAt(j) !== '[') return null;
+    var depth = 0;
+    for (var i = j; i < src.length; i++) {
+      var ch = src.charAt(i);
+      if (ch === '[') depth += 1;
+      else if (ch === ']') {
+        depth -= 1;
+        if (depth === 0) return { inner: src.slice(j + 1, i), end: i + 1 };
+      }
+    }
+    return null;
+  }
+
+  function readParenGroupDocx(src, startIdx) {
+    if (src.charAt(startIdx) !== '(') return null;
+    var depth = 0;
+    for (var i = startIdx; i < src.length; i++) {
+      var ch = src.charAt(i);
+      if (ch === '(') depth += 1;
+      else if (ch === ')') {
+        depth -= 1;
+        if (depth === 0) return { inner: src.slice(startIdx + 1, i), end: i + 1 };
+      }
+    }
+    return null;
+  }
+
+  function normalizeLatexMathText(raw) {
+    var s = String(raw == null ? '' : raw);
+    if (!s) return '';
+    // Strip explicit LaTeX math delimiters without stripping currency like $12.50 + $3.25
+    s = s.replace(/\\\(([\s\S]*?)\\\)/g, '$1').replace(/\\\[([\s\S]*?)\\\]/g, '$1');
+    s = s.replace(/\$\$([^$]+)\$\$/g, '$1');
+    s = s.replace(/\$([^$\n]+?)\$(?!\d)/g, function (m, inner) {
+      if (/^\s|\s$/.test(inner)) return m;
+      if (/[\\^_{}=+\u2212\u00D7\u00F7*/<>]/.test(inner) || /^[A-Za-z](?:\s|$)/.test(inner.trim())) return inner;
+      return m;
+    });
+    s = expandUnicodeScriptsForDocx(s);
+    s = s
+      .replace(/\\(?:left|right)\s*/g, '')
+      .replace(/\\text\s*\{([^}]*)\}/g, '$1')
+      .replace(/\\mathrm\s*\{([^}]*)\}/g, '$1')
+      .replace(/\\times\b/g, '\u00D7')
+      .replace(/\\cdot\b/g, '\u00B7')
+      .replace(/\\div\b/g, '\u00F7')
+      .replace(/\\pm\b/g, '\u00B1')
+      .replace(/\\mp\b/g, '\u2213')
+      .replace(/\\leq?\b/g, '\u2264')
+      .replace(/\\geq?\b/g, '\u2265')
+      .replace(/\\neq?\b/g, '\u2260')
+      .replace(/\\approx\b/g, '\u2248')
+      .replace(/\\pi\b/g, '\u03C0')
+      .replace(/\\theta\b/g, '\u03B8')
+      .replace(/\\Delta\b/g, '\u0394')
+      .replace(/\\infty\b/g, '\u221E')
+      .replace(/\^\s*\{\s*\\circ\s*\}|\^\\circ|\\degree\b/g, '\u00B0')
+      .replace(/\\%/g, '%')
+      .replace(/\\\$/g, '$')
+      .replace(/(^|[^A-Za-z0-9.])([+\-\u2212]?\d+(?:\.\d+)?)[eE]([+-]?\d+)(?![A-Za-z0-9.])/g, function (_, pre, mant, exp) {
+        return pre + mant + ' \u00D7 10^{' + exp.replace(/^\+/, '').replace(/^-/, '\u2212') + '}';
+      })
+      .replace(/->/g, '\u2192')
+      .replace(/<=/g, '\u2264')
+      .replace(/>=/g, '\u2265')
+      .replace(/!=/g, '\u2260');
+    // Typographic minus for unary negatives & math binary minus (preserving English hyphens like two-step)
+    s = s.replace(/(^|[({|^=+:,;\u00D7\u00B7\u00F7\u2264\u2265\u2260<>\u2192]\s*|\s+)-(\d|[A-Za-z](?![A-Za-z]))/g, '$1\u2212$2');
+    s = s.replace(/([A-Za-z0-9)\]}])\s+-\s+([A-Za-z0-9(\u221A\\])/g, '$1 \u2212 $2');
+    return s;
+  }
+
+  function readScriptArgDocx(src, afterIdx) {
+    var nx = afterIdx;
+    if (src.charAt(nx) === '{') {
+      var grp = readBracedGroup(src, nx);
+      if (grp) return { val: grp.inner.trim(), end: grp.end };
+    }
+    var tokM = /^([+\-\u2212]?[A-Za-z0-9]+)/.exec(src.slice(nx));
+    if (tokM) return { val: tokM[1], end: nx + tokM[0].length };
+    return null;
+  }
+
+  function parseOmmlInner(src, baseOpt, mOpt, depth) {
+    var curDepth = Number(depth) || 0;
+    if (!src || curDepth > 6) return oMathRunXml(src || '', baseOpt);
+    var useFractions = !mOpt || mOpt.fractions !== false;
+    var fracOpt = Object.assign({}, baseOpt || {}, {
+      sz: baseOpt && baseOpt.sz ? Math.max(16, Math.round(baseOpt.sz * 0.88)) : undefined
+    });
+    var nodes = [];
+    var buf = '';
+    function flushBuf() {
+      if (buf) {
+        nodes.push(oMathRunXml(buf, baseOpt));
+        buf = '';
+      }
+    }
+    function attachScripts(baseXml, startAt) {
+      var pos = startAt;
+      var subVal = null;
+      var supVal = null;
+      while (pos < src.length && (src.charAt(pos) === '^' || src.charAt(pos) === '_')) {
+        var kind = src.charAt(pos);
+        var arg = readScriptArgDocx(src, pos + 1);
+        if (!arg || !arg.val) break;
+        if (kind === '^' && supVal === null) { supVal = arg.val; pos = arg.end; }
+        else if (kind === '_' && subVal === null) { subVal = arg.val; pos = arg.end; }
+        else break;
+      }
+      if (subVal !== null && supVal !== null) {
+        return { xml: oMathSubSupInnerXml(baseXml, parseOmmlInner(subVal, fracOpt, mOpt, curDepth + 1), parseOmmlInner(supVal, fracOpt, mOpt, curDepth + 1)), end: pos };
+      }
+      if (supVal !== null) {
+        return { xml: oMathSupInnerXml(baseXml, parseOmmlInner(supVal, fracOpt, mOpt, curDepth + 1)), end: pos };
+      }
+      if (subVal !== null) {
+        return { xml: oMathSubInnerXml(baseXml, parseOmmlInner(subVal, fracOpt, mOpt, curDepth + 1)), end: pos };
+      }
+      return { xml: baseXml, end: pos };
+    }
+
+    var i = 0;
+    while (i < src.length) {
+      var ch = src.charAt(i);
+      if (ch === '\\') {
+        var fracM = /^\\(?:d|t)?frac\b/.exec(src.slice(i));
+        if (fracM) {
+          var g1 = readBracedGroup(src, i + fracM[0].length);
+          var g2 = g1 ? readBracedGroup(src, g1.end) : null;
+          if (g1 && g2) {
+            flushBuf();
+            var fNode = oMathFracInnerXml(
+              parseOmmlInner(g1.inner.trim(), fracOpt, mOpt, curDepth + 1),
+              parseOmmlInner(g2.inner.trim(), fracOpt, mOpt, curDepth + 1)
+            );
+            var fAtt = attachScripts(fNode, g2.end);
+            nodes.push(fAtt.xml);
+            i = fAtt.end;
+            continue;
+          }
+        }
+        var sqrtM = /^\\sqrt\b/.exec(src.slice(i));
+        if (sqrtM) {
+          var posR = i + sqrtM[0].length;
+          var degG = readBracketGroup(src, posR);
+          if (degG) posR = degG.end;
+          var sg = readBracedGroup(src, posR);
+          if (sg) {
+            flushBuf();
+            var rNode = oMathRadInnerXml(
+              parseOmmlInner(sg.inner.trim(), baseOpt, mOpt, curDepth + 1),
+              degG ? parseOmmlInner(degG.inner.trim(), fracOpt, mOpt, curDepth + 1) : ''
+            );
+            var rAtt = attachScripts(rNode, sg.end);
+            nodes.push(rAtt.xml);
+            i = rAtt.end;
+            continue;
+          }
+        }
+      }
+      if (ch === '\u221A') {
+        var afterR = i + 1;
+        while (afterR < src.length && src.charAt(afterR) === ' ') afterR += 1;
+        var radIn = '';
+        var radEnd = afterR;
+        var pgR = readParenGroupDocx(src, afterR);
+        if (pgR) {
+          radIn = pgR.inner.trim();
+          radEnd = pgR.end;
+        } else {
+          var rtm = /^([A-Za-z0-9.]+(?:\^\{[^}]+\}|\^[+\-\u2212]?[A-Za-z0-9]+)?)/.exec(src.slice(afterR));
+          if (rtm) {
+            radIn = rtm[1];
+            radEnd = afterR + rtm[0].length;
+          }
+        }
+        if (radIn) {
+          flushBuf();
+          var urNode = oMathRadInnerXml(parseOmmlInner(radIn, baseOpt, mOpt, curDepth + 1), '');
+          var urAtt = attachScripts(urNode, radEnd);
+          nodes.push(urAtt.xml);
+          i = urAtt.end;
+          continue;
+        }
+      }
+      if (ch === '|') {
+        var absInM = /^\|([^\s|](?:[^|\n]{0,60}[^\s|])?)\|/.exec(src.slice(i));
+        if (absInM) {
+          flushBuf();
+          var absNode = oMathDelimInnerXml(parseOmmlInner(absInM[1].trim(), baseOpt, mOpt, curDepth + 1), '|', '|');
+          var absAtt = attachScripts(absNode, i + absInM[0].length);
+          nodes.push(absAtt.xml);
+          i = absAtt.end;
+          continue;
+        }
+      }
+      if (ch === '(') {
+        var pg = readParenGroupDocx(src, i);
+        if (pg) {
+          var followedByScript = src.charAt(pg.end) === '^' || src.charAt(pg.end) === '_';
+          var hasTallInner = hasMathDocxNotation(pg.inner);
+          if (followedByScript || hasTallInner) {
+            flushBuf();
+            var dNode = oMathDelimInnerXml(parseOmmlInner(pg.inner.trim(), baseOpt, mOpt, curDepth + 1), '(', ')');
+            var dAtt = attachScripts(dNode, pg.end);
+            nodes.push(dAtt.xml);
+            i = dAtt.end;
+            continue;
+          }
+        }
+      }
+      if ((ch === '^' || ch === '_') && (buf.length > 0 || nodes.length > 0)) {
+        var baseXml = '';
+        if (buf.length > 0) {
+          var bm = /([A-Za-z0-9\u03C0\u03B8\u0394]+)$/.exec(buf);
+          if (bm) {
+            var baseTok = bm[1];
+            var lead = buf.slice(0, buf.length - baseTok.length);
+            if (lead) nodes.push(oMathRunXml(lead, baseOpt));
+            buf = '';
+            baseXml = oMathRunXml(baseTok, baseOpt);
+          }
+        } else if (nodes.length > 0) {
+          baseXml = nodes.pop();
+        }
+        if (baseXml) {
+          var sAtt = attachScripts(baseXml, i);
+          if (sAtt.end > i) {
+            nodes.push(sAtt.xml);
+            i = sAtt.end;
+            continue;
+          }
+          nodes.push(baseXml);
+        }
+      }
+      if (useFractions && /\d/.test(ch) && (i === 0 || !/[A-Za-z0-9./]/.test(src.charAt(i - 1)))) {
+        var numFracM = /^(\d{1,3})\s*\/\s*(\d{1,3})(?![0-9/])/.exec(src.slice(i));
+        if (numFracM) {
+          flushBuf();
+          var nfNode = oMathFracInnerXml(oMathRunXml(numFracM[1], fracOpt), oMathRunXml(numFracM[2], fracOpt));
+          var nfAtt = attachScripts(nfNode, i + numFracM[0].length);
+          nodes.push(nfAtt.xml);
+          i = nfAtt.end;
+          continue;
+        }
+      }
+      buf += ch;
+      i += 1;
+    }
+    flushBuf();
+    return nodes.length ? nodes.join('') : oMathRunXml('', baseOpt);
+  }
+
+  function formatMathRunsXml(text, runOpt, mathOpt) {
+    var baseOpt = runOpt || {};
+    var mOpt = mathOpt || {};
+    var src = normalizeLatexMathText(text);
+    if (!src) return [rXml('', baseOpt)];
+    var useFractions = mOpt.fractions !== false;
+    var fracOpt = Object.assign({}, baseOpt, {
+      sz: baseOpt.sz ? Math.max(16, Math.round(baseOpt.sz * 0.88)) : undefined
+    });
+
+    // Collect typed segments ('text' vs 'omml') then coalesce adjacent OMML tokens bridged only by math operators!
+    var segs = [];
+    var buf = '';
+    function flushText() {
+      if (buf) {
+        segs.push({ kind: 'text', text: buf });
+        buf = '';
+      }
+    }
+    function readAttachedOmmlScripts(baseXml, startAt) {
+      var pos = startAt;
+      var subVal = null;
+      var supVal = null;
+      while (pos < src.length && (src.charAt(pos) === '^' || src.charAt(pos) === '_')) {
+        var kind = src.charAt(pos);
+        var arg = readScriptArgDocx(src, pos + 1);
+        if (!arg || !arg.val) break;
+        if (kind === '^' && supVal === null) { supVal = arg.val; pos = arg.end; }
+        else if (kind === '_' && subVal === null) { subVal = arg.val; pos = arg.end; }
+        else break;
+      }
+      if (subVal !== null && supVal !== null) {
+        return { xml: oMathSubSupInnerXml(baseXml, parseOmmlInner(subVal, fracOpt, mOpt, 1), parseOmmlInner(supVal, fracOpt, mOpt, 1)), end: pos };
+      }
+      if (supVal !== null) {
+        return { xml: oMathSupInnerXml(baseXml, parseOmmlInner(supVal, fracOpt, mOpt, 1)), end: pos };
+      }
+      if (subVal !== null) {
+        return { xml: oMathSubInnerXml(baseXml, parseOmmlInner(subVal, fracOpt, mOpt, 1)), end: pos };
+      }
+      return { xml: baseXml, end: pos };
+    }
+
+    var i = 0;
+    while (i < src.length) {
+      var ch = src.charAt(i);
+      // 1. \frac{a}{b}, \dfrac{a}{b}, \tfrac{a}{b} (recursive OMML!)
+      if (ch === '\\') {
+        var fracM = /^\\(?:d|t)?frac\b/.exec(src.slice(i));
+        if (fracM) {
+          var g1 = readBracedGroup(src, i + fracM[0].length);
+          var g2 = g1 ? readBracedGroup(src, g1.end) : null;
+          if (g1 && g2) {
+            flushText();
+            var fInner = oMathFracInnerXml(
+              parseOmmlInner(g1.inner.trim(), fracOpt, mOpt, 1),
+              parseOmmlInner(g2.inner.trim(), fracOpt, mOpt, 1)
+            );
+            var fAtt = readAttachedOmmlScripts(fInner, g2.end);
+            segs.push({ kind: 'omml', xml: fAtt.xml });
+            i = fAtt.end;
+            continue;
+          }
+        }
+        var sqrtM = /^\\sqrt\b/.exec(src.slice(i));
+        if (sqrtM) {
+          var posR = i + sqrtM[0].length;
+          var degG = readBracketGroup(src, posR);
+          if (degG) posR = degG.end;
+          var sg = readBracedGroup(src, posR);
+          if (sg) {
+            flushText();
+            var rInner = oMathRadInnerXml(
+              parseOmmlInner(sg.inner.trim(), baseOpt, mOpt, 1),
+              degG ? parseOmmlInner(degG.inner.trim(), fracOpt, mOpt, 1) : ''
+            );
+            var rAtt = readAttachedOmmlScripts(rInner, sg.end);
+            segs.push({ kind: 'omml', xml: rAtt.xml });
+            i = rAtt.end;
+            continue;
+          }
+        }
+      }
+      // 2. Unicode radical √(expr) or √16
+      if (ch === '\u221A') {
+        var afterR = i + 1;
+        while (afterR < src.length && src.charAt(afterR) === ' ') afterR += 1;
+        var radIn = '';
+        var radEnd = afterR;
+        var pgR = readParenGroupDocx(src, afterR);
+        if (pgR) {
+          radIn = pgR.inner.trim();
+          radEnd = pgR.end;
+        } else {
+          var rtm = /^([A-Za-z0-9.]+(?:\^\{[^}]+\}|\^[+\-\u2212]?[A-Za-z0-9]+)?)/.exec(src.slice(afterR));
+          if (rtm) {
+            radIn = rtm[1];
+            radEnd = afterR + rtm[0].length;
+          }
+        }
+        if (radIn) {
+          flushText();
+          var urInner = oMathRadInnerXml(parseOmmlInner(radIn, baseOpt, mOpt, 1), '');
+          var urAtt = readAttachedOmmlScripts(urInner, radEnd);
+          segs.push({ kind: 'omml', xml: urAtt.xml });
+          i = urAtt.end;
+          continue;
+        }
+      }
+      // 2b. Absolute value pipes |inner| -> native OMML <m:d> with begChr="|" endChr="|"
+      if (ch === '|') {
+        var absTopM = /^\|([^\s|](?:[^|\n]{0,60}[^\s|])?)\|/.exec(src.slice(i));
+        if (absTopM) {
+          flushText();
+          var absInnerXml = oMathDelimInnerXml(parseOmmlInner(absTopM[1].trim(), baseOpt, mOpt, 1), '|', '|');
+          var absTopAtt = readAttachedOmmlScripts(absInnerXml, i + absTopM[0].length);
+          segs.push({ kind: 'omml', xml: absTopAtt.xml });
+          i = absTopAtt.end;
+          continue;
+        }
+      }
+      // 2c. Scientific notation a × 10^n (or a * 10^n or a x 10^n) -> ONE unified OMML fragment
+      if ((/\d/.test(ch) || ch === '\u2212' || ch === '-') && (i === 0 || !/[A-Za-z0-9.]/.test(src.charAt(i - 1)))) {
+        var sciTopM = /^([+\-\u2212]?\d+(?:\.\d+)?)\s*(?:\u00D7|\u00B7|\*|\bx\b)\s*10\^/.exec(src.slice(i));
+        if (sciTopM) {
+          var sciArg = readScriptArgDocx(src, i + sciTopM[0].length);
+          if (sciArg && sciArg.val) {
+            flushText();
+            var sciXml = oMathRunXml(sciTopM[1] + ' \u00D7 ', baseOpt)
+              + oMathSupInnerXml(oMathRunXml('10', baseOpt), parseOmmlInner(sciArg.val, fracOpt, mOpt, 1));
+            segs.push({ kind: 'omml', xml: sciXml });
+            i = sciArg.end;
+            continue;
+          }
+        }
+        // 2d. Compound inequalities: -2 ≤ x < 5 or 5 ≥ x > -2 -> ONE unified OMML fragment
+        var cmpIneqM = /^([+\-\u2212]?\d+(?:\.\d+)?(?:\s*\/\s*\d+)?)\s*([\u2264\u2265<>])\s*([A-Za-z0-9+\-\u2212\u00D7\u00F7\s*/^().|]{1,28}?)\s*([\u2264\u2265<>])\s*([+\-\u2212]?\d+(?:\.\d+)?(?:\s*\/\s*\d+)?)/.exec(src.slice(i));
+        if (cmpIneqM) {
+          var o1 = cmpIneqM[2], o2 = cmpIneqM[4];
+          var sameDir = ((o1 === '<' || o1 === '\u2264') && (o2 === '<' || o2 === '\u2264'))
+            || ((o1 === '>' || o1 === '\u2265') && (o2 === '>' || o2 === '\u2265'));
+          if (sameDir) {
+            flushText();
+            segs.push({ kind: 'omml', xml: parseOmmlInner(cmpIneqM[0], baseOpt, mOpt, 1) });
+            i += cmpIneqM[0].length;
+            continue;
+          }
+        }
+      }
+      // 2e. High-school named trig/log functions: sin(θ), cos(30°), tan(x), log_2(8), ln(x) -> native OMML <m:func>
+      if (/[a-z]/i.test(ch) && (i === 0 || !/[A-Za-z0-9]/.test(src.charAt(i - 1)))) {
+        var trigFnM = /^(sin|cos|tan|csc|sec|cot|log|ln)(?:_(\{[^}]+\}|[A-Za-z0-9]+))?(?:\^(\{[^}]+\}|[+\-\u2212]?[A-Za-z0-9]+))?\s*\(/.exec(src.slice(i));
+        if (trigFnM) {
+          var trigParenAt = i + trigFnM[0].length - 1;
+          var trigArgPg = readParenGroupDocx(src, trigParenAt);
+          if (trigArgPg && trigArgPg.inner.trim()) {
+            flushText();
+            var fnNameXml = oMathRunXml(trigFnM[1], baseOpt);
+            var fnSubRaw = trigFnM[2] ? trigFnM[2].replace(/^\{|\}$/g, '') : '';
+            var fnSupRaw = trigFnM[3] ? trigFnM[3].replace(/^\{|\}$/g, '') : '';
+            if (fnSubRaw && fnSupRaw) {
+              fnNameXml = oMathSubSupInnerXml(fnNameXml, parseOmmlInner(fnSubRaw, fracOpt, mOpt, 1), parseOmmlInner(fnSupRaw, fracOpt, mOpt, 1));
+            } else if (fnSubRaw) {
+              fnNameXml = oMathSubInnerXml(fnNameXml, parseOmmlInner(fnSubRaw, fracOpt, mOpt, 1));
+            } else if (fnSupRaw) {
+              fnNameXml = oMathSupInnerXml(fnNameXml, parseOmmlInner(fnSupRaw, fracOpt, mOpt, 1));
+            }
+            var trigArgXml = oMathDelimInnerXml(parseOmmlInner(trigArgPg.inner.trim(), baseOpt, mOpt, 1), '(', ')');
+            var funcXml = '<m:func><m:fName>' + fnNameXml + '</m:fName><m:e>' + trigArgXml + '</m:e></m:func>';
+            var funcAtt = readAttachedOmmlScripts(funcXml, trigArgPg.end);
+            segs.push({ kind: 'omml', xml: funcAtt.xml });
+            i = funcAtt.end;
+            continue;
+          }
+        }
+        // 2f. Function notation f(x), g(x), h(t), P(n), C(t) -> native OMML <m:r> + <m:d> (coalesces with = 2x^2 - 3)
+        var fnNotM = /^([fghpFGHP])\s*\(/.exec(src.slice(i));
+        if (fnNotM) {
+          var fnParenAt = i + fnNotM[0].length - 1;
+          var fnArgPg = readParenGroupDocx(src, fnParenAt);
+          if (fnArgPg) {
+            var fnInner = fnArgPg.inner.trim();
+            var fnValidArg = /^[+\-\u2212]?(?:[A-Za-z0-9.]+(?:\s*[+\-\u2212]\s*[A-Za-z0-9.]+)?)$/.test(fnInner) && !/[A-Za-z]{2,}/.test(fnInner);
+            var fnAfter = src.slice(fnArgPg.end, fnArgPg.end + 12);
+            var fnBefore = src.slice(Math.max(0, i - 12), i);
+            var fnInMathCtx = /^\s*[=+\-\u2212\u00D7\u00F7<>≤≥]/.test(fnAfter) || /[=+\-\u2212\u00D7\u00F7<>≤≥,]\s*$/.test(fnBefore) || /^\s*$/.test(fnBefore);
+            if (fnValidArg && fnInMathCtx) {
+              flushText();
+              var fnCallXml = oMathRunXml(fnNotM[1], baseOpt) + oMathDelimInnerXml(parseOmmlInner(fnInner, baseOpt, mOpt, 1), '(', ')');
+              var fnCallAtt = readAttachedOmmlScripts(fnCallXml, fnArgPg.end);
+              segs.push({ kind: 'omml', xml: fnCallAtt.xml });
+              i = fnCallAtt.end;
+              continue;
+            }
+          }
+        }
+      }
+      // 2g. Plus-minus operator (± / ∓) -> native OMML token (coalesces with surrounding numbers/variables/radicals)
+      if (ch === '\u00B1' || ch === '\u2213') {
+        flushText();
+        segs.push({ kind: 'omml', xml: oMathRunXml(ch, baseOpt) });
+        i += 1;
+        continue;
+      }
+      // 3. Auto-sizing OMML parentheses <m:d> and grouped fractions like (x + 1)/2 or (x + 1)/(x - 2)
+      if (ch === '(') {
+        var pg = readParenGroupDocx(src, i);
+        if (pg) {
+          if (useFractions) {
+            var afterPgSlash = /^\s*\/\s*/.exec(src.slice(pg.end));
+            if (afterPgSlash) {
+              var denStart = pg.end + afterPgSlash[0].length;
+              var denPg = src.charAt(denStart) === '(' ? readParenGroupDocx(src, denStart) : null;
+              var denTok = !denPg ? /^([A-Za-z0-9]+(?:\^\{[^}]+\}|\^[+\-\u2212]?[A-Za-z0-9]+)?)/.exec(src.slice(denStart)) : null;
+              if (denPg || denTok) {
+                flushText();
+                var gfNum = parseOmmlInner(pg.inner.trim(), fracOpt, mOpt, 1);
+                var gfDen = denPg ? parseOmmlInner(denPg.inner.trim(), fracOpt, mOpt, 1) : parseOmmlInner(denTok[1], fracOpt, mOpt, 1);
+                var gfEnd = denPg ? denPg.end : (denStart + denTok[0].length);
+                var gfAtt = readAttachedOmmlScripts(oMathFracInnerXml(gfNum, gfDen), gfEnd);
+                segs.push({ kind: 'omml', xml: gfAtt.xml });
+                i = gfAtt.end;
+                continue;
+              }
+            }
+          }
+          var followedByScript = src.charAt(pg.end) === '^' || src.charAt(pg.end) === '_';
+          var hasTallInner = hasMathDocxNotation(pg.inner);
+          if (followedByScript || hasTallInner) {
+            flushText();
+            var dInner = oMathDelimInnerXml(parseOmmlInner(pg.inner.trim(), baseOpt, mOpt, 1), '(', ')');
+            var dAtt = readAttachedOmmlScripts(dInner, pg.end);
+            segs.push({ kind: 'omml', xml: dAtt.xml });
+            i = dAtt.end;
+            continue;
+          }
+        }
+      }
+      // 4. Native OMML superscripts <m:sSup>, subscripts <m:sSub>, and <m:sSubSup>
+      if ((ch === '^' || ch === '_') && i > 0 && /[A-Za-z0-9)\]\u03C0\u03B8\u0394]/.test(src.charAt(i - 1))) {
+        var baseXml = '';
+        if (buf.length > 0) {
+          var baseM = /([A-Za-z0-9\u03C0\u03B8\u0394]+)$/.exec(buf);
+          if (baseM) {
+            var baseTok = baseM[1];
+            var leadTxt = buf.slice(0, buf.length - baseTok.length);
+            if (leadTxt) segs.push({ kind: 'text', text: leadTxt });
+            buf = '';
+            baseXml = oMathRunXml(baseTok, baseOpt);
+          }
+        } else if (segs.length > 0 && segs[segs.length - 1].kind === 'omml') {
+          baseXml = segs.pop().xml;
+        }
+        if (baseXml) {
+          var scAtt = readAttachedOmmlScripts(baseXml, i);
+          if (scAtt.end > i) {
+            segs.push({ kind: 'omml', xml: scAtt.xml });
+            i = scAtt.end;
+            continue;
+          }
+          segs.push({ kind: 'omml', xml: baseXml });
+        }
+      }
+      // 5. Numeric and variable fractions: a/b, x/3, 3x/4, a/b (skip dates like 12/25/2026 or "on 12/25", and prose slashes)
+      if (useFractions && /[A-Za-z0-9]/.test(ch) && (i === 0 || !/[A-Za-z0-9./]/.test(src.charAt(i - 1)))) {
+        var numFracM = /^(\d{1,3})\s*\/\s*(\d{1,3})(?![0-9/])/.exec(src.slice(i));
+        if (numFracM) {
+          var fNumVal = Number(numFracM[1]);
+          var fDenVal = Number(numFracM[2]);
+          var beforeFrac = src.slice(Math.max(0, i - 24), i);
+          var afterFrac = src.slice(i + numFracM[0].length, i + numFracM[0].length + 12);
+          var looksLikeDateCtx = /\b(?:on|by|due|date|dated|before|after|since|until|through|from|week\s+of|mon|tue|wed|thu|fri|sat|sun)\s*:?\s*$/i.test(beforeFrac);
+          var nearMathOp = /[+\-\u2212\u00D7\u00F7=<>]\s*$/.test(beforeFrac) || /^\s*(?:[+\-\u2212\u00D7\u00F7=<>]|of\b)/i.test(afterFrac);
+          var hasFracWord = /\b(?:fraction|simplify|reduce|equivalent|compare|add|subtract|multiply|divide|ratio|part|shaded|percent|decimal|cup|mile|inch|meter|liter|hour|write|compute|solve|evaluate)\b/i.test(beforeFrac);
+          var isBareCalendarDate = fNumVal >= 1 && fNumVal <= 12 && fDenVal >= 13 && fDenVal <= 31 && !nearMathOp
+            && (looksLikeDateCtx || (!hasFracWord && /^\s*(?:$|[,.;:!?)\]]|\s+(?:20\d\d|19\d\d)\b)/.test(afterFrac) && !/\d\s+$/.test(beforeFrac)));
+          if (!isBareCalendarDate) {
+            flushText();
+            var nfInner = oMathFracInnerXml(oMathRunXml(numFracM[1], fracOpt), oMathRunXml(numFracM[2], fracOpt));
+            var nfAtt = readAttachedOmmlScripts(nfInner, i + numFracM[0].length);
+            segs.push({ kind: 'omml', xml: nfAtt.xml });
+            i = nfAtt.end;
+            continue;
+          }
+        }
+        var varFracM = /^(\d{0,3}[A-Za-z])\s*\/\s*(\d{1,3}[A-Za-z]?|[A-Za-z])(?![A-Za-z0-9/])/.exec(src.slice(i));
+        if (varFracM) {
+          var vfLeft = varFracM[1], vfRight = varFracM[2];
+          var isUnitSlash = /^(?:m|km|cm|mm|mi|ft|in|yd|kg|g|lb|oz|l|ml|s|h|hr|min|sec|mph|kph)$/i.test(vfLeft)
+            && /^(?:s|h|hr|min|sec|m|l|kg|g|gal|mi|ft)$/i.test(vfRight);
+          if (!isUnitSlash) {
+            flushText();
+            var vfInner = oMathFracInnerXml(oMathRunXml(vfLeft, fracOpt), oMathRunXml(vfRight, fracOpt));
+            var vfAtt = readAttachedOmmlScripts(vfInner, i + varFracM[0].length);
+            segs.push({ kind: 'omml', xml: vfAtt.xml });
+            i = vfAtt.end;
+            continue;
+          }
+        }
+      }
+      buf += ch;
+      i += 1;
+    }
+    flushText();
+
+    // Coalesce adjacent OMML segments bridged by math operators, numbers, and single-letter variables
+    // (excluding 2+ letter prose words so "y = 2x^2 + 3x - 5 and x/3 = 4" stays two clean equations).
+    var MATH_BRIDGE_CHARS_RE = /^[\s0-9A-Za-z.,+\-\u2212\u00D7\u00B7\u00F7\u00B1\u2213=\u2264\u2265\u2260\u2248<>\u2192()\[\]]+$/;
+    var isMathBridge = function (txt) {
+      return !!txt && MATH_BRIDGE_CHARS_RE.test(txt) && !/[A-Za-z]{2,}/.test(txt);
+    };
+    var LEADING_MATH_RE = /^([\s\S]*?)((?:^|[\s,:;(])(?:[+\-\u2212]?\d*(?:\.\d+)?[A-Za-z]\s*[=\u2264\u2265\u2260<>]\s*|[+\-\u2212]?\d*(?:\.\d+)?[A-Za-z]?\s*[+\-\u2212\u00D7\u00B7\u00F7]\s*)+)$/;
+    var TRAILING_MATH_RE = /^((?:\s*[+\-\u2212\u00D7\u00B7\u00F7=\u2264\u2265\u2260<>]\s*[+\-\u2212]?(?:\d+(?:\.\d+)?[A-Za-z]?|[A-Za-z])(?![A-Za-z]))+)([\s\S]*)$/;
+    var STANDALONE_ALGEBRA_EQ_RE = /(^|[\s,:;(])([+\-\u2212]?(?:\d+(?:\.\d+)?[A-Za-z]|[A-Za-z])(?:\s*[+\-\u2212\u00D7\u00B7]\s*(?:\d+(?:\.\d+)?[A-Za-z]?|[A-Za-z]|\([^()]{1,24}\)))*\s*[=\u2264\u2265\u2260<>]\s*[+\-\u2212]?(?:\d+(?:\.\d+)?[A-Za-z]?|[A-Za-z])(?:\s*[+\-\u2212\u00D7\u00B7]\s*(?:\d+(?:\.\d+)?[A-Za-z]?|[A-Za-z]))*)(?=$|[\s.,;:!?)\]])/g;
+
+    var pushTextOrAlgebraRuns = function (textStr) {
+      if (!textStr) return;
+      STANDALONE_ALGEBRA_EQ_RE.lastIndex = 0;
+      var lastPos = 0, am;
+      while ((am = STANDALONE_ALGEBRA_EQ_RE.exec(textStr)) !== null) {
+        var lead = am[1] || '';
+        var eqBody = am[2] || '';
+        var eqStart = am.index + lead.length;
+        if (!/[A-Za-z]{2,}/.test(eqBody) && /[A-Za-z]/.test(eqBody)) {
+          if (eqStart > lastPos) runs.push(rXml(textStr.slice(lastPos, eqStart), baseOpt));
+          runs.push('<m:oMath>' + oMathRunXml(eqBody, baseOpt) + '</m:oMath>');
+          lastPos = eqStart + eqBody.length;
+        }
+      }
+      if (lastPos < textStr.length) runs.push(rXml(textStr.slice(lastPos), baseOpt));
+    };
+
+    var runs = [];
+    var idx = 0;
+    while (idx < segs.length) {
+      if (segs[idx].kind === 'omml') {
+        var eqXml = segs[idx].xml;
+        idx += 1;
+        while (idx < segs.length) {
+          if (segs[idx].kind === 'omml') {
+            eqXml += segs[idx].xml;
+            idx += 1;
+          } else if (segs[idx].kind === 'text' && idx + 1 < segs.length && segs[idx + 1].kind === 'omml' && isMathBridge(segs[idx].text)) {
+            eqXml += oMathRunXml(segs[idx].text, baseOpt) + segs[idx + 1].xml;
+            idx += 2;
+          } else if (segs[idx].kind === 'text' && TRAILING_MATH_RE.test(segs[idx].text)) {
+            var tmTrail = TRAILING_MATH_RE.exec(segs[idx].text);
+            if (!/[A-Za-z]{2,}/.test(tmTrail[1])) {
+              eqXml += oMathRunXml(tmTrail[1], baseOpt);
+              if (tmTrail[2]) {
+                segs[idx] = { kind: 'text', text: tmTrail[2] };
+              } else {
+                idx += 1;
+              }
+            }
+            break;
+          } else {
+            break;
+          }
+        }
+        runs.push('<m:oMath>' + eqXml + '</m:oMath>');
+      } else if (segs[idx].kind === 'text' && idx + 1 < segs.length && segs[idx + 1].kind === 'omml' && LEADING_MATH_RE.test(segs[idx].text)) {
+        var lm = LEADING_MATH_RE.exec(segs[idx].text);
+        var leadProse = lm[1] || '';
+        var leadMath = lm[2] || '';
+        var leadSp = /^(\s+)/.exec(leadMath);
+        if (leadSp) {
+          leadProse += leadSp[1];
+          leadMath = leadMath.slice(leadSp[1].length);
+        }
+        if (leadMath && !/[A-Za-z]{2,}/.test(leadMath)) {
+          if (leadProse) pushTextOrAlgebraRuns(leadProse);
+          segs[idx + 1] = { kind: 'omml', xml: oMathRunXml(leadMath, baseOpt) + segs[idx + 1].xml };
+          idx += 1;
+        } else {
+          pushTextOrAlgebraRuns(segs[idx].text);
+          idx += 1;
+        }
+      } else {
+        pushTextOrAlgebraRuns(segs[idx].text);
+        idx += 1;
+      }
+    }
+    return runs.length ? runs : [rXml(src, baseOpt)];
+  }
+
+  // Structured workspace box builders (area_model, number_line, bar_model, columns, box)
+  function buildWorkspaceBoxXml(workspaceType, widthTw, d, opt) {
+    var kind = String(workspaceType || '').trim().toLowerCase().replace(/[\s-]+/g, '_');
+    if (!kind || kind === 'none') return '';
+    var o = opt || {};
+    var w = Math.max(2200, Math.round(widthTw || 4000));
+    var gridBorder = 'w:val="single" w:sz="8" w:space="0" w:color="000000"';
+    var lightBorder = 'w:val="single" w:sz="4" w:space="0" w:color="666666"';
+    var lblSz = Math.max(15, d.smallHp - 3);
+
+    if (kind === 'area_model') {
+      var cols = Math.max(1, Math.min(3, Math.floor(Number(o.workspaceCols || o.cols) || 2)));
+      var rows = Math.max(1, Math.min(3, Math.floor(Number(o.workspaceRows || o.rows) || 2)));
+      var sideW = Math.min(700, Math.round(w * 0.22));
+      var cellW = equalColWidths(w - sideW, cols);
+      var allW = [sideW].concat(cellW);
+      var tRows = [];
+      var topCells = [
+        cellXml(pXml([rXml('\u00D7', { bold: true, sz: d.smallHp, color: '333333' })], { before: 10, after: 10, align: 'center' }), allW[0], { shade: 'EFEFEF', vAlign: 'center', padV: 30, padH: 30 })
+      ];
+      for (var tc = 0; tc < cols; tc++) {
+        topCells.push(cellXml(pXml([rXml('________', { sz: lblSz, color: '555555' })], { before: 10, after: 10, align: 'center' }), allW[tc + 1], { shade: 'F7F7F7', vAlign: 'center', padV: 30, padH: 30 }));
+      }
+      tRows.push(rowXml(topCells, { cantSplit: true, height: 320, hRule: 'atLeast' }));
+      for (var rr = 0; rr < rows; rr++) {
+        var rCells = [
+          cellXml(pXml([rXml('______', { sz: lblSz, color: '555555' })], { before: 15, after: 15, align: 'center' }), allW[0], { shade: 'F7F7F7', vAlign: 'center', padV: 30, padH: 30 })
+        ];
+        for (var cc = 0; cc < cols; cc++) {
+          rCells.push(cellXml(pXml('', { before: 20, after: 20 }), allW[cc + 1], { padV: 40, padH: 40 }));
+        }
+        tRows.push(rowXml(rCells, { cantSplit: true, height: 520, hRule: 'atLeast' }));
+      }
+      return pXml([rXml('Area Model Workspace', { bold: true, sz: lblSz, color: '444444' })], { before: 30, after: 20, keepNext: true })
+        + tableXml(allW, tRows, { borders: gridBorder, padV: 30, padH: 30 })
+        + pXml([rXml('Total = ____________________', { sz: d.smallHp, color: '333333' })], { before: 40, after: 25 });
+    }
+
+    if (kind === 'number_line') {
+      var segs = Math.max(4, Math.min(8, Math.floor(Number(o.workspaceCols || o.cols) || 6)));
+      var segW = equalColWidths(w, segs);
+      var jumpCells = segW.map(function (sw) {
+        return cellXml(pXml('', { before: 10, after: 10 }), sw, {
+          borders: { top: 'none', left: 'none', right: 'none', bottom: 'w:val="single" w:sz="12" w:space="0" w:color="000000"' },
+          padV: 20, padH: 15
+        });
+      });
+      var markCells = segW.map(function (sw, idx) {
+        return cellXml(pXml([rXml(idx === 0 ? 'Start' : (idx === segs - 1 ? 'End' : ''), { sz: Math.max(13, lblSz - 2), color: '666666' })], { before: 15, after: 5, align: idx === segs - 1 ? 'right' : 'left' }), sw, {
+          borders: {
+            top: 'none',
+            bottom: 'none',
+            left: 'w:val="single" w:sz="8" w:space="0" w:color="000000"',
+            right: idx === segs - 1 ? 'w:val="single" w:sz="8" w:space="0" w:color="000000"' : 'none'
+          },
+          padV: 15, padH: 20
+        });
+      });
+      return pXml([rXml('Open Number Line Workspace', { bold: true, sz: lblSz, color: '444444' })], { before: 30, after: 20, keepNext: true })
+        + tableXml(segW, [
+          rowXml(jumpCells, { cantSplit: true, height: 480, hRule: 'atLeast' }),
+          rowXml(markCells, { cantSplit: true, height: 240, hRule: 'atLeast' })
+        ], { borders: 'none', padV: 15, padH: 15 })
+        + pXml([rXml('Jumps: _____________________    Answer: __________', { sz: lblSz, color: '333333' })], { before: 35, after: 25 });
+    }
+
+    if (kind === 'bar_model' || kind === 'tape_diagram') {
+      var parts = Math.max(2, Math.min(4, Math.floor(Number(o.workspaceCols || o.cols) || 2)));
+      var partW = equalColWidths(w, parts);
+      var wholeRow = rowXml([
+        cellXml(pXml([rXml('Whole / Total: ________________', { sz: lblSz, color: '444444' })], { before: 20, after: 20, align: 'center' }), w, {
+          span: parts, shade: 'F5F5F5', vAlign: 'center', padV: 40, padH: 50
+        })
+      ], { cantSplit: true, height: 420, hRule: 'atLeast' });
+      var partRow = rowXml(partW.map(function (pw, pi) {
+        return cellXml(pXml([rXml('Part ' + (pi + 1) + ': ________', { sz: lblSz, color: '444444' })], { before: 20, after: 20, align: 'center' }), pw, {
+          vAlign: 'center', padV: 40, padH: 40
+        });
+      }), { cantSplit: true, height: 480, hRule: 'atLeast' });
+      return pXml([rXml('Tape Diagram / Bar Model', { bold: true, sz: lblSz, color: '444444' })], { before: 30, after: 20, keepNext: true })
+        + tableXml(partW, [wholeRow, partRow], { borders: gridBorder, padV: 35, padH: 40 })
+        + pXml([rXml('Equation: __________________________    Answer: __________', { sz: lblSz, color: '333333' })], { before: 35, after: 25 });
+    }
+
+    if (kind === 'columns' || kind === 'place_value') {
+      var headers = o.decimal
+        ? ['Ones', '.', 'Tenths', 'Hundredths']
+        : (Number(o.workspaceCols || o.cols) >= 4 ? ['Th', 'H', 'T', 'O'] : ['H', 'T', 'O']);
+      var colW = equalColWidths(w, headers.length);
+      var cRows = [
+        rowXml(headers.map(function (h, hi) {
+          return cellXml(pXml([rXml(h, { bold: true, sz: lblSz, color: '000000' })], { before: 10, after: 10, align: 'center' }), colW[hi], { shade: 'EFEFEF', vAlign: 'center', padV: 25, padH: 25 });
+        }), { cantSplit: true, height: 280, hRule: 'atLeast' }),
+        rowXml(headers.map(function (h, hi) {
+          return cellXml(pXml(h === '.' ? [rXml('.', { bold: true, sz: d.smallHp })] : '', { before: 10, after: 10, align: 'center' }), colW[hi], { shade: 'FAFAFA', padV: 25, padH: 25 });
+        }), { cantSplit: true, height: 260, hRule: 'atLeast' }),
+        rowXml(headers.map(function (h, hi) {
+          return cellXml(pXml(h === '.' ? [rXml('.', { bold: true, sz: d.smallHp })] : '', { before: 10, after: 10, align: 'center' }), colW[hi], { padV: 30, padH: 25 });
+        }), { cantSplit: true, height: 340, hRule: 'atLeast' }),
+        rowXml(headers.map(function (h, hi) {
+          return cellXml(pXml(h === '.' ? [rXml('.', { bold: true, sz: d.smallHp })] : '', { before: 10, after: 10, align: 'center' }), colW[hi], { padV: 30, padH: 25 });
+        }), { cantSplit: true, height: 340, hRule: 'atLeast' }),
+        rowXml(headers.map(function (h, hi) {
+          return cellXml(pXml(h === '.' ? [rXml('.', { bold: true, sz: d.smallHp })] : '', { before: 10, after: 10, align: 'center' }), colW[hi], {
+            borders: { top: 'w:val="single" w:sz="12" w:space="0" w:color="000000"' },
+            padV: 35, padH: 25
+          });
+        }), { cantSplit: true, height: 400, hRule: 'atLeast' })
+      ];
+      return pXml([rXml('Place-Value Columns', { bold: true, sz: lblSz, color: '444444' })], { before: 30, after: 20, keepNext: true })
+        + tableXml(colW, cRows, { borders: lightBorder, padV: 25, padH: 25 })
+        + pXml('', { before: 15, after: 10 });
+    }
+
+    if (kind === 'coordinate_grid' || kind === 'coordinate' || kind === 'coordinate_plane' || kind === 'graph') {
+      var halfN = w < 4400 ? 3 : 4;
+      var dim = halfN * 2;
+      var gridW = Math.min(w, dim * 420);
+      var colWidthsG = equalColWidths(gridW, dim);
+      var minorB = 'w:val="single" w:sz="4" w:space="0" w:color="999999"';
+      var axisB = 'w:val="single" w:sz="14" w:space="0" w:color="000000"';
+      var gRows = [];
+      for (var gr = 0; gr < dim; gr++) {
+        var gCells = [];
+        for (var gc = 0; gc < dim; gc++) {
+          var cellLbl = '';
+          if (gr === 0 && gc === halfN) cellLbl = 'y';
+          else if (gr === halfN - 1 && gc === dim - 1) cellLbl = 'x';
+          else if (gr === halfN && gc === halfN - 1) cellLbl = '0';
+          gCells.push(cellXml(
+            pXml(cellLbl ? [rXml(cellLbl, { bold: true, sz: Math.max(13, lblSz - 2), color: '333333' })] : '', {
+              before: 5,
+              after: 5,
+              align: cellLbl === '0' ? 'right' : (cellLbl === 'x' ? 'right' : 'left')
+            }),
+            colWidthsG[gc],
+            {
+              borders: {
+                top: gr === halfN ? axisB : minorB,
+                bottom: gr === halfN - 1 ? axisB : minorB,
+                left: gc === halfN ? axisB : minorB,
+                right: gc === halfN - 1 ? axisB : minorB
+              },
+              padV: 12,
+              padH: 15
+            }
+          ));
+        }
+        gRows.push(rowXml(gCells, { cantSplit: true, height: w < 4400 ? 280 : 320, hRule: 'exact' }));
+      }
+      return pXml([rXml('Coordinate Plane Workspace (\u2212' + halfN + ' to ' + halfN + ')', { bold: true, sz: lblSz, color: '444444' })], { before: 30, after: 20, keepNext: true })
+        + tableXml(colWidthsG, gRows, { borders: minorB, padV: 12, padH: 12, align: 'center' })
+        + pXml([rXml('Points: (___, ___)  (___, ___)    Slope (m): ______    Equation: ________________', { sz: lblSz, color: '333333' })], { before: 35, after: 25 });
+    }
+
+    if (kind === 'ratio_table' || kind === 'ratio' || kind === 'double_number_line') {
+      var rLabels = Array.isArray(o.workspaceLabels || o.labels) && (o.workspaceLabels || o.labels).length >= 2
+        ? [String((o.workspaceLabels || o.labels)[0] || 'Quantity A'), String((o.workspaceLabels || o.labels)[1] || 'Quantity B')]
+        : ['Quantity A', 'Quantity B'];
+      var rCols = Math.max(4, Math.min(6, Math.floor(Number(o.workspaceCols || o.cols) || 5)));
+      var lblColW = Math.min(1450, Math.round(w * 0.28));
+      var valColW = equalColWidths(w - lblColW, rCols);
+      var rtWidths = [lblColW].concat(valColW);
+      var headRowCells = [
+        cellXml(pXml([rXml('Scale', { bold: true, sz: lblSz, color: '000000' })], { before: 15, after: 15, align: 'center' }), rtWidths[0], { shade: 'EFEFEF', vAlign: 'center', padV: 30, padH: 35 })
+      ];
+      for (var rc = 0; rc < rCols; rc++) {
+        headRowCells.push(cellXml(pXml([rXml('\u00D7' + (rc + 1), { bold: true, sz: lblSz, color: '000000' })], { before: 15, after: 15, align: 'center' }), rtWidths[rc + 1], { shade: 'EFEFEF', vAlign: 'center', padV: 30, padH: 25 }));
+      }
+      var rtRows = [rowXml(headRowCells, { cantSplit: true, height: 300, hRule: 'atLeast' })];
+      rLabels.forEach(function (rl) {
+        var rowCells = [
+          cellXml(pXml([rXml(rl, { bold: true, sz: lblSz, color: '222222' })], { before: 15, after: 15 }), rtWidths[0], { shade: 'F7F7F7', vAlign: 'center', padV: 35, padH: 45 })
+        ];
+        for (var vci = 0; vci < rCols; vci++) {
+          rowCells.push(cellXml(pXml('', { before: 20, after: 20 }), rtWidths[vci + 1], { padV: 35, padH: 25 }));
+        }
+        rtRows.push(rowXml(rowCells, { cantSplit: true, height: 420, hRule: 'atLeast' }));
+      });
+      return pXml([rXml('Ratio Table Workspace', { bold: true, sz: lblSz, color: '444444' })], { before: 30, after: 20, keepNext: true })
+        + tableXml(rtWidths, rtRows, { borders: gridBorder, padV: 30, padH: 30 })
+        + pXml([rXml('Unit rate / Scale factor: __________________    Answer: __________', { sz: lblSz, color: '333333' })], { before: 35, after: 25 });
+    }
+
+    if (kind === 'equation_steps' || kind === 'equation' || kind === 'algebra_steps' || kind === 'solve_steps') {
+      var stepRowCount = Math.max(2, Math.min(6, Math.floor(Number(o.workspaceRows || o.rows) || 4)));
+      var opW = Math.round(w * 0.38);
+      var eqW = w - opW;
+      var esWidths = [opW, eqW];
+      var esRows = [
+        rowXml([
+          cellXml(pXml([rXml('Step / Operation (both sides)', { bold: true, sz: lblSz, color: '000000' })], { before: 15, after: 15 }), esWidths[0], { shade: 'EFEFEF', vAlign: 'center', padV: 30, padH: 45 }),
+          cellXml(pXml([rXml('Resulting Equation', { bold: true, sz: lblSz, color: '000000' })], { before: 15, after: 15 }), esWidths[1], { shade: 'EFEFEF', vAlign: 'center', padV: 30, padH: 45 })
+        ], { cantSplit: true, height: 300, hRule: 'atLeast' })
+      ];
+      for (var sr = 0; sr < stepRowCount; sr++) {
+        esRows.push(rowXml([
+          cellXml(pXml([rXml((sr + 1) + '.', { bold: true, sz: lblSz, color: '666666' })], { before: 15, after: 15 }), esWidths[0], { padV: 35, padH: 45 }),
+          cellXml(pXml('', { before: 15, after: 15 }), esWidths[1], { padV: 35, padH: 45 })
+        ], { cantSplit: true, height: 420, hRule: 'atLeast' }));
+      }
+      esRows.push(rowXml([
+        cellXml(pXml([rXml('Check by substitution:', { bold: true, sz: lblSz, color: '333333' })], { before: 15, after: 15 }), esWidths[0], { shade: 'F7F7F7', vAlign: 'center', padV: 30, padH: 45 }),
+        cellXml(pXml('', { before: 15, after: 15 }), esWidths[1], { shade: 'F7F7F7', padV: 30, padH: 45 })
+      ], { cantSplit: true, height: 380, hRule: 'atLeast' }));
+      return pXml([rXml('Step-by-Step Equation Workspace', { bold: true, sz: lblSz, color: '444444' })], { before: 30, after: 20, keepNext: true })
+        + tableXml(esWidths, esRows, { borders: gridBorder, padV: 30, padH: 40 })
+        + pXml('', { before: 15, after: 10 });
+    }
+
+    if (kind === 'data_plot' || kind === 'box_plot' || kind === 'dot_plot' || kind === 'statistics') {
+      var plotSegs = Math.max(6, Math.min(10, Math.floor(Number(o.workspaceCols || o.cols) || 8)));
+      var plotSegW = equalColWidths(w, plotSegs);
+      var plotTopCells = plotSegW.map(function (sw) {
+        return cellXml(pXml('', { before: 15, after: 15 }), sw, {
+          borders: { top: 'none', left: 'none', right: 'none', bottom: 'w:val="single" w:sz="12" w:space="0" w:color="000000"' },
+          padV: 20, padH: 10
+        });
+      });
+      var plotNotchCells = plotSegW.map(function (sw, idx) {
+        return cellXml(pXml('', { before: 10, after: 5 }), sw, {
+          borders: {
+            top: 'none',
+            bottom: 'none',
+            left: 'w:val="single" w:sz="8" w:space="0" w:color="000000"',
+            right: idx === plotSegs - 1 ? 'w:val="single" w:sz="8" w:space="0" w:color="000000"' : 'none'
+          },
+          padV: 12, padH: 10
+        });
+      });
+      var statCols = ['Min', 'Q1', 'Median', 'Q3', 'Max', 'IQR'];
+      var statW = equalColWidths(w, statCols.length);
+      var statTbl = tableXml(statW, [
+        rowXml(statCols.map(function (sc, sci) {
+          return cellXml(pXml([rXml(sc, { bold: true, sz: lblSz, color: '000000' })], { before: 12, after: 12, align: 'center' }), statW[sci], { shade: 'EFEFEF', vAlign: 'center', padV: 25, padH: 20 });
+        }), { cantSplit: true, height: 280, hRule: 'atLeast' }),
+        rowXml(statCols.map(function (_, sci) {
+          return cellXml(pXml('', { before: 15, after: 15, align: 'center' }), statW[sci], { padV: 30, padH: 20 });
+        }), { cantSplit: true, height: 340, hRule: 'atLeast' })
+      ], { borders: lightBorder, padV: 25, padH: 20 });
+      return pXml([rXml('Dot-Plot & Box-Plot Workspace', { bold: true, sz: lblSz, color: '444444' })], { before: 30, after: 20, keepNext: true })
+        + tableXml(plotSegW, [
+          rowXml(plotTopCells, { cantSplit: true, height: 640, hRule: 'atLeast' }),
+          rowXml(plotNotchCells, { cantSplit: true, height: 220, hRule: 'atLeast' })
+        ], { borders: 'none', padV: 12, padH: 10 })
+        + pXml([rXml('5-Number Summary (sort data first):', { bold: true, sz: Math.max(14, lblSz - 1), color: '444444' })], { before: 30, after: 15, keepNext: true })
+        + statTbl
+        + pXml('', { before: 15, after: 10 });
+    }
+
+    // Default structured workspace box
+    return pXml([rXml('Show your work', { italic: true, sz: lblSz, color: '666666' })], {
+      before: 25,
+      after: Math.round(d.writeLineHeight * 1.15),
+      borders: {
+        top: 'w:val="dashed" w:sz="4" w:space="2" w:color="999999"',
+        bottom: 'w:val="dashed" w:sz="4" w:space="2" w:color="999999"',
+        left: 'w:val="dashed" w:sz="4" w:space="4" w:color="999999"',
+        right: 'w:val="dashed" w:sz="4" w:space="4" w:color="999999"'
+      }
+    });
+  }
+
+  function decimalAlignedRunsXml(numStr, maxDec, runOpt, prefixText) {
+    var str = String(numStr == null ? '' : numStr).trim();
+    var runs = [];
+    if (prefixText) runs.push(rXml(prefixText, runOpt));
+    runs.push(rXml(str, runOpt));
+    if (maxDec > 0) {
+      var dot = str.indexOf('.');
+      var curDec = dot >= 0 ? (str.length - dot - 1) : 0;
+      var pad = '';
+      if (dot < 0) pad += '\u2008'; // punctuation space for missing decimal point
+      var missing = maxDec - curDec;
+      for (var k = 0; k < missing; k++) pad += '\u2007'; // figure space matches digit width
+      if (pad) runs.push(rXml(pad, runOpt));
+    }
+    return runs;
+  }
+
+  function buildDivisionBracketParagraphsXml(tag, divisorStr, dividendStr, cellW, mathSz, d) {
+    var innerW = Math.max(1200, Math.round(cellW * 0.78));
+    var divW = Math.max(420, Math.min(Math.round(innerW * 0.34), Math.max(460, divisorStr.length * 220 + 180)));
+    var inW = Math.max(620, innerW - divW);
+    var divBorder = 'w:val="single" w:sz="10" w:space="0" w:color="000000"';
+    var divTbl = tableXml([divW, inW], [
+      rowXml([
+        cellXml(
+          pXml([rXml(divisorStr, { bold: true, sz: mathSz, color: '000000' })], { before: 15, after: 15, align: 'right' }),
+          divW,
+          { borders: { top: 'none', left: 'none', right: 'none', bottom: 'none' }, padV: 25, padH: 55, vAlign: 'center' }
+        ),
+        cellXml(
+          pXml([rXml(dividendStr, { bold: true, sz: mathSz, color: '000000' })], { before: 15, after: 15, align: 'left' }),
+          inW,
+          { borders: { top: divBorder, left: divBorder, right: 'none', bottom: 'none' }, padV: 25, padH: 85, vAlign: 'center' }
+        )
+      ], { cantSplit: true })
+    ], { borders: 'none', padV: 20, padH: 40, align: 'center' });
+    return [
+      pXml([rXml(tag, { bold: true, sz: d.smallHp, color: '444444' })], { before: 10, after: 180, align: 'left' }),
+      divTbl,
+      pXml('', { before: Math.round(d.writeLineHeight * 0.9), after: 20 })
+    ];
   }
 
   function normalizeMathFact(raw) {
     if (raw == null) return null;
+    var NUM_RE = '-?(?:\\d+(?:\\.\\d+)?|\\.\\d+)';
+    var BIN_RE = new RegExp('^(' + NUM_RE + ')\\s*([-+xX*/:\\u2212\\u2013\\u2014\\u00D7\\u00F7\\u00B7\\u22C5])\\s*(' + NUM_RE + ')$');
+    var MULTI_ADD_RE = new RegExp('^(' + NUM_RE + ')(?:\\s*\\+\\s*(' + NUM_RE + ')){2,}$');
+
     if (typeof raw === 'string' || typeof raw === 'number') {
       var str = String(raw).trim();
       if (!str) return null;
-      var mStr = /^(-?\d+)\s*([-+xX*/:\u2212\u2013\u2014\u00D7\u00F7\u00B7\u22C5])\s*(-?\d+)$/.exec(str);
+      if (MULTI_ADD_RE.test(str)) {
+        var opsArr = str.split('+').map(function (s) { return s.trim(); }).filter(Boolean);
+        return {
+          a: Number(opsArr[0]),
+          b: Number(opsArr[opsArr.length - 1]),
+          operands: opsArr,
+          op: 'add',
+          opSym: '+',
+          expr: opsArr.join(' + '),
+          hasEquals: false,
+          hasBlank: false,
+          isPair: false,
+          answer: computeSumAnswer(opsArr),
+          hint: '',
+          practice: false
+        };
+      }
+      var mStr = BIN_RE.exec(str);
       if (mStr) {
         var sa = Number(mStr[1]);
         var sb = Number(mStr[3]);
@@ -3783,9 +5032,12 @@
           return {
             a: sa,
             b: sb,
+            aStr: mStr[1],
+            bStr: mStr[3],
+            operands: [mStr[1], mStr[3]],
             op: sop.key,
             opSym: sop.sym,
-            expr: sa + ' ' + sop.sym + ' ' + sb,
+            expr: mStr[1] + ' ' + sop.sym + ' ' + mStr[3],
             hasEquals: false,
             hasBlank: false,
             isPair: false,
@@ -3798,6 +5050,7 @@
       return {
         a: null,
         b: null,
+        operands: null,
         op: '',
         opSym: '',
         expr: str.replace(/_{2,}/g, '______'),
@@ -3824,6 +5077,7 @@
       return {
         a: null,
         b: null,
+        operands: null,
         op: '',
         opSym: '',
         left: lNum,
@@ -3834,52 +5088,103 @@
         isPair: true,
         answer: pairAns,
         hint: String(raw.hint || '').trim(),
+        workspaceType: String(raw.workspaceType || '').trim(),
         practice: !!raw.practice
       };
     }
 
     var opInfo = normalizeMathOp(src.op || src.symbol || raw.op || raw.symbol);
-    var a = src.a != null && src.a !== '' && Number.isFinite(Number(src.a)) ? Number(src.a) : null;
-    var b = src.b != null && src.b !== '' && Number.isFinite(Number(src.b)) ? Number(src.b) : null;
+    var operands = null;
+    if (Array.isArray(src.operands) && src.operands.length >= 2) {
+      var cleanOps = src.operands.map(function (v) { return String(v == null ? '' : v).trim(); }).filter(function (v) {
+        return v !== '' && Number.isFinite(Number(v));
+      });
+      if (cleanOps.length >= 2) operands = cleanOps;
+    } else if (src.a != null && src.b != null && src.c != null
+      && Number.isFinite(Number(src.a)) && Number.isFinite(Number(src.b)) && Number.isFinite(Number(src.c))) {
+      operands = [String(src.a).trim(), String(src.b).trim(), String(src.c).trim()];
+      if (!opInfo.key) opInfo = { key: 'add', sym: '+' };
+    }
+
+    var aStr = src.a != null && String(src.a).trim() !== '' && Number.isFinite(Number(src.a)) ? String(src.a).trim() : '';
+    var bStr = src.b != null && String(src.b).trim() !== '' && Number.isFinite(Number(src.b)) ? String(src.b).trim() : '';
+    var a = aStr !== '' ? Number(aStr) : (operands ? Number(operands[0]) : null);
+    var b = bStr !== '' ? Number(bStr) : (operands ? Number(operands[operands.length - 1]) : null);
+
     var rawText = '';
     if (raw.prompt != null && String(raw.prompt).trim()) rawText = String(raw.prompt).trim();
     else if (raw.text != null && String(raw.text).trim()) rawText = String(raw.text).trim();
     else if (raw.display != null && String(raw.display).trim()) rawText = String(raw.display).trim();
+    else if (raw.expression != null && String(raw.expression).trim()) rawText = String(raw.expression).trim();
     else if (raw.word != null && String(raw.word).trim()) rawText = String(raw.word).trim();
 
-    if (rawText && (a === null || b === null || !opInfo.key)) {
-      var mObj = /^(-?\d+)\s*([-+xX*/:\u2212\u2013\u2014\u00D7\u00F7\u00B7\u22C5])\s*(-?\d+)$/.exec(rawText);
-      if (mObj) {
-        a = Number(mObj[1]);
-        b = Number(mObj[3]);
-        opInfo = normalizeMathOp(mObj[2]);
+    if (rawText && (!operands || !opInfo.key)) {
+      if (MULTI_ADD_RE.test(rawText)) {
+        operands = rawText.split('+').map(function (s) { return s.trim(); }).filter(Boolean);
+        opInfo = { key: 'add', sym: '+' };
+        a = Number(operands[0]);
+        b = Number(operands[operands.length - 1]);
+        aStr = operands[0];
+        bStr = operands[operands.length - 1];
+      } else if (a === null || b === null || !opInfo.key) {
+        var mObj = BIN_RE.exec(rawText);
+        if (mObj) {
+          aStr = mObj[1];
+          bStr = mObj[3];
+          a = Number(aStr);
+          b = Number(bStr);
+          opInfo = normalizeMathOp(mObj[2]);
+          operands = [aStr, bStr];
+        }
       }
+    }
+    if (!operands && a !== null && b !== null && opInfo.key) {
+      operands = [aStr || String(a), bStr || String(b)];
     }
 
     var expr = rawText
       ? rawText.replace(/_{2,}/g, '______')
-      : (a !== null && b !== null && opInfo.sym ? (a + ' ' + opInfo.sym + ' ' + b) : '');
+      : (operands && operands.length >= 3 && opInfo.key === 'add'
+        ? operands.join(' + ')
+        : (a !== null && b !== null && opInfo.sym ? ((aStr || String(a)) + ' ' + opInfo.sym + ' ' + (bStr || String(b))) : ''));
     if (!expr) return null;
 
     var hasEq = expr.indexOf('=') >= 0;
     var hasBlank = /_{2,}/.test(expr);
     var ans = (raw.answer != null && raw.answer !== '')
       ? String(raw.answer).trim()
-      : (a !== null && b !== null && opInfo.key ? computeMathAnswer(a, b, opInfo.key) : '');
+      : (operands && operands.length >= 3 && opInfo.key === 'add'
+        ? computeSumAnswer(operands)
+        : (a !== null && b !== null && opInfo.key ? computeMathAnswer(a, b, opInfo.key) : ''));
 
     return {
       a: a,
       b: b,
+      aStr: aStr || (a !== null ? String(a) : ''),
+      bStr: bStr || (b !== null ? String(b) : ''),
+      operands: operands,
       op: opInfo.key,
       opSym: opInfo.sym,
       expr: expr,
+      expression: raw.expression != null && String(raw.expression).trim() && String(raw.expression).trim() !== expr ? String(raw.expression).trim() : '',
       hasEquals: hasEq,
       hasBlank: hasBlank,
       isPair: false,
       answer: ans,
       hint: String(raw.hint || '').trim(),
-      aidUri: typeof raw.aidUri === 'string' ? raw.aidUri.trim() : '',
-      aidLabel: String(raw.aidLabel || '').trim(),
+      aidUri: typeof raw.aidUri === 'string' ? raw.aidUri.trim() : (typeof raw.imageUri === 'string' ? raw.imageUri.trim() : ''),
+      aidLabel: String(raw.aidLabel || raw.imageAlt || raw.diagramAlt || '').trim(),
+      diagramUri: typeof raw.diagramUri === 'string' ? raw.diagramUri.trim() : '',
+      essentialVisual: !!raw.essentialVisual,
+      workspaceType: String(raw.workspaceType || '').trim(),
+      workspaceCols: raw.workspaceCols,
+      workspaceRows: raw.workspaceRows,
+      workspaceLabels: Array.isArray(raw.workspaceLabels) ? raw.workspaceLabels : undefined,
+      decimal: !!raw.decimal,
+      choices: Array.isArray(raw.choices) ? raw.choices.map(choiceText).filter(Boolean) : [],
+      writeLines: Number(raw.writeLines) > 0 ? Math.min(8, Math.floor(Number(raw.writeLines))) : 0,
+      steps: Array.isArray(raw.steps) ? raw.steps : [],
+      remainder: !!raw.remainder,
       practice: !!raw.practice
     };
   }
@@ -3892,6 +5197,329 @@
       widths.push(i === n - 1 ? contentW - w * (n - 1) : w);
     }
     return widths;
+  }
+
+  function buildMathDcpmExample(items) {
+    var multi = (items || []).filter(function (it) {
+      return !it.practice && /^[0-9]{2,}$/.test(String(it.answer || '').trim());
+    })[0];
+    if (!multi) return '';
+    var key = String(multi.answer).trim();
+    var lastDig = (Number(key.charAt(key.length - 1)) + 1) % 10;
+    var wrote = key.slice(0, -1) + String(lastDig);
+    var dc = key.length - 1;
+    return 'For example, if the key says ' + key + ' and the student wrote ' + wrote + ', that is ' + dc + (dc === 1 ? ' digit' : ' digits') + ' correct.';
+  }
+
+  function buildTeacherMathScoringPageXml(title, practiceItems, scoredItems, opts) {
+    var o = opts || {};
+    var d = o.d;
+    var contentW = o.contentW;
+    var timeSec = Number(o.timeSec) || 0;
+    var allowSkip = o.allowSkip !== false;
+    var hasPairs = !!o.hasPairs;
+    var isDcpm = o.isDcpm === true || (!hasPairs && timeSec > 0 && o.scoreUnit !== 'items_correct');
+    var noun = hasPairs ? 'question' : 'problem';
+    var samplesN = practiceItems.length;
+    var allItems = practiceItems.concat(scoredItems);
+    var hasNeg = allItems.some(function (it) { return /^[-−]/.test(String(it.answer || '')); });
+
+    var giveSteps = [];
+    if (Array.isArray(o.administrationScript) && o.administrationScript.length) {
+      giveSteps = o.administrationScript.map(function (s) { return String(s || '').trim(); }).filter(Boolean);
+    } else if (typeof o.administrationScript === 'string' && o.administrationScript.trim()) {
+      giveSteps = o.administrationScript.split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean);
+    } else {
+      if (samplesN > 0) {
+        giveSteps.push((samplesN === 1
+          ? 'Do the practice ' + noun + ' first, with the student, and say the answer.'
+          : 'Do the ' + samplesN + ' practice ' + noun + 's first, with the student, and say each answer.') + ' Practice items do not count.');
+      }
+      giveSteps.push(timeSec > 0
+        ? (samplesN > 0 ? 'Then start a clock for ' : 'Start a clock for ') + formatDurationLabel(timeSec) + '. When the time is up, the student stops.'
+        : 'There is no clock. The student may take as long as needed.');
+      if (allowSkip) giveSteps.push('The student may skip a ' + noun + ', as on screen.');
+      if (isDcpm && timeSec > 0) {
+        giveSteps.push('If the student finishes every ' + noun + ' before the time is up, write down the number of seconds used.');
+      }
+    }
+
+    var scoreSteps = [];
+    if (Array.isArray(o.scoringSteps) && o.scoringSteps.length) {
+      scoreSteps = o.scoringSteps.map(function (s) { return String(s || '').trim(); }).filter(Boolean);
+    } else if (isDcpm) {
+      scoreSteps.push('Compare each answer with the key one place at a time: ones with ones, tens with tens, and so on. Each digit that matches is 1 digit correct.');
+      var exLine = typeof o.dcpmExample === 'string' && o.dcpmExample.trim()
+        ? o.dcpmExample.trim()
+        : buildMathDcpmExample(scoredItems);
+      if (exLine) scoreSteps.push(exLine);
+      scoreSteps.push('A ' + noun + ' left blank gets 0.' + (hasNeg ? ' So does an answer with the wrong sign.' : ''));
+      scoreSteps.push('Add up the digits correct' + (samplesN > 0 ? ', leaving out the practice items.' : '.'));
+      if (timeSec <= 0) {
+        scoreSteps.push('With no clock there is no score in digits correct per minute.');
+      } else if (timeSec === 60) {
+        scoreSteps.push('If the time ran out: the score is the number of digits correct, because the time is 1 minute.');
+        scoreSteps.push('If every ' + noun + ' was finished early: score = digits correct \u00D7 60 \u00F7 seconds used, rounded to a whole number. Under 20 seconds, there is no score.');
+      } else {
+        var mins = Math.round((timeSec / 60) * 100) / 100;
+        scoreSteps.push('If the time ran out: score = digits correct \u00F7 ' + mins + ' (the minutes), rounded to a whole number.');
+        scoreSteps.push('If every ' + noun + ' was finished early: score = digits correct \u00D7 60 \u00F7 seconds used, rounded to a whole number. Under 20 seconds, there is no score.');
+      }
+      scoreSteps.push(timeSec > 0
+        ? 'If the check is stopped before the time is up and before the last ' + noun + ', there is no score.'
+        : 'If the check is stopped before the last ' + noun + ', there is no score.');
+    } else {
+      scoreSteps.push(hasPairs
+        ? 'A question is right when the circled number is the bigger one, the one in the key.'
+        : 'A problem is right when the number written matches the key.');
+      scoreSteps.push('The score is the number of ' + noun + 's right' + (samplesN > 0 ? ', leaving out the practice items.' : '.'));
+      if (timeSec > 0) scoreSteps.push('If the student finishes before the time is up, the score is still the number right.');
+    }
+
+    var paperVsScreenNote = typeof o.paperVsScreenNote === 'string' && o.paperVsScreenNote.trim()
+      ? o.paperVsScreenNote.trim()
+      : 'Scores on paper and on screen may differ. Compare a student with their own earlier results, gathered the same way.';
+
+    var out = [];
+    out.push(pageBreakXml());
+    out.push(shadedBoxXml(
+      pXml([rXml(KEY_NOTICE, { bold: true, sz: d.bodyHp, color: '000000' })], { before: 20, after: 20 }),
+      contentW,
+      d,
+      { shade: 'F0F0F0', borderSz: 12, padV: 70, padH: 120 }
+    ));
+    out.push(pXml([rXml('Teacher Page \u2014 ' + title, { bold: true, sz: d.titleHp - 4, color: '000000' })], {
+      style: 'Heading1',
+      before: 140,
+      after: 80,
+      keepNext: true
+    }));
+
+    out.push(sectionHeadXml('How to give it', '', d, false));
+    giveSteps.forEach(function (step, si) {
+      out.push(pXml([
+        rXml((si + 1) + '.  ', { bold: true, sz: d.bodyHp, color: '000000' }),
+        rXml(step, { sz: d.bodyHp, color: '111111' })
+      ], { before: 20, after: 35, indentLeft: 320, hanging: 320, keepLines: true }));
+    });
+
+    out.push(sectionHeadXml('How to score it', '', d, false));
+    scoreSteps.forEach(function (step) {
+      out.push(pXml([
+        rXml('\u2022  ', { bold: true, sz: d.bodyHp, color: '000000' }),
+        rXml(step, { sz: d.bodyHp, color: '111111' })
+      ], { before: 20, after: 35, indentLeft: 260, hanging: 260, keepLines: true }));
+    });
+
+    // Teacher Tally Box
+    var tallyFields = isDcpm
+      ? (timeSec > 0
+        ? [['Digits correct:', '______________'], ['Seconds used (if early):', '______________'], ['Score (DCPM):', '______________']]
+        : [['Digits correct:', '______________'], ['Items right:', '______ / ' + scoredItems.length]])
+      : [['Number right:', '______ / ' + scoredItems.length], ['Seconds used:', '______________']];
+    var tallyW = equalColWidths(contentW, tallyFields.length);
+    out.push(pXml('', { before: 40, after: 10 }));
+    out.push(tableXml(tallyW, [
+      rowXml(tallyFields.map(function (tf, ti) {
+        return cellXml(pXml([
+          rXml(tf[0] + '  ', { bold: true, sz: d.smallHp, color: '000000' }),
+          rXml(tf[1], { sz: d.smallHp, color: '000000' })
+        ], { before: 30, after: 30 }), tallyW[ti], { shade: 'FAFAFA', padV: 60, padH: 80 });
+      }), { cantSplit: true })
+    ], { borders: 'w:val="single" w:sz="8" w:space="0" w:color="000000"', padV: 50, padH: 70 }));
+
+    out.push(pXml('', { before: 40, after: 15 }));
+    out.push(shadedBoxXml(
+      pXml([rXml(paperVsScreenNote, { bold: true, sz: d.smallHp, color: '000000' })], { before: 20, after: 20 }),
+      contentW,
+      d,
+      { shade: 'FFFFFF', borderSz: 10, padV: 60, padH: 100, cantSplit: true }
+    ));
+
+    if (samplesN > 0) {
+      out.push(pXml([rXml('Note: In the results file, the practice items are numbered first, so ' + noun + ' 1 here is item ' + (samplesN + 1) + ' there.', { italic: true, sz: d.smallHp, color: '333333' })], {
+        before: 70,
+        after: 40
+      }));
+    }
+    return out.join('\n');
+  }
+
+  function renderMathGridTableXml(subsetItems, cfg) {
+    var d = cfg.d;
+    var contentW = cfg.contentW;
+    var layout = cfg.layout;
+    var perItemLayout = cfg.perItemLayout;
+    var isProbeMath = cfg.isProbeMath;
+    var imgReg = cfg.imgReg;
+    var scaffoldedOn = cfg.scaffoldedOn;
+    var defaultWorkspace = cfg.defaultWorkspace || '';
+    var hasVisualAids = subsetItems.some(function (it) {
+      return !!(it.diagramUri && isRasterDataUri(it.diagramUri)) || !!((!isProbeMath || it.essentialVisual) && it.aidUri && isRasterDataUri(it.aidUri));
+    });
+    var hasWorkspaces = subsetItems.some(function (it) { return !!(it.workspaceType || defaultWorkspace); });
+    var maxExprLen = subsetItems.reduce(function (mx, it) { return Math.max(mx, it.expr.length); }, 0);
+    var explicitCols = Number(cfg.explicitCols) || 0;
+    var cols;
+    if (explicitCols >= 1 && explicitCols <= 4) {
+      cols = Math.floor(explicitCols);
+    } else if (hasVisualAids || hasWorkspaces) {
+      cols = maxExprLen > 48 ? 1 : 2;
+    } else if (d.name === 'large_print') {
+      cols = 1;
+    } else if (layout === 'vertical' || perItemLayout) {
+      cols = maxExprLen > 24 ? 2 : (d.name === 'primary' ? 3 : 4);
+    } else {
+      if (maxExprLen > 42) cols = 1;
+      else if (maxExprLen > 20) cols = 2;
+      else if (d.name === 'compact' && subsetItems.length >= 16) cols = 4;
+      else cols = 3;
+    }
+    if (subsetItems.length > 0 && subsetItems.length < cols) {
+      cols = subsetItems.length;
+    }
+
+    var widths = equalColWidths(contentW, cols);
+    var stackAllowed = layout === 'vertical' || perItemLayout;
+    var mathSz = stackAllowed ? Math.min(34, d.bodyHp + 6) : Math.min(30, d.bodyHp + 2);
+    var gridRows = [];
+
+    for (var start = 0; start < subsetItems.length; start += cols) {
+      var rowCells = [];
+      for (var c = 0; c < cols; c++) {
+        var idx = start + c;
+        if (idx >= subsetItems.length) {
+          rowCells.push(cellXml(pXml('', { before: 0, after: 0 }), widths[c], { padV: d.cellPadV, padH: d.cellPadH }));
+          continue;
+        }
+        var it = subsetItems[idx];
+        var tag = it.practice ? 'Practice:' : (it.numLabel + '.');
+        var isDivBracket = stackAllowed && !it.isPair && !it.hasEquals && !it.hasBlank
+          && it.op === 'div' && it.a !== null && it.b !== null;
+        var canStack = stackAllowed && !it.isPair && !it.hasEquals && !it.hasBlank
+          && it.op !== 'div' && it.opSym
+          && ((Array.isArray(it.operands) && it.operands.length >= 2) || (it.a !== null && it.b !== null));
+        var gridVisualSrc = (it.diagramUri && isRasterDataUri(it.diagramUri))
+          ? it.diagramUri
+          : ((!isProbeMath || it.essentialVisual) && it.aidUri && isRasterDataUri(it.aidUri) ? it.aidUri : '');
+        var aidDraw = gridVisualSrc
+          ? imgReg.addImage(
+              gridVisualSrc,
+              Math.max(1.4, Math.min(2.75, (widths[c] / 1440) - 0.25)),
+              1.15,
+              it.aidLabel || ('Visual model for ' + it.expr)
+            )
+          : '';
+        var wsType = it.workspaceType || defaultWorkspace;
+        var wsXml = wsType
+          ? buildWorkspaceBoxXml(wsType, Math.max(2200, widths[c] - 240), d, {
+              workspaceCols: it.workspaceCols,
+              workspaceRows: it.workspaceRows,
+              workspaceLabels: it.workspaceLabels,
+              decimal: it.decimal
+            })
+          : '';
+
+        if (isDivBracket) {
+          var divParas = buildDivisionBracketParagraphsXml(tag, it.bStr || String(it.b), it.aStr || String(it.a), widths[c], mathSz, d);
+          if (aidDraw) {
+            divParas.push(pXml([drawingRunXml(aidDraw)], { before: 20, after: 35, align: 'center' }));
+          }
+          if (wsXml) divParas.push(wsXml);
+          if (it.hint && !isProbeMath) {
+            divParas.push(pXml([rXml('Hint: ' + it.hint, { italic: true, sz: Math.max(16, d.smallHp - 2), color: '555555' })], { before: 10, after: 10 }));
+          }
+          rowCells.push(cellXml(divParas, widths[c], { padV: d.cellPadV + 20, padH: d.cellPadH + 20, shade: cfg.cellShade || '' }));
+        } else if (canStack) {
+          var stackIndentR = Math.round(widths[c] * 0.16);
+          var opList = (Array.isArray(it.operands) && it.operands.length >= 2)
+            ? it.operands
+            : [it.aStr || String(it.a), it.bStr || String(it.b)];
+          var maxDec = 0;
+          if (it.op === 'add' || it.op === 'sub') {
+            opList.forEach(function (opS) { maxDec = Math.max(maxDec, decimalScaleOf(opS)); });
+          }
+          var cellParas = [
+            pXml([rXml(tag, { bold: true, sz: d.smallHp, color: '444444' })], { before: 10, after: 30, align: 'left' })
+          ];
+          var stackRunOpt = { bold: true, sz: mathSz, color: '000000' };
+          for (var oi = 0; oi < opList.length; oi++) {
+            var isLast = oi === opList.length - 1;
+            var pref = isLast ? (it.opSym + '  ') : '';
+            var lineRuns = maxDec > 0
+              ? decimalAlignedRunsXml(opList[oi], maxDec, stackRunOpt, pref)
+              : [rXml(pref + String(opList[oi]), stackRunOpt)];
+            cellParas.push(pXml(lineRuns, {
+              before: 0,
+              after: isLast ? 40 : 10,
+              align: 'right',
+              indentRight: stackIndentR,
+              borders: isLast ? { bottom: 'w:val="single" w:sz="10" w:space="2" w:color="000000"' } : null
+            }));
+          }
+          cellParas.push(pXml('', { before: Math.round(d.writeLineHeight * 0.75), after: 30 }));
+          if (aidDraw) {
+            cellParas.push(pXml([drawingRunXml(aidDraw)], { before: 30, after: 40, align: 'center' }));
+          }
+          if (wsXml) cellParas.push(wsXml);
+          if (it.hint && !isProbeMath) {
+            cellParas.push(pXml([rXml('Hint: ' + it.hint, { italic: true, sz: Math.max(16, d.smallHp - 2), color: '555555' })], {
+              before: 10,
+              after: 10
+            }));
+          }
+          rowCells.push(cellXml(cellParas, widths[c], { padV: d.cellPadV + 20, padH: d.cellPadH + 20, shade: cfg.cellShade || '' }));
+        } else {
+          var lineRuns = [rXml(tag + '  ', { bold: true, sz: d.bodyHp, color: '000000' })];
+          var exprRunOpt = { bold: true, sz: mathSz, color: '000000' };
+          if (it.isPair) {
+            lineRuns.push(rXml(it.left, exprRunOpt));
+            lineRuns.push(rXml('    |    ', { sz: d.bodyHp, color: '666666' }));
+            lineRuns.push(rXml(it.right, exprRunOpt));
+          } else if (it.hasEquals || it.hasBlank) {
+            lineRuns = lineRuns.concat(formatMathRunsXml(it.expr, exprRunOpt));
+          } else {
+            lineRuns = lineRuns.concat(formatMathRunsXml(it.expr + ' = ', exprRunOpt));
+            lineRuns.push(rXml('______', { sz: mathSz, color: '000000' }));
+          }
+          var hParas = [
+            pXml(lineRuns, { before: 40, after: (it.hint || aidDraw || wsXml) ? 40 : 80, keepLines: true })
+          ];
+          if (aidDraw) {
+            hParas.push(pXml([drawingRunXml(aidDraw)], { before: 20, after: 50, align: 'left' }));
+            if (scaffoldedOn && !wsXml) {
+              hParas.push(buildWorkspaceBoxXml('box', Math.max(2200, widths[c] - 240), d, {}));
+            }
+          }
+          if (wsXml) hParas.push(wsXml);
+          if (it.hint && !isProbeMath) {
+            hParas.push(pXml([rXml('Hint: ' + it.hint, { italic: true, sz: Math.max(16, d.smallHp - 2), color: '555555' })], {
+              before: 0,
+              after: 40,
+              indentLeft: 240
+            }));
+          }
+          rowCells.push(cellXml(hParas, widths[c], { padV: d.cellPadV + 30, padH: d.cellPadH + 10, vAlign: (aidDraw || wsXml) ? 'top' : 'center', shade: cfg.cellShade || '' }));
+        }
+      }
+      gridRows.push(rowXml(rowCells, {
+        cantSplit: true,
+        height: (hasVisualAids || hasWorkspaces)
+          ? Math.max(1350, d.writeLineHeight * 2 + 640)
+          : (stackAllowed ? Math.max(1100, d.writeLineHeight * 2 + 520) : Math.max(520, d.writeLineHeight + 160)),
+        hRule: 'atLeast'
+      }));
+    }
+
+    var borderSpec = cfg.borderSpec
+      || (cfg.borderless
+        ? 'none'
+        : ((hasVisualAids || hasWorkspaces) ? 'w:val="single" w:sz="6" w:space="0" w:color="666666"' : 'w:val="single" w:sz="4" w:space="0" w:color="CCCCCC"'));
+    return tableXml(widths, gridRows, {
+      borders: borderSpec,
+      padV: d.cellPadV + 10,
+      padH: d.cellPadH + 10
+    });
   }
 
   function buildMathWorksheetDocx(model, opts) {
@@ -3921,9 +5549,16 @@
     var subtitle = subtitleParts.join('  \u00b7  ');
 
     var layoutRaw = String(o.layout || m.layout || 'horizontal').trim().toLowerCase();
-    var layout = layoutRaw === 'vertical' || layoutRaw === 'stacked' ? 'vertical' : 'horizontal';
+    var perItemLayout = o.perItemLayout === true || m.perItemLayout === true || layoutRaw === 'mixed' || layoutRaw === 'auto';
+    var layout = (layoutRaw === 'vertical' || layoutRaw === 'stacked') ? 'vertical' : (perItemLayout ? 'mixed' : 'horizontal');
     var answerKeyOn = o.answerKeyOn !== undefined ? !!o.answerKeyOn
       : (o.answerKey !== undefined ? !!o.answerKey : (m.answerKeyOn !== undefined ? !!m.answerKeyOn : true));
+    var separatePractice = o.separatePractice !== false && m.separatePractice !== false;
+    var teacherScoringPageOn = !!(o.teacherScoringPage || m.teacherScoringPage
+      || o.administrationScript || m.administrationScript
+      || o.dcpmExample || m.dcpmExample
+      || o.scoringSteps || m.scoringSteps
+      || o.paperVsScreenNote || m.paperVsScreenNote);
 
     var rawFacts = Array.isArray(m.facts) ? m.facts : (Array.isArray(m.items) ? m.items : []);
     var items = [];
@@ -3931,6 +5566,14 @@
     rawFacts.forEach(function (raw) {
       var norm = normalizeMathFact(raw);
       if (!norm) return;
+      var rawSteps = (raw && typeof raw === 'object' && Array.isArray(raw.steps) && raw.steps.length)
+        ? raw.steps
+        : ((raw && typeof raw === 'object' && raw.fact && Array.isArray(raw.fact.steps) && raw.fact.steps.length) ? raw.fact.steps : null);
+      if (rawSteps) {
+        norm.steps = rawSteps.map(function (st) {
+          return typeof st === 'string' ? st.trim() : (st && typeof st === 'object' ? String(st.text || st.step || st.label || '').trim() : '');
+        }).filter(Boolean);
+      }
       if (norm.practice) {
         norm.numLabel = 'Practice';
       } else {
@@ -3940,6 +5583,8 @@
       items.push(norm);
     });
 
+    var practiceItems = items.filter(function (it) { return it.practice; });
+    var scoredItems = items.filter(function (it) { return !it.practice; });
     var hasPairs = items.some(function (it) { return it.isPair; });
     var defaultDir = hasPairs
       ? 'Circle the bigger number in each pair.'
@@ -3950,6 +5595,7 @@
 
     var imgReg = createImageRegistry();
     var scaffoldedOn = !!(o.scaffolded || m.scaffolded);
+    var defaultWorkspace = String(o.workspaceType || m.workspaceType || '').trim();
     var body = [];
     body.push(buildWorksheetHeaderXml(title, subtitle, hf, d, contentW, false));
 
@@ -3982,10 +5628,11 @@
         pXml([rXml('Worked Example Reference (Practice)', { bold: true, sz: d.smallHp, color: '000000' })], { before: 10, after: 35, keepNext: true })
       ];
       mathExamples.forEach(function (ex) {
-        exParas.push(pXml([
-          rXml('\u2022  ' + ex.label + ':  ', { bold: true, sz: d.smallHp, color: '000000' }),
-          rXml(ex.text, { sz: d.smallHp, color: '222222' })
-        ], { before: 15, after: 25, indentLeft: 180, hanging: 180 }));
+        exParas.push(pXml(
+          [rXml('\u2022  ' + ex.label + ':  ', { bold: true, sz: d.smallHp, color: '000000' })]
+            .concat(formatMathRunsXml(ex.text, { sz: d.smallHp, color: '222222' })),
+          { before: 15, after: 25, indentLeft: 180, hanging: 180 }
+        ));
       });
       body.push(shadedBoxXml(exParas, contentW, d, { shade: 'F5F5F5', borderSz: 8, padV: 60, padH: 95, cantSplit: true }));
     }
@@ -3993,135 +5640,35 @@
       body.push(pXml('', { before: 40, after: 40 }));
     }
 
+    var gridCfgBase = {
+      d: d,
+      contentW: contentW,
+      layout: layout,
+      perItemLayout: perItemLayout,
+      isProbeMath: isProbeMath,
+      imgReg: imgReg,
+      scaffoldedOn: scaffoldedOn,
+      defaultWorkspace: defaultWorkspace,
+      explicitCols: o.columns || m.columns || 0,
+      borderless: !!(m.borderless || o.borderless)
+    };
+
     if (!items.length) {
       body.push(pXml([rXml('No math problems are available yet.', { italic: true, sz: d.bodyHp })], { before: 120, after: 120 }));
+    } else if (practiceItems.length > 0 && separatePractice) {
+      var pracHeading = String(o.practiceHeading || m.practiceHeading || 'Practice \u2014 These do not count.').trim();
+      body.push(sectionHeadXml(pracHeading, '', d, false));
+      body.push(renderMathGridTableXml(practiceItems, Object.assign({}, gridCfgBase, {
+        cellShade: 'F7F7F7',
+        borderSpec: 'w:val="single" w:sz="8" w:space="0" w:color="666666"'
+      })));
+      if (scoredItems.length) {
+        var scoredHeading = String(o.scoredHeading || m.scoredHeading || (isProbeMath ? 'Start when your teacher says.' : 'Problems')).trim();
+        body.push(sectionHeadXml(scoredHeading, '', d, false));
+        body.push(renderMathGridTableXml(scoredItems, gridCfgBase));
+      }
     } else {
-      var hasVisualAids = !isProbeMath && items.some(function (it) { return !!(it.aidUri && isRasterDataUri(it.aidUri)); });
-      var explicitCols = Number(o.columns || m.columns) || 0;
-      var maxExprLen = items.reduce(function (mx, it) { return Math.max(mx, it.expr.length); }, 0);
-      var cols;
-      if (explicitCols >= 1 && explicitCols <= 4) {
-        cols = Math.floor(explicitCols);
-      } else if (hasVisualAids) {
-        cols = 2;
-      } else if (layout === 'vertical') {
-        cols = maxExprLen > 24 ? 2 : (d.name === 'primary' ? 3 : 4);
-      } else {
-        if (maxExprLen > 42) cols = 1;
-        else if (maxExprLen > 20) cols = 2;
-        else if (d.name === 'compact' && items.length >= 16) cols = 4;
-        else cols = 3;
-      }
-
-      var widths = equalColWidths(contentW, cols);
-      var mathSz = layout === 'vertical' ? Math.min(34, d.bodyHp + 6) : Math.min(30, d.bodyHp + 2);
-      var gridRows = [];
-
-      for (var start = 0; start < items.length; start += cols) {
-        var rowCells = [];
-        for (var c = 0; c < cols; c++) {
-          var idx = start + c;
-          if (idx >= items.length) {
-            rowCells.push(cellXml(pXml('', { before: 0, after: 0 }), widths[c], { padV: d.cellPadV, padH: d.cellPadH }));
-            continue;
-          }
-          var it = items[idx];
-          var tag = it.practice ? 'Practice:' : (it.numLabel + '.');
-          var canStack = layout === 'vertical' && !it.isPair && !it.hasEquals && !it.hasBlank
-            && it.a !== null && it.b !== null && it.opSym;
-          var aidDraw = (!isProbeMath && it.aidUri)
-            ? imgReg.addImage(
-                it.aidUri,
-                Math.max(1.4, Math.min(2.75, (widths[c] / 1440) - 0.25)),
-                1.15,
-                it.aidLabel || ('Visual model for ' + it.expr)
-              )
-            : '';
-
-          if (canStack) {
-            var stackIndentR = Math.round(widths[c] * 0.16);
-            var cellParas = [
-              pXml([rXml(tag, { bold: true, sz: d.smallHp, color: '444444' })], { before: 10, after: 30, align: 'left' }),
-              pXml([rXml(String(it.a), { bold: true, sz: mathSz, color: '000000' })], {
-                before: 0,
-                after: 10,
-                align: 'right',
-                indentRight: stackIndentR
-              }),
-              pXml([rXml(it.opSym + '  ' + String(it.b), { bold: true, sz: mathSz, color: '000000' })], {
-                before: 0,
-                after: 40,
-                align: 'right',
-                indentRight: stackIndentR,
-                borders: { bottom: 'w:val="single" w:sz="10" w:space="2" w:color="000000"' }
-              }),
-              pXml('', { before: Math.round(d.writeLineHeight * 0.75), after: 30 })
-            ];
-            if (aidDraw) {
-              cellParas.push(pXml([drawingRunXml(aidDraw)], { before: 30, after: 40, align: 'center' }));
-            }
-            if (it.hint && !isProbeMath) {
-              cellParas.push(pXml([rXml('Hint: ' + it.hint, { italic: true, sz: Math.max(16, d.smallHp - 2), color: '555555' })], {
-                before: 10,
-                after: 10
-              }));
-            }
-            rowCells.push(cellXml(cellParas, widths[c], { padV: d.cellPadV + 20, padH: d.cellPadH + 20 }));
-          } else {
-            var lineRuns = [rXml(tag + '  ', { bold: true, sz: d.bodyHp, color: '000000' })];
-            if (it.isPair) {
-              lineRuns.push(rXml(it.left, { bold: true, sz: mathSz, color: '000000' }));
-              lineRuns.push(rXml('    |    ', { sz: d.bodyHp, color: '666666' }));
-              lineRuns.push(rXml(it.right, { bold: true, sz: mathSz, color: '000000' }));
-            } else if (it.hasEquals || it.hasBlank) {
-              lineRuns.push(rXml(it.expr, { bold: true, sz: mathSz, color: '000000' }));
-            } else {
-              lineRuns.push(rXml(it.expr + ' = ', { bold: true, sz: mathSz, color: '000000' }));
-              lineRuns.push(rXml('______', { sz: mathSz, color: '000000' }));
-            }
-            var hParas = [
-              pXml(lineRuns, { before: 40, after: (it.hint || aidDraw) ? 40 : 80, keepLines: true })
-            ];
-            if (aidDraw) {
-              hParas.push(pXml([drawingRunXml(aidDraw)], { before: 20, after: 50, align: 'left' }));
-              if (scaffoldedOn) {
-                hParas.push(pXml([rXml('Workspace', { italic: true, sz: Math.max(14, d.smallHp - 3), color: '777777' })], {
-                  before: 10,
-                  after: Math.round(d.writeLineHeight * 0.8),
-                  borders: {
-                    top: 'w:val="dashed" w:sz="4" w:space="2" w:color="999999"',
-                    bottom: 'w:val="dashed" w:sz="4" w:space="2" w:color="999999"',
-                    left: 'w:val="dashed" w:sz="4" w:space="4" w:color="999999"',
-                    right: 'w:val="dashed" w:sz="4" w:space="4" w:color="999999"'
-                  }
-                }));
-              }
-            }
-            if (it.hint && !isProbeMath) {
-              hParas.push(pXml([rXml('Hint: ' + it.hint, { italic: true, sz: Math.max(16, d.smallHp - 2), color: '555555' })], {
-                before: 0,
-                after: 40,
-                indentLeft: 240
-              }));
-            }
-            rowCells.push(cellXml(hParas, widths[c], { padV: d.cellPadV + 30, padH: d.cellPadH + 10, vAlign: aidDraw ? 'top' : 'center' }));
-          }
-        }
-        gridRows.push(rowXml(rowCells, {
-          cantSplit: true,
-          height: hasVisualAids ? Math.max(1350, d.writeLineHeight * 2 + 640) : (layout === 'vertical' ? Math.max(1100, d.writeLineHeight * 2 + 520) : Math.max(520, d.writeLineHeight + 160)),
-          hRule: 'atLeast'
-        }));
-      }
-
-      var borderSpec = m.borderless || o.borderless
-        ? 'none'
-        : (hasVisualAids ? 'w:val="single" w:sz="6" w:space="0" w:color="666666"' : 'w:val="single" w:sz="4" w:space="0" w:color="CCCCCC"');
-      body.push(tableXml(widths, gridRows, {
-        borders: borderSpec,
-        padV: d.cellPadV + 10,
-        padH: d.cellPadH + 10
-      }));
+      body.push(renderMathGridTableXml(items, gridCfgBase));
     }
 
     if (!isProbeMath && resolveSelfReflection(m, o)) {
@@ -4129,15 +5676,34 @@
     }
     body.push(creditsFooterXml(resolveCredits(m, o), d));
 
-    // Teacher Answer Key table on new page
+    // Optional Teacher Administration & DCPM Scoring Page (full parity with drawPaper)
+    if (teacherScoringPageOn) {
+      body.push(buildTeacherMathScoringPageXml(title, practiceItems, scoredItems, {
+        d: d,
+        contentW: contentW,
+        timeSec: timeSec,
+        allowSkip: o.allowSkip !== undefined ? o.allowSkip : m.allowSkip,
+        hasPairs: hasPairs,
+        isDcpm: o.dcpm === true || m.dcpm === true || o.scoreUnit === 'digits_correct_per_minute' || m.scoreUnit === 'digits_correct_per_minute',
+        scoreUnit: o.scoreUnit || m.scoreUnit || '',
+        administrationScript: o.administrationScript || m.administrationScript,
+        scoringSteps: o.scoringSteps || m.scoringSteps,
+        dcpmExample: o.dcpmExample || m.dcpmExample,
+        paperVsScreenNote: o.paperVsScreenNote || m.paperVsScreenNote
+      }));
+    }
+
+    // Teacher Answer Key table on new page (or below Teacher Scoring Page)
     if (answerKeyOn && items.length) {
-      body.push(pageBreakXml());
-      body.push(shadedBoxXml(
-        pXml([rXml(KEY_NOTICE, { bold: true, sz: d.bodyHp, color: '000000' })], { before: 20, after: 20 }),
-        contentW,
-        d,
-        { shade: 'F0F0F0', borderSz: 12, padV: 70, padH: 120 }
-      ));
+      if (!teacherScoringPageOn) {
+        body.push(pageBreakXml());
+        body.push(shadedBoxXml(
+          pXml([rXml(KEY_NOTICE, { bold: true, sz: d.bodyHp, color: '000000' })], { before: 20, after: 20 }),
+          contentW,
+          d,
+          { shade: 'F0F0F0', borderSz: 12, padV: 70, padH: 120 }
+        ));
+      }
       body.push(pXml([rXml(title + ' \u2014 Teacher Answer Key', { bold: true, sz: d.titleHp - 4, color: '000000' })], {
         style: 'Heading1',
         before: 160,
@@ -4146,7 +5712,8 @@
       }));
 
       var keyBorder = 'w:val="single" w:sz="6" w:space="0" w:color="000000"';
-      if (items.length > 15) {
+      var hasWorkedSteps = o.workedSolutions !== false && o.includeWorkedSteps !== false && m.includeWorkedSteps !== false && items.some(function (it) { return Array.isArray(it.steps) && it.steps.length > 0; });
+      if (items.length > 15 && !hasWorkedSteps) {
         var half = Math.ceil(items.length / 2);
         var halfW = Math.floor(contentW / 2);
         var cNum = 760;
@@ -4169,11 +5736,11 @@
           var rightIt = items[r + half];
           akRows.push(rowXml([
             cellXml(pXml([rXml(leftIt.practice ? 'P' : ('#' + leftIt.numLabel), { bold: true, sz: d.smallHp })], { before: 15, after: 15, align: 'center' }), akWidths[0], { padV: 45, padH: 50 }),
-            cellXml(pXml([rXml(leftIt.expr, { sz: d.smallHp })], { before: 15, after: 15 }), akWidths[1], { padV: 45, padH: 70 }),
-            cellXml(pXml([rXml(leftIt.answer !== '' ? leftIt.answer : '\u2014', { bold: true, sz: d.smallHp })], { before: 15, after: 15, align: 'center' }), akWidths[2], { padV: 45, padH: 60 }),
+            cellXml(pXml(formatMathRunsXml(leftIt.expr, { sz: d.smallHp }), { before: 15, after: 15 }), akWidths[1], { padV: 45, padH: 70 }),
+            cellXml(pXml(leftIt.answer !== '' ? formatMathRunsXml(leftIt.answer, { bold: true, sz: d.smallHp }) : [rXml('\u2014', { bold: true, sz: d.smallHp })], { before: 15, after: 15, align: 'center' }), akWidths[2], { padV: 45, padH: 60 }),
             cellXml(pXml(rightIt ? [rXml(rightIt.practice ? 'P' : ('#' + rightIt.numLabel), { bold: true, sz: d.smallHp })] : '', { before: 15, after: 15, align: 'center' }), akWidths[3], { padV: 45, padH: 50 }),
-            cellXml(pXml(rightIt ? [rXml(rightIt.expr, { sz: d.smallHp })] : '', { before: 15, after: 15 }), akWidths[4], { padV: 45, padH: 70 }),
-            cellXml(pXml(rightIt ? [rXml(rightIt.answer !== '' ? rightIt.answer : '\u2014', { bold: true, sz: d.smallHp })] : '', { before: 15, after: 15, align: 'center' }), akWidths[5], { padV: 45, padH: 60 })
+            cellXml(pXml(rightIt ? formatMathRunsXml(rightIt.expr, { sz: d.smallHp }) : '', { before: 15, after: 15 }), akWidths[4], { padV: 45, padH: 70 }),
+            cellXml(pXml(rightIt ? (rightIt.answer !== '' ? formatMathRunsXml(rightIt.answer, { bold: true, sz: d.smallHp }) : [rXml('\u2014', { bold: true, sz: d.smallHp })]) : '', { before: 15, after: 15, align: 'center' }), akWidths[5], { padV: 45, padH: 60 })
           ], { cantSplit: true }));
         }
         body.push(tableXml(akWidths, akRows, { borders: keyBorder, padV: 45, padH: 70 }));
@@ -4192,10 +5759,22 @@
           }), { cantSplit: true, header: true })
         ];
         items.forEach(function (it) {
+          var ansCellParas = [
+            pXml(it.answer !== '' ? formatMathRunsXml(it.answer, { bold: true, sz: d.bodyHp }) : [rXml('\u2014', { bold: true, sz: d.bodyHp })], { before: 20, after: (hasWorkedSteps && it.steps && it.steps.length) ? 15 : 20, align: 'center' })
+          ];
+          if (hasWorkedSteps && Array.isArray(it.steps) && it.steps.length) {
+            it.steps.slice(0, 6).forEach(function (st, si) {
+              ansCellParas.push(pXml(
+                [rXml('Step ' + (si + 1) + ': ', { bold: true, sz: Math.max(16, d.smallHp - 1), color: '333333' })]
+                  .concat(formatMathRunsXml(String(st), { sz: Math.max(16, d.smallHp - 1), color: '222222' })),
+                { before: 8, after: 10 }
+              ));
+            });
+          }
           sRows.push(rowXml([
             cellXml(pXml([rXml(it.practice ? 'Practice' : ('#' + it.numLabel), { bold: true, sz: d.bodyHp })], { before: 20, after: 20, align: 'center' }), sWidths[0], { padV: 55, padH: 60 }),
-            cellXml(pXml([rXml(it.expr, { sz: d.bodyHp })], { before: 20, after: 20 }), sWidths[1], { padV: 55, padH: d.cellPadH }),
-            cellXml(pXml([rXml(it.answer !== '' ? it.answer : '\u2014', { bold: true, sz: d.bodyHp })], { before: 20, after: 20, align: 'center' }), sWidths[2], { padV: 55, padH: 60 })
+            cellXml(pXml(formatMathRunsXml(it.expr, { sz: d.bodyHp }), { before: 20, after: 20 }), sWidths[1], { padV: 55, padH: d.cellPadH }),
+            cellXml(ansCellParas, sWidths[2], { padV: 55, padH: 60 })
           ], { cantSplit: true }));
         });
         body.push(tableXml(sWidths, sRows, { borders: keyBorder, padV: 55, padH: d.cellPadH }));
@@ -4204,6 +5783,351 @@
 
     var filename = ensureDocxFilename(o.filename, slug(title, 'math') + '-math-worksheet');
     return packageDocx(body.join('\n'), d, filename, o, imgReg, { pageSize: pageSize, fontFamily: fontFamily });
+  }
+
+  function buildMathWorksheetDocxAsync(model, opts) {
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var win = o.win || (typeof window === 'object' && window !== null ? window : root);
+    var doc = o.doc || (win && win.document) || (typeof document === 'object' && document !== null ? document : null);
+    return prepareImagesAsync(model, win, doc, { rasterizer: o.rasterizer }).then(function (prepared) {
+      return buildMathWorksheetDocx(prepared, o);
+    });
+  }
+
+  // ---------------------------------------------------------------------------
+  // 5b. Visual Math Lesson & Intervention Studio Worksheet (.docx)
+  // ---------------------------------------------------------------------------
+  function formatStepLine(st) {
+    if (typeof st === 'string') return st.replace(/\s+/g, ' ').trim();
+    if (!st || typeof st !== 'object') return '';
+    var expr = String(st.expression || st.latex || st.math || '').replace(/\s+/g, ' ').trim();
+    var expl = String(st.explanation || st.text || st.description || '').replace(/\s+/g, ' ').trim();
+    if (expr && expl) return expr + '  \u2014  ' + expl;
+    return expr || expl;
+  }
+
+  function buildVisualMathDocx(lesson, opts) {
+    var m = lesson && typeof lesson === 'object' ? lesson : {};
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var d = resolveDensity(o.density || m.density);
+    var pageSize = resolvePageSize(m, o);
+    var fontFamily = resolveFontFamily(m, o);
+    var contentW = pageSize.width - (d.margin * 2);
+    var title = String(o.title || m.title || 'Visual Math Worksheet').trim() || 'Visual Math Worksheet';
+    var subtitle = String(o.subtitle != null ? o.subtitle : (m.subtitle || (m.skillTitle || ''))).trim();
+    var hf = (o.headerFields || m.headerFields) && typeof (o.headerFields || m.headerFields) === 'object'
+      ? (o.headerFields || m.headerFields)
+      : {};
+    var isCheck = isCheckModeDocx(m, o);
+    var answerKeyOn = o.answerKeyOn !== undefined ? !!o.answerKeyOn
+      : (o.answerKey !== undefined ? !!o.answerKey : (m.answerKeyOn !== undefined ? !!m.answerKeyOn : true));
+    var directions = String(o.directions != null ? o.directions : (m.directions != null ? m.directions : 'Show your thinking using the model or workspace, then write your final answer.')).trim();
+    var defaultWs = String(o.workspaceType || m.workspaceType || '').trim();
+
+    var imgReg = createImageRegistry();
+    var body = [];
+    body.push(buildWorksheetHeaderXml(title, subtitle, hf, d, contentW, false));
+
+    if (directions) {
+      body.push(pXml([rXml(directions, { italic: true, sz: d.dirHp, color: '222222' })], {
+        style: 'Directions',
+        before: 110,
+        after: 80,
+        keepNext: true
+      }));
+    }
+
+    var biLang = resolveBilingualLang(m, o);
+    if (biLang) {
+      body.push(buildBilingualDirectionsBoxXml(biLang, 'math', d, contentW));
+    }
+
+    if (!isCheck) {
+      var glossXml = buildBilingualGlossaryBoxXml(m, o, d, contentW);
+      if (glossXml) body.push(glossXml);
+
+      var bigIdea = String(o.bigIdea || m.bigIdea || '').replace(/\s+/g, ' ').trim();
+      var strategyCue = String(o.strategyCue || m.strategyCue || '').replace(/\s+/g, ' ').trim();
+      if (bigIdea || strategyCue) {
+        var cueParas = [
+          pXml([rXml('Math Strategy & Big Idea', { bold: true, sz: d.headingHp - 2, color: '000000' })], { before: 10, after: 35, keepNext: true })
+        ];
+        if (bigIdea) {
+          cueParas.push(pXml(formatMathRunsXml(bigIdea, { bold: true, sz: d.bodyHp, color: '000000' }), { before: 10, after: 30 }));
+        }
+        if (strategyCue) {
+          cueParas.push(pXml(formatMathRunsXml(strategyCue, { sz: d.smallHp, color: '222222' }), { before: 10, after: 20 }));
+        }
+        body.push(pXml('', { before: 35, after: 10 }));
+        body.push(shadedBoxXml(cueParas, contentW, d, { shade: 'F5F5F5', borderSz: 8, padV: 65, padH: 100, cantSplit: true }));
+      }
+
+      var rawEx = Array.isArray(o.workedExamples || m.workedExamples) ? (o.workedExamples || m.workedExamples) : [];
+      var examples = rawEx.slice(0, 3).map(function (ex, ei) {
+        if (typeof ex === 'string' && ex.trim()) return { label: 'Worked Example ' + (ei + 1), prompt: ex.trim(), steps: [] };
+        if (!ex || typeof ex !== 'object') return null;
+        var prompt = String(ex.prompt || ex.problem || ex.text || ex.workedExample || '').replace(/\s+/g, ' ').trim();
+        var expr = String(ex.expression || ex.latex || '').replace(/\s+/g, ' ').trim();
+        var steps = Array.isArray(ex.steps) ? ex.steps.map(formatStepLine).filter(Boolean) : [];
+        var ans = ex.answer != null ? String(ex.answer).trim() : '';
+        var note = String(ex.note || '').replace(/\s+/g, ' ').trim();
+        var img = typeof ex.imageUri === 'string' ? ex.imageUri.trim() : (typeof ex.aidUri === 'string' ? ex.aidUri.trim() : '');
+        if (!prompt && !expr && !steps.length && !ans) return null;
+        return {
+          label: String(ex.label || ('Worked Example ' + (ei + 1))).trim(),
+          prompt: prompt,
+          expression: expr,
+          steps: steps,
+          answer: ans,
+          note: note,
+          imageUri: img,
+          imageAlt: String(ex.imageAlt || ex.aidLabel || 'Worked example visual model').trim()
+        };
+      }).filter(Boolean);
+
+      examples.forEach(function (ex) {
+        var exParas = [
+          pXml([rXml(ex.label, { bold: true, sz: d.bodyHp, color: '000000' })], { before: 10, after: 30, keepNext: true })
+        ];
+        if (ex.prompt) {
+          exParas.push(pXml(formatMathRunsXml(ex.prompt, { bold: true, sz: d.bodyHp, color: '111111' }), { before: 10, after: 25 }));
+        }
+        if (ex.expression && ex.expression !== ex.prompt) {
+          exParas.push(pXml(formatMathRunsXml(ex.expression, { bold: true, sz: d.bodyHp + 2, color: '000000' }), { before: 10, after: 30 }));
+        }
+        if (ex.imageUri && isRasterDataUri(ex.imageUri)) {
+          var exDraw = imgReg.addImage(ex.imageUri, Math.min(4.2, (contentW / 1440) - 0.6), 1.6, ex.imageAlt);
+          if (exDraw) exParas.push(pXml([drawingRunXml(exDraw)], { before: 20, after: 35, align: 'center' }));
+        }
+        ex.steps.forEach(function (stLine, si) {
+          exParas.push(pXml(
+            [rXml('Step ' + (si + 1) + ':  ', { bold: true, sz: d.smallHp, color: '000000' })]
+              .concat(formatMathRunsXml(stLine, { sz: d.smallHp, color: '222222' })),
+            { before: 15, after: 20, indentLeft: 220, hanging: 220 }
+          ));
+        });
+        if (ex.answer) {
+          exParas.push(pXml(
+            [rXml('Answer:  ', { bold: true, sz: d.smallHp, color: '000000' })]
+              .concat(formatMathRunsXml(ex.answer, { bold: true, sz: d.smallHp, color: '000000' })),
+            { before: 25, after: 15 }
+          ));
+        }
+        if (ex.note) {
+          exParas.push(pXml([rXml(ex.note, { italic: true, sz: d.smallHp, color: '333333' })], { before: 10, after: 15 }));
+        }
+        body.push(pXml('', { before: 35, after: 10 }));
+        body.push(shadedBoxXml(exParas, contentW, d, { shade: 'F8F8F8', borderSz: 8, padV: 65, padH: 100, cantSplit: true }));
+      });
+    }
+
+    // Normalize sections or flat items/problems/facts
+    var rawSections = Array.isArray(m.sections) && m.sections.length
+      ? m.sections
+      : [{
+          heading: String(o.problemsHeading || m.problemsHeading || 'Practice Problems').trim(),
+          directions: '',
+          workspaceType: defaultWs,
+          items: Array.isArray(m.items) ? m.items : (Array.isArray(m.problems) ? m.problems : (Array.isArray(m.facts) ? m.facts : []))
+        }];
+
+    var allKeyRows = [];
+    var globalNum = 0;
+
+    rawSections.forEach(function (sec, sIdx) {
+      if (!sec || typeof sec !== 'object') return;
+      var rawList = Array.isArray(sec.items) ? sec.items : (Array.isArray(sec.problems) ? sec.problems : []);
+      var secItems = [];
+      rawList.forEach(function (rawIt) {
+        var norm = normalizeMathFact(rawIt);
+        if (!norm) return;
+        if (norm.practice) {
+          norm.numLabel = 'Practice';
+        } else {
+          globalNum += 1;
+          norm.numLabel = String(globalNum);
+        }
+        secItems.push(norm);
+        allKeyRows.push(norm);
+      });
+      if (!secItems.length) return;
+
+      var secHead = String(sec.heading || sec.title || ('Part ' + (sIdx + 1))).trim();
+      var secDir = String(sec.directions || '').trim();
+      body.push(sectionHeadXml(secHead, secDir, d, false));
+
+      var secWs = String(sec.workspaceType || defaultWs || '').trim();
+      var isRichList = secItems.some(function (it) {
+        return it.expr.length > 36 || it.expression || (it.choices && it.choices.length) || it.writeLines > 0 || !!(it.workspaceType || secWs) || !!(it.diagramUri || it.aidUri);
+      });
+
+      if (!isRichList) {
+        body.push(renderMathGridTableXml(secItems, {
+          d: d,
+          contentW: contentW,
+          layout: 'mixed',
+          perItemLayout: true,
+          isProbeMath: isCheck,
+          imgReg: imgReg,
+          scaffoldedOn: false,
+          defaultWorkspace: secWs,
+          explicitCols: o.columns || sec.columns || m.columns || 0,
+          borderless: false
+        }));
+      } else {
+        var cardCols = Number(o.columns || sec.columns || 0);
+        if (!(cardCols >= 1 && cardCols <= 2)) {
+          var veryLong = d.name === 'large_print' || secItems.some(function (it) { return it.expr.length > 90 || it.writeLines >= 3; });
+          cardCols = veryLong ? 1 : 2;
+        }
+        if (secItems.length === 1) cardCols = 1;
+        var cardWidths = equalColWidths(contentW, cardCols);
+        var cardRows = [];
+        for (var rStart = 0; rStart < secItems.length; rStart += cardCols) {
+          var rowC = [];
+          for (var ci = 0; ci < cardCols; ci++) {
+            var it = secItems[rStart + ci];
+            if (!it) {
+              rowC.push(cellXml(pXml('', { before: 0, after: 0 }), cardWidths[ci], { padV: d.cellPadV, padH: d.cellPadH }));
+              continue;
+            }
+            var cParas = [];
+            var numTag = it.practice ? 'Practice:  ' : (it.numLabel + '.  ');
+            cParas.push(pXml(
+              [rXml(numTag, { bold: true, sz: d.bodyHp, color: '000000' })]
+                .concat(formatMathRunsXml(it.expr, { bold: true, sz: d.bodyHp, color: '000000' })),
+              { before: 20, after: 35, keepNext: true }
+            ));
+            if (it.expression) {
+              cParas.push(pXml(formatMathRunsXml(it.expression, { bold: true, sz: d.bodyHp + 2, color: '000000' }), {
+                before: 10, after: 35, indentLeft: 200
+              }));
+            }
+            var visualSrc = (it.diagramUri && isRasterDataUri(it.diagramUri))
+              ? it.diagramUri
+              : ((!isCheck || it.essentialVisual) && it.aidUri && isRasterDataUri(it.aidUri) ? it.aidUri : '');
+            if (visualSrc) {
+              var drawW = Math.max(1.6, Math.min(3.4, (cardWidths[ci] / 1440) - 0.35));
+              var dr = imgReg.addImage(visualSrc, drawW, 1.5, it.aidLabel || ('Visual model for problem ' + it.numLabel));
+              if (dr) cParas.push(pXml([drawingRunXml(dr)], { before: 20, after: 35, align: 'center' }));
+            } else if (it.diagramUri || it.aidUri || it.svg || it.visualSvg || it.diagramSvg || it.aidSvg) {
+              var fbAlt = String(it.aidLabel || it.imageAlt || it.visualAlt || ('Visual model for problem ' + it.numLabel)).trim();
+              cParas.push(pXml([rXml('[Diagram: ' + fbAlt + ']', { italic: true, sz: d.smallHp, color: '444444' })], { before: 15, after: 25 }));
+            }
+            if (Array.isArray(it.choices) && it.choices.length) {
+              it.choices.forEach(function (ch, chi) {
+                cParas.push(pXml(
+                  [rXml('\u2610  ' + letterLabel(chi) + '.  ', { bold: true, sz: d.smallHp, color: '000000' })]
+                    .concat(formatMathRunsXml(ch, { sz: d.smallHp, color: '111111' })),
+                  { before: 15, after: 20, indentLeft: 220 }
+                ));
+              });
+            }
+            var itemWs = it.workspaceType || secWs;
+            if (itemWs) {
+              cParas.push(buildWorkspaceBoxXml(itemWs, Math.max(2400, cardWidths[ci] - 220), d, {
+                workspaceCols: it.workspaceCols,
+                workspaceRows: it.workspaceRows,
+                workspaceLabels: it.workspaceLabels || sec.workspaceLabels,
+                decimal: it.decimal
+              }));
+            } else if (!(it.choices && it.choices.length)) {
+              var wl = it.writeLines || 2;
+              for (var li = 0; li < wl; li++) {
+                cParas.push(writingLineXml(d, { height: Math.round(d.writeLineHeight * 0.72), after: 25 }));
+              }
+            }
+            if (!isCheck && it.hint) {
+              cParas.push(pXml([rXml('Hint: ' + it.hint, { italic: true, sz: Math.max(16, d.smallHp - 2), color: '555555' })], { before: 15, after: 15 }));
+            }
+            cParas.push(pXml([rXml('Answer: ______________________', { bold: true, sz: d.smallHp, color: '222222' })], { before: 25, after: 15 }));
+            rowC.push(cellXml(cParas, cardWidths[ci], { padV: d.cellPadV + 20, padH: d.cellPadH + 20, vAlign: 'top' }));
+          }
+          cardRows.push(rowXml(rowC, { cantSplit: true, height: 1450, hRule: 'atLeast' }));
+        }
+        body.push(tableXml(cardWidths, cardRows, {
+          borders: 'w:val="single" w:sz="6" w:space="0" w:color="666666"',
+          padV: d.cellPadV + 10,
+          padH: d.cellPadH + 10
+        }));
+      }
+    });
+
+    if (!allKeyRows.length) {
+      body.push(pXml([rXml('No visual math problems were included yet.', { italic: true, sz: d.bodyHp })], { before: 100, after: 100 }));
+    }
+
+    if (!isCheck && resolveSelfReflection(m, o)) {
+      body.push(buildSelfReflectionFooterXml(d, contentW));
+    }
+    body.push(creditsFooterXml(resolveCredits(m, o), d));
+
+    if (answerKeyOn && allKeyRows.length) {
+      body.push(pageBreakXml());
+      body.push(shadedBoxXml(
+        pXml([rXml(KEY_NOTICE, { bold: true, sz: d.bodyHp, color: '000000' })], { before: 20, after: 20 }),
+        contentW,
+        d,
+        { shade: 'F0F0F0', borderSz: 12, padV: 70, padH: 120 }
+      ));
+      body.push(pXml([rXml(title + ' \u2014 Teacher Answer Key', { bold: true, sz: d.titleHp - 4, color: '000000' })], {
+        style: 'Heading1',
+        before: 160,
+        after: 100,
+        keepNext: true
+      }));
+      var hasSteps = allKeyRows.some(function (it) { return Array.isArray(it.steps) && it.steps.length > 0; });
+      var keyBorder = 'w:val="single" w:sz="6" w:space="0" w:color="000000"';
+      var kNumW = 860;
+      var kAnsW = 1800;
+      var kProbW = hasSteps ? Math.round((contentW - kNumW - kAnsW) * 0.52) : (contentW - kNumW - kAnsW);
+      var kStepW = hasSteps ? (contentW - kNumW - kAnsW - kProbW) : 0;
+      var kWidths = hasSteps ? [kNumW, kProbW, kAnsW, kStepW] : [kNumW, kProbW, kAnsW];
+      var kHeaders = hasSteps ? ['#', 'Problem', 'Answer', 'Solution Steps'] : ['#', 'Problem', 'Answer'];
+      var kRows = [
+        rowXml(kHeaders.map(function (txt, ci) {
+          return cellXml(
+            pXml([rXml(txt, { bold: true, sz: d.smallHp })], { before: 20, after: 20, align: (ci === 0 || ci === 2) ? 'center' : 'left' }),
+            kWidths[ci],
+            { shade: 'EFEFEF', vAlign: 'center', padV: 50, padH: 65 }
+          );
+        }), { cantSplit: true, header: true })
+      ];
+      allKeyRows.forEach(function (it) {
+        var cells = [
+          cellXml(pXml([rXml(it.practice ? 'Practice' : ('#' + it.numLabel), { bold: true, sz: d.smallHp })], { before: 15, after: 15, align: 'center' }), kWidths[0], { padV: 45, padH: 50 }),
+          cellXml(pXml(formatMathRunsXml(it.expression ? (it.expr + ' (' + it.expression + ')') : it.expr, { sz: d.smallHp }), { before: 15, after: 15 }), kWidths[1], { padV: 45, padH: 65 }),
+          cellXml(pXml(it.answer !== '' ? formatMathRunsXml(it.answer, { bold: true, sz: d.smallHp }) : [rXml('\u2014', { bold: true, sz: d.smallHp })], { before: 15, after: 15, align: 'center' }), kWidths[2], { padV: 45, padH: 55 })
+        ];
+        if (hasSteps) {
+          var stepLines = (Array.isArray(it.steps) ? it.steps : []).map(formatStepLine).filter(Boolean);
+          var stParas = stepLines.length
+            ? stepLines.map(function (sl, si) {
+              return pXml(
+                [rXml((si + 1) + '. ', { bold: true, sz: Math.max(15, d.smallHp - 2) })]
+                  .concat(formatMathRunsXml(sl, { sz: Math.max(15, d.smallHp - 2) })),
+                { before: 10, after: 15 }
+              );
+            })
+            : [pXml([rXml('\u2014', { sz: d.smallHp })], { before: 15, after: 15, align: 'center' })];
+          cells.push(cellXml(stParas, kWidths[3], { padV: 45, padH: 60 }));
+        }
+        kRows.push(rowXml(cells, { cantSplit: true }));
+      });
+      body.push(tableXml(kWidths, kRows, { borders: keyBorder, padV: 45, padH: 65 }));
+    }
+
+    var filename = ensureDocxFilename(o.filename, slug(title, 'visual-math') + '-visual-math-worksheet');
+    return packageDocx(body.join('\n'), d, filename, o, imgReg, { pageSize: pageSize, fontFamily: fontFamily });
+  }
+
+  function buildVisualMathDocxAsync(lesson, opts) {
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var win = o.win || (typeof window === 'object' && window !== null ? window : root);
+    var doc = o.doc || (win && win.document) || (typeof document === 'object' && document !== null ? document : null);
+    return prepareImagesAsync(lesson, win, doc, { rasterizer: o.rasterizer }).then(function (prepared) {
+      return buildVisualMathDocx(prepared, o);
+    });
   }
 
   // ---------------------------------------------------------------------------
@@ -4827,6 +6751,55 @@
       }
       body.push(shadedBoxXml(prParas, contentW, d, { shade: 'FFFFFF', borderSz: 10, padV: d.cellPadV + 20, padH: d.cellPadH + 30 }));
       body.push(pXml('', { before: 40, after: 20 }));
+    }
+
+    var mentorRows = !isCheck && Array.isArray(spec.mentorText) ? spec.mentorText.filter(function (mt) { return mt && mt.text; }) : [];
+    if (mentorRows.length) {
+      var mParas = [
+        pXml([rXml('Mentor Model (Study how each part works)', { bold: true, sz: d.bodyHp, color: '000000' })], { before: 15, after: 40, keepNext: true })
+      ];
+      mentorRows.forEach(function (mt) {
+        mParas.push(pXml([
+          rXml('[' + String(mt.role || 'Model').toUpperCase() + ']  ', { bold: true, sz: d.smallHp, color: '1D4ED8' }),
+          rXml(String(mt.text || '').trim(), { sz: d.bodyHp })
+        ], { before: 15, after: 30 }));
+      });
+      body.push(shadedBoxXml(mParas, contentW, d, { shade: 'EFF6FF', borderSz: 8, padV: d.cellPadV + 15, padH: d.cellPadH + 25 }));
+      body.push(pXml('', { before: 35, after: 20 }));
+    }
+
+    var planFields = !isCheck && Array.isArray(spec.plannerFields) ? spec.plannerFields.filter(function (pf) { return pf && (typeof pf === 'string' || pf.label); }) : [];
+    if (planFields.length) {
+      body.push(pXml([rXml('Graphic Planner (Plan your ideas before drafting)', { bold: true, sz: d.bodyHp, color: '000000' })], { before: 40, after: 40, keepNext: true }));
+      var pCol1 = Math.round(contentW * 0.30);
+      var pCol2 = contentW - pCol1;
+      var pRows = planFields.map(function (pf) {
+        var pLbl = typeof pf === 'string' ? pf : String(pf.label || '');
+        var pHint = (typeof pf === 'object' && pf.placeholder) ? String(pf.placeholder) : '';
+        return rowXml([
+          cellXml([
+            pXml([rXml(pLbl, { bold: true, sz: d.bodyHp })], { before: 20, after: 20 }),
+            pHint ? pXml([rXml(pHint, { italic: true, sz: d.smallHp, color: '444444' })], { before: 0, after: 20 }) : null
+          ].filter(Boolean), pCol1, { shade: 'F8FAFC', padV: d.cellPadV + 20, padH: d.cellPadH + 20 }),
+          cellXml(pXml('', { before: 20, after: 20 }), pCol2, { padV: d.cellPadV + 20, padH: d.cellPadH + 20 })
+        ], { cantSplit: true, height: 820, hRule: 'atLeast' });
+      });
+      body.push(tableXml([pCol1, pCol2], pRows, { borders: 'w:val="single" w:sz="8" w:space="0" w:color="334155"' }));
+      body.push(pXml('', { before: 40, after: 20 }));
+    }
+
+    var transitions = !isCheck && Array.isArray(spec.transitionBank) ? spec.transitionBank.map(choiceText).filter(Boolean) : [];
+    if (transitions.length) {
+      body.push(shadedBoxXml(
+        pXml([
+          rXml('Transition Bank:  ', { bold: true, sz: d.bodyHp }),
+          rXml(transitions.join('   \u2022   '), { sz: d.bodyHp })
+        ], { before: 20, after: 20 }),
+        contentW,
+        d,
+        { shade: 'F8FAFC', borderSz: 8, padV: d.cellPadV + 15, padH: d.cellPadH + 25 }
+      ));
+      body.push(pXml('', { before: 35, after: 20 }));
     }
 
     var frames = !isCheck && Array.isArray(spec.frames) ? spec.frames.map(choiceText).filter(Boolean) : [];
@@ -7022,8 +8995,17 @@
   // ---------------------------------------------------------------------------
   function resolveObjImageUri(obj) {
     if (!obj || typeof obj !== 'object') return '';
-    var cand = extractImageUri(obj.imgUri) || extractImageUri(obj.pictureUri) || extractImageUri(obj.uri) || extractImageUri(obj.picture);
+    var cand = extractImageUri(obj.imgUri) || extractImageUri(obj.pictureUri) || extractImageUri(obj.uri) || extractImageUri(obj.picture)
+      || extractImageUri(obj.imageUri) || extractImageUri(obj.visualUri) || extractImageUri(obj.diagramUri) || extractImageUri(obj.aidUri);
     return cand && isRasterDataUri(cand) ? cand : '';
+  }
+
+  function resolveObjDiagramFallback(obj) {
+    if (!obj || typeof obj !== 'object') return '';
+    var hadVisual = !!(obj.imgUri || obj.pictureUri || obj.uri || obj.picture || obj.imageUri || obj.visualUri || obj.diagramUri || obj.aidUri
+      || obj.svg || obj.svgMarkup || obj.visualSvg || obj.diagramSvg || obj.aidSvg);
+    if (!hadVisual) return '';
+    return String(obj.imageAlt || obj.visualAlt || obj.aidLabel || obj.alt || obj.label || 'Visual diagram').trim();
   }
 
   function inferGeneralSectionType(sec) {
@@ -7129,15 +9111,25 @@
       if (!txt) return null;
       return { label: String(ex.label || 'Example').replace(/\s+/g, ' ').trim(), text: txt };
     }).filter(Boolean).slice(0, 3);
+    var genMathTypoExplicit = o.mathTypography === true || m.mathTypography === true;
+    var genMathTypoDisabled = o.mathTypography === false || m.mathTypography === false;
+    function genTextRuns(txt, rOpt) {
+      var val = String(txt == null ? '' : txt);
+      var ro = rOpt || {};
+      if (!genMathTypoDisabled && !ro.rtl && (genMathTypoExplicit || hasMathDocxNotation(val))) {
+        return formatMathRunsXml(val, ro);
+      }
+      return [rXml(val, ro)];
+    }
+
     if (genExamples.length) {
       var genExParas = [
         pXml([rXml('Worked Example Reference (Practice)', { bold: true, sz: d.smallHp, color: '000000' })], { before: 10, after: 35, keepNext: true })
       ];
       genExamples.forEach(function (ex) {
         genExParas.push(pXml([
-          rXml('\u2022  ' + ex.label + ':  ', { bold: true, sz: d.smallHp, color: '000000' }),
-          rXml(ex.text, { sz: d.smallHp, color: '222222' })
-        ], { before: 15, after: 25, indentLeft: 180, hanging: 180 }));
+          rXml('\u2022  ' + ex.label + ':  ', { bold: true, sz: d.smallHp, color: '000000' })
+        ].concat(genTextRuns(ex.text, { sz: d.smallHp, color: '222222' })), { before: 15, after: 25, indentLeft: 180, hanging: 180 }));
       });
       body.push(shadedBoxXml(genExParas, contentW, d, { shade: 'F5F5F5', borderSz: 8, padV: 60, padH: 95, cantSplit: true }));
     }
@@ -7209,14 +9201,18 @@
           var prompt = isObj ? String(q.prompt || q.question || q.text || q.stem || '').trim() : String(q == null ? '' : q).trim();
           if (!prompt) return;
           var picUri = isObj ? resolveObjImageUri(q) : '';
-          var drawXml = picUri ? imgReg.addImage(picUri, 0.65, 0.65, 'Question ' + (idx + 1)) : null;
+          var drawXml = picUri ? imgReg.addImage(picUri, 2.4, 1.35, (isObj && (q.imageAlt || q.visualAlt)) || ('Question ' + (idx + 1))) : null;
           var qRuns = [rXml((idx + 1) + '.  ', { bold: true, sz: d.bodyHp, rtl: secIsRtl })];
-          if (drawXml) {
-            qRuns.push(drawingRunXml(drawXml));
-            qRuns.push(rXml('  ', { sz: d.bodyHp, rtl: secIsRtl }));
-          }
-          qRuns.push(rXml(prompt, { bold: true, sz: d.bodyHp, rtl: secIsRtl }));
+          qRuns = qRuns.concat(genTextRuns(prompt, { bold: true, sz: d.bodyHp, rtl: secIsRtl }));
           body.push(pXml(qRuns, { before: d.itemBefore, after: 45, bidi: secIsRtl, align: secIsRtl ? 'right' : 'left', keepNext: true }));
+          if (drawXml) {
+            body.push(pXml([drawingRunXml(drawXml)], { before: 20, after: 40, indentLeft: secIsRtl ? 0 : 300, align: 'left', keepNext: true }));
+          } else if (isObj) {
+            var qFb = resolveObjDiagramFallback(q);
+            if (qFb) {
+              body.push(pXml([rXml('[Diagram: ' + qFb + ']', { italic: true, sz: d.smallHp, color: '444444' })], { before: 10, after: 35, indentLeft: secIsRtl ? 0 : 300, keepNext: true }));
+            }
+          }
 
           var qChoices = isObj
             ? (Array.isArray(q.choices) ? q.choices : (Array.isArray(q.options) ? q.options : []))
@@ -7225,9 +9221,8 @@
             qChoices.forEach(function (ch, ci) {
               body.push(pXml([
                 rXml('\u2610  ', { sz: d.bodyHp, rtl: secIsRtl }),
-                rXml(letterLabel(ci) + '.  ', { bold: true, sz: d.bodyHp, rtl: secIsRtl }),
-                rXml(choiceText(ch), { sz: d.bodyHp, rtl: secIsRtl })
-              ], {
+                rXml(letterLabel(ci) + '.  ', { bold: true, sz: d.bodyHp, rtl: secIsRtl })
+              ].concat(genTextRuns(choiceText(ch), { sz: d.bodyHp, rtl: secIsRtl })), {
                 before: 20,
                 after: ci === qChoices.length - 1 ? d.itemAfter : 25,
                 indentLeft: secIsRtl ? 0 : 400,
@@ -7526,13 +9521,22 @@
         keySections = autoKeySections;
       }
       if (keySections.length) {
-        body.push(answerKeyXml('Teacher Answer Key', keySections, d, contentW));
+        body.push(answerKeyXml('Teacher Answer Key', keySections, d, contentW, { mathTypography: !genMathTypoDisabled && genMathTypoExplicit }));
       }
     }
 
     var fallbackBase = slug(title, m.kind ? slug(m.kind, 'handout') : 'handout') + '-handout';
     var filename = ensureDocxFilename(o.filename, fallbackBase);
     return packageDocx(body.join('\n'), d, filename, o, imgReg, { pageSize: pageSize, fontFamily: fontFamily, isRtl: docIsRtl });
+  }
+
+  function buildGeneralHandoutDocxAsync(model, opts) {
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var win = o.win || (typeof window === 'object' && window !== null ? window : root);
+    var doc = o.doc || (win && win.document) || (typeof document === 'object' && document !== null ? document : null);
+    return prepareImagesAsync(model, win, doc, { rasterizer: o.rasterizer }).then(function (prepared) {
+      return buildGeneralHandoutDocx(prepared, o);
+    });
   }
 
   // ---------------------------------------------------------------------------
@@ -9357,17 +11361,22 @@
     version: VERSION,
     MIME: DOCX_MIME,
     escapeXml: xmlEsc,
+    formatMathRunsXml: formatMathRunsXml,
     prepareImagesAsync: prepareImagesAsync,
     buildWordSoundsDocx: buildWordSoundsDocx,
     buildVocabDocx: buildVocabDocx,
     buildReadAlongDocx: buildReadAlongDocx,
     buildScoringSheetDocx: buildScoringSheetDocx,
     buildMathWorksheetDocx: buildMathWorksheetDocx,
+    buildMathWorksheetDocxAsync: buildMathWorksheetDocxAsync,
+    buildVisualMathDocx: buildVisualMathDocx,
+    buildVisualMathDocxAsync: buildVisualMathDocxAsync,
     buildMazeWorksheetDocx: buildMazeWorksheetDocx,
     buildChoiceWorksheetDocx: buildChoiceWorksheetDocx,
     buildProgressReportDocx: buildProgressReportDocx,
     buildAacBoardDocx: buildAacBoardDocx,
     buildGeneralHandoutDocx: buildGeneralHandoutDocx,
+    buildGeneralHandoutDocxAsync: buildGeneralHandoutDocxAsync,
     buildWordCardsDocx: buildWordCardsDocx,
     buildSymbolRunnerDocx: buildSymbolRunnerDocx,
     buildPlaylistPassportDocx: buildPlaylistPassportDocx,

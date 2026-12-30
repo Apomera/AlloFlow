@@ -150,6 +150,37 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
       '.se-shell button:focus-visible,.se-shell summary:focus-visible,.se-shell textarea:focus-visible,.se-shell input:focus-visible,.se-shell a[data-se-action]:focus-visible{outline:3px solid var(--se-focus)!important;outline-offset:3px!important;box-shadow:0 0 0 2px var(--se-surface)!important}',
       '.se-shell textarea::placeholder{color:#aebdd0!important;opacity:1}',
       '.se-shell .se-choice-card{border-width:2px}',
+      '.se-atlas{container-type:inline-size;min-width:0;padding:clamp(12px,2vw,22px);background:#080f20;border:1px solid #394d6b;border-radius:18px;overflow-wrap:anywhere}',
+      '.se-atlas h3,.se-atlas h4{font-weight:800;letter-spacing:-.02em;line-height:1.2;color:#f8fafc}.se-atlas h3{font-size:1.12rem}.se-atlas h4{font-size:clamp(1.6rem,4cqi,2.5rem)}',
+      '.se-atlas-head,.se-drop-options{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.se-atlas-head{justify-content:space-between}.se-atlas-head>span,.se-atlas .se-stat{font-size:.84rem;color:#b6c9e1}',
+      '.se-shell[data-spaceexplorer-ux=mission-select]{container-type:inline-size;container-name:se-launcher;border-radius:18px}.se-atlas .se-drop-options button[aria-disabled=true]{cursor:default}.se-atlas .se-drop-options button[aria-pressed=true]{text-decoration:underline;text-underline-offset:3px}',
+      '@container se-launcher (max-width:650px){.se-hero-deck{padding:10px 12px}.se-hero-deck .se-subject{display:none}.se-hero-deck .se-mission-bar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.se-hero-deck .se-mission-bar .se-telemetry-pill{min-width:0;font-size:.75rem;padding:2px;background:transparent;border:0;justify-content:center;text-align:center}.se-hero-deck .se-mission-bar>span:has(button){grid-column:span 2}.se-hero-deck .se-mission-bar button{width:100%;padding-inline:4px}}',
+      '@container se-launcher (max-width:345px){.se-hero-deck .se-mission-bar{grid-template-columns:repeat(2,minmax(0,1fr))}.se-hero-deck .se-mission-bar>span:has(button){grid-column:span 1}}',
+      '.se-atlas .se-destination-grid{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin:14px 0}.se-atlas button,.se-atlas select{border:1px solid #617795;border-radius:10px;padding:8px 14px;background:#142139;color:#edf6ff;font-size:.9rem;line-height:1.4;font-weight:700;min-width:0;max-width:100%;min-height:44px;cursor:pointer}',
+      '.se-atlas button:hover,.se-atlas select:hover{border-color:#a5f3fc;background:#203754}.se-atlas button[aria-pressed=true],.se-atlas select.se-browsing{background:#153c4c;border-color:#67e8f9;box-shadow:inset 0 0 0 1px #67e8f9;color:#cffafe}.se-atlas select{margin-inline-start:auto;padding-inline-end:28px;text-overflow:ellipsis}',
+      '.se-atlas .se-world{display:inline-flex;align-items:center;gap:8px}.se-world i{width:23px;height:23px;border-radius:50%;box-shadow:inset -5px -4px 6px #0f172a99,inset 4px 3px 5px #ffffff77,0 0 0 1px #dbeafe88;flex-shrink:0}',
+      '.se-viewport{background:linear-gradient(120deg,#0c172e,#142139);border-radius:14px;display:grid;grid-template-columns:minmax(0,43fr) minmax(0,57fr);border:1px solid #364562;overflow:hidden}',
+      '.se-viewport figure{margin:0;display:grid;place-items:center;background:radial-gradient(ellipse at 45% 45%,#1a2548,#070f22 75%);min-width:0}.se-viewport svg{width:100%;max-height:380px;display:block}',
+      '.se-itinerary{display:grid;align-content:center;gap:12px;padding:clamp(16px,3cqi,32px);font-size:.94rem;line-height:1.5;color:#deebfb}.se-itinerary .se-tag{font-size:.78rem;letter-spacing:.08em;font-weight:800;text-transform:uppercase;color:#72e5f4}.se-itinerary dl{display:flex;gap:12px 24px;flex-wrap:wrap}.se-itinerary dd{font-size:1.05rem;font-weight:750;color:#fff;font-variant-numeric:tabular-nums}',
+      '.se-atlas .se-launch{background:#77ecdb;border-color:#77ecdb;color:#082b34;justify-self:start;padding-inline:22px;font-size:1rem}.se-atlas .se-launch:hover{background:#bcfff4;color:#082b34}.se-atlas .se-locked{border-inline-start:3px solid #fbc16b;padding-inline-start:10px;color:#ffe0aa}',
+      '.se-drop{margin-top:16px;display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);align-items:center;gap:12px 24px;font-size:.92rem;line-height:1.5}.se-drop p{margin:5px 0 10px;color:#c4d4e7}.se-drop strong{color:#a5f3fc}.se-drop .se-result{margin:8px 0 0;font-weight:600;color:#e2fdfb}',
+      '.se-drop .se-setup{display:flex;align-items:end;gap:8px 14px;flex-wrap:wrap;margin:8px 0 12px}.se-drop .se-setup label{display:grid;gap:4px;min-width:0;color:#bdd3eb;font-size:.83rem;font-weight:650}.se-drop .se-setup label:first-child{flex:1 1 150px;max-width:235px}.se-drop .se-setup select{width:100%;font-size:1rem;padding-inline-start:9px;text-overflow:ellipsis}.se-drop .se-setup label+label{flex:0 1 104px}',
+      '.se-drop .se-drop-towers{align-items:end}.se-drop .se-drop-towers small{display:block;color:#bfd5ea;font-size:.82rem;font-weight:500}.se-drop .se-drop-options button{overflow-wrap:anywhere}',
+      '.se-drop-towers{display:flex;gap:12px;text-align:center;font-size:.84rem;font-weight:700;font-variant-numeric:tabular-nums}.se-drop-towers>div{flex:1;min-width:0}.se-shaft{height:76px;border-top:1px dashed #617795;border-bottom:2px solid #91aecb;background:repeating-linear-gradient(#19324c 0 1px,transparent 1px 20%);margin:4px 0}.se-shaft i{display:block;margin:auto;width:13px;height:13px;border-radius:50%;background:#5eead4;border:1px solid #fff}.se-drop-towers>div+div i{background:#ffae70}',
+      '@keyframes se-free-fall{from{transform:translateY(0)}to{transform:translateY(60px)}}.se-shaft.se-landed i{transform:translateY(60px);animation:se-free-fall var(--se-fall) cubic-bezier(.333333,0,.666667,.333333) both}',
+      '@media(prefers-reduced-motion:reduce){.se-shaft.se-landed i{animation:none}}',
+      '.se-rewind{min-width:0;font-variant-numeric:tabular-nums}.se-rewind-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.se-atlas .se-rewind-actions button{flex:auto;padding:6px 8px}.se-rewind-actions button:first-child{background:#184054;border-color:#5dbcca}.se-time{display:grid;gap:0;font-weight:700;margin-top:10px;color:#a5f3fc}.se-time span{display:flex;justify-content:space-between;gap:4px;flex-wrap:wrap}.se-time input{width:100%;min-width:0;accent-color:#5eead4;height:42px;cursor:ew-resize}.se-time input:focus-visible{outline:2px solid #fff;border-radius:8px}.se-rewind .se-frame-note{margin:0;color:#d4e6f8;font-size:.86rem}.se-shaft.se-still{position:relative;background-color:#112139}.se-shaft.se-still:before{content:"";display:block;position:absolute;left:50%;border-left:2px dotted #bdcfe4;top:0;height:var(--se-distance)}.se-shaft.se-still i{transform:translateY(var(--se-distance))}.se-drop-towers [data-grounded=true]{color:#a5f3fc}',
+      '@media(prefers-reduced-motion:reduce){.se-rewind .se-replay,.se-result .se-sped{display:none}}',
+      '.se-drop .se-plot{display:block;width:100%;height:auto;touch-action:pan-y;cursor:crosshair;color:#c7d9ec}.se-plot text{font-size:12px;font-weight:650;fill:currentColor}.se-plot-key{display:flex;gap:3px 12px;flex-wrap:wrap;font-size:.82rem}.se-plot-key span{display:inline-flex;align-items:center;gap:5px;overflow-wrap:anywhere;color:#75f2d6}.se-plot-key span+span{color:#ffbf8e}.se-plot-key span:before{content:"";width:16px;border-top:3px solid currentColor}.se-plot-key span+span:before{border-top-style:dashed}',
+      '.se-chart{background:#101d34;border:1px solid #385474;border-radius:12px;margin-top:10px;padding:8px 10px 0}.se-chart .se-time{margin:0;font-size:.84rem}.se-half{background:#11213b;border-radius:12px;padding:12px;border:1px solid #3b5778}.se-drop .se-half p{margin:4px 0 0}.se-half>div:first-of-type{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 4px}.se-atlas .se-half button{flex:auto;font-size:.94rem;padding:7px 10px}.se-half button[data-quarter=true]{border:2px solid #71e7d0}.se-half button[aria-pressed=true]{text-decoration:underline}',
+      '@container(min-width:651px){.se-drop.se-inspecting{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:start}.se-inspecting .se-rewind{grid-area:1/2/3/3;align-self:center}.se-inspecting .se-half{grid-area:2/1}}',
+      '@media(forced-colors:active){.se-plot text{fill:CanvasText;forced-color-adjust:none}.se-plot [stroke]{stroke:CanvasText}.se-plot [data-rock]{fill:Canvas;stroke:CanvasText}.se-plot [data-now]{stroke:Highlight}.se-half button[aria-pressed=true]{outline:2px solid Highlight}}',
+      '.se-drop-towers [data-grounded]{display:block;min-height:3em}.se-drop-towers>div{overflow-wrap:anywhere}@supports(grid-template-rows:subgrid){.se-drop .se-drop-towers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,auto);row-gap:0;align-items:stretch}.se-drop-towers>div{display:grid;grid-row:1/-1;grid-template-rows:subgrid;align-items:end}.se-drop-towers [data-grounded]{align-self:start;min-height:0}}',
+      '@container(max-width:650px){.se-viewport,.se-drop{grid-template-columns:minmax(0,1fr)}.se-viewport svg{max-height:196px}.se-atlas .se-launch{justify-self:stretch}.se-atlas .se-world{flex:1 1 auto;justify-content:center}.se-atlas select{width:100%}.se-itinerary{gap:9px}.se-itinerary dl{gap:8px 14px}.se-itinerary dd{font-size:.95rem}}',
+      '@container(min-width:265px) and (max-width:650px){.se-itinerary.se-ready{grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:12px}.se-itinerary.se-ready>:is(p,dl,.se-tag){grid-column:1/-1}.se-itinerary.se-ready h4{font-size:clamp(1.22rem,6.6cqi,1.7rem)}.se-atlas .se-ready .se-launch{grid-column:2;grid-row:2;max-width:min(44cqi,190px);font-size:.92rem;padding-inline:10px}}',
+      '@container(max-width:380px){.se-atlas .se-destination-grid{margin:10px 0;gap:6px}.se-atlas button.se-world{padding-inline:8px;gap:6px}.se-atlas h3{font-size:1rem}.se-atlas .se-atlas-head{gap:6px}.se-viewport svg{max-height:174px}}',
+      '.theme-contrast .se-atlas,.theme-contrast .se-viewport,.theme-contrast .se-atlas figure{background:#000!important;border-color:#fff}.theme-contrast .se-atlas [aria-pressed=true],.theme-contrast .se-atlas .se-browsing{outline:2px solid #ff0;outline-offset:-4px;text-decoration:underline}.theme-contrast .se-atlas button:focus-visible{outline-offset:3px!important}',
+      '@media(forced-colors:active){.se-atlas [aria-pressed=true],.se-atlas .se-browsing{outline:2px solid Highlight;outline-offset:-4px}.se-shaft i{background:CanvasText}.se-world i{border:1px solid ButtonText}}',
       '.se-shell .se-work-step>summary{list-style:none;cursor:pointer}.se-shell .se-work-step>summary::-webkit-details-marker{display:none}',
       '.se-shell [style*="background"]>.text-slate-400{color:#334155!important}',
       '.se-shell .se-locked-badge{opacity:.65!important;filter:grayscale(1)}',
@@ -215,7 +246,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
     {
       id: 'mars', name: 'Mars', emoji: '\uD83D\uDD34', difficulty: 1,
       gravity: 3.72, atmosphere: 'CO\u2082 (95%), thin', temp: '-60\u00B0C avg',
-      travelDays: 210, color: '#c0392b', desc: 'The Red Planet — our closest neighbor.',
+      travelDays: 210, color: '#c0392b', desc: 'Explore the rocky terrain of the Red Planet and prepare for dust storms.',
       hazards: ['dust storms', 'radiation', 'thin atmosphere', 'cold'],
       scienceFocus: ['geology', 'astrobiology', 'atmospheric science'],
       unlockAt: 0 // available from start
@@ -3538,6 +3569,355 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
     }, p.label);
   }
 
+  // An illustrative globe, separate from the in-flight canvas and its animation loop.
+  function SeWorldPortrait(props) {
+    var h = props.React.createElement, world = props.world, id = world.id;
+    var prefix = 'se-view-' + (props.React.useId ? props.React.useId().replace(/:/g, '') : id);
+    var ink = {
+      mars: ['#ffcf92', '#ef7447', '#a83323'], moon_base: ['#f9f6eb', '#b0bbd1', '#626883'],
+      europa: ['#fff6cb', '#96d7eb', '#5a7da9'], enceladus: ['#f4fdff', '#b7e8fb', '#4486c2'],
+      titan: ['#fff4b1', '#eaab3a', '#976720'], io: ['#fff7a3', '#edbb52', '#ac4431'],
+      venus_cloud: ['#fff6ca', '#e9a864', '#ae6242'], asteroid: ['#fce4bf', '#9c8c83', '#625550'],
+      proxima: ['#fbc7f8', '#ae6eda', '#663783']
+    }[id];
+    var rock = id === 'asteroid', ice = id === 'europa' || id === 'enceladus';
+    var haze = id === 'titan' || id === 'venus_cloud' || id === 'proxima';
+    var body = rock ? 'M96 73 L150 35 216 27 289 64 310 120 290 189 246 231 178 236 105 213 69 150 72 102Z' : 'M76 135a114 114 0 1 0 228 0a114 114 0 1 0 -228 0';
+    function paint(key) { return 'url(#' + prefix + key + ')'; }
+    function stops(colors) {
+      return colors.map(function(s, i) { return h('stop', { key: i, offset: s[0], stopColor: s[1], stopOpacity: s[2] }); });
+    }
+    return h('svg', { viewBox: '0 0 380 270', 'aria-hidden': 'true', focusable: 'false' },
+      h('defs', null,
+        h('clipPath', { id: prefix + 'body' }, h('path', { d: body })),
+        h('radialGradient', { id: prefix + 'lit', cx: '.28', cy: '.24', r: '.76' }, stops([[0, ink[0]], [.53, ink[1]], [1, ink[2]]])),
+        h('radialGradient', { id: prefix + 'night', cx: '.2', cy: '.28', r: '.82' }, stops([[.2, '#050d22', 0], [.57, '#050d22', .08], [.78, '#050d22', .68], [1, '#040b1a', .96]])),
+        h('radialGradient', { id: prefix + 'halo' }, stops([[.49, ink[1], .65], [.78, ink[1], .14], [1, ink[1], 0]])),
+        h('pattern', { id: prefix + 'stars', width: 137, height: 97, patternUnits: 'userSpaceOnUse' },
+          h('path', { fill: 'none', stroke: '#e4f4ff', strokeWidth: 1.3, strokeLinecap: 'round', d: 'M13 60h.1 M60 28h.1 M32 81h.1 M78 90h.1 M128 3h.1 M102 41h.1 M9 12h.1 M95 58h.1 M120 72h.1' }),
+          h('circle', { cx: 48, cy: 43, r: 1.2, fill: '#b6d5ff' }))
+      ),
+      h('rect', { width: 380, height: 270, fill: paint('stars'), opacity: .72 }),
+      h('circle', { cx: 190, cy: 135, r: 160, fill: paint('halo') }),
+      h('path', { d: 'M27 203 C-10 160 334 -7 360 65', fill: 'none', stroke: '#8ab7df', strokeDasharray: '3 6' }),
+      h('g', { clipPath: paint('body') },
+        h('rect', { width: 380, height: 270, fill: paint('lit') }),
+        haze ? h('g', { transform: 'rotate(-18 190 135)' },
+          [44, 81, 98, 135, 180, 211, 228].map(function(y, i) {
+            return h('path', { key: i, d: 'M30 ' + y + 'q73 -21 140 -5t171 -9q-88 35 -184 18t-127 0Z', fill: i % 2 ? ink[2] : ink[0], opacity: .48 });
+          })
+        ) : h('g', null,
+          h('path', { d: 'M64 72Q88 100 119 93L139 87 161 98 185 87 194 62 238 57 261 77 226 96 197 100 180 123 142 132 129 121 95 126 61 102Z M120 194L137 155 176 165 207 143 249 155 276 138 317 159 285 238 210 226 178 201Z M82 142L115 152 113 174 89 180Z', fill: ink[2], opacity: id === 'moon_base' ? .44 : .31 }),
+          Array.from({ length: ice ? 8 : 36 }, function(_, i) {
+            var x = 190 + Math.cos(i * 2.4) * Math.sqrt(i + 1) * 18;
+            var y = 135 + Math.sin(i * 2.4) * Math.sqrt(i + 1) * 18;
+            var r = (i * 17 % 11 + 3) * (id === 'mars' || ice ? .36 : .86);
+            return h('g', { key: i, transform: 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') scale(' + (1 - Math.abs(x - 190) / 190).toFixed(2) + ' 1)' },
+              h('circle', { r: r, cy: 1.25, fill: ink[0], opacity: .45 }),
+              h('circle', { r: r, fill: ink[2], opacity: .62 }),
+              h('circle', { r: r * .82, cx: r * .14, cy: r * .18, fill: id === 'io' ? '#842f12' : ink[1], opacity: .85 }));
+          }),
+          id === 'mars' && h('path', { d: 'M113 113l29 16 28 -2 19 12 41 -5 -39 11 -25 -10 -24 2Z M106 43l29 11 49 -10 16 -12 37 -4 -58 -17Z', fill: '#ffe2b2', opacity: .8 }),
+          id === 'mars' && h('path', { d: 'M113 113l29 16 28 -2 19 12 41 -5 -40 9 -22 -12 -25 3Z', fill: '#822e26' }),
+          ice && h('path', { d: 'M100 49Q210 70 251 243M59 170L109 135 147 130 193 85 299 69M78 220Q169 193 300 195M95 72L122 119 112 157 136 240M144 9Q179 158 310 170', stroke: id === 'europa' ? '#a8523d' : '#387c9e', strokeWidth: 2, opacity: .62, fill: 'none' })
+        ),
+        h('path', { d: body, fill: paint('night') })
+      ),
+      h('path', { d: body, stroke: ink[0], strokeWidth: 1.2, opacity: .5, fill: 'none' }),
+      h('path', { d: 'M27 203 C58 271 388 118 360 65', fill: 'none', stroke: '#b5edff', strokeWidth: 1.25, strokeDasharray: '4 5' }),
+      h('g', { transform: 'translate(308 136) rotate(-42)', stroke: '#07182d', strokeWidth: 1.2 },
+        h('path', { d: 'M-19 -9h37v6h-37z', fill: '#678ee6' }),
+        h('path', { d: 'M-8 -7L12 -7 22 0 12 7 -8 7 -15 14 -18 14 -14 0 -18 -14 -15 -14Z', fill: '#edf7ff' }),
+        h('path', { d: 'M-15 -3l-17 3 17 3', fill: '#ffb04a' }),
+        h('circle', { cx: 9, cy: 0, r: 3.7, fill: '#1a7e9c' }))
+    );
+  }
+  function SeGravityDrop(props) {
+    var h = props.React.createElement, t = props.t, world = props.world;
+    var choice = props.React.useState(null), guess = choice[0];
+    var comparison = props.React.useState('earth'), height = props.React.useState(5);
+    var frame = props.React.useState(null), replay = props.React.useState(0);
+    var halfGuess = props.React.useState(null);
+    var worlds = [{ id: 'earth', name: t('stem.spaceexplorer.drop_earth', 'Earth'), gravity: 9.81 }]
+      .concat(DESTINATIONS.filter(function(dest) { return dest.id !== world.id; }));
+    var reference = worlds.find(function(dest) { return dest.id === comparison[0]; }) || worlds[0];
+    var first = world.gravity > reference.gravity ? world : reference;
+    var times = [Math.sqrt(2 * height[0] / reference.gravity), Math.sqrt(2 * height[0] / world.gravity)];
+    // s = gt²/2 from rest. Scale both clocks equally for low-gravity destinations.
+    var scale = Math.min(1, 3.6 / Math.max(times[0], times[1]));
+    var end = Math.max(times[0], times[1]), landing = Math.min(times[0], times[1]);
+    var inspecting = guess && frame[0] !== null, elapsed = inspecting ? frame[0] : 0;
+    // The time steps belong to one fall. The other rock stays on the same clock.
+    var steps = props.React.useState(null), focus = steps[0];
+    var interval = focus == null ? 0 : times[focus] / 4;
+    // Compare against the actual stop times. Dividing back by interval can
+    // turn an exact third stop into e.g. 3.0000000000000004 on Mars.
+    var section = 0;
+    if (interval && elapsed > 0 && elapsed <= times[focus])
+      section = elapsed <= interval ? 1 : elapsed <= 2 * interval ? 2 : elapsed <= 3 * interval ? 3 : 4;
+    function jump(i, n) {
+      steps[1](i);
+      frame[1](times[i] * n / 4);
+    }
+    function stepGuides() {
+      if (focus == null) return null;
+      var dx = 276 * interval / end;
+      var ink = focus ? '#ffbf8e' : '#75f2d6';
+      return h('g', { className: 'se-guides', fill: ink },
+        section > 0 && h('rect', { x: 38 + (section - 1) * dx, y: 13, width: dx, height: 84, fillOpacity: .19,
+          stroke: ink, strokeDasharray: '2 2', 'data-se-band': section }),
+        [1, 2, 3].map(function(n) {
+          var cx = 38 + n * dx;
+          return h('path', { key: n, d: 'M' + cx + ' 97V' + (13 + 84 * n * n / 16), stroke: ink,
+            strokeWidth: 1.4, strokeDasharray: '2 3', fill: 'none' });
+        }));
+    }
+    function distanceSteps() {
+      var open = focus != null;
+      var subject = focus === 0 ? reference : world, firstIndex = first === reference ? 0 : 1;
+      function stepInfo(n) {
+        return t('stem.spaceexplorer.steps_span', 'Step {n} · {a}–{b} s').replace('{n}', n)
+          .replace('{a}', ((n - 1) * interval).toFixed(2)).replace('{b}', (n * interval).toFixed(2));
+      }
+      return h('section', { className: 'se-steps' },
+        h('style', null,
+          '.se-drop .se-steps{scroll-margin-block:10px;font-variant-numeric:tabular-nums}.se-drop .se-steps [aria-expanded=false]{margin-top:10px}.se-drop .se-steps button{padding:6px;min-width:0;overflow-wrap:anywhere;font-size:.88rem}' +
+          '.se-steps>button{width:100%}.se-steps .se-where{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.se-drop .se-where button{flex:1 1 100px}' +
+          '.se-steps .se-paces{container:sePaces / inline-size;display:grid;grid-template-columns:minmax(0,1fr);gap:4px;margin:6px 0}.se-drop .se-paces button{display:grid;grid-template-columns:1.6em minmax(0,1fr) 6.7em;align-items:center;gap:5px;line-height:1.35}' +
+          '.se-steps .se-paces small{font:inherit;text-align:end}.se-paces i{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}.se-paces i span{height:13px;border-radius:2px;background:var(--pace)}' +
+          '@container sePaces (max-width:14rem){.se-drop .se-paces button{grid-template-columns:1.6em minmax(0,1fr)}.se-paces i{grid-area:2 / 1 / 3 / -1}.se-paces small{grid-area:1 / 2}}' +
+          '.se-drop .se-paces button[aria-pressed=true]{background:#243856;box-shadow:inset 0 0 0 1.5px var(--pace)}.se-paces [aria-pressed=true] b:before{content:"▸"}.se-steps .se-insight{color:#bfdbfe}' +
+          '.se-drop .se-steps p{font-size:.85rem;line-height:1.45}.se-steps [role=status]{color:#eff7ff}.se-steps [role=status] strong{display:block}' +
+          '@media(forced-colors:active){.se-drop .se-steps .se-paces i span{forced-color-adjust:none;background:ButtonText!important}.se-steps .se-paces [aria-pressed=true] i span{background:HighlightText!important}.se-guides [data-se-band]{fill:Highlight;stroke:Highlight}}'),
+        h('button', { type: 'button', 'data-se-steps': true, 'aria-expanded': open, style: { scrollMarginBlock: '8px' },
+          onClick: function(ev) {
+            if (open) { steps[1](null); frame[1](landing / 2); } else jump(firstIndex, 2);
+            var button = ev && ev.currentTarget;
+            var panel = button && button.closest('.se-half');
+            if (panel && panel.scrollIntoView) requestAnimationFrame(function() {
+              if (!panel.isConnected) return;
+              var nearest = { block: 'nearest', inline: 'nearest', behavior: 'instant' };
+              panel.scrollIntoView(nearest);
+              // On short screens the whole panel may not fit above the fold.
+              if (button.matches(':focus-visible')) button.scrollIntoView(nearest);
+            });
+          } },
+          open ? t('stem.spaceexplorer.steps_hide', 'Back to the halfway question') : t('stem.spaceexplorer.steps_open', 'Compare four equal time steps')),
+        open && h('div', { style: { '--pace': focus ? '#ffbf8e' : '#75f2d6' } },
+          h('div', { className: 'se-where', role: 'group', 'aria-label': t('stem.spaceexplorer.steps_world', 'Which fall should we divide into four?') },
+            [reference, world].map(function(dest, i) {
+              return h('button', { type: 'button', key: dest.id, 'data-se-pace': dest.id, 'aria-pressed': focus === i,
+                onClick: function() { jump(i, section || 2); } }, dest.name);
+            })),
+          h('p', null, t('stem.spaceexplorer.steps_pitch', 'Each step lasts about {s} s. Pick one to pause both rocks at its end.').replace('{s}', interval.toFixed(2))),
+          h('strong', null, t('stem.spaceexplorer.steps_distance', 'Distance in each step')),
+          h('div', { className: 'se-paces', dir: 'ltr' }, [1, 2, 3, 4].map(function(n) {
+            // With a zero initial speed each quarter adds 1, 3, 5, then 7 sixteenths of the height.
+            var pieces = 2 * n - 1, distance = (height[0] * pieces / 16) + ' m';
+            return h('button', { type: 'button', key: n, 'data-se-step': n, 'aria-pressed': n === section,
+              'aria-label': stepInfo(n) + ' · ' + distance, onClick: function() { jump(focus, n); } },
+              h('b', null, n), h('i', { 'aria-hidden': 'true' }, Array.from({ length: pieces }, function(_, k) { return h('span', { key: k }); })),
+              h('small', null, distance));
+          })),
+          h('p', { className: 'se-insight' }, t('stem.spaceexplorer.steps_note', 'In the same time, the rock travels 7 times as far in step 4 as in step 1.')),
+          h('p', { role: 'status', 'aria-atomic': 'true' }, section > 0 && h('strong', null, subject.name + ' · ' + stepInfo(section)),
+            section > 0 ? t('stem.spaceexplorer.steps_speed', 'Gravity speeds the rock up from {a} to {b} m/s in this step.')
+              .replace('{a}', (subject.gravity * (section - 1) * interval).toFixed(2)).replace('{b}', (subject.gravity * section * interval).toFixed(2))
+              : elapsed > 0 ? t('stem.spaceexplorer.steps_done', '{name} has landed. Select a step to look back.').replace('{name}', subject.name)
+              : t('stem.spaceexplorer.steps_rest', 'Both rocks start at rest.'))));
+    }
+    function reset() { choice[1](null); frame[1](null); halfGuess[1](null); steps[1](null); }
+    function seek(tick) {
+      var stop = Math.round(100 * landing / end);
+      frame[1](tick === stop && stop < 100 ? landing : end * (tick / 100));
+    }
+    function above(i, at) {
+      // Each rock stays on the surface after its own impact.
+      var time = at == null ? elapsed : at;
+      return time >= times[i] ? 0 : height[0] * (1 - Math.pow(time / times[i], 2));
+    }
+    function reading(i) {
+      return above(i) === 0 ? t('stem.spaceexplorer.drop_ground', 'Landed')
+        : t('stem.spaceexplorer.drop_above', '{m} m above ground').replace('{m}', above(i) < 0.005 ? '<0.01' : above(i).toFixed(2));
+    }
+    function lane(dest, i) {
+      return h('div', null, dest.name, h('small', null, dest.gravity + ' m/s²'),
+        h('div', { key: replay[0], className: 'se-shaft' + (inspecting ? ' se-still' : guess ? ' se-landed' : ''), 'aria-hidden': 'true',
+          style: { '--se-fall': (times[i] * scale).toFixed(3) + 's', '--se-distance': (60 * (1 - above(i) / height[0])).toFixed(3) + 'px' } }, h('i')),
+        inspecting ? h('span', { 'data-grounded': above(i) === 0 }, reading(i)) : guess ? times[i].toFixed(2) + ' s' : height[0] + ' m');
+    }
+    // Quadratic Bézier control at half the flight time gives exactly y = gt²/2.
+    // Both curves share real seconds, even when the automatic replay is sped up.
+    function chart() {
+      var x = 38 + 276 * elapsed / end;
+      function pointAt(ev) {
+        var rect = ev.currentTarget.getBoundingClientRect();
+        if (rect.width > 0) seek(Math.round(100 * Math.max(0, Math.min(1, ((ev.clientX - rect.left) * 328 / rect.width - 38) / 276))));
+      }
+      return h('div', { className: 'se-chart' },
+        h('div', { className: 'se-plot-key' }, h('span', null, reference.name), h('span', null, world.name)),
+        h('svg', { viewBox: '0 0 328 124', className: 'se-plot', focusable: 'false', 'aria-hidden': 'true',
+          onPointerDown: function(ev) {
+            if (ev.button !== 0) return;
+            if (ev.currentTarget.setPointerCapture) ev.currentTarget.setPointerCapture(ev.pointerId);
+            pointAt(ev);
+          },
+          onPointerMove: function(ev) {
+            if (ev.currentTarget.hasPointerCapture && ev.currentTarget.hasPointerCapture(ev.pointerId)) pointAt(ev);
+          } },
+          h('path', { d: 'M38 13H314 M38 55H314 M38 97H314 M176 13V97', stroke: '#49607b', strokeDasharray: '3 3' }),
+          h('text', { x: 33, y: 17, textAnchor: 'end' }, height[0] + ' m'),
+          h('text', { x: 33, y: 101, textAnchor: 'end' }, '0 m'),
+          h('text', { x: 38, y: 117 }, '0 s'),
+          h('text', { x: 176, y: 117, textAnchor: 'middle' }, (end / 2).toFixed(2) + ' s'),
+          h('text', { x: 314, y: 117, textAnchor: 'end' }, end.toFixed(2) + ' s'),
+          stepGuides(),
+          times.map(function(time, i) {
+            var width = 276 * time / end;
+            return h('path', { key: i, d: 'M38 13Q' + (38 + width / 2) + ' 13 ' + (38 + width) + ' 97H314',
+              fill: 'none', stroke: i ? '#ffae70' : '#5eead4', strokeWidth: 2.6, strokeDasharray: i ? '6 4' : undefined });
+          }),
+          h('path', { 'data-now': true, d: 'M' + x + ' 6V101', stroke: '#edf5ff', strokeWidth: 1.5 }),
+          h('circle', { 'data-rock': reference.id, cx: x, cy: 97 - 84 * above(0) / height[0], r: 6, fill: '#5eead4', stroke: '#fff' }),
+          h('path', { 'data-rock': world.id, d: 'M0 -5L5 0 0 5 -5 0Z', transform: 'translate(' + x + ' ' + (97 - 84 * above(1) / height[0]) + ')', fill: '#ffae70', stroke: '#080f20' })),
+        h('label', { className: 'se-time' },
+          h('span', null, t('stem.spaceexplorer.drop_time', 'Time since release'), h('b', null, elapsed.toFixed(2) + ' / ' + end.toFixed(2) + ' s')),
+          h('input', { type: 'range', dir: 'ltr', min: 0, max: 100, value: Math.round(100 * elapsed / end),
+            'aria-label': t('stem.spaceexplorer.drop_time', 'Time since release'),
+            'aria-valuetext': elapsed.toFixed(2) + ' s. ' + reference.name + ' ' + reading(0) + '. ' + world.name + ' ' + reading(1),
+            onChange: function(e) { seek(Number(e.target.value)); } })));
+    }
+    function comparisonNote() {
+      var slow = first === world ? 0 : 1;
+      var name = slow === 0 ? reference.name : world.name;
+      if (elapsed === 0) return t('stem.spaceexplorer.frame_start', 'Both rocks start at rest, {h} m above the ground.').replace('{h}', height[0]);
+      if (elapsed >= end) return t('stem.spaceexplorer.frame_end', 'Both rocks have landed. The rock on {world} landed {s} s earlier.')
+        .replace('{world}', first.name).replace('{s}', end - landing < 0.005 ? '<0.01' : (end - landing).toFixed(2));
+      if (elapsed === landing) return t('stem.spaceexplorer.drop_freeze_note', 'When the first rock lands, {world} still has {m} m to go. Move the time slider to compare.')
+        .replace('{world}', name).replace('{m}', above(slow).toFixed(2));
+      var gap = above(slow) - above(1 - slow);
+      return t('stem.spaceexplorer.frame_gap', 'At {s} s, the rock on {world} is {m} m higher.')
+        .replace('{s}', elapsed.toFixed(2)).replace('{world}', name).replace('{m}', gap < 0.005 ? '<0.01' : gap.toFixed(2));
+    }
+    function halfway() {
+      var tried = halfGuess[0] !== null;
+      var question = t('stem.spaceexplorer.half_question', 'Halfway through the fall on {world}, how much of the distance has the rock traveled?').replace('{world}', first.name);
+      return h('div', { className: 'se-half', role: 'group',
+        'aria-label': focus == null ? question : t('stem.spaceexplorer.steps_distance', 'Distance in each step') },
+        focus == null && h('strong', null, question),
+        focus == null && h('div', null, [25, 50, 75].map(function(n) {
+          return h('button', { key: n, 'data-se-half': n, type: 'button', 'aria-pressed': halfGuess[0] === n,
+            'data-quarter': tried && n === 25 || undefined,
+            onClick: function() { halfGuess[1](n); frame[1](landing / 2); } }, n + '%');
+        })),
+        focus == null && h('div', { role: 'status', 'aria-atomic': 'true' }, tried && h('p', null,
+          h('strong', null, halfGuess[0] === 25 ? t('stem.spaceexplorer.half_yes', 'Exactly!') : t('stem.spaceexplorer.half_check', 'Look at the curve.')), ' ',
+          t('stem.spaceexplorer.half_result', 'At {s} s it has fallen {m} m out of {h} m. Distance grows with time squared, so half the time gives 25% of the distance.')
+            .replace('{s}', (landing / 2).toFixed(2)).replace('{m}', height[0] / 4).replace('{h}', height[0]))),
+        tried && distanceSteps());
+    }
+    return h('section', { className: 'se-drop' + (inspecting ? ' se-inspecting' : ''), 'data-spaceexplorer-drop': world.id },
+      h('div', null,
+        h('h3', null, t('stem.spaceexplorer.drop_title', 'Which rock lands first?')),
+        h('p', null, t('stem.spaceexplorer.drop_prompt', 'Drop both rocks from {height} m with no air resistance. Pick a world to test your prediction.').replace('{height}', height[0])),
+        h('div', { className: 'se-setup' },
+          h('label', null, t('stem.spaceexplorer.drop_compare', 'Compare with'),
+            h('select', { value: reference.id, 'aria-label': t('stem.spaceexplorer.drop_compare', 'Compare with'),
+              onChange: function(ev) { reset(); comparison[1](ev.target.value); } },
+              worlds.map(function(dest) { return h('option', { key: dest.id, value: dest.id }, dest.name); }))),
+          h('label', null, t('stem.spaceexplorer.drop_height', 'Drop height'),
+            h('select', { value: height[0], 'aria-label': t('stem.spaceexplorer.drop_height', 'Drop height'),
+              onChange: function(ev) { reset(); height[1](Number(ev.target.value)); } },
+              [1, 5, 10, 20].map(function(m) { return h('option', { key: m, value: m }, m + ' m'); })))),
+        h('div', { className: 'se-drop-options' },
+          [reference, world].map(function(dest) {
+            return h('button', { type: 'button', key: dest.id, 'aria-pressed': dest.id === guess, 'aria-disabled': !!guess,
+              'aria-label': t('stem.spaceexplorer.drop_predict', 'Predict {world} lands first').replace('{world}', dest.name),
+              onClick: function() { if (!guess) choice[1](dest.id); } }, dest.name);
+          }),
+          guess && h('button', { type: 'button', onClick: function(ev) { ev.currentTarget.parentNode.firstElementChild.focus(); reset(); } }, t('stem.spaceexplorer.drop_reset', 'Reset drop'))
+        ),
+        h('div', { role: 'status', 'aria-atomic': 'true' }, guess && h('p', { className: 'se-result' },
+          h('strong', null, (guess === first.id ? t('stem.spaceexplorer.drop_match', 'You predicted it!') : t('stem.spaceexplorer.drop_check', 'Check the times.')) + ' '),
+          t('stem.spaceexplorer.drop_result', 'The rock on {world} lands first because gravity is stronger there.').replace('{world}', first.name) + ' ',
+          reference.name + ' ' + times[0].toFixed(2) + ' s · ' + world.name + ' ' + times[1].toFixed(2) + ' s.',
+          scale < 1 && !inspecting && h('span', { className: 'se-sped' }, ' ' + t('stem.spaceexplorer.drop_fast', 'Animation sped up equally for both rocks.'))))
+      ),
+      h('div', { className: 'se-rewind' },
+        h('div', { className: 'se-drop-towers' }, lane(reference, 0), lane(world, 1)),
+        guess && h('div', { className: 'se-rewind-actions' },
+          h('button', { type: 'button', 'data-se-first': true, onClick: function() { frame[1](landing); } },
+            t('stem.spaceexplorer.drop_first', 'Freeze at first landing')),
+          h('button', { type: 'button', className: inspecting ? '' : 'se-replay',
+            onClick: function(ev) {
+              if (inspecting) ev.currentTarget.previousElementSibling.focus();
+              steps[1](null); frame[1](null); replay[1](function(n) { return n + 1; });
+            } }, inspecting ? t('stem.spaceexplorer.drop_exit', 'Back to drop') : t('stem.spaceexplorer.drop_replay', 'Replay'))),
+        inspecting && chart(),
+        h('div', { role: 'status', 'aria-atomic': 'true', 'aria-live': elapsed === landing ? 'polite' : 'off' },
+          inspecting && h('p', { className: 'se-frame-note' }, comparisonNote()))),
+      inspecting && halfway()
+    );
+  }
+
+  function SeFlightMap(props) {
+    var React = props.React, h = React.createElement, t = props.t;
+    var selection = React.useState('mars');
+    var sorted = DESTINATIONS.slice().sort(function(a, b) { return a.unlockAt - b.unlockAt; });
+    var open = sorted.filter(function(dest) { return dest.unlockAt <= props.completed; });
+    var locked = sorted.slice(open.length);
+    var world = sorted.find(function(dest) { return dest.id === selection[0]; }) || open[0];
+    var available = world.unlockAt <= props.completed;
+    var stats = props.stats[world.id] || {};
+    var turns = Math.max(8, 5 + world.difficulty * 3);
+    function metric(label, value) {
+      return h('div', null, h('dt', { className: 'se-stat' }, label), h('dd', null, value));
+    }
+    return h('section', { className: 'se-atlas se-orbit-map', 'aria-label': t('stem.spaceexplorer.telemetry_chart_title', 'Solar System & Deep Space Flight Map') },
+      h('div', { className: 'se-atlas-head' },
+        h('h3', null, t('stem.spaceexplorer.choose_destination', 'Choose a destination')),
+        h('span', null, open.length + '/' + sorted.length + ' ' + t('stem.spaceexplorer.unlocked_label', 'unlocked'))
+      ),
+      h('div', { className: 'se-destination-grid', role: 'group', 'aria-label': t('stem.spaceexplorer.available_mission_destinations', 'Available mission destinations') },
+        open.map(function(dest) {
+          var won = props.stats[dest.id] && props.stats[dest.id].wins > 0;
+          return h('button', { key: dest.id, type: 'button', className: 'se-world', 'aria-pressed': dest === world,
+            onClick: function() { selection[1](dest.id); } },
+            h('i', { 'aria-hidden': 'true', style: { backgroundColor: dest.color } }), dest.name,
+            won && h('span', { role: 'img', 'aria-label': t('stem.spaceexplorer.charted_label', 'charted') }, '✓'));
+        }),
+        locked.length > 0 && h('select', { value: available ? '' : world.id, className: available ? '' : 'se-browsing',
+          'aria-label': t('stem.spaceexplorer.preview_locked', 'Preview locked worlds'),
+          onChange: function(e) { if (e.target.value) selection[1](e.target.value); } },
+          h('option', { value: '', disabled: true }, t('stem.spaceexplorer.preview_locked', 'Preview locked worlds') + ' (' + locked.length + ')'),
+          locked.map(function(dest) { return h('option', { key: dest.id, value: dest.id }, dest.name); }))
+      ),
+      h('div', { className: 'se-viewport' },
+        h('figure', { 'aria-hidden': 'true' }, h(SeWorldPortrait, { React: React, world: world })),
+        h('div', { className: available ? 'se-itinerary se-ready' : 'se-itinerary' },
+          h('span', { className: 'se-tag' }, (world.difficulty === 1 ? t('stem.spaceexplorer.recommended', 'Recommended') :
+            t('stem.spaceexplorer.flight_level', 'Difficulty {n}/5').replace('{n}', world.difficulty)) + ' · ' +
+            t('stem.spaceexplorer.flight_turns', '{n} turns').replace('{n}', turns)),
+          h('h4', { 'aria-live': 'polite', 'aria-atomic': 'true' }, world.name),
+          h('p', null, t('stem.spaceexplorer.' + world.id + '_desc', world.desc)),
+          h('dl', null,
+            metric(t('stem.spaceexplorer.flight_gravity', 'Model gravity'), world.gravity + ' m/s²'),
+            metric(t('stem.spaceexplorer.flight_transit', 'Travel estimate'), t('stem.spaceexplorer.flight_days', '{n} days').replace('{n}', world.travelDays)),
+            metric(t('stem.spaceexplorer.flight_risk', 'Watch for'), world.hazards[0])
+          ),
+          available ? h('button', { type: 'button', className: 'se-launch', onClick: function() { props.start(world); },
+            'aria-label': t('stem.spaceexplorer.start_named', 'Start mission to {world}').replace('{world}', world.name) }, t('stem.spaceexplorer.start_mission', 'Start mission →')) :
+            h('p', { className: 'se-locked', role: 'status' }, world.unlockAt - props.completed === 1 ?
+              t('stem.spaceexplorer.flight_one', 'Complete one more mission to unlock this world.') :
+              t('stem.spaceexplorer.flight_more', 'Complete {n} more missions to unlock this world.').replace('{n}', world.unlockAt - props.completed)),
+          available && (stats.wins > 0 || stats.bestPct > 0 || stats.totalScience > 0) && h('p', { className: 'se-stat' },
+            t('stem.spaceexplorer.flight_record', '{wins} wins · Best {best}% · {science} science')
+              .replace('{wins}', Number(stats.wins) || 0).replace('{best}', Number(stats.bestPct) || 0).replace('{science}', Number(stats.totalScience) || 0))
+        )
+      ),
+      h(SeGravityDrop, { key: world.id, React: React, t: t, world: world })
+    );
+  }
   window.StemLab.registerTool('spaceExplorer', {
     _engine: _sePureEngine,
     cleanup: _seCleanup,
@@ -5405,7 +5785,6 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
         var badgeCount = Object.keys(earnedBadges).length;
         var unlockedCount = DESTINATIONS.filter(function(dest) { return dest.unlockAt <= completedMissions; }).length;
         var destStatsMap = (d.destStats && typeof d.destStats === 'object' && !Array.isArray(d.destStats)) ? d.destStats : {};
-        var orbitMapOrder = ['venus_cloud', 'moon_base', 'mars', 'asteroid', 'io', 'europa', 'enceladus', 'titan', 'proxima'];
         return h('div', { className: 'se-shell space-y-3', role: 'main', 'data-spaceexplorer-ux': 'mission-select', 'aria-label': t('stem.spaceexplorer.space_explorer_mission_select', 'Space Explorer mission select') },
           // Deep Space Observatory Hero Workbench Header
           h('section', { className: 'se-hero-deck', 'data-spaceexplorer-hero': 'true' },
@@ -5422,7 +5801,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                   )
                 ),
                 h('div', { className: 'min-w-0' },
-                  h('div', { className: 'flex flex-wrap items-center gap-2 mb-1' },
+                  h('div', { className: 'se-subject flex flex-wrap items-center gap-2 mb-1' },
                     h('span', { className: 'rounded-full px-2.5 py-0.5 text-[0.625rem] font-black uppercase tracking-[0.16em] ' + (isContrast ? 'bg-black text-yellow-300 border border-yellow-300' : 'bg-purple-400/20 text-purple-100 border border-purple-300/30') },
                       t('stem.spaceexplorer.subject_badge', 'Science · Deep Space Mission Control'))
                   ),
@@ -5430,7 +5809,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                   h('p', { className: 'text-xs text-purple-100 mt-1 max-w-2xl' }, t('stem.spaceexplorer.roguelike_missions_across_the_solar_sy', 'Choose a destination, manage your ship, and use real science to bring the crew home.'))
                 )
               ),
-              h('div', { className: 'flex flex-wrap items-center gap-2 lg:justify-end shrink-0', role: 'list', 'aria-label': t('stem.spaceexplorer.mission_statistics', 'Mission statistics') },
+              h('div', { className: 'se-mission-bar flex flex-wrap items-center gap-2 lg:justify-end shrink-0', role: 'list', 'aria-label': t('stem.spaceexplorer.mission_statistics', 'Mission statistics') },
                 h('span', { role: 'listitem', className: 'se-telemetry-pill' }, '\uD83D\uDE80 ' + completedMissions + ' ' + t('stem.spaceexplorer.stat_missions', 'missions')),
                 h('span', { role: 'listitem', className: 'se-telemetry-pill' }, '\uD83D\uDD2C ' + totalScience + ' ' + t('stem.spaceexplorer.stat_science', 'science')),
                 h('span', { role: 'listitem', className: 'se-telemetry-pill' }, '\u26A1 ' + unlockedTech.length + '/' + TECH_TREE.length + ' ' + t('stem.spaceexplorer.stat_tech', 'tech')),
@@ -5463,33 +5842,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               })
             )
           ),
-          // Live Solar System & Exoplanet Telemetry Chart SVG
-          h('div', { className: 'se-orbit-map rounded-xl border border-slate-600 bg-slate-950/90 p-3' },
-            h('div', { className: 'flex flex-wrap items-center justify-between gap-2 mb-1.5' },
-              h('span', { className: 'text-[0.6875rem] font-black uppercase tracking-wider text-cyan-200' }, t('stem.spaceexplorer.telemetry_chart_title', 'Solar System & Deep Space Flight Map')),
-              h('span', { className: 'text-[0.6875rem] text-slate-300' }, unlockedCount + ' ' + t('stem.spaceexplorer.unlocked_label', 'unlocked') + ' \u00B7 ' + Object.keys(destStatsMap).filter(function(k) { return destStatsMap[k] && destStatsMap[k].wins > 0; }).length + ' ' + t('stem.spaceexplorer.charted_label', 'charted'))
-            ),
-            h('svg', { viewBox: '0 0 640 108', 'aria-hidden': 'true', focusable: 'false', className: 'block w-full h-auto', style: { maxHeight: 112 } },
-              h('rect', { x: 0, y: 0, width: 640, height: 108, rx: 8, fill: isContrast ? '#000000' : '#020617' }),
-              h('circle', { cx: 28, cy: 54, r: 16, fill: isContrast ? '#ffff00' : '#fbbf24' }),
-              h('text', { x: 28, y: 88, textAnchor: 'middle', fontSize: 10, fontWeight: 700, fill: isContrast ? '#ffff00' : '#fde68a' }, 'Sol'),
-              h('line', { x1: 52, y1: 54, x2: 614, y2: 54, stroke: isContrast ? '#ffffff' : '#334155', strokeWidth: 1.5, strokeDasharray: '4 4' }),
-              orbitMapOrder.map(function(oid, idx) {
-                var destObj = DESTINATIONS.find(function(x) { return x.id === oid; });
-                if (!destObj) return null;
-                var cx = 86 + idx * 64;
-                var lockedW = destObj.unlockAt > completedMissions;
-                var wonW = !!(destStatsMap[oid] && destStatsMap[oid].wins > 0);
-                var shortN = oid === 'venus_cloud' ? 'Venus' : oid === 'moon_base' ? 'Moon' : oid === 'asteroid' ? 'Psyche' : oid === 'proxima' ? 'Proxima' : oid === 'io' ? 'Io' : destObj.name;
-                return h('g', { key: oid },
-                  h('circle', { cx: cx, cy: 54, r: wonW ? 12 : 9, fill: isContrast ? '#000000' : (lockedW ? '#1e293b' : destObj.color), stroke: isContrast ? (lockedW ? '#ffffff' : '#ffff00') : (wonW ? '#4ade80' : lockedW ? '#475569' : '#f8fafc'), strokeWidth: wonW ? 2.5 : 1.5, strokeDasharray: lockedW ? '2 2' : undefined }),
-                  wonW && h('text', { x: cx, y: 58, textAnchor: 'middle', fontSize: 10, fontWeight: 900, fill: isContrast ? '#ffff00' : '#052e16' }, '\u2713'),
-                  h('text', { x: cx, y: 24, textAnchor: 'middle', fontSize: 10, fontWeight: 700, fill: isContrast ? '#ffffff' : (lockedW ? '#64748b' : '#cbd5e1') }, destObj.gravity + ' m/s²'),
-                  h('text', { x: cx, y: 88, textAnchor: 'middle', fontSize: 10, fontWeight: 700, fill: isContrast ? (lockedW ? '#ffffff' : '#ffff00') : (lockedW ? '#64748b' : '#f8fafc') }, shortN)
-                );
-              })
-            )
-          ),
+          h(SeFlightMap, { key: activeProfileId, React: React, t: t, stats: destStatsMap, completed: completedMissions, start: startMission }),
           h('details', { 'data-spaceexplorer-quickstart-panel': 'true', className: 'rounded-xl border border-slate-600 bg-slate-900/80 p-2.5' },
             h('summary', { className: 'cursor-pointer select-none text-xs font-bold text-slate-100' }, '🚀 ' + t('stem.spaceexplorer.quick_start', 'Quick start')),
             h('div', { className: 'mt-2' },
@@ -5560,55 +5913,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             onClick: function() { upd('missionPhase', 'techshop'); },
             'aria-label': t('stem.spaceexplorer.open_tech_shop_aria', 'Open tech shop. {pts} science points available. {rem} upgrades remaining.').replace('{pts}', String(totalScience)).replace('{rem}', String(TECH_TREE.length - unlockedTech.length)),
             className: 'w-full py-2 bg-cyan-500/10 border border-cyan-500/20 rounded-xl text-xs font-bold text-cyan-300 hover:bg-cyan-500/20 transition-all motion-reduce:transition-none focus:ring-2 focus:ring-cyan-400 focus:outline-none'
-          }, '\uD83D\uDD2C Tech Shop \u2014 Spend science points (' + totalScience + ' pts available)'),
-          // Destination grid
-          h('div', { className: 'flex flex-wrap items-end justify-between gap-2' },
-            h('div', null, h('h3', { className: 'text-sm font-black text-white' }, t('stem.spaceexplorer.choose_destination', 'Choose a destination')), h('p', { className: 'text-xs text-slate-300' }, t('stem.spaceexplorer.choose_destination_help', 'Begin with Mars or the Moon, then unlock harder expeditions.'))),
-            h('span', { className: 'text-xs font-bold text-purple-100' }, DESTINATIONS.filter(function(dest) { return dest.unlockAt <= completedMissions; }).length + ' of ' + DESTINATIONS.length + ' available')
-          ),
-          h('div', { className: 'se-destination-grid grid grid-cols-1 gap-2 sm:grid-cols-2', role: 'list', 'aria-label': t('stem.spaceexplorer.available_mission_destinations', 'Available mission destinations') },
-            DESTINATIONS.map(function(dest) {
-              var locked = dest.unlockAt > completedMissions;
-              var recommended = !locked && dest.difficulty === 1;
-              var difficultyLabel = dest.difficulty <= 1 ? 'Beginner' : dest.difficulty <= 2 ? 'Developing' : dest.difficulty <= 3 ? 'Advanced' : 'Expert';
-              var missionTurns = Math.max(8, 5 + dest.difficulty * 3);
-              return h('div', { key: dest.id, role: 'listitem' }, h('button', {
-                type: 'button',
-                disabled: locked,
-                'aria-label': locked
-                  ? t('stem.spaceexplorer.dest_card_locked_aria', '{name}. {diff} difficulty, {level} of 5. {turns} turns. Locked. Complete {unlock} missions to unlock.').replace('{name}', dest.name).replace('{diff}', difficultyLabel).replace('{level}', String(dest.difficulty)).replace('{turns}', String(missionTurns)).replace('{unlock}', String(dest.unlockAt))
-                  : t('stem.spaceexplorer.dest_card_open_aria', '{name}. {diff} difficulty, {level} of 5. {turns} turns. {desc} Start mission.').replace('{name}', dest.name).replace('{diff}', difficultyLabel).replace('{level}', String(dest.difficulty)).replace('{turns}', String(missionTurns)).replace('{desc}', dest.desc),
-                onClick: function() { startMission(dest); },
-                className: 'se-choice-card h-full w-full text-left p-3 rounded-xl border transition-all motion-reduce:transition-none focus:ring-2 focus:ring-purple-400 focus:outline-none ' +
-                  (locked ? 'bg-slate-800/50 border-slate-700 opacity-50 cursor-not-allowed' :
-                   'bg-gradient-to-br from-slate-800 to-slate-900 border-slate-600 hover:border-purple-400 hover:scale-[1.02] active:scale-[0.98]')
-              },
-                h('div', { className: 'flex items-center gap-2 mb-1' },
-                  h('span', { className: 'text-xl', 'aria-hidden': 'true' }, locked ? '\uD83D\uDD12' : dest.emoji),
-                  h('span', { className: 'text-sm font-bold text-white' }, dest.name),
-                  recommended && h('span', { className: 'ml-auto rounded-md border border-green-400 bg-green-950 px-2 py-0.5 text-[0.6875rem] font-bold text-green-100' }, t('stem.spaceexplorer.recommended', 'Recommended'))
-                ),
-                h('div', { className: 'flex gap-1 mb-1', 'aria-label': 'Difficulty ' + dest.difficulty + ' of 5' },
-                  Array.from({ length: 5 }, function(_, i) {
-                    return h('span', { key: i, className: 'text-[0.6875rem]', 'aria-hidden': 'true' }, i < dest.difficulty ? '\u2B50' : '\u2606');
-                  })
-                ),
-                h('div', { className: 'mb-1 text-xs font-bold text-slate-200' }, difficultyLabel + ' \u00B7 ' + missionTurns + ' turns'),
-                h('div', { className: 'mb-2 text-xs text-slate-300' }, locked ? 'Unlocks after ' + dest.unlockAt + ' completed mission' + (dest.unlockAt === 1 ? '' : 's') : 'Primary hazards: ' + dest.hazards.slice(0, 2).join(', ')),
-                h('p', { className: 'text-xs text-slate-200 leading-relaxed' }, locked ? 'Complete ' + dest.unlockAt + ' mission' + (dest.unlockAt === 1 ? '' : 's') + ' to unlock.' : __alloT('stem.spaceexplorer.' + (dest.id) + '_desc', dest.desc)),
-                h('div', { className: 'mt-3 border-t border-slate-600 pt-2 text-xs font-bold ' + (locked ? 'text-slate-300' : 'text-purple-100') }, locked ? '\uD83D\uDD12 Locked' : t('stem.spaceexplorer.start_mission', 'Start mission \u2192')),
-                !locked && (function() {
-                  var stats = (d.destStats || {})[dest.id];
-                  if (!stats) return null;
-                  return h('div', { className: 'flex gap-2 mt-1 text-[0.6875rem] text-slate-200', 'aria-label': 'Stats: ' + stats.wins + ' wins, best ' + stats.bestPct + '%, ' + stats.totalScience + ' science' },
-                    stats.wins > 0 && h('span', null, '\u2705 ' + stats.wins + 'x'),
-                    stats.bestPct > 0 && h('span', null, '\u2B50 ' + stats.bestPct + '%'),
-                    stats.totalScience > 0 && h('span', null, '\uD83D\uDD2C ' + stats.totalScience)
-                  );
-                })()
-              ));
-            })
-          )
+          }, '\uD83D\uDD2C Tech Shop \u2014 Spend science points (' + totalScience + ' pts available)')
         );
       }
 

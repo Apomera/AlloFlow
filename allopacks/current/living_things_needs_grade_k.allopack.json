@@ -1,6 +1,12 @@
 {
   "allopack": {
     "spec": "0.1",
+    "workflowRevision": {
+      "coreResourceIds": [
+        "ks-directions",
+        "ks-visual-living"
+      ]
+    },
     "title": "Living Things & What They Need — Illustrated Edition",
     "author": "AlloFlow flagship; authored with AI-generated illustrations, educator review pending",
     "license": "CC-BY-4.0",
@@ -40,27 +46,20 @@
       "timestamp": "2026-12-05T19:40:00.000Z",
       "meta": "Kindergarten • Read-aloud science guide • 4 auto-checking goals",
       "data": {
-        "body": "Teacher & Family Note: Turn on *Read Aloud* and observe real plants, pets, or park scenes together as you explore!\n\n1. Listen to **What Do Living Things Need?** together and look for clues in the pictures.\n2. Explore **Nature & Living Needs Picture Glossary** and try the **Crossword** or **Word Scramble** with a helper.\n3. Open **Living vs. Nonliving & What Plants Need** and **What Animals Need & Caring for Plants**, and tap labels to check your science observations.\n4. Use **What Living Things Need Poster** as a quick picture checklist.\n5. Play **Sort It: Living, Nonliving, or Survival Need?** and share your reason aloud.\n6. Take **Check Your Science Observations** together.\n7. Practice explaining with **Scientist Talk Starters**, **Nature Scientist Memory Tricks**, and **Curious Nature Questions**.\n8. Plan a healthy home in **Design Challenge: Cozy Habitat & Garden Care Plan!**\n\nChildren may point, speak aloud, draw, or tap answers with a partner or helper.",
+        "body": "## What helps a plant grow?\n\nI see roots in the soil. Water can soak into the soil. The roots take in water.\n\n**Your turn**\n\nPoint to something else a plant needs in the picture. You can draw it near a plant or tell someone where the plant gets it. Think about the leaves on a bright day.\n\n**Check your thinking**\n\nShow the part of the plant you thought about. What clue helped you decide?\n\nYou can stop here. Use the picture or try the task on paper.\n\n## More practice\n\nTeacher & Family Note: Turn on *Read Aloud* and observe real plants, pets, or park scenes together as you explore!\n\n1. Listen to **What Do Living Things Need?** together and look for clues in the pictures.\n2. Explore **Nature & Living Needs Picture Glossary**. Point to, draw or name one thing a plant needs. Show where it gets it. For extra practice, try **Crossword** or **Word Scramble** with a helper.\n3. Open **Living vs. Nonliving & What Plants Need** and **What Animals Need & Caring for Plants**, and tap labels to check your science observations.\n4. Use **What Living Things Need Poster** as a quick picture checklist.\n5. Play **Sort It: Living, Nonliving, or Survival Need?** and point to or explain one clue.\n6. Take **Check Your Science Observations** together.\n7. Practice explaining with **Scientist Talk Starters**, **Nature Scientist Memory Tricks**, and **Curious Nature Questions**.\n8. Plan a healthy home in **Design Challenge: Cozy Habitat & Garden Care Plan!**\n\nChildren may point, speak aloud, draw, or tap answers with a partner or helper.",
         "objectives": [
           {
-            "id": "ks-goal-crossword",
-            "label": "Try the glossary Crossword with a helper",
-            "kind": "game",
-            "gameType": "crossword",
-            "resourceRef": "ks-glossary"
-          },
-          {
-            "id": "ks-goal-scramble",
-            "label": "Try the glossary Word Scramble with a helper",
-            "kind": "game",
-            "gameType": "wordScramble",
-            "resourceRef": "ks-glossary"
+            "id": "ks-goal-show",
+            "label": "I showed one thing a plant needs",
+            "kind": "manual",
+            "resourceRef": "ks-visual-living"
           },
           {
             "id": "ks-goal-sort",
-            "label": "Play the Living Things Concept Sort",
-            "kind": "visited",
-            "resourceRef": "ks-sort"
+            "label": "Sort all the living and nonliving things and needs",
+            "kind": "game",
+            "resourceRef": "ks-sort",
+            "gameType": "conceptSort"
           },
           {
             "id": "ks-goal-quiz",
@@ -1022,123 +1021,147 @@
         "questions": [
           {
             "type": "mcq",
-            "question": "Why are a sunflower and a brown bunny BOTH living things?",
+            "question": "What shows that a sunflower and a bunny are both living things?",
             "options": [
-              "They are both bright yellow and soft to touch",
-              "They both run fast across the grassy park",
-              "They both grow and need water, air, and energy",
-              "They both sit still without changing over time"
+              "Both feel soft.",
+              "Both run fast.",
+              "Both need water.",
+              "Both stay the same."
             ],
-            "correctAnswer": "They both grow and need water, air, and energy",
+            "correctAnswer": "Both need water.",
             "conceptLabel": "living vs nonliving clues",
             "studyKey": "living-traits",
             "optionFeedback": [
-              "Color and softness can belong to toys too—look for what both living things do to stay alive.",
-              "Sunflowers stay rooted in one spot! Plants are still living even when they do not run.",
-              "Yes! Both the sunflower and the bunny grow and need water, air, and energy to live.",
-              "Living things grow and change over time—sitting unchanged is a clue for something nonliving."
+              "A toy can be soft too. Think of something the plant and the bunny need to live.",
+              "A sunflower stays in one spot. What changes as it gets older?",
+              "A seedling gets taller and a baby bunny gets bigger. Both need water to live.",
+              "Picture a tiny sprout and a tall sunflower. What changed?"
             ],
-            "transferPrompt": "How do you know a classroom goldfish and a potted bean sprout are BOTH living things even though they look very different?"
+            "transferPrompt": "Think of a goldfish and a bean sprout. Show or say one way you can tell that both are alive.",
+            "transferCriteria": [
+              "I thought about both living things.",
+              "I gave a clue they share."
+            ]
           },
           {
             "type": "mcq",
-            "question": "What do green plants use to make their own food that animals do NOT use to make food?",
+            "question": "What gives green leaves the energy to make food?",
             "options": [
-              "Sunlight shining on their green leaves",
-              "Wooden wagons rolling across the grass",
-              "Cozy twig nests built high in branches",
-              "Acorns and red berries found on bushes"
+              "Sunlight",
+              "A wagon",
+              "A nest",
+              "Berries"
             ],
-            "correctAnswer": "Sunlight shining on their green leaves",
+            "correctAnswer": "Sunlight",
             "conceptLabel": "plant needs",
             "studyKey": "plant-sunlight",
             "optionFeedback": [
-              "Right! Green leaves use sunlight, air, and water to make food—animals have to eat food instead.",
-              "A wooden wagon is a nonliving toy—plants do not use toys to make food.",
-              "Nests give baby birds safe shelter, but green plants make food using sunlight on their leaves.",
-              "Animals eat acorns and berries for food, while green plants use sunlight to make their own food."
+              "Leaves use energy from sunlight to make food with water and a gas in the air.",
+              "You could use a wagon to move a pot. What reaches the leaves from the sky?",
+              "A nest shelters a bird. Think about what reaches the leaves on a bright day.",
+              "Animals can eat berries. What helps the plant make its own food?"
             ],
-            "transferPrompt": "Why do people put houseplants near a bright sunny window instead of inside a dark closet?"
+            "transferPrompt": "Point to or describe a place in a room where a plant could get light. Why did you pick it?",
+            "transferCriteria": [
+              "I chose a spot.",
+              "I showed where light comes from."
+            ]
           },
           {
             "type": "mcq",
-            "question": "Why does a baby bird need a twig nest or a fox kit need a hollow oak tree?",
+            "question": "A baby bird has a nest. A young fox has a den. What do both homes give them?",
             "options": [
-              "To soak up sunlight and grow taller roots",
-              "To make rain clouds form in the open sky",
-              "To turn nonliving pebbles into fresh fruit",
-              "For safe shelter from harsh weather and danger"
+              "Roots to grow",
+              "Rain to drink",
+              "Fruit to eat",
+              "Shelter from danger"
             ],
-            "correctAnswer": "For safe shelter from harsh weather and danger",
+            "correctAnswer": "Shelter from danger",
             "conceptLabel": "animal shelter",
             "studyKey": "animal-shelter",
             "optionFeedback": [
-              "Birds and foxes are animals, not plants—they do not grow roots to soak up sunlight.",
-              "Nests and hollow trees do not make rain; think about how they protect young animals.",
-              "Pebbles are nonliving rocks and never turn into fruit. What does a cozy nest keep out?",
-              "Exactly! Nests and hollow tree dens give animals safe shelter from rain, wind, cold, and predators."
+              "Plants grow roots. What does a young animal need while it rests?",
+              "Rain comes from clouds. What can a den help a fox do when rain falls?",
+              "Fruit grows on plants. Think of a place a baby animal can hide.",
+              "A nest or den gives young animals a place to rest and hide. This is shelter."
             ],
-            "transferPrompt": "What kind of safe shelter might a rabbit or a turtle use when a thunderstorm rolls through the park?"
+            "transferPrompt": "Draw or describe a place a rabbit could hide. Show what makes it a good shelter.",
+            "transferCriteria": [
+              "I chose a hiding place.",
+              "I showed how it helps the rabbit."
+            ]
           },
           {
             "type": "mcq",
-            "question": "One classroom planter grew lush and green while the second planter drooped and wilted. What was the second planter missing?",
+            "question": "A plant sits in a dark corner. Its soil is dry. What does it need?",
             "options": [
-              "Loud music and shiny plastic toy blocks",
-              "Warm sunlight and regular fresh water",
-              "A heavy gray boulder placed on its leaves",
-              "Extra toy buckets stacked around the box"
+              "Music and toys",
+              "Light and water",
+              "Rocks on its leaves",
+              "More empty pots"
             ],
-            "correctAnswer": "Warm sunlight and regular fresh water",
+            "correctAnswer": "Light and water",
             "conceptLabel": "observing plant care evidence",
             "studyKey": "plant-care",
             "optionFeedback": [
-              "Plants do not need music or plastic blocks—check the healthy planter vs. the dry wilted planter.",
-              "Spot on! The wilted planter had dry, cracked soil and lacked sunlight and regular water.",
-              "Putting a heavy boulder on leaves would block sunlight and crush the plant.",
-              "Toy buckets are nonliving objects and cannot feed or water a thirsty plant."
+              "Look at the dark corner and dry soil. Which of those clues would a toy change?",
+              "Light helps a plant make food. Roots take in water from damp soil. Both clues matter.",
+              "A rock can cover a leaf. How could the leaf get more light?",
+              "The plant has a pot already. Check the soil and the spot where the plant sits."
             ],
-            "transferPrompt": "You notice your family’s potted herb has drooping leaves and dry soil. What two things will you check first to help it recover?"
+            "transferPrompt": "A potted plant is drooping. Show or name two things you could check before deciding what it needs.",
+            "transferCriteria": [
+              "I checked the soil.",
+              "I checked the light."
+            ]
           },
           {
             "type": "mcq",
-            "question": "A red toy wagon rolls fast down a hill. Is the red toy wagon a living thing?",
+            "question": "A toy wagon rolls down a hill. Which clue shows it is a nonliving thing?",
             "options": [
-              "Yes, because anything that rolls must be alive",
-              "Yes, because wagons live outdoors in parks",
-              "No, because it does not eat, drink, or grow",
-              "No, because only animals with fur are living"
+              "It rolls fast.",
+              "It stays outside.",
+              "It never grows.",
+              "It has no fur."
             ],
-            "correctAnswer": "No, because it does not eat, drink, or grow",
+            "correctAnswer": "It never grows.",
             "conceptLabel": "movement misconception",
             "studyKey": "nonliving-wagon",
             "optionFeedback": [
-              "A wagon only rolls when someone pushes or pulls it—moving alone does not make something alive.",
-              "Rocks and benches stay outdoors in parks too, yet they are nonliving.",
-              "Yes! A toy wagon does not eat, drink water, breathe air, or grow bigger, so it is nonliving.",
-              "Plants, birds, fish, and frogs are living things even though they do not have fur!"
+              "A moving thing can be alive or nonliving. What happens to a baby animal as time passes?",
+              "Trees live outside too. What can a tree do that a wagon cannot do?",
+              "A wagon can roll, but it never grows from a baby or a seed. It needs no food or water.",
+              "Fish and plants have no fur. What do they do as they get older?"
             ],
-            "transferPrompt": "A kite flies high in the wind across the park. Is the kite living or nonliving, and how do you know?"
+            "transferPrompt": "A kite moves in the wind. Is it living or nonliving? Point to or name a clue that helps you decide.",
+            "transferCriteria": [
+              "I made a choice.",
+              "I used a clue besides moving."
+            ]
           },
           {
             "type": "mcq",
-            "question": "Why is a sunny forest pond a great habitat for a green frog?",
+            "question": "What can a pond give a frog that needs food and a place to hide?",
             "options": [
-              "It gives the frog water, food, air, and safe shelter",
-              "It keeps the frog completely dry with no plants",
-              "It has toy wagons and smooth buckets to ride in",
-              "It hides the frog from every drop of water"
+              "Bugs and tall plants",
+              "Dry sand and dust",
+              "Toys and buckets",
+              "Stones and dry leaves"
             ],
-            "correctAnswer": "It gives the frog water, food, air, and safe shelter",
+            "correctAnswer": "Bugs and tall plants",
             "conceptLabel": "habitats meet needs",
             "studyKey": "frog-habitat",
             "optionFeedback": [
-              "Yes! A sunny forest pond gives the frog fresh water, insects to eat, air, and safe places to hide.",
-              "Frogs need moist water and pond plants—a completely dry place would not meet their needs.",
-              "Toy wagons and buckets are nonliving playthings, not survival needs for a frog.",
-              "Frogs need water to keep their skin moist and lay eggs—hiding from water would hurt them."
+              "A frog can eat insects and hide among pond plants. A habitat meets a living thing’s needs.",
+              "Picture a frog looking for a meal. What might it catch near the water?",
+              "A bucket can hold water. What could a frog eat at a pond?",
+              "A stone might help a frog hide. Which pair also offers food to catch?"
             ],
-            "transferPrompt": "Would a dry sandy parking lot be a good habitat for a frog? Tell which survival needs are missing."
+            "transferPrompt": "Compare a pond with a dry parking lot. Show or tell where a frog could find food and a place to hide.",
+            "transferCriteria": [
+              "I chose a place.",
+              "I showed food and shelter."
+            ]
           },
           {
             "type": "shortAnswer",

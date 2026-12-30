@@ -158,7 +158,7 @@
       var obj = safeParse(raw);
       if (!obj || typeof obj !== 'object') return;
       if (typeof obj.semesterFilter === 'string' && /^(all|1|2)$/.test(obj.semesterFilter)) state.semesterFilter = obj.semesterFilter;
-      if (typeof obj.zoneFilter === 'string' && /^(all|bridge|builder|advanced)$/.test(obj.zoneFilter)) state.zoneFilter = obj.zoneFilter;
+      if (typeof obj.zoneFilter === 'string' && /^(all|elem|bridge|builder|advanced)$/.test(obj.zoneFilter)) state.zoneFilter = obj.zoneFilter;
       if (typeof obj.unitId === 'string' && bank && bank.getUnit(obj.unitId)) state.unitId = obj.unitId;
       if (typeof obj.customText === 'string') state.customText = obj.customText.slice(0, 3000);
       if (obj.mode === 'probe' || obj.mode === 'practice') state.mode = obj.mode;
@@ -180,9 +180,25 @@
     try { if (window.localStorage) window.localStorage.setItem(STORE_KEY, JSON.stringify(Object.assign({}, state, { customText: '' }))); } catch (_) {}
   }
 
-  function showHandoffBanner(msg) {
+  var GRAM_FROM_MAP = {
+    console: { label: 'Class progress', href: 'packets-district-console.html' },
+    'district-console': { label: 'Class progress', href: 'packets-district-console.html' },
+    'week-planner': { label: 'Weekly Rotation Planner', href: 'packets-week-planner.html' },
+    week: { label: 'Weekly Rotation Planner', href: 'packets-week-planner.html' },
+    'lesson-block': { label: 'Small-Group Lesson Block', href: 'packets-lesson-block.html' },
+    block: { label: 'Small-Group Lesson Block', href: 'packets-lesson-block.html' },
+    results: { label: 'Add up results', href: 'packets-results.html' },
+    progress: { label: 'My Reading & Math Progress', href: 'packets-my-progress.html' },
+    alloflow: { label: 'AlloFlow', href: 'packets.html' },
+  };
+
+  function showHandoffBanner(msg, opts) {
+    var o = opts && typeof opts === 'object' ? opts : {};
     var text = String(msg || '').trim();
-    if (!text) return;
+    var fromKey = String(o.from || '').trim().toLowerCase();
+    var fromCtx = fromKey && Object.prototype.hasOwnProperty.call(GRAM_FROM_MAP, fromKey) ? GRAM_FROM_MAP[fromKey] : null;
+    var words = Array.isArray(o.words) ? o.words.filter(Boolean) : [];
+    if (!text && !fromCtx && !words.length) return;
     var step1 = $('step-1');
     if (step1) {
       var box = $('handoff-note');
@@ -192,11 +208,22 @@
         box.setAttribute('role', 'status');
         box.setAttribute('aria-live', 'polite');
         box.setAttribute('data-handoff-note', '1');
+        box.setAttribute('data-handoff-banner', '');
         var firstBlock = step1.querySelector('.block');
         if (firstBlock) step1.insertBefore(box, firstBlock);
         else step1.appendChild(box);
       }
-      box.textContent = text;
+      box.textContent = '';
+      if (text) box.appendChild(el('p', '', text));
+      if (words.length) box.appendChild(el('p', 'result-sub', 'Focus words: ' + words.join(', ')));
+      if (fromCtx) {
+        var retRow = el('div', 'actions');
+        var retLink = el('a', 'btn btn-small', 'Return to ' + fromCtx.label);
+        retLink.setAttribute('href', fromCtx.href);
+        retLink.setAttribute('data-return-context-link', fromKey);
+        retRow.appendChild(retLink);
+        box.appendChild(retRow);
+      }
       box.hidden = false;
     }
   }
@@ -226,7 +253,7 @@
   function applyHandoffDraft(draft) {
     if (!draft || typeof draft !== 'object' || draft.kind !== 'grammar') return false;
     var band = String(draft.recommendationBand || '').trim().toLowerCase();
-    var targetZone = /^(bridge|builder|advanced)$/.test(String(draft.zone || ''))
+    var targetZone = /^(elem|bridge|builder|advanced)$/.test(String(draft.zone || ''))
       ? String(draft.zone)
       : (band === 'reteach' ? 'bridge' : (band === 'advance' ? 'advanced' : 'builder'));
     state.zoneFilter = targetZone;
@@ -284,28 +311,78 @@
 
   function applyHash() {
     var raw = String((window.location && window.location.hash) || '').replace(/^#/, '');
-    if (!raw || raw === 'import-draft') return;
-    if (raw === 'check-mode') { state.mode = 'probe'; return; }
-    if (raw === 'practice-mode') { state.mode = 'practice'; return; }
-    var params = {};
-    raw.split('&').forEach(function (pair) {
-      var eq = pair.indexOf('=');
-      if (eq > 0) params[pair.slice(0, eq)] = decodeURIComponent(pair.slice(eq + 1));
-    });
-    if (params.semester && /^(1|2|all)$/.test(params.semester)) {
-      state.semesterFilter = params.semester;
+    if (!raw || raw === 'import-draft' || raw === 'open-file') return;
+    var hasKnown = false;
+    if (raw === 'check-mode') { state.mode = 'probe'; hasKnown = true; }
+    else if (raw === 'practice-mode') { state.mode = 'practice'; hasKnown = true; }
+    else {
+      var params = Object.create(null);
+      raw.split('&').forEach(function (pair) {
+        var eq = pair.indexOf('=');
+        if (eq > 0) {
+          var k = pair.slice(0, eq).trim().toLowerCase();
+          if (!k || k === '__proto__' || k === 'constructor' || k === 'prototype') return;
+          var rawV = pair.slice(eq + 1);
+          try { params[k] = decodeURIComponent(rawV.replace(/\+/g, ' ')); } catch (_) { params[k] = rawV; }
+        }
+      });
+      if (params.semester && /^(1|2|all)$/.test(params.semester)) {
+        state.semesterFilter = params.semester;
+        hasKnown = true;
+      }
+      if (params.unit && bank && bank.getUnit(params.unit)) { state.unitId = params.unit; hasKnown = true; }
+      if (params.zone && /^(elem|bridge|builder|advanced)$/.test(params.zone.toLowerCase())) {
+        state.zoneFilter = params.zone.toLowerCase();
+        hasKnown = true;
+      }
+      if (!params.unit && bank && typeof bank.filterUnits === 'function' && (params.zone || params.semester)) {
+        var list = bank.filterUnits({ zone: state.zoneFilter, semester: state.semesterFilter });
+        if (list && list.length) state.unitId = list[0].id;
+      }
+      if (params.mode === 'probe' || params.mode === 'check') { state.mode = 'probe'; hasKnown = true; }
+      if (params.mode === 'practice') { state.mode = 'practice'; hasKnown = true; }
+      if (params.title) { state.title = String(params.title).slice(0, 80); hasKnown = true; }
+
+      var carriedLearners = [];
+      var learnersRaw = params.learners || params.learner || '';
+      if (learnersRaw) {
+        hasKnown = true;
+        var seenL = Object.create(null);
+        learnersRaw.split(/[\r\n,;]+/).forEach(function (tok) {
+          var clean = String(tok || '').replace(/[^\w .-]+/g, '').replace(/\s+/g, ' ').trim().slice(0, 40);
+          if (!clean || /^smallgroup$/i.test(clean) || seenL[clean.toLowerCase()] || carriedLearners.length >= MAX_STUDENTS) return;
+          seenL[clean.toLowerCase()] = true;
+          carriedLearners.push(clean);
+        });
+        if (carriedLearners.length && $('f-batch-names')) {
+          $('f-batch-names').value = carriedLearners.join('\n');
+          if ($('batch')) $('batch').open = true;
+        }
+      }
+      var carriedWords = [];
+      if (params.words) {
+        hasKnown = true;
+        var seenW = Object.create(null);
+        params.words.split(/[\r\n,;]+/).forEach(function (tok) {
+          var cw = String(tok || '').replace(/[^A-Za-z0-9' -]+/g, '').replace(/\s+/g, ' ').trim().slice(0, 48);
+          if (!cw || seenW[cw.toLowerCase()] || carriedWords.length >= 16) return;
+          seenW[cw.toLowerCase()] = true;
+          carriedWords.push(cw);
+        });
+      }
+      var fromKey = params.from ? String(params.from).trim().toLowerCase().slice(0, 40) : '';
+      if (fromKey) hasKnown = true;
+      if (fromKey || carriedLearners.length || carriedWords.length) {
+        var fromCtx = Object.prototype.hasOwnProperty.call(GRAM_FROM_MAP, fromKey) ? GRAM_FROM_MAP[fromKey] : null;
+        var msg = fromCtx
+          ? ('Launched from ' + fromCtx.label + (carriedLearners.length ? (' for ' + carriedLearners.join(', ')) : '') + '.')
+          : (carriedLearners.length ? ('Loaded code name' + (carriedLearners.length === 1 ? '' : 's') + ': ' + carriedLearners.join(', ') + '.') : '');
+        showHandoffBanner(msg, { from: fromKey, words: carriedWords });
+      }
     }
-    if (params.unit && bank && bank.getUnit(params.unit)) state.unitId = params.unit;
-    if (params.zone && /^(bridge|builder|advanced)$/.test(params.zone)) {
-      state.zoneFilter = params.zone;
+    if (hasKnown && window.history && typeof window.history.replaceState === 'function' && window.location) {
+      try { window.history.replaceState(null, '', window.location.pathname + (window.location.search || '')); } catch (_) {}
     }
-    if (!params.unit && bank && typeof bank.filterUnits === 'function' && (params.zone || params.semester)) {
-      var list = bank.filterUnits({ zone: state.zoneFilter, semester: state.semesterFilter });
-      if (list && list.length) state.unitId = list[0].id;
-    }
-    if (params.mode === 'probe' || params.mode === 'check') state.mode = 'probe';
-    if (params.mode === 'practice') state.mode = 'practice';
-    if (params.title) state.title = String(params.title).slice(0, 80);
   }
 
   function fileSize(bytes) {
@@ -330,7 +407,7 @@
     if (!host || !bank) return;
     host.textContent = '';
     syncFilterButtons();
-    var zoneLabel = { bridge: 'Core Foundations', builder: 'Expanding & Combining', advanced: 'Academic Syntax' };
+    var zoneLabel = { elem: 'Elementary Foundations', bridge: 'Core Foundations', builder: 'Expanding & Combining', advanced: 'Academic Syntax' };
     var list = typeof bank.filterUnits === 'function'
       ? bank.filterUnits({ zone: state.zoneFilter, semester: state.semesterFilter })
       : bank.getUnitsByZone(state.zoneFilter);
@@ -502,19 +579,20 @@
     var store = window.AlloGramModelAudio;
     if (!store || !store.units) return false;
     if (store.loadedZones && store.loadedZones[zone]) return true;
-    if (store.items && Object.keys(store.units).length >= 24) return true;
+    if (store.items && Object.keys(store.units).length >= 31) return true;
     return false;
   }
 
   function ensureGramZoneAudio(zone) {
     var z = String(zone || '').toLowerCase();
-    if (!z || !/^(bridge|builder|advanced)$/.test(z) || hasGramZoneAudio(z)) {
+    if (!z || !/^(elem|bridge|builder|advanced)$/.test(z) || hasGramZoneAudio(z)) {
       return Promise.resolve(true);
     }
     if (_gramShardPromises[z]) return _gramShardPromises[z];
     _gramShardPromises[z] = new Promise(function (resolve) {
       var s = doc.createElement('script');
       s.src = {
+        elem: 'packets_gram_audio_shards/elem.js',
         bridge: 'packets_gram_audio_shards/bridge.js',
         builder: 'packets_gram_audio_shards/builder.js',
         advanced: 'packets_gram_audio_shards/advanced.js',
@@ -639,10 +717,15 @@
     a.href = url;
     a.download = name;
     a.hidden = true;
-    doc.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 15000);
+    var okD = false;
+    try {
+      doc.body.appendChild(a);
+      a.click();
+      okD = true;
+    } finally {
+      if (a.parentNode) a.parentNode.removeChild(a);
+      setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, okD ? 15000 : 0);
+    }
   }
 
   function loadScriptOnce(src) {
@@ -923,6 +1006,134 @@
         setText('build-problem-text', String((err && err.message) || err));
         show('build-problem', true);
       });
+    });
+
+    if ($('btn-grammar-desk-card')) $('btn-grammar-desk-card').addEventListener('click', function () {
+      var btn = $('btn-grammar-desk-card');
+      btn.disabled = true;
+      loadScriptOnce('packets_literacy_desk_cards.js').then(function () {
+        var api = window.AlloPacketLiteracyDeskCards;
+        if (!api || typeof api.buildWritingGrammarDeskCardHtml !== 'function') throw new Error('Desk card builder did not load.');
+        var curU = bank.getUnit(state.unitId);
+        var focus = (curU && (curU.rule || curU.title)) || state.title || '';
+        var res = api.buildWritingGrammarDeskCardHtml({
+          title: 'Academic Writing, Transitions & Syntax Desk Card',
+          focusRule: focus,
+        });
+        triggerDownload(res.fileName, new Blob([res.html], { type: 'text/html;charset=utf-8' }), 'text/html;charset=utf-8');
+      }).catch(function (err) {
+        setText('build-problem-text', String((err && err.message) || err));
+        show('build-problem', true);
+      }).finally(function () { btn.disabled = false; });
+    });
+
+    if ($('btn-grammar-family-slip')) $('btn-grammar-family-slip').addEventListener('click', function () {
+      var btn = $('btn-grammar-family-slip');
+      btn.disabled = true;
+      loadScriptOnce('packets_family_note.js').then(function () {
+        var fnApi = window.AlloPacketFamilyNote;
+        if (!fnApi || typeof fnApi.buildFamilyPracticeNoteHtml !== 'function') throw new Error('Family note builder did not load.');
+        var curU = bank.getUnit(state.unitId);
+        var title = String(state.title || (curU && curU.title) || 'Grammar & Academic Syntax').trim();
+        var items = [];
+        if (curU && curU.ruleSummary) items.push({ primary: 'Unit Focus Rule', secondary: curU.ruleSummary });
+        if (curU && Array.isArray(curU.items)) {
+          curU.items.slice(0, 4).forEach(function (it, idx) {
+            if (it && it.ruleTitle) items.push({ primary: 'Pattern ' + (idx + 1) + ': ' + it.ruleTitle, secondary: it.beforeAfter || it.ruleBody || '' });
+          });
+        }
+        var lang = (Array.isArray(state.homeLanguages) && state.homeLanguages[0]) || 'en';
+        var html = fnApi.buildFamilyPracticeNoteHtml({
+          title: title,
+          studioLabel: 'AlloFlow Grammar & Syntax',
+          homeLang: lang,
+          literacySkill: 'comprehension_talk',
+          items: items,
+          stationBilingual: window.AlloPacketStationBilingual,
+        });
+        var slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'grammar';
+        triggerDownload(slug + '__family-syntax-slip.html', new Blob([html], { type: 'text/html;charset=utf-8' }), 'text/html;charset=utf-8');
+      }).catch(function (err) {
+        setText('build-problem-text', String((err && err.message) || err));
+        show('build-problem', true);
+      }).finally(function () { btn.disabled = false; });
+    });
+
+    if ($('btn-grammar-to-writing')) $('btn-grammar-to-writing').addEventListener('click', function () {
+      var btn = $('btn-grammar-to-writing');
+      btn.disabled = true;
+      Promise.all([
+        loadScriptOnce('packet_sort_write_adapters.js'),
+        loadScriptOnce('packet_choice_builder.js'),
+      ]).then(function () {
+        var swAdapters = window.AlloPacketSortWriteAdapters;
+        var choiceBuilder = window.AlloPacketChoice;
+        if (!swAdapters || !choiceBuilder || typeof choiceBuilder.buildChoicePacket !== 'function') {
+          throw new Error('Structured Writing builder did not load.');
+        }
+        var curU = bank.getUnit(state.unitId);
+        var unitTitle = String((state.title || (curU && curU.title) || 'Academic Syntax')).trim();
+        var unitItems = curU && Array.isArray(curU.items) ? curU.items : [];
+        var modelSents = unitItems.slice(0, 3).map(function (it, idx) {
+          var clean = String(it && (it.correct || it.answer || it.model || it.sentence) || '').trim();
+          return clean ? { part: 'Model ' + (idx + 1), text: clean } : null;
+        }).filter(Boolean);
+        if (!modelSents.length) {
+          modelSents = [
+            { part: 'Model 1', text: 'Because students revised each clause carefully, their paragraph read smoothly.' },
+            { part: 'Model 2', text: 'For example, strong transitions connect evidence directly to the main claim.' },
+          ];
+        }
+        var combineWarmup = {
+          prompt: 'Combine these two short ideas into one clear academic sentence using the syntax rule from "' + unitTitle + '":',
+          sentences: [
+            'Strong writers review their sentence boundaries carefully.',
+            'Readers can follow their ideas without confusion.'
+          ],
+          connectorHint: 'so / because / although',
+          model: 'Because strong writers review their sentence boundaries carefully, readers can follow their ideas without confusion.',
+        };
+        var item = {
+          prompt: 'Write a short 3–5 sentence paragraph applying "' + unitTitle + '". Start by practicing the Sentence-Combining Warm-Up, study the Mentor Models, plan your points, and run the Ear Test.',
+          wordBank: ['Because', 'Although', 'However', 'For example', 'Therefore', 'As a result'],
+          transitionBank: ['First,', 'For example,', 'Because of this,', 'However,', 'In conclusion,'],
+          mentorText: modelSents,
+          combineWarmup: combineWarmup,
+          plannerFields: [
+            { label: 'Main Idea / Claim', prompt: 'State your topic clearly in one complete sentence.' },
+            { label: 'Detail Applying Target Rule', prompt: 'Write a detailed sentence that uses ' + unitTitle + '.' },
+            { label: 'Wrap-Up Sentence', prompt: 'Conclude clearly and check punctuation with the Ear Test.' },
+          ],
+          frames: [
+            'One important idea is ___.',
+            'Because ___, ___.',
+            'In conclusion, ___.',
+          ],
+          starters: [
+            'One clear takeaway is that...',
+            'For example, when...',
+            'As a result,...',
+          ],
+          checklist: [
+            'I completed the Sentence-Combining Warm-Up.',
+            'I applied the target grammar rule (' + unitTitle + ') accurately.',
+            'I used at least one transition word and checked punctuation with the Ear Test.',
+          ],
+        };
+        var builtWrite = choiceBuilder.buildChoicePacket({
+          activity: 'tiered_writing',
+          item: item,
+          title: (unitTitle + ' — Writing Transfer').slice(0, 80),
+          loader: loader,
+          adapters: swAdapters,
+          mode: 'practice',
+        });
+        var slug = unitTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'grammar-unit';
+        triggerDownload(slug + '__writing-transfer.html', new Blob([builtWrite.html], { type: 'text/html;charset=utf-8' }), 'text/html;charset=utf-8');
+      }).catch(function (err) {
+        setText('build-problem-text', String((err && err.message) || err));
+        show('build-problem', true);
+      }).finally(function () { btn.disabled = false; });
     });
 
     if ($('print-di-script')) $('print-di-script').addEventListener('click', function () {

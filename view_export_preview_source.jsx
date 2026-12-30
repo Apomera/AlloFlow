@@ -5147,6 +5147,9 @@ const _BUILDER_RESPONSIVE_LAYOUT_CSS = `
 .allo-docsuite .builder-compact-format select { max-width:9rem; }
 .allo-docsuite .builder-ribbon-tabs { margin-inline-start:auto; }
 .allo-docsuite .builder-ribbon-tabs button { min-height:2rem; }
+.allo-docsuite #builder-ribbon-overflow,.allo-docsuite .builder-tab-arrow,.allo-docsuite [data-builder-mobile-output] { display:none; }
+.allo-docsuite [data-builder-preview-estimate] { overflow-wrap:anywhere; }
+.allo-docsuite [data-builder-preview-estimate] > span:first-child { margin-inline-end:.4em; }
 .allo-docsuite .builder-tool-search-panel { position:absolute; top:100%; inset-inline-start:.5rem; width:min(32rem,calc(100% - 1rem)); max-height:min(60dvh,30rem); overflow:auto; overscroll-behavior:contain; z-index:110; padding:.75rem; border:1px solid #94a3b8; border-radius:.75rem; background:#fff; color:#334155; box-shadow:0 12px 32px #0f172a33; }
 .allo-docsuite .builder-tool-search-panel input { width:100%; min-height:2.75rem; border:1px solid #64748b; border-radius:.5rem; padding:.5rem; background:#fff; color:#0f172a; }
 .allo-docsuite .builder-tool-search-panel button { min-height:2.75rem; }
@@ -5232,18 +5235,31 @@ const _BUILDER_RESPONSIVE_LAYOUT_CSS = `
   .allo-docsuite .builder-workspace-actions > button { padding-inline:.4rem; }
   .allo-docsuite .builder-header-menu > summary { display:flex; align-items:center; justify-content:center; gap:.25rem; padding-inline:.6rem; }
   .allo-docsuite .builder-export-panel { inset-inline:auto .375rem; max-width:calc(100% - .75rem); max-height:calc(100dvh - 100% - 1.5rem); }
+  .allo-docsuite .builder-delivery-fields { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .allo-docsuite .builder-delivery-fields > label { flex-direction:column; align-items:stretch; justify-content:space-between; }
+  .allo-docsuite .builder-delivery-fields > label > span { width:auto; }
+  .allo-docsuite .builder-delivery-fields > label > select { flex:none !important; }
+  .allo-docsuite .builder-header-menu > summary { flex-wrap:wrap; row-gap:0; padding-block:.25rem; }
+  .allo-docsuite [data-builder-mobile-output] { display:block; flex-basis:100%; text-align:center; font-weight:500; }
+  .allo-docsuite .builder-format-switch-menu button { min-width:0; overflow-wrap:anywhere; }
   .allo-docsuite .builder-command-bar { padding:.2rem .375rem; gap:.25rem; }
   .allo-docsuite #builder-quick-access-toolbar { flex-wrap:wrap; min-width:0; max-width:100%; }
   .allo-docsuite #builder-quick-access-customize { position:static; }
   .allo-docsuite #builder-quick-access-customize > div { inset-inline:.375rem auto; max-width:calc(100% - .75rem); max-height:50dvh; overflow:auto; }
   .allo-docsuite .builder-compact-format { flex-wrap:wrap; }
   .allo-docsuite .builder-ribbon-tabs { flex:1 1 12rem; min-width:0; flex-wrap:nowrap; gap:.25rem; }
-  .allo-docsuite .builder-ribbon-tabs [role="tablist"] { flex:1 1 auto; min-width:0; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; -webkit-overflow-scrolling:touch; padding-inline-end:.25rem; border-inline-end:1px solid #e2e8f0; }
-  .allo-docsuite .builder-ribbon-tabs [role="tablist"]::-webkit-scrollbar { display:none; }
-  .allo-docsuite .builder-ribbon-tabs button { padding-inline:.5rem; }
-  .allo-docsuite .builder-ribbon-tabs [role="tablist"]:focus-within { scrollbar-width:thin; }
+  /* One visible tab keeps its existing arrow-key navigation. The rest are available without sideways scrolling. */
+  .allo-docsuite .builder-ribbon-tabs [role="tablist"] { flex:1 1 auto; min-width:0; }
+  .allo-docsuite .builder-ribbon-tabs [aria-selected="false"] { display:none; }
+  .allo-docsuite .builder-ribbon-tabs [role="tab"] { width:100%; min-width:0; overflow-wrap:anywhere; padding-inline:.25rem; border:1px solid #cbd5e1; }
+  .allo-docsuite .builder-tab-arrow { display:inline; }
   .allo-docsuite .builder-ribbon-tabs [role="tab"]:focus-visible { outline-offset:-2px; }
-  .allo-docsuite .builder-ribbon-tabs .builder-ribbon-toggle { justify-content:center; min-width:44px; margin:0; }
+  .allo-docsuite .builder-ribbon-tabs .builder-ribbon-toggle { display:none; }
+  .allo-docsuite #builder-ribbon-overflow { display:block; min-width:0; max-width:50%; }
+  .allo-docsuite #builder-ribbon-overflow > summary { display:flex; align-items:center; justify-content:center; overflow-wrap:anywhere; min-width:44px; padding-inline:.5rem; }
+  .allo-docsuite #builder-ribbon-overflow > summary::-webkit-details-marker { display:none; }
+  .allo-docsuite #builder-ribbon-overflow > div { position:absolute; inset-inline-end:.375rem; top:100%; z-index:110; width:min(16rem,calc(100% - .75rem)); max-height:55dvh; overflow:auto; overscroll-behavior:contain; }
+  .allo-docsuite #builder-ribbon-overflow button { min-height:44px; overflow-wrap:anywhere; }
   .allo-docsuite .builder-ribbon-toggle > span:first-child,
   .allo-docsuite .builder-wide-label { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; white-space:nowrap; clip-path:inset(50%); }
   .allo-docsuite .builder-details-short { display:inline; }
@@ -5260,7 +5276,8 @@ const _BUILDER_RESPONSIVE_LAYOUT_CSS = `
   .allo-docsuite .builder-status-main,.allo-docsuite .builder-status-zoom { display:contents; }
   .allo-docsuite [data-builder-save-status] { min-width:0; flex:1 1 0; overflow-wrap:anywhere; }
   .allo-docsuite .builder-page-summary { display:none; }
-  .allo-docsuite [data-builder-status-toggle] { display:inline-block; }
+  .allo-docsuite [data-builder-status-toggle] { display:inline-block; max-width:42%; }
+  .allo-docsuite [data-builder-preview-estimate] > span:first-child { display:block; margin-inline-end:0; }
   .allo-docsuite .builder-status-zoom > select { max-width:38%; min-width:0; padding-inline:.25rem; }
   .allo-docsuite [data-status-open="false"] :is(.builder-editing-state,[data-tracking-active="false"],#builder-status-info > div,.builder-status-details,#builder-zoom-buttons) { display:none; }
   .allo-docsuite .builder-status-zoom > select,.allo-docsuite .builder-compact-format select { padding-inline-end:1.1rem !important; background-position:right .1rem center !important; background-size:1rem !important; text-overflow:ellipsis; }
@@ -5313,6 +5330,9 @@ const _BUILDER_RESPONSIVE_LAYOUT_CSS = `
   .allo-docsuite .builder-document-heading { display:block; flex:1 1 0; min-width:0; }
   .allo-docsuite .builder-document-heading h2 { max-width:100%; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
   .allo-docsuite .builder-workspace-actions { width:auto; flex-wrap:nowrap; }
+  .allo-docsuite [data-builder-mobile-output] { display:none; }
+  .allo-docsuite #builder-ribbon-overflow > summary { padding-inline:.15rem; }
+  .allo-docsuite #builder-ribbon-overflow > summary > span:first-child { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
   .allo-docsuite .builder-header-menu { flex:0 1 auto; }
   .allo-docsuite .builder-header-menu > summary { padding-inline:.5rem; }
   .allo-docsuite .builder-command-bar { padding:.125rem .375rem; }
@@ -5337,8 +5357,10 @@ const _BUILDER_RESPONSIVE_LAYOUT_CSS = `
   .allo-docsuite .builder-find-icon { display:block; margin:auto; }
   .allo-docsuite .builder-find-icon + span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
 }
-/* Keep high-contrast outlines on the controls, without boxing every parent. */
 @media(max-width:1023px) and (max-height:600px) {
+  /* Let two-line labels use the touch target itself on short screens. */
+  .allo-docsuite .builder-ribbon-tabs [role="tab"],.allo-docsuite [data-builder-status-toggle] { min-height:44px; padding-block:0; }
+  /* Keep high-contrast outlines on the controls, without boxing every parent. */
   :is(.theme-contrast,[data-reading-theme="highContrast"]) .allo-docsuite :is(.builder-dialog,.builder-preview-shell,#builder-quick-access-toolbar,.builder-command-bar,[data-builder-status-bar]) { border-width:0 !important; }
   :is(.theme-contrast,[data-reading-theme="highContrast"]) .allo-docsuite .builder-dialog :is(.builder-workspace-header,[data-builder-left-out]) { border-width:0 0 2px !important; }
   :is(.theme-contrast,[data-reading-theme="highContrast"]) .allo-docsuite :is(.builder-workspace-header,.builder-command-bar,[data-builder-status-bar]) { padding-block:1px; }
@@ -6700,6 +6722,7 @@ function ExportPreviewView(props) {
   const [isFocusMode, setIsFocusMode] = React.useState(false);
   const [mobileSettingsOpen, setMobileSettingsOpen] = React.useState(() => (typeof window === 'undefined' || !window.matchMedia?.('(max-width:1023px)').matches) && _readBuilderViewPreferences().settingsOpen);
   const mobileSettingsButtonRef = React.useRef(null);
+  const resourceReviewOpenerRef = React.useRef(null);
   const [editorZoom, setEditorZoom] = React.useState(() => _readBuilderViewPreferences().zoom);
   const [editorZoomMode, setEditorZoomMode] = React.useState(() => _readBuilderViewPreferences().zoomMode);
   const [editorPageView, setEditorPageView] = React.useState(() => _readBuilderViewPreferences().pageView);
@@ -6954,6 +6977,7 @@ function ExportPreviewView(props) {
   const citationEditorOpenerRef = React.useRef(null);
   const citationDoiRunRef = React.useRef(0);
   const imageInsertRunRef = React.useRef(0);
+  const imageTargetRef = React.useRef(null);
   const writingCheckRunRef = React.useRef(0);
   const auditRunRef = React.useRef(0);
   const expertRunRef = React.useRef(0);
@@ -6995,15 +7019,19 @@ function ExportPreviewView(props) {
     return window.AlloFlowUX.prompt(message, defaultValue || '', options || {});
   }, [addToast]);
 
-  React.useEffect(() => () => {
-    mountedRef.current = false;
-    draftCaptureRef.current?.cancel();
-    imageInsertRunRef.current += 1;
-    writingCheckRunRef.current += 1;
-    auditRunRef.current += 1;
-    expertRunRef.current += 1;
-    citationDoiRunRef.current += 1;
-    try { rulerDragCleanupRef.current?.(); } catch (_) {}
+  React.useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      draftCaptureRef.current?.cancel();
+      imageInsertRunRef.current += 1;
+      imageTargetRef.current = null;
+      writingCheckRunRef.current += 1;
+      auditRunRef.current += 1;
+      expertRunRef.current += 1;
+      citationDoiRunRef.current += 1;
+      try { rulerDragCleanupRef.current?.(); } catch (_) {}
+    };
   }, []);
 
   // Capture the launch control before the following focus-trap effect moves
@@ -7150,7 +7178,7 @@ function ExportPreviewView(props) {
     const onDismissTools = () => {
       if (toolSearchOpen) { closeBuilderToolSearch(); return; }
       const dialog = exportDialogRef.current;
-      const menu = dialog?.querySelector('#builder-export-menu[open]');
+      const menu = dialog?.querySelector('#builder-export-menu[open]') || dialog?.querySelector('#builder-ribbon-overflow[open]');
       if (menu) { menu.open = false; menu.querySelector('summary')?.focus(); return; }
       setRibbonCollapsed(true);
       dialog?.querySelector('.builder-ribbon-tabs [aria-selected="true"]')?.focus();
@@ -7201,8 +7229,10 @@ function ExportPreviewView(props) {
   }, [showExportPreview, isFocusMode, setBuilderFocusMode, openFindTools, toolSearchOpen, closeBuilderToolSearch, openBuilderToolSearch]);
 
   const closeBuilderSettings = React.useCallback(() => {
+    const opener = resourceReviewOpenerRef.current || mobileSettingsButtonRef.current;
+    resourceReviewOpenerRef.current = null;
     setMobileSettingsOpen(false);
-    window.setTimeout(() => mobileSettingsButtonRef.current?.focus(), 0);
+    window.setTimeout(() => opener?.focus(), 0);
   }, []);
   const closeBuilderMenu = React.useCallback((menu, restoreFocus = true) => {
     if (!menu) return;
@@ -7214,8 +7244,23 @@ function ExportPreviewView(props) {
     if (event.key !== 'Escape' || !event.currentTarget.open || event.target.closest('details[open]') !== event.currentTarget) return;
     event.preventDefault(); event.stopPropagation(); closeBuilderMenu(event.currentTarget);
   }, [closeBuilderMenu]);
+  const reviewResources = (event) => {
+    const menu = event.currentTarget.closest('details');
+    resourceReviewOpenerRef.current = menu?.querySelector('summary');
+    closeBuilderMenu(menu, false);
+    if (isFocusMode) setBuilderFocusMode(false);
+    if (mobileSettingsOpen && !isFocusMode) exportDialogRef.current?.querySelector('#builder-included-resources')?.focus();
+    else setMobileSettingsOpen(true);
+  };
   React.useEffect(() => {
-    if (!showExportPreview || !mobileSettingsOpen || isFocusMode) return;
+    if (!showExportPreview || !mobileSettingsOpen || isFocusMode) {
+      resourceReviewOpenerRef.current = null;
+      return;
+    }
+    if (resourceReviewOpenerRef.current) {
+      exportDialogRef.current?.querySelector('#builder-included-resources')?.focus();
+      return;
+    }
     if (typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(max-width:1023px)').matches) {
       const timer = window.setTimeout(() => (document.querySelector('#builder-settings-panel [data-builder-settings-close]') || document.querySelector('#builder-settings-panel button'))?.focus(), 0);
       return () => window.clearTimeout(timer);
@@ -7224,7 +7269,7 @@ function ExportPreviewView(props) {
   React.useEffect(() => {
     if (!showExportPreview) return;
     const closeOutsideMenu = (event) => {
-      exportDialogRef.current?.querySelectorAll('#builder-export-menu[open], .builder-status-details[open], #builder-quick-access-customize[open], #builder-styles-manager[open], #builder-document-templates[open]').forEach((menu) => {
+      exportDialogRef.current?.querySelectorAll('#builder-export-menu[open], .builder-status-details[open], #builder-quick-access-customize[open], #builder-ribbon-overflow[open], #builder-styles-manager[open], #builder-document-templates[open]').forEach((menu) => {
         if (!menu.contains(event.target)) closeBuilderMenu(menu, false);
       });
     };
@@ -7232,15 +7277,28 @@ function ExportPreviewView(props) {
     return () => document.removeEventListener('pointerdown', closeOutsideMenu, true);
   }, [showExportPreview, closeBuilderMenu]);
 
-  const closeImageDialog = React.useCallback(() => {
+  const rememberImageTarget = React.useCallback(() => {
+    const doc = exportPreviewRef.current?.contentDocument;
+    imageTargetRef.current = { doc, body: doc?.body, token: doc?.__alloBuilderCaptureToken, context: draftContextRef.current };
+  }, [exportPreviewRef]);
+  const resetImageDialog = React.useCallback(() => {
     imageInsertRunRef.current += 1;
+    imageTargetRef.current = null;
+    imageInsertionRangeRef.current = null;
     setImageInsertBusy(false);
     setPendingImageFile(null);
     setImageAltText('');
     setImageDecorative(false);
     setImageAltError('');
-    window.setTimeout(() => (imageOpenerRef.current || imageAddButtonRef.current)?.focus(), 0);
   }, []);
+  const closeImageDialog = React.useCallback(() => {
+    resetImageDialog();
+    window.setTimeout(() => (imageOpenerRef.current || imageAddButtonRef.current)?.focus(), 0);
+  }, [resetImageDialog]);
+  React.useEffect(() => {
+    const target = imageTargetRef.current;
+    if (target && (!showExportPreview || target.context !== draftContext)) resetImageDialog();
+  }, [showExportPreview, draftContext, resetImageDialog]);
 
   React.useEffect(() => {
     if (!showExportPreview || pendingImageFile || pendingBackup) return undefined;
@@ -7262,8 +7320,7 @@ function ExportPreviewView(props) {
           setCompactStatusOpen(false);
           statusToggle.focus();
         } else if (dialog.getAttribute('data-builder-settings-open') === 'true') {
-          event.stopPropagation(); setMobileSettingsOpen(false);
-          window.setTimeout(() => mobileSettingsButtonRef.current?.focus(), 0);
+          event.stopPropagation(); closeBuilderSettings();
         } else if (dialog.getAttribute('data-builder-focus') === 'true') {
           setBuilderFocusMode(false);
         } else if (!dialog.querySelector('#builder-tool-tray')?.hidden) {
@@ -7281,7 +7338,7 @@ function ExportPreviewView(props) {
     };
     dialog.addEventListener('keydown', onKeyDown);
     return () => dialog.removeEventListener('keydown', onKeyDown);
-  }, [showExportPreview, pendingImageFile, Boolean(pendingBackup), setShowExportPreview, setBuilderFocusMode]);
+  }, [showExportPreview, pendingImageFile, Boolean(pendingBackup), setShowExportPreview, setBuilderFocusMode, closeBuilderSettings]);
 
   React.useEffect(() => {
     if (!pendingImageFile) return undefined;
@@ -7328,14 +7385,24 @@ function ExportPreviewView(props) {
       return;
     }
     const runId = ++imageInsertRunRef.current;
+    const target = imageTargetRef.current;
+    const doc = target?.doc;
+    // The preview can be rewritten while reading the file or decoding the image.
+    const canInsert = () => {
+      if (!mountedRef.current || runId !== imageInsertRunRef.current) return false;
+      if (doc?.body && doc === exportPreviewRef.current?.contentDocument && doc.body === target.body
+          && doc.__alloBuilderCaptureToken === target.token && draftContextRef.current === target.context) return true;
+      closeImageDialog();
+      addToast && addToast(builderText("export_preview.ui.the_image_changed_while_its_description", "The image changed while its description was open. Select it again."), 'info');
+      return false;
+    };
+    if (!canInsert()) return;
     setImageInsertBusy(true);
     const reader = new FileReader();
     reader.onload = (ev) => {
-      if (!mountedRef.current || runId !== imageInsertRunRef.current) return;
-      const iframe = exportPreviewRef.current;
-      const doc = iframe?.contentDocument;
+      if (!canInsert()) return;
       const dataUrl = ev?.target?.result;
-      if (!doc || typeof dataUrl !== 'string') {
+      if (typeof dataUrl !== 'string') {
         setImageInsertBusy(false);
         addToast && addToast(builderText("export_preview.ui.preview_not_ready_yet", "Preview not ready yet."), 'error');
         return;
@@ -7351,7 +7418,7 @@ function ExportPreviewView(props) {
       img.setAttribute('tabindex', '0');
       img.setAttribute('data-allo-crop-tabindex-added', 'added');
       img.onload = () => {
-        if (!mountedRef.current || runId !== imageInsertRunRef.current) return;
+        if (!canInsert()) return;
         const pixels = (img.naturalWidth || 0) * (img.naturalHeight || 0);
         if (!img.naturalWidth || img.naturalWidth > 10000 || img.naturalHeight > 10000 || pixels > 25000000) {
           img.onload = null;
@@ -7376,23 +7443,22 @@ function ExportPreviewView(props) {
           const InputEventCtor = doc.defaultView?.Event || Event;
           doc.body?.dispatchEvent(new InputEventCtor('input', { bubbles: true }));
         } catch (_) {}
-        imageInsertionRangeRef.current = null;
         closeImageDialog();
         addToast && addToast(decorative ? builderText("export_preview.ui.decorative_image_inserted", "Decorative image inserted.") : builderText("export_preview.ui.image_inserted_with_alternative_text", "Image inserted with alternative text."), 'success');
       };
       img.onerror = () => {
-        if (!mountedRef.current || runId !== imageInsertRunRef.current) return;
+        if (!canInsert()) return;
         setImageInsertBusy(false);
         addToast && addToast(builderText("export_preview.ui.could_not_decode_that_image", "Could not decode that image."), 'error');
       };
       img.src = dataUrl;
     };
-    reader.onerror = () => {
-      if (!mountedRef.current || runId !== imageInsertRunRef.current) return;
+    reader.onabort = reader.onerror = () => {
+      if (!canInsert()) return;
       setImageInsertBusy(false);
       addToast && addToast(builderText("export_preview.ui.could_not_read_that_image", "Could not read that image."), 'error');
     };
-    reader.readAsDataURL(file);
+    try { reader.readAsDataURL(file); } catch (_) { reader.onerror(); }
   }, [pendingImageFile, imageInsertBusy, imageDecorative, imageAltText, exportPreviewRef, addToast, closeImageDialog]);
 
   const applyPageSetup = React.useCallback((nextSetup, options = {}) => {
@@ -8206,7 +8272,10 @@ function ExportPreviewView(props) {
       // Body layout sizes are in unzoomed CSS pixels. The root also includes
       // the viewport and outer page margins, which can add a blank last page.
       const contentHeight = Math.max(doc.body.scrollHeight, doc.body.offsetHeight);
-      const count = Math.max(1, Math.min(200, Math.ceil(contentHeight / pageAdvanceBase)));
+      // These positions belong to the editable viewport. Print engines paginate the final copy separately.
+      const estimatedPages = Math.max(1, Math.ceil(contentHeight / pageAdvanceBase));
+      const count = Math.min(200, estimatedPages);
+      const capped = estimatedPages > count;
       const pageForNode = (node) => {
         if (!node?.getBoundingClientRect) return 0;
         const top = node.getBoundingClientRect().top + scrollTop - bodyTop;
@@ -8229,8 +8298,8 @@ function ExportPreviewView(props) {
         const previousDocumentSections = previous.documentSections || [];
         const sameHeadings = previousHeadings.length === sections.length && previousHeadings.every((item, index) => item.page === sections[index].page && item.level === sections[index].level && item.text === sections[index].text);
         const sameDocumentSections = previousDocumentSections.length === documentSections.length && previousDocumentSections.every((item, index) => item.id === documentSections[index].id && item.name === documentSections[index].name && item.startType === documentSections[index].startType && item.page === documentSections[index].page);
-        return previous.count === count && previous.active === active && previous.activeSection === activeSection && sameHeadings && sameDocumentSections
-          ? previous : { count, active, sections, documentSections, activeSection };
+        return previous.count === count && previous.capped === capped && previous.active === active && previous.activeSection === activeSection && sameHeadings && sameDocumentSections
+          ? previous : { count, capped, active, sections, documentSections, activeSection };
       });
     } catch (_) {}
   }, [exportPreviewRef, pageSetup.size, pageSetup.orientation, pageSetup.margin]);
@@ -8746,11 +8815,12 @@ function ExportPreviewView(props) {
   const openImagePicker = React.useCallback((event) => {
     imageOpenerRef.current = event?.currentTarget || imageAddButtonRef.current;
     restoreEditorSelection();
+    rememberImageTarget();
     const doc = exportPreviewRef.current?.contentDocument;
     const selection = doc?.getSelection();
     imageInsertionRangeRef.current = selection && selection.rangeCount > 0 ? selection.getRangeAt(0).cloneRange() : null;
     imageFileInputRef.current?.click();
-  }, [exportPreviewRef, restoreEditorSelection]);
+  }, [exportPreviewRef, restoreEditorSelection, rememberImageTarget]);
   const applyParagraphLayout = React.useCallback((patch = {}, options = {}) => {
     const doc = exportPreviewRef.current?.contentDocument;
     const win = exportPreviewRef.current?.contentWindow;
@@ -11471,7 +11541,31 @@ function ExportPreviewView(props) {
   // vennExportMode is the older, Venn-only name of organizerExportMode; presets may still carry only it.
   const effectiveOrganizerExportMode = exportConfig.assessmentMode === true ? 'activity' : _builderOrganizerExportMode(exportConfig);
   const textAccessExportReview = React.useMemo(() => _builderReadingAccessReview(history, exportConfig), [history, exportConfig]);
-  const pageSummary = <>{builderText("export_preview.ui.page", "Page")} {pageMetrics.active + 1} {builderText("export_preview.ui.of", "of")} {pageMetrics.count}</>;
+  const printPageHint = exportPreviewMode === 'print' || exportPreviewMode === 'worksheet'
+    ? builderText('export_preview.ui.print_page_hint', 'Preview pages are estimates. Check the final page count in the print window.') : '';
+  const exportDescription = [!isRemediationDocument && 'builder-copy-summary', printPageHint && 'builder-print-page-hint'].filter(Boolean).join(' ') || undefined;
+  const ribbonTabs = [
+    ['home', builderText("common.home", "Home")],
+    ['insert', builderText("export_preview.ui.insert", "Insert")],
+    ['layout', builderText("export_preview.ui.ribbon_layout", "Layout")],
+    ['review', builderText("common.review", "Review") + (preflightResult && preflightResult.errors + preflightResult.warnings > 0 ? ` · ${preflightResult.errors + preflightResult.warnings}` : '')],
+    ['view', builderText("export_preview.ui.view", "View")],
+    ['expert', '🤖 ' + builderText("export_preview.ui.expert_workbench", "Expert Workbench") + (isAgentRunning ? ' •' : '')],
+  ];
+  const openRibbonTab = (tab) => {
+    setActiveRibbonTab(tab);
+    setRibbonCollapsed(false);
+    window.setTimeout(() => {
+      const target = document.getElementById(`builder-ribbon-tab-${tab}`);
+      target?.focus({ preventScroll: true });
+      target?.scrollIntoView?.({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+    }, 0);
+  };
+  const previewPagesLabel = builderText('export_preview.ui.preview_pages', 'Preview pages');
+  const pageSummary = <span data-builder-preview-estimate title={printPageHint || undefined}>
+    <span>{builderText('export_preview.ui.preview_estimate', 'Preview estimate')}</span>{' '}
+    <span>{builderText("export_preview.ui.page", "Page")} {pageMetrics.active + 1} {builderText("export_preview.ui.of", "of")} {pageMetrics.count}{pageMetrics.capped ? '+' : ''}</span>
+  </span>;
 
   if (!showExportPreview) return null;
   try { _ensureExportPreviewA11yCss(); } catch (_) {}
@@ -11620,16 +11714,19 @@ function ExportPreviewView(props) {
                   {renderFormatSwitch('header')}
                   <button type="button" data-builder-export-primary data-help-key="doc_builder_export_action" onClick={runExportFromPreview}
                     disabled={exportActionDisabled} aria-busy={exportActionBusy}
-                    aria-describedby={isRemediationDocument ? undefined : 'builder-copy-summary'}
+                    aria-describedby={exportDescription}
                     title={exportPreviewMode === 'slides' && !pptxLoaded ? builderText("export_preview.ui.slides_library_still_loading", "Slides library still loading...") : undefined}
                     className="builder-export-primary min-h-9 items-center gap-1.5 rounded-lg bg-indigo-700 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-800 disabled:cursor-not-allowed disabled:opacity-50">
                     <Download size={14} aria-hidden="true" /> {exportActionLabel}</button>
                   <details id="builder-export-menu" className="builder-header-menu" onToggle={e => { if (e.currentTarget.open) refreshCopyCounts(); }} onKeyDownCapture={handleBuilderMenuEscape}>
-                    <summary className="min-h-9 rounded-lg bg-indigo-700 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-800 cursor-pointer list-none">{exportActionBusy || altExportBusy ? builderText("export_preview.ui.preparing_export", "Preparing export…") : builderText("export_preview.ui.export", "Export")} <span aria-hidden="true">▾</span></summary>
+                    <summary className="min-h-9 rounded-lg bg-indigo-700 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-800 cursor-pointer list-none">
+                      {exportActionBusy || altExportBusy ? builderText("export_preview.ui.preparing_export", "Preparing export…") : builderText("export_preview.ui.export", "Export")} <span aria-hidden="true">▾</span>
+                      <span data-builder-mobile-output>{exportFormatChoices.find(([mode]) => mode === exportPreviewMode)?.[1]}</span>
+                    </summary>
                     <div className="builder-export-panel bg-white border border-slate-300 rounded-xl shadow-xl" role="region" aria-label={t("export_preview.accessibility.export_document") || "Export document"}>
                       <div className="flex items-center justify-between gap-2"><h3 className="text-sm font-bold text-slate-800">{builderText("export_preview.export_document", "Export document")}</h3><button type="button" onClick={(event) => closeBuilderMenu(event.currentTarget.closest('details'))} className="min-h-8 rounded px-2 text-xs font-bold text-slate-600 hover:bg-slate-100" aria-label={t("export_preview.accessibility.close_export_menu") || "Close export menu"}>{builderText("export_preview.ui.close", "Close")}</button></div>
                     {!isRemediationDocument && <div className="space-y-1.5 rounded-lg border border-slate-200 bg-slate-50 p-2 text-xs text-slate-800" data-builder-delivery-options>
-                      <div className="grid gap-2">
+                      <div className="builder-delivery-fields grid gap-2">
                         <label className="flex flex-wrap items-center gap-1.5 min-w-0 font-semibold"><span className="w-16 break-words">{builderText("export_preview.ui.copy_for", "Copy for")}</span>
                           <select style={{ flex: '1 1 11rem' }} className="block min-w-0 min-h-11 w-full rounded-md border border-slate-300 bg-white px-1 text-xs font-medium" data-builder-recipient value={deliveryAudience}
                             onChange={e => selectDeliveryAudience(e.currentTarget.value)} disabled={deliveryBusy || deliveryGraded}>
@@ -11656,10 +11753,16 @@ function ExportPreviewView(props) {
                       {deliveryPurpose === 'completed' && copyCounts.protectedQuestions > 0 && deliveryAudience !== 'teacher' &&
                         <p className="leading-snug">{builderText("export_preview.ui.graded_work_omitted", "Graded quizzes always open blank, including quizzes with delayed feedback. Other activities can include saved work.")}</p>}
                     </div>}
+                    {!isRemediationDocument && resourceItems.length > 0 && (
+                      <button type="button" data-builder-review-resources aria-controls="builder-settings-panel" onClick={reviewResources}
+                        className="min-h-11 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-start text-xs font-bold text-indigo-800 hover:bg-indigo-100">
+                        {builderText('export_preview.ui.review_resources', 'Review resources ({included} of {total})', { included: includedResourceCount, total: resourceItems.length })}
+                      </button>
+                    )}
                     {renderFormatSwitch('menu')}
                     <button type="button" data-help-key="doc_builder_export_action" onClick={runExportFromPreview}
                       disabled={exportActionDisabled}
-                      aria-describedby={isRemediationDocument ? undefined : 'builder-copy-summary'}
+                      aria-describedby={exportDescription}
                       aria-busy={exportActionBusy}
                       aria-label={exportActionBusy ? builderText("export_preview.ui.export_in_progress", "Export in progress") : undefined}
                       className="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-4 py-2 rounded-lg shadow-md hover:shadow-lg transition-all flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
@@ -11668,6 +11771,7 @@ function ExportPreviewView(props) {
                           open the browser print window, they never download
                           anything. Say what the button does. */}
                       <Download size={14} /> {exportActionBusy ? builderText("export_preview.ui.preparing_export_2", "Preparing export...") : exportActionLabel}</button>
+                    {printPageHint && <p id="builder-print-page-hint" data-builder-print-hint className="text-xs leading-snug text-slate-700">{printPageHint}</p>}
                     {/* Slides mode: same content as an EDITABLE deck (built directly in
                         the studio — no .pptx round trip), reorder/refine, then export
                         PPTX from there with the alt-text gate in force. */}
@@ -13905,6 +14009,9 @@ function ExportPreviewView(props) {
                           addToast && addToast(builderText("export_preview.ui.that_image_is_larger_than_8", "That image is larger than 8 MB. Resize or compress it before inserting."), 'error');
                           return;
                         }
+                        if (!imageTargetRef.current) rememberImageTarget();
+                        imageInsertRunRef.current += 1;
+                        setImageInsertBusy(false);
                         setImageAltText('');
                         setImageDecorative(false);
                         setImageAltError('');
@@ -13917,8 +14024,7 @@ function ExportPreviewView(props) {
                 onKeyDownCapture={(event) => {
                   if (event.key !== 'Escape' || !mobileSettingsOpen) return;
                   event.preventDefault(); event.stopPropagation();
-                  setMobileSettingsOpen(false);
-                  window.setTimeout(() => mobileSettingsButtonRef.current?.focus(), 0);
+                  closeBuilderSettings();
                 }}
                 className="builder-settings-panel bg-gradient-to-b from-slate-50 to-white border-s border-slate-200 p-4 space-y-3">
                 <div className="flex items-center justify-between gap-1.5 pb-1 border-b border-slate-200/80">
@@ -13949,7 +14055,7 @@ function ExportPreviewView(props) {
                 {/* Resource Toggles */}
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
-                    <div className="text-xs font-bold text-slate-600 uppercase">{builderText("export_preview.ui.include_resources", "Include Resources")}{resourceItems.length > 0 && <span className="ms-1 font-semibold text-slate-500 normal-case">({includedResourceCount}/{resourceItems.length})</span>}</div>
+                    <h4 id="builder-included-resources" tabIndex={-1} className="text-xs font-bold text-slate-600 uppercase">{builderText("export_preview.ui.include_resources", "Include Resources")}{resourceItems.length > 0 && <span className="ms-1 font-semibold text-slate-500 normal-case">({includedResourceCount}/{resourceItems.length})</span>}</h4>
                     {(() => {
                       const available = _builderResourceOptions(history, t);
                       const allOn = available.length > 0 && available.every(([key]) => _builderResourceIncluded(exportConfig, key));
@@ -15430,42 +15536,36 @@ function ExportPreviewView(props) {
                       </button>
                 <div className="builder-ribbon-tabs flex flex-wrap items-center gap-1">
                   <div role="tablist" aria-label={t("export_preview.accessibility.document_builder_ribbon") || "Document Builder ribbon"} className="flex flex-wrap items-center gap-1">
-                  {/* The Expert Workbench IS here and always has been — this tab
-                      panel mounts it unconditionally. It was called just "Expert",
-                      which reads as a difficulty setting rather than as the same
-                      named tool the remediation panel offers, so nobody found it.
-                      Same name in both places now. */}
-                        {[
-                          ['home', builderText("common.home", "Home")],
-                          ['insert', builderText("export_preview.ui.insert", "Insert")],
-                          ['layout', builderText("export_preview.ui.ribbon_layout", "Layout")],
-                          ['review', builderText("common.review", "Review")],
-                          ['view', builderText("export_preview.ui.view", "View")],
-                          ['expert', '🤖 ' + builderText("export_preview.ui.expert_workbench", "Expert Workbench") + (isAgentRunning ? ' •' : '')],
-                        ].map(([tab, label]) => {
+                  {ribbonTabs.map(([tab, label]) => {
                     const selected = activeRibbonTab === tab;
                     return <button key={tab} id={`builder-ribbon-tab-${tab}`} type="button" role="tab" aria-selected={selected} aria-controls={`builder-ribbon-panel-${tab}`} aria-expanded={selected && !ribbonCollapsed} tabIndex={selected ? 0 : -1}
                       onClick={() => { setActiveRibbonTab(tab); setRibbonCollapsed(activeRibbonTab === tab ? !ribbonCollapsed : false); }}
                       onKeyDown={(event) => {
-                        const tabs = ['home', 'insert', 'layout', 'review', 'view', 'expert'];
+                        const tabs = ribbonTabs.map(([id]) => id);
                         const current = tabs.indexOf(tab);
                         const right = getComputedStyle(event.currentTarget).direction === 'rtl' ? -1 : 1;
                         const next = event.key === 'ArrowRight' ? (current + right + tabs.length) % tabs.length : event.key === 'ArrowLeft' ? (current - right + tabs.length) % tabs.length : event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : -1;
                         if (next < 0) return;
                         event.preventDefault();
-                        setActiveRibbonTab(tabs[next]);
-                        setRibbonCollapsed(false);
-                        window.setTimeout(() => {
-                          const target = document.getElementById(`builder-ribbon-tab-${tabs[next]}`);
-                          if (!target) return;
-                          // Focus alone can leave only a sliver of the selected tab visible.
-                          target.focus({ preventScroll: true });
-                          target.scrollIntoView?.({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
-                        }, 0);
+                        openRibbonTab(tabs[next]);
                       }}
-                      className={`shrink-0 rounded px-3 py-1.5 text-xs font-bold transition-colors ${selected && !ribbonCollapsed ? 'bg-white text-indigo-800 shadow-sm ring-1 ring-slate-300' : 'text-slate-600 hover:bg-white hover:text-indigo-700'}`}>{label}{tab === 'review' && preflightResult && (preflightResult.errors + preflightResult.warnings > 0) ? ` · ${preflightResult.errors + preflightResult.warnings}` : ''}</button>;
+                      className={`shrink-0 rounded px-3 py-1.5 text-xs font-bold transition-colors ${selected && !ribbonCollapsed ? 'bg-white text-indigo-800 shadow-sm ring-1 ring-slate-300' : 'text-slate-600 hover:bg-white hover:text-indigo-700'}`}>{label}<span className="builder-tab-arrow" aria-hidden="true">{ribbonCollapsed ? ' ▾' : ' ▴'}</span></button>;
                   })}
                   </div>
+                  <details id="builder-ribbon-overflow" onKeyDownCapture={handleBuilderMenuEscape}
+                    onToggle={event => { if (event.currentTarget.open) { closeBuilderToolSearch(false); setRibbonCollapsed(true); } }}
+                    onBlur={event => { if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) closeBuilderMenu(event.currentTarget, false); }}>
+                    <summary className="min-h-8 cursor-pointer list-none rounded border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:bg-indigo-50">
+                      <span>{builderText('export_preview.ui.more_tabs', 'More tabs')}</span><span aria-hidden="true" className="ms-1">⋯</span>
+                    </summary>
+                    <div className="rounded-lg border border-slate-300 bg-white p-1 shadow-xl">
+                      {ribbonTabs.filter(([tab]) => tab !== activeRibbonTab).map(([tab, label]) => (
+                        <button key={tab} type="button" data-builder-show-tab={tab} aria-controls={`builder-ribbon-panel-${tab}`}
+                          className="block w-full rounded px-3 py-2 text-start text-xs font-bold text-slate-700 hover:bg-indigo-50"
+                          onClick={event => { closeBuilderMenu(event.currentTarget.closest('details'), false); openRibbonTab(tab); }}>{label}</button>
+                      ))}
+                    </div>
+                  </details>
                   <button type="button" onClick={() => setRibbonCollapsed((value) => !value)} aria-expanded={!ribbonCollapsed} aria-controls={`builder-ribbon-panel-${activeRibbonTab}`} className={`builder-ribbon-toggle ms-auto inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold shadow-sm transition-colors ${ribbonCollapsed ? 'border-indigo-300 bg-indigo-50 text-indigo-800 hover:bg-indigo-100' : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-100'}`} title={ribbonCollapsed ? builderText("export_preview.ui.expand_the_ribbon", "Expand the ribbon") : builderText("export_preview.ui.collapse_the_ribbon", "Collapse the ribbon")}><span>{ribbonCollapsed ? builderText("export_preview.ui.expand_ribbon", "Expand ribbon") : builderText("export_preview.ui.collapse_ribbon", "Collapse ribbon")}</span><span aria-hidden="true" className="text-xs leading-none">{ribbonCollapsed ? '▾' : '▴'}</span></button>
                 </div>
                   </div>
@@ -15490,11 +15590,8 @@ function ExportPreviewView(props) {
                     <label className="sr-only" htmlFor="builder-tool-query">{builderText("export_preview.ui.find_a_document_tool", "Find a document tool")}</label>
                     <input id="builder-tool-query" type="search" value={toolSearchQuery} onChange={event => setToolSearchQuery(event.target.value)} onKeyDown={event => {
                       if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
-                      if (event.key === 'Escape' && toolSearchQuery) {
-                        event.preventDefault();
-                        event.stopPropagation();
-                        setToolSearchQuery('');
-                      } else if (event.key === 'Enter') {
+                      // The panel handles Escape from both the search field and the results.
+                      if (event.key === 'Enter') {
                         const matches = _builderFilterTools(toolSearchItems, toolSearchQuery).filter(tItem => !tItem.disabled);
                         if (matches.length === 1) {
                           event.preventDefault();
@@ -16403,7 +16500,7 @@ function ExportPreviewView(props) {
                       <div className="flex items-center justify-between border-b border-slate-200 px-3 py-2">
                         <div>
                           <div className="text-xs font-black uppercase tracking-wider text-slate-700">{builderText("export_preview.ui.navigation", "Navigation")}</div>
-                          <div className="text-xs text-slate-500">{navigationPaneTab === 'headings' ? headingOutline.length + ' heading' + (headingOutline.length === 1 ? '' : 's') : navigationPaneTab === 'sections' ? pageMetrics.documentSections.length + ' section' + (pageMetrics.documentSections.length === 1 ? '' : 's') : navigationPaneTab === 'references' ? (documentReferences.sources?.length || 0) + ' source' + (documentReferences.sources?.length === 1 ? '' : 's') + ' · ' + (documentReferences.citations?.length || 0) + ' citation' + (documentReferences.citations?.length === 1 ? '' : 's') + (documentReferences.brokenCount ? ' · ' + documentReferences.brokenCount + ' broken' : '') : navigationPaneTab === 'comments' ? unresolvedReviewCommentCount + (" " + builderText("export_preview.ui.open_2", "open /") + " ") + reviewComments.length + ' total' : navigationPaneTab === 'changes' ? pendingTrackedChangeCount + (" " + builderText("export_preview.ui.pending_change_2", "pending change")) + (pendingTrackedChangeCount === 1 ? '' : 's') : pageMetrics.count + ' page' + (pageMetrics.count === 1 ? '' : 's')}</div>
+                          <div className="text-xs text-slate-500">{navigationPaneTab === 'headings' ? headingOutline.length + ' heading' + (headingOutline.length === 1 ? '' : 's') : navigationPaneTab === 'sections' ? pageMetrics.documentSections.length + ' section' + (pageMetrics.documentSections.length === 1 ? '' : 's') : navigationPaneTab === 'references' ? (documentReferences.sources?.length || 0) + ' source' + (documentReferences.sources?.length === 1 ? '' : 's') + ' · ' + (documentReferences.citations?.length || 0) + ' citation' + (documentReferences.citations?.length === 1 ? '' : 's') + (documentReferences.brokenCount ? ' · ' + documentReferences.brokenCount + ' broken' : '') : navigationPaneTab === 'comments' ? unresolvedReviewCommentCount + (" " + builderText("export_preview.ui.open_2", "open /") + " ") + reviewComments.length + ' total' : navigationPaneTab === 'changes' ? pendingTrackedChangeCount + (" " + builderText("export_preview.ui.pending_change_2", "pending change")) + (pendingTrackedChangeCount === 1 ? '' : 's') : previewPagesLabel + ' ' + pageMetrics.count + (pageMetrics.capped ? '+' : '')}</div>
                         </div>
                         <button type="button" onClick={() => setShowNavigationPane(false)} aria-label={t("export_preview.accessibility.close_document_navigation") || "Close document navigation"} className="min-w-6 min-h-6 rounded px-1.5 py-0.5 text-lg leading-none text-slate-600 hover:bg-slate-100 hover:text-slate-800">×</button>
                       </div>
@@ -16887,7 +16984,7 @@ function ExportPreviewView(props) {
                         if (!doc || doc.__alloPasteGuard) return;
                         doc.__alloPasteGuard = true;
                         doc.addEventListener('pointerdown', () => {
-                          exportDialogRef.current?.querySelectorAll('#builder-export-menu[open], .builder-status-details[open], #builder-quick-access-customize[open]').forEach((menu) => closeBuilderMenu(menu, false));
+                      exportDialogRef.current?.querySelectorAll('#builder-export-menu[open], .builder-status-details[open], #builder-quick-access-customize[open], #builder-ribbon-overflow[open]').forEach((menu) => closeBuilderMenu(menu, false));
                           setRibbonCollapsed(true);
                         });
                         syncPageSetupFromDocument();
@@ -17231,7 +17328,7 @@ function ExportPreviewView(props) {
                               </thead>
                               <tbody>
                                 {[
-                                  ['Pages', pageMetrics.count, null],
+                                  [previewPagesLabel, pageMetrics.count, null],
                                   ['Words', documentStatistics.words, selectionStatistics.words],
                                   ['Characters (no spaces)', documentStatistics.charactersWithoutSpaces, selectionStatistics.charactersWithoutSpaces],
                                   ['Characters (with spaces)', documentStatistics.charactersWithSpaces, selectionStatistics.charactersWithSpaces],
@@ -17240,7 +17337,7 @@ function ExportPreviewView(props) {
                                 ].map(([label, documentValue, selectionValue]) => (
                                   <tr key={label} className="border-t border-slate-100">
                                     <th scope="row" className="px-2 py-1 text-start font-semibold text-slate-600">{label}</th>
-                                    <td className="px-2 py-1 text-end tabular-nums">{Number(documentValue || 0).toLocaleString()}</td>
+                                    <td className="px-2 py-1 text-end tabular-nums">{Number(documentValue || 0).toLocaleString()}{label === previewPagesLabel && pageMetrics.capped ? '+' : ''}</td>
                                     {selectionStatistics.active && <td className="px-2 py-1 text-end tabular-nums">{selectionValue == null ? <span role="img" aria-label={t("export_preview.accessibility.not_applicable") || "Not applicable"}>&mdash;</span> : Number(selectionValue || 0).toLocaleString()}</td>}
                                   </tr>
                                 ))}
@@ -17662,7 +17759,7 @@ async function updateExportPreview(deps) {
             e.preventDefault();
             const _parentDoc = window.parent && window.parent.document;
             const _toolTray = _parentDoc?.getElementById('builder-tool-tray');
-            if (_parentDoc?.querySelector('#builder-tool-search-panel,#builder-export-menu[open]') || (_toolTray && !_toolTray.hidden && _toolTray.getClientRects().length)) {
+            if (_parentDoc?.querySelector('#builder-tool-search-panel,#builder-export-menu[open],#builder-ribbon-overflow[open]') || (_toolTray && !_toolTray.hidden && _toolTray.getClientRects().length)) {
               _parentDoc.dispatchEvent(new window.parent.CustomEvent('alloflow-builder-dismiss-tools'));
               return;
             }

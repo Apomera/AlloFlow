@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
-// Splits packets_gram_model_audio.js (372 verified Vertex Kore clips, ~14.4 MB)
-// into 3 same-origin lazy zone shards under packets_gram_audio_shards/{bridge,builder,advanced}.js
+// Splits packets_gram_model_audio.js (422 Vertex Kore clips)
+// into 4 same-origin lazy zone shards under packets_gram_audio_shards/{elem,bridge,builder,advanced}.js
 // so packets-grammar.html loads 0 KB of audio upfront and fetches only the active zone (~4-5 MB)
 // under strict script-src 'self'; connect-src 'none'.
 //
@@ -16,7 +16,7 @@ const { execFileSync } = require('node:child_process');
 const ROOT = path.resolve(__dirname, '..');
 const OUT_DIR_REL = 'packets_gram_audio_shards';
 const OUT_DIR = path.join(ROOT, OUT_DIR_REL);
-const ZONES = ['bridge', 'builder', 'advanced'];
+const ZONES = ['elem', 'bridge', 'builder', 'advanced'];
 
 function buildShardPayloads() {
   const bank = require(path.join(ROOT, 'packets_grammar_bank.js'));

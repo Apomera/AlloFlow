@@ -1,0 +1,606 @@
+{
+  "language": "en",
+  "source": "AlloFlow guided practice, synthetic speech",
+  "clips": {
+    "language": {
+      "file": "language.mp3",
+      "text": "Choose your language",
+      "bytes": 16365,
+      "sha256": "f19f8a67ab0531557596ce68a940bac5036235b78430b8578102d9be497bb3bd"
+    },
+    "goal": {
+      "file": "goal.mp3",
+      "text": "What would you like to do?",
+      "bytes": 17709,
+      "sha256": "276b567bffc81da63f776fc8e4e8c15743625e4ea7c2011521e8f4404dec12f5"
+    },
+    "helpText": {
+      "file": "helptext.mp3",
+      "text": "Start with English for everyday life. You can change your goal at any time.",
+      "bytes": 51309,
+      "sha256": "3ba06c4c9566c6a07f95ded57e92cb472f3da912cb678148b9544fd0110805d2"
+    },
+    "say": {
+      "file": "say.mp3",
+      "text": "Listen and repeat if you like.",
+      "bytes": 22581,
+      "sha256": "b0802a630951815dd0b1fc846c7a6ade7125496ae15f1ae1facd4cf94f74b667"
+    },
+    "intro": {
+      "file": "intro.mp3",
+      "text": "Hello, my name is Amina. Nice to meet you.",
+      "bytes": 35181,
+      "sha256": "b591c70e13ff88bb247da60023b9941c6cb5ad75f784a8a678d00dba06deee23"
+    },
+    "picture": {
+      "file": "picture.mp3",
+      "text": "Choose the matching picture.",
+      "bytes": 17037,
+      "sha256": "d42f204af5609efb4c6867b3372e522b28f157f7501f429a7dd6202c09c3045f"
+    },
+    "word": {
+      "file": "word.mp3",
+      "text": "Choose the matching word.",
+      "bytes": 16365,
+      "sha256": "2a39460b7f5537170b1f29f7f9f1e68e70a832a86a80aee0c4733d5e722521b4"
+    },
+    "letter": {
+      "file": "letter.mp3",
+      "text": "Choose the first letter.",
+      "bytes": 16701,
+      "sha256": "2f05ff2b6868f37c664219790ce42d83ce1e1818f2f6ca9025d1e6ee4d9dcf2d"
+    },
+    "reply": {
+      "file": "reply.mp3",
+      "text": "Choose a reply.",
+      "bytes": 14517,
+      "sha256": "120918dc15bd85d7169a4429755a497747ee2771d8db837f15f7167f07518054"
+    },
+    "check": {
+      "file": "check.mp3",
+      "text": "Choose the answer.",
+      "bytes": 14517,
+      "sha256": "dcb3db4233d13d7587531d17b4442189bda6c36df5dc7ba9b670c164c2723345"
+    },
+    "good": {
+      "file": "good.mp3",
+      "text": "That’s right!",
+      "bytes": 12165,
+      "sha256": "e166b54542bf8240473669a20fe4fe7509be60240b563ecd5745e4a936786d1f"
+    },
+    "again": {
+      "file": "again.mp3",
+      "text": "Try again",
+      "bytes": 12165,
+      "sha256": "5a290f0997bb4e6fd6d71de3b2f539c8a89abbe24df19991fda79eca8edbf1d8"
+    },
+    "done": {
+      "file": "done.mp3",
+      "text": "You finished a lesson!",
+      "bytes": 16365,
+      "sha256": "4d91c15921d8b69d4d7078d20cd4d1db43225386367bd566f009855b8888525b"
+    },
+    "continue": {
+      "file": "continue.mp3",
+      "text": "Continue learning",
+      "bytes": 14181,
+      "sha256": "329b639692287f6d6b663f47f4fb033a9e8c39b9a5b54d8da17f2bee3d67eaa4"
+    },
+    "english": {
+      "file": "english.mp3",
+      "text": "Learn English",
+      "bytes": 12837,
+      "sha256": "eaf828a8f2f5e09009638f870ec81eb77f9edee3fa2a21a845dd7890998c37d6"
+    },
+    "school": {
+      "file": "school.mp3",
+      "text": "Finish high school",
+      "bytes": 14181,
+      "sha256": "c31443dc1e2dd4f971facb9896fd028ec088c8ab8502fc2d87377901f8d2f226"
+    },
+    "citizen": {
+      "file": "citizen.mp3",
+      "text": "Prepare for citizenship",
+      "bytes": 17037,
+      "sha256": "30f3f13571ac76cd5181b3b4a210b8c37b5431e096459585bac9cc1aa837fba1"
+    },
+    "drive": {
+      "file": "drive.mp3",
+      "text": "Learn to drive",
+      "bytes": 13173,
+      "sha256": "38cee0fdd8f08c0f0751c763e9a20c81603f7ad6df447c304f4eed21852a2fab"
+    },
+    "health": {
+      "file": "health.mp3",
+      "text": "Prepare for healthcare work",
+      "bytes": 18717,
+      "sha256": "a7a24c4818b378c33a8c0c112a13924c6414a6128c4faa0902683c2902c5c1a4"
+    },
+    "job": {
+      "file": "job.mp3",
+      "text": "Find a job",
+      "bytes": 13173,
+      "sha256": "1a7d3e2abdeda7400b7dd627eb4a3f20581c0d31bbf0b0850ab40cff2670b238"
+    },
+    "next": {
+      "file": "next.mp3",
+      "text": "Next",
+      "bytes": 8637,
+      "sha256": "e963a33d6025df283cb8895dadeea3511076ba45b54b4f15c3f69c36b4436f1f"
+    },
+    "finish": {
+      "file": "finish.mp3",
+      "text": "Finish lesson",
+      "bytes": 13173,
+      "sha256": "1965e773d5b19b4ea843afb62a47364fe22d8415db3a2b48ee49112d19c2d385"
+    },
+    "audioTest": {
+      "file": "audiotest.mp3",
+      "text": "Test saved audio",
+      "bytes": 15693,
+      "sha256": "ba349d2b11bde1cbc99dd944db736714146e7122d697ed2932fa617dfd7060a1"
+    },
+    "audioPlayed": {
+      "file": "audioplayed.mp3",
+      "text": "The recording played. Did you hear it?",
+      "bytes": 25269,
+      "sha256": "bb2088f23c1a2b535957d51dc5e953f646ea694b0a731dad8f447004adb75b12"
+    },
+    "audioTips": {
+      "file": "audiotips.mp3",
+      "text": "Check your volume and headphones. Try again, or use the pictures and words.",
+      "bytes": 46101,
+      "sha256": "b8fcb719387e7485b5a1360d821a3e5682f283c1e4752d864d5ae96588103df1"
+    },
+    "revisitNote": {
+      "file": "revisitnote.mp3",
+      "text": "Try a question from an earlier lesson.",
+      "bytes": 25437,
+      "sha256": "7c6e41121f92d93bc2a7ce69d27b4828ddef8b9456538bbedcee09c056142aec"
+    },
+    "privacy": {
+      "file": "privacy.mp3",
+      "text": "Anyone using this browser can open an unlocked profile. Use a code or practice without saving on a shared device.",
+      "bytes": 68445,
+      "sha256": "b9adb66253a16b8750652ac567ed330f68b5da1d766f436b97a5f56e625849a9"
+    },
+    "personal": {
+      "file": "personal.mp3",
+      "text": "This is a personal record of independent learning. Only the program can verify attendance or credit.",
+      "bytes": 59373,
+      "sha256": "74636794c02de4e1e8eeba78858e5f472d9982685d45c1e208ee152c8ddce986"
+    },
+    "evidence": {
+      "file": "evidence.mp3",
+      "text": "Share only if you choose. Activities are for review. They do not count as attendance or placement.",
+      "bytes": 60045,
+      "sha256": "362231522333f247fb85f3f64c95d1322f5c95d38aad1e9206a4a28895e2af7e"
+    },
+    "download": {
+      "file": "download.mp3",
+      "text": "Download",
+      "bytes": 9813,
+      "sha256": "55e784b35a1378691eb05d9b0fd5afd9a6df83e2d2f1e12000641dc7395a85f5"
+    },
+    "verify": {
+      "file": "verify.mp3",
+      "text": "Check download",
+      "bytes": 12837,
+      "sha256": "42e3ab894d5962c9c4ecbdd9993db040fbff234a669bd32c16636962c344848e"
+    },
+    "guest": {
+      "file": "guest.mp3",
+      "text": "Practice without saving",
+      "bytes": 17037,
+      "sha256": "150fb51cd3d725460d4d9f07698c81e1854e78d6b2c45f77d550aa30afe910fb"
+    },
+    "ready": {
+      "file": "ready.mp3",
+      "text": "Ready offline",
+      "bytes": 13173,
+      "sha256": "fa31a6bdd458758d3c4fa066ab9218fda2d124a464324a882b4959c778eecc2c"
+    },
+    "libraryOffline": {
+      "file": "libraryoffline.mp3",
+      "text": "The full library needs a separate download. You can keep practicing here.",
+      "bytes": 43917,
+      "sha256": "c201063a4bc8bb89daee79df69aa8b13ea5185d5fe15cb26e323b413be6e820e"
+    },
+    "offlineInvite": {
+      "file": "offlineinvite.mp3",
+      "text": "Save lessons on Wi-Fi to practice offline.",
+      "bytes": 27453,
+      "sha256": "12e132fe270b1981352028b66f2ef0d910ae2f5a37ebf63b3b9b2eea3ce8fcbe"
+    },
+    "unmute": {
+      "file": "unmute.mp3",
+      "text": "Turn on lesson audio",
+      "bytes": 18045,
+      "sha256": "ee8364e5e7e65e75662a46d5c96b21f10c3eb6f1c9fbbc543e50d3a350e6678f"
+    },
+    "checking": {
+      "file": "checking.mp3",
+      "text": "Checking saved lessons and audio…",
+      "bytes": 20901,
+      "sha256": "d700ece3086ba1ecd36b0d933e41b025f7c1427fcd925273c7c9af8924d055a5"
+    },
+    "reviewLater": {
+      "file": "reviewlater.mp3",
+      "text": "You can practice the hard parts again another day.",
+      "bytes": 29637,
+      "sha256": "f2c4565f1d5896d877794ce57d8eec63ad6e6371409c8c213b27ca8e742917fc"
+    },
+    "lab": {
+      "file": "lab.mp3",
+      "text": "Practice anywhere, then bring your questions to the Portland Adult Education Learning Lab. This is optional. Your place on the waitlist stays the same.",
+      "bytes": 86253,
+      "sha256": "f639252261057bd5440f82efe9484a142ceb9cf8245b319fe80b418065fc67d2"
+    },
+    "privacyNotice": {
+      "file": "privacynotice.mp3",
+      "text": "You decide what to share.",
+      "bytes": 19557,
+      "sha256": "1f4c98006b6b4ee99cb862406fbb8e71e476f37155c31af565fd28e4dffdae5a"
+    },
+    "quietText": {
+      "file": "quiettext.mp3",
+      "text": "Sound off. Read or point instead.",
+      "bytes": 24933,
+      "sha256": "36eb50ec806d911ecedaad9e14e016d58fb1850434328f372dc8df9c0b9712b8"
+    },
+    "private": {
+      "file": "private.mp3",
+      "text": "Your backup contains your practice history. Keep the file private.",
+      "bytes": 39045,
+      "sha256": "3d2b45971562afd6a07f599bf8a7be5d402c0d4acce23bd581c4621c30c49f34"
+    },
+    "remember": {
+      "file": "remember.mp3",
+      "text": "Remember your code. It cannot be recovered.",
+      "bytes": 30645,
+      "sha256": "43e904175257655282f05958c0ba369be49a1e91e52443b7681b5c89e2a4c0c5"
+    },
+    "trip": {
+      "file": "trip.mp3",
+      "text": "I take Bus 2 to school. The ride takes about fifteen minutes. I pull the yellow cord before my stop.",
+      "bytes": 70965,
+      "sha256": "fd7a9246757394dbf34e3dfc60bd8befe888247572bdbbfc87210f8c1784a85d"
+    },
+    "answer-01": {
+      "file": "answer-01.mp3",
+      "text": "Bus two.",
+      "bytes": 12165,
+      "sha256": "4bc62a6939efa72b888927041b73d55d90e80840f5070133470647c4c9803b62"
+    },
+    "answer-02": {
+      "file": "answer-02.mp3",
+      "text": "Bus five.",
+      "bytes": 11997,
+      "sha256": "a534e6b15c4c8d75e8dba5db7901ae310b15b4e83c0cbe8f1eedc599e1047a83"
+    },
+    "answer-03": {
+      "file": "answer-03.mp3",
+      "text": "Bus ten.",
+      "bytes": 11997,
+      "sha256": "2cb3d43e55fafc13349b33c02cbb0a928bdd7c8691ebad7712c30468820e4cb1"
+    },
+    "answer-04": {
+      "file": "answer-04.mp3",
+      "text": "Ten o’clock.",
+      "bytes": 13509,
+      "sha256": "57ed7b4d0493629bd1db6a1c5088d1f56ef6a40932e7eb782fa486a6b1d9f732"
+    },
+    "answer-05": {
+      "file": "answer-05.mp3",
+      "text": "Three o’clock.",
+      "bytes": 13677,
+      "sha256": "f4270338939e54960a69c89797ce4455a7903c028c4553e74b0a480b81e84869"
+    },
+    "answer-06": {
+      "file": "answer-06.mp3",
+      "text": "Nine o’clock.",
+      "bytes": 14517,
+      "sha256": "043bee3fa69c6f082be8441db78f389ad40f2f58ea40104a7ba578a529861675"
+    },
+    "answer-07": {
+      "file": "answer-07.mp3",
+      "text": "Exit.",
+      "bytes": 8301,
+      "sha256": "ba02b160b60f045252922ca9bf493babcfd998e1bb93d06a535499ed4acefdce"
+    },
+    "answer-08": {
+      "file": "answer-08.mp3",
+      "text": "Open.",
+      "bytes": 8805,
+      "sha256": "a2f3159ff7a1ae12320dbccfb2b9f38fe2c9ca5261a966bdf415f409a316350e"
+    },
+    "answer-09": {
+      "file": "answer-09.mp3",
+      "text": "Stop.",
+      "bytes": 8805,
+      "sha256": "96d73708c30cf99d3c2599b7075f6a1da8db6bcd803e68c1eacb11433fb0d06f"
+    },
+    "answer-10": {
+      "file": "answer-10.mp3",
+      "text": "Two zero seven, five five five, zero one four eight.",
+      "bytes": 45933,
+      "sha256": "5373fd348011f7c0f3e35d1dbfc3caebd5a05b14338d8cb1a6166ccdbf617319"
+    },
+    "answer-11": {
+      "file": "answer-11.mp3",
+      "text": "Two zero seven, five five five, zero one eight four.",
+      "bytes": 46437,
+      "sha256": "3b0656eaa16b050abcb372fc3d8a7fc6fa199f9b22ba4784a714e4ad6811b705"
+    },
+    "answer-12": {
+      "file": "answer-12.mp3",
+      "text": "Two zero seven, five five five, zero one four five.",
+      "bytes": 46605,
+      "sha256": "9dfb4e82e11c2f74624c21b2d6acfb6c9024fd2e1da3af8b5e41a4acd550a631"
+    },
+    "answer-13": {
+      "file": "answer-13.mp3",
+      "text": "French.",
+      "bytes": 8973,
+      "sha256": "4ca7aa5aaed2f0fdff294aa22ff12048e199f36ec1fe2246d197f46d8dee5cea"
+    },
+    "answer-14": {
+      "file": "answer-14.mp3",
+      "text": "Spanish.",
+      "bytes": 10317,
+      "sha256": "0986093af5bceedae3263f28b9c3c191269d73348d474ae2fe513761500fe1be"
+    },
+    "answer-15": {
+      "file": "answer-15.mp3",
+      "text": "English.",
+      "bytes": 9309,
+      "sha256": "a6cf3432fa4abc40f57f05d547d25db4273ad875a5a605dae9b31f979affebf9"
+    },
+    "answer-16": {
+      "file": "answer-16.mp3",
+      "text": "Fifty.",
+      "bytes": 8637,
+      "sha256": "b78c07ef9b1216d5d37ffea7ef4b657d6ca4b1d9a3d4ff7431d31bbd884e6a79"
+    },
+    "answer-17": {
+      "file": "answer-17.mp3",
+      "text": "One hundred.",
+      "bytes": 12501,
+      "sha256": "6e05afa040e8fd8b9e60203986566ecbd1efabf0bc8ffa8fe3803e933fa058aa"
+    },
+    "answer-18": {
+      "file": "answer-18.mp3",
+      "text": "Thirteen.",
+      "bytes": 11157,
+      "sha256": "be08093b9df87e196ef4f6804712ab8e8b7c9608b0a63325229347c0d864e6dc"
+    },
+    "answer-19": {
+      "file": "answer-19.mp3",
+      "text": "Ten.",
+      "bytes": 8133,
+      "sha256": "0d51c8da0e6c8323a6388f3905a402ead1ae287b61dce4ffb55142b75bdaa742"
+    },
+    "answer-20": {
+      "file": "answer-20.mp3",
+      "text": "People walking.",
+      "bytes": 14181,
+      "sha256": "81dc5c021042abeafc8b6d8e64c96a13e5829c2e9b5039e8c9c2961af0b42bf4"
+    },
+    "answer-21": {
+      "file": "answer-21.mp3",
+      "text": "Buses only.",
+      "bytes": 14181,
+      "sha256": "2fca756469ceee41c32598798560838e6ea78db9cad3ae646dac847249bb8b1b"
+    },
+    "answer-22": {
+      "file": "answer-22.mp3",
+      "text": "Parked cars.",
+      "bytes": 13509,
+      "sha256": "8bb033742c34f7b01e9f71d2604cbeed29f38fae4ebdd981b530d94d940ffee2"
+    },
+    "answer-23": {
+      "file": "answer-23.mp3",
+      "text": "Walk.",
+      "bytes": 9645,
+      "sha256": "a56127688614fcae78d2ef0414d6c97db7002341f2ff2331557396db6c85fa5e"
+    },
+    "answer-24": {
+      "file": "answer-24.mp3",
+      "text": "Rent.",
+      "bytes": 9645,
+      "sha256": "99476a4a5fff3396c6ec40a775f81db06f681f00bb8754d7d519b25d4de7a021"
+    },
+    "answer-25": {
+      "file": "answer-25.mp3",
+      "text": "Wait.",
+      "bytes": 9645,
+      "sha256": "768ede5b674486c3985010b9be5ecad6a22e5d3ed367aefdaf52ebf35000e6b9"
+    },
+    "answer-26": {
+      "file": "answer-26.mp3",
+      "text": "Run.",
+      "bytes": 9645,
+      "sha256": "3f9956b3cab12202464207234773c34ffd0d750bc8513012e3cb8913fa34184e"
+    },
+    "answer-27": {
+      "file": "answer-27.mp3",
+      "text": "Turn right.",
+      "bytes": 12837,
+      "sha256": "67854db9cb3335ef3098f860aef1a8af62c052c72056a5d6599e7ce68bd1fa53"
+    },
+    "answer-28": {
+      "file": "answer-28.mp3",
+      "text": "Wash hands.",
+      "bytes": 14517,
+      "sha256": "21d060d36261b47042fafeb864b288b046d0f5f6a90f35146ef756805bd080ca"
+    },
+    "answer-29": {
+      "file": "answer-29.mp3",
+      "text": "Closed.",
+      "bytes": 11157,
+      "sha256": "c67801ba46d6642c38f894d48adf637d9f3bc4f25558b0a9842b7f6fecad4ea9"
+    },
+    "busquestion": {
+      "file": "busquestion.mp3",
+      "text": "Which bus do I take to school?",
+      "bytes": 20901,
+      "sha256": "c0637957b5f9d2b8cb799385a89cfb41f814e64044cb7de8de567f22d274e1a1"
+    },
+    "timequestion": {
+      "file": "timequestion.mp3",
+      "text": "What time is the appointment?",
+      "bytes": 19053,
+      "sha256": "31555502b87cb35602b54c4440be4e30026201b34756b44bdab03f3d1ab749c0"
+    },
+    "prompt-leave": {
+      "file": "prompt-leave.mp3",
+      "text": "Which sign shows the way out?",
+      "bytes": 20229,
+      "sha256": "d804eb00e7a472c3351db4b602232f945412d47cd39f2bbb06fe5030e39c3d0a"
+    },
+    "phonequestion": {
+      "file": "phonequestion.mp3",
+      "text": "What is Amina’s phone number?",
+      "bytes": 21909,
+      "sha256": "fb665d47827a3e524b2b654672acdb6627d42c95548133149ff08a2bccec150a"
+    },
+    "prompt-ask": {
+      "file": "prompt-ask.mp3",
+      "text": "Someone is speaking too fast.",
+      "bytes": 21573,
+      "sha256": "3c13f75a6eab76b8a2257d9634d2c1530886c6faac787d4952f62342e17e6f71"
+    },
+    "prompt-library": {
+      "file": "prompt-library.mp3",
+      "text": "You want to borrow a book.",
+      "bytes": 21237,
+      "sha256": "4b9d1ab62e762bc106fd3ea8bc36ab5ce1c65f1d7d2ac679f9d68cec598857ee"
+    },
+    "interpreterquestion": {
+      "file": "interpreterquestion.mp3",
+      "text": "Which language does the patient speak?",
+      "bytes": 22581,
+      "sha256": "4da9387f45006b8bd1ae6f7923e9d5d27f6d8f1378457a48b35011a5af44bfff"
+    },
+    "prompt-fare": {
+      "file": "prompt-fare.mp3",
+      "text": "You want to know the price of a bus ride.",
+      "bytes": 31653,
+      "sha256": "e526617f732cbc8faca08ff603f17d65b4c39e930b284368c7a10812e3e2a846"
+    },
+    "prompt-rent": {
+      "file": "prompt-rent.mp3",
+      "text": "You want a receipt after paying rent.",
+      "bytes": 27117,
+      "sha256": "b1c3a25613df5a06ff36d9c4bfcb3d05772c845b5f1dd3e326ae0fc0794fc411"
+    },
+    "prompt-start-work": {
+      "file": "prompt-start-work.mp3",
+      "text": "Which shift can you work?",
+      "bytes": 18381,
+      "sha256": "b9a9bea6e3c4c677a1f18d07fa790b275e3cb1bbae43a94ec8540cf355a20c9e"
+    },
+    "prompt-thanks": {
+      "file": "prompt-thanks.mp3",
+      "text": "A neighbor helps you find your bus.",
+      "bytes": 24093,
+      "sha256": "d238bb843c7cf3415e103bff0ff7b25e464144d1a0d299fd6fe09fb44cdb7b0a"
+    },
+    "prompt-study": {
+      "file": "prompt-study.mp3",
+      "text": "What are you studying for?",
+      "bytes": 19557,
+      "sha256": "4ee5e7c3f09810039dc3caea2e112350d25034dae36f150e4d20646b69d52ce2"
+    },
+    "prompt-homework": {
+      "file": "prompt-homework.mp3",
+      "text": "You need help with homework.",
+      "bytes": 19053,
+      "sha256": "3adde0203c878932a4f6f17270c5d03535d2cae4a4a5500fe2034f71d482ab17"
+    },
+    "prompt-spelling": {
+      "file": "prompt-spelling.mp3",
+      "text": "You need to write a new word.",
+      "bytes": 23757,
+      "sha256": "3809b73140089c77212aa3c5066682c28a2577f6411d7571647baf38bd8cd95e"
+    },
+    "prompt-lab": {
+      "file": "prompt-lab.mp3",
+      "text": "You want to know when the lab closes.",
+      "bytes": 26781,
+      "sha256": "48d8afd543289283a64356aae52b4471f36790f9452713e49117e13c892206c3"
+    },
+    "prompt-stop": {
+      "file": "prompt-stop.mp3",
+      "text": "Which sign has eight sides?",
+      "bytes": 19557,
+      "sha256": "b9c6cb56eb7cec53a0ad30673bde15328f6d88b51f72671c36b8416d9df34525"
+    },
+    "prompt-cross": {
+      "file": "prompt-cross.mp3",
+      "text": "Who uses a crosswalk?",
+      "bytes": 16365,
+      "sha256": "d085febbb7023b5306ded237fc21d855d85c9c1ff6bbad194c8fef070939d2b3"
+    },
+    "prompt-walk": {
+      "file": "prompt-walk.mp3",
+      "text": "Which word means go on foot?",
+      "bytes": 21573,
+      "sha256": "6572b0db23051fb7db94b58d0bd1732bf796e4ece25eab98ac1437736e2fb4b3"
+    },
+    "prompt-wait": {
+      "file": "prompt-wait.mp3",
+      "text": "What does the raised hand mean?",
+      "bytes": 21909,
+      "sha256": "cc4a26823bc3cbb437a5fd45bc3fedbf76ee3320f028ae2bd059db33e9da09e9"
+    },
+    "prompt-hands": {
+      "file": "prompt-hands.mp3",
+      "text": "Which sign shows hands and water?",
+      "bytes": 21909,
+      "sha256": "fc3c23bdcc31af802723c1b9a2c2c4e4c6cc436342510805022ba3cdd8cc05b1"
+    },
+    "prompt-pharmacy": {
+      "file": "prompt-pharmacy.mp3",
+      "text": "You need to find a pharmacy.",
+      "bytes": 21573,
+      "sha256": "312076d1547a1bda4947b10558db3d2e8c824888f3daf35a816b61e5e3405111"
+    },
+    "prompt-interpreter": {
+      "file": "prompt-interpreter.mp3",
+      "text": "A patient needs help understanding English.",
+      "bytes": 27957,
+      "sha256": "5ae7689b357991d28aca9d81f57e3953504caca58aff22a3a460f6e517db9902"
+    },
+    "prompt-shift": {
+      "file": "prompt-shift.mp3",
+      "text": "You are starting your shift.",
+      "bytes": 19893,
+      "sha256": "4f2088164deda0cc679cc6877575d4a47b0bb1a564a9d51b2a5fbab848b2db4c"
+    },
+    "prompt-resume": {
+      "file": "prompt-resume.mp3",
+      "text": "May I see your resume?",
+      "bytes": 19893,
+      "sha256": "9e0d4f04679dafc687f63b57ca784f87d580baac849c35350f469e131f30110d"
+    },
+    "prompt-team": {
+      "file": "prompt-team.mp3",
+      "text": "Tell me about your experience.",
+      "bytes": 21573,
+      "sha256": "bb82c1fe22ee64244cd31de638a328dfa5b2dd5d05ff63fea9af9943bf8460e5"
+    },
+    "prompt-schedule": {
+      "file": "prompt-schedule.mp3",
+      "text": "You need next week’s schedule.",
+      "bytes": 21237,
+      "sha256": "2441c3511fd798c1c06587e6502ada2aa12d3175aac4e6589c9c900d34fa639b"
+    },
+    "prompt-job-form": {
+      "file": "prompt-job-form.mp3",
+      "text": "You want someone to check your form.",
+      "bytes": 24765,
+      "sha256": "436831716b18ff38af7d69b316d980aaa08d2cebf0123153c32f4971b1c0d959"
+    }
+  }
+}

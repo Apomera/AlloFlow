@@ -281,7 +281,7 @@ describe('Wave D: Brainstorm, Concept Sort, and Source Analysis clarity', () => 
     const actionLabels = [...teacherEl.querySelectorAll('[data-concept-sort-action] span.xl\\:inline')].map((s) => s.textContent);
     expect(actionLabels).toEqual(expect.arrayContaining(['Regen', 'Image', 'Upload', 'Clear img', 'Edit img', 'Remove text', 'Delete']));
 
-    // Student mode: reasoning drawer shows Saved on this device when non-empty
+    // The host has confirmed this response was saved on the device.
     act(() => {
       root.render(
         React.createElement(ConceptSortView, {
@@ -297,6 +297,7 @@ describe('Wave D: Brainstorm, Concept Sort, and Source Analysis clarity', () => 
             },
           },
           studentResponses: { 'cs-d1': { reasoning: 'Sunlight replenishes naturally.' } },
+          studentWorkStatus: 'saved',
           handleStudentInput: vi.fn(),
         })
       );

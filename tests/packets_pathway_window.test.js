@@ -17,17 +17,23 @@ function recordings(groups = ['01_04']) {
   }
   return { bookAudio: window.AlloPathwayBookAudio, pictureAudio: window.AlloPathwayPictureAudio, requireActivityAudio: true };
 }
-function open(currentStep, opts = {}) {
+function open(currentStep, opts = {}, blockFirstPlay = false) {
   const html = builder.buildOfflineWindowHtml({ currentStep, learnerCode: 'Demo', ...opts });
   const played = [], saved = [], requests = [];
   const { window: w } = new JSDOM(html, {
     runScripts: 'dangerously',
+    pretendToBeVisual: true,
     url: 'file:///practice.html',
     beforeParse(w) {
       w.fetch = (...args) => { requests.push(args); throw Error('Network disabled'); };
       w.Audio = class {
         constructor(src) { this.src = src; this.currentTime = 0; this.paused = true; }
-        play() { played.push(this); this.paused = false; return Promise.resolve(); }
+        play() {
+          played.push(this);
+          if (blockFirstPlay && played.length === 1) return Promise.reject(new w.DOMException('Tap first', 'NotAllowedError'));
+          this.paused = false;
+          return Promise.resolve();
+        }
         pause() { this.paused = true; }
       };
       w.Blob = class { constructor(parts) { this.text = parts.join(''); } };
@@ -48,6 +54,100 @@ function open(currentStep, opts = {}) {
 }
 
 describe('three-step reading file', () => {
+  it('plays a rhyme and its choices in displayed order, with independent replay and optional print', () => {
+    const window = {};
+    for (const file of ['packets_pathway_picture_audio.js', 'packets_pathway_book_audio/lesson_01.js']) {
+      runInNewContext(readFileSync(file, 'utf8'), { window });
+    }
+    const { w, one, all, choose, click, data, saved, played, requests, step } = open(1, {
+      schoolMode: false, pictureAudio: window.AlloPathwayPictureAudio,
+      practiceAudio: { 1: window.AlloPathwayPracticeAudio.lesson_01 },
+    });
+    expect(played[0].src === data.pictureAudio.lines[data.items[0].prompt]).toBe(true);
+    expect(one('[data-model-word] strong').hidden).toBe(true);
+    choose(data.items[0].answer);
+    expect(played[0].paused).toBe(true);
+    expect(all('.pw-listening-pair .pw-choice svg')).toHaveLength(0);
+    expect(all('.pw-listening-pair [data-replay-choice]')).toHaveLength(4);
+    choose(data.items[1].answer);
+    choose(data.items[2].answer);
+    const cake = data.items[3];
+    expect(cake.prompt).toMatch(/rhymes with CAKE/);
+    expect(one('#pw-stage h2').textContent).toBe('Which word rhymes?');
+    expect(all('.pw-choice svg')).toHaveLength(4);
+    expect(all('[data-pw-caption][hidden]')).toHaveLength(4);
+    expect(played.at(-1).src === data.practiceAudio['lines:Which word rhymes with cake?']).toBe(true);
+    for (const [index, word] of cake.choices.entries()) {
+      played.at(-1).onended();
+      expect(played.at(-1).src === data.practiceAudio['words:' + word]).toBe(true);
+      expect(one('.pw-choice.is-speaking').dataset.pwChoice).toBe(String(index));
+    }
+    played.at(-1).onended();
+    expect(one('.is-speaking')).toBeNull();
+    click('[data-pw-words]');
+    expect(one('#pw-stage h2').textContent).toBe(cake.prompt);
+    expect(all('[data-pw-caption]:not([hidden])').map(n => n.textContent)).toEqual(cake.choices);
+    click('[data-pw-words]');
+    click('[data-replay-choice="2"]');
+    expect(played.at(-1).src === data.practiceAudio['words:lake']).toBe(true);
+    w.document.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(one('#pw-stop').hidden).toBe(true);
+    expect(one('.is-speaking')).toBeNull();
+    expect(played.at(-1).paused).toBe(true);
+    click('[data-replay-choice="2"]');
+    click('[data-pw-auto]');
+    expect(played.at(-1).paused).toBe(true);
+    const count = played.length;
+    choose(cake.answer);
+    expect(played).toHaveLength(count);
+    expect(one('[data-pw-auto]').getAttribute('aria-pressed')).toBe('false');
+    click('#pw-json');
+    const results = JSON.parse(saved[0]).items;
+    expect(results).toHaveLength(4);
+    expect(results.slice(0, 3).every(r => !r.supports.listen_requested)).toBe(true);
+    expect(results[3]).toMatchObject({ firstTry: true, responses: ['lake'], supports: { listen_requested: 1 } });
+    expect(results[3].supports.clue_requested).toBeUndefined();
+    step(3);
+    expect(one('[data-pw-words]')).toBeNull();
+    expect(one('.pw-top #pw-listen')).toBeTruthy();
+    expect(requests).toEqual([]);
+  });
+
+  it('recovers from a browser requiring a tap, and provides words without a voice or recording', async () => {
+    const window = {};
+    runInNewContext(readFileSync('packets_pathway_picture_audio.js', 'utf8'), { window });
+    const { one, click, played, data, choose, saved } = open(1, { pictureAudio: window.AlloPathwayPictureAudio }, true);
+    await Promise.resolve();
+    expect(one('#pw-audio-status').textContent).toContain('Press Listen');
+    expect(one('.pw-listening-tools #pw-listen')).toBeTruthy();
+    expect(one('[data-pw-caption]').hidden).toBe(true);
+    click('#pw-listen');
+    expect(played[1].src === data.pictureAudio.lines[data.items[0].prompt]).toBe(true);
+    expect(one('#pw-audio-status').textContent).toBe('');
+    expect(one('#pw-json').disabled).toBe(true);
+    choose(data.items[0].answer);
+    click('#pw-json');
+    expect(JSON.parse(saved[0]).items[0].supports.listen_requested).toBeUndefined();
+    const silent = open(1);
+    expect(silent.one('#pw-audio-status').textContent).toMatch(/unavailable/);
+    expect(silent.one('#pw-stage h2').textContent).toBe(silent.data.items[0].prompt);
+    expect(silent.all('[data-pw-caption]:not([hidden])')).toHaveLength(4);
+    expect(silent.requests).toEqual([]);
+    const blend = open(2, { schoolMode: false });
+    blend.choose(blend.data.items.find(item => item.step === 2).answer);
+    expect(blend.one('#pw-stage h2').textContent).toMatch(/m · a · p/);
+    expect(blend.one('#pw-audio-status').textContent).toMatch(/unavailable/);
+  });
+
+  it('keeps print for decoding, letter selection, and tasks beyond the early listening steps', () => {
+    const items = builder.buildPayload({ currentStep: 1 }).items;
+    const listens = id => builder.narration.listeningTask(items.find(it => it.id === id));
+    expect(listens('s2_03')).toBeTruthy();
+    expect(listens('s2_09')).toBe('');
+    expect(listens('s1_09')).toBe('');
+    expect(items.filter(it => it.step === 3).some(builder.narration.listeningTask)).toBe(false);
+  });
+
   it('packs only the matching books, recordings, illustrations and choices, never a stale or remote take', () => {
     const opts = recordings(['01_04', '05_08']);
     const range = builder.buildPayload({ ...opts, currentStep: 4 });

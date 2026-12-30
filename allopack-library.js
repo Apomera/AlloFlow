@@ -7,30 +7,132 @@
   var search = document.getElementById('pack-search');
   var subject = document.getElementById('pack-subject');
   var grade = document.getElementById('pack-grade');
-  function normalize(text) { return String(text == null ? '' : text).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[-_]/g, ' '); }
-  function matchesGrade(value, wanted) {
-    if (!wanted) return true;
-    var raw = String(value == null ? '' : value).trim().toLowerCase();
-    var target = String(wanted).trim().toLowerCase();
-    if (!raw) return false;
-    if (target === 'k' || target === 'pre-k' || target === 'prek') {
-      return /\b(?:pre-?k|kindergarten|k)\b/.test(raw);
-    }
-    var targetNum = Number(target);
-    if (!Number.isFinite(targetNum)) return raw.indexOf(target) !== -1;
-    var rangeMatch = raw.match(/(pre-?k|kindergarten|\bk|\d+)\s*(?:-|–|—|to)\s*(\d+)/);
-    if (rangeMatch) {
-      var loToken = rangeMatch[1];
-      var lo = (loToken === 'k' || loToken === 'kindergarten') ? 0 : /^pre-?k$/.test(loToken) ? -1 : Number(loToken);
-      var hi = Number(rangeMatch[2]);
-      if (Number.isFinite(lo) && Number.isFinite(hi) && targetNum >= Math.min(lo, hi) && targetNum <= Math.max(lo, hi)) return true;
-    }
-    var numbers = raw.match(/\d+/g) || [];
-    for (var i = 0; i < numbers.length; i++) {
-      if (Number(numbers[i]) === targetNum) return true;
-    }
-    return false;
+  // BEGIN LESSON SEARCH · shared with the Library by dev-tools/build_allopack_links.cjs
+  function normalizeCatalogSearch(value) {
+    return String(value == null ? '' : value).normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
   }
+  function shortStandardCode(code) {
+    return String(code).trim().replace(/^CCSS\.(?:ELA-LITERACY|MATH\.CONTENT)\./i, '').replace(/^(?:(?:NCSS )?C3(?: Framework)?|NGSS)\s+/i, '').trim();
+  }
+  // [pack type, singular display label, alternative search phrases].
+  var catalogActivities = [
+    ['quiz', 'Quiz', 'quizzes|check for understanding|checks for understanding|assessment'],
+    ['glossary', 'Glossary', 'glossaries|vocabulary|word bank'],
+    ['concept-sort', 'Concept sort', 'concept sorts|sorting'],
+    ['sentence-frames', 'Sentence frames', 'sentence frame|sentence starters|writing supports'],
+    ['anchor-chart', 'Anchor chart', 'anchor charts'],
+    ['memory-aid', 'Memory aid', 'memory aids|mnemonic'],
+    ['applied-challenge', 'Applied challenge', 'applied challenges'],
+    ['timeline', 'Timeline', 'timelines'],
+    ['lesson-plan', 'Lesson plan', 'lesson plans|teacher plans|teacher guide'],
+    ['simplified', 'Reading companion', 'reading companions'],
+    ['image', 'Picture', 'pictures|diagrams|visual activities|illustrations'],
+    ['note-taking', 'Note-taking', 'notebooks'],
+    ['faq', 'FAQ', 'questions and answers'],
+    ['outline', 'Outline', 'outlines'],
+    ['math', 'Math activity', 'math activities'],
+    ['directions', 'Directions', 'instructions'],
+    ['brainstorm', 'Brainstorm', 'brainstorming'],
+    ['dbq', 'DBQ', 'document based question']
+  ];
+  function catalogHasShortLesson(entry) {
+    return Number.isSafeInteger(entry.core_resource_count) && entry.core_resource_count > 0 &&
+      Number.isSafeInteger(entry.resource_count) && entry.core_resource_count < entry.resource_count;
+  }
+  function catalogSearchQuery(value) {
+    var grade = '', codes = [], shortLesson = false;
+    var text = String(value || '').slice(0, 200)
+      .replace(/\b(?:short|mini)[\s-]+lessons?\b/ig, function () { shortLesson = true; return ' '; })
+      .replace(/\b(\d{1,2})(?:st|nd|rd|th)\s+grade\b/ig, 'grade $1')
+      .replace(/\bkindergarten\b/ig, 'grade K')
+      .replace(/\bgrades?\s+(k|[0-9]{1,2})\b(\s*(?:[-–—]|to)\s*\d{1,2}\b)?/ig, function (_, token, range) {
+        if (range) token += range;
+        grade = token; return ' ';
+      });
+    // Resolve a whole standard before splitting on punctuation. Topic and activity
+    // words can accompany it, but can never satisfy the code itself.
+    var words = text.toLowerCase().split(/\s+/).filter(function (term) {
+      var code = shortStandardCode(term.replace(/^[([]|[,;:)\]]$/g, ''));
+      if (/^[a-z0-9]+(?:[.-][a-z0-9]+)+$/.test(code) && /\d/.test(code) && /[a-z]/.test(code) &&
+          (code.indexOf('.') >= 0 || /-\w+\d+-\d+$/.test(code))) {
+        codes.push(code); return false;
+      }
+      return true;
+    });
+    var phrase = normalizeCatalogSearch(words.join(' '));
+    var activities = catalogActivities.filter(function (row) {
+      return [row[1]].concat(row[2].split('|')).some(function (alias) {
+        return (' ' + phrase + ' ').indexOf(' ' + normalizeCatalogSearch(alias) + ' ') >= 0;
+      });
+    });
+    // Keep the full query for matching. A title need not repeat the activity
+    // name for a lesson about water to rank well for “water memory aid”.
+    var topic = ' ' + phrase + ' ';
+    activities.forEach(function (row) {
+      [row[1]].concat(row[2].split('|')).forEach(function (alias) {
+        topic = topic.split(' ' + normalizeCatalogSearch(alias) + ' ').join(' ');
+      });
+    });
+    topic = topic.trim() || phrase;
+    return { grade: grade, codes: codes, terms: phrase.split(' ').filter(Boolean), topic: topic, activities: activities, shortLesson: shortLesson };
+  }
+  function catalogTextMatches(query, text, standards, types) {
+    if (!query.codes.every(function (q) {
+      return standards.some(function (standard) {
+        var code = shortStandardCode(standard).toLowerCase();
+        return code === q || code.indexOf(q + '.') === 0;
+      });
+    })) return false;
+    if (!query.terms.length) return true;
+    // Older submissions may only have tags. When inventory is available, a
+    // request for an activity should always lead to a usable instance of it.
+    if (types.length && !query.activities.every(function (row) { return types.indexOf(row[0]) >= 0; })) return false;
+    var activities = catalogActivities.filter(function (row) { return types.indexOf(row[0]) >= 0; });
+    var hay = normalizeCatalogSearch(text + ' ' + activities.map(function (row) { return row.join(' '); }).join(' '));
+    return query.terms.every(function (word) { return hay.indexOf(word) !== -1; });
+  }
+  // Preserve editorial order within each group. Whole titles should appear
+  // before mentions elsewhere, including glossary words and source credits.
+  function catalogRankResults(rows, query, titleFor) {
+    if (!query.terms.length || rows.length < 2) return rows;
+    var exact = [], phrase = [], words = [], other = [], parts = query.topic.split(' ');
+    rows.forEach(function (row) {
+      var title = normalizeCatalogSearch(titleFor(row)).replace(/ illustrated edition$/, '');
+      if (title === query.topic) exact.push(row);
+      else if ((' ' + title + ' ').indexOf(' ' + query.topic + ' ') !== -1) phrase.push(row);
+      else if (parts.every(function (term) { return title.indexOf(term) !== -1; })) words.push(row);
+      else other.push(row);
+    });
+    return exact.concat(phrase, words, other);
+  }
+  function catalogGradeSet(value) {
+    var raw = String(value == null ? '' : value).toLowerCase().trim()
+      .replace(/[–—]/g, '-').replace(/\bgrades?\b/g, '').replace(/\bkindergarten\b/g, 'k')
+      .replace(/\b(?:pre[ -]?k|preschool)\b/g, 'p').replace(/(\d+)(?:st|nd|rd|th)\b/g, '$1').trim();
+    if (!raw) return null;
+    var parts = raw.split(/\s*(?:,|\/|&|\band\b)\s*/), values = [];
+    for (var i = 0; i < parts.length; i++) {
+      var match = parts[i].trim().match(/^(p|k|\d{1,2})(?:\s*(?:-|to)\s*(p|k|\d{1,2}))?$/);
+      if (!match) return null;
+      var toGrade = function (token) { return token === 'p' ? -1 : token === 'k' ? 0 : Number(token); };
+      var first = toGrade(match[1]), last = match[2] ? toGrade(match[2]) : first;
+      if (first > 12 || last > 12 || first > last) return null;
+      for (var grade = first; grade <= last; grade++) if (values.indexOf(grade) === -1) values.push(grade);
+    }
+    return values;
+  }
+
+  function catalogGradeMatches(value, grade) {
+    var input = String(grade == null ? '' : grade).trim();
+    if (!input) return true;
+    var wanted = catalogGradeSet(input), offered = catalogGradeSet(value);
+    if (wanted && offered) return wanted.some(function (n) { return offered.indexOf(n) >= 0; });
+    if (wanted) return /^all (?:grades|ages)$/i.test(String(value || '').trim());
+    return normalizeCatalogSearch(value).includes(normalizeCatalogSearch(input));
+  }
+  // END LESSON SEARCH
+  function normalize(text) { return String(text == null ? '' : text).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[-_]/g, ' '); }
+  // Grade filtering is shared with the in-app catalog above.
   function ensureSrStatus() {
     var node = document.getElementById('pack-sr-status');
     if (!node && document.body) {
@@ -105,6 +207,7 @@
   function toggleCvdPalette() {
     var next = !isCvdActive();
     applyCvdPalette(next);
+    updateOptions();
     announce(next ? 'Okabe-Ito colorblind palette turned on.' : 'Okabe-Ito colorblind palette turned off.');
   }
   function mountCvdToggle() {
@@ -208,21 +311,83 @@
       return applied;
     } catch (_) { return false; }
   }
+  var shortButton = document.getElementById('pack-short');
+  var jumpButton = document.getElementById('pack-jump');
+  var optionsButton = document.getElementById('pack-options');
+  var applied = document.getElementById('pack-applied');
+  var compact = optionsButton && typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 600px)');
+  var optionFields = [], expanded = false;
+  function updateOptions() {
+    if (!compact || !optionFields.length) return;
+    var collapsed = compact.matches && !expanded;
+    optionsButton.hidden = !compact.matches;
+    optionsButton.setAttribute('aria-expanded', String(!collapsed));
+    optionFields.forEach(function (field) { field.hidden = collapsed; });
+    var choices = [subject.value, grade.value && 'Grade ' + grade.value, isCvdActive() && 'Colorblind palette on'].filter(Boolean);
+    applied.hidden = !collapsed || !choices.length;
+    applied.textContent = applied.hidden ? '' : choices.join(' · ');
+    if (applied.hidden) optionsButton.removeAttribute('aria-describedby');
+    else optionsButton.setAttribute('aria-describedby', applied.id);
+  }
+  function resizeOptions() {
+    // Rotating a phone or zooming must not strand focus inside a hidden field.
+    var toggleFocused = document.activeElement === optionsButton;
+    expanded = optionFields.some(function (field) { return field.contains(document.activeElement); });
+    updateOptions();
+    if (toggleFocused && optionsButton.hidden) subject.focus();
+  }
+  function focusFirstResult() {
+    var heading = grid && grid.querySelector('.pack-topic:not([hidden]):not([data-pack-more]) h3');
+    if (!heading) {
+      if (search) search.focus();
+      return;
+    }
+    heading.setAttribute('tabindex', '-1');
+    heading.focus({ preventScroll: true });
+    scrollIntoViewRespectingMotion(heading, { block: 'start' });
+  }
+  if (jumpButton) jumpButton.addEventListener('click', focusFirstResult);
+  var shortTopics = new Set(topics.filter(function (topic) {
+    return catalogHasShortLesson({
+      core_resource_count: Number(topic.dataset.packCore),
+      resource_count: Number(topic.dataset.packTotal)
+    });
+  }));
+  if (shortButton && search) shortButton.addEventListener('click', function () {
+    search.value = 'short lessons';
+    filter(false);
+    search.focus();
+  });
   function filter(skipUrlSync) {
     var searchVal = search ? String(search.value || '').slice(0, 200) : '';
     var subjectVal = subject ? String(subject.value || '') : '';
     var gradeVal = grade ? String(grade.value || '') : '';
-    var terms = normalize(searchVal).trim().split(/\s+/).filter(Boolean).slice(0, 12), count = 0, versions = 0;
+    var query = catalogSearchQuery(searchVal), count = 0, versions = 0;
     topics.forEach(function (topic) {
-      var hay = normalize(topic.dataset.packSearch);
-      topic.hidden = !terms.every(function (term) { return hay.indexOf(term) !== -1; }) || (subjectVal && topic.dataset.packSubject !== subjectVal) || !matchesGrade(topic.dataset.packGrade, gradeVal);
+      var data = topic.dataset;
+      var codes = (data.packCodes || '').split('|'), types = (data.packTypes || '').split(' ').filter(Boolean);
+      topic.hidden = (query.shortLesson && !shortTopics.has(topic)) || !catalogTextMatches(query, data.packSearch || '', codes, types) ||
+        (subjectVal && data.packSubject !== subjectVal) || !catalogGradeMatches(data.packGrade, gradeVal) || !catalogGradeMatches(data.packGrade, query.grade);
       if (!topic.hidden) { count++; versions += topic.querySelectorAll('[data-pack-id]').length; }
     });
+    // Reorder the actual cards so keyboard navigation follows the result order.
+    // Reuse existing nodes, preserving their links, disclosure and copy state.
+    if (grid) {
+      var ranked = catalogRankResults(topics.filter(function (row) { return !row.hidden; }), query, function (row) {
+        var title = row.querySelector('h3');
+        return title ? title.textContent : '';
+      });
+      var next = 0;
+      topics.forEach(function (topic, index) {
+        var desired = topic.hidden ? topic : ranked[next++];
+        if (grid.children[index] !== desired) grid.insertBefore(desired, grid.children[index] || null);
+      });
+    }
     var results = document.getElementById('pack-results');
     if (results) {
       var countLabel = results.dataset.packCountLabel || 'pack versions';
       if (versions === 1) countLabel = countLabel === 'packs' ? 'pack' : 'pack version';
-      var anyFilter = terms.length || subjectVal || gradeVal;
+      var anyFilter = searchVal.trim() || subjectVal || gradeVal;
       results.textContent = (anyFilter ? count + ' of ' : '') + topics.length + ' topics · ' + versions + ' ' + countLabel;
       if (!skipUrlSync) announce(results.textContent);
     }
@@ -230,7 +395,10 @@
     if (emptyEl) emptyEl.hidden = count !== 0;
     // Unfiltered, show the first packs and the rest on request; any filter shows every match.
     // data-pack-more (not hidden) so filtering keeps its own meaning.
-    var unfiltered = !terms.length && !subjectVal && !gradeVal;
+    var unfiltered = !searchVal.trim() && !subjectVal && !gradeVal;
+    if (shortButton) shortButton.hidden = !unfiltered || !shortTopics.size || !search;
+    if (jumpButton) jumpButton.hidden = unfiltered || count === 0;
+    updateOptions();
     if (!unfiltered) moreLimit = MORE_STEP;
     topics.forEach(function (topic, i) {
       if (unfiltered && i >= moreLimit) topic.setAttribute('data-pack-more', '');
@@ -266,7 +434,19 @@
   }
   form.hidden = false;
   ensureSrStatus();
-  mountCvdToggle();
+  var palette = mountCvdToggle();
+  var subjectField = document.getElementById('pack-subject-field');
+  var gradeField = document.getElementById('pack-grade-field');
+  if (compact && applied && subject && grade && subjectField && gradeField) {
+    optionFields = [subjectField, gradeField, palette];
+    resizeOptions();
+    if (compact.addEventListener) compact.addEventListener('change', resizeOptions);
+    else if (compact.addListener) compact.addListener(resizeOptions);
+    optionsButton.addEventListener('click', function () {
+      expanded = !expanded;
+      updateOptions();
+    });
+  }
   applyCardCues();
   wireRovingButtons(form, 'button');
   if (document.documentElement && document.documentElement.getAttribute('data-pack-keys-wired') !== '1') {
@@ -279,6 +459,18 @@
         return;
       }
       if (event.key === 'Escape') {
+        if (optionsButton && !optionsButton.hidden && expanded && form.contains(event.target) && event.target !== search) {
+          event.preventDefault();
+          expanded = false;
+          updateOptions();
+          optionsButton.focus();
+          return;
+        }
+        if (search && grid && grid.contains(event.target) && event.target.matches('.pack-topic h3[tabindex="-1"]')) {
+          event.preventDefault();
+          search.focus();
+          return;
+        }
         var openFallback = document.querySelector('.pack-copy-fallback:not([hidden])');
         if (openFallback) {
           event.preventDefault();
@@ -313,7 +505,11 @@
   if (applyInitialQueryParams()) filter(true);
   form.addEventListener('input', function () { filter(false); });
   form.addEventListener('change', function () { filter(false); });
-  form.addEventListener('submit', function (event) { event.preventDefault(); filter(false); });
+  form.addEventListener('submit', function (event) {
+    event.preventDefault();
+    filter(false);
+    focusFirstResult();
+  });
   form.addEventListener('reset', function () {
     if (search) search.value = '';
     if (subject) subject.value = '';

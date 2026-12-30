@@ -10,11 +10,6 @@ import { resolve } from 'node:path';
 import * as Diff from 'diff';
 import { installReleaseSheets } from './helpers/jsdom_release_sheets.js';
 
-// Free sheets of removed <style> subtrees (jsdom leaks them; see the helper).
-installReleaseSheets(window);
-window.Diff = Diff;
-window.AlloModules = window.AlloModules || {};
-
 // Many modules reference warnLog/debugLog as free variables (looked up in
 // global scope at production runtime via the script-tag injection pattern).
 // Stub them on globalThis so module loads don't throw ReferenceError.
@@ -89,11 +84,17 @@ export function registerCredentialPacks(stems, hub = window.AlloModules.TestPrep
   }
   return registered;
 }
-// For backwards compat with the original pure_helpers.test.js that expected
-// pure_helpers to be auto-loaded by setup. New test files should NOT rely on
-// this — they should call loadAlloModule explicitly in beforeAll.
-loadAlloModule('pure_helpers_module.js');
 
-if (!window.AlloModules.PureHelpers) {
-  throw new Error('Test setup failed: pure_helpers_module did not register');
+// Node suites have no shared browser window. They may create their own JSDOM instances.
+if (typeof window !== 'undefined') {
+  installReleaseSheets(window);
+  window.Diff = Diff;
+  window.AlloModules = window.AlloModules || {};
+
+  // Keep the auto-load for the original pure_helpers.test.js. New suites
+  // should call loadAlloModule explicitly in beforeAll.
+  loadAlloModule('pure_helpers_module.js');
+  if (!window.AlloModules.PureHelpers) {
+    throw new Error('Test setup failed: pure_helpers_module did not register');
+  }
 }

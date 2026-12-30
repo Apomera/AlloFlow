@@ -1239,37 +1239,55 @@ const useAudioRecorder = () => {
   const chunksRef = useRef([]);
   const recorderMountedRef = useRef(true);
   const recordReqRef = useRef(0);
-  useEffect(() => () => {
-    recorderMountedRef.current = false;
+  const streamOpenedRef = useRef(false);
+  const cancelRecording = useCallback(() => {
     recordReqRef.current += 1;
-    try {
-      const rec = mediaRecorderRef.current;
-      if (rec) {
-        if (typeof rec.stop === 'function' && (!rec.state || rec.state !== 'inactive')) rec.stop();
-        if (rec.stream && typeof rec.stream.getTracks === 'function') rec.stream.getTracks().forEach(t => t.stop());
-      }
-    } catch (_) {}
+    const rec = mediaRecorderRef.current;
     mediaRecorderRef.current = null;
+    sharedResultPromiseRef.current = null;
+    streamOpenedRef.current = false;
+    chunksRef.current = [];
+    try {
+      if (typeof rec?.cancel === 'function') rec.cancel();
+      else if (rec && rec.state !== 'inactive') rec.stop();
+    } catch (_) {}
+    try { rec?.stream?.getTracks().forEach(track => track.stop()); } catch (_) {}
+    if (recorderMountedRef.current) setIsRecording(false);
   }, []);
+  useEffect(() => {
+    recorderMountedRef.current = true;
+    return () => {
+      recorderMountedRef.current = false;
+      cancelRecording();
+    };
+  }, [cancelRecording]);
   const startRecording = async () => {
     setError('');
     const reqId = ++recordReqRef.current;
+    streamOpenedRef.current = false;
     // Phase 3v.MR — shared module path with inline fallback. The shared
     // controller exposes result as a Promise that resolves on stop().
     // We store the promise on a ref so stopRecording can await it.
     if (window.AlloFlowVoice && typeof window.AlloFlowVoice.recordAudioBlob === 'function') {
-      const ctrl = window.AlloFlowVoice.recordAudioBlob({
-        // No maxDurationMs — caller drives stop. The shared default
-        // (60s) would change behavior for callers that expect arbitrary
-        // length recording. Use a generous 10-minute cap as a safety net.
-        maxDurationMs: 10 * 60 * 1000,
-        preferredMimeType: 'audio/webm;codecs=opus',
-        onError: (err) => {
-          console.warn('Microphone access denied:', err);
-          setError(_alloE2T("story_forge.ui.microphone_access_is_blocked_allow_microphon", "Microphone access is blocked. Allow microphone access in your browser or device settings, then retry."));
-          setIsRecording(false);
-        }
-      });
+      let ctrl;
+      try {
+        ctrl = window.AlloFlowVoice.recordAudioBlob({
+          // Keep narration available beyond the shared recorder's 60-second default.
+          maxDurationMs: 10 * 60 * 1000,
+          preferredMimeType: 'audio/webm;codecs=opus',
+          onStream: () => { if (recordReqRef.current === reqId) streamOpenedRef.current = true; },
+          onError: (err) => {
+            if (!recorderMountedRef.current || recordReqRef.current !== reqId) return;
+            console.warn('Microphone access denied:', err);
+            setError(_alloE2T("story_forge.ui.microphone_access_is_blocked_allow_microphon", "Microphone access is blocked. Allow microphone access in your browser or device settings, then retry."));
+            setIsRecording(false);
+          }
+        });
+      } catch (err) {
+        return { ok: false, error: err?.message };
+      }
+      // Permission denial and cancellation can reject before the learner presses Stop.
+      const result = Promise.resolve(ctrl.result).catch(() => null);
       if (!ctrl.supported) {
         console.warn('MediaRecorder not supported');
         const message = 'Audio recording is not supported in this browser. You can still use AI narration or continue without audio.';
@@ -1277,7 +1295,7 @@ const useAudioRecorder = () => {
         return { ok: false, error: message };
       }
       mediaRecorderRef.current = ctrl;
-      sharedResultPromiseRef.current = ctrl.result;
+      sharedResultPromiseRef.current = result;
       setIsRecording(true);
       return { ok: true };
     }
@@ -1287,21 +1305,23 @@ const useAudioRecorder = () => {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       if (!recorderMountedRef.current || recordReqRef.current !== reqId) {
         try { stream.getTracks().forEach(track => track.stop()); } catch (_) {}
-        return { ok: false, error: 'Recorder closed.' };
+        return { ok: false, cancelled: true };
       }
       const pickedMime = _pickSupportedAudioMime();
       const mr = pickedMime ? new MediaRecorder(stream, { mimeType: pickedMime }) : new MediaRecorder(stream);
       mediaRecorderRef.current = mr;
       sharedResultPromiseRef.current = null;
-      chunksRef.current = [];
+      const chunks = [];
+      chunksRef.current = chunks;
       mr.ondataavailable = (event) => {
-        if (event.data.size > 0) chunksRef.current.push(event.data);
+        if (event.data.size > 0) chunks.push(event.data);
       };
       mr.start();
       setIsRecording(true);
       return { ok: true };
     } catch (err) {
       try { stream?.getTracks?.().forEach(track => track.stop()); } catch (_) {}
+      if (!recorderMountedRef.current || recordReqRef.current !== reqId) return { ok: false, cancelled: true };
       mediaRecorderRef.current = null;
       console.warn('Microphone access denied:', err);
       const message = err?.alloMicLeftOff ? err.message : err?.name === 'NotAllowedError'
@@ -1316,32 +1336,47 @@ const useAudioRecorder = () => {
   };
   const stopRecording = () => {
     return new Promise((resolve) => {
-      if (!mediaRecorderRef.current) return resolve(null);
+      if (!mediaRecorderRef.current) {
+        cancelRecording();
+        return resolve(null);
+      }
+      const reqId = recordReqRef.current;
+      const current = () => recorderMountedRef.current && recordReqRef.current === reqId;
+      const saveFailed = () => {
+        if (current()) setIsRecording(false);
+        resolve({ failed: true });
+      };
       // Shared-module path: controller has isRecording() + .result Promise
       if (sharedResultPromiseRef.current && typeof mediaRecorderRef.current.isRecording === 'function') {
         const ctrl = mediaRecorderRef.current;
         const promise = sharedResultPromiseRef.current;
+        if (!streamOpenedRef.current && !ctrl.isRecording() && typeof ctrl.cancel === 'function') {
+          cancelRecording();
+          return resolve(null);
+        }
         mediaRecorderRef.current = null;
         sharedResultPromiseRef.current = null;
-        try { ctrl.stop(); } catch (e) { /* ignore */ }
+        try { ctrl.stop(); } catch (_) {
+          try { ctrl.cancel?.(); } catch (_) {}
+          return saveFailed();
+        }
         promise.then(async (rec) => {
-          if (!rec || !rec.base64) { if (recorderMountedRef.current) setIsRecording(false); return resolve(null); }
+          if (!current()) return resolve(null);
+          if (!rec?.base64 || rec.size === 0) return saveFailed();
           const dataUri = rec.base64;
           const bare = dataUri.split(',')[1] || dataUri;
           const mimeType = rec.mimeType || 'audio/webm';
           let url;
           try {
-            const blob = await fetch(dataUri).then((r) => r.blob());
+            const blob = rec.blob || await fetch(dataUri).then((r) => r.blob());
+            if (!current()) return resolve(null);
             url = URL.createObjectURL(blob);
           } catch (e) {
             url = dataUri;
           }
-          if (recorderMountedRef.current) setIsRecording(false);
+          if (current()) setIsRecording(false);
           resolve({ url, base64: bare, mimeType });
-        }).catch(() => {
-          if (recorderMountedRef.current) setIsRecording(false);
-          resolve(null);
-        });
+        }).catch(saveFailed);
         return;
       }
       // Inline-fallback path
@@ -1349,31 +1384,35 @@ const useAudioRecorder = () => {
       mediaRecorderRef.current = null;
       if (rec.state === 'inactive') {
         try { rec.stream?.getTracks().forEach(track => track.stop()); } catch (_) {}
-        if (recorderMountedRef.current) setIsRecording(false);
-        return resolve(null);
+        return saveFailed();
       }
+      const chunks = chunksRef.current;
       rec.onstop = () => {
-        const rawMime = rec.mimeType || (chunksRef.current[0] && chunksRef.current[0].type) || 'audio/webm';
+        try { rec.stream?.getTracks().forEach(track => track.stop()); } catch (_) {}
+        if (!current()) return resolve(null);
+        setIsRecording(false);
+        const rawMime = rec.mimeType || (chunks[0] && chunks[0].type) || 'audio/webm';
         const normMime = _safeAudioMimeType(rawMime);
-        const blob = new Blob(chunksRef.current, { type: rawMime || normMime });
-        const url = URL.createObjectURL(blob);
-        const reader = new FileReader();
-        reader.readAsDataURL(blob);
+        const blob = new Blob(chunks, { type: rawMime || normMime });
+        let reader;
+        try { reader = new FileReader(); } catch (_) { return saveFailed(); }
         reader.onloadend = () => {
           const base64 = String(reader.result || '').split(',')[1] || '';
+          if (!current()) return resolve(null);
+          if (!base64 || reader.error || !blob.size) return saveFailed();
+          let url;
+          try { url = URL.createObjectURL(blob); } catch (_) { url = reader.result; }
           resolve({ url, base64, mimeType: normMime });
         };
-        if (recorderMountedRef.current) setIsRecording(false);
-        try { rec.stream?.getTracks().forEach(track => track.stop()); } catch (_) {}
+        try { reader.readAsDataURL(blob); } catch (_) { saveFailed(); }
       };
       try { rec.stop(); } catch (_) {
         try { rec.stream?.getTracks().forEach(track => track.stop()); } catch (__) {}
-        if (recorderMountedRef.current) setIsRecording(false);
-        resolve(null);
+        saveFailed();
       }
     });
   };
-  return { isRecording, error, clearError: () => setError(''), startRecording, stopRecording };
+  return { isRecording, error, clearError: () => setError(''), startRecording, stopRecording, cancelRecording };
 };
 
 // ── Speech-to-text dictation hook ──
@@ -3641,6 +3680,8 @@ const StoryForge = React.memo(({
   const audioRef = useRef(null);
   const recorder = useAudioRecorder();
   const [recordingParagraphId, setRecordingParagraphId] = useState(null);
+  const recordingRunRef = useRef(0);
+  const [savingRecording, setSavingRecording] = useState(false);
   const [recordingError, setRecordingError] = useState(null);
   useEffect(() => {
     if (!recorder.error) return;
@@ -3894,22 +3935,43 @@ const StoryForge = React.memo(({
   const continuityReqRef = useRef(0);
   const saveKeyRef = useRef(SAVE_KEY);
   saveKeyRef.current = SAVE_KEY;
-  useEffect(() => () => {
-    sfMountedRef.current = false;
+  const cancelFluencyReading = useCallback(() => {
     fluencyReqRef.current += 1;
-    hwRequestRef.current += 1;
-    continuityReqRef.current += 1;
+    const rec = fluencyRecorderRef.current;
+    fluencyRecorderRef.current = null;
+    try { if (rec && rec.state !== 'inactive') rec.stop(); } catch (_) {}
+    try { rec?.stream?.getTracks().forEach(track => track.stop()); } catch (_) {}
+    if (sfMountedRef.current) {
+      setFluencyReadingId(null);
+      setFluencyRecording(false);
+    }
   }, []);
+  useEffect(() => {
+    sfMountedRef.current = true;
+    return () => {
+      sfMountedRef.current = false;
+      recordingRunRef.current += 1;
+      cancelFluencyReading();
+      hwRequestRef.current += 1;
+      continuityReqRef.current += 1;
+    };
+  }, [cancelFluencyReading]);
+
+  const resetStoryCapture = useCallback(() => {
+    recordingRunRef.current += 1;
+    recorder.cancelRecording();
+    setRecordingParagraphId(null);
+    setSavingRecording(false);
+    setRecordingError(null);
+    cancelFluencyReading();
+    setFluencyResult(null);
+  }, [recorder.cancelRecording, cancelFluencyReading]);
+  useEffect(() => { resetStoryCapture(); }, [isOpen, SAVE_KEY, resetStoryCapture]);
 
   const startFluencyReading = async (paragraphId) => {
+    if (recordingParagraphId != null || fluencyReadingId != null || savingRecording) return;
     if (!onAnalyzeFluency) { if (addToast) addToast(t('toasts.fluency_analysis_available_mode'), 'info'); return; }
     const reqId = ++fluencyReqRef.current;
-    if (fluencyRecorderRef.current) {
-      const prevRec = fluencyRecorderRef.current;
-      fluencyRecorderRef.current = null;
-      try { if (prevRec.state !== 'inactive') prevRec.stop(); } catch (_) {}
-      try { prevRec.stream?.getTracks().forEach(tr => tr.stop()); } catch (_) {}
-    }
     setFluencyReadingId(paragraphId);
     setFluencyResult(null);
     let stream = null;
@@ -3922,64 +3984,66 @@ const StoryForge = React.memo(({
       const pickedFluencyMime = _pickSupportedAudioMime();
       const mr = pickedFluencyMime ? new MediaRecorder(stream, { mimeType: pickedFluencyMime }) : new MediaRecorder(stream);
       fluencyRecorderRef.current = mr;
-      fluencyChunksRef.current = [];
-      mr.ondataavailable = (e) => { if (e.data.size > 0) fluencyChunksRef.current.push(e.data); };
+      const chunks = [];
+      fluencyChunksRef.current = chunks;
+      mr.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
       mr.start();
       setFluencyRecording(true);
     } catch (err) {
       try { stream?.getTracks?.().forEach(tr => tr.stop()); } catch (_) {}
+      if (!sfMountedRef.current || fluencyReqRef.current !== reqId) return;
       fluencyRecorderRef.current = null;
       console.warn('Microphone access denied:', err);
-      if (sfMountedRef.current) setFluencyReadingId(null);
+      setFluencyReadingId(null);
+      setFluencyRecording(false);
+      if (addToast) addToast(_alloE2T("story_forge.ui.microphone_access_is_blocked_allow_microphon", "Microphone access is blocked. Allow microphone access in your browser or device settings, then retry."), 'error');
     }
   };
 
   const stopFluencyReading = async (paragraphId, text) => {
     const rec = fluencyRecorderRef.current;
-    if (!rec) return;
+    if (!rec) { cancelFluencyReading(); return; }
+    const reqId = fluencyReqRef.current;
+    const chunks = fluencyChunksRef.current;
+    const current = () => sfMountedRef.current && fluencyReqRef.current === reqId && saveKeyRef.current === SAVE_KEY
+      && paragraphsRef.current.some(p => p.id === paragraphId && p.text === text);
     fluencyRecorderRef.current = null;
     setFluencyRecording(false);
+    setFluencyReadingId(null);
     if (rec.state === 'inactive') {
       try { rec.stream?.getTracks().forEach(tr => tr.stop()); } catch (_) {}
-      if (sfMountedRef.current) setFluencyReadingId(null);
       return;
     }
     return new Promise((resolve) => {
       rec.onstop = async () => {
-        const rawMime = rec.mimeType || (fluencyChunksRef.current[0] && fluencyChunksRef.current[0].type) || 'audio/webm';
-        const normMime = _safeAudioMimeType(rawMime);
-        const blob = new Blob(fluencyChunksRef.current, { type: rawMime || normMime });
         try { rec.stream?.getTracks().forEach(tr => tr.stop()); } catch (_) {}
-        if (!sfMountedRef.current) { resolve(); return; }
+        if (!current() || !chunks.length) { resolve(); return; }
+        const rawMime = rec.mimeType || chunks[0].type || 'audio/webm';
+        const normMime = _safeAudioMimeType(rawMime);
+        const blob = new Blob(chunks, { type: rawMime || normMime });
         const reader = new FileReader();
-        reader.onerror = () => {
-          if (sfMountedRef.current) setFluencyReadingId(null);
-          resolve();
-        };
         reader.onloadend = async () => {
-          if (!sfMountedRef.current) { resolve(); return; }
           const base64 = String(reader.result || '').split(',')[1] || '';
+          if (!current() || reader.error || !base64) { resolve(); return; }
           if (addToast) addToast(t('toasts.analyzing_reading'), 'info');
           try {
             const result = await onAnalyzeFluency(base64, normMime, text);
-            if (!sfMountedRef.current) { resolve(); return; }
+            if (!current()) { resolve(); return; }
             if (result) {
-              setFluencyResult({ paragraphId, ...result });
+              setFluencyResult({ ...result, paragraphId });
               awardXP(8, 'Fluency practice');
               if (result.confidence?.overall >= 7 && addToast) addToast(t('toasts.great_reading_check_results_below'), 'success');
             }
           } catch (err) {
             console.warn('Fluency analysis failed:', err);
-            if (sfMountedRef.current && addToast) addToast(t('toasts.analysis_failed_try_again_with'), 'error');
+            if (current() && addToast) addToast(t('toasts.analysis_failed_try_again_with'), 'error');
           }
-          if (sfMountedRef.current) setFluencyReadingId(null);
           resolve();
         };
-        reader.readAsDataURL(blob);
+        try { reader.readAsDataURL(blob); } catch (_) { resolve(); }
       };
       try { rec.stop(); } catch (_) {
         try { rec.stream?.getTracks().forEach(tr => tr.stop()); } catch (__) {}
-        if (sfMountedRef.current) setFluencyReadingId(null);
         resolve();
       }
     });
@@ -4450,7 +4514,6 @@ const StoryForge = React.memo(({
   const hostTheme = useHostTheme();
 
   const dictationRef = useRef(null);
-  const recorderRef = useRef(null);
   const dictatingParagraphIdxRef = useRef(-1);
   dictatingParagraphIdxRef.current = dictatingParagraphIdx;
 
@@ -4459,17 +4522,8 @@ const StoryForge = React.memo(({
   // refs because a [] closure would otherwise capture initial mount values.
   useEffect(() => {
     return () => {
-      // Stop any active dictation / recording
+      // The recorder and fluency effects handle their own capture cleanup.
       if (dictationRef.current?.isDictating) dictationRef.current.stopDictation();
-      if (recorderRef.current?.isRecording) {
-        Promise.resolve(recorderRef.current.stopRecording()).then((res) => {
-          if (res?.url && typeof res.url === 'string' && res.url.startsWith('blob:')) {
-            try { URL.revokeObjectURL(res.url); } catch (_) {}
-          }
-        }).catch(() => {});
-      }
-      // Release the ORF fluency microphone if a reading is still in progress
-      try { fluencyRecorderRef.current?.stream?.getTracks().forEach(tr => tr.stop()); } catch (e) {}
       // Revoke every blob: URL held in audioSegments — student recordings AND AI/TTS
       // narration (legacy aiAudioUrl + the per-sentence sentenceAudios array). These
       // accumulate across a long writing session and never get freed otherwise.
@@ -4498,17 +4552,6 @@ const StoryForge = React.memo(({
     try { if (typeof window !== 'undefined' && window.speechSynthesis) window.speechSynthesis.cancel(); } catch (_) {}
     try { storyNarrationAbortRef.current?.abort(); } catch (_) {}
     try { if (dictationRef.current?.isDictating) dictationRef.current.stopDictation(); } catch (_) {}
-    try {
-      if (recorderRef.current?.isRecording) {
-        Promise.resolve(recorderRef.current.stopRecording()).then((res) => {
-          if (res?.url && typeof res.url === 'string' && res.url.startsWith('blob:')) {
-            try { URL.revokeObjectURL(res.url); } catch (_) {}
-          }
-        }).catch(() => {});
-      }
-    } catch (_) {}
-    fluencyReqRef.current += 1;
-    try { fluencyRecorderRef.current?.stream?.getTracks().forEach(tr => tr.stop()); } catch (_) {}
   }, [isOpen]);
 
   // ── Dictation ──
@@ -4559,7 +4602,6 @@ const StoryForge = React.memo(({
     }
   }, langBcp47);
   dictationRef.current = dictation;
-  recorderRef.current = recorder;
 
   const toggleDictation = (idx) => {
     if (dictation.isDictating) {
@@ -5129,6 +5171,7 @@ const StoryForge = React.memo(({
 
   const applySanitizedProject = (value) => {
     const project = sanitizeStoryForgeProject(value);
+    resetStoryCapture();
     const draft = applySanitizedDraft(project);
     setIllustrations(project.illustrations);
     setCoverArt(project.coverArt || null);
@@ -6851,13 +6894,14 @@ Return ONLY JSON:
   };
 
   const startRecordingParagraph = async (paragraphId) => {
+    if (recordingParagraphId != null || fluencyReadingId != null || savingRecording) return;
+    const run = ++recordingRunRef.current;
+    setRecordingParagraphId(paragraphId);
     setRecordingError(null);
     recorder.clearError();
     const result = await recorder.startRecording();
-    if (result?.ok) {
-      setRecordingParagraphId(paragraphId);
-      return;
-    }
+    if (!sfMountedRef.current) return;
+    if (run !== recordingRunRef.current || result?.ok || result?.cancelled) return;
     setRecordingParagraphId(null);
     setRecordingError({
       paragraphId,
@@ -6866,8 +6910,17 @@ Return ONLY JSON:
   };
 
   const stopRecordingParagraph = async () => {
+    if (recordingParagraphId == null || savingRecording) return;
+    const run = ++recordingRunRef.current;
+    setSavingRecording(true);
     const result = await recorder.stopRecording();
-    if (result && recordingParagraphId) {
+    const current = sfMountedRef.current && recordingRunRef.current === run && saveKeyRef.current === SAVE_KEY;
+    if (result?.failed && current) {
+      setRecordingError({
+        paragraphId: recordingParagraphId,
+        message: _alloE2T("toasts.voice_recording_failed_audio_captured", "Voice recording failed — no audio captured."),
+      });
+    } else if (result?.url && current && paragraphsRef.current.some(p => p.id === recordingParagraphId)) {
       setAudioSegments(prev => {
         const oldUrl = prev[recordingParagraphId]?.studentAudioUrl;
         if (oldUrl && oldUrl !== result.url && typeof oldUrl === 'string' && oldUrl.startsWith('blob:')) {
@@ -6888,8 +6941,19 @@ Return ONLY JSON:
     } else if (result?.url && typeof result.url === 'string' && result.url.startsWith('blob:')) {
       try { URL.revokeObjectURL(result.url); } catch (_) {}
     }
-    setRecordingParagraphId(null);
+    if (current) {
+      setRecordingParagraphId(null);
+      setSavingRecording(false);
+    }
   };
+
+  // Keep a finished take, but never carry a permission prompt or a fluency
+  // recording into another step.
+  useEffect(() => {
+    if (!isOpen || phase === 'narrate') return;
+    cancelFluencyReading();
+    if (recordingParagraphId != null && !savingRecording) stopRecordingParagraph();
+  }, [phase, isOpen]);
 
   const playStoryAudioSource = (src) => {
     const audio = audioRef.current;
@@ -11985,6 +12049,7 @@ const comicAltCoverageLabel = layoutMode === 'comic'
                         <span className="mt-1 w-full border-t border-indigo-200 pt-2 text-xs font-black uppercase tracking-wider text-rose-700">{ta('a11y.storyforge_ui_practice_or_record_my_voice')}</span>
                         {/* Record button */}
                         <button type="button"
+                          disabled={savingRecording || fluencyReadingId != null || (recordingParagraphId != null && recordingParagraphId !== p.id)}
                           onClick={() => recordingParagraphId === p.id ? stopRecordingParagraph() : startRecordingParagraph(p.id)}
                           className={`text-xs font-bold flex items-center gap-1 transition-colors motion-reduce:transition-none ${
                             recordingParagraphId === p.id ? 'text-red-700 animate-pulse motion-reduce:animate-none' : 'text-rose-700 hover:text-rose-800'
@@ -11995,13 +12060,14 @@ const comicAltCoverageLabel = layoutMode === 'comic'
                         {/* ORF Fluency Reading button */}
                         {onAnalyzeFluency && (
                           <button type="button"
+                            disabled={savingRecording || recordingParagraphId != null || (fluencyReadingId != null && fluencyReadingId !== p.id)}
                             onClick={() => fluencyReadingId === p.id ? stopFluencyReading(p.id, p.text) : startFluencyReading(p.id)}
                             className={`text-xs font-bold flex items-center gap-1 transition-colors motion-reduce:transition-none ${
                               fluencyReadingId === p.id && fluencyRecording ? 'text-orange-700 animate-pulse motion-reduce:animate-none' : 'text-teal-700 hover:text-teal-800'
                             }`}
                             aria-label={fluencyReadingId === p.id ? (t('a11y.stop_fluency_reading') || 'Stop fluency reading') : (t('a11y.read_aloud_fluency_practice') || 'Read aloud for fluency practice')}
                           >
-                            <BookOpen size={12} /> {fluencyReadingId === p.id && fluencyRecording ? _alloE2T("story_forge.ui.stop_reading", "Stop Reading") : _alloE2T("story_forge.ui.read_aloud", "📖 Read Aloud")}
+                            <BookOpen size={12} /> {fluencyReadingId === p.id ? _alloE2T("story_forge.ui.stop_reading", "Stop Reading") : _alloE2T("story_forge.ui.read_aloud", "📖 Read Aloud")}
                           </button>
                         )}
                       </div>

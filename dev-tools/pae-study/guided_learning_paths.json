@@ -15,7 +15,7 @@
     "ln",
     "rw"
   ],
-  "intakeAddress": "14 Locust St, Portland, ME 04101",
+  "intakeAddress": "PAE Learning Lab · Room 2 · 14 Locust St, Portland, ME 04101",
   "honestTranslationNote": "Community translations cover all 12 official Portland Public Schools vital-document languages to support adult learners; native-speaker review and phrasing suggestions from PAE staff, tutors, and community members are always welcome.",
   "i18n": {
     "en": {
@@ -34,7 +34,7 @@
         "completeLesson": "Complete Lesson",
         "lessonComplete": "Lesson Complete!",
         "browseAllTabs": "Browse All 8 Studio Tabs",
-        "printProgressSlip": "Print My Progress & TVM Slip",
+        "printProgressSlip": "Print my record",
         "openFullActivity": "Open Full Activity",
         "dayLabel": "Day {n}",
         "statusCompleted": "Completed",
@@ -43,8 +43,8 @@
         "listenEnglish": "Listen (English)",
         "listenNative": "Listen ({lang})",
         "minutesShort": "~{min} min",
-        "tvmUnitLabel": "TVM Unit",
-        "intakeSignOff": "Bring this slip to 14 Locust St, Portland, ME for PAE intake & TVM credit.",
+        "tvmUnitLabel": "Practice topics",
+        "intakeSignOff": "For help, visit the Learning Lab in Room 2 at 14 Locust St. Share your progress only if you want to.",
         "paths": {
           "newcomer-starter": {
             "title": "Newcomer & Waitlist Starter",
@@ -61,7 +61,8 @@
             "summary": "All 100 USCIS civics prompts (with 65/20 markers), reading/writing dictation, N-400, and Maine BMV road signs.",
             "levelBadge": "USCIS + BMV"
           }
-        }
+        },
+        "practiceOnly": "This is a personal record of independent practice. Official attendance and academic credit require program verification."
       }
     },
     "fr": {
@@ -80,7 +81,7 @@
         "completeLesson": "Terminer la leçon",
         "lessonComplete": "Leçon terminée !",
         "browseAllTabs": "Parcourir les 8 onglets du studio",
-        "printProgressSlip": "Imprimer ma fiche de progrès et TVM",
+        "printProgressSlip": "Imprimer mon carnet",
         "openFullActivity": "Ouvrir l’activité complète",
         "dayLabel": "Jour {n}",
         "statusCompleted": "Terminé",
@@ -89,8 +90,8 @@
         "listenEnglish": "Écouter (anglais)",
         "listenNative": "Écouter ({lang})",
         "minutesShort": "~{min} min",
-        "tvmUnitLabel": "Unité TVM",
-        "intakeSignOff": "Apportez cette fiche au 14 Locust St, Portland, ME pour l’accueil PAE et vos crédits TVM.",
+        "tvmUnitLabel": "Thèmes travaillés",
+        "intakeSignOff": "Pour obtenir de l’aide, rendez-vous au Learning Lab, salle 2, 14 Locust St. Partagez vos progrès seulement si vous le souhaitez.",
         "paths": {
           "newcomer-starter": {
             "title": "Débutant et liste d’attente",
@@ -107,7 +108,8 @@
             "summary": "Les 100 questions civiques USCIS (repères 65/20), lecture/dictée, N-400 et panneaux routiers du Maine BMV.",
             "levelBadge": "USCIS + BMV"
           }
-        }
+        },
+        "practiceOnly": "Ce carnet est personnel et retrace mon travail autonome. Le programme doit valider toute présence officielle et tout crédit scolaire."
       }
     },
     "pt": {
@@ -126,7 +128,7 @@
         "completeLesson": "Concluir Lição",
         "lessonComplete": "Lição Concluída!",
         "browseAllTabs": "Ver Todos os 8 Separadores do Estúdio",
-        "printProgressSlip": "Imprimir o Meu Progresso e Ficha TVM",
+        "printProgressSlip": "Imprimir meu registro",
         "openFullActivity": "Abrir Atividade Completa",
         "dayLabel": "Dia {n}",
         "statusCompleted": "Concluído",
@@ -135,8 +137,8 @@
         "listenEnglish": "Ouvir (Inglês)",
         "listenNative": "Ouvir ({lang})",
         "minutesShort": "~{min} min",
-        "tvmUnitLabel": "Unidade TVM",
-        "intakeSignOff": "Traga esta folha para 14 Locust St, Portland, ME para registo PAE e crédito TVM.",
+        "tvmUnitLabel": "Temas praticados",
+        "intakeSignOff": "Para receber ajuda, visite o Learning Lab na sala 2, 14 Locust St. Compartilhe seu progresso apenas se quiser.",
         "paths": {
           "newcomer-starter": {
             "title": "Iniciante e Lista de Espera",
@@ -153,7 +155,8 @@
             "summary": "Todas as 100 perguntas de civismo USCIS (marcadores 65/20), leitura/ditado, N-400 e sinais de trânsito BMV do Maine.",
             "levelBadge": "USCIS + BMV"
           }
-        }
+        },
+        "practiceOnly": "Este é um registro pessoal de estudo independente. A frequência oficial e os créditos acadêmicos exigem verificação pelo programa."
       }
     },
     "es": {
@@ -172,7 +175,7 @@
         "completeLesson": "Completar Lección",
         "lessonComplete": "¡Lección Completada!",
         "browseAllTabs": "Explorar las 8 Pestañas del Estudio",
-        "printProgressSlip": "Imprimir Mi Progreso y Comprobante TVM",
+        "printProgressSlip": "Imprimir mi registro",
         "openFullActivity": "Abrir Actividad Completa",
         "dayLabel": "Día {n}",
         "statusCompleted": "Completado",
@@ -181,8 +184,8 @@
         "listenEnglish": "Escuchar (Inglés)",
         "listenNative": "Escuchar ({lang})",
         "minutesShort": "~{min} min",
-        "tvmUnitLabel": "Unidad TVM",
-        "intakeSignOff": "Traiga este comprobante a 14 Locust St, Portland, ME para registro de PAE y crédito TVM.",
+        "tvmUnitLabel": "Temas practicados",
+        "intakeSignOff": "Para recibir ayuda, visite el Learning Lab en la sala 2, 14 Locust St. Comparta sus avances solo si lo desea.",
         "paths": {
           "newcomer-starter": {
             "title": "Inicio para Recién Llegados y Lista de Espera",
@@ -199,7 +202,8 @@
             "summary": "Las 100 preguntas cívicas de USCIS (marcas 65/20), lectura y dictado, N-400 y señales viales del BMV de Maine.",
             "levelBadge": "USCIS + BMV"
           }
-        }
+        },
+        "practiceOnly": "Este es un registro personal de práctica independiente. El programa debe verificar la asistencia oficial y los créditos académicos."
       }
     },
     "ar": {
@@ -218,7 +222,7 @@
         "completeLesson": "إكمال الدرس",
         "lessonComplete": "اكتمل الدرس!",
         "browseAllTabs": "تصفّح جميع تبويبات المختبر الثمانية",
-        "printProgressSlip": "طباعة ملخص تقدّمي وإيصال TVM",
+        "printProgressSlip": "طباعة سجلي",
         "openFullActivity": "افتح النشاط الكامل",
         "dayLabel": "اليوم {n}",
         "statusCompleted": "مكتمل",
@@ -227,8 +231,8 @@
         "listenEnglish": "استمع (بالإنجليزية)",
         "listenNative": "استمع ({lang})",
         "minutesShort": "~{min} د",
-        "tvmUnitLabel": "وحدة TVM",
-        "intakeSignOff": "أحضر هذه الورقة إلى 14 Locust St, Portland, ME للتسجيل في PAE واحتساب ساعات TVM.",
+        "tvmUnitLabel": "موضوعات التدريب",
+        "intakeSignOff": "للمساعدة، زُر مختبر التعلّم في الغرفة ٢ في 14 Locust St. شارك تقدّمك فقط إذا أردت.",
         "paths": {
           "newcomer-starter": {
             "title": "مسار المبتدئين وقائمة الانتظار",
@@ -245,7 +249,8 @@
             "summary": "جميع أسئلة التربية المدنية الـ 100 لـ USCIS (مع علامات 65/20)، القراءة والإملاء، N-400 وإشارات مرور مين.",
             "levelBadge": "USCIS + BMV"
           }
-        }
+        },
+        "practiceOnly": "هذا سجل شخصي للتدريب الفردي. يتطلب اعتماد الحضور والساعات الدراسية رسميًا تحقق البرنامج منهما."
       }
     },
     "so": {
@@ -264,7 +269,7 @@
         "completeLesson": "Dhammee Casharka",
         "lessonComplete": "Casharka Waad Dhammaysay!",
         "browseAllTabs": "Eeg Dhammaan 8-da Qaybood ee Istuudiyaha",
-        "printProgressSlip": "Daabac Horumarkayga iyo Warqadda TVM",
+        "printProgressSlip": "Daabac diiwaankayga",
         "openFullActivity": "Fur Hawsha Oo Dhan",
         "dayLabel": "Maalinta {n}",
         "statusCompleted": "La dhammeeyay",
@@ -273,8 +278,8 @@
         "listenEnglish": "Dhegeyso (Ingiriisi)",
         "listenNative": "Dhegeyso ({lang})",
         "minutesShort": "~{min} daq",
-        "tvmUnitLabel": "Cutubka TVM",
-        "intakeSignOff": "Warqaddan gee 14 Locust St, Portland, ME si loogu diiwaangeliyo saacadaha PAE iyo TVM.",
+        "tvmUnitLabel": "Mawduucyada tababarka",
+        "intakeSignOff": "Haddii aad rabto caawimo, tag Learning Lab, qolka 2, 14 Locust St. Horumarkaaga la wadaag qof kale haddii aad rabto oo keliya.",
         "paths": {
           "newcomer-starter": {
             "title": "Bilowga Cusub iyo Liiska Sugitaanka",
@@ -291,7 +296,8 @@
             "summary": "Dhammaan 100-ka su’aalood ee USCIS (calaamadaha 65/20), akhriska iyo qorista, N-400 iyo calaamadaha waddooyinka BMV Maine.",
             "levelBadge": "USCIS + BMV"
           }
-        }
+        },
+        "practiceOnly": "Kani waa diiwaankaaga gaarka ah ee tababarka madaxbannaan. Barnaamijka ayaa xaqiijiya xaadiritaanka rasmiga ah iyo dhibcaha waxbarasho."
       }
     },
     "sw": {
@@ -310,7 +316,7 @@
         "completeLesson": "Kamilisha Somo",
         "lessonComplete": "Somo Limekamilika!",
         "browseAllTabs": "Vinjari Vichupo Vyote 8 vya Studio",
-        "printProgressSlip": "Chapisha Maendeleo Yangu na Karatasi ya TVM",
+        "printProgressSlip": "Chapisha rekodi yangu",
         "openFullActivity": "Fungua Zoezi Kamili",
         "dayLabel": "Siku ya {n}",
         "statusCompleted": "Imekamilika",
@@ -319,8 +325,8 @@
         "listenEnglish": "Sikiliza (Kiingereza)",
         "listenNative": "Sikiliza ({lang})",
         "minutesShort": "~dak {min}",
-        "tvmUnitLabel": "Sehemu ya TVM",
-        "intakeSignOff": "Leta karatasi hii 14 Locust St, Portland, ME kwa usajili wa PAE na alama za TVM.",
+        "tvmUnitLabel": "Mada za mazoezi",
+        "intakeSignOff": "Ukitaka msaada, tembelea Learning Lab katika chumba cha 2, 14 Locust St. Shiriki maendeleo yako ukipenda tu.",
         "paths": {
           "newcomer-starter": {
             "title": "Mwanzo kwa Wageni na Orodha ya Kusubiri",
@@ -337,7 +343,8 @@
             "summary": "Maswali yote 100 ya uraia wa USCIS (alama za 65/20), kusoma na kuandika, N-400 na alama za barabarani za BMV Maine.",
             "levelBadge": "USCIS + BMV"
           }
-        }
+        },
+        "practiceOnly": "Hii ni rekodi binafsi ya mazoezi ya kujitegemea. Programu yako ya masomo lazima ithibitishe mahudhurio rasmi na alama za masomo."
       }
     },
     "ht": {
@@ -356,7 +363,7 @@
         "completeLesson": "Fini Leson",
         "lessonComplete": "Leson Fini!",
         "browseAllTabs": "Gade Tout 8 Onglè Estidyo a",
-        "printProgressSlip": "Enprime Pwogrè Mwen ak Fèy TVM",
+        "printProgressSlip": "Enprime dosye mwen",
         "openFullActivity": "Ouvri Aktivite Konplè a",
         "dayLabel": "Jou {n}",
         "statusCompleted": "Fini",
@@ -365,8 +372,8 @@
         "listenEnglish": "Koute (Anglè)",
         "listenNative": "Koute ({lang})",
         "minutesShort": "~{min} min",
-        "tvmUnitLabel": "Inite TVM",
-        "intakeSignOff": "Pote fèy sa a nan 14 Locust St, Portland, ME pou enskripsyon PAE ak kredi TVM.",
+        "tvmUnitLabel": "Sijè pou pratike",
+        "intakeSignOff": "Pou jwenn èd, ale nan Learning Lab, sal 2, 14 Locust St. Pataje pwogrè w sèlman si w vle.",
         "paths": {
           "newcomer-starter": {
             "title": "Kòmansman pou Nouvo Vini ak Lis Datant",
@@ -383,7 +390,8 @@
             "summary": "Tout 100 kesyon sivik USCIS (mak 65/20), lekti ak dikte, N-400 ak panno sikilasyon BMV Maine.",
             "levelBadge": "USCIS + BMV"
           }
-        }
+        },
+        "practiceOnly": "Sa se yon dosye pèsonèl pou pratik ou fè poukont ou. Se pwogram ou an ki dwe verifye prezans ofisyèl ak kredi pou kou yo."
       }
     },
     "vi": {
@@ -402,7 +410,7 @@
         "completeLesson": "Hoàn Thành Bài Học",
         "lessonComplete": "Đã Hoàn Thành Bài Học!",
         "browseAllTabs": "Xem Tất Cả 8 Thẻ Thực Hành",
-        "printProgressSlip": "In Tiến Độ & Phiếu TVM Của Tôi",
+        "printProgressSlip": "In hồ sơ của tôi",
         "openFullActivity": "Mở Hoạt Động Đầy Đủ",
         "dayLabel": "Ngày {n}",
         "statusCompleted": "Hoàn thành",
@@ -411,8 +419,8 @@
         "listenEnglish": "Nghe (Tiếng Anh)",
         "listenNative": "Nghe ({lang})",
         "minutesShort": "~{min} phút",
-        "tvmUnitLabel": "Đơn vị TVM",
-        "intakeSignOff": "Mang phiếu này đến 14 Locust St, Portland, ME để ghi danh PAE và tính giờ TVM.",
+        "tvmUnitLabel": "Chủ đề luyện tập",
+        "intakeSignOff": "Nếu cần hỗ trợ, hãy đến Learning Lab, phòng 2, tại 14 Locust St. Bạn chỉ chia sẻ tiến độ khi muốn.",
         "paths": {
           "newcomer-starter": {
             "title": "Khởi Đầu Cho Người Mới & Danh Sách Chờ",
@@ -429,7 +437,8 @@
             "summary": "Đủ 100 câu công dân USCIS (dấu 65/20), luyện đọc/chính tả, N-400 và biển báo giao thông BMV Maine.",
             "levelBadge": "USCIS + BMV"
           }
-        }
+        },
+        "practiceOnly": "Đây là hồ sơ tự học cá nhân. Chương trình học phải xác nhận chuyên cần chính thức và tín chỉ."
       }
     },
     "zh": {
@@ -448,7 +457,7 @@
         "completeLesson": "完成本课",
         "lessonComplete": "本课已完成！",
         "browseAllTabs": "浏览全部 8 个学习标签页",
-        "printProgressSlip": "打印我的进度与 TVM 凭证",
+        "printProgressSlip": "打印我的记录",
         "openFullActivity": "打开完整练习",
         "dayLabel": "第 {n} 天",
         "statusCompleted": "已完成",
@@ -457,8 +466,8 @@
         "listenEnglish": "收听（英语）",
         "listenNative": "收听（{lang}）",
         "minutesShort": "约 {min} 分钟",
-        "tvmUnitLabel": "TVM 单元",
-        "intakeSignOff": "请携带此表前往 14 Locust St, Portland, ME 办理 PAE 登记与 TVM 学时认证。",
+        "tvmUnitLabel": "练习主题",
+        "intakeSignOff": "如需帮助，请前往 14 Locust St 的学习室（2 号房间）。您可以自行决定是否分享学习进度。",
         "paths": {
           "newcomer-starter": {
             "title": "新移民与候补入门路径",
@@ -475,7 +484,8 @@
             "summary": "全部 100 道 USCIS 公民题（含 65/20 标记）、读写听写、N-400 模拟与缅因州 BMV 交通标志。",
             "levelBadge": "USCIS + BMV"
           }
-        }
+        },
+        "practiceOnly": "这是个人自主练习记录。正式出勤和学分须由课程负责人核实。"
       }
     },
     "ln": {
@@ -494,7 +504,7 @@
         "completeLesson": "Silisa Liteya",
         "lessonComplete": "Liteya Esili!",
         "browseAllTabs": "Tala Biteni Nyonso 8 ya Studio",
-        "printProgressSlip": "Bimisa Lokasa ya Bokoli mpe TVM",
+        "printProgressSlip": "Bimisa mokanda na ngai na papye",
         "openFullActivity": "Fungola Ngalasisi Mobimba",
         "dayLabel": "Mokolo {n}",
         "statusCompleted": "Esili",
@@ -503,8 +513,8 @@
         "listenEnglish": "Yoka (Anglais)",
         "listenNative": "Yoka ({lang})",
         "minutesShort": "~min {min}",
-        "tvmUnitLabel": "Eteni ya TVM",
-        "intakeSignOff": "Mema lokasa oyo na 14 Locust St, Portland, ME mpo na kokomisa PAE mpe ngonga ya TVM.",
+        "tvmUnitLabel": "Makambo ya komeka",
+        "intakeSignOff": "Mpo na lisalisi, yá na Learning Lab, na shambrɛ 2, 14 Locust St. Lakisá bokoli na yo kaka soki olingi.",
         "paths": {
           "newcomer-starter": {
             "title": "Ebandeli ya Bapaya mpe Molongo ya Kozela",
@@ -521,7 +531,8 @@
             "summary": "Mituna nyonso 100 ya USCIS (bilembo 65/20), kotanga mpe kokoma, N-400 mpe bilembo ya nzela ya Maine BMV.",
             "levelBadge": "USCIS + BMV"
           }
-        }
+        },
+        "practiceOnly": "Oyo ezali mokanda na yo ya boyekoli oyo osali yo moko. Programme ya kelasi nde esengeli kondimisa bozali na yo na kelasi mpe bapwɛ ya kelasi."
       }
     },
     "rw": {
@@ -540,7 +551,7 @@
         "completeLesson": "Soza Isomo",
         "lessonComplete": "Isomo Rirangiye!",
         "browseAllTabs": "Reba Ibice Byose 8 bya Studio",
-        "printProgressSlip": "Sohora Impapuro y’Iterambere na TVM",
+        "printProgressSlip": "Sohora inyandiko yanjye ku rupapuro",
         "openFullActivity": "Fungura Umwitozo Wose",
         "dayLabel": "Umunsi wa {n}",
         "statusCompleted": "Byarangiye",
@@ -549,8 +560,8 @@
         "listenEnglish": "Umva (Icyongereza)",
         "listenNative": "Umva ({lang})",
         "minutesShort": "~imin {min}",
-        "tvmUnitLabel": "Igice cya TVM",
-        "intakeSignOff": "Zana iyi mpapuro kuri 14 Locust St, Portland, ME kwiyandikisha muri PAE no kubarirwa amasaha ya TVM.",
+        "tvmUnitLabel": "Ingingo z’imyitozo",
+        "intakeSignOff": "Niba ukeneye ubufasha, jya muri Learning Lab mu cyumba cya 2 kuri 14 Locust St. Erekana aho ugeze ari uko ubishaka gusa.",
         "paths": {
           "newcomer-starter": {
             "title": "Intangiriro y’Abashya n’Urutonde rwo Gutegereza",
@@ -567,7 +578,8 @@
             "summary": "Ibibazo byose 100 bya USCIS (ibirango 65/20), gusoma no kwandika, N-400 n’ibyapa by’umuhanda bya Maine BMV.",
             "levelBadge": "USCIS + BMV"
           }
-        }
+        },
+        "practiceOnly": "Iyi ni inyandiko yawe y’imyitozo wikoreye. Gahunda y’amasomo ni yo igomba kwemeza ko witabiriye amasomo ku mugaragaro n’amanota y’amasomo."
       }
     }
   },

@@ -445,6 +445,15 @@ it('delivers an acknowledged class pointer over RTC and rejects missing revision
         await student.api.deliver([{ p: 's', w: 1, d: { mode: 'sync', currentResourceId: 'first' } }]);
         expect(pointed).toEqual(['first', 'second']);
         expect(student.calls).toEqual([]);
+        // A class move that stops the diagram cannot be represented by a
+        // pointer alone. Require a full document refresh before advancing.
+        await teacher.api.updateDoc(session, { interactiveOrganizer: { type: 'tchart', resourceId: 'second' } });
+        hint.mockClear();
+        await teacher.api.updateDoc({ ...session, __alloMbFollowFingerprint: 'text' },
+            { currentResourceId: 'reading', interactiveOrganizer: null });
+        expect(hint).toHaveBeenCalledExactlyOnceWith(null);
+        expect(teacher.api.state().docs.get('s').d.currentResourceId).toBe('reading');
+        expect(teacher.api.state().docs.get('s').d.interactiveOrganizer).toBeFalsy();
     } finally {
         student.api.teardown();
         teacher.api.teardown();

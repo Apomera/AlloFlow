@@ -9,7 +9,6 @@
       "northstarArea": "Essential Computer Skills",
       "northstarStandard": "Basic Computer Skills",
       "level": "Foundational",
-      "tvmHours": 1.5,
       "certificateTitle": "Northstar Basic Computer Skills (Chromebook)",
       "summary": "Master Chromebook keyboard shortcuts, touchpad gestures, Wi-Fi checks, browser tabs, and finding downloaded files cleanly.",
       "checklist": [
@@ -58,7 +57,6 @@
       "northstarArea": "Using Email Professionally",
       "northstarStandard": "Using Email",
       "level": "Foundational",
-      "tvmHours": 1.5,
       "certificateTitle": "Northstar Using Email",
       "summary": "Write clear subject lines, attach PDF resumes accurately, understand To vs. CC vs. BCC, and avoid Reply-All mistakes.",
       "checklist": [
@@ -107,7 +105,6 @@
       "northstarArea": "Information Literacy & Cybersecurity",
       "northstarStandard": "Internet Basics & Cybersecurity",
       "level": "Foundational",
-      "tvmHours": 1.5,
       "certificateTitle": "Northstar Internet Basics & Scam Safety",
       "summary": "Spot phishing texts and fake job scams, inspect real website domains, build strong passphrases, and protect two-factor codes.",
       "checklist": [
@@ -156,7 +153,6 @@
       "northstarArea": "Word Processing & Spreadsheets",
       "northstarStandard": "Google Docs & Sheets Essentials",
       "level": "Intermediate",
-      "tvmHours": 1.5,
       "certificateTitle": "Northstar Cloud Docs & Sheets Essentials",
       "summary": "Format clean resumes in Docs, export as PDF, set safe Viewer vs. Editor sharing permissions, and build simple Sheets SUM budgets.",
       "checklist": [
@@ -205,7 +201,6 @@
       "northstarArea": "Career Search & Portals",
       "northstarStandard": "Career Search Skills",
       "level": "Applied",
-      "tvmHours": 1.5,
       "certificateTitle": "Northstar Career Search Skills",
       "summary": "Navigate employer hiring portals, answer required fields accurately, upload PDF resumes, and track applications cleanly.",
       "checklist": [
@@ -254,7 +249,6 @@
       "northstarArea": "Telehealth & Patient Portals",
       "northstarStandard": "Your Digital Footprint & Telehealth",
       "level": "Applied",
-      "tvmHours": 1.5,
       "certificateTitle": "Northstar Telehealth & Patient Portals",
       "summary": "Check in for video clinic visits, test camera and microphone, request medical interpreters, message providers via MyChart, and protect privacy.",
       "checklist": [
@@ -303,7 +297,6 @@
       "northstarArea": "Essential Computer Skills",
       "northstarStandard": "Windows",
       "level": "Foundational",
-      "tvmHours": 1.5,
       "certificateTitle": "Northstar Windows Basics",
       "summary": "Navigate the Windows desktop, Start menu, Taskbar, File Explorer, Recycle Bin, and safe sign-out routines used in Maine offices and career centers.",
       "checklist": [
@@ -378,7 +371,6 @@
       "northstarArea": "Essential Computer Skills",
       "northstarStandard": "Mac OS",
       "level": "Foundational",
-      "tvmHours": 1.5,
       "certificateTitle": "Northstar Mac OS Basics",
       "summary": "Work confidently on Apple Mac computers using the Dock, Finder, Spotlight search, Command shortcuts, window controls, and clean drive ejection.",
       "checklist": [
@@ -453,7 +445,6 @@
       "northstarArea": "Essential Software Skills",
       "northstarStandard": "Microsoft Word & Google Docs",
       "level": "Intermediate",
-      "tvmHours": 1.5,
       "certificateTitle": "Northstar Microsoft Word & Google Docs",
       "summary": "Build clean workplace letters, resumes, and HiSET essays with consistent headings, bullet lists, margins, headers, spell-check, and PDF export.",
       "checklist": [
@@ -528,7 +519,6 @@
       "northstarArea": "Essential Software Skills",
       "northstarStandard": "Microsoft Excel & Google Sheets",
       "level": "Intermediate",
-      "tvmHours": 1.5,
       "certificateTitle": "Northstar Microsoft Excel & Google Sheets",
       "summary": "Navigate cell addresses, write SUM and AVERAGE formulas, format currency cleanly, sort and filter tables safely, and chart workplace or budget data.",
       "checklist": [
@@ -603,7 +593,6 @@
       "northstarArea": "Essential Software Skills",
       "northstarStandard": "Microsoft PowerPoint & Google Slides",
       "level": "Intermediate",
-      "tvmHours": 1.5,
       "certificateTitle": "Northstar PowerPoint & Google Slides",
       "summary": "Design clear, accessible slide decks for class projects and workplace briefings using smart layouts, concise bullets, visuals, speaker notes, and Presenter View.",
       "checklist": [
@@ -678,7 +667,6 @@
       "northstarArea": "Using Technology in Daily Life",
       "northstarStandard": "Information Literacy",
       "level": "Intermediate",
-      "tvmHours": 1.5,
       "certificateTitle": "Northstar Information Literacy",
       "summary": "Search smarter with targeted keywords, separate sponsored ads from official sources, evaluate website credibility and recency, verify claims, and cite ethically.",
       "checklist": [
@@ -753,7 +741,6 @@
       "northstarArea": "Using Technology in Daily Life",
       "northstarStandard": "Social Media & Your Digital Footprint",
       "level": "Applied",
-      "tvmHours": 1.5,
       "certificateTitle": "Northstar Social Media & Privacy",
       "summary": "Control post privacy settings, avoid oversharing sensitive details, manage a job-ready digital footprint, and block or report impersonators safely.",
       "checklist": [
@@ -828,7 +815,6 @@
       "northstarArea": "Using Technology in Daily Life",
       "northstarStandard": "Supporting K–12 Distance Learning",
       "level": "Applied",
-      "tvmHours": 1.5,
       "certificateTitle": "Northstar Supporting K–12 Distance Learning",
       "summary": "Help Portland Public Schools children succeed on school Chromebooks with Google Classroom, Seesaw, Infinite Campus parent portals, translated teacher apps, and calm study routines.",
       "checklist": [

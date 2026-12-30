@@ -131,17 +131,17 @@
       nativeName: 'English',
       dir: requested === 'ar' ? 'rtl' : 'ltr',
       title: 'Welcome to Portland Adult Education Self-Study',
-      subtitle: 'Free offline practice while you wait for your intake appointment.',
+      subtitle: 'Optional practice while you wait for a class.',
       steps: [
         'Scan the QR code with your phone camera or open the study link.',
         'Pick your language at the top and choose a short daily practice activity.',
-        'Mark your practice days below and bring this sheet to intake.',
+        'Mark your practice days below if you choose.',
       ],
       trackerTitle: '4-Week Study Tracker',
       weekLabels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
-      intakeReturnNote: 'Bring this sheet back to Portland Adult Education at 14 Locust Street when you return for intake.',
-      smsShareTemplate: 'Start free PAE self-study on your phone (no login needed): {URL}',
-      privacyNote: 'Zero login required. Nothing you practice is uploaded or stored on a server.',
+      intakeReturnNote: 'You can share this sheet with a teacher if you like. For help, visit the Learning Lab in Room 2 at 14 Locust St.',
+      smsShareTemplate: 'Try AlloFlow on your phone while you wait. No account required. {URL}',
+      privacyNote: 'No account required. Keep your record private.',
     };
     const code = normalizeLangCode(entry.code || requested);
     const dir = (entry.dir === 'rtl' || code === 'ar') ? 'rtl' : 'ltr';
@@ -155,14 +155,14 @@
       steps: Array.isArray(entry.steps) && entry.steps.length ? entry.steps.slice(0, 3) : [
         'Scan the QR code with your phone camera.',
         'Choose your language and start a 15-minute practice lesson.',
-        'Check off your days below and bring this sheet to intake.',
+        'Check off the days you practice if you like.',
       ],
       trackerTitle: String(entry.trackerTitle || '4-Week Study Tracker'),
       weekLabels: Array.isArray(entry.weekLabels) && entry.weekLabels.length >= 4
         ? entry.weekLabels.slice(0, 4)
         : ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
-      intakeReturnNote: String(entry.intakeReturnNote || 'Bring this sheet to 14 Locust Street, Portland, ME 04101 at intake.'),
-      smsShareTemplate: String(entry.smsShareTemplate || 'Start free PAE self-study: {URL}'),
+      intakeReturnNote: String(entry.intakeReturnNote || 'For help, visit the Learning Lab in Room 2 at 14 Locust St. Share only if you choose.'),
+      smsShareTemplate: String(entry.smsShareTemplate || 'Try AlloFlow on your phone while you wait. {URL}'),
       privacyNote: String(entry.privacyNote || 'No login or account needed.'),
       intakeAddress: String(data.intakeAddress || 'Portland Adult Education · 14 Locust Street, Portland, ME 04101'),
       honestTranslationNote: String(data.honestTranslationNote || ''),
@@ -200,7 +200,6 @@
       '.days{font-family:ui-monospace,Consolas,monospace;font-size:8.2pt;letter-spacing:.03em;white-space:nowrap}',
       '.intake-box{padding:8px 11px;border-radius:7px;background:#fffbeb;border:1.5px solid #d69e2e;margin-bottom:8px}',
       '.intake-box p{margin:0 0 3px;font-size:9.3pt;color:#162f39}',
-      '.intake-addr{font-weight:750;color:#6b3800;margin:0;font-size:9.2pt}',
       '.foot{font-size:8pt;color:#415b63;display:grid;gap:3px}',
       '.foot p{margin:0}',
       '@media print{body{padding:0}.sheet{border-width:1.5px;max-width:none}}',
@@ -264,9 +263,8 @@
       '      <tbody>' + weekRowsHtml + '</tbody>\n' +
       '    </table>\n' +
       '  </section>\n' +
-      '  <section class="intake-box" aria-label="Intake return note">\n' +
+      '  <section class="intake-box" aria-label="Optional Learning Lab visit">\n' +
       '    <p>' + escHtml(info.intakeReturnNote) + '</p>\n' +
-      '    <p class="intake-addr">' + escHtml(info.intakeAddress) + '</p>\n' +
       '  </section>\n' +
       '  <footer class="foot">\n' +
       '    <p>' + escHtml(info.privacyNote) + '</p>\n' +
@@ -1640,13 +1638,14 @@
 
   // ==================== UPGRADE #5: CASAS STEPS & GOALS PRACTICE SIMULATOR ====================
 
+  // The old numeric IDs route to practice playlists. Display only the next activity.
   const DEFAULT_CASAS_EFL_BANDS = [
-    { efl: 1, minPct: 0, label: 'Beginning ESL Literacy (EFL 1)', scaleRangeLabel: 'Est. Practice Band <= 180', recommendedPlaylistId: 'waitlist-esol-beg' },
-    { efl: 2, minPct: 25, label: 'Low Beginning ESL (EFL 2)', scaleRangeLabel: 'Est. Practice Band 181-190', recommendedPlaylistId: 'waitlist-esol-beg' },
-    { efl: 3, minPct: 45, label: 'High Beginning ESL (EFL 3)', scaleRangeLabel: 'Est. Practice Band 191-200', recommendedPlaylistId: 'interm-esol-workplace' },
-    { efl: 4, minPct: 60, label: 'Low Intermediate ESL / ABE (EFL 4)', scaleRangeLabel: 'Est. Practice Band 201-210', recommendedPlaylistId: 'interm-esol-workplace' },
-    { efl: 5, minPct: 75, label: 'High Intermediate ESL / ABE (EFL 5)', scaleRangeLabel: 'Est. Practice Band 211-220', recommendedPlaylistId: 'hiset-math-data-sprint' },
-    { efl: 6, minPct: 90, label: 'Advanced ESL / Adult Secondary (EFL 6)', scaleRangeLabel: 'Est. Practice Band 221+', recommendedPlaylistId: 'hiset-rla-sci-ss-prep' },
+    { efl: 1, minPct: 0, label: 'Letters and everyday words', recommendedPlaylistId: 'waitlist-esol-beg' },
+    { efl: 2, minPct: 25, label: 'Everyday words and signs', recommendedPlaylistId: 'waitlist-esol-beg' },
+    { efl: 3, minPct: 45, label: 'Workplace conversations', recommendedPlaylistId: 'interm-esol-workplace' },
+    { efl: 4, minPct: 60, label: 'Workplace reading', recommendedPlaylistId: 'interm-esol-workplace' },
+    { efl: 5, minPct: 75, label: 'Applied math', recommendedPlaylistId: 'hiset-math-data-sprint' },
+    { efl: 6, minPct: 90, label: 'Reading and writing', recommendedPlaylistId: 'hiset-rla-sci-ss-prep' },
   ];
 
   function estimateCasasEflBand(correctCount, totalCount, eflBands) {
@@ -1666,8 +1665,7 @@
       totalCount: safeTotal,
       pct,
       efl: Number(matched.efl),
-      label: String(matched.label || ('NRS EFL ' + matched.efl)),
-      scaleRangeLabel: String(matched.scaleRangeLabel || ''),
+      label: String(matched.label || 'Everyday English'),
       recommendedPlaylistId: String(matched.recommendedPlaylistId || 'waitlist-esol-beg'),
     };
   }
@@ -1739,7 +1737,7 @@
     const disclaimerEl = mk(
       doc,
       'p',
-      String(data.disclaimer || 'Practice estimate only — not an official CASAS score. Official placement is administered by PAE staff.'),
+      String(data.disclaimer || 'Use this practice set for a lesson suggestion. Only your program can determine placement.'),
       'pae-v4-disclaimer'
     );
 
@@ -1904,10 +1902,9 @@
 
       const eflBox = mk(doc, 'div', null, 'pae-casas-efl-card');
       eflBox.append(
-        mk(doc, 'span', 'Estimated Practice Band (Unofficial Practice Only)', 'small'),
-        mk(doc, 'div', 'NRS EFL ' + band.efl + ' · ' + band.label, 'pae-casas-efl-level'),
-        mk(doc, 'p', 'Score: ' + band.correctCount + ' of ' + band.totalCount + ' (' + band.pct + '%)' +
-          (band.scaleRangeLabel ? (' · ' + band.scaleRangeLabel) : ''))
+        mk(doc, 'span', 'Suggested practice', 'small'),
+        mk(doc, 'div', band.label, 'pae-casas-efl-level'),
+        mk(doc, 'p', band.correctCount + ' of ' + band.totalCount + ' correct (' + band.pct + '%)')
       );
       card.append(eflBox);
 
@@ -1924,7 +1921,7 @@
       card.append(domGrid);
 
       const reportActions = mk(doc, 'div', null, 'actions');
-      const jumpBtn = mkBtn(doc, 'Open Recommended Playlist (' + band.recommendedPlaylistId + ')', () => {
+      const jumpBtn = mkBtn(doc, 'Open suggested practice', () => {
         if (typeof h.onSelectPlaylist === 'function') {
           h.onSelectPlaylist(band.recommendedPlaylistId, band);
         }

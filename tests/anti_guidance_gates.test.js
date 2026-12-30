@@ -28,7 +28,7 @@ const launchState = (scope) => {
   const line = lineWith('const catalogDeepLinkActive =');
   const catalogDeepLinkActive = evalExpr(sliceBetween(line, '=', null, { file: 'AlloFlowANTI.txt', label: 'catalogDeepLinkActive' }).slice(1).replace(/;\s*$/, ''),
     { catalogDeepLinkTab: null, catalogDeepLinkDismissed: false, shellDeepLinkTool: scope.shellDeepLinkTool, lessonDeepLinkActive: scope.lessonDeepLinkActive });
-  return { isCommunityCatalogOpen: false, lessonFileHandoffActive: false, catalogDeepLinkActive, ...scope };
+  return { isCommunityCatalogOpen: false, ppsLaunchTarget: null, lessonFileHandoffActive: false, catalogDeepLinkActive, ...scope };
 };
 const lpScope = (over) => launchState({
   isAppReady: true, canvasRecoveryDecisionMade: true, hasSelectedMode: false, runTour: false,
@@ -42,6 +42,8 @@ describe('Launch Pad and the coach tour', () => {
   };
   it('still shows the Launch Pad before a choice', () => {
     expect(!!evalExpr(lpExpr(), lpScope({}))).toBe(true);
+    expect(!!evalExpr(lpExpr(), lpScope({ isCommunityCatalogOpen: true }))).toBe(false);
+    expect(!!evalExpr(lpExpr(), lpScope({ ppsLaunchTarget: {} }))).toBe(false);
   });
   it('steps the Launch Pad aside while the coach-started tour runs, so the tour is visible', () => {
     expect(!!evalExpr(lpExpr(), lpScope({ runTour: true }))).toBe(false);
@@ -72,9 +74,12 @@ describe('Guided Mode is not competed with', () => {
     const expr = line.slice(start, line.lastIndexOf('}'));
     // 2026-11-17: also waits for a clear screen and for the first-run Help tip to have had its turn.
     // 2026-12-07: and for the Lesson Map to be closed (lessonMapMode is useState(false)).
-    const on = { canPlayBotIntro: true, isBotVisible: true, hasSelectedRole: true, isGateOpen: false, _alloGuideOnScreen: null, _alloHelpTipSettled: true, lessonMapMode: false };
+    const on = { canPlayBotIntro: true, isBotVisible: true, hasSelectedRole: true, isGateOpen: false, _alloGuideOnScreen: null, _alloHelpTipSettled: true, lessonMapMode: false, showLearningHub: false, showStemLab: false, studentLessonActivity: false };
     expect(!!evalExpr(expr, { ...on, guidedMode: false })).toBe(true);
     expect(!!evalExpr(expr, { ...on, guidedMode: true })).toBe(false);
+    for (const active of ['showLearningHub', 'showStemLab', 'studentLessonActivity']) {
+      expect(!!evalExpr(expr, { ...on, guidedMode: false, [active]: true })).toBe(false);
+    }
   });
   it('lets an AI coach chip open the Learn independently door', () => {
     const line = lineWith("const choices = { full: 'teacher_full'");

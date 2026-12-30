@@ -15,6 +15,18 @@ const guide = 'School-guide.html';
 const errata = 'Scoring-notes.html';
 const start = 'Start here.html';
 
+// The site loads these on demand. The extracted planner needs the same
+// dependencies locally, in order, before its first lesson or file import.
+const PLANNER_SCRIPTS = [
+  'packets_results_reader.js', 'word_sounds_take_home_loader.js', 'packets_morphology_bank.js', 'packet_morphology_builder.js',
+  'packets_grammar_bank.js', 'packet_grammar_builder.js', 'packet_maze_builder.js', 'packets_comp_passages.js',
+  'packet_comprehension_builder.js', 'packet_playlist_builder.js', 'packet_hs_placement_builder.js',
+  'packets_pathway_passage.js', 'packets_pathway_checks.js', 'packets_pathway_bank.js', 'packets_pathway_deep_banks.js',
+  'packets_pathway_expanded_modes.js', 'packets_pathway_powerup.js', 'packets_pathway_minibooks.js',
+  'packets_pathway_generators.js', 'packet_pathway_builder.js', 'packets_pathway_returns.js',
+  'packets_pathway_oral.js', 'packets_pathway_engine.js'
+];
+
 function escape(s) {
   return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
@@ -77,7 +89,10 @@ function buildKit(assetDir = ROOT, options = {}) {
     files.set(name, Buffer.from(bytes));
   }
   const original = asset(plan).toString('utf8');
+  const localScripts = PLANNER_SCRIPTS.filter(file => !original.includes('src="' + file + '"'))
+    .map(file => '<script defer src="' + file + '"></script>\n').join('');
   const html = original.replace('<html lang="en">', '<html lang="en" data-reading-kit' + (audio ? ' data-reading-audio' : '') + '>')
+    .replace('<script defer src="packets-reading-plan.js">', localScripts + '$&')
     .replace(/<script defer src="(?:packets-reading-download|packets_pathway_recordings)\.js"><\/script>\r?\n/g, '')
     .replace(/<div class="wrap wrap-narrow top-row">[\s\S]+?<\/div>\s*(?=<details class="proof">)/,
       '<div class="wrap wrap-narrow top-row"><strong id="product-name">AlloFlow Packets</strong>' +
@@ -101,7 +116,8 @@ function buildKit(assetDir = ROOT, options = {}) {
     'a{color:#105650;text-underline-offset:.2em}nav{padding:0 0 1em;border-bottom:1px solid #b0c4bd}a:focus-visible{outline:3px solid #964a19}',
     '@media print{body{font-size:11pt;color:black;background:white;max-width:none;margin:0}nav{display:none}p{orphans:3;widows:3}}'
   ].join('\n'));
-  if (!html.includes('data-reading-kit') || html.includes('packets-reading-download.js') || !files.has('program/packets-reading-plan.js')) throw Error('Teacher page layout changed.');
+  if (!html.includes('data-reading-kit') || html.includes('packets-reading-download.js') || !files.has('program/packets-reading-plan.js') ||
+      PLANNER_SCRIPTS.some(file => !files.has('program/' + file))) throw Error('Teacher page layout changed.');
   for (const [name, data] of files) {
     if (!name.endsWith('.html')) continue;
     for (const match of data.toString('utf8').matchAll(/\b(?:src|href)="([^"]+)"/g)) {
@@ -122,7 +138,7 @@ function buildKit(assetDir = ROOT, options = {}) {
   return bytes;
 }
 
-module.exports = { buildKit, recordingFiles, audioDownload, EDITION };
+module.exports = { buildKit, recordingFiles, audioDownload, EDITION, PLANNER_SCRIPTS };
 if (require.main === module) {
   const out = process.argv[2];
   if (!out || !/\.zip$/i.test(out)) throw Error('Choose a new .zip file for the teacher kit.');

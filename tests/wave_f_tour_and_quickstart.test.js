@@ -160,18 +160,19 @@ describe('Wave F Self-Guided 4-Step 2-Min Tour Modal', () => {
     expect(document.getElementById('tour-try-sample-heatmap').getAttribute('href')).toBe('./packets-results.html');
     expect(document.getElementById('tour-open-quiz-builder').getAttribute('href')).toBe('./packets-quiz-export.html');
 
-    // Step 4/4 — PAE Learning Lab (237 MP3s) & Apr 26 ADA Title II Workbench
+    // Step 4/4 — PAE Learning Lab & Apr 26 ADA Title II Workbench
     nextBtn.click();
     expect(indicator.textContent).toContain('Step 4/4');
     expect(title.textContent).toContain('PAE Learning Lab');
-    expect(title.textContent).toContain('237 MP3s');
     expect(title.textContent).toContain('Apr 26 ADA Title II Workbench');
     expect(nextBtn.hidden).toBe(true);
     expect(finishBtn.hidden).toBe(false);
     const step4Text = document.getElementById('tour-step-highlights').textContent;
-    expect(step4Text).toContain('Pre-Literate Phonics');
-    expect(step4Text).toContain('14 Northstar');
-    expect(step4Text).toContain('Maine DOE');
+    expect(step4Text).toContain('Waitlist Bridge');
+    expect(step4Text).toContain('237 English recordings');
+    expect(step4Text).toContain('12-language phrasebook');
+    expect(step4Text).toContain('Program staff manage official attendance separately');
+    expect(step4Text).not.toMatch(/WIOA|MaineSTARS|proxy hours/i);
     expect(document.getElementById('tour-open-pae-lab').getAttribute('href')).toBe('./pae-study.html');
     expect(document.getElementById('tour-open-ada-workbench').getAttribute('href')).toBe('./ada-title2-workbench.html');
 
@@ -264,13 +265,14 @@ describe('Wave F 5-Role Printable 1-Page Faculty Meeting Quick-Start Cards', () 
         id: 'pae',
         mustContain: [
           'PAE Coach &amp; Adjunct Quick-Start Card',
-          'Learner vs. Coach Mode (#coach)',
-          '237 Studio MP3s',
-          'Pre-Literate Audio-First Big-Button Mode',
-          '14 Northstar Certificates',
-          '26 Maine DOE WIOA TVM',
-          'MaineSTARS CSV',
-          '&lt;2-Min QR Playlists',
+          'Waitlist Bridge and Coach Mode (#coach)',
+          'Guided learning in 16 languages',
+          'Full study library',
+          '237 English audio clips',
+          '14 digital literacy modules',
+          'Teacher review record',
+          'do not establish official attendance or placement',
+          'QR playlists',
           'Next Student',
           'pps-launch.html#role=pae'
         ]

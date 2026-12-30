@@ -19,8 +19,9 @@ const reader = require('../packets_results_reader.js');
 const followup = require('../packets_followup.js');
 
 describe('Pillar 3 — Grammar & Academic Syntax Bank + Builder', () => {
-  it('ships 24 developmental units (360 valid items across all 6 formats) and passes static/US English hygiene', () => {
-    expect(gramBank.UNITS).toHaveLength(24);
+  // 2026-12-26 Wave 1: expanded with 7 Elementary Sentence Foundations units (105 items -> 31 units, 465 items total).
+  it('ships 31 developmental units (465 valid items across all 6 formats) and passes static/US English hygiene', () => {
+    expect(gramBank.UNITS).toHaveLength(31);
     let total = 0;
     const types = new Set();
     for (const u of gramBank.UNITS) {
@@ -51,7 +52,7 @@ describe('Pillar 3 — Grammar & Academic Syntax Bank + Builder', () => {
       const les = gramBuilder.buildLesson({ unitId: u.id, itemCount: 15 });
       expect(les.blocks.length).toBeGreaterThan(0);
     }
-    expect(total).toBe(360);
+    expect(total).toBe(465);
     expect([...types].sort()).toEqual(['gram_choice', 'gram_clause_build', 'gram_clause_tag', 'gram_paragraph_edit', 'gram_sort', 'gram_spot']);
 
     for (const file of ['packets_grammar_bank.js', 'packet_grammar_builder.js', 'packets-grammar.js', 'packets-grammar.html', 'packets-grammar.css']) {
