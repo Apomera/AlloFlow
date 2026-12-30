@@ -54,6 +54,12 @@
         try {
           return safeParseJson(rawText);
         } catch (err) {
+          if (typeof resp.json === 'function') {
+            return Promise.resolve(resp.json()).catch(function () {
+              if (isGas) throw new Error(GAS_HTML_DIAGNOSTIC);
+              throw err;
+            });
+          }
           if (isGas) {
             throw new Error(GAS_HTML_DIAGNOSTIC);
           }

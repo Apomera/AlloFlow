@@ -1903,6 +1903,9 @@ function doGet(e) {
     if (route === 'dashboard_class') {
       if (actor.role === 'student') return jsonOut_({ ok: false, error: 'Educator role required.' });
       var cid = cleanCode_(params.classId || '');
+      if (!cid && (actor.role === 'teacher' || actor.role === 'specialist') && Array.isArray(actor.classIds) && actor.classIds.length) {
+        cid = cleanCode_(actor.classIds[0] || '');
+      }
       if (!cid) return jsonOut_({ ok: false, error: 'Class ID required.' });
       var sessionsC = readSessions_();
       var rosterC = readRosterMap_(sessionsC);
@@ -2039,6 +2042,19 @@ function doPost(e) {
       if (!code) return jsonOut_({ ok: false, error: 'Session payload must include a learner code.' });
       if (actor.role === 'student' && (!actor.studentCode || cleanCode_(actor.studentCode) !== code)) {
         return jsonOut_({ ok: false, error: 'Students may only submit their own reading sessions.' });
+      }
+      if (actor.role !== 'district_admin' && actor.role !== 'student') {
+        if (!canAccessStudent_(actor, code)) {
+          return jsonOut_({ ok: false, error: 'Not authorized for this student record.' });
+        }
+        var postSchool = cleanCode_(body.schoolId || '');
+        var postClass = cleanCode_(body.classId || '');
+        if (actor.role === 'principal' && (!actor.schoolId || (postSchool && postSchool !== actor.schoolId))) {
+          return jsonOut_({ ok: false, error: 'Not authorized for this school.' });
+        }
+        if ((actor.role === 'teacher' || actor.role === 'specialist') && postClass && (!Array.isArray(actor.classIds) || actor.classIds.indexOf(postClass) < 0)) {
+          return jsonOut_({ ok: false, error: 'Not authorized for this class.' });
+        }
       }
       var sid = cleanCode_(session.sessionId || (code + '_' + (session.finishedLocal || Date.now())));
 
