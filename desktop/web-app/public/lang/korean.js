@@ -39592,7 +39592,18 @@
     "voice_last_heard": "방금 무엇을 들었나요?",
     "voice_last_heard_hint": "이 음성 세션에서 인식된 마지막 비공개가 아닌 음성 문장을 다시 들려줍니다",
     "cancelled_short": "Stopped",
-    "preparing_tools": "Loading lesson generation tools..."
+    "preparing_tools": "Loading lesson generation tools...",
+    "block_suggestions_request": "Opening Document Builder. Look for Block suggestions in the highlighted panel near the top.",
+    "canvas_setup_request": "Opening AI setup. The first card explains using AlloFlow inside Gemini Canvas with no setup.",
+    "cinematic_studio_title": "Cinematic Studio",
+    "poll_review_before_broadcast": "Review it before you broadcast. Nothing has been sent.",
+    "reading_match": "I found a good match",
+    "reading_no_match": "I could not find a strong match yet",
+    "stem_catalog_unavailable": "The tool catalog was not available, so browse the list.",
+    "stem_name_prompt": "Name a tool and I can go straight to it.",
+    "stem_named_unavailable": "This build cannot jump straight to a named tool.",
+    "submission_inbox_title": "Submission inbox",
+    "word_sounds_goal_request": "Opening Word Sounds with your goals in Describe your goals. Press Suggest a lesson, then review it before using it."
   },
   "palette": {
     "aria": "AlloFlow 명령 팔레트",

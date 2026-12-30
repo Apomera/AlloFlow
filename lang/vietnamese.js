@@ -39623,7 +39623,18 @@
     "voice_last_heard": "Bạn vừa nghe thấy gì?",
     "voice_last_heard_hint": "Lặp lại cụm từ nói không riêng tư gần nhất được nhận diện trong phiên giọng nói này",
     "cancelled_short": "Stopped",
-    "preparing_tools": "Loading lesson generation tools..."
+    "preparing_tools": "Loading lesson generation tools...",
+    "block_suggestions_request": "Opening Document Builder. Look for Block suggestions in the highlighted panel near the top.",
+    "canvas_setup_request": "Opening AI setup. The first card explains using AlloFlow inside Gemini Canvas with no setup.",
+    "cinematic_studio_title": "Cinematic Studio",
+    "poll_review_before_broadcast": "Review it before you broadcast. Nothing has been sent.",
+    "reading_match": "I found a good match",
+    "reading_no_match": "I could not find a strong match yet",
+    "stem_catalog_unavailable": "The tool catalog was not available, so browse the list.",
+    "stem_name_prompt": "Name a tool and I can go straight to it.",
+    "stem_named_unavailable": "This build cannot jump straight to a named tool.",
+    "submission_inbox_title": "Submission inbox",
+    "word_sounds_goal_request": "Opening Word Sounds with your goals in Describe your goals. Press Suggest a lesson, then review it before using it."
   },
   "palette": {
     "aria": "Bảng lệnh AlloFlow",

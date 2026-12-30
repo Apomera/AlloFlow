@@ -2667,6 +2667,7 @@
         res.chromebook = policy;
         $('ds-chromebook-steps').textContent = policy.instructions || '';
         $('ds-chromebook-bookmarks-json').value = policy.bookmarksJson || '';
+        $('ds-chromebook-status').classList.toggle('ds-err', !policy.ok);
         $('ds-chromebook-status').textContent = policy.ok ? 'Six student links ready. ' +
           (policy.hub ? 'Typing carries the Hub address only. Pair learners privately.' : 'No Hub address included.') : policy.error;
         ['ds-copy-chromebook-bookmarks', 'ds-download-chromebook-policy', 'ds-principal-sheet', 'ds-download-chromebook-kit'].forEach(function (id) {
@@ -3500,7 +3501,11 @@
       }
     });
 
-    win.addEventListener('pagehide', function () { generatedRecovery = null; });
+    win.addEventListener('pagehide', function () {
+      generatedRecovery = null;
+      clearGeneratedWorkspaceTokens(false);
+      clearPreflightValidator(false);
+    });
     refresh();
   }
 
