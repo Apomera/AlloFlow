@@ -56,7 +56,7 @@ function bootRtiPage(hash = '') {
   return { dom, w, d, $: (id) => d.getElementById(id), downloads };
 }
 
-function bootDistrictConsole(hash = '') {
+function bootDistrictConsole(hash = '', pickFolder) {
   const dom = new JSDOM(read('packets-district-console.html'), {
     runScripts: 'outside-only',
     pretendToBeVisual: true,
@@ -64,6 +64,7 @@ function bootDistrictConsole(hash = '') {
   });
   opened.push(dom);
   const w = dom.window;
+  if (pickFolder) w.showDirectoryPicker = pickFolder;
   const d = w.document;
   w.TextEncoder = TextEncoder;
   w.TextDecoder = TextDecoder;
@@ -72,6 +73,7 @@ function bootDistrictConsole(hash = '') {
   const downloads = [];
   w.Blob = class {
     constructor(parts, opts) {
+      this.parts = parts;
       this.body = parts.join('');
       this.type = opts && opts.type;
     }
@@ -124,9 +126,9 @@ describe('Wave H UX Simplification — RTI 4 Role Tabs & District Console 3 Exec
     expect(rawCss).toContain('.rti-role-tabs');
 
     const { d, w, $, downloads } = bootRtiPage();
-    expect($('file-count').textContent.trim()).toBe('twenty-two');
-    expect(d.querySelectorAll('script[src]')).toHaveLength(17);
-    expect(1 + d.querySelectorAll('link[href], script[src]').length).toBe(22);
+    expect($('file-count').textContent.trim()).toBe('twenty-three');
+    expect(d.querySelectorAll('script[src]')).toHaveLength(18);
+    expect(1 + d.querySelectorAll('link[href], script[src]').length).toBe(23);
     expect(d.querySelectorAll('[style]')).toHaveLength(0);
 
     // 4 Calm Role Tabs in exact order
@@ -276,27 +278,33 @@ describe('Wave H UX Simplification — RTI 4 Role Tabs & District Console 3 Exec
     expect(rawCss).toContain('.dc-exec-tabs');
 
     const { d, w, $ } = bootDistrictConsole();
-    expect($('file-count').textContent.trim()).toBe('thirteen');
-    expect(d.querySelectorAll('script[src]')).toHaveLength(8);
-    expect(1 + d.querySelectorAll('link[href], script[src]').length).toBe(13);
+    expect($('file-count').textContent.trim()).toBe('eighteen');
+    expect(d.querySelectorAll('script[src]')).toHaveLength(12);
+    expect(1 + d.querySelectorAll('link[href], script[src]').length).toBe(18);
     expect(d.querySelectorAll('[style]')).toHaveLength(0);
 
     // Compact header + #dc-load-demo prominently outside collapsed #dc-source-fold
     expect($('dc-source-fold').open).toBe(false);
     expect($('dc-load-demo').closest('#dc-source-fold')).toBeNull();
-    expect($('dc-load-demo').textContent.trim()).toBe('Load Sample School Demo');
+    expect($('dc-load-demo').textContent.trim()).toBe('Try sample classes');
+    expect($('dc-title').textContent).toBe('Class progress');
+    expect($('dc-file-help').textContent).toContain('No district setup');
+    expect($('dc-drop-files').multiple).toBe(true);
+    expect($('dc-import-files-btn').textContent).toMatch(/Open class files/);
+    expect($('dc-source-fold').querySelector('a[href="packets-district-setup.html"]')).toBeTruthy();
 
     // 3 Clean Executive Tabs in exact order
     const tabList = $('dc-exec-tabs');
+    expect(tabList.hidden).toBe(true);
     expect(tabList.getAttribute('role')).toBe('tablist');
     const tabs = [...tabList.querySelectorAll('[role="tab"]')];
     expect(tabs.map((t) => t.textContent.trim())).toEqual([
-      'Building Triage & 5-Min DI Queue',
-      'K–12 Reading & Math Milestones',
-      'District Rollup, OneRoster 1.1 & ESSA Pilot Growth',
+      'Class roster and groups',
+      'Reading and math milestones',
+      'District reports and growth',
     ]);
 
-    // Default tab: Building Triage & 5-Min DI Queue
+    // Show the teacher's class first.
     expect($('dc-exec-tab-triage').getAttribute('aria-selected')).toBe('true');
     expect($('dc-exec-tab-triage').tabIndex).toBe(0);
     expect($('dc-exec-tab-milestones').tabIndex).toBe(-1);
@@ -309,15 +317,37 @@ describe('Wave H UX Simplification — RTI 4 Role Tabs & District Console 3 Exec
 
     // 1-click Sample School Demo load
     $('dc-load-demo').click();
+    expect(tabList.hidden).toBe(false);
     expect($('dc-dashboard').hidden).toBe(false);
     expect($('dc-pulse-bar').hidden).toBe(false);
+    const totals = () => [...$('dc-kpi-row').querySelectorAll('.dc-kpi-val')].map(n => n.textContent);
+    expect($('dc-kpi-row').textContent).not.toMatch(/district|school/i);
+    expect(totals()).toEqual(['5', '3', '1', '1']);
+    $('dc-class-select').selectedIndex = 1;
+    $('dc-class-select').dispatchEvent(new w.Event('change', { bubbles: true }));
+    expect(totals()).toEqual(['4', '2', '2', '0']);
+    $('dc-class-select').selectedIndex = 0;
+    $('dc-class-select').dispatchEvent(new w.Event('change', { bubbles: true }));
     expect(d.querySelectorAll('#dc-skill-groups [data-skill-group]').length).toBeGreaterThanOrEqual(1);
     expect(d.querySelectorAll('#dc-student-tbody tr')).toHaveLength(5);
+    const row = $('dc-student-tbody').rows[0];
+    expect(row.cells[0].scope).toBe('row');
+    expect(row.querySelector('[data-inspect-student]').getAttribute('aria-label')).toContain(row.cells[0].textContent);
+    expect(Array.from(row.cells).slice(1, -1).map(c => c.dataset.column))
+      .toEqual(Array.from($('dc-student-table').tHead.rows[0].cells).slice(1, -1).map(h => h.textContent.trim()));
+
+    const details = row.querySelector('[data-inspect-student]');
+    details.click();
+    expect($('dc-student-drawer').hidden).toBe(false);
+    $('dc-close-student').click();
+    expect($('dc-student-drawer').hidden).toBe(true);
+    expect(d.activeElement).toBe(details);
 
     // Roving-tabindex keyboard navigation on #dc-exec-tabs
     $('dc-exec-tab-triage').focus();
     $('dc-exec-tab-triage').dispatchEvent(new w.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }));
     expect(d.activeElement).toBe($('dc-exec-tab-milestones'));
+    expect(totals()).toEqual(['9', '2', '56%', '4']);
     expect($('dc-exec-panel-milestones').classList.contains('dc-tab-hidden')).toBe(false);
     expect($('dc-exec-panel-triage').classList.contains('dc-tab-hidden')).toBe(true);
     expect($('dc-panel-school').hidden).toBe(false);
@@ -325,6 +355,7 @@ describe('Wave H UX Simplification — RTI 4 Role Tabs & District Console 3 Exec
 
     $('dc-exec-tab-milestones').dispatchEvent(new w.KeyboardEvent('keydown', { key: 'End', bubbles: true, cancelable: true }));
     expect(d.activeElement).toBe($('dc-exec-tab-rollup'));
+    expect(totals()).toEqual(['12', '2', '58%', '4']);
     expect($('dc-exec-panel-rollup').classList.contains('dc-tab-hidden')).toBe(false);
     expect($('dc-panel-district').hidden).toBe(false);
     expect($('dc-panel-growth').hidden).toBe(false);
@@ -371,6 +402,221 @@ describe('Wave H UX Simplification — RTI 4 Role Tabs & District Console 3 Exec
       expect(violations, 'axe violations on ' + tabId).toEqual([]);
     }
   }, 45000);
+
+  it('starts a code roster without making up results and keeps practice time in the week recorded', async () => {
+    const { w, $ } = bootDistrictConsole();
+    const dc = w.AlloDistrictConsole;
+    const csv = 'code,email\nOwl14,redacted@example.invalid\nFox07,redacted@example.invalid';
+    expect(dc.parseDay1RosterText(csv, 'codes.csv').entries.map(e => e.code)).toEqual(['Owl14', 'Fox07']);
+    expect(dc.parseDay1RosterText('first_name,email\nFirst,example@example.invalid', 'roster.csv').ok).toBe(false);
+    $('dc-roster-codes').value = 'Owl14\nFox07\nOwl14';
+    $('dc-roster-start-btn').click();
+    expect($('dc-ready-codes').textContent).toBe('Owl14 · Fox07');
+    expect($('dc-dashboard').hidden).toBe(true);
+    const roster = JSON.stringify({ kind: 'alloflow-packets-class', name: 'Demo', students: [
+      { code: 'OWL14', profile: { readingStep: 4, mathStep: 20 } },
+    ] });
+    const picker = $('dc-drop-files');
+    Object.defineProperty(picker, 'files', { value: [{ name: 'roster.json', size: roster.length, text: async () => roster }] });
+    picker.dispatchEvent(new w.Event('change'));
+    await new Promise(r => w.setTimeout(r, 0));
+    expect($('dc-start-reading').hash).toBe('#zen=1&roster=OWL14:4');
+    expect($('dc-start-math').hash).toBe('#zen=1&roster=OWL14:20');
+    $('dc-load-demo').click();
+    expect($('dc-start-class').hidden).toBe(true);
+    expect($('dc-start-reading').hasAttribute('href')).toBe(false);
+    expect($('dc-ready-codes').textContent).toBe('');
+    const day = n => {
+      const d = new w.Date();
+      d.setDate(d.getDate() - n);
+      return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
+    };
+    const saved = { kind: 'alloflow-reading-pathway-backpack', currentStep: 3, learnerCode: 'Owl14',
+      activeSeconds: 12000, weeklyLog: { [day(1)]: 120, [day(6)]: 180 } };
+    const board = dc.buildLocalBoardFromSessions([saved, saved, { learner: 'Owl14', date: day(7), activeS: 420 },
+      { learner: 'Owl14', date: day(-1), activeS: 200 }, { learner: 'Owl14', date: day(0), activeS: 12 },
+      { learner: 'Owl14', activeS: 1000 }, { learner: 'Owl14', date: day(0), domain: 'typing', activeS: 600 },
+      { learner: 'Owl14', date: day(0), activity: 'math_secondary_items', activeS: 120 }]);
+    expect(board.classDashboards.local_drop.students[0].weeklySeries).toEqual([null, null, 7, 5]);
+    expect(board.classDashboards.local_drop_math.students[0].weeklyMinutes).toBe(2);
+  });
+
+  it('checks a chosen class folder locally and discards an unfinished scan when the teacher switches views', async () => {
+    let finish, delayed = false, scans = 0;
+    const raw = JSON.stringify({ kind: 'alloflow-typing-practice-result', schemaVersion: 1, learner: 'Owl14',
+      sessions: [{ date: '2026-11-20T10:00:00Z', drillId: 'lesson', wpm: 16, accuracyPct: 97, durationSec: 40 }] });
+    const dir = { async *values() {
+      scans++;
+      yield { name: 'other.dat', kind: 'file', getFile() { throw new Error('unrelated file'); } };
+      yield { name: 'drill.json', kind: 'file', getFile: async () => ({
+        name: 'drill.json', size: raw.length, text: () => delayed ? new Promise(r => { finish = r; }) : Promise.resolve(raw),
+      }) };
+    } };
+    const { w, $ } = bootDistrictConsole('', async opts => {
+      expect(opts.mode).toBe('read');
+      return dir;
+    });
+    const tick = () => new Promise(r => w.setTimeout(r, 10));
+    $('dc-open-class-folder').click();
+    await tick();
+    expect($('dc-typing-rows').textContent).toContain('Owl14');
+    delayed = true;
+    $('dc-rescan-folder').click();
+    await tick();
+    expect(scans).toBe(2);
+    $('dc-load-demo').click();
+    finish(raw);
+    await tick();
+    expect($('dc-stop-folder').hidden).toBe(true);
+    expect($('dc-typing-rows').textContent).toBe('');
+    expect($('dc-dashboard').hidden).toBe(false);
+  });
+
+  it('limits the conference pack to the filtered class and keeps teacher credentials out of take-home cards', () => {
+    const { w, $, downloads } = bootDistrictConsole('?via=school#hub=https://example.invalid/school&syncToken=PrivateToken');
+    $('dc-load-demo').click();
+    $('dc-roster-search').value = 'RiverFox4';
+    $('dc-roster-search').dispatchEvent(new w.Event('input'));
+    expect($('dc-student-tbody').rows).toHaveLength(1);
+    $('dc-note-lang').value = 'es';
+    const encoded = [];
+    const makeQr = w.AlloPacketQrCrypto.qrMatrix;
+    w.AlloPacketQrCrypto.qrMatrix = url => { encoded.push(url); return makeQr(url); };
+    $('dc-export-conference-zip').click();
+    expect($('dc-conference-status').textContent).toContain('ready for 1 learner');
+    expect(downloads.at(-1).name).toBe('class-conference-pack-es.zip');
+    const { parts, type } = downloads.at(-1).blob;
+    expect(type).toBe('application/zip');
+    const entries = w.AlloPacketZip.readZip(Buffer.concat(parts.map(p => Buffer.from(p))));
+    expect(entries.every(e => e.crcOk)).toBe(true);
+    const files = Object.fromEntries(entries.map(e => [e.name, new TextDecoder().decode(e.bytes)]));
+    expect(files['00_Filtered_Roster_Summary.csv']).toContain('RiverFox4');
+    expect(files['01_5Min_Small_Group_Reteach.html']).toContain('RiverFox4');
+    expect(files['02_Take_Home_Cards_es.html']).toContain('<svg');
+    expect(files['caregiver_notes/01_RiverFox4_caregiver_note_es.html']).toContain('lang="es"');
+    expect(files['iep_briefs/01_RiverFox4_iep_mtss_brief.html']).toContain('48 min');
+    expect(Object.values(files).join('\n')).not.toMatch(/CedarOwl2|MapleFinch3|PrivateToken|<script\b/);
+    expect(encoded).toEqual(['https://packets.test/packets-pathway.html#step=4&student=RiverFox4&zen=1']);
+    $('dc-download-parent-qr-sheet').click();
+    expect(downloads.at(-1).blob.body).toBe(files['02_Take_Home_Cards_es.html']);
+    $('dc-roster-search').value = 'no match';
+    $('dc-roster-search').dispatchEvent(new w.Event('input'));
+    $('dc-export-conference-zip').click();
+    expect(downloads).toHaveLength(2);
+    expect($('dc-conference-status').textContent).toMatch(/roster filter/);
+  });
+
+  it('uses the current 20-step math pathway in printable class reports and escapes learner codes', () => {
+    const { w } = bootDistrictConsole();
+    const reports = w.AlloPacketClassReports;
+    const st = { domain: 'math', code: '<i>Arrow</i>', currentStep: 20, initialStep: 19, weeklyMinutes: 10 };
+    expect(reports.stepsGained(st)).toBe(1);
+    expect(reports.certificates([st])).toContain('Math Passport');
+    expect(reports.learnerBrief(st)).toContain('Step 20');
+    expect(reports.learnerBrief(st)).not.toContain('<i>Arrow</i>');
+    expect(reports.stepsGained({ currentStep: 20 })).toBe(0);
+  });
+
+  it('adds files to the current class once and keeps the original open command available for switching classes', async () => {
+    const { w, $ } = bootDistrictConsole();
+    const first = { date: '2026-11-20T10:00:00Z', drillId: 'lesson', wpm: 14, accuracyPct: 92, durationSec: 50 };
+    const next = { ...first, date: '2026-11-22T10:00:00Z', wpm: 18 };
+    const load = async (id, sessions) => {
+      const body = JSON.stringify({ kind: 'alloflow-typing-practice-result', schemaVersion: 1, learner: 'Practice A', sessions });
+      const input = $(id);
+      Object.defineProperty(input, 'files', { configurable: true, value: [{ name: 'typing.json', size: body.length, text: async () => body }] });
+      input.dispatchEvent(new w.Event('change'));
+      await new Promise(resolve => w.setTimeout(resolve, 0));
+    };
+    expect($('dc-local-exports').hidden).toBe(true);
+    await load('dc-drop-files', [first]);
+    expect($('dc-local-exports').hidden).toBe(false);
+    await load('dc-add-files', [first, next]);
+    expect($('dc-local-status').textContent).toContain('Loaded 2 sessions');
+    expect($('dc-typing-rows').textContent).toContain('18');
+    await load('dc-drop-files', [first]);
+    expect($('dc-local-status').textContent).toContain('Loaded 1 session');
+    expect($('dc-typing-rows').textContent).not.toContain('18');
+    $('dc-load-demo').click();
+    expect($('dc-local-exports').hidden).toBe(true);
+  });
+
+  it('adds to an open Backpack and keeps reading and math for the same code and save time separate', async () => {
+    const { w, $ } = bootDistrictConsole();
+    const initial = {
+      kind: 'alloflow-reading-pathway-backpack', learnerCode: 'Fox17', currentStep: 3,
+      updatedAt: '2026-12-20T09:00:00Z', weeklyLog: {},
+    };
+    const add = async (id, data) => {
+      const input = $(id);
+      const raw = JSON.stringify(data);
+      Object.defineProperty(input, 'files', { configurable: true, value: [{ name: 'work.json', size: raw.length, text: async () => raw }] });
+      input.dispatchEvent(new w.Event('change'));
+      await new Promise(resolve => w.setTimeout(resolve, 0));
+    };
+    await add('dc-drop-files', initial);
+    expect($('dc-local-exports').hidden).toBe(false);
+    expect($('dc-save-snapshot').hidden).toBe(true);
+    expect($('dc-handoff-to-results').hidden).toBe(true);
+    expect($('dc-import-files-btn').textContent).toContain('different class');
+    await add('dc-add-files', initial);
+    expect($('dc-local-status').textContent).toContain('Loaded 1 session');
+    await add('dc-add-files', { ...initial, kind: 'alloflow-math-pathway-backpack', currentStep: 20 });
+    expect($('dc-class-select').options).toHaveLength(2);
+    expect($('dc-local-status').textContent).toContain('Loaded 2 sessions');
+    await add('dc-add-files', { ...initial, learnerCode: 'Finch55' });
+    expect($('dc-local-status').textContent).toContain('Loaded 3 sessions');
+    expect($('dc-student-tbody').rows).toHaveLength(2);
+    $('dc-load-demo').click();
+    expect($('dc-import-files-btn').textContent).toContain('Open class files');
+    expect($('dc-local-exports').hidden).toBe(true);
+  });
+
+  it('sends STEM work to the detailed report without opening an empty reading dashboard', async () => {
+    const { w, $ } = bootDistrictConsole();
+    const input = JSON.stringify({
+      kind: 'alloflow-packets-stem-session', learner: 'Fox07', toolId: 'circuit', toolTitle: 'Circuit Lab',
+      milestonesDone: 2, milestonesTotal: 4, exportedAt: '2026-12-10T14:12:22Z',
+    });
+    const picker = $('dc-drop-files');
+    Object.defineProperty(picker, 'files', { value: [{ name: 'circuit.json', size: input.length, text: async () => input }] });
+    picker.dispatchEvent(new w.Event('change'));
+    await new Promise(resolve => w.setTimeout(resolve, 0));
+    expect($('dc-dashboard').hidden).toBe(true);
+    expect($('dc-typing').hidden).toBe(true);
+    expect($('dc-local-exports').hidden).toBe(false);
+    expect($('dc-local-status').textContent).toContain('Review STEM work in Add up results');
+  });
+
+  it('keeps a saved typing drill out of reading minutes, including after reopening a results bundle', async () => {
+    const { w, $ } = bootDistrictConsole();
+    const reader = w.AlloPacketResults || w.AlloPacketResultsReader;
+    const input = JSON.stringify({
+      kind: 'alloflow-typing-practice-result', schemaVersion: 1, learner: 'Practice A',
+      sessions: [
+        { date: '2026-11-20T10:00:00Z', drillId: 'lesson', wpm: 14, accuracyPct: 92, durationSec: 50 },
+        { date: '2026-11-21T10:00:00Z', drillId: 'lesson', wpm: 18, accuracyPct: 97, durationSec: 45 },
+      ],
+    });
+    const { sessions } = await reader.read(input, { name: 'typing.json' });
+    const saved = reader.makeBundle({ sessions, savedLocal: '2026-11-21T11:00:00Z' });
+    const restored = reader.readBundle(saved);
+    expect(restored.sessions).toHaveLength(2);
+    expect(restored.sessions[1]).toMatchObject({ activity: 'typing_practice', typingMetrics: { wpm: 18, accuracyPct: 97 } });
+    const body = JSON.stringify(saved);
+    const picker = $('dc-drop-files');
+    Object.defineProperty(picker, 'files', { value: [{ name: 'results-bundle.json', size: body.length, text: async () => body }] });
+    picker.dispatchEvent(new w.Event('change'));
+    await new Promise((resolve) => w.setTimeout(resolve, 0));
+    expect($('dc-typing').open).toBe(true);
+    expect($('dc-typing-rows').rows[0].cells[3].dataset.column).toBe('Words per minute');
+    expect([...$('dc-typing-rows').querySelectorAll('tr > *')].map((n) => n.textContent))
+      .toEqual(['Practice A', '2', '2026-11-21', '18', '97%']);
+    expect($('dc-dashboard').hidden).toBe(true);
+    $('dc-load-demo').click();
+    expect($('dc-typing').hidden).toBe(true);
+    expect($('dc-typing-rows').children).toHaveLength(0);
+  });
 
   it('supports initial URL hash deep-links on packets-district-console.html (#triage, #milestones, #rollup, #pilot)', () => {
     const cases = [

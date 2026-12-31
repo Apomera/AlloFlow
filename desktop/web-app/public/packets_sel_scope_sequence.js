@@ -2099,6 +2099,7 @@
 .af-board button[aria-disabled="true"]{color:#5a6672;border-style:dashed;cursor:default}
 .af-advisory :focus-visible,.af-board :focus-visible{outline:3px solid #a16207;outline-offset:4px}
 @media(forced-colors:active){.af-board .af-tick{border:1px solid CanvasText}.af-board .af-tick.af-done{border:4px solid Highlight}.af-board :focus-visible,.af-advisory :focus-visible{outline-color:Highlight}}
+@media(prefers-reduced-motion:reduce){html{scroll-snap-type:none}*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 @media print{.af-board.af-paper{padding:4mm;min-height:0;height:165mm;gap:5mm;break-after:page;background:white;color:black}.af-board.af-paper:last-child{break-after:auto}.af-board .af-prompt,.af-board .af-long{font-size:24pt}.af-board .af-controls{display:none}.af-board .af-label,.af-board .af-topline{font-size:15pt}.af-board .af-bottom{font-size:12pt}}
 `;
   var CLOSINGS = [
@@ -2970,7 +2971,7 @@
 
     var ariaDesc = 'Multi-day CICO trend: ' + pts.map(function (p) { return (p.label || p.date) + ' ' + p.pct + '%'; }).join(', ') + '. Target ' + target + '%.';
 
-    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" width="100%" height="156" role="img" aria-label="' + escHtml(ariaDesc) + '">' +
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" width="100%" height="156" role="img" focusable="false" aria-label="' + escHtml(ariaDesc) + '">' +
       '<rect x="0" y="0" width="' + W + '" height="' + H + '" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>' +
       gridLines + targetLine + bars.join('') + poly + dots.join('') + labels.join('') +
       '</svg>';
@@ -2991,6 +2992,7 @@
       width: '100%',
       height: '156',
       role: 'img',
+      focusable: 'false',
       'aria-label': ariaDesc
     });
     svg.appendChild(selSvg(doc, 'rect', { x: 0, y: 0, width: W, height: H, rx: 6, fill: '#f8fafc', stroke: '#cbd5e1', 'stroke-width': 1 }));

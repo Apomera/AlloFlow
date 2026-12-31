@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "packId": "pae-adult-ed-applied-labs-pilot",
+  "version": "1.0.0-internal-preview",
+  "status": "pass",
+  "generatedFrom": [
+    {
+      "file": "dev-tools/pae-study/preliterate_phonics.json",
+      "sha256": "b388edb4aa807c9d83e17db24f1340ac137d2bedc042858db80bfacb22e54f11",
+      "items": 25
+    },
+    {
+      "file": "dev-tools/pae-study/domain_mini_lessons.json",
+      "sha256": "e93ffea4ea3a9a9370742ebb439638174b971ec07501e4e34694c9d85389200b",
+      "items": 30
+    },
+    {
+      "file": "dev-tools/pae-study/esol_pronunciation_grammar.json",
+      "sha256": "d26d494531fb68639c3fbd7b20f8d2196318ff84363ae7b46890067020f21350",
+      "items": 25
+    },
+    {
+      "file": "dev-tools/pae-study/read_along_stories.json",
+      "sha256": "e87329034656d55737488e068fb7ee06c76d6e30f53f240997cc74a8066d8adb",
+      "items": 24
+    },
+    {
+      "file": "dev-tools/pae-study/casas_listening_steps.json",
+      "sha256": "80b53ed1a38c224902cfd48d3ee042dfc73f1115c339aa9b49ccb5a97839628a",
+      "items": 24
+    },
+    {
+      "file": "dev-tools/pae-study/hiset_science_social_lab.json",
+      "sha256": "43f80c6adcf728ecedfa05bcb631f0a86474c192050d761002f5e9d71b854a0d",
+      "items": 24
+    }
+  ],
+  "metrics": {
+    "itemCount": 152,
+    "domainCount": 6,
+    "domainCounts": {
+      "leslla-survival-numeracy": 25,
+      "domain-quick-lessons": 30,
+      "workplace-grammar-cloze": 25,
+      "read-along-portland-stories": 24,
+      "casas-listening-steps": 24,
+      "hiset-science-social-labs": 24
+    },
+    "answerDistribution": [
+      37,
+      38,
+      40,
+      37
+    ],
+    "longestStrictCount": 20,
+    "longestStrictPct": 13.2,
+    "meanLengthRatio": 0.998,
+    "fillerHits": 0,
+    "hubValidatePackPassed": true
+  },
+  "findings": []
+}

@@ -82,6 +82,8 @@ describe('late callbacks after session closure',()=>{
  it.each([{status:'ended'},{isActive:false}])('discards a pending download when the session ends: %j',async terminal=>{
   const wait=pending(),h=harness({hydrate:vi.fn(()=>wait.promise)});const work=h.receive({resources:[{id:'a'}]});await vi.waitFor(()=>expect(h.hydrate).toHaveBeenCalledOnce());
   h.endSession(terminal);wait.resolve([{id:'a'}]);await work;expect(h.history).not.toHaveBeenCalled();expect(h.lifecycleValues.setActiveSessionCode).toHaveBeenCalledWith(null);
+  expect(h.lifecycleValues.disconnectLiveStudentMailbox).toHaveBeenCalledOnce();
+  expect(h.lifecycleValues._alloDisconnectStudentAi).toHaveBeenCalledOnce();
   expect(h.setReceivedDeliveryResources).not.toHaveBeenCalled();expect(h.receivedResources()).toEqual([]);
  });
  it('ignores a listener error delivered after cleanup',()=>{

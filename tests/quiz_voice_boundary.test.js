@@ -317,11 +317,43 @@ describe('ordinary Quiz voice boundary', () => {
     const payloadSource = sliceBetween(source, 'function _quizVoiceQuestionPayload', 'function _quizFocusableElements', { file: 'view_quiz_source.jsx', label: '_quizVoiceQuestionPayload' });
     expect(payloadSource).not.toContain('correctAnswer');
     expect(source).toContain("if (action === 'check' || (action === 'submit-or-check' && !draftNamespace))");
-    // The verdict is still decided locally, against the option the student
-    // selected, without the key ever entering a voice payload. It now goes
-    // through the shared matcher so the spoken answer cannot contradict the
-    // click grader when the key differs from its option only by case.
-    expect(source).toContain("var isCorrect = _quizAnswerMatches(question.options[selectedOptionIdx], question.correctAnswer);");
+    expect(payloadSource).not.toContain('correctIndex');
+    expect(payloadSource).not.toContain('keyCheck');
+  });
+  it.each([
+    ['a legacy choice number', { correctAnswer: ' ', correctIndex: 1 }],
+    ['the corrected answer instead of a stale number', { correctAnswer: '  fOuR ', correctIndex: 0 }],
+  ])('grades %s by voice without announcing the key before checking', async (_, storedKey) => {
+    globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+    const props = quizRuntimeProps();
+    props.isIndependentMode = true;
+    props.handleToggleShowQuizAnswers = vi.fn();
+    props.generatedContent.data = {
+      mode: 'formative', deliverySettings: { feedbackTiming: 'immediate' },
+      questions: [{ type: 'mcq', question: 'Two plus two equals?', options: ['Five', 'Four'],
+        explanation: 'Teacher explanation for this question.', ...storedKey }],
+    };
+    runtimeHost = document.createElement('div');
+    document.body.appendChild(runtimeHost);
+    runtimeRoot = ReactDOMClient.createRoot(runtimeHost);
+    await React.act(async () => runtimeRoot.render(React.createElement(QuizView, props)));
+    const send = async (action, extra = {}) => {
+      let response;
+      await React.act(async () => window.dispatchEvent(new window.CustomEvent('alloflow:quiz-voice-control', {
+        detail: { action, ...extra, respond: value => { response = value; } },
+      })));
+      return response;
+    };
+    await send('choose', { choice: 'B' });
+    for (const action of ['status', 'read-question']) {
+      const payload = await send(action);
+      expect(payload).toMatchObject({ ok: true, selectedOptionIndex: 1 });
+      expect(JSON.stringify(payload)).not.toMatch(/"(?:correct|correctAnswer|correctIndex|keyCheck|factCheck|explanation)"|Teacher explanation|is correct/i);
+    }
+    expect(props.handleToggleShowQuizAnswers).not.toHaveBeenCalled();
+    expect(await send('check')).toMatchObject({ ok: true, state: 'checked', correct: true });
+    await send('choose', { choice: 'A' });
+    expect(await send('check')).toMatchObject({ ok: true, state: 'checked', correct: false });
   });
 
   it('routes supported non-MCQ input through semantic item controllers and fails honestly otherwise', () => {

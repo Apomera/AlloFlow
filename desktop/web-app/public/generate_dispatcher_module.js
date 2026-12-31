@@ -3402,8 +3402,27 @@ function localAnalysisRanges(text, limit = 7000) {
     return ranges;
 }
 
-function localSectionReport(raw) {
+// The source report requests these three comparisons in its existing AI call.
+// Copy known fields only. In particular, the model cannot sign a check for
+// another passage or grade, supply a verified grade, or turn a blank into 0.
+function sourceReadingRubric(raw) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+    const rubric = {};
+    for (const key of ['vocabulary', 'sentenceStructure', 'conceptDensity']) {
+        const row = raw[key];
+        if (!row || typeof row !== 'object' || Array.isArray(row)) continue;
+        const value = typeof row.score === 'string' && /^\s*[+-]?\d+(?:\.\d+)?\s*$/.test(row.score) ? Number(row.score) : row.score;
+        const score = Number.isFinite(value) && Math.abs(value) <= 5 ? value : null;
+        const reason = typeof row.reason === 'string' ? row.reason.trim().slice(0, 600) : '';
+        if (score !== null || reason) rubric[key] = { score, reason };
+    }
+    return Object.keys(rubric).length ? rubric : null;
+}
+
+function localSectionReport(raw, includeRubric) {
     const report = normalizeAnalysisResult(raw);
+    const rubric = includeRubric && sourceReadingRubric(raw.readingRubric);
+    if (rubric) report.readingRubric = rubric;
     report.sourceLanguage = typeof raw.sourceLanguage === 'string' ? raw.sourceLanguage : '';
     report.accuracy.verification = 'ai-estimate';
     delete report.accuracy.citations;
@@ -5757,6 +5776,7 @@ const handleGenerate = async (type, langOverride = null, keepLoading = false, te
     let memoryBaseline = null;
     try {
       let content;
+      let sourceLevelCheck;
       let auditItemUnitId;
       let metaInfo = '';
       let glossaryLanguagePlan = null;
@@ -8337,6 +8357,21 @@ ${_itemsBlock}`;
         const analysisReportLanguage = _nativeAppLanguage || 'English';
         const _analysisDokTarget = (!dokLevel || _isolatedContext) ? ''
             : dokLevel === 'Mixed' ? 'a mix of levels that reaches DOK 3 (Strategic Thinking)' : `Webb's Depth of Knowledge ${dokLevel}`;
+        // A grade-relative breakdown is part of the analysis, not an extra
+        // generation or a rewrite. Leave the separate two-pass review opt-in.
+        const sourceTarget = isTeacherMode && !configOverride.skipAutoLevelCheck
+            && _instructionalContextModule?.getComplexityTarget?.(effectiveGrade);
+        const analysisPublicSource = _studentSourcesApi?.publicText
+            ? _studentSourcesApi.publicText(textToProcess, _inputStudentRecord) : textToProcess;
+        const includeRubric = !!sourceTarget && analysisPublicSource === textToProcess && (() => {
+            try { return localStorage.getItem('alloflow_auto_level_check') !== 'off'; } catch (_) { return true; }
+        })();
+        const rubricSchema = includeRubric ? `
+            "readingRubric": {
+              "vocabulary": { "score": "integer", "reason": "..." },
+              "sentenceStructure": { "score": "integer", "reason": "..." },
+              "conceptDensity": { "score": "integer", "reason": "..." }
+            },` : '';
         const analysisPrompt = passage => `
           Analyze the following text for an educator.
           ${verificationContext ? `
@@ -8351,7 +8386,7 @@ ${_itemsBlock}`;
           ------------------------------------------------
           ` : ''}
           Provide:
-          1. Reading Level: Estimate a 3-grade range based on U.S. Grade Level standards (e.g. "3rd-5th Grade", "6th-8th Grade", "K-2nd Grade"). Provide a detailed pedagogical analysis of text complexity, citing specific examples of sentence structure and vocabulary load.
+          1. Reading Level: Estimate a 3-grade range based on U.S. Grade Level standards (e.g. "3rd-5th Grade", "6th-8th Grade", "K-2nd Grade"). ${includeRubric ? 'Estimate independently of the target grade. Give just one sentence on the main reading demand here. Save the examples for readingRubric.' : 'Explain the reading demands using specific examples of sentence structure and vocabulary load.'}
           2. Key Concepts (array of strings)
           3. Estimated Accuracy (e.g. "High", "Moderate", with a short explanation).
           4. Potential Grammar/Spelling Issues (list specific examples or say "None detected")
@@ -8359,7 +8394,8 @@ ${_itemsBlock}`;
           6. Depth of Knowledge: the highest level of Webb's Depth of Knowledge (1 Recall, 2 Skill/Concept, 3 Strategic Thinking, 4 Extended Thinking) that lessons built on this text alone could reasonably reach, with a one-sentence reason. ${_analysisDokTarget ? `The teacher is aiming for ${_analysisDokTarget}. Give 2 or 3 short, concrete ideas for reaching it with this text (for example, what to add, compare or ask).` : 'Give 2 or 3 short, concrete ideas for taking students beyond what the text alone supports.'}
           7. Learner Barriers (optional): short notes (under 25 words each, at most 3 per category) on what could block access to THIS text: "backgroundKnowledge" (knowledge the text assumes), "figurativeLanguage" (idioms, slang, or figurative/culturally specific phrases an English learner may misread — format each entry as "exact quote from source" (brief plain-language meaning in context, written in ${analysisReportLanguage})), "textStructure" (organization that may confuse readers), "biasRepresentation" (one-sided framing, stereotypes or missing perspectives). Leave a category as an empty array when nothing applies; do not invent problems.
           8. Key Vocabulary (array of 5-10 challenging Tier 2 academic or Tier 3 domain-specific vocabulary terms worth pre-teaching, quoted directly from the ORIGINAL source text in the ORIGINAL source language; tag each item with "tier": "Academic" for Tier 2 or "Domain-Specific" for Tier 3 and "pos" with its part of speech in this passage (noun, verb, adjective or adverb), or return an empty array only if the passage has no challenging vocabulary).
-          Write the analysis prose (explanations, concepts, accuracy reason, grammar notes) in ${analysisReportLanguage}.
+          ${includeRubric ? `9. Reading fit for ${sourceTarget.label}: compare vocabulary, sentence structure and concept density separately with this target. Give each a numeric integer score from -5 (much easier) through 0 (exact match) to +5 (much harder). Scores from -1 to +1 are on target. Judge distance from the target, not the amount of a feature. For each reason, point to a different word, sentence or relationship in the passage and explain its effect on a reader in one concise sentence. Do not repeat the overall reading-level explanation. Use null for an unassessable score.` : ''}
+          Write the analysis prose (explanations, concepts, accuracy reason, grammar notes) in ${analysisReportLanguage}.${includeRubric ? ' Write each readingRubric reason in the same language.' : ''}
           Keep these two values in English whatever the prose language, because the application translates them: readingLevel.range in the form shown above (e.g. "6th-8th Grade", "K-2nd Grade"), and accuracy.rating as exactly one word: High, Moderate or Low.
           Always quote source examples, vocabulary terms, and proposed spelling/grammar corrections in the ORIGINAL source language.
           Calculate reading level and all findings from the ORIGINAL SOURCE, never from a translation.
@@ -8371,7 +8407,7 @@ ${_itemsBlock}`;
           - Incorrect: "The text claims X, but sources say Y.",
           Required JSON Structure:
           {
-            "readingLevel": { "range": "...", "explanation": "..." },
+            "readingLevel": { "range": "...", "explanation": "..." },${rubricSchema}
             "concepts": ["..."],
             "vocabulary": [{ "term": "...", "tier": "Academic", "pos": "noun" }],
             "accuracy": {
@@ -8424,10 +8460,10 @@ ${_itemsBlock}`;
                      const safeSnippet = String(resultText).substring(0, 20000);
                      const repairPrompt = `
                         The previous AI response was meant to be JSON but was returned as conversational text.
-                        Please convert the text below into the required JSON structure.
+                        Please convert the text below into the required JSON structure.${includeRubric ? ' Keep only the supplied readingRubric evidence and scores. Omit readingRubric if absent.' : ''}
                         Required Structure:
                         {
-                            "readingLevel": { "range": "...", "explanation": "..." },
+                            "readingLevel": { "range": "...", "explanation": "..." },${rubricSchema}
                             "concepts": ["..."],
                             "vocabulary": ["..."],
                             "accuracy": {
@@ -8470,7 +8506,7 @@ ${_itemsBlock}`;
                     if (!range || entry?.start !== range.start || entry?.end !== range.end || !entry.report) break;
                     try {
                         const valid = parseReport(entry.report);
-                        sections.push({ ...range, report: localSectionReport(valid) });
+                        sections.push({ ...range, report: localSectionReport(valid, includeRubric && prior.data.analysisTargets?.grade === effectiveGrade) });
                     } catch (_) { break; }
                 }
             }
@@ -8486,7 +8522,7 @@ ${_itemsBlock}`;
                     if (shouldFinish) throw new Error('This section did not return a usable analysis. Please retry.');
                     break;
                 }
-                sections.push({ ...range, report: localSectionReport(raw) });
+                sections.push({ ...range, report: localSectionReport(raw, includeRubric) });
                 if (index + 1 < ranges.length && typeof deps.onAnalysisSectionChecked === 'function') {
                     const checkpoint = createAnalysisSourceContent({ analysisIncomplete: true, analysisCoverage: { sourceFingerprint, sections: sections.slice() } }, raw,
                         { sourceText: textToProcess, reportLanguage: analysisReportLanguage, localStats });
@@ -8565,8 +8601,6 @@ ${_itemsBlock}`;
                 }
             }
         }
-        const analysisPublicSource = _studentSourcesApi?.publicText
-            ? _studentSourcesApi.publicText(textToProcess, _inputStudentRecord) : textToProcess;
         content = createAnalysisSourceContent(analysisIncomplete ? { analysisIncomplete: true } : analysisData, analysisLanguageData, {
             sourceText: textToProcess, reportLanguage: analysisReportLanguage, translationEnabled: false, localStats
         });
@@ -8595,6 +8629,19 @@ ${_itemsBlock}`;
         if (sections.length) {
             content.analysisCoverage = { sourceFingerprint, sections };
             if (sections.length < ranges.length) content.analysisIncomplete = true;
+        }
+        // Only the source text that the teacher can inspect owns a rating.
+        // A partial report must not imply that the remaining sections were read.
+        if (includeRubric && !content.analysisIncomplete) {
+            const rubric = !sections.length && sourceReadingRubric(analysisLanguageData?.readingRubric);
+            const sectionRubrics = sections.flatMap(({ report }, index) =>
+                report.readingRubric ? [{ section: index + 1, rubric: report.readingRubric }] : []);
+            if (rubric || sectionRubrics.length) sourceLevelCheck = {
+                origin: 'source-analysis', targetGradeLevel: analysisTargets.grade,
+                contentFingerprint: _auditContentFingerprint(textToProcess),
+                checkedChars: textToProcess.length, totalChars: textToProcess.length,
+                ...(rubric ? { rubric } : { sectionRubrics })
+            };
         }
         const hasClaimEvidence = content.accuracy?.verification === 'web-search' && !content.accuracy.unsourcedFacts?.length
             && (content.accuracy.verifiedFacts.length > 0 || getAnalysisFactRows({ ...content.accuracy,
@@ -12107,6 +12154,7 @@ The "chartType" value and every "iconPrompt" must stay in English (machine id / 
           } : (configOverride.instructionalText ? { instructionalText: configOverride.instructionalText } : {}))
       };
       if (type === 'analysis' && newItem.data.analysisSourceVersion === 1) {
+          if (sourceLevelCheck && newItem.data.originalText === textToProcess) newItem.levelCheck = sourceLevelCheck;
           // config.language is also consumed by source readers and narration.
           // The report's language lives only in data.reportLanguage.
           const sourceLanguage = newItem.data.sourceLanguage || _sourceSnapshot?.language || effectiveLanguage;

@@ -944,6 +944,34 @@ function getGlossaryImageAlt(item) {
     '[data-glossary-toolbar]:not([data-glossary-teacher]) [data-glossary-sort] select{flex:1 0 auto;min-width:min(100%,8.5rem);padding-inline:.5em;}',
     '[data-glossary-toolbar] [data-help-key="glossary_search"]>input::placeholder{color:currentColor;opacity:.76;}',
     '[data-glossary-toolbar] [data-help-key="glossary_search"]>input::-webkit-search-cancel-button{display:none;}',
+    // Keep the phone search, word count, self-test and main teacher actions
+    // in reach. Reuse the same fields and values as the wide toolbar.
+    '[data-glossary-toolbar][data-glossary-teacher]{container:glossary-teacher / inline-size;}',
+    '[data-glossary-toolbar] [data-glossary-options-toggle]:not(:focus){display:none;}',
+    '@container glossary-teacher (max-width:38rem){',
+    '[data-glossary-toolbar][data-glossary-teacher] [data-glossary-options-toggle]:not(:focus){display:inline-flex;}',
+    '[data-glossary-teacher][data-options-open="false"] :is([data-glossary-sort],[data-glossary-tier-filter],[data-glossary-density-toggle],[data-help-key="glossary_edit"][aria-pressed="false"]):not(:focus-within){display:none;}',
+    '[data-glossary-teacher][data-options-open="false"] [data-glossary-adjustment]:not(:focus-within):not(:has([aria-expanded="true"],[aria-busy="true"],[role="alert"])){display:none;}',
+    '[data-glossary-teacher] :is([data-glossary-compact-toolbar],[data-glossary-search-feedback],[data-glossary-search-feedback]>div){gap:5px;}',
+    '[data-glossary-teacher] [data-help-key="glossary_search"]{flex-basis:max(7rem,100% - 8.75rem);}',
+    '[data-glossary-teacher] [data-glossary-compact-toolbar]>button,[data-glossary-teacher] [data-glossary-search-feedback] button{column-gap:4px;padding-inline:6px;}',
+    '[data-glossary-teacher] [data-glossary-search-feedback]{margin-block-start:5px;padding-block-start:5px;}',
+    '[data-glossary-teacher]>section{margin-bottom:8px;}',
+    '[data-glossary-teacher] [data-glossary-options-active]{text-decoration:underline;text-underline-offset:3px;}',
+    '[data-glossary-quick]>section{display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin-bottom:0;}',
+    '[data-glossary-quick] :is([data-glossary-compact-toolbar],[data-glossary-search-feedback],[data-glossary-search-feedback]>div){display:contents;}',
+    '[data-glossary-quick] [data-glossary-export-toggle]{min-width:44px;}',
+    '[data-glossary-quick] [data-glossary-export-toggle] :is(span,svg:last-child){display:none;}',
+    '[data-glossary-quick] [data-glossary-result-count]{flex:auto;min-width:0;overflow-wrap:anywhere;text-align:center;}',
+    '[data-glossary-quick] [data-glossary-inline-study]{margin-inline-start:auto;}',
+    '[data-glossary-teacher] [data-glossary-result-short]{display:none;}',
+    '}',
+    '@container glossary-teacher (max-width:21rem){',
+    '[data-glossary-teacher] :is([data-help-key="glossary_search"],[data-help-key="glossary_edit"])>svg,[data-glossary-teacher] :is([data-glossary-density-toggle],[data-glossary-inline-study])>span[aria-hidden]{display:none;}',
+    '[data-glossary-teacher] [data-help-key="glossary_search"]>input{padding-inline-start:8px;}',
+    '[data-glossary-quick] [data-glossary-result-short]{display:inline;flex:auto;text-align:center;}',
+    '[data-glossary-quick] [data-glossary-result-count]{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}',
+    '}',
     '[data-glossary-toolbar]:not([data-glossary-teacher])>section{padding-inline:min(.5rem,8px);}',
     '[data-glossary-toolbar]:not([data-glossary-teacher]) [data-glossary-compact-toolbar]{container:glossary-filters / inline-size;}',
     // At high zoom the magnifier competes with the label. Keep the clear button usable.
@@ -954,6 +982,7 @@ function getGlossaryImageAlt(item) {
     '[data-glossary-toolbar]:not([data-glossary-teacher]) [data-glossary-sort] select{padding-inline:6px;}',
     '}',
     '@media(max-width:639px){',
+    '[data-glossary-view="true"]>[data-glossary-toolbar]+:not([hidden]){margin-block-start:8px;}',
     '[data-glossary-toolbar]:not([data-glossary-teacher]) [data-glossary-sort] select,[data-glossary-toolbar]:not([data-glossary-teacher]) [data-help-key="glossary_search"]>input{font-size:max(16px,.875rem);}',
     '[data-glossary-teacher] [data-glossary-sort]{flex-basis:14.5rem;flex-wrap:wrap;overflow-wrap:anywhere;}',
     '[data-glossary-teacher] [data-glossary-sort] select{flex:1 1 auto;min-width:min(100%,11.75rem);padding-inline:.5em;}',
@@ -1469,6 +1498,15 @@ function getGlossaryImageAlt(item) {
     '[data-glossary-word-list] tbody>tr[data-glossary-editing="false"] [data-glossary-term-media]{align-items:flex-start;}',
     '[data-glossary-word-list] [data-glossary-term-text]{font-size:clamp(1.0625rem,4.6cqi,1.25rem);overflow-wrap:break-word;word-break:normal;hyphens:none;}',
     '[data-glossary-word-list] [data-glossary-prose]{overflow-wrap:break-word;word-break:normal;hyphens:none;}',
+    '}',
+    // Beside the headword instead of between the word and its definition.
+    // Leave the full-size zoom, editing and print paths alone.
+    '@container (min-width:16rem) and (max-width:39.999rem){',
+    '[data-glossary-word-list] tr[data-glossary-has-image="true"][data-glossary-editing="false"] [data-glossary-term-layout]{flex-direction:row;align-items:center;gap:8px;}',
+    '[data-glossary-word-list] tr[data-glossary-editing="false"] [data-glossary-term-media]{max-width:min(26cqi,7rem);}',
+    '[data-glossary-word-list] tr[data-glossary-editing="false"] [data-glossary-term-media] :is(div,button){max-width:100%;}',
+    '[data-glossary-word-list] tr[data-glossary-editing="false"] [data-glossary-term-media] button[data-glossary-image-zoom] img{max-width:100%;max-height:min(28cqi,7rem);height:auto !important;}',
+    '[data-glossary-word-list] tr[data-glossary-editing="false"] td:is([data-glossary-term],[data-glossary-definition]){padding:10px 12px;}',
     '}',
     '@container (max-width:24rem){',
     '[data-glossary-word-list] td[data-glossary-definition] [data-glossary-prose],[data-glossary-word-list] td[data-glossary-translation] [data-glossary-prose]{flex:1 1 100%;width:100%;}',
@@ -2900,7 +2938,7 @@ var handleAddGlossaryTermAsTyped = props.handleAddGlossaryTermAsTyped;
     var detectiveState = React.useState(false);
     var detectiveOpen = detectiveState[0], setDetectiveOpen = detectiveState[1];
     var detectiveRefresh = React.useState(0);
-    var DefinitionDetectiveGame = (window.AlloModules && window.AlloModules.DefinitionDetectiveGame) || props.DefinitionDetectiveGame;
+    var DefinitionDetectiveGame = props.DefinitionDetectiveGame || (window.AlloModules && window.AlloModules.DefinitionDetectiveGame);
     React.useEffect(function () { setDetectiveOpen(false); }, [generatedContent && generatedContent.id]);
     var detectiveLabel = t('games.detective.title');
     if (!detectiveLabel || detectiveLabel === 'games.detective.title') detectiveLabel = 'Definition Detective';
@@ -2925,11 +2963,15 @@ var handleAddGlossaryTermAsTyped = props.handleAddGlossaryTermAsTyped;
     var isFlashcardEditDrawerOpen = flashcardEditDrawerState[0];
     var setIsFlashcardEditDrawerOpen = flashcardEditDrawerState[1];
     var glossaryToolsState = React.useState({ games: false, teacher: false });
+    var glossaryOptionsId = 'glossary-options-' + React.useId().replace(/[^a-z0-9_-]/gi, '');
+    var glossaryOptionsRef = React.useRef(null);
+    var [glossaryOptionsOpen, setGlossaryOptionsOpen] = React.useState(false);
+    React.useEffect(() => { setGlossaryOptionsOpen(false); }, [activityResourceKey, isTeacherMode]);
     var glossaryToolsOpen = glossaryToolsState[0];
     var setGlossaryToolsOpen = glossaryToolsState[1];
     var [fillGapOpen, setFillGapOpen] = React.useState(false);
     var [fillGapItems, setFillGapItems] = React.useState([]);
-    var FillTheGapGame = (window.AlloModules && window.AlloModules.FillTheGapGame) || props.FillTheGapGame;
+    var FillTheGapGame = props.FillTheGapGame || (window.AlloModules && window.AlloModules.FillTheGapGame);
     React.useEffect(function () { setFillGapOpen(false); }, [generatedContent && generatedContent.id]);
     var fillGapPassage = glossaryToolsOpen.games ? relatedGlossarySourceText() : '';
     var fillGapPoolKey = glossaryToolsOpen.games ? JSON.stringify(activityWords.map(function (word) { return [word.term, word.contextSentence || '']; })) : '';
@@ -5659,7 +5701,23 @@ const _GL_SAFE_JSON_REVIVER = function (k, v) { return (k === '__proto__' || k =
         list.focus({ preventScroll: true });
         list.scrollIntoView?.({ block: 'start', inline: 'nearest', behavior: 'instant' });
       }
-      return <div data-glossary-toolbar data-glossary-teacher={isTeacherMode || undefined}>
+      function closeListOptions(event) {
+        if (!glossaryOptionsOpen || event.key !== 'Escape' || event.defaultPrevented || event.isComposing ||
+            !glossaryOptionsRef.current?.getClientRects().length) return;
+        if (event.target.tagName === 'SELECT') { try { if (event.target.matches(':open')) return; } catch (_) {} }
+        event.preventDefault();
+        event.stopPropagation();
+        glossaryOptionsRef.current.focus();
+        setGlossaryOptionsOpen(false);
+      }
+      var canSortAndFilter = isTeacherMode && typeof setGlossarySort === 'function';
+      var showAdjustment = isTeacherMode && !isEditingGlossary && !isAddingTerm && !isInteractiveFlashcards && !glossaryInlineStudy &&
+        !isMemoryGame && !isCrosswordGame && !isMatchingGame && !isBingoGame && !isWordScrambleGame && gameMode !== 'wordsearch' && !!props.adjustmentPanel;
+      var optionIds = ['sort', 'tier', 'edit', !isEditingGlossary && glossaryTotalCount > 0 && 'density', showAdjustment && 'adjust']
+        .filter(Boolean).map(key => glossaryOptionsId + '-' + key).join(' ');
+      var optionsTitle = [glossaryText('glossary.sort_filter', 'Sort & filter'), glossaryText('common.edit', 'Edit'), glossaryText('glossary.compact_view', 'Compact view')].join(' · ');
+      var quickList = canSortAndFilter && !glossaryOptionsOpen && !glossaryToolbarToolsOpen && !isGlossaryExportsOpen && !isEditingGlossary;
+      return <div data-glossary-toolbar data-glossary-teacher={isTeacherMode || undefined} data-options-open={canSortAndFilter ? String(glossaryOptionsOpen) : undefined} data-glossary-quick={quickList || undefined}>
         <button type="button" data-glossary-skip onClick={skipToWords} className="sr-only focus:not-sr-only focus:mb-2 focus:inline-block focus:rounded focus:bg-indigo-700 focus:px-3 focus:py-2 focus:font-bold focus:text-white">{t('glossary.skip_to_words') || 'Skip to the word list'}</button>
         <section aria-label={glossaryText('glossary.title', 'Glossary')} className="mb-4 space-y-2 rounded-xl border border-blue-200 bg-blue-50 p-2 shadow-sm sm:p-3">
         <div className="flex flex-wrap items-center gap-2" data-glossary-compact-toolbar>
@@ -5668,15 +5726,22 @@ const _GL_SAFE_JSON_REVIVER = function (k, v) { return (k === '__proto__' || k =
             <input ref={glossarySearchInputRef} type="search" aria-label={glossaryText('glossary.search_placeholder', 'Search terms...')} placeholder={glossaryText('glossary.search_placeholder', 'Search terms...')} value={glossarySearchTerm} onChange={e => setGlossarySearchTerm(e.target.value)} onKeyDown={e => { if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Escape' && glossarySearchTerm) { e.preventDefault(); e.stopPropagation(); if (e.nativeEvent && typeof e.nativeEvent.stopPropagation === 'function') e.nativeEvent.stopPropagation(); clearGlossarySearch(); } }} className="min-h-11 w-full rounded-lg border border-blue-400 bg-white py-2 ps-10 pe-11 text-sm focus:ring-2 focus:ring-indigo-500" />
             {glossarySearchTerm && <button type="button" onClick={clearGlossarySearch} className="absolute end-0 top-0 min-h-11 min-w-11 inline-flex items-center justify-center rounded-e-lg text-blue-700 hover:bg-blue-100 focus-visible:ring-2 focus-visible:ring-indigo-600" aria-label={glossaryText('glossary.clear_search', 'Clear search')}><X size={16} aria-hidden="true" /></button>}
           </div>
-          {typeof setGlossarySort === 'function' && <label data-glossary-sort className="inline-flex min-h-11 min-w-0 max-w-full flex-[1_1_9rem] items-center gap-2 text-sm font-bold text-blue-900 sm:flex-none">{glossaryText('glossary.sort_label', 'Sort')}<select value={glossarySortValue} onChange={e => setGlossarySort(e.target.value)} className="min-h-11 min-w-0 max-w-full flex-1 rounded-lg border border-blue-300 bg-white px-2 text-sm font-normal text-slate-800 focus-visible:ring-2 focus-visible:ring-indigo-600">
+          {canSortAndFilter && <button type="button" ref={glossaryOptionsRef} data-glossary-options-toggle
+            data-glossary-options-active={glossarySortValue !== 'lesson' || glossaryTierFilterValue !== 'all' || undefined}
+            onClick={() => setGlossaryOptionsOpen(open => !open)} onKeyDown={closeListOptions}
+            title={optionsTitle} aria-expanded={glossaryOptionsOpen} aria-controls={optionIds}
+            className={toolButton + (glossaryOptionsOpen ? ' bg-indigo-700 text-white border-indigo-700 hover:bg-indigo-800' : ' bg-white text-blue-800 border-blue-300 hover:bg-blue-50')}>
+            {glossaryText('simplified.teacher_setup', 'Teacher setup')} <ChevronDown size={16} aria-hidden="true" className={glossaryOptionsOpen ? 'rotate-180' : ''} />
+          </button>}
+          {typeof setGlossarySort === 'function' && <label data-glossary-sort id={glossaryOptionsId + '-sort'} onKeyDown={closeListOptions} className="inline-flex min-h-11 min-w-0 max-w-full flex-[1_1_9rem] items-center gap-2 text-sm font-bold text-blue-900 sm:flex-none">{glossaryText('glossary.sort_label', 'Sort')}<select value={glossarySortValue} onChange={e => setGlossarySort(e.target.value)} className="min-h-11 min-w-0 max-w-full flex-1 rounded-lg border border-blue-300 bg-white px-2 text-sm font-normal text-slate-800 focus-visible:ring-2 focus-visible:ring-indigo-600">
             <option value="lesson">{glossaryText('glossary.sort_lesson', 'Lesson order')}</option>
             <option value="az">{glossaryText('glossary.sort_az', 'A to Z')}</option>
             <option value="za">{glossaryText('glossary.sort_za', 'Z to A')}</option>
             {isTeacherMode && <option value="tier">{glossaryText('glossary.sort_tier', 'By vocabulary tier')}</option>}
           </select></label>}
-          {isTeacherMode && <button type="button" data-help-key="glossary_edit" onClick={handleToggleIsEditingGlossary} aria-pressed={isEditingGlossary} className={toolButton + ' shrink-0 ' + (isEditingGlossary ? 'bg-blue-700 text-white border-blue-700 hover:bg-blue-800' : 'bg-white text-blue-800 border-blue-300 hover:bg-blue-50')}><Pencil size={16} aria-hidden="true" /> {isEditingGlossary ? glossaryText('common.done', 'Done') : glossaryText('common.edit', 'Edit')}</button>}
+          {isTeacherMode && <button type="button" data-help-key="glossary_edit" id={glossaryOptionsId + '-edit'} onKeyDown={closeListOptions} onClick={handleToggleIsEditingGlossary} aria-pressed={isEditingGlossary} className={toolButton + ' shrink-0 ' + (isEditingGlossary ? 'bg-blue-700 text-white border-blue-700 hover:bg-blue-800' : 'bg-white text-blue-800 border-blue-300 hover:bg-blue-50')}><Pencil size={16} aria-hidden="true" /> {isEditingGlossary ? glossaryText('common.done', 'Done') : glossaryText('common.edit', 'Edit')}</button>}
           <button type="button" data-glossary-tools-toggle onClick={toggleGlossaryToolbarTools} aria-expanded={glossaryToolbarToolsOpen} aria-controls="glossary-toolbar-tools" className={toolButton + ' shrink-0 ' + (glossaryToolbarToolsOpen ? 'bg-indigo-700 text-white border-indigo-700 hover:bg-indigo-800' : 'bg-white text-indigo-800 border-indigo-300 hover:bg-indigo-50')}>{isTeacherMode ? glossaryText('glossary.tools_toggle', 'Tools') : glossaryText('glossary.tools_toggle_student', 'Practice')} <ChevronDown size={16} aria-hidden="true" className={'motion-safe:transition-transform ' + (glossaryToolbarToolsOpen ? 'rotate-180' : '')} /></button>
-          {isTeacherMode && <button type="button" data-glossary-export-toggle onClick={toggleGlossaryExportTools} aria-expanded={isGlossaryExportsOpen} aria-controls="glossary-export-tools" className={toolButton + (isGlossaryExportsOpen ? ' bg-indigo-700 text-white border-indigo-700 hover:bg-indigo-800' : ' bg-white text-indigo-800 border-indigo-300 hover:bg-indigo-50')}><Download size={16} aria-hidden="true" /> {glossaryText('glossary.practice_present_export', 'Present & Export')} <ChevronDown size={16} aria-hidden="true" className={'motion-safe:transition-transform ' + (isGlossaryExportsOpen ? 'rotate-180' : '')} /></button>}
+          {isTeacherMode && <button type="button" data-glossary-export-toggle aria-label={glossaryText('glossary.practice_present_export', 'Present & Export')} title={glossaryText('glossary.practice_present_export', 'Present & Export')} onClick={toggleGlossaryExportTools} aria-expanded={isGlossaryExportsOpen} aria-controls="glossary-export-tools" className={toolButton + (isGlossaryExportsOpen ? ' bg-indigo-700 text-white border-indigo-700 hover:bg-indigo-800' : ' bg-white text-indigo-800 border-indigo-300 hover:bg-indigo-50')}><Download size={16} aria-hidden="true" /> <span>{glossaryText('glossary.practice_present_export', 'Present & Export')}</span> <ChevronDown size={16} aria-hidden="true" className={'motion-safe:transition-transform ' + (isGlossaryExportsOpen ? 'rotate-180' : '')} /></button>}
         </div>
         {isTeacherMode && <div id="glossary-export-tools" data-glossary-export-tools role="group" aria-label={glossaryText('glossary.practice_present_export', 'Present & Export')} hidden={!isGlossaryExportsOpen} style={{ display: isGlossaryExportsOpen ? undefined : 'none' }} className="grid gap-4 rounded-lg border border-indigo-200 bg-white p-3 lg:grid-cols-2">
           <div className="min-w-0">
@@ -5784,7 +5849,8 @@ const _GL_SAFE_JSON_REVIVER = function (k, v) { return (k === '__proto__' || k =
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-blue-200/70 pt-2 print:hidden" data-glossary-search-feedback>
           <div className="flex flex-wrap items-center gap-2.5">
             <p className="text-sm font-semibold text-blue-900" data-glossary-result-count>{glossaryResultText}</p>
-            {isTeacherMode && <label data-glossary-tier-filter className="inline-flex min-h-11 items-center gap-2 text-xs font-bold text-blue-900">{glossaryText('common.show', 'Show')}<select value={glossaryTierFilterValue} aria-describedby="glossary-tier-help" data-help-key="glossary_filter_all" onChange={e => setGlossaryTierFilter(e.target.value)} className="min-h-11 rounded-lg border border-blue-300 bg-white px-2 text-sm font-normal text-slate-800 focus-visible:ring-2 focus-visible:ring-indigo-600">
+            {quickList && <span className="hidden text-sm font-semibold text-blue-900" data-glossary-result-short aria-hidden="true" dir="ltr">{glossaryResultCount}/{glossaryTotalCount}</span>}
+            {isTeacherMode && <label data-glossary-tier-filter id={glossaryOptionsId + '-tier'} onKeyDown={closeListOptions} className="inline-flex min-h-11 items-center gap-2 text-xs font-bold text-blue-900">{glossaryText('common.show', 'Show')}<select value={glossaryTierFilterValue} aria-describedby="glossary-tier-help" data-help-key="glossary_filter_all" onChange={e => setGlossaryTierFilter(e.target.value)} className="min-h-11 rounded-lg border border-blue-300 bg-white px-2 text-sm font-normal text-slate-800 focus-visible:ring-2 focus-visible:ring-indigo-600">
               <option value="all">{glossaryText('glossary.filter_all', 'All')}</option>
               <option value="academic">{glossaryText('glossary.label_tier2', 'Academic')}</option>
               <option value="domain">{glossaryText('glossary.label_tier3', 'Subject')}</option>
@@ -5796,16 +5862,14 @@ const _GL_SAFE_JSON_REVIVER = function (k, v) { return (k === '__proto__' || k =
             {glossaryContextControl('text-blue-900')}
             {!isEditingGlossary && glossaryHasTransliterations && <button type="button" data-glossary-transliteration-toggle aria-pressed={showTransliteration} onClick={() => setShowTransliteration(prev => !prev)} className={'min-h-11 inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-indigo-600 ' + (showTransliteration ? 'border-indigo-700 bg-indigo-700 text-white' : 'border-blue-300 bg-white text-blue-900 hover:bg-indigo-50')}><span aria-hidden="true">Aa</span><span>{showTransliteration ? glossaryText('glossary.transliteration_on', 'Transliteration: On') : glossaryText('glossary.transliteration_off', 'Transliteration: Off')}</span></button>}
             {!isEditingGlossary && glossaryHasVocalizedText && <button type="button" data-glossary-vowel-marks-toggle aria-pressed={showVowelMarks} onClick={() => setShowVowelMarks(prev => !prev)} className={'min-h-11 inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-indigo-600 ' + (showVowelMarks ? 'border-indigo-700 bg-indigo-700 text-white' : 'border-blue-300 bg-white text-blue-900 hover:bg-indigo-50')}><span aria-hidden="true">אָ</span><span>{showVowelMarks ? glossaryText('glossary.vowel_marks_on', 'Vowel marks: On') : glossaryText('glossary.vowel_marks_off', 'Vowel marks: Off')}</span></button>}
-            {!isEditingGlossary && glossaryTotalCount > 0 && <button type="button" data-glossary-density-toggle aria-pressed={glossaryDensity === 'compact'} aria-label={glossaryText('glossary.compact_view', 'Compact view')} onClick={toggleGlossaryDensity} className={'min-h-11 inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-indigo-600 ' + (glossaryDensity === 'compact' ? 'border-indigo-700 bg-indigo-700 text-white' : 'border-blue-300 bg-white text-blue-900 hover:bg-indigo-50')}><span aria-hidden="true">{glossaryDensity === 'compact' ? '≡' : '▤'}</span><span>{glossaryText('glossary.compact_label', 'Compact')}</span></button>}
+            {!isEditingGlossary && glossaryTotalCount > 0 && <button type="button" data-glossary-density-toggle id={glossaryOptionsId + '-density'} onKeyDown={closeListOptions} aria-pressed={glossaryDensity === 'compact'} aria-label={glossaryText('glossary.compact_view', 'Compact view')} onClick={toggleGlossaryDensity} className={'min-h-11 inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-indigo-600 ' + (glossaryDensity === 'compact' ? 'border-indigo-700 bg-indigo-700 text-white' : 'border-blue-300 bg-white text-blue-900 hover:bg-indigo-50')}><span aria-hidden="true">{glossaryDensity === 'compact' ? '≡' : '▤'}</span><span>{glossaryText('glossary.compact_label', 'Compact')}</span></button>}
             {!isEditingGlossary && glossaryResultCount >= 2 && <button type="button" data-glossary-inline-study aria-pressed={glossaryInlineStudy} onClick={() => { setGlossaryInlineStudy(prev => { if (!prev) { setGlossaryRevealedKeys(new Set()); setGlossaryStudyFilter('all'); } return !prev; }); }} className={'min-h-11 inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-indigo-600 ' + (glossaryInlineStudy ? 'border-indigo-700 bg-indigo-700 text-white' : 'border-indigo-300 bg-white text-indigo-800 hover:bg-indigo-50')}><span aria-hidden="true">{glossaryInlineStudy ? '✓' : '🧠'}</span><span>{glossaryInlineStudy ? glossaryText('glossary.exit_self_test', 'Exit self-test') : glossaryText('glossary.self_test', 'Self-test')}</span></button>}
           </div>
           <p className="sr-only" role="status" aria-live="polite" aria-atomic="true" data-glossary-search-announcement>{glossarySearchAnnouncement}</p>
         </div>
         {renderGlossaryAudioReviewPanel()}
       </section>
-      {isTeacherMode && !isEditingGlossary && !isAddingTerm && !isInteractiveFlashcards && !glossaryInlineStudy &&
-        !isMemoryGame && !isCrosswordGame && !isMatchingGame && !isBingoGame && !isWordScrambleGame &&
-        gameMode !== 'wordsearch' && props.adjustmentPanel}
+      {showAdjustment && <div data-glossary-adjustment id={glossaryOptionsId + '-adjust'}>{props.adjustmentPanel}</div>}
       </div>;
     }
     // Wrapped in a Fragment so the phonics popup can render as a sibling of

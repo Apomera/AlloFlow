@@ -395,6 +395,10 @@
     "study_leg_alpha": "α (Type I false alarm)",
     "study_leg_beta": "β (Type II miss)",
     "study_leg_power": "Power (1 − β)",
-    "study_leg_crit": "±crit cutoff walls"
+    "study_leg_crit": "±crit cutoff walls",
+    "export_lab_sheet_aria": "Export printable zero-PII Statistics Lab Sheet HTML",
+    "export_lab_sheet": "Lab Sheet (.html)",
+    "sr_sheet_exported": "Exported printable zero-PII Statistics Lab Sheet (.html).",
+    "toast_sheet_exported": "Statistics Lab Sheet (.html) downloaded"
   }
 }

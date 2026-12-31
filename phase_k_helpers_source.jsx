@@ -297,6 +297,23 @@ const _pkAwaitWithTimeout = (promise, timeoutMs, signal) => new Promise((resolve
     Promise.resolve(promise).then(value => finish(resolve, value), error => finish(reject, error));
 });
 
+// On a fresh QR join the reading controls can load before the speech
+// module. Promote it only after a foreground request misses prepared audio.
+// Keep the choice outside the startup deadline and respect Stop while waiting.
+const _pkStudentReadAloud = async (options, speak) => {
+    if (typeof window.__alloPrepareStudentReadAloud !== 'function'
+        && typeof window.__alloEnsureLazyModule === 'function') {
+        try {
+            const load = () => window.__alloPromoteModule('TTS');
+            await _pkAwaitWithTimeout(window.__alloEnsureLazyModule('TTS', load, 'createTTS'), 6000, options.signal);
+        } catch (_) { return { voice: 'browser', speak }; }
+        if (typeof window.callTTS === 'function') speak = window.callTTS;
+    }
+    const voice = !options.signal?.aborted && typeof window.__alloPrepareStudentReadAloud === 'function'
+        ? await window.__alloPrepareStudentReadAloud(options) : undefined;
+    return { voice, speak };
+};
+
 const _pkStartBrowserSpeech = (text, options = {}) => {
     const { runtime, language, rate, volume, selectedVoice, audioRef, sessionValid, onStart, onEnd, onError, onPauseChange } = options;
     try {
@@ -807,6 +824,7 @@ const playSequence = async (index, sentences, sessionId, mode = 'standard', voic
       // English sentence used Kokoro or a fallback voice, and keeps it.
       if (!playbackRuntime.kokoroLock || playbackRuntime.kokoroLock.sessionId !== sessionId) playbackRuntime.kokoroLock = { sessionId, engine: null };
       const kokoroLock = playbackRuntime.kokoroLock;
+      let requestTTS = callTTS;
       if (playbackSessionRef.current !== sessionId || index >= sentences.length) {
           if (playbackSessionRef.current === sessionId) stopPlayback('ended', contentId, sessionId);
           return;
@@ -906,6 +924,10 @@ const playSequence = async (index, sentences, sessionId, mode = 'standard', voic
               })
               : null;
           const storedReadAloudUrl = storedReadAloud && storedReadAloud.url;
+          // Consume this click once. Prepared clips, preloads and later
+          // sentences must never interrupt a passage with a download prompt.
+          const studentListen = playbackRuntime.studentListenSession === sessionId;
+          playbackRuntime.studentListenSession = null;
           const _browserTtsFallbackEnabled = ttsConfig.provider === 'browser' || (ttsConfig.provider !== 'off' && ttsConfig.browserFallback);
           const shouldJoinAdventureKokoro = mode === 'adventure'
               && _kokoroVoicePrefix.test(String(currentVoice || ''))
@@ -934,7 +956,7 @@ const playSequence = async (index, sentences, sessionId, mode = 'standard', voic
               terminatePlayback('kokoro-unavailable');
           };
           const speakViaBrowserFallback = (reason) => {
-              if (selectedKokoro && ttsConfig.provider !== 'browser') { reportKokoroUnavailable(); return false; }
+              if (selectedKokoro && ttsConfig.provider !== 'browser' && window.__alloStudentAiDisabled !== true && !kokoroLock.studentVoice) { reportKokoroUnavailable(); return false; }
               warnLog(`Browser-TTS fallback at index ${index} (${reason})`);
               if (ttsConfig.provider === 'off') {
                   terminatePlayback('tts-off');
@@ -1148,6 +1170,20 @@ const playSequence = async (index, sentences, sessionId, mode = 'standard', voic
                   }
                   let promise;
                   try {
+                      if (studentListen && !piperSelected) {
+                          const choice = await _pkStudentReadAloud({
+                              voice: currentVoice, language: segmentLanguage, signal: sessionSignal, addToast,
+                          }, callTTS);
+                          if (playbackSessionRef.current !== sessionId || sessionSignal?.aborted) return;
+                          kokoroLock.studentVoice = choice.voice;
+                          requestTTS = choice.speak;
+                          if (requestTTS !== callTTS) deps = { ...deps, callTTS: requestTTS };
+                      }
+                      const voice = (_pkIsEnglishTtsLanguage(segmentLanguage) && kokoroLock.studentVoice) || currentVoice;
+                      if (voice === 'browser' && kokoroLock.studentVoice === 'browser') {
+                          speakViaBrowserFallback('student-device-voice');
+                          return;
+                      }
                       const requestOptions = Object.assign({
                           language: segmentLanguage,
                           priority: 'interactive',
@@ -1156,7 +1192,7 @@ const playSequence = async (index, sentences, sessionId, mode = 'standard', voic
                           signal: sessionSignal,
                           kokoroLock,
                       }, mode === 'persona' ? {} : { maxRetries: 1 });
-                      promise = Promise.resolve(callTTS(textToSpeak, currentVoice, personaTtsSpeed, requestOptions)).then(url => {
+                      promise = Promise.resolve(requestTTS(textToSpeak, voice, personaTtsSpeed, requestOptions)).then(url => {
                           if (url) addBlobUrl(url);
                           return url;
                       });
@@ -1291,9 +1327,9 @@ const playSequence = async (index, sentences, sessionId, mode = 'standard', voic
                       maxRetries: 0,
                       kokoroLock,
                   };
-                  audioBufferRef.current[nextBufferKey] = Promise.resolve().then(() => callTTS(
+                  audioBufferRef.current[nextBufferKey] = Promise.resolve().then(() => requestTTS(
                       textToPreload,
-                      targetVoice,
+                      (_pkIsEnglishTtsLanguage(targetLanguage) && kokoroLock.studentVoice) || targetVoice,
                       personaTtsSpeed,
                       preloadOptions
                   ))
@@ -1497,6 +1533,8 @@ const handleSpeak = async (text, contentId, startIndex = 0, deps, forceRestart =
     const sourcePaneLanguage = generatedContent?.sourceSnapshot?.language || generatedContent?.sourceInstructionalText?.complexity?.language || savedPrimaryLanguage;
     const primarySpeechLanguage = speechLanguageOverride || (contentId === READ_ALOUD_SOURCE_PANE_ID ? sourcePaneLanguage : savedPrimaryLanguage);
     const isUiSpeech = /^(?:help|ui|tour|tooltip)(?:[-_:]|$)/i.test(String(contentId || ''));
+    const studentListen = window.__alloLearnerRoleActive === true
+        && !isMuted && !isUiSpeech && (deps.studentListenGesture ?? (window.navigator?.userActivation?.isActive !== false));
     const isSavedSpeech = /^(?:simplified|faq|term|def|trans|fc|etym|root)(?:[-_:]|$)/i.test(String(contentId || ''));
     const directSpeechLanguage = speechLanguageOverride || (isUiSpeech ? currentUiLanguage || 'English'
       : isSavedSpeech ? savedPrimaryLanguage : leveledTextLanguage || 'English');
@@ -1773,6 +1811,8 @@ const handleSpeak = async (text, contentId, startIndex = 0, deps, forceRestart =
             }
         }
         const sessionId = requestSessionId;
+        playbackRuntime.studentListenSession = studentListen && (shouldUseReadAloudStore(contentId, mode) || contentId === READ_ALOUD_SOURCE_PANE_ID)
+            ? sessionId : null;
         playbackRuntime.controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
         setPlayingContentId(contentId);
         setIsPlaying(true);
@@ -1821,7 +1861,7 @@ const handleSpeak = async (text, contentId, startIndex = 0, deps, forceRestart =
         const ttsLanguage = speechLanguageOverride || (personaTranslationMatch ? (savedPersonaTarget?.trim() || 'English') : directSpeechLanguage);
          const directKokoro = _pkIsEnglishTtsLanguage(ttsLanguage) && _kokoroVoicePrefix.test(String(selectedVoice || ''));
         const speakDirectViaBrowser = reason => {
-            if (directKokoro && handleSpeakTtsConfig.provider !== 'browser') return false;
+            if (directKokoro && handleSpeakTtsConfig.provider !== 'browser' && window.__alloStudentAiDisabled !== true && !studentListen) return false;
             if (!directIsCurrent() || handleSpeakTtsConfig.provider === 'off') return false;
             warnLog(`Direct browser-TTS fallback (${reason})`);
             const finishBrowser = (failed, event) => {
@@ -1884,7 +1924,20 @@ const handleSpeak = async (text, contentId, startIndex = 0, deps, forceRestart =
                 if (typeof clip === 'string' && /^data:audio\/[a-z0-9.+-]+(?:;[a-z0-9=.+-]+)*;base64,/i.test(clip)) audioUrl = clip;
             }
             const fromWordBank = !!audioUrl;
-            if (!audioUrl) audioUrl = await callTTS(effectiveText, selectedVoice, 1, {
+            let directVoice = selectedVoice, requestTTS = callTTS;
+            if (!audioUrl && studentListen && isSavedSpeech) {
+                const choice = await _pkStudentReadAloud({
+                    voice: selectedVoice, language: ttsLanguage, signal: directSignal, addToast,
+                }, callTTS);
+                if (!directIsCurrent()) return;
+                directVoice = choice.voice || selectedVoice;
+                requestTTS = choice.speak;
+                if (directVoice === 'browser') {
+                    if (speakDirectViaBrowser('student-device-voice')) return playback;
+                    throw new Error('Device voice unavailable');
+                }
+            }
+            if (!audioUrl) audioUrl = await requestTTS(effectiveText, directVoice, 1, {
                 language: ttsLanguage, maxRetries: 1, priority: 'interactive',
                 reason: 'direct-read-aloud', signal: directSignal,
                 allowProviderFallback: !directKokoro,

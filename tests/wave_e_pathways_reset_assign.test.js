@@ -256,8 +256,8 @@ function verifyVectorQrSvg(svgEl) {
 
 describe('Wave E — Strict CSP, Exact File Counts & Mirror Parity', () => {
   it('preserves strict CSP, zero unsafe sinks, exact script counts, and byte-identical mirrors across all 4 tools', () => {
-    checkStrictCspAndNoInline(read('packets-pathway.html'), { scripts: 27, styles: 2, totalFiles: 31, fileCountWord: 'thirty-one' });
-    checkStrictCspAndNoInline(read('packets-math-pathway.html'), { scripts: 12, styles: 3, totalFiles: 17, fileCountWord: 'seventeen' });
+    checkStrictCspAndNoInline(read('packets-pathway.html'), { scripts: 28, styles: 3, totalFiles: 33, fileCountWord: 'thirty-three' });
+    checkStrictCspAndNoInline(read('packets-math-pathway.html'), { scripts: 13, styles: 4, totalFiles: 19, fileCountWord: 'nineteen' });
     checkStrictCspAndNoInline(read('packets-literacy-cbm.html'), { scripts: 11, styles: 2, totalFiles: 15 });
     checkStrictCspAndNoInline(read('packets-stem-lab.html'), { scripts: 12, styles: 3, totalFiles: 17, fileCountWord: 'seventeen' });
 

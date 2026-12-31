@@ -49,8 +49,8 @@
       '.selh-bridgelab>[role="tabpanel"]{flex:none!important;overflow:visible!important;}' +
       '}' +
       '.selh-bridgelab{container:bridge-lab / inline-size;width:100%;min-width:0;}' +
-      '.selh-bridgelab .bl-hero-deck{position:relative;padding:11px 14px 9px;border-bottom:1px solid #334155;background:linear-gradient(118deg,#0b1222 5%,#192d44 70%,#243d52);display:flex;flex-direction:column;gap:7px;flex:none;}' +
-      '.selh-bridgelab .bl-navigation{display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex:none;padding:6px 12px;background:#0a1020;border-bottom:1px solid #334155;}' +
+      '.selh-bridgelab .bl-hero-deck{position:relative;padding:8px 12px 7px;border-bottom:1px solid #334155;background:linear-gradient(118deg,#0b1222 5%,#192d44 70%,#243d52);display:flex;flex-direction:column;gap:5px;flex:none;}' +
+      '.selh-bridgelab .bl-navigation{display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex:none;padding:5px 10px;background:#0a1020;border-bottom:1px solid #334155;}' +
       '.selh-bridgelab .bl-navigation [role=tablist]{display:flex;gap:4px;flex-wrap:wrap;flex:1 1 auto;}' +
       '.selh-bridgelab .bl-navigation button{padding:8px 12px;font-size:13px;min-height:44px;line-height:1.3;border-radius:8px;background:transparent;border:1px solid transparent;color:#d4deed;font-weight:600;cursor:pointer;}' +
       '.selh-bridgelab .bl-navigation button:hover{background:#20324a;}' +
@@ -8866,6 +8866,101 @@
               'Both checks meet this lab’s target for the current applied load. A safety factor of 2 is a learning target, not a bridge code approval.'
             )
           ),
+
+          // ── Track 8: Truss Mechanics & Euler Buckling Scaling Proof Bench ──
+          (function () {
+            var bs = (d._scaleBench && typeof d._scaleBench === 'object') ? d._scaleBench : {};
+            var bBase = (bs.base && typeof bs.base === 'object') ? bs.base : null;
+            var curSF = gov.governingSF;
+            var curForce = analysis.maxForce;
+            var govMode = bucklingMargin < safetyFactor ? 'Buckling' : 'Yield';
+            var sfRatio = (bBase && bBase.sf > 0 && isFinite(curSF)) ? (curSF / bBase.sf) : 1;
+            var fRatio = (bBase && bBase.maxForce > 0 && isFinite(curForce)) ? (curForce / bBase.maxForce) : 1;
+            var maxSFBar = Math.max(4, isFinite(curSF) ? Math.min(8, curSF) : 4, bBase && isFinite(bBase.sf) ? Math.min(8, bBase.sf) : 0);
+            var targetX = 64 + Math.round((2.0 / maxSFBar) * 296);
+            var curBarW = isFinite(curSF) ? Math.max(6, Math.min(296, Math.round((Math.min(maxSFBar, curSF) / maxSFBar) * 296))) : 296;
+            var baseBarW = (bBase && isFinite(bBase.sf)) ? Math.max(6, Math.min(296, Math.round((Math.min(maxSFBar, bBase.sf) / maxSFBar) * 296))) : null;
+            var sfColor = curSF >= 2 ? '#34d399' : (curSF >= 1 ? '#f59e0b' : '#f87171');
+            var freezeBridge = function () {
+              upd({ _scaleBench: Object.assign({}, bs, { base: { span: d.span, height: d.height, crossSectionMm2: d.crossSectionMm2, lateralBraceEvery: braceEvery, sf: isFinite(curSF) ? curSF : 99, maxForce: curForce, pcr: P_cr_top_kN, mode: govMode } }) });
+              announceStatus('Baseline bridge design frozen at safety factor ' + bridgeFactor(curSF) + '.');
+            };
+            var restoreBridge = function () {
+              if (!bBase) return;
+              upd({ span: bBase.span, height: bBase.height, crossSectionMm2: bBase.crossSectionMm2, lateralBraceEvery: bBase.lateralBraceEvery, _scaleBench: Object.assign({}, bs, { trial: null }) });
+              announceStatus('Baseline bridge geometry restored.');
+            };
+            var clearBridge = function () { upd({ _scaleBench: {} }); };
+            var runBridgeTrial = function (id, patch, msg) {
+              upd(Object.assign({}, patch, { _scaleBench: Object.assign({}, bs, { trial: id }) }));
+              announceStatus(msg);
+            };
+            var lawText = bs.trial === 'thicker' || bs.trial === 'brace1' || bs.trial === 'unbrace'
+              ? __alloT('stem.bridgelab.scale_law_buckling', 'Euler buckling scales as P_cr ∝ E·I / L_eff²: halving unbraced length (N = 2 → 1) multiplies buckling load by 4×, and doubling square area A multiplies I ∝ A² by 4×.')
+              : (bs.trial === 'deeper' || bs.trial === 'shorter')
+                ? __alloT('stem.bridgelab.scale_law_moment', 'Truss chord force scales as F ∝ M / H ∝ w·L² / H: deepening truss height H or shortening span L cuts member demand directly.')
+                : __alloT('stem.bridgelab.scale_law_default', 'Freeze this design, then run a single-variable test (Deeper Truss, Thicker Chords, or Brace Every Joint) to verify exact buckling and force scaling.');
+            var pillStyle = function (active) {
+              return {
+                minHeight: 44, padding: '6px 11px', borderRadius: 8, cursor: 'pointer', fontSize: 12, fontWeight: 700,
+                border: '1.5px solid ' + (active ? AMBER : '#475569'),
+                background: active ? 'rgba(245,158,11,0.24)' : '#0f172a',
+                color: active ? '#fde68a' : '#e2e8f0', maxWidth: '100%', overflowWrap: 'anywhere'
+              };
+            };
+            return h('section', {
+              'data-bridge-scale-bench': 'true',
+              'aria-label': __alloT('stem.bridgelab.scale_bench_aria', 'Truss mechanics and Euler buckling scaling proof bench'),
+              style: { marginBottom: 12, padding: '12px 14px', borderRadius: 12, border: '1px solid #334155', background: 'var(--allo-stem-panel, #111c2e)', color: 'var(--allo-stem-text, #f8fafc)', display: 'grid', gap: 10, minWidth: 0, maxWidth: '100%' }
+            },
+              h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8 } },
+                h('div', { style: { fontSize: 13.5, fontWeight: 800, color: '#fbbf24' } }, '\uD83C\uDF09 ' + __alloT('stem.bridgelab.scale_bench_title', 'Truss mechanics & Euler buckling scaling proof')),
+                h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6 } },
+                  h('button', { type: 'button', 'data-bridge-scale-freeze': 'true', onClick: freezeBridge, style: { minHeight: 44, padding: '6px 12px', borderRadius: 8, border: '1.5px solid #fbbf24', background: '#92400e', color: '#ffffff', fontSize: 12, fontWeight: 800, cursor: 'pointer' } }, '\uD83D\uDCCC ' + __alloT('stem.bridgelab.scale_freeze', 'Freeze design')),
+                  bBase && h('button', { type: 'button', 'data-bridge-scale-restore': 'true', onClick: restoreBridge, style: pillStyle(false) }, '\u21BA ' + __alloT('stem.bridgelab.scale_restore', 'Restore baseline')),
+                  bBase && h('button', { type: 'button', 'data-bridge-scale-clear': 'true', onClick: clearBridge, style: pillStyle(false) }, __alloT('stem.bridgelab.scale_clear', 'Clear'))
+                )
+              ),
+              h('div', { role: 'group', 'aria-label': __alloT('stem.bridgelab.scale_trials_group', 'Single-variable structural scaling tests'), style: { display: 'flex', flexWrap: 'wrap', gap: 6 } },
+                h('button', { type: 'button', 'data-bridge-scale-trial': 'deeper', 'aria-pressed': bs.trial === 'deeper' ? 'true' : 'false', onClick: function () { var nh = Math.min(14, Math.max(d.height + 2, Math.round(d.height * 1.5))); runBridgeTrial('deeper', { height: nh }, 'Truss depth increased to ' + nh + ' m.'); }, style: pillStyle(bs.trial === 'deeper') }, __alloT('stem.bridgelab.scale_deeper', 'Deeper Truss (H × 1.5)')),
+                h('button', { type: 'button', 'data-bridge-scale-trial': 'shorter', 'aria-pressed': bs.trial === 'shorter' ? 'true' : 'false', onClick: function () { var ns = Math.max(12, Math.round(d.span * 0.75)); runBridgeTrial('shorter', { span: ns }, 'Bridge span shortened to ' + ns + ' m.'); }, style: pillStyle(bs.trial === 'shorter') }, __alloT('stem.bridgelab.scale_shorter', 'Shorter Span (L × 0.75)')),
+                h('button', { type: 'button', 'data-bridge-scale-trial': 'thicker', 'aria-pressed': bs.trial === 'thicker' ? 'true' : 'false', onClick: function () { var na = Math.min(30000, Math.round(d.crossSectionMm2 * 2)); runBridgeTrial('thicker', { crossSectionMm2: na }, 'Member cross-section doubled to ' + na + ' mm².'); }, style: pillStyle(bs.trial === 'thicker') }, __alloT('stem.bridgelab.scale_thicker', 'Thicker Chords (A × 2)')),
+                h('button', { type: 'button', 'data-bridge-scale-trial': 'brace1', 'aria-pressed': braceEvery === 1 ? 'true' : 'false', onClick: function () { runBridgeTrial('brace1', { lateralBraceEvery: 1 }, 'Lateral bracing tightened to every joint (N = 1).'); }, style: pillStyle(braceEvery === 1 && bs.trial === 'brace1') }, __alloT('stem.bridgelab.scale_brace1', 'Brace Every Joint (N=1)')),
+                d.nBays >= 2 && h('button', { type: 'button', 'data-bridge-scale-trial': 'unbrace', 'aria-pressed': braceEvery === 2 ? 'true' : 'false', onClick: function () { runBridgeTrial('unbrace', { lateralBraceEvery: 2 }, 'Lateral bracing spaced to every 2 panels (N = 2).'); }, style: pillStyle(braceEvery === 2) }, __alloT('stem.bridgelab.scale_unbrace', 'Unbrace Top Chord (N=2)'))
+              ),
+              h('svg', {
+                'data-bridge-scale-svg': 'true',
+                viewBox: '0 0 460 66',
+                role: 'img',
+                'aria-label': __alloT('stem.bridgelab.scale_svg_aria', 'Safety factor comparison: current safety factor {sf} versus 2.0 classroom target').replace('{sf}', bridgeFactor(curSF)),
+                style: { width: '100%', maxWidth: 580, height: 'auto', display: 'block', background: '#071122', borderRadius: 10, border: '1px solid #334155', forcedColorAdjust: 'none' }
+              },
+                h('text', { x: 10, y: 23, fontSize: 11, fontWeight: 700, fill: '#fde68a' }, 'SF'),
+                h('rect', { x: 64, y: 12, width: 296, height: 15, rx: 4, fill: 'rgba(148,163,184,0.16)', stroke: '#475569', strokeWidth: 1 }),
+                h('rect', { x: 64, y: 14, width: curBarW, height: 11, rx: 3, fill: sfColor }),
+                baseBarW != null && h('rect', { x: 64, y: 11, width: baseBarW, height: 17, rx: 4, fill: 'none', stroke: '#fbbf24', strokeWidth: 1.8, strokeDasharray: '4 2' }),
+                h('line', { x1: targetX, y1: 8, x2: targetX, y2: 31, stroke: '#f59e0b', strokeWidth: 1.5, strokeDasharray: '3 2' }),
+                h('text', { x: 368, y: 23, fontSize: 11, fontWeight: 800, fill: '#f8fafc' }, bridgeFactor(curSF) + '×'),
+                h('text', { x: 10, y: 52, fontSize: 10, fontWeight: 600, fill: '#cbd5e1' }, __alloT('stem.bridgelab.scale_svg_legend', 'Solid: live SF · Dashed gold: baseline · Amber tick: 2.0 target'))
+              ),
+              h('div', { 'data-bridge-scale-delta': 'true', style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,185px),1fr))', gap: 8, fontSize: 12 } },
+                h('div', { style: { padding: '8px 10px', borderRadius: 10, background: '#071122', border: '1px solid #334155' } },
+                  h('div', { style: { fontSize: 10.5, fontWeight: 800, textTransform: 'uppercase', color: '#94a3b8' } }, __alloT('stem.bridgelab.scale_card_sf', 'Governing safety factor')),
+                  h('div', { style: { fontWeight: 800, fontFamily: 'monospace', color: sfColor, marginTop: 2 } }, bBase ? (bridgeFactor(bBase.sf) + ' \u2192 ' + bridgeFactor(curSF)) : (bridgeFactor(curSF) + ' (' + govMode + ')')),
+                  bBase && h('div', { style: { fontSize: 11, fontFamily: 'monospace', color: '#cbd5e1', marginTop: 2 } }, sfRatio.toFixed(2) + '\u00D7 \u00B7 ' + govMode)
+                ),
+                h('div', { style: { padding: '8px 10px', borderRadius: 10, background: '#071122', border: '1px solid #334155' } },
+                  h('div', { style: { fontSize: 10.5, fontWeight: 800, textTransform: 'uppercase', color: '#94a3b8' } }, __alloT('stem.bridgelab.scale_card_force', 'Peak member force')),
+                  h('div', { style: { fontWeight: 800, fontFamily: 'monospace', color: '#f8fafc', marginTop: 2 } }, bBase ? (bBase.maxForce.toFixed(0) + ' \u2192 ' + curForce.toFixed(0) + ' kN') : (curForce.toFixed(0) + ' kN')),
+                  h('div', { style: { fontSize: 11, fontFamily: 'monospace', color: '#cbd5e1', marginTop: 2 } }, bBase ? (fRatio.toFixed(2) + '\u00D7 \u00B7 P_cr ' + P_cr_top_kN.toFixed(0) + ' kN') : ('P_cr ' + P_cr_top_kN.toFixed(0) + ' kN \u00B7 ' + governingCompression.id))
+                ),
+                h('div', { style: { padding: '8px 10px', borderRadius: 10, background: '#071122', border: '1px solid #334155' } },
+                  h('div', { style: { fontSize: 10.5, fontWeight: 800, textTransform: 'uppercase', color: '#94a3b8' } }, __alloT('stem.bridgelab.scale_card_law', 'Structural law')),
+                  h('div', { style: { color: '#e2e8f0', lineHeight: 1.45, marginTop: 2 } }, lawText)
+                )
+              )
+            );
+          })(),
 
           h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 8, marginBottom: 12 } },
             statBox('Max chord force', analysis.maxChord.toFixed(0) + ' kN', '#f87171',

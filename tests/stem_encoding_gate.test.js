@@ -131,7 +131,7 @@ function skipFile(dir, name) {
 // Comment-only and unrecoverable: corrupted more than once, losing bytes, so no round
 // trip recovers them and reconstructing would be inventing content. Pinned so the debt
 // cannot grow silently.
-const KNOWN_UNRECOVERABLE = { 'stem_tool_dissection.js': 15 };
+const KNOWN_UNRECOVERABLE = { 'stem_tool_dissection.js': 1 };
 
 // DEFERRED, not exempt: a file someone is actively rewriting should not have a mechanical
 // encoding fix entangled with their work, so it waits here until that lane lands.

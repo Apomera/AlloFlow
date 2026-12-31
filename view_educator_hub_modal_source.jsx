@@ -316,7 +316,7 @@ function _educatorExitTicket(tr, topic, evidence) {
 const _educatorTabProgress = new Map();
 function _readEducatorProgress(key, routines) {
   let raw = _educatorTabProgress.get(key);
-  try { if (!raw) raw = JSON.parse(sessionStorage.getItem(key)); } catch (_) {}
+  try { if (!raw) raw = JSON.parse(sessionStorage.getItem(key), (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v); } catch (_) {}
   const done = {};
   for (const routine of routines) {
     const saved = raw?.done?.[routine.id];
@@ -551,6 +551,9 @@ body:has([data-educator-hub-modal="true"]) [data-allobot-control-surface="true"]
 .eh-dialog .eh-recent,.eh-dialog .eh-results{margin-top:.75rem;gap:.5rem}
 .eh-dialog .eh-results strong{font-size:.975rem;color:var(--eh-text)}
 .eh-dialog .eh-recent .eh-action{font-size:.825rem}
+.eh-dialog .eh-specialist{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));gap:.5rem;margin-bottom:.75rem}
+.eh-dialog .eh-specialist .eh-action{background:var(--eh-accent);color:var(--eh-brand);border-color:var(--eh-brand);padding-inline:.45rem;min-width:0}
+.eh-dialog .eh-specialist .eh-action:hover{background:var(--eh-soft)}
 .eh-dialog .eh-grid,.eh-dialog .eh-routines,.eh-dialog .eh-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem}
 .eh-dialog [data-hub-section-heading]{grid-column:1/-1;margin-top:.65rem}
 .eh-dialog [data-hub-section-heading] h3,.eh-dialog .eh-title{
@@ -1352,6 +1355,12 @@ function EducatorHubModal(props) { if (props && typeof props.t === 'function') _
     .sort((a, b) => hubUsageCounts[b] - hubUsageCounts[a]);
   const roleIds = hubRoleRecommendations[hubRoleKey];
   const quickCards = availableCards([...hubFavoriteIds, ...hubRecentIds]);
+  // A saved recommendation preference is not the role chosen at launch.
+  const specialistCards = staffTools && userRole === 'specialist'
+    ? availableCards(['behavior-lens', 'report-writer']).filter(card =>
+        typeof (card.id === 'behavior-lens' ? props.setShowBehaviorLens : props.setShowReportWriter) === 'function')
+    : [];
+  const browseQuickCards = quickCards.filter(card => !specialistCards.some(shortcut => shortcut.id === card.id));
   const recentCards = availableCards(hubRecentIds);
   const favoriteCards = availableCards(hubFavoriteIds);
   const recommendedCards = availableCards([...roleIds.slice(0, 2), ...hubUsageRankedIds, ...roleIds])
@@ -1503,8 +1512,30 @@ function EducatorHubModal(props) { if (props && typeof props.t === 'function') _
   }, [routineProgress.active, hubView]);
   const copyRoutine = async () => {
     const request = ++copyRequest.current;
-    let status = 'copied';
-    try { await navigator.clipboard.writeText(routineText); } catch (_) { status = 'manual'; }
+    let copied = false;
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        await navigator.clipboard.writeText(routineText);
+        copied = true;
+      }
+    } catch (_) {}
+    if (!copied && typeof window !== 'undefined' && typeof window.alloCopyText === 'function') {
+      try { copied = !!(await window.alloCopyText(routineText)); } catch (_) {}
+    }
+    if (!copied && typeof document !== 'undefined' && typeof document.execCommand === 'function' && document.body) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = routineText;
+        ta.setAttribute('readonly', '');
+        ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0;';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        copied = !!document.execCommand('copy');
+        ta.remove();
+      } catch (_) {}
+    }
+    const status = copied ? 'copied' : 'manual';
     if (educatorHubMountedRef.current && request === copyRequest.current) setCopyState(status);
   };
   React.useEffect(() => {
@@ -1542,7 +1573,8 @@ function EducatorHubModal(props) { if (props && typeof props.t === 'function') _
       return Array.from(new Set(cards.map(c => c.label))).join(', ');
     }
     const ids = Array.from(hubGridRef.current?.querySelectorAll('[data-hub-id]:not([hidden])') || [], el => el.dataset.hubId);
-    return [relatedLabel, ...availableCards(ids).map(c => {
+    const browseIds = hubFiltered ? ids : [...specialistCards.map(card => card.id), ...ids];
+    return [relatedLabel, ...availableCards(browseIds).map(c => {
       if (c.id === 'symbol-studio' && studioTab) return c.label + ' · ' + studioTabLabel(studioTab);
       if (c.id === 'teaching-workspace' && task === 'exit') return c.label + ' · ' + ticketLabel;
       return c.label;
@@ -1718,6 +1750,17 @@ function EducatorHubModal(props) { if (props && typeof props.t === 'function') _
               </div>
             )}
             <div className="eh-scroll" data-voice-scroll-body="true" ref={hubBodyRef}>
+              {!activePage && specialistCards.length > 0 && ((hubView === 'browse' && !hubFiltered) || (hubView === 'routines' && activeRoutine)) && (
+                <div className="eh-specialist" role="group" aria-label={tr('launch_pad.professional_tools', 'Professional tools')}>
+                  {specialistCards.map(card => (
+                    <button key={card.id} type="button" className="eh-action" data-educator-specialist-shortcut={card.id}
+                      onClick={() => activateHubCard(card.id)}>
+                      <EducatorIcon name={card.id === 'behavior-lens' ? 'Eye' : 'Edit'} size={18} fallback={card.id === 'behavior-lens' ? '◉' : '✎'} />
+                      <span dir="auto">{card.label}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
               {activePage && <EducatorTaskPanel key={activePage} actionsRef={taskRef} page={activePage} tr={tr}
                 title={hubCardMap.get(activePage)?.label || quickToolMap.get(activePage)?.title || (activePage === 'student-room-presets' ? studentRoomEntry.title : activePage)}
                 onBack={() => setTaskPage('')} onClose={finishCloseHub}
@@ -2175,7 +2218,7 @@ function EducatorHubModal(props) { if (props && typeof props.t === 'function') _
                           event.preventDefault();
                           launchSingleVisibleHubMatch();
                         } else if (event.key === 'ArrowDown') {
-                          const firstMatch = dialogRef.current?.querySelector('#educator-browse [data-educator-match]:not([disabled]), #educator-browse [data-quick-tool-match]:not([disabled]), #educator-tool-results button:not([disabled])');
+                          const firstMatch = dialogRef.current?.querySelector('#educator-browse [data-educator-match]:not([disabled]), #educator-browse [data-quick-tool-match]:not([disabled]), #educator-tool-results [data-hub-id]:not([hidden]) [data-hub-launch]:not([disabled])');
                           if (firstMatch) {
                             event.preventDefault();
                             firstMatch.focus();
@@ -2262,10 +2305,10 @@ function EducatorHubModal(props) { if (props && typeof props.t === 'function') _
                     {tr('educator_hub.expand_all', 'Expand all categories')}
                   </button>
                 )}
-                {!hubFiltered && quickCards.length > 0 && (
+                {!hubFiltered && browseQuickCards.length > 0 && (
                   <div className="eh-row eh-recent">
                     <span>{tr('hub.quick_access', 'Quick access')}</span>
-                    {quickCards.slice(0, 3).map(card => (
+                    {browseQuickCards.slice(0, 3).map(card => (
                       <button type="button" className="eh-action" key={card.id} disabled={card.id === 'pdf-accessibility' && !!pdfBatchIntakeProgress} onClick={() => activateHubCard(card.id)}>{card.label}</button>
                     ))}
                   </div>

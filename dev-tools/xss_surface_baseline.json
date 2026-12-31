@@ -11,7 +11,7 @@
       {
         "sink": "jsx:dangerouslySetInnerHTML",
         "kind": "unsanitized-expr",
-        "signature": "semanticMath || fallbackHtml",
+        "signature": "semanticMath || fallbackHtml ? { __html: semanticMath || fallbackHtml } : undefined",
         "count": 1
       }
     ],
@@ -98,6 +98,12 @@
         "sink": "dom:innerHTML",
         "kind": "unsanitized-expr",
         "signature": "_emitAccessibleTableHtml(t.grid,{})",
+        "count": 1
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "unsanitized-expr",
+        "signature": "_out",
         "count": 1
       },
       {
@@ -244,6 +250,12 @@
         "sink": "dom:innerHTML",
         "kind": "unsanitized-expr",
         "signature": "_emitAccessibleTableHtml(t.grid, {})",
+        "count": 1
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "unsanitized-expr",
+        "signature": "_out",
         "count": 1
       },
       {
@@ -407,6 +419,12 @@
       {
         "sink": "dom:innerHTML",
         "kind": "unsanitized-expr",
+        "signature": "_out",
+        "count": 1
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "unsanitized-expr",
         "signature": "_retryHtmlFragment",
         "count": 1
       },
@@ -527,12 +545,6 @@
     ],
     "export_handlers_module.js": [
       {
-        "sink": "dom:document.write",
-        "kind": "unsanitized-expr",
-        "signature": "htmlContent",
-        "count": 2
-      },
-      {
         "sink": "dom:innerHTML",
         "kind": "dynamic-concat",
         "signature": "'<style>[data-allo-read-aloud-modal] button,[data-allo-read-aloud-modal] input,[data-allo-read-aloud-modal] label,[data-",
@@ -568,7 +580,7 @@
         "sink": "dom:document.write",
         "kind": "unsanitized-expr",
         "signature": "html",
-        "count": 1
+        "count": 2
       }
     ],
     "host_handlers_source.jsx": [
@@ -576,7 +588,7 @@
         "sink": "dom:document.write",
         "kind": "unsanitized-expr",
         "signature": "html",
-        "count": 1
+        "count": 2
       }
     ],
     "item_correction_module.js": [
@@ -783,7 +795,19 @@
       {
         "sink": "dom:innerHTML",
         "kind": "unsanitized-expr",
+        "signature": "html",
+        "count": 2
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "unsanitized-expr",
         "signature": "text",
+        "count": 1
+      },
+      {
+        "sink": "js:dangerouslySetInnerHTML",
+        "kind": "unsanitized-expr",
+        "signature": "clBenchChart(run, words, narrow)",
         "count": 1
       }
     ],
@@ -814,6 +838,18 @@
       },
       {
         "sink": "dom:innerHTML",
+        "kind": "dynamic-concat",
+        "signature": "grid + `<text x='${PROFILE.left}' y='141'>0 m</text><text x='${(PROFILE.left + PROFILE.right) / 2}' y='141' text-anchor=",
+        "count": 1
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "dynamic-concat",
+        "signature": "top + MISSIONS.map(m => { const help = MISSION_HELP[m.id] || {}, parts = missionParts(m), met = parts.filter(p => p.ok).",
+        "count": 1
+      },
+      {
+        "sink": "dom:innerHTML",
         "kind": "interpolated-template",
         "signature": "` <div class='ride-result-grid'> <div class='ride-accuracy' style='--pct:${accuracy}'><span>${accuracy}%<small>accuracy<",
         "count": 1
@@ -833,7 +869,37 @@
       {
         "sink": "dom:innerHTML",
         "kind": "interpolated-template",
+        "signature": "`<p class='clab-q-verdict' data-matched='${matched}'>${guess == null ? 'Here is what happened.' : matched ? '✓ Your idea",
+        "count": 1
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "interpolated-template",
+        "signature": "`<p class='clab-q-verdict' data-matched='${matched}'>${matched ? '✓ Your idea matched the test.' : `The test said someth",
+        "count": 1
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "interpolated-template",
+        "signature": "`<p class='clab-review-ask' tabindex='-1'><b>${right} of ${list.length} right.</b> ${again.length ? 'Look at these again",
+        "count": 1
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "interpolated-template",
+        "signature": "`<p class='clab-review-ask' tabindex='-1'>${ask}</p><div class='clab-q-next' role='group' aria-label='Choices'>${choices",
+        "count": 1
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "interpolated-template",
         "signature": "`<span class='hudk'>${cfg.label}</span><div class='xbar'></div><div class='xlabels'><span>${fmt(cfg.min, cfg.min % 1 ? 1",
+        "count": 1
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "interpolated-template",
+        "signature": "`<svg class='clab-real-chart' viewBox='0 0 300 192' role='img' aria-label='Top speed against biggest drop for six real c",
         "count": 1
       },
       {
@@ -851,13 +917,43 @@
       {
         "sink": "dom:innerHTML",
         "kind": "unsanitized-expr",
+        "signature": "art",
+        "count": 1
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "unsanitized-expr",
+        "signature": "BENCH.map(questionCard).join('')",
+        "count": 1
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "unsanitized-expr",
+        "signature": "BUILD_STOPS.map(([name], i) => `<button type='button' data-build-stop='${i}'>${name}</button>`).join('')",
+        "count": 1
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "unsanitized-expr",
         "signature": "CLAB_HTML",
         "count": 1
       },
       {
         "sink": "dom:innerHTML",
         "kind": "unsanitized-expr",
+        "signature": "COASTER_IDEAS.map(([year, name, story, , place], i) => `<li><b>${year}</b><div><strong>${name}</strong><p>${story}</p><b",
+        "count": 1
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "unsanitized-expr",
         "signature": "dots.join('')",
+        "count": 1
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "unsanitized-expr",
+        "signature": "graphMarkup()",
         "count": 1
       },
       {
@@ -875,13 +971,43 @@
       {
         "sink": "dom:innerHTML",
         "kind": "unsanitized-expr",
+        "signature": "kind === 'stuck' ? '<dt>No numbers here</dt><dd>The train never arrives.</dd>' : lensMath(f, G0).map(([name, sum]) => `<",
+        "count": 1
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "unsanitized-expr",
+        "signature": "LAB_QUESTIONS.map(questionCard).join('')",
+        "count": 1
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "unsanitized-expr",
+        "signature": "LAB_WORDS.map(([word, meaning, spot, place], i) => `<div class='clab-word'><dt>${word}</dt><dd>${meaning}${spot ? ` <but",
+        "count": 1
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "unsanitized-expr",
         "signature": "lapMilestones() .map(([label, s]) => [label, Math.max(0, Math.min(100, s / track.L * 100))]) .sort((p, q) => p[1] - q[1]",
         "count": 1
       },
       {
         "sink": "dom:innerHTML",
         "kind": "unsanitized-expr",
-        "signature": "MISSIONS.map(m => ` <div class='mission ${missionsDone[m.id] ? 'done' : ''}'> <span class='mi'>${m.icon}</span> <span><s",
+        "signature": "lensPicture(f, 'back')",
+        "count": 1
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "unsanitized-expr",
+        "signature": "lensPicture(f, 'side')",
+        "count": 1
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "unsanitized-expr",
+        "signature": "loopTable()",
         "count": 1
       },
       {
@@ -935,13 +1061,43 @@
       {
         "sink": "dom:innerHTML",
         "kind": "unsanitized-expr",
+        "signature": "rings.join('')",
+        "count": 1
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "unsanitized-expr",
+        "signature": "runDiffHtml()",
+        "count": 1
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "unsanitized-expr",
         "signature": "safetyFindings.map((f, i) => ` <div class='clab-safety-item ${f.severity}'> <span class='clab-safety-num'>${i + 1}</span",
+        "count": 1
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "unsanitized-expr",
+        "signature": "seatTable()",
+        "count": 1
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "unsanitized-expr",
+        "signature": "spill ? [[6, 6], [13, 18], [17, 34]].map(([dx, dy]) => `<circle class='drop' r='3' cx='${(lx + dir * dx).toFixed(1)}' cy",
         "count": 1
       },
       {
         "sink": "dom:insertAdjacentHTML",
         "kind": "interpolated-template",
         "signature": "`<svg viewBox='0 0 120 52' aria-hidden='true' focusable='false'><text class='clab-piece-view' x='8' y='7'>${art.view}</t",
+        "count": 1
+      },
+      {
+        "sink": "dom:outerHTML",
+        "kind": "unsanitized-expr",
+        "signature": "mathBox(q.math()).replace('<details', sums.open ? '<details open' : '<details')",
         "count": 1
       },
       {
@@ -1123,6 +1279,12 @@
       {
         "sink": "dom:innerHTML",
         "kind": "dynamic-concat",
+        "signature": "__alloT('stem.solarsystem.the_line_is', 'The line is') + ' ' + '<b>' + words + '</b>' + __alloFillExact(__alloT('stem.so",
+        "count": 1
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "dynamic-concat",
         "signature": "'\\u2611 <span style='color:#34d399;text-decoration:line-through'>' + poi.name + '</span> \\u2714'",
         "count": 1
       },
@@ -1147,6 +1309,36 @@
       {
         "sink": "dom:innerHTML",
         "kind": "dynamic-concat",
+        "signature": "'<canvas width='284' height='40' aria-hidden='true'></canvas><span>' + __alloFillExact(__alloT('stem.solarsystem.radar_e",
+        "count": 1
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "dynamic-concat",
+        "signature": "'<div data-lab-grid>' + scanTop + '<div>' + scanTest + '</div><div>' + scanHTML + '</div></div><details data-scan-more><",
+        "count": 1
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "dynamic-concat",
+        "signature": "'<div data-lab-head><h4 tabindex='-1'>' + lab.label + '</h4><button type='button' data-lab-close aria-label='' + droneEs",
+        "count": 1
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "dynamic-concat",
+        "signature": "'<div data-lab-verdict><strong style='color:' + (right ? '#6ee7b7' : '#fcd34d') + ''>' + line + '</strong>' + explanatio",
+        "count": 1
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "dynamic-concat",
+        "signature": "'<div id='scan-sweep' style='position:absolute;top:0;left:0;width:3px;height:100%;background:linear-gradient(to right,tr",
+        "count": 1
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "dynamic-concat",
         "signature": "'<div style='display:flex;align-items:center;gap:8px;margin-bottom:4px'><span style='font-size:18px'>' + sd.icon + '</sp",
         "count": 2
       },
@@ -1159,7 +1351,31 @@
       {
         "sink": "dom:innerHTML",
         "kind": "dynamic-concat",
+        "signature": "'<div style='display:flex;gap:8px;align-items:flex-start;justify-content:space-between'><div><div style='font-size:12px;",
+        "count": 1
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "dynamic-concat",
         "signature": "'<div style='display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:5px'>' + '<span style=",
+        "count": 1
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "dynamic-concat",
+        "signature": "'<div style='font-size:10px;font-family:system-ui;color:#cbd5e1;margin-bottom:3px'>' + (isOcean ? __alloT('stem.solarsys",
+        "count": 1
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "dynamic-concat",
+        "signature": "'<div style='font-size:12px;font-weight:700;color:#7dd3fc;margin-bottom:5px'>' + __alloT('stem.solarsystem.sonar_the_flo",
+        "count": 1
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "dynamic-concat",
+        "signature": "'<div style='font-size:13px;font-weight:bold;color:#7dd3fc;margin-bottom:5px'>' + __alloT('stem.solarsystem.what_the_air",
         "count": 1
       },
       {
@@ -1183,25 +1399,121 @@
       {
         "sink": "dom:innerHTML",
         "kind": "dynamic-concat",
-        "signature": "'<div style='font-weight:bold;font-size:13px;color:#fbbf24;margin-bottom:4px'>\\uD83D\\uDD0D DISCOVERY: ' + poi.name + '</",
-        "count": 1
-      },
-      {
-        "sink": "dom:innerHTML",
-        "kind": "dynamic-concat",
         "signature": "'<div style='text-align:center;margin-bottom:12px'>' + '<div style='font-size:32px;margin-bottom:4px'>' + missionIcon + ",
         "count": 2
       },
       {
         "sink": "dom:innerHTML",
-        "kind": "unsanitized-expr",
-        "signature": "barsHTML",
+        "kind": "dynamic-concat",
+        "signature": "'<div><div data-lab-row role='group' aria-label='' + droneEscapeHtml(__alloT('stem.solarsystem.experiment', 'Experiment'",
+        "count": 2
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "dynamic-concat",
+        "signature": "'<div><p data-lab-ask>' + __alloFillExact(__alloT('stem.solarsystem.your_rover_on_name_rolls_at_4_cm_a_second_you_see_a'",
+        "count": 1
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "dynamic-concat",
+        "signature": "'<div><p data-lab-ask></p><div data-lab-row role='group' aria-label='' + droneEscapeHtml(__alloT('stem.solarsystem.your_",
+        "count": 2
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "dynamic-concat",
+        "signature": "'<div><p>' + __alloFillExact(__alloT('stem.solarsystem.a_probe_drops_through_the_clouds_of_name_away_from', 'A probe dro",
+        "count": 1
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "dynamic-concat",
+        "signature": "'<div><p>' + (plan.climb ? __alloFillExact(__alloT('stem.solarsystem.three_routes_of_metres_m_leave_your_rover_which_one",
+        "count": 1
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "dynamic-concat",
+        "signature": "'<div><p>' + question.ask + '</p><div data-lab-row role='group' aria-label='' + droneEscapeHtml(__alloT('stem.solarsyste",
+        "count": 1
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "dynamic-concat",
+        "signature": "'<ol style='margin:4px 0;padding-left:20px;list-style:decimal'>' + radarWorld.story.map(function(part) { return '<li>' +",
+        "count": 1
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "dynamic-concat",
+        "signature": "'<p>' + __alloT('stem.solarsystem.blue_covers_all_ground_below', 'Blue covers all ground below') + ' ' + '<b>' + fieldLa",
+        "count": 1
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "dynamic-concat",
+        "signature": "'<p>' + __alloT('stem.solarsystem.radar_goes_down_and_bounces_back_wherever_the', 'Radar goes down and bounces back wher",
+        "count": 1
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "dynamic-concat",
+        "signature": "'<p><strong style='color:#99f6e4'>' + __alloFillExact(__alloT('stem.solarsystem.step_of_count', '{step} of {count}.'), {",
+        "count": 1
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "dynamic-concat",
+        "signature": "'<strong style='color:' + rockColors[id] + ''>' + id.toUpperCase() + ': ' + sample.name + '.</strong> ' + sample.note",
+        "count": 1
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "dynamic-concat",
+        "signature": "'<svg viewBox='0 0 240 134' role='img' aria-label='' + droneEscapeHtml(__alloFillExact(__alloT('stem.solarsystem.cloud_l",
+        "count": 1
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "dynamic-concat",
+        "signature": "'<svg viewBox='0 0 240 134' role='img' aria-label='' + droneEscapeHtml(__alloFillExact(__alloT('stem.solarsystem.words_t",
+        "count": 1
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "dynamic-concat",
+        "signature": "'<svg viewBox='0 0 26 26' aria-hidden='true'>' + lab.icon + '</svg><span>' + lab.label + '</span>'",
         "count": 1
       },
       {
         "sink": "dom:innerHTML",
         "kind": "unsanitized-expr",
-        "signature": "barsHTML2",
+        "signature": "airPanel.bars",
+        "count": 1
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "unsanitized-expr",
+        "signature": "art",
+        "count": 1
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "unsanitized-expr",
+        "signature": "fieldLab.graph.html",
+        "count": 5
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "unsanitized-expr",
+        "signature": "graph.html",
+        "count": 1
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "unsanitized-expr",
+        "signature": "graph.html.replace('</svg>', '<defs><linearGradient id='rock-rainbow'><stop offset='0' stop-color='#6d4bff'/><stop offse",
         "count": 1
       },
       {
@@ -1219,13 +1531,37 @@
       {
         "sink": "dom:innerHTML",
         "kind": "unsanitized-expr",
+        "signature": "main.map(function(line) { return '<div><span style='color:' + (line.twin ? '#93c5fd' : '#fcd34d') + ';font-weight:700'>'",
+        "count": 1
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "unsanitized-expr",
         "signature": "plotterWaypoints.map(function (wp, i) { var label = i === 0 ? '\\uD83D\\uDFE2 START' : i === plotterWaypoints.length - 1 ?",
         "count": 1
       },
       {
         "sink": "dom:innerHTML",
         "kind": "unsanitized-expr",
-        "signature": "scanHTML",
+        "signature": "test.choices.map(function(c) { return '<button type='button' data-dive-guess='' + c[0] + '' aria-pressed='false'>' + c[1",
+        "count": 1
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "unsanitized-expr",
+        "signature": "test.choices.map(function(c) { return '<button type='button' data-gravity-guess='' + c[0] + '' aria-pressed='false'>' + ",
+        "count": 1
+      },
+      {
+        "sink": "dom:insertAdjacentHTML",
+        "kind": "dynamic-concat",
+        "signature": "'<span style='flex:1 0 100%;display:flex;align-items:center;justify-content:center;gap:4px;font-size:11px;min-width:0'>'",
+        "count": 1
+      },
+      {
+        "sink": "dom:insertAdjacentHTML",
+        "kind": "dynamic-concat",
+        "signature": "'<svg viewBox='0 0 320 180' role='img' style='position:absolute;inset:0;border-radius:0'>' + [0, 0.5, 1].map(function(v)",
         "count": 1
       }
     ],
@@ -1304,7 +1640,7 @@
         "sink": "dom:document.write",
         "kind": "unsanitized-expr",
         "signature": "html",
-        "count": 4
+        "count": 2
       }
     ],
     "translation_feedback_module.js": [
@@ -1361,17 +1697,29 @@
     ],
     "view_directions_result_module.js": [
       {
+        "sink": "dom:innerHTML",
+        "kind": "unsanitized-expr",
+        "signature": "clean.slice(0, end)",
+        "count": 1
+      },
+      {
         "sink": "js:dangerouslySetInnerHTML",
         "kind": "unsanitized-expr",
-        "signature": "(() => { const clean = typeof window !== 'undefined' && typeof window.sanitizeHtml === 'function' ? window.sanitizeHtml(",
+        "signature": "bionicOn && visibleBody && typeof window.__alloBionicHtml === 'function' ? window.__alloBionicHtml(visibleBody) : visibl",
         "count": 1
       }
     ],
     "view_directions_result_source.jsx": [
       {
+        "sink": "dom:innerHTML",
+        "kind": "unsanitized-expr",
+        "signature": "clean.slice(0, end)",
+        "count": 1
+      },
+      {
         "sink": "jsx:dangerouslySetInnerHTML",
         "kind": "unsanitized-expr",
-        "signature": "(() => { const clean = (typeof window !== 'undefined' && typeof window.sanitizeHtml === 'function') ? window.sanitizeHtm",
+        "signature": "bionicOn && visibleBody && typeof window.__alloBionicHtml === 'function' ? window.__alloBionicHtml(visibleBody) : visibl",
         "count": 1
       }
     ],
@@ -1511,23 +1859,11 @@
       {
         "sink": "js:dangerouslySetInnerHTML",
         "kind": "unsanitized-expr",
-        "signature": "_suppSvg",
-        "count": 1
-      },
-      {
-        "sink": "js:dangerouslySetInnerHTML",
-        "kind": "unsanitized-expr",
         "signature": "graphHtml",
         "count": 1
       }
     ],
     "view_math_source.jsx": [
-      {
-        "sink": "jsx:dangerouslySetInnerHTML",
-        "kind": "unsanitized-expr",
-        "signature": "_suppSvg",
-        "count": 1
-      },
       {
         "sink": "jsx:dangerouslySetInnerHTML",
         "kind": "unsanitized-expr",

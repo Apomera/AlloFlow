@@ -197,11 +197,21 @@ describe('ConceptGraph3D — graceful degradation (no WebGL in jsdom)', () => {
     expect(CG3D.isWebGLAvailable()).toBe(false);
   });
 
+  it('keeps available translations when the rest of the outline uses fallbacks', () => {
+    const div = document.createElement('div');
+    const handle = CG3D.render(div, axisGraph(), { t: key => key === 'cg3d.outline_title' ? 'Orden de lectura' : key });
+    expect(div.textContent).toContain('Orden de lectura');
+    expect(div.textContent).not.toContain('cg3d.');
+    handle.destroy();
+  });
+
   it('render() falls back to a VISIBLE reading-order outline + notice, never crashes', () => {
     const div = document.createElement('div'); document.body.appendChild(div);
     const handle = CG3D.render(div, axisGraph(), { width: 1000, height: 800, planeGap: 300, t: (k) => k });
     expect(handle.fellBack).toBe(true);
-    expect(div.querySelector('[role="status"]')).toBeTruthy();          // the fallback notice
+    expect(div.querySelector('[role="status"]').textContent).toContain('This browser cannot show the 3D view');
+    expect(div.querySelector('ol').getAttribute('aria-label')).toBe('Concept map reading order');
+    expect(div.textContent).not.toContain('cg3d.');
     const items = Array.prototype.slice.call(div.querySelectorAll('ol li')).map((li) => li.textContent);
     expect(items.length).toBe(2);
     expect(items.join(' | ')).toMatch(/A — Bio/);
@@ -215,6 +225,7 @@ describe('ConceptGraph3D.View (React SSR placeholder)', () => {
     const html = ReactDOMServer.renderToStaticMarkup(
       React.createElement(CG3D.View, { graph: axisGraph(), t: (k) => k }));
     expect(html).toMatch(/<ol/);
+    expect(html).toContain('aria-label="Concept map reading order"');
     expect(html).toMatch(/A — Bio/);
     expect(html).toMatch(/B — Chem/);
   });
@@ -314,7 +325,7 @@ describe('ConceptGraph3D - live organizer control contract', () => {
   it('keeps interactive chrome accessible and exposes a linear progress anchor', () => {
     const source = readFileSync(resolve(process.cwd(), 'concept_graph_3d_module.js'), 'utf8');
     expect(source).toContain("panel.setAttribute('role', 'region')");
-    expect(source).toContain("legHeader.setAttribute('aria-expanded', 'true')");
+    expect(source).toContain("legHeader.setAttribute('aria-expanded', value ? 'false' : 'true')");
     expect(source).toContain("legHeader.setAttribute('aria-controls', legBody.id)");
     expect(source).toContain("routeProgress.textContent = (scene.outline.order || []).length + ' concepts'");
     expect(source).toContain('var outlinePanel = buildOutlineDom(scene, t, true, function (id)');
@@ -332,7 +343,7 @@ describe('ConceptGraph3D - live organizer control contract', () => {
     expect(source).not.toContain("outlinePanel.setAttribute('aria-hidden', 'true')");
     expect(source).toContain('Reading-order outline shown.');
     expect(source).toContain("'Concept ' + (outlinePos + 1) + ' of '");
-    expect(source).toContain('Drag to orbit ? scroll to zoom ? arrow keys step through concepts');
+    expect(source).toContain('Drag to orbit · scroll to zoom · arrow keys step through concepts');
     expect(source).toContain('min-width:44px;min-height:44px');
     expect(source).not.toContain('[legend, panel, tip, resetBtn].forEach');
   });

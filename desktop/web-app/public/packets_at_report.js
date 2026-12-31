@@ -528,12 +528,12 @@
             + r.avgAccWithout + '% \u2192 ' + r.avgAccWith + '% (' + sign + r.accDelta + ' pts; ' + escHtml(r.confidenceLabel || (r.withoutCount + '/' + r.withCount)) + ')</li>';
         }).join('')
       : '';
-    return '<table class="kv"><tbody>' +
-      '<tr><th>S — Student</th><td>' + escHtml(sett.student) + '</td></tr>' +
-      '<tr><th>E — Environment</th><td>' + escHtml(sett.environment) + '</td></tr>' +
-      '<tr><th>T — Task</th><td>' + escHtml(sett.task) + '</td></tr>' +
-      '<tr><th>T — Tools Evaluated</th><td>' + escHtml(sett.tools) + '</td></tr>' +
-      (sett.reviewDate ? ('<tr><th>Scheduled Review</th><td>' + escHtml(formatDate(sett.reviewDate)) + '</td></tr>') : '') +
+    return '<table class="kv" aria-label="SETT assistive technology evaluation summary"><tbody>' +
+      '<tr><th scope="row">S — Student</th><td>' + escHtml(sett.student) + '</td></tr>' +
+      '<tr><th scope="row">E — Environment</th><td>' + escHtml(sett.environment) + '</td></tr>' +
+      '<tr><th scope="row">T — Task</th><td>' + escHtml(sett.task) + '</td></tr>' +
+      '<tr><th scope="row">T — Tools Evaluated</th><td>' + escHtml(sett.tools) + '</td></tr>' +
+      (sett.reviewDate ? ('<tr><th scope="row">Scheduled Review</th><td>' + escHtml(formatDate(sett.reviewDate)) + '</td></tr>') : '') +
       '</tbody></table>' +
       (abNote ? ('<p><strong>Empirical A/B Trial Comparisons:</strong></p><ul>' + abNote + '</ul>') : '') +
       '<p>' + escHtml(data.draftWording) + '</p>';
@@ -596,8 +596,10 @@
       '.caveat{font-size:.82rem;color:#475569;margin-top:14px}' +
       '.sigs{display:flex;gap:28px;margin-top:30px;font-size:.84rem;color:#334155}' +
       '.sig{flex:1;border-top:1.5px solid #64748b;padding-top:6px}' +
+      '@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}' +
+      '@media (forced-colors:active){body,.meta,.draft-box,table,th,td,.sig{background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important}}' +
       '@media print{body{margin:0;padding:12px}.draft-box,.meta{break-inside:avoid}}' +
-      '</style>\n</head>\n<body>\n' +
+      '</style>\n</head>\n<body>\n<main>\n' +
       '<h1>IEP / 504 Assistive Technology (AT) Trial Report (SETT Framework)</h1>\n' +
       '<p class="meta"><strong>Student Code:</strong> ' + escHtml(data.learner) +
       ' &middot; <strong>Trial Window:</strong> ' + escHtml(formatDate(data.firstDate)) + ' \u2013 ' + escHtml(formatDate(data.lastDate)) +
@@ -632,7 +634,7 @@
       '<div class="draft-box"><p>' + escHtml(data.draftWording) + '</p></div>\n' +
       '<p class="caveat">Prepared locally in the browser by AlloFlow Packets (no accounts, no cloud upload, no automated clinical diagnosis). Aggregate A/B comparisons may reflect differences in passage or task difficulty; review alongside educator and clinician observation. Use browser Print (Ctrl+P / Cmd+P) to save as PDF for the IEP/504 binder.</p>\n' +
       '<div class="sigs"><div class="sig">Special Educator / Case Manager</div><div class="sig">OT / SLP / AT Specialist</div><div class="sig">Date</div></div>\n' +
-      '</body>\n</html>';
+      '</main>\n</body>\n</html>';
   }
 
   function openReportTab(html, filename) {
@@ -809,16 +811,18 @@
       '.grp{border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;break-inside:avoid}.grp h3{margin:0 0 6px;font-size:.92rem}.grp ul{margin:0;padding-left:18px;font-size:.84rem}' +
       '.grp-developing{border-left:4px solid #b45309;background:#fffbeb}.grp-approaching{border-left:4px solid #1d4ed8;background:#eff6ff}.grp-proficient{border-left:4px solid #047857;background:#ecfdf5}.grp-exceeding{border-left:4px solid #4338ca;background:#eef2ff}' +
       'table{width:100%;border-collapse:collapse;font-size:.84rem;margin-top:8px}th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left;vertical-align:top}th{background:#f1f5f9}' +
-      '@media print{body{margin:0;padding:10px}}</style></head><body>' +
+      '@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}' +
+      '@media (forced-colors:active){body,.meta,.group,table,th,td{background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important}}' +
+      '@media print{body{margin:0;padding:10px}}</style></head><body><main>' +
       '<h1>' + escHtml(title) + '</h1>' +
       '<p class="meta"><strong>Generated locally:</strong> ' + escHtml(formatDate(new Date().toISOString())) +
       ' &middot; <strong>Students:</strong> ' + enriched.length +
       ' &middot; Browser-local snapshot (zero uploads, zero accounts).</p>' +
       '<div class="groups">' + groupCards + '</div>' +
       '<h2>Full Class Instructional Breakdown</h2>' +
-      '<table><thead><tr><th>Student</th><th>Sessions</th><th>Best / Latest WPM</th><th>Avg Acc</th><th>RTI Group</th><th>Slowest Keys</th><th>Recommended Next Step</th></tr></thead>' +
+      '<table aria-label="Full class typing RTI breakdown"><thead><tr><th scope="col">Student</th><th scope="col">Sessions</th><th scope="col">Best / Latest WPM</th><th scope="col">Avg Acc</th><th scope="col">RTI Group</th><th scope="col">Slowest Keys</th><th scope="col">Recommended Next Step</th></tr></thead>' +
       '<tbody>' + tableRows + '</tbody></table>' +
-      '</body></html>';
+      '</main></body></html>';
   }
 
   root.AlloPacketsAtReport = {

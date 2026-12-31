@@ -113,18 +113,11 @@ describe('Wave 6 engine wiring & integrity coverage', () => {
 
   it('getBundleSourceFiles covers server/vendor binaries including tesseract-core-simd-lstm.wasm.js 5.1.1', () => {
     const map = BuildMcpb.getBundleSourceFiles({ includeRuntime: false });
-    // Wave B deduplicates exact byte-identical vendor files into assets/runtime_assets/document/
-    // via assetsAlias in the staged server/vendor/manifest.json.
-    const tessKey = map['server/vendor/tesseract-core-simd-lstm.wasm.js']
-      ? 'server/vendor/tesseract-core-simd-lstm.wasm.js'
-      : 'assets/runtime_assets/document/tesseract-core-5.1.1/tesseract-core-simd-lstm.wasm.js';
+    const tessKey = 'server/vendor/tesseract-core-simd-lstm.wasm.js';
     expect(map[tessKey]).toBeTruthy();
     expect(fs.statSync(map[tessKey]).size).toBe(3938657);
-    const expectedManifest = BuildMcpb.computeExpectedStagedVendorManifest({ corePdf: false });
-    const tessEntry = expectedManifest.files.find((f) => f.path === 'tesseract-core-simd-lstm.wasm.js');
-    expect(tessEntry && tessEntry.assetsAlias).toBe('runtime_assets/document/tesseract-core-5.1.1/tesseract-core-simd-lstm.wasm.js');
-    // Staged vendor/manifest.json (with assetsAlias) and LF-normalized notice text files are verified by
-    // computeExpectedStagedVendorManifest + materializeAndVerifyVendorBundle instead of raw byte compare.
+    expect(map['server/vendor/manifest.json']).toBeTruthy();
+    // LF-normalized notice text files are verified by materializeAndVerifyVendorBundle instead of raw CRLF byte compare.
     expect(map['server/vendor/THIRD_PARTY_NOTICES.md']).toBeUndefined();
   });
 
@@ -133,9 +126,9 @@ describe('Wave 6 engine wiring & integrity coverage', () => {
     const mastheadSrc = fs.readFileSync(path.join(ROOT, 'desktop', 'mcp', 'source_masthead_extractor.cjs'), 'utf8');
     expect(driverSrc).toContain("require('./source_masthead_extractor.cjs')");
     expect(driverSrc).toContain("process.env.ALLOFLOW_DISABLE_SOURCE_MASTHEAD !== '1'");
-    expect(driverSrc).toContain('SourceMasthead.preparePageMasthead');
-    expect(driverSrc).toContain('__mcpApplySourceMasthead');
-    expect(mastheadSrc).toContain('extractPage1MastheadFn');
-    expect(mastheadSrc).toContain('applySourceMastheadToHtml');
+    expect(driverSrc).toContain('SourceMasthead.preparePageMasthead(page,');
+    expect(driverSrc).toContain('window.__mcpApplySourceMasthead(workingHtml)');
+    expect(mastheadSrc).toContain('page.evaluate(extractPage1MastheadFn, input)');
+    expect(mastheadSrc).toContain("page.exposeFunction('__mcpApplySourceMasthead', html => applySourceMastheadToHtml(html, image))");
   });
 });

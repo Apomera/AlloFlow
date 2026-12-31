@@ -36,6 +36,72 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+describe('moving from a quiz to the next lesson activity', () => {
+  function lesson() {
+    const history = [
+      { id: 'guide', type: 'directions', title: 'Directions', data: { body: 'Check and write.' } },
+      { id: 'check', type: 'quiz', title: 'Check', data: { questions: [] } },
+      { id: 'write', type: 'sentence-frames', title: 'Explain it like a scientist', data: {} },
+    ];
+    const navigation = {
+      open: vi.fn(),
+      read: () => ({
+        orderedIds: ['check', 'write'],
+        stationViews: [{ id: 'check', typeLabel: 'Quiz' }, { id: 'write', typeLabel: 'Writing' }],
+      }),
+    };
+    host = document.createElement('div');
+    document.body.appendChild(host);
+    root = createRoot(host);
+    const show = index => act(() => root.render(React.createElement(ResourceContext.ResourceClarityFooter, {
+      resource: history[index], history, index, teacher: false, hasPrev: true, hasNext: index === 1,
+      lessonNavigation: navigation, t: key => key,
+    })));
+    return { history, navigation, show };
+  }
+
+  it('names the destination on the visible control, preserves the authored title and opens it once', () => {
+    const { history, navigation, show } = lesson();
+    show(1);
+    const exit = host.querySelector('[data-lesson-continue]');
+    expect(exit.querySelector('[data-lesson-quiz-exit]').textContent).toContain('Next activity');
+    expect(exit.querySelector('small').textContent).toBe('Writing');
+    expect(exit.getAttribute('aria-label')).toBe('Next activity · Writing · Step 2 of 2 · Explain it like a scientist');
+    act(() => exit.click());
+    expect(navigation.open).toHaveBeenCalledTimes(1);
+    expect(navigation.open).toHaveBeenCalledWith(history[2], expect.any(Object), 'step', history[0]);
+    show(2);
+    expect(host.querySelector('[data-lesson-quiz-exit]')).toBeNull();
+    act(() => host.querySelector('[data-lesson-back]').click());
+    expect(navigation.open).toHaveBeenLastCalledWith(history[1], expect.any(Object), 'step', history[0]);
+  });
+
+  it('names an authored return to directions and still opens the intended instruction', () => {
+    const { history, navigation, show } = lesson();
+    history[0].data = {
+      body: '1. Check.\n2. Revisit the directions.\n3. Write.',
+      resourceOrder: [{ resourceRef: 'check', instruction: 1 }, { resourceRef: 'write', instruction: 3, revisitBefore: 'guide' }],
+    };
+    show(1);
+    const exit = host.querySelector('[data-lesson-continue]');
+    expect(exit.querySelector('[data-lesson-quiz-exit]').textContent).toContain('Directions');
+    expect(exit.getAttribute('aria-label')).toContain('Step 2 of 3');
+    act(() => exit.click());
+    expect(navigation.open).toHaveBeenCalledWith(history[0], expect.objectContaining({ focus: { instruction: 2 } }), 'step', history[0]);
+  });
+
+  it('keeps the original destination and scroll position when the quiz is a detour', () => {
+    const { history, navigation, show } = lesson();
+    const place = { scroll: 108 };
+    navigation.visit = ResourceContext.lessonRouteFor(history, 2, navigation).destination(history[1], 'explore', place);
+    show(1);
+    const exit = host.querySelector('[data-lesson-continue="return"]');
+    expect(exit.querySelector('[data-lesson-quiz-exit]').textContent).toBe('Return to Explain it like a scientist');
+    act(() => exit.click());
+    expect(navigation.open).toHaveBeenCalledWith(history[2], expect.objectContaining({ focus: place }), 'return', history[0]);
+  });
+});
+
 describe('EvidenceShelf keyboard confirmation accessibility', () => {
   it('cancels observation removal confirmation on Escape without closing the outer panel', () => {
     host = document.createElement('div');

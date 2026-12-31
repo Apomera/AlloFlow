@@ -66,6 +66,8 @@
     "starter_all_family": "PDB Gallery",
     "starter_all_label": "Browse All 13",
     "svg_obs_steps": "1. ROTATE 3D  →  2. NOTICE  →  3. WONDER",
-    "svg_verified_pdb_prefix": "13 Verified PDB IDs · "
+    "svg_verified_pdb_prefix": "13 Verified PDB IDs · ",
+    "export_sr": "Downloaded Molecule Shelf observation guide (.txt).",
+    "download_guide": "Download Lab Guide (.txt)"
   }
 }

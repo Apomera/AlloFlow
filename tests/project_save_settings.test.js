@@ -259,23 +259,26 @@ describe('Project Settings progressive disclosure', () => {
     }
   });
 
-  const textOf = (node) => {
-    if (node == null || typeof node === 'boolean') return '';
-    if (typeof node === 'string' || typeof node === 'number') return String(node);
-    if (Array.isArray(node)) return node.map(textOf).join(' ');
-    return textOf(node.props?.children);
-  };
+  let unmountSettings;
+  afterEach(() => {
+    unmountSettings?.();
+    unmountSettings = undefined;
+  });
 
-  const find = (node, predicate) => {
-    if (!node || typeof node !== 'object') return null;
-    if (predicate(node)) return node;
-    const children = node.props?.children;
-    for (const child of Array.isArray(children) ? children : [children]) {
-      const found = find(child, predicate);
-      if (found) return found;
-    }
-    return null;
+  const mountSettings = (props) => {
+    vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+    const host = document.createElement('div');
+    document.body.appendChild(host);
+    const root = ReactDOMClient.createRoot(host);
+    unmountSettings = () => {
+      act(() => { root.unmount(); });
+      host.remove();
+    };
+    act(() => { root.render(React.createElement(ProjectSettingsView, props)); });
+    return host;
   };
+  const buttonWith = (host, label) =>
+    [...host.querySelectorAll('button')].find(button => button.textContent.includes(label));
 
   it('renders essentials first and keeps expert controls in native details', () => {
     const props = {
@@ -300,7 +303,7 @@ describe('Project Settings progressive disclosure', () => {
 
   it('shows the Principal Evaluation demonstration to teachers and invokes its callback', () => {
     const onOpenPrincipalEvaluation = vi.fn();
-    const tree = ProjectSettingsView({
+    const host = mountSettings({
       t: (key) => key,
       studentProjectSettings: defaultSettings(),
       setStudentProjectSettings() {},
@@ -311,15 +314,12 @@ describe('Project Settings progressive disclosure', () => {
       isEvaluationPortalConnected: false,
       onSaveEvaluationPortalUrl: vi.fn()
     });
-    const launcher = find(
-      tree,
-      (node) => node.type === 'button' && textOf(node).includes('Open Educator Evaluation')
-    );
+    const launcher = buttonWith(host, 'Open Educator Evaluation');
 
-    expect(textOf(tree)).toContain('Principal Evaluation');
-    expect(textOf(tree)).toContain('On-device workspace · portal not connected');
+    expect(host.textContent).toContain('Principal Evaluation');
+    expect(host.textContent).toContain('On-device workspace · portal not connected');
     expect(launcher).toBeTruthy();
-    launcher.props.onClick();
+    act(() => { launcher.click(); });
     expect(onOpenPrincipalEvaluation).toHaveBeenCalledOnce();
   });
 
@@ -387,7 +387,7 @@ describe('Project Settings progressive disclosure', () => {
   });
 
   it('does not show the Principal Evaluation launcher outside teacher mode', () => {
-    const tree = ProjectSettingsView({
+    const host = mountSettings({
       t: (key) => key,
       studentProjectSettings: defaultSettings(),
       setStudentProjectSettings() {},
@@ -396,43 +396,41 @@ describe('Project Settings progressive disclosure', () => {
       onOpenPrincipalEvaluation: vi.fn()
     });
 
-    expect(textOf(tree)).not.toContain('Principal Evaluation');
-    expect(find(
-      tree,
-      (node) => node.type === 'button' && (textOf(node).includes('Open Educator Evaluation') || textOf(node).includes('Open district portal'))
-    )).toBeNull();
+    expect(host.textContent).not.toContain('Principal Evaluation');
+    expect(buttonWith(host, 'Open Educator Evaluation')).toBeUndefined();
+    expect(buttonWith(host, 'Open district portal')).toBeUndefined();
   });
   it('lets teachers hide student AI tools with one project-level control', () => {
     let settings = defaultSettings();
-    const tree = ProjectSettingsView({
+    const host = mountSettings({
       t: (key) => key,
       studentProjectSettings: settings,
       setStudentProjectSettings(updater) { settings = updater(settings); },
       isTeacherMode: true,
       handleSetIsProjectSettingsOpenToFalse() {}
     });
-    const toggle = find(tree, (node) => node.type === 'input' && node.props.id === 'proj-hide-student-ai');
+    const toggle = host.querySelector('input#proj-hide-student-ai');
 
     expect(toggle).toBeTruthy();
-    expect(toggle.props.checked).toBe(false);
-    toggle.props.onChange({ target: { checked: true } });
+    expect(toggle.checked).toBe(false);
+    act(() => { toggle.click(); });
     expect(settings.hideStudentAiFeatures).toBe(true);
   });
 
   it('keeps personal student AI off by default and requires an explicit teacher opt-in', () => {
     let settings = defaultSettings();
-    const tree = ProjectSettingsView({
+    const host = mountSettings({
       t: (key) => key,
       studentProjectSettings: settings,
       setStudentProjectSettings(updater) { settings = updater(settings); },
       isTeacherMode: true,
       handleSetIsProjectSettingsOpenToFalse() {}
     });
-    const toggle = find(tree, (node) => node.type === 'input' && node.props.id === 'proj-allow-student-byok-ai');
+    const toggle = host.querySelector('input#proj-allow-student-byok-ai');
 
     expect(toggle).toBeTruthy();
-    expect(toggle.props.checked).toBe(false);
-    toggle.props.onChange({ target: { checked: true } });
+    expect(toggle.checked).toBe(false);
+    act(() => { toggle.click(); });
     expect(settings.allowStudentByokAi).toBe(true);
     expect(settings.hideStudentAiFeatures).toBe(false);
   });
@@ -446,11 +444,11 @@ describe('Project Settings progressive disclosure', () => {
       isTeacherMode: true,
       handleSetIsProjectSettingsOpenToFalse() {}
     };
-    const tree = ProjectSettingsView(props);
-    const guided = find(tree, (node) => node.type === 'button' && textOf(node).includes('Guided'));
+    const host = mountSettings(props);
+    const guided = buttonWith(host, 'Guided');
 
     expect(guided).toBeTruthy();
-    guided.props.onClick();
+    act(() => { guided.click(); });
     expect(settings.allowFreeResponse).toBe(false);
     expect(settings.allowPersonaFreeResponse).toBe(false);
     expect(settings.adventurePermissions.lockAllSettings).toBe(true);

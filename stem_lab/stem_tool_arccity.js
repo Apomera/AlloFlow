@@ -1410,171 +1410,8 @@
     levelStars: levelStars,
     STAR_LEGEND: STAR_LEGEND,
     teacherSummary: teacherSummary,
-    teacherSummaryText: teacherSummaryText,
-    computeArchThrustLine: computeArchThrustLine
+    teacherSummaryText: teacherSummaryText
   };
-
-  function _arcFinite(v, fb) {
-    var n = Number(v);
-    return (typeof n === 'number' && isFinite(n)) ? n : fb;
-  }
-
-  function _arcSolveCatenaryA(halfSpan, rise) {
-    // Solve a * (cosh(halfSpan / a) - 1) = rise for a > 0.
-    // f(a) is strictly decreasing in a > 0: as a -> 0+, f(a) -> +inf; as a -> +inf, f(a) -> 0+.
-    var s = Math.max(0.1, halfSpan);
-    var h = Math.max(0.05, rise);
-    var lo = s / 40;
-    while (lo * (Math.cosh(s / lo) - 1) < h && lo > 1e-6) lo *= 0.5;
-    var hi = Math.max(s, (s * s) / (2 * h) * 2);
-    while (hi * (Math.cosh(s / hi) - 1) > h && hi < 1e8) hi *= 2;
-    for (var iter = 0; iter < 80; iter++) {
-      var mid = 0.5 * (lo + hi);
-      var val = mid * (Math.cosh(s / mid) - 1);
-      if (Math.abs(val - h) < 1e-12) return mid;
-      if (val > h) lo = mid;
-      else hi = mid;
-    }
-    return 0.5 * (lo + hi);
-  }
-
-  function _arcEvalArchProfile(shape, x, halfSpan, rise, catA) {
-    var s = halfSpan;
-    var h = rise;
-    var u = x / s;
-    var uClamped = Math.max(-1, Math.min(1, u));
-    if (shape === 'catenary') {
-      var yCat = h + catA - catA * Math.cosh(x / catA);
-      var dyCat = -Math.sinh(x / catA);
-      return { y: Math.max(0, yCat), dy: dyCat };
-    }
-    if (shape === 'parabolic') {
-      var yPar = h * (1 - uClamped * uClamped);
-      var dyPar = (-2 * h * x) / (s * s);
-      return { y: Math.max(0, yPar), dy: dyPar };
-    }
-    if (shape === 'pointed') {
-      var absU = Math.abs(uClamped);
-      var yPt = h * (1 - Math.pow(absU, 1.55));
-      var dyPt = absU < 1e-6 ? 0 : (-Math.sign(x) * 1.55 * h * Math.pow(absU, 0.55) / s);
-      return { y: Math.max(0, yPt), dy: dyPt };
-    }
-    if (h <= s + 1e-9) {
-      var R = (h * h + s * s) / (2 * h);
-      var cy = h - R;
-      var radSq = Math.max(0, R * R - x * x);
-      var sq = Math.sqrt(radSq);
-      var yCirc = cy + sq;
-      var dyCirc = sq > 1e-6 ? (-x / sq) : (-Math.sign(x) * 20);
-      return { y: Math.max(0, yCirc), dy: dyCirc };
-    }
-    var sqE = Math.sqrt(Math.max(0, 1 - uClamped * uClamped));
-    var yEll = h * sqE;
-    var dyEll = sqE > 1e-6 ? (-h * x / (s * s * sqE)) : (-Math.sign(x) * 20);
-    return { y: Math.max(0, yEll), dy: dyEll };
-  }
-
-  function computeArchThrustLine(opts) {
-    var cfg = (opts && typeof opts === 'object') ? opts : {};
-    var spanM = Math.max(2, Math.min(120, _arcFinite(cfg.spanM, 20)));
-    var riseM = Math.max(0.5, Math.min(60, _arcFinite(cfg.riseM, 8)));
-    var validShapes = ['catenary', 'parabolic', 'semicircular', 'pointed'];
-    var archShape = (typeof cfg.archShape === 'string' && validShapes.indexOf(cfg.archShape) !== -1) ? cfg.archShape : 'catenary';
-    var uniformLoadKNm = Math.max(1, Math.min(500, _arcFinite(cfg.uniformLoadKNm, 25)));
-    var crownThicknessM = Math.max(0.15, Math.min(6, _arcFinite(cfg.crownThicknessM, 1.2)));
-
-    var halfSpan = spanM / 2;
-    var horizontalThrustKN = (uniformLoadKNm * spanM * spanM) / (8 * riseM);
-    var verticalReactionKN = (uniformLoadKNm * spanM) / 2;
-    var resultantAbutmentKN = Math.hypot(horizontalThrustKN, verticalReactionKN);
-    var thrustAngleDeg = Math.atan2(verticalReactionKN, horizontalThrustKN) * 180 / Math.PI;
-
-    var catenaryParamA = _arcSolveCatenaryA(halfSpan, riseM);
-    var catenaryArcLengthM = 2 * catenaryParamA * Math.sinh(halfSpan / catenaryParamA);
-    var hookeChainThrustKN = uniformLoadKNm * catenaryParamA;
-
-    var middleThirdLimitM = crownThicknessM / 6;
-    var halfThicknessM = crownThicknessM / 2;
-
-    var samples = [];
-    var maxEccentricityM = 0;
-    var maxEccentricityX = 0;
-    var parabolicEccentricityMaxM = 0;
-    var N = 40;
-    for (var i = 0; i <= N; i++) {
-      var u = -1 + (2 * i) / N;
-      var x = u * halfSpan;
-      var archPt = _arcEvalArchProfile(archShape, x, halfSpan, riseM, catenaryParamA);
-      var catPt = _arcEvalArchProfile('catenary', x, halfSpan, riseM, catenaryParamA);
-      var parPt = _arcEvalArchProfile('parabolic', x, halfSpan, riseM, catenaryParamA);
-
-      var yThrust = catPt.y;
-      var invNorm = 1 / Math.sqrt(1 + archPt.dy * archPt.dy);
-      var signedNormalEccM = (yThrust - archPt.y) * invNorm;
-      var absEccM = Math.abs(signedNormalEccM);
-      var absParEccM = Math.abs(parPt.y - archPt.y) * invNorm;
-
-      if (absEccM > maxEccentricityM) {
-        maxEccentricityM = absEccM;
-        maxEccentricityX = x;
-      }
-      if (absParEccM > parabolicEccentricityMaxM) {
-        parabolicEccentricityMaxM = absParEccM;
-      }
-
-      samples.push({
-        x: x,
-        u: u,
-        yArch: archPt.y,
-        yThrust: yThrust,
-        yCatenary: catPt.y,
-        yParabolic: parPt.y,
-        yExtrados: archPt.y + halfThicknessM,
-        yIntrados: Math.max(0, archPt.y - halfThicknessM),
-        yMiddleThirdUpper: archPt.y + middleThirdLimitM,
-        yMiddleThirdLower: Math.max(0, archPt.y - middleThirdLimitM),
-        normalEccentricityM: absEccM,
-        signedEccentricityM: signedNormalEccM,
-        inMiddleThird: absEccM <= middleThirdLimitM + 1e-9,
-        inRing: absEccM <= halfThicknessM + 1e-9
-      });
-    }
-
-    var withinMiddleThird = maxEccentricityM <= middleThirdLimitM + 1e-9;
-    var withinArchRing = maxEccentricityM <= halfThicknessM + 1e-9;
-    var factorOfSafety = maxEccentricityM < 1e-9 ? 10 : Math.min(10, halfThicknessM / maxEccentricityM);
-    var middleThirdSafetyRatio = maxEccentricityM < 1e-9 ? 10 : Math.min(10, middleThirdLimitM / maxEccentricityM);
-    var stabilityStatus = withinMiddleThird ? 'compression-only' : (withinArchRing ? 'cracked-stable' : 'hinge-collapse');
-    var riseToSpanRatio = riseM / spanM;
-
-    return {
-      spanM: spanM,
-      riseM: riseM,
-      riseToSpanRatio: riseToSpanRatio,
-      archShape: archShape,
-      uniformLoadKNm: uniformLoadKNm,
-      crownThicknessM: crownThicknessM,
-      horizontalThrustKN: horizontalThrustKN,
-      verticalReactionKN: verticalReactionKN,
-      resultantAbutmentKN: resultantAbutmentKN,
-      thrustAngleDeg: thrustAngleDeg,
-      catenaryParamA: catenaryParamA,
-      catenaryArcLengthM: catenaryArcLengthM,
-      hookeChainThrustKN: hookeChainThrustKN,
-      middleThirdLimitM: middleThirdLimitM,
-      halfThicknessM: halfThicknessM,
-      maxEccentricityM: maxEccentricityM,
-      maxEccentricityX: maxEccentricityX,
-      parabolicEccentricityMaxM: parabolicEccentricityMaxM,
-      withinMiddleThird: withinMiddleThird,
-      withinArchRing: withinArchRing,
-      factorOfSafety: factorOfSafety,
-      middleThirdSafetyRatio: middleThirdSafetyRatio,
-      stabilityStatus: stabilityStatus,
-      hookePrinciple: 'As hangs the flexible chain, so but inverted will stand the rigid masonry arch.',
-      samples: samples
-    };
-  }
 
   if (typeof module !== 'undefined' && module.exports) { module.exports = ArcCityCore; }
   if (typeof window !== 'undefined') { window.ArcCityCore = ArcCityCore; }
@@ -1603,7 +1440,7 @@
     if (typeof document === 'undefined' || !document.head || document.getElementById('allo-arccity-hc-extra-css')) return;
     var st = document.createElement('style');
     st.id = 'allo-arccity-hc-extra-css';
-    st.textContent = "@media screen{.theme-contrast [data-stem-tool-shell=\"arccity\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h){background-color:#00ff00!important;background-image:none!important;color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"arccity\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *{color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"arccity\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *:not(:empty):not(svg,svg *,canvas,img,video){background-color:#00ff00!important;background-image:none!important}.theme-contrast [data-stem-tool-shell=\"arccity\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h):is([aria-label],[title]):not(:has(*)){text-shadow:0 0 1px #000,0 0 1px #000,0 0 1px #000!important}}";
+    st.textContent = ".theme-contrast [data-stem-tool-shell=\"arccity\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h){background-color:#00ff00!important;background-image:none!important;color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"arccity\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *{color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"arccity\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *:not(:empty):not(svg,svg *,canvas,img,video){background-color:#00ff00!important;background-image:none!important}.theme-contrast [data-stem-tool-shell=\"arccity\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h):is([aria-label],[title]):not(:has(*)){text-shadow:0 0 1px #000,0 0 1px #000,0 0 1px #000!important}";
     document.head.appendChild(st);
     if (!document.getElementById('allo-arccity-a11y-css')) {
       var a11ySt = document.createElement('style');
@@ -1661,10 +1498,10 @@
       + '--allo-stem-canvas:#0f172a;--allo-stem-panel:#1e293b;--allo-stem-deeper:#0b1220;'
       + '--allo-stem-text:#e2e8f0;--allo-stem-text-soft:#94a3b8;--allo-stem-border:#334155;'
       + '--allo-stem-button-bg:#1e293b;--allo-stem-button-text:#e2e8f0;--allo-stem-button-border:#475569;}'
-      + '@media screen{.theme-contrast #allo-arccity-root{'
+      + '.theme-contrast #allo-arccity-root{'
       + '--allo-stem-canvas:#000000;--allo-stem-panel:#000000;--allo-stem-deeper:#000000;'
       + '--allo-stem-text:#ffff00;--allo-stem-text-soft:#ffff00;--allo-stem-border:#ffff00;'
-      + '--allo-stem-button-bg:#000000;--allo-stem-button-text:#00ff00;--allo-stem-button-border:#00ff00;}}';
+      + '--allo-stem-button-bg:#000000;--allo-stem-button-text:#00ff00;--allo-stem-button-border:#00ff00;}';
     document.head.appendChild(st);
   })();
 
@@ -1707,9 +1544,9 @@
       '#allo-arccity-root .arc-telemetry-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:800;font-variant-numeric:tabular-nums;}' +
       '#allo-arccity-root .arc-mission-strip{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 11px;border-radius:10px;margin-bottom:8px;border:1px solid var(--allo-stem-border,#94a3b8);}' +
       '#allo-arccity-root .arc-district-group{padding:7px 9px;border-radius:10px;border:1px solid rgba(148,163,184,0.28);}' +
-      '@media screen{.theme-contrast #allo-arccity-root .arc-hero-shell,.theme-contrast #allo-arccity-root .arc-mission-strip,.theme-contrast #allo-arccity-root .arc-district-group{background:#000000!important;border:2px solid #ffff00!important;box-shadow:none!important;}}' +
-      '@media screen{.theme-contrast #allo-arccity-root .arc-telemetry-pill{background:#000000!important;color:#ffff00!important;border:1px solid #ffff00!important;}}' +
-      '@media screen{.theme-contrast #allo-arccity-root [role="tab"][aria-selected="true"]{background:#ffff00!important;color:#000000!important;border-color:#ffff00!important;}}' +
+      '.theme-contrast #allo-arccity-root .arc-hero-shell,.theme-contrast #allo-arccity-root .arc-mission-strip,.theme-contrast #allo-arccity-root .arc-district-group{background:#000000!important;border:2px solid #ffff00!important;box-shadow:none!important;}' +
+      '.theme-contrast #allo-arccity-root .arc-telemetry-pill{background:#000000!important;color:#ffff00!important;border:1px solid #ffff00!important;}' +
+      '.theme-contrast #allo-arccity-root [role="tab"][aria-selected="true"]{background:#ffff00!important;color:#000000!important;border-color:#ffff00!important;}' +
       // Calm board: the idle, always-running animations stop. Everything that only
       // runs in response to an action (the beam draw, the celebration, the co-highlight
       // pop) is left alone — calm reduces ambient noise, it does not mute feedback.
@@ -2011,7 +1848,6 @@
       }
       window.StemLab.ensureThree({ orbit: false, failMessage: 'The 3D engine could not load. The tactical battle view remains available.' }).then(function (THREE) {
         if (disposed || !canvas) return;
-        if (!THREE || typeof THREE.Scene !== 'function') { setStatus('unavailable'); return; }
         var arenaConfig = battleArena(props.battle.arena);
         var scene = new THREE.Scene();
         var hiContrast = props.theme === 'contrast';
@@ -2036,7 +1872,7 @@
             setStatus('unavailable');
           });
         }
-        renderer.setPixelRatio(_arcClampedDpr());
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
         if ('outputEncoding' in renderer && THREE.sRGBEncoding) renderer.outputEncoding = THREE.sRGBEncoding;
         scene.add(new THREE.HemisphereLight(0xbae6fd, 0x182234, 0.90));
         var keyLight = new THREE.DirectionalLight(0xffe0b2, 0.85); keyLight.position.set(6, 9, 7); scene.add(keyLight);
@@ -2784,7 +2620,7 @@
     if (!hiContrast) scene.fog = new THREE.Fog(new THREE.Color(0x05070f).lerp(new THREE.Color(arcFamilyTint(scene3d)), 0.12), 18, 42);
     var camera = new THREE.PerspectiveCamera(46, 2, 0.1, 120);
     var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: false });
-    renderer.setPixelRatio(_arcClampedDpr());
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     if ('outputEncoding' in renderer && THREE.sRGBEncoding) renderer.outputEncoding = THREE.sRGBEncoding;
     scene.add(new THREE.HemisphereLight(0xbae6fd, 0x162238, 0.88));
     var key = new THREE.DirectionalLight(0xffdfb0, 0.86); key.position.set(7, 10, 8); scene.add(key);
@@ -3210,7 +3046,6 @@
       function on(el, ev, fn, opts) { el.addEventListener(ev, fn, opts); handlers.push([el, ev, fn, opts]); }
       window.StemLab.ensureThree({ orbit: false, failMessage: 'The 3D engine could not load. The board above is the complete game.' }).then(function (THREE) {
         if (disposed || !canvas) return;
-        if (!THREE || typeof THREE.Scene !== 'function') { setStatus('unavailable'); return; }
         var pack = arcBuildPlay3D(THREE, canvas, sceneRef.current);
         // arcBuildPlay3D is module-level and cannot see React state, so the loss
         // listener is bound here where setStatus is in scope. Same contract as the
@@ -3329,399 +3164,6 @@
         h('span', { key: 'hint', 'aria-hidden': 'true', style: { opacity: 0.75 } }, props.orbitHintText)));
   }
 
-  function _arcClampedDpr() {
-    var raw = (typeof window !== 'undefined' && typeof window.devicePixelRatio === 'number' && isFinite(window.devicePixelRatio))
-      ? window.devicePixelRatio : 1;
-    return Math.max(1, Math.min(2.5, raw));
-  }
-
-  function _arcStemPalette(isDark, isContrast) {
-    var themeName = isContrast ? 'contrast' : (isDark ? 'dark' : 'light');
-    var p = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
-      ? window.AlloStemTheme.palette(themeName)
-      : null;
-    if (isContrast) {
-      return {
-        panel: (p && p.panel) || '#000000',
-        canvas: (p && p.canvas) || '#000000',
-        ink: (p && p.ink) || '#ffffff',
-        muted: (p && p.muted) || '#fde047',
-        border: (p && p.border) || '#ffff00',
-        buttonBg: (p && p.buttonBg) || '#000000',
-        buttonText: (p && p.buttonText) || '#00ff00',
-        archRing: '#ffffff',
-        kernFill: 'rgba(0,255,0,0.22)',
-        thrustOk: '#00ff00',
-        thrustWarn: '#ffff00',
-        thrustFail: '#ff66ff',
-        activeBg: '#002b00'
-      };
-    }
-    if (isDark) {
-      return {
-        panel: (p && p.panel) || '#0f172a',
-        canvas: (p && p.canvas) || '#020617',
-        ink: (p && p.ink) || '#f8fafc',
-        muted: (p && p.muted) || '#94a3b8',
-        border: (p && p.border) || '#334155',
-        buttonBg: (p && p.buttonBg) || '#1e293b',
-        buttonText: (p && p.buttonText) || '#f8fafc',
-        archRing: '#cbd5e1',
-        kernFill: 'rgba(34,211,238,0.22)',
-        thrustOk: '#34d399',
-        thrustWarn: '#fbbf24',
-        thrustFail: '#fb7185',
-        activeBg: '#1e3a5f'
-      };
-    }
-    return {
-      panel: (p && p.panel) || '#f8fafc',
-      canvas: (p && p.canvas) || '#ffffff',
-      ink: (p && p.ink) || '#0f172a',
-      muted: (p && p.muted) || '#475569',
-      border: (p && p.border) || '#cbd5e1',
-      buttonBg: (p && p.buttonBg) || '#f1f5f9',
-      buttonText: (p && p.buttonText) || '#0f172a',
-      archRing: '#334155',
-      kernFill: 'rgba(14,116,144,0.16)',
-      thrustOk: '#059669',
-      thrustWarn: '#b45309',
-      thrustFail: '#dc2626',
-      activeBg: '#e0f2fe'
-    };
-  }
-
-  var ARC_THRUST_PRESETS = [
-    { id: 'gateway', label: 'Catenary Arch', shape: 'catenary', span: 20, rise: 10, load: 25, thick: 1.2 },
-    { id: 'roman', label: 'Roman Semicircle', shape: 'semicircular', span: 20, rise: 10, load: 25, thick: 1.2 },
-    { id: 'shallow', label: 'Shallow Bridge', shape: 'parabolic', span: 30, rise: 4, load: 40, thick: 1.4 },
-    { id: 'thin-collapse', label: 'Thin Hinge Risk', shape: 'semicircular', span: 24, rise: 12, load: 35, thick: 0.6 }
-  ];
-
-  function ArcCityThrustCanvas(props) {
-    var React = (props && props.React) || (typeof window !== 'undefined' && window.React);
-    if (!React || typeof React.useState !== 'function') return null;
-    var h = React.createElement;
-    var isContrast = !!(props && props.isContrast);
-    var isDark = !isContrast && !!(props && props.isDark);
-    var pal = _arcStemPalette(isDark, isContrast);
-
-    var stShape = React.useState('catenary'), archShape = stShape[0], setArchShape = stShape[1];
-    var stSpan = React.useState(20), spanM = stSpan[0], setSpanM = stSpan[1];
-    var stRise = React.useState(10), riseM = stRise[0], setRiseM = stRise[1];
-    var stLoad = React.useState(25), loadKNm = stLoad[0], setLoadKNm = stLoad[1];
-    var stThick = React.useState(1.2), thickM = stThick[0], setThickM = stThick[1];
-    var stPreset = React.useState('gateway'), activePreset = stPreset[0], setActivePreset = stPreset[1];
-    var stW = React.useState(560), boxW = stW[0], setBoxW = stW[1];
-    var stDesc = React.useState(''), gaDesc = stDesc[0], setGaDesc = stDesc[1];
-    var stStep = React.useState(20), stepIdx = stStep[0], setStepIdx = stStep[1];
-    var stPlay = React.useState(false), isSonifying = stPlay[0], setIsSonifying = stPlay[1];
-
-    var wrapRef = React.useRef(null);
-    var canvasRef = React.useRef(null);
-
-    var thrust = computeArchThrustLine({
-      spanM: spanM, riseM: riseM, archShape: archShape, uniformLoadKNm: loadKNm, crownThicknessM: thickM
-    });
-
-    var gaSamples = thrust.samples.map(function(pt, idx) {
-      return { x: Number(pt.x.toFixed(2)), y: Number(pt.normalEccentricityM.toFixed(3)), label: 'Voussoir ' + idx };
-    });
-
-    React.useEffect(function() {
-      var el = wrapRef.current;
-      if (!el) return;
-      var measure = function() {
-        var w = el.clientWidth || 560;
-        setBoxW(Math.max(260, Math.min(860, Math.round(w))));
-      };
-      measure();
-      var ro = (typeof ResizeObserver === 'function')
-        ? new ResizeObserver(measure)
-        : ((typeof window !== 'undefined' && typeof window.ResizeObserver === 'function') ? new window.ResizeObserver(measure) : null);
-      if (ro) {
-        ro.observe(el);
-        return function() { ro.disconnect(); };
-      }
-      if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
-        window.addEventListener('resize', measure);
-        return function() { window.removeEventListener('resize', measure); };
-      }
-      return undefined;
-    }, []);
-
-    React.useEffect(function() {
-      var canvas = canvasRef.current;
-      if (!canvas) return;
-      var cssW = Math.max(260, boxW);
-      var cssH = 260;
-      var dpr = _arcClampedDpr();
-      canvas.width = Math.round(cssW * dpr);
-      canvas.height = Math.round(cssH * dpr);
-      canvas.style.width = cssW + 'px';
-      canvas.style.height = cssH + 'px';
-      canvas.setAttribute('data-hidpi-dpr', String(dpr));
-      canvas.setAttribute('data-arccity-thrust-dpr', String(dpr));
-      var ctx2 = canvas.getContext && canvas.getContext('2d');
-      if (!ctx2 || typeof ctx2.fillRect !== 'function' || typeof ctx2.beginPath !== 'function') return;
-      if (typeof ctx2.setTransform === 'function') ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-      ctx2.fillStyle = pal.canvas;
-      ctx2.fillRect(0, 0, cssW, cssH);
-
-      var padX = 36, padTop = 26, padBot = 36;
-      var plotW = cssW - padX * 2;
-      var plotH = cssH - padTop - padBot;
-      var maxY = Math.max(riseM + thickM * 0.9, 2);
-      var toX = function(x) { return padX + ((x + spanM / 2) / spanM) * plotW; };
-      var toY = function(y) { return padTop + plotH - (y / maxY) * plotH; };
-
-      var pts = thrust.samples;
-
-      // Arch ring polygon (extrados -> reversed intrados)
-      ctx2.beginPath();
-      pts.forEach(function(pt, i) {
-        var px = toX(pt.x), py = toY(pt.yExtrados);
-        if (i === 0) ctx2.moveTo(px, py); else ctx2.lineTo(px, py);
-      });
-      for (var ri = pts.length - 1; ri >= 0; ri--) {
-        ctx2.lineTo(toX(pts[ri].x), toY(pts[ri].yIntrados));
-      }
-      ctx2.closePath();
-      ctx2.strokeStyle = pal.archRing;
-      ctx2.lineWidth = 1.8;
-      ctx2.stroke();
-
-      // Middle-third kern shaded band
-      ctx2.beginPath();
-      pts.forEach(function(pt, i) {
-        var px = toX(pt.x), py = toY(pt.yMiddleThirdUpper);
-        if (i === 0) ctx2.moveTo(px, py); else ctx2.lineTo(px, py);
-      });
-      for (var ki = pts.length - 1; ki >= 0; ki--) {
-        ctx2.lineTo(toX(pts[ki].x), toY(pts[ki].yMiddleThirdLower));
-      }
-      ctx2.closePath();
-      ctx2.fillStyle = pal.kernFill;
-      ctx2.fill();
-
-      // Hooke inverted hanging-chain thrust line
-      var lineColor = thrust.stabilityStatus === 'compression-only'
-        ? pal.thrustOk
-        : (thrust.stabilityStatus === 'cracked-stable' ? pal.thrustWarn : pal.thrustFail);
-      ctx2.strokeStyle = lineColor;
-      ctx2.lineWidth = 2.8;
-      ctx2.beginPath();
-      pts.forEach(function(pt, i) {
-        var px = toX(pt.x), py = toY(pt.yThrust);
-        if (i === 0) ctx2.moveTo(px, py); else ctx2.lineTo(px, py);
-      });
-      ctx2.stroke();
-
-      // Active stepped voussoir marker
-      var stPt = pts[stepIdx % pts.length];
-      if (stPt) {
-        ctx2.fillStyle = pal.ink;
-        ctx2.beginPath();
-        ctx2.arc(toX(stPt.x), toY(stPt.yThrust), 5, 0, Math.PI * 2);
-        ctx2.fill();
-      }
-
-      // Ground springing baseline & horizontal thrust indicator
-      ctx2.strokeStyle = pal.border;
-      ctx2.lineWidth = 1.4;
-      ctx2.beginPath(); ctx2.moveTo(padX - 10, toY(0)); ctx2.lineTo(cssW - padX + 10, toY(0)); ctx2.stroke();
-
-      if (typeof ctx2.fillText === 'function') {
-        ctx2.fillStyle = pal.ink;
-        ctx2.font = 'bold 11px system-ui, sans-serif';
-        ctx2.fillText('H = wL\u00B2/(8h) = ' + thrust.horizontalThrustKN.toFixed(1) + ' kN \u00B7 FOS = ' + thrust.factorOfSafety.toFixed(2), padX, 16);
-        ctx2.fillStyle = lineColor;
-        ctx2.fillText('Status: ' + thrust.stabilityStatus + ' (max e = ' + thrust.maxEccentricityM.toFixed(2) + ' m vs t/6 = ' + thrust.middleThirdLimitM.toFixed(2) + ' m)', padX, cssH - 12);
-      }
-    }, [boxW, archShape, spanM, riseM, loadKNm, thickM, stepIdx, isDark, isContrast]);
-
-    var getGA = function() {
-      return (typeof window !== 'undefined' && ((window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess)) || null;
-    };
-
-    var handleDescribe = function() {
-      var ga = getGA();
-      var summary = archShape + ' arch (L=' + spanM + ' m, h=' + riseM + ' m, t=' + thickM.toFixed(2) + ' m): horizontal thrust H = ' + thrust.horizontalThrustKN.toFixed(1) + ' kN, max eccentricity ' + thrust.maxEccentricityM.toFixed(2) + ' m vs middle-third limit ' + thrust.middleThirdLimitM.toFixed(2) + ' m \u2192 ' + thrust.stabilityStatus + ' (FOS ' + thrust.factorOfSafety.toFixed(2) + ').';
-      if (ga && typeof ga.describeGraph === 'function') {
-        var dRes = ga.describeGraph(gaSamples, { name: archShape + ' arch thrust-line eccentricity', xLabel: 'Position x (m)', yLabel: 'Eccentricity (m)' });
-        if (dRes && dRes.text) summary = dRes.text + ' ' + summary;
-      }
-      setGaDesc(summary);
-      if (ga && typeof ga.announceNow === 'function') ga.announceNow(summary, props && props.announceToSR);
-      else if (props && typeof props.announceToSR === 'function') props.announceToSR(summary);
-    };
-
-    var handleSonify = function() {
-      var ga = getGA();
-      if (!ga || typeof ga.sonifyPlan !== 'function' || typeof ga.playPlan !== 'function') {
-        setGaDesc('Audio sonification helper unavailable in this environment.');
-        return;
-      }
-      if (isSonifying && typeof ga.stop === 'function') {
-        ga.stop();
-        setIsSonifying(false);
-        return;
-      }
-      var plan = ga.sonifyPlan(gaSamples, { name: 'Arch thrust eccentricity' });
-      ga.playPlan(plan, { key: 'arccity-thrust-line' });
-      setIsSonifying(true);
-    };
-
-    var handleStepKeyDown = function(e) {
-      var ga = getGA();
-      if (ga && typeof ga.stepperKeyDown === 'function') {
-        ga.stepperKeyDown(e, {
-          points: gaSamples,
-          index: stepIdx,
-          onMove: function(nextIdx) {
-            setStepIdx(nextIdx);
-            var pt = thrust.samples[nextIdx];
-            var msg = pt ? ('x=' + pt.x.toFixed(1) + ' m: arch y=' + pt.yArch.toFixed(2) + ' m, thrust y=' + pt.yThrust.toFixed(2) + ' m, ecc=' + pt.normalEccentricityM.toFixed(2) + ' m') : '';
-            setGaDesc(msg);
-            if (typeof ga.announceNow === 'function') ga.announceNow(msg, props && props.announceToSR);
-          }
-        });
-      }
-    };
-
-    var btnStyle = function(active) {
-      return {
-        minHeight: 44,
-        padding: '8px 12px',
-        borderRadius: 8,
-        border: '1px solid ' + (active ? pal.thrustOk : pal.border),
-        background: active ? pal.activeBg : pal.buttonBg,
-        color: pal.buttonText,
-        fontWeight: 700,
-        fontSize: 12,
-        cursor: 'pointer'
-      };
-    };
-
-    var applyPreset = function(p) {
-      setArchShape(p.shape); setSpanM(p.span); setRiseM(p.rise); setLoadKNm(p.load); setThickM(p.thick);
-      setActivePreset(p.id);
-    };
-
-    return h('section', {
-      'data-arccity-thrust-lab': 'true',
-      'aria-labelledby': 'arccity-thrust-heading',
-      style: {
-        background: pal.panel,
-        color: pal.ink,
-        border: '1px solid ' + pal.border,
-        borderRadius: 12,
-        padding: 14,
-        marginTop: 14
-      }
-    },
-      h('h3', { id: 'arccity-thrust-heading', style: { margin: '0 0 4px', fontSize: 15, fontWeight: 800, color: pal.ink } },
-        'Catenary vs. Semicircular Arch Thrust-Line & Middle-Third Stability Lab'),
-      h('p', { id: 'arccity-thrust-caption', style: { margin: '0 0 10px', fontSize: 12, color: pal.muted } },
-        'Hooke inverted chain y = a\u00B7cosh(x/a) \u00B7 H = wL\u00B2/(8h) = ' + thrust.horizontalThrustKN.toFixed(1) + ' kN \u00B7 Middle-third: ' + (thrust.withinMiddleThird ? 'SAFE (compression-only)' : thrust.stabilityStatus)),
-      h('div', { ref: wrapRef, style: { width: '100%', overflow: 'hidden', borderRadius: 10, border: '1px solid ' + pal.border, background: pal.canvas } },
-        h('canvas', {
-          ref: canvasRef,
-          role: 'img',
-          'aria-labelledby': 'arccity-thrust-heading',
-          'aria-describedby': 'arccity-thrust-caption',
-          'data-arccity-thrust-canvas': 'true',
-          style: { display: 'block', width: '100%', height: 260 }
-        })
-      ),
-      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 10 } },
-        [['catenary', 'Catenary (Hooke)'], ['parabolic', 'Parabolic'], ['semicircular', 'Semicircular'], ['pointed', 'Pointed']].map(function(sh) {
-          return h('button', {
-            key: sh[0],
-            type: 'button',
-            'data-arccity-thrust-shape': sh[0],
-            'aria-pressed': archShape === sh[0] ? 'true' : 'false',
-            style: btnStyle(archShape === sh[0]),
-            onClick: function() { setArchShape(sh[0]); setActivePreset('custom'); }
-          }, sh[1]);
-        }),
-        ARC_THRUST_PRESETS.map(function(p) {
-          return h('button', {
-            key: p.id,
-            type: 'button',
-            'data-arccity-thrust-preset': p.id,
-            'aria-pressed': activePreset === p.id ? 'true' : 'false',
-            style: btnStyle(activePreset === p.id),
-            onClick: function() { applyPreset(p); }
-          }, p.label);
-        })
-      ),
-      h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(145px, 1fr))', gap: 10, marginTop: 10 } },
-        h('div', null,
-          h('label', { htmlFor: 'arc-thrust-span', style: { display: 'block', fontSize: 12, fontWeight: 700, color: pal.ink, marginBottom: 4 } }, 'Span L = ' + spanM + ' m'),
-          h('input', { id: 'arc-thrust-span', type: 'range', min: 6, max: 60, step: 2, value: spanM, style: { width: '100%' }, onChange: function(e) { setSpanM(Number(e.target.value)); setActivePreset('custom'); } })
-        ),
-        h('div', null,
-          h('label', { htmlFor: 'arc-thrust-rise', style: { display: 'block', fontSize: 12, fontWeight: 700, color: pal.ink, marginBottom: 4 } }, 'Rise h = ' + riseM + ' m'),
-          h('input', { id: 'arc-thrust-rise', type: 'range', min: 2, max: 30, step: 1, value: riseM, style: { width: '100%' }, onChange: function(e) { setRiseM(Number(e.target.value)); setActivePreset('custom'); } })
-        ),
-        h('div', null,
-          h('label', { htmlFor: 'arc-thrust-load', style: { display: 'block', fontSize: 12, fontWeight: 700, color: pal.ink, marginBottom: 4 } }, 'Load w = ' + loadKNm + ' kN/m'),
-          h('input', { id: 'arc-thrust-load', type: 'range', min: 5, max: 120, step: 5, value: loadKNm, style: { width: '100%' }, onChange: function(e) { setLoadKNm(Number(e.target.value)); setActivePreset('custom'); } })
-        ),
-        h('div', null,
-          h('label', { htmlFor: 'arc-thrust-thick', style: { display: 'block', fontSize: 12, fontWeight: 700, color: pal.ink, marginBottom: 4 } }, 'Crown thickness t = ' + thickM.toFixed(2) + ' m'),
-          h('input', { id: 'arc-thrust-thick', type: 'range', min: 0.3, max: 3.0, step: 0.1, value: thickM, style: { width: '100%' }, onChange: function(e) { setThickM(Number(e.target.value)); setActivePreset('custom'); } })
-        )
-      ),
-      h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(145px, 1fr))', gap: 8, marginTop: 10, fontSize: 12 } },
-        h('div', { style: { padding: 8, borderRadius: 8, border: '1px solid ' + pal.border } },
-          h('strong', null, 'Thrust H = ' + thrust.horizontalThrustKN.toFixed(1) + ' kN'),
-          h('div', { style: { color: pal.muted } }, 'V = ' + thrust.verticalReactionKN.toFixed(1) + ' kN \u00B7 \u03B8 = ' + thrust.thrustAngleDeg.toFixed(1) + '\u00B0')
-        ),
-        h('div', { style: { padding: 8, borderRadius: 8, border: '1px solid ' + pal.border } },
-          h('strong', null, 'Max Ecc: ' + thrust.maxEccentricityM.toFixed(2) + ' m'),
-          h('div', { style: { color: pal.muted } }, 'Middle-third t/6 = ' + thrust.middleThirdLimitM.toFixed(2) + ' m')
-        ),
-        h('div', { style: { padding: 8, borderRadius: 8, border: '1px solid ' + pal.border } },
-          h('strong', null, 'FOS = ' + thrust.factorOfSafety.toFixed(2)),
-          h('div', { style: { color: pal.muted } }, 'Catenary a = ' + thrust.catenaryParamA.toFixed(2) + ' m')
-        )
-      ),
-      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 10 } },
-        h('button', { type: 'button', 'data-arccity-ga-describe': 'true', style: btnStyle(false), onClick: handleDescribe }, 'Describe Thrust Line'),
-        h('button', { type: 'button', 'data-arccity-ga-sonify': 'true', 'aria-pressed': isSonifying ? 'true' : 'false', style: btnStyle(isSonifying), onClick: handleSonify }, isSonifying ? 'Stop Audio' : 'Sonify Eccentricity'),
-        h('button', {
-          type: 'button',
-          'data-arccity-ga-step': 'true',
-          style: btnStyle(false),
-          onKeyDown: handleStepKeyDown,
-          onClick: function() {
-            var next = (stepIdx + 1) % thrust.samples.length;
-            setStepIdx(next);
-            var pt = thrust.samples[next];
-            setGaDesc('x=' + pt.x.toFixed(1) + ' m \u2192 ecc ' + pt.normalEccentricityM.toFixed(2) + ' m (' + (pt.inMiddleThird ? 'in middle third' : 'outside middle third') + ')');
-          }
-        }, 'Step Voussoirs (Arrows)')
-      ),
-      gaDesc ? h('p', { 'data-arccity-ga-description': 'true', role: 'status', 'aria-live': 'polite', style: { margin: '8px 0 0', fontSize: 12, color: pal.ink } }, gaDesc) : null
-    );
-  }
-
-  if (typeof window !== 'undefined') {
-    window.__alloArcCityPure = Object.freeze({
-      computeArchThrustLine: computeArchThrustLine,
-      ArcCityThrustCanvas: ArcCityThrustCanvas,
-      levelById: levelById,
-      defaultParams: defaultParams,
-      sampleCurve: sampleCurve,
-      classifyShot: classifyShot,
-      arcStructureGuides: arcStructureGuides,
-      arcShotAnalysis: arcShotAnalysis
-    });
-  }
-
   function ArcCitySheetExportBar(p) {
     var R = p.React;
     var st = R.useState(false);
@@ -3754,7 +3196,6 @@
   // Registration + render
   // ══════════════════════════════════════════════════════════════════════
   window.StemLab.registerTool('arccity', {
-    themeMode: 'native',
     icon: '🌆', // 🌆
     label: 'Arc City',
     desc: 'Author functions, re-light a neon city, and battle across two function-powered Circuit Clash arenas.',
@@ -5121,7 +4562,7 @@
           }, equationEls),
           tier === 'practice' ? h('div', { key: 'draghint', style: { fontSize: 11, color: INK, opacity: 0.65, marginBottom: 10 } }, handleEls.length ? t('arccity.drag_hint', 'Tip: drag the glowing handle on the grid — the highlighted numbers update. Or use the sliders.') : t('arccity.slider_hint', 'Tip: use the sliders (or the +/− buttons and arrow keys) to shape the beam.')) : null,
           h('div', { key: 'rows' }, paramRows),
-          h('div', { key: 'btns', className: 'arc-play-actions', style: { display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 8 } },
+          h('div', { key: 'btns', className: 'arc-play-actions', style: { display: 'flex', gap: 10, marginTop: 8 } },
             h('button', { key: 'fire', type: 'button', className: 'arc-fire-btn', ref: focusFireRef, onClick: fire, style: fireBtnStyle }, '⚡ ' + t('arccity.fire', 'Fire beam')),
             h('button', { key: 'reset', type: 'button', onClick: resetLevel, style: resetBtnStyle }, t('arccity.reset_btn', 'Reset')),
             h('button', { key: 'mute', type: 'button', 'aria-label': muted ? t('arccity.unmute', 'Sound is off — turn on') : t('arccity.mute', 'Sound is on — turn off'), onClick: toggleMute, style: resetBtnStyle }, muted ? '🔇' : '🔊'),
@@ -5852,8 +5293,7 @@
               : h('div', { key: 'game' }, introCard, levelBar, progressBar, gauntletBanner,
                 h('div', { key: 'playgrid', className: 'arc-play-grid' },
                   h('div', { key: 'boardcol', className: 'arc-board-col' }, (gauntlet ? gauntletTierLock : tierBar), activeMissionStrip, svg, city3dEl, boardLegend),
-                  h('div', { key: 'ctlcol', className: 'arc-ctl-col' }, controls, gauntletNav, badgeStrip)),
-                h(ArcCityThrustCanvas, { key: 'arccity-thrust-lab', React: React, isDark: THEME === 'dark', isContrast: THEME === 'contrast', reduceMotion: calm || !!(ctx && ctx.reduceMotion), announceToSR: ctx && ctx.announceToSR }))));
+                  h('div', { key: 'ctlcol', className: 'arc-ctl-col' }, controls, gauntletNav, badgeStrip)))));
 
         // ── Tool-scoped shortcuts (§8.1). Bound to the root element rather than to
         // `window`, so there is no global listener to leak and no interference with
@@ -5910,7 +5350,7 @@
             return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>';
           }).join('');
           var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
-            '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; object-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'">' +
+            '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'; object-src \'none\'">' +
             '<meta name="referrer" content="no-referrer"><title>Arc City Function Graphing Lab Sheet</title>' +
             '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:780px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#86198f;margin:0 0 6px;}h2{color:#a21caf;margin:18px 0 6px;font-size:16px;}.idbar{display:flex;flex-wrap:wrap;gap:14px;border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;margin:12px 0;font-size:13px;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#fdf4ff;}.box{border:1.5px solid #c026d3;border-radius:8px;padding:12px;background:#fdf4ff;margin-top:14px;}@media print{body{margin:0;}}@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;}}@media (forced-colors: active){.box,.idbar,th,td{border-color:CanvasText;}}</style></head><body><main>' +
             '<h1>AlloFlow Arc City: Function Graphing Lab Sheet</h1>' +

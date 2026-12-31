@@ -87,8 +87,10 @@ function runAnalyze(exprFns, win) {
   // eslint-disable-next-line no-new-func
   const host = { StemLab: {} };
   new Function('window', fs.readFileSync('stem_lab/stem_graph_access.js', 'utf8'))(host);
+  const evaluator = src.slice(src.indexOf('function gcFallbackEval('), src.indexOf('var GC_STUDY_CFG ='));
+  expect(evaluator).toContain('function gcPlotExpression(');
   new Function('graphAccess', 'window', 'math', 'SOUNDS', 'funcs', 'd', 'win', 'gcCleanExpr', 'updMulti',
-    src.slice(src.indexOf('function gcScanRoots('), src.indexOf('window.__alloGraphAnalysis')) + '\nvar analysisKey="test"; var announceToSR=null;\n' + src.slice(start, end) + '\nrunAnalysis();'
+    evaluator + '\n' + src.slice(src.indexOf('function gcScanRoots('), src.indexOf('window.__alloGraphAnalysis')) + '\nvar analysisKey="test"; var announceToSR=null;\n' + src.slice(start, end) + '\nrunAnalysis();'
   )(host.StemLab._graphAccess, { math: stubMath }, stubMath, { analyzeComplete: () => {} }, funcs, {}, win,
     (e) => e, (u) => Object.assign(captured, u));
   return captured;

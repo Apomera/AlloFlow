@@ -1,4 +1,7 @@
 body.allopedia-page { margin:0; background:#faf8f0 }
+.ap-skip { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; border:0 }
+.ap-skip:focus, .ap-skip:focus-visible { position:static; display:inline-block; width:auto; height:auto; margin:8px; padding:10px 14px; overflow:visible; clip-path:none; white-space:normal; border-radius:10px; background:#085d57; color:#fff; font:700 16px/1.3 system-ui,"Segoe UI",sans-serif; text-decoration:none; outline:3px solid #803b9c; outline-offset:2px }
+@media (prefers-reduced-motion:reduce) { *, *::before, *::after { transition:none!important; animation:none!important; scroll-behavior:auto!important } }
 .ap-reader {
   --ap-ink:#17384a; --ap-green:#085d57; --ap-rule:#b7c8c6; --ap-bg:#faf8f0;
   color:var(--ap-ink); background:var(--ap-bg); font:17px/1.5 system-ui,"Segoe UI",sans-serif;
@@ -50,8 +53,26 @@ body.allopedia-page { margin:0; background:#faf8f0 }
 .ap-reader .ap-headline { margin:.55rem 0 1rem }
 .ap-reader .ap-gallery { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:clamp(.8rem,1.8cqw,1.5rem) }
 .ap-reader .ap-gallery.ap-articles { grid-template-columns:repeat(4,minmax(0,1fr)) }
-.ap-reader .ap-audio-toggle { background:#e7f3eb; border:1.5px solid var(--ap-rule); border-radius:.8rem; padding:.35em .75em }
+.ap-reader .ap-audio-toggle, .ap-reader .ap-text-toggle { background:#e7f3eb; border:1.5px solid var(--ap-rule); border-radius:.8rem; padding:.35em .75em }
 .ap-reader .ap-audio-bar { justify-content:center; margin-top:.9rem }
+.ap-reader .ap-search { margin:.95rem auto 0; max-width:640px; text-align:start }
+.ap-reader .ap-search-label { display:inline-flex; align-items:center; gap:.4em; font-weight:750; font-size:.96em; min-height:0; margin-bottom:.35rem }
+.ap-reader .ap-search-box { display:flex; align-items:center; gap:.5rem }
+.ap-reader .ap-search-box input[type=search] {
+  flex:1 1 auto; min-width:0; min-height:46px; font:inherit; color:var(--ap-ink); background:#fff;
+  border:2px solid var(--ap-rule); border-radius:.85rem; padding:.5em .85em
+}
+.ap-reader .ap-search-box input[type=search]:hover { border-color:var(--ap-green) }
+.ap-reader .ap-search-clear { flex:none; min-height:46px }
+.ap-reader .ap-search-meta { margin-top:.45rem; font-size:.92em; font-weight:650; color:var(--ap-green); min-height:1.35em }
+.ap-reader .ap-search-filters { display:flex; flex-wrap:wrap; justify-content:center; gap:.5rem; margin:0 0 1rem }
+.ap-reader .ap-search-filters button { min-height:44px; padding:.4em .8em; font-size:.92em; border-radius:999px }
+.ap-reader .ap-search-filters button[aria-pressed=true] { background:var(--ap-green); border-color:var(--ap-green); color:#fff }
+.ap-reader .ap-search-empty { margin:1.25rem auto; max-width:560px; padding:1rem 1.2rem; border-radius:1rem; background:#fff; border:1.5px solid var(--ap-rule); text-align:center; font-weight:650 }
+.ap-reader.ap-text-lg { font-size:21px; line-height:1.58 }
+.ap-reader.ap-text-lg p.ap-passage { font-size:clamp(1.68rem,3.1cqw,2.3rem); line-height:1.72 }
+.ap-reader.ap-text-lg .ap-gallery button > span { font-size:1.3em }
+.ap-reader.ap-text-lg .ap-pair { font-size:1.18em }
 .ap-reader.ap-audio-first .ap-gallery .ap-select { border-width:2.5px; border-color:#8db6b1 }
 .ap-reader .ap-tile-active .ap-select, .ap-reader .ap-tile-armed .ap-select { border-color:var(--ap-green); box-shadow:0 0 0 3px #f7d67d, 0 4px 0 var(--ap-green); background:#fffdf4 }
 .ap-reader .ap-ready-cue { display:inline-block; align-self:flex-start; margin:0 .9rem; padding:.22em .65em; border-radius:999px; background:var(--ap-green); color:#fff; font-style:normal; font-size:.86em; font-weight:750 }
@@ -130,6 +151,42 @@ body.allopedia-page { margin:0; background:#faf8f0 }
   .ap-reader .ap-feature figure > svg { width:100%; max-height:145px }
   .ap-reader .ap-feature figcaption { display:flex; flex-wrap:wrap; justify-content:space-around; gap:.5em }
   .ap-reader .ap-bar, .ap-reader .ap-stepper { gap:.4rem }
+}
+@media (prefers-color-scheme:dark) {
+  body.allopedia-page { background:#0f172a }
+  .ap-reader { --ap-ink:#f1f5f9; --ap-green:#2dd4bf; --ap-rule:#475569; --ap-bg:#0f172a; color-scheme:dark }
+  .ap-reader button, .ap-reader select, .ap-reader .ap-search-box input[type=search] { background:#1e293b; color:#f8fafc; border-color:#475569 }
+  .ap-reader button:not(:disabled):hover, .ap-reader select:hover, .ap-reader .ap-search-box input[type=search]:hover { border-color:#2dd4bf; box-shadow:0 2px 0 #2dd4bf }
+  .ap-reader :is(button,select,input,[tabindex]):focus-visible { outline-color:#38bdf8; box-shadow:0 0 0 3px #0f172a }
+  .ap-reader :is(button.ap-primary, button[aria-selected=true], button[aria-expanded=true]) { background:#0f766e; border-color:#2dd4bf; color:#fff }
+  .ap-reader .ap-search-filters button[aria-pressed=true] { background:#0f766e; border-color:#2dd4bf; color:#fff }
+  .ap-reader button[aria-pressed=true]:not([data-search-cat]) { background:#b91c1c; border-color:#f87171; color:#fff }
+  .ap-reader .ap-mark { background:transparent; border-color:transparent; color:#5eead4 }
+  .ap-reader .ap-mark span { background:#facc15; color:#0f172a }
+  .ap-reader .ap-crumb button { background:transparent; border-color:transparent; color:#5eead4 }
+  .ap-reader .ap-audio-toggle, .ap-reader .ap-text-toggle { background:#134e4a; border-color:#2dd4bf; color:#f0fdfa }
+  .ap-reader .ap-offline-save { background:#134e4a; border-color:#2dd4bf; color:#ccfbf1 }
+  .ap-reader .ap-offline-save:not(:disabled):hover { background:#115e59; border-color:#5eead4; box-shadow:0 2px 0 #5eead4 }
+  .ap-reader .ap-offline-save[data-offline-lang-saved="true"] { background:#0f766e; border-color:#5eead4; color:#fff }
+  .ap-reader .ap-offline-clear { background:#1e293b; border-color:#64748b; color:#e2e8f0 }
+  .ap-reader .ap-next-student { background:#450a0a; border-color:#f87171; color:#fecaca }
+  .ap-reader .ap-next-student:not(:disabled):hover { background:#7f1d1d; border-color:#fca5a5; box-shadow:0 2px 0 #fca5a5 }
+  .ap-reader .ap-status:not(:empty) { background:#422006; color:#fef3c7; border:1px solid #d97706 }
+  .ap-reader .ap-gallery .ap-select { background:#1e293b; border-color:#475569; box-shadow:0 4px 0 #020617; color:#f8fafc }
+  .ap-reader .ap-gallery button > small { color:#5eead4 }
+  .ap-reader.ap-audio-first .ap-gallery .ap-select { border-color:#2dd4bf }
+  .ap-reader .ap-tile-active .ap-select, .ap-reader .ap-tile-armed .ap-select { border-color:#5eead4; box-shadow:0 0 0 3px #facc15, 0 4px 0 #2dd4bf; background:#0f2937 }
+  .ap-reader .ap-ready-cue { background:#0f766e; color:#fff }
+  .ap-reader .ap-feature figure, .ap-reader .ap-panel, .ap-reader .ap-card, .ap-reader .ap-search-empty { background:#1e293b; border-color:#475569 }
+  .ap-reader .ap-feature figcaption b { background:#5eead4; color:#0f172a }
+  .ap-reader .ap-panel .ap-bar strong { color:#5eead4 }
+  .ap-reader .ap-voice-badge { background:#334155; border-color:#64748b; color:#e2e8f0 }
+  .ap-reader .ap-voice-badge[data-voice-source="studio"], .ap-reader .ap-tile-studio { background:#134e4a; border-color:#2dd4bf; color:#ccfbf1 }
+  .ap-reader .ap-passage .ap-current { background:#422006; color:#fef08a; border-bottom-color:#facc15 }
+  .ap-reader .ap-passage .ap-word, .ap-reader .ap-tile .ap-word { background:#38bdf8; color:#082f49; box-shadow:0 0 0 2px #38bdf8 }
+  .ap-reader .ap-voice-note:not(:empty) { color:#cbd5e1 }
+  .ap-reader .ap-card { background:#132a27 }
+  .ap-reader .ap-card.ap-activity { background:#2c2214 }
 }
 @media(forced-colors:active) {
   .ap-reader button[aria-selected=true], .ap-reader button[aria-pressed=true] { border:3px solid Highlight; text-decoration:underline }

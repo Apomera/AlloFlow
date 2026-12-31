@@ -22,7 +22,7 @@ describe('UX Quick Wins (2026-12-18): disclosures, asset counts, print, and nav'
     const lbHtml = read('packets-lesson-block.html');
     expect(lbHtml).not.toContain('Nothing is stored in browser storage');
     expect(lbHtml).toContain('anonymous studio firm-up queues');
-    expect(lbHtml).toContain('all 14 Literacy and Visual Math teaching studios');
+    expect(lbHtml).toContain('all 18 Literacy and Visual Math teaching studios');
     expect(lbHtml).toContain('Word Chaining, Spelling, Morphology, and Vocabulary');
 
     const wkHtml = read('packets-week-planner.html');
@@ -35,15 +35,15 @@ describe('UX Quick Wins (2026-12-18): disclosures, asset counts, print, and nav'
     expect(html).not.toContain('Not built as a dedicated morphology/syllable-division routine yet');
     expect(html).toContain('href="packets-morphology-teach.html"');
     expect(html).toContain('22 languages across Starter Packs, print cards, Results family notes, check intros, and live teaching studios; 14 full maker audio and bilingual bundles');
-    expect(html).toContain('14 on-screen Direct Instruction teaching studios');
+    expect(html).toContain('18 on-screen Direct Instruction teaching studios');
     expect(html).toContain('href="packets-lesson-block.html"');
     expect(html).toContain('href="packets-week-planner.html"');
   });
 
   it('matches actual local file and script counts in proof drawers', () => {
     const checks = [
-      ['packets-sound-check.html', 'fifteen files', 'ten scripts', 15, 10],
-      ['packets-cat.html', 'sixteen core files', 'eleven scripts', 16, 11],
+      ['packets-sound-check.html', 'sixteen files', 'eleven scripts', 16, 11],
+      ['packets-cat.html', 'seventeen core files', 'twelve scripts', 17, 12],
       ['packets-math-studio.html', 'five files', 'two small scripts', 5, 2],
     ];
     for (const [file, filesText, scriptsText, total, scriptCount] of checks) {
@@ -61,10 +61,10 @@ describe('UX Quick Wins (2026-12-18): disclosures, asset counts, print, and nav'
     expect(read('packets-try.html')).toContain('packets-open.html and packets-lesson.html');
   });
 
-  it('mentions the 14 live DI studios in packets-about.html while preserving existing test invariants', () => {
+  it('mentions the 18 live DI studios in packets-about.html while preserving existing test invariants', () => {
     const html = read('packets-about.html');
     expect(html).toContain('Eighteen offline makers');
-    expect(html).toContain('Fourteen live on-screen Direct Instruction teaching studios');
+    expect(html).toContain('Eighteen live on-screen Direct Instruction teaching studios');
     expect(html).toContain('href="packets-lesson-block.html"');
     expect(html).toContain('href="packets-week-planner.html"');
   });
@@ -142,8 +142,59 @@ describe('UX Quick Wins (2026-12-18): standalone studio focus & Escape hygiene',
   it('returns focus to the board-toggle button on Escape in all 14 standalone studios', () => {
     for (const f of studioFiles) {
       const src = read(f);
-      expect(src, f).toMatch(/k === 'escape' && doc\.body\.classList\.contains\('[a-z]+-board-mode'\).*wireBoardEscapeFocus\(doc, \{ toggleId: '[a-z]+-board-toggle' \}\)/);
+      // Some studios guard the live screen separately so Escape can close
+      // a disclosure when board mode is inactive. Match both control flows.
+      const code = src.replace(/\s+/g, ' ');
+      const toggle = code.match(/CORE\.wireBoardEscapeFocus\(doc, \{ toggleId: '([a-z]+)-board-toggle' \}\)/);
+      expect(toggle, f).toBeTruthy();
+      const id = toggle[1];
+      const guard = code.slice(code.lastIndexOf("if (k === 'escape'", toggle.index), toggle.index);
+      const board = "doc.body.classList.contains('" + id + "-board-mode')) { ev.preventDefault(); ";
+      expect([
+        "if (k === 'escape' && " + board,
+        "if (k === 'escape') { if (!$('" + id + "-live').hidden && " + board
+      ], f).toContain(guard);
     }
+
+    // Verify runtime board-mode Escape focus return and cancel aria-pressed reset on Balance-Scale studio
+    const dom = new JSDOM(read('packets-balance-teach.html'), {
+      url: 'https://packets.test/packets-balance-teach.html',
+      runScripts: 'outside-only',
+    });
+    const w = dom.window;
+    const d = w.document;
+    opened.push(w);
+    w.TextEncoder = TextEncoder;
+    w.TextDecoder = TextDecoder;
+    const ctx = dom.getInternalVMContext();
+    for (const s of [
+      'packets-page.js',
+      'packets_station_bilingual.js',
+      'packets_handoff.js',
+      'packets_family_note.js',
+      'packets_studio_helpers.js',
+      'packets_teach_studio_core.js',
+      'packets_di_example_builder.js',
+      'packets_math_instruction.js',
+      'packets_balance_teach_studio.js',
+    ]) {
+      vm.runInContext(read(s), ctx, { filename: s });
+    }
+    d.getElementById('bs-start').click();
+    expect(d.getElementById('bs-live').hidden).toBe(false);
+    const toggle = d.getElementById('bs-board-toggle');
+    toggle.click();
+    expect(d.body.classList.contains('bs-board-mode')).toBe(true);
+    expect(toggle.getAttribute('aria-pressed')).toBe('true');
+    d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(d.body.classList.contains('bs-board-mode')).toBe(false);
+    expect(toggle.getAttribute('aria-pressed')).toBe('false');
+    expect(d.activeElement?.id, 'packets-balance-teach.html Escape focus').toBe('bs-board-toggle');
+    toggle.click();
+    expect(toggle.getAttribute('aria-pressed')).toBe('true');
+    d.getElementById('bs-cancel').click();
+    expect(d.body.classList.contains('bs-board-mode')).toBe(false);
+    expect(toggle.getAttribute('aria-pressed')).toBe('false');
   });
 
   it('moves focus across live/done/setup transitions and restores aria-pressed on cancel in chain, morphology, and sentence studios', () => {

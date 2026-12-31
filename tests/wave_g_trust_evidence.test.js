@@ -25,6 +25,7 @@ const EXPECTED_DISCLAIMER =
 const EXPECTED_FLAGSHIP_FILES = [
   'pps-launch.html',
   'pae-study.html',
+  'pae-library.html',
   'allopedia-k3.html',
   'ada-title2-workbench.html',
   'packets-sel.html',
@@ -126,7 +127,7 @@ describe('Wave G — Automated Pre-Audit Engineering Trust Evidence Packet', () 
     expect(statusOut).toBe('');
   });
 
-  it('validates PPS-PRE-AUDIT-EVIDENCE.json schema, disclaimer, 12 flagship pages, 757 MP3 clips, and 5 passing gates', () => {
+  it('validates the evidence schema, disclaimer, both PAE pages, all PAE and AlloPedia banks, and 5 passing gates', () => {
     const raw = readFileSync(EVIDENCE_JSON_PATH, 'utf8');
     const report = JSON.parse(raw);
 
@@ -137,12 +138,12 @@ describe('Wave G — Automated Pre-Audit Engineering Trust Evidence Packet', () 
     expect(report.nonCertificationNotice.certifiesWcagCompliance).toBe(false);
     expect(report.nonCertificationNotice.replacesManualVpatTesting).toBe(false);
 
-    // 12 flagship pages with 3-way parity and CSP meta
+    // Include both standalone PAE pages in the mirror and CSP check.
     expect(report.flagshipPages.map((p) => p.file)).toEqual(EXPECTED_FLAGSHIP_FILES);
-    expect(report.summary.flagshipPageCount).toBe(12);
-    expect(report.summary.flagshipExistsCount).toBe(12);
-    expect(report.summary.flagshipCspCount).toBe(12);
-    expect(report.summary.flagshipThreeWayParityCount).toBe(12);
+    expect(report.summary.flagshipPageCount).toBe(13);
+    expect(report.summary.flagshipExistsCount).toBe(13);
+    expect(report.summary.flagshipCspCount).toBe(13);
+    expect(report.summary.flagshipThreeWayParityCount).toBe(13);
     expect(report.summary.allFlagshipThreeWayParity).toBe(true);
     expect(report.summary.allFlagshipHaveCsp).toBe(true);
 
@@ -161,11 +162,17 @@ describe('Wave G — Automated Pre-Audit Engineering Trust Evidence Packet', () 
       expect(page.mirrorParity.threeWayParity).toBe(true);
     }
 
-    // Offline studio audio counts: 237 PAE + 520 AlloPedia = 757
+    // This report covers PAE and AlloPedia. The district bundle also has reading and fluency clips.
     expect(report.offlineAudio.pae.clipCount).toBe(237);
-    expect(report.offlineAudio.allopedia.clipCount).toBe(520);
-    expect(report.offlineAudio.totalClips).toBe(757);
-    expect(report.summary.offlineAudioTotalClips).toBe(757);
+    expect(report.offlineAudio.paeBridge.clipCount).toBe(100);
+    expect(report.offlineAudio.paeBridge.totalBytes).toBeGreaterThan(0);
+    expect(report.offlineAudio.paeMultilingual.clipCount).toBe(720);
+    expect(report.offlineAudio.paePrelit.clipCount).toBe(528);
+    expect(report.offlineAudio.allopedia.clipCount).toBe(624);
+    expect(report.offlineAudio.allManifestsPresent).toBe(true);
+    expect(report.offlineAudio.totalClips).toBe(2209);
+    expect(report.summary.offlineAudioPaeClips).toBe(1585);
+    expect(report.summary.offlineAudioTotalClips).toBe(2209);
 
     // All 5 repo gates passed
     expect(report.gates).toHaveLength(5);

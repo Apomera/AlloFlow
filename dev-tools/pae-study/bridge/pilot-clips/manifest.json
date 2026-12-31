@@ -1,0 +1,36 @@
+{
+  "language": "en",
+  "source": "AlloFlow pilot listening cards, synthetic speech",
+  "clips": {
+    "bus-2.mp3": {
+      "text": "Take bus two.",
+      "bytes": 13173,
+      "sha256": "c0dd6e169a07bde6e9d5e1af77c0cfc500727f383f8ad550ce9987a42941fcba"
+    },
+    "bus-5.mp3": {
+      "text": "Take bus five.",
+      "bytes": 13173,
+      "sha256": "fa57dc8d2e87a0d646496988603e1ca693021ec8bbc286c512634ec616ab2dda"
+    },
+    "bus-10.mp3": {
+      "text": "Take bus ten.",
+      "bytes": 13173,
+      "sha256": "84cf2da0192ec886fb0932d01b5023bb1774c09a1b3ceab265bc83f1467f58d7"
+    },
+    "time-10.mp3": {
+      "text": "Your appointment is at ten.",
+      "bytes": 18213,
+      "sha256": "b1ca37285f282e5670180dfce358b6eb718e164e9a326a6156e1a110d4645e6f"
+    },
+    "time-3.mp3": {
+      "text": "Your appointment is at three.",
+      "bytes": 18213,
+      "sha256": "09a1dc60d82f5075b57e34ad2c13fa545b938251705317b6bfe19f9a1e561df2"
+    },
+    "time-9.mp3": {
+      "text": "Your appointment is at nine.",
+      "bytes": 18213,
+      "sha256": "cbd020c44c5a05cbdbef85e7796e7037c34ad30e4811648e1d2c7aea07747d50"
+    }
+  }
+}

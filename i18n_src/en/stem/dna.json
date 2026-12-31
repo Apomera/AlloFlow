@@ -876,6 +876,26 @@
     "model_view": "Model view",
     "flat_ladder": "Flat ladder",
     "helix_3d": "3D helix",
-    "return_station": "Return to station"
+    "return_station": "Return to station",
+    "chargaff_title": "Chargaff's Rule & Thermal Stability (H-Bond) Lab",
+    "chargaff_freeze": "📌 Freeze wild-type",
+    "chargaff_restore": "↺ Restore wild-type",
+    "chargaff_clear": "Clear",
+    "chargaff_trials_aria": "Compare GC-rich versus AT-rich helix stability",
+    "chargaff_try_label": "Compare helix stability:",
+    "chargaff_gc_rich": "🔥 GC-Rich (3 H-bonds/bp)",
+    "chargaff_at_rich": "❄️ AT-Rich (2 H-bonds/bp)",
+    "chargaff_gc_card": "GC Content (G≡C)",
+    "chargaff_hb_card": "Total Hydrogen Bonds",
+    "chargaff_tm_card": "Est. Melting Temp (Tₘ)",
+    "helix_hbond_summary_aria": "Current helix: {at} A-T pairs (2 H-bonds each) and {gc} G-C pairs (3 H-bonds each), total {hb} hydrogen bonds, estimated Tm {tm} degrees Celsius.",
+    "helix_baseline_summary_aria": " Wild-type baseline: {hb} hydrogen bonds, Tm {tm} degrees Celsius.",
+    "notebook_exported_sr": "Downloaded printable DNA Lab Notebook (.html).",
+    "notebook_exported_toast": "DNA Lab Notebook (.html) downloaded",
+    "cvd_on_sr": "Okabe-Ito colorblind-safe base-pair palette with shape cues enabled.",
+    "cvd_off_sr": "Standard base-pair palette restored.",
+    "cvd_palette_btn": "Colorblind Palette",
+    "export_notebook_html_aria": "Export DNA Lab Notebook as printable HTML",
+    "export_notebook_html": "Export Lab Notebook (.html)"
   }
 }

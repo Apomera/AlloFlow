@@ -1058,9 +1058,10 @@
       if (act === 'life_money') {
         if (item.task === 'budget') {
           var tbl = el('table', 'paper-ls-table');
+          tbl.setAttribute('aria-label', 'Store item prices');
           var thead = el('thead');
           var hr = el('tr');
-          ['Pick', 'Store Item', 'Price'].forEach(function (h) { hr.appendChild(el('th', '', h)); });
+          ['Pick', 'Store Item', 'Price'].forEach(function (h) { var th = el('th', '', h); th.scope = 'col'; hr.appendChild(th); });
           thead.appendChild(hr);
           tbl.appendChild(thead);
           var tbody = el('tbody');
@@ -1082,9 +1083,10 @@
           keyEntries.push('Scenario ' + idx + ': At least ' + (item.minItems || 1) + ' items at or under ' + fmtCents(item.budgetCents) + (reqNames.length ? ' (must include ' + reqNames.join(', ') + ')' : '') + '.');
         } else {
           var mTbl = el('table', 'paper-ls-table');
+          mTbl.setAttribute('aria-label', 'Bills and coins count workspace');
           var mHead = el('thead');
           var mhr = el('tr');
-          ['$20', '$10', '$5', '$1', '25\u00a2', '10\u00a2', '5\u00a2', '1\u00a2'].forEach(function (d) { mhr.appendChild(el('th', '', d)); });
+          ['$20', '$10', '$5', '$1', '25\u00a2', '10\u00a2', '5\u00a2', '1\u00a2'].forEach(function (d) { var th = el('th', '', d); th.scope = 'col'; mhr.appendChild(th); });
           mHead.appendChild(mhr);
           mTbl.appendChild(mHead);
           var mBody = el('tbody');
@@ -1104,10 +1106,11 @@
         var runs = Array.isArray(item.runs) ? item.runs : [];
         if (stops.length && runs.length) {
           var tt = el('table', 'paper-ls-table');
+          tt.setAttribute('aria-label', 'Transit schedule timetable');
           var tth = el('thead');
           var tthr = el('tr');
-          tthr.appendChild(el('th', '', 'Run'));
-          stops.forEach(function (st) { tthr.appendChild(el('th', '', st)); });
+          var thRun = el('th', '', 'Run'); thRun.scope = 'col'; tthr.appendChild(thRun);
+          stops.forEach(function (st) { var th = el('th', '', st); th.scope = 'col'; tthr.appendChild(th); });
           tth.appendChild(tthr);
           tt.appendChild(tth);
           var ttb = el('tbody');
@@ -1160,10 +1163,11 @@
           var basketMap = Object.create(null);
           baskets.forEach(function (b) { basketMap[b.id] = b.label; });
           var lt = el('table', 'paper-ls-table');
+          lt.setAttribute('aria-label', 'Laundry sorting checklist');
           var lth = el('thead');
           var lthr = el('tr');
-          lthr.appendChild(el('th', '', 'Garment & Care Tags'));
-          baskets.forEach(function (b) { lthr.appendChild(el('th', '', b.label)); });
+          var thGm = el('th', '', 'Garment & Care Tags'); thGm.scope = 'col'; lthr.appendChild(thGm);
+          baskets.forEach(function (b) { var th = el('th', '', b.label); th.scope = 'col'; lthr.appendChild(th); });
           lth.appendChild(lthr);
           lt.appendChild(lth);
           var ltb = el('tbody');
@@ -1201,9 +1205,10 @@
         var calEvents = Array.isArray(item.events) ? item.events : [];
         if (calEvents.length) {
           var ct = el('table', 'paper-ls-table');
+          ct.setAttribute('aria-label', 'Calendar schedule events');
           var cth = el('thead');
           var cthr = el('tr');
-          ['Date / Day', 'Time', 'Event', 'Details'].forEach(function (h) { cthr.appendChild(el('th', '', h)); });
+          ['Date / Day', 'Time', 'Event', 'Details'].forEach(function (h) { var th = el('th', '', h); th.scope = 'col'; cthr.appendChild(th); });
           cth.appendChild(cthr);
           ct.appendChild(cth);
           var ctb = el('tbody');
@@ -1463,7 +1468,7 @@
 
       if (act === 'life_money') {
         if (item.task === 'budget') {
-          body.push('<table class="ws-table"><thead><tr><th>Pick</th><th>Store Item</th><th>Price</th></tr></thead><tbody>');
+          body.push('<table class="ws-table" aria-label="Store items and prices"><thead><tr><th scope="col">Pick</th><th scope="col">Store Item</th><th scope="col">Price</th></tr></thead><tbody>');
           (Array.isArray(item.storeItems) ? item.storeItems : []).forEach(function (si) {
             body.push('<tr><td><span class="ws-box" aria-hidden="true"></span></td><td>' + wsEsc(si.name + (si.required ? ' (required)' : '')) + '</td><td>' + wsEsc(fmtCents(si.cents)) + '</td></tr>');
           });
@@ -1472,7 +1477,7 @@
           var reqNames = (Array.isArray(item.storeItems) ? item.storeItems : []).filter(function (s) { return s.required; }).map(function (s) { return s.name; });
           keyEntries.push('Scenario ' + idx + ': At least ' + (item.minItems || 1) + ' items at or under ' + fmtCents(item.budgetCents) + (reqNames.length ? ' (must include ' + reqNames.join(', ') + ')' : '') + '.');
         } else {
-          body.push('<table class="ws-table"><thead><tr><th>$20</th><th>$10</th><th>$5</th><th>$1</th><th>25\u00a2</th><th>10\u00a2</th><th>5\u00a2</th><th>1\u00a2</th></tr></thead><tbody><tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr></tbody></table>');
+          body.push('<table class="ws-table" aria-label="Money denominations counting mat"><thead><tr><th scope="col">$20</th><th scope="col">$10</th><th scope="col">$5</th><th scope="col">$1</th><th scope="col">25\u00a2</th><th scope="col">10\u00a2</th><th scope="col">5\u00a2</th><th scope="col">1\u00a2</th></tr></thead><tbody><tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr></tbody></table>');
           body.push('<p class="ws-ans">Counted Amount: $________</p>');
           keyEntries.push('Scenario ' + idx + ': ' + (item.target || fmtCents(item.targetCents)) + '.');
         }
@@ -1481,7 +1486,7 @@
         var stops = Array.isArray(item.stops) ? item.stops : [];
         var runs = Array.isArray(item.runs) ? item.runs : [];
         if (stops.length && runs.length) {
-          body.push('<table class="ws-table"><thead><tr><th>Run</th>' + stops.map(function (st) { return '<th>' + wsEsc(st) + '</th>'; }).join('') + '</tr></thead><tbody>');
+          body.push('<table class="ws-table" aria-label="Transit schedule"><thead><tr><th scope="col">Run</th>' + stops.map(function (st) { return '<th scope="col">' + wsEsc(st) + '</th>'; }).join('') + '</tr></thead><tbody>');
           runs.forEach(function (run) {
             body.push('<tr><td>' + wsEsc(run.label || '') + '</td>' + (Array.isArray(run.times) ? run.times : []).map(function (tm) { return '<td>' + wsEsc(tm) + '</td>'; }).join('') + '</tr>');
           });
@@ -1520,7 +1525,7 @@
           var garments = Array.isArray(item.garments) ? item.garments : [];
           var basketMap = Object.create(null);
           baskets.forEach(function (b) { basketMap[b.id] = b.label; });
-          body.push('<table class="ws-table"><thead><tr><th>Garment &amp; Care Tags</th>' + baskets.map(function (b) { return '<th>' + wsEsc(b.label) + '</th>'; }).join('') + '</tr></thead><tbody>');
+          body.push('<table class="ws-table" aria-label="Garment laundry sorting chart"><thead><tr><th scope="col">Garment &amp; Care Tags</th>' + baskets.map(function (b) { return '<th scope="col">' + wsEsc(b.label) + '</th>'; }).join('') + '</tr></thead><tbody>');
           var ansParts = [];
           garments.forEach(function (gm) {
             var tagTxt = Array.isArray(gm.badges) && gm.badges.length ? ' (' + gm.badges.join(', ') + ')' : '';
@@ -1541,7 +1546,7 @@
         if (item.scenario) body.push('<p class="ws-sub">' + wsEsc(item.scenario) + '</p>');
         var calEvs = Array.isArray(item.events) ? item.events : [];
         if (calEvs.length) {
-          body.push('<table class="ws-table"><thead><tr><th>Date / Day</th><th>Time</th><th>Event</th><th>Details</th></tr></thead><tbody>');
+          body.push('<table class="ws-table" aria-label="Calendar event schedule"><thead><tr><th scope="col">Date / Day</th><th scope="col">Time</th><th scope="col">Event</th><th scope="col">Details</th></tr></thead><tbody>');
           calEvs.forEach(function (ev) {
             body.push('<tr><td>' + wsEsc(ev.day || '') + '</td><td>' + wsEsc(ev.time || '') + '</td><td>' + wsEsc(ev.title || '') + '</td><td>' + wsEsc(ev.note || '') + '</td></tr>');
           });

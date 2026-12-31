@@ -67,7 +67,13 @@
         "url": "https://illustrativemathematics.org/k-5/",
         "use": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
       }
-    ]
+    ],
+    "workflowRevision": {
+      "coreResourceIds": [
+        "ap-directions",
+        "ap-visual-1"
+      ]
+    }
   },
   "sourceTopic": "Area and Perimeter",
   "history": [
@@ -77,24 +83,24 @@
       "title": "The Fence and the Floor",
       "timestamp": "2026-07-21T12:00:00.000Z",
       "data": {
-        "body": "**Due:** (your teacher will tell you)\n\nTwo numbers describe every rectangle, and mixing them up is the single most common mistake in this whole topic. Today you make sure that never happens to you.\n\n1. Read **The Fence and the Floor** — one picture holds the whole idea.\n2. Learn the words in the **Glossary**, then win the **Word Scramble**.\n3. Keep the **Which One Do I Need?** chart open while you work.\n4. Do the **Practice Problems** — draw each rectangle before you calculate.\n5. Sort the cards in **Fence or Floor?**\n6. Take the quiz — question 5 has two rectangles that trick almost everyone.\n7. Lock the ideas in with **Remember Fence and Floor** — study the example aid, then make one your own.\n8. Finish with **Design Challenge: The Best Garden From 24 Feet of Fence** — use what you learned on a real problem, and mark every guess as a guess.\n\nRemember: perimeter is measured in regular units (feet), area is measured in SQUARE units (square feet). If your units are wrong, your answer is wrong. 📏\n\nPicture panels: Around and inside; Measure the shape; Same fence, different space; Choose the right quantity. Exact tiled diagrams use a consistent square unit within each comparison. Object cartoons illustrate jobs only and are not scale drawings. Colored edges show distance around; filled tiles show covered space. Native captions supply dimensions and units.",
+        "body": "## Trace the fence, cover the yard\n\nA fence follows the edge. I add the lengths of all four sides to find the perimeter. Tiles cover the inside. I count the squares to find the area.\n\n**Your turn**\n\nTrace the edge of the yard in the picture, then point to one row of tiles. Imagine a smaller yard 3 feet by 2 feet. How many feet of fence and how many square feet of tiles would it need?\n\n**Check your thinking**\n\nDid you count two long sides and two short sides? Can you show two rows of three tiles? Label each answer with its unit.\n\nYou can use paper or share your idea in your own way. You can stop here.\n\n## More practice\n\nShow a length in feet and an area in square feet. Look for which measure each job needs.\n\n1. Read **The Fence and the Floor**. Trace what goes around and point to what goes inside.\n2. Explore **Measurement Words**. For extra practice, try **Word Scramble**. On paper, sketch or explain one term.\n3. Keep the **Which One Do I Need?** chart open while you work.\n4. Try **Practice Problems**. Draw each rectangle before calculating.\n5. Sort the cards in **Fence or Floor?**\n6. Take the quiz. For the last comparison, check both measures.\n7. Use the example in **Remember Fence and Floor**, then make your own memory aid.\n8. Try **Design Challenge: The Best Garden From 24 Feet of Fence**. Show how you checked the fence length.\n\nFind or draw a rectangle. You can use a grid 4 squares long and 2 squares wide. Work out the perimeter and area. Compare the units you used.\n\nPicture panels: Around and inside; Measure the shape; Same fence, different space; Choose the right quantity. Exact tiled diagrams use a consistent square unit within each comparison. Object cartoons illustrate jobs only and are not scale drawings. Colored edges show distance around; filled tiles show covered space. Native captions supply dimensions and units.",
         "objectives": [
           {
+            "id": "ap-goal-show-learning",
+            "label": "I showed the fence length and tile area of a 3-by-2 yard",
+            "kind": "manual",
+            "resourceRef": "ap-visual-1"
+          },
+          {
             "id": "ap-goal-scramble",
-            "label": "Win the Word Scramble",
+            "label": "Try every word in Word Scramble",
             "kind": "game",
             "gameType": "wordScramble",
             "resourceRef": "ap-glossary"
           },
           {
-            "id": "ap-goal-xp",
-            "label": "Earn 25 XP",
-            "kind": "xp",
-            "amount": 25
-          },
-          {
             "id": "ap-goal-measure",
-            "label": "I measured a real room or object and found both its perimeter and area",
+            "label": "I found both measures for a rectangle I chose or drew",
             "kind": "manual"
           }
         ],
@@ -133,7 +139,7 @@
           }
         ]
       },
-      "meta": "3rd-4th Grade • 3 goals • hands-on measurement"
+      "meta": "3rd-4th Grade • 3 goals • picture task and longer practice"
     },
     {
       "id": "ap-reading",
@@ -1054,88 +1060,143 @@
         "questions": [
           {
             "type": "mcq",
-            "question": "What does PERIMETER measure?",
+            "question": "What does perimeter measure?",
             "options": [
-              "The amount of space that is covered inside a shape",
-              "The distance all the way around the outside of a shape",
-              "How heavy a shape would be if you could pick it up",
-              "The length of the longest single side of a shape"
+              "Space covered inside a shape",
+              "Distance around a shape’s edge",
+              "Number of corners on a shape",
+              "Length of the longest side"
             ],
-            "correctAnswer": "The distance all the way around the outside of a shape",
+            "correctAnswer": "Distance around a shape’s edge",
             "conceptLabel": "perimeter meaning",
-            "studyKey": "question-163d612e1c"
+            "studyKey": "question-163d612e1c",
+            "optionFeedback": [
+              "Covering the inside takes tiles. Think about the path a fence follows.",
+              "A trip along every edge brings you back to the starting point. Add all those lengths.",
+              "Two rectangles can each have four corners and very different sizes. What would you measure with a string?",
+              "Trace one long side. How much farther would you go to get back to your starting point along the edges?"
+            ],
+            "transferPrompt": "Trace a rectangle on paper or in the air. Describe how to find its perimeter without missing or repeating a side.",
+            "transferCriteria": [
+              "I chose a starting point and returned to it.",
+              "I included every side once."
+            ]
           },
           {
             "type": "mcq",
-            "question": "A rectangle is 6 meters by 4 meters. What is its area?",
+            "question": "A rug is 6 meters long and 4 meters wide. What is its area?",
             "options": [
-              "20 meters",
+              "20 square meters",
               "10 square meters",
               "24 square meters",
-              "24 meters"
+              "24 linear meters"
             ],
             "correctAnswer": "24 square meters",
             "conceptLabel": "computing area",
-            "studyKey": "question-d0efa09a1b"
+            "studyKey": "question-d0efa09a1b",
+            "optionFeedback": [
+              "Adding 6, 4, 6 and 4 measures the border. Try counting rows of squares inside it.",
+              "Adding the length and width joins two sides. How many squares would fill four rows of six?",
+              "Each of four rows holds six square meters. Four times six counts all the tiles inside the border.",
+              "You counted the right number of tiles. Which unit measures the surface a tile covers?"
+            ],
+            "transferPrompt": "A mat measures 5 meters by 3 meters. Sketch or describe its rows of unit squares. How much space does it cover?",
+            "transferCriteria": [
+              "I showed how many rows and how many squares in each.",
+              "I gave the total in square meters."
+            ]
           },
           {
             "type": "mcq",
-            "question": "Why is area measured in SQUARE units?",
+            "question": "Why do we use square units for area?",
             "options": [
-              "Because rectangles and squares always have four square corners",
-              "Because you always multiply two numbers together to find it",
-              "It is just a naming tradition from long ago with no real reason",
-              "Because you are counting how many unit squares cover the shape"
+              "We count the corners of the shape",
+              "We add each side length twice",
+              "We measure one side of a square",
+              "We count squares covering the inside"
             ],
-            "correctAnswer": "Because you are counting how many unit squares cover the shape",
+            "correctAnswer": "We count squares covering the inside",
             "conceptLabel": "why square units",
-            "studyKey": "question-ede2e5d3fc"
+            "studyKey": "question-ede2e5d3fc",
+            "optionFeedback": [
+              "A small and a large square both have four corners. What changes when one square gets bigger?",
+              "Adding lengths around a rectangle measures its edge. What would you count to cover a floor?",
+              "One side gives a length. Imagine placing tiles in rows across the floor.",
+              "Unit squares fit together without gaps or overlaps. Their count tells how much surface is covered."
+            ],
+            "transferPrompt": "A partner lays six square tiles but leaves gaps. Show how to arrange them into a rectangle that uses all six.",
+            "transferCriteria": [
+              "I used equal squares with no gaps or overlaps.",
+              "I described the area in square units."
+            ]
           },
           {
             "type": "mcq",
-            "question": "Which job needs PERIMETER, not area?",
+            "question": "Which job needs the perimeter of a rectangular room?",
             "options": [
-              "Buying baseboard trim to go around a room",
-              "Buying carpet for the room's floor",
-              "Buying paint for the room's ceiling",
-              "Buying tile for the bathroom floor"
+              "Fitting trim along all four walls",
+              "Covering the floor with a carpet",
+              "Painting the whole ceiling blue",
+              "Tiling the entire floor with squares"
             ],
-            "correctAnswer": "Buying baseboard trim to go around a room",
+            "correctAnswer": "Fitting trim along all four walls",
             "conceptLabel": "choosing the right measure",
-            "studyKey": "question-714178f9ed"
+            "studyKey": "question-714178f9ed",
+            "optionFeedback": [
+              "Trim follows the room’s edges. Add the lengths where each wall meets the floor.",
+              "Carpet must cover the whole surface. Look for an item that follows a line.",
+              "Paint spreads over the ceiling. What material goes along the boundary?",
+              "A row around the outside would miss the middle of the floor. Which job needs just that outer path?"
+            ],
+            "transferPrompt": "A picture has a ribbon border and a paper backing. Which job uses length, and which uses area? Explain why.",
+            "transferCriteria": [
+              "I matched one material to the edge.",
+              "I matched the other to the surface."
+            ]
           },
           {
             "type": "mcq",
-            "question": "Rectangle A is 5 by 5. Rectangle B is 1 by 9. What is true about them?",
+            "question": "Garden A is 5 feet by 5 feet. Garden B is 1 foot by 9 feet. Which comparison is true?",
             "options": [
-              "They have the same area but different perimeters",
-              "B has more area because it is longer",
-              "They have the same perimeter but A has much more area",
-              "They are identical in every way"
+              "Equal area, different fence lengths",
+              "Longer fence and more area for B",
+              "Equal fence lengths, more area for A",
+              "Equal area and equal fence lengths"
             ],
-            "correctAnswer": "They have the same perimeter but A has much more area",
+            "correctAnswer": "Equal fence lengths, more area for A",
             "conceptLabel": "same perimeter different area",
-            "studyKey": "question-4ce565c468"
+            "studyKey": "question-4ce565c468",
+            "optionFeedback": [
+              "Compare five rows of five with one row of nine. Do the two gardens cover the same number of squares?",
+              "B has a long side and a very short side. Add all four sides and count the squares inside before deciding.",
+              "Both fences are 20 feet. Garden A covers 25 square feet and B covers 9 square feet.",
+              "A match around the edges does not settle the inside. Multiply the side lengths of each garden."
+            ],
+            "transferPrompt": "A gardener has 16 feet of fence. Compare a 4-by-4 garden with a 3-by-5 garden. Which covers more space?",
+            "transferCriteria": [
+              "I checked that both use 16 feet of fence.",
+              "I compared the two areas in square feet."
+            ]
           },
           {
             "type": "shortAnswer",
-            "question": "A classmate says a room is '48 feet of carpet.' What is wrong with that statement, and how should it be written?",
-            "expectedAnswer": "Carpet covers a floor, which is area, so it should be measured in SQUARE feet — 48 square feet. Plain feet measures a length like perimeter, so the units describe the wrong quantity.",
+            "question": "A floor is covered by 48 tiles, each one square foot. Why is “48 feet” the wrong unit for the floor’s area?",
+            "expectedAnswer": "The floor covers 48 square feet. Feet alone measure a length, such as the distance along a wall.",
             "conceptLabel": "why square units"
           },
           {
             "type": "shortAnswer",
-            "question": "You have 20 feet of fence. Describe two different rectangles you could build and say which gives more space inside.",
-            "expectedAnswer": "Examples: a 5 by 5 square has perimeter 20 and area 25 square feet; a 2 by 8 rectangle has perimeter 20 and area only 16 square feet. The square-shaped one gives more space from the same fence.",
+            "question": "Use 20 feet of fence for a rectangle. Give two different designs and compare the space inside.",
+            "expectedAnswer": "For example, 5 feet by 5 feet and 2 feet by 8 feet each use 20 feet of fence. The first covers 25 square feet and the second covers 16 square feet. Accept other valid pairs and comparisons.",
             "conceptLabel": "same perimeter different area"
           }
         ],
         "reflections": [
           {
-            "text": "Measure something in your home. What is its perimeter and its area?"
+            "text": "Choose a rectangle from the lesson or draw your own. How can you check its perimeter and area?"
           },
           {
-            "text": "If you were designing a garden with a fixed amount of fence, what shape would you choose and why?"
+            "text": "You have a fixed length of fence. Which two garden designs would you compare, and why?"
           }
         ]
       },

@@ -3310,12 +3310,12 @@
     .nk-workspace[data-theme=contrast] :is(button,input,textarea,a,summary):focus-visible,.theme-contrast .nk-workspace :is(button,input,textarea,a,summary):focus-visible{outline:3px solid #ffff00!important;outline-offset:3px!important}
     }
     .nk-workspace .ns-first,.nk-workspace .ns-first-header{max-width:1080px}
-    .nk-workspace .ns-first-header{padding:0 0 10px;margin-bottom:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 16px}
+    .nk-workspace .ns-first-header{padding:0 0 6px;margin-bottom:8px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 16px}
     .nk-workspace .ns-first-header :is(p,h3){margin:0;grid-column:1}
-    .nk-workspace .ns-first-header h3{font-size:clamp(21px,2.3vw,28px);font-weight:700}
+    .nk-workspace .ns-first-header h3{font-size:clamp(20px,2.2vw,26px);font-weight:700}
     .nk-workspace .ns-first-header .ns-secondary{grid-column:2;grid-row:1/4;margin:0}
-    .nk-workspace .ns-nav{margin-bottom:14px}
-    .nk-workspace .nk-studio-banner{padding:12px 16px;gap:8px;margin-bottom:10px}
+    .nk-workspace .ns-nav{padding:4px;margin-bottom:8px}
+    .nk-workspace .nk-studio-banner{padding:8px 12px;gap:6px;margin-bottom:6px}
     .nk-workspace .nk-quick-menu{max-width:100%;color:#d6fff8;border:1px solid #71aeae;border-radius:10px}
     .nk-workspace .nk-quick-menu summary{cursor:pointer;min-height:44px;line-height:1.4;padding:13px 12px;font-size:12px;font-weight:750;letter-spacing:.035em}
     .nk-workspace .nk-quick-menu[open]{flex-basis:100%}
@@ -4183,6 +4183,104 @@
           pendingFocus.current = true;
           saveStudio(function (current) { return Object.assign({}, current, { mission: id, firstDiscovery: 'explore' }); }, 'studio');
         } }) : h(props.Reference, { key: mode, ctx: ctx })),
+      // ── Radioactive Half-Life Exponential Decay Proof Bench (reads single-source ISOTOPES; hidden during decay prediction or reactor room) ──
+      ((mode === 'studio' || mode === 'reference') && !(studioRaw && studioRaw.mission === 'decay')) && (function () {
+        var hb = (d._halflifeBench && typeof d._halflifeBench === 'object') ? d._halflifeBench : {};
+        var PICK_IDS = ['i131', 'co60', 'cs137', 'c14'];
+        var BENCH_ISOS = PICK_IDS.map(function (id) {
+          return ISOTOPES.filter(function (x) { return x.id === id; })[0];
+        }).filter(Boolean);
+        var curI = BENCH_ISOS.filter(function (x) { return x.id === hb.isoId; })[0] || BENCH_ISOS[0];
+        var nHalf = (typeof hb.nHalf === 'number' && hb.nHalf >= 0 && hb.nHalf <= 10) ? hb.nHalf : 0;
+        var base = (hb.baseline && typeof hb.baseline === 'object' && typeof hb.baseline.nHalf === 'number') ? hb.baseline : null;
+        var remPct = Math.pow(0.5, nHalf) * 100;
+        var basePct = base ? (Math.pow(0.5, base.nHalf) * 100) : null;
+        var barW = Math.max(4, Math.min(336, (remPct / 100) * 336));
+        var baseX = base ? (108 + Math.max(4, Math.min(336, (basePct / 100) * 336))) : null;
+        var elapsedStr = nHalf === 0 ? '0' : (nHalf + ' \u00d7 ' + curI.hlText);
+        var boxBg = wsContrast ? '#000000' : (wsLight ? '#f8fafc' : '#0f172a');
+        var cardBg = wsContrast ? '#000000' : (wsLight ? '#ffffff' : '#020617');
+        var ink = wsContrast ? '#ffff00' : (wsLight ? '#0f172a' : '#f8fafc');
+        var subInk = wsContrast ? '#ffffff' : (wsLight ? '#334155' : '#cbd5e1');
+        var borderCol = wsContrast ? '#ffff00' : (wsLight ? '#cbd5e1' : '#334155');
+        var commitHb = function (patch, msg) {
+          var next = Object.assign({ isoId: curI.id, nHalf: nHalf, baseline: base }, patch);
+          if (typeof ctx.setToolData === 'function') {
+            ctx.setToolData(function (prev) {
+              var cur = prev && prev._nuclearLab;
+              cur = (cur && typeof cur === 'object' && !Array.isArray(cur)) ? cur : {};
+              return Object.assign({}, prev, { _nuclearLab: Object.assign({}, cur, { _halflifeBench: next }) });
+            });
+          }
+          if (msg && typeof ctx.announceToSR === 'function') ctx.announceToSR(msg);
+        };
+        return h('section', {
+          'data-nuclear-halflife-bench': 'true',
+          'aria-label': __alloT('stem.nuclearlab.hb_region_aria', 'Radioactive Half-Life Exponential Decay Proof Bench'),
+          style: { marginTop: 14, padding: 14, borderRadius: 14, background: boxBg, border: (wsContrast ? '2px solid ' : '1px solid ') + borderCol, color: ink, maxWidth: '100%', boxSizing: 'border-box' }
+        },
+          h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
+            h('h3', { style: { margin: 0, fontSize: 14, fontWeight: 900, color: wsContrast ? '#ffff00' : (wsLight ? '#0f766e' : '#65e2ce') } }, __alloT('stem.nuclearlab.hb_title', 'Radioactive Half-Life Exponential Decay Proof Bench')),
+            h('span', { style: { fontSize: 12, fontFamily: 'monospace', color: subInk } }, 'N(t) = N\u2080\u00b7(1/2)^(t/t\u00bd) \u00b7 ' + curI.name + ' (t\u00bd = ' + curI.hlText + ')')
+          ),
+          h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8 }, role: 'group', 'aria-label': __alloT('stem.nuclearlab.hb_controls_aria', 'Half-life decay proof trials') },
+            BENCH_ISOS.map(function (iso) {
+              var active = curI.id === iso.id;
+              return h('button', {
+                key: iso.id, type: 'button', 'data-nuclear-halflife-iso': iso.id, 'aria-pressed': active ? 'true' : 'false',
+                onClick: function () { commitHb({ isoId: iso.id, nHalf: 0 }, __alloT('stem.nuclearlab.hb_sr_iso', 'Isotope changed on half-life bench.')); },
+                style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: active ? (wsContrast ? '#ffff00' : '#0f766e') : cardBg, color: active ? (wsContrast ? '#000000' : '#ffffff') : ink, border: '1.5px solid ' + (active ? (wsContrast ? '#ffff00' : '#2dd4bf') : borderCol) }
+              }, iso.name + ' (' + iso.hlText + ')');
+            }),
+            h('button', {
+              type: 'button', 'data-nuclear-halflife-trial': 'step1',
+              onClick: function () { commitHb({ nHalf: Math.min(8, nHalf + 1) }, __alloT('stem.nuclearlab.hb_sr_step1', 'Advanced one half-life on decay bench.')); },
+              style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: wsContrast ? '#000000' : '#0369a1', color: wsContrast ? '#ffff00' : '#ffffff', border: '1.5px solid ' + (wsContrast ? '#ffff00' : '#38bdf8') }
+            }, __alloT('stem.nuclearlab.hb_step1', '+1 Half-Life (\u00d70.50)')),
+            h('button', {
+              type: 'button', 'data-nuclear-halflife-trial': 'step2',
+              onClick: function () { commitHb({ nHalf: Math.min(8, nHalf + 2) }, __alloT('stem.nuclearlab.hb_sr_step2', 'Advanced two half-lives on decay bench.')); },
+              style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: wsContrast ? '#000000' : '#4338ca', color: wsContrast ? '#ffff00' : '#ffffff', border: '1.5px solid ' + (wsContrast ? '#ffff00' : '#818cf8') }
+            }, __alloT('stem.nuclearlab.hb_step2', '+2 Half-Lives (\u00d70.25)')),
+            h('button', {
+              type: 'button', 'data-nuclear-halflife-action': 'freeze',
+              onClick: function () { commitHb({ baseline: { isoId: curI.id, nHalf: nHalf } }, __alloT('stem.nuclearlab.hb_sr_frozen', 'Half-life baseline frozen.')); },
+              style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: cardBg, color: ink, border: '1.5px solid ' + borderCol }
+            }, __alloT('stem.nuclearlab.hb_freeze', 'Freeze Baseline')),
+            base && h('button', {
+              type: 'button', 'data-nuclear-halflife-action': 'restore',
+              onClick: function () { commitHb({ isoId: base.isoId, nHalf: base.nHalf }, __alloT('stem.nuclearlab.hb_sr_restored', 'Half-life baseline restored.')); },
+              style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: wsContrast ? '#000000' : '#fef3c7', color: wsContrast ? '#ffff00' : '#78350f', border: '1.5px solid ' + (wsContrast ? '#ffff00' : '#d97706') }
+            }, __alloT('stem.nuclearlab.hb_restore', 'Restore Baseline')),
+            base && h('button', {
+              type: 'button', 'data-nuclear-halflife-action': 'clear',
+              onClick: function () { commitHb({ baseline: null }, __alloT('stem.nuclearlab.hb_sr_cleared', 'Half-life baseline cleared.')); },
+              style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: cardBg, color: subInk, border: '1px solid ' + borderCol }
+            }, __alloT('stem.nuclearlab.hb_clear', 'Clear Baseline'))
+          ),
+          h('svg', { role: 'img', 'aria-label': __alloT('stem.nuclearlab.hb_svg_aria', 'Undecayed parent nuclei remaining percentage bar comparing elapsed half-lives against any frozen baseline.'), 'data-nuclear-halflife-svg': 'true', viewBox: '0 0 460 66', style: { width: '100%', maxWidth: '100%', height: 'auto', display: 'block', borderRadius: 8, background: cardBg, border: '1px solid ' + borderCol, marginBottom: 8 } },
+            h('text', { x: 10, y: 20, fill: ink, fontSize: 10, fontWeight: 800 }, 'REMAINING (%)'),
+            h('rect', { x: 108, y: 10, width: 336, height: 18, rx: 4, fill: wsContrast ? '#000000' : (wsLight ? '#e2e8f0' : '#1e293b'), stroke: borderCol, strokeWidth: 1 }),
+            h('rect', { x: 108, y: 10, width: barW, height: 18, rx: 4, fill: wsContrast ? '#ffff00' : '#0f766e' }),
+            baseX !== null && h('line', { x1: baseX, y1: 6, x2: baseX, y2: 34, stroke: wsContrast ? '#00ff00' : '#d97706', strokeWidth: 2, strokeDasharray: '3 2' }),
+            h('text', { x: 108, y: 46, fill: ink, fontSize: 10, fontWeight: 800 }, 'N/N\u2080 = ' + remPct.toFixed(1) + '% \u00b7 Elapsed = ' + nHalf + ' t\u00bd (' + elapsedStr + ')'),
+            h('text', { x: 108, y: 60, fill: subInk, fontSize: 10, fontWeight: 700 }, base ? ('Baseline: ' + basePct.toFixed(1) + '% \u00b7 Ratio ' + (remPct / basePct).toFixed(2) + '\u00d7 (\u0394 ' + (nHalf - base.nHalf >= 0 ? '+' : '') + (nHalf - base.nHalf) + ' t\u00bd)') : __alloT('stem.nuclearlab.hb_hint', 'Freeze a baseline, then click +1 or +2 Half-Lives to prove exact 0.50\u00d7 and 0.25\u00d7 decay.'))
+          ),
+          h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 150px), 1fr))', gap: 8 } },
+            [
+              { id: 'rem', k: __alloT('stem.nuclearlab.hb_card_rem', 'Undecayed Fraction'), v: remPct.toFixed(1) + '%', sub: (100 - remPct).toFixed(1) + '% decayed' },
+              { id: 'elapsed', k: __alloT('stem.nuclearlab.hb_card_elapsed', 'Elapsed Time'), v: nHalf + ' t\u00bd', sub: elapsedStr + ' (' + curI.decay + ')' },
+              { id: 'ratio', k: __alloT('stem.nuclearlab.hb_card_ratio', 'Ratio vs Baseline'), v: base ? ((remPct / basePct).toFixed(2) + '\u00d7 remaining') : '\u2014', sub: base ? ('Base: ' + base.nHalf + ' t\u00bd (' + basePct.toFixed(1) + '%)') : __alloT('stem.nuclearlab.hb_no_base', 'No baseline frozen') }
+            ].map(function (card) {
+              return h('div', { key: card.id, 'data-nuclear-halflife-delta': card.id, style: { padding: '8px 10px', borderRadius: 10, background: cardBg, border: '1px solid ' + borderCol, minWidth: 0 } },
+                h('div', { style: { fontSize: 11, fontWeight: 700, color: subInk } }, card.k),
+                h('div', { style: { fontSize: 15, fontWeight: 900, color: ink, fontVariantNumeric: 'tabular-nums' } }, card.v),
+                h('div', { style: { fontSize: 11, color: subInk } }, card.sub)
+              );
+            })
+          )
+        );
+      })(),
       mode === 'studio' && !ctx.embedded && typeof ctx.setStemLabTool === 'function' ? h('button', { type: 'button', className: 'ns-secondary', style: { marginTop: 12 }, onClick: function () { ctx.setStemLabTool(null); } }, nt('back_tools', '← Back to tools')) : null);
   }
   // END NUCLEAR EXPERIMENT STUDIO
@@ -5336,7 +5434,7 @@
     return el('div', {
       className: 'cvd-bar nuclearlab-cvd-bar',
       'data-nuclearlab-cvd-bar': '1',
-      style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, margin: '6px 0 10px', padding: '8px 12px', borderRadius: 12, background: props.isDark ? '#1e293b' : '#f8fafc', border: '1px solid ' + (props.isDark ? '#475569' : '#cbd5e1') }
+      style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, margin: '4px 0 6px', padding: '4px 10px', borderRadius: 12, background: props.isDark ? '#1e293b' : '#f8fafc', border: '1px solid ' + (props.isDark ? '#475569' : '#cbd5e1') }
     },
       el('button', {
         type: 'button',

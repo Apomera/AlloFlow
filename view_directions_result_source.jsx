@@ -117,6 +117,20 @@ function _ensureDirectionsResultA11yCss() {
   style.textContent = [
     '[data-directions-heading] h1, [data-directions-station-links] { overflow-wrap: anywhere; }',
     '[data-directions-actions] button { flex: 1 1 5.25rem; min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }',
+    '[data-directions-start] { overflow-wrap: anywhere; }',
+    '[data-directions-compact] h1 { text-wrap: balance; }',
+    '[data-directions-start] :is(button, label, input) { scroll-margin-block: 5rem 7rem; }',
+    '[data-directions-start] button { min-width: 0; max-width: 100%; white-space: normal; }',
+    '@media screen and (max-width: 420px) {',
+    '  [data-directions-compact] { padding: .5rem; }',
+    '  [data-directions-compact] > div { padding: .75rem; }',
+    '  [data-directions-compact] [data-directions-actions] button { flex-basis: 4.5rem; padding-inline: .25rem; }',
+    '  [data-directions-start] button { padding-inline: .5rem; }',
+    '}',
+    '@media screen and (max-width: 350px) {',
+    '  [data-directions-start] [data-start-task] { padding-inline: .5rem; }',
+    '  [data-directions-start] button { padding-inline: .375rem; }',
+    '}',
     '[data-directions-station-links] :where(li, button, [data-station-title]) { min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }',
     '[data-directions-station-links] button > svg:dir(rtl), [data-directions-goal-jump] > span:dir(rtl) { transform:scaleX(-1); }',
     '[data-directions-station-links] button :where(svg, [aria-hidden="true"]) { flex-shrink: 0; }',
@@ -557,6 +571,33 @@ function directionsHandleGroupNavKey(event, selector, allowVertical) {
   items[nextIdx]?.focus();
 }
 
+// Only move the complete, authored example → task → check sequence. Unknown
+// markup, missing links and other kinds of directions keep the original view.
+function directionsPictureStart(clean, first, stations) {
+  if (!first || first.kind !== 'manual' || first.response || first.missing || first.unavailable ||
+      !first.resourceRef || typeof clean !== 'string' || typeof document === 'undefined') return null;
+  const boundary = '<h2>More practice</h2>';
+  const end = clean.indexOf(boundary);
+  if (end < 1 || end > 2200 || end !== clean.lastIndexOf(boundary)) return null;
+  const linked = stations.filter(s => s.id === first.resourceRef);
+  if (linked.length !== 1 || !linked[0].isPicture) return null;
+  try {
+    const template = document.createElement('template');
+    template.innerHTML = clean.slice(0, end);
+    const nodes = Array.from(template.content.childNodes).filter(n => n.nodeType !== 3 || n.textContent.trim());
+    if (nodes.map(n => n.nodeName).join(' ') !== 'H2 P P P P P P' ||
+        nodes.some(n => n.querySelector(':not(strong)'))) return null;
+    const lines = nodes.map(n => n.textContent.trim());
+    if (lines.some(line => !line || line.length > 360) || lines[2] !== 'Your turn' ||
+        lines[4] !== 'Check your thinking' || !/\bstop here\./i.test(lines[6])) return null;
+    return {
+      title: lines[0], example: lines[1], prompt: lines[2], task: lines[3], check: lines[4],
+      question: lines[5], stop: lines[6], station: linked[0], goal: first,
+      later: clean.slice(end),
+    };
+  } catch (_) { return null; }
+}
+
 function DirectionsResultView({
   adjustmentPanel, directionGuide,
   t,
@@ -634,6 +675,7 @@ function DirectionsResultView({
       id: String(station.id).slice(0, 200),
       title: directionsResultText(station.title, '', 140),
       typeLabel: directionsResultText(station.typeLabel, 'Resource', 80),
+      isPicture: station.isPicture === true,
       icon: directionsResultText(station.icon, '📄', 8),
       shape: ['square', 'capsule', 'diamond', 'hex', 'hexflat', 'scroll', 'circle'].includes(station.shape)
         ? station.shape
@@ -753,10 +795,18 @@ function DirectionsResultView({
     + text('stationsVisited', 'stations visited')
     + (goalTotal ? ', ' + doneCount + '/' + goalTotal + ' ' + text('goals', 'goals') : '');
   const trustedBodyHtml = typeof bodyHtml === 'string' ? bodyHtml : '';
+  const cleanBody = trustedBodyHtml && typeof window !== 'undefined' && typeof window.sanitizeHtml === 'function'
+    ? window.sanitizeHtml(trustedBodyHtml) : '';
+  const opening = !choiceBoard && ![1, 2].includes(directionGuide?.pace)
+    ? directionsPictureStart(cleanBody, goals[0], stations) : null;
+  const visibleBody = opening ? window.sanitizeHtml(opening.later) : cleanBody;
   const resolvedTitle = directionsResultText(title, text('directions.title', 'Lesson Directions'), 140);
   const speakingState = typeof React.useState === 'function' ? React.useState(false) : [false, directionsResultNoop];
   const isSpeaking = speakingState[0];
   const updateSpeaking = speakingState[1];
+  const [speechNotice, updateSpeechNotice] = typeof React.useState === 'function'
+    ? React.useState(null) : [null, directionsResultNoop];
+  const speechRun = typeof React.useRef === 'function' ? React.useRef(0) : { current: 0 };
   const goalFilterState = typeof React.useState === 'function' ? React.useState('all') : ['all', directionsResultNoop];
   const goalFilter = goalFilterState[0];
   const updateGoalFilter = goalFilterState[1];
@@ -845,8 +895,12 @@ function DirectionsResultView({
     React.useEffect(() => {
       _ensureDirectionsResultA11yCss();
       mountedRef.current = true;
+      const clearNotice = () => updateSpeechNotice(null);
+      if (typeof window !== 'undefined') window.addEventListener?.('alloflow-mute-changed', clearNotice);
       return () => {
         mountedRef.current = false;
+        speechRun.current++;
+        if (typeof window !== 'undefined') window.removeEventListener?.('alloflow-mute-changed', clearNotice);
         detachSpeechListener();
         if (copyTimerRef.current) {
           clearTimeout(copyTimerRef.current);
@@ -914,7 +968,7 @@ function DirectionsResultView({
     }
     return String(rawHtml).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
   };
-  const speakDirections = () => {
+  const speakDirections = (part) => {
     const plainBody = htmlToPlainText(trustedBodyHtml);
     const goalLines = goals.filter(g => !g.missing && g.label).map(g => g.label);
     const parts = [resolvedTitle];
@@ -929,10 +983,25 @@ function DirectionsResultView({
       });
     }
     if (goalLines.length) parts.push(text('yourGoals', 'Your goals') + ': ' + goalLines.join('. '));
-    const speechText = parts.join('. ').trim();
+    const speechText = part === 'task' && opening
+      ? [opening.prompt + '.', opening.task, opening.check + '.', opening.question].join(' ')
+      : parts.join('. ').trim();
     if (!speechText || typeof window === 'undefined') return;
     const player = window.AlloSpeechPlayer;
-    const done = () => { detachSpeechListener(); if (mountedRef.current) updateSpeaking(false); };
+    const run = ++speechRun.current;
+    const current = () => mountedRef.current && run === speechRun.current;
+    const done = () => {
+      if (!current()) return;
+      detachSpeechListener();
+      updateSpeaking(false);
+    };
+    const notice = message => {
+      if (!current()) return;
+      done();
+      updateSpeechNotice({ task: part === 'task', message });
+    };
+    const unavailable = () => notice(text('directions.audio_unavailable', 'Read-aloud is unavailable right now. Try again or read the text on screen.'));
+    updateSpeechNotice(null);
     detachSpeechListener();
     if (isSpeaking) {
       try { if (player && typeof player.stop === 'function') player.stop(); } catch (_) {}
@@ -941,7 +1010,14 @@ function DirectionsResultView({
       return;
     }
     try {
-      if (window.__alloMuted === true || window._alloGlobalMute === true || window._alloGlobalMuted === true || (typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted())) return;
+      if (window.__alloMuted === true || window._alloGlobalMute === true || window._alloGlobalMuted === true ||
+          window.__alloFlowMuted === true || window.__alloSoundMuted === true ||
+          (typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted()) ||
+          (typeof window.__alloIsTtsOff === 'function' && window.__alloIsTtsOff()) ||
+          (typeof window.__alloIsTtsDisabled === 'function' && window.__alloIsTtsDisabled())) {
+        notice(text('directions.audio_muted', 'Sound is off. Turn on read-aloud in AlloFlow to listen.'));
+        return;
+      }
     } catch (_) {}
     if (player && typeof player.speak === 'function') {
       if (typeof player.isPlaying === 'function' && player.isPlaying() && typeof player.stop === 'function') {
@@ -956,20 +1032,26 @@ function DirectionsResultView({
       speechListenerRef.current = onState;
       window.addEventListener('allo-speech-state', onState);
       updateSpeaking(true);
-      Promise.resolve(player.speak(speechText)).then(result => {
-        if (result === null && ourId === null) done();
-      }, done);
-    } else if (window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
+      try {
+        Promise.resolve(player.speak(speechText)).then(result => {
+          // The shared player reports failures for active sessions itself.
+          if (result === null && ourId === null) unavailable();
+        }, unavailable);
+      } catch (_) { unavailable(); }
+    } else if (typeof window.speechSynthesis?.speak === 'function' && typeof window.SpeechSynthesisUtterance === 'function') {
       if (typeof window.speechSynthesis.cancel === 'function') window.speechSynthesis.cancel();
       const utterance = new window.SpeechSynthesisUtterance(speechText);
       const rawRate = Number(window.__alloPlaybackRate);
       utterance.rate = Number.isFinite(rawRate) && rawRate > 0 ? Math.max(0.5, Math.min(2, rawRate)) : 1;
       utterance.volume = Number.isFinite(window.__alloVoiceVolume) ? Math.max(0, Math.min(1, window.__alloVoiceVolume)) : 1;
       utterance.onend = done;
-      utterance.onerror = done;
+      utterance.onerror = event => {
+        if (event?.error === 'canceled' || event?.error === 'interrupted') done();
+        else unavailable();
+      };
       updateSpeaking(true);
       (function(_u){try{if(typeof window!=="undefined"){if((typeof window.__alloIsGlobalMuted==="function"&&window.__alloIsGlobalMuted())||window._alloGlobalMute===true||window._alloGlobalMuted===true||window.__alloFlowMuted===true||window.__alloSoundMuted===true||(typeof window.__alloIsTtsOff==="function"&&window.__alloIsTtsOff())||(typeof window.__alloIsTtsDisabled==="function"&&window.__alloIsTtsDisabled())){try{if(_u&&typeof _u.onend==="function")_u.onend();}catch(_){}return;}if(_u){if(!_u.lang||!/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(String(_u.lang))){var _dl=(typeof document!=="undefined"&&document.documentElement&&document.documentElement.lang)||"en";_u.lang=/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(_dl)?_dl:"en";}if(typeof window.__alloVoiceVolume==="number"&&isFinite(window.__alloVoiceVolume))_u.volume=Math.max(0,Math.min(1,window.__alloVoiceVolume));if(typeof window.__alloPlaybackRate==="number"&&isFinite(window.__alloPlaybackRate)&&window.__alloPlaybackRate>0)_u.rate=Math.max(0.5,Math.min(2,window.__alloPlaybackRate));}}}catch(_){}window.speechSynthesis.speak(_u);})(utterance);
-    }
+    } else unavailable();
   };
 
   const canDownloadChecklist = typeof document !== 'undefined' && typeof document.createElement === 'function' && typeof Blob === 'function' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function';
@@ -1079,7 +1161,7 @@ function DirectionsResultView({
   };
 
   return (
-    <div data-directions-result="true" data-help-key="directions_result_panel" className="max-w-2xl mx-auto p-4">
+    <div data-directions-result="true" data-directions-compact={opening ? '' : undefined} data-help-key="directions_result_panel" className="max-w-2xl mx-auto p-4">
       <div className="bg-white rounded-2xl border-2 border-amber-200 shadow-lg p-5">
         <span role="status" aria-live="polite" className="sr-only">{copyNotice}</span>
         <div data-directions-heading="true" className="flex items-start gap-2 mb-3">
@@ -1113,10 +1195,11 @@ function DirectionsResultView({
               type="button"
               data-directions-download-html="true"
               onClick={downloadDirectionsChecklist}
-              aria-label={tr('directions_result.download_offline_html_checklist_aria', 'Download offline HTML checklist')}
+              title={tr('directions_result.download_offline_html_checklist_aria', 'Download offline HTML checklist')}
               className="min-h-11 text-xs font-bold border rounded-lg px-2.5 py-1 text-slate-700 bg-white border-slate-300 hover:bg-slate-50 transition-all motion-reduce:transition-none flex-shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700"
             >
-              📄 Checklist HTML
+              <span aria-hidden="true">📄 </span>{text('directions.save_checklist', 'Save checklist')}
+              <span className="sr-only">{' ' + text('directions.offline_html', 'for offline use (HTML)')}</span>
             </button>
           )}
           <button
@@ -1152,6 +1235,43 @@ function DirectionsResultView({
             </button>
           )}
         </div>
+
+        <div role="status" className="text-sm font-medium">
+          {speechNotice && !speechNotice.task && <p className="mb-3">{speechNotice.message}</p>}
+        </div>
+        {opening && (
+          <section data-directions-start="" className="mb-4 text-start" dir="auto">
+            <h2 className="text-lg font-bold">{bt(opening.title)}</h2>
+            <p className="mt-1">{bt(opening.example)}</p>
+            <div data-start-task="" className="mt-3 rounded-xl border border-indigo-200 bg-indigo-50 p-3 text-indigo-950">
+              <h3 className="font-bold">{bt(opening.prompt)}</h3>
+              <p className="mt-1">{bt(opening.task)}</p>
+              <div className="flex flex-wrap gap-2 mt-3">
+                <button type="button" data-start-picture="" className="min-h-11 rounded-lg px-3 py-2 bg-indigo-700 text-white text-sm font-bold"
+                    onClick={() => travelTo(opening.station)}>
+                  <span aria-hidden="true">{opening.station.icon} </span>
+                  {text('directions.open_picture', 'Open picture')}
+                  <span className="sr-only">{' ' + (opening.station.title || opening.station.typeLabel)}</span>
+                </button>
+                <button type="button" data-start-listen="" className="min-h-11 rounded-lg px-3 py-2 border border-indigo-300 bg-white text-indigo-800 text-sm font-bold"
+                    aria-pressed={isSpeaking} onClick={() => speakDirections('task')}>
+                  {isSpeaking ? text('stopListening', 'Stop listening') : text('directions.listen_to_task', 'Listen to task')}
+                </button>
+              </div>
+              <div role="status" className="text-sm font-medium">
+                {speechNotice?.task && <p className="mt-2">{speechNotice.message}</p>}
+              </div>
+            </div>
+            <h3 className="font-bold mt-3">{bt(opening.check)}</h3>
+            <p className="mt-1">{bt(opening.question)}</p>
+            <label className="min-h-11 flex items-center gap-2 cursor-pointer font-semibold text-sm mt-1">
+              <input type="checkbox" data-start-goal="" className="w-4 h-4 accent-emerald-600 flex-shrink-0"
+                checked={opening.goal.done} onChange={() => onToggleManual(opening.goal.id)} />
+              <span><span className="sr-only">{text('directions.short_goal', 'Short lesson goal') + '. '}</span>{bt(opening.goal.label)}</span>
+            </label>
+            <p className="text-sm">{bt(opening.stop)}</p>
+          </section>
+        )}
 
         {showMap && stations.length > 0 && (
           <div data-quest-map-card="true" className="mb-4 overflow-x-auto rounded-xl border border-indigo-100 bg-gradient-to-br from-indigo-50/60 to-amber-50/40 p-2">
@@ -1354,7 +1474,8 @@ function DirectionsResultView({
         {trustedBodyHtml && (
           <div
             data-directions-body="" dir="auto" className="prose prose-sm max-w-none text-slate-700 mb-4 break-words text-start"
-            dangerouslySetInnerHTML={{ __html: (() => { const clean = (typeof window !== 'undefined' && typeof window.sanitizeHtml === 'function') ? window.sanitizeHtml(trustedBodyHtml) : ''; return (bionicOn && clean && typeof window !== 'undefined' && typeof window.__alloBionicHtml === 'function') ? window.__alloBionicHtml(clean) : clean; })() }}
+            dangerouslySetInnerHTML={{ __html: bionicOn && visibleBody && typeof window.__alloBionicHtml === 'function'
+              ? window.__alloBionicHtml(visibleBody) : visibleBody }}
           />
         )}
 

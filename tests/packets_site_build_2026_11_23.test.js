@@ -66,8 +66,15 @@ describe('the built folder', () => {
     // 2026-12-14: since 12-13 (311a3ff572) the build also makes math-studio/ (dev-tools/math-di-studio/build.cjs; its Start.html is
     // pinned by packets_sprint3_byo_google.test.js). Those pages are built, not copied: counted apart, each name looked up beside its page.
     const htmls = walk(out).filter((f) => f.endsWith('.html'));
-    const readers = ['allopedia-k3.html', 'pae-study.html'];
+    const readers = ['allopedia-k3.html', 'pae-study.html', 'pae-library.html'];
     expect(htmls.filter((f) => !f.startsWith('math-studio/')).sort()).toEqual([...pages(), 'index.html', ...readers].sort());
+    for (const audio of ['pae_audio', 'pae_bridge_audio', 'pae_multilingual_audio', 'pae_prelit_audio']) {
+      const manifest = JSON.parse(readFileSync(join(out, audio, 'manifest.json'), 'utf8'));
+      for (const row of Object.values(manifest.clips)) {
+        const path = join(out, audio, row.file);
+        expect(createHash('sha256').update(readFileSync(path)).digest('hex'), row.file).toBe(row.sha256);
+      }
+    }
     for (const file of readers) expect(readFileSync(join(out, file)).equals(readFileSync(join(ROOT, file)))).toBe(true);
     expect(walk(out).filter(f => f.split('/').includes('.codex-artifacts'))).toEqual([]);
     let named = 0;
@@ -171,7 +178,7 @@ describe('_headers', () => {
 
   it('turns device features off on every page, but the camera on Collect by sealed QR and the microphone where a page records', () => {
     const text = readFileSync(join(out, '_headers'), 'utf8');
-    const routes = [...pages(), 'allopedia-k3.html', 'pae-study.html'].flatMap((p) => ['/' + p, '/' + p.replace(/\.html$/, '')]).concat(['/', '/index.html']);
+    const routes = [...pages(), 'allopedia-k3.html', 'pae-study.html', 'pae-library.html'].flatMap((p) => ['/' + p, '/' + p.replace(/\.html$/, '')]).concat(['/', '/index.html']);
     for (const route of routes) {
       const r = rulesFor(text, route);
       expect(r, route).not.toBeNull();
@@ -180,7 +187,7 @@ describe('_headers', () => {
       expect(pp.camera, route).toBe(page === 'packets-qr.html' ? '(self)' : '()');
       // The optional Guided Reading self-check uses the same local recorder permission.
       // The reading planner, downloaded packets and other pages request no change.
-      const records = ['packets-make.html', 'packets-read-along.html', 'packets-pathway.html', 'packets-literacy-cbm.html', 'packets-story-trail.html', 'pae-study.html'].includes(page);
+      const records = ['packets-make.html', 'packets-read-along.html', 'packets-pathway.html', 'packets-literacy-cbm.html', 'packets-story-trail.html', 'pae-library.html'].includes(page);
       expect(pp.microphone, route).toBe(records ? '(self)' : '()');
       for (const f of ['geolocation', 'payment', 'usb', 'display-capture']) expect(pp[f], route + ' ' + f).toBe('()');
     }

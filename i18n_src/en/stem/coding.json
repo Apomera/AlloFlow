@@ -1,6 +1,23 @@
 {
   "coding": {
     "turtle": "Turtle",
+    "welcome_compact_hint": "1. Pick a starter or add blocks · 2. Press ▶ Run · 3. Freeze a Ghost Trail and tweak one angle or repeat to compare.",
+    "ghost_frozen_sr": "Ghost reference trail frozen with {value1} segments. Change one parameter and run again to compare.",
+    "ghost_cleared_sr": "Ghost reference trail cleared.",
+    "loop_tweaked_sr": "Updated repeat loop to {value1} times with {value2} degree turn. Press Run to compare against the dashed ghost trail.",
+    "loop_times_sr": "Updated repeat loop to {value1} times. Press Run to compare.",
+    "ghost_experiment_aria": "Ghost trail comparison and loop geometry experiment",
+    "exp_segments_lbl": "segments",
+    "exp_closed_lbl": "Closed",
+    "ghost_update_btn": "👻 Update Ghost Trail",
+    "ghost_freeze_btn": "👻 Freeze Ghost Trail",
+    "ghost_clear_btn": "Clear Ghost",
+    "loop_tweaks_group": "Try one change to your repeat loop",
+    "loop_tweak_label": "Tweak loop & re-run:",
+    "tweak_rep_minus": "Repeats −1",
+    "tweak_rep_plus": "Repeats +1",
+    "tweak_ang_minus": "Turn −15°",
+    "tweak_ang_plus": "Turn +15°",
     "rocket": "Rocket",
     "butterfly": "Butterfly",
     "pumpkin": "Pumpkin",
@@ -538,6 +555,9 @@
     "study_leg_fast": "O(1) / O(log n)",
     "study_leg_mid": "O(n) / O(n²)",
     "study_leg_exp": "O(2ⁿ) exponential",
-    "study_leg_cur": "Your estimate"
+    "study_leg_cur": "Your estimate",
+    "sr_sheet_exported": "Exported printable zero-PII Coding Playground Lab Sheet HTML.",
+    "export_lab_sheet_aria": "Export printable zero-PII Coding Lab Sheet HTML",
+    "export_lab_sheet": "Lab Sheet"
   }
 }

@@ -124,6 +124,9 @@
     "vis_bars_filament": "Filament, on one scale",
     "vis_bars_time": "Print time, on one scale",
     "copy_handoff_summary": "📋 Copy handoff summary",
-    "listen_status": "🔊 Listen"
+    "listen_status": "🔊 Listen",
+    "print_sheet_btn": "🖨️ Lab Sheet",
+    "print_sheet_aria": "Download printable Print Lab engineering sheet (.html)",
+    "print_sheet_sr": "Downloaded printable Print Lab engineering sheet."
   }
 }

@@ -72,7 +72,7 @@ describe('Round 12 (Waves 42-44) hardening regressions', () => {
     expect(deliveryBody.match(/createFolder\(/g)?.length).toBe(1);
 
     // packFolder uses LockService
-    const packBody = sliceBetween(src, 'function packFolder()', 'function saveTokenNote(');
+    const packBody = sliceBetween(src, 'function packFolder()', 'function startNewMailboxFolder(');
     expect(packBody).toContain('LockService.getScriptLock');
     expect(packBody).toContain('lock.releaseLock()');
 

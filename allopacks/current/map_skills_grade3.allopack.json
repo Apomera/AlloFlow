@@ -67,7 +67,13 @@
         "url": "https://www.loc.gov/programs/teachers/classroom-materials/",
         "use": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
       }
-    ]
+    ],
+    "workflowRevision": {
+      "coreResourceIds": [
+        "mk-directions",
+        "mk-img-classroom-map-resource"
+      ]
+    }
   },
   "sourceTopic": "Map Skills and What Maps Leave Out",
   "history": [
@@ -77,8 +83,14 @@
       "title": "Find Your Way",
       "timestamp": "2026-09-05T22:30:00.000Z",
       "data": {
-        "body": "**Due:** (your teacher will tell you)\n\nA map is not a photograph. Somebody decided what to draw and what to leave out. This week you learn to read a map, and to notice the choices behind it.\n\n1. Read **Every Map Leaves Something Out**.\n2. Learn the words in **Map Words**, then win the **Crossword** and the **Memory** game.\n3. Keep the **Parts of a Map** chart where you can see it.\n4. Sort the cards in **On the Map or Not?**\n5. Practise explaining with **Map Frames**, then check yourself against the rubric.\n6. Take **Map Check**.\n7. Lock it in with **Remember the Map Parts**.\n8. Read **Map Questions Kids Ask** when you get curious.\n9. Finish with **Design: A Map of Somewhere You Know**.\n\nYour job this week: find a real map somewhere — a bus stop, a mall, a park sign — and see which parts it has. 🗺️",
+        "body": "## Make a map for a visitor\n\nIn the classroom pictures, I can find the door in both views. A visitor needs the door to enter. A loose sheet of paper can move, so I can leave it off my map.\n\n**Your turn**\n\nHelp a visitor get from the door to the rug. Point to or draw a path. Choose one more thing to keep on the map and one thing to leave out.\n\n**Check your thinking**\n\nWould the visitor know where to start and finish? Explain how the detail you kept helps someone follow the path.\n\nYou can use paper or share your idea in your own way. You can stop here.\n\n## More practice\n\nA mapmaker chooses what to show for a particular job. Use the classroom pictures or make up a place. Leave out names, addresses and personal routes.\n\n1. Read **Every Map Leaves Something Out**.\n2. Explore **Map Words**. For extra practice, try **Crossword** or **Memory**. On paper, sketch or explain one term.\n3. Keep the **Parts of a Map** chart where you can see it.\n4. Sort the cards in **On the Map or Not?**\n5. Try **Map Frames** by speaking, drawing or writing. Check your idea with the rubric.\n6. Take **Map Check**.\n7. Use **Remember the Map Parts** to review a map you chose.\n8. Read **Map Questions Kids Ask** when you get curious.\n9. Try **Design: A Map of Somewhere You Know** using a made-up school or a classroom picture.\n\nCheck the map in the lesson or draw a pretend park. What do the symbols mean? How can another person tell?",
         "objectives": [
+          {
+            "id": "mk-goal-show-learning",
+            "label": "I showed a route and explained a map choice",
+            "kind": "manual",
+            "resourceRef": "mk-img-classroom-map-resource"
+          },
           {
             "id": "mk-goal-crossword",
             "label": "Win the Crossword",
@@ -94,14 +106,8 @@
             "resourceRef": "mk-glossary"
           },
           {
-            "id": "mk-goal-xp",
-            "label": "Earn 20 XP",
-            "kind": "xp",
-            "amount": 20
-          },
-          {
             "id": "mk-goal-spot",
-            "label": "I found a real map and named which parts it had",
+            "label": "I used a map and explained why one feature matters",
             "kind": "manual"
           }
         ],
@@ -144,7 +150,7 @@
           }
         ]
       },
-      "meta": "3rd Grade • 4 goals • find a real map"
+      "meta": "3rd Grade • 4 goals • picture task and longer practice"
     },
     {
       "id": "mk-reading",
@@ -1034,87 +1040,142 @@
         "questions": [
           {
             "type": "mcq",
-            "question": "You see a small tent drawn on a map. Where do you find out what it means?",
+            "question": "A little tent appears on a park map. Where can you check what it means?",
             "options": [
-              "In the key, which explains every symbol",
-              "In the scale, which measures the distance",
-              "On the compass, which points you north",
-              "Along the border, which marks the edges"
+              "In the map key",
+              "On the distance scale",
+              "Beside the north arrow",
+              "Along the map border"
             ],
-            "correctAnswer": "In the key, which explains every symbol",
+            "correctAnswer": "In the map key",
             "conceptLabel": "the key explains symbols",
-            "studyKey": "question-e1befceb81"
+            "studyKey": "question-e1befceb81",
+            "optionFeedback": [
+              "The key matches each symbol with a meaning. On this park map, the tent marks a campground.",
+              "The scale connects map distances to real distances. Which part explains the symbols?",
+              "The north arrow helps with direction. Look for a list that includes the little tent.",
+              "A border frames the map. Which part could match the tent to a word or picture?"
+            ],
+            "transferPrompt": "Make a key for a pretend park. Choose a symbol for a bridge and a different one for a picnic area.",
+            "transferCriteria": [
+              "I made the two symbols easy to tell apart.",
+              "I showed what each symbol means."
+            ]
           },
           {
             "type": "mcq",
-            "question": "Why does a map leave things out?",
+            "question": "A map of a zoo shows paths and gates but skips fallen leaves. Why?",
             "options": [
-              "The mapmaker ran out of room on the paper",
-              "Showing everything would be as confusing as the real place",
-              "Some things are secret and are not allowed on maps",
-              "Only the newest maps have room for all of it"
+              "Leaves are too hard to draw",
+              "The map helps people find routes",
+              "The zoo has no trees nearby",
+              "Visitors already know all the paths"
             ],
-            "correctAnswer": "Showing everything would be as confusing as the real place",
+            "correctAnswer": "The map helps people find routes",
             "conceptLabel": "maps are choices",
-            "studyKey": "question-9761fb177f"
+            "studyKey": "question-9761fb177f",
+            "optionFeedback": [
+              "A mapmaker could draw leaves. Think about what a visitor needs most.",
+              "The purpose guides the choices. A gate helps a visitor find the way, while a fallen leaf can move.",
+              "Leaving something off a map does not prove it is missing from the place. What is the map for?",
+              "A new visitor might need the paths most. Why keep the gates too?"
+            ],
+            "transferPrompt": "Imagine one map for finding a seat and one for watering plants in the same room. Which detail would each map need?",
+            "transferCriteria": [
+              "I chose a detail for each job.",
+              "I explained why the two maps can differ."
+            ]
           },
           {
             "type": "mcq",
-            "question": "Is north always at the top of a map?",
+            "question": "A map has east at the top. What should a reader do to find north?",
             "options": [
-              "Yes, it is a rule that mapmakers must follow",
-              "Yes, because north is the top of the planet",
-              "No, it is a habit; old maps often put east up",
-              "No, the top changes depending on the season"
+              "Assume the top is still north",
+              "Use the longest road as north",
+              "Check where the north arrow points",
+              "Use the scale to locate north"
             ],
-            "correctAnswer": "No, it is a habit; old maps often put east up",
+            "correctAnswer": "Check where the north arrow points",
             "conceptLabel": "north on top is a habit",
-            "studyKey": "question-bdd54f51fc"
+            "studyKey": "question-bdd54f51fc",
+            "optionFeedback": [
+              "The page can turn. Which mark tells you a direction even when the map rotates?",
+              "A road can run in many directions. Look for a marker designed to show direction.",
+              "The direction marker turns with the map. A mapmaker can choose which way faces up.",
+              "A scale measures distance. What map feature shows direction?"
+            ],
+            "transferPrompt": "Draw a north arrow on a pretend map. Turn the page a quarter turn. Show where north points on the page now.",
+            "transferCriteria": [
+              "I turned the map and arrow together.",
+              "I used the arrow to explain the direction."
+            ]
           },
           {
             "type": "mcq",
-            "question": "On many flat maps Greenland looks about as big as Africa. Why?",
+            "question": "Greenland looks nearly as big as Africa on some flat maps. Why can the sizes look misleading?",
             "options": [
-              "Greenland really is about that size in real life",
-              "The mapmaker measured the ice instead of the land",
-              "Africa shrank when countries redrew their borders",
-              "Flattening a round Earth stretches some places"
+              "Ice is counted twice on these maps",
+              "Borders change the size of the land",
+              "The globe leaves out parts of Greenland",
+              "Flattening a globe can stretch some places"
             ],
-            "correctAnswer": "Flattening a round Earth stretches some places",
+            "correctAnswer": "Flattening a globe can stretch some places",
             "conceptLabel": "flat maps stretch the round earth",
-            "studyKey": "question-e15639f0d4"
+            "studyKey": "question-e15639f0d4",
+            "optionFeedback": [
+              "Consider the shape of Earth before it goes on paper. Does extra ice explain a change in the map?",
+              "A drawn border can move without stretching the ground. Compare an area on a globe and a flat map.",
+              "A globe represents a round surface. What changes when that surface is put on a page?",
+              "Some flat maps enlarge places near the poles. A globe helps check relative sizes."
+            ],
+            "transferPrompt": "Use a globe and a flat map, or the pictures in the lesson. Describe one difference in how a place looks and what could cause it.",
+            "transferCriteria": [
+              "I compared the same place in two views.",
+              "I linked a difference to the way the surface is shown."
+            ]
           },
           {
             "type": "mcq",
-            "question": "What does the scale on a map tell you?",
+            "question": "What does a map’s distance scale help you work out?",
             "options": [
-              "How heavy the paper the map is printed on is",
-              "How old the map is and when it was drawn",
-              "Which places on the map are the most important",
-              "What a small distance on paper means in real life"
+              "The date a map was made",
+              "The meaning of a park symbol",
+              "The direction the map faces",
+              "The length of a real path"
             ],
-            "correctAnswer": "What a small distance on paper means in real life",
-            "conceptLabel": "scale turns paper into real distance"
+            "correctAnswer": "The length of a real path",
+            "conceptLabel": "scale turns paper into real distance",
+            "optionFeedback": [
+              "A date tells when. What would a strip marked in miles help you find?",
+              "A key explains symbols. Which question needs a measurement?",
+              "A compass or arrow tells direction. What do kilometers or miles measure?",
+              "The scale connects a distance on paper to a distance in the place it shows."
+            ],
+            "transferPrompt": "One square on a trail map is 2 kilometers wide. A straight path crosses three squares from left to right. How long is it?",
+            "transferCriteria": [
+              "I used the distance for one full square.",
+              "I combined three equal distances and named the unit."
+            ]
           },
           {
             "type": "shortAnswer",
-            "question": "Name two things a map of your school would leave out, and say why leaving them out helps.",
-            "expectedAnswer": "Answers vary. A full answer names two real things that are true but unhelpful, such as where each backpack is or what is for lunch, and explains that leaving them out keeps the map clear enough to use.",
+            "question": "Name two things a map for finding a classroom door could leave out. Why would that help?",
+            "expectedAnswer": "Accept two details that do not help someone find the door, such as loose papers or the color of a notebook, and a reason the map stays easier to read.",
             "conceptLabel": "maps are choices"
           },
           {
             "type": "shortAnswer",
-            "question": "A friend says a map is just a photo of a place from above. What would you tell them?",
-            "expectedAnswer": "A map is not a photo. Somebody chose what to draw and what to leave out, and used symbols instead of the real things. A photo would show every car and every crumb, which would make it hard to use.",
+            "question": "How does making a map differ from taking a picture from above?",
+            "expectedAnswer": "Accept an explanation that a mapmaker selects features for a purpose and can use symbols instead of showing the scene as it looks.",
             "conceptLabel": "maps are choices"
           }
         ],
         "reflections": [
           {
-            "text": "What is a landmark near your home that you would put on a map?"
+            "text": "Which landmark could help a visitor find the pond in a made-up park?"
           },
           {
-            "text": "If you drew a map of your day, what would you leave out?"
+            "text": "What would you leave off a map of a playground? When might someone want that detail?"
           }
         ]
       },

@@ -52,7 +52,6 @@ const ALLOWED_AI_SENTENCES = [
   'This page runs without AI. No account. Nothing you choose leaves your device.',    // the proof line
   'Run AI.',                                                                 // a list item under "A practice file cannot"
   'With optional computer voice (AI, runs on this device)',                  // demarcated secondary block for optional on-device voice pages
-  'Privacy by Architecture 100% offline · zero student AI · zero accounts',  // showcase bar on packets.html
   VOICES_SAID,                                                               // the voices, said exactly
 ];
 // British spellings and usages that must not reach a US teacher.
@@ -254,7 +253,7 @@ describe('the pages as files', () => {
       // 2026-11-23: the front door's footer also holds About Packets and the guide for school IT (they were in a note under the cards).
       // 2026-11-23: every Packets page's footer also links "Send feedback" (packets-feedback.html), before "More from AlloFlow".
       // 2026-12-13: "What it is based on" (packets-research.html) joined the front-door footer beside About Packets.
-      expect([...doc.querySelectorAll('footer a')].map((link) => link.textContent), file).toEqual(file === 'packets.html' ? ['About Packets', 'What it is based on', 'Guide for school IT', 'Send feedback', 'More from AlloFlow'] : ['Send feedback', 'More from AlloFlow']);
+      expect([...doc.querySelectorAll('footer a')].map((link) => link.textContent), file).toEqual(file === 'packets.html' ? ['About Packets', 'What it is based on', 'Guide for school IT', 'Manuals', 'About AlloFlow', 'Send feedback', 'More from AlloFlow'] : ['Send feedback', 'More from AlloFlow']);
     }
     expect(read('packets.css')).toMatch(/:focus-visible\s*\{[^}]*outline:\s*3px/);
     expect(read('packets.css')).toMatch(/prefers-reduced-motion/);
@@ -295,16 +294,18 @@ describe('the pages as files', () => {
     expect([...about.querySelectorAll('button')].map((button) => button.id)).toEqual(['forget', 'forget-sounds']);
     expect(about.querySelector('#forget-said').getAttribute('role')).toBe('status');
     expect(main.lastElementChild).toBe(about);
-    // The front door keeps nothing and loads no word data: it says so in its details and has no such block.
-    expect(parse('packets.html').querySelector('details.proof').textContent).toContain('It sets no cookies and stores nothing on your device.');
-    // 2026-11-23: the front door has three folds of its own besides the details panel (more things to make, check it
-    // yourself, what exists today), all closed; still no "About this page" block, and nothing with a button to forget.
-    // 2026-12-01 (Phase 2 hub simplification): retired #goal-more so the 9 core student goals sit in one clean grid.
-    // 2026-12-10: the one fold "More things to make" became five small folds, one for each subject (and one for the two
-    // computer-voice pages), all closed. The 9 goals are as they were.
-    expect([...parse('packets.html').querySelectorAll('details')].map((fold) => (fold.id || fold.className) + (fold.hasAttribute('open') ? ' open' : '')))
-      .toEqual(['proof', 'more-words', 'more-math', 'more-life', 'more-packs', 'more-voice', 'check', 'today']);
-    expect(parse('packets.html').querySelectorAll('details.about, #about-page, button')).toHaveLength(0);
+    // The front door can remember only opt-in Reading Comfort and language preferences.
+    const privacy = parse('packets.html').querySelector('details.proof').textContent;
+    expect(privacy).toContain('This page sets no cookies. If you choose a home language or change Reading Comfort settings, this browser remembers those preferences.');
+    expect(privacy).not.toContain('stores nothing on your device');
+    // Keep the role-specific links and each subject directory closed until requested.
+    const home = parse('packets.html');
+    expect(home.querySelectorAll('details[open], details.about, #about-page, button')).toHaveLength(0);
+    expect([...home.querySelectorAll('details')].map(fold => fold.closest('.guide-links')
+      ? fold.querySelector('summary').textContent : fold.id || fold.className)).toEqual([
+      'proof', 'More student activities', 'More classroom tools', 'School and district tools',
+      'more-words', 'more-literacy-teach', 'more-math', 'more-math-teach', 'more-stem', 'more-life', 'more-packs', 'more-school', 'more-voice', 'check', 'today',
+    ]);
   });
 
   it('the main site introduces Packets from its home page and tool finder and links to them in the menus', () => {
@@ -354,7 +355,7 @@ describe('the pages as files', () => {
     const coreHrefs = hrefs.filter((h) => !h.startsWith('packets-packs.html#pack='));
     expect(pairs(doc, '.guide-links a[href="packets-class.html"]')).toEqual([['Make for my class', 'packets-class.html']]);
     expect(pairs(doc, '.guide-links a[href="packets-reading-plan.html"]')).toEqual([['Plan a reading group', 'packets-reading-plan.html']]);
-    expect([...new Set(coreHrefs)].sort()).toEqual(['#check', '#main', '#start', '#practice', '#progress', '#teach', '#results', '#tools', './', 'https://github.com/Apomera/AlloFlow', 'packets-about.html', 'packets-check.html', 'packets-it.html',
+    expect([...new Set(coreHrefs)].sort()).toEqual(['#check', '#main', '#start', '#practice', '#progress', '#teach', '#results', '#tools', '#student-practice-title', './', 'https://github.com/Apomera/AlloFlow', 'packets-about.html', 'packets-check.html', 'packets-it.html',
       'packets-make.html#help=standard', 'packets-math-practice.html', 'packets-open.html', 'packets-pictures.html', 'packets-present-export.html', 'packets-qr.html', 'packets-quiz-export.html', 'packets-read-along.html',
       'packets-results.html', 'packets-rti.html', 'packets-symbol-runner.html#check-mode', 'packets-symbol-runner.html#practice-mode', 'packets-verify.html', 'packets-vocab.html#check-mode',
       // 2026-11-23: and the footer's Send feedback, with this page chosen.
@@ -373,7 +374,8 @@ describe('the pages as files', () => {
       // 2026-12-07: the Word Sounds goal also links straight to the maker with Dynamic practice chosen.
       'packets-make.html#help=dynamic',
       // 2026-12-13: Math Intervention Studio launcher and "What Packets is based on" research page.
-      'packets-math-routines.html', 'packets-math-studio.html', 'packets-research.html', 'packets-story-trail.html',
+      'packets-math-routines.html', 'packets-math-studio.html', 'packets-literacy.html', 'packets-math.html', 'packets-research.html', 'packets-story-trail.html',
+      'packets-story-trail.html#subject=math', 'packets-story-trail.html#subject=vocab',
       // 2026-12-13 (Wave 56): Live Direct Instruction studios & lesson planners indexed in #more-words, #more-math, #more-packs.
       'packets-pathway.html', 'packets-area-model-teach.html', 'packets-balance-teach.html', 'packets-chain-teach.html',
       'packets-fluency-teach.html', 'packets-fraction-teach.html', 'packets-lesson-block.html', 'packets-lesson-block.html#triage',
@@ -381,48 +383,46 @@ describe('the pages as files', () => {
       'packets-place-value-teach.html', 'packets-sentence-teach.html', 'packets-spelling-teach.html',
       'packets-time-teach.html', 'packets-vocab-teach.html', 'packets-week-planner.html',
       'packets-word-problem-teach.html',
-      // 2026-12-22: Middle & High School Reading Pathways, student makers, Guided Reading Pathway, and offline My Reading Progress tracker.
-      'packets-comprehension.html', 'packets-grammar.html', 'packets-morphology.html', 'packets-pathway.html',
+      // 2026-12-22: Middle & High School Reading Pathways, student makers, and offline My Reading Progress tracker.
+      'packets-comprehension.html', 'packets-grammar.html', 'packets-morphology.html',
       'packets-my-progress.html', 'packets-packs.html#path=path_912_reading',
       // 2026-12-23: 5-Minute District Setup linked from Check it yourself IT row.
-      'packets-district-setup.html',
-      // 2026-12-25: Grades 6-12 3-Strand Informal Math Placement Check added to #more-math and .student-door.
-      'packets-math-placement.html',
-      // 2026-12-25 Wave 4: Grades 6-12 Secondary Math Practice Maker added to #more-math.
-      'packets-math-secondary.html',
-      // 2026-12-28: Standalone zero-AI Accessible Typing Practice pathway.
-      'packets-typing.html', 'packets-typing.html#zen=1'].sort());
-    expect(pairs(doc, 'a[href="packets-it.html"]').map((pair, i) => [pair[0], !!doc.querySelectorAll('a[href="packets-it.html"]')[i].closest('#check')])).toEqual([['Guide for school IT', true], ['Guide for school IT', false]]);
+      'packets-choice.html#mode=writing', 'packets-typing.html', 'packets-math-placement.html', 'packets-math-secondary.html',
+      'packets-ratio-teach.html', 'packets-coord-teach.html', 'packets-geom-teach.html', 'packets-data-teach.html',
+      'packets-stem-suite.html', 'packets-graphcalc.html', 'packets-algebra.html', 'packets-stats.html',
+      'packets-calculus.html', 'packets-optics.html', 'packets-magnetism.html', 'packets-physics.html',
+      'packets-chemistry.html', 'packets-genetics.html', 'packets-dna.html', 'packets-projector.html',
+      'packets-desk-cards.html', 'packets-pilot-kit.html', 'packets-vpat.html', 'packets-typing-vpat.html',
+      'packets-typing.html#zen=1', 'manuals.html', 'about.html',
+      'packets-district-setup.html', 'packets-district-console.html'].sort());
+    expect(pairs(doc, 'a[href="packets-it.html"]').map((pair, i) => [pair[0], !!doc.querySelectorAll('a[href="packets-it.html"]')[i].closest('#check')])).toEqual([['Guide for school IT', false], ['Guide for school IT', true], ['Guide for school IT', false]]);
     // Results: one box. The QR page is a link inside it, said in plain words.
     const results = doc.querySelector('.door-results');
     expect(doc.querySelectorAll('.door-results')).toHaveLength(1);
-    expect(pairs(results, 'a')).toEqual([['Add up results', 'packets-results.html'], ['RTI studies and local norms', 'packets-rti.html'], ['collect results by QR code', 'packets-qr.html']]);
+    expect(pairs(results, 'a')).toEqual([['Track class progress', 'packets-district-console.html'], ['Add up results', 'packets-results.html'], ['RTI studies and local norms', 'packets-rti.html'], ['collect results by QR code', 'packets-qr.html']]);
     // 2026-11-28: updated for one-toggle Show QR code at end across all makers.
     expect(results.querySelector('.door-or').textContent).toBe('Or collect results by QR code: turn on Show QR code at end in any maker, students show a QR code at the end, and you scan it at your desk. Only your key can read it.');
     expect(doc.body.textContent.replace(/100% offline/gi, '')).not.toMatch(/zero network|\bseal|encrypt|teacher key|100%|three steps|Also in the full app|Make an offline file anyway/i);
     // The in-page link to "Check it yourself" is kept, as a line under the results.
     expect(pairs(doc, 'a[href="#check"]')).toEqual([['Check it yourself', '#check']]);
-    // 2026-11-16: the student's way in leads the section.
+    // The single launcher and student pathways are also available without the guide script.
     const door = doc.querySelector('section[aria-label="What you can do here"] > .student-door');
     expect(door).toBeTruthy();
-    expect(door.querySelector('a').getAttribute('href')).toBe('packets-open.html');
-    for (const [file, end] of [['packets-pathway.html', 16], ['packets-math-pathway.html', 13]]) {
-    expect(pairs(door, 'a[href="allopedia-k3.html"], a[href="pae-study.html"]')).toEqual([
+    expect(door.previousElementSibling.querySelector('a').getAttribute('href')).toBe('packets-open.html');
+    expect(pairs(doc.querySelector('.student-door-more'), 'a[href="allopedia-k3.html"], a[href="pae-study.html"]')).toEqual([
       ['AlloPedia K–3 · Read and listen', 'allopedia-k3.html'],
-      ['Adult study · HiSET, CASAS & civics', 'pae-study.html']
+      ['Adult study · Start learning while you wait', 'pae-study.html']
     ]);
     for (const [file, end] of [['packets-pathway.html', 16], ['packets-math-pathway.html', 20]]) {
       expect(door.querySelector('a[href="' + file + '#zen=1"]')).toBeTruthy();
       expect(doc.querySelector('.goal-pack[href="' + file + '"]').textContent).toContain('Steps 1–' + end);
     }
-    expect(door.textContent).toContain('got a file from your teacher');
+    expect(door.textContent).toContain('Student practice');
     expect(parse('packets-open.html').querySelector('h1').textContent).toBe('Open a practice file or check');
     // The directory remains usable without scripts. Explain which actions need them.
     expect([...doc.querySelector('.hero .wrap').children].map((node) => node.tagName + '.' + node.className)).toEqual(['H1.', 'NOSCRIPT.', 'P.lead', 'P.scope', 'UL.showcase-facts']);
     expect(doc.querySelector('.hero noscript').textContent).toContain('browse the full directory below. Turn on JavaScript');
-    // 2026-12-10: "More things to make" was one fold with its own three groupings. It is now a title (#more, still the place
-    // a link to packets.html#more lands) over five closed folds. Four are subjects, named as the All tools menu names them
-    // (packets-page.js, tests/packets_wave37_streamlined_ux_2026_11_24.test.js); the fifth sets the two computer-voice pages apart.
+    // The directory keeps the same subjects as each maker, plus a separate optional voice group.
     const section = doc.querySelector('section[aria-label="What you can do here"]');
     const moreTitle = section.querySelector(':scope > #tools > h2#more.group-title');
     expect(moreTitle.textContent).toBe('More to make, by subject');
@@ -431,9 +431,9 @@ describe('the pages as files', () => {
     expect(more.previousElementSibling).toBe(moreTitle.nextElementSibling);
     const folds = [...more.children];
     expect(folds.map((fold) => fold.tagName + '#' + fold.id + '.' + fold.className + (fold.hasAttribute('open') ? ' open' : '')))
-      .toEqual(['DETAILS#more-words.door-fold', 'DETAILS#more-math.door-fold', 'DETAILS#more-life.door-fold', 'DETAILS#more-packs.door-fold', 'DETAILS#more-voice.door-fold door-voice']);
+      .toEqual(['DETAILS#more-words.door-fold', 'DETAILS#more-literacy-teach.door-fold', 'DETAILS#more-math.door-fold', 'DETAILS#more-math-teach.door-fold', 'DETAILS#more-stem.door-fold', 'DETAILS#more-life.door-fold', 'DETAILS#more-packs.door-fold', 'DETAILS#more-school.door-fold', 'DETAILS#more-voice.door-fold door-voice']);
     expect(folds.map((fold) => fold.querySelector(':scope > summary > h3').textContent))
-      .toEqual(['Vocabulary & writing', 'Math & STEM', 'Life skills, communication & focus', 'Packs & playlists', 'With optional computer voice (AI, runs on this device)']);
+      .toEqual(['Vocabulary & writing', 'Literacy teaching studios', 'Math & STEM', 'Math teaching studios', 'STEM labs', 'Life skills, communication & focus', 'Packs & playlists', 'School resources', 'With optional computer voice (AI, runs on this device)']);
     // A closed fold says what it holds, in a line under its title.
     for (const fold of folds) expect(fold.querySelector(':scope > summary > .door-fold-hint').textContent.length, fold.id).toBeGreaterThan(10);
     const voiceDoor = more.querySelector('.door-voice');
@@ -447,22 +447,35 @@ describe('the pages as files', () => {
     // 2026-12-10 / 2026-12-13 (Wave 56): subject directory links, including the live DI teach studios & lesson planners.
     expect(folds.map((fold) => pairs(fold, 'a'))).toEqual([
       [
-        ['Teach Vocabulary (On Screen)', 'packets-vocab-teach.html'],
-        ['Teach Word Chaining', 'packets-chain-teach.html'],
-        ['Teach Spelling & Sound-Box Dictation', 'packets-spelling-teach.html'],
-        ['Teach Multisyllabic Words & Morphology', 'packets-morphology-teach.html'],
+        ['Literacy Hub & Tool Chooser', 'packets-literacy.html'],
         ['Multisyllabic Words & Morphology', 'packets-morphology.html'],
-        ['Teach Fluency & Echo Reading', 'packets-fluency-teach.html'],
         ['Guided Reading Comprehension', 'packets-comprehension.html'],
-        ['Teach Sentence Building & Combining', 'packets-sentence-teach.html'],
         ['Grammar & Academic Syntax', 'packets-grammar.html'],
         ['Choice, Sort & Write', 'packets-choice.html'],
+        ['Structured Writing Studio', 'packets-choice.html#mode=writing'],
+        ['Accessible Typing Practice', 'packets-typing.html'],
         ['Present & print word cards', 'packets-present-export.html'],
         ['Find a picture', 'packets-pictures.html'],
       ],
       [
-        ['Teach Math Facts (On Screen)', 'packets-math-teach.html'],
+        ['Teach Word Chaining', 'packets-chain-teach.html'],
+        ['Teach Spelling & Sound-Box Dictation', 'packets-spelling-teach.html'],
+        ['Teach Multisyllabic Words & Morphology', 'packets-morphology-teach.html'],
+        ['Teach Vocabulary (On Screen)', 'packets-vocab-teach.html'],
+        ['Teach Fluency & Echo Reading', 'packets-fluency-teach.html'],
+        ['Teach Sentence Building & Combining', 'packets-sentence-teach.html'],
+      ],
+      [
+        ['Math Hub & Tool Chooser', 'packets-math.html'],
         ['Visual Math Lessons', 'packets-math-routines.html'],
+        ['Visual Math Manipulatives', 'packets-manipulatives.html'],
+        ['Math Intervention Studio', 'packets-math-studio.html'],
+        ['Math Practice-Track Check (Grades 6–12)', 'packets-math-placement.html'],
+        ['Secondary Math Practice Maker (Grades 6–12)', 'packets-math-secondary.html'],
+        ['STEM quick checks', 'packets-stem-lab.html'],
+      ],
+      [
+        ['Teach Math Facts (On Screen)', 'packets-math-teach.html'],
         ['Teach Place Value & Regrouping', 'packets-place-value-teach.html'],
         ['Teach Multiplication Area Models', 'packets-area-model-teach.html'],
         ['Teach Word-Problem Schemas', 'packets-word-problem-teach.html'],
@@ -470,26 +483,44 @@ describe('the pages as files', () => {
         ['Teach Clocks & Elapsed Time', 'packets-time-teach.html'],
         ['Teach Balance-Scale Equations', 'packets-balance-teach.html'],
         ['Teach Open Number Lines & Integers', 'packets-number-line-teach.html'],
-        ['Visual Math Manipulatives', 'packets-manipulatives.html'],
-        ['Math Intervention Studio', 'packets-math-studio.html'],
-        // 2026-12-25 Wave 4: Grades 6-12 3-Strand Informal Math Placement Check & Secondary Math Practice Maker in #more-math.
-        ['Math Practice-Track Check (Grades 6–12)', 'packets-math-placement.html'],
-        ['Secondary Math Practice Maker (Grades 6–12)', 'packets-math-secondary.html'],
-        ['STEM quick checks', 'packets-stem-lab.html'],
+        ['Teach Ratios & Double Number Lines', 'packets-ratio-teach.html'],
+        ['Teach Coordinate Plane & Linear Slope', 'packets-coord-teach.html'],
+        ['Teach Geometry, Angles & Volume', 'packets-geom-teach.html'],
+        ['Teach Data, Statistics & Probability', 'packets-data-teach.html'],
+      ],
+      [
+        ['STEM Labs (Grades 6–12)', 'packets-stem-suite.html'],
+        ['Accessible Graphing Calculator', 'packets-graphcalc.html'],
+        ['Algebra & Equation Lab', 'packets-algebra.html'],
+        ['Statistics & Data Lab', 'packets-stats.html'],
+        ['Calculus & Riemann Sums Lab', 'packets-calculus.html'],
+        ['Optics & Wave Physics Lab', 'packets-optics.html'],
+        ['Magnetism & Electromagnetism Lab', 'packets-magnetism.html'],
+        ['Physics Mechanics & Projectile Lab', 'packets-physics.html'],
+        ['Chemistry & Equation Balancing Lab', 'packets-chemistry.html'],
+        ['Genetics & Punnett Square Lab', 'packets-genetics.html'],
+        ['DNA & CRISPR Lab', 'packets-dna.html'],
       ],
       [['Life Skills & Transition', 'packets-life-skills.html'], ['AAC Boards', 'packets-aac.html'], ['Focus & Calm-Down Tools', 'packets-sel.html']],
       [
         ['Small-Group Lesson Block Runner', 'packets-lesson-block.html'],
+        ['Classroom Projector', 'packets-projector.html'],
+        ['Multi-Tool QR Desk Cards', 'packets-desk-cards.html'],
         ['Weekly Small-Group Rotation Planner', 'packets-week-planner.html'],
         ['Offline Quiz & Paper Exit Ticket', 'packets-quiz-export.html'],
         ['Starter Pack Library', 'packets-packs.html'],
         ['Unit Playlists', 'packets-playlist.html'],
         ['Turn an AlloFlow activity into a packet', 'packets-compile.html'],
       ],
+      [
+        ['School Pilot Kit', 'packets-pilot-kit.html'],
+        ['Accessibility reports & IT brief', 'packets-vpat.html'],
+        ['Typing accessibility report', 'packets-typing-vpat.html'],
+      ],
       pairs(voiceDoor, 'a'),
     ]);
     expect(more.textContent).toContain('PowerPoint slides');
-    expect(pairs(doc, 'footer a')).toEqual([['About Packets', 'packets-about.html'], ['What it is based on', 'packets-research.html'], ['Guide for school IT', 'packets-it.html'], ['Send feedback', 'packets-feedback.html#from-packets'], ['More from AlloFlow', './']]);
+    expect(pairs(doc, 'footer a')).toEqual([['About Packets', 'packets-about.html'], ['What it is based on', 'packets-research.html'], ['Guide for school IT', 'packets-it.html'], ['Manuals', 'manuals.html'], ['About AlloFlow', 'about.html'], ['Send feedback', 'packets-feedback.html#from-packets'], ['More from AlloFlow', './']]);
     expect(doc.querySelectorAll('.facts')).toHaveLength(1);
     expect(doc.querySelector('#what .how + .facts').textContent).toMatch(/^One file\. .* Works with no internet\.$/);
     expect([parse('packets-make.html').querySelector('h1').textContent, parse('packets-math-practice.html').querySelector('h1').textContent, parse('packets-check.html').querySelector('h1').textContent])
@@ -500,8 +531,8 @@ describe('the pages as files', () => {
     expect(doc.body.textContent).toContain('For classroom instruction, intervention practice, and checking progress. Not a standardized test.');
     expect([...doc.querySelectorAll('main > *')].map((node) => node.tagName + '#' + node.id + (node.hasAttribute('open') ? ' open' : ''))).toEqual(['SECTION#', 'SECTION#', 'SECTION#what', 'DETAILS#check', 'DETAILS#today']);
     expect(['check', 'today'].map((id) => doc.querySelector('details#' + id + '[data-open-by-address]:not([open]) > summary > h2').textContent)).toEqual(['Check it yourself', 'What exists today']);
-    // 2026-12-10: and each of the five subject folds opens when the address names it, as those two do.
-    expect([...doc.querySelectorAll('[data-open-by-address]')].map((fold) => fold.id)).toEqual(['more-words', 'more-math', 'more-life', 'more-packs', 'more-voice', 'check', 'today']);
+    // 2026-12-10: and each of the seven subject folds opens when the address names it, as those two do.
+    expect([...doc.querySelectorAll('[data-open-by-address]')].map((fold) => fold.id)).toEqual(['more-words', 'more-literacy-teach', 'more-math', 'more-math-teach', 'more-stem', 'more-life', 'more-packs', 'more-school', 'more-voice', 'check', 'today']);
     expect(doc.querySelectorAll('.card, .cards, .voice-card, .door-notes, .door-subject')).toHaveLength(0);
     expect(doc.querySelectorAll('main button, main input')).toHaveLength(0);
     // Wide enough and tall enough to press: a button is 3rem tall (.btn), a fold's summary row 3.25rem, a link in a list 2.75rem.
@@ -537,9 +568,13 @@ describe('the pages as files', () => {
     expect([...doc.querySelectorAll('a[href="packets-verify.html"]')].map((a) => a.textContent)).toEqual(['Look inside a file']);
     // What the front door says: one button saves the results; a file preview does not run (as the IT guide says, reported, not yet tested).
     // 2026-11-17: a practice file's main button is "Save my work" (the check keeps "Save results as a spreadsheet file (CSV)").
-    // 2026-11-23: the page said "one button, Save my work" of every file; it now gives both names, as the file does (below).
-    expect(doc.getElementById('what').textContent).toContain('At the end the student presses Save my work. In a check the button says Save results as a spreadsheet file (CSV). Either one saves a spreadsheet file (CSV), which you open in a spreadsheet');
-    expect([...doc.querySelectorAll('#what strong')].map((node) => node.textContent)).toEqual(['Save my work', 'Save results as a spreadsheet file (CSV)']);
+    // Match the save actions in all three kinds of file and the opt-in launcher on a phone.
+    expect(doc.getElementById('what').textContent).toContain('Return the spreadsheet to your teacher');
+    expect([...doc.querySelectorAll('#what .how strong')].map((node) => node.textContent)).toEqual([
+      parse('packets-open.html').getElementById('offline-launcher-btn').textContent,
+      'Save my work', 'Save results as a spreadsheet file (CSV)', 'Save my results (.csv)'
+    ]);
+    expect(read('packets_quiz_export.js')).toContain('Save my results (.csv)');
     const preview = [...doc.querySelectorAll('#check li')].find((li) => li.textContent.startsWith('Run inside a file preview.')).textContent;
     expect(preview).toBe('Run inside a file preview. The previews in Google Drive, Google Classroom and the iPad Files app do not run the file. '
       + 'The file then shows a note that asks the student to download it and open it in a browser. Reported, not yet tested by us.');
@@ -575,9 +610,9 @@ describe('the pages as files', () => {
     // 2026-12-11: the initial scripts total 5.84 MB.
     // 2026-12-12: the initial scripts total ~6.31 MB after DI flow upgrades and direct Sound Teaching Sequences studio.
     // 2026-12-13: the initial scripts total ~6.63 MB after Wave 26-56 DI flow, handoff & live-studio bridges.
-    // 2026-12-26: the initial scripts total ~6.90 MB after Waves 2-5 deep vocabulary, Heart Words/Word Chaining, and Read-Along prosody check adapters in the shared loader.
-    expect(read('packets-make.html')).toContain('Getting the word lists, about 6.9 MB.');
-    expect(Math.abs(megabytes - 6.9)).toBeLessThan(0.2);
+    // 2026-12-28: ~6.87 MB with packets_teacher_drafts.js.
+    // Includes the shared home-language math resources and the full tool directory.
+    expect(read('packets-make.html')).toContain('Getting the word lists, about ' + megabytes.toFixed(1) + ' MB.');
     expect(megabytes).toBeGreaterThan(4.0);
     expect(megabytes).toBeLessThan(7.2);
   });
@@ -608,17 +643,12 @@ describe('the pages as files', () => {
     // thing ever added to a request is the question "has this file changed?" for a copy already saved.
     const source = read('packets-make.js');
     expect(source.match(/window\.fetch\([^;\n]*/g)).toEqual(['window.fetch(file.url)', "window.fetch(file.url, { headers: tag ? { 'If-None-Match': tag } : { 'If-Modified-Since': dated } }).then(function (reply) {", 'window.fetch(shard.url).then(function (reply) {']);
-    // Local #fragment handoffs never leave the browser (RFC 3986 §3.5), so exclude those two link lines while still blocking POST/query strings everywhere.
-    const sourceWithoutStoryTrail = source.replace(
+    // Local #fragment handoffs never leave the browser (RFC 3986 §3.5), so exclude that single link line while still blocking POST/query strings everywhere.
+    const sourceWithoutHashHandoff = source.replace(
       /link\.href = 'packets-story-trail\.html#subject=phonics&title=' \+ encodeURIComponent\(String\(titleStr\)\.slice\(0, 64\)\) \+ '&words=' \+ encodeURIComponent\(words\.join\(','\)\);/,
       ''
     );
-    expect(sourceWithoutStoryTrail).not.toBe(source);
-    const sourceWithoutHashHandoff = sourceWithoutStoryTrail.replace(
-      /tpLink\.setAttribute\('href', 'packets-typing\.html#custom=' \+ encodeURIComponent\(tpJoined\) \+ '&customLabel=' \+ encodeURIComponent\(tpLabel\) \+ '&zen=1'\);/,
-      ''
-    );
-    expect(sourceWithoutHashHandoff).not.toBe(sourceWithoutStoryTrail);
+    expect(sourceWithoutHashHandoff).not.toBe(source);
     expect(sourceWithoutHashHandoff).not.toMatch(/method\s*:|body\s*:|FormData|URLSearchParams|encodeURIComponent|\.search\b|[?&]\w+=/);
     // A store file's address is the store's folder plus a name the index gives, and only a plain file name is taken.
     expect(source).toContain("var WORD_STORE_INDEX = 'word_audio_shards/index.json';");
@@ -2367,8 +2397,8 @@ describe('the maker: choose the words yourself, and any number of words', { time
 });
 
 describe('the two small scripts', { timeout: 25000 }, () => {
-  it('starts with three decisions and keeps every destination available through the directory', () => {
-    const dom = new JSDOM(read('packets.html'), { url: 'https://packets.test/packets.html', runScripts: 'outside-only' });
+  it('puts tasks before shortcuts and distinguishes new checks from monitoring a class', () => {
+    const dom = new JSDOM(read('packets.html'), { url: 'https://packets.test/packets', runScripts: 'outside-only' });
     const w = dom.window, d = w.document, q = sel => d.querySelector(sel);
     const visit = hash => { w.history.replaceState(null, '', hash); w.dispatchEvent(new w.HashChangeEvent('hashchange')); };
     const choices = () => [...d.querySelectorAll('.guide-next a')].map(a => a.getAttribute('href'));
@@ -2376,15 +2406,46 @@ describe('the two small scripts', { timeout: 25000 }, () => {
     try {
       expect(q('#tools').hidden).toBe(false);
       w.eval(read('packets-page.js'));
+      expect(q('#udl-comfort-bar summary')).toBeTruthy();
       expect(q('#tools').hidden && q('#results').hidden).toBe(true);
       expect(q('.student-door').hidden).toBe(false);
-      expect(d.querySelectorAll('.guide-choice')).toHaveLength(3);
+      visit('#practice');
+      visit(q('.top-row .top-link').hash);
+      expect(q('.student-door').hidden).toBe(false);
+      expect(d.activeElement).toBe(q('#student-practice-title'));
+      visit('#start');
+      expect(q('#guide-question').nextElementSibling).toBe(q('.guide-choices'));
+      expect([...d.querySelectorAll('.guide-choice strong')].map(n => n.textContent)).toEqual([
+        'Make practice', 'Give a quick check', 'Track class progress', 'Teach together'
+      ]);
+      const progress = q('.guide-choice[href="packets-district-console.html"]');
+      expect(progress.textContent).toMatch(/one class or several.*No district setup/i);
+      expect(q('.guide-choice[href="#progress"]').textContent).toContain('Give a quick check');
+      expect(q('.guide-links a[href="packets-district-setup.html"]').closest('details').open).toBe(false);
+      const visibleLinks = [...d.querySelectorAll('#start a[href], #practice-files a, .student-door a, .guide-links a')]
+        .filter(a => !a.closest('[hidden], details:not([open])')).map(a => a.getAttribute('href'));
+      expect(new Set(visibleLinks).size).toBe(visibleLinks.length);
+      const typing = q('.student-door-primary a[href="packets-typing.html#zen=1"]');
+      expect(typing.textContent).toBe('Accessible Typing Practice');
+      expect(visibleLinks).toContain(typing.getAttribute('href'));
+      expect(q('.student-door-primary a[href="packets-my-progress.html"]').textContent).toBe('My progress');
+      const search = q('#home-quick-find-input');
+      search.value = 'typing';
+      search.dispatchEvent(new w.Event('input', { bubbles: true }));
+      expect(q('#home-quick-find a').pathname).toBe('/packets-typing.html');
+      search.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      expect(visibleLinks).toContain('packets-open.html');
+      expect(visibleLinks).toContain('packets-results.html');
+      expect(visibleLinks).toContain('packets-literacy.html');
+      expect(visibleLinks).toContain('packets-math.html');
+      expect(visibleLinks).not.toContain('packets-district-setup.html');
       const goals = ['practice', 'progress', 'teach'];
-      const subjects = ['reading', 'reading-checks', 'reading-together', 'math-practice', 'math-together'];
+      const subjects = ['reading', 'reading-hs', 'reading-checks', 'reading-checks-hs', 'reading-together', 'reading-together-more', 'math-practice', 'math-practice-more', 'math-checks', 'math-together', 'math-together-more', 'math-applied'];
       for (const branch of [...goals, ...subjects]) {
         visit('#' + branch);
         expect(d.activeElement).toBe(q('#guide-question'));
         expect(q('.guide-choices').hidden && q('#tools').hidden).toBe(true);
+        expect(q('.guide-links').hidden && q('.guide-search').hidden && q('.student-door').hidden).toBe(true);
         expect(choices().length).toBeGreaterThan(1);
         expect(choices().length).toBeLessThanOrEqual(8);
         if (goals.includes(branch)) {
@@ -2396,7 +2457,8 @@ describe('the two small scripts', { timeout: 25000 }, () => {
           const route = new URL(path, w.location.href);
           expect(directory.has(route.pathname), path).toBe(true);
           expect(route.search).toBe('?via=' + branch);
-          if (route.hash.startsWith('#mode=')) expect(read('packets-symbol-runner.html')).toContain('value="' + route.hash.split('=')[1] + '"');
+          if (route.hash === '#mode=writing') expect(route.pathname).toBe('/packets-choice.html');
+          else if (route.hash.startsWith('#mode=')) expect(read('packets-symbol-runner.html')).toContain('value="' + route.hash.split('=')[1] + '"');
           const maker = new JSDOM('<main><h1>Maker</h1></main>', { url: route.href, runScripts: 'outside-only' });
           maker.window.eval(read('packets-page.js'));
           const trail = maker.window.document.querySelector('.guide-trail');
@@ -2405,20 +2467,40 @@ describe('the two small scripts', { timeout: 25000 }, () => {
           maker.window.close();
         }
       }
+      visit('#math-practice');
+      expect(q('.guide-shortcut').hash).toBe('#math-practice-more');
+      expect(choices()).toContain('packets-story-trail.html?via=math-practice#subject=math');
+      visit('#math-applied');
+      expect(q('.guide-back').hash).toBe('#math-together');
+      expect(choices()).toContain('packets-ratio-teach.html?via=math-applied');
+      visit('#reading-hs');
+      expect(choices()).toContain('packets-comprehension.html?via=reading-hs#zone=elem');
+      expect(choices()).toContain('packets-packs.html?via=reading-hs#path=path_25_reading');
       visit('#reading-checks');
       expect(q('.guide-back').hash).toBe('#progress');
       expect(choices()).toContain('packets-vocab.html?via=reading-checks#check-mode');
       expect(choices()).toContain('packets-maze.html?via=reading-checks#check-mode');
+      expect(choices()).toContain('packets-literacy.html?via=reading-checks');
+      visit('#reading-checks-hs');
+      expect(q('.guide-back').hash).toBe('#reading-checks');
+      expect(q('.guide-shortcut').pathname).toBe('/packets-literacy.html');
       visit('#progress');
-      expect(choices()).toContain('packets-check.html?via=progress');
+      expect(choices()).toContain('#math-checks');
       expect(q('.guide-shortcut').hash).toBe('#check-mode');
+      visit('#math-checks');
+      expect(q('.guide-back').hash).toBe('#progress');
+      expect(choices()).toContain('packets-check.html?via=math-checks');
+      expect(choices()).toContain('packets-math-placement.html?via=math-checks');
+      expect(q('.guide-shortcut').pathname).toBe('/packets-math.html');
       visit('#reading');
       expect(choices()).toContain('packets-vocab.html?via=reading#practice-mode');
       expect(choices()).toContain('packets-maze.html?via=reading#practice-mode');
       expect(choices()).toContain('packets-make.html?via=reading#help=standard');
       expect(choices()).toContain('packets-symbol-runner.html?via=reading#mode=letter_sounds');
+      expect(choices()).toContain('packets-literacy.html?via=reading');
       visit('#results');
       expect(q('#results').hidden).toBe(false);
+      expect(q('#results a[href="packets-district-console.html"]')).toBeTruthy();
       expect(q('#tools').hidden).toBe(true);
       visit('#more-voice');
       expect(q('#tools').hidden).toBe(false);
@@ -2447,7 +2529,7 @@ describe('the two small scripts', { timeout: 25000 }, () => {
     };
     const open = (dom) => [...dom.window.document.querySelectorAll('details[open]')].map((fold) => fold.id);
     // 2026-12-10: #more is a title now (the address still lands on it, and nothing needs opening); each subject fold has its own name.
-    for (const [hash, want] of [['', []], ['#check', ['check']], ['#today', ['today']], ['#more', []], ['#more-words', ['more-words']], ['#more-packs', ['more-packs']], ['#more-voice', ['more-voice']], ['#what', []], ['#proof', []], ['#no-such-id', []]]) {
+    for (const [hash, want] of [['', []], ['#check', ['check']], ['#today', ['today']], ['#more', []], ['#more-words', ['more-words']], ['#more-literacy-teach', ['more-literacy-teach']], ['#more-packs', ['more-packs']], ['#more-voice', ['more-voice']], ['#what', []], ['#proof', []], ['#no-such-id', []]]) {
       const dom = opens(hash);
       expect(open(dom), hash).toEqual(want);
       dom.window.close();
@@ -2749,7 +2831,7 @@ describe('the maker: quick make, the word count, Pick different words and More o
     expect([...places].sort((a, b) => a - b)).toEqual(places);
     // Start the paper path with both print actions. The shared script moves the links to their respective routes.
     expect(doc.querySelector('#paper > h3').textContent).toBe('Print materials');
-    expect([...doc.querySelectorAll('#paper > .paper-row > *')].map((node) => node.id)).toEqual(['print-worksheet', 'print-cards', 'open-present-export', 'open-symbol-runner', 'open-typing-practice']);
+    expect([...doc.querySelectorAll('#paper > .paper-row > *')].map((node) => node.id)).toEqual(['print-worksheet', 'print-cards', 'open-present-export', 'open-symbol-runner']);
     const paperMore = doc.querySelector('#paper > details#paper-more.more');
     expect(paperMore.hasAttribute('open')).toBe(false);
     expect(paperMore.querySelector('summary .more-name').textContent).toBe('More to print and download');

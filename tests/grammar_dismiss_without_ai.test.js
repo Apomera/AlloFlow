@@ -220,6 +220,8 @@ describe('analysis grammar updates persist through the host artifact boundary', 
     props.generatedContent.id = 'analysis-a';
     const el = renderView(props);
     await act(async()=>{[...el.querySelectorAll('button')].find(b=>b.textContent.includes('analysis.fix_grammar_button')).click();});
+    expect(props.onCorrectAnalysisText).not.toHaveBeenCalled();
+    await act(async () => { document.querySelector('[data-analysis-edit-save]').click(); });
     expect(props.onCorrectAnalysisText).toHaveBeenCalledWith('analysis-a',props.generatedContent.data.originalText,corrected,['Spelling: lazy']);
     expect(props.setGeneratedContent).not.toHaveBeenCalled(); expect(props.setInputText).not.toHaveBeenCalled();
     expect(props.addToast).toHaveBeenCalledWith('process.grammar_fixed','success');
@@ -229,6 +231,8 @@ describe('analysis grammar updates persist through the host artifact boundary', 
     props.generatedContent.id = 'analysis-a';
     const el = renderView(props);
     await act(async()=>{[...el.querySelectorAll('button')].find(b=>b.textContent.includes('analysis.fix_grammar_button')).click();});
+    expect(props.onCorrectAnalysisText).not.toHaveBeenCalled();
+    await act(async () => { document.querySelector('[data-analysis-edit-save]').click(); });
     expect(props.addToast).toHaveBeenCalledWith('analysis.grammar_source_changed','warning');
     expect(props.addToast).not.toHaveBeenCalledWith('process.grammar_fixed','success');
     expect(props.setInputText).not.toHaveBeenCalled();
@@ -260,6 +264,8 @@ describe('source review context and built-in AI cleanup', () => {
       const el=renderView(p);
       await act(async()=>{[...el.querySelectorAll('button')].find(b=>b.textContent.includes('analysis.fix_grammar_button')).click();for(let i=0;i<12;i++)await Promise.resolve();});
       expect(destroy).toHaveBeenCalledOnce();expect(p.callGemini).toHaveBeenCalledOnce();
+      expect(p.onCorrectAnalysisText).not.toHaveBeenCalled();
+      await act(async () => { document.querySelector('[data-analysis-edit-save]').click(); });
       expect(p.onCorrectAnalysisText).toHaveBeenCalledOnce();
     } finally {window.ai=previous;}
   });

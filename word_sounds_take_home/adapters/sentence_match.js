@@ -42,7 +42,10 @@ module.exports = {
     sentence_match_prompt: 'Read the sentence. Match the pictures to it.',
     sentence_match_order_hint: 'Place the pictures in the order they appear.',
     sentence_match_slot_empty: 'Slot {n}, empty',
-    sentence_match_slot_filled: 'Slot {n}: {word}. Tap to take it out.',
+    sentence_match_slot_filled: 'Slot {n}: {word}. Select to move it.',
+    sentence_match_slot_done: 'Slot {n}: {word}.',
+    sentence_match_slot_ok: 'Slot {n}, Picture {pic}. Right spot. Select to start over.',
+    sentence_match_slot_check: 'Slot {n}, Picture {pic}. Check this spot. Select to start over.',
     sentence_match_picture_of: 'Picture of {word}',
     sentence_match_hear_instructions: 'Hear the instructions',
     sentence_match_hear_sentence: 'Hear the sentence',
@@ -55,7 +58,7 @@ module.exports = {
     sentence_match_put_back: '↩ Put back',
     sentence_match_put_back_label: 'Put back in picture pool',
     sentence_match_selected: '{word} selected. Choose another slot to move it, or tap Put back.',
-    sentence_match_di_retry: 'Green slots match the sentence order. Re-read the sentence left to right to fix the other slots.',
+    sentence_match_di_retry: 'Look again at each question mark. Choose all the pictures again in order.',
   },
   prepare: function (w, env) {
     remember(w, env);
@@ -105,13 +108,27 @@ module.exports = {
       'data-di-retry-cue': '1',
       style: 'margin:6px 0;padding:8px 12px;border-radius:10px;border:1px solid var(--accent);background:var(--soft);font-weight:600',
       hidden: true,
-      text: ctx.L.sentence_match_di_retry || 'Green slots match the sentence order. Re-read the sentence left to right to fix the other slots.',
+      text: ctx.L.sentence_match_di_retry || 'Look again at each question mark. Choose all the pictures again in order.',
     }) : null;
     var wordIn = function (i) { return slots[i] == null ? null : item.tiles[slots[i]].text; };
     var stopRetryHold = function (clearSlots) {
       if (!retryMarks) return;
       retryMarks = null;
-      if (clearSlots) slots = item.sequence.map(function () { return null; });
+      if (clearSlots) {
+        if (retryCue) retryCue.hidden = true;
+        slots = item.sequence.map(function () { return null; });
+      }
+    };
+    var say = function (text) { if (typeof ctx.announce === 'function') ctx.announce(text); };
+    var focusSafe = function (el) {
+      if (!el || ctx.noFocus || typeof el.focus !== 'function') return;
+      try { el.focus({ preventScroll: true }); } catch (_) { try { el.focus(); } catch (_) {} }
+    };
+    var firstAvailableTile = function () {
+      for (var i = 0; i < tileCards.length; i++) {
+        if (tileCards[i].pick && tileCards[i].pick.getAttribute('aria-disabled') !== 'true') return tileCards[i].pick;
+      }
+      return null;
     };
     var putBackBtn = ctx.el('button', { type: 'button', 'data-sm-put-back': '', hidden: true, 'aria-label': ctx.L.sentence_match_put_back_label || 'Put back in picture pool',
       style: 'border:3px dashed var(--accent);background:var(--soft);color:var(--accent);font-weight:800',
@@ -122,6 +139,7 @@ module.exports = {
         pickedSlot = -1;
         drawSlots(false);
         say(ctx.fmt(ctx.L.sentence_match_removed || '{word} taken out of slot {n}.', { word: 'Picture ' + (removedIdx + 1), n: outSlot + 1 }));
+        focusSafe((tileCards[removedIdx] && tileCards[removedIdx].pick) || firstAvailableTile());
       } } }, [ctx.L.sentence_match_put_back || '↩ Put back']);
     var clearBtn = ctx.el('button', { type: 'button', 'data-sm-clear': '', on: { click: function () {
       if (ctx.isDone()) return;
@@ -130,6 +148,7 @@ module.exports = {
       slots = item.sequence.map(function () { return null; });
       drawSlots(false);
       say(ctx.L.sentence_match_cleared || 'All the slots are empty again.');
+      focusSafe(firstAvailableTile());
     } }, text: ctx.L.sentence_match_clear || 'Clear' });
     var drawSlots = function (right) {
       var hasLift = pickedSlot >= 0 && !ctx.isDone();
@@ -137,14 +156,21 @@ module.exports = {
       clearBtn.setAttribute('aria-disabled', ctx.isDone() || (!retryMarks && !slots.some(function (s) { return s != null; })) ? 'true' : 'false');
       slotButtons.forEach(function (b, i) {
         var word = wordIn(i);
-        var mark = retryMarks ? retryMarks[i] : '';
+        var mark = !isCheck && retryMarks ? retryMarks[i] : '';
         var lifted = hasLift && pickedSlot === i && word != null;
         b.textContent = '';
         b.appendChild(ctx.el('span', { 'aria-hidden': 'true', style: 'font-size:1rem;margin-inline-end:6px', text: String(i + 1) }));
         b.appendChild(word ? ctx.el('img', { src: imageOf[word] || '', alt: '', style: 'width:clamp(48px,14vw,72px);height:clamp(48px,14vw,72px);object-fit:contain;background:#fff;border-radius:8px;padding:4px' }) : ctx.el('span', { 'aria-hidden': 'true', text: '?' }));
-        b.setAttribute('aria-label', word
-          ? (right || ctx.isDone() ? ctx.fmt(ctx.L.sentence_match_slot_filled, { n: i + 1, word: word }) : 'Slot ' + (i + 1) + ': Picture ' + (slots[i] + 1) + '. Tap to take it out.')
-          : ctx.fmt(ctx.L.sentence_match_slot_empty, { n: i + 1 }));
+        var label;
+        if (!word) label = ctx.fmt(ctx.L.sentence_match_slot_empty, { n: i + 1 });
+        else if (right || ctx.isDone()) label = ctx.fmt(ctx.L.sentence_match_slot_done || 'Slot {n}: {word}.', { n: i + 1, word: word });
+        else if (mark) {
+          var hint = mark === 'ok'
+            ? ctx.L.sentence_match_slot_ok || 'Slot {n}, Picture {pic}. Right spot. Select to start over.'
+            : ctx.L.sentence_match_slot_check || 'Slot {n}, Picture {pic}. Check this spot. Select to start over.';
+          label = ctx.fmt(hint, { n: i + 1, pic: slots[i] + 1 });
+        } else label = ctx.fmt(ctx.L.sentence_match_slot_filled || 'Slot {n}: {word}. Select to move it.', { n: i + 1, word: 'Picture ' + (slots[i] + 1) });
+        b.setAttribute('aria-label', label);
         if ((!word && !hasLift) || ctx.isDone()) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled');
         if (word) b.setAttribute('aria-pressed', lifted ? 'true' : 'false'); else b.removeAttribute('aria-pressed');
         if (mark) b.setAttribute('data-retry-mark', mark); else b.removeAttribute('data-retry-mark');
@@ -172,9 +198,9 @@ module.exports = {
         if (item.sequence.length === 1) { var out = tileCards[slots[0]]; out.tried = true; out.box.classList.add('tried'); }
         retryMarks = slots.map(function (ti, i) { return ti != null && item.tiles[ti].text === item.sequence[i] ? 'ok' : 'warn'; });
         drawSlots(false);
+        focusSafe(firstAvailableTile());
       }
     };
-    var say = function (text) { if (typeof ctx.announce === 'function') ctx.announce(text); };
     item.tiles.forEach(function (tile, ti) {
       // The picture's number, the key 1-9 that chooses it.
       var number = ti < 9 ? ctx.el('span', { 'aria-hidden': 'true', 'data-key-number': '', style: 'position:absolute;top:6px;inset-inline-start:6px;min-width:28px;height:28px;line-height:26px;border-radius:14px;border:1px solid var(--accent-ink);background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:1rem;text-align:center', text: String(ti + 1) }) : null;
@@ -200,9 +226,6 @@ module.exports = {
       tray.appendChild(box);
     });
     item.sequence.forEach(function (_, i) {
-      if (i > 0) {
-        slotRow.appendChild(ctx.el('li', { 'aria-hidden': 'true', 'data-sm-arrow': '', style: 'display:flex;align-items:center;font-size:1.35rem;font-weight:800;color:var(--muted)' }, ['\u2192']));
-      }
       var b = ctx.el('button', { type: 'button', class: 'slot', style: 'border-style:dashed;min-width:clamp(70px,21vw,96px);min-height:clamp(70px,21vw,96px);padding:6px',
         on: { click: function () {
           if (ctx.isDone()) return;
@@ -211,6 +234,7 @@ module.exports = {
             pickedSlot = -1;
             drawSlots(false);
             say(ctx.L.sentence_match_cleared || 'All the slots are empty again.');
+            focusSafe(firstAvailableTile());
             return;
           }
           if (pickedSlot >= 0) {
@@ -237,7 +261,11 @@ module.exports = {
           say(ctx.fmt(ctx.L.sentence_match_selected || '{word} selected. Choose another slot to move it, or tap Put back.', { word: 'Picture ' + (slots[i] + 1) }));
         } } });
       slotButtons.push(b);
-      slotRow.appendChild(ctx.el('li', {}, [b]));
+      var liKids = [b];
+      if (i < item.sequence.length - 1) {
+        liKids.push(ctx.el('span', { 'aria-hidden': 'true', 'data-sm-arrow': '', style: 'display:inline-flex;align-items:center;font-size:1.35rem;font-weight:800;color:var(--muted)' }, ['\u2192']));
+      }
+      slotRow.appendChild(ctx.el('li', { style: 'display:inline-flex;align-items:center;gap:8px' }, liKids));
     });
     if (typeof ctx.keys === 'function') {
       ctx.keys(function (key) {

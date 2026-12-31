@@ -141,10 +141,16 @@
   var CDN_SRI_BY_URL = Object.assign(Object.create(null), {
     'https://cdn.jsdelivr.net/npm/speech-rule-engine@4.1.4/lib/sre.js': 'sha384-RFEHlLg7RolVm5zsqvYvmFpV0NW1O62ov3t5grZyMEdgfyizSH9R2UuIcEFIme6q',
     'https://unpkg.com/speech-rule-engine@4.1.4/lib/sre.js': 'sha384-RFEHlLg7RolVm5zsqvYvmFpV0NW1O62ov3t5grZyMEdgfyizSH9R2UuIcEFIme6q',
+    'https://cdn.jsdelivr.net/npm/speech-rule-engine@4.1.5/lib/sre.js': 'sha384-V6pm6tmsS6X3JRrqBMUp1aiYPpyJw3PJGy2mJEyN0cQ60kQaa0gO3v2xO8XPS8YB',
+    'https://unpkg.com/speech-rule-engine@4.1.5/lib/sre.js': 'sha384-V6pm6tmsS6X3JRrqBMUp1aiYPpyJw3PJGy2mJEyN0cQ60kQaa0gO3v2xO8XPS8YB',
     'https://cdn.jsdelivr.net/npm/temml@0.10.34/dist/temml.min.js': 'sha384-ISVKFwYYJAOKPcfkYhBVHjUVYLIiuwCEo/+yfuDsetu3KNavSmw5JEelaaIEItLj',
     'https://unpkg.com/temml@0.10.34/dist/temml.min.js': 'sha384-ISVKFwYYJAOKPcfkYhBVHjUVYLIiuwCEo/+yfuDsetu3KNavSmw5JEelaaIEItLj',
+    'https://cdn.jsdelivr.net/npm/temml@0.14.1/dist/temml.min.js': 'sha384-rrgXoAeRkjyrFF8sChql+YEBo5IEpurNPomZGI9Wm2M2/ej1uTcA/K7oGIT4tae6',
+    'https://unpkg.com/temml@0.14.1/dist/temml.min.js': 'sha384-rrgXoAeRkjyrFF8sChql+YEBo5IEpurNPomZGI9Wm2M2/ej1uTcA/K7oGIT4tae6',
     'https://cdn.jsdelivr.net/npm/temml@0.10.34/dist/Temml-Local.css': 'sha384-xx094ITgUB4ApCj202/MtYiB+v/Be6wjvY5B9h5hUYuLQxcFzQTqe6Sr2kH9OvIJ',
-    'https://unpkg.com/temml@0.10.34/dist/Temml-Local.css': 'sha384-xx094ITgUB4ApCj202/MtYiB+v/Be6wjvY5B9h5hUYuLQxcFzQTqe6Sr2kH9OvIJ'
+    'https://unpkg.com/temml@0.10.34/dist/Temml-Local.css': 'sha384-xx094ITgUB4ApCj202/MtYiB+v/Be6wjvY5B9h5hUYuLQxcFzQTqe6Sr2kH9OvIJ',
+    'https://cdn.jsdelivr.net/npm/temml@0.14.1/dist/Temml-Local.css': 'sha384-wrAonPpTrJ/7uzMC8LnKSeFSXi7NiAzdpkDAI+GD2Y5mFH9JFCJdHlscsQRFVr7x',
+    'https://unpkg.com/temml@0.14.1/dist/Temml-Local.css': 'sha384-wrAonPpTrJ/7uzMC8LnKSeFSXi7NiAzdpkDAI+GD2Y5mFH9JFCJdHlscsQRFVr7x'
   });
   CDN_SRI_BY_URL[LOCAL_ASSET_BASE + 'sre.js'] = 'sha384-V6pm6tmsS6X3JRrqBMUp1aiYPpyJw3PJGy2mJEyN0cQ60kQaa0gO3v2xO8XPS8YB';
   CDN_SRI_BY_URL[LOCAL_ASSET_BASE + 'temml.min.js'] = 'sha384-rrgXoAeRkjyrFF8sChql+YEBo5IEpurNPomZGI9Wm2M2/ej1uTcA/K7oGIT4tae6';
@@ -564,15 +570,35 @@
       rad: 1, mrad: 1, sr: 1, mol: 1, mmol: 1, cd: 1, kg: 1, g: 1, mg: 1, L: 1, mL: 1, min: 1, h: 1, dB: 1, dBm: 1, S: 1, Wb: 1, lm: 1, lx: 1, Bq: 1, Gy: 1, Sv: 1 };
     var isMi = function (n) { return n && n.nodeType === 1 && n.localName === 'mi'; };
     var normal = function (n) { return isMi(n) && n.getAttribute('mathvariant') === 'normal'; };
+    // Temml 0.14+ appends an empty <mspace></mspace> inside upright single-letter <mrow> wrappers
+    // and wraps multi-letter \mathrm words in <mpadded>. Ignore empty filler tokens when unwrapping.
+    var isFiller = function (c) {
+      return c && c.nodeType === 1 && (
+        (c.localName === 'mspace' && !c.getAttribute('width') && !c.textContent.trim()) ||
+        (c.localName === 'mtext' && !c.textContent.trim())
+      );
+    };
+    // Strip empty Temml 0.14+ italic-correction <mspace></mspace> fillers (no width/text)
+    // so SRE sees clean single-token <mrow> wrappers instead of spurious implicit products.
+    Array.prototype.slice.call(root.querySelectorAll('mspace')).forEach(function (ms) {
+      if (isFiller(ms)) ms.remove();
+    });
+    var realChildren = function (el) {
+      return Array.prototype.filter.call(el.children || [], function (c) { return !isFiller(c); });
+    };
+    var isWrapper = function (el) { return el && el.nodeType === 1 && (el.localName === 'mrow' || el.localName === 'mpadded'); };
     // temml wraps each letter of a \mathrm word in its own mrow.
     var letterOf = function (n) {
-      if (n && n.nodeType === 1 && n.localName === 'mrow' && n.children.length === 1) n = n.firstElementChild;
+      if (isWrapper(n)) {
+        var kids = realChildren(n);
+        if (kids.length === 1) n = kids[0];
+      }
       return normal(n) && /^[A-Za-z\u00B5\u03BC]$/.test(n.textContent) ? n : null;
     };
     // 1. Re-join a \mathrm word temml split into one-letter tokens ("M","H","z" -> "MHz").
     Array.prototype.slice.call(root.querySelectorAll('mi, mrow')).forEach(function (node) {
       var mi = node.isConnected ? letterOf(node) : null;
-      if (!mi || (node.localName === 'mi' && node.parentNode && node.parentNode.localName === 'mrow' && node.parentNode.children.length === 1)) return;
+      if (!mi || (node.localName === 'mi' && isWrapper(node.parentNode) && realChildren(node.parentNode).length === 1)) return;
       var next = node.nextElementSibling, nextMi;
       while ((nextMi = letterOf(next)) && /^[A-Za-z]$/.test(nextMi.textContent)) { mi.textContent += nextMi.textContent; var gone = next; next = next.nextElementSibling; gone.remove(); }
     });
@@ -580,10 +606,10 @@
     // subscripted base (Omega_p is a Rabi frequency, not ohms). A one-letter unit must follow its number,
     // or another unit across "/" or a product dot, so a V or Omega later in a long formula stays a symbol.
     var unitOk = function (n) { return n && n.nodeType === 1 && (n.localName === 'mn' || (n.getAttribute('class') === 'MathML-Unit')); };
-    var slot = function (n) { // the node that sits in the row: its one-child mrow, or the script it is the base of
+    var slot = function (n) { // the node that sits in the row: its one-child mrow/mpadded, or the script it is the base of
       for (var p = n; p.parentNode && p.parentNode.nodeType === 1; p = p.parentNode) {
         var par = p.parentNode;
-        if (par.localName === 'mrow' && par.children.length === 1) continue;
+        if (isWrapper(par) && realChildren(par).length === 1) continue;
         if (/^(msup|msub|msubsup|munder|mover|munderover)$/.test(par.localName) && par.firstElementChild === p) { if (par.localName !== 'msup') return null; continue; }
         return p;
       }
@@ -594,7 +620,7 @@
       if (!s) return false;
       for (var guard = 0; s && guard < 12; guard++) {
         var prev = s.previousElementSibling;
-        if (!prev) { s = s.parentNode && s.parentNode.localName === 'mrow' ? (slot(s.parentNode) || null) : null; continue; }
+        if (!prev) { s = isWrapper(s.parentNode) ? (slot(s.parentNode) || null) : null; continue; }
         s = prev;
         var tx = prev.textContent.trim();
         if (prev.localName === 'mspace' || (prev.localName === 'mo' && /^[⁢⁡ (]?$/.test(tx))) continue;
@@ -646,8 +672,8 @@
     Array.prototype.slice.call(root.querySelectorAll('msup')).forEach(function (sup) {
       var base = sup.firstElementChild, mass = base && base.nextElementSibling, el = sup.nextElementSibling;
       if (!base || base.childElementCount || base.textContent.trim() || !mass || mass.localName !== 'mn' || !el) return;
-      if (el.localName === 'mrow') { // temml: <mrow><mtext></mtext><mi>Cs</mi></mrow>
-        var real = Array.prototype.filter.call(el.children, function (c) { return !(c.localName === 'mtext' && !c.textContent.trim()); });
+      if (isWrapper(el)) { // temml: <mrow><mtext></mtext><mi>Cs</mi></mrow> or <mpadded><mi>Cs</mi></mpadded>
+        var real = realChildren(el);
         if (real.length !== 1) return;
         el = real[0];
       }
@@ -663,6 +689,10 @@
       row.appendChild(base); row.appendChild(w); sup.replaceWith(row);
       // pi^+ pi^-(gamma): the bracketed photon is optional, not a product
       var o = row.nextElementSibling, g = o && o.nextElementSibling, c = g && g.nextElementSibling;
+      if (o && o.localName === 'mrow') {
+        var rk = realChildren(o);
+        if (rk.length === 3 && isTok(rk[0], '(') && isMi(rk[1]) && isTok(rk[2], ')')) { o = rk[0]; g = rk[1]; c = rk[2]; }
+      }
       if (isTok(o, '(') && isMi(g) && isTok(c, ')')) { var t1 = doc.createElement('mtext'), t2 = doc.createElement('mtext'); t1.textContent = 'open paren'; t2.textContent = 'close paren'; o.replaceWith(t1); c.replaceWith(t2); }
     });
     // theta^* is "theta star" (English), not "theta raised to the asterisk power"; theta_X^* keeps its subscript.

@@ -116,11 +116,11 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
       '.bikelab-root button:focus-visible,.bikelab-root [role=button]:focus-visible,.bikelab-root summary:focus-visible{outline:3px solid #0ea5e9;outline-offset:2px}',
       '.bikelab-root [data-bikelab-view-title]:focus-visible{outline:3px solid #0ea5e9;outline-offset:4px;border-radius:6px}',
       '.bikelab-control-card{border-radius:14px!important;border-color:rgba(100,116,139,.45)!important;box-shadow:0 10px 24px rgba(15,23,42,.10)!important}',
-      '.bikelab-hero-deck{position:relative;overflow:hidden;border-radius:20px;padding:22px 24px;background:linear-gradient(135deg,#0f172a 0%,#0c4a6e 56%,#134e4a 100%);border:1px solid rgba(56,189,248,.42);box-shadow:0 16px 36px rgba(15,23,42,.24);color:#f8fafc}',
-      '.bikelab-telemetry-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(15,23,42,.58);border:1px solid rgba(148,163,184,.36);color:#e2e8f0;white-space:nowrap}',
+      '.bikelab-hero-deck{position:relative;overflow:hidden;border-radius:18px;padding:12px 18px;background:linear-gradient(135deg,#0f172a 0%,#0c4a6e 56%,#134e4a 100%);border:1px solid rgba(56,189,248,.42);box-shadow:0 16px 36px rgba(15,23,42,.24);color:#f8fafc}',
+      '.bikelab-telemetry-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(15,23,42,.58);border:1px solid rgba(148,163,184,.36);color:#e2e8f0;white-space:nowrap}',
       '.bikelab-preset-chip{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;background:#f1f5f9;border:1px solid #64748b;color:#0f172a;cursor:pointer;transition:background-color .15s,border-color .15s,transform .12s;min-height:44px!important}',
       '.bikelab-preset-chip:hover{background:#e0f2fe;border-color:#0284c7;color:#0c4a6e}',
-      '.bikelab-fleet-strip{border-radius:16px;padding:16px 18px;background:#ffffff;border:1px solid #cbd5e1;box-shadow:0 6px 18px rgba(15,23,42,.06)}',
+      '.bikelab-fleet-strip{border-radius:14px;padding:10px 14px;background:#ffffff;border:1px solid #cbd5e1;box-shadow:0 6px 18px rgba(15,23,42,.06)}',
       '.theme-contrast .bikelab-hero-deck{background:#000000!important;border:2px solid #00ff00!important;box-shadow:none!important;color:#ffffff!important}',
       '.theme-contrast .bikelab-telemetry-pill{background:#000000!important;border:1px solid #ffff00!important;color:#ffff00!important}',
       '.theme-contrast .bikelab-preset-chip{background:#000000!important;border:2px solid #00ff00!important;color:#ffffff!important}',
@@ -3768,17 +3768,17 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
           );
         })();
 
-        return h('div', { className: 'p-6 max-w-6xl mx-auto' },
-          h('div', { className: 'bikelab-hero-deck mb-6', 'data-bikelab-hero': 'true' },
-            h('div', { className: 'flex flex-wrap items-center justify-between gap-4' },
-              h('div', { className: 'flex items-center gap-4 min-w-0 flex-1' },
+        return h('div', { className: 'p-3 md:p-4 max-w-6xl mx-auto', style: { overflowX: 'clip', boxSizing: 'border-box', maxWidth: '100%' } },
+          h('div', { className: 'bikelab-hero-deck mb-3', 'data-bikelab-hero': 'true' },
+            h('div', { className: 'flex flex-wrap items-center justify-between gap-3' },
+              h('div', { className: 'flex items-center gap-3 min-w-0 flex-1' },
                 heroEmblem,
                 h('div', { className: 'min-w-0' },
-                  h('div', { className: 'inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider mb-1.5', style: { background: isContrast ? '#000' : 'rgba(56,189,248,0.18)', border: isContrast ? '1px solid #00ff00' : '1px solid rgba(56,189,248,0.45)', color: isContrast ? '#00ff00' : '#bae6fd' } },
+                  h('div', { className: 'inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider mb-1', style: { background: isContrast ? '#000' : 'rgba(56,189,248,0.18)', border: isContrast ? '1px solid #00ff00' : '1px solid rgba(56,189,248,0.45)', color: isContrast ? '#00ff00' : '#bae6fd' } },
                     t('stem.bikelab.studio_badge', 'Engineering · Physics · Cycling Mechanics Lab')
                   ),
-                  h('h1', { className: 'text-3xl md:text-4xl font-black text-white leading-tight' }, 'BikeLab'),
-                  h('p', { className: 'text-sm md:text-base mt-1 max-w-2xl leading-relaxed', style: { color: isContrast ? '#ffffff' : '#e0f2fe' } },
+                  h('h1', { className: 'text-2xl md:text-3xl font-black text-white leading-tight' }, 'BikeLab'),
+                  h('p', { className: 'text-xs md:text-sm mt-0.5 max-w-2xl leading-snug', style: { color: isContrast ? '#ffffff' : '#e0f2fe' } },
                     t('stem.bikelab.physics_mechanics_and_maintenance_lear', 'Physics, mechanics, and maintenance — learn the science of cycling and the real-world skills to keep a bike rolling.'))
                 )
               ),
@@ -3791,43 +3791,43 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
             )
           ),
           // Ride within seconds: the two riding activities, one tap from the top of the page.
-          h('section', { 'data-bikelab-quickstart': 'true', 'aria-labelledby': 'bikelab-quickstart-title', className: 'bikelab-fleet-strip mb-6' },
-            h('h2', { id: 'bikelab-quickstart-title', className: 'text-sm font-black uppercase tracking-wider text-slate-800' }, '🚲 Jump on and ride'),
-            h('div', { className: 'grid grid-cols-1 md:grid-cols-2 gap-3 mt-3' },
+          h('section', { 'data-bikelab-quickstart': 'true', 'aria-labelledby': 'bikelab-quickstart-title', className: 'bikelab-fleet-strip mb-3' },
+            h('h2', { id: 'bikelab-quickstart-title', className: 'text-xs font-black uppercase tracking-wider text-slate-800' }, '🚲 Jump on and ride'),
+            h('div', { className: 'grid grid-cols-1 md:grid-cols-2 gap-2.5 mt-2' },
               [
                 { id: 'ride', icon: '🏘️', title: 'Ride to school', line: 'A stop sign, a hill and a wet road. Can you earn 3 stars?', bg: 'linear-gradient(135deg,#15803d,#047857)', best: (+d.rideBestStars || 0) > 0 ? 'Your best: ' + '★★★'.slice(0, Math.min(3, Math.round(+d.rideBestStars))) : '' },
                 { id: 'sandbox', icon: '🧪', title: 'Free ride with force arrows', line: 'Change the gear and your effort. See what pushes back.', bg: 'linear-gradient(135deg,#0e7490,#1d4ed8)', best: solvedIn(d.sandboxExperiments) > 0 ? solvedIn(d.sandboxExperiments) + ' of ' + SANDBOX_EXPERIMENTS.length + ' experiments right' : '' }
               ].map(function(q) {
                 return h('button', { key: q.id, type: 'button', 'data-bikelab-quick': q.id,
                   onClick: function() { goto(q.id); },
-                  className: 'text-left rounded-2xl px-4 py-3 shadow-lg flex items-center gap-3 focus:outline-none focus:ring-4 ring-cyan-500/40',
-                  style: isContrast ? { background: '#000000', border: '2px solid #00ff00', color: '#ffffff', minHeight: 76 } : { background: q.bg, color: '#ffffff', minHeight: 76 }
+                  className: 'text-left rounded-2xl px-3.5 py-2 shadow-lg flex items-center gap-3 focus:outline-none focus:ring-4 ring-cyan-500/40',
+                  style: isContrast ? { background: '#000000', border: '2px solid #00ff00', color: '#ffffff', minHeight: 60 } : { background: q.bg, color: '#ffffff', minHeight: 60 }
                 },
-                  h('span', { className: 'text-4xl', 'aria-hidden': 'true' }, q.icon),
+                  h('span', { className: 'text-3xl', 'aria-hidden': 'true' }, q.icon),
                   h('span', { className: 'min-w-0' },
-                    h('span', { className: 'block text-xl font-black leading-tight' }, q.title + ' ▶'),
-                    h('span', { className: 'block text-sm font-medium' }, q.line),
+                    h('span', { className: 'block text-lg font-black leading-tight' }, q.title + ' ▶'),
+                    h('span', { className: 'block text-xs font-medium' }, q.line),
                     q.best && h('span', { className: 'block text-xs font-bold mt-0.5' }, q.best)));
               })
             )
           ),
-          h('section', { 'data-bikelab-path': 'true', 'aria-labelledby': 'bikelab-path-title', className: 'mb-6 p-4 rounded-2xl border-2 border-slate-200 bg-white' },
-            h('h2', { id: 'bikelab-path-title', className: 'text-sm font-black uppercase tracking-wider text-slate-800' }, '🧭 Not sure where to start? Try this order'),
-            h('ol', { className: 'mt-3 space-y-3' },
+          h('section', { 'data-bikelab-path': 'true', 'aria-labelledby': 'bikelab-path-title', className: 'mb-3 p-3 rounded-2xl border-2 border-slate-200 bg-white' },
+            h('h2', { id: 'bikelab-path-title', className: 'text-xs font-black uppercase tracking-wider text-slate-800' }, '🧭 Not sure where to start? Try this order'),
+            h('ol', { className: 'mt-2 space-y-1.5' },
               CLASS_PATH.map(function(step) {
-                return h('li', { key: step.name, className: 'flex flex-wrap items-center gap-2' },
-                  h('span', { className: 'w-full md:w-56 text-sm font-bold text-slate-800' }, step.name),
+                return h('li', { key: step.name, className: 'flex flex-wrap items-center gap-1.5' },
+                  h('span', { className: 'w-full md:w-52 text-xs font-bold text-slate-800' }, step.name),
                   step.ids.map(function(id) {
                     var c = cardById[id]; if (!c) return null;
                     var done = mastered[id], seen = !!badges[id];
                     return h('button', { key: id, type: 'button', 'data-bikelab-path-step': id,
                       onClick: function() { goto(id); },
                       'aria-label': (done ? __alloAriaFill(__alloT('stem.bikelab.a11y_mastered', '{title} (mastered)'), { title: c.title }) : (seen ? __alloAriaFill(__alloT('stem.bikelab.a11y_explored', '{title} (explored)'), { title: c.title }) : c.title + '')),
-                      className: 'px-3 py-2 rounded-lg border-2 text-sm font-bold ' + (done ? 'border-amber-500 bg-amber-50 text-amber-900' : seen ? 'border-emerald-600 bg-emerald-50 text-emerald-900' : 'border-slate-300 bg-white text-slate-800 hover:border-slate-500')
+                      className: 'px-2.5 py-1.5 rounded-lg border-2 text-xs font-bold ' + (done ? 'border-amber-500 bg-amber-50 text-amber-900' : seen ? 'border-emerald-600 bg-emerald-50 text-emerald-900' : 'border-slate-300 bg-white text-slate-800 hover:border-slate-500')
                     }, h('span', { 'aria-hidden': 'true' }, c.icon + ' '), c.title, done ? ' ★' : seen ? ' ✓' : '');
                   }));
               })),
-            h('details', { 'data-bikelab-teacher-notes': 'true', className: 'mt-4 border-t border-slate-200 pt-3' },
+            h('details', { 'data-bikelab-teacher-notes': 'true', className: 'mt-2 border-t border-slate-200 pt-2' },
               h('summary', { className: 'bikelab-disclosure cursor-pointer text-sm font-bold text-indigo-800 py-2' }, 'For teachers: what each lesson covers'),
               h('div', { className: 'mt-2 space-y-3 text-sm text-slate-700 leading-relaxed' },
                 h('p', null, 'Each lesson fits about one class period. Students can also explore in any order. A ★ on a card means the student met that activity\'s goal, and each card says what the goal is.'),
@@ -3845,7 +3845,104 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
               )
             )
           ),
-          h('details', { 'data-bikelab-fleet-strip': 'true', className: 'bikelab-fleet-strip mb-6' },
+          // ── Drivetrain Gear Ratio, Speed & Climb Torque Proof Bench (Menu overview only) ──
+          (function() {
+            var gb = (d._gearBench && typeof d._gearBench === 'object') ? d._gearBench : {};
+            var GEARS = [
+              { id: 'granny', label: t('stem.bikelab.gb_granny', 'Climb (28\u00d736)'), front: 28, rear: 36 },
+              { id: 'cruiser', label: t('stem.bikelab.gb_cruiser', 'Cruiser (42\u00d721)'), front: 42, rear: 21 },
+              { id: 'road', label: t('stem.bikelab.gb_road', 'Road (50\u00d714)'), front: 50, rear: 14 },
+              { id: 'sprint', label: t('stem.bikelab.gb_sprint', 'Sprint (53\u00d711)'), front: 53, rear: 11 }
+            ];
+            var curG = GEARS.filter(function(g) { return g.id === gb.id; })[0] || GEARS[1];
+            var front = (typeof gb.front === 'number' && gb.front >= 18) ? gb.front : curG.front;
+            var rear = (typeof gb.rear === 'number' && gb.rear >= 10) ? gb.rear : curG.rear;
+            var base = (gb.baseline && typeof gb.baseline === 'object' && gb.baseline.front >= 18 && gb.baseline.rear >= 10) ? gb.baseline : null;
+            var rpm = 80;
+            var wheelCircM = 2.10;
+            var ratio = front / rear;
+            var speedKmh = (rpm / 60) * ratio * wheelCircM * 3.6;
+            var torqueFactor = rear / front;
+            var baseRatio = base ? (base.front / base.rear) : null;
+            var baseSpeed = base ? ((rpm / 60) * baseRatio * wheelCircM * 3.6) : null;
+            var baseTorque = base ? (base.rear / base.front) : null;
+            var maxSpd = Math.max(55, speedKmh, baseSpeed || 0);
+            var barW = Math.max(8, Math.min(336, (speedKmh / maxSpd) * 336));
+            var baseX = base ? (108 + Math.max(4, Math.min(336, (baseSpeed / maxSpd) * 336))) : null;
+            var boxBg = isContrast ? '#000000' : (isDark ? '#0f172a' : '#f8fafc');
+            var cardBg = isContrast ? '#000000' : (isDark ? '#020617' : '#ffffff');
+            var ink = isContrast ? '#ffff00' : (isDark ? '#f8fafc' : '#0f172a');
+            var subInk = isContrast ? '#ffffff' : (isDark ? '#cbd5e1' : '#334155');
+            var borderCol = isContrast ? '#ffff00' : (isDark ? '#334155' : '#cbd5e1');
+            var commitGb = function(patch, msg) {
+              var next = Object.assign({ id: curG.id, front: front, rear: rear, baseline: base }, patch);
+              upd('_gearBench', next);
+              if (msg && typeof ctx.announceToSR === 'function') ctx.announceToSR(msg);
+            };
+            return h('section', {
+              'data-bike-gear-bench': 'true',
+              'aria-label': t('stem.bikelab.gb_region_aria', 'Drivetrain Gear Ratio, Speed, and Climb Torque Proof Bench'),
+              className: 'mb-3 rounded-2xl p-3',
+              style: { background: boxBg, border: (isContrast ? '2px solid ' : '1px solid ') + borderCol, color: ink, maxWidth: '100%', boxSizing: 'border-box', overflowX: 'clip', overflowWrap: 'anywhere' }
+            },
+              h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
+                h('h3', { style: { margin: 0, fontSize: 14, fontWeight: 900, color: isContrast ? '#ffff00' : (isDark ? '#7dd3fc' : '#0c4a6e') } }, t('stem.bikelab.gb_title', 'Drivetrain Gear Ratio, Speed & Climb Torque Bench')),
+                h('span', { style: { fontSize: 12, fontFamily: 'monospace', color: subInk, overflowWrap: 'anywhere', wordBreak: 'break-word', maxWidth: '100%' } }, 'v = (rpm/60) \u00b7 (Tf/Tr) \u00b7 \u03c0D \u00b7 ' + front + 'T / ' + rear + 'T @ 80 rpm')
+              ),
+              h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8 }, role: 'group', 'aria-label': t('stem.bikelab.gb_controls_aria', 'Gear ratio proof trials') },
+                GEARS.map(function(g) {
+                  var active = curG.id === g.id && front === g.front && rear === g.rear;
+                  return h('button', {
+                    key: g.id, type: 'button', 'data-bike-gear-trial': g.id, 'aria-pressed': active ? 'true' : 'false',
+                    onClick: function() { commitGb({ id: g.id, front: g.front, rear: g.rear }, t('stem.bikelab.gb_sr_updated', 'Drivetrain gear bench updated.')); },
+                    style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: active ? (isContrast ? '#ffff00' : '#0369a1') : cardBg, color: active ? (isContrast ? '#000000' : '#ffffff') : ink, border: '1.5px solid ' + (active ? (isContrast ? '#ffff00' : '#38bdf8') : borderCol) }
+                  }, g.label);
+                }),
+                h('button', {
+                  type: 'button', 'data-bike-gear-trial': 'double-front',
+                  onClick: function() { commitGb({ front: Math.min(112, front * 2) }, t('stem.bikelab.gb_sr_doubled', 'Chainring teeth doubled on gear bench.')); },
+                  style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: isContrast ? '#000000' : '#4338ca', color: isContrast ? '#ffff00' : '#ffffff', border: '1.5px solid ' + (isContrast ? '#ffff00' : '#818cf8') }
+                }, t('stem.bikelab.gb_double_front', 'Double Chainring (2\u00d7 Tf)')),
+                h('button', {
+                  type: 'button', 'data-bike-gear-action': 'freeze',
+                  onClick: function() { commitGb({ baseline: { id: curG.id, front: front, rear: rear } }, t('stem.bikelab.gb_sr_frozen', 'Gear baseline frozen.')); },
+                  style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: cardBg, color: ink, border: '1.5px solid ' + borderCol }
+                }, t('stem.bikelab.gb_freeze', 'Freeze Baseline')),
+                base && h('button', {
+                  type: 'button', 'data-bike-gear-action': 'restore',
+                  onClick: function() { commitGb({ id: base.id, front: base.front, rear: base.rear }, t('stem.bikelab.gb_sr_restored', 'Gear baseline restored.')); },
+                  style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: isContrast ? '#000000' : '#fef3c7', color: isContrast ? '#ffff00' : '#78350f', border: '1.5px solid ' + (isContrast ? '#ffff00' : '#d97706') }
+                }, t('stem.bikelab.gb_restore', 'Restore Baseline')),
+                base && h('button', {
+                  type: 'button', 'data-bike-gear-action': 'clear',
+                  onClick: function() { commitGb({ baseline: null }, t('stem.bikelab.gb_sr_cleared', 'Gear baseline cleared.')); },
+                  style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: cardBg, color: subInk, border: '1px solid ' + borderCol }
+                }, t('stem.bikelab.gb_clear', 'Clear Baseline'))
+              ),
+              h('svg', { role: 'img', 'aria-label': t('stem.bikelab.gb_svg_aria', 'Wheel speed bar in kilometers per hour at 80 rpm comparing current gear ratio against any frozen baseline.'), 'data-bike-gear-svg': 'true', viewBox: '0 0 460 66', style: { width: '100%', maxWidth: '100%', height: 'auto', display: 'block', overflow: 'hidden', borderRadius: 8, background: cardBg, border: '1px solid ' + borderCol, marginBottom: 8 } },
+                h('text', { x: 10, y: 20, fill: ink, fontSize: 10, fontWeight: 800 }, 'SPEED (km/h)'),
+                h('rect', { x: 108, y: 10, width: 336, height: 18, rx: 4, fill: isContrast ? '#000000' : (isDark ? '#1e293b' : '#e2e8f0'), stroke: borderCol, strokeWidth: 1 }),
+                h('rect', { x: 108, y: 10, width: barW, height: 18, rx: 4, fill: isContrast ? '#ffff00' : '#0369a1' }),
+                baseX !== null && h('line', { x1: baseX, y1: 6, x2: baseX, y2: 34, stroke: isContrast ? '#00ff00' : '#d97706', strokeWidth: 2, strokeDasharray: '3 2' }),
+                h('text', { x: 108, y: 46, fill: ink, fontSize: 10, fontWeight: 800 }, 'v = ' + speedKmh.toFixed(1) + ' km/h \u00b7 Ratio ' + ratio.toFixed(2) + ':1 \u00b7 Torque ' + torqueFactor.toFixed(2) + '\u00d7'),
+                h('text', { x: 108, y: 60, fill: subInk, fontSize: 10, fontWeight: 700 }, base ? ('Baseline: ' + baseSpeed.toFixed(1) + ' km/h \u00b7 v ' + (speedKmh / baseSpeed).toFixed(2) + '\u00d7 \u00b7 Torque ' + (torqueFactor / baseTorque).toFixed(2) + '\u00d7') : t('stem.bikelab.gb_hint', 'Freeze a baseline, then click Double Chainring (2\u00d7 Tf) to prove 2.00\u00d7 speed & 0.50\u00d7 climb torque.'))
+              ),
+              h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 150px), 1fr))', gap: 8 } },
+                [
+                  { id: 'speed', k: t('stem.bikelab.gb_card_speed', 'Speed @ 80 rpm'), v: speedKmh.toFixed(1) + ' km/h', sub: (speedKmh * 0.621371).toFixed(1) + ' mph' },
+                  { id: 'ratio', k: t('stem.bikelab.gb_card_ratio', 'Gear Ratio & Torque'), v: ratio.toFixed(2) + ':1', sub: 'Climb MA ' + torqueFactor.toFixed(2) + '\u00d7' },
+                  { id: 'delta', k: t('stem.bikelab.gb_card_delta', 'Scaling vs Baseline'), v: base ? ('v ' + (speedKmh / baseSpeed).toFixed(2) + '\u00d7 \u00b7 \u03c4 ' + (torqueFactor / baseTorque).toFixed(2) + '\u00d7') : '\u2014', sub: base ? ('Base ' + base.front + 'T/' + base.rear + 'T') : t('stem.bikelab.gb_no_base', 'No baseline frozen') }
+                ].map(function(card) {
+                  return h('div', { key: card.id, 'data-bike-gear-delta': card.id, style: { padding: '8px 10px', borderRadius: 10, background: cardBg, border: '1px solid ' + borderCol, minWidth: 0 } },
+                    h('div', { style: { fontSize: 11, fontWeight: 700, color: subInk } }, card.k),
+                    h('div', { style: { fontSize: 15, fontWeight: 900, color: ink, fontVariantNumeric: 'tabular-nums' } }, card.v),
+                    h('div', { style: { fontSize: 11, color: subInk } }, card.sub)
+                  );
+                })
+              )
+            );
+          })(),
+          h('details', { 'data-bikelab-fleet-strip': 'true', className: 'bikelab-fleet-strip mb-4' },
             h('summary', { id: 'bikelab-fleet-strip-title', className: 'bikelab-disclosure cursor-pointer text-sm font-bold text-indigo-800 py-2' },
               t('stem.bikelab.fleet_compare_title_v2', 'Compare the 7 bikes: which slips through the air, which rolls easiest')),
             h('p', { className: 'text-sm text-slate-700 mt-2' },

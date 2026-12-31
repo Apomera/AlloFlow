@@ -1316,7 +1316,7 @@ window.StemLab = window.StemLab || {
     if (typeof document === 'undefined' || !document.head || document.getElementById('allo-fractions-hc-css')) return;
     var st = document.createElement('style');
     st.id = 'allo-fractions-hc-css';
-    st.textContent = "@media screen{.theme-contrast [data-stem-tool-shell=\"fractionViz\"] :is(.fraction-lab-control-card,.fraction-lab-value-chip,.fraction-lab-summary-tile,.fraction-lab-strip-grid,.fraction-lab-strip-segment.is-empty,.fraction-lab-mode-toggle,.fraction-lab-presets button,.fraction-lab-presets button:hover):not(:empty):not(svg,canvas,video,iframe,object){background-color:#000!important}.theme-contrast [data-stem-tool-shell=\"fractionViz\"] [style]:is([style*=\"background: rgb(226, 232, 240)\"],[style*=\"background-color: rgb(226, 232, 240)\"],[style*=\"background: rgb(255, 255, 255)\"],[style*=\"background-color: rgb(255, 255, 255)\"],[style*=\"background: rgb(251, 191, 36)\"],[style*=\"background-color: rgb(251, 191, 36)\"],[style*=\"background: rgb(34, 197, 94)\"],[style*=\"background-color: rgb(34, 197, 94)\"],[style*=\"background: rgb(245, 158, 11)\"],[style*=\"background-color: rgb(245, 158, 11)\"],[style*=\"background: rgb(254, 205, 211)\"],[style*=\"background-color: rgb(254, 205, 211)\"],[style*=\"background: rgb(240, 228, 66)\"],[style*=\"background-color: rgb(240, 228, 66)\"],[style*=\"background: rgb(253, 231, 37)\"],[style*=\"background-color: rgb(253, 231, 37)\"],[style*=\"background: rgb(236, 253, 245)\"],[style*=\"background-color: rgb(236, 253, 245)\"],[style*=\"background: rgb(255, 251, 235)\"],[style*=\"background-color: rgb(255, 251, 235)\"],[style*=\"background: rgb(254, 242, 242)\"],[style*=\"background-color: rgb(254, 242, 242)\"],[style*=\"background: rgb(203, 213, 225)\"],[style*=\"background-color: rgb(203, 213, 225)\"]):not(:empty):not(svg,canvas,video,iframe,object){background-color:#000!important}.theme-contrast [data-stem-tool-shell=\"fractionViz\"] :is(.fraction-lab-panel,.fraction-lab-model-stage,.fraction-lab-equivalence-card):not(:empty):not(svg,canvas,video,iframe,object){background:#000!important}.theme-contrast [data-stem-tool-shell=\"fractionViz\"] :is(.fraction-lab-kicker,.fraction-lab-value-chip,.fraction-lab-summary-tile b,.fraction-lab-summary-tile span,.fraction-lab-mode-toggle button,.fraction-lab-presets button){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"fractionViz\"] [style]:is([style^=\"color: rgb(15, 23, 42)\"],[style*=\"; color: rgb(15, 23, 42)\"],[style^=\"color: rgb(29, 78, 216)\"],[style*=\"; color: rgb(29, 78, 216)\"],[style^=\"color: rgb(185, 28, 28)\"],[style*=\"; color: rgb(185, 28, 28)\"],[style^=\"color: rgb(4, 120, 87)\"],[style*=\"; color: rgb(4, 120, 87)\"],[style^=\"color: rgb(220, 38, 38)\"],[style*=\"; color: rgb(220, 38, 38)\"],[style^=\"color: rgb(146, 64, 14)\"],[style*=\"; color: rgb(146, 64, 14)\"],[style^=\"color: rgb(124, 45, 18)\"],[style*=\"; color: rgb(124, 45, 18)\"],[style^=\"color: rgb(69, 26, 3)\"],[style*=\"; color: rgb(69, 26, 3)\"],[style^=\"color: rgb(28, 25, 23)\"],[style*=\"; color: rgb(28, 25, 23)\"],[style^=\"color: rgb(37, 99, 235)\"],[style*=\"; color: rgb(37, 99, 235)\"],[style^=\"color: rgb(124, 58, 237)\"],[style*=\"; color: rgb(124, 58, 237)\"],[style^=\"color: rgb(159, 18, 57)\"],[style*=\"; color: rgb(159, 18, 57)\"],[style^=\"color: rgb(180, 83, 9)\"],[style*=\"; color: rgb(180, 83, 9)\"],[style^=\"color: rgb(225, 29, 72)\"],[style*=\"; color: rgb(225, 29, 72)\"],[style^=\"color: rgb(0, 114, 178)\"],[style*=\"; color: rgb(0, 114, 178)\"],[style^=\"color: rgb(68, 68, 68)\"],[style*=\"; color: rgb(68, 68, 68)\"],[style^=\"color: rgb(15, 118, 110)\"],[style*=\"; color: rgb(15, 118, 110)\"],[style^=\"color: rgb(51, 65, 85)\"],[style*=\"; color: rgb(51, 65, 85)\"],[style^=\"color: rgb(71, 85, 105)\"],[style*=\"; color: rgb(71, 85, 105)\"],[style^=\"color: rgb(0, 0, 0)\"],[style*=\"; color: rgb(0, 0, 0)\"],[style^=\"color: rgb(30, 41, 59)\"],[style*=\"; color: rgb(30, 41, 59)\"]){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"fractionViz\"] [style]:not(#hc-k):not(#hc-k):not(#hc-k):is([style^=\"color: rgb(15, 23, 42)\"],[style*=\"; color: rgb(15, 23, 42)\"],[style^=\"color: rgb(29, 78, 216)\"],[style*=\"; color: rgb(29, 78, 216)\"],[style^=\"color: rgb(185, 28, 28)\"],[style*=\"; color: rgb(185, 28, 28)\"],[style^=\"color: rgb(4, 120, 87)\"],[style*=\"; color: rgb(4, 120, 87)\"],[style^=\"color: rgb(220, 38, 38)\"],[style*=\"; color: rgb(220, 38, 38)\"],[style^=\"color: rgb(146, 64, 14)\"],[style*=\"; color: rgb(146, 64, 14)\"],[style^=\"color: rgb(124, 45, 18)\"],[style*=\"; color: rgb(124, 45, 18)\"],[style^=\"color: rgb(69, 26, 3)\"],[style*=\"; color: rgb(69, 26, 3)\"],[style^=\"color: rgb(28, 25, 23)\"],[style*=\"; color: rgb(28, 25, 23)\"],[style^=\"color: rgb(37, 99, 235)\"],[style*=\"; color: rgb(37, 99, 235)\"],[style^=\"color: rgb(124, 58, 237)\"],[style*=\"; color: rgb(124, 58, 237)\"],[style^=\"color: rgb(159, 18, 57)\"],[style*=\"; color: rgb(159, 18, 57)\"],[style^=\"color: rgb(180, 83, 9)\"],[style*=\"; color: rgb(180, 83, 9)\"],[style^=\"color: rgb(225, 29, 72)\"],[style*=\"; color: rgb(225, 29, 72)\"],[style^=\"color: rgb(0, 114, 178)\"],[style*=\"; color: rgb(0, 114, 178)\"],[style^=\"color: rgb(68, 68, 68)\"],[style*=\"; color: rgb(68, 68, 68)\"],[style^=\"color: rgb(15, 118, 110)\"],[style*=\"; color: rgb(15, 118, 110)\"],[style^=\"color: rgb(51, 65, 85)\"],[style*=\"; color: rgb(51, 65, 85)\"],[style^=\"color: rgb(71, 85, 105)\"],[style*=\"; color: rgb(71, 85, 105)\"],[style^=\"color: rgb(0, 0, 0)\"],[style*=\"; color: rgb(0, 0, 0)\"],[style^=\"color: rgb(30, 41, 59)\"],[style*=\"; color: rgb(30, 41, 59)\"]):is([style*=\"background: rgb\"],[style*=\"background-color: rgb\"],[style*=\"background: linear\"]):not([style*=\"background: rgba(\"],[style*=\"background-color: rgba(\"]):not(:is([style*=\"background: rgb(226, 232, 240)\"],[style*=\"background-color: rgb(226, 232, 240)\"],[style*=\"background: rgb(255, 255, 255)\"],[style*=\"background-color: rgb(255, 255, 255)\"],[style*=\"background: rgb(251, 191, 36)\"],[style*=\"background-color: rgb(251, 191, 36)\"],[style*=\"background: rgb(34, 197, 94)\"],[style*=\"background-color: rgb(34, 197, 94)\"],[style*=\"background: rgb(245, 158, 11)\"],[style*=\"background-color: rgb(245, 158, 11)\"],[style*=\"background: rgb(254, 205, 211)\"],[style*=\"background-color: rgb(254, 205, 211)\"],[style*=\"background: rgb(240, 228, 66)\"],[style*=\"background-color: rgb(240, 228, 66)\"],[style*=\"background: rgb(253, 231, 37)\"],[style*=\"background-color: rgb(253, 231, 37)\"],[style*=\"background: rgb(236, 253, 245)\"],[style*=\"background-color: rgb(236, 253, 245)\"],[style*=\"background: rgb(255, 251, 235)\"],[style*=\"background-color: rgb(255, 251, 235)\"],[style*=\"background: rgb(254, 242, 242)\"],[style*=\"background-color: rgb(254, 242, 242)\"],[style*=\"background: rgb(203, 213, 225)\"],[style*=\"background-color: rgb(203, 213, 225)\"])):not(button:not(:hover)){color:#000!important}.theme-contrast [data-stem-tool-shell=\"fractionViz\"] [style]:not(#hc-k):not(#hc-k):not(#hc-k):is([style*=\"background: rgb(244, 63, 94)\"],[style*=\"background-color: rgb(244, 63, 94)\"],[style*=\"background: rgb(234, 88, 12)\"],[style*=\"background-color: rgb(234, 88, 12)\"],[style*=\"background: rgb(22, 163, 74)\"],[style*=\"background-color: rgb(22, 163, 74)\"],[style*=\"background: rgb(139, 92, 246)\"],[style*=\"background-color: rgb(139, 92, 246)\"],[style*=\"background: rgb(20, 184, 166)\"],[style*=\"background-color: rgb(20, 184, 166)\"]):not(:empty):not(button:not(:hover)){color:#000!important}.theme-contrast [data-stem-tool-shell=\"fractionViz\"] a:not([style*=\"background\"]):not([class*=\"bg-\"]:not([class*=\"-50\"],[class*=\"-100\"],[class*=\"bg-white\"])){color:#ffff00!important}}";
+    st.textContent = ".theme-contrast [data-stem-tool-shell=\"fractionViz\"] :is(.fraction-lab-control-card,.fraction-lab-value-chip,.fraction-lab-summary-tile,.fraction-lab-strip-grid,.fraction-lab-strip-segment.is-empty,.fraction-lab-mode-toggle,.fraction-lab-presets button,.fraction-lab-presets button:hover):not(:empty):not(svg,canvas,video,iframe,object){background-color:#000!important}.theme-contrast [data-stem-tool-shell=\"fractionViz\"] [style]:is([style*=\"background: rgb(226, 232, 240)\"],[style*=\"background-color: rgb(226, 232, 240)\"],[style*=\"background: rgb(255, 255, 255)\"],[style*=\"background-color: rgb(255, 255, 255)\"],[style*=\"background: rgb(251, 191, 36)\"],[style*=\"background-color: rgb(251, 191, 36)\"],[style*=\"background: rgb(34, 197, 94)\"],[style*=\"background-color: rgb(34, 197, 94)\"],[style*=\"background: rgb(245, 158, 11)\"],[style*=\"background-color: rgb(245, 158, 11)\"],[style*=\"background: rgb(254, 205, 211)\"],[style*=\"background-color: rgb(254, 205, 211)\"],[style*=\"background: rgb(240, 228, 66)\"],[style*=\"background-color: rgb(240, 228, 66)\"],[style*=\"background: rgb(253, 231, 37)\"],[style*=\"background-color: rgb(253, 231, 37)\"],[style*=\"background: rgb(236, 253, 245)\"],[style*=\"background-color: rgb(236, 253, 245)\"],[style*=\"background: rgb(255, 251, 235)\"],[style*=\"background-color: rgb(255, 251, 235)\"],[style*=\"background: rgb(254, 242, 242)\"],[style*=\"background-color: rgb(254, 242, 242)\"],[style*=\"background: rgb(203, 213, 225)\"],[style*=\"background-color: rgb(203, 213, 225)\"]):not(:empty):not(svg,canvas,video,iframe,object){background-color:#000!important}.theme-contrast [data-stem-tool-shell=\"fractionViz\"] :is(.fraction-lab-panel,.fraction-lab-model-stage,.fraction-lab-equivalence-card):not(:empty):not(svg,canvas,video,iframe,object){background:#000!important}.theme-contrast [data-stem-tool-shell=\"fractionViz\"] :is(.fraction-lab-kicker,.fraction-lab-value-chip,.fraction-lab-summary-tile b,.fraction-lab-summary-tile span,.fraction-lab-mode-toggle button,.fraction-lab-presets button){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"fractionViz\"] [style]:is([style^=\"color: rgb(15, 23, 42)\"],[style*=\"; color: rgb(15, 23, 42)\"],[style^=\"color: rgb(29, 78, 216)\"],[style*=\"; color: rgb(29, 78, 216)\"],[style^=\"color: rgb(185, 28, 28)\"],[style*=\"; color: rgb(185, 28, 28)\"],[style^=\"color: rgb(4, 120, 87)\"],[style*=\"; color: rgb(4, 120, 87)\"],[style^=\"color: rgb(220, 38, 38)\"],[style*=\"; color: rgb(220, 38, 38)\"],[style^=\"color: rgb(146, 64, 14)\"],[style*=\"; color: rgb(146, 64, 14)\"],[style^=\"color: rgb(124, 45, 18)\"],[style*=\"; color: rgb(124, 45, 18)\"],[style^=\"color: rgb(69, 26, 3)\"],[style*=\"; color: rgb(69, 26, 3)\"],[style^=\"color: rgb(28, 25, 23)\"],[style*=\"; color: rgb(28, 25, 23)\"],[style^=\"color: rgb(37, 99, 235)\"],[style*=\"; color: rgb(37, 99, 235)\"],[style^=\"color: rgb(124, 58, 237)\"],[style*=\"; color: rgb(124, 58, 237)\"],[style^=\"color: rgb(159, 18, 57)\"],[style*=\"; color: rgb(159, 18, 57)\"],[style^=\"color: rgb(180, 83, 9)\"],[style*=\"; color: rgb(180, 83, 9)\"],[style^=\"color: rgb(225, 29, 72)\"],[style*=\"; color: rgb(225, 29, 72)\"],[style^=\"color: rgb(0, 114, 178)\"],[style*=\"; color: rgb(0, 114, 178)\"],[style^=\"color: rgb(68, 68, 68)\"],[style*=\"; color: rgb(68, 68, 68)\"],[style^=\"color: rgb(15, 118, 110)\"],[style*=\"; color: rgb(15, 118, 110)\"],[style^=\"color: rgb(51, 65, 85)\"],[style*=\"; color: rgb(51, 65, 85)\"],[style^=\"color: rgb(71, 85, 105)\"],[style*=\"; color: rgb(71, 85, 105)\"],[style^=\"color: rgb(0, 0, 0)\"],[style*=\"; color: rgb(0, 0, 0)\"],[style^=\"color: rgb(30, 41, 59)\"],[style*=\"; color: rgb(30, 41, 59)\"]){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"fractionViz\"] [style]:not(#hc-k):not(#hc-k):not(#hc-k):is([style^=\"color: rgb(15, 23, 42)\"],[style*=\"; color: rgb(15, 23, 42)\"],[style^=\"color: rgb(29, 78, 216)\"],[style*=\"; color: rgb(29, 78, 216)\"],[style^=\"color: rgb(185, 28, 28)\"],[style*=\"; color: rgb(185, 28, 28)\"],[style^=\"color: rgb(4, 120, 87)\"],[style*=\"; color: rgb(4, 120, 87)\"],[style^=\"color: rgb(220, 38, 38)\"],[style*=\"; color: rgb(220, 38, 38)\"],[style^=\"color: rgb(146, 64, 14)\"],[style*=\"; color: rgb(146, 64, 14)\"],[style^=\"color: rgb(124, 45, 18)\"],[style*=\"; color: rgb(124, 45, 18)\"],[style^=\"color: rgb(69, 26, 3)\"],[style*=\"; color: rgb(69, 26, 3)\"],[style^=\"color: rgb(28, 25, 23)\"],[style*=\"; color: rgb(28, 25, 23)\"],[style^=\"color: rgb(37, 99, 235)\"],[style*=\"; color: rgb(37, 99, 235)\"],[style^=\"color: rgb(124, 58, 237)\"],[style*=\"; color: rgb(124, 58, 237)\"],[style^=\"color: rgb(159, 18, 57)\"],[style*=\"; color: rgb(159, 18, 57)\"],[style^=\"color: rgb(180, 83, 9)\"],[style*=\"; color: rgb(180, 83, 9)\"],[style^=\"color: rgb(225, 29, 72)\"],[style*=\"; color: rgb(225, 29, 72)\"],[style^=\"color: rgb(0, 114, 178)\"],[style*=\"; color: rgb(0, 114, 178)\"],[style^=\"color: rgb(68, 68, 68)\"],[style*=\"; color: rgb(68, 68, 68)\"],[style^=\"color: rgb(15, 118, 110)\"],[style*=\"; color: rgb(15, 118, 110)\"],[style^=\"color: rgb(51, 65, 85)\"],[style*=\"; color: rgb(51, 65, 85)\"],[style^=\"color: rgb(71, 85, 105)\"],[style*=\"; color: rgb(71, 85, 105)\"],[style^=\"color: rgb(0, 0, 0)\"],[style*=\"; color: rgb(0, 0, 0)\"],[style^=\"color: rgb(30, 41, 59)\"],[style*=\"; color: rgb(30, 41, 59)\"]):is([style*=\"background: rgb\"],[style*=\"background-color: rgb\"],[style*=\"background: linear\"]):not([style*=\"background: rgba(\"],[style*=\"background-color: rgba(\"]):not(:is([style*=\"background: rgb(226, 232, 240)\"],[style*=\"background-color: rgb(226, 232, 240)\"],[style*=\"background: rgb(255, 255, 255)\"],[style*=\"background-color: rgb(255, 255, 255)\"],[style*=\"background: rgb(251, 191, 36)\"],[style*=\"background-color: rgb(251, 191, 36)\"],[style*=\"background: rgb(34, 197, 94)\"],[style*=\"background-color: rgb(34, 197, 94)\"],[style*=\"background: rgb(245, 158, 11)\"],[style*=\"background-color: rgb(245, 158, 11)\"],[style*=\"background: rgb(254, 205, 211)\"],[style*=\"background-color: rgb(254, 205, 211)\"],[style*=\"background: rgb(240, 228, 66)\"],[style*=\"background-color: rgb(240, 228, 66)\"],[style*=\"background: rgb(253, 231, 37)\"],[style*=\"background-color: rgb(253, 231, 37)\"],[style*=\"background: rgb(236, 253, 245)\"],[style*=\"background-color: rgb(236, 253, 245)\"],[style*=\"background: rgb(255, 251, 235)\"],[style*=\"background-color: rgb(255, 251, 235)\"],[style*=\"background: rgb(254, 242, 242)\"],[style*=\"background-color: rgb(254, 242, 242)\"],[style*=\"background: rgb(203, 213, 225)\"],[style*=\"background-color: rgb(203, 213, 225)\"])):not(button:not(:hover)){color:#000!important}.theme-contrast [data-stem-tool-shell=\"fractionViz\"] [style]:not(#hc-k):not(#hc-k):not(#hc-k):is([style*=\"background: rgb(244, 63, 94)\"],[style*=\"background-color: rgb(244, 63, 94)\"],[style*=\"background: rgb(234, 88, 12)\"],[style*=\"background-color: rgb(234, 88, 12)\"],[style*=\"background: rgb(22, 163, 74)\"],[style*=\"background-color: rgb(22, 163, 74)\"],[style*=\"background: rgb(139, 92, 246)\"],[style*=\"background-color: rgb(139, 92, 246)\"],[style*=\"background: rgb(20, 184, 166)\"],[style*=\"background-color: rgb(20, 184, 166)\"]):not(:empty):not(button:not(:hover)){color:#000!important}.theme-contrast [data-stem-tool-shell=\"fractionViz\"] a:not([style*=\"background\"]):not([class*=\"bg-\"]:not([class*=\"-50\"],[class*=\"-100\"],[class*=\"bg-white\"])){color:#ffff00!important}";
     document.head.appendChild(st);
   })();
   // end WCAG 1.4.3 high contrast
@@ -1328,7 +1328,7 @@ window.StemLab = window.StemLab || {
     var gen = document.getElementById('allo-fractions-hc-css');
     var st = document.createElement('style');
     st.id = 'allo-fractions-hc-extra-css';
-    st.textContent = "@media screen{.theme-contrast :is([data-stem-tool-shell=\"fractionViz\"],[data-stem-tool-shell=\"fractions\"]) svg[data-compare-line]{background:#fff!important}.theme-contrast :is([data-stem-tool-shell=\"fractionViz\"],[data-stem-tool-shell=\"fractions\"]) svg text:is([style*=\"fill: white\"],[fill=\"#fff\"],[fill=\"white\"]){paint-order:stroke;stroke:#000;stroke-width:3px;stroke-linejoin:round}.theme-contrast :is([data-stem-tool-shell=\"fractionViz\"],[data-stem-tool-shell=\"fractions\"]) :is(b,pre,code,em,small)[class*=\"text-\"]:not(button *){color:#ffff00!important}.theme-contrast :is([data-stem-tool-shell=\"fractionViz\"],[data-stem-tool-shell=\"fractions\"]) [class*=\"bg-gradient-to-\"]:not(button):not(:empty){background-image:none!important;background-color:#000!important;border-color:#ffff00!important}.theme-contrast :is([data-stem-tool-shell=\"fractionViz\"],[data-stem-tool-shell=\"fractions\"]) .fraction-lab-strip-segment.is-filled,.theme-contrast :is([data-stem-tool-shell=\"fractionViz\"],[data-stem-tool-shell=\"fractions\"]) .fraction-lab-strip-segment.is-filled:hover{background-color:#ffff00!important;color:#000!important;border-color:#ffff00!important}.theme-contrast :is([data-stem-tool-shell=\"fractionViz\"],[data-stem-tool-shell=\"fractions\"]) .fraction-lab-strip-segment.is-filled *,.theme-contrast :is([data-stem-tool-shell=\"fractionViz\"],[data-stem-tool-shell=\"fractions\"]) .fraction-lab-strip-segment.is-filled:hover *{color:#000!important}.theme-contrast :is([data-stem-tool-shell=\"fractionViz\"],[data-stem-tool-shell=\"fractions\"]) .fraction-lab-strip-segment.is-empty,.theme-contrast :is([data-stem-tool-shell=\"fractionViz\"],[data-stem-tool-shell=\"fractions\"]) .fraction-lab-strip-segment.is-empty:hover{background-color:#000!important;color:#fff!important;border-color:#fff!important}.theme-contrast :is([data-stem-tool-shell=\"fractionViz\"],[data-stem-tool-shell=\"fractions\"]) .fraction-lab-strip-segment.is-empty *,.theme-contrast :is([data-stem-tool-shell=\"fractionViz\"],[data-stem-tool-shell=\"fractions\"]) .fraction-lab-strip-segment.is-empty:hover *{color:#fff!important}.theme-contrast :is([data-stem-tool-shell=\"fractionViz\"],[data-stem-tool-shell=\"fractions\"]) .fraction-lab-strip-segment:hover{outline:3px solid #fff!important;outline-offset:1px!important}.theme-contrast :is([data-stem-tool-shell=\"fractionViz\"],[data-stem-tool-shell=\"fractions\"]) :is(.fraction-lab-navigation button[aria-selected=\"true\"],.fraction-lab-mode-toggle button[aria-pressed=\"true\"]),.theme-contrast :is([data-stem-tool-shell=\"fractionViz\"],[data-stem-tool-shell=\"fractions\"]) :is(.fraction-lab-navigation button[aria-selected=\"true\"],.fraction-lab-mode-toggle button[aria-pressed=\"true\"]) *{background-color:#ffff00!important;color:#000!important}.theme-contrast :is([data-stem-tool-shell=\"fractionViz\"],[data-stem-tool-shell=\"fractions\"]) svg :is(path,rect)[fill=\"#fecdd3\"]{fill:#000!important}.theme-contrast :is([data-stem-tool-shell=\"fractionViz\"],[data-stem-tool-shell=\"fractions\"]) svg text:is([fill=\"#0f172a\"],[fill=\"#64748b\"]):not(svg[data-compare-line] *,section[aria-labelledby=\"signed-number-line-title\"] *){fill:#ffff00!important}.theme-contrast :is([data-stem-tool-shell=\"fractionViz\"],[data-stem-tool-shell=\"fractions\"]) svg line[stroke=\"#0f172a\"]:not(svg[data-compare-line] *,section[aria-labelledby=\"signed-number-line-title\"] *){stroke:#fff!important}.theme-contrast :is([data-stem-tool-shell=\"fractionViz\"],[data-stem-tool-shell=\"fractions\"]) section[aria-labelledby=\"signed-number-line-title\"] svg{background:#fff!important}.theme-contrast :is([data-stem-tool-shell=\"fractionViz\"],[data-stem-tool-shell=\"fractions\"]) section[aria-labelledby=\"signed-number-line-title\"] svg text[fill=\"#475569\"]{fill:#000!important}.theme-contrast :is([data-stem-tool-shell=\"fractionViz\"],[data-stem-tool-shell=\"fractions\"]) section[aria-labelledby=\"signed-number-line-title\"] svg line[stroke=\"#94a3b8\"]{stroke:#000!important}.theme-contrast :is([data-stem-tool-shell=\"fractionViz\"],[data-stem-tool-shell=\"fractions\"]) svg[data-fraction-model] line[stroke=\"#fff\"]{stroke-opacity:1}.theme-contrast :is([data-stem-tool-shell=\"fractionViz\"],[data-stem-tool-shell=\"fractions\"]) [style*=\"background-color: rgb(226, 232, 240)\"]:empty{background-color:#000!important;box-shadow:inset 0 0 0 1px #ffff00}}";
+    st.textContent = ".theme-contrast :is([data-stem-tool-shell=\"fractionViz\"],[data-stem-tool-shell=\"fractions\"]) svg[data-compare-line]{background:#fff!important}.theme-contrast :is([data-stem-tool-shell=\"fractionViz\"],[data-stem-tool-shell=\"fractions\"]) svg text:is([style*=\"fill: white\"],[fill=\"#fff\"],[fill=\"white\"]){paint-order:stroke;stroke:#000;stroke-width:3px;stroke-linejoin:round}.theme-contrast :is([data-stem-tool-shell=\"fractionViz\"],[data-stem-tool-shell=\"fractions\"]) :is(b,pre,code,em,small)[class*=\"text-\"]:not(button *){color:#ffff00!important}.theme-contrast :is([data-stem-tool-shell=\"fractionViz\"],[data-stem-tool-shell=\"fractions\"]) [class*=\"bg-gradient-to-\"]:not(button):not(:empty){background-image:none!important;background-color:#000!important;border-color:#ffff00!important}.theme-contrast :is([data-stem-tool-shell=\"fractionViz\"],[data-stem-tool-shell=\"fractions\"]) .fraction-lab-strip-segment.is-filled,.theme-contrast :is([data-stem-tool-shell=\"fractionViz\"],[data-stem-tool-shell=\"fractions\"]) .fraction-lab-strip-segment.is-filled:hover{background-color:#ffff00!important;color:#000!important;border-color:#ffff00!important}.theme-contrast :is([data-stem-tool-shell=\"fractionViz\"],[data-stem-tool-shell=\"fractions\"]) .fraction-lab-strip-segment.is-filled *,.theme-contrast :is([data-stem-tool-shell=\"fractionViz\"],[data-stem-tool-shell=\"fractions\"]) .fraction-lab-strip-segment.is-filled:hover *{color:#000!important}.theme-contrast :is([data-stem-tool-shell=\"fractionViz\"],[data-stem-tool-shell=\"fractions\"]) .fraction-lab-strip-segment.is-empty,.theme-contrast :is([data-stem-tool-shell=\"fractionViz\"],[data-stem-tool-shell=\"fractions\"]) .fraction-lab-strip-segment.is-empty:hover{background-color:#000!important;color:#fff!important;border-color:#fff!important}.theme-contrast :is([data-stem-tool-shell=\"fractionViz\"],[data-stem-tool-shell=\"fractions\"]) .fraction-lab-strip-segment.is-empty *,.theme-contrast :is([data-stem-tool-shell=\"fractionViz\"],[data-stem-tool-shell=\"fractions\"]) .fraction-lab-strip-segment.is-empty:hover *{color:#fff!important}.theme-contrast :is([data-stem-tool-shell=\"fractionViz\"],[data-stem-tool-shell=\"fractions\"]) .fraction-lab-strip-segment:hover{outline:3px solid #fff!important;outline-offset:1px!important}.theme-contrast :is([data-stem-tool-shell=\"fractionViz\"],[data-stem-tool-shell=\"fractions\"]) :is(.fraction-lab-navigation button[aria-selected=\"true\"],.fraction-lab-mode-toggle button[aria-pressed=\"true\"]),.theme-contrast :is([data-stem-tool-shell=\"fractionViz\"],[data-stem-tool-shell=\"fractions\"]) :is(.fraction-lab-navigation button[aria-selected=\"true\"],.fraction-lab-mode-toggle button[aria-pressed=\"true\"]) *{background-color:#ffff00!important;color:#000!important}.theme-contrast :is([data-stem-tool-shell=\"fractionViz\"],[data-stem-tool-shell=\"fractions\"]) svg :is(path,rect)[fill=\"#fecdd3\"]{fill:#000!important}.theme-contrast :is([data-stem-tool-shell=\"fractionViz\"],[data-stem-tool-shell=\"fractions\"]) svg text:is([fill=\"#0f172a\"],[fill=\"#64748b\"]):not(svg[data-compare-line] *,section[aria-labelledby=\"signed-number-line-title\"] *){fill:#ffff00!important}.theme-contrast :is([data-stem-tool-shell=\"fractionViz\"],[data-stem-tool-shell=\"fractions\"]) svg line[stroke=\"#0f172a\"]:not(svg[data-compare-line] *,section[aria-labelledby=\"signed-number-line-title\"] *){stroke:#fff!important}.theme-contrast :is([data-stem-tool-shell=\"fractionViz\"],[data-stem-tool-shell=\"fractions\"]) section[aria-labelledby=\"signed-number-line-title\"] svg{background:#fff!important}.theme-contrast :is([data-stem-tool-shell=\"fractionViz\"],[data-stem-tool-shell=\"fractions\"]) section[aria-labelledby=\"signed-number-line-title\"] svg text[fill=\"#475569\"]{fill:#000!important}.theme-contrast :is([data-stem-tool-shell=\"fractionViz\"],[data-stem-tool-shell=\"fractions\"]) section[aria-labelledby=\"signed-number-line-title\"] svg line[stroke=\"#94a3b8\"]{stroke:#000!important}.theme-contrast :is([data-stem-tool-shell=\"fractionViz\"],[data-stem-tool-shell=\"fractions\"]) svg[data-fraction-model] line[stroke=\"#fff\"]{stroke-opacity:1}.theme-contrast :is([data-stem-tool-shell=\"fractionViz\"],[data-stem-tool-shell=\"fractions\"]) [style*=\"background-color: rgb(226, 232, 240)\"]:empty{background-color:#000!important;box-shadow:inset 0 0 0 1px #ffff00}";
     if (gen) st.textContent = gen.textContent.split('[data-stem-tool-shell="fractionViz"]').join('[data-stem-tool-shell="fractions"]') + st.textContent;
     document.head.appendChild(st);
   })();
@@ -1341,13 +1341,6 @@ window.StemLab = window.StemLab || {
     document.head.appendChild(st);
   })();
 
-  (function() {
-    if (typeof document === 'undefined' || !document.head || document.getElementById('allo-fractions-fc-css')) return;
-    var st = document.createElement('style');
-    st.id = 'allo-fractions-fc-css';
-    st.textContent = '@media (forced-colors: active) { [data-stem-tool-shell="fractionViz"] :is(button,[role="tab"]):is([aria-pressed="true"],[aria-selected="true"],[aria-current]:not([aria-current="false"]),[data-active="true"]) { background: Highlight !important; color: HighlightText !important; border-color: Highlight !important; outline: 2px solid Highlight !important; outline-offset: 2px !important; forced-color-adjust: auto; } [data-stem-tool-shell="fractionViz"] :is(button,[role="tab"]):is([aria-pressed="true"],[aria-selected="true"],[aria-current]:not([aria-current="false"]),[data-active="true"]) * { color: HighlightText !important; -webkit-text-fill-color: HighlightText !important; } }';
-    document.head.appendChild(st);
-  })();
   // WCAG 4.1.3: Status live region for dynamic content announcements
   (function() {
     if (document.getElementById('allo-live-fractions')) return;
@@ -1367,7 +1360,7 @@ window.StemLab = window.StemLab || {
     var st = document.createElement('style');
     st.id = 'allo-fractions-polish-css';
     st.textContent = [
-      '.fraction-lab-practice-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(min(100%,260px),.75fr);gap:14px;align-items:stretch}',
+      '.fraction-lab-practice-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(260px,.75fr);gap:14px;align-items:stretch}',
       '.fraction-lab-panel{border:1px solid rgba(225,29,72,.22);background:linear-gradient(180deg,#fff 0%,#fff7fb 100%);box-shadow:0 14px 34px rgba(190,18,60,.10);border-radius:18px}',
       '.fraction-lab-visual-panel{position:relative;overflow:hidden;padding:14px}',
       '.fraction-lab-visual-panel:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 20% 12%,rgba(251,113,133,.16),transparent 28%),radial-gradient(circle at 84% 18%,rgba(14,165,233,.11),transparent 24%);pointer-events:none}',
@@ -1387,8 +1380,8 @@ window.StemLab = window.StemLab || {
       '.fraction-lab-summary-tile span{display:block;color:#475569;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.04em}',
       '[data-fractions-root] .fraction-lab-control-card p[id$="-hint"]{color:#475569}',
       '.dark [data-fractions-root] .text-center.text-slate-600.mt-2{background:#0f172a;color:#cbd5e1;border-radius:8px;padding:4px 8px}',
-      '.fraction-lab-strip-grid{display:flex;gap:3px;min-height:46px;border-radius:14px;overflow:hidden;background:#fee2e2;padding:3px;margin-top:12px;border:1px solid #fecdd3}',
-      '.fraction-lab-strip-segment{flex:1;min-width:12px;border-radius:9px;border:0;cursor:pointer;transition:transform .14s ease,background .14s ease,box-shadow .14s ease}',
+      '.fraction-lab-strip-grid{display:flex;flex-wrap:wrap;gap:3px;min-height:46px;border-radius:14px;overflow:hidden;background:#fee2e2;padding:3px;margin-top:10px;border:1px solid #fecdd3}',
+      '.fraction-lab-strip-segment{flex:1 1 26px;min-width:24px;min-height:40px;border-radius:9px;border:0;cursor:pointer;transition:transform .14s ease,background .14s ease,box-shadow .14s ease}',
       '.fraction-lab-strip-segment.is-filled{background:#e11d48;box-shadow:inset 0 2px 0 rgba(255,255,255,.45),inset 0 -10px 18px rgba(136,19,55,.24),0 2px 6px rgba(225,29,72,.18)}',
       '.fraction-lab-strip-segment.is-empty{background:#fff7ed;box-shadow:inset 0 1px 2px rgba(15,23,42,.08)}',
       '.fraction-lab-strip-segment:hover{transform:translateY(-1px)}',
@@ -1426,9 +1419,9 @@ window.StemLab = window.StemLab || {
       ".fraction-lab-guidance p{font-size:14px;line-height:1.5;margin:0;color:var(--fraction-nav-muted)}",
       "@media(max-width:560px){.fraction-lab-goals,.fraction-lab-activities{grid-template-columns:repeat(2,minmax(0,1fr))}}",
       '@media (max-width:780px){.fraction-lab-practice-grid{grid-template-columns:1fr}.fraction-lab-model-stage{min-height:236px}.fraction-lab-summary-grid{grid-template-columns:1fr 1fr}}',
-      '@media (max-width:480px){.fraction-lab-toolbar{align-items:flex-start}.fraction-lab-summary-grid{grid-template-columns:1fr}.fraction-lab-control-card{padding:11px}.fraction-lab-model-stage{min-height:210px;padding:10px}.fraction-lab-equivalence-canvas-wrap{aspect-ratio:auto;height:138px;min-height:0}[data-fractions-root],[data-fractions-root] :is(main,section,article,div,label,form,fieldset,nav){box-sizing:border-box;min-width:0;max-width:100%}[data-fractions-root] .flex{flex-wrap:wrap}[data-fractions-root] :is(button,a,span,p,h1,h2,h3,h4){max-width:100%;overflow-wrap:anywhere}[data-fractions-root] button{white-space:normal}}',
+      '@media (max-width:480px){.fraction-lab-toolbar{align-items:flex-start}.fraction-lab-summary-grid{grid-template-columns:1fr}.fraction-lab-control-card{padding:11px}.fraction-lab-model-stage{min-height:210px;padding:10px}.fraction-lab-equivalence-canvas-wrap{aspect-ratio:auto;height:138px;min-height:0}}',
       '.frac-hero-deck{position:relative;overflow:hidden;border-radius:18px;padding:16px 18px;background:linear-gradient(135deg,#2a0a18 0%,#6d1033 54%,#1e1b4b 100%);border:1px solid rgba(251,113,133,.42);box-shadow:0 16px 34px rgba(42,10,24,.24);color:#fff1f2}',
-      '.frac-hero-deck :is(h2,h3){color:#ffffff!important;margin:0}',
+      '.frac-hero-deck h3{color:#ffffff!important;margin:0}',
       '.frac-hero-badge{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;background:rgba(251,113,133,.18);border:1px solid rgba(253,164,175,.45);color:#fecdd3}',
       '.frac-hero-back{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;border-radius:10px;background:rgba(255,255,255,.1);border:1px solid rgba(253,164,175,.32);color:#ffffff;cursor:pointer}',
       '.frac-hero-back:hover{background:rgba(255,255,255,.2)}',
@@ -1441,21 +1434,22 @@ window.StemLab = window.StemLab || {
       '[data-fractions-root] :is(button,input,select,textarea,summary){touch-action:manipulation;box-sizing:border-box}',
       '[data-fraction-word] :is(button,select,input){min-height:44px;font-size:1rem;max-width:100%}[data-fraction-word] select{min-width:0}[data-fraction-word] :is(p,span){font-size:max(0.875rem,1em)}[data-fraction-word] [data-word-story]{font-size:1rem;line-height:1.6}',
       '[data-fractions-root] :is(button,input,select,textarea,summary,[tabindex="0"]):focus-visible{outline:3px solid #2563eb;outline-offset:2px}',
-      '[data-fractions-root]{container-type:inline-size}[data-fractions-root]>:not([hidden])~:not([hidden]){margin-top:9px}[data-fractions-root] .frac-hero-deck{padding:10px 14px 4px;border-radius:14px}[data-fractions-root] .frac-hero-deck>div:first-child{gap:6px;align-items:center}.frac-hero-deck>div:first-child>div:first-child{align-items:center;gap:9px}.frac-hero-deck .frac-mini-gauge{padding:4px 8px;gap:7px}.frac-hero-deck .frac-mini-gauge svg{width:38px;height:auto}.frac-hero-deck .frac-start{margin-top:6px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px}.frac-hero-deck .frac-start>div{margin:0;gap:4px}.frac-hero-deck .frac-start summary{cursor:pointer;font-size:13px;font-weight:800;color:#ffe4e6;min-height:38px;padding:9px 4px}.frac-start details[open]{flex:1 1 100%;padding-bottom:6px}.frac-start .frac-preset-bar{margin-top:7px;padding-top:7px}.frac-start .frac-hero-badge{font-size:12px}',
-      '[data-fractions-root] .fraction-lab-goals{grid-template-columns:repeat(3,minmax(0,1fr))}[data-fractions-root] .fraction-lab-navigation{padding:6px}.fraction-lab-navigation .fraction-lab-activity-heading{margin:-4px 0 0;gap:4px}.fraction-lab-activity-heading p{padding-inline-start:6px}.fraction-lab-navigation .fraction-lab-activities,.fraction-lab-navigation .fraction-lab-goals{gap:3px}[data-fractions-root] .fraction-lab-guidance{padding:6px 9px}[data-fractions-root] .fraction-lab-guidance p{font-size:13px}[data-fractions-root] .fraction-lab-mode-toggle button{min-height:40px;min-width:44px}.fraction-lab-visual-panel [data-study-stage]{margin:4px 0 10px}',
-      '@container(max-width:645px){[data-fractions-root] .frac-hero-deck{padding:7px 9px 3px}.frac-hero-deck :is(h2,h3){font-size:17px;line-height:1.25;overflow-wrap:anywhere}.frac-hero-deck>div:first-child>div:first-child{flex:1 1 148px;gap:5px}.frac-hero-deck>div:first-child>div:first-child>svg{width:27px;height:auto}.frac-hero-deck .frac-mini-gauge svg{width:30px}.frac-hero-deck .frac-mini-gauge{padding:4px;gap:4px}.frac-hero-deck .frac-start{margin-top:2px}.fraction-lab-navigation .fraction-lab-activities{grid-template-columns:repeat(2,minmax(0,1fr))}[data-fractions-root] .fraction-lab-navigation button{padding:4px;font-size:12px;overflow-wrap:anywhere}[data-fractions-root] .fraction-lab-practice-grid{grid-template-columns:minmax(0,1fr)}.fraction-lab-practice-grid .fraction-lab-panel-inner{padding:9px}.fraction-lab-practice-grid .fraction-lab-toolbar{align-items:center;gap:5px;flex-wrap:wrap}.fraction-lab-toolbar h4{font-size:16px}[data-fractions-root] .fraction-lab-activity-heading{gap:2px}}',
-      '@media screen{.theme-contrast .frac-hero-deck{background:#000000!important;border:2px solid #00ff00!important;box-shadow:none!important;color:#ffff00!important}}',
-      '@media screen{.theme-contrast .frac-hero-deck :is(h2,h3),.theme-contrast .frac-hero-deck p{color:#ffff00!important}}',
-      '@media screen{.theme-contrast .frac-hero-badge,.theme-contrast .frac-telemetry-pill,.theme-contrast .frac-mini-gauge{background:#000000!important;border:1px solid #ffff00!important;color:#ffff00!important}}',
-      '@media screen{.theme-contrast .frac-hero-back,.theme-contrast .frac-preset-chip{background:#000000!important;border:2px solid #00ff00!important;color:#ffff00!important}}',
-      '@media screen{.theme-contrast [data-fractions-root] .fraction-lab-control-card :is(label,p[id$="-hint"],p.text-slate-700,p.text-orange-700,p.text-emerald-700),.theme-contrast [data-fractions-root] .fraction-lab-equivalence-card h4{color:#ffff00!important}}',
-      '@media screen{.theme-contrast [data-fractions-root] :is(button.text-teal-700,button.bg-sky-50){background-color:#000000!important;color:#ffff00!important;border-color:#ffff00!important}}',
-      '@media screen{.theme-contrast [data-fractions-root] details.bg-white{background-color:#000000!important;border-color:#ffff00!important}}',
-      '@media screen{.theme-contrast [data-fractions-root] input:is([type="number"],[type="text"]){background-color:#000000!important;color:#ffff00!important;border-color:#ffff00!important}}',
-      '@media screen{.theme-contrast [data-fractions-root] button[data-frac-lab-btn="active"]:not(#hc-z):not(#hc-z),.theme-contrast [data-fractions-root] button[data-frac-lab-btn="primary"]:not(#hc-z):not(#hc-z){background-color:#ffff00!important;color:#000000!important;border-color:#ffff00!important}}',
-      '@media screen{.theme-contrast [data-fractions-root] button[data-frac-lab-btn="idle"]:not(#hc-z):not(#hc-z){background-color:#000000!important;color:#ffff00!important;border-color:#ffff00!important}}',
-      '@media screen{.theme-contrast [data-fractions-root] button[data-frac-lab-btn="disabled"]:not(#hc-z):not(#hc-z){background-color:#000000!important;color:#ffff00!important;border:2px dashed #ffff00!important;opacity:1!important}}',
-      '@media screen{.theme-contrast [data-fractions-root] :is(button,input,select,textarea,summary,[tabindex="0"]):focus-visible{outline:3px solid #ffff00!important;outline-offset:2px!important}}',
+      '[data-fractions-root]{container-type:inline-size;min-width:0;max-width:100%;overflow-wrap:anywhere}[data-fractions-root]>:not([hidden])~:not([hidden]){margin-top:6px}[data-fractions-root] .frac-hero-deck{padding:7px 12px 2px;border-radius:14px}[data-fractions-root] .frac-hero-deck>div:first-child{gap:6px;align-items:center}.frac-hero-deck>div:first-child>div:first-child{align-items:center;gap:9px}.frac-hero-deck .frac-mini-gauge{padding:4px 8px;gap:7px}.frac-hero-deck .frac-mini-gauge svg{width:34px;height:auto}.frac-hero-deck .frac-start{margin-top:3px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px}.frac-hero-deck .frac-start>div{margin:0;gap:4px}.frac-hero-deck .frac-start summary{cursor:pointer;font-size:12px;font-weight:800;color:#ffe4e6;min-height:36px;padding:6px 4px}.frac-start details[open]{flex:1 1 100%;padding-bottom:6px}.frac-start .frac-preset-bar{margin-top:7px;padding-top:7px}.frac-start .frac-hero-badge{font-size:12px}',
+      '[data-fractions-root] .fraction-lab-goals{grid-template-columns:repeat(auto-fit,minmax(min(100%,96px),1fr))}[data-fractions-root] .fraction-lab-navigation{padding:4px 6px}.fraction-lab-navigation .fraction-lab-activity-heading{margin:-2px 0 0;gap:4px}.fraction-lab-activity-heading p{padding-inline-start:6px}.fraction-lab-navigation .fraction-lab-activities,.fraction-lab-navigation .fraction-lab-goals{gap:3px}[data-fractions-root] .fraction-lab-guidance{padding:4px 8px}[data-fractions-root] .fraction-lab-guidance p{font-size:12.5px;line-height:1.35}[data-fractions-root] .fraction-lab-mode-toggle button{min-height:40px;min-width:44px}.fraction-lab-visual-panel [data-study-stage]{margin:2px 0 6px}[data-fractions-root] .fraction-lab-panel-inner{padding:10px 12px}',
+      '.frac-equiv-bench{margin-top:10px;padding:10px 12px;border-radius:12px;border:1.5px solid #fda4af;background:#fff1f2;color:#0f172a}.frac-equiv-btn{min-height:44px;min-width:44px;padding:6px 10px;border-radius:9px;border:1.5px solid #fb7185;background:#ffffff;color:#881337;font-size:12px;font-weight:800;cursor:pointer}.frac-equiv-btn[aria-pressed="true"]{background:#be123c;color:#ffffff;border-color:#881337}.theme-dark .frac-equiv-bench{background:#1e293b;border-color:#fb7185;color:#f8fafc}.theme-dark .frac-equiv-btn{background:#0f172a;color:#fecdd3;border-color:#fb7185}.theme-dark .frac-equiv-btn[aria-pressed="true"]{background:#e11d48;color:#ffffff}.theme-contrast .frac-equiv-bench{background:#000000!important;border:2px solid #ffff00!important;color:#ffffff!important}.theme-contrast .frac-equiv-btn{background:#000000!important;color:#ffff00!important;border:2px solid #ffff00!important}.theme-contrast .frac-equiv-btn[aria-pressed="true"]{background:#ffff00!important;color:#000000!important;border-color:#00ff00!important}',
+      '@container(max-width:645px){[data-fractions-root] .frac-hero-deck{padding:7px 9px 3px}.frac-hero-deck h3{font-size:17px;line-height:1.25;overflow-wrap:anywhere}.frac-hero-deck>div:first-child>div:first-child{flex:1 1 148px;gap:5px}.frac-hero-deck>div:first-child>div:first-child>svg{width:27px;height:auto}.frac-hero-deck .frac-mini-gauge svg{width:30px}.frac-hero-deck .frac-mini-gauge{padding:4px;gap:4px}.frac-hero-deck .frac-start{margin-top:2px}.fraction-lab-navigation .fraction-lab-activities{grid-template-columns:repeat(2,minmax(0,1fr))}[data-fractions-root] .fraction-lab-navigation button{padding:4px;font-size:12px;overflow-wrap:anywhere}[data-fractions-root] .fraction-lab-practice-grid{grid-template-columns:minmax(0,1fr)}.fraction-lab-practice-grid .fraction-lab-panel-inner{padding:9px}.fraction-lab-practice-grid .fraction-lab-toolbar{align-items:center;gap:5px;flex-wrap:wrap}.fraction-lab-toolbar h4{font-size:16px}[data-fractions-root] .fraction-lab-activity-heading{gap:2px}}',
+      '.theme-contrast .frac-hero-deck{background:#000000!important;border:2px solid #00ff00!important;box-shadow:none!important;color:#ffff00!important}',
+      '.theme-contrast .frac-hero-deck h3,.theme-contrast .frac-hero-deck p{color:#ffff00!important}',
+      '.theme-contrast .frac-hero-badge,.theme-contrast .frac-telemetry-pill,.theme-contrast .frac-mini-gauge{background:#000000!important;border:1px solid #ffff00!important;color:#ffff00!important}',
+      '.theme-contrast .frac-hero-back,.theme-contrast .frac-preset-chip{background:#000000!important;border:2px solid #00ff00!important;color:#ffff00!important}',
+      '.theme-contrast [data-fractions-root] .fraction-lab-control-card :is(label,p[id$="-hint"],p.text-slate-700,p.text-orange-700,p.text-emerald-700),.theme-contrast [data-fractions-root] .fraction-lab-equivalence-card h4{color:#ffff00!important}',
+      '.theme-contrast [data-fractions-root] :is(button.text-teal-700,button.bg-sky-50){background-color:#000000!important;color:#ffff00!important;border-color:#ffff00!important}',
+      '.theme-contrast [data-fractions-root] details.bg-white{background-color:#000000!important;border-color:#ffff00!important}',
+      '.theme-contrast [data-fractions-root] input:is([type="number"],[type="text"]){background-color:#000000!important;color:#ffff00!important;border-color:#ffff00!important}',
+      '.theme-contrast [data-fractions-root] button[data-frac-lab-btn="active"]:not(#hc-z):not(#hc-z),.theme-contrast [data-fractions-root] button[data-frac-lab-btn="primary"]:not(#hc-z):not(#hc-z){background-color:#ffff00!important;color:#000000!important;border-color:#ffff00!important}',
+      '.theme-contrast [data-fractions-root] button[data-frac-lab-btn="idle"]:not(#hc-z):not(#hc-z){background-color:#000000!important;color:#ffff00!important;border-color:#ffff00!important}',
+      '.theme-contrast [data-fractions-root] button[data-frac-lab-btn="disabled"]:not(#hc-z):not(#hc-z){background-color:#000000!important;color:#ffff00!important;border:2px dashed #ffff00!important;opacity:1!important}',
+      '.theme-contrast [data-fractions-root] :is(button,input,select,textarea,summary,[tabindex="0"]):focus-visible{outline:3px solid #ffff00!important;outline-offset:2px!important}',
       '@media(forced-colors:active){[data-fractions-root] :is(button,input,select,textarea,summary,[tabindex="0"]):focus-visible{outline:3px solid Highlight!important;outline-offset:2px!important}[data-fractions-root] :is(button,input,select,textarea,summary,[role="progressbar"]){border-color:ButtonText!important}}'
     ].join('');
     document.head.appendChild(st);
@@ -3396,17 +3390,9 @@ window.StemLab = window.StemLab || {
       if (!c2) { cvEl._efDone = false; return; }
       var W = cvEl.offsetWidth || 600;
       var H = cvEl.offsetHeight || 180;
-      function syncEfHiDpi() {
-        W = Math.max(1, cvEl.offsetWidth || 600);
-        H = Math.max(1, cvEl.offsetHeight || 180);
-        var dpr = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && window.devicePixelRatio) || 1));
-        cvEl.width = Math.round(W * dpr);
-        cvEl.height = Math.round(H * dpr);
-        if (cvEl.setAttribute) cvEl.setAttribute('data-hidpi-dpr', String(dpr));
-        if (typeof c2.setTransform === 'function') c2.setTransform(dpr, 0, 0, dpr, 0, 0);
-        else if (typeof c2.scale === 'function') c2.scale(dpr, dpr);
-      }
-      syncEfHiDpi();
+      cvEl.width = W * 2; cvEl.height = H * 2;
+      if (typeof c2.setTransform === 'function') c2.setTransform(2, 0, 0, 2, 0, 0);
+      else if (typeof c2.scale === 'function') c2.scale(2, 2);
       var ro = null;
       var unsubTheme = null;
       var efRaf = null;
@@ -3425,13 +3411,8 @@ window.StemLab = window.StemLab || {
       function efReducedMotion() {
         try { return !!(typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; }
       }
-      function resumeEf() {
-        if (!cvEl.isConnected || (typeof document !== 'undefined' && document.hidden)) return;
-        if (efRaf == null) drawEf();
-      }
       function cleanupEf() {
         if (efRaf != null) { try { cancelAnimationFrame(efRaf); } catch (e) {} efRaf = null; }
-        if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', resumeEf);
         if (ro) { try { ro.disconnect(); } catch (e) {} ro = null; }
         if (typeof unsubTheme === 'function') { try { unsubTheme(); } catch (e) {} unsubTheme = null; }
         cvEl._efRO = null;
@@ -3440,11 +3421,6 @@ window.StemLab = window.StemLab || {
       }
       function drawEf(nowMs) {
         if (!cvEl.isConnected) { cleanupEf(); return; }
-        if (typeof document !== 'undefined' && document.hidden) {
-          efRaf = null;
-          document.addEventListener('visibilitychange', resumeEf, { once: true });
-          return;
-        }
         var hc = efIsHc();
         var rm = efReducedMotion();
         var tSec = rm ? 0 : (((typeof nowMs === 'number' ? nowMs : (typeof performance !== 'undefined' ? performance.now() : Date.now())) - efStart) / 1000);
@@ -3673,7 +3649,10 @@ window.StemLab = window.StemLab || {
       if (typeof ResizeObserver === 'function') {
         ro = new ResizeObserver(function() {
           if (!cvEl.isConnected) { cleanupEf(); return; }
-          syncEfHiDpi();
+          W = cvEl.offsetWidth || 600; H = cvEl.offsetHeight || 180;
+          cvEl.width = W * 2; cvEl.height = H * 2;
+          if (typeof c2.setTransform === 'function') c2.setTransform(2, 0, 0, 2, 0, 0);
+          else if (typeof c2.scale === 'function') c2.scale(2, 2);
           startEf();
         });
         cvEl._efRO = ro;
@@ -4106,7 +4085,7 @@ window.StemLab = window.StemLab || {
     };
     var frvCard = function(fig, title, body) {
       return h('section', { 'data-frv-card': fig, style: { background: frvT.bg, color: frvT.ink, border: '1px solid ' + frvT.border, borderRadius: 12, padding: 12 } },
-        title && h('h3', { style: { fontSize: 15, fontWeight: 800, margin: '0 0 8px', color: frvT.ink } }, title), body);
+        title && h('h4', { style: { fontSize: 15, fontWeight: 800, margin: '0 0 8px', color: frvT.ink } }, title), body);
     };
     var frvBtn = function(key, label, pressed, onClick) {
       return h('button', { key: key, type: 'button', 'aria-pressed': pressed, onClick: onClick, 'data-frv-btn': key,
@@ -5697,7 +5676,7 @@ window.StemLab = window.StemLab || {
             h('div', { className: 'fraction-lab-toolbar' },
               h('div', null,
                 h('div', { className: 'fraction-lab-kicker' }, 'Live fraction model'),
-                h('h3', { id: 'fraction-practice-title', className: 'text-lg font-black text-rose-900 leading-tight m-0' }, idOpen ? __alloT('stem.fractions.frv_identify_title', 'Count the shaded parts') : pn + '/' + pd + ' of the whole')
+                h('h4', { id: 'fraction-practice-title', className: 'text-lg font-black text-rose-900 leading-tight m-0' }, idOpen ? __alloT('stem.fractions.frv_identify_title', 'Count the shaded parts') : pn + '/' + pd + ' of the whole')
               ),
               h('div', { className: 'fraction-lab-mode-toggle', role: 'group', 'aria-label': __alloT('stem.fractions.a11y_visual_model', 'Visual model') },
                 ['pie', 'bar'].map(function(m) {
@@ -5713,7 +5692,7 @@ window.StemLab = window.StemLab || {
             fractionView(h('div', {
               className: 'fraction-lab-model-stage',
               role: 'img',
-              'aria-label': __alloT('stem.fractions.a11y_visual_model_aria', 'Visual model showing {num} of {den} equal parts selected').replace('{num}', pn).replace('{den}', pd)
+              'aria-label': 'Visual model showing ' + pn + ' of ' + pd + ' equal parts selected'
             },
               mode === 'pie'
                 ? drawPie(pn, pd, 260, null, idOpen ? { unlabeled: true } : undefined)
@@ -5730,7 +5709,7 @@ window.StemLab = window.StemLab || {
                   key: i,
                   type: 'button',
                   'aria-pressed': i < pn,
-                  'aria-label': __alloT('stem.fractions.a11y_set_num_aria', 'Set numerator to {val} out of {den}').replace('{val}', nextValue).replace('{den}', pd),
+                  'aria-label': 'Set numerator to ' + nextValue + ' out of ' + pd,
                   title: 'Set to ' + nextValue + '/' + pd,
                   onClick: function() { sfxClick(); upd({ pieces: { denominator: pd, numerator: nextValue } }); },
                   className: 'fraction-lab-strip-segment ' + (i < pn ? 'is-filled' : 'is-empty')
@@ -5740,7 +5719,111 @@ window.StemLab = window.StemLab || {
             renderFrvBuildLine(pn, pd, idOpen),
             h('p', { className: 'text-sm text-slate-600 mt-2 mb-0' },
               __alloT('stem.fractions.strip_instructions', 'Select a strip section to fill that many parts. You can also use the sliders or number fields. With a keyboard, Tab to a section and press Enter or Space.')
-            )
+            ),
+            !idOpen && pd > 0 && (function() {
+              var rawK = [1, 2, 3, 4].indexOf(_f.equivScale) >= 0 ? _f.equivScale : 1;
+              var eqK = (pd * rawK <= 48) ? rawK : 1;
+              var sn = pn * eqK, sd = pd * eqK;
+              var halfDiffNum = Math.abs(pn * 2 - pd), halfDiffDen = pd * 2;
+              var halfDiffSimp = halfDiffNum > 0 ? simplify(halfDiffNum, halfDiffDen) : [0, 1];
+              var halfDiffStr = halfDiffSimp[0] + '/' + halfDiffSimp[1];
+              var benchBadge = pn === pd
+                ? __alloT('stem.fractions.equiv_bench_whole_eq', '= 1 whole')
+                : pn > pd
+                  ? __alloT('stem.fractions.equiv_bench_whole_above', '> 1 whole ({mixed})').replace('{mixed}', toMixed(pn, pd))
+                  : pn * 2 === pd
+                    ? __alloT('stem.fractions.equiv_bench_half_eq', '= 1/2 (exact half)')
+                    : pn * 2 < pd
+                      ? __alloT('stem.fractions.equiv_bench_half_below', '< 1/2 ({diff} below half)').replace('{diff}', halfDiffStr)
+                      : __alloT('stem.fractions.equiv_bench_half_above', '> 1/2 ({diff} above half)').replace('{diff}', halfDiffStr);
+              var fillFrac = Math.max(0, Math.min(1, pn / pd));
+              var barX = 14, barW = 332, edgeX = barX + fillFrac * barW;
+              var origFill = isContrast ? '#ffff00' : '#e11d48';
+              var splitFill = isContrast ? '#00ff00' : '#7c3aed';
+              var barInk = isContrast ? '#ffffff' : '#334155';
+              var emptyFill = isContrast ? '#000000' : '#ffffff';
+              var gVal = gcd(pn, pd);
+              var sameAreaNote = __alloT('stem.fractions.equiv_same_area_note', 'Same shaded size: {n}/{d} = {sn}/{sd} (each part split ×{k}).')
+                .replace('{n}', String(pn)).replace('{d}', String(pd))
+                .replace('{sn}', String(sn)).replace('{sd}', String(sd))
+                .replace('{k}', String(eqK));
+              return h('section', {
+                className: 'frac-equiv-bench',
+                'data-frac-equiv-bench': 'true',
+                'aria-label': __alloT('stem.fractions.equiv_bench_title', 'Equivalence & benchmark proof')
+              },
+                h('div', { className: 'flex flex-wrap items-center justify-between gap-2 mb-1.5' },
+                  h('div', { className: 'min-w-0' },
+                    h('strong', { className: 'block text-xs font-black' }, '⚖️ ' + __alloT('stem.fractions.equiv_bench_title', 'Equivalence & benchmark proof')),
+                    h('span', { className: 'block text-[0.6875rem] opacity-85' }, __alloT('stem.fractions.equiv_bench_sub', 'Split every piece into smaller equal parts — the shaded amount never changes.'))
+                  ),
+                  h('span', {
+                    'data-frac-benchmark-badge': 'true',
+                    className: 'px-2.5 py-1 rounded-full text-xs font-mono font-black border',
+                    style: isContrast ? { background: '#000000', color: '#ffff00', borderColor: '#ffff00' } : { background: '#ffffff', color: '#9f1239', borderColor: '#fda4af' }
+                  }, benchBadge)
+                ),
+                h('div', {
+                  'data-frac-equiv-controls': 'true',
+                  role: 'group',
+                  'aria-label': __alloT('stem.fractions.equiv_bench_group', 'Choose how finely to split each part'),
+                  className: 'flex flex-wrap items-center gap-1.5 mb-2'
+                },
+                  [1, 2, 3, 4].filter(function(k) { return pd * k <= 48; }).map(function(k) {
+                    return h('button', {
+                      key: 'eqk-' + k, type: 'button',
+                      'data-frac-equiv-k': String(k),
+                      'aria-pressed': eqK === k,
+                      className: 'frac-equiv-btn',
+                      onClick: function() { sfxClick(); upd({ equivScale: k }); }
+                    }, k === 1 ? '×1 (' + pn + '/' + pd + ')' : '×' + k + ' (' + (pn * k) + '/' + (pd * k) + ')');
+                  }),
+                  !isSimplified && gVal > 1 && h('button', {
+                    type: 'button',
+                    'data-frac-equiv-simplify': 'true',
+                    className: 'frac-equiv-btn',
+                    onClick: function() { sfxClick(); upd({ pieces: { numerator: pSimp[0], denominator: pSimp[1] }, equivScale: 1 }); }
+                  }, __alloT('stem.fractions.equiv_simplify_btn', 'Simplify ÷{g}').replace('{g}', String(gVal))),
+                  eqK > 1 && sd <= 20 && h('button', {
+                    type: 'button',
+                    'data-frac-equiv-apply': 'true',
+                    className: 'frac-equiv-btn',
+                    onClick: function() { sfxClick(); upd({ pieces: { numerator: sn, denominator: sd }, equivScale: 1 }); }
+                  }, __alloT('stem.fractions.equiv_apply_btn', 'Apply to sliders'))
+                ),
+                h('svg', {
+                  'data-frac-equiv-svg': 'true',
+                  viewBox: '0 0 360 80',
+                  role: 'img',
+                  'aria-label': sameAreaNote + ' ' + benchBadge,
+                  style: { width: '100%', height: 'auto', maxHeight: 92, display: 'block' }
+                },
+                  // Row 1: original pn/pd bar
+                  h('rect', { x: barX, y: 8, width: barW, height: 22, rx: 4, fill: emptyFill, stroke: barInk, strokeWidth: 1.4 }),
+                  fillFrac > 0 && h('rect', { x: barX, y: 8, width: Math.max(0, edgeX - barX), height: 22, rx: 3, fill: origFill, opacity: isContrast ? 1 : 0.82 }),
+                  Array.from({ length: pd - 1 }, function(_, idx) {
+                    var gx = barX + ((idx + 1) / pd) * barW;
+                    return h('line', { key: 'r1-' + idx, x1: gx, y1: 8, x2: gx, y2: 30, stroke: barInk, strokeWidth: 1.2, opacity: 0.7 });
+                  }),
+                  // Row 2: equivalent sn/sd bar
+                  h('rect', { x: barX, y: 40, width: barW, height: 22, rx: 4, fill: emptyFill, stroke: barInk, strokeWidth: 1.4 }),
+                  fillFrac > 0 && h('rect', { x: barX, y: 40, width: Math.max(0, edgeX - barX), height: 22, rx: 3, fill: splitFill, opacity: isContrast ? 1 : 0.78 }),
+                  Array.from({ length: sd - 1 }, function(_, idx) {
+                    var gx = barX + ((idx + 1) / sd) * barW;
+                    var isMajor = (idx + 1) % eqK === 0;
+                    return h('line', { key: 'r2-' + idx, x1: gx, y1: 40, x2: gx, y2: 62, stroke: barInk, strokeWidth: isMajor ? 1.4 : 0.8, strokeDasharray: isMajor ? undefined : '2 2', opacity: isMajor ? 0.85 : 0.55 });
+                  }),
+                  // Half benchmark tick at x = barX + barW/2
+                  h('line', { x1: barX + barW / 2, y1: 4, x2: barX + barW / 2, y2: 67, stroke: isContrast ? '#00ffff' : '#0f766e', strokeWidth: 1.4, strokeDasharray: '3 3' }),
+                  // Exact shaded alignment line proving identical value
+                  h('line', { x1: edgeX, y1: 4, x2: edgeX, y2: 67, stroke: isContrast ? '#ffffff' : '#1e293b', strokeWidth: 2 }),
+                  h('text', { x: barX, y: 76, fontSize: 10.5, fontWeight: 700, fill: barInk }, '0'),
+                  h('text', { x: barX + barW / 2, y: 76, textAnchor: 'middle', fontSize: 10.5, fontWeight: 800, fill: isContrast ? '#00ffff' : '#0f766e' }, '1/2'),
+                  h('text', { x: barX + barW, y: 76, textAnchor: 'end', fontSize: 10.5, fontWeight: 700, fill: barInk }, '1')
+                ),
+                h('p', { 'data-frac-equiv-readout': 'true', className: 'text-xs font-bold mt-1.5 mb-0' }, sameAreaNote)
+              );
+            })()
           )
         ),
         h('div', { className: 'fraction-lab-control-stack', 'data-fraction-controls': 'true' },
@@ -5768,7 +5851,7 @@ window.StemLab = window.StemLab || {
                   id: numId,
                   type: 'range', min: '0', max: String(Math.max(pd, pn)), value: pn,
                   'aria-describedby': numId + '-hint',
-                  'aria-valuetext': __alloT('stem.fractions.a11y_parts_filled_vt', '{num} of {den} parts filled').replace('{num}', pn).replace('{den}', pd),
+                  'aria-valuetext': pn + ' of ' + pd + ' parts filled',
                   onChange: function(e) { sfxClick(); upd({ pieces: { denominator: pd, numerator: parseInt(e.target.value, 10) } }); }
                 }),
                 h('output', { htmlFor: numId, className: 'fraction-lab-value-chip' }, idHide(pn))
@@ -5845,7 +5928,7 @@ window.StemLab = window.StemLab || {
           }),
         // Quick presets
         h('div', { className: 'flex flex-wrap gap-1.5' },
-          h('span', { className: 'text-[0.6875rem] font-bold self-center ' + (onHostInk ? onHostInk.trim() : 'text-slate-600') }, 'Presets:'),
+          h('span', { className: 'text-[0.6875rem] font-bold text-slate-600 self-center' + onHostInk }, 'Presets:'),
           [[1,2,1,3],[2,5,3,8],[3,4,5,6],[1,4,2,8],[7,10,3,5],[5,12,1,3]].map(function(pr) {
             return h('button', { type: 'button', key: pr.join('-'),
               onClick: function() { sfxClick(); upd({ num1: pr[0], den1: pr[1], num2: pr[2], den2: pr[3], quiz: null }); },
@@ -5899,7 +5982,7 @@ window.StemLab = window.StemLab || {
             }, m === 'bar' ? '\u2588 Bar' : '\u25CF Pie');
           })
         ),
-        h('p', { className: 'text-sm ' + (onHostInk ? onHostInk.trim() : 'text-slate-700') }, __alloT('stem.fractions.compare_equal_wholes', 'Each complete bar or circle represents one whole of the same size. Compare shaded amounts, not just the number of pieces.')),
+        h('p', { className: 'text-sm text-slate-700' + onHostInk }, __alloT('stem.fractions.compare_equal_wholes', 'Each complete bar or circle represents one whole of the same size. Compare shaded amounts, not just the number of pieces.')),
         h('div', { className: 'bg-white rounded-xl border p-3' },
           h('p', { className: 'text-sm font-bold text-slate-700 mb-2' }, __alloT('stem.fractions.compare_line_title', 'Locate both fractions on the same scale')),
           h('div', { style: { background: '#fff' } },
@@ -6246,7 +6329,7 @@ window.StemLab = window.StemLab || {
             h('div', null, h('p', { className: 'text-lg font-black text-emerald-300' }, signBestStreak), h('p', { className: 'text-[0.625rem] text-slate-300' }, 'Best'))
           ),
           h('div', { className: 'mt-2 flex items-center gap-2' },
-            h('progress', { max: 100, value: signAccuracy, 'aria-label': __alloT('stem.fractions.a11y_sign_accuracy_aria', 'Sign Detective accuracy: {pct} percent').replace('{pct}', signAccuracy), className: 'w-full h-2 accent-cyan-400' }),
+            h('progress', { max: 100, value: signAccuracy, 'aria-label': 'Sign Detective accuracy: ' + signAccuracy + ' percent', className: 'w-full h-2 accent-cyan-400' }),
             h('span', { className: 'text-[0.625rem] font-bold text-slate-300 w-9 text-right' }, signAccuracy + '%')
           )
         ),
@@ -6260,14 +6343,14 @@ window.StemLab = window.StemLab || {
               h('div', { className: 'flex items-center justify-center gap-1 mt-1' },
                 h('input', {
                   type: 'number', min: signedFractions ? -20 : 0, max: 20, step:1, value: Object.prototype.hasOwnProperty.call(activeDrafts,frac.nk)?activeDrafts[frac.nk]:frac.n, 'aria-invalid':!operandReady(frac.nk,frac.n)||undefined, 'aria-describedby':!operationReady?'fraction-operation-input-help':undefined,
-                  'aria-label': (signedFractions ? __alloT('stem.fractions.a11y_frac_num_signed_aria', 'Fraction {label} numerator, signed values allowed') : __alloT('stem.fractions.a11y_frac_num_aria', 'Fraction {label} numerator')).replace('{label}', function () { return frac.label; }),
+                  'aria-label': 'Fraction ' + frac.label + ' numerator' + (signedFractions ? ', signed values allowed' : ''),
                   onChange: function(e) { editOperand(frac.nk,e.target.value); },
                   className: 'w-12 text-center text-lg font-bold border-b-2 outline-none focus:ring-2 focus:ring-blue-400', style: { borderColor: frac.color,background:opSurface,color:opInk,minHeight:44,width:64 }
                 }),
                 h('span', { className: 'text-xl font-bold text-slate-600 mx-1' }, '/'),
                 h('input', {
                   type: 'number', min: 1, max: 20, step:1, value: Object.prototype.hasOwnProperty.call(activeDrafts,frac.dk)?activeDrafts[frac.dk]:frac.d, 'aria-invalid':!operandReady(frac.dk,frac.d)||undefined, 'aria-describedby':!operationReady?'fraction-operation-input-help':undefined,
-                  'aria-label': __alloT('stem.fractions.a11y_frac_den_aria', 'Fraction {label} denominator').replace('{label}', function () { return frac.label; }),
+                  'aria-label': 'Fraction ' + frac.label + ' denominator',
                   onChange: function(e) { editOperand(frac.dk,e.target.value); },
                   className: 'w-12 text-center text-lg font-bold outline-none focus:ring-2 focus:ring-blue-400',style:{background:opSurface,color:opInk,minHeight:44,width:64}
                 })
@@ -6276,12 +6359,11 @@ window.StemLab = window.StemLab || {
           })
         ),
         // Operation buttons
-        h('div', { className: 'flex flex-wrap gap-2 justify-center' },
+        h('div', { className: 'flex gap-2 justify-center' },
           [['add', '+', 'Add'], ['sub', '\u2212', 'Subtract'], ['mul', '\u00D7', 'Multiply'], ['div', '\u00F7', 'Divide']].map(function(op) {
             return h('button', { type: 'button', key: op[0], 'aria-pressed': opMode === op[0], 'aria-label': op[2],
               onClick: function() { sfxClick(); upd({opInputDraft:null,opMagnitudeChoice:null,opMagnitudeChecked:null,opGrouping:null, opMode: op[0], signPrediction: null, signFeedback: null, signChallengeIndex: -1 }); },
-              style: { width: 48, height: 48, minWidth: 48, minHeight: 48 },
-              className: 'rounded-lg text-xl font-black transition-all motion-reduce:transition-none ' +
+              className: 'w-12 h-12 rounded-lg text-xl font-black transition-all motion-reduce:transition-none ' +
                 (opMode === op[0] ? 'bg-orange-700 text-white shadow-md scale-110' : 'bg-slate-100 text-slate-600 hover:bg-orange-50') + ' focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-600 focus-visible:ring-offset-1'
             }, op[1]);
           })
@@ -6708,7 +6790,7 @@ window.StemLab = window.StemLab || {
                   type: 'button',
                   onClick: (function(n, d) { return function() { handleWallClick(n, d); }; })(num, den),
                   disabled: !!wallCompareB,
-                  'aria-label': __alloT('stem.fractions.a11y_select_endpoint_aria', 'Select {num}/{den}; endpoint after {num} of {den} equal parts').replace('{num}', num).replace('{num}', num).replace('{den}', den).replace('{den}', den),
+                  'aria-label': 'Select ' + num + '/' + den + '; endpoint after ' + num + ' of ' + den + ' equal parts',
                   'aria-pressed': endpointHighlighted ? 'true' : 'false',
                   title: 'Select ' + num + '/' + den,
                   'data-fraction-wall-segment': 'true',
@@ -6765,7 +6847,7 @@ window.StemLab = window.StemLab || {
         h('button', { type: 'button', 'aria-label': __alloT('stem.fractions.clear_highlights', 'Clear Highlights'),
           onClick: function() { upd({ wallHighlight: null, wallCompareA: null, wallCompareB: null }); },
           style: { color: isContrast ? '#ffff00' : (ctx.isDark ? '#cbd5e1' : undefined) },
-          className: 'text-xs font-bold hover:text-slate-600 transition-colors motion-reduce:transition-none ' + (onHostInk ? onHostInk.trim() : 'text-slate-600')
+          className: 'text-xs font-bold text-slate-600 hover:text-slate-600 transition-colors motion-reduce:transition-none' + onHostInk
         }, __alloT('stem.fractions.clear_highlights_2', '\uD83D\uDD04 Clear Highlights')),
         renderSternBrocotLab(),
         renderOfflineCoach('wall')
@@ -6858,7 +6940,7 @@ window.StemLab = window.StemLab || {
                 tr('stem.fractions.sb_lab_sub', 'Compare two positive fractions a/b < c/d, form their mediant (a+c)/(b+d), verify the Farey determinant bc − ad, and contrast with naive fraction addition.')),
           h('span', {
             style: {
-              padding: '4px 10px', borderRadius: '999px', fontSize: '0.75rem', fontWeight: 800,
+              padding: '4px 10px', borderRadius: '999px', fontSize: '11px', fontWeight: 800,
               background: res.isFareyNeighbor ? _labTheme.okBg : _labTheme.panelBg,
               color: res.isFareyNeighbor ? _labTheme.okText : _labTheme.muted,
               border: '1px solid ' + (res.isFareyNeighbor ? _labTheme.okBorder : _labTheme.border)
@@ -6909,7 +6991,7 @@ window.StemLab = window.StemLab || {
             { id: 'sb-d', k: 'sbD', val: sbD, min: 1, max: 12, label: tr('stem.fractions.sb_slider_d', 'Right denominator d'), vt: __alloAriaFill(tr('stem.fractions.sb_vt_d', 'Right denominator d equals {v}, right fraction {c} over {d}'), { v: sbD, c: sbC, d: sbD }) }
           ].map(function(sl) {
             return h('div', { key: sl.id, style: { background: _labTheme.panelBg, border: '1px solid ' + _labTheme.border, borderRadius: '10px', padding: '8px' } },
-              h('label', { htmlFor: sl.id, style: { display: 'block', fontSize: '0.75rem', fontWeight: 800, color: _labTheme.text } }, sl.label + ': ' + sl.val),
+              h('label', { htmlFor: sl.id, style: { display: 'block', fontSize: '11px', fontWeight: 800, color: _labTheme.text } }, sl.label + ': ' + sl.val),
               h('input', {
                 id: sl.id, type: 'range', min: String(sl.min), max: String(sl.max), step: '1', value: sl.val,
                 'aria-label': sl.label,
@@ -7013,7 +7095,7 @@ window.StemLab = window.StemLab || {
                   'data-frac-lab-btn': act ? 'active' : 'idle',
                   onClick: function() { sfxClick(); upd({ sbCaseIdx: idx }); },
                   style: {
-                    padding: '4px 9px', borderRadius: '6px', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer', minHeight: '32px',
+                    padding: '4px 9px', borderRadius: '6px', fontSize: '11px', fontWeight: 700, cursor: 'pointer', minHeight: '32px',
                     background: act ? _labTheme.btnActiveBg : _labTheme.btnBg,
                     color: act ? _labTheme.btnActiveText : _labTheme.btnText,
                     border: '1px solid ' + _labTheme.border
@@ -7160,7 +7242,7 @@ window.StemLab = window.StemLab || {
                 tr('stem.fractions.dp_lab_sub', 'Reduce n/d by gcd(n,d), factor the reduced denominator d′ = 2ᵃ·5ᵇ·m, and trace the exact terminating length max(a,b) or multiplicative order ord_m(10) remainder cycle.')),
           h('span', {
             style: {
-              padding: '4px 10px', borderRadius: '999px', fontSize: '0.75rem', fontWeight: 800,
+              padding: '4px 10px', borderRadius: '999px', fontSize: '11px', fontWeight: 800,
               background: res.terminates ? _labTheme.okBg : _labTheme.warnBg,
               color: res.terminates ? _labTheme.okText : _labTheme.warnText,
               border: '1px solid ' + (res.terminates ? _labTheme.okBorder : _labTheme.warnBorder)
@@ -7195,7 +7277,7 @@ window.StemLab = window.StemLab || {
         // 2 sliders with aria-valuetext
         h('div', { className: 'grid grid-cols-1 sm:grid-cols-2 gap-3' },
           h('div', { style: { background: _labTheme.panelBg, border: '1px solid ' + _labTheme.border, borderRadius: '10px', padding: '8px' } },
-            h('label', { htmlFor: 'dp-n', style: { display: 'block', fontSize: '0.75rem', fontWeight: 800, color: _labTheme.text } },
+            h('label', { htmlFor: 'dp-n', style: { display: 'block', fontSize: '11px', fontWeight: 800, color: _labTheme.text } },
               tr('stem.fractions.dp_slider_n', 'Numerator n') + ': ' + dpN),
             h('input', {
               id: 'dp-n', type: 'range', min: '1', max: '40', step: '1', value: dpN,
@@ -7206,7 +7288,7 @@ window.StemLab = window.StemLab || {
             })
           ),
           h('div', { style: { background: _labTheme.panelBg, border: '1px solid ' + _labTheme.border, borderRadius: '10px', padding: '8px' } },
-            h('label', { htmlFor: 'dp-d', style: { display: 'block', fontSize: '0.75rem', fontWeight: 800, color: _labTheme.text } },
+            h('label', { htmlFor: 'dp-d', style: { display: 'block', fontSize: '11px', fontWeight: 800, color: _labTheme.text } },
               tr('stem.fractions.dp_slider_d', 'Denominator d') + ': ' + dpD),
             h('input', {
               id: 'dp-d', type: 'range', min: '2', max: '40', step: '1', value: dpD,
@@ -7313,7 +7395,7 @@ window.StemLab = window.StemLab || {
                   'data-frac-lab-btn': act ? 'active' : 'idle',
                   onClick: function() { sfxClick(); upd({ dpCaseIdx: idx }); },
                   style: {
-                    padding: '4px 9px', borderRadius: '6px', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer', minHeight: '32px',
+                    padding: '4px 9px', borderRadius: '6px', fontSize: '11px', fontWeight: 700, cursor: 'pointer', minHeight: '32px',
                     background: act ? _labTheme.btnActiveBg : _labTheme.btnBg,
                     color: act ? _labTheme.btnActiveText : _labTheme.btnText,
                     border: '1px solid ' + _labTheme.border
@@ -7424,7 +7506,7 @@ window.StemLab = window.StemLab || {
           h('summary', { style: { cursor: 'pointer', fontSize: '14px', fontWeight: 900, color: _labTheme.text, listStylePosition: 'inside' } },
             h('span', { id: 'frac-offline-coach-title-' + slotId }, tr('stem.fractions.offline_coach_title', 'Deterministic Offline Fractions Coach')),
             ' ',
-            h('span', { style: { fontSize: '0.75rem', fontWeight: 700, color: _labTheme.muted, marginLeft: 6 } },
+            h('span', { style: { fontSize: '11px', fontWeight: 700, color: _labTheme.muted, marginLeft: 6 } },
               'Active: ' + coachData.num1 + '/' + coachData.den1 + ' ' + coachData.opSymbol + ' ' + coachData.num2 + '/' + coachData.den2)),
           h('div', { className: 'space-y-3 mt-3' },
         h('div', { className: 'flex flex-wrap gap-1.5', role: 'group', 'aria-label': tr('stem.fractions.offline_coach_topics_aria', 'Offline fractions coach quick topics') },
@@ -7440,7 +7522,7 @@ window.StemLab = window.StemLab || {
               'data-frac-lab-btn': 'idle',
               onClick: function() { sfxClick(); upd({ coachQuestion: tp.q }); },
               style: {
-                padding: '5px 10px', borderRadius: '999px', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer', minHeight: '32px',
+                padding: '5px 10px', borderRadius: '999px', fontSize: '11px', fontWeight: 700, cursor: 'pointer', minHeight: '32px',
                 background: _labTheme.btnBg, color: _labTheme.btnText, border: '1px solid ' + _labTheme.border
               }
             }, tp.label);
@@ -8479,11 +8561,11 @@ window.StemLab = window.StemLab || {
             h('div', { className: 'bg-red-50 rounded-lg p-2 border border-red-200' },
               h('p', { className: 'text-[0.6875rem] font-bold text-red-700' }, __alloT('stem.fractions.pizza_size_total_slices', 'Pizza size (total slices):')),
               h('div', { className: 'flex items-center gap-2 mt-1' },
-                h('button', { type: 'button', 'aria-label': 'Decrease total slices', onClick: function() {
+                h('button', { type: 'button', onClick: function() {
                   upd({ psGame: _safeMerge(ps, { totalSlices: Math.max(2, ps.totalSlices - 1), slices: 0 }) });
                 }, className: 'w-8 h-8 rounded-full bg-red-600 text-white font-bold' }, '−'),
                 h('span', { className: 'flex-1 text-center text-lg font-bold' }, ps.totalSlices),
-                h('button', { type: 'button', 'aria-label': __alloT('stem.fractions.a11y_increase_total_slices', 'Increase total slices'), onClick: function() {
+                h('button', { type: 'button', onClick: function() {
                   upd({ psGame: _safeMerge(ps, { totalSlices: Math.min(20, ps.totalSlices + 1) }) });
                 }, className: 'w-8 h-8 rounded-full bg-red-600 text-white font-bold' }, '+')
               )
@@ -8491,11 +8573,11 @@ window.StemLab = window.StemLab || {
             h('div', { className: 'bg-red-50 rounded-lg p-2 border border-red-200' },
               h('p', { className: 'text-[0.6875rem] font-bold text-red-700' }, __alloT('stem.fractions.slices_to_serve', 'Slices to serve:')),
               h('div', { className: 'flex items-center gap-2 mt-1' },
-                h('button', { type: 'button', 'aria-label': __alloT('stem.fractions.a11y_decrease_slices_to_serve', 'Decrease slices to serve'), onClick: function() {
+                h('button', { type: 'button', onClick: function() {
                   upd({ psGame: _safeMerge(ps, { slices: Math.max(0, ps.slices - 1) }) });
                 }, className: 'w-8 h-8 rounded-full bg-red-600 text-white font-bold' }, '−'),
                 h('span', { className: 'flex-1 text-center text-lg font-bold' }, ps.slices),
-                h('button', { type: 'button', 'aria-label': __alloT('stem.fractions.a11y_increase_slices_to_serve', 'Increase slices to serve'), onClick: function() {
+                h('button', { type: 'button', onClick: function() {
                   upd({ psGame: _safeMerge(ps, { slices: Math.min(ps.totalSlices, ps.slices + 1) }) });
                 }, className: 'w-8 h-8 rounded-full bg-red-600 text-white font-bold' }, '+')
               )
@@ -8764,7 +8846,7 @@ window.StemLab = window.StemLab || {
               key: 'card-' + i,
               onClick: function() { flipCard(i); sfxClick(); },
               disabled: isMatched || (em.flipped.length >= 2 && !isFlipped),
-              'aria-label': show ? __alloT('stem.fractions.a11y_fraction_over', '{n} over {d}').replace('{n}', card.n).replace('{d}', card.d) : __alloT('stem.fractions.a11y_hidden_card', 'Hidden card'),
+              'aria-label': show ? card.n + ' over ' + card.d : 'Hidden card',
               className: 'aspect-square rounded-xl text-lg font-bold transition-all motion-reduce:transition-none flex items-center justify-center ' +
                 (isMatched ? 'bg-green-100 text-green-800 border-2 border-green-300' :
                  show ? 'bg-purple-100 text-purple-800 border-2 border-purple-400' :
@@ -9177,7 +9259,6 @@ window.StemLab = window.StemLab || {
               if (cell.free) {
                 return h('button', { type: 'button',
                   key: 'bc-' + i,
-                  'aria-label': __alloT('stem.fractions.a11y_free_space', 'Free space'),
                   className: 'aspect-square rounded text-lg font-bold bg-yellow-700 text-white border-2 border-yellow-800'
                 }, '★');
               }
@@ -9566,7 +9647,7 @@ window.StemLab = window.StemLab || {
       };
       var tempoSlider = h('label', { className: 'flex items-center gap-2 text-[0.6875rem] font-bold text-slate-600' },
         __alloT('stem.fractions.belt_speed', 'Belt speed'),
-        h('input', { type: 'range', min: 0.25, max: 2, step: 0.25, value: g.tempo, 'aria-label': __alloT('stem.fractions.belt_speed_2', 'Belt speed'), 'aria-valuetext': __alloT('stem.fractions.a11y_tempo_speed_vt', '{tempo}x speed').replace('{tempo}', g.tempo),
+        h('input', { type: 'range', min: 0.25, max: 2, step: 0.25, value: g.tempo, 'aria-label': __alloT('stem.fractions.belt_speed_2', 'Belt speed'), 'aria-valuetext': g.tempo + 'x speed',
           onChange: function(e) { setTempo(e.target.value); }, className: 'w-28' }),
         h('span', { className: 'font-mono' }, g.tempo + 'x'));
 
@@ -9758,38 +9839,12 @@ window.StemLab = window.StemLab || {
             var c2 = cv.getContext('2d');
             if (!c2) return;
             var W = cv.offsetWidth || 600, H = cv.offsetHeight || 96;
-            function syncPrHiDpi() {
-              W = Math.max(1, cv.offsetWidth || 600);
-              H = Math.max(1, cv.offsetHeight || 96);
-              var prDpr = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && window.devicePixelRatio) || 1));
-              var bw = Math.round(W * prDpr), bh = Math.round(H * prDpr);
-              if (cv.width !== bw) cv.width = bw;
-              if (cv.height !== bh) cv.height = bh;
-              if (cv.setAttribute) cv.setAttribute('data-hidpi-dpr', String(prDpr));
-              if (typeof c2.setTransform === 'function') c2.setTransform(prDpr, 0, 0, prDpr, 0, 0);
-              else if (typeof c2.scale === 'function') c2.scale(prDpr, prDpr);
-            }
-            syncPrHiDpi();
-            if (typeof ResizeObserver === 'function' && !cv._prRO) {
-              var prRo = new ResizeObserver(function() {
-                if (!cv.isConnected) { try { prRo.disconnect(); } catch (e) {} cv._prRO = null; return; }
-                syncPrHiDpi();
-              });
-              cv._prRO = prRo;
-              prRo.observe(cv);
-            }
+            cv.width = W * 2; cv.height = H * 2;
+            if (typeof c2.setTransform === 'function') c2.setTransform(2, 0, 0, 2, 0, 0);
+            else if (typeof c2.scale === 'function') c2.scale(2, 2);
             cv._prActive = null; cv._prStart = performance.now(); cv._prMissed = null; cv._prWarned = null;
-            function resumePr() {
-              if (!cv.isConnected || (typeof document !== 'undefined' && document.hidden)) return;
-              if (!cv._prAnim) cv._prAnim = requestAnimationFrame(frame);
-            }
             function frame(now) {
-              if (!cv.isConnected) { cancelAnimationFrame(cv._prAnim); cv._prAnim = 0; if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', resumePr); if (cv._prRO) { try { cv._prRO.disconnect(); } catch (e) {} cv._prRO = null; } return; }
-              if (typeof document !== 'undefined' && document.hidden) {
-                cv._prAnim = 0;
-                document.addEventListener('visibilitychange', resumePr, { once: true });
-                return;
-              }
+              if (!cv.isConnected) { cancelAnimationFrame(cv._prAnim); cv._prAnim = 0; return; }
               var L = window._prLive || {};
               W = cv.offsetWidth || W; H = cv.offsetHeight || H;
               var hc = !!(typeof document !== 'undefined' && document.documentElement && document.documentElement.classList && document.documentElement.classList.contains('theme-contrast'));
@@ -9887,7 +9942,7 @@ window.StemLab = window.StemLab || {
           h('div', { className: 'flex items-center justify-center gap-2 flex-wrap bg-amber-50 rounded-lg p-1.5 border border-amber-200' },
             h('span', { className: 'text-lg' }, '🎫'),
             h('span', { className: 'font-bold text-amber-800 text-sm' }, __alloT('stem.fractions.split_equally_for_this_table', 'Split equally for this table:')),
-            h('span', { className: 'text-xl leading-tight', 'aria-label': __alloT('stem.fractions.a11y_guests_at_table', '{n} guests at the table').replace('{n}', a.table) }, Array.apply(null, { length: a.table }).map(function(_, i) { return PR_FACES[i % PR_FACES.length]; }).join(''))
+            h('span', { className: 'text-xl leading-tight', 'aria-label': a.table + ' guests at the table' }, Array.apply(null, { length: a.table }).map(function(_, i) { return PR_FACES[i % PR_FACES.length]; }).join(''))
           ),
           h('div', { className: 'flex justify-center' }, dishVisual),
           // cuts stepper
@@ -10294,16 +10349,11 @@ window.StemLab = window.StemLab || {
           var a = document.createElement('a');
           a.href = url;
           a.download = 'fraction-lab-report-' + Date.now() + '.txt';
-          var okD = false;
-          try {
-            document.body.appendChild(a);
-            a.click();
-            okD = true;
-          } finally {
-            if (a.parentNode) a.parentNode.removeChild(a);
-            setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, okD ? 500 : 0);
-          }
-          if (okD) addToast('💾 Report downloaded', 'success');
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function() { URL.revokeObjectURL(url); }, 500);
+          addToast('💾 Report downloaded', 'success');
         } catch (e) { addToast('Download failed', 'error'); }
       };
 
@@ -10830,7 +10880,7 @@ window.StemLab = window.StemLab || {
         h('div', { className: 'bg-white rounded-xl border-2 border-cyan-200 p-3' },
           h('div', { className: 'grid gap-1', style: { gridTemplateColumns: 'repeat(7, 1fr)' } },
             Array.from({ length: COLS }, function(_, c) {
-              return h('button', { type: 'button', key: 'cf-col-' + c, 'aria-label': __alloT('stem.fractions.a11y_drop_disc_column', 'Drop disc in column {col}').replace('{col}', c + 1), onClick: function() { placeDisc(c); },
+              return h('button', { type: 'button', key: 'cf-col-' + c, onClick: function() { placeDisc(c); },
                 className: 'transition-colors motion-reduce:transition-none px-2 py-1 bg-cyan-700 text-white text-xs font-bold rounded hover:bg-cyan-800' }, '↓');
             })
           ),
@@ -12352,7 +12402,7 @@ window.StemLab = window.StemLab || {
               __alloT('stem.fractions.visualization_heavy_build_intuition_wi', 'Visualization-heavy. Build intuition with pie, bar, number-line, area, set, length, and volume models. No quiz pressure.')
             ),
             h('div', null,
-              h('b', { className: (onHostInk ? onHostInk.trim() : 'text-violet-700') }, __alloT('stem.fractions.practice_2', '🎯 Practice ')),
+              h('b', { className: 'text-violet-700' + onHostInk }, __alloT('stem.fractions.practice_2', '🎯 Practice ')),
               __alloT('stem.fractions.skill_focused_with_scoring_compare_add', 'Skill-focused with scoring. Compare, add/subtract, multiply/divide, equivalent fractions, simplify, convert, and timed quizzes.')
             ),
             h('div', null,
@@ -12360,7 +12410,7 @@ window.StemLab = window.StemLab || {
               __alloT('stem.fractions.real_world_contexts_word_problems_reci', 'Real-world contexts. Word problems, recipe scaling, games (Pizza Shop, Race, Match, Fish, and more), story mode, brain teasers.')
             ),
             teacherView && h('div', null,
-              h('b', { className: (onHostInk ? onHostInk.trim() : 'text-slate-700') }, __alloT('stem.fractions.teacher', '🏫 Teacher ')),
+              h('b', { className: 'text-slate-700' + onHostInk }, __alloT('stem.fractions.teacher', '🏫 Teacher ')),
               __alloT('stem.fractions.instructor_tools_worksheet_generator_p', 'Instructor tools: worksheet generator, progress reports, IEP goal bank, lesson plans, CCSS standards alignment, misconceptions library, scope & sequence, hands-on activities, RTI probes.')
             )
           )
@@ -15105,7 +15155,7 @@ window.StemLab = window.StemLab || {
         { id: 'thanks', icon: '🙏', label: __alloT('stem.fractions.thanks', 'Thanks') }
       ];
       return h('div', null,
-        h('p', { className: 'text-[0.6875rem] mb-2 italic ' + (onHostInk ? onHostInk.trim() : 'text-slate-700') }, __alloT('stem.fractions.information_about_fraction_lab_itself', 'Information about Fraction Lab itself.')),
+        h('p', { className: 'text-[0.6875rem] text-slate-700 mb-2 italic' + onHostInk }, __alloT('stem.fractions.information_about_fraction_lab_itself', 'Information about Fraction Lab itself.')),
         renderSubTabStrip(items, sub, function(id) { upd({ aboutSub: id }); }, 'slate'),
         sub === 'help' && renderHelpTab(),
         sub === 'about' && renderAboutTab(),
@@ -15159,7 +15209,7 @@ window.StemLab = window.StemLab || {
         { id: 'checklist', icon: '☑', label: __alloT('stem.fractions.assessment_checklist_2', 'Assessment checklist') }
       ];
       return h('div', null,
-        h('p', { className: 'text-[0.6875rem] mb-2 italic ' + (onHostInk ? onHostInk.trim() : 'text-indigo-700') }, __alloT('stem.fractions.curriculum_planning_standards_alignmen', 'Curriculum planning, standards alignment, and student goal-setting.')),
+        h('p', { className: 'text-[0.6875rem] text-indigo-700 mb-2 italic' + onHostInk }, __alloT('stem.fractions.curriculum_planning_standards_alignmen', 'Curriculum planning, standards alignment, and student goal-setting.')),
         renderSubTabStrip(items, sub, function(id) { upd({ spSub: id }); }, 'indigo'),
         sub === 'standards' && renderStandardsTab(),
         sub === 'scope' && renderScopeSequenceTab(),
@@ -15390,7 +15440,7 @@ window.StemLab = window.StemLab || {
 
       return h('div', { className: 'space-y-3' },
         h('div', { className: 'bg-indigo-50 rounded-xl p-3 border border-indigo-200' },
-          h('h3', { className: 'text-sm font-bold text-indigo-800 mb-1' }, __alloT('stem.fractions.compare_fractions_as_sizes', '📊 Compare fractions as sizes')),
+          h('h4', { className: 'text-sm font-bold text-indigo-800 mb-1' }, __alloT('stem.fractions.compare_fractions_as_sizes', '📊 Compare fractions as sizes')),
           h('p', { className: 'text-[0.6875rem] text-indigo-700' },
             __alloT('stem.fractions.a_fraction_is_a_number_with_a_size_eac', 'A fraction is a number with a size. Each strip is one whole wide, so how far the color reaches is the value. Turn on the common-denominator grid to see equivalent fractions line up on the same line.'))
         ),
@@ -15678,7 +15728,7 @@ window.StemLab = window.StemLab || {
             (!(ctx && ctx.hostOwnsBack) ? (h('button', { type: 'button', onClick: function() { if (window._fracKbHandler) { window.removeEventListener('keydown', window._fracKbHandler); window._fracKbHandler = null; } setStemLabTool(null); }, className: 'frac-hero-back', 'aria-label': __alloT('stem.fractions.back', 'Back') }, h(ArrowLeft, { size: 18 }))) : null),
             fracEmblemSvg,
             h('div', { className: 'min-w-0' },
-              h('h2', { className: 'text-xl font-black tracking-tight mt-0.5' }, __alloT('stem.fractions.fraction_lab', '\uD83C\uDF55 Fraction Lab'))
+              h('h3', { className: 'text-xl font-black tracking-tight mt-0.5' }, __alloT('stem.fractions.fraction_lab', '\uD83C\uDF55 Fraction Lab'))
             )
           ),
           showHeroFractionGauge && h('div', { className: 'frac-mini-gauge' },
@@ -15906,15 +15956,15 @@ window.StemLab = window.StemLab || {
 
       // Challenge section (visible in practice tab)
       tab === 'practice' && h('div', { className: 'bg-rose-50 rounded-xl p-4 border border-rose-200 space-y-3' },
-        h('div', { className: 'flex items-center justify-between' },
-          h('div', { className: 'flex items-center gap-2' },
-            h('h4', { className: 'text-sm font-bold text-rose-800' }, __alloT('stem.fractions.fraction_challenge', '\uD83C\uDFAF Fraction Challenge')),
-            h('div', { className: 'flex gap-0.5 ml-2' },
+        h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
+          h('div', { className: 'flex flex-wrap items-center gap-2 min-w-0' },
+            h('h4', { className: 'text-sm font-bold text-rose-800 m-0' }, __alloT('stem.fractions.fraction_challenge', '\uD83C\uDFAF Fraction Challenge')),
+            h('div', { className: 'flex flex-wrap gap-1' },
               ['easy', 'medium', 'hard'].map(function(d) {
                 return h('button', { type: 'button', key: d,
                   'aria-pressed': difficulty === d,
                   onClick: function() { sfxClick(); upd({ difficulty: d }); },
-                  className: 'text-[0.6875rem] font-bold px-1.5 py-0.5 rounded-full transition-all motion-reduce:transition-none ' +
+                  className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-full transition-all motion-reduce:transition-none ' +
                     (difficulty === d
                       ? (d === 'easy' ? 'bg-green-700 text-white' : d === 'hard' ? 'bg-red-700 text-white' : 'bg-rose-700 text-white')
                       : 'bg-slate-100 text-slate-600 hover:bg-slate-200')
@@ -15923,7 +15973,7 @@ window.StemLab = window.StemLab || {
             )
           ),
           // Challenge type counter
-          h('span', { className: 'text-[0.6875rem] font-semibold px-2 py-0.5 rounded-full bg-white text-slate-800 border border-rose-200' }, Object.keys(challengeTypesUsed).length + '/7 types')
+          h('span', { className: 'text-[0.6875rem] text-slate-600 shrink-0' }, Object.keys(challengeTypesUsed).length + '/7 types')
         ),
         !challenge
           ? h('button', { type: 'button', 'aria-label': __alloT('stem.fractions.generate_challenge', 'Generate Challenge'),
@@ -16018,7 +16068,7 @@ window.StemLab = window.StemLab || {
       ),
 
       // Keyboard shortcuts hint
-      h('div', { className: 'text-center text-[0.6875rem] mt-2 ' + (onHostInk ? onHostInk.trim() : 'text-slate-600') },
+      h('div', { className: 'text-center text-[0.6875rem] text-slate-600 mt-2' + onHostInk },
         __alloT('stem.fractions.1_6_tabs_n_new_challenge_b_benchmarks_', '\u2328\uFE0F 1-6: tabs | N: new challenge | B: benchmarks | P: pie/bar | ?: AI tutor')
       ),
 

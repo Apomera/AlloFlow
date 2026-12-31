@@ -450,7 +450,7 @@
     } else errors.push(error('provider-policy-required', 'request.providerPolicy', 'providerPolicy is required.'));
     if (privacyRisk(request.sourceText)) errors.push(error('privacy-risk-detected', 'request.sourceText', 'The source appears to contain identifying or sensitive records; remove them before generation.'));
     else if (privacyRisk([request.requestId, request.title, request.sourceTopic, request.gradeLevel, request.language, request.learningGoal, request.standards, request.standardsContext, request.instructionalContext, request.author, request.resourcePlan])) errors.push(error('privacy-risk-detected', 'request', 'The request appears to contain identifying or sensitive records; remove them before generation.'));
-    scanUnsafe(request, 'request', errors, 0, request.profile === 'native' ? 16 : 8);
+    scanUnsafe(request, 'request', errors, 0, request.profile === 'native' ? 16 : (request.profile === 'illustrated' ? 12 : 8));
     if (errors.length) return bad(errors);
     var normalized = normalizeRequest(request);
     if (!normalized.resourcePlan.length) return bad([error('empty-resource-plan', 'request.resourcePlan', 'The text-access policy removed every requested resource. Add a permitted resource.')]);
@@ -1058,7 +1058,7 @@
         else reference(data.lessonRef.resourceId, at + '.lessonRef.resourceId');
       }
     });
-    scanUnsafe(pack, 'pack', errors, 0, native ? 16 : 8);
+    scanUnsafe(pack, 'pack', errors, 0, native ? 16 : (illustrated ? 12 : 8));
     if (privacyRisk(pack)) errors.push(error('privacy-risk-detected', 'pack', 'The generated pack appears to contain identifying or sensitive records.'));
     if (!illustrated && /data:image\//i.test(serialized)) errors.push(error('embedded-image-payload', 'pack', 'Use profile: illustrated to validate embedded PNG, JPEG or WebP artwork.'));
     if (strict && (!Array.isArray(pack.history) || !pack.history.some(function (item) { return item && item.type === 'directions'; }))) warnings.push({ code: 'missing-directions', path: 'pack.history', message: 'A student-ready pack should include directions.' });
@@ -1216,7 +1216,7 @@
     if (!Array.isArray(request.history) || !request.history.length || request.history.length > MAX_PLAN_ITEMS + 8) errors.push(error('invalid-history', 'request.history', 'history must contain between 1 and ' + (MAX_PLAN_ITEMS + 8) + ' generated resources.'));
     if (!isObject(request.privacy) || request.privacy.confirmNoStudentPii !== true) errors.push(error('privacy-attestation-required', 'request.privacy.confirmNoStudentPii', 'Explicitly confirm that generated content contains no student-identifying information.'));
     if (!isObject(request.privacy) || request.privacy.confirmSourcePermission !== true) errors.push(error('source-permission-required', 'request.privacy.confirmSourcePermission', 'Explicitly confirm that the source may be used.'));
-    scanUnsafe(request, 'request', errors, 0, request.profile === 'native' ? 16 : 8);
+    scanUnsafe(request, 'request', errors, 0, request.profile === 'native' ? 16 : (request.profile === 'illustrated' ? 12 : 8));
     if (errors.length) return bad(errors);
     var normalized = {
       profile: request.profile || 'text', requestId: text(request.requestId), title: text(request.title, text(request.sourceTopic, 'AlloFlow resource pack')),
@@ -1299,7 +1299,7 @@
     var mathContract = contracts.find(function (contract) { return contract.type === 'math'; });
     if (mathContract) mathContract.graphData = { format: 'static-svg', maxCharacters: 120000, maxElements: 2048, maxDepth: 32, description: 'Optional static SVG using shapes, paths, text, gradients, clip paths and markers. Use presentation attributes; scripts, animation, CSS, hyperlinks, image/use elements, foreign content and external references are rejected.', example: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 80" role="img" aria-label="Triangle"><path d="M10 70 L50 10 L90 70 Z" fill="#fde68a" stroke="#334155"/></svg>' };
     return { ok: true, profile: profile, resourceTypes: types.slice(), contracts: contracts,
-      limits: { maxDiagnostics: MAX_DIAGNOSTICS, maxDiagnosticPathCharacters: 600, maxDiagnosticMessageCharacters: 2000, maxResources: MAX_PLAN_ITEMS + 8, maxSerializedCharacters: mediaProfile(profile) ? MAX_ILLUSTRATED_CHARS : MAX_PACK_CHARS, maxTextCharacters: MAX_PACK_CHARS, maxResourceTextCharacters: MAX_ITEM_CHARS, maxDepth: profile === 'native' ? 16 : 8, media: mediaProfile(profile) && resolveMediaModule() ? clone(resolveMediaModule().LIMITS) : null },
+      limits: { maxDiagnostics: MAX_DIAGNOSTICS, maxDiagnosticPathCharacters: 600, maxDiagnosticMessageCharacters: 2000, maxResources: MAX_PLAN_ITEMS + 8, maxSerializedCharacters: mediaProfile(profile) ? MAX_ILLUSTRATED_CHARS : MAX_PACK_CHARS, maxTextCharacters: MAX_PACK_CHARS, maxResourceTextCharacters: MAX_ITEM_CHARS, maxDepth: profile === 'native' ? 16 : (profile === 'illustrated' ? 12 : 8), media: mediaProfile(profile) && resolveMediaModule() ? clone(resolveMediaModule().LIMITS) : null },
       imageFormats: profile === 'native' ? ['png', 'jpeg', 'webp', 'gif (animation panels with still frames)'] : profile === 'illustrated' ? ['png', 'jpeg', 'webp'] : [],
       attachmentSlots: profile === 'native' ? ['glossary', 'panel', 'anchor', 'sort', 'timeline', 'single', 'frame', 'override', 'memory', 'challenge'] : profile === 'illustrated' ? ['glossary', 'panel', 'anchor', 'sort'] : [],
       limitations: ['Validation and preview do not render the app or establish educator approval.', 'The MCP does not generate media, call models, execute simulations, fetch URLs, or publish packs.', 'Native catalog tools can require an app runtime and configured model for their live interactions; gemini-bridge contains app-building prompts.', 'Standalone audio/video files and specialized learner submissions are not authored resource contracts. STEAM tools launch in the app rather than becoming 3D model payloads in math resources.'] };

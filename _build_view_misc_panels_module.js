@@ -3,8 +3,8 @@
  * Build view_misc_panels_module.js from view_misc_panels_source.jsx
  * (Round 7, May 2026).
  *
- * 6 components: PdfDiffViewer, GroupSessionModal, FluencyModePanel,
- * SourceGenPanel, TourOverlay, VolumeBuilderView. ~1,795 lines extracted
+ * 7 components: PdfDiffViewer, GroupSessionModal, FluencyModePanel,
+ * TextChangeReview, SourceGenPanel, TourOverlay, VolumeBuilderView. ~1,795 lines extracted
  * from AlloFlowANTI.txt across 6 sites.
  */
 
@@ -52,7 +52,7 @@ var _lazyIcon = function (name) {
     return I ? React.createElement(I, props) : null;
   };
 };
-// Icons across all 6 components (de-duplicated):
+// Icons across all 7 components (de-duplicated):
 var ArrowRight = _lazyIcon('ArrowRight');
 var ChevronLeft = _lazyIcon('ChevronLeft');
 var ChevronRight = _lazyIcon('ChevronRight');
@@ -86,12 +86,13 @@ window.AlloModules = window.AlloModules || {};
 window.AlloModules.PdfDiffViewer = (typeof PdfDiffViewer !== 'undefined') ? PdfDiffViewer : null;
 window.AlloModules.GroupSessionModal = (typeof GroupSessionModal !== 'undefined') ? GroupSessionModal : null;
 window.AlloModules.FluencyModePanel = (typeof FluencyModePanel !== 'undefined') ? FluencyModePanel : null;
+window.AlloModules.TextChangeReview = TextChangeReview;
 window.AlloModules.SourceGenPanel = (typeof SourceGenPanel !== 'undefined') ? SourceGenPanel : null;
 window.AlloModules.TourOverlay = (typeof TourOverlay !== 'undefined') ? TourOverlay : null;
 window.AlloModules.VolumeBuilderView = (typeof VolumeBuilderView !== 'undefined') ? VolumeBuilderView : null;
 window.AlloModules.ViewMiscPanelsModule = true;
 window.AlloModules.MiscPanels = true;  // satisfies loadModule('MiscPanels', ...) registration check
-console.log('[CDN] ViewMiscPanelsModule loaded — 6 components registered');
+console.log('[CDN] ViewMiscPanelsModule loaded — 7 components registered');
 })();
 `;
 

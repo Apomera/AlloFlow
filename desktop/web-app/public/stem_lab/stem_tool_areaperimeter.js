@@ -2649,6 +2649,10 @@
           style: Object.assign({
             padding: options.compact ? '7px 11px' : '10px 15px',
             minHeight: '40px',
+            maxWidth: '100%',
+            boxSizing: 'border-box',
+            whiteSpace: 'normal',
+            overflowWrap: 'anywhere',
             borderColor: options.primary ? COLORS.teal : COLORS.border,
             background: disabled ? COLORS.soft : (options.primary ? COLORS.teal : COLORS.panel),
             color: disabled ? COLORS.muted : (options.primary ? COLORS.onTeal : COLORS.text),
@@ -3494,10 +3498,28 @@
           patch(next);
           speak(compareSummary(width, height, key === 'compareWidth' ? value : compareWidth, key === 'compareHeight' ? value : compareHeight));
         }
+        var COMPARE_PAIRS = [
+          { id: 'same-area', label: t('stem.areaperimeter.cmp_pair_same_area', 'Same area (24): 4×6 vs 2×12'), aw: 6, ah: 4, bw: 12, bh: 2 },
+          { id: 'same-perim', label: t('stem.areaperimeter.cmp_pair_same_perim', 'Same perimeter (20): 5×5 vs 2×8'), aw: 5, ah: 5, bw: 8, bh: 2 },
+          { id: 'double-sides', label: t('stem.areaperimeter.cmp_pair_double', 'Double sides: 3×4 vs 6×8 (2× P, 4× A)'), aw: 4, ah: 3, bw: 8, bh: 6 }
+        ];
+        var maxCompArea = Math.max(1, area, compareArea);
+        var maxCompPerim = Math.max(1, perimeter, comparePerimeter);
+        var areaScaleTxt = area === compareArea ? '1×' : (Math.max(area, compareArea) / Math.min(area, compareArea)).toFixed(area % compareArea === 0 || compareArea % area === 0 ? 0 : 1) + '×';
+        var perimScaleTxt = perimeter === comparePerimeter ? '1×' : (Math.max(perimeter, comparePerimeter) / Math.min(perimeter, comparePerimeter)).toFixed(perimeter % comparePerimeter === 0 || comparePerimeter % perimeter === 0 ? 0 : 1) + '×';
         return h('div', { style: { display: 'grid', gap: '16px' } }, [
           panel([
             heading(t('stem.areaperimeter.area_and_perimeter_can_change_differen', "Area and perimeter can change differently")),
             lead(t('stem.areaperimeter.adjust_either_rectangle_compare_the_sp', "Adjust either rectangle. Compare the space inside with the distance around the edge.")),
+            h('div', { key: 'classic-pairs', 'data-ap-compare-presets': true, role: 'group', 'aria-label': t('stem.areaperimeter.cmp_pairs_group', 'Classic comparison pairs'), style: { display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '12px' } },
+              COMPARE_PAIRS.map(function(pr) {
+                var activePr = width === pr.aw && height === pr.ah && compareWidth === pr.bw && compareHeight === pr.bh;
+                return actionButton(pr.label, function() {
+                  patch(Object.assign({ width: pr.aw, height: pr.ah, compareWidth: pr.bw, compareHeight: pr.bh, revealedTiles: {}, boundaryStep: 0, boundaryWalk: null }, PREDICTION_RESET));
+                  speak(compareSummary(pr.aw, pr.ah, pr.bw, pr.bh));
+                }, { key: pr.id, compact: true, primary: activePr, pressed: activePr });
+              })
+            ),
             h('div', { key: 'controls', style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '22px' } }, [
               h('fieldset', { key: 'a', style: { border: '1px solid ' + COLORS.border, borderRadius: '12px', padding: '14px', minWidth: 0 } }, [
                 h('legend', { key: 'legend', style: { color: COLORS.tealDark, fontWeight: 850, padding: '0 6px' } }, t('stem.areaperimeter.rectangle_a', "Rectangle A")),
@@ -3515,7 +3537,34 @@
           ], { key: 'controls' }),
           panel([
             compareSvg(),
-            h('div', { key: 'relations', 'data-ap-relations': true, style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: '12px', marginTop: '6px' } }, [
+            h('div', { key: 'compare-bars', 'data-ap-compare-bars': true, style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: '12px', marginTop: '10px', padding: '12px', borderRadius: '12px', background: COLORS.panelAlt, border: '1px solid ' + COLORS.border } }, [
+              [
+                { id: 'area', title: t('stem.areaperimeter.area', 'Area'), aVal: area, bVal: compareArea, maxVal: maxCompArea, ratio: areaScaleTxt, unit: t('stem.areaperimeter.unit_sq_generic', 'square units') },
+                { id: 'perim', title: t('stem.areaperimeter.perimeter', 'Perimeter'), aVal: perimeter, bVal: comparePerimeter, maxVal: maxCompPerim, ratio: perimScaleTxt, unit: t('stem.areaperimeter.unit_generic', 'units') }
+              ].map(function(row) {
+                return h('div', { key: row.id, style: { display: 'grid', gap: '6px' } }, [
+                  h('div', { key: 'hdr', style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', fontSize: '0.85rem', fontWeight: 800, color: COLORS.text } }, [
+                    h('span', { key: 't' }, row.title),
+                    h('span', { key: 'r', style: { fontSize: '0.78rem', padding: '2px 8px', borderRadius: '999px', border: '1px solid ' + COLORS.border, background: COLORS.panel, color: COLORS.tealDark } }, fill(t('stem.areaperimeter.cmp_ratio_badge', 'Ratio {ratio}'), { ratio: row.ratio }))
+                  ]),
+                  h('div', { key: 'a-row', style: { display: 'grid', gridTemplateColumns: '32px 1fr auto', gap: '8px', alignItems: 'center', fontSize: '0.8rem', fontWeight: 700 } }, [
+                    h('span', { key: 'lbl', style: { color: COLORS.tealDark } }, 'A'),
+                    h('div', { key: 'trk', 'aria-hidden': true, style: { height: '14px', borderRadius: '6px', background: COLORS.panel, border: '1px solid ' + COLORS.border, overflow: 'hidden' } },
+                      h('div', { style: { width: Math.max(4, Math.round(row.aVal / row.maxVal * 100)) + '%', height: '100%', background: COLORS.teal } })
+                    ),
+                    h('span', { key: 'val', style: { fontVariantNumeric: 'tabular-nums', color: COLORS.text } }, String(row.aVal))
+                  ]),
+                  h('div', { key: 'b-row', style: { display: 'grid', gridTemplateColumns: '32px 1fr auto', gap: '8px', alignItems: 'center', fontSize: '0.8rem', fontWeight: 700 } }, [
+                    h('span', { key: 'lbl', style: { color: COLORS.blue } }, 'B'),
+                    h('div', { key: 'trk', 'aria-hidden': true, style: { height: '14px', borderRadius: '6px', background: COLORS.panel, border: '1px solid ' + COLORS.border, overflow: 'hidden' } },
+                      h('div', { style: { width: Math.max(4, Math.round(row.bVal / row.maxVal * 100)) + '%', height: '100%', background: isContrast ? '#ffff00' : COLORS.blue, backgroundImage: isContrast ? 'none' : 'repeating-linear-gradient(45deg, rgba(255,255,255,0.32) 0 4px, transparent 4px 8px)' } })
+                    ),
+                    h('span', { key: 'val', style: { fontVariantNumeric: 'tabular-nums', color: COLORS.text } }, String(row.bVal))
+                  ])
+                ]);
+              })
+            ]),
+            h('div', { key: 'relations', 'data-ap-relations': true, style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: '12px', marginTop: '10px' } }, [
               metricCard(t('stem.areaperimeter.area_comparison', "Area comparison"), areaRelation, fill(t('stem.areaperimeter.a_b_values', 'A: {a} | B: {b}'), { a: area, b: compareArea }), COLORS.tealDark, 'rel-area'),
               metricCard(t('stem.areaperimeter.perimeter_comparison', "Perimeter comparison"), perimeterRelation, fill(t('stem.areaperimeter.a_b_values', 'A: {a} | B: {b}'), { a: perimeter, b: comparePerimeter }), COLORS.blue, 'rel-perimeter')
             ]),
@@ -4022,8 +4071,9 @@
       }
 
       // ── problem diagrams ──
-      function problemSvg(p, rearrange) {
+      function problemSvg(p, rearrange, morphPct) {
         var u = unitText(p.unit);
+        var morph = (typeof morphPct === 'number' && isFinite(morphPct)) ? Math.max(0, Math.min(100, morphPct)) / 100 : 1;
         var els = [];
         var desc = '';
         var vbh = 300;
@@ -4112,8 +4162,16 @@
           var s = Math.min(560 / totalW, 190 / p.h);
           var x0 = (640 - totalW * s) / 2, y0 = 40, yb = y0 + p.h * s;
           if (p.type === 'triangle_area') {
-            els.push(poly('shape', [[x0, yb], [x0 + p.b * s, yb], [x0 + p.off * s, y0]]));
-            if (rearrange) els.push(poly('ghost', [[x0 + p.off * s, y0], [x0 + (p.off + p.b) * s, y0], [x0 + p.b * s, yb]], ghostStyle));
+            var triPts = [[x0, yb], [x0 + p.b * s, yb], [x0 + p.off * s, y0]];
+            els.push(poly('shape', triPts));
+            if (rearrange) {
+              var pivTx = (x0 + p.b * s + x0 + p.off * s) / 2, pivTy = (yb + y0) / 2;
+              var rotT = (180 * morph).toFixed(1);
+              els.push(poly('ghost', [[x0 + p.off * s, y0], [x0 + (p.off + p.b) * s, y0], [x0 + p.b * s, yb]], ghostStyle));
+              els.push(h('g', { key: 'morph-tri', 'data-ap-morph-piece': Math.round(morph * 100), transform: 'rotate(' + rotT + ' ' + pivTx.toFixed(1) + ' ' + pivTy.toFixed(1) + ')' },
+                poly('morph-tri-p', triPts, { fill: COLORS.shapeB, fillOpacity: 0.45, stroke: COLORS.blue, strokeWidth: 2.6, strokeDasharray: '6 4', filter: undefined })
+              ));
+            }
             els = els.concat(heightMark('ht', x0 + p.off * s, y0, yb, fill(t('stem.areaperimeter.h_label', 'h = {h} {u}'), { h: p.h, u: u })));
             els.push(label('base', x0 + p.b * s / 2, yb + 26, p.b + ' ' + u));
             if (p.s) els.push(label('slant', x0 + p.off * s / 2 - 10, (y0 + yb) / 2, p.s + ' ' + u, { textAnchor: 'end' }));
@@ -4124,8 +4182,12 @@
           } else if (p.type === 'parallelogram_area') {
             els.push(poly('shape', [[x0 + p.off * s, y0], [x0 + (p.off + p.b) * s, y0], [x0 + p.b * s, yb], [x0, yb]]));
             if (rearrange) {
+              var slideDx = (p.b * s * morph).toFixed(1);
               els.push(poly('cut', [[x0, yb], [x0 + p.off * s, y0], [x0 + p.off * s, yb]], { fill: 'none', stroke: COLORS.red, strokeWidth: 3, strokeDasharray: '7 5' }));
               els.push(poly('ghost', [[x0 + p.b * s, yb], [x0 + (p.b + p.off) * s, y0], [x0 + (p.b + p.off) * s, yb]], ghostStyle));
+              els.push(h('g', { key: 'morph-para', 'data-ap-morph-piece': Math.round(morph * 100), transform: 'translate(' + slideDx + ' 0)' },
+                poly('morph-para-p', [[x0, yb], [x0 + p.off * s, y0], [x0 + p.off * s, yb]], { fill: COLORS.shapeB, fillOpacity: 0.55, stroke: COLORS.blue, strokeWidth: 2.6, strokeDasharray: '6 4', filter: undefined })
+              ));
             }
             els = els.concat(heightMark('ht', x0 + p.off * s, y0, yb, fill(t('stem.areaperimeter.h_label', 'h = {h} {u}'), { h: p.h, u: u })));
             els.push(label('base', x0 + p.b * s / 2, yb + 26, p.b + ' ' + u));
@@ -4133,8 +4195,16 @@
             desc = fill(t('stem.areaperimeter.d_parallelogram', 'A parallelogram with a base of {b} {u}, a height of {h} {u} shown as a dashed line, and slanted sides of {s} {u}.'), { b: p.b, h: p.h, s: p.s, u: u });
             if (rearrange) desc += ' ' + t('stem.areaperimeter.d_parallelogram_rearrange', 'The triangle at the left end is cut off and slid to the right end, making a rectangle with the same base and height.');
           } else {
-            els.push(poly('shape', [[x0, yb], [x0 + p.b2 * s, yb], [x0 + (p.topOff + p.b1) * s, y0], [x0 + p.topOff * s, y0]]));
-            if (rearrange) els.push(poly('ghost', [[x0 + (p.topOff + p.b1) * s, y0], [x0 + (p.topOff + p.b1 + p.b2) * s, y0], [x0 + (p.b2 + p.b1) * s, yb], [x0 + p.b2 * s, yb]], ghostStyle));
+            var trapPts = [[x0, yb], [x0 + p.b2 * s, yb], [x0 + (p.topOff + p.b1) * s, y0], [x0 + p.topOff * s, y0]];
+            els.push(poly('shape', trapPts));
+            if (rearrange) {
+              var pivZx = (x0 + p.b2 * s + x0 + (p.topOff + p.b1) * s) / 2, pivZy = (yb + y0) / 2;
+              var rotZ = (180 * morph).toFixed(1);
+              els.push(poly('ghost', [[x0 + (p.topOff + p.b1) * s, y0], [x0 + (p.topOff + p.b1 + p.b2) * s, y0], [x0 + (p.b2 + p.b1) * s, yb], [x0 + p.b2 * s, yb]], ghostStyle));
+              els.push(h('g', { key: 'morph-trap', 'data-ap-morph-piece': Math.round(morph * 100), transform: 'rotate(' + rotZ + ' ' + pivZx.toFixed(1) + ' ' + pivZy.toFixed(1) + ')' },
+                poly('morph-trap-p', trapPts, { fill: COLORS.shapeB, fillOpacity: 0.45, stroke: COLORS.blue, strokeWidth: 2.6, strokeDasharray: '6 4', filter: undefined })
+              ));
+            }
             els = els.concat(heightMark('ht', x0 + p.topOff * s, y0, yb, fill(t('stem.areaperimeter.h_label', 'h = {h} {u}'), { h: p.h, u: u })));
             els.push(label('top', x0 + (p.topOff + p.b1 / 2) * s, y0 - 10, p.b1 + ' ' + u));
             els.push(label('base', x0 + p.b2 * s / 2, yb + 26, p.b2 + ' ' + u));
@@ -4214,7 +4284,7 @@
         var submitLocked = false;
         function pin() { return { itemSig: p.sig, genGrade: p.grade, genType: p.type, genSeed: p.seed }; }
         function freshItem(next) {
-          return { practiceGrade: next.grade, genGrade: next.grade, genType: next.type, genSeed: next.seed, itemSig: next.sig, answer: '', attempts: 0, revealed: false, hintStep: 0, feedback: null, aiHint: null, exFills: {}, exInputs: {}, exFeedback: null, showRearrange: false, showExample: '' };
+          return { practiceGrade: next.grade, genGrade: next.grade, genType: next.type, genSeed: next.seed, itemSig: next.sig, answer: '', attempts: 0, revealed: false, hintStep: 0, feedback: null, aiHint: null, exFills: {}, exInputs: {}, exFeedback: null, showRearrange: false, rearrangePct: 100, showExample: '' };
         }
         function newProblem(grade, topic) {
           grade = grade || activeGrade;
@@ -4379,38 +4449,66 @@
         var aiHint = item.aiHint && item.aiHint.sig === p.sig ? item.aiHint.text : '';
         var isSixth = p.grade === 6 && p.type !== 'l_shape_area';
         var rearrange = isSixth && !!item.showRearrange;
+        var rearrangePct = (typeof item.rearrangePct === 'number' && isFinite(item.rearrangePct)) ? clamp(item.rearrangePct, 0, 100) : 100;
+        var proofRuleLine = p.type === 'parallelogram_area'
+          ? t('stem.areaperimeter.proof_rule_parallelogram', 'Cut-and-slide proof: moving the left triangle to the right forms a rectangle with the same base and height (Area = b × h).')
+          : p.type === 'triangle_area'
+            ? t('stem.areaperimeter.proof_rule_triangle', 'Double-up proof: two matching triangles form a parallelogram of area b × h, so one triangle is ½ × b × h.')
+            : t('stem.areaperimeter.proof_rule_trapezoid', 'Double-up proof: two matching trapezoids form a parallelogram of base (b₁ + b₂) and height h, so one trapezoid is ½ × (b₁ + b₂) × h.');
         var gradeOptions = GRADES.filter(function(g) { return g >= practiceRange.min && g <= practiceRange.max; }).map(function(g) { return { id: g, label: gradeLabel(g) }; });
 
-        return h('div', { style: { display: 'grid', gap: '16px' } }, [
+        return h('div', { style: { display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: '12px' } }, [
           panel([
-            h('div', { key: 'top', style: { display: 'flex', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap', alignItems: 'center' } }, [
+            h('div', { key: 'top', style: { display: 'flex', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap', alignItems: 'center' } }, [
               h('div', { key: 'label' }, [
-                h('div', { key: 'eyebrow', 'data-ap-eyebrow': true, style: { color: COLORS.tealDark, fontWeight: 850, fontSize: '0.85rem', textTransform: 'uppercase', letterSpacing: '0.06em' } }, fill(t('stem.areaperimeter.practice_eyebrow', 'Practice: {grade}, {topic}'), { grade: gradeLabel(p.grade), topic: topicLabel(p.type) })),
-                h('h2', { key: 'h', style: { color: COLORS.text, fontSize: '1.3rem', margin: '5px 0 0' } }, unknownFor(p))
+                h('div', { key: 'eyebrow', 'data-ap-eyebrow': true, style: { color: COLORS.tealDark, fontWeight: 850, fontSize: '0.82rem', textTransform: 'uppercase', letterSpacing: '0.06em' } }, fill(t('stem.areaperimeter.practice_eyebrow', 'Practice: {grade}, {topic}'), { grade: gradeLabel(p.grade), topic: topicLabel(p.type) })),
+                h('h2', { key: 'h', style: { color: COLORS.text, fontSize: '1.15rem', margin: '2px 0 0' } }, unknownFor(p))
               ]),
-              h('div', { key: 'score', style: { display: 'flex', gap: '8px', flexWrap: 'wrap' } }, [
-                h('span', { key: 'correct', style: { padding: '7px 11px', borderRadius: '999px', background: COLORS.panelAlt, color: COLORS.green, fontWeight: 800, border: '1px solid ' + COLORS.border } }, fill(t('stem.areaperimeter.n_solved', '{n} solved'), { n: challengeProgressCount(solvedMap) })),
-                h('span', { key: 'streak', style: { padding: '7px 11px', borderRadius: '999px', background: COLORS.panelAlt, color: COLORS.amber, fontWeight: 800, border: '1px solid ' + COLORS.border } }, fill(t('stem.areaperimeter.n_streak', 'Streak: {n}'), { n: state.streak || 0 })),
-                missedKeys.length ? h('span', { key: 'missed', style: { padding: '7px 11px', borderRadius: '999px', background: COLORS.panelAlt, color: COLORS.red, fontWeight: 800, border: '1px solid ' + COLORS.border } }, fill(t('stem.areaperimeter.n_to_retry', '{n} to practise again'), { n: missedKeys.length })) : null
+              h('div', { key: 'score', style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } }, [
+                h('span', { key: 'correct', style: { padding: '4px 9px', borderRadius: '999px', background: COLORS.panelAlt, color: COLORS.green, fontWeight: 800, fontSize: '0.82rem', border: '1px solid ' + COLORS.border } }, fill(t('stem.areaperimeter.n_solved', '{n} solved'), { n: challengeProgressCount(solvedMap) })),
+                h('span', { key: 'streak', style: { padding: '4px 9px', borderRadius: '999px', background: COLORS.panelAlt, color: COLORS.amber, fontWeight: 800, fontSize: '0.82rem', border: '1px solid ' + COLORS.border } }, fill(t('stem.areaperimeter.n_streak', 'Streak: {n}'), { n: state.streak || 0 })),
+                missedKeys.length ? h('span', { key: 'missed', style: { padding: '4px 9px', borderRadius: '999px', background: COLORS.panelAlt, color: COLORS.red, fontWeight: 800, fontSize: '0.82rem', border: '1px solid ' + COLORS.border } }, fill(t('stem.areaperimeter.n_to_retry', '{n} to practise again'), { n: missedKeys.length })) : null
               ])
             ]),
-            h('p', { key: 'standard', style: { color: COLORS.muted, margin: '10px 0 0' } }, gradeStandard(activeGrade)),
-            h('div', { key: 'level', style: { display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'flex-end', marginTop: '12px' } }, [
+            h('div', { key: 'level', style: { display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'flex-end', marginTop: '4px' } }, [
               chipGroup(t('stem.areaperimeter.grade_level', 'Grade level'), gradeOptions, activeGrade, function(g) { if (g !== activeGrade) newProblem(g, 'mixed'); }, 'grades'),
-              h('label', { key: 'topic', htmlFor: 'ap-topic', style: { color: COLORS.text, fontWeight: 700, display: 'flex', flexDirection: 'column', gap: '4px', maxWidth: '100%' } }, [
+              h('label', { key: 'topic', htmlFor: 'ap-topic', style: { color: COLORS.text, fontWeight: 700, display: 'flex', flexDirection: 'column', gap: '2px', maxWidth: '100%', fontSize: '0.85rem' } }, [
                 h('span', { key: 's' }, t('stem.areaperimeter.topic', 'Topic')),
                 h('select', { key: 'sel', id: 'ap-topic', value: activeTopic, onChange: function(event) { newProblem(activeGrade, event.target.value); },
-                  style: { minHeight: '40px', maxWidth: '100%', padding: '6px 10px', borderRadius: '10px', border: '2px solid ' + COLORS.border, background: COLORS.panel, color: COLORS.text } },
+                  style: { minHeight: '40px', maxWidth: '100%', padding: '4px 10px', borderRadius: '10px', border: '2px solid ' + COLORS.border, background: COLORS.panel, color: COLORS.text } },
                   ['mixed'].concat(activeTopics).map(function(id) { return h('option', { key: id, value: id }, topicLabel(id)); }))
               ])
             ]),
-            exampleNode,
-            h('div', { key: 'prompt-row', style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '10px', margin: '18px 0 8px' } }, [
-              h('p', { key: 'prompt', id: 'ap-challenge-prompt', 'data-ap-prompt': p.sig, style: { color: COLORS.text, fontSize: '1.08rem', lineHeight: 1.55, fontWeight: 650, margin: 0, flex: '1 1 240px' } }, problemPrompt(p)),
+            h('p', { key: 'standard', style: { color: COLORS.muted, margin: '4px 0 0', fontSize: '0.85rem' } }, gradeStandard(activeGrade)),
+            h('div', { key: 'prompt-row', style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '8px', margin: '6px 0 4px' } }, [
+              h('p', { key: 'prompt', id: 'ap-challenge-prompt', 'data-ap-prompt': p.sig, style: { color: COLORS.text, fontSize: '1.06rem', lineHeight: 1.5, fontWeight: 650, margin: 0, flex: '1 1 240px' } }, problemPrompt(p)),
               actionButton('🔊 ' + t('stem.areaperimeter.listen_prompt', 'Listen'), function() { readAloud(problemPrompt(p)); }, { key: 'listen-prompt', compact: true })
             ]),
-            problemSvg(p, rearrange),
-            isSixth ? actionButton(rearrange ? t('stem.areaperimeter.hide_rearrange', 'Hide the rearranging idea') : t('stem.areaperimeter.show_rearrange', 'Show how to rearrange it'), function() { patch(Object.assign(pin(), { showRearrange: !rearrange })); }, { key: 'rearrange', compact: true, pressed: rearrange }) : null,
+            problemSvg(p, rearrange, rearrangePct),
+            isSixth ? h('div', { key: 'rearrange-wrap', style: { marginTop: '6px', display: 'grid', gap: '8px' } }, [
+              h('div', { key: 'rearrange-row', style: { display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center' } }, [
+                actionButton(rearrange ? t('stem.areaperimeter.hide_rearrange', 'Hide the rearranging idea') : t('stem.areaperimeter.show_rearrange', 'Show how to rearrange it'), function() { patch(Object.assign(pin(), { showRearrange: !rearrange, rearrangePct: 100 })); }, { key: 'rearrange', compact: true, pressed: rearrange })
+              ]),
+              rearrange ? h('div', { key: 'scrubber', 'data-ap-proof-scrubber': true, style: { padding: '10px 12px', borderRadius: '12px', border: '1.5px solid ' + COLORS.border, background: COLORS.panelAlt, display: 'grid', gap: '8px' } }, [
+                h('div', { key: 's-top', style: { display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '8px' } }, [
+                  h('label', { key: 'lbl', htmlFor: 'ap-rearrange-slider', style: { fontWeight: 800, fontSize: '0.88rem', color: COLORS.text } }, fill(t('stem.areaperimeter.proof_slider_label', 'Slide the cut/copy transform: {pct}%'), { pct: rearrangePct })),
+                  h('div', { key: 'steps', role: 'group', 'aria-label': t('stem.areaperimeter.proof_steps_group', 'Rearrange proof steps'), style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } }, [
+                    { v: 0, lbl: t('stem.areaperimeter.proof_step_0', '0% Start') },
+                    { v: 50, lbl: t('stem.areaperimeter.proof_step_50', '50% Moving') },
+                    { v: 100, lbl: t('stem.areaperimeter.proof_step_100', '100% Complete') }
+                  ].map(function(st) {
+                    return actionButton(st.lbl, function() { patch(Object.assign(pin(), { rearrangePct: st.v })); }, { key: 'ps-' + st.v, compact: true, primary: rearrangePct === st.v, pressed: rearrangePct === st.v });
+                  }))
+                ]),
+                h('input', {
+                  key: 'rng', id: 'ap-rearrange-slider', type: 'range', min: 0, max: 100, step: 5, value: rearrangePct,
+                  'aria-valuetext': t('stem.areaperimeter.rearrange_valuetext', '{pct}% rearranged').replace('{pct}', rearrangePct),
+                  onChange: function(e) { patch(Object.assign(pin(), { rearrangePct: Number(e.target.value) })); },
+                  style: { width: '100%', minHeight: '44px', accentColor: COLORS.teal, cursor: 'pointer' }
+                }),
+                h('p', { key: 'rule', style: { margin: 0, fontSize: '0.88rem', fontWeight: 700, color: COLORS.tealDark, lineHeight: 1.45 } }, proofRuleLine)
+              ]) : null
+            ]) : null,
             h('form', { key: 'form', onSubmit: submit, style: { display: 'flex', gap: '9px', alignItems: 'flex-end', flexWrap: 'wrap', marginTop: '10px' } }, [
               textField('ap-answer', fill(t('stem.areaperimeter.your_answer_in', 'Your answer ({unit})'), { unit: answerUnit(p) }), locked && (revealed || solvedBefore) && !solvedHere ? (revealed ? '' : p.answerText) : typed, function(value) {
                 patch(Object.assign(pin(), { answer: value, feedback: feedback && feedback.kind !== 'correct' ? feedback : null }));
@@ -4425,6 +4523,7 @@
             h('div', { key: 'live', role: 'status', 'aria-live': 'polite' }, feedbackNode),
             aiHint ? h('p', { key: 'ai-hint', role: 'status', style: { color: COLORS.text, marginTop: '10px' } }, aiHint) : null,
             solutionNode,
+            exampleNode,
             h('div', { key: 'nav', style: { display: 'flex', justifyContent: 'space-between', gap: '9px', flexWrap: 'wrap', marginTop: '16px' } }, [
               missedKeys.length ? actionButton(fill(t('stem.areaperimeter.retry_missed_n', 'Practise missed problems ({n})'), { n: missedKeys.length }), retryMissed, { key: 'retry-missed', compact: true }) : h('span', { key: 'spacer' }),
               h('span', { key: 'progress', style: { alignSelf: 'center', color: COLORS.muted, fontSize: '0.9rem' } }, fill(t('stem.areaperimeter.unique_complete', '{n} different problems solved'), { n: challengeProgressCount(solvedMap) })),
@@ -5946,8 +6045,8 @@
         }
         var nextStep = nextIndex >= 0 ? steps[nextIndex] : null;
         var nextText = nextStep ? pathText(nextStep.id) : null;
-        var strip = nextStep ? h('div', { key: 'next', 'data-ap-path-next': nextStep.id, style: { display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap', marginTop: '8px' } }, [
-          h('p', { key: 'line', style: { margin: 0, flex: '1 1 240px', minWidth: 0, lineHeight: 1.45 } }, [
+        var strip = nextStep ? h('div', { key: 'next', 'data-ap-path-next': nextStep.id, style: { display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap', marginTop: '4px' } }, [
+          h('p', { key: 'line', style: { margin: 0, flex: '1 1 240px', minWidth: 0, lineHeight: 1.35, fontSize: '0.92rem' } }, [
             h('strong', { key: 't' }, fill(t('stem.areaperimeter.path_next_line', 'Next: step {n}, {title}.'), { n: nextIndex + 1, title: nextText[0] })),
             ' ',
             h('span', { key: 'd', style: { color: COLORS.muted } }, nextText[1]),
@@ -5956,7 +6055,7 @@
           ]),
           actionButton(t('stem.areaperimeter.path_start', 'Start'), function() { goToStep(nextStep); }, { key: 'start', primary: true, ariaLabel: fill(t('stem.areaperimeter.path_start_label', 'Start step {n}: {title}'), { n: nextIndex + 1, title: nextText[0] }), data: 'path-start', style: { minHeight: '44px', minWidth: '88px' } })
         ]) : null;
-        return h('section', { key: 'path', 'aria-labelledby': 'ap-path-title', 'data-ap-path': band, style: { marginTop: '14px', padding: '10px 14px', borderRadius: '14px', border: '2px solid ' + COLORS.teal, background: COLORS.panel, color: COLORS.text } }, [
+        return h('section', { key: 'path', 'aria-labelledby': 'ap-path-title', 'data-ap-path': band, style: { marginTop: '6px', padding: '6px 10px', borderRadius: '14px', border: '2px solid ' + COLORS.teal, background: COLORS.panel, color: COLORS.text } }, [
           h('div', { key: 'top', style: { display: 'flex', gap: '10px', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap' } }, [
             h('h2', { key: 'h', id: 'ap-path-title', style: { margin: 0, fontSize: '1rem', fontWeight: 850, color: COLORS.text } }, fill(t('stem.areaperimeter.path_heading', 'Start here: {band}'), { band: bandLabel(band) })),
             h('span', { key: 'count', 'data-ap-path-count': doneCount + '/' + steps.length, style: { color: COLORS.muted, fontWeight: 700 } }, summary),
@@ -6066,20 +6165,20 @@
 
       return h('div', {
         className: 'area-perimeter-lab',
-        style: { background: COLORS.page, color: COLORS.text, borderRadius: '18px', padding: 'clamp(12px, 2.5vw, 24px)', minHeight: '620px', fontFamily: 'inherit', minWidth: 0 }
+        style: { background: COLORS.page, color: COLORS.text, borderRadius: '18px', padding: 'clamp(8px, 1.5vw, 14px)', minHeight: '620px', fontFamily: 'inherit', minWidth: 0, maxWidth: '100%', boxSizing: 'border-box', overflowWrap: 'anywhere' }
       }, [
-        h('header', { key: 'header', style: { marginBottom: '16px' } }, [
+        h('header', { key: 'header', style: { marginBottom: '6px' } }, [
           h('div', {
             key: 'top',
             style: {
-              display: 'flex', gap: '12px', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap',
-              padding: '14px 16px', borderRadius: '16px',
+              display: 'flex', gap: '8px', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap',
+              padding: '8px 12px', borderRadius: '14px',
               background: isContrast ? '#000000' : 'linear-gradient(135deg, #0f172a 0%, #115e59 56%, #0f766e 100%)',
               border: isContrast ? '2px solid #fbbf24' : '1px solid rgba(94,234,212,0.28)',
               boxShadow: isContrast ? 'none' : '0 8px 24px rgba(15,118,110,0.22)'
             }
           }, [
-            h('div', { key: 'titleWrap', style: { display: 'flex', alignItems: 'center', gap: '11px', minWidth: 0, flex: '1 1 200px' } }, [
+            h('div', { key: 'titleWrap', style: { display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0, flex: '1 1 200px' } }, [
               typeof ctx.setStemLabTool === 'function' ? (!(ctx && ctx.hostOwnsBack) ? (h('button', {
                 key: 'back', type: 'button', onClick: function() { ctx.setStemLabTool(null); },
                 'aria-label': t('stem.areaperimeter.back_to_stem_tools', "Back to STEM tools"), title: t('stem.areaperimeter.back_to_stem_tools', "Back to STEM tools"),
@@ -6088,12 +6187,12 @@
               }, ArrowLeft ? h(ArrowLeft, { size: 20, 'aria-hidden': true }) : '←')) : null) : null,
               apEmblem,
               h('div', { key: 'titles', style: { minWidth: 0 } }, [
-                h('div', { key: 'badges', style: { display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '3px' } }, [
+                h('div', { key: 'badges', style: { display: 'flex', flexWrap: 'wrap', gap: '5px', marginBottom: '2px' } }, [
                   h('span', { key: 'subj', style: Object.assign({}, heroPill, { padding: '2px 8px', fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.05em' }) }, t('stem.areaperimeter.subject_badge', 'Mathematics · Geometry & Measurement')),
                   h('span', { key: 'band', style: Object.assign({}, heroPill, { padding: '2px 8px', fontSize: '0.7rem' }) }, bandLabel(band))
                 ]),
-                h('h1', { key: 'h', style: { margin: 0, color: isContrast ? '#ffff00' : '#ffffff', fontSize: 'clamp(1.35rem, 3.8vw, 1.95rem)', lineHeight: 1.15, overflowWrap: 'anywhere' } }, t('stem.areaperimeter.area_perimeter_lab', "📐 Area & Perimeter Lab")),
-                h('p', { key: 'p', style: { margin: '4px 0 0', color: isContrast ? '#ffffff' : '#ccfbf1', lineHeight: 1.4, fontSize: '0.88rem' } }, t('stem.areaperimeter.measure_space_inside_distance_around_a', "Measure space inside, distance around, and the shapes between."))
+                h('h1', { key: 'h', style: { margin: 0, color: isContrast ? '#ffff00' : '#ffffff', fontSize: 'clamp(1.2rem, 3.2vw, 1.65rem)', lineHeight: 1.15, overflowWrap: 'anywhere' } }, t('stem.areaperimeter.area_perimeter_lab', "📐 Area & Perimeter Lab")),
+                h('p', { key: 'p', style: { margin: '2px 0 0', color: isContrast ? '#ffffff' : '#ccfbf1', lineHeight: 1.3, fontSize: '0.84rem' } }, t('stem.areaperimeter.measure_space_inside_distance_around_a', "Measure space inside, distance around, and the shapes between."))
               ])
             ]),
             h('div', { key: 'quick', style: { display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center', minWidth: 0 } }, [
@@ -6111,10 +6210,10 @@
           ]),
           teacherPanel(),
           pathPanel(),
-          h('nav', { key: 'nav', 'aria-label': t('stem.areaperimeter.area_and_perimeter_lab_modes', "Area and perimeter lab modes"), style: { marginTop: '14px', padding: '8px', borderRadius: '14px', background: COLORS.panel, border: '1px solid ' + COLORS.border, boxShadow: COLORS.shadow } }, [
+          h('nav', { key: 'nav', 'aria-label': t('stem.areaperimeter.area_and_perimeter_lab_modes', "Area and perimeter lab modes"), style: { marginTop: '6px', padding: '5px', borderRadius: '14px', background: COLORS.panel, border: '1px solid ' + COLORS.border, boxShadow: COLORS.shadow } }, [
             visibleModes.length > 1 ? h('p', { key: 'core-note', id: 'ap-core-note', style: canFold && !moreOpen ? srOnlyStyle() : { margin: '0 0 8px', color: COLORS.muted, fontSize: '0.9rem' } }, fill(t('stem.areaperimeter.core_note', '★ marks the core activities for {band}. They come first.'), { band: bandLabel(band) })) : null,
-            h('div', { key: 'row', style: { display: 'flex', gap: '7px', flexWrap: 'wrap', alignItems: 'stretch' } }, [
-              h('div', { key: 'tabs', id: 'ap-tablist', role: 'tablist', 'aria-label': t('stem.areaperimeter.lab_modes', "Lab modes"), style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 125px), 1fr))', gap: '7px', flex: '1 1 420px', minWidth: 0 } }, shownModes.map(function(item, index) {
+            h('div', { key: 'row', style: { display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'stretch' } }, [
+              h('div', { key: 'tabs', id: 'ap-tablist', role: 'tablist', 'aria-label': t('stem.areaperimeter.lab_modes', "Lab modes"), style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 125px), 1fr))', gap: '6px', flex: '1 1 min(100%, 420px)', minWidth: 0 } }, shownModes.map(function(item, index) {
                 var active = mode === item.id;
                 var core = coreIds.indexOf(item.id) >= 0 && visibleModes.length > 1;
                 return h('button', {
@@ -6124,10 +6223,10 @@
                   onClick: function() { selectMode(item.id); },
                   onKeyDown: function(event) { handleModeKeyDown(event, index, shownModes); },
                   className: 'rounded-xl border font-semibold focus:outline-none focus:ring-2 focus:ring-teal-500',
-                  style: { minWidth: 0, minHeight: '44px', whiteSpace: 'normal', overflowWrap: 'anywhere', padding: '10px 7px', borderColor: active || core ? COLORS.teal : COLORS.border, borderWidth: core ? '2px' : '1px', background: active ? COLORS.teal : COLORS.panel, color: active ? COLORS.onTeal : COLORS.text, cursor: 'pointer' }
+                  style: { minWidth: 0, minHeight: '44px', whiteSpace: 'normal', overflowWrap: 'anywhere', padding: '7px 7px', borderColor: active || core ? COLORS.teal : COLORS.border, borderWidth: core ? '2px' : '1px', background: active ? COLORS.teal : COLORS.panel, color: active ? COLORS.onTeal : COLORS.text, cursor: 'pointer' }
                 }, h('span', null, [h('span', { key: 'icon', 'aria-hidden': true }, (core ? '★ ' : '') + item.icon + ' '), h('span', { key: 'text' }, item.label)]));
               })),
-              canFold ? actionButton(moreOpen ? t('stem.areaperimeter.tabs_fewer', 'Fewer activities') : fill(t('stem.areaperimeter.tabs_more', 'More activities ({n})'), { n: foldedCount }), function() { patch({ moreTabsOpen: !moreOpen }); }, { key: 'more', expanded: moreOpen, controls: 'ap-tablist', data: 'tabs-more', style: { minHeight: '44px', flex: '0 0 auto' } }) : null
+              canFold ? actionButton(moreOpen ? t('stem.areaperimeter.tabs_fewer', 'Fewer activities') : fill(t('stem.areaperimeter.tabs_more', 'More activities ({n})'), { n: foldedCount }), function() { patch({ moreTabsOpen: !moreOpen }); }, { key: 'more', expanded: moreOpen, controls: 'ap-tablist', data: 'tabs-more', style: { minHeight: '44px', flex: '0 1 auto' } }) : null
             ])
           ]),
           !isTeacher && lockMode ? h('p', { key: 'locked', style: { color: COLORS.muted, margin: '8px 0 0' } }, t('stem.areaperimeter.locked_note', 'Your teacher chose this activity for now.')) : null

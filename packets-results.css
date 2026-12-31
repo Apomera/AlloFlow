@@ -859,7 +859,7 @@ html[data-udl-hc="1"] [data-heatmap-band="gray"] { border-style: dotted; color: 
 [data-heatmap-cell="1"] { cursor: pointer; min-width: 4.25rem; min-height: 2.25rem; text-align: center; }
 #group-heatmap label.session-controls-group { display: inline-flex; align-items: center; gap: 0.45rem; width: auto; cursor: pointer; white-space: nowrap; }
 #heatmap-reteach-only { width: 1.15rem; height: 1.15rem; min-width: 1.15rem; min-height: 1.15rem; margin: 0; flex: 0 0 auto; accent-color: var(--accent); cursor: pointer; }
-.offscreen-copy-area { position: fixed; top: 0; left: -9999px; opacity: 0; }
+.offscreen-copy-area { position: fixed; top: 0; inset-inline-start: 0; width: 1px; height: 1px; clip-path: inset(50%); opacity: 0; }
 .reteach-action-row { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin-top: 0.35rem; margin-inline-start: 0.25rem; }
 .data td .reteach-action-row { margin-top: 0; margin-inline-start: 0; }
 .reteach-action-link { text-decoration: none; min-height: 2.25rem; padding: 0.22rem 0.65rem; font-size: 0.85rem; font-weight: 700; }
@@ -874,8 +874,29 @@ html[data-udl-hc="1"] [data-heatmap-band="gray"] { border-style: dotted; color: 
 .rap-kpi.is-good, .rap-pill.is-good { background: #dcfce7; color: #14532d; border-color: #15803d; }
 .rap-strand-line { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
 .trend-spark-wrap svg[data-bucket-sparkline="1"] { vertical-align: middle; margin-inline-end: 6px; }
+
+/* 300-500% Screen Magnification & Blind-Teacher Parity: inline contextual feedback, heading scroll offset, focusable table regions */
+.results h1, .results h2, .results h3, .results h4 { scroll-margin-top: 5rem; }
+.inline-action-status {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--ink);
+  padding: 0.15rem 0.5rem;
+  border-radius: 6px;
+  border: 1px solid var(--accent);
+  background: var(--accent-soft);
+  overflow-wrap: anywhere;
+}
+.inline-action-status:empty { display: none; }
+.table-scroll:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
 @media (forced-colors: active) {
   .reteach-launch-link { background: Highlight; color: HighlightText; border-color: Highlight; forced-color-adjust: none; }
   .reteach-quiz-link { border-color: CanvasText; }
   .rap-kpi, .rap-pill { background: Canvas; color: CanvasText; border-color: CanvasText; }
+  .inline-action-status { background: Canvas; color: CanvasText; border: 2px solid CanvasText; }
+  .table-scroll:focus-visible { outline: 3px solid Highlight; outline-offset: 2px; }
 }

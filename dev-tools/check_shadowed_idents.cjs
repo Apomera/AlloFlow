@@ -66,8 +66,8 @@ const WATCHED = {
     uses: (body) => /[^\w.$]h\s*\(\s*['"]/.test(body),          // h('div', ...)
     // Rebinding createElement — directly, or passed down as props.h / opts.h /
     // ctx.h — is the same value under the same name. Not a shadow worth naming.
-    // A helper that takes the environment itself (`function part(env) { var h = env.h; ... }`) is the same case.
-    wrong: (init) => !/createElement|\b(?:props|opts|ctx|p|env)\s*\.\s*(?:env\s*\.\s*)?h\b/.test(init)
+    // Helpers that take a module context/kit object (`env.h`, `mx.h`, `k.h`, `kit.h`) are the same case.
+    wrong: (init) => !/createElement|\b(?:props|opts|ctx|p|env|mx|kit|k)\s*\.\s*(?:env\s*\.\s*)?h\b/.test(init)
   }
 };
 
@@ -108,6 +108,8 @@ const FIXTURES = [
     "var h = React.createElement;\nfunction inner(props) {\n  var h = props.env.h;\n  return h('div', null, 'ok');\n}\n" },
   { name: 'house idiom (helper takes the environment and reads env.h)', flag: false, src:
     "var h = React.createElement;\nfunction part(env) {\n  var h = env.h, P = env.P;\n  return h('div', null, 'ok');\n}\n" },
+  { name: 'house idiom (helper takes module context mx.h or kit k.h)', flag: false, src:
+    "var h = React.createElement;\nfunction part(mx) {\n  var h = mx.h;\n  return h('div', null, 'ok');\n}\nfunction other(k) {\n  var h = k.h, P = k.P;\n  return h('svg', null, 'ok');\n}\n" },
   { name: 'live h (a node read off an unrelated object is still a shadow)', flag: true, src:
     "var h = React.createElement;\nfunction inner(box) {\n  var h = box.height;\n  return h('div', null, 'bad');\n}\n" },
   { name: 'live h (DOM element shadowing createElement)', flag: true, src:

@@ -6975,7 +6975,29 @@ function LessonNavigator({
     title: title(previous)
   }) : '';
   const proceed = route.review ? label('review', 'Review lesson') : next === guide && guide && !route.nextRevisit ? label('directions', 'Back to directions') : guide ? label('continue_lesson', 'Continue lesson') : label('next', 'Next resource');
-  const nextTitle = next && [proceed, nextLabel, title(next)].filter(Boolean).join(' · ');
+  // In a quiz, name the other activity even when the narrow bar hides ordinary labels.
+  const leavingQuiz = current.type === 'quiz';
+  const destinationTitle = next && title(next);
+  const activity = leavingQuiz && next && (next !== guide || route.nextRevisit) ? stations.get(String(next.id))?.typeLabel || destinationTitle : '';
+  const nextAction = activity ? label('next_activity', 'Next activity') : proceed;
+  const nextTitle = next && [nextAction, activity, nextLabel, activity !== destinationTitle && destinationTitle].filter(Boolean).join(' · ');
+  const quizExit = leavingQuiz && /*#__PURE__*/React.createElement("span", {
+    "data-lesson-quiz-exit": "",
+    className: "min-w-0 text-xs leading-tight",
+    style: {
+      maxInlineSize: '14rem',
+      overflowWrap: 'anywhere'
+    }
+  }, returning ? /*#__PURE__*/React.createElement("bdi", {
+    style: {
+      display: '-webkit-box',
+      WebkitBoxOrient: 'vertical',
+      WebkitLineClamp: 2,
+      overflow: 'hidden'
+    }
+  }, goBack) : nextAction, !returning && activity && /*#__PURE__*/React.createElement("small", {
+    className: "truncate"
+  }, /*#__PURE__*/React.createElement("bdi", null, activity)));
   const lesson = guide ? label('lesson', 'Lesson') : label('resources', 'Resources');
   const practice = label('practice_goal', 'Practice a goal');
   const explore = label('explore', 'Explore resources');
@@ -7084,26 +7106,26 @@ function LessonNavigator({
     "aria-label": goBack,
     title: goBack,
     onClick: backAction
-  }, /*#__PURE__*/React.createElement(LessonNavIcon, {
+  }, quizExit || /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(LessonNavIcon, {
     name: "return"
   }), /*#__PURE__*/React.createElement("span", {
     className: "lesson-bar-label"
   }, goBack), /*#__PURE__*/React.createElement("span", {
     className: "lesson-bar-short"
-  }, label('return', 'Return'))) : next && /*#__PURE__*/React.createElement("button", {
+  }, label('return', 'Return')))) : next && /*#__PURE__*/React.createElement("button", {
     type: "button",
     className: "text-end",
     "data-lesson-continue": route.review ? 'review' : '',
     onClick: () => travel(next, 'step'),
     "aria-label": nextTitle,
     title: nextTitle
-  }, /*#__PURE__*/React.createElement("span", {
+  }, quizExit || /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("span", {
     className: "lesson-bar-label"
   }, proceed), /*#__PURE__*/React.createElement("span", {
     className: "lesson-bar-short"
   }, route.review ? label('review_short', 'Review') : next === guide && !route.nextRevisit ? text('common.back', 'Back') : label('continue', 'Continue')), /*#__PURE__*/React.createElement(LessonNavIcon, {
     name: "next"
-  })), /*#__PURE__*/React.createElement("button", {
+  }))), /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-resource-nav-hide": "",
     onClick: hide,
@@ -7155,7 +7177,7 @@ function LessonNavigator({
     type: "button",
     "data-lesson-next": "",
     onClick: () => travel(next, 'step')
-  }, /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("strong", null, proceed), nextLabel && /*#__PURE__*/React.createElement("small", null, nextLabel), /*#__PURE__*/React.createElement("bdi", null, title(next))), /*#__PURE__*/React.createElement(LessonNavIcon, {
+  }, /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("strong", null, nextAction), nextLabel && /*#__PURE__*/React.createElement("small", null, nextLabel), /*#__PURE__*/React.createElement("bdi", null, destinationTitle)), /*#__PURE__*/React.createElement(LessonNavIcon, {
     name: "next"
   })), goals.length > 0 && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("button", {
     type: "button",

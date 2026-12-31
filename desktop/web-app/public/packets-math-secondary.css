@@ -386,11 +386,11 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:where(:not([data-theme="light"]):not([data-reading-theme="light"])) .ms-board-panel {
+  :root:where(:not([data-udl-warm="1"]):not([data-udl-hc="1"]):not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="contrast"]):not([data-reading-theme="light"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"])) .ms-board-panel {
     background: var(--surface, #161b26);
     color: var(--ink, #eef2ff);
   }
-  :root:where(:not([data-theme="light"]):not([data-reading-theme="light"])) .ms-board-visual {
+  :root:where(:not([data-udl-warm="1"]):not([data-udl-hc="1"]):not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="contrast"]):not([data-reading-theme="light"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"])) .ms-board-visual {
     background: #ffffff;
     color: #0f172a;
   }
@@ -466,4 +466,21 @@ html[data-reading-theme="dark"] .ms-board-visual {
   .ms-board-keys {
     display: none !important;
   }
+}
+
+/* Reading Comfort Warm Paper & High Contrast parity */
+:root[data-udl-warm="1"] .ms-unit-card,
+:root[data-udl-warm="1"] .ms-preview-box {
+  background: #fbf6ea;
+  color: #231a0f;
+  border-color: #c8b698;
+}
+:root[data-udl-hc="1"] .ms-unit-card,
+:root[data-udl-hc="1"] .ms-preview-box,
+:root[data-udl-hc="1"] .ms-unit-badge,
+:root[data-udl-hc="1"] .ms-tab,
+:root[data-udl-hc="1"] .ms-zone-btn {
+  background: #000000;
+  color: #ffffff;
+  border: 2px solid #ffff00;
 }

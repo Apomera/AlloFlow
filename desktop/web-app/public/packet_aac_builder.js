@@ -401,6 +401,246 @@
         },
       ],
     },
+    {
+      id: 'bilingual_core_en_fr',
+      name: 'Bilingual Core (EN / FR)',
+      audience: 'Bilingual Home-School Carryover',
+      gridLayout: '4x4',
+      summary: 'Parallel English and French core tabs with identical motor-plan positions and French family directions.',
+      title: 'Bilingual Core Board (EN / FR)',
+      lang: 'en',
+      defaultHomeLanguages: ['fr'],
+      suggestedGlossary: {
+        More: { es: 'M\u00e1s', ar: '\u0627\u0644\u0645\u0632\u064a\u062f', fr: 'Plus' },
+        Help: { es: 'Ayuda', ar: '\u0645\u0633\u0627\u0639\u062f\u0629', fr: 'Aide' },
+        Stop: { es: 'Para', ar: '\u062a\u0648\u0642\u0641', fr: 'Arr\u00eater' },
+        Want: { es: 'Quiero', ar: '\u0623\u0631\u064a\u062f', fr: 'Veux' },
+        Please: { es: 'Por favor', ar: '\u0645\u0646 \u0641\u0636\u0644\u0643', fr: "S'il te pla\u00eet" },
+        Finished: { es: 'Termin\u00e9', ar: '\u0627\u0646\u062a\u0647\u064a\u062a', fr: 'Fini' },
+      },
+      folders: [
+        {
+          id: 'core_en',
+          name: 'English Core',
+          kind: 'core',
+          lang: 'en',
+          tiles: [
+            { id: 'bf_e1', label: 'I', speak: 'I', category: 'pronoun', symbol: '\uD83D\uDC64', lang: 'en' },
+            { id: 'bf_e2', label: 'want', speak: 'want', category: 'verb', symbol: '\uD83E\uDEF4', lang: 'en' },
+            { id: 'bf_e3', label: 'more', speak: 'more', category: 'descriptor', symbol: '\u2795', lang: 'en' },
+            { id: 'bf_e4', label: 'help', speak: 'help', category: 'verb', symbol: '\uD83E\uDD1D', lang: 'en' },
+            { id: 'bf_e5', label: 'go', speak: 'go', category: 'verb', symbol: '\u27A1\uFE0F', lang: 'en' },
+            { id: 'bf_e6', label: 'stop', speak: 'stop', category: 'verb', symbol: '\uD83D\uDED1', lang: 'en' },
+            { id: 'bf_e7', label: 'eat', speak: 'eat', category: 'verb', symbol: '\uD83C\uDF4E', lang: 'en' },
+            { id: 'bf_e8', label: 'drink', speak: 'drink', category: 'verb', symbol: '\uD83E\uDD64', lang: 'en' },
+            { id: 'bf_e9', label: 'bathroom', speak: 'bathroom', category: 'noun', symbol: '\uD83D\uDEBB', lang: 'en' },
+            { id: 'bf_e10', label: 'break', speak: 'break', category: 'noun', symbol: '\u23F8\uFE0F', lang: 'en' },
+            { id: 'bf_e11', label: 'yes', speak: 'yes', category: 'social', symbol: '\uD83D\uDC4D', lang: 'en' },
+            { id: 'bf_e12', label: 'please', speak: 'please', category: 'social', symbol: '\uD83D\uDE4F', lang: 'en' },
+          ],
+        },
+        {
+          id: 'core_fr',
+          name: 'Fran\u00e7ais Core',
+          kind: 'core',
+          lang: 'fr',
+          tiles: [
+            { id: 'bf1', label: 'je', speak: 'je', category: 'pronoun', symbol: '\uD83D\uDC64', lang: 'fr' },
+            { id: 'bf2', label: 'veux', speak: 'veux', category: 'verb', symbol: '\uD83E\uDEF4', lang: 'fr' },
+            { id: 'bf3', label: 'plus', speak: 'plus', category: 'descriptor', symbol: '\u2795', lang: 'fr' },
+            { id: 'bf4', label: 'aide', speak: 'aide', category: 'verb', symbol: '\uD83E\uDD1D', lang: 'fr' },
+            { id: 'bf5', label: 'aller', speak: 'aller', category: 'verb', symbol: '\u27A1\uFE0F', lang: 'fr' },
+            { id: 'bf6', label: 'arr\u00eater', speak: 'arr\u00eater', category: 'verb', symbol: '\uD83D\uDED1', lang: 'fr' },
+            { id: 'bf7', label: 'manger', speak: 'manger', category: 'verb', symbol: '\uD83C\uDF4E', lang: 'fr' },
+            { id: 'bf8', label: 'boire', speak: 'boire', category: 'verb', symbol: '\uD83E\uDD64', lang: 'fr' },
+            { id: 'bf9', label: 'toilettes', speak: 'toilettes', category: 'noun', symbol: '\uD83D\uDEBB', lang: 'fr' },
+            { id: 'bf10', label: 'pause', speak: 'pause', category: 'noun', symbol: '\u23F8\uFE0F', lang: 'fr' },
+            { id: 'bf11', label: 'oui', speak: 'oui', category: 'social', symbol: '\uD83D\uDC4D', lang: 'fr' },
+            { id: 'bf12', label: "s'il te pla\u00eet", speak: "s'il te pla\u00eet", category: 'social', symbol: '\uD83D\uDE4F', lang: 'fr' },
+          ],
+        },
+      ],
+    },
+    {
+      id: 'bilingual_core_en_pt',
+      name: 'Bilingual Core (EN / PT)',
+      audience: 'Bilingual Home-School Carryover',
+      gridLayout: '4x4',
+      summary: 'Parallel English and Portuguese core tabs with identical motor-plan positions and Portuguese family directions.',
+      title: 'Bilingual Core Board (EN / PT)',
+      lang: 'en',
+      defaultHomeLanguages: ['pt'],
+      suggestedGlossary: {
+        More: { es: 'M\u00e1s', ar: '\u0627\u0644\u0645\u0632\u064a\u062f', pt: 'Mais' },
+        Help: { es: 'Ayuda', ar: '\u0645\u0633\u0627\u0639\u062f\u0629', pt: 'Ajuda' },
+        Stop: { es: 'Para', ar: '\u062a\u0648\u0642\u0641', pt: 'Parar' },
+        Want: { es: 'Quiero', ar: '\u0623\u0631\u064a\u062f', pt: 'Quero' },
+        Please: { es: 'Por favor', ar: '\u0645\u0646 \u0641\u0636\u0644\u0643', pt: 'Por favor' },
+        Finished: { es: 'Termin\u00e9', ar: '\u0627\u0646\u062a\u0647\u064a\u062a', pt: 'Terminei' },
+      },
+      folders: [
+        {
+          id: 'core_en',
+          name: 'English Core',
+          kind: 'core',
+          lang: 'en',
+          tiles: [
+            { id: 'bp_e1', label: 'I', speak: 'I', category: 'pronoun', symbol: '\uD83D\uDC64', lang: 'en' },
+            { id: 'bp_e2', label: 'want', speak: 'want', category: 'verb', symbol: '\uD83E\uDEF4', lang: 'en' },
+            { id: 'bp_e3', label: 'more', speak: 'more', category: 'descriptor', symbol: '\u2795', lang: 'en' },
+            { id: 'bp_e4', label: 'help', speak: 'help', category: 'verb', symbol: '\uD83E\uDD1D', lang: 'en' },
+            { id: 'bp_e5', label: 'go', speak: 'go', category: 'verb', symbol: '\u27A1\uFE0F', lang: 'en' },
+            { id: 'bp_e6', label: 'stop', speak: 'stop', category: 'verb', symbol: '\uD83D\uDED1', lang: 'en' },
+            { id: 'bp_e7', label: 'eat', speak: 'eat', category: 'verb', symbol: '\uD83C\uDF4E', lang: 'en' },
+            { id: 'bp_e8', label: 'drink', speak: 'drink', category: 'verb', symbol: '\uD83E\uDD64', lang: 'en' },
+            { id: 'bp_e9', label: 'bathroom', speak: 'bathroom', category: 'noun', symbol: '\uD83D\uDEBB', lang: 'en' },
+            { id: 'bp_e10', label: 'break', speak: 'break', category: 'noun', symbol: '\u23F8\uFE0F', lang: 'en' },
+            { id: 'bp_e11', label: 'yes', speak: 'yes', category: 'social', symbol: '\uD83D\uDC4D', lang: 'en' },
+            { id: 'bp_e12', label: 'please', speak: 'please', category: 'social', symbol: '\uD83D\uDE4F', lang: 'en' },
+          ],
+        },
+        {
+          id: 'core_pt',
+          name: 'Portugu\u00eas Core',
+          kind: 'core',
+          lang: 'pt',
+          tiles: [
+            { id: 'bp1', label: 'eu', speak: 'eu', category: 'pronoun', symbol: '\uD83D\uDC64', lang: 'pt' },
+            { id: 'bp2', label: 'quero', speak: 'quero', category: 'verb', symbol: '\uD83E\uDEF4', lang: 'pt' },
+            { id: 'bp3', label: 'mais', speak: 'mais', category: 'descriptor', symbol: '\u2795', lang: 'pt' },
+            { id: 'bp4', label: 'ajuda', speak: 'ajuda', category: 'verb', symbol: '\uD83E\uDD1D', lang: 'pt' },
+            { id: 'bp5', label: 'ir', speak: 'ir', category: 'verb', symbol: '\u27A1\uFE0F', lang: 'pt' },
+            { id: 'bp6', label: 'parar', speak: 'parar', category: 'verb', symbol: '\uD83D\uDED1', lang: 'pt' },
+            { id: 'bp7', label: 'comer', speak: 'comer', category: 'verb', symbol: '\uD83C\uDF4E', lang: 'pt' },
+            { id: 'bp8', label: 'beber', speak: 'beber', category: 'verb', symbol: '\uD83E\uDD64', lang: 'pt' },
+            { id: 'bp9', label: 'banheiro', speak: 'banheiro', category: 'noun', symbol: '\uD83D\uDEBB', lang: 'pt' },
+            { id: 'bp10', label: 'pausa', speak: 'pausa', category: 'noun', symbol: '\u23F8\uFE0F', lang: 'pt' },
+            { id: 'bp11', label: 'sim', speak: 'sim', category: 'social', symbol: '\uD83D\uDC4D', lang: 'pt' },
+            { id: 'bp12', label: 'por favor', speak: 'por favor', category: 'social', symbol: '\uD83D\uDE4F', lang: 'pt' },
+          ],
+        },
+      ],
+    },
+    {
+      id: 'bilingual_core_en_ar',
+      name: 'Bilingual Core (EN / AR \u00b7 RTL)',
+      audience: 'Bilingual Home-School Carryover',
+      gridLayout: '4x4',
+      summary: 'Parallel English and Arabic core tabs with identical motor-plan positions, RTL support, and Arabic family directions.',
+      title: 'Bilingual Core Board (EN / AR)',
+      lang: 'en',
+      defaultHomeLanguages: ['ar'],
+      suggestedGlossary: {
+        More: { es: 'M\u00e1s', ar: '\u0627\u0644\u0645\u0632\u064a\u062f' },
+        Help: { es: 'Ayuda', ar: '\u0645\u0633\u0627\u0639\u062f\u0629' },
+        Stop: { es: 'Para', ar: '\u062a\u0648\u0642\u0641' },
+        Want: { es: 'Quiero', ar: '\u0623\u0631\u064a\u062f' },
+        Please: { es: 'Por favor', ar: '\u0645\u0646 \u0641\u0636\u0644\u0643' },
+        Finished: { es: 'Termin\u00e9', ar: '\u0627\u0646\u062a\u0647\u064a\u062a' },
+      },
+      folders: [
+        {
+          id: 'core_en',
+          name: 'English Core',
+          kind: 'core',
+          lang: 'en',
+          tiles: [
+            { id: 'ba_e1', label: 'I', speak: 'I', category: 'pronoun', symbol: '\uD83D\uDC64', lang: 'en' },
+            { id: 'ba_e2', label: 'want', speak: 'want', category: 'verb', symbol: '\uD83E\uDEF4', lang: 'en' },
+            { id: 'ba_e3', label: 'more', speak: 'more', category: 'descriptor', symbol: '\u2795', lang: 'en' },
+            { id: 'ba_e4', label: 'help', speak: 'help', category: 'verb', symbol: '\uD83E\uDD1D', lang: 'en' },
+            { id: 'ba_e5', label: 'go', speak: 'go', category: 'verb', symbol: '\u27A1\uFE0F', lang: 'en' },
+            { id: 'ba_e6', label: 'stop', speak: 'stop', category: 'verb', symbol: '\uD83D\uDED1', lang: 'en' },
+            { id: 'ba_e7', label: 'eat', speak: 'eat', category: 'verb', symbol: '\uD83C\uDF4E', lang: 'en' },
+            { id: 'ba_e8', label: 'drink', speak: 'drink', category: 'verb', symbol: '\uD83E\uDD64', lang: 'en' },
+            { id: 'ba_e9', label: 'bathroom', speak: 'bathroom', category: 'noun', symbol: '\uD83D\uDEBB', lang: 'en' },
+            { id: 'ba_e10', label: 'break', speak: 'break', category: 'noun', symbol: '\u23F8\uFE0F', lang: 'en' },
+            { id: 'ba_e11', label: 'yes', speak: 'yes', category: 'social', symbol: '\uD83D\uDC4D', lang: 'en' },
+            { id: 'ba_e12', label: 'please', speak: 'please', category: 'social', symbol: '\uD83D\uDE4F', lang: 'en' },
+          ],
+        },
+        {
+          id: 'core_ar',
+          name: '\u0627\u0644\u0639\u0631\u0628\u064a\u0629 \u0627\u0644\u0623\u0633\u0627\u0633\u064a\u0629',
+          kind: 'core',
+          lang: 'ar',
+          tiles: [
+            { id: 'ba1', label: '\u0623\u0646\u0627', speak: '\u0623\u0646\u0627', category: 'pronoun', symbol: '\uD83D\uDC64', lang: 'ar' },
+            { id: 'ba2', label: '\u0623\u0631\u064a\u062f', speak: '\u0623\u0631\u064a\u062f', category: 'verb', symbol: '\uD83E\uDEF4', lang: 'ar' },
+            { id: 'ba3', label: '\u0627\u0644\u0645\u0632\u064a\u062f', speak: '\u0627\u0644\u0645\u0632\u064a\u062f', category: 'descriptor', symbol: '\u2795', lang: 'ar' },
+            { id: 'ba4', label: '\u0645\u0633\u0627\u0639\u062f\u0629', speak: '\u0645\u0633\u0627\u0639\u062f\u0629', category: 'verb', symbol: '\uD83E\uDD1D', lang: 'ar' },
+            { id: 'ba5', label: '\u0627\u0630\u0647\u0628', speak: '\u0627\u0630\u0647\u0628', category: 'verb', symbol: '\u27A1\uFE0F', lang: 'ar' },
+            { id: 'ba6', label: '\u062a\u0648\u0642\u0641', speak: '\u062a\u0648\u0642\u0641', category: 'verb', symbol: '\uD83D\uDED1', lang: 'ar' },
+            { id: 'ba7', label: '\u0623\u0643\u0644', speak: '\u0623\u0643\u0644', category: 'verb', symbol: '\uD83C\uDF4E', lang: 'ar' },
+            { id: 'ba8', label: '\u0634\u0631\u0628', speak: '\u0634\u0631\u0628', category: 'verb', symbol: '\uD83E\uDD64', lang: 'ar' },
+            { id: 'ba9', label: '\u062d\u0645\u0627\u0645', speak: '\u062d\u0645\u0627\u0645', category: 'noun', symbol: '\uD83D\uDEBB', lang: 'ar' },
+            { id: 'ba10', label: '\u0627\u0633\u062a\u0631\u0627\u062d\u0629', speak: '\u0627\u0633\u062a\u0631\u0627\u062d\u0629', category: 'noun', symbol: '\u23F8\uFE0F', lang: 'ar' },
+            { id: 'ba11', label: '\u0646\u0639\u0645', speak: '\u0646\u0639\u0645', category: 'social', symbol: '\uD83D\uDC4D', lang: 'ar' },
+            { id: 'ba12', label: '\u0645\u0646 \u0641\u0636\u0644\u0643', speak: '\u0645\u0646 \u0641\u0636\u0644\u0643', category: 'social', symbol: '\uD83D\uDE4F', lang: 'ar' },
+          ],
+        },
+      ],
+    },
+    {
+      id: 'bilingual_core_en_so',
+      name: 'Bilingual Core (EN / SO)',
+      audience: 'Bilingual Home-School Carryover',
+      gridLayout: '4x4',
+      summary: 'Parallel English and Somali core tabs with identical motor-plan positions and Somali family directions.',
+      title: 'Bilingual Core Board (EN / SO)',
+      lang: 'en',
+      defaultHomeLanguages: ['so'],
+      suggestedGlossary: {
+        More: { es: 'M\u00e1s', ar: '\u0627\u0644\u0645\u0632\u064a\u062f', so: 'Wax badan' },
+        Help: { es: 'Ayuda', ar: '\u0645\u0633\u0627\u0639\u062f\u0629', so: 'Caawimaad' },
+        Stop: { es: 'Para', ar: '\u062a\u0648\u0642\u0641', so: 'Jooji' },
+        Want: { es: 'Quiero', ar: '\u0623\u0631\u064a\u062f', so: 'Waxaan rabaa' },
+        Please: { es: 'Por favor', ar: '\u0645\u0646 \u0641\u0636\u0644\u0643', so: 'Fadlan' },
+        Finished: { es: 'Termin\u00e9', ar: '\u0627\u0646\u062a\u0647\u064a\u062a', so: 'Waa dhammaaday' },
+      },
+      folders: [
+        {
+          id: 'core_en',
+          name: 'English Core',
+          kind: 'core',
+          lang: 'en',
+          tiles: [
+            { id: 'bo_e1', label: 'I', speak: 'I', category: 'pronoun', symbol: '\uD83D\uDC64', lang: 'en' },
+            { id: 'bo_e2', label: 'want', speak: 'want', category: 'verb', symbol: '\uD83E\uDEF4', lang: 'en' },
+            { id: 'bo_e3', label: 'more', speak: 'more', category: 'descriptor', symbol: '\u2795', lang: 'en' },
+            { id: 'bo_e4', label: 'help', speak: 'help', category: 'verb', symbol: '\uD83E\uDD1D', lang: 'en' },
+            { id: 'bo_e5', label: 'go', speak: 'go', category: 'verb', symbol: '\u27A1\uFE0F', lang: 'en' },
+            { id: 'bo_e6', label: 'stop', speak: 'stop', category: 'verb', symbol: '\uD83D\uDED1', lang: 'en' },
+            { id: 'bo_e7', label: 'eat', speak: 'eat', category: 'verb', symbol: '\uD83C\uDF4E', lang: 'en' },
+            { id: 'bo_e8', label: 'drink', speak: 'drink', category: 'verb', symbol: '\uD83E\uDD64', lang: 'en' },
+            { id: 'bo_e9', label: 'bathroom', speak: 'bathroom', category: 'noun', symbol: '\uD83D\uDEBB', lang: 'en' },
+            { id: 'bo_e10', label: 'break', speak: 'break', category: 'noun', symbol: '\u23F8\uFE0F', lang: 'en' },
+            { id: 'bo_e11', label: 'yes', speak: 'yes', category: 'social', symbol: '\uD83D\uDC4D', lang: 'en' },
+            { id: 'bo_e12', label: 'please', speak: 'please', category: 'social', symbol: '\uD83D\uDE4F', lang: 'en' },
+          ],
+        },
+        {
+          id: 'core_so',
+          name: 'Soomaali Core',
+          kind: 'core',
+          lang: 'so',
+          tiles: [
+            { id: 'bo1', label: 'aniga', speak: 'aniga', category: 'pronoun', symbol: '\uD83D\uDC64', lang: 'so' },
+            { id: 'bo2', label: 'waxaan rabaa', speak: 'waxaan rabaa', category: 'verb', symbol: '\uD83E\uDEF4', lang: 'so' },
+            { id: 'bo3', label: 'wax badan', speak: 'wax badan', category: 'descriptor', symbol: '\u2795', lang: 'so' },
+            { id: 'bo4', label: 'caawimaad', speak: 'caawimaad', category: 'verb', symbol: '\uD83E\uDD1D', lang: 'so' },
+            { id: 'bo5', label: 'tag', speak: 'tag', category: 'verb', symbol: '\u27A1\uFE0F', lang: 'so' },
+            { id: 'bo6', label: 'jooji', speak: 'jooji', category: 'verb', symbol: '\uD83D\uDED1', lang: 'so' },
+            { id: 'bo7', label: 'cun', speak: 'cun', category: 'verb', symbol: '\uD83C\uDF4E', lang: 'so' },
+            { id: 'bo8', label: 'cab', speak: 'cab', category: 'verb', symbol: '\uD83E\uDD64', lang: 'so' },
+            { id: 'bo9', label: 'musqul', speak: 'musqul', category: 'noun', symbol: '\uD83D\uDEBB', lang: 'so' },
+            { id: 'bo10', label: 'nasasho', speak: 'nasasho', category: 'noun', symbol: '\u23F8\uFE0F', lang: 'so' },
+            { id: 'bo11', label: 'haa', speak: 'haa', category: 'social', symbol: '\uD83D\uDC4D', lang: 'so' },
+            { id: 'bo12', label: 'fadlan', speak: 'fadlan', category: 'social', symbol: '\uD83D\uDE4F', lang: 'so' },
+          ],
+        },
+      ],
+    },
   ];
 
   function cloneFolder(f, fi) {
@@ -2034,6 +2274,22 @@
     return /^[a-z][a-z'-]{0,30}$/.test(clean) ? clean : '';
   }
 
+  function normalizeAudioPhraseKey(raw, lang) {
+    var code = str(lang || 'en').trim().toLowerCase().split(/[-_]/)[0] || 'en';
+    var clean = str(raw).replace(/\s+/g, ' ').trim().toLowerCase();
+    return clean ? (code + '|' + clean) : '';
+  }
+
+  function studioClipIdForKey(phraseKey) {
+    var h = 2166136261;
+    var s = String(phraseKey || '');
+    for (var i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    return 'gem_' + h.toString(16);
+  }
+
   function hydrateTilesAudio(rawFolders, rawAudio, wordLookupMap, options) {
     var o = isObj(options) ? options : {};
     var boardLang = str(o.lang || 'en').trim().toLowerCase() || 'en';
@@ -2047,6 +2303,15 @@
         if (clean) audio[k] = clean;
       });
     }
+    var studioMap = Object.create(null);
+    var rawStudio = o.studioBank && isObj(o.studioBank.clips) ? o.studioBank.clips : (isObj(o.studioBank) ? o.studioBank : null);
+    if (rawStudio) {
+      Object.keys(rawStudio).forEach(function (k) {
+        if (k === '__proto__' || k === 'constructor' || k === 'prototype') return;
+        var clean = validateMediaDataUri(rawStudio[k], 'audio');
+        if (clean) studioMap[k] = clean;
+      });
+    }
     var lookup = Object.create(null);
     if (isObj(wordLookupMap)) {
       Object.keys(wordLookupMap).forEach(function (k) {
@@ -2057,22 +2322,42 @@
       });
     }
     var hydratedCount = 0;
+    var studioHydratedCount = 0;
     var englishTileCount = 0;
+    var totalTileCount = 0;
     var coveredCount = 0;
+    var coveredAllCount = 0;
     var missingWords = [];
     var missingSeen = Object.create(null);
     folders.forEach(function (f) {
       var fLang = str(f.lang || boardLang).trim().toLowerCase() || 'en';
       f.tiles.forEach(function (t) {
+        totalTileCount++;
         var tLang = str(t.lang || fLang).trim().toLowerCase() || 'en';
         var isEn = tLang === 'en' || tLang.indexOf('en-') === 0;
         var hasValid = !!(t.audioId && own(audio, t.audioId));
         if (isEn) englishTileCount++;
         if (hasValid && !overwrite) {
           if (isEn) coveredCount++;
+          coveredAllCount++;
+          return;
+        }
+        // 1. Prefer pre-recorded multilingual Vertex Gemini AAC studio clips (supports all 6 PPS languages & multi-word phrases)
+        var spPhraseKey = normalizeAudioPhraseKey(t.speak || t.label, tLang);
+        var lbPhraseKey = normalizeAudioPhraseKey(t.label, tLang);
+        var studioHit = (spPhraseKey && own(studioMap, spPhraseKey)) ? spPhraseKey : ((lbPhraseKey && own(studioMap, lbPhraseKey)) ? lbPhraseKey : '');
+        if (studioHit) {
+          var sClipId = studioClipIdForKey(studioHit);
+          audio[sClipId] = studioMap[studioHit];
+          t.audioId = sClipId;
+          hydratedCount++;
+          studioHydratedCount++;
+          if (isEn) coveredCount++;
+          coveredAllCount++;
           return;
         }
         if (!isEn) return;
+        // 2. Fallback to bundled single-word English Kokoro lookup for custom teacher-typed words
         var speakKey = normalizeAudioWordKey(t.speak || t.label);
         var labelKey = normalizeAudioWordKey(t.label);
         var matchKey = (speakKey && own(lookup, speakKey)) ? speakKey : ((labelKey && own(lookup, labelKey)) ? labelKey : '');
@@ -2082,6 +2367,7 @@
           t.audioId = clipId;
           hydratedCount++;
           coveredCount++;
+          coveredAllCount++;
         } else {
           var miss = str(t.speak || t.label).trim();
           var missLow = miss.toLowerCase();
@@ -2096,8 +2382,11 @@
       folders: folders,
       audio: audio,
       hydratedCount: hydratedCount,
+      studioHydratedCount: studioHydratedCount,
       englishTileCount: englishTileCount,
+      totalTileCount: totalTileCount,
       coveredCount: coveredCount,
+      coveredAllCount: coveredAllCount,
       missingWords: missingWords,
     };
   }
@@ -2480,6 +2769,7 @@
     starterById: starterById,
     normalizeFolders: normalizeFolders,
     normalizeAudioWordKey: normalizeAudioWordKey,
+    normalizeAudioPhraseKey: normalizeAudioPhraseKey,
     hydrateTilesAudio: hydrateTilesAudio,
     validateMediaDataUri: validateMediaDataUri,
     formatTilesText: formatTilesText,

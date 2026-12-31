@@ -4230,7 +4230,7 @@ Include 6-10 assessment scores using REAL subtest names from the assessment batt
                 setReportSections({});
                 setAccuracyResults([]);
                 setIsDemoLoaded(true);
-                if (addToast) addToast(rwFmt(__alloT('report_writer.toast_ai_demo_case_generated_fictional_data', 'AI demo case "{label}" generated — [FICTIONAL DATA, NOT A REAL STUDENT]'), { label: parsed.label || 'AI Demo Case' }), 'success');
+                if (addToast) addToast(rwFmt(__alloT('report_writer.toast_ai_demo_case_generated_fictional_data', 'AI demo case "{label}" generated — [FICTIONAL DATA, NOT A REAL STUDENT]'), { label: parsed.label || __alloT('report_writer.ai_demo_case', 'AI Demo Case') }), 'success');
             } catch (err) {
                 if (rwIsStopped(err) || !operationIsCurrent(operation)) return;
                 warnLog('AI demo generation error:', err);
@@ -6768,7 +6768,7 @@ Return ONLY valid JSON:
         const importJSONFile = (file) => {
             if (!file) return;
             if (typeof file.size === 'number' && file.size > RW_MAX_JSON_CHARS) {
-                if (addToast) addToast(rwFmt(__alloT('report_writer.toast_invalid_report_json', 'Invalid report JSON: {message}'), { message: 'Report JSON exceeds the 2 MB limit' }), 'error');
+                if (addToast) addToast(rwFmt(__alloT('report_writer.toast_invalid_report_json', 'Invalid report JSON: {message}'), { message: __alloT('report_writer.toast_json_size_limit', 'Report JSON exceeds the 2 MB limit') }), 'error');
                 return;
             }
             const handleText = (rawText) => {
@@ -6780,14 +6780,14 @@ Return ONLY valid JSON:
             };
             if (typeof file.text === 'function') {
                 file.text().then(handleText).catch(err => {
-                    if (addToast) addToast(rwFmt(__alloT('report_writer.toast_invalid_report_json', 'Invalid report JSON: {message}'), { message: err?.message || 'Could not read file' }), 'error');
+                    if (addToast) addToast(rwFmt(__alloT('report_writer.toast_invalid_report_json', 'Invalid report JSON: {message}'), { message: err?.message || __alloT('report_writer.toast_could_not_read_file', 'Could not read file') }), 'error');
                 });
                 return;
             }
             const reader = new FileReader();
             reader.onload = () => handleText(reader.result);
             reader.onerror = () => {
-                if (addToast) addToast(rwFmt(__alloT('report_writer.toast_invalid_report_json', 'Invalid report JSON: {message}'), { message: 'Could not read file' }), 'error');
+                if (addToast) addToast(rwFmt(__alloT('report_writer.toast_invalid_report_json', 'Invalid report JSON: {message}'), { message: __alloT('report_writer.toast_could_not_read_file', 'Could not read file') }), 'error');
             };
             reader.readAsText(file);
         };

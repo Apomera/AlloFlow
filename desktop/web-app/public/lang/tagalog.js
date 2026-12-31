@@ -7082,7 +7082,12 @@
     "mic_gate_cancel": "Mamaya na",
     "mic_gate_confirm": "I-on ang mikropono",
     "mic_gate_anyway": "I-on pa rin",
-    "mic_gate_left_off": "Nananatiling naka-off ang mikropono."
+    "mic_gate_left_off": "Nananatiling naka-off ang mikropono.",
+    "practice_files": "Mga mabilisang file para sa pagsasanay",
+    "practice_web_hint": "Kumonekta sa unang pagkakataon. I-save nang hiwalay ang launcher at ang iyong file ng pagsasanay para magamit nang offline.",
+    "practice_desktop_hint": "Kasama na sa device na ito ang mga tool sa pagsasanay. I-save ang file ng pagsasanay para magamit ito nang offline.",
+    "practice_open_saved": "Magbukas ng naka-save na file ng pagsasanay",
+    "practice_same_tab": "Buksan ang mga tool sa tab na ito"
   },
   "guided": {
     "indicator_title": "Guided mode",
@@ -15700,7 +15705,8 @@
     "study_sheet_fold_note": "Itiklop ang pahina palikod sa putol-putol na linya para itago ang mga kahulugan. Sabihin ang bawat kahulugan, saka tingnan kung tama.",
     "study_sheet_customize_label": "I-customize ang gabay sa pag-aaral",
     "study_sheet_customize": "I-customize",
-    "study_sheet_options": "Ipakita sa gabay sa pag-aaral"
+    "study_sheet_options": "Ipakita sa gabay sa pag-aaral",
+    "sort_filter": "Ayusin at i-filter"
   },
   "text_tools": {
     "click_to_add": "I-click sa magdagdag sa glosaryo",
@@ -17750,7 +17756,16 @@
     "compare_more_options": "Higit pang opsyon",
     "side_by_side_languages": "Magkatabi ang {first} + {second}",
     "compact_audio_fast_tip": "Gusto mo ba ng mas mabilis na paghahanda sa Ingles nang hindi gumagamit ng cloud quota?",
-    "compact_audio_use_fast": "Gamitin ang Heart Fast (~2.3 MB)"
+    "compact_audio_use_fast": "Gamitin ang Heart Fast (~2.3 MB)",
+    "role_linked_original": "Nakakonekta ang naka-save na orihinal. Ihambing ito bago ibahagi.",
+    "role_source_unverified": "Hindi maberipika ang naka-save na pinagmulan. Suriin ito bago ibahagi.",
+    "role_source_ambiguous": "Higit sa isang pinagmulan ang tumutugma sa sangguniang ito. Suriin ang mga naka-save na babasahin bago ibahagi.",
+    "review_saved_readings": "Ihambing ang mga naka-save na babasahin",
+    "review_choose_reading": "Pumili ng naka-save na babasahin",
+    "review_selected_reading": "Napiling babasahin",
+    "review_source_help": "Buksan ang katugmang babasahin sa iyong aralin o idagdag ang orihinal na teksto. Pagkatapos ay suriin ang dalawang bersyon bago ibahagi.",
+    "student_source_missing": "Hindi nakuha ang orihinal.",
+    "offline_reading_downloaded": "Na-download ang offline na kopyang babasahin na HTML."
   },
   "quiz": {
     "live_student": {
@@ -18218,7 +18233,8 @@
       "saving": "Sine-save ang mga sagot mo…",
       "submission_failed": "Hindi pa naisusumite ang iyong pagsusulit dahil hindi ito na-save ng browser na ito. Panatilihing bukas ang pahinang ito, i-download ang iyong draft, o subukang magsumite muli kapag posible na ang pag-save sa device.",
       "unsaved": "Hindi naka-save sa device na ito ang pinakabago mong mga sagot.",
-      "use_saved": "Gamitin ang mga naka-save na sagot"
+      "use_saved": "Gamitin ang mga naka-save na sagot",
+      "label": "Draft ng pagsusulit"
     },
     "earlier_version_note": "Maaari mong i-download ang naka-save mong gawa mula sa naunang bersyon ng takdang-aralin na ito. Nagbago ang mga tanong, kaya hiwalay na itinago ang mga sagot na ito.",
     "earlier_work_note": "May naunang naka-save na gawa para sa hanay na ito ng mga tanong. Maaaring galing ito sa ibang takdang-aralin o sa naunang bersyon, kaya hindi ito idinagdag sa pagtatangkang ito.",
@@ -18398,7 +18414,8 @@
       "confidence_need_support": "Kailangan ko ng suporta",
       "confidence_unsure_now": "Hindi ako sigurado",
       "selected": "Napili",
-      "skipped": "Nilaktawan ang tugon"
+      "skipped": "Nilaktawan ang tugon",
+      "next_unanswered": "Susunod na hindi nasagutan"
     },
     "student_view_help": "Sagutin ang mga tanong sa ibaba. Maaari mong suriin ang mga sagot mo bago magpasa.",
     "student_view_title": "Ang pagtatasa mo",
@@ -19070,7 +19087,58 @@
     "download_my_portfolio": "I-download ang portfolio ko",
     "puzzle_loading": "Naglo-load ang hamon sa palaisipan. Awtomatiko itong bubukas.",
     "puzzle_load_failed": "Hindi ma-load ang hamon sa palaisipan. Suriin ang koneksiyon mo at subukang muli.",
-    "concept_quest_card_description": "Sagutin ang mga tanong sa pagtatasa upang manalo sa mga laban na salitan ang tira, galugarin ang mapa, at talunin ang huling kalaban."
+    "concept_quest_card_description": "Sagutin ang mga tanong sa pagtatasa upang manalo sa mga laban na salitan ang tira, galugarin ang mapa, at talunin ang huling kalaban.",
+    "teacher_actions": "I-present, i-play, i-edit at susi sa pagwawasto",
+    "change_review": {
+      "conflict": "Hindi magkatugma ang teksto ng sagot at ang naka-save na numero ng pagpipilian. Suriin ang susi sa pagwawasto para sa tanong na ito.",
+      "review_suggestion": "Suriin ang iminungkahing susi para sa Q{n}",
+      "check": "Suriin lang ang Q{n}",
+      "rewrite": "Isulat ulit ang Q{n} lang",
+      "correct": "Itama ang susi para sa Q{n}",
+      "compare": "Ihambing ang mga pagbabago",
+      "all": "Ayusin ang buong pagtataya",
+      "whole_warning": "Maaari nitong isulat ulit ang bawat tanong, pagpipilian ng sagot at paliwanag. Maaari mong ihambing ang iminungkahing pagtataya bago mag-save.",
+      "media": "Naka-embed na file",
+      "type": "Uri ng tanong",
+      "prompt": "Tanong",
+      "position": "Tamang numero ng pagpipilian",
+      "answers": "Mga tamang sagot",
+      "explanation": "Paliwanag",
+      "rationale": "Dahilan",
+      "feedback": "Feedback",
+      "option_feedback": "Feedback para sa bawat pagpipilian",
+      "previous_check": "Nakaraang pagsusuri ng katotohanan",
+      "verdict": "Katayuan ng beripikasyon",
+      "concept": "Konsepto",
+      "updated": "{name} (na-update)",
+      "question": "Tanong {n}",
+      "all_title": "Suriin ang buong pagtataya",
+      "item_title": "Suriin ang mga pagbabago sa tanong {n}",
+      "count": "{changed} tanong ang binago o idinagdag. Suriin ang bawat pagbabago bago mag-save.",
+      "limited": "Tanong {n} lang ang magbabago. Mananatiling ganoon ang lahat ng iba pang tanong.",
+      "verify_note": "Tiyaking tugma pa rin sa sagot ang paliwanag at feedback sa pagpipilian. Patakbuhin ulit ang pagsusuri ng katotohanan para maberipika ang bagong susi.",
+      "drafted": "Ibinigay ng nakaraang pagsusuri ang draft na paliwanag na ito. I-edit ito bago ibahagi sa mga mag-aaral.",
+      "reuse": "Gamitin ang nakaraang pagsusuri bilang draft",
+      "restore_note": "Gamitin ang orihinal na paliwanag",
+      "removal": "Nasuri ko na ang mga paliwanag o feedback na aalisin.",
+      "stale": "Nagbago ang tanong o pagtatayang ito habang sinusuri. Isara ang paghahambing na ito at magsimula ulit.",
+      "saving": "Sine-save…",
+      "save_all": "I-save ang lahat ng pagbabago",
+      "failed": "Hindi maberipika ang pagbabago. Napanatili ang iyong kasalukuyang gawa. Buksan ulit ang tanong para subukan muli.",
+      "invalid": "Bumagsak ang mga iminungkahing tanong sa mga pagsusuri ng susi ng sagot o format. Napanatili ang iyong pagtataya.",
+      "restored": "Naibalik ang orihinal.",
+      "unconfirmed": "Hindi pa kumpirmado ang pagbabago. Suriin ang kasalukuyang tanong bago subukan ulit.",
+      "saved_all": "Nailapat ang mga pagbabago sa pagtatayang ito.",
+      "saved": "Nailapat ang mga pagbabago sa tanong {n}.",
+      "undo_all": "I-undo ang lahat ng pagbabago",
+      "undo": "I-undo ang tanong {n}",
+      "incomplete": "Hindi kumpleto ang tugon o binago nito ang halo ng mga tanong. Napanatili ang iyong orihinal na pagtataya.",
+      "compare_checks": "Ihambing ang mga pagsusuri para sa Q{n}",
+      "earlier_check": "Gamitin ang naunang pagkakasulat",
+      "latest_check": "Gamitin ang pinakabagong pagkakasulat",
+      "check_diff": "Pagkakasulat ng pagsusuri ng katotohanan",
+      "note_only": "Suriin ang paliwanag bago ito ibahagi sa mga mag-aaral. Ang pag-save dito ay magpapanatili sa kasalukuyang sagot at sa pinakabagong pagsusuri."
+    }
   },
   "outline": {
     "title": "biswal Organizer",
@@ -19975,7 +20043,28 @@
     "adapt_only_original": "Sa orihinal lamang",
     "adapt_only_adapted": "Sa inangkop na bersyon lamang",
     "adapt_review_more": "at {count} pa",
-    "edit_original_note": "Mababago ang pinagmulang talata kapag inedit ang orihinal. Para gumawa ng hiwalay na kopya, piliin ang Tapos na at ayusin ang antas ng pagbabasa."
+    "edit_original_note": "Mababago ang pinagmulang talata kapag inedit ang orihinal. Para gumawa ng hiwalay na kopya, piliin ang Tapos na at ayusin ang antas ng pagbabasa.",
+    "fit_both": "Parehong tantya",
+    "fit_review": "Mga kahingian sa pagbabasa",
+    "fit_status_above": "Mas mataas sa target",
+    "fit_status_within": "Nasa loob ng target",
+    "fit_status_below": "Mas mababa sa target",
+    "fit_reference": "Saklaw ng target {range}",
+    "fit_details": "Mga average ng pangungusap at salita",
+    "fit_next": "Subukan ito",
+    "fit_split": "Huminto pagkatapos ng bawat ideya sa mahabang pangungusap. Hilingin sa mga mag-aaral na ulitin ito sa sariling salita bago magpatuloy.",
+    "fit_term": "Ipakilala ang “{term}” gamit ang isang halimbawa bago magbasa. Hilingin sa mga mag-aaral na hanapin ito sa konteksto.",
+    "fit_background": "Itanong kung ano na ang alam ng mga mag-aaral tungkol sa “{term}” bago sila magbasa.",
+    "fit_background_general": "Silipin ang pangunahing ideya at itanong kung aling mga salita ang nangangailangan ng paliwanag.",
+    "fit_connect": "Hilingin sa mga mag-aaral na ipaliwanag ang “{term}” sa sarili nilang mga salita.",
+    "fit_extend": "Itanong sa mga mag-aaral kung aling mga detalye ang sumusuporta sa pangunahing ideya at paano sila magkaugnay.",
+    "fit_contrast": "Magkaiba ang mga tantya.",
+    "fit_checked": "Detalyadong pagsusuri",
+    "fit_check_first": "Hilingin sa mga mag-aaral na ipahayag sa sariling salita ang isang maikling bahagi bago magpasya kung iaangkop ito.",
+    "fit_average_words": "Ang mga pangungusap ay may average na {value} salita. Sikaping gawing humigit-kumulang {max} o mas kaunti.",
+    "fit_average_syllables": "Ang mga salita ay may average na {value} pantig. Sikaping gawing humigit-kumulang {max} o mas kaunti.",
+    "brief_html_downloaded": "Na-download ang buod ng pagsusuri na HTML.",
+    "reading_copy_html_downloaded": "Na-download ang kopyang babasahin na HTML."
   },
   "udl_advice": {
     "title": "UDL estratehiya",
@@ -24756,7 +24845,8 @@
     "ppt_skipped": "{count} (mga) mapagkukunan ang walang format ng slide kaya hindi isinama sa presentasyon: {titles}. Gamitin ang pag-export sa HTML para sa mga ito.",
     "ppt_teacher_only_left_out": "Presentasyon ito para sa mag-aaral, kaya hindi isinama ang {count} (mga) mapagkukunan ng guro: {titles}. I-on ang Susi ng Guro para isama ang mga ito.",
     "qti_images_omitted": "{count} (mga) larawan ang hindi naisama sa pakete (tanging mga larawang naka-save sa loob ng pagsusulit ang maililipat), kaya lilitaw nang walang larawan ang mga tanong o pagpipiliang iyon.",
-    "qti_images_packaged": "{count} (mga) larawan ang nakapaloob sa QTI file na ito. Suriin ang mga ito pagkatapos i-import, dahil hindi nag-i-import ng mga larawan ng pagsusulit ang ilang LMS."
+    "qti_images_packaged": "{count} (mga) larawan ang nakapaloob sa QTI file na ito. Suriin ang mga ito pagkatapos i-import, dahil hindi nag-i-import ng mga larawan ng pagsusulit ang ilang LMS.",
+    "ims_key_strip_stopped": "Itinigil ang pag-export ng IMS: hindi matiyak na naalis ang mga susi sa sagot ng guro."
   },
   "output": {
     "this_activity": "aktibidad na ito",
@@ -25378,12 +25468,25 @@
       "desktop_title": "LAN sa Desktop, Lokal na preview at Server ng distrito",
       "desktop": "Sa Sentro ng Kontrol ng Desktop, piliin ang LAN para sa klase sa naaabot na lokal na network. Hindi garantiya ng access ang parehong pangalan ng Wi-Fi. Para lang sa pagsasanay nang mag-isa ang lokal na preview. Darating pa ang server ng distrito.",
       "offline_title": "Hindi kailangan ang live na koneksiyon",
-      "offline": "Para sa sariling pag-aaral, gamitin ang file ng aralin o mga ipi-print sa ibaba. Makakagawa ang mga mag-aaral sa sarili nilang bilis nang walang live na talaan o awtomatikong pagpasa ng gawain."
+      "offline": "Para sa sariling pag-aaral, gamitin ang file ng aralin o mga ipi-print sa ibaba. Makakagawa ang mga mag-aaral sa sarili nilang bilis nang walang live na talaan o awtomatikong pagpasa ng gawain.",
+      "canvas_help": "Gabay ng Google sa pagbabahagi sa Canvas",
+      "canvas_materials": "Mga pampublikong materyales lamang ng aralin ang gamitin dito. Huwag isama ang mga pangalan at talaan ng mga mag-aaral.",
+      "canvas_options": "Para sa gawain ng mga mag-aaral, piliin ang Mga Paketeng Walang Internet o ang Apps Script na Kahon ng Sulat o Portal ng Saklaw na pinamamahalaan ng distrito.",
+      "canvas_public": "Sinumang may pampublikong link sa maramihang-gumagamit na Canvas app na ito ay maaaring tumingin o magbago ng nakabahaging datos nito. Hindi pinamamahalaan ng iyong distrito ang database na ito ng Canvas."
     },
     "how_to_share_badge": "Paano mo gustong magbahagi?",
     "section_canvas_live": "Live sa loob ng Gemini Canvas",
     "section_school_server": "Server ng paaralan o lokal na network",
-    "other_ways_summary": "Iba pang paraan para magturo nang live o magbahagi"
+    "other_ways_summary": "Iba pang paraan para magturo nang live o magbahagi",
+    "switch_check_file": "Tiyaking na-download ang iyong file bago ka umalis. Kanselahin upang manatiling bukas ang kasalukuyan mong gawain.",
+    "switch_join": "Sumali sa bagong klase",
+    "switch_join_title": "Handa ka na bang sumali sa bagong klase?",
+    "switch_save_file": "I-save ang aking gawain",
+    "switch_save_message": "Papalitan ng pagsali sa bagong klase ang mga kagamitan at sagot sa tab na ito. Mananatili sa iyong device ang mga file na na-save mo na.",
+    "switch_save_title": "I-save muna ang iyong gawain bago lumipat ng klase?",
+    "switch_without_saving": "Sumali nang hindi nagse-save",
+    "timer_paused": "Naka-pause",
+    "timer_sync_failed": "Hindi na-sync ang orasan ng klase. Suriin ang iyong koneksyon, pagkatapos ay ihinto sandali at ituloy."
   },
   "student": {
     "save_banner_title": "I-save ang iyong pag-unlad",
@@ -29726,7 +29829,23 @@
       "your_cast_is_ready": "Handa na ang iyong mga tauhan."
     },
     "xp_boost_active": "{activeXpMultiplier}x XP boost",
-    "xp_to_go": "{remaining} XP pa ang kulang ({percent}%)"
+    "xp_to_go": "{remaining} XP pa ang kulang ({percent}%)",
+    "class_vote_ai_disabled_toast": "Mananatiling NAKA-ON ang Boto ng Klase habang naka-off ang AI ng Mag-aaral (i-on ang AI ng Mag-aaral sa mga setting ng sesyon para sa mga indibidwal na pakikipagsapalaran ng mag-aaral).",
+    "teacher_key_panel_aria": "Pribadong susi sa sagot ng guro at mga maling akala",
+    "filter_source_paragraphs_aria": "I-filter ang mga talata ng pinagmulang teksto",
+    "filter_source_placeholder": "Maghanap ng keyword o numero ng ¶...",
+    "clear_source_filter_aria": "I-clear ang filter ng talata ng pinagmulan",
+    "rationale_placeholder": "Opsyonal: Sa ¶__, ipinapaliwanag ng teksto na..., kaya iniiwasan ng piliing ito ang...",
+    "live_rationale_check_aria": "Live na pagsusuri ng pangangatwiran",
+    "live_draft_check_aria": "Live na pagsusuri ng borador",
+    "class_vote_ballot_aria": "Balota ng boto ng klase",
+    "send_idea_teacher_aria": "Ipadala ang nakasulat na ideya sa guro",
+    "write_idea_placeholder": "Isulat ang iyong ideya para sa susunod na hakbang...",
+    "write_idea_aria": "Isulat ang iyong ideya para sa susunod na hakbang",
+    "class_ideas_voting_aria": "Mga ideya ng klase at pagboto ayon sa ranggo",
+    "voting_method_aria": "Paraan ng pagboto",
+    "voting_timer_aria": "Timer ng pagboto",
+    "vote_timer_aria": "Timer ng boto"
   },
   "grades": {
     "k": "Kinder",
@@ -30410,7 +30529,8 @@
     "guided_resume_short": "Ipagpatuloy ang gabay",
     "guided_resume_step": "Hakbang {n}",
     "reading_tools_open": "Buksan ang Mga pantulong sa pagbasa",
-    "reading_tools_close": "Isara ang Mga pantulong sa pagbasa"
+    "reading_tools_close": "Isara ang Mga pantulong sa pagbasa",
+    "setup_wizard": "Setup wizard"
   },
   "about": {
     "title": "Tungkol sa AlloFlow",
@@ -35955,7 +36075,27 @@
     "book_expand": "Ipakita ang gawain",
     "book_delete": "Alisin sa lokal na talaan ng marka",
     "book_empty": "Wala pang na-save na marka. Markahan ang ilang isinumite at i-click ang \"💾 I-save lahat ng namarkahan\" o ang pindutang \"I-save sa talaan ng marka\" sa bawat hilera upang punan ang listahang ito.",
-    "rehearsal_material": "Mga panutong sasanayin"
+    "rehearsal_material": "Mga panutong sasanayin",
+    "ph_course": "hal., Matematika Baitang 4",
+    "ph_sender": "hal., G. Alvarez",
+    "ph_student_note": "hal., Nagbahagi si [Student] ng makabuluhang mga ideya sa aming talakayang magkapareha.",
+    "ph_family_action": "hal., Pakilagdaan at ibalik ang talaan ng pagbasa bago ang Biyernes, o ipaalam sa akin kung mas gusto ninyo ng tawag sa telepono.",
+    "ph_lesson_topic": "hal., Pagsasanay sa maraming-hakbang na fraction at panghuling pagsusuri",
+    "ph_video_title": "hal., Paano Kumikilos ang Siklo ng Tubig",
+    "ph_transcript": "I-paste dito ang mga pangungusap mula sa transcript upang bumuo ng mga tanong at susi sa sagot...",
+    "ph_concepts": "hal., Magkatumbas na fraction, gravity, mapanghikayat na ebidensya",
+    "ph_interests": "hal., Soccer, pagbe-bake, video games, pagtaas-baba ng tubig sa Casco Bay",
+    "ph_objective": "hal., Ipaliwanag ang sanhi at bunga gamit ang isang halimbawa",
+    "ph_criteria": "hal., Linaw ng tesis, ebidensya mula sa pangunahing sanggunian, kontra-argumento, mekaniks ng pagsulat",
+    "ph_writing_sample": "I-paste dito ang sulatin ng mag-aaral na walang pangalan upang gumawa ng Kalakasan, Dapat Paunlarin, at Kongkretong Susunod na Hakbang...",
+    "ph_standard": "hal., MS-PS1-4: Bumuo ng modelo na naghuhula at naglalarawan ng pagbabago sa galaw ng particle, temperatura, at estado ng purong sangkap...",
+    "ph_dok_topic": "hal., Mga pangunahing sanggunian sa Karapatang Sibil, linear slope, siklo ng tubig",
+    "ph_dok_excerpt": "Mag-paste ng maikling sipi o mahahalagang impormasyon mula sa klase bilang batayan ng mga tanong sa DOK 1–4...",
+    "ph_unit_topics": "hal., Mga Fraction, Mga Ecosystem, Rebolusyong Amerikano",
+    "ph_vocab_words": "hal., numerator, denominator, katumbas, batayan",
+    "ph_unit_title": "hal., Yunit 4 Magkatumbas na Fraction",
+    "ph_coach_topic": "hal., Magkatumbas na fraction, Harriet Tubman, pagrebisa ng mapanghikayat na sanaysay",
+    "ph_learner_seat": "hal., Upuan 14 o Mag-aaral A"
   },
   "report_writer": {
     "loading": "Loading Ulat Writer...",
@@ -36703,7 +36843,9 @@
     "aria_print_unreviewed_translated_draft": "I-print ang hindi pa nasusuring isinaling burador",
     "print_translated": "I-print",
     "aria_download_unreviewed_translated_html": "I-download ang hindi pa nasusuring isinaling HTML",
-    "download_html": "HTML"
+    "download_html": "HTML",
+    "toast_json_size_limit": "Lumampas ang JSON ng ulat sa limitasyong 2 MB",
+    "toast_could_not_read_file": "Hindi mabasa ang file"
   },
   "learning_hub": {
     "title": "Pag-aaral mga kasangkapan",
@@ -38176,7 +38318,7 @@
     "image_provider_aria": "Provider ng pagbuo ng larawan",
     "guided_card_canvas_title": "Gamitin ang AlloFlow sa loob ng Gemini Canvas",
     "guided_card_canvas_badge": "Walang setup",
-    "guided_card_canvas_body": "Ang pinakamadaling paraan para magka-AI: buksan ang AlloFlow sa loob ng Google Gemini. Libre gamit ang Google account, ginagamit ang pang-araw-araw na quota ng iyong Gemini plan (gumagana ang personal, Education, o bayad na mga plan). Walang i-i-install at walang key na pamamahalaan.",
+    "guided_card_canvas_body": "Mga pampublikong materyales ng aralin lamang ang gamitin. Huwag isama ang mga pangalan at talaan ng mag-aaral. Hindi kinukumpirma ng pag-sign in ng paaralan ang pahintulot ng distrito para sa nakabahaging imbakan ng Canvas o mga kahilingan sa AI.",
     "guided_card_canvas_req": "Binubuksan ang gemini.google.com sa bagong tab. Mga detalye ng plan sa google.com/gemini",
     "guided_back": "Bumalik",
     "guided_card_gemini_badge": "Inirerekomenda",
@@ -38202,7 +38344,7 @@
     "gemini_images_note": "Hindi kasama sa libreng antas ng Google API ang pagbuo ng larawan. Gumagana ang lahat ng text tool: mga aralin, tanong, pagsasalin, pag-aangkop ng antas, at mga glossary. Hindi gagana sa libreng key ang mga tool na GUMUGUHIT.",
     "guided_card_connect_body": "Gumagamit na ng LM Studio, Ollama, o LocalAI sa computer na ito? Ikonekta ito.",
     "guided_card_connect_title": "AI app na pinapatakbo ko na",
-    "guided_card_gemini_body": "Pinakamahusay na kalidad at bilis. Tumatakbo sa cloud ng Google gamit ang libreng key — gagabayan ka namin sa pagkuha nito sa loob ng humigit-kumulang 2 minuto.",
+    "guided_card_gemini_body": "Kumonekta gamit ang Gemini API key. Suriin ang hiwalay na mga tuntunin ng API at kung paano sine-save ng device na ito ang mga key bago maglagay. Huwag isama ang talaan ng mag-aaral sa mga prompt.",
     "guided_card_gemini_req": "Gumagana saanman · kailangan ng internet",
     "guided_card_gemini_title": "Google Gemini",
     "guided_card_private_badge": "Pinakapribado",
@@ -38293,7 +38435,7 @@
     "key_lock_wait": "Masyadong maraming maling pagsubok. Maghintay sandali bago subukan muli.",
     "key_terms_age": "May sariling mga tuntunin ang bawat tagapagbigay ng AI para sa mga menor de edad at kung paano nito pinangangasiwaan ang iyong ipinapadala. Suriin muna ang mga ito bago kumonekta. Hindi kailanman ginagamit ng AlloFlow ang key na ito sa mode ng mag-aaral, sa anumang device.",
     "key_terms_kicker": "Para sa mga guro lamang",
-    "key_terms_review": "Iniaatas ng mga tuntunin ng Gemini API ng Google na 18 taong gulang pataas ang mga gumagamit at nililimitahan ang paggamit sa mga app na malamang gamitin ng wala pang 18 taong gulang. Sa libreng tier, maaaring suriin ng mga kawani ng Google ang iyong ipinapadala, at maaaring gamitin ito ng Google upang pagbutihin ang mga produkto nito. Huwag maglagay ng pangalan ng mag-aaral at personal na detalye, o i-on ang pagsingil para sa key na ito: hindi ginagamit ng Google sa ganoong paraan ang mga prompt sa bayad na tier.",
+    "key_terms_review": "Iniaatas ng Google na 18 taong gulang pataas ang mga gumagamit ng API at nililimitahan ang paggamit sa mga app na malamang na ma-access ng mga wala pang 18 taong gulang.",
     "wolfram_unused_note": "Wala pang kasangkapang gumagamit nito. Sa device lang na ito ito nakatago; burahin ang laman ng kahon upang alisin ito.",
     "auto_vision_model": "Awtomatiko (itugma sa default / moondream para sa Ollama)",
     "student_blocked_body": "Nakapatay ang mga setting ng AI at API key para sa sesyong ito ng mag-aaral. Maaari mong ipagpatuloy ang paggamit ng lahat ng offline at inihanda ng gurong mga gawain sa pagkatuto.",
@@ -38319,7 +38461,10 @@
     "vision_model_aria": "Modelong AI para sa paningin",
     "vision_model_hint": "(pagsusuri ng larawan / OCR)",
     "vision_model_label": "Modelo ng Paningin",
-    "personal_key_notice": "Ang susing ito ay para lamang sa iyong pansariling gamit. Dapat gumamit ang mga mag-aaral ng AI sa pamamagitan ng Gemini ng inyong paaralan, na may pahintulot ng inyong distrito."
+    "personal_key_notice": "Ang susing ito ay para lamang sa iyong pansariling gamit. Dapat gumamit ang mga mag-aaral ng AI sa pamamagitan ng Gemini ng inyong paaralan, na may pahintulot ng inyong distrito.",
+    "key_terms_education": "Ang Google AI Studio ay karagdagang serbisyo sa labas ng kasunduan sa pagproseso ng datos (DPA) ng Google Workspace for Education. Gumagamit ang mga susi nito ng hiwalay na mga tuntunin ng Gemini Developer API. Sa libreng antas sa US, maaaring suriin ng mga tao ang mga tanong at sagot. Maaaring gamitin ito ng Google upang mapabuti ang mga modelo. Huwag kailanman magpadala ng impormasyong nagpapakilala sa mag-aaral, kahit nakabukas ang pagsingil.",
+    "key_terms_link": "Basahin ang mga tuntunin ng Gemini API ng Google",
+    "key_terms_unlocked": "Maaaring mag-save ang browser na ito ng susi nang walang pag-encrypt. Gumamit lamang ng aprubadong pribadong device at alisin ang iyong susi pagkatapos gamitin."
   },
   "diff_view": {
     "title": "pinagkunan PDF ↔ Remediated HTML · Diff",
@@ -40074,7 +40219,19 @@
     "voice_last_heard": "Ano ang narinig mo?",
     "voice_last_heard_hint": "Ulitin ang huling hindi pribadong binigkas na parirala na nakilala sa sesyong pang-boses na ito",
     "cancelled_short": "Stopped",
-    "preparing_tools": "Loading lesson generation tools..."
+    "preparing_tools": "Loading lesson generation tools...",
+    "cinematic_studio_title": "Estudyo ng Pelikula",
+    "submission_inbox_title": "Inbox ng mga ipinasa",
+    "reading_no_match": "Wala pa akong mahanap na matibay na tugma",
+    "reading_match": "Nakahanap ako ng magandang tugma",
+    "reading_index_loading": "Naglo-load pa ang index ng librarian. Subukan ulit ang paksang iyon maya-maya.",
+    "stem_named_unavailable": "Hindi makatalon nang direkta ang bersyong ito sa isang tool na may pangalan.",
+    "stem_name_prompt": "Banggitin ang pangalan ng tool at didiretso ako roon.",
+    "stem_catalog_unavailable": "Hindi magagamit ang katalogo ng tool, kaya tingnan na lang ang listahan.",
+    "word_sounds_goal_request": "Binubuksan ang Mga Tunog ng Salita kasama ang iyong mga layunin sa Ilarawan ang iyong mga layunin. Pindutin ang Magmungkahi ng aralin, pagkatapos ay suriin bago gamitin.",
+    "canvas_setup_request": "Binubuksan ang pag-set up ng AI. Ipinapaliwanag ng unang card ang paggamit ng AlloFlow sa loob ng Gemini Canvas nang walang setup.",
+    "block_suggestions_request": "Binubuksan ang Tagabuo ng Dokumento. Tingnan ang Mga mungkahi ng bloke sa naka-highlight na panel malapit sa itaas.",
+    "poll_review_before_broadcast": "Suriin muna ito bago i-broadcast. Wala pang naipapadala."
   },
   "palette": {
     "aria": "Paleta ng utos ng AlloFlow",
@@ -40138,7 +40295,7 @@
     "expand_progress": "Expand progress details",
     "minimize_progress": "Minimize progress to a compact tab",
     "progress_failed": "failed",
-    "progress_left": "left",
+    "progress_left": "natitira",
     "progress_paused": "Paused",
     "progress_ready": "ready",
     "row_failed": "failed",
@@ -41769,7 +41926,12 @@
       "left_out_add_teacher_copy": "Magdagdag ng kopya ng guro",
       "left_out_interactive": "(interaktibo: ini-export mula sa sarili nitong tool)",
       "left_out_details": "Mga detalye",
-      "left_out_dismiss": "Itago ang paalalang ito"
+      "left_out_dismiss": "Itago ang paalalang ito",
+      "preview_estimate": "Tantyang preview",
+      "preview_pages": "Mga pahina ng preview",
+      "print_page_hint": "Tantya lang ang mga pahina ng preview. Tingnan ang pinal na bilang ng pahina sa window ng pag-print.",
+      "review_resources": "Suriin ang mga mapagkukunan ({included} sa {total})",
+      "more_tabs": "Higit pang mga tab"
     },
     "2026_or_n_d": "2026 o w.p.",
     "audience_filter_label": "Filter ng madla ng preview",
@@ -43983,7 +44145,14 @@
     "offline_hint": "Pinapatay ng pag-edit ang pagbabahagi. Maaaring magtago ng draft ang device na ito. Suriin ang iyong gawa bago ibahagi.",
     "offline_withheld": "Hindi isinama ang sulating ito sa susunod mong pagsusumite at printout.",
     "offline_shared": "Isasama ang sulating ito. Pinananatili ng mga naunang kopya ang ibinahagi mo noon.",
-    "offline_app_goal": "Tapusin ang mga layunin sa laro at XP sa AlloFlow. Hindi mabibilang ang mga ito sa checklist na pampapel o offline na ito."
+    "offline_app_goal": "Tapusin ang mga layunin sa laro at XP sa AlloFlow. Hindi mabibilang ang mga ito sa checklist na pampapel o offline na ito.",
+    "audio_muted": "Naka-off ang tunog. I-on ang malakas na pagbasa sa AlloFlow upang makinig.",
+    "audio_unavailable": "Hindi magagamit ngayon ang malakas na pagbasa. Subukan muli o basahin ang teksto sa screen.",
+    "listen_to_task": "Pakinggan ang gawain",
+    "offline_html": "para sa paggamit nang walang internet (HTML)",
+    "open_picture": "Buksan ang larawan",
+    "save_checklist": "I-save ang talaan ng gagawin",
+    "short_goal": "Maikling layunin ng aralin"
   },
   "universal": {
     "report_language_note": "Ang mga ulat para sa guro, gaya ng pagsusuri ng pinagkunan, ay gumagamit ng wika ng app.",
@@ -50438,7 +50607,8 @@
     "role_teacher_lower": "mga guro",
     "section_all": "Lahat",
     "read_a_book": "Magbasa ng libro",
-    "explore_a_lab": "Tuklasin ang lab"
+    "explore_a_lab": "Tuklasin ang lab",
+    "ai_tools_unavailable": "Nakatago sa sesyong ito ang mga tool na nangangailangan ng AI."
   },
   "lesson_import": {
     "activities_description": "Nai-import ang mga slide at pinagmulang materyal, ngunit hindi ang mga pribadong botohan, word cloud, gawaing pagguhit, puna ng AI, at datos ng sagot. Gawin muli ang mga ito bilang mga aktibidad sa AlloFlow, saka ilunsad mula sa Live Dashboard habang nagtuturo.",
@@ -55589,7 +55759,28 @@
     "toast_word_added_to_board": "Naidagdag ang \"{label}\" sa pisara!",
     "toast_word_added_to_sequence": "Naidagdag ang \"{label}\" sa isang Pagkakasunod-sunod.",
     "unknown_error": "Hindi kilalang error",
-    "untitled": "Walang pamagat"
+    "untitled": "Walang pamagat",
+    "vs_open_aria": "Buksan ang Mga Biswal na Suporta at Pagsusuri ng Gawain",
+    "vs_exported_html_toast": "Na-export ang napi-print na HTML na walang script ({file})",
+    "vs_back_quick_boards_aria": "Bumalik sa Mga Mabilisang Board",
+    "vs_tools_group_aria": "Mga kasangkapan para sa biswal na suporta",
+    "vs_learner_code_aria": "Alyas na code ng mag-aaral",
+    "vs_language_aria": "Wika ng biswal na suporta",
+    "vs_first_panel_aria": "Label ng panel na 'Una' sa Una-Pagkatapos",
+    "vs_then_panel_aria": "Label ng panel na 'Pagkatapos' sa Una-Pagkatapos",
+    "vs_export_first_then_aria": "I-export ang napi-print na HTML ng Una-Pagkatapos",
+    "vs_schedule_title_aria": "Pamagat ng pang-araw-araw na biswal na iskedyul",
+    "vs_schedule_steps_aria": "Mga hakbang ng pang-araw-araw na biswal na iskedyul",
+    "vs_export_schedule_aria": "I-export ang napi-print na HTML ng Pang-araw-araw na Biswal na Iskedyul",
+    "vs_reinforcement_target_aria": "Target na gantimpala",
+    "vs_token_goal_aria": "Positibong layunin sa token",
+    "vs_token_slot_aria": "Biswal na puwang ng token {index} sa {total}",
+    "vs_export_token_aria": "I-export ang napi-print na HTML ng Token Economy",
+    "vs_ta_title_aria": "Pamagat ng rutinang pagsusuri ng gawain",
+    "vs_chaining_method_aria": "Paraan ng pagkakasunod-sunod (chaining)",
+    "vs_ta_steps_aria": "Mga hakbang sa pagsusuri ng gawain",
+    "vs_ta_step_prompt_aria": "Antas ng gabay para sa hakbang {step} pagsubok {trial}",
+    "vs_export_ta_aria": "I-export ang napi-print na HTML ng Task-Analysis Data Sheet"
   },
   "identifier_redaction": {
     "a11y_review_what_ai_receives": "Suriin kung ano ang natatanggap ng AI",
@@ -57713,7 +57904,8 @@
     "find_resource": "Maghanap ng sanggunian",
     "result_count": "Mga nahanap na sanggunian: {count}",
     "no_results": "Walang tumutugmang sanggunian",
-    "show_more": "Magpakita ng higit pa"
+    "show_more": "Magpakita ng higit pa",
+    "next_activity": "Susunod na gawain"
   },
   "resource_read_aloud": {
     "cancel": "Kanselahin ang pag-save",
@@ -58851,7 +59043,55 @@
     "packet_word_work": "Offline na pagsasanay sa salita",
     "packet_work_tip": "Pumili ng mga salita mula sa aralin, pagkatapos ay i-download ang pakete. Buksan ang mga naibalik na file at listahan ng mga code name sa Pagsamahin ang mga resulta. Mga kabuuan lamang ang babalik sa tab na ito kapag pinili mo.",
     "packet_prepare": "Maghanda ng pakete",
-    "packet_review": "Pagsamahin ang mga resulta"
+    "packet_review": "Pagsamahin ang mga resulta",
+    "guide_more_tasks": "Higit pang gawain sa pagtuturo",
+    "guide_hide_tasks": "Itago ang mga gawain sa pagtuturo",
+    "start_material_hint": "Mag-paste ng teksto, mag-upload ng file, o gumamit ng link o paksa.",
+    "start_tool_hint": "Subukan ang bokabularyo, pagsusulit, o matematika nang walang babasahin.",
+    "resume_lesson": "Ipagpatuloy ang aralin",
+    "example_kept_work": "Narito pa rin ang iyong gawa. Magsimula ng bagong aralin para subukan ang halimbawa.",
+    "replace_source_sample": "Palitan ang iyong teksto ng halimbawang babasahin na ito?",
+    "delivery_stale": "Nagbago ang aralin. Suriin ang listahan at pumili ulit ng mga mapagkukunan.",
+    "delivery_no_document": "Pumili ng kahit isang mapagkukunan na may markang Document Builder para makita ang preview ng dokumento.",
+    "delivery_unavailable": "Walang link ng mag-aaral para sa napiling ito. Pumili ng mga mapagkukunan na may markang Link ng Mag-aaral o gumamit ng preview ng dokumento.",
+    "delivery_limit": "Pumili ng mas kaunting mapagkukunan. Hanggang 25 lang ang puwedeng isama sa isang link ng mag-aaral, kabilang ang mga naka-link na babasahin at gawain.",
+    "delivery_cross_unit": "May naka-link na mapagkukunan na kabilang sa ibang yunit. Lumipat sa Lahat ng yunit para suriin ito, o alisin ang pagkapili sa gawaing nangangailangan nito.",
+    "delivery_count": "{selected} sa {total} ang napili",
+    "delivery_scope": "Nalalapat ang iyong mga napili sa mga preview ng dokumento at mga link ng mag-aaral. Pinapanatili ng ibang pagkilos ang sarili nilang mga setting.",
+    "delivery_select": "Pumili ng mga mapagkukunan",
+    "delivery_student_only": "Piliin ang mga mapagkukunan ng mag-aaral",
+    "reset": "I-reset",
+    "glossary_builtin_opt": "Built-in na Diksyunaryo (Offline)",
+    "done_customizing": "Tapos nang i-customize",
+    "more_settings": "Higit pang setting",
+    "writer_options": "Bokabularyo, mga tagubilin, pamantayan at antas ng pagbasa",
+    "separate_source_level": "Magtakda ng ibang baitang para lang sa babasahing ito",
+    "write_ai_target_grade_prefix": "Antas ng pagsulat:",
+    "open_source_editor": "Buksan ang buong editor",
+    "upload_formats": "Maghulog ng dokumento, slide deck, spreadsheet, larawan, audio o video file dito, o pumili ng file.",
+    "diff_pick_tool": "Pumili ng gawain sa Higit pang opsyon para magamit ang mga baitang na ito.",
+    "diff_targets": "Buuin ang bawat napiling gawain para sa {grades}.",
+    "saved_default_active": "Naka-save na default ng silid-aralan: {grade} · {lang}",
+    "defaults_saved": "Na-save ang {grade} · {lang} bilang default ng iyong Mapa ng Aralin.",
+    "save_my_default": "I-save ang {grade} · {lang} bilang default",
+    "blueprint_refine_summary": "Pinuhin gamit ang AlloBot",
+    "blueprint_refine_draft": "Draft",
+    "blueprint_add_more_label": "Magdagdag sa Blueprint na ito, o baguhin ito, gamit ang AlloBot. Pagkatapos ay piliin ulit ang Patakbuhin ang plano: mananatili ang mga natapos na mapagkukunan.",
+    "blueprint_refine_label": "Pinuhin ang Blueprint na ito gamit ang AlloBot (o buksan ang Chat para sa mga tanong at pagbabago sa setting):",
+    "blueprint_add_more_placeholder": "hal., \"magdagdag ng Timeline\", \"magdagdag ng pangalawang pagsusulit\", o \"palitan ang pagsusulit ng DBQ\"",
+    "blueprint_refine_placeholder": "hal., \"palitan ang pagsusulit ng DBQ\", \"magdagdag ng Timeline\", o \"mas magpokus sa pag-unawa sa binabasa\"",
+    "blueprint_refine_cta": "Pinuhin ang Blueprint",
+    "more_tool_options_aria": "I-customize ang mga opsyon para sa {tool}",
+    "delivery_attached": "Kasama rin sa link ng mag-aaral ang {titles}.",
+    "delivery_hint": "Pumili ng mga mapagkukunan at format",
+    "research_settings": "Mga Setting",
+    "plan_review_passage": "Suriin ang bagong babasahin bago buuin ang mga nakaplanong gawain.",
+    "use_one_tool": "Gumamit ng isang tool",
+    "add_material_cta": "Magdagdag ng materyal →",
+    "choose_tool_cta": "Pumili ng tool →",
+    "dbq_focus_placeholder": "hal., Mga Federalist laban sa mga Anti-Federalist",
+    "social_story_focus_placeholder": "hal., paghihintay ng turno, paghingi ng tulong",
+    "standards_placeholder": "hal., NGSS MS-LS1-6, CCSS.ELA-LITERACY.RI.5.2"
   },
   "submission_inbox": {
     "student_drawing": "Guhit ng mag-aaral",
@@ -60242,7 +60482,10 @@
       "transfer_failed": "Hindi natapos ang paglipat sa Tagasulat ng Ulat."
     },
     "print_packet_aria": "I-print ang pakete — ulat ng klinikal na obserbasyon",
-    "print_packet_title": "Gumagawa ng kumpletong black-and-white na PDF/print ng sesyon upang ma-paste sa isang klinikal na ulat."
+    "print_packet_title": "Gumagawa ng kumpletong black-and-white na PDF/print ng sesyon upang ma-paste sa isang klinikal na ulat.",
+    "incomplete_saved_toast": "Na-save ang hindi kumpletong tala ng pagtataya nang walang interpretasyon.",
+    "generate_all_outputs_aria": "Bumuo ng lahat ng limang panel ng resulta nang sabay-sabay",
+    "generate_all_outputs_title": "Patakbuhin nang sabay-sabay ang mga layunin sa IEP + mga akomodasyon + liham sa pamilya + pagpasa sa guro + plano sa pagsubaybay"
   },
   "device_storage": {
     "ui": {
@@ -61427,7 +61670,7 @@
       "selectable_standard_join_link": "Mapipiling karaniwang link sa pagsali",
       "selectable_student_join_link": "Mapipiling link sa pagsali ng mag-aaral",
       "session_active": "Aktibo ang sesyon",
-      "share_your_canvas_link_as_usual": "ibahagi ang iyong link sa Canvas gaya ng dati, at ibigay sa kanila ang code ng klase sa itaas upang makasali mula sa loob ng Canvas.",
+      "share_your_canvas_link_as_usual": "Para sa aprubadong demo, ibahagi ang link ng Canvas at code ng klase. Huwag isama ang impormasyon ng mag-aaral sa sesyon.",
       "show_the_standard_join_link_anyway": "Ipakita pa rin ang karaniwang link sa pagsali (para sa pag-aayos ng problema)",
       "student_link_ready": "Handa na ang link ng mag-aaral",
       "student_qr_join": "Pagsali gamit ang QR ng mag-aaral",
@@ -61724,7 +61967,8 @@
     "type_label": "Uri ng timeline",
     "urgent_short": "takda ≤14a",
     "vault_locked": "I-unlock muna ang vault ng Sensitibong Workspace bago magdagdag ng mga timeline.",
-    "vault_locked_banner": "Naka-lock ang Sensitibong Workspace. I-unlock ito bago magdagdag o mag-edit ng mga timeline."
+    "vault_locked_banner": "Naka-lock ang Sensitibong Workspace. I-unlock ito bago magdagdag o mag-edit ng mga timeline.",
+    "import_read_error": "Nabigo ang pag-import: error sa pagbasa"
   },
   "story_forge": {
     "ui": {
@@ -64748,5 +64992,23 @@
     "language_hint": "Itinatakda ang boses at direksyon ng pagbasa. Pinananatili ang iyong mga salita.",
     "stop_reading": "Itigil ang pagbabasa",
     "back_to_prompt": "Bumalik sa prompt"
+  },
+  "change_review": {
+    "passage": "Ihambing ang mga babasahin",
+    "updated_draft": "Nagbago ang iyong draft. Ihambing ang pinakabagong teksto sa iminungkahing babasahin.",
+    "keep": "Panatilihin ang orihinal",
+    "save": "I-save ang mga pagbabago",
+    "saved": "Na-save ang bagong babasahin.",
+    "restored": "Naibalik ang orihinal na babasahin.",
+    "undo": "I-undo ang pagpapalit",
+    "redo": "Gamitin ulit ang bagong babasahin",
+    "no_text": "Walang teksto",
+    "spacing": "Mga espasyo o pagputol ng linya lang ang nagbago.",
+    "no_changes": "Walang nagbago sa teksto.",
+    "show_full": "Ipakita ang buong teksto",
+    "show_edits": "Ipakita ang mga sipi",
+    "excerpts": "Pinaikli ang hindi nagbagong teksto",
+    "jump_before": "Tingnan ang orihinal na teksto",
+    "jump_after": "Tingnan ang iminungkahing teksto"
   }
 }

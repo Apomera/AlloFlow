@@ -67,7 +67,13 @@
         "url": "https://illustrativemathematics.org/k-5/",
         "use": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
       }
-    ]
+    ],
+    "workflowRevision": {
+      "coreResourceIds": [
+        "eq-directions",
+        "eq-visual-1"
+      ]
+    }
   },
   "sourceTopic": "Multiplication as Equal Groups and Arrays",
   "history": [
@@ -77,11 +83,17 @@
       "title": "Equal Groups Week",
       "timestamp": "2026-09-06T03:30:00.000Z",
       "data": {
-        "body": "**Due:** (your teacher will tell you)\n\nMultiplication is not a new kind of number. It is a faster way to count something you already know how to count.\n\n1. Read **What Times Really Means**.\n2. Learn the words in **Multiplication Words**, then win the **Matching** game and the **Memory** game.\n3. Study the **Three Ways to See It** chart.\n4. Sort the cards in **Equal Groups or Not?** — the tricky ones are on purpose.\n5. Work through **Group Problems**. Draw before you multiply.\n6. Take **Multiplication Check**.\n7. Lock it in with **Remember What Times Means**.\n8. Read **Multiplication Questions Kids Ask**.\n9. Finish with **Investigation: The Array Around You**.\n\nBring one photo or drawing of equal groups you found somewhere real. ✖️\n\nPicture panels: Equal groups have meaning; Arrays reveal structure; Use known facts; Check before multiplying. Each enclosed set or row is one group. Count actual objects, not their decorative parts. For this introductory model, use one group count times one common group size only when group sizes match. Unequal collections can still be totaled by addition, regrouping, or combining multiplication and addition. Captions provide mathematical notation; artwork contains no text.",
+        "body": "## Which plates match?\n\nI see four groups of three crackers. I can count 3, 6, 9, 12. The groups match, so 4 × 3 counts all twelve crackers.\n\n**Your turn**\n\nFind the groups with 2, 5 and 1 cracker in the other picture. How many crackers are there? Move them in your mind or draw two plates with equal shares.\n\n**Check your thinking**\n\nDid you keep the same total? Count each new plate. Do the numbers match? Show the new groups with a multiplication fact.\n\nYou can use paper or share your idea in your own way. You can stop here.\n\n## More practice\n\nCount how many groups there are and how many things belong to each group. Say what each number in a multiplication fact means.\n\n1. Read **What Times Really Means**.\n2. Explore **Multiplication Words**. For extra practice, try **Matching** or **Memory**. On paper, sketch or explain one term.\n3. Study the **Three Ways to See It** chart.\n4. Sort the cards in **Equal Groups or Not?**. Check every group before choosing.\n5. Work through **Group Problems**. Draw before you multiply.\n6. Take **Multiplication Check**.\n7. Use **Remember What Times Means** to explain a fact in your own words.\n8. Read **Multiplication Questions Kids Ask**.\n9. Finish with **Investigation: The Array Around You**.\n\nLook for equal groups in a picture, a room or a drawing you make. Show the number of groups, the size of each and the total.\n\nPicture panels: Equal groups have meaning; Arrays reveal structure; Use known facts; Check before multiplying. Each enclosed set or row is one group. Count actual objects, not their decorative parts. For this introductory model, use one group count times one common group size only when group sizes match. Unequal collections can still be totaled by addition, regrouping, or combining multiplication and addition. Captions provide mathematical notation; artwork contains no text.",
         "objectives": [
           {
+            "id": "eq-goal-show-learning",
+            "label": "I made two equal groups and checked the total",
+            "kind": "manual",
+            "resourceRef": "eq-visual-1"
+          },
+          {
             "id": "eq-goal-matching",
-            "label": "Win the Matching game",
+            "label": "Try every pair in Matching",
             "kind": "game",
             "gameType": "matching",
             "resourceRef": "eq-glossary"
@@ -94,14 +106,8 @@
             "resourceRef": "eq-glossary"
           },
           {
-            "id": "eq-goal-xp",
-            "label": "Earn 25 XP",
-            "kind": "xp",
-            "amount": 25
-          },
-          {
             "id": "eq-goal-found",
-            "label": "I found equal groups somewhere real and drew them",
+            "label": "I drew or described equal groups and named their total",
             "kind": "manual"
           }
         ],
@@ -144,7 +150,7 @@
           }
         ]
       },
-      "meta": "3rd Grade • 4 goals • find equal groups in the real world"
+      "meta": "3rd Grade • 4 goals • picture task and longer practice"
     },
     {
       "id": "eq-reading",
@@ -1053,101 +1059,167 @@
         "questions": [
           {
             "type": "mcq",
-            "question": "What does 5 x 3 mean?",
+            "question": "Five plates have three crackers each. Which words describe 5 × 3 in this story?",
             "options": [
               "Five groups of three",
-              "Five plus three",
-              "Three taken away from five",
-              "Five and three side by side"
+              "Five more than three",
+              "Five less than three",
+              "Five next to three"
             ],
             "correctAnswer": "Five groups of three",
             "conceptLabel": "reading the times sign",
-            "studyKey": "question-57ec73927c"
+            "studyKey": "question-57ec73927c",
+            "optionFeedback": [
+              "The five plates are the groups. Three tells how many crackers are on each plate.",
+              "Adding five and three counts each number once. Where are the crackers on all five plates?",
+              "Nothing was taken off a plate. What does the word “each” tell you?",
+              "Putting the digits beside each other makes a new number. Try drawing the plates."
+            ],
+            "transferPrompt": "Show 4 × 2 using nests and eggs or another example. Name what each number counts.",
+            "transferCriteria": [
+              "I showed four groups of the same size.",
+              "I explained what the 2 counts in each group."
+            ]
           },
           {
             "type": "mcq",
-            "question": "What has to be true before you can multiply to find a total?",
+            "question": "To use number of bags × items per bag for a total, what must match?",
             "options": [
-              "The numbers have to be small",
-              "The groups have to be equal",
-              "There have to be exactly two groups",
-              "The answer has to be even"
+              "The color of each bag",
+              "The number in each bag",
+              "The size of every item",
+              "The name on every bag"
             ],
-            "correctAnswer": "The groups have to be equal",
+            "correctAnswer": "The number in each bag",
             "conceptLabel": "the one rule",
-            "studyKey": "question-956246d6c1"
-          },
-          {
-            "type": "mcq",
-            "question": "In an array, what is a row?",
-            "options": [
-              "A line going up and down",
-              "The total number of objects",
-              "A line going across",
-              "The number left over"
+            "studyKey": "question-956246d6c1",
+            "optionFeedback": [
+              "Two bags can be red and still hold different amounts. What part of the multiplication fact must stay fixed?",
+              "One count per bag must work for every bag. Check inside before multiplying.",
+              "Three large buttons and three small buttons still give two groups of three. What matched?",
+              "The labels could be different. What do you need to count inside each bag?"
             ],
-            "correctAnswer": "A line going across",
-            "conceptLabel": "arrays",
-            "studyKey": "question-4da7c41f78"
+            "transferPrompt": "Two bags hold four counters each. A third holds five. How could you change one bag so the three counts match?",
+            "transferCriteria": [
+              "I checked the count in each bag.",
+              "I showed what to add or remove to make the counts equal."
+            ]
           },
           {
             "type": "mcq",
-            "question": "You know 6 x 7 = 42. What is 7 x 6?",
+            "question": "Look at an array on a page. Which part is a row?",
+            "options": [
+              "One line from top to bottom",
+              "All the objects on the page",
+              "One line from left to right",
+              "Only the objects at the corners"
+            ],
+            "correctAnswer": "One line from left to right",
+            "conceptLabel": "arrays",
+            "studyKey": "question-4da7c41f78",
+            "optionFeedback": [
+              "That describes a column. Which direction would you follow while reading one line of English?",
+              "The whole array contains rows. Look for a single line of objects.",
+              "A row runs across the page. The lines up and down are columns.",
+              "An object can be in the middle of a row. Which choice includes the whole line?"
+            ],
+            "transferPrompt": "Make three rows of two dots. Trace a row, then a column. How many dots did each trace pass?",
+            "transferCriteria": [
+              "I made three rows with two dots in each.",
+              "I traced and counted in both directions."
+            ]
+          },
+          {
+            "type": "mcq",
+            "question": "A tray has 6 rows of 7 cups, or 42 cups. After a turn it has 7 rows of 6. How many cups now?",
             "options": [
               "13",
               "36",
-              "You cannot tell without counting",
+              "49",
               "42"
             ],
             "correctAnswer": "42",
             "conceptLabel": "the free second fact",
-            "studyKey": "question-bf9ee543a6"
+            "studyKey": "question-bf9ee543a6",
+            "optionFeedback": [
+              "Thirteen adds the row count to the size of a row. Imagine turning the same tray.",
+              "Six groups of six give that total. Check how many rows you have after the turn.",
+              "Seven groups of seven would fill a square. How many cups are in each new row?",
+              "The turn trades rows for columns. No cups went onto or off the tray."
+            ],
+            "transferPrompt": "Show a 2 × 5 array and turn it to show 5 × 2. What changed and what stayed the same?",
+            "transferCriteria": [
+              "I showed how the rows and columns switched.",
+              "I explained why the total stayed the same."
+            ]
           },
           {
             "type": "mcq",
-            "question": "Three bags hold 3, 6 and 2 marbles. What should you do to find the total?",
+            "question": "Three bags hold 3, 6 and 2 marbles. Which plan counts the marbles as they are?",
             "options": [
-              "Add 3 + 6 + 2",
-              "Multiply 3 x 3",
-              "Multiply 3 x 6",
-              "Multiply 3 x 11"
+              "Add all three bag counts",
+              "Give each bag three marbles",
+              "Count six marbles per bag",
+              "Use the largest count twice"
             ],
-            "correctAnswer": "Add 3 + 6 + 2",
+            "correctAnswer": "Add all three bag counts",
             "conceptLabel": "the one rule",
-            "studyKey": "question-4d6f0d7ecd"
+            "studyKey": "question-4d6f0d7ecd",
+            "optionFeedback": [
+              "Each bag has a different count. Adding 3, 6 and 2 counts the eleven marbles once.",
+              "Only the first bag has three. Check whether making the other bags match would change the total.",
+              "Only one bag has six. How many would you add by counting the other two as six?",
+              "Six twice skips the actual numbers in two bags. Which plan uses every bag’s own count?"
+            ],
+            "transferPrompt": "Make three groups with different numbers of dots. Show a way to count every dot once.",
+            "transferCriteria": [
+              "I gave each group a different count.",
+              "I included each count in my total."
+            ]
           },
           {
             "type": "mcq",
-            "question": "Which is a good way to work out 9 x 4?",
+            "question": "Ten packs have four cards each. Which move gives the total for 9 × 4?",
             "options": [
-              "Find 10 x 4, then take just 1 away",
-              "Find 10 x 4, then take one group of 4 away",
-              "Add 9 + 4 and then double the answer",
-              "Find 5 x 4 and then double the answer"
+              "Take away one single card",
+              "Take away one whole pack",
+              "Take away four whole packs",
+              "Add one more full pack"
             ],
-            "correctAnswer": "Find 10 x 4, then take one group of 4 away",
+            "correctAnswer": "Take away one whole pack",
             "conceptLabel": "leaning on a known fact",
-            "studyKey": "question-875b194416"
+            "studyKey": "question-875b194416",
+            "optionFeedback": [
+              "A single card leaves a pack with three. How many cards should disappear when the number of packs drops by one?",
+              "Start with forty cards. Removing four cards together leaves nine packs of four, or thirty-six.",
+              "That would change ten packs to six. How many packs need to go to reach nine?",
+              "Adding moves you past ten. Compare nine packs with ten packs."
+            ],
+            "transferPrompt": "Use 10 × 3 to find 9 × 3. Show the group you removed.",
+            "transferCriteria": [
+              "I started with ten groups of three.",
+              "I removed one whole group and counted what was left."
+            ]
           },
           {
             "type": "shortAnswer",
-            "question": "Draw or describe an array for 4 x 5. Then say what fact you also know for free, and why.",
-            "expectedAnswer": "An array with 4 rows of 5, or 5 rows of 4, totalling 20. The free fact is 5 x 4 = 20, because turning the array on its side swaps the rows and columns without adding or removing anything, so the total has to stay the same.",
+            "question": "Draw or describe 4 × 5 as an array. What fact does a quarter turn show? Why?",
+            "expectedAnswer": "Four rows of five become five rows of four. Both arrangements contain 20 items because the turn moves them without changing the count.",
             "conceptLabel": "arrays"
           },
           {
             "type": "shortAnswer",
-            "question": "A friend says 6 x 3 means six and three. What would you tell them?",
-            "expectedAnswer": "It means six groups of three, not six and three. Six and three sounds like adding, which would give 9. Six groups of three gives 18, because there are six separate groups with three in each one.",
+            "question": "A friend adds 6 and 3 to show 6 × 3. Use groups to explain the difference.",
+            "expectedAnswer": "Six groups of three have 18 things. Adding six and three gives 9. Accept a picture or explanation that distinguishes the two operations.",
             "conceptLabel": "reading the times sign"
           }
         ],
         "reflections": [
           {
-            "text": "Which multiplication fact do you know best? Why do you think that one stuck?"
+            "text": "Which multiplication fact could help you work out a nearby fact?"
           },
           {
-            "text": "Where have you seen an array outside of maths?"
+            "text": "Where could you find rows and columns in a picture or a place you know?"
           }
         ]
       },

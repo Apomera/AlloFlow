@@ -1,0 +1,1135 @@
+{
+  "version": "1.0.0",
+  "title": "PAE ESOL Pronunciation Minimal Pairs, Sentence Builder & Workplace Grammar",
+  "minimalPairs": [
+    {
+      "id": "pair-01",
+      "contrast": "iː / ɪ (long ee vs short i)",
+      "wordA": "sheep",
+      "wordB": "ship",
+      "tip": "Smile wide and hold the vowel longer for sheep; relax your lips and keep ship short.",
+      "sentence": "We saw a white sheep in the Maine pasture.",
+      "earPrompt": "Listen closely. Which word do you hear?",
+      "earTarget": "A",
+      "audioText": "Sheep. Sheep. We saw a white sheep in the Maine pasture."
+    },
+    {
+      "id": "pair-02",
+      "contrast": "iː / ɪ (long ee vs short i)",
+      "wordA": "leave",
+      "wordB": "live",
+      "tip": "Stretch the vowel in leave with tense lips; relax and shorten the vowel for live.",
+      "sentence": "I live on Congress Street near the library.",
+      "earPrompt": "Listen closely. Which word do you hear?",
+      "earTarget": "B",
+      "audioText": "Live. Live. I live on Congress Street near the library."
+    },
+    {
+      "id": "pair-03",
+      "contrast": "v / b (top teeth on lip vs two lips)",
+      "wordA": "vest",
+      "wordB": "best",
+      "tip": "Rest your top teeth gently on your lower lip and buzz for vest; press both lips closed for best.",
+      "sentence": "Please wear your bright safety vest on the dock.",
+      "earPrompt": "Listen closely. Which word do you hear?",
+      "earTarget": "A",
+      "audioText": "Vest. Vest. Please wear your bright safety vest on the dock."
+    },
+    {
+      "id": "pair-04",
+      "contrast": "v / b (top teeth on lip vs two lips)",
+      "wordA": "vote",
+      "wordB": "boat",
+      "tip": "Let air vibrate between top teeth and lower lip for vote; pop both lips together for boat.",
+      "sentence": "The ferry boat leaves Portland harbor at eight.",
+      "earPrompt": "Listen closely. Which word do you hear?",
+      "earTarget": "B",
+      "audioText": "Boat. Boat. The ferry boat leaves Portland harbor at eight."
+    },
+    {
+      "id": "pair-05",
+      "contrast": "θ / t (tongue between teeth vs behind teeth)",
+      "wordA": "thank",
+      "wordB": "tank",
+      "tip": "Place your tongue tip lightly between your teeth and blow soft air for thank; tap behind teeth for tank.",
+      "sentence": "Thank you for helping me check my bus schedule.",
+      "earPrompt": "Listen closely. Which word do you hear?",
+      "earTarget": "A",
+      "audioText": "Thank. Thank. Thank you for helping me check my bus schedule."
+    },
+    {
+      "id": "pair-06",
+      "contrast": "ð / d (voiced th vs quick d tap)",
+      "wordA": "they",
+      "wordB": "day",
+      "tip": "Put your tongue lightly between your teeth with voice for they; tap the ridge behind your teeth for day.",
+      "sentence": "My morning English class meets every other day.",
+      "earPrompt": "Listen closely. Which word do you hear?",
+      "earTarget": "B",
+      "audioText": "Day. Day. My morning English class meets every other day."
+    },
+    {
+      "id": "pair-07",
+      "contrast": "l / r (tongue tip touches vs curls back)",
+      "wordA": "light",
+      "wordB": "right",
+      "tip": "Touch the tip of your tongue behind your top teeth for light; pull your tongue back without touching for right.",
+      "sentence": "Please press the call light if you need help.",
+      "earPrompt": "Listen closely. Which word do you hear?",
+      "earTarget": "A",
+      "audioText": "Light. Light. Please press the call light if you need help."
+    },
+    {
+      "id": "pair-08",
+      "contrast": "l / r (tongue tip touches vs curls back)",
+      "wordA": "glass",
+      "wordB": "grass",
+      "tip": "Keep the tongue tip touching the upper ridge for glass; round lips slightly and curl tongue back for grass.",
+      "sentence": "The maintenance crew mowed the front grass today.",
+      "earPrompt": "Listen closely. Which word do you hear?",
+      "earTarget": "B",
+      "audioText": "Grass. Grass. The maintenance crew mowed the front grass today."
+    },
+    {
+      "id": "pair-09",
+      "contrast": "p / b (strong puff of air vs voiced lips)",
+      "wordA": "pay",
+      "wordB": "bay",
+      "tip": "Release a clear puff of air with no throat vibration for pay; turn your voice on smoothly for bay.",
+      "sentence": "Check the net pay line at the bottom of your stub.",
+      "earPrompt": "Listen closely. Which word do you hear?",
+      "earTarget": "A",
+      "audioText": "Pay. Pay. Check the net pay line at the bottom of your stub."
+    },
+    {
+      "id": "pair-10",
+      "contrast": "p / b (strong puff of air vs voiced lips)",
+      "wordA": "pack",
+      "wordB": "back",
+      "tip": "Puff air out sharply for pack; keep your vocal cords humming right as your lips open for back.",
+      "sentence": "Bend your knees instead of your back when lifting.",
+      "earPrompt": "Listen closely. Which word do you hear?",
+      "earTarget": "B",
+      "audioText": "Back. Back. Bend your knees instead of your back when lifting."
+    },
+    {
+      "id": "pair-11",
+      "contrast": "f / p (steady lip-teeth air vs closed lip pop)",
+      "wordA": "fan",
+      "wordB": "pan",
+      "tip": "Blow continuous air past your top teeth and lower lip for fan; close both lips fully first for pan.",
+      "sentence": "Turn on the kitchen fan before cooking dinner.",
+      "earPrompt": "Listen closely. Which word do you hear?",
+      "earTarget": "A",
+      "audioText": "Fan. Fan. Turn on the kitchen fan before cooking dinner."
+    },
+    {
+      "id": "pair-12",
+      "contrast": "f / p (steady lip-teeth air vs closed lip pop)",
+      "wordA": "coffee",
+      "wordB": "copy",
+      "tip": "Keep steady airflow through teeth and lip in the middle of coffee; stop air briefly with both lips for copy.",
+      "sentence": "Please bring a copy of your work certificate.",
+      "earPrompt": "Listen closely. Which word do you hear?",
+      "earTarget": "B",
+      "audioText": "Copy. Copy. Please bring a copy of your work certificate."
+    },
+    {
+      "id": "pair-13",
+      "contrast": "ʃ / tʃ (smooth sh vs sharp ch start)",
+      "wordA": "share",
+      "wordB": "chair",
+      "tip": "Blow smooth quiet air without touching the roof of your mouth for share; start with a quick tongue stop for chair.",
+      "sentence": "You choose whether to share your study record.",
+      "earPrompt": "Listen closely. Which word do you hear?",
+      "earTarget": "A",
+      "audioText": "Share. Share. You choose whether to share your study record."
+    },
+    {
+      "id": "pair-14",
+      "contrast": "ʃ / tʃ (smooth sh vs sharp ch finish)",
+      "wordA": "wash",
+      "wordB": "watch",
+      "tip": "Let air flow smoothly at the end of wash; cut the air off cleanly with a tongue tap for watch.",
+      "sentence": "Use a watch with a second hand to count the pulse.",
+      "earPrompt": "Listen closely. Which word do you hear?",
+      "earTarget": "B",
+      "audioText": "Watch. Watch. Use a watch with a second hand to count the pulse."
+    },
+    {
+      "id": "pair-15",
+      "contrast": "s / ʃ (thin sharp s vs rounded sh)",
+      "wordA": "seat",
+      "wordB": "sheet",
+      "tip": "Pull lips slightly back for crisp seat; push lips gently forward into a small circle for sheet.",
+      "sentence": "Please take an empty seat near the front window.",
+      "earPrompt": "Listen closely. Which word do you hear?",
+      "earTarget": "A",
+      "audioText": "Seat. Seat. Please take an empty seat near the front window."
+    },
+    {
+      "id": "pair-16",
+      "contrast": "s / ʃ (thin sharp s vs rounded sh)",
+      "wordA": "sign",
+      "wordB": "shine",
+      "tip": "Keep lips flat and air narrow for sign; round lips forward for a softer broader sound in shine.",
+      "sentence": "The morning sun began to shine over Casco Bay.",
+      "earPrompt": "Listen closely. Which word do you hear?",
+      "earTarget": "B",
+      "audioText": "Shine. Shine. The morning sun began to shine over Casco Bay."
+    },
+    {
+      "id": "pair-17",
+      "contrast": "Word Stress (first vs second syllable)",
+      "wordA": "PREsent (noun)",
+      "wordB": "preSENT (verb)",
+      "tip": "Make the first beat louder and longer for the noun PREsent; lift pitch on the second beat for the verb preSENT.",
+      "sentence": "Every student was present for the morning check-in.",
+      "earPrompt": "Listen closely. Which stress pattern do you hear?",
+      "earTarget": "A",
+      "audioText": "Present. Present. Every student was present for the morning check-in."
+    },
+    {
+      "id": "pair-18",
+      "contrast": "Word Stress (teen vs tens number)",
+      "wordA": "fourTEEN (14)",
+      "wordB": "FORty (40)",
+      "tip": "Stress the second beat and stretch the final n for fourTEEN; stress the first beat sharply for FORty.",
+      "sentence": "Regular full-time work in Maine is forty hours a week.",
+      "earPrompt": "Listen closely. Which number do you hear?",
+      "earTarget": "B",
+      "audioText": "Forty. Forty. Regular full-time work in Maine is forty hours a week."
+    },
+    {
+      "id": "pair-19",
+      "contrast": "-ed Endings (/t/ 1 beat vs /ɪd/ 2 beats)",
+      "wordA": "worked",
+      "wordB": "waited",
+      "tip": "Say worked in one quick syllable ending in /t/; add an extra syllable /ɪd/ after t or d in waited.",
+      "sentence": "She worked the morning hospital shift on Tuesday.",
+      "earPrompt": "Listen closely. Which past-tense word do you hear?",
+      "earTarget": "A",
+      "audioText": "Worked. Worked. She worked the morning hospital shift on Tuesday."
+    },
+    {
+      "id": "pair-20",
+      "contrast": "-s Endings (/s/ 1 beat vs /ɪz/ 2 beats)",
+      "wordA": "shifts",
+      "wordB": "classes",
+      "tip": "Keep shifts as one crisp beat ending in /s/; add an extra /ɪz/ syllable after s, sh, or ch in classes.",
+      "sentence": "Adult education classes start next Monday morning.",
+      "earPrompt": "Listen closely. Which plural word do you hear?",
+      "earTarget": "B",
+      "audioText": "Classes. Classes. Adult education classes start next Monday morning."
+    }
+  ],
+  "sentenceBuilder": [
+    {
+      "id": "sent-01",
+      "context": "PAE Intake",
+      "prompt": "Build a polite request asking someone to speak more slowly.",
+      "tiles": [
+        "Could",
+        "you",
+        "please",
+        "speak",
+        "more",
+        "slowly?"
+      ],
+      "distractorTiles": [],
+      "targetSentence": "Could you please speak more slowly?",
+      "hint": "Start with the polite question phrase \"Could you please\".",
+      "audioText": "Could you please speak more slowly?"
+    },
+    {
+      "id": "sent-02",
+      "context": "Portland METRO Bus",
+      "prompt": "Ask the bus driver if this route goes to Casco Street.",
+      "tiles": [
+        "Does",
+        "this",
+        "bus",
+        "go",
+        "to",
+        "Casco",
+        "Street?"
+      ],
+      "distractorTiles": [],
+      "targetSentence": "Does this bus go to Casco Street?",
+      "hint": "Use \"Does this bus\" to start a yes-or-no question.",
+      "audioText": "Does this bus go to Casco Street?"
+    },
+    {
+      "id": "sent-03",
+      "context": "Clinic Check-In",
+      "prompt": "Tell the front desk what time your clinic appointment starts.",
+      "tiles": [
+        "I",
+        "have",
+        "a",
+        "clinic",
+        "appointment",
+        "at",
+        "ten."
+      ],
+      "distractorTiles": [],
+      "targetSentence": "I have a clinic appointment at ten.",
+      "hint": "Put the time phrase \"at ten.\" at the end of the sentence.",
+      "audioText": "I have a clinic appointment at ten."
+    },
+    {
+      "id": "sent-04",
+      "context": "Medical Interpreter",
+      "prompt": "Request a medical interpreter politely for your visit.",
+      "tiles": [
+        "May",
+        "I",
+        "have",
+        "an",
+        "interpreter",
+        "for",
+        "my",
+        "visit?"
+      ],
+      "distractorTiles": [],
+      "targetSentence": "May I have an interpreter for my visit?",
+      "hint": "Begin with \"May I have\" and place \"for my visit?\" at the end.",
+      "audioText": "May I have an interpreter for my visit?"
+    },
+    {
+      "id": "sent-05",
+      "context": "Calling Out Sick",
+      "prompt": "Write a clear message to your supervisor when you are sick.",
+      "tiles": [
+        "I",
+        "am",
+        "sick",
+        "today",
+        "and",
+        "cannot",
+        "work."
+      ],
+      "distractorTiles": [
+        "tomorrow"
+      ],
+      "targetSentence": "I am sick today and cannot work.",
+      "hint": "State how you feel today, then add \"and cannot work.\" (leave out the extra word).",
+      "audioText": "I am sick today and cannot work."
+    },
+    {
+      "id": "sent-06",
+      "context": "Landlord Repair",
+      "prompt": "Report a cold apartment heater clearly to your landlord.",
+      "tiles": [
+        "The",
+        "bedroom",
+        "heater",
+        "is",
+        "not",
+        "getting",
+        "warm."
+      ],
+      "distractorTiles": [
+        "yesterday"
+      ],
+      "targetSentence": "The bedroom heater is not getting warm.",
+      "hint": "Start with the subject \"The bedroom heater\" followed by \"is not\".",
+      "audioText": "The bedroom heater is not getting warm."
+    },
+    {
+      "id": "sent-07",
+      "context": "Pharmacy Label",
+      "prompt": "Ask the pharmacist whether to take medicine with food.",
+      "tiles": [
+        "Should",
+        "I",
+        "take",
+        "this",
+        "medicine",
+        "with",
+        "food?"
+      ],
+      "distractorTiles": [],
+      "targetSentence": "Should I take this medicine with food?",
+      "hint": "Start the advice question with \"Should I take\".",
+      "audioText": "Should I take this medicine with food?"
+    },
+    {
+      "id": "sent-08",
+      "context": "Parent-Teacher Meeting",
+      "prompt": "Ask your child’s teacher how to help with reading at home.",
+      "tiles": [
+        "How",
+        "can",
+        "we",
+        "practice",
+        "reading",
+        "at",
+        "home?"
+      ],
+      "distractorTiles": [],
+      "targetSentence": "How can we practice reading at home?",
+      "hint": "Put the question word \"How\" first, then \"can we\".",
+      "audioText": "How can we practice reading at home?"
+    },
+    {
+      "id": "sent-09",
+      "context": "Work Schedule",
+      "prompt": "Offer advance notice before requesting a shift change.",
+      "tiles": [
+        "I",
+        "want",
+        "to",
+        "give",
+        "two",
+        "weeks",
+        "notice."
+      ],
+      "distractorTiles": [
+        "never"
+      ],
+      "targetSentence": "I want to give two weeks notice.",
+      "hint": "Follow \"I want to give\" with the amount of notice.",
+      "audioText": "I want to give two weeks notice."
+    },
+    {
+      "id": "sent-10",
+      "context": "Payroll Question",
+      "prompt": "Ask human resources to check the hours on your pay stub.",
+      "tiles": [
+        "Could",
+        "you",
+        "help",
+        "me",
+        "check",
+        "my",
+        "pay",
+        "stub?"
+      ],
+      "distractorTiles": [],
+      "targetSentence": "Could you help me check my pay stub?",
+      "hint": "Use \"Could you help me\" followed by the action \"check my pay stub?\".",
+      "audioText": "Could you help me check my pay stub?"
+    },
+    {
+      "id": "sent-11",
+      "context": "Job Interview",
+      "prompt": "Describe staying calm during busy workplace shifts.",
+      "tiles": [
+        "I",
+        "stay",
+        "calm",
+        "during",
+        "busy",
+        "morning",
+        "shifts."
+      ],
+      "distractorTiles": [
+        "was"
+      ],
+      "targetSentence": "I stay calm during busy morning shifts.",
+      "hint": "Use present tense \"I stay calm\" for a regular personal strength.",
+      "audioText": "I stay calm during busy morning shifts."
+    },
+    {
+      "id": "sent-12",
+      "context": "Workplace Safety",
+      "prompt": "Ask a coworker where the Safety Data Sheet binder stays.",
+      "tiles": [
+        "Where",
+        "is",
+        "the",
+        "Safety",
+        "Data",
+        "Sheet",
+        "binder?"
+      ],
+      "distractorTiles": [],
+      "targetSentence": "Where is the Safety Data Sheet binder?",
+      "hint": "Start with \"Where is the\" before the item name.",
+      "audioText": "Where is the Safety Data Sheet binder?"
+    },
+    {
+      "id": "sent-13",
+      "context": "Customer Care",
+      "prompt": "Offer calm help to a shopper waiting for a delayed order.",
+      "tiles": [
+        "I",
+        "understand",
+        "and",
+        "want",
+        "to",
+        "help",
+        "fix",
+        "this."
+      ],
+      "distractorTiles": [
+        "never"
+      ],
+      "targetSentence": "I understand and want to help fix this.",
+      "hint": "Start with empathy (\"I understand\") before offering action.",
+      "audioText": "I understand and want to help fix this."
+    },
+    {
+      "id": "sent-14",
+      "context": "Workplace Email",
+      "prompt": "Tell a hiring manager that your resume is attached.",
+      "tiles": [
+        "Please",
+        "find",
+        "my",
+        "updated",
+        "resume",
+        "attached",
+        "here."
+      ],
+      "distractorTiles": [],
+      "targetSentence": "Please find my updated resume attached here.",
+      "hint": "Begin with \"Please find\" followed by \"my updated resume\".",
+      "audioText": "Please find my updated resume attached here."
+    },
+    {
+      "id": "sent-15",
+      "context": "Maine CareerCenter",
+      "prompt": "Ask an advisor about training grants for CNA or CDL classes.",
+      "tiles": [
+        "Do",
+        "I",
+        "qualify",
+        "for",
+        "a",
+        "training",
+        "grant?"
+      ],
+      "distractorTiles": [
+        "does"
+      ],
+      "targetSentence": "Do I qualify for a training grant?",
+      "hint": "Pair \"Do\" with \"I\" at the start of the question.",
+      "audioText": "Do I qualify for a training grant?"
+    },
+    {
+      "id": "sent-16",
+      "context": "Healthcare & CNA",
+      "prompt": "Tell a resident you are locking the wheelchair brakes first.",
+      "tiles": [
+        "I",
+        "am",
+        "locking",
+        "your",
+        "wheelchair",
+        "brakes",
+        "now."
+      ],
+      "distractorTiles": [],
+      "targetSentence": "I am locking your wheelchair brakes now.",
+      "hint": "Use \"I am locking\" to explain the care step as you do it.",
+      "audioText": "I am locking your wheelchair brakes now."
+    },
+    {
+      "id": "sent-17",
+      "context": "Food Safety",
+      "prompt": "Alert the kitchen crew about a guest’s severe allergy.",
+      "tiles": [
+        "Table",
+        "nine",
+        "has",
+        "a",
+        "severe",
+        "shellfish",
+        "allergy."
+      ],
+      "distractorTiles": [
+        "have"
+      ],
+      "targetSentence": "Table nine has a severe shellfish allergy.",
+      "hint": "Use singular \"has\" after \"Table nine\".",
+      "audioText": "Table nine has a severe shellfish allergy."
+    },
+    {
+      "id": "sent-18",
+      "context": "Retail Register",
+      "prompt": "Ask a shopper politely for their receipt during an exchange.",
+      "tiles": [
+        "Do",
+        "you",
+        "have",
+        "your",
+        "receipt",
+        "for",
+        "this",
+        "return?"
+      ],
+      "distractorTiles": [],
+      "targetSentence": "Do you have your receipt for this return?",
+      "hint": "Start with \"Do you have\" and place \"for this return?\" at the end.",
+      "audioText": "Do you have your receipt for this return?"
+    },
+    {
+      "id": "sent-19",
+      "context": "Construction & Trades",
+      "prompt": "Warn a coworker that a power cord jacket is damaged.",
+      "tiles": [
+        "This",
+        "power",
+        "cord",
+        "is",
+        "frayed",
+        "and",
+        "unsafe."
+      ],
+      "distractorTiles": [
+        "are"
+      ],
+      "targetSentence": "This power cord is frayed and unsafe.",
+      "hint": "Use singular \"is\" with \"This power cord\".",
+      "audioText": "This power cord is frayed and unsafe."
+    },
+    {
+      "id": "sent-20",
+      "context": "Office Reception",
+      "prompt": "Ask a caller politely before putting the phone on hold.",
+      "tiles": [
+        "May",
+        "I",
+        "place",
+        "you",
+        "on",
+        "a",
+        "brief",
+        "hold?"
+      ],
+      "distractorTiles": [],
+      "targetSentence": "May I place you on a brief hold?",
+      "hint": "Start with \"May I place you\" and finish with \"on a brief hold?\".",
+      "audioText": "May I place you on a brief hold?"
+    }
+  ],
+  "grammarCloze": [
+    {
+      "id": "gram-01",
+      "category": "be_do_have",
+      "title": "Subject-Verb Agreement with Be",
+      "prompt": "Complete the clinic intake sentence: \"My appointment ___ at ten thirty with Nurse Diaz.\"",
+      "choices": [
+        "are set",
+        "be set",
+        "is set",
+        "were set"
+      ],
+      "answerIndex": 2,
+      "rationale": "A singular subject (\"My appointment\") takes the present singular verb \"is\".",
+      "choiceRationales": [
+        "Using plural \"are\" does not match the singular subject (\"My appointment\"); plural \"are\" fits plural nouns such as \"My appointments\".",
+        "Using bare base form \"be\" omits tense and agreement; standard English statements conjugate \"be\" to match the subject.",
+        "Correct. Singular subject \"My appointment\" pairs with present singular \"is set\" to state a scheduled time clearly.",
+        "Using past plural \"were\" clashes with both the singular subject and a current or upcoming clinic appointment time."
+      ],
+      "audioText": "Complete the clinic intake sentence: My appointment, blank, at ten thirty with Nurse Diaz."
+    },
+    {
+      "id": "gram-02",
+      "category": "be_do_have",
+      "title": "Third-Person Have vs Has",
+      "prompt": "Complete the work-site safety reminder: \"Every worker on the deck ___ a hard hat and boots.\"",
+      "choices": [
+        "has to wear",
+        "have to wear",
+        "having to wear",
+        "are to wear"
+      ],
+      "answerIndex": 0,
+      "rationale": "Subjects starting with \"Every\" are grammatically singular and require \"has\" rather than \"have\".",
+      "choiceRationales": [
+        "Correct. \"Every worker\" is grammatically singular, so it requires third-person singular \"has to wear\" for accurate agreement.",
+        "Using plural \"have\" clashes with \"Every worker\", which English grammar treats as a singular subject rather than plural.",
+        "Using the participle \"having\" without a helping verb leaves the clause incomplete and missing a main conjugated verb.",
+        "Using plural \"are\" disagrees with singular \"Every worker\" and sounds awkward for expressing a clear safety obligation."
+      ],
+      "audioText": "Complete the work-site safety reminder: Every worker on the deck, blank, a hard hat and boots."
+    },
+    {
+      "id": "gram-03",
+      "category": "be_do_have",
+      "title": "Choosing Do vs Does in Questions",
+      "prompt": "Complete the Portland METRO bus question: \"___ Route 2 stop near Monument Square?\"",
+      "choices": [
+        "Do bus",
+        "Are bus",
+        "Have bus",
+        "Does bus"
+      ],
+      "answerIndex": 3,
+      "rationale": "Singular subject \"bus Route 2\" requires \"Does\" before the base verb \"stop\" in a present simple question.",
+      "choiceRationales": [
+        "Using \"Do\" pairs with \"I\", \"you\", \"we\", or plural subjects, whereas one specific transit route requires third-person singular.",
+        "Using \"Are\" cannot precede the base action verb \"stop\" in a present simple schedule question; it requires \"-ing\" or an adjective.",
+        "Using \"Have\" requires a past participle like \"stopped\" and asks about past experience rather than a regular transit route.",
+        "Correct. Singular subject \"bus Route 2\" pairs with \"Does\" plus base verb \"stop\" to ask about regular bus service."
+      ],
+      "audioText": "Complete the Portland METRO bus question: Blank, Route 2 stop near Monument Square?"
+    },
+    {
+      "id": "gram-04",
+      "category": "be_do_have",
+      "title": "Plural Subject with Be",
+      "prompt": "Complete the hospital hallway notice: \"The clean supply carts ___ ready beside Room 204.\"",
+      "choices": [
+        "is waiting",
+        "are waiting",
+        "was waiting",
+        "am waiting"
+      ],
+      "answerIndex": 1,
+      "rationale": "Plural subject \"The clean supply carts\" takes plural present verb \"are\".",
+      "choiceRationales": [
+        "Using singular \"is\" does not agree with the plural noun \"carts\"; singular \"is\" would work with one \"supply cart\".",
+        "Correct. Plural subject \"The clean supply carts\" agrees with present plural \"are waiting\" in a current hallway notice.",
+        "Using past singular \"was\" fails both number agreement (plural carts) and tense for a current facility notice.",
+        "Using \"am\" applies strictly to the first-person pronoun \"I\" and cannot agree with third-person nouns like carts."
+      ],
+      "audioText": "Complete the hospital hallway notice: The clean supply carts, blank, ready beside Room 204."
+    },
+    {
+      "id": "gram-05",
+      "category": "be_do_have",
+      "title": "Using Have with Plural Subjects",
+      "prompt": "Complete the payroll orientation line: \"Hourly employees in Maine ___ overtime rights past forty hours.\"",
+      "choices": [
+        "has full",
+        "is having",
+        "have full",
+        "was having"
+      ],
+      "answerIndex": 2,
+      "rationale": "Plural subject \"Hourly employees\" pairs with present simple \"have\" for a general state law fact.",
+      "choiceRationales": [
+        "Using singular \"has\" clashes with the plural noun \"employees\"; \"has\" fits a singular noun like \"Each employee\".",
+        "Using singular progressive is having both disagrees with plural employees and misuses continuous tense for a standing legal right.",
+        "Correct. Plural subject \"Hourly employees\" takes present simple \"have full\" to express an ongoing workplace rule.",
+        "Using past singular was having mismatches plural employees and makes a current Maine labor standard sound like an expired rule."
+      ],
+      "audioText": "Complete the payroll orientation line: Hourly employees in Maine, blank, overtime rights past forty hours."
+    },
+    {
+      "id": "gram-06",
+      "category": "prepositions",
+      "title": "Time Prepositions: At for Clock Times",
+      "prompt": "Complete the shift schedule text: \"My morning bakery shift begins ___ five o’clock sharp.\"",
+      "choices": [
+        "at",
+        "on",
+        "in",
+        "to"
+      ],
+      "answerIndex": 0,
+      "rationale": "English uses \"at\" before exact clock times such as 5:00, 10:30, or noon.",
+      "choiceRationales": [
+        "Correct. Exact clock times take the preposition \"at\" (at five o’clock, at noon, at 2:15 p.m.).",
+        "Using \"on\" is reserved for specific days and calendar dates (on Monday, on April 18) rather than exact clock hours.",
+        "Using \"in\" pairs with broader spans like months, years, or parts of a day (in May, in the morning) rather than a clock hour.",
+        "Using \"to\" shows direction or the end of a range (\"from five to one\") rather than marking a single start time."
+      ],
+      "audioText": "Complete the shift schedule text: My morning bakery shift begins, blank, five o clock sharp."
+    },
+    {
+      "id": "gram-07",
+      "category": "prepositions",
+      "title": "Time Prepositions: On for Days of the Week",
+      "prompt": "Complete the class schedule note: \"Our evening English class meets ___ Tuesday and Thursday.\"",
+      "choices": [
+        "at",
+        "in",
+        "by",
+        "on"
+      ],
+      "answerIndex": 3,
+      "rationale": "Use \"on\" before named days of the week and specific calendar dates.",
+      "choiceRationales": [
+        "Using at belongs before exact clock times such as 6:00 p.m. or noon rather than named days of the week.",
+        "Using in works with months, seasons, and years (in October, in winter) rather than individual weekdays.",
+        "Using by states a completion deadline such as submit by Thursday rather than naming regular weekly class meeting days.",
+        "Correct. Specific days of the week and calendar dates use the preposition \"on\" (on Tuesday and Thursday)."
+      ],
+      "audioText": "Complete the class schedule note: Our evening English class meets, blank, Tuesday and Thursday."
+    },
+    {
+      "id": "gram-08",
+      "category": "prepositions",
+      "title": "Place Prepositions: On a Street vs In a City",
+      "prompt": "Complete the apartment repair call: \"I live in Apartment 3B ___ Oak Street in Portland.\"",
+      "choices": [
+        "in",
+        "on",
+        "at",
+        "of"
+      ],
+      "answerIndex": 1,
+      "rationale": "Use \"on\" with a street name by itself (on Oak Street), and \"at\" when giving a full numbered street address.",
+      "choiceRationales": [
+        "Using \"in\" fits cities, states, and enclosed rooms (in Portland, in Maine) rather than a street name without a building number.",
+        "Correct. Street names without a house number use \"on\" (on Oak Street), while cities take \"in\" (in Portland).",
+        "Using \"at\" requires a full numbered street address such as \"at 42 Oak Street\" rather than the street name alone.",
+        "Using of shows possession or group membership and does not express a residential street location in everyday English."
+      ],
+      "audioText": "Complete the apartment repair call: I live in Apartment 3B, blank, Oak Street in Portland."
+    },
+    {
+      "id": "gram-09",
+      "category": "prepositions",
+      "title": "Deadline Prepositions: Before vs During",
+      "prompt": "Complete the HR payroll policy: \"Email human resources ___ Wednesday noon to fix a missing shift.\"",
+      "choices": [
+        "under",
+        "among",
+        "before",
+        "across"
+      ],
+      "answerIndex": 2,
+      "rationale": "Use \"before\" to specify that an action must happen earlier than a stated cutoff time.",
+      "choiceRationales": [
+        "Using \"under\" describes a lower physical position or numerical limit (\"under thirty dollars\"), not a time cutoff.",
+        "Using \"among\" refers to sharing or locating inside a group of three or more items rather than a clock deadline.",
+        "Correct. \"Before Wednesday noon\" clearly communicates that HR must receive the email prior to the midday cutoff.",
+        "Using \"across\" describes physical movement or span from one side to another rather than a payroll deadline."
+      ],
+      "audioText": "Complete the HR payroll policy: Email human resources, blank, Wednesday noon to fix a missing shift."
+    },
+    {
+      "id": "gram-10",
+      "category": "prepositions",
+      "title": "Workplace Instruction: With Food",
+      "prompt": "Complete the pharmacy instruction: \"Take one tablet twice daily ___ food and a glass of water.\"",
+      "choices": [
+        "with",
+        "from",
+        "into",
+        "onto"
+      ],
+      "answerIndex": 0,
+      "rationale": "Use \"with\" to show two things taken or combined together (\"with food\").",
+      "choiceRationales": [
+        "Correct. \"With food\" tells the patient to take the medication alongside a meal to aid absorption and protect the stomach.",
+        "Using from marks a starting point, origin, or separation rather than taking medicine together alongside a regular meal.",
+        "Using \"into\" describes motion toward the inside of a container rather than pairing medicine with eating.",
+        "Using \"onto\" indicates movement to the top surface of an object and does not fit pharmacy meal instructions."
+      ],
+      "audioText": "Complete the pharmacy instruction: Take one tablet twice daily, blank, food and a glass of water."
+    },
+    {
+      "id": "gram-11",
+      "category": "tenses",
+      "title": "Simple Past for Finished Shifts",
+      "prompt": "Complete the supervisor update: \"Last Thursday I ___ four overtime hours in the warehouse.\"",
+      "choices": [
+        "working",
+        "worked",
+        "works",
+        "will work"
+      ],
+      "answerIndex": 1,
+      "rationale": "Time cue \"Last Thursday\" marks a completed past event, requiring simple past \"worked\".",
+      "choiceRationales": [
+        "Using bare \"-ing\" form \"working\" lacks a helping verb (\"was working\") and leaves the sentence ungrammatical.",
+        "Correct. The finished past time marker \"Last Thursday\" calls for the simple past tense verb \"worked\".",
+        "Using third-person present \"works\" disagrees with first-person \"I\" and mismatches a completed event from last week.",
+        "Using future tense will work contradicts the completed past time expression Last Thursday at the start of the sentence."
+      ],
+      "audioText": "Complete the supervisor update: Last Thursday I, blank, four overtime hours in the warehouse."
+    },
+    {
+      "id": "gram-12",
+      "category": "tenses",
+      "title": "Present Continuous for Action Happening Now",
+      "prompt": "Complete the CNA bedside announcement: \"Mr. Moreau, I ___ your privacy curtain right now.\"",
+      "choices": [
+        "closed",
+        "closes",
+        "am close",
+        "am closing"
+      ],
+      "answerIndex": 3,
+      "rationale": "An action taking place right at the moment of speaking (\"right now\") uses present continuous \"am closing\".",
+      "choiceRationales": [
+        "Using past tense \"closed\" describes a finished earlier action rather than narrating a care step happening right now.",
+        "Using third-person present \"closes\" does not agree with first-person \"I\" and describes a habit instead of current action.",
+        "Pairing \"am\" with base verb \"close\" omits the \"-ing\" suffix required to form present continuous tense.",
+        "Correct. \"Am closing\" combines \"am\" + \"-ing\" to describe an ongoing care step happening right now."
+      ],
+      "audioText": "Complete the CNA bedside announcement: Mr. Moreau, I, blank, your privacy curtain right now."
+    },
+    {
+      "id": "gram-13",
+      "category": "tenses",
+      "title": "Present Simple for Daily Routines",
+      "prompt": "Complete the parent conference update: \"At home, Samuel ___ aloud for twenty minutes each evening.\"",
+      "choices": [
+        "reads",
+        "reading",
+        "readed",
+        "is read"
+      ],
+      "answerIndex": 0,
+      "rationale": "A regular daily habit (\"each evening\") with singular subject \"Samuel\" takes third-person present \"reads\".",
+      "choiceRationales": [
+        "Correct. Singular subject \"Samuel\" plus habitual time cue \"each evening\" requires third-person simple present \"reads\".",
+        "Using participle \"reading\" without a helping verb (\"is reading\") leaves the sentence missing its main conjugated verb.",
+        "The verb \"read\" is irregular in past tense (spelled \"read\"), so adding \"-ed\" creates a non-standard form.",
+        "Combining \"is\" with \"read\" creates passive voice (\"is read by someone\"), reversing who performs the reading."
+      ],
+      "audioText": "Complete the parent conference update: At home, Samuel, blank, aloud for twenty minutes each evening."
+    },
+    {
+      "id": "gram-14",
+      "category": "tenses",
+      "title": "Future Will for Promised Follow-Up",
+      "prompt": "Complete the front-desk email reply: \"We logged your file and ___ with you within two days.\"",
+      "choices": [
+        "followed up",
+        "following up",
+        "will follow up",
+        "follows up"
+      ],
+      "answerIndex": 2,
+      "rationale": "A promise about upcoming action (\"within two days\") uses future \"will follow up\".",
+      "choiceRationales": [
+        "Using past tense followed up states that the follow-up already finished, contradicting the upcoming two-day response window.",
+        "Using following up without a helping verb such as are or will leaves the second verb phrase grammatically incomplete.",
+        "Correct. \"Will follow up\" clearly communicates a future workplace commitment within the promised two-day window.",
+        "Using singular present follows up disagrees with plural We and fails to express a clear future follow-up promise."
+      ],
+      "audioText": "Complete the front-desk email reply: We logged your file and, blank, with you within two days."
+    },
+    {
+      "id": "gram-15",
+      "category": "tenses",
+      "title": "Present Perfect for Ongoing Experience",
+      "prompt": "Complete the maintenance phone message: \"Since last night, the radiator ___ completely cold.\"",
+      "choices": [
+        "is being",
+        "has been",
+        "was being",
+        "will been"
+      ],
+      "answerIndex": 1,
+      "rationale": "A condition starting in the past (\"Since last night\") and continuing into now uses present perfect \"has been\".",
+      "choiceRationales": [
+        "Using is being implies temporary deliberate behavior rather than an ongoing mechanical state continuing since last night.",
+        "Correct. \"Since last night\" signals a state that began earlier and continues now, requiring present perfect \"has been\".",
+        "Using past continuous was being sounds unnatural for an inanimate radiator and does not connect properly to since.",
+        "Combining \"will\" directly with past participle \"been\" omits \"have\" and expresses future time instead of continuing state."
+      ],
+      "audioText": "Complete the maintenance phone message: Since last night, the radiator, blank, completely cold."
+    },
+    {
+      "id": "gram-16",
+      "category": "polite_requests",
+      "title": "Polite Request with Could You",
+      "prompt": "Choose the most polite way to ask a coworker for lifting help: \"___ help me team-lift this heavy box?\"",
+      "choices": [
+        "You must",
+        "Want to",
+        "Give me",
+        "Could you"
+      ],
+      "answerIndex": 3,
+      "rationale": "\"Could you\" + base verb (\"help\") is the standard courteous request form in U.S. workplaces.",
+      "choiceRationales": [
+        "Starting with You must turns a coworker lifting request into a blunt command and breaks standard English question order.",
+        "Starting with informal Want to omits the subject and auxiliary and sounds overly casual during a workplace safety coordination.",
+        "Using Give me cannot grammatically precede the action verb help and sounds abrupt rather than polite and collaborative.",
+        "Correct. \"Could you help me...\" forms a respectful, grammatically complete workplace request for a safe team lift."
+      ],
+      "audioText": "Choose the most polite way to ask a coworker for lifting help: Blank, help me team-lift this heavy box?"
+    },
+    {
+      "id": "gram-17",
+      "category": "polite_requests",
+      "title": "Polite Permission with May I",
+      "prompt": "Choose the most professional reception phrasing: \"___ place you on a brief hold while I check?\"",
+      "choices": [
+        "May I",
+        "Should you",
+        "Did I",
+        "Let me to"
+      ],
+      "answerIndex": 0,
+      "rationale": "\"May I\" + base verb asks permission politely before pausing a caller on hold.",
+      "choiceRationales": [
+        "Correct. \"May I place you on a brief hold?\" courteously asks the caller’s permission before pausing the line.",
+        "Using Should you asks the caller to place themselves on hold, reversing who actually performs the front-desk phone action.",
+        "Using past tense Did I asks about an already finished action rather than requesting polite permission before pausing the call.",
+        "Adding \"to\" after \"Let me\" is ungrammatical in English (\"let me\" takes a bare verb) and does not form a question."
+      ],
+      "audioText": "Choose the most professional reception phrasing: Blank, place you on a brief hold while I check?"
+    },
+    {
+      "id": "gram-18",
+      "category": "polite_requests",
+      "title": "Modal + Base Verb After Would Like To",
+      "prompt": "Complete the Maine CareerCenter appointment request: \"I would like ___ with a workforce advisor.\"",
+      "choices": [
+        "meeting",
+        "met",
+        "to meet",
+        "for meet"
+      ],
+      "answerIndex": 2,
+      "rationale": "The polite phrase \"would like\" is followed by the infinitive (\"to\" + base verb: \"to meet\").",
+      "choiceRationales": [
+        "Using \"-ing\" form \"meeting\" after \"would like\" is non-standard; English uses \"to\" + base verb after \"would like\".",
+        "Using past tense met clashes with would like, which expresses a polite current or upcoming appointment request.",
+        "Correct. \"I would like to meet...\" pairs \"would like\" with the infinitive \"to meet\" for a clear, courteous request.",
+        "Pairing \"for\" directly with base verb \"meet\" is ungrammatical; standard English uses the infinitive \"to meet\"."
+      ],
+      "audioText": "Complete the Maine CareerCenter appointment request: I would like, blank, with a workforce advisor."
+    },
+    {
+      "id": "gram-19",
+      "category": "polite_requests",
+      "title": "Polite Modal Can/Could + Base Verb",
+      "prompt": "Complete the hotel guest greeting: \"Let me know if I can ___ you find an extra blanket.\"",
+      "choices": [
+        "helping",
+        "help",
+        "helped",
+        "to help"
+      ],
+      "answerIndex": 1,
+      "rationale": "Modal verbs (\"can\", \"could\", \"may\", \"should\") are followed directly by the bare base verb without \"to\" or \"-ing\".",
+      "choiceRationales": [
+        "Adding \"-ing\" after modal \"can\" breaks modal verb rules; modals connect directly to the plain base verb.",
+        "Correct. Modal verb \"can\" takes the bare base verb \"help\" directly without \"to\", \"-ed\", or \"-ing\".",
+        "Using past tense helped directly after the present modal verb can creates an ungrammatical verb combination in English.",
+        "Inserting \"to\" after modal \"can\" (\"can to help\") is a common transfer error; omit \"to\" after modals."
+      ],
+      "audioText": "Complete the hotel guest greeting: Let me know if I can, blank, you find an extra blanket."
+    },
+    {
+      "id": "gram-20",
+      "category": "polite_requests",
+      "title": "Professional Email Closing",
+      "prompt": "Complete the polite post-interview email line: \"I look forward to ___ from you next week.\"",
+      "choices": [
+        "hear",
+        "heard",
+        "hears",
+        "hearing"
+      ],
+      "answerIndex": 3,
+      "rationale": "In \"look forward to\", the word \"to\" is a preposition, so it must be followed by a gerund (\"-ing\" form: \"hearing\").",
+      "choiceRationales": [
+        "Using bare verb \"hear\" treats \"to\" as an infinitive marker, whereas \"look forward to\" requires an \"-ing\" gerund.",
+        "Using past tense heard disagrees with anticipating a future hiring-manager reply after finishing a job interview.",
+        "Using third-person singular hears cannot follow the preposition to inside a standard English email closing sentence.",
+        "Correct. Because \"to\" in \"look forward to\" acts as a preposition, it takes the gerund form \"hearing\"."
+      ],
+      "audioText": "Complete the polite post-interview email line: I look forward to, blank, from you next week."
+    },
+    {
+      "id": "gram-21",
+      "category": "questions_negatives",
+      "title": "Present Simple Negative with Does Not",
+      "prompt": "Complete the retail price-check report: \"This shelf tag ___ match the price on my scanner.\"",
+      "choices": [
+        "do not",
+        "not does",
+        "does not",
+        "is not"
+      ],
+      "answerIndex": 2,
+      "rationale": "Singular subject \"This shelf tag\" forms a present simple negative with \"does not\" + base verb \"match\".",
+      "choiceRationales": [
+        "Using plural \"do not\" disagrees with the singular noun \"shelf tag\"; plural \"do not\" fits \"These shelf tags\".",
+        "Placing \"not\" before \"does\" reverses English negative word order; \"not\" comes right after the helping verb.",
+        "Correct. Singular subject \"This shelf tag\" takes \"does not\" before base verb \"match\" for a clean negative statement.",
+        "Using \"is not\" cannot directly precede the bare action verb \"match\" without changing \"match\" to \"matching\"."
+      ],
+      "audioText": "Complete the retail price-check report: This shelf tag, blank, match the price on my scanner."
+    },
+    {
+      "id": "gram-22",
+      "category": "questions_negatives",
+      "title": "Negative Imperative Safety Rule",
+      "prompt": "Complete the kitchen chemical warning: \"___ mix bleach with ammonia-based cleaners near the sink.\"",
+      "choices": [
+        "No",
+        "Do not",
+        "Does not",
+        "Are not"
+      ],
+      "answerIndex": 1,
+      "rationale": "Direct negative instructions (imperatives) start with \"Do not\" (or \"Don’t\") + base verb.",
+      "choiceRationales": [
+        "Placing \"No\" directly before a base verb (\"No mix\") is non-standard; \"No\" pairs with nouns or \"-ing\" signs like \"No smoking\".",
+        "Correct. Negative workplace commands begin with \"Do not\" plus the base verb (\"Do not mix\") for clear OSHA guidance.",
+        "Using Does not requires a third-person singular subject and cannot open a direct safety command addressed to all staff.",
+        "Using \"Are not\" lacks a subject and cannot precede the base action verb \"mix\" in an imperative rule."
+      ],
+      "audioText": "Complete the kitchen chemical warning: Blank, mix bleach with ammonia-based cleaners near the sink."
+    },
+    {
+      "id": "gram-23",
+      "category": "questions_negatives",
+      "title": "Past Negative Keeps Base Verb",
+      "prompt": "Complete the delivery log note: \"The morning supply truck ___ arrive before eight o’clock.\"",
+      "choices": [
+        "did not arrived",
+        "was not arrive",
+        "not did arrive",
+        "did not arrive"
+      ],
+      "answerIndex": 3,
+      "rationale": "After \"did not\", the main verb returns to its plain base form (\"arrive\", not \"arrived\").",
+      "choiceRationales": [
+        "Keeping \"-ed\" on \"arrived\" doubles the past marking; once \"did\" carries past tense, use base verb \"arrive\".",
+        "Combining \"was not\" directly with base verb \"arrive\" is ungrammatical; simple past negatives use \"did not\".",
+        "Putting not before did scrambles standard English auxiliary word order, which places not right after the helping verb did.",
+        "Correct. \"Did not arrive\" marks past tense on \"did\" and keeps the main verb in its clean base form."
+      ],
+      "audioText": "Complete the delivery log note: The morning supply truck, blank, arrive before eight o clock."
+    },
+    {
+      "id": "gram-24",
+      "category": "questions_negatives",
+      "title": "Information Question Word Order",
+      "prompt": "Complete the bus fare question: \"How much ___ the local METRO bus fare today?\"",
+      "choices": [
+        "is",
+        "does",
+        "are",
+        "do"
+      ],
+      "answerIndex": 0,
+      "rationale": "Asking for a single price (\"the local METRO bus fare\") with no other action verb uses singular \"is\".",
+      "choiceRationales": [
+        "Correct. Singular subject \"the local METRO bus fare\" has no action verb here, so \"How much is...\" asks the price.",
+        "Using \"does\" requires a main base verb such as \"cost\" (\"How much does the bus fare cost?\"), which is absent here.",
+        "Using plural \"are\" clashes with the singular noun \"fare\"; plural \"are\" would fit \"How much are the tickets?\".",
+        "Using \"do\" both mismatches singular \"fare\" and lacks a main action verb like \"cost\" to complete the question."
+      ],
+      "audioText": "Complete the bus fare question: How much, blank, the local METRO bus fare today?"
+    },
+    {
+      "id": "gram-25",
+      "category": "questions_negatives",
+      "title": "Wh-Question with Helping Verb Does",
+      "prompt": "Complete the hotel check-in question: \"What time ___ complimentary lobby breakfast start?\"",
+      "choices": [
+        "is",
+        "has",
+        "does",
+        "are"
+      ],
+      "answerIndex": 2,
+      "rationale": "A present simple question with singular subject (\"breakfast\") and base action verb (\"start\") uses \"does\".",
+      "choiceRationales": [
+        "Using \"is\" cannot pair directly with base verb \"start\"; \"is\" would require omitting \"start\" or using \"starting\".",
+        "Using \"has\" requires past participle \"started\" and asks whether breakfast already began rather than its daily schedule.",
+        "Correct. Singular subject \"complimentary lobby breakfast\" plus base verb \"start\" requires helping verb \"does\".",
+        "Using plural \"are\" disagrees with singular \"breakfast\" and does not pair with the base action verb \"start\"."
+      ],
+      "audioText": "Complete the hotel check-in question: What time, blank, complimentary lobby breakfast start?"
+    }
+  ]
+}

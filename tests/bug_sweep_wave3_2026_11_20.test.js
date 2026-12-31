@@ -100,7 +100,8 @@ describe('Wave 1 bug sweep (Studios & Submission Inbox)', () => {
     expect(src).toContain('const onTranscriptRef = useRef(onTranscript);');
     expect(src).toContain('dictatingParagraphIdxRef.current = idx;');
     expect(src).toContain('const dictationRef = useRef(null);');
-    expect(src).toContain('const recorderRef = useRef(null);');
+    expect(src).toContain('const mediaRecorderRef = useRef(null);');
+    expect(src).toContain('const fluencyRecorderRef = useRef(null);');
     expect(src).toContain('paragraphIds: paragraphs.map(p => p.id)');
     expect(src).toContain('setScaffoldsGenerated(true);');
     expect(src).toContain("Could not draft image prompt. Please try again.");

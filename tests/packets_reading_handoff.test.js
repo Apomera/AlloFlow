@@ -7,6 +7,8 @@ const require = createRequire(import.meta.url);
 for (const [, file] of readFileSync('packets-reading-plan.html', 'utf8').matchAll(/<script defer src="([^"]+)"/g)) {
   if (file !== 'packets-page.js' && file !== 'packets-reading-plan.js') require('../' + file);
 }
+// The planner loads the weekly packet builders on demand.
+for (const file of require('../dev-tools/build_packets_reading_kit.cjs').PLANNER_SCRIPTS) require('../' + file);
 const starter = require('../packet_hs_placement_builder.js');
 const playlist = require('../packet_playlist_builder.js');
 const catalog = require('../packets_starter_packs.js');

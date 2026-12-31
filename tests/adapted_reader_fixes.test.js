@@ -52,6 +52,24 @@ function mount(data, extra = {}) {
 const click = el => act(() => el.dispatchEvent(new MouseEvent('click', { bubbles: true })));
 
 describe('read-aloud uses the reading\'s own language', () => {
+  it('renders the student copy of a Mailbox adaptation and reads its own text even before the source verifier loads', async () => {
+    loadAlloModule('firestore_sync_module.js');
+    loadAlloModule('live_aac_module.js');
+    const api = window.AlloModules.InstructionalContext;
+    const original = api.createSupportedReading('Plants require water.', { id: 'original', sourceFamilyId: 'plants' });
+    const { resource } = await window.AlloModules.LiveAac.prepareMailboxResource({
+      id: 'adapted', type: 'simplified', data: 'Plants need water.', sourceSnapshot: original.sourceSnapshot,
+      sourceFamilyId: 'plants', instructionalText: { form: 'adapted', role: 'supplemental' },
+    }, { sanitizeHistoryForCloud: window.sanitizeHistoryForCloud, stripUndefined: window.stripUndefined, audioChannel: 'live' });
+    delete window.AlloModules.InstructionalContext;
+    try {
+      const { body, handleSpeak } = mount(resource.data, { generatedContent: resource });
+      expect(body.textContent).toContain('Plants need water.');
+      click(host.querySelector('[data-reader-listen]'));
+      expect(handleSpeak).toHaveBeenCalledWith('Plants need water.', 'simplified-main', 0, false, 'English');
+    } finally { window.AlloModules.InstructionalContext = api; }
+  });
+
   it('Listen and sentence clicks pass the resource language, not the app setting', () => {
     const { handleSpeak, props, sentences } = mount('Hola a todos. El agua se mueve.', { generatedContent: { id: 'es', type: 'simplified', data: 'Hola a todos. El agua se mueve.', config: { language: 'Spanish', grade: '5' } } });
     click(host.querySelector('[data-reader-listen]'));

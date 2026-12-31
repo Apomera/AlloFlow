@@ -1,12 +1,196 @@
-// Exercise the scripts shipped in the ZIP, without a server or access to the host app.
+// Exercise the extracted kit and the web planner without contacting a server.
 import { describe, it, expect } from 'vitest';
 import { createRequire } from 'node:module';
+import { readFileSync } from 'node:fs';
 import { TextDecoder, TextEncoder } from 'node:util';
 import { JSDOM } from 'jsdom';
 
 const require = createRequire(import.meta.url);
 const zip = require('../packets_zip.js');
-const { buildKit } = require('../dev-tools/build_packets_reading_kit.cjs');
+const { buildKit, PLANNER_SCRIPTS } = require('../dev-tools/build_packets_reading_kit.cjs');
+
+describe('Web planner on-demand tools', () => {
+  function openWebPlanner(hash = '') {
+    const read = file => readFileSync(file, 'utf8');
+    const w = new JSDOM(read('packets-reading-plan.html'), {
+      url: 'https://packets.example.test/packets-reading-plan.html' + hash, runScripts: 'outside-only'
+    }).window;
+    const d = w.document;
+    const requested = [], downloads = [];
+    w.TextEncoder = TextEncoder;
+    w.TextDecoder = TextDecoder;
+    w.confirm = () => true;
+    w.URL.createObjectURL = () => 'blob:local';
+    w.URL.revokeObjectURL = () => {};
+    w.HTMLAnchorElement.prototype.click = function () { downloads.push(this.download); };
+    const append = d.head.appendChild.bind(d.head);
+    d.head.appendChild = node => {
+      if (node.tagName !== 'SCRIPT') return append(node);
+      const file = node.getAttribute('src');
+      requested.push(file);
+      if (PLANNER_SCRIPTS.includes(file)) {
+        w.eval(read(file));
+        node.onload();
+      } else node.onerror();
+      return node;
+    };
+    for (const script of d.querySelectorAll('script[src]')) w.eval(read(script.getAttribute('src')));
+    return { w, d, requested, downloads, settle: () => new Promise(resolve => w.setTimeout(resolve, 0)) };
+  }
+
+  function selectFile(w, id) {
+    let finish;
+    const text = new Promise(resolve => { finish = resolve; });
+    const picker = w.document.getElementById(id);
+    const file = { name: 'local.json', size: 1000, text: () => text };
+    Object.defineProperty(picker, 'files', { configurable: true, value: [file] });
+    picker.dispatchEvent(new w.Event('change', { bubbles: true }));
+    return finish;
+  }
+
+  function backup(w, group) {
+    const study = w.AlloReadingPlan.emptyStudy();
+    w.AlloReadingPlan.addGroup(study, {
+      group, codes: 'K7', start: '2026-11-02', due: '2026-11-09',
+      language: 'en', week: 1, band: 'ms', set: 1,
+      levels: { word: 'bridge', sentence: 'builder', meaning: 'advanced' },
+      reasons: { word: 'review', sentence: 'work', meaning: 'challenge' }
+    });
+    return JSON.stringify(study);
+  }
+
+  it('opens the last teacher backup selected even when the previous read completes first', async () => {
+    const { w, d, settle } = openWebPlanner();
+    try {
+      const first = selectFile(w, 'rp-open-file');
+      const last = selectFile(w, 'rp-open-file');
+      first(backup(w, 'RIVER7'));
+      last(backup(w, 'LAKE8'));
+      await settle();
+      expect(d.getElementById('rp-error').textContent).toBe('');
+      expect(d.getElementById('rp-switch').textContent).toContain('LAKE8');
+      expect(d.getElementById('rp-switch').textContent).not.toContain('RIVER7');
+    } finally { w.close(); }
+  });
+
+  it('keeps an uncreated group draft when a teacher declines to replace it', async () => {
+    const { w, d, settle } = openWebPlanner();
+    try {
+      let asked = false;
+      w.confirm = () => { asked = true; return false; };
+      const finish = selectFile(w, 'rp-open-file');
+      d.getElementById('rp-group').value = 'LAKE8';
+      d.getElementById('rp-codes').value = 'K2 K3';
+      finish(backup(w, 'RIVER7'));
+      await settle();
+      expect(asked).toBe(true);
+      expect(d.getElementById('rp-group').value).toBe('LAKE8');
+      expect(d.getElementById('rp-codes').value).toBe('K2 K3');
+      expect(d.getElementById('rp-build').hidden).toBe(false);
+    } finally { w.close(); }
+  });
+
+  it.each(['rp-source', 'rp-open-file'])('ignores a late %s error after clearing the workspace', async id => {
+    const { w, d, settle } = openWebPlanner();
+    try {
+      const finish = selectFile(w, id);
+      await settle();
+      d.getElementById('rp-clear').click();
+      finish(JSON.stringify({ kind: 'alloflow-reading-pause/1' }));
+      await settle();
+      expect(d.getElementById('rp-status').textContent).toContain('Workspace cleared');
+      expect(d.getElementById('rp-error').textContent).toBe('');
+    } finally { w.close(); }
+  });
+
+  it.each(['rp-a', 'rp-b', 'rp-zip', 'rp-practice'])('allows only one pending %s download and permits a retry', async id => {
+    const { w, d, settle, downloads } = openWebPlanner();
+    try {
+      if (id === 'rp-zip' || id === 'rp-practice') {
+        d.getElementById('rp-demo').click();
+        d.getElementById('rp-create').click();
+      }
+      const target = d.getElementById(id);
+      target.click();
+      target.click();
+      await settle();
+      expect(d.getElementById('rp-error').textContent).toBe('');
+      expect(downloads).toHaveLength(1);
+      target.click();
+      await settle();
+      expect(downloads).toHaveLength(2);
+    } finally { w.close(); }
+  });
+
+  it.each(['language', 'voice', 'clear'])('cancels a pending starter on a %s change', async change => {
+    const { w, d, downloads, settle } = openWebPlanner();
+    try {
+      const start = d.getElementById('rp-a');
+      start.click();
+      if (change === 'clear') d.getElementById('rp-clear').click();
+      if (change === 'language') d.getElementById('rp-lang').value = 'es';
+      if (change === 'voice') d.getElementById('rp-device-voice').click();
+      await settle();
+      expect(downloads).toEqual([]);
+      expect(start.disabled).toBe(false);
+      start.click();
+      await settle();
+      expect(downloads).toEqual(['Reading-starter-A.html']);
+    } finally { w.close(); }
+  });
+
+  it.each([
+    ['#guided=11&lesson=affixes&skill=pu_prefix_re', true],
+    ['#guided=11&lesson=affixes&skill=pu_prefix_re&student=Example', false],
+    ['', false]
+  ])('loads the lesson on demand only for a valid link (%s)', async (hash, valid) => {
+    const { w, d, requested, settle } = openWebPlanner(hash);
+    try {
+      await settle();
+      const panel = d.getElementById('rp-next-lesson');
+      expect(d.getElementById('rp-error').textContent).toBe('');
+      expect(panel.hidden).toBe(!valid);
+      if (valid) {
+        expect(d.activeElement).toBe(panel.querySelector('h3'));
+        expect(panel.textContent).toContain('Step 11');
+        expect(requested).toContain('packets_pathway_engine.js');
+        expect(requested).not.toContain('word_sounds_take_home_loader.js');
+      } else expect(requested).toEqual([]);
+    } finally { w.close(); }
+  });
+
+  it('can download practice first, before building a weekly ZIP', async () => {
+    const { w, d, requested, downloads, settle } = openWebPlanner();
+    try {
+      d.getElementById('rp-demo').click();
+      d.getElementById('rp-create').click();
+      await settle();
+      expect(requested).not.toContain('packet_playlist_builder.js');
+      d.getElementById('rp-practice').click();
+      await settle();
+      expect(d.getElementById('rp-error').textContent).toBe('');
+      expect(downloads).toEqual(['RIVER7-practice.html']);
+      d.getElementById('rp-zip').click();
+      await settle();
+      expect(downloads).toEqual(['RIVER7-practice.html', 'Reading-RIVER7-week-1.zip']);
+      expect(requested.filter(f => f === 'packet_playlist_builder.js')).toHaveLength(1);
+    } finally { w.close(); }
+  });
+
+  it.each(['rp-zip', 'rp-practice'])('cancels %s if the teacher clears the plan during loading', async id => {
+    const { w, d, downloads, settle } = openWebPlanner();
+    try {
+      d.getElementById('rp-demo').click();
+      d.getElementById('rp-create').click();
+      d.getElementById(id).click();
+      d.getElementById('rp-clear').click();
+      await settle();
+      expect(downloads).toEqual([]);
+      expect(d.getElementById('rp-status').textContent).toContain('Workspace cleared');
+      expect(d.getElementById('rp-error').textContent).toBe('');
+    } finally { w.close(); }
+  });
+});
 
 function openKit(hash = '') {
   const files = new Map(zip.readZip(buildKit()).map(entry => [entry.name, Buffer.from(entry.bytes).toString('utf8')]));

@@ -27,6 +27,7 @@ function hostShimDepNames(host) {
   const ast = parser.parseExpression(bag);
   const names = new Set();
   const live = new Set();
+  let adjustmentLoader;
   for (const prop of ast.properties) {
     const key = prop.key.name;
     if (key === '__live') {
@@ -41,11 +42,16 @@ function hostShimDepNames(host) {
       } else if (key === 'directionsProgress') {
         expect(prop.value.type).toBe('Identifier');
         expect(prop.value.name).toBe('commandProgress');
+      } else if (key === 'ensureResourceAdjustments') {
+        expect(prop.value.type).toBe('ArrowFunctionExpression');
+        expect(prop.value.async).toBe(true);
+        expect(prop.value.params).toHaveLength(0);
+        adjustmentLoader = bag.slice(prop.value.start, prop.value.end);
       } else expect(prop.shorthand).toBe(true);
       names.add(key);
     }
   }
-  return { names, live };
+  return { names, live, adjustmentLoader };
 }
 
 function moduleDepNames(source) {
@@ -89,6 +95,27 @@ describe('command context extraction', () => {
     expect(shim.live.size).toBeGreaterThan(0);
     // A live name must never also be passed by value (that would pin a pre-upgrade fallback).
     for (const name of shim.live) expect(shim.names.has(name)).toBe(false);
+  });
+
+  it('waits for the resource adjustment loader and skips it once the tools are ready', async () => {
+    const { adjustmentLoader } = hostShimDepNames(readFileSync(HOST, 'utf8'));
+    const calls = [];
+    const browser = { AlloModules: {}, __alloLazyResourceContext: () => calls.push('request') };
+    let release;
+    const ready = new Promise(resolve => { release = resolve; });
+    const ensure = Function('window', '_alloAwaitModules', 'return ' + adjustmentLoader)(browser, (modules, label) => {
+      calls.push([modules, label]);
+      return ready;
+    });
+    const pending = ensure().then(() => calls.push('done'));
+    await Promise.resolve();
+    expect(calls).toEqual(['request', [[['ResourceContext', 'ResourceContext']], 'resource adjustments']]);
+    browser.AlloModules.ResourceContext = { adjustments: {} };
+    release();
+    await pending;
+    await ensure();
+    expect(calls).toHaveLength(3);
+    expect(calls[2]).toBe('done');
   });
 
   it('keeps the full command surface (ctx keys) the host used to build inline', () => {

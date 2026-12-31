@@ -73,13 +73,13 @@ describe('Wave 20: Bilingual English Reference Alignment & Scroll Sync', () => {
   });
 
   it('strips English reader/audio chrome and aligns SLIDE 5 with POT CAL 5 in real Chromium with 0 axe violations', async () => {
-    let playwright;
-    try {
-      playwright = require('playwright');
-    } catch {
-      playwright = require(path.join(REPO_ROOT, 'desktop/mcp/runtime/node_modules/playwright'));
+    let chromium;
+    const mcpPwPath = path.join(REPO_ROOT, 'desktop/mcp/runtime/node_modules/playwright');
+    if (fs.existsSync(mcpPwPath)) {
+      ({ chromium } = require(mcpPwPath));
+    } else {
+      ({ chromium } = require('playwright'));
     }
-    const { chromium } = playwright;
     const axeSource = fs.readFileSync(path.join(REPO_ROOT, 'desktop/mcp/vendor/axe.min.js'), 'utf8');
 
     const enHtml = buildMockDeckHtml({

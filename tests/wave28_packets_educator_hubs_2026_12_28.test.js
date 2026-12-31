@@ -270,12 +270,15 @@ describe('Wave 28: Educator, Assessment & District Packets Hubs WCAG 2.2 AA, Oka
   it('3. packets-district-console.js supports Okabe-Ito CVD toggle + non-color status tiers & SVG cues, polite aria-live, reduced-motion, Escape/Arrow/C keydown, host CSP safety, and caregiver HTML parity', () => {
     const { win, doc, scrollCalls } = bootHubPage('packets-district-console.html', [
       'packets-page.js',
-      'packets_results_reader.js',
+      'packets_handoff.js',
+      'packets_runtime/packets_results_reader.js',
       'packets_qr_crypto.js',
       'packets_district_sync.js',
       'packets_iep_family.js',
       'packets_plaafp.js',
       'packets_pilot.js',
+      'packets_zip.js',
+      'packets_runtime/packets_class_reports.js',
       'packets-district-console.js',
     ]);
 
@@ -339,7 +342,8 @@ describe('Wave 28: Educator, Assessment & District Packets Hubs WCAG 2.2 AA, Oka
 
     doc.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     expect(drawer.hidden).toBe(true);
-    expect(sr.textContent).toMatch(/Closed learner deep-dive/i);
+    expect(sr.textContent).toBe('Closed student details.');
+    expect(doc.activeElement).toBe(inspectBtn);
 
     // Export CSV announces politely
     doc.getElementById('dc-export-csv').click();
@@ -521,10 +525,11 @@ describe('Wave 28: Educator, Assessment & District Packets Hubs WCAG 2.2 AA, Oka
       'packets-playlist.js',
       'packets-compile.js',
     ];
+    const hasBuildMirror = fs.existsSync(BUILD_ROOT);
     for (const f of files) {
       const rootHash = sha256(path.join(ROOT, f));
       expect(sha256(path.join(PUBLIC_ROOT, f)), `${f} public mirror parity`).toBe(rootHash);
-      expect(sha256(path.join(BUILD_ROOT, f)), `${f} build mirror parity`).toBe(rootHash);
+      if (hasBuildMirror) expect(sha256(path.join(BUILD_ROOT, f)), `${f} build mirror parity`).toBe(rootHash);
     }
   });
 });

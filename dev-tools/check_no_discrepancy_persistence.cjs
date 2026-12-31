@@ -51,8 +51,11 @@ const args = process.argv.slice(2);
 const verbose = args.includes("--verbose");
 
 function loadParser() {
+    for (const p of [path.join(__dirname, "..", "node_modules", "@babel", "parser"), "@babel/parser", path.join(__dirname, "..", "desktop", "web-app", "node_modules", "@babel", "parser")]) {
+        try { return require(p); } catch (_) {}
+    }
     try {
-        return require(path.join(__dirname, "..", "node_modules", "@babel", "parser"));
+        return require("@babel/parser");
     } catch (e) {
         console.error("check_no_discrepancy_persistence: @babel/parser not found");
         console.error("Install with: cd UDL-Tool-Updated && npm install --no-save @babel/parser");

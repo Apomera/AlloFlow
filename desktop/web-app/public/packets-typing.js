@@ -565,7 +565,7 @@
           var cspTag = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; form-action \'none\'; base-uri \'none\'">';
           docHtml = /<head[^>]*>/i.test(docHtml)
             ? docHtml.replace(/(<head[^>]*>)/i, '$1' + cspTag)
-            : ('<!doctype html><html lang="en"><head><meta charset="utf-8">' + cspTag + '</head><body>' + docHtml + '</body></html>');
+            : ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' + cspTag + '<style>@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}@media (forced-colors:active){body{background:Canvas;color:CanvasText}}</style></head><body>' + (/<main\b/i.test(docHtml) ? docHtml : ('<main>' + docHtml + '</main>')) + '</body></html>');
         }
         try {
           var blob = new Blob([docHtml], { type: 'text/html;charset=utf-8' });
@@ -618,6 +618,15 @@
     }, 3600);
   }
 
+  function isSrQuiet() {
+    try {
+      if (window.AlloPacketUdl && typeof window.AlloPacketUdl.isScreenReaderQuiet === 'function' && window.AlloPacketUdl.isScreenReaderQuiet()) return true;
+      var de = document.documentElement;
+      if (de && de.dataset && (de.dataset.udlSrQuiet === '1' || de.dataset.alloSrQuiet === '1')) return true;
+    } catch (_) {}
+    return false;
+  }
+
   function makeDeviceTTS() {
     if (typeof window.speechSynthesis === 'undefined' || typeof window.SpeechSynthesisUtterance !== 'function') {
       return null;
@@ -625,6 +634,10 @@
     return function (text, _voice, rate, opts) {
       return new Promise(function (resolve) {
         try {
+          if (isSrQuiet() && !(opts && opts.userInitiated)) {
+            resolve(false);
+            return;
+          }
           if (opts && opts.force) window.speechSynthesis.cancel();
           var utt = new window.SpeechSynthesisUtterance(String(text || ''));
           if (opts && opts.language) utt.lang = String(opts.language);
@@ -736,14 +749,16 @@
         ? window.AlloTypingPracticeHubSync.buildPacketsResultsPayload(tpState)
         : null;
       var sessions = (payload && Array.isArray(payload.sessions)) ? payload.sessions : (Array.isArray(tpState.sessions) ? tpState.sessions : []);
+      var timed = sessions.filter(function (s) { return s && s.metricComparable !== false && s.measurementComparable !== false; });
+      var summary = timed.length ? timed : sessions;
       var bestWpm = 0, accSum = 0, accN = 0;
-      sessions.forEach(function (s) {
+      summary.forEach(function (s) {
         var w = Math.max(0, Math.round(Number(s && s.wpm) || 0));
         if (w > bestWpm) bestWpm = w;
         var a = s && (s.accuracyPct != null ? s.accuracyPct : s.accuracy);
         if (a != null && isFinite(Number(a))) { accSum += Math.round(Number(a)); accN += 1; }
       });
-      var latest = sessions.length ? sessions[sessions.length - 1] : null;
+      var latest = summary.length ? summary[summary.length - 1] : null;
       var acList = [];
       var pushAc = function (lbl) {
         var clean = String(lbl || '').replace(/[\r\n",]+/g, ' ').trim().slice(0, 28);
@@ -776,9 +791,11 @@
       return {
         k: 'tp-qr/1',
         s: (payload && payload.learner) || String(tpState.studentName || 'TypingLearner').slice(0, 40),
-        n: sessions.length,
-        w: latest ? Math.max(0, Math.round(Number(latest.wpm) || 0)) : 0,
-        b: bestWpm,
+        n: summary.length,
+        mc: timed.length > 0,
+        d: latest && latest.date || undefined,
+        w: timed.length ? Math.max(0, Math.round(Number(latest.wpm) || 0)) : 0,
+        b: timed.length ? bestWpm : 0,
         a: accN ? Math.round(accSum / accN) : 0,
         t: (payload && payload.tierLabel) || ('Tier ' + ((Number(tpState.masteryLevel) || 0) + 1)),
         sk: (payload && Array.isArray(payload.slowestKeys) ? payload.slowestKeys : []).slice(0, 4).map(function (sk) { return sk.key + ':' + sk.medianMs; }),
@@ -786,36 +803,18 @@
       };
     }
 
-    if (offlineBtn && typeof navigator !== 'undefined' && navigator.serviceWorker && typeof navigator.serviceWorker.register === 'function' && window.location && /^https?:/.test(window.location.protocol)) {
+    if (offlineBtn && window.AlloSavePacketActivity && navigator.serviceWorker && /^https?:/.test(window.location.protocol)) {
       offlineBtn.hidden = false;
       offlineBtn.addEventListener('click', function () {
         offlineBtn.disabled = true;
-        var postPack = function (reg) {
-          var targetSw = (reg && (reg.active || reg.waiting || reg.installing)) || navigator.serviceWorker.controller;
-          if (targetSw && typeof targetSw.postMessage === 'function') {
-            try { targetSw.postMessage({ type: 'CACHE_PACK', pack: 'typing' }); } catch (_) {}
-          }
-          if (navigator.serviceWorker.ready && typeof navigator.serviceWorker.ready.then === 'function') {
-            navigator.serviceWorker.ready.then(function (readyReg) {
-              var sw = (readyReg && readyReg.active) || navigator.serviceWorker.controller;
-              if (sw && typeof sw.postMessage === 'function') {
-                try { sw.postMessage({ type: 'CACHE_PACK', pack: 'typing' }); } catch (_) {}
-              }
-            }).catch(function () {});
-          }
-        };
-        navigator.serviceWorker.register('packets-offline-sw.js').then(function (reg) {
-          postPack(reg);
+        offlineBtn.textContent = 'Saving offline…';
+        window.AlloSavePacketActivity('typing').then(function () {
           offlineBtn.textContent = 'Offline ready ✓';
-          showToast('Saved Typing Practice pack for offline use on this device.');
+          showToast('Typing Practice is ready to use offline on this device.');
         }).catch(function () {
-          navigator.serviceWorker.register('packets-typing-sw.js').then(function () {
-            offlineBtn.textContent = 'Offline ready ✓';
-            showToast('Saved for offline use on this device.');
-          }).catch(function () {
-            offlineBtn.disabled = false;
-            showToast('Offline save is unavailable in this browser window.');
-          });
+          offlineBtn.disabled = false;
+          offlineBtn.textContent = 'Save offline';
+          showToast('Could not save all files. Check your connection and available storage, then try again.');
         });
       });
     }
@@ -915,7 +914,7 @@
           '<div class="url">' + escapeHtml(url) + '</div>' +
           '</article>';
       }).join('');
-      return '<!doctype html><html lang="en"><head><meta charset="utf-8">' +
+      return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
         '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; form-action \'none\'; base-uri \'none\'">' +
         '<title>Accessible Typing Practice — Class QR Launch Sheet</title>' +
         '<style>' +
@@ -1172,17 +1171,17 @@
                 qrData = typeof slipQr === 'string' ? slipQr : ((slipQr && slipQr.url) || '');
               }
             } catch (_) {}
-            var slipHtml = '<!doctype html><html lang="en"><head><meta charset="utf-8">' +
+            var slipHtml = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
               '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; form-action \'none\'; base-uri \'none\'">' +
               '<title>Accessible Typing Practice — Student Launch Slip</title>' +
-              '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:520px;margin:24px auto;padding:20px;color:#0f172a;border:2px solid #0f172a;border-radius:12px}h1{margin:0 0 6px;font-size:1.25rem}p{margin:6px 0;line-height:1.5;font-size:.95rem}.qr{margin:14px 0;text-align:center}.qr img{width:200px;height:200px;image-rendering:pixelated}.url{word-break:break-all;font-family:ui-monospace,monospace;font-size:.8rem;background:#f8fafc;padding:8px;border:1px solid #cbd5e1;border-radius:6px}</style>' +
-              '</head><body><h1>Accessible Typing Practice</h1>' +
+              '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:520px;margin:24px auto;padding:20px;color:#0f172a;border:2px solid #0f172a;border-radius:12px}h1{margin:0 0 6px;font-size:1.25rem}p{margin:6px 0;line-height:1.5;font-size:.95rem}.qr{margin:14px 0;text-align:center}.qr img{width:200px;height:200px;image-rendering:pixelated}.url{word-break:break-all;font-family:ui-monospace,monospace;font-size:.8rem;background:#f8fafc;padding:8px;border:1px solid #cbd5e1;border-radius:6px}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}@media (forced-colors:active){body,.url{background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important}}</style>' +
+              '</head><body><main><h1>Accessible Typing Practice</h1>' +
               '<p><strong>Runs without AI · No account needed</strong></p>' +
               (sVal ? ('<p><strong>Learner code:</strong> ' + escapeHtml(sVal) + '</p>') : '') +
               (pVal ? ('<p><strong>Preset supports:</strong> ' + escapeHtml(pVal) + '</p>') : '') +
               (qrData ? ('<div class="qr"><img src="' + qrData + '" alt="Scannable QR code"></div>') : '') +
               '<div class="url">' + escapeHtml(url) + '</div>' +
-              '</body></html>';
+              '</main></body></html>';
             window.StemLab.openSafePopup(slipHtml, 'typing-practice-student-slip.html', { features: 'width=620,height=720', autoPrint: true });
           });
         });
@@ -1423,7 +1422,7 @@
           turninQrStudentCode.textContent = compact.s;
         }
         if (turninQrSummary) {
-          turninQrSummary.textContent = compact.s + ' · ' + compact.n + (compact.n === 1 ? ' session' : ' sessions') + ' · Latest ' + compact.w + ' WPM · Best ' + compact.b + ' WPM · Avg ' + compact.a + '% · ' + compact.t;
+          turninQrSummary.textContent = compact.s + ' · ' + compact.n + (compact.n === 1 ? ' session' : ' sessions') + (compact.mc ? ' · Latest ' + compact.w + ' WPM · Best ' + compact.b + ' WPM' : ' · Practice only') + ' · Avg ' + compact.a + '% · ' + compact.t;
         }
         try {
           var focusTarget = turninQrClose || turninQrCopy || turninQrPanel;
@@ -1476,6 +1475,22 @@
         }
       });
     }
+    var hostMoreMenu = typeof document !== 'undefined' ? document.getElementById('tp-host-more-menu') : null;
+    if (hostMoreMenu) {
+      document.addEventListener('keydown', function (ev) {
+        if (ev && ev.key === 'Escape' && hostMoreMenu.open) {
+          ev.preventDefault();
+          hostMoreMenu.open = false;
+          var moreSum = hostMoreMenu.querySelector('summary');
+          if (moreSum && typeof moreSum.focus === 'function') { try { moreSum.focus(); } catch (_) {} }
+        }
+      });
+      document.addEventListener('click', function (ev) {
+        if (hostMoreMenu.open && ev && ev.target && !hostMoreMenu.contains(ev.target)) {
+          hostMoreMenu.open = false;
+        }
+      });
+    }
 
     syncHostBar(activeStudent, launch.zen, launch.tts, Array.isArray(initialToolState.sessions) ? initialToolState.sessions.length : 0);
 
@@ -1503,8 +1518,10 @@
           var root = document.documentElement;
           var dt = String((root && (root.getAttribute('data-theme') || root.getAttribute('data-packets-theme'))) || '').toLowerCase();
           var rt = String((root && root.getAttribute('data-reading-theme')) || '').toLowerCase();
+          var udlHc = !!(root && root.getAttribute('data-udl-hc') === '1');
+          var udlWarm = !!(root && root.getAttribute('data-udl-warm') === '1');
           var cls = root && root.classList;
-          if (dt === 'contrast' || dt === 'high-contrast' || rt === 'highcontrast' || rt === 'contrast' || (cls && cls.contains('theme-contrast'))) {
+          if (udlHc || dt === 'contrast' || dt === 'high-contrast' || rt === 'highcontrast' || rt === 'contrast' || (cls && cls.contains('theme-contrast'))) {
             return 'contrast';
           }
           if (dt === 'dark' || dt === 'dim' || rt === 'dark' || (cls && (cls.contains('theme-dark') || cls.contains('dark')))) {
@@ -1516,6 +1533,11 @@
             var ht = String(hp.get('theme') || '').toLowerCase();
             if (ht === 'contrast' || ht === 'high-contrast') return 'contrast';
             if (ht === 'dark' || ht === 'dim') return 'dark';
+            if (ht === 'light' || ht === 'warm' || ht === 'sepia') return 'light';
+          }
+          var explicitLight = udlWarm || dt === 'light' || dt === 'warm' || dt === 'sepia' || rt === 'default' || rt === 'warm' || rt === 'sepia';
+          if (!explicitLight && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            return 'dark';
           }
         } catch (_) {}
         return 'light';
@@ -1531,12 +1553,20 @@
         var mo = null;
         if (typeof MutationObserver !== 'undefined' && document.documentElement) {
           mo = new MutationObserver(syncTheme);
-          mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-packets-theme', 'data-reading-theme', 'class'] });
+          mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-packets-theme', 'data-reading-theme', 'data-udl-hc', 'data-udl-warm', 'class'] });
         }
+        var darkMq = null;
+        try {
+          if (window.matchMedia) {
+            darkMq = window.matchMedia('(prefers-color-scheme: dark)');
+            if (darkMq && darkMq.addEventListener) darkMq.addEventListener('change', syncTheme);
+          }
+        } catch (_) {}
         window.addEventListener('hashchange', syncTheme);
         syncTheme();
         return function () {
           if (mo) mo.disconnect();
+          try { if (darkMq && darkMq.removeEventListener) darkMq.removeEventListener('change', syncTheme); } catch (_) {}
           window.removeEventListener('hashchange', syncTheme);
         };
       }, []);
@@ -1597,6 +1627,7 @@
         var switchDialog = document.getElementById('tp-switch-dialog');
         var switchForm = document.getElementById('tp-switch-form');
         var switchInput = document.getElementById('tp-switch-input');
+        var switchConfirm = document.getElementById('tp-switch-confirm');
         var switchCancel = document.getElementById('tp-switch-cancel');
         var closeSwitchDialog = function (returnFocus) {
           if (switchDialog) switchDialog.hidden = true;
@@ -1639,9 +1670,12 @@
           closeSwitchDialog(true);
         };
         var onSwitchKeyDown = function (ev) {
-          if (ev && ev.key === 'Escape' && switchDialog && !switchDialog.hidden) {
+          if (!ev || !switchDialog || switchDialog.hidden) return;
+          if (ev.key === 'Escape') {
             ev.preventDefault();
             closeSwitchDialog(true);
+          } else if (ev.key === 'Enter' && ev.target === switchInput) {
+            onSwitchSubmit(ev);
           }
         };
         var onBackupClick = function () {
@@ -1722,9 +1756,23 @@
         if (demoBtn) demoBtn.addEventListener('click', onDemoClick);
         if (switchBtn) switchBtn.addEventListener('click', onSwitchClick);
         if (switchForm) switchForm.addEventListener('submit', onSwitchSubmit);
+        if (switchConfirm) switchConfirm.addEventListener('click', onSwitchSubmit);
         if (switchCancel) switchCancel.addEventListener('click', onSwitchCancel);
         if (switchDialog) switchDialog.addEventListener('keydown', onSwitchKeyDown);
+        var onUdlSrQuiet = function () {
+          if (isSrQuiet()) {
+            setTtsOn(false);
+            if (typeof window.speechSynthesis !== 'undefined') {
+              try { window.speechSynthesis.cancel(); } catch (_) {}
+            }
+          }
+        };
+        if (isSrQuiet()) onUdlSrQuiet();
+        window.addEventListener('alloflow:udl-change', onUdlSrQuiet);
+        window.addEventListener('alloflow-udl-change', onUdlSrQuiet);
         return function () {
+          window.removeEventListener('alloflow:udl-change', onUdlSrQuiet);
+          window.removeEventListener('alloflow-udl-change', onUdlSrQuiet);
           if (zenBtn) zenBtn.removeEventListener('click', onZenClick);
           if (ttsBtn) ttsBtn.removeEventListener('click', onTtsClick);
           if (backupBtn) backupBtn.removeEventListener('click', onBackupClick);
@@ -1733,6 +1781,7 @@
           if (demoBtn) demoBtn.removeEventListener('click', onDemoClick);
           if (switchBtn) switchBtn.removeEventListener('click', onSwitchClick);
           if (switchForm) switchForm.removeEventListener('submit', onSwitchSubmit);
+          if (switchConfirm) switchConfirm.removeEventListener('click', onSwitchSubmit);
           if (switchCancel) switchCancel.removeEventListener('click', onSwitchCancel);
           if (switchDialog) switchDialog.removeEventListener('keydown', onSwitchKeyDown);
         };

@@ -314,6 +314,7 @@
           svg.setAttribute('width', String(totalW));
           svg.setAttribute('height', '66');
           svg.setAttribute('role', 'img');
+          svg.setAttribute('focusable', 'false');
           svg.setAttribute('aria-label', 'Syllable scoop visual: ' + item.syllableTypes.map(function (st) { return st.text + ' (' + st.code + ')'; }).join(', '));
           item.syllableTypes.forEach(function (st, si) {
             var x0 = 12 + si * cellW;
@@ -2685,6 +2686,15 @@
   function orderedChoices(options, seed, setNumber, task, family) {
     var out = seededShuffle(options, seed);
     if (!(setNumber >= 0) || out.length !== 4 || !Number.isInteger(task)) return out;
+    if (setNumber >= 24 && task >= 4 && task < 6) {
+      var elemRel = setNumber - 24;
+      var pairOrder = seededShuffle([0, 1, 2, 3], family + '|elem-pair|' + Math.floor(elemRel / 2));
+      var elemPos = pairOrder[(elemRel % 2) * 2 + (task - 4)];
+      var elemKey = out.indexOf(options[0]);
+      out[elemKey] = out[elemPos];
+      out[elemPos] = options[0];
+      return out;
+    }
     var group = family + '|' + Math.floor(setNumber / 4) + '|' + Math.floor(task / 4);
     var rows = seededShuffle([0, 1, 2, 3], group + '|sets');
     var cols = seededShuffle([0, 1, 2, 3], group + '|tasks');

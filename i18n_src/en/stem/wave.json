@@ -2374,6 +2374,25 @@
     "study_compare": "Compare",
     "study_diagram": "Diagram",
     "study_views": "Experiment views",
-    "study_setup": "Bench presets and lab guide"
+    "study_setup": "Bench presets and lab guide",
+    "reference_invite": "Freeze the wave and change one slider. What happens to its height or the spacing of the crests?",
+    "reference_both": "Both sliders moved. Reset them to test one change at a time.",
+    "reference_higher": "Greater amplitude makes the wave taller. Frequency and wavelength stayed the same.",
+    "reference_lower": "Smaller amplitude makes the wave shorter in height. Frequency and wavelength stayed the same.",
+    "reference_closer": "At the same speed, higher frequency shortens the wavelength. The crests move closer together.",
+    "reference_farther": "At the same speed, lower frequency lengthens the wavelength. The crests spread farther apart.",
+    "reference_prompt": "Move amplitude to change height, or frequency to change crest spacing. The dashed line stays frozen.",
+    "adjust": "Adjust the wave",
+    "reference_clear": "Clear reference",
+    "reference_freeze": "Freeze reference",
+    "reference_reset": "Reset sliders",
+    "energy_index": "Energy (A²)",
+    "reference_before": "Frozen",
+    "reference_now": "Current",
+    "quick_guide": "Lab guide",
+    "trial_flat": "All harmonics are off. The settings change, but the trace stays flat.",
+    "trial_control": "Change one value from the frozen wave",
+    "trial_only": "Try one change",
+    "cvd_legend_aria": "Okabe-Ito wave interference and spectrum channel key with dash and marker cues"
   }
 }

@@ -41,7 +41,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     if (typeof document === 'undefined' || !document.head || document.getElementById('allo-behaviorlab-hc-css')) return;
     var st = document.createElement('style');
     st.id = 'allo-behaviorlab-hc-css';
-    st.textContent = "@media screen{.theme-contrast [data-stem-tool-shell=\"behaviorLab\"] :is(.behaviorlab-viewswitch-btn.is-on,.behaviorlab-3d-part.is-on):not(:empty):not(svg,canvas,video,iframe,object){background-color:#000!important}.theme-contrast [data-stem-tool-shell=\"behaviorLab\"] [style]:is([style*=\"gradient(\"][style*=\"rgb(251, 191, 36)\"]):not(:empty):not(svg,canvas,video,iframe,object){background:#000!important}.theme-contrast [data-stem-tool-shell=\"behaviorLab\"] :is(.behaviorlab-viewswitch-btn.is-on,.behaviorlab-3d-part.is-on){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"behaviorLab\"] [style]:is([style^=\"color: rgb(0, 0, 0)\"],[style*=\"; color: rgb(0, 0, 0)\"],[style^=\"color: rgb(11, 18, 32)\"],[style*=\"; color: rgb(11, 18, 32)\"]){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"behaviorLab\"] [style]:not(#hc-k):not(#hc-k):not(#hc-k):is([style^=\"color: rgb(0, 0, 0)\"],[style*=\"; color: rgb(0, 0, 0)\"],[style^=\"color: rgb(11, 18, 32)\"],[style*=\"; color: rgb(11, 18, 32)\"]):is([style*=\"background: rgb\"],[style*=\"background-color: rgb\"],[style*=\"background: linear\"]):not([style*=\"background: rgba(\"],[style*=\"background-color: rgba(\"]):not(button:not(:hover)){color:#000!important}.theme-contrast [data-stem-tool-shell=\"behaviorLab\"] [style]:not(#hc-k):not(#hc-k):not(#hc-k):is([style*=\"background: rgb(148, 163, 184)\"],[style*=\"background-color: rgb(148, 163, 184)\"]):not(:empty):not(button:not(:hover)){color:#000!important}.theme-contrast [data-stem-tool-shell=\"behaviorLab\"] a:not([style*=\"background\"]):not([class*=\"bg-\"]:not([class*=\"-50\"],[class*=\"-100\"],[class*=\"bg-white\"])){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"behaviorLab\"] button[class*=\"bg-gradient-to-\"]:not(:empty):not(svg,canvas,video,iframe,object){background:#000!important}.theme-contrast [data-stem-tool-shell=\"behaviorLab\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h){background-color:#00ff00!important;background-image:none!important;color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"behaviorLab\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *{color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"behaviorLab\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *:not(:empty):not(svg,svg *,canvas,img,video){background-color:#00ff00!important;background-image:none!important}}";
+    st.textContent = ".theme-contrast [data-stem-tool-shell=\"behaviorLab\"] :is(.behaviorlab-viewswitch-btn.is-on,.behaviorlab-3d-part.is-on):not(:empty):not(svg,canvas,video,iframe,object){background-color:#000!important}.theme-contrast [data-stem-tool-shell=\"behaviorLab\"] [style]:is([style*=\"gradient(\"][style*=\"rgb(251, 191, 36)\"]):not(:empty):not(svg,canvas,video,iframe,object){background:#000!important}.theme-contrast [data-stem-tool-shell=\"behaviorLab\"] :is(.behaviorlab-viewswitch-btn.is-on,.behaviorlab-3d-part.is-on){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"behaviorLab\"] [style]:is([style^=\"color: rgb(0, 0, 0)\"],[style*=\"; color: rgb(0, 0, 0)\"],[style^=\"color: rgb(11, 18, 32)\"],[style*=\"; color: rgb(11, 18, 32)\"]){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"behaviorLab\"] [style]:not(#hc-k):not(#hc-k):not(#hc-k):is([style^=\"color: rgb(0, 0, 0)\"],[style*=\"; color: rgb(0, 0, 0)\"],[style^=\"color: rgb(11, 18, 32)\"],[style*=\"; color: rgb(11, 18, 32)\"]):is([style*=\"background: rgb\"],[style*=\"background-color: rgb\"],[style*=\"background: linear\"]):not([style*=\"background: rgba(\"],[style*=\"background-color: rgba(\"]):not(button:not(:hover)){color:#000!important}.theme-contrast [data-stem-tool-shell=\"behaviorLab\"] [style]:not(#hc-k):not(#hc-k):not(#hc-k):is([style*=\"background: rgb(148, 163, 184)\"],[style*=\"background-color: rgb(148, 163, 184)\"]):not(:empty):not(button:not(:hover)){color:#000!important}.theme-contrast [data-stem-tool-shell=\"behaviorLab\"] a:not([style*=\"background\"]):not([class*=\"bg-\"]:not([class*=\"-50\"],[class*=\"-100\"],[class*=\"bg-white\"])){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"behaviorLab\"] button[class*=\"bg-gradient-to-\"]:not(:empty):not(svg,canvas,video,iframe,object){background:#000!important}.theme-contrast [data-stem-tool-shell=\"behaviorLab\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h){background-color:#00ff00!important;background-image:none!important;color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"behaviorLab\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *{color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"behaviorLab\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *:not(:empty):not(svg,svg *,canvas,img,video){background-color:#00ff00!important;background-image:none!important}";
     document.head.appendChild(st);
     if (!document.getElementById('allo-behaviorlab-a11y-css')) {
       var a11ySt = document.createElement('style');
@@ -92,7 +92,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       // overrides the lab palette outright instead of relying on the app-wide
       // attribute-selector sweep — that sweep matches inline-style SUBSTRINGS, and
       // React serialises inline colours as rgb(), so it never fires in this tool.
-      '@media screen{.theme-contrast .behaviorlab-tool-shell{--bl-amber:#ffff00;--bl-amber-text:#ffff00;--bl-indigo:#ffff00;--bl-text:#ffff00;--bl-muted:#ffff00;--bl-panel:#000;--bl-canvas:#000;--bl-border:#ffff00;}}',
+      '.theme-contrast .behaviorlab-tool-shell{--bl-amber:#ffff00;--bl-amber-text:#ffff00;--bl-indigo:#ffff00;--bl-text:#ffff00;--bl-muted:#ffff00;--bl-panel:#000;--bl-canvas:#000;--bl-border:#ffff00;}',
       '.behaviorlab-tool-shell *{box-sizing:border-box;}',
       '.behaviorlab-tool-shell button,.behaviorlab-tool-shell input,.behaviorlab-tool-shell select,.behaviorlab-tool-shell textarea{font:inherit;}',
       '.behaviorlab-tool-shell button:focus-visible,.behaviorlab-tool-shell input:focus-visible,.behaviorlab-tool-shell select:focus-visible,.behaviorlab-tool-shell textarea:focus-visible,.behaviorlab-tool-shell summary:focus-visible,.behaviorlab-tool-shell canvas:focus-visible{outline:3px solid #38bdf8;outline-offset:3px;}',
@@ -143,22 +143,22 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       '.behaviorlab-viewswitch-btn{border:0;border-radius:999px;min-height:34px;padding:6px 12px;background:transparent;color:var(--bl-muted);font-size:10.5px;font-weight:800;cursor:pointer;line-height:1.2;}',
       // indigo-300, not indigo-500: dark ink on #6366f1 is 4.19:1, just under AA.
       '.behaviorlab-viewswitch-btn.is-on{background:#a5b4fc;color:#0b1220;}',
-      '@media screen{.theme-contrast .behaviorlab-viewswitch-btn.is-on{background:#ffff00;color:#000;}}',
+      '.theme-contrast .behaviorlab-viewswitch-btn.is-on{background:#ffff00;color:#000;}',
       '.behaviorlab-3d-btn{min-width:40px;min-height:40px;padding:6px 10px;border-radius:9px;border:1px solid var(--bl-border);background:rgba(15,23,42,.75);color:var(--bl-text);font-size:12px;font-weight:700;cursor:pointer;}',
       '.behaviorlab-3d-btn[disabled]{opacity:.55;cursor:default;}',
       '.behaviorlab-3d-part{min-height:40px;padding:8px 12px;border-radius:999px;border:1px solid var(--bl-border);background:rgba(15,23,42,.75);color:var(--bl-text);font-size:11px;font-weight:700;cursor:pointer;}',
       '.behaviorlab-3d-part.is-on{background:var(--bl-amber);color:#0b1220;border-color:var(--bl-amber);}',
-      '@media screen{.theme-contrast .behaviorlab-3d-part.is-on{background:#ffff00;color:#000;}}',
+      '.theme-contrast .behaviorlab-3d-part.is-on{background:#ffff00;color:#000;}',
       '.behaviorlab-subject-badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;background:rgba(99,102,241,.22);border:1px solid rgba(165,180,252,.45);color:#e0e7ff;font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;}',
       '.behaviorlab-telemetry-pill{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;background:rgba(15,23,42,.68);border:1px solid var(--bl-border);color:var(--bl-text);font-size:10px;font-weight:800;font-variant-numeric:tabular-nums;}',
       '.behaviorlab-svg-stage{border-radius:14px;border:1px solid var(--bl-border);background:rgba(15,23,42,.72);padding:10px 12px;overflow:hidden;}',
       '.behaviorlab-cum-header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:9px 12px;border-bottom:1px solid rgba(245,158,11,.2);background:rgba(15,23,42,.72);}',
-      '@media screen{.theme-contrast .behaviorlab-subject-badge,.theme-contrast .behaviorlab-telemetry-pill{background:#000!important;color:#ffff00!important;border-color:#ffff00!important;}}',
-      '@media screen{.theme-contrast .behaviorlab-svg-stage,.theme-contrast .behaviorlab-cum-header{background:#000!important;border-color:#ffff00!important;}}',
+      '.theme-contrast .behaviorlab-subject-badge,.theme-contrast .behaviorlab-telemetry-pill{background:#000!important;color:#ffff00!important;border-color:#ffff00!important;}',
+      '.theme-contrast .behaviorlab-svg-stage,.theme-contrast .behaviorlab-cum-header{background:#000!important;border-color:#ffff00!important;}',
       '@media (max-width:760px){.behaviorlab-metrics{grid-template-columns:repeat(2,minmax(0,1fr));}.behaviorlab-level-grid{grid-template-columns:repeat(2,minmax(0,1fr));}.behaviorlab-sim-header{position:static;}}',
       '@media (max-width:520px){.behaviorlab-tool-shell{padding:2px 0!important;}.behaviorlab-command{padding:13px!important;border-radius:14px!important;}.behaviorlab-level-section{padding:10px;}.behaviorlab-level-heading{align-items:flex-start;}.behaviorlab-level-progress{display:none;}.behaviorlab-level-grid{grid-template-columns:1fr;}.behaviorlab-level-card{min-height:44px;}.behaviorlab-metric{padding:8px 9px;}.behaviorlab-metric-value{font-size:12px;}.behaviorlab-chamber-header{align-items:flex-start;}.behaviorlab-chamber-canvas{min-height:220px;}}',
       '@media (prefers-reduced-motion:reduce){.behaviorlab-level-card{transition:none!important;}.behaviorlab-tool-shell *{scroll-behavior:auto!important;}}',
-      '@media screen{.theme-contrast .behaviorlab-command,.theme-contrast .behaviorlab-level-section,.theme-contrast .behaviorlab-chamber-shell{box-shadow:none;}}'
+      '.theme-contrast .behaviorlab-command,.theme-contrast .behaviorlab-level-section,.theme-contrast .behaviorlab-chamber-shell{box-shadow:none;}'
     ].join('\n');
     document.head.appendChild(behaviorLabStyle);
   }
@@ -1100,777 +1100,6 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     });
   })();
 
-  // ── Pure Operant Schedule & Rescorla–Wagner Simulation Engines (Wave 11) ──
-  var BL_PURE_COPY = {
-    heading: 'Cumulative-Record & Rescorla\u2013Wagner Associative Curve Analyzer',
-    caption: 'Deterministic behavioral models: compare FR post-reinforcement pauses, VR high steady rates, FI scallop acceleration, VI steady rates, extinction bursts \u2192 PREE resistance, and Rescorla\u2013Wagner \u0394V = \u03B1\u03B2(\u03BB \u2212 \u03A3V).',
-    modeOperant: 'Operant Schedules (FR/VR/FI/VI)',
-    modeRw: 'Rescorla\u2013Wagner (\u0394V)',
-    schedFR: 'FR (Break & Run)',
-    schedVR: 'VR (High Steady)',
-    schedFI: 'FI (Scallop)',
-    schedVI: 'VI (Low Steady)',
-    extOn: 'Extinction Phase: ON',
-    extOff: 'Extinction Phase: OFF',
-    describeBtn: 'Describe Curve',
-    sonifyBtn: 'Sonify Curve',
-    stopAudioBtn: 'Stop Audio',
-    audioUnavailable: 'Audio graph sonification is unavailable in this environment.',
-    paramPrefix: 'Schedule Parameter (ratio / interval): ',
-    extStepPrefix: 'Extinction Onset Step: ',
-    alphaPrefix: 'CS Salience \u03B1: ',
-    betaPrefix: 'US Learning Rate \u03B2: ',
-    metricResp: 'Total Responses: ',
-    metricReinf: 'Reinforcers: ',
-    metricBurst: 'Burst Ratio: ',
-    metricResist: 'Extinction Resistance: ',
-    metricPause: 'Mean Post-Reinf Pause: ',
-    metricScallop: 'Interval Accel (Late/Early): ',
-    metricAcqV: 'Acquisition Peak V: ',
-    metricExtV: 'Post-Extinction V: ',
-    metricRate: 'Effective \u03B1\u00B7\u03B2: ',
-    metricHalf: 'Trials to 50% \u03BB: ',
-    axisTime: 'Session Steps (t)',
-    axisTrials: 'Conditioning Trials (Acquisition \u2192 Extinction)',
-    chartTitleOp: 'Operant Cumulative Record \u2014 ',
-    chartTitleRw: 'Rescorla\u2013Wagner Associative Strength V(t) (\u0394V = \u03B1\u03B2(\u03BB \u2212 V))',
-    extMarker: 'Extinction'
-  };
-
-  function _blClampNum(v, lo, hi, fb) {
-    var n = Number(v);
-    if (!isFinite(n)) return fb;
-    return Math.max(lo, Math.min(hi, n));
-  }
-
-  function simulateOperantSchedule(opts) {
-    var o = (opts && typeof opts === 'object') ? opts : {};
-    var rawType = String(o.scheduleType || 'FR').toUpperCase();
-    var scheduleType = (rawType === 'FR' || rawType === 'VR' || rawType === 'FI' || rawType === 'VI') ? rawType : 'FR';
-    var defaultParam = (scheduleType === 'FI' || scheduleType === 'VI') ? 12 : 5;
-    var param = Math.round(_blClampNum(o.param, 2, 40, defaultParam));
-    var totalSteps = Math.round(_blClampNum(o.totalSteps, 20, 400, 120));
-    var extAt = null;
-    if (o.extinctionAtStep !== undefined && o.extinctionAtStep !== null && isFinite(Number(o.extinctionAtStep))) {
-      var cand = Math.round(Number(o.extinctionAtStep));
-      if (cand >= 10 && cand < totalSteps) extAt = cand;
-    }
-
-    var vrSeq = [0.6, 1.4, 0.8, 1.2, 0.5, 1.5, 1.0, 0.7, 1.3];
-    var viSeq = [0.55, 1.45, 0.75, 1.25, 0.65, 1.35, 1.0];
-    var tauMap = { VR: 34, VI: 24, FR: 11, FI: 9 };
-
-    var cum = 0;
-    var respSinceReinf = 0;
-    var pauseRem = 0;
-    var vrIdx = 0;
-    var curTargetRatio = scheduleType === 'VR' ? Math.max(1, Math.round(param * vrSeq[0])) : param;
-    var intervalLen = Math.max(4, param);
-    var viIdx = 0;
-    var curTargetInterval = scheduleType === 'VI' ? Math.max(3, Math.round(intervalLen * viSeq[0])) : intervalLen;
-    var elapsedSinceReinf = 0;
-    var acc = 0;
-
-    var series = [];
-    var reinforcerSteps = [];
-    var postReinfPauses = [];
-    var trackingPause = false;
-    var currentPauseLen = 0;
-    var intervalEarly = 0;
-    var intervalLate = 0;
-
-    var preExtResp = 0;
-    var preExtSteps = 0;
-    var preExtRate = 0.5;
-    var burstWindow = 10;
-    var burstResp = 0;
-    var burstSteps = 0;
-    var postBurstResp = 0;
-    var extRespTotal = 0;
-    var extAcc = 0;
-
-    for (var step = 0; step < totalSteps; step++) {
-      var inExt = (extAt !== null && step >= extAt);
-      var inBurst = false;
-      var rStep = 0;
-      var reinforced = false;
-
-      if (!inExt) {
-        preExtSteps += 1;
-        if (scheduleType === 'FR') {
-          if (pauseRem > 0) {
-            rStep = 0;
-            pauseRem -= 1;
-          } else {
-            rStep = 1;
-            respSinceReinf += 1;
-            if (respSinceReinf >= param) {
-              reinforced = true;
-              respSinceReinf = 0;
-              pauseRem = Math.max(3, Math.min(10, Math.round(param * 0.9)));
-            }
-          }
-        } else if (scheduleType === 'VR') {
-          rStep = (step % 11 === 10) ? 0 : 1;
-          if (rStep > 0) {
-            respSinceReinf += rStep;
-            if (respSinceReinf >= curTargetRatio) {
-              reinforced = true;
-              respSinceReinf = 0;
-              vrIdx = (vrIdx + 1) % vrSeq.length;
-              curTargetRatio = Math.max(1, Math.round(param * vrSeq[vrIdx]));
-            }
-          }
-        } else if (scheduleType === 'FI') {
-          elapsedSinceReinf += 1;
-          var uFi = Math.min(1, elapsedSinceReinf / curTargetInterval);
-          if (uFi >= 0.45) {
-            acc += Math.pow((uFi - 0.4) / 0.6, 2.0) * 1.15;
-            if (acc >= 1.0) {
-              rStep = 1;
-              acc -= 1.0;
-            }
-          }
-          if (elapsedSinceReinf >= curTargetInterval) {
-            rStep = 1;
-            reinforced = true;
-          }
-          if (elapsedSinceReinf <= curTargetInterval * 0.5) intervalEarly += rStep;
-          else intervalLate += rStep;
-          if (reinforced) {
-            elapsedSinceReinf = 0;
-            acc = 0;
-          }
-        } else {
-          // VI: moderate steady rate across variable intervals
-          elapsedSinceReinf += 1;
-          acc += 0.42;
-          if (acc >= 1.0) {
-            rStep = 1;
-            acc -= 1.0;
-          }
-          if (elapsedSinceReinf >= curTargetInterval) {
-            rStep = 1;
-            reinforced = true;
-          }
-          if (elapsedSinceReinf <= curTargetInterval * 0.5) intervalEarly += rStep;
-          else intervalLate += rStep;
-          if (reinforced) {
-            elapsedSinceReinf = 0;
-            viIdx = (viIdx + 1) % viSeq.length;
-            curTargetInterval = Math.max(3, Math.round(intervalLen * viSeq[viIdx]));
-          }
-        }
-
-        // Track post-reinforcement pause length directly from emitted responses
-        if (trackingPause) {
-          if (rStep === 0) {
-            currentPauseLen += 1;
-          } else {
-            postReinfPauses.push(currentPauseLen);
-            trackingPause = false;
-            currentPauseLen = 0;
-          }
-        }
-        if (reinforced) {
-          reinforcerSteps.push(step);
-          trackingPause = true;
-          currentPauseLen = 0;
-        }
-        preExtResp += rStep;
-      } else {
-        if (step === extAt) {
-          preExtRate = preExtResp / Math.max(1, preExtSteps);
-          extAcc = 0;
-        }
-        var eStep = step - extAt;
-        if (eStep < burstWindow) {
-          inBurst = true;
-          burstSteps += 1;
-          var wave = Math.sin(((eStep + 0.5) / burstWindow) * Math.PI);
-          var targetBurstRate = Math.min(2.3, Math.max(preExtRate * 1.5, preExtRate + 0.45) * (0.78 + 0.55 * wave));
-          extAcc += targetBurstRate;
-          rStep = Math.floor(extAcc);
-          extAcc -= rStep;
-          burstResp += rStep;
-        } else {
-          var tau = tauMap[scheduleType] || 12;
-          var decayRate = Math.max(0.02, preExtRate) * Math.exp(-(eStep - burstWindow + 1) / tau);
-          extAcc += decayRate;
-          rStep = Math.floor(extAcc);
-          extAcc -= rStep;
-          postBurstResp += rStep;
-        }
-        extRespTotal += rStep;
-      }
-
-      cum += rStep;
-      series.push({
-        step: step,
-        responsesThisStep: rStep,
-        cumulativeResponses: cum,
-        reinforced: reinforced,
-        inExtinction: inExt,
-        inBurst: inBurst
-      });
-    }
-
-    if (extAt === null) {
-      preExtRate = preExtResp / Math.max(1, preExtSteps);
-    }
-
-    var binSize = Math.max(5, Math.floor(Math.max(10, preExtSteps) / 6));
-    var bins = [];
-    for (var bStart = 0; bStart < preExtSteps; bStart += binSize) {
-      var bEnd = Math.min(preExtSteps, bStart + binSize);
-      if (bEnd - bStart < 3) break;
-      var bSum = 0;
-      for (var bi = bStart; bi < bEnd; bi++) bSum += series[bi].responsesThisStep;
-      bins.push(bSum / (bEnd - bStart));
-    }
-    var binMean = bins.length ? (bins.reduce(function (a, b) { return a + b; }, 0) / bins.length) : 0;
-    var binVar = bins.length ? (bins.reduce(function (a, b) { return a + Math.pow(b - binMean, 2); }, 0) / bins.length) : 0;
-    var rateVariabilityCV = binMean > 0 ? Math.sqrt(binVar) / binMean : 0;
-
-    var meanPause = postReinfPauses.length
-      ? (postReinfPauses.reduce(function (a, b) { return a + b; }, 0) / postReinfPauses.length)
-      : 0;
-    var burstRate = burstSteps > 0 ? (burstResp / burstSteps) : 0;
-    var burstRatio = (extAt !== null && preExtRate > 0) ? (burstRate / preExtRate) : 0;
-    var extSteps = extAt !== null ? Math.max(1, totalSteps - extAt) : 0;
-    var resistanceIndex = (extAt !== null && preExtRate > 0) ? (extRespTotal / (preExtRate * extSteps)) : 0;
-    var intervalAccel = (scheduleType === 'FI' || scheduleType === 'VI')
-      ? (intervalLate / Math.max(0.5, intervalEarly))
-      : 1.0;
-
-    return {
-      scheduleType: scheduleType,
-      param: param,
-      totalSteps: totalSteps,
-      extinctionAtStep: extAt,
-      series: series,
-      reinforcerSteps: reinforcerSteps,
-      totalResponses: cum,
-      totalReinforcers: reinforcerSteps.length,
-      preExtinctionRate: Number(preExtRate.toFixed(4)),
-      extinctionBurstPeakRate: Number(burstRate.toFixed(4)),
-      extinctionBurstRatio: Number(burstRatio.toFixed(4)),
-      extinctionResponses: extRespTotal,
-      postBurstExtinctionResponses: postBurstResp,
-      resistanceIndex: Number(resistanceIndex.toFixed(4)),
-      meanPostReinforcementPause: Number(meanPause.toFixed(3)),
-      intervalAccelerationRatio: Number(intervalAccel.toFixed(3)),
-      rateVariabilityCV: Number(rateVariabilityCV.toFixed(4))
-    };
-  }
-
-  function simulateRescorlaWagner(opts) {
-    var o = (opts && typeof opts === 'object') ? opts : {};
-    var alpha = _blClampNum(o.alpha, 0.05, 1.0, 0.4);
-    var beta = _blClampNum(o.beta, 0.05, 1.0, 0.5);
-    var lambda = _blClampNum(o.lambda, 0.1, 100, 1.0);
-    var acquisitionTrials = Math.round(_blClampNum(o.acquisitionTrials, 1, 100, 20));
-    var extinctionTrials = Math.round(_blClampNum(o.extinctionTrials, 0, 100, 15));
-    var lr = alpha * beta;
-
-    var v = 0;
-    var trials = [{
-      trial: 0,
-      phase: 'baseline',
-      targetLambda: 0,
-      predictionError: 0,
-      deltaV: 0,
-      associativeStrength: 0
-    }];
-
-    for (var i = 1; i <= acquisitionTrials; i++) {
-      var errA = lambda - v;
-      var dvA = lr * errA;
-      v = v + dvA;
-      trials.push({
-        trial: i,
-        phase: 'acquisition',
-        targetLambda: lambda,
-        predictionError: Number(errA.toFixed(6)),
-        deltaV: Number(dvA.toFixed(6)),
-        associativeStrength: Number(v.toFixed(6))
-      });
-    }
-    var finalAcquisitionV = Number(v.toFixed(6));
-
-    for (var j = 1; j <= extinctionTrials; j++) {
-      var errE = 0 - v;
-      var dvE = lr * errE;
-      v = Math.max(0, v + dvE);
-      trials.push({
-        trial: acquisitionTrials + j,
-        phase: 'extinction',
-        targetLambda: 0,
-        predictionError: Number(errE.toFixed(6)),
-        deltaV: Number(dvE.toFixed(6)),
-        associativeStrength: Number(v.toFixed(6))
-      });
-    }
-    var finalExtinctionV = Number(v.toFixed(6));
-    var trialsToHalf = lr >= 1 ? 1 : (Math.log(0.5) / Math.log(1 - lr));
-
-    return {
-      alpha: alpha,
-      beta: beta,
-      lambda: lambda,
-      learningRate: Number(lr.toFixed(6)),
-      acquisitionTrials: acquisitionTrials,
-      extinctionTrials: extinctionTrials,
-      totalTrials: acquisitionTrials + extinctionTrials,
-      trials: trials,
-      finalAcquisitionV: finalAcquisitionV,
-      finalExtinctionV: finalExtinctionV,
-      trialsToHalfAsymptote: Number(trialsToHalf.toFixed(3))
-    };
-  }
-
-  function _blCheckReducedMotion(propFlag) {
-    if (propFlag === true) return true;
-    try {
-      if (typeof document !== 'undefined') {
-        if (document.hidden === true) return true;
-        if (document.documentElement && document.documentElement.classList && document.documentElement.classList.contains('reduce-motion')) return true;
-        if (document.body && document.body.classList && document.body.classList.contains('reduce-motion')) return true;
-      }
-      if (blReducedMotion()) return true;
-    } catch (_) {}
-    return false;
-  }
-
-  function BehaviorCumulativeRecordCanvas(props) {
-    var R = (props && props.React) || (typeof window !== 'undefined' && window.React) || null;
-    if (!R || typeof R.createElement !== 'function') return null;
-    var el = R.createElement;
-    var useState = typeof R.useState === 'function' ? R.useState : function (v) { return [v, function () {}]; };
-    var useRef = typeof R.useRef === 'function' ? R.useRef : function (v) { return { current: v }; };
-    var useEffect = typeof R.useEffect === 'function' ? R.useEffect : function () {};
-    var uid = typeof R.useId === 'function' ? R.useId().replace(/[^A-Za-z0-9_-]/g, '') : 'blcumrec';
-
-    var themeName = 'dark';
-    if (props && (props.isContrast || props.theme === 'contrast')) themeName = 'contrast';
-    else if (props && (props.isDark === false || props.theme === 'light')) themeName = 'light';
-    var isContrast = themeName === 'contrast';
-    var isDark = themeName === 'dark';
-    var reduceMotion = _blCheckReducedMotion(props && props.reduceMotion);
-    var announce = (props && typeof props.announceToSR === 'function') ? props.announceToSR : null;
-
-    var stMode = useState('operant'), mode = stMode[0], setMode = stMode[1];
-    var stSched = useState('FR'), sched = stSched[0], setSched = stSched[1];
-    var stParam = useState(5), param = stParam[0], setParam = stParam[1];
-    var stExt = useState(true), useExtinction = stExt[0], setUseExtinction = stExt[1];
-    var stAlpha = useState(0.4), alpha = stAlpha[0], setAlpha = stAlpha[1];
-    var stBeta = useState(0.5), beta = stBeta[0], setBeta = stBeta[1];
-    var stDesc = useState(''), descText = stDesc[0], setDescText = stDesc[1];
-    var stSonify = useState(false), sonifying = stSonify[0], setSonifying = stSonify[1];
-    var stWidth = useState(640), cssWidth = stWidth[0], setCssWidth = stWidth[1];
-
-    var wrapRef = useRef(null);
-    var canvasRef = useRef(null);
-
-    var opRes = simulateOperantSchedule({
-      scheduleType: sched,
-      param: param,
-      extinctionAtStep: useExtinction ? 75 : null,
-      totalSteps: 120
-    });
-    var rwRes = simulateRescorlaWagner({
-      alpha: alpha,
-      beta: beta,
-      lambda: 1.0,
-      acquisitionTrials: 20,
-      extinctionTrials: 15
-    });
-
-    function getGraphAccess() {
-      if (typeof window === 'undefined') return null;
-      return (window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess || null;
-    }
-
-    function curveSamples() {
-      if (mode === 'rw') {
-        return rwRes.trials.map(function (tr) { return { x: tr.trial, y: tr.associativeStrength }; });
-      }
-      return opRes.series.map(function (pt) { return { x: pt.step, y: pt.cumulativeResponses }; });
-    }
-
-    function handleDescribe() {
-      var ga = getGraphAccess();
-      var samples = curveSamples();
-      var text = '';
-      var graphTitle = mode === 'rw' ? BL_PURE_COPY.chartTitleRw : (BL_PURE_COPY.chartTitleOp + opRes.scheduleType + '-' + opRes.param);
-      if (ga && typeof ga.describeGraph === 'function') {
-        var out = ga.describeGraph(samples, { name: graphTitle });
-        text = (out && out.text) ? String(out.text) : '';
-        if (text && typeof ga.announceNow === 'function') ga.announceNow(text, announce);
-      }
-      if (!text) {
-        if (mode === 'rw') {
-          text = BL_PURE_COPY.chartTitleRw + ' | ' + BL_PURE_COPY.metricAcqV + rwRes.finalAcquisitionV.toFixed(3) + ' | ' + BL_PURE_COPY.metricExtV + rwRes.finalExtinctionV.toFixed(3);
-        } else {
-          text = graphTitle + ' | ' + BL_PURE_COPY.metricResp + opRes.totalResponses + ' | ' + BL_PURE_COPY.metricReinf + opRes.totalReinforcers;
-        }
-        if (announce) announce(text);
-      }
-      setDescText(text);
-    }
-
-    function handleSonify() {
-      var ga = getGraphAccess();
-      if (!ga || typeof ga.sonifyPlan !== 'function') {
-        setDescText(BL_PURE_COPY.audioUnavailable);
-        return;
-      }
-      var key = 'behaviorlab-pure-curve';
-      if (typeof ga.isPlaying === 'function' && ga.isPlaying(key) && typeof ga.stop === 'function') {
-        ga.stop();
-        setSonifying(false);
-        return;
-      }
-      var plan = ga.sonifyPlan(curveSamples(), { duration: 2.2 });
-      if (typeof ga.playPlan === 'function') {
-        ga.playPlan(plan, { key: key, onEnd: function () { setSonifying(false); } });
-        setSonifying(true);
-      }
-    }
-
-    useEffect(function () {
-      var wrap = wrapRef.current;
-      if (!wrap) return;
-      function syncWidth() {
-        var rect = typeof wrap.getBoundingClientRect === 'function' ? wrap.getBoundingClientRect() : null;
-        var w = Math.round((rect && rect.width) || wrap.clientWidth || 640);
-        if (w >= 240) setCssWidth(Math.min(860, w));
-      }
-      syncWidth();
-      if (typeof ResizeObserver !== 'undefined') {
-        var ro = new ResizeObserver(syncWidth);
-        ro.observe(wrap);
-        return function () { ro.disconnect(); };
-      }
-      return undefined;
-    }, []);
-
-    useEffect(function () {
-      var canvas = canvasRef.current;
-      if (!canvas) return;
-      var cssW = Math.max(260, cssWidth);
-      var cssH = 260;
-      var dpr = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1));
-      canvas.width = Math.round(cssW * dpr);
-      canvas.height = Math.round(cssH * dpr);
-      canvas.style.width = cssW + 'px';
-      canvas.style.height = cssH + 'px';
-      canvas.setAttribute('data-hidpi-dpr', String(dpr));
-      var ctx2 = null;
-      try { ctx2 = canvas.getContext('2d'); } catch (_) { ctx2 = null; }
-      if (!ctx2 || typeof ctx2.fillRect !== 'function' || typeof ctx2.beginPath !== 'function' ||
-          typeof ctx2.stroke !== 'function' || typeof ctx2.arc !== 'function') return;
-      if (typeof ctx2.setTransform === 'function') ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-      var astPal = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
-        ? window.AlloStemTheme.palette(themeName)
-        : null;
-      var bg = isContrast ? '#000000' : (isDark ? ((astPal && astPal.canvas) || '#0f172a') : ((astPal && astPal.canvas) || '#ffffff'));
-      var plotBg = isContrast ? '#000000' : (isDark ? '#162033' : '#f8fafc');
-      var borderCol = isContrast ? '#ffff00' : (isDark ? '#475569' : '#cbd5e1');
-      var ink = isContrast ? '#ffffff' : (isDark ? '#f1f5f9' : '#0f172a');
-      var muted = isContrast ? '#ffff00' : (isDark ? '#cbd5e1' : '#475569');
-      var primaryCol = isContrast ? '#00ff00' : '#fbbf24';
-      var accentCol = isContrast ? '#00ffff' : '#38bdf8';
-      var extCol = isContrast ? '#ff80ff' : '#f87171';
-
-      if (typeof ctx2.save === 'function') ctx2.save();
-      ctx2.fillStyle = bg;
-      ctx2.fillRect(0, 0, cssW, cssH);
-
-      var padL = 48, padR = 20, padT = 28, padB = 38;
-      var plotW = Math.max(120, cssW - padL - padR);
-      var plotH = Math.max(110, cssH - padT - padB);
-      ctx2.fillStyle = plotBg;
-      ctx2.fillRect(padL, padT, plotW, plotH);
-      ctx2.strokeStyle = borderCol;
-      ctx2.lineWidth = 1.2;
-      if (typeof ctx2.strokeRect === 'function') ctx2.strokeRect(padL, padT, plotW, plotH);
-
-      ctx2.strokeStyle = isContrast ? '#444400' : (isDark ? 'rgba(148,163,184,0.16)' : 'rgba(15,23,42,0.1)');
-      ctx2.lineWidth = 1;
-      for (var gi = 1; gi <= 3; gi++) {
-        var gy = padT + (plotH * gi) / 4;
-        ctx2.beginPath(); ctx2.moveTo(padL, gy); ctx2.lineTo(padL + plotW, gy); ctx2.stroke();
-      }
-
-      if (mode === 'operant') {
-        var xMaxOp = Math.max(1, opRes.totalSteps - 1);
-        var yMaxOp = Math.max(10, Math.ceil(opRes.totalResponses / 10) * 10);
-        var sxOp = function (s) { return padL + (s / xMaxOp) * plotW; };
-        var syOp = function (y) { return padT + plotH - (y / yMaxOp) * plotH; };
-
-        if (opRes.extinctionAtStep !== null) {
-          var exX = sxOp(opRes.extinctionAtStep);
-          if (typeof ctx2.setLineDash === 'function') ctx2.setLineDash([5, 4]);
-          ctx2.strokeStyle = extCol;
-          ctx2.lineWidth = 1.6;
-          ctx2.beginPath(); ctx2.moveTo(exX, padT); ctx2.lineTo(exX, padT + plotH); ctx2.stroke();
-          if (typeof ctx2.setLineDash === 'function') ctx2.setLineDash([]);
-        }
-
-        ctx2.strokeStyle = primaryCol;
-        ctx2.lineWidth = 2.4;
-        ctx2.beginPath();
-        for (var i = 0; i < opRes.series.length; i++) {
-          var px = sxOp(opRes.series[i].step), py = syOp(opRes.series[i].cumulativeResponses);
-          if (i === 0) ctx2.moveTo(px, py); else ctx2.lineTo(px, py);
-        }
-        ctx2.stroke();
-
-        ctx2.strokeStyle = accentCol;
-        ctx2.lineWidth = 1.5;
-        for (var ri = 0; ri < opRes.reinforcerSteps.length; ri++) {
-          var rt = opRes.reinforcerSteps[ri];
-          var rx = sxOp(rt);
-          var ry = syOp(opRes.series[rt].cumulativeResponses);
-          ctx2.beginPath(); ctx2.moveTo(rx, ry - 4); ctx2.lineTo(rx + 4, ry + 5); ctx2.stroke();
-        }
-        var lastOp = opRes.series[opRes.series.length - 1];
-        ctx2.fillStyle = primaryCol;
-        ctx2.beginPath(); ctx2.arc(sxOp(lastOp.step), syOp(lastOp.cumulativeResponses), 4.5, 0, Math.PI * 2); ctx2.fill();
-
-        if (typeof ctx2.fillText === 'function') {
-          var titleStr = BL_PURE_COPY.chartTitleOp + opRes.scheduleType + '-' + opRes.param;
-          ctx2.fillStyle = ink;
-          ctx2.font = 'bold 11px sans-serif';
-          ctx2.textAlign = 'left';
-          ctx2.fillText(titleStr, padL, 17);
-          ctx2.fillStyle = muted;
-          ctx2.font = '10px sans-serif';
-          ctx2.textAlign = 'center';
-          ctx2.fillText(BL_PURE_COPY.axisTime, padL + plotW / 2, padT + plotH + 28);
-          ctx2.textAlign = 'right';
-          ctx2.fillText(String(yMaxOp), padL - 6, padT + 8);
-          ctx2.fillText('0', padL - 6, padT + plotH);
-        }
-      } else {
-        var xMaxRw = Math.max(1, rwRes.totalTrials);
-        var yMaxRw = rwRes.lambda * 1.1;
-        var sxRw = function (tr) { return padL + (tr / xMaxRw) * plotW; };
-        var syRw = function (val) { return padT + plotH - (val / yMaxRw) * plotH; };
-
-        if (typeof ctx2.setLineDash === 'function') ctx2.setLineDash([4, 4]);
-        ctx2.strokeStyle = muted;
-        ctx2.lineWidth = 1.2;
-        ctx2.beginPath(); ctx2.moveTo(padL, syRw(rwRes.lambda)); ctx2.lineTo(padL + plotW, syRw(rwRes.lambda)); ctx2.stroke();
-        var exTrialX = sxRw(rwRes.acquisitionTrials);
-        ctx2.strokeStyle = extCol;
-        ctx2.beginPath(); ctx2.moveTo(exTrialX, padT); ctx2.lineTo(exTrialX, padT + plotH); ctx2.stroke();
-        if (typeof ctx2.setLineDash === 'function') ctx2.setLineDash([]);
-
-        ctx2.strokeStyle = accentCol;
-        ctx2.lineWidth = 2.6;
-        ctx2.beginPath();
-        for (var ti = 0; ti < rwRes.trials.length; ti++) {
-          var tx = sxRw(rwRes.trials[ti].trial), ty = syRw(rwRes.trials[ti].associativeStrength);
-          if (ti === 0) ctx2.moveTo(tx, ty); else ctx2.lineTo(tx, ty);
-        }
-        ctx2.stroke();
-
-        var peakTrial = rwRes.trials[rwRes.acquisitionTrials];
-        if (peakTrial) {
-          ctx2.fillStyle = primaryCol;
-          ctx2.beginPath(); ctx2.arc(sxRw(peakTrial.trial), syRw(peakTrial.associativeStrength), 5.0, 0, Math.PI * 2); ctx2.fill();
-        }
-
-        if (typeof ctx2.fillText === 'function') {
-          ctx2.fillStyle = ink;
-          ctx2.font = 'bold 11px sans-serif';
-          ctx2.textAlign = 'left';
-          ctx2.fillText(BL_PURE_COPY.chartTitleRw, padL, 17);
-          ctx2.fillStyle = muted;
-          ctx2.font = '10px sans-serif';
-          ctx2.textAlign = 'center';
-          ctx2.fillText(BL_PURE_COPY.axisTrials, padL + plotW / 2, padT + plotH + 28);
-          ctx2.textAlign = 'right';
-          ctx2.fillText(rwRes.lambda.toFixed(1), padL - 6, syRw(rwRes.lambda) + 3);
-          ctx2.fillText('0.0', padL - 6, padT + plotH);
-        }
-      }
-      if (typeof ctx2.restore === 'function') ctx2.restore();
-    }, [cssWidth, mode, sched, param, useExtinction, alpha, beta, themeName, reduceMotion]);
-
-    var cardBg = isContrast ? '#000000' : (isDark ? '#1e293b' : '#ffffff');
-    var cardBorder = isContrast ? '#ffff00' : (isDark ? '#475569' : '#cbd5e1');
-    var inkText = isContrast ? '#ffffff' : (isDark ? '#f1f5f9' : '#0f172a');
-    var mutedText = isContrast ? '#ffff00' : (isDark ? '#cbd5e1' : '#475569');
-    var makeBtnStyle = function (active) {
-      return {
-        minHeight: 44,
-        padding: '8px 12px',
-        borderRadius: 8,
-        fontSize: 12,
-        fontWeight: 700,
-        cursor: 'pointer',
-        border: (isContrast ? '2px solid ' : '1px solid ') + (active ? (isContrast ? '#00ff00' : '#f59e0b') : cardBorder),
-        background: active ? (isContrast ? '#00ff00' : '#d97706') : (isContrast ? '#000000' : (isDark ? '#0f172a' : '#f1f5f9')),
-        color: active ? (isContrast ? '#000000' : '#ffffff') : inkText
-      };
-    };
-
-    var schedButtons = [
-      { id: 'FR', text: BL_PURE_COPY.schedFR, defParam: 5 },
-      { id: 'VR', text: BL_PURE_COPY.schedVR, defParam: 5 },
-      { id: 'FI', text: BL_PURE_COPY.schedFI, defParam: 12 },
-      { id: 'VI', text: BL_PURE_COPY.schedVI, defParam: 12 }
-    ];
-    var extBtnLabel = useExtinction ? BL_PURE_COPY.extOn : BL_PURE_COPY.extOff;
-    var sonifyLabel = sonifying ? BL_PURE_COPY.stopAudioBtn : BL_PURE_COPY.sonifyBtn;
-    var paramSliderText = BL_PURE_COPY.paramPrefix + String(param);
-    var alphaSliderText = BL_PURE_COPY.alphaPrefix + alpha.toFixed(2);
-    var betaSliderText = BL_PURE_COPY.betaPrefix + beta.toFixed(2);
-
-    var metricItems = mode === 'operant'
-      ? [
-          { k: 'm1', lbl: BL_PURE_COPY.metricResp, val: String(opRes.totalResponses) },
-          { k: 'm2', lbl: BL_PURE_COPY.metricReinf, val: String(opRes.totalReinforcers) },
-          { k: 'm3', lbl: BL_PURE_COPY.metricPause, val: opRes.meanPostReinforcementPause.toFixed(1) },
-          { k: 'm4', lbl: useExtinction ? BL_PURE_COPY.metricBurst : BL_PURE_COPY.metricScallop, val: useExtinction ? (opRes.extinctionBurstRatio.toFixed(2) + '\u00D7') : (opRes.intervalAccelerationRatio.toFixed(2) + '\u00D7') }
-        ]
-      : [
-          { k: 'm1', lbl: BL_PURE_COPY.metricAcqV, val: rwRes.finalAcquisitionV.toFixed(3) },
-          { k: 'm2', lbl: BL_PURE_COPY.metricExtV, val: rwRes.finalExtinctionV.toFixed(3) },
-          { k: 'm3', lbl: BL_PURE_COPY.metricRate, val: rwRes.learningRate.toFixed(3) },
-          { k: 'm4', lbl: BL_PURE_COPY.metricHalf, val: rwRes.trialsToHalfAsymptote.toFixed(1) }
-        ];
-
-    return el('section', {
-      ref: wrapRef,
-      'data-behaviorlab-pure-canvas-lab': 'true',
-      'aria-labelledby': uid + '-heading',
-      style: { padding: 14, borderRadius: 12, background: cardBg, border: (isContrast ? '2px solid ' : '1px solid ') + cardBorder, marginBottom: 14, color: inkText }
-    },
-      el('h3', { id: uid + '-heading', style: { margin: '0 0 6px', fontSize: 15, color: inkText } }, BL_PURE_COPY.heading),
-      el('p', { id: uid + '-caption', style: { margin: '0 0 10px', fontSize: 12, color: mutedText, lineHeight: 1.5 } }, BL_PURE_COPY.caption),
-      el('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 } },
-        el('button', {
-          type: 'button',
-          'data-bl-pure-mode': 'operant',
-          'aria-pressed': mode === 'operant' ? 'true' : 'false',
-          onClick: function () { setMode('operant'); },
-          style: makeBtnStyle(mode === 'operant')
-        }, BL_PURE_COPY.modeOperant),
-        el('button', {
-          type: 'button',
-          'data-bl-pure-mode': 'rw',
-          'aria-pressed': mode === 'rw' ? 'true' : 'false',
-          onClick: function () { setMode('rw'); },
-          style: makeBtnStyle(mode === 'rw')
-        }, BL_PURE_COPY.modeRw),
-        el('button', {
-          type: 'button',
-          'data-bl-pure-describe': 'true',
-          onClick: handleDescribe,
-          style: makeBtnStyle(false)
-        }, BL_PURE_COPY.describeBtn),
-        el('button', {
-          type: 'button',
-          'data-bl-pure-sonify': 'true',
-          onClick: handleSonify,
-          style: makeBtnStyle(sonifying)
-        }, sonifyLabel)
-      ),
-      mode === 'operant' ? el('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 } },
-        schedButtons.map(function (sb) {
-          return el('button', {
-            key: sb.id,
-            type: 'button',
-            'data-bl-pure-sched': sb.id,
-            'aria-pressed': sched === sb.id ? 'true' : 'false',
-            onClick: function () { setSched(sb.id); setParam(sb.defParam); },
-            style: makeBtnStyle(sched === sb.id)
-          }, sb.text);
-        }),
-        el('button', {
-          type: 'button',
-          'data-bl-pure-ext': 'true',
-          'aria-pressed': useExtinction ? 'true' : 'false',
-          onClick: function () { setUseExtinction(!useExtinction); },
-          style: makeBtnStyle(useExtinction)
-        }, extBtnLabel)
-      ) : null,
-      mode === 'operant'
-        ? el('div', { style: { marginBottom: 10 } },
-            el('label', { htmlFor: uid + '-param', style: { display: 'block', fontSize: 12, fontWeight: 700, color: inkText, marginBottom: 4 } }, paramSliderText),
-            el('input', {
-              id: uid + '-param',
-              type: 'range',
-              min: 2,
-              max: 24,
-              step: 1,
-              value: param,
-              onChange: function (e) { setParam(Number(e.target.value)); },
-              style: { width: '100%', minHeight: 44 }
-            })
-          )
-        : el('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 10, marginBottom: 10 } },
-            el('div', null,
-              el('label', { htmlFor: uid + '-alpha', style: { display: 'block', fontSize: 12, fontWeight: 700, color: inkText, marginBottom: 4 } }, alphaSliderText),
-              el('input', {
-                id: uid + '-alpha',
-                type: 'range',
-                min: 0.1,
-                max: 0.9,
-                step: 0.05,
-                value: alpha,
-                onChange: function (e) { setAlpha(Number(e.target.value)); },
-                style: { width: '100%', minHeight: 44 }
-              })
-            ),
-            el('div', null,
-              el('label', { htmlFor: uid + '-beta', style: { display: 'block', fontSize: 12, fontWeight: 700, color: inkText, marginBottom: 4 } }, betaSliderText),
-              el('input', {
-                id: uid + '-beta',
-                type: 'range',
-                min: 0.1,
-                max: 0.9,
-                step: 0.05,
-                value: beta,
-                onChange: function (e) { setBeta(Number(e.target.value)); },
-                style: { width: '100%', minHeight: 44 }
-              })
-            )
-          ),
-      el('canvas', {
-        ref: canvasRef,
-        'data-bl-pure-canvas': 'true',
-        role: 'img',
-        'aria-labelledby': uid + '-heading ' + uid + '-caption',
-        style: { display: 'block', maxWidth: '100%', borderRadius: 8, marginBottom: 10 }
-      }),
-      el('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(145px, 1fr))', gap: 8, fontSize: 12 } },
-        metricItems.map(function (mt) {
-          return el('div', { key: mt.k, style: { padding: 8, borderRadius: 8, border: '1px solid ' + cardBorder } },
-            el('strong', null, mt.lbl), mt.val);
-        })
-      ),
-      descText ? el('p', {
-        role: 'status',
-        'data-bl-pure-description': 'true',
-        style: { margin: '8px 0 0', fontSize: 12, color: mutedText, lineHeight: 1.45 }
-      }, descText) : null
-    );
-  }
-
-  try {
-    window.__alloBehaviorLabPure = Object.assign(window.__alloBehaviorLabPure || {}, {
-      simulateOperantSchedule: simulateOperantSchedule,
-      simulateRescorlaWagner: simulateRescorlaWagner,
-      BehaviorCumulativeRecordCanvas: BehaviorCumulativeRecordCanvas
-    });
-  } catch (_) {}
-
   function BehaviorLabSheetExportBar(p) {
     var R = p.React;
     var st = R.useState(false);
@@ -1910,7 +1139,6 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     desc: 'Operant conditioning through a virtual Skinner box, then the same science applied to school settings. 9 progressive levels (positive reinforcement, shaping, extinction, FR / VR / FI / VI schedules, discrimination, chaining, DRO, Pavlov) with a 2D and a 3D chamber view; Schedule Sleuth for reading cumulative-response curves. The second half is human behaviour: the four functions of behaviour, a Function Sleuth of classroom FBA vignettes, a token-economy builder, a BIP outline, ABA history and ethics, and a neurodiversity-affirming critique of the field. Teaches concepts, not clinical competence. Sister tool to PetsLab (pet training) and School Behavior Toolkit (school-wide practice).',
     color: 'slate',
     category: 'science',
-    themeMode: 'native',
     questHooks: [
       { id: 'reach_level_3', label: 'Advance to level 3 in behavior analysis', icon: '\uD83D\uDCCA', check: function(d) { return (d.blLevel || 1) >= 3; }, progress: function(d) { return 'Level ' + (d.blLevel || 1) + '/3'; } },
       { id: 'record_10_data', label: 'Record 10 data points on the cumulative record', icon: '\uD83D\uDCDD', check: function(d) { return (d.blCumRecord || []).length >= 10; }, progress: function(d) { return (d.blCumRecord || []).length + '/10 points'; } },
@@ -2424,53 +1652,18 @@ dataRef.current = d;
             if (s <= 0) s += 2147483646;
             function rnd() { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }
 
-            // Fleshler-Hoffman (1962) constant-probability progression of N values
-            // yielding a constant hazard rate for authentic VR and VI schedules:
-            //   v_i = mean * (1 + ln(N) + (N - i)*ln(N - i) - (N - i + 1)*ln(N - i + 1))
-            function buildFleshlerHoffman(mean, count) {
-              var N = Math.max(4, count || 12);
-              var vals = [];
-              for (var i = 1; i <= N; i++) {
-                var term = i === N
-                  ? mean * (1 + Math.log(N))
-                  : mean * (1 + Math.log(N) + (N - i) * Math.log(N - i) - (N - i + 1) * Math.log(N - i + 1));
-                vals.push(Math.max(1, Math.round(term)));
-              }
-              return vals;
-            }
-            // Separate deterministic PRNG for Fleshler-Hoffman bag shuffles so
-            // variable-schedule draws do not perturb the response-rate stream.
-            var bs = (((seed | 0) ^ 1540483477) * 31 + 17) % 2147483647;
-            if (bs <= 0) bs += 2147483646;
-            function bagRnd() { bs = (bs * 16807) % 2147483647; return (bs - 1) / 2147483646; }
-            function makeShuffleBag(mean, count, minVal) {
-              var base = buildFleshlerHoffman(mean, count);
-              var bag = [];
-              return function draw() {
-                if (bag.length === 0) {
-                  bag = base.slice();
-                  for (var j = bag.length - 1; j > 0; j--) {
-                    var k = Math.floor(bagRnd() * (j + 1));
-                    var tmp = bag[j]; bag[j] = bag[k]; bag[k] = tmp;
-                  }
-                }
-                return Math.max(minVal || 1, bag.pop());
-              };
-            }
-
-            var drawVarRatio = sch.ratio ? makeShuffleBag(sch.ratio, 12, 1) : null;
-            var drawVarInterval = sch.interval ? makeShuffleBag(sch.interval, 12, 2) : null;
-
-            // A VARIABLE schedule draws from a Fleshler-Hoffman progression without
-            // replacement; a FIXED one uses the same requirement every time.
+            // A VARIABLE schedule draws a fresh requirement after every reinforcer;
+            // a FIXED one uses the same number every time. That difference is the
+            // whole distinction, so it is modelled rather than faked with a
+            // different response rate.
             function nextRatio() {
-              return sch.pattern === 'high-steady' && drawVarRatio
-                ? drawVarRatio()
+              return sch.pattern === 'high-steady'
+                ? Math.max(1, Math.round(sch.ratio * (0.4 + rnd() * 1.2)))
                 : sch.ratio;
             }
             function nextInterval() {
-              return sch.pattern === 'low-steady' && drawVarInterval
-                ? drawVarInterval()
+              return sch.pattern === 'low-steady'
+                ? Math.max(2, Math.round(sch.interval * (0.35 + rnd() * 1.3)))
                 : sch.interval;
             }
 
@@ -2484,11 +1677,12 @@ dataRef.current = d;
               if (pause > 0) { pause--; rate = 0; }
               else if (sch.pattern === 'scallop') {
                 // Fixed interval: responding is near zero just after a reinforcer
-                // and accelerates as the interval runs out, clamped strictly <= 0.98.
-                var frac = Math.min(1, sinceReinf / Math.max(1, intervalReq));
-                rate = Math.min(0.98, 0.01 + 0.97 * Math.pow(frac, 3.4));
+                // and accelerates as the interval runs out. The concavity IS the
+                // scallop, so it is generated, not asserted in the caption.
+                var frac = Math.min(1.2, sinceReinf / intervalReq);
+                rate = 0.012 + 1.15 * frac * frac * frac;
               } else {
-                rate = Math.min(0.98, sch.runRate);
+                rate = sch.runRate;
               }
               if (rnd() < rate && cum < BL_SCHED_R) {
                 cum++;
@@ -2838,23 +2032,6 @@ dataRef.current = d;
           var blSoundOn = d.blSoundOn === undefined ? true : d.blSoundOn;
 
           var blSandboxTarget = d.blSandboxTarget || 'pressLever';
-          var blSandboxSchedule = d.blSandboxSchedule || 'CRF';
-          var blSandboxParam = Math.max(1, Math.min(30, Number(d.blSandboxParam) || 3));
-          var blSandboxRespCount = d.blSandboxRespCount || 0;
-          var blSandboxLastReinfTick = d.blSandboxLastReinfTick || 0;
-          var blSandboxNextReq = d.blSandboxNextReq || blSandboxParam;
-          var blCumWindow = Math.max(40, Number(d.blCumWindow) || 120);
-          var blCumOffset = Math.max(0, Number(d.blCumOffset) || 0);
-
-          // Fleshler-Hoffman constant-probability sampler for live Sandbox VR/VI schedules
-          function blDrawFleshlerHoffmanSample(mean) {
-            var N = 12;
-            var i = 1 + Math.floor(Math.random() * N);
-            var term = i === N
-              ? mean * (1 + Math.log(N))
-              : mean * (1 + Math.log(N) + (N - i) * Math.log(N - i) - (N - i + 1) * Math.log(N - i + 1));
-            return Math.max(1, Math.round(term));
-          }
 
 
 
@@ -3097,21 +2274,10 @@ dataRef.current = d;
               }
               _blAnimId.current = requestAnimationFrame(blFrame);
             }
-            var _blChamberRo = null;
-            if (typeof ResizeObserver === 'function') {
-              try {
-                _blChamberRo = new ResizeObserver(function () {
-                  var cvR = _blCvRef.current || document.getElementById('bl-chamber-canvas');
-                  if (cvR && dataRef.current.blChamberView !== '3d') drawChamber(cvR, _blAnimState.current);
-                });
-                _blChamberRo.observe(cv);
-              } catch (e) { _blChamberRo = null; }
-            }
             if (_blAnimId.current) cancelAnimationFrame(_blAnimId.current);
             blFrame();
             return function() {
               if (_blAnimId.current) { cancelAnimationFrame(_blAnimId.current); _blAnimId.current = 0; }
-              if (_blChamberRo) { try { _blChamberRo.disconnect(); } catch (e) {} _blChamberRo = null; }
               if (_blIoRef.current && _blIoRef.current.io) {
                 try { _blIoRef.current.io.disconnect(); } catch (e) {}
               }
@@ -3457,39 +2623,6 @@ dataRef.current = d;
               }
             }
 
-            // Level 6 (Sandbox): live operant reinforcement schedules (CRF / FR / VR / FI / VI + Extinction)
-            if (blLevel === 6) {
-              if (blSandboxSchedule === 'EXT') {
-                var extLog = blAbcLog.slice();
-                extLog.unshift({ tick: blTick, a: 'Sandbox EXT (Extinction)', b: ACTION_LABELS[actionToReinforce] || actionToReinforce, c: '\u274C No food \u2014 Extinction active', t: Date.now() });
-                upd('blAbcLog', extLog.slice(0, 50));
-                if (addToast) addToast(__alloT('stem.behaviorlab.toast_extinction_started', '\uD83D\uDEAB Extinction phase started. Do NOT deliver food.'), 'warning');
-                return;
-              }
-              if (actionToReinforce === blTargetBehavior) {
-                if (blSandboxSchedule === 'FR' || blSandboxSchedule === 'VR') {
-                  var reqRatio = blSandboxSchedule === 'FR' ? blSandboxParam : Math.max(1, blSandboxNextReq || blSandboxParam);
-                  if (blSandboxRespCount < reqRatio) {
-                    var srLog = blAbcLog.slice();
-                    srLog.unshift({ tick: blTick, a: blSandboxSchedule + '-' + blSandboxParam + ' schedule', b: ACTION_LABELS[actionToReinforce] || actionToReinforce, c: '\u274C No food \u2014 response ' + blSandboxRespCount + ' of ' + reqRatio, t: Date.now() });
-                    upd('blAbcLog', srLog.slice(0, 50));
-                    if (addToast) addToast(blSandboxSchedule + '-' + blSandboxParam + ': response ' + blSandboxRespCount + ' of ' + reqRatio + '.', 'warning');
-                    return;
-                  }
-                } else if (blSandboxSchedule === 'FI' || blSandboxSchedule === 'VI') {
-                  var reqInt = blSandboxSchedule === 'FI' ? blSandboxParam : Math.max(1, blSandboxNextReq || blSandboxParam);
-                  var elapsedInt = Math.max(0, blTick - blSandboxLastReinfTick);
-                  if (elapsedInt < reqInt) {
-                    var siLog = blAbcLog.slice();
-                    siLog.unshift({ tick: blTick, a: blSandboxSchedule + '-' + blSandboxParam + ' schedule', b: ACTION_LABELS[actionToReinforce] || actionToReinforce, c: '\u274C No food \u2014 ' + elapsedInt + '/' + reqInt + ' ticks elapsed', t: Date.now() });
-                    upd('blAbcLog', siLog.slice(0, 50));
-                    if (addToast) addToast(blSandboxSchedule + '-' + blSandboxParam + ': ' + elapsedInt + ' of ' + reqInt + ' ticks elapsed.', 'warning');
-                    return;
-                  }
-                }
-              }
-            }
-
             // Level 7: behavior chain check — only allow reinforce on completed chain
 
             if (blLevel === 7) {
@@ -3610,17 +2743,6 @@ dataRef.current = d;
 
             }
 
-            // Level 6: reset sandbox schedule counter & draw next Fleshler-Hoffman requirement
-            if (blLevel === 6 && actionToReinforce === blTargetBehavior) {
-              upd('blSandboxRespCount', 0);
-              upd('blSandboxLastReinfTick', blTick);
-              if (blSandboxSchedule === 'VR' || blSandboxSchedule === 'VI') {
-                upd('blSandboxNextReq', blDrawFleshlerHoffmanSample(blSandboxParam));
-              } else {
-                upd('blSandboxNextReq', blSandboxParam);
-              }
-            }
-
           }
 
 
@@ -3656,7 +2778,7 @@ dataRef.current = d;
 
               var newCumDwell = blCumRecord.concat([{ tick: newTick, cum: cumCount2, burst: false }]);
 
-              if (newCumDwell.length > 2000) newCumDwell = newCumDwell.slice(-2000);
+              if (newCumDwell.length > 200) newCumDwell = newCumDwell.slice(-200);
 
               upd('blCumRecord', newCumDwell);
 
@@ -3774,10 +2896,6 @@ dataRef.current = d;
             }
 
 
-            // Initialize weights ONCE before proximity shaping so shaping + extinction
-            // drift accumulate cleanly instead of being overwritten by a later var init.
-            var newWeights = Object.assign({}, blWeights);
-
             // ── Delta-based proximity shaping ──
 
             // Track rolling position history (last 5 positions)
@@ -3810,13 +2928,17 @@ dataRef.current = d;
 
               if (blProxRelevant && proxDelta > 5) {
 
+                var w2 = Object.assign({}, newWeights);
+
                 // Proportional boost: bigger approach = bigger reinforcement
 
                 var boost = proxDelta > 15 ? 0.6 : 0.3;
 
-                newWeights.approachLever = Math.min(40, (newWeights.approachLever || 10) + boost);
+                w2.approachLever = Math.min(40, (w2.approachLever || 10) + boost);
 
-                newWeights.pressLever = Math.min(12, (newWeights.pressLever || 3) + boost * 0.5);
+                w2.pressLever = Math.min(12, (w2.pressLever || 3) + boost * 0.5);
+
+                newWeights = w2;
 
               }
 
@@ -3834,9 +2956,6 @@ dataRef.current = d;
               cumCount++;
 
               upd('blLastTargetTick', newTick);
-              if (blLevel === 6) {
-                upd('blSandboxRespCount', blSandboxRespCount + 1);
-              }
 
             }
 
@@ -3854,7 +2973,7 @@ dataRef.current = d;
 
             var newCumRecord = blCumRecord.concat([{ tick: newTick, cum: cumCount, burst: isBurstTick }]);
 
-            if (newCumRecord.length > 2000) newCumRecord = newCumRecord.slice(-2000);
+            if (newCumRecord.length > 200) newCumRecord = newCumRecord.slice(-200);
 
 
             // Level 7: chain step tracking
@@ -3913,7 +3032,8 @@ dataRef.current = d;
 
 
             // Natural extinction drift (unreinforced actions slowly return to baseline)
-            // Applied cumulatively to the already-shaped `newWeights` object.
+
+            var newWeights = Object.assign({}, blWeights);
 
             var wKeys = Object.keys(newWeights);
 
@@ -3927,11 +3047,6 @@ dataRef.current = d;
 
               }
 
-            }
-
-            // Level 6 Sandbox Extinction: decay target behavior gradually toward baseline
-            if (blLevel === 6 && blSandboxSchedule === 'EXT' && newWeights[blTargetBehavior] > defaultWeights[blTargetBehavior]) {
-              newWeights[blTargetBehavior] = Math.max(defaultWeights[blTargetBehavior], newWeights[blTargetBehavior] - 0.85);
             }
 
 
@@ -4183,7 +3298,7 @@ dataRef.current = d;
             if (!ctx) return;
 
             // HiDPI support
-            var dpr = Math.max(1, Math.min(2.5, window.devicePixelRatio || 1));
+            var dpr = window.devicePixelRatio || 1;
             var targetW = canvas.offsetWidth || 420;
             var targetH = 280;
             if (canvas.width !== Math.round(targetW * dpr) || canvas.height !== Math.round(targetH * dpr)) {
@@ -5143,7 +4258,7 @@ dataRef.current = d;
 
             var H = 130;
 
-            var cumDpr = Math.max(1, Math.min(2.5, window.devicePixelRatio || 1));
+            var cumDpr = window.devicePixelRatio || 1;
 
             if (canvas.width !== Math.round(W * cumDpr) || canvas.height !== Math.round(H * cumDpr)) {
 
@@ -5159,13 +4274,7 @@ dataRef.current = d;
 
             ctx.setTransform(cumDpr, 0, 0, cumDpr, 0, 0);
 
-            var fullData = blCumRecord;
-            var winLen = blCumWindow >= 2000 ? fullData.length : Math.min(fullData.length, blCumWindow);
-            var maxOffset = Math.max(0, fullData.length - winLen);
-            var clampedOffset = Math.min(blCumOffset, maxOffset);
-            var endIdx = fullData.length - clampedOffset;
-            var startIdx = Math.max(0, endIdx - winLen);
-            var data = fullData.slice(startIdx, endIdx);
+            var data = blCumRecord;
 
 
             // Background — subtle laboratory chart gradient
@@ -5447,17 +4556,10 @@ dataRef.current = d;
             };
           }, []);
 
-          // ── Render cumulative record canvas (not rAF — only needs tick-rate updates + ResizeObserver) ──
+          // ── Render cumulative record canvas (not rAF — only needs tick-rate updates) ──
           React.useEffect(function () {
             var cumCv = document.getElementById('bl-cumrecord-canvas');
             drawCumRecord(cumCv);
-            if (!cumCv || typeof ResizeObserver !== 'function') return;
-            var cumRo = null;
-            try {
-              cumRo = new ResizeObserver(function () { drawCumRecord(cumCv); });
-              cumRo.observe(cumCv);
-            } catch (e) { cumRo = null; }
-            return function () { if (cumRo) { try { cumRo.disconnect(); } catch (e) {} } };
           });
 
           // ── Tick timer (independent of canvas rendering) ──
@@ -6038,7 +5140,7 @@ dataRef.current = d;
                     }, style: { flex: 1, minHeight: 44, padding: 4, fontSize: 10, fontWeight: 700, borderRadius: 4, border: '1px solid ' + sm.border, background: sm.bg, color: sm.color, cursor: 'pointer' } }, __alloT('stem.behaviorlab.log', '\uD83D\uDCCB Log')),
                     React.createElement("button", { type: "button", onClick: function() { setIQ({ schedule: 'FR3', reinforcerStrength: 5, alternativeReward: 3, extinctionTime: 5 }); }, style: { minHeight: 44, minWidth: 44, padding: '4px 10px', fontSize: 10, borderRadius: 4, border: '1px solid #1e293b', background: '#0a0a1a', color: '#94a3b8', cursor: 'pointer' } }, __alloT('stem.behaviorlab.reset', 'Reset'))
                   ),
-                  iq.log.length > 0 && React.createElement("div", { tabIndex: 0, style: { maxHeight: 60, overflow: 'auto', padding: 4, borderRadius: 4, background: '#0a0a1a', border: '1px solid #1e293b', marginBottom: 6, fontSize: 9, fontFamily: 'monospace', lineHeight: 1.4 } },
+                  iq.log.length > 0 && React.createElement("div", { style: { maxHeight: 60, overflow: 'auto', padding: 4, borderRadius: 4, background: '#0a0a1a', border: '1px solid #1e293b', marginBottom: 6, fontSize: 9, fontFamily: 'monospace', lineHeight: 1.4 } },
                     iq.log.slice(-5).map(function(e, i) { return React.createElement("div", { key: i }, e.t + '  ' + e.state + ' \u00B7 ' + e.s + ' str' + e.str + ' alt' + e.alt + ' \u2192 ' + e.p); })
                   ),
                   React.createElement("label", { htmlFor: 'behaviorlab-hypothesis', style: { display: 'block', fontSize: 10, fontWeight: 700, opacity: 0.85, marginBottom: 3 } }, __alloT('stem.behaviorlab.your_hypothesis_why_does_vr_resist_ext', 'Your hypothesis (why does VR resist extinction so much?)')),
@@ -6859,7 +5961,7 @@ dataRef.current = d;
 
                   : __alloT('stem.behaviorlab.extinction_in_progress', "\u23F3 Extinction in progress\u2026 watch the response record.")),
 
-              // Level 6: sandbox target selector + live Reinforcement Schedule controls (CRF / FR / VR / FI / VI + Extinction)
+              // Level 6: sandbox target selector
 
               blLevel === 6 && React.createElement("select", {
 
@@ -6883,60 +5985,6 @@ dataRef.current = d;
 
               )
 
-            ),
-
-            // ── Level 6 Sandbox: Live Reinforcement Schedule Controls (CRF / FR / VR / FI / VI + EXT) ──
-            blLevel === 6 && React.createElement("div", {
-              'data-sandbox-schedules': 'true',
-              style: Object.assign({ background: 'rgba(30,41,59,0.62)', borderRadius: 14, padding: '10px 12px', border: '1px solid rgba(99,102,241,0.34)', display: 'flex', flexDirection: 'column', gap: 8 }, glass)
-            },
-              React.createElement("div", { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 } },
-                React.createElement("span", { style: { fontSize: 11, fontWeight: 800, color: '#c7d2fe', textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.behaviorlab.schedules_of_reinforcement', 'Schedules of Reinforcement')),
-                React.createElement("span", { 'data-sandbox-schedule-status': 'true', style: { fontSize: 11, fontWeight: 700, color: blSandboxSchedule === 'EXT' ? '#fca5a5' : '#fcd34d' } },
-                  blSandboxSchedule === 'CRF' ? ('CRF \u00B7 ' + __alloT('stem.behaviorlab.on_schedule', 'On Schedule')) :
-                  blSandboxSchedule === 'EXT' ? ('EXT \u00B7 ' + __alloT('stem.behaviorlab.extinction', 'Extinction')) :
-                  (blSandboxSchedule === 'FR' || blSandboxSchedule === 'VR')
-                    ? (blSandboxSchedule + '-' + blSandboxParam + ' \u00B7 ' + blSandboxRespCount + '/' + (blSandboxSchedule === 'FR' ? blSandboxParam : blSandboxNextReq) + ' ' + __alloT('stem.behaviorlab.responses_in_block', 'Responses'))
-                    : (blSandboxSchedule + '-' + blSandboxParam + ' \u00B7 ' + Math.max(0, blTick - blSandboxLastReinfTick) + '/' + (blSandboxSchedule === 'FI' ? blSandboxParam : blSandboxNextReq) + ' ' + __alloT('stem.behaviorlab.canvas_axis_time_ticks', 'Time (ticks)'))
-                )
-              ),
-              React.createElement("div", { role: 'group', 'aria-label': __alloT('stem.behaviorlab.schedules_of_reinforcement', 'Schedules of Reinforcement'), style: { display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' } },
-                ['CRF', 'FR', 'VR', 'FI', 'VI', 'EXT'].map(function (sid) {
-                  var isOn = blSandboxSchedule === sid;
-                  return React.createElement("button", {
-                    key: sid,
-                    type: 'button',
-                    'aria-pressed': isOn,
-                    onClick: function () {
-                      upd('blSandboxSchedule', sid);
-                      upd('blSandboxRespCount', 0);
-                      upd('blSandboxLastReinfTick', blTick);
-                      upd('blSandboxNextReq', (sid === 'VR' || sid === 'VI') ? blDrawFleshlerHoffmanSample(blSandboxParam) : blSandboxParam);
-                    },
-                    style: {
-                      minHeight: 34, padding: '4px 10px', borderRadius: 999, fontSize: 11, fontWeight: 800, cursor: 'pointer',
-                      background: isOn ? (sid === 'EXT' ? '#ef4444' : '#6366f1') : 'rgba(15,23,42,0.75)',
-                      color: isOn ? '#ffffff' : '#cbd5e1',
-                      border: isOn ? '1px solid #a5b4fc' : '1px solid rgba(148,163,184,0.35)'
-                    }
-                  }, sid === 'EXT' ? ('EXT (' + __alloT('stem.behaviorlab.extinction', 'Extinction') + ')') : sid);
-                }),
-                (blSandboxSchedule !== 'CRF' && blSandboxSchedule !== 'EXT') && React.createElement("label", { style: { display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 11, fontWeight: 700, color: '#e2e8f0', marginLeft: 'auto' } },
-                  (blSandboxSchedule === 'FR' || blSandboxSchedule === 'VR'
-                    ? __alloT('stem.behaviorlab.responses_in_block', 'Responses')
-                    : __alloT('stem.behaviorlab.canvas_axis_time_ticks', 'Time (ticks)')) + ': ' + blSandboxParam,
-                  React.createElement("input", {
-                    type: 'range', min: 2, max: 15, step: 1, value: blSandboxParam,
-                    'aria-label': __alloT('stem.behaviorlab.pick_the_schedule', 'Pick the schedule'),
-                    onChange: function (e) {
-                      var nv = Number(e.target.value);
-                      upd('blSandboxParam', nv);
-                      upd('blSandboxNextReq', (blSandboxSchedule === 'VR' || blSandboxSchedule === 'VI') ? blDrawFleshlerHoffmanSample(nv) : nv);
-                    },
-                    style: { width: 96, accentColor: '#818cf8' }
-                  })
-                )
-              )
             ),
 
 
@@ -7563,39 +6611,7 @@ dataRef.current = d;
                   React.createElement('span', { className: 'behaviorlab-telemetry-pill' }, blT('stem.behaviorlab.cum_pts_badge', '{n} pts', { n: blCumRecord.length })),
                   React.createElement('span', { className: 'behaviorlab-telemetry-pill' }, blT('stem.behaviorlab.cum_rate_badge', '{rate}/min', { rate: blTick > 0 ? (blLevelScore / blTick * 60).toFixed(1) : '0.0' }))
                 ),
-                React.createElement('div', { style: { display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' } },
-                  React.createElement('span', { style: { fontSize: 10.5, color: 'var(--bl-muted)', fontWeight: 700 } }, __alloT('stem.behaviorlab.cum_slope_legend', 'Steeper slope = higher response rate')),
-                  [60, 120, 300, 2000].map(function (wSize) {
-                    var activeWin = blCumWindow === wSize;
-                    return React.createElement('button', {
-                      key: wSize, type: 'button', 'aria-pressed': activeWin,
-                      onClick: function () { upd('blCumWindow', wSize); upd('blCumOffset', 0); },
-                      style: { padding: '2px 7px', borderRadius: 999, fontSize: 10, fontWeight: 800, cursor: 'pointer',
-                        background: activeWin ? '#f59e0b' : 'rgba(15,23,42,0.75)', color: activeWin ? '#0f172a' : '#cbd5e1',
-                        border: '1px solid rgba(245,158,11,0.35)' }
-                    }, wSize >= 2000 ? __alloT('stem.behaviorlab.running_total', 'Running total') : wSize + 't');
-                  })
-                )
-              ),
-              blCumRecord.length > blCumWindow && blCumWindow < 2000 && React.createElement('div', {
-                'data-cum-scroll': 'true',
-                style: { display: 'flex', alignItems: 'center', gap: 8, padding: '4px 10px', background: 'rgba(15,23,42,0.75)', borderBottom: '1px solid rgba(245,158,11,0.18)', fontSize: 10.5, color: '#cbd5e1' }
-              },
-                React.createElement('span', null, __alloT('stem.behaviorlab.canvas_axis_time_ticks', 'Time (ticks)')),
-                React.createElement('input', {
-                  type: 'range', min: 0, max: Math.max(0, blCumRecord.length - blCumWindow), step: 1,
-                  value: Math.max(0, blCumRecord.length - blCumWindow) - Math.min(blCumOffset, Math.max(0, blCumRecord.length - blCumWindow)),
-                  'aria-label': __alloT('stem.behaviorlab.cum_record_heading', 'Cumulative Response Record'),
-                  onChange: function (e) {
-                    var maxOff = Math.max(0, blCumRecord.length - blCumWindow);
-                    upd('blCumOffset', Math.max(0, maxOff - Number(e.target.value)));
-                  },
-                  style: { flex: 1, accentColor: '#f59e0b' }
-                }),
-                blCumOffset > 0 && React.createElement('button', {
-                  type: 'button', onClick: function () { upd('blCumOffset', 0); },
-                  style: { padding: '2px 8px', borderRadius: 6, background: '#f59e0b', color: '#0f172a', fontWeight: 800, fontSize: 10, border: 'none', cursor: 'pointer' }
-                }, __alloT('stem.behaviorlab.time', 'Time \u2192'))
+                React.createElement('span', { style: { fontSize: 10.5, color: 'var(--bl-muted)', fontWeight: 700 } }, __alloT('stem.behaviorlab.cum_slope_legend', 'Steeper slope = higher response rate'))
               ),
 
               React.createElement("canvas", {
@@ -7699,10 +6715,11 @@ dataRef.current = d;
 
                     a.href = url; a.download = 'abc_log_level' + blLevel + '.csv';
 
-                    var okD = false;
-                    try { document.body.appendChild(a); a.click(); okD = true; } finally { if (a.parentNode) a.parentNode.removeChild(a); setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, okD ? 1500 : 0); }
+                    document.body.appendChild(a); a.click(); document.body.removeChild(a);
 
-                    if (okD && addToast) addToast(__alloT('stem.behaviorlab.toast_abc_exported', '\uD83D\uDCE5 ABC log exported as CSV.'), 'success');
+                    setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
+
+                    if (addToast) addToast(__alloT('stem.behaviorlab.toast_abc_exported', '\uD83D\uDCE5 ABC log exported as CSV.'), 'success');
 
                   },
 
@@ -7943,7 +6960,7 @@ dataRef.current = d;
                     // record. These four small multiples exist to be compared by
                     // slope, so a soft upscale on a 2x display costs the reader the
                     // one property the panel is built around.
-                    var slDpr = Math.max(1, Math.min(2.5, window.devicePixelRatio || 1));
+                    var slDpr = window.devicePixelRatio || 1;
                     if (cvs.width !== Math.round(w * slDpr) || cvs.height !== Math.round(286 * slDpr)) {
                       cvs.width = Math.round(w * slDpr);
                       cvs.height = Math.round(286 * slDpr);
@@ -8821,15 +7838,6 @@ dataRef.current = d;
 
             ),
 
-            React.createElement(BehaviorCumulativeRecordCanvas, {
-              React: React,
-              isDark: !(ctx && (ctx.isContrast || ctx.theme === 'contrast')) && !(ctx && ctx.isDark === false && ctx.theme === 'light'),
-              isContrast: !!(ctx && (ctx.isContrast || ctx.theme === 'contrast')),
-              theme: ctx && ctx.theme,
-              reduceMotion: !!(ctx && ctx.reduceMotion),
-              announceToSR: announceToSR
-            }),
-
             // \u2500\u2500 Contingency diagram \u2500\u2500
 
 
@@ -8898,7 +7906,7 @@ dataRef.current = d;
           return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>';
         }).join('');
         var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
-          '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; object-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'">' +
+          '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'; object-src \'none\'">' +
           '<meta name="referrer" content="no-referrer"><title>Behavior Lab Sheet</title>' +
           '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:780px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#1e293b;margin:0 0 6px;}h2{color:#334155;margin:18px 0 6px;font-size:16px;}.idbar{display:flex;flex-wrap:wrap;gap:14px;border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;margin:12px 0;font-size:13px;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#f1f5f9;}.box{border:1.5px solid #475569;border-radius:8px;padding:12px;background:#f8fafc;margin-top:14px;}@media print{body{margin:0;}}@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;}}@media (forced-colors: active){.box,.idbar,th,td{border-color:CanvasText;}}</style></head><body><main>' +
           '<h1>AlloFlow Behavior Lab Sheet</h1>' +

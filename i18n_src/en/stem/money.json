@@ -1344,6 +1344,10 @@
     "ways_cap_all": "Every way to make {v}",
     "path_ways": "Find every way to make an amount",
     "ways_band": "Every way",
-    "ways_band_hint": "Find all the sets of coins that make one amount. A list in order shows that none is missing."
+    "ways_band_hint": "Find all the sets of coins that make one amount. A list in order shows that none is missing.",
+    "export_lab_sheet_aria": "Export printable zero-PII Money Math Lab Sheet HTML",
+    "export_lab_sheet": "Lab Sheet (.html)",
+    "sr_sheet_exported": "Exported printable zero-PII Money Math Lab Sheet (.html).",
+    "toast_sheet_exported": "Money Math Lab Sheet (.html) downloaded"
   }
 }

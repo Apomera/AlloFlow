@@ -208,7 +208,7 @@
     var svg = svgEl(doc, 'svg', {
       viewBox: '0 0 ' + W + ' ' + H,
       class: 'gm-visual-svg',
-      role: 'img',
+      role: 'group',
       'data-gm-kind': prob ? prob.kind : 'none',
       'aria-label': 'Interactive geometry visual for ' + (prob ? prob.expr : 'geometry')
     });
@@ -401,14 +401,17 @@
     return lines.join('\n') + '\n';
   }
 
-  function buildGeomExitCheckHtml(problems, title) {
+  function buildGeomExitCheckHtml(problems, title, opts) {
     var vp = (root && root.AlloPacketMathVisualPractice) || (typeof require === 'function' ? require('./packets_math_visual_practice.js') : null);
     if (!vp || typeof vp.buildHtml !== 'function') return '';
     var list = (Array.isArray(problems) ? problems : []).slice(0, 5);
     if (!list.length) return '';
+    var o = opts && typeof opts === 'object' ? opts : {};
     return vp.buildHtml({
       title: (title || 'Geometry, Angles & Volume') + ' — Exit Check',
+      studioTitle: 'Geometry, Angles & Volume',
       mode: 'check',
+      homeLang: o.homeLang || '',
       items: list.map(function (p, i) {
         return { id: 'gm-ec-' + (i + 1), prompt: 'Solve: ' + p.expr, answer: fmt(p.answerVal), hint: p.cue };
       })
@@ -601,11 +604,50 @@
       else $('gm-expr').textContent = prob.expr;
 
       var vis = $('gm-visual');
+      var wasGeomDiscOpen = !!(vis && vis.querySelector('details.math-model-table-disclosure[open]'));
       vis.replaceChildren();
       vis.appendChild(buildGeomVisualSvg(doc, prob, {
         showGrid: showGrid, showPerim: showPerim, activeLayers: activeLayers,
         showSquares: showSquares || ph === 'fix', stepAngle: stepAngle || ph === 'fix', revealAnswer: rev || ph === 'fix'
       }));
+      var geomRows = [];
+      var geomSummary = '';
+      var showAns = !!(rev || ph === 'fix');
+      if (prob.kind === 'area_rect') {
+        geomSummary = 'Rectangle with length ' + fmt(prob.l) + ' and width ' + fmt(prob.w) + '.';
+        geomRows.push(['Shape', 'Rectangle'], ['Length (l)', fmt(prob.l)], ['Width (w)', fmt(prob.w)], ['Answer', showAns ? String(prob.answerText) : 'Hidden until Reveal']);
+      } else if (prob.kind === 'area_tri') {
+        geomSummary = 'Triangle with base ' + fmt(prob.b) + ' and height ' + fmt(prob.h) + '.';
+        geomRows.push(['Shape', 'Triangle'], ['Base (b)', fmt(prob.b)], ['Height (h)', fmt(prob.h)], ['Answer', showAns ? String(prob.answerText) : 'Hidden until Reveal']);
+      } else if (prob.kind === 'angle') {
+        geomSummary = 'Angle relationship (' + String(prob.angleType || 'angle') + ') with total measure ' + String(prob.totalDeg) + ' degrees.';
+        geomRows.push(['Total measure', String(prob.totalDeg) + '°']);
+        if (Array.isArray(prob.given)) prob.given.forEach(function (gDeg, gi) { geomRows.push(['Given angle ' + (gi + 1), fmt(gDeg) + '°']); });
+        geomRows.push(['Unknown angle (x)', showAns ? (fmt(prob.answerVal) + '°') : 'Hidden until Reveal']);
+      } else if (prob.kind === 'volume_prism') {
+        var maxL = Math.max(1, Math.min(8, Math.round(prob.h || 3)));
+        var shownL = Math.min(maxL, activeLayers);
+        geomSummary = 'Rectangular prism with base area ' + fmt(prob.baseArea) + ' square units and full height ' + fmt(prob.h) + '.';
+        geomRows.push(['Base layer area', fmt(prob.baseArea) + ' sq units'], ['Full height (h)', fmt(prob.h)], ['Displayed layers', shownL + ' of ' + maxL], ['Volume', showAns ? String(prob.answerText) : 'Hidden until Reveal']);
+      } else if (prob.kind === 'volume_cyl') {
+        geomSummary = 'Cylinder with radius ' + fmt(prob.r) + ' and height ' + fmt(prob.h) + '.';
+        geomRows.push(['Radius (r)', fmt(prob.r)], ['Height (h)', fmt(prob.h)], ['Volume', showAns ? String(prob.answerText) : 'Hidden until Reveal']);
+      } else if (prob.kind === 'pyth') {
+        geomSummary = 'Right triangle for Pythagorean theorem (a² + b² = c²).';
+        geomRows.push(['Leg a', fmt(prob.a)], ['Leg b', (prob.solveFor === 'b' && !showAns) ? 'Hidden until Reveal' : fmt(prob.b)], ['Hypotenuse c', (prob.solveFor === 'c' && !showAns) ? 'Hidden until Reveal' : fmt(prob.c)]);
+      }
+      var mrGm = (typeof window === 'object' && window && window.AlloPacketMathRender) || (typeof globalThis === 'object' && globalThis && globalThis.AlloPacketMathRender);
+      if (geomRows.length && mrGm && typeof mrGm.createVisualModelDisclosure === 'function') {
+        var gmDisc = mrGm.createVisualModelDisclosure(doc, {
+          kind: 'geometry-' + String(prob.kind || 'model'),
+          caption: 'Geometry visual measurements for ' + String(prob.expr || ''),
+          summary: geomSummary,
+          headers: ['Attribute', 'Value'],
+          rows: geomRows
+        });
+        if (wasGeomDiscOpen) gmDisc.open = true;
+        vis.appendChild(gmDisc);
+      }
 
       $('gm-cue-box').textContent = (ph === 'check' && !rev) ? 'Write the matching formula and unit label (units, sq units, or cubic units), then press Reveal (R).' : prob.stepsText;
       $('gm-answer-box').textContent = (rev || ph === 'fix') ? prob.answerText : 'Answer hidden — press Reveal (R)';
@@ -704,7 +746,7 @@
     $('gm-setup-docx').addEventListener('click', function () { downloadDocx($('gm-setup-status')); });
     $('gm-done-docx').addEventListener('click', function () { downloadDocx($('gm-done-status')); });
     function downloadExitCheck(statusEl) {
-      var html = buildGeomExitCheckHtml(parseGeomLines($('gm-problems').value), activeTitle);
+      var html = buildGeomExitCheckHtml(parseGeomLines($('gm-problems').value), activeTitle, { homeLang: $('gm-home-lang') ? $('gm-home-lang').value : '' });
       if (html && CORE && typeof CORE.downloadBlob === 'function') { CORE.downloadBlob(doc, win, 'Packets-geom-exit-check.html', html, 'text/html;charset=utf-8'); if (statusEl) statusEl.textContent = 'Downloaded sealed 5-item Exit Check (.html).'; }
     }
     $('gm-setup-exit-check').addEventListener('click', function () { downloadExitCheck($('gm-setup-status')); });

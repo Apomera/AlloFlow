@@ -3079,7 +3079,7 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                 }
             } catch (stripErr) {
                 warnLog('IMS student key-strip aborted export', stripErr);
-                addToast(stripErr && stripErr.message ? stripErr.message : 'IMS export stopped: could not verify teacher answer keys were removed.', 'error');
+                addToast(stripErr && stripErr.message ? stripErr.message : _alloW2T('export_status.ims_key_strip_stopped', 'IMS export stopped: could not verify teacher answer keys were removed.'), 'error');
                 return false;
             }
         }
@@ -3167,7 +3167,7 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
         });
         if (_imsStripAbortError) {
             warnLog('IMS student key-strip aborted export', _imsStripAbortError);
-            addToast(_imsStripAbortError.message || 'IMS export stopped: could not verify teacher answer keys were removed.', 'error');
+            addToast(_imsStripAbortError.message || _alloW2T('export_status.ims_key_strip_stopped', 'IMS export stopped: could not verify teacher answer keys were removed.'), 'error');
             return false;
         }
         if (!packagedEntries.length) {
@@ -3203,7 +3203,7 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
             } catch (err) {
                 if (err && err._alloTeacherStripFailed) {
                     warnLog('IMS full-page key-strip aborted export', err);
-                    addToast(err.message || 'IMS export stopped: could not verify teacher answer keys were removed.', 'error');
+                    addToast(err.message || _alloW2T('export_status.ims_key_strip_stopped', 'IMS export stopped: could not verify teacher answer keys were removed.'), 'error');
                     return false;
                 }
                 warnLog('IMS full-page render failed; packaging separate resources', err);

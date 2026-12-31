@@ -12169,7 +12169,7 @@ function updateCoreRig3d(dt3d) {
     });
     return out;
   }
-  function geologyKept() { try { var s = geologyStore(); return geologyProgress(JSON.parse((s && s.getItem(GEOLOGY_KEEP_KEY)) || '{}')); } catch (e) { return {}; } }
+  function geologyKept() { try { var s = geologyStore(); return geologyProgress(JSON.parse((s && s.getItem(GEOLOGY_KEEP_KEY)) || '{}', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; })); } catch (e) { return {}; } }
   function geologyKeep(text) { try { var s = geologyStore(); if (s && text !== '{}' && text.length < 20000 && s.getItem(GEOLOGY_KEEP_KEY) !== text) s.setItem(GEOLOGY_KEEP_KEY, text); } catch (e) {} }
   // ── Draw the layers: predict a buried boundary between a few boreholes ──
   // Nine points along a west–east line. Three of them are boreholes; the student sets the depth of the others.
@@ -14785,6 +14785,7 @@ function updateCoreRig3d(dt3d) {
         el('canvas', {
           ref: canvasRef,
           role: 'img',
+          'data-a11y-static': 'true',
           'aria-labelledby': headingId,
           'aria-describedby': summaryId,
           'data-geology-pt-facies-canvas': 'true',

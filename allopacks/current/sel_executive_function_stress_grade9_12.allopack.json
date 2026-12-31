@@ -51,7 +51,7 @@
           },
           {
             "id": "sef-goal-scramble",
-            "label": "Win the glossary Word Scramble",
+            "label": "Try every word in Word Scramble",
             "kind": "game",
             "gameType": "wordScramble",
             "resourceRef": "sef-glossary"
@@ -59,8 +59,9 @@
           {
             "id": "sef-goal-sort",
             "label": "Complete the Executive Function Concept Sort",
-            "kind": "visited",
-            "resourceRef": "sef-sort"
+            "kind": "game",
+            "resourceRef": "sef-sort",
+            "gameType": "conceptSort"
           },
           {
             "id": "sef-goal-quiz",

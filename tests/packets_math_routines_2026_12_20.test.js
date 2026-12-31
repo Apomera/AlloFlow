@@ -10,12 +10,12 @@ const answers = id => byId(id).map(i => i.answer);
 const draw = (item, stage) => new DOMParser().parseFromString(visual(item, stage), 'image/svg+xml').documentElement;
 
 describe('Packets short math lessons', () => {
-  it('loads as a standalone classic script and provides distinct examples for all six areas', () => {
+  it('loads as a standalone classic script and provides distinct examples for all seven areas', () => {
     const browser = {};
     const source = readFileSync(require.resolve('../packets_math_routines.js'), 'utf8');
     new Function('window', 'module', source)(browser, undefined);
     expect(browser.AlloPacketMathRoutines.routines).toEqual(routines);
-    expect(new Set(routines.map(r => r.category)).size).toBe(6);
+    expect(new Set(routines.map(r => r.category)).size).toBe(7);
     expect(new Set(all.map(i => i.id)).size).toBe(all.length);
     for (const routine of routines) {
       expect(new Set(routine.items.map(i => i.prompt)).size).toBeGreaterThanOrEqual(4);
@@ -30,13 +30,18 @@ describe('Packets short math lessons', () => {
 
   it('checks the prerequisites and units on real-world applications', () => {
     const warmups = [2, 5, 4 + 1, 4, 4 + 4, 10 - 6, 12 - 10, 6 / 2, 6 / 2, 2 * 3, 5 - 4,
-      2 * 2, 6, 6 / 2, 10 * 10, 4, 100 / 25, 8 + 7, 3 * 5, 10 - 4];
+      2 * 2, 6, 6 / 2, 10 * 10, 4, 100 / 25, 8 + 7, 3 * 5, 10 - 4, 2 * 3 + 1, 8, 7];
     expect(routines.map(r => r.warmup.answer)).toEqual(warmups.map(String));
     expect(new Set(routines.map(r => r.explain.question)).size).toBe(routines.length);
     for (const r of routines) {
       expect(r.warmup.prompt && r.warmup.model && r.explain.listen).toBeTruthy();
       if (['equivalent-fractions', 'decimal-to-percent', 'percent-to-decimal', 'fraction-to-percent'].includes(r.id)) continue;
-      for (const example of [r.items[3], r.extra[2], r.review[2]]) expect(example.unit, example.id).toBeTruthy();
+      for (const example of [r.items[3], r.extra[2], r.review[2]]) {
+        if (r.id === 'quadratic-area-factor' && !example.build.askConst) {
+          expect(example.prompt).toMatch(/coefficient/);
+          expect(example.unit).toBe('');
+        } else expect(example.unit, example.id).toBeTruthy();
+      }
     }
   });
 
@@ -53,7 +58,19 @@ describe('Packets short math lessons', () => {
         const visible = [item.hint, item.step.question, ...item.step.choices, item.step.why, item.step.cue, image.getAttribute('aria-label'),
           ...Array.from(image.querySelectorAll('text'), t => t.textContent)].join(' ');
         const exact = new RegExp('(?:^|[^0-9.])' + item.answer.replace('.', '\\.') + '(?![0-9%])');
-        expect(visible, item.id + ' ' + stage).not.toMatch(exact);
+        // A median is in the list, and a coefficient or intercept can equal
+        // the answer. Keep the givens and reject a solved expression or marker.
+        if (item.build.kind === 'coordinate') {
+          expect(visible).not.toMatch(/intersecting at|(?:^|\s)x\s*=\s*[-0-9]/i);
+          expect(image.querySelector('circle')).toBeNull();
+        } else if (item.build.kind === 'data_plot') {
+          expect(visible).not.toMatch(/(?:median|mean)\s*(?:=|is|:)\s*\d/i);
+          expect(image.querySelector('[stroke-dasharray]')).toBeNull();
+          expect(image.querySelectorAll('circle')).toHaveLength(item.build.values.length);
+        } else if (item.build.kind === 'distributive') {
+          expect(visible).not.toMatch(/x²\s*\+|(?:term|coefficient)\s*(?:=|is|:)\s*\d/i);
+          expect(image.getAttribute('aria-label')).not.toContain(' showing ');
+        } else expect(visible, item.id + ' ' + stage).not.toMatch(exact);
       }
       expect(draw(item, 'model').localName).toBe('svg');
       expect(solution).not.toMatch(/NaN|undefined|Infinity|<script|href=|<foreignObject/);
@@ -133,6 +150,32 @@ describe('Packets short math lessons', () => {
         case 'combine-and-share': expected = a / b; break;
         case 'groups-then-change': expected = a - b; break;
         case 'missing-start': expected = labels[2].includes('+') ? a - b : a + b; break;
+        case 'linear-systems-intersect': {
+          const { m, m2, b: left, b2: right } = item.build;
+          expect([a, b]).toEqual([m[0] - m2, right - left]);
+          expected = b / a;
+          expect(m[0] * expected + left).toBe(m2 * expected + right);
+          break;
+        }
+        case 'quadratic-area-factor': {
+          const spec = item.build;
+          expect([a, b]).toEqual([spec.a + spec.b, spec.a * spec.b]);
+          expected = spec.askConst ? b : a;
+          break;
+        }
+        case 'data-center-outlier': {
+          const sorted = [...item.build.values].sort((x, y) => x - y);
+          const n = sorted.length;
+          expect(a).toBe(sorted[0]);
+          if (item.build.measure === 'mean') {
+            expect(b).toBe(sorted.reduce((sum, v) => sum + v, 0));
+            expected = b / n;
+          } else {
+            expect(b).toBe(sorted[n - 1]);
+            expected = (sorted[Math.floor((n - 1) / 2)] + sorted[Math.floor(n / 2)]) / 2;
+          }
+          break;
+        }
         default: throw Error('Add the step check for ' + strategy);
       }
       expect(String(expected), item.id).toBe(item.answer);
@@ -142,7 +185,7 @@ describe('Packets short math lessons', () => {
   it('lets learners construct every model with the offered moves before seeing an unfinished equation', () => {
     const models = require('../packets_math_models.js')();
     const items = all.concat(routines.flatMap(r => [r.reason.item, ...r.compare.items, ...r.rounds, ...r.practice.items]));
-    expect(items).toHaveLength(540);
+    expect(items).toHaveLength(621);
     for (const item of items) {
       const spec = item.build;
       let state = [], view = models.task(spec, state);
@@ -231,6 +274,32 @@ describe('Packets short math lessons', () => {
           act(1, spec.changes[0] > 0 ? 1 : 0);
           answer = spec.end - spec.changes[1] - spec.changes[0];
           break;
+        case 'coordinate':
+          answer = (spec.b2 - spec.b) / (spec.m[0] - spec.m2);
+          expect(view.guide).not.toContain('(' + answer + ',');
+          act(0, 1, answer);
+          expect(view.equation).toContain('x = ?');
+          break;
+        case 'distributive': {
+          const term = n => (n === 1 ? '' : n) + 'x';
+          const boxes = ['x²', term(spec.b), term(spec.a), String(spec.a * spec.b)];
+          boxes.forEach((value, row) => act(row, view.rows[row].moves.findIndex(move => move.title === value)));
+          answer = spec.askConst ? spec.a * spec.b : spec.a + spec.b;
+          expect(view.equation).toContain(spec.askConst ? 'constant term' : '?x');
+          break;
+        }
+        case 'data_plot': {
+          const sorted = [...spec.values].sort((x, y) => x - y);
+          const n = sorted.length;
+          const total = sorted.reduce((sum, v) => sum + v, 0);
+          const mid = (sorted[Math.floor((n - 1) / 2)] + sorted[Math.floor(n / 2)]) / 2;
+          const mean = spec.measure === 'mean';
+          act(0, 1);
+          act(1, view.rows[1].moves.findIndex(move => Number(move.title) === (mean ? total : mid)));
+          answer = mean ? total / n : mid;
+          expect(view.equation).toContain(mean ? '÷' : 'Median');
+          break;
+        }
         default: throw Error(item.id);
       }
       expect(view.cue, item.id).toBe('');
@@ -265,11 +334,11 @@ describe('Packets short math lessons', () => {
   it('uses separate reasoning examples including valid solutions and a correct number with a flawed method', () => {
     expect(routines.map(r => r.reason.item.answer)).toEqual([
       '3', '7', '8', '24', '25', '13', '7', '4', '7', '4', '5', '9/12', '6/9', '8/15',
-      '6%', '0.09', '15%', '8', '15', '9'
+      '6%', '0.09', '15%', '8', '15', '9', '4', '21', '8'
     ]);
     expect(routines.map(r => r.reason.verdict)).toEqual([
       'A', 'Both', 'B', 'A', 'Both', 'B', 'Both', 'A', 'B', 'B', 'Both', 'A', 'Both', 'A',
-      'B', 'Both', 'B', 'Both', 'A', 'B'
+      'B', 'Both', 'B', 'Both', 'A', 'B', 'B', 'B', 'A'
     ]);
     for (const r of routines) {
       const reason = r.reason;
@@ -279,13 +348,15 @@ describe('Packets short math lessons', () => {
       expect(visual(reason.item, 'question')).not.toBe(visual(reason.item, 'model'));
       expect(draw(reason.item, 'model').getAttribute('aria-label')).toBeTruthy();
     }
+    expect(routines[20].reason.reply).toContain('(4, 13)');
+    expect(routines[21].reason.reply).toContain('3 × 7 = 21');
     expect(routines[7].reason.why).toContain('right number');
     for (const i of [9, 10]) expect(draw(routines[i].reason.item, 'question').querySelectorAll('circle')).toHaveLength(14);
   });
 
   it('separates teaching, extra practice and later review with an unscored strategy decision for each task', () => {
-    expect(all).toHaveLength(200);
-    expect(all.filter(i => i.step.choices[0] === i.step.answer)).toHaveLength(100);
+    expect(all).toHaveLength(230);
+    expect(all.filter(i => i.step.choices[0] === i.step.answer)).toHaveLength(115);
     for (const r of routines) {
       expect(r.review).toHaveLength(3);
       expect(r.extra).toHaveLength(3);
@@ -308,6 +379,9 @@ describe('Packets short math lessons', () => {
       for (const svg of diagrams) expect(svg).not.toMatch(/NaN|undefined|Infinity|<script|href=|<foreignObject/);
     }
     const first = (name, stage) => draw(byId(name)[0], stage).getAttribute('aria-label');
+    expect(first('linear-systems-intersect', 'first')).toContain('equal');
+    expect(first('linear-systems-intersect', 'second')).toContain('Collect');
+    expect(first('data-center-outlier', 'second')).toContain('each end');
     expect(first('make-ten', 'first')).toContain('+2 lands on 10');
     expect(first('make-ten', 'second')).toContain('5 = 2 + 3');
     expect(first('make-ten', 'second')).not.toContain('13');
@@ -317,7 +391,7 @@ describe('Packets short math lessons', () => {
     expect(first('missing-start', 'second')).toContain('18 + 5 = 23');
   });
 
-  it('checks all 60 review answers including cases where nobody needs an additional car', () => {
+  it('checks all 69 review answers including cases where nobody needs an additional car', () => {
     const keys = {
       'five-frame': [3, 4, 2], 'ten-frame': [8, 7, 9],
       'count-on': [8 + 3, 2 + 5, 4 + 9], doubles: [4 * 2, 7 * 2, 9 * 2],
@@ -332,7 +406,8 @@ describe('Packets short math lessons', () => {
       'fraction-to-percent': ['25%', '60%', '70%'],
       'combine-and-share': [(16 + 12) / 4, (17 + 13) / 3, (12 + 8) / 5],
       'groups-then-change': [4 * 7 - 5, 3 * 8 - 6, 5 * 6 - 11],
-      'missing-start': [16 + 3 - 5, 15 - 4 + 6, 31 + 8 - 12]
+      'missing-start': [16 + 3 - 5, 15 - 4 + 6, 31 + 8 - 12],
+      'linear-systems-intersect': [4, 3, 4], 'quadratic-area-factor': [10, 7, 24], 'data-center-outlier': [7, 8, 8]
     };
     for (const r of routines) expect(r.review.map(i => i.answer), r.id).toEqual(keys[r.id].map(String));
     const exact = routines.find(r => r.id === 'enough-space').review[1];
@@ -340,7 +415,7 @@ describe('Packets short math lessons', () => {
     expect(draw(exact, 'model').querySelectorAll('circle')).toHaveLength(18);
   });
 
-  it('checks all 60 additional practice answers separately from the later review', () => {
+  it('checks all 69 additional practice answers separately from the later review', () => {
     const keys = {
       'five-frame': [4, 2, 3], 'ten-frame': [6, 9, 7],
       'count-on': [7 + 2, 3 + 10, 8 + 4], doubles: [2 * 2, 10 * 2, 11 * 2],
@@ -355,7 +430,8 @@ describe('Packets short math lessons', () => {
       'fraction-to-percent': ['80%', '30%', '45%'],
       'combine-and-share': [(15 + 9) / 3, (14 + 16) / 5, (19 + 17) / 4],
       'groups-then-change': [5 * 7 - 9, 4 * 8 - 11, 6 * 4 - 7],
-      'missing-start': [17 + 4 - 6, 21 - 8 + 5, 23 - 3 + 9]
+      'missing-start': [17 + 4 - 6, 21 - 8 + 5, 23 - 3 + 9],
+      'linear-systems-intersect': [3, 2, 3], 'quadratic-area-factor': [7, 14, 11], 'data-center-outlier': [6, 9, 9]
     };
     for (const r of routines) expect(r.extra.map(i => i.answer), r.id).toEqual(keys[r.id].map(String));
   });

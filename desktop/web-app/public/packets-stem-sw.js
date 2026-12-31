@@ -4,7 +4,7 @@
 (function (sw) {
   'use strict';
 
-  var CACHE_NAME = 'alloflow-packets-stem-shell-v8';
+  var CACHE_NAME = 'alloflow-packets-stem-shell-v9';
   var NAV_TIMEOUT_MS = 2500;
   var ALLOWED_PATHS = [
     'packets-pilot-kit.html',
@@ -36,6 +36,7 @@
     'packets_vpat_data.js',
     'packets-stem-host.css',
     'packets-stem-host.js',
+    'packets-offline-client.js',
     'packets-stem-utils.css',
     'packets-fonts.css',
     'packets_at_report.js',
@@ -49,17 +50,17 @@
     'vendor/react-dom.production.min.js',
     'vendor/fonts/Lexend-latin.woff2',
     'vendor/fonts/AtkinsonHyperlegible-latin.woff2',
-    'stem_lab/stem_graph_access.js',
-    'stem_lab/stem_tool_graphcalc.js',
-    'stem_lab/stem_tool_algebracas.js',
-    'stem_lab/stem_tool_statslab.js',
-    'stem_lab/stem_tool_calculus.js',
-    'stem_lab/stem_tool_optics.js',
-    'stem_lab/stem_tool_magnetism.js',
-    'stem_lab/stem_tool_chembalance.js',
-    'stem_lab/stem_tool_punnett.js',
-    'stem_lab/stem_tool_dna.js',
-    'stem_lab/stem_tool_physics.js'
+    'packets_runtime/stem_lab/stem_graph_access.js',
+    'packets_runtime/stem_lab/stem_tool_graphcalc.js',
+    'packets_runtime/stem_lab/stem_tool_algebracas.js',
+    'packets_runtime/stem_lab/stem_tool_statslab.js',
+    'packets_runtime/stem_lab/stem_tool_calculus.js',
+    'packets_runtime/stem_lab/stem_tool_optics.js',
+    'packets_runtime/stem_lab/stem_tool_magnetism.js',
+    'packets_runtime/stem_lab/stem_tool_chembalance.js',
+    'packets_runtime/stem_lab/stem_tool_punnett.js',
+    'packets_runtime/stem_lab/stem_tool_dna.js',
+    'packets_runtime/stem_lab/stem_tool_physics.js'
   ];
 
   var VANITY_MAP = {

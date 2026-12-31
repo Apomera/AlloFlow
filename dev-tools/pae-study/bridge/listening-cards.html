@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'none'; media-src data:; style-src 'sha256-__STYLE__'; script-src 'sha256-__SCRIPT__'">
+<title>Listen and point · AlloFlow Learning Lab</title>
+<style>
+*{box-sizing:border-box}
+:root{font:16px/1.45 "Segoe UI",system-ui,sans-serif;--ink:#133247;--teal:#00685f;--foam:#e0f2ed;--line:#aec7c3;color:var(--ink);background:#f9f8f2}
+body,h1,h2,p{margin:0}body{padding:0 0 env(safe-area-inset-bottom)}main{width:min(100%,52rem);padding:clamp(.85rem,3.7vw,2rem);margin:auto}
+[hidden]{display:none!important}
+button,summary{font:inherit;font-weight:700;cursor:pointer;touch-action:manipulation;min-height:48px;color:inherit}
+button{display:flex;align-items:center;justify-content:center;gap:.65rem;border:1.5px solid var(--line);background:white;padding:.75rem 1rem;border-radius:1rem}
+button:focus-visible,summary:focus-visible{outline:4px solid #145bc2;outline-offset:3px}
+h1:focus{outline:none}h1{font-size:clamp(1.85rem,6vw,2.65rem);line-height:1.1;letter-spacing:-.038em;margin:.8rem 0}
+h2{font-size:1.1rem;display:flex;align-items:center;gap:.6rem;margin:1.2rem 0 .65rem}h2 b{border-radius:50%;display:grid;place-items:center;background:var(--foam);color:var(--teal);width:1.9rem;height:1.9rem;font-size:.95rem;flex:none}
+.kicker,.row{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;justify-content:space-between}
+.kicker{border-top:5px solid var(--teal);padding-top:.8rem;font-size:.87rem;color:var(--teal);letter-spacing:.04em;font-weight:750}
+.tag{font-size:.79rem;border-radius:.55rem;background:var(--foam);padding:.28rem .6rem}
+.intro{max-width:58ch}.small,details{color:#39566a;font-size:.94rem}.small{margin-top:1rem}
+.fields{display:grid;gap:.75rem;grid-template-columns:repeat(2,minmax(0,1fr))}
+.topic{font-size:1.07rem;padding:.6rem;justify-content:start;text-align:start;overflow-wrap:anywhere;min-width:0}.topic svg{width:min(4.2rem,100%);flex:none}
+[aria-pressed=true]{border-color:var(--teal);background:var(--foam);box-shadow:inset 0 0 0 1px var(--teal)}
+#sentences{display:grid;gap:.6rem}.cue{display:grid;grid-template-columns:1.5rem minmax(5.8rem,auto) 1fr;text-align:start;font-weight:500;gap:.7rem}
+.cue b{font-size:.94rem}.cue::before{content:"";width:1.15rem;height:1.15rem;border-radius:50%;border:2px solid #53747b;background:white}
+.cue[aria-pressed=true]::before{background:var(--teal);box-shadow:inset 0 0 0 4px white;border-color:var(--teal)}
+.primary{background:var(--teal);color:white;border:0;box-shadow:0 3px 0 #06423c;font-size:1.15rem;font-weight:750;padding:.9rem}
+.primary svg,#back svg{width:1.5rem;height:1.5rem;flex:none}
+#show{width:100%;margin:1.1rem 0 .8rem}
+#different{width:100%;margin:.7rem 0 0;color:var(--teal);border-color:#53747b}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+details{border-top:1px solid var(--line);margin-top:1rem}summary{padding:.75rem .1rem;color:var(--teal)}
+ol{margin:.1rem 0 .6rem;padding-left:1.35rem}li{padding-left:.25rem;margin-bottom:.5rem}
+#round{text-align:center}#round .row{margin-bottom:1rem}#back{padding:.5rem .85rem;color:var(--teal)}
+.audio-controls{display:flex;flex-wrap:wrap;gap:.65rem;align-items:center;justify-content:center;margin:.95rem auto 1.45rem}
+#listen{width:min(100%,20rem);margin:0;min-height:66px;font-size:1.32rem}
+#slow{min-height:48px;padding:.75rem 1rem;color:var(--teal);border-color:#53747b}
+#slow[aria-pressed=true]{background:var(--foam);border-color:var(--teal);color:#004f48}
+#listen svg{width:1.85rem;height:1.85rem}#listen.playing{background:#ffcd61;color:var(--ink);box-shadow:0 3px 0 #875a09}
+#problem{padding:.85rem 1rem;border-radius:.85rem;background:#fff0c8;margin-bottom:.7rem}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;justify-content:center}
+.card{position:relative;min-width:0;min-height:0;aspect-ratio:1;padding:.45rem;border-radius:1.2rem;width:100%;box-shadow:0 3px 0 #c2d9d4}
+.card svg{width:100%;height:auto}
+.card[aria-pressed=true]{border-color:#1252a0;box-shadow:0 0 0 3px #1252a0;background:#e7f1ff}
+.card[aria-pressed=true]::after{content:"";position:absolute;right:.28rem;top:.28rem;width:1rem;height:1rem;background:#1252a0;border:3px solid white;border-radius:50%}
+#round .small{font-size:1rem}button:active{box-shadow:none}#paper{display:none}
+@media(max-width:610px){
+ .topic{flex-direction:column;justify-content:center;text-align:center;gap:.18rem;font-size:1rem}.topic svg{width:3.4rem}
+ .cue{grid-template-columns:1.35rem 1fr;gap:.1rem .7rem;padding:.6rem .75rem}.cue::before{grid-row:span 2}
+ .cards{gap:.8rem}.card{padding:.32rem;border-radius:1rem}
+}
+@media(max-width:610px) and (orientation:portrait){
+ .cards{margin:auto;max-width:25rem;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .card:last-child{grid-column:1/-1;width:calc((100% - .8rem)/2);justify-self:center}
+}
+@media screen and (min-width:500px) and (max-height:530px) and (orientation:landscape){
+ main{padding:.6rem 1rem}#round .row{margin-bottom:.1rem}#round h1{font-size:1.3rem;margin:0;flex:1}#round .tag{display:none}
+ #round{display:grid;grid-template-columns:auto 1fr minmax(9rem,auto);gap:.7rem 1rem;align-items:center}
+ .audio-controls{margin:0;justify-content:end}
+ #listen{width:auto;min-height:48px;margin:0;padding:.5rem .75rem;font-size:1rem}
+ #slow{padding:.5rem .75rem;font-size:.95rem}
+ .cards,#problem,#round .small{grid-column:1/-1}.cards{width:clamp(min(100%,16rem),calc(300vh - 360px),100%);justify-self:center}
+ #round .small{margin:0}
+}
+@media(forced-colors:active){button[aria-pressed=true]{outline:4px double Highlight;outline-offset:-6px}}
+@page{size:letter;margin:.6in}
+@media print{
+ :root{font-size:11pt;background:white}main{width:100%;padding:0}#setup,#round{display:none!important}#paper{display:block}
+ #paper>div{grid-template-columns:repeat(3,1fr);max-width:none;gap:.6rem}
+ #paper svg{width:100%;padding:.42rem;border:1px dashed #567}#paper p{margin:.6rem 0}
+ #paper h2{margin-top:1.8rem}
+}
+</style>
+</head>
+<body>
+<main>
+<section id="setup" aria-labelledby="title">
+<div class="kicker"><span>AlloFlow · Learning Lab</span><span class="tag">Staff copy</span></div>
+<h1 id="title" tabindex="-1">Listen and point</h1>
+<p class="intro">Choose a sentence before showing the screen. The learner can point or tap. This activity saves no names, answers or scores.</p>
+<h2 id="task-title"><b aria-hidden="true">1</b> Choose a task</h2>
+<div id="topics" class="fields" role="group" aria-labelledby="task-title"></div>
+<h2 id="cue-title"><b aria-hidden="true">2</b> Choose a sentence</h2>
+<div id="sentences" role="group" aria-labelledby="cue-title"></div>
+<button id="different" type="button">Pick a different cue</button>
+<p id="cue-status" class="sr-only" role="status" aria-live="polite"></p>
+<button id="show" type="button" class="primary">Show the cards<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+<details>
+<summary>How to use these cards</summary>
+<ol>
+<li>Ask whether the learner wants to try. Use the same task and the same type of cards at both visits. Pick a different sentence the second time.</li>
+<li>Show the cards. Play the sentence or read it aloud. Use the same method both times. The cards change places each time you show them.</li>
+<li>Accept a gesture or a tap. A blue outline shows the picture someone tapped. The screen gives no hint about which answer is correct.</li>
+<li>With permission, mark the observation sheet on paper. Use 2 for a correct first response, 1 after one repeat or prompt, 0 if still incorrect and S if skipped.</li>
+<li>Tap <strong>Staff</strong> to clear the response. Thank the learner and ask what helped.</li>
+</ol>
+<p>Use your browser’s print command to make paper cards. The recordings are included in this file.</p>
+</details>
+<p class="small">These examples are fictional. Participation is optional and has no effect on the waitlist, attendance, placement or credit.</p>
+</section>
+<section id="round" aria-labelledby="activity" hidden>
+<div class="row"><button type="button" id="back"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Staff</button><span class="tag">AlloFlow</span></div>
+<h1 id="activity" tabindex="-1">Listen and point</h1>
+<div class="audio-controls">
+<button type="button" class="primary" id="listen"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h3l5-5v16l-5-5H4zM16 8q4 4 0 8m3-11q7 7 0 14"/></svg><span id="action">Listen</span></button>
+<button type="button" id="slow" aria-pressed="false">Slow (0.75×)</button>
+</div>
+<p role="status" id="problem" hidden>Sound is unavailable. Ask staff to read the sentence aloud.</p>
+<div class="cards" id="cards" role="group" aria-label="Choose one picture"></div>
+<p class="small">Point to a picture or tap it.</p>
+</section>
+<section id="paper">
+<h1>Listen and point</h1>
+<p>Cut out one row. Mix up the cards and ask the learner to point. Use another sentence at the next visit.</p>
+<h2>Bus numbers</h2><div class="cards" id="paper-bus"></div>
+<h2>Appointment times</h2><div class="cards" id="paper-time"></div>
+<p>AlloFlow · Learning Lab &nbsp; · &nbsp; Practice examples only</p>
+</section>
+</main>
+<script type="application/json" id="content">__DATA__</script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const content = JSON.parse($('content').textContent);
+const visits = ['First visit', 'Week six', 'Alternate'];
+let topic = 'bus', cue = 0, sound, utterance, timer, slow = false;
+const lastOrder = {};
+function picture(key, n) {
+  // The shapes, clock positions and colors match the paper kit.
+  const start = '<svg aria-hidden="true" viewBox="0 0 160 160" fill="#133247" stroke="#133247" stroke-width="3" stroke-linecap="round">';
+  if (key === 'bus') return start +
+    '<rect x="38" y="121" width="19" height="24" rx="5"/><rect x="103" y="121" width="19" height="24" rx="5"/>' +
+    '<rect x="24" y="16" width="112" height="115" rx="11" fill="#ffbe39"/><rect x="39" y="24" width="82" height="41" rx="4" fill="white"/>' +
+    '<text x="80" y="57" text-anchor="middle" stroke="none" font-size="36" font-weight="bold">' + n + '</text>' +
+    '<rect x="31" y="71" width="98" height="31" rx="3" fill="#dcefed"/><path d="M80 71v31m-14 10h28m-28 7h28"/>' +
+    '<g fill="white"><circle cx="42" cy="116" r="7"/><circle cx="118" cy="116" r="7"/></g></svg>';
+  const angle = hour => hour * Math.PI / 6;
+  const x = (hour, radius) => 80 + radius * Math.sin(angle(hour));
+  const y = (hour, radius) => 80 - radius * Math.cos(angle(hour));
+  let result = start + '<circle cx="80" cy="80" r="75" fill="white" stroke-width="4"/>';
+  for (let i = 1; i <= 12; i++) result += '<text x="' + x(i, 59) + '" y="' + (y(i, 59) + 5) +
+    '" font-size="15" font-weight="bold" text-anchor="middle" stroke="none">' + i + '</text>';
+  return result + '<path d="M80 80V35" stroke-width="5"/><path d="M80 80L' + x(n, 33) + ' ' + y(n, 33) +
+    '" stroke="#00685f" stroke-width="8"/><circle cx="80" cy="80" r="4"/></svg>';
+}
+function button(target, label, className, markup, choose) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = className;
+  b.setAttribute('aria-label', label);
+  b.setAttribute('aria-pressed', 'false');
+  if (markup) b.innerHTML = markup;
+  b.onclick = () => {
+    for (const item of target.children) item.setAttribute('aria-pressed', String(item === b));
+    choose();
+  };
+  target.append(b);
+  return b;
+}
+function selectCue(index, announce = false) {
+  const buttons = [...$('sentences').children];
+  if (!buttons.length || index < 0 || index >= buttons.length) return;
+  cue = index;
+  buttons.forEach((b, i) => b.setAttribute('aria-pressed', String(i === index)));
+  if (announce) {
+    const chosen = content[topic].cards[index];
+    $('cue-status').textContent = 'Selected ' + visits[index] + ': ' + chosen.text;
+  }
+}
+function prompts() {
+  cue = 0;
+  $('cue-status').textContent = '';
+  $('sentences').replaceChildren();
+  content[topic].cards.forEach((card, i) => {
+    const b = button($('sentences'), visits[i] + ' ' + card.text, 'cue', '', () => { cue = i; $('cue-status').textContent = ''; });
+    const visit = document.createElement('b');
+    visit.textContent = visits[i];
+    const sentence = document.createElement('span');
+    sentence.textContent = card.text;
+    b.append(visit, sentence);
+    if (!i) b.setAttribute('aria-pressed', 'true');
+  });
+}
+for (const [key, task] of Object.entries(content)) {
+  const b = button($('topics'), task.title, 'topic', picture(key, task.cards[0].n), () => {
+    if (topic !== key) { topic = key; prompts(); }
+  });
+  b.append(document.createTextNode(task.title));
+  b.setAttribute('aria-pressed', String(key === topic));
+  $('paper-' + key).innerHTML = [1, 2, 0].map(i => picture(key, task.cards[i].n)).join('');
+}
+prompts();
+function localEnglishVoice() {
+  try {
+    return window.speechSynthesis?.getVoices?.().find(
+      v => v.localService && v.lang.toLowerCase().split(/[-_]/)[0] === 'en'
+    ) || null;
+  } catch (_) { return null; }
+}
+function stop() {
+  clearTimeout(timer);
+  if (sound) {
+    sound.onended = sound.onerror = null;
+    sound.pause();
+    sound = null;
+  }
+  if (utterance) {
+    utterance.onend = utterance.onerror = null;
+    try { window.speechSynthesis?.cancel(); } catch (_) {}
+    utterance = null;
+  }
+  $('listen').classList.remove('playing');
+  $('action').textContent = 'Listen again';
+}
+function applyRate() {
+  $('slow').setAttribute('aria-pressed', String(slow));
+  if (sound) {
+    const rate = slow ? 0.75 : 1;
+    sound.defaultPlaybackRate = sound.playbackRate = rate;
+    sound.preservesPitch = true;
+  }
+}
+function clear() {
+  stop();
+  for (const card of $('cards').children) card.setAttribute('aria-pressed', 'false');
+}
+function show() {
+  $('cards').replaceChildren();
+  const cards = [...content[topic].cards];
+  for (let i = cards.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [cards[i], cards[j]] = [cards[j], cards[i]];
+  }
+  if (lastOrder[topic] === cards[0].n) cards.push(cards.shift());
+  lastOrder[topic] = cards[0].n;
+  for (const card of cards) button($('cards'), card.label, 'card', picture(topic, card.n), () => {});
+  $('action').textContent = 'Listen';
+  $('problem').hidden = $('setup').hidden = true;
+  $('round').hidden = false;
+  $('activity').focus();
+  window.scrollTo(0, 0);
+}
+function staff() {
+  clear();
+  $('cards').replaceChildren();
+  $('round').hidden = true;
+  $('setup').hidden = false;
+  $('show').focus();
+}
+$('listen').onclick = () => {
+  if (sound || utterance) return stop();
+  let item = null, triedSpeech = false;
+  const rate = slow ? 0.75 : 1;
+  const lost = () => {
+    if (item && item !== sound) return;
+    if (!triedSpeech) {
+      triedSpeech = true;
+      const voice = localEnglishVoice();
+      if (voice && window.SpeechSynthesisUtterance) {
+        if (sound) {
+          sound.onended = sound.onerror = null;
+          try { sound.pause(); } catch (_) {}
+          sound = null;
+        }
+        item = null;
+        clearTimeout(timer);
+        try {
+          const line = utterance = new window.SpeechSynthesisUtterance(content[topic].cards[cue].text);
+          line.voice = voice;
+          line.lang = voice.lang;
+          line.rate = rate;
+          line.onend = () => { if (utterance === line) stop(); };
+          line.onerror = () => { if (utterance === line) { stop(); $('problem').hidden = false; } };
+          $('listen').classList.add('playing');
+          $('action').textContent = 'Stop audio';
+          window.speechSynthesis.speak(line);
+          return;
+        } catch (_) {}
+      }
+    }
+    stop();
+    $('problem').hidden = false;
+  };
+  $('problem').hidden = true;
+  try {
+    item = sound = new Audio(content[topic].cards[cue].audio);
+    item.defaultPlaybackRate = item.playbackRate = rate;
+    item.preservesPitch = true;
+    $('listen').classList.add('playing');
+    $('action').textContent = 'Stop audio';
+    item.onended = () => { if (sound === item) stop(); };
+    item.onerror = lost;
+    timer = setTimeout(lost, 10000);
+    item.play()?.catch(lost);
+  } catch (_) { lost(); }
+};
+$('slow').onclick = () => { slow = !slow; applyRate(); };
+$('different').onclick = () => {
+  const count = content[topic].cards.length;
+  if (count < 2) return;
+  const choices = [];
+  for (let i = 0; i < count; i++) if (i !== cue) choices.push(i);
+  selectCue(choices[Math.floor(Math.random() * choices.length)], true);
+};
+$('show').onclick = show;
+$('back').onclick = staff;
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('round').hidden) staff(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) clear(); });
+window.addEventListener('pagehide', clear);
+</script>
+</body>
+</html>

@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 const require = createRequire(import.meta.url);
 const { JSDOM } = require('jsdom');
 const root = resolve(import.meta.dirname, '..');
-const page = readFileSync(resolve(root, 'desktop/web-app/public/pae-study.html'), 'utf8');
+const page = readFileSync(resolve(root, 'desktop/web-app/public/pae-library.html'), 'utf8');
 const data = JSON.parse(page.match(/<script id="pae-bank" type="application\/json">(.*?)<\/script>/)[1]);
 const scriptBody = page.match(/<script>([\s\S]*?)<\/script>\s*<\/body>/)[1];
 const sha256 = (bytes, enc = 'hex') => createHash('sha256').update(bytes).digest(enc);
@@ -49,14 +49,15 @@ describe('PAE Learning Lab v3 Flagship Integration Suite', () => {
       expect(page.includes("'sha256-" + sha256(body, 'base64') + "'")).toBe(true);
     }
     expect(/SpeechRecognition|localStorage|sessionStorage|indexedDB|document\.cookie|XMLHttpRequest|WebSocket|sendBeacon|<script[^>]+src=|\bfetch\(/i.test(page)).toBe(false);
-    expect(/\beval\s*\(|\bFunction\s*\(|https?:\/\//i.test(scriptBody)).toBe(false);
+    expect(/\beval\s*\(|\bFunction\s*\(/.test(scriptBody)).toBe(false);
+    expect(/https?:\/\//i.test(scriptBody)).toBe(false);
 
     expect(Object.keys(data.i18n.languages.en.strings).length).toBeGreaterThanOrEqual(85);
     expect(data.esolRoleplays.roleplays).toHaveLength(6);
     expect(data.esolRoleplays.roleplays.reduce((s, r) => s + r.turns.length, 0)).toBe(30);
     expect(data.esolRoleplays.shadowingDrills).toHaveLength(12);
     expect(data.phrasebook.categories).toHaveLength(5);
-    expect(data.phrasebook.languages).toHaveLength(12);
+    expect(data.phrasebook.languages).toHaveLength(16);
     expect(data.phrasebook.phrases).toHaveLength(60);
     expect(data.diglitSandboxes.emailInbox.emails).toHaveLength(8);
     expect(data.diglitSandboxes.emailInbox.replyTask.steps).toHaveLength(5);
@@ -176,7 +177,8 @@ describe('PAE Learning Lab v3 Flagship Integration Suite', () => {
     expect($('hiset-exam-results').hidden).toBe(false);
     expect($('hiset-exam-score-headline').textContent).toContain('10 of 10 correct (100%)');
     expect($('hiset-exam-breakdown').querySelectorAll('tr')).toHaveLength(5);
-    expect($('hiset-exam-breakdown').textContent).toContain('Ready to Schedule');
+    expect($('hiset-exam-breakdown').textContent).toContain('Practice target reached');
+    expect($('hiset-exam-breakdown').textContent).not.toMatch(/ready to schedule/i);
 
     // Download Zero-Script Printable HiSET Coach Readiness Report HTML
     click('hiset-exam-report-btn');
@@ -185,6 +187,8 @@ describe('PAE Learning Lab v3 Flagship Integration Suite', () => {
     expect(html).toContain("script-src 'none'");
     expect(/<script\b/i.test(html)).toBe(false);
     expect(html).toContain('HiSET Coach Readiness Report');
+    expect(html).toContain('Review your work with a teacher');
+    expect(html).not.toMatch(/ready to schedule/i);
     expect(html).toContain('100%');
   });
 
@@ -258,12 +262,13 @@ describe('PAE Learning Lab v3 Flagship Integration Suite', () => {
     expect(revokedUrls).toContain('blob:voice-shadow-1');
     expect($('rp-play-mine').hidden).toBe(true);
 
-    // 4. Advance to turn 5 & finish role-play -> logs 15 min
+    // 4. Finish a role-play without adding an estimated time.
     for (let i = 0; i < 4; i += 1) click('rp-next-turn');
     expect($('rp-turn-pos').textContent).toBe('Turn 5 of 5');
     click('rp-finish-btn');
     expect($('rp-progress').textContent).toBe('1 of 6 scenarios completed');
-    expect($('hours-total').textContent).toContain('15 min');
+    expect($('hours-total').textContent).toBe('0.00 hrs logged (0 min)');
+    expect($('tvm-total-hours').textContent).toBe('0 of 26 units reviewed');
 
     // 5. Play Shadowing drill 1 -> ./pae_audio/shadow-sh-01.mp3
     $('shadow-drills-grid').querySelector('[data-shadow-id="sh-01"] button').click();
@@ -275,7 +280,7 @@ describe('PAE Learning Lab v3 Flagship Integration Suite', () => {
     expect(noMic.$('rp-mic-note').textContent).toContain('unavailable');
   });
 
-  it('filters the 12-Language Survival Phrasebook, handles Arabic RTL, and exports a Zero-Script Bilingual Pocket Study Card', async () => {
+  it('filters the 16-Language Survival Phrasebook, handles Arabic RTL, and exports a Zero-Script Bilingual Pocket Study Card', async () => {
     const downloads = [];
     const { win, $, click } = openV3({
       beforeParse(w) {
@@ -286,6 +291,12 @@ describe('PAE Learning Lab v3 Flagship Integration Suite', () => {
       },
     });
     expect($('pb-grid').children).toHaveLength(60);
+    expect(data.i18n.languages.en.strings.phrasebookTitle).toContain('16-Language');
+    for (const code of data.i18n.order) {
+      const title = data.i18n.languages[code].strings.phrasebookTitle;
+      expect(title, `${code}.phrasebookTitle must reflect 16 languages`).toMatch(/(?:16|១៦|۱۶)/);
+      expect(title, `${code}.phrasebookTitle must not have stale 12-language copy`).not.toMatch(/(?:12|១២|۱۲)/);
+    }
     // Filter to Health & Clinic (12 phrases)
     $('pb-cat-filters').querySelector('[data-pb-cat="health-clinic"]').click();
     expect($('pb-grid').children).toHaveLength(12);
@@ -391,7 +402,7 @@ describe('PAE Learning Lab v3 Flagship Integration Suite', () => {
     expect($('cm-list').querySelector('details ol').children.length).toBeGreaterThanOrEqual(2);
   });
 
-  it('runs Coordinator Bulk CSV Rollup, Chalkboard Honor Roll, HiSET Ready Alerts, Formula-Guarded Combined CSV Export, and Borrowed-Device Clear', async () => {
+  it('separates samples from imported practice, protects CSV formulas, and clears a borrowed device', async () => {
     const downloads = [];
     const { win, $, click } = openV3({
       beforeParse(w) {
@@ -404,26 +415,37 @@ describe('PAE Learning Lab v3 Flagship Integration Suite', () => {
     click('studio-tab-hours');
     click('rollup-load-sample');
     expect($('rollup-output').hidden).toBe(false);
-    expect($('rollup-status-badge').textContent).toContain('5 files · 5 learners');
+    expect($('rollup-status-badge').textContent).toBe('Sample · 5 files · 5 learners');
     expect($('rollup-honor-badges').textContent).toContain('PAE-Casco-42');
-    expect($('rollup-honor-badges').textContent).toContain('40-Hr Post-Test');
+    expect($('rollup-honor-badges').textContent).toContain('★ 40 h');
+    expect($('rollup-hiset-alerts').textContent).toContain('review practice with a teacher');
+    expect($('rollup-output').textContent).not.toMatch(/post-test|ready to schedule/i);
     expect($('rollup-hiset-alerts-box').hidden).toBe(false);
     expect($('rollup-hiset-alerts').children).toHaveLength(2);
 
-    // Also ingest a CSV via FileReader with a formula-injection pseudonym code
+    click('rollup-export-csv');
+    const sample = await downloads[0].text();
+    expect(sample.match(/"Fictional sample"/g)).toHaveLength(5);
+    expect(sample).toContain('PAE-Casco-42');
+
+    // Loading a learner's file must remove every sample row.
     const evilCsv = 'learner_code,session_date,program_track,activity_note,minutes\r\n"=CMD|calc",2027-04-16,HiSET,HiSET Mock: 85%,600\r\n';
     const mockFile = new win.File([evilCsv], 'evil.csv', { type: 'text/csv' });
     Object.defineProperty($('rollup-file-input'), 'files', { value: [mockFile], configurable: true });
     $('rollup-file-input').dispatchEvent(new win.Event('change'));
-    await vi.waitFor(() => expect($('rollup-status-badge').textContent).toContain('6 learners'));
+    await vi.waitFor(() => expect($('rollup-status-badge').textContent).toMatch(/^1 file · 1 learner/));
+    expect($('rollup-output').textContent).not.toContain('PAE-Casco-42');
 
     // Export combined formula-guarded CSV
     click('rollup-export-csv');
-    expect(downloads).toHaveLength(1);
-    const outCsv = await downloads[0].text();
-    expect(outCsv).toContain('learner_code,sessions,total_minutes,total_hours,top_study_area,milestone_tier,hiset_ready_pct');
+    expect(downloads).toHaveLength(2);
+    const outCsv = await downloads[1].text();
+    expect(outCsv).toContain('learner_code,sessions,reported_minutes,reported_practice_hours,top_study_area,milestone_tier,hiset_practice_pct,record_type');
+    expect(outCsv.trim().split(/\r?\n/)).toHaveLength(2);
+    expect(outCsv).toContain(',1,600,10.00,');
+    expect(outCsv).toContain('85%,"Independent practice only"');
     expect(outCsv).toContain('"\'=CMD|calc"');
-    expect(outCsv).toContain('PAE-Casco-42');
+    expect(outCsv).not.toMatch(/PAE-Casco-42|Fictional sample|WIOA|proxy.hours|post-test/i);
 
     // Clear on borrowed device wipes Coordinator Rollup too!
     click('clear-hours');

@@ -110,8 +110,10 @@ describe('A teaching plan for more than one reading level', () => {
   }, 20000);
 
   it('never prints a dictated word in the learner material or an earlier sample in the set', () => {
+    const languages = Object.keys(c.languages);
+    expect(languages.length).toBeGreaterThanOrEqual(23);
     let count = 0;
-    for (const language of Object.keys(c.languages)) for (let set = 1; set <= 4; set++) {
+    for (const language of languages) for (let set = 1; set <= 4; set++) {
       for (const word of Object.keys(c.skillNames.word)) for (const sentence of Object.keys(c.skillNames.sentence)) {
         for (const meaning of Object.keys(c.skillNames.meaning)) {
           let earlier = '';
@@ -124,7 +126,8 @@ describe('A teaching plan for more than one reading level', () => {
         }
       }
     }
-    expect(count).toBe(2880);
+    // Four sets, 4 × 3 × 3 skill combinations and five phases per language.
+    expect(count).toBe(languages.length * 4 * 4 * 3 * 3 * 5);
   });
 
   it('uses 80 contextual lines without showing a different reserved response or the clock repair', () => {

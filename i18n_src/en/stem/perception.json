@@ -1030,6 +1030,22 @@
     "next_test_label": "Next controlled test",
     "coach_heading": "Offline psychophysics coach",
     "read_coach": "Read brief aloud",
-    "read_coach_aria": "Read psychophysics brief aloud"
+    "read_coach_aria": "Read psychophysics brief aloud",
+    "look_impression": "Your impression",
+    "look_measurement": "In the drawing",
+    "look_more": "More tools",
+    "look_tiles": "Row offset {n}%",
+    "look_again": "Look again with one change · {view}",
+    "look_switch": "Switch drawings at the same scale",
+    "look_first": "Your first impression was “{choice}”. Switch to B to look again.",
+    "look_same": "Your impression stayed the same.",
+    "look_different": "Your impression changed.",
+    "look_saved": "✓ Both impressions in your note",
+    "look_keep": "Add both impressions to my note",
+    "look_full": "Your note has too little space for both impressions. The original note is unchanged.",
+    "look_lines": "One set of evenly spaced parallel lines.",
+    "look_structure": "Which patterns do you see in this drawing?",
+    "look_grids": "Line spacing stays at {spacing} units. The angle between the grids is {angle}°.",
+    "look_no_tiles": "A flat gray field with the tiles hidden."
   }
 }

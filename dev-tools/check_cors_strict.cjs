@@ -62,6 +62,17 @@ const ALLOWED_PUBLIC_HEADER_ROUTES = Object.freeze(new Set([
   // prepare_versioned_modules.cjs publishes only the public delivery catalog
   // and integrity-checked static modules here. Cross-origin SRI is anonymous.
   '/app/module-files/*',
+  // Self-contained public adult-education HTML bundles fetched anonymously
+  // cross-origin from Gemini Canvas with SHA-256 verification (TestPrepPaeStudy
+  // offline save); both extensionless and .html forms match Cloudflare Pages
+  // pretty-URL redirects. Zero auth, zero PII, X-Frame-Options: DENY.
+  '/pae-study',
+  '/pae-study.html',
+  '/pae-library',
+  '/pae-library.html',
+  // Public read-only curriculum data scripts (zero auth, zero PII).
+  '/allopedia_k3_articles.js',
+  '/packets_sel_scope_sequence.js',
 ]));
 
 // Intentionally public cross-origin worker helper (catalog/cloudflare-worker serves

@@ -5394,6 +5394,10 @@
     "heart_lesson": "The same engine, two bodies: jetting is an emergency tool for one animal and everyday travel for the other. When you read a fact about “cephalopods”, ask which one was measured.",
     "quiz_try_experiment": "Try the experiment →",
     "ground_dive": "See it on a dive →",
-    "skin_can_iridophore_range": "red through blue, silver, gold"
+    "skin_can_iridophore_range": "red through blue, silver, gold",
+    "sr_sheet_exported": "Exported printable zero-PII Cephalopod Lab Sheet (.html).",
+    "toast_sheet_exported": "Cephalopod Lab Sheet (.html) downloaded",
+    "export_lab_sheet_aria": "Export printable zero-PII Cephalopod Lab Sheet HTML",
+    "export_lab_sheet": "Lab Sheet (.html)"
   }
 }

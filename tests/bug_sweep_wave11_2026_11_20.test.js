@@ -95,7 +95,9 @@ describe('Wave 11 bug sweep (2026-11-20) — Pass 2: Word Sounds, Modals & Stude
     expect(src).toContain('const playSeqRef = React.useRef(0);');
     expect(src).toContain('const playTimerRef = React.useRef(null);');
     expect(src).toContain('const activeIdRef = React.useRef(lib.activeId);');
-    expect(src).toMatch(/performDeletePack[\s\S]{0,600}applyPhonemeVoicePackToBank\(nextActiveNow\.clips \|\| \{\}\);[\s\S]{0,80}applyInstrToBank\(nextActiveNow\.instr \|\| \{\}\);/);
+    const deletion = src.match(/const performDeletePack = \(\) => \{([\s\S]*?)\n\s*\};/)?.[1];
+    expect(deletion).toContain('setLib({ activeId: nextActiveNow.id, packs: nextPacks });');
+    expect(deletion).toMatch(/applyPhonemeVoicePackToBank\(nextActiveNow\.clips \|\| \{\}\);\s*applyInstrToBank\(nextActiveNow\.instr \|\| \{\}, nextActiveNow\.kind\);/);
   });
 
   it('view_misc_panels_source.jsx + AlloFlowANTI.txt fix PdfDiffViewer rebuild, Fluency partner cleanup, SourceGenPanel AI/IME/stale closure, and VolumeBuilder drag cleanup', () => {
@@ -106,7 +108,7 @@ describe('Wave 11 bug sweep (2026-11-20) — Pass 2: Word Sounds, Modals & Stude
     expect(src).toContain("if (typeof setDiffRebuildNonce === 'function') setDiffRebuildNonce(n => n + 1);");
     expect(src).toContain('const fluencyPanelActive = !!(isFluencyMode && generatedContent);');
     expect(src).toContain('if (!fluencyPanelActive) resetPartnerCheck();');
-    expect(src).toMatch(/const submitSource = async \(confirmed\) => \{\s*if \(!aiTextAvailable\) return;/);
+    expect(src).toMatch(/const submitSource = async \(confirmed\) => \{\s*if \(!aiTextAvailable \|\| props\.sourceReplacement\?\.status === 'review'\) return;/);
     expect(src).toContain('!e.isComposing && !e.nativeEvent?.isComposing && e.keyCode !== 229');
     expect(src).toContain('const currentSelected = selectedIdsRef.current;');
     expect(src).toMatch(/if \(mathMode !== 'Volume Builder' && typeof cubeDragCleanupRef\.current === 'function'\)/);

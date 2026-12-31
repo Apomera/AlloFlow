@@ -32039,20 +32039,21 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         }
         function layoutMissionPanel() {
           var width = hudParent2.clientWidth;
+          var vh = window.innerHeight;
           var fullscreenEl = document.fullscreenElement || document.webkitFullscreenElement;
           var shell = hudParent2.closest('[data-raptor-sim-shell]');
           var stageFullscreen = fullscreenEl === hudParent2 || hudParent2.dataset.alloFullscreenActive === 'true';
           var shellFullscreen = !!(fullscreenEl && fullscreenEl.contains(hudParent2)) || !!(shell && shell.dataset.alloFullscreenActive === 'true');
-          var compactFullscreen = !!shellFullscreen && !stageFullscreen && (width < 628 || window.innerHeight < 600);
-          var shortFullscreen = compactFullscreen && window.innerHeight < 650;
+          var compactFullscreen = !!shellFullscreen && !stageFullscreen && (width < 628 || vh < 600);
+          var shortFullscreen = compactFullscreen && vh < 650;
           // A control row has to be reachable before a pilot touches the canvas.
           // Use actual panel width so a narrow host keeps the portrait layout.
-          var shortWindow = !stageFullscreen && width >= 424 && width > window.innerHeight && window.innerHeight < 600;
+          var shortWindow = !stageFullscreen && width >= 424 && width > vh && vh < 600;
           if (shell && shell.dataset.raptorShortWindow !== String(shortWindow)) shell.dataset.raptorShortWindow = String(shortWindow);
           var portrait = !shellFullscreen && !stageFullscreen && width > 0 && width < 628 && !shortWindow;
           var room = portrait && flightViewport ? availableFlightHeight() : 0;
           var compactPanel = room > 0 && room < 850;
-          var shortPortrait = portrait && (compactPanel || window.innerHeight < 765);
+          var shortPortrait = portrait && (compactPanel || vh < 765);
           if (shell) {
             var size = compactPanel ? room + 'px' : '';
             if (shell.style.getPropertyValue('--rh-flight-room') !== size) shell.style.setProperty('--rh-flight-room',size);

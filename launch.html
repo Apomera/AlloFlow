@@ -38,6 +38,7 @@
       background: linear-gradient(180deg, #eef2ff 0%, #f7faf9 340px, #ffffff 100%);
       color: #0f172a;
       line-height: 1.55;
+      overflow-wrap: anywhere;
     }
     a { color: #3730a3; text-underline-offset: 3px; }
     a:hover { color: #1e1b4b; }
@@ -94,7 +95,7 @@
     }
     .paths {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(17.5rem, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(17.5rem, 100%), 1fr));
       gap: 1.25rem;
       align-items: stretch;
     }
@@ -102,6 +103,7 @@
       align-items: start;
     }
     .path {
+      min-width: 0;
       display: flex;
       flex-direction: column;
       background: #ffffff;
@@ -175,7 +177,10 @@
       overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
     }
     @media (max-width: 480px) {
-      .path { padding: 1.25rem; }
+      .top, .launch, footer { padding-inline: min(1.25rem, 6.25vw); }
+      .path { padding: min(1.25rem, 6.25vw); }
+      .launch-btn, .browser-app-btn, .path-btn { padding-inline: min(1.1rem, 4vw); text-align: center; }
+      .ai-access-details-content, .ai-access-details summary { padding-inline: min(0.75rem, 4vw); }
     }
     :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }
     @media (prefers-reduced-motion: reduce) {
@@ -229,16 +234,20 @@
       <section class="path path--primary" aria-labelledby="canvas-title">
         <p class="path-tag">Needs a Google account</p>
         <h2 id="canvas-title">Create lessons with Gemini</h2>
-        <p class="path-intro">Make and adapt lessons in Gemini Canvas, using the AI that comes with your Google account.</p>
+        <p class="path-intro" id="canvas-boundary">
+          Use public or curriculum text in Gemini Canvas. <strong>Leave out student names and records.</strong>
+        </p>
         <a id="launch-btn" class="launch-btn" href="https://share.gemini.google/C4YuchpnPn5h"
            target="_blank" rel="noopener noreferrer"
-           aria-label="Launch in Gemini Canvas (opens in a new tab)">
+           aria-label="Launch in Gemini Canvas (opens in a new tab)" aria-describedby="canvas-boundary canvas-approval">
           Launch in Gemini Canvas
           <span aria-hidden="true">&rarr;</span>
         </a>
-        <p class="browser-ai-note">
-          Check school approval, plan limits and student AI settings first. <a href="for-districts.html#student-ai">Compare student AI settings</a>.
+        <p id="canvas-approval" class="browser-ai-note">
+          A school sign-in does not confirm district approval for shared Canvas storage or the AI services the app calls.
+          For student work, use <a href="packets.html">Offline Packets</a> or a district-approved, school-hosted app.
         </p>
+        <p class="browser-ai-note"><a href="for-districts.html#student-ai">Compare student AI settings</a> and check plan limits.</p>
         <p id="bookmark-tip" class="browser-ai-note bookmark-tip">
           Tip: bookmark this page. It always opens the latest release.
         </p>
@@ -272,7 +281,13 @@
               In the browser app, open <strong>AI Settings</strong> to add your own API key — including
               <strong>Google Gemini</strong>, <strong>OpenAI</strong>, <strong>Anthropic (Claude)</strong>,
               or an <strong>OpenAI-compatible / custom endpoint</strong> (browser use depends on each provider's CORS support; AlloFlow Desktop also supports local models and proxied endpoints).
-              <strong>The browser stores this key without encryption.</strong> Use only an approved private device, never a shared or student device. Remove the key after use.
+              <strong>The browser may store an unlocked key without encryption.</strong> Use only an approved private device, never a shared or student device. Remove the key after use.
+            </p>
+            <p>
+              A Google AI Studio key uses separate <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noopener noreferrer">Gemini Developer API terms</a>.
+              AI Studio is an additional service outside the <a href="https://cloud.google.com/terms/data-processing-addendum" target="_blank" rel="noopener noreferrer">Google Workspace for Education data processing agreement (DPA)</a>.
+              On the unpaid US tier, people may review prompts and responses. Google may use them to improve models.
+              <strong>Never send identifying student information.</strong>
             </p>
             <p>
               Google currently offers a free developer tier for some text models and regions;

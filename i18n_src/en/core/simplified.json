@@ -822,6 +822,15 @@
     "compare_more_options": "More options",
     "side_by_side_languages": "{first} + {second} side by side",
     "compact_audio_fast_tip": "Want faster English prep without using cloud quota?",
-    "compact_audio_use_fast": "Use Heart Fast (~2.3 MB)"
+    "compact_audio_use_fast": "Use Heart Fast (~2.3 MB)",
+    "role_linked_original": "A saved original is linked. Compare it before sharing.",
+    "role_source_unverified": "The saved source could not be verified. Check it before sharing.",
+    "role_source_ambiguous": "More than one source matches this reference. Check the saved readings before sharing.",
+    "review_saved_readings": "Compare saved readings",
+    "review_choose_reading": "Choose a saved reading",
+    "review_selected_reading": "Selected reading",
+    "review_source_help": "Open the matching reading in your lesson or add the original text. Then review both versions before sharing.",
+    "student_source_missing": "Original not captured.",
+    "offline_reading_downloaded": "Offline reading copy HTML downloaded."
   }
 }

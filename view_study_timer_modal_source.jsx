@@ -65,7 +65,7 @@ function StudyTimerModal(props) {
     ConfettiExplosion, customTimerMinutes, formatTime: rawFormatTime,
     handleSetShowStudyTimerModalToFalse, isStudyTimerRunning, setCustomTimerMinutes,
     setIsStudyTimerRunning, setStudyDuration, setStudyTaskLabel, setStudyTimeLeft,
-    showTimerConfetti, studyDuration, studyTaskLabel, studyTimeLeft, studyTimerRef, t: rawT,
+    showTimerConfetti, studyDuration, studyPausedMs, studyTaskLabel, studyTimeLeft, studyTimerRef, t: rawT,
   } = props || {};
   const _timerFallbacks = {
     'timer.title': 'Study Timer',
@@ -205,8 +205,7 @@ function StudyTimerModal(props) {
   );
   const [rsReady, setRsReady] = React.useState(canOpenReadingSettings);
   const [isSpeakingTimer, setIsSpeakingTimer] = React.useState(false);
-  const speakingTimerRef = React.useRef(false);
-  const spokeTimerSynthRef = React.useRef(false);
+  const speakingTimerRef = React.useRef(null);
   const isTimerGlobalMuted = () => {
     if (typeof window === 'undefined') return false;
     try {
@@ -221,14 +220,22 @@ function StudyTimerModal(props) {
       (window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function')
     )
   );
-  const stopTimerSpeech = () => {
-    speakingTimerRef.current = false;
+  const finishTimerSpeech = reading => {
+    if (!reading || speakingTimerRef.current !== reading) return;
+    speakingTimerRef.current = null;
     setIsSpeakingTimer(false);
-    try { if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === 'function') window.AlloSpeechPlayer.stop(); } catch (_) {}
-    if (spokeTimerSynthRef.current && typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') {
-      try { window.speechSynthesis.cancel(); } catch (_) {}
-      spokeTimerSynthRef.current = false;
-    }
+  };
+  const stopTimerSpeech = () => {
+    const reading = speakingTimerRef.current;
+    if (!reading) return;
+    finishTimerSpeech(reading);
+    try {
+      if (reading.player) {
+        if (reading.id == null || reading.player.getCurrentId?.() === reading.id) reading.player.stop?.();
+      } else {
+        window.speechSynthesis?.cancel();
+      }
+    } catch (_) {}
   };
   const toggleTimerSpeech = () => {
     if (speakingTimerRef.current) { stopTimerSpeech(); return; }
@@ -240,24 +247,26 @@ function StudyTimerModal(props) {
     ].filter(Boolean).join(' ');
     try {
       if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') {
-        speakingTimerRef.current = true;
+        const player = window.AlloSpeechPlayer;
+        // Starting a clip synchronously emits the previous reader's idle event.
+        const result = player.speak(spoken);
+        const reading = { player, id: player.getCurrentId?.() };
+        speakingTimerRef.current = reading;
         setIsSpeakingTimer(true);
-        Promise.resolve(window.AlloSpeechPlayer.speak(spoken)).catch(() => {
-          if (speakingTimerRef.current) { speakingTimerRef.current = false; setIsSpeakingTimer(false); }
-        });
+        Promise.resolve(result).then(id => {
+          if (id === null || id === false) finishTimerSpeech(reading);
+        }, () => finishTimerSpeech(reading));
         return;
       }
       if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
         window.speechSynthesis.cancel();
         const utter = new window.SpeechSynthesisUtterance(spoken);
-        speakingTimerRef.current = true;
-        spokeTimerSynthRef.current = true;
+        speakingTimerRef.current = utter;
         setIsSpeakingTimer(true);
-        utter.onend = () => { spokeTimerSynthRef.current = false; speakingTimerRef.current = false; setIsSpeakingTimer(false); };
-        utter.onerror = () => { spokeTimerSynthRef.current = false; speakingTimerRef.current = false; setIsSpeakingTimer(false); };
+        utter.onend = utter.onerror = () => finishTimerSpeech(utter);
         (function(_u){try{if(typeof window!=="undefined"){if((typeof window.__alloIsGlobalMuted==="function"&&window.__alloIsGlobalMuted())||window._alloGlobalMute===true||window._alloGlobalMuted===true||window.__alloFlowMuted===true||window.__alloSoundMuted===true||(typeof window.__alloIsTtsOff==="function"&&window.__alloIsTtsOff())||(typeof window.__alloIsTtsDisabled==="function"&&window.__alloIsTtsDisabled())){try{if(_u&&typeof _u.onend==="function")_u.onend();}catch(_){}return;}try{var _rc=window.localStorage&&window.localStorage.getItem("alloflow_ai_config");if(_rc){var _pc=JSON.parse(_rc,function(k,v){return(k==="__proto__"||k==="constructor"||k==="prototype")?undefined:v;});if(_pc&&_pc.ttsProvider==="off"){try{if(_u&&typeof _u.onend==="function")_u.onend();}catch(_){}return;}}}catch(_){}if(_u){if(!_u.lang||!/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(String(_u.lang))){var _dl=(typeof document!=="undefined"&&document.documentElement&&document.documentElement.lang)||"en";_u.lang=/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(_dl)?_dl:"en";}if(typeof window.__alloVoiceVolume==="number"&&isFinite(window.__alloVoiceVolume))_u.volume=Math.max(0,Math.min(1,window.__alloVoiceVolume));if(typeof window.__alloPlaybackRate==="number"&&isFinite(window.__alloPlaybackRate)&&window.__alloPlaybackRate>0)_u.rate=Math.max(0.5,Math.min(2,window.__alloPlaybackRate));}}}catch(_){}window.speechSynthesis.speak(_u);})(utter);
       }
-    } catch (_) { spokeTimerSynthRef.current = false; speakingTimerRef.current = false; setIsSpeakingTimer(false); }
+    } catch (_) { finishTimerSpeech(speakingTimerRef.current); }
   };
   React.useEffect(() => {
     if (typeof window === 'undefined') return undefined;
@@ -273,9 +282,10 @@ function StudyTimerModal(props) {
     const onMute = () => { if (isTimerGlobalMuted() && speakingTimerRef.current) stopTimerSpeech(); };
     const onSpeechState = (e) => {
       const d = e && e.detail;
-      if (d && (d.playing === false || d.isPlaying === false || d.status === 'idle' || d.status === 'stopped')) {
-        speakingTimerRef.current = false;
-        setIsSpeakingTimer(false);
+      const reading = speakingTimerRef.current;
+      if (reading?.player && d && (d.playing === false || d.isPlaying === false || d.status === 'idle' || d.status === 'stopped'
+          || (reading.id != null && d.currentId != null && d.currentId !== reading.id))) {
+        finishTimerSpeech(reading);
       }
     };
     syncReading();
@@ -288,17 +298,23 @@ function StudyTimerModal(props) {
       window.removeEventListener('alloflow:module-registry-changed', syncReading);
       window.removeEventListener('alloflow-mute-changed', onMute);
       window.removeEventListener('allo-speech-state', onSpeechState);
-      if (speakingTimerRef.current || spokeTimerSynthRef.current) stopTimerSpeech();
+      stopTimerSpeech();
     };
   }, []);
   const [timerStatus, setTimerStatus] = React.useState('');
-  const prevTimerRef = React.useRef({ running: !!isStudyTimerRunning, timeLeft: safeTimeLeft });
+  const paused = !isStudyTimerRunning && studyPausedMs > 0;
+  const resumeLabel = timerTx('timer.resume', 'Resume');
+  const actionLabel = isStudyTimerRunning ? t('timer.pause') : paused ? resumeLabel : t('timer.start');
+  const prevTimerRef = React.useRef({ running: !!isStudyTimerRunning, paused, timeLeft: safeTimeLeft });
   const extendTimerByMinutes = (mins) => {
     const added = mins * 60;
     const nextLeft = Math.max(0, safeTimeLeft) + added;
     const nextDuration = Math.max(nextLeft, safeDuration + added);
-    safeSetDuration(nextDuration);
-    safeSetTimeLeft(nextLeft);
+    if (typeof props.extendStudyTimer === 'function') props.extendStudyTimer(added);
+    else {
+      safeSetDuration(nextDuration);
+      safeSetTimeLeft(nextLeft);
+    }
     setTimerStatus(`${t('timer.title')}: +${mins}m — ${formatTime(nextLeft)}`);
   };
 
@@ -306,21 +322,22 @@ function StudyTimerModal(props) {
     const prev = prevTimerRef.current;
     const running = !!isStudyTimerRunning;
     if (!prev.running && running) {
-      setTimerStatus(`${t('timer.title')}: ${t('timer.start')} — ${formatTime(safeTimeLeft)}`);
+      const action = prev.paused && prev.timeLeft === safeTimeLeft ? resumeLabel : t('timer.start');
+      setTimerStatus(`${t('timer.title')}: ${action} — ${formatTime(safeTimeLeft)}`);
     } else if (prev.running && !running && safeTimeLeft > 0) {
       setTimerStatus(`${t('timer.title')}: ${t('timer.pause')} — ${formatTime(safeTimeLeft)}`);
     } else if (prev.timeLeft > 0 && safeTimeLeft === 0 && safeDuration > 0) {
       setTimerStatus(`${t('timer.title')}: ${formatTime(0)}`);
-    } else if (running && prev.timeLeft !== safeTimeLeft && (safeTimeLeft === 300 || safeTimeLeft === 60)) {
+    } else if (running && [300, 60].some(mark => prev.timeLeft > mark && safeTimeLeft <= mark)) {
       setTimerStatus(`${t('timer.title')}: ${formatTime(safeTimeLeft)}`);
     }
-    prevTimerRef.current = { running, timeLeft: safeTimeLeft };
-  }, [isStudyTimerRunning, safeTimeLeft, safeDuration, formatTime, t]);
+    prevTimerRef.current = { running, paused, timeLeft: safeTimeLeft };
+  }, [isStudyTimerRunning, paused, resumeLabel, safeTimeLeft, safeDuration, formatTime, t]);
 
   const applyCustomMinutes = () => {
     if (isStudyTimerRunning) return;
-    const parsed = parseInt(customTimerMinutes, 10);
-    if (!Number.isFinite(parsed)) return;
+    const parsed = Math.trunc(Number(customTimerMinutes));
+    if (!String(customTimerMinutes ?? '').trim() || !Number.isFinite(parsed)) return;
     const mins = Math.max(1, Math.min(180, parsed));
     safeSetCustomMins(String(mins));
     safeSetDuration(mins * 60);
@@ -423,8 +440,7 @@ function StudyTimerModal(props) {
                             type="button"
                             aria-label={t('common.close_study_timer')}
                             data-help-key="timer_close_btn"
-                            onMouseDown={e => { backdropDownRef.current = (e.target === e.currentTarget); }}
-            onClick={e => { const downOnBackdrop = backdropDownRef.current; backdropDownRef.current = false; if (e.target === e.currentTarget && downOnBackdrop) safeClose(); }}
+                            onClick={safeClose}
                             className="min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-full text-slate-600 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors motion-reduce:transition-none"
                         >
                             <X size={20} aria-hidden="true" />
@@ -520,7 +536,7 @@ function StudyTimerModal(props) {
                         </button>
                     ))}
                 </div>
-                <div className="flex items-center gap-2 mb-4 justify-center">
+                <div className="flex flex-wrap items-center gap-2 mb-4 justify-center">
                     <input data-help-key="study_timer_custom_minutes" aria-label={t('common.enter_custom_timer_minutes')}
                         type="number"
                         min="1"
@@ -535,7 +551,7 @@ function StudyTimerModal(props) {
                         }}
                         placeholder={t('common.placeholder_custom_min')}
                         disabled={isStudyTimerRunning}
-                        className="w-24 min-h-11 p-2 text-xs border border-indigo-600 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-1 text-center font-bold text-slate-700"
+                        className="w-36 min-w-0 max-w-full min-h-11 p-2 text-xs border border-indigo-600 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-1 text-center font-bold text-slate-700"
                     />
                     <button
                         type="button"
@@ -586,14 +602,15 @@ function StudyTimerModal(props) {
                     <button
                         type="button"
                         data-help-key="study_timer_start_pause"
-                        aria-label={isStudyTimerRunning ? t('timer.pause') : t('timer.start')}
+                        aria-label={actionLabel}
                         onClick={() => {
                             if (isStudyTimerRunning) {
                                 safeSetRunning(false);
                             } else {
                                 if (safeTimeLeft === 0) {
-                                    safeSetTimeLeft(25 * 60);
-                                    safeSetDuration(25 * 60);
+                                    const duration = safeDuration || 25 * 60;
+                                    safeSetTimeLeft(duration);
+                                    safeSetDuration(duration);
                                 }
                                 safeSetRunning(true);
                             }
@@ -601,7 +618,7 @@ function StudyTimerModal(props) {
                         className={`min-h-11 flex-1 py-3 rounded-xl font-black text-white shadow-lg transition-all motion-reduce:transition-none transform active:scale-95 motion-reduce:transform-none flex items-center justify-center gap-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-2 ${isStudyTimerRunning ? 'bg-amber-700 hover:bg-amber-800' : 'bg-green-700 hover:bg-green-800'}`}
                     >
                         {isStudyTimerRunning ? <Pause size={20} className="fill-current" aria-hidden="true"/> : <Play size={20} className="fill-current" aria-hidden="true"/>}
-                        {isStudyTimerRunning ? t('timer.pause') : t('timer.start')}
+                        {actionLabel}
                     </button>
                     <button
                         type="button"

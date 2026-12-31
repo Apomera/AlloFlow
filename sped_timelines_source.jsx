@@ -681,7 +681,7 @@ function SpedTimelinesPanel(props) {
         addToast(tt('spedtl.import_failed', 'Import failed: ') + String(e && e.message), 'error');
       }
     };
-    reader.onerror = () => { if (mountedRef.current) addToast(tt('spedtl.import_failed', 'Import failed: ') + 'read error', 'error'); };
+    reader.onerror = () => { if (mountedRef.current) addToast(tt('spedtl.import_read_error', 'Import failed: read error'), 'error'); };
     reader.readAsText(file);
   };
 

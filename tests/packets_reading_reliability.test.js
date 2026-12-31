@@ -415,9 +415,14 @@ describe('Shared devices, retries and school dashboards', () => {
         };
       }
     };
-    const gs = { LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) } };
+    const gs = {
+      LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
+      SpreadsheetApp: { getActiveSpreadsheet: () => ({
+        getSheetByName: name => name === 'Sessions' ? sheet : null
+      }) }
+    };
     runInNewContext(read('apps_script/district_progress_hub/Code.gs'), gs);
-    Object.assign(gs, { authActor_: () => ({ role: 'teacher' }), getSheet_: () => sheet, jsonOut_: v => v, logAudit_: () => {} });
+    Object.assign(gs, { authActor_: () => ({ role: 'teacher', classIds: ['Class12'] }), getSheet_: () => sheet, jsonOut_: v => v, logAudit_: () => {} });
     const post = session => gs.doPost({ postData: { contents: JSON.stringify({ session }) } });
     const p = profile(12);
     engine.recordOralReadingCheck(p, { step: 12, wordsRead: 48, errors: 0, seconds: 60 });

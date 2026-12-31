@@ -43,36 +43,42 @@ function _alloE2T(key, fallback, params) {
   if (typeof document !== 'undefined' && document.head && typeof document.createElement === 'function' && typeof document.getElementById === 'function' && !document.getElementById('allo-catalog-a11y-css')) {
     var catA11yStyle = document.createElement('style');
     catA11yStyle.id = 'allo-catalog-a11y-css';
-    var CAT = '[data-allo-catalog]';
-    var RT = 'html[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) body';
-    var DARK = ['html.dark body', 'html.theme-dark body', 'html[data-reading-theme="dark"] body', 'html body.dark', 'html body.theme-dark', 'html body[data-reading-theme="dark"]'];
-    var HC = ['html.theme-contrast body', 'html[data-reading-theme="highContrast"] body', 'html body.theme-contrast', 'html body[data-reading-theme="highContrast"]'];
-    var on = function (ps, suf) { return ps.map(function (p) { return p + ' ' + CAT + suf; }).join(', '); };
     catA11yStyle.textContent = [
-      CAT + ' :where(button, a, input, select, textarea, summary, [role="tab"], [role="button"]) { touch-action: manipulation; }',
-      CAT + ' :where(button, a, input, select, textarea, summary, [tabindex]):focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }',
-      '@media (forced-colors: active) { ' + CAT + ' { background: Canvas !important; color: CanvasText !important; border: 2px solid CanvasText !important; } ' + CAT + ' :where(button, input, select, textarea) { background: ButtonFace !important; color: ButtonText !important; border: 2px solid ButtonText !important; } ' + CAT + ' :is([role="tab"][aria-selected="true"], button[aria-pressed="true"]) { forced-color-adjust: none; background: Highlight !important; color: HighlightText !important; border: 2px solid Highlight !important; } ' + CAT + ' :where(button, a, input, select, textarea, summary, [tabindex]):focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px !important; } }',
-      '@media (prefers-reduced-motion: reduce) { ' + CAT + ', ' + CAT + ' *, ' + CAT + ' *::before, ' + CAT + ' *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } }',
-      '@media print { [data-allo-catalog-backdrop="true"], ' + CAT + ' { display: none !important; } }',
-      '@media screen {',
-      RT + ' ' + CAT + ' { background-color: var(--allo-rt-surface, #faf5eb) !important; color: var(--allo-rt-fg, #1f2937) !important; border: 1px solid var(--allo-rt-border, #cbd5e1) !important; }',
-      RT + ' ' + CAT + ' :where(div, section, article, aside, header, footer, li, details):is(.bg-white, .bg-slate-50, .bg-slate-100, .bg-indigo-50, .bg-amber-50, .bg-emerald-50, .bg-rose-50):not([role="dialog"]) { background-color: var(--allo-rt-surface-raised, #fffdf8) !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #cbd5e1) !important; }',
-      RT + ' ' + CAT + ' :where(h1, h2, h3, h4, p, span, label, li, strong, small, div):not(.text-white):not(.bg-indigo-600 *):not(.bg-indigo-700 *):not(.bg-emerald-700 *) { color: var(--allo-rt-fg, #1f2937) !important; }',
-      RT + ' ' + CAT + ' :where(input:not([type="checkbox"]):not([type="radio"]), select, textarea) { background-color: var(--allo-rt-control, var(--allo-rt-surface-raised, #fffdf8)) !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #94a3b8) !important; }',
-      on(DARK, '') + ' { background-color: #0f172a !important; color: #f1f5f9 !important; border: 1px solid #334155 !important; color-scheme: dark; }',
-      on(DARK, ' :where(div, section, article, aside, header, footer, li, details):is(.bg-white, .bg-slate-50, .bg-slate-100, .bg-indigo-50, .bg-amber-50, .bg-emerald-50, .bg-rose-50):not([role="dialog"])') + ' { background-color: #1e293b !important; color: #f1f5f9 !important; border-color: #475569 !important; }',
-      on(DARK, ' :where(h1, h2, h3, h4, p, span, label, li, strong, small, div):not(.text-white)') + ' { color: #f1f5f9 !important; }',
-      on(DARK, ' :where(input:not([type="checkbox"]):not([type="radio"]), select, textarea)') + ' { background-color: #020617 !important; color: #f8fafc !important; border-color: #64748b !important; }',
-      on(DARK, ' button:not(.bg-indigo-600):not(.bg-indigo-700):not(.bg-emerald-600):not(.bg-emerald-700):not(.bg-rose-600):not(.bg-amber-700)') + ' { background-color: #1e293b !important; color: #f8fafc !important; border-color: #64748b !important; }',
-      on(HC, '') + ', ' + on(HC, ' :where(div, section, article, aside, header, footer, li, details):is(.bg-white, .bg-slate-50, .bg-slate-100, .bg-indigo-50, .bg-amber-50, .bg-emerald-50, .bg-rose-50)') + ' { background-color: #000000 !important; color: #ffffff !important; border: 2px solid #ffff00 !important; color-scheme: dark; }',
-      on(HC, ' :where(h1, h2, h3, h4, p, span, label, li, strong, small, div)') + ' { color: #ffffff !important; }',
-      on(HC, ' :where(input:not([type="checkbox"]):not([type="radio"]), select, textarea)') + ' { background-color: #000000 !important; color: #ffffff !important; border: 2px solid #ffff00 !important; }',
-      on(HC, ' button') + ' { background-color: #000000 !important; color: #ffff00 !important; border: 2px solid #ffff00 !important; }',
-      on(HC, ' button *') + ' { color: #ffff00 !important; }',
-      on(HC, ' :is([role="tab"][aria-selected="true"], button[aria-pressed="true"], button.bg-indigo-600, button.bg-indigo-700)') + ' { background-color: #ffff00 !important; color: #000000 !important; }',
-      on(HC, ' :is([role="tab"][aria-selected="true"], button[aria-pressed="true"], button.bg-indigo-600, button.bg-indigo-700) *') + ' { color: #000000 !important; }',
-      on(HC, ' :focus-visible') + ' { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }',
-      '}'
+      '[data-allo-catalog] [data-lesson-search] { display: grid; grid-template-columns: minmax(0,1.2fr) minmax(0,1fr); gap: .75rem; align-items: end; }',
+      '[data-allo-catalog] #cat-filter-extra { display: grid; grid-template-columns: minmax(0,1.5fr) minmax(0,1fr); gap: .75rem; }',
+      '[data-allo-catalog] [data-filter-toggle] { display: none; }',
+      '[data-allo-catalog] [data-catalog-sample], [data-allo-catalog] [data-result-card], [data-allo-catalog] [data-preview] { min-width: 0; overflow-wrap: anywhere; }',
+      '[data-allo-catalog] [data-preview] select { max-width: 100%; text-overflow: ellipsis; }',
+      '@media (max-width: 56rem) {',
+      '[data-allo-catalog] [data-catalog-header] { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: .5rem; padding: .75rem; overflow-wrap: anywhere; }',
+      '[data-allo-catalog] [data-catalog-actions] { display: contents; }',
+      '[data-allo-catalog] [data-catalog-actions] > button { grid-area: 1/2; margin: 0; min-height: 44px; }',
+      '[data-allo-catalog] [data-catalog-actions] [role="tablist"] { grid-area: 2/1/3/-1; display: grid; grid-template-columns: 1fr 1fr 1.7fr; align-items: stretch; gap: .25rem; }',
+      '[data-allo-catalog] [data-catalog-actions] [role="tab"] { min-width: 0; min-height: 44px; padding: .25rem; font-size: .8125rem; line-height: 1.25; }',
+      '[data-allo-catalog] #pd-tabpanel { min-height: 0; padding: .75rem; }',
+      '}',
+      '@media (max-width: 43rem) {',
+      '[data-allo-catalog] [data-lesson-search] { grid-template-columns: minmax(0,1fr); gap: .5rem; }',
+      '[data-allo-catalog] [data-lesson-search] input, [data-allo-catalog] [data-lesson-search] select { font-size: 1rem; }',
+      '[data-allo-catalog] [data-filter-toggle] { display: inline-flex; align-items: center; gap: .375rem; }',
+      '[data-allo-catalog] #cat-filter-extra[data-expanded="false"] { display: none; }',
+      '[data-allo-catalog] [data-catalog-header] > div:first-child p { display: none; }',
+      '[data-allo-catalog] [data-catalog-header] { padding-block: .375rem; gap: .25rem; }',
+      '[data-allo-catalog] [data-preview] { gap: .625rem; }',
+      '[data-allo-catalog] [data-preview] h3 { font-size: 1.125rem; line-height: 1.35; }',
+      '}',
+      '@media (max-width: 23rem) {',
+      '[data-allo-catalog] [data-catalog-header] > div:first-child > span { display: none; }',
+      '[data-allo-catalog] [data-catalog-header] h2 { font-size: 1rem; line-height: 1.25; }',
+      '[data-allo-catalog] #cat-filter-extra { grid-template-columns: minmax(0,1fr); }',
+      '[data-allo-catalog] [data-search-summary] { gap: .25rem; }',
+      '[data-allo-catalog] [data-search-summary] [role="status"] { font-size: .8125rem; }',
+      '}',
+      '@media (max-height: 28rem) { [data-allo-catalog] [data-catalog-header] { padding-block: .25rem; gap: .25rem; } }',
+      '[data-allo-catalog] button, [data-allo-catalog] a, [data-allo-catalog] input, [data-allo-catalog] select, [data-allo-catalog] textarea, [data-allo-catalog] summary, [data-allo-catalog] [role="tab"], [data-allo-catalog] [role="button"] { touch-action: manipulation; }',
+      '[data-allo-catalog] button:focus-visible, [data-allo-catalog] a:focus-visible, [data-allo-catalog] input:focus-visible, [data-allo-catalog] select:focus-visible, [data-allo-catalog] textarea:focus-visible, [data-allo-catalog] summary:focus-visible, [data-allo-catalog] [tabindex]:focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }',
+      '@media (forced-colors: active) { [data-allo-catalog] button:focus-visible, [data-allo-catalog] a:focus-visible, [data-allo-catalog] input:focus-visible, [data-allo-catalog] select:focus-visible, [data-allo-catalog] textarea:focus-visible, [data-allo-catalog] summary:focus-visible, [data-allo-catalog] [tabindex]:focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; } }',
+      '@media (prefers-reduced-motion: reduce) { [data-allo-catalog], [data-allo-catalog] *, [data-allo-catalog] *::before, [data-allo-catalog] *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } }'
     ].join('\n');
     document.head.appendChild(catA11yStyle);
   }
@@ -664,37 +670,104 @@ function _alloE2T(key, fallback, params) {
     return _pdCorePromise;
   }
 
+  // BEGIN LESSON SEARCH · shared with the Library by dev-tools/build_allopack_links.cjs
   function normalizeCatalogSearch(value) {
     return String(value == null ? '' : value).normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
   }
-
-  function catalogStandardCodes(entry) {
-    return (entry && Array.isArray(entry.standards) ? entry.standards : [])
-      .map(function (s) { return s && typeof s.code === 'string' ? s.code.trim() : ''; }).filter(Boolean);
-  }
   function shortStandardCode(code) {
-    return String(code).replace(/^CCSS\.(?:ELA-LITERACY|MATH\.CONTENT)\./i, '').replace(/^(?:C3(?: Framework)?|NGSS)\s+/i, '').trim();
+    return String(code).trim().replace(/^CCSS\.(?:ELA-LITERACY|MATH\.CONTENT)\./i, '').replace(/^(?:(?:NCSS )?C3(?: Framework)?|NGSS)\s+/i, '').trim();
   }
-  // A code-shaped query ("SL.6.1", "MS-LS1-1", "6.RP.A.1"), or null for ordinary words.
-  function catalogStandardQuery(value) {
-    var q = String(value == null ? '' : value).trim().toLowerCase();
-    return /^[a-z0-9]+(?:[.-][a-z0-9]+)+$/.test(q) && /\d/.test(q) && /[a-z]/.test(q) ? q : null;
+  // [pack type, singular display label, alternative search phrases].
+  var catalogActivities = [
+    ['quiz', 'Quiz', 'quizzes|check for understanding|checks for understanding|assessment'],
+    ['glossary', 'Glossary', 'glossaries|vocabulary|word bank'],
+    ['concept-sort', 'Concept sort', 'concept sorts|sorting'],
+    ['sentence-frames', 'Sentence frames', 'sentence frame|sentence starters|writing supports'],
+    ['anchor-chart', 'Anchor chart', 'anchor charts'],
+    ['memory-aid', 'Memory aid', 'memory aids|mnemonic'],
+    ['applied-challenge', 'Applied challenge', 'applied challenges'],
+    ['timeline', 'Timeline', 'timelines'],
+    ['lesson-plan', 'Lesson plan', 'lesson plans|teacher plans|teacher guide'],
+    ['simplified', 'Reading companion', 'reading companions'],
+    ['image', 'Picture', 'pictures|diagrams|visual activities|illustrations'],
+    ['note-taking', 'Note-taking', 'notebooks'],
+    ['faq', 'FAQ', 'questions and answers'],
+    ['outline', 'Outline', 'outlines'],
+    ['math', 'Math activity', 'math activities'],
+    ['directions', 'Directions', 'instructions'],
+    ['brainstorm', 'Brainstorm', 'brainstorming'],
+    ['dbq', 'DBQ', 'document based question']
+  ];
+  function catalogHasShortLesson(entry) {
+    return Number.isSafeInteger(entry.core_resource_count) && entry.core_resource_count > 0 &&
+      Number.isSafeInteger(entry.resource_count) && entry.core_resource_count < entry.resource_count;
   }
-  // Whole-segment match: "sl.6.1" finds SL.6.1 and SL.6.1.A but never SL.6.10.
-  function catalogStandardMatches(entry, codeQuery) {
-    var re = new RegExp('(^|[.\\s-])' + codeQuery.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '($|[.\\s-])');
-    return catalogStandardCodes(entry).some(function (code) { return re.test(code.toLowerCase()); });
+  function catalogSearchQuery(value) {
+    var grade = '', codes = [], shortLesson = false;
+    var text = String(value || '').slice(0, 200)
+      .replace(/\b(?:short|mini)[\s-]+lessons?\b/ig, function () { shortLesson = true; return ' '; })
+      .replace(/\b(\d{1,2})(?:st|nd|rd|th)\s+grade\b/ig, 'grade $1')
+      .replace(/\bkindergarten\b/ig, 'grade K')
+      .replace(/\bgrades?\s+(k|[0-9]{1,2})\b(\s*(?:[-–—]|to)\s*\d{1,2}\b)?/ig, function (_, token, range) {
+        if (range) token += range;
+        grade = token; return ' ';
+      });
+    // Resolve a whole standard before splitting on punctuation. Topic and activity
+    // words can accompany it, but can never satisfy the code itself.
+    var words = text.toLowerCase().split(/\s+/).filter(function (term) {
+      var code = shortStandardCode(term.replace(/^[([]|[,;:)\]]$/g, ''));
+      if (/^[a-z0-9]+(?:[.-][a-z0-9]+)+$/.test(code) && /\d/.test(code) && /[a-z]/.test(code) &&
+          (code.indexOf('.') >= 0 || /-\w+\d+-\d+$/.test(code))) {
+        codes.push(code); return false;
+      }
+      return true;
+    });
+    var phrase = normalizeCatalogSearch(words.join(' '));
+    var activities = catalogActivities.filter(function (row) {
+      return [row[1]].concat(row[2].split('|')).some(function (alias) {
+        return (' ' + phrase + ' ').indexOf(' ' + normalizeCatalogSearch(alias) + ' ') >= 0;
+      });
+    });
+    // Keep the full query for matching. A title need not repeat the activity
+    // name for a lesson about water to rank well for “water memory aid”.
+    var topic = ' ' + phrase + ' ';
+    activities.forEach(function (row) {
+      [row[1]].concat(row[2].split('|')).forEach(function (alias) {
+        topic = topic.split(' ' + normalizeCatalogSearch(alias) + ' ').join(' ');
+      });
+    });
+    topic = topic.trim() || phrase;
+    return { grade: grade, codes: codes, terms: phrase.split(' ').filter(Boolean), topic: topic, activities: activities, shortLesson: shortLesson };
   }
-  function catalogStandardsSummary(entry) {
-    var list = (Array.isArray(entry && entry.standards) ? entry.standards : []).filter(function (s) { return s && typeof s.code === 'string' && s.code.trim(); });
-    if (!list.length) return null;
-    var shown = list.slice(0, 4).map(function (s) { return shortStandardCode(s.code); }).join(', ');
-    return {
-      text: shown + (list.length > 4 ? ' +' + (list.length - 4) : ''),
-      title: list.map(function (s) { return s.code + (typeof s.description === 'string' && s.description ? ': ' + s.description : ''); }).join('\n'),
-    };
+  function catalogTextMatches(query, text, standards, types) {
+    if (!query.codes.every(function (q) {
+      return standards.some(function (standard) {
+        var code = shortStandardCode(standard).toLowerCase();
+        return code === q || code.indexOf(q + '.') === 0;
+      });
+    })) return false;
+    if (!query.terms.length) return true;
+    // Older submissions may only have tags. When inventory is available, a
+    // request for an activity should always lead to a usable instance of it.
+    if (types.length && !query.activities.every(function (row) { return types.indexOf(row[0]) >= 0; })) return false;
+    var activities = catalogActivities.filter(function (row) { return types.indexOf(row[0]) >= 0; });
+    var hay = normalizeCatalogSearch(text + ' ' + activities.map(function (row) { return row.join(' '); }).join(' '));
+    return query.terms.every(function (word) { return hay.indexOf(word) !== -1; });
   }
-
+  // Preserve editorial order within each group. Whole titles should appear
+  // before mentions elsewhere, including glossary words and source credits.
+  function catalogRankResults(rows, query, titleFor) {
+    if (!query.terms.length || rows.length < 2) return rows;
+    var exact = [], phrase = [], words = [], other = [], parts = query.topic.split(' ');
+    rows.forEach(function (row) {
+      var title = normalizeCatalogSearch(titleFor(row)).replace(/ illustrated edition$/, '');
+      if (title === query.topic) exact.push(row);
+      else if ((' ' + title + ' ').indexOf(' ' + query.topic + ' ') !== -1) phrase.push(row);
+      else if (parts.every(function (term) { return title.indexOf(term) !== -1; })) words.push(row);
+      else other.push(row);
+    });
+    return exact.concat(phrase, words, other);
+  }
   function catalogGradeSet(value) {
     var raw = String(value == null ? '' : value).toLowerCase().trim()
       .replace(/[–—]/g, '-').replace(/\bgrades?\b/g, '').replace(/\bkindergarten\b/g, 'k')
@@ -712,33 +785,60 @@ function _alloE2T(key, fallback, params) {
     return values;
   }
 
+  function catalogGradeMatches(value, grade) {
+    var input = String(grade == null ? '' : grade).trim();
+    if (!input) return true;
+    var wanted = catalogGradeSet(input), offered = catalogGradeSet(value);
+    if (wanted && offered) return wanted.some(function (n) { return offered.indexOf(n) >= 0; });
+    if (wanted) return /^all (?:grades|ages)$/i.test(String(value || '').trim());
+    return normalizeCatalogSearch(value).includes(normalizeCatalogSearch(input));
+  }
+  // END LESSON SEARCH
+
+  function catalogStandardCodes(entry) {
+    return (entry && Array.isArray(entry.standards) ? entry.standards : [])
+      .map(function (s) { return s && typeof s.code === 'string' ? s.code.trim() : ''; }).filter(Boolean);
+  }
+  function catalogResourceTypes(entry) {
+    return (Array.isArray(entry.resource_types) ? entry.resource_types : [])
+      .filter(function (row) { return row && typeof row.type === 'string' && Number.isSafeInteger(row.count) && row.count > 0; })
+      .map(function (row) { return row.type; });
+  }
+  function catalogStandardsSummary(entry) {
+    var list = (Array.isArray(entry && entry.standards) ? entry.standards : []).filter(function (s) { return s && typeof s.code === 'string' && s.code.trim(); });
+    if (!list.length) return null;
+    var shown = list.slice(0, 4).map(function (s) { return shortStandardCode(s.code); }).join(', ');
+    return {
+      text: shown + (list.length > 4 ? ' +' + (list.length - 4) : ''),
+      title: list.map(function (s) { return s.code + (typeof s.description === 'string' && s.description ? ': ' + s.description : ''); }).join('\n'),
+    };
+  }
   function normalizeCatalogSubject(subject) {
     var s = String(subject || '').trim().toLowerCase();
     if (s === 'ela / literacy' || s === 'english language arts' || s === 'ela') return 'ela';
     return s;
   }
 
-  function catalogEntryMatches(entry, filters) {
+  function catalogEntryMatches(entry, filters, parsedSearch) {
     if (!entry || typeof entry !== 'object') return false;
     filters = filters || {};
     if (filters.subject && normalizeCatalogSubject(entry.subject) !== normalizeCatalogSubject(filters.subject)) return false;
-    var gradeQuery = String(filters.grade || '').trim();
-    if (gradeQuery) {
-      var wanted = catalogGradeSet(gradeQuery), offered = catalogGradeSet(entry.grade_level);
-      if (wanted && offered) { if (!wanted.some(function (grade) { return offered.indexOf(grade) !== -1; })) return false; }
-      else if (wanted && /^all (?:grades|ages)$/i.test(String(entry.grade_level || '').trim())) { /* General-audience resource. */ }
-      else if (wanted || !normalizeCatalogSearch(entry.grade_level).includes(normalizeCatalogSearch(gradeQuery))) return false;
-    }
-    var query = normalizeCatalogSearch(filters.search);
-    if (query) {
-      var codeQuery = catalogStandardQuery(filters.search);
-      if (codeQuery && catalogStandardMatches(entry, codeQuery)) return true;
-      var tags = Array.isArray(entry.tags) ? entry.tags.filter(function (tag) { return typeof tag === 'string'; }) : [];
-      // A code query never falls back to code fragments: "SL.6.1" must not match SL.6.4 plus RI.6.1.
-      var hay = normalizeCatalogSearch((entry.title || '') + ' ' + tags.join(' ') + (codeQuery ? '' : ' ' + catalogStandardCodes(entry).join(' ')));
-      if (!query.split(/\s+/).every(function (term) { return hay.indexOf(term) !== -1; })) return false;
-    }
-    return true;
+    var query = parsedSearch || catalogSearchQuery(filters.search);
+    if (query.shortLesson && !catalogHasShortLesson(entry)) return false;
+    if (!catalogGradeMatches(entry.grade_level, filters.grade) || !catalogGradeMatches(entry.grade_level, query.grade)) return false;
+    if (!query.terms.length && !query.codes.length) return true;
+    var codes = catalogStandardCodes(entry);
+    var tags = Array.isArray(entry.tags) ? entry.tags.filter(function (tag) { return typeof tag === 'string'; }) : [];
+    var sources = Array.isArray(entry.source_links) ? entry.source_links.map(function (link) {
+      return link && typeof link.title === 'string' ? link.title + ' ' + (typeof link.author === 'string' ? link.author : '') : '';
+    }) : [];
+    var terms = Array.isArray(entry.glossary_terms) ? entry.glossary_terms.slice(0, 24).filter(function (s) {
+      return typeof s === 'string' && s.length <= 64;
+    }) : [];
+    var text = [entry.title, entry.subject, entry.audience, entry.learning_purpose].filter(function (s) {
+      return typeof s === 'string';
+    }).concat(tags, terms, sources, codes).join(' ');
+    return catalogTextMatches(query, text, codes, catalogResourceTypes(entry));
   }
 
   function parseCatalogManifest(data) {
@@ -842,13 +942,31 @@ function _alloE2T(key, fallback, params) {
     return { history: history, core: core, teachers: teachers };
   }
 
+  // The picture lessons keep their longer practice sequence in the same
+  // directions resource. Make a shorter copy only for the core handout.
+  // In every other format keep the author's complete directions.
+  function catalogCoreHandout(core) {
+    if (core.length !== 2 || core[0].type !== 'directions' || core[1].type !== 'image') return core;
+    var data = core[0].data;
+    if (!data || typeof data.body !== 'string' || !Array.isArray(data.objectives) || data.choiceBoard) return core;
+    var goal = data.objectives[0];
+    if (!goal || goal.kind !== 'manual' || goal.resourceRef !== core[1].id) return core;
+    var sections = data.body.split(/\r?\n\r?\n## More practice\r?\n/);
+    if (sections.length !== 2 || !/^\*\*Your turn\*\*$/m.test(sections[0]) ||
+        !/^\*\*Check your thinking\*\*$/m.test(sections[0]) || !/\bstop here\./i.test(sections[0])) return core;
+    var shortData = Object.assign({}, data, {
+      body: sections[0].trim(), objectives: [goal], resourceOrder: [{ resourceRef: core[1].id }]
+    });
+    return [Object.assign({}, core[0], { data: shortData }), core[1]];
+  }
+
   function catalogPrintResources(lesson, selection) {
     var options = catalogPrintOptions(lesson);
     if (selection === 'teacher') {
       if (!options.teachers.length) throw new Error('This pack has no teacher guide to print.');
       return options.teachers;
     }
-    if (selection === 'core' && options.core.length) return options.core;
+    if (selection === 'core' && options.core.length) return catalogCoreHandout(options.core);
     if (typeof selection === 'string' && selection.indexOf('resource:') === 0) {
       var id = selection.slice(9), resource = options.history.find(function (item) { return item.id === id; });
       if (!resource) throw new Error('Choose a printable student resource to preview.');
@@ -885,6 +1003,19 @@ function _alloE2T(key, fallback, params) {
       (sourceLinks.length ? '<p style="margin:2px 0 0;">Source reading: ' + sourceLinks.join('; ') + '</p>' : '') + '</div>';
   }
 
+  // The catalog preview cannot run the exporter's label positioning script.
+  // At narrow widths, keep each leader line in place and put a matching number
+  // beside the original text below the picture. Start over for each picture.
+  function catalogPictureKeys(html) {
+    var number = 0;
+    return html.replace(/<div class="vp-image-wrap"[^>]*>|<div class="vp-label(?: vp-label-user)?" data-vp-label="(?:ai|user)"[^>]*? style="left:(-?\d+(?:\.\d+)?)%;top:(-?\d+(?:\.\d+)?)%;">/g, function (tag, x, y) {
+      if (x == null) { number = 0; return tag; }
+      number += 1;
+      return '<span aria-hidden="true" class="catalog-picture-pin" style="left:clamp(12px,' + x + '%,100% - 12px);top:clamp(12px,' + y + '%,100% - 12px)">' + number + '</span>' +
+        tag + '<span class="catalog-picture-number">' + number + '</span>';
+    });
+  }
+
   async function generateCatalogPreview(lesson, entry, selection) {
     var teacherCopy = selection === 'teacher';
     var originalHistory = lesson && Array.isArray(lesson.history) ? lesson.history : lesson && lesson.payload && lesson.payload.history;
@@ -903,6 +1034,30 @@ function _alloE2T(key, fallback, params) {
     language = languageCodes[String(language).toLowerCase().split(/[-_]/)[0]] || language;
     var previewCss = '.export-header{background:#f1f5f9!important}.export-header h1.export-title,.export-header p.export-meta{color:#1e3a5f!important}.resource-header span{color:#475569!important}.alloflow-reading-tools-shell,button,select{display:none!important}.alloflow-export-footer{margin-top:6px!important;padding:4px 0!important;border:0!important;font-size:9px!important;break-inside:avoid;page-break-inside:avoid}@media print{.a11y-badge,.alloflow-export-save-tools{display:none!important}}';
     previewCss += '.export-header .catalog-print-credit,.export-header .catalog-print-credit p,.export-header .catalog-print-credit a,.export-header .catalog-packet-credit{color:#334155!important}';
+    // The preview viewport can be much narrower than the phone around it.
+    // Keep screen titles readable without changing the printed page.
+    previewCss += '@media screen and (max-width:36rem){' +
+      'html body{padding:8px!important;margin:0!important;min-width:0!important}' +
+      'html body .export-header{padding:12px!important;margin-bottom:12px!important}' +
+      'html body .export-header h1.export-title{font-size:clamp(1.125rem,6vw,1.5rem)!important;line-height:1.3!important;word-break:normal!important;overflow-wrap:anywhere!important}' +
+      'html body .resource-header{font-size:1.05rem!important;line-height:1.35!important;padding:10px!important;overflow-wrap:anywhere}' +
+      'html body .resource-section{padding:10px!important;min-width:0!important}' +
+      'html body img{max-width:100%!important;height:auto!important}}';
+    // A two-column figure can be narrow even on a laptop. Size the key to its
+    // panel. The first grid cell remains the exact image/annotation coordinate space.
+    previewCss += '.catalog-picture-pin,.catalog-picture-number{display:none}' +
+      '.vp-panel:has(.catalog-picture-pin){container:catalog-picture / inline-size}' +
+      '.vp-image-wrap>.catalog-picture-pin+.vp-label{transition:none!important}' +
+      '@container catalog-picture (max-width:35rem){' +
+      '.vp-image-wrap:has(>.catalog-picture-pin){display:grid;grid-template-columns:minmax(0,1fr);padding-bottom:6px}' +
+      '.vp-image-wrap:has(>.catalog-picture-pin)>:is(img,svg,.catalog-picture-pin){grid-area:1/1/2/2}' +
+      '.vp-image-wrap:has(>.catalog-picture-pin)>img{box-sizing:border-box}' +
+      '.vp-image-wrap:has(>.catalog-picture-pin)>svg.vp-leader{width:100%!important;height:100%!important}' +
+      '.vp-image-wrap>.catalog-picture-pin,.vp-label>.catalog-picture-number{display:inline-grid;place-items:center;box-sizing:border-box;min-width:22px;height:22px;padding:0 3px;border:1px solid #fff;border-radius:999px;background:#3730a3;color:#fff;font:700 13px/1 system-ui,sans-serif}' +
+      '.vp-image-wrap>.catalog-picture-pin{position:absolute;z-index:3;transform:translate(-50%,-50%)}' +
+      'html body .vp-image-wrap>.catalog-picture-pin+.vp-label{position:static;transform:none;display:flex;align-items:flex-start;gap:7px;width:100%;padding:6px 7px 0;text-align:start;line-height:1.5;font-size:.875rem;border:0;border-radius:0;box-shadow:none;overflow-wrap:anywhere;pointer-events:auto}' +
+      '.vp-label>.catalog-picture-number{flex:none}' +
+      '}';
     var pipeline = factory({
       addToast: function () {}, t: catalogPreviewTranslate, isRtlLang: function (language) { return /^(ar|he|fa|ur|arabic|hebrew|farsi|urdu)(?:[-_ ]|$)/i.test(String(language || '')); },
       updateExportPreview: function () {}, getDefaultTitle: function (type) { return String(type || 'Resource').replace(/-/g, ' '); },
@@ -946,7 +1101,9 @@ function _alloE2T(key, fallback, params) {
       }
     }
     var catalogSecurityMetas = '<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src https: data: blob:; font-src data:; connect-src \'none\'; frame-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">';
-    var cleanedHtml = html
+    // Drop the interactive export runtime and its data from this static copy.
+    // Keep the sandbox and CSP regardless of what the exporter emits.
+    var cleanedHtml = catalogPictureKeys(html.replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, ''))
       .replace(/<meta\b[^>]*\bhttp-equiv\s*=\s*["']?Content-Security-Policy["']?[^>]*>/gi, '')
       .replace(/<meta\b[^>]*\bname\s*=\s*["']?referrer["']?[^>]*>/gi, '');
     if (/<head\b[^>]*>/i.test(cleanedHtml)) {
@@ -1088,6 +1245,105 @@ function _alloE2T(key, fallback, params) {
     return parseCatalogLesson(fetched, entry);
   }
 
+  function catalogRequestError(error) {
+    var message = error && error.message || String(error);
+    if (/^(?:failed to fetch|fetch failed|load failed|network request failed|networkerror(?: when attempting to fetch resource)?)[.]?$/i.test(message.trim())) {
+      return tr('catalog.connection_retry', 'Check your connection, then try again. If you are online, the catalog may be temporarily unavailable.');
+    }
+    return message;
+  }
+
+  function catalogMatchedActivity(entry, query) {
+    // Only deep-link an unambiguous student resource. Teacher guides always
+    // require a deliberate choice in the print controls.
+    var row = query.activities.length === 1 && query.activities[0];
+    if (!row || row[0] === 'lesson-plan' || !Array.isArray(entry.resource_types)) return null;
+    return entry.resource_types.some(function (r) { return r && r.type === row[0] && r.count === 1; }) ? row : null;
+  }
+
+  function catalogInitialSelection(options, activity) {
+    if (activity) {
+      var matches = options.history.filter(function (item) { return item.type === activity[0]; });
+      if (matches.length === 1 && matches[0].id) return 'resource:' + matches[0].id;
+    }
+    return options.core.length ? 'core' : options.history.length ? 'all' : options.teachers.length ? 'teacher' : 'all';
+  }
+
+  // Show one authentic prompt from the selected student material, even while
+  // the printable document is being prepared. Never render an answer or HTML.
+  function catalogStudentSample(options, selection) {
+    if (!selection || selection === 'teacher') return null;
+    if (selection === 'core') {
+      var start = options.core.find(function (r) { return r.type === 'directions'; });
+      var body = start && start.data && start.data.body;
+      var task = typeof body === 'string' && body.match(/^\*\*Your turn\*\*\s*\r?\n([^\r\n<>]{1,320})\r?$/m);
+      if (task && task[1].trim()) {
+        return e('div', { 'data-catalog-sample': '', className: 'text-sm p-3 rounded-lg bg-indigo-50 text-slate-800' },
+          e('strong', { className: 'block text-xs text-indigo-800' }, tr('catalog.sample_task', 'Student task')), task[1].trim());
+      }
+    }
+    var item = selection.indexOf('resource:') === 0
+      ? options.history.find(function (r) { return 'resource:' + r.id === selection; })
+      : (selection === 'core' ? options.core : options.history).find(function (r) { return r.type === 'quiz'; });
+    if (!item || !item.data) return null;
+    var data = item.data, label, text;
+    var first = Array.isArray(data.items) && data.items[0];
+    if (item.type === 'quiz') {
+      label = tr('catalog.sample_question', 'Sample question');
+      text = Array.isArray(data.questions) && data.questions[0] && data.questions[0].question;
+    } else if (item.type === 'sentence-frames') {
+      label = tr('catalog.sample_frame', 'Sentence starter'); text = first && first.text;
+    } else if (item.type === 'glossary') {
+      label = tr('catalog.sample_terms', 'Key words');
+      text = Array.isArray(data) && data.slice(0, 4).map(function (row) {
+        return row && typeof row.term === 'string' ? row.term : '';
+      }).filter(Boolean).join(' · ');
+    } else if (item.type === 'concept-sort') {
+      label = tr('catalog.sample_sort', 'Card to sort'); text = first && first.content;
+    } else if (item.type === 'timeline') {
+      label = tr('catalog.sample_timeline', 'First event'); text = first && first.event;
+    } else if (item.type === 'applied-challenge' || item.type === 'memory-aid') {
+      label = tr('catalog.sample_directions', 'Activity'); text = data.instructions;
+    }
+    if (typeof text !== 'string' || !text.trim() || text.length > 320 || /<[^>]+>|data:image\//i.test(text)) return null;
+    return e('div', { 'data-catalog-sample': '', className: 'text-sm p-3 rounded-lg bg-indigo-50 text-slate-800' },
+      e('strong', { className: 'block text-xs text-indigo-800' }, label), text.trim());
+  }
+
+  function CatalogLoadButton(props) {
+    var state = useState(false), asking = state[0], setAsking = state[1];
+    var trigger = React.useRef(null), keep = React.useRef(null), restore = React.useRef(false);
+    useEffect(function () {
+      if (asking && keep.current) keep.current.focus();
+      else if (restore.current && trigger.current) trigger.current.focus();
+      restore.current = false;
+    }, [asking]);
+    function cancel() { restore.current = true; setAsking(false); }
+    if (!asking) return e('button', {
+      ref: trigger, type: 'button', disabled: props.disabled, className: props.className,
+      'aria-describedby': props.describedBy,
+      onClick: function () { if (props.hasWork) setAsking(true); else props.load(); }
+    }, props.label);
+    return e('div', {
+      role: 'group', 'data-catalog-confirm': '', 'aria-label': tr('catalog.replace_title', 'Replace current workspace?'),
+      className: 'w-full p-3 border border-amber-300 bg-amber-50 rounded-md text-sm text-slate-900',
+      onKeyDown: function (ev) {
+        if (ev.key === 'Escape' && !ev.isComposing && !(ev.nativeEvent && ev.nativeEvent.isComposing)) {
+          ev.preventDefault(); ev.stopPropagation(); cancel();
+        }
+      }
+    },
+      e('p', { id: props.detailsId, className: 'font-semibold' },
+        tr('catalog.replace_notice', 'Loading “{title}” will replace your current workspace. Save any work you want to keep first.', { title: props.entry.title || 'this lesson' })),
+      e('div', { className: 'flex flex-wrap gap-2 mt-2' },
+        e('button', { type: 'button', ref: keep, 'aria-describedby': props.detailsId, className: 'min-h-11 px-3 bg-white border rounded-md font-semibold text-slate-900',
+          onClick: cancel }, tr('catalog.keep_work', 'Keep current work')),
+        e('button', { type: 'button', disabled: props.disabled, 'aria-describedby': props.detailsId, className: 'min-h-11 px-3 bg-indigo-700 text-white rounded-md font-semibold',
+          onClick: function () { setAsking(false); props.load(); } }, tr('catalog.replace_load', 'Replace and load'))
+      )
+    );
+  }
+
   // ----- Browse tab -----------------------------------------------------------
 
   function BrowseTab(props) { if (props && typeof props.t === 'function') _alloE2PropT = props.t; 
@@ -1097,7 +1353,16 @@ function _alloE2T(key, fallback, params) {
     var state = s[0], setState = s[1];
     var f = useState({ subject: '', grade: '', search: '' });
     var filters = f[0], setFilters = f[1];
+    var advanced = useState(false), filtersExpanded = advanced[0], setFiltersExpanded = advanced[1];
+    var subjectRef = React.useRef(null);
+    // The narrow layout reveals the extra fields before the disclosure button.
+    // Move to the first one so Tab reaches grade and then the disclosure again.
+    useEffect(function () {
+      if (filtersExpanded && subjectRef.current) subjectRef.current.focus();
+    }, [filtersExpanded]);
+    var query = useMemo(function () { return catalogSearchQuery(filters.search); }, [filters.search]);
     var searchInputRef = React.useRef(null);
+    var printSelectionRef = React.useRef(null);
     var retryState = useState(0), retryVersion = retryState[0], setRetryVersion = retryState[1];
     var actionState = useState(null), activeAction = actionState[0], setActiveAction = actionState[1];
     var actionRef = React.useRef(null), mountedRef = React.useRef(true);
@@ -1109,6 +1374,15 @@ function _alloE2T(key, fallback, params) {
     var printJobRef = React.useRef(null);
     var printRequestRef = React.useRef(null);
     var previewRenderRef = React.useRef(0);
+    var previousSlug = React.useRef(selectedSlug), previewBackRef = React.useRef(null), resultRef = React.useRef(null);
+    // Both views unmount the activating control. Restore the matching result
+    // on return, or search when the preview came from an unavailable link.
+    useEffect(function () {
+      if (previousSlug.current === selectedSlug) return;
+      previousSlug.current = selectedSlug;
+      var target = selectedSlug ? previewBackRef.current : resultRef.current || searchInputRef.current;
+      if (target) target.focus();
+    }, [selectedSlug]);
     useEffect(function () { setSelectedSlug(props.selectedSlug || ''); }, [props.selectedSlug]);
     useEffect(function () { mountedRef.current = true; return function () { mountedRef.current = false; if (actionRef.current) actionRef.current.abort(); }; }, []);
     useEffect(function () {
@@ -1134,7 +1408,7 @@ function _alloE2T(key, fallback, params) {
         })
         .catch(function (err) {
           if (cancelled) return;
-          setState({ status: 'error', entries: [], error: timedOut ? 'The catalog request timed out. Please try again.' : err.message });
+          setState({ status: 'error', entries: [], error: timedOut ? 'The catalog request timed out. Please try again.' : catalogRequestError(err) });
         }).finally(function () { clearTimeout(timeout); });
       return function () { cancelled = true; clearTimeout(timeout); controller.abort(); };
     }, [retryVersion]);
@@ -1153,16 +1427,16 @@ function _alloE2T(key, fallback, params) {
           clearTimeout(timeout);
           if (cancelled) return;
           var options = catalogPrintOptions(lesson);
-          var selection = options.core.length ? 'core' : options.history.length ? 'all' : options.teachers.length ? 'teacher' : 'all';
+          var selection = catalogInitialSelection(options, catalogMatchedActivity(entry, query));
           setPreview({ status: 'rendering', entry: entry, lesson: lesson, selection: selection });
           var html = await generateCatalogPreview(lesson, entry, selection);
           if (!cancelled && renderId === previewRenderRef.current) setPreview({ status: 'ready', entry: entry, lesson: lesson, selection: selection, html: html });
         } catch (error) {
-          if (!cancelled && renderId === previewRenderRef.current) setPreview({ status: 'error', entry: entry, lesson: lesson, error: timedOut ? 'The lesson request timed out. Please try again.' : error.message });
+          if (!cancelled && renderId === previewRenderRef.current) setPreview({ status: 'error', entry: entry, lesson: lesson, error: timedOut ? 'The lesson request timed out. Please try again.' : catalogRequestError(error) });
         } finally { clearTimeout(timeout); }
       })();
       return function () { cancelled = true; ++previewRenderRef.current; clearTimeout(timeout); controller.abort(); };
-    }, [selectedSlug, state.status, state.entries, previewRetry]);
+    }, [selectedSlug, state.status, state.entries, previewRetry, query]);
 
     async function changePrintSelection(selection) {
       if (!preview.lesson || activeAction || isPrinting) return;
@@ -1178,8 +1452,9 @@ function _alloE2T(key, fallback, params) {
     }
 
     var filteredEntries = useMemo(function () {
-      return state.entries.filter(function (entry) { return catalogEntryMatches(entry, filters); });
-    }, [state.entries, filters]);
+      var matches = state.entries.filter(function (entry) { return catalogEntryMatches(entry, filters, query); });
+      return catalogRankResults(matches, query, function (entry) { return entry.title; });
+    }, [state.entries, filters, query]);
 
     var hasFilters = !!(filters.subject || filters.grade.trim() || filters.search.trim());
     function clearFilters() {
@@ -1216,7 +1491,7 @@ function _alloE2T(key, fallback, params) {
         }
       } catch (err) {
         if (!controller.signal.aborted && mountedRef.current) {
-          var message = ((kind === 'download' || kind === 'download-html') ? 'Download failed: ' : 'Could not open lesson: ') + (err && err.message || String(err));
+          var message = ((kind === 'download' || kind === 'download-html') ? 'Download failed: ' : 'Could not open lesson: ') + catalogRequestError(err);
           setActionError((entry.title || 'Lesson') + ': ' + message);
           addToast && addToast(message, 'error');
         }
@@ -1254,19 +1529,20 @@ function _alloE2T(key, fallback, params) {
 
     if (selectedSlug) {
       var printOptions = preview.lesson ? catalogPrintOptions(preview.lesson) : { history: [], core: [], teachers: [] };
-      return e('section', { className: 'flex flex-col gap-4', 'aria-label': tr("catalog.a11y_published_lesson_preview", "Published lesson preview") },
-        e('button', { type: 'button', className: 'self-start min-h-11 px-3 py-2 border rounded text-indigo-700 font-semibold', onClick: function () { setSelectedSlug(''); setActionError(''); } }, 'Back to catalog'),
+      return e('section', { 'data-preview': '', className: 'flex flex-col gap-3', 'aria-label': tr("catalog.a11y_published_lesson_preview", "Published lesson preview") },
+        e('button', { type: 'button', ref: previewBackRef, className: 'self-start min-h-11 px-3 py-2 border rounded text-indigo-700 font-semibold', onClick: function () { setSelectedSlug(''); setActionError(''); } }, 'Back to catalog'),
         state.status === 'loading' && e('p', { role: 'status' }, 'Finding the published lesson…'),
-        state.status === 'error' && e('div', { role: 'alert' }, e('p', null, 'Could not load catalog: ' + state.error), e('button', { type: 'button', className: 'min-h-11 px-3 py-2 border rounded', onClick: function () { setRetryVersion(function (v) { return v + 1; }); } }, 'Retry loading catalog')),
+        state.status === 'error' && e('div', { role: 'alert' }, e('p', null, 'Could not load catalog. ' + state.error), e('button', { type: 'button', className: 'min-h-11 px-3 py-2 border rounded', onClick: function () { setRetryVersion(function (v) { return v + 1; }); previewBackRef.current?.focus(); } }, 'Retry loading catalog')),
         state.status === 'ok' && preview.status === 'missing' && e('div', { role: 'alert' }, e('h3', { className: 'text-xl font-bold' }, 'Lesson not found'), e('p', null, 'This link does not match a published lesson. Browse the catalog to find another lesson.'), e('button', { type: 'button', className: 'min-h-11 px-3 py-2 border rounded', onClick: function () { setRetryVersion(function (v) { return v + 1; }); } }, 'Check again')),
         state.status === 'ok' && preview.entry && catalogEntryForSlug(state.entries, selectedSlug) === preview.entry && e(React.Fragment, null,
-          e('h3', { className: 'text-2xl font-bold text-slate-900' }, preview.entry.title),
-          e('p', { className: 'text-sm text-slate-600' }, [preview.entry.subject, preview.entry.grade_level ? 'Grade ' + preview.entry.grade_level : '', preview.entry.credit ? 'Credit: ' + preview.entry.credit : ''].filter(Boolean).join(' · ')),
-          e('p', { className: 'text-sm text-slate-600' }, preview.selection === 'teacher' ? 'Preview the educator guide. Print this copy to prepare and teach the lesson.' : 'Preview the printable student resources. Print this copy, or load the lesson in AlloFlow to use its interactive tools.'),
+          e('h3', { className: 'text-xl font-bold text-slate-900 leading-snug' }, preview.entry.title),
+          e('p', { className: 'text-xs text-slate-600' }, [preview.entry.subject, preview.entry.grade_level ? 'Grade ' + preview.entry.grade_level : '', preview.entry.credit ? 'Credit: ' + preview.entry.credit : ''].filter(Boolean).join(' · ')),
+          preview.lesson && catalogStudentSample(printOptions, preview.selection),
+          preview.selection === 'teacher' && e('p', { className: 'text-sm text-slate-600' }, 'Preview the educator guide. Print this copy to prepare and teach the lesson.'),
           printOptions.teachers.length > 0 && e('p', { className: 'text-sm text-slate-600' }, 'Print the teacher guide directly below, or choose it in Print selection to preview it first.'),
           preview.lesson && (printOptions.history.length > 0 || printOptions.teachers.length > 0) && e('div', { className: 'flex flex-col gap-2 p-3 rounded border border-slate-200 bg-slate-50' },
             e('label', { className: 'text-sm font-semibold text-slate-700', htmlFor: 'catalog-print-selection' }, 'Print selection'),
-            e('select', { id: 'catalog-print-selection', value: preview.selection || 'all', disabled: !!activeAction || isPrinting, className: 'w-full min-h-11 px-3 py-2 border rounded bg-white text-slate-900', onChange: function (event) { changePrintSelection(event.target.value); } },
+            e('select', { id: 'catalog-print-selection', ref: printSelectionRef, value: preview.selection || 'all', disabled: !!activeAction || isPrinting, className: 'w-full min-h-11 px-3 py-2 border rounded bg-white text-slate-900', onChange: function (event) { changePrintSelection(event.target.value); } },
               printOptions.history.length > 0 && e('optgroup', { label: _alloE2T("catalog.ui.lesson_packets", "Lesson packets") },
                 printOptions.core.length > 0 && e('option', { value: 'core' }, 'Core lesson (' + printOptions.core.length + ' resources)'),
                 e('option', { value: 'all' }, 'All student resources (' + printOptions.history.length + ')')
@@ -1283,104 +1559,147 @@ function _alloE2T(key, fallback, params) {
                 : 'Previewing and printing all ' + printOptions.history.length + ' student resources.'),
             e('p', { className: 'text-xs text-slate-600' }, 'Load in AlloFlow and Download HTML always use the complete pack.')
           ),
-          e('div', { className: 'flex flex-wrap gap-3 items-start' },
+          e('div', { className: 'flex flex-wrap gap-2 items-center text-sm' },
+            preview.lesson && e('button', { type: 'button', disabled: !!activeAction || isPrinting || preview.status !== 'ready', className: 'min-h-11 px-3 py-2 border rounded text-indigo-700 font-semibold', onClick: printPreview }, isPrinting ? 'Preparing print…' : 'Print / Save PDF'),
+            preview.lesson && loadProjectFromJson && e(CatalogLoadButton, {
+              key: preview.entry.slug, entry: preview.entry, hasWork: props.hasWorkspaceContent,
+              detailsId: 'catalog-preview-confirm', disabled: !!activeAction || isPrinting,
+              className: 'min-h-11 px-3 py-2 rounded bg-indigo-600 text-white font-semibold',
+              load: function () { runEntryAction(preview.entry, 'load', preview.lesson); },
+              label: activeAction && activeAction.kind === 'load' ? 'Opening…' : 'Load in AlloFlow'
+            }),
+            printOptions.teachers.length > 0 && e('button', { type: 'button', disabled: !!activeAction || isPrinting || preview.status !== 'ready', className: 'min-h-11 px-3 py-2 border rounded text-indigo-700 font-semibold', onClick: function () { printPreview('teacher'); } }, printOptions.teachers.length === 1 ? 'Print teacher guide' : 'Print teacher guides'),
+          ),
+          preview.lesson && loadProjectFromJson && typeof props.hasWorkspaceContent !== 'boolean' && e('p', { className: 'text-xs text-slate-600' }, 'Loading this lesson replaces the current workspace. Save your current project first if you want to keep it.'),
+          e('div', { className: 'flex flex-wrap gap-2 items-center text-sm' },
             e(LessonLinkButton, { entry: preview.entry, addToast: addToast }),
             preview.lesson && e('button', { type: 'button', disabled: !!activeAction || isPrinting, className: 'min-h-11 px-3 py-2 border border-indigo-600 rounded text-indigo-700 font-semibold hover:bg-indigo-50', onClick: function () { runEntryAction(preview.entry, 'download-html', preview.lesson); } }, activeAction && activeAction.path === preview.entry.path && activeAction.kind === 'download-html' ? tr('catalog_downloading', 'Downloading…') : 'Download HTML'),
             preview.lesson && e('button', { type: 'button', disabled: !!activeAction || isPrinting, className: 'min-h-11 px-3 py-2 border rounded text-slate-700 font-semibold', onClick: function () { runEntryAction(preview.entry, 'download', preview.lesson); } }, 'Download JSON'),
-            preview.lesson && e('button', { type: 'button', disabled: !!activeAction || isPrinting || preview.status !== 'ready', className: 'min-h-11 px-3 py-2 border rounded text-indigo-700 font-semibold', onClick: printPreview }, isPrinting ? 'Preparing print…' : 'Print / Save PDF'),
-            printOptions.teachers.length > 0 && e('button', { type: 'button', disabled: !!activeAction || isPrinting || preview.status !== 'ready', className: 'min-h-11 px-3 py-2 border rounded text-indigo-700 font-semibold', onClick: function () { printPreview('teacher'); } }, printOptions.teachers.length === 1 ? 'Print teacher guide' : 'Print teacher guides'),
-            preview.lesson && loadProjectFromJson && e('button', { type: 'button', disabled: !!activeAction || isPrinting, className: 'min-h-11 px-3 py-2 rounded bg-indigo-600 text-white font-semibold', onClick: function () { runEntryAction(preview.entry, 'load', preview.lesson); } }, activeAction ? 'Opening…' : 'Load in AlloFlow')
           ),
-          preview.lesson && loadProjectFromJson && e('p', { className: 'text-sm text-slate-600' }, 'Loading this lesson replaces the current workspace. Save your current project first if you want to keep it.'),
           (preview.status === 'loading' || preview.status === 'rendering') && e('p', { role: 'status' }, preview.status === 'loading' ? 'Loading the published lesson…' : 'Preparing the lesson preview…'),
           preview.status === 'error' && e('div', { role: 'alert', className: 'p-3 rounded border border-red-300 text-red-800' }, e('p', null, preview.error), e('button', { type: 'button', className: 'min-h-11 px-3 py-2 border rounded', onClick: function () { setPreviewRetry(function (v) { return v + 1; }); } }, 'Retry lesson preview')),
-          preview.status === 'ready' && e('iframe', { title: (preview.selection === 'teacher' ? (_alloE2T("catalog.ui.teacher_guide", "Teacher guide:") + " ") : (_alloE2T("catalog.ui.completed_lesson", "Completed lesson:") + " ")) + preview.entry.title, srcDoc: preview.html, sandbox: '', referrerPolicy: 'no-referrer', tabIndex: 0, className: 'w-full border border-slate-300 rounded-lg bg-white', style: { height: '65vh', minHeight: '360px' } })
+          preview.status === 'ready' && e('iframe', { title: (preview.selection === 'teacher' ? (_alloE2T("catalog.ui.teacher_guide", "Teacher guide:") + " ") : (_alloE2T("catalog.ui.completed_lesson", "Completed lesson:") + " ")) + preview.entry.title, srcDoc: preview.html, sandbox: '', referrerPolicy: 'no-referrer', tabIndex: 0, className: 'w-full border border-slate-300 rounded-lg bg-white', style: { height: '65vh', minHeight: '360px' } }),
+          // The preview is sandboxed, so its Tab events never reach the
+          // parent dialog. Give focus a useful stop after the document.
+          preview.status === 'ready' && e('button', {
+            type: 'button', className: 'self-start min-h-11 px-3 py-2 font-semibold rounded text-indigo-700 hover:bg-indigo-50',
+            onClick: function () {
+              var field = printSelectionRef.current;
+              var target = field && !field.disabled ? field : previewBackRef.current;
+              if (target) target.focus();
+            }
+          }, tr('catalog.back_to_controls', 'Back to preview controls'))
         ),
         actionError && e('p', { role: 'alert', className: 'text-red-800' }, actionError)
       );
     }
 
-    return e('div', { className: 'flex flex-col gap-4' },
-      // Filter bar
-      e('div', { className: 'grid grid-cols-1 md:grid-cols-3 gap-3 p-3 bg-slate-50 rounded-lg border border-slate-200' },
+    var extraCount = Number(!!filters.subject) + Number(!!filters.grade.trim());
+    var fieldClass = 'w-full min-h-11 px-3 py-2 border border-slate-300 rounded-md text-sm bg-white text-slate-900';
+    return e('div', { className: 'flex flex-col gap-2' },
+      e('div', { 'data-lesson-search': '' },
         e('div', null,
-          e('label', { className: 'block text-xs font-semibold text-slate-600 mb-1', htmlFor: 'cat-filter-subject' }, 'Subject'),
-          e('select', {
-            id: 'cat-filter-subject',
-            className: 'w-full px-3 py-2 border border-slate-300 rounded-md text-sm bg-white',
-            value: filters.subject,
-            onChange: function (ev) { setFilters(Object.assign({}, filters, { subject: ev.target.value })); },
-          },
-            e('option', { value: '' }, 'All subjects'),
-            ALLOWED_SUBJECTS.map(function (subj) { return e('option', { key: subj, value: subj }, subj); })
-          )
-        ),
-        e('div', null,
-          e('label', { className: 'block text-xs font-semibold text-slate-600 mb-1', htmlFor: 'cat-filter-grade' }, 'Grade level'),
+          e('label', { className: 'block text-sm font-semibold text-slate-700 mb-1', htmlFor: 'cat-filter-search' },
+            tr('catalog.topic_activity_standard', 'Topic, activity or standard')),
           e('input', {
-            id: 'cat-filter-grade',
-            type: 'text',
-            placeholder: tr("catalog.a11y_e_g_3_6_8_k", "e.g., 3, 6-8, K"),
-            className: 'w-full px-3 py-2 border border-slate-300 rounded-md text-sm bg-white',
-            value: filters.grade,
-            onChange: function (ev) { setFilters(Object.assign({}, filters, { grade: ev.target.value })); },
-          })
-        ),
-        e('div', null,
-          e('label', { className: 'block text-xs font-semibold text-slate-600 mb-1', htmlFor: 'cat-filter-search' }, 'Search title, tags or standard'),
-          e('input', {
-            id: 'cat-filter-search',
-            ref: searchInputRef,
-            type: 'text',
-            placeholder: tr('catalog_photosynthesis_peer_teaching_2', 'photosynthesis, peer-teaching...'),
-            className: 'w-full px-3 py-2 border border-slate-300 rounded-md text-sm bg-white',
-            value: filters.search,
+            id: 'cat-filter-search', ref: searchInputRef, type: 'search', maxLength: 200, autoComplete: 'off',
+            placeholder: tr('catalog.search_example', 'Plant quiz or MS-LS1-6'),
+            className: fieldClass, value: filters.search,
             onChange: function (ev) { setFilters(Object.assign({}, filters, { search: ev.target.value })); },
           })
+        ),
+        e('div', { id: 'cat-filter-extra', 'data-expanded': String(filtersExpanded) },
+          e('div', null,
+            e('label', { className: 'block text-sm font-semibold text-slate-700 mb-1', htmlFor: 'cat-filter-subject' }, 'Subject'),
+            e('select', {
+              id: 'cat-filter-subject', ref: subjectRef, className: fieldClass, value: filters.subject,
+              onChange: function (ev) { setFilters(Object.assign({}, filters, { subject: ev.target.value })); },
+            },
+              e('option', { value: '' }, 'All subjects'),
+              ALLOWED_SUBJECTS.map(function (subj) { return e('option', { key: subj, value: subj }, subj); })
+            )
+          ),
+          e('div', null,
+            e('label', { className: 'block text-sm font-semibold text-slate-700 mb-1', htmlFor: 'cat-filter-grade' }, 'Grade level'),
+            e('input', {
+              id: 'cat-filter-grade', type: 'text', maxLength: 48,
+              placeholder: tr("catalog.a11y_e_g_3_6_8_k", "e.g., 3, 6-8, K"),
+              className: fieldClass, value: filters.grade,
+              onChange: function (ev) { setFilters(Object.assign({}, filters, { grade: ev.target.value })); },
+            })
+          )
         )
       ),
-      hasFilters && e('button', { type: 'button', onClick: clearFilters, className: 'self-start min-h-11 px-3 py-2 text-sm font-semibold text-indigo-700 border border-indigo-300 rounded-md' }, tr('catalog_clear_filters', 'Clear filters')),
-      // Status / count line
-      e('div', { className: 'text-sm text-slate-600', role: 'status', 'aria-live': 'polite', 'aria-atomic': true },
-        state.status === 'loading' ? 'Loading catalog...' :
-        state.status === 'error' ? e('span', { className: 'text-red-600' }, 'Could not load catalog: ' + state.error) :
-        state.entries.length === 0 ? 'No published lessons yet. Be the first to contribute via the Submit tab.' :
-        filteredEntries.length + ' of ' + state.entries.length + ' entries'
+      e('div', { 'data-search-summary': '', className: 'flex flex-wrap items-center gap-2 text-sm text-slate-600' },
+        e('button', { type: 'button', 'data-filter-toggle': '', 'aria-controls': 'cat-filter-extra', 'aria-expanded': filtersExpanded,
+          className: 'min-h-11 px-2 border rounded-md font-semibold text-indigo-700',
+          onClick: function () { setFiltersExpanded(!filtersExpanded); } },
+          tr('catalog.filters', 'Filters') + (extraCount ? ' (' + extraCount + ')' : ''),
+          e('span', { 'aria-hidden': 'true' }, filtersExpanded ? '−' : '+')),
+        e('div', { role: 'status', 'aria-live': 'polite', 'aria-atomic': true },
+          state.status === 'loading' ? 'Loading catalog...' :
+          state.status === 'error' ? e('span', { className: 'text-red-700' }, 'Could not load catalog. ' + state.error) :
+          state.entries.length === 0 ? 'No published lessons yet. Be the first to contribute via the Submit tab.' :
+          tr('catalog.lesson_count', '{shown} of {total} lessons', { shown: filteredEntries.length, total: state.entries.length })
+        ),
+        !hasFilters && state.status === 'ok' && state.entries.some(catalogHasShortLesson) &&
+          e('button', { type: 'button', 'data-find-short': '', className: 'min-h-11 ml-auto font-semibold text-indigo-700 underline',
+            onClick: function () {
+              setFilters(Object.assign({}, filters, { search: 'short lessons' }));
+              if (searchInputRef.current) searchInputRef.current.focus();
+            } }, tr('catalog.short_lessons', 'Short lessons')),
+        hasFilters && e('button', { type: 'button', onClick: clearFilters, className: 'min-h-11 px-1 ml-auto font-semibold text-indigo-700 underline',
+          'aria-label': tr('catalog_clear_filters', 'Clear filters') }, tr('catalog.clear', 'Clear'))
       ),
       state.status === 'ok' && state.entries.length > 0 && filteredEntries.length === 0 && e('p', { className: 'rounded-lg border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700' }, tr('catalog_no_filter_matches', 'No lessons match these filters. Try fewer search words, a wider grade range, or clear the filters.')),
       state.status === 'error' && e('button', { type: 'button', className: 'self-start min-h-11 px-3 py-2 text-sm font-semibold text-indigo-700 border border-indigo-300 rounded-md', onClick: function () { setRetryVersion(function (version) { return version + 1; }); if (searchInputRef.current) searchInputRef.current.focus(); } }, tr('catalog_retry_loading', 'Retry loading catalog')),
       actionError && e('div', { role: 'alert', className: 'rounded-lg border border-red-300 bg-red-50 p-3 text-sm text-red-800' }, actionError),
       // Cards grid
       e('div', { className: 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4' },
-        filteredEntries.map(function (entry) {
-          return e('div', {
-            key: entry.slug,
-            className: 'bg-white border border-slate-200 rounded-lg p-4 flex flex-col gap-2 shadow-sm',
+        filteredEntries.map(function (entry, index) {
+          var activity = catalogMatchedActivity(entry, query);
+          var title = entry.title || '(untitled)';
+          var titleId = 'catalog-lesson-' + index;
+          var label = activity
+            ? tr('catalog.preview_activity', 'Preview {activity}', { activity: tr('catalog.activity.' + activity[0], activity[1].toLowerCase()) })
+            : tr('catalog.preview_lesson', 'Preview lesson');
+          var standards = catalogStandardsSummary(entry);
+          return e('article', {
+            key: entry.slug, 'data-result-card': '', 'aria-labelledby': titleId,
+            className: 'bg-white border border-slate-200 rounded-lg p-3 flex flex-col gap-2 shadow-sm',
           },
-            e('h3', { className: 'font-bold text-slate-800 text-base' }, entry.title || '(untitled)'),
-            e('div', { className: 'flex flex-wrap gap-1' },
+            e('div', { className: 'flex flex-wrap gap-1 items-center' },
               entry.subject && e('span', { className: 'text-xs px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 font-semibold' }, entry.subject),
               entry.grade_level && e('span', { className: 'text-xs px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold' }, 'Grade ' + entry.grade_level),
-              (entry.tags || []).slice(0, 3).map(function (tag) {
-                return e('span', { key: tag, className: 'text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-700' }, tag);
-              })
+              Number.isSafeInteger(entry.resource_count) && entry.resource_count > 0 && e('span', { className: 'text-xs text-slate-600 ml-auto' },
+                tr('catalog.resource_count', '{n} resources', { n: entry.resource_count }))
             ),
-            entry.credit && e('div', { className: 'text-xs text-slate-500' }, 'Credit: ' + entry.credit),
-            (function (standards) { return standards && e('div', { className: 'text-xs text-slate-600', title: standards.title }, 'Standards: ' + standards.text); })(catalogStandardsSummary(entry)),
-            e('div', { className: 'text-xs text-slate-600 font-mono' }, 'License: ' + (entry.license || '(unspecified)')),
-            e('button', { type: 'button', className: 'min-h-11 px-3 py-2 border rounded text-indigo-700 font-semibold', onClick: function () { setSelectedSlug(entry.slug); } }, 'Preview lesson'),
+            e('h3', { id: titleId, title: title, className: 'font-bold text-slate-900 text-base leading-snug' },
+              title.replace(/\s+[—–-]\s+Illustrated Edition$/i, '')),
+            e('button', { type: 'button', ref: previousSlug.current === entry.slug ? resultRef : null,
+              'aria-describedby': titleId, className: 'min-h-11 px-3 py-2 rounded-md bg-indigo-600 text-white font-semibold hover:bg-indigo-700',
+              onClick: function () { setSelectedSlug(entry.slug); } }, label),
+            catalogHasShortLesson(entry) && e('p', { className: 'text-sm font-semibold text-emerald-800' },
+              tr('catalog.short_route', 'Short lesson · {core} of {total} resources',
+                { core: entry.core_resource_count, total: entry.resource_count })),
+            typeof entry.learning_purpose === 'string' && entry.learning_purpose.trim() && e('p', { className: 'text-sm text-slate-700' }, entry.learning_purpose.trim().slice(0, 500)),
+            standards && e('div', { className: 'text-xs text-slate-600', title: standards.title }, 'Standards: ' + standards.text),
+            entry.credit && e('div', { className: 'text-xs text-slate-600' }, 'Credit: ' + entry.credit),
+            e('div', { className: 'text-xs text-slate-600' }, 'License: ' + (entry.license || '(unspecified)')),
             e(LessonLinkButton, { entry: entry, addToast: addToast }),
-            e('div', { className: 'flex gap-2 mt-auto pt-2' },
+            e('div', { className: 'flex flex-wrap gap-2 mt-auto pt-2' },
               e('button', {
                 type: 'button', disabled: !!activeAction,
                 onClick: function () { runEntryAction(entry, 'download-html'); },
-                className: 'flex-1 px-3 py-1.5 text-xs font-semibold border border-indigo-600 text-indigo-700 rounded hover:bg-indigo-50',
+                className: 'flex-1 min-h-11 px-2 py-1.5 text-sm font-semibold border border-indigo-300 text-indigo-700 rounded hover:bg-indigo-50',
               }, activeAction && activeAction.path === entry.path && activeAction.kind === 'download-html' ? tr('catalog_downloading', 'Downloading…') : 'Download HTML'),
-              e('button', {
-                type: 'button', disabled: !!activeAction,
-                onClick: function () { runEntryAction(entry, 'load'); },
-                className: 'flex-1 px-3 py-1.5 text-xs font-semibold bg-indigo-600 text-white rounded hover:bg-indigo-700',
-              }, activeAction && activeAction.path === entry.path && activeAction.kind === 'load' ? tr('catalog_opening', 'Opening…') : loadProjectFromJson ? 'Load in AlloFlow' : 'Open')
+              e(CatalogLoadButton, {
+                entry: entry, disabled: !!activeAction, hasWork: !!loadProjectFromJson && props.hasWorkspaceContent,
+                describedBy: titleId, detailsId: titleId + '-confirm',
+                load: function () { runEntryAction(entry, 'load'); },
+                className: 'flex-1 min-h-11 px-2 py-1.5 text-sm font-semibold border border-indigo-300 text-indigo-700 rounded hover:bg-indigo-50',
+                label: activeAction && activeAction.path === entry.path && activeAction.kind === 'load' ? tr('catalog_opening', 'Opening…') : loadProjectFromJson ? 'Load in AlloFlow' : 'Open'
+              })
             )
           );
         })
@@ -4693,7 +5012,7 @@ function _alloE2T(key, fallback, params) {
       e('div', { className: 'flex items-start justify-between gap-3 flex-wrap' },
         e('p', { className: 'text-sm text-slate-700 max-w-2xl' },
           'Short, self-paced professional-development modules — read, take a knowledge check, and reflect. Finishing one lets you download a self-paced completion record (JSON) or print a certificate. This is a personal record of your work, not accredited contact hours.'),
-        e('div', { className: 'shrink-0 flex gap-2 flex-wrap' },
+        e('div', { className: 'min-w-0 max-w-full flex gap-2 flex-wrap' },
           completedCount > 0 && e('button', { type: 'button',
             onClick: function () { setView('history'); },
             className: 'px-3 py-1.5 text-xs font-semibold border border-emerald-600 text-emerald-700 rounded hover:bg-emerald-50',
@@ -4870,17 +5189,16 @@ function _alloE2T(key, fallback, params) {
                       prefill && prefill.lesson_payload ? JSON.stringify(prefill.lesson_payload, null, 2) : '';
     var initialTitle = (prefill && prefill.title) || '';
 
-    var modalClass = 'fixed inset-0 z-[260] bg-black/40 flex items-center justify-center p-2 sm:p-4 no-print print:hidden';
-    var contentClass = 'allo-docsuite bg-white rounded-2xl shadow-2xl w-full max-w-5xl max-h-[90vh] flex flex-col overflow-hidden';
-    var headerClass = 'flex flex-wrap items-center justify-between gap-2 px-4 sm:px-5 py-3 sm:py-4 border-b border-slate-200';
-    var bodyClass = 'flex-1 overflow-y-auto px-4 sm:px-5 py-4';
+    var modalClass = 'fixed inset-0 z-[60] bg-black/40 flex items-center justify-center p-4';
+    var contentClass = 'bg-white rounded-2xl shadow-2xl w-full max-w-5xl max-h-[90vh] flex flex-col';
+    var headerClass = 'flex items-center justify-between px-5 py-4 border-b border-slate-200';
+    var bodyClass = 'flex-1 overflow-y-auto px-5 py-4';
     var tabBtn = function (active) {
-      return 'min-h-11 px-3 sm:px-4 py-1.5 text-sm font-semibold rounded-md transition-colors ' +
+      return 'px-4 py-1.5 text-sm font-semibold rounded-md transition-colors ' +
         (active ? 'bg-indigo-600 text-white' : 'text-slate-700 hover:bg-slate-100');
     };
 
     return e('div', {
-      'data-allo-catalog-backdrop': 'true',
       className: modalClass,
       onClick: function (ev) { if (ev.target === ev.currentTarget) props.onClose(); },
     },
@@ -4918,17 +5236,17 @@ function _alloE2T(key, fallback, params) {
       },
         // Header
         e('style', null, '.theme-contrast [data-allo-catalog] a, .theme-contrast [data-allo-catalog] summary { color: #ffff00 !important; text-decoration: underline; } .theme-contrast [data-allo-catalog] a:focus-visible, .theme-contrast [data-allo-catalog] summary:focus-visible { outline: 3px solid #00ff00; outline-offset: 2px; }'),
-      e('div', { className: headerClass },
+        e('div', { className: headerClass, 'data-catalog-header': '' },
           e('div', { className: 'flex items-center gap-3' },
             e('span', { className: 'text-2xl', 'aria-hidden': 'true' }, '📚'),
             e('div', null,
               e('h2', { className: 'font-bold text-lg text-slate-800' }, 'Community Catalog'),
-              e('p', { className: 'text-xs text-slate-600' }, 'Lessons, professional development, and community sharing')
+              e('p', { className: 'text-xs text-slate-500' }, 'Lessons, professional development, and community sharing')
             )
           ),
-          e('div', { className: 'flex flex-wrap items-center gap-2 max-w-full' },
+          e('div', { className: 'flex items-center gap-2', 'data-catalog-actions': '' },
             e('div', {
-              role: 'tablist', 'aria-label': tr('catalog_catalog_sections', 'Catalog sections'), className: 'flex flex-wrap items-center gap-2',
+              role: 'tablist', 'aria-label': tr('catalog_catalog_sections', 'Catalog sections'), className: 'flex items-center gap-2',
               // Roving-tabindex tab semantics: arrows/Home/End move AND focus;
               // only the active tab is in the Tab order (WAI-ARIA tabs pattern).
               onKeyDown: function (ev) {
@@ -4951,7 +5269,7 @@ function _alloE2T(key, fallback, params) {
               e('button', { type: 'button', role: 'tab', id: 'pd-tab-pd', 'aria-selected': tab === 'pd', 'aria-controls': 'pd-tabpanel', tabIndex: tab === 'pd' ? 0 : -1, className: tabBtn(tab === 'pd'), onClick: function () { setTab('pd'); } }, 'Professional Development')
             ),
             e('button', { type: 'button',
-              className: 'min-h-11 min-w-11 shrink-0 inline-flex items-center justify-center px-3 py-1.5 text-sm font-semibold text-slate-600 hover:text-slate-900 rounded-lg hover:bg-slate-100',
+              className: 'ml-3 px-3 py-1.5 text-sm font-semibold text-slate-600 hover:text-slate-900',
               onClick: props.onClose,
               'aria-label': tr('catalog_close_community_catalog', 'Close Community Catalog'),
             }, 'Close')
@@ -4962,7 +5280,7 @@ function _alloE2T(key, fallback, params) {
           tab === 'pd'
             ? e(PdHome, { addToast: props.addToast, learner: props.learner, initialGuideline: (pdIntent && pdIntent.guideline) || null })
             : tab === 'browse'
-              ? e(BrowseTab, { addToast: props.addToast, loadProjectFromJson: props.loadProjectFromJson, selectedSlug: props.selectedSlug, onLessonImported: props.onClose })
+              ? e(BrowseTab, { addToast: props.addToast, loadProjectFromJson: props.loadProjectFromJson, hasWorkspaceContent: props.hasWorkspaceContent, selectedSlug: props.selectedSlug, onLessonImported: props.onClose })
               : e(SubmitTab, { addToast: props.addToast, initialJson: initialJson, initialTitle: initialTitle })
         )
       )

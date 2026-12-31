@@ -26,7 +26,6 @@ window.StemLab = window.StemLab || {
 
 (function() {
   'use strict';
-  (function(){if(typeof document==='undefined'||!document.head||document.getElementById('allo-skatelab-mob200-css'))return;var _m=document.createElement('style');_m.id='allo-skatelab-mob200-css';_m.textContent="@media screen and (max-width:480px){[data-stem-tool-shell=\"skatelab\"],[data-stem-tool-shell=\"skatelab\"] :is(main,section,article,div,label,form,fieldset,nav,header,aside,ul,li){box-sizing:border-box;min-width:0;max-width:100%}[data-stem-tool-shell=\"skatelab\"] .flex{flex-wrap:wrap}[data-stem-tool-shell=\"skatelab\"] .grid{grid-template-columns:minmax(0,1fr)}[data-stem-tool-shell=\"skatelab\"] table{display:block;max-width:100%;overflow-x:auto}[data-stem-tool-shell=\"skatelab\"] .whitespace-nowrap{white-space:normal}[data-stem-tool-shell=\"skatelab\"] :is(select,input,textarea){box-sizing:border-box;max-width:100%;min-width:0}[data-stem-tool-shell=\"skatelab\"] :is(h1,h2,h3,h4,th,td,p,span,button,a,[role=\"tab\"],summary,details,li){max-width:100%;min-width:0;overflow-wrap:anywhere;word-break:break-word}[data-stem-tool-shell=\"skatelab\"] :is(button,a){white-space:normal}}";document.head.appendChild(_m);})();
 
   if (window.StemLab.isRegistered && window.StemLab.isRegistered('skatelab')) return;
 
@@ -4048,11 +4047,11 @@ window.StemLab = window.StemLab || {
     style.id = 'skatelab-physics-v2-css';
     style.textContent = [
       '.skatelab-shell .sk-stage-actions{display:flex;align-items:center;justify-content:flex-end;gap:7px;flex-wrap:wrap}.skatelab-shell .sk-phase-insight{margin:4px 2px 8px;color:var(--sk-text);font-size:.8rem;line-height:1.45}.skatelab-shell .sk-phase-insight strong{color:var(--sk-cyan)}.skatelab-shell .sk-phase-jumps{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}.skatelab-shell .sk-phase-jump{min-block-size:36px;border:1px solid var(--sk-border);border-radius:8px;background:transparent;color:var(--sk-muted);padding:5px 8px;font-size:.72rem;font-weight:750;cursor:pointer}.skatelab-shell .sk-phase-jump[aria-current=true]{border-color:var(--sk-cyan);color:var(--sk-text);background:color-mix(in srgb,var(--sk-cyan) 10%,transparent)}.skatelab-shell .sk-phase-jump:disabled{opacity:.5;cursor:not-allowed}.skatelab-shell .sk-comparison-insight{display:block;margin-bottom:5px;color:var(--sk-text)}.skatelab-shell .sk-comparison-insight strong{color:var(--sk-compare)}',
-      '.skatelab-shell .sk-playback{display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:var(--sk-muted);font-size:.74rem;font-weight:750}.skatelab-shell .sk-playback select{width:auto;min-width:0;padding:5px 8px}.skatelab-shell .sk-ledger-work{background:var(--sk-green)}.skatelab-shell .sk-ledger-potential{background:#7aa7ff}.skatelab-shell .sk-energy-list{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:3px;font-size:.76rem;color:var(--sk-muted);font-variant-numeric:tabular-nums}.skatelab-shell .sk-energy-list strong{color:var(--sk-text)}.skatelab-shell .sk-pass-peaks{margin:6px 0 0;font-size:.74rem;color:var(--sk-muted);line-height:1.45}',
+      '.skatelab-shell .sk-playback{display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:var(--sk-muted);font-size:.74rem;font-weight:750;max-width:100%;min-width:0}.skatelab-shell .sk-playback select{width:auto;max-width:100%;min-width:0;padding:5px 8px}.skatelab-shell .sk-ledger-work{background:var(--sk-green)}.skatelab-shell .sk-ledger-potential{background:#7aa7ff}.skatelab-shell .sk-energy-list{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:3px;font-size:.76rem;color:var(--sk-muted);font-variant-numeric:tabular-nums}.skatelab-shell .sk-energy-list strong{color:var(--sk-text)}.skatelab-shell .sk-pass-peaks{margin:6px 0 0;font-size:.74rem;color:var(--sk-muted);line-height:1.45}',
       '@container(max-width:520px){.skatelab-shell .sk-stage-actions{width:100%;justify-content:flex-start}.skatelab-shell .sk-stage-actions .sk-secondary{width:auto}.skatelab-shell .sk-telemetry-detail{display:none}.skatelab-shell .sk-timeline-control{padding-bottom:12px}.skatelab-shell .sk-phase-marker small{display:none}.skatelab-shell .sk-phase-marker{bottom:5px}.skatelab-shell .sk-phase-jumps{gap:5px}.skatelab-shell .sk-phase-jump{flex:1 1 auto;padding-inline:7px}}',
       '@container(max-width:380px){.skatelab-shell .sk-canvas{aspect-ratio:1/1}.skatelab-shell .sk-metrics{grid-template-columns:1fr}.skatelab-shell .sk-live-telemetry span{padding-inline:5px}}',
       '@media(any-pointer:coarse){.skatelab-shell button,.skatelab-shell summary,.skatelab-shell select,.skatelab-shell input[type=range],.skatelab-shell .sk-radio-grid span{min-block-size:44px!important;touch-action:manipulation}.skatelab-shell input[type=range]{block-size:44px}}',
-      '.skatelab-shell{--sk-bg:var(--allo-stem-canvas,#0b1220);--sk-panel:var(--allo-stem-panel,#172033);--sk-text:var(--allo-stem-text,#edf5ff);--sk-muted:var(--allo-stem-text-soft,#a8b5c7);--sk-border:var(--allo-stem-border,#34425a);--sk-accent:#f6b83f;--sk-cyan:#4ed7e8;--sk-green:#5ee092;--sk-red:#fb7185;--sk-compare:#a78bfa;color:var(--sk-text);max-width:1240px;margin:0 auto;padding:18px;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;container-type:inline-size}',
+      '.skatelab-shell{--sk-bg:var(--allo-stem-canvas,#0b1220);--sk-panel:var(--allo-stem-panel,#172033);--sk-text:var(--allo-stem-text,#edf5ff);--sk-muted:var(--allo-stem-text-soft,#a8b5c7);--sk-border:var(--allo-stem-border,#34425a);--sk-accent:#f6b83f;--sk-cyan:#4ed7e8;--sk-green:#5ee092;--sk-red:#fb7185;--sk-compare:#a78bfa;color:var(--sk-text);max-width:1240px;margin:0 auto;padding:12px;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;container-type:inline-size;overflow-x:clip}',
       // ★ Was `html:not(.theme-contrast)`, a guard that never fired — the theme
       // class lives on <main>, never on <html>, so contrast got this dark card
       // instead of its own black-and-yellow. The .theme-contrast rule below is
@@ -4068,13 +4067,13 @@ window.StemLab = window.StemLab || {
       '.theme-contrast .skatelab-shell .sk-run{background-image:none!important;background-color:#ffff00!important;color:#000000!important;-webkit-text-fill-color:#000000!important;border:2px solid #ffff00!important}',
       '.theme-contrast .skatelab-shell .sk-run[aria-disabled=true],.theme-contrast .skatelab-shell .sk-run:disabled{opacity:1!important;background:#000000!important;color:#ffff00!important;-webkit-text-fill-color:#ffff00!important;border:2px dashed #ffff00!important;box-shadow:none!important}',
       '.skatelab-shell *{box-sizing:border-box}.skatelab-shell button,.skatelab-shell input,.skatelab-shell select,.skatelab-shell textarea,.skatelab-shell summary{font:inherit}.skatelab-shell button,.skatelab-shell summary,.skatelab-shell input,.skatelab-shell select{min-block-size:40px}.skatelab-shell button:focus-visible,.skatelab-shell input:focus-visible,.skatelab-shell select:focus-visible,.skatelab-shell textarea:focus-visible,.skatelab-shell summary:focus-visible{outline:3px solid var(--sk-cyan);outline-offset:3px}',
-      '.sk-header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:15px;padding:16px 18px;border-radius:18px;background:linear-gradient(135deg,#0b1629 0%,#14233d 56%,#0f2c3a 100%);border:1px solid rgba(78,215,232,.34);box-shadow:0 14px 32px rgba(2,8,20,.28)}.sk-heading{display:flex;gap:12px;align-items:flex-start;min-width:0;flex:1 1 260px}.sk-hero-badge{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:.68rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;background:rgba(78,215,232,.14);border:1px solid rgba(78,215,232,.42);color:var(--sk-cyan);margin-bottom:4px}.sk-hero-meta{display:flex;flex-wrap:wrap;align-items:center;gap:7px;width:100%;padding-top:10px;border-top:1px solid rgba(148,163,184,.2)}.sk-hero-pill{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;font-size:.73rem;font-weight:750;background:rgba(6,16,30,.65);border:1px solid rgba(148,163,184,.32);color:var(--sk-muted);white-space:nowrap}.sk-hero-pill strong{color:var(--sk-text);font-weight:850}.sk-preset-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-left:auto}.sk-preset-label{font-size:.68rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--sk-accent);margin-right:2px}.sk-preset-chip{min-block-size:34px!important;padding:5px 10px;border-radius:999px;font-size:.73rem;font-weight:750;background:rgba(255,255,255,.07);border:1px solid rgba(246,184,63,.38);color:var(--sk-text);cursor:pointer;transition:background-color .15s,border-color .15s}.sk-preset-chip:hover:not(:disabled){background:rgba(246,184,63,.2);border-color:var(--sk-accent)}.sk-preset-chip:disabled{opacity:.48;cursor:not-allowed}.theme-contrast .skatelab-shell .sk-header{background:#000000!important;border:2px solid #ffff00!important;box-shadow:none!important}.theme-contrast .skatelab-shell .sk-hero-badge,.theme-contrast .skatelab-shell .sk-hero-pill{background:#000000!important;border:1px solid #ffff00!important;color:#ffff00!important}.theme-contrast .skatelab-shell .sk-preset-chip{background:#000000!important;border:2px solid #00ff00!important;color:#ffff00!important}.sk-back{border:1px solid var(--sk-border);background:rgba(6,16,30,.55);color:var(--sk-text);border-radius:11px;padding:8px 11px;cursor:pointer}.sk-title{margin:0;font-size:clamp(1.45rem,3vw,2.15rem);line-height:1.05;letter-spacing:-.03em}.sk-kicker{margin:5px 0 0;color:var(--sk-muted);font-size:.88rem}.sk-view-switch{display:flex;gap:5px;padding:4px;border:1px solid var(--sk-border);background:color-mix(in srgb,var(--sk-panel) 84%,transparent);border-radius:13px}.sk-view-switch button{border:0;background:transparent;color:var(--sk-muted);border-radius:9px;padding:7px 12px;font-weight:750;cursor:pointer}.sk-view-switch button[aria-pressed=true]{background:var(--sk-accent);color:#251600;box-shadow:0 3px 12px rgba(246,184,63,.24)}',
-      '.sk-workbench{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(min(100%,300px),350px);gap:15px;align-items:start}.sk-stage,.sk-controls,.sk-panel,.sk-metric{border:1px solid var(--sk-border);background:color-mix(in srgb,var(--sk-panel) 91%,transparent);border-radius:17px}.sk-stage{padding:11px;min-width:0;background:linear-gradient(160deg,color-mix(in srgb,var(--sk-panel) 96%,transparent),color-mix(in srgb,var(--sk-bg) 90%,transparent))}.sk-canvas-frame{position:relative;overflow:hidden;border-radius:14px;background:#06101e;box-shadow:inset 0 0 0 1px rgba(148,163,184,.26),0 12px 34px rgba(2,8,20,.20)}.sk-canvas{display:block;width:100%;height:auto;aspect-ratio:16/9}.sk-stage-toolbar{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap;padding:10px 2px 4px}.sk-live-telemetry{display:flex;align-items:center;gap:0;flex-wrap:wrap;color:var(--sk-muted);font-size:.74rem;font-variant-numeric:tabular-nums}.sk-live-telemetry span{padding:3px 8px;border-right:1px solid var(--sk-border)}.sk-live-telemetry span:first-child{padding-left:0}.sk-live-telemetry span:last-child{border-right:0}.sk-live-telemetry .sk-phase{color:var(--sk-cyan);font-weight:850;text-transform:uppercase;letter-spacing:.045em}.sk-stage-legend{display:block;padding:6px 2px 2px;font-size:.72rem;color:var(--sk-muted);line-height:1.4}.sk-stage-legend b{color:var(--sk-text)}.sk-timeline{display:grid;grid-template-columns:minmax(120px,190px) minmax(0,1fr);align-items:center;gap:11px;padding:9px 10px;margin:3px 0;border-radius:11px;background:color-mix(in srgb,var(--sk-bg) 75%,transparent)}.sk-timeline label{display:flex;justify-content:space-between;gap:8px;color:var(--sk-muted);font-size:.76rem;font-weight:750}.sk-timeline output{color:var(--sk-cyan);font-variant-numeric:tabular-nums}.sk-timeline-control{position:relative;min-width:0;padding-bottom:24px}.sk-timeline input{display:block;width:100%;accent-color:var(--sk-cyan)}.sk-phase-markers{position:absolute;left:7px;right:7px;bottom:0;height:20px;pointer-events:none}.sk-phase-marker{position:absolute;bottom:0;display:grid;justify-items:center;gap:1px;transform:translateX(-50%);color:var(--sk-muted);white-space:nowrap}.sk-phase-marker:first-child{transform:none}.sk-phase-marker:last-child{transform:translateX(-100%)}.sk-phase-marker i{display:block;width:2px;height:6px;background:var(--sk-cyan);opacity:.8}.sk-phase-marker small{font-size:.75rem;line-height:1.1;text-transform:uppercase;letter-spacing:.035em}.sk-phase-marker.is-start-align{transform:none;justify-items:start}.sk-phase-marker.is-end-align{transform:translateX(-100%);justify-items:end}.sk-phase-marker.is-row2 small{position:relative;top:14px}.sk-phase-marker.is-crowded small{visibility:hidden}.sk-timeline-control.sk-ticks-two-rows{padding-bottom:40px}.sk-sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}.sk-canvas-summary{margin:8px 0 0;padding:8px 10px;border-left:3px solid var(--sk-cyan);background:color-mix(in srgb,var(--sk-cyan) 7%,transparent);font-size:.8rem;line-height:1.45;color:var(--sk-muted)}',
+      '.sk-header{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px;padding:8px 12px;border-radius:16px;background:linear-gradient(135deg,#0b1629 0%,#14233d 56%,#0f2c3a 100%);border:1px solid rgba(78,215,232,.34);box-shadow:0 14px 32px rgba(2,8,20,.28)}.sk-heading{display:flex;gap:10px;align-items:flex-start;min-width:0;flex:1 1 240px}.sk-hero-badge{display:inline-flex;align-items:center;gap:6px;padding:2px 9px;border-radius:999px;font-size:.68rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;background:rgba(78,215,232,.14);border:1px solid rgba(78,215,232,.42);color:var(--sk-cyan);margin-bottom:2px}.sk-hero-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px;width:100%;padding-top:5px;border-top:1px solid rgba(148,163,184,.2)}.sk-hero-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:.73rem;font-weight:750;background:rgba(6,16,30,.65);border:1px solid rgba(148,163,184,.32);color:var(--sk-muted);white-space:normal;overflow-wrap:anywhere;max-width:100%}.sk-hero-pill strong{color:var(--sk-text);font-weight:850}.sk-preset-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-left:auto}.sk-preset-label{font-size:.68rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--sk-accent);margin-right:2px}.sk-preset-chip{min-block-size:34px!important;padding:5px 10px;border-radius:999px;font-size:.73rem;font-weight:750;background:rgba(255,255,255,.07);border:1px solid rgba(246,184,63,.38);color:var(--sk-text);cursor:pointer;transition:background-color .15s,border-color .15s}.sk-preset-chip:hover:not(:disabled){background:rgba(246,184,63,.2);border-color:var(--sk-accent)}.sk-preset-chip:disabled{opacity:.48;cursor:not-allowed}.theme-contrast .skatelab-shell .sk-header{background:#000000!important;border:2px solid #ffff00!important;box-shadow:none!important}.theme-contrast .skatelab-shell .sk-hero-badge,.theme-contrast .skatelab-shell .sk-hero-pill{background:#000000!important;border:1px solid #ffff00!important;color:#ffff00!important}.theme-contrast .skatelab-shell .sk-preset-chip{background:#000000!important;border:2px solid #00ff00!important;color:#ffff00!important}.sk-back{border:1px solid var(--sk-border);background:rgba(6,16,30,.55);color:var(--sk-text);border-radius:11px;padding:8px 11px;cursor:pointer}.sk-title{margin:0;font-size:clamp(1.45rem,3vw,2.15rem);line-height:1.05;letter-spacing:-.03em}.sk-kicker{margin:4px 0 0;color:var(--sk-muted);font-size:.86rem}.sk-view-switch{display:flex;gap:5px;padding:4px;border:1px solid var(--sk-border);background:color-mix(in srgb,var(--sk-panel) 84%,transparent);border-radius:13px}.sk-view-switch button{border:0;background:transparent;color:var(--sk-muted);border-radius:9px;padding:7px 12px;font-weight:750;cursor:pointer}.sk-view-switch button[aria-pressed=true]{background:var(--sk-accent);color:#251600;box-shadow:0 3px 12px rgba(246,184,63,.24)}',
+      '.sk-workbench{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(300px,350px);gap:15px;align-items:start}.sk-stage,.sk-controls,.sk-panel,.sk-metric{border:1px solid var(--sk-border);background:color-mix(in srgb,var(--sk-panel) 91%,transparent);border-radius:17px}.sk-stage{padding:8px;min-width:0;background:linear-gradient(160deg,color-mix(in srgb,var(--sk-panel) 96%,transparent),color-mix(in srgb,var(--sk-bg) 90%,transparent))}.sk-canvas-frame{position:relative;overflow:hidden;border-radius:14px;background:#06101e;box-shadow:inset 0 0 0 1px rgba(148,163,184,.26),0 12px 34px rgba(2,8,20,.20)}.sk-canvas{display:block;width:100%;height:auto;aspect-ratio:16/9}.sk-stage-toolbar{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap;padding:10px 2px 4px}.sk-live-telemetry{display:flex;align-items:center;gap:0;flex-wrap:wrap;color:var(--sk-muted);font-size:.74rem;font-variant-numeric:tabular-nums}.sk-live-telemetry span{padding:3px 8px;border-right:1px solid var(--sk-border)}.sk-live-telemetry span:first-child{padding-left:0}.sk-live-telemetry span:last-child{border-right:0}.sk-live-telemetry .sk-phase{color:var(--sk-cyan);font-weight:850;text-transform:uppercase;letter-spacing:.045em}.sk-stage-legend{display:block;padding:6px 2px 2px;font-size:.72rem;color:var(--sk-muted);line-height:1.4}.sk-stage-legend b{color:var(--sk-text)}.sk-timeline{display:grid;grid-template-columns:minmax(120px,190px) minmax(0,1fr);align-items:center;gap:11px;padding:9px 10px;margin:3px 0;border-radius:11px;background:color-mix(in srgb,var(--sk-bg) 75%,transparent)}.sk-timeline label{display:flex;justify-content:space-between;gap:8px;color:var(--sk-muted);font-size:.76rem;font-weight:750}.sk-timeline output{color:var(--sk-cyan);font-variant-numeric:tabular-nums}.sk-timeline-control{position:relative;min-width:0;padding-bottom:24px}.sk-timeline input{display:block;width:100%;accent-color:var(--sk-cyan)}.sk-phase-markers{position:absolute;left:7px;right:7px;bottom:0;height:20px;pointer-events:none}.sk-phase-marker{position:absolute;bottom:0;display:grid;justify-items:center;gap:1px;transform:translateX(-50%);color:var(--sk-muted);white-space:nowrap}.sk-phase-marker:first-child{transform:none}.sk-phase-marker:last-child{transform:translateX(-100%)}.sk-phase-marker i{display:block;width:2px;height:6px;background:var(--sk-cyan);opacity:.8}.sk-phase-marker small{font-size:.75rem;line-height:1.1;text-transform:uppercase;letter-spacing:.035em}.sk-phase-marker.is-start-align{transform:none;justify-items:start}.sk-phase-marker.is-end-align{transform:translateX(-100%);justify-items:end}.sk-phase-marker.is-row2 small{position:relative;top:14px}.sk-phase-marker.is-crowded small{visibility:hidden}.sk-timeline-control.sk-ticks-two-rows{padding-bottom:40px}.sk-sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}.sk-canvas-summary{margin:8px 0 0;padding:8px 10px;border-left:3px solid var(--sk-cyan);background:color-mix(in srgb,var(--sk-cyan) 7%,transparent);font-size:.8rem;line-height:1.45;color:var(--sk-muted)}',
       '.sk-timeline{align-items:start}.sk-trace-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;min-height:18px;margin-bottom:2px;color:var(--sk-muted);font-size:.7rem;font-weight:750}.sk-trace-head span:last-child{color:var(--sk-text);font-variant-numeric:tabular-nums;text-align:right}.sk-timeline-trace{display:block;width:100%;height:48px;margin:0 0 2px;overflow:visible}.sk-trace-axis,.sk-trace-reference,.sk-trace-peak,.sk-trace-previous,.sk-trace-modeled,.sk-trace-cursor,.sk-trace-current{vector-effect:non-scaling-stroke}.sk-trace-axis{stroke:var(--sk-border);stroke-width:1}.sk-trace-reference{stroke:color-mix(in srgb,var(--sk-muted) 44%,transparent);stroke-width:1}.sk-trace-peak{stroke:var(--sk-muted);stroke-width:1;stroke-dasharray:3 3}.sk-trace-previous{fill:none;stroke:var(--sk-compare);stroke-width:1.5;stroke-dasharray:3 4;stroke-linecap:round;stroke-linejoin:round}.sk-trace-modeled{fill:none;stroke:var(--sk-red);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.sk-trace-cursor{stroke:var(--sk-text);stroke-width:1;opacity:.46}.sk-trace-current{stroke:var(--sk-text);stroke-width:3;stroke-linecap:round}',
-      '.sk-controls{padding:14px;display:grid;gap:13px;background:linear-gradient(180deg,color-mix(in srgb,var(--sk-panel) 96%,transparent),color-mix(in srgb,var(--sk-panel) 87%,transparent))}.sk-mode-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.sk-mode-tabs button{border:1px solid var(--sk-border);background:transparent;color:var(--sk-muted);border-radius:10px;padding:8px;font-weight:800;cursor:pointer}.sk-mode-tabs button[aria-selected=true]{border-color:var(--sk-accent);background:color-mix(in srgb,var(--sk-accent) 16%,transparent);color:var(--sk-text)}.sk-control-group{display:grid;gap:11px}.sk-control{display:grid;gap:5px}.sk-control-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:.82rem;font-weight:750}.sk-control-head output{max-width:58%;color:var(--sk-cyan);font-variant-numeric:tabular-nums;text-align:right;font-size:.75rem}.sk-help{font-size:.72rem;line-height:1.4;color:var(--sk-muted);margin:0}.skatelab-shell input[type=range]{width:100%;accent-color:var(--sk-accent)}.skatelab-shell select,.skatelab-shell input[type=number],.skatelab-shell textarea{width:100%;border:1px solid var(--sk-border);background:var(--sk-bg);color:var(--sk-text);border-radius:9px;padding:8px 10px}',
-      '.sk-radio-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:6px}.sk-radio-grid label{position:relative}.sk-radio-grid input{position:absolute;opacity:0;pointer-events:none}.sk-radio-grid span{display:flex;min-height:40px;align-items:center;justify-content:center;text-align:center;border:1px solid var(--sk-border);border-radius:9px;padding:6px;color:var(--sk-muted);font-size:.74rem;font-weight:750;cursor:pointer}.sk-radio-grid input:checked+span{border-color:var(--sk-cyan);background:color-mix(in srgb,var(--sk-cyan) 13%,transparent);color:var(--sk-text);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--sk-cyan) 42%,transparent)}.sk-radio-grid input:focus-visible+span{outline:3px solid var(--sk-cyan);outline-offset:3px}.sk-checks{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sk-check{display:flex;align-items:center;gap:7px;color:var(--sk-muted);font-size:.78rem}.sk-check input,.sk-switch input{accent-color:var(--sk-accent);inline-size:18px;block-size:18px}.sk-switch{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;padding:9px 10px;border-radius:10px;background:color-mix(in srgb,var(--sk-bg) 60%,transparent);color:var(--sk-muted);font-size:.78rem;font-weight:750}.sk-switch output{color:var(--sk-cyan);font-size:.72rem;text-transform:uppercase;letter-spacing:.04em}',
+      '.sk-controls{padding:14px;display:grid;gap:13px;min-width:0;max-width:100%;background:linear-gradient(180deg,color-mix(in srgb,var(--sk-panel) 96%,transparent),color-mix(in srgb,var(--sk-panel) 87%,transparent))}.sk-mode-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.sk-mode-tabs button{border:1px solid var(--sk-border);background:transparent;color:var(--sk-muted);border-radius:10px;padding:8px;font-weight:800;cursor:pointer;overflow-wrap:anywhere}.sk-mode-tabs button[aria-selected=true]{border-color:var(--sk-accent);background:color-mix(in srgb,var(--sk-accent) 16%,transparent);color:var(--sk-text)}.sk-control-group{display:grid;gap:11px;min-width:0}.sk-control{display:grid;gap:5px;min-width:0;max-width:100%}.sk-control-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 12px;font-size:.82rem;font-weight:750;min-width:0;max-width:100%}.sk-control-head output{max-width:100%;color:var(--sk-cyan);font-variant-numeric:tabular-nums;text-align:right;font-size:.75rem;overflow-wrap:anywhere}.sk-help{font-size:.72rem;line-height:1.4;color:var(--sk-muted);margin:0}.skatelab-shell input[type=range]{width:100%;accent-color:var(--sk-accent)}.skatelab-shell select,.skatelab-shell input[type=number],.skatelab-shell textarea{width:100%;max-width:100%;min-width:0;border:1px solid var(--sk-border);background:var(--sk-bg);color:var(--sk-text);border-radius:9px;padding:8px 10px}',
+      '.sk-radio-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,78px),1fr));gap:6px;min-width:0;max-width:100%}.sk-radio-grid label{position:relative;min-width:0}.sk-radio-grid input{position:absolute;opacity:0;pointer-events:none}.sk-radio-grid span{display:flex;min-height:40px;align-items:center;justify-content:center;text-align:center;border:1px solid var(--sk-border);border-radius:9px;padding:6px;color:var(--sk-muted);font-size:.74rem;font-weight:750;cursor:pointer;white-space:normal;overflow-wrap:anywhere;max-width:100%}.sk-radio-grid input:checked+span{border-color:var(--sk-cyan);background:color-mix(in srgb,var(--sk-cyan) 13%,transparent);color:var(--sk-text);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--sk-cyan) 42%,transparent)}.sk-radio-grid input:focus-visible+span{outline:3px solid var(--sk-cyan);outline-offset:3px}.sk-checks{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sk-check{display:flex;align-items:center;gap:7px;color:var(--sk-muted);font-size:.78rem}.sk-check input,.sk-switch input{accent-color:var(--sk-accent);inline-size:18px;block-size:18px}.sk-switch{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;padding:9px 10px;border-radius:10px;background:color-mix(in srgb,var(--sk-bg) 60%,transparent);color:var(--sk-muted);font-size:.78rem;font-weight:750}.sk-switch output{color:var(--sk-cyan);font-size:.72rem;text-transform:uppercase;letter-spacing:.04em}',
       '.sk-advanced{border-top:1px solid var(--sk-border);padding-top:7px}.sk-advanced summary{cursor:pointer;color:var(--sk-text);font-size:.8rem;font-weight:800}.sk-advanced-body{display:grid;gap:10px;padding-top:10px}.sk-model-note{margin:0;padding:9px 10px;border-left:3px solid var(--sk-accent);background:color-mix(in srgb,var(--sk-accent) 7%,transparent);color:var(--sk-muted);font-size:.73rem;line-height:1.45}.sk-actions{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}.sk-run{border:0;border-radius:11px;background:linear-gradient(135deg,#ffc857,#e79024);color:#281600;font-weight:900;padding:10px 16px;cursor:pointer;box-shadow:0 8px 22px rgba(231,144,36,.24)}.sk-run:disabled{opacity:.55;cursor:not-allowed;box-shadow:none}.sk-secondary{border:1px solid var(--sk-border);border-radius:10px;background:transparent;color:var(--sk-text);padding:8px 11px;font-weight:750;cursor:pointer}.sk-status{min-height:1.4em;padding:8px 9px;border-radius:9px;background:color-mix(in srgb,var(--sk-bg) 55%,transparent);font-size:.78rem;color:var(--sk-muted);line-height:1.4}.sk-status[data-result=success]{color:var(--sk-green)}.sk-status[data-result=miss]{color:var(--sk-red)}',
-      '.sk-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px;margin-top:12px}.sk-metric{position:relative;overflow:hidden;padding:11px 12px;min-width:0}.sk-metric:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:var(--sk-cyan);opacity:.72}.sk-metric-value{display:block;font-size:clamp(1rem,2vw,1.25rem);font-weight:850;color:var(--sk-text);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sk-metric-label{display:block;margin-top:3px;color:var(--sk-muted);font-size:.7rem;text-transform:uppercase;letter-spacing:.055em}.sk-below{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(min(100%,280px),.85fr);gap:12px;margin-top:12px}.sk-panel{padding:14px;min-width:0}.sk-panel h3{margin:0 0 9px;font-size:.92rem}.sk-ledger-row{display:flex;height:12px;border-radius:999px;overflow:hidden;background:color-mix(in srgb,var(--sk-border) 55%,transparent);margin:8px 0}.sk-ledger-mechanical{background:var(--sk-cyan)}.sk-ledger-thermal{background:var(--sk-accent)}.sk-ledger-wind{background:var(--sk-compare)}.sk-ledger-labels{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:.75rem;color:var(--sk-muted)}.sk-equation{display:block;margin-top:10px;padding:10px;border-radius:9px;background:var(--sk-bg);color:var(--sk-text);font-size:.76rem;line-height:1.58;white-space:normal}',
+      '.sk-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px;margin-top:12px}.sk-metric{position:relative;overflow:hidden;padding:11px 12px;min-width:0}.sk-metric:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:var(--sk-cyan);opacity:.72}.sk-metric-value{display:block;font-size:clamp(1rem,2vw,1.25rem);font-weight:850;color:var(--sk-text);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sk-metric-label{display:block;margin-top:3px;color:var(--sk-muted);font-size:.7rem;text-transform:uppercase;letter-spacing:.055em}.sk-below{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr);gap:12px;margin-top:12px}.sk-panel{padding:14px;min-width:0}.sk-panel h3{margin:0 0 9px;font-size:.92rem}.sk-ledger-row{display:flex;height:12px;border-radius:999px;overflow:hidden;background:color-mix(in srgb,var(--sk-border) 55%,transparent);margin:8px 0}.sk-ledger-mechanical{background:var(--sk-cyan)}.sk-ledger-thermal{background:var(--sk-accent)}.sk-ledger-wind{background:var(--sk-compare)}.sk-ledger-labels{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:.75rem;color:var(--sk-muted)}.sk-equation{display:block;margin-top:10px;padding:10px;border-radius:9px;background:var(--sk-bg);color:var(--sk-text);font-size:.76rem;line-height:1.58;white-space:normal}',
       '.sk-question{margin:0 0 10px;color:var(--sk-muted);font-size:.82rem;line-height:1.45}.sk-estimate{display:grid;grid-template-columns:auto minmax(90px,140px);align-items:center;gap:8px;margin-bottom:9px}.sk-estimate label{font-size:.78rem;font-weight:750}.sk-error{color:var(--sk-red);font-size:.75rem;margin:0}.sk-details{margin-top:12px;border-top:1px solid var(--sk-border);padding-top:10px}.sk-details summary{cursor:pointer;font-weight:800;color:var(--sk-text);padding:2px 0}.sk-notes{display:grid;gap:8px;margin-top:10px}.sk-table-wrap{overflow-x:auto}.sk-table{width:100%;border-collapse:collapse;font-size:.74rem}.sk-table th,.sk-table td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--sk-border);white-space:nowrap}.sk-table th{color:var(--sk-muted);font-weight:750}.sk-result-good{color:var(--sk-green);font-weight:800}.sk-result-miss{color:var(--sk-red);font-weight:800}.sk-footer-note{margin:12px 2px 0;color:var(--sk-muted);font-size:.72rem;line-height:1.4}',
       '@container(max-width:900px){.sk-workbench{grid-template-columns:1fr}.sk-below{grid-template-columns:1fr}.sk-controls{order:2}.sk-stage{order:1}}@container(max-width:820px){.sk-workbench{grid-template-columns:1fr}.sk-below{grid-template-columns:1fr}.sk-metrics{grid-template-columns:repeat(auto-fit,minmax(135px,1fr))}}@container(max-width:520px){.skatelab-shell{padding:9px}.sk-header{display:grid}.sk-view-switch{width:100%}.sk-view-switch button{flex:1}.sk-canvas{aspect-ratio:4/3}.sk-stage-toolbar{align-items:flex-start}.sk-live-telemetry{width:100%}.sk-timeline{grid-template-columns:1fr;gap:5px}.sk-checks{grid-template-columns:1fr}.sk-radio-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sk-actions{grid-template-columns:1fr}.sk-secondary{width:100%}.sk-estimate{grid-template-columns:1fr}.sk-title{font-size:1.45rem}.sk-metrics{grid-template-columns:1fr 1fr}.sk-control-head{align-items:flex-start}.sk-control-head output{max-width:55%}}',
       // Stage B: linked graphs, free-body panel, predictions, log tools, investigations.
@@ -4111,654 +4110,12 @@ window.StemLab = window.StemLab || {
       '.sk-w34-wrap{display:grid;gap:12px;margin-top:12px}.sk-w34-lab{display:grid;gap:10px}.sk-w34-lab h3{margin:0;font-size:.96rem;color:var(--sk-text)}.sk-w34-lab h4{margin:0;font-size:.84rem;color:var(--sk-text)}.sk-w34-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.sk-w34-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.sk-w34-kpi{border:1px solid var(--sk-border);border-radius:10px;padding:8px 10px;background:var(--sk-bg)}.sk-w34-kpi strong{display:block;font-size:.96rem;color:var(--sk-text);font-variant-numeric:tabular-nums}.sk-w34-kpi span{display:block;font-size:.7rem;color:var(--sk-muted);margin-top:2px}',
       '.sk-w34-svg{display:block;width:100%;max-width:640px;margin:0 auto;height:auto;border:1px solid var(--sk-border);border-radius:10px;background:var(--sk-bg)}.sk-w34-forecast{border:1px solid var(--sk-border);border-radius:12px;padding:10px 12px;background:var(--sk-bg);display:grid;gap:8px}.sk-w34-choices{display:grid;gap:6px}.sk-w34-choice{text-align:left;border:1px solid var(--sk-border);border-radius:9px;padding:8px 10px;background:var(--sk-panel);color:var(--sk-text);font-size:.78rem;font-weight:700;cursor:pointer}.sk-w34-choice[aria-pressed=true]{border:2px solid var(--sk-cyan);background:var(--sk-bg);color:var(--sk-text)}.sk-w34-primary{border:0;border-radius:10px;background:#f6b83f;color:#1c1000;font-weight:850;padding:8px 14px;cursor:pointer}.sk-w34-primary:disabled{opacity:.55;cursor:not-allowed}.sk-w34-verdict{margin:0;padding:9px 11px;border-radius:10px;border-left:3px solid var(--sk-cyan);background:var(--sk-panel);color:var(--sk-text);font-size:.78rem;line-height:1.45}.sk-w34-verdict.is-good{border-left-color:var(--sk-green)}.sk-w34-verdict.is-why{border-left-color:var(--sk-accent)}.sk-w34-chips{display:flex;flex-wrap:wrap;gap:6px}.sk-w34-chip{border:1px solid var(--sk-border);border-radius:999px;padding:5px 10px;background:var(--sk-bg);color:var(--sk-text);font-size:.74rem;font-weight:700;cursor:pointer}.sk-w34-chip[aria-pressed=true]{border:2px solid var(--sk-cyan)}.sk-w34-coach-out{margin:0;padding:9px 11px;border-radius:10px;border:1px solid var(--sk-border);background:var(--sk-bg);color:var(--sk-text);font-size:.8rem;line-height:1.48}',
       '.theme-contrast .skatelab-shell .sk-w34-primary{background:#ffff00!important;color:#000000!important;border:2px solid #ffff00!important}.theme-contrast .skatelab-shell .sk-w34-primary:disabled{background:#000000!important;color:#ffff00!important;border:2px dashed #ffff00!important;opacity:1!important}.theme-contrast .skatelab-shell .sk-w34-choice[aria-pressed=true],.theme-contrast .skatelab-shell .sk-w34-chip[aria-pressed=true]{border:2px solid #00ff00!important;background:#000000!important;color:#ffff00!important}',
-      '@media(forced-colors:active){.sk-safety-banner,.sk-w34-kpi,.sk-w34-svg,.sk-w34-forecast,.sk-w34-choice,.sk-w34-chip,.sk-w34-verdict,.sk-w34-coach-out{border-color:CanvasText!important}.skatelab-shell :is([role="tab"][aria-selected="true"],button[aria-pressed="true"],[aria-current="page"]){background:Highlight!important;color:HighlightText!important;border-color:Highlight!important;outline:2px solid Highlight!important;outline-offset:1px!important;forced-color-adjust:none!important}.skatelab-shell :is([role="tab"][aria-selected="true"],button[aria-pressed="true"],[aria-current="page"]) *{color:HighlightText!important;forced-color-adjust:none!important}}'
+      '@media(forced-colors:active){.sk-safety-banner,.sk-w34-kpi,.sk-w34-svg,.sk-w34-forecast,.sk-w34-choice,.sk-w34-chip,.sk-w34-verdict,.sk-w34-coach-out{border-color:CanvasText!important}}'
     ].join('');
     document.head.appendChild(style);
   }
 
   installStyles();
-
-  function _skClampedDpr() {
-    var raw = (typeof window !== 'undefined' && Number.isFinite(window.devicePixelRatio)) ? window.devicePixelRatio : 1;
-    return Math.max(1, Math.min(2.5, raw));
-  }
-
-  function computeTrackEnergyAndGForce(opts) {
-    var cfg = (opts && typeof opts === 'object') ? opts : {};
-    var massKg = Number.isFinite(Number(cfg.massKg)) ? Math.max(10, Math.min(250, Number(cfg.massKg))) : 60;
-    var g = Number.isFinite(Number(cfg.gravity)) ? Math.max(0.5, Math.min(30, Number(cfg.gravity))) : 9.81;
-    var startHeightM = Number.isFinite(Number(cfg.startHeightM)) ? Math.max(0, Math.min(80, Number(cfg.startHeightM))) : 4.0;
-    var currentHeightM = Number.isFinite(Number(cfg.currentHeightM)) ? Math.max(0, Math.min(80, Number(cfg.currentHeightM))) : 0;
-    var radiusM = Number.isFinite(Number(cfg.radiusOfCurvatureM)) ? Math.max(0.5, Math.min(100, Number(cfg.radiusOfCurvatureM))) : 3.0;
-    var frictionMu = Number.isFinite(Number(cfg.frictionMu)) ? Math.max(0, Math.min(0.6, Number(cfg.frictionMu))) : 0;
-    var arcLengthM = Number.isFinite(Number(cfg.arcLengthM)) ? Math.max(0, Math.min(1000, Number(cfg.arcLengthM))) : 0;
-    var beta = Number.isFinite(Number(cfg.wheelInertiaFactor)) ? Math.max(0, Math.min(1.0, Number(cfg.wheelInertiaFactor))) : 0.05;
-
-    var initialEnergyJ = massKg * g * startHeightM;
-    var potentialEnergyJ = massKg * g * currentHeightM;
-    var rawThermal = frictionMu * massKg * g * arcLengthM;
-    var availableDrop = Math.max(0, initialEnergyJ - potentialEnergyJ);
-    var thermalLossJ = Math.min(availableDrop, rawThermal);
-    var totalKineticEnergyJ = Math.max(0, initialEnergyJ - potentialEnergyJ - thermalLossJ);
-    var translationalKeJ = totalKineticEnergyJ / (1 + beta);
-    var rotationalKeJ = totalKineticEnergyJ - translationalKeJ;
-    var speedMs = Math.sqrt(Math.max(0, (2 * translationalKeJ) / massKg));
-
-    var centripetalAccelMs2 = (speedMs * speedMs) / radiusM;
-    var normalForceG = 1 + centripetalAccelMs2 / g;
-    var normalForceN = normalForceG * massKg * g;
-    var loopTopNormalG = centripetalAccelMs2 / g - 1;
-
-    // Minimum entry height to clear a vertical circular loop of radius R:
-    // At top (h = 2R): v_top^2 >= gR => E_k,top = 0.5*(1+beta)*m*g*R => h_min,ideal = ((5 + beta)/2)*R
-    var hMinNoFrictionM = ((5 + beta) / 2) * radiusM;
-    var hMinM = hMinNoFrictionM + frictionMu * Math.PI * radiusM;
-    var clearsLoop = startHeightM >= hMinM - 1e-9;
-
-    var totalAccountedEnergyJ = potentialEnergyJ + totalKineticEnergyJ + thermalLossJ;
-    var energyResidualJ = currentHeightM <= startHeightM ? Math.abs(totalAccountedEnergyJ - initialEnergyJ) : 0;
-
-    return {
-      massKg: massKg,
-      gravity: g,
-      startHeightM: startHeightM,
-      currentHeightM: currentHeightM,
-      radiusOfCurvatureM: radiusM,
-      frictionMu: frictionMu,
-      arcLengthM: arcLengthM,
-      wheelInertiaFactor: beta,
-      initialEnergyJ: initialEnergyJ,
-      potentialEnergyJ: potentialEnergyJ,
-      totalKineticEnergyJ: totalKineticEnergyJ,
-      translationalKeJ: translationalKeJ,
-      rotationalKeJ: rotationalKeJ,
-      thermalLossJ: thermalLossJ,
-      totalAccountedEnergyJ: totalAccountedEnergyJ,
-      energyResidualJ: energyResidualJ,
-      speedMs: speedMs,
-      centripetalAccelMs2: centripetalAccelMs2,
-      normalForceN: normalForceN,
-      normalForceG: normalForceG,
-      loopTopNormalG: loopTopNormalG,
-      hMinM: hMinM,
-      hMinNoFrictionM: hMinNoFrictionM,
-      clearsLoop: clearsLoop
-    };
-  }
-
-  function _skTrackProfile(trackType) {
-    var kind = String(trackType || 'halfpipe').toLowerCase().trim();
-    if (kind === 'w-track' || kind === 'wtrack') {
-      return {
-        id: 'w-track',
-        y: function (x) { return 0.015 * x * x * x * x - 0.18 * x * x + 0.54; },
-        dy: function (x) { return 0.06 * x * x * x - 0.36 * x; },
-        d2y: function (x) { return 0.18 * x * x - 0.36; },
-        startXForHeight: function (h0) {
-          var target = Math.max(0.6, h0);
-          var lo = 2.45, hi = 12;
-          for (var i = 0; i < 40; i++) {
-            var mid = 0.5 * (lo + hi);
-            var val = 0.015 * mid * mid * mid * mid - 0.18 * mid * mid + 0.54;
-            if (val < target) lo = mid; else hi = mid;
-          }
-          return -0.5 * (lo + hi);
-        }
-      };
-    }
-    if (kind === 'ramp') {
-      return {
-        id: 'ramp',
-        y: function (x) { return 0.08 * x * x + 0.003 * x * x * x * x; },
-        dy: function (x) { return 0.16 * x + 0.012 * x * x * x; },
-        d2y: function (x) { return 0.16 + 0.036 * x * x; },
-        startXForHeight: function (h0) {
-          var lo = 0, hi = 15;
-          for (var i = 0; i < 40; i++) {
-            var mid = 0.5 * (lo + hi);
-            if (0.08 * mid * mid + 0.003 * mid * mid * mid * mid < h0) lo = mid; else hi = mid;
-          }
-          return -0.5 * (lo + hi);
-        }
-      };
-    }
-    // Smooth parabolic halfpipe bowl y(x) = x^2 / (2 * R0), R0 = 4 m
-    var R0 = 4.0;
-    return {
-      id: kind === 'parabola' ? 'parabola' : 'halfpipe',
-      y: function (x) { return (x * x) / (2 * R0); },
-      dy: function (x) { return x / R0; },
-      d2y: function () { return 1 / R0; },
-      startXForHeight: function (h0) { return -Math.sqrt(Math.max(0, 2 * R0 * h0)); }
-    };
-  }
-
-  function simulateHalfPipePass(opts) {
-    var cfg = (opts && typeof opts === 'object') ? opts : {};
-    var profile = _skTrackProfile(cfg.trackType);
-    var startHeightM = Number.isFinite(Number(cfg.startHeightM)) ? Math.max(0.2, Math.min(20, Number(cfg.startHeightM))) : 3.2;
-    var massKg = Number.isFinite(Number(cfg.massKg)) ? Math.max(10, Math.min(250, Number(cfg.massKg))) : 62;
-    var frictionMu = Number.isFinite(Number(cfg.frictionMu)) ? Math.max(0, Math.min(0.4, Number(cfg.frictionMu))) : 0;
-    var g = Number.isFinite(Number(cfg.gravity)) ? Math.max(0.5, Math.min(30, Number(cfg.gravity))) : 9.81;
-    var durationSec = Number.isFinite(Number(cfg.durationSec)) ? Math.max(0.5, Math.min(20, Number(cfg.durationSec))) : 6.0;
-
-    var x = profile.startXForHeight(startHeightM);
-    var y0 = profile.y(x);
-    var v = 0;
-    var s = 0;
-    var thermal = 0;
-    var initialEnergyJ = massKg * g * y0;
-
-    function geom(px) {
-      var yp = profile.dy(px);
-      var ypp = profile.d2y(px);
-      var invNorm = 1 / Math.sqrt(1 + yp * yp);
-      var sinT = yp * invNorm;
-      var cosT = invNorm;
-      var kappa = ypp * invNorm * invNorm * invNorm;
-      return { sinT: sinT, cosT: cosT, kappa: kappa };
-    }
-
-    function deriv(px, pv, dirSign) {
-      var gm = geom(px);
-      var nPerKg = Math.max(0, g * gm.cosT + gm.kappa * pv * pv);
-      var fricAccel = frictionMu * nPerKg * dirSign;
-      var at = -g * gm.sinT - fricAccel;
-      var dx = pv * gm.cosT;
-      var ds = Math.abs(pv);
-      var dEth = frictionMu * massKg * nPerKg * Math.abs(pv);
-      return { dx: dx, dv: at, ds: ds, dEth: dEth };
-    }
-
-    function rk4Step(st, h, dirSign) {
-      var k1 = deriv(st.x, st.v, dirSign);
-      var k2 = deriv(st.x + 0.5 * h * k1.dx, st.v + 0.5 * h * k1.dv, dirSign);
-      var k3 = deriv(st.x + 0.5 * h * k2.dx, st.v + 0.5 * h * k2.dv, dirSign);
-      var k4 = deriv(st.x + h * k3.dx, st.v + h * k3.dv, dirSign);
-      return {
-        x: st.x + (h / 6) * (k1.dx + 2 * k2.dx + 2 * k3.dx + k4.dx),
-        v: st.v + (h / 6) * (k1.dv + 2 * k2.dv + 2 * k3.dv + k4.dv),
-        s: st.s + (h / 6) * (k1.ds + 2 * k2.ds + 2 * k3.ds + k4.ds),
-        thermal: st.thermal + (h / 6) * (k1.dEth + 2 * k2.dEth + 2 * k3.dEth + k4.dEth)
-      };
-    }
-
-    var dt = 0.004;
-    var totalSteps = Math.round(durationSec / dt);
-    var sampleStride = Math.max(1, Math.floor(totalSteps / 150));
-    var samples = [];
-    var maxDrift = 0;
-    var peakSpeedMs = 0;
-    var peakNormalForceG = 1;
-    var stuck = false;
-
-    function record(tNow) {
-      var py = profile.y(x);
-      var gm = geom(x);
-      var ke = 0.5 * massKg * v * v;
-      var pe = massKg * g * py;
-      var totalE = ke + pe + thermal;
-      var drift = Math.abs(totalE - initialEnergyJ);
-      if (drift > maxDrift) maxDrift = drift;
-      if (Math.abs(v) > peakSpeedMs) peakSpeedMs = Math.abs(v);
-      var ng = Math.max(0, (g * gm.cosT + gm.kappa * v * v) / g);
-      if (ng > peakNormalForceG) peakNormalForceG = ng;
-      samples.push({
-        t: Number(tNow.toFixed(4)),
-        s: s,
-        x: x,
-        y: py,
-        v: v,
-        ke: ke,
-        pe: pe,
-        thermal: thermal,
-        totalEnergy: totalE,
-        normalForceG: ng
-      });
-    }
-
-    record(0);
-    for (var step = 1; step <= totalSteps; step++) {
-      if (!stuck) {
-        var cur = { x: x, v: v, s: s, thermal: thermal };
-        var sign;
-        if (Math.abs(v) > 1e-10) {
-          sign = v > 0 ? 1 : -1;
-        } else {
-          var gm0 = geom(x);
-          if (Math.abs(gm0.sinT) <= frictionMu * gm0.cosT + 1e-12) {
-            stuck = true;
-            v = 0;
-          }
-          sign = gm0.sinT > 0 ? -1 : 1;
-        }
-        if (!stuck) {
-          var nxt = rk4Step(cur, dt, sign);
-          // Handle exact turning point when velocity crosses zero under friction
-          if (v !== 0 && ((v > 0 && nxt.v < 0) || (v < 0 && nxt.v > 0))) {
-            var lo = 0, hi = dt;
-            var midState = cur;
-            for (var it = 0; it < 12; it++) {
-              var mid = 0.5 * (lo + hi);
-              var ms = rk4Step(cur, mid, sign);
-              if ((v > 0 && ms.v > 0) || (v < 0 && ms.v < 0)) { lo = mid; midState = ms; }
-              else { hi = mid; }
-            }
-            var hStop = 0.5 * (lo + hi);
-            var atStop = rk4Step(cur, hStop, sign);
-            atStop.v = 0;
-            var rem = dt - hStop;
-            var gmStop = geom(atStop.x);
-            if (Math.abs(gmStop.sinT) <= frictionMu * gmStop.cosT + 1e-12) {
-              x = atStop.x; v = 0; s = atStop.s; thermal = atStop.thermal;
-              stuck = true;
-            } else {
-              var nextSign = gmStop.sinT > 0 ? -1 : 1;
-              var after = rk4Step(atStop, rem, nextSign);
-              x = after.x; v = after.v; s = after.s; thermal = after.thermal;
-            }
-          } else {
-            x = nxt.x; v = nxt.v; s = nxt.s; thermal = nxt.thermal;
-          }
-        }
-      }
-      if (step % sampleStride === 0 || step === totalSteps) {
-        record(step * dt);
-      }
-    }
-
-    return {
-      trackType: profile.id,
-      startHeightM: y0,
-      massKg: massKg,
-      frictionMu: frictionMu,
-      gravity: g,
-      durationSec: durationSec,
-      initialEnergyJ: initialEnergyJ,
-      maxEnergyDriftJ: maxDrift,
-      energyConserved: maxDrift < 1e-3,
-      peakSpeedMs: peakSpeedMs,
-      peakNormalForceG: peakNormalForceG,
-      finalThermalJ: thermal,
-      finalHeightM: profile.y(x),
-      samples: samples
-    };
-  }
-
-  function SkateEnergyPhaseCanvas(props) {
-    var R = (props && props.React) || (typeof window !== 'undefined' && window.React);
-    if (!R) return null;
-    var el = R.createElement;
-    var look = (props && props.look) || ((props && props.isContrast) ? 'contrast' : ((props && props.isDark === false) ? 'day' : 'night'));
-    var isContrast = look === 'contrast';
-    var isDay = look === 'day';
-
-    var trackState = R.useState((props && props.initialTrackType) || 'halfpipe');
-    var trackType = trackState[0], setTrackType = trackState[1];
-    var hState = R.useState((props && props.initialStartHeightM != null) ? props.initialStartHeightM : 3.2);
-    var startHeightM = hState[0], setStartHeightM = hState[1];
-    var muState = R.useState((props && props.initialFrictionMu != null) ? props.initialFrictionMu : 0.02);
-    var frictionMu = muState[0], setFrictionMu = muState[1];
-    var playState = R.useState(true);
-    var playing = playState[0], setPlaying = playState[1];
-    var descOpenState = R.useState(false);
-    var descOpen = descOpenState[0], setDescOpen = descOpenState[1];
-    var sonifyState = R.useState(false);
-    var sonifying = sonifyState[0], setSonifying = sonifyState[1];
-
-    var canvasRef = R.useRef(null);
-    var wrapRef = R.useRef(null);
-
-    var pass = R.useMemo(function () {
-      return simulateHalfPipePass({
-        trackType: trackType,
-        startHeightM: startHeightM,
-        massKg: (props && props.massKg) || 62,
-        frictionMu: frictionMu,
-        gravity: (props && props.gravity) || 9.81,
-        durationSec: 6.0
-      });
-    }, [trackType, startHeightM, frictionMu, props && props.massKg, props && props.gravity]);
-
-    var loopCheck = R.useMemo(function () {
-      return computeTrackEnergyAndGForce({
-        massKg: pass.massKg,
-        startHeightM: startHeightM,
-        currentHeightM: 0,
-        radiusOfCurvatureM: 1.5,
-        frictionMu: frictionMu,
-        arcLengthM: 0,
-        wheelInertiaFactor: 0.05
-      });
-    }, [pass.massKg, startHeightM, frictionMu]);
-
-    // Wire to window.__alloGraphAccess (describeGraph / sonifyPlan)
-    var graphSeries = R.useMemo(function () {
-      return pass.samples.map(function (pt) { return { x: pt.t, y: pt.normalForceG }; });
-    }, [pass]);
-
-    var graphAccess = (typeof window !== 'undefined' && ((window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess)) || null;
-    var graphDesc = R.useMemo(function () {
-      if (graphAccess && typeof graphAccess.describeGraph === 'function' && graphSeries.length >= 2) {
-        try {
-          var d = graphAccess.describeGraph(graphSeries, { name: 'Normal force G-load over time' });
-          if (d && d.text) return d.text;
-        } catch (_) {}
-      }
-      return 'Peak normal force ' + pass.peakNormalForceG.toFixed(2) + ' g, peak speed ' + pass.peakSpeedMs.toFixed(2) + ' m/s, max energy drift ' + pass.maxEnergyDriftJ.toExponential(2) + ' J.';
-    }, [graphAccess, graphSeries, pass]);
-
-    R.useEffect(function () {
-      return function () {
-        try {
-          var g = (typeof window !== 'undefined' && ((window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess)) || null;
-          if (g && g.isPlaying && g.isPlaying('sk-phase-g') && g.stop) g.stop();
-        } catch (_) {}
-      };
-    }, []);
-
-    var headingId = 'sk-energy-phase-heading';
-    var summaryId = 'sk-energy-phase-summary';
-    var heightId = 'sk-energy-phase-height';
-
-    R.useEffect(function () {
-      var cv = canvasRef.current;
-      var wrap = wrapRef.current;
-      if (!cv) return undefined;
-      var rafId = null;
-      var disposed = false;
-      var animIdx = 0;
-      var lastTs = 0;
-      var reduced = !!(props && props.reduceMotion === true);
-      if (!reduced) {
-        try {
-          if (cv && typeof cv.closest === 'function' && cv.closest('.reduce-motion')) reduced = true;
-          else if (typeof document !== 'undefined' && document.querySelector && document.querySelector('.reduce-motion')) reduced = true;
-        } catch (_) {}
-      }
-      if (!reduced) {
-        try { reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (_) {}
-      }
-
-      function draw(cursorFrac) {
-        var ctx2 = cv.getContext && cv.getContext('2d');
-        if (!ctx2) return;
-        var rectW = (wrap && wrap.clientWidth) ? wrap.clientWidth : (cv.clientWidth || 660);
-        var W = Math.max(300, Math.min(920, Math.round(rectW)));
-        var H = Math.round(Math.max(220, Math.min(285, W * 0.36)));
-        var dpr = _skClampedDpr();
-        var tw = Math.round(W * dpr), th = Math.round(H * dpr);
-        if (cv.width !== tw || cv.height !== th) { cv.width = tw; cv.height = th; }
-        cv.setAttribute('data-hidpi-dpr', String(dpr));
-        if (typeof ctx2.setTransform === 'function') ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
-        if (typeof ctx2.fillRect !== 'function' || typeof ctx2.beginPath !== 'function') return;
-        var safeStrokeRect = function (rx, ry, rw, rh) {
-          if (typeof ctx2.strokeRect === 'function') ctx2.strokeRect(rx, ry, rw, rh);
-          else if (typeof ctx2.moveTo === 'function' && typeof ctx2.lineTo === 'function' && typeof ctx2.stroke === 'function') {
-            ctx2.beginPath(); ctx2.moveTo(rx, ry); ctx2.lineTo(rx + rw, ry); ctx2.lineTo(rx + rw, ry + rh); ctx2.lineTo(rx, ry + rh);
-            if (typeof ctx2.closePath === 'function') ctx2.closePath();
-            ctx2.stroke();
-          }
-        };
-        var safeFillText = function (txt, tx, ty) { if (typeof ctx2.fillText === 'function') ctx2.fillText(txt, tx, ty); };
-
-        var ast = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
-          ? window.AlloStemTheme.palette(isContrast ? 'contrast' : (isDay ? 'light' : 'dark')) : null;
-        var bg = isContrast ? '#000000' : (isDay ? ((ast && ast.canvas) || '#f8fafc') : ((ast && ast.canvas) || '#0b1220'));
-        var panelBg = isContrast ? '#000000' : (isDay ? '#ffffff' : '#111b2e');
-        var ink = isContrast ? '#ffffff' : (isDay ? '#0f172a' : '#f1f5f9');
-        var muted = isContrast ? '#ffff00' : (isDay ? '#334155' : '#cbd5e1');
-        var border = isContrast ? '#ffff00' : (isDay ? '#94a3b8' : '#334155');
-
-        ctx2.clearRect(0, 0, W, H);
-        ctx2.fillStyle = bg;
-        ctx2.fillRect(0, 0, W, H);
-
-        var gap = 10;
-        var colW = Math.floor((W - gap * 4) / 3);
-        var pT = 26, pH = H - 46;
-        var samples = pass.samples;
-        var curI = Math.min(samples.length - 1, Math.max(0, Math.floor(cursorFrac * (samples.length - 1))));
-        var cur = samples[curI] || samples[0];
-        var E0 = Math.max(1, pass.initialEnergyJ);
-
-        // Panel 1: Energy Budget Bars (KE, PE, Thermal vs E0)
-        var x1 = gap;
-        ctx2.fillStyle = panelBg;
-        ctx2.fillRect(x1, pT, colW, pH);
-        ctx2.strokeStyle = border;
-        safeStrokeRect(x1, pT, colW, pH);
-        ctx2.fillStyle = ink;
-        ctx2.font = '700 11px system-ui, sans-serif';
-        safeFillText('Energy Budget (J)', x1 + 4, 17);
-
-        var bars = [
-          { label: 'KE', val: cur.ke, col: isContrast ? '#00ffff' : '#06b6d4' },
-          { label: 'PE', val: cur.pe, col: isContrast ? '#ff66ff' : '#6366f1' },
-          { label: 'Th', val: cur.thermal, col: isContrast ? '#ffff00' : '#f59e0b' },
-          { label: 'Tot', val: cur.totalEnergy, col: isContrast ? '#00ff66' : '#10b981' }
-        ];
-        var bw = Math.max(12, Math.floor((colW - 24) / 4) - 6);
-        bars.forEach(function (b, idx) {
-          var bx = x1 + 12 + idx * (bw + 6);
-          var bh = Math.max(2, Math.round((Math.min(E0 * 1.05, b.val) / (E0 * 1.05)) * (pH - 26)));
-          ctx2.fillStyle = b.col;
-          ctx2.fillRect(bx, pT + pH - 18 - bh, bw, bh);
-          ctx2.fillStyle = muted;
-          ctx2.font = '700 9.5px system-ui, sans-serif';
-          safeFillText(b.label, bx, pT + pH - 5);
-        });
-
-        // Panel 2: Phase-Space Portrait (x vs v)
-        var x2 = gap * 2 + colW;
-        ctx2.fillStyle = panelBg;
-        ctx2.fillRect(x2, pT, colW, pH);
-        ctx2.strokeStyle = border;
-        safeStrokeRect(x2, pT, colW, pH);
-        ctx2.fillStyle = ink;
-        ctx2.font = '700 11px system-ui, sans-serif';
-        safeFillText('Phase Space (x vs v)', x2 + 4, 17);
-
-        var maxX = 1, maxV = 1;
-        samples.forEach(function (pt) {
-          if (Math.abs(pt.x) > maxX) maxX = Math.abs(pt.x);
-          if (Math.abs(pt.v) > maxV) maxV = Math.abs(pt.v);
-        });
-        var cx2 = x2 + colW / 2, cy2 = pT + pH / 2;
-        ctx2.strokeStyle = isContrast ? 'rgba(255,255,0,0.4)' : 'rgba(148,163,184,0.35)';
-        ctx2.beginPath();
-        ctx2.moveTo(x2 + 6, cy2); ctx2.lineTo(x2 + colW - 6, cy2);
-        ctx2.moveTo(cx2, pT + 6); ctx2.lineTo(cx2, pT + pH - 6);
-        ctx2.stroke();
-
-        ctx2.strokeStyle = isContrast ? '#00ffff' : '#38bdf8';
-        ctx2.lineWidth = 1.8;
-        ctx2.beginPath();
-        samples.forEach(function (pt, idx) {
-          var px = cx2 + (pt.x / (maxX * 1.15)) * (colW * 0.45);
-          var py = cy2 - (pt.v / (maxV * 1.15)) * (pH * 0.42);
-          if (idx === 0) ctx2.moveTo(px, py); else ctx2.lineTo(px, py);
-        });
-        ctx2.stroke();
-        var curPx = cx2 + (cur.x / (maxX * 1.15)) * (colW * 0.45);
-        var curPy = cy2 - (cur.v / (maxV * 1.15)) * (pH * 0.42);
-        ctx2.beginPath();
-        ctx2.arc(curPx, curPy, 4.5, 0, Math.PI * 2);
-        ctx2.fillStyle = isContrast ? '#ffff00' : '#f43f5e';
-        ctx2.fill();
-
-        // Panel 3: Normal Force N/mg (G-Load) vs Time
-        var x3 = gap * 3 + colW * 2;
-        ctx2.fillStyle = panelBg;
-        ctx2.fillRect(x3, pT, colW, pH);
-        ctx2.strokeStyle = border;
-        safeStrokeRect(x3, pT, colW, pH);
-        ctx2.fillStyle = ink;
-        ctx2.font = '700 11px system-ui, sans-serif';
-        safeFillText('Normal Force N/mg (G)', x3 + 4, 17);
-
-        var maxG = Math.max(2.5, pass.peakNormalForceG * 1.12);
-        var y1g = pT + pH - 14 - (1 / maxG) * (pH - 26);
-        ctx2.strokeStyle = isContrast ? 'rgba(255,255,0,0.45)' : 'rgba(148,163,184,0.45)';
-        ctx2.beginPath();
-        ctx2.moveTo(x3 + 6, y1g); ctx2.lineTo(x3 + colW - 6, y1g);
-        ctx2.stroke();
-
-        ctx2.strokeStyle = isContrast ? '#00ff66' : '#22c55e';
-        ctx2.lineWidth = 2;
-        ctx2.beginPath();
-        samples.forEach(function (pt, idx) {
-          var gx = x3 + 8 + (pt.t / Math.max(0.1, pass.durationSec)) * (colW - 16);
-          var gy = pT + pH - 14 - (pt.normalForceG / maxG) * (pH - 26);
-          if (idx === 0) ctx2.moveTo(gx, gy); else ctx2.lineTo(gx, gy);
-        });
-        ctx2.stroke();
-        var cgx = x3 + 8 + (cur.t / Math.max(0.1, pass.durationSec)) * (colW - 16);
-        var cgy = pT + pH - 14 - (cur.normalForceG / maxG) * (pH - 26);
-        ctx2.beginPath();
-        ctx2.arc(cgx, cgy, 4.5, 0, Math.PI * 2);
-        ctx2.fillStyle = isContrast ? '#ffff00' : '#f59e0b';
-        ctx2.fill();
-
-        ctx2.fillStyle = muted;
-        ctx2.font = '600 10px system-ui, sans-serif';
-        safeFillText('t=' + cur.t.toFixed(2) + 's | N=' + cur.normalForceG.toFixed(2) + 'g | Drift=' + pass.maxEnergyDriftJ.toExponential(1) + 'J | Loop h_min=' + loopCheck.hMinM.toFixed(2) + 'm', gap, H - 5);
-      }
-
-      draw(0.35);
-
-      function tick(ts) {
-        if (disposed) return;
-        if (typeof document !== 'undefined' && document.hidden) {
-          lastTs = 0;
-          rafId = requestAnimationFrame(tick);
-          return;
-        }
-        if (!lastTs) lastTs = ts;
-        var dtSec = Math.min(0.08, (ts - lastTs) / 1000);
-        lastTs = ts;
-        animIdx = (animIdx + dtSec * 0.16) % 1;
-        draw(animIdx);
-        rafId = requestAnimationFrame(tick);
-      }
-
-      if (playing && !reduced && typeof requestAnimationFrame === 'function') {
-        rafId = requestAnimationFrame(tick);
-      }
-
-      function onVis() {
-        if (typeof document !== 'undefined' && document.hidden) lastTs = 0;
-      }
-      if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
-        document.addEventListener('visibilitychange', onVis);
-      }
-
-      var ro = null;
-      if (typeof ResizeObserver === 'function') {
-        ro = new ResizeObserver(function () { draw(animIdx || 0.35); });
-        ro.observe(wrap || cv);
-      } else if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
-        var onR = function () { draw(animIdx || 0.35); };
-        window.addEventListener('resize', onR);
-      }
-
-      return function () {
-        disposed = true;
-        if (rafId && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(rafId);
-        if (typeof document !== 'undefined' && typeof document.removeEventListener === 'function') {
-          document.removeEventListener('visibilitychange', onVis);
-        }
-        if (ro) ro.disconnect();
-      };
-    }, [pass, loopCheck, playing, look, isContrast, isDay, !!(props && props.reduceMotion)]);
-
-    var toggleSonify = function () {
-      var ga = (typeof window !== 'undefined' && ((window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess)) || null;
-      if (!ga || typeof ga.sonifyPlan !== 'function' || typeof ga.playPlan !== 'function') {
-        setDescOpen(true);
-        return;
-      }
-      if (ga.isPlaying && ga.isPlaying('sk-phase-g')) {
-        if (ga.stop) ga.stop();
-        setSonifying(false);
-        return;
-      }
-      var plan = ga.sonifyPlan(graphSeries, {});
-      if (plan) {
-        setSonifying(true);
-        var hd = ga.playPlan(plan, { key: 'sk-phase-g', onEnd: function () { setSonifying(false); } });
-        if (!hd) setSonifying(false);
-      }
-    };
-
-    // High-contrast accessible palette (>= 7:1 in day, night, and contrast)
-    var cardBg = isContrast ? '#000000' : (isDay ? '#ffffff' : '#131d31');
-    var cardBorder = isContrast ? '#ffff00' : (isDay ? '#64748b' : '#475569');
-    var textCol = isContrast ? '#ffffff' : (isDay ? '#0f172a' : '#f1f5f9');
-    var subCol = isContrast ? '#ffff00' : (isDay ? '#334155' : '#cbd5e1');
-    var btnStyle = function (active) {
-      return {
-        minHeight: 44, padding: '6px 12px', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: 'pointer',
-        border: '1px solid ' + (isContrast ? '#ffff00' : (active ? '#0284c7' : '#64748b')),
-        background: isContrast ? (active ? '#ffff00' : '#000000') : (active ? '#0369a1' : (isDay ? '#f1f5f9' : '#1e293b')),
-        color: isContrast ? (active ? '#000000' : '#ffffff') : (active ? '#ffffff' : textCol)
-      };
-    };
-
-    return el('section', {
-      'data-skate-energy-phase-panel': 'true',
-      'aria-labelledby': headingId,
-      style: { borderRadius: 14, border: '1px solid ' + cardBorder, background: cardBg, color: textCol, padding: 14, marginTop: 14 }
-    },
-      el('div', { style: { display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 8 } },
-        el('h3', { id: headingId, style: { margin: 0, fontSize: 15, fontWeight: 800, color: textCol } }, 'Energy Budget, Phase-Space & Normal-Force Telemetry'),
-        el('span', { style: { fontSize: 12, fontWeight: 700, color: subCol } },
-          'Peak ' + pass.peakNormalForceG.toFixed(2) + ' g · v_max ' + pass.peakSpeedMs.toFixed(2) + ' m/s · Loop h_min ' + loopCheck.hMinM.toFixed(2) + ' m')
-      ),
-      el('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 } },
-        [{ id: 'halfpipe', label: 'Halfpipe' }, { id: 'w-track', label: 'W-Track' }, { id: 'ramp', label: 'Bowl Ramp' }].map(function (tr) {
-          var on = trackType === tr.id;
-          return el('button', { key: tr.id, type: 'button', 'aria-pressed': on ? 'true' : 'false', style: btnStyle(on), onClick: function () { setTrackType(tr.id); } }, tr.label);
-        }),
-        [{ mu: 0, label: 'Ice (μ=0)' }, { mu: 0.02, label: 'Wood (μ=0.02)' }, { mu: 0.08, label: 'Rough (μ=0.08)' }].map(function (fr) {
-          var on = Math.abs(frictionMu - fr.mu) < 0.005;
-          return el('button', { key: String(fr.mu), type: 'button', 'aria-pressed': on ? 'true' : 'false', style: btnStyle(on), onClick: function () { setFrictionMu(fr.mu); } }, fr.label);
-        }),
-        el('button', { type: 'button', style: btnStyle(playing), onClick: function () { setPlaying(function (p) { return !p; }); } }, playing ? 'Pause Strip' : 'Play Strip'),
-        el('button', { type: 'button', 'aria-pressed': descOpen ? 'true' : 'false', style: btnStyle(descOpen), onClick: function () { setDescOpen(function (o) { return !o; }); } }, descOpen ? 'Hide Graph Summary' : 'Describe Graph'),
-        el('button', { type: 'button', 'aria-pressed': sonifying ? 'true' : 'false', style: btnStyle(sonifying), onClick: toggleSonify }, sonifying ? 'Stop Audio Curve' : 'Sonify G-Load')
-      ),
-      el('div', { ref: wrapRef, style: { width: '100%' } },
-        el('canvas', {
-          ref: canvasRef,
-          role: 'img',
-          'aria-labelledby': headingId,
-          'aria-describedby': summaryId,
-          'data-skate-energy-phase-canvas': 'true',
-          style: { width: '100%', height: 'auto', display: 'block', borderRadius: 10, border: '1px solid ' + cardBorder }
-        })
-      ),
-      el('div', { style: { marginTop: 10 } },
-        el('label', { htmlFor: heightId, style: { display: 'block', fontSize: 12, fontWeight: 700, color: textCol, marginBottom: 4 } }, 'Drop-In Start Height: ' + startHeightM.toFixed(1) + ' m'),
-        el('input', { id: heightId, type: 'range', min: 0.8, max: 8.0, step: 0.2, value: startHeightM, onChange: function (e) { setStartHeightM(Number(e.target.value)); }, style: { width: '100%', minHeight: 32 } })
-      ),
-      el('p', { id: summaryId, style: { margin: '8px 0 0', fontSize: 12, lineHeight: 1.5, color: subCol } },
-        'RK4 Conservation: max |Ek + Ep + Eth - E0| = ' + pass.maxEnergyDriftJ.toExponential(2) + ' J (< 1e-3 J). ' +
-        'Rotational KE share: ' + (loopCheck.wheelInertiaFactor / (1 + loopCheck.wheelInertiaFactor) * 100).toFixed(1) + '%. ' +
-        (descOpen ? ('Graph summary: ' + graphDesc) : '')
-      )
-    );
-  }
-
-  var __alloSkateLabPure = Object.freeze({
-    computeTrackEnergyAndGForce: computeTrackEnergyAndGForce,
-    simulateHalfPipePass: simulateHalfPipePass,
-    SkateEnergyPhaseCanvas: SkateEnergyPhaseCanvas,
-    clampedDpr: _skClampedDpr
-  });
-  if (typeof window !== 'undefined') {
-    window.__alloSkateLabPure = __alloSkateLabPure;
-  }
 
   function canvasFrame(canvas) {
     if (!canvas || typeof canvas.getContext !== 'function') return null;
@@ -4767,15 +4124,14 @@ window.StemLab = window.StemLab || {
     var measuredHeight = Math.round((rect && rect.height) || 0);
     var width = measuredWidth > 0 ? measuredWidth : 960;
     var height = measuredHeight > 0 ? measuredHeight : Math.round(width * 0.5625);
-    var dpr = _skClampedDpr();
+    var dpr = Math.min(2, (typeof window !== 'undefined' && window.devicePixelRatio) || 1);
     if (canvas.width !== Math.round(width * dpr) || canvas.height !== Math.round(height * dpr)) {
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
     }
-    if (typeof canvas.setAttribute === 'function') canvas.setAttribute('data-hidpi-dpr', String(dpr));
     var ctx = canvas.getContext('2d');
     if (!ctx) return null;
-    if (typeof ctx.setTransform === 'function') ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     return { ctx: ctx, width: width, height: height };
   }
 
@@ -12012,7 +11368,7 @@ window.StemLab = window.StemLab || {
       }
 
       var advancedControls = h('div', { className: 'sk-advanced', role: 'group', 'aria-labelledby': 'sk-advanced-title' },
-        h('h3', { id: 'sk-advanced-title', className: 'sk-advanced-title' }, __alloT('stem.skatelab.advanced_physics', 'Advanced physics')),
+        h('h4', { id: 'sk-advanced-title', className: 'sk-advanced-title' }, __alloT('stem.skatelab.advanced_physics', 'Advanced physics')),
         h('div', { className: 'sk-advanced-body' },
           rangeControl('sk-rider-mass', __alloT('stem.skatelab.control_rider_mass', 'Rider mass'), d.riderMassKg, 35, 110, 1, ' kg', function(event) {
             upd({ riderMassKg: Number(event.target.value) });
@@ -15366,15 +14722,107 @@ window.StemLab = window.StemLab || {
           return h('div', { className: 'sk-w34-wrap' }, dragLabSection, brakeLabSection, coachSection);
         })(),
 
-        h(SkateEnergyPhaseCanvas, {
-          React: React,
-          look: skLook,
-          isDark: skLook === 'night',
-          isContrast: skLook === 'contrast',
-          reduceMotion: ctx.reduceMotion === true,
-          massKg: d.riderMassKg || 62,
-          gravity: d.gravity || 9.81
-        }),
+        // ── Conservation of Mechanical Energy Proof Bench (independent frictionless drops; zero spoiler for active Predict-first pumping run) ──
+        (!activeMission && !(teacherLocks && teacherLocks.locked)) && (function() {
+          var eb = (d._energyBench && typeof d._energyBench === 'object') ? d._energyBench : {};
+          var DROPS = [
+            { id: 'drop1', label: __alloT('stem.skatelab.eb_drop1', '1.0 m Earth Drop (60 kg)'), hM: 1.0, massKg: 60, g: 9.81 },
+            { id: 'drop4', label: __alloT('stem.skatelab.eb_drop4', '4.0 m Earth Drop (60 kg)'), hM: 4.0, massKg: 60, g: 9.81 },
+            { id: 'moon2', label: __alloT('stem.skatelab.eb_moon2', '2.0 m Moon Drop (g 1.62)'), hM: 2.0, massKg: 60, g: 1.62 },
+            { id: 'mars2', label: __alloT('stem.skatelab.eb_mars2', '2.0 m Mars Drop (g 3.71)'), hM: 2.0, massKg: 60, g: 3.71 }
+          ];
+          var curD = DROPS.filter(function(dr) { return dr.id === eb.id; })[0] || DROPS[0];
+          var hM = (typeof eb.hM === 'number' && eb.hM > 0 && eb.hM <= 20) ? eb.hM : curD.hM;
+          var massKg = (typeof eb.massKg === 'number' && eb.massKg >= 20 && eb.massKg <= 240) ? eb.massKg : curD.massKg;
+          var gVal = (typeof eb.g === 'number' && eb.g > 0 && eb.g <= 25) ? eb.g : curD.g;
+          var base = (eb.baseline && typeof eb.baseline === 'object' && eb.baseline.hM > 0) ? eb.baseline : null;
+          var epJ = massKg * gVal * hM;
+          var vBot = Math.sqrt(2 * gVal * hM);
+          var baseEp = base ? (base.massKg * base.g * base.hM) : null;
+          var baseV = base ? Math.sqrt(2 * base.g * base.hM) : null;
+          var maxV = Math.max(12, vBot, baseV || 0);
+          var barW = Math.max(8, Math.min(336, (vBot / maxV) * 336));
+          var baseX = baseV != null ? (108 + Math.max(4, Math.min(336, (baseV / maxV) * 336))) : null;
+          var skLook = sceneLook(ctx && ctx.isDark, ctx && ctx.isContrast, ctx && ctx.theme);
+          var skHC = skLook === 'contrast';
+          var skDark = skLook === 'night';
+          var boxBg = skHC ? '#000000' : (skDark ? '#0f172a' : '#f8fafc');
+          var cardBg = skHC ? '#000000' : (skDark ? '#1e293b' : '#ffffff');
+          var ink = skHC ? '#ffff00' : (skDark ? '#f8fafc' : '#0f172a');
+          var subInk = skHC ? '#ffffff' : (skDark ? '#cbd5e1' : '#334155');
+          var borderCol = skHC ? '#ffff00' : (skDark ? '#475569' : '#94a3b8');
+          var commitEb = function(patch, msg) {
+            var next = Object.assign({ id: curD.id, hM: hM, massKg: massKg, g: gVal, baseline: base }, patch);
+            upd({ _energyBench: next });
+            if (msg && typeof ctx.announceToSR === 'function') ctx.announceToSR(msg);
+          };
+          return h('section', {
+            'data-skate-energy-bench': 'true',
+            'aria-label': __alloT('stem.skatelab.eb_region_aria', 'Conservation of Mechanical Energy Ramp Drop Proof Bench'),
+            style: { marginTop: 12, padding: 12, borderRadius: 14, background: boxBg, border: (skHC ? '2px solid ' : '1px solid ') + borderCol, color: ink, maxWidth: '100%', boxSizing: 'border-box', overflowX: 'clip', overflowWrap: 'anywhere' }
+          },
+            h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, marginBottom: 6 } },
+              h('h3', { style: { margin: 0, fontSize: 14, fontWeight: 900, color: skHC ? '#ffff00' : (skDark ? '#67e8f9' : '#0c4a6e') } }, __alloT('stem.skatelab.eb_title', 'Conservation of Energy Ramp Drop Proof Bench')),
+              h('span', { style: { fontSize: 11.5, fontFamily: 'monospace', color: subInk, overflowWrap: 'anywhere' } }, __alloT('stem.skatelab.eb_formula', 'E_p = mgh = \u00bdmv\u00b2 \u00b7 v = \u221a(2gh) (frictionless)'))
+            ),
+            h('div', { role: 'group', 'aria-label': __alloT('stem.skatelab.eb_group_aria', 'Frictionless ramp drop trials'), style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8 } },
+              DROPS.map(function(dr) {
+                var on = curD.id === dr.id && Math.abs(hM - dr.hM) < 0.01 && Math.abs(massKg - dr.massKg) < 0.1 && Math.abs(gVal - dr.g) < 0.01;
+                return h('button', {
+                  key: dr.id, type: 'button', 'data-skate-energy-trial': dr.id, 'aria-pressed': on ? 'true' : 'false',
+                  onClick: function() { commitEb({ id: dr.id, hM: dr.hM, massKg: dr.massKg, g: dr.g }, dr.label); },
+                  style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: on ? (skHC ? '#ffff00' : '#0369a1') : cardBg, color: on ? (skHC ? '#000000' : '#ffffff') : ink, border: '1.5px solid ' + borderCol }
+                }, dr.label);
+              }),
+              h('button', {
+                type: 'button', 'data-skate-energy-trial': 'quad-height',
+                onClick: function() { commitEb({ id: 'custom', hM: Math.min(16, hM * 4), baseline: base || { id: curD.id, hM: hM, massKg: massKg, g: gVal } }, __alloT('stem.skatelab.eb_sr_quad_h', 'Quadrupled drop height; speed doubled while energy quadrupled.')); },
+                style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: skHC ? '#000000' : '#4338ca', color: skHC ? '#ffff00' : '#ffffff', border: '1.5px solid ' + (skHC ? '#ffff00' : '#818cf8') }
+              }, __alloT('stem.skatelab.eb_quad_h', '4\u00d7 Drop Height (2\u00d7 v)')),
+              h('button', {
+                type: 'button', 'data-skate-energy-trial': 'double-mass',
+                onClick: function() { commitEb({ id: 'custom', massKg: Math.min(240, massKg * 2), baseline: base || { id: curD.id, hM: hM, massKg: massKg, g: gVal } }, __alloT('stem.skatelab.eb_sr_double_m', 'Doubled rider mass; energy doubled while bottom speed stayed invariant.')); },
+                style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: skHC ? '#000000' : '#047857', color: skHC ? '#ffff00' : '#ffffff', border: '1.5px solid ' + (skHC ? '#ffff00' : '#34d399') }
+              }, __alloT('stem.skatelab.eb_double_m', '2\u00d7 Rider Mass (1\u00d7 v)')),
+              h('button', {
+                type: 'button', 'data-skate-energy-action': 'freeze',
+                onClick: function() { commitEb({ baseline: { id: curD.id, hM: hM, massKg: massKg, g: gVal } }, __alloT('stem.skatelab.eb_sr_frozen', 'Ramp energy baseline frozen.')); },
+                style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: cardBg, color: ink, border: '1.5px solid ' + borderCol }
+              }, __alloT('stem.skatelab.eb_freeze', 'Freeze Baseline')),
+              base && h('button', {
+                type: 'button', 'data-skate-energy-action': 'restore',
+                onClick: function() { commitEb({ id: base.id, hM: base.hM, massKg: base.massKg, g: base.g }, __alloT('stem.skatelab.eb_sr_restored', 'Ramp energy baseline restored.')); },
+                style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: skHC ? '#000000' : '#fef3c7', color: skHC ? '#ffff00' : '#78350f', border: '1.5px solid ' + (skHC ? '#ffff00' : '#d97706') }
+              }, __alloT('stem.skatelab.eb_restore', 'Restore Baseline')),
+              base && h('button', {
+                type: 'button', 'data-skate-energy-action': 'clear',
+                onClick: function() { commitEb({ baseline: null }, __alloT('stem.skatelab.eb_sr_cleared', 'Ramp energy baseline cleared.')); },
+                style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: cardBg, color: subInk, border: '1px solid ' + borderCol }
+              }, __alloT('stem.skatelab.eb_clear', 'Clear Baseline'))
+            ),
+            h('svg', { role: 'img', 'aria-label': __alloT('stem.skatelab.eb_svg_aria', 'Bottom-of-ramp speed bar in meters per second comparing current drop height and gravity against any frozen baseline.'), 'data-skate-energy-svg': 'true', viewBox: '0 0 460 66', style: { width: '100%', maxWidth: '100%', height: 'auto', display: 'block', overflow: 'hidden', borderRadius: 8, background: cardBg, border: '1px solid ' + borderCol, marginBottom: 8 } },
+              h('text', { x: 10, y: 20, fill: ink, fontSize: 10, fontWeight: 800 }, 'SPEED (m/s)'),
+              h('rect', { x: 108, y: 10, width: 336, height: 18, rx: 4, fill: skHC ? '#000000' : (skDark ? '#0b1220' : '#e2e8f0'), stroke: borderCol, strokeWidth: 1 }),
+              h('rect', { x: 108, y: 10, width: barW, height: 18, rx: 4, fill: skHC ? '#ffff00' : '#0369a1' }),
+              baseX !== null && h('line', { x1: baseX, y1: 6, x2: baseX, y2: 34, stroke: skHC ? '#00ff00' : '#d97706', strokeWidth: 2, strokeDasharray: '3 2' }),
+              h('text', { x: 108, y: 46, fill: ink, fontSize: 10, fontWeight: 800 }, 'v = ' + vBot.toFixed(2) + ' m/s \u00b7 E_p = ' + Math.round(epJ).toLocaleString() + ' J \u00b7 h = ' + hM.toFixed(1) + ' m'),
+              h('text', { x: 108, y: 60, fill: subInk, fontSize: 10, fontWeight: 700 }, base ? ('Baseline: ' + baseV.toFixed(2) + ' m/s \u00b7 v ' + (vBot / baseV).toFixed(2) + '\u00d7 \u00b7 E ' + (epJ / baseEp).toFixed(2) + '\u00d7') : __alloT('stem.skatelab.eb_hint', 'Freeze 1 m drop, then test 4\u00d7 Height (2.00\u00d7 v) or 2\u00d7 Mass (1.00\u00d7 v).'))
+            ),
+            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 150px), 1fr))', gap: 8 } },
+              [
+                { id: 'speed', k: __alloT('stem.skatelab.eb_card_speed', 'Bottom Speed (v)'), v: vBot.toFixed(2) + ' m/s', sub: 'g = ' + gVal.toFixed(2) + ' m/s\u00b2 \u00b7 h = ' + hM.toFixed(1) + ' m' },
+                { id: 'energy', k: __alloT('stem.skatelab.eb_card_energy', 'Mechanical Energy'), v: Math.round(epJ).toLocaleString() + ' J', sub: 'Mass m = ' + massKg + ' kg' },
+                { id: 'ratio', k: __alloT('stem.skatelab.eb_card_ratio', 'Ratio vs Baseline'), v: base ? ('v ' + (vBot / baseV).toFixed(2) + '\u00d7 \u00b7 E ' + (epJ / baseEp).toFixed(2) + '\u00d7') : '\u2014', sub: base ? ('Base h ' + base.hM.toFixed(1) + ' m \u00b7 m ' + base.massKg + ' kg') : __alloT('stem.skatelab.eb_no_base', 'No baseline frozen') }
+              ].map(function(card) {
+                return h('div', { key: card.id, 'data-skate-energy-delta': card.id, style: { padding: '8px 10px', borderRadius: 10, background: cardBg, border: '1px solid ' + borderCol, minWidth: 0 } },
+                  h('div', { style: { fontSize: 11, fontWeight: 700, color: subInk } }, card.k),
+                  h('div', { style: { fontSize: 15, fontWeight: 900, color: ink, fontVariantNumeric: 'tabular-nums' } }, card.v),
+                  h('div', { style: { fontSize: 11, color: subInk } }, card.sub)
+                );
+              })
+            )
+          );
+        })(),
 
         h('p', { className: 'sk-footer-note' },
           fillTemplate(__alloT('stem.skatelab.footer_model', 'This is a simplified educational model: rigid surfaces, constant gravity, a point-mass rider, optional quadratic drag without aerodynamic lift, and an impulse-matched half-sine landing-force pulse estimated from the selected absorption distance (currently {absorption} m in gap mode). '), {

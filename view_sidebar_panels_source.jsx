@@ -131,7 +131,6 @@ function _ensureSidebarPanelsA11yCss() {
   s.textContent = _SIDEBAR_PANELS_A11Y_CSS;
   document.head.appendChild(s);
 }
-try { _ensureSidebarPanelsA11yCss(); } catch (_) {}
 function useAiTextAvailable() {
   const read = () => {
     try {
@@ -569,10 +568,10 @@ Return only JSON: {"terms": ["term"]}`;
   return <section data-source-start-chooser data-source-start-compact={compact ? 'true' : undefined} aria-labelledby={id + '-title'} className={'rounded-xl border border-sky-200 bg-sky-50 text-slate-900 ' + (compact ? 'px-2 py-3' : 'p-3')}>
     <div className={hasSource && !mode ? 'flex items-center justify-between gap-2' : undefined}>
       <h3 id={id + '-title'} className="m-0 text-xs font-bold leading-snug">{hasSource ? say(t('source_start.separate_title'), 'Make something separate from this passage') : say(t('source_start.title'), 'Start without a passage')}</h3>
-      {hasSource && !mode && <button type="button" data-source-start-toggle aria-expanded={showWithSource} aria-controls={id + '-choices'} onClick={() => setShowWithSource(open => !open)} className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg border border-sky-300 bg-white px-2.5 py-1 text-xs font-semibold text-sky-900 hover:bg-sky-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50">{showWithSource ? say(t('source_start.hide_options'), 'Hide these options') : say(t('source_start.show_options'), 'Show these options')}</button>}
+      {hasSource && !mode && <button type="button" data-source-start-toggle aria-expanded={showWithSource} aria-controls={id + '-choices'} onClick={() => setShowWithSource(open => !open)} className="inline-flex min-h-9 shrink-0 items-center justify-center rounded-lg border border-sky-300 bg-white px-2.5 py-1 text-xs font-semibold text-sky-900 hover:bg-sky-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50">{showWithSource ? say(t('source_start.hide_options'), 'Hide these options') : say(t('source_start.show_options'), 'Show these options')}</button>}
     </div>
     {/* With no passage yet, the three buttons say it all; the note only matters beside a passage. */}
-    {hasSource ? <p className={showWithSource || mode ? 'mb-2.5 mt-1 text-xs leading-snug text-slate-700' : 'm-0 mt-1 text-xs leading-snug text-slate-600'}>{say(t('source_start.separate_note'), 'Create a resource from a topic, a word list, or a blank draft. Your passage is not used for these, and it stays as it is.')}</p> : <div className="mt-2" />}
+    {hasSource ? <p className={showWithSource || mode ? 'mb-2.5 mt-1 text-xs leading-snug text-slate-700' : 'm-0 mt-1 text-[11px] leading-snug text-slate-600'}>{say(t('source_start.separate_note'), 'Create a resource from a topic, a word list, or a blank draft. Your passage is not used for these, and it stays as it is.')}</p> : <div className="mt-2" />}
     {(!hasSource || showWithSource || mode) && <div id={id + '-choices'} className={hasSource ? 'mt-2' : undefined}>
     <div role="group" aria-label={say(t('source_start.choose_start'), 'Choose a starting point')} className={compact ? 'flex flex-wrap gap-1.5' : 'flex flex-wrap gap-2'}>
       {[
@@ -1599,7 +1598,7 @@ function UniversalSettingsPanel(props) {
                                 </span>
                                 <span className="flex items-center gap-1.5 text-xs font-medium text-slate-500">
                                     <span>{targetStandards.length > 0 ? `${targetStandards.length} ${t('universal.summary_selected') || 'selected'}` : (t('common.none') || 'None')}</span>
-                                    <ChevronDown size={13} className="text-slate-600 transition-transform motion-reduce:transition-none group-open/uset:rotate-180" aria-hidden="true" />
+                                    <ChevronDown size={13} className="text-slate-400 transition-transform motion-reduce:transition-none group-open/uset:rotate-180" aria-hidden="true" />
                                 </span>
                             </summary>
                             <div className="pt-2 space-y-2.5">
@@ -1607,13 +1606,13 @@ function UniversalSettingsPanel(props) {
                                 <div role="group" aria-labelledby="simplified-standard-mode-label" className="flex bg-white rounded-md border border-slate-400 p-0.5 shadow-sm">
                                     <button type="button"
                                         aria-pressed={standardMode === 'ai'} onClick={handleSetStandardModeToAi}
-                                        className={`min-h-11 px-2.5 text-xs font-bold rounded transition-colors motion-reduce:transition-none ${standardMode === 'ai' ? 'bg-indigo-100 text-indigo-700' : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-700'}`}
+                                        className={`min-h-8 px-2.5 text-xs font-bold rounded transition-colors motion-reduce:transition-none ${standardMode === 'ai' ? 'bg-indigo-100 text-indigo-700' : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-700'}`}
                                     >
                                         {t('standards.mode_ai_match') || 'AI Match'}
                                     </button>
                                     <button type="button"
                                         aria-pressed={standardMode === 'manual'} onClick={handleSetStandardModeToManual}
-                                        className={`min-h-11 px-2.5 text-xs font-bold rounded transition-colors motion-reduce:transition-none ${standardMode === 'manual' ? 'bg-indigo-100 text-indigo-700' : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-700'}`}
+                                        className={`min-h-8 px-2.5 text-xs font-bold rounded transition-colors motion-reduce:transition-none ${standardMode === 'manual' ? 'bg-indigo-100 text-indigo-700' : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-700'}`}
                                     >
                                         {t('standards.mode_manual') || 'Manual'}
                                     </button>
@@ -1810,7 +1809,7 @@ function UniversalSettingsPanel(props) {
                                 </span>
                                 <span className="flex items-center gap-1.5 text-xs font-medium text-slate-500">
                                     <span>{[studentInterests.length > 0 ? `${studentInterests.length} ${t('universal.summary_interests') || 'interests'}` : null, useEmojis ? (t('universal.emojis_on_short') || 'Emojis on') : (t('universal.emojis_off_short') || 'No emojis')].filter(Boolean).join(' · ')}</span>
-                                    <ChevronDown size={13} className="text-slate-600 transition-transform motion-reduce:transition-none group-open/uset:rotate-180" aria-hidden="true" />
+                                    <ChevronDown size={13} className="text-slate-400 transition-transform motion-reduce:transition-none group-open/uset:rotate-180" aria-hidden="true" />
                                 </span>
                             </summary>
                         <div className="pt-2 space-y-2.5">
@@ -1868,7 +1867,7 @@ function UniversalSettingsPanel(props) {
                                 </span>
                                 <span className="flex items-center gap-1.5 text-xs font-medium text-slate-500">
                                     <span>{differentiationRange === 'None' ? (t('common.none') || 'None') : differentiationRange === 'Custom' ? `${(differentiationCustomGrades || []).length + 1} ${t('universal.grades_short') || 'grades'}` : differentiationRange === 'Both' ? '±1–2' : `±${differentiationRange}`}</span>
-                                    <ChevronDown size={13} className="text-slate-600 transition-transform motion-reduce:transition-none group-open/uset:rotate-180" aria-hidden="true" />
+                                    <ChevronDown size={13} className="text-slate-400 transition-transform motion-reduce:transition-none group-open/uset:rotate-180" aria-hidden="true" />
                                 </span>
                             </summary>
                         <div className="pt-2">
@@ -1900,7 +1899,7 @@ function UniversalSettingsPanel(props) {
                                           on ? (differentiationCustomGrades || []).filter((x) => x !== g)
                                              : [...(differentiationCustomGrades || []), g]
                                         )}
-                                        className={`min-h-11 px-2.5 rounded-lg text-xs font-bold border transition-colors motion-reduce:transition-none ${on ? 'bg-indigo-100 text-indigo-800 border-indigo-300' : 'bg-white text-slate-600 border-slate-300 hover:border-indigo-300'} ${locked ? 'cursor-default opacity-80' : ''}`}
+                                        className={`min-h-8 px-2.5 rounded-lg text-xs font-bold border transition-colors motion-reduce:transition-none ${on ? 'bg-indigo-100 text-indigo-800 border-indigo-300' : 'bg-white text-slate-600 border-slate-300 hover:border-indigo-300'} ${locked ? 'cursor-default opacity-80' : ''}`}
                                       >{g.replace(' Grade', '').replace('Kindergarten', 'K')}</button>
                                     );
                                   })}
@@ -1921,7 +1920,7 @@ function UniversalSettingsPanel(props) {
                                           on ? (differentiationTypes || []).filter((x) => x !== id)
                                              : [...(differentiationTypes || []), id]
                                         )}
-                                        className={`min-h-11 px-2.5 rounded-lg text-xs font-bold border transition-colors motion-reduce:transition-none ${on ? 'bg-emerald-100 text-emerald-800 border-emerald-300' : 'bg-white text-slate-600 border-slate-300 hover:border-emerald-300'}`}
+                                        className={`min-h-8 px-2.5 rounded-lg text-xs font-bold border transition-colors motion-reduce:transition-none ${on ? 'bg-emerald-100 text-emerald-800 border-emerald-300' : 'bg-white text-slate-600 border-slate-300 hover:border-emerald-300'}`}
                                       >{universalToolLabel(id, t)}</button>
                                     );
                                   })}
@@ -1941,7 +1940,7 @@ function UniversalSettingsPanel(props) {
                                 </span>
                                 <span className="flex items-center gap-1.5 text-xs font-medium text-slate-500 max-w-[9rem]">
                                     <span className="truncate">{String(universalImageStyle || '').trim() || (t('common.default') || 'Default')}</span>
-                                    <ChevronDown size={13} className="text-slate-600 shrink-0 transition-transform motion-reduce:transition-none group-open/uset:rotate-180" aria-hidden="true" />
+                                    <ChevronDown size={13} className="text-slate-400 shrink-0 transition-transform motion-reduce:transition-none group-open/uset:rotate-180" aria-hidden="true" />
                                 </span>
                             </summary>
                         <div className="pt-2 space-y-2">
@@ -2192,7 +2191,7 @@ function SimplifiedPanel(props) {
                                       data-lesson-map-simplified-length-preset={preset}
                                       aria-pressed={customWordsVal === preset}
                                       onClick={() => setLeveledTextLength(`${preset} words`)}
-                                      className={`min-h-11 rounded-md border px-2 py-0.5 text-xs font-bold transition-colors motion-reduce:transition-none ${customWordsVal === preset ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-slate-200 bg-white text-slate-700 hover:border-indigo-300'}`}
+                                      className={`min-h-7 rounded-md border px-2 py-0.5 text-xs font-bold transition-colors motion-reduce:transition-none ${customWordsVal === preset ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-slate-200 bg-white text-slate-700 hover:border-indigo-300'}`}
                                     >
                                       {preset}
                                     </button>
@@ -2253,7 +2252,7 @@ function SimplifiedPanel(props) {
                         <ArrowRight size={16} aria-hidden="true" className="shrink-0" />
                     </button>}
                     {!isEmbedded && <details data-reading-options-guidance data-help-key="simplified_reading_options_about" className="text-xs text-slate-600">
-                        <summary className="min-h-11 cursor-pointer rounded-lg px-1 py-3 leading-5 marker:text-slate-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">{readingOptionText('sidebar.reading_options_about', 'About these reading options')}</summary>
+                        <summary className="min-h-11 cursor-pointer rounded-lg px-1 py-3 leading-5 marker:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">{readingOptionText('sidebar.reading_options_about', 'About these reading options')}</summary>
                         <p className="px-1 pb-2 leading-relaxed">{readingOptionText('sidebar.read_original_guidance', 'Keep the original as the main reading. An adapted companion can build background knowledge and help students understand it.')}</p>
                     </details>}
                 </div>
@@ -3007,17 +3006,6 @@ function SourceView(props) {
   const [skipCheck, setSkipCheck] = React.useState(false);
   const [checkRun, setCheckRun] = React.useState(null);
   const [refineInstruction, setRefineInstruction] = React.useState('');
-  const [genLengthMeta, setGenLengthMeta] = React.useState(() => (
-    typeof window !== 'undefined' && window.__alloLastGeneratedSourceMeta ? window.__alloLastGeneratedSourceMeta : null
-  ));
-  React.useEffect(() => {
-    if (typeof window === 'undefined' || typeof window.addEventListener !== 'function') return undefined;
-    const onMeta = (ev) => {
-      if (ev && ev.detail && typeof ev.detail.requestedWords === 'number') setGenLengthMeta(ev.detail);
-    };
-    window.addEventListener('alloflow:source-length-meta', onMeta);
-    return () => window.removeEventListener('alloflow:source-length-meta', onMeta);
-  }, []);
   const [refining, setRefining] = React.useState(false);
   const [dictateOpen, setDictateOpen] = React.useState(() => {
     if (typeof window !== 'undefined' && window.__alloOpenSourceDictation) {
@@ -3130,8 +3118,8 @@ function SourceView(props) {
   const usePassage = () => { if (!sourceReplacement) return; setInputText(sourceReplacement.text); record({ ...sourceReplacement, previous: text, status: 'replaced' }); clearTopic(); };
   // Undo goes through setInputText, so the app-wide text history (Ctrl+Z) records it too.
   const undo = () => { if (!sourceReplacement) return; setInputText(sourceReplacement.previous); record({ ...sourceReplacement, status: 'restored' }); };
-  const suggestRewrite = (overrideInstruction) => {
-    const instruction = (typeof overrideInstruction === 'string' ? overrideInstruction : refineInstruction).trim();
+  const suggestRewrite = () => {
+    const instruction = refineInstruction.trim();
     if (!instruction || !text.trim() || typeof refineSourceSuggestion !== 'function' || refining) return;
     setRefining(true);
     const base = text;
@@ -3199,15 +3187,13 @@ function SourceView(props) {
     : checkState === 'changed' ? say('analysis.recheck_reason', 'The source text changed. Run the analysis again to check its concepts, accuracy and reading demands.')
     : checkState === 'unavailable' ? say('source_view.check_unavailable', 'The source check needs AI, which isn’t set up here.')
     : say('source_view.check_none', 'Not checked yet.');
+  const TextChangeReview = typeof window !== 'undefined' && window.AlloModules?.TextChangeReview;
   const reviewTitle = replacement && replacement.reason === 'refine' ? say('source_view.review_refine_title', 'A suggested rewrite is ready') : say('sidebar.source_review_title', 'A new passage is ready');
-  const reviewInUseNote = inUse
-    ? ' ' + fill(say('sidebar.source_review_in_use_note', 'Existing resources keep using version {version} until you replace and use the new passage.'), { version: inUse.version })
-    : '';
   const reviewBody = !replacement ? '' : replacement.reason === 'refine' && replacement.previous !== text
     ? say('source_view.review_refine_changed', 'This rewrite is based on an earlier draft. Using it will replace your latest edits.')
     : replacement.reason === 'refine' ? say('source_view.review_refine', 'Your text has not changed. Review the suggestion below.')
-    : replacement.reason === 'edited' ? say('sidebar.source_review_edited', 'Your source text changed while AI was writing, so it was not replaced. Review the new passage below.') + reviewInUseNote
-    : say('sidebar.source_review_unconfirmed', 'You already have source text, so the new passage was not put in automatically. Review it below.') + reviewInUseNote;
+    : replacement.reason === 'edited' ? say('sidebar.source_review_edited', 'Your source text changed while AI was writing, so it was not replaced. Review the new passage below.')
+    : say('sidebar.source_review_unconfirmed', 'You already have source text, so the new passage was not put in automatically. Review it below.');
   const pending = sourceRecord && typeof sourceRecord.pending === 'string';
   // The host's player stops when asked to speak the same id again. The check's
   // detected language, when there is one, picks the voice.
@@ -3231,15 +3217,15 @@ function SourceView(props) {
           </div>
           {((status === 'draft' && (aiReady || (inUse && !(replacement && replacement.status === 'replaced' && replacement.previous === inUse.text)))) || (typeof sendToReadAlong === 'function' && !!text.trim())) && (
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-700">
-              {status === 'draft' && aiReady && <label data-help-key="source_view_skip_check" className="inline-flex min-h-11 cursor-pointer items-center gap-2 font-medium text-slate-700"><input type="checkbox" data-source-skip-check checked={skipCheck} onChange={(event) => setSkipCheck(event.target.checked)} className="h-4 w-4 accent-indigo-600" />{say('source_view.skip_check', 'Skip the source check')}</label>}
-              {status === 'draft' && inUse && !(replacement && replacement.status === 'replaced' && replacement.previous === inUse.text) && <button type="button" data-source-discard disabled={checkBusy} onClick={discardChanges} className="min-h-11 rounded-lg border border-slate-300 bg-white px-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60">{fill(say('source_view.discard', 'Discard changes (back to version {version})'), { version: inUse.version })}</button>}
+              {status === 'draft' && aiReady && <label data-help-key="source_view_skip_check" className="inline-flex min-h-9 cursor-pointer items-center gap-2 font-medium text-slate-700"><input type="checkbox" data-source-skip-check checked={skipCheck} onChange={(event) => setSkipCheck(event.target.checked)} className="h-4 w-4 accent-indigo-600" />{say('source_view.skip_check', 'Skip the source check')}</label>}
+              {status === 'draft' && inUse && !(replacement && replacement.status === 'replaced' && replacement.previous === inUse.text) && <button type="button" data-source-discard disabled={checkBusy} onClick={discardChanges} className="min-h-9 rounded-lg border border-slate-300 bg-white px-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60">{fill(say('source_view.discard', 'Discard changes (back to version {version})'), { version: inUse.version })}</button>}
               {typeof sendToReadAlong === 'function' && !!text.trim() && (
                 <button
                   type="button"
                   data-source-send-read-along
                   data-help-key="source_view_send_read_along"
                   onClick={() => sendToReadAlong({ text, segments: uploadedSegsWithBlob })}
-                  className="min-h-11 rounded-lg border border-indigo-200 bg-indigo-50/70 px-2.5 text-xs font-semibold text-indigo-900 hover:bg-indigo-100"
+                  className="min-h-9 rounded-lg border border-indigo-200 bg-indigo-50/70 px-2.5 text-xs font-semibold text-indigo-900 hover:bg-indigo-100"
                 >
                   {say('source_view.send_read_along', 'Send to Read-Along Packet')}
                 </button>
@@ -3376,29 +3362,20 @@ function SourceView(props) {
       {pending && <p data-source-lock-pending role="status" className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-950">{sourceRecord.pending === text
         ? say('source_view.pending', 'A resource is being made from this text. It will be used when you leave the editor.')
         : say('source_view.pending_changed', 'You changed the text after starting a resource, so it stays a draft.')}</p>}
-      {replacement && replacement.status === 'review' && (() => {
-        const suggestedWords = replacement.text && replacement.text.trim() ? replacement.text.trim().split(/\s+/).length : 0;
-        const deltaWords = suggestedWords - words;
-        const deltaLabel = deltaWords > 0 ? `+${deltaWords}` : `${deltaWords}`;
-        return (
+      {replacement && replacement.status === 'review' && (
         <section data-source-replacement-review aria-labelledby="source-replacement-review-title" className="rounded-xl border-2 border-amber-400 bg-amber-50 p-4 text-sm text-amber-950">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 id="source-replacement-review-title" className="font-bold">{reviewTitle}</h3>
-            {suggestedWords > 0 && (
-              <span data-source-review-word-delta className="rounded-full border border-amber-300 bg-white px-2.5 py-0.5 text-xs font-bold text-amber-950">
-                {`${words} → ${suggestedWords} words (${deltaLabel})`}
-              </span>
-            )}
-          </div>
+          <h3 id="source-replacement-review-title" className="font-bold">{reviewTitle}</h3>
           <p role="status" className="mt-1">{reviewBody}</p>
-          <div className="mt-2 max-h-64 overflow-y-auto whitespace-pre-wrap rounded border border-amber-200 bg-white p-3 text-slate-800" data-source-review-text>{replacement.text}</div>
+          {/* Compare the live draft that Use passage will replace and Undo will restore. */}
+          {typeof TextChangeReview === 'function' && typeof replacement.text === 'string'
+            ? <TextChangeReview t={t} rows={[{ id: 'source', label: say('source_view.title', 'Your source'), before: text, after: replacement.text }]} />
+            : <div className="mt-2 max-h-64 overflow-y-auto whitespace-pre-wrap rounded border border-amber-200 bg-white p-3 text-slate-800" data-source-review-text>{replacement.text}</div>}
           <div className="mt-2 flex flex-wrap gap-2">
             <button type="button" data-source-review-keep onClick={keepText} className="min-h-11 rounded-md border border-slate-400 bg-white px-3 font-bold text-slate-800 hover:bg-slate-50">{say('sidebar.source_change_cancel', 'Keep my source')}</button>
             <button type="button" data-source-review-replace onClick={usePassage} className="min-h-11 rounded-md bg-amber-800 px-3 font-bold text-white hover:bg-amber-900">{replacement.reason === 'refine' ? say('source_view.review_use_rewrite', 'Use this rewrite') : say('sidebar.source_review_replace', 'Replace with the new passage')}</button>
           </div>
         </section>
-        );
-      })()}
+      )}
       {replacement && replacement.status === 'replaced' && (
         <div data-source-replaced-notice className="flex flex-wrap items-center gap-2 rounded-lg border border-violet-200 bg-violet-50 p-3 text-sm text-violet-950">
           <p role="status" className="m-0 flex-1">{replacement.topic
@@ -3422,116 +3399,11 @@ function SourceView(props) {
       </section>
       {!readOnly && aiReady && typeof refineSourceSuggestion === 'function' && !!text.trim() && (
         <section data-source-refine data-help-key="source_view_refine" aria-labelledby="source-refine-title" className="rounded-xl border border-slate-200 bg-white p-4 text-sm">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 id="source-refine-title" className="font-bold text-slate-900">{say('source_view.refine_title', 'Ask AI to adjust this text')}</h3>
-            {genLengthMeta && genLengthMeta.requestedWords > 0 && (
-              <span
-                data-source-length-meter="true"
-                className={'rounded-full border px-2.5 py-0.5 text-xs font-bold tabular-nums ' + (words >= Math.round(genLengthMeta.requestedWords * 0.85) && words <= Math.round(genLengthMeta.requestedWords * 1.2) ? 'border-emerald-300 bg-emerald-50 text-emerald-900' : 'border-amber-300 bg-amber-50 text-amber-950')}
-              >
-                {`${words} / ~${genLengthMeta.requestedWords} words (${Math.round((words / genLengthMeta.requestedWords) * 100)}%)`}
-              </span>
-            )}
-          </div>
+          <h3 id="source-refine-title" className="font-bold text-slate-900">{say('source_view.refine_title', 'Ask AI to adjust this text')}</h3>
           <p className="mt-1 text-xs text-slate-600">{say('source_view.refine_desc', 'You get a suggested rewrite to review. Your text changes only if you use it.')}</p>
-          <div data-source-length-adjust className="mt-2 flex flex-wrap items-center gap-2">
-            {genLengthMeta && genLengthMeta.requestedWords > 0 && words < Math.round(genLengthMeta.requestedWords * 0.85) && (
-              <button
-                type="button"
-                data-source-refine-expand-target
-                disabled={refining}
-                onClick={() => suggestRewrite(`Expand this passage to about ${genLengthMeta.requestedWords} words by adding concrete examples and developed paragraphs while keeping the same reading level, tone, and structure.`)}
-                className="min-h-11 rounded-lg border-2 border-violet-600 bg-violet-50 px-3 text-xs font-bold text-violet-900 hover:bg-violet-100 disabled:opacity-60"
-              >
-                {fill(say('source_view.expand_to_target', 'Expand to ~{target} words (currently {words})'), { target: genLengthMeta.requestedWords, words })}
-              </button>
-            )}
-            {genLengthMeta && genLengthMeta.requestedWords > 0 && words > Math.round(genLengthMeta.requestedWords * 1.2) && (
-              <button
-                type="button"
-                data-source-refine-trim-target
-                disabled={refining}
-                onClick={() => suggestRewrite(`Tighten this passage to about ${genLengthMeta.requestedWords} words by trimming repetition while keeping every key fact, heading, and the same reading level.`)}
-                className="min-h-11 rounded-lg border-2 border-amber-600 bg-amber-50 px-3 text-xs font-bold text-amber-950 hover:bg-amber-100 disabled:opacity-60"
-              >
-                {fill(say('source_view.trim_to_target', 'Trim to ~{target} words (currently {words})'), { target: genLengthMeta.requestedWords, words })}
-              </button>
-            )}
-            <button
-              type="button"
-              data-source-refine-longer
-              disabled={refining}
-              onClick={() => suggestRewrite(`Make this passage longer (about ${Math.max(words + 120, Math.round(words * 1.45))} words) by adding helpful examples and fuller explanations while keeping the same reading level and tone.`)}
-              className="min-h-11 rounded-lg border border-slate-300 bg-slate-50 px-3 text-xs font-semibold text-slate-800 hover:bg-slate-100 disabled:opacity-60"
-            >
-              {say('source_view.make_longer', 'Make longer (+45%)')}
-            </button>
-            <button
-              type="button"
-              data-source-refine-shorter
-              disabled={refining}
-              onClick={() => suggestRewrite(`Shorten this passage to about ${Math.max(80, Math.round(words * 0.65))} words while keeping the main ideas and reading level.`)}
-              className="min-h-11 rounded-lg border border-slate-300 bg-slate-50 px-3 text-xs font-semibold text-slate-800 hover:bg-slate-100 disabled:opacity-60"
-            >
-              {say('source_view.make_shorter', 'Shorten (-35%)')}
-            </button>
-            <button
-              type="button"
-              data-source-refine-simpler
-              disabled={refining}
-              onClick={() => suggestRewrite('Rewrite this passage at a simpler reading level using shorter sentences and clearer everyday words while keeping all key facts and headings.')}
-              className="min-h-11 rounded-lg border border-slate-300 bg-slate-50 px-3 text-xs font-semibold text-slate-800 hover:bg-slate-100 disabled:opacity-60"
-            >
-              {say('source_view.refine_simpler', 'Simpler reading level')}
-            </button>
-            <button
-              type="button"
-              data-source-refine-examples
-              disabled={refining}
-              onClick={() => suggestRewrite('Keep all existing sections and add 2–3 concrete, student-relatable real-world examples to clarify the main ideas.')}
-              className="min-h-11 rounded-lg border border-slate-300 bg-slate-50 px-3 text-xs font-semibold text-slate-800 hover:bg-slate-100 disabled:opacity-60"
-            >
-              {say('source_view.refine_examples', 'Add examples')}
-            </button>
-            <button
-              type="button"
-              data-source-refine-structure
-              disabled={refining}
-              onClick={() => suggestRewrite('Organize this passage with clear markdown section headings (##) and concise bullet points for key takeaways without losing any important facts.')}
-              className="min-h-11 rounded-lg border border-slate-300 bg-slate-50 px-3 text-xs font-semibold text-slate-800 hover:bg-slate-100 disabled:opacity-60"
-            >
-              {say('source_view.refine_structure', 'Add headings & bullets')}
-            </button>
-            <button
-              type="button"
-              data-source-refine-section-expand="true"
-              disabled={refining}
-              onClick={() => {
-                const blocks = String(text || '').split(/\n{2,}/).map(b => b.trim()).filter(b => b && !/^#+\s/.test(b));
-                const shortest = blocks.reduce((best, cur) => (!best || cur.split(/\s+/).length < best.split(/\s+/).length ? cur : best), '');
-                const snippet = shortest ? shortest.slice(0, 80).replace(/\s+/g, ' ') : '';
-                const instr = snippet
-                  ? `Keep all other paragraphs intact and expand only the shortest section starting with "${snippet}" by adding 2–3 concrete sentences and a student-friendly example.`
-                  : 'Keep all existing sections intact and expand the briefest section with 2–3 concrete sentences and an example.';
-                suggestRewrite(instr);
-              }}
-              className="min-h-11 rounded-lg border border-slate-300 bg-slate-50 px-3 text-xs font-semibold text-slate-800 hover:bg-slate-100 disabled:opacity-60"
-            >
-              {say('source_view.refine_expand_section', 'Expand shortest section')}
-            </button>
-            <button
-              type="button"
-              data-source-refine-questions
-              disabled={refining}
-              onClick={() => suggestRewrite('Keep the full passage intact and add a brief "## Check Your Understanding" section at the end with 3 thoughtful discussion questions.')}
-              className="min-h-11 rounded-lg border border-slate-300 bg-slate-50 px-3 text-xs font-semibold text-slate-800 hover:bg-slate-100 disabled:opacity-60"
-            >
-              {say('source_view.refine_questions', 'Add discussion questions')}
-            </button>
-          </div>
           <div className="mt-2 flex flex-wrap gap-2">
             <input type="text" data-source-refine-input value={refineInstruction} onChange={(event) => setRefineInstruction(event.target.value)} onKeyDown={(event) => { if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return; if (event.key === 'Enter') { event.preventDefault(); suggestRewrite(); } }} aria-label={say('source_view.refine_label', 'What should change?')} placeholder={say('source_view.refine_placeholder', 'For example: shorten to about 300 words')} className="min-h-11 min-w-[12rem] flex-1 rounded-lg border border-slate-400 px-3" />
-            <button type="button" data-source-refine-go disabled={refining || !refineInstruction.trim()} onClick={() => suggestRewrite()} className="min-h-11 rounded-lg border border-violet-700 bg-white px-3 font-bold text-violet-800 hover:bg-violet-50 disabled:opacity-60">{refining ? say('source_view.refining', 'Writing a suggestion…') : say('source_view.refine_go', 'Suggest a rewrite')}</button>
+            <button type="button" data-source-refine-go disabled={refining || !refineInstruction.trim()} onClick={suggestRewrite} className="min-h-11 rounded-lg border border-violet-700 bg-white px-3 font-bold text-violet-800 hover:bg-violet-50 disabled:opacity-60">{refining ? say('source_view.refining', 'Writing a suggestion…') : say('source_view.refine_go', 'Suggest a rewrite')}</button>
           </div>
         </section>
       )}
@@ -3797,7 +3669,8 @@ function SourceInputPanel(props) {
           showSourceGen, sourceCustomInstructions, sourceLength, sourceLevel, sourceTone,
           sourceTopic, sourceVocabulary, standardInputValue, standardMode, studentInterests: props.studentInterests, suggestedStandards,
           t, targetStandards, useOwnSources, setUseOwnSources, selectedOwnSourceIds, setSelectedOwnSourceIds, documentsOnly, setDocumentsOnly, generationStep, inputText,
-          reviewNewDraft: sourceReplacement?.status === 'change-pending' && sourceReplacement.previous === inputText && typeof setSourceReplacement === 'function',
+          sourceReplacement,
+          reviewNewDraft: !!String(inputText || '').trim() && typeof setSourceReplacement === 'function',
           setUniversalGrade: props.setUniversalGrade
                 })}
                 {sourceStatus === 'empty' ? (
@@ -3815,7 +3688,7 @@ function SourceInputPanel(props) {
                     <p className="m-0 mt-1 truncate text-slate-700" data-source-summary-first>{sourceTitle}</p>
                     <p id="tour-source-check" data-source-check-line className="m-0 mt-0.5 text-xs text-slate-600">{sourceCheck ? (SourceRecord.summary(sourceCheck, panelText) || panelText('source_view.check_done', 'Checked.')) : panelText('source_view.check_none', 'Not checked yet.')}</p>
                     {sourceRecord && typeof sourceRecord.pending === 'string' && <p data-source-lock-pending role="status" className="m-0 mt-1 text-emerald-900">{panelText('sidebar.source_pending_short', 'Will be used when you finish editing.')}</p>}
-                    <button type="button" data-source-open onClick={() => openSource(sourceStatus === 'draft')} aria-label={fillText(sourceStatus === 'in-use' ? panelText('sidebar.source_open_named', 'Open source: {title}') : panelText('sidebar.source_continue_named', 'Continue editing: {title}'), { title: sourceTitle })} className="mt-2 w-full min-h-11 rounded-lg bg-indigo-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-indigo-800">{sourceStatus === 'in-use' ? panelText('sidebar.source_open', 'Open source') : panelText('sidebar.source_continue', 'Continue editing')}</button>
+                    <button type="button" data-source-open onClick={() => openSource(sourceStatus === 'draft')} aria-label={fillText(sourceStatus === 'in-use' ? panelText('sidebar.source_open_named', 'Open source: {title}') : panelText('sidebar.source_continue_named', 'Continue editing: {title}'), { title: sourceTitle })} className="mt-2 w-full min-h-10 rounded-lg bg-indigo-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-indigo-800">{sourceStatus === 'in-use' ? panelText('sidebar.source_open', 'Open source') : panelText('sidebar.source_continue', 'Continue editing')}</button>
                   </div>
                 )}
             </div>
@@ -4522,7 +4395,7 @@ function QuizPanel(props) {
                     reflectionTotal === 1 ? ' + {count} unscored reflection' : ' + {count} unscored reflections', { count: reflectionTotal })
                   : '')}
             </span>
-            {isCustomized && <button type="button" data-help-key="quiz_reset_mix" onClick={handleResetMix} className="ms-auto text-xs text-indigo-600 hover:text-indigo-800 font-semibold">{t('common.reset') || 'Reset'}</button>}
+            {isCustomized && <button type="button" data-help-key="quiz_reset_mix" onClick={handleResetMix} className="ml-auto text-xs text-indigo-600 hover:text-indigo-800 font-semibold">{t('common.reset') || 'Reset'}</button>}
           </div>
           {visibleTypes.some(item => clampCount(effectiveMix[item.key] || 0, item.key === 'mcq' ? 20 : 5) > 0) && (
             <div data-quiz-active-mix-chips className="mt-2 flex items-center gap-1.5 flex-wrap">
@@ -4675,7 +4548,7 @@ function QuizPanel(props) {
                     disabled={isProcessing}
                     aria-pressed={active}
                     onClick={() => handleReflectionCountChange(n)}
-                    className={`min-h-11 min-w-0 break-words rounded-md px-1 text-xs font-bold transition-colors motion-reduce:transition-none disabled:opacity-40 ${active ? 'bg-indigo-600 text-white shadow-sm' : 'text-indigo-900 hover:bg-indigo-50'}`}
+                    className={`min-h-8 min-w-0 break-words rounded-md px-1 text-xs font-bold transition-colors motion-reduce:transition-none disabled:opacity-40 ${active ? 'bg-indigo-600 text-white shadow-sm' : 'text-indigo-900 hover:bg-indigo-50'}`}
                   >{label}</button>
                 );
               })}
@@ -5151,7 +5024,7 @@ function BrainstormPanel(props) {
                                 <button key={id} type="button"
                                     aria-pressed={activityMode === id}
                                     onClick={() => { setActivityMode(id); announceBrainstormStatus('Activity mode selected: ' + modeLabel(id)); }}
-                                    className={`min-h-11 px-2 py-1.5 rounded-lg border text-xs font-bold transition-colors motion-reduce:transition-none ${activityMode === id ? 'bg-violet-600 border-violet-600 text-white shadow-sm' : 'bg-white border-slate-300 text-slate-700 hover:bg-violet-50'}`}
+                                    className={`min-h-9 px-2 py-1.5 rounded-lg border text-xs font-bold transition-colors motion-reduce:transition-none ${activityMode === id ? 'bg-violet-600 border-violet-600 text-white shadow-sm' : 'bg-white border-slate-300 text-slate-700 hover:bg-violet-50'}`}
                                 >
                                     {modeLabel(id)}
                                 </button>
@@ -5426,7 +5299,7 @@ function PersonaPanel(props) {
                                      type="button"
                                      aria-pressed={!isPersonaFreeResponse}
                                      onClick={() => setIsPersonaFreeResponse(false)}
-                                     className={`min-h-11 inline-flex items-center justify-center gap-1.5 rounded-md px-2 py-1 text-xs font-bold transition-colors motion-reduce:transition-none ${!isPersonaFreeResponse ? 'bg-indigo-600 text-white shadow-sm' : 'text-indigo-900 hover:bg-indigo-50'}`}
+                                     className={`min-h-8 inline-flex items-center justify-center gap-1.5 rounded-md px-2 py-1 text-xs font-bold transition-colors motion-reduce:transition-none ${!isPersonaFreeResponse ? 'bg-indigo-600 text-white shadow-sm' : 'text-indigo-900 hover:bg-indigo-50'}`}
                                  >
                                      <ListChecksIcon size={13} aria-hidden="true" />
                                      <span>{t('persona.sidebar_mode_mc') || 'Multiple Choice'}</span>
@@ -5435,7 +5308,7 @@ function PersonaPanel(props) {
                                      type="button"
                                      aria-pressed={!!isPersonaFreeResponse}
                                      onClick={() => setIsPersonaFreeResponse(true)}
-                                     className={`min-h-11 inline-flex items-center justify-center gap-1.5 rounded-md px-2 py-1 text-xs font-bold transition-colors motion-reduce:transition-none ${isPersonaFreeResponse ? 'bg-indigo-600 text-white shadow-sm' : 'text-indigo-900 hover:bg-indigo-50'}`}
+                                     className={`min-h-8 inline-flex items-center justify-center gap-1.5 rounded-md px-2 py-1 text-xs font-bold transition-colors motion-reduce:transition-none ${isPersonaFreeResponse ? 'bg-indigo-600 text-white shadow-sm' : 'text-indigo-900 hover:bg-indigo-50'}`}
                                  >
                                      <MessageSquare size={13} aria-hidden="true" />
                                      <span>{t('persona.sidebar_mode_free') || 'Free Response'}</span>
@@ -5453,7 +5326,7 @@ function PersonaPanel(props) {
                               ].map(([val, label]) => (
                                 <button key={val} type="button" aria-pressed={personaRigorLevel === val}
                                   onClick={() => setPersonaRigorLevel(val)}
-                                  className={`min-h-11 rounded-md px-1.5 py-1 text-xs font-bold transition-colors motion-reduce:transition-none ${personaRigorLevel === val ? 'bg-indigo-600 text-white shadow-sm' : 'text-indigo-900 hover:bg-indigo-50'}`}>
+                                  className={`min-h-8 rounded-md px-1.5 py-1 text-xs font-bold transition-colors motion-reduce:transition-none ${personaRigorLevel === val ? 'bg-indigo-600 text-white shadow-sm' : 'text-indigo-900 hover:bg-indigo-50'}`}>
                                   {label}
                                 </button>
                               ))}
@@ -5467,7 +5340,7 @@ function PersonaPanel(props) {
                             </label>
                             <select id={pfx + 'persona-conventions-policy'} value={personaConventionsPolicy}
                               onChange={(e) => setPersonaConventionsPolicy(e.target.value)}
-                              className="w-full min-h-11 rounded-lg border border-indigo-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
+                              className="w-full min-h-9 rounded-lg border border-indigo-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
                               <option value="content_only">Content Only (0% — UDL default)</option>
                               <option value="light">Light Conventions (10%)</option>
                               <option value="standard">Standard Conventions (20%)</option>
@@ -5482,7 +5355,7 @@ function PersonaPanel(props) {
                             </label>
                             <select id={pfx + 'persona-choice-coaching'} value={personaChoiceCoachingMode}
                               onChange={(e) => setPersonaChoiceCoachingMode(e.target.value)}
-                              className="w-full min-h-11 rounded-lg border border-indigo-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
+                              className="w-full min-h-9 rounded-lg border border-indigo-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
                               <option value="summary_only">End-of-Session Summary Only (default)</option>
                               <option value="post_turn_tip">Post-Turn Inquiry Tip (after reply)</option>
                             </select>
@@ -6287,7 +6160,7 @@ function GeneratorActionsView(props) {
                       ? (t('sidebar.tool_finder_hidden_filtered') || 'A tool filter is on: showing {shown} of {total} tools.').replace('{shown}', String(_catalogShown)).replace('{total}', String(TOOL_CATALOG_GROUPS.all.length))
                       : (t('sidebar.tool_finder_hidden') || 'Showing all tools.')}
                   </span>
-                  <button type="button" onClick={() => { setIsToolCatalogHidden(false); setIsToolCatalogExpanded(true); }} className="min-h-11 shrink-0 rounded-lg border border-indigo-200 bg-white px-3 py-1.5 text-xs font-bold text-indigo-800 hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
+                  <button type="button" onClick={() => { setIsToolCatalogHidden(false); setIsToolCatalogExpanded(true); }} className="min-h-10 shrink-0 rounded-lg border border-indigo-200 bg-white px-3 py-1.5 text-xs font-bold text-indigo-800 hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
                     {t('sidebar.tool_finder_title') || 'Find a tool'}
                   </button>
                 </div>
@@ -6899,53 +6772,40 @@ function GeneratorActionsView(props) {
 // Change source asks first. Confirming shows the ways in again; the current
 // text stays until new text arrives (see SourceShellWatch).
 function SourceChangeControl({ t, inputText, sourceRecord, sourceReplacement, setSourceReplacement, retry, busy }) {
-  const [asking, setAsking] = React.useState(null);
+  const [asking, setAsking] = React.useState(false);
   const keepRef = React.useRef(null);
   const buttonRef = React.useRef(null);
-  const retryRef = React.useRef(null);
-  const restoreFocus = React.useRef(null);
+  const restoreFocus = React.useRef(false);
   React.useEffect(() => {
     if (asking) keepRef.current?.focus();
-    else if (restoreFocus.current === 'retry') retryRef.current?.focus();
-    else if (restoreFocus.current === 'change') buttonRef.current?.focus();
-    restoreFocus.current = null;
+    else if (restoreFocus.current) buttonRef.current?.focus();
+    restoreFocus.current = false;
   }, [asking]);
   const say = (key, fallback) => { try { const value = t(key); return value && value !== key ? value : fallback; } catch (_) { return fallback; } };
   const inUse = sourceRecord && sourceRecord.inUse && sourceRecord.inUse.text === inputText ? sourceRecord.inUse : null;
-  const keep = () => { restoreFocus.current = asking || 'change'; setAsking(null); };
+  const keep = () => { restoreFocus.current = true; setAsking(false); };
   const start = () => {
-    setAsking(null);
+    setAsking(false);
     if (typeof setSourceReplacement === 'function') setSourceReplacement({
       status: 'change-pending', previous: inputText, prior: sourceReplacement || null, at: Date.now()
     });
   };
-  const onRetryClick = () => {
-    if (typeof retry !== 'function') return;
-    if (inUse) { setAsking('retry'); return; }
-    retry();
-  };
-  const confirmRetry = () => {
-    setAsking(null);
-    if (typeof retry === 'function') retry();
-  };
   return (
     <>
-      <button type="button" data-source-change data-help-key="source_change_btn" ref={buttonRef} aria-expanded={asking === 'change'} onClick={() => setAsking('change')}
-        hidden={!!asking} style={asking ? { display: 'none' } : undefined} disabled={busy}
+      <button type="button" data-source-change data-help-key="source_change_btn" ref={buttonRef} aria-expanded={asking} onClick={() => setAsking(true)}
+        hidden={asking} style={asking ? { display: 'none' } : undefined} disabled={busy}
         title={say('input.actions.change_source_hint_v2', 'Choose a different source. You are asked first, and you can undo it.')}
         className="text-xs flex items-center gap-1 bg-white border border-slate-400 text-slate-700 hover:bg-slate-50 px-3 py-1.5 rounded-full font-medium transition-colors motion-reduce:transition-none shadow-sm">
         {say('input.actions.change_source', 'Change source')}
       </button>
       {!asking && retry && (
-        <button type="button" data-source-retry ref={retryRef} aria-expanded={asking === 'retry'} disabled={busy} onClick={onRetryClick}
-          title={inUse
-            ? say('input.actions.retry_generation_in_use_hint', 'Generate another draft with the same settings. You are asked first, and existing resources stay on your current version until you switch.')
-            : say('input.actions.retry_generation_hint', 'Generate another draft with the same settings. Review it before replacing this one.')}
+        <button type="button" data-source-retry disabled={busy} onClick={retry}
+          title={say('input.actions.retry_generation_hint', 'Generate another draft with the same settings. Review it before replacing this one.')}
           className="flex items-center gap-1 rounded-full border border-indigo-300 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-800 hover:bg-indigo-100 disabled:opacity-50">
           <RefreshCw size={14} aria-hidden="true" />{say('input.actions.retry_generation', 'Retry generation')}
         </button>
       )}
-      {asking === 'change' && (
+      {asking && (
         <div data-source-change-confirm role="alertdialog" aria-modal="false" aria-labelledby="source-change-title" aria-describedby="source-change-desc"
           onKeyDown={(event) => { if (event.key === 'Escape' && !(event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey)) { event.preventDefault(); event.stopPropagation(); keep(); } }}
           style={{ gridColumn: '1 / -1' }} className="w-full cursor-auto rounded-lg border-2 border-amber-400 bg-amber-50 p-3 text-start text-xs text-amber-950">
@@ -6956,18 +6816,6 @@ function SourceChangeControl({ t, inputText, sourceRecord, sourceReplacement, se
           <div className="mt-2 flex flex-wrap gap-2">
             <button type="button" ref={keepRef} data-source-change-keep onClick={keep} className="min-h-11 rounded-md border border-slate-400 bg-white px-3 font-bold text-slate-800 hover:bg-slate-50">{say('sidebar.source_change_cancel', 'Keep my source')}</button>
             <button type="button" data-source-change-go onClick={start} className="min-h-11 rounded-md bg-amber-800 px-3 font-bold text-white hover:bg-amber-900">{say('sidebar.source_change_go', 'Choose a new source')}</button>
-          </div>
-        </div>
-      )}
-      {asking === 'retry' && (
-        <div data-source-retry-confirm role="alertdialog" aria-modal="false" aria-labelledby="source-retry-title" aria-describedby="source-retry-desc"
-          onKeyDown={(event) => { if (event.key === 'Escape' && !(event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey)) { event.preventDefault(); event.stopPropagation(); keep(); } }}
-          style={{ gridColumn: '1 / -1' }} className="w-full cursor-auto rounded-lg border-2 border-amber-400 bg-amber-50 p-3 text-start text-xs text-amber-950">
-          <h3 id="source-retry-title" className="text-sm font-bold">{say('sidebar.source_retry_title', 'Generate another draft of this source?')}</h3>
-          <p id="source-retry-desc" className="mt-1">{say('sidebar.source_retry_in_use', 'Your current source stays in place until you review and accept the new draft. Existing resources keep using version {version} until you switch.').replace('{version}', String(inUse ? inUse.version : 1))}</p>
-          <div className="mt-2 flex flex-wrap gap-2">
-            <button type="button" ref={keepRef} data-source-retry-keep onClick={keep} className="min-h-11 rounded-md border border-slate-400 bg-white px-3 font-bold text-slate-800 hover:bg-slate-50">{say('sidebar.source_change_cancel', 'Keep my source')}</button>
-            <button type="button" data-source-retry-go onClick={confirmRetry} className="min-h-11 rounded-md bg-amber-800 px-3 font-bold text-white hover:bg-amber-900">{say('sidebar.source_retry_go', 'Generate new draft')}</button>
           </div>
         </div>
       )}
@@ -7538,7 +7386,7 @@ function OutputAnnotationTools({
 
 function GenerationProgressView({
   SkeletonLoader, activeView, Sparkles, generationStep, processingProgress, t, localStreamActivity,
-  helpfulHint, theme, Lightbulb, onCancelGeneration,
+  helpfulHint, theme, Lightbulb,
 }) {
   return (
     <>
@@ -7553,7 +7401,7 @@ function GenerationProgressView({
                 <Sparkles className="text-indigo-600 fill-current animate-pulse motion-reduce:animate-none" size={20} />
             </div>
         </div>
-        <h3 className={`text-lg font-bold mb-2 animate-pulse motion-reduce:animate-none ${theme === 'dark' ? 'text-slate-100' : theme === 'contrast' ? 'text-yellow-400' : 'text-slate-800'}`}>{generationStep}</h3>
+        <h3 className="text-lg font-bold text-slate-800 mb-2 animate-pulse motion-reduce:animate-none">{generationStep}</h3>
         <div data-help-key="gen_loading_progress" className="w-full bg-slate-100 rounded-full h-2 mb-2 overflow-hidden border border-slate-400 relative">
              {processingProgress.total > 0 ? (
                  <div
@@ -7567,13 +7415,13 @@ function GenerationProgressView({
              )}
         </div>
         {processingProgress.total > 0 && (
-             <div className={`flex justify-between w-full text-xs font-bold uppercase tracking-wider ${theme === 'dark' ? 'text-slate-300' : theme === 'contrast' ? 'text-yellow-300' : 'text-slate-600'}`}>
+             <div className="flex justify-between w-full text-[11px] font-bold text-slate-600 uppercase tracking-wider">
                  <span>{t('output.step_x_of_y', { current: processingProgress.current, total: processingProgress.total }) || `Step ${processingProgress.current} of ${processingProgress.total}`}</span>
                  <span>{Math.round((processingProgress.current / processingProgress.total) * 100)}%</span>
              </div>
         )}
         {localStreamActivity && (
-             <div className="flex flex-wrap items-center justify-center gap-2 w-full text-xs font-bold text-indigo-600 mt-1 leading-snug">
+             <div className="flex flex-wrap items-center justify-center gap-2 w-full text-[11px] font-bold text-indigo-600 mt-1 leading-snug">
                  <span className="inline-block w-1.5 h-1.5 rounded-full bg-indigo-500 animate-pulse motion-reduce:animate-none" aria-hidden="true"></span>
                  <span className="break-words">{localStreamActivity.phase === 'thinking' && !localStreamActivity.chars
                      ? (t('status_steps.local_thinking', { backend: localStreamActivity.model || localStreamActivity.backend, chars: (localStreamActivity.thinkingChars || 0).toLocaleString(), context: localStreamActivity.contextWindow ? ` (ctx ${localStreamActivity.contextWindow})` : '' }) || `Thinking on ${localStreamActivity.model || localStreamActivity.backend}... ${(localStreamActivity.thinkingChars || 0).toLocaleString()} reasoning chars${localStreamActivity.contextWindow ? ` (ctx ${localStreamActivity.contextWindow})` : ''}`)
@@ -7582,25 +7430,9 @@ function GenerationProgressView({
                  {localStreamActivity.clamped && <span className="px-1.5 py-0.5 rounded bg-indigo-50 border border-indigo-100 text-xs">local-safe</span>}
              </div>
         )}
-        {typeof onCancelGeneration === 'function' && (
-          <button
-            type="button"
-            data-gen-cancel="true"
-            onClick={onCancelGeneration}
-            className={`mt-5 inline-flex min-h-11 items-center justify-center rounded-xl border px-5 py-2 text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 ${
-              theme === 'contrast'
-                ? 'border-2 border-yellow-400 bg-black text-yellow-400 hover:bg-yellow-400 hover:text-black'
-                : theme === 'dark'
-                  ? 'border-slate-500 bg-slate-800 text-slate-100 hover:bg-slate-700'
-                  : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100'
-            }`}
-          >
-            {t('common.cancel') || 'Cancel'}
-          </button>
-        )}
     </div>
     {helpfulHint && (
-        <div data-help-key="gen_loading_hint" className="mt-4 w-[90%] max-w-md animate-in motion-reduce:animate-none slide-in-from-bottom-4 fade-in duration-700 relative z-20">
+        <div data-help-key="gen_loading_hint" className="absolute bottom-10 left-1/2 transform -translate-x-1/2 w-[90%] max-w-md animate-in motion-reduce:animate-none slide-in-from-bottom-4 fade-in duration-700 z-20">
             <div className={`
                 border rounded-xl p-4 shadow-xl flex items-start gap-4 backdrop-blur-md transition-colors motion-reduce:transition-none
                 ${theme === 'dark'
@@ -7621,7 +7453,7 @@ function GenerationProgressView({
                 </div>
                 <div>
                     <h4 className={`
-                        text-xs font-bold uppercase tracking-widest mb-1
+                        text-[11px] font-bold uppercase tracking-widest mb-1
                         ${theme === 'dark'
                             ? 'text-indigo-300'
                             : theme === 'contrast'
@@ -7651,9 +7483,13 @@ function EmptyWorkspaceView({
   activeSessionCode, t, studentHomeworkLoadFailed, isParentMode, setShowLearningHub, Sparkles,
   projectFilePickerRef, FolderOpen, guidedMode, setExpandedTools, openSourceView, isWide, sidebarHasPaste = false,
   setIsReadingLibraryOpen, setActiveSidebarTab, setWorkspacePane, setShowUrlInput, disableAnimations,
-  setShowSourceGen, BookOpen, Search, history, setIsHistoryPulsing, History, onLoadExample,
+  setShowSourceGen, BookOpen, Search, history, setIsHistoryPulsing, History,
 }) {
   const copy = (key, fallback) => { const value = t(key); return value && value !== key ? value : fallback; };
+  const editSource = () => {
+    setExpandedTools(prev => prev.includes('source-input') ? prev : ['source-input', ...prev]);
+    openSourceView({ focus: true });
+  };
   return (
     <div data-help-key="empty_workspace_view" className="mx-auto flex min-h-full w-full max-w-3xl flex-col items-center justify-center px-5 py-10 text-center text-slate-700 sm:px-8">
       <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl border border-indigo-100 bg-indigo-50 text-indigo-700 shadow-sm">
@@ -7704,37 +7540,17 @@ function EmptyWorkspaceView({
         <div className="mt-8 w-full max-w-2xl">
           {isWide && sidebarHasPaste ? (
             history.length === 0 && (
-              <section data-empty-lesson-sample aria-labelledby="empty-lesson-sample-title"
-                className="mx-auto max-w-xl rounded-2xl border border-indigo-200 bg-white p-5 text-start shadow-sm">
-                <p className="m-0 text-xs font-bold uppercase tracking-wider text-indigo-700">{copy('input.example_label', 'Example lesson')}</p>
-                <h3 id="empty-lesson-sample-title" className="mt-1 text-lg font-black text-slate-900">{copy('input.example_title', 'How plants make food')}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-700">{copy('input.example_reading', 'Plants use energy from sunlight to turn water and carbon dioxide into sugar. This process is called photosynthesis.')}</p>
-                <details className="mt-3 border-t border-slate-200 pt-2 text-sm">
-                  <summary className="min-h-11 cursor-pointer rounded-lg py-3 font-bold text-indigo-800 focus-visible:ring-2 focus-visible:ring-indigo-500">
-                    {copy('input.example_question', 'Where does a plant get the energy to make sugar?')}
-                  </summary>
-                  <p className="mb-1 rounded-lg bg-indigo-50 px-3 py-2 leading-relaxed text-indigo-950">{copy('input.example_answer', 'From sunlight. The leaves capture light energy and use it to make sugar.')}</p>
-                </details>
-                {typeof onLoadExample === 'function' && (
-                  <div className="mt-4 flex justify-end border-t border-slate-200 pt-3">
-                    <button
-                      type="button"
-                      data-empty-try-example="true"
-                      onClick={onLoadExample}
-                      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white shadow-sm transition-colors motion-reduce:transition-none hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
-                    >
-                      <Sparkles size={15} aria-hidden="true" />
-                      {copy('guided.try_example', 'Try this example')}
-                    </button>
-                  </div>
-                )}
-              </section>
+              <button type="button" data-help-key="empty_workspace_paste_text" onClick={editSource}
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2 text-sm font-bold text-indigo-700 hover:bg-indigo-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2">
+                {copy('sidebar.needs_source_add', 'Add source material')}
+                <ArrowRight size={16} aria-hidden="true" className="shrink-0 rtl:rotate-180" />
+              </button>
             )
           ) : (
             <button
               type="button"
               data-help-key="empty_workspace_paste_text"
-              onClick={() => { setExpandedTools(prev => prev.includes('source-input') ? prev : ['source-input', ...prev]); openSourceView({ focus: true }); }}
+              onClick={editSource}
               className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-indigo-600 px-6 py-3 text-sm font-bold text-white shadow-md shadow-indigo-600/20 transition-colors motion-reduce:transition-none hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
             >
               <FileText size={18} aria-hidden="true" />

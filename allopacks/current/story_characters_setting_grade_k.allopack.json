@@ -1,6 +1,12 @@
 {
   "allopack": {
     "spec": "0.1",
+    "workflowRevision": {
+      "coreResourceIds": [
+        "scs-directions",
+        "scs-visual-elements"
+      ]
+    },
     "title": "Story Characters, Setting & Key Details — Illustrated Edition",
     "author": "AlloFlow flagship; authored with AI-generated illustrations, educator review pending",
     "license": "CC-BY-4.0",
@@ -40,27 +46,20 @@
       "timestamp": "2026-12-07T03:47:00.000Z",
       "meta": "Kindergarten • Reading literature guide • 4 auto-checking goals",
       "data": {
-        "body": "Goal: Spot the *characters* (who) and *setting* (where and when) in a picture story, read clues inside the *illustrations*, and *retell* the beginning, middle, and ending in order!\n\n1. Read or listen to **Inside Every Picture Book: Characters, Setting & Retelling a Story!**\n2. Look at **Story Parts Picture Glossary** and play the **Crossword** and **Word Scramble**.\n3. Explore **Characters & Setting + Beginning, Middle & Ending** and **Reading Picture Clues & Retelling Key Details**.\n4. Keep **Story Detective Helper Chart** beside you during read-aloud time.\n5. Play **Sort It: Who & Where, Story Order, or Clues & Retelling?**\n6. Try **Check Your Story Detective Skills!**\n7. Practice retelling aloud with **Story Retell Sentence Starters**, **Remember Characters, Setting & Beginning-Middle-Ending!**, and **Fun Kindergarten Questions About Stories!**\n8. Retell our cozy story in **Explore Challenge: Retell \"Pip the Fox Finds His Red Scarf\"!**\n\nYou may point to pictures, draw a 3-box story strip, act it out with puppets, or record your voice.",
+        "body": "## Who is in the story?\n\nA rabbit hops in a garden. The rabbit is who my story is about. The garden is where it happens.\n\n**Your turn**\n\nPip the Fox looks for his red scarf in the snowy woods. Point to a character and a place in the pictures. You can draw them or tell who is looking and where.\n\n**Check your thinking**\n\nCan you show who could walk away? Which part of the picture would still be there?\n\nYou can stop here. Use the picture or try the task on paper.\n\n## More practice\n\nGoal: Spot the *characters* (who) and *setting* (where and when) in a picture story, read clues inside the *illustrations*, and *retell* the beginning, middle, and ending in order!\n\n1. Read or listen to **Inside Every Picture Book: Characters, Setting & Retelling a Story!**\n2. Explore **Story Parts Picture Glossary**. Think of a story you know. Point to, draw or name a character and the place where the story happens. For extra practice, try **Crossword** or **Word Scramble** with a helper.\n3. Explore **Characters & Setting + Beginning, Middle & Ending** and **Reading Picture Clues & Retelling Key Details**.\n4. Keep **Story Detective Helper Chart** beside you during read-aloud time.\n5. Play **Sort It: Who & Where, Story Order, or Clues & Retelling?**\n6. Try **Check Your Story Detective Skills!**\n7. Practice retelling aloud with **Story Retell Sentence Starters**, **Remember Characters, Setting & Beginning-Middle-Ending!**, and **Fun Kindergarten Questions About Stories!**\n8. Retell our cozy story in **Explore Challenge: Retell \"Pip the Fox Finds His Red Scarf\"!**\n\nYou may point to pictures, draw a 3-box story strip, act it out with puppets, or record your voice.",
         "objectives": [
           {
-            "id": "scs-goal-crossword",
-            "label": "Win the glossary Crossword",
-            "kind": "game",
-            "gameType": "crossword",
-            "resourceRef": "scs-glossary"
-          },
-          {
-            "id": "scs-goal-scramble",
-            "label": "Win the glossary Word Scramble",
-            "kind": "game",
-            "gameType": "wordScramble",
-            "resourceRef": "scs-glossary"
+            "id": "scs-goal-show",
+            "label": "I showed who is in a story and where it happens",
+            "kind": "manual",
+            "resourceRef": "scs-visual-elements"
           },
           {
             "id": "scs-goal-sort",
-            "label": "Complete the Story Parts Concept Sort",
-            "kind": "visited",
-            "resourceRef": "scs-sort"
+            "label": "Sort all the story cards",
+            "kind": "game",
+            "resourceRef": "scs-sort",
+            "gameType": "conceptSort"
           },
           {
             "id": "scs-goal-quiz",
@@ -973,123 +972,147 @@
         "questions": [
           {
             "type": "mcq",
-            "question": "In a story about a little brown bear looking for berries in a sunny forest, WHO is the CHARACTER?",
+            "question": "A little bear looks for berries in a forest. Who is the character?",
             "options": [
-              "The little brown bear",
-              "The sunny green forest",
-              "The front book cover",
-              "The tall wooden shelf"
+              "The bear",
+              "The forest",
+              "The book cover",
+              "The bookshelf"
             ],
-            "correctAnswer": "The little brown bear",
+            "correctAnswer": "The bear",
             "conceptLabel": "identifying story characters",
             "studyKey": "story-character",
             "optionFeedback": [
-              "Yes! A character is WHO the story is about—here, the little brown bear looking for berries.",
-              "The sunny green forest tells WHERE the story happens, which is the setting, not the character.",
-              "The book cover holds the title on the outside, not who acts inside the story.",
-              "A wooden shelf holds books in the classroom—it is not a character in the story."
+              "A character does something in a story. Here a bear looks for berries.",
+              "The forest tells you where the story happens. Who is looking for food?",
+              "A cover goes on the outside of a book. Listen for who acts in the story.",
+              "A shelf can hold a book. Think about who does something inside the story."
             ],
-            "transferPrompt": "In a story about a tiny blue turtle swimming across a quiet pond, who is the character and what is the setting?"
+            "transferPrompt": "A turtle swims across a pond. Name or show the character and the place.",
+            "transferCriteria": [
+              "I showed who acts.",
+              "I showed where it happens."
+            ]
           },
           {
             "type": "mcq",
-            "question": "In a story about two kids building a sandcastle at a breezy beach in summer, what is the SETTING?",
+            "question": "Two children build a sandcastle at the beach in summer. What is the setting?",
             "options": [
               "The two playful children",
-              "The bright red shovel",
-              "A breezy beach in summer",
-              "The shiny blue bucket"
+              "A red shovel",
+              "The beach in summer",
+              "A blue bucket"
             ],
-            "correctAnswer": "A breezy beach in summer",
+            "correctAnswer": "The beach in summer",
             "conceptLabel": "identifying story setting where and when",
             "studyKey": "story-setting",
             "optionFeedback": [
-              "The two playful children are WHO the story is about—those are the characters.",
-              "A red shovel is a small prop in the picture, not where and when the whole story takes place.",
-              "Right! Setting tells WHERE (a breezy beach) and WHEN (in summer) the story happens.",
-              "A blue bucket is an object the kids use, not the place and time of the story."
+              "The children are the characters. Look for where and when they build.",
+              "A shovel is something the children might use. Where are they playing?",
+              "The beach tells where. Summer tells when. Together they give the setting.",
+              "A bucket could hold sand. Think of the place and the time of year."
             ],
-            "transferPrompt": "Listen to this start: \"On a snowy winter morning, Maya built a fort in her backyard.\" What is the setting?"
+            "transferPrompt": "One winter morning, Maya built a fort in her yard. Draw or tell the setting.",
+            "transferCriteria": [
+              "I showed where.",
+              "I showed when."
+            ]
           },
           {
             "type": "mcq",
-            "question": "In what order do we RETELL a story so a listener can follow along?",
+            "question": "How can you retell the whole story from first to last?",
             "options": [
-              "Ending, then Middle, then Beginning",
-              "Beginning, then Middle, then Ending",
-              "Only the front and back book covers",
-              "Only the middle picture on one page"
+              "End, middle, beginning",
+              "Beginning, middle, end",
+              "Only the two covers",
+              "Only the middle page"
             ],
-            "correctAnswer": "Beginning, then Middle, then Ending",
+            "correctAnswer": "Beginning, middle, end",
             "conceptLabel": "retelling events in beginning-middle-ending sequence",
             "studyKey": "retell-order",
             "optionFeedback": [
-              "Starting with the ending first spoils the surprise and makes the story confusing to follow.",
-              "Spot on! Retelling Beginning → Middle → Ending helps your listener follow how the problem gets solved.",
-              "Covers only introduce the book—a retell tells the big events inside the story in order.",
-              "Telling only one middle page leaves out how the story started and how it ended."
+              "Think of the first thing that happened. Would you start with how the story finished?",
+              "Start with what happened first. Tell what came next and how it ended.",
+              "The covers help you find a book. What events happen inside?",
+              "The middle tells only part of the story. What came before it? What happened next?"
             ],
-            "transferPrompt": "If you tell your friend about brushing your teeth and going to bed, why should you tell the steps in order from first to last?"
+            "transferPrompt": "Think of getting ready for bed. Say or act out three things in order. Use first, next and last.",
+            "transferCriteria": [
+              "I showed three things.",
+              "I put them in order."
+            ]
           },
           {
             "type": "mcq",
-            "question": "A picture in a book shows a puppy hiding under a bed during a thunderstorm with big wide eyes. What clue does the ILLUSTRATION give us?",
+            "question": "Thunder booms. A picture shows a wide-eyed puppy hiding under a bed. How might it feel?",
             "options": [
-              "The puppy is swimming in an ocean",
-              "It is a quiet sunny picnic at the zoo",
-              "Pictures never show story feelings",
-              "The puppy feels scared of the storm"
+              "Playful",
+              "Sleepy",
+              "Proud",
+              "Scared"
             ],
-            "correctAnswer": "The puppy feels scared of the storm",
+            "correctAnswer": "Scared",
             "conceptLabel": "using illustrations to understand characters and setting",
             "studyKey": "picture-clues",
             "optionFeedback": [
-              "Look closely at the picture clues: the puppy is under a bed during a storm, not in an ocean.",
-              "A thunderstorm and wide eyes do not match a calm sunny picnic.",
-              "Illustrations give huge clues about feelings—watch characters’ faces, eyes, and body positions!",
-              "Yes! Hiding under the bed with big wide eyes during thunder shows the puppy feels scared."
+              "What might a puppy do when it wants to play? Compare that with hiding.",
+              "Imagine eyes closing for a nap. What do you notice about this puppy’s eyes?",
+              "What might a proud puppy look like? Think about the loud sound and where the puppy went.",
+              "Hiding and wide eyes are clues. The loud thunder may have frightened the puppy."
             ],
-            "transferPrompt": "A picture book page shows a girl grinning wide with her arms stretched up while splashing in rain puddles. What feeling clue does the illustration show?"
+            "transferPrompt": "A girl splashes in a puddle with a big grin and arms up high. Show a feeling she might have and a clue.",
+            "transferCriteria": [
+              "I chose a feeling.",
+              "I showed a clue from the picture in my mind."
+            ]
           },
           {
             "type": "mcq",
-            "question": "When a character solves their big problem and celebrates with their friends on the last page, which part of the story is that?",
+            "question": "On the last page, friends solve the problem and celebrate. What part of the story is this?",
             "options": [
-              "The Beginning of the story",
-              "The Middle of the story",
-              "The Ending of the story",
-              "The Cover of the book"
+              "The beginning",
+              "The middle",
+              "The ending",
+              "The cover"
             ],
-            "correctAnswer": "The Ending of the story",
+            "correctAnswer": "The ending",
             "conceptLabel": "identifying the story ending",
             "studyKey": "story-ending",
             "optionFeedback": [
-              "The beginning introduces the characters, setting, and problem—it is not where the celebration happens.",
-              "The middle is where the character tries ways to solve the problem, before it is fixed.",
-              "Yes! The ending is where the big problem is solved and the story wraps up happily.",
-              "The cover is the outside front of the book, not the last part of the story."
+              "In this story the problem is solved. What might you learn on the first page instead?",
+              "In the middle the friends are still trying. What happens after they find a way?",
+              "The ending shows how this story finishes. The friends solved the problem and celebrated.",
+              "The cover is outside the book. Listen again for what happens on the last page."
             ],
-            "transferPrompt": "In Pip the Fox’s story, Pip searches the snowy woods with Owl in the middle. What happens at the ending to show the problem is solved?"
+            "transferPrompt": "Pip lost his red scarf. Owl helps Pip search the woods. Show or tell how the story ends.",
+            "transferCriteria": [
+              "I showed the ending.",
+              "I showed what happened to the scarf."
+            ]
           },
           {
             "type": "mcq",
-            "question": "Which question helps you check a KEY DETAIL in a story?",
+            "question": "A cub is lost in the woods. Which question asks about an important part of this problem?",
             "options": [
-              "What bright color is the hallway rug at school?",
-              "What important thing happened with the problem?",
-              "How heavy is a big green watermelon in a bag?",
-              "How many wax crayons sit inside the art bin?"
+              "How tall is one tree?",
+              "How does it get home?",
+              "How many leaves are green?",
+              "What color is the book?"
             ],
-            "correctAnswer": "What important thing happened with the problem?",
+            "correctAnswer": "How does it get home?",
             "conceptLabel": "asking and answering questions about key details",
             "studyKey": "key-details",
             "optionFeedback": [
-              "The classroom rug is outside the book—a key detail comes from important events inside the story.",
-              "Exactly! Asking what happened with the character’s problem zooms straight into key details.",
-              "Watermelons and grocery bags have nothing to do with checking a story’s events.",
-              "Counting art crayons does not tell us anything about what happened in the story."
+              "A tree can tell you about the woods. What does the cub need to do?",
+              "A key detail helps tell what happened. Finding a way home matters to a lost cub.",
+              "Counting leaves might tell you about a tree. Think about what the cub is trying to do.",
+              "The color can help you spot the book. Which question helps you follow the cub’s story?"
             ],
-            "transferPrompt": "After listening to a picture book about a lost mitten, name one key detail you would include and one tiny unimportant detail you could skip."
+            "transferPrompt": "A red bird finds a lost kitten and calls for help. Tell one detail you would keep in a retell. Why does it matter?",
+            "transferCriteria": [
+              "I chose a detail.",
+              "I told how it helps the story."
+            ]
           },
           {
             "type": "shortAnswer",

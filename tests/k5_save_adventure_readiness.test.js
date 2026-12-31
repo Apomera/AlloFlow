@@ -27,6 +27,7 @@ function make(kind) {
   let hookIndex = 0;
   const env = {
     window: { AlloModules: {} },
+    bootHistoryHydrationRef: { current: null }, studentClassSwitchRef: { current: { save: null } },
     useRef: value => hooks[hookIndex++] ||= { current: value },
     useState: value => { const index = hookIndex++; hooks[index] ||= { value }; return [hooks[index].value, next => { hooks[index].value = next; stateUpdates.push(next); }]; },
     useEffect: fn => { const index = hookIndex++; if (!hooks[index]) { hooks[index] = true; cleanups.push(fn()); } },

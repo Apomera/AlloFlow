@@ -98,6 +98,14 @@ function installVault(records = []) {
 }
 
 class FixtureFileReader {
+  readAsDataURL() {
+    queueMicrotask(() => {
+      this.result = 'data:audio/webm;base64,AQI=';
+      this.onload?.({ target: this });
+      this.onloadend?.({ target: this });
+    });
+  }
+
   readAsText(file) {
     queueMicrotask(() => {
       this.result = file.__text;
@@ -115,7 +123,7 @@ beforeAll(() => {
   global.React = window.React = React;
   global.IS_REACT_ACT_ENVIRONMENT = true;
 
-  const source = readFileSync(resolve(process.cwd(), 'story_forge_source.jsx'), 'utf8');
+  const source = readFileSync(require.resolve('../story_forge_source.jsx'), 'utf8');
   const seam = `\nwindow.__storyForgeRuntimeTest = { StoryForge, getStoryForgeReviewSignature, sanitizeStoryForgeProject };`;
   const compiled = transformSync(source + seam, {
     babelrc: false,
@@ -171,6 +179,7 @@ afterEach(() => {
   host?.remove();
   host = null;
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
   localStorage.clear();
   window.__alloFocusTrapStack = [];
 });
@@ -208,12 +217,12 @@ function makeHandoff(title = 'Shared classmate draft') {
   };
 }
 
-async function mountStoryForge(extraProps = {}) {
+async function mountStoryForge(extraProps = {}, strict = false) {
   host = document.createElement('div');
   document.body.appendChild(host);
   root = ReactDOMClient.createRoot(host);
   await act(async () => {
-    root.render(React.createElement(StoryForge, {
+    const story = React.createElement(StoryForge, {
       isOpen: true,
       onClose: vi.fn(),
       addToast,
@@ -223,7 +232,8 @@ async function mountStoryForge(extraProps = {}) {
       glossaryTerms: [],
       lessonResources: [],
       ...extraProps,
-    }));
+    });
+    root.render(strict ? React.createElement(React.StrictMode, null, story) : story);
     await waitForWork();
   });
 }
@@ -278,6 +288,233 @@ async function chooseImportFile(trigger, payload) {
     createElementSpy.mockRestore();
   }
 }
+
+describe('StoryForge narration and fluency recording', () => {
+  const buttons = (label) => Array.from(host.querySelectorAll('button'))
+    .filter(button => button.textContent.trim() === label);
+  const readings = () => Array.from(host.querySelectorAll('button[aria-label="a11y.read_aloud_fluency_practice"]'));
+  const stopReading = () => host.querySelector('button[aria-label="a11y.stop_fluency_reading"]');
+  const toWrite = () => click(host.querySelector('[data-sf-phase-step="write"]'));
+  const toNarrate = () => click(host.querySelector('[data-sf-phase-step="narrate"]'));
+
+  function mockMicrophone() {
+    const track = { stop: vi.fn() };
+    const stream = { getTracks: () => [track] };
+    const getUserMedia = vi.fn(async () => stream);
+    const start = vi.fn();
+    vi.stubGlobal('navigator', { mediaDevices: { getUserMedia } });
+    vi.stubGlobal('AlloFlowVoice', undefined);
+    vi.stubGlobal('MediaRecorder', class {
+      constructor(input) { this.stream = input; this.state = 'inactive'; this.mimeType = 'audio/webm'; }
+      start() { this.state = 'recording'; start(); }
+      stop() {
+        this.state = 'inactive';
+        queueMicrotask(() => {
+          this.ondataavailable?.({ data: new Blob(['ok'], { type: 'audio/webm' }) });
+          this.onstop?.();
+        });
+      }
+    });
+    vi.stubGlobal('URL', class extends URL {
+      static createObjectURL = vi.fn(() => 'blob:story-narration');
+      static revokeObjectURL = vi.fn();
+    });
+    return { track, stream, getUserMedia, start };
+  }
+
+  async function openNarration({ strict = false, analyze = vi.fn() } = {}) {
+    const project = makeReviewedProject({ phase: 'narrate', paragraphs: [
+      { id: 'p-0', text: 'The first chapter of a short story.' },
+      { id: 'p-1', text: 'A different scene comes next.' },
+    ] });
+    localStorage.setItem(SAVE_KEY, JSON.stringify(project));
+    await mountStoryForge({ onAnalyzeFluency: analyze }, strict);
+    await restoreSavedDraft();
+    expectCurrentPhase('narrate');
+    expect(buttons('Record')).toHaveLength(2);
+    expect(readings()).toHaveLength(2);
+  }
+
+  it('keeps browser recording available after StrictMode remount and saves the stopped take', async () => {
+    const mic = mockMicrophone();
+    await openNarration({ strict: true });
+    await click(buttons('Record')[0]);
+    expect(mic.start).toHaveBeenCalledOnce();
+    expect(mic.track.stop).not.toHaveBeenCalled();
+    await click(buttons('Stop')[0]);
+    expect(mic.track.stop).toHaveBeenCalledOnce();
+    expect(buttons('Re-record')).toHaveLength(1);
+  });
+
+  it('analyzes only the selected paragraph after StrictMode remount', async () => {
+    const mic = mockMicrophone();
+    const analyze = vi.fn(async () => null);
+    await openNarration({ strict: true, analyze });
+    await click(readings()[1]);
+    expect(mic.start).toHaveBeenCalledOnce();
+    await click(stopReading());
+    expect(mic.track.stop).toHaveBeenCalledOnce();
+    expect(analyze).toHaveBeenCalledWith('AQI=', 'audio/webm', 'A different scene comes next.');
+  });
+
+  it('keeps a single recording active even when a second paragraph is clicked', async () => {
+    const mic = mockMicrophone();
+    await openNarration();
+    await click(buttons('Record')[0]);
+    await click(buttons('Record')[0]);
+    await click(readings()[0]);
+    expect(mic.getUserMedia).toHaveBeenCalledTimes(1);
+    await click(buttons('Stop')[0]);
+    expect(mic.track.stop).toHaveBeenCalledOnce();
+    expect(buttons('Re-record')).toHaveLength(1);
+    expect(buttons('Record')[0].disabled).toBe(false);
+  });
+
+  it('discards a late microphone grant when the learner leaves Narrate', async () => {
+    const mic = mockMicrophone();
+    let grant;
+    mic.getUserMedia.mockImplementationOnce(() => new Promise(resolve => { grant = resolve; }));
+    await openNarration();
+    await click(buttons('Record')[0]);
+    await toWrite();
+    expectCurrentPhase('write');
+    await act(async () => { grant(mic.stream); await waitForWork(); });
+    expect(mic.track.stop).toHaveBeenCalledOnce();
+    expect(mic.start).not.toHaveBeenCalled();
+    await toNarrate();
+    expect(buttons('Record')).toHaveLength(2);
+    expect(host.querySelector('[data-sf-microphone-error]')).toBeNull();
+  });
+
+  it('can cancel a pending fluency permission prompt before capture starts', async () => {
+    const mic = mockMicrophone();
+    let grant;
+    mic.getUserMedia.mockImplementationOnce(() => new Promise(resolve => { grant = resolve; }));
+    await openNarration();
+    await click(readings()[0]);
+    await click(stopReading());
+    await act(async () => { grant(mic.stream); await waitForWork(); });
+    expect(mic.track.stop).toHaveBeenCalledOnce();
+    expect(mic.start).not.toHaveBeenCalled();
+    expect(readings()).toHaveLength(2);
+  });
+
+  it('releases the fluency microphone when leaving Narrate and does not analyze the discarded take', async () => {
+    const mic = mockMicrophone();
+    const analyze = vi.fn();
+    await openNarration({ analyze });
+    await click(readings()[0]);
+    await toWrite();
+    expect(mic.track.stop).toHaveBeenCalledOnce();
+    expect(analyze).not.toHaveBeenCalled();
+    await toNarrate();
+    expect(readings()).toHaveLength(2);
+  });
+
+  it('saves a recording already under way when moving to another step', async () => {
+    const mic = mockMicrophone();
+    await openNarration();
+    await click(buttons('Record')[0]);
+    await toWrite();
+    expect(mic.track.stop).toHaveBeenCalledOnce();
+    await toNarrate();
+    expect(buttons('Re-record')).toHaveLength(1);
+  });
+
+  it('cancels the shared recorder before permission without starting it later', async () => {
+    const mic = mockMicrophone();
+    let rejectCapture;
+    const ctrl = {
+      supported: true, isRecording: () => false, stop: vi.fn(),
+      result: new Promise((_, reject) => { rejectCapture = reject; }),
+      cancel: vi.fn(() => rejectCapture(new Error('cancelled'))),
+    };
+    vi.stubGlobal('AlloFlowVoice', { recordAudioBlob: () => ctrl });
+    await openNarration();
+    await click(buttons('Record')[0]);
+    await click(buttons('Stop')[0]);
+    expect(ctrl.cancel).toHaveBeenCalledOnce();
+    expect(ctrl.stop).not.toHaveBeenCalled();
+    expect(mic.getUserMedia).not.toHaveBeenCalled();
+    expect(buttons('Record')).toHaveLength(2);
+    expect(host.querySelector('[data-sf-microphone-error]')).toBeNull();
+  });
+
+  it('keeps a new take active if a cancelled browser request finally rejects', async () => {
+    const mic = mockMicrophone();
+    let rejectOld;
+    mic.getUserMedia.mockImplementationOnce(() => new Promise((_, reject) => { rejectOld = reject; }));
+    await openNarration();
+    await click(buttons('Record')[0]);
+    await click(buttons('Stop')[0]);
+    await click(buttons('Record')[1]);
+    await act(async () => { rejectOld(new Error('No longer wanted')); await waitForWork(); });
+    expect(host.querySelector('[data-sf-microphone-error]')).toBeNull();
+    expect(mic.start).toHaveBeenCalledOnce();
+    await click(buttons('Stop')[0]);
+    expect(mic.track.stop).toHaveBeenCalledOnce();
+    expect(buttons('Re-record')).toHaveLength(1);
+  });
+
+  it('offers retry on the same paragraph after microphone denial and saves the shared take', async () => {
+    mockMicrophone();
+    const ctrl = {
+      supported: true, isRecording: () => true, stop: vi.fn(), cancel: vi.fn(),
+      result: Promise.resolve({ base64: 'data:audio/webm;base64,AQI=', blob: new Blob(['ok']), mimeType: 'audio/webm' }),
+    };
+    const recordAudioBlob = vi.fn(() => ctrl);
+    recordAudioBlob.mockImplementationOnce(options => {
+      const error = new Error('Permission denied');
+      options.onError(error);
+      return { ...ctrl, result: Promise.reject(error) };
+    });
+    vi.stubGlobal('AlloFlowVoice', { recordAudioBlob });
+    await openNarration({ strict: true });
+    await click(buttons('Record')[1]);
+    expect(buttons('Retry microphone')).toHaveLength(1);
+    await click(buttons('Retry microphone')[0]);
+    expect(recordAudioBlob).toHaveBeenCalledTimes(2);
+    await click(buttons('Stop')[0]);
+    expect(ctrl.stop).toHaveBeenCalledOnce();
+    expect(buttons('Re-record')).toHaveLength(1);
+    expect(host.querySelector('[data-sf-microphone-error]')).toBeNull();
+  });
+
+  it('keeps the previous take and offers retry when saving a re-recording fails', async () => {
+    mockMicrophone();
+    await openNarration();
+    await click(buttons('Record')[0]);
+    await click(buttons('Stop')[0]);
+    let failSave;
+    const ctrl = {
+      supported: true, isRecording: () => true, cancel: vi.fn(),
+      result: new Promise((_, reject) => { failSave = reject; }),
+      stop: () => failSave(new Error('Audio blob read aborted')),
+    };
+    vi.stubGlobal('AlloFlowVoice', { recordAudioBlob: () => ctrl });
+    await click(buttons('Re-record')[0]);
+    await click(buttons('Stop')[0]);
+    expect(buttons('Re-record')).toHaveLength(1);
+    expect(buttons('Retry microphone')).toHaveLength(1);
+    expect(buttons('Record')[0].disabled).toBe(false);
+  });
+
+  it('ignores fluency feedback that arrives after a second reading starts', async () => {
+    const mic = mockMicrophone();
+    let finish;
+    const analyze = vi.fn(() => new Promise(resolve => { finish = resolve; }));
+    await openNarration({ analyze });
+    await click(readings()[0]);
+    await click(stopReading());
+    expect(analyze).toHaveBeenCalledOnce();
+    await click(readings()[1]);
+    await act(async () => { finish({ confidence: { overall: 9 } }); await waitForWork(); });
+    expect(addToast).not.toHaveBeenCalledWith('toasts.great_reading_check_results_below', 'success');
+    expect(stopReading()).toBeTruthy();
+    await toWrite();
+    expect(mic.track.stop).toHaveBeenCalledTimes(2);
+  });
+});
 
 describe('StoryForge mounted recovery and import flow', () => {
   it('restores a saved project at the earliest unmet phase', async () => {

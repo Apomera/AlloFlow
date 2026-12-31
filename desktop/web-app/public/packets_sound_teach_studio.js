@@ -1219,8 +1219,31 @@
     });
   }
 
-  function playOneClip(uri, run) {
+  function isSrQuiet() {
+    try {
+      var d = docRef();
+      var w = (d && d.defaultView) || root;
+      if (w && w.AlloPacketUdl && typeof w.AlloPacketUdl.isScreenReaderQuiet === 'function' && w.AlloPacketUdl.isScreenReaderQuiet()) {
+        return true;
+      }
+      var docEl = d && d.documentElement;
+      if (docEl && docEl.dataset && (docEl.dataset.udlSrQuiet === '1' || docEl.dataset.alloSrQuiet === '1')) {
+        return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  function onStsUdlChange() {
+    if (isSrQuiet()) stopPlayback();
+  }
+
+  function playOneClip(uri, run, opts) {
     return new Promise(function (resolve) {
+      if (isSrQuiet() && !(opts && opts.userInitiated === true)) {
+        resolve(false);
+        return;
+      }
       if (!uri || run !== playRun || !root || typeof root.Audio !== 'function') {
         resolve(false);
         return;
@@ -1299,7 +1322,11 @@
     return '';
   }
 
-  function playBeatSteps(model, steps, beatId, announceLabel) {
+  function playBeatSteps(model, steps, beatId, announceLabel, opts) {
+    if (isSrQuiet() && !(opts && opts.userInitiated === true)) {
+      if (announceLabel) setStatus(announceLabel);
+      return Promise.resolve(false);
+    }
     var run = ++playRun;
     if (nodes && nodes.stopBtn) nodes.stopBtn.disabled = false;
     highlightBeat(beatId);
@@ -1327,7 +1354,7 @@
         highlightPhonemeTile(typeof step.phonemeIndex === 'number' ? step.phonemeIndex : (step && step.word && step.afterBlendPause ? 'all' : -1));
         var uri = clipUriForStep(step);
         var startedAt = Date.now();
-        return playOneClip(uri, run).then(function (ok) {
+        return playOneClip(uri, run, opts).then(function (ok) {
           if (ok) playedAny = true;
           var gap = stepGapMs(step, nextStep, Date.now() - startedAt, ui.slow);
           return waitMs(gap, run);
@@ -1377,7 +1404,7 @@
           highlightPhonemeTile(typeof step.phonemeIndex === 'number' ? step.phonemeIndex : (step && step.word && step.afterBlendPause ? 'all' : -1));
           var uri = clipUriForStep(step);
           var startedAt = Date.now();
-          return playOneClip(uri, run).then(function (ok) {
+          return playOneClip(uri, run, opts).then(function (ok) {
             if (ok) playedAny = true;
             var gap = stepGapMs(step, nextStep, Date.now() - startedAt, ui.slow);
             return waitMs(gap, run);
@@ -1614,16 +1641,16 @@
     } else if ((k === 'w' || k === 'W') && model) {
       ev.preventDefault();
       if (model.kind === 'word') {
-        playBeatSteps(model, [{ kind: 'word', word: model.wordKey }], 'watch', 'Playing "' + model.word + '"');
+        playBeatSteps(model, [{ kind: 'word', word: model.wordKey }], 'watch', 'Playing "' + model.word + '"', { userInitiated: true });
       } else {
-        playBeatSteps(model, [{ kind: 'sound', sound: model.target }], 'watch', 'Playing ' + model.display);
+        playBeatSteps(model, [{ kind: 'sound', sound: model.target }], 'watch', 'Playing ' + model.display, { userInitiated: true });
       }
     } else if (k === 'c' && !ev.shiftKey && nodes && nodes.cvdBtn) {
       ev.preventDefault();
       nodes.cvdBtn.click();
     } else if ((k === 'C' || (k === 'c' && ev.shiftKey)) && model && model.kind === 'sound' && model.contrast) {
       ev.preventDefault();
-      playBeatSteps(model, [{ kind: 'sound', sound: model.contrast }], 'watch', 'Playing ' + model.contrastDisplay);
+      playBeatSteps(model, [{ kind: 'sound', sound: model.contrast }], 'watch', 'Playing ' + model.contrastDisplay, { userInitiated: true });
     } else if ((k === 'v' || k === 'V') && ui.mode === 'sounds' && model && model.kind === 'sound') {
       ev.preventDefault();
       ui.swapChoices = !ui.swapChoices;
@@ -2622,7 +2649,7 @@
       tb.addEventListener('click', function () {
         ui.tappedPhonemes[p.index] = true;
         syncTapUi(wm);
-        playBeatSteps(wm, [{ kind: 'sound', sound: p.sound, phonemeIndex: p.index }], 'turn', 'Playing ' + p.display);
+        playBeatSteps(wm, [{ kind: 'sound', sound: p.sound, phonemeIndex: p.index }], 'turn', 'Playing ' + p.display, { userInitiated: true });
       });
       tileStrip.appendChild(tb);
     });
@@ -2667,7 +2694,7 @@
     hearWordBtn.type = 'button';
     hearWordBtn.id = 'sts-hear-word';
     hearWordBtn.addEventListener('click', function () {
-      playBeatSteps(wm, [{ kind: 'word', word: wm.wordKey }], 'watch', 'Playing "' + wm.word + '"');
+      playBeatSteps(wm, [{ kind: 'word', word: wm.wordKey }], 'watch', 'Playing "' + wm.word + '"', { userInitiated: true });
     });
     var revealBtn = mk('button', 'btn btn-small', ui.revealWord ? 'Hide word (Blend mode)' : 'Reveal word');
     revealBtn.type = 'button';
@@ -2978,7 +3005,7 @@
     hearTargetBtn.type = 'button';
     hearTargetBtn.id = 'sts-hear-target';
     hearTargetBtn.addEventListener('click', function () {
-      playBeatSteps(model, [{ kind: 'sound', sound: model.target }], 'watch', 'Playing ' + model.display);
+      playBeatSteps(model, [{ kind: 'sound', sound: model.target }], 'watch', 'Playing ' + model.display, { userInitiated: true });
     });
     quickAudio.appendChild(hearTargetBtn);
     if (model.contrast) {
@@ -2986,7 +3013,7 @@
       hearContrastBtn.type = 'button';
       hearContrastBtn.id = 'sts-hear-contrast';
       hearContrastBtn.addEventListener('click', function () {
-        playBeatSteps(model, [{ kind: 'sound', sound: model.contrast }], 'watch', 'Playing ' + model.contrastDisplay);
+        playBeatSteps(model, [{ kind: 'sound', sound: model.contrast }], 'watch', 'Playing ' + model.contrastDisplay, { userInitiated: true });
       });
       quickAudio.appendChild(hearContrastBtn);
     }
@@ -3274,6 +3301,8 @@
       var wBind = (d && d.defaultView) || root;
       if (wBind && typeof wBind.addEventListener === 'function') {
         wBind.addEventListener('pagehide', stopPlayback);
+        wBind.addEventListener('alloflow-udl-change', onStsUdlChange);
+        wBind.addEventListener('alloflow:udl-change', onStsUdlChange);
       }
       docEscBound = true;
     }
@@ -3299,6 +3328,8 @@
       var wUnbind = (d && d.defaultView) || root;
       if (wUnbind && typeof wUnbind.removeEventListener === 'function') {
         wUnbind.removeEventListener('pagehide', stopPlayback);
+        wUnbind.removeEventListener('alloflow-udl-change', onStsUdlChange);
+        wUnbind.removeEventListener('alloflow:udl-change', onStsUdlChange);
       }
       docEscBound = false;
     }

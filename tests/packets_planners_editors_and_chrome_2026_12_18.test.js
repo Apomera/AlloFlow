@@ -218,8 +218,8 @@ describe('"All tools" menu parity across all 17 teacher/DI pages', () => {
 
       vm.runInContext(pageJs, dom.getInternalVMContext(), { filename: 'packets-page.js' });
       const hydrated = d.querySelectorAll('details.top-menu nav a');
-      expect(hydrated, file + ' hydrated tools').toHaveLength(50);
-      expect(new Set([...hydrated].map(a => a.getAttribute('href'))).size, file + ' distinct tools').toBe(50);
+      expect(hydrated, file + ' hydrated tools').toHaveLength(79);
+      expect(new Set([...hydrated].map(a => a.getAttribute('href'))).size, file + ' distinct tools').toBe(79);
       const current = d.querySelector('details.top-menu nav a[aria-current="page"]');
       expect(current?.getAttribute('href'), file + ' aria-current').toBe(file);
     }

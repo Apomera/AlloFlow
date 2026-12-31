@@ -85,6 +85,7 @@ beforeEach(() => {
   persistenceEvent = vi.fn();
   window.addEventListener('alloflow:offline-media-persistence', persistenceEvent);
   environment = {
+    liveStudentWorkspaceRef: { current: null }, _alloHasAnyStudentEntry: () => false,
     window, CustomEvent, storageDB: storage, _alloQueueSequencedWrite: queueWrite,
     canvasRecoveryStoreRef: { current: { retentionPolicy: 'automatic', effectiveRetentionPolicy: 'standard' } },
     ALLO_WORKSPACE_RECOVERY: { resolvePolicy: () => ({ maxOfflineItems: 50 }) },
@@ -95,6 +96,19 @@ beforeEach(() => {
   root = createRoot(node);
   render();
 });
+it('keeps a previous personal pack untouched after leaving a class or arriving on a student link', async () => {
+  render({ isTeacherMode: false, activeSessionCode: 'FIRST' });
+  environment.liveStudentWorkspaceRef.current = { code: 'FIRST' };
+  render({ activeSessionCode: null });
+  await advance();
+  expect(storage.set).not.toHaveBeenCalled();
+  environment.liveStudentWorkspaceRef.current = null;
+  environment._alloHasAnyStudentEntry = () => true;
+  render({}, [{ id: 'delivered', type: 'simplified', data: 'Another class' }]);
+  await advance();
+  expect(storage.set).not.toHaveBeenCalled();
+});
+
 afterEach(() => {
   act(() => root.unmount());
   node.remove();

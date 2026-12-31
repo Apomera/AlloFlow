@@ -1712,38 +1712,8 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
       return s;
     }
 
-    function _clCsvCell(v) {
-      var s = String(v == null ? '' : v);
-      if (/^[\s\u00A0\uFEFF]*[=+\-@|\t\r]/.test(s)) s = "'" + s;
-      return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
-    }
-
-    function summarizeCamoTargets() {
-      var keys = Object.keys(CAMO_TARGETS || {});
-      return keys.map(function (k) {
-        var t = CAMO_TARGETS[k] || {};
-        return {
-          id: k,
-          label: t.label || t.name || k,
-          hue: t.hue != null ? t.hue : 0,
-          brightness: t.brightness != null ? t.brightness : 50,
-          texture: t.texture != null ? t.texture : (t.papillae != null ? t.papillae : 0),
-          note: t.note || t.hint || ''
-        };
-      });
-    }
-
-    function camoTargetsToCsv(rows) {
-      var list = Array.isArray(rows) ? rows : summarizeCamoTargets();
-      var lines = [['Habitat ID', 'Habitat', 'Target Hue', 'Brightness', 'Papillae / Texture', 'Notes'].map(_clCsvCell).join(',')];
-      list.forEach(function (r) {
-        lines.push([r.id, r.label, r.hue, r.brightness, r.texture, r.note].map(_clCsvCell).join(','));
-      });
-      return lines.join('\r\n');
-    }
-
     return Object.freeze({
-      version: '1.1.0',
+      version: '1.0.0',
       CAMO_TARGETS: CAMO_TARGETS,
       QUIZ_AREAS: QUIZ_AREAS,
       QUIZ_MISCONCEPTIONS: QUIZ_MISCONCEPTIONS,
@@ -1751,8 +1721,6 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
       diagnoseWeakAreas: diagnoseWeakAreas,
       scoreCamoMatch: scoreCamoMatch,
       coachCamo: coachCamo,
-      summarizeCamoTargets: summarizeCamoTargets,
-      camoTargetsToCsv: camoTargetsToCsv,
       whyNotForOption: whyNotForOption,
       evaluateHunterTactic: evaluateHunterTactic,
       dedupeXpLedger: dedupeXpLedger,
@@ -1804,8 +1772,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
       '[data-stem-tool-shell="cephalopodLab"] :is(button,[role="tab"],[role="button"],input[type="range"],select,summary,a), .cl-hero-deck :is(button,[role="tab"],[role="button"],input[type="range"],select,summary,a) { touch-action: manipulation; }',
       '[data-stem-tool-shell="cephalopodLab"] :is(button,[role="tab"],[role="button"],input,select,textarea,summary,a):focus-visible, .cl-hero-deck :is(button,[role="tab"],[role="button"],input,select,textarea,summary,a):focus-visible { outline: 2.5px solid #c4b5fd; outline-offset: 2px; }',
       '@media (forced-colors: active) { [data-stem-tool-shell="cephalopodLab"] :is(button,[role="tab"],[role="button"],input,select,textarea,summary,a):focus-visible, .cl-hero-deck :is(button,[role="tab"],[role="button"],input,select,textarea,summary,a):focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; } }',
-      '@media (prefers-reduced-motion: reduce) { [data-stem-tool-shell="cephalopodLab"] *, .cl-hero-deck * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } }',
-      '@media print { [data-stem-tool-shell="cephalopodLab"] :is(button,[role="tablist"],input[type="range"],.cl-starter-bar) { display: none !important; } [data-stem-tool-shell="cephalopodLab"], [data-stem-tool-shell="cephalopodLab"] * { background: #fff !important; background-image: none !important; color: #000 !important; box-shadow: none !important; } [data-stem-tool-shell="cephalopodLab"] :is(canvas,svg,table) { break-inside: avoid; max-width: 100%; } }'
+      '@media (prefers-reduced-motion: reduce) { [data-stem-tool-shell="cephalopodLab"] *, .cl-hero-deck * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } }'
     ].join('\n');
     document.head.appendChild(st);
   })();
@@ -2322,7 +2289,7 @@ function dressCLHuntCamouflage(T,animal,bodyScale,papillae){
     var R = (props && props.React) || (typeof window !== 'undefined' && window.React) || null;
     if (!R || typeof R.createElement !== 'function') return null;
     var el = R.createElement, useState = R.useState;
-    var __alloT = function (k, fb) { var v; try { v = (typeof props.t === 'function') ? props.t(k, fb) : null; } catch (e) { v = null; } return (v == null || v === k || v === '') ? (fb != null ? fb : k) : v; };
+    var __alloT = function (k, fb) { var v; try { v = (typeof props.t === 'function') ? props.t(k, fb) : null; } catch (e) { v = null; } return (v == null) ? (fb != null ? fb : k) : v; };
     var announce = props.announce || function () {}, still = !!props.reduceMotion;
     var saved = props.saved && typeof props.saved === 'object' ? props.saved : {};
     var sSize = useState(3), sizeAt = sSize[0], setSizeAt = sSize[1];
@@ -2477,7 +2444,7 @@ function dressCLHuntCamouflage(T,animal,bodyScale,papillae){
     var R = (props && props.React) || (typeof window !== 'undefined' && window.React) || null;
     if (!R || typeof R.createElement !== 'function') return null;
     var el = R.createElement, useState = R.useState, D = CephalopodDeepSkin;
-    var __alloT = function (k, fb) { var v; try { v = (typeof props.t === 'function') ? props.t(k, fb) : null; } catch (e) { v = null; } return (v == null || v === k || v === '') ? (fb != null ? fb : k) : v; };
+    var __alloT = function (k, fb) { var v; try { v = (typeof props.t === 'function') ? props.t(k, fb) : null; } catch (e) { v = null; } return (v == null) ? (fb != null ? fb : k) : v; };
     var announce = props.announce || function () {}, still = !!props.reduceMotion;
     var saved = props.saved && typeof props.saved === 'object' ? props.saved : {};
     var sLight = useState('soft'), light = sLight[0], setLight = sLight[1];
@@ -5694,9 +5661,6 @@ function CephalopodFieldGuide(props){
         if (_clIsGlobalMuted()) {
           clAnnounce(clT('stem.cephalopodlab.tts_muted', 'Audio is muted.'));
           return;
-        }
-        if (typeof window !== 'undefined' && window.StemListen && typeof window.StemListen.speak === 'function') {
-          try { window.StemListen.speak(clean); return; } catch (_) {}
         }
         if (typeof ctx.callTTS === 'function') {
           try { ctx.callTTS(clean, undefined, undefined, { force: true }); } catch (_) {}

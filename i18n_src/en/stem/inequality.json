@@ -1,6 +1,25 @@
 {
   "inequality": {
     "presets_summary": "Quick Examples",
+    "visual_starters_group": "Visual inequality starters",
+    "starter_open": "Open ray",
+    "starter_closed": "Closed ray",
+    "starter_band": "Between band",
+    "starter_abs": "Distance band",
+    "cmp_boundary_btn": "Compare boundary",
+    "cmp_reflect_btn": "Compare × (−1) reflection",
+    "cmp_boundary_sr": "Comparing boundary inclusion: {a} versus {b}.",
+    "cmp_reflect_sr": "Comparing reflection across zero: {a} versus {b}.",
+    "cmp_boundary_title": "Paired Comparison: Open ○ vs Closed ● Boundary",
+    "cmp_reflect_title": "Paired Comparison: Multiplying by −1 Reflects Across 0",
+    "cmp_load_twin": "Use compared inequality",
+    "cmp_close": "Close",
+    "cmp_svg_label": "Compared inequality {expr}. {desc}",
+    "cmp_probe_reflect": "Linked probe: x = {x}  ↔  −x = {nx}",
+    "cmp_probe_boundary": "Linked probe value: x = {x}",
+    "cmp_diff_boundary": "Exact boundary difference at x = {x}: one uses an open circle (excludes {x}) and the other uses a closed circle (includes {x}).",
+    "cmp_same_away": "Away from the boundary (x = {x}), both inequalities agree ({val}). Slide x onto the boundary dot to see where they differ!",
+    "cmp_reflect_note": "Mirror check: x = {x} reflects to −x = {nx}. Because the inequality sign reversed too, both statements match ({val})!",
     "presets_expand": "Browse presets ▾",
     "shortcuts_summary": "Keyboard Shortcuts ▾",
     "graph_views": "Inequality graph views",
@@ -494,6 +513,10 @@
     "path_represent": "Represent",
     "path_represent_detail": "Graph boundary and solution region.",
     "path_justify": "Justify",
-    "path_justify_detail": "Explain inclusion and direction."
+    "path_justify_detail": "Explain inclusion and direction.",
+    "sr_sheet_exported": "Exported printable zero-PII Inequality Grapher Lab Sheet HTML.",
+    "export_lab_sheet_aria": "Export printable zero-PII Inequality Lab Sheet HTML",
+    "export_lab_sheet": "Lab Sheet",
+    "probe_valuetext": "x equals {val}"
   }
 }

@@ -44,7 +44,7 @@
       "timestamp": "2026-12-07T04:05:00.000Z",
       "meta": "Grades 10–12 • AP/Honors Chemistry guide • Pairs with AlloFlow Titration Lab",
       "data": {
-        "body": "Goal: Explain strong vs. weak acid dissociation, read key points on a weak-acid titration curve (buffer zone, half-equivalence $\\text{pH}=\\text{p}K_a$, and basic equivalence), choose an accurate indicator, and design a resilient buffer!\n\n1. Read **Acids, Bases, Buffers & Titration Curves: Mastering Proton Transfer & Aqueous pH**.\n2. Master the 8 core concepts in the **Acid-Base & Titration Glossary** and beat the **Crossword** and **Word Scramble**.\n3. Explore both visual sets—**Strong vs. Weak Acid Dissociation & Weak-Acid Titration S-Curve** and **Buffer Resistance vs. Pure Water & Choosing the Right Indicator**—and toggle labels to test yourself.\n4. Keep the **Acid-Base & Buffer Analytical Reference Chart** handy, and test real curves live inside AlloFlow’s Interactive Titration Lab (`https://alloflow.dev/titration-lab`)!\n5. Complete **Sort It: Proton & Strength Models, Titration Landmarks, or Buffer & Indicator Control?**\n6. Take **Check Your Acid-Base & Titration Mastery** and review **Common High School & AP Chemistry Acid-Base Questions**.\n7. Practice AP-style explanations with **Analytical Chemistry CER Frames** and **Lock In Brønsted–Lowry, Half-Equivalence, and Buffer Design!**\n8. Solve a real lab problem in **Design Challenge: Engineer a pH 7.40 Lab Buffer & Select the Optimal Indicator!**\n\nYou may show stoichiometric BCA/ICE tables, sketch titration curves, test values in AlloFlow Titration Lab, or record a verbal lab defense.",
+        "body": "Goal: Explain strong vs. weak acid dissociation, read key points on a weak-acid titration curve (buffer zone, half-equivalence $\\text{pH}=\\text{p}K_a$, and basic equivalence), choose an accurate indicator, and design a resilient buffer!\n\n1. Read **Acids, Bases, Buffers & Titration Curves: Mastering Proton Transfer & Aqueous pH**.\n2. Review the 8 core concepts in the **Acid-Base & Titration Glossary**. In AlloFlow, practice with the **Crossword** and **Word Scramble**. On paper, sketch or explain one term in your own words.\n3. Explore both visual sets—**Strong vs. Weak Acid Dissociation & Weak-Acid Titration S-Curve** and **Buffer Resistance vs. Pure Water & Choosing the Right Indicator**—and toggle labels to test yourself.\n4. Keep the **Acid-Base & Buffer Analytical Reference Chart** handy, and test real curves live inside AlloFlow’s Interactive Titration Lab (`https://alloflow.dev/titration-lab`)!\n5. Complete **Sort It: Proton & Strength Models, Titration Landmarks, or Buffer & Indicator Control?**\n6. Take **Check Your Acid-Base & Titration Mastery** and review **Common High School & AP Chemistry Acid-Base Questions**.\n7. Practice AP-style explanations with **Analytical Chemistry CER Frames** and **Lock In Brønsted–Lowry, Half-Equivalence, and Buffer Design!**\n8. Solve a real lab problem in **Design Challenge: Engineer a pH 7.40 Lab Buffer & Select the Optimal Indicator!**\n\nYou may show stoichiometric BCA/ICE tables, sketch titration curves, test values in AlloFlow Titration Lab, or record a verbal lab defense.",
         "objectives": [
           {
             "id": "abt-goal-crossword",
@@ -55,7 +55,7 @@
           },
           {
             "id": "abt-goal-scramble",
-            "label": "Win the glossary Word Scramble",
+            "label": "Try every word in Word Scramble",
             "kind": "game",
             "gameType": "wordScramble",
             "resourceRef": "abt-glossary"
@@ -63,8 +63,9 @@
           {
             "id": "abt-goal-sort",
             "label": "Complete the Acid-Base & Titration Concept Sort",
-            "kind": "visited",
-            "resourceRef": "abt-sort"
+            "kind": "game",
+            "resourceRef": "abt-sort",
+            "gameType": "conceptSort"
           },
           {
             "id": "abt-goal-quiz",

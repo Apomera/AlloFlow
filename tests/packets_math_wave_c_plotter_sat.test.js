@@ -300,9 +300,9 @@ describe('HS Math RTI Wave C — Pure-Vector SVG Coordinate Plane & Inequality N
   });
 
   it('supports keyboard navigation (Arrow, Shift+Arrow 0.5, Enter/Space, Backspace), ARIA live readout, zero external URLs/images, and target overlay in DOM', async () => {
-    // Test Step 14 Coordinate Plane
+    // Test Step 14 Coordinate Plane (13 scripts including packets_guided_reader.js)
     const { w, d, id } = await openMathPathwayPage('#hs=1&domain=hs_slope_linear_graphing');
-    expect(d.querySelectorAll('script[src]')).toHaveLength(12);
+    expect(d.querySelectorAll('script[src]')).toHaveLength(13);
 
     const svg = d.querySelector('[data-mpw-plotter-svg="coordinate"]');
     expect(svg).toBeTruthy();

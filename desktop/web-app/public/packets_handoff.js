@@ -868,8 +868,13 @@
       return true;
     }
     function take() {
-      var raw = root.sessionStorage.getItem(KEY);
-      root.sessionStorage.removeItem(KEY);
+      var raw = null;
+      try {
+        raw = root.sessionStorage.getItem(KEY);
+        root.sessionStorage.removeItem(KEY);
+      } catch (_) {
+        raw = null;
+      }
       var transfer = raw && safeJsonParse(raw);
       var age = transfer && Date.now() - transfer.at;
       check(transfer && age >= 0 && age < LIFETIME_MS);
@@ -2417,12 +2422,9 @@
       var a = d.createElement('a');
       a.href = url;
       a.download = String(name || 'file');
-      try {
-        d.body.appendChild(a);
-        a.click();
-      } finally {
-        if (a.parentNode) a.parentNode.removeChild(a);
-      }
+      d.body.appendChild(a);
+      a.click();
+      if (a.parentNode) a.parentNode.removeChild(a);
     } catch (_) {
       try { root.URL.revokeObjectURL(url); } catch (__) {}
       return false;
@@ -3456,7 +3458,7 @@
     var entries = normalizePaperGlossaryEntries(glossary, opts);
     if (!entries.length) return '';
     var esc = function (s) {
-      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     };
     var items = entries.map(function (entry) {
       var vals = entry.pairs.map(function (p) {
@@ -3533,7 +3535,7 @@
     var entries = normalizePaperWorkedExamples(raw, opts);
     if (!entries.length) return '';
     var esc = function (s) {
-      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     };
     var heading = (opts && opts.heading) ? String(opts.heading) : 'Worked Example Reference (Practice)';
     var items = entries.map(function (entry) {
@@ -4217,7 +4219,7 @@
     if (!codes.length) return '';
     var table = BILINGUAL_PRINT_DIRECTIONS[k] || BILINGUAL_PRINT_DIRECTIONS.general;
     var esc = function (s) {
-      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     };
     return codes.map(function (code) {
       var entry = table[code];
@@ -4233,10 +4235,7 @@
   function buildBundleReadme(spec) {
     var s = spec && typeof spec === 'object' ? spec : {};
     var title = String(s.title || 'AlloFlow Packet').replace(/\s+/g, ' ').trim() || 'AlloFlow Packet';
-    var productEl = (typeof document !== 'undefined' && document && typeof document.getElementById === 'function')
-      ? document.getElementById('product-name') : null;
-    var defaultBrand = (productEl && productEl.textContent && productEl.textContent.trim()) || 'AlloFlow';
-    var maker = String(s.maker || defaultBrand).replace(/\s+/g, ' ').trim();
+    var maker = String(s.maker || 'AlloFlow Packets').replace(/\s+/g, ' ').trim();
     var modeRaw = String(s.mode || 'practice').trim().toLowerCase();
     var isCheck = modeRaw === 'probe' || modeRaw === 'check';
     var modeText = s.modeLabel
@@ -4253,7 +4252,7 @@
     if (s.stationMode === true) udlBits.push('Shared-Device Station Mode: On');
 
     var lines = [
-      defaultBrand.toUpperCase() + ' — CLASSROOM BUNDLE',
+      'ALLOFLOW PACKETS — CLASSROOM BUNDLE',
       '===================================',
       'Title: ' + title,
       'Maker: ' + maker,
@@ -4430,7 +4429,7 @@
     var cues = getBilingualFamilyDiCues(homeLanguages, domain);
     if (!cues.length) return '';
     var esc = function (s) {
-      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     };
     var rows = cues.map(function (c) {
       return '<div class="box" lang="' + esc(c.code) + '" dir="' + esc(c.dir) + '"><strong>' + esc(c.name) + ':</strong> ' + esc(c.text) + '</div>';
@@ -4448,7 +4447,7 @@
     var items = Array.isArray(o.items) ? o.items.filter(Boolean) : [];
     var stretch = Array.isArray(o.stretchItems) ? o.stretchItems.filter(Boolean) : [];
     var esc = function (s) {
-      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     };
     var firstItem = items[0] || null;
     var firstPrompt = firstItem ? String(firstItem.prompt || firstItem.word || '').trim() : '';
@@ -4466,6 +4465,8 @@
       '.items li{border-top:1px solid #808080;padding:4px 0;display:flex;justify-content:space-between;gap:8px;break-inside:avoid}' +
       '.item-main{flex:1 1 auto}.item-cue{display:block;font-size:.92em;color:#333333}' +
       '.tally{flex:0 0 auto;white-space:nowrap;font-family:ui-monospace,Consolas,monospace;font-size:.92em}' +
+      '@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}' +
+      '@media (forced-colors:active){body,.box,.tag,table,th,td{background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important}}' +
       '@media print{.screen{display:none}body{padding:0}}';
     var miscRows = guide.misconceptions.map(function (pair) {
       return '<tr><td>' + esc(pair[0]) + '</td><td>' + esc(pair[1]) + '</td></tr>';
@@ -4483,9 +4484,8 @@
         '</ul></div>\n'
       : '';
     return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
-      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'">\n' +
-      '<meta name="referrer" content="no-referrer">\n' +
-      '<title>' + esc('Teacher DI script: ' + title) + '</title>\n<style>' + css + '</style>\n</head>\n<body>\n' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'; object-src \'none\'">\n' +
+      '<title>' + esc('Teacher DI script: ' + title) + '</title>\n<style>' + css + '</style>\n</head>\n<body>\n<main>\n' +
       '<h1>Teacher DI script: ' + esc(title) + '</h1>\n' +
       '<p class="sub">' + esc(guide.name) + ' &middot; CRA Direct Instruction (For the adult; do not hand to the student.)</p>\n' +
       '<p class="screen">To print this page, use Print in your browser&rsquo;s menu.</p>\n' +
@@ -4503,14 +4503,14 @@
       '<li><span class="tag">3-Step Fix</span><strong>If a student misses:</strong> (1) Model the matching fix from the table below, (2) guide the student to rebuild it with you, and (3) go back 1 problem before retrying independently.</li>\n' +
       '</ol>\n' +
       '<h2>4. Watch-For Misconceptions &amp; Fixes</h2>\n' +
-      '<table data-di-misconceptions="1"><thead><tr><th>If the student...</th><th>What to say and show</th></tr></thead><tbody>\n' +
+      '<table data-di-misconceptions="1" aria-label="Watch-for misconceptions and instructional fixes"><thead><tr><th scope="col">If the student...</th><th scope="col">What to say and show</th></tr></thead><tbody>\n' +
       miscRows + '\n</tbody></table>\n' +
       '<h2>5. Problem List &amp; Clipboard Tally</h2>\n' +
       '<p class="sub">Clipboard key: circle + if built accurately on the first try; circle \u2212 if guided or retried; star \u2212 when accurate after going back 1 problem.</p>\n' +
       '<ul class="items" data-di-items="1">\n' + itemRows + '\n</ul>\n' +
       stretchHtml +
       buildBilingualFamilyDiCueBlock(o.homeLanguages, 'general') +
-      '</body>\n</html>\n';
+      '</main>\n</body>\n</html>\n';
   }
 
   var QN_MATH_DI_GUIDES = {
@@ -4534,9 +4534,9 @@
     var title = String(o.title || guide.name).replace(/\s+/g, ' ').trim() || guide.name;
     var syms = Array.isArray(o.symbols) ? o.symbols.filter(Boolean).slice(0, 40) : [];
     var esc = function (s) {
-      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     };
-    var css = '@page{margin:11mm}*{box-sizing:border-box}body{margin:0;padding:12px 16px;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-size:13px;line-height:1.4;color:#000000;background:#ffffff}h1{font-size:1.38em;margin:0 0 2px}h2{font-size:1.05em;margin:10px 0 4px;border-bottom:1px solid #000000;padding-bottom:2px}.box{border:1px solid #808080;border-radius:5px;padding:6px 8px;margin-top:6px}.tag{display:inline-block;border:1px solid #000000;border-radius:3px;padding:0 4px;font-size:.82em;font-weight:700;margin-right:4px}.syms{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px;list-style:none;padding:0}.syms li{border:1px solid #808080;padding:4px 6px;display:flex;justify-content:space-between;font-weight:700}@media print{.screen{display:none}body{padding:0}}';
+    var css = '@page{margin:11mm}*{box-sizing:border-box}body{margin:0;padding:12px 16px;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-size:13px;line-height:1.4;color:#000000;background:#ffffff}h1{font-size:1.38em;margin:0 0 2px}h2{font-size:1.05em;margin:10px 0 4px;border-bottom:1px solid #000000;padding-bottom:2px}.box{border:1px solid #808080;border-radius:5px;padding:6px 8px;margin-top:6px}.tag{display:inline-block;border:1px solid #000000;border-radius:3px;padding:0 4px;font-size:.82em;font-weight:700;margin-right:4px}.syms{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px;list-style:none;padding:0}.syms li{border:1px solid #808080;padding:4px 6px;display:flex;justify-content:space-between;font-weight:700}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}@media (forced-colors:active){body,.box,.tag,.syms li{background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important}}@media print{.screen{display:none}body{padding:0}}';
     var symHtml = syms.length
       ? '<h2>Items &amp; Tally</h2><ul class="syms" data-qn-di-items="1">' + syms.map(function (s) {
         var lbl = typeof s === 'string' ? s : String(s.display || s.label || s.answer || '');
@@ -4544,9 +4544,8 @@
       }).join('') + '</ul>'
       : '';
     return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
-      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'">\n' +
-      '<meta name="referrer" content="no-referrer">\n' +
-      '<title>' + esc('Teacher DI script: ' + title) + '</title>\n<style>' + css + '</style>\n</head>\n<body>\n' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'; object-src \'none\'">\n' +
+      '<title>' + esc('Teacher DI script: ' + title) + '</title>\n<style>' + css + '</style>\n</head>\n<body>\n<main>\n' +
       '<h1>Teacher DI script: ' + esc(title) + '</h1>\n' +
       '<p>' + esc(guide.name) + ' &middot; Quick Naming Math Warm-Up (For the adult.)</p>\n' +
       '<div class="box" data-qn-di-cue="1"><p><span class="tag">I Do</span><strong>Strategy focus:</strong> ' + esc(guide.cue) + '</p></div>\n' +
@@ -4555,7 +4554,7 @@
       '<li><span class="tag">We Do</span>Point under Row 1 together and name 4 items in steady rhythm without rushing.</li>' +
       '<li><span class="tag">You Do</span>Student completes the Quick Naming file or sheet independently.</li>' +
       '<li><span class="tag">Fix</span>If the student hesitates or swaps a pair, stop calmly, model the exact contrast, say it together, and go back 2 items.</li></ol>\n' +
-      symHtml + buildBilingualFamilyDiCueBlock(o.homeLanguages, 'general') + '\n</body>\n</html>\n';
+      symHtml + buildBilingualFamilyDiCueBlock(o.homeLanguages, 'general') + '\n</main>\n</body>\n</html>\n';
   }
 
   var STEM_DI_GUIDES = {
@@ -4615,10 +4614,10 @@
     var title = String(o.title || guide.name).replace(/\s+/g, ' ').trim() || guide.name;
     var items = Array.isArray(o.items) ? o.items.filter(Boolean) : [];
     var esc = function (s) {
-      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     };
     var firstPrompt = items[0] ? String(items[0].prompt || items[0].word || '').trim() : '';
-    var css = '@page{margin:11mm}*{box-sizing:border-box}body{margin:0;padding:12px 16px;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-size:12.5px;line-height:1.38;color:#000000;background:#ffffff}h1{font-size:1.38em;margin:0 0 2px}h2{font-size:1.05em;margin:10px 0 4px;border-bottom:1px solid #000000;padding-bottom:2px}p{margin:3px 0}.sub{color:#333333}.box{border:1px solid #808080;border-radius:5px;padding:6px 8px;margin-top:6px;break-inside:avoid}.tag{display:inline-block;border:1px solid #000000;border-radius:3px;padding:0 4px;font-size:.82em;font-weight:700;margin-right:4px}ol{margin:4px 0 0;padding-left:1.4em}ol li{margin:3px 0}table{width:100%;border-collapse:collapse;margin-top:4px;font-size:.95em}th,td{border:1px solid #808080;padding:4px 6px;text-align:left;vertical-align:top}.items{list-style:none;margin:4px 0 0;padding:0}.items li{border-top:1px solid #808080;padding:4px 0;display:flex;justify-content:space-between;gap:8px;break-inside:avoid}.tally{flex:0 0 auto;white-space:nowrap;font-family:ui-monospace,Consolas,monospace;font-size:.92em}@media print{.screen{display:none}body{padding:0}}';
+    var css = '@page{margin:11mm}*{box-sizing:border-box}body{margin:0;padding:12px 16px;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-size:12.5px;line-height:1.38;color:#000000;background:#ffffff}h1{font-size:1.38em;margin:0 0 2px}h2{font-size:1.05em;margin:10px 0 4px;border-bottom:1px solid #000000;padding-bottom:2px}p{margin:3px 0}.sub{color:#333333}.box{border:1px solid #808080;border-radius:5px;padding:6px 8px;margin-top:6px;break-inside:avoid}.tag{display:inline-block;border:1px solid #000000;border-radius:3px;padding:0 4px;font-size:.82em;font-weight:700;margin-right:4px}ol{margin:4px 0 0;padding-left:1.4em}ol li{margin:3px 0}table{width:100%;border-collapse:collapse;margin-top:4px;font-size:.95em}th,td{border:1px solid #808080;padding:4px 6px;text-align:left;vertical-align:top}.items{list-style:none;margin:4px 0 0;padding:0}.items li{border-top:1px solid #808080;padding:4px 0;display:flex;justify-content:space-between;gap:8px;break-inside:avoid}.tally{flex:0 0 auto;white-space:nowrap;font-family:ui-monospace,Consolas,monospace;font-size:.92em}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}@media (forced-colors:active){body,.box,.tag,table,th,td{background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important}}@media print{.screen{display:none}body{padding:0}}';
     var miscRows = guide.misconceptions.map(function (pair) {
       return '<tr><td>' + esc(pair[0]) + '</td><td>' + esc(pair[1]) + '</td></tr>';
     }).join('\n');
@@ -4626,9 +4625,8 @@
       return '<li><span><strong>' + (idx + 1) + '. ' + esc(String(it.prompt || it.word || ('Task ' + (idx + 1))).trim()) + '</strong></span><span class="tally">[ + ] [ \u2212 ]</span></li>';
     }).join('\n');
     return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
-      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'">\n' +
-      '<meta name="referrer" content="no-referrer">\n' +
-      '<title>' + esc('Teacher DI script: ' + title) + '</title>\n<style>' + css + '</style>\n</head>\n<body>\n' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'; object-src \'none\'">\n' +
+      '<title>' + esc('Teacher DI script: ' + title) + '</title>\n<style>' + css + '</style>\n</head>\n<body>\n<main>\n' +
       '<h1>Teacher DI script: ' + esc(title) + '</h1>\n' +
       '<p class="sub">' + esc(guide.name) + ' &middot; STEM Math Direct Instruction (For the adult; do not hand to the student.)</p>\n' +
       '<p class="screen">To print this page, use Print in your browser&rsquo;s menu.</p>\n' +
@@ -4641,10 +4639,10 @@
       '<li><span class="tag">We Do</span>' + (firstPrompt ? 'Explore Task 1 (&ldquo;' + esc(firstPrompt) + '&rdquo;) together; ask the student to predict the outcome before clicking.' : 'Work Task 1 together, asking the student to predict first and verify on screen.') + '</li>\n' +
       '<li><span class="tag">You Do</span>Student completes the remaining lab tasks independently and explains the evidence or calculation aloud.</li>\n' +
       '<li><span class="tag">3-Step Fix</span>If the student misses: model the matching fix below, rebuild together, then test on a fresh trial.</li>\n</ol>\n' +
-      '<h2>4. Watch-For Misconceptions &amp; Fixes</h2>\n<table data-stem-di-misconceptions="1"><thead><tr><th>If the student...</th><th>What to say and show</th></tr></thead><tbody>\n' +
+      '<h2>4. Watch-For Misconceptions &amp; Fixes</h2>\n<table data-stem-di-misconceptions="1" aria-label="STEM watch-for misconceptions and fixes"><thead><tr><th scope="col">If the student...</th><th scope="col">What to say and show</th></tr></thead><tbody>\n' +
       miscRows + '\n</tbody></table>\n' +
       '<h2>5. Task List &amp; Clipboard Tally</h2>\n<ul class="items" data-stem-di-items="1">\n' + itemRows + '\n</ul>\n' +
-      buildBilingualFamilyDiCueBlock(o.homeLanguages, 'general') + '</body>\n</html>\n';
+      buildBilingualFamilyDiCueBlock(o.homeLanguages, 'general') + '</main>\n</body>\n</html>\n';
   }
 
   var LIFE_DI_GUIDES = {
@@ -4729,10 +4727,10 @@
       o.blocks.forEach(function (b) { if (b && Array.isArray(b.items)) items = items.concat(b.items); });
     }
     var esc = function (s) {
-      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     };
     var firstPrompt = items[0] ? String(items[0].prompt || items[0].word || '').trim() : '';
-    var css = '@page{margin:11mm}*{box-sizing:border-box}body{margin:0;padding:12px 16px;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-size:12.5px;line-height:1.38;color:#000000;background:#ffffff}h1{font-size:1.38em;margin:0 0 2px}h2{font-size:1.05em;margin:10px 0 4px;border-bottom:1px solid #000000;padding-bottom:2px}p{margin:3px 0}.sub{color:#333333}.box{border:1px solid #808080;border-radius:5px;padding:6px 8px;margin-top:6px;break-inside:avoid}.tag{display:inline-block;border:1px solid #000000;border-radius:3px;padding:0 4px;font-size:.82em;font-weight:700;margin-right:4px}ol{margin:4px 0 0;padding-left:1.4em}ol li{margin:3px 0}table{width:100%;border-collapse:collapse;margin-top:4px;font-size:.95em}th,td{border:1px solid #808080;padding:4px 6px;text-align:left;vertical-align:top}.items{list-style:none;margin:4px 0 0;padding:0}.items li{border-top:1px solid #808080;padding:4px 0;display:flex;justify-content:space-between;gap:8px;break-inside:avoid}.tally{flex:0 0 auto;white-space:nowrap;font-family:ui-monospace,Consolas,monospace;font-size:.92em}@media print{.screen{display:none}body{padding:0}}';
+    var css = '@page{margin:11mm}*{box-sizing:border-box}body{margin:0;padding:12px 16px;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-size:12.5px;line-height:1.38;color:#000000;background:#ffffff}h1{font-size:1.38em;margin:0 0 2px}h2{font-size:1.05em;margin:10px 0 4px;border-bottom:1px solid #000000;padding-bottom:2px}p{margin:3px 0}.sub{color:#333333}.box{border:1px solid #808080;border-radius:5px;padding:6px 8px;margin-top:6px;break-inside:avoid}.tag{display:inline-block;border:1px solid #000000;border-radius:3px;padding:0 4px;font-size:.82em;font-weight:700;margin-right:4px}ol{margin:4px 0 0;padding-left:1.4em}ol li{margin:3px 0}table{width:100%;border-collapse:collapse;margin-top:4px;font-size:.95em}th,td{border:1px solid #808080;padding:4px 6px;text-align:left;vertical-align:top}.items{list-style:none;margin:4px 0 0;padding:0}.items li{border-top:1px solid #808080;padding:4px 0;display:flex;justify-content:space-between;gap:8px;break-inside:avoid}.tally{flex:0 0 auto;white-space:nowrap;font-family:ui-monospace,Consolas,monospace;font-size:.92em}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}@media (forced-colors:active){body,.box,.tag,table,th,td{background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important}}@media print{.screen{display:none}body{padding:0}}';
     var miscRows = guide.misconceptions.map(function (pair) {
       return '<tr><td>' + esc(pair[0]) + '</td><td>' + esc(pair[1]) + '</td></tr>';
     }).join('\n');
@@ -4740,9 +4738,8 @@
       return '<li><span><strong>' + (idx + 1) + '. ' + esc(String(it.prompt || it.word || ('Scenario ' + (idx + 1))).trim()) + '</strong></span><span class="tally">[ + ] [ \u2212 ]</span></li>';
     }).join('\n');
     return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
-      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'">\n' +
-      '<meta name="referrer" content="no-referrer">\n' +
-      '<title>' + esc('Teacher DI script: ' + title) + '</title>\n<style>' + css + '</style>\n</head>\n<body>\n' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'; object-src \'none\'">\n' +
+      '<title>' + esc('Teacher DI script: ' + title) + '</title>\n<style>' + css + '</style>\n</head>\n<body>\n<main>\n' +
       '<h1>Teacher DI script: ' + esc(title) + '</h1>\n' +
       '<p class="sub">' + esc(guide.name) + ' &middot; Functional Life Skills Direct Instruction (For the adult / job coach.)</p>\n' +
       '<p class="screen">To print this page, use Print in your browser&rsquo;s menu.</p>\n' +
@@ -4755,10 +4752,10 @@
       '<li><span class="tag">We Do</span>' + (firstPrompt ? 'Walk through Scenario 1 (&ldquo;' + esc(firstPrompt) + '&rdquo;) together; have the student talk through each step before pressing Check.' : 'Walk through Scenario 1 together before independent practice.') + '</li>\n' +
       '<li><span class="tag">You Do</span>Student completes the remaining scenarios independently, fading verbal prompts as confidence builds.</li>\n' +
       '<li><span class="tag">3-Step Fix</span>If the student misses: model the matching fix below, practice one step together, then retry independently.</li>\n</ol>\n' +
-      '<h2>4. Watch-For Errors &amp; Coaching Fixes</h2>\n<table data-life-di-misconceptions="1"><thead><tr><th>If the student...</th><th>What to say and show</th></tr></thead><tbody>\n' +
+      '<h2>4. Watch-For Errors &amp; Coaching Fixes</h2>\n<table data-life-di-misconceptions="1" aria-label="Life skills errors and coaching fixes"><thead><tr><th scope="col">If the student...</th><th scope="col">What to say and show</th></tr></thead><tbody>\n' +
       miscRows + '\n</tbody></table>\n' +
       '<h2>5. Scenario List &amp; Independence Tally</h2>\n<ul class="items" data-life-di-items="1">\n' + itemRows + '\n</ul>\n' +
-      buildBilingualFamilyDiCueBlock(o.homeLanguages, 'general') + '</body>\n</html>\n';
+      buildBilingualFamilyDiCueBlock(o.homeLanguages, 'general') + '</main>\n</body>\n</html>\n';
   }
 
   function buildAacPartnerScriptHtml(cfg) {
@@ -4790,16 +4787,15 @@
     if (coreWords.length >= 2) addPhrase(coreWords[0] + ' + ' + coreWords[1]);
     if (fringeWords.length >= 2) addPhrase(coreWords[0] + ' + ' + fringeWords[1]);
     var esc = function (s) {
-      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     };
-    var css = '@page{margin:11mm}*{box-sizing:border-box}body{margin:0;padding:12px 16px;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-size:12.5px;line-height:1.4;color:#000000;background:#ffffff}h1{font-size:1.38em;margin:0 0 2px}h2{font-size:1.05em;margin:10px 0 4px;border-bottom:1px solid #000000;padding-bottom:2px}p{margin:3px 0}.sub{color:#333333}.box{border:1px solid #808080;border-radius:5px;padding:6px 8px;margin-top:6px;break-inside:avoid}.tag{display:inline-block;border:1px solid #000000;border-radius:3px;padding:0 4px;font-size:.82em;font-weight:700;margin-right:4px}ol{margin:4px 0 0;padding-left:1.4em}ol li{margin:3px 0}table{width:100%;border-collapse:collapse;margin-top:4px;font-size:.95em}th,td{border:1px solid #808080;padding:4px 6px;text-align:left;vertical-align:top}.items{list-style:none;margin:4px 0 0;padding:0}.items li{border-top:1px solid #808080;padding:4px 0;display:flex;justify-content:space-between;gap:8px;break-inside:avoid}.tally{flex:0 0 auto;white-space:nowrap;font-family:ui-monospace,Consolas,monospace;font-size:.92em}@media print{.screen{display:none}body{padding:0}}';
+    var css = '@page{margin:11mm}*{box-sizing:border-box}body{margin:0;padding:12px 16px;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-size:12.5px;line-height:1.4;color:#000000;background:#ffffff}h1{font-size:1.38em;margin:0 0 2px}h2{font-size:1.05em;margin:10px 0 4px;border-bottom:1px solid #000000;padding-bottom:2px}p{margin:3px 0}.sub{color:#333333}.box{border:1px solid #808080;border-radius:5px;padding:6px 8px;margin-top:6px;break-inside:avoid}.tag{display:inline-block;border:1px solid #000000;border-radius:3px;padding:0 4px;font-size:.82em;font-weight:700;margin-right:4px}ol{margin:4px 0 0;padding-left:1.4em}ol li{margin:3px 0}table{width:100%;border-collapse:collapse;margin-top:4px;font-size:.95em}th,td{border:1px solid #808080;padding:4px 6px;text-align:left;vertical-align:top}.items{list-style:none;margin:4px 0 0;padding:0}.items li{border-top:1px solid #808080;padding:4px 0;display:flex;justify-content:space-between;gap:8px;break-inside:avoid}.tally{flex:0 0 auto;white-space:nowrap;font-family:ui-monospace,Consolas,monospace;font-size:.92em}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}@media (forced-colors:active){body,.box,.tag,table,th,td{background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important}}@media print{.screen{display:none}body{padding:0}}';
     var phraseRows = phrases.map(function (ph, idx) {
       return '<li><span><strong>' + (idx + 1) + '. ' + esc(ph) + '</strong> &mdash; point to each symbol naturally while speaking the full sentence</span><span class="tally">[ ] Modeled &nbsp; [ ] Student initiated</span></li>';
     }).join('\n');
     return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
-      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'">\n' +
-      '<meta name="referrer" content="no-referrer">\n' +
-      '<title>' + esc('AAC Partner Modeling Script (ALS): ' + title) + '</title>\n<style>' + css + '</style>\n</head>\n<body>\n' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'; object-src \'none\'">\n' +
+      '<title>' + esc('AAC Partner Modeling Script (ALS): ' + title) + '</title>\n<style>' + css + '</style>\n</head>\n<body>\n<main>\n' +
       '<h1>AAC Partner Modeling Script: ' + esc(title) + '</h1>\n' +
       '<p class="sub">Aided Language Stimulation (ALS) Guide &middot; For communication partners, teachers, and families</p>\n' +
       '<p class="screen">To print this guide, use Print in your browser&rsquo;s menu.</p>\n' +
@@ -4815,13 +4811,13 @@
       '<p><strong>Fringe / topic words:</strong> ' + esc(fringeWords.slice(0, 12).join(', ')) + '</p></div>\n' +
       '<ul class="items" data-aac-als-phrases="1">\n' + phraseRows + '\n</ul>\n' +
       '<h2>3. Quick Troubleshooting</h2>\n' +
-      '<table><thead><tr><th>If the student...</th><th>Partner response</th></tr></thead><tbody>\n' +
+      '<table aria-label="AAC partner troubleshooting responses"><thead><tr><th scope="col">If the student...</th><th scope="col">Partner response</th></tr></thead><tbody>\n' +
       '<tr><td>Taps repeatedly or explores buttons playfully</td><td>Attribute natural meaning to one tap (&ldquo;Oh, you found ' + esc(coreWords[0]) + '!&rdquo;) and keep the interaction warm and low-pressure.</td></tr>\n' +
       '<tr><td>Does not respond within 5 seconds</td><td>Wait the full 10 seconds, then gently model the target symbol yourself without testing.</td></tr>\n' +
       '<tr><td>Communicates by gesture, vocalization, or gaze</td><td>Honor all communication modes as valid, then map the meaning onto the AAC board (&ldquo;You pointed there &mdash; ' + esc(phrases[0] || 'look') + '!&rdquo;).</td></tr>\n' +
       '</tbody></table>\n' +
       buildBilingualFamilyDiCueBlock(o.homeLanguages, 'aac') +
-      '</body>\n</html>\n';
+      '</main>\n</body>\n</html>\n';
   }
 
   function buildSelCoachingScriptHtml(cfg) {
@@ -4830,9 +4826,9 @@
     var activities = Array.isArray(o.activities) ? o.activities.slice() : [];
     var steps = Array.isArray(o.steps) ? o.steps.filter(Boolean) : [];
     var esc = function (s) {
-      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     };
-    var css = '@page{margin:11mm}*{box-sizing:border-box}body{margin:0;padding:12px 16px;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-size:12.5px;line-height:1.4;color:#000000;background:#ffffff}h1{font-size:1.38em;margin:0 0 2px}h2{font-size:1.05em;margin:10px 0 4px;border-bottom:1px solid #000000;padding-bottom:2px}p{margin:3px 0}.sub{color:#333333}.box{border:1px solid #808080;border-radius:5px;padding:6px 8px;margin-top:6px;break-inside:avoid}.tag{display:inline-block;border:1px solid #000000;border-radius:3px;padding:0 4px;font-size:.82em;font-weight:700;margin-right:4px}ol{margin:4px 0 0;padding-left:1.4em}ol li{margin:3px 0}table{width:100%;border-collapse:collapse;margin-top:4px;font-size:.95em}th,td{border:1px solid #808080;padding:4px 6px;text-align:left;vertical-align:top}.items{list-style:none;margin:4px 0 0;padding:0}.items li{border-top:1px solid #808080;padding:4px 0;display:flex;justify-content:space-between;gap:8px;break-inside:avoid}.tally{flex:0 0 auto;white-space:nowrap;font-family:ui-monospace,Consolas,monospace;font-size:.92em}@media print{.screen{display:none}body{padding:0}}';
+    var css = '@page{margin:11mm}*{box-sizing:border-box}body{margin:0;padding:12px 16px;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-size:12.5px;line-height:1.4;color:#000000;background:#ffffff}h1{font-size:1.38em;margin:0 0 2px}h2{font-size:1.05em;margin:10px 0 4px;border-bottom:1px solid #000000;padding-bottom:2px}p{margin:3px 0}.sub{color:#333333}.box{border:1px solid #808080;border-radius:5px;padding:6px 8px;margin-top:6px;break-inside:avoid}.tag{display:inline-block;border:1px solid #000000;border-radius:3px;padding:0 4px;font-size:.82em;font-weight:700;margin-right:4px}ol{margin:4px 0 0;padding-left:1.4em}ol li{margin:3px 0}table{width:100%;border-collapse:collapse;margin-top:4px;font-size:.95em}th,td{border:1px solid #808080;padding:4px 6px;text-align:left;vertical-align:top}.items{list-style:none;margin:4px 0 0;padding:0}.items li{border-top:1px solid #808080;padding:4px 0;display:flex;justify-content:space-between;gap:8px;break-inside:avoid}.tally{flex:0 0 auto;white-space:nowrap;font-family:ui-monospace,Consolas,monospace;font-size:.92em}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}@media (forced-colors:active){body,.box,.tag,table,th,td{background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important}}@media print{.screen{display:none}body{padding:0}}';
     var routineList = steps.length ? steps : [
       'Notice one body cue while calm (e.g., shoulders tight, fast breath, restless hands).',
       'Practice choosing one tool on screen (First-Then step, focus timer, or paced breathing).',
@@ -4843,9 +4839,8 @@
       return '<li><span><strong>' + (idx + 1) + '. ' + esc(typeof st === 'string' ? st : (st.text || st.label || '')) + '</strong></span><span class="tally">[ ] Modeled &nbsp; [ ] Rehearsed calm</span></li>';
     }).join('\n');
     return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
-      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'">\n' +
-      '<meta name="referrer" content="no-referrer">\n' +
-      '<title>' + esc('Teach-When-Calm Coaching Script: ' + title) + '</title>\n<style>' + css + '</style>\n</head>\n<body>\n' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'; object-src \'none\'">\n' +
+      '<title>' + esc('Teach-When-Calm Coaching Script: ' + title) + '</title>\n<style>' + css + '</style>\n</head>\n<body>\n<main>\n' +
       '<h1>Teach-When-Calm Coaching Script: ' + esc(title) + '</h1>\n' +
       '<p class="sub">Direct Instruction for Executive Function &amp; Regulation &middot; Non-scored, private student toolkit</p>\n' +
       '<p class="screen">To print this guide, use Print in your browser&rsquo;s menu.</p>\n' +
@@ -4862,13 +4857,13 @@
       '<h2>3. Rehearsal Checklist</h2>\n' +
       '<ul class="items" data-sel-di-items="1">\n' + stepRows + '\n</ul>\n' +
       '<h2>4. Coaching Watch-Fors</h2>\n' +
-      '<table><thead><tr><th>If the student...</th><th>Supportive adult response</th></tr></thead><tbody>\n' +
+      '<table aria-label="SEL coaching watch-fors and adult responses"><thead><tr><th scope="col">If the student...</th><th scope="col">Supportive adult response</th></tr></thead><tbody>\n' +
       '<tr><td>Refuses the toolkit while already overwhelmed</td><td>Drop verbal demands, offer space or a single quiet choice, and revisit the toolkit later when calm.</td></tr>\n' +
       '<tr><td>Gets stuck on Step 1 of a multi-step task</td><td>Shrink Step 1 into a 60-second micro-step (&ldquo;Write your name and read line 1&rdquo;) and celebrate starting.</td></tr>\n' +
       '<tr><td>Treats a break pass as a punishment or avoidance</td><td>Frame breaks neutrally as an energy tool everyone uses to reset and return to Step 1.</td></tr>\n' +
       '</tbody></table>\n' +
       buildBilingualFamilyDiCueBlock(o.homeLanguages, 'sel') +
-      '</body>\n</html>\n';
+      '</main>\n</body>\n</html>\n';
   }
 
   function buildCompileDiScriptHtml(cfg) {
@@ -4879,23 +4874,22 @@
     var kind = String(o.kind || 'activity').replace(/\s+/g, ' ').trim();
     var items = Array.isArray(o.items) ? o.items.filter(Boolean) : [];
     var esc = function (s) {
-      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     };
     var steps = (o.steps && typeof o.steps === 'object') ? o.steps : {};
     var iDoText = String(steps.iDo || 'Preview the activity directions and think aloud through one parallel example so students see how to check evidence before clicking.');
     var weDoText = String(steps.weDo || 'Work through Item 1 together aloud; ask students to explain why distractor choices do not fit.');
     var youDoText = String(steps.youDo || 'Students complete the remaining items independently on their device or paper sheet.');
     var fixText = String(steps.fix || 'On any miss: give the model immediately, rehearse it together, have the student repeat it independently, and recheck 2 items later.');
-    var css = '@page{margin:11mm}*{box-sizing:border-box}body{margin:0;padding:12px 16px;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-size:12.5px;line-height:1.4;color:#000000;background:#ffffff}h1{font-size:1.38em;margin:0 0 2px}h2{font-size:1.05em;margin:10px 0 4px;border-bottom:1px solid #000000;padding-bottom:2px}p{margin:3px 0}.sub{color:#333333}.box{border:1px solid #808080;border-radius:5px;padding:6px 8px;margin-top:6px;break-inside:avoid}.tag{display:inline-block;border:1px solid #000000;border-radius:3px;padding:0 4px;font-size:.82em;font-weight:700;margin-right:4px}ol{margin:4px 0 0;padding-left:1.4em}ol li{margin:3px 0}.items{list-style:none;margin:4px 0 0;padding:0}.items li{border-top:1px solid #808080;padding:4px 0;display:flex;justify-content:space-between;gap:8px;break-inside:avoid}.tally{flex:0 0 auto;white-space:nowrap;font-family:ui-monospace,Consolas,monospace;font-size:.92em}.di-paper-log{border:1px solid #444;border-radius:6px;padding:6px 9px;margin:10px 0 4px;font-size:12px;break-inside:avoid;page-break-inside:avoid}@media print{.screen{display:none}body{padding:0}}';
+    var css = '@page{margin:11mm}*{box-sizing:border-box}body{margin:0;padding:12px 16px;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-size:12.5px;line-height:1.4;color:#000000;background:#ffffff}h1{font-size:1.38em;margin:0 0 2px}h2{font-size:1.05em;margin:10px 0 4px;border-bottom:1px solid #000000;padding-bottom:2px}p{margin:3px 0}.sub{color:#333333}.box{border:1px solid #808080;border-radius:5px;padding:6px 8px;margin-top:6px;break-inside:avoid}.tag{display:inline-block;border:1px solid #000000;border-radius:3px;padding:0 4px;font-size:.82em;font-weight:700;margin-right:4px}ol{margin:4px 0 0;padding-left:1.4em}ol li{margin:3px 0}.items{list-style:none;margin:4px 0 0;padding:0}.items li{border-top:1px solid #808080;padding:4px 0;display:flex;justify-content:space-between;gap:8px;break-inside:avoid}.tally{flex:0 0 auto;white-space:nowrap;font-family:ui-monospace,Consolas,monospace;font-size:.92em}.di-paper-log{border:1px solid #444;border-radius:6px;padding:6px 9px;margin:10px 0 4px;font-size:12px;break-inside:avoid;page-break-inside:avoid}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}@media (forced-colors:active){body,.box,.tag,.di-paper-log{background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important}}@media print{.screen{display:none}body{padding:0}}';
     var itemRows = items.slice(0, 30).map(function (it, idx) {
       var p = typeof it === 'string' ? it : String(it.prompt || it.title || it.word || ('Item ' + (idx + 1))).trim();
       var ans = (it && typeof it === 'object' && it.answer) ? (' — Key: ' + String(it.answer).trim()) : '';
       return '<li><span><strong>' + (idx + 1) + '. ' + esc(p) + '</strong>' + (ans ? '<br><small>' + esc(ans) + '</small>' : '') + '</span><span class="tally">[ + ] [ \u2212 ]</span></li>';
     }).join('\n');
     return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
-      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'">\n' +
-      '<meta name="referrer" content="no-referrer">\n' +
-      '<title>' + esc('Teacher DI script: ' + title) + '</title>\n<style>' + css + '</style>\n</head>\n<body>\n' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'; object-src \'none\'">\n' +
+      '<title>' + esc('Teacher DI script: ' + title) + '</title>\n<style>' + css + '</style>\n</head>\n<body>\n<main>\n' +
       '<h1>Teacher DI script: ' + esc(title) + '</h1>\n' +
       '<p class="sub">Compiled ' + esc(kind) + ' &middot; Direct Instruction Launch Guide (For the teacher.)</p>\n' +
       '<p class="screen">To print this page, use Print in your browser&rsquo;s menu.</p>\n' +
@@ -4910,7 +4904,7 @@
       '<ul class="items" data-compile-di-items="1">\n' + (itemRows || '<li><span>Walk through each screen or section in order with the student.</span><span class="tally">[ + ] [ \u2212 ]</span></li>') + '\n</ul>\n' +
       buildBilingualFamilyDiCueBlock(o.homeLanguages, 'general') +
       '<div class="di-paper-log" data-di-paper-log="1"><p><strong>Quick session log</strong> &mdash; Date: ____________ &nbsp; Group / code: ________________ &nbsp; Got it (+): ____ / ____</p><p>Ask again next session: ___________________________________________________________</p></div>\n' +
-      '</body>\n</html>\n';
+      '</main>\n</body>\n</html>\n';
   }
 
   function buildPackDiScriptHtml(pack) {

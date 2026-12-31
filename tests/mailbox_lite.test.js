@@ -120,6 +120,32 @@ it('keeps the Lite room key in the fragment and preserves full mailbox links', (
   expect(parse('allo_mb', full).k).toBe('original');
 });
 
+it('verifies the returning Lite participant before a new student bridge is active', async () => {
+  const server = deploy(admin);
+  const send = body => server(body.a, body);
+  const teacher = { url, code: c, secret: k };
+  await exchange(url, { a: 'open', c, admin, k }, null, send);
+  await exchange(url, { a: 'dset', c, admin, p: 's', d: { currentResourceId: 'reader' } }, teacher, send);
+  const { uid, pt } = await exchange(url, { a: 'join', c, k }, null, send);
+  const reads = [];
+  const call = new Function('crypto', 'window', '_alloMbBridgeState', '_alloMailboxFetch',
+    section('function _alloBase64UrlEncode(', '// Self-contained homework packs:') +
+    section('async function _alloLiteExchange(', 'async function _alloMailboxFetch(') +
+    'return _alloMailboxCallNow;'
+  )(webcrypto, { __alloEnsureMailboxLiteCodec: async () => codec }, null, (_, body) => {
+    reads.push(body);
+    return send(body);
+  });
+  const request = { a: 'dget', c, uid, pt, ps: [{ p: 's' }] };
+  const probe = { url, code: c, secret: k, current: () => true };
+  const result = await call(url, request, null, probe);
+  expect(result.docs[0].d.currentResourceId).toBe('reader');
+  expect(reads).toHaveLength(1);
+  expect(JSON.stringify(reads)).not.toContain(k);
+  await expect(call(url, request)).rejects.toThrow(/Lite session unavailable/);
+  expect(reads).toHaveLength(1);
+});
+
 it('uses the production teacher start, preflight and QR with a fresh key and refuses old deployments', async () => {
   const handlers = readFileSync('host_handlers_source.jsx', 'utf8');
   const start = sliceBetween(handlers, 'const startMailboxLiveSession =', 'const resumeMailboxLiveSession =', { file: 'host_handlers_source.jsx' });

@@ -19879,6 +19879,7 @@ var CLASSIFY_CASES = [
         h('canvas', {
           ref: canvasRef,
           role: 'img',
+          'data-a11y-static': 'true',
           'aria-labelledby': headingId,
           'aria-describedby': summaryId,
           'data-dino-trackway-canvas': 'true',

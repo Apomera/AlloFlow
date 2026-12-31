@@ -214,14 +214,36 @@ describe('3. regenerate and repair keep the answer-cue safeguards', () => {
     evidencePrompt: 'Why?', evidenceOptions: ['Proof ' + i, 'Noise a' + i, 'Noise b' + i, 'Noise c' + i], correctEvidence: 'Proof ' + i, conceptLabel: 'c', ...extra
   });
 
+  function recordChanges(generatedContent) {
+    const deps = { generatedContent, setGeneratedContent: vi.fn(), setHistory: vi.fn(), t: identity, isTeacherMode: true };
+    return vi.fn(createHandlers(deps).handleQuizQuestionAction);
+  }
+
+  async function approveProposal(handler, target, action) {
+    expect(handler.mock.calls.map(call => call[1])).toEqual(['preview-change']);
+    expect(handler.mock.calls[0][2].action).toBe(action);
+    const panel = document.querySelector('[data-quiz-change-review="' + target + '"]');
+    expect(panel).toBeTruthy();
+    const accept = panel.querySelector('[data-quiz-accept-removal]');
+    const save = panel.querySelector('[data-quiz-save-changes]');
+    if (accept) {
+      expect(save.disabled).toBe(true);
+      await act(async () => accept.click());
+    }
+    expect(save.disabled).toBe(false);
+    await act(async () => save.click());
+    expect(handler.mock.calls.filter(call => call[1] === action)).toHaveLength(1);
+  }
+
   it('a regenerated item gets the cue rules, no old key check, and a key off the over-used position', async () => {
     const prompts = [];
     const questions = [ae(0), ae(1), ae(2, { factCheck: 'SECRET_FACTCHECK_TEXT', keyCheck: { status: 'confirmed', checkedKey: 'x' } })];
     const callGemini = vi.fn(async prompt => { prompts.push(String(prompt)); return JSON.stringify(ae(9)); });
-    const handleQuizQuestionAction = vi.fn(async () => ({ status: 'queued' }));
+    const generatedContent = { id: 'quiz-regen', type: 'quiz', title: 'T', data: { questions } };
+    const handleQuizQuestionAction = recordChanges(generatedContent);
     await render(React.createElement(QuizView, quizBase({
       isTeacherMode: true, isEditingQuiz: true, callGemini, handleQuizQuestionAction, inputText: 'Source.',
-      generatedContent: { id: 'quiz-regen', type: 'quiz', title: 'T', data: { questions } }
+      generatedContent
     })));
     const regen = [...host.querySelectorAll('button')].filter(el => ['Regenerate item', 'quiz.authoring.regenerate'].includes(el.textContent.trim()));
     expect(regen.length).toBe(3);
@@ -231,6 +253,7 @@ describe('3. regenerate and repair keep the answer-cue safeguards', () => {
     expect(prompts[0].includes('ANSWER-CUE RULES'), 'cue rules in the regenerate prompt').toBe(true);
     expect(prompts[0].includes('SECRET_FACTCHECK_TEXT'), 'old fact check sent to the AI').toBe(false);
     expect(prompts[0].includes('keyCheck'), 'old key check sent to the AI').toBe(false);
+    await approveProposal(handleQuizQuestionAction, 2, 'replace');
     const call = handleQuizQuestionAction.mock.calls.find(c => c[1] === 'replace');
     expect(call).toBeTruthy();
     const replacement = call[2];
@@ -248,17 +271,24 @@ describe('3. regenerate and repair keep the answer-cue safeguards', () => {
     checked.keyCheck = keyQuality.readFactCheck(CONFIRMED, checked);
     const broken = { type: 'mcq', question: 'Broken?', options: ['A1', 'B1', 'C1', 'D1'], correctAnswer: 'Not an option', conceptLabel: 'c' };
     const callGemini = vi.fn(async prompt => { prompts.push(String(prompt)); return JSON.stringify({ questions: mcqs }); });
-    const handleQuizQuestionAction = vi.fn();
+    // The repair is deliberately requested for eight items, including six missing ones.
+    const generatedContent = { id: 'quiz-repair', type: 'quiz', title: 'T',
+      data: { questions: [checked, broken], requestedItemTypeMix: { mcq: mcqs.length } } };
+    const handleQuizQuestionAction = recordChanges(generatedContent);
     await render(React.createElement(QuizView, quizBase({
       isTeacherMode: true, callGemini, handleQuizQuestionAction, inputText: 'Source.',
-      generatedContent: { id: 'quiz-repair', type: 'quiz', title: 'T', data: { questions: [checked, broken] } }
+      generatedContent
     })));
+    const plan = host.querySelector('[data-quiz-repair-all]');
+    expect(plan.open).toBe(false);
+    await act(async () => plan.querySelector('summary').click());
     const fix = buttonNamed('Fix flagged and missing items');
     expect(fix).toBeTruthy();
     await act(async () => fix.click());
     await flush(20);
     expect(prompts[0].includes('ANSWER-CUE RULES'), 'cue rules in the repair prompt').toBe(true);
     expect(prompts[0].includes('Verified Correct Answer'), 'old fact check sent to the AI').toBe(false);
+    await approveProposal(handleQuizQuestionAction, 'all', 'replace-all');
     const call = handleQuizQuestionAction.mock.calls.find(c => c[1] === 'replace-all');
     expect(call).toBeTruthy();
     const repaired = call[2].questions;

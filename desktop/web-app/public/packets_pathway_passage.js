@@ -8,9 +8,8 @@
     active = null;
     if (prior) prior.cleanup();
   }
-
-  function setSlow(enabled) {
-    if (active && typeof active.setSlow === 'function') active.setSlow(enabled);
+  if (root && typeof root.addEventListener === 'function') {
+    root.addEventListener('pagehide', stop);
   }
 
   function readJson(file) {
@@ -110,7 +109,7 @@
       if (typeof options.playWord === 'function') {
         options.playWord(cleanWord, done);
       } else if (options.speech && typeof options.speech.speak === 'function') {
-        options.speech.speak(cleanWord, isSlowNow() ? 0.85 : 0.96, done, done);
+        options.speech.speak(cleanWord, options.slow ? 0.85 : 0.96, done, done);
       } else {
         done();
       }
@@ -213,26 +212,6 @@
       });
     }
 
-    var slowOverride = null;
-    function isSlowNow() {
-      if (typeof slowOverride === 'boolean') return slowOverride;
-      if (options && typeof options.isSlow === 'function') {
-        try { return Boolean(options.isSlow()); } catch (_) {}
-      }
-      return Boolean(options && options.slow);
-    }
-    function notifyState(isPlaying) {
-      if (options && typeof options.onStateChange === 'function') {
-        try { options.onStateChange(Boolean(isPlaying)); } catch (_) {}
-      }
-    }
-    function setMountedSlow(enabled) {
-      slowOverride = typeof enabled === 'boolean' ? enabled : null;
-      if (active && active.control === pause && typeof active.updateRate === 'function') {
-        active.updateRate(isSlowNow());
-      }
-    }
-
     function togglePause() {
       if (!active || active.control !== pause) return;
       if (active.paused) {
@@ -293,14 +272,6 @@
       var run = {
         control: pause,
         paused: false,
-        updateRate: function (slow) {
-          if (player) {
-            try { player.playbackRate = slow ? 0.85 : 1; } catch (_) {}
-          }
-        },
-        setSlow: function (enabled) {
-          setMountedSlow(enabled);
-        },
         cleanup: function () {
           stopKaraoke();
           if (player) {
@@ -315,25 +286,21 @@
           pause.hidden = end.hidden = true;
           pause.textContent = 'Pause';
           notice.textContent = '';
-          notifyState(false);
         },
         pause: function () {
           stopKaraoke();
           if (player) player.pause();
           else if (options.speech) options.speech.cancel();
-          notice.textContent = 'Paused at paragraph ' + ((current ? current.p : 0) + 1) + '.';
-          notifyState(false);
+          notice.textContent = 'Paused at paragraph ' + (current.p + 1) + '.';
         },
         resume: function () {
-          notifyState(true);
           if (player) {
-            notice.textContent = 'Reading paragraph ' + ((current ? current.p : 0) + 1) + '.';
+            notice.textContent = 'Reading paragraph ' + (current.p + 1) + '.';
             startClip(player, current);
           } else next();
         }
       };
       active = run;
-      notifyState(true);
       function endRead(message) {
         if (active !== run) return;
         stop();
@@ -347,8 +314,8 @@
           player = null;
           device();
         }
-        var marks = sent && clips && clips.marks && Array.isArray(clips.marks[sent.key]) ? clips.marks[sent.key] : null;
-        var timeline = sent ? computeTimeline(sent.text) : [];
+        var marks = clips && clips.marks && Array.isArray(clips.marks[sent.key]) ? clips.marks[sent.key] : null;
+        var timeline = computeTimeline(sent.text);
         function syncWords() {
           if (active !== run || player !== audio || run.paused || audio.paused) return;
           if (marks && marks.length) {
@@ -383,7 +350,7 @@
           endRead('Read-aloud is unavailable. The full passage is here to read.');
         }
         highlightWord(0);
-        if (!speech || !speech.speak(current.text, isSlowNow() ? 0.85 : 0.96, advance, unavailable, { onWordIndex: highlightWord })) unavailable();
+        if (!speech || !speech.speak(current.text, options.slow ? 0.85 : 0.96, advance, unavailable, { onWordIndex: highlightWord })) unavailable();
       }
       function advance() {
         if (active !== run || run.paused) return;
@@ -399,7 +366,6 @@
         if (!host.isConnected) { stop(); return; }
         current = sentences[index];
         if (!current) { endRead('End of passage.'); return; }
-        notifyState(true);
         pause.hidden = false;
         notice.textContent = 'Reading paragraph ' + (current.p + 1) + '.';
         current.node.classList.add('is-speaking');
@@ -410,7 +376,7 @@
         if (typeof src === 'string' && /^data:audio\//.test(src) && typeof root.Audio === 'function') {
           try {
             player = new root.Audio(src);
-            player.playbackRate = isSlowNow() ? 0.85 : 1;
+            player.playbackRate = options.slow ? 0.85 : 1;
             player.onended = advance;
             startClip(player, current);
             return;
@@ -420,12 +386,10 @@
       }
       recording(passage.id).then(function (bank) { clips = bank; next(); });
     }
-    return {
-      stop: function () { if (active && active.control === pause) stop(); },
-      setSlow: setMountedSlow,
-      isPlaying: function () { return Boolean(active && active.control === pause && !active.paused); }
-    };
   }
 
-  root.AlloPathwayPassage = { mount: mount, stop: stop, setSlow: setSlow };
+  if (root && typeof root.addEventListener === 'function') {
+    root.addEventListener('pagehide', stop);
+  }
+  root.AlloPathwayPassage = { mount: mount, stop: stop };
 })(typeof window === 'object' ? window : globalThis);

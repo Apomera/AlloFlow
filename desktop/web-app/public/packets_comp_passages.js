@@ -4034,7 +4034,7 @@
         item('e23_pond_q4', 'comp_vocab_context',
           'In Paragraph 3, what are "tadpoles"?',
           [
-            'Young frogs with long tails that grow legs over many weeks',
+            'Young frogs with long tails that later grow legs',
             'Tall green plants that grow along the muddy edge of the pond',
             'Shiny dragonfly wings drying in the warm summer sun',
             'Wooden paths that help students walk near the water',
@@ -4044,7 +4044,7 @@
         item('e23_pond_q5', 'comp_author_craft',
           'Why does the author describe spring, summer, fall, and winter in order?',
           [
-            'To show how pond animals change what they do during each season of the year',
+            'To show how pond animals act in each season of the year',
             'To prove that summer is the only season students can visit the pond',
             'To explain why birds dislike building nests near water',
             'To list every fish species found in nearby lakes',
@@ -4078,7 +4078,7 @@
         item('e23_poll_q1', 'comp_main_idea',
           'What is the main idea of this passage?',
           [
-            'Bees, butterflies, and moths carry pollen between flowers so plants can make fruit and seeds.',
+            'Bees, butterflies, and moths move pollen so plants make seeds.',
             'Only honey bees living in huge hives can visit backyard vegetable gardens.',
             'Brightly colored flowers never grow unless children water them every hour.',
             'Moths only fly during sunny mornings when bees are resting.',
@@ -4103,7 +4103,7 @@
         item('e23_poll_q4', 'comp_vocab_context',
           'In Paragraph 2, what is "pollen"?',
           [
-            'Yellow dust from a flower that sticks to a bee and helps plants make seeds',
+            'Yellow flower dust that helps plants grow seeds',
             'Sweet juice stored inside a hive during the cold winter',
             'A hollow stem where a solitary bee builds its small nest',
             'A flat petal where a butterfly rests in the shade',
@@ -4113,7 +4113,7 @@
         item('e23_poll_q5', 'comp_author_craft',
           'Why does the author include solitary bees, butterflies, and moths in addition to honey bees?',
           [
-            'To show that many different backyard animals work together to help plants grow',
+            'To show that many backyard animals help plants grow',
             'To argue that honey bees are less helpful than butterflies',
             'To warn readers that moths eat all the pumpkins in a garden',
             'To explain how to build a wooden beehive at school',
@@ -4146,7 +4146,7 @@
         item('e23_lib_q1', 'comp_main_idea',
           'What is the main idea of this passage?',
           [
-            'School libraries organize books clearly so students can find, borrow, and care for them.',
+            'Libraries organize books so students can find and care for them.',
             'Students should only borrow funny picture books about dogs during library visits.',
             'Computers in the library replace all shelf signs and paper due slips.',
             'Older children are not allowed to read books from the new-reader shelf.',
@@ -4171,7 +4171,7 @@
         item('e23_lib_q4', 'comp_vocab_context',
           'In Paragraph 7, what is a "due" day on the paper slip?',
           [
-            'The day a student should bring the borrowed book back to the library',
+            'The day to bring a borrowed book back',
             'The day the teacher reads a funny book aloud on the rug',
             'The day the author first wrote the story',
             'The day new shelves are built near the window',
@@ -4181,7 +4181,7 @@
         item('e23_lib_q5', 'comp_author_craft',
           'Why does the author list rules like using clean hands and a bookmark in Paragraph 8?',
           [
-            'To teach readers simple habits that keep shared library books in good shape',
+            'To teach simple habits that keep shared books safe',
             'To show that library books are too fragile for young students to hold',
             'To explain how librarians type titles into the computer',
             'To compare comic books with long chapter books',
@@ -4215,7 +4215,7 @@
         item('e23_snail_q1', 'comp_main_idea',
           'What is this passage mainly about?',
           [
-            'How a land snail\'s body parts and habits help it move, eat, and stay safe.',
+            'How a snail\'s body parts help it move, eat, and survive.',
             'Why snails are the fastest insects living on school sidewalks.',
             'How to build a permanent glass snail tank in every classroom.',
             'Why slugs grow taller shells than ocean clams.',
@@ -4240,7 +4240,7 @@
         item('e23_snail_q4', 'comp_vocab_context',
           'In Paragraph 2, what does "seals" mean when a snail pulls inside its shell on a hot day?',
           [
-            'Closes the opening tightly with a thin dry layer to stay safe',
+            'Closes the opening tightly with a thin dry layer',
             'Paints the outside of the shell with bright yellow pollen',
             'Drops the old shell behind a log and crawls away',
             'Swims across a deep puddle like an ocean animal',
@@ -4250,7 +4250,7 @@
         item('e23_snail_q5', 'comp_author_craft',
           'Why does the author remind readers at the end to look closely but leave snails where they are?',
           [
-            'Because a snail\'s soft body can be hurt easily if people handle or move it',
+            'A snail\'s soft body is hurt easily if handled',
             'Because snails bite anyone who walks near a sidewalk',
             'Because snails disappear forever if touched by rainwater',
             'Because teachers never allow students to look at nature outdoors',
@@ -4283,7 +4283,7 @@
         item('e23_bean_q1', 'comp_main_idea',
           'What does this passage mainly explain?',
           [
-            'The step-by-step stages of how a bean seed sprouts and grows into a new plant.',
+            'How a bean seed sprouts and grows into a new plant.',
             'Why dry bean seeds grow faster in dark closets than in sunny windows.',
             'How to cook vegetable soup using purple bean flowers.',
             'Why gardeners throw away dry bean pods at the end of summer.',
@@ -4298,7 +4298,7 @@
         item('e23_bean_q3', 'comp_inference',
           'Why did the class press each bean against the clear side of the plastic cup?',
           [
-            'So students could watch the root, stem, and root hairs grow without digging up the seed',
+            'So students could watch the root and stem grow clearly',
             'Because bean seeds cannot touch wet soil in the middle of a cup',
             'To keep sunlight from reaching the green leaves',
             'So the cups would stay lighter when carried home',
@@ -4308,7 +4308,7 @@
         item('e23_bean_q4', 'comp_vocab_context',
           'In Paragraph 3, what is the bean\'s "coat"?',
           [
-            'The hard outer layer that protects the tiny plant inside the seed',
+            'The hard outer layer around the bean seed',
             'A warm wool jacket worn by gardeners in spring',
             'The green pod that hangs from a tall flower stem',
             'The ruler students use to measure stems each morning',
@@ -4352,7 +4352,7 @@
         item('e23_guard_q1', 'comp_main_idea',
           'What is this passage mostly about?',
           [
-            'How a crossing guard helps students and drivers cross busy school streets safely.',
+            'How a crossing guard keeps busy school streets safe.',
             'Why crossing guards only work on sunny afternoons after school ends.',
             'How to ride a bicycle quickly across white street lines.',
             'Why drivers do not need to slow down when they see a bright vest.',
@@ -4367,7 +4367,7 @@
         item('e23_guard_q3', 'comp_inference',
           'Why does the crossing guard wear a bright vest and step out with a tall red sign?',
           [
-            'So drivers can spot the guard from far away and know when to stop',
+            'So drivers can spot the guard early and stop',
             'To match the color of the school playground slides',
             'Because crossing guards cannot blow whistles without a red sign',
             'To keep rain off the guard\'s shoes on wet mornings',
@@ -4377,7 +4377,7 @@
         item('e23_guard_q4', 'comp_vocab_context',
           'In Paragraph 4, what is the "curb"?',
           [
-            'The raised edge of the sidewalk where children wait before stepping into the street',
+            'The raised sidewalk edge where children wait',
             'The loud whistle the guard blows if a car keeps moving',
             'The bright vest worn over a raincoat on snowy mornings',
             'The card a class makes to thank its crossing guard',
@@ -4421,7 +4421,7 @@
         item('e23_bake_q1', 'comp_main_idea',
           'What is this passage mostly about?',
           [
-            'The careful steps and tools bakers use early in the morning to make fresh bread.',
+            'How bakers mix, shape, and bake fresh bread.',
             'Why bakers only sell birthday cakes after sunset.',
             'How to grow wheat flour inside a warm kitchen bowl.',
             'Why whole grain bread never needs a timer in the oven.',
@@ -4446,7 +4446,7 @@
         item('e23_bake_q4', 'comp_vocab_context',
           'In Paragraph 2, what is "yeast"?',
           [
-            'A tiny living ingredient that eats a little sugar and makes gas bubbles in dough',
+            'A tiny living helper that makes gas bubbles in dough',
             'A flat wooden paddle used to slide hot loaves out of the oven',
             'A crunchy crust brushed with seeds before baking',
             'A metal rack where finished loaves cool by the door',
@@ -4456,7 +4456,7 @@
         item('e23_bake_q5', 'comp_author_craft',
           'Why does the author compare trapped bubbles in dough to air in a balloon in Paragraph 4?',
           [
-            'To help readers picture how stretchy dough holds gas bubbles inside as it rises',
+            'To show how stretchy dough traps gas bubbles',
             'To show that bread should be tied with string before baking',
             'To warn bakers that every loaf will pop in the oven',
             'To explain why muffins rise faster than loaves',
@@ -4490,7 +4490,7 @@
         item('e23_snow_q1', 'comp_main_idea',
           'What is this passage mainly about?',
           [
-            'How snowflakes form in cold clouds, why they look white, and how snow helps nature and people.',
+            'How snowflakes form, look white, and help nature.',
             'Why dry snow makes much better snowmen than heavy wet snow.',
             'How to build winter tunnels for birds flying south.',
             'Why two snowflakes from the same cloud always match exactly.',
@@ -4515,7 +4515,7 @@
         item('e23_snow_q4', 'comp_vocab_context',
           'In Paragraph 11, what does a "weather watcher" do with a flat board and a ruler?',
           [
-            'Measures how deep the new snow is after a storm',
+            'Measures how deep the new snow is',
             'Catches rain drops before they turn into gray clouds',
             'Melts mountain snow to fill city rivers faster',
             'Draws six-sided stars on dark winter cloth',
@@ -4525,7 +4525,7 @@
         item('e23_snow_q5', 'comp_author_craft',
           'Why does the author suggest catching snowflakes on a dark cloth at the end?',
           [
-            'Because clear white-looking flakes stand out clearly against a dark background before they melt',
+            'So white flakes stand out clearly against the cloth',
             'Because dark cloth freezes snowflakes so they never melt indoors',
             'To prove that snowflakes have only four flat sides',
             'To help students measure how heavy wet snow feels',
@@ -4558,7 +4558,7 @@
         item('e23_lant_q1', 'comp_main_idea',
           'What lesson does Maya learn by the end of the story?',
           [
-            'Staying calm and moving slowly helps frightened animals feel safe.',
+            'Moving calmly and slowly helps shy animals feel safe.',
             'Lanterns should never be carried on evening park walks.',
             'Running quickly is the fastest way to catch a shy puppy.',
             'Dogs prefer to hide under cedar bushes instead of going home.',
@@ -4573,7 +4573,7 @@
         item('e23_lant_q3', 'comp_inference',
           'Why did Eli sit cross-legged on the gravel and speak quietly?',
           [
-            'He wanted to look smaller and calmer so Biscuit would stop trembling and trust him.',
+            'He wanted to look calm so Biscuit would trust him.',
             'He was too tired from walking to stand up beside the bench.',
             'He dropped his mitten and was searching the gravel in the dark.',
             'Maya told him to stay behind while she ran to the park gate.',
@@ -4627,7 +4627,7 @@
         item('e23_kite_q1', 'comp_main_idea',
           'What is the central message of this story?',
           [
-            'Testing a thoughtful fix—and listening to a helpful tip—can turn failure into success.',
+            'Testing a thoughtful fix can turn crashes into steady flight.',
             'Running faster always fixes a spinning paper kite without changing its design.',
             'Handmade kites can never fly as well as store-bought plastic kites.',
             'Windy afternoons are too stormy for neighbors to sit outside.',
@@ -4652,7 +4652,7 @@
         item('e23_kite_q4', 'comp_vocab_context',
           'In Paragraph 3, what does "steady drag" mean for the kite?',
           [
-            'A gentle pull from the tail that keeps the kite straight and balanced in the wind',
+            'A gentle pull from the tail that balances the kite',
             'Pulling the broken wooden sticks back across the porch steps',
             'Tying heavy rocks onto the spool so it cannot blow away',
             'Waiting until the breeze stops completely before running',
@@ -4662,7 +4662,7 @@
         item('e23_kite_q5', 'comp_author_craft',
           'Why does Leo hand the wooden spool to Mr. Patel at the end of the story?',
           [
-            'To thank his neighbor and share the joy of the solution they built together',
+            'To thank Mr. Patel and share their teamwork',
             'Because Leo\'s arms were too sore to hold the string any longer',
             'Because Mr. Patel asked to keep the blue tissue kite',
             'To run back inside for more cloth scraps',
@@ -4699,7 +4699,7 @@
         item('e23_pg_q1', 'comp_main_idea',
           'What is the main reason Text A supports having a class plant shelf?',
           [
-            'Students can measure growth easily and care for plants quietly with simple routines.',
+            'Plants are easy to measure and quiet to care for.',
             'Plants swim quickly behind glass walls during quiet reading time.',
             'Plant shelves need expensive electric heaters over the weekend.',
             'Only science teachers are allowed to water classroom bean sprouts.',
@@ -4714,7 +4714,7 @@
         item('e23_pg_q3', 'comp_synthesis',
           'How are the ideas in Text A and Text B alike?',
           [
-            'Both show that caring for living things in class helps students observe science and practice daily jobs.',
+            'Both show that caring for living things builds science skills.',
             'Both argue that classroom windows should stay covered during science time.',
             'Both explain how to measure water temperature with a glass thermometer.',
             'Both warn that living things are too noisy for a school library.',
@@ -4724,7 +4724,7 @@
         item('e23_pg_q4', 'comp_vocab_context',
           'In Text B (Paragraph 4), what does "rotate jobs" mean?',
           [
-            'Take turns doing different classroom helper tasks each day or week',
+            'Take turns doing different helper tasks',
             'Spin the fish tank in a circle on top of the table',
             'Trade fish with another school every weekend',
             'Skip feeding time when the class is busy',
@@ -4770,7 +4770,7 @@
         item('e23_wb_q1', 'comp_main_idea',
           'What is the main point of Text A?',
           [
-            'Walking to school in a safe group gives students exercise, fresh air, and focus.',
+            'Walking in a group gives students exercise and fresh air.',
             'Neighborhood walking groups should walk during heavy snowstorms without adults.',
             'Walking to school is faster than riding a yellow bus from across town.',
             'Students should stop watching crossing guards once they learn sidewalk rules.',
@@ -4785,7 +4785,7 @@
         item('e23_wb_q3', 'comp_synthesis',
           'How do Text A and Text B both care about student safety?',
           [
-            'Text A highlights adult-led crosswalk rules, while Text B highlights keeping students protected from weather and cutting car traffic.',
+            'Text A uses crosswalk rules; Text B cuts storms and traffic.',
             'Both texts recommend that every family drive a separate car to the playground gate.',
             'Both texts say children should arrive thirty minutes after the school bell rings.',
             'Neither text mentions crosswalks or weather conditions.',
@@ -4795,7 +4795,7 @@
         item('e23_wb_q4', 'comp_vocab_context',
           'In Text B (Paragraph 3), what does "protected" mean?',
           [
-            'Kept safe and sheltered from rain or freezing snow',
+            'Kept safe and sheltered from rain or snow',
             'Woken up by fresh autumn wind on the sidewalk',
             'Counted carefully by a crossing guard at the corner',
             'Given extra homework before the bell rings',
@@ -4840,7 +4840,7 @@
         item('e45_mon_q1', 'comp_main_idea',
           'What is the central idea of this passage?',
           [
-            'Monarch butterflies use remarkable navigation, gliding, and multiple generations—along with milkweed—to complete a continental migration.',
+            'Monarchs use navigation, gliding, milkweed, and multiple generations to migrate.',
             'One single monarch butterfly flies back and forth between the same garden and forest for ten years.',
             'Birds prefer eating bright orange monarchs because milkweed tastes sweet.',
             'Monarchs can only travel south when helpers place sticker tags on their wings.',
@@ -4865,7 +4865,7 @@
         item('e45_mon_q4', 'comp_vocab_context',
           'In Paragraph 5, why do the monarch\'s bright orange wings act as a "warning"?',
           [
-            'They signal to birds that monarchs taste bad because of the milkweed they ate as caterpillars.',
+            'They signal that monarchs taste bad from eating milkweed.',
             'They warn other insects that a winter storm is arriving in the mountains.',
             'They tell scientists where to stick tiny wing tags.',
             'They hide the butterfly against green pine needles.',
@@ -4875,7 +4875,7 @@
         item('e45_mon_q5', 'comp_author_craft',
           'Why does the author compare a gliding monarch to a hawk in Paragraph 3?',
           [
-            'To help readers picture how a tiny insect uses rising warm air currents just like a large soaring bird',
+            'To show how a tiny insect rides warm air like a soaring bird',
             'To show that hawks and monarchs migrate to the same winter trees together',
             'To prove that monarchs weigh as much as a small hawk',
             'To explain why hawks never hunt near milkweed fields',
@@ -4909,7 +4909,7 @@
         item('e45_beav_q1', 'comp_main_idea',
           'What is the main idea of this passage?',
           [
-            'Beavers\' specialized bodies and dam-building create safe lodges while building wetlands that help many other living things.',
+            'Beavers\' bodies and dams build lodges and thriving wetlands.',
             'Beavers build dams mainly to flood farm fields and block forest roads.',
             'Beaver teeth stop growing once a young beaver turns two years old.',
             'Underwater lodges stay colder than the icy winter air outside.',
@@ -4924,7 +4924,7 @@
         item('e45_beav_q3', 'comp_inference',
           'Why do beavers store a pile of branches underwater near the lodge during fall?',
           [
-            'So they can swim out under winter ice and eat bark safely when the pond freezes over',
+            'So they can swim under ice and eat bark in winter',
             'To hide extra mud from wading birds along the shore',
             'Because wet bark slows down summer forest fires',
             'So young beavers can practice slapping their tails on branches',
@@ -4934,7 +4934,7 @@
         item('e45_beav_q4', 'comp_vocab_context',
           'In Paragraph 8, why are pipe installations called a "gentle" solution when ponds flood roads?',
           [
-            'They control the water level safely without harming the beavers or destroying their wetland home.',
+            'They control water levels without harming the beavers.',
             'The pipes are made out of soft green plants and mud.',
             'The pipes play quiet sounds so beavers will sleep during the night.',
             'They drain the entire stream dry before summer begins.',
@@ -4977,7 +4977,7 @@
         item('e45_bal_q1', 'comp_main_idea',
           'What is the central idea of this passage?',
           [
-            'Weather balloons carry lightweight instruments high into the sky to gather upper-air data that improves storm forecasts.',
+            'Weather balloons gather upper-air data that improves forecasts.',
             'Weather satellites have completely replaced balloons at weather stations around the world.',
             'Rubber balloons stay floating in the upper sky forever without popping.',
             'Upper-level winds always blow in the exact same direction as ground winds.',
@@ -5002,7 +5002,7 @@
         item('e45_bal_q4', 'comp_vocab_context',
           'In Paragraph 5, what are "meteorologists"?',
           [
-            'Weather scientists who study atmospheric data to predict storms and temperature changes',
+            'Weather scientists who study data to predict storms',
             'Pilots who fly jet airplanes beneath rising rubber balloons',
             'Workers who sew small parachutes onto instrument boxes',
             'Farmers who watch ground clouds without using computers',
@@ -5012,7 +5012,7 @@
         item('e45_bal_q5', 'comp_author_craft',
           'Why does the author compare modern forecasts with how people guessed weather long ago in Paragraph 8?',
           [
-            'To show how seeing high-altitude air data gives towns much earlier storm warnings than ground clues alone',
+            'To show how upper-air data gives much earlier warnings',
             'To argue that looking at clouds today is completely useless',
             'To explain why balloons were invented before ships and airplanes',
             'To show that storms long ago were weaker than storms today',
@@ -5046,7 +5046,7 @@
         item('e45_owl_q1', 'comp_main_idea',
           'What is the main idea of this passage?',
           [
-            'Owls have specialized eyes, ears, silent wings, and talons that make them expert night hunters and helpful predators.',
+            'Owls have specialized eyes, ears, and silent wings for night hunting.',
             'Owls rely on the feather tufts on top of their heads to hear mice under snow.',
             'All owls are the exact same size and hunt only during bright afternoons.',
             'Owl pellets prove that owls digest every bone and piece of fur completely.',
@@ -5061,7 +5061,7 @@
         item('e45_owl_q3', 'comp_inference',
           'How does having one ear placed slightly higher than the other help an owl hunt?',
           [
-            'Sound reaches each ear at a slightly different moment, helping the owl pinpoint hidden prey\'s exact location.',
+            'Timing differences between ears pinpoint hidden prey.',
             'The higher ear listens to the wind while the lower ear watches the moon.',
             'It lets the owl rotate its eyes inside their sockets.',
             'It keeps snow from falling onto the owl\'s flat facial feathers.',
@@ -5071,7 +5071,7 @@
         item('e45_owl_q4', 'comp_vocab_context',
           'In Paragraph 9, what is an owl "pellet"?',
           [
-            'A small coughed-up lump of fur and bones that the owl could not digest',
+            'A coughed-up lump of undigested fur and bones',
             'A sharp curved claw used to grab prey in the dark',
             'A stiff feather tuft sticking up from the top of an owl\'s head',
             'A hollow tree branch where young fluffy owls wait for food',
@@ -5115,7 +5115,7 @@
         item('e45_volc_q1', 'comp_main_idea',
           'What is this passage mainly about?',
           [
-            'How undersea volcanoes build new islands over thousands of years and how life slowly transforms bare rock into green habitats.',
+            'How undersea volcanoes build islands that slowly become habitats.',
             'Why undersea volcanoes never grow taller than mountains on land.',
             'How people ship rich garden soil by boat to every new ocean island.',
             'Why islands farthest from a hot spot erupt more often than the youngest island.',
@@ -5140,7 +5140,7 @@
         item('e45_volc_q4', 'comp_vocab_context',
           'In Paragraph 6, what important job do "lichens" perform on a brand-new island?',
           [
-            'They grow on bare rock, break it down, and mix with crumbled rock to form the first thin soil.',
+            'They break down bare rock to form the first thin soil.',
             'They carry nesting seabirds across the ocean on floating logs.',
             'They melt old black stone back into glowing pillow lava.',
             'They stop rain and ocean waves from wearing down the slopes.',
@@ -5150,7 +5150,7 @@
         item('e45_volc_q5', 'comp_author_craft',
           'Why does the author compare the sliding sea floor to a "moving belt" in Paragraph 5?',
           [
-            'To help readers picture how one stationary hot spot creates a straight row of islands over time',
+            'To picture one hot spot creating a row of islands',
             'To explain why black sand moves up and down on beaches',
             'To show that scientists ride moving belts across active craters',
             'To describe how wind blows spiders across the sea',
@@ -5184,7 +5184,7 @@
         item('e45_fos_q1', 'comp_main_idea',
           'What is the main idea of this passage?',
           [
-            'Rare conditions like quick burial, minerals, and hardened tree sap preserve fossils that reveal clues about ancient Earth.',
+            'Rare conditions preserve fossils that reveal clues about ancient life.',
             'Almost every fish and leaf that dies naturally turns into a giant dinosaur fossil.',
             'Fossils form best inside hot melted volcanic rock where heat hardens bones.',
             'Footprints and worm tunnels do not count as real scientific fossils.',
@@ -5199,7 +5199,7 @@
         item('e45_fos_q3', 'comp_inference',
           'What can scientists conclude if they uncover a fossil sea shell high on a dry mountain slope?',
           [
-            'That mountain land was once covered by an ancient sea long ago',
+            'That mountain land was once under an ancient sea',
             'Someone carried the shell up the mountain last summer',
             'Sea shells grew on dry mountain trees millions of years ago',
             'The top rock layer is older than every layer buried far below it',
@@ -5209,7 +5209,7 @@
         item('e45_fos_q4', 'comp_vocab_context',
           'In Paragraph 6, what is "amber"?',
           [
-            'Sticky tree sap that hardened over millions of years into clear, golden stone-like material',
+            'Hardened tree sap that can preserve tiny insects',
             'Plaster cloth wrapped around dinosaur bones for safe travel to a lab',
             'Soft river mud that preserves animal footprints',
             'A tiny brush scientists use to clean rock dust off hills',
@@ -5252,7 +5252,7 @@
         item('e45_hrt_q1', 'comp_main_idea',
           'What is this passage mainly about?',
           [
-            'How the heart\'s chambers, valves, vessels, and blood cells continuously move oxygen through the body and grow stronger with healthy habits.',
+            'How the heart and blood move oxygen and grow stronger with exercise.',
             'Why a resting heart always beats faster than a running heart.',
             'How doctors use wristwatches to stop blood vessels from leaking.',
             'Why the heart needs you to remind it consciously before every beat.',
@@ -5267,7 +5267,7 @@
         item('e45_hrt_q3', 'comp_inference',
           'Why does a fit person\'s heart often beat more slowly while resting?',
           [
-            'Exercise has strengthened the heart muscle so it pushes more blood with each single beat.',
+            'A stronger heart pushes more blood with each beat.',
             'Fit muscles stop needing oxygen when a person sits down.',
             'Valves inside a fit person\'s heart stay closed during rest.',
             'Red blood cells travel only to the lungs after swimming.',
@@ -5277,7 +5277,7 @@
         item('e45_hrt_q4', 'comp_vocab_context',
           'In Paragraph 7, what is your "pulse"?',
           [
-            'Each small bump you feel at your wrist or neck as a heartbeat pushes blood through a vessel',
+            'Each bump felt as a heartbeat pushes blood',
             'The electrical signal that turns white blood cells red',
             'The two-sound tool doctors wear around their necks',
             'The oxygen gas waiting inside your lungs',
@@ -5321,7 +5321,7 @@
         item('e45_wat_q1', 'comp_main_idea',
           'What is the main idea of this passage?',
           [
-            'Turning river or well water into safe tap water—and cleaning it again after use—takes careful multi-step treatment and teamwork.',
+            'Multi-step treatment turns natural water into safe tap water and cleans it again.',
             'Water towers are built only to collect rainwater directly from storm clouds.',
             'Once water goes down a kitchen drain, it can never be cleaned or returned to a river.',
             'Homes with private wells never need to test whether their water is safe to drink.',
@@ -5336,7 +5336,7 @@
         item('e45_wat_q3', 'comp_inference',
           'Why do treatment plants let water sit in settling tanks BEFORE sending it through sand and gravel filters?',
           [
-            'So heavy mud sinks to the bottom first and does not clog the finer sand filters',
+            'So heavy mud sinks first instead of clogging sand filters',
             'Because chlorine only works after water reaches a tall hill',
             'To give sewer pipes time to carry dirty water back to the lake',
             'So workers can taste the mud before adding light',
@@ -5346,7 +5346,7 @@
         item('e45_wat_q4', 'comp_vocab_context',
           'In Paragraph 8, what is "wastewater"?',
           [
-            'Used water that goes down home drains and travels through sewer pipes to be cleaned again',
+            'Used drain water sent through sewers for cleaning',
             'Fresh rain soaking underground to refill deep rural wells',
             'Clean water waiting at the top of a hillside tower',
             'Samples tested daily for safe chlorine levels',
@@ -5390,7 +5390,7 @@
         item('e45_brg_q1', 'comp_main_idea',
           'What is the theme of this story?',
           [
-            'Studying why a first design failed gives you the evidence you need to engineer a stronger solution.',
+            'Studying why a design failed gives clues to build a stronger one.',
             'Adding extra glue to a flat beam always makes a model bridge hold the most weight.',
             'Partners should copy another team\'s model instead of looking at real bridge examples.',
             'A broken first model means there is never enough time left to rebuild.',
@@ -5405,7 +5405,7 @@
         item('e45_brg_q3', 'comp_inference',
           'Why did Elena sketch the triangle pattern in her lab notebook after the bridge succeeded?',
           [
-            'To record the structural design that worked so she could explain and reuse it later',
+            'To record the strong triangle design for later use',
             'Because Mrs. Lopez required students to draw pictures of every broken stick',
             'Because she forgot how many dictionaries the bridge held',
             'To copy the exact drawing from a neighboring team\'s desk',
@@ -5415,7 +5415,7 @@
         item('e45_brg_q4', 'comp_vocab_context',
           'In Paragraph 3, what does "braced" mean?',
           [
-            'Supported and held steady by strong angled pieces',
+            'Supported and held steady by angled pieces',
             'Covered completely in wet white glue',
             'Split apart down the middle under heavy books',
             'Measured with a wooden ruler before cutting',
@@ -5459,7 +5459,7 @@
         item('e45_crk_q1', 'comp_main_idea',
           'What does Jonas discover about local history by the end of the story?',
           [
-            'Clues from the past still exist right in everyday neighborhoods for curious observers who look carefully.',
+            'Past clues still exist right in everyday neighborhoods.',
             'Old neighborhood maps from 1954 are always wrong after weeds grow over a meadow.',
             'Only dusty museum cases hold real evidence about how towns were built.',
             'Blackberry vines always destroy stone bridges within a single year.',
@@ -5474,7 +5474,7 @@
         item('e45_crk_q3', 'comp_inference',
           'Why were bright green ferns thriving at the mouth of the stone arch even though the upper meadow looked dry?',
           [
-            'Rainwater still trickled steadily through the old stone culvert, keeping the shaded spot damp.',
+            'Rainwater still trickled through the stone culvert.',
             'Grandmother secretly watered the ferns with a bucket each morning.',
             'Blackberry vines drop water droplets onto gray stones.',
             'The 1954 map showed a greenhouse built inside the meadow.',
@@ -5484,7 +5484,7 @@
         item('e45_crk_q4', 'comp_vocab_context',
           'In Paragraph 3, what is a "culvert"?',
           [
-            'A sturdy arched passage under a trail that lets water flow cleanly through',
+            'An arched tunnel under a trail for water flow',
             'A faded paper map stored inside a wooden attic trunk',
             'A compass needle pointing toward a shady porch',
             'A tangled patch of dry blackberry brambles',
@@ -5531,7 +5531,7 @@
         item('e45_sw_q1', 'comp_main_idea',
           'What is a major land-use advantage of rooftop solar panels in Text A?',
           [
-            'Panels fit on existing roofs and canopies so towns do not need to clear farmland or forests.',
+            'Panels fit on roofs without clearing farmland or forests.',
             'Solar panels spin rapidly during winter night storms.',
             'Solar panels never need battery storage after sunset.',
             'One small roof panel produces more power than a coastal wind farm.',
@@ -5546,7 +5546,7 @@
         item('e45_sw_q3', 'comp_synthesis',
           'Why could combining Text A\'s solar panels and Text B\'s wind turbines give a region steadier electricity?',
           [
-            'Solar peaks on sunny middays while wind often blows strongest at night and during winter storms, balancing each other\'s gaps.',
+            'Solar peaks at midday while wind blows at night and in storms.',
             'Both systems only make electricity during calm sunny afternoons.',
             'Wind turbines charge batteries by reflecting sunlight off flat roofs.',
             'Neither energy source works anywhere near farms or towns.',
@@ -5556,7 +5556,7 @@
         item('e45_sw_q4', 'comp_vocab_context',
           'In Text B (Paragraph 4), what does "reliably breezy corridors" mean?',
           [
-            'Open paths where strong, steady winds blow regularly across the land or coast',
+            'Open paths where steady winds blow regularly',
             'Narrow school hallways lined with flat solar canopies',
             'Quiet underground tunnels that hold large battery packs',
             'Seasonal flight routes avoided by coastal farmers',
@@ -5602,7 +5602,7 @@
         item('e45_pa_q1', 'comp_main_idea',
           'What is the main advantage of printed books highlighted in Text A?',
           [
-            'Readers control their pace, easily check spelling or re-read lines, and read without screen distractions or batteries.',
+            'Readers control pace, check spelling, and read screen-free.',
             'Printed books automatically pronounce hard character names aloud.',
             'Printed books work best while riding in a dark car at night.',
             'Paper pages prevent students from taking notes in the margins.',
@@ -5617,7 +5617,7 @@
         item('e45_pa_q3', 'comp_synthesis',
           'How does Text B show that audiobooks build real reading skills too?',
           [
-            'Voice actors model expressive phrasing, fluent pacing, and pronunciation of complex vocabulary.',
+            'Voice actors model phrasing, pacing, and vocabulary.',
             'Audiobooks flash pop-up alerts whenever a chapter ends.',
             'Audiobooks replace the need to ever see written words.',
             'Listeners never have to think about characters or plot.',
@@ -5627,7 +5627,7 @@
         item('e45_pa_q4', 'comp_vocab_context',
           'In Text B (Paragraph 4), what does "fluent phrasing" mean?',
           [
-            'Grouping words smoothly with natural pauses and expression so the story sounds alive',
+            'Grouping words with natural pauses and expression',
             'Reading every single word as fast as possible without stopping for periods',
             'Placing sticky notes on every margin of a chapter book',
             'Skipping challenging names when reading aloud',
@@ -5697,6 +5697,29 @@
   var EVIDENCE_TEXT = {
     // Keep imports from the separate elementary library interpretable.
     e23_kite_q2: ['"Think of the tail like a boat\'s rudder," Mr. Patel explained.'],
+    e23_pond_q2: ["If we walk too close, they slide back into the water with a splash."],
+    e23_poll_q2: ["These flowers do not need bright colors, because the moths can follow the sweet smell."],
+    e23_lib_q2: ["Story books are put in order by the last name of the writer."],
+    e23_snail_q2: ["The long pair has tiny eyes at the tips, and the short pair helps the snail smell its food."],
+    e23_bean_q2: ["They do not need light at first, because the food inside the seed gives them a start."],
+    e23_guard_q2: ["Children who ride bikes get off and walk them across the street."],
+    e23_bake_q2: ["That is why a slice of bread is full of tiny holes."],
+    e23_snow_q2: ["Light bounces off all the tiny sides of the flakes."],
+    e23_lant_q2: ["Maya knelt and aimed the lantern beam gently at the ground instead of the bushes, remembering her dad's tip not to startle shy animals."],
+    e23_pg_q2: ["Students rotate jobs to check water temperature, measure a tiny pinch of food, and keep the tank glass clean so the whole class learns responsibility together."],
+    e23_wb_q2: ["Fewer cars near the playground mean cleaner air and calmer crosswalks for every student arriving at school."],
+    e45_mon_q2: ["They circle upward in the rising air, and then they glide a long way without much flapping."],
+    e45_beav_q2: ["The front of each tooth is orange because it holds iron, which makes the tooth extra hard."],
+    e45_bal_q2: ["Satellites take pictures of clouds from above, but balloons measure the air at each height as they rise through it."],
+    e45_owl_q2: ["These soft edges break up rushing air, so prey cannot hear the owl coming."],
+    e45_volc_q2: ["Once magma breaks through the sea floor, it is called lava."],
+    e45_fos_q2: ["They are almost never found in rock that was once hot and melted, because the heat would have destroyed any bones."],
+    e45_hrt_q2: ["Small flaps called valves open and close to keep the blood moving in only one direction."],
+    e45_wat_q2: ["Because the water is high up, its weight pushes it through pipes under the streets and into every building."],
+    e45_brg_q2: ['More flat glue just makes the bridge heavier."'],
+    e45_crk_q2: ['"Follow the rocks instead of fighting the thorns."'],
+    e45_sw_q2: ["One modern turbine can power hundreds of homes at once, and wind often blows strongest at night and during winter storms—right when sunlight is weak."],
+    e45_pa_q2: ["Many students even follow along in a printed copy while listening, combining both eyes and ears to build vocabulary and comprehension together."],
     fs_q2: ["Older food goes to the front, so it is sold before the newer food."],
     sp_q2: ["Changes on paper cost much less than changes in concrete."],
     pb_q2: ["This slowdown protects the battery from extra stress."],
@@ -5834,7 +5857,9 @@
     var zone = f.zone && f.zone !== 'all' ? String(f.zone) : '';
     var genre = f.genre && f.genre !== 'all' ? String(f.genre) : '';
     return PASSAGES.filter(function (p) {
-      if (zone && p.zone !== zone) return false;
+      if (zone === 'elem') {
+        if (p.zone !== 'elem_23' && p.zone !== 'elem_45') return false;
+      } else if (zone && p.zone !== zone) return false;
       if (genre && p.genre !== genre) return false;
       return true;
     });

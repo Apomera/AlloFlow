@@ -14945,21 +14945,21 @@ return plaza;
   // A small powers-of-ten line with numbered dots; the list beside it says what
   // each number is, so the drawing itself carries no names to collide.
   function sxLogLine(k, sizes, label) {
-    var h = k.h, P = k.P, W = 320, y = 40, pad = 18, es = sizes.map(log10);
+    var hEl = k.h, P = k.P, W = 320, y = 40, pad = 18, es = sizes.map(log10);
     var lo = Math.floor(Math.min.apply(null, es) - 0.15), hi = Math.ceil(Math.max.apply(null, es) + 0.15), step = Math.max(1, Math.ceil((hi - lo) / 8));
     function X(e) { return pad + (e - lo) / (hi - lo) * (W - 2 * pad); }
     var ticks = [], lastX = -99, raised = false;
     for (var e = lo; e <= hi; e++) ticks.push(e);
-    return h('svg', { viewBox: '0 0 ' + W + ' 68', role: 'img', 'aria-label': label, className: 'sx-act-svg', style: { background: P.bg, borderColor: P.line } },
-      h('line', { x1: pad, y1: y, x2: W - pad, y2: y, stroke: P.dim, strokeWidth: 1.5 }),
+    return hEl('svg', { viewBox: '0 0 ' + W + ' 68', role: 'img', 'aria-label': label, className: 'sx-act-svg', style: { background: P.bg, borderColor: P.line } },
+      hEl('line', { x1: pad, y1: y, x2: W - pad, y2: y, stroke: P.dim, strokeWidth: 1.5 }),
       ticks.map(function (e, i) {
-        return h('g', { key: e }, h('line', { x1: X(e), y1: y - 4, x2: X(e), y2: y + 4, stroke: P.dim, strokeWidth: 1 }),
-          i % step === 0 ? h('text', { x: X(e), y: y + 19, textAnchor: 'middle', fontSize: 10, fill: P.dim }, '10' + sup(e)) : null);
+        return hEl('g', { key: e }, hEl('line', { x1: X(e), y1: y - 4, x2: X(e), y2: y + 4, stroke: P.dim, strokeWidth: 1 }),
+          i % step === 0 ? hEl('text', { x: X(e), y: y + 19, textAnchor: 'middle', fontSize: 10, fill: P.dim }, '10' + sup(e)) : null);
       }),
       es.map(function (e, i) {
         var x = X(e); raised = x - lastX < 17 ? !raised : false; lastX = x;
-        return h('g', { key: 'p' + i }, h('line', { x1: x, y1: y, x2: x, y2: raised ? 14 : 28, stroke: P.accent, strokeWidth: 1 }), h('circle', { cx: x, cy: raised ? 11 : 27, r: 8, fill: P.accentBtn }),
-          h('text', { x: x, y: (raised ? 11 : 27) + 3.6, textAnchor: 'middle', fontSize: 10, fontWeight: 700, fill: P.accentFg }, i + 1));
+        return hEl('g', { key: 'p' + i }, hEl('line', { x1: x, y1: y, x2: x, y2: raised ? 14 : 28, stroke: P.accent, strokeWidth: 1 }), hEl('circle', { cx: x, cy: raised ? 11 : 27, r: 8, fill: P.accentBtn }),
+          hEl('text', { x: x, y: (raised ? 11 : 27) + 3.6, textAnchor: 'middle', fontSize: 10, fontWeight: 700, fill: P.accentFg }, i + 1));
       }));
   }
   function SxCopyLink(props) {
@@ -15261,11 +15261,11 @@ return plaza;
   // Three or so answers to tap, or a way past the question. Predicting first is
   // the point, but nobody is made to.
   function sxPredict(k, id, question, choices, onPick) {
-    var h = k.h, S = k.S;
-    return h('div', { key: 'ask', className: 'sx-act-ask', style: { borderColor: k.P.accent } },
-      h('p', { id: k.uid + '-' + id + '-q' }, h('strong', null, S('predict_first', 'Predict first.')), ' ', question),
-      h('div', { className: 'sx-act-row', role: 'group', 'aria-labelledby': k.uid + '-' + id + '-q' }, choices.map(function (c, i) { return h('button', { key: i, type: 'button', 'data-choice': '', style: k.btn, onClick: function () { onPick(c); } }, c.text); }),
-        h('button', { type: 'button', style: Object.assign({}, k.btn, { background: 'transparent' }), onClick: function () { onPick('skip'); } }, S('shrink_skip', 'Just show me'))));
+    var hEl = k.h, S = k.S;
+    return hEl('div', { key: 'ask', className: 'sx-act-ask', style: { borderColor: k.P.accent } },
+      hEl('p', { id: k.uid + '-' + id + '-q' }, hEl('strong', null, S('predict_first', 'Predict first.')), ' ', question),
+      hEl('div', { className: 'sx-act-row', role: 'group', 'aria-labelledby': k.uid + '-' + id + '-q' }, choices.map(function (c, i) { return hEl('button', { key: i, type: 'button', 'data-choice': '', style: k.btn, onClick: function () { onPick(c); } }, c.text); }),
+        hEl('button', { type: 'button', style: Object.assign({}, k.btn, { background: 'transparent' }), onClick: function () { onPick('skip'); } }, S('shrink_skip', 'Just show me'))));
   }
   // Moves focus to an answer the moment it appears, and only then.
   function sxAnswerFocus(React, shown) {
@@ -15590,13 +15590,13 @@ return plaza;
     ]);
   }
   function sxTimeLine(k, short, long) {
-    var h = k.h, P = k.P, W = 320, pad = 16, y = 38, lo = -24, hi = 18;
+    var hEl = k.h, P = k.P, W = 320, pad = 16, y = 38, lo = -24, hi = 18;
     function X(e) { return pad + (e - lo) / (hi - lo) * (W - 2 * pad); }
-    return h('svg', { viewBox: '0 0 ' + W + ' 66', role: 'img', className: 'sx-act-svg', style: { background: P.bg, borderColor: P.line }, 'aria-label': k.S('time_line_aria', 'A powers-of-ten line for time, in seconds. The two you chose are {n} powers of ten apart.', { n: round2(log10(long.s / short.s)) }) },
-      h('line', { x1: pad, y1: y, x2: W - pad, y2: y, stroke: P.dim, strokeWidth: 1.5 }), h('line', { x1: X(log10(short.s)), y1: y, x2: X(log10(long.s)), y2: y, stroke: P.accent, strokeWidth: 4 }),
-      [-24, -18, -12, -6, 0, 6, 12, 18].map(function (e) { return h('g', { key: e }, h('line', { x1: X(e), y1: y - 4, x2: X(e), y2: y + 4, stroke: P.dim }), h('text', { x: X(e), y: y + 19, fontSize: 10, textAnchor: 'middle', fill: P.dim }, '10' + sup(e) + ' s')); }),
-      TIME_LADDER.map(function (x) { return h('circle', { key: x.id, cx: X(log10(x.s)), cy: y, r: 2.4, fill: P.dim }); }),
-      [short, long].map(function (x, i) { var close = log10(long.s / short.s) < 2.4, cx = X(log10(x.s)) + (close ? (i ? 5 : -5) : 0); return h('g', { key: i }, h('line', { x1: X(log10(x.s)), y1: y, x2: cx, y2: 22, stroke: P.accent }), h('circle', { cx: cx, cy: 15, r: 8, fill: P.accentBtn }), h('text', { x: cx, y: 18.6, fontSize: 10, fontWeight: 700, textAnchor: 'middle', fill: P.accentFg }, i + 1)); }));
+    return hEl('svg', { viewBox: '0 0 ' + W + ' 66', role: 'img', className: 'sx-act-svg', style: { background: P.bg, borderColor: P.line }, 'aria-label': k.S('time_line_aria', 'A powers-of-ten line for time, in seconds. The two you chose are {n} powers of ten apart.', { n: round2(log10(long.s / short.s)) }) },
+      hEl('line', { x1: pad, y1: y, x2: W - pad, y2: y, stroke: P.dim, strokeWidth: 1.5 }), hEl('line', { x1: X(log10(short.s)), y1: y, x2: X(log10(long.s)), y2: y, stroke: P.accent, strokeWidth: 4 }),
+      [-24, -18, -12, -6, 0, 6, 12, 18].map(function (e) { return hEl('g', { key: e }, hEl('line', { x1: X(e), y1: y - 4, x2: X(e), y2: y + 4, stroke: P.dim }), hEl('text', { x: X(e), y: y + 19, fontSize: 10, textAnchor: 'middle', fill: P.dim }, '10' + sup(e) + ' s')); }),
+      TIME_LADDER.map(function (x) { return hEl('circle', { key: x.id, cx: X(log10(x.s)), cy: y, r: 2.4, fill: P.dim }); }),
+      [short, long].map(function (x, i) { var close = log10(long.s / short.s) < 2.4, cx = X(log10(x.s)) + (close ? (i ? 5 : -5) : 0); return hEl('g', { key: i }, hEl('line', { x1: X(log10(x.s)), y1: y, x2: cx, y2: 22, stroke: P.accent }), hEl('circle', { cx: cx, cy: 15, r: 8, fill: P.accentBtn }), hEl('text', { x: cx, y: 18.6, fontSize: 10, fontWeight: 700, textAnchor: 'middle', fill: P.accentFg }, i + 1)); }));
   }
 
   function SxMassBody(props) {
@@ -15845,29 +15845,29 @@ return plaza;
   // The two things of a picture, drawn at the share asked for. Anything under a
   // few pixels gets a dashed ring, so "too small to see" is shown, not hidden.
   function sxPictureSvg(k, picture, share, label, names) {
-    var h = k.h, P = k.P, W = 320, H = 178, out = [], tiny = null, truthMoon = 0.2727;
+    var hEl = k.h, P = k.P, W = 320, H = 178, out = [], tiny = null, truthMoon = 0.2727;
     // The colours people expect: a yellow Sun, a blue Earth, a grey Moon, a red blood cell.
     var tint = { sun: P.warn, jupiter: P.warn, earth: P.accent, moon: P.dim, 'moon-dist': P.dim, rbc: '#ef4444', virus: P.warn }, colA = tint[picture.a] || P.accent, colB = tint[picture.b] || P.warn;
-    function name(x, text, anchor) { return h('text', { key: 't' + text, x: x, y: H - 9, fontSize: 11, textAnchor: anchor, fill: P.dim }, text); }
-    function ball(key, x, y, r, fill) { return h('circle', { key: key, cx: x, cy: y, r: Math.max(0.35, r), fill: fill, stroke: fill, strokeWidth: 0 }); }
+    function name(x, text, anchor) { return hEl('text', { key: 't' + text, x: x, y: H - 9, fontSize: 11, textAnchor: anchor, fill: P.dim }, text); }
+    function ball(key, x, y, r, fill) { return hEl('circle', { key: key, cx: x, cy: y, r: Math.max(0.35, r), fill: fill, stroke: fill, strokeWidth: 0 }); }
     if (picture.kind === 'gap') {
       // The page is as wide as the gap needs, so a longer gap shrinks both worlds.
       var d = 296 / (share + 0.5 + truthMoon / 2), x0 = 12 + d / 2, x1 = x0 + share * d, y = 78, small = truthMoon * d;
       if (d > 120) { d = 120; x0 = 12 + d / 2; x1 = x0 + share * d; small = truthMoon * d; }
-      out.push(h('line', { key: 'g', x1: x0, y1: y, x2: x1, y2: y, stroke: P.dim, strokeWidth: 1, strokeDasharray: '3 4' }), ball('a', x0, y, d / 2, colA), ball('b', x1, y, small / 2, colB), name(12, names.a, 'start'), name(W - 8, names.b, 'end'));
+      out.push(hEl('line', { key: 'g', x1: x0, y1: y, x2: x1, y2: y, stroke: P.dim, strokeWidth: 1, strokeDasharray: '3 4' }), ball('a', x0, y, d / 2, colA), ball('b', x1, y, small / 2, colB), name(12, names.a, 'start'), name(W - 8, names.b, 'end'));
       if (small < 3) tiny = { x: x1, y: y };
     } else if (picture.kind === 'bump') {
       var R = 66, cx = 112, cy = 88, high = share * 2 * R, foot = Math.max(0.6, high * 0.9);
-      out.push(ball('a', cx, cy, R, P.accent), h('path', { key: 'b', d: 'M' + (cx - foot) + ' ' + (cy - R + 0.6) + 'L' + cx + ' ' + (cy - R - high) + 'L' + (cx + foot) + ' ' + (cy - R + 0.6) + 'Z', fill: P.warn }), name(cx, names.a, 'middle'),
-        h('text', { key: 'tb', x: cx + 26, y: 15, fontSize: 11, fill: P.dim }, names.b));
+      out.push(ball('a', cx, cy, R, P.accent), hEl('path', { key: 'b', d: 'M' + (cx - foot) + ' ' + (cy - R + 0.6) + 'L' + cx + ' ' + (cy - R - high) + 'L' + (cx + foot) + ' ' + (cy - R + 0.6) + 'Z', fill: P.warn }), name(cx, names.a, 'middle'),
+        hEl('text', { key: 'tb', x: cx + 26, y: 15, fontSize: 11, fill: P.dim }, names.b));
       if (high < 3) tiny = { x: cx, y: cy - R };
     } else {
       var A = 70, xa = 80, B = A * share, xb = xa + A + 14 + B;
       out.push(ball('a', xa, 78, A, colA), ball('b', xb, 78, B, colB), name(xa, names.a, 'middle'), name(Math.max(164, Math.min(xb, 236)), names.b, xb > 200 ? 'middle' : 'start'));
       if (B * 2 < 3) tiny = { x: xb, y: 78 };
     }
-    if (tiny) out.push(h('circle', { key: 'ring', cx: tiny.x, cy: tiny.y, r: 10, fill: 'none', stroke: P.warn, strokeWidth: 1.5, strokeDasharray: '3 3' }));
-    return h('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': label, className: 'sx-act-svg', style: { background: P.bg, borderColor: P.line } }, out);
+    if (tiny) out.push(hEl('circle', { key: 'ring', cx: tiny.x, cy: tiny.y, r: 10, fill: 'none', stroke: P.warn, strokeWidth: 1.5, strokeDasharray: '3 3' }));
+    return hEl('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': label, className: 'sx-act-svg', style: { background: P.bg, borderColor: P.line } }, out);
   }
   function SxPictureBody(props) {
     var k = props.kit, React = k.React, h = k.h, S = k.S, P = k.P, byId = k.byId, start = props.start || {};
@@ -15915,13 +15915,13 @@ return plaza;
 
   // How big it looks from there, beside the full Moon as everyone knows it.
   function sxLookSvg(k, item, angle, plan, label) {
-    var h = k.h, P = k.P, W = 320, H = 150, px = angle / plan.moon * 40, out = [], most = item.dim === 'tall' ? 122 : 216, cut = px > most, len = Math.min(px, most), cx = 120, cy = 66;
-    if (px < 1.4) out.push(h('circle', { key: 'dot', cx: cx, cy: cy, r: 0.9, fill: P.accent }), h('circle', { key: 'ring', cx: cx, cy: cy, r: 10, fill: 'none', stroke: P.warn, strokeWidth: 1.5, strokeDasharray: '3 3' }));
-    else if (item.dim === 'tall') out.push(h('rect', { key: 'it', x: cx - Math.max(1, len * 0.14), y: 128 - len, width: Math.max(2, len * 0.28), height: len, rx: Math.min(4, len * 0.1), fill: P.accent }));
-    else if (item.dim === 'across') out.push(h('circle', { key: 'it', cx: cx, cy: cy, r: Math.min(len, 122) / 2, fill: P.accent }));
-    else out.push(h('rect', { key: 'it', x: cx - len / 2, y: cy - Math.max(1, len * 0.12), width: len, height: Math.max(2, len * 0.24), rx: Math.min(6, len * 0.1), fill: P.accent }));
-    out.push(h('circle', { key: 'moon', cx: 280, cy: cy, r: 20, fill: P.dim }), h('text', { key: 'mt', x: 280, y: H - 8, fontSize: 11, textAnchor: 'middle', fill: P.dim }, k.S('see_moon', 'Full Moon')));
-    return { cut: cut, svg: h('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': label, className: 'sx-act-svg', style: { background: P.bg, borderColor: P.line } }, out) };
+    var hEl = k.h, P = k.P, W = 320, H = 150, px = angle / plan.moon * 40, out = [], most = item.dim === 'tall' ? 122 : 216, cut = px > most, len = Math.min(px, most), cx = 120, cy = 66;
+    if (px < 1.4) out.push(hEl('circle', { key: 'dot', cx: cx, cy: cy, r: 0.9, fill: P.accent }), hEl('circle', { key: 'ring', cx: cx, cy: cy, r: 10, fill: 'none', stroke: P.warn, strokeWidth: 1.5, strokeDasharray: '3 3' }));
+    else if (item.dim === 'tall') out.push(hEl('rect', { key: 'it', x: cx - Math.max(1, len * 0.14), y: 128 - len, width: Math.max(2, len * 0.28), height: len, rx: Math.min(4, len * 0.1), fill: P.accent }));
+    else if (item.dim === 'across') out.push(hEl('circle', { key: 'it', cx: cx, cy: cy, r: Math.min(len, 122) / 2, fill: P.accent }));
+    else out.push(hEl('rect', { key: 'it', x: cx - len / 2, y: cy - Math.max(1, len * 0.12), width: len, height: Math.max(2, len * 0.24), rx: Math.min(6, len * 0.1), fill: P.accent }));
+    out.push(hEl('circle', { key: 'moon', cx: 280, cy: cy, r: 20, fill: P.dim }), hEl('text', { key: 'mt', x: 280, y: H - 8, fontSize: 11, textAnchor: 'middle', fill: P.dim }, k.S('see_moon', 'Full Moon')));
+    return { cut: cut, svg: hEl('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': label, className: 'sx-act-svg', style: { background: P.bg, borderColor: P.line } }, out) };
   }
   var SEE_STEPS = 120;
   function SxSeeBody(props) {
@@ -16276,12 +16276,12 @@ return plaza;
 
   // Two lengths as two bars on one scale. Anything too short to draw gets the dashed ring.
   function sxBarsSvg(k, big, small, label) {
-    var h = k.h, P = k.P, W = 320, full = 300, len = full * small.size / big.size, out = [];
+    var hEl = k.h, P = k.P, W = 320, full = 300, len = full * small.size / big.size, out = [];
     [[big, full, 24, P.accent], [small, len, 70, P.warn]].forEach(function (r, i) {
-      out.push(h('text', { key: 't' + i, x: 10, y: r[2] - 7, fontSize: 11, fill: P.dim }, r[0].name), h('rect', { key: 'b' + i, x: 10, y: r[2], width: Math.max(0.6, r[1]), height: 14, rx: r[1] > 6 ? 3 : 0, fill: r[3] }));
+      out.push(hEl('text', { key: 't' + i, x: 10, y: r[2] - 7, fontSize: 11, fill: P.dim }, r[0].name), hEl('rect', { key: 'b' + i, x: 10, y: r[2], width: Math.max(0.6, r[1]), height: 14, rx: r[1] > 6 ? 3 : 0, fill: r[3] }));
     });
-    if (len < 3) out.push(h('circle', { key: 'ring', cx: 11, cy: 77, r: 10, fill: 'none', stroke: P.warn, strokeWidth: 1.5, strokeDasharray: '3 3' }));
-    return h('svg', { viewBox: '0 0 ' + W + ' 96', role: 'img', 'aria-label': label, className: 'sx-act-svg', style: { background: P.bg, borderColor: P.line } }, out);
+    if (len < 3) out.push(hEl('circle', { key: 'ring', cx: 11, cy: 77, r: 10, fill: 'none', stroke: P.warn, strokeWidth: 1.5, strokeDasharray: '3 3' }));
+    return hEl('svg', { viewBox: '0 0 ' + W + ' 96', role: 'img', 'aria-label': label, className: 'sx-act-svg', style: { background: P.bg, borderColor: P.line } }, out);
   }
   function SxFiveBody(props) {
     var k = props.kit, React = k.React, h = k.h, S = k.S, P = k.P, items = k.items;

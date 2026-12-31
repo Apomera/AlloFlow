@@ -698,7 +698,10 @@
 
     // Chronological session trajectory table
     if (Array.isArray(growth.sessions) && growth.sessions.length) {
-      var tblWrap = el('div', 'table-wrap');
+      var tblWrap = el('div', 'table-wrap table-scroll');
+      tblWrap.tabIndex = 0;
+      tblWrap.setAttribute('role', 'region');
+      tblWrap.setAttribute('aria-label', 'Math session history');
       var tbl = el('table', 'wide');
       var cap = el('caption', '', 'Chronological math session history for ' + (o.learner || growth.learner || 'student'));
       tbl.appendChild(cap);
@@ -1053,7 +1056,10 @@
     }
     sec.appendChild(strip);
 
-    var tblWrap = el('div', 'table-wrap');
+    var tblWrap = el('div', 'table-wrap table-scroll');
+    tblWrap.tabIndex = 0;
+    tblWrap.setAttribute('role', 'region');
+    tblWrap.setAttribute('aria-label', 'Class math skills');
     var tbl = el('table', 'wide');
     tbl.appendChild(el('caption', '', 'Class PLC math misconception heatmap (code names only)'));
     var thead = doc.createElement('thead');

@@ -23,13 +23,13 @@
   var st = document.createElement('style');
   st.id = 'allo-companionplanting-studio-css';
   st.textContent = [
-    '.cp-hero-deck { background: linear-gradient(122deg, #064e3b 0%, #065f46 52%, #0f4c5c 100%); border: 1px solid rgba(52,211,153,0.38); border-radius: 16px; padding: 14px 16px; box-shadow: 0 12px 28px -18px rgba(6,78,59,0.75); color: #f8fafc; }',
-    '.cp-emblem-box { width: 48px; height: 48px; border-radius: 13px; background: linear-gradient(135deg, rgba(16,185,129,0.28), rgba(6,78,59,0.9)); border: 1.5px solid rgba(110,231,183,0.55); display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 4px 14px rgba(6,78,59,0.45); }',
-    '.cp-subject-badge { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px; background: rgba(163,230,53,0.18); border: 1px solid rgba(190,242,100,0.48); color: #ecfccb; font-size: 12px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }',
-    '.cp-telemetry-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(110,231,183,0.20); }',
-    '.cp-telemetry-pill { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; background: rgba(2,44,34,0.58); border: 1px solid rgba(110,231,183,0.34); color: #ecfdf5; font-size: 12px; font-weight: 700; white-space: nowrap; }',
-    '.cp-synergy-strip { margin-top: 10px; padding: 8px 10px; border-radius: 11px; background: rgba(2,44,34,0.52); border: 1px solid rgba(110,231,183,0.24); }',
-    '.cp-starter-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(110,231,183,0.20); }',
+    '.cp-hero-deck { background: linear-gradient(122deg, #064e3b 0%, #065f46 52%, #0f4c5c 100%); border: 1px solid rgba(52,211,153,0.38); border-radius: 16px; padding: 10px 14px; box-shadow: 0 12px 28px -18px rgba(6,78,59,0.75); color: #f8fafc; max-width: 100%; box-sizing: border-box; overflow-x: clip; }',
+    '.cp-emblem-box { width: 42px; height: 42px; border-radius: 11px; background: linear-gradient(135deg, rgba(16,185,129,0.28), rgba(6,78,59,0.9)); border: 1.5px solid rgba(110,231,183,0.55); display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 4px 14px rgba(6,78,59,0.45); }',
+    '.cp-subject-badge { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px; background: rgba(163,230,53,0.18); border: 1px solid rgba(190,242,100,0.48); color: #ecfccb; font-size: 11.5px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; max-width: 100%; overflow-wrap: anywhere; }',
+    '.cp-telemetry-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(110,231,183,0.20); }',
+    '.cp-telemetry-pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; background: rgba(2,44,34,0.58); border: 1px solid rgba(110,231,183,0.34); color: #ecfdf5; font-size: 11.5px; font-weight: 700; white-space: normal; overflow-wrap: anywhere; max-width: 100%; }',
+    '.cp-synergy-strip { margin-top: 6px; padding: 5px 8px; border-radius: 10px; background: rgba(2,44,34,0.52); border: 1px solid rgba(110,231,183,0.24); }',
+    '.cp-starter-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(110,231,183,0.20); }',
     '.cp-starter-label { font-size: 12px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #d1fae5; }',
     '.cp-starter-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 8px 12px; border-radius: 10px; background: rgba(2,44,34,0.68); border: 1px solid rgba(110,231,183,0.38); color: #ecfdf5; font-size: 12px; font-weight: 700; cursor: pointer; transition: background 140ms ease, border-color 140ms ease; }',
     '.cp-starter-chip:hover:not(:disabled) { background: rgba(16,185,129,0.34); border-color: #bef264; color: #ffffff; }',
@@ -2879,11 +2879,11 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
         if (playing) { setPlaying(false); stepRef.current(0, true); } else setPlaying(true);
       } }, playing ? props.pauseLabel : props.playLabel);
   }
-  var CP_SISTERS_CSS = '.cp-sis-grid{display:grid;gap:12px;margin-top:10px}@media(min-width:900px){.cp-sis-grid{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}}' +
+  var CP_SISTERS_CSS = '.cp-sis-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:10px}@media(min-width:900px){.cp-sis-grid{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}}' +
     '.cp-sis-btn{min-height:44px;min-width:44px;padding:8px 12px;border-radius:10px;font-size:13px;font-weight:800;border:2px solid #047857;background:#ffffff;color:#065f46;cursor:pointer}' +
     '.cp-sis-btn.cp-sis-primary,.cp-sis-btn[aria-pressed=true]{background:#047857;color:#ffffff}.cp-sis-btn:disabled{opacity:.55;cursor:not-allowed}' +
     '.cp-sis-btn:focus-visible{outline:3px solid #1d4ed8;outline-offset:2px}.cp-sis-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}' +
-    '.cp-sis-table{width:100%;border-collapse:collapse;font-size:13px;color:#0f172a}.cp-sis-table th,.cp-sis-table td{padding:6px;border-bottom:1px solid #a7f3d0;text-align:right}' +
+    '.cp-sis-table{width:100%;max-width:100%;table-layout:fixed;word-break:break-word;border-collapse:collapse;font-size:13px;color:#0f172a}.cp-sis-table th,.cp-sis-table td{padding:6px;border-bottom:1px solid #a7f3d0;text-align:right}' +
     '.cp-sis-table th:first-child,.cp-sis-table td:first-child{text-align:left}.cp-sis-table thead th{font-size:12px;color:#334155}' +
     '.cp-sis-svg{display:block;width:100%;max-width:540px;height:auto;margin:0 auto}.cp-sis-svg[data-cp-fig=sisters-chart]{max-width:520px}.cp-sis-note{font-size:13px;line-height:1.45;color:#334155;margin:0}' +
     '.cp-sis-box{border:1px solid #a7f3d0;border-radius:12px;background:#ffffff;padding:10px}' +
@@ -3171,7 +3171,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
       ref: barRef,
       className: 'cvd-bar cp-cvd-bar',
       'data-companionplanting-cvd-bar': '1',
-      style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, padding: '8px 12px', borderRadius: 12, background: '#f8fafc', border: '1px solid #cbd5e1' }
+      style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, padding: '4px 10px', borderRadius: 12, background: '#f8fafc', border: '1px solid #cbd5e1' }
     },
       el('button', {
         type: 'button',
@@ -4132,7 +4132,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                   seasonName + ' · ' + __alloFill(T('stem.companionplanting.sis_days_in', '{value1} days since planting'), { value1: sisDaysIn }))),
               h('p', { className: 'cp-sis-note', style: { marginTop: 4 } }, T('stem.companionplanting.sis_fair', 'Both beds start with the same soil and get the same care. Only the planting is different: the right bed has three corn plants.')),
               h('div', { className: 'cp-sis-grid' },
-                h('figure', { style: { margin: 0 } },
+                h('figure', { style: { margin: 0, minWidth: 0, maxWidth: '100%', overflow: 'hidden' } },
                   companionSistersSvg(React, milpaGeom, monoGeom, [T('stem.companionplanting.sis_bed_milpa', 'Three Sisters'), T('stem.companionplanting.sis_bed_mono', 'Corn alone'), T('stem.companionplanting.sis_m_water', 'Water'), T('stem.companionplanting.sis_m_n', 'Soil N')], aria),
                   h('figcaption', { className: 'cp-sis-note', style: { marginTop: 6 } }, T('stem.companionplanting.sis_legend', 'Blue = water in the soil. Green dots = soil nitrogen (1 dot = 5%). Pink beads = root nodules on the beans. Spiky tufts = weeds (1 tuft = 10%). Dark red bugs = pests (1 bug = 10%).'))),
                 h('div', { className: 'space-y-2' },
@@ -13897,7 +13897,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
 
               ));
 
-          return React.createElement("div", { className: "max-w-6xl mx-auto space-y-4 animate-in fade-in duration-200", "data-companion-tool": true, "data-cp-floor": true },
+          return React.createElement("div", { className: "max-w-6xl mx-auto space-y-2.5 animate-in fade-in duration-200", "data-companion-tool": true, "data-cp-floor": true, style: { overflowX: 'clip', maxWidth: '100%', boxSizing: 'border-box' } },
             React.createElement("style", { "data-cp-readability-floor": true }, CP_READABILITY_FLOOR_CSS),
 
             // ── Tutorial ──
@@ -13925,8 +13925,8 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
 
                   React.createElement("div", { className: "min-w-0" },
 
-                    React.createElement("div", { className: "flex flex-wrap items-center gap-2" },
-                      React.createElement("h3", { className: "text-lg font-bold text-white" }, __alloT('stem.companionplanting.companion_planting_lab', "🌱 Companion Planting Lab")),
+                    React.createElement("div", { className: "flex flex-wrap items-center gap-2 min-w-0" },
+                      React.createElement("h3", { className: "text-lg font-bold text-white break-words min-w-0", style: { overflowWrap: 'anywhere' } }, __alloT('stem.companionplanting.companion_planting_lab', "🌱 Companion Planting Lab")),
                       React.createElement("span", { className: "cp-subject-badge" }, __alloT('stem.companionplanting.subject_badge', "Agroecology · Symbiotic Polyculture"))
                     ),
 
@@ -13984,38 +13984,43 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
 
               ),
 
-              // Live non-spoiler agroecology telemetry strip
-              React.createElement("div", { className: "cp-telemetry-strip" },
-                React.createElement("span", { className: "cp-telemetry-pill" }, "\uD83C\uDF3D " + __alloT('stem.companionplanting.telemetry_trio', "Milpa Trio: ") + plantedCount + "/3"),
-                React.createElement("span", { className: "cp-telemetry-pill" }, "\uD83E\uDDEA " + __alloT('stem.companionplanting.telemetry_soil_n', "Soil N: ") + Math.round(nitrogenLevel) + "%"),
-                React.createElement("span", { className: "cp-telemetry-pill" }, "\uD83D\uDCA7 " + __alloT('stem.companionplanting.telemetry_moisture', "Moisture: ") + Math.round(moisture) + "%"),
-                React.createElement("span", { className: "cp-telemetry-pill" }, "\uD83C\uDF3F " + __alloT('stem.companionplanting.telemetry_eco', "Eco Score: ") + ecosystemScore + "%"),
-                React.createElement("span", { className: "cp-telemetry-pill" }, "\uD83D\uDCC5 " + seasonName + " · Day " + dayInSeason)
-              ),
-
-              // Three Sisters status (round 2): HTML cards replace an SVG whose labels shrank to about 7 px on phones.
-              React.createElement("div", { className: "cp-synergy-strip" },
-                React.createElement("ul", { className: "grid grid-cols-3 gap-2 m-0 p-0 list-none", 'aria-label': __alloT('stem.companionplanting.a11y_three_sisters_symbiosis_diagram', 'Three Sisters symbiotic ecology loop showing Corn trellis, Beans nitrogen fixation, and Squash living mulch') },
-                React.createElement("li", { key: 'corn', 'data-sister-status': 'corn', className: "min-w-0 rounded-lg border px-2 py-1.5 text-center", style: { borderColor: cornPlanted ? '#facc15' : 'rgba(148,163,184,0.5)', background: cornPlanted ? 'rgba(250,204,21,0.20)' : 'rgba(15,23,42,0.55)' } },
-                  React.createElement("span", { className: "block text-xs font-extrabold leading-tight", style: { color: cornPlanted ? '#fef08a' : '#e2e8f0' } }, "Corn · Living Trellis"),
-                  React.createElement("span", { className: "block text-xs leading-tight", style: { color: '#cbd5e1' } }, cornPlanted ? "Active canopy support" : "Unplanted")
+              React.createElement("details", { className: "cp-overview-fold", "data-cp-quick-launch": "true", style: { marginTop: 6, borderTop: "1px solid rgba(110,231,183,0.22)", paddingTop: 4 } },
+                React.createElement("summary", { className: "cp-starter-label", style: { cursor: "pointer", listStylePosition: "inside", minHeight: 28, display: "list-item", padding: "2px 0" } },
+                  "\uD83C\uDF3D " + __alloT('stem.companionplanting.telemetry_trio', "Milpa Trio: ") + plantedCount + "/3 · " +
+                  __alloT('stem.companionplanting.telemetry_soil_n', "Soil N: ") + Math.round(nitrogenLevel) + "% · " +
+                  __alloT('stem.companionplanting.telemetry_moisture', "Moisture: ") + Math.round(moisture) + "% · " +
+                  __alloT('stem.companionplanting.quick_start', 'Quick launch:') + " (4)"
                 ),
-                React.createElement("li", { key: 'beans', 'data-sister-status': 'beans', className: "min-w-0 rounded-lg border px-2 py-1.5 text-center", style: { borderColor: beansPlanted ? '#34d399' : 'rgba(148,163,184,0.5)', background: beansPlanted ? 'rgba(52,211,153,0.22)' : 'rgba(15,23,42,0.55)' } },
-                  React.createElement("span", { className: "block text-xs font-extrabold leading-tight", style: { color: beansPlanted ? '#a7f3d0' : '#e2e8f0' } }, "Beans · N₂ Fixation"),
-                  React.createElement("span", { className: "block text-xs leading-tight", style: { color: '#cbd5e1' } }, beansPlanted ? "Rhizobia soil enrichment" : "Unplanted")
+                // Live non-spoiler agroecology telemetry strip
+                React.createElement("div", { className: "cp-telemetry-strip" },
+                  React.createElement("span", { className: "cp-telemetry-pill" }, "\uD83C\uDF3D " + __alloT('stem.companionplanting.telemetry_trio', "Milpa Trio: ") + plantedCount + "/3"),
+                  React.createElement("span", { className: "cp-telemetry-pill" }, "\uD83E\uDDEA " + __alloT('stem.companionplanting.telemetry_soil_n', "Soil N: ") + Math.round(nitrogenLevel) + "%"),
+                  React.createElement("span", { className: "cp-telemetry-pill" }, "\uD83D\uDCA7 " + __alloT('stem.companionplanting.telemetry_moisture', "Moisture: ") + Math.round(moisture) + "%"),
+                  React.createElement("span", { className: "cp-telemetry-pill" }, "\uD83C\uDF3F " + __alloT('stem.companionplanting.telemetry_eco', "Eco Score: ") + ecosystemScore + "%"),
+                  React.createElement("span", { className: "cp-telemetry-pill" }, "\uD83D\uDCC5 " + seasonName + " · Day " + dayInSeason)
                 ),
-                React.createElement("li", { key: 'squash', 'data-sister-status': 'squash', className: "min-w-0 rounded-lg border px-2 py-1.5 text-center", style: { borderColor: squashPlanted ? '#fb923c' : 'rgba(148,163,184,0.5)', background: squashPlanted ? 'rgba(251,146,60,0.22)' : 'rgba(15,23,42,0.55)' } },
-                  React.createElement("span", { className: "block text-xs font-extrabold leading-tight", style: { color: squashPlanted ? '#fed7aa' : '#e2e8f0' } }, "Squash · Living Mulch"),
-                  React.createElement("span", { className: "block text-xs leading-tight", style: { color: '#cbd5e1' } }, squashPlanted ? "Shade + moisture lock" : "Unplanted")
-                )
-                )
-              ),
 
-              // One-click Agroecology Starter Presets (hidden/disabled when quiz or teacher lock active)
-              !cpLocked && React.createElement("div", { className: "cp-starter-bar", role: "group", "aria-label": __alloT('stem.companionplanting.quick_presets_label', 'Quick agroecology starter presets') },
-                React.createElement("details", { "data-cp-quick-launch": "true", style: { width: "100%" } },
-                  React.createElement("summary", { className: "cp-starter-label", style: { cursor: "pointer", listStylePosition: "inside" } }, __alloT('stem.companionplanting.quick_start', 'Quick launch:') + " (4)"),
-                  React.createElement("div", { style: { display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, marginTop: 8 } },
+                // Three Sisters status (round 2): HTML cards replace an SVG whose labels shrank to about 7 px on phones.
+                React.createElement("div", { className: "cp-synergy-strip" },
+                  React.createElement("ul", { className: "grid grid-cols-3 gap-2 m-0 p-0 list-none", 'aria-label': __alloT('stem.companionplanting.a11y_three_sisters_symbiosis_diagram', 'Three Sisters symbiotic ecology loop showing Corn trellis, Beans nitrogen fixation, and Squash living mulch') },
+                  React.createElement("li", { key: 'corn', 'data-sister-status': 'corn', className: "min-w-0 rounded-lg border px-2 py-1.5 text-center", style: { borderColor: cornPlanted ? '#facc15' : 'rgba(148,163,184,0.5)', background: cornPlanted ? 'rgba(250,204,21,0.20)' : 'rgba(15,23,42,0.55)' } },
+                    React.createElement("span", { className: "block text-xs font-extrabold leading-tight", style: { color: cornPlanted ? '#fef08a' : '#e2e8f0' } }, "Corn · Living Trellis"),
+                    React.createElement("span", { className: "block text-xs leading-tight", style: { color: '#cbd5e1' } }, cornPlanted ? "Active canopy support" : "Unplanted")
+                  ),
+                  React.createElement("li", { key: 'beans', 'data-sister-status': 'beans', className: "min-w-0 rounded-lg border px-2 py-1.5 text-center", style: { borderColor: beansPlanted ? '#34d399' : 'rgba(148,163,184,0.5)', background: beansPlanted ? 'rgba(52,211,153,0.22)' : 'rgba(15,23,42,0.55)' } },
+                    React.createElement("span", { className: "block text-xs font-extrabold leading-tight", style: { color: beansPlanted ? '#a7f3d0' : '#e2e8f0' } }, "Beans · N₂ Fixation"),
+                    React.createElement("span", { className: "block text-xs leading-tight", style: { color: '#cbd5e1' } }, beansPlanted ? "Rhizobia soil enrichment" : "Unplanted")
+                  ),
+                  React.createElement("li", { key: 'squash', 'data-sister-status': 'squash', className: "min-w-0 rounded-lg border px-2 py-1.5 text-center", style: { borderColor: squashPlanted ? '#fb923c' : 'rgba(148,163,184,0.5)', background: squashPlanted ? 'rgba(251,146,60,0.22)' : 'rgba(15,23,42,0.55)' } },
+                    React.createElement("span", { className: "block text-xs font-extrabold leading-tight", style: { color: squashPlanted ? '#fed7aa' : '#e2e8f0' } }, "Squash · Living Mulch"),
+                    React.createElement("span", { className: "block text-xs leading-tight", style: { color: '#cbd5e1' } }, squashPlanted ? "Shade + moisture lock" : "Unplanted")
+                  )
+                  )
+                ),
+
+                // One-click Agroecology Starter Presets (hidden/disabled when quiz or teacher lock active)
+                !cpLocked && React.createElement("div", { className: "cp-starter-bar", role: "group", "aria-label": __alloT('stem.companionplanting.quick_presets_label', 'Quick agroecology starter presets') },
+                  React.createElement("div", { style: { display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, marginTop: 4 } },
                     React.createElement("button", {
                       type: "button", className: "cp-starter-chip",
                       "aria-pressed": (cornPlanted && beansPlanted && squashPlanted) ? "true" : "false",
@@ -14059,6 +14064,109 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
 
             // Season lab first: the picture and the controls that drive it, right under the header.
             gardenWorkspace === 'operate' && renderSistersLab(),
+
+            // ── Polyculture Land Equivalent Ratio (LER) Mathematical Proof Bench (Mead & Willey 1980; non-spoiler, hidden when locked/quiz) ──
+            (gardenWorkspace === 'operate' && !cpLocked && !d.pairGuessMode && !d.showQuiz) && (function () {
+              var h = React.createElement;
+              var lb = (d._lerBench && typeof d._lerBench === 'object') ? d._lerBench : {};
+              var PLOTS = [
+                { id: 'mono', label: __alloT('stem.companionplanting.lb_mono', 'Monoculture (1.00 + 0.00)'), rA: 1.00, rB: 0.00, areaHa: 1.0 },
+                { id: 'split', label: __alloT('stem.companionplanting.lb_split', '50/50 Split (0.50 + 0.50)'), rA: 0.50, rB: 0.50, areaHa: 1.0 },
+                { id: 'guild', label: __alloT('stem.companionplanting.lb_guild', 'Complementary Guild (0.75 + 0.55)'), rA: 0.75, rB: 0.55, areaHa: 1.0 },
+                { id: 'crowded', label: __alloT('stem.companionplanting.lb_crowded', 'Overcrowded (0.40 + 0.35)'), rA: 0.40, rB: 0.35, areaHa: 1.0 }
+              ];
+              var curP = PLOTS.filter(function (p) { return p.id === lb.id; })[0] || PLOTS[2];
+              var rA = (typeof lb.rA === 'number' && lb.rA >= 0) ? lb.rA : curP.rA;
+              var rB = (typeof lb.rB === 'number' && lb.rB >= 0) ? lb.rB : curP.rB;
+              var areaHa = (typeof lb.areaHa === 'number' && lb.areaHa > 0) ? lb.areaHa : curP.areaHa;
+              var base = (lb.baseline && typeof lb.baseline === 'object' && lb.baseline.areaHa > 0) ? lb.baseline : null;
+              var ler = rA + rB;
+              var eqArea = ler * areaHa;
+              var baseLer = base ? (base.rA + base.rB) : null;
+              var baseEq = base ? (baseLer * base.areaHa) : null;
+              var maxLer = Math.max(2.0, ler, baseLer || 0);
+              var barW = Math.max(8, Math.min(336, (ler / maxLer) * 336));
+              var baseX = base ? (108 + Math.max(4, Math.min(336, (baseLer / maxLer) * 336))) : null;
+              var isDark = !!(ctx && (ctx.isDark || ctx.theme === 'dark' || ctx.darkMode));
+              var isHC = !!(ctx && (ctx.isContrast || ctx.theme === 'contrast'));
+              var boxBg = isHC ? '#000000' : (isDark ? '#0f172a' : '#f0fdf4');
+              var cardBg = isHC ? '#000000' : (isDark ? '#020617' : '#ffffff');
+              var ink = isHC ? '#ffff00' : (isDark ? '#f8fafc' : '#0f172a');
+              var subInk = isHC ? '#ffffff' : (isDark ? '#cbd5e1' : '#334155');
+              var borderCol = isHC ? '#ffff00' : (isDark ? '#334155' : '#86efac');
+              var commitLb = function (patch, msg) {
+                var next = Object.assign({ id: curP.id, rA: rA, rB: rB, areaHa: areaHa, baseline: base }, patch);
+                upd('_lerBench', next);
+                if (msg && typeof ctx.announceToSR === 'function') ctx.announceToSR(msg);
+              };
+              return h('section', {
+                'data-cp-ler-bench': 'true',
+                'aria-label': __alloT('stem.companionplanting.lb_region_aria', 'Polyculture Land Equivalent Ratio Mathematical Proof Bench'),
+                className: 'rounded-2xl p-3',
+                style: { background: boxBg, border: (isHC ? '2px solid ' : '1px solid ') + borderCol, color: ink, maxWidth: '100%', boxSizing: 'border-box', overflowX: 'clip', overflowWrap: 'anywhere' }
+              },
+                h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
+                  h('h4', { style: { margin: 0, fontSize: 14, fontWeight: 900, color: isHC ? '#ffff00' : (isDark ? '#86efac' : '#065f46') } }, __alloT('stem.companionplanting.lb_title', 'Polyculture Land Equivalent Ratio (LER) Proof Bench')),
+                  h('span', { style: { fontSize: 12, fontFamily: 'monospace', color: subInk, overflowWrap: 'anywhere' } }, 'LER = (YA/MA) + (YB/MB) \u00b7 ' + rA.toFixed(2) + ' + ' + rB.toFixed(2) + ' = ' + ler.toFixed(2))
+                ),
+                h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8 }, role: 'group', 'aria-label': __alloT('stem.companionplanting.lb_controls_aria', 'Land equivalent ratio proof trials') },
+                  PLOTS.map(function (pl) {
+                    var active = curP.id === pl.id && Math.abs(rA - pl.rA) < 0.01 && Math.abs(rB - pl.rB) < 0.01 && Math.abs(areaHa - pl.areaHa) < 0.01;
+                    return h('button', {
+                      key: pl.id, type: 'button', 'data-cp-ler-trial': pl.id, 'aria-pressed': active ? 'true' : 'false',
+                      onClick: function () { commitLb({ id: pl.id, rA: pl.rA, rB: pl.rB, areaHa: pl.areaHa }, __alloT('stem.companionplanting.lb_sr_updated', 'Land equivalent ratio bench updated.')); },
+                      style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: active ? (isHC ? '#ffff00' : '#065f46') : cardBg, color: active ? (isHC ? '#000000' : '#ffffff') : ink, border: '1.5px solid ' + (active ? (isHC ? '#ffff00' : '#34d399') : borderCol) }
+                    }, pl.label);
+                  }),
+                  h('button', {
+                    type: 'button', 'data-cp-ler-trial': 'double-area',
+                    onClick: function () { commitLb({ areaHa: Math.min(16, Math.round(areaHa * 20) / 10) }, __alloT('stem.companionplanting.lb_sr_double_area', 'Plot area doubled on LER bench.')); },
+                    style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: isHC ? '#000000' : '#0369a1', color: isHC ? '#ffff00' : '#ffffff', border: '1.5px solid ' + (isHC ? '#ffff00' : '#38bdf8') }
+                  }, __alloT('stem.companionplanting.lb_double_area', 'Double Plot Area (2\u00d7 ha)')),
+                  h('button', {
+                    type: 'button', 'data-cp-ler-trial': 'boost-b',
+                    onClick: function () { commitLb({ rB: Math.min(1.0, Math.round((rB + 0.25) * 100) / 100) }, __alloT('stem.companionplanting.lb_sr_boost_b', 'Increased companion crop B relative yield by 0.25.')); },
+                    style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: isHC ? '#000000' : '#4338ca', color: isHC ? '#ffff00' : '#ffffff', border: '1.5px solid ' + (isHC ? '#ffff00' : '#818cf8') }
+                  }, __alloT('stem.companionplanting.lb_boost_b', '+0.25 Crop B Yield')),
+                  h('button', {
+                    type: 'button', 'data-cp-ler-action': 'freeze',
+                    onClick: function () { commitLb({ baseline: { id: curP.id, rA: rA, rB: rB, areaHa: areaHa } }, __alloT('stem.companionplanting.lb_sr_frozen', 'LER baseline frozen.')); },
+                    style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: cardBg, color: ink, border: '1.5px solid ' + borderCol }
+                  }, __alloT('stem.companionplanting.lb_freeze', 'Freeze Baseline')),
+                  base && h('button', {
+                    type: 'button', 'data-cp-ler-action': 'restore',
+                    onClick: function () { commitLb({ id: base.id, rA: base.rA, rB: base.rB, areaHa: base.areaHa }, __alloT('stem.companionplanting.lb_sr_restored', 'LER baseline restored.')); },
+                    style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: isHC ? '#000000' : '#fef3c7', color: isHC ? '#ffff00' : '#78350f', border: '1.5px solid ' + (isHC ? '#ffff00' : '#d97706') }
+                  }, __alloT('stem.companionplanting.lb_restore', 'Restore Baseline')),
+                  base && h('button', {
+                    type: 'button', 'data-cp-ler-action': 'clear',
+                    onClick: function () { commitLb({ baseline: null }, __alloT('stem.companionplanting.lb_sr_cleared', 'LER baseline cleared.')); },
+                    style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: cardBg, color: subInk, border: '1px solid ' + borderCol }
+                  }, __alloT('stem.companionplanting.lb_clear', 'Clear Baseline'))
+                ),
+                h('svg', { role: 'img', 'aria-label': __alloT('stem.companionplanting.lb_svg_aria', 'Land Equivalent Ratio bar comparing current intercrop relative yield against any frozen baseline.'), 'data-cp-ler-svg': 'true', viewBox: '0 0 460 66', style: { width: '100%', maxWidth: '100%', height: 'auto', display: 'block', overflow: 'hidden', borderRadius: 8, background: cardBg, border: '1px solid ' + borderCol, marginBottom: 8 } },
+                  h('text', { x: 10, y: 20, fill: ink, fontSize: 10, fontWeight: 800 }, 'LER INDEX'),
+                  h('rect', { x: 108, y: 10, width: 336, height: 18, rx: 4, fill: isHC ? '#000000' : (isDark ? '#1e293b' : '#dcfce7'), stroke: borderCol, strokeWidth: 1 }),
+                  h('rect', { x: 108, y: 10, width: barW, height: 18, rx: 4, fill: isHC ? '#ffff00' : (ler >= 1.0 ? '#059669' : '#b45309') }),
+                  baseX !== null && h('line', { x1: baseX, y1: 6, x2: baseX, y2: 34, stroke: isHC ? '#00ff00' : '#d97706', strokeWidth: 2, strokeDasharray: '3 2' }),
+                  h('text', { x: 108, y: 46, fill: ink, fontSize: 10, fontWeight: 800 }, 'LER = ' + ler.toFixed(2) + ' \u00b7 Monoculture Land Equiv = ' + eqArea.toFixed(2) + ' ha'),
+                  h('text', { x: 108, y: 60, fill: subInk, fontSize: 10, fontWeight: 700 }, base ? ('Baseline: LER ' + baseLer.toFixed(2) + ' \u00b7 LER ' + (ler / baseLer).toFixed(2) + '\u00d7 \u00b7 Yield ' + (eqArea / baseEq).toFixed(2) + '\u00d7') : __alloT('stem.companionplanting.lb_hint', 'Freeze a plot, then test 2\u00d7 ha (LER invariant 1.00\u00d7, yield 2.00\u00d7) or +0.25 Crop B.'))
+                ),
+                h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 150px), 1fr))', gap: 8 } },
+                  [
+                    { id: 'ler', k: __alloT('stem.companionplanting.lb_card_ler', 'Land Equivalent Ratio'), v: ler.toFixed(2), sub: ler > 1.001 ? __alloT('stem.companionplanting.lb_land_sparing', 'Land-sparing (> 1.00)') : (ler < 0.999 ? __alloT('stem.companionplanting.lb_competing', 'Competition loss (< 1.00)') : __alloT('stem.companionplanting.lb_parity', 'Monoculture parity (= 1.00)')) },
+                    { id: 'equiv', k: __alloT('stem.companionplanting.lb_card_equiv', 'Monoculture Equiv. Land'), v: eqArea.toFixed(2) + ' ha', sub: 'Planted on ' + areaHa.toFixed(1) + ' ha' },
+                    { id: 'ratio', k: __alloT('stem.companionplanting.lb_card_ratio', 'Scaling vs Baseline'), v: base ? ('LER ' + (ler / baseLer).toFixed(2) + '\u00d7 \u00b7 Yield ' + (eqArea / baseEq).toFixed(2) + '\u00d7') : '\u2014', sub: base ? ('Base LER ' + baseLer.toFixed(2) + ' @ ' + base.areaHa.toFixed(1) + ' ha') : __alloT('stem.companionplanting.lb_no_base', 'No baseline frozen') }
+                  ].map(function (card) {
+                    return h('div', { key: card.id, 'data-cp-ler-delta': card.id, style: { padding: '8px 10px', borderRadius: 10, background: cardBg, border: '1px solid ' + borderCol, minWidth: 0 } },
+                      h('div', { style: { fontSize: 11, fontWeight: 700, color: subInk } }, card.k),
+                      h('div', { style: { fontSize: 15, fontWeight: 900, color: ink, fontVariantNumeric: 'tabular-nums' } }, card.v),
+                      h('div', { style: { fontSize: 11, color: subInk } }, card.sub)
+                    );
+                  })
+                )
+              );
+            })(),
 
             React.createElement("section", { className: "relative overflow-hidden rounded-2xl border border-emerald-400/30 bg-gradient-to-r from-emerald-950 via-emerald-900 to-teal-900 p-4 text-white shadow-xl sm:p-5", "data-companion-mission": true, "aria-label": __alloT('stem.companionplanting.a11y_season_mission', 'Season mission') },
               React.createElement("div", { className: "pointer-events-none absolute -right-10 -top-16 h-48 w-48 rounded-full bg-lime-300/10 blur-2xl", "aria-hidden": true }),

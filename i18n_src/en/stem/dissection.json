@@ -483,7 +483,7 @@
     "spatial_read": "Read the illustration",
     "spatial_isolated": "For this isolated organ, use these landmarks to orient yourself. The view names identify illustration presets, not a validated rotation of a scanned organ.",
     "spatial_body": "Use the specimen’s anatomical directions rather than assuming that screen-left is the animal’s left.",
-    "spatial_question": "Before changing view, predict which landmark will stay in place and which structures may become obscured.",
+    "spatial_question": "Before changing view, predict which landmark will stay in place and which structures may become hidden.",
     "spatial_layer": "Viewpoint and preparation are separate",
     "spatial_layer_detail": "Changing view keeps the current layer and your evidence. The Internal preset does not cut tissue, complete preparation, or unlock deeper layers.",
     "spatial_map_detail": "The layer map shows the activity sequence, not tissue thickness or a true anatomical cross-section.",

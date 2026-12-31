@@ -1120,6 +1120,26 @@
     "a11y_open_case": "Open case: {title}",
     "a11y_shut_engine_off": "Shut the engine off",
     "a11y_start_engine": "Start the engine",
-    "a11y_requires_engine_state": "{label} — requires the engine {state}"
+    "a11y_requires_engine_state": "{label} — requires the engine {state}",
+    "pb_preset_std": "Standard (200 N · 20→40 mm)",
+    "pb_preset_2x_cal": "2× Caliper Bore (20→80 mm)",
+    "pb_preset_2x_f": "2× Pedal Force (400 N)",
+    "pb_preset_sm": "Small Master (15→40 mm)",
+    "pb_region_aria": "Hydraulic Brake Pascal Law Proof Bench",
+    "pb_title": "🔧 Hydraulic Brake Pascal’s Law Proof Bench",
+    "pb_formula": "P = F_in / A_master · F_caliper = F_in · (d_caliper / d_master)² · Area scales with diameter²",
+    "pb_clear_base": "✕ Clear Baseline",
+    "pb_pin_base": "📌 Pin Baseline",
+    "pb_presets_aria": "Hydraulic brake scaling presets",
+    "pb_f_label": "Master force F_in (N)",
+    "pb_dm_label": "Master bore d₁ (mm)",
+    "pb_dc_label": "Caliper bore d₂ (mm)",
+    "pb_svg_aria": "Hydraulic caliper clamping force and fluid line pressure bars",
+    "pb_svg_force": "Caliper F",
+    "pb_svg_press": "Line Press",
+    "pb_svg_hint": "2× caliper bore → 4.00× clamping force at 1.00× line pressure",
+    "pb_fout_readout": "Caliper force:",
+    "pb_press_readout": "Line pressure:",
+    "pb_vs_base": "vs Baseline:"
   }
 }

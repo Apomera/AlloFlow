@@ -51,7 +51,7 @@
           },
           {
             "id": "scc-goal-scramble",
-            "label": "Win the glossary Word Scramble",
+            "label": "Try every word in Word Scramble",
             "kind": "game",
             "gameType": "wordScramble",
             "resourceRef": "scc-glossary"
@@ -59,8 +59,9 @@
           {
             "id": "scc-goal-sort",
             "label": "Complete the Statistics Concept Sort",
-            "kind": "visited",
-            "resourceRef": "scc-sort"
+            "kind": "game",
+            "resourceRef": "scc-sort",
+            "gameType": "conceptSort"
           },
           {
             "id": "scc-goal-quiz",

@@ -4096,7 +4096,7 @@
       '@media print{.screen{display:none}body{padding:0}h2,.stop{border-color:#000000}}';
     return '<!doctype html>\n<html lang="en"' + (scriptCvdOn ? ' data-cvd-palette="okabe-ito"' : '') + '>\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
       '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'">\n' +
-      '<title>' + wsEsc('Teacher script: ' + (title || 'Read along')) + '</title>\n<style>' + css + '</style>\n</head>\n<body>\n' +
+      '<title>' + wsEsc('Teacher script: ' + (title || 'Read along')) + '</title>\n<style>' + css + '</style>\n</head>\n<body>\n<main>\n' +
       '<h1>Teacher script: read-aloud</h1>\n' +
       '<p class="sub">' + (title ? wsEsc(title) + '. ' : '') + 'For the adult who reads with the student. Say the words in quotes. The passage and the questions are your own, as you typed them.</p>\n' +
       '<p class="screen">To print this page, use Print in your browser&rsquo;s menu.</p>\n' +
@@ -4119,7 +4119,7 @@
         ? win.AlloPacketHandoff.buildBilingualFamilyDiCueBlock(o.homeLanguages, 'general')
         : '') +
       '<div class="di-paper-log" data-di-paper-log="1"><p><strong>Quick session log</strong> &mdash; Date: ____________ &nbsp; Group / code: ________________ &nbsp; Got it (+): ____ / ____</p><p>Ask again next session: ___________________________________________________________</p></div>\n' +
-      '</body>\n</html>\n';
+      '</main>\n</body>\n</html>\n';
   }
   function currentReadAloudScriptOpts() {
     var lesson = state.made && state.made.lesson;
@@ -4818,7 +4818,7 @@
       '</article>'
     ].join('');
     return [
-      '<!doctype html><html lang="en"><head><meta charset="utf-8">',
+      '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">',
       '<meta http-equiv="Content-Security-Policy" content="' + WS_CSP + '">',
       '<meta name="referrer" content="no-referrer">',
       '<title>Talk about it — ' + wsEsc(title) + '</title>',
@@ -4835,11 +4835,11 @@
       '@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}',
       '@media (forced-colors:active){body,.half{background:Canvas;color:CanvasText;border-color:CanvasText}.cut,.sub,.gloss{color:CanvasText;border-color:CanvasText}}',
       '@media print{body{padding:0;color:#000;background:#fff}.sub,.gloss,.cut{color:#000}.half,.cut{border-color:#000}}',
-      '</style></head><body>',
+      '</style></head><body><main>',
       half,
       '<div class="cut">&#9986; Cut along dashed line (2 half-pages per sheet)</div>',
       half,
-      '</body></html>'
+      '</main></body></html>'
     ].join('');
   }
   function downloadTalkAboutItSheet() {
@@ -5243,7 +5243,7 @@
       + biHtml
       + '<section class="cn-section" data-cornell-part="two-column">'
       + '<p class="cn-hint">Cornell Notes: write key words, cues, and questions on the left; record notes and text evidence on the right.</p>'
-      + '<table class="cn-table"><thead><tr><th class="cn-col-cue">Cues &amp; Key Words</th><th class="cn-col-notes">Notes &amp; Text Evidence</th></tr></thead>'
+      + '<table class="cn-table" aria-label="Cornell notes cues and text evidence"><thead><tr><th scope="col" class="cn-col-cue">Cues &amp; Key Words</th><th scope="col" class="cn-col-notes">Notes &amp; Text Evidence</th></tr></thead>'
       + '<tbody>' + rows.join('') + '</tbody></table></section>\n'
       + framesSectionHtml
       + '<section class="cn-summary" data-cornell-part="summary">'

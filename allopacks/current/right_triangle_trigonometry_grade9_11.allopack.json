@@ -44,7 +44,7 @@
       "timestamp": "2026-12-07T04:25:00.000Z",
       "meta": "Grades 9–11 • High School Geometry & Algebra 2 guide",
       "data": {
-        "body": "Goal: Explain why similar right triangles lock trig ratios to angles, solve for unknown sides and angles with SOH-CAH-TOA and inverse trig, model angles of elevation and depression, and bridge right triangles onto the Unit Circle!\n\n1. Read **Right-Triangle Trigonometry, Similarity & the Unit Circle: Why Angle Ratios Never Lie**.\n2. Master all 8 terms in the **Trigonometry & Unit Circle Glossary** and win the **Crossword** and **Word Scramble**.\n3. Explore both visual sets—**Right-Triangle Side Ratios & Similarity Scaling Invariance** and **Elevation & Depression Sightlines & the Unit Circle Wave Bridge**—and toggle labels to test yourself.\n4. Keep the **Trigonometry & Unit Circle Quick Reference Chart** nearby as you solve problems.\n5. Complete **Sort It: Triangle Sides & Similarity, Ratios & Inverse Trig, or Real-World & Unit Circle?**\n6. Take **Check Your Trigonometry Mastery** and review **Common High School Trigonometry Questions**.\n7. Strengthen math explanations with **Trigonometry Proof & Modeling Frames** and **Lock In SOH-CAH-TOA, Inverse Trig & Unit Circle Coordinates!**\n8. Tackle a real surveying task in **Engineering Challenge: Audit an ADA Accessibility Ramp & Survey a Coastal Lighthouse!**\n\nYou may show labeled right-triangle sketches, exact radical or decimal math (in DEGREE mode!), or record a verbal walkthrough.",
+        "body": "Goal: Explain why similar right triangles lock trig ratios to angles, solve for unknown sides and angles with SOH-CAH-TOA and inverse trig, model angles of elevation and depression, and bridge right triangles onto the Unit Circle!\n\n1. Read **Right-Triangle Trigonometry, Similarity & the Unit Circle: Why Angle Ratios Never Lie**.\n2. Review all 8 terms in the **Trigonometry & Unit Circle Glossary**. In AlloFlow, practice with the **Crossword** and **Word Scramble**. On paper, sketch or explain one term in your own words.\n3. Explore both visual sets—**Right-Triangle Side Ratios & Similarity Scaling Invariance** and **Elevation & Depression Sightlines & the Unit Circle Wave Bridge**—and toggle labels to test yourself.\n4. Keep the **Trigonometry & Unit Circle Quick Reference Chart** nearby as you solve problems.\n5. Complete **Sort It: Triangle Sides & Similarity, Ratios & Inverse Trig, or Real-World & Unit Circle?**\n6. Take **Check Your Trigonometry Mastery** and review **Common High School Trigonometry Questions**.\n7. Strengthen math explanations with **Trigonometry Proof & Modeling Frames** and **Lock In SOH-CAH-TOA, Inverse Trig & Unit Circle Coordinates!**\n8. Tackle a real surveying task in **Engineering Challenge: Audit an ADA Accessibility Ramp & Survey a Coastal Lighthouse!**\n\nYou may show labeled right-triangle sketches, exact radical or decimal math (in DEGREE mode!), or record a verbal walkthrough.",
         "objectives": [
           {
             "id": "trg-goal-crossword",
@@ -55,7 +55,7 @@
           },
           {
             "id": "trg-goal-scramble",
-            "label": "Win the glossary Word Scramble",
+            "label": "Try every word in Word Scramble",
             "kind": "game",
             "gameType": "wordScramble",
             "resourceRef": "trg-glossary"
@@ -63,8 +63,9 @@
           {
             "id": "trg-goal-sort",
             "label": "Complete the Trigonometry Concept Sort",
-            "kind": "visited",
-            "resourceRef": "trg-sort"
+            "kind": "game",
+            "resourceRef": "trg-sort",
+            "gameType": "conceptSort"
           },
           {
             "id": "trg-goal-quiz",

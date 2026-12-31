@@ -2094,12 +2094,19 @@ const GuidedNotesView = React.memo((props) => { if (props && typeof props.t === 
   const fb = _useNotesFeedback(props, 'guided-notes');
   const guidedRef = React.useRef(null);
   const activeBlankRef = React.useRef(null);
+  const [bankNotice, setBankNotice] = React.useState('');
+  const blankKey = (row, i) => row?.id == null ? 'row:' + i : 'id:' + row.id;
+  const chooseBlank = (row, i) => {
+    activeBlankRef.current = blankKey(row, i);
+    setBankNotice('');
+  };
   const [revealed, setRevealed] = React.useState(false);
   const [editingBlanks, setEditingBlanks] = React.useState(() => canAuthorBlanks && lines.length === 0);
   React.useEffect(() => {
     setRevealed(false);
     setEditingBlanks(canAuthorBlanks && lines.length === 0);
     activeBlankRef.current = null;
+    setBankNotice('');
   }, [generatedContent && generatedContent.id]);
   const updateBlank = (idx, value) => {
     if (props.learnerReadOnly || !blanks[idx]) return;
@@ -2117,18 +2124,24 @@ const GuidedNotesView = React.memo((props) => { if (props && typeof props.t === 
   }, [blanks]);
   const insertBankWord = (word) => {
     if (props.learnerReadOnly || !blanks.length) return;
-    let targetIdx = activeBlankRef.current != null && blanks[activeBlankRef.current] ? activeBlankRef.current : -1;
+    const selected = activeBlankRef.current;
+    const targetIdx = selected == null
+      ? blanks.findIndex(b => b && !String(b.studentAnswer || '').trim())
+      : blanks.findIndex((b, i) => b && blankKey(b, i) === selected);
+    activeBlankRef.current = null;
     if (targetIdx < 0) {
-      targetIdx = blanks.findIndex(b => b && !(b.studentAnswer || '').trim());
-      if (targetIdx < 0) targetIdx = 0;
+      setBankNotice(_noteText(t, 'note_taking.choose_blank', 'Select a blank before choosing a word to replace its answer.'));
+      return;
     }
+    setBankNotice('');
+    const input = guidedRef.current?.querySelector(`[data-guided-blank-input="${targetIdx}"]`);
     updateBlank(targetIdx, word);
-    activeBlankRef.current = targetIdx;
     if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
       window.requestAnimationFrame(() => {
-        const input = guidedRef.current?.querySelector(`[data-guided-blank-input="${targetIdx}"]`);
-        if (input && input.isConnected) {
+        if (input?.isConnected && activeBlankRef.current == null) {
           input.focus();
+          // Returning focus to the answer is not a request to replace it again.
+          activeBlankRef.current = null;
           if (typeof input.setSelectionRange === 'function') input.setSelectionRange(word.length, word.length);
           if (typeof input.scrollIntoView === 'function') input.scrollIntoView({ block: 'nearest', inline: 'nearest' });
         }
@@ -2228,6 +2241,7 @@ const GuidedNotesView = React.memo((props) => { if (props && typeof props.t === 
         hint={examplesOnly ? '' : _noteText(t, 'note_taking.fill_blanks_hint', "Read or listen along, then complete each key term. Use Check answers when you're done to see how you did — matching ignores capitals and punctuation.")} color="emerald">
         {bank.length > 0 && !(canAuthorBlanks && editingBlanks) && <div data-guided-bank className="mb-4 rounded-lg border border-emerald-300 bg-emerald-50 p-3 text-sm text-emerald-950">
           <b>{_noteText(t, 'resource_nav.adjust.word_bank', 'Word bank')}</b>
+          {bankNotice && <p role="status" className="mt-1 text-sm">{bankNotice}</p>}
           <ul
             className="mt-2 flex flex-wrap gap-2"
             onKeyDown={(e) => {
@@ -2361,7 +2375,8 @@ const GuidedNotesView = React.memo((props) => { if (props && typeof props.t === 
                     data-guided-blank-input={idx}
                     type="text"
                     value={studentAnswer}
-                    onFocus={() => { activeBlankRef.current = idx; }}
+                    onFocus={() => chooseBlank(b, idx)}
+                    onClick={() => chooseBlank(b, idx)}
                     onKeyDown={(e) => {
                       if (e.key !== 'Enter' || e.defaultPrevented || e.isComposing || e.nativeEvent?.isComposing || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) return;
                       const inputs = guidedRef.current ? Array.from(guidedRef.current.querySelectorAll('input[data-guided-blank-input]:not([disabled])')) : [];

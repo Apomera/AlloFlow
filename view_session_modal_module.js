@@ -457,53 +457,12 @@ const saveRosterSessionSummary = (rosterKey, summary, note = "", retentionLimit 
   });
   return { ...rosterKey, sessionHistory, progressHistory: Object.assign({}, progressHistory) };
 };
-const _smCsvCell = (value) => {
-  const raw = String(value == null ? "" : value).replace(/\r?\n/g, " ").trim();
-  const guarded = /^[\s\u00A0\uFEFF]*[=+\-@|\t\r]/.test(raw) ? "'" + raw : raw;
-  return '"' + guarded.replace(/"/g, '""') + '"';
-};
-const _smNormalizeAiRoomLog = (rawEntries) => {
-  const list = Array.isArray(rawEntries) ? rawEntries : [];
-  const entries = [];
-  const seen = /* @__PURE__ */ new Set();
-  for (let i = 0; i < list.length && entries.length < 200; i += 1) {
-    const item = list[i];
-    if (!item || typeof item !== "object") continue;
-    const studentCode = String(item.studentCode || item.codename || "Student").trim().slice(0, 40) || "Student";
-    const kind = item.kind === "safety-flag" ? "safety-flag" : item.kind === "tutor-turn" ? "tutor-turn" : "student-turn";
-    const preview = String(item.preview || item.text || "").replace(/\s+/g, " ").trim().slice(0, 180);
-    if (!preview) continue;
-    const timestamp = Number.isFinite(Number(item.timestamp)) ? Number(item.timestamp) : 0;
-    const id = String(item.id || studentCode + "|" + kind + "|" + timestamp + "|" + i);
-    if (seen.has(id)) continue;
-    seen.add(id);
-    entries.push({
-      id,
-      kind,
-      studentCode,
-      preview,
-      category: item.category ? String(item.category).slice(0, 48) : "",
-      severity: item.severity ? String(item.severity).slice(0, 24) : "",
-      timestamp
-    });
-  }
-  entries.sort((a, b) => a.timestamp - b.timestamp);
-  const safetyFlags = entries.filter((e) => e.kind === "safety-flag");
-  const byStudent = /* @__PURE__ */ Object.create(null);
-  entries.forEach((entry) => {
-    if (_smBlockedKey(entry.studentCode)) return;
-    if (!byStudent[entry.studentCode]) byStudent[entry.studentCode] = [];
-    if (byStudent[entry.studentCode].length < 40) byStudent[entry.studentCode].push(entry);
-  });
-  return { entries, safetyFlags, students: Object.entries(byStudent) };
-};
 function SessionModal({
   activeSessionAppId,
   activeSessionCode,
   addToast,
-  aiRoomLog = [],
-  aiRoomPaused = false,
   appId: rawAppId,
+  canvasProvisionedStorage = false,
   copyToClipboard,
   connectedStudentCount = 0,
   db,
@@ -513,10 +472,8 @@ function SessionModal({
   handleSetShowSessionModalToFalse: rawCloseSessionModal,
   isMailboxSession = false,
   mailboxJoinUrl = "",
-  onExportAiRoomLog = null,
   onOpenLiveDock,
   onRequestEndSession,
-  onToggleAiRoomPaused = null,
   sessionData,
   setActiveSessionCode,
   setConfirmDialog,
@@ -608,45 +565,10 @@ function SessionModal({
   const lanJoinUrl = Array.isArray(sessionData?.joinUrls) ? sessionData.joinUrls[0] : "";
   const isLocalOnly = sessionData?.isLocalOnly === true || sessionData?.transport === "local-preview";
   const isCanvasManagedBackend = !isMailboxSession && !isLocalOnly && typeof window !== "undefined" && window._isCanvasEnv === true;
+  const sharedCanvas = isCanvasManagedBackend && canvasProvisionedStorage === true;
   const [qrResult, setQrResult] = React.useState(null);
   const qrLabel = tr("session_modal.ui.alloflow_student_join_qr", "AlloFlow student join QR");
   const effectiveAiPolicy = _smManagedAiBlocked() ? "off" : studentAiPolicy;
-  const aiRoomMonitor = React.useMemo(() => _smNormalizeAiRoomLog(aiRoomLog), [aiRoomLog]);
-  const showAiRoomMonitor = !isProjectionMode && (typeof onToggleAiRoomPaused === "function" || aiRoomMonitor.entries.length > 0);
-  const handleExportAiRoomCsv = React.useCallback(() => {
-    if (typeof onExportAiRoomLog === "function") {
-      onExportAiRoomLog(aiRoomMonitor.entries);
-      return;
-    }
-    if (!aiRoomMonitor.entries.length || typeof Blob === "undefined" || typeof URL === "undefined" || typeof document === "undefined") return;
-    const header = ["timestamp_iso", "student_codename", "event_kind", "safety_category", "preview"].join(",");
-    const rows = aiRoomMonitor.entries.map((e) => [
-      _smCsvCell(e.timestamp ? new Date(e.timestamp).toISOString() : ""),
-      _smCsvCell(e.studentCode),
-      _smCsvCell(e.kind),
-      _smCsvCell(e.category),
-      _smCsvCell(e.preview)
-    ].join(","));
-    const csv = "\uFEFF" + [header, ...rows].join("\r\n");
-    try {
-      const safeCode = String(activeSessionCode || "session").replace(/[^A-Z0-9-]/gi, "");
-      const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "alloflow-ai-room-log-" + (safeCode || "session") + ".csv";
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => {
-        try {
-          URL.revokeObjectURL(url);
-        } catch (_) {
-        }
-      }, 1500);
-      notify(tr("session_modal.ai_room_exported", "AI room session summary downloaded locally."), "success");
-    } catch (_) {
-    }
-  }, [onExportAiRoomLog, aiRoomMonitor.entries, activeSessionCode, notify, tr]);
   const studentAiLabel = effectiveAiPolicy === "student-byok" ? tr("mailbox.personal_optional", "Personal AI optional") : tr("mailbox.ai_tools_off", "AI tools off");
   const aiDescription = effectiveAiPolicy === "student-byok" ? tr("session_modal.tab_personal_ai", "Students may connect their own AI provider for this tab.") : tr("session_modal.generation_off", "AI generation stays off.");
   const dialogRef = React.useRef(null);
@@ -990,7 +912,7 @@ function SessionModal({
   return /* @__PURE__ */ React.createElement(
     "div",
     {
-      className: `no-print print:hidden fixed inset-0 bg-black/80 z-[260] flex items-center justify-center animate-in fade-in duration-200 motion-reduce:animate-none ${isProjectionMode ? "p-0" : "p-4"}`,
+      className: `fixed inset-0 bg-black/80 z-[260] flex items-center justify-center animate-in fade-in duration-200 motion-reduce:animate-none ${isProjectionMode ? "p-0" : "p-4"}`,
       role: "presentation",
       onClick: handleSetShowSessionModalToFalse,
       onMouseDown: (e) => {
@@ -1001,11 +923,12 @@ function SessionModal({
         dragFromInsideRef.current = e.target !== e.currentTarget;
       }
     },
-    /* @__PURE__ */ React.createElement("div", { ref: dialogRef, tabIndex: -1, className: `allo-docsuite bg-white shadow-2xl text-center w-full overflow-y-auto relative animate-in zoom-in-95 duration-200 motion-reduce:animate-none ${isProjectionMode ? "h-screen max-w-none rounded-none p-6 sm:p-10" : "max-h-[90vh] max-w-md rounded-2xl p-5 sm:p-8"}`, onClick: (e) => e.stopPropagation(), role: "dialog", "aria-modal": "true", "aria-labelledby": "alloflow-session-modal-title", "aria-describedby": "alloflow-session-modal-description", "data-session-modal": "true" }, !isLocalOnly && liveJoinUrl && !isCanvasManagedBackend && /* @__PURE__ */ React.createElement("button", { type: "button", "data-session-projection-toggle": "true", "aria-pressed": isProjectionMode, onClick: () => setIsProjectionMode((value) => !value), style: { insetInlineStart: "1rem" }, className: "absolute top-4 z-10 min-h-11 flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-800 shadow-sm hover:border-indigo-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 transition-colors motion-reduce:transition-none", "aria-label": isProjectionMode ? _alloS2T("session_modal.ui.exit_projection_mode", "Exit projection mode") : _alloS2T("session_modal.ui.open_projection_mode", "Open projection mode") }, isProjectionMode ? /* @__PURE__ */ React.createElement(Minimize, { size: 16, "aria-hidden": "true" }) : /* @__PURE__ */ React.createElement(Maximize, { size: 16, "aria-hidden": "true" }), " ", /* @__PURE__ */ React.createElement("span", { className: "hidden sm:inline" }, isProjectionMode ? _alloS2T("session_modal.ui.exit_projection_mode", "Exit projection mode") : _alloS2T("session_modal.ui.open_projection_mode", "Open projection mode"))), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: closeModal, style: { insetInlineEnd: "1rem" }, className: "absolute top-4 min-w-11 min-h-11 p-2 inline-flex items-center justify-center rounded-full text-slate-600 hover:text-slate-900 hover:bg-slate-100 focus:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors motion-reduce:transition-none", "aria-label": tr("common.close", "Close") }, /* @__PURE__ */ React.createElement(X, { size: 24, "aria-hidden": "true" })), /* @__PURE__ */ React.createElement("div", { className: "flex justify-center mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "bg-green-100 p-4 rounded-full shadow-inner", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement(Wifi, { size: 48, className: "text-green-600 animate-pulse motion-reduce:animate-none" }))), /* @__PURE__ */ React.createElement("h2", { id: "alloflow-session-modal-title", className: "text-2xl font-black text-slate-800 mb-2" }, isLocalOnly ? _alloS2T("session_modal.ui.local_preview", "Local preview") : isMailboxSession ? _alloS2T("session_modal.ui.class_mailbox_live_session", "Class Mailbox live session") : tr("session.live_title", "Live Session")), isProjectionMode && /* @__PURE__ */ React.createElement("div", { "data-session-projection-count": "true", role: "status", "aria-live": "polite", "aria-atomic": "true", className: "mb-3 inline-flex items-center gap-2 rounded-full border border-emerald-300 bg-emerald-50 px-4 py-1.5 text-sm font-black text-emerald-900" }, /* @__PURE__ */ React.createElement(Users, { size: 16, "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("span", null, connectedStudentCount === 1 ? tr("session.projection_one_joined", "1 student joined") : tr("session.projection_many_joined", "{count} students joined", { count: formatCount(connectedStudentCount) }))), /* @__PURE__ */ React.createElement("p", { id: "alloflow-session-modal-description", className: "text-slate-600 mb-6 font-medium" }, isLocalOnly ? _alloS2T("session_modal.ui.firebase_did_not_create_a_shareable", "Firebase did not create a shareable session. This preview stays on the teacher device.") : isMailboxSession ? _alloS2T("session_modal.ui.students_join_through_your_class_mailbox", "Students join through your Class Mailbox without accounts.") : tr("session.live_instruction", "Share this code with students to join.")), /* @__PURE__ */ React.createElement(
+    /* @__PURE__ */ React.createElement("div", { ref: dialogRef, tabIndex: -1, className: `allo-docsuite bg-white shadow-2xl text-center w-full overflow-y-auto relative animate-in zoom-in-95 duration-200 motion-reduce:animate-none ${isProjectionMode ? "h-screen max-w-none rounded-none p-6 sm:p-10" : "max-h-[90vh] max-w-md rounded-2xl p-5 sm:p-8"}`, onClick: (e) => e.stopPropagation(), role: "dialog", "aria-modal": "true", "aria-labelledby": "alloflow-session-modal-title", "aria-describedby": "alloflow-session-modal-description", "data-session-modal": "true" }, !isLocalOnly && liveJoinUrl && !isCanvasManagedBackend && /* @__PURE__ */ React.createElement("button", { type: "button", "data-session-projection-toggle": "true", "aria-pressed": isProjectionMode, onClick: () => setIsProjectionMode((value) => !value), style: { insetInlineStart: "1rem" }, className: "absolute top-4 z-10 min-h-11 flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-800 shadow-sm hover:border-indigo-400 focus-visible:ring-2 focus-visible:ring-indigo-600 transition-colors motion-reduce:transition-none", "aria-label": isProjectionMode ? _alloS2T("session_modal.ui.exit_projection_mode", "Exit projection mode") : _alloS2T("session_modal.ui.open_projection_mode", "Open projection mode") }, isProjectionMode ? /* @__PURE__ */ React.createElement(Minimize, { size: 16, "aria-hidden": "true" }) : /* @__PURE__ */ React.createElement(Maximize, { size: 16, "aria-hidden": "true" }), " ", /* @__PURE__ */ React.createElement("span", { className: "hidden sm:inline" }, isProjectionMode ? _alloS2T("session_modal.ui.exit_projection_mode", "Exit projection mode") : _alloS2T("session_modal.ui.open_projection_mode", "Open projection mode"))), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: closeModal, style: { insetInlineEnd: "1rem" }, className: "absolute top-4 min-w-11 min-h-11 p-2 inline-flex items-center justify-center rounded-full text-slate-600 hover:text-slate-900 hover:bg-slate-100 focus:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors motion-reduce:transition-none", "aria-label": tr("common.close", "Close") }, /* @__PURE__ */ React.createElement(X, { size: 24, "aria-hidden": "true" })), /* @__PURE__ */ React.createElement("div", { className: "flex justify-center mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "bg-green-100 p-4 rounded-full shadow-inner", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement(Wifi, { size: 48, className: "text-green-600 animate-pulse motion-reduce:animate-none" }))), /* @__PURE__ */ React.createElement("h2", { id: "alloflow-session-modal-title", className: "text-2xl font-black text-slate-800 mb-2" }, isLocalOnly ? _alloS2T("session_modal.ui.local_preview", "Local preview") : isMailboxSession ? _alloS2T("session_modal.ui.class_mailbox_live_session", "Class Mailbox live session") : tr("session.live_title", "Live Session")), isProjectionMode && /* @__PURE__ */ React.createElement("div", { "data-session-projection-count": "true", role: "status", "aria-live": "polite", "aria-atomic": "true", className: "mb-3 inline-flex items-center gap-2 rounded-full border border-emerald-300 bg-emerald-50 px-4 py-1.5 text-sm font-black text-emerald-900" }, /* @__PURE__ */ React.createElement(Users, { size: 16, "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("span", null, connectedStudentCount === 1 ? tr("session.projection_one_joined", "1 student joined") : tr("session.projection_many_joined", "{count} students joined", { count: formatCount(connectedStudentCount) }))), /* @__PURE__ */ React.createElement("p", { id: "alloflow-session-modal-description", className: "text-slate-600 mb-6 font-medium" }, isLocalOnly ? _alloS2T("session_modal.ui.firebase_did_not_create_a_shareable", "Firebase did not create a shareable session. This preview stays on the teacher device.") : isMailboxSession ? _alloS2T("session_modal.ui.students_join_through_your_class_mailbox", "Students join through your Class Mailbox without accounts.") : sharedCanvas ? tr("session.guide.canvas_materials", "Use only public lesson materials here. Leave out names and student records.") : tr("session.live_instruction", "Share this code with students to join.")), sharedCanvas && /* @__PURE__ */ React.createElement("div", { id: "session-canvas-sharing-live", className: "mb-4 rounded-xl border border-amber-300 bg-amber-50 p-3 text-start text-sm leading-relaxed text-amber-950" }, /* @__PURE__ */ React.createElement("p", null, tr("session.guide.canvas_public", "Anyone with the public link to this multi-user Canvas app can view or change its shared data. Your district does not manage this Canvas database.")), /* @__PURE__ */ React.createElement("p", { className: "mt-1" }, tr("session.guide.canvas_options", "For student work, choose Offline Packets or a district-managed Apps Script Mailbox or Domain Portal.")), /* @__PURE__ */ React.createElement("a", { className: "font-bold underline", href: "https://support.google.com/gemini/answer/16419134", target: "_blank", rel: "noopener noreferrer" }, tr("session.guide.canvas_help", "Google\u2019s Canvas sharing guidance"))), /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
         "data-session-copy": "code",
+        "aria-describedby": sharedCanvas ? "session-canvas-sharing-live" : void 0,
         "aria-label": `${activeSessionCode}. ${tr("session.click_to_copy", "Click to Copy")}`,
         className: `w-full bg-indigo-50 border-4 border-indigo-100 rounded-2xl cursor-pointer hover:bg-indigo-100 focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 transition-colors motion-reduce:transition-none group relative ${isProjectionMode ? "mx-auto max-w-4xl p-4 mb-4" : "p-4 sm:p-6 mb-6"}`,
         onClick: () => handleCopyValue("code", activeSessionCode),
@@ -1028,7 +951,7 @@ function SessionModal({
     )), /* @__PURE__ */ React.createElement("li", null, /* @__PURE__ */ React.createElement("b", null, tr("session.guide.direct_badge", "Direct \xB7 P2P")), " \u2014 ", withMethod(
       tr("session_modal.use_direct", "End this session and open {method} to share pages by QR code, use timers and run quick checks without extra setup."),
       tr("live_share.title", "Live Class Share (Direct P2P)")
-    )), /* @__PURE__ */ React.createElement("li", null, /* @__PURE__ */ React.createElement("b", null, _alloS2T("session_modal.ui.students_who_have_gemini_access", "Students who have Gemini access:")), " ", _alloS2T("session_modal.ui.share_your_canvas_link_as_usual", "share your Canvas link as usual, and give them the class code above to join from inside Canvas."))), /* @__PURE__ */ React.createElement("details", { "data-session-connection-help": "true", className: "mt-2 text-xs text-amber-900" }, /* @__PURE__ */ React.createElement("summary", { className: "min-h-11 inline-flex items-center py-1 rounded cursor-pointer font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600" }, tr("session.guide.test_title", "QR or link opens, but no one joins")), /* @__PURE__ */ React.createElement("p", { className: "mt-1" }, tr("session.guide.test", "In Live Class Share, run Test my connection and try one student device on student Wi-Fi. Switching from QR to link alone will not fix a blocked network. Start a mailbox session and share its new invitation.")), /* @__PURE__ */ React.createElement("p", { className: "mt-1" }, tr("session.guide.mailbox", "For Wi-Fi that blocks direct connections. Requires an approved Google Apps Script deployment. Students join by QR or link without a Google sign-in."))), liveJoinUrl && /* @__PURE__ */ React.createElement("details", { "data-standard-join-troubleshooting": "true", className: "mt-2" }, /* @__PURE__ */ React.createElement("summary", { className: "min-h-11 inline-flex items-center py-1 rounded cursor-pointer text-xs font-bold text-amber-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600" }, _alloS2T("session_modal.ui.show_the_standard_join_link_anyway", "Show the standard join link anyway (for troubleshooting)")), /* @__PURE__ */ React.createElement("input", { dir: "ltr", "aria-label": _alloS2T("session_modal.ui.selectable_standard_join_link", "Selectable standard join link"), readOnly: true, value: liveJoinUrl, onFocus: (event) => event.target.select(), className: "mt-2 min-h-11 w-full rounded-lg border border-amber-200 bg-white px-3 py-2 text-xs text-slate-700 outline-none focus:ring-2 focus:ring-amber-500" }), /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-xs text-amber-800" }, _alloS2T("session_modal.ui.expect_a_permission_error_on_the", "Expect a permission error on the student device. If it joins successfully, the managed rules have changed \u2014 worth reporting.")))), !isProjectionMode && lanJoinUrl && /* @__PURE__ */ React.createElement("div", { className: "mb-6 bg-emerald-50 p-3 rounded-xl border border-emerald-200" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs text-emerald-700 font-bold uppercase tracking-wider mb-1" }, _alloS2T("session_modal.ui.local_network_join_link", "Local network join link")), /* @__PURE__ */ React.createElement(
+    )), /* @__PURE__ */ React.createElement("li", null, /* @__PURE__ */ React.createElement("b", null, _alloS2T("session_modal.ui.students_who_have_gemini_access", "Students who have Gemini access:")), " ", _alloS2T("session_modal.ui.share_your_canvas_link_as_usual", "For an approved demo, share the Canvas link and the class code. Keep student information out of the session."))), /* @__PURE__ */ React.createElement("details", { "data-session-connection-help": "true", className: "mt-2 text-xs text-amber-900" }, /* @__PURE__ */ React.createElement("summary", { className: "min-h-11 inline-flex items-center py-1 rounded cursor-pointer font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600" }, tr("session.guide.test_title", "QR or link opens, but no one joins")), /* @__PURE__ */ React.createElement("p", { className: "mt-1" }, tr("session.guide.test", "In Live Class Share, run Test my connection and try one student device on student Wi-Fi. Switching from QR to link alone will not fix a blocked network. Start a mailbox session and share its new invitation.")), /* @__PURE__ */ React.createElement("p", { className: "mt-1" }, tr("session.guide.mailbox", "For Wi-Fi that blocks direct connections. Requires an approved Google Apps Script deployment. Students join by QR or link without a Google sign-in."))), liveJoinUrl && /* @__PURE__ */ React.createElement("details", { "data-standard-join-troubleshooting": "true", className: "mt-2" }, /* @__PURE__ */ React.createElement("summary", { className: "min-h-11 inline-flex items-center py-1 rounded cursor-pointer text-xs font-bold text-amber-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600" }, _alloS2T("session_modal.ui.show_the_standard_join_link_anyway", "Show the standard join link anyway (for troubleshooting)")), /* @__PURE__ */ React.createElement("input", { dir: "ltr", "aria-label": _alloS2T("session_modal.ui.selectable_standard_join_link", "Selectable standard join link"), readOnly: true, value: liveJoinUrl, onFocus: (event) => event.target.select(), className: "mt-2 min-h-11 w-full rounded-lg border border-amber-200 bg-white px-3 py-2 text-xs text-slate-700 outline-none focus:ring-2 focus:ring-amber-500" }), /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-xs text-amber-800" }, _alloS2T("session_modal.ui.expect_a_permission_error_on_the", "Expect a permission error on the student device. If it joins successfully, the managed rules have changed \u2014 worth reporting.")))), !isProjectionMode && lanJoinUrl && /* @__PURE__ */ React.createElement("div", { className: "mb-6 bg-emerald-50 p-3 rounded-xl border border-emerald-200" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs text-emerald-700 font-bold uppercase tracking-wider mb-1" }, _alloS2T("session_modal.ui.local_network_join_link", "Local network join link")), /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
@@ -1075,7 +998,7 @@ function SessionModal({
       /* @__PURE__ */ React.createElement(Users, { size: 20, "aria-hidden": "true" }),
       /* @__PURE__ */ React.createElement("div", { className: "text-start" }, /* @__PURE__ */ React.createElement("span", { className: "block" }, tr("groups.manage_button", "Manage Groups")), /* @__PURE__ */ React.createElement("span", { className: "block text-xs font-normal opacity-80" }, tr("groups.manage_button_desc", "Organize students into learning groups"))),
       /* @__PURE__ */ React.createElement(ChevronRight, { size: 18, className: "opacity-60", "aria-hidden": "true" })
-    )), !isProjectionMode && sessionData && /* @__PURE__ */ React.createElement("div", { className: "mb-6 flex justify-center" }, /* @__PURE__ */ React.createElement(
+    )), !isProjectionMode && sessionData && /* @__PURE__ */ React.createElement("div", { className: "mb-8 flex justify-center" }, /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
@@ -1088,27 +1011,7 @@ function SessionModal({
       },
       /* @__PURE__ */ React.createElement("div", { dir: "ltr", "aria-hidden": "true", className: `w-10 h-5 rounded-full relative transition-colors ${sessionData.mode === "sync" ? "bg-indigo-500" : "bg-slate-300"}` }, /* @__PURE__ */ React.createElement("div", { className: `absolute top-1 w-3 h-3 bg-white rounded-full shadow-sm transition-all duration-300 motion-reduce:transition-none ${sessionData.mode === "sync" ? "left-6" : "left-1"}` })),
       /* @__PURE__ */ React.createElement("div", { className: "text-start" }, /* @__PURE__ */ React.createElement("span", { className: "block text-xs font-bold uppercase tracking-wider" }, sessionData.mode === "sync" ? tr("session.teacher_paced", "Teacher-paced") : tr("session.student_paced", "Student-paced")), /* @__PURE__ */ React.createElement("span", { className: "block text-xs opacity-70 font-normal" }, sessionData.mode === "sync" ? tr("session.teacher_paced_desc", "Students follow your screen") : tr("session.student_paced_desc", "Students move at their own pace")))
-    )), showAiRoomMonitor && /* @__PURE__ */ React.createElement("details", { "data-session-ai-room-monitor": "true", open: aiRoomMonitor.safetyFlags.length > 0 || void 0, className: "mb-6 rounded-xl border border-slate-200 bg-slate-50 p-3 text-start" }, /* @__PURE__ */ React.createElement("summary", { className: "cursor-pointer min-h-11 flex flex-wrap items-center justify-between gap-2 text-xs font-extrabold uppercase tracking-wider text-slate-800" }, /* @__PURE__ */ React.createElement("span", null, tr("session_modal.ai_room_title", "Student AI Room Monitor")), /* @__PURE__ */ React.createElement("span", { className: "flex items-center gap-1.5 normal-case tracking-normal" }, aiRoomMonitor.safetyFlags.length > 0 && /* @__PURE__ */ React.createElement("span", { "data-session-ai-room-flag-count": "true", className: "rounded-full bg-rose-700 px-2 py-0.5 text-xs font-bold text-white" }, aiRoomMonitor.safetyFlags.length, " ", tr("session_modal.ai_room_alerts", "alert(s)")), aiRoomPaused && /* @__PURE__ */ React.createElement("span", { className: "rounded-full bg-amber-200 px-2 py-0.5 text-xs font-bold text-amber-950" }, tr("session_modal.ai_room_paused_pill", "AI paused")), /* @__PURE__ */ React.createElement("span", { className: "rounded-full bg-slate-200 px-2 py-0.5 text-xs font-bold text-slate-800" }, formatCount(aiRoomMonitor.entries.length), " ", tr("session_modal.ai_room_turns", "events")))), /* @__PURE__ */ React.createElement("div", { className: "mt-3 space-y-3" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2" }, typeof onToggleAiRoomPaused === "function" && /* @__PURE__ */ React.createElement(
-      "button",
-      {
-        type: "button",
-        "data-session-ai-room-pause": "true",
-        "aria-pressed": !!aiRoomPaused,
-        onClick: () => onToggleAiRoomPaused(),
-        className: `min-h-11 flex-1 rounded-lg border px-3 py-2 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${aiRoomPaused ? "border-emerald-400 bg-emerald-50 text-emerald-950 hover:bg-emerald-100" : "border-amber-400 bg-amber-50 text-amber-950 hover:bg-amber-100"}`
-      },
-      aiRoomPaused ? tr("session_modal.ai_room_resume", "Resume Student AI") : tr("session_modal.ai_room_pause", "Pause Student AI")
-    ), /* @__PURE__ */ React.createElement(
-      "button",
-      {
-        type: "button",
-        "data-session-ai-room-export": "true",
-        disabled: aiRoomMonitor.entries.length === 0,
-        onClick: handleExportAiRoomCsv,
-        className: "min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-800 hover:border-indigo-400 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
-      },
-      tr("session_modal.ai_room_export", "Export summary CSV")
-    )), aiRoomMonitor.safetyFlags.length > 0 && /* @__PURE__ */ React.createElement("div", { role: "alert", "data-session-ai-room-flags": "true", className: "rounded-lg border-2 border-rose-500 bg-rose-50 p-2.5 space-y-1.5" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs font-extrabold uppercase tracking-wider text-rose-900" }, tr("session_modal.ai_room_safety_heading", "Pinned safety flags")), aiRoomMonitor.safetyFlags.map((flag) => /* @__PURE__ */ React.createElement("div", { key: flag.id, className: "rounded border border-rose-200 bg-white px-2 py-1.5 text-xs text-rose-950" }, /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, flag.studentCode), flag.category ? /* @__PURE__ */ React.createElement("span", { className: "ms-1.5 rounded bg-rose-100 px-1.5 py-0.5 font-mono text-[11px] font-bold text-rose-900" }, flag.category) : null, /* @__PURE__ */ React.createElement("p", { className: "mt-0.5 text-slate-800" }, flag.preview)))), aiRoomMonitor.students.length === 0 ? /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600" }, tr("session_modal.ai_room_empty", "No student AI turns logged in this live session yet.")) : /* @__PURE__ */ React.createElement("div", { className: "space-y-1.5 max-h-52 overflow-y-auto" }, aiRoomMonitor.students.map(([codename, items]) => /* @__PURE__ */ React.createElement("details", { key: codename, "data-session-ai-room-student": codename, className: "rounded-lg border border-slate-200 bg-white px-2.5 py-1.5" }, /* @__PURE__ */ React.createElement("summary", { className: "cursor-pointer min-h-11 flex items-center justify-between gap-2 text-xs font-bold text-slate-800" }, /* @__PURE__ */ React.createElement("span", null, codename), /* @__PURE__ */ React.createElement("span", { className: "text-slate-600 font-semibold" }, formatCount(items.length))), /* @__PURE__ */ React.createElement("ul", { className: "mt-1.5 space-y-1 border-t border-slate-100 pt-1.5 text-xs" }, items.map((entry) => /* @__PURE__ */ React.createElement("li", { key: entry.id, className: `rounded px-2 py-1 ${entry.kind === "safety-flag" ? "bg-rose-50 text-rose-950 font-semibold" : entry.kind === "tutor-turn" ? "bg-teal-50 text-teal-950" : "bg-slate-50 text-slate-800"}` }, /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, entry.kind === "safety-flag" ? "Safety flag" : entry.kind === "tutor-turn" ? "Tutor" : "Student", ": "), /* @__PURE__ */ React.createElement("span", null, entry.preview))))))), /* @__PURE__ */ React.createElement("p", { className: "text-[11px] text-slate-600" }, tr("session_modal.ai_room_privacy", "Session-only in-memory log (pseudonyms only). Automatically cleared when the live session ends \u2014 never sent to AlloFlow servers.")))), /* @__PURE__ */ React.createElement("div", { className: `flex flex-col sm:flex-row gap-3 justify-center ${isProjectionMode ? "hidden" : ""}` }, /* @__PURE__ */ React.createElement(
+    )), /* @__PURE__ */ React.createElement("div", { className: `flex flex-col sm:flex-row gap-3 justify-center ${isProjectionMode ? "hidden" : ""}` }, /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",

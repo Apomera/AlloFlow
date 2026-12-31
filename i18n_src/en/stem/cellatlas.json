@@ -113,6 +113,10 @@
     "cluster_available_aria": "{label}, cluster {num}, {gene} {metric} {value}",
     "cluster_missing_aria": "{label}, cluster {num}, {gene} not represented in snapshot",
     "cluster_real_cells_suffix": ", {count} real cells",
-    "route_milestones_valuetext": "{n} of 5 milestones complete"
+    "route_milestones_valuetext": "{n} of 5 milestones complete",
+    "sr_sheet_exported": "Exported printable zero-PII Cell Atlas Lab Sheet (.html).",
+    "toast_sheet_exported": "Cell Atlas Lab Sheet (.html) downloaded",
+    "export_lab_sheet_aria": "Export printable zero-PII Cell Atlas Lab Sheet HTML",
+    "export_lab_sheet": "Lab Sheet (.html)"
   }
 }

@@ -44,7 +44,7 @@
 const fs = require('fs');
 const path = require('path');
 const ROOT = path.resolve(__dirname, '..');
-const acorn = require(path.join(ROOT, 'node_modules', 'acorn'));
+const acorn = (() => { for (const p of [path.join(ROOT, 'node_modules', 'acorn'), 'acorn', path.join(ROOT, 'desktop', 'web-app', 'node_modules', 'acorn')]) { try { return require(p); } catch (_) {} } return require('acorn'); })();
 // The contract manifest is the single source of truth, shared with the browser
 // Tier-1 validator (stem_tool_forge.js). This gate adds eslint-scope precision on top.
 const { CONTRACT } = require('./forge_contract_core.js');

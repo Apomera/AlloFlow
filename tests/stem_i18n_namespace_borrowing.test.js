@@ -82,7 +82,7 @@ function findBorrows() {
  */
 const PICKER_OWN_NAMES = [
   'stem.allobotsage', 'stem.alphaFold', 'stem.astronomy', 'stem.autorepair',
-  'stem.bridgelab', 'stem.cephalopodlab', 'stem.climateExplorer', 'stem.coding',
+  'stem.birdlab', 'stem.bridgelab', 'stem.cephalopodlab', 'stem.climateExplorer', 'stem.coding',
   'stem.companionplanting', 'stem.echolocation', 'stem.fireecology',
   'stem.firstresponse', 'stem.freeforms', 'stem.geo', 'stem.geology',
   'stem.geometryworld', 'stem.gisstudio', 'stem.kitchenlab', 'stem.lawNav',

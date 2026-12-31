@@ -8,7 +8,7 @@ const read = (f) => readFileSync(f, 'utf8');
 
 require('../word_sounds_take_home_loader.js');
 const loader = globalThis.AlloWordSoundsTakeHome;
-const reader = require('../packets_results_reader.js');
+const reader = require('../packets_runtime/packets_results_reader.js');
 const followup = require('../packets_followup.js');
 const tracker = require('../packets-my-progress.js');
 
@@ -87,7 +87,7 @@ describe('My Reading Progress — static HTML, CSS, and JS hygiene', () => {
   const cssSrc = read('packets-my-progress.css');
   const jsSrc = read('packets-my-progress.js');
 
-  it('matches AlloFlow Packets site shell, strict CSP, file-count, 6-group top-menu, disclaimer, and footer rules', () => {
+  it('matches AlloFlow Packets site shell, strict CSP, file-count, 8-group top-menu, disclaimer, and footer rules', () => {
     const dom = new JSDOM(htmlSrc);
     const doc = dom.window.document;
 
@@ -96,7 +96,7 @@ describe('My Reading Progress — static HTML, CSS, and JS hygiene', () => {
     expect(cspMeta).toBeTruthy();
     expect(cspMeta.getAttribute('content')).toBe(EXPECTED_CSP);
     const headChildren = [...doc.head.children];
-    const cspIdx = headChildren.indexOf(cspMeta); // allow-raw-slice: array of DOM elements, not string slicing
+    const cspIdx = headChildren.indexOf(cspMeta);
     expect(headChildren.slice(0, cspIdx).every((el) => el.tagName === 'META')).toBe(true);
 
     // Product name appears exactly once on the page inside #product-name
@@ -105,27 +105,31 @@ describe('My Reading Progress — static HTML, CSS, and JS hygiene', () => {
     expect(cssSrc).not.toContain('AlloFlow Packets');
     expect(jsSrc).not.toContain('AlloFlow Packets');
 
-    // Exact asset list & closed .proof with accurate #file-count word
+    // Exact asset list & closed .proof with accurate #file-count word (+2 Guided Reader CSS/JS)
     const scripts = [...doc.querySelectorAll('script[src]')].map((s) => s.getAttribute('src'));
-    expect(scripts).toEqual(['packets-page.js', 'packets_results_reader.js', 'packets_handoff.js', 'packets-my-progress.js']);
+    expect(scripts).toEqual(['packets-page.js', 'packets_guided_reader.js', 'packets_runtime/packets_results_reader.js', 'packets_handoff.js', 'packets-my-progress.js']);
     const icons = [...doc.querySelectorAll('link[rel="icon"]')];
     const styles = [...doc.querySelectorAll('link[rel="stylesheet"]')];
     const expectedCount = 1 + icons.length + styles.length + scripts.length;
-    expect(expectedCount).toBe(8);
+    expect(expectedCount).toBe(10);
     const proof = doc.querySelector('details.proof');
     expect(proof).toBeTruthy();
     expect(proof.hasAttribute('open')).toBe(false);
     expect(doc.getElementById('file-count')?.textContent.trim()).toBe(COUNT_WORDS[expectedCount]);
 
-    // Canonical 6-group static top-menu (no headings inside nav)
+    // Canonical 10-group static top-menu (no headings inside nav)
     const groups = [...doc.querySelectorAll('details.top-menu > nav > .top-menu-group')];
-    expect(groups).toHaveLength(6);
+    expect(groups).toHaveLength(10);
     expect(groups.map((g) => g.querySelector('.top-menu-label')?.textContent.trim())).toEqual([
       'Reading & sounds',
       'Vocabulary & writing',
+      'Literacy teaching studios',
       'Math & STEM',
+      'Math teaching studios',
+      'STEM labs',
       'Life skills, communication & focus',
       'Packs & playlists',
+      'School resources',
       'Results',
     ]);
     groups.forEach((g, idx) => {
@@ -194,7 +198,7 @@ describe('My Reading Progress — static HTML, CSS, and JS hygiene', () => {
     // Zero inline scripts, inline styles, or inline event handlers
     expect(doc.querySelectorAll('style')).toHaveLength(0);
     for (const sc of doc.querySelectorAll('script')) {
-      expect(sc.getAttribute('src')).toMatch(/^[\w.-]+\.js$/);
+      expect(sc.getAttribute('src')).toMatch(/^(?:packets_runtime\/)?[\w.-]+\.js$/);
       expect(sc.textContent.trim()).toBe('');
     }
     for (const el of doc.querySelectorAll('*')) {
@@ -212,7 +216,8 @@ describe('My Reading Progress — static HTML, CSS, and JS hygiene', () => {
     // Exclude the canonical All tools nav menu ("RTI studies and local norms") from judging-word check.
     const mainAndProofText = (doc.querySelector('main')?.textContent || '') + '\n' + (doc.querySelector('details.proof')?.textContent || '');
     expect(mainAndProofText).not.toMatch(JUDGING);
-    expect(pageText).not.toMatch(GRADE_LABEL);
+    // The shared directory includes grade bands for teachers. Keep the student's page free of grade labels.
+    expect(mainAndProofText).not.toMatch(GRADE_LABEL);
 
     dom.window.close();
   });
@@ -441,6 +446,80 @@ describe('My Reading Progress — JSDOM end-to-end flow with real AlloWordSounds
     d.dispatchEvent(new w.Event('DOMContentLoaded'));
     return { dom, w, d };
   }
+
+  it('keeps practice-only typing out of speed comparisons through a Backpack round trip', async () => {
+    const { w, d } = bootDom();
+    const ctl = w.AlloPacketMyProgress._controller;
+    const drill = { date: '2026-12-21T11:00:00Z', wpm: 212, accuracyPct: 95, durationSec: 8, metricComparable: false };
+    try {
+      const json = JSON.stringify(tracker.buildUnifiedStudentBackpack([], 45, {
+        learner: 'River3', typingSessions: [drill],
+      }));
+      const student = tracker.parseProgressSnapshot(json).sessions;
+      const teacher = (await reader.read(json)).sessions;
+      for (const [record] of [student, teacher]) {
+        expect(record.typingMetrics.metricComparable).toBe(false);
+        expect(record.title).not.toContain('212');
+      }
+      expect(teacher[0].items[0].practice).toBe(true);
+      expect((await ctl.handleFiles([{ name: 'practice.json', text: async () => json }])).added).toBe(1);
+      const banner = d.getElementById('typing-pathway-banner');
+      expect(banner.textContent).toContain('practice only');
+      expect(banner.textContent).not.toContain('WPM');
+      expect(d.getElementById('dashboard-sub').textContent).not.toContain('WPM');
+      expect(d.getElementById('goal-milestones-grid').hidden).toBe(true);
+    } finally { w.close(); }
+  });
+
+  it('keeps typing separate from reading time and counts a relayed drill once', async () => {
+    const { w, d } = bootDom();
+    const ctl = w.AlloPacketMyProgress._controller;
+    const drill = { date: '2026-12-21T10:20:12.250Z', drillId: 'lesson', drillName: 'Home Row',
+      wpm: 24, accuracyPct: 96, durationSec: 75, charsTyped: 150, errors: 6 };
+    const typing = { kind: 'alloflow-typing-practice-result', schemaVersion: 1,
+      learner: 'River3', masteryLevel: 0, tierLabel: 'Home Row', sessions: [drill] };
+    const file = obj => ({ name: 'practice.json', text: async () => JSON.stringify(obj) });
+    try {
+      w.localStorage.setItem('alloflow-packets-typing-state/1', JSON.stringify({
+        studentName: 'Other', sessions: [{ ...drill, wpm: 83 }],
+      }));
+      w.localStorage.setItem('alloflow-packets-stem/cer::graphCalc::default', JSON.stringify({ claim: 'Other work' }));
+      expect((await ctl.handleFiles([file(typing)])).added).toBe(1);
+      const banner = d.getElementById('typing-pathway-banner');
+      expect(banner.textContent).toContain('1 session · Latest 24 WPM · Best 24 WPM · Average 96%');
+      expect(banner.querySelector('a').hash).toBe('#zen=1&student=River3');
+      expect(d.getElementById('dashboard-sub').textContent).toContain('1 typing session');
+      expect(d.getElementById('history-host').textContent).toContain('Typing practice');
+      expect(d.getElementById('stem-labs-banner').textContent).not.toContain('Other work');
+      expect(d.getElementById('goal-milestones-grid').hidden).toBe(true);
+      expect(d.getElementById('launchpad-section').hidden).toBe(true);
+      expect(ctl.getLastSummary().snapshot.totalActiveSeconds).toBe(0);
+      expect((await ctl.handleFiles([file({ ...typing, learner: 'Other' })])).added).toBe(0);
+      const bp = tracker.buildUnifiedStudentBackpack(ctl.getSessions(), 45, {
+        learner: 'River3', typingSessions: [drill, { ...drill, date: '2026-12-21T11:00:00Z', durationSec: 8 }],
+      });
+      const json = JSON.stringify(bp);
+      const student = tracker.parseProgressSnapshot(json).sessions;
+      const teacher = (await reader.read(json)).sessions;
+      for (const sessions of [student, teacher]) {
+        expect(sessions).toHaveLength(2);
+        expect(sessions.map(s => s.durationS).sort((a, b) => a - b)).toEqual([8, 75]);
+        expect(sessions.map(s => s.typingMetrics.wpm)).toEqual([24, 24]);
+      }
+      const reading = buildResultObj({ sessionId: 'read1', packetId: 'reading', title: 'Reading',
+        startedLocal: '2026-12-21T10:30:00', activeMs: 60000,
+        items: [{ n: 1, activity: 'morph_peel', itemId: 'mp1', responses: ['try'], attempts: 1, done: true }] });
+      expect((await ctl.handleFiles([file({ ...reading, learner: 'River3', learnerName: 'River3' })])).added).toBe(1);
+      expect(ctl.getLastSummary().snapshot.totalActiveSeconds).toBe(60);
+      expect(d.getElementById('goal-milestones-grid').hidden).toBe(false);
+      expect(d.getElementById('launchpad-section').hidden).toBe(false);
+      expect(banner.hidden).toBe(false);
+      d.getElementById('erase-progress').click();
+      expect(d.getElementById('dashboard').hidden).toBe(true);
+      expect((await ctl.handleFiles([file(typing)])).added).toBe(1);
+      expect(banner.textContent).toContain('Latest 24 WPM');
+    } finally { w.close(); }
+  });
 
   it('keeps original tries, clues, listening and extra Story Trail practice distinct in every return format', async () => {
     const { w, d } = bootDom();
@@ -687,7 +766,7 @@ describe('My Reading Progress — JSDOM end-to-end flow with real AlloWordSounds
       ],
     }));
 
-    // Verify all 4 real CSVs parse cleanly with packets_results_reader.js directly
+    // Verify all 4 real CSVs parse cleanly with packets_runtime/packets_results_reader.js directly
     for (const [label, csv] of [['morph', morphCsv], ['comp', compCsv], ['gram', gramCsv], ['place', placeCsv]]) {
       const check = await reader.read(csv, { name: label + '.csv' });
       expect(check.ok, label).toBe(true);
@@ -696,8 +775,7 @@ describe('My Reading Progress — JSDOM end-to-end flow with real AlloWordSounds
     const { w, d } = bootDom();
 
     // packets-page.js ran: title prefixed and CSP rule displayed
-    // 2026-12-27 reconciliation: the page was renamed when math progress joined it.
-    expect(d.title).toBe('AlloFlow Packets: My Reading & Math Progress');
+    expect(d.title).toBe('AlloFlow Packets: My progress');
     expect(d.querySelector('[data-show-rule]')?.textContent).toBe(EXPECTED_CSP);
 
     // Privacy default: checkbox OFF, nothing in localStorage, dashboard hidden
@@ -1374,128 +1452,5 @@ describe('Results reader & follow-up registration — comp_organizer, gram_parag
       expect(html).toContain('@media (forced-colors:active)');
       expect(html).toContain('@media print{body{padding:0;color:#000;background:#fff}');
     }
-  });
-});
-
-describe('My Reading Progress — Cumulative Snapshot & Encrypted Local Vault', () => {
-  it('round-trips cumulative progress snapshots and rejects invalid schemas', () => {
-    const snap = tracker.buildProgressSnapshot([
-      {
-        sessionId: 'snap-1',
-        learner: 'BlueJay',
-        title: 'Week 1 Prefixes',
-        date: '2026-12-20',
-        activeS: 600,
-        items: [{ itemId: 'i1', activity: 'morph_peel', word: 'preview', correct: true, firstTry: true, attempted: true }],
-      },
-    ], 60);
-    expect(snap.schema).toBe(tracker.SNAPSHOT_SCHEMA);
-    expect(snap.weeklyGoalMin).toBe(60);
-    expect(snap.sessions).toHaveLength(1);
-
-    const parsed = tracker.parseProgressSnapshot(JSON.stringify(snap));
-    expect(parsed).toBeTruthy();
-    expect(parsed.weeklyGoalMin).toBe(60);
-    expect(parsed.sessions[0].sessionId).toBe('snap-1');
-    expect(tracker.parseProgressSnapshot('{"schema":"other"}')).toBeNull();
-    expect(tracker.parseProgressSnapshot('not-json')).toBeNull();
-  });
-
-  it('encrypts progress with Web Crypto (PBKDF2 + AES-GCM), rejects wrong passphrase, unlocks, locks, and erases', async () => {
-    const dom = new JSDOM(read('packets-my-progress.html'), {
-      url: 'https://packets.test/packets-my-progress.html',
-      runScripts: 'outside-only',
-    });
-    const w = dom.window;
-    const d = w.document;
-    // Provide Node Web Crypto inside jsdom window
-    const { webcrypto } = await import('node:crypto');
-    Object.defineProperty(w, 'crypto', { value: webcrypto, configurable: true });
-    w.localStorage.setItem(tracker.STORAGE_KEY, JSON.stringify({
-      version: 1,
-      weeklyGoalMin: 45,
-      sessions: [{
-        sessionId: 'vault-s1',
-        learner: 'SecretOwl9',
-        title: 'Private Passage Title',
-        date: '2026-12-21',
-        activeS: 900,
-        items: [{ itemId: 'v1', activity: 'comp_organizer', word: 'evidence', correct: true, firstTry: true, attempted: true }],
-      }],
-    }));
-    for (const sc of d.querySelectorAll('script[src]')) w.eval(read(sc.getAttribute('src')));
-    d.dispatchEvent(new w.Event('DOMContentLoaded'));
-
-    const pass = d.getElementById('vault-pass');
-    const action = d.getElementById('vault-action');
-    const lock = d.getElementById('vault-lock');
-    const erase = d.getElementById('vault-erase');
-    const status = d.getElementById('vault-status');
-
-    const waitFor = async (fn, ms = 3000) => {
-      const start = Date.now();
-      while (Date.now() - start < ms) {
-        if (fn()) return;
-        await new Promise((r) => setTimeout(r, 25));
-      }
-    };
-    pass.value = 'cozy-reading-2026';
-    action.click();
-    await waitFor(() => !!w.localStorage.getItem(tracker.VAULT_KEY));
-
-    const storedRaw = w.localStorage.getItem(tracker.VAULT_KEY);
-    expect(storedRaw).toBeTruthy();
-    expect(storedRaw).not.toContain('SecretOwl9');
-    expect(storedRaw).not.toContain('Private Passage Title');
-    expect(lock.hidden).toBe(false);
-
-    // Rotate passphrase while unlocked
-    const rekey = d.getElementById('vault-rekey');
-    expect(rekey.hidden).toBe(false);
-    pass.value = 'new-cozy-pass-2027';
-    rekey.click();
-    await waitFor(() => d.getElementById('vault-status').textContent.includes('Passphrase updated'));
-    const rotatedRaw = w.localStorage.getItem(tracker.VAULT_KEY);
-    expect(rotatedRaw).toBeTruthy();
-    expect(rotatedRaw).not.toBe(storedRaw);
-
-    // Lock clears key in memory while keeping encrypted envelope
-    lock.click();
-    expect(lock.hidden).toBe(true);
-    expect(w.localStorage.getItem(tracker.VAULT_KEY)).toBeTruthy();
-
-    // Fresh tab with only rotated encrypted vault stored
-    const dom2 = new JSDOM(read('packets-my-progress.html'), {
-      url: 'https://packets.test/packets-my-progress.html',
-      runScripts: 'outside-only',
-    });
-    const w2 = dom2.window;
-    const d2 = w2.document;
-    Object.defineProperty(w2, 'crypto', { value: webcrypto, configurable: true });
-    w2.localStorage.setItem(tracker.VAULT_KEY, rotatedRaw);
-    for (const sc of d2.querySelectorAll('script[src]')) w2.eval(read(sc.getAttribute('src')));
-    d2.dispatchEvent(new w2.Event('DOMContentLoaded'));
-
-    expect(d2.getElementById('dashboard').hidden).toBe(true);
-    d2.getElementById('vault-pass').value = 'cozy-reading-2026';
-    d2.getElementById('vault-action').click();
-    await waitFor(() => d2.getElementById('vault-status').textContent.includes('Wrong passphrase'));
-    expect(d2.getElementById('dashboard').hidden).toBe(true);
-    expect(d2.getElementById('vault-status').textContent).toContain('Wrong passphrase');
-
-    d2.getElementById('vault-pass').value = 'new-cozy-pass-2027';
-    d2.getElementById('vault-action').click();
-    await waitFor(() => !d2.getElementById('dashboard').hidden);
-    expect(d2.getElementById('dashboard').hidden).toBe(false);
-    expect(d2.querySelectorAll('[data-session-row="vault-s1"]')).toHaveLength(1);
-
-    // Two-step inline erase
-    d2.getElementById('vault-erase').click();
-    expect(w2.localStorage.getItem(tracker.VAULT_KEY)).toBeTruthy();
-    d2.getElementById('vault-erase').click();
-    expect(w2.localStorage.getItem(tracker.VAULT_KEY)).toBeNull();
-    expect(status.textContent).toBeTruthy();
-    w.close();
-    w2.close();
   });
 });

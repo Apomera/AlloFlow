@@ -7085,7 +7085,12 @@
     "mic_gate_cancel": "Để sau",
     "mic_gate_confirm": "Bật micrô",
     "mic_gate_anyway": "Vẫn bật",
-    "mic_gate_left_off": "Micrô vẫn đang tắt."
+    "mic_gate_left_off": "Micrô vẫn đang tắt.",
+    "practice_files": "Tệp thực hành nhanh",
+    "practice_web_hint": "Kết nối mạng ở lần đầu tiên. Lưu riêng trình khởi chạy và tệp thực hành để dùng ngoại tuyến.",
+    "practice_desktop_hint": "Các công cụ thực hành đã có sẵn trên thiết bị này. Hãy lưu tệp thực hành để dùng ngoại tuyến.",
+    "practice_open_saved": "Mở tệp thực hành đã lưu",
+    "practice_same_tab": "Mở công cụ trong thẻ này"
   },
   "guided": {
     "indicator_title": "Chế độ Hướng dẫn",
@@ -15706,7 +15711,8 @@
     "study_sheet_fold_note": "Gấp trang ra phía sau theo đường nét đứt để che nghĩa. Nói từng nghĩa, rồi kiểm tra lại.",
     "study_sheet_customize_label": "Tùy chỉnh phiếu học tập",
     "study_sheet_customize": "Tùy chỉnh",
-    "study_sheet_options": "Hiển thị trên phiếu học tập"
+    "study_sheet_options": "Hiển thị trên phiếu học tập",
+    "sort_filter": "Sắp xếp & lọc"
   },
   "text_tools": {
     "click_to_add": "Nhấp để thêm vào từ vựng",
@@ -17761,7 +17767,16 @@
     "word_pics_stop": "Dừng chuẩn bị hình ảnh từ khóa",
     "word_pics_tip": "Kiểm tra biểu tượng ngoại tuyến trước và tạo sẵn hình ảnh cho các từ khóa chưa có để học sinh xem được mà không cần AI trực tuyến",
     "compact_audio_fast_tip": "Bạn muốn chuẩn bị tiếng Anh nhanh hơn mà không tốn dung lượng đám mây?",
-    "compact_audio_use_fast": "Dùng Heart Fast (~2.3 MB)"
+    "compact_audio_use_fast": "Dùng Heart Fast (~2.3 MB)",
+    "role_linked_original": "Đã liên kết bản gốc đã lưu. Hãy đối chiếu trước khi chia sẻ.",
+    "role_source_unverified": "Không thể xác minh nguồn đã lưu. Hãy kiểm tra trước khi chia sẻ.",
+    "role_source_ambiguous": "Có nhiều hơn một nguồn khớp với tham chiếu này. Hãy kiểm tra các bài đọc đã lưu trước khi chia sẻ.",
+    "review_saved_readings": "Đối chiếu các bài đọc đã lưu",
+    "review_choose_reading": "Chọn một bài đọc đã lưu",
+    "review_selected_reading": "Bài đọc đã chọn",
+    "review_source_help": "Mở bài đọc tương ứng trong bài học của bạn hoặc thêm văn bản gốc. Sau đó xem lại cả hai phiên bản trước khi chia sẻ.",
+    "student_source_missing": "Chưa ghi nhận bản gốc.",
+    "offline_reading_downloaded": "Đã tải xuống bản đọc ngoại tuyến dạng HTML."
   },
   "quiz": {
     "live_student": {
@@ -18229,7 +18244,8 @@
       "saving": "Đang lưu các câu trả lời của bạn…",
       "submission_failed": "Bài đánh giá của bạn chưa được nộp vì trình duyệt này không lưu được. Hãy giữ trang này mở, tải bản nháp của bạn xuống, hoặc thử nộp lại khi việc lưu trên thiết bị hoạt động được.",
       "unsaved": "Các câu trả lời mới nhất của bạn chưa được lưu trên thiết bị này.",
-      "use_saved": "Dùng các câu trả lời đã lưu"
+      "use_saved": "Dùng các câu trả lời đã lưu",
+      "label": "Bản nháp bài kiểm tra"
     },
     "earlier_version_note": "Bài làm đã lưu của bạn từ phiên bản trước của bài tập này có thể tải xuống. Các câu hỏi đã thay đổi nên những câu trả lời này được giữ riêng.",
     "earlier_work_note": "Có bài làm đã lưu trước đó cho bộ câu hỏi này. Bài làm đó có thể thuộc về bài tập khác hoặc phiên bản cũ hơn, nên chưa được thêm vào lượt làm này.",
@@ -18409,7 +18425,8 @@
       "confidence_need_support": "Tôi cần hỗ trợ",
       "confidence_unsure_now": "Tôi chưa chắc",
       "selected": "Đã chọn",
-      "skipped": "Đã bỏ qua câu trả lời"
+      "skipped": "Đã bỏ qua câu trả lời",
+      "next_unanswered": "Câu chưa trả lời tiếp theo"
     },
     "student_view_help": "Trả lời các câu hỏi bên dưới. Bạn có thể xem lại câu trả lời trước khi nộp.",
     "student_view_title": "Bài đánh giá của bạn",
@@ -19081,7 +19098,58 @@
     "download_my_portfolio": "Tải hồ sơ học tập của tôi xuống",
     "puzzle_loading": "Đang tải thử thách giải đố. Thử thách sẽ tự mở.",
     "puzzle_load_failed": "Không tải được thử thách giải đố. Hãy kiểm tra kết nối rồi thử lại.",
-    "concept_quest_card_description": "Trả lời các câu hỏi đánh giá để thắng các trận đấu theo lượt, khám phá bản đồ và đánh bại trùm cuối."
+    "concept_quest_card_description": "Trả lời các câu hỏi đánh giá để thắng các trận đấu theo lượt, khám phá bản đồ và đánh bại trùm cuối.",
+    "teacher_actions": "Trình chiếu, chơi, chỉnh sửa & đáp án",
+    "change_review": {
+      "conflict": "Nội dung đáp án và số thứ tự lựa chọn đã lưu không khớp nhau. Hãy kiểm tra lại đáp án cho câu hỏi này.",
+      "review_suggestion": "Xem lại đáp án đề xuất cho Q{n}",
+      "check": "Chỉ kiểm tra Q{n}",
+      "rewrite": "Chỉ viết lại Q{n}",
+      "correct": "Sửa đáp án cho Q{n}",
+      "compare": "So sánh thay đổi",
+      "all": "Sửa toàn bộ bài đánh giá",
+      "whole_warning": "Thao tác này có thể viết lại mọi câu hỏi, lựa chọn trả lời và phần giải thích. Bạn có thể so sánh bài đánh giá được đề xuất trước khi lưu.",
+      "media": "Tệp được nhúng",
+      "type": "Loại câu hỏi",
+      "prompt": "Câu hỏi",
+      "position": "Số thứ tự lựa chọn đúng",
+      "answers": "Đáp án đúng",
+      "explanation": "Giải thích",
+      "rationale": "Cơ sở lý giải",
+      "feedback": "Phản hồi",
+      "option_feedback": "Phản hồi cho từng lựa chọn",
+      "previous_check": "Lần kiểm tra tính xác thực trước",
+      "verdict": "Trạng thái xác minh",
+      "concept": "Khái niệm",
+      "updated": "{name} (đã cập nhật)",
+      "question": "Câu hỏi {n}",
+      "all_title": "Xem lại toàn bộ bài đánh giá",
+      "item_title": "Xem lại thay đổi cho câu hỏi {n}",
+      "count": "{changed} câu hỏi đã được thay đổi hoặc thêm mới. Hãy xem lại mọi thay đổi trước khi lưu.",
+      "limited": "Chỉ câu hỏi {n} sẽ thay đổi. Tất cả các câu hỏi khác vẫn giữ nguyên.",
+      "verify_note": "Kiểm tra để đảm bảo phần giải thích và phản hồi lựa chọn vẫn phù hợp với đáp án. Hãy chạy lại kiểm tra tính xác thực để xác minh đáp án mới.",
+      "drafted": "Lần kiểm tra trước đã cung cấp bản nháp giải thích này. Hãy chỉnh sửa trước khi chia sẻ với học sinh.",
+      "reuse": "Dùng lần kiểm tra trước làm bản nháp",
+      "restore_note": "Dùng phần giải thích gốc",
+      "removal": "Tôi đã xem lại các phần giải thích hoặc phản hồi sắp bị xóa.",
+      "stale": "Câu hỏi hoặc bài đánh giá này đã thay đổi trong lúc đang xem lại. Hãy đóng phần so sánh này và bắt đầu lại.",
+      "saving": "Đang lưu…",
+      "save_all": "Lưu tất cả thay đổi",
+      "failed": "Không thể xác minh thay đổi. Nội dung hiện tại của bạn vẫn được giữ nguyên. Hãy mở lại câu hỏi để thử lại.",
+      "invalid": "Các câu hỏi đề xuất không vượt qua bước kiểm tra đáp án hoặc định dạng. Bài đánh giá của bạn vẫn được giữ nguyên.",
+      "restored": "Đã khôi phục bản gốc.",
+      "unconfirmed": "Thay đổi vẫn chưa được xác nhận. Hãy kiểm tra câu hỏi hiện tại trước khi thử lại.",
+      "saved_all": "Đã áp dụng thay đổi cho bài đánh giá này.",
+      "saved": "Đã áp dụng thay đổi cho câu hỏi {n}.",
+      "undo_all": "Hoàn tác tất cả thay đổi",
+      "undo": "Hoàn tác câu hỏi {n}",
+      "incomplete": "Phản hồi chưa đầy đủ hoặc đã thay đổi cơ cấu câu hỏi. Bài đánh giá gốc của bạn vẫn được giữ nguyên.",
+      "compare_checks": "So sánh các lần kiểm tra cho Q{n}",
+      "earlier_check": "Dùng cách diễn đạt trước đó",
+      "latest_check": "Dùng cách diễn đạt mới nhất",
+      "check_diff": "Cách diễn đạt kiểm tra tính xác thực",
+      "note_only": "Xem lại phần giải thích trước khi chia sẻ với học sinh. Lưu tại đây sẽ giữ nguyên đáp án hiện tại và lần kiểm tra mới nhất."
+    }
   },
   "outline": {
     "title": "Tổ chức Trực quan",
@@ -19986,7 +20054,28 @@
     "adapt_only_original": "Chỉ có trong bản gốc",
     "adapt_only_adapted": "Chỉ có trong bản điều chỉnh",
     "adapt_review_more": "và {count} mục khác",
-    "edit_original_note": "Chỉnh sửa bản gốc sẽ thay đổi đoạn văn nguồn. Để tạo bản sao riêng, chọn Xong rồi điều chỉnh mức độ đọc."
+    "edit_original_note": "Chỉnh sửa bản gốc sẽ thay đổi đoạn văn nguồn. Để tạo bản sao riêng, chọn Xong rồi điều chỉnh mức độ đọc.",
+    "fit_both": "Cả hai ước tính",
+    "fit_review": "Yêu cầu đọc hiểu",
+    "fit_status_above": "Cao hơn mục tiêu",
+    "fit_status_within": "Trong phạm vi mục tiêu",
+    "fit_status_below": "Thấp hơn mục tiêu",
+    "fit_reference": "Phạm vi mục tiêu {range}",
+    "fit_details": "Trung bình độ dài câu và từ",
+    "fit_next": "Hãy thử cách này",
+    "fit_split": "Tạm dừng sau mỗi ý trong câu dài. Yêu cầu học sinh diễn đạt lại ý đó trước khi đọc tiếp.",
+    "fit_term": "Giới thiệu “{term}” kèm ví dụ trước khi đọc. Yêu cầu học sinh tìm từ đó trong ngữ cảnh.",
+    "fit_background": "Hỏi xem học sinh đã biết gì về “{term}” trước khi đọc.",
+    "fit_background_general": "Xem trước ý chính và hỏi xem những từ nào cần được giải thích.",
+    "fit_connect": "Yêu cầu học sinh giải thích “{term}” bằng ngôn từ của chính mình.",
+    "fit_extend": "Hỏi học sinh những chi tiết nào hỗ trợ cho ý chính và chúng liên kết với nhau như thế nào.",
+    "fit_contrast": "Các ước tính có sự khác biệt.",
+    "fit_checked": "Kiểm tra chi tiết",
+    "fit_check_first": "Yêu cầu học sinh diễn giải lại một đoạn ngắn bằng lời của mình trước khi quyết định có nên điều chỉnh bài đọc hay không.",
+    "fit_average_words": "Mỗi câu trung bình {value} từ. Hãy nhắm khoảng {max} từ trở xuống.",
+    "fit_average_syllables": "Mỗi từ trung bình {value} âm tiết. Hãy nhắm khoảng {max} âm tiết trở xuống.",
+    "brief_html_downloaded": "Đã tải xuống bản tóm tắt phân tích dạng HTML.",
+    "reading_copy_html_downloaded": "Đã tải xuống bản đọc dạng HTML."
   },
   "udl_advice": {
     "title": "Chiến lược UDL",
@@ -24767,7 +24856,8 @@
     "ppt_skipped": "{count} tài nguyên không có định dạng trang chiếu nên đã bỏ khỏi bộ slide: {titles}. Hãy dùng bản xuất HTML cho các tài nguyên đó.",
     "ppt_teacher_only_left_out": "Đây là bộ trang chiếu cho học sinh nên {count} tài nguyên giáo viên đã được lược bỏ: {titles}. Bật Khóa Giáo viên để bao gồm chúng.",
     "qti_images_omitted": "{count} hình ảnh không thể đóng gói (chỉ những ảnh lưu bên trong bài kiểm tra mới đi kèm được), nên các câu hỏi hoặc lựa chọn đó sẽ hiển thị không có ảnh.",
-    "qti_images_packaged": "{count} hình ảnh đã được đóng gói trong tệp QTI này. Hãy kiểm tra lại sau khi nhập vì một số LMS không nhập ảnh của bài kiểm tra."
+    "qti_images_packaged": "{count} hình ảnh đã được đóng gói trong tệp QTI này. Hãy kiểm tra lại sau khi nhập vì một số LMS không nhập ảnh của bài kiểm tra.",
+    "ims_key_strip_stopped": "Đã dừng xuất IMS: không thể xác nhận rằng đáp án của giáo viên đã được xóa."
   },
   "output": {
     "this_activity": "hoạt động này",
@@ -25389,12 +25479,25 @@
       "desktop_title": "LAN trên máy tính, Xem trước cục bộ và Máy chủ học khu",
       "desktop": "Trong Trung tâm điều khiển trên máy tính, chọn LAN nếu các thiết bị trong lớp có thể kết nối qua mạng cục bộ. Cùng tên Wi-Fi chưa chắc đã truy cập được. Xem trước cục bộ chỉ dành cho tập dượt cá nhân. Máy chủ học khu sẽ có sau.",
       "offline_title": "Không cần kết nối trực tiếp",
-      "offline": "Để tự học, dùng tệp bài học hoặc bộ tài liệu in bên dưới. Học sinh học theo nhịp riêng, không có danh sách trực tiếp hay tính năng tự động gửi lại bài."
+      "offline": "Để tự học, dùng tệp bài học hoặc bộ tài liệu in bên dưới. Học sinh học theo nhịp riêng, không có danh sách trực tiếp hay tính năng tự động gửi lại bài.",
+      "canvas_help": "Hướng dẫn chia sẻ Canvas của Google",
+      "canvas_materials": "Chỉ sử dụng tài liệu bài học công khai tại đây. Bỏ qua tên và hồ sơ học sinh.",
+      "canvas_options": "Đối với bài làm của học sinh, hãy chọn Gói ngoại tuyến hoặc Hộp thư Apps Script hay Cổng miền do khu học chánh quản lý.",
+      "canvas_public": "Bất kỳ ai có liên kết công khai của ứng dụng Canvas nhiều người dùng này đều có thể xem hoặc thay đổi dữ liệu dùng chung. Khu học chánh của bạn không quản lý cơ sở dữ liệu Canvas này."
     },
     "how_to_share_badge": "Bạn muốn chia sẻ thế nào?",
     "section_canvas_live": "Dạy trực tiếp trong Gemini Canvas",
     "section_school_server": "Máy chủ trường hoặc mạng cục bộ",
-    "other_ways_summary": "Cách khác để dạy trực tiếp hoặc chia sẻ"
+    "other_ways_summary": "Cách khác để dạy trực tiếp hoặc chia sẻ",
+    "switch_check_file": "Kiểm tra xem tệp của bạn đã tải xuống chưa trước khi rời đi. Chọn Hủy để giữ nguyên bài làm hiện tại.",
+    "switch_join": "Tham gia lớp mới",
+    "switch_join_title": "Sẵn sàng tham gia lớp mới chưa?",
+    "switch_save_file": "Lưu bài làm của tôi",
+    "switch_save_message": "Tham gia lớp mới sẽ thay thế tài liệu và câu trả lời trong thẻ này. Các tệp bạn đã lưu sẽ vẫn còn trên thiết bị của bạn.",
+    "switch_save_title": "Lưu bài làm trước khi chuyển lớp?",
+    "switch_without_saving": "Tham gia không lưu",
+    "timer_paused": "Đã tạm dừng",
+    "timer_sync_failed": "Không thể đồng bộ đồng hồ lớp học. Hãy kiểm tra kết nối, sau đó tạm dừng rồi tiếp tục."
   },
   "student": {
     "save_banner_title": "Lưu Tiến độ của Bạn",
@@ -28057,7 +28160,23 @@
     "storybook_failed": "Không thể hoàn tất việc xuất Sách truyện.",
     "storybook_segments": "{completed} / {total} đoạn",
     "storybook_progress_aria": "Tiến độ xuất giọng đọc",
-    "storybook_progress_valuetext": "{completed} / {total} đoạn ({percent}%)"
+    "storybook_progress_valuetext": "{completed} / {total} đoạn ({percent}%)",
+    "class_vote_ai_disabled_toast": "Bình chọn cả lớp vẫn BẬT khi AI cho học sinh bị tắt (bật AI cho học sinh trong cài đặt phiên để cho phép học sinh thực hiện hành trình cá nhân).",
+    "teacher_key_panel_aria": "Đáp án riêng của giáo viên và các hiểu lầm thường gặp",
+    "filter_source_paragraphs_aria": "Lọc các đoạn văn bản nguồn",
+    "filter_source_placeholder": "Tìm từ khóa hoặc số ¶...",
+    "clear_source_filter_aria": "Xóa bộ lọc đoạn văn nguồn",
+    "rationale_placeholder": "Tùy chọn: Trong ¶__, văn bản giải thích rằng..., vì vậy lựa chọn này tránh được...",
+    "live_rationale_check_aria": "Kiểm tra lập luận trực tiếp",
+    "live_draft_check_aria": "Kiểm tra bản nháp trực tiếp",
+    "class_vote_ballot_aria": "Phiếu bình chọn của lớp",
+    "send_idea_teacher_aria": "Gửi ý tưởng đã viết cho giáo viên",
+    "write_idea_placeholder": "Viết ý tưởng của em cho bước tiếp theo...",
+    "write_idea_aria": "Viết ý tưởng của em cho bước tiếp theo",
+    "class_ideas_voting_aria": "Ý tưởng của lớp và bình chọn theo thứ hạng",
+    "voting_method_aria": "Phương thức bình chọn",
+    "voting_timer_aria": "Đồng hồ bấm giờ bình chọn",
+    "vote_timer_aria": "Thời gian bình chọn"
   },
   "grades": {
     "k": "Mẫu giáo",
@@ -28741,7 +28860,8 @@
     "guided_resume_short": "Tiếp tục hướng dẫn",
     "guided_resume_step": "Bước {n}",
     "reading_tools_open": "Mở Công cụ đọc",
-    "reading_tools_close": "Đóng Công cụ đọc"
+    "reading_tools_close": "Đóng Công cụ đọc",
+    "setup_wizard": "Trình hướng dẫn thiết lập"
   },
   "about": {
     "title": "Giới thiệu AlloFlow",
@@ -34286,7 +34406,27 @@
     "book_expand": "Hiện bài làm",
     "book_delete": "Xóa khỏi sổ điểm cục bộ",
     "book_empty": "Chưa có điểm nào được lưu. Hãy chấm một số bài nộp rồi nhấp \"💾 Lưu tất cả bài đã chấm\" hoặc nút \"Lưu vào sổ điểm\" ở từng dòng để điền vào danh sách này.",
-    "rehearsal_material": "Hướng dẫn để tập dượt"
+    "rehearsal_material": "Hướng dẫn để tập dượt",
+    "ph_course": "vd., Toán lớp 4",
+    "ph_sender": "vd., Thầy Alvarez",
+    "ph_student_note": "vd., [Student] đã đóng góp những ý tưởng sâu sắc trong buổi thảo luận nhóm đôi.",
+    "ph_family_action": "vd., Xin vui lòng ký và gửi lại nhật ký đọc sách trước thứ Sáu, hoặc cho tôi biết nếu phụ huynh muốn trao đổi qua điện thoại.",
+    "ph_lesson_topic": "vd., Luyện tập phân số nhiều bước và kiểm tra cuối tiết",
+    "ph_video_title": "vd., Vòng tuần hoàn của nước diễn ra như thế nào",
+    "ph_transcript": "Dán các câu từ bản ghi lời thoại vào đây để tạo câu hỏi và đáp án...",
+    "ph_concepts": "vd., Phân số tương đương, trọng lực, dẫn chứng thuyết phục",
+    "ph_interests": "vd., Bóng đá, làm bánh, trò chơi điện tử, thủy triều vịnh Casco",
+    "ph_objective": "vd., Giải thích nguyên nhân và kết quả kèm một ví dụ",
+    "ph_criteria": "vd., Luận điểm rõ ràng, dẫn chứng nguồn sơ cấp, phản biện, quy tắc chính tả và ngữ pháp",
+    "ph_writing_sample": "Dán bài viết học sinh đã ẩn danh vào đây để soạn Điểm sáng, Điểm cần cải thiện và Bước tiếp theo cụ thể...",
+    "ph_standard": "vd., MS-PS1-4: Xây dựng mô hình dự đoán và mô tả sự thay đổi về chuyển động hạt, nhiệt độ và trạng thái của một chất tinh khiết...",
+    "ph_dok_topic": "vd., Nguồn sơ cấp về Dân quyền, hệ số góc đường thẳng, vòng tuần hoàn nước",
+    "ph_dok_excerpt": "Dán một đoạn trích ngắn hoặc các kiến thức trọng tâm trên lớp làm cơ sở cho câu hỏi DOK 1–4...",
+    "ph_unit_topics": "vd., Phân số, Hệ sinh thái, Cách mạng Mỹ",
+    "ph_vocab_words": "vd., tử số, mẫu số, tương đương, mốc chuẩn",
+    "ph_unit_title": "vd., Bài 4: Phân số tương đương",
+    "ph_coach_topic": "vd., Phân số tương đương, Harriet Tubman, chỉnh sửa bài văn nghị luận thuyết phục",
+    "ph_learner_seat": "vd., Chỗ ngồi 14 hoặc Học sinh A"
   },
   "report_writer": {
     "loading": "Đang tải Report Writer...",
@@ -35034,7 +35174,9 @@
     "toast_could_not_download_translated_draft": "Không thể tải xuống bản nháp đã dịch.",
     "toast_popup_blocked_downloaded_html": "Cửa sổ bật lên đã bị chặn — đã tải xuống tệp HTML có thể in thay thế.",
     "toast_print_fallback_html_downloaded": "Không thể bắt đầu in — đã tải xuống tệp HTML có thể in thay thế.",
-    "toast_translated_html_downloaded": "Đã tải xuống bản nháp HTML đã dịch."
+    "toast_translated_html_downloaded": "Đã tải xuống bản nháp HTML đã dịch.",
+    "toast_json_size_limit": "Tệp JSON báo cáo vượt quá giới hạn 2 MB",
+    "toast_could_not_read_file": "Không thể đọc tệp"
   },
   "learning_hub": {
     "title": "Công cụ Học tập",
@@ -36507,7 +36649,7 @@
     "image_provider_aria": "Nhà cung cấp tạo hình ảnh",
     "guided_card_canvas_title": "Dùng AlloFlow bên trong Gemini Canvas",
     "guided_card_canvas_badge": "Không cần thiết lập",
-    "guided_card_canvas_body": "Cách dễ nhất để có AI: mở AlloFlow bên trong Google Gemini. Miễn phí với tài khoản Google, dùng hạn mức hằng ngày của gói Gemini của bạn (gói cá nhân, Giáo dục, hoặc trả phí đều dùng được). Không phải cài gì và không có khóa nào phải quản lý.",
+    "guided_card_canvas_body": "Chỉ sử dụng tài liệu bài học công khai. Không đưa tên và hồ sơ học sinh vào. Đăng nhập bằng tài khoản trường không xác nhận sự phê duyệt của học khu đối với bộ nhớ Canvas dùng chung hoặc các yêu cầu AI.",
     "guided_card_canvas_req": "Mở gemini.google.com trong thẻ mới. Chi tiết các gói tại google.com/gemini",
     "guided_back": "Quay lại",
     "guided_card_gemini_badge": "Khuyến nghị",
@@ -36533,7 +36675,7 @@
     "gemini_images_note": "Gói Google API miễn phí không bao gồm tạo hình ảnh. Mọi công cụ văn bản đều hoạt động: bài học, câu hỏi, bản dịch, điều chỉnh cấp độ và bảng thuật ngữ. Các công cụ VẼ nội dung sẽ không hoạt động với khóa miễn phí.",
     "guided_card_connect_body": "Bạn đã dùng LM Studio, Ollama hoặc LocalAI trên máy tính này? Hãy kết nối.",
     "guided_card_connect_title": "Ứng dụng AI tôi đang chạy",
-    "guided_card_gemini_body": "Chất lượng và tốc độ tốt nhất. Chạy trên đám mây Google bằng khóa miễn phí — chúng tôi sẽ hướng dẫn bạn lấy khóa trong khoảng 2 phút.",
+    "guided_card_gemini_body": "Kết nối bằng khóa Gemini API. Hãy kiểm tra các điều khoản API riêng và cách thiết bị này lưu khóa trước khi nhập. Không đưa hồ sơ học sinh vào câu lệnh.",
     "guided_card_gemini_req": "Hoạt động ở mọi nơi · cần internet",
     "guided_card_gemini_title": "Google Gemini",
     "guided_card_private_badge": "Riêng tư nhất",
@@ -36624,7 +36766,7 @@
     "key_lock_wait": "Quá nhiều lần thử sai. Vui lòng đợi một chút trước khi thử lại.",
     "key_terms_age": "Mỗi nhà cung cấp AI có quy định riêng đối với người chưa thành niên và cách xử lý dữ liệu bạn gửi. Hãy kiểm tra trước khi kết nối. AlloFlow không bao giờ sử dụng khóa này trong chế độ học sinh trên bất kỳ thiết bị nào.",
     "key_terms_kicker": "Chỉ dành cho giáo viên",
-    "key_terms_review": "Điều khoản Gemini API của Google yêu cầu người dùng từ 18 tuổi trở lên và hạn chế sử dụng trong các ứng dụng có khả năng được người dưới 18 tuổi truy cập. Ở gói miễn phí, nhân viên Google có thể xem xét nội dung bạn gửi và Google có thể dùng nội dung đó để cải thiện sản phẩm. Hãy bỏ tên và thông tin cá nhân của học sinh, hoặc bật thanh toán cho khóa này: Google không sử dụng các câu lệnh ở gói trả phí theo cách đó.",
+    "key_terms_review": "Google yêu cầu người dùng API từ 18 tuổi trở lên và hạn chế sử dụng trong các ứng dụng mà người dưới 18 tuổi có khả năng truy cập.",
     "wolfram_unused_note": "Hiện chưa có công cụ nào sử dụng mục này. Thông tin chỉ được giữ trên thiết bị này; hãy xóa trống ô để gỡ bỏ.",
     "auto_vision_model": "Tự động (khớp mặc định / moondream cho Ollama)",
     "student_blocked_body": "Cài đặt AI và khóa API đã bị tắt trong phiên học sinh này. Em vẫn có thể tiếp tục dùng mọi hoạt động học tập ngoại tuyến và bài thầy cô đã chuẩn bị.",
@@ -36650,7 +36792,10 @@
     "vision_model_aria": "Mô hình AI thị giác",
     "vision_model_hint": "(phân tích hình ảnh / OCR)",
     "vision_model_label": "Mô hình Thị giác",
-    "personal_key_notice": "Khóa này chỉ dành cho cá nhân bạn sử dụng. Học sinh nên sử dụng AI thông qua tài khoản Gemini của trường khi được học khu phê duyệt."
+    "personal_key_notice": "Khóa này chỉ dành cho cá nhân bạn sử dụng. Học sinh nên sử dụng AI thông qua tài khoản Gemini của trường khi được học khu phê duyệt.",
+    "key_terms_education": "Google AI Studio là dịch vụ bổ sung nằm ngoài thỏa thuận xử lý dữ liệu (DPA) của Google Workspace for Education. Khóa của dịch vụ này áp dụng các điều khoản riêng của Gemini Developer API. Ở gói miễn phí tại US, nhân sự có thể xem xét các câu lệnh và phản hồi. Google có thể dùng chúng để cải thiện mô hình. Không bao giờ gửi thông tin nhận dạng học sinh, ngay cả khi đã bật thanh toán.",
+    "key_terms_link": "Đọc điều khoản Gemini API của Google",
+    "key_terms_unlocked": "Trình duyệt này có thể lưu khóa mà không mã hóa. Chỉ sử dụng thiết bị cá nhân được phê duyệt và xóa khóa sau khi dùng."
   },
   "diff_view": {
     "title": "PDF Nguồn ↔ HTML Đã sửa · Khác biệt",
@@ -39770,7 +39915,19 @@
     "voice_last_heard": "Bạn vừa nghe thấy gì?",
     "voice_last_heard_hint": "Lặp lại cụm từ nói không riêng tư gần nhất được nhận diện trong phiên giọng nói này",
     "cancelled_short": "Stopped",
-    "preparing_tools": "Loading lesson generation tools..."
+    "preparing_tools": "Loading lesson generation tools...",
+    "cinematic_studio_title": "Xưởng phim",
+    "submission_inbox_title": "Hộp thư bài nộp",
+    "reading_no_match": "Tôi vẫn chưa tìm thấy kết quả thật sự phù hợp",
+    "reading_match": "Tôi đã tìm thấy một kết quả phù hợp",
+    "reading_index_loading": "Chỉ mục thư viện vẫn đang tải. Hãy thử lại chủ đề đó sau giây lát.",
+    "stem_named_unavailable": "Bản dựng này không thể chuyển thẳng tới công cụ theo tên.",
+    "stem_name_prompt": "Hãy nêu tên một công cụ để tôi chuyển thẳng tới đó.",
+    "stem_catalog_unavailable": "Danh mục công cụ không khả dụng, vì vậy hãy duyệt danh sách.",
+    "word_sounds_goal_request": "Đang mở Âm thanh từ vựng với mục tiêu của bạn trong Mô tả mục tiêu của bạn. Nhấn Gợi ý bài học rồi xem lại trước khi dùng.",
+    "canvas_setup_request": "Đang mở thiết lập AI. Thẻ đầu tiên giải thích cách dùng AlloFlow trong Gemini Canvas mà không cần thiết lập.",
+    "block_suggestions_request": "Đang mở Trình tạo Tài liệu. Tìm mục Gợi ý khối trong bảng nổi bật gần phía trên.",
+    "poll_review_before_broadcast": "Hãy xem lại trước khi phát. Chưa có gì được gửi đi."
   },
   "palette": {
     "aria": "Bảng lệnh AlloFlow",
@@ -39834,7 +39991,7 @@
     "expand_progress": "Expand progress details",
     "minimize_progress": "Minimize progress to a compact tab",
     "progress_failed": "failed",
-    "progress_left": "left",
+    "progress_left": "còn lại",
     "progress_paused": "Paused",
     "progress_ready": "ready",
     "row_failed": "failed",
@@ -41467,7 +41624,12 @@
       "left_out_add_teacher_copy": "Thêm bản giáo viên",
       "left_out_interactive": "(tương tác: xuất từ công cụ riêng)",
       "left_out_details": "Chi tiết",
-      "left_out_dismiss": "Ẩn thông báo này"
+      "left_out_dismiss": "Ẩn thông báo này",
+      "preview_estimate": "Ước tính bản xem trước",
+      "preview_pages": "Trang xem trước",
+      "print_page_hint": "Số trang xem trước chỉ là ước tính. Hãy kiểm tra số trang cuối cùng trong cửa sổ in.",
+      "review_resources": "Xem lại tài nguyên ({included} / {total})",
+      "more_tabs": "Thêm thẻ"
     },
     "audience_filter_label": "Bộ lọc đối tượng xem trước",
     "cloze_frequency_label": "Tần suất chỗ trống",
@@ -43679,7 +43841,14 @@
     "offline_hint": "Chỉnh sửa sẽ tạm tắt chia sẻ. Thiết bị này có thể lưu bản nháp. Hãy kiểm tra bài trước khi chia sẻ.",
     "offline_withheld": "Đoạn viết này được giữ lại khỏi lần nộp bài và bản in tiếp theo của em.",
     "offline_shared": "Đoạn viết này sẽ được đưa vào. Các bản sao trước đó vẫn giữ nội dung em đã chia sẻ lúc ấy.",
-    "offline_app_goal": "Hoàn thành mục tiêu trò chơi và XP trong AlloFlow. Chúng không tính vào danh sách giấy hoặc ngoại tuyến này."
+    "offline_app_goal": "Hoàn thành mục tiêu trò chơi và XP trong AlloFlow. Chúng không tính vào danh sách giấy hoặc ngoại tuyến này.",
+    "audio_muted": "Âm thanh đang tắt. Hãy bật tính năng đọc to trong AlloFlow để nghe.",
+    "audio_unavailable": "Tính năng đọc to hiện không khả dụng. Hãy thử lại hoặc đọc văn bản trên màn hình.",
+    "listen_to_task": "Nghe nhiệm vụ",
+    "offline_html": "dùng ngoại tuyến (HTML)",
+    "open_picture": "Mở hình ảnh",
+    "save_checklist": "Lưu danh sách kiểm tra",
+    "short_goal": "Mục tiêu bài học ngắn"
   },
   "universal": {
     "report_language_note": "Các báo cáo dành cho giáo viên, như kiểm tra nguồn, dùng ngôn ngữ ứng dụng.",
@@ -50134,7 +50303,8 @@
     "role_teacher_lower": "giáo viên",
     "section_all": "Tất cả",
     "read_a_book": "Đọc sách",
-    "explore_a_lab": "Khám phá phòng thí nghiệm"
+    "explore_a_lab": "Khám phá phòng thí nghiệm",
+    "ai_tools_unavailable": "Các công cụ cần AI được ẩn trong phiên này."
   },
   "lesson_import": {
     "activities_description": "Trang chiếu và tài liệu nguồn sẽ được nhập vào, nhưng các thăm dò độc quyền, đám mây từ, khung vẽ, phản hồi AI và dữ liệu câu trả lời thì không. Hãy tạo lại chúng thành hoạt động AlloFlow rồi phát từ Bảng điều khiển Trực tiếp khi giảng dạy.",
@@ -55285,7 +55455,28 @@
     "toast_word_added_to_board": "Đã thêm \"{label}\" vào bảng!",
     "toast_word_added_to_sequence": "Đã thêm \"{label}\" vào một Trình tự.",
     "unknown_error": "Lỗi không xác định",
-    "untitled": "Chưa đặt tên"
+    "untitled": "Chưa đặt tên",
+    "vs_open_aria": "Mở Hỗ trợ trực quan & Phân tích nhiệm vụ",
+    "vs_exported_html_toast": "Đã xuất tệp HTML có thể in không chứa tập lệnh ({file})",
+    "vs_back_quick_boards_aria": "Quay lại Bảng nhanh",
+    "vs_tools_group_aria": "Công cụ hỗ trợ trực quan",
+    "vs_learner_code_aria": "Bí danh mã học sinh",
+    "vs_language_aria": "Ngôn ngữ hỗ trợ trực quan",
+    "vs_first_panel_aria": "Nhãn khung Trước trong bảng Trước–Sau",
+    "vs_then_panel_aria": "Nhãn khung Sau trong bảng Trước–Sau",
+    "vs_export_first_then_aria": "Xuất bảng Trước–Sau dạng HTML có thể in",
+    "vs_schedule_title_aria": "Tiêu đề lịch trình trực quan hằng ngày",
+    "vs_schedule_steps_aria": "Các bước trong lịch trình trực quan hằng ngày",
+    "vs_export_schedule_aria": "Xuất Lịch trình trực quan hằng ngày dạng HTML có thể in",
+    "vs_reinforcement_target_aria": "Mục tiêu củng cố tích cực",
+    "vs_token_goal_aria": "Mục tiêu tích cực nhận thẻ thưởng",
+    "vs_token_slot_aria": "Ô thẻ thưởng trực quan {index} trên {total}",
+    "vs_export_token_aria": "Xuất Hệ thống thẻ thưởng dạng HTML có thể in",
+    "vs_ta_title_aria": "Tiêu đề quy trình phân tích nhiệm vụ",
+    "vs_chaining_method_aria": "Phương pháp nối chuỗi",
+    "vs_ta_steps_aria": "Các bước phân tích nhiệm vụ",
+    "vs_ta_step_prompt_aria": "Mức độ gợi ý của bước {step} lần thử {trial}",
+    "vs_export_ta_aria": "Xuất Phiếu dữ liệu phân tích nhiệm vụ dạng HTML có thể in"
   },
   "identifier_redaction": {
     "a11y_review_what_ai_receives": "Xem lại nội dung AI sẽ nhận",
@@ -57344,7 +57535,8 @@
     "find_resource": "Tìm tài nguyên",
     "result_count": "Tài nguyên tìm thấy: {count}",
     "no_results": "Không có tài nguyên phù hợp",
-    "show_more": "Hiển thị thêm"
+    "show_more": "Hiển thị thêm",
+    "next_activity": "Hoạt động tiếp theo"
   },
   "resource_read_aloud": {
     "cancel": "Hủy lưu",
@@ -58069,7 +58261,7 @@
       "selectable_standard_join_link": "Liên kết tham gia tiêu chuẩn có thể chọn",
       "selectable_student_join_link": "Liên kết tham gia học sinh có thể chọn",
       "session_active": "Phiên đang hoạt động",
-      "share_your_canvas_link_as_usual": "chia sẻ liên kết Canvas như thường lệ và cung cấp mã lớp ở trên để các em tham gia ngay trong Canvas.",
+      "share_your_canvas_link_as_usual": "Đối với bản trình diễn đã được phê duyệt, hãy chia sẻ liên kết Canvas và mã lớp. Không đưa thông tin học sinh vào phiên.",
       "show_the_standard_join_link_anyway": "Vẫn hiển thị liên kết tham gia tiêu chuẩn (để khắc phục sự cố)",
       "student_link_ready": "Liên kết học sinh đã sẵn sàng",
       "student_qr_join": "Học sinh tham gia bằng QR",
@@ -60711,7 +60903,55 @@
     "packet_word_work": "Luyện từ vựng ngoại tuyến",
     "packet_work_tip": "Chọn từ vựng của bài học rồi tải bộ bài tập. Mở các tệp bài nộp và danh sách mã định danh trong Tổng hợp kết quả. Chỉ số liệu tổng hợp mới quay lại thẻ này khi bạn chọn.",
     "packet_prepare": "Chuẩn bị bộ bài tập",
-    "packet_review": "Tổng hợp kết quả"
+    "packet_review": "Tổng hợp kết quả",
+    "guide_more_tasks": "Thêm tác vụ giảng dạy",
+    "guide_hide_tasks": "Ẩn tác vụ giảng dạy",
+    "start_material_hint": "Dán văn bản, tải tệp lên, hoặc dùng liên kết hay chủ đề.",
+    "start_tool_hint": "Thử từ vựng, bài kiểm tra hoặc toán mà không cần bài đọc.",
+    "resume_lesson": "Tiếp tục bài học",
+    "example_kept_work": "Nội dung của bạn vẫn còn nguyên. Hãy bắt đầu bài học mới để dùng thử ví dụ.",
+    "replace_source_sample": "Thay thế văn bản của bạn bằng đoạn mẫu này?",
+    "delivery_stale": "Bài học đã thay đổi. Hãy xem lại danh sách và chọn lại tài nguyên.",
+    "delivery_no_document": "Hãy chọn ít nhất một tài nguyên có nhãn Trình tạo tài liệu để xem trước tài liệu.",
+    "delivery_unavailable": "Không thể tạo liên kết học sinh cho lựa chọn này. Hãy chọn các tài nguyên có nhãn Liên kết học sinh hoặc dùng bản xem trước tài liệu.",
+    "delivery_limit": "Hãy chọn ít tài nguyên hơn. Liên kết học sinh có thể chứa tối đa 25 mục, bao gồm các bài đọc và hoạt động được liên kết.",
+    "delivery_cross_unit": "Một tài nguyên được liên kết thuộc về đơn vị bài học khác. Hãy chuyển sang Tất cả đơn vị để xem lại, hoặc bỏ chọn hoạt động cần tài nguyên đó.",
+    "delivery_count": "Đã chọn {selected} / {total}",
+    "delivery_scope": "Lựa chọn của bạn áp dụng cho bản xem trước tài liệu và liên kết học sinh. Các thao tác khác vẫn giữ cài đặt riêng.",
+    "delivery_select": "Chọn tài nguyên",
+    "delivery_student_only": "Chọn tài nguyên cho học sinh",
+    "reset": "Đặt lại",
+    "glossary_builtin_opt": "Từ điển tích hợp (Ngoại tuyến)",
+    "done_customizing": "Tùy chỉnh xong",
+    "more_settings": "Thêm cài đặt",
+    "writer_options": "Từ vựng, hướng dẫn, chuẩn kiến thức và mức độ đọc",
+    "separate_source_level": "Đặt cấp lớp khác chỉ cho đoạn văn này",
+    "write_ai_target_grade_prefix": "Viết ở trình độ:",
+    "open_source_editor": "Mở trình chỉnh sửa đầy đủ",
+    "upload_formats": "Thả tài liệu, bài trình chiếu, bảng tính, hình ảnh, âm thanh hoặc video vào đây, hoặc chọn tệp.",
+    "diff_pick_tool": "Hãy chọn một hoạt động trong Thêm tùy chọn để dùng các cấp lớp này.",
+    "diff_targets": "Tạo mỗi hoạt động đã chọn cho {grades}.",
+    "saved_default_active": "Mặc định lớp học đã lưu: {grade} · {lang}",
+    "defaults_saved": "Đã lưu {grade} · {lang} làm mặc định cho Bản đồ bài học của bạn.",
+    "save_my_default": "Lưu {grade} · {lang} làm mặc định",
+    "blueprint_refine_summary": "Tinh chỉnh với AlloBot",
+    "blueprint_refine_draft": "Bản nháp",
+    "blueprint_add_more_label": "Bổ sung hoặc thay đổi Bản thiết kế này với AlloBot. Sau đó chọn Chạy kế hoạch lần nữa: các tài nguyên đã hoàn thành sẽ được giữ lại.",
+    "blueprint_refine_label": "Tinh chỉnh Bản thiết kế này với AlloBot (hoặc mở Trò chuyện để đặt câu hỏi & đổi cài đặt):",
+    "blueprint_add_more_placeholder": "vd: \"thêm Dòng thời gian\", \"thêm bài kiểm tra thứ hai\", hoặc \"đổi bài kiểm tra thành DBQ\"",
+    "blueprint_refine_placeholder": "vd: \"đổi bài kiểm tra thành DBQ\", \"thêm Dòng thời gian\", hoặc \"tập trung hơn vào đọc hiểu\"",
+    "blueprint_refine_cta": "Tinh chỉnh Bản thiết kế",
+    "more_tool_options_aria": "Tùy chỉnh tùy chọn cho {tool}",
+    "delivery_attached": "Liên kết học sinh cũng bao gồm {titles}.",
+    "delivery_hint": "Chọn tài nguyên và định dạng",
+    "research_settings": "Cài đặt",
+    "plan_review_passage": "Xem lại đoạn văn mới trước khi tạo các hoạt động đã lên kế hoạch.",
+    "use_one_tool": "Dùng một công cụ",
+    "add_material_cta": "Thêm tài liệu →",
+    "choose_tool_cta": "Chọn một công cụ →",
+    "dbq_focus_placeholder": "vd., Phe Liên bang so với Phe Chống Liên bang",
+    "social_story_focus_placeholder": "vd., chờ đến lượt, nhờ giúp đỡ",
+    "standards_placeholder": "vd., NGSS MS-LS1-6, CCSS.ELA-LITERACY.RI.5.2"
   },
   "prompt_dialog": {
     "choose_source": "Chọn một nguồn trước khi tiếp tục.",
@@ -63231,7 +63471,10 @@
       "transfer_failed": "Không thể hoàn tất việc chuyển sang Report Writer."
     },
     "print_packet_aria": "In hồ sơ báo cáo quan sát lâm sàng",
-    "print_packet_title": "Tạo bản PDF/bản in đen trắng hoàn chỉnh của phiên làm việc để dán vào báo cáo lâm sàng."
+    "print_packet_title": "Tạo bản PDF/bản in đen trắng hoàn chỉnh của phiên làm việc để dán vào báo cáo lâm sàng.",
+    "incomplete_saved_toast": "Hồ sơ đánh giá chưa hoàn chỉnh đã được lưu mà không có phần diễn giải.",
+    "generate_all_outputs_aria": "Tạo song song cả năm bảng kết quả",
+    "generate_all_outputs_title": "Chạy song song mục tiêu IEP + điều chỉnh hỗ trợ + thư gửi gia đình + bàn giao giáo viên + kế hoạch theo dõi"
   },
   "dispro": {
     "add_row": "Thêm nhóm",
@@ -63551,7 +63794,8 @@
     "type_label": "Loại mốc thời gian",
     "urgent_short": "hạn ≤14 ngày",
     "vault_locked": "Hãy mở khóa kho Không gian làm việc nhạy cảm trước khi thêm mốc thời gian.",
-    "vault_locked_banner": "Không gian làm việc nhạy cảm đang bị khóa. Hãy mở khóa trước khi thêm hoặc chỉnh sửa mốc thời gian."
+    "vault_locked_banner": "Không gian làm việc nhạy cảm đang bị khóa. Hãy mở khóa trước khi thêm hoặc chỉnh sửa mốc thời gian.",
+    "import_read_error": "Nhập thất bại: lỗi đọc tệp"
   },
   "timeline_studio": {
     "ai_off": "Tính năng tạo dòng thời gian thủ công vẫn hoạt động khi AI không khả dụng.",
@@ -64444,5 +64688,23 @@
     "language_hint": "Thiết lập giọng đọc và hướng đọc. Giữ nguyên câu chữ của bạn.",
     "stop_reading": "Dừng đọc",
     "back_to_prompt": "Quay lại lời nhắc"
+  },
+  "change_review": {
+    "passage": "So sánh các đoạn văn",
+    "updated_draft": "Bản nháp của bạn đã thay đổi. Hãy so sánh văn bản mới nhất với đoạn văn được đề xuất.",
+    "keep": "Giữ bản gốc",
+    "save": "Lưu thay đổi",
+    "saved": "Đã lưu đoạn văn mới.",
+    "restored": "Đã khôi phục đoạn văn gốc.",
+    "undo": "Hoàn tác thay thế",
+    "redo": "Dùng lại đoạn văn mới",
+    "no_text": "Không có văn bản",
+    "spacing": "Chỉ có khoảng trắng hoặc ngắt dòng thay đổi.",
+    "no_changes": "Văn bản không thay đổi.",
+    "show_full": "Hiển thị toàn bộ văn bản",
+    "show_edits": "Hiển thị trích đoạn",
+    "excerpts": "Phần văn bản không đổi đã được thu gọn",
+    "jump_before": "Xem văn bản gốc",
+    "jump_after": "Xem văn bản đề xuất"
   }
 }

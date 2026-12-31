@@ -1064,6 +1064,7 @@
       '.paper-examples-head { margin: 0 0 4px; font-size: 0.94em; font-weight: 700; color: #000000; }',
       '.paper-examples-list { margin: 0; padding-left: 18px; font-size: 0.88em; line-height: 1.4; }',
       '.paper-examples-item { margin: 2px 0; break-inside: avoid; }',
+      '@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }',
       '@media (forced-colors: active) { body, .ws-bilingual-box, .ws-self-reflect, .ws-card, .ws-box, .paper-glossary, .paper-examples { background: Canvas; color: CanvasText; border-color: CanvasText; } .ws-head, .ws-line, .ws-checkbox, .ws-self-reflect-line { border-color: CanvasText; } }',
       '@media print { body { padding: 0; } }'
     ].join('\n');
@@ -1159,7 +1160,7 @@
     });
     body.push('</main>');
 
-    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
+    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
       + '<meta http-equiv="Content-Security-Policy" content="' + WS_CSP + '">\n'
       + '<meta name="referrer" content="no-referrer">\n'
       + '<title>' + htmlEsc(title) + ' — Printable Toolkit</title>\n'
@@ -2413,6 +2414,7 @@
     var svgEl = document.createElementNS(ns, 'svg');
     svgEl.setAttribute('viewBox', '0 0 ' + total + ' ' + total);
     svgEl.setAttribute('role', 'img');
+    svgEl.setAttribute('focusable', 'false');
     svgEl.setAttribute('aria-label', ariaLabel || 'QR code for SEL class link');
     svgEl.setAttribute('class', 'assign-qr-svg');
     svgEl.setAttribute('shape-rendering', 'crispEdges');

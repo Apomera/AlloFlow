@@ -40,7 +40,7 @@
     <ul>
       <li>This page enforces <code>connect-src 'none'</code>: your district domain, OAuth client ID, and optional RTI recovery keypair never leave this browser tab.</li>
       <li>No client secret is ever requested or stored. Private RTI recovery keys (<code>AFSK1…</code>) are downloaded separately and never placed inside <code>district-config.json</code>.</li>
-      <li>All generated files match the schema expected by <code>dev-tools/build_district_release.cjs</code> and <code>dev-tools/verify_district_build.cjs</code>, including the full K–12 suite (Guided Reading Steps 1–16, Guided Math Steps 1–20, Story Trail, Grades 6–12 Comprehension, Morphology, Grammar, My Progress, unified 22-language + 4-RTL (<code>ar, fa, ps, ur</code>) family/IEP/caregiver parity with Slower voice 0.85x, embedded <code>math-studio/</code>, and static audio shard folders such as <code>packets_comp_audio_shards/</code>, <code>packets_pathway_book_audio/</code>, and <code>packets_math_pathway_audio/</code> served strictly same-origin). Optional CLI flags include <code>--slim-voices</code> (~837 MiB Mode A Slim site plan / ~877 MiB Mode A Slim full release with Math Studio and reading kit / ~945 MiB Standard site plan, keeping the default 2.19 MiB Heart Fast ONNX voice and omitting 9 optional voice weights) and opt-in <code>--allow-loopback-hub</code> for local District Hub hosting. Verified builds enforce <code>microphone=(self)</code> on 6 pages only (<code>pae-study.html</code>, <code>packets-make.html</code>, <code>packets-read-along.html</code>, <code>packets-pathway.html</code>, <code>packets-literacy-cbm.html</code>, <code>packets-story-trail.html</code>), Mode B 7-page Domain Lock, Apps Script Hub Reading/Math domain separation with 49,000-char cell and 512 KB <code>doPost</code> guards, and WCAG 2.2 AA contrast across 77/77 Packets + root pages and 25/25 embedded <code>math-studio/</code> runs (0 live <code>.innerHTML</code> sinks, 0 strict-CSP inline styles).</li>
+      <li>All generated files match the schema expected by <code>dev-tools/build_district_release.cjs</code> and <code>dev-tools/verify_district_build.cjs</code>, including the full K–12 suite (Guided Reading Steps 1–16, Guided Math Steps 1–20, Story Trail, Grades 6–12 Comprehension, Morphology, Grammar, My Progress, unified 22-language + 4-RTL (<code>ar, fa, ps, ur</code>) family/IEP/caregiver parity with Slower voice 0.85x, embedded <code>math-studio/</code>, and static audio shard folders such as <code>packets_comp_audio_shards/</code>, <code>packets_pathway_book_audio/</code>, and <code>packets_math_pathway_audio/</code> served strictly same-origin). Optional CLI flags include <code>--slim-voices</code> (~837 MiB Mode A Slim site plan / ~877 MiB Mode A Slim full release with Math Studio and reading kit / ~945 MiB Standard site plan, keeping the default 2.19 MiB Heart Fast ONNX voice and omitting 9 optional voice weights) and opt-in <code>--allow-loopback-hub</code> for local District Hub hosting. Verified builds enforce <code>microphone=(self)</code> on 6 pages only (<code>pae-library.html</code>, <code>packets-make.html</code>, <code>packets-read-along.html</code>, <code>packets-pathway.html</code>, <code>packets-literacy-cbm.html</code>, <code>packets-story-trail.html</code>), Mode B 7-page Domain Lock, Apps Script Hub Reading/Math domain separation with 49,000-char cell and 512 KB <code>doPost</code> guards, and WCAG 2.2 AA contrast across 77/77 Packets + root pages and 25/25 embedded <code>math-studio/</code> runs (0 live <code>.innerHTML</code> sinks, 0 strict-CSP inline styles).</li>
     </ul>
     <p>The rule this page gives your browser. The browser refuses anything the rule does not allow:
       <code class="rule-text" data-show-rule>It is the Content-Security-Policy line near the top of this page's source.</code>
@@ -120,20 +120,6 @@
           <label for="ds-accounts">Optional allowed teacher Google account IDs (one per line; leave blank for any teacher in your Internal app)</label>
           <textarea id="ds-accounts" rows="2" autocomplete="off" spellcheck="false"></textarea>
         </div>
-      </div>
-
-      <div class="field" id="ds-hub-mode-wrap">
-        <label for="ds-hub-mode">Optional District Progress Hub mode (<code>progressHub.mode</code>)</label>
-        <select id="ds-hub-mode">
-          <option value="none" selected>None (configure later or use offline mode)</option>
-          <option value="apps_script">Google Workspace District Hub (Apps Script + Sheets)</option>
-          <option value="self_hosted">Self-Hosted District Hub (Docker + SQLite)</option>
-        </select>
-      </div>
-      <div class="field" id="ds-hub-url-wrap" hidden>
-        <label for="ds-hub-url">District Progress Hub HTTPS endpoint URL (<code>progressHub.endpointUrl</code>)</label>
-        <input type="text" id="ds-hub-url" maxlength="512" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/a/macros/school.k12.us/s/.../exec">
-        <p class="hint">Stored in <code>district-config.json</code> without any secret tokens so loading an existing config preserves your Hub link cleanly.</p>
       </div>
 
       <div class="field">
@@ -386,23 +372,6 @@
       </div>
       <p id="ds-preflight-status" class="hint" role="status" aria-live="polite"></p>
       <ul id="ds-preflight-report" class="ds-preflight-list" hidden aria-label="Deployment and token preflight findings"></ul>
-
-      <h3>Chromebook Fleet Deployment (Google Admin Console Managed Bookmarks &amp; Allowlist)</h3>
-      <p class="sheet-intro">Generate valid Chrome Enterprise <strong>ManagedBookmarks</strong> policy JSON and a minimal firewall allowlist for your Chromebook OU (<strong>Devices → Chrome → Settings → Users &amp; browsers → Managed bookmarks</strong>). Zero third-party analytics, ads, CDNs, or AI/LLM domains.</p>
-      <div class="field">
-        <label for="ds-chromebook-origin">Hosted Packets HTTPS origin for Chromebook bookmarks (defaults to <code>https://alloflow.dev</code>)</label>
-        <input type="text" id="ds-chromebook-origin" maxlength="256" autocomplete="off" spellcheck="false" placeholder="https://alloflow.dev">
-      </div>
-      <div class="field">
-        <label for="ds-chromebook-bookmarks-json">Chrome Enterprise <code>ManagedBookmarks</code> policy JSON (paste into Google Admin Console)</label>
-        <textarea id="ds-chromebook-bookmarks-json" class="ds-code-box" rows="11" readonly spellcheck="false"></textarea>
-      </div>
-      <ul id="ds-chromebook-allowlist" class="ds-preflight-list" aria-label="Minimal Chromebook firewall and content filter allowlist"></ul>
-      <div class="actions">
-        <button type="button" class="btn" id="ds-copy-chromebook-bookmarks">Copy ManagedBookmarks JSON</button>
-        <button type="button" class="btn" id="ds-download-chromebook-policy">Download Chromebook Rollout Spec (.json)</button>
-      </div>
-      <p id="ds-chromebook-status" class="hint" role="status" aria-live="polite"></p>
 
       <h3>OneRoster v1.1 Starter Templates, IT Privacy Brief, Staff Rollout &amp; Family Notice</h3>
       <p class="sheet-intro">Download ready-to-edit pseudonymous OneRoster v1.1 CSV templates for <code>packets-district-console.html</code>, a 1-page printable FERPA / COPPA / DPA Architecture Brief, a 1-page Staff Rollout Quick-Start Card, or a 7-language Family Privacy &amp; Reading Program Notice tailored to your district (contains zero tokens or secrets).</p>

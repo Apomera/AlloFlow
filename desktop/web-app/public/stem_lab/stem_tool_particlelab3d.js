@@ -3,7 +3,6 @@
 // diffusion, collisions, and intermolecular attraction.
 (function () {
   'use strict';
-  function _molSafeT(mx) { return function (k, fb) { var v; try { v = (mx && typeof mx.t === 'function') ? mx.t(k, fb) : null; } catch (e) { v = null; } return (v == null || v === k || v === '') ? (fb != null ? fb : k) : v; }; }
 
   if (typeof window === 'undefined' || !window.StemLab || typeof window.StemLab.registerTool !== 'function') return;
   if (window.StemLab.isRegistered && window.StemLab.isRegistered('particleLab3d')) return;
@@ -5736,7 +5735,7 @@
 
   // What this run is called on the charts, for example "Xenon" or "600 K, catalyst".
   function molecularRunName(mx) {
-    var o = mx.options, __alloT = mx.t;
+    var o = mx.options, __alloT = function (k, fb) { var v; try { v = (typeof mx.t === 'function') ? mx.t(k, fb) : null; } catch (e) { v = null; } return (v == null) ? (fb != null ? fb : k) : v; };
     if (['pair', 'squeeze', 'conduction', 'mixing', 'folding', 'infrared'].indexOf(mx.preset) >= 0) return molMoreRunName(mx);
     if (mx.preset === 'melting') return molSubstanceName(o.substance, __alloT);
     if (mx.preset === 'evaporation') return molSubstanceName(o.substance, __alloT) + ', ' + (o.lidOpen ? __alloT('stem.particlelab3d.mol_lid_open', 'lid open') : __alloT('stem.particlelab3d.mol_lid_closed', 'lid closed'));
@@ -5750,7 +5749,7 @@
   function molLogMean(log, key, count) { var rows = (log || []).slice(-(count || 20)).filter(function (row) { return isFinite(row[key]); }); return rows.length ? rows.reduce(function (sum, row) { return sum + row[key]; }, 0) / rows.length : 0; }
 
   function molecularFacts(mx) {
-    var i = mx.info, __alloT = mx.t, out = [];
+    var i = mx.info, __alloT = function (k, fb) { var v; try { v = (typeof mx.t === 'function') ? mx.t(k, fb) : null; } catch (e) { v = null; } return (v == null) ? (fb != null ? fb : k) : v; }, out = [];
     if (!i || i.preset !== mx.preset) return out;
     function pct(value) { return Math.round(value * 100) + '%'; }
     if (i.phase) out.push([__alloT('stem.particlelab3d.mol_fact_states', 'Solid, liquid, gas'), pct(i.phase.solid) + ', ' + pct(i.phase.liquid) + ', ' + pct(i.phase.gas)]);
@@ -5775,7 +5774,7 @@
   }
 
   function molecularLegend(mx) {
-        var __alloT = _molSafeT(mx), hex = molHex, o = mx.options;
+    var __alloT = function (k, fb) { var v; try { v = (typeof mx.t === 'function') ? mx.t(k, fb) : null; } catch (e) { v = null; } return (v == null) ? (fb != null ? fb : k) : v; }, hex = molHex, o = mx.options;
     if (o.colors === 'phase' && isAtomicPreset(mx.preset)) return [[hex(MOL_PHASE_COLORS.solid), __alloT('stem.particlelab3d.mol_solid', 'solid')], [hex(MOL_PHASE_COLORS.liquid), __alloT('stem.particlelab3d.mol_liquid', 'liquid')], [hex(MOL_PHASE_COLORS.gas), __alloT('stem.particlelab3d.mol_gas', 'gas')]];
     if (o.colors === 'speed' && mx.preset !== 'pair') return [['#22d3ee', __alloT('stem.particlelab3d.slow', 'Slow')], ['#a78bfa', __alloT('stem.particlelab3d.mol_mid_speed', 'Medium')], ['#fb4d3d', __alloT('stem.particlelab3d.fast', 'Fast')]];
     var more = molMoreLegend(mx); if (more) return more;
@@ -5787,7 +5786,7 @@
   }
 
   function molecularKey(mx) {
-    var h = mx.h, __alloT = mx.t;
+    var h = mx.h, __alloT = function (k, fb) { var v; try { v = (typeof mx.t === 'function') ? mx.t(k, fb) : null; } catch (e) { v = null; } return (v == null) ? (fb != null ? fb : k) : v; };
     return h('div', { className: 'particle-mol-key' },
       molecularLegend(mx).map(function (row) { return h('span', { key: row[1] }, h('i', { style: molSwatch(row[0]) }), row[1]); }),
       (mx.options.probe && mx.preset !== 'pair' || mx.options.forces && mx.preset !== 'brownian' && molShows(mx.preset).forces) && h('span', { key: 'pull' }, h('b', { style: molSwatch('#67e8f9') }), mx.options.probe && mx.preset !== 'pair' ? __alloT('stem.particlelab3d.mol_key_pull', 'line: pulling together') : mx.preset === 'folding' ? __alloT('stem.particlelab3d.mol_key_contact', 'line: a folded contact') : mx.preset === 'dissolving' || (mx.preset === 'molecules' && mx.options.molecule !== 'N2') ? __alloT('stem.particlelab3d.mol_key_charge', 'line: opposite charges hold') : mx.preset === 'pair' ? __alloT('stem.particlelab3d.mol_key_arrow_pull', 'arrows: pulled together') : __alloT('stem.particlelab3d.mol_key_pull', 'line: pulling together')),
@@ -5799,7 +5798,7 @@
   }
 
   function molecularDockCard(mx) {
-    var h = mx.h, __alloT = mx.t, facts = molecularFacts(mx), phase = mx.info && mx.info.phase;
+    var h = mx.h, __alloT = function (k, fb) { var v; try { v = (typeof mx.t === 'function') ? mx.t(k, fb) : null; } catch (e) { v = null; } return (v == null) ? (fb != null ? fb : k) : v; }, facts = molecularFacts(mx), phase = mx.info && mx.info.phase;
     return h('div', { key: 'mol-dock', id: 'particle-molecular-dock', className: 'particle-readout-card particle-mol-dock rounded-xl border border-cyan-300/20 bg-slate-950/70 px-3 py-2' },
       h('div', { className: 'text-xs font-black text-cyan-300' }, molecularRunName(mx)), // never upper case: Na must not turn into NA
       phase && h('div', { className: 'particle-mol-phasebar', 'aria-hidden': 'true' }, ['solid', 'liquid', 'gas'].map(function (state, index) { return h('span', { key: state, style: { flexGrow: Math.max(0.001, phase[state]), background: [MOL_BLUE, MOL_GREEN, MOL_ORANGE][index] } }); })),
@@ -5807,7 +5806,7 @@
   }
 
   function molecularControls(mx, where) {
-    var h = mx.h, __alloT = mx.t, o = mx.options, temperature = mx.temperature, boxSize = mx.boxSize, dark = where === 'fs', atomic = isAtomicPreset(mx.preset), shows = molShows(mx.preset), wall = mx.preset === 'conduction';
+    var h = mx.h, __alloT = function (k, fb) { var v; try { v = (typeof mx.t === 'function') ? mx.t(k, fb) : null; } catch (e) { v = null; } return (v == null) ? (fb != null ? fb : k) : v; }, o = mx.options, temperature = mx.temperature, boxSize = mx.boxSize, dark = where === 'fs', atomic = isAtomicPreset(mx.preset), shows = molShows(mx.preset), wall = mx.preset === 'conduction';
     var on = 'bg-cyan-300 text-slate-950 border border-cyan-600', off = dark ? 'border border-slate-500 bg-slate-800 text-white hover:bg-slate-700' : 'border border-slate-400 bg-white text-slate-800 hover:bg-slate-100';
     function pick(key, title, choices, extra) {
       return h('div', { key: key, className: 'particle-mol-field', role: 'group', 'aria-label': title }, h('div', { className: 'text-xs font-bold ' + (dark ? 'text-white' : 'text-slate-700') }, title),
@@ -5900,7 +5899,7 @@
 
   // The force law itself, with the distances of the pairs that are in the chamber right now underneath it.
   function molWellChart(mx) {
-    var h = mx.h, __alloT = mx.t, sub = MOL_SUBSTANCES[mx.options.substance] || MOL_SUBSTANCES.argon, eps = sub.eps * MOL_KB, W = 340, L = 40, R = 12, line = '', i;
+    var h = mx.h, __alloT = function (k, fb) { var v; try { v = (typeof mx.t === 'function') ? mx.t(k, fb) : null; } catch (e) { v = null; } return (v == null) ? (fb != null ? fb : k) : v; }, sub = MOL_SUBSTANCES[mx.options.substance] || MOL_SUBSTANCES.argon, eps = sub.eps * MOL_KB, W = 340, L = 40, R = 12, line = '', i;
     function X(ratio) { return L + (ratio - 0.85) / 1.2 * (W - L - R); }
     function Y(energy) { return 66 - clamp(energy / eps, -1.1, 1.35) * 42; }
     for (i = 0; i <= 80; i += 1) { var ratio = 0.94 + i * 1.11 / 80, six = Math.pow(1 / ratio, 6), energy = 4 * eps * (six * six - six); if (energy < 1.35 * eps) line += (line ? 'L' : 'M') + X(ratio).toFixed(1) + ',' + Y(energy).toFixed(1); }
@@ -5919,7 +5918,7 @@
   }
 
   function molBarrierChart(mx) {
-    var h = mx.h, __alloT = mx.t, o = mx.options, full = MOL_BARRIERS[o.barrier], active = full * (o.catalyst ? MOL_CATALYST_FACTOR : 1), top = Math.max(full, 9) * 1.18, W = 340, L = 40, R = 12;
+    var h = mx.h, __alloT = function (k, fb) { var v; try { v = (typeof mx.t === 'function') ? mx.t(k, fb) : null; } catch (e) { v = null; } return (v == null) ? (fb != null ? fb : k) : v; }, o = mx.options, full = MOL_BARRIERS[o.barrier], active = full * (o.catalyst ? MOL_CATALYST_FACTOR : 1), top = Math.max(full, 9) * 1.18, W = 340, L = 40, R = 12;
     function X(t) { return L + t * (W - L - R); }
     function Y(energy) { return 142 - (clamp(energy, -7, top) + 7) / (top + 7) * 128; }
     function curve(barrier) { var d = ''; for (var i = 0; i <= 60; i += 1) { var t = i / 60, u = clamp((t - 0.24) / 0.26, 0, 1), v = clamp((t - 0.5) / 0.26, 0, 1), energy = t < 0.5 ? barrier * (1 - Math.cos(Math.PI * u)) / 2 : barrier - (barrier + MOL_REACTION_RELEASE) * (1 - Math.cos(Math.PI * v)) / 2; d += (i ? 'L' : 'M') + X(t).toFixed(1) + ',' + Y(energy).toFixed(1); } return d; }
@@ -5939,7 +5938,7 @@
 
   // Every value a chart shows is also in this table: name, unit and reader for one log row.
   function molecularColumns(mx) {
-    var __alloT = _molSafeT(mx), time = [__alloT('stem.particlelab3d.mol_col_time', 'Time (s)'), 't', 1], T = [__alloT('stem.particlelab3d.mol_col_temperature', 'Temperature (K)'), 'T', 1];
+    var __alloT = function (k, fb) { var v; try { v = (typeof mx.t === 'function') ? mx.t(k, fb) : null; } catch (e) { v = null; } return (v == null) ? (fb != null ? fb : k) : v; }, time = [__alloT('stem.particlelab3d.mol_col_time', 'Time (s)'), 't', 1], T = [__alloT('stem.particlelab3d.mol_col_temperature', 'Temperature (K)'), 'T', 1];
     return ({
       melting: [time, T, [__alloT('stem.particlelab3d.mol_col_heat', 'Heat added (kJ/mol)'), 'q', 1], [__alloT('stem.particlelab3d.mol_col_solid', 'Solid (%)'), 'solid', 100], [__alloT('stem.particlelab3d.mol_col_liquid', 'Liquid (%)'), 'liquid', 100], [__alloT('stem.particlelab3d.mol_col_gas', 'Gas (%)'), 'gas', 100]],
       evaporation: [time, T, [__alloT('stem.particlelab3d.mol_col_atoms', 'Atoms left'), 'n', 1]],
@@ -5961,7 +5960,7 @@
   }
 
   function molecularCharts(mx) {
-    var h = mx.h, __alloT = mx.t, log = mx.log || [], info = mx.info, kept = mx.kept && mx.kept.preset === mx.preset ? mx.kept : null, sub = MOL_SUBSTANCES[mx.options.substance];
+    var h = mx.h, __alloT = function (k, fb) { var v; try { v = (typeof mx.t === 'function') ? mx.t(k, fb) : null; } catch (e) { v = null; } return (v == null) ? (fb != null ? fb : k) : v; }, log = mx.log || [], info = mx.info, kept = mx.kept && mx.kept.preset === mx.preset ? mx.kept : null, sub = MOL_SUBSTANCES[mx.options.substance];
     var timeName = __alloT('stem.particlelab3d.mol_time', 'Time'), empty = __alloT('stem.particlelab3d.mol_waiting', 'Press Run to collect the first reading.');
     function pull(rows, x, y, scale) { return (rows || []).filter(function (row) { return isFinite(row[x]) && isFinite(row[y]); }).map(function (row) { return [row[x], row[y] * (scale || 1)]; }); }
     function chart(key, options, names) {
@@ -6008,7 +6007,7 @@
   }
 
   function molecularBench(mx) {
-    var h = mx.h, __alloT = mx.t, item = molecularPresetList(__alloT).filter(function (entry) { return entry.id === mx.preset; })[0], log = mx.log || [], kept = mx.kept && mx.kept.preset === mx.preset, columns = molecularColumns(mx), stride = Math.max(1, Math.ceil(log.length / 12)), sample = log.filter(function (row, index) { return index % stride === 0 || index === log.length - 1; });
+    var h = mx.h, __alloT = function (k, fb) { var v; try { v = (typeof mx.t === 'function') ? mx.t(k, fb) : null; } catch (e) { v = null; } return (v == null) ? (fb != null ? fb : k) : v; }, item = molecularPresetList(__alloT).filter(function (entry) { return entry.id === mx.preset; })[0], log = mx.log || [], kept = mx.kept && mx.kept.preset === mx.preset, columns = molecularColumns(mx), stride = Math.max(1, Math.ceil(log.length / 12)), sample = log.filter(function (row, index) { return index % stride === 0 || index === log.length - 1; });
     var button = 'min-h-11 rounded-lg border border-slate-400 bg-white px-3 py-2 text-xs font-black text-slate-800 hover:bg-slate-100 sm:min-h-9', settings = molSettingRows(mx);
     return h('section', { id: 'particle-molecular-bench', 'aria-labelledby': 'particle-molecular-title', className: 'rounded-2xl border border-slate-200 bg-white p-4 shadow-sm' },
       h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
@@ -6088,7 +6087,7 @@
   }
 
   function molMoreRunName(mx) {
-    var o = mx.options, __alloT = mx.t;
+    var o = mx.options, __alloT = function (k, fb) { var v; try { v = (typeof mx.t === 'function') ? mx.t(k, fb) : null; } catch (e) { v = null; } return (v == null) ? (fb != null ? fb : k) : v; };
     return ({
       pair: function () { return molPairName(o.pair, __alloT); }, squeeze: function () { return molSubstanceName(o.substance, __alloT) + ', ' + mx.temperature + ' K'; }, conduction: function () { return molFillingName(o.filling, __alloT); },
       mixing: function () { return molLiquidsName(o.liquids, __alloT); }, folding: function () { return molChainName(o.chain, __alloT) + ', ' + mx.temperature + ' K'; }, infrared: function () { return molMoleculeName(o.molecule, __alloT) + ', ' + molWaves(o.light, __alloT); }
@@ -6099,7 +6098,7 @@
   function molFlowRate(log) { var rows = (log || []).filter(function (row) { return isFinite(row.cold); }), last = rows[rows.length - 1], first = last && rows.filter(function (row) { return row.t >= last.t - 5; })[0]; return last && last.t - first.t > 1 ? (last.cold - first.cold) / (last.t - first.t) : null; }
 
   function molMoreFacts(mx, i, pct) {
-    var __alloT = _molSafeT(mx), out = [], of = __alloT('stem.particlelab3d.mol_fact_of', '{n} of {total}');
+    var __alloT = function (k, fb) { var v; try { v = (typeof mx.t === 'function') ? mx.t(k, fb) : null; } catch (e) { v = null; } return (v == null) ? (fb != null ? fb : k) : v; }, out = [], of = __alloT('stem.particlelab3d.mol_fact_of', '{n} of {total}');
     if (i.pair) out.push([__alloT('stem.particlelab3d.mol_fact_distance', 'Distance'), molNumber(i.pair.distance) + ' \u00C5'], [__alloT('stem.particlelab3d.mol_fact_force', 'Force'), molNumber(Math.abs(i.pair.force)) + ' pN ' + (i.pair.force > 0 ? __alloT('stem.particlelab3d.mol_pulling', 'pulling') : __alloT('stem.particlelab3d.mol_pushing', 'pushing'))], [__alloT('stem.particlelab3d.mol_fact_together', 'Held together'), i.pair.bound ? __alloT('stem.particlelab3d.mol_yes', 'yes') : __alloT('stem.particlelab3d.mol_no', 'no')]);
     if (i.pressure != null) out.push([__alloT('stem.particlelab3d.mol_fact_pressure', 'Pressure'), Math.round(i.pressure) + ' bar'], [__alloT('stem.particlelab3d.mol_fact_volume', 'Volume'), molNumber(i.volume) + ' nm\u00B3'], [__alloT('stem.particlelab3d.mol_fact_cluster', 'Largest cluster'), of.replace('{n}', i.cluster).replace('{total}', i.count)]);
     if (i.absorbed != null) out.push([__alloT('stem.particlelab3d.mol_fact_absorbed', 'Light absorbed per molecule'), i.absorbed.toFixed(1) + ' kJ/mol']);
@@ -6110,7 +6109,7 @@
   }
 
   function molMoreLegend(mx) {
-    var __alloT = _molSafeT(mx), o = mx.options;
+    var __alloT = function (k, fb) { var v; try { v = (typeof mx.t === 'function') ? mx.t(k, fb) : null; } catch (e) { v = null; } return (v == null) ? (fb != null ? fb : k) : v; }, o = mx.options;
     if (mx.preset === 'pair') { var law = MOL_PAIRS[o.pair], rows = [[molHex(law.colors[0]), law.names[0]]]; return law.names[1] === law.names[0] ? rows : rows.concat([[molHex(law.colors[1]), law.names[1]]]); }
     if (mx.preset === 'conduction') return [[o.filling === 'gas' ? '#7dd3fc' : '#fcd34d', o.filling === 'gas' ? __alloT('stem.particlelab3d.mol_gas_atom', 'gas atom') : __alloT('stem.particlelab3d.mol_bar_atom', 'atom of the bar')]];
     if (mx.preset === 'mixing') return [['#60a5fa', __alloT('stem.particlelab3d.mol_key_water', 'water')], o.liquids === 'alcohol' ? ['#f0abfc', __alloT('stem.particlelab3d.mol_key_alcohol', 'alcohol')] : ['#fbbf24', __alloT('stem.particlelab3d.mol_key_oil', 'oil')]].concat(o.liquids === 'soap' ? [['#34d399', __alloT('stem.particlelab3d.mol_key_head', 'soap head')], ['#fef3c7', __alloT('stem.particlelab3d.mol_key_tail', 'soap tail')]] : []);
@@ -6120,7 +6119,7 @@
 
   // Controls that belong to one process. kit carries the shared button, choice and note builders.
   function molMoreControls(mx, kit) {
-    var h = mx.h, __alloT = mx.t, o = mx.options, p = mx.preset, label = 'particle-mol-field block text-xs font-bold ' + (kit.dark ? 'text-white' : 'text-slate-700'), value = kit.dark ? 'text-cyan-300' : 'text-cyan-700';
+    var h = mx.h, __alloT = function (k, fb) { var v; try { v = (typeof mx.t === 'function') ? mx.t(k, fb) : null; } catch (e) { v = null; } return (v == null) ? (fb != null ? fb : k) : v; }, o = mx.options, p = mx.preset, label = 'particle-mol-field block text-xs font-bold ' + (kit.dark ? 'text-white' : 'text-slate-700'), value = kit.dark ? 'text-cyan-300' : 'text-cyan-700';
     if (p === 'pair') {
       var law = MOL_PAIRS[o.pair], apart = molNumber(o.gap * law.rest) + ' \u00C5';
       return [
@@ -6148,7 +6147,7 @@
 
   // The energy of a pair against the distance between them, with the pair itself as a moving dot.
   function molPairChart(mx) {
-    var h = mx.h, __alloT = mx.t, o = mx.options, law = MOL_PAIRS[o.pair], D = law.depth, W = 340, L = 46, R = 12, line = '', i;
+    var h = mx.h, __alloT = function (k, fb) { var v; try { v = (typeof mx.t === 'function') ? mx.t(k, fb) : null; } catch (e) { v = null; } return (v == null) ? (fb != null ? fb : k) : v; }, o = mx.options, law = MOL_PAIRS[o.pair], D = law.depth, W = 340, L = 46, R = 12, line = '', i;
     var still = !(mx.info && mx.info.pair && mx.info.time > 0), here = still ? { u: o.gap, distance: o.gap * law.rest, potential: law.law(o.gap) * D, kinetic: 1.5 * MOL_KB * MOL_SHOVES[o.shove], force: law.slope(o.gap) * D / law.rest * 16.605 } : mx.info.pair, total = here.potential + here.kinetic, low = law.repels ? -0.12 : -1.12, high = law.repels ? 1.35 : 0.75, u;
     function X(at) { return L + (clamp(at, 0.7, 3.5) - 0.7) / 2.8 * (W - L - R); }
     function Y(energy) { return 12 + (high - clamp(energy / D, low, high)) / (high - low) * 126; }
@@ -6168,7 +6167,7 @@
 
   // Four kinds of attraction on one scale. Each grid line is ten times the last, so a bar would mislead; a dot does not.
   function molStrengthChart(mx) {
-    var h = mx.h, __alloT = mx.t, W = 340, L = 12, R = 12, rows = ['argon', 'water', 'bond', 'ions'];
+    var h = mx.h, __alloT = function (k, fb) { var v; try { v = (typeof mx.t === 'function') ? mx.t(k, fb) : null; } catch (e) { v = null; } return (v == null) ? (fb != null ? fb : k) : v; }, W = 340, L = 12, R = 12, rows = ['argon', 'water', 'bond', 'ions'];
     function X(energy) { return L + (Math.log(energy) / Math.LN10 + 0.6) / 3.8 * (W - L - R); }
     var warm = 1.5 * MOL_KB * 300, hot = 1.5 * MOL_KB * 3000, text = __alloT('stem.particlelab3d.mol_strength_reading', 'Room heat gives a pair about {room} kJ/mol. Anything weaker than that comes apart, so argon is a gas. Anything far stronger holds, so salt is a solid.').replace('{room}', warm.toFixed(1));
     return h('figure', { key: 'strength', className: 'particle-mol-chart' }, h('figcaption', null, h('strong', null, __alloT('stem.particlelab3d.mol_strength_title', 'Energy needed to pull them apart')), h('span', null, __alloT('stem.particlelab3d.mol_strength_sub', 'Each line to the right is ten times more'))),
@@ -6182,7 +6181,7 @@
 
   // One small drawing per vibration: the molecule at rest, with arrows for the way each atom moves.
   function molVibrationCards(mx) {
-    var h = mx.h, __alloT = mx.t, spec = MOL_MOLECULES[mx.options.molecule], atoms = molSpecAtoms(spec), groups = molNormalModes(mx.options.molecule).groups;
+    var h = mx.h, __alloT = function (k, fb) { var v; try { v = (typeof mx.t === 'function') ? mx.t(k, fb) : null; } catch (e) { v = null; } return (v == null) ? (fb != null ? fb : k) : v; }, spec = MOL_MOLECULES[mx.options.molecule], atoms = molSpecAtoms(spec), groups = molNormalModes(mx.options.molecule).groups;
     function flat(v) { return [v[0] + 0.38 * v[2], -(v[1] + 0.5 * v[2])]; }
     var spots = atoms.map(function (atom) { return flat([atom.x, atom.y, atom.z]); }), reach = Math.max.apply(Math, spots.map(function (p) { return Math.max(Math.abs(p[0]), Math.abs(p[1]) * 1.4); })), middle = spots.reduce(function (sum, p) { return sum + p[1] / spots.length; }, 0), zoom = 42 / reach, tall = 32 + zoom * Math.max.apply(Math, spots.map(function (p) { return Math.abs(p[1] - middle); }));
     return h('figure', { key: 'vibrations', className: 'particle-mol-chart is-wide' }, h('figcaption', null, h('strong', null, __alloT('stem.particlelab3d.mol_vib_title', 'The ways this molecule can vibrate')), h('span', null, __alloT('stem.particlelab3d.mol_vib_sub', 'Arrows: how the atoms move, half a swing at a time'))),
@@ -6204,7 +6203,7 @@
 
   // Which contacts of the folded shape exist right now: one square per pair of beads, the way biologists draw it.
   function molContactMap(mx) {
-    var h = mx.h, __alloT = mx.t, map = mx.info && mx.info.fold && mx.info.fold.map || [], size = 140, cell = size / 28, made = map.filter(function (c) { return c[2]; }).length, text = __alloT('stem.particlelab3d.mol_map_reading', '{n} of {total} contacts are made.').replace('{n}', made).replace('{total}', map.length) + ' ' + __alloT('stem.particlelab3d.mol_map_note', 'Squares near the diagonal hold each helix. Squares near the corner hold the two helices together.');
+    var h = mx.h, __alloT = function (k, fb) { var v; try { v = (typeof mx.t === 'function') ? mx.t(k, fb) : null; } catch (e) { v = null; } return (v == null) ? (fb != null ? fb : k) : v; }, map = mx.info && mx.info.fold && mx.info.fold.map || [], size = 140, cell = size / 28, made = map.filter(function (c) { return c[2]; }).length, text = __alloT('stem.particlelab3d.mol_map_reading', '{n} of {total} contacts are made.').replace('{n}', made).replace('{total}', map.length) + ' ' + __alloT('stem.particlelab3d.mol_map_note', 'Squares near the diagonal hold each helix. Squares near the corner hold the two helices together.');
     return h('figure', { key: 'map', className: 'particle-mol-chart' }, h('figcaption', null, h('strong', null, __alloT('stem.particlelab3d.mol_map_title', 'Contact map')), h('span', null, __alloT('stem.particlelab3d.mol_map_sub', 'Filled: these two beads touch now'))),
       h('svg', { viewBox: '0 0 340 178', role: 'img', 'aria-label': __alloT('stem.particlelab3d.mol_map_title', 'Contact map') + '. ' + text },
         h('rect', { x: 100, y: 6, width: size, height: size, fill: 'none', stroke: '#475569' }), h('line', { x1: 100, y1: 6 + size, x2: 100 + size, y2: 6, stroke: '#475569' }),
@@ -6214,7 +6213,7 @@
   }
 
   function molMoreCharts(mx, chart, pull) {
-    var h = mx.h, __alloT = mx.t, info = mx.info, o = mx.options, log = mx.log || [], kept = mx.kept && mx.kept.preset === mx.preset ? mx.kept : null, temperatureName = __alloT('stem.particlelab3d.mol_temperature', 'Temperature'), percent = function (value) { return Math.round(value * 100) + '%'; };
+    var h = mx.h, __alloT = function (k, fb) { var v; try { v = (typeof mx.t === 'function') ? mx.t(k, fb) : null; } catch (e) { v = null; } return (v == null) ? (fb != null ? fb : k) : v; }, info = mx.info, o = mx.options, log = mx.log || [], kept = mx.kept && mx.kept.preset === mx.preset ? mx.kept : null, temperatureName = __alloT('stem.particlelab3d.mol_temperature', 'Temperature'), percent = function (value) { return Math.round(value * 100) + '%'; };
     if (mx.preset === 'pair') {
       var law = MOL_PAIRS[o.pair];
       return [molPairChart(mx), molStrengthChart(mx), chart('distance', { title: __alloT('stem.particlelab3d.mol_distance_title', 'Distance over time'), direct: info && info.path || [], directKept: kept && kept.info && kept.info.path, unit: '\u00C5', yMin: 0, yFloor: law.rest * 2, xFloor: 5, refs: law.repels ? [] : [{ y: law.rest, label: __alloT('stem.particlelab3d.mol_resting', 'resting distance') }] }, [[__alloT('stem.particlelab3d.mol_fact_distance', 'Distance'), MOL_BLUE, 'u']])];
@@ -6258,7 +6257,7 @@
 
   // Charts that build up over several runs have their own table.
   function molSettingRows(mx) {
-    var __alloT = _molSafeT(mx), p = mx.preset, pct = function (row) { return Math.round(row.sum / Math.max(1, row.count) * 100) + '%'; }, T = __alloT('stem.particlelab3d.mol_col_temperature', 'Temperature (K)');
+    var __alloT = function (k, fb) { var v; try { v = (typeof mx.t === 'function') ? mx.t(k, fb) : null; } catch (e) { v = null; } return (v == null) ? (fb != null ? fb : k) : v; }, p = mx.preset, pct = function (row) { return Math.round(row.sum / Math.max(1, row.count) * 100) + '%'; }, T = __alloT('stem.particlelab3d.mol_col_temperature', 'Temperature (K)');
     if (p === 'reaction') return { head: [T, __alloT('stem.particlelab3d.mol_col_goodhits', 'Hits with enough energy'), __alloT('stem.particlelab3d.mol_col_hits', 'Hits counted')], rows: molTallyRows(mx.tallies, p, molReactionSeries(mx.options)).map(function (row) { return [row.x, pct(row), row.count]; }) };
     if (p === 'folding') return { head: [T, __alloT('stem.particlelab3d.mol_folded', 'Folded')], rows: molTallyRows(mx.tallies, p, mx.options.chain, 2).map(function (row) { return [row.x, pct(row)]; }) };
     if (p === 'infrared') return { head: [__alloT('stem.particlelab3d.mol_col_light', 'Light (waves per cm)'), __alloT('stem.particlelab3d.mol_col_absorbed', 'Absorbed (kJ/mol/s)')], rows: molTallyRows(mx.tallies, p, mx.options.molecule, 1.5).map(function (row) { return [row.x, molNumber(Math.max(0, row.sum / row.time))]; }) };
@@ -6270,18 +6269,18 @@
 
   // Arrhenius: the share of hits that clear the barrier, against temperature.
   function molArrheniusChart(mx, chart) {
-    var __alloT = _molSafeT(mx), o = mx.options, barrier = MOL_BARRIERS[o.barrier] * (o.catalyst ? MOL_CATALYST_FACTOR : 1), curve = [], dots = molTallyRows(mx.tallies, 'reaction', molReactionSeries(o)).filter(function (row) { return row.count >= 15; }).map(function (row) { return [row.x, row.sum / row.count]; });
+    var __alloT = function (k, fb) { var v; try { v = (typeof mx.t === 'function') ? mx.t(k, fb) : null; } catch (e) { v = null; } return (v == null) ? (fb != null ? fb : k) : v; }, o = mx.options, barrier = MOL_BARRIERS[o.barrier] * (o.catalyst ? MOL_CATALYST_FACTOR : 1), curve = [], dots = molTallyRows(mx.tallies, 'reaction', molReactionSeries(o)).filter(function (row) { return row.count >= 15; }).map(function (row) { return [row.x, row.sum / row.count]; });
     for (var T = 200; T <= 900; T += 20) curve.push([T, Math.exp(-barrier / (MOL_KB * T))]);
     return chart('arrhenius', { title: __alloT('stem.particlelab3d.mol_arrhenius_title', 'Heat and the odds of reacting'), sub: __alloT('stem.particlelab3d.mol_arrhenius_sub', 'Share of A-B hits that clear the hill'), direct: dots, focus: mx.temperature, xName: __alloT('stem.particlelab3d.mol_temperature', 'Temperature'), xUnit: 'K', xMin: 200, xFloor: 900, yMin: 0, yMax: Math.max(0.3, curve[curve.length - 1][1] * 1.1), format: function (value) { return Math.round(value * 100) + '%'; }, dots: true, curves: [{ name: __alloT('stem.particlelab3d.mol_arrhenius_curve', 'theory (Arrhenius)'), points: curve, color: '#e2e8f0' }], empty: __alloT('stem.particlelab3d.mol_arrhenius_empty', 'Run until 15 hits are counted to place the first dot.') }, [[__alloT('stem.particlelab3d.mol_measured', 'measured here'), MOL_ORANGE, 'BC']]);
   }
   // Structure: how crowded it is at each distance from an atom.
   function molStructureChart(mx, chart) {
-    var __alloT = _molSafeT(mx), sub = MOL_SUBSTANCES[mx.options.substance] || MOL_SUBSTANCES.argon, radial = mx.info && mx.info.radial || [];
+    var __alloT = function (k, fb) { var v; try { v = (typeof mx.t === 'function') ? mx.t(k, fb) : null; } catch (e) { v = null; } return (v == null) ? (fb != null ? fb : k) : v; }, sub = MOL_SUBSTANCES[mx.options.substance] || MOL_SUBSTANCES.argon, radial = mx.info && mx.info.radial || [];
     return chart('structure', { title: __alloT('stem.particlelab3d.mol_structure_title', 'Fingerprint of the structure'), sub: __alloT('stem.particlelab3d.mol_structure_sub', 'How crowded it is at each distance from an atom'), direct: radial.map(function (value, index) { return [Math.round((index + 0.5) * 3.2 / radial.length * sub.sigma * 100) / 100, value]; }), xName: __alloT('stem.particlelab3d.mol_fact_distance', 'Distance'), xUnit: '\u00C5', xFloor: 3.2 * sub.sigma, yMin: 0, yFloor: 1.5, empty: __alloT('stem.particlelab3d.mol_waiting', 'Press Run to collect the first reading.'), describe: function () { var p = mx.info && mx.info.phase; return !p ? __alloT('stem.particlelab3d.mol_structure_note', 'A solid shows separate peaks, one for each shell of neighbors. In a liquid only the first stays sharp. In a gas even that fades.') : (p.solid > 0.6 ? __alloT('stem.particlelab3d.mol_structure_solid', 'Separate peaks: neighbors sit in shells at fixed distances, as in a crystal.') : (p.gas > 0.6 ? __alloT('stem.particlelab3d.mol_structure_gas', 'Almost flat: atoms can be anywhere, as in a gas.') : __alloT('stem.particlelab3d.mol_structure_liquid', 'One clear peak, then ripples: close neighbors but no lasting pattern, as in a liquid.'))); } }, [[__alloT('stem.particlelab3d.mol_crowding', 'Crowding'), MOL_BLUE, 'T']]);
   }
   // Brownian motion averaged over every stretch of the walk: the straight line behind the zigzag.
   function molWanderChart(mx, chart) {
-    var __alloT = _molSafeT(mx);
+    var __alloT = function (k, fb) { var v; try { v = (typeof mx.t === 'function') ? mx.t(k, fb) : null; } catch (e) { v = null; } return (v == null) ? (fb != null ? fb : k) : v; };
     return chart('einstein', { title: __alloT('stem.particlelab3d.mol_einstein_title', 'Average over the whole walk'), sub: __alloT('stem.particlelab3d.mol_einstein_sub', 'Distance squared after a given wait'), direct: mx.info && mx.info.wander || [], xName: __alloT('stem.particlelab3d.mol_wait', 'Wait'), xUnit: 's', xFloor: 4, unit: 'u\u00B2', yMin: 0, yFloor: 0.1, empty: __alloT('stem.particlelab3d.mol_waiting', 'Press Run to collect the first reading.'), describe: function () { return __alloT('stem.particlelab3d.mol_einstein_note', 'One walk zigzags, but the average grows in a straight line. Einstein showed in 1905 that its slope reveals how small the unseen molecules are.'); } }, [[__alloT('stem.particlelab3d.mol_bead', 'bead'), MOL_BLUE, 'd2']]);
   }
 
@@ -6289,7 +6288,7 @@
 
   // The lab report of a molecular run: what was tested, the readings, the student's own words, and the model's limits.
   function molecularReport(mx, notes) {
-    var __alloT = _molSafeT(mx), blank = __alloT('stem.particlelab3d.mol_report_blank', 'Not entered'), log = mx.log || [], columns = molecularColumns(mx), settings = molSettingRows(mx), step = Math.max(1, Math.ceil(log.length / 12)), got = molMeasuredSteps(mx).map(function (row) { return '- ' + row[0] + ' ' + __alloT('stem.particlelab3d.mol_got', 'You measured: {result}.').replace('{result}', row[1]); });
+    var __alloT = function (k, fb) { var v; try { v = (typeof mx.t === 'function') ? mx.t(k, fb) : null; } catch (e) { v = null; } return (v == null) ? (fb != null ? fb : k) : v; }, blank = __alloT('stem.particlelab3d.mol_report_blank', 'Not entered'), log = mx.log || [], columns = molecularColumns(mx), settings = molSettingRows(mx), step = Math.max(1, Math.ceil(log.length / 12)), got = molMeasuredSteps(mx).map(function (row) { return '- ' + row[0] + ' ' + __alloT('stem.particlelab3d.mol_got', 'You measured: {result}.').replace('{result}', row[1]); });
     function table(head, rows) { return ['| ' + head.join(' | ') + ' |', '|' + head.map(function () { return ' --- |'; }).join('')].concat(rows.map(function (row) { return '| ' + row.join(' | ') + ' |'; })).join('\n'); }
     function section(title, body) { return '\n\n## ' + title + '\n' + body; }
     function own(text) { return String(text || '').trim() || blank; }
@@ -6480,7 +6479,7 @@
 
   // The list itself, with what has been measured under each step.
   function molecularStepList(mx) {
-    var h = mx.h, __alloT = mx.t, steps = molecularSteps(mx.preset, __alloT), got = mx.got || [], count = got.filter(Boolean).length;
+    var h = mx.h, __alloT = function (k, fb) { var v; try { v = (typeof mx.t === 'function') ? mx.t(k, fb) : null; } catch (e) { v = null; } return (v == null) ? (fb != null ? fb : k) : v; }, steps = molecularSteps(mx.preset, __alloT), got = mx.got || [], count = got.filter(Boolean).length;
     return h('div', null,
       h('h4', { className: 'text-xs font-black text-slate-900' }, __alloT('stem.particlelab3d.mol_try', 'Try this'), count > 0 && h('span', { className: 'particle-mol-count' }, __alloT('stem.particlelab3d.mol_got_count', '{n} of {total} measured').replace('{n}', count).replace('{total}', steps.length))),
       h('ol', { className: 'particle-mol-steps text-xs text-slate-700' }, steps.map(function (step, index) { return h('li', { key: step, className: got[index] ? 'is-done' : undefined }, step, got[index] && h('span', { className: 'particle-mol-got' }, h('b', { 'aria-hidden': 'true' }, '\u2713 '), __alloT('stem.particlelab3d.mol_got', 'You measured: {result}.').replace('{result}', got[index]))); })),
@@ -6489,7 +6488,7 @@
 
   // A free-body diagram of the chosen particle: every neighbor's pull or push as an arrow, seen from the front.
   function molProbeCard(mx) {
-    var h = mx.h, __alloT = mx.t, now = mx.info && mx.info.probe, title = __alloT('stem.particlelab3d.mol_probe_title', 'Forces on particle {n}').replace('{n}', (now ? now.index : mx.selected || 0) + 1);
+    var h = mx.h, __alloT = function (k, fb) { var v; try { v = (typeof mx.t === 'function') ? mx.t(k, fb) : null; } catch (e) { v = null; } return (v == null) ? (fb != null ? fb : k) : v; }, now = mx.info && mx.info.probe, title = __alloT('stem.particlelab3d.mol_probe_title', 'Forces on particle {n}').replace('{n}', (now ? now.index : mx.selected || 0) + 1);
     if (!now) return h('figure', { key: 'probe', className: 'particle-mol-chart is-wide' }, h('figcaption', null, h('strong', null, title)), h('div', { className: 'particle-mol-reading' }, __alloT('stem.particlelab3d.mol_waiting', 'Press Run to collect the first reading.')));
     var W = 340, H = 190, x0 = W / 2, y0 = H / 2, flat = function (v) { return Math.sqrt(v[0] * v[0] + v[1] * v[1]); }, rows = now.rows.slice(0, 28), hand = now.hand ? now.handWay.map(function (value) { return value * now.hand; }) : null, pulling = mx.options.pull && molCanPull(mx.preset), top = Math.max(1, flat(now.net), hand ? flat(hand) : 0, Math.max.apply(Math, rows.map(function (row) { return flat(row.force); }).concat([1])));
     function arrow(key, force, color, wide) {
@@ -6512,7 +6511,7 @@
 
   // How fast the particles move, against Maxwell's law.
   function molSpeedChart(mx, chart) {
-    var __alloT = _molSafeT(mx), speeds = mx.info && mx.info.speeds, groups = speeds ? speeds.groups : {}, kept = mx.kept && mx.kept.preset === mx.preset && mx.kept.info && mx.kept.info.speeds, split = mx.preset === 'squeeze', series = split ? [['dense', mx.temperature >= (MOL_SUBSTANCES[mx.options.substance] || MOL_SUBSTANCES.argon).criticalK ? __alloT('stem.particlelab3d.mol_dense', 'dense fluid') : __alloT('stem.particlelab3d.mol_condensed', 'liquid or solid'), MOL_GREEN], ['gas', __alloT('stem.particlelab3d.mol_gas', 'gas'), MOL_ORANGE]].filter(function (row) { return groups[row[0]]; }) : [['all', mx.preset === 'molecules' ? __alloT('stem.particlelab3d.mol_speed_molecules', 'molecules') : __alloT('stem.particlelab3d.mol_speed_atoms', 'atoms'), MOL_BLUE]];
+    var __alloT = function (k, fb) { var v; try { v = (typeof mx.t === 'function') ? mx.t(k, fb) : null; } catch (e) { v = null; } return (v == null) ? (fb != null ? fb : k) : v; }, speeds = mx.info && mx.info.speeds, groups = speeds ? speeds.groups : {}, kept = mx.kept && mx.kept.preset === mx.preset && mx.kept.info && mx.kept.info.speeds, split = mx.preset === 'squeeze', series = split ? [['dense', mx.temperature >= (MOL_SUBSTANCES[mx.options.substance] || MOL_SUBSTANCES.argon).criticalK ? __alloT('stem.particlelab3d.mol_dense', 'dense fluid') : __alloT('stem.particlelab3d.mol_condensed', 'liquid or solid'), MOL_GREEN], ['gas', __alloT('stem.particlelab3d.mol_gas', 'gas'), MOL_ORANGE]].filter(function (row) { return groups[row[0]]; }) : [['all', mx.preset === 'molecules' ? __alloT('stem.particlelab3d.mol_speed_molecules', 'molecules') : __alloT('stem.particlelab3d.mol_speed_atoms', 'atoms'), MOL_BLUE]];
     if (!series.length) series = [['gas', __alloT('stem.particlelab3d.mol_gas', 'gas'), MOL_ORANGE]];
     return chart('speeds', { title: __alloT('stem.particlelab3d.mol_speed_title', 'How fast they move'), sub: split ? __alloT('stem.particlelab3d.mol_speed_sub_split', 'Are atoms in a droplet slower than atoms in the gas?') : __alloT('stem.particlelab3d.mol_speed_sub', 'Same temperature, but not the same speed'),
       directs: series.map(function (row) { return groups[row[0]] ? groups[row[0]].points : []; }), directKept: !split && kept && kept.groups.all ? kept.groups.all.points : [], empty: __alloT('stem.particlelab3d.mol_speed_empty', 'Run for a few seconds to collect speeds.'),
@@ -6523,7 +6522,7 @@
 
   // Reactions counted in both directions. At balance both curves keep climbing, side by side.
   function molBothWaysChart(mx, chart) {
-    var __alloT = _molSafeT(mx);
+    var __alloT = function (k, fb) { var v; try { v = (typeof mx.t === 'function') ? mx.t(k, fb) : null; } catch (e) { v = null; } return (v == null) ? (fb != null ? fb : k) : v; };
     return chart('bothways', { title: __alloT('stem.particlelab3d.mol_both_title', 'Reactions counted both ways'), sub: __alloT('stem.particlelab3d.mol_both_sub', 'Equal slopes mean balance, not a stop'), yMin: 0, yFloor: 10 }, [[__alloT('stem.particlelab3d.mol_both_on', 'making B-C'), MOL_ORANGE, 'on', 1, true], [__alloT('stem.particlelab3d.mol_both_back', 'making A-B'), MOL_BLUE, 'back', 1, true]]);
   }
 
@@ -6532,7 +6531,7 @@
 
   // What the hand is doing, in one sentence.
   function molPullText(mx) {
-    var __alloT = _molSafeT(mx), now = mx.info && mx.info.pull, text;
+    var __alloT = function (k, fb) { var v; try { v = (typeof mx.t === 'function') ? mx.t(k, fb) : null; } catch (e) { v = null; } return (v == null) ? (fb != null ? fb : k) : v; }, now = mx.info && mx.info.pull, text;
     if (!now) return __alloT('stem.particlelab3d.mol_pull_wait', 'Press Run to start pulling.');
     text = now.state === 'free' ? __alloT('stem.particlelab3d.mol_pull_free', 'It came free at {f} pN. You did {w} kJ/mol of work. Select another particle to pull that one.')
       : now.state === 'stuck' ? __alloT('stem.particlelab3d.mol_pull_stuck', 'Even {f} pN did not free it. Heat the sample, or select a particle with fewer neighbors.')
@@ -6542,7 +6541,7 @@
     return text.replace('{f}', Math.round(now.state === 'pulling' ? now.size : now.force)).replace('{w}', molNumber(Math.max(0, now.work)));
   }
   function molPullControl(mx, kit) {
-    var h = mx.h, __alloT = mx.t, o = mx.options; if (!o.probe || !molCanPull(mx.preset)) return null;
+    var h = mx.h, __alloT = function (k, fb) { var v; try { v = (typeof mx.t === 'function') ? mx.t(k, fb) : null; } catch (e) { v = null; } return (v == null) ? (fb != null ? fb : k) : v; }, o = mx.options; if (!o.probe || !molCanPull(mx.preset)) return null;
     return h('div', { className: 'particle-mol-field' }, h('button', { type: 'button', 'aria-pressed': o.pull, onClick: function () { mx.update('pull', !o.pull, o.pull ? __alloT('stem.particlelab3d.mol_pull_off', 'You let go.') : __alloT('stem.particlelab3d.mol_pull_on', 'You take hold of the particle. The pull grows while the chamber runs.')); }, className: 'min-h-11 rounded-lg px-3 py-2 text-xs font-black sm:min-h-9 ' + (o.pull ? kit.on : kit.off) }, __alloT('stem.particlelab3d.mol_pull', 'Pull it free')), o.pull && kit.note(molPullText(mx)));
   }
   function molPullName(preset, id, __alloT) { return isAtomicPreset(preset) ? molSubstanceName(id, __alloT) : preset === 'molecules' ? molMoleculeName(id, __alloT) : id === 'polar' ? __alloT('stem.particlelab3d.mol_polar', 'Polar solvent') : __alloT('stem.particlelab3d.mol_nonpolar', 'Nonpolar solvent'); }
@@ -6561,13 +6560,13 @@
     if (mx.preset === 'dissolving') return molBars(mx, mx.t('stem.particlelab3d.mol_alone_title', 'Do ions come out alone?'), mx.t('stem.particlelab3d.mol_alone_sub', 'Counted over every ion you pulled'), ['polar', 'nonpolar'].map(function (id, index) {
       var out = molPullCount(mx.tallies, mx.preset, id), all = out.alone + out.along; return { name: molPullName(mx.preset, id, mx.t), value: all ? out.alone / all : 0, color: index ? MOL_ORANGE : MOL_BLUE, text: all ? mx.t('stem.particlelab3d.mol_alone_of', '{n} of {total} alone').replace('{n}', out.alone).replace('{total}', all) : mx.t('stem.particlelab3d.mol_alone_none', 'none pulled yet') };
     }), mx.t('stem.particlelab3d.mol_alone_note', 'An ion can leave its partner only when something else takes the place of the partner. Look at the ends of the solvent molecules around it.'));
-    var __alloT = _molSafeT(mx), own = molPullSeries(mx.preset, mx.options), other = mx.preset === 'molecules' ? (own === 'H2O' ? 'CH4' : 'H2O') : '', compare = other ? molPullDots(mx, other) : [];
+    var __alloT = function (k, fb) { var v; try { v = (typeof mx.t === 'function') ? mx.t(k, fb) : null; } catch (e) { v = null; } return (v == null) ? (fb != null ? fb : k) : v; }, own = molPullSeries(mx.preset, mx.options), other = mx.preset === 'molecules' ? (own === 'H2O' ? 'CH4' : 'H2O') : '', compare = other ? molPullDots(mx, other) : [];
     return mx.h(MolLineChart, { key: 'pulls', React: mx.React, title: __alloT('stem.particlelab3d.mol_pulls_free_title', 'Force needed to pull one free'), sub: __alloT('stem.particlelab3d.mol_pulls_free_sub', 'Each particle you free adds to a dot. A dot is the average'), series: [{ name: molPullName(mx.preset, own, __alloT), color: MOL_BLUE, points: molPullDots(mx, own) }], kept: compare.length ? [{ name: 'kept', points: compare }] : [], keptName: other && molPullName(mx.preset, other, __alloT), xName: __alloT('stem.particlelab3d.mol_pulls_free_x', 'Neighbors holding it'), xUnit: __alloT('stem.particlelab3d.mol_pulls_free_unit', 'at the start'), xMin: 0, xFloor: 14, unit: 'pN', yMin: 0, yFloor: MOL_PULL_TOP[mx.preset] / 2, dots: true, focus: mx.info && mx.info.pull ? mx.info.pull.neighbors : null, empty: __alloT('stem.particlelab3d.mol_pulls_free_empty', 'Free a particle to place the first dot.') });
   }
 
   // How far neighbors drift apart in each state, after a given wait.
   function molRoamChart(mx, chart) {
-    var __alloT = _molSafeT(mx), roam = mx.info && mx.info.roam || {}, all = [['solid', __alloT('stem.particlelab3d.mol_solid', 'solid'), MOL_BLUE], ['liquid', __alloT('stem.particlelab3d.mol_liquid', 'liquid'), MOL_GREEN], ['gas', __alloT('stem.particlelab3d.mol_gas', 'gas'), MOL_ORANGE]], shown = all.filter(function (row) { return roam[row[0]]; }); if (!shown.length) shown = all;
+    var __alloT = function (k, fb) { var v; try { v = (typeof mx.t === 'function') ? mx.t(k, fb) : null; } catch (e) { v = null; } return (v == null) ? (fb != null ? fb : k) : v; }, roam = mx.info && mx.info.roam || {}, all = [['solid', __alloT('stem.particlelab3d.mol_solid', 'solid'), MOL_BLUE], ['liquid', __alloT('stem.particlelab3d.mol_liquid', 'liquid'), MOL_GREEN], ['gas', __alloT('stem.particlelab3d.mol_gas', 'gas'), MOL_ORANGE]], shown = all.filter(function (row) { return roam[row[0]]; }); if (!shown.length) shown = all;
     return chart('roam', { title: __alloT('stem.particlelab3d.mol_roam_title', 'How far neighbors drift apart'), sub: __alloT('stem.particlelab3d.mol_roam_sub', 'Change in distance to the six nearest atoms'), directs: shown.map(function (row) { return roam[row[0]] || []; }), xName: __alloT('stem.particlelab3d.mol_wait', 'Wait'), xUnit: __alloT('stem.particlelab3d.mol_roam_unit', 'trillionths of a second'), xFloor: 6, unit: '\u00C5', yMin: 0, yFloor: 2, empty: __alloT('stem.particlelab3d.mol_roam_empty', 'Run for a few seconds to follow the atoms.'),
       describe: function () { var end = roam[shown[0][0]], last = end[end.length - 1][0]; return __alloT('stem.particlelab3d.mol_roam_reading', 'After {t} trillionths of a second: {list}. A level curve means neighbors stay neighbors.').replace('{t}', molNumber(last)).replace('{list}', shown.map(function (row) { var points = roam[row[0]]; return row[1] + ' ' + molNumber(points[points.length - 1][1]) + ' \u00C5'; }).join(', ')); } },
       shown.map(function (row) { return [row[1], row[2], 'roam']; }));
@@ -6575,7 +6574,7 @@
 
   // Temperature against volume. The dashed line is where real liquid and gas can share the space; the dots are the student's.
   function molStateMap(mx) {
-    var h = mx.h, __alloT = mx.t, id = mx.options.substance, sub = MOL_SUBSTANCES[id] || MOL_SUBSTANCES.argon, count = MOL_DEFAULTS.squeeze.count, dots = molMapDots(mx.tallies, id), critical = molCriticalVolume(id, count), here = mx.info && isFinite(mx.info.volume) ? mx.info.volume : null;
+    var h = mx.h, __alloT = function (k, fb) { var v; try { v = (typeof mx.t === 'function') ? mx.t(k, fb) : null; } catch (e) { v = null; } return (v == null) ? (fb != null ? fb : k) : v; }, id = mx.options.substance, sub = MOL_SUBSTANCES[id] || MOL_SUBSTANCES.argon, count = MOL_DEFAULTS.squeeze.count, dots = molMapDots(mx.tallies, id), critical = molCriticalVolume(id, count), here = mx.info && isFinite(mx.info.volume) ? mx.info.volume : null;
     var W = 340, H = 178, L = 40, R = 12, T = 12, B = 34, left = Math.log(critical * 0.33), right = Math.log(critical * 17), low = 0.42 * sub.criticalK, high = Math.max.apply(Math, dots.map(function (dot) { return dot.T * 1.1; }).concat([1.62 * sub.criticalK, mx.temperature * 1.1]));
     function X(volume) { return L + clamp((Math.log(volume) - left) / (right - left), 0, 1) * (W - L - R); }
     function Y(kelvin) { return H - B - clamp((kelvin - low) / (high - low), 0, 1) * (H - T - B); }
@@ -16575,7 +16574,7 @@
                     ['Recorded Trials & CER Readiness', trials.length + ' trial(s) \u00B7 ' + notebookReadiness.completedCount + '/' + notebookReadiness.totalCount + ' checks']
                   ];
                   var html = '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n'
-                    + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; object-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'">\n'
+                    + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'; object-src \'none\'">\n'
                     + '<meta name="referrer" content="no-referrer">\n'
                     + '<title>Particle Lab 3D \u2014 Printable Lab Sheet</title>\n<style>'
                     + 'body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#0f172a;background:#fff;margin:0;padding:24px;line-height:1.5}'

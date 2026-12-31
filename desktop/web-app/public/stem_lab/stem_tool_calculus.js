@@ -19,7 +19,6 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
     var st = document.createElement('style');
     st.id = 'allo-calculus-hc-extra-css';
     st.textContent = ".theme-contrast [data-stem-tool-shell=\"calculus\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h){background-color:#00ff00!important;background-image:none!important;color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"calculus\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *{color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"calculus\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *:not(:empty):not(svg,svg *,canvas,img,video){background-color:#00ff00!important;background-image:none!important}";
-    st.textContent += '@media (forced-colors: active) { [data-stem-tool-shell="calculus"] :is(button,[role="tab"]):is([aria-pressed="true"],[aria-selected="true"],[aria-current]:not([aria-current="false"]),[data-active="true"]) { background: Highlight !important; color: HighlightText !important; border-color: Highlight !important; outline: 2px solid Highlight !important; outline-offset: 2px !important; forced-color-adjust: auto; } [data-stem-tool-shell="calculus"] :is(button,[role="tab"]):is([aria-pressed="true"],[aria-selected="true"],[aria-current]:not([aria-current="false"]),[data-active="true"]) * { color: HighlightText !important; -webkit-text-fill-color: HighlightText !important; } }';
     document.head.appendChild(st);
   })();
   (function() {
@@ -1767,31 +1766,32 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
     var st = document.createElement('style');
     st.id = 'allo-calculus-compact-css';
     st.textContent = [
-      '.calculus-shell{container-type:inline-size}',
-      '.calc-hero-compact{margin-bottom:8px!important}',
-      '.calc-hero-compact .calc-hero-inner{padding:8px 12px!important}',
-      '.calc-hero-compact .calc-hero-row{display:flex;align-items:center;justify-content:space-between;gap:6px 10px;flex-wrap:wrap}',
+      '.calculus-shell{container-type:inline-size;max-width:100%;overflow-x:hidden;box-sizing:border-box}',
+      '.calc-hero-compact{margin-bottom:6px!important}',
+      '.calc-hero-compact .calc-hero-inner{padding:6px 10px!important}',
+      '.calc-hero-compact .calc-hero-row{display:flex;align-items:center;justify-content:space-between;gap:5px 10px;flex-wrap:wrap}',
       '.calc-hero-compact .calc-hero-left{display:flex;align-items:center;gap:8px;min-width:0;flex:1 1 200px}',
       '.calc-hero-compact h3{margin:0!important;font-size:18px!important;line-height:1.15!important}',
-      '.calc-hero-compact .calc-hero-sub-fold{margin-top:4px}',
+      '.calc-hero-compact .calc-hero-sub-fold{margin-top:3px;min-width:0;max-width:100%}',
       '.calc-hero-compact .calc-hero-sub-fold>summary{cursor:pointer;font-size:12px;font-weight:700;color:#e0f2fe;min-height:28px;display:inline-flex;align-items:center;gap:5px}',
       '.theme-contrast .calc-hero-compact .calc-hero-sub-fold>summary{color:#ffff00!important}',
-      '.calc-hero-compact .calc-hero-sub-fold>p{margin:3px 0 0;font-size:12px;line-height:1.4}',
-      '.calc-hero-compact .calc-band-bar{display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin-top:4px}',
-      '.calc-hero-compact .calc-band-bar button{min-height:32px!important;padding:3px 8px!important;font-size:11px!important}',
-      '.calc-tabs-compact{margin-bottom:6px!important;gap:2px!important;grid-template-columns:repeat(auto-fit,minmax(88px,1fr))!important}',
-      '.calc-tabs-compact button{min-height:38px!important;padding:4px 6px!important;font-size:12px!important;line-height:1.2}',
-      '.calc-tab-note{margin:0 0 6px!important;border-radius:10px;padding:0 10px}',
-      '.calc-tab-note>summary{cursor:pointer;min-height:36px;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;list-style:none;padding:3px 0}',
+      '.calc-hero-compact .calc-hero-sub-fold>p{margin:3px 0 0;font-size:12px;line-height:1.4;overflow-wrap:anywhere}',
+      '.calc-hero-compact .calc-band-bar{display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin-top:3px;min-width:0}',
+      '.calc-hero-compact .calc-band-bar button{min-height:30px!important;padding:2px 8px!important;font-size:11px!important}',
+      '.calc-tabs-compact{margin-bottom:4px!important;gap:2px!important;grid-template-columns:repeat(auto-fit,minmax(84px,1fr))!important}',
+      '.calc-tabs-compact button{min-height:34px!important;padding:3px 6px!important;font-size:12px!important;line-height:1.15}',
+      '.calc-tab-note{margin:0 0 4px!important;border-radius:10px;padding:0 10px}',
+      '.calc-tab-note>summary{cursor:pointer;min-height:30px;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;list-style:none;padding:2px 0}',
       '.calc-tab-note>summary::-webkit-details-marker{display:none}',
-      '.calc-tab-note>p{margin:0 0 8px;font-size:12px;line-height:1.45}',
-      '.calculus-shell [data-calc-function-box]{padding:6px 9px!important;margin-bottom:6px!important}',
-      '.calculus-shell [data-calc-function-box]>div:first-child{margin-bottom:4px!important}',
-      '.calculus-shell [data-calc-methods]{margin-bottom:6px!important;gap:4px!important}',
-      '.calculus-shell [data-calc-methods] button{min-height:36px!important;padding:4px 9px!important}',
-      '.calculus-shell [data-study-stage]{margin-bottom:6px}',
+      '.calc-tab-note>p{margin:0 0 6px;font-size:12px;line-height:1.45}',
+      '.calculus-shell [data-calc-function-box]{padding:5px 9px!important;margin-bottom:5px!important}',
+      '.calculus-shell [data-calc-function-box]>div:first-child{margin-bottom:3px!important}',
+      '.calculus-shell [data-calc-methods]{margin-bottom:5px!important;gap:4px!important}',
+      '.calculus-shell [data-calc-methods] button{min-height:34px!important;padding:3px 9px!important}',
+      '.calculus-shell [data-study-stage]{margin-bottom:5px}',
       '@container(max-width:520px){.calculus-shell [data-study-stage]>[role="group"]{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}.calculus-shell [data-study-stage]>[role="group"] button{min-height:40px!important;padding:4px 6px!important;font-size:12px!important;overflow-wrap:normal!important;word-break:keep-all!important}}',
-      '@container(max-width:600px){.calc-hero-compact .calc-hero-inner{padding:6px 9px!important}.calc-hero-compact .calc-emblem{width:34px!important;height:34px!important}.calc-hero-compact h3{font-size:16px!important}.calc-hero-compact .calc-badge-extra{display:none!important}.calc-tabs-compact{grid-template-columns:repeat(4,minmax(0,1fr))!important}.calc-tabs-compact button{min-height:36px!important;padding:3px 2px!important;font-size:11px!important}.calculus-shell [data-calc-methods] button{font-size:11px!important;padding:3px 7px!important}}'
+      '@container(max-width:600px){.calc-hero-compact .calc-hero-inner{padding:6px 9px!important}.calc-hero-compact .calc-emblem{width:34px!important;height:34px!important}.calc-hero-compact h3{font-size:16px!important}.calc-hero-compact .calc-badge-extra{display:none!important}.calc-tabs-compact{grid-template-columns:repeat(4,minmax(0,1fr))!important}.calc-tabs-compact button{min-height:36px!important;padding:3px 2px!important;font-size:11px!important}.calculus-shell [data-calc-methods] button{font-size:11px!important;padding:3px 7px!important}}',
+      '@container(max-width:360px){.calc-tabs-compact{grid-template-columns:repeat(2,minmax(0,1fr))!important}.calc-hero-compact .calc-hero-left{flex-basis:100%}.calc-hero-compact .calc-hero-sub-fold span{max-width:100%;white-space:normal;overflow-wrap:anywhere}}'
     ].join('');
     document.head.appendChild(st);
   })();
@@ -2511,11 +2511,6 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
               ls.reduced = reducedNow;
               ls.isHC = hcNow;
               if (cancelled || !cv.isConnected) { _vizLoopRunning.current = false; if (_vizAnimId.current) { cancelAnimationFrame(_vizAnimId.current); _vizAnimId.current = null; } return; }
-              if (typeof document !== 'undefined' && document.hidden) {
-                _vizAnimId.current = null;
-                document.addEventListener('visibilitychange', resumeViz, { once: true });
-                return;
-              }
               if (ls.tab !== 'visualize') { _vizAnimId.current = requestAnimationFrame(frame); return; }
               var r = cv.getBoundingClientRect();
               var W = r.width, H = r.height;
@@ -2540,10 +2535,6 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
 
               _vizAnimId.current = requestAnimationFrame(frame);
             }
-            function resumeViz() {
-              if (cancelled || !cv.isConnected || (typeof document !== 'undefined' && document.hidden)) return;
-              if (_vizLoopRunning.current && !_vizAnimId.current) _vizAnimId.current = requestAnimationFrame(frame);
-            }
             if (!_vizLoopRunning.current) {
               _vizLoopRunning.current = true;
               _vizAnimId.current = requestAnimationFrame(frame);
@@ -2551,7 +2542,6 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
             var cleanup = function() {
               _vizLoopRunning.current = false;
               if (_vizAnimId.current) { cancelAnimationFrame(_vizAnimId.current); _vizAnimId.current = null; }
-              if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', resumeViz);
               if (resizeObs) { try { resizeObs.disconnect(); } catch(e) {} resizeObs = null; }
               cv.removeEventListener('pointerdown', onPointerDown);
               cv.removeEventListener('pointermove', onPointerMove);
@@ -5052,16 +5042,17 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
           var parsed = fnText.trim() ? calcCompileText(fnText) : null;
           var errId = 'calc-fn-status-' + where;
           var setText = function(v) { updMany({ fnText: v, fnMode: 'typed', overUnderChecked: false, overUnderGuess: null, predictSubmitted: false, overUnderTries: 0, antiChecked: false, derivTypedChecked: false, limitCommitted: false, limitTries: 0, limitLastPred: null }); };
-          return h('section', { className: 'mb-2 rounded-xl border border-slate-300 bg-white p-2', 'data-calc-function-box': where },
-            h('div', { className: 'flex flex-wrap items-center gap-2 mb-2', role: 'group', 'aria-label': __alloT('stem.calculus.fn_source', 'Function source') },
+          return h('section', { className: 'mb-1.5 rounded-xl border border-slate-300 bg-white p-2', 'data-calc-function-box': where },
+            h('div', { className: 'flex flex-wrap items-center gap-2', role: 'group', 'aria-label': __alloT('stem.calculus.fn_source', 'Function source') },
               h('span', { className: 'text-xs font-bold text-slate-800' }, __alloT('stem.calculus.fn_source', 'Function source')),
               [['quad', __alloT('stem.calculus.fn_mode_quad', 'Quadratic sliders')], ['typed', __alloT('stem.calculus.fn_mode_typed', 'Type a function')]].map(function(opt) {
                 var on = (opt[0] === 'typed') === (d.fnMode === 'typed');
                 return h('button', { key: opt[0], type: 'button', 'aria-pressed': on, onClick: function() { updMany({ fnMode: opt[0], overUnderChecked: false, overUnderGuess: null, overUnderTries: 0, predictSubmitted: false, antiChecked: false, derivTypedChecked: false }); },
                   className: 'min-h-[32px] px-3 py-1 rounded-lg text-xs font-bold border ' + (on ? 'bg-slate-800 text-white border-slate-800' : 'bg-white text-slate-700 border-slate-400 hover:bg-slate-100') }, opt[1]);
-              })
+              }),
+              d.fnMode !== 'typed' && h('span', { className: 'text-xs text-slate-700 min-w-0' }, fillT(__alloT('stem.calculus.fn_quad_now', 'Now: f(x) = {f}. Use the a, b, c sliders below, or switch to typing any function.'), { f: buildFStr(fa, fb, fc) }))
             ),
-            d.fnMode === 'typed' && h('div', null,
+            d.fnMode === 'typed' && h('div', { className: 'mt-1.5' },
               h('label', { htmlFor: 'calc-fn-input-' + where, className: 'block text-xs font-bold text-slate-800' }, 'f(x) ='),
               h('input', { id: 'calc-fn-input-' + where, type: 'text', value: fnText, spellCheck: false, autoComplete: 'off', 'aria-describedby': errId,
                 'aria-invalid': parsed && !parsed.ok ? 'true' : 'false', placeholder: __alloT('stem.calculus.fn_placeholder', 'e.g. sin(x), e^x, ln x, 2x(x - 1)'),
@@ -5078,8 +5069,7 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
                     className: 'min-h-[28px] px-2 py-1 rounded-md text-[0.6875rem] font-mono font-bold bg-slate-100 text-slate-800 border border-slate-400 hover:bg-slate-200' }, ex);
                 })
               )
-            ),
-            d.fnMode !== 'typed' && h('p', { className: 'text-xs text-slate-700' }, fillT(__alloT('stem.calculus.fn_quad_now', 'Now: f(x) = {f}. Use the a, b, c sliders below, or switch to typing any function.'), { f: buildFStr(fa, fb, fc) }))
+            )
           );
         }
 
@@ -5206,7 +5196,7 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
             updMany(Object.assign({ tab: s.tab }, s.patch));
             say(fillT(__alloT('stem.calculus.sr_path_go_task', 'Opened: {title}. {task}'), { title: s.title, task: s.detail }));
           };
-          return h('section', { className: 'mb-3 rounded-xl border-2 border-sky-700 bg-white px-3 py-2 text-slate-900', 'data-calc-path': band, 'aria-labelledby': 'calc-path-title' },
+          return h('section', { className: 'mb-1.5 rounded-xl border-2 border-sky-700 bg-white px-3 py-1.5 text-slate-900', 'data-calc-path': band, 'aria-labelledby': 'calc-path-title' },
             h('div', { className: 'flex flex-wrap items-center gap-x-3 gap-y-1' },
               h('h3', { id: 'calc-path-title', className: 'text-sm font-black' }, fillT(__alloT('stem.calculus.path_title', 'Start here: the {band} path'), { band: bandLabel(band) })),
               h('span', { className: 'text-xs font-bold', 'data-calc-path-done': doneN + '/' + steps.length }, fillT(__alloT('stem.calculus.path_progress', '{k} of {n} done'), { k: doneN, n: steps.length })),
@@ -5299,7 +5289,7 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
               m.segs.map(function(seg, si) { return h('polyline', { key: si, points: seg.join(' '), fill: 'none', stroke: isContrast ? '#ffff00' : '#1e293b', strokeWidth: 2.5 }); }),
               Lv !== null && h('circle', { cx: m.toSX(aL), cy: m.toSY(Lv), r: 6, fill: 'white', stroke: '#0f766e', strokeWidth: 2.5 }),
               probe && probe.value !== null && h('circle', { cx: m.toSX(aL), cy: m.toSY(probe.value), r: 5, fill: '#0f766e' }),
-              h('text', { x: W / 2, y: H - 6, textAnchor: 'middle', fill: isContrast ? '#ffff00' : '#475569', style: { fontSize: '0.75rem', fontWeight: 'bold' } }, 'f(x) = ' + labelL));
+              h('text', { x: W / 2, y: H - 6, textAnchor: 'middle', fill: isContrast ? '#ffff00' : '#475569', style: { fontSize: '10px', fontWeight: 'bold' } }, 'f(x) = ' + labelL));
           };
           var table = function(side, data) {
             return h('div', { tabIndex: 0, role: 'region', 'aria-label': side, className: 'overflow-x-auto' },
@@ -6437,7 +6427,7 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
           return h('div', { className: 'mt-2 flex flex-wrap items-center gap-2', role: 'group', 'aria-label': __alloT('stem.calculus.v1129_runs_int', 'Watch the sum build'), 'data-calc-int-runs': true },
             runButton('sum', __alloT('stem.calculus.v1129_run_sum', 'Add the pieces one by one'), function() { startAnim('sum', calcSumFrames(rects.length), Math.max(70, Math.min(320, Math.round(2600 / Math.max(1, rects.length)))), sumKey); }, sumRunOk),
             runButton('n', __alloT('stem.calculus.v1129_run_n', 'Watch n grow'), function() { startAnim('n', calcNSweep(mode, 50), 420, sumKey); }, nRunOk),
-            !nRunOk && tab === 'integral' && h('span', { className: 'text-xs font-semibold ' + (onHostInk ? onHostInk.trim() : 'text-slate-800'), 'data-calc-n-locked': true },
+            !nRunOk && tab === 'integral' && h('span', { className: 'text-xs font-semibold text-slate-800' + onHostInk, 'data-calc-n-locked': true },
               predictOpen ? __alloT('stem.calculus.v1129_locked_estimate', 'Commit your estimate first. Then you can watch the sums.')
                 : ouPending ? __alloT('stem.calculus.v1129_locked_ou', 'Answer the over or under question first. Then you can watch n grow.')
                 : __alloT('stem.calculus.v1129_locked_improper', 'This sum has no exact value to close in on.')));
@@ -6638,7 +6628,7 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
-            setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+            setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
             if (typeof announceToSR === 'function') announceToSR(__alloT('stem.calculus.sr_sheet_exported', 'Exported printable zero-PII Calculus Explorer Lab Sheet HTML.'));
             else say(__alloT('stem.calculus.sr_sheet_exported', 'Exported printable zero-PII Calculus Explorer Lab Sheet HTML.'));
           } catch (_) {}
@@ -6716,8 +6706,8 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
             CALCULUS_TABS.map(function(item, tabIndex){
               // Visual group headings only (aria-hidden): the path above names the core activities.
               var groupHead = tabIndex === 0 ? __alloT('stem.calculus.tabs_core', 'Core for this level') : tabIndex === coreTabIds.length ? __alloT('stem.calculus.tabs_more', 'More activities') : null;
-              return [groupHead && h('span', { key: 'head-' + tabIndex, 'aria-hidden': 'true', style: { gridColumn: '1 / -1' }, className: 'pt-1 text-[0.625rem] font-black uppercase tracking-wider ' + (onHostInk ? onHostInk.trim() : 'text-slate-700') }, groupHead),
-                h('button',{ type: 'button', key:item[0], id:'calculus-tab-'+item[0], 'aria-controls':'calculus-panel-'+item[0], onClick:function(){upd('tab',item[0]);}, onKeyDown:function(e){calculusTabKeyDown(e, tabIndex);}, role:'tab','aria-selected':tab===item[0], tabIndex:tab===item[0]?0:-1, style:{minHeight:44,whiteSpace:'normal',overflowWrap:'anywhere'}, className:'px-3 py-2 text-xs font-bold transition-all motion-reduce:transition-none focus:outline-none focus:ring-2 focus:ring-red-400 '+(tab===item[0]?'border-b-2 border-red-600 text-red-700 -mb-px':('hover:text-slate-700 ' + (onHostInk ? onHostInk.trim() : 'text-slate-600')))},item[1])];
+              return [groupHead && h('span', { key: 'head-' + tabIndex, 'aria-hidden': 'true', style: { gridColumn: '1 / -1' }, className: 'pt-1 text-[0.625rem] font-black uppercase tracking-wider text-slate-700' + onHostInk }, groupHead),
+                h('button',{ type: 'button', key:item[0], id:'calculus-tab-'+item[0], 'aria-controls':'calculus-panel-'+item[0], onClick:function(){upd('tab',item[0]);}, onKeyDown:function(e){calculusTabKeyDown(e, tabIndex);}, role:'tab','aria-selected':tab===item[0], tabIndex:tab===item[0]?0:-1, style:{minHeight:44,whiteSpace:'normal',overflowWrap:'anywhere'}, className:'px-3 py-2 text-xs font-bold transition-all motion-reduce:transition-none focus:outline-none focus:ring-2 focus:ring-red-400 '+(tab===item[0]?'border-b-2 border-red-600 text-red-700 -mb-px':('text-slate-600 hover:text-slate-700' + onHostInk))},item[1])];
             })
           ),
 
@@ -6778,6 +6768,79 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
             integralGraph(),
             integralGraphControls(),
             integralRunRow(),
+            !predictOpen && (function() {
+              var nSteps = [4, 8, 20, 50];
+              var showMethods = !ouPending && exactOk && exactProper;
+              var methodRows = showMethods ? MODES.map(function(mItem) {
+                var effN = (mItem.id === 'simpson' && nRects % 2 !== 0) ? Math.min(50, nRects + 1) : nRects;
+                var rr = calcRiemann(evalF, xMin, xMax2, effN, mItem.id);
+                var val = rr && finiteCoord(rr.value) ? rr.value : NaN;
+                var diff = finiteCoord(val) ? (val - exact) : NaN;
+                var absE = finiteCoord(diff) ? Math.abs(diff) : NaN;
+                var dir = !finiteCoord(absE) ? 'na' : absE < 1e-4 ? 'exact' : diff > 0 ? 'over' : 'under';
+                return { id: mItem.id, label: mItem.label, val: val, diff: diff, absE: absE, dir: dir, effN: effN };
+              }) : [];
+              var maxErr = methodRows.reduce(function(mx, r) { return finiteCoord(r.absE) ? Math.max(mx, r.absE) : mx; }, 0.001);
+              return h('section', {
+                'data-calc-convergence-bench': 'true',
+                'aria-label': __alloT('stem.calculus.conv_bench_title', 'Subdivision & method convergence proof'),
+                className: 'mt-2 rounded-xl border p-2.5 space-y-2',
+                style: isContrast
+                  ? { backgroundColor: '#000000', borderColor: '#ffff00', color: '#ffffff' }
+                  : { backgroundColor: '#ffffff', borderColor: '#cbd5e1', color: '#0f172a' }
+              },
+                h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
+                  h('span', { className: 'text-xs font-black' }, '📊 ' + __alloT('stem.calculus.conv_bench_title', 'Subdivision & method convergence proof')),
+                  h('div', { className: 'flex flex-wrap items-center gap-1.5', role: 'group', 'aria-label': __alloT('stem.calculus.conv_n_ladder_aria', 'Quick subdivision counts') },
+                    h('span', { className: 'text-[0.6875rem] font-bold opacity-80' }, __alloT('stem.calculus.conv_n_label', 'Try n:')),
+                    nSteps.map(function(nv) {
+                      var activeN = nRects === nv;
+                      return h('button', {
+                        key: 'ns-' + nv, type: 'button',
+                        'data-calc-n-step': String(nv),
+                        'aria-pressed': activeN,
+                        onClick: function() { updMany(boundPatch('n', nv)); },
+                        className: 'min-h-[36px] min-w-[44px] px-2.5 py-1 rounded-lg text-xs font-mono font-bold border ' + (activeN ? (isContrast ? 'bg-yellow-300 text-black border-yellow-300' : 'bg-red-700 text-white border-red-700') : (isContrast ? 'bg-black text-yellow-300 border-yellow-400' : 'bg-slate-50 text-slate-900 border-slate-400 hover:bg-red-50'))
+                      }, 'n=' + nv);
+                    })
+                  )
+                ),
+                !showMethods && h('p', { 'data-calc-convergence-locked': 'true', className: 'text-xs m-0 opacity-85' },
+                  __alloT('stem.calculus.conv_locked_note', 'Step through n = 4 → 50 to watch the rectangles hug the curve. Answer the Over/Under check below to unlock the 5-method exact error comparison.')),
+                showMethods && h('div', { 'data-calc-method-bars': 'true', className: 'space-y-1.5' },
+                  h('div', { className: 'flex flex-wrap items-center justify-between gap-1 text-[0.6875rem] font-bold' },
+                    h('span', null, __alloT('stem.calculus.conv_exact_ref', 'Exact integral = {ex} (at n = {n})').replace('{ex}', exact.toFixed(4)).replace('{n}', String(nRects))),
+                    h('span', { className: 'opacity-80' }, __alloT('stem.calculus.conv_pick_hint', 'Select any method row to inspect it on the graph'))
+                  ),
+                  h('div', { className: 'grid gap-1.5' },
+                    methodRows.map(function(row) {
+                      var pctW = finiteCoord(row.absE) ? Math.min(100, Math.max(row.absE < 1e-4 ? 2 : 6, Math.round((row.absE / maxErr) * 100))) : 0;
+                      var badge = row.dir === 'exact' ? ('✓ ' + __alloT('stem.calculus.conv_badge_exact', 'Exact')) : row.dir === 'over' ? ('▲ ' + __alloT('stem.calculus.conv_badge_over', 'Over')) : row.dir === 'under' ? ('▼ ' + __alloT('stem.calculus.conv_badge_under', 'Under')) : '—';
+                      var isActive = mode === row.id;
+                      return h('button', {
+                        key: 'cmr-' + row.id, type: 'button',
+                        'data-calc-method-row': row.id,
+                        'aria-pressed': isActive,
+                        onClick: function() { updMany(Object.assign({ mode: row.id, methodsUsed: Object.assign({}, d.methodsUsed, { [row.id]: true }) }, row.id === 'simpson' && nRects % 2 !== 0 ? { n: Math.min(50, nRects + 1) } : {})); },
+                        className: 'w-full text-left rounded-lg border px-2.5 py-1.5 min-h-[44px] flex flex-col gap-1 transition-colors',
+                        style: isContrast
+                          ? { backgroundColor: '#000000', borderColor: isActive ? '#00ff00' : '#ffff00', color: '#ffffff' }
+                          : { backgroundColor: isActive ? '#fef2f2' : '#f8fafc', borderColor: isActive ? '#dc2626' : '#cbd5e1', color: '#0f172a' }
+                      },
+                        h('div', { className: 'flex flex-wrap items-center justify-between gap-1 text-xs' },
+                          h('span', { className: 'font-black' }, row.label + (isActive ? ' ★' : '')),
+                          h('span', { className: 'font-mono font-bold' }, finiteCoord(row.val) ? (row.val.toFixed(4) + ' (' + (row.diff >= 0 ? '+' : '') + row.diff.toFixed(4) + ')') : '—'),
+                          h('span', { className: 'px-2 py-0.5 rounded-full text-[0.625rem] font-black border', style: isContrast ? { borderColor: '#ffff00', color: '#ffff00' } : row.dir === 'exact' ? { backgroundColor: '#ecfdf5', borderColor: '#059669', color: '#065f46' } : row.dir === 'over' ? { backgroundColor: '#fef2f2', borderColor: '#dc2626', color: '#991b1b' } : { backgroundColor: '#eff6ff', borderColor: '#2563eb', color: '#1e40af' } }, badge)
+                        ),
+                        h('div', { className: 'w-full h-2 rounded-full overflow-hidden', 'aria-hidden': 'true', style: { backgroundColor: isContrast ? '#1e293b' : '#e2e8f0' } },
+                          h('div', { style: { width: pctW + '%', height: '100%', backgroundColor: isContrast ? '#ffff00' : row.dir === 'exact' ? '#059669' : row.dir === 'over' ? '#dc2626' : '#2563eb' } })
+                        )
+                      );
+                    })
+                  )
+                )
+              );
+            })(),
             h('div', {
               'data-calc-stage-key': 'true',
               className: 'mt-2 rounded-xl border px-3 py-1.5 flex flex-wrap items-center gap-3 text-[0.6875rem] font-semibold',
@@ -6876,7 +6939,7 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
               h('button', { type:'button', 'aria-pressed':predictMode, onClick: function(){ updMany({ predictMode: !predictMode, predictSubmitted: false, predictInput: '' }); },
                 className: 'min-h-[32px] px-3 py-1.5 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none ' + (predictMode?'bg-violet-600 text-white':'bg-violet-50 text-violet-700 border border-violet-600 hover:bg-violet-100')
               }, '\uD83D\uDCCF ' + (predictMode ? __alloT('stem.calculus.estimate_on', 'Estimate Mode ON') : __alloT('stem.calculus.estimate_try', 'Try Estimate Mode'))),
-              !predictMode && h('span', { className: 'text-[0.6875rem] ' + (onHostInk ? onHostInk.trim() : 'text-slate-700') }, __alloT('stem.calculus.estimate_explain', 'Estimate the integral before it is revealed.'))
+              !predictMode && h('span', { className: 'text-[0.6875rem] text-slate-700' + onHostInk }, __alloT('stem.calculus.estimate_explain', 'Estimate the integral before it is revealed.'))
             ),
 
             predictMode && !predictSubmitted && h('div', { className: 'bg-violet-50 border-2 border-violet-300 rounded-xl p-4', 'data-calculus-estimation-challenge': 'quantitative-calibration', style:{animation:'calcFade 0.3s ease'} },
@@ -6982,7 +7045,7 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
                   h('line',{x1:Cpad,y1:55,x2:CW-Cpad,y2:55,stroke:'#94a3b8',strokeWidth:0.5}),
                   convData.length > 1 && h('polyline',{points:convData.map(function(cd){return convToX(finiteNum(cd.n, 2))+','+convToY(cd.err);}).join(' '),fill:'none',stroke:'#dc2626',strokeWidth:1.5}),
                   finiteCoord(err) && nRects <= 50 && h('circle',{cx:convToX(Math.max(2, nRects)),cy:convToY(err),r:3,fill:'#dc2626',stroke:'white',strokeWidth:1}),
-                  h('text',{x:CW/2,y:11,textAnchor:'middle',fill:isContrast?'#ffff00':'#475569',style:{fontSize: '0.75rem'}},__alloT('stem.calculus.chart_caption', 'error \u2192 0 as n \u2192 \u221E'))
+                  h('text',{x:CW/2,y:11,textAnchor:'middle',fill:isContrast?'#ffff00':'#475569',style:{fontSize:'10px'}},__alloT('stem.calculus.chart_caption', 'error \u2192 0 as n \u2192 \u221E'))
                 )
               )
             ),
@@ -7052,7 +7115,7 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
 
             // Presets (quadratics, progressive disclosure)
             !(predictMode && !predictSubmitted) && h('details', { 'data-calculus-presets': 'true', className: 'mt-3 rounded-xl border p-2.5', style: isContrast ? { backgroundColor: '#000000', borderColor: '#ffff00' } : { backgroundColor: '#f8fafc', borderColor: '#cbd5e1' } },
-              h('summary', { className: 'cursor-pointer select-none flex items-center justify-between gap-2 text-[0.6875rem] font-bold list-none ' + (onHostInk ? onHostInk.trim() : 'text-slate-700') },
+              h('summary', { className: 'cursor-pointer select-none flex items-center justify-between gap-2 text-[0.6875rem] font-bold text-slate-700 list-none' + onHostInk },
                 h('span', null, '⚡ ' + __alloT('stem.calculus.load', 'Load:') + ' (' + PRESETS.length + ' preset curves)'),
                 h('span', { className: 'text-red-700' }, '▾')
               ),
@@ -7101,7 +7164,7 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
             ),
 
             h('div', { className: 'flex flex-wrap items-center gap-1.5 mb-2', role: 'group', 'aria-label': __alloT('stem.calculus.secant_kind', 'Secant line to draw') },
-              h('span', { className: 'text-[0.6875rem] font-bold mr-1 ' + (onHostInk ? onHostInk.trim() : 'text-slate-800') }, __alloT('stem.calculus.secant_kind', 'Secant line to draw')),
+              h('span', { className: 'text-[0.6875rem] font-bold text-slate-800 mr-1' + onHostInk }, __alloT('stem.calculus.secant_kind', 'Secant line to draw')),
               [['forward', __alloT('stem.calculus.secant_forward', 'One-sided: x\u2080 to x\u2080 + h (dashed)')], ['centred', __alloT('stem.calculus.secant_centred', 'Centred: x\u2080 \u2212 h to x\u2080 + h (dotted)')], ['both', __alloT('stem.calculus.secant_both', 'Both')]].map(function(o) {
                 return h('button', { key: o[0], type: 'button', 'aria-pressed': secantKind === o[0], onClick: function() { upd('secantKind', o[0]); },
                   className: 'min-h-[32px] px-2.5 py-1 rounded-lg text-[0.6875rem] font-bold border ' + (secantKind === o[0] ? 'bg-amber-700 text-white border-amber-700' : 'bg-white text-slate-800 border-slate-400 hover:bg-amber-50') }, o[1]);
@@ -7353,7 +7416,7 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
           tab === 'challenge' && h('div', { key: 'challenge' },
 
             h('div',{ className:'flex items-center gap-2 mb-3 flex-wrap'},
-              h('span',{ className:'text-sm font-black ' + (onHostInk ? onHostInk.trim() : 'text-red-800')},'\uD83C\uDFAF ' + fillT(__alloT('stem.calculus.ch_heading', 'Calculus Challenges ({band})'), { band: bandLabel(band) })),
+              h('span',{ className:'text-sm font-black text-red-800' + onHostInk},'\uD83C\uDFAF ' + fillT(__alloT('stem.calculus.ch_heading', 'Calculus Challenges ({band})'), { band: bandLabel(band) })),
               cScore>0 && h('span',{ className:'ml-auto text-xs font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-full border'},fillT(__alloT('stem.calculus.ch_score', 'Score {s}, streak {k}'), { s: cScore, k: cStreak }))
             ),
             h('div',{ className:'flex flex-wrap gap-1.5 mb-2', role:'group', 'aria-label': __alloT('stem.calculus.ch_types', 'Challenge type')},
@@ -7361,7 +7424,7 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
                 return h('button',{ "aria-label": fillT(__alloT('stem.calculus.a11y_start_challenge', 'Start {name} challenge'), { name: cm.label }),'aria-pressed':cMode===cm.id,key:cm.id,type:'button',onClick:function(){updMany({ calcChallengeMode: cm.id, calcQuiz: null, calcHint: '', calcHintRung: 0 });},className:'min-h-[36px] px-2.5 py-1.5 rounded-lg text-[0.6875rem] font-bold transition-all motion-reduce:transition-none '+(cMode===cm.id?cm.activeClass+' text-white shadow-md':'bg-slate-100 text-slate-700 hover:bg-slate-200')},cm.label);
               })
             ),
-            h('p',{className:'text-[0.6875rem] mb-3 ' + (onHostInk ? onHostInk.trim() : 'text-slate-700')},
+            h('p',{className:'text-[0.6875rem] text-slate-700 mb-3' + onHostInk},
               cMode==='estimate'?__alloT('stem.calculus.chd_estimate', 'Pick the correct definite integral value from four choices.'):
               cMode==='overunder'?__alloT('stem.calculus.chd_overunder', 'Decide if the Riemann sum is an over- or underestimate, and understand why.'):
               cMode==='method'?__alloT('stem.calculus.chd_method', 'Which approximation method gives the smallest error on this curve?'):
@@ -7412,7 +7475,7 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
                 : '\u274C ' + fillT(__alloT('stem.calculus.ch_reveal', 'Correct answer: {a}'), { a: cq.mode === 'method' ? methodName(cq.answer) : cq.mode === 'overunder' ? (cq.answer === 'over' ? __alloT('stem.calculus.ou_over', 'OVERestimate') : cq.answer === 'under' ? __alloT('stem.calculus.ou_under', 'UNDERestimate') : __alloT('stem.calculus.ou_exact', 'EXACT')) : String(cq.answer) }),
               cq.correct && cStreak>=3 && h('span',{className:'ml-2 text-amber-700'},fillT(__alloT('stem.calculus.toast_streak', '\uD83D\uDD25 {n} in a row!'), { n: cStreak }))
             ),
-            cq && cq.answered && !cq.correct && !cq.revealed && h('div', { className: 'mb-2 ' + (onHostInk ? onHostInk.trim() : 'text-red-950') }, revealOffer(function() { upd('calcQuiz', Object.assign({}, cq, { revealed: true })); }, { onNew: function() { startCalcChallenge(); }, newLabel: __alloT('stem.calculus.ch_new', 'New Challenge') })),
+            cq && cq.answered && !cq.correct && !cq.revealed && h('div', { className: 'mb-2 text-red-950' + onHostInk }, revealOffer(function() { upd('calcQuiz', Object.assign({}, cq, { revealed: true })); }, { onNew: function() { startCalcChallenge(); }, newLabel: __alloT('stem.calculus.ch_new', 'New Challenge') })),
             cq && cq.answered && !cq.correct && cq.mis && h('div',{className:'bg-amber-50 rounded-xl p-3 border border-amber-200 mt-2 text-xs text-amber-900',style:{animation:'calcFade 0.3s ease'}},h('span',{className:'font-bold'},'\uD83D\uDCA1 ' + __alloT('stem.calculus.explanation', 'Explanation:') + ' '),misconceptionText(cq.mis, cq.mode)),
             !(cq && cq.mis) && cHint && h('div',{className:'bg-amber-50 rounded-xl p-3 border border-amber-200 mt-2 text-xs text-amber-900'},h('span',{className:'font-bold'},'\uD83D\uDCA1 ' + __alloT('stem.calculus.explanation', 'Explanation:') + ' '),cHint),
             cq&&cq.answered&&(cq.correct||(cq.revealed&&!noReveal))&&cq.mode==='method'&&cq.errors&&h('div',{className:'mt-2 bg-slate-50 rounded-lg p-2 border', tabIndex:0, role:'region', 'aria-label': fillT(__alloT('stem.calculus.ch_error_compare', 'Error comparison (n = {n})'), { n: cq.n })},
@@ -7429,7 +7492,7 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
           // ══════════════════════════════════════════════════════════════
           tab === 'discover' && h('div', { key: 'discover' },
 
-            h('p',{className:'text-xs mb-3 ' + (onHostInk ? onHostInk.trim() : 'text-slate-700')},__alloT('stem.calculus.disc_intro', 'Guided investigations: you measure, predict, and find the pattern. The tool is your calculator, not your teacher.')),
+            h('p',{className:'text-xs text-slate-700 mb-3' + onHostInk},__alloT('stem.calculus.disc_intro', 'Guided investigations: you measure, predict, and find the pattern. The tool is your calculator, not your teacher.')),
 
             // Mission selector
             h('div',{ className:'flex gap-2 mb-4 flex-wrap', role:'group', 'data-calc-missions': true, 'aria-label': __alloT('stem.calculus.disc_missions', 'Missions')},
@@ -7461,16 +7524,16 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
 
                 // Step 0: Setup + first observation
                 step === 0 && h('div',{ style:{animation:'calcFade 0.3s ease'}},
-                  h('p',{className:'text-sm font-bold mb-2 ' + (onHostInk ? onHostInk.trim() : 'text-slate-800')},'\u2460 ' + __alloT('stem.calculus.m1_s0_title', 'Set up the investigation')),
-                  h('p',{className:'text-xs mb-3 ' + (onHostInk ? onHostInk.trim() : 'text-slate-700')},__alloT('stem.calculus.m1_s0_body', 'Load f(x) = x\u00B2 on [0, 3] with left Riemann sums. Then switch to the Integral tab to see the graph.')),
+                  h('p',{className:'text-sm font-bold text-slate-800 mb-2' + onHostInk},'\u2460 ' + __alloT('stem.calculus.m1_s0_title', 'Set up the investigation')),
+                  h('p',{className:'text-xs text-slate-700 mb-3' + onHostInk},__alloT('stem.calculus.m1_s0_body', 'Load f(x) = x\u00B2 on [0, 3] with left Riemann sums. Then switch to the Integral tab to see the graph.')),
                   h('button',{ type:'button', onClick:function(){
                     setLabToolData(function(prev){return Object.assign({},prev,{calculus:Object.assign({},prev.calculus,{fnMode:'quad',a:1,b:0,c:0,xMin:0,xMax:3,n:4,mode:'left',tab:'discover',predictMode:false,overUnderChecked:false,overUnderGuess:null,overUnderTries:0,predictSubmitted:false})});});
                     addToast(__alloT('stem.calculus.m1_loaded', 'Loaded \u222B x\u00B2 on [0, 3] with n = 4, left Riemann'),'success');
                     stemBeep&&stemBeep('click');
                   },className:'min-h-[36px] px-4 py-2 bg-red-600 text-white rounded-lg text-xs font-bold hover:bg-red-700 transition-all motion-reduce:transition-none mb-3'},'\u25B6 ' + __alloT('stem.calculus.m1_load', 'Load f(x) = x\u00B2 on [0, 3], n = 4')),
-                  h('p',{className:'text-xs mb-2 font-bold ' + (onHostInk ? onHostInk.trim() : 'text-slate-800')},__alloT('stem.calculus.m1_s0_measure', 'Now go to the Integral tab and find the error value for n = 4. (Answer the over/under question there to reveal it.) Come back and enter it below:')),
+                  h('p',{className:'text-xs text-slate-800 mb-2 font-bold' + onHostInk},__alloT('stem.calculus.m1_s0_measure', 'Now go to the Integral tab and find the error value for n = 4. (Answer the over/under question there to reveal it.) Come back and enter it below:')),
                   h('div',{ className:'flex gap-2 items-center flex-wrap'},
-                    h('span',{ className:'text-xs font-bold ' + (onHostInk ? onHostInk.trim() : 'text-slate-700')},__alloT('stem.calculus.m1_err4', 'Error at n=4:')),
+                    h('span',{ className:'text-xs font-bold text-slate-700' + onHostInk},__alloT('stem.calculus.m1_err4', 'Error at n=4:')),
                     h('input',{style:{background:'var(--allo-stem-panel,#fff)',color:'var(--allo-stem-text,#0f172a)'}, type:'number',step:'any',placeholder:'0.????',value:data.err4||'','aria-label':__alloT('stem.calculus.a11y_riemann_sum_error_at_n_equals_4', 'Riemann-sum error at n equals 4'),onChange:function(e){saveData('err4',e.target.value);},className:'w-24 px-2 py-1 border-2 border-red-600 rounded-lg text-sm font-bold text-center outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-1'}),
                     h('button',{"aria-label":__alloT('stem.calculus.a11y_got_it', 'Got it'),type:'button',disabled:!data.err4,onClick:function(){nextStep();stemBeep&&stemBeep('click');},className:'transition-colors motion-reduce:transition-none min-h-[32px] px-3 py-1.5 bg-red-600 text-white rounded-lg text-xs font-bold disabled:opacity-40 hover:bg-red-700'},__alloT('stem.calculus.got_it', 'Got it') + ' \u2192')
                   )
@@ -7478,9 +7541,9 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
 
                 // Step 1: Double n, commit a qualitative hypothesis
                 step === 1 && h('div',{ style:{animation:'calcFade 0.3s ease'}},
-                  h('p',{className:'text-sm font-bold mb-2 ' + (onHostInk ? onHostInk.trim() : 'text-slate-800')},'\u2461 ' + __alloT('stem.calculus.m1_s1_title', 'Commit a hypothesis before measuring')),
-                  h('p',{className:'text-xs mb-2 ' + (onHostInk ? onHostInk.trim() : 'text-slate-700')},fillT(__alloT('stem.calculus.m1_s1_body', 'You recorded error \u2248 {e} at n = 4. Now you will double n to 8.'), { e: (parseFloat(data.err4)||0).toFixed(4) })),
-                  h('p',{className:'text-xs font-bold mb-3 ' + (onHostInk ? onHostInk.trim() : 'text-slate-800')},__alloT('stem.calculus.m1_s1_ask', 'Before changing the slider, hypothesize how the error will change:')),
+                  h('p',{className:'text-sm font-bold text-slate-800 mb-2' + onHostInk},'\u2461 ' + __alloT('stem.calculus.m1_s1_title', 'Commit a hypothesis before measuring')),
+                  h('p',{className:'text-xs text-slate-700 mb-2' + onHostInk},fillT(__alloT('stem.calculus.m1_s1_body', 'You recorded error \u2248 {e} at n = 4. Now you will double n to 8.'), { e: (parseFloat(data.err4)||0).toFixed(4) })),
+                  h('p',{className:'text-xs font-bold text-slate-800 mb-3' + onHostInk},__alloT('stem.calculus.m1_s1_ask', 'Before changing the slider, hypothesize how the error will change:')),
                   h('div',{ className:'grid grid-cols-1 sm:grid-cols-2 gap-2 mb-3', role:'group', 'aria-label': __alloT('stem.calculus.m1_hypotheses', 'Hypotheses')},
                     [['same',__alloT('stem.calculus.hyp_same', 'About the same')],['half',fillT(__alloT('stem.calculus.hyp_half', 'About half ({v})'), { v: ((parseFloat(data.err4)||0)/2).toFixed(4) })],['quarter',fillT(__alloT('stem.calculus.hyp_quarter', 'About a quarter ({v})'), { v: ((parseFloat(data.err4)||0)/4).toFixed(4) })],['smaller',__alloT('stem.calculus.hyp_smaller', 'Much smaller (near 0)')]].map(function(item){
                       return h('button',{ type:'button', 'aria-pressed':data.prediction1===item[0],key:item[0],onClick:function(){saveData('prediction1',item[0]);},className:'min-h-[36px] px-2 py-2 rounded-lg text-xs font-bold border-2 transition-all motion-reduce:transition-none '+(data.prediction1===item[0]?'bg-violet-600 text-white border-violet-600':'bg-white text-slate-700 border-slate-300 hover:border-violet-400')},item[1]);
@@ -7491,10 +7554,10 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
 
                 // Step 2: Measure n=8
                 step === 2 && h('div',{ style:{animation:'calcFade 0.3s ease'}},
-                  h('p',{className:'text-sm font-bold mb-2 ' + (onHostInk ? onHostInk.trim() : 'text-slate-800')},'\u2462 ' + __alloT('stem.calculus.m1_s2_title', 'Measure at n = 8')),
-                  h('p',{className:'text-xs mb-3 ' + (onHostInk ? onHostInk.trim() : 'text-slate-700')},__alloT('stem.calculus.m1_s2_body', 'Go to the Integral tab, set n = 8 with the slider, and record the error:')),
+                  h('p',{className:'text-sm font-bold text-slate-800 mb-2' + onHostInk},'\u2462 ' + __alloT('stem.calculus.m1_s2_title', 'Measure at n = 8')),
+                  h('p',{className:'text-xs text-slate-700 mb-3' + onHostInk},__alloT('stem.calculus.m1_s2_body', 'Go to the Integral tab, set n = 8 with the slider, and record the error:')),
                   h('div',{ className:'flex gap-2 items-center mb-3 flex-wrap'},
-                    h('span',{ className:'text-xs font-bold ' + (onHostInk ? onHostInk.trim() : 'text-slate-700')},__alloT('stem.calculus.m1_err8', 'Error at n=8:')),
+                    h('span',{ className:'text-xs font-bold text-slate-700' + onHostInk},__alloT('stem.calculus.m1_err8', 'Error at n=8:')),
                     h('input',{style:{background:'var(--allo-stem-panel,#fff)',color:'var(--allo-stem-text,#0f172a)'}, type:'number',step:'any',placeholder:'0.????',value:data.err8||'','aria-label':__alloT('stem.calculus.a11y_riemann_sum_error_at_n_equals_8', 'Riemann-sum error at n equals 8'),onChange:function(e){saveData('err8',e.target.value);},className:'w-24 px-2 py-1 border-2 border-red-600 rounded-lg text-sm font-bold text-center outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-1'}),
                     h('button',{"aria-label":__alloT('stem.calculus.a11y_got_it', 'Got it'),type:'button',disabled:!data.err8,onClick:function(){nextStep();stemBeep&&stemBeep('click');},className:'transition-colors motion-reduce:transition-none min-h-[32px] px-3 py-1.5 bg-red-600 text-white rounded-lg text-xs font-bold disabled:opacity-40 hover:bg-red-700'},__alloT('stem.calculus.got_it', 'Got it') + ' \u2192')
                   )
@@ -7502,7 +7565,7 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
 
                 // Step 3: Compare the pattern claim, then estimate n=16
                 step === 3 && h('div',{style:{animation:'calcFade 0.3s ease'}},
-                  h('p',{className:'text-sm font-bold mb-2 ' + (onHostInk ? onHostInk.trim() : 'text-slate-800')},'\u2463 ' + __alloT('stem.calculus.m1_s3_title', 'Find the pattern')),
+                  h('p',{className:'text-sm font-bold text-slate-800 mb-2' + onHostInk},'\u2463 ' + __alloT('stem.calculus.m1_s3_title', 'Find the pattern')),
                   (function(){
                     var e4Raw=parseFloat(data.err4), e8Raw=parseFloat(data.err8);
                     var e4=isFinite(e4Raw)?Math.abs(e4Raw):0, e8=isFinite(e8Raw)?Math.abs(e8Raw):0;
@@ -7919,7 +7982,7 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
 
               return h(React.Fragment, null,
                 // Header strip
-                h('div', { className: 'flex items-center gap-2 mb-2 text-xs flex-wrap ' + (onHostInk ? onHostInk.trim() : 'text-slate-700') },
+                h('div', { className: 'flex items-center gap-2 mb-2 text-xs text-slate-700 flex-wrap' + onHostInk },
                   h('span', { className: 'font-bold' }, __alloT('stem.calculus.tab_visualize', 'Visualize')),
                   h('span', {}, __alloT('stem.calculus.viz_tagline', 'See the ideas before you see the formulas')),
                   h('span', { className: 'ml-auto px-2 py-0.5 bg-indigo-100 text-indigo-800 text-[0.625rem] font-bold rounded-full' }, reducedNow ? __alloT('stem.calculus.viz_still', 'STILL (reduced motion)') : animating ? __alloT('stem.calculus.viz_animating', 'ANIMATING') : __alloT('stem.calculus.viz_controls', 'YOUR VALUES'))
@@ -7950,7 +8013,7 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
                 // Function picker (shown only for views that use it)
                 (vizView === 'zoom' || vizView === 'tangent' || vizView === 'ftc' || vizView === 'riemann') &&
                 h('div', { className: 'flex gap-1 flex-wrap text-[0.6875rem] mb-2', role: 'group', 'aria-label': __alloT('stem.calculus.viz_fn_group', 'Function to explore') },
-                  h('span', { className: 'font-semibold self-center mr-1 ' + (onHostInk ? onHostInk.trim() : 'text-slate-700') }, 'f(x) ='),
+                  h('span', { className: 'text-slate-700 font-semibold self-center mr-1' + onHostInk }, 'f(x) ='),
                   Object.keys(CALC_FUNCS).map(function(fid) {
                     var active = vizFn === fid;
                     return h('button', {
@@ -8055,7 +8118,7 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
                 h('p', { id: 'calc-viz-desc', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true', 'data-calc-viz-description': vizView, className: 'mt-2 rounded-lg border border-slate-300 bg-white p-2 text-xs text-slate-900' },
                   (animating ? __alloT('stem.calculus.vd_animating', 'The animation is playing; move a control to stop it at your value. With your current values:') + ' ' : '') + vizDescription()),
                 // Per-view explainer strip
-                h('div', { className: 'mt-2 text-[0.6875rem] leading-relaxed ' + (onHostInk ? onHostInk.trim() : 'text-slate-700') },
+                h('div', { className: 'mt-2 text-[0.6875rem] text-slate-700 leading-relaxed' + onHostInk },
                   vizView === 'zoom'    && __alloT('stem.calculus.vx_zoom', 'Use the point and zoom sliders, or drag across the canvas. Any smooth curve becomes a straight line up close; that local slope IS the derivative.'),
                   vizView === 'tangent' && __alloT('stem.calculus.vx_tangent', 'Use the tangent x\u2080 slider, or drag across the canvas. The tangent line swings while f\u2032(x) is traced on the right panel.'),
                   vizView === 'motion'  && __alloT('stem.calculus.vx_motion', 'Use the time slider, or drag across the canvas. Velocity is the slope of position; acceleration is the slope of velocity.'),

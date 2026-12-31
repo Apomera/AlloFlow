@@ -55,6 +55,9 @@ describe('the host derives the one guide on screen', () => {
     // 2026-12-14: 4f44d6326a also closes the Lesson Map first, so Guided Mode is the one guide
     // on screen (pinned as well by tests/ui_d1_stage1_content_first.test.js).
     expect(wiz).toContain("if (data && data.continueIn === 'guided' && isTeacherMode && !isParentMode && !isIndependentMode && !isSpecialistMode) { resetGuidedProgress(); setLessonMapMode(false); setGuidedMode(true); }");
+    expect(wiz).toContain("else if (data && data.continueIn === 'workspace') { setLessonMapMode(false); setGuidedMode(false); }");
+    expect(wiz).toContain("localStorage.setItem('alloflow_lesson_map_mode', 'off')");
+    expect(wiz).toContain("localStorage.setItem('alloflow_teacher_workspace', 'full')");
   });
 });
 

@@ -13,7 +13,9 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof window !== 'undefined' ? window : this), () => {
   'use strict';
 
-  const NON_EN_LANGS = ['fr', 'pt', 'es', 'ar', 'so', 'sw', 'ht', 'vi', 'zh', 'ln', 'rw'];
+  const NON_EN_LANGS = ['fr', 'pt', 'es', 'ar', 'so', 'sw', 'ht', 'vi', 'zh', 'ln', 'rw', 'km', 'rn', 'ps', 'fa'];
+  const RTL_LANGS = new Set(['ar', 'ps', 'fa']);
+  const EXTRA_BRIDGE_LANGS = new Set(['km', 'rn', 'ps', 'fa']);
   const DEFAULT_STRINGS = {
     sectionTitle: 'Guided Daily Learning Path',
     sectionSubtitle: 'Pick one path and follow one calm 15-minute lesson each day.',
@@ -26,7 +28,7 @@
     completeLesson: 'Complete Lesson',
     lessonComplete: 'Lesson Complete!',
     browseAllTabs: 'Browse All 8 Studio Tabs',
-    printProgressSlip: 'Print My Progress & TVM Slip',
+    printProgressSlip: 'Print my record',
     openFullActivity: 'Open Full Activity',
     dayLabel: 'Day {n}',
     statusCompleted: 'Completed',
@@ -35,8 +37,9 @@
     listenEnglish: 'Listen (English)',
     listenNative: 'Listen ({lang})',
     minutesShort: '~{min} min',
-    tvmUnitLabel: 'Maine DOE TVM Unit',
-    intakeSignOff: 'Bring this progress slip to Portland Adult Education intake at 14 Locust St, Portland, ME 04101.',
+    tvmUnitLabel: 'Practice topics',
+    intakeSignOff: 'For help, visit the Learning Lab in Room 2 at 14 Locust St. Share only if you choose.',
+    practiceOnly: 'This personal practice record does not grant attendance or academic credit.',
     paths: {
       'newcomer-starter': {
         title: 'Newcomer & Waitlist Starter',
@@ -142,7 +145,7 @@
     const enEntry = table.en || {};
     const entry = table[requested] || table[fallbackCode] || enEntry;
     const code = normalizeLangCode(entry.code || requested);
-    const dir = (entry.dir === 'rtl' || code === 'ar') ? 'rtl' : 'ltr';
+    const dir = (entry.dir === 'rtl' || RTL_LANGS.has(code)) ? 'rtl' : 'ltr';
     const enStrings = (enEntry.strings && typeof enEntry.strings === 'object') ? enEntry.strings : {};
     const rawStrings = (entry.strings && typeof entry.strings === 'object') ? entry.strings : {};
     const mergedPaths = Object.assign(
@@ -173,14 +176,23 @@
     return norm.toUpperCase();
   }
 
-  function getAudioUrlsForItem(kind, item, langCode) {
+  function resolveExtraBridgeUrl(id, lang, extraBridgeAudio) {
+    if (!id || !EXTRA_BRIDGE_LANGS.has(lang) || !extraBridgeAudio || typeof extraBridgeAudio !== 'object') return '';
+    const tpl = Object.prototype.hasOwnProperty.call(extraBridgeAudio, id) ? extraBridgeAudio[id] : '';
+    return typeof tpl === 'string' && tpl.includes('@') ? tpl.replace('@', lang) : '';
+  }
+
+  function getAudioUrlsForItem(kind, item, langCode, extraBridgeAudio) {
     const lang = normalizeLangCode(langCode);
     const id = item && (item.id || item.audioId) ? safeSlug(item.id || item.audioId) : '';
     const audioId = item && item.audioId ? safeSlug(item.audioId) : id;
     if (kind === 'sightWord' || kind === 'survivalSign') {
+      const extraNative = resolveExtraBridgeUrl(id, lang, extraBridgeAudio);
       return {
         enUrl: audioId ? ('./pae_audio/' + audioId + '.mp3') : '',
-        nativeUrl: (id && lang !== 'en') ? ('./pae_prelit_audio/' + lang + '/' + id + '.mp3') : '',
+        nativeUrl: (id && lang !== 'en')
+          ? (EXTRA_BRIDGE_LANGS.has(lang) ? extraNative : ('./pae_prelit_audio/' + lang + '/' + id + '.mp3'))
+          : '',
       };
     }
     if (kind === 'alphabet' || kind === 'drill') {
@@ -190,9 +202,12 @@
       };
     }
     if (kind === 'phrase') {
+      const extraNative = resolveExtraBridgeUrl(id, lang, extraBridgeAudio);
       return {
         enUrl: id ? ('./pae_multilingual_audio/en/' + id + '.mp3') : '',
-        nativeUrl: (id && lang !== 'en') ? ('./pae_multilingual_audio/' + lang + '/' + id + '.mp3') : '',
+        nativeUrl: (id && lang !== 'en')
+          ? (EXTRA_BRIDGE_LANGS.has(lang) ? extraNative : ('./pae_multilingual_audio/' + lang + '/' + id + '.mp3'))
+          : '',
       };
     }
     if (kind === 'shadowing') {
@@ -278,8 +293,40 @@
     };
   }
 
+  const activeFallbackAudioByWin = new WeakMap();
+
+  function resolvePracticeRecordings(win) {
+    if (
+      win &&
+      win.practiceRecordings &&
+      typeof win.practiceRecordings.create === 'function' &&
+      typeof win.practiceRecordings.play === 'function'
+    ) {
+      return win.practiceRecordings;
+    }
+    if (
+      (!win || typeof window === 'undefined' || win === window) &&
+      typeof practiceRecordings !== 'undefined' &&
+      practiceRecordings &&
+      typeof practiceRecordings.create === 'function' &&
+      typeof practiceRecordings.play === 'function'
+    ) {
+      return practiceRecordings;
+    }
+    return null;
+  }
+
+  function stopFallbackAudioForWin(win) {
+    if (!win || (typeof win !== 'object' && typeof win !== 'function')) return;
+    const prev = activeFallbackAudioByWin.get(win);
+    if (!prev) return;
+    activeFallbackAudioByWin.delete(win);
+    prev.cancel();
+  }
+
   function fallbackPlayAudio(win, url, fallbackText, langCode) {
     if (!win) return Promise.resolve(false);
+    stopFallbackAudioForWin(win);
     const speak = () => {
       const spoken = String(fallbackText || '').trim();
       if (!spoken) return Promise.resolve(false);
@@ -298,12 +345,174 @@
       }
       return Promise.resolve(false);
     };
-    if (url && typeof win.Audio === 'function') {
+    const cleanUrl = String(url || '').trim();
+    const recordings = resolvePracticeRecordings(win);
+    if (cleanUrl && recordings) {
+      return new Promise(resolve => {
+        let active = true;
+        let settled = false;
+        let usedBuffered = false;
+        let audio = null;
+        let context = null;
+        let source = null;
+
+        const releaseBuffer = () => {
+          if (source) {
+            source.onended = null;
+            try { source.stop(); } catch (_) {}
+            try { source.disconnect(); } catch (_) {}
+            source = null;
+          }
+          if (context) {
+            const ctx = context;
+            context = null;
+            try {
+              const closeRes = ctx.close();
+              if (closeRes && typeof closeRes.catch === 'function') closeRes.catch(() => {});
+            } catch (_) {}
+          }
+        };
+
+        const cleanupEntry = () => {
+          if (activeFallbackAudioByWin.get(win) === entry) {
+            activeFallbackAudioByWin.delete(win);
+          }
+        };
+
+        const settle = ok => {
+          if (!settled) {
+            settled = true;
+            resolve(ok);
+          }
+        };
+
+        const failAndSpeak = () => {
+          if (!active) return;
+          active = false;
+          releaseBuffer();
+          if (audio) {
+            audio.onended = null;
+            audio.onerror = null;
+            try { audio.pause(); } catch (_) {}
+          }
+          cleanupEntry();
+          if (settled) return;
+          settled = true;
+          Promise.resolve(speak()).then(resolve, () => resolve(false));
+        };
+
+        const entry = {
+          cancel: () => {
+            active = false;
+            releaseBuffer();
+            if (audio) {
+              audio.onended = null;
+              audio.onerror = null;
+              try { audio.pause(); } catch (_) {}
+              try { audio.removeAttribute && audio.removeAttribute('src'); } catch (_) {}
+            }
+            cleanupEntry();
+            settle(false);
+          },
+        };
+        activeFallbackAudioByWin.set(win, entry);
+
+        const isActive = () => active;
+        const buffered = async blob => {
+          const AudioEngine = win.AudioContext || win.webkitAudioContext;
+          if (!AudioEngine || !isActive()) throw new Error('Decoder unavailable');
+          const engine = new AudioEngine();
+          context = engine;
+          try {
+            if (engine.state === 'suspended' && typeof engine.resume === 'function') {
+              await engine.resume();
+            }
+            if (!isActive()) {
+              if (engine === context) releaseBuffer();
+              return;
+            }
+            const rawBytes = blob && typeof blob.arrayBuffer === 'function'
+              ? await blob.arrayBuffer()
+              : blob;
+            const data = await engine.decodeAudioData(rawBytes);
+            if (!isActive()) {
+              if (engine === context) releaseBuffer();
+              return;
+            }
+            if (!data || !(data.duration > 0) || (engine.state && engine.state !== 'running')) {
+              throw new Error('Decoder unavailable');
+            }
+            const node = engine.createBufferSource();
+            source = node;
+            node.buffer = data;
+            if (node.playbackRate && typeof node.playbackRate === 'object') {
+              node.playbackRate.value = 1;
+            }
+            node.connect(engine.destination);
+            node.onended = () => {
+              if (engine === context) releaseBuffer();
+              active = false;
+              cleanupEntry();
+              settle(true);
+            };
+            usedBuffered = true;
+            node.start();
+          } catch (error) {
+            usedBuffered = false;
+            if (engine === context) releaseBuffer();
+            throw error;
+          }
+        };
+
+        try {
+          audio = recordings.create(cleanUrl);
+          audio.defaultPlaybackRate = audio.playbackRate = 1;
+          audio.preservesPitch = true;
+          audio.onended = () => {
+            active = false;
+            cleanupEntry();
+            settle(true);
+          };
+          audio.onerror = () => {
+            if (!usedBuffered) failAndSpeak();
+          };
+          const res = recordings.play(audio, isActive, { buffered });
+          if (res && typeof res.then === 'function') {
+            res.then(() => {
+              if (usedBuffered || !isActive()) return;
+              settle(true);
+            }).catch(() => {
+              if (!usedBuffered) failAndSpeak();
+            });
+          } else if (!usedBuffered) {
+            settle(true);
+          }
+        } catch (_) {
+          failAndSpeak();
+        }
+      });
+    }
+    if (cleanUrl && typeof win.Audio === 'function') {
       try {
-        const audio = new win.Audio(url);
+        const audio = new win.Audio(cleanUrl);
+        const entry = {
+          cancel: () => {
+            audio.onended = null;
+            audio.onerror = null;
+            try { audio.pause(); } catch (_) {}
+            try { audio.removeAttribute && audio.removeAttribute('src'); } catch (_) {}
+          },
+        };
+        activeFallbackAudioByWin.set(win, entry);
+        audio.onended = () => {
+          if (activeFallbackAudioByWin.get(win) === entry) activeFallbackAudioByWin.delete(win);
+        };
         const res = audio.play();
         if (res && typeof res.catch === 'function') {
-          return res.then(() => true).catch(() => speak());
+          return res.then(() => true).catch(() => {
+            if (activeFallbackAudioByWin.get(win) === entry) activeFallbackAudioByWin.delete(win);
+            return speak();
+          });
         }
         return Promise.resolve(true);
       } catch (_) {
@@ -313,7 +522,7 @@
     return speak();
   }
 
-  // ==================== PRINTABLE 1-PAGE PROGRESS & TVM SLIP EXPORTER ====================
+  // Printable record for the selected path. A lesson may cover just part of an assignment.
 
   function buildGuidedProgressSlipHtml(state, pathsData, langCode, paeData) {
     const st = (state && typeof state === 'object') ? state : {};
@@ -343,37 +552,11 @@
       }
     }
 
-    const completedRows = [];
-    const uniqueTvmIds = new Set();
-    for (const pathObj of paths) {
-      const pCopy = resolvePathCopy(pathObj, info);
-      const lessons = Array.isArray(pathObj.lessons) ? pathObj.lessons : [];
-      for (const lesson of lessons) {
-        if (completedSet.has(String(lesson.id))) {
-          const tvmId = String(lesson.tvmUnitId || '');
-          if (tvmId) uniqueTvmIds.add(tvmId);
-          const tvmMeta = tvmId ? idx.tvmUnits.get(tvmId) : null;
-          completedRows.push({
-            pathTitle: pCopy.title,
-            dayLabel: fmt(s.dayLabel, { n: lesson.day }),
-            title: stripDayPrefix(lesson.title),
-            focus: String(lesson.focus || ''),
-            tvmUnitId: tvmId,
-            tvmHours: tvmMeta && tvmMeta.tvmProxyHours ? (tvmMeta.tvmProxyHours + ' hrs') : '',
-          });
-        }
-      }
-    }
-
-    if (Array.isArray(st.completedTvmUnitIds)) {
-      for (const tvmId of st.completedTvmUnitIds) {
-        if (tvmId) uniqueTvmIds.add(String(tvmId));
-      }
-    }
-
     const activeLessons = Array.isArray(activePath.lessons) ? activePath.lessons : [];
-    const activeCompletedCount = activeLessons.filter(l => completedSet.has(String(l.id))).length;
-    const totalLessonsInPath = activeLessons.length || 12;
+    const completedRows = activeLessons.filter(l => completedSet.has(String(l.id)));
+    const activeCompletedCount = completedRows.length;
+    const totalLessonsInPath = activeLessons.length;
+    const topics = new Set(completedRows.map(l => idx.tvmUnits.get(l.tvmUnitId)?.category).filter(Boolean));
 
     const openStyle = '<' + 'style>';
     const closeStyle = '<' + '/style>';
@@ -395,51 +578,20 @@
       'table{width:100%;border-collapse:collapse;font-size:8.5pt;margin-bottom:8px}',
       'th,td{border:1px solid #9bb7b5;padding:4px 6px;text-align:start;vertical-align:top}',
       'th{background:#e9f6f2;color:#162f39;font-weight:700}',
-      '.mono{font-family:ui-monospace,Consolas,monospace;font-size:8pt}',
-      '.tvm-chips{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 9px;padding:0;list-style:none}',
-      '.tvm-chips li{padding:2px 7px;border:1px solid #005f59;border-radius:5px;background:#f4faf8;font-family:ui-monospace,Consolas,monospace;font-size:8pt;color:#162f39}',
       '.signoff{padding:8px 10px;border-radius:7px;background:#fffbeb;border:1.5px solid #d69e2e;margin-bottom:7px}',
       '.signoff p{margin:0 0 5px;font-size:8.8pt;color:#162f39}',
-      '.sign-lines{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:7px;font-size:8.2pt;color:#415b63}',
-      '.sign-line{border-top:1px solid #6b3800;padding-top:3px}',
       '.foot{font-size:7.6pt;color:#415b63;display:grid;gap:2px}',
       '.foot p{margin:0}',
       '@media print{body{padding:0}.slip{border-width:1.5px;max-width:none}}',
     ].join('');
 
-    let rowsHtml = '';
-    if (completedRows.length > 0) {
-      rowsHtml = completedRows.slice(0, 12).map(row => (
-        '<tr>' +
-        '<td>' + escHtml(row.dayLabel) + '</td>' +
-        '<td>' + escHtml(row.title) + '</td>' +
-        '<td>' + escHtml(row.pathTitle) + '</td>' +
-        '<td class="mono">' + escHtml(row.tvmUnitId || '—') + (row.tvmHours ? (' (' + escHtml(row.tvmHours) + ')') : '') + '</td>' +
-        '</tr>'
-      )).join('');
-    } else {
-      rowsHtml = activeLessons.slice(0, 12).map(lesson => (
-        '<tr>' +
-        '<td>[ ] ' + escHtml(fmt(s.dayLabel, { n: lesson.day })) + '</td>' +
-        '<td>' + escHtml(stripDayPrefix(lesson.title)) + '</td>' +
-        '<td>' + escHtml(lesson.focus || activeCopy.title) + '</td>' +
-        '<td class="mono">' + escHtml(lesson.tvmUnitId || '—') + '</td>' +
-        '</tr>'
-      )).join('');
-    }
-
-    const tvmList = Array.from(uniqueTvmIds);
-    const tvmHtml = tvmList.length > 0
-      ? '<ul class="tvm-chips">' + tvmList.map(id => {
-        const meta = idx.tvmUnits.get(id);
-        const label = meta && meta.maineStarsCode ? (id + ' · ' + meta.maineStarsCode) : id;
-        return '<li>' + escHtml(label) + '</li>';
-      }).join('') + '</ul>'
-      : '<p class="sub">' + escHtml(
-        activeLessons[0] && activeLessons[0].tvmUnitId
-          ? activeLessons[0].tvmUnitId
-          : 'tvm-prelit-phonics'
-      ) + '</p>';
+    const rowsHtml = (completedRows.length ? completedRows : activeLessons).map(lesson => (
+      '<tr>' +
+      '<td>' + (completedRows.length ? '✓ ' : '[ ] ') + escHtml(fmt(s.dayLabel, { n: lesson.day })) + '</td>' +
+      '<td lang="en" dir="ltr">' + escHtml(stripDayPrefix(lesson.title)) + '</td>' +
+      '<td lang="en" dir="ltr">' + escHtml(idx.tvmUnits.get(lesson.tvmUnitId)?.category || lesson.focus || '') + '</td>' +
+      '</tr>'
+    )).join('');
 
     const translationNoteHtml = (info.code !== 'en' && info.honestTranslationNote)
       ? '<p>' + escHtml(info.honestTranslationNote) + '</p>'
@@ -452,7 +604,7 @@
       '<meta charset="utf-8">\n' +
       '<meta name="viewport" content="width=device-width,initial-scale=1">\n' +
       '<meta name="referrer" content="no-referrer">\n' +
-      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; connect-src \'none\'; base-uri \'none\'; form-action \'none\'; style-src \'unsafe-inline\'">\n' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; connect-src \'none\'; base-uri \'none\'; form-action \'none\'; object-src \'none\'; style-src \'unsafe-inline\'">\n' +
       '<title>' + escHtml(s.printProgressSlip) + ' · PAE</title>\n' +
       openStyle + css + closeStyle + '\n' +
       '</head>\n' +
@@ -469,28 +621,20 @@
       '  <section class="summary-grid" aria-label="Progress summary">\n' +
       '    <div class="stat"><span class="stat-k">' + escHtml(s.sectionTitle) + '</span><span class="stat-v">' + escHtml(activeCopy.title) + '</span></div>\n' +
       '    <div class="stat"><span class="stat-k">' + escHtml(s.statusCompleted) + '</span><span class="stat-v">' + escHtml(String(activeCompletedCount) + ' / ' + String(totalLessonsInPath)) + '</span></div>\n' +
-      '    <div class="stat"><span class="stat-k">' + escHtml(s.tvmUnitLabel) + '</span><span class="stat-v">' + escHtml(String(tvmList.length)) + '</span></div>\n' +
+      '    <div class="stat"><span class="stat-k">' + escHtml(s.tvmUnitLabel) + '</span><span class="stat-v">' + escHtml(String(topics.size)) + '</span></div>\n' +
       '  </section>\n' +
-      '  <section aria-label="Lessons and Maine DOE TVM Units">\n' +
+      '  <section aria-label="Practice lessons">\n' +
       '    <h2>' + escHtml(completedRows.length > 0 ? s.statusCompleted : activeCopy.title) + '</h2>\n' +
-      '    <table>\n' +
-      '      <thead><tr><th>Day</th><th>Lesson</th><th>Path / Focus</th><th>' + escHtml(s.tvmUnitLabel) + '</th></tr></thead>\n' +
+      '    <table aria-label="Guided practice lessons">\n' +
+      '      <thead><tr><th scope="col" lang="en">Day</th><th scope="col" lang="en">Lesson</th><th scope="col">' + escHtml(s.tvmUnitLabel) + '</th></tr></thead>\n' +
       '      <tbody>' + rowsHtml + '</tbody>\n' +
       '    </table>\n' +
-      '    <h2>' + escHtml(s.tvmUnitLabel) + '</h2>\n' +
-      '    ' + tvmHtml + '\n' +
       '  </section>\n' +
-      '  <section class="signoff" aria-label="PAE Intake Sign-Off">\n' +
+      '  <section class="signoff" aria-label="Personal practice">\n' +
+      '    <p>' + escHtml(s.practiceOnly) + '</p>\n' +
       '    <p>' + escHtml(s.intakeSignOff) + '</p>\n' +
-      '    <p class="mono">' + escHtml(info.intakeAddress) + '</p>\n' +
-      '    <div class="sign-lines">\n' +
-      '      <div class="sign-line">Learner Lab Code (no full name required)</div>\n' +
-      '      <div class="sign-line">Date</div>\n' +
-      '      <div class="sign-line">PAE Intake / Coach Sign-Off · 14 Locust St</div>\n' +
-      '    </div>\n' +
       '  </section>\n' +
-      '  <footer class="foot">\n' +
-      '    <p>Zero login required. Session progress stays in browser tab memory only until printed or cleared.</p>\n' +
+      '  <footer class="foot" lang="en" dir="ltr">\n' +
       '    ' + translationNoteHtml + '\n' +
       '  </footer>\n' +
       '</main>\n' +
@@ -544,6 +688,25 @@
       }
     }
     initPathPointers();
+
+    // Restore only identifiers present in this curriculum. A shared-device reset starts fresh.
+    const saved = cfg.savedProgress;
+    if (saved && typeof saved === 'object') {
+      const completed = new Set(Array.isArray(saved.completedLessonIds) ? saved.completedLessonIds : []);
+      if (paths.some(p => p.id === saved.activePathId)) activePathId = saved.activePathId;
+      for (const p of paths) {
+        const index = saved.lessonIndexByPath?.[p.id];
+        if (Number.isInteger(index) && p.lessons[index]) lessonIndexByPath[p.id] = index;
+        for (const lesson of p.lessons) {
+          if (!completed.has(lesson.id)) continue;
+          completedByPath[p.id].add(lesson.id);
+          if (lesson.tvmUnitId) completedTvmUnits.add(lesson.tvmUnitId);
+        }
+      }
+      if (Number.isInteger(saved.activeStepIndex) && getActiveLesson()?.steps?.[saved.activeStepIndex]) {
+        activeStepIndex = saved.activeStepIndex;
+      }
+    }
 
     function getActivePath() {
       return paths.find(p => p.id === activePathId) || paths[0] || null;
@@ -780,7 +943,7 @@
         if (group.childNodes.length) bodyEl.append(group);
       }
 
-      // 2. Sight Words (with English + 11-lang native gloss MP3s!)
+      // 2. Sight Words (with English + 15-lang native gloss MP3s!)
       if (Array.isArray(step.sightWordIds) && step.sightWordIds.length) {
         const group = mk(doc, 'div', null, 'pae-gp-card-grid');
         for (const id of step.sightWordIds) {
@@ -788,7 +951,7 @@
           if (!item) continue;
           const card = mk(doc, 'article', null, 'pae-gp-item-card pae-gp-sight-card');
           card.setAttribute('data-item-id', item.id);
-          const urls = getAudioUrlsForItem('sightWord', item, activeGloss);
+          const urls = getAudioUrlsForItem('sightWord', item, activeGloss, paeData && paeData.extraBridgeAudio);
           const glossText = item.translations && item.translations[activeGloss] ? item.translations[activeGloss] : '';
           card.append(
             mk(doc, 'h4', item.word, 'pae-gp-item-title'),
@@ -797,7 +960,7 @@
           if (glossText) {
             const glossEl = mk(doc, 'p', glossText, 'pae-gp-item-gloss');
             glossEl.setAttribute('lang', activeGloss);
-            glossEl.setAttribute('dir', activeGloss === 'ar' ? 'rtl' : 'ltr');
+            glossEl.setAttribute('dir', RTL_LANGS.has(activeGloss) ? 'rtl' : 'ltr');
             card.append(glossEl);
           }
           renderListenPair(card, urls.enUrl, item.spokenScript || item.word, urls.nativeUrl, glossText, activeGloss, s);
@@ -806,7 +969,7 @@
         if (group.childNodes.length) bodyEl.append(group);
       }
 
-      // 3. Survival Signs (with English + 11-lang native gloss MP3s!)
+      // 3. Survival Signs (with English + 15-lang native gloss MP3s!)
       if (Array.isArray(step.survivalSignIds) && step.survivalSignIds.length) {
         const group = mk(doc, 'div', null, 'pae-gp-card-grid');
         for (const id of step.survivalSignIds) {
@@ -814,7 +977,7 @@
           if (!item) continue;
           const card = mk(doc, 'article', null, 'pae-gp-item-card pae-gp-sign-card');
           card.setAttribute('data-item-id', item.id);
-          const urls = getAudioUrlsForItem('survivalSign', item, activeGloss);
+          const urls = getAudioUrlsForItem('survivalSign', item, activeGloss, paeData && paeData.extraBridgeAudio);
           const glossText = item.translations && item.translations[activeGloss] ? item.translations[activeGloss] : '';
           card.append(
             mk(doc, 'h4', item.label, 'pae-gp-item-title pae-gp-sign-badge'),
@@ -823,7 +986,7 @@
           if (glossText) {
             const glossEl = mk(doc, 'p', glossText, 'pae-gp-item-gloss');
             glossEl.setAttribute('lang', activeGloss);
-            glossEl.setAttribute('dir', activeGloss === 'ar' ? 'rtl' : 'ltr');
+            glossEl.setAttribute('dir', RTL_LANGS.has(activeGloss) ? 'rtl' : 'ltr');
             card.append(glossEl);
           }
           if (item.portlandTip) {
@@ -835,7 +998,7 @@
         if (group.childNodes.length) bodyEl.append(group);
       }
 
-      // 4. Phrasebook Phrases (with English + 12-language MP3s!)
+      // 4. Phrasebook Phrases (with English + 16-language MP3s!)
       if (Array.isArray(step.phraseIds) && step.phraseIds.length) {
         const group = mk(doc, 'div', null, 'pae-gp-card-list');
         for (const id of step.phraseIds) {
@@ -843,7 +1006,7 @@
           if (!item || !item.text) continue;
           const card = mk(doc, 'article', null, 'pae-gp-item-card pae-gp-phrase-card');
           card.setAttribute('data-item-id', item.id);
-          const urls = getAudioUrlsForItem('phrase', item, activeGloss);
+          const urls = getAudioUrlsForItem('phrase', item, activeGloss, paeData && paeData.extraBridgeAudio);
           const enText = item.text.en || '';
           const natText = item.text[activeGloss] || '';
           card.append(mk(doc, 'h4', enText, 'pae-gp-item-title'));
@@ -853,7 +1016,7 @@
           if (natText && activeGloss !== 'en') {
             const natEl = mk(doc, 'p', natText, 'pae-gp-item-gloss');
             natEl.setAttribute('lang', activeGloss);
-            natEl.setAttribute('dir', activeGloss === 'ar' ? 'rtl' : 'ltr');
+            natEl.setAttribute('dir', RTL_LANGS.has(activeGloss) ? 'rtl' : 'ltr');
             card.append(natEl);
           }
           renderListenPair(card, urls.enUrl, enText, urls.nativeUrl, natText, activeGloss, s);
@@ -1390,7 +1553,7 @@
         const metaBar = mk(doc, 'div', null, 'pae-gp-runner-meta');
         metaBar.append(
           mk(doc, 'span', activeLesson.focus, 'pae-gp-focus-text'),
-          mk(doc, 'span', s.tvmUnitLabel + ': ' + activeLesson.tvmUnitId, 'pae-gp-tvm-pill')
+          mk(doc, 'span', dataIdx.tvmUnits.get(activeLesson.tvmUnitId)?.category || activePath.title, 'pae-gp-tvm-pill')
         );
 
         // Mini 4-step indicator bar
@@ -1520,6 +1683,7 @@
 
     function destroy() {
       destroyed = true;
+      stopFallbackAudioForWin(win);
       shell.remove();
     }
 
@@ -1541,5 +1705,6 @@
     buildGuidedProgressSlipHtml,
     resolveGuidedI18n,
     getAudioUrlsForItem,
+    fallbackPlayAudio,
   };
 });

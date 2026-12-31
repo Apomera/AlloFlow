@@ -16,7 +16,8 @@ for (const viewport of [{ width: 1440, height: 1100 }, { width: 390, height: 844
     await expect(page.getByRole('tab', { name: 'Class & Materials', exact: true })).toHaveAttribute('aria-selected', 'true');
     await expect(page.locator('[data-help-key="history_panel"]')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Close Wizard', exact: true })).toHaveCount(0);
-    await page.getByRole('button', { name: 'Open: Water Cycle Words', exact: true }).click();
+    await page.getByRole('button', { name: /^Water Cycle Words\b.*\bOpen\b/ })
+      .filter({ has: page.locator('[data-history-resource-title][title="Water Cycle Words"]') }).click();
     await expect(page.locator('[data-glossary-word-list] tr[data-glossary-entry-key]').first()).toBeVisible();
     await expect(page.getByRole('button', { name: 'Close Wizard', exact: true })).toHaveCount(0);
   });

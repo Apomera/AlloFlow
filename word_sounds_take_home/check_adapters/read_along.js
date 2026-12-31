@@ -2635,7 +2635,8 @@ module.exports = {
       buildCrawlNodes();
       applyTransform();
       var syncAmbient = function () {
-        if (!ambientOn || !crawlPlaying) {
+        var quietNow = !!(doc && doc.documentElement && doc.documentElement.getAttribute('data-sr-quiet') === '1');
+        if (!ambientOn || !crawlPlaying || quietNow) {
           if (padNodes && padNodes.gain) { try { padNodes.gain.gain.setTargetAtTime(0, padCtx.currentTime, 0.25); } catch (_) {} }
           return;
         }

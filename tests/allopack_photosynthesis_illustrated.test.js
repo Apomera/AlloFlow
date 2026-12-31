@@ -12,6 +12,49 @@ const slug='photosynthesis_grade7',folder='allopacks/media/'+slug+'/',pack=read(
 const get=t=>pack.history.find(r=>r.type===t),refs=pack.history.filter(r=>/-visual-reference$/.test(r.id)),panels=pack.history.filter(r=>r.type==='image'&&!refs.includes(r)).flatMap(r=>r.data.visualPlan.panels);
 const slots=[...get('glossary').data.map(g=>({url:g.image,alt:g.imageAlt,hash:g.imageAltHash})),...get('anchor-chart').data.sections.map(s=>({url:s.iconUrl,alt:s.iconAlt,hash:s.iconAltHash})),...get('concept-sort').data.items.map(s=>({url:s.image,alt:s.imageAlt,hash:s.imageAltHash})),...panels.map(p=>({url:p.imageUrl,alt:p.alt,hash:p.altHash}))];
 describe('photosynthesis_grade7 illustrated edition',()=>{
+it('identifies the exact original without attaching teacher analysis or requesting automatic word help', () => {
+  const contract = require('../instructional_context_module.js');
+  const source = pack.sampleSourceCheck;
+  const reading = get('simplified');
+  const snapshot = contract.getSourceSnapshot(source);
+  expect(source).toMatchObject({ type: 'analysis', id: 'ph-source-check', sourceFamilyId: 'ph-source-check' });
+  expect(snapshot).toMatchObject({ sourceArtifactId: source.id, text: source.data.originalText });
+  expect(reading).toMatchObject({
+    id: 'ph-reading', data: snapshot.text, sourceFamilyId: source.id,
+    instructionalText: { role: 'primary', form: 'same-text-supported', sourceArtifactId: source.id },
+    readingSupports: { ownerArtifactId: 'ph-reading', sourceFingerprint: snapshot.fingerprint, status: 'complete' },
+  });
+  expect(contract.getSourceSnapshot(reading)).toEqual(snapshot);
+  expect(contract.isSupportedOriginal(reading)).toBe(true);
+  expect(contract.sameReadingSourceFamily(source, reading)).toBe(true);
+  expect(contract.isSupportedOriginal({ ...reading, data: reading.data + ' edit' })).toBe(false);
+  expect(contract.ensureReadingSourcePairs([reading], { history: [source] })).toEqual([reading]);
+  expect(pack.history.some(item => item.type === 'analysis')).toBe(false);
+  expect(JSON.stringify(reading)).not.toContain('verifiedFacts');
+});
+it('keeps the sample readability score separate from the explanation of the science', () => {
+  const { localStats, readingLevel } = pack.sampleSourceCheck.data;
+  expect(Number.isFinite(localStats.score)).toBe(true);
+  expect(readingLevel.range).toBeTruthy();
+  expect(readingLevel.explanation).toMatch(/carbon dioxide/i);
+  expect(readingLevel.explanation).toMatch(/energy/i);
+  expect(readingLevel.explanation).not.toMatch(/\b(?:Flesch|FK|grades?\s+\d|\d+\.\d+)\b/i);
+});
+it('keeps the example level breakdown on the teacher report and tied to the original text', () => {
+  const source = pack.sampleSourceCheck;
+  const check = source.levelCheck;
+  const original = source.data.originalText;
+  const context = require('../instructional_context_module.js');
+  expect(check).toMatchObject({
+    origin: 'lesson-example', targetGradeLevel: source.data.analysisTargets.grade,
+    contentFingerprint: context.fingerprintText(original), checkedChars: original.length, totalChars: original.length
+  });
+  expect(check.rubric.vocabulary.score).toBe(0);
+  expect(check.rubric.sentenceStructure.score).toBe(-1);
+  expect(check.rubric.conceptDensity.score).toBe(1);
+  expect(new Set(Object.values(check.rubric).map(row => row.reason)).size).toBe(3);
+  expect(JSON.stringify(pack.history)).not.toContain(check.rubric.vocabulary.reason);
+});
 it('fills all 32 native slots with reviewed, portable, correctly described images',()=>{for(const g of get('glossary').data)expect(getAlt(g)).toBe(g.imageAlt);expect(slots).toHaveLength(32);expect(panels).toHaveLength(8);expect(get('anchor-chart').data.sections).toHaveLength(5);expect(get('concept-sort').data.items).toHaveLength(9);for(const s of slots){expect(s.url).toMatch(/^data:image\/webp;base64,/);expect(s.alt.length).toBeGreaterThan(20);expect(s.alt.length).toBeLessThanOrEqual(250);expect(s.hash).toBe(hash(s.url));}expect(pack.allopack.resourceIllustrations.pendingSortImages).toBe(0);expect(JSON.stringify(pack).length).toBeLessThan(2000000);});
 it('embeds the selected reviewed files and retains an auditable manifest',()=>{const records=read(folder+'embedded-assets.json');expect(records).toHaveLength(32);expect(manifest.status).toBe('complete');for(const a of manifest.assets){expect(a.status).toBe('visual-review-passed');expect(a.prompt).toBeTruthy();expect(fs.existsSync(folder+a.file)).toBe(true);}for(const r of records)expect(slots.some(s=>s.url==='data:image/webp;base64,'+fs.readFileSync(folder+r.file).toString('base64'))).toBe(true);});
 it('keeps the source learning resources with valid answer keys, categories, and references',()=>{

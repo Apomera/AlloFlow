@@ -181,14 +181,15 @@ function buildClipCatalog() {
   const prelit = loadJsonFile('preliterate_phonics.json');
   const i18n = loadJsonFile('ui_i18n.json');
 
-  const languages = Array.isArray(prelit.translationLanguages) ? prelit.translationLanguages : [];
-  if (languages.length !== EXPECTED_LANG_COUNT) {
-    throw new Error(`Expected ${EXPECTED_LANG_COUNT} translationLanguages in preliterate_phonics.json, got ${languages.length}.`);
-  }
+  const allLanguages = Array.isArray(prelit.translationLanguages) ? prelit.translationLanguages : [];
+  const bankLanguages = allLanguages.filter((code) => EXPECTED_LANGUAGES.includes(code));
   for (const code of EXPECTED_LANGUAGES) {
-    if (!languages.includes(code)) {
+    if (!bankLanguages.includes(code)) {
       throw new Error(`Missing required language "${code}" in preliterate_phonics.json translationLanguages.`);
     }
+  }
+  if (bankLanguages.length !== EXPECTED_LANG_COUNT) {
+    throw new Error(`Expected ${EXPECTED_LANG_COUNT} PPS prelit audio languages in preliterate_phonics.json, got ${bankLanguages.length}.`);
   }
   if (!Array.isArray(prelit.sightWords) || prelit.sightWords.length !== EXPECTED_SIGHT_COUNT) {
     throw new Error(`Expected ${EXPECTED_SIGHT_COUNT} sightWords in preliterate_phonics.json, got ${prelit.sightWords?.length || 0}.`);
@@ -198,7 +199,7 @@ function buildClipCatalog() {
   }
 
   const langMetaMap = {};
-  for (const code of languages) {
+  for (const code of bankLanguages) {
     const info = i18n?.languages?.[code];
     langMetaMap[code] = {
       label: (info && info.label) || LANGUAGE_NAMES[code] || code,
@@ -234,7 +235,7 @@ function buildClipCatalog() {
   const clips = [];
   const seenKeys = new Set();
 
-  for (const lang of languages) {
+  for (const lang of bankLanguages) {
     if (!/^[a-z]{2}$/.test(lang)) {
       throw new Error(`Invalid language code in preliterate_phonics.json: ${lang}`);
     }
@@ -274,7 +275,7 @@ function buildClipCatalog() {
   }
 
   return {
-    languages: languages.slice(),
+    languages: bankLanguages.slice(),
     itemCount: items.length,
     sightWordCount: EXPECTED_SIGHT_COUNT,
     survivalSignCount: EXPECTED_SIGN_COUNT,

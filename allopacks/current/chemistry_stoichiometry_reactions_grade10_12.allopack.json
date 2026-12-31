@@ -51,7 +51,7 @@
           },
           {
             "id": "csr-goal-scramble",
-            "label": "Win the glossary Word Scramble",
+            "label": "Try every word in Word Scramble",
             "kind": "game",
             "gameType": "wordScramble",
             "resourceRef": "csr-glossary"
@@ -59,8 +59,9 @@
           {
             "id": "csr-goal-sort",
             "label": "Complete the Stoichiometry Concept Sort",
-            "kind": "visited",
-            "resourceRef": "csr-sort"
+            "kind": "game",
+            "resourceRef": "csr-sort",
+            "gameType": "conceptSort"
           },
           {
             "id": "csr-goal-quiz",

@@ -82,6 +82,11 @@ const conceptItem = {
   },
 };
 
+const sequenceItem = {
+  type: 'timeline', id: 'sequence', title: 'Sequence',
+  data: { items: [{ date: '1', event: 'First' }, { date: '2', event: 'Second' }] },
+};
+
 describe('exported activity state and printable response space', () => {
   it('keeps one-time shared-device work live without reading or writing learner storage', async () => {
     const quiz = {
@@ -129,6 +134,90 @@ describe('exported activity state and printable response space', () => {
     expect(printed.dom.window.__alloflowLearnerWorkspace).toEqual({ nickname: '', persist: false });
     expect(printed.dom.window.__alloflowSubmissionResponseContract?.collectNamedResponses).toBeTypeOf('function');
     printed.dom.window.close();
+  });
+
+  it('keeps teacher cutouts and student cards independent when a combined pack restores or resets', async () => {
+    const html = pipeline.generateFullPackHTML([conceptItem], 'Print both copies', false, {}, {
+      includeConceptSort: true, conceptSortInteractive: true, includeTeacherKey: true, annotations: [],
+    });
+    const { dom, errors } = runtimeDom(html, [], { printExport: true });
+    try {
+      await waitForRuntime(dom);
+      const { document: doc, Event, KeyboardEvent } = dom.window;
+      const student = doc.querySelector('#main-export-content > .alloflow-resource-wrap .alloflow-cs-controls').closest('.section');
+      const teacher = doc.querySelector('.teacher-view .alloflow-cs-controls').closest('.section');
+      const pool = section => Array.from(section.querySelectorAll('.alloflow-cs-cutout .alloflow-cs-item-text'), node => node.textContent).sort();
+      const restore = () => dom.window.dispatchEvent(new Event('alloflow-responses-restored'));
+      restore();
+      expect(pool(teacher)).toEqual(['Rock', 'Water']);
+      expect(pool(student)).toEqual(['Rock', 'Water']);
+      expect(student.querySelector('.alloflow-cs-answer-key')).toBeNull();
+      expect(teacher.querySelector('.alloflow-cs-answer-key')).not.toBeNull();
+      expect(teacher.querySelector('.alloflow-cs-response')).toBeNull();
+
+      const teacherCard = teacher.querySelector('.alloflow-cs-strip');
+      teacherCard.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      teacher.querySelector('.alloflow-cs-categories [data-place-for="solid"]').click();
+      const studentCard = student.querySelector('.alloflow-cs-strip');
+      studentCard.querySelector('.alloflow-cs-response').value = 'liquid';
+      restore();
+      expect(teacherCard.parentElement.dataset.dropzoneFor).toBe('solid');
+      expect(studentCard.parentElement.dataset.dropzoneFor).toBe('liquid');
+      student.querySelector('.alloflow-cs-reset-btn').click();
+      expect(pool(student)).toEqual(['Rock', 'Water']);
+      expect(teacherCard.parentElement.dataset.dropzoneFor).toBe('solid');
+      teacher.querySelector('.alloflow-cs-reset-btn').click();
+      expect(pool(teacher)).toEqual(['Rock', 'Water']);
+      expect(pool(student)).toEqual(['Rock', 'Water']);
+      expect(errors).toEqual([]);
+    } finally {
+      dom.window.close();
+    }
+  });
+
+  it('scopes timeline controls to their cutout sheet when a resource appears twice', async () => {
+    const html = pipeline.generateFullPackHTML([sequenceItem, sequenceItem], 'Two sheets', false, {}, {
+      includeTimeline: true, timelineDisplayMode: 'cuttable-strips', timelineInteractive: true, includeTeacherKey: false, annotations: [],
+    });
+    const { dom, errors } = runtimeDom(html, [], { printExport: true });
+    try {
+      await waitForRuntime(dom);
+      const [first, second] = dom.window.document.querySelectorAll('.alloflow-tl-cuttable');
+      const original = first.querySelector('.alloflow-tl-strip');
+      const moving = second.querySelector('.alloflow-tl-strip');
+      moving.querySelector('.alloflow-tl-down').click();
+      expect(second.querySelector('.alloflow-tl-strip')).not.toBe(moving);
+      expect(first.querySelector('.alloflow-tl-strip')).toBe(original);
+      expect(errors).toEqual([]);
+    } finally {
+      dom.window.close();
+    }
+  });
+
+  it('preserves duplex print breaks only while the sheet has cutouts', () => {
+    const html = pipeline.generateFullPackHTML([conceptItem, sequenceItem], 'Cutouts', false, {}, {
+      includeConceptSort: true, includeTimeline: true, timelineDisplayMode: 'cuttable-strips', includeTeacherKey: false,
+    });
+    const dom = new JSDOM(html, { virtualConsole: new VirtualConsole() });
+    try {
+      const doc = dom.window.document;
+      const printRules = Array.from(doc.styleSheets).flatMap(sheet => Array.from(sheet.cssRules))
+        .filter(rule => rule.media?.mediaText === 'print')
+        .flatMap(rule => Array.from(rule.cssRules))
+        .filter(rule => rule.selectorText?.includes('cut') && rule.style.getPropertyValue('break-before'));
+      const breaks = sheet => {
+        const { style } = printRules.filter(rule => sheet.matches(rule.selectorText)).at(-1);
+        return ['break-before', 'break-after'].map(prop => style.getPropertyValue(prop));
+      };
+      for (const sheet of [doc.querySelector('.alloflow-cs-cutout'), doc.querySelector('.alloflow-tl-cuttable')]) {
+        expect(breaks(sheet)).toEqual(['right', 'right']);
+        // Moving all cards leaves whitespace and may leave a hidden response field.
+        sheet.querySelectorAll('.alloflow-cs-strip, .alloflow-tl-strip').forEach(card => card.remove());
+        expect(breaks(sheet)).toEqual(['auto', 'auto']);
+      }
+    } finally {
+      dom.window.close();
+    }
   });
 
   it('saves and restores Venn and concept-sort placements through the shared submission contract', async () => {

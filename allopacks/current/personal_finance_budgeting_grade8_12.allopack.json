@@ -51,7 +51,7 @@
           },
           {
             "id": "pfb-goal-scramble",
-            "label": "Win the glossary Word Scramble",
+            "label": "Try every word in Word Scramble",
             "kind": "game",
             "gameType": "wordScramble",
             "resourceRef": "pfb-glossary"
@@ -59,8 +59,9 @@
           {
             "id": "pfb-goal-sort",
             "label": "Complete the Personal Finance Concept Sort",
-            "kind": "visited",
-            "resourceRef": "pfb-sort"
+            "kind": "game",
+            "resourceRef": "pfb-sort",
+            "gameType": "conceptSort"
           },
           {
             "id": "pfb-goal-quiz",

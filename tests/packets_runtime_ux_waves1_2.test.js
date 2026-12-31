@@ -399,7 +399,8 @@ describe('2. Student offline runtime polish', () => {
     const html = buildWordSoundsHtml();
     const { d } = mountPacket(html);
     const css = d.querySelector('style').textContent;
-    expect(css).toContain('@media (max-width:480px){[data-step] .lt-bar{min-height:48px;margin:0 0 8px;flex-wrap:nowrap;justify-content:flex-end}[data-step] [data-player-stop-audio]{flex:0 0 auto;padding:6px 10px;font-size:.9rem;white-space:nowrap}}');
+    expect(css).toContain('@media (max-width:480px){[data-step] .lt-bar{min-height:48px;margin:0 0 8px;gap:6px;flex-wrap:wrap;justify-content:center}');
+    expect(css).toContain('[data-step] [data-player-stop-audio]{flex:0 1 auto;max-width:100%;padding:6px;font-size:.9rem;white-space:normal;overflow-wrap:anywhere}');
     expect(css).not.toContain('[data-step] [data-player-stop-audio]{flex-basis:100%}');
 
     // Open Reading Tools panel

@@ -1311,7 +1311,7 @@
 
     var stimCell = function (cls, it) {
       if (ranType !== 'pictures' || !own(RAN_PICTURES, it)) return '<span class="' + cls + '">' + escHtml(it) + '</span>';
-      return '<span class="' + cls + ' stim-pic"><svg viewBox="0 0 48 48" role="img" aria-label="' + escHtml(it) + '" fill="none" stroke="#000" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">' + RAN_PICTURES[it].art + '</svg></span>';
+      return '<span class="' + cls + ' stim-pic"><svg viewBox="0 0 48 48" role="img" focusable="false" aria-label="' + escHtml(it) + '" fill="none" stroke="#000" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">' + RAN_PICTURES[it].art + '</svg></span>';
     };
     var studentBody = '';
     if (k === 'ORF') {

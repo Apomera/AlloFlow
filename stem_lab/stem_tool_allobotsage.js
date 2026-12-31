@@ -46,7 +46,6 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
 
 (function() {
   'use strict';
-  (function(){if(typeof document==='undefined'||!document.head||document.getElementById('allo-allobotsage-mob200-css'))return;var _m=document.createElement('style');_m.id='allo-allobotsage-mob200-css';_m.textContent="@media screen and (max-width:480px){[data-stem-tool-shell=\"alloBotSage\"],[data-stem-tool-shell=\"alloBotSage\"] :is(main,section,article,div,label,form,fieldset,nav,header,aside,ul,li){box-sizing:border-box;min-width:0;max-width:100%}[data-stem-tool-shell=\"alloBotSage\"] .flex{flex-wrap:wrap}[data-stem-tool-shell=\"alloBotSage\"] .grid{grid-template-columns:minmax(0,1fr)}[data-stem-tool-shell=\"alloBotSage\"] table{display:block;max-width:100%;overflow-x:auto}[data-stem-tool-shell=\"alloBotSage\"] .whitespace-nowrap{white-space:normal}[data-stem-tool-shell=\"alloBotSage\"] :is(select,input,textarea){box-sizing:border-box;max-width:100%;min-width:0}[data-stem-tool-shell=\"alloBotSage\"] :is(h1,h2,h3,h4,th,td,p,span,button,a,[role=\"tab\"],summary,details,li){max-width:100%;min-width:0;overflow-wrap:anywhere;word-break:break-word}[data-stem-tool-shell=\"alloBotSage\"] :is(button,a){white-space:normal}}";document.head.appendChild(_m);})();
 
   var _absCombatGen = 0;
   var _absCombatTimers = [];
@@ -2856,709 +2855,10 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
     };
   }
 
-  // ── Pure Cross-Tool STEAM Mastery Graph & Spaced-Review Engine ──
-  var ABS_DEFAULT_DOMAINS = [
-    { id: 'spaceExplorer', label: 'Space Explorer', prerequisites: [], color: '#a855f7' },
-    { id: 'mathLab', label: 'Math Lab', prerequisites: [], color: '#38bdf8' },
-    { id: 'roadReady', label: 'RoadReady', prerequisites: ['mathLab'], color: '#f59e0b' },
-    { id: 'wordSounds', label: 'Word Sounds', prerequisites: [], color: '#ec4899' },
-    { id: 'writeCraft', label: 'WriteCraft', prerequisites: ['wordSounds'], color: '#34d399' },
-    { id: 'immersiveReader', label: 'Immersive Reader', prerequisites: ['wordSounds'], color: '#60a5fa' }
-  ];
-
-  var ABS_MASTERY_PRESETS = [
-    {
-      id: 'balanced_steam', label: 'Cross-STEAM Mastery',
-      domains: ABS_DEFAULT_DOMAINS,
-      attempts: [
-        { domainId: 'spaceExplorer', correct: true, daysAgo: 2 }, { domainId: 'spaceExplorer', correct: true, daysAgo: 1 },
-        { domainId: 'mathLab', correct: true, daysAgo: 1 }, { domainId: 'mathLab', correct: true, daysAgo: 0 },
-        { domainId: 'roadReady', correct: true, daysAgo: 3 }, { domainId: 'roadReady', correct: false, daysAgo: 2 },
-        { domainId: 'wordSounds', correct: true, daysAgo: 1 }, { domainId: 'wordSounds', correct: true, daysAgo: 1 },
-        { domainId: 'writeCraft', correct: true, daysAgo: 4 }, { domainId: 'writeCraft', correct: true, daysAgo: 2 },
-        { domainId: 'immersiveReader', correct: true, daysAgo: 5 }, { domainId: 'immersiveReader', correct: false, daysAgo: 4 }
-      ]
-    },
-    {
-      id: 'due_review', label: 'Due for Review',
-      domains: ABS_DEFAULT_DOMAINS,
-      attempts: [
-        { domainId: 'spaceExplorer', correct: false, daysAgo: 12 }, { domainId: 'spaceExplorer', correct: true, daysAgo: 14 },
-        { domainId: 'mathLab', correct: false, daysAgo: 9 }, { domainId: 'mathLab', correct: false, daysAgo: 8 },
-        { domainId: 'roadReady', correct: true, daysAgo: 10 },
-        { domainId: 'wordSounds', correct: true, daysAgo: 1 }, { domainId: 'wordSounds', correct: true, daysAgo: 0 },
-        { domainId: 'writeCraft', correct: false, daysAgo: 7 },
-        { domainId: 'immersiveReader', correct: true, daysAgo: 6 }
-      ]
-    },
-    {
-      id: 'fresh_explorer', label: 'Fresh Explorer',
-      domains: ABS_DEFAULT_DOMAINS,
-      attempts: [
-        { domainId: 'mathLab', correct: true, daysAgo: 0 }, { domainId: 'mathLab', correct: true, daysAgo: 0 },
-        { domainId: 'wordSounds', correct: true, daysAgo: 1 }
-      ]
-    }
-  ];
-
-  function analyzeStudyMasteryGraph(opts) {
-    opts = (opts && typeof opts === 'object') ? opts : {};
-    var rawDomains = Array.isArray(opts.domains) && opts.domains.length ? opts.domains : ABS_DEFAULT_DOMAINS;
-    var rawAttempts = Array.isArray(opts.attempts) ? opts.attempts : [];
-    var prereqThreshold = (typeof opts.prereqThreshold === 'number' && isFinite(opts.prereqThreshold) && opts.prereqThreshold > 0)
-      ? Math.max(10, Math.min(100, opts.prereqThreshold)) : 60;
-    var transferThreshold = (typeof opts.transferThreshold === 'number' && isFinite(opts.transferThreshold) && opts.transferThreshold > 0)
-      ? Math.max(10, Math.min(100, opts.transferThreshold)) : 50;
-    var extraDaysOffset = (typeof opts.daysOffset === 'number' && isFinite(opts.daysOffset)) ? Math.max(0, opts.daysOffset) : 0;
-
-    // Group attempts by domainId
-    var attemptsByDom = Object.create(null);
-    for (var ai = 0; ai < rawAttempts.length; ai++) {
-      var att = rawAttempts[ai];
-      if (!att || typeof att !== 'object') continue;
-      var did = String(att.domainId || att.domain || att.sourceTool || '');
-      if (!did) continue;
-      if (!attemptsByDom[did]) attemptsByDom[did] = [];
-      attemptsByDom[did].push(att);
-    }
-
-    // First pass: mastery percentage + spaced-review urgency per domain
-    var domainMap = Object.create(null);
-    var domainList = rawDomains.map(function (dom, idx) {
-      var id = String((dom && dom.id) || ('domain_' + idx));
-      var label = String((dom && dom.label) || id);
-      var prereqs = Array.isArray(dom && dom.prerequisites) ? dom.prerequisites.map(String) : [];
-      var dAttempts = attemptsByDom[id] || [];
-      var attemptCount = dAttempts.length;
-      var correctCount = 0;
-      var minDaysAgo = Infinity;
-      var lastWasWrong = false;
-
-      for (var j = 0; j < dAttempts.length; j++) {
-        var a = dAttempts[j];
-        var ok = a.correct === true || a.result === 'hit' || a.result === 'crit';
-        if (ok) correctCount += 1;
-        var da = (typeof a.daysAgo === 'number' && isFinite(a.daysAgo)) ? Math.max(0, a.daysAgo) : 0;
-        if (da < minDaysAgo) {
-          minDaysAgo = da;
-          lastWasWrong = !ok;
-        } else if (da === minDaysAgo && !ok) {
-          lastWasWrong = true;
-        }
-      }
-
-      var accuracyPct = attemptCount > 0 ? (correctCount / attemptCount) * 100 : null;
-      var totalCount = (dom && typeof dom.total === 'number' && dom.total > 0) ? dom.total : ((dom && typeof dom.totalSpells === 'number' && dom.totalSpells > 0) ? dom.totalSpells : 0);
-      var unlockedCount = (dom && typeof dom.unlocked === 'number' && dom.unlocked >= 0) ? dom.unlocked : ((dom && typeof dom.unlockedSpells === 'number' && dom.unlockedSpells >= 0) ? dom.unlockedSpells : 0);
-      var unlockPct = totalCount > 0 ? Math.max(0, Math.min(100, (unlockedCount / totalCount) * 100)) : null;
-
-      var masteryPct = 0;
-      if (dom && typeof dom.masteryPct === 'number' && isFinite(dom.masteryPct)) {
-        masteryPct = Math.max(0, Math.min(100, dom.masteryPct));
-      } else if (dom && typeof dom.mastery === 'number' && isFinite(dom.mastery)) {
-        masteryPct = Math.max(0, Math.min(100, dom.mastery <= 1 ? dom.mastery * 100 : dom.mastery));
-      } else if (accuracyPct !== null) {
-        masteryPct = accuracyPct;
-      } else if (unlockPct !== null) {
-        masteryPct = unlockPct;
-      }
-
-      var baseDays = (attemptCount > 0 && isFinite(minDaysAgo))
-        ? minDaysAgo
-        : ((dom && typeof dom.daysSinceReview === 'number' && isFinite(dom.daysSinceReview)) ? Math.max(0, dom.daysSinceReview) : 0);
-      var daysSinceLastReview = baseDays + extraDaysOffset;
-
-      // Ebbinghaus stability S (days) grows with successful retrievals
-      var stabilityDays = 1.5 * (1 + 0.8 * correctCount);
-      var retentionEstimate = Math.exp(-daysSinceLastReview / stabilityDays);
-      var reviewUrgency = 0;
-      if (attemptCount > 0 || (dom && typeof dom.daysSinceReview === 'number')) {
-        var forgettingPressure = 1 - retentionEstimate;
-        var errorPressure = 1 - (masteryPct / 100);
-        var backfireBoost = lastWasWrong ? 0.2 : 0;
-        reviewUrgency = Math.max(0, Math.min(100, (0.55 * forgettingPressure + 0.45 * errorPressure + backfireBoost) * 100));
-      } else {
-        reviewUrgency = masteryPct > 0 ? Math.max(0, Math.min(100, (1 - Math.exp(-daysSinceLastReview / 2.5)) * 60 + (100 - masteryPct) * 0.35)) : 35;
-      }
-
-      var rec = {
-        id: id,
-        label: label,
-        color: (dom && dom.color) || '#a855f7',
-        prerequisites: prereqs,
-        attemptCount: attemptCount,
-        correctCount: correctCount,
-        accuracyPct: accuracyPct,
-        unlockPct: unlockPct,
-        masteryPct: masteryPct,
-        daysSinceLastReview: daysSinceLastReview,
-        stabilityDays: stabilityDays,
-        retentionEstimate: retentionEstimate,
-        reviewUrgency: reviewUrgency,
-        lastWasWrong: lastWasWrong,
-        prerequisiteReadiness: 1,
-        isReady: true,
-        missingPrerequisites: []
-      };
-      domainMap[id] = rec;
-      return rec;
-    });
-
-    // Second pass: prerequisite readiness
-    var readinessSum = 0;
-    for (var di = 0; di < domainList.length; di++) {
-      var item = domainList[di];
-      if (!item.prerequisites.length) {
-        item.prerequisiteReadiness = 1;
-        item.isReady = true;
-        item.missingPrerequisites = [];
-      } else {
-        var satSum = 0;
-        var missing = [];
-        for (var pi = 0; pi < item.prerequisites.length; pi++) {
-          var pid = item.prerequisites[pi];
-          var pm = domainMap[pid] ? domainMap[pid].masteryPct : 0;
-          satSum += Math.min(1, pm / prereqThreshold);
-          if (pm < prereqThreshold) missing.push(pid);
-        }
-        item.prerequisiteReadiness = satSum / item.prerequisites.length;
-        item.missingPrerequisites = missing;
-        item.isReady = missing.length === 0;
-      }
-      readinessSum += item.prerequisiteReadiness;
-    }
-
-    // Third pass: cross-domain STEAM transfer bridge density
-    var N = domainList.length;
-    var allPairPossible = N >= 2 ? (N * (N - 1)) / 2 : 0;
-    var fluentCount = 0;
-    for (var fi = 0; fi < N; fi++) {
-      if (domainList[fi].masteryPct >= transferThreshold) fluentCount += 1;
-    }
-    var allPairActive = fluentCount >= 2 ? (fluentCount * (fluentCount - 1)) / 2 : 0;
-    var allPairBridgeDensity = allPairPossible > 0 ? (allPairActive / allPairPossible) : 0;
-
-    var activeBridges = [];
-    var possibleBridgeCount = allPairPossible;
-    var activeBridgeCount = allPairActive;
-    var transferBridgeDensity = allPairBridgeDensity;
-
-    if (Array.isArray(opts.bridges) && opts.bridges.length > 0) {
-      possibleBridgeCount = opts.bridges.length;
-      activeBridgeCount = 0;
-      for (var bi = 0; bi < opts.bridges.length; bi++) {
-        var br = opts.bridges[bi];
-        if (!br) continue;
-        var fromId = String(br.from || br.fromId || '');
-        var toId = String(br.to || br.toId || '');
-        var dA = domainMap[fromId], dB = domainMap[toId];
-        if (dA && dB && fromId !== toId && dA.masteryPct >= transferThreshold && dB.masteryPct >= transferThreshold) {
-          activeBridgeCount += 1;
-          activeBridges.push({ from: fromId, to: toId, strength: Math.min(dA.masteryPct, dB.masteryPct) / 100 });
-        }
-      }
-      transferBridgeDensity = possibleBridgeCount > 0 ? (activeBridgeCount / possibleBridgeCount) : 0;
-    } else {
-      for (var i = 0; i < N; i++) {
-        for (var k = i + 1; k < N; k++) {
-          if (domainList[i].masteryPct >= transferThreshold && domainList[k].masteryPct >= transferThreshold) {
-            activeBridges.push({
-              from: domainList[i].id,
-              to: domainList[k].id,
-              strength: Math.min(domainList[i].masteryPct, domainList[k].masteryPct) / 100
-            });
-          }
-        }
-      }
-    }
-
-    var priorityQueue = domainList.slice().sort(function (a, b) { return b.reviewUrgency - a.reviewUrgency; });
-    var overallMasteryPct = N > 0 ? (domainList.reduce(function (s, x) { return s + x.masteryPct; }, 0) / N) : 0;
-    var meanReviewUrgency = N > 0 ? (domainList.reduce(function (s, x) { return s + x.reviewUrgency; }, 0) / N) : 0;
-    var overallPrereqReadiness = N > 0 ? (readinessSum / N) : 1;
-
-    return {
-      domains: domainList,
-      priorityQueue: priorityQueue,
-      highestUrgencyDomain: priorityQueue[0] || null,
-      overallMasteryPct: overallMasteryPct,
-      meanReviewUrgency: meanReviewUrgency,
-      overallPrereqReadiness: overallPrereqReadiness,
-      activeBridgeCount: activeBridgeCount,
-      possibleBridgeCount: possibleBridgeCount,
-      transferBridgeDensity: transferBridgeDensity,
-      allPairBridgeDensity: allPairBridgeDensity,
-      activeBridges: activeBridges,
-      prereqThreshold: prereqThreshold,
-      transferThreshold: transferThreshold
-    };
-  }
-
-  function _absClampedDpr() {
-    var raw = (typeof window !== 'undefined' && typeof window.devicePixelRatio === 'number' && isFinite(window.devicePixelRatio))
-      ? window.devicePixelRatio : 1;
-    return Math.max(1, Math.min(2.5, raw));
-  }
-
-  function _absIsReducedMotion(propRM) {
-    if (propRM === true) return true;
-    try {
-      if (typeof document !== 'undefined') {
-        if (document.documentElement && document.documentElement.classList && document.documentElement.classList.contains('reduce-motion')) return true;
-        if (document.body && document.body.classList && document.body.classList.contains('reduce-motion')) return true;
-        if (typeof document.querySelector === 'function' && document.querySelector('.reduce-motion')) return true;
-      }
-      if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
-        var mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-        if (mq && mq.matches) return true;
-      }
-    } catch (_) {}
-    return false;
-  }
-
-  function _absStemPalette(isDark, isContrast) {
-    var themeName = isContrast ? 'contrast' : (isDark ? 'dark' : 'light');
-    var p = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
-      ? window.AlloStemTheme.palette(themeName) : null;
-    if (isContrast) {
-      return {
-        panel: (p && p.panel) || '#000000', canvas: (p && p.canvas) || '#000000',
-        ink: (p && p.ink) || '#ffffff', muted: (p && p.muted) || '#fde047',
-        border: (p && p.border) || '#ffff00', buttonBg: (p && p.buttonBg) || '#000000',
-        buttonText: (p && p.buttonText) || '#00ff00',
-        masteryFill: 'rgba(0,255,0,0.24)', masteryStroke: '#00ff00',
-        urgencyFill: 'rgba(255,255,0,0.22)', urgencyStroke: '#ffff00',
-        bridgeCol: '#00ffff', grid: '#333333'
-      };
-    }
-    if (isDark) {
-      return {
-        panel: (p && p.panel) || '#0f172a', canvas: (p && p.canvas) || '#020617',
-        ink: (p && p.ink) || '#f8fafc', muted: (p && p.muted) || '#94a3b8',
-        border: (p && p.border) || '#334155', buttonBg: (p && p.buttonBg) || '#1e293b',
-        buttonText: (p && p.buttonText) || '#f8fafc',
-        masteryFill: 'rgba(56,189,248,0.24)', masteryStroke: '#38bdf8',
-        urgencyFill: 'rgba(251,113,133,0.22)', urgencyStroke: '#fb7185',
-        bridgeCol: '#a78bfa', grid: '#1e293b'
-      };
-    }
-    return {
-      panel: (p && p.panel) || '#f8fafc', canvas: (p && p.canvas) || '#ffffff',
-      ink: (p && p.ink) || '#0f172a', muted: (p && p.muted) || '#475569',
-      border: (p && p.border) || '#cbd5e1', buttonBg: (p && p.buttonBg) || '#f1f5f9',
-      buttonText: (p && p.buttonText) || '#0f172a',
-      masteryFill: 'rgba(2,132,199,0.20)', masteryStroke: '#0284c7',
-      urgencyFill: 'rgba(190,18,60,0.18)', urgencyStroke: '#be123c',
-      bridgeCol: '#7c3aed', grid: '#e2e8f0'
-    };
-  }
-
-  function AlloBotMasteryGraphCanvas(props) {
-    var React = (props && props.React) || (typeof window !== 'undefined' && window.React);
-    if (!React) return null;
-    var h = React.createElement;
-    var isContrast = !!(props && props.isContrast);
-    var isDark = !isContrast && !!(props && props.isDark);
-    var propRM = !!(props && props.reduceMotion);
-    var pal = _absStemPalette(isDark, isContrast);
-
-    var stMode = React.useState('radar'); var chartMode = stMode[0], setChartMode = stMode[1];
-    var stPreset = React.useState('balanced_steam'); var presetId = stPreset[0], setPresetId = stPreset[1];
-    var stDays = React.useState(0); var daysOffset = stDays[0], setDaysOffset = stDays[1];
-    var stThresh = React.useState(50); var transferThresh = stThresh[0], setTransferThresh = stThresh[1];
-    var stBoxW = React.useState(520); var boxW = stBoxW[0], setBoxW = stBoxW[1];
-    var stDesc = React.useState(''); var gaDesc = stDesc[0], setGaDesc = stDesc[1];
-    var stStep = React.useState(0); var stepIdx = stStep[0], setStepIdx = stStep[1];
-    var stPlay = React.useState(false); var isSonifying = stPlay[0], setIsSonifying = stPlay[1];
-    var stAnim = React.useState(false); var animating = stAnim[0], setAnimating = stAnim[1];
-    var stSweep = React.useState(1); var sweepT = stSweep[0], setSweepT = stSweep[1];
-
-    var wrapRef = React.useRef(null);
-    var canvasRef = React.useRef(null);
-
-    var selectedPreset = ABS_MASTERY_PRESETS[0];
-    for (var pi = 0; pi < ABS_MASTERY_PRESETS.length; pi++) {
-      if (ABS_MASTERY_PRESETS[pi].id === presetId) { selectedPreset = ABS_MASTERY_PRESETS[pi]; break; }
-    }
-    var useLive = presetId === 'live' && Array.isArray(props && props.liveDomains) && props.liveDomains.length > 0;
-    var graph = analyzeStudyMasteryGraph({
-      domains: useLive ? props.liveDomains : selectedPreset.domains,
-      attempts: useLive ? (props.liveAttempts || []) : selectedPreset.attempts,
-      daysOffset: daysOffset,
-      transferThreshold: transferThresh
-    });
-
-    var gaSamples = graph.domains.map(function (dm, idx) {
-      return { x: idx, y: Number(dm.masteryPct.toFixed(1)), label: dm.label + ' (mastery ' + Math.round(dm.masteryPct) + '%, urgency ' + Math.round(dm.reviewUrgency) + '%)' };
-    });
-
-    React.useEffect(function () {
-      var el = wrapRef.current;
-      if (!el) return undefined;
-      var measure = function () {
-        var w = el.clientWidth || 520;
-        setBoxW(Math.max(260, Math.min(820, Math.round(w))));
-      };
-      measure();
-      var RO = (typeof ResizeObserver === 'function')
-        ? ResizeObserver
-        : ((typeof window !== 'undefined' && typeof window.ResizeObserver === 'function') ? window.ResizeObserver : null);
-      if (RO) {
-        var ro = new RO(measure);
-        ro.observe(el);
-        return function () { ro.disconnect(); };
-      }
-      if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
-        window.addEventListener('resize', measure);
-        return function () { window.removeEventListener('resize', measure); };
-      }
-      return undefined;
-    }, []);
-
-    React.useEffect(function () {
-      if (!animating) return undefined;
-      if (_absIsReducedMotion(propRM) || (typeof document !== 'undefined' && document.hidden)) {
-        setSweepT(1);
-        setAnimating(false);
-        return undefined;
-      }
-      var rafId = null;
-      var t0 = null;
-      var tick = function (now) {
-        if (_absIsReducedMotion(propRM) || (typeof document !== 'undefined' && document.hidden)) {
-          setSweepT(1);
-          setAnimating(false);
-          return;
-        }
-        if (t0 === null) t0 = now;
-        var prog = Math.min(1, (now - t0) / 1000);
-        setSweepT(prog);
-        if (prog < 1) rafId = window.requestAnimationFrame(tick);
-        else setAnimating(false);
-      };
-      if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
-        rafId = window.requestAnimationFrame(tick);
-      } else {
-        setSweepT(1);
-        setAnimating(false);
-      }
-      return function () {
-        if (rafId != null && typeof window !== 'undefined' && typeof window.cancelAnimationFrame === 'function') {
-          window.cancelAnimationFrame(rafId);
-        }
-      };
-    }, [animating, propRM]);
-
-    React.useEffect(function () {
-      var canvas = canvasRef.current;
-      if (!canvas) return;
-      var cssW = Math.max(260, boxW);
-      var cssH = 264;
-      var dpr = _absClampedDpr();
-      canvas.width = Math.round(cssW * dpr);
-      canvas.height = Math.round(cssH * dpr);
-      canvas.style.width = cssW + 'px';
-      canvas.style.height = cssH + 'px';
-      canvas.setAttribute('data-hidpi-dpr', String(dpr));
-      var ctx2 = canvas.getContext && canvas.getContext('2d');
-      if (!ctx2 || typeof ctx2.fillRect !== 'function' || typeof ctx2.beginPath !== 'function' || typeof ctx2.stroke !== 'function' || typeof ctx2.arc !== 'function') return;
-      if (typeof ctx2.setTransform === 'function') ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-      ctx2.fillStyle = pal.canvas;
-      ctx2.fillRect(0, 0, cssW, cssH);
-
-      var domains = graph.domains;
-      var N = domains.length;
-      var mix = Math.max(0.1, Math.min(1, sweepT));
-
-      if (chartMode === 'radar' && N >= 3) {
-        var cx = cssW * 0.5;
-        var cy = cssH * 0.54;
-        var maxR = Math.min(cssW * 0.32, cssH * 0.34);
-
-        // Concentric radar rings
-        ctx2.strokeStyle = pal.grid;
-        ctx2.lineWidth = 1;
-        [0.25, 0.5, 0.75, 1.0].forEach(function (frac) {
-          ctx2.beginPath();
-          ctx2.arc(cx, cy, maxR * frac, 0, Math.PI * 2);
-          ctx2.stroke();
-        });
-
-        var ptAt = function (idx, valPct) {
-          var ang = -Math.PI / 2 + (idx / N) * Math.PI * 2;
-          var r = (Math.max(0, Math.min(100, valPct)) / 100) * maxR * mix;
-          return { x: cx + Math.cos(ang) * r, y: cy + Math.sin(ang) * r, ax: cx + Math.cos(ang) * (maxR + 14), ay: cy + Math.sin(ang) * (maxR + 14) };
-        };
-
-        // Spokes
-        for (var si = 0; si < N; si++) {
-          var endPt = ptAt(si, 100 / mix);
-          ctx2.strokeStyle = pal.grid;
-          ctx2.beginPath();
-          if (typeof ctx2.moveTo === 'function') ctx2.moveTo(cx, cy);
-          if (typeof ctx2.lineTo === 'function') ctx2.lineTo(endPt.x, endPt.y);
-          ctx2.stroke();
-        }
-
-        // Cross-domain transfer bridge chords
-        var idxById = Object.create(null);
-        domains.forEach(function (dm, i) { idxById[dm.id] = i; });
-        if (typeof ctx2.save === 'function') ctx2.save();
-        if (typeof ctx2.setLineDash === 'function') ctx2.setLineDash([4, 4]);
-        ctx2.strokeStyle = pal.bridgeCol;
-        ctx2.lineWidth = 1.2;
-        graph.activeBridges.forEach(function (br) {
-          var ia = idxById[br.from], ib = idxById[br.to];
-          if (ia == null || ib == null) return;
-          var pA = ptAt(ia, domains[ia].masteryPct);
-          var pB = ptAt(ib, domains[ib].masteryPct);
-          ctx2.beginPath();
-          if (typeof ctx2.moveTo === 'function') ctx2.moveTo(pA.x, pA.y);
-          if (typeof ctx2.lineTo === 'function') ctx2.lineTo(pB.x, pB.y);
-          ctx2.stroke();
-        });
-        if (typeof ctx2.restore === 'function') ctx2.restore();
-
-        // Mastery polygon
-        ctx2.fillStyle = pal.masteryFill;
-        ctx2.strokeStyle = pal.masteryStroke;
-        ctx2.lineWidth = 2.4;
-        ctx2.beginPath();
-        domains.forEach(function (dm, i) {
-          var pt = ptAt(i, dm.masteryPct);
-          if (i === 0 && typeof ctx2.moveTo === 'function') ctx2.moveTo(pt.x, pt.y);
-          else if (typeof ctx2.lineTo === 'function') ctx2.lineTo(pt.x, pt.y);
-        });
-        if (typeof ctx2.closePath === 'function') ctx2.closePath();
-        if (typeof ctx2.fill === 'function') ctx2.fill();
-        ctx2.stroke();
-
-        // Spaced-review urgency polygon
-        ctx2.fillStyle = pal.urgencyFill;
-        ctx2.strokeStyle = pal.urgencyStroke;
-        ctx2.lineWidth = 2;
-        ctx2.beginPath();
-        domains.forEach(function (dm, i) {
-          var pt = ptAt(i, dm.reviewUrgency);
-          if (i === 0 && typeof ctx2.moveTo === 'function') ctx2.moveTo(pt.x, pt.y);
-          else if (typeof ctx2.lineTo === 'function') ctx2.lineTo(pt.x, pt.y);
-        });
-        if (typeof ctx2.closePath === 'function') ctx2.closePath();
-        if (typeof ctx2.fill === 'function') ctx2.fill();
-        ctx2.stroke();
-
-        // Nodes + active stepped ring
-        domains.forEach(function (dm, i) {
-          var pt = ptAt(i, dm.masteryPct);
-          ctx2.fillStyle = pal.masteryStroke;
-          ctx2.beginPath(); ctx2.arc(pt.x, pt.y, 4.5, 0, Math.PI * 2); if (typeof ctx2.fill === 'function') ctx2.fill();
-          if (i === (stepIdx % N)) {
-            ctx2.strokeStyle = pal.ink;
-            ctx2.lineWidth = 2;
-            ctx2.beginPath(); ctx2.arc(pt.x, pt.y, 8, 0, Math.PI * 2); ctx2.stroke();
-          }
-          if (typeof ctx2.fillText === 'function') {
-            ctx2.fillStyle = pal.ink;
-            ctx2.font = 'bold 10px system-ui, sans-serif';
-            ctx2.fillText(dm.label.split(' ')[0], pt.ax - 18, pt.ay + 3);
-          }
-        });
-      } else {
-        // Grouped Bar View: Mastery vs Review Urgency per domain
-        var padL = 32, padR = 16, baseY = 218, topY = 34;
-        var plotW = cssW - padL - padR;
-        var groupW = plotW / Math.max(1, N);
-        var barW = Math.max(8, Math.min(24, groupW * 0.34));
-        ctx2.strokeStyle = pal.muted;
-        ctx2.lineWidth = 1.4;
-        ctx2.beginPath();
-        if (typeof ctx2.moveTo === 'function') ctx2.moveTo(padL, baseY);
-        if (typeof ctx2.lineTo === 'function') ctx2.lineTo(cssW - padR, baseY);
-        ctx2.stroke();
-
-        domains.forEach(function (dm, i) {
-          var gx = padL + i * groupW + groupW * 0.14;
-          var mh = (dm.masteryPct / 100) * (baseY - topY) * mix;
-          var uh = (dm.reviewUrgency / 100) * (baseY - topY) * mix;
-          ctx2.fillStyle = pal.masteryStroke;
-          ctx2.fillRect(gx, baseY - mh, barW, mh);
-          ctx2.fillStyle = pal.urgencyStroke;
-          ctx2.fillRect(gx + barW + 4, baseY - uh, barW, uh);
-          if (i === (stepIdx % Math.max(1, N))) {
-            ctx2.strokeStyle = pal.ink;
-            ctx2.lineWidth = 2;
-            ctx2.beginPath(); ctx2.arc(gx + barW, baseY - mh - 8, 5, 0, Math.PI * 2); ctx2.stroke();
-          }
-          if (typeof ctx2.fillText === 'function') {
-            ctx2.fillStyle = pal.ink;
-            ctx2.font = 'bold 10px system-ui, sans-serif';
-            ctx2.fillText(dm.label.split(' ')[0].slice(0, 7), gx, baseY + 15);
-          }
-        });
-      }
-
-      if (typeof ctx2.fillText === 'function') {
-        ctx2.fillStyle = pal.ink;
-        ctx2.font = 'bold 11px system-ui, sans-serif';
-        ctx2.fillText('Mastery ' + graph.overallMasteryPct.toFixed(0) + '% \u00B7 Review Urgency ' + graph.meanReviewUrgency.toFixed(0) + '% \u00B7 Transfer Bridges ' + (graph.transferBridgeDensity * 100).toFixed(0) + '%', 14, 18);
-      }
-    }, [boxW, graph, chartMode, sweepT, stepIdx, isDark, isContrast]);
-
-    var getGA = function () {
-      return (typeof window !== 'undefined' && ((window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess)) || null;
-    };
-    var handleDescribe = function () {
-      var ga = getGA();
-      var top = graph.highestUrgencyDomain;
-      var summary = 'STEAM mastery ' + graph.overallMasteryPct.toFixed(1) + '%, mean review urgency ' + graph.meanReviewUrgency.toFixed(1) + '%, prerequisite readiness ' + (graph.overallPrereqReadiness * 100).toFixed(0) + '%, transfer bridge density ' + (graph.transferBridgeDensity * 100).toFixed(0) + '%' + (top ? ('. Top review priority: ' + top.label + '.') : '.');
-      if (ga && typeof ga.describeGraph === 'function') {
-        var r = ga.describeGraph(gaSamples, { name: 'Cross-tool STEAM mastery graph', xLabel: 'domain', yLabel: 'mastery %' });
-        if (r && r.text) summary = r.text + ' ' + summary;
-      }
-      setGaDesc(summary);
-      if (ga && typeof ga.announceNow === 'function') ga.announceNow(summary, props && props.announceToSR);
-      else if (props && typeof props.announceToSR === 'function') props.announceToSR(summary);
-    };
-    var handleSonify = function () {
-      var ga = getGA();
-      if (!ga || typeof ga.sonifyPlan !== 'function' || typeof ga.playPlan !== 'function') {
-        setGaDesc('Audio sonification helper unavailable in this environment.');
-        return;
-      }
-      if (isSonifying && typeof ga.stop === 'function') {
-        ga.stop();
-        setIsSonifying(false);
-        return;
-      }
-      var plan = ga.sonifyPlan(gaSamples, { name: 'STEAM mastery radar' });
-      ga.playPlan(plan, { key: 'allobot-mastery-graph' });
-      setIsSonifying(true);
-    };
-    var handleStepKeyDown = function (e) {
-      var ga = getGA();
-      if (ga && typeof ga.stepperKeyDown === 'function') {
-        ga.stepperKeyDown(e, {
-          points: gaSamples,
-          index: stepIdx,
-          onMove: function (nextIdx) {
-            setStepIdx(nextIdx);
-            var pt = gaSamples[nextIdx];
-            var msg = pt && typeof ga.pointText === 'function' ? ga.pointText(pt) : ('Domain ' + (nextIdx + 1));
-            setGaDesc(msg);
-            if (typeof ga.announceNow === 'function') ga.announceNow(msg, props && props.announceToSR);
-          }
-        });
-      }
-    };
-
-    var btnStyle = function (active) {
-      return {
-        minHeight: 44,
-        padding: '8px 12px',
-        borderRadius: 8,
-        border: '1px solid ' + (active ? pal.masteryStroke : pal.border),
-        background: active ? pal.masteryFill : pal.buttonBg,
-        color: pal.buttonText,
-        fontWeight: 700,
-        fontSize: 12,
-        cursor: 'pointer'
-      };
-    };
-
-    return h('section', {
-      'data-allobot-mastery-lab': 'true',
-      'aria-labelledby': 'allobot-mastery-heading',
-      style: {
-        background: pal.panel,
-        color: pal.ink,
-        border: '1px solid ' + pal.border,
-        borderRadius: 16,
-        padding: 14,
-        marginBottom: 18
-      }
-    },
-      h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 10 } },
-        h('div', null,
-          h('h3', { id: 'allobot-mastery-heading', style: { margin: 0, fontSize: 15, fontWeight: 800, color: pal.ink } },
-            'Cross-Tool STEAM Mastery & Spaced-Review Radar'),
-          h('p', { id: 'allobot-mastery-caption', style: { margin: '2px 0 0', fontSize: 12, color: pal.muted } },
-            'Mastery ' + graph.overallMasteryPct.toFixed(0) + '% \u00B7 Prereq Readiness ' + (graph.overallPrereqReadiness * 100).toFixed(0) + '% \u00B7 Transfer Bridges ' + graph.activeBridgeCount + '/' + graph.possibleBridgeCount + ' (' + (graph.transferBridgeDensity * 100).toFixed(0) + '%)')
-        ),
-        h('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap' } },
-          h('button', { type: 'button', 'data-allobot-chart-mode': 'radar', 'aria-pressed': chartMode === 'radar' ? 'true' : 'false', style: btnStyle(chartMode === 'radar'), onClick: function () { setChartMode('radar'); } }, 'Radar View'),
-          h('button', { type: 'button', 'data-allobot-chart-mode': 'bar', 'aria-pressed': chartMode === 'bar' ? 'true' : 'false', style: btnStyle(chartMode === 'bar'), onClick: function () { setChartMode('bar'); } }, 'Bar View'),
-          h('button', { type: 'button', 'data-allobot-sweep-btn': 'true', style: btnStyle(animating), onClick: function () { setSweepT(0.1); setAnimating(true); } }, 'Pulse Sweep \u2192')
-        )
-      ),
-      h('div', { ref: wrapRef, style: { width: '100%', overflow: 'hidden', borderRadius: 10, border: '1px solid ' + pal.border, background: pal.canvas } },
-        h('canvas', {
-          ref: canvasRef,
-          role: 'img',
-          'aria-labelledby': 'allobot-mastery-heading',
-          'aria-describedby': 'allobot-mastery-caption',
-          'data-allobot-mastery-canvas': 'true',
-          style: { display: 'block', width: '100%', height: 264 }
-        })
-      ),
-      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 10 } },
-        h('button', { type: 'button', 'aria-pressed': presetId === 'live' ? 'true' : 'false', style: btnStyle(presetId === 'live'), onClick: function () { setPresetId('live'); } }, 'Live Grimoire'),
-        ABS_MASTERY_PRESETS.map(function (p) {
-          return h('button', {
-            key: p.id,
-            type: 'button',
-            'data-allobot-mastery-preset': p.id,
-            'aria-pressed': presetId === p.id ? 'true' : 'false',
-            style: btnStyle(presetId === p.id),
-            onClick: function () { setPresetId(p.id); }
-          }, p.label);
-        })
-      ),
-      h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 10, marginTop: 10 } },
-        h('div', null,
-          h('label', { htmlFor: 'allobot-days-offset', style: { display: 'block', fontSize: 12, fontWeight: 700, color: pal.ink, marginBottom: 4 } },
-            'Simulate Days Elapsed: +' + daysOffset + ' d'),
-          h('input', {
-            id: 'allobot-days-offset', type: 'range', min: 0, max: 30, step: 1, value: daysOffset,
-            style: { width: '100%' },
-            onChange: function (e) { setDaysOffset(Number(e.target.value)); }
-          })
-        ),
-        h('div', null,
-          h('label', { htmlFor: 'allobot-transfer-thresh', style: { display: 'block', fontSize: 12, fontWeight: 700, color: pal.ink, marginBottom: 4 } },
-            'Transfer Bridge Threshold: ' + transferThresh + '%'),
-          h('input', {
-            id: 'allobot-transfer-thresh', type: 'range', min: 30, max: 90, step: 5, value: transferThresh,
-            style: { width: '100%' },
-            onChange: function (e) { setTransferThresh(Number(e.target.value)); }
-          })
-        )
-      ),
-      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 10 } },
-        h('button', { type: 'button', 'data-allobot-ga-describe': 'true', style: btnStyle(false), onClick: handleDescribe }, 'Describe Graph'),
-        h('button', { type: 'button', 'data-allobot-ga-sonify': 'true', 'aria-pressed': isSonifying ? 'true' : 'false', style: btnStyle(isSonifying), onClick: handleSonify }, isSonifying ? 'Stop Audio' : 'Sonify Mastery'),
-        h('button', {
-          type: 'button',
-          'data-allobot-ga-step': 'true',
-          style: btnStyle(false),
-          onKeyDown: handleStepKeyDown,
-          onClick: function () {
-            var next = (stepIdx + 1) % Math.max(1, gaSamples.length);
-            setStepIdx(next);
-            var pt = gaSamples[next];
-            if (pt) setGaDesc('Stepped to ' + pt.label);
-          }
-        }, 'Step Domains (Arrows)')
-      ),
-      gaDesc ? h('p', { 'data-allobot-ga-description': 'true', role: 'status', 'aria-live': 'polite', style: { margin: '8px 0 0', fontSize: 12, color: pal.ink } }, gaDesc) : null
-    );
-  }
-
   var ALLOBOTSAGE_ENGINE = Object.freeze({
     generateOfflineSpellQuestions: generateOfflineSpellQuestions,
     diagnoseSageDistractor: diagnoseSageDistractor,
     summarizeConfidenceCalibration: summarizeConfidenceCalibration,
-    analyzeStudyMasteryGraph: analyzeStudyMasteryGraph,
     getMergedBank: getMergedBank,
     pickWeighted: pickWeighted,
     computeUnlockedSpells: computeUnlockedSpells,
@@ -3572,14 +2872,8 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
     sageIsYesterday: sageIsYesterday,
     SPELL_COUNT: SPELLBOOK.length
   });
-  var _ALLOBOTSAGE_PURE_EXPORT = Object.freeze(Object.assign({}, ALLOBOTSAGE_ENGINE, {
-    AlloBotMasteryGraphCanvas: AlloBotMasteryGraphCanvas,
-    MASTERY_PRESETS: ABS_MASTERY_PRESETS,
-    DEFAULT_DOMAINS: ABS_DEFAULT_DOMAINS
-  }));
   if (typeof window !== 'undefined') {
     window.AlloBotSagePure = ALLOBOTSAGE_ENGINE;
-    window.__alloBotSagePure = _ALLOBOTSAGE_PURE_EXPORT;
   }
 
   // ═══════════════════════════════════════════════════════════════
@@ -3683,7 +2977,6 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
   }
 
   window.StemLab.registerTool('alloBotSage', {
-    themeMode: 'native',
     _engine: ALLOBOTSAGE_ENGINE,
     icon: '\uD83E\uDDD9\u200D\u2642\uFE0F',
     label: 'AlloBot: Starbound Sage',
@@ -3915,7 +3208,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
         return h('button', {
           type: 'button',
           onClick: onClick,
-          className: 'transition-colors inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold hover:bg-slate-100 focus:ring-2 focus:ring-violet-400 focus:outline-none ' + (onHostInk ? onHostInk.trim() : 'text-slate-600'),
+          className: 'transition-colors inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 focus:ring-2 focus:ring-violet-400 focus:outline-none' + onHostInk,
           'aria-label': resolvedLabel
         }, ArrowLeft ? h(ArrowLeft, { className: 'w-3.5 h-3.5' }) : h('span', null, '\u2190'), h('span', null, resolvedLabel));
       }
@@ -3958,13 +3251,13 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           className: 'text-left p-3 rounded-xl border-2 transition-all focus:outline-none focus:ring-2 focus:ring-violet-400 '
             + (unlocked
               ? (equipped ? 'border-violet-500 bg-violet-50' : 'border-slate-200 bg-white hover:border-violet-400 hover:bg-violet-50/50')
-              : 'border-slate-200 bg-slate-50 cursor-not-allowed'),
+              : 'border-slate-200 bg-slate-50 opacity-60 cursor-not-allowed'),
           'aria-label': cardAria,
           style: unlocked ? { boxShadow: '0 1px 0 ' + s.color + '20' } : {}
         },
           h('div', { className: 'flex items-center gap-2 mb-1' },
             h('span', { className: 'text-2xl', 'aria-hidden': 'true', style: { filter: unlocked ? '' : 'grayscale(1)' } }, unlocked ? s.icon : '\uD83D\uDD12'),
-            h('span', { className: 'font-bold text-sm', style: { color: unlocked ? s.color : (isContrast ? '#ffff00' : '#475569') } }, s.name),
+            h('span', { className: 'font-bold text-sm', style: { color: unlocked ? s.color: 'var(--allo-stem-text-soft, #94a3b8)' } }, s.name),
             tier && unlocked && h('span', {
               className: 'text-[0.5625rem] font-bold px-1.5 py-0.5 rounded-md',
               style: { background: tier.bg, border: '1px solid ' + tier.border, color: tier.text },
@@ -4307,7 +3600,6 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               onClick: function(e) { if (e.target === e.currentTarget) closePreview(); }
             },
               h('div', {
-                tabIndex: 0,
                 style: { maxWidth: '560px', width: '100%', maxHeight: '90vh', overflowY: 'auto', background: '#fff', border: '2px solid ' + ps.color, borderRadius: '14px', boxShadow: '0 20px 60px rgba(0,0,0,0.4)' }
               },
                 // Header
@@ -4397,7 +3689,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           h('div', { className: 'flex items-center gap-3 mb-4' },
             !isEmbedded && (!(ctx && ctx.hostOwnsBack) ? (backBtn(function() { sfxClick(); setStemLabTool(null); }, t('stem.allobotsage.back_to_lab', 'Back to Lab'))) : null),
             h('div', { className: 'flex-1' }),
-            h('div', { className: 'text-[0.625rem] font-semibold uppercase tracking-wider ' + (onHostInk ? onHostInk.trim() : 'text-slate-600') }, t('stem.allobotsage.spellforge', 'Spellforge'))
+            h('div', { className: 'text-[0.625rem] text-slate-600 font-semibold uppercase tracking-wider' + onHostInk }, t('stem.allobotsage.spellforge', 'Spellforge'))
           ),
 
           // Hero row: Starbound Spellforge Observatory Deck
@@ -4630,36 +3922,6 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             );
           })(),
 
-          // Cross-Tool STEAM Mastery & Spaced-Review HiDPI Canvas
-          (function() {
-            var liveDomList = ABS_DEFAULT_DOMAINS.map(function(cd) {
-              var domSpells = SPELLBOOK.filter(function(sp) { return sp.sourceTool === cd.id; });
-              var unlockedInDom = domSpells.filter(function(sp) { return currentlyUnlocked.indexOf(sp.id) !== -1; }).length;
-              return Object.assign({}, cd, { totalSpells: domSpells.length, unlockedSpells: unlockedInDom });
-            });
-            var liveAtts = [];
-            var nowTs = Date.now();
-            SPELLBOOK.forEach(function(sp) {
-              var bank = getMergedBank(sp, aiChallengeCache, offlineChallengeCache);
-              bank.forEach(function(qq) {
-                var st = questionStatsMap[qq.prompt];
-                if (st && st.attempts > 0) {
-                  var daysAgo = st.lastSeen ? Math.max(0, (nowTs - st.lastSeen) / 86400000) : 1;
-                  liveAtts.push({ domainId: sp.sourceTool, correct: st.lastResult !== 'backfire', daysAgo: daysAgo });
-                }
-              });
-            });
-            return h(AlloBotMasteryGraphCanvas, {
-              React: React,
-              isDark: isDark,
-              isContrast: isContrast,
-              reduceMotion: reduceMotion,
-              announceToSR: ctx.announceToSR || announceSR,
-              liveDomains: liveDomList,
-              liveAttempts: liveAtts
-            });
-          })(),
-
           // Daily bonus
           dailyAvailable && unlockedSpells.length > 0 && h('button', {
             type: 'button',
@@ -4864,7 +4126,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           // Grimoire
           h('section', { 'aria-label': t('stem.allobotsage.grimoire', 'Grimoire'), className: 'mb-4' },
             h('div', { className: 'flex flex-wrap items-center gap-2 mb-2' },
-              h('h2', { className: 'text-sm font-bold flex items-center gap-2 ' + (onHostInk ? onHostInk.trim() : 'text-slate-700') },
+              h('h2', { className: 'text-sm font-bold text-slate-700 flex items-center gap-2' + onHostInk },
                 h('span', null, t('stem.allobotsage.grimoire_2', '\uD83D\uDCDC Grimoire')),
                 unlockedSpells.length > 0 && h('span', { className: 'text-[0.625rem] font-normal text-slate-600' },
                   '(' + unlockedSpells.length + ' unlocked)'
@@ -4892,7 +4154,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               unlockedSpells.map(function(s) { return spellCard(s, { unlocked: true, usageCount: castCountsMap[s.id] || 0, onClick: function() { sfxClick(); updKey('previewingSpellId', s.id); } }); })
             ),
             lockedSpells.length > 0 && h('div', null,
-              h('h3', { className: 'text-[0.6875rem] font-semibold uppercase tracking-wider mb-2 ' + (onHostInk ? onHostInk.trim() : 'text-slate-600') }, 'Yet to discover (' + lockedSpells.length + ')'),
+              h('h3', { className: 'text-[0.6875rem] font-semibold text-slate-600 uppercase tracking-wider mb-2' + onHostInk }, 'Yet to discover (' + lockedSpells.length + ')'),
               h('div', { className: 'grid grid-cols-1 md:grid-cols-2 gap-2' },
                 lockedSpells.map(function(s) {
                   return h('div', { key: 'locked-wrap-' + s.id, className: 'flex flex-col gap-1' },
@@ -5048,7 +4310,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             h('button', { type: 'button', onClick: function() { setIQ({ aiAssist: 50, learnerEffort: 50, novelty: 5, errorCost: 5 }); }, style: { padding: '6px 10px', fontSize: 11, borderRadius: 6, border: '1px solid #1e293b', background: '#0a0a1a', color: '#94a3b8', cursor: 'pointer' } }, t('stem.allobotsage.reset', 'Reset')),
             h('button', { type: 'button', onClick: function() { updKey('phase', 'hub'); }, style: { padding: '6px 10px', fontSize: 11, borderRadius: 6, border: '1px solid #1e293b', background: '#0a0a1a', color: '#94a3b8', cursor: 'pointer' } }, t('stem.allobotsage.hub', '← Hub'))
           ),
-          iq.log.length > 0 && h('div', { tabIndex: 0, style: { maxHeight: 80, overflow: 'auto', padding: 6, borderRadius: 6, background: '#0a0a1a', border: '1px solid #1e293b', marginBottom: 10, fontSize: 10, fontFamily: 'monospace', lineHeight: 1.4 } },
+          iq.log.length > 0 && h('div', { style: { maxHeight: 80, overflow: 'auto', padding: 6, borderRadius: 6, background: '#0a0a1a', border: '1px solid #1e293b', marginBottom: 10, fontSize: 10, fontFamily: 'monospace', lineHeight: 1.4 } },
             iq.log.slice(-5).map(function(e, i) { return h('div', { key: i }, e.t + '  ' + e.state + ' · ai' + e.ai + ' le' + e.le + ' nov' + e.nov + ' ec' + e.ec + ' → learn ' + e.lg + ' risk ' + e.rk); })
           ),
           h('label', { style: { display: 'block', fontSize: 11, fontWeight: 700, opacity: 0.85, marginBottom: 4 } }, t('stem.allobotsage.your_hypothesis_when_does_ai_assist_he', 'Your hypothesis (when does AI assist help vs hurt? Where would you draw the line?)')),
@@ -5099,7 +4361,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           h('div', { className: 'flex items-center gap-3 mb-4' },
             backBtn(function() { sfxClick(); updKey('phase', 'hub'); }, t('stem.allobotsage.back_to_spellforge_btn', 'Back to Spellforge')),
             h('div', { className: 'flex-1' }),
-            h('div', { className: 'text-[0.625rem] font-semibold uppercase tracking-wider ' + (onHostInk ? onHostInk.trim() : 'text-slate-600') }, t('stem.allobotsage.loadout', 'Loadout'))
+            h('div', { className: 'text-[0.625rem] text-slate-600 font-semibold uppercase tracking-wider' + onHostInk }, t('stem.allobotsage.loadout', 'Loadout'))
           ),
           h('h2', { className: 'text-lg font-bold mb-1' }, t('stem.allobotsage.choose_your_spells', 'Choose your spells')),
           h('p', { className: 'text-sm text-slate-600 mb-4' },
@@ -5517,7 +4779,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                   className: 'text-left p-4 rounded-xl border-2 transition focus:outline-none focus:ring-2 focus:ring-violet-400 '
                     + (unlocked
                       ? (selected ? 'border-violet-500 shadow-lg' : 'border-slate-200 hover:border-violet-400')
-                      : 'border-slate-200 bg-slate-50 cursor-not-allowed'),
+                      : 'border-slate-200 bg-slate-50 opacity-60 cursor-not-allowed'),
                   style: unlocked
                     ? { background: selected ? sec.bgGradient : '#fff', color: selected ? '#fff' : '#0f172a', minHeight: '210px' }
                     : { minHeight: '210px' },
@@ -6113,7 +5375,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                   announceSR(__alloT('stem.allobotsage.sr_expedition_abandoned_returned_to_the_hub', 'Expedition abandoned. Returned to the hub.'));
                 } else announceSR(__alloT('stem.allobotsage.sr_expedition_continued', 'Expedition continued.'));
               },
-              className: 'transition-colors text-xs font-semibold hover:text-slate-800 underline ' + (onHostInk ? onHostInk.trim() : 'text-slate-600')
+              className: 'transition-colors text-xs font-semibold text-slate-600 hover:text-slate-800 underline' + onHostInk
             }, t('stem.allobotsage.abandon', 'Abandon')),
             h('div', { className: 'flex-1 text-center' },
               h('div', { className: 'text-[0.625rem] font-bold uppercase tracking-widest text-violet-600' },
@@ -6137,10 +5399,10 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                     'aria-hidden': 'true'
                   });
                 }),
-                h('span', { className: 'ml-2 text-[0.625rem] ' + (onHostInk ? onHostInk.trim() : 'text-slate-600') }, 'Room ' + (roomIndex + 1) + '/' + totalRooms)
+                h('span', { className: 'ml-2 text-[0.625rem] text-slate-600' + onHostInk }, 'Room ' + (roomIndex + 1) + '/' + totalRooms)
               )
             ),
-            h('div', { className: 'text-xs ' + (onHostInk ? onHostInk.trim() : 'text-slate-600') }, 'Turn: ', h('span', { className: 'font-bold ' + (exp.turn === 'player' ? 'text-violet-600' : 'text-red-600') }, exp.turn === 'player' ? 'You' : enemy.name))
+            h('div', { className: 'text-xs text-slate-600' + onHostInk }, 'Turn: ', h('span', { className: 'font-bold ' + (exp.turn === 'player' ? 'text-violet-600' : 'text-red-600') }, exp.turn === 'player' ? 'You' : enemy.name))
           ),
 
           // Battlefield
@@ -6999,7 +6261,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           h('div', { className: 'flex items-center gap-3 mb-4' },
             backBtn(function() { sfxClick(); updKey('phase', 'hub'); }, t('stem.allobotsage.back_to_spellforge_btn', 'Back to Spellforge')),
             h('div', { className: 'flex-1' }),
-            h('div', { className: 'text-[0.625rem] font-semibold uppercase tracking-wider ' + (onHostInk ? onHostInk.trim() : 'text-slate-600') }, t('stem.allobotsage.spell_shop_2', 'Spell Shop'))
+            h('div', { className: 'text-[0.625rem] text-slate-600 font-semibold uppercase tracking-wider' + onHostInk }, t('stem.allobotsage.spell_shop_2', 'Spell Shop'))
           ),
           h('div', { className: 'rounded-2xl p-4 mb-4', style: { background: isContrast ? '#000000' : 'linear-gradient(135deg, #78350f 0%, #f59e0b 100%)', border: isContrast ? '2px solid #facc15' : 'none', color: 'white' } },
             h('div', { className: 'flex items-center gap-3' },
@@ -7228,7 +6490,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             h('div', { className: 'flex items-center gap-3 mb-4' },
               backBtn(exitPractice, t('stem.allobotsage.back_to_spellforge_btn', 'Back to Spellforge')),
               h('div', { className: 'flex-1' }),
-              h('div', { className: 'text-[0.625rem] font-semibold uppercase tracking-wider ' + (onHostInk ? onHostInk.trim() : 'text-slate-600') }, t('stem.allobotsage.study_hall_2', 'Study Hall'))
+              h('div', { className: 'text-[0.625rem] text-slate-600 font-semibold uppercase tracking-wider' + onHostInk }, t('stem.allobotsage.study_hall_2', 'Study Hall'))
             ),
             h('div', { className: 'rounded-2xl p-4 md:p-5 mb-4', style: { background: isContrast ? '#000000' : 'linear-gradient(135deg, #14532d 0%, #16a34a 100%)', border: isContrast ? '2px solid #facc15' : 'none', color: 'white' } },
               h('div', { className: 'flex items-center gap-3 flex-wrap' },
@@ -7260,7 +6522,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                   t('stem.allobotsage.no_spells_unlocked_yet_play_other_stem', 'No spells unlocked yet. Play other STEAM Lab tools to unlock spells, then come back here to practice.')
                 )
               : h('div', null,
-                  h('h2', { className: 'text-[0.6875rem] font-bold uppercase tracking-wider mb-2 ' + (onHostInk ? onHostInk.trim() : 'text-slate-600') }, t('stem.allobotsage.choose_a_spell_to_practice', '🧪 Choose a spell to practice')),
+                  h('h2', { className: 'text-[0.6875rem] font-bold text-slate-600 uppercase tracking-wider mb-2' + onHostInk }, t('stem.allobotsage.choose_a_spell_to_practice', '🧪 Choose a spell to practice')),
                   h('div', { className: 'grid grid-cols-1 md:grid-cols-2 gap-2' },
                     unlockedForPractice.map(function(s) {
                       var bank = getMergedBank(s, aiChallengeCache, offlineChallengeCache);
@@ -7369,18 +6631,18 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             h('button', {
               type: 'button',
               onClick: function() { sfxClick(); updSage({ practiceSpellId: null, practiceQuestion: null }); },
-              className: 'transition-colors text-xs font-semibold hover:text-slate-800 underline ' + (onHostInk ? onHostInk.trim() : 'text-slate-600')
+              className: 'transition-colors text-xs font-semibold text-slate-600 hover:text-slate-800 underline' + onHostInk
             }, t('stem.allobotsage.change_spell', '← Change spell')),
             h('div', { className: 'flex-1 text-center' },
               h('div', { className: 'text-[0.625rem] font-bold uppercase tracking-widest text-emerald-700' }, t('stem.allobotsage.study_hall_untimed', '📚 Study Hall — Untimed')),
-              h('div', { className: 'text-[0.6875rem] ' + (onHostInk ? onHostInk.trim() : 'text-slate-600') },
+              h('div', { className: 'text-[0.6875rem] text-slate-600' + onHostInk },
                 practiceStats.correct + '/' + practiceStats.attempted + ' correct this session · ' + bankSize + ' total questions'
               )
             ),
             h('button', {
               type: 'button',
               onClick: exitPractice,
-              className: 'transition-colors text-xs font-semibold hover:text-emerald-900 underline ' + (onHostInk ? onHostInk.trim() : 'text-emerald-700')
+              className: 'transition-colors text-xs font-semibold text-emerald-700 hover:text-emerald-900 underline' + onHostInk
             }, t('stem.allobotsage.end_session', 'End session'))
           ),
           // Spell header + Practice Generator / Reroll
@@ -7388,7 +6650,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             h('span', { className: 'text-3xl' }, practiceSpell.icon),
             h('div', { className: 'flex-1 min-w-0' },
               h('div', { className: 'font-bold', style: { color: isContrast ? '#facc15' : practiceSpell.color } }, practiceSpell.name),
-              h('div', { className: 'text-[0.625rem] ' + (onHostInk ? onHostInk.trim() : 'text-slate-600') }, practiceSpell.sourceLabel + ' · ' + practiceSpell.element)
+              h('div', { className: 'text-[0.625rem] text-slate-600' + onHostInk }, practiceSpell.sourceLabel + ' · ' + practiceSpell.element)
             ),
             h('button', {
               type: 'button',
@@ -7550,7 +6812,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             h('div', { className: 'flex items-center gap-3 mb-4' },
               backBtn(exitReview, t('stem.allobotsage.back_to_spellforge_btn', 'Back to Spellforge')),
               h('div', { className: 'flex-1' }),
-              h('div', { className: 'text-[0.625rem] font-semibold uppercase tracking-wider ' + (onHostInk ? onHostInk.trim() : 'text-slate-600') }, t('stem.allobotsage.review', 'Review'))
+              h('div', { className: 'text-[0.625rem] text-slate-600 font-semibold uppercase tracking-wider' + onHostInk }, t('stem.allobotsage.review', 'Review'))
             ),
             h('div', { className: 'rounded-2xl p-8 text-center', style: { background: isContrast ? '#000000' : 'linear-gradient(135deg, #14532d 0%, #16a34a 100%)', border: isContrast ? '2px solid #facc15' : 'none', color: 'white' } },
               h('div', { className: 'text-6xl mb-3' }, '✨'),
@@ -7578,7 +6840,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             backBtn(exitReview, t('stem.allobotsage.back_to_spellforge_btn', 'Back to Spellforge')),
             h('div', { className: 'flex-1 text-center' },
               h('div', { className: 'text-[0.625rem] font-bold uppercase tracking-widest text-red-700' }, t('stem.allobotsage.review_tough_questions', '🎯 Review Tough Questions')),
-              h('div', { className: 'text-[0.6875rem] ' + (onHostInk ? onHostInk.trim() : 'text-slate-600') }, 'Card ' + (reviewIdx + 1) + ' of ' + toughList.length)
+              h('div', { className: 'text-[0.6875rem] text-slate-600' + onHostInk }, 'Card ' + (reviewIdx + 1) + ' of ' + toughList.length)
             ),
             h('div', { style: { width: '60px' } })
           ),
@@ -7701,7 +6963,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           h('div', { className: 'flex items-center gap-3 mb-4' },
             backBtn(dashBack, t('stem.allobotsage.back_to_spellforge_btn', 'Back to Spellforge')),
             h('div', { className: 'flex-1' }),
-            h('div', { className: 'text-[0.625rem] font-semibold uppercase tracking-wider ' + (onHostInk ? onHostInk.trim() : 'text-slate-600') }, t('stem.allobotsage.your_progress_2', 'Your Progress'))
+            h('div', { className: 'text-[0.625rem] text-slate-600 font-semibold uppercase tracking-wider' + onHostInk }, t('stem.allobotsage.your_progress_2', 'Your Progress'))
           ),
           // Headline + AlloBot
           h('div', { className: 'rounded-2xl p-4 md:p-5 mb-4', style: { background: 'linear-gradient(135deg, #0c4a6e 0%, #0ea5e9 100%)', color: 'white' } },
@@ -7950,7 +7212,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>';
         }).join('');
         var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
-          '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; object-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'">' +
+          '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'; object-src \'none\'">' +
           '<meta name="referrer" content="no-referrer"><title>AlloBot Sage Lab Sheet</title>' +
           '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:780px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#5b21b6;margin:0 0 6px;}h2{color:#6d28d9;margin:18px 0 6px;font-size:16px;}.idbar{display:flex;flex-wrap:wrap;gap:14px;border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;margin:12px 0;font-size:13px;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#f5f3ff;}.box{border:1.5px solid #7c3aed;border-radius:8px;padding:12px;background:#f5f3ff;margin-top:14px;}@media print{body{margin:0;}}@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;}}@media (forced-colors: active){.box,.idbar,th,td{border-color:CanvasText;}}</style></head><body><main>' +
           '<h1>AlloFlow AlloBot Sage Lab Sheet</h1>' +
@@ -8000,6 +7262,20 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
       );
     }
   });
+
+  // Scoped WCAG 1.4.10 / 1.4.12 narrow-viewport reflow guard (<=420px)
+  (function () {
+    if (typeof document === 'undefined' || !document.head || document.getElementById('allo-alloBotSage-reflow-css')) return;
+    var st = document.createElement('style');
+    st.id = 'allo-alloBotSage-reflow-css';
+    st.textContent = '[data-stem-tool-shell="alloBotSage"]{overflow-x:clip;max-width:100%}' +
+      '@media(max-width:420px){[data-stem-tool-shell="alloBotSage"] *{box-sizing:border-box;min-width:0;max-width:100%}' +
+      '[data-stem-tool-shell="alloBotSage"] :is(.flex,.inline-flex){flex-wrap:wrap!important}' +
+      '[data-stem-tool-shell="alloBotSage"] :is(.whitespace-nowrap,button,a,label,span,strong,h1,h2,h3,h4,p,legend){white-space:normal!important;overflow-wrap:anywhere!important}' +
+      '[data-stem-tool-shell="alloBotSage"] :is(.shrink-0,.flex-shrink-0){flex-shrink:1!important}' +
+      '[data-stem-tool-shell="alloBotSage"] :is(select,input:not([type="checkbox"]):not([type="radio"]),textarea,fieldset){max-width:100%!important;min-width:0!important}}';
+    document.head.appendChild(st);
+  })();
 
   console.log('[StemLab Plugin] Loaded: stem_lab/stem_tool_allobotsage.js');
 })();

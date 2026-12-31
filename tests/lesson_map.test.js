@@ -824,7 +824,7 @@ describe('LessonMapRail seamless back-and-forth navigation', () => {
       host.querySelector('[data-lesson-map-url-jump]').click();
     });
     expect(setUrlToFetch).toHaveBeenCalledWith('https://example.org/water-cycle');
-    expect(setInputText).toHaveBeenCalledWith('');
+    expect(setInputText).not.toHaveBeenCalled();
     expect(handleUrlFetch).toHaveBeenCalledWith('https://example.org/water-cycle');
 
     // 2. Step 1 URL input supports pressing Enter to import

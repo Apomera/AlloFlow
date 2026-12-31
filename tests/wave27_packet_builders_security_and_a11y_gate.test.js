@@ -133,7 +133,7 @@ describe('Wave 27 — Offline Packet Builders Security, Prototype-Safety & WCAG 
     const src = read('packets-check.js');
     const recallIdx = src.indexOf('function recall()');
     expect(recallIdx).toBeGreaterThan(-1);
-    const recallSlice = src.slice(recallIdx, recallIdx + 500);
+    const recallSlice = src.slice(recallIdx, recallIdx + 900);
     expect(recallSlice).toMatch(/JSON\.parse\s*\([\s\S]*?__proto__[\s\S]*?constructor[\s\S]*?prototype/);
 
     const paperIdx = src.indexOf('function buildMathCheckPaperHtml');
@@ -154,7 +154,7 @@ describe('Wave 27 — Offline Packet Builders Security, Prototype-Safety & WCAG 
     const src = read('packets-qr.js');
     const idx = src.indexOf('MAX_KEY_FILE_BYTES');
     expect(idx).toBeGreaterThan(-1);
-    const slice = src.slice(idx, idx + 900);
+    const slice = src.slice(idx, idx + 1400);
     expect(slice).toContain('file.size > MAX_KEY_FILE_BYTES');
     expect(slice).toMatch(/JSON\.parse\s*\(\s*raw\s*,[\s\S]*?__proto__[\s\S]*?constructor[\s\S]*?prototype/);
   });

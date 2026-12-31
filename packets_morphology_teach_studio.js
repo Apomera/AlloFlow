@@ -637,7 +637,7 @@
         ':root[data-cvd-palette="okabe-ito"] .num{color:#D55E00}'
       : '';
 
-    return '<!doctype html>\n<html lang="en"' + (useCvd ? ' data-cvd-palette="okabe-ito"' : '') + '>\n<head>\n<meta charset="utf-8">\n' +
+    return '<!doctype html>\n<html lang="en"' + (useCvd ? ' data-cvd-palette="okabe-ito"' : '') + '>\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
       '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'">\n' +
       '<meta name="referrer" content="no-referrer">\n' +
       '<title>' + escHtml(title) + '</title>\n' +
@@ -653,13 +653,13 @@
       '@media (forced-colors: active){body,table,th,td,article,section,div,span{background:Canvas;color:CanvasText;border-color:CanvasText}}' +
       '@media (forced-colors:active){:focus-visible{outline:3px solid Highlight;outline-offset:2px}}' +
       '@media print{body{margin:0;color:#000;background:#fff}.tag-prefix,.tag-root,.tag-suffix{background:#fff;border:1px solid #000;color:#000}th,td,article,section,div{border-color:#000;background:#fff;color:#000}}</style>\n' +
-      '</head>\n<body>\n' +
+      '</head>\n<body>\n<main>\n' +
       '<h1>' + escHtml(title) + '</h1>\n' +
       '<p class="meta"><strong>Code name:</strong> ______________________ &nbsp;|&nbsp; <strong>Date:</strong> ' + escHtml(todayIso(o.now)) + ' &nbsp;|&nbsp; Peel prefix &amp; suffix → blend syllables → read &amp; explain.</p>\n' +
-      '<table><thead><tr><th class="num">#</th><th>Word &amp; Syllables</th><th>Morpheme Breakdown</th><th>Meaning &amp; Example</th></tr></thead><tbody>\n' +
+      '<table aria-label="Multisyllabic word and morpheme breakdown"><thead><tr><th scope="col" class="num">#</th><th scope="col">Word &amp; Syllables</th><th scope="col">Morpheme Breakdown</th><th scope="col">Meaning &amp; Example</th></tr></thead><tbody>\n' +
       rows + '\n</tbody></table>\n' +
       '<p class="meta">AlloFlow Packets · Offline Morphology Word Matrix · Zero scripts · Zero AI · Code names only.</p>\n' +
-      '</body>\n</html>\n';
+      '</main>\n</body>\n</html>\n';
   }
 
   function downloadBlob(doc, win, fileName, text, mime) { return CORE.downloadBlob(doc, win, fileName, text, mime); }

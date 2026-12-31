@@ -3774,8 +3774,8 @@
     // with strict Check-mode protection (Check mode never auto-opens the Teacher DI script).
     var CHOICE_FROM_MAP = {
       results: { label: 'Add up results', href: 'packets-results.html' },
-      console: { label: 'District Console', href: 'packets-district-console.html' },
-      'district-console': { label: 'District Console', href: 'packets-district-console.html' },
+      console: { label: 'Class progress', href: 'packets-district-console.html' },
+      'district-console': { label: 'Class progress', href: 'packets-district-console.html' },
       'week-planner': { label: 'Weekly Rotation Planner', href: 'packets-week-planner.html' },
       week: { label: 'Weekly Rotation Planner', href: 'packets-week-planner.html' },
       'lesson-block': { label: 'Small-Group Lesson Block', href: 'packets-lesson-block.html' },

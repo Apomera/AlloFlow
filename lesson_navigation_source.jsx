@@ -117,7 +117,18 @@ function LessonNavigator({ route, navigation, history, index, study, text, title
     : previous ? text('resource_nav.previous_named', 'Previous resource: {title}', { title:title(previous) }) : '';
   const proceed = route.review ? label('review', 'Review lesson') : next === guide && guide && !route.nextRevisit ? label('directions', 'Back to directions')
     : guide ? label('continue_lesson', 'Continue lesson') : label('next', 'Next resource');
-  const nextTitle = next && [proceed, nextLabel, title(next)].filter(Boolean).join(' · ');
+  // In a quiz, name the other activity even when the narrow bar hides ordinary labels.
+  const leavingQuiz = current.type === 'quiz';
+  const destinationTitle = next && title(next);
+  const activity = leavingQuiz && next && (next !== guide || route.nextRevisit)
+    ? stations.get(String(next.id))?.typeLabel || destinationTitle : '';
+  const nextAction = activity ? label('next_activity', 'Next activity') : proceed;
+  const nextTitle = next && [nextAction, activity, nextLabel, activity !== destinationTitle && destinationTitle].filter(Boolean).join(' · ');
+  const quizExit = leavingQuiz && <span data-lesson-quiz-exit="" className="min-w-0 text-xs leading-tight"
+    style={{ maxInlineSize:'14rem', overflowWrap:'anywhere' }}>
+    {returning ? <bdi style={{ display:'-webkit-box', WebkitBoxOrient:'vertical', WebkitLineClamp:2, overflow:'hidden' }}>{goBack}</bdi> : nextAction}
+    {!returning && activity && <small className="truncate"><bdi>{activity}</bdi></small>}
+  </span>;
   const lesson = guide ? label('lesson', 'Lesson') : label('resources', 'Resources');
   const practice = label('practice_goal', 'Practice a goal');
   const explore = label('explore', 'Explore resources');
@@ -197,14 +208,18 @@ function LessonNavigator({ route, navigation, history, index, study, text, title
       </button>
       {returning ? <button type="button" className="text-end" data-lesson-continue="return" data-lesson-back=""
         data-study-back={back?.type} aria-label={goBack} title={goBack} onClick={backAction}>
-        <LessonNavIcon name="return" />
-        <span className="lesson-bar-label">{goBack}</span>
-        <span className="lesson-bar-short">{label('return','Return')}</span>
+        {quizExit || <>
+          <LessonNavIcon name="return" />
+          <span className="lesson-bar-label">{goBack}</span>
+          <span className="lesson-bar-short">{label('return','Return')}</span>
+        </>}
       </button> : next && <button type="button" className="text-end" data-lesson-continue={route.review ? 'review' : ''} onClick={() => travel(next, 'step')}
         aria-label={nextTitle} title={nextTitle}>
-        <span className="lesson-bar-label">{proceed}</span>
-        <span className="lesson-bar-short">{route.review ? label('review_short', 'Review') : next === guide && !route.nextRevisit ? text('common.back','Back') : label('continue', 'Continue')}</span>
-        <LessonNavIcon name="next" />
+        {quizExit || <>
+          <span className="lesson-bar-label">{proceed}</span>
+          <span className="lesson-bar-short">{route.review ? label('review_short', 'Review') : next === guide && !route.nextRevisit ? text('common.back','Back') : label('continue', 'Continue')}</span>
+          <LessonNavIcon name="next" />
+        </>}
       </button>}
       <button type="button" data-resource-nav-hide="" onClick={hide} aria-label={hideLabel} title={hideLabel}>
         <LessonNavIcon name="down" size={16} />
@@ -224,7 +239,7 @@ function LessonNavigator({ route, navigation, history, index, study, text, title
           <LessonNavIcon name="return"/><bdi>{goBack}</bdi>
         </button>}
         {next && next !== home && String(next.id) !== back?.resourceRef && <button type="button" data-lesson-next="" onClick={() => travel(next, 'step')}>
-          <span><strong>{proceed}</strong>{nextLabel && <small>{nextLabel}</small>}<bdi>{title(next)}</bdi></span><LessonNavIcon name="next" />
+          <span><strong>{nextAction}</strong>{nextLabel && <small>{nextLabel}</small>}<bdi>{destinationTitle}</bdi></span><LessonNavIcon name="next" />
         </button>}
         {goals.length > 0 && <div>
           <button type="button" data-lesson-section="goals" aria-expanded={panel === 'goals'} aria-controls={id + '-goals'}

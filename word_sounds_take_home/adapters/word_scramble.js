@@ -29,6 +29,7 @@ module.exports = {
     word_scramble_boxes: 'Answer boxes',
     word_scramble_box_empty: 'Box {n}, empty',
     word_scramble_box_filled: 'Box {n}: {letter}',
+    word_scramble_box_match: 'Box {n}: {letter}, in the right spot',
     word_scramble_pick: 'Pick up {letter}',
     word_scramble_picked: '{letter} picked up. Now choose a box.',
     word_scramble_dropped: '{letter} put back.',
@@ -48,7 +49,7 @@ module.exports = {
     word_scramble_correct: 'Yes! The word is {word}.',
     word_scramble_missed: 'The word is {word}. Listen.',
     word_scramble_slow: 'Hear it slowly',
-    word_scramble_di_retry: 'Green boxes are in the right spot. Say the word slowly to place the remaining letters.',
+    word_scramble_di_retry: 'A check mark means the letter fits. Say the word slowly and fill the empty boxes.',
   },
   prepare: function (w, env) {
     var written = String(env.word || '').trim();
@@ -253,7 +254,7 @@ module.exports = {
       style: 'margin:6px 0;padding:8px 12px;border-radius:10px;border:1px solid var(--accent);background:var(--soft);display:flex;flex-wrap:wrap;align-items:center;gap:8px',
       hidden: true,
     }, [
-      ctx.el('p', { class: 'muted', style: 'margin:0;font-weight:600', text: L.word_scramble_di_retry || 'Green boxes are in the right spot. Say the word slowly to place the remaining letters.' }),
+      ctx.el('p', { class: 'muted', style: 'margin:0;font-weight:600', text: L.word_scramble_di_retry || 'A check mark means the letter fits. Say the word slowly and fill the empty boxes.' }),
       ctx.el('button', { type: 'button', 'data-ws-hint': 'true', on: { click: function () { if (locked() || isCheck) return; ctx.support('slowReplays'); ctx.play(item.wordAudio, 0.75); } }, text: L.word_scramble_slow || 'Hear it slowly' }),
     ]) : null;
     var showWord = ctx.el('button', { type: 'button', 'data-ws-hint': 'true', 'data-bi-key': 'show_word', hidden: true, 'aria-disabled': 'true', 'aria-pressed': 'false', on: { click: function () {
@@ -290,7 +291,7 @@ module.exports = {
       boxEls.forEach(function (btn, bi) {
         var ti = boxes[bi];
         var lifted = holdingFromBox && pickedFrom === bi && ti != null;
-        var matched = matchedBoxes.indexOf(bi) >= 0 && ti != null;
+        var matched = !isCheck && matchedBoxes.indexOf(bi) >= 0 && ti != null;
         btn.textContent = ti == null ? '' : up(ti);
         if (ti != null) btn.setAttribute('aria-pressed', lifted ? 'true' : 'false');
         else btn.removeAttribute('aria-pressed');
@@ -303,7 +304,8 @@ module.exports = {
         btn.style.boxShadow = lifted ? '0 0 0 3px var(--card), 0 0 0 7px var(--accent)'
           : (ti == null && holding ? '0 0 0 3px var(--accent)' : (holdingFromBox && ti != null ? '0 0 0 2px var(--accent)' : ''));
         btn.style.touchAction = ti == null ? 'manipulation' : 'none';
-        btn.setAttribute('aria-label', ti == null ? ctx.fmt(L.word_scramble_box_empty, { n: bi + 1 }) : ctx.fmt(L.word_scramble_box_filled, { n: bi + 1, letter: up(ti) }));
+        var boxLabel = matched ? (L.word_scramble_box_match || 'Box {n}: {letter}, in the right spot') : L.word_scramble_box_filled;
+        btn.setAttribute('aria-label', ti == null ? ctx.fmt(L.word_scramble_box_empty, { n: bi + 1 }) : ctx.fmt(boxLabel, { n: bi + 1, letter: up(ti) }));
         if (locked()) btn.setAttribute('aria-disabled', 'true');
       });
       checkBtn.setAttribute('aria-disabled', locked() || !answerText() ? 'true' : 'false');
@@ -468,7 +470,7 @@ module.exports = {
     draw();
     return {
       reveal: function (correct) {
-        picked = null; pickedFrom = -1;
+        picked = null; pickedFrom = -1; matchedBoxes = [];
         if (!correct) {
           var used = [];
           for (var i = 0; i < n; i++) {

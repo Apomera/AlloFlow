@@ -1343,6 +1343,7 @@ window.StemLab = window.StemLab || {
   function CoordGridCvdBar(props) {
     var R = props.React;
     var el = R.createElement;
+    var tFn = typeof props.t === 'function' ? props.t : function(_k, fb) { return fb; };
     var mt = R.useState(false);
     var mounted = mt[0];
     var setMounted = mt[1];
@@ -1390,7 +1391,7 @@ window.StemLab = window.StemLab || {
       ref: barRef,
       className: 'cvd-bar coordgrid-cvd-bar',
       'data-coordgrid-cvd-bar': '1',
-      style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, padding: '8px 10px', borderRadius: 12, background: props.cardBg || '#f8fafc', border: '1px solid ' + (props.borderColor || '#94a3b8') }
+      style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, padding: '5px 8px', borderRadius: 10, background: props.cardBg || '#f8fafc', border: '1px solid ' + (props.borderColor || '#94a3b8') }
     },
       el('button', {
         type: 'button',
@@ -1398,20 +1399,20 @@ window.StemLab = window.StemLab || {
         'aria-pressed': active ? 'true' : 'false',
         onClick: toggle,
         style: active
-          ? { minHeight: 44, padding: '6px 12px', borderRadius: 8, border: '1.5px solid #56B4E9', background: '#0072B2', color: '#ffffff', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
-          : { minHeight: 44, padding: '6px 12px', borderRadius: 8, border: '1.5px solid ' + (props.borderColor || '#64748b'), background: props.btnBg || '#ffffff', color: props.btnInk || '#0f172a', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
-      }, (active ? '\u2713 ' : '') + 'Colorblind Palette (Okabe-Ito)'),
+          ? { minHeight: 38, padding: '5px 10px', borderRadius: 8, border: '1.5px solid #56B4E9', background: '#0072B2', color: '#ffffff', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
+          : { minHeight: 38, padding: '5px 10px', borderRadius: 8, border: '1.5px solid ' + (props.borderColor || '#64748b'), background: props.btnBg || '#ffffff', color: props.btnInk || '#0f172a', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
+      }, (active ? '\u2713 ' : '') + tFn('stem.coordgrid.cvd_palette_btn', 'Colorblind Palette (Okabe-Ito)')),
       el('button', {
         type: 'button',
         'data-coordgrid-export': 'sheet',
-        'aria-label': 'Export Coordinate Grid Lab Sheet as printable HTML',
+        'aria-label': tFn('stem.coordgrid.export_sheet_aria', 'Export Coordinate Grid Lab Sheet as printable HTML'),
         onClick: function() { if (typeof props.onExportSheet === 'function') props.onExportSheet(active); },
-        style: { minHeight: 44, padding: '6px 12px', borderRadius: 8, border: '1.5px solid ' + (props.borderColor || '#64748b'), background: props.btnBg || '#ffffff', color: props.btnInk || '#0f172a', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
-      }, '\u2B07 Export Lab Sheet (.html)'),
+        style: { minHeight: 38, padding: '5px 10px', borderRadius: 8, border: '1.5px solid ' + (props.borderColor || '#64748b'), background: props.btnBg || '#ffffff', color: props.btnInk || '#0f172a', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
+      }, '\u2B07 ' + tFn('stem.coordgrid.export_sheet_btn', 'Export Lab Sheet (.html)')),
       active && el('div', {
         'data-coordgrid-cvd-legend': '1',
         role: 'note',
-        'aria-label': 'Okabe-Ito quadrant and point marker shape cues',
+        'aria-label': tFn('stem.coordgrid.cvd_legend_aria', 'Okabe-Ito quadrant and point marker shape cues'),
         style: { width: '100%', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 4, padding: '6px 10px', borderRadius: 8, background: '#0f172a', border: '1px solid #56B4E9', color: '#f8fafc', fontSize: 11 }
       },
         cues.map(function(item) {
@@ -5596,15 +5597,15 @@ window.StemLab = window.StemLab || {
       // One line by default: the next step and its Start; "All steps" opens the list.
       var renderPath = function () {
         var doneN = learningPath.filter(function (s) { return s.done; }).length;
-        return h('section', { 'data-coordgrid-path': cgLevel, 'data-coordgrid-path-open': pathAll ? 'true' : 'false', 'aria-labelledby': 'coordgrid-path-h', style: Object.assign({}, cardStyle, { borderWidth: 2, padding: '8px 12px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }) },
-          h('h4', { id: 'coordgrid-path-h', style: { margin: 0, fontSize: 15, fontWeight: 800, color: GP.accent } }, fill(t('stem.coordgrid.path_title', 'Start here: {level}'), { level: LEVEL_NAMES[cgLevel] })),
-          h('span', { style: { fontSize: 13, fontWeight: 700, color: GP.muted } }, fill(t('stem.coordgrid.path_progress', '{done} of {n} done'), { done: doneN, n: learningPath.length })),
-          h('ol', { id: 'coordgrid-path-list', hidden: !pathAll && !pathNext ? true : undefined, style: { margin: 0, padding: 0, listStyle: 'none', display: !pathAll && !pathNext ? 'none' : 'flex', flexDirection: 'column', gap: 6, flex: pathAll ? '1 1 100%' : '1 1 20rem', minWidth: 0 } },
+        return h('section', { 'data-coordgrid-path': cgLevel, 'data-coordgrid-path-open': pathAll ? 'true' : 'false', 'aria-labelledby': 'coordgrid-path-h', style: Object.assign({}, cardStyle, { borderWidth: 2, padding: '6px 10px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6 }) },
+          h('h4', { id: 'coordgrid-path-h', style: { margin: 0, fontSize: 14, fontWeight: 800, color: GP.accent } }, fill(t('stem.coordgrid.path_title', 'Start here: {level}'), { level: LEVEL_NAMES[cgLevel] })),
+          h('span', { style: { fontSize: 12, fontWeight: 700, color: GP.muted } }, fill(t('stem.coordgrid.path_progress', '{done} of {n} done'), { done: doneN, n: learningPath.length })),
+          h('ol', { id: 'coordgrid-path-list', hidden: !pathAll && !pathNext ? true : undefined, style: { margin: 0, padding: 0, listStyle: 'none', display: !pathAll && !pathNext ? 'none' : 'flex', flexDirection: 'column', gap: 5, flex: pathAll ? '1 1 100%' : '1 1 18rem', minWidth: 0 } },
             learningPath.map(function (s, i) {
               var isNext = !!pathNext && pathNext.id === s.id;
               var status = s.done ? fill(t('stem.coordgrid.path_done', 'Done: {n} solved.'), { n: s.n }) : fill(t('stem.coordgrid.path_count', '{n} of {goal} solved.'), { n: s.n, goal: s.goal });
               return h('li', { key: s.id, 'data-coordgrid-path-step': s.id, 'data-done': s.done ? 'true' : 'false', 'aria-current': isNext ? 'step' : null, hidden: !pathAll && !isNext ? true : undefined,
-                style: { display: !pathAll && !isNext ? 'none' : 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, padding: '6px 8px', borderRadius: 10, border: (isNext ? 2 : 1) + 'px solid ' + (isNext ? GP.accent : GP.cardBorder) } },
+                style: { display: !pathAll && !isNext ? 'none' : 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, padding: '4px 8px', borderRadius: 9, border: (isNext ? 2 : 1) + 'px solid ' + (isNext ? GP.accent : GP.cardBorder) } },
                 h('span', { 'aria-hidden': 'true', style: { minWidth: 28, height: 28, borderRadius: 14, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, background: s.done && !isContrast ? GP.good : GP.card, color: s.done ? (isContrast ? GP.good : GP.bg) : GP.ink, border: '2px solid ' + (s.done ? GP.good : GP.cardBorder) } }, s.done ? '✓' : String(i + 1)),
                 h('span', { style: { flex: '1 1 12rem', fontSize: 14 } },
                   h('span', { style: { fontWeight: 700 } }, s.text), ' ',
@@ -6021,6 +6022,131 @@ window.StemLab = window.StemLab || {
                 (taskType === 'reflect' || taskType === 'translate') ? t('stem.coordgrid.use_as_prediction', 'Use as my prediction') : connectMode ? t('stem.coordgrid.select_coordinate', 'Select coordinate') : t('stem.coordgrid.toggle_coordinate', 'Plot or remove point'))
             )
           ),
+          // ── Track 6: Live Slope, Distance & Midpoint Geometry Proof Bench (Explore only, zero spoilers) ──
+          !gridChallenge && !nameOpen && (function () {
+            var isQ1Only = viewRange.min >= 0;
+            var geoBench = (_cg._geoBench && typeof _cg._geoBench === 'object') ? _cg._geoBench : {};
+            var geoBase = geoBench.base && typeof geoBench.base === 'object' ? geoBench.base : null;
+            var p1 = null, p2 = null;
+            if (gridLines.length > 0) {
+              var lastLn = gridLines[gridLines.length - 1];
+              p1 = lastLn.from; p2 = lastLn.to;
+            } else if (gridPoints.length >= 2) {
+              p1 = gridPoints[0]; p2 = gridPoints[gridPoints.length - 1];
+            }
+            var dx = p1 && p2 ? (p2.x - p1.x) : null;
+            var dy = p1 && p2 ? (p2.y - p1.y) : null;
+            var distVal = (dx !== null && dy !== null) ? Math.sqrt(dx * dx + dy * dy) : null;
+            var midPt = p1 && p2 ? { x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2 } : null;
+            var slObj = p1 && p2 ? calcSlope(p1, p2) : null;
+            var slopeKind = !p1 || !p2 ? 'idle' : (dx === 0 ? 'vertical' : dy === 0 ? 'horizontal' : (dy / dx > 0 ? 'rising' : 'falling'));
+            var slopeBadgeText = slopeKind === 'rising' ? t('stem.coordgrid.geo_badge_rising', '↗ Rising slope (m > 0)')
+              : slopeKind === 'falling' ? t('stem.coordgrid.geo_badge_falling', '↘ Falling slope (m < 0)')
+              : slopeKind === 'horizontal' ? t('stem.coordgrid.geo_badge_horizontal', '→ Horizontal (m = 0)')
+              : slopeKind === 'vertical' ? t('stem.coordgrid.geo_badge_vertical', '↕ Vertical (undefined m)')
+              : t('stem.coordgrid.geo_badge_idle', '○ Plot 2 points or pick a proof');
+            var snapCurrent = function (lbl) {
+              if (!p1 || !p2) return null;
+              return { p1: { x: p1.x, y: p1.y }, p2: { x: p2.x, y: p2.y }, dx: dx, dy: dy, dist: distVal, slopeDisplay: slObj ? slObj.display : 'undefined', label: lbl || '' };
+            };
+            var applyGeoTrial = function (id) {
+              var spec = id === 'tri345'
+                ? { pts: isQ1Only ? [{ x: 1, y: 1 }, { x: 4, y: 5 }] : [{ x: 0, y: 0 }, { x: 3, y: 4 }], label: t('stem.coordgrid.geo_trial_tri345', '3-4-5 Right Triangle') }
+                : id === 'reflectY'
+                  ? { pts: isQ1Only ? [{ x: 2, y: 3 }, { x: 8, y: 3 }] : [{ x: 4, y: 3 }, { x: -4, y: 3 }], label: t('stem.coordgrid.geo_trial_reflect', 'Horizontal Reflection') }
+                  : { pts: isQ1Only ? [{ x: 2, y: 8 }, { x: 8, y: 2 }] : [{ x: -3, y: 4 }, { x: 3, y: -2 }], label: t('stem.coordgrid.geo_trial_neg', 'Negative Slope (m = −1)') };
+              var pts = spec.pts.map(function (pt) { return { x: clampV(pt.x), y: clampV(pt.y) }; });
+              var lines = [{ from: pts[0], to: pts[1], slope: calcSlope(pts[0], pts[1]) }];
+              var nextBase = geoBase || snapCurrent(t('stem.coordgrid.geo_baseline_prev', 'Previous pair'));
+              sfxClick();
+              updCG({ gridPoints: pts, gridLines: lines, connectMode: false, connectFirst: null, lastCleared: null, _geoBench: { base: nextBase, activeTrial: id } });
+              say(fill(t('stem.coordgrid.preset_loaded', 'Loaded {name} with {n} points.'), { name: spec.label, n: pts.length }));
+            };
+            var freezeGeo = function () {
+              var s = snapCurrent(t('stem.coordgrid.geo_frozen_lbl', 'Frozen pair'));
+              if (!s) return;
+              sfxClick();
+              updCG({ _geoBench: { base: s, activeTrial: null } });
+            };
+            var restoreGeo = function () {
+              if (!geoBase || !geoBase.p1 || !geoBase.p2) return;
+              var pts = [geoBase.p1, geoBase.p2];
+              var lines = [{ from: pts[0], to: pts[1], slope: calcSlope(pts[0], pts[1]) }];
+              sfxClick();
+              updCG({ gridPoints: pts, gridLines: lines, connectMode: false, connectFirst: null, _geoBench: { base: geoBase, activeTrial: null } });
+            };
+            var clearGeo = function () {
+              sfxClick();
+              updCG({ _geoBench: {} });
+            };
+            var distDelta = (geoBase && distVal !== null) ? (distVal - geoBase.dist) : null;
+            return h('section', {
+              'data-coord-geometry-bench': 'true',
+              'aria-label': t('stem.coordgrid.geo_bench_title', 'Slope, distance & midpoint proof'),
+              className: 'rounded-xl p-3 space-y-2',
+              style: { background: GP.card, border: '1px solid ' + (isContrast ? '#ffff00' : GP.cardBorder), color: GP.ink }
+            },
+              h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
+                h('strong', { className: 'text-xs font-black', style: { color: GP.accent } }, '📐 ' + t('stem.coordgrid.geo_bench_title', 'Slope, distance & midpoint proof')),
+                h('span', {
+                  'data-coord-slope-badge': slopeKind,
+                  className: 'px-2 py-0.5 rounded-full text-xs font-black border',
+                  style: isContrast ? { background: '#000', color: '#ffff00', borderColor: '#ffff00' } : { background: GP.surface, color: GP.ink, borderColor: GP.accent }
+                }, slopeBadgeText)
+              ),
+              h('div', { className: 'flex flex-wrap items-center gap-1.5', role: 'group', 'aria-label': t('stem.coordgrid.geo_trials_group', 'Coordinate geometry proof presets') },
+                h('button', { type: 'button', 'data-coord-proof-trial': 'tri345', onClick: function () { applyGeoTrial('tri345'); }, style: Object.assign({}, btnStyle, { minHeight: 36, padding: '4px 10px', fontSize: 12 }) }, '📐 ' + t('stem.coordgrid.geo_trial_tri345', '3-4-5 Right Triangle')),
+                h('button', { type: 'button', 'data-coord-proof-trial': 'reflectY', onClick: function () { applyGeoTrial('reflectY'); }, style: Object.assign({}, btnStyle, { minHeight: 36, padding: '4px 10px', fontSize: 12 }) }, '🪞 ' + t('stem.coordgrid.geo_trial_reflect', 'Horizontal Reflection')),
+                h('button', { type: 'button', 'data-coord-proof-trial': 'negSlope', onClick: function () { applyGeoTrial('negSlope'); }, style: Object.assign({}, btnStyle, { minHeight: 36, padding: '4px 10px', fontSize: 12 }) }, '📉 ' + t('stem.coordgrid.geo_trial_neg', 'Negative Slope (m = −1)')),
+                p1 && p2 && h('button', { type: 'button', 'data-coord-proof-freeze': 'true', onClick: freezeGeo, style: Object.assign({}, primaryBtn, { minHeight: 36, padding: '4px 10px', fontSize: 12 }) }, '📌 ' + t('stem.coordgrid.geo_freeze', 'Freeze pair')),
+                geoBase && h('button', { type: 'button', 'data-coord-proof-restore': 'true', onClick: restoreGeo, style: Object.assign({}, btnStyle, { minHeight: 36, padding: '4px 10px', fontSize: 12 }) }, '↺ ' + t('stem.coordgrid.geo_restore', 'Restore pair')),
+                geoBase && h('button', { type: 'button', 'data-coord-proof-clear': 'true', onClick: clearGeo, style: Object.assign({}, btnStyle, { minHeight: 36, padding: '4px 10px', fontSize: 12 }) }, t('stem.coordgrid.geo_clear', 'Clear'))
+              ),
+              p1 && p2 && h('div', { 'data-coord-proof-readout': 'true', className: 'grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs' },
+                h('div', { className: 'rounded-lg p-2 border', style: { background: GP.surface, borderColor: GP.cardBorder } },
+                  h('div', { className: 'text-[0.6875rem] font-bold uppercase', style: { color: GP.muted } }, t('stem.coordgrid.geo_rise_run', 'Rise Δy / Run Δx')),
+                  h('div', { className: 'font-mono font-black' }, 'Δy=' + fmt(dy) + ' · Δx=' + fmt(dx))
+                ),
+                h('div', { className: 'rounded-lg p-2 border', style: { background: GP.surface, borderColor: GP.cardBorder } },
+                  h('div', { className: 'text-[0.6875rem] font-bold uppercase', style: { color: GP.muted } }, t('stem.coordgrid.geo_slope', 'Slope m = Δy/Δx')),
+                  h('div', { className: 'font-mono font-black' }, slObj && slObj.display !== 'undefined' ? slObj.display : t('stem.coordgrid.slope_undefined', 'undefined'))
+                ),
+                h('div', { className: 'rounded-lg p-2 border', style: { background: GP.surface, borderColor: GP.cardBorder } },
+                  h('div', { className: 'text-[0.6875rem] font-bold uppercase', style: { color: GP.muted } }, t('stem.coordgrid.geo_distance', 'Distance d')),
+                  h('div', { className: 'font-mono font-black' }, distVal.toFixed(2) + ' = √(' + Math.round(dx * dx + dy * dy) + ')'),
+                  distDelta !== null && h('div', { className: 'text-[0.6875rem] font-mono', style: { color: GP.muted } }, (distDelta > 0.005 ? '▲ +' : distDelta < -0.005 ? '▼ ' : '= ') + distDelta.toFixed(2) + ' vs base')
+                ),
+                h('div', { className: 'rounded-lg p-2 border', style: { background: GP.surface, borderColor: GP.cardBorder } },
+                  h('div', { className: 'text-[0.6875rem] font-bold uppercase', style: { color: GP.muted } }, t('stem.coordgrid.geo_midpoint', 'Midpoint M')),
+                  h('div', { className: 'font-mono font-black' }, pairText({ x: Math.round(midPt.x * 100) / 100, y: Math.round(midPt.y * 100) / 100 }))
+                )
+              ),
+              p1 && p2 && (function () {
+                var ax0 = 42, ay0 = 74, bx0 = 220, by0 = dy === 0 ? 74 : (dy > 0 ? 22 : 74);
+                var startY = dy < 0 ? 22 : 74;
+                var endY = dy < 0 ? 74 : (dy === 0 ? 74 : 22);
+                var endX = dx === 0 ? ax0 : bx0;
+                return h('svg', {
+                  'data-coord-proof-svg': 'true',
+                  viewBox: '0 0 360 94',
+                  role: 'img',
+                  'aria-label': t('stem.coordgrid.right_triangle_proof_aria', 'Right triangle proof between {p1} and {p2}: run {dx}, rise {dy}, distance {dist}, midpoint {mid}').replace('{p1}', pairText(p1)).replace('{p2}', pairText(p2)).replace('{dx}', fmt(dx)).replace('{dy}', fmt(dy)).replace('{dist}', distVal.toFixed(2)).replace('{mid}', pairText(midPt)),
+                  style: { width: '100%', maxWidth: 480, height: 'auto', display: 'block', background: GP.surface, borderRadius: 8, border: '1px solid ' + GP.cardBorder }
+                },
+                  dx !== 0 && dy !== 0 && h('line', { x1: ax0, y1: startY, x2: endX, y2: startY, stroke: isContrast ? '#00ffff' : '#0284c7', strokeWidth: 2, strokeDasharray: '4 3' }),
+                  dx !== 0 && dy !== 0 && h('line', { x1: endX, y1: startY, x2: endX, y2: endY, stroke: isContrast ? '#00ff00' : '#059669', strokeWidth: 2, strokeDasharray: '4 3' }),
+                  h('line', { x1: ax0, y1: startY, x2: endX, y2: endY, stroke: isContrast ? '#ffff00' : '#6d28d9', strokeWidth: 3 }),
+                  h('circle', { cx: ax0, cy: startY, r: 4.5, fill: isContrast ? '#00ffff' : '#0284c7' }),
+                  h('circle', { cx: endX, cy: endY, r: 4.5, fill: isContrast ? '#ffff00' : '#d97706' }),
+                  h('circle', { cx: (ax0 + endX) / 2, cy: (startY + endY) / 2, r: 3.5, fill: isContrast ? '#ff66ff' : '#7c3aed' }),
+                  h('text', { x: 242, y: 26, fontSize: 11, fontWeight: 800, fill: GP.ink }, 'd² = Δx² + Δy²'),
+                  h('text', { x: 242, y: 44, fontSize: 11, fontWeight: 700, fill: isContrast ? '#00ffff' : '#0369a1' }, 'Run Δx = ' + fmt(dx)),
+                  h('text', { x: 242, y: 60, fontSize: 11, fontWeight: 700, fill: isContrast ? '#00ff00' : '#047857' }, 'Rise Δy = ' + fmt(dy)),
+                  h('text', { x: 242, y: 78, fontSize: 11, fontWeight: 800, fill: isContrast ? '#ffff00' : '#5b21b6' }, 'd = ' + distVal.toFixed(2))
+                );
+              })()
+            );
+          })(),
           !gridChallenge && (function () {
             var isQ1Only = viewRange.min >= 0;
             var starterShapes = [
@@ -6185,19 +6311,19 @@ window.StemLab = window.StemLab || {
         );
       };
 
-      return h('div', { className: 'space-y-4 max-w-5xl mx-auto animate-in fade-in duration-200', 'data-coordinate-theme': isContrast ? 'contrast' : (isDark ? 'dark' : 'light'), style: { background: themeSurface, color: themeInk, border: '1px solid ' + themeBorder, borderRadius: 18, padding: 12 } },
+      return h('div', { className: 'space-y-2.5 max-w-5xl mx-auto animate-in fade-in duration-200', 'data-coordinate-theme': isContrast ? 'contrast' : (isDark ? 'dark' : 'light'), style: { background: themeSurface, color: themeInk, border: '1px solid ' + themeBorder, borderRadius: 16, padding: 10, maxWidth: '100%', overflowX: 'hidden' } },
         // Header
         h('section', {
           'data-coordinate-command': 'true',
-          className: 'overflow-hidden rounded-2xl shadow-xl',
+          className: 'overflow-hidden rounded-2xl shadow-lg',
           style: isContrast
             ? { backgroundColor: '#000000', color: '#ffffff', border: '2px solid #ffff00' }
             : { backgroundColor: '#083344', backgroundImage: 'linear-gradient(135deg, #020617 0%, #083344 52%, #1e1b4b 100%)', color: '#ffffff', border: '1px solid rgba(103, 232, 249, 0.35)' }
         },
-          h('div', { className: 'p-4 sm:p-5' },
-            h('div', { className: 'flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between' },
-              h('div', { className: 'min-w-0 flex items-start gap-3' },
-                h('svg', { width: 48, height: 48, viewBox: '0 0 48 48', 'aria-hidden': 'true', style: { flexShrink: 0, marginTop: 2 } },
+          h('div', { className: 'p-2.5 sm:p-3.5' },
+            h('div', { className: 'flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between' },
+              h('div', { className: 'min-w-0 flex items-start gap-2.5' },
+                h('svg', { width: 40, height: 40, viewBox: '0 0 48 48', 'aria-hidden': 'true', style: { flexShrink: 0, marginTop: 1 } },
                   h('rect', { x: 2, y: 2, width: 44, height: 44, rx: 12, fill: isContrast ? '#000000' : 'rgba(6, 182, 212, 0.16)', stroke: isContrast ? '#ffff00' : 'rgba(103, 232, 249, 0.55)', strokeWidth: 1.5 }),
                   h('line', { x1: 24, y1: 7, x2: 24, y2: 41, stroke: isContrast ? '#ffffff' : '#67e8f9', strokeWidth: 1.8 }),
                   h('line', { x1: 7, y1: 24, x2: 41, y2: 24, stroke: isContrast ? '#ffffff' : '#67e8f9', strokeWidth: 1.8 }),
@@ -6206,21 +6332,21 @@ window.StemLab = window.StemLab || {
                   h('circle', { cx: 34, cy: 14, r: 4, fill: isContrast ? '#ffff00' : '#f59e0b', stroke: '#020617', strokeWidth: 1.2 })
                 ),
                 h('div', { className: 'min-w-0' },
-                  h('div', { className: 'flex flex-wrap items-center gap-2' },
-!(ctx && ctx.hostOwnsBack) && h('button', { type: 'button', onClick: function() { setStemLabTool(null); }, className: 'shrink-0 rounded-lg border border-white/25 bg-white/10 p-2 text-white transition hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-cyan-300', style: { minWidth: 40, minHeight: 40 }, 'aria-label': t('stem.coordgrid.back_to_tools', 'Back to tools') }, h(ArrowLeft, { size: 18 })),
-                    h('span', { className: 'rounded-full px-2.5 py-1 text-[0.625rem] font-black uppercase tracking-[0.16em]', style: isContrast ? { backgroundColor: '#000000', color: '#ffff00', border: '1px solid #ffff00' } : { backgroundColor: '#0c4a6e', color: '#cffafe', border: '1px solid rgba(165, 243, 252, 0.35)' } }, t('stem.coordgrid.studio_kicker', 'Spatial reasoning studio')),
-                    h('span', { className: 'rounded-full px-2.5 py-1 text-[0.625rem] font-bold uppercase tracking-wider', style: isContrast ? { backgroundColor: '#000000', color: '#ffffff', border: '1px solid #ffffff' } : { backgroundColor: '#0f172a', color: '#e2e8f0', border: '1px solid rgba(255, 255, 255, 0.22)' } }, t('stem.coordgrid.subject_badge', 'Math · Geometry'))
+                  h('div', { className: 'flex flex-wrap items-center gap-1.5' },
+!(ctx && ctx.hostOwnsBack) && h('button', { type: 'button', onClick: function() { setStemLabTool(null); }, className: 'shrink-0 rounded-lg border border-white/25 bg-white/10 p-1.5 text-white transition hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-cyan-300', style: { minWidth: 38, minHeight: 38 }, 'aria-label': t('stem.coordgrid.back_to_tools', 'Back to tools') }, h(ArrowLeft, { size: 18 })),
+                    h('span', { className: 'rounded-full px-2 py-0.5 text-[0.625rem] font-black uppercase tracking-[0.12em]', style: Object.assign({ maxWidth: '100%', whiteSpace: 'normal', overflowWrap: 'anywhere' }, isContrast ? { backgroundColor: '#000000', color: '#ffff00', border: '1px solid #ffff00' } : { backgroundColor: '#0c4a6e', color: '#cffafe', border: '1px solid rgba(165, 243, 252, 0.35)' }) }, t('stem.coordgrid.studio_kicker', 'Spatial reasoning studio')),
+                    h('span', { className: 'rounded-full px-2 py-0.5 text-[0.625rem] font-bold uppercase tracking-wider', style: Object.assign({ maxWidth: '100%', whiteSpace: 'normal', overflowWrap: 'anywhere' }, isContrast ? { backgroundColor: '#000000', color: '#ffffff', border: '1px solid #ffffff' } : { backgroundColor: '#0f172a', color: '#e2e8f0', border: '1px solid rgba(255, 255, 255, 0.22)' }) }, t('stem.coordgrid.subject_badge', 'Math · Geometry'))
                   ),
-                  h('h3', { className: 'mt-2.5 text-xl font-black tracking-tight sm:text-2xl', style: { color: '#ffffff' } }, t('stem.coordgrid.coordinate_grid', '\uD83D\uDCCD Coordinate Grid')),
-                  h('p', { className: 'mt-1 max-w-2xl text-sm leading-6', style: { color: isContrast ? '#ffffff' : '#cffafe' } }, t('stem.coordgrid.studio_lede', 'Locate, compare, and communicate positions using ordered pairs across graphs and real-world maps.'))
+                  h('h3', { className: 'mt-1 text-lg font-black tracking-tight sm:text-xl', style: { color: '#ffffff' } }, t('stem.coordgrid.coordinate_grid', '\uD83D\uDCCD Coordinate Grid')),
+                  h('p', { className: 'mt-0.5 max-w-2xl text-xs leading-snug', style: { color: isContrast ? '#ffffff' : '#cffafe' } }, t('stem.coordgrid.studio_lede', 'Locate, compare, and communicate positions using ordered pairs across graphs and real-world maps.'))
                 )
               ),
-              h('div', { className: 'flex flex-wrap items-center gap-2 lg:justify-end', style: { minWidth: 0 } },
-                h('span', { style: { fontSize: 12, fontWeight: 700, padding: '5px 10px', borderRadius: 999, backgroundColor: isContrast ? '#000000' : '#0f172a', color: isContrast ? '#ffff00' : '#a5f3fc', border: '1px solid ' + (isContrast ? '#ffff00' : 'rgba(103, 232, 249, 0.38)') } },
+              h('div', { className: 'flex flex-wrap items-center gap-1.5 lg:justify-end', style: { minWidth: 0 } },
+                h('span', { style: { fontSize: 11, fontWeight: 700, padding: '4px 9px', borderRadius: 999, maxWidth: '100%', whiteSpace: 'normal', overflowWrap: 'anywhere', backgroundColor: isContrast ? '#000000' : '#0f172a', color: isContrast ? '#ffff00' : '#a5f3fc', border: '1px solid ' + (isContrast ? '#ffff00' : 'rgba(103, 232, 249, 0.38)') } },
                   viewRange.min >= 0 ? t('stem.coordgrid.hero_range_q1', 'Plane: QI (0..10)') : fill(t('stem.coordgrid.hero_range_all', 'Plane: {lo}..{hi}'), { lo: fmt(viewRange.min), hi: fmt(viewRange.max) })),
-                !gridChallenge && h('span', { style: { fontSize: 12, fontWeight: 700, padding: '5px 10px', borderRadius: 999, backgroundColor: isContrast ? '#000000' : '#0f172a', color: '#ffffff', border: '1px solid ' + (isContrast ? '#ffffff' : 'rgba(255, 255, 255, 0.26)') } },
+                !gridChallenge && h('span', { style: { fontSize: 11, fontWeight: 700, padding: '4px 9px', borderRadius: 999, maxWidth: '100%', whiteSpace: 'normal', overflowWrap: 'anywhere', backgroundColor: isContrast ? '#000000' : '#0f172a', color: '#ffffff', border: '1px solid ' + (isContrast ? '#ffffff' : 'rgba(255, 255, 255, 0.26)') } },
                   fill(t('stem.coordgrid.hero_canvas_tally', '{p} pts · {l} lines'), { p: gridPoints.length, l: gridLines.length })),
-                h('span', { style: { fontSize: 12, fontWeight: 700, padding: '5px 10px', borderRadius: 999, backgroundColor: isContrast ? '#000000' : '#0f172a', color: isContrast ? '#66ff66' : '#c7d2fe', border: '1px solid ' + (isContrast ? '#66ff66' : 'rgba(165, 180, 252, 0.35)') } },
+                h('span', { style: { fontSize: 11, fontWeight: 700, padding: '4px 9px', borderRadius: 999, maxWidth: '100%', whiteSpace: 'normal', overflowWrap: 'anywhere', backgroundColor: isContrast ? '#000000' : '#0f172a', color: isContrast ? '#66ff66' : '#c7d2fe', border: '1px solid ' + (isContrast ? '#66ff66' : 'rgba(165, 180, 252, 0.35)') } },
                   LEVEL_NAMES[cgLevel])
               )
             )
@@ -6228,6 +6354,7 @@ window.StemLab = window.StemLab || {
         ),
         h(CoordGridCvdBar, {
           React: React,
+          t: t,
           initial: !!(ctx.toolData && ctx.toolData._coordGrid && ctx.toolData._coordGrid._cvdPalette),
           cardBg: GP.card,
           borderColor: GP.cardBorder,
@@ -6322,7 +6449,7 @@ window.StemLab = window.StemLab || {
         ),
 
         // Tab bar
-        h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(8.5rem, 1fr))', background: GP.card, border: '1px solid ' + GP.cardBorder }, className: 'gap-1.5 rounded-xl p-1.5', role: 'tablist', 'aria-label': t('stem.coordgrid.coordinate_grid_sections', 'Coordinate Grid sections') },
+        h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr))', background: GP.card, border: '1px solid ' + GP.cardBorder, maxWidth: '100%' }, className: 'gap-1 rounded-xl p-1', role: 'tablist', 'aria-label': t('stem.coordgrid.coordinate_grid_sections', 'Coordinate Grid sections') },
           coordinateTabs.map(function(t2, index) {
             var activeTab = cgTab === t2.id;
             return h('button', {
@@ -6336,17 +6463,17 @@ window.StemLab = window.StemLab || {
               tabIndex: activeTab ? 0 : -1,
               'aria-describedby': 'coordgrid-tabs-note', 'data-core': t2.core ? 'true' : 'false',
               style: {
-                minHeight: 44, minWidth: 0, whiteSpace: 'normal', overflowWrap: 'anywhere',
+                minHeight: 38, minWidth: 0, maxWidth: '100%', whiteSpace: 'normal', overflowWrap: 'anywhere',
                 border: '2px ' + (t2.core ? 'solid' : 'dashed') + ' ' + (activeTab ? GP.accent : (t2.core ? (isContrast ? '#ffffff' : (isDark ? '#38bdf8' : '#0e7490')) : GP.cardBorder)),
                 background: activeTab ? (isContrast ? '#ffff00' : (isDark ? '#0e7490' : '#ffffff')) : GP.surface,
                 color: activeTab ? (isContrast ? '#000000' : (isDark ? '#ffffff' : '#0c4a6e')) : GP.ink,
                 boxShadow: activeTab && !isContrast ? '0 1px 3px rgba(2, 6, 23, 0.14)' : 'none'
               },
-              className: 'py-2 px-2 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none'
+              className: 'py-1.5 px-2 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none'
             }, t2.icon + ' ' + t2.label);
           })
         ),
-        h('p', { id: 'coordgrid-tabs-note', style: { margin: '2px 0 0', fontSize: 12, color: themeInk } }, TABS_NOTE[cgLevel] || TABS_NOTE.g6),
+        h('p', { id: 'coordgrid-tabs-note', style: { margin: 0, fontSize: 11, color: themeInk } }, TABS_NOTE[cgLevel] || TABS_NOTE.g6),
 
         // EXPLORE TAB content
         cgTab === 'explore' && renderExplore(),

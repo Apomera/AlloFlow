@@ -231,6 +231,21 @@
     "study_leg_vlow": "Very low (< 50)",
     "study_leg_pae_lo": "Low error (< 5 Å)",
     "study_leg_pae_mid": "Uncertain (5–20 Å)",
-    "study_leg_pae_hi": "High error (20+ Å)"
+    "study_leg_pae_hi": "High error (20+ Å)",
+    "tab_variant": "Missense ΔpLDDT Lab",
+    "cvd_on_sr": "Okabe-Ito colorblind-safe palette enabled.",
+    "cvd_off_sr": "Standard AlphaFold palette restored.",
+    "cvd_btn": "Colorblind palette",
+    "export_lab_sheet_aria": "Export printable zero-PII AlphaFold Lab Sheet HTML",
+    "export_lab_sheet": "Lab Sheet (.html)",
+    "sr_sheet_exported": "Exported printable zero-PII AlphaFold Lab Sheet (.html).",
+    "toast_sheet_exported": "AlphaFold Lab Sheet (.html) downloaded",
+    "variant_lab_label": "Wild-Type vs. Missense ΔpLDDT",
+    "variant_lab_figure_aria": "{label} wild-type vs missense local pLDDT comparison",
+    "variant_cases_aria": "Missense variant case studies",
+    "variant_chart_aria": "{label} wild-type versus missense pLDDT bar chart",
+    "variant_check_aria": "Variant interpretation check",
+    "variant_lab_aria_suffix": "wild-type vs missense local pLDDT comparison",
+    "variant_chart_aria_suffix": "wild-type versus missense pLDDT bar chart"
   }
 }

@@ -102,8 +102,8 @@
     "testWiseness": {
       "keyedItemCount": 100,
       "keyCycleSharePercent": 19.2,
-      "keyLongestSharePercent": 51,
-      "keyLongerByQuarterSharePercent": 1,
+      "keyLongestSharePercent": 21,
+      "keyLongerByQuarterSharePercent": 0,
       "distractorRationaleCount": 300,
       "distinctDistractorRationaleCount": 300,
       "repeatedDistractorRationaleSharePercent": 0.3,

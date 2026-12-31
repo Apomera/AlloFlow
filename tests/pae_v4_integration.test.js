@@ -3,16 +3,15 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
-import vm from 'node:vm';
+import { paeWorker } from './pae_worker_harness.js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const require = createRequire(import.meta.url);
 const { JSDOM } = require('jsdom');
 const root = resolve(import.meta.dirname, '..');
 
-const page = readFileSync(resolve(root, 'pae-study.html'), 'utf8');
+const page = readFileSync(resolve(root, 'pae-library.html'), 'utf8');
 const studyHtmlSource = readFileSync(resolve(root, 'dev-tools/pae-study/study.html'), 'utf8');
-const swSource = readFileSync(resolve(root, 'pae-offline-sw.js'), 'utf8');
 const headersSource = readFileSync(resolve(root, '_headers'), 'utf8');
 const ppsBundler = require(resolve(root, 'dev-tools/build_pps_district_bundle.cjs'));
 const mmcReview = require(resolve(root, 'review_kits/pps-multilingual-audio-review.js'));
@@ -24,7 +23,25 @@ const sha256 = (bytes, enc = 'hex') => createHash('sha256').update(bytes).digest
 
 const sessions = [];
 
-function openV4({ url = 'http://localhost/pae-study.html', scores, beforeParse, html = page } = {}) {
+// Decode the actual vector cells with a separate reader. A square SVG, by
+// itself, says nothing about whether a learner can open the intended link.
+function decodePrintedQr(svg) {
+  const jsQR = require(resolve(root, 'vendor/jsqr-1.4.0.js'));
+  const scale = 5;
+  const width = Number(svg.getAttribute('viewBox').split(' ')[2]) * scale;
+  const pixels = new Uint8ClampedArray(width * width * 4).fill(255);
+  for (const [, col, row] of svg.querySelector('path').getAttribute('d').matchAll(/M(\d+),(\d+)h1v1h-1z/g)) {
+    for (let y = row * scale; y < row * scale + scale; y++) {
+      for (let x = col * scale; x < col * scale + scale; x++) {
+        const at = (y * width + x) * 4;
+        pixels.fill(0, at, at + 3);
+      }
+    }
+  }
+  return jsQR(pixels, width, width)?.data;
+}
+
+function openV4({ url = 'http://localhost/pae-library.html', scores, beforeParse, html = page } = {}) {
   if (scores) {
     html = html.replace('id="pae-start" type="application/json">{}', () =>
       'id="pae-start" type="application/json">' + JSON.stringify(scores).replace(/</g, '\\u003c'));
@@ -43,87 +60,6 @@ function openV4({ url = 'http://localhost/pae-study.html', scores, beforeParse, 
   return { win, $, click: id => $(id).click() };
 }
 
-function makeFakeResponse(body, { ok = true, status = 200, type = 'basic' } = {}) {
-  const textVal = typeof body === 'string' ? body : JSON.stringify(body);
-  const make = () => ({
-    ok,
-    status,
-    type,
-    async text() { return textVal; },
-    async json() { return JSON.parse(textVal); },
-    clone() { return make(); },
-  });
-  return make();
-}
-
-function createSwHarness({ origin = 'https://alloflow.example', basePath = '/pae-offline-sw.js', fetchImpl } = {}) {
-  const listeners = new Map();
-  const stores = new Map();
-  const normKey = req => new URL(typeof req === 'string' ? req : req.url, origin + basePath).href;
-  const makeCacheObj = map => ({
-    async put(req, resp) { map.set(normKey(req), resp.clone()); },
-    async match(req) {
-      const hit = map.get(normKey(req));
-      return hit ? hit.clone() : undefined;
-    },
-    async keys() { return Array.from(map.keys()).map(u => ({ url: u })); },
-  });
-  const caches = {
-    async open(name) {
-      if (!stores.has(name)) stores.set(name, new Map());
-      return makeCacheObj(stores.get(name));
-    },
-    async has(name) { return stores.has(name); },
-    async keys() { return Array.from(stores.keys()); },
-    async delete(name) { return stores.delete(name); },
-  };
-  const swFetch = vi.fn(fetchImpl);
-  const swSelf = {
-    location: new URL(origin + basePath),
-    caches,
-    fetch: swFetch,
-    skipWaiting: vi.fn(() => Promise.resolve()),
-    clients: { claim: vi.fn(() => Promise.resolve()), matchAll: vi.fn(async () => []) },
-    addEventListener(type, fn) {
-      if (!listeners.has(type)) listeners.set(type, []);
-      listeners.get(type).push(fn);
-    },
-  };
-  swSelf.self = swSelf;
-  const ctx = vm.createContext({ self: swSelf, URL, Set, Promise, Error, Object, Array, String, RegExp, JSON });
-  vm.runInContext(swSource, ctx, { filename: 'pae-offline-sw.js' });
-
-  async function dispatchMessage(dataObj) {
-    const posted = [];
-    const waits = [];
-    const evt = {
-      origin,
-      data: dataObj,
-      source: { url: origin + '/pae-study.html', postMessage: msg => posted.push(msg) },
-      waitUntil: p => waits.push(Promise.resolve(p)),
-    };
-    for (const fn of listeners.get('message') || []) fn(evt);
-    await Promise.all(waits);
-    return posted;
-  }
-
-  function dispatchFetch(url, method = 'GET') {
-    let responded = false;
-    let responsePromise = null;
-    const evt = {
-      request: { url, method },
-      respondWith(p) {
-        responded = true;
-        responsePromise = Promise.resolve(p);
-      },
-    };
-    for (const fn of listeners.get('fetch') || []) fn(evt);
-    return { responded, responsePromise };
-  }
-
-  return { stores, swFetch, dispatchMessage, dispatchFetch };
-}
-
 afterEach(() => {
   for (const win of sessions.splice(0)) win.close();
   vi.restoreAllMocks();
@@ -139,20 +75,25 @@ describe('PAE Learning Lab v4 — Full 6-Upgrade Integration Suite', () => {
 
     expect(/\sstyle\s*=/i.test(studyHtmlSource)).toBe(false);
     expect(/SpeechRecognition|localStorage|sessionStorage|indexedDB|document\.cookie|XMLHttpRequest|WebSocket|sendBeacon|<script[^>]+src=|\bfetch\(/i.test(page)).toBe(false);
-    expect(/\beval\s*\(|\bFunction\s*\(|https?:\/\//i.test(scriptBody)).toBe(false);
+    expect(/\beval\s*\(|\bFunction\s*\(/.test(scriptBody)).toBe(false);
+    expect(/https?:\/\//i.test(scriptBody)).toBe(false);
 
     // Embedded v4 JSON banks
-    expect(data.waitlistWelcome.order).toHaveLength(12);
+    expect(data.waitlistWelcome.order).toHaveLength(16);
     expect(data.waitlistWelcome.languages.ar.dir).toBe('rtl');
+    expect(data.waitlistWelcome.languages.ps.dir).toBe('rtl');
+    expect(data.waitlistWelcome.languages.fa.dir).toBe('rtl');
     expect(data.casasPractice.eflBands).toHaveLength(6);
     expect(data.casasPractice.forms.formA.items).toHaveLength(20);
     expect(data.casasPractice.forms.formB.items).toHaveLength(20);
     expect(data.hisetWorkforceTools.hisetFormulaSheet.sections).toHaveLength(5);
     expect(data.hisetWorkforceTools.timedCredentialExams.maineCna.items).toHaveLength(20);
     expect(data.hisetWorkforceTools.timedCredentialExams.maineCdl.items).toHaveLength(20);
-    expect(data.prelitPhonics.translationLanguages.length).toBeGreaterThanOrEqual(11);
-    expect(data.guidedPaths.order).toHaveLength(12);
+    expect(data.prelitPhonics.translationLanguages.length).toBeGreaterThanOrEqual(15);
+    expect(data.guidedPaths.order).toHaveLength(16);
     expect(data.guidedPaths.i18n.ar.dir).toBe('rtl');
+    expect(data.guidedPaths.i18n.ps.dir).toBe('rtl');
+    expect(data.guidedPaths.i18n.fa.dir).toBe('rtl');
     expect(data.guidedPaths.paths).toHaveLength(3);
     for (const gp of data.guidedPaths.paths) {
       expect(gp.lessons).toHaveLength(12);
@@ -160,19 +101,19 @@ describe('PAE Learning Lab v4 — Full 6-Upgrade Integration Suite', () => {
     }
 
     // Smartphone-first & Guided Stepper CSS embedded inside built <style>
-    expect(styleBody).toContain('@media (max-width: 520px)');
+    expect(styleBody).toMatch(/@media\s*\(max-width:\s*520px\)/);
     expect(styleBody).toContain('.pae-mobile-audio-bar');
     expect(styleBody).toContain('.pae-gp-shell');
     expect(styleBody).toContain('.pae-gp-rail');
-    expect(styleBody).toContain('min-height: 48px');
+    expect(styleBody).toMatch(/min-height:\s*48px/);
     expect(scriptBody).toContain('PaeGuidedPaths');
     expect(/role="tab"[^>]*aria-pressed=/i.test(studyHtmlSource)).toBe(false);
 
     // TEST_PREP_PAE_BUNDLE pin + 3-way mirror parity
     const expectedHash = sha256(page);
     const hubMod = readFileSync(resolve(root, 'test_prep_hub_module.js'), 'utf8');
-    expect(hubMod).toContain(`"sha256":"${expectedHash}"`);
-    for (const rel of ['pae-study.html', 'pae-offline-sw.js', 'test_prep_hub_module.js', 'review_kits/pps-multilingual-audio-review.html', 'review_kits/pps-multilingual-audio-review.js']) {
+    expect(hubMod).toContain(`"librarySha256":"${expectedHash}"`);
+    for (const rel of ['pae-study.html', 'pae-library.html', 'pae-offline-sw.js', 'test_prep_hub_module.js', 'review_kits/pps-multilingual-audio-review.html', 'review_kits/pps-multilingual-audio-review.js']) {
       const rootBytes = readFileSync(resolve(root, rel));
       for (const dir of ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']) {
         const dest = resolve(root, dir, rel);
@@ -185,7 +126,7 @@ describe('PAE Learning Lab v4 — Full 6-Upgrade Integration Suite', () => {
     const downloads = [];
     const copied = [];
     const { win, $, click } = openV4({
-      url: 'http://localhost/pae-study.html#coach',
+      url: 'http://localhost/pae-library.html#coach',
       beforeParse(w) {
         w.Blob = Blob;
         w.URL.createObjectURL = blob => { downloads.push(blob); return 'blob:wl-' + downloads.length; };
@@ -200,14 +141,15 @@ describe('PAE Learning Lab v4 — Full 6-Upgrade Integration Suite', () => {
 
     expect(win.document.documentElement.dataset.paeMode).toBe('coach');
     expect($('waitlist-welcome-card')).not.toBeNull();
-    expect($('waitlist-welcome-lang').options).toHaveLength(12);
+    expect($('waitlist-welcome-lang').options).toHaveLength(16);
 
     // Switch to Arabic (RTL)
     $('waitlist-welcome-lang').value = 'ar';
     $('waitlist-welcome-lang').dispatchEvent(new win.Event('change'));
     expect($('waitlist-welcome-preview').getAttribute('dir')).toBe('rtl');
-    expect($('waitlist-welcome-url').textContent).toBe('pae-study.html?lang=ar#playlist=waitlist-esol-beg');
+    expect($('waitlist-welcome-url').textContent).toBe('http://localhost/pae-study.html?lang=ar');
     expect($('waitlist-welcome-qr').querySelector('svg')).not.toBeNull();
+    expect(decodePrintedQr($('waitlist-welcome-qr').querySelector('svg'))).toBe('http://localhost/pae-study.html?lang=ar');
 
     // Print 1-Page Welcome Packet (.html)
     click('waitlist-welcome-print');
@@ -217,13 +159,19 @@ describe('PAE Learning Lab v4 — Full 6-Upgrade Integration Suite', () => {
     expect(html).toContain("script-src 'none'");
     expect(/<script\b/i.test(html)).toBe(false);
     expect(html).toContain('<svg ');
-    expect(html).toContain('pae-study.html?lang=ar#playlist=waitlist-esol-beg');
+    expect(html).toContain('http://localhost/pae-study.html?lang=ar');
     expect(html).toContain('14 Locust');
 
     // Copy WhatsApp / SMS link
     click('waitlist-welcome-copy-sms');
     await vi.waitFor(() => expect(copied).toHaveLength(1));
-    expect(copied[0]).toContain('pae-study.html?lang=ar#playlist=waitlist-esol-beg');
+    expect(copied[0]).toContain('http://localhost/pae-study.html?lang=ar');
+    const units = $('playlist-custom-units').querySelectorAll('input');
+    expect(units.length).toBe(26);
+    for (const unit of units) unit.checked = true;
+    units[0].dispatchEvent(new win.Event('change'));
+    const expected = 'http://localhost/pae-study.html#playlist=PAE-C-' + Array.from({ length: 26 }, (_, i) => i + 1).join('-');
+    expect(decodePrintedQr($('playlist-qr-wrap').querySelector('svg'))).toBe(expected);
   });
 
   it('Upgrades #2 & #3: exposes Sticky Mobile Audio Bar on active playback and plays Pre-Lit 11-Language Spoken Glosses on Sight Words & Survival Signs with speech fallback', async () => {
@@ -262,8 +210,8 @@ describe('PAE Learning Lab v4 — Full 6-Upgrade Integration Suite', () => {
 
     click('studio-tab-esol');
     click('prelit-tab-sight');
-    // 11 non-English languages + 'none' = 12 options
-    expect($('prelit-gloss-lang').options).toHaveLength(12);
+    // 15 non-English languages + 'none' = 16 options
+    expect($('prelit-gloss-lang').options).toHaveLength(16);
 
     // Switch to Swahili (new v4 lang) -> verify gloss appears on Sight Words and syncs to Signs
     $('prelit-gloss-lang').value = 'sw';
@@ -388,7 +336,7 @@ describe('PAE Learning Lab v4 — Full 6-Upgrade Integration Suite', () => {
     finishBtn.click();
 
     expect(mount.querySelector('.pae-casas-report')).not.toBeNull();
-    expect(mount.querySelector('.pae-casas-efl-level').textContent).toContain('NRS EFL');
+    expect(mount.querySelector('.pae-casas-efl-level').textContent).toContain('Letters and everyday words');
 
     const jumpBtn = mount.querySelector('.pae-casas-jump-btn');
     expect(jumpBtn).not.toBeNull();
@@ -436,7 +384,7 @@ describe('PAE Learning Lab v4 — Full 6-Upgrade Integration Suite', () => {
     expect($('cdl-timed-exam-mount').querySelector('.pae-cred-summary')).not.toBeNull();
   });
 
-  it('registers pae_prelit_audio across _headers, PPS bundler, MMC 6th review bank, and pae-offline-sw.js (preserving default 239/239 English cache)', async () => {
+  it('registers pae_prelit_audio across _headers, PPS bundler, MMC 6th review bank, and pae-offline-sw.js (selecting only the requested pre-literacy pack)', async () => {
     // 1. _headers immutable caching
     expect(headersSource).toMatch(/\/pae_prelit_audio\/\*\r?\n\s+Cache-Control:\s*public,\s*max-age=31536000,\s*immutable\r?\n\s+X-Content-Type-Options:\s*nosniff/);
 
@@ -454,42 +402,17 @@ describe('PAE Learning Lab v4 — Full 6-Upgrade Integration Suite', () => {
     expect(prelitClips).toHaveLength(1);
     expect(prelitClips[0].audioSrc).toBe('../pae_prelit_audio/ar/prelit-sight-01.mp3');
 
-    // 4. pae-offline-sw.js caches active home language pae_prelit_audio/<lang>/ without changing default English 239/239
-    const manifestJson = JSON.parse(readFileSync(resolve(root, 'pae_audio/manifest.json'), 'utf8'));
-    const prelitMiniManifest = {
-      clips: {
-        'ar/prelit-sight-01': { file: 'ar/prelit-sight-01.mp3' },
-        'so/prelit-sight-01': { file: 'so/prelit-sight-01.mp3' },
-      },
-    };
-    const harness = createSwHarness({
-      fetchImpl: async req => {
-        const url = typeof req === 'string' ? req : req.url;
-        if (url.endsWith('pae_audio/manifest.json')) return makeFakeResponse(manifestJson);
-        if (url.endsWith('pae_multilingual_audio/manifest.json')) return makeFakeResponse('', { ok: false, status: 404 });
-        if (url.endsWith('pae_prelit_audio/manifest.json')) return makeFakeResponse(prelitMiniManifest);
-        if (url.endsWith('pae-study.html')) return makeFakeResponse('<!doctype html>');
-        return makeFakeResponse('MP3:' + url);
-      },
-    });
-
-    // Default English -> exact 239/239
-    const enMsgs = await harness.dispatchMessage({ type: 'CACHE_PAE_OFFLINE' });
-    expect(enMsgs.at(-1)).toEqual({ type: 'PAE_OFFLINE_READY', cached: 239, total: 239 });
-    expect(harness.stores.get('alloflow-pae-offline-v1').size).toBe(239);
-
-    // Clear and cache with homeLang: 'ar' -> adds ONLY manifest + Arabic prelit clip (239 + 2 = 241), NOT Somali!
-    await harness.dispatchMessage({ type: 'CLEAR_PAE_OFFLINE' });
-    const arMsgs = await harness.dispatchMessage({ type: 'CACHE_PAE_OFFLINE', homeLang: 'ar' });
-    expect(arMsgs.at(-1)).toEqual({ type: 'PAE_OFFLINE_READY', cached: 241, total: 241 });
-    expect(harness.stores.get('alloflow-pae-offline-v1').size).toBe(241);
-
-    // Cached Arabic prelit clip serves cache-first with zero extra network call
-    harness.swFetch.mockClear();
-    const hit = harness.dispatchFetch('https://alloflow.example/pae_prelit_audio/ar/prelit-sight-01.mp3');
-    expect(hit.responded).toBe(true);
-    expect(await (await hit.responsePromise).text()).toContain('MP3:./pae_prelit_audio/ar/prelit-sight-01.mp3');
-    expect(harness.swFetch).not.toHaveBeenCalled();
+    const h = paeWorker();
+    const replies = await h.message({ type: 'CACHE_PAE_OFFLINE', homeLang: 'ar' });
+    expect(replies.at(-1)).toMatchObject({ type: 'PAE_OFFLINE_READY', lang: 'ar', libraryReady: true });
+    expect(h.requests.filter(file => file.startsWith('pae_prelit_audio/ar/'))).toHaveLength(48);
+    expect(h.requests.some(file => file.startsWith('pae_prelit_audio/so/'))).toBe(false);
+    h.requests.length = 0;
+    h.offline();
+    const clip = 'pae_prelit_audio/ar/prelit-sight-01.mp3';
+    const hit = await h.fetch(clip);
+    expect(sha256(Buffer.from(await hit.arrayBuffer()))).toBe(sha256(readFileSync(resolve(root, clip))));
+    expect(h.requests).toEqual([]);
   });
 
   it('PAE v4.1 Guided 3-Path Daily Learner Stepper: mounts on Learner Mode front, plays real studio audio + mobile bar, jumps to tabs, logs study minutes + TVM unit, prints zero-script slip, syncs Arabic RTL, handles #path= & #playlist=waitlist-esol-beg, and resets on Next Student', async () => {
@@ -559,10 +482,10 @@ describe('PAE Learning Lab v4 — Full 6-Upgrade Integration Suite', () => {
     expect(mount.querySelector('.pae-gp-step-badge').textContent).toBe('Step 4 of 4');
     mount.querySelector('[data-gp-action="complete-lesson"]').click();
 
-    expect($('hours-total').textContent).toContain('15 min');
+    expect($('hours-total').textContent).toContain('0 min');
     const tvmCb = $('tvm-tbody').querySelector('[data-tvm-check="tvm-prelit-phonics"]');
     expect(tvmCb).not.toBeNull();
-    expect(tvmCb.checked).toBe(true);
+    expect(tvmCb.checked).toBe(false);
     expect(mount.querySelectorAll('.pae-gp-day-btn')[0].getAttribute('data-lesson-state')).toBe('completed');
     expect(mount.querySelectorAll('.pae-gp-day-btn')[1].getAttribute('data-lesson-state')).toBe('current');
 
@@ -573,7 +496,7 @@ describe('PAE Learning Lab v4 — Full 6-Upgrade Integration Suite', () => {
     expect(slipHtml).toContain("script-src 'none'");
     expect(/<script\b/i.test(slipHtml)).toBe(false);
     expect(slipHtml).toContain('14 Locust St');
-    expect(slipHtml).toContain('tvm-prelit-phonics');
+    expect(slipHtml).not.toContain('tvm-prelit-phonics');
 
     // Language switch syncs Arabic RTL cleanly
     $('ui-lang').value = 'ar';
@@ -589,13 +512,13 @@ describe('PAE Learning Lab v4 — Full 6-Upgrade Integration Suite', () => {
     expect($('tvm-tbody').querySelector('[data-tvm-check="tvm-prelit-phonics"]').checked).toBe(false);
 
     // Deep-link #path=citizenship-driving selects Path 3
-    const pathDeep = openV4({ url: 'http://localhost/pae-study.html#path=citizenship-driving' });
+    const pathDeep = openV4({ url: 'http://localhost/pae-library.html#path=citizenship-driving' });
     const path3Btn = pathDeep.$('pae-guided-paths-mount').querySelector('[data-gp-path-id="citizenship-driving"]');
     expect(path3Btn.getAttribute('aria-pressed')).toBe('true');
     expect(pathDeep.$('tab-dashboard').hidden).toBe(false);
 
     // Deep-link #playlist=waitlist-esol-beg auto-selects newcomer-starter alongside waitlist banner
-    const wlDeep = openV4({ url: 'http://localhost/pae-study.html?lang=ar#playlist=waitlist-esol-beg' });
+    const wlDeep = openV4({ url: 'http://localhost/pae-library.html?lang=ar#playlist=waitlist-esol-beg' });
     expect(wlDeep.$('assigned-playlist-banner').hidden).toBe(false);
     expect(wlDeep.$('pae-guided-paths-mount').querySelector('[data-gp-path-id="newcomer-starter"]').getAttribute('aria-pressed')).toBe('true');
     expect(wlDeep.$('pae-guided-paths-mount').querySelector('.pae-gp-shell').getAttribute('dir')).toBe('rtl');

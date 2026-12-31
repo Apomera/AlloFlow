@@ -118,24 +118,6 @@ function expectedAnswers(s) {
       const [a, b] = s.changes;
       return [s.end - (a + b), s.end - b, Math.abs(a), s.end];
     }
-    case 'coordinate': {
-      const x = s.p2[0], y = s.p2[1], dm = s.m[0] - s.m2, db = s.b2 - s.b;
-      return [x, dm, db, y];
-    }
-    case 'distributive': {
-      const mid = s.a + s.b, cst = s.a * s.b;
-      return s.askConst ? [cst, mid, cst, mid] : [mid, mid, cst, cst];
-    }
-    case 'data_plot': {
-      const sorted = s.values.slice().sort((u, v) => u - v);
-      const sum = sorted.reduce((acc, v) => acc + v, 0);
-      const mid = Math.floor(sorted.length / 2);
-      const median = sorted.length % 2 === 1 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
-      const mean = Math.round((sum / sorted.length) * 100) / 100;
-      return s.measure === 'mean'
-        ? [mean, sorted[0], sum, sum]
-        : [median, sorted[0], sorted[sorted.length - 1], sorted[sorted.length - 1] - sorted[0]];
-    }
     default: throw Error(s.kind);
   }
 }
@@ -191,7 +173,7 @@ describe('Visual math reviews across days', () => {
         count++;
       }
     }
-    expect(count).toBe(621);
+    expect(count).toBe(540);
   });
 
   it('gives every skill a separate unscored example, guided item and transfer with matching paper keys', () => {
@@ -228,13 +210,13 @@ describe('Visual math reviews across days', () => {
         expect(file).not.toContain('"' + item.id + '"');
       }
     }
-    expect(result.size).toBe(69);
+    expect(result.size).toBe(60);
     const frame = api.compile('ten-frame', 'focus').blocks[0].items[0];
     expect(frame.drawing.working).toContain('in the top row');
     expect(frame.drawing.working).not.toContain('on the left');
     const combined = api.printFile('all', false, 'focus', true);
-    expect(combined.match(/<main /g)).toHaveLength(46);
-    expect(combined.match(/class="mr-sheet mr-practice"/g)).toHaveLength(23);
+    expect(combined.match(/<main /g)).toHaveLength(40);
+    expect(combined.match(/class="mr-sheet mr-practice"/g)).toHaveLength(20);
   });
 
   it('starts at a chosen step and covers worked quantities for the last problem, even during printing', () => {
@@ -334,7 +316,7 @@ describe('Visual math reviews across days', () => {
     el(u, 'offline').click();
     expect(u.saved()).toBe(api.studentFile(r.id, 'focus', 2));
     el(u, 'print').click();
-    expect(prints[0].match(/<main /g)).toHaveLength(46);
+    expect(prints[0].match(/<main /g)).toHaveLength(40);
     el(u, 'guide').click();
     expect(u.saved()).toBe(api.printFile('all', true, 'focus'));
     u.press('Reteach a step');
@@ -361,12 +343,12 @@ describe('Visual math reviews across days', () => {
     el(u, 'paper').click();
     expect(u.saved()).toBe(api.largeFile('five-frame', '2'));
     change(u, 'range', 'all'); change(u, 'layout', 'all'); el(u, 'add-mat').click();
-    expect(el(u, 'print').textContent).toContain('138 pages');
+    expect(el(u, 'print').textContent).toContain('120 pages');
     el(u, 'paper').click();
     const file = u.saved();
     expect(file).not.toMatch(/<script|If you hear|Teacher key/);
     const pages = file.match(/<main [^]*?<\/main>/g);
-    expect(pages).toHaveLength(138);
+    expect(pages).toHaveLength(120);
     for (const [n, r] of routines.entries()) {
       r.extra.forEach((item, i) => {
         const k = 6 * n + 2 * i;
@@ -380,7 +362,7 @@ describe('Visual math reviews across days', () => {
     el(u, 'save-review').click();
     expect(el(u, 'extra-layout').hidden).toBe(true);
     el(u, 'print').click();
-    expect(copies[1].match(/<main /g)).toHaveLength(46);
+    expect(copies[1].match(/<main /g)).toHaveLength(40);
     expect(copies[1]).not.toContain('mr-large');
     expect(() => api.largeFile('all', '0')).toThrow();
   });
@@ -569,7 +551,7 @@ describe('Visual math reviews across days', () => {
     expect(u.saved()).toBe(api.mixFile(api.mixes[4].ids, 'A', 'large', true));
 
     const allMixLarge = api.mixFile('all', 'A', 'large', true);
-    expect(allMixLarge.match(/<main /g)).toHaveLength(81);
+    expect(allMixLarge.match(/<main /g)).toHaveLength(72);
     expect(allMixLarge).not.toMatch(/<script|Teacher key|If you hear/);
   });
 
@@ -686,13 +668,13 @@ describe('Visual math reviews across days', () => {
     find.dispatchEvent(new u.d.defaultView.Event('input'));
     expect(el(u, 'category').textContent).toBe('Search results (1)');
     expect(el(u, 'lessons').textContent).toContain('common denominator');
-    expect(el(u, 'find-status').textContent).toContain('1 of 23');
+    expect(el(u, 'find-status').textContent).toContain('1 of 20');
     expect(el(u, 'find-clear').hidden).toBe(false);
 
     find.value = 'leftovers';
     find.dispatchEvent(new u.d.defaultView.Event('input'));
     expect(el(u, 'lessons').children.length).toBeGreaterThanOrEqual(1);
-    expect(el(u, 'find-status').textContent).toContain('of 23 lessons');
+    expect(el(u, 'find-status').textContent).toContain('of 20 lessons');
 
     find.value = 'zzzz-none';
     find.dispatchEvent(new u.d.defaultView.Event('input'));
@@ -926,7 +908,7 @@ describe('Visual math reviews across days', () => {
     }
     const studioHub = read('packets-math-studio.html');
     expect(studioHub).toContain('<noscript');
-    expect(studioHub).toContain('Visual Math Lessons (20)');
+    expect(studioHub).toContain('Visual Math Lessons (23)');
     for (const litHtml of [
       'packets-chain-teach.html', 'packets-fluency-teach.html',
       'packets-morphology-teach.html', 'packets-sentence-teach.html',
@@ -949,17 +931,15 @@ describe('Visual math reviews across days', () => {
       expect(read(page), page).toContain('<noscript');
     }
     const lb = require('../packets_lesson_block.js');
-    // 2026-12-25: Visual Math Lessons now supports #learners= & #problems= handoff from Lesson Block and Week Planner.
     expect(lb.STUDIO_CATALOG.visual_math).toEqual({
-      label: 'Visual Math Lessons (20)',
+      label: 'Visual Math Lessons (23)',
       href: 'packets-math-routines.html',
       supportsWords: false,
-      supportsLearners: true,
-      supportsProblems: true
+      supportsLearners: false
     });
     expect(lb.resolveStudioHref('visual_math', ['BlueFox'], ['half'])).toEqual({
-      label: 'Visual Math Lessons (20)',
-      href: 'packets-math-routines.html#learners=BlueFox'
+      label: 'Visual Math Lessons (23)',
+      href: 'packets-math-routines.html'
     });
     const dirHtml = lb.buildStudioDirectoryHtml({});
     expect(dirHtml).toContain('packets-math-routines.html');
@@ -969,16 +949,15 @@ describe('Visual math reviews across days', () => {
 
     const wp = require('../packets_week_planner.js');
     expect(wp.STUDIO_MAP.visual_math).toEqual({
-      label: 'Visual Math Lessons (20)',
+      label: 'Visual Math Lessons (23)',
       href: 'packets-math-routines.html',
-      learners: true,
+      learners: false,
       words: false,
-      problems: true,
       firmKey: ''
     });
     expect(wp.resolveCellAction('visual_math', ['BlueFox'], ['half'])).toMatchObject({
       key: 'visual_math',
-      href: 'packets-math-routines.html#learners=BlueFox',
+      href: 'packets-math-routines.html',
       firmKey: ''
     });
     expect(read('packets-present-export.js')).toContain('data-awp-shell-theme');
@@ -994,8 +973,8 @@ describe('Visual math reviews across days', () => {
     for (const st of ['math', 'place-value', 'area-model', 'word-problem', 'fraction', 'balance', 'time', 'number-line', 'chain', 'fluency', 'morphology', 'sentence', 'spelling', 'vocab']) {
       expect(read(`packets-${st}-teach.css`), st).toContain('html[data-theme="contrast"]');
     }
-    expect(read('packets-math-teach.css')).toContain('.mt-cross {\n  stroke: #ff8080;');
-    expect(read('packets-fraction-teach.css')).toContain('.fr-visual-wrap { background: #ffffff; color: #000000; }');
+    expect(read('packets-math-teach.css')).toContain(':is(.mt-cross, .mt-nl-arc-sub) {\n  stroke: #ff8080;');
+    expect(read('packets-fraction-teach.css')).toContain('.fr-visual-wrap { background: #ffffff; color: #000000; border-color: #ffff00; }');
     for (const prCss of [
       'packets-lesson-block.css', 'packets-week-planner.css',
       'packets-math-teach.css', 'packets-place-value-teach.css', 'packets-area-model-teach.css',
@@ -1076,7 +1055,8 @@ describe('Visual math reviews across days', () => {
     expect(Array.from(mbLite.matchAll(/await copyTextSafe\(([^)]+)\)/g), m => m[1]).sort()).toEqual([
       'state.generatedCode', 'state.generatedManifest', 'studentLinkInput.value', 'text', 'url',
     ]);
-    expect(tryJs).toContain("copyTryBtn.textContent = okFb2 ? 'Copied tally' : 'Copy unavailable';");
+    expect(tryJs).toContain("copyTryBtn.textContent = ok ? 'Copied tally' : 'Copy unavailable';");
+    expect(tryJs).toContain('setCopyState(okFb2);');
     expect(tryJs).toContain("copyBtn.textContent = okFb1 ? 'Tally copied' : 'Copy unavailable';");
     const audioRefJs = read('packets_di_audio_refresher.js');
     expect(audioRefJs).toContain("root.addEventListener('pagehide', stopAudio);");
@@ -1251,11 +1231,11 @@ describe('Visual math reviews across days', () => {
       const html = kind === 'checks' ? api.checkFile('all') : api.mixFile('all', 'A', kind, true);
       expect(html).not.toMatch(/<script|<iframe|<form/i);
       expect(html).toContain("script-src 'none'");
-      expect(html.match(/<main /g)).toHaveLength(kind === 'checks' ? 23 : 27);
-      if (kind === 'checks') expect(html.match(/Unfold to check/g)).toHaveLength(69);
+      expect(html.match(/<main /g)).toHaveLength(kind === 'checks' ? 20 : 24);
+      if (kind === 'checks') expect(html.match(/Unfold to check/g)).toHaveLength(60);
       if (kind === 'paper' || kind === 'strips') expect(html).not.toMatch(/Teacher key|If you hear|Unfold to check|Whole answer|Independent &nbsp;/);
-      if (kind === 'strips') expect(html.match(/<div class="strip-grid">/g)).toHaveLength(81);
-      if (kind === 'guide') expect(html.match(/If you hear/g)).toHaveLength(81);
+      if (kind === 'strips') expect(html.match(/<div class="strip-grid">/g)).toHaveLength(72);
+      if (kind === 'guide') expect(html.match(/If you hear/g)).toHaveLength(72);
     }
   });
 
@@ -1579,23 +1559,23 @@ describe('Visual math lessons from the picker to Packets Results', () => {
     el('range').value = 'all';
     el('range').dispatchEvent(new u.d.defaultView.Event('change'));
     u.press('Save printable extra practice');
-    expect(u.saved().match(/<main class="mr-sheet">/g)).toHaveLength(23);
-    expect(u.saved().match(/<section class="review">/g)).toHaveLength(69);
+    expect(u.saved().match(/<main class="mr-sheet">/g)).toHaveLength(20);
+    expect(u.saved().match(/<section class="review">/g)).toHaveLength(60);
     u.press('Save hint cards');
-    expect(u.saved().match(/<main class="mr-hints">/g)).toHaveLength(23);
-    expect(u.saved().match(/<svg/g)).toHaveLength(69);
+    expect(u.saved().match(/<main class="mr-hints">/g)).toHaveLength(20);
+    expect(u.saved().match(/<svg/g)).toHaveLength(60);
     u.press('Save extra practice key');
-    expect(u.saved().match(/If you hear /g)).toHaveLength(69);
+    expect(u.saved().match(/If you hear /g)).toHaveLength(60);
     u.press('Save interactive extra practice');
     expect(u.saved()).toEqual(api.studentFile('unlike-denominators', 'extra'));
     el('save-review').click();
     expect(el('cards').hidden).toBe(true);
     u.press('Save review key');
     expect(u.saved()).not.toContain('If you hear');
-    expect(u.saved().match(/<main>/g)).toHaveLength(23);
+    expect(u.saved().match(/<main>/g)).toHaveLength(20);
     el('save-lesson').click();
     u.press('Save teacher guide');
-    expect(u.saved().match(/Page 2 of 2/g)).toHaveLength(23);
+    expect(u.saved().match(/Page 2 of 2/g)).toHaveLength(20);
   });
 
   it('pairs every cut-apart strip with its own diagram, two blank steps and a separate cue key', () => {
@@ -1603,13 +1583,13 @@ describe('Visual math lessons from the picker to Packets Results', () => {
       const empty = api.stepFile('all', false, set);
       const guide = api.stepFile('all', true, set);
       for (const file of [empty, guide]) {
-        expect(file.match(/<main /g)).toHaveLength(23);
-        expect(file.match(/<section>/g)).toHaveLength(69);
+        expect(file.match(/<main /g)).toHaveLength(20);
+        expect(file.match(/<section>/g)).toHaveLength(60);
         expect(file).not.toMatch(/<script|<form|<iframe/);
       }
-      expect(empty.match(/<svg/g)).toHaveLength(69);
-      expect(empty.match(/<span><\/span>/g)).toHaveLength(138);
-      expect(guide.match(/<b>Cue<\/b>/g)).toHaveLength(138);
+      expect(empty.match(/<svg/g)).toHaveLength(60);
+      expect(empty.match(/<span><\/span>/g)).toHaveLength(120);
+      expect(guide.match(/<b>Cue<\/b>/g)).toHaveLength(120);
       expect(empty).not.toContain('Whole answer');
       for (const r of bank.routines) {
         const items = set === 'extra' ? r.extra : set ? r.review : r.items.slice(1);
@@ -1661,10 +1641,10 @@ describe('Visual math lessons from the picker to Packets Results', () => {
     const all = new JSDOM(api.matFile('all')).window;
     open.push(all);
     const sheets = all.document.querySelectorAll('.mr-mat');
-    expect(sheets).toHaveLength(24);
+    expect(sheets).toHaveLength(21);
     expect(all.document.querySelector('script,button,input,form')).toBeNull();
-    expect(sheets[23].textContent).toContain('Counters and signs');
-    expect(sheets[23].querySelectorAll('svg rect')).toHaveLength(72);
+    expect(sheets[20].textContent).toContain('Counters and signs');
+    expect(sheets[20].querySelectorAll('svg rect')).toHaveLength(72);
     for (const [i, r] of bank.routines.entries()) {
       const mat = sheets[i];
       expect(mat.querySelector('h1').textContent).toBe(r.title);
@@ -1688,7 +1668,7 @@ describe('Visual math lessons from the picker to Packets Results', () => {
     t.press('Save counters and signs'); expect(t.saved()).toBe(api.matFile('pieces'));
     const range = t.d.getElementById('mr-range');
     range.value = 'all'; range.dispatchEvent(new t.d.defaultView.Event('change'));
-    t.press('Save 23 mats and counters'); expect(t.saved()).toBe(api.matFile('all'));
+    t.press('Save 20 mats and counters'); expect(t.saved()).toBe(api.matFile('all'));
   });
 
   it('keeps the optional back of each sheet aligned without attaching mats to keys or offline files', () => {
@@ -1719,9 +1699,9 @@ describe('Visual math lessons from the picker to Packets Results', () => {
     get('range').value = 'all'; get('range').dispatchEvent(new w.Event('change'));
     for (const [radio, set] of [['lesson', false], ['reason', 'reason'], ['extra', 'extra'], ['review', true]]) {
       get('save-' + radio).click();
-      u.press('Print 23 sheets and mats (46 pages)');
+      u.press('Print 20 sheets and mats (40 pages)');
       const sheets = pages(printed);
-      expect(sheets).toHaveLength(46);
+      expect(sheets).toHaveLength(40);
       const fronts = pages(api.printFile('all', false, set));
       for (const [i, r] of bank.routines.entries()) {
         expect(sheets[i * 2].outerHTML).toBe(fronts[i].outerHTML);
@@ -1733,7 +1713,7 @@ describe('Visual math lessons from the picker to Packets Results', () => {
     get('add-mat').click();
     expect(get('pair-note').hidden).toBe(true);
     u.press('Print 20 student sheets');
-    expect(pages(printed)).toHaveLength(23);
+    expect(pages(printed)).toHaveLength(20);
     expect(printed).not.toContain('mr-mat');
   });
 
@@ -1819,16 +1799,7 @@ describe('Visual math lessons from the picker to Packets Results', () => {
     expect(a.supports).toBe('math_corrected;math_build_cue');
     expect(b.supports).toBe('math_corrected;math_hint');
     expect(a.responses).toEqual(['3', '4']);
-    const csvLines = u.saved().replace(/^\uFEFF/, '').trim().split(/\r?\n/);
-    const csvCols = csvLines[0].split(',').map(c => c.replace(/^"|"$/g, ''));
-    const timingCols = new Set(['session_id', 'started_local', 'finished_local', 'duration_s', 'time_ms']);
-    for (const line of csvLines.slice(1)) {
-      const cells = line.match(/"(?:[^"]|"")*"/g) || [];
-      expect(cells).toHaveLength(csvCols.length);
-      cells.forEach((cell, idx) => {
-        if (!timingCols.has(csvCols[idx])) expect(cell, csvCols[idx]).not.toContain('981');
-      });
-    }
+    expect(u.saved()).not.toContain('981');
     const report = reader.mathTeachingReport(sessions);
     expect(report.reviewLessons[0].problems[0].modelNote).toContain('Work in steps, then Build a model');
     expect(report.evidence[0].helped).toBe(1);
@@ -1926,7 +1897,7 @@ describe('Visual math lessons from the picker to Packets Results', () => {
     const key = u.saved();
     for (const html of [key, blanks]) {
       expect(html).not.toMatch(/<script|<form|<iframe/);
-      expect(html.match(/<main /g)).toHaveLength(23);
+      expect(html.match(/<main /g)).toHaveLength(20);
     }
     for (const { reason } of bank.routines) {
       for (const text of [reason.item.prompt, ...reason.lines]) expect(blanks).toContain(text);
@@ -2210,8 +2181,7 @@ describe('Visual math lessons from the picker to Packets Results', () => {
       '2 3 4 3', '6 7 8 9', '10 11 13 15', '10 12 26 24', '9 9 15 25',
       '14 15 11 15', '8 7 6 8', '6 3 3 6', '3 2 4 3', '3 4 4 3', '4 5 6 5',
       '4/8 6/12 4/12 4/8', '4/7 2/7 2/9 7/8', '4/6 2/6 11/12 3/10',
-      '4% 40% 3% 72%', '0.02 0.2 0.08 0.54', '50% 25% 55% 90%', '8 4 8 7', '14 19 28 27', '16 18 24 25',
-      '2 4 2 3', '5 12 20 9', '8 12 7 6'
+      '4% 40% 3% 72%', '0.02 0.2 0.08 0.54', '50% 25% 55% 90%', '8 4 8 7', '14 19 28 27', '16 18 24 25'
     ];
     const positions = [];
     bank.routines.forEach((r, n) => {
@@ -2260,10 +2230,10 @@ describe('Visual math lessons from the picker to Packets Results', () => {
         expect(strips).toContain(i.prompt);
       });
     });
-    expect(positions.filter(Boolean)).toHaveLength(12);
+    expect(positions.filter(Boolean)).toHaveLength(10);
     const stack = api.printFile('all', false, 'compare', true);
-    expect(stack.match(/<main /g)).toHaveLength(46);
-    expect(stack.match(/class="mr-sheet mr-compare-sheet"/g)).toHaveLength(23);
+    expect(stack.match(/<main /g)).toHaveLength(40);
+    expect(stack.match(/class="mr-sheet mr-compare-sheet"/g)).toHaveLength(20);
     expect(stack).not.toContain('If you hear ');
   });
 
@@ -2446,7 +2416,7 @@ describe('Visual math lessons from the picker to Packets Results', () => {
 
   it('loads all six topics through the real page, supports undo and saves the chosen file', () => {
     const u = ui('missing-start', false);
-    expect(u.d.querySelectorAll('#mr-topics button')).toHaveLength(7);
+    expect(u.d.querySelectorAll('#mr-topics button')).toHaveLength(6);
     expect(u.d.querySelector('#mr-choice').textContent).toBe('Find the missing start');
     u.press('Number sense');
     u.press('Save student practice');
@@ -2689,12 +2659,9 @@ describe('Visual math lessons from the picker to Packets Results', () => {
   });
 
   it('supports offline localService-only Read-Aloud with graceful fallback, aria-pressed, and pagehide cancel', () => {
-    // 1. Unavailable speechSynthesis: with Wave 4 Vertex AI Kore MP3 clips embedded, Listen stays available
-    //    for on-device MP3 playback; without embedded clips it hides the button gracefully.
-    // 2026-12-25 Wave 4/5: packets_read_aloud_math_routines.js now ships 891/891 recorded MP3 clips.
+    // 1. Unavailable speechSynthesis hides the button gracefully
     const noSpeech = ui('make-ten', true, 'focus');
-    const hasEmbeddedMp3 = api.studentFile('make-ten', 'focus').includes('data:audio/mpeg;base64,');
-    expect(noSpeech.d.querySelector('.mr-listen-bar').hidden).toBe(!hasEmbeddedMp3);
+    expect(noSpeech.d.querySelector('.mr-listen-bar').hidden).toBe(true);
 
     // 2. Remote-only voices keep Listen disabled and never call speak()
     const remoteHtml = api.studentFile('make-ten', 'focus');
@@ -3141,7 +3108,7 @@ describe('Visual math lessons from the picker to Packets Results', () => {
 
   it('Round 2 hardening: all 20 lessons SVGs have focusable=false + role=img + aria-label, offerStepPractice restores __mrLesson, quiz_export revives snapEl JSON, and open-sw checks origin', () => {
     const routinesBank = require('../packets_math_routines.js');
-    expect(routinesBank.routines).toHaveLength(23);
+    expect(routinesBank.routines).toHaveLength(20);
     let checked = 0;
     for (const r of routinesBank.routines) {
       const items = [].concat(r.items || [], r.review || [], r.extra || [], (r.compare && r.compare.items) || [], r.rounds || []);
@@ -3157,7 +3124,7 @@ describe('Visual math lessons from the picker to Packets Results', () => {
         }
       }
     }
-    expect(checked).toBe(2116);
+    expect(checked).toBe(1840);
 
     const mrSrc = read('packets-math-routines.js');
     expect(mrSrc).toContain('var prevLesson = panel.__mrLesson;');

@@ -303,6 +303,10 @@
     "shock_gap": "Gap exposed",
     "next_step_lbl": "Concrete next step: ",
     "fin_note_lbl": "Sam Rivera Financial Next-Step Note (practice only — no real account numbers)",
-    "fin_note_ph": "Example: Build a 1-month emergency buffer first, then send $100/mo extra toward the highest-APR credit card."
+    "fin_note_ph": "Example: Build a 1-month emergency buffer first, then send $100/mo extra toward the highest-APR credit card.",
+    "sr_sheet_exported": "Exported printable zero-PII PaperTrail Lab Sheet (.html).",
+    "toast_sheet_exported": "PaperTrail Lab Sheet (.html) downloaded",
+    "export_lab_sheet_aria": "Export printable zero-PII PaperTrail Lab Sheet HTML",
+    "export_lab_sheet": "Lab Sheet (.html)"
   }
 }

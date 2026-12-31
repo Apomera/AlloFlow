@@ -95,6 +95,25 @@ for (const viewport of viewports) {
 
       const toolbar = dialog.locator('.stem-active-toolbar');
       await expect(toolbar).toBeVisible();
+      const title = toolbar.locator('h3');
+      const checkToolbar = async () => {
+        await expect(title).toBeVisible();
+        await expect.poll(() => title.evaluate(label =>
+          label.clientWidth > 0 && label.scrollWidth <= label.clientWidth + 1 &&
+          label.scrollHeight <= label.clientHeight + 1
+        )).toBe(true);
+        for (const selector of ['.stem-active-tool-back', '[data-stem-pin-active]', '[data-stem-snapshots-toggle]']) {
+          await expect(toolbar.locator(selector)).toBeInViewport({ ratio: 1 });
+        }
+      };
+      if (viewport.name === 'phone') {
+        await page.setViewportSize({ width: 320, height: 640 });
+        await page.emulateMedia({ forcedColors: 'active' });
+        await checkToolbar();
+        await page.emulateMedia({ forcedColors: 'none' });
+        await page.setViewportSize({ width: viewport.width, height: viewport.height });
+      }
+      await checkToolbar();
       const toolbarBox = await toolbar.boundingBox();
       const initialScrollBox = await scrollRegion.boundingBox();
       expect(toolbarBox).not.toBeNull();

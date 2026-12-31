@@ -369,6 +369,10 @@
     "a11y_vs_result_aria": "{r} vs {c}: {m}",
     "a11y_vs_plain_aria": "{r} vs {c}",
     "a11y_vs_not_run": "{r} vs {c}: not run yet",
-    "a11y_try_instead_aria": "Try {label} instead"
+    "a11y_try_instead_aria": "Try {label} instead",
+    "cvd_on_sr": "Colorblind-safe Okabe-Ito sprite and HUD palette enabled with shape cues for hazards, goals, and collectibles.",
+    "cvd_off_sr": "Standard sprite and HUD palette restored.",
+    "cvd_btn": "Colorblind Sprite & HUD",
+    "cvd_legend_aria": "Colorblind-safe Okabe-Ito sprite and HUD shape cues"
   }
 }

@@ -139,6 +139,34 @@ test.describe('ConceptGraph3D — real WebGL', () => {
     expect(gl.h).toBeGreaterThan(400);
   });
 
+  test('keeps the title, outline toggle and close button usable in a narrow organizer', async ({ page }) => {
+    await mount(page, SAMPLE, { threeUrl: base + '/vendor/three-r128/three.min.js', bloom: false });
+    const canvas = page.locator('#wrap canvas[role="application"]');
+    await canvas.press('ArrowRight');
+    const readOrder = page.getByRole('button', { name: 'Reading order', exact: true });
+    const details = page.getByRole('region', { name: 'Selected concept details' });
+    await expect(details).toContainText('The Water Cycle');
+    // Only the panel narrows. The window and existing selection stay in place.
+    for (const width of [390, 320]) {
+      await page.locator('#wrap').evaluate((wrap, value) => { wrap.style.width = value + 'px'; }, width);
+      await expect.poll(() => canvas.evaluate(c => c.clientWidth)).toBe(width);
+      const button = (await readOrder.boundingBox())!;
+      const card = (await details.boundingBox())!;
+      expect(card.y).toBeGreaterThanOrEqual(button.y + button.height);
+      expect(card.x + card.width).toBeLessThanOrEqual(width);
+      await details.getByRole('button', { name: 'Close', exact: true }).click({ trial: true });
+    }
+    await readOrder.click();
+    await expect(readOrder).toHaveAttribute('aria-expanded', 'true');
+    await readOrder.click();
+    await expect(readOrder).toHaveAttribute('aria-expanded', 'false');
+    await readOrder.click();
+    await page.locator('[data-outline-index="0"]').click();
+    await details.getByRole('button', { name: 'Close', exact: true }).click();
+    await expect(canvas).toBeFocused();
+    await expect(details).toBeHidden();
+  });
+
   test('refits the canvas when the window resizes', async ({ page }) => {
     await mount(page);
     await page.waitForSelector('#wrap canvas', { timeout: 20000 });

@@ -3,7 +3,23 @@
   "version": "4.0",
   "audience": "Adult emergent readers, SLIFE learners, and ESOL waitlist beginners in Greater Portland, Maine",
   "summary": "Listen-first adult phonics ramp covering the A–Z everyday alphabet, 30 adult survival sight words and 18 pure-vector Portland community and safety signs with 11-language newcomer glosses and audio-by-ear support, plus 12 spoken-first tap drills.",
-  "translationLanguages": ["fr", "pt", "es", "ar", "so", "sw", "ht", "vi", "zh", "ln", "rw"],
+  "translationLanguages": [
+    "fr",
+    "pt",
+    "es",
+    "ar",
+    "so",
+    "sw",
+    "ht",
+    "vi",
+    "zh",
+    "ln",
+    "rw",
+    "km",
+    "rn",
+    "ps",
+    "fa"
+  ],
   "alphabet": [
     {
       "id": "prelit-alpha-a",
@@ -284,7 +300,11 @@
         "vi": "tên",
         "zh": "姓名",
         "ln": "nkómbó",
-        "rw": "izina"
+        "rw": "izina",
+        "km": "ឈ្មោះ",
+        "rn": "izina",
+        "ps": "نوم",
+        "fa": "نام"
       }
     },
     {
@@ -304,7 +324,11 @@
         "vi": "địa chỉ",
         "zh": "地址",
         "ln": "adrɛsɛ",
-        "rw": "aderesi"
+        "rw": "aderesi",
+        "km": "អាសយដ្ឋាន",
+        "rn": "aho uba",
+        "ps": "پته",
+        "fa": "نشانی"
       }
     },
     {
@@ -324,7 +348,11 @@
         "vi": "điện thoại",
         "zh": "电话",
         "ln": "telefone",
-        "rw": "telefoni"
+        "rw": "telefoni",
+        "km": "ទូរសព្ទ",
+        "rn": "telefone",
+        "ps": "ټیلیفون",
+        "fa": "تلفن"
       }
     },
     {
@@ -344,7 +372,11 @@
         "vi": "ngày tháng",
         "zh": "日期",
         "ln": "mokɔlɔ ya sanza",
-        "rw": "itariki"
+        "rw": "itariki",
+        "km": "កាលបរិច្ឆេទ",
+        "rn": "igenekerezo",
+        "ps": "نېټه",
+        "fa": "تاریخ"
       }
     },
     {
@@ -364,7 +396,11 @@
         "vi": "chữ ký",
         "zh": "签名",
         "ln": "sinyatirɛ",
-        "rw": "umukono"
+        "rw": "umukono",
+        "km": "ហត្ថលេខា",
+        "rn": "umukono",
+        "ps": "لاسلیک",
+        "fa": "امضا"
       }
     },
     {
@@ -384,7 +420,11 @@
         "vi": "mở cửa",
         "zh": "开放",
         "ln": "efungwami",
-        "rw": "birafunguye"
+        "rw": "birafunguye",
+        "km": "បើក",
+        "rn": "Huguruye",
+        "ps": "خلاص",
+        "fa": "باز"
       }
     },
     {
@@ -404,7 +444,11 @@
         "vi": "đóng cửa",
         "zh": "关闭",
         "ln": "ekangami",
-        "rw": "birafunze"
+        "rw": "birafunze",
+        "km": "បិទ",
+        "rn": "Hugaye",
+        "ps": "تړلی",
+        "fa": "بسته"
       }
     },
     {
@@ -424,7 +468,11 @@
         "vi": "đẩy",
         "zh": "推",
         "ln": "tindika",
-        "rw": "sunika"
+        "rw": "sunika",
+        "km": "រុញ",
+        "rn": "sunika",
+        "ps": "ټېل وهئ",
+        "fa": "فشار دهید"
       }
     },
     {
@@ -444,7 +492,11 @@
         "vi": "kéo",
         "zh": "拉",
         "ln": "benda",
-        "rw": "kurura"
+        "rw": "kurura",
+        "km": "ទាញ",
+        "rn": "kurura",
+        "ps": "راکش کړئ",
+        "fa": "بکشید"
       }
     },
     {
@@ -464,7 +516,11 @@
         "vi": "lối ra",
         "zh": "出口",
         "ln": "ekɔtelo ya kobima",
-        "rw": "aho basohokera"
+        "rw": "aho basohokera",
+        "km": "ច្រកចេញ",
+        "rn": "aho gusohokera",
+        "ps": "د وتلو لار",
+        "fa": "خروج"
       }
     },
     {
@@ -484,7 +540,11 @@
         "vi": "đi vào",
         "zh": "进入",
         "ln": "kɔta",
-        "rw": "injira"
+        "rw": "injira",
+        "km": "ចូល",
+        "rn": "injira",
+        "ps": "ننوتل",
+        "fa": "ورود"
       }
     },
     {
@@ -504,7 +564,11 @@
         "vi": "dừng lại",
         "zh": "停止",
         "ln": "telema",
-        "rw": "hagarara"
+        "rw": "hagarara",
+        "km": "ឈប់",
+        "rn": "hagarara",
+        "ps": "ودرېږئ",
+        "fa": "ایست"
       }
     },
     {
@@ -524,7 +588,11 @@
         "vi": "đi bộ",
         "zh": "步行",
         "ln": "tambola",
-        "rw": "genda"
+        "rw": "genda",
+        "km": "អាចដើរឆ្លងបាន",
+        "rn": "Jabuka n’amaguru",
+        "ps": "تېر شئ",
+        "fa": "عبور کنید"
       }
     },
     {
@@ -544,7 +612,11 @@
         "vi": "giúp đỡ",
         "zh": "帮助",
         "ln": "lisalisi",
-        "rw": "ubufasha"
+        "rw": "ubufasha",
+        "km": "ជំនួយ",
+        "rn": "imfashanyo",
+        "ps": "مرسته",
+        "fa": "کمک"
       }
     },
     {
@@ -564,7 +636,11 @@
         "vi": "công việc",
         "zh": "工作",
         "ln": "mosala",
-        "rw": "akazi"
+        "rw": "akazi",
+        "km": "ការងារ",
+        "rn": "akazi",
+        "ps": "کار",
+        "fa": "کار"
       }
     },
     {
@@ -584,7 +660,11 @@
         "vi": "trả tiền",
         "zh": "付款",
         "ln": "futa",
-        "rw": "ishyura"
+        "rw": "ishyura",
+        "km": "បង់ប្រាក់",
+        "rn": "kuriha",
+        "ps": "پیسې ورکول",
+        "fa": "پرداخت کردن"
       }
     },
     {
@@ -604,7 +684,11 @@
         "vi": "tiền thuê nhà",
         "zh": "房租",
         "ln": "lofuta ya ndako",
-        "rw": "ubukode bw'inzu"
+        "rw": "ubukode bw'inzu",
+        "km": "ថ្លៃជួលផ្ទះ",
+        "rn": "amafaranga y’inzu",
+        "ps": "کرایه",
+        "fa": "اجاره"
       }
     },
     {
@@ -624,7 +708,11 @@
         "vi": "xe buýt",
         "zh": "公交车",
         "ln": "bisi",
-        "rw": "bisi"
+        "rw": "bisi",
+        "km": "ឡានក្រុង",
+        "rn": "bisi",
+        "ps": "بس",
+        "fa": "اتوبوس"
       }
     },
     {
@@ -644,7 +732,11 @@
         "vi": "phòng khám",
         "zh": "诊所",
         "ln": "lopitalo moke",
-        "rw": "ivuriro"
+        "rw": "ivuriro",
+        "km": "គ្លីនិក",
+        "rn": "ivuriro",
+        "ps": "کلینیک",
+        "fa": "درمانگاه"
       }
     },
     {
@@ -664,7 +756,11 @@
         "vi": "bác sĩ",
         "zh": "医生",
         "ln": "monganga",
-        "rw": "muganga"
+        "rw": "muganga",
+        "km": "គ្រូពេទ្យ",
+        "rn": "umuganga",
+        "ps": "ډاکټر",
+        "fa": "پزشک"
       }
     },
     {
@@ -684,7 +780,11 @@
         "vi": "trường học",
         "zh": "学校",
         "ln": "kelasi",
-        "rw": "ishuri"
+        "rw": "ishuri",
+        "km": "សាលារៀន",
+        "rn": "ishure",
+        "ps": "ښوونځی",
+        "fa": "مدرسه"
       }
     },
     {
@@ -704,7 +804,11 @@
         "vi": "văn phòng",
         "zh": "办公室",
         "ln": "biro",
-        "rw": "ibiro"
+        "rw": "ibiro",
+        "km": "ការិយាល័យ",
+        "rn": "ibiro",
+        "ps": "دفتر",
+        "fa": "دفتر"
       }
     },
     {
@@ -724,7 +828,11 @@
         "vi": "hôm nay",
         "zh": "今天",
         "ln": "lelo",
-        "rw": "uyu munsi"
+        "rw": "uyu munsi",
+        "km": "ថ្ងៃនេះ",
+        "rn": "uyu musi",
+        "ps": "نن",
+        "fa": "امروز"
       }
     },
     {
@@ -744,7 +852,11 @@
         "vi": "ngày mai",
         "zh": "明天",
         "ln": "lobi ekoya",
-        "rw": "ejo hazaza"
+        "rw": "ejo hazaza",
+        "km": "ថ្ងៃស្អែក",
+        "rn": "ejo hazoba",
+        "ps": "سبا",
+        "fa": "فردا"
       }
     },
     {
@@ -764,7 +876,11 @@
         "vi": "buổi sáng",
         "zh": "早上",
         "ln": "ntɔngɔ",
-        "rw": "igitondo"
+        "rw": "igitondo",
+        "km": "ពេលព្រឹក",
+        "rn": "mu gitondo",
+        "ps": "سهار",
+        "fa": "صبح"
       }
     },
     {
@@ -784,7 +900,11 @@
         "vi": "buổi chiều",
         "zh": "下午",
         "ln": "nsima ya midi",
-        "rw": "nyuma ya saa sita"
+        "rw": "nyuma ya saa sita",
+        "km": "ពេលរសៀល",
+        "rn": "inyuma y’umutaga",
+        "ps": "ماسپښین",
+        "fa": "بعدازظهر"
       }
     },
     {
@@ -804,7 +924,11 @@
         "vi": "vâng",
         "zh": "是的",
         "ln": "ɛɛ",
-        "rw": "yego"
+        "rw": "yego",
+        "km": "បាទ / ចាស",
+        "rn": "ego",
+        "ps": "هو",
+        "fa": "بله"
       }
     },
     {
@@ -824,7 +948,11 @@
         "vi": "không",
         "zh": "不是",
         "ln": "tɛ",
-        "rw": "oya"
+        "rw": "oya",
+        "km": "ទេ",
+        "rn": "oya",
+        "ps": "نه",
+        "fa": "نه"
       }
     },
     {
@@ -844,7 +972,11 @@
         "vi": "xin vui lòng",
         "zh": "请",
         "ln": "nabondeli yo",
-        "rw": "ndakwinginze"
+        "rw": "ndakwinginze",
+        "km": "សូម",
+        "rn": "ndakwinginze",
+        "ps": "مهرباني وکړئ",
+        "fa": "لطفاً"
       }
     },
     {
@@ -864,7 +996,11 @@
         "vi": "cảm ơn",
         "zh": "谢谢",
         "ln": "matɔndi",
-        "rw": "murakoze"
+        "rw": "murakoze",
+        "km": "អរគុណ",
+        "rn": "urakoze",
+        "ps": "مننه",
+        "fa": "ممنون"
       }
     }
   ],
@@ -889,7 +1025,11 @@
         "vi": "Lối ra",
         "zh": "出口",
         "ln": "Ekɔtelo ya kobima",
-        "rw": "Aho basohokera"
+        "rw": "Aho basohokera",
+        "km": "ច្រកចេញ",
+        "rn": "Aho basohokera",
+        "ps": "د وتلو لار",
+        "fa": "خروج"
       }
     },
     {
@@ -912,7 +1052,11 @@
         "vi": "Lối thoát hiểm",
         "zh": "紧急出口",
         "ln": "Ekɔtelo ya kobima na ntango ya likama",
-        "rw": "Aho basohokera mu byihutirwa"
+        "rw": "Aho basohokera mu byihutirwa",
+        "km": "ច្រកចេញបន្ទាន់",
+        "rn": "aho gusohokera mu gihe c’ivyago",
+        "ps": "د بېړني وتلو لار",
+        "fa": "خروج اضطراری"
       }
     },
     {
@@ -935,7 +1079,11 @@
         "vi": "Dừng lại",
         "zh": "停止",
         "ln": "Telema",
-        "rw": "Hagarara"
+        "rw": "Hagarara",
+        "km": "ឈប់",
+        "rn": "Hagarara",
+        "ps": "ودرېږئ",
+        "fa": "ایست"
       }
     },
     {
@@ -958,7 +1106,11 @@
         "vi": "Cẩn thận: sàn ướt",
         "zh": "小心地滑",
         "ln": "Kebá: mabele ezali na mai",
-        "rw": "Witonde: hasi haranyerera"
+        "rw": "Witonde: hasi haranyerera",
+        "km": "ប្រយ័ត្ន ជាន់សើម",
+        "rn": "Uraba maso, hasi haratose",
+        "ps": "پام کوئ، ځمکه لمده ده",
+        "fa": "احتیاط، زمین خیس است"
       }
     },
     {
@@ -981,7 +1133,11 @@
         "vi": "Cấm hút thuốc",
         "zh": "禁止吸烟",
         "ln": "Epekisami komela likaya",
-        "rw": "Birabujijwe kunywa itabi"
+        "rw": "Birabujijwe kunywa itabi",
+        "km": "ហាមជក់បារី",
+        "rn": "Birabujijwe kunywa itabi",
+        "ps": "سګرټ څکول منع دي",
+        "fa": "سیگار کشیدن ممنوع"
       }
     },
     {
@@ -1004,7 +1160,11 @@
         "vi": "Trạm xe buýt Metro",
         "zh": "Metro 公交车站",
         "ln": "Esika ya bisi Metro",
-        "rw": "Aho bisi ya Metro ihagarara"
+        "rw": "Aho bisi ya Metro ihagarara",
+        "km": "ចំណតឡានក្រុង METRO",
+        "rn": "Aho bisi ya Metro ihagarara",
+        "ps": "د میټرو بس تمځای",
+        "fa": "ایستگاه اتوبوس مترو"
       }
     },
     {
@@ -1027,7 +1187,11 @@
         "vi": "Được đi bộ",
         "zh": "请通行",
         "ln": "Tambola",
-        "rw": "Ambuka"
+        "rw": "Ambuka",
+        "km": "អាចដើរឆ្លងបាន",
+        "rn": "Jabuka",
+        "ps": "تېر شئ",
+        "fa": "عبور کنید"
       }
     },
     {
@@ -1050,7 +1214,11 @@
         "vi": "Không đi bộ",
         "zh": "禁止通行",
         "ln": "Kotambola te",
-        "rw": "Ntiwambuke"
+        "rw": "Ntiwambuke",
+        "km": "កុំដើរឆ្លង",
+        "rn": "Ntujabuke",
+        "ps": "مه تېرېږئ",
+        "fa": "عبور نکنید"
       }
     },
     {
@@ -1073,7 +1241,11 @@
         "vi": "Lối sang đường",
         "zh": "人行横道",
         "ln": "Esika ya kokatisa balabala",
-        "rw": "Aho abanyamaguru bambukira"
+        "rw": "Aho abanyamaguru bambukira",
+        "km": "គំនូសឆ្លងផ្លូវសម្រាប់អ្នកថ្មើរជើង",
+        "rn": "Aho abanyamaguru bajabukira",
+        "ps": "د پلي کسانو د تېرېدو لار",
+        "fa": "گذرگاه عابر پیاده"
       }
     },
     {
@@ -1096,7 +1268,11 @@
         "vi": "Đang mở cửa",
         "zh": "正在营业",
         "ln": "Efungwami",
-        "rw": "Birafunguye"
+        "rw": "Birafunguye",
+        "km": "បើក",
+        "rn": "Biruguruye",
+        "ps": "خلاص",
+        "fa": "باز"
       }
     },
     {
@@ -1119,7 +1295,11 @@
         "vi": "Đã đóng cửa",
         "zh": "暂停营业",
         "ln": "Ekangami",
-        "rw": "Birafunze"
+        "rw": "Birafunze",
+        "km": "បិទ",
+        "rn": "Birugaye",
+        "ps": "تړلی",
+        "fa": "بسته"
       }
     },
     {
@@ -1142,7 +1322,11 @@
         "vi": "Đẩy vào",
         "zh": "推门",
         "ln": "Tindika",
-        "rw": "Sunika"
+        "rw": "Sunika",
+        "km": "រុញ",
+        "rn": "Sunika",
+        "ps": "ټېل وهئ",
+        "fa": "فشار دهید"
       }
     },
     {
@@ -1165,7 +1349,11 @@
         "vi": "Kéo ra",
         "zh": "拉门",
         "ln": "Benda",
-        "rw": "Kurura"
+        "rw": "Kurura",
+        "km": "ទាញ",
+        "rn": "Kurura",
+        "ps": "راکش کړئ",
+        "fa": "بکشید"
       }
     },
     {
@@ -1188,7 +1376,11 @@
         "vi": "Nhà vệ sinh",
         "zh": "洗手间",
         "ln": "Twalɛti",
-        "rw": "Ubwiherero"
+        "rw": "Ubwiherero",
+        "km": "បន្ទប់ទឹក",
+        "rn": "Utuzu twa surwumwe",
+        "ps": "تشنابونه",
+        "fa": "سرویس بهداشتی"
       }
     },
     {
@@ -1211,7 +1403,11 @@
         "vi": "Bệnh viện",
         "zh": "医院",
         "ln": "Lopitalo",
-        "rw": "Ibitaro"
+        "rw": "Ibitaro",
+        "km": "មន្ទីរពេទ្យ",
+        "rn": "Ibitaro",
+        "ps": "روغتون",
+        "fa": "بیمارستان"
       }
     },
     {
@@ -1234,7 +1430,11 @@
         "vi": "Cấp cứu",
         "zh": "急诊室",
         "ln": "Lisungi ya mbangu",
-        "rw": "Ubutabazi bwihuse"
+        "rw": "Ubutabazi bwihuse",
+        "km": "បន្ទាន់",
+        "rn": "Ivyihutirwa",
+        "ps": "بېړنی حالت",
+        "fa": "اورژانس"
       }
     },
     {
@@ -1257,7 +1457,11 @@
         "vi": "Nhà thuốc",
         "zh": "药房",
         "ln": "Famasi",
-        "rw": "Farumasi"
+        "rw": "Farumasi",
+        "km": "ឱសថស្ថាន",
+        "rn": "Iduka ry’imiti",
+        "ps": "درملتون",
+        "fa": "داروخانه"
       }
     },
     {
@@ -1280,7 +1484,11 @@
         "vi": "Rửa tay",
         "zh": "请洗手",
         "ln": "Sokola mabɔkɔ",
-        "rw": "Karaba intoki"
+        "rw": "Karaba intoki",
+        "km": "លាងដៃ",
+        "rn": "Karaba iminwe",
+        "ps": "خپل لاسونه ومینځئ",
+        "fa": "دست‌هایتان را بشویید"
       }
     }
   ],
@@ -1291,9 +1499,18 @@
       "spokenScript": "You want to leave the building safely. Tap the Exit sign.",
       "audioId": "prelit-drill-01",
       "choices": [
-        { "label": "EXIT", "svgKind": "sign-exit" },
-        { "label": "RESTROOMS", "svgKind": "sign-restrooms" },
-        { "label": "PHARMACY", "svgKind": "sign-pharmacy" }
+        {
+          "label": "EXIT",
+          "svgKind": "sign-exit"
+        },
+        {
+          "label": "RESTROOMS",
+          "svgKind": "sign-restrooms"
+        },
+        {
+          "label": "PHARMACY",
+          "svgKind": "sign-pharmacy"
+        }
       ],
       "answerIndex": 0,
       "feedback": "Great job! EXIT shows the safe way out of a building."
@@ -1304,9 +1521,18 @@
       "spokenScript": "The crosswalk light shows an orange raised hand. Tap Don't Walk.",
       "audioId": "prelit-drill-02",
       "choices": [
-        { "label": "WALK", "svgKind": "sign-walk" },
-        { "label": "DON'T WALK", "svgKind": "sign-dont-walk" },
-        { "label": "METRO BUS STOP", "svgKind": "sign-bus-stop" }
+        {
+          "label": "WALK",
+          "svgKind": "sign-walk"
+        },
+        {
+          "label": "DON'T WALK",
+          "svgKind": "sign-dont-walk"
+        },
+        {
+          "label": "METRO BUS STOP",
+          "svgKind": "sign-bus-stop"
+        }
       ],
       "answerIndex": 1,
       "feedback": "Correct! DON'T WALK means wait safely on the sidewalk."
@@ -1317,9 +1543,18 @@
       "spokenScript": "The lobby floor was just mopped after a Maine snowstorm. Tap Caution Wet Floor.",
       "audioId": "prelit-drill-03",
       "choices": [
-        { "label": "NO SMOKING", "svgKind": "sign-no-smoking" },
-        { "label": "OPEN", "svgKind": "sign-open" },
-        { "label": "CAUTION: WET FLOOR", "svgKind": "sign-wet-floor" }
+        {
+          "label": "NO SMOKING",
+          "svgKind": "sign-no-smoking"
+        },
+        {
+          "label": "OPEN",
+          "svgKind": "sign-open"
+        },
+        {
+          "label": "CAUTION: WET FLOOR",
+          "svgKind": "sign-wet-floor"
+        }
       ],
       "answerIndex": 2,
       "feedback": "Well done! The yellow CAUTION: WET FLOOR sign warns you to walk slowly."
@@ -1330,9 +1565,18 @@
       "spokenScript": "Your doctor sent your prescription to the store. Tap Pharmacy.",
       "audioId": "prelit-drill-04",
       "choices": [
-        { "label": "PHARMACY", "svgKind": "sign-pharmacy" },
-        { "label": "HOSPITAL", "svgKind": "sign-hospital" },
-        { "label": "WASH HANDS", "svgKind": "sign-wash-hands" }
+        {
+          "label": "PHARMACY",
+          "svgKind": "sign-pharmacy"
+        },
+        {
+          "label": "HOSPITAL",
+          "svgKind": "sign-hospital"
+        },
+        {
+          "label": "WASH HANDS",
+          "svgKind": "sign-wash-hands"
+        }
       ],
       "answerIndex": 0,
       "feedback": "Yes! PHARMACY is the counter where you pick up prescription medicine."
@@ -1343,9 +1587,18 @@
       "spokenScript": "Please write your signature at the bottom of the form. Tap the word signature.",
       "audioId": "prelit-drill-05",
       "choices": [
-        { "label": "address", "word": "address" },
-        { "label": "signature", "word": "signature" },
-        { "label": "tomorrow", "word": "tomorrow" }
+        {
+          "label": "address",
+          "word": "address"
+        },
+        {
+          "label": "signature",
+          "word": "signature"
+        },
+        {
+          "label": "tomorrow",
+          "word": "tomorrow"
+        }
       ],
       "answerIndex": 1,
       "feedback": "Nice work! Signature starts with S and goes at the bottom of a form."
@@ -1356,9 +1609,18 @@
       "spokenScript": "The Portland clinic opens at eight in the morning. Tap the word clinic.",
       "audioId": "prelit-drill-06",
       "choices": [
-        { "label": "school", "word": "school" },
-        { "label": "office", "word": "office" },
-        { "label": "clinic", "word": "clinic" }
+        {
+          "label": "school",
+          "word": "school"
+        },
+        {
+          "label": "office",
+          "word": "office"
+        },
+        {
+          "label": "clinic",
+          "word": "clinic"
+        }
       ],
       "answerIndex": 2,
       "feedback": "Correct! Clinic starts with the letter C and is where you see a nurse or doctor."
@@ -1369,9 +1631,18 @@
       "spokenScript": "Wait at the corner for the Metro bus. Tap the word bus.",
       "audioId": "prelit-drill-07",
       "choices": [
-        { "label": "bus", "word": "bus" },
-        { "label": "rent", "word": "rent" },
-        { "label": "pay", "word": "pay" }
+        {
+          "label": "bus",
+          "word": "bus"
+        },
+        {
+          "label": "rent",
+          "word": "rent"
+        },
+        {
+          "label": "pay",
+          "word": "pay"
+        }
       ],
       "answerIndex": 0,
       "feedback": "Exact match! Bus starts with the /b/ sound of the letter B."
@@ -1382,9 +1653,18 @@
       "spokenScript": "Your appointment is tomorrow afternoon. Tap the word tomorrow.",
       "audioId": "prelit-drill-08",
       "choices": [
-        { "label": "today", "word": "today" },
-        { "label": "tomorrow", "word": "tomorrow" },
-        { "label": "morning", "word": "morning" }
+        {
+          "label": "today",
+          "word": "today"
+        },
+        {
+          "label": "tomorrow",
+          "word": "tomorrow"
+        },
+        {
+          "label": "morning",
+          "word": "morning"
+        }
       ],
       "answerIndex": 1,
       "feedback": "Great listening! Tomorrow is the day after today."
@@ -1395,9 +1675,18 @@
       "spokenScript": "Hold the handle and pull the door toward you. Tap Pull.",
       "audioId": "prelit-drill-09",
       "choices": [
-        { "label": "PUSH", "svgKind": "sign-push" },
-        { "label": "CLOSED", "svgKind": "sign-closed" },
-        { "label": "PULL", "svgKind": "sign-pull" }
+        {
+          "label": "PUSH",
+          "svgKind": "sign-push"
+        },
+        {
+          "label": "CLOSED",
+          "svgKind": "sign-closed"
+        },
+        {
+          "label": "PULL",
+          "svgKind": "sign-pull"
+        }
       ],
       "answerIndex": 2,
       "feedback": "Right! PULL means bring the handle toward your body."
@@ -1408,9 +1697,18 @@
       "spokenScript": "Doctor starts with the sound d. Tap the letter D.",
       "audioId": "prelit-drill-10",
       "choices": [
-        { "label": "D d", "word": "D d" },
-        { "label": "B b", "word": "B b" },
-        { "label": "P p", "word": "P p" }
+        {
+          "label": "D d",
+          "word": "D d"
+        },
+        {
+          "label": "B b",
+          "word": "B b"
+        },
+        {
+          "label": "P p",
+          "word": "P p"
+        }
       ],
       "answerIndex": 0,
       "feedback": "Spot on! D makes the /d/ sound at the beginning of doctor and date."
@@ -1421,9 +1719,18 @@
       "spokenScript": "Metro and morning start with the sound m. Tap the letter M.",
       "audioId": "prelit-drill-11",
       "choices": [
-        { "label": "N n", "word": "N n" },
-        { "label": "M m", "word": "M m" },
-        { "label": "W w", "word": "W w" }
+        {
+          "label": "N n",
+          "word": "N n"
+        },
+        {
+          "label": "M m",
+          "word": "M m"
+        },
+        {
+          "label": "W w",
+          "word": "W w"
+        }
       ],
       "answerIndex": 1,
       "feedback": "Awesome! M makes the /m/ sound in Metro and morning."
@@ -1434,12 +1741,1203 @@
       "spokenScript": "Before starting your kitchen or clinic shift, wash with soap and warm water. Tap Wash Hands.",
       "audioId": "prelit-drill-12",
       "choices": [
-        { "label": "EMERGENCY", "svgKind": "sign-emergency" },
-        { "label": "CROSSWALK", "svgKind": "sign-crosswalk" },
-        { "label": "WASH HANDS", "svgKind": "sign-wash-hands" }
+        {
+          "label": "EMERGENCY",
+          "svgKind": "sign-emergency"
+        },
+        {
+          "label": "CROSSWALK",
+          "svgKind": "sign-crosswalk"
+        },
+        {
+          "label": "WASH HANDS",
+          "svgKind": "sign-wash-hands"
+        }
       ],
       "answerIndex": 2,
       "feedback": "Well done! Washing hands for twenty seconds keeps coworkers, patients, and families healthy."
+    }
+  ],
+  "survivalNumeracy": [
+    {
+      "id": "money-01",
+      "category": "money",
+      "title": "Counting Bus Fare Bills",
+      "audioText": "Count the dollar bills on the table. There are two one-dollar bills. How much money is shown for the bus?",
+      "visual": {
+        "type": "money",
+        "bills": [
+          1,
+          1
+        ],
+        "coins": [],
+        "caption": "2 one-dollar bills"
+      },
+      "prompt": "Count the dollar bills on the table. How much money is shown for the bus?",
+      "choices": [
+        "$2.00",
+        "$1.00",
+        "$5.00",
+        "$3.00"
+      ],
+      "answerIndex": 0,
+      "rationale": "Two one-dollar bills add up to $2.00, which is the exact adult cash fare for one Greater Portland METRO bus ride.",
+      "choiceRationales": [
+        "Correct: Counting each one-dollar bill gives $1.00 plus $1.00, totaling $2.00 for a standard METRO adult bus ride.",
+        "One dollar counts only a single bill instead of adding both one-dollar bills shown side by side on the table.",
+        "Five dollars is the value of a single green $5 bill, whereas the picture displays two separate $1 bills worth $2.00.",
+        "Three dollars adds an extra dollar bill that is not shown; counting carefully shows exactly two $1 bills totaling $2.00."
+      ],
+      "localizedAudioText": {
+        "fr": "Comptez les billets sur la table. Il y a deux billets de un dollar. Combien d’argent y a-t-il pour le bus ?",
+        "pt": "Conte as notas na mesa. Há duas notas de um dólar. Quanto dinheiro há para o ônibus?",
+        "es": "Cuenta los billetes en la mesa. Hay dos billetes de un dólar. ¿Cuánto dinero hay para el autobús?",
+        "ar": "عدّ الأوراق النقدية على الطاولة. توجد ورقتان من فئة دولار واحد. كم المبلغ الموجود للحافلة؟",
+        "so": "Tiri lacagta miiska saaran. Waxaa yaalla laba warqadood oo hal doollar ah. Immisa lacag ah ayaa baska loo hayaa?",
+        "sw": "Hesabu noti za dola mezani. Kuna noti mbili za dola moja. Kuna pesa ngapi kwa ajili ya basi?",
+        "ht": "Konte biyè dola ki sou tab la. Gen de biyè yon dola. Konbyen kòb ki la pou bis la?",
+        "vi": "Hãy đếm các tờ đô la trên bàn. Có hai tờ một đô la. Có bao nhiêu tiền cho chuyến xe buýt?",
+        "zh": "数一数桌上的钞票。有两张一美元纸币。乘公交车一共有多少钱？",
+        "ln": "Tanga mbongo ya papye na mesa. Ezali na babiye mibale ya dolare moko. Mbongo boni ezali mpo na bisi?",
+        "rw": "Bara inoti ziri ku meza. Hari inoti ebyiri z’idolari rimwe. Hari amafaranga angahe ya bisi?",
+        "km": "រាប់ក្រដាសប្រាក់ដុល្លារនៅលើតុ។ មានក្រដាសមួយដុល្លារពីរសន្លឹក។ តើមានប្រាក់ប៉ុន្មានសម្រាប់ជិះឡានក្រុង?",
+        "rn": "Harura inoti ziri ku meza. Hari inoti zibiri z’idolari rimwe. Hari amafaranga angahe ya bisi?",
+        "ps": "په مېز د ډالرو نوټونه وشمېرئ. دوه یو ډالري نوټونه دي. د بس لپاره څومره پیسې دي؟",
+        "fa": "اسکناس‌های روی میز را بشمارید. دو اسکناس یک دلاری هست. برای اتوبوس چقدر پول دارید؟"
+      }
+    },
+    {
+      "id": "money-02",
+      "category": "money",
+      "title": "Counting Three Quarters",
+      "audioText": "Count the three silver quarters shown. Each quarter is worth twenty-five cents. How many cents do you have in total?",
+      "visual": {
+        "type": "money",
+        "bills": [],
+        "coins": [
+          25,
+          25,
+          25
+        ],
+        "caption": "3 quarters (25¢ each)"
+      },
+      "prompt": "Count the three silver quarters shown. How many cents do you have in total?",
+      "choices": [
+        "50 cents",
+        "75 cents",
+        "25 cents",
+        "60 cents"
+      ],
+      "answerIndex": 1,
+      "rationale": "Each U.S. quarter equals 25 cents, so three quarters add up to 25 + 25 + 25 = 75 cents.",
+      "choiceRationales": [
+        "Fifty cents equals the value of only two quarters (25 plus 25), leaving out the third silver quarter shown in the picture.",
+        "Correct: Three quarters count by twenty-fives—25, 50, 75—giving 75 cents in total.",
+        "Twenty-five cents is the value of just one quarter, whereas the display shows three matching quarters together.",
+        "Sixty cents counts each coin as 20 cents instead of 25 cents; U.S. quarters are worth 25 cents each, so three make 75 cents."
+      ],
+      "localizedAudioText": {
+        "fr": "Comptez les trois pièces de vingt-cinq cents. Chacune vaut vingt-cinq cents. Combien de cents avez-vous au total ?",
+        "pt": "Conte as três moedas de vinte e cinco centavos. Cada uma vale vinte e cinco centavos. Quantos centavos você tem no total?",
+        "es": "Cuenta las tres monedas de veinticinco centavos. Cada una vale veinticinco centavos. ¿Cuántos centavos tienes en total?",
+        "ar": "عدّ العملات الثلاث من فئة ربع دولار. كل واحدة تساوي خمسة وعشرين سنتاً. كم سنتاً لديك في المجموع؟",
+        "so": "Tiri saddexda shilin ee rubuc doolarka ah. Mid walba waa shan iyo labaatan senti. Waa immisa senti wadar ahaan?",
+        "sw": "Hesabu sarafu tatu za robo dola. Kila moja ina thamani ya senti ishirini na tano. Una senti ngapi kwa jumla?",
+        "ht": "Konte twa pyès vennsenk kòb yo. Chak pyès vo vennsenk kòb. Konbyen kòb ou genyen antou?",
+        "vi": "Đếm ba đồng hai mươi lăm xu. Mỗi đồng trị giá hai mươi lăm xu. Tổng cộng bạn có bao nhiêu xu?",
+        "zh": "数一数三枚银色二角五分硬币。每枚值二十五美分。你一共有多少美分？",
+        "ln": "Tanga bibende misato ya santi ntuku mibale na mitano. Moko na moko ezali santi ntuku mibale na mitano. Ozali na santi boni?",
+        "rw": "Bara ibiceri bitatu bya makumyabiri n’atanu. Buri kimwe ni amasenti makumyabiri n’atanu. Ufite amasenti angahe yose hamwe?",
+        "km": "រាប់កាក់ម្ភៃប្រាំសេនទាំងបី។ កាក់នីមួយៗមានតម្លៃម្ភៃប្រាំសេន។ តើអ្នកមានសរុបប៉ុន្មានសេន?",
+        "rn": "Harura ibiceri bitatu vy’amasenti mirongo ibiri n’atanu. Kimwe cose ni amasenti mirongo ibiri n’atanu. Ufise amasenti angahe yose?",
+        "ps": "درې پنځه ویشت سینټي سکې وشمېرئ. هره سکه پنځه ویشت سینټه ارزي. ټول څومره سینټه لرئ؟",
+        "fa": "سه سکهٔ بیست‌وپنج سنتی را بشمارید. هر کدام بیست‌وپنج سنت ارزش دارد. در مجموع چند سنت دارید؟"
+      }
+    },
+    {
+      "id": "money-03",
+      "category": "money",
+      "title": "Adding Bills and Coins",
+      "audioText": "Count the bills and coins together. You have one five-dollar bill, one one-dollar bill, and two quarters. What is the total amount?",
+      "visual": {
+        "type": "money",
+        "bills": [
+          5,
+          1
+        ],
+        "coins": [
+          25,
+          25
+        ],
+        "caption": "$5 bill, $1 bill, and 2 quarters"
+      },
+      "prompt": "Count the bills and coins together. What is the total amount of money shown?",
+      "choices": [
+        "$5.50",
+        "$6.25",
+        "$6.50",
+        "$7.00"
+      ],
+      "answerIndex": 2,
+      "rationale": "Adding the bills ($5 + $1 = $6.00) and the two quarters (25¢ + 25¢ = $0.50) gives a total of $6.50.",
+      "choiceRationales": [
+        "Five dollars and fifty cents includes the $5 bill and both quarters ($0.50) but forgets to count the extra $1 bill beside them.",
+        "Six dollars and twenty-five cents counts both paper bills ($6.00) and only one quarter ($0.25), missing the second quarter.",
+        "Correct: One $5 bill plus one $1 bill equals $6.00, and two quarters add 50 cents for a total of $6.50.",
+        "Seven dollars would require four quarters ($1.00) alongside the $6.00 in bills, whereas only two quarters ($0.50) are shown."
+      ],
+      "localizedAudioText": {
+        "fr": "Comptez les billets et les pièces ensemble : un billet de cinq dollars, un de un dollar et deux pièces de vingt-cinq cents. Quel est le total ?",
+        "pt": "Conte as notas e moedas juntas: uma nota de cinco dólares, uma de um dólar e duas moedas de vinte e cinco centavos. Qual é o total?",
+        "es": "Cuenta billetes y monedas juntos: un billete de cinco dólares, uno de un dólar y dos monedas de veinticinco centavos. ¿Cuál es el total?",
+        "ar": "عدّ الأوراق والعملات معاً: ورقة خمسة دولارات وورقة دولار واحد وربعان. كم المبلغ الإجمالي؟",
+        "so": "Isku tiri waraaqaha iyo shilimaadka: hal shan doollar, hal doollar iyo laba rubuc doollar. Waa imisa wadarta?",
+        "sw": "Hesabu noti na sarafu pamoja: noti moja ya dola tano, moja ya dola moja, na robo dola mbili. Jumla ni kiasi gani?",
+        "ht": "Konte biyè ak pyès yo ansanm: yon biyè senk dola, yon biyè yon dola, ak de pyès vennsenk kòb. Ki total la?",
+        "vi": "Đếm chung tiền giấy và tiền xu: một tờ năm đô la, một tờ một đô la và hai đồng hai mươi lăm xu. Tổng cộng là bao nhiêu?",
+        "zh": "把纸币和硬币合起来数：一张五美元、一张一美元和两枚二角五分硬币。总额是多少？",
+        "ln": "Tanga babiye mpe bibende elongo: dolare mitano, dolare moko, mpe bibende mibale ya santi ntuku mibale na mitano. Motuya nyonso ezali boni?",
+        "rw": "Bara inoti n’ibiceri hamwe: inoti y’amadolari atanu, inoti y’idolari rimwe n’ibiceri bibiri bya makumyabiri n’atanu. Igiteranyo ni angahe?",
+        "km": "រាប់ក្រដាសប្រាក់ និងកាក់បញ្ចូលគ្នា៖ ក្រដាសប្រាំដុល្លារមួយ មួយដុល្លារមួយ និងកាក់ម្ភៃប្រាំសេនពីរ។ តើសរុបប៉ុន្មាន?",
+        "rn": "Harura inoti n’ibiceri hamwe: inoti y’amadolari atanu, imwe y’idolari rimwe n’ibiceri bibiri vya mirongo ibiri n’atanu. Vyose ni angahe?",
+        "ps": "نوټونه او سکې یوځای وشمېرئ: یو پنځه ډالري، یو یو ډالري او دوه پنځه ویشت سینټي سکې. ټول څومره کېږي؟",
+        "fa": "اسکناس‌ها و سکه‌ها را با هم بشمارید: یک اسکناس پنج دلاری، یک یک دلاری و دو سکهٔ بیست‌وپنج سنتی. مجموع چقدر است؟"
+      }
+    },
+    {
+      "id": "money-04",
+      "category": "money",
+      "title": "Checking Grocery Change",
+      "audioText": "Your fresh produce costs seven dollars, and you hand the cashier a ten-dollar bill. How much change should you get back?",
+      "visual": {
+        "type": "money",
+        "bills": [
+          10
+        ],
+        "coins": [],
+        "priceTag": "$7.00",
+        "caption": "Pay $10.00 for a $7.00 item"
+      },
+      "prompt": "Your fresh produce costs $7.00 and you hand the cashier a $10 bill. How much change should you get back?",
+      "choices": [
+        "$2.00",
+        "$4.00",
+        "$7.00",
+        "$3.00"
+      ],
+      "answerIndex": 3,
+      "rationale": "Subtracting the $7.00 produce cost from the $10.00 bill leaves $10.00 − $7.00 = $3.00 in change.",
+      "choiceRationales": [
+        "Two dollars shortchanges you by one full dollar when you pay with a $10 bill; counting up from $7.00 to $10.00 goes 8, 9, 10—which equals three dollars.",
+        "Four dollars would be the correct change from a $10 bill only if the fresh produce cost $6.00 instead of the $7.00 shown on the price tag.",
+        "Seven dollars is the price printed on the produce tag itself, not the leftover cash change the cashier hands back from a $10 bill.",
+        "Correct: Subtracting the $7.00 cost from the $10.00 bill gives $3.00 back in change."
+      ],
+      "localizedAudioText": {
+        "fr": "Vos légumes frais coûtent sept dollars et vous donnez un billet de dix dollars à la caisse. Combien de monnaie devez-vous recevoir ?",
+        "pt": "Suas verduras frescas custam sete dólares e você dá uma nota de dez dólares no caixa. Quanto de troco você deve receber?",
+        "es": "Tus verduras frescas cuestan siete dólares y le das al cajero un billete de diez dólares. ¿Cuánto cambio debes recibir?",
+        "ar": "ثمن الخضروات الطازجة سبعة دولارات، وأعطيت الصراف ورقة عشرة دولارات. كم الباقي الذي يجب أن تستلمه؟",
+        "so": "Khudaartaada cusub waxay joogtaa toddoba doollar, waxaadna bixisay warqad toban doollar ah. Immisa baaqi ah ayaa laguu soo celinayaa?",
+        "sw": "Mboga zako mpya zinagharimu dola saba na unampa keshia noti ya dola kumi. Unapaswa kurudishiwa chenji kiasi gani?",
+        "ht": "Legim fre ou yo koute sèt dola epi ou bay kesye a yon biyè dis dola. Konbyen monnen li dwe remèt ou?",
+        "vi": "Rau củ tươi của bạn giá bảy đô la và bạn đưa thu ngân tờ mười đô la. Bạn sẽ nhận lại bao nhiêu tiền thừa?",
+        "zh": "新鲜蔬果一共七美元，你递给收银员一张十美元纸币。你应该拿回多少找零？",
+        "ln": "Ndúnda na yo ya sika ezali dolare nsambo mpe opesi mokambi-mbongo biye ya dolare zomi. Bakozongisela yo mbongo boni?",
+        "rw": "Imboga nshya ziguze amadolari arindwi maze uha umukozi inoti y’amadolari icumi. Ugomba kugarurirwa amafaranga angahe?",
+        "km": "បន្លែស្រស់របស់អ្នកថ្លៃប្រាំពីរដុល្លារ ហើយអ្នកឱ្យក្រដាសដប់ដុល្លារទៅអ្នកគិតលុយ។ តើអ្នកត្រូវទទួលប្រាក់អាប់ប៉ុន្មាន?",
+        "rn": "Imboga nshasha zigura amadolari indwi maze uha umukozi inoti y’icumi. Utegerezwa kugarurirwa amafaranga angahe?",
+        "ps": "ستاسو تازه سبزیجات اووه ډالره کېږي او تاسو صراف ته لس ډالري نوټ ورکوئ. څومره پاتې پیسې باید بېرته واخلئ؟",
+        "fa": "میوه و سبزی تازه هفت دلار می‌شود و شما یک اسکناس ده دلاری به صندوقدار می‌دهید. چقدر باقی‌مانده باید بگیرید؟"
+      }
+    },
+    {
+      "id": "money-05",
+      "category": "money",
+      "title": "Checking If You Have Enough Cash",
+      "audioText": "You have fifteen dollars in cash: one ten-dollar bill and one five-dollar bill. Your clinic copay is thirteen dollars. Do you have enough money to pay?",
+      "visual": {
+        "type": "money",
+        "bills": [
+          10,
+          5
+        ],
+        "coins": [],
+        "priceTag": "$13.00",
+        "caption": "$15.00 cash for a $13.00 copay"
+      },
+      "prompt": "You have $15.00 in cash and your clinic copay is $13.00. Do you have enough money to pay?",
+      "choices": [
+        "No, you still need $2.00 more.",
+        "No, you still need $3.00 more.",
+        "Yes, you will have $2.00 left.",
+        "Yes, you will have $5.00 left."
+      ],
+      "answerIndex": 2,
+      "rationale": "Because $15.00 is greater than $13.00, you have enough cash and will receive $15.00 − $13.00 = $2.00 left over.",
+      "choiceRationales": [
+        "Fifteen dollars is larger than the $13.00 copay rather than smaller, so you do not owe an extra $2.00—you get $2.00 back.",
+        "You already hold $15.00 in cash ($10 plus $5), which easily covers a $13.00 bill instead of falling $3.00 short.",
+        "Correct: Your $15.00 covers the $13.00 clinic copay with $2.00 remaining in change.",
+        "Keeping the entire $5 bill would happen only if the copay were $10.00; paying $13.00 out of $15.00 leaves $2.00 instead of $5.00."
+      ],
+      "localizedAudioText": {
+        "fr": "Vous avez quinze dollars en espèces : un billet de dix et un de cinq. La participation à la clinique est de treize dollars. Avez-vous assez d’argent ?",
+        "pt": "Você tem quinze dólares em dinheiro: uma nota de dez e uma de cinco. A taxa da clínica é treze dólares. Você tem dinheiro suficiente?",
+        "es": "Tienes quince dólares en efectivo: un billete de diez y uno de cinco. El copago de la clínica es trece dólares. ¿Tienes suficiente dinero?",
+        "ar": "لديك خمسة عشر دولاراً نقداً: ورقة عشرة وورقة خمسة. رسوم العيادة ثلاثة عشر دولاراً. هل لديك مال كافٍ للدفع؟",
+        "so": "Waxaad haysataa shan iyo toban doollar oo kaash ah: toban iyo shan. Khidmadda rugta caafimaadku waa saddex iyo toban doollar. Lacagtu ma ku filan tahay?",
+        "sw": "Una dola kumi na tano taslimu: noti ya kumi na ya tano. Malipo ya kliniki ni dola kumi na tatu. Je, una pesa za kutosha kulipa?",
+        "ht": "Ou gen kenz dola lajan kach: yon biyè dis ak yon biyè senk. Frè klinik la se trèz dola. Èske ou gen ase lajan pou peye?",
+        "vi": "Bạn có mười lăm đô la tiền mặt: một tờ mười và một tờ năm. Phí phòng khám là mười ba đô la. Bạn có đủ tiền trả không?",
+        "zh": "你手头有十五美元现金：一张十美元和一张五美元。诊所自付费用是十三美元。你的钱够付吗？",
+        "ln": "Ozali na dolare zomi na mitano: biye ya zomi mpe ya mitano. Lifuti ya lopitalo ezali dolare zomi na misato. Ozali na mbongo ekoki?",
+        "rw": "Ufite amadolari cumi n’atanu: inoti y’icumi n’iy’atanu. Ikiguzi cy’ivuriro ni amadolari cumi n’atatu. Ese ufite amafaranga ahagije?",
+        "km": "អ្នកមានប្រាក់សុទ្ធដប់ប្រាំដុល្លារ៖ ក្រដាសដប់មួយ និងប្រាំមួយ។ ថ្លៃគ្លីនិកគឺដប់បីដុល្លារ។ តើអ្នកមានប្រាក់គ្រប់គ្រាន់ទេ?",
+        "rn": "Ufise amadolari cumi n’atanu: inoti y’icumi n’iy’atanu. Amafaranga y’ivuriro ni cumi n’atatu. Mbega ufise amafaranga akwiye?",
+        "ps": "تاسو پنځلس ډالره نغد لرئ: یو لس ډالري او یو پنځه ډالري. د کلینیک فیس دیارلس ډالره دی. ایا کافي پیسې لرئ؟",
+        "fa": "پانزده دلار پول نقد دارید: یک ده دلاری و یک پنج دلاری. هزینهٔ درمانگاه سیزده دلار است. آیا پول کافی برای پرداخت دارید؟"
+      }
+    },
+    {
+      "id": "clock-01",
+      "category": "clock",
+      "title": "Reading a Morning Hour",
+      "audioText": "Look at the clock for morning English class. The short hour hand points to nine, and the long minute hand points straight up to twelve. What time is it?",
+      "visual": {
+        "type": "clock",
+        "hour": 9,
+        "minute": 0,
+        "period": "a.m.",
+        "showDigital": false,
+        "badge": "English Class"
+      },
+      "prompt": "Look at the analog clock for morning English class. What time do the hands show?",
+      "choices": [
+        "8:00 a.m.",
+        "9:00 a.m.",
+        "12:00 p.m.",
+        "9:30 a.m."
+      ],
+      "answerIndex": 1,
+      "rationale": "The short hour hand points directly at 9 and the long minute hand points at 12 (zero minutes), showing 9:00 a.m.",
+      "choiceRationales": [
+        "Eight o’clock would place the short hour hand at 8, whereas here the short hour hand points squarely at the number 9.",
+        "Correct: With the short hand on 9 and the long minute hand straight up on 12, the morning clock reads 9:00 a.m.",
+        "Twelve noon places both the short hour hand and the long minute hand straight up on 12, rather than pointing the short hand at 9.",
+        "Nine-thirty would move the long minute hand all the way down to the 6 at the bottom of the clock face instead of up at 12."
+      ],
+      "localizedAudioText": {
+        "fr": "Regardez l’horloge du cours d’anglais du matin. La petite aiguille montre neuf et la grande montre douze. Quelle heure est-il ?",
+        "pt": "Olhe o relógio da aula de inglês da manhã. O ponteiro curto aponta para o nove e o longo para o doze. Que horas são?",
+        "es": "Mira el reloj para la clase de inglés de la mañana. La manecilla corta señala el nueve y la larga el doce. ¿Qué hora es?",
+        "ar": "انظر إلى ساعة درس الإنجليزية الصباحي. العقرب القصير يشير إلى تسعة والطويل إلى اثني عشر. كم الساعة الآن؟",
+        "so": "Eeg saacadda fasalka Ingiriisiga ee subaxda. Gacanta gaaban waxay tilmaamaysaa sagaal, tan dheerna laba iyo toban. Waa imisa saac?",
+        "sw": "Tazama saa ya darasa la Kiingereza la asubuhi. Mshale mfupi unaonyesha tisa na mrefu unaonyesha kumi na mbili. Ni saa ngapi?",
+        "ht": "Gade revèy klas angle maten an. Ti zegwi a sou nèf epi gran zegwi a sou douz. Ki lè li ye?",
+        "vi": "Nhìn đồng hồ cho lớp tiếng Anh buổi sáng. Kim ngắn chỉ số chín và kim dài chỉ thẳng lên số mười hai. Bây giờ là mấy giờ?",
+        "zh": "看一看上午英语课的时钟。短时针指向九，长分针正指向上面的十二。现在是几点？",
+        "ln": "Tala montre mpo na kelasi ya Lingelesi ya ntɔngɔ. Lɛngɛ mokuse ezali na libwa mpe molai ezali na zomi na mibale. Ezali ngonga boni?",
+        "rw": "Reba isaha y’isomo ry’Icyongereza rya mu gitondo. Urushinge rugufi ruri ku icyenda, ururerure ruri ku cumi n’ebyiri. Ni saa ngahe?",
+        "km": "មើលនាឡិកាសម្រាប់ថ្នាក់ភាសាអង់គ្លេសពេលព្រឹក។ ទ្រនិចខ្លីចង្អុលលេខប្រាំបួន ហើយទ្រនិចវែងចង្អុលលេខដប់ពីរ។ តើម៉ោងប៉ុន្មាន?",
+        "rn": "Raba isaha y’icigwa c’Icongereza co mu gitondo. Urushinge rugufi ruri ku cenda, ururerure ku cumi na zibiri. Ni isaha zingahe?",
+        "ps": "د سهار د انګلیسي ټولګي ساعت ته وګورئ. لنډه عقربه پر نهو او اوږده عقربه پر دولسو ده. څو بجې دي؟",
+        "fa": "به ساعت کلاس انگلیسی صبح نگاه کنید. عقربهٔ کوتاه روی نه و عقربهٔ بلند روی دوازده است. ساعت چند است؟"
+      }
+    },
+    {
+      "id": "clock-02",
+      "category": "clock",
+      "title": "Reading Half Past the Hour",
+      "audioText": "Look at the clock for your afternoon clinic visit. The short hand is halfway between two and three, and the long minute hand points straight down to six. What time is it?",
+      "visual": {
+        "type": "clock",
+        "hour": 2,
+        "minute": 30,
+        "period": "p.m.",
+        "showDigital": false,
+        "badge": "Clinic Visit"
+      },
+      "prompt": "Look at the clock for your afternoon clinic visit. What time do the two hands show?",
+      "choices": [
+        "2:00 p.m.",
+        "3:30 p.m.",
+        "2:30 p.m.",
+        "6:10 p.m."
+      ],
+      "answerIndex": 2,
+      "rationale": "When the minute hand points down to 6, it is 30 minutes past the hour; because the hour hand is between 2 and 3, the time is 2:30 p.m.",
+      "choiceRationales": [
+        "Two o’clock puts the long minute hand straight up at 12, whereas here the minute hand points down at 6 for 30 minutes.",
+        "Three-thirty places the short hour hand past 3 (between 3 and 4), while on this clock the hour hand has not reached 3 yet.",
+        "Correct: The hour hand sits between 2 and 3 and the minute hand points to 6 (30 minutes), reading 2:30 p.m.",
+        "Six-ten reverses the two hands by treating the long minute hand at 6 as the hour hand instead of reading the short hand first."
+      ],
+      "localizedAudioText": {
+        "fr": "Regardez l’horloge de votre rendez-vous médical de l’après-midi. La petite aiguille est entre deux et trois, et la grande sur six. Quelle heure est-il ?",
+        "pt": "Olhe o relógio da consulta da tarde. O ponteiro curto está entre dois e três, e o longo aponta para o seis. Que horas são?",
+        "es": "Mira el reloj de tu cita médica de la tarde. La manecilla corta está entre el dos y el tres, y la larga en el seis. ¿Qué hora es?",
+        "ar": "انظر إلى ساعة موعد العيادة بعد الظهر. العقرب القصير بين اثنين وثلاثة والعقرب الطويل يشير إلى ستة. كم الساعة الآن؟",
+        "so": "Eeg saacadda ballanta caafimaadka galabta. Gacanta gaaban waxay u dhexaysaa laba iyo saddex, tan dheerna waxay ku beegan tahay lix. Waa imisa saac?",
+        "sw": "Tazama saa ya miadi ya kliniki ya alasiri. Mshale mfupi uko kati ya mbili na tatu, na mrefu uko chini kwenye sita. Ni saa ngapi?",
+        "ht": "Gade revèy randevou klinik apremidi a. Ti zegwi a nan mitan de ak twa, epi gran zegwi a desann sou sis. Ki lè li ye?",
+        "vi": "Nhìn đồng hồ cho buổi khám buổi chiều. Kim ngắn nằm giữa số hai và số ba, kim dài chỉ thẳng xuống số sáu. Bây giờ là mấy giờ?",
+        "zh": "看一看下午诊所预约的时钟。短时针在二和三中间，长分针正指向下面的六。现在是几点？",
+        "ln": "Tala montre mpo na lopitalo ya pokwa. Lɛngɛ mokuse ezali kati na mibale na misato mpe molai ezali na motoba. Ezali ngonga boni?",
+        "rw": "Reba isaha y’isuzuma rya nyuma ya saa sita. Urushinge rugufi ruri hagati ya kabiri na gatatu, ururerure ruri kuri gatandatu. Ni saa ngahe?",
+        "km": "មើលនាឡិកាសម្រាប់ការណាត់ជួបគ្លីនិកពេលរសៀល។ ទ្រនិចខ្លីនៅចន្លោះលេខពីរ និងបី ហើយទ្រនិចវែងចង្អុលលេខប្រាំមួយ។ តើម៉ោងប៉ុន្មាន?",
+        "rn": "Raba isaha y’ivuriro ku muhingamo. Urushinge rugufi ruri hagati ya kabiri na gatatu, ururerure ku gatandatu. Ni isaha zingahe?",
+        "ps": "د ماسپښین د کلینیک ساعت ته وګورئ. لنډه عقربه د دوو او دریو تر منځ او اوږده پر شپږو ده. څو بجې دي؟",
+        "fa": "به ساعت نوبت درمانگاه بعدازظهر نگاه کنید. عقربهٔ کوتاه بین دو و سه و عقربهٔ بلند روی شش است. ساعت چند است؟"
+      }
+    },
+    {
+      "id": "clock-03",
+      "category": "clock",
+      "title": "Reading Quarter Past Ten",
+      "audioText": "Check the morning appointment clock shown above. The short hand is past ten and the minute hand points to three, which means fifteen minutes. What time is your meeting?",
+      "visual": {
+        "type": "clock",
+        "hour": 10,
+        "minute": 15,
+        "period": "a.m.",
+        "showDigital": true,
+        "badge": "PAE Front Desk"
+      },
+      "prompt": "Check the morning appointment clock shown above. What time is your meeting at the desk?",
+      "choices": [
+        "10:03 a.m.",
+        "10:30 a.m.",
+        "10:45 a.m.",
+        "10:15 a.m."
+      ],
+      "answerIndex": 3,
+      "rationale": "Each number on the clock equals 5 minutes, so the minute hand pointing at 3 stands for 15 minutes past 10—10:15 a.m.",
+      "choiceRationales": [
+        "Ten-oh-three mistakes the numeral 3 on the clock face for 3 single minutes instead of counting by fives (5, 10, 15 minutes).",
+        "Ten-thirty corresponds to the minute hand pointing straight down to the 6 rather than over to the right at 3.",
+        "Ten-forty-five places the minute hand on the left side pointing at the 9, which is thirty minutes later than 10:15 a.m.",
+        "Correct: Pointing at the 3 marks 15 minutes past the hour (3 × 5 = 15), matching the 10:15 a.m. digital readout."
+      ],
+      "localizedAudioText": {
+        "fr": "Regardez l’horloge de votre rendez-vous du matin. La petite aiguille dépasse dix et la grande montre trois, soit quinze minutes. À quelle heure est la réunion ?",
+        "pt": "Veja o relógio da reunião da manhã. O ponteiro curto passou do dez e o longo está no três, que são quinze minutos. Que horas é a reunião?",
+        "es": "Mira el reloj de la reunión matutina. La manecilla corta pasó el diez y la larga señala el tres, quince minutos. ¿A qué hora es la reunión?",
+        "ar": "انظر إلى ساعة موعد الصباح. العقرب القصير بعد العاشرة والطويل يشير إلى ثلاثة أي خمس عشرة دقيقة. متى يبدأ اجتماعك؟",
+        "so": "Hubi saacadda ballanta subaxda. Gacanta gaaban way dhaaftay toban, tan dheerna waxay ku beegan tahay saddex oo ah shan iyo toban daqiiqo. Waa imisa saac?",
+        "sw": "Tazama saa ya mkutano wa asubuhi. Mshale mfupi umepita kumi na mrefu uko kwenye tatu, yaani dakika kumi na tano. Mkutano ni saa ngapi?",
+        "ht": "Gade revèy randevou maten an. Ti zegwi a depase dis epi gran zegwi a sou twa, sa vle di kenz minit. Ki lè reyinyon ou ye?",
+        "vi": "Xem đồng hồ cuộc hẹn buổi sáng. Kim ngắn qua số mười một chút và kim dài chỉ số ba, tức là mười lăm phút. Cuộc họp lúc mấy giờ?",
+        "zh": "看一看上午会议的时钟。短时针刚过十，长分针指向三，表示十五分钟。你的会议是几点？",
+        "ln": "Tala montre ya bokutani ya ntɔngɔ. Lɛngɛ mokuse eleki zomi mpe molai ezali na misato, elingi koloba miniti zomi na mitano. Bokutani ezali ngonga boni?",
+        "rw": "Reba isaha y’inama ya mu gitondo. Urushinge rugufi rurenze icumi, ururerure ruri kuri gatatu bivuga iminota cumi n’itanu. Inama ni saa ngahe?",
+        "km": "មើលនាឡិកាណាត់ជួបពេលព្រឹក។ ទ្រនិចខ្លីហួសលេខដប់ ហើយទ្រនិចវែងចង្អុលលេខបី មានន័យថាដប់ប្រាំនាទី។ តើការប្រជុំម៉ោងប៉ុន្មាន?",
+        "rn": "Raba isaha y’inama yo mu gitondo. Urushinge rugufi rurenze icumi, ururerure kuri gatatu ni iminota cumi n’itanu. Inama ni isaha zingahe?",
+        "ps": "د سهار د غونډې ساعت وګورئ. لنډه عقربه له لسو تېره ده او اوږده پر دریو ده چې پنځلس دقیقې کېږي. غونډه په څو بجو ده؟",
+        "fa": "ساعت جلسهٔ صبح را ببینید. عقربهٔ کوتاه از ده گذشته و عقربهٔ بلند روی سه یعنی پانزده دقیقه است. جلسهٔ شما ساعت چند است؟"
+      }
+    },
+    {
+      "id": "clock-04",
+      "category": "clock",
+      "title": "Arriving Fifteen Minutes Early",
+      "audioText": "Your doctor visit starts at two o clock in the afternoon. If you arrive fifteen minutes early to check in, what time should you walk in?",
+      "visual": {
+        "type": "clock",
+        "hour": 2,
+        "minute": 0,
+        "period": "p.m.",
+        "showDigital": true,
+        "badge": "Doctor 2:00 p.m."
+      },
+      "prompt": "Your doctor visit starts at 2:00 p.m. If you arrive 15 minutes early, what time should you walk in?",
+      "choices": [
+        "1:45 p.m.",
+        "2:15 p.m.",
+        "1:30 p.m.",
+        "1:15 p.m."
+      ],
+      "answerIndex": 0,
+      "rationale": "Counting 15 minutes backward from 2:00 p.m. (60 minutes − 15 minutes = 45 minutes) brings you to 1:45 p.m.",
+      "choiceRationales": [
+        "Correct: Fifteen minutes before 2:00 p.m. is 1:45 p.m., giving time to show your ID and check in before the appointment.",
+        "Two-fifteen p.m. adds 15 minutes after the scheduled start time instead of subtracting, making you fifteen minutes late for the doctor.",
+        "One-thirty p.m. is a full half hour (30 minutes) earlier than the 2:00 p.m. appointment instead of arriving 15 minutes early as requested.",
+        "One-fifteen p.m. subtracts 45 minutes from 2:00 p.m. by mistake instead of subtracting 15 minutes from a standard 60-minute hour."
+      ],
+      "localizedAudioText": {
+        "fr": "Votre visite chez le médecin commence à deux heures de l’après-midi. Si vous arrivez quinze minutes plus tôt pour l’accueil, à quelle heure devez-vous entrer ?",
+        "pt": "Sua consulta médica começa às duas da tarde. Se você chegar quinze minutos antes para fazer o registro, a que horas deve entrar?",
+        "es": "Tu cita médica empieza a las dos de la tarde. Si llegas quince minutos antes para registrarte, ¿a qué hora debes entrar?",
+        "ar": "يبدأ موعد الطبيب الساعة الثانية بعد الظهر. إذا وصلت قبل الموعد بخمس عشرة دقيقة للتسجيل، في أي ساعة يجب أن تدخل؟",
+        "so": "Ballantaada dhakhtarku waxay bilaabmaysaa labada galabnimo. Haddii aad timaaddo shan iyo toban daqiiqo ka hor, saacaddee ayaad gelaysaa?",
+        "sw": "Miadi yako ya daktari inaanza saa nane mchana, yaani saa mbili kamili. Ukifika dakika kumi na tano mapema kujiandikisha, uingie saa ngapi?",
+        "ht": "Randevou doktè ou kòmanse a de zè apremidi. Si ou rive kenz minit anvan pou enskri, ki lè ou dwe antre?",
+        "vi": "Cuộc hẹn bác sĩ bắt đầu lúc hai giờ chiều. Nếu bạn đến sớm mười lăm phút để làm thủ tục, bạn nên bước vào lúc mấy giờ?",
+        "zh": "你的看病预约在下午两点开始。如果你提前十五分钟到达办理登记，应该几点进门？",
+        "ln": "Bokutani na monganga ebandaka na ngonga ya mibale ya pokwa. Soki okomi miniti zomi na mitano liboso, osengeli kokota ngonga boni?",
+        "rw": "Gahunda yawe kwa muganga itangira saa munani z’amanywa. Nuhagera iminota cumi n’itanu mbere ngo wiyandikishe, wakwinjira saa ngahe?",
+        "km": "ការណាត់ជួបគ្រូពេទ្យចាប់ផ្តើមម៉ោងពីររសៀល។ បើអ្នកមកមុនដប់ប្រាំនាទីដើម្បីចុះឈ្មោះ តើអ្នកគួរចូលម៉ោងប៉ុន្មាន?",
+        "rn": "Isango ryawe kwa muganga ritangura isaha zibiri z’umuhingamo. Ushiste iminota cumi n’itanu imbere, ukwiye kwinjira isaha zingahe?",
+        "ps": "ستاسو د ډاکټر ملاقات د ماسپښین په دوو بجو پیلېږي. که پنځلس دقیقې مخکې راشئ، باید په څو بجو دننه شئ؟",
+        "fa": "نوبت پزشک شما ساعت دو بعدازظهر شروع می‌شود. اگر پانزده دقیقه زودتر برای پذیرش برسید، چه ساعتی باید وارد شوید؟"
+      }
+    },
+    {
+      "id": "clock-05",
+      "category": "clock",
+      "title": "Understanding a.m. and p.m.",
+      "audioText": "Your child’s school bus comes at seven thirty a.m. What part of the day does a.m. mean?",
+      "visual": {
+        "type": "clock",
+        "hour": 7,
+        "minute": 30,
+        "period": "a.m.",
+        "showDigital": true,
+        "badge": "School Bus"
+      },
+      "prompt": "Your child’s school bus comes at 7:30 a.m. What part of the day does a.m. mean?",
+      "choices": [
+        "In the evening after dinner",
+        "In the morning before noon",
+        "In the afternoon at dismissal",
+        "At midnight while sleeping"
+      ],
+      "answerIndex": 1,
+      "rationale": "Times labeled a.m. run from midnight until noon (12:00 p.m.), so 7:30 a.m. is in the morning before noon.",
+      "choiceRationales": [
+        "Evening hours after dinner use p.m. (such as 7:30 p.m.), not a.m., because they fall between noon and midnight.",
+        "Correct: The label a.m. covers morning hours before 12:00 noon, so 7:30 a.m. is morning school-bus time.",
+        "Afternoon school dismissal occurs after 12:00 noon and is written with p.m. (for example, 2:40 p.m.) rather than a.m.",
+        "Midnight is written as 12:00 a.m., whereas 7:30 a.m. is seven and a half hours later in the morning when families get ready."
+      ],
+      "localizedAudioText": {
+        "fr": "Le bus scolaire de votre enfant passe à sept heures trente du matin, indiqué a.m. Quelle partie de la journée signifie a.m. ?",
+        "pt": "O ônibus escolar do seu filho passa às sete e meia a.m. Qual parte do dia significa a.m.?",
+        "es": "El autobús escolar de tu hijo llega a las siete y media a.m. ¿Qué parte del día significa a.m.?",
+        "ar": "تأتي حافلة مدرسة طفلك الساعة السابعة والنصف صباحاً برمز إيه إم. ماذا يعني هذا الرمز من أوقات اليوم؟",
+        "so": "Baska iskuulka ilmahaagu wuxuu yimaadaa toddoba iyo bar a.m. Qaybtee maalinta ka mid ah ayay a.m. u taagan tahay?",
+        "sw": "Basi la shule la mtoto wako linakuja saa moja na nusu asubuhi, yaani seven thirty a.m. Herufi a.m. zinamaanisha wakati gani wa siku?",
+        "ht": "Bis lekòl pitit ou a vini a sèt è edmi a.m. Ki pati nan jounen an a.m. vle di?",
+        "vi": "Xe buýt trường của con bạn đến lúc bảy giờ ba mươi sáng, viết là a.m. Ký hiệu a.m. chỉ buổi nào trong ngày?",
+        "zh": "孩子的校车在上午七点半到达，写作 a.m.。请问 a.m. 表示一天中的哪个时段？",
+        "ln": "Bisi ya kelasi ya mwana na yo eyaka na ngonga ya nsambo na ndambo a.m. Liloba a.m. elingi koloba ntango nini ya mokolo?",
+        "rw": "Bisi y’ishuri y’umwana wawe iza saa moya n’igice a.m. Inyuguti a.m. zisobanura igihe ki cy’umunsi?",
+        "km": "ឡានក្រុងសាលារបស់កូនអ្នកមកដល់ម៉ោងប្រាំពីរកន្លះព្រឹក a.m.។ តើអក្សរ a.m. មានន័យថាពេលណានៃថ្ងៃ?",
+        "rn": "Bisi y’ishure y’umwana wawe iza isaha indwi n’igice a.m. Ikimenyetso a.m. gisobanura igihe ki c’umusi?",
+        "ps": "ستاسو د ماشوم د ښوونځي بس په اووه نیمې بجې a.m. راځي. a.m. د ورځې کومې برخې ته ویل کېږي؟",
+        "fa": "سرویس مدرسهٔ فرزندتان ساعت هفت‌وسی a.m. می‌آید. نشانهٔ a.m. به کدام بخش از شبانه‌روز اشاره دارد؟"
+      }
+    },
+    {
+      "id": "calendar-01",
+      "category": "calendar",
+      "title": "Finding the Day of the Week",
+      "audioText": "Find the circled date October fifteen on the calendar. Look straight up to the top of that column. Which day of the week is your clinic visit?",
+      "visual": {
+        "type": "calendar",
+        "month": "October",
+        "year": 2026,
+        "startDay": 4,
+        "daysInMonth": 31,
+        "highlightDay": 15,
+        "highlightLabel": "Clinic"
+      },
+      "prompt": "Find the circled date October 15 on the calendar. Which day of the week is your clinic visit?",
+      "choices": [
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Saturday"
+      ],
+      "answerIndex": 2,
+      "rationale": "Tracing straight up the column from October 15 reaches Thu (Thursday) at the top of the October 2026 calendar.",
+      "choiceRationales": [
+        "The Tuesday column on this October calendar holds dates 6, 13, 20, and 27—two days earlier than the circled October 15.",
+        "Wednesday holds October 7, 14, 21, and 28—one column to the left of the circled October 15 clinic appointment.",
+        "Correct: October 15 sits directly in the Thursday column (October 1, 8, 15, 22, 29).",
+        "Saturday sits two columns to the right and contains October 3, 10, 17, 24, and 31 rather than October 15."
+      ],
+      "localizedAudioText": {
+        "fr": "Trouvez la date entourée du quinze octobre sur le calendrier et regardez tout en haut de cette colonne. Quel jour de la semaine est votre rendez-vous ?",
+        "pt": "Encontre a data circulada quinze de outubro no calendário e olhe no topo dessa coluna. Qual dia da semana é sua consulta na clínica?",
+        "es": "Busca el quince de octubre encerrado en el calendario y mira arriba en esa columna. ¿Qué día de la semana es tu cita médica?",
+        "ar": "ابحث عن يوم خمسة عشر أكتوبر المحاط بدائرة في التقويم وانظر إلى أعلى العمود. في أي يوم من الأسبوع موعد عيادتك؟",
+        "so": "Ka hel taariikhda shan iyo tobanka Oktoobar ee goobaabaysan oo kor u eeg tiirkaas. Maalintee toddobaadka ayaa ballantaada rugta tahay?",
+        "sw": "Tafuta tarehe kumi na tano Oktoba iliyozungushiwa duara kwenye kalenda na tazama juu ya safu hiyo. Miadi yako ya kliniki ni siku gani ya wiki?",
+        "ht": "Jwenn dat kenz oktòb ki antoure sou kalandriye a epi gade anlè kolòn sa a. Ki jou nan semèn nan randevou klinik ou ye?",
+        "vi": "Tìm ngày mười lăm tháng Mười được khoanh tròn trên lịch rồi nhìn thẳng lên đầu cột đó. Buổi khám của bạn vào thứ mấy?",
+        "zh": "在日历上找到画圈的十月十五日，往该列最上方看。你的诊所预约是星期几？",
+        "ln": "Luka dati zomi na mitano ya Ɔkɔtɔbɛ na kalandriye mpe tala na likolo ya molɔngɔ yango. Bokutani na lopitalo ezali mokolo nini ya pɔsɔ?",
+        "rw": "Shaka itariki cumi n’eshanu z’Ukwakira izengurutse ku ngengabihe maze urebe hejuru y’urwo rukirikirane. Isuzuma ryawe ni ku wuhe munsi w’icyumweru?",
+        "km": "រកថ្ងៃទីដប់ប្រាំខែតុលាដែលគូសរង្វង់លើប្រតិទិន ហើយមើលឡើងលើកំពូលជួរឈរនោះ។ តើការណាត់ជួបគ្លីនិកត្រូវនឹងថ្ងៃណា?",
+        "rn": "Rondera igenekerezo rya cumi na gatanu Gitugutu riri mu ruzingi ku karangamisi maze urabe hejuru. Isango ryawe ni ku musi uwuhe w’indwi?",
+        "ps": "په جنتري کې د اکتوبر پنځلسمه نېټه ومومئ او د هغه کالم سر ته وګورئ. ستاسو د کلینیک ملاقات د اونۍ کومه ورځ ده؟",
+        "fa": "تاریخ پانزدهم اکتبر را که در تقویم دایره کشیده شده پیدا کنید و بالای همان ستون را ببینید. نوبت درمانگاه شما چه روزی از هفته است؟"
+      }
+    },
+    {
+      "id": "calendar-02",
+      "category": "calendar",
+      "title": "Counting One Week Later",
+      "audioText": "Today is Thursday, October fifteen. Your next class meets one full week later, right below it on the calendar. What is that date?",
+      "visual": {
+        "type": "calendar",
+        "month": "October",
+        "year": 2026,
+        "startDay": 4,
+        "daysInMonth": 31,
+        "highlightDay": 15,
+        "secondaryDay": 22,
+        "highlightLabel": "Today",
+        "secondaryLabel": "Class"
+      },
+      "prompt": "Today is Thursday, October 15. Your next class meets one full week later. What is that date?",
+      "choices": [
+        "October 16",
+        "October 20",
+        "October 21",
+        "October 22"
+      ],
+      "answerIndex": 3,
+      "rationale": "One full week equals 7 days, so moving one row down in the Thursday column adds 15 + 7 = October 22.",
+      "choiceRationales": [
+        "October 16 is the very next day (Friday)—just 1 day after October 15 rather than one full 7-day week later.",
+        "October 20 adds only 5 days to October 15 and lands on Tuesday instead of returning to Thursday one full week later.",
+        "October 21 adds only 6 days and lands on Wednesday, stopping one day short of a full 7-day week after Thursday, October 15.",
+        "Correct: Adding 7 days (one full week) to October 15 gives Thursday, October 22."
+      ],
+      "localizedAudioText": {
+        "fr": "Nous sommes jeudi quinze octobre. Votre prochain cours a lieu exactement une semaine plus tard, juste en dessous sur le calendrier. Quelle est cette date ?",
+        "pt": "Hoje é quinta-feira, quinze de outubro. Sua próxima aula é uma semana depois, logo abaixo no calendário. Qual é essa data?",
+        "es": "Hoy es jueves quince de octubre. Tu próxima clase es una semana después, justo debajo en el calendario. ¿Cuál es esa fecha?",
+        "ar": "اليوم الخميس خمسة عشر أكتوبر. صفّك القادم بعد أسبوع كامل تماماً، أسفل هذا التاريخ مباشرة في التقويم. ما هذا التاريخ؟",
+        "so": "Maanta waa Khamiis, shan iyo tobanka Oktoobar. Fasalkaaga xiga wuxuu jiraa hal toddobaad kadib, hoosteeda. Waa taariikhdee?",
+        "sw": "Leo ni Alhamisi, tarehe kumi na tano Oktoba. Darasa lako lijalo ni wiki moja kamili baadaye, chini yake kwenye kalenda. Tarehe hiyo ni ipi?",
+        "ht": "Jodi a se jedi kenz oktòb. Pwochen klas ou a se yon semèn apre, jis anba li sou kalandriye a. Ki dat sa ye?",
+        "vi": "Hôm nay là thứ Năm, ngày mười lăm tháng Mười. Buổi học tiếp theo cách đúng một tuần, ngay bên dưới trên lịch. Đó là ngày nào?",
+        "zh": "今天是十月十五日星期四。你的下一节课正好在一周后，就在日历正下方。那是几号？",
+        "ln": "Lelo ezali mokolo ya minei, zomi na mitano ya Ɔkɔtɔbɛ. Kelasi oyo elandi ezali pɔsɔ moko nsima, na nse na yango. Ezali dati nini?",
+        "rw": "Uyu munsi ni ku wa Kane tariki cumi n’eshanu z’Ukwakira. Isomo rikurikira ni nyuma y’icyumweru kimwe munsi yayo. Ni iyihe tariki?",
+        "km": "ថ្ងៃនេះជាថ្ងៃព្រហស្បតិ៍ ទីដប់ប្រាំខែតុលា។ ថ្នាក់បន្ទាប់របស់អ្នកជួបគ្នាមួយសប្តាហ៍ក្រោយ នៅខាងក្រោមផ្ទាល់។ តើត្រូវនឹងថ្ងៃទីប៉ុន្មាន?",
+        "rn": "Uyu musi ni ku wa Kane igenekerezo rya cumi na gatanu Gitugutu. Icigwa gikurikira kiri inyuma y’indwi imwe musi yaho. Ni igenekerezo irihe?",
+        "ps": "نن پنجشنبه د اکتوبر پنځلسمه ده. ستاسو بل ټولګی یوه پوره اونۍ وروسته سم لاندې دی. هغه کومه نېټه ده؟",
+        "fa": "امروز پنج‌شنبه پانزدهم اکتبر است. کلاس بعدی شما دقیقاً یک هفته بعد، درست زیر آن در تقویم است. آن تاریخ چه روزی است؟"
+      }
+    },
+    {
+      "id": "calendar-03",
+      "category": "calendar",
+      "title": "Reading a Marked Calendar Note",
+      "audioText": "Look at the highlighted first day of November on the calendar. Read the short label on November one. What is marked for November first?",
+      "visual": {
+        "type": "calendar",
+        "month": "November",
+        "year": 2026,
+        "startDay": 0,
+        "daysInMonth": 30,
+        "highlightDay": 1,
+        "highlightLabel": "Rent Due"
+      },
+      "prompt": "Look at the highlighted first day of November on the calendar. What is marked for November 1?",
+      "choices": [
+        "Apartment rent is due",
+        "Clinic checkup is set",
+        "School office is open",
+        "Work shift is changed"
+      ],
+      "answerIndex": 0,
+      "rationale": "The highlighted label on November 1 reads \"Rent Due,\" reminding the household that monthly apartment rent is due on the 1st.",
+      "choiceRationales": [
+        "Correct: November 1 carries the Rent Due reminder, matching standard Maine monthly apartment lease due dates.",
+        "No medical appointment or clinic checkup appears on November 1; the highlighted label specifically marks Rent Due.",
+        "November 1 falls on a Sunday when offices are normally closed, and the calendar note specifically shows Rent Due.",
+        "A work schedule change is not listed anywhere on this November calendar square; the note marks monthly rent."
+      ],
+      "localizedAudioText": {
+        "fr": "Regardez le premier novembre mis en évidence sur le calendrier et lisez la petite note écrite dessus. Qu’est-ce qui est indiqué pour le premier novembre ?",
+        "pt": "Olhe o dia primeiro de novembro destacado no calendário e leia a nota curta escrita nele. O que está marcado para primeiro de novembro?",
+        "es": "Mira el primero de noviembre resaltado en el calendario y lee la nota corta escrita allí. ¿Qué está marcado para el primero de noviembre?",
+        "ar": "انظر إلى الأول من نوفمبر المظلل في التقويم واقرأ الملاحظة القصيرة المكتوبة عليه. ما الحدث المسجل في الأول من نوفمبر؟",
+        "so": "Eeg kowda Nofeembar ee calaamadsan ee jadwalka ku qoran. Akhri qoraalka gaaban ee ku yaalla. Maxaa ku qoran kowda Nofeembar?",
+        "sw": "Tazama tarehe moja Novemba iliyoangaziwa kwenye kalenda na usome maandishi mafupi juu yake. Ni nini kilichoandikwa tarehe moja Novemba?",
+        "ht": "Gade premye novanm ki souliye sou kalandriye a epi li ti nòt la. Kisa ki make pou premye novanm nan?",
+        "vi": "Nhìn ngày mùng một tháng Mười Một được tô sáng trên lịch và đọc dòng chú thích ngắn ở đó. Ngày mùng một tháng Mười Một ghi việc gì?",
+        "zh": "看一看日历上高亮显示的十一月一日，读出上面简短的标注。十一月一日标记了什么事项？",
+        "ln": "Tala mokolo ya yambo ya Novɛmbɛ oyo ezali na elembo na kalandriye mpe tanga makomi moke. Nini ekomami mpo na mokolo ya yambo ya Novɛmbɛ?",
+        "rw": "Reba tariki ya mbere Ugushyingo igaragajwe ku ngengabihe maze usome akandiko kariho. Ni iki cyanditse kuri tariki ya mbere Ugushyingo?",
+        "km": "មើលថ្ងៃទីមួយខែវិច្ឆិកាដែលបន្លិចលើប្រតិទិន ហើយអានពាក្យខ្លីនៅទីនោះ។ តើមានអ្វីត្រូវបានកត់សម្គាល់សម្រាប់ថ្ងៃទីមួយខែវិច្ឆិកា?",
+        "rn": "Raba igenekerezo rya mbere Munyonyo rishimangiwe ku karangamisi usome akandiko kariho. Ni iki canditswe kw’igenekerezo rya mbere Munyonyo?",
+        "ps": "په جنتري کې د نومبر لومړۍ روښانه شوې نېټې ته وګورئ او لنډ یادښت یې ولولئ. د نومبر پر لومړۍ څه لیکل شوي دي؟",
+        "fa": "به اول نوامبر که در تقویم مشخص شده نگاه کنید و یادداشت کوتاه آن را بخوانید. برای اول نوامبر چه چیزی ثبت شده است؟"
+      }
+    },
+    {
+      "id": "calendar-04",
+      "category": "calendar",
+      "title": "Counting Days Until an Event",
+      "audioText": "Today is November ten, and the Portland Job Fair is on November fourteen. Count forward on the calendar. How many days away is the fair?",
+      "visual": {
+        "type": "calendar",
+        "month": "November",
+        "year": 2026,
+        "startDay": 0,
+        "daysInMonth": 30,
+        "highlightDay": 10,
+        "secondaryDay": 14,
+        "highlightLabel": "Today",
+        "secondaryLabel": "Job Fair"
+      },
+      "prompt": "Today is November 10 and the Portland Job Fair is on November 14. How many days away is the fair?",
+      "choices": [
+        "2 days away",
+        "4 days away",
+        "5 days away",
+        "7 days away"
+      ],
+      "answerIndex": 1,
+      "rationale": "Counting forward from November 10—11 (1), 12 (2), 13 (3), 14 (4)—shows the fair is 14 − 10 = 4 days away.",
+      "choiceRationales": [
+        "Two days after November 10 reaches only November 12, stopping two full days before the November 14 job fair.",
+        "Correct: Subtracting 10 from 14 (or counting 11, 12, 13, 14) shows the Portland Job Fair is 4 days away.",
+        "Five days counts November 10 itself in addition to the four days forward, landing on November 15 instead of November 14.",
+        "Seven days is a full week ahead (November 17), which is three days past the highlighted November 14 date."
+      ],
+      "localizedAudioText": {
+        "fr": "Nous sommes le dix novembre et le salon de l’emploi de Portland est le quatorze novembre. Comptez vers l’avant. Dans combien de jours a lieu le salon ?",
+        "pt": "Hoje é dez de novembro e a Feira de Empregos de Portland é em quatorze de novembro. Conte para a frente. Quantos dias faltam para a feira?",
+        "es": "Hoy es diez de noviembre y la Feria de Empleo de Portland es el catorce de noviembre. Cuenta hacia adelante. ¿En cuántos días es la feria?",
+        "ar": "اليوم هو العاشر من نوفمبر ومعرض وظائف بورتلاند في الرابع عشر من نوفمبر. عدّ الأيام القادمة. بعد كم يوم يقام المعرض؟",
+        "so": "Maanta waa tobanka Nofeembar, bandhigga shaqada Portland wuxuu dhacayaa afar iyo tobanka Nofeembar. Horay u tiri. Immisa maalmood ayaa ka dhiman?",
+        "sw": "Leo ni tarehe kumi Novemba, na Maonesho ya Kazi ya Portland ni tarehe kumi na nne Novemba. Hesabu mbele. Yamebaki siku ngapi?",
+        "ht": "Jodi a se dis novanm, epi Fwa Travay Portland lan se katòz novanm. Konte pi devan. Nan konbyen jou fwa a ap fèt?",
+        "vi": "Hôm nay là ngày mười tháng Mười Một và Hội chợ Việc làm Portland diễn ra ngày mười bốn tháng Mười Một. Đếm tới xem còn bao nhiêu ngày nữa?",
+        "zh": "今天是十一月十日，波特兰招聘会在十一月十四日举行。往后数一数，距离招聘会还有几天？",
+        "ln": "Lelo ezali zomi ya Novɛmbɛ mpe Feti ya Mosala ya Portland ezali na zomi na minei ya Novɛmbɛ. Tanga liboso. Etikali mikolo boni?",
+        "rw": "Uyu munsi ni tariki icumi Ugushyingo, kandi Imurikagurisha ry’Akazi rya Portland ni tariki cumi n’enye. Bara imbere, hasigaye iminsi ingahe?",
+        "km": "ថ្ងៃនេះជាថ្ងៃទីដប់ខែវិច្ឆិកា ហើយពិព័រណ៍ការងារ Portland គឺថ្ងៃទីដប់បួនខែវិច្ឆិកា។ រាប់ទៅមុខ តើនៅសល់ប៉ុន្មានថ្ងៃទៀត?",
+        "rn": "Uyu musi ni igenekerezo ry’icumi Munyonyo, imurikakazi rya Portland ni kw’igenekerezo rya cumi na kane. Harura, hasigaye imisi ingahe?",
+        "ps": "نن د نومبر لسمه ده او د پورټلنډ د کار نندارتون د نومبر پر څوارلسمه دی. مخکې وشمېرئ، څو ورځې پاتې دي؟",
+        "fa": "امروز دهم نوامبر است و نمایشگاه شغل پورتلند چهاردهم نوامبر برگزار می‌شود. رو به جلو بشمارید؛ چند روز تا نمایشگاه مانده است؟"
+      }
+    },
+    {
+      "id": "calendar-05",
+      "category": "calendar",
+      "title": "Writing a U.S. Form Date",
+      "audioText": "In the United States, forms write the month number first, then the day, then the year. October is month ten. How do you write October fifteen, twenty twenty-six?",
+      "visual": {
+        "type": "calendar",
+        "month": "October",
+        "year": 2026,
+        "startDay": 4,
+        "daysInMonth": 31,
+        "highlightDay": 15,
+        "highlightLabel": "Intake"
+      },
+      "prompt": "In the United States, forms write month first, then day, then year. How do you write October 15, 2026?",
+      "choices": [
+        "15/10/2026",
+        "2026/15/10",
+        "10/15/2026",
+        "10/26/2015"
+      ],
+      "answerIndex": 2,
+      "rationale": "October is the 10th month, followed by day 15 and year 2026, giving MM/DD/YYYY format: 10/15/2026.",
+      "choiceRationales": [
+        "Putting 15 first uses the day/month/year order common in many other countries, which U.S. clinic and job forms reject because there is no 15th month.",
+        "Starting with 2026 puts the year first and then reverses day and month instead of following U.S. month/day/year order.",
+        "Correct: U.S. forms follow Month/Day/Year—10 for October, 15 for the day, and 2026 for the year (10/15/2026).",
+        "Writing 10/26/2015 swaps the day (15) with the last two digits of the year (26), creating the wrong date in the wrong year."
+      ],
+      "localizedAudioText": {
+        "fr": "Aux États-Unis, les formulaires écrivent d’abord le mois, puis le jour, puis l’année. Octobre est le mois dix. Comment écrire le quinze octobre deux mille vingt-six ?",
+        "pt": "Nos Estados Unidos, os formulários colocam primeiro o mês, depois o dia e o ano. Outubro é o mês dez. Como escrever quinze de outubro de dois mil e vinte e seis?",
+        "es": "En Estados Unidos, los formularios escriben primero el mes, luego el día y el año. Octubre es el mes diez. ¿Cómo escribes quince de octubre de dos mil veintiséis?",
+        "ar": "في الولايات المتحدة تكتب الاستمارات رقم الشهر أولاً ثم اليوم ثم السنة. أكتوبر هو الشهر العاشر. كيف تكتب خمسة عشر أكتوبر ألفين وستة وعشرين؟",
+        "so": "Maraykanka foomamku waxay marka hore qoraan bisha, kadib maalinta, kadib sanadka. Oktoobar waa bisha tobnaad. Sidee loo qoraa shan iyo tobanka Oktoobar laba kun iyo lix iyo labaatan?",
+        "sw": "Marekani fomu huandika mwezi kwanza, kisha siku, kisha mwaka. Oktoba ni mwezi wa kumi. Unaandikaje tarehe kumi na tano Oktoba elfu mbili ishirini na sita?",
+        "ht": "Ozetazini, fòm yo ekri mwa a anvan, apre jou a, apre ane a. Oktòb se dizyèm mwa a. Kijan ou ekri kenz oktòb de mil vennsis?",
+        "vi": "Ở Hoa Kỳ, giấy tờ ghi tháng trước, rồi đến ngày, rồi đến năm. Tháng Mười là số mười. Bạn viết ngày mười lăm tháng Mười năm hai nghìn không trăm hai mươi sáu thế nào?",
+        "zh": "在美国，表格先写月份，再写日期，最后写年份。十月是第十个月。二零二六年十月十五日应该怎么写？",
+        "ln": "Na Amerika, mikanda ekomaka liboso sanza, sima mokolo, sima mbula. Ɔkɔtɔbɛ ezali sanza ya zomi. Okoma boni zomi na mitano ya Ɔkɔtɔbɛ nkoto mibale na ntuku mibale na motoba?",
+        "rw": "Muri Amerika, inyandiko zandika ukwezi mbere, umunsi hanyuma umwaka. Ukwakira ni ukwezi kwa cumi. Wandika ute tariki cumi n’eshanu Ukwakira ibihumbi bibiri na makumyabiri na gatandatu?",
+        "km": "នៅសហរដ្ឋអាមេរិក ទម្រង់បែបបទសរសេរខែមុន បន្ទាប់មកថ្ងៃ ហើយឆ្នាំ។ ខែតុលាជាខែដប់។ តើសរសេរថ្ងៃទីដប់ប្រាំខែតុលា ឆ្នាំពីរពាន់ម្ភៃប្រាំមួយដូចម្តេច?",
+        "rn": "Muri Amerika bandika ukwezi ubwa mbere, umusi hanyuma umwaka. Gitugutu ni ukwezi kw’icumi. Wandika gute cumi na gatanu Gitugutu ibihumbi bibiri na mirongo ibiri na gatandatu?",
+        "ps": "په امریکا کې لومړی میاشت، بیا ورځ او بیا کال لیکل کېږي. اکتوبر لسمه میاشت ده. د دوه زره شپږ ویشت د اکتوبر پنځلسمه څنګه لیکل کېږي؟",
+        "fa": "در آمریکا فرم‌ها ابتدا ماه، سپس روز و بعد سال را می‌نویسند. اکتبر ماه دهم است. پانزدهم اکتبر دو هزار و بیست‌وشش چگونه نوشته می‌شود؟"
+      }
+    },
+    {
+      "id": "transit-01",
+      "category": "transit",
+      "title": "Reading a METRO Bus Route Sign",
+      "audioText": "Look at the Greater Portland Metro bus sign above. Which bus route goes to Congress and India for Portland Adult Education?",
+      "visual": {
+        "type": "transit",
+        "route": "Route 1",
+        "destination": "Congress & India (PAE)",
+        "fare": "$2.00",
+        "bay": "Bay 2",
+        "departure": "8:15 a.m.",
+        "badge": "METRO Bus Sign"
+      },
+      "prompt": "Look at the Greater Portland METRO sign above. Which bus route goes to Congress and India for school?",
+      "choices": [
+        "Route 2",
+        "Route 5",
+        "Route 7",
+        "Route 1"
+      ],
+      "answerIndex": 3,
+      "rationale": "The top route badge on the METRO bus sign clearly displays Route 1 heading to Congress & India (PAE).",
+      "choiceRationales": [
+        "Route 2 confuses the boarding platform (Bay 2) with the bus route number; the bold route label at the top of the sign is Route 1.",
+        "Route 5 serves Maine Mall and Monument Square rather than matching the Route 1 badge shown on this Congress & India sign.",
+        "Route 7 is a different Greater Portland METRO line and does not appear anywhere on the route sign displayed above.",
+        "Correct: The METRO sign clearly lists Route 1 serving Congress & India near 14 Locust Street."
+      ],
+      "localizedAudioText": {
+        "fr": "Regardez le panneau de bus Metro du Grand Portland ci-dessus. Quelle ligne va vers Congress et India pour Portland Adult Education ?",
+        "pt": "Olhe a placa do ônibus Metro de Portland acima. Qual linha vai para Congress e India até a Portland Adult Education?",
+        "es": "Mira el letrero del autobús Metro de Portland arriba. ¿Qué ruta va hacia Congress e India para Portland Adult Education?",
+        "ar": "انظر إلى لوحة حافلات مترو بورتلاند أعلاه. أي خط يتجه إلى شارع كونغرس وإنديا للوصول إلى تعليم الكبار في بورتلاند؟",
+        "so": "Eeg boodhka baska Metro ee Portland ee sare. Waa baska kee aada Congress iyo India si aad u tagto Portland Adult Education?",
+        "sw": "Tazama bango la basi la Metro ya Portland hapo juu. Ni njia ipi ya basi inayokwenda Congress na India kwa Portland Adult Education?",
+        "ht": "Gade pankat bis Metro Portland ki anlè a. Ki wout bis ki ale Congress ak India pou Portland Adult Education?",
+        "vi": "Nhìn bảng hiệu xe buýt Metro vùng Portland ở trên. Tuyến xe buýt nào đi đến góc đường Congress và India tới trường Portland Adult Education?",
+        "zh": "看上面的大波特兰公交站牌。哪一条公交线路开往 Congress 和 India 街口的波特兰成人教育中心？",
+        "ln": "Tala elembo ya bisi Metro ya Portland na likolo. Bisi nini ekendaka na Congress mpe India mpo na Portland Adult Education?",
+        "rw": "Reba icyapa cya bisi za Metro za Portland haruguru. Ni iyihe nzira ya bisi ijya kuri Congress na India kuri Portland Adult Education?",
+        "km": "មើលផ្លាកឡានក្រុង Metro Portland ខាងលើ។ តើខ្សែឡានក្រុងណាទៅផ្លូវ Congress និង India សម្រាប់ Portland Adult Education?",
+        "rn": "Raba icapa ca bisi Metro ya Portland hejuru. Ni bisi iyihe ija kuri Congress na India kuri Portland Adult Education?",
+        "ps": "پورته د پورټلنډ میټرو بس لوحې ته وګورئ. کومه لیکه کانګرس او انډیا ته د لویانو د زده کړې مرکز لپاره ځي؟",
+        "fa": "به تابلوی اتوبوس مترو پورتلند در بالا نگاه کنید. کدام خط به خیابان کانگرس و ایندیا برای مرکز آموزش بزرگسالان پورتلند می‌رود؟"
+      }
+    },
+    {
+      "id": "transit-02",
+      "category": "transit",
+      "title": "Calculating Round-Trip Bus Fare",
+      "audioText": "One adult Metro bus ride costs two dollars. How much cash do you need to ride to class and ride back home?",
+      "visual": {
+        "type": "transit",
+        "route": "Route 2",
+        "destination": "Forest Ave & Riverton",
+        "fare": "$2.00",
+        "bay": "Bay 5",
+        "departure": "9:00 a.m.",
+        "badge": "One-Way Fare $2.00"
+      },
+      "prompt": "One adult METRO bus ride costs $2.00. How much cash do you need to ride to class and ride back home?",
+      "choices": [
+        "$4.00",
+        "$2.00",
+        "$6.00",
+        "$1.00"
+      ],
+      "answerIndex": 0,
+      "rationale": "A round trip takes two separate rides—$2.00 going to class plus $2.00 returning home equals $4.00 total.",
+      "choiceRationales": [
+        "Correct: Two one-way rides at $2.00 each ($2.00 going + $2.00 returning) equal $4.00 total cash.",
+        "Two dollars pays for a single one-way ride to class and leaves you without bus fare for your return ride home afterward.",
+        "Six dollars would pay for three separate one-way METRO rides instead of just one trip to class and one return trip home.",
+        "One dollar is a single reduced fare for seniors or youth, not a full adult round-trip fare of two $2.00 rides."
+      ],
+      "localizedAudioText": {
+        "fr": "Un trajet adulte en bus Metro coûte deux dollars. Combien d’argent liquide faut-il pour aller en cours et rentrer chez vous ?",
+        "pt": "Uma viagem adulta no ônibus Metro custa dois dólares. Quanto dinheiro você precisa para ir à aula e voltar para casa?",
+        "es": "Un viaje de adulto en autobús Metro cuesta dos dólares. ¿Cuánto efectivo necesitas para ir a clase y regresar a casa?",
+        "ar": "تبلغ أجرة الرحلة الواحدة للبالغ في حافلة مترو دولارين. كم مبلغاً نقدياً تحتاج للذهاب إلى الصف والعودة إلى المنزل؟",
+        "so": "Hal raacis oo qof weyn ah baska Metro waa laba doollar. Immisa lacag kaash ah ayaad u baahan tahay si aad fasalka u tagto oo guriga ugu soo noqoto?",
+        "sw": "Safari moja ya mtu mzima kwenye basi la Metro ni dola mbili. Unahitaji pesa taslimu kiasi gani kwenda darasani na kurudi nyumbani?",
+        "ht": "Yon vwayaj granmoun nan bis Metro koute de dola. Konbyen lajan kach ou bezwen pou ale nan klas epi tounen lakay ou?",
+        "vi": "Một lượt đi xe buýt Metro cho người lớn giá hai đô la. Bạn cần bao nhiêu tiền mặt để đi đến lớp rồi về nhà?",
+        "zh": "成人乘坐一次 Metro 公交车需要两美元。去上课再加上回家，一共需要多少现金？",
+        "ln": "Mobembo moko ya mokolo na bisi Metro ezali dolare mibale. Osengeli na mbongo boni mpo na kokende kelasi mpe kozonga na ndako?",
+        "rw": "Urugendo rumwe rw’umuntu mukuru muri bisi ya Metro ni amadolari abiri. Ukeneye angahe yo kujya ku ishuri no gutaha?",
+        "km": "ការជិះឡានក្រុង Metro មនុស្សពេញវ័យមួយជើងថ្លៃពីរដុល្លារ។ តើអ្នកត្រូវការប្រាក់សុទ្ធប៉ុន្មានដើម្បីទៅថ្នាក់ និងត្រឡប់មកផ្ទះវិញ?",
+        "rn": "Urugendo rumwe rw’umukuze muri bisi Metro ni amadolari abiri. Ukeneye angahe yo kuja kw’ishure no gutaha?",
+        "ps": "د میټرو بس یو بالغ سفر دوه ډالره کېږي. ټولګي ته د تګ او بېرته کور ته د راتګ لپاره څومره نغدې پیسې پکار دي؟",
+        "fa": "یک سفر بزرگسال با اتوبوس مترو دو دلار است. برای رفتن به کلاس و برگشتن به خانه چقدر پول نقد لازم دارید؟"
+      }
+    },
+    {
+      "id": "transit-03",
+      "category": "transit",
+      "title": "Finding Your Boarding Bay",
+      "audioText": "Check the Elm Street Pulse departure board above. At which bay does the four fifteen p.m. Route two bus board?",
+      "visual": {
+        "type": "transit",
+        "route": "Route 2",
+        "destination": "Riverton Plaza",
+        "fare": "$2.00",
+        "bay": "Bay 5",
+        "departure": "4:15 p.m.",
+        "badge": "Elm Street Pulse"
+      },
+      "prompt": "Check the Elm Street Pulse departure board above. At which bay does the 4:15 p.m. Route 2 bus board?",
+      "choices": [
+        "Bay 2",
+        "Bay 5",
+        "Bay 4",
+        "Bay 1"
+      ],
+      "answerIndex": 1,
+      "rationale": "The Elm Street Pulse board lists Bay 5 as the boarding platform for the 4:15 p.m. Route 2 trip to Riverton Plaza.",
+      "choiceRationales": [
+        "Two is the bus route number (Route 2) shown at the top of the sign rather than the boarding bay number printed on the Pulse board.",
+        "Correct: The departure sign directs riders to wait at Bay 5 to board the 4:15 p.m. Route 2 bus.",
+        "Four comes from the afternoon departure hour (4:15 p.m.), not the boarding bay number shown on the Elm Street Pulse transit board.",
+        "Bay 1 is a different boarding platform at Elm Street Pulse and is not listed anywhere on the board for the 4:15 p.m. Riverton bus."
+      ],
+      "localizedAudioText": {
+        "fr": "Consultez le tableau des départs d’Elm Street Pulse ci-dessus. À quel quai embarque le bus ligne deux de seize heures quinze ?",
+        "pt": "Veja o quadro de partidas de Elm Street Pulse acima. Em qual plataforma embarca o ônibus da linha dois das quatro e quinze da tarde?",
+        "es": "Revisa el tablero de salidas de Elm Street Pulse arriba. ¿En qué andén aborda el autobús de la ruta dos de las cuatro y quince de la tarde?",
+        "ar": "راجع لوحة المغادرة في محطة إلم ستريت بالس أعلاه. من أي رصيف تنطلق حافلة الخط الثاني الساعة الرابعة والربع عصراً؟",
+        "so": "Hubi boodhka bixitaanka ee Elm Street Pulse ee sare. Goobtee ayuu ka baxayaa baska jidka labaad ee afar iyo rubuc galabnimo?",
+        "sw": "Tazama ubao wa kuondoka wa Elm Street Pulse hapo juu. Basi la njia ya pili la saa kumi na robo alasiri linapakiwa kwenye jukwaa lipi?",
+        "ht": "Gade tablo depa Elm Street Pulse ki anlè a. Nan ki kote bis wout de a ki pati a katrè kenz apremidi a pran pasaje?",
+        "vi": "Xem bảng giờ khởi hành tại trạm Elm Street Pulse ở trên. Xe buýt tuyến số hai lúc bốn giờ mười lăm chiều đón khách ở cửa số mấy?",
+        "zh": "查看上面的 Elm Street Pulse 发车时刻表。下午四点十五分的二路公交车在哪个站台登车？",
+        "ln": "Tala etanda ya bisi na Elm Street Pulse na likolo. Na esika nini bisi ya nzela ya mibale ya ngonga ya minei na miniti zomi na mitano ezwa bato?",
+        "rw": "Reba ikibaho cy’ingendo cya Elm Street Pulse haruguru. Bisi y’inzira ya kabiri ya saa kumi n’iminota cumi n’itanu ihagarara ku ruhe rubuga?",
+        "km": "មើលតារាងចេញដំណើរ Elm Street Pulse ខាងលើ។ តើឡានក្រុងខ្សែលេខពីរម៉ោងបួនដប់ប្រាំរសៀលឡើងនៅច្រកលេខប៉ុន្មាន?",
+        "rn": "Raba ikibaho c’ingendo ca Elm Street Pulse hejuru. Bisi y’inzira ya kabiri y’isaha icumi na cumi n’itanu yinjirira ku kihe kibanza?",
+        "ps": "پورته د ایلم سټریټ پلس د تګ لوحه وګورئ. د دوهمې لیکې د مازدیګر څلور بجې او پنځلس دقیقو بس په کومه دروازه کې درېږي؟",
+        "fa": "تابلوی حرکت ایستگاه الم استریت پالس را در بالا ببینید. اتوبوس خط دو ساعت چهار و پانزده عصر از کدام سکو سوار می‌کند؟"
+      }
+    },
+    {
+      "id": "transit-04",
+      "category": "transit",
+      "title": "Measuring Bus Ride Length",
+      "audioText": "The Route five bus leaves at seven ten a.m. and arrives at Monument Square at seven thirty a.m. How many minutes long is the ride?",
+      "visual": {
+        "type": "transit",
+        "route": "Route 5",
+        "destination": "Monument Square",
+        "fare": "$2.00",
+        "bay": "Bay 1",
+        "departure": "7:10 a.m.",
+        "arrival": "7:30 a.m.",
+        "badge": "Morning Trip"
+      },
+      "prompt": "The Route 5 bus leaves at 7:10 a.m. and arrives at Monument Square at 7:30 a.m. How long is the ride?",
+      "choices": [
+        "10 minutes",
+        "15 minutes",
+        "20 minutes",
+        "30 minutes"
+      ],
+      "answerIndex": 2,
+      "rationale": "Subtracting departure minutes from arrival minutes within the 7:00 hour gives 30 − 10 = 20 minutes.",
+      "choiceRationales": [
+        "Ten minutes takes the bus only from 7:10 a.m. to 7:20 a.m., stopping ten minutes before the 7:30 a.m. arrival.",
+        "Fifteen minutes would arrive at Monument Square at 7:25 a.m. rather than at the posted 7:30 a.m. arrival time.",
+        "Correct: Going from 7:10 a.m. to 7:30 a.m. takes exactly 20 minutes (30 minus 10).",
+        "Thirty minutes counts from 7:00 a.m. to 7:30 a.m. and forgets that the Route 5 bus does not depart until 7:10 a.m."
+      ],
+      "localizedAudioText": {
+        "fr": "Le bus ligne cinq part à sept heures dix du matin et arrive à Monument Square à sept heures trente. Combien de minutes dure le trajet ?",
+        "pt": "O ônibus da linha cinco sai às sete e dez da manhã e chega a Monument Square às sete e meia. Quantos minutos dura a viagem?",
+        "es": "El autobús ruta cinco sale a las siete y diez de la mañana y llega a Monument Square a las siete y media. ¿Cuántos minutos dura el viaje?",
+        "ar": "تغادر حافلة الخط الخامس الساعة السابعة وعشر دقائق صباحاً وتصل إلى مونيومنت سكوير الساعة السابعة والنصف. كم دقيقة تستغرق الرحلة؟",
+        "so": "Baska jidka shanaad wuxuu baxaa toddoba iyo toban subaxnimo wuxuuna Monument Square tagaa toddoba iyo bar. Immisa daqiiqo ayay safarku qaadataa?",
+        "sw": "Basi la njia ya tano linaondoka saa moja na dakika kumi asubuhi na kufika Monument Square saa moja na nusu. Safari hiyo inachukua dakika ngapi?",
+        "ht": "Bis wout senk la pati a sèt è dis nan maten epi li rive Monument Square a sèt è edmi. Konbyen minit vwayaj la dire?",
+        "vi": "Xe buýt tuyến năm rời bến lúc bảy giờ mười sáng và đến Monument Square lúc bảy giờ ba mươi sáng. Chuyến đi kéo dài bao nhiêu phút?",
+        "zh": "五路公交车上午七点十分发车，上午七点三十分到达 Monument Square。这趟车程一共多少分钟？",
+        "ln": "Bisi ya nzela ya mitano elongwaka na ngonga ya nsambo na miniti zomi mpe ekomaka na Monument Square na nsambo na ndambo. Mobembo eumelaka miniti boni?",
+        "rw": "Bisi y’inzira ya gatanu ihaguruka saa moya n’iminota icumi ikagera Monument Square saa moya n’igice. Urugendo rumara iminota ingahe?",
+        "km": "ឡានក្រុងខ្សែលេខប្រាំចេញម៉ោងប្រាំពីរដប់នាទីព្រឹក ហើយដល់ Monument Square ម៉ោងប្រាំពីរកន្លះព្រឹក។ តើដំណើរនេះចំណាយពេលប៉ុន្មាននាទី?",
+        "rn": "Bisi y’inzira ya gatanu igenda isaha indwi n’icumi igashika Monument Square isaha indwi n’igice. Urugendo rumara iminota ingahe?",
+        "ps": "د پنځمې لیکې بس د سهار په اووه بجې او لس دقیقو ځي او اووه نیمې مانیومنټ سکویر ته رسېږي. سفر څو دقیقې وخت نیسي؟",
+        "fa": "اتوبوس خط پنج ساعت هفت‌وده صبح حرکت می‌کند و هفت‌وسی به میدان مانیومنت می‌رسد. این مسیر چند دقیقه طول می‌کشد؟"
+      }
+    },
+    {
+      "id": "transit-05",
+      "category": "transit",
+      "title": "Preparing Exact Bus Fare",
+      "audioText": "The bus sign says drivers do not carry change for a two-dollar cash fare. How should a rider prepare before stepping on the bus?",
+      "visual": {
+        "type": "transit",
+        "route": "Route 7",
+        "destination": "Falmouth & Congress St",
+        "fare": "$2.00",
+        "bay": "Bay 3",
+        "departure": "10:00 a.m.",
+        "badge": "Exact Cash or Card"
+      },
+      "prompt": "The bus sign says drivers do not carry change for a $2.00 cash fare. How should a rider prepare?",
+      "choices": [
+        "Bring $2.00 exact cash or a smart card",
+        "Ask the bus driver to break a $20 bill",
+        "Pay the $2.00 bus fare at the next stop",
+        "Drop a $5 cash bill and wait for $3 back"
+      ],
+      "answerIndex": 0,
+      "rationale": "Because METRO drivers cannot make change, riders should board with $2.00 in exact bills/coins or tap a prepaid smart card.",
+      "choiceRationales": [
+        "Correct: Having exact $2.00 cash (bills or quarters) or a METRO smart card lets you board smoothly without needing change.",
+        "Bus drivers do not handle cash drawers or carry bills to break a $20 note, so asking for change at the door delays boarding.",
+        "Passengers pay their fare upon entering the front door rather than riding first and paying later at another stop.",
+        "Fareboxes accept bills without returning cash change, so dropping a $5 bill into the box will not give you $3 back."
+      ],
+      "localizedAudioText": {
+        "fr": "Le panneau du bus indique que les chauffeurs ne rendent pas la monnaie sur le tarif de deux dollars. Comment se préparer avant de monter ?",
+        "pt": "A placa do ônibus diz que os motoristas não dão troco para a tarifa de dois dólares. Como o passageiro deve se preparar antes de subir?",
+        "es": "El letrero dice que los choferes no dan cambio para la tarifa de dos dólares en efectivo. ¿Cómo debe prepararse el pasajero antes de subir?",
+        "ar": "تقول لوحة الحافلة إن السائقين لا يحملون فكة لأجرة الدولارين النقدية. كيف يستعد الراكب قبل الصعود إلى الحافلة؟",
+        "so": "Boodhka basku wuxuu sheegayaa in darawalladu aysan hayn baaqi lacagta labada doollar ah. Sidee ayuu rakaabku isku diyaariyaa ka hor inta uusan fuulin?",
+        "sw": "Bango la basi linasema madereva hawana chenji kwa nauli ya dola mbili taslimu. Abiria anapaswa kujiandaaje kabla ya kupanda basi?",
+        "ht": "Pankat bis la di chofè yo pa gen monnen pou pri de dola a. Kijan yon pasaje dwe prepare tèt li anvan li monte bis la?",
+        "vi": "Biển báo xe buýt ghi tài xế không trả lại tiền thừa cho giá vé hai đô la tiền mặt. Hành khách nên chuẩn bị thế nào trước khi lên xe?",
+        "zh": "公交车告示牌写着两美元现金车费司机不找零。乘客上车前应该怎样准备？",
+        "ln": "Elembo ya bisi elobi ete basofɛlɛ bazongisaka monɛ te mpo na lifuti ya dolare mibale. Mobembi asengeli komilɛngɛla boni liboso ya komata?",
+        "rw": "Icyapa cya bisi kivuga ko abashoferi badatanga amafaranga yo kugarura ku mafaranga abiri y’urugendo. Umugenzi yitegura ate mbere yo kurira bisi?",
+        "km": "ផ្លាកឡានក្រុងប្រាប់ថាអ្នកបើកបរមិនមានប្រាក់អាប់សម្រាប់ថ្លៃសំបុត្រពីរដុល្លារទេ។ តើអ្នកដំណើរគួរត្រៀមខ្លួនដូចម្តេចមុនឡើងឡាន?",
+        "rn": "Icapa ca bisi kivuga ko abashoferi badatanga amafaranga yo kugarura ku madolari abiri. Umugenzi yitegura gute imbere yo kwurira?",
+        "ps": "د بس لوحه وايي چلوونکي د دوه ډالرو کرایې لپاره پاتې پیسې نه لري. مسافر باید مخکې له ختلو څه چمتو کړي؟",
+        "fa": "تابلوی اتوبوس می‌گوید رانندگان برای کرایهٔ دو دلاری پول خرد ندارند. مسافر پیش از سوار شدن چگونه باید آماده شود؟"
+      }
+    },
+    {
+      "id": "dosage-01",
+      "category": "dosage",
+      "title": "Reading a Liquid Medicine Cup",
+      "audioText": "Look at the liquid line on the clear medicine cup shown above. Read the milliliter mark at the top of the liquid. How many milliliters are poured in?",
+      "visual": {
+        "type": "dosage",
+        "form": "cup",
+        "medicine": "Children's Fever Liquid",
+        "doseText": "Give 5 mL by mouth",
+        "fillMl": 5,
+        "maxMl": 20,
+        "timesPerDay": 1
+      },
+      "prompt": "Look at the liquid line on the clear medicine cup shown above. How many milliliters are poured in?",
+      "choices": [
+        "2 mL",
+        "5 mL",
+        "10 mL",
+        "15 mL"
+      ],
+      "answerIndex": 1,
+      "rationale": "The top surface of the liquid sits directly on the 5 mL graduated line on the clear dosing cup.",
+      "choiceRationales": [
+        "Two milliliters sits well below the first major 5 mL tick mark on the clear medicine cup shown in the picture.",
+        "Correct: The liquid reaches the 5 mL mark on the dosing cup, matching the 5 mL printed label instruction.",
+        "Ten milliliters is twice as much liquid and would fill the dosing cup halfway up to the 10 mL line instead of 5 mL.",
+        "Fifteen milliliters is three times the poured dose and would fill the cup three-quarters of the way toward the 20 mL top."
+      ],
+      "localizedAudioText": {
+        "fr": "Regardez le niveau du liquide dans le gobelet doseur transparent ci-dessus. Lisez le trait en millilitres en haut du liquide. Combien de millilitres y a-t-il ?",
+        "pt": "Olhe a linha do líquido no copo medidor transparente acima. Leia a marca de mililitros no topo do líquido. Quantos mililitros foram colocados?",
+        "es": "Mira la línea del líquido en el vasito medidor transparente arriba. Lee la marca de mililitros al nivel del líquido. ¿Cuántos mililitros hay?",
+        "ar": "انظر إلى مستوى السائل في كوب الدواء الشفاف أعلاه. اقرأ علامة المليلتر عند سطح السائل. كم مليلتراً تم صبّه؟",
+        "so": "Eeg xariiqda dareeraha ee koobka daawada ee cad ee sare. Akhri calaamadda milliliitarka ee dusha dareeraha. Immisa milliliitar ayaa ku jira?",
+        "sw": "Tazama mstari wa dawa ya maji kwenye kikombe angavu cha kipimo hapo juu. Soma alama ya mililita juu ya maji. Kuna mililita ngapi?",
+        "ht": "Gade liy likid la nan ti gode medikaman transparan ki anlè a. Li mak mililit ki anlè likid la. Konbyen mililit ki vide ladan l?",
+        "vi": "Nhìn vạch chất lỏng trong cốc đong thuốc trong suốt ở trên. Đọc số mililít ở mặt trên của chất lỏng. Đã rót bao nhiêu mililít?",
+        "zh": "看上面透明量药杯中的液面高度。读出液面顶部的毫升刻度。杯里倒了多少毫升药液？",
+        "ln": "Tala molɔngɔ ya nkisi ya mai na kɔpɔ ya komeka na likolo. Tanga motuya ya mililitre na likolo ya mai. Ezali mililitre boni?",
+        "rw": "Reba umurongo w’umuti w’amazi mu gakombe gapima haruguru. Soma umubare wa mililitiro hejuru y’amazi. Harimo mililitiro zingahe?",
+        "km": "មើលកម្រិតទឹកថ្នាំក្នុងពែងវាស់ថ្លាខាងលើ។ អានសញ្ញាមីលីលីត្រនៅលើផ្ទៃទឹកថ្នាំ។ តើបានចាក់ប៉ុន្មានមីលីលីត្រ?",
+        "rn": "Raba umurongo w’umuti w’amazi mu gakombe gapima hejuru. Soma igiharuro ca mililitiro hejuru y’amazi. Harimwo mililitiro zingahe?",
+        "ps": "پورته د درملو په روښانه پیاله کې د مایع کرښې ته وګورئ. د مایع په سر کې د ملی لیټر نښه ولولئ. څو ملی لیټره پکې دي؟",
+        "fa": "به خط مایع در پیمانهٔ شفاف دارو در بالا نگاه کنید. عدد میلی‌لیتر روی سطح مایع را بخوانید. چند میلی‌لیتر ریخته شده است؟"
+      }
+    },
+    {
+      "id": "dosage-02",
+      "category": "dosage",
+      "title": "Counting Daily Tablets",
+      "audioText": "The pharmacy bottle says to take two tablets twice each day. That means two in the morning and two at night. How many tablets is that in one full day?",
+      "visual": {
+        "type": "dosage",
+        "form": "bottle",
+        "medicine": "Allergy Relief Tablets",
+        "doseText": "Take 2 tablets twice daily",
+        "tabletsPerDose": 2,
+        "timesPerDay": 2,
+        "days": 5
+      },
+      "prompt": "The pharmacy bottle says to take 2 tablets twice each day. How many tablets is that in one full day?",
+      "choices": [
+        "2 tablets",
+        "3 tablets",
+        "4 tablets",
+        "6 tablets"
+      ],
+      "answerIndex": 2,
+      "rationale": "Taking 2 tablets two times per day (twice daily) adds up to 2 + 2 = 4 tablets in one full day.",
+      "choiceRationales": [
+        "Two tablets covers just one single dose instead of both daily doses required by the word twice on the pharmacy label.",
+        "Three tablets adds 2 plus 1 by mistake instead of multiplying 2 tablets per dose by 2 separate doses across the full day.",
+        "Correct: Two tablets taken twice daily (morning + evening) total 2 × 2 = 4 tablets per full day.",
+        "Six tablets would match taking 2 tablets three times a day rather than taking 2 tablets twice a day as written on the label."
+      ],
+      "localizedAudioText": {
+        "fr": "Le flacon de pharmacie indique de prendre deux comprimés deux fois par jour, deux le matin et deux le soir. Combien de comprimés cela fait-il en une journée ?",
+        "pt": "O frasco da farmácia diz para tomar dois comprimidos duas vezes ao dia: dois de manhã e dois à noite. Quantos comprimidos são em um dia inteiro?",
+        "es": "El frasco de la farmacia dice tomar dos tabletas dos veces al día: dos en la mañana y dos en la noche. ¿Cuántas tabletas son en un día completo?",
+        "ar": "تقول علبة الصيدلية تناول قرصين مرتين يومياً، أي قرصين صباحاً وقرصين مساءً. كم قرصاً يكون ذلك في يوم واحد كامل؟",
+        "so": "Dhalada farmashiyuhu waxay leedahay qaado laba kaniini laba jeer maalintii: laba subaxdii iyo laba habeenkii. Waa immisa kaniini hal maalin?",
+        "sw": "Chupa ya dawa inasema meza vidonge viwili mara mbili kwa siku: viwili asubuhi na viwili usiku. Hivyo ni vidonge vingapi kwa siku moja nzima?",
+        "ht": "Boutèy famasi a di pran de grenn de fwa pa jou: de nan maten ak de nan aswè. Konbyen grenn sa fè pou yon jounen konplè?",
+        "vi": "Lọ thuốc ghi uống hai viên mỗi lần, ngày hai lần, tức là hai viên buổi sáng và hai viên buổi tối. Cả một ngày là bao nhiêu viên?",
+        "zh": "药瓶说明每天服用两次，每次两片，也就是早两片晚两片。一整天一共吃几片药？",
+        "ln": "Molangi ya farmasi elobi mela bapilili mibale mbala mibale na mokolo: mibale na ntɔngɔ mpe mibale na butu. Ezali bapilili boni na mokolo moko?",
+        "rw": "Icupa ry’imiti rivuga kunywa ibinini bibiri kabiri ku munsi: bibiri mu gitondo na bibiri nijoro. Ni ibinini bingahe ku munsi wose?",
+        "km": "ដបថ្នាំប្រាប់ឱ្យលេបពីរគ្រាប់ ពីរដងក្នុងមួយថ្ងៃ គឺពីរគ្រាប់ពេលព្រឹក និងពីរគ្រាប់ពេលយប់។ តើមួយថ្ងៃពេញសរុបប៉ុន្មានគ្រាប់?",
+        "rn": "Icupa ry’umuti rivuga kunywa ibinini bibiri kabiri ku musi: bibiri mu gitondo na bibiri mw’ijoro. Vyose ni ibinini bingahe ku musi?",
+        "ps": "د درملتون بوتل وايي هره ورځ دوه ځلې دوه ګولۍ وخورئ، دوه سهار او دوه شپې. په یوه بشپړه ورځ کې څو ګولۍ کېږي؟",
+        "fa": "برچسب دارو می‌گوید روزی دو بار هر بار دو قرص بخورید، یعنی دو تا صبح و دو تا شب. در یک روز کامل چند قرص می‌شود؟"
+      }
+    },
+    {
+      "id": "dosage-03",
+      "category": "dosage",
+      "title": "Matching a Syrup Label to the Cup",
+      "audioText": "The cough syrup label directs ten milliliters per dose. Which mark on the medicine cup should you fill up to?",
+      "visual": {
+        "type": "dosage",
+        "form": "cup",
+        "medicine": "Cough Relief Syrup",
+        "doseText": "Take 10 mL every 8 hours",
+        "fillMl": 10,
+        "maxMl": 20,
+        "timesPerDay": 3
+      },
+      "prompt": "The cough syrup label directs 10 mL per dose. Which mark on the medicine cup should you fill up to?",
+      "choices": [
+        "The 5 mL mark",
+        "The 8 mL mark",
+        "The 15 mL mark",
+        "The 10 mL mark"
+      ],
+      "answerIndex": 3,
+      "rationale": "Pouring liquid up to the 10 mL line matches the prescribed 10 mL dose on the cough syrup label exactly.",
+      "choiceRationales": [
+        "Stopping at the 5 mL line gives only half of the prescribed cough syrup dose instead of pouring the full 10 mL listed on the bottle.",
+        "Eight refers to spacing cough syrup doses every 8 hours on the clock rather than measuring 8 milliliters inside the plastic dosing cup.",
+        "Filling up to the 15 mL line pours 50% more syrup than directed and risks taking too much medication in one dose.",
+        "Correct: Matching the liquid level to the 10 mL line delivers the exact dose printed on the bottle."
+      ],
+      "localizedAudioText": {
+        "fr": "L’étiquette du sirop contre la toux indique dix millilitres par dose. Jusqu’à quel trait devez-vous remplir le gobelet doseur ?",
+        "pt": "O rótulo do xarope para tosse indica dez mililitros por dose. Até qual marca no copo medidor você deve encher?",
+        "es": "La etiqueta del jarabe para la tos indica diez mililitros por dosis. ¿Hasta qué marca del vasito medidor debes llenar?",
+        "ar": "توصي بطاقة شراب السعال بعشرة مليلترات لكل جرعة. إلى أي علامة في كوب الدواء يجب أن تملأ؟",
+        "so": "Warqadda sharoobada qufacu waxay tilmaamaysaa toban milliliitar halkii mar. Calaamaddee koobka daawada ayaad u buuxinaysaa?",
+        "sw": "Lebo ya dawa ya kikohozi inaelekeza mililita kumi kwa kila dozi. Unapaswa kujaza hadi alama ipi kwenye kikombe cha kipimo?",
+        "ht": "Etikèt siwo tous la di dis mililit pou chak dòz. Jiska ki mak sou gode medikaman an ou dwe plen?",
+        "vi": "Nhãn siro ho hướng dẫn uống mười mililít mỗi liều. Bạn nên rót đến vạch nào trên cốc đong thuốc?",
+        "zh": "止咳糖浆标签写着每次服用十毫升。量药杯应该倒到哪一个刻度线？",
+        "ln": "Elembo ya siro ya kosukosu elobi mililitre zomi mpo na mbala moko. Osengeli kotondisa kɔpɔ tii na elembo nini?",
+        "rw": "Ikirango cy’umuti w’inkorora kivuga mililitiro icumi ku nshuro imwe. Ugomba kuzuza agakombe kugeza ku kihe kimenyetso?",
+        "km": "ស្លាកថ្នាំក្អកណែនាំឱ្យប្រើដប់មីលីលីត្រក្នុងមួយដូស។ តើអ្នកត្រូវចាក់ដល់សញ្ញាណានៅលើពែងវាស់ថ្នាំ?",
+        "rn": "Ikirango c’umuti w’inkorora kivuga mililitiro icumi ku nshuro imwe. Ukwiye kwuzuza agakombe gushika ku kihe kimenyetso?",
+        "ps": "د ټوخي د شربت لیبل په هر خوراک کې لس ملی لیټره ښيي. د درملو پیاله باید تر کومې نښې ډکه کړئ؟",
+        "fa": "برچسب شربت سرفه ده میلی‌لیتر برای هر نوبت توصیه می‌کند. پیمانهٔ دارو را تا کدام خط باید پر کنید؟"
+      }
+    },
+    {
+      "id": "dosage-04",
+      "category": "dosage",
+      "title": "Counting Pills for Five Days",
+      "audioText": "The antibiotic label says to take one tablet twice a day for five days. That is two tablets each day. How many tablets are needed for all five days?",
+      "visual": {
+        "type": "dosage",
+        "form": "bottle",
+        "medicine": "Antibiotic 500 mg",
+        "doseText": "Take 1 tablet twice a day for 5 days",
+        "tabletsPerDose": 1,
+        "timesPerDay": 2,
+        "days": 5
+      },
+      "prompt": "The label says to take 1 tablet twice a day for 5 days. How many tablets are needed for all 5 days?",
+      "choices": [
+        "10 tablets",
+        "5 tablets",
+        "7 tablets",
+        "15 tablets"
+      ],
+      "answerIndex": 0,
+      "rationale": "Taking 1 tablet twice a day equals 2 tablets per day; over 5 days, 2 × 5 = 10 tablets total.",
+      "choiceRationales": [
+        "Correct: At 2 tablets each day (1 morning + 1 evening), a 5-day course requires 2 × 5 = 10 tablets.",
+        "Five tablets assumes taking just 1 tablet per day instead of twice daily, leaving half the prescribed antibiotic doses missing.",
+        "Seven tablets adds 2 daily tablets plus 5 days instead of multiplying 2 tablets per day across all 5 days of treatment.",
+        "Fifteen tablets would be required if the bottle directed 3 tablets per day for 5 days rather than 1 tablet twice daily."
+      ],
+      "localizedAudioText": {
+        "fr": "L’étiquette de l’antibiotique indique un comprimé deux fois par jour pendant cinq jours, soit deux par jour. Combien de comprimés faut-il pour les cinq jours ?",
+        "pt": "O rótulo do antibiótico diz um comprimido duas vezes ao dia por cinco dias, ou dois por dia. Quantos comprimidos são necessários para os cinco dias?",
+        "es": "La etiqueta del antibiótico dice una tableta dos veces al día por cinco días, dos por día. ¿Cuántas tabletas se necesitan para los cinco días?",
+        "ar": "تقول بطاقة المضاد الحيوي تناول قرص واحد مرتين يومياً لمدة خمسة أيام، أي قرصين يومياً. كم قرصاً تحتاج لكل الأيام الخمسة؟",
+        "so": "Warqadda antibiyootigu waxay leedahay hal kaniini laba jeer maalintii shan maalmood, taasoo ah laba maalintii. Immisa kaniini ayaa loo baahan yahay shanta maalmood?",
+        "sw": "Lebo ya antibiotiki inasema kidonge kimoja mara mbili kwa siku kwa siku tano, yaani viwili kwa siku. Vinahitajika vidonge vingapi kwa siku zote tano?",
+        "ht": "Etikèt antibyotik la di pran yon grenn de fwa pa jou pandan senk jou, sa fè de pa jou. Konbyen grenn ki nesesè pou tout senk jou yo?",
+        "vi": "Nhãn thuốc kháng sinh ghi uống một viên hai lần mỗi ngày trong năm ngày, tức hai viên mỗi ngày. Cần bao nhiêu viên cho cả năm ngày?",
+        "zh": "抗生素标签写着每天两次、每次一片，连服五天，也就是每天两片。五天一共需要几片药？",
+        "ln": "Elembo ya antibiotiki elobi pilili moko mbala mibale na mokolo mikolo mitano, elingi koloba mibale na mokolo. Bapilili boni esengeli mpo na mikolo mitano?",
+        "rw": "Ikirango cy’umuti kivuga ikinini kimwe kabiri ku munsi iminsi itanu, ni bibiri ku munsi. Hakeneye ibinini bingahe mu minsi itanu yose?",
+        "km": "ស្លាកថ្នាំផ្សះប្រាប់ឱ្យលេបមួយគ្រាប់ ពីរដងក្នុងមួយថ្ងៃរយៈពេលប្រាំថ្ងៃ គឺពីរគ្រាប់ក្នុងមួយថ្ងៃ។ តើត្រូវការប៉ុន្មានគ្រាប់សម្រាប់ប្រាំថ្ងៃ?",
+        "rn": "Ikirango c’umuti kivuga ikinini kimwe kabiri ku musi mu misi itanu, ni bibiri ku musi. Hakenewe ibinini bingahe mu misi itanu yose?",
+        "ps": "د انټي بیوټیک لیبل وايي تر پنځو ورځو پورې هره ورځ دوه ځلې یوه ګولۍ، یعنې هره ورځ دوه. د پنځو ورځو لپاره څو ګولۍ پکار دي؟",
+        "fa": "برچسب آنتی‌بیوتیک می‌گوید روزی دو بار یک قرص برای پنج روز بخورید، یعنی روزی دو قرص. برای کل پنج روز چند قرص لازم است؟"
+      }
+    },
+    {
+      "id": "dosage-05",
+      "category": "dosage",
+      "title": "Spacing Medicine Every Eight Hours",
+      "audioText": "You take your morning capsule at seven o clock a.m. The label says wait eight hours before the next dose. Count forward eight hours. When should you take the next capsule?",
+      "visual": {
+        "type": "dosage",
+        "form": "bottle",
+        "medicine": "Amoxicillin 500 mg",
+        "doseText": "Take 1 capsule every 8 hours",
+        "tabletsPerDose": 1,
+        "timesPerDay": 3,
+        "days": 7
+      },
+      "prompt": "You take your morning capsule at 7:00 a.m. and must wait 8 hours for the next dose. When should you take it?",
+      "choices": [
+        "11:00 a.m.",
+        "1:00 p.m.",
+        "2:00 p.m.",
+        "3:00 p.m."
+      ],
+      "answerIndex": 3,
+      "rationale": "Counting 8 hours forward from 7:00 a.m. crosses noon after 5 hours (12:00 p.m.) and continues 3 more hours to 3:00 p.m.",
+      "choiceRationales": [
+        "Eleven a.m. is only 4 hours after 7:00 a.m., which is half the required 8-hour waiting interval between capsules.",
+        "One p.m. is 6 hours after 7:00 a.m. (5 hours to noon plus 1 hour), taking the medicine two hours too early.",
+        "Two p.m. is 7 hours after 7:00 a.m. (5 hours to noon plus 2 hours), still one hour shy of an 8-hour spacing.",
+        "Correct: Five hours from 7:00 a.m. reaches 12:00 p.m. noon, and 3 more hours reaches 3:00 p.m. (8 hours total)."
+      ],
+      "localizedAudioText": {
+        "fr": "Vous prenez votre gélule du matin à sept heures. L’étiquette dit d’attendre huit heures avant la dose suivante. À quelle heure devez-vous la prendre ?",
+        "pt": "Você toma sua cápsula da manhã às sete horas. O rótulo diz para esperar oito horas antes da próxima dose. A que horas deve tomar a próxima?",
+        "es": "Tomas tu cápsula de la mañana a las siete en punto. La etiqueta dice esperar ocho horas antes de la siguiente dosis. ¿A qué hora debes tomar la próxima?",
+        "ar": "تأخذ كبسولة الصباح الساعة السابعة صباحاً، وتقول البطاقة انتظر ثماني ساعات قبل الجرعة التالية. في أي ساعة تأخذ الكبسولة القادمة؟",
+        "so": "Waxaad qaadataa kiniinka subaxda toddobada subaxnimo. Warqaddu waxay leedahay sug siddeed saacadood. Goormaad qaadanaysaa kaniinka xiga?",
+        "sw": "Unameza kidonge cha asubuhi saa moja kamili asubuhi. Lebo inasema subiri saa nane kabla ya dozi inayofuata. Utameza kidonge kijacho saa ngapi?",
+        "ht": "Ou pran kapsil maten ou a sèt è. Etikèt la di tann uit èdtan anvan pwochen dòz la. Ki lè ou dwe pran pwochen kapsil la?",
+        "vi": "Bạn uống viên thuốc sáng lúc bảy giờ sáng. Nhãn thuốc ghi đợi tám tiếng rồi uống liều tiếp theo. Bạn nên uống viên tiếp theo lúc mấy giờ?",
+        "zh": "你在上午七点吃了早上的胶囊。标签说明要等八小时后再吃下一次。你应该几点吃下一粒胶囊？",
+        "ln": "Omelaka nkisi ya ntɔngɔ na ngonga ya nsambo. Elembo elobi zela ngonga mwambe liboso ya kolya lisusu. Okomela oyo elandi ngonga boni?",
+        "rw": "Unywa umuti wa mu gitondo saa moya. Ikirango kivuga gutegereza amasaha umunani mbere y’ukurikira. Uzanywa umuti ukurikira saa ngahe?",
+        "km": "អ្នកលេបថ្នាំពេលព្រឹកម៉ោងប្រាំពីរ។ ស្លាកប្រាប់ឱ្យរង់ចាំប្រាំបីម៉ោងមុនដូសបន្ទាប់។ តើអ្នកគួរលេបគ្រាប់បន្ទាប់នៅម៉ោងប៉ុន្មាន?",
+        "rn": "Unywa ikinini co mu gitondo isaha indwi. Ikirango kivuga kurindira amasaha umunani. Uzonywa ikinini gikurikira isaha zingahe?",
+        "ps": "تاسو د سهار کپسول په اووه بجې اخلئ. لیبل وايي تر بل خوراک اته ساعته انتظار وکړئ. بل کپسول باید په څو بجو واخلئ؟",
+        "fa": "کپسول صبح را ساعت هفت می‌خورید. برچسب می‌گوید هشت ساعت تا نوبت بعدی صبر کنید. کپسول بعدی را چه ساعتی باید بخورید؟"
+      }
     }
   ]
 }

@@ -67,7 +67,13 @@
         "url": "https://www.loc.gov/programs/teachers/classroom-materials/",
         "use": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
       }
-    ]
+    ],
+    "workflowRevision": {
+      "coreResourceIds": [
+        "rf-directions",
+        "rf-img-who-helps-resource"
+      ]
+    }
   },
   "sourceTopic": "Rules, Fairness, and Living Together",
   "history": [
@@ -77,11 +83,17 @@
       "title": "Rules Week",
       "timestamp": "2026-09-06T03:10:00.000Z",
       "data": {
-        "body": "**Due:** (your teacher will tell you)\n\nEvery place you go has rules. This week you find out why.\n\n1. Read **Why We Have Rules** with a grown-up or a partner.\n2. Learn the words in **Rule Words**, then win the **Matching** game and the **Memory** game.\n3. Look at the **A Good Rule** chart.\n4. Sort the cards in **Safe or Fair?**\n5. Take **Rules Check** — use speech, writing, drawing, AAC or a response with a partner.\n6. Lock it in with **Remember the Rule Test**.\n7. Read **Rule Questions Kids Ask**.\n8. Finish with **Investigation: One Better Rule**.\n\nYour job this week: watch for one rule that helps and one rule you want to ask about. 📋",
+        "body": "## Can everyone reach?\n\nI can check whether a rule is fair. When we pass a box of crayons around, each person gets a chance to choose.\n\n**Your turn**\n\nFour children share a bowl. Three can reach it. One has to stretch. Use the picture, draw the table or tell a partner a rule that would help everyone reach.\n\n**Check your thinking**\n\nTry your rule from each seat. Who does it help? Can anyone still be left out?\n\nYou can use paper or share your idea in your own way. You can stop here.\n\n## More practice\n\n**Due:** (your teacher will tell you)\n\nEvery place you go has rules. This week you find out why.\n\n1. Read **Why We Have Rules** on your own, with a partner or with read-aloud.\n2. Learn the words in **Rule Words**. For extra practice, try **Matching** or **Memory**. On paper, sketch or explain one term in your own words.\n3. Look at the **A Good Rule** chart.\n4. Sort the cards in **Safe or Fair?**\n5. Take **Rules Check** — use speech, writing, drawing, AAC or a response with a partner.\n6. Review with **Remember the Rule Test**.\n7. Read **Rule Questions Kids Ask**.\n8. Finish with **Investigation: One Better Rule**.\n\nYour job this week: watch for one rule that helps and one rule you want to ask about. 📋",
         "objectives": [
           {
+            "id": "rf-goal-show-learning",
+            "kind": "manual",
+            "label": "I showed how a rule could help everyone take part",
+            "resourceRef": "rf-img-who-helps-resource"
+          },
+          {
             "id": "rf-goal-matching",
-            "label": "Win the Matching game",
+            "label": "Try every pair in Matching",
             "kind": "game",
             "gameType": "matching",
             "resourceRef": "rf-glossary"
@@ -92,12 +104,6 @@
             "kind": "game",
             "gameType": "memory",
             "resourceRef": "rf-glossary"
-          },
-          {
-            "id": "rf-goal-xp",
-            "label": "Earn 15 XP",
-            "kind": "xp",
-            "amount": 15
           },
           {
             "id": "rf-goal-watch",
@@ -885,68 +891,123 @@
         "questions": [
           {
             "type": "mcq",
-            "question": "What is a rule?",
+            "question": "Which one is a classroom rule?",
             "options": [
-              "What people are asked to do in a place",
-              "A game that only one kid gets to play",
-              "A job that only grown-ups have to do",
-              "A loud shout you make on the blacktop"
+              "Put shared books back.",
+              "I like animal stories.",
+              "The shelf is blue.",
+              "We have six books."
             ],
-            "correctAnswer": "What people are asked to do in a place",
+            "correctAnswer": "Put shared books back.",
             "conceptLabel": "what a rule is",
-            "studyKey": "question-b9b21f649d"
+            "studyKey": "question-b9b21f649d",
+            "optionFeedback": [
+              "A rule tells us what to do. Returning books helps others find them.",
+              "That tells what someone likes. Is anyone asked to do something?",
+              "That describes a color. Look for words about an action.",
+              "That tells how many books there are. What should we do with them?"
+            ],
+            "transferPrompt": "Think of one rule for sharing art supplies. Say it or draw a sign. Who would it help?",
+            "transferCriteria": [
+              "I showed an action people can take.",
+              "I named someone the rule would help."
+            ]
           },
           {
             "type": "mcq",
-            "question": "Holding the rail on the stairs is mostly a rule about what?",
+            "question": "Why have a rule about using the stair rail?",
             "options": [
-              "Taking turns",
-              "Keeping us safe",
-              "Sharing",
-              "Being quiet"
+              "To take turns",
+              "To stay safe",
+              "To share toys",
+              "To keep quiet"
             ],
-            "correctAnswer": "Keeping us safe",
+            "correctAnswer": "To stay safe",
             "conceptLabel": "the two jobs",
-            "studyKey": "question-61d4f481ba"
+            "studyKey": "question-61d4f481ba",
+            "optionFeedback": [
+              "Turns are about who goes next. What can a rail help you do?",
+              "A rail can help someone keep their balance.",
+              "A rail is part of the stairs. Think about what it supports.",
+              "Holding a rail does not change how loud we are. What does it help us do?"
+            ],
+            "transferPrompt": "Show or tell how to keep a classroom path clear. Who would that help?",
+            "transferCriteria": [
+              "I chose a way to keep the path clear.",
+              "I explained who could use the path more easily."
+            ]
           },
           {
             "type": "mcq",
-            "question": "Taking turns on the swing is mostly a rule about what?",
+            "question": "Why take turns on a swing?",
             "options": [
-              "Keeping us safe",
-              "Going fast",
-              "Keeping it fair",
-              "Being first"
+              "To go higher",
+              "To go faster",
+              "To share the swing",
+              "To always go first"
             ],
-            "correctAnswer": "Keeping it fair",
+            "correctAnswer": "To share the swing",
             "conceptLabel": "fair rules",
-            "studyKey": "question-6d9f02f4fb"
+            "studyKey": "question-6d9f02f4fb",
+            "optionFeedback": [
+              "Height is how high the swing goes. Think about the child waiting.",
+              "Speed is how fast it moves. Who else wants to play?",
+              "Taking turns gives more people a chance to use the swing.",
+              "If the same person always went first, who might keep waiting?"
+            ],
+            "transferPrompt": "Three children want one swing. Draw or tell a plan so each child gets a chance.",
+            "transferCriteria": [
+              "I gave all three children a turn.",
+              "I showed how they would know who goes next."
+            ]
           },
           {
             "type": "mcq",
-            "question": "What is the big question to ask about any rule?",
+            "question": "Which question checks whether a rule is fair?",
             "options": [
-              "Who made it up?",
-              "How old is it?",
-              "Is it long or short?",
-              "Who does this rule help?"
+              "Who wrote the rule?",
+              "How old is the rule?",
+              "How many words does it have?",
+              "Who does the rule help?"
             ],
-            "correctAnswer": "Who does this rule help?",
+            "correctAnswer": "Who does the rule help?",
             "conceptLabel": "the big question",
-            "studyKey": "question-a1e5dc4eff"
+            "studyKey": "question-a1e5dc4eff",
+            "optionFeedback": [
+              "The writer is one person. Think about everyone who follows the rule.",
+              "An old rule or a new one can be fair. Look at what it does.",
+              "Word count tells how long it is. Who gets a chance to join in?",
+              "Ask who benefits and who might be left out. Both clues matter."
+            ],
+            "transferPrompt": "A game lets only the tallest children choose the teams. Who might be left out? Suggest a fairer way.",
+            "transferCriteria": [
+              "I noticed who did not get a choice.",
+              "I gave more people a chance to choose."
+            ]
           },
           {
             "type": "mcq",
-            "question": "Can rules change?",
+            "question": "A class rule leaves someone out. What could the class do?",
             "options": [
-              "No, a rule always stays the same",
-              "Yes, and people can ask for a change",
-              "Only if nobody notices the change",
-              "Only on the last day of school"
+              "Keep it the same forever",
+              "Ask to change it together",
+              "Change it without telling anyone",
+              "Wait until the last day"
             ],
-            "correctAnswer": "Yes, and people can ask for a change",
+            "correctAnswer": "Ask to change it together",
             "conceptLabel": "rules can change",
-            "studyKey": "question-cb3b114c07"
+            "studyKey": "question-cb3b114c07",
+            "optionFeedback": [
+              "Think about the person left out. Would waiting help them join in?",
+              "The class can listen, suggest a change and ask to try a fairer rule.",
+              "People need to know the plan. How could everyone hear the idea?",
+              "The class can talk about a problem when it happens. Who could listen?"
+            ],
+            "transferPrompt": "One child picks every story. Suggest a new rule. How could you check if it helps?",
+            "transferCriteria": [
+              "I suggested a change that gives more people a say.",
+              "I explained how to check if it helps."
+            ]
           },
           {
             "type": "shortAnswer",

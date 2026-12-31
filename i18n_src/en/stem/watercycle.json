@@ -2510,6 +2510,22 @@
     "a11y_label_option_selected": "{label}: {option} (selected)",
     "a11y_label_option": "{label}: {option}",
     "a11y_adjust_feature_value": "Adjust {title}, currently {value}",
-    "a11y_degrees_celsius": "{temp} degrees Celsius"
+    "a11y_degrees_celsius": "{temp} degrees Celsius",
+    "contrast_bench_title": "Watershed energy & surface contrast proof",
+    "contrast_freeze": "Freeze baseline",
+    "contrast_restore": "Restore baseline",
+    "contrast_clear": "Clear",
+    "contrast_trials_group": "Controlled watershed comparison scenarios",
+    "contrast_trial_heat": "Heat Wave (+Sun/Temp)",
+    "contrast_trial_urban": "Urban Pavement",
+    "contrast_trial_forest": "Forest Permeable Soil",
+    "contrast_card_evap": "Evaporation index",
+    "contrast_card_runoff": "Runoff tendency",
+    "contrast_card_infil": "Infiltration opportunity",
+    "contrast_scope_note": "Independent qualitative teaching indices (not measured percentages). Compare surface cover or solar energy one shift at a time.",
+    "replay_focus_aria": "Replay focus: {stage}",
+    "focused_stage_aria": "Focused stage: {stage}",
+    "modeled_driver_aria": "Current modeled driver: {label}. Teaching comparison {val} out of 100. {detail}",
+    "cvd_legend_aria": "Okabe-Ito water cycle flux arrows and reservoir states key with dash and symbol cues"
   }
 }

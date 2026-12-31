@@ -80,7 +80,7 @@ const KNOWN_GLOBALS = new Set([
   'MediaRecorder', 'MediaStream', 'MediaSource',
   'localStorage', 'sessionStorage', 'indexedDB', 'IDBKeyRange', 'alert', 'confirm', 'prompt', 'btoa', 'AudioContext', 'AudioWorkletNode',
   'React', 'ReactDOM', 'process', 'require', 'module', 'exports', '__dirname', '__filename', 'Buffer',
-  'WebSocket', 'Worker', 'Notification', 'CanvasRenderingContext2D', 'Path2D', 'OffscreenCanvas',
+  'WebSocket', 'Worker', 'Notification', 'CanvasRenderingContext2D', 'WebGLRenderingContext', 'WebGL2RenderingContext', 'Path2D', 'OffscreenCanvas',
   'webkitAudioContext', 'speechSynthesis', 'SpeechSynthesisUtterance', 'ClipboardItem', 'arguments',
   'RTCPeerConnection', 'RTCSessionDescription', 'RTCIceCandidate',
 ]);

@@ -135,8 +135,8 @@ window.StemLab = window.StemLab || {
       '.throwlab-next-rep{margin-top:10px;padding:10px;border-radius:10px;background:linear-gradient(135deg,rgba(14,165,233,.12),rgba(16,185,129,.08));border:1px solid rgba(125,211,252,.42)}',
       '.throwlab-preset-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}',
       '.throwlab-result-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}',
-      '.throwlab-sim-shell{position:relative;border-radius:16px;padding:10px;background:linear-gradient(180deg,rgba(15,23,42,.98),#08111f);border:1px solid rgba(251,191,36,.32);box-shadow:0 18px 40px rgba(15,23,42,.34),inset 0 1px 0 rgba(255,255,255,.08)}',
-      '.throwlab-sim-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}',
+      '.throwlab-sim-shell{position:relative;border-radius:16px;padding:7px;background:linear-gradient(180deg,rgba(15,23,42,.98),#08111f);border:1px solid rgba(251,191,36,.32);box-shadow:0 18px 40px rgba(15,23,42,.34),inset 0 1px 0 rgba(255,255,255,.08)}',
+      '.throwlab-sim-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px}',
       '.throwlab-control-card{background:linear-gradient(180deg,rgba(15,23,42,.98),rgba(30,41,59,.94));border:1px solid rgba(148,163,184,.22);border-radius:14px;padding:12px;box-shadow:0 12px 26px rgba(15,23,42,.22)}',
       '.throwlab-analysis-details>summary{list-style-position:inside}.throwlab-analysis-details[open]>summary{border-bottom:1px solid rgba(192,132,252,.24);margin-bottom:10px}.throwlab-analysis-grid{grid-template-columns:minmax(0,1fr)}',
       '#throwlab-fs-workspace:fullscreen [data-throwlab-immersive-zone],#throwlab-fs-workspace:-webkit-full-screen [data-throwlab-immersive-zone]{display:grid;grid-template-columns:minmax(0,1fr) minmax(min(100%,300px),380px);gap:10px;align-items:start}',
@@ -2572,10 +2572,10 @@ window.StemLab = window.StemLab || {
   };
   function questFor(mode, tier) {
     var m = MODES[mode] ? mode : 'pitching';
-    var t = Math.max(1, Math.min(4, Number(tier) || 1));
+    var t = Math.max(1, Math.min(4, Math.round(Number(tier)) || 1));
     if (t === 1) return { type: 'slowest', mode: m, tier: 1 };
     if (t === 4) return { type: 'calls', need: 3, mode: m, tier: 4 };
-    return Object.assign({ mode: m, tier: t }, QUESTS[t][m]);
+    return Object.assign({ mode: m, tier: t }, (QUESTS[t] && QUESTS[t][m]) || (QUESTS[2] && QUESTS[2][m]) || {});
   }
   function questText(quest, presetLabel) {
     var who = TIER_NAMES[quest.tier] + ' question: ';
@@ -9428,14 +9428,14 @@ window.StemLab = window.StemLab || {
           return h('header', {
             className: 'throwlab-hero-card',
             style: {
-              display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap',
-              padding: '9px 14px', marginBottom: 10, borderRadius: 16,
+              display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap',
+              padding: '4px 10px', marginBottom: 4, borderRadius: 14,
               background: 'linear-gradient(135deg, #0f172a 0%, #1e293b 52%, #172554 100%)',
               border: '1px solid rgba(251,191,36,0.38)',
               boxShadow: '0 10px 28px rgba(2,6,23,0.42)'
             }
           },
-            h('div', { style: { display: 'flex', alignItems: 'center', gap: 12, minWidth: 0, flex: '1 1 240px', flexWrap: 'wrap' } },
+            h('div', { style: { display: 'flex', alignItems: 'center', gap: 10, minWidth: 0, flex: '1 1 240px', flexWrap: 'wrap' } },
               ArrowLeft && (!(ctx && ctx.hostOwnsBack) ? (h('button', { type: 'button',
                 onClick: function() { setStemLabTool && setStemLabTool(null); },
                 'data-tl-focusable': 'true',
@@ -9444,14 +9444,14 @@ window.StemLab = window.StemLab || {
               }, __alloT('stem.throwlab.back', '← Back'))) : null),
               throwEmblem,
               h('div', { style: { minWidth: 0, flex: '1 1 160px' } },
-                h('div', { className: 'throwlab-hero-extra', style: { display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', marginBottom: 3 } },
-                  h('span', { className: 'throwlab-telemetry-pill', style: Object.assign({}, pillStyle, { textTransform: 'uppercase', letterSpacing: '0.05em', color: '#fde68a', borderColor: 'rgba(251,191,36,0.48)' }) },
+                h('div', { className: 'throwlab-hero-extra', style: { display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', marginBottom: 1 } },
+                  h('span', { className: 'throwlab-telemetry-pill', style: Object.assign({}, pillStyle, { padding: '2px 8px', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#fde68a', borderColor: 'rgba(251,191,36,0.48)' }) },
                     __alloT('stem.throwlab.subject_badge', 'Physics · Sports Ballistics')),
-                  h('span', { className: 'throwlab-telemetry-pill', style: pillStyle },
+                  h('span', { className: 'throwlab-telemetry-pill', style: Object.assign({}, pillStyle, { padding: '2px 8px' }) },
                     gravMeta.icon + ' ' + gravMeta.label + ' (' + gravMeta.g + ' m/s²)')
                 ),
-                h('h2', { style: { margin: 0, fontSize: 20, fontWeight: 900, color: 'var(--allo-stem-text, #f8fafc)', lineHeight: 1.2 } }, modeMeta.icon + ' ThrowLab — ' + modeMeta.label),
-                h('span', { className: 'throwlab-hero-extra', style: { display: 'block', marginTop: 2, fontSize: 12, color: 'var(--allo-stem-text-soft, #cbd5e1)' } }, __alloT('stem.throwlab.evidence_loop_tagline', 'Build evidence one throw at a time.'))
+                h('h2', { style: { margin: 0, fontSize: 19, fontWeight: 900, color: 'var(--allo-stem-text, #f8fafc)', lineHeight: 1.15 } }, modeMeta.icon + ' ThrowLab — ' + modeMeta.label),
+                h('span', { className: 'throwlab-hero-extra', style: { display: 'block', marginTop: 1, fontSize: 11.5, color: 'var(--allo-stem-text-soft, #cbd5e1)' } }, __alloT('stem.throwlab.evidence_loop_tagline', 'Build evidence one throw at a time.'))
               )
             ),
             h('div', { style: { display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', minWidth: 0 } },
@@ -9471,7 +9471,7 @@ window.StemLab = window.StemLab || {
           role: 'tablist',
           'aria-label': __alloT('stem.throwlab.sport_modes', 'Sport modes'),
           'aria-orientation': 'horizontal',
-          style: { display: 'flex', gap: 6, marginBottom: 10, flexWrap: 'wrap' }
+          style: { display: 'flex', gap: 6, marginBottom: 4, flexWrap: 'wrap' }
         },
           modeIds.map(function(mid) {
             var mm = MODES[mid];
@@ -9488,7 +9488,7 @@ window.StemLab = window.StemLab || {
               'aria-controls': 'throwlab-fs-workspace',
               'data-tl-focusable': 'true',
               style: {
-                padding: '8px 14px', borderRadius: 22, cursor: 'pointer',
+                padding: '6px 12px', borderRadius: 22, cursor: 'pointer',
                 border: '1px solid ' + (sel ? '#fbbf24' : '#334155'),
                 background: sel ? 'rgba(251,191,36,0.18)' : '#1e293b',
                 color: 'var(--allo-stem-text, #f1f5f9)', fontSize: 13, fontWeight: 600
@@ -9790,7 +9790,7 @@ window.StemLab = window.StemLab || {
               var fm = (d.fixMiss && d.fixMiss.mode === d.mode) ? d.fixMiss : null;
               var fixDone = !!((d.fixMissDone || {})[d.mode]);
               var fixActive = !!fm && !fm.done;
-              var tier = Math.max(1, Math.min(4, d.scaffoldTier || 3));
+              var tier = Math.max(1, Math.min(4, Math.round(Number(d.scaffoldTier)) || 3));
               var quest = questFor(d.mode, tier);
               var prog = (d.quests || {})[d.mode + ':' + tier] || null;
               var showFix = fixActive || !fixDone;
@@ -11254,6 +11254,100 @@ window.StemLab = window.StemLab || {
         })()
           )
         ),
+        // ── Projectile Kinematics & Range Symmetry Proof Bench (hidden during active Fix-a-Miss challenge or Drill) ──
+        (!(d.fixMiss && d.fixMiss.mode === d.mode && !d.fixMiss.done) && !d.drillActive) && (function() {
+          var rb = (d._rangeBench && typeof d._rangeBench === 'object') ? d._rangeBench : {};
+          var ARCS = [
+            { id: 'deg30', label: __alloT('stem.throwlab.rb_deg30', '30\u00b0 Low Arc'), deg: 30, v0: 25, g: 9.81 },
+            { id: 'deg45', label: __alloT('stem.throwlab.rb_deg45', '45\u00b0 Optimal'), deg: 45, v0: 25, g: 9.81 },
+            { id: 'deg60', label: __alloT('stem.throwlab.rb_deg60', '60\u00b0 High Arc'), deg: 60, v0: 25, g: 9.81 }
+          ];
+          var curA = ARCS.filter(function(a) { return a.id === rb.id; })[0] || ARCS[1];
+          var deg = (typeof rb.deg === 'number' && rb.deg > 0 && rb.deg < 90) ? rb.deg : curA.deg;
+          var v0 = (typeof rb.v0 === 'number' && rb.v0 > 0) ? rb.v0 : 25;
+          var g = (typeof rb.g === 'number' && rb.g > 0) ? rb.g : 9.81;
+          var base = (rb.baseline && typeof rb.baseline === 'object' && rb.baseline.v0 > 0 && rb.baseline.g > 0) ? rb.baseline : null;
+          var rad = deg * Math.PI / 180;
+          var rangeM = (v0 * v0 * Math.sin(2 * rad)) / g;
+          var peakM = (v0 * v0 * Math.sin(rad) * Math.sin(rad)) / (2 * g);
+          var baseRad = base ? (base.deg * Math.PI / 180) : null;
+          var baseR = base ? ((base.v0 * base.v0 * Math.sin(2 * baseRad)) / base.g) : null;
+          var baseH = base ? ((base.v0 * base.v0 * Math.sin(baseRad) * Math.sin(baseRad)) / (2 * base.g)) : null;
+          var maxR = Math.max(260, rangeM, baseR || 0);
+          var barW = Math.max(8, Math.min(336, (rangeM / maxR) * 336));
+          var baseX = base ? (108 + Math.max(4, Math.min(336, (baseR / maxR) * 336))) : null;
+          var commitRb = function(patch, msg) {
+            var next = Object.assign({ id: curA.id, deg: deg, v0: v0, g: g, baseline: base }, patch);
+            upd('_rangeBench', next);
+            if (msg && typeof tlAnnounce === 'function') tlAnnounce(msg);
+          };
+          return h('section', {
+            'data-throw-range-bench': 'true',
+            'aria-label': __alloT('stem.throwlab.rb_region_aria', 'Projectile Kinematics and Range Symmetry Proof Bench'),
+            style: { margin: '12px 0', padding: 14, borderRadius: 14, background: 'linear-gradient(135deg,#0f172a,#1e293b)', border: '1px solid rgba(251,191,36,0.38)', color: '#f8fafc', maxWidth: '100%', boxSizing: 'border-box' }
+          },
+            h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
+              h('h3', { style: { margin: 0, fontSize: 14, fontWeight: 900, color: '#fde68a' } }, __alloT('stem.throwlab.rb_title', 'Projectile Range & Complementary-Angle Proof Bench')),
+              h('span', { style: { fontSize: 12, fontFamily: 'monospace', color: '#cbd5e1' } }, 'R = v\u2080\u00b2sin(2\u03b8)/g \u00b7 v\u2080=' + v0 + ' m/s \u00b7 \u03b8=' + deg + '\u00b0 \u00b7 g=' + g.toFixed(2))
+            ),
+            h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8 }, role: 'group', 'aria-label': __alloT('stem.throwlab.rb_controls_aria', 'Projectile kinematics trials') },
+              ARCS.map(function(a) {
+                var active = deg === a.deg && v0 === a.v0 && Math.abs(g - a.g) < 0.05;
+                return h('button', {
+                  key: a.id, type: 'button', 'data-tl-focusable': 'true', 'data-throw-range-trial': a.id, 'aria-pressed': active ? 'true' : 'false',
+                  onClick: function() { commitRb({ id: a.id, deg: a.deg, v0: a.v0, g: a.g }, __alloT('stem.throwlab.rb_sr_updated', 'Projectile range bench updated.')); },
+                  style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: active ? '#92400e' : '#0f172a', color: '#ffffff', border: '1.5px solid ' + (active ? '#fbbf24' : '#475569') }
+                }, a.label);
+              }),
+              h('button', {
+                type: 'button', 'data-tl-focusable': 'true', 'data-throw-range-trial': 'double-v',
+                onClick: function() { commitRb({ v0: Math.min(80, Math.round(v0 * 2)) }, __alloT('stem.throwlab.rb_sr_double_v', 'Launch speed doubled on projectile range bench.')); },
+                style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: '#0369a1', color: '#ffffff', border: '1.5px solid #38bdf8' }
+              }, __alloT('stem.throwlab.rb_double_v', 'Double Speed (2\u00d7 v\u2080)')),
+              h('button', {
+                type: 'button', 'data-tl-focusable': 'true', 'data-throw-range-trial': 'moon-g',
+                onClick: function() { commitRb({ g: 1.62 }, __alloT('stem.throwlab.rb_sr_moon', 'Switched to Moon gravity (1.62 meters per second squared).')); },
+                style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: '#4338ca', color: '#ffffff', border: '1.5px solid #818cf8' }
+              }, __alloT('stem.throwlab.rb_moon_g', 'Moon Gravity (1.62)')),
+              h('button', {
+                type: 'button', 'data-tl-focusable': 'true', 'data-throw-range-action': 'freeze',
+                onClick: function() { commitRb({ baseline: { id: curA.id, deg: deg, v0: v0, g: g } }, __alloT('stem.throwlab.rb_sr_frozen', 'Projectile baseline frozen.')); },
+                style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: '#1e293b', color: '#f8fafc', border: '1px solid #64748b' }
+              }, __alloT('stem.throwlab.rb_freeze', 'Freeze Baseline')),
+              base && h('button', {
+                type: 'button', 'data-tl-focusable': 'true', 'data-throw-range-action': 'restore',
+                onClick: function() { commitRb({ id: base.id, deg: base.deg, v0: base.v0, g: base.g }, __alloT('stem.throwlab.rb_sr_restored', 'Projectile baseline restored.')); },
+                style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: '#451a03', color: '#fef3c7', border: '1.5px solid #fbbf24' }
+              }, __alloT('stem.throwlab.rb_restore', 'Restore Baseline')),
+              base && h('button', {
+                type: 'button', 'data-tl-focusable': 'true', 'data-throw-range-action': 'clear',
+                onClick: function() { commitRb({ baseline: null }, __alloT('stem.throwlab.rb_sr_cleared', 'Projectile baseline cleared.')); },
+                style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: '#0f172a', color: '#cbd5e1', border: '1px solid #475569' }
+              }, __alloT('stem.throwlab.rb_clear', 'Clear Baseline'))
+            ),
+            h('svg', { role: 'img', 'aria-label': __alloT('stem.throwlab.rb_svg_aria', 'Projectile horizontal range bar in meters comparing current launch parameters against any frozen baseline.'), 'data-throw-range-svg': 'true', viewBox: '0 0 460 66', style: { width: '100%', maxWidth: '100%', height: 'auto', display: 'block', borderRadius: 8, background: '#020617', border: '1px solid #334155', marginBottom: 8 } },
+              h('text', { x: 10, y: 20, fill: '#cbd5e1', fontSize: 10, fontWeight: 800 }, 'RANGE (m)'),
+              h('rect', { x: 108, y: 10, width: 336, height: 18, rx: 4, fill: '#0f172a', stroke: '#334155', strokeWidth: 1 }),
+              h('rect', { x: 108, y: 10, width: barW, height: 18, rx: 4, fill: '#f59e0b' }),
+              baseX !== null && h('line', { x1: baseX, y1: 6, x2: baseX, y2: 34, stroke: '#38bdf8', strokeWidth: 2, strokeDasharray: '3 2' }),
+              h('text', { x: 108, y: 46, fill: '#fde68a', fontSize: 10, fontWeight: 800 }, 'R = ' + rangeM.toFixed(1) + ' m \u00b7 Peak H = ' + peakM.toFixed(1) + ' m'),
+              h('text', { x: 108, y: 60, fill: '#cbd5e1', fontSize: 10, fontWeight: 700 }, base ? ('Baseline: R=' + baseR.toFixed(1) + ' m \u00b7 R ' + (rangeM / baseR).toFixed(2) + '\u00d7 \u00b7 H ' + (peakM / baseH).toFixed(2) + '\u00d7') : __alloT('stem.throwlab.rb_hint', 'Freeze 30\u00b0 then click 60\u00b0 (same R, 3\u00d7 H) or Double Speed (4.00\u00d7 R & H).'))
+            ),
+            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 150px), 1fr))', gap: 8 } },
+              [
+                { id: 'range', k: __alloT('stem.throwlab.rb_card_range', 'Horizontal Range (R)'), v: rangeM.toFixed(1) + ' m', sub: 'v\u2080=' + v0 + ' m/s @ ' + deg + '\u00b0' },
+                { id: 'peak', k: __alloT('stem.throwlab.rb_card_peak', 'Peak Height (H)'), v: peakM.toFixed(1) + ' m', sub: 'g = ' + g.toFixed(2) + ' m/s\u00b2' },
+                { id: 'ratio', k: __alloT('stem.throwlab.rb_card_ratio', 'Ratio vs Baseline'), v: base ? ('R ' + (rangeM / baseR).toFixed(2) + '\u00d7 \u00b7 H ' + (peakM / baseH).toFixed(2) + '\u00d7') : '\u2014', sub: base ? ('Base ' + base.v0 + 'm/s @ ' + base.deg + '\u00b0') : __alloT('stem.throwlab.rb_no_base', 'No baseline frozen') }
+              ].map(function(card) {
+                return h('div', { key: card.id, 'data-throw-range-delta': card.id, style: { padding: '8px 10px', borderRadius: 10, background: '#020617', border: '1px solid #334155', minWidth: 0 } },
+                  h('div', { style: { fontSize: 11, fontWeight: 700, color: '#94a3b8' } }, card.k),
+                  h('div', { style: { fontSize: 15, fontWeight: 900, color: '#fde68a', fontVariantNumeric: 'tabular-nums' } }, card.v),
+                  h('div', { style: { fontSize: 11, color: '#cbd5e1' } }, card.sub)
+                );
+              })
+            )
+          );
+        })(),
         renderReleaseHeightLab(),
         renderDragMagnusLab(),
         renderOfflineBallisticsCoach()

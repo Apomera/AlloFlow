@@ -5,12 +5,13 @@
 (function (sw) {
   'use strict';
 
-  var CACHE_NAME = 'alloflow-packets-typing-shell-v4';
+  var CACHE_NAME = 'alloflow-packets-typing-shell-v5';
   var NAV_TIMEOUT_MS = 2500;
   var ALLOWED_PATHS = [
     'packets-typing.html',
     'packets-typing.css',
     'packets-typing.js',
+    'packets-offline-client.js',
     'packets-typing-vpat.html',
     'packets-vpat.html',
     'packets-vpat.css',
@@ -28,7 +29,7 @@
     'vendor/react-dom.production.min.js',
     'vendor/fonts/Lexend-latin.woff2',
     'vendor/fonts/AtkinsonHyperlegible-latin.woff2',
-    'stem_lab/stem_tool_typingpractice.js'
+    'packets_runtime/stem_lab/stem_tool_typingpractice.js'
   ];
 
   var VANITY_MAP = {

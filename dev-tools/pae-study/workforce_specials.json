@@ -17,13 +17,19 @@
       "quiz": {
         "prompt": "You approach a red octagonal STOP sign with a painted white stop line and crosswalk. What does Maine law require?",
         "choices": [
-          "Slow to 5 mph and roll through if no cars are close",
-          "Come to a complete stop behind the stop line or crosswalk and yield to pedestrians and cross traffic",
-          "Stop only if another vehicle is already in the intersection",
-          "Honk once and enter the intersection immediately"
+          "Slow to 5 mph and roll past the crosswalk when no cross traffic is close",
+          "Stop near the middle of the intersection after looking left and right for cars",
+          "Make a full stop behind the stop line or crosswalk and yield to crossing traffic",
+          "Pause briefly at the stop line and proceed once your travel lane looks clear"
         ],
-        "answer": 1,
-        "explanation": "A STOP sign always requires a full wheel-stop behind the stop line or crosswalk, followed by yielding to pedestrians and vehicles with the right-of-way."
+        "answer": 2,
+        "explanation": "A STOP sign always requires a full wheel-stop behind the stop line or crosswalk, followed by yielding to pedestrians and vehicles with the right-of-way.",
+        "choiceRationales": [
+          "Rolling through at a low speed breaks Maine traffic statutes because every wheel must stop turning before the marked boundary, even when cross streets look empty.",
+          "Pulling into the middle of the crossing blocks pedestrians and exposes your vehicle to side impacts; Maine rules place the stopping point ahead of the crosswalk line.",
+          "Correct. Maine law requires a complete stop behind the painted line or crosswalk, followed by yielding to pedestrians and cross traffic that hold the right-of-way.",
+          "A brief rolling pause without checking for pedestrians or yielding right-of-way fails the legal stopping requirement and creates a serious hazard for walkers and cyclists."
+        ]
       }
     },
     {
@@ -40,13 +46,19 @@
       "quiz": {
         "prompt": "What is the unique shape and required driver action for a YIELD sign?",
         "choices": [
-          "Downward-pointing triangle; slow down, give right-of-way to traffic and pedestrians, and stop if needed",
-          "Circle; speed up to enter traffic ahead of oncoming vehicles",
-          "Octagon; stop for at least ten full seconds",
-          "Pentagon; turn on hazard lights before merging"
+          "Inverted triangle; slow down, give way to crossing traffic and walkers, and stop if needed",
+          "Yellow diamond; maintain steady speed while checking mirrors before entering the lane",
+          "Red octagon; hold a full stop for ten seconds before entering the main highway travel lane",
+          "Five-sided pentagon; turn on hazard flashers and reduce speed to fifteen miles per hour"
         ],
         "answer": 0,
-        "explanation": "Only the YIELD sign uses an inverted (downward-pointing) triangle. You must slow down and yield right-of-way, stopping completely if traffic or pedestrians are present."
+        "explanation": "Only the YIELD sign uses an inverted (downward-pointing) triangle. You must slow down and yield right-of-way, stopping completely if traffic or pedestrians are present.",
+        "choiceRationales": [
+          "Correct. The downward-pointing triangle is reserved for yielding, requiring drivers to slow down, let main-road traffic and pedestrians pass first, and stop whenever necessary.",
+          "Yellow diamonds warn of upcoming road hazards or curve changes rather than right-of-way assignment, and maintaining highway speed ignores your duty to let others pass first.",
+          "The eight-sided red shape marks mandatory full stops at every approach, whereas yielding lets you proceed smoothly without stopping if the crossing path is completely clear.",
+          "A five-sided pentagon marks school zones and crossings rather than yield approaches, and hazard flashers are not used to merge into regular moving roadway traffic."
+        ]
       }
     },
     {
@@ -63,13 +75,19 @@
       "quiz": {
         "prompt": "You see a red-and-white square DO NOT ENTER sign at the end of a highway ramp. What does it mean?",
         "choices": [
-          "Only local delivery trucks may enter",
-          "Traffic is coming toward you on a one-way roadway or exit ramp; do not enter",
-          "Road construction ahead; expect 10-minute delays",
-          "Parking is prohibited after 6:00 PM"
+          "Commercial delivery trucks and buses must use a marked alternate ramp ahead",
+          "Highway maintenance crews are closing the right shoulder for temporary repairs",
+          "Overnight curb parking along this frontage road is restricted after evening rush",
+          "Oncoming vehicles travel toward you on a one-way road or exit ramp; stay out"
         ],
-        "answer": 1,
-        "explanation": "DO NOT ENTER marks the wrong end of a one-way street or highway exit ramp. Never drive past it."
+        "answer": 3,
+        "explanation": "DO NOT ENTER marks the wrong end of a one-way street or highway exit ramp. Never drive past it.",
+        "choiceRationales": [
+          "Truck-restriction signs display a truck silhouette or weight limit rather than this red-and-white square, which forbids every vehicle class from moving past the boundary.",
+          "Roadwork and shoulder closures are posted on bright orange warning diamonds rather than red regulatory squares, and they direct traffic safely around crews instead of barring entry.",
+          "Parking restrictions appear on white rectangular signs listing specific hours or tow zones, whereas this red regulatory sign guards against head-on collisions on exit ramps.",
+          "Correct. This red-and-white regulatory sign marks the wrong end of a one-way street or highway exit ramp where oncoming traffic flows straight toward you, so you must stay out."
+        ]
       }
     },
     {
@@ -86,13 +104,19 @@
       "quiz": {
         "prompt": "If you accidentally turn onto a ramp and see a red horizontal WRONG WAY sign, what should you do first?",
         "choices": [
-          "Continue driving quickly to the next exit",
-          "Flash your high beams so oncoming traffic moves aside",
-          "Slow down safely, pull off to the side, stop, and turn around only when traffic is completely clear",
-          "Drive in the center lane until you see a detour sign"
+          "Keep moving briskly along the ramp edge until you reach the next signed exit",
+          "Slow down, pull to the shoulder, stop, and turn around once traffic is clear",
+          "Turn on bright headlights and pull onto the left lane so oncoming cars pass",
+          "Hold steady in the center travel lane while watching for a detour turnaround"
         ],
-        "answer": 2,
-        "explanation": "WRONG WAY means oncoming traffic is headed straight at you. Safely pull onto the shoulder, stop, and carefully turn around when safe."
+        "answer": 1,
+        "explanation": "WRONG WAY means oncoming traffic is headed straight at you. Safely pull onto the shoulder, stop, and carefully turn around when safe.",
+        "choiceRationales": [
+          "Continuing forward against opposing traffic dramatically increases the chance of a high-speed head-on crash, even when riding along the edge of the highway ramp.",
+          "Correct. Reducing speed promptly, moving out of active lanes onto the shoulder, stopping, and turning around when traffic clears prevents a deadly head-on collision.",
+          "Using bright beams blinds approaching drivers who expect all ramp traffic to move one direction, and staying in a travel lane leaves them no safe escape path.",
+          "Remaining in the center lane puts your vehicle directly in the path of oncoming drivers exiting at highway speed, where detour signs will not appear for wrong-way traffic."
+        ]
       }
     },
     {
@@ -109,13 +133,19 @@
       "quiz": {
         "prompt": "A black horizontal sign with a white arrow reads ONE WAY pointing right. Which movement is legal?",
         "choices": [
-          "Driving in either direction if the road is empty",
-          "Driving only in the direction the arrow points (to the right)",
-          "Turning left into the far-right lane",
-          "Reversing down the street to reach a parking spot"
+          "Driving in either direction when no opposing vehicles appear on the block",
+          "Turning left from the curb into the far-right lane before straightening out",
+          "Traveling straight or turning in the single direction shown by the marker",
+          "Backing slowly down the open travel lane to reach an empty curbside parking space"
         ],
-        "answer": 1,
-        "explanation": "ONE WAY signs legally restrict all vehicle travel to the exact direction of the arrow."
+        "answer": 2,
+        "explanation": "ONE WAY signs legally restrict all vehicle travel to the exact direction of the arrow.",
+        "choiceRationales": [
+          "Empty blocks do not suspend directional regulations; driving opposite the posted arrow on a one-way street violates Maine law and risks colliding with turning traffic.",
+          "Turning against the posted arrow sends you into oncoming lanes, and wide turns across multiple lanes are unsafe even when traveling in the permitted direction.",
+          "Correct. This black-and-white regulatory sign restricts every vehicle on the roadway to move in the direction indicated by the white arrow, here to the right.",
+          "Reversing against one-way traffic confuses approaching drivers and endangers pedestrians stepping off downtown curbs who expect cars to arrive from one direction."
+        ]
       }
     },
     {
@@ -132,13 +162,19 @@
       "quiz": {
         "prompt": "On a regulatory sign, what does a red circle with a diagonal red slash over a black left-arrow symbol mean?",
         "choices": [
-          "Left turns are permitted on a green arrow only",
-          "Left turns are allowed for buses and CDL-B vehicles",
           "Left turns are prohibited at this intersection",
-          "Sharp left curve 500 feet ahead"
+          "Left turns are permitted on a green arrow signal",
+          "Left turns are allowed for buses and trucks",
+          "Left turns enter a sharp curve ahead"
         ],
-        "answer": 2,
-        "explanation": "A red circle with a red diagonal slash always means 'NO'—the shown maneuver (left turn) is strictly prohibited."
+        "answer": 0,
+        "explanation": "A red circle with a red diagonal slash always means 'NO'—the shown maneuver (left turn) is strictly prohibited.",
+        "choiceRationales": [
+          "Correct. Across U.S. and Maine regulatory signs, a red circle with a diagonal slash over a black symbol forbids that specific maneuver—here prohibiting left turns.",
+          "A green arrow signal grants protected turn permission, whereas a red slash over an arrow bans the turn regardless of whether the main traffic light is green.",
+          "Transit-only exceptions are posted on supplemental white text plaques underneath a sign, whereas a plain red circle-and-slash prohibits the turn for every driver.",
+          "Advance curve warnings use yellow diamond signs with curved arrows rather than white regulatory rectangles bearing a red prohibition circle and diagonal slash."
+        ]
       }
     },
     {
@@ -161,7 +197,13 @@
           "15 mph"
         ],
         "answer": 3,
-        "explanation": "Maine law sets the school zone speed limit at 15 mph when children are going to or from school, during recess, or when school zone beacons are flashing."
+        "explanation": "Maine law sets the school zone speed limit at 15 mph when children are going to or from school, during recess, or when school zone beacons are flashing.",
+        "choiceRationales": [
+          "Twenty-five miles per hour is a common residential or compact business limit in Maine, but it is ten miles per hour too fast when children are active in a school zone.",
+          "Thirty miles per hour leaves far too little stopping distance around unpredictable young pedestrians and doubles the statutory limit enforced inside active Maine school zones.",
+          "While some other states post twenty miles per hour near campuses, Maine statutes mandate a slower fifteen-mile-per-hour limit during active school crossings and recess.",
+          "Correct. Under Maine law, drivers must slow to 15 mph in a posted school zone during recess, when children are arriving or leaving school, or when beacons flash."
+        ]
       }
     },
     {
@@ -178,13 +220,19 @@
       "quiz": {
         "prompt": "A vehicle in the lane next to you stops at a marked pedestrian crosswalk ahead. What must you do under Maine law?",
         "choices": [
-          "Pass the stopped vehicle slowly in your lane",
-          "Stop and yield—never pass a vehicle stopped for a pedestrian in a crosswalk",
-          "Sound your horn so the pedestrian waits on the curb",
-          "Speed up to clear the crosswalk first"
+          "Pass the stopped vehicle cautiously at ten miles per hour while watching the curb",
+          "Stop and yield rather than passing a vehicle stopped for a crossing pedestrian",
+          "Tap your horn briefly so the waiting pedestrian pauses until your lane clears",
+          "Maintain speed and clear the marked crosswalk ahead of the stepping pedestrian"
         ],
         "answer": 1,
-        "explanation": "Maine law forbids passing a vehicle that has stopped for a pedestrian at a crosswalk because the stopped car blocks your view of the person crossing."
+        "explanation": "Maine law forbids passing a vehicle that has stopped for a pedestrian at a crosswalk because the stopped car blocks your view of the person crossing.",
+        "choiceRationales": [
+          "Even at slow speed, passing a car stopped at a crosswalk is illegal in Maine because the adjacent vehicle hides pedestrians stepping directly into your travel lane.",
+          "Correct. Maine law requires you to stop and yield right-of-way; passing a vehicle stopped for someone in a crosswalk creates a severe blind-spot collision hazard.",
+          "Sounding your horn does not grant right-of-way over a walker in a marked crosswalk, and startling a pedestrian mid-crossing increases the risk of a fall or misstep.",
+          "Continuing through the crosswalk ahead of a person who has entered it violates Maine pedestrian-yield laws and leaves zero safety margin if they walk faster than expected."
+        ]
       }
     },
     {
@@ -201,13 +249,19 @@
       "quiz": {
         "prompt": "Which sign shape is used exclusively for advance railroad crossing warnings, and what must a CDL-B bus driver do at tracks?",
         "choices": [
-          "Diamond; honk twice and cross at full speed",
-          "Round circle; stop 15 to 50 feet before the tracks, look and listen, and never shift gears while crossing",
-          "Octagon; stop directly on the first rail to see better",
-          "Horizontal rectangle; turn off headlights before crossing"
+          "Yellow diamond; tap the horn twice and roll across the tracks at steady speed",
+          "Red octagon; stop right against the first steel rail to look down the track",
+          "Round circle; stop 15 to 50 feet back, look and listen, and avoid shifting gears",
+          "White rectangle; dim headlights and idle in neutral while waiting for the gate"
         ],
-        "answer": 1,
-        "explanation": "The round yellow 'R X R' sign exclusively warns of a railroad crossing ahead. CDL-B bus drivers must stop 15–50 feet from the nearest track and avoid shifting while crossing."
+        "answer": 2,
+        "explanation": "The round yellow 'R X R' sign exclusively warns of a railroad crossing ahead. CDL-B bus drivers must stop 15–50 feet from the nearest track and avoid shifting while crossing.",
+        "choiceRationales": [
+          "Yellow diamonds mark general road warnings rather than advance rail warnings, and commercial bus drivers must come to a full stop rather than rolling across active tracks.",
+          "Octagons are reserved for stop signs, and pulling onto or right up to the first rail puts the front of a long bus within the overhang clearance of a passing train.",
+          "Correct. The round yellow R X R sign warns of a rail crossing ahead, and CDL-B bus drivers must stop 15 to 50 feet from the nearest rail, look and listen, and cross without shifting.",
+          "White rectangles display regulatory rules rather than advance railroad warnings, and idling in neutral or cutting lights fails the required stop-and-listen crossing procedure."
+        ]
       }
     },
     {
@@ -224,13 +278,19 @@
       "quiz": {
         "prompt": "When driving through a posted Maine MOOSE CROSSING area at dusk, what is the safest defensive driving practice?",
         "choices": [
-          "Reduce speed, scan the road edges carefully, and use high beams when no oncoming traffic is present",
-          "Drive slightly faster to pass through the forest zone sooner",
-          "Turn off headlights so moose are not startled",
-          "Tailgate a larger truck to stay in its slipstream"
+          "Slow down, scan both road shoulders, and use high beams when oncoming lanes are clear",
+          "Increase speed slightly so you exit the wooded wildlife corridor as quickly as possible",
+          "Switch headlights down to parking lamps so dark animals on the shoulder stay calm",
+          "Follow closely behind a taller commercial truck to benefit from its forward lighting"
         ],
         "answer": 0,
-        "explanation": "Moose are most active at dawn and dusk and are very tall and dark. Lowering speed and scanning shoulders gives you critical stopping time."
+        "explanation": "Moose are most active at dawn and dusk and are very tall and dark. Lowering speed and scanning shoulders gives you critical stopping time.",
+        "choiceRationales": [
+          "Correct. Lowering speed, scanning roadside ditches, and using high beams when no traffic approaches give you vital extra reaction time to spot tall, dark moose at dusk.",
+          "Driving faster through a posted wildlife zone lengthens your stopping distance and drastically worsens collision force if a thousand-pound moose steps onto the pavement.",
+          "Dimming down to parking lamps slashes forward visibility in low dusk light and is illegal for driving after sunset, making dark wildlife nearly impossible to see in time.",
+          "Tailgating a commercial truck hides the road surface ahead and eliminates stopping room if the lead driver brakes abruptly for an animal crossing the highway."
+        ]
       }
     },
     {
@@ -247,13 +307,19 @@
       "quiz": {
         "prompt": "When you see a yellow diamond SLIPPERY WHEN WET sign during light Maine rain, how should you adjust your driving?",
         "choices": [
-          "Turn on cruise control to keep a steady speed",
-          "Brake hard to test how slick the pavement is",
-          "Ease off the accelerator, increase following distance, and steer smoothly without sudden braking",
-          "Move closely behind the vehicle ahead to follow its tire tracks"
+          "Engage cruise control so your vehicle holds a steady speed on wet asphalt",
+          "Press the brake pedal firmly once to test how quickly your tires start sliding",
+          "Move closer behind the lead vehicle so your tires follow inside its water spray",
+          "Ease off the gas, widen space, and steer smoothly without hard braking"
         ],
-        "answer": 2,
-        "explanation": "Slick pavement increases stopping distance dramatically. Turn off cruise control, slow down smoothly, and leave extra following space."
+        "answer": 3,
+        "explanation": "Slick pavement increases stopping distance dramatically. Turn off cruise control, slow down smoothly, and leave extra following space.",
+        "choiceRationales": [
+          "Cruise control can keep accelerating if your drive wheels lose traction on wet asphalt, turning minor hydroplaning into a sudden loss of vehicle directional control.",
+          "Hard braking on wet pavement breaks tire traction and can trigger a skid or spin, especially on painted markings or oil-slicked roads during light initial rainfall.",
+          "Following tightly inside another vehicle’s tire spray cuts visibility and removes the extended stopping margin needed when slick pavement doubles braking distance.",
+          "Correct. Lifting smoothly off the accelerator, increasing following distance, turning off cruise control, and avoiding abrupt steering or braking keep tires gripping wet pavement."
+        ]
       }
     },
     {
@@ -270,13 +336,19 @@
       "quiz": {
         "prompt": "You are driving on I-295 in Portland and see a yellow MERGE sign showing traffic entering from the right. What is the best practice?",
         "choices": [
-          "Accelerate to block vehicles from entering your lane",
-          "Stop completely in the travel lane to let ramp traffic enter",
-          "Check mirrors and adjust speed smoothly or change left if clear to allow safe merging",
-          "Sound your horn until entering drivers stop on the ramp"
+          "Speed up briskly along the right lane to close the gap before ramp cars arrive",
+          "Check mirrors and adjust speed smoothly or move left if clear to aid merging",
+          "Come to a full stop inside your highway lane so ramp vehicles can pull ahead",
+          "Sound your horn steadily so entering drivers wait on the acceleration ramp"
         ],
-        "answer": 2,
-        "explanation": "Courteous, predictable speed adjustment or a safe lane change helps entering traffic merge smoothly without sudden braking."
+        "answer": 1,
+        "explanation": "Courteous, predictable speed adjustment or a safe lane change helps entering traffic merge smoothly without sudden braking.",
+        "choiceRationales": [
+          "Accelerating to cut off merging vehicles forces ramp drivers onto the shoulder or into sudden braking, creating avoidable rear-end and sideswipe crash hazards.",
+          "Correct. Checking mirrors and smoothly adjusting speed or shifting into an open left lane lets highway and ramp traffic blend safely without abrupt stops.",
+          "Stopping in an active interstate travel lane invites high-speed rear-end collisions from following traffic that expects highway vehicles to keep moving smoothly.",
+          "Using your horn aggressively while refusing to share space adds confusion on busy ramps; cooperative speed adjustments keep both lanes flowing predictably."
+        ]
       }
     },
     {
@@ -293,13 +365,19 @@
       "quiz": {
         "prompt": "A yellow diamond sign shows two arrows splitting around a median bump at the top. What does it warn you about?",
         "choices": [
-          "A divided highway begins ahead; keep to the right of the center median",
-          "Two-way traffic ends and all lanes become a dead end",
-          "The road narrows to a single-lane bridge",
-          "A detour requires turning left across the median"
+          "Two-way lanes end ahead and every travel lane terminates in a closed dead end",
+          "The highway narrows ahead onto a single-lane bridge with alternating signals",
+          "A divided highway starts ahead; stay to the right of the physical center median",
+          "A construction detour shifts all traffic left across the painted center median"
         ],
-        "answer": 0,
-        "explanation": "When the divider island appears at the top of the symbol, a divided highway is beginning—stay to the right of the median."
+        "answer": 2,
+        "explanation": "When the divider island appears at the top of the symbol, a divided highway is beginning—stay to the right of the median.",
+        "choiceRationales": [
+          "Dead-end warnings use a square yellow sign reading DEAD END or NO OUTLET rather than two arrows splitting around a raised divider island at the top of the symbol.",
+          "Lane-drop or narrow-bridge warnings show converging straight lines or bridge abutments instead of a central island dividing two parallel roadways ahead.",
+          "Correct. A divider bump at the top of the yellow diamond indicates that a median-separated highway begins ahead, reminding drivers to stay to the right of the island.",
+          "Temporary detours appear on orange signs with directional arrows rather than yellow permanent warning diamonds, and traffic does not cross left over a highway median."
+        ]
       }
     },
     {
@@ -316,13 +394,19 @@
       "quiz": {
         "prompt": "It is snowing heavily on a Portland road posted SPEED LIMIT 35. What does Maine's Basic Speed Law require?",
         "choices": [
-          "You may always drive 35 mph regardless of snow",
-          "You must drive at a slower speed that is safe and prudent for the slippery snow conditions",
-          "You may drive 40 mph to avoid sliding downhill",
-          "Speed limits do not apply during winter storms"
+          "You may hold 35 mph in winter storms as long as your headlights stay on",
+          "You must slow below 35 mph to a safe, prudent speed for slick snowy conditions",
+          "You may drive up to 40 mph briefly to maintain grip while climbing icy hills",
+          "Posted numeric speed limits pause during winter storms while plows clear streets"
         ],
         "answer": 1,
-        "explanation": "A posted speed limit is the maximum legal speed for ideal conditions only. In snow, rain, or fog, you must slow down to a safe speed."
+        "explanation": "A posted speed limit is the maximum legal speed for ideal conditions only. In snow, rain, or fog, you must slow down to a safe speed.",
+        "choiceRationales": [
+          "Headlights improve visibility but do not increase tire grip; driving at the posted dry-weather maximum on snow-covered pavement violates Maine’s Basic Speed Law.",
+          "Correct. Posted limits represent the maximum speed under ideal dry conditions, so Maine’s Basic Speed Law requires slowing down whenever snow or poor visibility reduces safety.",
+          "Exceeding the posted speed limit on snow or ice lengthens braking distance and increases spinout risk; steady lower speed in a controlled gear is far safer on hills.",
+          "Winter weather makes speed limits stricter rather than suspending them; drivers remain legally responsible for maintaining control and stopping safely in storm conditions."
+        ]
       }
     },
     {
@@ -339,13 +423,19 @@
       "quiz": {
         "prompt": "What does an orange diamond sign indicate, and what penalty applies to speeding in a posted Maine work zone?",
         "choices": [
-          "Scenic overlook ahead; standard fine applies",
-          "School bus stop ahead; warning ticket only",
-          "Construction or maintenance work zone ahead; speeding fines are doubled in Maine",
-          "Rest area exit ahead; no speed change required"
+          "Scenic coastal pullout ahead; standard Maine speeding fines apply",
+          "Upcoming school bus loading area; officers issue a written warning first",
+          "Highway rest area exit ahead; drivers keep regular posted cruise speed",
+          "Highway construction or maintenance ahead; Maine doubles speeding fines"
         ],
-        "answer": 2,
-        "explanation": "Orange signs exclusively mark temporary work zones and construction. Maine doubles fines for speeding in posted work zones to protect road workers."
+        "answer": 3,
+        "explanation": "Orange signs exclusively mark temporary work zones and construction. Maine doubles fines for speeding in posted work zones to protect road workers.",
+        "choiceRationales": [
+          "Scenic overlooks and recreation sites use brown guide signs rather than orange warning diamonds, and they do not carry enhanced work-zone speeding penalties.",
+          "School bus stops are marked with yellow warning signs, whereas orange is reserved for temporary road construction where speeding carries strict statutory fines.",
+          "Rest areas and traveler services appear on blue guide signs, while orange diamonds alert drivers to slow down for crews, equipment, and shifting temporary lanes.",
+          "Correct. Orange diamond signs mark road construction or maintenance zones where drivers must slow down and obey flaggers, and Maine doubles fines for work-zone speeding."
+        ]
       }
     },
     {
@@ -362,13 +452,19 @@
       "quiz": {
         "prompt": "Where is the yellow pennant-shaped NO PASSING ZONE sign placed, and what does it mean?",
         "choices": [
-          "On the right shoulder; passing is allowed only for motorcycles",
-          "On the left side of the road; marks the start of a zone where passing is unsafe and prohibited",
-          "Overhead at traffic lights; signals a left-turn-only lane",
-          "On highway exits; warns of a toll booth ahead"
+          "On the left side of the road; marks where passing is prohibited",
+          "On the right shoulder; restricts passing to smaller motorcycles",
+          "Overhead beside traffic signals; marks an exclusive left-turn storage lane",
+          "Along interstate exit ramps; alerts drivers to an approaching toll plaza"
         ],
-        "answer": 1,
-        "explanation": "The yellow pennant sits on the left side of the road so a driver preparing to pass can see it clearly before crossing the center line."
+        "answer": 0,
+        "explanation": "The yellow pennant sits on the left side of the road so a driver preparing to pass can see it clearly before crossing the center line.",
+        "choiceRationales": [
+          "Correct. This yellow pennant is mounted on the left side of a two-lane road so a driver preparing to pull out and pass sees the no-passing start point clearly.",
+          "Placing this sign on the right shoulder could be blocked by the vehicle you intend to pass, and no-passing zones forbid passing for every vehicle class, including motorcycles.",
+          "Overhead lane-use signs are white regulatory rectangles displaying turn arrows, whereas the yellow triangular pennant appears along rural two-lane passing stretches.",
+          "Toll plazas and highway exits use green or blue guide panels with mileage notices rather than a left-mounted yellow pennant sign governing center-line passing."
+        ]
       }
     },
     {
@@ -385,13 +481,19 @@
       "quiz": {
         "prompt": "When approaching a SHARP RIGHT CURVE sign—especially in a tall CDL-B bus or box truck—when should you reduce speed?",
         "choices": [
-          "Brake hard halfway through the curve",
-          "Slow down BEFORE entering the curve, then maintain steady control through the turn",
-          "Coast in neutral through the sharpest part of the curve",
-          "Accelerate slightly before the curve to improve steering"
+          "Press the brakes firmly halfway through the sharpest part of the right curve",
+          "Shift into neutral and coast smoothly around the outside of the road bend",
+          "Slow down before entering the curve and hold steady control through the turn",
+          "Increase speed slightly before the bend so front steering tires grip tighter"
         ],
-        "answer": 1,
-        "explanation": "Reducing speed before entering a sharp curve prevents skidding and reduces rollover risk for high-center-of-gravity commercial vehicles."
+        "answer": 2,
+        "explanation": "Reducing speed before entering a sharp curve prevents skidding and reduces rollover risk for high-center-of-gravity commercial vehicles.",
+        "choiceRationales": [
+          "Braking heavily mid-curve shifts vehicle weight forward onto turning tires, which easily breaks traction or tips a tall Class B bus or box truck outward.",
+          "Coasting in neutral removes engine braking and drivetrain stability, violating commercial driving rules and making it harder to recover if pavement grip drops.",
+          "Correct. Reducing speed before the curve begins lets you steer smoothly at a steady pace through the turn, preventing skids and high-center-of-gravity rollovers.",
+          "Entering a sharp bend faster increases outward centrifugal force against the vehicle, pushing heavy commercial trucks toward the shoulder or raising rollover danger."
+        ]
       }
     },
     {
@@ -408,13 +510,19 @@
       "quiz": {
         "prompt": "As you approach a Maine roundabout, who has the right-of-way and which direction does traffic circulate?",
         "choices": [
-          "Entering drivers have right-of-way; traffic moves clockwise",
-          "Vehicles already circulating inside the roundabout have right-of-way; traffic moves counterclockwise",
-          "Larger commercial vehicles always go first regardless of position",
-          "Drivers stop inside the circle to let new cars enter"
+          "Entering vehicles hold the right-of-way while roundabout traffic flows clockwise",
+          "Circulating cars hold right-of-way and traffic flows counterclockwise",
+          "Heavy commercial trucks hold the right-of-way regardless of entry or circle position",
+          "Circulating drivers stop inside the island lane so approaching vehicles can merge in"
         ],
         "answer": 1,
-        "explanation": "Traffic inside a U.S. roundabout always travels counterclockwise and holds the right-of-way. Yield at the entrance, never stop inside the circle, and signal right when exiting."
+        "explanation": "Traffic inside a U.S. roundabout always travels counterclockwise and holds the right-of-way. Yield at the entrance, never stop inside the circle, and signal right when exiting.",
+        "choiceRationales": [
+          "In U.S. and Maine roundabouts, traffic moves counterclockwise around the central island, and entering drivers must wait for a clear gap rather than cutting in front of cars.",
+          "Correct. Vehicles already circulating inside the circle move counterclockwise and have right-of-way, so approaching drivers must yield before entering and signal right to exit.",
+          "Vehicle size never overrides right-of-way rules at a roundabout; buses and trucks entering from an approach road still yield to smaller cars already circulating inside.",
+          "Stopping inside the circular roadway causes abrupt rear-end crashes and gridlocks the intersection; drivers wait at the yield line before entering, not inside the circle."
+        ]
       }
     }
   ],
@@ -424,252 +532,450 @@
       "topic": "Military Time",
       "scenario": "A resident's afternoon vital signs are scheduled for 3:45 PM on the care chart.",
       "prompt": "How should you record 3:45 PM in 24-hour military time?",
-      "choices": ["0345", "1345", "1545", "1645"],
-      "answer": 2,
+      "choices": [
+        "1545",
+        "1345",
+        "0345",
+        "1645"
+      ],
+      "answer": 0,
       "workedSteps": [
         "For PM hours from 1:00 PM to 11:59 PM, add 12 to the hour.",
         "3 + 12 = 15, and keep the minutes (45) unchanged.",
         "Write four digits with no colon or AM/PM: 1545."
       ],
-      "workplaceTip": "Hospitals and nursing homes use 24-hour time so morning and evening medication or vital-sign entries are never confused."
+      "workplaceTip": "Hospitals and nursing homes use 24-hour time so morning and evening medication or vital-sign entries are never confused.",
+      "choiceRationales": [
+        "Correct. For afternoon hours from 1:00 PM through 11:59 PM, add 12 to the hour while keeping minutes intact: 3 + 12 = 15, yielding 1545.",
+        "Adding 10 instead of 12 produces 1345, which actually represents 1:45 PM and would document the resident’s afternoon vital signs two full hours early.",
+        "Keeping the leading zero gives 0345, which records 3:45 AM during the overnight shift rather than the scheduled mid-afternoon care check.",
+        "Adding 13 instead of 12 gives 1645, which corresponds to 4:45 PM and shifts the clinical record one hour later than the scheduled afternoon time."
+      ]
     },
     {
       "id": "cm-time-2",
       "topic": "Military Time",
       "scenario": "During the overnight shift, you document a resident repositioning check at 0030.",
       "prompt": "What standard 12-hour clock time is 0030?",
-      "choices": ["12:30 AM", "12:30 PM", "10:30 PM", "2:30 AM"],
-      "answer": 0,
+      "choices": [
+        "12:30 PM",
+        "10:30 PM",
+        "2:30 AM",
+        "12:30 AM"
+      ],
+      "answer": 3,
       "workedSteps": [
         "In 24-hour time, the midnight hour (12:00 AM to 12:59 AM) starts with 00.",
         "The last two digits (30) represent 30 minutes past midnight.",
         "Therefore, 0030 equals 12:30 AM."
       ],
-      "workplaceTip": "Remember: 0000–0059 is the midnight AM hour, while 1200–1259 is the noon PM hour."
+      "workplaceTip": "Remember: 0000–0059 is the midnight AM hour, while 1200–1259 is the noon PM hour.",
+      "choiceRationales": [
+        "Noon through 12:59 PM is written starting with 12 in military time (1230), whereas hours beginning with 00 always belong to the midnight overnight hour.",
+        "Ten-thirty in the evening converts to 2230 in 24-hour time (10 + 12 = 22), not 0030, which occurs thirty minutes after midnight.",
+        "Two-thirty in the morning is written as 0230 in 24-hour clinical charts, whereas the 00 hour prefix specifically represents the 12:00 AM hour.",
+        "Correct. In 24-hour military time, 0000 marks midnight and 0000–0059 covers the 12:00 AM hour, so 0030 equals 12:30 AM."
+      ]
     },
     {
       "id": "cm-time-3",
       "topic": "Military Time",
       "scenario": "You assist a resident with evening meal intake at 7:15 PM.",
       "prompt": "Which military time entry matches 7:15 PM?",
-      "choices": ["0715", "1715", "1815", "1915"],
-      "answer": 3,
+      "choices": [
+        "0715",
+        "1915",
+        "1715",
+        "1815"
+      ],
+      "answer": 1,
       "workedSteps": [
         "Because the time is PM (after 12:59 PM), add 12 to the hour 7.",
         "7 + 12 = 19, and keep the 15 minutes.",
         "Record the four-digit time as 1915."
       ],
-      "workplaceTip": "Double-check 7 PM (1900) vs. 5 PM (1700)—that is one of the most common documentation mix-ups for new CNAs."
+      "workplaceTip": "Double-check 7 PM (1900) vs. 5 PM (1700)—that is one of the most common documentation mix-ups for new CNAs.",
+      "choiceRationales": [
+        "The four-digit entry 0715 denotes 7:15 AM during the morning breakfast shift rather than evening meal intake at 7:15 PM.",
+        "Correct. For PM hours after 12:59 PM, add 12 to the clock hour and keep the minutes unchanged: 7 + 12 = 19, giving 1915.",
+        "Adding 10 instead of 12 yields 1715, which equals 5:15 PM—a common documentation mix-up that logs evening care two hours too early.",
+        "The entry 1815 corresponds to 6:15 PM (18 − 12 = 6), placing the resident’s evening meal charting one hour before 7:15 PM."
+      ]
     },
     {
       "id": "cm-time-4",
       "topic": "Military Time",
       "scenario": "A nurse asks you to take a bedtime blood pressure reading at 2215.",
       "prompt": "What standard 12-hour time corresponds to 2215?",
-      "choices": ["8:15 PM", "10:15 PM", "11:15 PM", "10:15 AM"],
-      "answer": 1,
+      "choices": [
+        "8:15 PM",
+        "11:15 PM",
+        "10:15 PM",
+        "10:15 AM"
+      ],
+      "answer": 2,
       "workedSteps": [
         "Because 22 is greater than 12, subtract 12 from the hour to convert to PM.",
         "22 - 12 = 10, keeping the 15 minutes.",
         "Therefore, 2215 is 10:15 PM."
       ],
-      "workplaceTip": "Quick mental shortcut for hours 13–23: subtract 2 from the second digit (22 → 2 - 2 = 0, so 10 PM)."
+      "workplaceTip": "Quick mental shortcut for hours 13–23: subtract 2 from the second digit (22 → 2 - 2 = 0, so 10 PM).",
+      "choiceRationales": [
+        "Subtracting 14 instead of 12 gives 8:15 PM, which is actually documented as 2015 in 24-hour military time rather than 2215.",
+        "Eleven-fifteen at night converts to 2315 (11 + 12 = 23), whereas 2215 is one full hour earlier in the evening shift.",
+        "Correct. Because 22 is greater than 12, subtract 12 from the hour (22 − 12 = 10) and keep the 15 minutes to get 10:15 PM.",
+        "Morning time 10:15 AM is charted directly as 1015 without adding 12; any military hour from 1300 through 2359 indicates afternoon or evening PM."
+      ]
     },
     {
       "id": "cm-io-1",
       "topic": "Intake & Output (mL / oz)",
       "scenario": "At breakfast, a resident on strict Intake & Output (I&O) drinks one 8 oz cup of water and 4 oz of apple juice.",
       "prompt": "Using 1 fl oz = 30 mL, what is the resident's total fluid intake in milliliters (mL)?",
-      "choices": ["240 mL", "300 mL", "360 mL", "420 mL"],
-      "answer": 2,
+      "choices": [
+        "360 mL",
+        "240 mL",
+        "300 mL",
+        "420 mL"
+      ],
+      "answer": 0,
       "workedSteps": [
         "Add the fluid ounces first: 8 oz + 4 oz = 12 oz.",
         "Multiply ounces by 30 mL per ounce: 12 × 30 = 360 mL.",
         "Document 360 mL on the resident's I&O intake log."
       ],
-      "workplaceTip": "Memorize 1 oz = 30 mL and 1 standard 8 oz cup = 240 mL—these appear on almost every Maine CNA skills and written exam."
+      "workplaceTip": "Memorize 1 oz = 30 mL and 1 standard 8 oz cup = 240 mL—these appear on almost every Maine CNA skills and written exam.",
+      "choiceRationales": [
+        "Correct. Combine the two breakfast drinks first (8 oz + 4 oz = 12 oz) and multiply by 30 mL per ounce: 12 × 30 = 360 mL.",
+        "Recording 240 mL accounts for only the 8 oz cup of water (8 × 30 = 240 mL) and leaves out the 4 oz glass of apple juice (120 mL).",
+        "Multiplying 12 oz by 25 mL instead of the standard 30 mL clinical conversion undercounts the resident’s true breakfast fluid intake by 60 mL.",
+        "Recording 420 mL corresponds to 14 fluid ounces (14 × 30 = 420 mL), overstating the resident’s combined 12-ounce intake by two ounces."
+      ]
     },
     {
       "id": "cm-io-2",
       "topic": "Intake & Output (mL / oz)",
       "scenario": "For lunch, a resident consumes 6 oz of hot tea, half of an 8 oz milk carton, and a 120 mL bowl of clear broth.",
       "prompt": "What is the resident's total lunch liquid intake in mL? (1 fl oz = 30 mL)",
-      "choices": ["360 mL", "420 mL", "480 mL", "540 mL"],
-      "answer": 1,
+      "choices": [
+        "360 mL",
+        "480 mL",
+        "540 mL",
+        "420 mL"
+      ],
+      "answer": 3,
       "workedSteps": [
         "Convert tea to mL: 6 oz × 30 mL = 180 mL.",
         "Half of an 8 oz milk carton is 4 oz: 4 oz × 30 mL = 120 mL.",
         "Add the broth already in mL: 180 + 120 + 120 = 420 mL."
       ],
-      "workplaceTip": "Count foods that turn liquid at room temperature—such as broth, gelatin, popsicles, and ice cream—as fluid intake."
+      "workplaceTip": "Count foods that turn liquid at room temperature—such as broth, gelatin, popsicles, and ice cream—as fluid intake.",
+      "choiceRationales": [
+        "Totaling 360 mL misses 2 ounces (60 mL) of fluid—for example, counting only 2 oz of milk instead of half of the 8 oz carton (4 oz = 120 mL).",
+        "Recording 480 mL adds an extra 60 mL above the true sum of 180 mL tea + 120 mL milk + 120 mL clear broth.",
+        "Recording 540 mL happens if you count the entire 8 oz milk carton (240 mL) instead of the half carton (4 oz = 120 mL) the resident actually drank.",
+        "Correct. Convert 6 oz tea to 180 mL and half an 8 oz milk carton (4 oz) to 120 mL, then add the 120 mL broth: 180 + 120 + 120 = 420 mL."
+      ]
     },
     {
       "id": "cm-io-3",
       "topic": "Intake & Output (mL / oz)",
       "scenario": "During your day shift, you measure a resident's urine output in a graduated container three times: 250 mL at 0900, 325 mL at 1300, and 175 mL at 1630.",
       "prompt": "What is the total urine output for the shift?",
-      "choices": ["650 mL", "700 mL", "750 mL", "825 mL"],
-      "answer": 2,
+      "choices": [
+        "650 mL",
+        "750 mL",
+        "700 mL",
+        "825 mL"
+      ],
+      "answer": 1,
       "workedSteps": [
         "Add the first two measurements: 250 mL + 325 mL = 575 mL.",
         "Add the third measurement: 575 mL + 175 mL = 750 mL.",
         "Report the total shift output as 750 mL."
       ],
-      "workplaceTip": "Always place the graduated cylinder on a flat surface and read the measurement at eye level before emptying."
+      "workplaceTip": "Always place the graduated cylinder on a flat surface and read the measurement at eye level before emptying.",
+      "choiceRationales": [
+        "Adding up to 650 mL drops 100 mL during addition, likely from failing to carry the hundred when combining 575 mL and 175 mL.",
+        "Correct. Sum all three measured voids across the day shift: 250 mL + 325 mL = 575 mL, then 575 mL + 175 mL = 750 mL.",
+        "Totaling 700 mL undercounts the combined tens and ones (25 + 75 = 100 mL), leaving 50 mL out of the shift urine output record.",
+        "Recording 825 mL overstates output by 75 mL, which occurs if 250 + 325 + 175 is misadded as 650 + 175 instead of 575 + 175."
+      ]
     },
     {
       "id": "cm-io-4",
       "topic": "Intake & Output (mL / oz)",
       "scenario": "Over an 8-hour shift, a patient has a total liquid intake of 1,200 mL and a total measured urine output of 950 mL.",
       "prompt": "What is the patient's net fluid balance (Intake minus Output)?",
-      "choices": ["+250 mL", "-250 mL", "+350 mL", "+150 mL"],
-      "answer": 0,
+      "choices": [
+        "-250 mL",
+        "+350 mL",
+        "+250 mL",
+        "+150 mL"
+      ],
+      "answer": 2,
       "workedSteps": [
         "Use the formula: Fluid Balance = Total Intake − Total Output.",
         "Subtract: 1,200 mL − 950 mL = +250 mL.",
         "A positive balance means intake exceeded output by 250 mL."
       ],
-      "workplaceTip": "Report unusually low urine output or large sudden imbalances to the charge nurse right away."
+      "workplaceTip": "Report unusually low urine output or large sudden imbalances to the charge nurse right away.",
+      "choiceRationales": [
+        "A negative sign means urine output exceeded fluid intake (950 − 1,200), whereas this patient took in 250 mL more liquid than they voided.",
+        "Subtracting 950 from 1,200 gives 250 rather than 350; getting +350 mL results from forgetting to borrow when subtracting 50 from 200.",
+        "Correct. Net fluid balance equals Total Intake minus Total Output: 1,200 mL − 950 mL = +250 mL, a positive net balance.",
+        "Getting +150 mL miscalculates 1,200 − 950 by 100 mL, as if total intake had been 1,100 mL instead of the charted 1,200 mL."
+      ]
     },
     {
       "id": "cm-metric-1",
       "topic": "Weight & Temperature",
       "scenario": "A new clinic patient weighs 154 lb on a standing scale, and the electronic health record requires kilograms.",
       "prompt": "Using 1 kg = 2.2 lb, what is 154 lb in kilograms (kg)?",
-      "choices": ["65 kg", "70 kg", "77 kg", "84 kg"],
-      "answer": 1,
+      "choices": [
+        "70 kg",
+        "65 kg",
+        "77 kg",
+        "84 kg"
+      ],
+      "answer": 0,
       "workedSteps": [
         "To convert pounds (lb) to kilograms (kg), divide by 2.2.",
         "154 ÷ 2.2 = 70.",
         "Record the patient's weight as 70 kg."
       ],
-      "workplaceTip": "Sanity check: a person's weight in kilograms is always less than half of their weight in pounds."
+      "workplaceTip": "Sanity check: a person's weight in kilograms is always less than half of their weight in pounds.",
+      "choiceRationales": [
+        "Correct. Divide pounds by 2.2 to convert to kilograms: 154 ÷ 2.2 = 70 kg, which is just under half of the weight in pounds.",
+        "Sixty-five kilograms equals 143 lb (65 × 2.2), which is 11 pounds lighter than the patient’s measured standing weight of 154 lb.",
+        "Dividing 154 by 2 instead of 2.2 gives 77 kg, overestimating the metric weight by 7 kg and risking inaccurate weight-based dosing.",
+        "Eighty-four kilograms equals roughly 185 lb (84 × 2.2), which is far too heavy because kilograms must always be less than half the pound value."
+      ]
     },
     {
       "id": "cm-metric-2",
       "topic": "Weight & Temperature",
       "scenario": "A resident's medical chart lists a weight of 65 kg, and the family asks how much that is in pounds.",
       "prompt": "Using 1 kg = 2.2 lb, what is 65 kg in pounds (lb)?",
-      "choices": ["130 lb", "138 lb", "143 lb", "152 lb"],
-      "answer": 2,
+      "choices": [
+        "130 lb",
+        "138 lb",
+        "152 lb",
+        "143 lb"
+      ],
+      "answer": 3,
       "workedSteps": [
         "To convert kilograms (kg) to pounds (lb), multiply by 2.2.",
         "Break it down: (65 × 2) + (65 × 0.2) = 130 + 13 = 143.",
         "Therefore, 65 kg equals 143 lb."
       ],
-      "workplaceTip": "Always double-check whether the scale is set to lb or kg before recording—mixing units can cause serious medication dosing errors."
+      "workplaceTip": "Always double-check whether the scale is set to lb or kg before recording—mixing units can cause serious medication dosing errors.",
+      "choiceRationales": [
+        "Multiplying 65 kg by 2 instead of 2.2 yields 130 lb, leaving out the extra 0.2 × 65 = 13 lb needed for an accurate metric conversion.",
+        "One hundred thirty-eight pounds adds only 8 lb instead of 13 lb to 130 lb (65 × 0.2 = 13), understating the resident’s weight by 5 lb.",
+        "One hundred fifty-two pounds corresponds to roughly 69 kg (152 ÷ 2.2), overstating a 65 kg chart weight by 9 pounds.",
+        "Correct. Multiply kilograms by 2.2 to convert to pounds: (65 × 2) + (65 × 0.2) = 130 + 13 = 143 lb."
+      ]
     },
     {
       "id": "cm-metric-3",
       "topic": "Weight & Temperature",
       "scenario": "A digital hospital thermometer reads 38.0 °C during evening rounds.",
       "prompt": "Convert 38.0 °C to degrees Fahrenheit using °F = (°C × 1.8) + 32.",
-      "choices": ["99.2 °F", "100.4 °F", "101.6 °F", "98.6 °F"],
+      "choices": [
+        "99.2 °F",
+        "100.4 °F",
+        "101.6 °F",
+        "98.6 °F"
+      ],
       "answer": 1,
       "workedSteps": [
         "Multiply Celsius by 1.8: 38.0 × 1.8 = 68.4.",
         "Add 32: 68.4 + 32 = 100.4.",
         "38.0 °C equals 100.4 °F (a common clinical fever threshold)."
       ],
-      "workplaceTip": "In many healthcare facilities, 38.0 °C (100.4 °F) or higher is an immediate trigger to notify the supervising nurse."
+      "workplaceTip": "In many healthcare facilities, 38.0 °C (100.4 °F) or higher is an immediate trigger to notify the supervising nurse.",
+      "choiceRationales": [
+        "Ninety-nine point two degrees Fahrenheit equals about 37.3 °C, which understates 38.0 °C by 1.2 °F and could miss a reportable clinical fever.",
+        "Correct. Multiply 38.0 by 1.8 to get 68.4, then add 32 to reach 100.4 °F—a standard clinical fever alert threshold.",
+        "One hundred one point six degrees Fahrenheit converts to about 38.7 °C, adding an extra 1.2 °F beyond (38.0 × 1.8) + 32.",
+        "Ninety-eight point six degrees Fahrenheit corresponds to normal body temperature of 37.0 °C, not an elevated reading of 38.0 °C."
+      ]
     },
     {
       "id": "cm-metric-4",
       "topic": "Weight & Temperature",
       "scenario": "A resident's oral temperature reads 98.6 °F on a standard thermometer, and the chart uses Celsius.",
       "prompt": "Convert 98.6 °F to degrees Celsius using °C = (°F − 32) ÷ 1.8.",
-      "choices": ["36.0 °C", "36.5 °C", "37.0 °C", "37.8 °C"],
+      "choices": [
+        "36.0 °C",
+        "36.5 °C",
+        "37.0 °C",
+        "37.8 °C"
+      ],
       "answer": 2,
       "workedSteps": [
         "Subtract 32 from Fahrenheit: 98.6 − 32 = 66.6.",
         "Divide by 1.8: 66.6 ÷ 1.8 = 37.0.",
         "Therefore, 98.6 °F equals 37.0 °C."
       ],
-      "workplaceTip": "Memorize two anchor points: 37.0 °C = 98.6 °F (average normal) and 38.0 °C = 100.4 °F (fever alert)."
+      "workplaceTip": "Memorize two anchor points: 37.0 °C = 98.6 °F (average normal) and 38.0 °C = 100.4 °F (fever alert).",
+      "choiceRationales": [
+        "Thirty-six point zero degrees Celsius converts to 96.8 °F (36.0 × 1.8 + 32), which is 1.8 °F below the resident’s 98.6 °F thermometer reading.",
+        "Thirty-six point five degrees Celsius equals 97.7 °F, which is 0.9 °F cooler than the measured oral temperature of 98.6 °F.",
+        "Correct. Subtract 32 from 98.6 to get 66.6, then divide 66.6 by 1.8 to reach 37.0 °C—the standard normal body temperature anchor.",
+        "Thirty-seven point eight degrees Celsius equals 100.0 °F (37.8 × 1.8 + 32), placing the reading near fever range rather than normal 98.6 °F."
+      ]
     },
     {
       "id": "cm-vitals-1",
       "topic": "Vital Signs",
       "scenario": "You check a resident's radial pulse for 30 seconds. The rhythm feels completely regular, and you count 38 beats.",
       "prompt": "What is the resident's pulse rate in beats per minute (bpm)?",
-      "choices": ["68 bpm", "72 bpm", "76 bpm", "82 bpm"],
-      "answer": 2,
+      "choices": [
+        "76 bpm",
+        "68 bpm",
+        "72 bpm",
+        "82 bpm"
+      ],
+      "answer": 0,
       "workedSteps": [
         "Because 30 seconds is half of one full minute, multiply the count by 2.",
         "38 beats × 2 = 76 beats per minute (bpm).",
         "76 bpm falls comfortably within the normal adult resting range of 60–100 bpm."
       ],
-      "workplaceTip": "If a pulse ever feels irregular, unusually fast, or unusually slow, always count for one full 60 seconds and inform the nurse."
+      "workplaceTip": "If a pulse ever feels irregular, unusually fast, or unusually slow, always count for one full 60 seconds and inform the nurse.",
+      "choiceRationales": [
+        "Correct. Because 30 seconds is half of a minute, double the regular 30-second radial pulse count: 38 × 2 = 76 beats per minute.",
+        "Sixty-eight beats per minute equals 34 × 2, which undercounts the 38 beats felt during the 30-second radial pulse check by 8 bpm.",
+        "Seventy-two beats per minute corresponds to 36 beats in 30 seconds rather than 38, likely from dropping the carry when doubling 38.",
+        "Eighty-two beats per minute equals 41 × 2, overstating the resident’s measured 30-second radial pulse count by 6 beats per minute."
+      ]
     },
     {
       "id": "cm-vitals-2",
       "topic": "Vital Signs",
       "scenario": "While keeping your fingers gently on the resident's wrist after checking the pulse, you observe 9 full, regular breaths in 30 seconds.",
       "prompt": "What is the resident's respiration rate in breaths per minute?",
-      "choices": ["14 breaths/min", "18 breaths/min", "22 breaths/min", "27 breaths/min"],
-      "answer": 1,
+      "choices": [
+        "14 breaths/min",
+        "22 breaths/min",
+        "27 breaths/min",
+        "18 breaths/min"
+      ],
+      "answer": 3,
       "workedSteps": [
         "Multiply the 30-second breath count by 2 to get a full 60-second rate.",
         "9 breaths × 2 = 18 breaths per minute.",
         "18 breaths/min is within the normal adult resting range of 12–20 breaths/min."
       ],
-      "workplaceTip": "Do not announce when you start counting respirations—patients naturally change their breathing when they know you are watching."
+      "workplaceTip": "Do not announce when you start counting respirations—patients naturally change their breathing when they know you are watching.",
+      "choiceRationales": [
+        "Fourteen breaths per minute would come from counting 7 breaths in 30 seconds rather than the 9 full breaths observed.",
+        "Twenty-two breaths per minute corresponds to 11 breaths in 30 seconds and would falsely place a normal breathing rate above the 12–20 adult range.",
+        "Multiplying 9 breaths by 3 instead of 2 gives 27 breaths per minute, using the wrong time factor for a 30-second half-minute count.",
+        "Correct. Double the 30-second count to find the full 60-second rate: 9 × 2 = 18 breaths per minute, within the normal 12–20 adult range."
+      ]
     },
     {
       "id": "cm-vitals-3",
       "topic": "Vital Signs",
       "scenario": "During a quick routine check of a strong, regular radial pulse, you count 21 beats in 15 seconds.",
       "prompt": "What is the calculated pulse rate in beats per minute (bpm)?",
-      "choices": ["63 bpm", "74 bpm", "84 bpm", "92 bpm"],
-      "answer": 2,
+      "choices": [
+        "63 bpm",
+        "84 bpm",
+        "74 bpm",
+        "92 bpm"
+      ],
+      "answer": 1,
       "workedSteps": [
         "There are four 15-second intervals in 60 seconds (60 ÷ 15 = 4).",
         "Multiply the 15-second count by 4: 21 × 4 = 84 bpm.",
         "Note: On Maine CNA certification exams, always count a full 60 seconds when required by your evaluator."
       ],
-      "workplaceTip": "Never use your thumb to take a resident's pulse because your thumb has its own noticeable pulse."
+      "workplaceTip": "Never use your thumb to take a resident's pulse because your thumb has its own noticeable pulse.",
+      "choiceRationales": [
+        "Multiplying 21 beats by 3 instead of 4 gives 63 bpm, forgetting that four 15-second quarters make up one full 60-second minute.",
+        "Correct. Because 60 ÷ 15 = 4, multiply the 15-second regular pulse count by 4: 21 × 4 = 84 beats per minute.",
+        "Getting 74 bpm miscalculates 21 × 4 by 10 beats, understating the resident’s true heart rate when charting vital signs.",
+        "Ninety-two beats per minute equals 23 × 4, overstating a 21-beat 15-second count by 8 beats per minute."
+      ]
     },
     {
       "id": "cm-pay-1",
       "topic": "Shift Hours & Paycheck",
       "scenario": "You clock in for a day shift at 0700, take a 30-minute unpaid lunch break, and clock out at 1530.",
       "prompt": "How many paid hours did you work on this shift?",
-      "choices": ["7.5 hours", "8.0 hours", "8.5 hours", "9.0 hours"],
-      "answer": 1,
+      "choices": [
+        "8.0 hours",
+        "7.5 hours",
+        "8.5 hours",
+        "9.0 hours"
+      ],
+      "answer": 0,
       "workedSteps": [
         "Find total time from 0700 (7:00 AM) to 1530 (3:30 PM): 15.5 − 7.0 = 8.5 hours.",
         "Subtract the 30-minute (0.5 hour) unpaid lunch break: 8.5 − 0.5 = 8.0 hours.",
         "You earned 8.0 paid hours for the shift."
       ],
-      "workplaceTip": "Check your weekly timecard before payroll closes to verify every clock-in, clock-out, and lunch punch is accurate."
+      "workplaceTip": "Check your weekly timecard before payroll closes to verify every clock-in, clock-out, and lunch punch is accurate.",
+      "choiceRationales": [
+        "Correct. Elapsed time from 0700 to 1530 is 8.5 hours, and subtracting the 30-minute (0.5-hour) unpaid lunch break leaves 8.0 paid hours.",
+        "Seven point five hours subtracts a full 60-minute unpaid break from the 8.5-hour shift instead of the scheduled 30-minute lunch.",
+        "Eight point five hours measures the total clock-in to clock-out span without deducting the 30-minute unpaid lunch break.",
+        "Nine point zero hours adds 30 minutes to the elapsed shift span rather than subtracting the unpaid 30-minute meal period."
+      ]
     },
     {
       "id": "cm-pay-2",
       "topic": "Shift Hours & Paycheck",
       "scenario": "A CNA earns $20.00 per hour and works 46 hours in one workweek (40 regular hours plus 6 overtime hours paid at 1.5× the regular rate).",
       "prompt": "What is the CNA's gross pay before taxes for that week?",
-      "choices": ["$920.00", "$950.00", "$980.00", "$1,040.00"],
+      "choices": [
+        "$920.00",
+        "$950.00",
+        "$980.00",
+        "$1,040.00"
+      ],
       "answer": 2,
       "workedSteps": [
         "Calculate regular pay: 40 hours × $20.00 = $800.00.",
         "Find the 1.5× overtime hourly rate: $20.00 × 1.5 = $30.00/hour.",
         "Calculate overtime pay (6 × $30.00 = $180.00) and add: $800.00 + $180.00 = $980.00."
       ],
-      "workplaceTip": "Under Maine and federal wage rules, non-exempt hourly workers earn at least 1.5× regular pay for hours worked over 40 in a workweek."
+      "workplaceTip": "Under Maine and federal wage rules, non-exempt hourly workers earn at least 1.5× regular pay for hours worked over 40 in a workweek.",
+      "choiceRationales": [
+        "Paying $920.00 multiplies all 46 hours by the $20.00 base rate, omitting the extra $10.00/hour overtime premium on the 6 hours over 40.",
+        "Totaling $950.00 adds only half of the overtime premium ($5.00/hour instead of $10.00/hour) to the 6 overtime hours.",
+        "Correct. Regular pay is 40 × $20.00 = $800.00, and 6 overtime hours at $30.00/hour (1.5×) earn $180.00, totaling $980.00 gross.",
+        "Totaling $1,040.00 pays the 6 overtime hours at double time ($40.00/hour = $240.00) rather than the required 1.5× overtime rate ($30.00/hour)."
+      ]
     },
     {
       "id": "cm-pay-3",
       "topic": "Shift Hours & Paycheck",
       "scenario": "A healthcare worker's base pay is $22.00/hour, plus a $2.00/hour evening shift differential. They work 36 evening hours this week.",
       "prompt": "What is the worker's gross weekly pay before taxes?",
-      "choices": ["$792.00", "$828.00", "$864.00", "$888.00"],
-      "answer": 2,
+      "choices": [
+        "$792.00",
+        "$828.00",
+        "$888.00",
+        "$864.00"
+      ],
+      "answer": 3,
       "workedSteps": [
         "Add the evening differential to base pay: $22.00 + $2.00 = $24.00/hour.",
         "Multiply the effective hourly rate by hours worked: 36 × $24.00.",
         "36 × 20 = 720 and 36 × 4 = 144; 720 + 144 = $864.00."
       ],
-      "workplaceTip": "Always check your pay stub to confirm evening, night, or weekend shift differentials were applied to all eligible hours."
+      "workplaceTip": "Always check your pay stub to confirm evening, night, or weekend shift differentials were applied to all eligible hours.",
+      "choiceRationales": [
+        "Multiplying 36 hours by only the $22.00 base rate gives $792.00, omitting $72.00 in earned evening shift differential pay.",
+        "Totaling $828.00 applies only a $1.00/hour shift differential ($23.00 × 36) instead of the full $2.00/hour evening differential.",
+        "Totaling $888.00 adds an extra $24.00 (one extra hour at $24.00/hour) above the 36 evening hours actually worked.",
+        "Correct. Add the $2.00 differential to the $22.00 base rate for $24.00/hour, then multiply by 36 evening hours: 36 × $24.00 = $864.00."
+      ]
     }
   ]
 }

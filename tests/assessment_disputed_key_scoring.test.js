@@ -43,6 +43,63 @@ describe('Disputed assessment keys', () => {
     expect(live.presentationQuestionIsGameScorable(corrected)).toBe(true);
   });
 
+  it.each([
+    [{ correctIndex: 1 }, 'Wood'],
+    [{ correctAnswer: '', correctIndex: 1 }, 'Wood'],
+    [{ correctAnswer: '  ', correctIndex: 1 }, 'Wood'],
+    [{ correctAnswer: 'B' }, 'Wood'],
+    [{ correctAnswer: 'B' }, 'B'],
+    [{ correctAnswer: '1' }, 'Wood'],
+    [{ correctAnswer: 1 }, 'Wood'],
+    [{ correctAnswer: 1 }, 1],
+    [{ correctAnswer: 0 }, 'Copper'],
+  ])('respects imported key %j checked as %j in live, team and solo practice', (fields, checkedKey) => {
+    const row = { ...disputed, correctAnswer: undefined, ...fields,
+      keyCheck: { status: 'disputed', checkedKey },
+      hint: 'Try the marked choice.', hintSteps: ['Try the marked choice.'],
+      answerExplanation: 'Earlier key', factCheck: '[[KEY:DISPUTED:1]] Use Copper.' };
+    const snapshot = JSON.stringify(row);
+    for (const check of [live.isAnswerKeyDisputed, base.isAnswerKeyDisputed, solo.isAnswerKeyDisputed]) {
+      expect(check(row)).toBe(true);
+    }
+    expect(live.describePresentationCorrectAnswer(row)).toBe('');
+    expect(live.gradePresentationResponse({ answer: 1 }, row)).toMatchObject({ evaluable: false });
+    expect(() => base.createSession({ questions: [row] })).toThrow(/valid answer key/);
+    const quest = solo.createSession(base, { data: { questions: [row] } });
+    const item = quest.solo.bank[0];
+    expect(item).toMatchObject({ selfReviewRequired: true, hint: '', hintSteps: [], explanation: '' });
+    expect(solo.answerGuide(item)).not.toMatch(/Copper|Wood|Earlier key/);
+    expect(solo.grade({ ...item, selfReviewRequired: false }, { answerIndex: 1 }).complete).toBe(false);
+    expect(JSON.stringify(row)).toBe(snapshot);
+  });
+
+  it.each([
+    [['1', '2'], 1, 1],
+    [['1', '2'], '1', 0],
+    [['Rock', 'Tree'], '1', 1],
+    [['B', 'A'], 'B', 0],
+    [['Rock', 'Tree'], 'B', 1],
+  ])('grades %j keyed as %j the same in live, team and solo practice', (options, correctAnswer, index) => {
+    const row = { ...question, options, correctAnswer, answerExplanation: 'An authored note.' };
+    const team = base.createSession({ questions: [row] }).assessmentBank.items[0];
+    const item = solo.createSession(base, { data: { questions: [row] } }).solo.bank[0];
+    expect(team).toMatchObject({ correctIndex: index, explanation: row.answerExplanation });
+    expect(item).toMatchObject({ correctIndex: index, explanation: row.answerExplanation });
+    expect(live.resolveStoredChoiceIndex(row)).toBe(index);
+    expect(solo.grade(item, { answerIndex: index })).toMatchObject({ correct: true, gradable: true });
+    expect(solo.grade(item, { answerIndex: 1 - index })).toMatchObject({ correct: false, gradable: true });
+  });
+
+  it('keeps a corrected index gradable and shows the authored explanation instead of an obsolete review', () => {
+    const row = { ...disputed, correctAnswer: '', correctIndex: 1, answerExplanation: 'The checked material changed.' };
+    const confirmed = { ...row, keyCheck: { checkedKey: 'Wood', status: 'confirmed' }, factCheck: '[[KEY:CONFIRMED]] Checked note' };
+    const items = solo.createSession(base, { data: { questions: [row, confirmed] } }).solo.bank;
+    expect(items[0].explanation).toBe(row.answerExplanation);
+    expect(items[1].explanation).toBe('Checked note');
+    expect(solo.grade(items[0], { answerIndex: 1 })).toMatchObject({ correct: true, gradable: true });
+    expect(base.createSession({ questions: [row] }).assessmentBank.items[0].correctIndex).toBe(1);
+  });
+
   it('excludes disputed class checks while retaining corrected keys and accurate source coverage', () => {
     const quest = base.createSession({ questions: [disputed, corrected, question] });
     expect(quest.excludedQuestions).toBe(1);

@@ -201,7 +201,7 @@ const UTILITY_SHIM = `
   .bg-orange-50{background-color:#fff7ed;} .bg-orange-100\\/50{background-color:rgba(255,237,213,.5);}
   .bg-red-50{background-color:#fef2f2;} .bg-red-100{background-color:#fee2e2;} .bg-red-200{background-color:#fecaca;}
   .bg-rose-50{background-color:#fff1f2;} .bg-rose-100{background-color:#ffe4e6;} .bg-rose-600{background-color:#e11d48;}
-  .bg-teal-50{background-color:#f0fdfa;} .bg-teal-50\\/60{background-color:rgba(240,253,250,.6);} .bg-teal-50\\/70{background-color:rgba(240,253,250,.7);} .bg-teal-50\\/80{background-color:rgba(240,253,250,.8);} .bg-teal-50\\/90{background-color:rgba(240,253,250,.9);} .bg-teal-100{background-color:#ccfbf1;} .bg-teal-600{background-color:#0d9488;} .bg-teal-700{background-color:#0f766e;}
+  .bg-teal-50{background-color:#f0fdfa;} .bg-teal-50\\/60{background-color:rgba(240,253,250,.6);} .bg-teal-50\\/70{background-color:rgba(240,253,250,.7);} .bg-teal-50\\/80{background-color:rgba(240,253,250,.8);} .bg-teal-50\\/90{background-color:rgba(240,253,250,.9);} .bg-teal-100{background-color:#ccfbf1;} .bg-teal-600{background-color:#0d9488;} .bg-teal-700{background-color:#0f766e;} .bg-teal-800{background-color:#115e59;}
   .bg-cyan-50{background-color:#ecfeff;} .bg-cyan-50\\/60{background-color:rgba(236,254,255,.6);} .bg-cyan-100{background-color:#cffafe;}
   .bg-blue-50{background-color:#eff6ff;} .bg-blue-100{background-color:#dbeafe;} .bg-blue-200{background-color:#bfdbfe;}
   .bg-purple-50{background-color:#faf5ff;} .bg-purple-100{background-color:#f3e8ff;} .bg-purple-200{background-color:#e9d5ff;}

@@ -36,7 +36,8 @@ export function makeHydrationHarness(options={}) {
  const cleanupEnd=source.indexOf('  }, [activeSessionCode, isTeacherMode, user, activeSessionAppId, liveResourceRetryEpoch]);',cleanupStart);
  const cleanupValues={...values,window:{removeEventListener:vi.fn()},debugLog:vi.fn(),unsubscribe:vi.fn(),sessionUnsubscribeRef:{current:()=>{}}};
  const cleanup=new Function(...Object.keys(cleanupValues),source.slice(cleanupStart,cleanupEnd))(...Object.values(cleanupValues));
- const lifecycleValues={...cleanupValues,hasConnectedRef:{current:true},setActiveSessionCode:vi.fn(),setSessionData:vi.fn(),_alloDisconnectStudentAi:vi.fn(),addToast:vi.fn(),t:key=>key};
+ const lifecycleValues={...cleanupValues,hasConnectedRef:{current:true},setActiveSessionCode:vi.fn(),setSessionData:vi.fn(),
+  disconnectLiveStudentMailbox:vi.fn(),_alloDisconnectStudentAi:vi.fn(),addToast:vi.fn(),t:key=>key};
  const terminal=between("              if (data && (data.isActive === false || data.status === 'ended')) {",'              if (!hasConnectedRef.current)',snapshot);
  const endSession=new Function(...Object.keys(lifecycleValues),'return data=>{'+terminal+'};')(...Object.values(lifecycleValues));
  const errorStart=source.indexOf('      }, (err) => {',snapshot)+'      }, (err) => {'.length;

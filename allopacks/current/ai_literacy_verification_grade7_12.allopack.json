@@ -51,7 +51,7 @@
           },
           {
             "id": "ail-goal-scramble",
-            "label": "Win the glossary Word Scramble",
+            "label": "Try every word in Word Scramble",
             "kind": "game",
             "gameType": "wordScramble",
             "resourceRef": "ail-glossary"
@@ -59,8 +59,9 @@
           {
             "id": "ail-goal-sort",
             "label": "Complete the AI Literacy Concept Sort",
-            "kind": "visited",
-            "resourceRef": "ail-sort"
+            "kind": "game",
+            "resourceRef": "ail-sort",
+            "gameType": "conceptSort"
           },
           {
             "id": "ail-goal-quiz",

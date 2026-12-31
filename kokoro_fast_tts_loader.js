@@ -246,7 +246,6 @@
     const INIT_STALL_TIMEOUT_MS = 35000;
     const MAX_CACHE_ENTRIES = 120;
     const CDN_ORIGIN = 'https://alloflow-cdn.pages.dev';
-    const FALLBACK_CDN_ORIGIN = 'https://apomera.github.io/AlloFlow';
 
     function resolveVoice(voice) {
         const raw = String(voice || '').trim().toLowerCase();
@@ -297,7 +296,7 @@
         }
     }
 
-    function _assetCandidates(relPath) {
+    function _assetCandidates(relPath, studentHeart) {
         const urls = [];
         const desktop = _isDesktopBundledApp();
         const offlineOnly = _isOfflineOnlyPolicy();
@@ -308,9 +307,10 @@
                 if (!desktop) urls.push(new URL('/' + relPath, href).href);
             }
         } catch (_) {}
-        if (!desktop && !offlineOnly) {
+        // A packaged desktop still uses only its own files. The worker
+        // checks consent and the exact Heart asset before any remote fetch.
+        if (!desktop && (!offlineOnly || studentHeart === 'download' || studentHeart === 'cached')) {
             urls.push(CDN_ORIGIN + '/' + relPath);
-            urls.push(FALLBACK_CDN_ORIGIN + '/' + relPath);
         }
         return Array.from(new Set(urls));
     }
@@ -318,7 +318,6 @@
     function _isAllowedCacheUrl(url) {
         if (typeof url !== 'string' || url.length > 2048 || /[\x00-\x20\x7f]/.test(url)) return false;
         if (url.indexOf(CDN_ORIGIN + '/runtime_assets/tts/') === 0) return true;
-        if (url.indexOf(FALLBACK_CDN_ORIGIN + '/runtime_assets/tts/') === 0) return true;
         try {
             const parsed = new URL(url);
             const loc = window.location;
@@ -331,23 +330,6 @@
         let s = String(rawText || '');
         if (!s) return '';
         s = s.replace(/\u00A0/g, ' ');
-
-        // Strip stray Markdown emphasis/code markers without breaking arithmetic like 3 * 4
-        s = s.replace(/^\s*#{1,6}\s+/gm, '');
-        s = s.replace(/\*\*([^*\n]+?)\*\*/g, '$1');
-        s = s.replace(/__([^_\n]+?)__/g, '$1');
-        s = s.replace(/(^|[\s([{"'\u201C\u2018])\*([^\s*][^*\n]*?[^\s*]|\S)\*(?=[\s.,!?;:)\]}"'\u201D\u2019]|$)/g, '$1$2');
-        s = s.replace(/\x60([^\x60\n]+?)\x60/g, '$1');
-        s = s.replace(/^\s*[\u2022\u25AA\u25B8]\s*/gm, '');
-        s = s.replace(/\s*[\u2022\u25AA\u25B8]\s*/g, ', ');
-
-        // Normalize Unicode subscript digits (e.g. CO₂, H₂O) before formula/math expansion
-        const SUB_DIGITS = {
-            '\u2080': '0', '\u2081': '1', '\u2082': '2', '\u2083': '3', '\u2084': '4',
-            '\u2085': '5', '\u2086': '6', '\u2087': '7', '\u2088': '8', '\u2089': '9',
-        };
-        s = s.replace(/[\u2080-\u2089]/g, (ch) => SUB_DIGITS[ch] || ch);
-
         const acronyms = [
             [/\bIEPs\b/g, 'I E Ps'],
             [/\bIEP\b/g, 'I E P'],
@@ -367,15 +349,6 @@
             [/\bLGBTQ\+/g, 'L G B T Q plus'],
             [/\bLGBTQ\b/g, 'L G B T Q'],
             [/\bUSA\b/g, 'U S A'],
-            [/\bCO2\b/g, 'C O 2'],
-            [/\bH2O2\b/g, 'H 2 O 2'],
-            [/\bH2O\b/g, 'H 2 O'],
-            [/\bO2\b/g, 'O 2'],
-            [/\bO3\b/g, 'O 3'],
-            [/\bN2\b/g, 'N 2'],
-            [/\bCH4\b/g, 'C H 4'],
-            [/\bSO2\b/g, 'S O 2'],
-            [/\bNO2\b/g, 'N O 2'],
         ];
         for (const [re, rep] of acronyms) s = s.replace(re, rep);
 
@@ -404,46 +377,12 @@
         ];
         for (const [re, rep] of abbrevs) s = s.replace(re, rep);
 
-        // Clock times (e.g. 8:30 a.m., 8:05, 8:00) & ratios (e.g. 3:4)
-        s = s.replace(/(?<![:\d])([01]?\d|2[0-3]):([0-5]\d)(?![:\d])(\s*(?:a\.?m\.?|p\.?m\.?)\b)?/gi, (match, hrStr, minStr, mer) => {
-            const hr = parseInt(hrStr, 10);
-            const min = parseInt(minStr, 10);
-            const suffix = mer || '';
-            if (min === 0) return suffix ? (hr + suffix) : (hr + " o'clock");
-            if (min < 10) return hr + ' oh ' + min + suffix;
-            return hr + ' ' + min + suffix;
-        });
-        s = s.replace(/(?<![:\d])(\d{1,3}):(\d{1,3})(?![:\d])/g, '$1 to $2');
-
-        // Temperatures & angles (e.g. 100°C, 212°F, 90°, −5°C)
-        s = s.replace(/([-\u2212])?(\d+(?:\.\d+)?)\s*\u00B0\s*([CF])\b/g, (match, sign, num, unit) => {
-            const prefix = sign ? 'minus ' : '';
-            const deg = (num === '1' || num === '1.0') ? 'degree' : 'degrees';
-            const scale = unit === 'C' ? 'Celsius' : 'Fahrenheit';
-            return prefix + num + ' ' + deg + ' ' + scale;
-        });
-        s = s.replace(/([-\u2212])?(\d+(?:\.\d+)?)\s*\u00B0/g, (match, sign, num) => {
-            const prefix = sign ? 'minus ' : '';
-            const deg = (num === '1' || num === '1.0') ? 'degree' : 'degrees';
-            return prefix + num + ' ' + deg;
-        });
-        s = s.replace(/\u00B0/g, ' degrees ');
-
-        // Exponents & superscripts (e.g. r², x³, 10^4)
-        s = s.replace(/([A-Za-z0-9)\]])\s*(?:\u00B2|\^2(?![\d]))/g, '$1 squared');
-        s = s.replace(/([A-Za-z0-9)\]])\s*(?:\u00B3|\^3(?![\d]))/g, '$1 cubed');
-        s = s.replace(/([A-Za-z0-9)\]])\^(\d+)/g, '$1 to the power of $2');
-
-        // Year ranges & numeric ranges (before subtraction so 1914-1918 reads "1914 to 1918")
         s = s.replace(/\b((?:1\d|20)\d{2})\s*[-\u2013\u2014]\s*((?:1\d|20)\d{2})\b/g, '$1 to $2');
         s = s.replace(/\b(pages?|chapters?|lines?|grades?|questions?|problems?|items?|steps?)\s+(\d+)\s*[-\u2013\u2014]\s*(\d+)\b/gi, '$1 $2 to $3');
 
-        // Mixed numbers, proper fractions, and improper fractions
         const FRAC_NUM = {
             1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five',
-            6: 'six', 7: 'seven', 8: 'eight', 9: 'nine', 10: 'ten',
-            11: 'eleven', 12: 'twelve', 13: 'thirteen', 14: 'fourteen', 15: 'fifteen',
-            16: 'sixteen', 17: 'seventeen', 18: 'eighteen', 19: 'nineteen', 20: 'twenty',
+            6: 'six', 7: 'seven', 8: 'eight', 9: 'nine', 10: 'ten', 11: 'eleven',
         };
         const FRAC_DEN = {
             2: ['half', 'halves'],
@@ -451,53 +390,24 @@
             4: ['fourth', 'fourths'],
             5: ['fifth', 'fifths'],
             6: ['sixth', 'sixths'],
-            7: ['seventh', 'sevenths'],
             8: ['eighth', 'eighths'],
-            9: ['ninth', 'ninths'],
             10: ['tenth', 'tenths'],
             12: ['twelfth', 'twelfths'],
-            16: ['sixteenth', 'sixteenths'],
-            100: ['hundredth', 'hundredths'],
         };
-        const formatFraction = (num, den) => {
-            if (!FRAC_NUM[num] || !FRAC_DEN[den]) return null;
+        s = s.replace(/(?<![\/\d])(\d{1,2})\/(\d{1,2})(?![\/\d])/g, (match, numStr, denStr) => {
+            const num = parseInt(numStr, 10);
+            const den = parseInt(denStr, 10);
+            if (!FRAC_NUM[num] || !FRAC_DEN[den] || num >= den) return match;
             return FRAC_NUM[num] + ' ' + (num === 1 ? FRAC_DEN[den][0] : FRAC_DEN[den][1]);
-        };
-        s = s.replace(/(?<![\/\d])(\d+)\s+(\d{1,2})\/(\d{1,3})(?![\/\d])/g, (match, wholeStr, numStr, denStr) => {
-            const num = parseInt(numStr, 10);
-            const den = parseInt(denStr, 10);
-            if (num >= den) return match;
-            const frac = formatFraction(num, den);
-            return frac ? (wholeStr + ' and ' + frac) : match;
-        });
-        s = s.replace(/(?<![\/\d])(\d{1,2})\/(\d{1,3})(?![\/\d])/g, (match, numStr, denStr) => {
-            const num = parseInt(numStr, 10);
-            const den = parseInt(denStr, 10);
-            const frac = formatFraction(num, den);
-            return frac || match;
         });
 
-        // Math symbols & operators (avoiding HTML tags and prose hyphens)
-        s = s.replace(/\s*\u2260\s*/g, ' does not equal ');
-        s = s.replace(/\s*\u2264\s*/g, ' is less than or equal to ');
-        s = s.replace(/\s*\u2265\s*/g, ' is greater than or equal to ');
-        s = s.replace(/\s*\u2248\s*/g, ' is approximately ');
-        s = s.replace(/\u00B1\s*(\d+(?:\.\d+)?)/g, ' plus or minus $1');
-        s = s.replace(/\s*\u00B1\s*/g, ' plus or minus ');
-        s = s.replace(/\u221A\s*([A-Za-z0-9(]+)/g, ' the square root of $1');
-        s = s.replace(/\u221A/g, ' square root of ');
-        s = s.replace(/\u03C0/g, ' pi ');
-        s = s.replace(/\s*\u00D7\s*/g, ' times ');
-        s = s.replace(/(\d)\s*\*\s*(\d)/g, '$1 times $2');
-        s = s.replace(/\s*\u00F7\s*/g, ' divided by ');
-        s = s.replace(/(\d)\s*<\s*(?=[A-Za-z0-9(\[-])|([A-Za-z0-9)\]])\s*<\s*(?=\d)|([A-Za-z0-9)\]])\s+<\s+(?=[A-Za-z0-9(\[-])/g, (m, a, b, c) => (a || b || c) + ' is less than ');
-        s = s.replace(/(\d)\s*>\s*(?=[A-Za-z0-9(\[-])|([A-Za-z0-9)\]])\s*>\s*(?=\d)|([A-Za-z0-9)\]])\s+>\s+(?=[A-Za-z0-9(\[-])/g, (m, a, b, c) => (a || b || c) + ' is greater than ');
-        s = s.replace(/([A-Za-z0-9)\]])\s*\u2212\s*(?=[A-Za-z0-9(\[])/g, '$1 minus ');
-        s = s.replace(/\u2212\s*(\d+(?:\.\d+)?)/g, 'minus $1');
-        s = s.replace(/(\d)\s+-\s+(?=[A-Za-z0-9(\[])|([A-Za-z0-9)\]])\s+-\s+(?=\d)/g, (m, a, b) => (a || b) + ' minus ');
-        s = s.replace(/([A-Za-z0-9)\]])\s*=\s*(?=[A-Za-z0-9(\[-])/g, '$1 equals ');
-        s = s.replace(/([A-Za-z0-9)\]])\s+\+\s+(?=[A-Za-z0-9(\[])/g, '$1 plus ');
-        s = s.replace(/\b(is|was|are|were)\s+([A-Za-z0-9.]+)\s+is\s+(less|greater|approximately)\b/gi, '$1 $2 $3');
+        s = s.replace(/\s*≠\s*/g, ' does not equal ');
+        s = s.replace(/\s*≤\s*/g, ' is less than or equal to ');
+        s = s.replace(/\s*≥\s*/g, ' is greater than or equal to ');
+        s = s.replace(/\s*×\s*/g, ' times ');
+        s = s.replace(/\s*÷\s*/g, ' divided by ');
+        s = s.replace(/([A-Za-z0-9)\]])\s*=\s*([A-Za-z0-9(\[-])/g, '$1 equals $2');
+        s = s.replace(/([A-Za-z0-9)\]])\s+\+\s+([A-Za-z0-9(\[])/g, '$1 plus $2');
 
         return s.replace(/[ \t]{2,}/g, ' ').trim();
     }
@@ -1691,7 +1601,11 @@ function tokenize(ps) {
             return true;
         }
 
-        async function _fetchVerifiedAsset(spec, candidates, offlineOnly) {
+        async function _fetchVerifiedAsset(spec, candidates, offlineOnly, studentHeart) {
+            // The opt-in is confined to these three public, integrity-pinned
+            // files for this init. Never relax the worker's offline policy.
+            const heartFile = spec.path === ASSETS.model.path || spec.path === ASSETS.lexicon.path || spec.path === ASSETS.tokenizer.path;
+            const heartUrl = studentHeart && heartFile ? 'https://alloflow-cdn.pages.dev/' + spec.path : null;
             const cacheKey = (candidates && candidates[candidates.length - 1]) || ('https://alloflow-cdn.pages.dev/' + spec.path);
             for (const url of candidates) {
                 try {
@@ -1705,16 +1619,17 @@ function tokenize(ps) {
                     if (hit && hit.ok && hit.buffer && await _verifyAssetBytes(hit.buffer, spec)) return hit.buffer;
                 } catch (_) {}
             }
+            if (studentHeart === 'cached') throw new Error('Saved voice file unavailable');
             let lastErr = null;
             for (const url of candidates) {
-                const isRemoteHttps = /^https:\\/\\//i.test(url);
-                if (offlineOnly && isRemoteHttps) {
+                const isWebUrl = /^https?:/i.test(url);
+                if (offlineOnly && isWebUrl && !(studentHeart === 'download' && url === heartUrl)) {
                     try {
                         if (typeof self.location === 'object' && new URL(url).origin !== self.location.origin) continue;
                     } catch (_) { continue; }
                 }
                 try {
-                    const init = isRemoteHttps ? { credentials: 'omit', referrerPolicy: 'no-referrer' } : undefined;
+                    const init = isWebUrl ? { credentials: 'omit', referrerPolicy: 'no-referrer' } : undefined;
                     const res = await fetch(url, init);
                     if (!res.ok) { lastErr = new Error('HTTP ' + res.status + ' for ' + spec.path); continue; }
                     const buf = await res.arrayBuffer();
@@ -1734,12 +1649,12 @@ function tokenize(ps) {
             throw lastErr || new Error('Could not load ' + spec.path);
         }
 
-        const _ABBREV = /(?:^|[\\s"\u201C(])(?:Mr|Mrs|Ms|Dr|St|Jr|Sr|Prof|Rev|Gen|Gov|Sen|Rep|Capt|Lt|Col|Sgt|Adm|Mt|Ft|No|Nos|vs|etc|Inc|Ltd|Co|Corp|Bros|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec|[A-Z]|(?:[A-Za-z]\\.)+[A-Za-z])\\.$/;
-        const _END = /[.!?\u2026]["\u201D\u2019')\\]]*$/;
-        const _BREAK = /\\s+(?=[A-Z"\u201C(\\d])/g;
+        const _ABBREV = /(?:^|[\s"\u201C(])(?:Mr|Mrs|Ms|Dr|St|Jr|Sr|Prof|Rev|Gen|Gov|Sen|Rep|Capt|Lt|Col|Sgt|Adm|Mt|Ft|No|Nos|vs|etc|Inc|Ltd|Co|Corp|Bros|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec|[A-Z]|(?:[A-Za-z]\.)+[A-Za-z])\.$/;
+        const _END = /[.!?\u2026]["\u201D\u2019')\]]*$/;
+        const _BREAK = /\s+(?=[A-Z"\u201C(\d])/g;
 
         function splitSentences(text) {
-            const t = String(text || '').replace(/\\s+/g, ' ').trim();
+            const t = String(text || '').replace(/\s+/g, ' ').trim();
             if (!t) return [];
             const pieces = [];
             let start = 0;
@@ -1859,7 +1774,7 @@ function tokenize(ps) {
         const _sessions = new Map(); // voiceId -> { session, spec }
         const _voiceCandidates = new Map();
 
-        async function _ensureCore(lexCandidates, tokCandidates, offlineOnly) {
+        async function _ensureCore(lexCandidates, tokCandidates, offlineOnly, studentHeart) {
             _offlineOnly = !!offlineOnly;
             if (_frontendReady && _ort) return;
             self.postMessage({ type: 'progress', stage: 'Loading ONNX runtime', pct: 0.1 });
@@ -1874,8 +1789,8 @@ function tokenize(ps) {
             }
             self.postMessage({ type: 'progress', stage: 'Loading English lexicon', pct: 0.3 });
             const [lexBuf, tokBuf] = await Promise.all([
-                _fetchVerifiedAsset(ASSETS.lexicon, lexCandidates, _offlineOnly),
-                _fetchVerifiedAsset(ASSETS.tokenizer, tokCandidates, _offlineOnly),
+                _fetchVerifiedAsset(ASSETS.lexicon, lexCandidates, _offlineOnly, studentHeart),
+                _fetchVerifiedAsset(ASSETS.tokenizer, tokCandidates, _offlineOnly, studentHeart),
             ]);
             const tokJson = JSON.parse(new TextDecoder('utf-8').decode(tokBuf));
             await loadTokenizer(tokJson);
@@ -1884,7 +1799,7 @@ function tokenize(ps) {
             _frontendReady = true;
         }
 
-        async function _ensureVoiceSession(voiceId, modelCandidates) {
+        async function _ensureVoiceSession(voiceId, modelCandidates, studentHeart) {
             const vid = Object.prototype.hasOwnProperty.call(ASSETS.voices, voiceId) ? voiceId : DEFAULT_VOICE_ID;
             if (_sessions.has(vid)) {
                 // Bump LRU order
@@ -1906,7 +1821,7 @@ function tokenize(ps) {
             }
 
             self.postMessage({ type: 'progress', stage: 'Loading ' + spec.name + ' (' + spec.sizeLabel + ')', pct: 0.55 });
-            const modelBuf = await _fetchVerifiedAsset(spec, cands, _offlineOnly);
+            const modelBuf = await _fetchVerifiedAsset(spec, cands, _offlineOnly, studentHeart);
             self.postMessage({ type: 'progress', stage: 'Preparing ' + spec.name + ' voice model', pct: 0.85 });
             // Phonon ONNX models trigger an ORT-1.21 GatherSliceToSplitFusion duplicate-name
             // bug under graphOptimizationLevel:'all'; Heart v2g runs cleanly on 'all'.
@@ -1976,7 +1891,7 @@ function tokenize(ps) {
             const tPh0 = performance.now();
             const barePhon = await g2p(word);
             const prefixText = (recipe && recipe.carrierPrefix) || 'Here is the word...';
-            const prefixPhon = (await g2p(prefixText)).replace(/[.…\\s]+$/, '');
+            const prefixPhon = (await g2p(prefixText)).replace(/[.…\s]+$/, '');
             timing.phonemesMs = performance.now() - tPh0;
             const sounds = _wordRecipe.soundCount(barePhon);
             const carriers = (recipe && Array.isArray(recipe.carriers) && recipe.carriers.length) ? recipe.carriers : _wordRecipe.CARRIERS;
@@ -2013,8 +1928,9 @@ function tokenize(ps) {
                     if (data.candidates && data.candidates.voices) {
                         for (const [k, v] of Object.entries(data.candidates.voices)) _voiceCandidates.set(k, v);
                     }
-                    await _ensureCore(data.candidates.lexicon, data.candidates.tokenizer, !!data.offlineOnly);
-                    await _ensureVoiceSession(vid, data.candidates.model);
+                    const studentHeart = vid === DEFAULT_VOICE_ID ? data.studentHeart : null;
+                    await _ensureCore(data.candidates.lexicon, data.candidates.tokenizer, !!data.offlineOnly, studentHeart);
+                    await _ensureVoiceSession(vid, data.candidates.model, studentHeart);
                     self.postMessage({ type: 'progress', stage: 'Ready', pct: 1.0 });
                     self.postMessage({ type: 'ready', id: data.id || '__init__', voice: vid });
                     return;
@@ -2292,7 +2208,7 @@ function tokenize(ps) {
         return map;
     }
 
-    async function init(onProgress, voiceId) {
+    async function init(onProgress, voiceId, options) {
         if (typeof onProgress === 'function') _onProgress = onProgress;
         else if (typeof onProgress === 'string' && !voiceId) voiceId = onProgress;
         if (isIosCanvasRuntime()) {
@@ -2304,8 +2220,15 @@ function tokenize(ps) {
         if (_ready && _worker && _readyVoices.has(vid)) return true;
         if (_voiceInitPromises.has(vid)) return _voiceInitPromises.get(vid);
 
+        const studentHeart = options?.studentHeart;
+        if (studentHeart && (vid !== DEFAULT_FAST_VOICE_ID || !['cached', 'download'].includes(studentHeart))) return false;
+        const downloadBlocked = () => studentHeart === 'download' && (window.__alloLearnerRoleActive !== true
+            || window.__alloOfflineOnly === true || window.__alloAiSecretsLocked === true || window.navigator?.onLine === false
+            || window.AlloModules?.AlloCommands?.modelCache?.policy?.() === 'off');
+        if (downloadBlocked()) return false;
         const promise = (async () => {
             const w = await _createWorker();
+            if (downloadBlocked()) return false;
             const initId = '__init_' + vid + '_' + (++_msgId);
             return await new Promise((resolve, reject) => {
                 _pending.set(initId, { resolve, reject });
@@ -2314,11 +2237,12 @@ function tokenize(ps) {
                     type: 'init',
                     id: initId,
                     voice: vid,
+                    studentHeart,
                     offlineOnly: _isOfflineOnlyPolicy(),
                     candidates: {
-                        model: _assetCandidates(VOICE_BY_ID[vid].path),
-                        lexicon: _assetCandidates(ASSETS.lexicon.path),
-                        tokenizer: _assetCandidates(ASSETS.tokenizer.path),
+                        model: _assetCandidates(VOICE_BY_ID[vid].path, studentHeart),
+                        lexicon: _assetCandidates(ASSETS.lexicon.path, studentHeart),
+                        tokenizer: _assetCandidates(ASSETS.tokenizer.path, studentHeart),
                         voices: _allVoiceCandidates(),
                     },
                 });

@@ -599,7 +599,7 @@ describe('Canvas workspace recovery integration contracts', () => {
     // recovery-first ordering. Include that shared guard in the canonical anchor.
     // Community catalog deep links and modal overlays also suppress the launch pad,
     // while keeping the exact same recovery-first ordering invariant.
-    const launchPadGate = anti.indexOf('isAppReady && canvasRecoveryDecisionMade && !hasSelectedMode && !shellDeepLinkTool && window.AlloModules && window.AlloModules.LaunchPadView', recoveryGate);
+    const launchPadGate = anti.indexOf('isAppReady && canvasRecoveryDecisionMade && !hasSelectedMode && !shellDeepLinkTool && !ppsLaunchTarget && window.AlloModules && window.AlloModules.LaunchPadView', recoveryGate);
     // 2026-10-16 onboarding redesign (f3c6402f3): OnboardingCoach is no longer its own
     // gate; it renders embedded as the LaunchPad's `companion`, inside the same gate.
     const launchPadEnd = anti.indexOf('\n      })}', launchPadGate);
@@ -626,7 +626,7 @@ describe('Canvas workspace recovery integration contracts', () => {
     const gate = anti.match(/\{([^{}]+?)&&\s*React\.createElement\(window\.AlloModules\.LaunchPadView,/);
     expect(init).toBeTruthy();
     expect(gate).toBeTruthy();
-    const launches = new Function('isCanvas', 'decision', 'shellDeepLinkTool', 'hasSelectedMode', `
+    const launches = new Function('isCanvas', 'decision', 'shellDeepLinkTool', 'hasSelectedMode', 'ppsLaunchTarget', `
       const window = { AlloModules: { LaunchPadView: true } };
       const isCommunityCatalogOpen = false, catalogDeepLinkActive = false, isAppReady = true;
       const lessonDeepLinkActive = false, lessonFileHandoffActive = false, runTour = false;
@@ -638,6 +638,7 @@ describe('Canvas workspace recovery integration contracts', () => {
     expect(launches(true, true)).toBe(true);
     expect(launches(true, true, 'math')).toBe(false);
     expect(launches(true, true, null, true)).toBe(false);
+    expect(launches(true, true, null, false, {})).toBe(false);
   });
 
   it('offers an accessible decision flow and protects live student entry', () => {

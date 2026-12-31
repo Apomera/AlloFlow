@@ -150,7 +150,7 @@ function verifyBuild(options) {
     let stampedPages = 0;
     let zeroExternalCspPages = 0;
     for (const f of diskFiles) {
-      if (!/^(?:index|packets(?:-[a-z0-9-]+)?|allopedia-k3|pae-study)\.html$/i.test(f.rel)) continue;
+      if (!/^(?:index|packets(?:-[a-z0-9-]+)?|allopedia-k3|pae-study|pae-library)\.html$/i.test(f.rel)) continue;
       const html = fs.readFileSync(f.full, 'utf8');
       if (!html.includes('<meta name="alloflow-offline-only" content="1">')) {
         errors.push('--offline-only page is missing alloflow-offline-only meta tag: ' + f.rel);

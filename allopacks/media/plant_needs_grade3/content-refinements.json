@@ -3,7 +3,7 @@
     "resourceId": "pl-directions",
     "path": "data.body",
     "from": "**Due:** (your teacher will tell you)\n\nA seed looks like a tiny dead pebble. It is not. It is alive and waiting, and if you give it four things, it will grow into a whole plant.\n\n1. Read **The Quiet Life of a Seed**.\n2. Learn the words in the **Glossary**, then win the **Matching** game.\n3. Look at the **What a Plant Needs** chart.\n4. Sort the cards in **Need or Not?**\n5. Practise explaining with **Plant Frames**, then check yourself against the rubric.\n6. Take the quiz — say each answer out loud first.\n7. Lock the ideas in with **Remember What a Plant Needs** — study the example aid, then make one your own.\n8. Finish with **Investigation: The Windowsill Test** — use what you learned on a real problem, and mark every guess as a guess.\n\nYour goal this week: watch a real plant or seed and notice what it does. Plants are slow, but they are always working. 🌱",
-    "to": "**Due:** (your teacher will tell you)\n\nA seed may look like a pebble, but a healthy seed contains a living young plant. With suitable conditions, it can begin to grow.\n\n1. Read **The Quiet Life of a Seed**.\n2. Learn the words in the **Glossary**, then win the **Matching** game.\n3. Look at the **What a Plant Needs** chart.\n4. Sort the cards in **Need or Not?**\n5. Practise explaining with **Plant Frames**, then check yourself against the rubric.\n6. Take the quiz — say each answer out loud first.\n7. Lock the ideas in with **Remember What a Plant Needs** — study the example aid, then make one your own.\n8. Finish with **Investigation: The Windowsill Test** — use what you learned on a real problem, and mark every guess as a guess.\n\nYour goal this week: watch a real plant or seed and notice what it does. Plants are slow, but they are always working. 🌱\n\nPicture panels: From seed to seedling; Parts, light, and water; Space, nutrients, and care; Food-making and continued growth. Use these alongside the activities."
+    "to": "## What changed for the seedlings?\n\nIn the water comparison, one plant droops. I can describe what I see. To test a cause, I need to know which conditions changed.\n\n**Your turn**\n\nFind the light comparison. Describe one difference between the seedlings. Imagine testing the effect of light. What would you change? What would you keep the same?\n\n**Check your thinking**\n\nCan you point to the difference you noticed? Did you keep the water and kind of plant the same while changing the light?\n\nYou can use paper or share your idea in your own way. You can stop here.\n\n## More practice\n\nA seed can start growing with stored food. A young green plant needs light to keep making sugars. Look for changes you can observe and ideas you could test.\n\n1. Read **The Quiet Life of a Seed**.\n2. Explore **Plant Words**. For extra practice, try **Matching**. On paper, sketch or explain one term.\n3. Look at the **What a Plant Needs** chart.\n4. Sort the cards in **Need or Not?**\n5. Use **Plant Frames** to explain an observation. Check the rubric.\n6. Take the quiz. You can point to a picture before choosing.\n7. Use the example in **Remember What a Plant Needs** to make a reminder.\n8. Try **Investigation: The Windowsill Test**. Tell what you predict and what you can see.\n\nChoose a plant in the pictures or one nearby. Name one thing you notice and one condition that might help the plant grow.\n\nPicture panels: From seed to seedling; Parts, light, and water; Space, nutrients, and care; Food-making and continued growth. Use these alongside the activities."
   },
   {
     "resourceId": "pl-reading",
@@ -370,61 +370,61 @@
     "resourceId": "pl-quiz",
     "path": "data.questions.0.question",
     "from": "What wakes a sleeping seed up so it can grow?",
-    "to": "Which of these is one thing a seed needs to begin growing?"
+    "to": "Which of these does a bean seed need to start growing?"
   },
   {
     "resourceId": "pl-quiz",
     "path": "data.questions.3.question",
     "from": "How does a plant get its food?",
-    "to": "How does a green plant make food once its leaves develop?"
+    "to": "How do green leaves make sugars?"
   },
   {
     "resourceId": "pl-quiz",
     "path": "data.questions.3.options.0",
     "from": "It makes its own food using sunlight, water, and air",
-    "to": "It uses light to make sugar from water and carbon dioxide"
+    "to": "Use light, water and carbon dioxide"
   },
   {
     "resourceId": "pl-quiz",
     "path": "data.questions.3.options.1",
     "from": "It eats tiny bugs and bits from the soil",
-    "to": "It takes ready-made sugar from tiny stones in the soil"
+    "to": "Collect sugar from stones in soil"
   },
   {
     "resourceId": "pl-quiz",
     "path": "data.questions.3.options.2",
     "from": "It drinks food through its roots like a straw",
-    "to": "It gets all its food by taking in water through roots"
+    "to": "Turn water into sugar without light"
   },
   {
     "resourceId": "pl-quiz",
     "path": "data.questions.3.options.3",
     "from": "It does not need any food to stay alive",
-    "to": "It gets all its food from heat that warms its leaves"
+    "to": "Take in ready-made sugar from air"
   },
   {
     "resourceId": "pl-quiz",
     "path": "data.questions.3.correctAnswer",
     "from": "It makes its own food using sunlight, water, and air",
-    "to": "It uses light to make sugar from water and carbon dioxide"
+    "to": "Use light, water and carbon dioxide"
   },
   {
     "resourceId": "pl-quiz",
     "path": "data.questions.4.question",
     "from": "What gas do plants let out that people need to breathe?",
-    "to": "What gas do green plants release while making food in light?"
+    "to": "Which gas do green leaves release as they make sugars in light?"
   },
   {
     "resourceId": "pl-quiz",
     "path": "data.questions.5.question",
     "from": "Name the four things a plant needs to grow.",
-    "to": "Name several things a growing green plant needs."
+    "to": "Show several things a growing green bean plant needs."
   },
   {
     "resourceId": "pl-quiz",
     "path": "data.questions.5.expectedAnswer",
     "from": "A plant needs water, sunlight, air, and warmth.",
-    "to": "Water, light, air, suitable temperatures, mineral nutrients, and room to grow."
+    "to": "Accept a suitable set of conditions such as light, water, air, mineral nutrients, a suitable temperature and room to grow."
   },
   {
     "resourceId": "pl-quiz",

@@ -337,8 +337,10 @@
       '</style>',
       '</head>',
       '<body>',
+      '<main>',
       '<p class="ww-noprint">Classroom Word Wall (4 large-print cards per page). Print from your browser menu at 100% scale.</p>',
       pagesHtml,
+      '</main>',
       '</body>',
       '</html>',
     ].join('\n');

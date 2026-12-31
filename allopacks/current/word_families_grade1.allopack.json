@@ -69,7 +69,13 @@
         "url": "https://www.readingrockets.org/reading-101/reading-and-writing-basics",
         "use": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
       }
-    ]
+    ],
+    "workflowRevision": {
+      "coreResourceIds": [
+        "wf-directions",
+        "wfx-visual-2"
+      ]
+    }
   },
   "sourceTopic": "Word Families and Rhyming Patterns",
   "history": [
@@ -79,11 +85,17 @@
       "title": "Swap the Front",
       "timestamp": "2026-09-06T01:10:00.000Z",
       "data": {
-        "body": "**Due:** (your teacher will tell you)\n\nKnowing cat can help you learn related words. Keep practicing the letter sounds and blend through each new word.\n\n1. Read **Learn One, Read Many** with a grown-up or a partner.\n2. Learn the words in **Sound Words**, then win the **Matching** game and the **Memory** game.\n3. Look at the **Families to Know** chart.\n4. Sort the cards in **Same Family or Not?**\n5. Take **Word Check** — practice reading each word with appropriate support.\n6. Lock it in with **Remember the Swap**.\n7. Read **Word Questions Kids Ask**.\n8. Finish with **Design: A Family Flip Book**.\n\nYour job this week: find two words that rhyme in a book, and say them to somebody. 🔤\n\nPicture panels: Read the words; Starts and endings; More word families; Blends and patterns. Pictures support the lesson text and do not replace decoding the printed words. Key lesson word-part examples have native editable labels; other schematic marks illustrate organization. Read sort statements in their supplied context. Educator review is pending.\n\nRead the printed words before using their pictures as meaning checks. Speech, AAC, writing and supported pointing can be used as appropriate; ask for phonological-access supports. Key blank-tile lesson examples include editable letter labels. Check and adapt those labels before independent decoding practice.",
+        "body": "## Make a new rhyme\n\nI can change the start of a word. Cat starts with c and ends with at. I swap c for m and read mat.\n\n**Your turn**\n\nRead or listen to cat. Keep at and try the starting sound in sun. What word do you get? Point to the two parts, write them or tell a partner.\n\n**Check your thinking**\n\nBlend the parts together. Does your new word rhyme with cat? Show the part you changed and the part you kept.\n\nYou can use paper or share your idea in your own way. You can stop here.\n\n## More practice\n\n**Due:** (your teacher will tell you)\n\nKnowing cat can help you learn related words. Keep practicing the letter sounds and blend through each new word.\n\n1. Read **Learn One, Read Many** on your own, with a partner or with read-aloud.\n2. Learn the words in **Sound Words**. For extra practice, try **Matching** or **Memory**. On paper, sketch or explain one term in your own words.\n3. Look at the **Families to Know** chart.\n4. Sort the cards in **Same Family or Not?**\n5. Take **Word Check** — practice reading each word with appropriate support.\n6. Review with **Remember the Swap**.\n7. Read **Word Questions Kids Ask**.\n8. Finish with **Design: A Family Flip Book**.\n\nFind two rhyming words in a book. Point to them, write them, use a communication device or say them.\n\nPicture panels: Read the words; Starts and endings; More word families; Blends and patterns. Pictures support the lesson text and do not replace decoding the printed words. Key lesson word-part examples have native editable labels; other schematic marks illustrate organization. Read sort statements in their supplied context. Educator review is pending.\n\nRead the printed words before using their pictures as meaning checks. Speech, AAC, writing and supported pointing can be used as appropriate; ask for phonological-access supports. Key blank-tile lesson examples include editable letter labels. Check and adapt those labels before independent decoding practice.",
         "objectives": [
           {
+            "id": "wf-goal-show-learning",
+            "kind": "manual",
+            "label": "I changed the start and kept the ending to make a rhyme",
+            "resourceRef": "wfx-visual-2"
+          },
+          {
             "id": "wf-goal-matching",
-            "label": "Win the Matching game",
+            "label": "Try every pair in Matching",
             "kind": "game",
             "gameType": "matching",
             "resourceRef": "wf-glossary"
@@ -96,14 +108,8 @@
             "resourceRef": "wf-glossary"
           },
           {
-            "id": "wf-goal-xp",
-            "label": "Earn 15 XP",
-            "kind": "xp",
-            "amount": 15
-          },
-          {
             "id": "wf-goal-rhyme",
-            "label": "I found two rhyming words in a book and said them out loud",
+            "label": "I shared two rhyming words from a book",
             "kind": "manual"
           }
         ],
@@ -942,7 +948,7 @@
         "questions": [
           {
             "type": "mcq",
-            "question": "Which word is in the same family as cat?",
+            "question": "Which word rhymes with cat?",
             "options": [
               "cup",
               "mat",
@@ -951,11 +957,22 @@
             ],
             "correctAnswer": "mat",
             "conceptLabel": "same ending, same family",
-            "studyKey": "question-b3815e99a2"
+            "studyKey": "question-b3815e99a2",
+            "optionFeedback": [
+              "Cup starts like cat. Listen to the end of each word.",
+              "Cat and mat share the ending at. Only the first sound changes.",
+              "Cot ends with t, too. Listen for the sound just before it.",
+              "Can and cat start the same way. Check the very last sound."
+            ],
+            "transferPrompt": "Change the first sound in cat to the first sound in sun. What word did you make?",
+            "transferCriteria": [
+              "I kept the ending at.",
+              "I changed only the first sound."
+            ]
           },
           {
             "type": "mcq",
-            "question": "In the word hop, which part is the chunk?",
+            "question": "What ending do hop and mop share?",
             "options": [
               "op",
               "ho",
@@ -964,11 +981,22 @@
             ],
             "correctAnswer": "op",
             "conceptLabel": "the chunk is the ending",
-            "studyKey": "question-2bf3ba319e"
+            "studyKey": "question-2bf3ba319e",
+            "optionFeedback": [
+              "Both words keep the o sound and the last p sound.",
+              "Check the last two letters. Do both words end in ho?",
+              "That is the first letter. Look at the two letters that follow it.",
+              "That is the last letter. Include the vowel just before it, too."
+            ],
+            "transferPrompt": "Look at top and pop. Cover the first letter of each word. What part stays the same?",
+            "transferCriteria": [
+              "I left the first letter out.",
+              "I found the same two letters at the end."
+            ]
           },
           {
             "type": "mcq",
-            "question": "Which word does NOT belong with big, dig and pig?",
+            "question": "Which word has a different ending from dig and pig?",
             "options": [
               "wig",
               "fig",
@@ -977,32 +1005,65 @@
             ],
             "correctAnswer": "bag",
             "conceptLabel": "same ending, same family",
-            "studyKey": "question-41767a0e23"
+            "studyKey": "question-41767a0e23",
+            "optionFeedback": [
+              "Wig has the same vowel and last sound as dig.",
+              "Fig ends just like pig. Which word has a different vowel?",
+              "Bag has the ending ag. Dig and pig end in ig.",
+              "Twig starts with two letters. Listen to what comes after them."
+            ],
+            "transferPrompt": "Group pin, win and pan by their endings. Which two fit together? Show the part they share.",
+            "transferCriteria": [
+              "I put the two matching words together.",
+              "I showed the shared vowel and last sound."
+            ]
           },
           {
             "type": "mcq",
-            "question": "What do you do to make a new word in the same family?",
+            "question": "How can you make a new word in the same word family?",
             "options": [
-              "Change the front and keep the ending",
-              "Change the ending and keep the front",
-              "Change every letter in the whole word",
-              "Add a letter to the end of the word"
+              "Change the first sound",
+              "Change the vowel sound",
+              "Change all the sounds",
+              "Add a new last sound"
             ],
-            "correctAnswer": "Change the front and keep the ending",
+            "correctAnswer": "Change the first sound",
             "conceptLabel": "swap the front",
-            "studyKey": "question-22fc7f8de1"
+            "studyKey": "question-22fc7f8de1",
+            "optionFeedback": [
+              "Try map and tap. The first sound changes and the ending stays.",
+              "Compare map and mop. Does the middle sound stay the same?",
+              "Keep part of the word so you can still hear the family ending.",
+              "Try cap and caps. The extra sound changes what you hear at the end."
+            ],
+            "transferPrompt": "Make a word in the log family. Show which sound changed and which part stayed.",
+            "transferCriteria": [
+              "I made a real word with a new first sound.",
+              "I kept the ending og."
+            ]
           },
           {
             "type": "mcq",
-            "question": "Some and hum rhyme, but they look different. What does that tell you?",
+            "question": "Some and hum rhyme. What does their spelling show?",
             "options": [
-              "One of the two words must be spelled wrong",
-              "Rhyming words always have to look the same",
-              "You should only ever trust your eyes",
-              "Words can rhyme without matching letters"
+              "One word is spelled wrong.",
+              "All rhymes end in the same letters.",
+              "Only the first letter matters.",
+              "Rhymes can use different letters."
             ],
-            "correctAnswer": "Words can rhyme without matching letters",
-            "conceptLabel": "eyes and ears can disagree"
+            "correctAnswer": "Rhymes can use different letters.",
+            "conceptLabel": "eyes and ears can disagree",
+            "optionFeedback": [
+              "Both spellings are right. Try listening to the words together.",
+              "Compare the letters at the end of some and hum. Do they match?",
+              "Try sun and sock. Their first letters match. Do the words rhyme?",
+              "Our ears hear the matching ending even though our eyes see different spellings."
+            ],
+            "transferPrompt": "Do blue and shoe rhyme? Say them or listen to them. Then compare their last two letters.",
+            "transferCriteria": [
+              "I compared the sounds at the end.",
+              "I also checked the letters at the end."
+            ]
           },
           {
             "type": "shortAnswer",

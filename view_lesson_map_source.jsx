@@ -3219,7 +3219,7 @@ function _lmSaveBlueprintDraft(draft) {
       localStorage.removeItem(LESSON_MAP_BLUEPRINT_DRAFT_KEY);
       return null;
     }
-    (typeof window !== 'undefined' && typeof window.__alloSafeSetItem === 'function' ? window.__alloSafeSetItem : localStorage.setItem.bind(localStorage))(LESSON_MAP_BLUEPRINT_DRAFT_KEY, JSON.stringify({ v: 1, auto: d.auto !== false, manual, focus, refine, mode: d.mode === true, pending, stash, savedAt: Date.now() }));
+    localStorage.setItem(LESSON_MAP_BLUEPRINT_DRAFT_KEY, JSON.stringify({ v: 1, auto: d.auto !== false, manual, focus, refine, mode: d.mode === true, pending, stash, savedAt: Date.now() }));
     return true;
   } catch (_) {
     return false;
@@ -3277,7 +3277,7 @@ function _lmWritePackRun(run) {
   try {
     if (typeof localStorage === 'undefined') return;
     if (!run) { localStorage.removeItem(LESSON_MAP_PACK_RUN_KEY); return; }
-    (typeof window !== 'undefined' && typeof window.__alloSafeSetItem === 'function' ? window.__alloSafeSetItem : localStorage.setItem.bind(localStorage))(LESSON_MAP_PACK_RUN_KEY, JSON.stringify({ v: 1, ids: run.ids, done: run.done, failed: run.failed, remaining: run.remaining || [], ended: run.ended === true, startedAt: run.startedAt }));
+    localStorage.setItem(LESSON_MAP_PACK_RUN_KEY, JSON.stringify({ v: 1, ids: run.ids, done: run.done, failed: run.failed, remaining: run.remaining || [], ended: run.ended === true, startedAt: run.startedAt }));
   } catch (_) {}
 }
 
@@ -3347,7 +3347,7 @@ function _lmSaveWorkDraft(draft) {
     const grabId = typeof d.grabId === 'string' && /^[a-z0-9:-]{1,48}$/.test(d.grabId) ? d.grabId : '';
     const nothing = !botInput && !botPlan && defaultPack && d.packSkipBuilt !== true && d.packMode !== true && !grabInput && (!grabId || grabId === 'glossary') && d.grabUseDict !== true && d.grabBranch !== true;
     if (nothing) { localStorage.removeItem(LESSON_MAP_WORK_DRAFT_KEY); return; }
-    (typeof window !== 'undefined' && typeof window.__alloSafeSetItem === 'function' ? window.__alloSafeSetItem : localStorage.setItem.bind(localStorage))(LESSON_MAP_WORK_DRAFT_KEY, JSON.stringify({ v: 1, botInput, botPlan, packIds, packSkipBuilt: d.packSkipBuilt === true, packMode: d.packMode === true, grabInput, grabId, grabUseDict: d.grabUseDict === true, grabBranch: d.grabBranch === true, savedAt: Date.now() }));
+    localStorage.setItem(LESSON_MAP_WORK_DRAFT_KEY, JSON.stringify({ v: 1, botInput, botPlan, packIds, packSkipBuilt: d.packSkipBuilt === true, packMode: d.packMode === true, grabInput, grabId, grabUseDict: d.grabUseDict === true, grabBranch: d.grabBranch === true, savedAt: Date.now() }));
   } catch (_) {}
 }
 
@@ -3388,8 +3388,7 @@ function _lmSaveCustomRecipe(entry) {
   const prev = _lmReadCustomRecipes().filter(r => r.label.toLowerCase() !== cleanLabel.toLowerCase() && r.id !== id);
   const next = [nextEntry, ...prev].slice(0, 4);
   try {
-    if (typeof window !== 'undefined' && typeof window.__alloSafeSetItem === 'function') window.__alloSafeSetItem(LESSON_MAP_CUSTOM_RECIPES_KEY, JSON.stringify(next));
-    else if (typeof localStorage !== 'undefined') localStorage.setItem(LESSON_MAP_CUSTOM_RECIPES_KEY, JSON.stringify(next));
+    if (typeof localStorage !== 'undefined') localStorage.setItem(LESSON_MAP_CUSTOM_RECIPES_KEY, JSON.stringify(next));
   } catch (_) {}
   return next;
 }
@@ -3397,8 +3396,7 @@ function _lmSaveCustomRecipe(entry) {
 function _lmDeleteCustomRecipe(id) {
   const next = _lmReadCustomRecipes().filter(r => r.id !== id);
   try {
-    if (typeof window !== 'undefined' && typeof window.__alloSafeSetItem === 'function') window.__alloSafeSetItem(LESSON_MAP_CUSTOM_RECIPES_KEY, JSON.stringify(next));
-    else if (typeof localStorage !== 'undefined') localStorage.setItem(LESSON_MAP_CUSTOM_RECIPES_KEY, JSON.stringify(next));
+    if (typeof localStorage !== 'undefined') localStorage.setItem(LESSON_MAP_CUSTOM_RECIPES_KEY, JSON.stringify(next));
   } catch (_) {}
   return next;
 }
@@ -3451,8 +3449,7 @@ function _lmSaveRecentPassage(entry) {
   const prev = _lmReadRecentPassages().filter(p => p.text.slice(0, 120).toLowerCase() !== key);
   const next = [{ text: cleanText, topic: cleanTopic, grade: entry.grade || '', savedAt: Date.now() }, ...prev].slice(0, 3);
   try {
-    if (typeof window !== 'undefined' && typeof window.__alloSafeSetItem === 'function') window.__alloSafeSetItem(LESSON_MAP_RECENT_PASSAGES_KEY, JSON.stringify(next));
-    else if (typeof localStorage !== 'undefined') localStorage.setItem(LESSON_MAP_RECENT_PASSAGES_KEY, JSON.stringify(next));
+    if (typeof localStorage !== 'undefined') localStorage.setItem(LESSON_MAP_RECENT_PASSAGES_KEY, JSON.stringify(next));
   } catch (_) {}
   return next;
 }
@@ -3654,13 +3651,47 @@ ${_brandFooter}
 </html>`;
 }
 
+const LM_ALL_LANGUAGES = 'All Selected Languages';
+
+// Keep the output preference separate from the shared list of added languages.
+function _lmTuneLanguages(props) {
+  const pipeline = typeof window !== 'undefined' && window.AlloModules?.TextPipelineHelpers || {};
+  const normalize = pipeline.normalizeLanguageName || (value => typeof value === 'string' ? value.trim() : '');
+  const same = pipeline.isSameLanguage || ((a, b) => normalize(a).toLowerCase() === normalize(b).toLowerCase());
+  const unique = values => values.map(normalize).filter((language, i, list) => language
+    && !/^(?:All Selected Languages|__app__|app|auto|off|all-selected)$/i.test(language)
+    && list.findIndex(item => item.toLowerCase() === language.toLowerCase()) === i);
+  const app = normalize(props.currentUiLanguage) || 'English';
+  const extras = unique(Array.isArray(props.selectedLanguages) ? props.selectedLanguages : []);
+  const output = normalize(props.leveledTextLanguage) || app;
+  const all = output === LM_ALL_LANGUAGES;
+  const selection = props.outputLanguagePreference?.mode === 'app' ? '__app__' : output;
+  const options = unique([...LESSON_MAP_LANGUAGES, app, ...extras, output]);
+  const languages = pipeline.allGenerationLanguages?.(app, extras) || unique([app, ...extras]);
+  const resolve = props.resolveTranslationPolicy || pipeline.resolveTranslationPolicy;
+  const targets = props.translationTargetChoices || pipeline.translationTargetChoices;
+  const relevant = props.isTranslationControlRelevant || pipeline.isTranslationControlRelevant;
+  const choices = all ? unique([app, 'English', ...extras])
+    : targets?.(output, app, extras) || unique([app, 'English', ...extras]).filter(language => !same(output, language));
+  const mode = props.translationMode || 'auto';
+  const policy = resolve?.(mode, output, app, choices);
+  const effectiveMode = policy?.mode || (mode === 'off' || choices.includes(mode) ? mode : 'auto');
+  const showTranslation = typeof props.setTranslationMode === 'function' && (
+    effectiveMode !== 'auto' || choices.length > 0 || relevant?.(mode, output, app, choices) || (!all && !same(app, output)));
+  return { app, output, extras, languages, selection, options, all, choices, effectiveMode, showTranslation, same, normalize, unique };
+}
+
 function _lmReadDefaultPrefs() {
   try {
     if (typeof localStorage === 'undefined') return null;
     const raw = JSON.parse(localStorage.getItem(LESSON_MAP_DEFAULTS_KEY) || 'null', _LM_SAFE_JSON_REVIVER);
     if (!raw || typeof raw !== 'object') return null;
     const gradeLevel = LESSON_MAP_GRADES.includes(raw.gradeLevel) ? raw.gradeLevel : null;
-    const language = LESSON_MAP_LANGUAGES.includes(raw.language) ? raw.language : null;
+    const mode = raw.languageMode;
+    const custom = mode === 'language' && typeof raw.language === 'string' && raw.language.length <= 40
+      && /^[\p{L}][\p{L}\p{M}\p{N} .'’_()\-]*$/u.test(raw.language) && !/^(?:app|all-selected|auto|off|All Selected Languages)$/i.test(raw.language);
+    const language = mode === 'app' ? '__app__' : mode === 'all-selected' ? LM_ALL_LANGUAGES
+      : LESSON_MAP_LANGUAGES.includes(raw.language) || custom ? raw.language : null;
     return (gradeLevel || language) ? { gradeLevel, language } : null;
   } catch (_) {
     return null;
@@ -3671,7 +3702,7 @@ function _lmSaveDefaultPrefs(prefs) {
   try {
     if (typeof localStorage === 'undefined') return;
     if (!prefs) localStorage.removeItem(LESSON_MAP_DEFAULTS_KEY);
-    else (typeof window !== 'undefined' && typeof window.__alloSafeSetItem === 'function' ? window.__alloSafeSetItem(LESSON_MAP_DEFAULTS_KEY, JSON.stringify(prefs)) : localStorage.setItem(LESSON_MAP_DEFAULTS_KEY, JSON.stringify(prefs)));
+    else localStorage.setItem(LESSON_MAP_DEFAULTS_KEY, JSON.stringify(prefs));
   } catch (_) {}
 }
 
@@ -3741,8 +3772,7 @@ function _lmSaveRecentToolId(id) {
   if (!id) return _lmReadRecentToolIds();
   const next = [id, ..._lmReadRecentToolIds().filter(x => x !== id)].slice(0, 4);
   try {
-    if (typeof window !== 'undefined' && typeof window.__alloSafeSetItem === 'function') window.__alloSafeSetItem(LESSON_MAP_RECENT_TOOLS_KEY, JSON.stringify(next));
-    else if (typeof localStorage !== 'undefined') localStorage.setItem(LESSON_MAP_RECENT_TOOLS_KEY, JSON.stringify(next));
+    if (typeof localStorage !== 'undefined') localStorage.setItem(LESSON_MAP_RECENT_TOOLS_KEY, JSON.stringify(next));
   } catch (_) {}
   return next;
 }
@@ -4196,6 +4226,206 @@ function _lmFilterHistoryByUnit(history, units, activeUnitId) {
   return safe.filter(item => item.unitId === activeUnitId);
 }
 
+// The builder orders history itself. The link publisher keeps the order of the supplied IDs.
+function _lmDeliveryPlan({ history, items, unitMissing, unitScoped, picks, documentFilter, studentFilter, resolveLink, canShare, tx }) {
+  const source = Array.isArray(history) ? history : [];
+  const validId = id => typeof id === 'string' && !!id && id.length <= 160 && id === id.trim();
+  const counts = new Map();
+  source.forEach(item => {
+    if (item?.id == null) return;
+    const id = String(item.id).trim();
+    counts.set(id, (counts.get(id) || 0) + 1);
+  });
+  const entries = items.filter(item => validId(item.id) && counts.get(item.id) === 1 && !unitMissing);
+  const byId = new Map(entries.map(item => [item.id, item]));
+  const stale = unitMissing || (picks
+    ? picks.some(item => byId.get(item.id) !== item)
+    : entries.length !== items.length);
+  const selected = picks ? new Set(picks.map(item => item.id)) : null;
+  const chosen = selected ? entries.filter(item => selected.has(item.id)) : entries;
+  const ids = chosen.map(item => item.id);
+  const project = filter => {
+    if (typeof filter !== 'function') return [];
+    try {
+      const rows = filter(entries);
+      return Array.isArray(rows) ? rows.filter(row => row && validId(row.id)) : [];
+    } catch (_) { return []; }
+  };
+  const documents = new Set(project(documentFilter).map(item => item.id));
+  const printable = ids.filter(id => documents.has(id));
+  const students = new Set(canShare ? project(studentFilter).map(item => item.id) : []);
+  const requested = ids.filter(id => students.has(id));
+  const staleText = stale ? tx('lesson_map.delivery_stale', 'The lesson changed. Review the list and select resources again.') : '';
+  const docError = staleText || (!printable.length ? tx('lesson_map.delivery_no_document', 'Select at least one resource marked Document Builder to preview a document.') : '');
+  const unavailable = tx('lesson_map.delivery_unavailable', 'A student link is unavailable for this selection. Choose resources marked Student Link or use a document preview.');
+  const cap = tx('lesson_map.delivery_limit', 'Choose fewer resources. A student link can include up to 25, including linked readings and activities.');
+  let linkError = staleText;
+  let resolved = [];
+  if (canShare && !stale) {
+    if (requested.length > 25) linkError = cap;
+    else if (!requested.length || typeof resolveLink !== 'function') linkError = unavailable;
+    else {
+      try {
+        const result = resolveLink(requested);
+        if (Array.isArray(result)) resolved = result;
+      } catch (_) {}
+      const unique = new Set(resolved.map(item => item?.id));
+      // A preserved original may be synthesized by the host projection, with no separate row in history.
+      const outside = resolved.some(item => !students.has(item?.id) || (counts.has(item?.id) && !byId.has(item.id)));
+      if (resolved.length > 25) linkError = cap;
+      else if (unitScoped && outside) linkError = tx('lesson_map.delivery_cross_unit', 'A linked resource belongs to another unit. Switch to All units to review it, or deselect the activity that needs it.');
+      else if (outside || unique.size !== resolved.length || requested.some(id => !unique.has(id))) linkError = unavailable;
+    }
+  }
+  return { entries, byId, chosen, ids, documents, printable, students, requested, resolved, stale, docError, linkError };
+}
+
+function useLmDelivery(props, items, units, roleKey, tx) {
+  const { history, activeUnitId, lessonOwnerKey, lessonGeneration, lessonMapDeliveryRef,
+    openExportPreview, createGuidedHomeworkShare, onShareLessonResources,
+    getExportableHistory, getStudentSafeResources, resolveAssignmentResources, addToast } = props;
+  const unitScoped = !!activeUnitId && activeUnitId !== 'all';
+  const unitMissing = unitScoped && (!units.length || (activeUnitId !== 'uncategorized' && !units.some(unit => unit.id === activeUnitId)));
+  const canShare = roleKey !== 'independent' && typeof createGuidedHomeworkShare === 'function';
+  const scopedLink = canShare && typeof onShareLessonResources === 'function' &&
+    typeof getStudentSafeResources === 'function' && typeof resolveAssignmentResources === 'function';
+  const canPreview = typeof openExportPreview === 'function';
+  const owner = JSON.stringify([lessonOwnerKey, lessonGeneration, roleKey, activeUnitId || 'all']);
+  const [manual, setManual] = React.useState(null);
+  const [sending, setSending] = React.useState(false);
+  const picks = manual?.owner === owner ? manual.picks : null;
+  const scoped = unitScoped || picks !== null;
+  const current = React.useRef(null);
+  const pending = React.useRef(null);
+  React.useLayoutEffect(() => {
+    current.current = { owner, picks, history, scopedLink, unitMissing };
+    return () => { current.current = null; };
+  }, [owner, picks, history, scopedLink, unitMissing]);
+  const stillCurrent = () => current.current?.owner === owner && current.current.picks === picks &&
+    current.current.history === history && current.current.scopedLink === scopedLink && !current.current.unitMissing;
+  React.useEffect(() => {
+    setManual(previous => previous && previous.owner !== owner ? null : previous);
+    pending.current = null;
+    setSending(false);
+  }, [owner]);
+  const choose = next => setManual(next === null ? null : { owner, picks: next });
+  const inspect = React.useCallback(() => _lmDeliveryPlan({ history, items, unitMissing, unitScoped, picks, tx,
+    documentFilter: getExportableHistory, studentFilter: getStudentSafeResources,
+    resolveLink: resolveAssignmentResources, canShare: scopedLink }),
+    [history, props.units, owner, picks, unitMissing, scopedLink, getExportableHistory, getStudentSafeResources, resolveAssignmentResources, props.t]);
+  // Leave the unscoped path lazy so the host can restore an edited document on its first open.
+  const plan = React.useMemo(() => scoped ? inspect() : null, [scoped, inspect]);
+  const notify = text => { if (typeof addToast === 'function') addToast(text, 'info'); return false; };
+  const preview = mode => {
+    if (!canPreview || !stillCurrent()) return false;
+    if (!scoped) return openExportPreview(mode);
+    const check = inspect();
+    if (check.docError) return notify(check.docError);
+    return openExportPreview(mode, check.ids);
+  };
+  React.useLayoutEffect(() => {
+    if (!lessonMapDeliveryRef) return;
+    lessonMapDeliveryRef.current = preview;
+    return () => { if (lessonMapDeliveryRef.current === preview) lessonMapDeliveryRef.current = null; };
+  }, [lessonMapDeliveryRef, preview]);
+  const unavailable = tx('lesson_map.delivery_unavailable', 'A student link is unavailable for this selection. Choose resources marked Student Link or use a document preview.');
+  const share = async () => {
+    if (!canShare || sending || pending.current?.busy || !stillCurrent()) return;
+    if (!scoped) return createGuidedHomeworkShare();
+    if (!scopedLink) return notify(unavailable);
+    const check = inspect();
+    if (check.linkError) return notify(check.linkError);
+    if (check.resolved.length !== plan.resolved.length || check.resolved.some((item, i) => item.id !== plan.resolved[i].id)) {
+      choose(check.chosen);
+      return notify(tx('lesson_map.delivery_stale', 'The lesson changed. Review the list and select resources again.'));
+    }
+    const token = { busy: true };
+    pending.current = token;
+    const snapshot = current.current;
+    const isCurrent = () => !!snapshot && current.current === snapshot && pending.current === token;
+    setSending(true);
+    try {
+      return await onShareLessonResources(check.requested, isCurrent);
+    } catch (_) {
+      if (isCurrent()) notify(unavailable);
+    } finally {
+      token.busy = false;
+      // A mailbox setup can resume this request after the first promise settles.
+      if (pending.current === token && current.current) setSending(false);
+    }
+  };
+  const count = data => tx('lesson_map.delivery_count', '{selected} of {total} selected', { selected: data.ids.length, total: items.length });
+  const title = item => _lmSafeText(item.title, 170) || _lmBoxTitle(item.type);
+  return { items, units, choose, picks, scoped, canPreview, canShare, scopedLink,
+    preview, share, sending, plan, inspect, count, title,
+    linkError: scoped && canShare ? (scopedLink ? plan.linkError : unavailable) : '',
+    docError: scoped && canPreview ? plan.docError : '',
+  };
+}
+
+function LmDeliveryEditor({ delivery, tx }) {
+  const { items, choose, picks, scopedLink, canPreview, title } = delivery;
+  const plan = React.useMemo(() => delivery.plan || delivery.inspect(), [delivery.plan, delivery.inspect]);
+  const selected = new Set(plan.ids);
+  const button = 'lm-soft-btn min-h-11 max-w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-bold text-slate-800 hover:bg-slate-50 disabled:opacity-50';
+  const documentLabel = tx('export_menu.document_builder', 'Document Builder');
+  const linkLabel = tx('lesson_map.deliver_student_qr', 'Student Link / QR');
+  return (
+    <div className="min-w-0 space-y-2 text-start text-sm text-slate-900">
+      {scopedLink && <p className="lm-muted text-xs text-slate-700">{tx('lesson_map.delivery_scope', 'Your choices apply to document previews and student links. Other actions keep their own settings.')}</p>}
+      <fieldset className="min-w-0">
+        <legend className="font-bold">{tx('lesson_map.delivery_select', 'Choose resources')}</legend>
+        <div className="my-2 flex flex-wrap gap-1.5">
+          <button type="button" data-lm-delivery-all className={button} onClick={() => choose(plan.entries)}>
+            {tx('common.select_all', 'Select all')}
+          </button>
+          <button type="button" data-lm-delivery-none className={button} onClick={() => choose([])}>
+            {tx('studio.select_none', 'Select none')}
+          </button>
+          {scopedLink && <button type="button" data-lm-delivery-students className={button}
+            onClick={() => choose(plan.entries.filter(item => plan.students.has(item.id)))}>
+            {tx('lesson_map.delivery_student_only', 'Select student resources')}
+          </button>}
+          {picks !== null && <button type="button" data-lm-delivery-reset className={button} onClick={() => choose(null)}>
+            {tx('lesson_map.reset', 'Reset')}
+          </button>}
+        </div>
+        <div className="max-h-72 space-y-1 overflow-y-auto rounded-lg border border-slate-200 p-1">
+          {items.map((item, index) => {
+            const valid = plan.byId.get(item.id) === item;
+            const checked = valid && selected.has(item.id);
+            const unit = delivery.units.find(entry => entry.id === item.unitId);
+            const info = [unit?.name || unit?.title, item.gradeLevel || item.config?.grade, item.language || item.config?.language,
+              valid && canPreview && plan.documents.has(item.id) && documentLabel,
+              valid && scopedLink && plan.students.has(item.id) && linkLabel].filter(Boolean);
+            return <label key={valid ? item.id : 'disabled-' + index}
+              className="lm-soft-btn flex min-h-11 items-center gap-2 rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-slate-900">
+              <input type="checkbox" data-lm-delivery-item={valid ? item.id : ''} checked={checked} disabled={!valid}
+                className="h-5 w-5 shrink-0 accent-emerald-700" onChange={() => choose(checked
+                  ? plan.chosen.filter(row => row.id !== item.id) : [...plan.chosen, item])} />
+              <span className="min-w-0 break-words">
+                <span className="font-semibold">{index + 1}. <bdi>{title(item)}</bdi></span>
+                {!!info.length && <span className="lm-muted block text-xs text-slate-700">{info.join(' · ')}</span>}
+              </span>
+            </label>;
+          })}
+        </div>
+      </fieldset>
+      <div data-lm-delivery-count role="status" className="flex flex-wrap gap-x-3 gap-y-1 font-semibold">
+        <span>{delivery.count(plan)}</span>
+        {canPreview && <span>{documentLabel} ({plan.printable.length})</span>}
+        {scopedLink && <span>{linkLabel} ({plan.linkError ? 0 : plan.resolved.length})</span>}
+      </div>
+      {canPreview && <div className="flex flex-wrap gap-1.5">
+        {[['print', tx('lesson_map.preview_print', 'Preview for print')], ['html', tx('lesson_map.preview_html', 'Preview lesson HTML')],
+          ['slides', tx('export_menu.slides', 'PowerPoint Slides')]].map(([mode, label]) =>
+          <button type="button" key={mode} data-lm-delivery-preview={mode} disabled={!!delivery.docError}
+            className={button} onClick={() => delivery.preview(mode)}>{label}</button>)}
+      </div>}
+    </div>
+  );
+}
+
 function _lmExtractTopAuditGap(auditItem, latestByType, allActivities) {
   if (!auditItem || !auditItem.data || typeof auditItem.data !== 'object') return null;
   const d = auditItem.data;
@@ -4364,6 +4594,12 @@ function _lmExtractLessonPacketWords(safeHistory, inputText, limit = 20) {
   return out.slice(0, limit);
 }
 
+// Old imports can reuse an id across units or versions. Render every
+// version independently without changing its saved id or delivery scope.
+function _lmVersionRowKey(item, index) {
+  return JSON.stringify([item.unitId, item.id, item._artifactInstanceId ?? index]);
+}
+
 function _lmVersionChipLabel(item, index) {
   const parts = [];
   const sub = _lmItemSubtype(item);
@@ -4380,7 +4616,7 @@ function _lmFlowConnector(active) {
   return (
     <div className="flex flex-col items-center py-0.5 select-none" aria-hidden="true">
       <div className={`h-4 w-0.5 rounded-full ${active ? 'bg-indigo-400' : 'bg-slate-300'}`} />
-      <span className={`-mt-1.5 text-xs leading-none ${active ? 'text-indigo-700' : 'text-slate-600'}`}>▼</span>
+      <span className={`-mt-1.5 text-[10px] leading-none ${active ? 'text-indigo-500' : 'text-slate-400'}`}>▼</span>
     </div>
   );
 }
@@ -4425,7 +4661,7 @@ function LmMiniSelect({ value, onChange, className = '', wrapperClassName = 'fle
       <select
         value={value}
         onChange={onChange}
-        className={`lm-input lm-select appearance-none min-h-11 w-full rounded-lg border border-slate-300 bg-white py-1 ps-2.5 pe-8 text-xs font-bold text-slate-800 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 ${className}`}
+        className={`lm-input lm-select appearance-none min-h-11 w-full rounded-lg border border-slate-300 bg-white py-1 ps-2.5 pe-8 text-[11px] font-bold text-slate-800 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 ${className}`}
         style={{ appearance: 'none', WebkitAppearance: 'none', MozAppearance: 'none', backgroundImage: 'none' }}
         {...rest}
       >
@@ -4504,12 +4740,18 @@ function LmConceptCategoriesInput({ concepts, onChangeConcepts, placeholder, cla
 }
 
 // Compact progressive-disclosure subtype & full left-panel customization controls for every configurable Step 3 card.
-function LessonMapCardControls({ box, state, isOpen, onToggleOpen, tx, panelPropsBuilder = null, emphasizeCustomize = false, idPrefix = 'lm-' }) {
+function LessonMapCardControls({ box, state, isOpen, onToggleOpen, tx, panelPropsBuilder = null, onEdit, emphasizeCustomize = false, idPrefix = 'lm-' }) {
+  const toggleRef = React.useRef(null);
   if (!box || !box.id || box.noAi) return null;
   const id = box.id;
+  const closeDrawer = () => {
+    toggleRef.current?.focus({ preventScroll: true });
+    onToggleOpen();
+  };
+  const quickGlossary = id === 'glossary' && idPrefix === 'lm-grab-';
   const optLabel = (o) => (o.labelKey ? tx(o.labelKey, o.label) : o.label);
-  const inputCls = 'lm-input mt-0.5 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/40';
-  const lblCls = 'lm-muted block text-xs font-bold text-slate-600';
+  const inputCls = 'lm-input mt-0.5 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-[11px] text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/40';
+  const lblCls = 'lm-muted block text-[10px] font-bold text-slate-600';
   const FullSidebarPanel = _lmResolveFullSidebarPanel(id);
 
   let primaryControl = null;
@@ -4607,7 +4849,7 @@ function LessonMapCardControls({ box, state, isOpen, onToggleOpen, tx, panelProp
     if (state.activityMode === 'discussion') {
       secondaryContext = (
         <div className="mt-1.5 flex items-center gap-1.5">
-          <span className="lm-muted text-xs font-bold text-slate-600 shrink-0">{tx('brainstorm.protocol_short', 'Protocol:')}</span>
+          <span className="lm-muted text-[10px] font-bold text-slate-600 shrink-0">{tx('brainstorm.protocol_short', 'Protocol:')}</span>
           <LmMiniSelect
             data-lesson-map-suboption="brainstorm-protocol"
             aria-label={tx('brainstorm.protocol_label', 'Discussion protocol')}
@@ -4621,7 +4863,7 @@ function LessonMapCardControls({ box, state, isOpen, onToggleOpen, tx, panelProp
     } else if (state.activityMode === 'jigsaw') {
       secondaryContext = (
         <div className="mt-1.5 flex items-center gap-1.5">
-          <span className="lm-muted text-xs font-bold text-slate-600 shrink-0">{tx('brainstorm.jigsaw_groups_short', 'Groups:')}</span>
+          <span className="lm-muted text-[10px] font-bold text-slate-600 shrink-0">{tx('brainstorm.jigsaw_groups_short', 'Groups:')}</span>
           <LmMiniSelect
             data-lesson-map-suboption="brainstorm-jigsaw-groups"
             aria-label={tx('brainstorm.jigsaw_groups_label', 'Expert groups')}
@@ -4871,11 +5113,11 @@ function LessonMapCardControls({ box, state, isOpen, onToggleOpen, tx, panelProp
           </label>
         </div>
         <div className="flex flex-wrap gap-3 pt-0.5">
-          <label className="lm-muted inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer">
+          <label className="lm-muted inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-700 cursor-pointer">
             <input type="checkbox" checked={!!state.memoryAidIncludeVisuals} onChange={(e) => state.setMemoryAidIncludeVisuals(e.target.checked)} className="h-3.5 w-3.5 accent-indigo-600" />
             {tx('lesson_map.include_visuals', 'Include visuals')}
           </label>
-          <label className="lm-muted inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer">
+          <label className="lm-muted inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-700 cursor-pointer">
             <input type="checkbox" checked={!!state.memoryAidIncludeHookFacts} onChange={(e) => state.setMemoryAidIncludeHookFacts(e.target.checked)} className="h-3.5 w-3.5 accent-indigo-600" />
             {tx('lesson_map.hook_facts', 'Hook facts')}
           </label>
@@ -4989,19 +5231,19 @@ function LessonMapCardControls({ box, state, isOpen, onToggleOpen, tx, panelProp
           />
         )}
         <div className="grid grid-cols-2 gap-1.5 pt-0.5">
-          <label className="lm-muted inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer">
+          <label className="lm-muted inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-700 cursor-pointer">
             <input type="checkbox" checked={!!state.fillInTheBlank} onChange={(e) => state.setFillInTheBlank(e.target.checked)} className="h-3.5 w-3.5 accent-indigo-600" />
             {tx('visuals.worksheet_mode', 'Worksheet blanks')}
           </label>
-          <label className="lm-muted inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer">
+          <label className="lm-muted inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-700 cursor-pointer">
             <input type="checkbox" checked={!!state.creativeMode} onChange={(e) => state.setCreativeMode(e.target.checked)} className="h-3.5 w-3.5 accent-indigo-600" />
             {tx('visuals.enhanced', 'Enhanced')}
           </label>
-          <label className="lm-muted inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer">
+          <label className="lm-muted inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-700 cursor-pointer">
             <input type="checkbox" checked={!!state.noText} onChange={(e) => state.setNoText(e.target.checked)} className="h-3.5 w-3.5 accent-indigo-600" />
             {tx('visuals.text_reduced', 'Text-reduced')}
           </label>
-          <label className="lm-muted inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer">
+          <label className="lm-muted inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-700 cursor-pointer">
             <input type="checkbox" checked={!!state.useLowQualityVisuals} onChange={(e) => state.setUseLowQualityVisuals(e.target.checked)} className="h-3.5 w-3.5 accent-indigo-600" />
             {tx('visuals.low_quality_label', 'Fast / draft')}
           </label>
@@ -5078,7 +5320,7 @@ function LessonMapCardControls({ box, state, isOpen, onToggleOpen, tx, panelProp
                 }}
                 className={`${inputCls} w-28`}
               />
-              <span className="lm-muted text-xs font-semibold text-slate-600">{tx('input.approx_words', '(Approx. Words)')}</span>
+              <span className="lm-muted text-[11px] font-semibold text-slate-600">{tx('input.approx_words', '(Approx. Words)')}</span>
             </div>
             <div className="flex flex-wrap gap-1" role="group" aria-label={tx('input.length_presets', 'Length presets')}>
               {LESSON_MAP_SOURCE_LENGTH_PRESETS.map(p => {
@@ -5091,7 +5333,7 @@ function LessonMapCardControls({ box, state, isOpen, onToggleOpen, tx, panelProp
                     title={optLabel(p)}
                     aria-pressed={active}
                     onClick={() => state.setLeveledTextLength(`${p.value} words`)}
-                    className={`min-h-11 rounded-md border px-2 py-0.5 text-xs font-bold transition-colors ${active ? 'border-indigo-600 bg-indigo-600 text-white' : 'lm-soft-btn border-slate-200 bg-white text-slate-700 hover:border-indigo-300'}`}
+                    className={`min-h-11 rounded-md border px-2 py-0.5 text-[11px] font-bold transition-colors ${active ? 'border-indigo-600 bg-indigo-600 text-white' : 'lm-soft-btn border-slate-200 bg-white text-slate-700 hover:border-indigo-300'}`}
                   >
                     {p.value}
                   </button>
@@ -5101,11 +5343,11 @@ function LessonMapCardControls({ box, state, isOpen, onToggleOpen, tx, panelProp
           </div>
         )}
         <div className="flex flex-wrap gap-3 pt-0.5">
-          <label className="lm-muted inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer">
+          <label className="lm-muted inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-700 cursor-pointer">
             <input type="checkbox" checked={!!state.keepCitations} onChange={(e) => state.setKeepCitations(e.target.checked)} className="h-3.5 w-3.5 accent-indigo-600" />
             {tx('simplified.preserve_links', 'Keep citations')}
           </label>
-          <label className="lm-muted inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer">
+          <label className="lm-muted inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-700 cursor-pointer">
             <input type="checkbox" checked={!!state.includeCharts} onChange={(e) => state.setIncludeCharts(e.target.checked)} className="h-3.5 w-3.5 accent-indigo-600" />
             {tx('simplified.data_visuals', 'Data charts')}
           </label>
@@ -5151,7 +5393,7 @@ function LessonMapCardControls({ box, state, isOpen, onToggleOpen, tx, panelProp
               className={inputCls}
             />
           </label>
-          <label className="lm-muted inline-flex items-end pb-2 gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer">
+          <label className="lm-muted inline-flex items-end pb-2 gap-1.5 text-[11px] font-semibold text-slate-700 cursor-pointer">
             <input type="checkbox" checked={!!state.includeTimelineVisuals} onChange={(e) => state.setIncludeTimelineVisuals(e.target.checked)} className="h-3.5 w-3.5 accent-indigo-600" />
             {tx('timeline.settings.include_visuals', 'Item visuals')}
           </label>
@@ -5216,7 +5458,7 @@ function LessonMapCardControls({ box, state, isOpen, onToggleOpen, tx, panelProp
               data-lesson-map-opt-input="dbq-focus"
               value={state.dbqFocusTopic}
               onChange={(e) => state.setDbqFocusTopic(e.target.value)}
-              placeholder="e.g., Federalists vs. Anti-Federalists"
+              placeholder={tx('lesson_map.dbq_focus_placeholder', 'e.g., Federalists vs. Anti-Federalists')}
               className={inputCls}
             />
           </label>
@@ -5386,7 +5628,7 @@ function LessonMapCardControls({ box, state, isOpen, onToggleOpen, tx, panelProp
               data-lesson-map-opt-input="adventure-social-focus"
               value={state.socialStoryFocus}
               onChange={(e) => state.setSocialStoryFocus(e.target.value)}
-              placeholder="e.g., taking turns, asking for help"
+              placeholder={tx('lesson_map.social_story_focus_placeholder', 'e.g., taking turns, asking for help')}
               className={inputCls}
             />
           </label>
@@ -5423,14 +5665,14 @@ function LessonMapCardControls({ box, state, isOpen, onToggleOpen, tx, panelProp
       >
         <option value="Same as Source Text">{tx('glossary.def_options.source', 'AI · Source Reading Level')}</option>
         <option value="Same as Global Level">{tx('glossary.def_options.global', 'AI · Match Target Grade')}</option>
-        <option value="__dict__">{tx('lesson_map.glossary_builtin_opt', 'Built-in Dictionary (Offline)')}</option>
+          {!quickGlossary && <option value="__dict__">{tx('lesson_map.glossary_builtin_opt', 'Built-in Dictionary (Offline)')}</option>}
         {LESSON_MAP_GRADES.slice(0, 14).map(g => <option key={g} value={g}>AI · {g}</option>)}
       </LmMiniSelect>
     );
-    hasActiveExtra = Number(state.glossaryTier2Count) !== 4 || Number(state.glossaryTier3Count) !== 4 || !!state.includeEtymology || !!state.includeExampleSentence || !!state.autoRemoveWords || !!String(state.glossaryCustomInstructions || '').trim();
+    hasActiveExtra = (!state.glossaryExactTerms && (Number(state.glossaryTier2Count) !== 4 || Number(state.glossaryTier3Count) !== 4)) || !!state.includeEtymology || !!state.includeExampleSentence || !!state.autoRemoveWords || !!String(state.glossaryCustomInstructions || '').trim();
     drawerBody = (
       <div className="space-y-2">
-        <div className="grid grid-cols-2 gap-1.5">
+        <div className="grid grid-cols-2 gap-1.5" hidden={state.glossaryExactTerms || undefined}>
           <label className={lblCls}>
             {tx('glossary.tier2', 'Tier 2 (Academic)')}
             <input
@@ -5457,11 +5699,11 @@ function LessonMapCardControls({ box, state, isOpen, onToggleOpen, tx, panelProp
           </label>
         </div>
         <div className="flex flex-wrap gap-3 pt-0.5">
-          <label className="lm-muted inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer">
+          <label className="lm-muted inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-700 cursor-pointer">
             <input type="checkbox" checked={!!state.includeEtymology} onChange={(e) => state.setIncludeEtymology(e.target.checked)} className="h-3.5 w-3.5 accent-indigo-600" />
             {tx('glossary.settings.include_etymology', 'Word roots / etymology')}
           </label>
-          <label className="lm-muted inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer">
+          <label className="lm-muted inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-700 cursor-pointer">
             <input type="checkbox" checked={!!state.includeExampleSentence} onChange={(e) => state.setIncludeExampleSentence(e.target.checked)} className="h-3.5 w-3.5 accent-indigo-600" />
             {tx('lesson_map.glossary_examples', 'Example sentences')}
           </label>
@@ -5506,7 +5748,7 @@ function LessonMapCardControls({ box, state, isOpen, onToggleOpen, tx, panelProp
     );
   } else if (id === 'analysis') {
     primaryControl = (
-      <label className="lm-subpanel flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-lg border border-slate-200 bg-slate-50/80 px-2.5 py-1 text-xs font-bold text-slate-700 cursor-pointer">
+      <label className="lm-subpanel flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-lg border border-slate-200 bg-slate-50/80 px-2.5 py-1 text-[11px] font-bold text-slate-700 cursor-pointer">
         <input
           type="checkbox"
           data-lesson-map-subtype="analysis"
@@ -5548,7 +5790,7 @@ function LessonMapCardControls({ box, state, isOpen, onToggleOpen, tx, panelProp
           data-lesson-map-opt-input="alignment-standards"
           value={state.standardsInput}
           onChange={(e) => state.setStandardsInput(e.target.value)}
-          placeholder="e.g., NGSS MS-LS1-6, CCSS.ELA-LITERACY.RI.5.2"
+          placeholder={tx('lesson_map.standards_placeholder', 'e.g., NGSS MS-LS1-6, CCSS.ELA-LITERACY.RI.5.2')}
           className={inputCls}
         />
       </label>
@@ -5558,19 +5800,28 @@ function LessonMapCardControls({ box, state, isOpen, onToggleOpen, tx, panelProp
   const canExpand = Boolean(drawerBody || (FullSidebarPanel && id !== 'analysis'));
   if (!primaryControl && !canExpand) return null;
   const panelId = `${idPrefix}opt-panel-${id}`;
-  const fullPanelProps = (isOpen && FullSidebarPanel && typeof panelPropsBuilder === 'function')
-    ? panelPropsBuilder(id, idPrefix)
+  // Keep the editable targets available when the teacher closes and reopens this drawer.
+  const keepPreview = id === 'memory-aid' && state.memoryAidHasExtraPanelConfig && FullSidebarPanel;
+  const fullPanelProps = ((isOpen || keepPreview) && FullSidebarPanel && typeof panelPropsBuilder === 'function')
+    ? panelPropsBuilder(id, idPrefix, state)
     : null;
   const summaryChips = !isOpen ? _lmCardSummaryChips(id, state, tx) : [];
 
   return (
-    <div data-lesson-map-card-controls={id} className="mt-2.5">
+    <div data-lesson-map-card-controls={id} className="mt-2.5"
+      onKeyDown={e => {
+        if (isOpen && e.key === 'Escape' && !e.defaultPrevented && !e.nativeEvent?.isComposing && !e.ctrlKey && !e.metaKey && !e.altKey) {
+          e.preventDefault();
+          closeDrawer();
+        }
+      }}>
       {primaryControl ? (
         <div className="flex flex-wrap items-center gap-1.5">
           {primaryControl}
           {canExpand && (
             <button
               type="button"
+              ref={toggleRef}
               data-lesson-map-options-toggle={id}
               aria-expanded={isOpen}
               aria-controls={panelId}
@@ -5579,7 +5830,7 @@ function LessonMapCardControls({ box, state, isOpen, onToggleOpen, tx, panelProp
                 : tx('lesson_map.more_tool_options_aria', 'Customize options for {tool}', { tool: box.title })}
               title={isOpen ? tx('lesson_map.done', 'Done') : tx('lesson_map.more_tool_options_title', 'Customize all options')}
               onClick={onToggleOpen}
-              className={`lm-soft-btn relative inline-flex min-h-11 shrink-0 items-center justify-center gap-1 rounded-lg border px-2.5 text-xs font-bold transition-colors ${isOpen ? 'border-indigo-600 bg-indigo-600 text-white hover:bg-indigo-700' : (hasActiveExtra || emphasizeCustomize) ? 'border-indigo-400 bg-indigo-50 text-indigo-900 hover:bg-indigo-100' : 'border-slate-300 bg-white text-slate-700 hover:border-indigo-300 hover:text-indigo-900'}`}
+              className={`lm-soft-btn relative inline-flex min-h-11 shrink-0 items-center justify-center gap-1 rounded-lg border px-2.5 text-[11px] font-bold transition-colors ${isOpen ? 'border-indigo-600 bg-indigo-600 text-white hover:bg-indigo-700' : (hasActiveExtra || emphasizeCustomize) ? 'border-indigo-400 bg-indigo-50 text-indigo-900 hover:bg-indigo-100' : 'border-slate-300 bg-white text-slate-700 hover:border-indigo-300 hover:text-indigo-900'}`}
             >
               <LmPathIcon name={isOpen ? 'check' : 'sliders'} size={16} />
               <span>{isOpen ? tx('lesson_map.done', 'Done') : tx('lesson_map.customize_short', tx('guided.customize_short', 'Customize'))}</span>
@@ -5591,29 +5842,32 @@ function LessonMapCardControls({ box, state, isOpen, onToggleOpen, tx, panelProp
       ) : (
         <button
           type="button"
+          ref={toggleRef}
           data-lesson-map-options-toggle={id}
           aria-expanded={isOpen}
           aria-controls={panelId}
           onClick={onToggleOpen}
-          className={`lm-soft-btn flex min-h-11 w-full items-center justify-between gap-2 rounded-lg border border-dashed px-2.5 py-1 text-xs font-bold transition-colors ${isOpen ? 'border-indigo-600 bg-indigo-600 text-white' : (hasActiveExtra || emphasizeCustomize) ? 'border-indigo-400 bg-indigo-50/70 text-indigo-900' : 'border-slate-300 bg-slate-50/70 text-slate-600 hover:border-indigo-300 hover:text-indigo-900'}`}
+          className={`lm-soft-btn flex min-h-11 w-full items-center justify-between gap-2 rounded-lg border border-dashed px-2.5 py-1 text-[11px] font-bold transition-colors ${isOpen ? 'border-indigo-600 bg-indigo-600 text-white' : (hasActiveExtra || emphasizeCustomize) ? 'border-indigo-400 bg-indigo-50/70 text-indigo-900' : 'border-slate-300 bg-slate-50/70 text-slate-600 hover:border-indigo-300 hover:text-indigo-900'}`}
         >
-          <span className="truncate">{isOpen ? `✓ ${tx('lesson_map.done_customizing', 'Done customizing')}` : `⚙ ${extraOnlyLabel}`}</span>
+          <span className="min-w-0 text-start">{isOpen ? `✓ ${tx('lesson_map.done_customizing', 'Done customizing')}` : `⚙ ${tx('lesson_map.customize_short', 'Customize')} · ${extraOnlyLabel}`}</span>
           <span aria-hidden="true">{isOpen ? '▴' : '▾'}</span>
         </button>
       )}
       {summaryChips.length > 0 && (
         <div data-lesson-map-card-summary={id} className="mt-1.5 flex flex-wrap gap-1">
           {summaryChips.slice(0, 3).map((chip, idx) => (
-            <span key={idx} className="lm-pill rounded-full border border-indigo-200/80 bg-indigo-50/70 px-2 py-0.5 text-xs font-bold text-indigo-900">
+            <span key={idx} className="lm-pill rounded-full border border-indigo-200/80 bg-indigo-50/70 px-2 py-0.5 text-[10px] font-bold text-indigo-900">
               {chip}
             </span>
           ))}
         </div>
       )}
       {!isOpen && secondaryContext}
-      {isOpen && canExpand && (
+      {(isOpen || keepPreview) && canExpand && (
         <div
           id={panelId}
+          hidden={!isOpen}
+          onChangeCapture={onEdit}
           data-lesson-map-options-panel={id}
           data-lesson-map-full-panel={fullPanelProps ? id : undefined}
           className={`lm-subpanel mt-3 rounded-xl border border-indigo-200 bg-slate-50/90 ${fullPanelProps ? 'overflow-hidden p-1.5' : 'p-3 space-y-2'}`}
@@ -5621,20 +5875,20 @@ function LessonMapCardControls({ box, state, isOpen, onToggleOpen, tx, panelProp
           {fullPanelProps ? (
             <div className="space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 px-2 py-1.5">
-                <span className="lm-heading text-xs font-black uppercase tracking-wider text-indigo-900">
+                <span className="lm-heading text-[11px] font-black uppercase tracking-wider text-indigo-900">
                   ⚙ {tx('lesson_map.full_options_heading', 'All {tool} options', { tool: box.title })}
                 </span>
                 <button
                   type="button"
                   data-lesson-map-options-done={id}
-                  onClick={onToggleOpen}
-                  className="lm-soft-btn min-h-11 rounded-lg border border-indigo-300 bg-white px-2.5 py-1 text-xs font-bold text-indigo-900 hover:bg-indigo-50"
+                  onClick={closeDrawer}
+                  className="lm-soft-btn min-h-11 rounded-lg border border-indigo-300 bg-white px-2.5 py-1 text-[11px] font-bold text-indigo-900 hover:bg-indigo-50"
                 >
                   {tx('lesson_map.done', 'Done')} ▴
                 </button>
               </div>
               <div className="rounded-lg bg-white overflow-hidden">
-                <FullSidebarPanel {...fullPanelProps} />
+                <FullSidebarPanel key={id === 'memory-aid' ? state.memoryPanelKey : id === 'quiz' ? state.quizPanelRevision : id} {...fullPanelProps} />
               </div>
             </div>
           ) : (
@@ -5708,7 +5962,7 @@ function _lmCardSummaryChips(id, state, tx) {
     if (state.useMathSourceContext === false) chips.push(tx('lesson_map.chip_no_context', 'No passage context'));
     if (String(state.mathInput || '').trim()) chips.push(tx('lesson_map.chip_custom_focus', 'Focus set'));
   } else if (id === 'glossary') {
-    if (Number(state.glossaryTier2Count) !== 4 || Number(state.glossaryTier3Count) !== 4) chips.push(`T2:${Number(state.glossaryTier2Count)} / T3:${Number(state.glossaryTier3Count)}`);
+    if (!state.glossaryExactTerms && (Number(state.glossaryTier2Count) !== 4 || Number(state.glossaryTier3Count) !== 4)) chips.push(`T2:${Number(state.glossaryTier2Count)} / T3:${Number(state.glossaryTier3Count)}`);
     if (state.includeEtymology) chips.push(tx('lesson_map.chip_roots', 'Roots'));
     if (state.includeExampleSentence) chips.push(tx('lesson_map.chip_examples', 'Examples'));
     if (state.autoRemoveWords) chips.push(tx('lesson_map.chip_clean_img', 'Clean visuals'));
@@ -5836,14 +6090,6 @@ function LmLessonHistory({ items, boxMetaMap, tx, onOpen, onRemove, onClear, onC
       <div className="flex items-center gap-1.5">
         <div className="lm-filter-field relative min-w-0 flex-1">
           <input ref={fieldRef} type="search" data-lesson-map-history-search value={query} onChange={e => search(e.target.value)}
-            onKeyDown={e => {
-              if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
-              if (e.key === 'Escape' && query) {
-                e.preventDefault();
-                e.stopPropagation();
-                clearSearch();
-              }
-            }}
             aria-label={tx('lesson_map.history_search_aria', 'Search by title, type, grade or language')}
             placeholder={tx('lesson_map.search_history', 'Search history')}
             aria-controls="lesson-map-history-results" enterKeyHint="search" autoComplete="off"
@@ -5863,7 +6109,7 @@ function LmLessonHistory({ items, boxMetaMap, tx, onOpen, onRemove, onClear, onC
           : matches.length ? tx('lesson_map.history_matches', 'Showing {shown} of {total}', { shown: matches.length, total: items.length })
           : tx('lesson_map.history_empty', 'No matches. Try another search.')}
       </p>
-      <div ref={listRef} id="lesson-map-history-results" className="max-h-72 space-y-2 overflow-y-auto pe-0.5">
+      <div ref={listRef} id="lesson-map-history-results" className="max-h-72 space-y-2 overflow-y-auto pr-0.5">
         {matches.map((item, revIdx) => {
           const meta = boxMetaMap[item.type];
           const baseLabel = item.title || (meta ? meta.title : item.type);
@@ -5880,10 +6126,9 @@ function LmLessonHistory({ items, boxMetaMap, tx, onOpen, onRemove, onClear, onC
             : null;
           const auditScore = rawAuditScore;
           const snippet = _lmResourcePreviewSnippet(item);
-          const itemKey = item.id || `${item.type}-${revIdx}`;
           return (
             <div
-              key={itemKey}
+              key={_lmVersionRowKey(item, revIdx)}
               data-lesson-map-drawer-item={item.id || item.type}
               className="lm-card flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2"
             >
@@ -5891,11 +6136,11 @@ function LmLessonHistory({ items, boxMetaMap, tx, onOpen, onRemove, onClear, onC
                 <div className="flex flex-wrap items-center gap-1.5">
                   <span aria-hidden="true" className="text-sm">{meta ? meta.icon : '✓'}</span>
                   <span className="lm-heading text-xs font-black text-slate-900">{baseLabel}</span>
-                  {showSubBadge && <span data-lesson-map-drawer-subtype={item.id || item.type} className="lm-pill rounded-full bg-violet-50 px-2 py-0.5 text-xs font-bold text-violet-900 border border-violet-200">{subLabel}</span>}
-                  {auditScore !== null && <span data-lesson-map-drawer-score={item.id || item.type} className="lm-pill rounded-full bg-teal-50 px-2 py-0.5 text-xs font-black text-teal-900 border border-teal-200">{auditScore}/100</span>}
-                  {gradeTag && <span className="lm-pill rounded-full bg-indigo-50 px-2 py-0.5 text-xs font-bold text-indigo-800 border border-indigo-200">{gradeTag}</span>}
-                  {langTag && <span className="lm-pill rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-bold text-emerald-900 border border-emerald-200">{langTag}</span>}
-                  {dictTag && <span className="lm-pill rounded-full bg-teal-50 px-2 py-0.5 text-xs font-bold text-teal-900 border border-teal-200">{tx('lesson_map.dict_badge', 'Built-in dictionary')}</span>}
+                  {showSubBadge && <span data-lesson-map-drawer-subtype={item.id || item.type} className="lm-pill rounded-full bg-violet-50 px-2 py-0.5 text-[10px] font-bold text-violet-900 border border-violet-200">{subLabel}</span>}
+                  {auditScore !== null && <span data-lesson-map-drawer-score={item.id || item.type} className="lm-pill rounded-full bg-teal-50 px-2 py-0.5 text-[10px] font-black text-teal-900 border border-teal-200">{auditScore}/100</span>}
+                  {gradeTag && <span className="lm-pill rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-bold text-indigo-800 border border-indigo-200">{gradeTag}</span>}
+                  {langTag && <span className="lm-pill rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-900 border border-emerald-200">{langTag}</span>}
+                  {dictTag && <span className="lm-pill rounded-full bg-teal-50 px-2 py-0.5 text-[10px] font-bold text-teal-900 border border-teal-200">{tx('lesson_map.dict_badge', 'Built-in dictionary')}</span>}
                 </div>
                 {snippet && (
                   <p className="lm-muted mt-1 text-xs leading-snug text-slate-600">{snippet}</p>
@@ -5907,7 +6152,7 @@ function LmLessonHistory({ items, boxMetaMap, tx, onOpen, onRemove, onClear, onC
                   data-lesson-map-drawer-open={item.id || item.type}
                   aria-label={[tx('lesson_map.open_resource', 'Open'), baseLabel, gradeTag, langTag].filter(Boolean).join(' · ')}
                   onClick={() => onOpen(item)}
-                  className="min-h-11 rounded-lg bg-emerald-700 px-3 py-1 text-xs font-bold text-white hover:bg-emerald-800"
+                  className="min-h-11 rounded-lg bg-emerald-700 px-3 py-1 text-[11px] font-bold text-white hover:bg-emerald-800"
                 >
                   {tx('lesson_map.open_resource', 'Open')}
                 </button>
@@ -5917,7 +6162,7 @@ function LmLessonHistory({ items, boxMetaMap, tx, onOpen, onRemove, onClear, onC
                     data-lesson-map-drawer-delete={item.id || item.type}
                     aria-label={tx('lesson_map.remove_resource_aria', 'Remove {title}', { title: baseLabel })}
                     onClick={() => onRemove(item)}
-                    className="lm-soft-btn min-h-11 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-bold text-slate-700 hover:bg-rose-50 hover:text-rose-800"
+                    className="lm-soft-btn min-h-11 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-bold text-slate-700 hover:bg-rose-50 hover:text-rose-800"
                   >
                     {tx('lesson_map.remove_resource', 'Remove')}
                   </button>
@@ -6002,6 +6247,9 @@ function _ensureLessonMapCss() {
     [data-lesson-map="true"] [data-lesson-map-box]>div:first-child>div:first-child{flex-wrap:wrap}
     [data-lesson-map="true"] [data-lesson-map-card-controls]>div:first-child>div:has(>select){flex-basis:10rem}
     [data-lesson-map="true"] [data-lesson-map-options-toggle]{white-space:normal;max-width:100%;overflow-wrap:anywhere}
+    [data-lesson-map-grab-options="glossary"] [data-builtin-dictionary-option],
+    [data-lesson-map-exact-terms] :is([data-help-key="glossary_tier2_count"],[data-help-key="glossary_tier3_count"]),
+    [data-lesson-map-exact-terms] [hidden]{display:none!important}
     [data-lesson-map="true"] [data-lm-wrapped-select]>span{height:auto;white-space:normal;overflow-wrap:anywhere;line-height:1.4}
     [data-lesson-map="true"] [data-lm-wrapped-select]>select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
     [data-lesson-map="true"] [data-lm-wrapped-select]:focus-within>span{outline:3px solid var(--allo-rt-focus,#4338ca);outline-offset:2px}
@@ -6076,6 +6324,13 @@ function _ensureLessonMapCss() {
     [data-lesson-map="true"] [data-lesson-map-finished-example]{display:flex;align-items:center;gap:.625rem;min-width:0;flex:1;text-align:start;color:#134e4a;background:#fff;border:1px solid #a2c8c5;padding:.5rem;line-height:1.4;font-size:.8125rem;font-weight:500;overflow-wrap:anywhere}
     [data-lesson-map="true"] [data-lesson-map-finished-example]:hover{background:#f0fdfa}
     [data-lesson-map="true"] [data-lesson-map-finished-example] strong{display:block;font-size:.9375rem;font-weight:750}
+    [data-lesson-map-start="teacher"]{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.625rem;margin-block-start:.875rem}
+    [data-lesson-map-start="teacher"] button{display:flex;align-items:center;gap:.75rem;min-width:0;text-align:start;padding:.75rem;line-height:1.35}
+    [data-lesson-map-start="teacher"] .lm-path-icon{flex:none}
+    [data-lesson-map-start="teacher"] .lm-muted{display:block;margin-block-start:.125rem}
+    [data-lesson-map-start="teacher"] .lm-heading{display:block;line-height:1.3}
+    [data-lesson-map="true"] [data-lesson-map-start="teacher"] [data-lesson-map-finished-example]{padding:.75rem}
+    [data-lesson-map="true"] [data-lesson-map-start="teacher"] [data-lesson-thumb]{width:3rem}
     [data-lesson-map="true"] [data-lesson-map-choose-more] summary{width:100%;height:100%;justify-content:center;padding-inline:.5rem;line-height:1.4;overflow-wrap:anywhere}
     [data-lesson-map="true"] [data-lesson-map-choose-more][open] summary{height:auto}
     [data-lesson-map="true"] [data-lesson-map-choose-more][open] summary svg{transform:rotate(180deg)}
@@ -6172,6 +6427,15 @@ function _ensureLessonMapCss() {
         bottom:max(var(--lm-save-space),var(--alloflow-fab-bottom))!important
       }
     }
+    @media (max-width:480px){
+      [data-lesson-map="true"] .lm-map-header:has([data-lesson-map-start="teacher"]) .lm-actions>button{flex:1 1 6rem;min-width:0;padding:.375rem .25rem;line-height:1.3;justify-content:center}
+      [data-lesson-map="true"] .lm-map-header:has([data-lesson-map-start="teacher"]) .lm-actions>button svg{flex:none}
+    }
+    @media (max-width:360px){
+      [data-lesson-map-start="teacher"]{margin-block-start:.5rem;gap:.5rem}
+      [data-lesson-map="true"] [data-lesson-map-start="teacher"] :is(button,[data-lesson-map-finished-example]){padding:.5rem;gap:.5rem}
+      [data-lesson-map="true"] [data-lesson-map-start="teacher"] .lm-muted{line-height:1.35}
+    }
     [data-lesson-map="true"] summary::-webkit-details-marker{display:none}
     [data-lesson-map="true"] .text-\\[9px\\],[data-lesson-map="true"] .text-\\[10px\\],[data-lesson-map="true"] .text-\\[11px\\],[data-lesson-map-rail="true"] .text-\\[9px\\],[data-lesson-map-rail="true"] .text-\\[10px\\],[data-lesson-map-rail="true"] .text-\\[11px\\]{font-size:0.75rem;line-height:1rem}
     [data-allo-anno-host] :is([data-lesson-map="true"],[data-lesson-map-rail="true"]) :is(.text-\\[9px\\],.text-\\[10px\\],.text-\\[11px\\]):not(svg,svg *){font-size:.75rem;line-height:1.4}
@@ -6211,7 +6475,6 @@ function _ensureLessonMapCss() {
     .theme-dark [data-lesson-map="true"] button:disabled,.theme-dark [data-lesson-map-rail="true"] button:disabled{border-style:dashed!important;border-color:#64748b!important;color:#94a3b8!important;opacity:1!important}
     .theme-dark [data-lesson-map="true"] .lm-build-modes button[aria-pressed="true"]{background-color:#312e81!important;border:1px solid #818cf8!important;color:#eef2ff!important}
     .theme-dark [data-lesson-map="true"] :is([data-lesson-map-finder-clear],[data-lesson-map-bot-clear],[data-lesson-map-activity-search-clear]){color:#e2e8f0!important}
-    .theme-dark [data-lesson-map="true"] [data-lesson-map-filter-clear]{color:#e2e8f0!important}
     .theme-dark [data-lesson-map-rail="true"],
     .theme-dark [data-lesson-map-rail="true"] .lm-surface{background-color:#0f172a!important;border-color:#334155!important;color:#f1f5f9!important}
     .theme-dark [data-lesson-map-rail="true"] .lm-soft-btn{background-color:#1e293b!important;border-color:#475569!important;color:#e2e8f0!important}
@@ -6250,8 +6513,6 @@ function _ensureLessonMapCss() {
     .theme-contrast [data-lesson-map="true"] [data-lesson-map-to-activities] *{color:#000!important}
     .theme-contrast [data-lesson-map="true"] :is([data-lesson-map-finder-clear],[data-lesson-map-bot-clear],[data-lesson-map-activity-search-clear]){background-color:transparent!important;border-color:transparent!important;color:#ffff00!important}
     .theme-contrast [data-lesson-map="true"] :is([data-lesson-map-finder-clear],[data-lesson-map-bot-clear],[data-lesson-map-activity-search-clear]):hover{background-color:#ffff00!important;color:#000!important}
-    .theme-contrast [data-lesson-map="true"] [data-lesson-map-filter-clear]{background-color:transparent!important;border-color:transparent!important;color:#ffff00!important}
-    .theme-contrast [data-lesson-map="true"] [data-lesson-map-filter-clear]:hover{background-color:#ffff00!important;color:#000!important}
     [data-lesson-map-rail] :is([data-lesson-map-rail-prev],[data-lesson-map-rail-next],[data-lesson-map-rail-versions-toggle]){min-inline-size:44px;justify-content:center}
     [data-lesson-map-rail] [role="menu"]{max-height:min(23rem,50vh);max-height:min(23rem,50dvh);overflow-y:auto;scroll-padding-block:.375rem}
     /* On short screens the host already reserves a header and a footer. */
@@ -6274,7 +6535,6 @@ function _ensureLessonMapCss() {
     }
     /* While an Assess game is open the rail scrolls away with the page instead of covering the game. */
     body:has([data-assess-game],[data-concept-quest-solo="true"]) [data-lesson-map-rail="true"]{position:static}
-    @media (forced-colors:active){[data-lesson-map="true"] :is(.lm-surface,.lm-card,.lm-subpanel,.lm-ready-banner,.lm-warn-banner,.lm-pill,.lm-kbd),[data-lesson-map-rail="true"],[data-lesson-map-rail="true"] :is(.lm-surface,.lm-rail-chip){background:Canvas!important;color:CanvasText!important;border:2px solid CanvasText!important}[data-lesson-map="true"] :where(button,input,select,textarea),[data-lesson-map-rail="true"] :where(button,input,select,textarea){background:ButtonFace!important;color:ButtonText!important;border:2px solid ButtonText!important}[data-lesson-map="true"] :is(.lm-card[aria-pressed="true"],.lm-build-modes button[aria-pressed="true"],[data-lesson-map-options-toggle][aria-expanded="true"]),[data-lesson-map-rail="true"] .lm-rail-chip-active{forced-color-adjust:none;background:Highlight!important;color:HighlightText!important;border:2px solid Highlight!important}[data-lesson-map="true"] .lm-progress-track{border:1px solid CanvasText!important}[data-lesson-map="true"] :focus-visible,[data-lesson-map-rail="true"] :focus-visible{outline:3px solid Highlight!important;outline-offset:2px!important}}
     /* This title is a sibling of the scroller. Preserve a usable activity
        viewport when a translated label or enlarged toolbar wraps. */
     @media screen {
@@ -6343,9 +6603,6 @@ function _ensureLessonMapCss() {
       #workspace-preview-pane:has([data-timeline-jump]) > [data-lesson-map-bar]{max-block-size:clamp(54px,calc(100% - 190px),84px)}
     }
     @media (prefers-reduced-motion:reduce){[data-lesson-map="true"] *,[data-lesson-map-rail="true"] *{animation:none!important;transition:none!important}}
-    @media print{[data-lesson-map="true"],[data-lesson-map-rail="true"]{display:none!important}}
-    [data-lm-rounded-s="lg"]{border-start-start-radius:.5rem;border-end-start-radius:.5rem;border-start-end-radius:0;border-end-end-radius:0}
-    [data-lm-rounded-s="xl"]{border-start-start-radius:.75rem;border-end-start-radius:.75rem;border-start-end-radius:0;border-end-end-radius:0}
   `;
   // Mirror .theme-dark / .theme-contrast rules to html.dark and reading-theme attributes without dropping existing selectors.
   const expandThemeRules = (css, fromPrefix, toPrefixes) => css.replace(/([^{}]+)(\{[^{}]*\})/g, (all, sel, body) => {
@@ -6361,7 +6618,6 @@ function _ensureLessonMapCss() {
   );
   document.head.appendChild(style);
 }
-try { _ensureLessonMapCss(); } catch (_) {}
 
 // An explicit choice should survive remounts in an embedded tab even when
 // storage is unavailable, read-only, or over quota. Keep only failed writes.
@@ -6377,12 +6633,9 @@ function lmWritePreference(key, value) {
   } catch (_) { lmTabPreferences[key] = value; }
 }
 
-function LmTeacherGuide({ tx, actions, firstVisit, hasMaterial, hasResources, openPath, jump, openResults, makePacket }) {
+function LmTeacherGuide({ tx, actions, teacherStart, hasMaterial, hasResources, openPath, jump, openResults, makePacket }) {
   const preference = 'alloflow_lesson_map_teacher_guide';
-  const [open, setOpen] = React.useState(() => {
-    const saved = lmReadPreference(preference);
-    return saved === 'show' || (saved !== 'hide' && firstVisit && !hasMaterial && !hasResources);
-  });
+  const [open, setOpen] = React.useState(() => lmReadPreference(preference) === 'show');
   const [selected, setSelected] = React.useState('');
   const toggle = React.useRef(null);
   const lastTask = React.useRef(null);
@@ -6397,10 +6650,6 @@ function LmTeacherGuide({ tx, actions, firstVisit, hasMaterial, hasResources, op
   const results = ['results', tx('lesson_map.packet_review', 'Add up results'), openResults];
   const dashboard = ['dashboard', tx('educator_hub.dashboard_title', 'Teacher Dashboard'), actions.dashboard];
   const tasks = [
-    ['create', 'lesson', tx('lesson_map.guide_create', 'Create a lesson'), [
-      ['lesson', tx('lesson_map.branch_lesson_short', 'Connected Lesson'), () => openPath('lesson')],
-      ['wizard', tx('wizard.title', 'Quick Start'), actions.quickStart]
-    ]],
     ['adapt', 'sliders', tx('lesson_map.guide_adapt', 'Adapt materials'), [
       ['source', tx('source_view.title', 'Your source'), () => openPath('lesson')],
       ...(hasMaterial ? [['tune', tx('lesson_map.step2_title', 'Step 2: Quick tune'), () => openPath('lesson', 'tune')]] : []),
@@ -6433,22 +6682,23 @@ function LmTeacherGuide({ tx, actions, firstVisit, hasMaterial, hasResources, op
     <div className="flex flex-wrap items-center justify-between gap-x-3">
       {open && <h3 id="lesson-guide-heading" className="lm-heading text-sm font-bold text-slate-900">{tx('lesson_map.guide_heading', 'What would you like to do?')}</h3>}
       <button ref={toggle} type="button" data-lesson-guide-toggle aria-expanded={open} aria-controls="lesson-guide-tasks"
-        className="min-h-11 rounded-lg px-2 text-sm font-bold text-indigo-800 hover:underline"
+        className="inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm font-bold text-indigo-800 hover:underline"
         onClick={() => {
           lmWritePreference(preference, open ? 'hide' : 'show');
           setOpen(!open);
           setSelected('');
           toggle.current?.focus({ preventScroll: true });
         }}>
-        {open ? tx('lesson_map.guide_hide', 'Hide guide') : tx('lesson_map.guide_show', 'Show guide')}
+        {open ? tx('lesson_map.guide_hide_tasks', 'Hide teaching tasks') : tx('lesson_map.guide_more_tasks', 'More teaching tasks')}
+        <LmPathIcon name="chevron" size={16} />
       </button>
     </div>
     <div id="lesson-guide-tasks" hidden={!open}>
       {open && <div role="group" aria-labelledby="lesson-guide-heading" className="lm-guide-tasks">
-        {tasks.map(([key, icon, label]) => <button key={key} type="button" data-lesson-guide-task={key}
-          aria-controls="lesson-guide-destinations" aria-expanded={key === selected}
+        {tasks.map(([key, icon, label, , direct]) => <button key={key} type="button" data-lesson-guide-task={key}
+          aria-controls={direct ? undefined : 'lesson-guide-destinations'} aria-expanded={direct ? undefined : key === selected}
           className="lm-soft-btn min-h-11 rounded-xl border border-indigo-200 bg-white text-sm font-semibold text-slate-900 hover:bg-indigo-50"
-          onClick={event => { lastTask.current = event.currentTarget; setSelected(key === selected ? '' : key); }}>
+          onClick={direct || (event => { lastTask.current = event.currentTarget; setSelected(key === selected ? '' : key); })}>
           <span className="rounded-lg bg-indigo-50 p-1.5 text-indigo-700"><LmPathIcon name={icon} size={20} /></span>
           <span>{label}</span>
         </button>)}
@@ -6465,6 +6715,315 @@ function LmTeacherGuide({ tx, actions, firstVisit, hasMaterial, hasResources, op
       </div>
     </div>
   </div>;
+}
+
+// Keep the simple path short without making a second copy of the settings.
+// Once opened, preserve local drafts while hidden and remove them from tab order.
+function LmMoreSettings({ tx, name, hint, children, initiallyOpen = false, label, className = '' }) {
+  const id = React.useId();
+  const [open, setOpen] = React.useState(initiallyOpen);
+  const visited = React.useRef(initiallyOpen);
+  const toggle = () => { visited.current = true; setOpen(value => !value); };
+  return (
+    <div className={`min-w-0 ${className}`}>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <button type="button" data-lesson-map-more-settings={name} aria-expanded={open}
+          aria-controls={id} aria-describedby={hint ? id + '-hint' : undefined}
+          onClick={toggle}
+          className="lm-soft-btn inline-flex min-h-11 min-w-0 max-w-full items-center justify-center gap-2 rounded-xl border border-indigo-200 bg-white px-3 py-2 text-start text-xs font-bold text-indigo-800 hover:bg-indigo-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" className="shrink-0" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
+            <path d="M2 3.5h6m3 0h3M2 8h2m3 0h7M2 12.5h7m3 0h2M9.5 2v3M5.5 6.5v3m5 1.5v3"/>
+          </svg>
+          <span>{label || tx('lesson_map.more_settings', 'More settings')}</span>
+          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" className="shrink-0" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round">
+            <path d={open ? 'm3 10 5-5 5 5' : 'm3 6 5 5 5-5'} />
+          </svg>
+        </button>
+        {hint && <span id={id + '-hint'} className="lm-muted min-w-0 text-xs leading-relaxed text-slate-600">{hint}</span>}
+      </div>
+      <div id={id} data-lesson-map-settings={name} hidden={!open} className="mt-3 min-w-0">
+        {visited.current && children}
+      </div>
+    </div>
+  );
+}
+
+function LmPassageReview({ writer, inputText, setInputText, tx, t, busy }) {
+  const change = writer?.sourceReplacement;
+  const record = writer?.setSourceReplacement;
+  const text = typeof inputText === 'string' ? inputText : '';
+  const review = change?.status === 'review' && typeof change.text === 'string' && !!change.text.trim();
+  const saved = change?.status === 'replaced' && change.text === text;
+  const restored = change?.status === 'restored' && change.previous === text;
+  const region = React.useRef(null);
+  React.useEffect(() => {
+    if (review && !busy && region.current) region.current.focus();
+  }, [review, change, busy]);
+  if (typeof record !== 'function' || (!review && !saved && !restored)) return null;
+  const Compare = typeof window !== 'undefined' && window.AlloModules?.TextChangeReview;
+  const primary = 'min-h-11 rounded-xl bg-indigo-700 px-3 py-2 text-sm font-bold text-white hover:bg-indigo-800 disabled:opacity-50';
+  const secondary = 'lm-soft-btn min-h-11 rounded-xl border border-slate-400 bg-white px-3 py-2 text-sm font-bold text-slate-900 disabled:opacity-50';
+  const save = () => {
+    if (busy || (!review && !restored)) return;
+    setInputText(change.text);
+    record({ ...change, status: 'replaced', previous: text });
+  };
+  const undo = () => {
+    if (busy || !saved || typeof change.previous !== 'string') return;
+    setInputText(change.previous);
+    record({ ...change, status: 'restored' });
+  };
+  return (
+    <div ref={region} tabIndex={-1} data-lesson-map-passage-review={change.status}
+      className="lm-subpanel mt-3 min-w-0 space-y-3 rounded-xl border border-indigo-300 bg-indigo-50 p-3 text-sm text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
+      {review ? <>
+        <h4 className="lm-heading text-sm font-bold">{tx('change_review.passage', 'Compare passages')}</h4>
+        {(change.reason === 'edited' || change.previous !== text) && <p className="lm-heading font-semibold">
+          {tx('change_review.updated_draft', 'Your draft changed. Compare the latest text with the proposed passage.')}
+        </p>}
+        <div className="lm-card max-h-[50vh] overflow-auto overscroll-contain rounded-lg bg-white p-2" tabIndex={0}
+          role="region" aria-label={tx('change_review.passage', 'Compare passages')}>
+          {Compare ? <Compare t={t} rows={[{ id: 'passage', before: text, after: change.text }]} />
+            : <><strong>{tx('chat_guide.revision_before', 'Before')}</strong><p dir="auto" className="whitespace-pre-wrap break-words">{text}</p>
+              <strong>{tx('chat_guide.revision_after', 'After')}</strong><p dir="auto" className="whitespace-pre-wrap break-words">{change.text}</p></>}
+        </div>
+        <div className="flex flex-wrap justify-end gap-2">
+          <button type="button" data-lesson-map-keep-passage className={secondary} disabled={busy} onClick={() => record(null)}>
+            {tx('change_review.keep', 'Keep original')}
+          </button>
+          <button type="button" data-lesson-map-apply-passage className={primary} disabled={busy || text === change.text} onClick={save}>
+            {tx('change_review.save', 'Save changes')}
+          </button>
+        </div>
+      </> : <div className="flex flex-wrap items-center justify-between gap-2">
+        <span role="status">{saved ? tx('change_review.saved', 'New passage saved.') : tx('change_review.restored', 'Original passage restored.')}</span>
+        <button type="button" data-lesson-map-undo-passage className={secondary} disabled={busy} onClick={saved ? undo : save}>
+          {saved ? tx('change_review.undo', 'Undo replacement') : tx('change_review.redo', 'Use new passage again')}
+        </button>
+      </div>}
+    </div>
+  );
+}
+
+// Only the compact layout belongs to Lesson Map. Share the full writer's
+// source selection, validation, review actions and replace/keep safeguards.
+function LmPassageWriter({ tx, t, writer, sourceTopic, setSourceTopic, sourceTone, setSourceTone,
+  sourceLength, setSourceLength, includeSourceCitations, setIncludeSourceCitations,
+  gradeLevel, setGradeLevel, leveledTextLanguage, isGeneratingSource, generationStep,
+  isIndependentMode, studentInterests, inputText, addToast, handleGenerateSource,
+  suggestedStandards, isFindingStandards, dokLevel, standardsInput }) {
+  const sourceLevel = writer?.sourceLevel || gradeLevel;
+  const [separate, setSeparate] = React.useState(false);
+  const separateGrade = separate || sourceLevel !== gradeLevel;
+  const attached = writer ? (writer.targetStandards || []).join('; ') : standardsInput;
+  const generate = async (opts = {}) => {
+    if (opts.researchAction) return handleGenerateSource(opts, false);
+    const request = {
+      topic: sourceTopic, grade: sourceLevel,
+      tone: _lmNormalizeSourceTone(sourceTone),
+      length: _lmNormalizeSourceLength(sourceLength),
+      includeCitations: includeSourceCitations,
+      ...(dokLevel ? { dokLevel } : {}),
+      ...(attached ? { standards: attached } : {}),
+      ...(writer ? { vocabulary: writer.sourceVocabulary, customInstructions: writer.sourceCustomInstructions } : {}),
+      ...opts
+    };
+    return handleGenerateSource(request, false);
+  };
+  const renderForm = (shared) => {
+    const disabled = shared ? shared.writeDisabled : isGeneratingSource || !String(sourceTopic || '').trim();
+    const submit = async () => {
+      if (disabled) return;
+      try {
+        if (shared) await shared.submitSource();
+        else await generate();
+      } catch (_) {
+        addToast(tx('lesson_map.gen_failed', 'Could not generate that resource yet. Please try again.'), 'error');
+      }
+    };
+    const additions = writer && [
+      String(writer.sourceVocabulary || '').trim() && tx('input.vocab', 'Vocabulary'),
+      String(writer.sourceCustomInstructions || '').trim() && tx('input.custom_instructions', 'Custom instructions'),
+      attached && (isIndependentMode ? tx('wizard.learning_goal_header', 'Learning goal') : tx('standards.target_standard', 'Target standard'))
+    ].filter(Boolean);
+    return (
+      <div data-lesson-map-write-ai className="lm-subpanel rounded-xl border border-indigo-200 bg-indigo-50/40 p-3.5 space-y-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <input
+            type="text"
+            value={sourceTopic}
+            onChange={e => (shared ? shared.typeTopic : setSourceTopic)(e.target.value)}
+            onKeyDown={e => {
+              if (e.key !== 'Enter' || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 ||
+                  e.shiftKey || e.ctrlKey || e.altKey || e.metaKey) return;
+              e.preventDefault();
+              submit();
+            }}
+            placeholder={tx('lesson_map.write_ai_placeholder', 'What topic should AI write a passage about? (e.g., How bees pollinate flowers)')}
+            aria-label={tx('lesson_map.passage_topic_aria', 'Passage topic')}
+            className="lm-input min-h-11 flex-1 min-w-0 basis-52 rounded-xl border border-indigo-300 bg-white px-3 py-2 text-sm text-slate-900"
+          />
+          {typeof window !== 'undefined' && typeof window.AlloDictationButton === 'function' && (
+            React.createElement(window.AlloDictationButton, {
+              t,
+              language: leveledTextLanguage,
+              label: tx('lesson_map.dictate', 'Dictate'),
+              onTranscript: (spoken) => setSourceTopic(prev => (prev ? `${prev} ${spoken}` : spoken))
+            })
+          )}
+        </div>
+        <div className="grid grid-cols-1 items-start gap-2.5 md:grid-cols-3">
+          <label className="lm-muted text-xs font-bold text-slate-700">
+            {tx('input.tone', 'Tone')}
+            <LmSelect
+              data-lesson-map-source-tone
+              aria-label={tx('input.tone', 'Tone')}
+              value={_lmNormalizeSourceTone(sourceTone)}
+              onChange={(e) => setSourceTone(e.target.value)}
+              className="text-xs"
+            >
+              {LESSON_MAP_SOURCE_TONES.map(o => (
+                <option key={o.value} value={o.value}>{tx(o.labelKey, o.label)}</option>
+              ))}
+            </LmSelect>
+          </label>
+          <div className="lm-muted text-xs font-bold text-slate-700">
+            <label htmlFor="lm-source-length-input" className="block">
+              {tx('input.length', 'Length')}{' '}
+              <span className="font-normal opacity-80">{tx('input.approx_words', '(Approx. Words)')}</span>
+            </label>
+            <input
+              id="lm-source-length-input"
+              type="number"
+              data-lesson-map-source-length-input
+              aria-label={tx('wizard.aria_length_label', 'Length (approx. words)')}
+              value={sourceLength}
+              onChange={(e) => setSourceLength(e.target.value)}
+              onBlur={() => {
+                if (String(sourceLength || '').trim()) {
+                  setSourceLength(_lmNormalizeSourceLength(sourceLength));
+                }
+              }}
+              placeholder="250"
+              step="50"
+              min="50"
+              max="5000"
+              className="lm-input mt-1 min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-900"
+            />
+            <div
+              data-lesson-map-source-length-presets
+              role="group"
+              aria-label={tx('input.length_presets', 'Length presets')}
+              className="mt-1.5 flex flex-wrap gap-1"
+            >
+              {LESSON_MAP_SOURCE_LENGTH_PRESETS.map(p => {
+                const active = String(sourceLength || '').trim() === p.value;
+                return (
+                  <button
+                    key={p.value}
+                    type="button"
+                    data-lesson-map-source-length-preset={p.value}
+                    title={tx(p.labelKey, p.label)}
+                    aria-pressed={active}
+                    onClick={() => setSourceLength(p.value)}
+                    className={`min-h-11 rounded-lg border px-2 py-0.5 text-[11px] font-bold transition-colors ${active ? 'border-indigo-600 bg-indigo-600 text-white shadow-sm' : 'lm-soft-btn border-slate-200 bg-white text-slate-700 hover:border-indigo-300'}`}
+                  >
+                    {p.value}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+          <div className="lm-muted text-xs font-bold text-slate-700">
+            <span className="block">{tx('input.research_toggle', 'Research')}</span>
+            {shared ? shared.research : (
+              <label
+                data-lesson-map-research-toggle
+                className="lm-soft-btn mt-1 flex min-h-11 cursor-pointer items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700"
+              >
+                <span className="inline-flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    aria-label={tx('input.research_toggle', 'Research')}
+                    checked={!!includeSourceCitations}
+                    onChange={(e) => setIncludeSourceCitations(e.target.checked)}
+                    className="h-4 w-4 accent-indigo-600"
+                  />
+                  <span>{tx('input.research_toggle', 'Research')}</span>
+                </span>
+                <span className="text-[11px] font-medium opacity-75">
+                  {includeSourceCitations ? tx('input.research_web', 'Web search') : tx('input.research_off', 'Off')}
+                </span>
+              </label>
+            )}
+          </div>
+        </div>
+        {shared && (
+          <LmMoreSettings name="writer" tx={tx}
+            hint={additions.length ? additions.join(' · ') : tx('lesson_map.writer_options', 'Vocabulary, instructions, standards and reading level')}>
+            <div data-lesson-map-full-panel="writer" className="lm-card min-w-0 space-y-3 rounded-xl border border-indigo-200 bg-white p-3">
+              {shared.requirements}
+              {shared.instructions}
+              {typeof writer.setSourceLevel === 'function' && (
+                <label className="lm-heading flex min-h-11 cursor-pointer items-center gap-2 text-xs font-bold text-slate-800">
+                  <input type="checkbox" className="h-4 w-4 shrink-0 accent-indigo-600"
+                    checked={separateGrade}
+                    onChange={e => {
+                      setSeparate(e.target.checked);
+                      if (!e.target.checked) writer.setSourceLevel(gradeLevel);
+                    }} />
+                  {tx('lesson_map.separate_source_level', 'Set a different grade for this passage only')}
+                </label>
+              )}
+            </div>
+          </LmMoreSettings>
+        )}
+        {shared?.gradeNotice}
+        {shared?.dialogs}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div data-lesson-map-write-ai-grade className="inline-flex flex-wrap items-center gap-1.5 text-[11px] font-bold text-indigo-900/80 lm-muted">
+            <span>{tx('lesson_map.write_ai_target_grade_prefix', 'Writing at:')}</span>
+            <LmMiniSelect
+              data-lesson-map-write-ai-grade-select
+              aria-label={tx('lesson_map.grade_level', 'Grade level')}
+              wrapperClassName="w-36 shrink-0"
+              value={sourceLevel}
+              onChange={e => (separateGrade && writer?.setSourceLevel ? writer.setSourceLevel : setGradeLevel)(e.target.value)}
+            >
+              {LESSON_MAP_GRADES.map(g => <option key={g} value={g}>{g}</option>)}
+            </LmMiniSelect>
+          </div>
+          <button type="button" data-lesson-map-write-ai-go ref={shared?.writeButtonRef}
+            aria-busy={isGeneratingSource} disabled={disabled} hidden={shared?.confirmReplace}
+            onClick={submit}
+            className="min-h-11 rounded-xl bg-indigo-700 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-800 disabled:opacity-50"
+          >
+            <span role={isGeneratingSource ? 'status' : undefined}>
+              {isGeneratingSource ? generationStep || tx('lesson_map.writing_passage', 'Writing passage…')
+                : shared?.reviewBeforeWriting ? tx('input.research_review_sources', 'Review sources')
+                : `✨ ${tx('lesson_map.write_passage', 'Write passage')}`}
+            </span>
+          </button>
+        </div>
+      </div>
+    );
+  };
+  // The older host only supplies the compact inputs. On current hosts the
+  // normal module gate handles late loading, offline failures and retry.
+  if (!writer) return renderForm(null);
+  const { Gate, ...controls } = writer;
+  const panel = Panel => <Panel {...controls}
+    t={t} addToast={addToast} showSourceGen inputText={inputText}
+    reviewNewDraft={!!String(inputText || '').trim() && typeof writer.setSourceReplacement === 'function'}
+    sourceTopic={sourceTopic} setSourceTopic={setSourceTopic} sourceLevel={sourceLevel}
+    gradeLevel={gradeLevel} setUniversalGrade={setGradeLevel}
+    studentInterests={studentInterests} isIndependentMode={isIndependentMode}
+    isGeneratingSource={isGeneratingSource} generationStep={generationStep}
+    suggestedStandards={suggestedStandards} isFindingStandards={isFindingStandards}
+    includeSourceCitations={includeSourceCitations} setIncludeSourceCitations={setIncludeSourceCitations}
+    handleGenerateSource={generate} renderLessonMapWriter={renderForm} />;
+  return <Gate moduleKey="SourceGenPanel" loaderName="__alloLazyMiscPanels" size="inline"
+    displayName={tx('lesson_map.source_write_ai', 'Write with AI')} t={t}>{panel}</Gate>;
 }
 
 function LessonMapView(props) {
@@ -6486,8 +7045,14 @@ function LessonMapView(props) {
     setSourceLength = () => {},
     includeSourceCitations = false,
     setIncludeSourceCitations = () => {},
+    sourceWriter = null,
     urlToFetch = '',
     setUrlToFetch = () => {},
+    urlSearchQuery = '',
+    setUrlSearchQuery = null,
+    searchOptions = [],
+    handleAiUrlSearch = null,
+    handleSelectMainSearchOption = null,
     gradeLevel = '5th Grade',
     setGradeLevel = () => {},
     currentUiLanguage = 'English',
@@ -6497,6 +7062,10 @@ function LessonMapView(props) {
     setOutputLanguagePreference = null,
     selectedLanguages = [],
     setSelectedLanguages = () => {},
+    languageInput = '',
+    setLanguageInput = null,
+    addLanguage = null,
+    removeLanguage = null,
     textFormat = 'Standard Text',
     setTextFormat = () => {},
     studentInterests = [],
@@ -6579,6 +7148,11 @@ function LessonMapView(props) {
     setTranslationMode = null,
     differentiationRange = 'None',
     setDifferentiationRange = null,
+    differentiationTypes = ['simplified'],
+    setDifferentiationTypes = null,
+    differentiationCustomGrades = [],
+    setDifferentiationCustomGrades = null,
+    getDifferentiationGrades = null,
     onVoiceBuildProgress = null,
     onVoiceBuildComplete = null,
     onPackProgressChange = null,
@@ -6589,16 +7163,19 @@ function LessonMapView(props) {
   const roleKey = isParentMode ? 'family' : (isIndependentMode ? 'independent' : 'teacher');
   const aiUsable = typeof aiTextProp === 'boolean' ? aiTextProp : _lmAiTextAvailable();
   const homeUse = roleKey !== 'teacher';
+  const hasTeacherGuide = !!teacherGuide && isTeacherMode && !homeUse && !props.isSpecialistMode;
   const lessonTitle = roleKey === 'family' ? tx('lesson_map.family_lesson_title', 'Read together')
     : roleKey === 'independent' ? tx('lesson_map.study_lesson_title', 'Study a topic')
-    : tx('lesson_map.branch_lesson_title', 'Build a Connected Lesson');
-  const practiceTitle = homeUse ? tx('lesson_map.practice_skill', 'Practice a skill') : tx('lesson_map.branch_grab_title', 'Quick Single Tool');
+    : tx('lesson_map.guide_create', 'Create a lesson');
+  const practiceTitle = homeUse ? tx('lesson_map.practice_skill', 'Practice a skill') : tx('lesson_map.use_one_tool', 'Use one tool');
   const packetsTitle = roleKey === 'family' ? tx('lesson_map.family_packets_title', 'Print an activity')
     : roleKey === 'independent' ? tx('lesson_map.study_packets_title', 'Work offline')
-    : tx('lesson_map.branch_packets_title', 'Take-Home & Offline Packets');
+    : tx('lesson_map.branch_packets_short', 'Offline packets');
   const safeUnits = Array.isArray(units) ? units.filter(u => u && u.id) : [];
   const safeHistory = React.useMemo(() => _lmFilterHistoryByUnit(history, safeUnits, activeUnitId), [history, safeUnits, activeUnitId]);
+  const delivery = useLmDelivery(props, safeHistory, safeUnits, roleKey, tx);
   const hasMaterial = _lmWordCount(inputText) >= 5;
+  const hasSourceDraft = !!String(inputText || '').trim();
   const roleBoxes = React.useMemo(() => _lmRoleBoxes(roleKey, tx), [roleKey, t]);
   const allActivities = React.useMemo(() => _lmAllActivityCatalog(roleKey, tx), [roleKey, t]);
   const grabTools = React.useMemo(() => _lmGrabTools(roleKey, tx), [roleKey, t]);
@@ -6607,7 +7184,8 @@ function LessonMapView(props) {
   const workDraftInitRef = React.useRef(null);
   if (workDraftInitRef.current === null) workDraftInitRef.current = _lmReadWorkDraft();
   // A list typed for a Quick Single Tool brings the map back on that tool.
-  const [branch, setBranch] = React.useState(() => (workDraftInitRef.current.grabBranch && workDraftInitRef.current.grabInput.trim() ? 'grab' : (hasMaterial || safeHistory.length > 0 ? 'lesson' : 'choose')));
+  const [branch, setBranch] = React.useState(() => (workDraftInitRef.current.grabBranch && workDraftInitRef.current.grabInput.trim() ? 'grab' : (hasMaterial || safeHistory.length > 0 || (hasTeacherGuide && hasSourceDraft) ? 'lesson' : 'choose')));
+  const teacherStart = hasTeacherGuide && branch === 'choose';
   // Keep the path cards stable while the passage is being edited. Collapse them after confirmation.
   const [startExpanded, setStartExpanded] = React.useState(false);
   const [editingSource, setEditingSource] = React.useState(false);
@@ -6636,14 +7214,15 @@ function LessonMapView(props) {
     if (!map || !jump) return;
     const paths = '[data-lesson-map-return]';
     const [selector, anchorSelector] = {
-      start: ['[data-lesson-map-branch][aria-pressed="true"]', '[data-lesson-map-start]'],
+      start: [jump.branch ? '[data-lesson-map-branch="' + jump.branch + '"]' : '[data-lesson-map-branch][aria-pressed="true"]', '[data-lesson-map-start]'],
+      resume: ['[data-lesson-map-shelf-open]', '[data-lesson-map-built-shelf]'],
       lesson: ['[data-lesson-map-step="1"] h3', paths],
       grab: ['[data-lesson-map-grab] h3', paths],
       packets: ['[data-lesson-map-packets] h3', paths],
       example: ['[data-lesson-map-ready] [data-lesson-map-read-original], [data-lesson-map-shelf-open]', '[data-lesson-map-built-shelf]'],
       finder: ['[data-lesson-map-tool-finder] input', '[data-lesson-map-tool-finder]'],
       delivery: ['[data-lesson-delivery] select', '[data-lesson-delivery] details'],
-      share: ['[data-lesson-map-step4-student-link], [data-lesson-map-step4-live]', '[data-lesson-map-step="4"]'],
+      share: [delivery.linkError ? '[data-lesson-map-more-settings="delivery"]' : '[data-lesson-map-step4-student-link], [data-lesson-map-step4-live]', '[data-lesson-map-step="4"]'],
       step: ['[data-lesson-map-step="' + jump.step + '"] h3', '[data-lesson-map-step="' + jump.step + '"]'],
       history: ['#lesson-map-history-title', '[data-lesson-map-built-drawer]'],
       shelfOptions: ['[data-lesson-map-shelf-options]'],
@@ -6654,6 +7233,8 @@ function LessonMapView(props) {
       tool: ['[data-lesson-map-blank-primary]:not(:disabled), #lesson-map-grab-input, [data-lesson-map-grab-instant] button', '[data-lesson-map-grab-form],[data-lesson-map-grab-instant]'],
       draft: ['#lesson-map-grab-input', '[data-lesson-map-grab-form]'],
       paste: ['[data-lesson-map-paste-textarea]'],
+      confirmStarter: ['[data-lesson-map-cancel-starter]'],
+      confirmIntake: ['[data-lesson-map-intake-keep]'],
       url: ['[data-lesson-map-url-input]'],
       write: ['[data-lesson-map-write-ai] input'],
       tune: ['[data-lesson-map-step="2"] h3', '[data-lesson-map-step="2"]']
@@ -6675,17 +7256,84 @@ function LessonMapView(props) {
     }
     target.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
   }, [jump]);
+  // The same scroll offset can land several steps away when columns stack.
+  // Follow the current control only on width changes, never on autosave or scroll.
+  React.useEffect(() => {
+    const map = mapRef.current;
+    const scroller = map?.closest('#allo-resource');
+    if (!scroller || typeof ResizeObserver !== 'function') return;
+    let width = scroller.getBoundingClientRect().width;
+    const observer = new ResizeObserver(() => {
+      const port = scroller.getBoundingClientRect();
+      if (!port.width || port.width === width) return;
+      width = port.width;
+      const target = document.activeElement;
+      if (!target || !map.contains(target)) return;
+      const box = target.getBoundingClientRect();
+      if (box.height && (box.top < port.top || box.bottom > port.bottom)) {
+        target.scrollIntoView?.({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+      }
+    });
+    observer.observe(scroller);
+    return () => observer.disconnect();
+  }, []);
   const [loadingExample, setLoadingExample] = React.useState(false);
   const [exampleLoaded, setExampleLoaded] = React.useState(false);
+  const readingContract = window.AlloModules?.InstructionalContext;
+  const [, refreshReading] = React.useReducer(n => n + 1, 0);
+  React.useEffect(() => {
+    if (!exampleLoaded || readingContract) return;
+    const ready = () => {
+      if (window.AlloModules?.InstructionalContext) refreshReading();
+    };
+    window.addEventListener('alloflow:module-registry-changed', ready);
+    ready();
+    return () => window.removeEventListener('alloflow:module-registry-changed', ready);
+  }, [exampleLoaded, readingContract]);
+  const [chosenStarter, setChosenStarter] = React.useState(null);
+  const [confirmStarter, setConfirmStarter] = React.useState(null);
+  const isSelectedStarter = !!chosenStarter && chosenStarter.text === inputText && chosenStarter.topic === sourceTopic;
+  const customSource = !isSelectedStarter && (hasSourceDraft || !!String(sourceTopic || '').trim());
+  const hasOtherWork = !!(history?.length || safeUnits.length || String(urlToFetch || '').trim() ||
+    blueprint?.activeBlueprint || isProcessing || isGeneratingSource || isExtracting);
+  const canOfferExample = typeof onLoadFinishedExample === 'function' && !hasOtherWork && !customSource;
+  const exampleKeptWork = tx('lesson_map.example_kept_work', 'Your work is still here. Start a new lesson to try the example.');
+  // Recheck the live workspace after a slow download, before importing the project.
+  const exampleWorkspace = React.useMemo(() => ({ inputText, sourceTopic, urlToFetch, hasOtherWork, roleKey, branch, lessonOwnerKey }),
+    [inputText, sourceTopic, urlToFetch, hasOtherWork, roleKey, branch, lessonOwnerKey]);
+  const currentWorkspace = React.useRef(exampleWorkspace);
+  React.useLayoutEffect(() => {
+    currentWorkspace.current = exampleWorkspace;
+    setConfirmStarter(null);
+    if (!isSelectedStarter) setChosenStarter(null);
+  }, [exampleWorkspace, isSelectedStarter]);
+  const applyStarter = starter => {
+    setConfirmStarter(null);
+    setChosenStarter(starter);
+    setInputText(starter.text);
+    setSourceTopic(starter.topic);
+    if (starter.grade && typeof setGradeLevel === 'function') setGradeLevel(starter.grade);
+    setEditingSource(false);
+    setPeekingSource(false);
+    addToast(tx('lesson_map.loaded_sample', 'Loaded sample: {topic}.', { topic: starter.topic }), 'success', { announceOnly: true });
+  };
+  const cancelStarter = () => {
+    mapRef.current?.querySelector('[data-lesson-map-starter="' + confirmStarter.id + '"]')?.focus();
+    setConfirmStarter(null);
+  };
   const handleLoadFinishedExample = async (event) => {
-    if (loadingExample || typeof onLoadFinishedExample !== 'function') return;
+    if (loadingExample || typeof onLoadFinishedExample !== 'function') return { ok: false };
+    if (!canOfferExample) {
+      addToast(exampleKeptWork, 'info');
+      return { ok: false, narration: exampleKeptWork };
+    }
     const trigger = event?.currentTarget;
     // Keep the trigger focusable during the import. A native disabled button
     // drops focus to the page, so focus recovery can hide the loaded lesson.
     trigger?.focus({ preventScroll: true });
     setLoadingExample(true);
     try {
-      const exampleRes = await onLoadFinishedExample();
+      const exampleRes = await onLoadFinishedExample(() => !!mapRef.current && currentWorkspace.current === exampleWorkspace);
       if (exampleRes && exampleRes.ok) {
         setExampleLoaded(true);
         if (trigger && (document.activeElement === trigger || document.activeElement === document.body)) {
@@ -6706,8 +7354,9 @@ function LessonMapView(props) {
     autoExampleRanRef.current = true;
     const finish = () => { if (typeof onAutoLoadExampleDone === 'function') onAutoLoadExampleDone(); };
     if (typeof onLoadFinishedExample !== 'function') { finish(); return; }
-    if (safeHistory.length > 0 || hasMaterial) {
-      addToast(tx('lesson_map.example_link_kept_work', 'You already have a lesson open, so the example was not loaded over it.'), 'info');
+    if (!canOfferExample || hasSourceDraft || workDraftInitRef.current.grabInput.trim() ||
+        workDraftInitRef.current.botInput.trim() || workDraftInitRef.current.botPlan) {
+      addToast(exampleKeptWork, 'info');
       finish();
       return;
     }
@@ -6736,12 +7385,10 @@ function LessonMapView(props) {
     pendingResumeLoadRef.current = true;
     if (typeof onOpenSavedLesson === 'function') onOpenSavedLesson();
   };
-  const [sourceTab, setSourceTab] = React.useState('');
+  const [sourceTab, setSourceTab] = React.useState(() => hasTeacherGuide && hasSourceDraft && !hasMaterial ? 'paste' : '');
   const [peekingSource, setPeekingSource] = React.useState(false);
   const [confirmClearSource, setConfirmClearSource] = React.useState(false);
   const [showBuiltDrawer, setShowBuiltDrawer] = React.useState(false);
-  const [shelfFilterQuery, setShelfFilterQuery] = React.useState('');
-  const shelfFilterInputRef = React.useRef(null);
   const historyFromMore = React.useRef(false);
   const [shelfOptions, setShelfOptions] = React.useState(false);
   const openHistory = (more = false) => {
@@ -6758,27 +7405,59 @@ function LessonMapView(props) {
       setShowBuiltDrawer(false);
       setShelfOptions(false);
     }
-    if (safeHistory.length < 4) setShelfFilterQuery('');
   }, [safeHistory.length]);
-  React.useEffect(() => {
-    setShelfFilterQuery('');
-  }, [activeUnitId]);
   const [showMoreTune, setShowMoreTune] = React.useState(false);
+  const languageApi = typeof window !== 'undefined' && window.AlloModules?.TextPipelineHelpers;
+  const tune = React.useMemo(() => _lmTuneLanguages(props), [
+    languageApi, currentUiLanguage, leveledTextLanguage, outputLanguagePreference, selectedLanguages, translationMode, setTranslationMode,
+    props.resolveTranslationPolicy, props.translationTargetChoices, props.isTranslationControlRelevant,
+  ]);
+  const languageLabel = value => value === '__app__'
+    ? tx('universal.output_use_app', 'Use app language ({language})', { language: tune.app })
+    : value === LM_ALL_LANGUAGES
+      ? tx('universal.all_generation_languages', 'App and added languages ({count})', { count: tune.languages.length }) : value;
+  const outputOptions = ['__app__', ...tune.options, LM_ALL_LANGUAGES].map(value =>
+    <option key={value} value={value}>{languageLabel(value)}</option>);
+  const canAddLanguage = typeof setLanguageInput === 'function' && typeof addLanguage === 'function';
+  const canSubmitLanguage = canAddLanguage && tune.extras.length < 4 && tune.unique([languageInput]).length > 0;
+  const matrix = typeof window !== 'undefined' && window.AlloModules?.GenerationMatrix;
+  const diffChoices = matrix?.DIFFERENTIABLE_TYPES || ['simplified', 'glossary', 'quiz', 'faq', 'outline', 'sentence-frames',
+    'timeline', 'concept-sort', 'dbq', 'note-taking', 'anchor-chart', 'memory-aid', 'applied-challenge'];
+  const diffEnabled = !!differentiationRange && differentiationRange !== 'None';
+  const canTuneGrades = roleKey === 'teacher' && isTeacherMode && typeof setDifferentiationRange === 'function';
+  const diffTypes = Array.isArray(differentiationTypes) ? differentiationTypes : ['simplified'];
+  const customGrades = Array.isArray(differentiationCustomGrades) ? differentiationCustomGrades : [];
+  const diffGrades = diffEnabled && typeof getDifferentiationGrades === 'function'
+    ? getDifferentiationGrades(gradeLevel, differentiationRange, customGrades) : [gradeLevel];
+  const companionLanguages = tune.unique([tune.output, ...tune.extras, ...(tune.all ? [tune.app] : [])])
+    .filter(language => !tune.same(language, 'English'));
+  const handleLanguageSelect = (value) => {
+    if (value === '__app__' || value === LM_ALL_LANGUAGES) {
+      if (typeof setOutputLanguagePreference === 'function') setOutputLanguagePreference({ mode: value === '__app__' ? 'app' : 'all-selected' });
+      else setLeveledTextLanguage(value === '__app__' ? tune.app : value);
+      return;
+    }
+    const lang = tune.normalize(value);
+    if (!lang) return;
+    if (typeof setOutputLanguagePreference === 'function') setOutputLanguagePreference({ mode: 'language', language: lang });
+    else setLeveledTextLanguage(lang);
+    if (!tune.same(lang, 'English') && !tune.same(lang, tune.app) && lang.length <= 40) {
+      setSelectedLanguages(prev => {
+        const extras = tune.unique(Array.isArray(prev) ? prev : []);
+        return extras.length >= 4 || extras.some(item => tune.same(item, lang)) ? prev : [...extras, lang];
+      });
+    }
+  };
   const [savedDefaults, setSavedDefaults] = React.useState(() => _lmReadDefaultPrefs());
   const appliedDefaultsRef = React.useRef(false);
   React.useEffect(() => {
     if (appliedDefaultsRef.current) return;
     appliedDefaultsRef.current = true;
-    if (safeHistory.length > 0) return;
+    if (safeHistory.length > 0 || (Array.isArray(history) && history.length > 0)) return;
     const prefs = _lmReadDefaultPrefs();
     if (!prefs) return;
     if (prefs.gradeLevel && prefs.gradeLevel !== gradeLevel) setGradeLevel(prefs.gradeLevel);
-    if (prefs.language && prefs.language !== leveledTextLanguage) {
-      setLeveledTextLanguage(prefs.language);
-      if (prefs.language !== 'English') {
-        setSelectedLanguages(prev => (Array.isArray(prev) && prev.includes(prefs.language) ? prev : [...(Array.isArray(prev) ? prev : []), prefs.language]));
-      }
-    }
+    if (prefs.language && prefs.language !== tune.selection) handleLanguageSelect(prefs.language);
   }, []);
   const [interestDraft, setInterestDraft] = React.useState('');
   // Blueprint panel draft (2026-12-10): read once when the map opens, then kept in step with the screen by the effect below.
@@ -6823,6 +7502,20 @@ function LessonMapView(props) {
   };
   const [selectedPackIds, setSelectedPackIds] = React.useState(() => (workDraftInitRef.current.packIds || LESSON_MAP_PACK_DEFAULT.slice()));
   const [packSkipBuilt, setPackSkipBuilt] = React.useState(() => workDraftInitRef.current.packSkipBuilt);
+  // Grade, language and subtype alone cannot identify a resource made with new drawer settings.
+  const [packEdits, setPackEdits] = React.useState({});
+  const markPackEdit = id => {
+    if (itemsByType[id]?.length) setPackEdits(prev => ({ ...prev, [id]: (prev[id] || 0) + 1 }));
+  };
+  const acceptPackEdit = id => {
+    if (!packEdits[id]) return;
+    setPackEdits(prev => {
+      if (prev[id] !== packEdits[id]) return prev;
+      const next = { ...prev };
+      delete next[id];
+      return next;
+    });
+  };
   // A pack left unfinished (the page closed mid-run, or it stopped while the map was away) comes back as "Pack paused".
   const packHistoryRef = React.useRef(safeHistory);
   packHistoryRef.current = safeHistory;
@@ -6868,6 +7561,83 @@ function LessonMapView(props) {
   const grabSuggestEpochRef = React.useRef(0);
   const [grabDragActive, setGrabDragActive] = React.useState(false);
   const [uploadDragActive, setUploadDragActive] = React.useState(false);
+  const intakeFileRef = React.useRef(null);
+  const [pendingIntake, setPendingIntake] = React.useState(null);
+  const [urlSearch, setUrlSearch] = React.useState(null);
+  const intakeBusy = isExtracting || isGeneratingSource || isProcessing;
+  const canEditSource = (isTeacherMode || isIndependentMode) && typeof openSourceView === 'function';
+  const hasSearch = isTeacherMode && typeof setUrlSearchQuery === 'function' &&
+    typeof handleAiUrlSearch === 'function' && typeof handleSelectMainSearchOption === 'function';
+  const searchQuery = String(urlSearchQuery || '').trim();
+  const canFindUrl = hasSearch && aiUsable && !intakeBusy && !!searchQuery;
+  const canImportUrl = !intakeBusy && !!String(urlToFetch || '').trim() && typeof props?.handleUrlFetch === 'function';
+  const urlResults = sourceTab === 'url' && hasSearch && aiUsable && !isExtracting &&
+    urlSearch?.owner === lessonOwnerKey && urlSearch?.role === roleKey && urlSearch?.query === searchQuery &&
+    Array.isArray(searchOptions) ? searchOptions.filter(option => {
+      if (typeof option?.url !== 'string') return false;
+      try {
+        const url = new URL(option.url);
+        return (url.protocol === 'https:' || url.protocol === 'http:') && !url.username && !url.password;
+      } catch (_) { return false; }
+    }).slice(0, 5) : [];
+  const findUrl = () => {
+    if (!canFindUrl) return;
+    setUrlSearch({ query: searchQuery, owner: lessonOwnerKey, role: roleKey });
+    return handleAiUrlSearch();
+  };
+  const submitUrlOnEnter = (event, enabled, submit) => {
+    if (event.key !== 'Enter' || event.shiftKey || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || !enabled) return;
+    event.preventDefault();
+    submit();
+  };
+  // Keep the original text in the host until an import actually publishes a replacement.
+  React.useEffect(() => {
+    setPendingIntake(null);
+  }, [branch, sourceTab, inputText, urlToFetch, urlSearchQuery, roleKey, lessonOwnerKey, intakeBusy, aiUsable]);
+  const cancelIntake = () => {
+    const trigger = pendingIntake?.trigger;
+    setPendingIntake(null);
+    if (trigger?.isConnected) trigger.focus();
+    else mapRef.current?.querySelector('[data-lesson-map-step="1"] h3')?.focus();
+  };
+  const startIntake = async (request, confirmed = false) => {
+    if (intakeBusy) return;
+    const { file, option, url, clear } = request;
+    if (option && !urlResults.includes(option)) return;
+    if (!confirmed && hasSourceDraft && !(url && String(inputText).trim() === url && _lmLooksLikeUrl(inputText))) {
+      setPendingIntake(request);
+      setJump({ destination: 'confirmIntake' });
+      return;
+    }
+    setPendingIntake(null);
+    if (clear) {
+      setInputText('');
+      setJump({ destination: 'paste' });
+    } else if (file) {
+      setSourceTab('upload');
+      const input = { files: [file], value: '' };
+      await handleSourceFileUpload({ target: input, currentTarget: input });
+    } else if (option) {
+      await handleSelectMainSearchOption(option);
+    } else if (url) {
+      if (sourceTab === 'paste') {
+        setUrlToFetch(url);
+        setSourceTab('url');
+        setJump({ destination: 'url' });
+      }
+      await handleUrlFetch(url);
+    }
+  };
+  const chooseSourceFile = () => {
+    if (!intakeBusy) (intakeFileRef.current || fileInputRef?.current)?.click();
+  };
+  const fullSourceEditor = canEditSource && (
+    <button type="button" data-lesson-map-open-source-editor disabled={intakeBusy}
+      onClick={() => openSourceView({ focus: true })}
+      className="lm-soft-btn min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-indigo-800 hover:bg-indigo-50 disabled:opacity-50">
+      {tx('lesson_map.open_source_editor', 'Open full editor')}
+    </button>
+  );
   const [toolQuery, setToolQuery] = React.useState('');
   const [finderFocused, setFinderFocused] = React.useState(false);
   const [activeFinderIdx, setActiveFinderIdx] = React.useState(0);
@@ -6879,18 +7649,6 @@ function LessonMapView(props) {
   const [panelExtraFlags, setPanelExtraFlags] = React.useState(() => ({ quiz: false, 'memory-aid': false }));
   const expandedBoxElRef = React.useRef(null);
   const [summaryCopied, setSummaryCopied] = React.useState(false);
-  const summaryCopyTimerRef = React.useRef(null);
-  const mapMountedRef = React.useRef(true);
-  React.useEffect(() => {
-    mapMountedRef.current = true;
-    return () => {
-      mapMountedRef.current = false;
-      if (summaryCopyTimerRef.current) {
-        clearTimeout(summaryCopyTimerRef.current);
-        summaryCopyTimerRef.current = null;
-      }
-    };
-  }, []);
   const [customRecipes, setCustomRecipes] = React.useState(() => _lmReadCustomRecipes());
   const [savingRoutine, setSavingRoutine] = React.useState(false);
   const [routineNameDraft, setRoutineNameDraft] = React.useState('');
@@ -6920,9 +7678,20 @@ function LessonMapView(props) {
   React.useEffect(() => {
     if (branch !== 'grab') setGrabFromLesson(false);
   }, [branch]);
-  const memoryAidPanelHadTargetsRef = React.useRef(false);
+  const [quizPanelRevision, reloadQuizPanel] = React.useReducer(value => value + 1, 0);
+  const [memoryRevision, reloadMemoryPanel] = React.useReducer(value => value + 1, 0);
   const builtSourceHashRef = React.useRef(Object.create(null));
   const currentSourceHash = React.useMemo(() => _lmSourceFingerprint(inputText), [inputText]);
+  const memoryPanelKey = JSON.stringify([memoryRevision, gradeLevel, leveledTextLanguage,
+    ...(branch === 'grab' ? ['grab', selectedGrabId, selectedGrabId === 'memory-aid' ? _lmSourceFingerprint(grabInput) : ''] :
+      ['lesson', currentSourceHash, currentSourceVersion, selectedReadingSourceId, effectiveReadingSourceId])]);
+  const clearMemoryPreview = React.useCallback(() => {
+    delete panelExtraConfigRef.current['memory-aid'];
+    setPanelExtraFlags(prev => prev['memory-aid'] ? { ...prev, 'memory-aid': false } : prev);
+  }, []);
+  React.useEffect(() => {
+    if (panelExtraConfigRef.current['memory-aid']?.context !== memoryPanelKey) clearMemoryPreview();
+  }, [memoryPanelKey, clearMemoryPreview]);
   const prevSourceHashForExtrasRef = React.useRef(currentSourceHash);
   const clearPassageScopedPanelExtras = React.useCallback(() => {
     if (panelExtraConfigRef.current) {
@@ -7061,6 +7830,7 @@ function LessonMapView(props) {
   const _optVal = (key) => (_hostOpts[key] !== undefined ? _hostOpts[key] : localToolOpts[key]);
   const _optSet = (toolId, key, setterKey) => (value) => {
     touchedToolsRef.current.add(toolId);
+    if (openOptionsBox === toolId || (branch === 'lesson' && ['glossary', 'faq', 'analysis', 'persona', 'concept-sort'].includes(toolId))) markPackEdit(toolId);
     setLocalToolOpts(prev => ({ ...prev, [key]: value }));
     if (setterKey && typeof _hostOpts[setterKey] === 'function') {
       _hostOpts[setterKey](value);
@@ -7076,31 +7846,24 @@ function LessonMapView(props) {
   const _setQuizItemTypeMixRaw = _optSet('quiz', 'quizItemTypeMix', 'setQuizItemTypeMix');
   const _setQuizModeWithStrategy = (nextMode) => {
     _setQuizModeRaw(nextMode);
-    try {
-      const strat = typeof window !== 'undefined' && window.AlloModules?.QuizModeStrategies?.getStrategy?.(nextMode);
-      if (strat) {
-        const defaultMix = strat.defaultItemTypeMix && typeof strat.defaultItemTypeMix === 'object' ? strat.defaultItemTypeMix : null;
-        const nextMcq = defaultMix
-          ? Object.entries(defaultMix).reduce((sum, [k, n]) => sum + (k === 'reflection' ? 0 : (Number(n) || 0)), 0)
-          : (typeof strat.defaultMcqCount === 'number' ? strat.defaultMcqCount : (nextMode === 'poll' ? 0 : 3));
-        const nextRefl = typeof strat.defaultReflectionCount === 'number'
-          ? strat.defaultReflectionCount
-          : (defaultMix && typeof defaultMix.reflection === 'number' ? defaultMix.reflection : (nextMode === 'poll' ? 3 : 1));
-        _setQuizMcqCountRaw(nextMcq);
-        _setQuizReflectionCountRaw(nextRefl);
-        _setQuizItemTypeMixRaw(null);
-        if (panelExtraConfigRef.current?.quiz) {
-          const nextSnap = { ...panelExtraConfigRef.current.quiz };
-          delete nextSnap.itemTypes;
-          if (strat.scoringPolicy) nextSnap.scoringPolicy = strat.scoringPolicy;
-          panelExtraConfigRef.current.quiz = nextSnap;
-        }
-      } else if (nextMode === 'poll') {
-        _setQuizMcqCountRaw(0);
-        _setQuizReflectionCountRaw(3);
-        _setQuizItemTypeMixRaw(null);
-      }
-    } catch (_) {}
+    const strategies = typeof window !== 'undefined' && window.AlloModules?.QuizModeStrategies;
+    const strategy = strategies?.getStrategy?.(nextMode);
+    const defaults = strategy?.generation || strategy;
+    const mix = defaults?.defaultItemTypeMix;
+    const mcq = mix ? Number(mix.mcq) || 0 : defaults?.defaultMcqCount ?? (nextMode === 'poll' ? 0 : 3);
+    _setQuizMcqCountRaw(mcq);
+    _setQuizReflectionCountRaw(defaults?.defaultReflectionCount ?? mix?.reflection ?? (nextMode === 'poll' ? 3 : 1));
+    _setQuizItemTypeMixRaw(null);
+    // An external mode change resets the same fields as QuizPanel's own mode switch.
+    const previous = panelExtraConfigRef.current.quiz;
+    panelExtraConfigRef.current.quiz = {
+      quizMode: nextMode,
+      itemTypes: mix ? { ...mix, mcq } : undefined,
+      scoringPolicy: strategies?.getDefaultScoringPolicy?.(nextMode) || strategy?.scoringPolicy,
+      assessmentOptions: previous?.assessmentOptions,
+    };
+    setPanelExtraFlags(prev => prev.quiz ? { ...prev, quiz: false } : prev);
+    reloadQuizPanel();
   };
 
   const cardOptState = {
@@ -7125,6 +7888,7 @@ function LessonMapView(props) {
     mcqVisualMode: _optVal('mcqVisualMode'), setMcqVisualMode: _optSet('quiz', 'mcqVisualMode', 'setMcqVisualMode'),
     imageStyle: _optVal('imageStyle'), setImageStyle: _optSet('quiz', 'imageStyle', 'setImageStyle'),
     quizCustomInstructions: _optVal('quizCustomInstructions'), setQuizCustomInstructions: _optSet('quiz', 'quizCustomInstructions', 'setQuizCustomInstructions'),
+    quizPanelRevision, memoryPanelKey,
     quizHasExtraPanelConfig: !!panelExtraFlags.quiz,
     memoryAidHasExtraPanelConfig: !!panelExtraFlags['memory-aid'],
     dokLevel: _lmNormalizeDokLevel(_optVal('dokLevel')), setDokLevel: (v) => _optSet('quiz', 'dokLevel', 'setDokLevel')(_lmNormalizeDokLevel(v)),
@@ -7250,7 +8014,7 @@ function LessonMapView(props) {
     }
   };
 
-  const buildToolConfig = (boxId, subtypeOverrides) => {
+  const buildToolConfig = (boxId, subtypeOverrides, source = 'lesson') => {
     const sub = subtypeOverrides && typeof subtypeOverrides === 'object' ? subtypeOverrides : {};
     const touched = touchedToolsRef.current.has(boxId);
     const out = {};
@@ -7319,7 +8083,8 @@ function LessonMapView(props) {
     } else if (boxId === 'memory-aid') {
       const selMode = sub.memoryAidStrategy ? (sub.memoryAidStrategy === 'auto-mix' ? 'auto-mix' : 'pick-types') : cardOptState.memoryAidSelectionMode;
       const types = sub.memoryAidStrategy && sub.memoryAidStrategy !== 'auto-mix' ? [sub.memoryAidStrategy] : cardOptState.memoryAidTypes;
-      const snap = panelExtraConfigRef.current['memory-aid'] || null;
+      const preview = panelExtraConfigRef.current['memory-aid'];
+      const snap = preview?.context === memoryPanelKey && preview.source === source ? preview : null;
       if (touched || sub.memoryAidStrategy || selMode !== 'auto-mix') {
         out.memoryAidSelectionMode = selMode;
         if ((selMode === 'pick-types' || selMode === 'manual') && Array.isArray(types) && types.length) out.memoryAidTypes = types;
@@ -7332,7 +8097,7 @@ function LessonMapView(props) {
       if (touched || cardOptState.memoryAidIncludeHookFacts === true) out.memoryAidIncludeHookFacts = !!cardOptState.memoryAidIncludeHookFacts;
       if (snap && Array.isArray(snap.memoryAidTargets) && snap.memoryAidTargets.length) {
         out.memoryAidTargets = snap.memoryAidTargets;
-        if (snap.memoryAidPreviewSource) out.memoryAidPreviewSource = snap.memoryAidPreviewSource;
+        if (typeof snap.memoryAidPreviewSource === 'string') out.memoryAidPreviewSource = snap.memoryAidPreviewSource;
         out.memoryAidCount = snap.memoryAidTargets.length;
       }
       if (String(cardOptState.memoryAidCustomInstructions || '').trim()) out.customInstructions = cardOptState.memoryAidCustomInstructions.trim();
@@ -7468,10 +8233,11 @@ function LessonMapView(props) {
     return { total: tier2 + tier3, tier2, tier3 };
   }, [safeHistory, inputText]);
 
-  const buildFullPanelProps = (boxId, idPrefix = 'lm-') => {
+  const buildFullPanelProps = (boxId, idPrefix = 'lm-', options = cardOptState) => {
+    const quick = idPrefix === 'lm-grab-';
     const base = {
       ..._hostOpts,
-      ...cardOptState,
+      ...options,
       t,
       addToast,
       callGemini,
@@ -7490,10 +8256,15 @@ function LessonMapView(props) {
       embedMode: 'lesson-map',
       idPrefix,
       handleReadOriginal: onReadOriginal || _hostOpts.handleReadOriginal,
-      analyzedGlossaryCounts,
-      onStartFromWordList: isTeacherMode ? () => { setSelectedGrabId('glossary'); setBranch('grab'); } : undefined,
+      analyzedGlossaryCounts: quick ? null : analyzedGlossaryCounts,
+      onStartFromWordList: !quick && isTeacherMode ? openOfflineGlossaryFromSource : undefined,
     };
-    if (boxId === 'quiz') {
+    if (quick && boxId === 'math' && typeof _hostOpts.openMathCreate === 'function') {
+      base.openMathCreate = () => {
+        _hostOpts.setMathInput?.(grabInput);
+        _hostOpts.openMathCreate();
+      };
+    } else if (boxId === 'quiz') {
       base.setQuizMode = _setQuizModeRaw;
       base.initialQuizConfig = panelExtraConfigRef.current.quiz || null;
       base.onConfigChange = (snap) => {
@@ -7516,18 +8287,18 @@ function LessonMapView(props) {
         setPanelExtraFlags(prev => (prev.quiz === hasExtra ? prev : { ...prev, quiz: hasExtra }));
       };
     } else if (boxId === 'memory-aid') {
+      if (quick) {
+        base.hasSourceOrAnalysis = aiUsable && !!grabInput.trim();
+        base.handleGenerate = () => generateQuickActivity(boxId, grabInput.trim(), true);
+      }
       base.onConfigChange = (snap) => {
         const hasTargets = Boolean(snap && Array.isArray(snap.memoryAidTargets) && snap.memoryAidTargets.length > 0);
         if (hasTargets) {
-          memoryAidPanelHadTargetsRef.current = true;
-          panelExtraConfigRef.current['memory-aid'] = snap;
+          panelExtraConfigRef.current['memory-aid'] = { ...snap, context: memoryPanelKey, source: quick ? 'grab' : 'lesson' };
+          if (!quick) markPackEdit('memory-aid');
           touchedToolsRef.current.add('memory-aid');
           setPanelExtraFlags(prev => (prev['memory-aid'] === true ? prev : { ...prev, 'memory-aid': true }));
-        } else if (memoryAidPanelHadTargetsRef.current) {
-          memoryAidPanelHadTargetsRef.current = false;
-          delete panelExtraConfigRef.current['memory-aid'];
-          setPanelExtraFlags(prev => (prev['memory-aid'] === false ? prev : { ...prev, 'memory-aid': false }));
-        }
+        } else clearMemoryPreview();
       };
     }
     return base;
@@ -7544,7 +8315,6 @@ function LessonMapView(props) {
   }, [openOptionsBox]);
 
   React.useEffect(() => {
-    memoryAidPanelHadTargetsRef.current = false;
     if (!openOptionsBox) return undefined;
     const onKey = (e) => {
       if (e.defaultPrevented || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -7703,31 +8473,9 @@ function LessonMapView(props) {
       return true;
     };
     const onGlobalKey = (ev) => {
-      if (!ev || ev.defaultPrevented || ev.key !== '/' || ev.ctrlKey || ev.metaKey || ev.altKey || ev.shiftKey) return;
-      if (ev.isComposing || ev.nativeEvent?.isComposing || ev.keyCode === 229 || ev.nativeEvent?.keyCode === 229) return;
-      const isBlockedNode = (node) => {
-        if (!node || typeof node !== 'object') return false;
-        const tag = String(node.tagName || '').toUpperCase();
-        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return true;
-        if (node.isContentEditable || (typeof node.getAttribute === 'function' && node.getAttribute('contenteditable') === 'true')) return true;
-        if (typeof node.closest === 'function' && node.closest('[contenteditable="true"], [role="dialog"], [role="alertdialog"], dialog[open]')) return true;
-        return false;
-      };
-      if (isBlockedNode(ev.target) || (typeof document !== 'undefined' && isBlockedNode(document.activeElement))) return;
-      if (typeof document !== 'undefined' && typeof document.querySelectorAll === 'function') {
-        const dialogs = document.querySelectorAll('[role="dialog"], [role="alertdialog"], dialog[open]');
-        for (let di = 0; di < dialogs.length; di++) {
-          const dlg = dialogs[di];
-          if (dlg && isElementVisible(dlg) && (!mapRef.current || !dlg.contains(mapRef.current))) return;
-        }
-      }
-      const quickFilterEl = shelfFilterInputRef.current;
-      if (quickFilterEl && typeof quickFilterEl.focus === 'function' && isElementVisible(quickFilterEl)) {
-        ev.preventDefault();
-        quickFilterEl.focus();
-        try { quickFilterEl.select?.(); } catch (_) {}
-        return;
-      }
+      if (ev.key !== '/' || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      const tag = (ev.target && ev.target.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select' || (ev.target && ev.target.isContentEditable)) return;
       const inputEl = finderInputRef.current;
       if (inputEl?.closest('[data-lesson-planning][hidden]') && isElementVisible(mapRef.current) &&
           !document.querySelector('[role="dialog"][aria-modal="true"]:not([hidden])')) {
@@ -7880,6 +8628,7 @@ function LessonMapView(props) {
   const prevHasMaterialRef = React.useRef(hasMaterial);
   const prevUploadHashRef = React.useRef(currentSourceHash);
   const pendingAfterSourceRef = React.useRef(null);
+  const [sourcePlanVersion, setSourcePlanVersion] = React.useState(0);
 
   const itemsByType = React.useMemo(() => {
     const map = Object.create(null);
@@ -7993,6 +8742,22 @@ function LessonMapView(props) {
     onOpenViewer();
   };
 
+  const generateActivity = async (type, language, text, cfg) => {
+    if (cfg.memoryAidTargets?.some(target => !String(target || '').trim())) {
+      addToast(tx('memory_aid.preview_ready', 'Review these targets before creating the pictures.'), 'warning');
+      setOpenOptionsBox(branch === 'grab' ? 'grab:memory-aid' : 'memory-aid');
+      return false;
+    }
+    const result = await handleGenerate(type, language, false, text, cfg);
+    if (result?.memoryAidPreviewExpired) {
+      clearMemoryPreview();
+      reloadMemoryPanel();
+      addToast(tx('memory_aid.preview_expired', 'The lesson changed. Preview its targets again before building.'), 'warning');
+      return false;
+    }
+    return result !== false;
+  };
+
   const runSingleBox = async (type, opts = {}) => {
     if (type === 'directions') {
       if (typeof onOpenDirectionsComposer === 'function') onOpenDirectionsComposer();
@@ -8047,7 +8812,7 @@ function LessonMapView(props) {
         onOpenViewer();
         return { ok: true };
       }
-      const toolCfg = buildToolConfig(type, opts.subtypes);
+      const toolCfg = buildToolConfig(type, opts.subtypes, opts.textOverride ? 'override' : 'lesson');
       const cfg = { rethrowErrors: true, inlineFailure: true, ...toolCfg };
       if (isOfflineGlossary) cfg.builtInDictionary = true;
       if (opts.grade) cfg.grade = opts.grade;
@@ -8063,7 +8828,8 @@ function LessonMapView(props) {
       if (Array.isArray(opts.studentInterests) && opts.studentInterests.length) cfg.studentInterests = opts.studentInterests;
       const effectiveActivityMode = (opts.subtypes && opts.subtypes.activityMode) || cardOptState.activityMode;
       const dispatchType = (type === 'brainstorm' && effectiveActivityMode === 'simulation') ? 'gemini-bridge' : type;
-      await handleGenerate(dispatchType, opts.language || null, false, opts.textOverride || null, cfg);
+      if (!await generateActivity(dispatchType, opts.language === LM_ALL_LANGUAGES ? null : opts.language || null, opts.textOverride || null, cfg)) return { ok: false };
+      if (!opts.textOverride && !opts.subtypes && !opts.grade && !opts.language) acceptPackEdit(type);
       if (currentSourceHash) builtSourceHashRef.current[type] = currentSourceHash;
       onOpenViewer();
       return { ok: true };
@@ -8086,16 +8852,24 @@ function LessonMapView(props) {
     };
   });
 
+  // A resource with just the target grade or one language is not a complete set.
+  const hasPackVersions = (id, opts = {}) => {
+    const grades = !opts.grade && diffEnabled && diffTypes.includes(id) ? diffGrades : [opts.grade || gradeLevel];
+    const lang = opts.language || leveledTextLanguage;
+    const type = id === 'brainstorm' && (opts.subtypes?.activityMode || cardOptState.activityMode) === 'simulation' ? 'gemini-bridge' : id;
+    const languages = lang !== LM_ALL_LANGUAGES ? [lang]
+      : matrix?.MULTILINGUAL_FANOUT_TYPES?.includes(type) === false ? [tune.app] : tune.languages;
+    const sub = _lmCurrentSubtypeForBox(id, cardOptState, opts.textFormat || textFormat);
+    return !packEdits[id] && grades.every(grade => languages.every(language => _lmHasMatchingVersion(itemsByType[id], grade, language, sub)));
+  };
+
   const runSelectedPack = async (overrideIds, opts = {}) => {
     if (packRunningRef.current) return { ok: false, done: [], failed: [], cancelled: false, total: 0, titles: [] };
     const rawQueue = (Array.isArray(overrideIds) && overrideIds.length ? overrideIds : selectedPackIds)
       .filter(id => LESSON_MAP_VALID_BOXES.has(id) && id !== 'directions');
-    const effectiveGrade = opts.grade || gradeLevel;
-    const effectiveLang = opts.language || leveledTextLanguage;
-    const effectiveFormat = opts.textFormat || textFormat;
     const shouldSkipBuilt = opts.skipBuilt === true || (!overrideIds && packSkipBuilt);
     const filteredQueue = shouldSkipBuilt
-      ? rawQueue.filter(id => !_lmHasMatchingVersion(itemsByType[id], effectiveGrade, effectiveLang, _lmCurrentSubtypeForBox(id, cardOptState, effectiveFormat)))
+      ? rawQueue.filter(id => !hasPackVersions(id, opts))
       : rawQueue;
     // Always run Lesson Audit ('alignment-report') last so it evaluates all newly built resources in the pack.
     const queue = [
@@ -8221,12 +8995,17 @@ function LessonMapView(props) {
           continue;
         }
         try {
-          const toolCfg = buildToolConfig(boxId, opts.subtypes);
+          const toolCfg = buildToolConfig(boxId, opts.subtypes, opts.textOverride ? 'override' : 'lesson');
           const effectiveActivityMode = (opts.subtypes && opts.subtypes.activityMode) || cardOptState.activityMode;
           const dispatchType = (boxId === 'brainstorm' && effectiveActivityMode === 'simulation') ? 'gemini-bridge' : boxId;
           const itemCfg = { ...toolCfg, ...baseCfg };
           if (boxId === 'glossary' && !aiUsable && opts.forceBuiltInDict) itemCfg.builtInDictionary = true;
-          await handleGenerate(dispatchType, opts.language || null, false, opts.textOverride || null, itemCfg);
+          if (!await generateActivity(dispatchType, opts.language === LM_ALL_LANGUAGES ? null : opts.language || null, opts.textOverride || null, itemCfg)) {
+            failed.push(boxId);
+            notePackRun(false);
+            continue;
+          }
+          if (!opts.textOverride && !opts.subtypes && !opts.grade && !opts.language) acceptPackEdit(boxId);
           if (currentSourceHash) builtSourceHashRef.current[boxId] = currentSourceHash;
           done.push(boxId);
           notePackRun(false);
@@ -8306,11 +9085,12 @@ function LessonMapView(props) {
     const tiers = Array.isArray(overrideGrades) && overrideGrades.length
       ? overrideGrades
       : _lmGradeNeighbors(baseGrade).map(c => c.grade);
-    const langOverride = baseLang && baseLang !== 'English' ? baseLang : null;
+    const langOverride = baseLang && baseLang !== 'English' && baseLang !== LM_ALL_LANGUAGES ? baseLang : null;
     const activeSub = _lmCurrentSubtypeForBox('simplified', cardOptState, baseFormat);
     const needed = Array.isArray(overrideGrades) && overrideGrades.length
       ? tiers
-      : tiers.filter(g => !_lmHasMatchingVersion(itemsByType.simplified, g, baseLang, activeSub));
+      : tiers.filter(g => !(baseLang === LM_ALL_LANGUAGES ? tune.languages : [baseLang])
+          .every(language => _lmHasMatchingVersion(itemsByType.simplified, g, language, activeSub)));
     if (!needed.length) {
       addToast(tx('lesson_map.tiered_already_ready', 'All {count} reading levels are already ready for {lang}.', { count: tiers.length, lang: baseLang }), 'info');
       return { ok: true, done: [], failed: [], remaining: [], cancelled: false, total: 0, titles: [] };
@@ -8615,18 +9395,23 @@ function LessonMapView(props) {
     const prevHash = prevUploadHashRef.current;
     prevHasMaterialRef.current = hasMaterial;
     prevUploadHashRef.current = currentSourceHash;
-    if (hasMaterial && sourceTab === 'upload' && (!wasReady || (currentSourceHash && currentSourceHash !== prevHash))) {
+    // The engine can resolve without publishing (cancel, failure or draft review).
+    // Return to the map only after the source has actually changed.
+    if (hasMaterial && (sourceTab === 'upload' || sourceTab === 'url' || sourceTab === 'write_ai') && (!wasReady || (currentSourceHash && currentSourceHash !== prevHash))) {
       setEditingSource(false);
     }
-    const pendingQueued = pendingAfterSourceRef.current;
-    const waitingForReplacementSource = Boolean(
-      pendingQueued
-      && pendingQueued.waitForHashChangeFrom
-      && currentSourceHash === pendingQueued.waitForHashChangeFrom
-    );
-    if (hasMaterial && pendingQueued && !isGeneratingSource && !waitingForReplacementSource) {
-      const queued = pendingQueued;
+    // A teacher may edit while the writer is busy. Only let this plan
+    // continue from its own published passage or its accepted proposal.
+    const queued = pendingAfterSourceRef.current;
+    if (queued?.result && !isGeneratingSource) {
+      const { result } = queued;
+      const change = sourceWriter?.sourceReplacement;
+      const samePlan = queued.owner === lessonOwnerKey && queued.unit === activeUnitId;
+      const sameProposal = change?.at === result.at && change?.text === result.text;
+      if (samePlan && result.status === 'review' && sameProposal && change.status === 'review') return;
       pendingAfterSourceRef.current = null;
+      if (!samePlan || !hasMaterial || inputText !== result.text ||
+          (result.status === 'review' && (!sameProposal || change.status !== 'replaced'))) return;
       const runOpts = {
         language: queued.language || null,
         grade: queued.grade || undefined,
@@ -8661,9 +9446,7 @@ function LessonMapView(props) {
             const extraBoxes = (queued.boxes || []).filter(id => id !== 'simplified');
             const pairLang = (queued.language && queued.language !== 'English')
               ? queued.language
-              : ((leveledTextLanguage && leveledTextLanguage !== 'English')
-                ? leveledTextLanguage
-                : (Array.isArray(selectedLanguages) ? selectedLanguages.find(l => l && l !== 'English') : 'Spanish'));
+              : companionLanguages[0];
             const firstRes = await runBilingualPairPack(pairLang || 'Spanish', null, { ...runOpts, skipOpenViewer: extraBoxes.length > 0 });
             if (firstRes && firstRes.cancelled) return;
             let extraOk = false;
@@ -8702,7 +9485,8 @@ function LessonMapView(props) {
         } catch (_) {}
       })();
     }
-  }, [hasMaterial, isGeneratingSource, sourceTab, currentSourceHash]);
+  }, [hasMaterial, isGeneratingSource, sourceTab, currentSourceHash, sourceWriter?.sourceReplacement,
+      sourcePlanVersion, inputText, activeUnitId, lessonOwnerKey]);
 
   React.useEffect(() => {
     if (typeof onPackProgressChange !== 'function') return;
@@ -8718,18 +9502,6 @@ function LessonMapView(props) {
     }
   }, [packProgress, onPackProgressChange]);
 
-  const handleLanguageSelect = (lang) => {
-    if (lang === '__app__') {
-      if (typeof setOutputLanguagePreference === 'function') setOutputLanguagePreference({ mode: 'app' });
-      else setLeveledTextLanguage(currentUiLanguage || 'English');
-      return;
-    }
-    setLeveledTextLanguage(lang);
-    const appLangLower = String(currentUiLanguage || 'English').trim().toLowerCase();
-    if (lang && lang !== 'English' && String(lang).trim().toLowerCase() !== appLangLower && lang !== 'All Selected Languages') {
-      setSelectedLanguages(prev => (Array.isArray(prev) && prev.includes(lang) ? prev : [...(Array.isArray(prev) ? prev : []), lang]));
-    }
-  };
 
   const _LM_TOPIC_SEED_TOOLS = new Set([
     'anchor-chart', 'concept-sort', 'persona', 'timeline', 'quiz', 'faq',
@@ -8768,7 +9540,12 @@ function LessonMapView(props) {
       addToast(tx('lesson_map.grab_enter_prompt', 'Enter a word list or topic first.'), 'warning');
       return;
     }
-    const useBuiltInDict = tool.id === 'glossary' && (!aiUsable || grabUseDict);
+    return generateQuickActivity(tool.id, raw);
+  };
+
+  const generateQuickActivity = async (id, raw, previewOnly = false) => {
+    if (!raw) return;
+    const useBuiltInDict = id === 'glossary' && (!aiUsable || grabUseDict);
     if (!aiUsable && !useBuiltInDict) {
       addToast(tx('lesson_map.ai_needed', 'Connect an AI provider in Settings to generate this resource.'), 'warning');
       return;
@@ -8779,24 +9556,24 @@ function LessonMapView(props) {
     // For glossary word lists, ALWAYS send a structured word-list seed (in BOTH AI and
     // built-in dictionary modes) and never wrap raw input in "Vocabulary focus (Grade):"
     // prose, which caused AI glossary extraction to emit "vocabulary", "focus", and "grade".
-    const parsedTerms = _LM_WORD_LIST_TOOLS.has(tool.id) ? _lmParseWordListTerms(raw) : [];
-    const isGlossaryWordList = tool.id === 'glossary' && (useBuiltInDict || _lmLooksLikeGlossaryWordList(raw));
-    const isMultiTermWordList = tool.id !== 'glossary'
-      && _LM_WORD_LIST_TOOLS.has(tool.id)
+    const parsedTerms = _LM_WORD_LIST_TOOLS.has(id) ? _lmParseWordListTerms(raw) : [];
+    const isGlossaryWordList = id === 'glossary' && (useBuiltInDict || _lmLooksLikeGlossaryWordList(raw));
+    const isMultiTermWordList = id !== 'glossary'
+      && _LM_WORD_LIST_TOOLS.has(id)
       && parsedTerms.length >= 2
       && /[\n,;]/.test(raw)
       && _lmLooksLikeGlossaryWordList(raw);
     const isWordList = isGlossaryWordList || isMultiTermWordList;
-    const isSimBrainstorm = tool.id === 'brainstorm' && cardOptState.activityMode === 'simulation';
-    const dispatchType = isSimBrainstorm ? 'gemini-bridge' : tool.id;
-    const seedText = (tool.id === 'glossary' || tool.id === 'math')
+    const isSimBrainstorm = id === 'brainstorm' && cardOptState.activityMode === 'simulation';
+    const dispatchType = isSimBrainstorm ? 'gemini-bridge' : id;
+    const seedText = (id === 'glossary' || id === 'math')
       ? raw
       : `Lesson focus (${gradeLevel}): ${raw}`;
-    const langOverride = leveledTextLanguage && leveledTextLanguage !== 'English' ? leveledTextLanguage : null;
-    const toolCfg = buildToolConfig(tool.id);
+    const langOverride = !tune.all && leveledTextLanguage !== 'English' ? leveledTextLanguage : null;
+    const toolCfg = buildToolConfig(id, null, previewOnly ? 'preview' : 'grab');
     const genConfig = { rethrowErrors: true, inlineFailure: true, ...toolCfg };
-    if (tool.id === 'glossary' && !useBuiltInDict) delete genConfig.builtInDictionary;
-    if (tool.id === 'math') {
+    if (id === 'glossary' && !useBuiltInDict) delete genConfig.builtInDictionary;
+    if (id === 'math') {
       genConfig.mathInput = raw;
     } else if (isWordList) {
       if (!parsedTerms.length) {
@@ -8809,12 +9586,13 @@ function LessonMapView(props) {
       } else {
         genConfig.seed = { kind: 'word-list', terms: parsedTerms, termLanguage: 'English' };
       }
-    } else if (!isSimBrainstorm && _LM_TOPIC_SEED_TOOLS.has(tool.id)) {
+    } else if (!isSimBrainstorm && _LM_TOPIC_SEED_TOOLS.has(id)) {
       genConfig.seed = { kind: 'topic', text: raw.slice(0, 300) };
     }
+    if (previewOnly) return handleGenerate(dispatchType, langOverride, false, seedText, { ...genConfig, memoryAidPreviewOnly: true }, false);
     try {
-      await handleGenerate(dispatchType, langOverride, false, seedText, genConfig);
-      if (!hasMaterial) {
+      if (!await generateActivity(dispatchType, langOverride, seedText, genConfig)) return;
+      if (!hasSourceDraft && !String(currentWorkspace.current.inputText || '').trim()) {
         setSourceTopic(raw.slice(0, 200));
         setInputText(seedText);
       }
@@ -8866,8 +9644,8 @@ function LessonMapView(props) {
   const runGrabBlank = async () => {
     const tool = grabTools.find(g => g.id === selectedGrabId);
     if (!tool || !tool.blankCapable || isProcessing) return;
-    const langOverride = leveledTextLanguage && leveledTextLanguage !== 'English' ? leveledTextLanguage : null;
-    const toolCfg = buildToolConfig(tool.id);
+    const langOverride = !tune.all && leveledTextLanguage !== 'English' ? leveledTextLanguage : null;
+    const toolCfg = buildToolConfig(tool.id, null, 'blank');
     const genConfig = { rethrowErrors: true, inlineFailure: true, ...toolCfg, seed: { kind: 'blank' } };
     try {
       await handleGenerate(tool.id, langOverride, false, null, genConfig);
@@ -9122,7 +9900,7 @@ function LessonMapView(props) {
     if (actionKey === 'open-directions' && typeof onOpenDirectionsComposer === 'function') { onOpenDirectionsComposer(); return true; }
     if (actionKey === 'save-lesson-file' && typeof onSaveLessonFile === 'function') { onSaveLessonFile(); return true; }
     if (actionKey === 'offline-packet') { openLessonOfflinePacket(); return true; }
-    if (actionKey === 'print-export' && typeof openExportPreview === 'function') { openExportPreview('print'); return true; }
+    if (actionKey === 'print-export' && typeof openExportPreview === 'function') return delivery.preview('print') !== false;
     if (actionKey === 'teach-live' && typeof setShowSessionStartOptions === 'function') { setShowSessionStartOptions(true); return true; }
     if (actionKey === 'open-catalog' && typeof onOpenCommunityCatalog === 'function') { onOpenCommunityCatalog(); return true; }
     if (actionKey === 'open-reading-library' && typeof onOpenReadingLibrary === 'function') { onOpenReadingLibrary(); return true; }
@@ -9136,15 +9914,12 @@ function LessonMapView(props) {
   };
 
   const applyPendingBotPlan = async (autoBuild = false, planOverride = null, runCallbacks = null) => {
-    const plan = planOverride || pendingBotPlanRef.current || pendingBotPlan;
+    const draft = planOverride || pendingBotPlanRef.current || pendingBotPlan;
+    // The plan format calls an explicit English translation "always". The host stores its destination.
+    const plan = draft?.translationMode === 'always' ? { ...draft, translationMode: 'English' } : draft;
     if (!plan) return { ok: false, summary: tx('lesson_map.voice_no_plan', 'There is no draft lesson plan waiting right now.') };
     if (plan.gradeLevel) setGradeLevel(plan.gradeLevel);
-    if (plan.language) {
-      setLeveledTextLanguage(plan.language);
-      if (plan.language !== 'English') {
-        setSelectedLanguages(prev => (Array.isArray(prev) && prev.includes(plan.language) ? prev : [...(Array.isArray(prev) ? prev : []), plan.language]));
-      }
-    }
+    if (plan.language) handleLanguageSelect(plan.language);
     if (plan.textFormat) setTextFormat(plan.textFormat);
     if (plan.interests && plan.interests.length) {
       setStudentInterests(prev => {
@@ -9257,7 +10032,7 @@ function LessonMapView(props) {
           const seed = (plan.grabTool === 'glossary' || plan.grabTool === 'math')
             ? promptText
             : `Lesson focus (${plan.gradeLevel || gradeLevel}): ${promptText}`;
-          const grabCfg = { rethrowErrors: true, inlineFailure: true, ...buildToolConfig(plan.grabTool, plan.subtypes) };
+          const grabCfg = { rethrowErrors: true, inlineFailure: true, ...buildToolConfig(plan.grabTool, plan.subtypes, 'plan') };
           if (plan.grabTool === 'glossary' && !useBuiltInDict && !grabUseDict) delete grabCfg.builtInDictionary;
           if (plan.grabTool === 'math') {
             grabCfg.mathInput = promptText;
@@ -9284,7 +10059,7 @@ function LessonMapView(props) {
           if (plan.translationMode) grabCfg.translationMode = plan.translationMode;
           try {
             await handleGenerate(dispatchType, plan.language || null, false, seed, grabCfg);
-            if (!hasMaterial) {
+            if (!hasSourceDraft && !String(currentWorkspace.current.inputText || '').trim()) {
               setSourceTopic(promptText.slice(0, 200));
               setInputText(seed);
             }
@@ -9302,16 +10077,20 @@ function LessonMapView(props) {
         return { ok: true, builtCount: 0, summary: tx('lesson_map.plan_applied', 'Plan applied to your Lesson Map — tweak any box or build when ready.') };
       }
       if (plan.sourceMode === 'write_ai' && (!hasMaterial || plan.replaceSource === true) && plan.topic) {
-        const hasQueuedWork = Boolean((plan.boxes && plan.boxes.length) || plan.packAction || plan.followUpAction);
-        if (hasQueuedWork) {
-          pendingAfterSourceRef.current = {
-            boxes: Array.isArray(plan.boxes) ? plan.boxes.slice() : [],
-            packAction: plan.packAction || null,
-            followUpAction: plan.followUpAction || null,
-            waitForHashChangeFrom: hasMaterial ? currentSourceHash : null,
-            ...planRunOpts
-          };
+        const reviewSummary = tx('lesson_map.plan_review_passage', 'Review the new passage before building the planned activities.');
+        if (sourceWriter?.sourceReplacement?.status === 'review') {
+          addToast(reviewSummary, 'info');
+          return { ok: false, builtCount: 0, summary: reviewSummary };
         }
+        const hasQueuedWork = Boolean((plan.boxes && plan.boxes.length) || plan.packAction || plan.followUpAction);
+        const job = {
+          boxes: Array.isArray(plan.boxes) ? plan.boxes.slice() : [],
+          packAction: plan.packAction || null,
+          followUpAction: plan.followUpAction || null,
+          owner: lessonOwnerKey, unit: activeUnitId, ...planRunOpts
+        };
+        pendingAfterSourceRef.current = job;
+        let result = null;
         try {
           const genRes = await handleGenerateSource({
             topic: plan.topic,
@@ -9321,11 +10100,21 @@ function LessonMapView(props) {
             includeCitations: typeof plan.includeCitations === 'boolean' ? plan.includeCitations : includeSourceCitations,
             ...(typeof plan.dokLevel === 'string' ? { dokLevel: plan.dokLevel } : {}),
             ...(typeof plan.standardsInput === 'string' ? { standards: plan.standardsInput } : {}),
-            replaceConfirmed: true,
+            replaceConfirmed: plan.replaceSource === true,
+            onSourceResult: outcome => { result = outcome; },
           }, false);
-          if (genRes === false || (genRes && genRes.ok === false)) {
+          if (pendingAfterSourceRef.current !== job) return { ok: false, builtCount: 0 };
+          if (!result || genRes === false || genRes?.ok === false) {
             pendingAfterSourceRef.current = null;
             return { ok: false, builtCount: 0, summary: tx('lesson_map.gen_failed', 'Could not generate that resource yet. Please try again.') };
+          }
+          if (hasQueuedWork) {
+            job.result = result;
+            setSourcePlanVersion(value => value + 1);
+          } else pendingAfterSourceRef.current = null;
+          if (result.status === 'review') {
+            addToast(reviewSummary, 'info');
+            return { ok: true, builtCount: 0, summary: reviewSummary };
           }
           setEditingSource(false);
           return {
@@ -9336,7 +10125,7 @@ function LessonMapView(props) {
               : tx('lesson_map.voice_source_ready', 'Source passage for {topic} is ready on your Lesson Map.', { topic: plan.topic })
           };
         } catch (_) {
-          pendingAfterSourceRef.current = null;
+          if (pendingAfterSourceRef.current === job) pendingAfterSourceRef.current = null;
           addToast(tx('lesson_map.gen_failed', 'Could not generate that resource yet. Please try again.'), 'error');
           return { ok: false, builtCount: 0, summary: tx('lesson_map.gen_failed', 'Could not generate that resource yet. Please try again.') };
         }
@@ -9374,9 +10163,7 @@ function LessonMapView(props) {
       if (plan.packAction === 'bilingual-pair' && hasMaterial) {
         const pairLang = (plan.language && plan.language !== 'English')
           ? plan.language
-          : ((leveledTextLanguage && leveledTextLanguage !== 'English')
-            ? leveledTextLanguage
-            : (Array.isArray(selectedLanguages) ? selectedLanguages.find(l => l && l !== 'English') : 'Spanish'));
+          : companionLanguages[0];
         const extraBoxes = Array.isArray(plan.boxes) ? plan.boxes.filter(id => id !== 'simplified') : [];
         const biRes = await runBilingualPairPack(pairLang || 'Spanish', null, { ...planRunOpts, skipOpenViewer: extraBoxes.length > 0 });
         let packStopped = !!(biRes && biRes.cancelled);
@@ -9465,6 +10252,7 @@ function LessonMapView(props) {
             return { ok: false, narration: 'The finished example lesson is not available here right now.' };
           }
           const sampleRes = await handleLoadFinishedExample();
+          if (sampleRes?.ok === false && sampleRes.narration) return sampleRes;
           if (sampleRes && sampleRes.ok === false) return { ok: false, narration: 'The finished example lesson could not be loaded right now.' };
           return { ok: true, narration: 'Loaded the finished Photosynthesis example lesson. Say preview my lesson or play walkthrough to hear it.' };
         }
@@ -9472,13 +10260,9 @@ function LessonMapView(props) {
         const q = _lmFoldText(params.query || '').toLowerCase().trim();
         const picked = (q && starters.find(st => _lmFoldText(st.topic || '').toLowerCase().includes(q) || _lmFoldText(st.label || '').toLowerCase().includes(q) || st.id === q)) || starters[0];
         if (!picked) return { ok: false, narration: 'No sample passage is available right now.' };
-        setInputText(picked.text);
-        setSourceTopic(picked.topic);
-        if (picked.grade && typeof setGradeLevel === 'function') setGradeLevel(picked.grade);
+        if (customSource || hasOtherWork) return { ok: false, narration: exampleKeptWork };
+        applyStarter(picked);
         setBranch('lesson');
-        setEditingSource(false);
-        setPeekingSource(false);
-        addToast(tx('lesson_map.loaded_sample', 'Loaded sample: {topic}.', { topic: picked.topic }), 'success', { announceOnly: true });
         return { ok: true, narration: `Loaded the ${picked.topic} sample passage (${picked.grade || gradeLevel}). Say build reading, build vocabulary, or plan a lesson.` };
       }
       if (action === 'setSource') {
@@ -9663,7 +10447,7 @@ function LessonMapView(props) {
           if (roleKey !== 'teacher') {
             if (dest === 'live') return { ok: false, narration: es ? 'Las sesiones en vivo solo están disponibles en modo maestro.' : 'Live classroom sessions are only available in teacher mode.' };
             if (typeof openExportPreview === 'function') {
-              openExportPreview('print');
+              if (delivery.preview('print') === false) return { ok: false, narration: delivery.docError || tx('lesson_map.delivery_select', 'Choose resources') };
               return { ok: true, narration: es ? 'Revisión de impresión y exportación abierta.' : 'Opened Print and Export review.' };
             }
           }
@@ -9673,7 +10457,7 @@ function LessonMapView(props) {
           }
         }
         if (typeof openExportPreview === 'function') {
-          openExportPreview('print');
+          if (delivery.preview('print') === false) return { ok: false, narration: delivery.docError || tx('lesson_map.delivery_select', 'Choose resources') };
           return { ok: true, narration: es ? 'Revisión de impresión y exportación abierta.' : 'Opened Print and Export review.' };
         }
         return { ok: false, narration: 'Delivery review is not available here.' };
@@ -9940,6 +10724,24 @@ function LessonMapView(props) {
     hasMaterial && !!latestByType.quiz && typeof onReadOriginal === 'function';
   const lessonOverview = canPreviewLesson && !planningOpen && !editingSource && !loadingExample &&
     !isGeneratingSource && !isExtracting && !isProcessing;
+  const teacherResume = hasTeacherGuide && branch === 'lesson' && !canPreviewLesson && !editingSource && !planningOpen &&
+    !loadingExample && (hasSourceDraft || safeHistory.length > 0);
+  const finishedExample = canOfferExample && (
+    <button
+      type="button"
+      data-lesson-map-finished-example
+      aria-disabled={loadingExample}
+      aria-busy={loadingExample}
+      onClick={handleLoadFinishedExample}
+      className="min-h-11 rounded-xl border-2 border-emerald-500 bg-emerald-50 px-3.5 py-2 text-xs font-black text-emerald-950 hover:bg-emerald-100 aria-disabled:opacity-60 transition-colors motion-reduce:transition-none"
+    >
+      <span data-lesson-thumb=""><LmPlantArt /></span>
+      <span className="min-w-0">
+        <strong>{tx('lesson_map.plant_topic', 'Photosynthesis')}</strong>
+        <span>{loadingExample ? tx('lesson_map.loading_example', 'Loading example…') : tx('lesson_map.see_finished_example', 'See a finished lesson (no AI needed)')}</span>
+      </span>
+    </button>
+  );
   return (
     <div ref={mapRef} data-lesson-map="true" data-lesson-map-ready={lessonOverview || undefined} className="no-print mx-auto max-w-4xl space-y-5 px-2 pb-28 pt-2">
       {/* Calm Header */}
@@ -9984,9 +10786,21 @@ function LessonMapView(props) {
                 </div>
               )}
             </div>
-            {!startCompact && <p className="lm-intro lm-muted mt-1 text-sm text-slate-600">{headerSubtitle}</p>}
+            {!startCompact && !teacherStart && !teacherResume && <p className="lm-intro lm-muted mt-1 text-sm text-slate-600">{headerSubtitle}</p>}
           </div>
           <div className="lm-actions flex flex-wrap items-center gap-2">
+            {teacherResume && (
+              <button type="button" data-lesson-map-resume
+                onClick={() => {
+                  if (safeHistory.length) setJump({ destination: 'resume' });
+                  else if (hasMaterial) goToStep(3);
+                  else { setSourceTab('paste'); setEditingSource(true); setJump({ destination: 'paste' }); }
+                }}
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-indigo-700 px-3 py-2 text-sm font-bold text-white hover:bg-indigo-800">
+                <LmPathIcon name="lesson" size={18} />
+                {hasMaterial && !safeHistory.length ? tx('lesson_map.choose_activities', 'Choose activities') : tx('lesson_map.resume_lesson', 'Resume lesson')}
+              </button>
+            )}
             {canPreviewLesson && !editingSource && (
               <button type="button" data-lesson-map-planning-toggle aria-expanded={!lessonOverview}
                 aria-controls="lesson-map-planning lesson-map-steps"
@@ -10041,7 +10855,7 @@ function LessonMapView(props) {
                   : tx('lesson_map.open_allobot_chat', 'Chat with AlloBot')}
               </button>
             )}
-            {branch !== 'choose' && (
+            {(branch !== 'choose' || teacherStart) && (
               <button
                 type="button"
                 data-lesson-map-exit
@@ -10054,8 +10868,30 @@ function LessonMapView(props) {
           </div>
         </div>
 
-        {teacherGuide && isTeacherMode && roleKey === 'teacher' && !props.isSpecialistMode && (
-          <LmTeacherGuide actions={teacherGuide} tx={tx} firstVisit={teacherGuide.firstVisit && !history?.length && !String(inputText || '').trim()}
+        {teacherStart && (
+          <div data-lesson-map-start="teacher" role="group" aria-label={tx('lesson_map.choose_path', 'Choose how to start')}>
+            <button type="button" data-lesson-map-branch="lesson" data-lesson-start onClick={() => openPath('lesson')}
+              className="lm-card min-h-11 rounded-xl border-2 border-indigo-600 bg-indigo-50 text-slate-900">
+              <span className="lm-path-icon" aria-hidden="true"><LmPathIcon name="lesson" /></span>
+              <span className="min-w-0">
+                <strong className="lm-heading text-base font-black">{tx('lesson_map.guide_create', 'Create a lesson')}</strong>
+                <span className="lm-muted text-sm text-slate-700">{tx('lesson_map.start_material_hint', 'Paste text, upload a file, or use a link or topic.')}</span>
+              </span>
+            </button>
+            <button type="button" data-lesson-map-branch="grab" onClick={enterSingleTool}
+              className="lm-card min-h-11 rounded-xl border border-slate-300 bg-white text-slate-900 hover:border-teal-500">
+              <span className="lm-path-icon" aria-hidden="true"><LmPathIcon name="grab" /></span>
+              <span className="min-w-0">
+                <strong className="lm-heading text-base font-black">{practiceTitle}</strong>
+                <span className="lm-muted text-sm text-slate-700">{tx('lesson_map.start_tool_hint', 'Try vocabulary, a quiz, or math without a passage.')}</span>
+                {draftResume}
+              </span>
+            </button>
+            {finishedExample}
+          </div>
+        )}
+        {hasTeacherGuide && (
+          <LmTeacherGuide actions={teacherGuide} tx={tx} teacherStart={teacherStart}
             hasMaterial={hasMaterial} hasResources={safeHistory.length > 0} openPath={openPath} jump={setJump}
             openResults={openLessonResults} makePacket={openLessonOfflinePacket} />
         )}
@@ -10081,7 +10917,7 @@ function LessonMapView(props) {
               className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-300 bg-indigo-950 px-3 py-2 text-xs text-white shadow-sm"
             >
               <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-                <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 px-2.5 py-0.5 text-xs font-black text-emerald-200">
+                <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 px-2.5 py-0.5 text-[11px] font-black text-emerald-200">
                   <span aria-hidden="true">🎙️</span>
                   {vBadge}
                 </span>
@@ -10098,7 +10934,7 @@ function LessonMapView(props) {
                     data-voice-standby-toggle="true"
                     aria-pressed={!!voiceStandbyActive}
                     onClick={onToggleVoiceStandby}
-                    className={`min-h-11 rounded-full border px-3 py-1.5 text-xs font-bold transition-colors ${voiceStandbyActive ? 'border-amber-300 bg-amber-400 text-amber-950' : 'border-indigo-400 bg-indigo-900 text-indigo-100 hover:bg-indigo-800'}`}
+                    className={`min-h-11 rounded-full border px-3 py-1.5 text-[11px] font-bold transition-colors ${voiceStandbyActive ? 'border-amber-300 bg-amber-400 text-amber-950' : 'border-indigo-400 bg-indigo-900 text-indigo-100 hover:bg-indigo-800'}`}
                   >
                     {voiceStandbyActive ? tx('lesson_map.voice_standby_btn_on', 'Hey Allo On') : tx('lesson_map.voice_standby_btn_off', 'Hey Allo Standby')}
                   </button>
@@ -10109,7 +10945,7 @@ function LessonMapView(props) {
                     type="button"
                     data-voice-quick-chip={phrase}
                     onClick={() => { if (typeof onVoiceQuickCommand === 'function') onVoiceQuickCommand(phrase); }}
-                    className="min-h-11 rounded-full border border-indigo-400/60 bg-indigo-900/90 px-3 py-1.5 text-xs font-semibold text-indigo-100 hover:bg-indigo-800"
+                    className="min-h-11 rounded-full border border-indigo-400/60 bg-indigo-900/90 px-3 py-1.5 text-[11px] font-semibold text-indigo-100 hover:bg-indigo-800"
                   >
                     “{phrase}”
                   </button>
@@ -10122,10 +10958,10 @@ function LessonMapView(props) {
 
       {/* Door 0: Upfront 3-Branch Decision Fork (placed right below the intro so the three boxes appear before "Or just tell AlloBot...") */}
       <div id="lesson-map-planning" data-lesson-planning hidden={lessonOverview} className="space-y-3">
-        {branch === 'choose' && (
+        {branch === 'choose' && !teacherStart && (
           <div className="flex flex-wrap items-center justify-between gap-2 px-1">
             <p className="lm-start-prompt lm-muted text-xs font-bold uppercase tracking-wider text-slate-600">
-              {tx('lesson_map.start_here_prompt', 'Start here — pick the path that fits what you have right now:')}
+              {tx('lesson_map.guide_heading', 'What would you like to do?')}
             </p>
           </div>
         )}
@@ -10145,7 +10981,7 @@ function LessonMapView(props) {
             </button>
           </div>
         )}
-        <div data-lesson-map-start={startCompact ? 'compact' : 'full'} className={startCompact ? 'flex flex-wrap items-center gap-2' : 'grid grid-cols-1 gap-3 md:grid-cols-3'} role="group" aria-label={tx('lesson_map.choose_path', 'Choose how to start')}>
+        {!teacherStart && <div data-lesson-map-start={startCompact ? 'compact' : 'full'} className={startCompact ? 'flex flex-wrap items-center gap-2' : 'grid grid-cols-1 gap-3 md:grid-cols-3'} role="group" aria-label={tx('lesson_map.choose_path', 'Choose how to start')}>
           {startCompact ? (
             <>
               <button
@@ -10157,8 +10993,8 @@ function LessonMapView(props) {
                 className="lm-card inline-flex min-h-11 items-center gap-1.5 rounded-xl border-2 border-indigo-600 bg-indigo-50/70 px-3 py-1.5 text-xs font-black text-slate-900"
               >
                 <LmPathIcon name="lesson" size={18} />{' '}
-                <span>{homeUse ? lessonTitle : tx('lesson_map.branch_lesson_short', 'Connected Lesson')}</span>{' '}
-                <span className="lm-pill rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-black text-emerald-900">
+                <span>{lessonTitle}</span>{' '}
+                <span className="lm-pill rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-black text-emerald-900">
                   {totalBuiltBoxCount > 0 ? readyLabel : tx('lesson_map.door_material_pill', 'Material loaded')}
                 </span>
               </button>
@@ -10171,7 +11007,7 @@ function LessonMapView(props) {
                 className="lm-card lm-soft-btn inline-flex min-h-11 items-center gap-1.5 rounded-xl border-2 border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:border-teal-300"
               >
                 <LmPathIcon name="grab" size={18} />{' '}
-                <span>{homeUse ? practiceTitle : tx('lesson_map.branch_grab_short', 'Single Tool')}</span>{' '}
+                <span>{practiceTitle}</span>{' '}
                 {draftResume}
               </button>
               <button
@@ -10183,7 +11019,7 @@ function LessonMapView(props) {
                 className="lm-card lm-soft-btn inline-flex min-h-11 items-center gap-1.5 rounded-xl border-2 border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:border-amber-300"
               >
                 <LmPathIcon name="packets" size={18} />{' '}
-                <span>{homeUse ? packetsTitle : tx('lesson_map.branch_packets_short', 'Offline Packets')}</span>
+                <span>{packetsTitle}</span>
               </button>
               <button
                 type="button"
@@ -10208,7 +11044,7 @@ function LessonMapView(props) {
             <div>
               <div className="flex items-center justify-between gap-2">
                 <span className="lm-path-icon" aria-hidden="true"><LmPathIcon name="lesson" /></span>
-                <span className="rounded-full bg-indigo-700 px-2 py-0.5 text-xs font-black uppercase tracking-wider text-white">{tx('lesson_map.badge_recommended', 'Recommended')}</span>
+                <span className="rounded-full bg-indigo-700 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-white">{tx('lesson_map.badge_recommended', 'Recommended')}</span>
               </div>
               <div className="lm-heading mt-2 text-sm font-black text-slate-900">{lessonTitle}</div>
               <p className="lm-muted mt-1 text-xs leading-relaxed text-slate-600">
@@ -10217,10 +11053,10 @@ function LessonMapView(props) {
                   : tx('lesson_map.branch_lesson_desc', 'Bring a reading, PDF, URL, or topic — then build linked reading, vocab, and checks.')}
               </p>
             </div>
-            <div className={`mt-3 flex items-center justify-between gap-2 text-xs font-black ${branch === 'lesson' ? 'lm-accent text-indigo-700' : 'lm-muted text-slate-500'}`}>
-              <span>{branch === 'lesson' ? tx('lesson_map.active_path', '✓ Active path') : homeUse ? tx('lesson_map.choose_reading', 'Choose a reading') : tx('lesson_map.start_connected_flow', 'Start connected flow →')}</span>
+            <div className={`mt-3 flex items-center justify-between gap-2 text-[11px] font-black ${branch === 'lesson' ? 'lm-accent text-indigo-700' : 'lm-muted text-slate-600'}`}>
+              <span>{branch === 'lesson' ? tx('lesson_map.active_path', '✓ Active path') : homeUse ? tx('lesson_map.choose_reading', 'Choose a reading') : tx('lesson_map.add_material_cta', 'Add material →')}</span>
               {(totalBuiltBoxCount > 0 || hasMaterial) && (
-                <span className="lm-pill rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-black text-emerald-900">
+                <span className="lm-pill rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-black text-emerald-900">
                   {totalBuiltBoxCount > 0 ? readyLabel : tx('lesson_map.door_material_pill', 'Material loaded')}
                 </span>
               )}
@@ -10237,7 +11073,7 @@ function LessonMapView(props) {
             <div>
               <div className="flex items-center justify-between gap-2">
                 <span className="lm-path-icon" aria-hidden="true"><LmPathIcon name="grab" /></span>
-                <span className="rounded-full bg-teal-100 px-2 py-0.5 text-xs font-black uppercase tracking-wider text-teal-900">{tx('lesson_map.badge_grab_go', 'Grab & Go')}</span>
+                <span className="rounded-full bg-teal-100 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-teal-900">{tx('lesson_map.badge_grab_go', 'Grab & Go')}</span>
               </div>
               <div className="lm-heading mt-2 text-sm font-black text-slate-900">{practiceTitle}</div>
               <p className="lm-muted mt-1 text-xs leading-relaxed text-slate-600">
@@ -10245,8 +11081,8 @@ function LessonMapView(props) {
                   : tx('lesson_map.branch_grab_desc', 'No passage needed — start with a word list for Glossary, a quick quiz, scaffolds, or math.')}
               </p>
             </div>
-            <div className={`mt-3 flex items-center justify-between gap-2 text-xs font-black ${branch === 'grab' ? 'lm-accent text-teal-700' : 'lm-muted text-slate-500'}`}>
-              {draftResume || <span>{branch === 'grab' ? tx('lesson_map.active_path', '✓ Active path') : tx('lesson_map.jump_single_tool', 'Jump into a single tool →')}</span>}
+            <div className={`mt-3 flex items-center justify-between gap-2 text-[11px] font-black ${branch === 'grab' ? 'lm-accent text-teal-700' : 'lm-muted text-slate-500'}`}>
+              {draftResume || <span>{branch === 'grab' ? tx('lesson_map.active_path', '✓ Active path') : tx('lesson_map.choose_tool_cta', 'Choose a tool →')}</span>}
             </div>
           </button>
 
@@ -10260,7 +11096,7 @@ function LessonMapView(props) {
             <div>
               <div className="flex items-center justify-between gap-2">
                 <span className="lm-path-icon" aria-hidden="true"><LmPathIcon name="packets" /></span>
-                <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-black uppercase tracking-wider text-amber-950">{tx('lesson_map.badge_offline_ready', 'Offline Ready')}</span>
+                <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-amber-950">{tx('lesson_map.badge_offline_ready', 'Offline Ready')}</span>
               </div>
               <div className="lm-heading mt-2 text-sm font-black text-slate-900">{packetsTitle}</div>
               <p className="lm-muted mt-1 text-xs leading-relaxed text-slate-600">
@@ -10268,34 +11104,24 @@ function LessonMapView(props) {
                   : tx('lesson_map.branch_packets_desc', 'Word Sounds, Math Fluency, Reading Maze packets, or scan student sealed QR results.')}
               </p>
             </div>
-            <div className={`mt-3 text-xs font-black ${branch === 'packets' ? 'lm-accent text-amber-800' : 'lm-muted text-slate-500'}`}>
+            <div className={`mt-3 text-[11px] font-black ${branch === 'packets' ? 'lm-accent text-amber-800' : 'lm-muted text-slate-500'}`}>
               {branch === 'packets' ? tx('lesson_map.active_path', '✓ Active path') : tx('lesson_map.open_offline_tools', 'Open offline tools →')}
             </div>
           </button>
           </>
           )}
-        </div>
+        </div>}
 
         {branch === 'choose' && (
           <div className="lm-choose-actions flex flex-wrap items-center gap-2">
-            {typeof onLoadFinishedExample === 'function' && (
-              <button
-                type="button"
-                data-lesson-map-finished-example
-                aria-disabled={loadingExample}
-                aria-busy={loadingExample}
-                onClick={handleLoadFinishedExample}
-                className="min-h-11 rounded-xl border-2 border-emerald-500 bg-emerald-50 px-3.5 py-2 text-xs font-black text-emerald-950 hover:bg-emerald-100 aria-disabled:opacity-60 transition-colors motion-reduce:transition-none"
-              >
-                <span data-lesson-thumb=""><LmPlantArt /></span>
-                  <span className="min-w-0">
-                    <strong>{tx('lesson_map.plant_topic', 'Photosynthesis')}</strong>
-                    <span>{loadingExample ? tx('lesson_map.loading_example', 'Loading example…') : tx('lesson_map.see_finished_example', 'See a finished lesson (no AI needed)')}</span>
-                  </span>
+            {teacherStart ? (
+              <button type="button" data-lesson-map-branch="packets" onClick={() => openPath('packets')}
+                className="lm-soft-btn inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-bold text-slate-800 hover:border-amber-400">
+                <LmPathIcon name="packets" size={18} />{tx('lesson_map.branch_packets_short', 'Offline Packets')}
               </button>
-            )}
+            ) : finishedExample}
             <details data-lesson-map-choose-more className="relative">
-              <summary className="lm-soft-btn inline-flex min-h-11 cursor-pointer list-none items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50">
+              <summary className="lm-soft-btn inline-flex min-h-11 cursor-pointer list-none items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-[11px] font-bold text-slate-700 hover:bg-slate-50">
                 {tx('lesson_map.lesson_options', 'Lesson options')} <LmPathIcon name="chevron" size={16} />
               </summary>
               <div className="lm-surface mt-1.5 flex flex-wrap items-center gap-1.5 rounded-xl border border-slate-200 bg-white p-2 shadow-sm">
@@ -10304,7 +11130,7 @@ function LessonMapView(props) {
                     type="button"
                     data-lesson-map-open-catalog
                     onClick={(e) => { e.currentTarget.closest('details')?.removeAttribute('open'); onOpenCommunityCatalog(); }}
-                    className="lm-soft-btn min-h-11 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-teal-900 hover:border-teal-300 hover:bg-teal-50"
+                    className="lm-soft-btn min-h-11 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-[11px] font-bold text-teal-900 hover:border-teal-300 hover:bg-teal-50"
                   >
                     <LmPathIcon name="lesson" size={18} /> {tx('lesson_map.open_catalog', 'Ready-made lessons')}
                   </button>
@@ -10314,7 +11140,7 @@ function LessonMapView(props) {
                     type="button"
                     data-lesson-map-open-saved-lesson
                     onClick={(e) => { e.currentTarget.closest('details')?.removeAttribute('open'); triggerOpenSavedLesson(); }}
-                    className="lm-soft-btn min-h-11 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-indigo-800 hover:border-indigo-300 hover:bg-indigo-50"
+                    className="lm-soft-btn min-h-11 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-[11px] font-bold text-indigo-800 hover:border-indigo-300 hover:bg-indigo-50"
                   >
                     <LmPathIcon name="folder" size={18} /> {tx('lesson_map.open_saved_lesson', 'Open saved lesson (.html)')}
                   </button>
@@ -10325,19 +11151,29 @@ function LessonMapView(props) {
                     data-lesson-map-chat-toggle
                     aria-pressed={!!showUDLGuide}
                     onClick={(e) => { e.currentTarget.closest('details')?.removeAttribute('open'); onToggleAlloBotChat(); }}
-                    className="lm-soft-btn min-h-11 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-bold text-indigo-900 hover:bg-indigo-100"
+                    className="lm-soft-btn min-h-11 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-[11px] font-bold text-indigo-900 hover:bg-indigo-100"
                   >
                     <LmPathIcon name="chat" size={18} /> {showUDLGuide ? tx('lesson_map.close_allobot_chat', 'Hide AlloBot Chat') : tx('lesson_map.open_allobot_chat', 'Chat with AlloBot')}
                   </button>
                 )}
-                <button
+                {hasTeacherGuide && typeof teacherGuide.quickStart === 'function' && (
+                  <button
+                    type="button"
+                    data-lesson-map-open-wizard
+                    onClick={(e) => { e.currentTarget.closest('details')?.removeAttribute('open'); teacherGuide.quickStart(); }}
+                    className="lm-soft-btn min-h-11 rounded-lg border border-indigo-200 bg-white px-3 py-1.5 text-[11px] font-bold text-indigo-900 hover:border-indigo-300 hover:bg-indigo-50"
+                  >
+                    <LmPathIcon name="lesson" size={18} /> {tx('toolbar.setup_wizard', 'Setup wizard')}
+                  </button>
+                )}
+                {!teacherStart && <button
                   type="button"
                   data-lesson-map-exit
                   onClick={(e) => { e.currentTarget.closest('details')?.removeAttribute('open'); onExitToFullWorkspace(); }}
-                  className="lm-soft-btn min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50"
+                  className="lm-soft-btn min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-[11px] font-bold text-slate-700 hover:bg-slate-50"
                 >
                   {tx('lesson_map.open_full', 'Open Full Workspace')}
-                </button>
+                </button>}
               </div>
             </details>
           </div>
@@ -10354,7 +11190,7 @@ function LessonMapView(props) {
                 <span aria-hidden="true">🤖 </span>{tx('lesson_map.bot_label', 'Or just tell AlloBot what you need (you review and approve every box before anything runs):')}
               </label>
               {!botAiReady && (
-                <span data-lesson-map-allobot-offline-badge className="rounded-full border border-amber-300 bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-950">
+                <span data-lesson-map-allobot-offline-badge className="rounded-full border border-amber-300 bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-950">
                   {tx('lesson_map.bot_offline_badge', 'Offline planner · connect AI to write new text')}
                 </span>
               )}
@@ -10436,7 +11272,7 @@ function LessonMapView(props) {
                     type="button"
                     data-lesson-map-bot-prompt-chip={idx}
                     onClick={() => { setBotInput(samplePrompt); mapRef.current?.querySelector('#lesson-map-bot-input')?.focus(); }}
-                    className="lm-soft-btn min-h-11 rounded-full border border-indigo-200 bg-white/90 px-2.5 py-1 text-xs font-semibold text-indigo-900 hover:bg-indigo-100 transition-colors motion-reduce:transition-none"
+                    className="lm-soft-btn min-h-11 rounded-full border border-indigo-200 bg-white/90 px-2.5 py-1 text-[11px] font-semibold text-indigo-900 hover:bg-indigo-100 transition-colors motion-reduce:transition-none"
                   >
                     “{samplePrompt.length > 52 ? `${samplePrompt.slice(0, 52)}…` : samplePrompt}”
                   </button>
@@ -10510,7 +11346,7 @@ function LessonMapView(props) {
                           delete nextSub[k];
                           return { ...prev, subtypes: Object.keys(nextSub).length ? nextSub : null };
                         })}
-                        className="inline-flex h-4 w-4 items-center justify-center rounded-full text-xs hover:bg-violet-200"
+                        className="inline-flex h-4 w-4 items-center justify-center rounded-full text-[10px] hover:bg-violet-200"
                       >
                         ✕
                       </button>
@@ -10529,7 +11365,7 @@ function LessonMapView(props) {
                         data-lesson-map-bot-remove-pack-action
                         aria-label={tx('lesson_map.bot_remove_pack_action', 'Remove reading pack action')}
                         onClick={() => setPendingBotPlan(prev => (prev ? { ...prev, packAction: null } : prev))}
-                        className="inline-flex h-4 w-4 items-center justify-center rounded-full text-xs hover:bg-teal-200"
+                        className="inline-flex h-4 w-4 items-center justify-center rounded-full text-[10px] hover:bg-teal-200"
                       >
                         ✕
                       </button>
@@ -10543,7 +11379,7 @@ function LessonMapView(props) {
                         data-lesson-map-bot-remove-followup
                         aria-label={tx('lesson_map.bot_remove_followup', 'Remove follow-up action')}
                         onClick={() => setPendingBotPlan(prev => (prev ? { ...prev, followUpAction: null } : prev))}
-                        className="inline-flex h-4 w-4 items-center justify-center rounded-full text-xs hover:bg-rose-200"
+                        className="inline-flex h-4 w-4 items-center justify-center rounded-full text-[10px] hover:bg-rose-200"
                       >
                         ✕
                       </button>
@@ -10557,7 +11393,7 @@ function LessonMapView(props) {
                         data-lesson-map-bot-remove-interest={i}
                         aria-label={tx('lesson_map.bot_remove_interest', 'Remove interest {interest}', { interest: i })}
                         onClick={() => setPendingBotPlan(prev => (prev ? { ...prev, interests: (prev.interests || []).filter(item => item !== i) } : prev))}
-                        className="inline-flex h-4 w-4 items-center justify-center rounded-full text-xs hover:bg-purple-200"
+                        className="inline-flex h-4 w-4 items-center justify-center rounded-full text-[10px] hover:bg-purple-200"
                       >
                         ✕
                       </button>
@@ -10567,7 +11403,7 @@ function LessonMapView(props) {
                 {pendingBotPlan.branch !== 'packets' && (
                   <div className="mt-2.5 space-y-2.5">
                     <div className={`grid grid-cols-1 gap-2 ${pendingBotPlan.branch === 'lesson' ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}>
-                      <label className="lm-muted block text-xs font-bold text-slate-600">
+                      <label className="lm-muted block text-[11px] font-bold text-slate-600">
                         {tx('lesson_map.bot_tweak_grade', 'Adjust grade')}
                         <LmSelect
                           data-lesson-map-bot-grade-select
@@ -10578,7 +11414,7 @@ function LessonMapView(props) {
                           {LESSON_MAP_GRADES.map(g => <option key={g} value={g}>{g}</option>)}
                         </LmSelect>
                       </label>
-                      <label className="lm-muted block text-xs font-bold text-slate-600">
+                      <label className="lm-muted block text-[11px] font-bold text-slate-600">
                         {tx('lesson_map.bot_tweak_language', 'Adjust language')}
                         <LmSelect
                           data-lesson-map-bot-lang-select
@@ -10590,7 +11426,7 @@ function LessonMapView(props) {
                         </LmSelect>
                       </label>
                       {pendingBotPlan.branch === 'lesson' && (pendingBotPlan.boxes.includes('simplified') || !!pendingBotPlan.textFormat) && (
-                        <label className="lm-muted block text-xs font-bold text-slate-600">
+                        <label className="lm-muted block text-[11px] font-bold text-slate-600">
                           {tx('lesson_map.bot_tweak_format', 'Adjust reading format')}
                           <LmSelect
                             data-lesson-map-bot-format-select
@@ -10606,7 +11442,7 @@ function LessonMapView(props) {
                     {pendingBotPlan.branch === 'lesson' && (pendingBotPlan.sourceMode === 'write_ai' || pendingBotPlan.topic != null || pendingBotPlan.sourceLength != null || typeof pendingBotPlan.includeCitations === 'boolean') && (
                       <div data-lesson-map-bot-source-controls className="lm-subpanel rounded-xl border border-indigo-100 bg-indigo-50/40 p-2.5 space-y-2">
                         <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-                          <label className="lm-muted block text-xs font-bold text-slate-700">
+                          <label className="lm-muted block text-[11px] font-bold text-slate-700">
                             {tx('lesson_map.bot_tweak_topic', 'Source topic')}
                             <input
                               type="text"
@@ -10620,10 +11456,10 @@ function LessonMapView(props) {
                               }}
                               placeholder={tx('input.topic_placeholder', 'Topic for AI-written passage')}
                               maxLength={300}
-                              className="lm-input mt-1 min-h-11 w-full rounded-xl border border-slate-300 bg-white px-2.5 text-xs font-semibold text-slate-900"
+                              className="lm-input mt-1 min-h-10 w-full rounded-xl border border-slate-300 bg-white px-2.5 text-xs font-semibold text-slate-900"
                             />
                           </label>
-                          <div className="lm-muted text-xs font-bold text-slate-700">
+                          <div className="lm-muted text-[11px] font-bold text-slate-700">
                             <label htmlFor="lm-bot-length-input" className="block">
                               {tx('input.length', 'Length')} <span className="font-normal opacity-80">{tx('input.approx_words', '(Approx. Words)')}</span>
                             </label>
@@ -10638,7 +11474,7 @@ function LessonMapView(props) {
                               step="50"
                               min="50"
                               max="5000"
-                              className="lm-input mt-1 min-h-11 w-full rounded-xl border border-slate-300 bg-white px-2.5 text-xs font-semibold text-slate-900"
+                              className="lm-input mt-1 min-h-10 w-full rounded-xl border border-slate-300 bg-white px-2.5 text-xs font-semibold text-slate-900"
                             />
                             <div className="mt-1 flex flex-wrap gap-1" role="group" aria-label={tx('input.length_presets', 'Length presets')}>
                               {LESSON_MAP_SOURCE_LENGTH_PRESETS.map(p => {
@@ -10651,7 +11487,7 @@ function LessonMapView(props) {
                                     data-lesson-map-bot-length-preset={p.value}
                                     aria-pressed={active}
                                     onClick={() => setPendingBotPlan(prev => (prev ? { ...prev, sourceLength: p.value } : prev))}
-                                    className={`min-h-11 rounded-md border px-2.5 py-0.5 text-xs font-bold transition-colors ${active ? 'border-indigo-600 bg-indigo-600 text-white' : 'lm-soft-btn border-slate-200 bg-white text-slate-700 hover:border-indigo-300'}`}
+                                    className={`min-h-11 rounded-md border px-2.5 py-0.5 text-[11px] font-bold transition-colors ${active ? 'border-indigo-600 bg-indigo-600 text-white' : 'lm-soft-btn border-slate-200 bg-white text-slate-700 hover:border-indigo-300'}`}
                                   >
                                     {p.value}
                                   </button>
@@ -10660,7 +11496,7 @@ function LessonMapView(props) {
                             </div>
                           </div>
                           <div className="space-y-2">
-                            <label className="lm-muted block text-xs font-bold text-slate-700">
+                            <label className="lm-muted block text-[11px] font-bold text-slate-700">
                               {tx('input.tone', 'Tone')}
                               <LmSelect
                                 data-lesson-map-bot-tone-select
@@ -10673,7 +11509,7 @@ function LessonMapView(props) {
                             </label>
                             <label
                               data-lesson-map-bot-research-toggle
-                              className="lm-soft-btn flex min-h-11 cursor-pointer items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-700"
+                              className="lm-soft-btn flex min-h-10 cursor-pointer items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-700"
                             >
                               <span className="inline-flex items-center gap-1.5">
                                 <input
@@ -10685,7 +11521,7 @@ function LessonMapView(props) {
                                 />
                                 <span>{tx('input.research_toggle', 'Research')}</span>
                               </span>
-                              <span className="text-xs font-bold opacity-80">
+                              <span className="text-[10px] font-bold opacity-80">
                                 {(typeof pendingBotPlan.includeCitations === 'boolean' ? pendingBotPlan.includeCitations : !!includeSourceCitations)
                                   ? tx('input.research_web', 'Web search')
                                   : tx('input.research_off', 'Off')}
@@ -10695,7 +11531,7 @@ function LessonMapView(props) {
                         </div>
                         {hasMaterial && (pendingBotPlan.sourceMode === 'write_ai' || Boolean(String(pendingBotPlan.topic || '').trim())) && (
                           <div className="flex flex-wrap items-center gap-2">
-                            <label className="lm-soft-btn inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-amber-300 bg-amber-50/80 px-2.5 py-1 text-xs font-bold text-amber-950">
+                            <label className="lm-soft-btn inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-lg border border-amber-300 bg-amber-50/80 px-2.5 py-1 text-[11px] font-bold text-amber-950">
                               <input
                                 type="checkbox"
                                 data-lesson-map-bot-replace-source
@@ -10706,7 +11542,7 @@ function LessonMapView(props) {
                               <span>{tx('lesson_map.bot_replace_source', 'Replace current source with this new AI passage')}</span>
                             </label>
                             {pendingBotPlan.replaceSource !== true && (
-                              <span data-lesson-map-bot-keep-source-hint className="lm-muted text-xs text-slate-600">
+                              <span data-lesson-map-bot-keep-source-hint className="lm-muted text-[11px] text-slate-600">
                                 {tx('lesson_map.bot_keeping_source_hint', 'Keeping your current source unless checked.')}
                               </span>
                             )}
@@ -10721,11 +11557,11 @@ function LessonMapView(props) {
                         onToggle={(e) => setBotMoreOptionsOpen(Boolean(e.currentTarget && e.currentTarget.open))}
                         className="lm-subpanel rounded-xl border border-slate-200 bg-slate-50/70 px-2.5 py-1.5"
                       >
-                        <summary className="cursor-pointer select-none py-1 text-xs font-bold text-slate-700">
+                        <summary className="cursor-pointer select-none py-1 text-[11px] font-bold text-slate-700">
                           {tx('lesson_map.bot_more_options', 'More lesson options (DOK, standards, interests, image style, emojis, glosses)')}
                         </summary>
                         <div className="mt-2 grid grid-cols-1 gap-2 pb-1 sm:grid-cols-2">
-                          <label className="lm-muted block text-xs font-bold text-slate-700">
+                          <label className="lm-muted block text-[11px] font-bold text-slate-700">
                             {tx('lesson_map.target_standards', 'Target standards (optional)')}
                             <input
                               type="text"
@@ -10734,10 +11570,10 @@ function LessonMapView(props) {
                               onChange={(e) => setPendingBotPlan(prev => (prev ? { ...prev, standardsInput: e.target.value } : prev))}
                               placeholder={tx('lesson_map.standards_placeholder', 'e.g., NGSS 5-LS2-1, CCSS.ELA-LITERACY.RI.9-10.1')}
                               maxLength={180}
-                              className="lm-input mt-1 min-h-11 w-full rounded-xl border border-slate-300 bg-white px-2.5 text-xs text-slate-900"
+                              className="lm-input mt-1 min-h-10 w-full rounded-xl border border-slate-300 bg-white px-2.5 text-xs text-slate-900"
                             />
                           </label>
-                          <div className="lm-muted block text-xs font-bold text-slate-700">
+                          <div className="lm-muted block text-[11px] font-bold text-slate-700">
                             <label htmlFor="lm-bot-interest-input" className="block">{tx('lesson_map.student_interests', 'Student interests')}</label>
                             <div className="mt-1 flex gap-1.5">
                               <input
@@ -10761,7 +11597,7 @@ function LessonMapView(props) {
                                 }}
                                 placeholder={tx('lesson_map.interest_placeholder', 'e.g., soccer, Minecraft, cooking')}
                                 maxLength={60}
-                                className="lm-input min-h-11 flex-1 rounded-xl border border-slate-300 bg-white px-2.5 text-xs text-slate-900"
+                                className="lm-input min-h-10 flex-1 rounded-xl border border-slate-300 bg-white px-2.5 text-xs text-slate-900"
                               />
                               <button
                                 type="button"
@@ -10776,13 +11612,13 @@ function LessonMapView(props) {
                                   });
                                   setBotInterestDraft('');
                                 }}
-                                className="lm-soft-btn min-h-11 rounded-xl border border-indigo-300 bg-white px-3 text-xs font-bold text-indigo-800 hover:bg-indigo-50"
+                                className="lm-soft-btn min-h-10 rounded-xl border border-indigo-300 bg-white px-3 text-xs font-bold text-indigo-800 hover:bg-indigo-50"
                               >
                                 {tx('common.add', 'Add')}
                               </button>
                             </div>
                           </div>
-                          <label className="lm-muted block text-xs font-bold text-slate-700">
+                          <label className="lm-muted block text-[11px] font-bold text-slate-700">
                             {tx('quiz.dok_target', 'DOK depth')}
                             <LmSelect
                               data-lesson-map-bot-dok-select
@@ -10793,7 +11629,7 @@ function LessonMapView(props) {
                               {LESSON_MAP_DOK_LEVELS.map(o => <option key={o.value} value={o.value}>{tx(o.labelKey, o.label)}</option>)}
                             </LmSelect>
                           </label>
-                          <label className="lm-muted block text-xs font-bold text-slate-700">
+                          <label className="lm-muted block text-[11px] font-bold text-slate-700">
                             {tx('universal.image_style', 'Universal image style (optional)')}
                             <input
                               type="text"
@@ -10802,11 +11638,11 @@ function LessonMapView(props) {
                               onChange={(e) => setPendingBotPlan(prev => (prev ? { ...prev, universalImageStyle: e.target.value } : prev))}
                               placeholder={tx('concept_sort.style_placeholder', 'e.g., cartoon, pixel art, watercolor')}
                               maxLength={120}
-                              className="lm-input mt-1 min-h-11 w-full rounded-xl border border-slate-300 bg-white px-2.5 text-xs text-slate-900"
+                              className="lm-input mt-1 min-h-10 w-full rounded-xl border border-slate-300 bg-white px-2.5 text-xs text-slate-900"
                             />
                           </label>
                           {typeof setUseEmojis === 'function' && (
-                            <label className="lm-soft-btn inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-bold text-slate-700">
+                            <label className="lm-soft-btn inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-bold text-slate-700">
                               <input
                                 type="checkbox"
                                 data-lesson-map-bot-emojis-checkbox
@@ -10818,17 +11654,19 @@ function LessonMapView(props) {
                             </label>
                           )}
                           {typeof setTranslationMode === 'function' && ((pendingBotPlan.language || leveledTextLanguage) !== 'English' || pendingBotPlan.packAction === 'bilingual-pair' || (Array.isArray(selectedLanguages) && selectedLanguages.some(l => l && l !== 'English'))) && (
-                            <label className="lm-muted block text-xs font-bold text-slate-700">
+                            <label className="lm-muted block text-[11px] font-bold text-slate-700">
                               {tx('universal.translation_glosses', 'Translation glosses')}
                               <LmSelect
                                 data-lesson-map-bot-transmode-select
-                                value={pendingBotPlan.translationMode || translationMode || 'auto'}
+                                value={pendingBotPlan.translationMode || (tune.effectiveMode === 'English' ? 'always' : tune.effectiveMode)}
                                 onChange={(e) => setPendingBotPlan(prev => (prev ? { ...prev, translationMode: e.target.value } : prev))}
                                 className="text-xs"
                               >
-                                <option value="auto">{tx('universal.gloss_auto', 'Auto (with English gloss)')}</option>
+                                <option value="auto">{tx('universal.translations_auto', 'Automatic ({language})', { language: tune.app })}</option>
                                 <option value="always">{tx('universal.gloss_always', 'Always add English gloss')}</option>
                                 <option value="off">{tx('universal.gloss_off', 'Target language only')}</option>
+                                {!['auto', 'off', 'English'].includes(tune.effectiveMode) &&
+                                  <option value={tune.effectiveMode}>{tune.effectiveMode}</option>}
                               </LmSelect>
                             </label>
                           )}
@@ -10839,7 +11677,7 @@ function LessonMapView(props) {
                 )}
                 {pendingBotPlan.branch === 'lesson' && (
                   <div className="mt-2.5 space-y-1">
-                    <div className="lm-muted text-xs font-bold text-slate-600">{tx('lesson_map.bot_toggle_boxes_hint', 'Toggle boxes to include (click any box to adjust before building):')}</div>
+                    <div className="lm-muted text-[11px] font-bold text-slate-600">{tx('lesson_map.bot_toggle_boxes_hint', 'Toggle boxes to include (click any box to adjust before building):')}</div>
                     <div className="flex flex-wrap gap-1.5">
                       {(() => {
                         const roleIds = new Set(roleBoxes.map(b => b.id));
@@ -11019,14 +11857,14 @@ function LessonMapView(props) {
                 ✕
               </button>
             ) : (
-              <kbd aria-hidden="true" className="lm-kbd pointer-events-none absolute end-2 rounded border border-slate-300 bg-white px-1.5 py-0.5 font-mono text-xs font-bold text-slate-500">
+              <kbd aria-hidden="true" className="lm-kbd pointer-events-none absolute end-2 rounded border border-slate-300 bg-white px-1.5 py-0.5 font-mono text-[10px] font-bold text-slate-500">
                 /
               </kbd>
             )}
           </div>
           {!toolQuery.trim() && finderFocused && recentToolItems.length > 0 && (
             <div data-lesson-map-finder-recents className="lm-surface mt-1.5 flex flex-wrap items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs shadow-sm">
-              <span className="lm-muted text-xs font-bold text-slate-500">{tx('lesson_map.finder_recent', 'Recent:')}</span>
+              <span className="lm-muted text-[11px] font-bold text-slate-500">{tx('lesson_map.finder_recent', 'Recent:')}</span>
               {recentToolItems.map(item => (
                 <button
                   key={item.id}
@@ -11034,7 +11872,7 @@ function LessonMapView(props) {
                   data-lesson-map-finder-recent={item.id}
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => handleToolFinderPick(item)}
-                  className="lm-soft-btn min-h-11 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs font-bold text-slate-800 hover:border-indigo-400 hover:bg-indigo-50"
+                  className="lm-soft-btn min-h-11 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[11px] font-bold text-slate-800 hover:border-indigo-400 hover:bg-indigo-50"
                 >
                   <span aria-hidden="true" className="me-1">{item.icon}</span>{item.title}
                 </button>
@@ -11068,7 +11906,7 @@ function LessonMapView(props) {
                       className={`lm-soft-btn flex min-h-11 items-center justify-between gap-2 rounded-lg border px-3 py-1.5 text-start text-xs font-bold text-slate-900 ${idx === activeFinderIdx ? 'border-indigo-500 bg-indigo-50 ring-1 ring-indigo-300' : 'border-slate-200 bg-slate-50/70 hover:border-indigo-400 hover:bg-indigo-50'}`}
                     >
                       <span className="truncate"><span aria-hidden="true" className="me-1.5">{match.icon}</span>{match.title}</span>
-                      <span className={`lm-pill shrink-0 rounded-full px-2 py-0.5 text-xs font-black ${match.action === 'open-built' ? 'bg-emerald-100 text-emerald-900' : 'bg-indigo-100 text-indigo-900'}`}>{match.badge}</span>
+                      <span className={`lm-pill shrink-0 rounded-full px-2 py-0.5 text-[10px] font-black ${match.action === 'open-built' ? 'bg-emerald-100 text-emerald-900' : 'bg-indigo-100 text-indigo-900'}`}>{match.badge}</span>
                     </button>
                   ))}
                 </div>
@@ -11080,7 +11918,7 @@ function LessonMapView(props) {
 
       {/* Cross-Door Quick Shelf. Keep print and student delivery distinct. */}
       {safeHistory.length > 0 && (() => {
-        const allShelfItems = [];
+        const shelfItems = [];
         const seenShelfTypes = new Set();
         // Only the finished example has a suggested sequence. Keep newest first
         // for the teacher's own lessons and for the full history drawer.
@@ -11088,46 +11926,32 @@ function LessonMapView(props) {
           for (const type of ['simplified', 'glossary', 'quiz']) {
             if (!latestByType[type]) continue;
             seenShelfTypes.add(type);
-            allShelfItems.push(latestByType[type]);
+            shelfItems.push(latestByType[type]);
           }
         }
-        for (let i = safeHistory.length - 1; i >= 0; i -= 1) {
+        for (let i = safeHistory.length - 1; i >= 0 && shelfItems.length < 8; i -= 1) {
           const item = safeHistory[i];
           if (!item || !item.type || seenShelfTypes.has(item.type)) continue;
           seenShelfTypes.add(item.type);
-          allShelfItems.push(item);
+          shelfItems.push(item);
         }
         const boxMetaMap = {};
         allActivities.forEach(b => { boxMetaMap[b.id] = b; });
         grabTools.forEach(b => { if (!boxMetaMap[b.id]) boxMetaMap[b.id] = b; });
         roleBoxes.forEach(b => { boxMetaMap[b.id] = b; });
-        const showQuickFilter = safeHistory.length >= 4;
-        const filterTokens = showQuickFilter
-          ? _lmFoldText(shelfFilterQuery).trim().toLowerCase().split(/\s+/).filter(Boolean)
-          : [];
-        const shelfEntries = filterTokens.length > 0
-          ? allShelfItems.map(item => {
-              const meta = boxMetaMap[item.type];
-              const versionsForType = itemsByType[item.type] || [item];
-              const metaText = _lmFoldText([meta?.title, meta?.id, meta?.desc, meta?.keywords].filter(Boolean).join(' ')).toLowerCase();
-              const matchedVer = versionsForType.slice().reverse().find(v => {
-                const hay = _lmFoldText([
-                  metaText,
-                  v?.title,
-                  v?.type,
-                  v?.gradeLevel,
-                  v?.config?.grade,
-                  v?.language,
-                  v?.config?.language,
-                  _lmSubtypeDisplayLabel(_lmItemSubtype(v))
-                ].filter(Boolean).join(' ')).toLowerCase();
-                return filterTokens.every(tok => hay.includes(tok));
-              });
-              return matchedVer ? { item: matchedVer, versionsForType } : null;
-            }).filter(Boolean)
-          : allShelfItems.slice(0, 8).map(item => ({ item, versionsForType: itemsByType[item.type] || [item] }));
         const resumed = showResumedBanner && branch === 'lesson';
-        const readyEntries = lessonOverview && filterTokens.length === 0 ? shelfEntries.filter(({ item }) => ['simplified', 'glossary', 'quiz'].includes(item.type)) : shelfEntries;
+        const reading = latestByType.simplified;
+        const supported = reading && readingContract?.isSupportedOriginal?.(reading);
+        // Reuse a prepared example's saved reading only while its explicit source is intact.
+        const source = latestByType.analysis;
+        const useSampleReading = lessonOverview && exampleLoaded && supported && source &&
+          itemsByType.simplified.length === 1 && itemsByType.analysis.length === 1 &&
+          (!selectedReadingSourceId || selectedReadingSourceId === reading.id || selectedReadingSourceId === source.id) &&
+          source.id && reading.sourceSnapshot.sourceArtifactId === source.id &&
+          readingContract.sameReadingSourceFamily?.(reading, source) && readingContract.getSourceSnapshot?.(source)?.text === reading.data &&
+          source.data?.originalText === reading.data && inputText === reading.data;
+        const readyItems = lessonOverview ? shelfItems.filter(item =>
+          ['simplified', 'glossary', 'quiz'].includes(item.type) && !(useSampleReading && item === reading)) : shelfItems;
         const resumedAuditScore = resumed ? _lmGetAuditScore(latestByType['alignment-report']) : null;
         const resumedTopic = _lmSafeText(sourceTopic || safeHistory[0]?.title || '', 64) || tx('lesson_map.resumed_untitled', 'Saved lesson');
         const hasShelfOptions = (resumed && hasMaterial) || typeof onStartWalkthrough === 'function' || (roleKey === 'teacher'
@@ -11177,76 +12001,28 @@ function LessonMapView(props) {
                 </button>
               )}
             </div>
-            {showQuickFilter && (
-              <div className="flex flex-wrap items-center gap-2">
-                <div className="lm-filter-field relative min-w-[200px] flex-1 max-w-md">
-                  <input
-                    ref={shelfFilterInputRef}
-                    type="search"
-                    data-lesson-map-filter="true"
-                    value={shelfFilterQuery}
-                    onChange={(e) => setShelfFilterQuery(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.nativeEvent?.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
-                      if (e.key === 'Escape' && shelfFilterQuery) {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        setShelfFilterQuery('');
-                      } else if (e.key === 'Enter' && shelfEntries.length > 0) {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        mapRef.current?.querySelector('[data-lesson-map-built-shelf] [data-lesson-map-shelf-open]')?.focus();
-                      }
-                    }}
-                    placeholder={tx('lesson_map.quick_filter_placeholder', 'Filter resources (Quiz, Glossary, Reading, Math…) · press /')}
-                    aria-label={tx('lesson_map.quick_filter_aria', 'Filter lesson resources and stations')}
-                    enterKeyHint="search"
-                    autoComplete="off"
-                    className="lm-input min-h-11 w-full rounded-xl border border-emerald-300 bg-white px-3 py-1.5 pe-12 text-xs text-slate-900 placeholder:text-slate-600 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
-                  />
-                  {shelfFilterQuery && (
-                    <button
-                      type="button"
-                      data-lesson-map-filter-clear="true"
-                      onClick={() => {
-                        setShelfFilterQuery('');
-                        try { shelfFilterInputRef.current?.focus(); } catch (_) {}
-                      }}
-                      aria-label={tx('lesson_map.clear_resource_filter', 'Clear resource filter')}
-                      className="lm-muted absolute end-0 top-1/2 -translate-y-1/2 inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg px-2 text-xs font-bold text-slate-600 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
-                    >
-                      <span aria-hidden="true">✕</span>
-                    </button>
-                  )}
-                </div>
-                {filterTokens.length > 0 && (
-                  <span role="status" aria-live="polite" className="lm-muted text-xs font-semibold text-emerald-900">
-                    {shelfEntries.length > 0
-                      ? tx('lesson_map.quick_filter_count', 'Showing {shown} of {total} resources', { shown: shelfEntries.length, total: allShelfItems.length })
-                      : tx('lesson_map.quick_filter_empty', 'No resources match "{query}".', { query: shelfFilterQuery.trim() })}
-                  </span>
-                )}
-              </div>
-            )}
             <div className="lm-shelf-body flex flex-wrap items-center justify-between gap-2">
               <div className="lm-shelf-items flex min-w-[200px] flex-1 flex-wrap items-center gap-1.5">
                 {lessonOverview && (
-                  <button type="button" data-lesson-map-read-original onClick={() => onReadOriginal()}
+                  <button type="button" data-lesson-map-read-original onClick={() => useSampleReading ? openResourceInViewer(reading) : onReadOriginal()}
                     className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-indigo-700 px-3 py-2 text-sm font-bold text-white hover:bg-indigo-800"
                     title={tx('sidebar.read_original_guidance', 'Keep the original as the main reading. An adapted companion can build background knowledge and help students understand it.')}>
                     <LmPathIcon name="lesson" size={17} />{tx('sidebar.read_original_with_supports', 'Read original with supports')}
                   </button>
                 )}
-                {readyEntries.map(({ item, versionsForType }) => {
+                {readyItems.map(item => {
                   const meta = boxMetaMap[item.type];
-                  const label = meta ? meta.title : (item.title || item.type);
+                  const label = item === reading && supported ? tx('share_collect.original_reading', 'Original reading')
+                    : item === reading && item.instructionalText?.form === 'same-text-supported' && item.title
+                      ? item.title : meta ? meta.title : (item.title || item.type);
+                  const versionsForType = itemsByType[item.type] || [];
                   const typeCount = versionsForType.length;
                   const versionSummary = typeCount > 1
                     ? `${label} — ${tx('lesson_map.versions_tooltip', 'Versions')}: ${versionsForType.map((v, i) => _lmVersionChipLabel(v, i)).join(', ')}`
                     : [item.title || label, item.gradeLevel || item.config?.grade, item.language || item.config?.language].filter(Boolean).join(' · ');
                   return (
                     <button
-                      key={item.id || item.type}
+                      key={item.type}
                       type="button"
                       data-lesson-map-shelf-open={item.type}
                       title={versionSummary}
@@ -11257,26 +12033,13 @@ function LessonMapView(props) {
                         ? <LmPathIcon name={item.type === 'simplified' ? 'lesson' : item.type} size={17} />
                         : <span aria-hidden="true">{meta ? meta.icon : '✓'}</span>}
                       <span className="max-w-[140px] truncate"><bdi>{label}</bdi></span>
-                      {typeCount > 1 && <span className="lm-pill rounded-full bg-emerald-100 px-1.5 text-xs font-black text-emerald-900">({typeCount})</span>}
+                      {typeCount > 1 && <span className="lm-pill rounded-full bg-emerald-100 px-1.5 text-[10px] font-black text-emerald-900">({typeCount})</span>}
                     </button>
                   );
                 })}
-                {filterTokens.length > 0 && readyEntries.length === 0 && (
-                  <button
-                    type="button"
-                    data-lesson-map-filter-reset="true"
-                    onClick={() => {
-                      setShelfFilterQuery('');
-                      try { shelfFilterInputRef.current?.focus(); } catch (_) {}
-                    }}
-                    className="lm-soft-btn inline-flex min-h-11 items-center rounded-full border border-emerald-300 bg-white px-3 py-1 text-xs font-bold text-emerald-900 hover:bg-emerald-100"
-                  >
-                    {tx('lesson_map.show_all_resources', 'Show all resources')}
-                  </button>
-                )}
-                {filterTokens.length === 0 && (() => {
-                  const totalTypes = allShelfItems.length;
-                  const hiddenTypes = totalTypes - readyEntries.length;
+                {(() => {
+                  const totalTypes = Object.keys(itemsByType).length;
+                  const hiddenTypes = totalTypes - shelfItems.length;
                   if (lessonOverview || hiddenTypes <= 0) return null;
                   return (
                     <button
@@ -11302,14 +12065,15 @@ function LessonMapView(props) {
                   className="lm-soft-btn inline-flex min-h-11 items-center gap-1 rounded-xl border border-emerald-300 bg-white px-3 py-1 text-xs font-bold text-emerald-900 hover:bg-emerald-100"
                 >
                   <span>{showBuiltDrawer ? tx('lesson_map.close_history', 'Close lesson history') : tx('lesson_map.browse_all', 'Browse all')}</span>
-                  <span aria-hidden="true" className="text-xs">{showBuiltDrawer ? '▴' : '▾'}</span>
+                  <span aria-hidden="true" className="text-[10px]">{showBuiltDrawer ? '▴' : '▾'}</span>
                 </button>
                 <button
                   type="button"
                   data-lesson-map-shelf-deliver
                   data-lesson-map-resumed-print={resumed && typeof openExportPreview === 'function' ? 'true' : undefined}
-                  disabled={typeof openExportPreview !== 'function'}
-                  onClick={() => typeof openExportPreview === 'function' && openExportPreview('print')}
+                  disabled={!delivery.canPreview || !!delivery.docError}
+                  title={delivery.docError || undefined}
+                  onClick={() => delivery.preview('print')}
                   className="min-h-11 rounded-xl bg-emerald-700 px-3 py-1 text-xs font-bold text-white hover:bg-emerald-800 disabled:opacity-50"
                 >
                   <LmPathIcon name="print" size={16} />{' '}{tx('lesson_map.deliver_print_pdf_word', 'Print / PDF / Word')}
@@ -11355,7 +12119,7 @@ function LessonMapView(props) {
                         setShowMoreTune(true);
                         goToStep(2);
                       }}
-                      className="lm-soft-btn min-h-11 rounded-lg border border-indigo-300 bg-white px-2.5 py-1 text-xs font-bold text-indigo-900 hover:bg-indigo-100"
+                      className="lm-soft-btn min-h-11 rounded-lg border border-indigo-300 bg-white px-2.5 py-1 text-[11px] font-bold text-indigo-900 hover:bg-indigo-100"
                     >
                       ✨ {tx('lesson_map.resumed_differentiate', 'Differentiate')}
                     </button>
@@ -11446,7 +12210,8 @@ function LessonMapView(props) {
                         {tx('export_menu.share_with_students', 'Share with students')}
                       </button>
                       : typeof openExportPreview === 'function' && <button type="button" className="lm-soft-btn min-h-11 rounded-lg border px-3 font-semibold"
-                        onClick={() => openExportPreview(lessonRoute === 'paper' ? 'print' : 'html')}>
+                        disabled={!!delivery.docError} title={delivery.docError || undefined}
+                        onClick={() => delivery.preview(lessonRoute === 'paper' ? 'print' : 'html')}>
                         {lessonRoute === 'paper' ? tx('lesson_map.preview_print', 'Preview for print') : tx('lesson_map.preview_html', 'Preview lesson HTML')}
                       </button>}
                     <h4 className="font-bold">{tx('lesson_map.packet_word_work', 'Offline word practice')}</h4>
@@ -11478,7 +12243,11 @@ function LessonMapView(props) {
       })()}
 
       {!lessonOverview && branch !== 'choose' && (
-        <button type="button" data-lesson-map-return onClick={() => setJump({ destination: 'start' })}
+        <button type="button" data-lesson-map-return onClick={() => {
+          const returnHome = hasTeacherGuide && !hasSourceDraft && !customSource && !hasOtherWork && !grabInput.trim() && !pendingBotPlan;
+          if (returnHome) setBranch('choose');
+          setJump({ destination: 'start', branch: returnHome ? branch : undefined });
+        }}
           className="lm-soft-btn min-h-11 rounded-lg px-3 py-2 text-xs font-bold text-indigo-700 hover:bg-indigo-50">
           <span aria-hidden="true">↑ </span>{tx('lesson_map.choose_path', 'Choose how to start')}
         </button>
@@ -11492,7 +12261,7 @@ function LessonMapView(props) {
           </div>
 
           <div className="space-y-2.5">
-            <div className="lm-heading text-xs font-black uppercase tracking-wider text-indigo-900">
+            <div className="lm-heading text-[11px] font-black uppercase tracking-wider text-indigo-900">
               {tx('lesson_map.packets_group_in_app', 'Run right here in AlloFlow (No AI needed)')}
             </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -11504,7 +12273,7 @@ function LessonMapView(props) {
               >
                 <div className="flex flex-wrap items-center justify-between gap-1.5">
                   <div className="lm-heading text-sm font-black text-slate-900">🔤 {tx('lesson_map.packet_word_sounds_in_app_title', 'Word Sounds Studio')}</div>
-                  <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-black text-indigo-900">{tx('lesson_map.badge_in_app', 'In-App')}</span>
+                  <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-[10px] font-black text-indigo-900">{tx('lesson_map.badge_in_app', 'In-App')}</span>
                 </div>
                 <p className="lm-muted mt-1 text-xs text-slate-600">{tx('lesson_map.packet_word_sounds_in_app_desc', 'Run phonics, sound counting, blending, Present to class, and take-home export right inside AlloFlow.')}</p>
               </button>
@@ -11516,7 +12285,7 @@ function LessonMapView(props) {
               >
                 <div className="flex flex-wrap items-center justify-between gap-1.5">
                   <div className="lm-heading text-sm font-black text-slate-900">⏱️ {tx('lesson_map.packet_math_fluency_title', 'Math Fluency & CBM')}</div>
-                  <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-black text-indigo-900">{tx('lesson_map.badge_in_app', 'In-App')}</span>
+                  <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-[10px] font-black text-indigo-900">{tx('lesson_map.badge_in_app', 'In-App')}</span>
                 </div>
                 <p className="lm-muted mt-1 text-xs text-slate-600">{tx('lesson_map.packet_math_fluency_desc', 'Timed math fact probes, untimed accuracy practice, and Fluency Maze in full view.')}</p>
               </button>
@@ -11528,7 +12297,7 @@ function LessonMapView(props) {
               >
                 <div className="flex flex-wrap items-center justify-between gap-1.5">
                   <div className="lm-heading text-sm font-black text-slate-900">📚 {tx('lesson_map.packet_offline_glossary_title', 'Built-in Dictionary Glossary')}</div>
-                  <span className="rounded-full bg-teal-100 px-2 py-0.5 text-xs font-black text-teal-900">{tx('lesson_map.badge_in_app', 'In-App')}</span>
+                  <span className="rounded-full bg-teal-100 px-2 py-0.5 text-[10px] font-black text-teal-900">{tx('lesson_map.badge_in_app', 'In-App')}</span>
                 </div>
                 <p className="lm-muted mt-1 text-xs text-slate-600">{tx('lesson_map.packet_offline_glossary_desc', 'Paste any word list to build an instant vocabulary deck from AlloFlow’s built-in dictionary — 0 AI calls.')}</p>
               </button>
@@ -11536,7 +12305,7 @@ function LessonMapView(props) {
           </div>
 
           <div className="space-y-2.5 border-t border-slate-200 pt-4">
-            <div className="lm-heading text-xs font-black uppercase tracking-wider text-emerald-900">
+            <div className="lm-heading text-[11px] font-black uppercase tracking-wider text-emerald-900">
               {tx('lesson_map.packets_group_standalone', 'Open Standalone AlloFlow Packets ↗ (Offline Take-Home HTML)')}
             </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -11548,7 +12317,7 @@ function LessonMapView(props) {
               >
                 <div className="flex flex-wrap items-center justify-between gap-1.5">
                   <div className="lm-heading text-sm font-black text-slate-900">📦 {tx('lesson_map.packet_hub_title', 'All Offline Packet Makers ↗')}</div>
-                  <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-black text-emerald-900">{tx('lesson_map.badge_new_tab', 'Standalone ↗')}</span>
+                  <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-black text-emerald-900">{tx('lesson_map.badge_new_tab', 'Standalone ↗')}</span>
                 </div>
                 <p className="lm-muted mt-1 text-xs text-slate-600">{tx('lesson_map.packet_hub_desc', 'Open the full AlloFlow Packets hub: Word Sounds Packets, Read-Along Packets, Vocabulary, Reading Maze, Math Facts, and Print Cards.')}</p>
               </button>
@@ -11560,7 +12329,7 @@ function LessonMapView(props) {
               >
                 <div className="flex flex-wrap items-center justify-between gap-1.5">
                   <div className="lm-heading text-sm font-black text-slate-900">📄 {tx('lesson_map.packet_maker_title', 'Word Sounds Packet Maker ↗')}</div>
-                  <span className="lm-pill rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-black text-emerald-900">{tx('lesson_map.badge_new_tab', 'Standalone ↗')}</span>
+                  <span className="lm-pill rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-black text-emerald-900">{tx('lesson_map.badge_new_tab', 'Standalone ↗')}</span>
                 </div>
                 <p className="lm-muted mt-1 text-xs text-slate-600">{tx('lesson_map.packet_maker_desc', 'Jump straight into the standalone Word Sounds & phonics take-home HTML packet maker.')}</p>
               </button>
@@ -11572,7 +12341,7 @@ function LessonMapView(props) {
               >
                 <div className="flex flex-wrap items-center justify-between gap-1.5">
                   <div className="lm-heading text-sm font-black text-slate-900">🧩 {tx('lesson_map.packet_maze_title', 'Reading Maze Packet Maker ↗')}</div>
-                  <span className="lm-pill rounded-full bg-amber-100 px-2 py-0.5 text-xs font-black text-amber-950">{tx('lesson_map.badge_new_tab', 'Standalone ↗')}</span>
+                  <span className="lm-pill rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-black text-amber-950">{tx('lesson_map.badge_new_tab', 'Standalone ↗')}</span>
                 </div>
                 <p className="lm-muted mt-1 text-xs text-slate-600">{tx('lesson_map.packet_maze_desc', 'Build timed cloze Reading Maze comprehension checks for paper or offline take-home use.')}</p>
               </button>
@@ -11584,7 +12353,7 @@ function LessonMapView(props) {
               >
                 <div className="flex flex-wrap items-center justify-between gap-1.5">
                   <div className="lm-heading text-sm font-black text-slate-900">📷 {tx('lesson_map.packet_collect_qr_title', 'Collect Results & Scan Sealed QR ↗')}</div>
-                  <span className="rounded-full bg-sky-100 px-2 py-0.5 text-xs font-black text-sky-900">{tx('lesson_map.badge_new_tab', 'Standalone ↗')}</span>
+                  <span className="rounded-full bg-sky-100 px-2 py-0.5 text-[10px] font-black text-sky-900">{tx('lesson_map.badge_new_tab', 'Standalone ↗')}</span>
                 </div>
                 <p className="lm-muted mt-1 text-xs text-slate-600">{tx('lesson_map.packet_collect_qr_desc', 'Add up student work files or scan locked QR results privately on your device.')}</p>
               </button>
@@ -11597,7 +12366,7 @@ function LessonMapView(props) {
                 >
                   <div className="flex flex-wrap items-center justify-between gap-1.5">
                     <div className="lm-heading text-sm font-black text-slate-900">🎧 {tx('lesson_map.packet_read_along_handoff_title', 'Send Step 1 Passage to Read-Along Packet ↗')}</div>
-                    <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-black text-indigo-900">{tx('lesson_map.badge_new_tab', 'Standalone ↗')}</span>
+                    <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-[10px] font-black text-indigo-900">{tx('lesson_map.badge_new_tab', 'Standalone ↗')}</span>
                   </div>
                   <p className="lm-muted mt-1 text-xs text-slate-600">{tx('lesson_map.packet_read_along_handoff_desc', 'Package your current Step 1 reading directly into an offline Read-Along Packet with synchronized audio.')}</p>
                 </button>
@@ -11676,15 +12445,15 @@ function LessonMapView(props) {
                         <div className="flex items-start justify-between gap-1">
                           <div className="text-lg" aria-hidden="true">{tool.icon}</div>
                           {tool.instant ? (
-                            <span className="rounded-full bg-indigo-100 px-1.5 py-0.5 text-xs font-bold text-indigo-900">{tx('lesson_map.grab_badge_no_ai', 'No AI')}</span>
+                            <span className="rounded-full bg-indigo-100 px-1.5 py-0.5 text-[10px] font-bold text-indigo-900">{tx('lesson_map.grab_badge_no_ai', 'No AI')}</span>
                           ) : tool.blankCapable ? (
-                            <span className="rounded-full bg-emerald-100 px-1.5 py-0.5 text-xs font-bold text-emerald-900">{tx('lesson_map.grab_badge_blank', 'Blank · No AI')}</span>
+                            <span className="rounded-full bg-emerald-100 px-1.5 py-0.5 text-[10px] font-bold text-emerald-900">{tx('lesson_map.grab_badge_blank', 'Blank · No AI')}</span>
                           ) : tool.wordListCapable ? (
-                            <span className="rounded-full bg-teal-100 px-1.5 py-0.5 text-xs font-bold text-teal-900">{tx('lesson_map.grab_badge_words', 'Word list')}</span>
+                            <span className="rounded-full bg-teal-100 px-1.5 py-0.5 text-[10px] font-bold text-teal-900">{tx('lesson_map.grab_badge_words', 'Word list')}</span>
                           ) : null}
                         </div>
                         <div className="lm-heading mt-1 text-xs font-black text-slate-900">{tool.title}</div>
-                        <div className="lm-muted mt-0.5 text-xs leading-snug text-slate-600">{tool.desc}</div>
+                        <div className="lm-muted mt-0.5 text-[11px] leading-snug text-slate-600">{tool.desc}</div>
                       </button>
                     );
                   })}
@@ -11729,6 +12498,14 @@ function LessonMapView(props) {
               );
             }
             const effectiveDictMode = activeTool.id === 'glossary' && (!aiUsable || grabUseDict);
+            const quickState = {
+              ...cardOptState,
+              mathInput: grabInput,
+              setMathInput: setGrabInput,
+              glossaryBuiltInDict: effectiveDictMode,
+              setGlossaryBuiltInDict: setGrabUseDict,
+              glossaryExactTerms: activeTool.id === 'glossary' && _lmLooksLikeGlossaryWordList(grabInput),
+            };
             const isOfflineMathFluency = activeTool.id === 'math' && (cardOptState.mathMode === 'Fluency Probes' || cardOptState.mathMode === 'Fluency Maze');
             const manualFirst = !aiUsable && !effectiveDictMode && !isOfflineMathFluency;
             const blankAction = activeTool.blankCapable && (
@@ -11754,7 +12531,7 @@ function LessonMapView(props) {
                       type="button"
                       data-lesson-map-grab-back-to-lesson
                       onClick={() => openPath('lesson', hasMaterial ? 'tune' : 'lesson')}
-                      className="lm-soft-btn min-h-11 rounded-lg border border-indigo-300 bg-white px-3 py-1 text-xs font-bold text-indigo-900 hover:bg-indigo-100"
+                      className="lm-soft-btn min-h-11 rounded-lg border border-indigo-300 bg-white px-3 py-1 text-[11px] font-bold text-indigo-900 hover:bg-indigo-100"
                     >
                       ← {tx('lesson_map.back_to_connected_lesson', 'Back to the connected lesson')}
                     </button>
@@ -11770,7 +12547,7 @@ function LessonMapView(props) {
                       const cleanCount = _lmCountTerms(grabInput);
                       const wasCleaned = effectiveDictMode && (rawPartCount !== cleanCount || /^[\s•*\-–—]|\n[\s•*\-–—]/.test(grabInput));
                       return (
-                        <span data-lesson-map-term-count className="rounded-full bg-teal-100 px-2 py-0.5 text-xs font-black text-teal-950">
+                        <span data-lesson-map-term-count className="rounded-full bg-teal-100 px-2 py-0.5 text-[10px] font-black text-teal-950">
                           {_lmTermCountLabel(tx, cleanCount, wasCleaned)}
                         </span>
                       );
@@ -11791,7 +12568,7 @@ function LessonMapView(props) {
                           setGrabInput(extracted.join(', '));
                           addToast(tx('lesson_map.pulled_step1_terms', 'Pulled {count} key terms from your Step 1 passage.', { count: extracted.length }), 'success');
                         }}
-                        className="lm-soft-btn min-h-11 rounded-lg border border-indigo-300 bg-indigo-50/70 px-2.5 py-1 text-xs font-bold text-indigo-900 hover:bg-indigo-100"
+                        className="lm-soft-btn min-h-11 rounded-lg border border-indigo-300 bg-indigo-50/70 px-2.5 py-1 text-[11px] font-bold text-indigo-900 hover:bg-indigo-100"
                       >
                         📄 {tx('lesson_map.pull_from_step1', 'Pull terms from Step 1')}
                       </button>
@@ -11803,7 +12580,7 @@ function LessonMapView(props) {
                         disabled={grabSuggest.busy || isProcessing}
                         title={tx('lesson_map.suggest_terms_title', 'Type a topic, such as "magnets", then press this. AlloBot fills in a word list for you to edit.')}
                         onClick={suggestGrabTerms}
-                        className="lm-soft-btn min-h-11 rounded-lg border border-indigo-300 bg-indigo-50/70 px-2.5 py-1 text-xs font-bold text-indigo-900 hover:bg-indigo-100 disabled:opacity-50"
+                        className="lm-soft-btn min-h-11 rounded-lg border border-indigo-300 bg-indigo-50/70 px-2.5 py-1 text-[11px] font-bold text-indigo-900 hover:bg-indigo-100 disabled:opacity-50"
                       >
                         ✨ {grabSuggest.busy ? tx('lesson_map.suggest_terms_busy', 'Suggesting words…') : tx('lesson_map.suggest_terms', 'Suggest words with AI')}
                       </button>
@@ -11813,7 +12590,7 @@ function LessonMapView(props) {
                         type="button"
                         data-lesson-map-grab-example
                         onClick={() => setGrabInput(activeTool.example)}
-                        className="lm-soft-btn min-h-11 rounded-lg border border-teal-300 bg-white px-2.5 py-1 text-xs font-bold text-teal-900 hover:bg-teal-50"
+                        className="lm-soft-btn min-h-11 rounded-lg border border-teal-300 bg-white px-2.5 py-1 text-[11px] font-bold text-teal-900 hover:bg-teal-50"
                       >
                         {tx('lesson_map.try_example', 'Try an example')}
                       </button>
@@ -11823,7 +12600,7 @@ function LessonMapView(props) {
                         type="button"
                         data-lesson-map-grab-clear
                         onClick={() => setGrabInput('')}
-                        className="lm-soft-btn min-h-11 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-bold text-slate-600 hover:bg-slate-100"
+                        className="lm-soft-btn min-h-11 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-bold text-slate-600 hover:bg-slate-100"
                       >
                         {tx('lesson_map.clear', 'Clear')}
                       </button>
@@ -11903,7 +12680,7 @@ function LessonMapView(props) {
                           type="button"
                           data-lesson-map-suggest-undo
                           onClick={() => { setGrabInput(grabSuggest.previous); setGrabSuggest({ busy: false, note: '', previous: '' }); }}
-                          className="lm-soft-btn min-h-11 rounded-lg border border-indigo-300 bg-white px-2.5 py-1 text-xs font-bold text-indigo-900 hover:bg-indigo-50"
+                          className="lm-soft-btn min-h-11 rounded-lg border border-indigo-300 bg-white px-2.5 py-1 text-[11px] font-bold text-indigo-900 hover:bg-indigo-50"
                         >
                           {tx('lesson_map.suggest_terms_undo', 'Put back what I typed')}
                         </button>
@@ -11926,7 +12703,7 @@ function LessonMapView(props) {
                       </span>
                     </label>
                     {effectiveDictMode && (
-                      <span data-lesson-map-grab-dict-badge className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-950">
+                      <span data-lesson-map-grab-dict-badge className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-950">
                         ✓ {tx('lesson_map.grab_dict_offline_ok', 'Works offline · 0 AI calls')}
                       </span>
                     )}
@@ -11934,25 +12711,28 @@ function LessonMapView(props) {
                 )}
                 {Array.isArray(activeTool.templates) && activeTool.templates.length > 0 && (
                   <div data-lesson-map-grab-templates className="flex flex-wrap items-center gap-1.5">
-                    <span className="lm-muted text-xs font-bold text-slate-600">{tx('lesson_map.quick_starters', 'Quick starters:')}</span>
+                    <span className="lm-muted text-[11px] font-bold text-slate-600">{tx('lesson_map.quick_starters', 'Quick starters:')}</span>
                     {activeTool.templates.map((tpl, idx) => (
                       <button
                         key={tpl.label}
                         type="button"
                         data-lesson-map-grab-template={idx}
                         onClick={() => setGrabInput(tpl.text)}
-                        className="lm-soft-btn min-h-11 rounded-full border border-teal-200 bg-white px-2.5 py-0.5 text-xs font-bold text-teal-900 hover:bg-teal-100"
+                        className="lm-soft-btn min-h-11 rounded-full border border-teal-200 bg-white px-2.5 py-0.5 text-[11px] font-bold text-teal-900 hover:bg-teal-100"
                       >
                         {tpl.label}
                       </button>
                     ))}
                   </div>
                 )}
-                {['quiz', 'sentence-frames', 'faq', 'adventure', 'lesson-plan', 'outline', 'note-taking', 'anchor-chart', 'memory-aid', 'image', 'brainstorm', 'applied-challenge', 'timeline', 'concept-sort', 'persona', 'math'].includes(activeTool.id) && (
-                  <div data-lesson-map-grab-options={activeTool.id} className={openOptionsBox === `grab:${activeTool.id}` ? 'max-w-3xl' : 'max-w-md'}>
+                {effectiveDictMode ? (
+                  <p className="lm-muted text-xs text-teal-950">{tx('glossary.builtin_dictionary_hint', 'English words only. Definitions come from an open dictionary (Wiktionary and WordNet).')}</p>
+                ) : (
+                  <div data-lesson-map-grab-options={activeTool.id} data-lesson-map-exact-terms={quickState.glossaryExactTerms || undefined}
+                    className={openOptionsBox === `grab:${activeTool.id}` ? 'max-w-3xl' : 'max-w-md'}>
                     <LessonMapCardControls
                       box={activeTool}
-                      state={cardOptState}
+                      state={quickState}
                       isOpen={openOptionsBox === `grab:${activeTool.id}`}
                       onToggleOpen={() => setOpenOptionsBox(prev => (prev === `grab:${activeTool.id}` ? '' : `grab:${activeTool.id}`))}
                       tx={tx}
@@ -11981,7 +12761,7 @@ function LessonMapView(props) {
                               data-lesson-map-grab-grade-chip={c.grade}
                               aria-pressed={c.grade === gradeLevel}
                               onClick={() => setGradeLevel(c.grade)}
-                              className={`min-h-11 rounded-full border px-2 py-0.5 text-xs font-bold transition-colors ${c.grade === gradeLevel ? 'border-teal-700 bg-teal-700 text-white' : 'lm-soft-btn border-slate-200 bg-white text-slate-700 hover:border-teal-400 hover:bg-teal-50'}`}
+                              className={`min-h-11 rounded-full border px-2 py-0.5 text-[11px] font-bold transition-colors ${c.grade === gradeLevel ? 'border-teal-700 bg-teal-700 text-white' : 'lm-soft-btn border-slate-200 bg-white text-slate-700 hover:border-teal-400 hover:bg-teal-50'}`}
                             >
                               {c.grade.replace(/\s+Grade$/i, '')}{c.hint !== 'current' ? ` (${c.hint})` : ''}
                             </button>
@@ -11993,8 +12773,8 @@ function LessonMapView(props) {
                   <div>
                     <label className="lm-muted block text-xs font-bold text-slate-700">
                       {tx('lesson_map.output_language', 'Output language')}
-                      <LmSelect value={leveledTextLanguage} onChange={(e) => handleLanguageSelect(e.target.value)} className="text-xs">
-                        {LESSON_MAP_LANGUAGES.map(l => <option key={l} value={l}>{l}</option>)}
+                      <LmSelect value={tune.selection} onChange={(e) => handleLanguageSelect(e.target.value)} className="text-xs" wrapLabel>
+                        {outputOptions}
                       </LmSelect>
                     </label>
                     <div data-lesson-map-grab-lang-chips className="mt-1.5 flex flex-wrap items-center gap-1">
@@ -12005,7 +12785,7 @@ function LessonMapView(props) {
                           data-lesson-map-grab-lang-chip={lang.value}
                           aria-pressed={leveledTextLanguage === lang.value}
                           onClick={() => handleLanguageSelect(lang.value)}
-                          className={`min-h-11 rounded-full border px-2 py-0.5 text-xs font-bold transition-colors ${leveledTextLanguage === lang.value ? 'border-teal-700 bg-teal-700 text-white' : 'lm-soft-btn border-slate-200 bg-white text-slate-700 hover:border-teal-400 hover:bg-teal-50'}`}
+                          className={`min-h-11 rounded-full border px-2 py-0.5 text-[11px] font-bold transition-colors ${leveledTextLanguage === lang.value ? 'border-teal-700 bg-teal-700 text-white' : 'lm-soft-btn border-slate-200 bg-white text-slate-700 hover:border-teal-400 hover:bg-teal-50'}`}
                         >
                           {lang.label}
                         </button>
@@ -12065,7 +12845,7 @@ function LessonMapView(props) {
                           data-lesson-map-grab-chain-btn="simplified"
                           disabled={isProcessing}
                           onClick={() => runSingleBox('simplified')}
-                          className="lm-soft-btn min-h-11 rounded-lg border border-indigo-300 bg-white px-2.5 py-1 text-xs font-bold text-indigo-900 hover:bg-indigo-100 disabled:opacity-50"
+                          className="lm-soft-btn min-h-11 rounded-lg border border-indigo-300 bg-white px-2.5 py-1 text-[11px] font-bold text-indigo-900 hover:bg-indigo-100 disabled:opacity-50"
                         >
                           📖 {tx('lesson_map.chain_add_reading', '+ Adapted Reading')}
                         </button>
@@ -12076,7 +12856,7 @@ function LessonMapView(props) {
                           data-lesson-map-grab-chain-btn="quiz"
                           disabled={isProcessing}
                           onClick={() => runSingleBox('quiz')}
-                          className="lm-soft-btn min-h-11 rounded-lg border border-indigo-300 bg-white px-2.5 py-1 text-xs font-bold text-indigo-900 hover:bg-indigo-100 disabled:opacity-50"
+                          className="lm-soft-btn min-h-11 rounded-lg border border-indigo-300 bg-white px-2.5 py-1 text-[11px] font-bold text-indigo-900 hover:bg-indigo-100 disabled:opacity-50"
                         >
                           ✅ {tx('lesson_map.chain_add_quiz', '+ Quick Check')}
                         </button>
@@ -12084,7 +12864,7 @@ function LessonMapView(props) {
                       <button
                         type="button"
                         onClick={() => openPath('lesson', hasMaterial ? 'tune' : 'lesson')}
-                        className="min-h-11 rounded-lg bg-indigo-700 px-2.5 py-1 text-xs font-bold text-white hover:bg-indigo-800"
+                        className="min-h-11 rounded-lg bg-indigo-700 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-indigo-800"
                       >
                         🧩 {tx('lesson_map.open_connected', 'Connected Lesson →')}
                       </button>
@@ -12118,7 +12898,7 @@ function LessonMapView(props) {
                 >
                   {st.done ? '✓ ' : ''}{st.label}
                 </button>
-                {idx < 3 && <span className="text-slate-600" aria-hidden="true">→</span>}
+                {idx < 3 && <span className="text-slate-400" aria-hidden="true">→</span>}
               </React.Fragment>
             ))}
           </nav>
@@ -12159,8 +12939,7 @@ function LessonMapView(props) {
               e.preventDefault();
               e.stopPropagation();
               setUploadDragActive(false);
-              setSourceTab('upload');
-              handleSourceFileUpload({ target: { files, value: '' }, currentTarget: { files, value: '' } });
+              startIntake({ file: files[0], trigger: document.activeElement });
             }}
             className={`lm-surface rounded-2xl border bg-white p-5 shadow-sm transition-colors ${uploadDragActive ? 'border-indigo-500 ring-2 ring-indigo-300' : 'border-slate-200'}`}
           >
@@ -12230,6 +13009,16 @@ function LessonMapView(props) {
                     📂 {tx('lesson_map.open_saved_short', 'Open saved lesson')}
                   </button>
                 )}
+                {(!hasMaterial || editingSource) && hasTeacherGuide && typeof teacherGuide.quickStart === 'function' && (
+                  <button
+                    type="button"
+                    data-lesson-map-step1-wizard
+                    onClick={() => teacherGuide.quickStart()}
+                    className="lm-soft-btn min-h-11 rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:border-indigo-400 hover:bg-indigo-50"
+                  >
+                    ✨ {tx('toolbar.setup_wizard', 'Setup wizard')}
+                  </button>
+                )}
                 {hasMaterial && !editingSource && (
                   <button
                     type="button"
@@ -12243,6 +13032,31 @@ function LessonMapView(props) {
               </div>
             </div>
 
+            {pendingIntake && (
+              <div role="group" aria-labelledby="lesson-map-intake-question" data-lesson-map-intake-confirmation
+                className="lm-warn-banner mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-950"
+                onKeyDown={event => {
+                  if (event.key === 'Escape' && !event.defaultPrevented && !event.nativeEvent?.isComposing) {
+                    event.preventDefault(); event.stopPropagation(); cancelIntake();
+                  }
+                }}>
+                <span id="lesson-map-intake-question" className="min-w-0 break-words [overflow-wrap:anywhere]">
+                  {pendingIntake.clear ? tx('lesson_map.clear_material_confirm', 'Clear material?') : tx('input.replace_source_title', 'Replace your source text?')}{' '}
+                  <bdi>{pendingIntake.file?.name || pendingIntake.option?.title || pendingIntake.option?.url || pendingIntake.url}</bdi>
+                </span>
+                <button type="button" data-lesson-map-intake-keep onClick={cancelIntake}
+                  className="lm-soft-btn min-h-11 rounded-lg border border-amber-400 bg-white px-3 py-2 font-bold text-slate-900">
+                  {tx('input.replace_source_keep', 'Keep my text')}
+                </button>
+                <button type="button" data-lesson-map-intake-confirm disabled={intakeBusy} onClick={() => startIntake(pendingIntake, true)}
+                  className="min-h-11 rounded-lg bg-indigo-700 px-3 py-2 font-bold text-white hover:bg-indigo-800 disabled:opacity-50">
+                  {pendingIntake.clear ? tx('lesson_map.clear', 'Clear') : pendingIntake.file ? tx('common.upload', 'Upload') : tx('lesson_map.import_text', 'Import text')}
+                </button>
+              </div>
+            )}
+
+            {sourceWriter && <LmPassageReview writer={sourceWriter} inputText={inputText} setInputText={setInputText}
+              tx={tx} t={t} busy={isGeneratingSource || isExtracting || isProcessing} />}
             {hasMaterial && !editingSource ? (() => {
               const trimmedSeed = String(inputText || '').trim();
               const isGrabSeed = /^(?:Vocabulary|Lesson) focus \(/.test(trimmedSeed);
@@ -12261,7 +13075,7 @@ function LessonMapView(props) {
                         <span
                           data-lesson-map-reading-level dir="auto"
                           title={tx('lesson_map.est_level_title', 'Estimated source complexity — Step 2 adapts this to {grade}', { grade: gradeLevel })}
-                          className="lm-pill ms-2 whitespace-nowrap rounded-full bg-white/80 border border-emerald-300 px-2 py-0.5 text-xs font-black text-emerald-950"
+                          className="lm-pill ms-2 whitespace-nowrap rounded-full bg-white/80 border border-emerald-300 px-2 py-0.5 text-[10px] font-black text-emerald-950"
                         >
                           {showAdaptGap
                             ? tx('lesson_map.adapting_gap', '~{from} → {to}', { from: estGrade, to: String(gradeLevel).replace(/\s+Grade$/i, '') })
@@ -12290,7 +13104,7 @@ function LessonMapView(props) {
                           ...(cardOptState.dokLevel ? { dokLevel: cardOptState.dokLevel } : {}),
                           replaceConfirmed: true
                         }, false)}
-                        className="min-h-11 rounded-lg bg-indigo-700 px-3 py-1 text-xs font-bold text-white hover:bg-indigo-800 disabled:opacity-50"
+                        className="min-h-11 rounded-lg bg-indigo-700 px-3 py-1 text-[11px] font-bold text-white hover:bg-indigo-800 disabled:opacity-50"
                       >
                         {isGeneratingSource ? tx('lesson_map.writing_passage', 'Writing passage…') : `✨ ${tx('lesson_map.expand_reading_passage', 'Expand into reading passage')}`}
                       </button>
@@ -12303,7 +13117,7 @@ function LessonMapView(props) {
                           setInputText(_lmCleanPdfLineBreaks(trimmedSeed));
                           addToast(tx('lesson_map.pdf_breaks_cleaned', 'Cleaned extra PDF line breaks.'), 'success');
                         }}
-                        className="min-h-11 rounded-lg border border-indigo-300 bg-indigo-50 px-2.5 py-1 text-xs font-bold text-indigo-900 hover:bg-indigo-100"
+                        className="min-h-11 rounded-lg border border-indigo-300 bg-indigo-50 px-2.5 py-1 text-[11px] font-bold text-indigo-900 hover:bg-indigo-100"
                       >
                         ✨ {tx('lesson_map.fix_pdf_breaks', 'Fix PDF line breaks')}
                       </button>
@@ -12320,12 +13134,13 @@ function LessonMapView(props) {
                         <LmPathIcon name="lesson" size={17} />{tx('sidebar.read_original_with_supports', 'Read original with supports')}
                       </button>
                     )}
+                    {fullSourceEditor}
                     <button
                       type="button"
                       data-lesson-map-peek-source
                       aria-expanded={peekingSource}
                       onClick={() => setPeekingSource(v => !v)}
-                      className="min-h-11 rounded-lg border border-emerald-300 bg-white px-2.5 py-1 text-xs font-bold text-emerald-900 hover:bg-emerald-100"
+                      className="min-h-11 rounded-lg border border-emerald-300 bg-white px-2.5 py-1 text-[11px] font-bold text-emerald-900 hover:bg-emerald-100"
                     >
                       {peekingSource ? tx('lesson_map.hide_text', 'Hide text') : tx('lesson_map.preview_text', 'Preview text')}
                     </button>
@@ -12334,12 +13149,12 @@ function LessonMapView(props) {
                         type="button"
                         data-lesson-map-clear-source
                         onClick={() => setConfirmClearSource(true)}
-                        className="min-h-11 rounded-lg border border-emerald-300/80 bg-white/80 px-2.5 py-1 text-xs font-bold text-slate-700 hover:bg-rose-50 hover:text-rose-800"
+                        className="min-h-11 rounded-lg border border-emerald-300/80 bg-white/80 px-2.5 py-1 text-[11px] font-bold text-slate-700 hover:bg-rose-50 hover:text-rose-800"
                       >
                         {tx('lesson_map.start_new', 'Start new')}
                       </button>
                     ) : (
-                      <span className="inline-flex items-center gap-1 rounded-lg border border-rose-300 bg-rose-50 px-2 py-0.5 text-xs font-bold text-rose-900">
+                      <span className="inline-flex items-center gap-1 rounded-lg border border-rose-300 bg-rose-50 px-2 py-0.5 text-[11px] font-bold text-rose-900">
                         {tx('lesson_map.clear_material_confirm', 'Clear material?')}
                         <button
                           type="button"
@@ -12370,7 +13185,7 @@ function LessonMapView(props) {
                 {peekingSource && (
                   <div data-lesson-map-source-peek className="lm-subpanel rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2">
                     {!isGrabSeed && (
-                      <div data-lesson-map-peek-stats className="lm-muted flex flex-wrap items-center gap-2 border-b border-slate-200 pb-1.5 text-xs font-bold text-slate-600">
+                      <div data-lesson-map-peek-stats className="lm-muted flex flex-wrap items-center gap-2 border-b border-slate-200 pb-1.5 text-[11px] font-bold text-slate-600">
                         <span>{_lmWordCount(trimmedSeed)} {tx('lesson_map.words_unit', 'words')}</span>
                         <span aria-hidden="true">·</span>
                         <span>{Math.max(1, (_lmStripRefsForMetrics(trimmedSeed).match(/[.!?]+(?:\s|$)/g) || []).length)} {tx('lesson_map.sentences_unit', 'sentences')}</span>
@@ -12390,7 +13205,7 @@ function LessonMapView(props) {
                     {(!isGrabSeed && (_lmExtractKeyTerms(trimmedSeed).length >= 3 || typeof onSendToReadAlongPacket === 'function')) && (
                       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-2">
                         {_lmExtractKeyTerms(trimmedSeed).length >= 3 ? (
-                          <span className="lm-muted text-xs font-semibold text-slate-600">
+                          <span className="lm-muted text-[11px] font-semibold text-slate-600">
                             {tx('lesson_map.key_terms_preview', 'Key terms: {terms}', { terms: _lmExtractKeyTerms(trimmedSeed, 6).join(', ') })}
                           </span>
                         ) : <span />}
@@ -12406,7 +13221,7 @@ function LessonMapView(props) {
                                 if (!aiUsable) setGrabUseDict(true);
                                 setBranch('grab');
                               }}
-                              className="lm-soft-btn min-h-11 rounded-lg border border-teal-300 bg-white px-2.5 py-1 text-xs font-bold text-teal-900 hover:bg-teal-50"
+                              className="lm-soft-btn min-h-11 rounded-lg border border-teal-300 bg-white px-2.5 py-1 text-[11px] font-bold text-teal-900 hover:bg-teal-50"
                             >
                               🗂️ {tx('lesson_map.pull_terms_to_glossary', 'Build Glossary from key words →')}
                             </button>
@@ -12416,7 +13231,7 @@ function LessonMapView(props) {
                               type="button"
                               data-lesson-map-peek-read-along
                               onClick={() => onSendToReadAlongPacket()}
-                              className="lm-soft-btn min-h-11 rounded-lg border border-indigo-300 bg-white px-2.5 py-1 text-xs font-bold text-indigo-900 hover:bg-indigo-50"
+                              className="lm-soft-btn min-h-11 rounded-lg border border-indigo-300 bg-white px-2.5 py-1 text-[11px] font-bold text-indigo-900 hover:bg-indigo-50"
                             >
                               🎧 {tx('lesson_map.peek_read_along_cta', 'Read-Along Packet ↗')}
                             </button>
@@ -12430,10 +13245,21 @@ function LessonMapView(props) {
               );
             })() : (
               <div className="mt-3 space-y-3">
+                {typeof handleSourceFileUpload === 'function' && (
+                  <input ref={intakeFileRef} data-lesson-map-upload-file type="file" hidden disabled={intakeBusy}
+                    aria-label={tx('lesson_map.choose_file', 'Choose file')}
+                    accept="image/*,application/pdf,.pdf,.docx,.pptx,.txt,.md,.markdown,.csv,.tsv,.json,.html,.xml,.xlsx,.xls,.xlsb,.ods,video/*,audio/*"
+                    onChange={event => {
+                      const file = event.currentTarget.files?.[0];
+                      event.currentTarget.value = '';
+                      if (file) startIntake({ file, trigger: document.activeElement });
+                    }} />
+                )}
                 <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
                   <button
                     type="button"
                     data-lesson-map-source="paste"
+                    disabled={isExtracting}
                     aria-pressed={sourceTab === 'paste'}
                     onClick={() => { setSourceTab('paste'); setEditingSource(true); setJump({ destination: 'paste' }); }}
                     className={`lm-card min-h-11 rounded-xl border-2 p-3 text-start ${sourceTab === 'paste' ? 'border-indigo-600 bg-indigo-50/70' : 'border-slate-200 bg-white hover:border-indigo-300'}`}
@@ -12444,12 +13270,11 @@ function LessonMapView(props) {
                   <button
                     type="button"
                     data-lesson-map-source="upload"
+                    disabled={intakeBusy}
                     aria-pressed={sourceTab === 'upload'}
                     onClick={() => {
                       setSourceTab('upload');
-                      if (fileInputRef && fileInputRef.current && typeof fileInputRef.current.click === 'function') {
-                        fileInputRef.current.click();
-                      }
+                      chooseSourceFile();
                     }}
                     className={`lm-card min-h-11 rounded-xl border-2 p-3 text-start ${sourceTab === 'upload' ? 'border-indigo-600 bg-indigo-50/70' : 'border-slate-200 bg-white hover:border-indigo-300'}`}
                   >
@@ -12459,6 +13284,7 @@ function LessonMapView(props) {
                   <button
                     type="button"
                     data-lesson-map-source="url"
+                    disabled={intakeBusy}
                     aria-pressed={sourceTab === 'url'}
                     onClick={() => { setSourceTab('url'); setJump({ destination: 'url' }); }}
                     className={`lm-card min-h-11 rounded-xl border-2 p-3 text-start ${sourceTab === 'url' ? 'border-indigo-600 bg-indigo-50/70' : 'border-slate-200 bg-white hover:border-indigo-300'}`}
@@ -12476,7 +13302,7 @@ function LessonMapView(props) {
                   >
                     <div className="flex flex-wrap items-center justify-between gap-1">
                       <span className="text-lg" aria-hidden="true">✨</span>
-                      {!aiUsable && <span className="max-w-full rounded-xl bg-amber-100 px-1.5 py-0.5 text-xs font-bold text-amber-950">{tx('lesson_map.needs_ai', 'Needs AI')}</span>}
+                      {!aiUsable && <span className="max-w-full rounded-xl bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-950">{tx('lesson_map.needs_ai', 'Needs AI')}</span>}
                     </div>
                     <div className="lm-heading mt-1 text-xs font-black text-slate-900">{tx('lesson_map.source_write_ai', 'Write with AI')}</div>
                   </button>
@@ -12489,8 +13315,9 @@ function LessonMapView(props) {
                       <span className="lm-muted text-xs font-bold text-slate-700">
                         {tx('lesson_map.paste_heading', 'Paste or dictate your starting passage ({count} words)', { count: _lmWordCount(inputText) })}
                       </span>
-                      <div className="flex items-center gap-2">
-                        {typeof window !== 'undefined' && typeof window.AlloDictationButton === 'function' && (
+                      <div className="flex flex-wrap items-center gap-2">
+                        {fullSourceEditor}
+                        {!isExtracting && typeof window !== 'undefined' && typeof window.AlloDictationButton === 'function' && (
                           React.createElement(window.AlloDictationButton, {
                             t,
                             language: leveledTextLanguage,
@@ -12502,11 +13329,12 @@ function LessonMapView(props) {
                           <button
                             type="button"
                             data-lesson-map-fix-breaks
+                            disabled={isExtracting}
                             onClick={() => {
                               setInputText(_lmCleanPdfLineBreaks(inputText));
                               addToast(tx('lesson_map.pdf_breaks_cleaned', 'Cleaned extra PDF line breaks.'), 'success');
                             }}
-                            className="lm-soft-btn min-h-11 rounded-lg border border-indigo-300 bg-indigo-50 px-2.5 py-1 text-xs font-bold text-indigo-900 hover:bg-indigo-100"
+                            className="lm-soft-btn min-h-11 rounded-lg border border-indigo-300 bg-indigo-50 px-2.5 py-1 text-[11px] font-bold text-indigo-900 hover:bg-indigo-100"
                           >
                             ✨ {tx('lesson_map.fix_pdf_breaks', 'Fix PDF line breaks')}
                           </button>
@@ -12514,8 +13342,10 @@ function LessonMapView(props) {
                         {String(inputText || '').trim().length > 0 && (
                           <button
                             type="button"
-                            onClick={() => setInputText('')}
-                            className="lm-soft-btn min-h-11 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-bold text-slate-600 hover:bg-slate-100"
+                            data-lesson-map-paste-clear
+                            disabled={intakeBusy}
+                            onClick={event => startIntake({ clear: true, trigger: event.currentTarget })}
+                            className="lm-soft-btn min-h-11 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-bold text-slate-600 hover:bg-slate-100"
                           >
                             {tx('lesson_map.clear', 'Clear')}
                           </button>
@@ -12524,12 +13354,14 @@ function LessonMapView(props) {
                     </div>
                     <textarea
                       data-lesson-map-paste-textarea
+                      readOnly={isExtracting}
                       aria-label={tx('lesson_map.paste_label', 'Paste your reading, article, notes, or type text here')}
                       rows={4}
                       value={inputText}
                       onChange={(e) => { if (!editingSource) setEditingSource(true); setInputText(e.target.value); }}
                       onKeyDown={(e) => {
-                        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && hasMaterial) {
+                        if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return;
+                        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && hasMaterial && !isExtracting) {
                           e.preventDefault();
                           setEditingSource(false);
                           setJump({ destination: 'tune' });
@@ -12551,16 +13383,9 @@ function LessonMapView(props) {
                         <button
                           type="button"
                           data-lesson-map-url-jump
-                          disabled={isExtracting}
-                          onClick={async () => {
-                            const rawUrl = String(inputText || '').trim();
-                            setUrlToFetch(rawUrl);
-                            setInputText('');
-                            setSourceTab('url');
-                            const ok = await handleUrlFetch(rawUrl);
-                            if (ok !== false) setEditingSource(false);
-                          }}
-                          className="min-h-11 rounded-lg bg-indigo-700 px-3 py-1 text-xs font-bold text-white hover:bg-indigo-800 disabled:opacity-50"
+                          disabled={intakeBusy || typeof props?.handleUrlFetch !== 'function'}
+                          onClick={event => startIntake({ url: String(inputText).trim(), trigger: event.currentTarget })}
+                          className="min-h-11 rounded-lg bg-indigo-700 px-3 py-1 text-[11px] font-bold text-white hover:bg-indigo-800 disabled:opacity-50"
                         >
                           {tx('lesson_map.import_from_url', 'Import from URL →')}
                         </button>
@@ -12579,7 +13404,7 @@ function LessonMapView(props) {
                             setSelectedGrabId('glossary');
                             setBranch('grab');
                           }}
-                          className="min-h-11 rounded-lg bg-teal-700 px-3 py-1 text-xs font-bold text-white hover:bg-teal-800"
+                          className="min-h-11 rounded-lg bg-teal-700 px-3 py-1 text-[11px] font-bold text-white hover:bg-teal-800"
                         >
                           {tx('lesson_map.open_in_glossary', 'Open in Glossary →')}
                         </button>
@@ -12587,7 +13412,7 @@ function LessonMapView(props) {
                     )}
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       {!hasMaterial && _lmWordCount(inputText) > 0 && !_lmLooksLikeUrl(inputText) && !_lmLooksLikeWordList(inputText) ? (
-                        <span data-lesson-map-short-paste-hint className="lm-muted text-xs font-semibold text-slate-600">
+                        <span data-lesson-map-short-paste-hint className="lm-muted text-[11px] font-semibold text-slate-600">
                           {tx('lesson_map.short_paste_hint', 'Add at least 5 words for a reading passage — or try')}{' '}
                           <button
                             type="button"
@@ -12602,7 +13427,7 @@ function LessonMapView(props) {
                       <button
                         type="button"
                         data-lesson-map-use-material
-                        disabled={!hasMaterial}
+                        disabled={!hasMaterial || isExtracting}
                         onClick={() => { setEditingSource(false); setJump({ destination: 'tune' }); }}
                         className="min-h-11 rounded-xl bg-indigo-700 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-800 disabled:opacity-50"
                       >
@@ -12615,18 +13440,6 @@ function LessonMapView(props) {
                 {sourceTab === 'upload' && (
                   <div
                     data-lesson-map-upload-dropzone
-                    onDragEnter={(e) => { e.preventDefault(); e.stopPropagation(); setUploadDragActive(true); }}
-                    onDragOver={(e) => { e.preventDefault(); e.stopPropagation(); setUploadDragActive(true); }}
-                    onDragLeave={(e) => { e.preventDefault(); e.stopPropagation(); setUploadDragActive(false); }}
-                    onDrop={(e) => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                      setUploadDragActive(false);
-                      const files = e.dataTransfer && e.dataTransfer.files;
-                      if (files && files.length > 0 && typeof handleSourceFileUpload === 'function') {
-                        handleSourceFileUpload({ target: { files, value: '' }, currentTarget: { files, value: '' } });
-                      }
-                    }}
                     className={`lm-subpanel rounded-xl border-2 border-dashed p-4 flex flex-wrap items-center justify-between gap-3 transition-colors ${uploadDragActive ? 'border-indigo-500 bg-indigo-50/80' : 'border-slate-300 bg-slate-50/70'}`}
                   >
                     <span className="lm-muted text-xs font-semibold text-slate-700">
@@ -12634,219 +13447,102 @@ function LessonMapView(props) {
                         ? tx('lesson_map.reading_file', 'Reading your file…')
                         : uploadDragActive
                           ? tx('lesson_map.drop_here', 'Drop your file here to import it')
-                          : tx('lesson_map.upload_drag_hint', 'Drag & drop a PDF, Word (.docx), Slides (.pptx), text file, or page photo — or choose a file.')}
+                          : tx('lesson_map.upload_formats', 'Drop a document, slide deck, spreadsheet, image, audio or video file here, or choose a file.')}
                     </span>
-                    {typeof handleSourceFileUpload === 'function' ? (
-                      <label className="min-h-11 inline-flex cursor-pointer items-center rounded-xl bg-indigo-700 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-800 focus-within:outline-none focus-within:ring-2 focus-within:ring-indigo-600 focus-within:ring-offset-2">
-                        {tx('lesson_map.choose_file', 'Choose file')}
-                        <input type="file" accept=".pdf,.docx,.pptx,.txt,.md,image/*" className="sr-only" onChange={handleSourceFileUpload} />
-                      </label>
-                    ) : (
-                      <button type="button" onClick={() => fileInputRef?.current?.click()} className="min-h-11 rounded-xl bg-indigo-700 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-800">
-                        {tx('lesson_map.choose_file', 'Choose file')}
-                      </button>
-                    )}
-                  </div>
-                )}
-
-                {sourceTab === 'url' && (
-                  <div className="lm-subpanel rounded-xl border border-slate-200 bg-slate-50/70 p-3 flex flex-wrap gap-2">
-                    <input
-                      type="url"
-                      data-lesson-map-url-input
-                      value={urlToFetch}
-                      onChange={(e) => setUrlToFetch(e.target.value)}
-                      onKeyDown={async (e) => {
-                        if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return;
-                        if (e.key === 'Enter' && !e.shiftKey && !isExtracting && String(urlToFetch || '').trim()) {
-                          e.preventDefault();
-                          const ok = await handleUrlFetch();
-                          if (ok !== false) setEditingSource(false);
-                        }
-                      }}
-                      placeholder="https://example.org/article"
-                      aria-label={tx('lesson_map.article_url_aria', 'Article URL')}
-                      className="lm-input min-h-11 flex-1 min-w-[200px] rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
-                    />
-                    <button
-                      type="button"
-                      data-lesson-map-url-import
-                      disabled={isExtracting || !String(urlToFetch || '').trim()}
-                      onClick={async () => { const ok = await handleUrlFetch(); if (ok !== false) setEditingSource(false); }}
-                      className="min-h-11 rounded-xl bg-indigo-700 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-800 disabled:opacity-50"
-                    >
-                      {isExtracting ? tx('lesson_map.importing', 'Importing…') : tx('lesson_map.import_text', 'Import text')}
+                    <button type="button" data-lesson-map-choose-file onClick={chooseSourceFile} disabled={intakeBusy}
+                      className="min-h-11 rounded-xl bg-indigo-700 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-800 disabled:opacity-50">
+                      {tx('lesson_map.choose_file', 'Choose file')}
                     </button>
                   </div>
                 )}
 
-                {sourceTab === 'write_ai' && aiUsable && (
-                  <div data-lesson-map-write-ai className="lm-subpanel rounded-xl border border-indigo-200 bg-indigo-50/40 p-3.5 space-y-3">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <input
-                        type="text"
-                        value={sourceTopic}
-                        onChange={(e) => setSourceTopic(e.target.value)}
-                        onKeyDown={async (e) => {
-                          if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return;
-                          if (e.key === 'Enter' && !e.shiftKey && String(sourceTopic || '').trim() && !isGeneratingSource) {
-                            e.preventDefault();
-                            try {
-                              const genOk = await handleGenerateSource({
-                                topic: sourceTopic,
-                                grade: gradeLevel,
-                                tone: _lmNormalizeSourceTone(sourceTone),
-                                length: _lmNormalizeSourceLength(sourceLength),
-                                includeCitations: includeSourceCitations,
-                                ...(cardOptState.dokLevel ? { dokLevel: cardOptState.dokLevel } : {}),
-                                ...(cardOptState.standardsInput ? { standards: cardOptState.standardsInput } : {}),
-                                replaceConfirmed: true,
-                              }, false);
-                              if (genOk !== false) setEditingSource(false);
-                            } catch (_) {}
-                          }
-                        }}
-                        placeholder={tx('lesson_map.write_ai_placeholder', 'What topic should AI write a passage about? (e.g., How bees pollinate flowers)')}
-                        aria-label={tx('lesson_map.passage_topic_aria', 'Passage topic')}
-                        className="lm-input min-h-11 flex-1 min-w-[220px] rounded-xl border border-indigo-300 bg-white px-3 py-2 text-sm text-slate-900"
-                      />
-                      {typeof window !== 'undefined' && typeof window.AlloDictationButton === 'function' && (
-                        React.createElement(window.AlloDictationButton, {
-                          t,
-                          language: leveledTextLanguage,
-                          label: tx('lesson_map.dictate', 'Dictate'),
-                          onTranscript: (spoken) => setSourceTopic(prev => (prev ? `${prev} ${spoken}` : spoken))
-                        })
-                      )}
-                    </div>
-                    <div className="grid grid-cols-1 items-start gap-2.5 sm:grid-cols-3">
-                      <label className="lm-muted text-xs font-bold text-slate-700">
-                        {tx('input.tone', 'Tone')}
-                        <LmSelect
-                          data-lesson-map-source-tone
-                          aria-label={tx('input.tone', 'Tone')}
-                          value={_lmNormalizeSourceTone(sourceTone)}
-                          onChange={(e) => setSourceTone(e.target.value)}
-                          className="text-xs"
-                        >
-                          {LESSON_MAP_SOURCE_TONES.map(o => (
-                            <option key={o.value} value={o.value}>{tx(o.labelKey, o.label)}</option>
-                          ))}
-                        </LmSelect>
-                      </label>
-                      <div className="lm-muted text-xs font-bold text-slate-700">
-                        <label htmlFor="lm-source-length-input" className="block">
-                          {tx('input.length', 'Length')}{' '}
-                          <span className="font-normal opacity-80">{tx('input.approx_words', '(Approx. Words)')}</span>
-                        </label>
-                        <input
-                          id="lm-source-length-input"
-                          type="number"
-                          data-lesson-map-source-length-input
-                          aria-label={tx('wizard.aria_length_label', 'Length (approx. words)')}
-                          value={sourceLength}
-                          onChange={(e) => setSourceLength(e.target.value)}
-                          onBlur={() => {
-                            if (String(sourceLength || '').trim()) {
-                              setSourceLength(_lmNormalizeSourceLength(sourceLength));
-                            }
-                          }}
-                          placeholder="250"
-                          step="50"
-                          min="50"
-                          max="5000"
-                          className="lm-input mt-1 min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-900"
-                        />
-                        <div
-                          data-lesson-map-source-length-presets
-                          role="group"
-                          aria-label={tx('input.length_presets', 'Length presets')}
-                          className="mt-1.5 flex flex-wrap gap-1"
-                        >
-                          {LESSON_MAP_SOURCE_LENGTH_PRESETS.map(p => {
-                            const active = String(sourceLength || '').trim() === p.value;
-                            return (
-                              <button
-                                key={p.value}
-                                type="button"
-                                data-lesson-map-source-length-preset={p.value}
-                                title={tx(p.labelKey, p.label)}
-                                aria-pressed={active}
-                                onClick={() => setSourceLength(p.value)}
-                                className={`min-h-11 rounded-lg border px-2 py-0.5 text-xs font-bold transition-colors ${active ? 'border-indigo-600 bg-indigo-600 text-white shadow-sm' : 'lm-soft-btn border-slate-200 bg-white text-slate-700 hover:border-indigo-300'}`}
-                              >
-                                {p.value}
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </div>
-                      <div className="lm-muted text-xs font-bold text-slate-700">
-                        <span className="block">{tx('input.research_toggle', 'Research')}</span>
-                        <label
-                          data-lesson-map-research-toggle
-                          className="lm-soft-btn mt-1 flex min-h-11 cursor-pointer items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700"
-                        >
-                          <span className="inline-flex items-center gap-2">
-                            <input
-                              type="checkbox"
-                              aria-label={tx('input.research_toggle', 'Research')}
-                              checked={!!includeSourceCitations}
-                              onChange={(e) => setIncludeSourceCitations(e.target.checked)}
-                              className="h-4 w-4 accent-indigo-600"
-                            />
-                            <span>{tx('input.research_toggle', 'Research')}</span>
-                          </span>
-                          <span className="text-xs font-medium opacity-75">
-                            {includeSourceCitations ? tx('input.research_web', 'Web search') : tx('input.research_off', 'Off')}
-                          </span>
-                        </label>
-                      </div>
-                    </div>
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div data-lesson-map-write-ai-grade className="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-900/80 lm-muted">
-                        <span>{tx('lesson_map.write_ai_target_grade_prefix', 'Writing at:')}</span>
-                        <LmMiniSelect
-                          data-lesson-map-write-ai-grade-select
-                          aria-label={tx('lesson_map.grade_level', 'Grade level')}
-                          wrapperClassName="w-36 shrink-0"
-                          value={gradeLevel}
-                          onChange={(e) => setGradeLevel(e.target.value)}
-                        >
-                          {LESSON_MAP_GRADES.map(g => <option key={g} value={g}>{g}</option>)}
-                        </LmMiniSelect>
-                      </div>
-                      <button
-                        type="button"
-                        data-lesson-map-write-ai-go
-                        disabled={isGeneratingSource || !String(sourceTopic || '').trim()}
-                        onClick={async () => {
-                          try {
-                            const genOk = await handleGenerateSource({
-                              topic: sourceTopic,
-                              grade: gradeLevel,
-                              tone: _lmNormalizeSourceTone(sourceTone),
-                              length: _lmNormalizeSourceLength(sourceLength),
-                              includeCitations: includeSourceCitations,
-                              ...(cardOptState.dokLevel ? { dokLevel: cardOptState.dokLevel } : {}),
-                              ...(cardOptState.standardsInput ? { standards: cardOptState.standardsInput } : {}),
-                              replaceConfirmed: true,
-                            }, false);
-                            if (genOk !== false) setEditingSource(false);
-                          } catch (_) {}
-                        }}
-                        className="min-h-11 rounded-xl bg-indigo-700 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-800 disabled:opacity-50"
-                      >
-                        {isGeneratingSource ? tx('lesson_map.writing_passage', 'Writing passage…') : `✨ ${tx('lesson_map.write_passage', 'Write passage')}`}
+                {sourceTab === 'url' && (
+                  <div className="lm-subpanel min-w-0 space-y-2 rounded-xl border border-slate-200 bg-slate-50/70 p-3">
+                    <div className="flex flex-wrap gap-2">
+                      <input type="url" data-lesson-map-url-input value={urlToFetch} readOnly={isExtracting}
+                        onChange={event => setUrlToFetch(event.target.value)}
+                        onKeyDown={event => submitUrlOnEnter(event, canImportUrl, () => startIntake({ url: urlToFetch.trim(), trigger: event.currentTarget }))}
+                        placeholder="https://example.org/article" aria-label={tx('lesson_map.article_url_aria', 'Article URL')}
+                        className="lm-input min-h-11 min-w-0 flex-[1_1_13rem] rounded-xl border border-slate-300 bg-white px-3 py-2 text-base text-slate-900" />
+                      <button type="button" data-lesson-map-url-import disabled={!canImportUrl}
+                        onClick={event => startIntake({ url: urlToFetch.trim(), trigger: event.currentTarget })}
+                        className="min-h-11 rounded-xl bg-indigo-700 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-800 disabled:opacity-50">
+                        {isExtracting ? tx('lesson_map.importing', 'Importing…') : tx('lesson_map.import_text', 'Import text')}
                       </button>
                     </div>
+                    <LmMoreSettings tx={tx} name="url" hint={hasSearch && aiUsable ? tx('wizard.find_ai_label', 'Find with AI') : tx('wizard.fetch_help_toggle', 'What links work?')}>
+                      <div className="min-w-0 space-y-3">
+                        {hasSearch && (
+                          <div className="min-w-0 space-y-2">
+                            <div className="lm-heading text-sm font-bold text-slate-900">
+                              {tx('wizard.find_ai_label', 'Find with AI')}
+                              {!aiUsable && <span className="lm-muted text-xs font-semibold text-slate-700"> · {tx('lesson_map.needs_ai', 'Needs AI')}</span>}
+                            </div>
+                            <p className="lm-muted text-xs text-slate-700">{tx('wizard.ai_search_note', 'AI will search Google for a high-quality educational resource.')}</p>
+                            <div className="flex flex-wrap gap-2">
+                              <input type="search" data-lesson-map-url-search value={urlSearchQuery} maxLength={500}
+                                aria-label={tx('wizard.topic_find_label', 'Topic to Find')} disabled={!aiUsable} readOnly={isExtracting}
+                                onChange={event => setUrlSearchQuery(event.target.value)}
+                                onKeyDown={event => submitUrlOnEnter(event, canFindUrl, findUrl)}
+                                placeholder={tx('wizard.topic_find_placeholder', 'e.g. Photosynthesis for {grade}...', { grade: gradeLevel })}
+                                className="lm-input min-h-11 min-w-0 flex-[1_1_13rem] rounded-xl border border-slate-300 bg-white px-3 py-2 text-base text-slate-900" />
+                              <button type="button" data-lesson-map-url-find onClick={findUrl} disabled={!canFindUrl}
+                                className="min-h-11 rounded-xl bg-indigo-700 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-800 disabled:opacity-50">
+                                {tx('wizard.find_action', 'Find')}
+                              </button>
+                            </div>
+                            {urlResults.length > 0 && (
+                              <ul data-lesson-map-url-results aria-label={tx('wizard.select_resource', 'Select a Resource')} className="space-y-2">
+                                {urlResults.map((option, index) => (
+                                  <li key={index} className="lm-surface min-w-0 rounded-xl border border-slate-300 bg-white p-2 text-xs [overflow-wrap:anywhere]">
+                                    <p className="lm-heading font-bold text-slate-900"><bdi>{option.title || tx('wizard.untitled_resource', 'Untitled Resource')}</bdi></p>
+                                    <p className="lm-muted text-slate-700"><bdi>{option.url}</bdi></p>
+                                    <div className="mt-1 flex flex-wrap items-center gap-2">
+                                      <button type="button" data-lesson-map-url-select disabled={intakeBusy}
+                                        aria-label={`${tx('lesson_map.import_text', 'Import text')} · ${option.title || option.url}`}
+                                        onClick={event => startIntake({ option, trigger: event.currentTarget })}
+                                        className="lm-soft-btn min-h-11 rounded-lg border border-indigo-300 bg-white px-3 py-2 font-bold text-indigo-800 hover:bg-indigo-50 disabled:opacity-50">
+                                        {tx('lesson_map.import_text', 'Import text')}
+                                      </button>
+                                      <a href={option.url} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer"
+                                        aria-label={tx('common.open_in_new_tab_aria', 'Open {name} in a new tab', { name: option.title || option.url })}
+                                        className="inline-flex min-h-11 items-center font-bold text-indigo-800 underline">
+                                        {tx('common.open_in_new_tab', 'Open in new tab')} ↗
+                                      </a>
+                                    </div>
+                                  </li>
+                                ))}
+                              </ul>
+                            )}
+                          </div>
+                        )}
+                        <div data-lesson-map-url-help className="lm-muted space-y-1 text-xs leading-relaxed text-slate-700">
+                          <p className="lm-heading font-bold text-slate-900">{tx('wizard.fetch_help_toggle', 'What links work?')}</p>
+                          <p>{tx('wizard.fetch_help_works_articles', 'Public news articles, blog posts, Wikipedia, and open educational pages.')}</p>
+                          <p>{tx('wizard.fetch_help_blocker_auth', 'Paywalls, logins, or private links cannot be fetched.')}</p>
+                          <p>{tx('wizard.fetch_help_blocker_redirect', 'Open a search result first and copy the final address from the address bar.')}</p>
+                          <p>{tx('wizard.fetch_help_fallback', 'Blocked link? Copy the text from the page and use Paste or type your own text.')}</p>
+                        </div>
+                      </div>
+                    </LmMoreSettings>
                   </div>
+                )}
+
+                {sourceTab === 'write_ai' && aiUsable && (
+                  <LmPassageWriter {...{
+                    tx, t, writer: sourceWriter, sourceTopic, setSourceTopic, sourceTone, setSourceTone,
+                    sourceLength, setSourceLength, includeSourceCitations, setIncludeSourceCitations,
+                    gradeLevel, setGradeLevel, leveledTextLanguage, isGeneratingSource, generationStep,
+                    isIndependentMode, studentInterests, inputText, addToast, handleGenerateSource,
+                    suggestedStandards, isFindingStandards, dokLevel: cardOptState.dokLevel,
+                    standardsInput: cardOptState.standardsInput
+                  }} />
                 )}
 
                 {recentPassages.length > 0 && (
                   <div data-lesson-map-recent-passages className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-200/70">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="lm-muted text-xs font-bold text-slate-600">{tx('lesson_map.recent_passages_label', 'Recent passages:')}</span>
+                      <span className="lm-muted text-[11px] font-bold text-slate-600">{tx('lesson_map.recent_passages_label', 'Recent passages:')}</span>
                       {recentPassages.map((rec, idx) => (
                         <button
                           key={`${rec.savedAt || idx}-${idx}`}
@@ -12860,7 +13556,7 @@ function LessonMapView(props) {
                             setPeekingSource(false);
                             addToast(tx('lesson_map.loaded_recent', 'Loaded recent passage: {topic}.', { topic: rec.topic || 'Saved passage' }), 'success');
                           }}
-                          className="lm-soft-btn min-h-11 rounded-full border border-emerald-200 bg-emerald-50/70 px-2.5 py-0.5 text-xs font-bold text-emerald-950 hover:bg-emerald-100"
+                          className="lm-soft-btn min-h-11 rounded-full border border-emerald-200 bg-emerald-50/70 px-2.5 py-0.5 text-[11px] font-bold text-emerald-950 hover:bg-emerald-100"
                         >
                           🕒 {String(rec.topic || 'Saved passage').slice(0, 34)}
                         </button>
@@ -12870,7 +13566,7 @@ function LessonMapView(props) {
                       type="button"
                       data-lesson-map-clear-recent-passages
                       onClick={() => setRecentPassages(_lmClearRecentPassages())}
-                      className="lm-muted min-h-11 text-xs font-bold text-slate-500 hover:text-rose-700 hover:underline"
+                      className="lm-muted min-h-11 text-[11px] font-bold text-slate-500 hover:text-rose-700 hover:underline"
                     >
                       {tx('lesson_map.clear', 'Clear')}
                     </button>
@@ -12879,7 +13575,7 @@ function LessonMapView(props) {
 
                 <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="lm-muted text-xs font-bold text-slate-600">{tx('lesson_map.try_sample_label', 'Or try a sample:')}</span>
+                    <span className="lm-muted text-[11px] font-bold text-slate-600">{tx('lesson_map.try_sample_label', 'Or try a sample:')}</span>
                     {_lmRoleStarters(roleKey).map((starter, idx) => (
                       <button
                         key={starter.id}
@@ -12887,12 +13583,8 @@ function LessonMapView(props) {
                         data-lesson-map-sample={idx === 0 ? '' : undefined}
                         data-lesson-map-starter={starter.id}
                         onClick={() => {
-                          setInputText(starter.text);
-                          setSourceTopic(starter.topic);
-                          if (starter.grade) setGradeLevel(starter.grade);
-                          setEditingSource(false);
-                          setPeekingSource(false);
-                          addToast(tx('lesson_map.loaded_sample', 'Loaded sample: {topic}.', { topic: starter.topic }), 'success', { announceOnly: true });
+                          if (customSource) { setConfirmStarter(starter); setJump({ destination: 'confirmStarter' }); }
+                          else applyStarter(starter);
                         }}
                         className="lm-soft-btn min-h-11 rounded-full border border-indigo-200 bg-indigo-50/60 px-3 py-1 text-xs font-bold text-indigo-800 hover:bg-indigo-100 transition-colors motion-reduce:transition-none"
                       >
@@ -12900,7 +13592,7 @@ function LessonMapView(props) {
                         <bdi>{starter.text === LESSON_MAP_SAMPLE_PASSAGE ? starter.label.replace(/^🌱\s*/, '') : starter.label}</bdi>
                       </button>
                     ))}
-                    {typeof onLoadFinishedExample === 'function' && safeHistory.length === 0 && (
+                    {canOfferExample && (
                       <button
                         type="button"
                         data-lesson-map-finished-example-step1
@@ -12913,8 +13605,25 @@ function LessonMapView(props) {
                       </button>
                     )}
                   </div>
+                  {confirmStarter && (
+                    <div role="group" aria-labelledby="lesson-map-replace-starter" className="lm-warn-banner flex w-full flex-wrap items-center gap-2 rounded-lg border border-amber-300 bg-amber-50 p-2 text-sm font-bold text-amber-950"
+                      onKeyDown={event => {
+                        if (event.key === 'Escape' && !event.defaultPrevented && !event.nativeEvent?.isComposing) {
+                          event.preventDefault(); event.stopPropagation(); cancelStarter();
+                        }
+                      }}>
+                      <span id="lesson-map-replace-starter">{tx('lesson_map.replace_source_sample', 'Replace your text with this sample passage?')} <bdi>{confirmStarter.topic}</bdi></span>
+                      <button type="button" data-lesson-map-cancel-starter className="lm-soft-btn min-h-11 rounded-lg border border-slate-300 bg-white px-3 text-slate-900" onClick={cancelStarter}>
+                        {tx('lesson_map.cancel', 'Cancel')}
+                      </button>
+                      <button type="button" data-lesson-map-confirm-starter className="min-h-11 rounded-lg bg-indigo-700 px-3 text-white"
+                        onClick={() => { applyStarter(confirmStarter); setJump({ destination: 'tune' }); }}>
+                        {tx('lesson_map.yes', 'Yes')}
+                      </button>
+                    </div>
+                  )}
                   {!aiUsable && (
-                    <p data-lesson-map-sample-ai-note className="lm-muted w-full text-xs font-semibold text-slate-600">
+                    <p data-lesson-map-sample-ai-note className="lm-muted w-full text-[11px] font-semibold text-slate-600">
                       {tx('lesson_map.sample_ai_note', 'A sample passage is starting text only. Building its boxes needs AI. The finished lesson is already built.')}
                     </p>
                   )}
@@ -12945,9 +13654,10 @@ function LessonMapView(props) {
                     const hasStep2Dok = Boolean(String(cardOptState.dokLevel || '').trim());
                     const hasStep2ImgStyle = Boolean(String(cardOptState.universalImageStyle || '').trim());
                     const hasStep2Emojis = Boolean(useEmojis);
-                    const hasNonEnglishTarget = leveledTextLanguage !== 'English' || (Array.isArray(selectedLanguages) && selectedLanguages.some(l => l && l !== 'English'));
-                    const hasStep2Trans = Boolean(typeof setTranslationMode === 'function' && hasNonEnglishTarget && translationMode && translationMode !== 'auto');
-                    const activeExtraCount = (hasStep2Dok ? 1 : 0) + (hasStep2ImgStyle ? 1 : 0) + (hasStep2Emojis ? 1 : 0) + (hasStep2Trans ? 1 : 0) + (Array.isArray(studentInterests) ? studentInterests.length : 0) + (hasStep2Standards ? 1 : 0);
+                    const hasStep2Trans = tune.showTranslation && tune.effectiveMode !== 'auto';
+                    const activeExtraCount = (hasStep2Dok ? 1 : 0) + (hasStep2ImgStyle ? 1 : 0) + (hasStep2Emojis ? 1 : 0)
+                      + (hasStep2Trans ? 1 : 0) + (Array.isArray(studentInterests) ? studentInterests.length : 0)
+                      + (hasStep2Standards ? 1 : 0) + (diffEnabled ? 1 : 0);
                     return (
                       <button
                         type="button"
@@ -12958,7 +13668,7 @@ function LessonMapView(props) {
                       >
                         <span>{showMoreTune ? tx('lesson_map.hide_extra_options', 'Hide extra options') : tx('lesson_map.more_options_optional', 'More options (optional)')}</span>
                         {activeExtraCount > 0 && (
-                          <span data-lesson-map-extra-active className="rounded-full bg-indigo-100 px-1.5 py-0.5 text-xs font-black text-indigo-900">
+                          <span data-lesson-map-extra-active className="rounded-full bg-indigo-100 px-1.5 py-0.5 text-[10px] font-black text-indigo-900">
                             {activeExtraCount} {tx('lesson_map.active_short', 'active')}
                           </span>
                         )}
@@ -12980,7 +13690,7 @@ function LessonMapView(props) {
                       if (chips.length < 2) return null;
                       return (
                         <div data-lesson-map-grade-chips className="mt-1.5 flex flex-wrap items-center gap-1">
-                          <span className="lm-muted text-xs font-bold uppercase tracking-wider text-slate-500">
+                          <span className="lm-muted text-[10px] font-bold uppercase tracking-wider text-slate-500">
                             {tx('lesson_map.quick_diff', 'Quick level:')}
                           </span>
                           {chips.map(c => (
@@ -12990,7 +13700,7 @@ function LessonMapView(props) {
                               data-lesson-map-grade-chip={c.grade}
                               aria-pressed={c.grade === gradeLevel}
                               onClick={() => setGradeLevel(c.grade)}
-                              className={`min-h-11 rounded-full border px-2 py-0.5 text-xs font-bold transition-colors ${c.grade === gradeLevel ? 'border-indigo-600 bg-indigo-600 text-white' : 'lm-soft-btn border-slate-200 bg-slate-50 text-slate-700 hover:border-indigo-300 hover:bg-indigo-50'}`}
+                              className={`min-h-11 rounded-full border px-2 py-0.5 text-[11px] font-bold transition-colors ${c.grade === gradeLevel ? 'border-indigo-600 bg-indigo-600 text-white' : 'lm-soft-btn border-slate-200 bg-slate-50 text-slate-700 hover:border-indigo-300 hover:bg-indigo-50'}`}
                             >
                               {c.grade.replace(/\s+Grade$/i, '')}{c.hint !== 'current' ? ` (${c.hint})` : ''}
                             </button>
@@ -13003,15 +13713,16 @@ function LessonMapView(props) {
                     <label className="lm-muted block text-xs font-bold text-slate-700">
                       {tx('lesson_map.output_language', 'Output language')}
                       <LmSelect wrapLabel
-                        value={leveledTextLanguage}
+                        data-lesson-map-step2-output
+                        value={tune.selection}
                         onChange={(e) => handleLanguageSelect(e.target.value)}
                         className="text-sm"
                       >
-                        {LESSON_MAP_LANGUAGES.map(l => <option key={l} value={l}>{l}</option>)}
+                        {outputOptions}
                       </LmSelect>
                     </label>
                     <div data-lesson-map-lang-chips className="mt-1.5 flex flex-wrap items-center gap-1">
-                      <span className="lm-muted text-xs font-bold uppercase tracking-wider text-slate-500">
+                      <span className="lm-muted text-[10px] font-bold uppercase tracking-wider text-slate-500">
                         {tx('lesson_map.quick_lang', 'Common languages')}
                       </span>
                       {LESSON_MAP_QUICK_LANGUAGES.map(lang => (
@@ -13021,7 +13732,7 @@ function LessonMapView(props) {
                           data-lesson-map-lang-chip={lang.value}
                           aria-pressed={leveledTextLanguage === lang.value}
                           onClick={() => handleLanguageSelect(lang.value)}
-                          className={`min-h-11 rounded-full border px-2 py-0.5 text-xs font-bold transition-colors ${leveledTextLanguage === lang.value ? 'border-indigo-600 bg-indigo-600 text-white' : 'lm-soft-btn border-slate-200 bg-slate-50 text-slate-700 hover:border-indigo-300 hover:bg-indigo-50'}`}
+                          className={`min-h-11 rounded-full border px-2 py-0.5 text-[11px] font-bold transition-colors ${leveledTextLanguage === lang.value ? 'border-indigo-600 bg-indigo-600 text-white' : 'lm-soft-btn border-slate-200 bg-slate-50 text-slate-700 hover:border-indigo-300 hover:bg-indigo-50'}`}
                         >
                           {lang.label}
                         </button>
@@ -13049,17 +13760,24 @@ function LessonMapView(props) {
                   </div>
                 )}
 
-                {differentiationRange && differentiationRange !== 'None' && (
+                {diffEnabled && (
                   <div data-lesson-map-diff-active role="status" className="lm-warn-banner mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-300 bg-amber-50/90 px-3 py-2 text-xs text-amber-950">
                     <span className="font-semibold">
-                      {tx('lesson_map.diff_range_active', 'Multi-grade differentiation ({range}) is active from Full Workspace — builds may generate multiple reading levels.', { range: differentiationRange })}
+                      {diffTypes.length === 0 && canTuneGrades
+                        ? tx('lesson_map.diff_pick_tool', 'Choose an activity in More options to use these grades.')
+                        : typeof getDifferentiationGrades === 'function' && diffTypes.length > 0
+                          ? tx('lesson_map.diff_targets', 'Build each selected activity for {grades}.', { grades: diffGrades.join(', ') })
+                          : tx('simplified.diff_label', 'Differentiation Set') + ' · ' + differentiationRange}
+                      {diffTypes.length > 0 && canTuneGrades && <span className="block text-xs">
+                        {diffTypes.map(id => _lmBoxTitle(id, allActivities)).join(' · ')}
+                      </span>}
                     </span>
                     {typeof setDifferentiationRange === 'function' && (
                       <button
                         type="button"
                         data-lesson-map-diff-reset
                         onClick={() => setDifferentiationRange('None')}
-                        className="lm-soft-btn min-h-11 rounded-lg border border-amber-400 bg-white px-2.5 py-1 text-xs font-bold text-amber-950 hover:bg-amber-100"
+                        className="lm-soft-btn min-h-11 rounded-lg border border-amber-400 bg-white px-2.5 py-1 text-[11px] font-bold text-amber-950 hover:bg-amber-100"
                       >
                         {tx('lesson_map.diff_range_reset', 'Reset to single grade')}
                       </button>
@@ -13069,6 +13787,55 @@ function LessonMapView(props) {
 
                 {showMoreTune && (
                   <div data-lesson-map-more-tune-panel className="lm-subpanel mt-3 grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-3 sm:grid-cols-2">
+                    {canTuneGrades && (
+                      <div className="min-w-0 space-y-2 sm:col-span-2">
+                        <label className="lm-muted block text-xs font-bold text-slate-700">
+                          {tx('simplified.diff_label', 'Differentiation Set')}
+                          <LmSelect data-lesson-map-step2-range wrapLabel value={differentiationRange}
+                            onChange={event => setDifferentiationRange(event.target.value)} className="text-sm">
+                            <option value="None">{tx('simplified.diff_options.none', 'Target Level Only')}</option>
+                            <option value="1">{tx('simplified.diff_options.one', 'Target +/- 1 Grade')}</option>
+                            <option value="2">{tx('simplified.diff_options.two', 'Target +/- 2 Grades')}</option>
+                            <option value="Both">{tx('simplified.diff_options.both', 'Target +/- 1 & 2 Grades')}</option>
+                            {(typeof setDifferentiationCustomGrades === 'function' || differentiationRange === 'Custom') &&
+                              <option value="Custom">{tx('universal.diff_custom', 'Custom — pick exact grades')}</option>}
+                          </LmSelect>
+                        </label>
+                        {differentiationRange === 'Custom' && typeof setDifferentiationCustomGrades === 'function' && (
+                          <fieldset className="min-w-0">
+                            <legend className="lm-muted text-xs font-semibold text-slate-700">{tx('universal.diff_custom_hint', 'Pick any mix. Your target grade is always included.')}</legend>
+                            <div className="mt-1 flex flex-wrap gap-1.5">
+                              {LESSON_MAP_GRADES.map(grade => {
+                                const locked = grade === gradeLevel;
+                                const selected = locked || customGrades.includes(grade);
+                                return <button key={grade} type="button" data-lesson-map-step2-grade={grade}
+                                  disabled={locked} aria-pressed={selected} aria-label={grade}
+                                  title={locked ? tx('universal.diff_target_locked', 'Target grade — always included') : grade}
+                                  onClick={() => setDifferentiationCustomGrades(selected ? customGrades.filter(item => item !== grade) : [...customGrades, grade])}
+                                  className={`min-h-11 rounded-lg border px-2.5 py-1 text-sm font-bold ${selected ? 'border-indigo-700 bg-indigo-700 text-white' : 'lm-soft-btn border-slate-300 bg-white text-slate-800 hover:bg-indigo-50'}`}>
+                                  {selected && <span aria-hidden="true">✓ </span>}{grade.replace(' Grade', '').replace('Kindergarten', 'K')}
+                                </button>;
+                              })}
+                            </div>
+                          </fieldset>
+                        )}
+                        {diffEnabled && typeof setDifferentiationTypes === 'function' && (
+                          <fieldset className="min-w-0">
+                            <legend className="lm-muted text-xs font-semibold text-slate-700">{tx('universal.diff_types_hint', 'Generate a differentiated set for:')}</legend>
+                            <div className="mt-1 flex flex-wrap gap-1.5">
+                              {diffChoices.map(id => {
+                                const selected = diffTypes.includes(id);
+                                return <button key={id} type="button" data-lesson-map-step2-tool={id} aria-pressed={selected}
+                                  onClick={() => setDifferentiationTypes(selected ? diffTypes.filter(item => item !== id) : [...diffTypes, id])}
+                                  className={`min-h-11 max-w-full break-words rounded-lg border px-2.5 py-1 text-sm font-bold ${selected ? 'border-indigo-700 bg-indigo-700 text-white' : 'lm-soft-btn border-slate-300 bg-white text-slate-800 hover:bg-indigo-50'}`}>
+                                  {selected && <span aria-hidden="true">✓ </span>}{_lmBoxTitle(id, allActivities)}
+                                </button>;
+                              })}
+                            </div>
+                          </fieldset>
+                        )}
+                      </div>
+                    )}
                     <label className="lm-muted block text-xs font-bold text-slate-700">
                       {tx('quiz.dok_target', 'DOK depth')}
                       <LmSelect
@@ -13101,7 +13868,46 @@ function LessonMapView(props) {
                         </div>
                       )}
                     </div>
-                    {(typeof setUseEmojis === 'function' || (typeof setTranslationMode === 'function' && (leveledTextLanguage !== 'English' || (Array.isArray(selectedLanguages) && selectedLanguages.some(l => l && l !== 'English'))))) && (
+                    {canAddLanguage && (
+                      <div className="min-w-0 space-y-1.5 sm:col-span-2">
+                        <div className="flex flex-wrap items-end gap-2">
+                          <label className="lm-muted min-w-0 flex-auto text-xs font-bold text-slate-700">
+                            {tx('universal.additional_languages', 'Additional languages')}
+                            <input data-lesson-map-step2-language-input type="text" dir="auto" maxLength={40}
+                              value={languageInput} onChange={event => setLanguageInput(event.target.value)}
+                              onKeyDown={event => {
+                                if (event.key !== 'Enter' || event.nativeEvent?.isComposing || event.keyCode === 229 || event.altKey || event.ctrlKey || event.metaKey) return;
+                                event.preventDefault();
+                                if (!event.repeat && canSubmitLanguage) addLanguage();
+                              }}
+                              placeholder={tx('universal.language_placeholder', 'Add a language (e.g., Spanish)')}
+                              className="lm-input mt-1 block min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900" />
+                          </label>
+                          <button type="button" data-lesson-map-step2-add-language disabled={!canSubmitLanguage}
+                            onClick={() => addLanguage()} className="min-h-11 rounded-xl bg-indigo-700 px-4 py-2 text-sm font-bold text-white hover:bg-indigo-800 disabled:opacity-50">
+                            {tx('lesson_map.add', 'Add')}
+                          </button>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="lm-muted max-w-full break-words text-xs font-semibold text-slate-700">
+                            {tx('universal.app_language_pill', '{language} · App language', { language: tune.app })}
+                          </span>
+                          {tune.extras.map(language => typeof removeLanguage === 'function'
+                            ? <button key={language} type="button" data-lesson-map-step2-remove-language={language}
+                                aria-label={tx('universal.remove_added_language', 'Remove {language} from added languages', { language })}
+                                onClick={() => removeLanguage(language)}
+                                className="lm-soft-btn min-h-11 max-w-full break-words rounded-xl border border-slate-300 bg-white px-2.5 py-1 text-sm font-bold text-slate-800 hover:bg-slate-100">
+                                <bdi>{language}</bdi> <span aria-hidden="true">×</span>
+                              </button>
+                            : <bdi key={language}>{language}</bdi>)}
+                        </div>
+                        <p role="status" className="lm-muted text-xs text-slate-700">
+                          {tx('universal.language_limit_hint', '{count}/4 added languages. App language is available automatically.', { count: tune.extras.length })}{' '}
+                          {tx('universal.languages_new_resources', 'Changes apply to new resources. Saved resources keep their languages.')}
+                        </p>
+                      </div>
+                    )}
+                    {(typeof setUseEmojis === 'function' || tune.showTranslation) && (
                       <div className="sm:col-span-2 flex flex-wrap items-center gap-3">
                         {typeof setUseEmojis === 'function' && (
                           <label className="lm-soft-btn inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700">
@@ -13115,20 +13921,23 @@ function LessonMapView(props) {
                             <span>{tx('universal.use_emojis', 'Use emojis in headings & cues')}</span>
                           </label>
                         )}
-                        {typeof setTranslationMode === 'function' && (leveledTextLanguage !== 'English' || (Array.isArray(selectedLanguages) && selectedLanguages.some(l => l && l !== 'English'))) && (
-                          <label data-help-key="lesson_map_step2_translation" className="lm-muted inline-flex items-center gap-2 text-xs font-bold text-slate-700">
-                            <span>{tx('universal.translation_glosses', 'Translation glosses')}</span>
-                            <LmMiniSelect
+                        {tune.showTranslation && (
+                          <label data-help-key="lesson_map_step2_translation" className="lm-muted min-w-0 flex-auto text-xs font-bold text-slate-700">
+                            <span>{tx('universal.translations', 'Translations')}</span>
+                            <LmSelect wrapLabel
                               data-lesson-map-step2-translation-mode
-                              aria-label={tx('universal.translation_glosses', 'Translation glosses')}
-                              value={translationMode || 'auto'}
+                              aria-label={tx('universal.translations', 'Translations')}
+                              value={tune.effectiveMode}
                               onChange={(e) => setTranslationMode(e.target.value)}
-                              wrapperClassName="w-44"
+                              className="text-sm"
                             >
-                              <option value="auto">{tx('universal.gloss_auto', 'Auto (with English gloss)')}</option>
-                              <option value="always">{tx('universal.gloss_always', 'Always add English gloss')}</option>
-                              <option value="off">{tx('universal.gloss_off', 'Target language only')}</option>
-                            </LmMiniSelect>
+                              <option value="auto">{tune.all || !tune.same(tune.app, tune.output)
+                                ? tx('universal.translations_auto', 'Automatic ({language})', { language: tune.app })
+                                : tx('universal.translations_auto_plain', 'Automatic')}</option>
+                              <option value="off">{tx('universal.translations_none', 'None')}</option>
+                              {tune.choices.map(language => <option key={language} value={language}>{language}</option>)}
+                            </LmSelect>
+                            {tune.all && <span className="mt-1 block font-normal">{tx('universal.translations_all_hint', 'Applies to each output language. Matching languages do not add a second version.')}</span>}
                           </label>
                         )}
                       </div>
@@ -13178,7 +13987,7 @@ function LessonMapView(props) {
                                 type="button"
                                 data-lesson-map-interest-chip={s.value}
                                 onClick={() => setStudentInterests(prev => (Array.isArray(prev) && prev.some(x => String(x).toLowerCase() === s.value.toLowerCase()) ? prev : [...(Array.isArray(prev) ? prev : []), s.value]))}
-                                className="lm-soft-btn min-h-11 rounded-full border border-slate-200 bg-white px-2 py-0.5 text-xs font-bold text-slate-700 hover:border-indigo-300 hover:bg-indigo-50"
+                                className="lm-soft-btn min-h-11 rounded-full border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-bold text-slate-700 hover:border-indigo-300 hover:bg-indigo-50"
                               >
                                 + {s.label}
                               </button>
@@ -13204,7 +14013,7 @@ function LessonMapView(props) {
                               type="button"
                               data-lesson-map-clear-interests
                               onClick={() => setStudentInterests([])}
-                              className="lm-muted text-xs font-bold text-slate-600 hover:text-rose-700 hover:underline px-1"
+                              className="lm-muted text-[11px] font-bold text-slate-600 hover:text-rose-700 hover:underline px-1"
                             >
                               {tx('lesson_map.clear_all', 'Clear all')}
                             </button>
@@ -13266,7 +14075,7 @@ function LessonMapView(props) {
                                       cardOptState.setStandardsInput(cur ? `${cur}, ${code}` : code);
                                     }
                                   }}
-                                  className="lm-pill lm-soft-btn min-h-11 rounded-full border border-indigo-200 bg-white px-2.5 py-0.5 text-xs font-bold text-indigo-900 hover:bg-indigo-50"
+                                  className="lm-pill lm-soft-btn min-h-11 rounded-full border border-indigo-200 bg-white px-2.5 py-0.5 text-[11px] font-bold text-indigo-900 hover:bg-indigo-50"
                                 >
                                   + {code}
                                 </button>
@@ -13277,13 +14086,13 @@ function LessonMapView(props) {
                       </div>
                     )}
                     <div className="sm:col-span-2 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-2.5">
-                      <span className="lm-muted text-xs font-semibold text-slate-600">
+                      <span className="lm-muted text-[11px] font-semibold text-slate-600">
                         {savedDefaults
-                          ? tx('lesson_map.saved_default_active', 'Saved classroom default: {grade} · {lang}', { grade: savedDefaults.gradeLevel || gradeLevel, lang: savedDefaults.language || leveledTextLanguage })
+                          ? tx('lesson_map.saved_default_active', 'Saved classroom default: {grade} · {lang}', { grade: savedDefaults.gradeLevel || gradeLevel, lang: languageLabel(savedDefaults.language || tune.selection) })
                           : tx('lesson_map.saved_default_hint', 'Reuse this grade & language automatically next time you open Lesson Map.')}
                       </span>
                       <div className="flex flex-wrap items-center gap-1.5">
-                        {(Boolean(String(cardOptState.dokLevel || '').trim()) || Boolean(String(cardOptState.universalImageStyle || '').trim()) || Boolean(useEmojis) || Boolean(translationMode && translationMode !== 'auto') || (Array.isArray(studentInterests) && studentInterests.length > 0) || (roleKey === 'teacher' && Boolean(String(cardOptState.standardsInput || '').trim()))) && (
+                        {((canTuneGrades && diffEnabled) || Boolean(String(cardOptState.dokLevel || '').trim()) || Boolean(String(cardOptState.universalImageStyle || '').trim()) || Boolean(useEmojis) || Boolean(translationMode && translationMode !== 'auto') || (Array.isArray(studentInterests) && studentInterests.length > 0) || (roleKey === 'teacher' && Boolean(String(cardOptState.standardsInput || '').trim()))) && (
                           <button
                             type="button"
                             data-lesson-map-reset-extras
@@ -13293,9 +14102,10 @@ function LessonMapView(props) {
                               setStudentInterests([]);
                               if (typeof setUseEmojis === 'function') setUseEmojis(false);
                               if (typeof setTranslationMode === 'function') setTranslationMode('auto');
+                              if (canTuneGrades && diffEnabled) setDifferentiationRange('None');
                               if (roleKey === 'teacher') cardOptState.setStandardsInput('');
                             }}
-                            className="lm-soft-btn min-h-11 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-bold text-slate-700 hover:bg-slate-100"
+                            className="lm-soft-btn min-h-11 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-bold text-slate-700 hover:bg-slate-100"
                           >
                             {tx('lesson_map.reset_extras', 'Reset extras')}
                           </button>
@@ -13304,14 +14114,15 @@ function LessonMapView(props) {
                           type="button"
                           data-lesson-map-save-defaults
                           onClick={() => {
-                            const nextPrefs = { gradeLevel, language: leveledTextLanguage };
-                            _lmSaveDefaultPrefs(nextPrefs);
+                            const nextPrefs = { gradeLevel, language: tune.selection };
+                            _lmSaveDefaultPrefs({ gradeLevel, language: tune.output,
+                              languageMode: tune.selection === '__app__' ? 'app' : tune.all ? 'all-selected' : 'language' });
                             setSavedDefaults(nextPrefs);
-                            addToast(tx('lesson_map.defaults_saved', 'Saved {grade} · {lang} as your Lesson Map default.', { grade: gradeLevel, lang: leveledTextLanguage }), 'success');
+                            addToast(tx('lesson_map.defaults_saved', 'Saved {grade} · {lang} as your Lesson Map default.', { grade: gradeLevel, lang: languageLabel(tune.selection) }), 'success');
                           }}
-                          className="lm-soft-btn min-h-11 rounded-lg border border-indigo-300 bg-white px-2.5 py-1 text-xs font-bold text-indigo-900 hover:bg-indigo-50"
+                          className="lm-soft-btn min-h-11 rounded-lg border border-indigo-300 bg-white px-2.5 py-1 text-[11px] font-bold text-indigo-900 hover:bg-indigo-50"
                         >
-                          ⭐ {tx('lesson_map.save_my_default', 'Save {grade} · {lang} as default', { grade: String(gradeLevel).replace(/\s+Grade$/i, ''), lang: String(leveledTextLanguage).replace(/\s*\(Simplified\)$/i, '') })}
+                          ⭐ {tx('lesson_map.save_my_default', 'Save {grade} · {lang} as default', { grade: String(gradeLevel).replace(/\s+Grade$/i, ''), lang: languageLabel(tune.selection).replace(/\s*\(Simplified\)$/i, '') })}
                         </button>
                         {savedDefaults && (
                           <button
@@ -13322,7 +14133,7 @@ function LessonMapView(props) {
                               setSavedDefaults(null);
                               addToast(tx('lesson_map.defaults_cleared', 'Cleared saved Lesson Map default.'), 'info');
                             }}
-                            className="lm-muted min-h-11 rounded-lg px-2 py-1 text-xs font-bold text-slate-600 hover:text-rose-700 hover:underline"
+                            className="lm-muted min-h-11 rounded-lg px-2 py-1 text-[11px] font-bold text-slate-600 hover:text-rose-700 hover:underline"
                           >
                             {tx('lesson_map.reset', 'Reset')}
                           </button>
@@ -13351,7 +14162,7 @@ function LessonMapView(props) {
                     <div>
                       <h3 tabIndex={-1} className="lm-heading text-base font-black text-slate-900">{tx('lesson_map.activities_heading', 'Step 3 · Choose activities')}</h3>
                       {(builtCount > 0 || builtExtraCount > 0 || step3Built > 0) && (
-                        <p data-lesson-map-step3-count={bpStep3 ? 'blueprint' : 'boxes'} className="lm-muted text-xs font-semibold text-emerald-800">
+                        <p data-lesson-map-step3-count={bpStep3 ? 'blueprint' : 'boxes'} className="lm-muted text-[11px] font-semibold text-emerald-800">
                           {bpStep3
                             ? (step3OutsidePlan > 0
                               ? tx('lesson_map.blueprint_steps_ready_progress_extra', '{built} of {total} Blueprint steps ready (+{extra} more) — open any green box or build your next step.', { built: step3Built, total: step3Total, extra: step3OutsidePlan })
@@ -13393,7 +14204,7 @@ function LessonMapView(props) {
                         <span aria-hidden="true">✨</span>
                         <span>{tx('lesson_map.mode_ai_blueprint', 'AI Blueprint')}</span>
                         {blueprint.activeBlueprint && (
-                          <span className={`ms-0.5 rounded-full px-1.5 py-0.2 text-xs font-black ${buildMode === 'blueprint' ? 'bg-white/20 text-white' : 'bg-indigo-100 text-indigo-800'}`}>
+                          <span className={`ms-0.5 rounded-full px-1.5 py-0.2 text-[10px] font-black ${buildMode === 'blueprint' ? 'bg-white/20 text-white' : 'bg-indigo-100 text-indigo-800'}`}>
                             {tx('lesson_map.blueprint_active_badge', 'Active')}
                           </span>
                         )}
@@ -13423,17 +14234,17 @@ function LessonMapView(props) {
                             <span className="lm-muted font-semibold text-amber-900">· {dnaTopic.slice(0, 60)}</span>
                           )}
                           {concepts.length > 0 && (
-                            <span className="lm-pill rounded-full border border-amber-300 bg-white px-2 py-0.5 text-xs font-bold text-amber-900">
+                            <span className="lm-pill rounded-full border border-amber-300 bg-white px-2 py-0.5 text-[10px] font-bold text-amber-900">
                               {tx('lesson_map.golden_thread_concepts_count', '{count} core concepts', { count: concepts.length })}
                             </span>
                           )}
                         </span>
-                        <span className="text-xs font-semibold text-amber-800 underline">
+                        <span className="text-[11px] font-semibold text-amber-800 underline">
                           {tx('lesson_map.golden_thread_details', 'Details ▾')}
                         </span>
                       </summary>
                       <div className="mt-2.5 space-y-1.5 border-t border-amber-200/80 pt-2.5 text-xs">
-                        <p className="lm-muted text-xs text-amber-900">
+                        <p className="lm-muted text-[11px] text-amber-900">
                           {tx('lesson_map.golden_thread_hint', 'Extra resources you build in Step 3 inherit this Shared Focus so concepts and vocabulary stay consistent.')}
                         </p>
                         {eq && (
@@ -13455,7 +14266,7 @@ function LessonMapView(props) {
                                 blueprint.onClearLessonDNA();
                                 addToast(tx('lesson_map.golden_thread_cleared', 'Cleared the Shared Focus.'), 'info');
                               }}
-                              className="lm-soft-btn min-h-11 rounded-lg border border-amber-300 bg-white px-2.5 py-1 text-xs font-bold text-amber-950 hover:bg-amber-100"
+                              className="lm-soft-btn min-h-11 rounded-lg border border-amber-300 bg-white px-2.5 py-1 text-[11px] font-bold text-amber-950 hover:bg-amber-100"
                             >
                               {tx('lesson_map.golden_thread_clear', 'Clear Shared Focus')}
                             </button>
@@ -13491,7 +14302,7 @@ function LessonMapView(props) {
                         className="lm-soft-btn min-h-11 rounded-lg border border-teal-400 bg-white px-3 py-1.5 font-bold text-teal-950 hover:bg-teal-50">
                         {tx('lesson_map.offline_practice', 'Offline packets')}
                       </button>
-                      {typeof onLoadFinishedExample === 'function' && safeHistory.length === 0 && (
+                      {canOfferExample && (
                         <button
                           type="button"
                           data-lesson-map-finished-example-step3
@@ -13532,12 +14343,8 @@ function LessonMapView(props) {
                         simplifiedVersions.length === 1 &&
                         lowerNeighbor
                       );
-                      const candidateLangs = [
-                        ...(leveledTextLanguage && leveledTextLanguage !== 'English' ? [leveledTextLanguage] : []),
-                        ...(Array.isArray(selectedLanguages) ? selectedLanguages.filter(l => l && l !== 'English') : [])
-                      ];
                       const companionLang = (aiUsable && latestByType.simplified)
-                        ? (candidateLangs.find(lang => !simplifiedVersions.some(v => String(v?.language || v?.config?.language || 'English').toLowerCase() === String(lang).toLowerCase())) || '')
+                        ? (companionLanguages.find(lang => !simplifiedVersions.some(v => String(v?.language || v?.config?.language || 'English').toLowerCase() === String(lang).toLowerCase())) || '')
                         : '';
                       return (
                         <div data-lesson-map-next-coach className="lm-subpanel flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50/60 px-3 py-2 text-xs text-emerald-950">
@@ -13553,7 +14360,7 @@ function LessonMapView(props) {
                                     data-lesson-map-quick-scaffold={lowerNeighbor.grade}
                                     disabled={isProcessing}
                                     onClick={() => runSingleBox('simplified', { grade: lowerNeighbor.grade })}
-                                    className="lm-soft-btn min-h-11 rounded-lg border border-indigo-300 bg-white px-2.5 py-1 text-xs font-bold text-indigo-900 hover:bg-indigo-50 disabled:opacity-50"
+                                    className="lm-soft-btn min-h-11 rounded-lg border border-indigo-300 bg-white px-2.5 py-1 text-[11px] font-bold text-indigo-900 hover:bg-indigo-50 disabled:opacity-50"
                                   >
                                     ⚡ {tx('lesson_map.add_scaffold_grade', '+ Add {grade} scaffold', { grade: lowerNeighbor.grade.replace(/\s+Grade$/i, '') })}
                                   </button>
@@ -13564,7 +14371,7 @@ function LessonMapView(props) {
                                     data-lesson-map-quick-lang={companionLang}
                                     disabled={isProcessing}
                                     onClick={() => runSingleBox('simplified', { language: companionLang })}
-                                    className="lm-soft-btn min-h-11 rounded-lg border border-teal-300 bg-white px-2.5 py-1 text-xs font-bold text-teal-900 hover:bg-teal-50 disabled:opacity-50"
+                                    className="lm-soft-btn min-h-11 rounded-lg border border-teal-300 bg-white px-2.5 py-1 text-[11px] font-bold text-teal-900 hover:bg-teal-50 disabled:opacity-50"
                                   >
                                     🌍 {tx('lesson_map.add_lang_copy', '+ Add {lang}', { lang: companionLang.replace(/\s*\(Simplified\)$/i, '') })}
                                   </button>
@@ -13574,7 +14381,7 @@ function LessonMapView(props) {
                                     data-lesson-map-coach-build={nextRecommendedBox.id}
                                     disabled={isProcessing}
                                     onClick={() => suggestOriginal ? onReadOriginal() : suggestDictionary ? openOfflineGlossaryFromSource() : runSingleBox(nextRecommendedBox.id)}
-                                    className="min-h-11 rounded-lg bg-indigo-700 px-3 py-1 text-xs font-bold text-white hover:bg-indigo-800 disabled:opacity-50"
+                                    className="min-h-11 rounded-lg bg-indigo-700 px-3 py-1 text-[11px] font-bold text-white hover:bg-indigo-800 disabled:opacity-50"
                                   >
                                     {isProcessing ? tx('lesson_map.working', 'Working…') : !aiUsable ? suggestedAction : tx('lesson_map.coach_build_cta', 'Build {next} →', { next: nextRecommendedBox.title })}
                                   </button>
@@ -13591,7 +14398,7 @@ function LessonMapView(props) {
                                   data-lesson-map-coach-audit
                                   disabled={isProcessing}
                                   onClick={() => runSingleBox('alignment-report')}
-                                  className="lm-soft-btn min-h-11 rounded-lg border border-teal-300 bg-white px-2.5 py-1 text-xs font-bold text-teal-900 hover:bg-teal-50 disabled:opacity-50"
+                                  className="lm-soft-btn min-h-11 rounded-lg border border-teal-300 bg-white px-2.5 py-1 text-[11px] font-bold text-teal-900 hover:bg-teal-50 disabled:opacity-50"
                                 >
                                   🛡️ {tx('lesson_map.coach_audit_cta', 'Audit this lesson →')}
                                 </button>
@@ -13681,7 +14488,8 @@ function LessonMapView(props) {
                     try {
                       const res = await blueprint.onReviseBlueprint(note);
                       if (res && res.ok !== false) {
-                        setBpRefineDraft('');
+                        // Keep a follow-up typed while the previous revision was in flight.
+                        setBpRefineDraft(current => current.trim() === note ? '' : current);
                         addToast(tx('lesson_map.blueprint_refined', 'Blueprint updated with AlloBot.'), 'success');
                       } else {
                         addToast(tx('lesson_map.blueprint_refine_failed', 'AlloBot could not apply that change — try rephrasing or open AlloBot Chat.'), 'info');
@@ -13700,7 +14508,7 @@ function LessonMapView(props) {
                             <span className="text-sm font-black text-indigo-950 lm-heading">
                               <span title={tx('lesson_map.blueprint_title_tip', 'The Shared Focus is also called the Golden Thread.')}>✨ {tx('lesson_map.blueprint_title', 'AI Blueprint & Shared Focus')}</span>
                             </span>
-                            <span className="lm-pill rounded-full border border-indigo-200 bg-white px-2.5 py-0.5 text-xs font-bold text-indigo-800">
+                            <span className="lm-pill rounded-full border border-indigo-200 bg-white px-2.5 py-0.5 text-[11px] font-bold text-indigo-800">
                               {hasMaterial
                                 ? tx('lesson_map.blueprint_linked_passage', '✓ Linked to Step 1 passage')
                                 : String(sourceTopic || '').trim()
@@ -13711,7 +14519,7 @@ function LessonMapView(props) {
                           <p className="lm-muted text-xs text-slate-700 leading-relaxed">
                             {tx('lesson_map.blueprint_desc', 'Let AlloBot choose the best mix of tools for your lesson and carry one Shared Focus (core concepts, anchor terms, and objective) through every generated resource. You review and refine before anything builds.')}
                           </p>
-                          <p data-lesson-map-blueprint-autosave={bpStorageOk ? 'on' : 'off'} className={`text-xs leading-relaxed ${bpStorageOk ? 'lm-muted text-slate-600' : 'font-bold text-amber-950'}`}>
+                          <p data-lesson-map-blueprint-autosave={bpStorageOk ? 'on' : 'off'} className={`text-[11px] leading-relaxed ${bpStorageOk ? 'lm-muted text-slate-600' : 'font-bold text-amber-950'}`}>
                             {bpStorageOk
                               ? tx('lesson_map.blueprint_autosave_on', 'Autosave is on: your Blueprint and what you set and type here are kept in this browser, so you can leave and come back.')
                               : tx('lesson_map.blueprint_autosave_off', 'Autosave is off: this browser is not allowing saved data here. Leaving or reloading the page will lose this Blueprint, so keep this tab open until your resources are built.')}
@@ -13721,8 +14529,9 @@ function LessonMapView(props) {
                           <button
                             type="button"
                             data-lesson-map-blueprint-open-chat
+                            data-lesson-map-blueprint-continue-chat={activeBp && typeof blueprint.onReviseBlueprint === 'function' ? 'true' : undefined}
                             onClick={onOpenAlloBotChat}
-                            className="lm-soft-btn min-h-11 shrink-0 rounded-xl border border-indigo-300 bg-white px-3 py-1.5 text-xs font-bold text-indigo-900 hover:bg-indigo-100"
+                            className="lm-soft-btn min-h-11 min-w-0 max-w-full break-words rounded-xl border border-indigo-300 bg-white px-3 py-1.5 text-xs font-bold text-indigo-900 hover:bg-indigo-100"
                           >
                             💬 {tx('lesson_map.blueprint_open_chat', 'Discuss in AlloBot Chat')}
                           </button>
@@ -13830,7 +14639,7 @@ function LessonMapView(props) {
                               <output
                                 htmlFor="lesson-map-bp-count"
                                 data-lesson-map-blueprint-count-readout
-                                className="lm-pill shrink-0 rounded-full border border-indigo-200 bg-white px-2.5 py-0.5 text-xs font-bold text-indigo-800"
+                                className="lm-pill shrink-0 rounded-full border border-indigo-200 bg-white px-2.5 py-0.5 text-[11px] font-bold text-indigo-800"
                               >
                                 {bpCountReadout}
                               </output>
@@ -13850,7 +14659,7 @@ function LessonMapView(props) {
                                 : tx('lesson_map.blueprint_create_cta', '✨ Choose Tools & Draft Blueprint')}
                           </button>
                         </div>
-                        <p id="lesson-map-bp-count-hint" data-lesson-map-blueprint-count-hint className="lm-muted text-xs text-slate-600 leading-relaxed">
+                        <p id="lesson-map-bp-count-hint" data-lesson-map-blueprint-count-hint className="lm-muted text-[11px] text-slate-600 leading-relaxed">
                           {bpCountHint}
                         </p>
                         <input
@@ -13896,51 +14705,66 @@ function LessonMapView(props) {
                           )}
 
                           {typeof blueprint.onReviseBlueprint === 'function' && (
-                            <div data-lesson-map-blueprint-refine className="lm-card rounded-xl border border-indigo-200 bg-white p-3 space-y-2">
-                              <label htmlFor="lesson-map-bp-refine" className="lm-heading block text-xs font-bold text-indigo-950">
-                                🤖 {bpHasRun
-                                  ? tx('lesson_map.blueprint_add_more_label', 'Add to this Blueprint, or change it, with AlloBot. Then choose Run plan again: finished resources are kept.')
-                                  : tx('lesson_map.blueprint_refine_label', 'Refine this Blueprint with AlloBot (or open Chat for questions & settings changes):')}
-                              </label>
-                              <div className="flex flex-wrap items-center gap-2">
-                                <input
-                                  id="lesson-map-bp-refine"
-                                  type="text"
-                                  data-lesson-map-blueprint-refine-input
-                                  value={bpRefineDraft}
-                                  onChange={(e) => setBpRefineDraft(e.target.value)}
-                                  onKeyDown={(e) => {
-                                    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
-                                      e.preventDefault();
-                                      triggerReviseBlueprint();
-                                    }
-                                  }}
-                                  placeholder={bpHasRun
-                                    ? tx('lesson_map.blueprint_add_more_placeholder', 'e.g., "add a Timeline", "add a second quiz", or "swap the quiz for a DBQ"')
-                                    : tx('lesson_map.blueprint_refine_placeholder', 'e.g., "swap the quiz for a DBQ", "add a Timeline", or "focus more on reading comprehension"')}
-                                  className="lm-input min-h-11 flex-1 min-w-[200px] rounded-xl border border-indigo-300 bg-white px-3 py-1.5 text-xs text-slate-900 placeholder:text-slate-500"
-                                />
-                                <button
-                                  type="button"
-                                  data-lesson-map-blueprint-refine-btn
-                                  disabled={!aiUsable || bpWorking || !bpRefineDraft.trim() || !!blueprint.isExecutingBlueprint}
-                                  onClick={triggerReviseBlueprint}
-                                  className="min-h-11 rounded-xl bg-indigo-700 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-indigo-800 disabled:opacity-50"
-                                >
-                                  {bpWorking ? tx('common.adjusting', 'Adjusting…') : tx('lesson_map.blueprint_refine_cta', 'Refine Blueprint')}
-                                </button>
-                                {typeof onOpenAlloBotChat === 'function' && (
+                            <details
+                              data-lesson-map-blueprint-refine
+                              className="lm-card min-w-0 max-w-full rounded-xl border border-indigo-200 bg-white"
+                              onKeyDown={(e) => {
+                                if (e.key !== 'Escape' || !e.currentTarget.open || e.defaultPrevented || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return;
+                                e.preventDefault();
+                                e.stopPropagation();
+                                const details = e.currentTarget;
+                                details.open = false;
+                                details.querySelector('summary')?.focus();
+                              }}
+                            >
+                              <summary
+                                data-lesson-map-blueprint-refine-summary
+                                className="lm-accent flex min-h-11 min-w-0 cursor-pointer list-none flex-wrap items-center gap-2 rounded-xl px-3 py-2 text-xs font-bold text-indigo-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600"
+                              >
+                                <span className="lm-prompt-arrow shrink-0" aria-hidden="true">▾</span>
+                                <span className="min-w-0 break-words">{tx('lesson_map.blueprint_refine_summary', 'Refine with AlloBot')}</span>
+                                {bpRefineDraft.trim() && (
+                                  <span data-lesson-map-blueprint-refine-draft className="lm-pill min-w-0 break-words rounded-full border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-xs text-indigo-900">
+                                    {tx('lesson_map.blueprint_refine_draft', 'Draft')}
+                                  </span>
+                                )}
+                              </summary>
+                              <div className="min-w-0 space-y-2 px-3 pb-3">
+                                <label htmlFor="lesson-map-bp-refine" className="lm-heading block text-xs font-bold text-indigo-950">
+                                  🤖 {bpHasRun
+                                    ? tx('lesson_map.blueprint_add_more_label', 'Add to this Blueprint, or change it, with AlloBot. Then choose Run plan again: finished resources are kept.')
+                                    : tx('lesson_map.blueprint_refine_label', 'Refine this Blueprint with AlloBot (or open Chat for questions & settings changes):')}
+                                </label>
+                                <div className="flex min-w-0 flex-wrap items-center gap-2">
+                                  <input
+                                    id="lesson-map-bp-refine"
+                                    type="text"
+                                    data-lesson-map-blueprint-refine-input
+                                    value={bpRefineDraft}
+                                    onChange={(e) => setBpRefineDraft(e.target.value)}
+                                    onKeyDown={(e) => {
+                                      if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && !e.nativeEvent?.isComposing && e.keyCode !== 229) {
+                                        e.preventDefault();
+                                        triggerReviseBlueprint();
+                                      }
+                                    }}
+                                    placeholder={bpHasRun
+                                      ? tx('lesson_map.blueprint_add_more_placeholder', 'e.g., "add a Timeline", "add a second quiz", or "swap the quiz for a DBQ"')
+                                      : tx('lesson_map.blueprint_refine_placeholder', 'e.g., "swap the quiz for a DBQ", "add a Timeline", or "focus more on reading comprehension"')}
+                                    className="lm-input min-h-11 min-w-0 w-full max-w-full flex-[1_1_14rem] rounded-xl border border-indigo-300 bg-white px-3 py-1.5 text-xs text-slate-900 placeholder:text-slate-500"
+                                  />
                                   <button
                                     type="button"
-                                    data-lesson-map-blueprint-continue-chat
-                                    onClick={onOpenAlloBotChat}
-                                    className="lm-soft-btn min-h-11 rounded-xl border border-indigo-300 bg-indigo-50 px-3 py-1.5 text-xs font-bold text-indigo-900 hover:bg-indigo-100"
+                                    data-lesson-map-blueprint-refine-btn
+                                    disabled={!aiUsable || bpWorking || !bpRefineDraft.trim() || !!blueprint.isExecutingBlueprint}
+                                    onClick={triggerReviseBlueprint}
+                                    className="min-h-11 min-w-0 max-w-full break-words rounded-xl bg-indigo-700 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-indigo-800 disabled:opacity-50"
                                   >
-                                    💬 {tx('lesson_map.blueprint_continue_chat', 'Continue in Chat')}
+                                    {bpWorking ? tx('common.adjusting', 'Adjusting…') : tx('lesson_map.blueprint_refine_cta', 'Refine Blueprint')}
                                   </button>
-                                )}
+                                </div>
                               </div>
-                            </div>
+                            </details>
                           )}
                         </div>
                       )}
@@ -13986,7 +14810,7 @@ function LessonMapView(props) {
                                 if (recipe.subtypes) applySubtypesToState(recipe.subtypes);
                                 setBuildMode('pack');
                               }}
-                              data-lm-rounded-s="lg" className={`min-h-11 rounded-s-lg border border-e-0 px-2.5 py-1 text-xs font-bold transition-colors ${isActiveCustom ? 'border-amber-700 bg-amber-700 text-white' : 'lm-soft-btn border-amber-300 bg-amber-50 text-amber-950 hover:bg-amber-100'}`}
+                              className={`min-h-11 rounded-l-lg border border-r-0 px-2.5 py-1 text-xs font-bold transition-colors ${isActiveCustom ? 'border-amber-700 bg-amber-700 text-white' : 'lm-soft-btn border-amber-300 bg-amber-50 text-amber-950 hover:bg-amber-100'}`}
                             >
                               ★ {recipe.label}
                             </button>
@@ -13995,7 +14819,7 @@ function LessonMapView(props) {
                               data-lesson-map-custom-recipe-delete={recipe.id}
                               aria-label={tx('lesson_map.delete_custom_recipe', 'Remove saved routine {name}', { name: recipe.label })}
                               onClick={() => setCustomRecipes(_lmDeleteCustomRecipe(recipe.id))}
-                              className={`min-h-11 rounded-e-lg border px-1.5 py-1 text-xs font-black transition-colors ${isActiveCustom ? 'border-amber-600 bg-amber-700 text-white hover:bg-amber-800' : 'lm-soft-btn border-amber-300 bg-amber-50 text-amber-900 hover:bg-rose-100 hover:text-rose-900'}`}
+                              className={`min-h-11 rounded-r-lg border px-1.5 py-1 text-xs font-black transition-colors ${isActiveCustom ? 'border-amber-600 bg-amber-700 text-white hover:bg-amber-800' : 'lm-soft-btn border-amber-300 bg-amber-50 text-amber-900 hover:bg-rose-100 hover:text-rose-900'}`}
                             >
                               ×
                             </button>
@@ -14023,9 +14847,7 @@ function LessonMapView(props) {
                         );
                       })()}
                       {(() => {
-                        const rawPartner = (leveledTextLanguage && leveledTextLanguage !== 'English')
-                          ? leveledTextLanguage
-                          : (Array.isArray(selectedLanguages) ? selectedLanguages.find(l => l && l !== 'English') : '');
+                        const rawPartner = companionLanguages[0];
                         const partnerLang = rawPartner ? _lmNormalizePlannedLanguage(rawPartner) : '';
                         if (!partnerLang || /^english$/i.test(partnerLang)) return null;
                         const shortPartner = String(partnerLang).replace(/\s*\(Simplified\)$/i, '');
@@ -14058,9 +14880,10 @@ function LessonMapView(props) {
                       )}
                     </div>
                     {buildMode === 'pack' && (() => {
-                      const alreadyMatchingCount = selectedPackIds.filter(id => _lmHasMatchingVersion(itemsByType[id], gradeLevel, leveledTextLanguage, _lmCurrentSubtypeForBox(id, cardOptState, textFormat))).length;
+                      const matchingIds = new Set(selectedPackIds.filter(id => hasPackVersions(id)));
+                      const alreadyMatchingCount = matchingIds.size;
                       const effectiveQueueIds = packSkipBuilt
-                        ? selectedPackIds.filter(id => !_lmHasMatchingVersion(itemsByType[id], gradeLevel, leveledTextLanguage, _lmCurrentSubtypeForBox(id, cardOptState, textFormat)))
+                        ? selectedPackIds.filter(id => !matchingIds.has(id))
                         : selectedPackIds;
                       const effectiveBuildCount = effectiveQueueIds.length;
                       const allQueuedOffline = effectiveQueueIds.length > 0 && effectiveQueueIds.every(id => _lmIsBoxOfflineCapable(id, cardOptState));
@@ -14069,7 +14892,7 @@ function LessonMapView(props) {
                       return (
                         <div className="flex flex-wrap items-center gap-2">
                           {!packProgress.running && (
-                            <div className="inline-flex items-center gap-1 text-xs font-bold">
+                            <div className="inline-flex items-center gap-1 text-[11px] font-bold">
                               {!allSelected && (
                                 <button
                                   type="button"
@@ -14111,7 +14934,7 @@ function LessonMapView(props) {
                                       }
                                     }}
                                     placeholder={tx('lesson_map.save_routine_placeholder', 'e.g. ELL Daily Pack')}
-                                    className="lm-input min-h-11 w-36 rounded-lg border border-amber-300 bg-white px-2 py-1 text-xs font-semibold text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
+                                    className="lm-input min-h-11 w-36 rounded-lg border border-amber-300 bg-white px-2 py-1 text-[11px] font-semibold text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                                   />
                                   <button
                                     type="button"
@@ -14124,7 +14947,7 @@ function LessonMapView(props) {
                                       setRoutineNameDraft('');
                                       addToast(tx('lesson_map.routine_saved', 'Saved your custom pack routine.'), 'success');
                                     }}
-                                    className="min-h-11 rounded-lg bg-amber-600 px-2.5 py-1 text-xs font-bold text-white hover:bg-amber-700 disabled:opacity-50"
+                                    className="min-h-11 rounded-lg bg-amber-600 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-amber-700 disabled:opacity-50"
                                   >
                                     {tx('common.save', 'Save')}
                                   </button>
@@ -14132,7 +14955,7 @@ function LessonMapView(props) {
                                     type="button"
                                     aria-label={tx('lesson_map.cancel_save_routine', 'Cancel saving routine')}
                                     onClick={() => setSavingRoutine(false)}
-                                    className="lm-muted min-h-11 px-1.5 text-xs font-bold text-slate-500 hover:text-slate-800"
+                                    className="lm-muted min-h-11 px-1.5 text-[11px] font-bold text-slate-500 hover:text-slate-800"
                                   >
                                     ×
                                   </button>
@@ -14151,7 +14974,7 @@ function LessonMapView(props) {
                             </div>
                           )}
                           {alreadyMatchingCount > 0 && !packProgress.running && (
-                            <label className="lm-soft-btn inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-lg border border-indigo-200 bg-white px-2.5 py-1 text-xs font-bold text-indigo-900">
+                            <label className="lm-soft-btn inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-lg border border-indigo-200 bg-white px-2.5 py-1 text-[11px] font-bold text-indigo-900">
                               <input
                                 type="checkbox"
                                 data-lesson-map-pack-skip-built
@@ -14189,6 +15012,33 @@ function LessonMapView(props) {
                       );
                     })()}
                   </div>
+                )}
+
+                {buildMode === 'pack' && selectedPackIds.length > 0 && !packProgress.running && (
+                  <LmMoreSettings tx={tx} name="pack" hint={`${tx('lesson_map.customize_short', 'Customize')} · ${selectedPackIds.length}`}>
+                    <div data-lesson-map-pack-settings className="flex flex-wrap gap-2">
+                      {selectedPackIds.map(id => {
+                        const box = allActivities.find(item => item.id === id);
+                        if (!box || box.noAi) return null;
+                        return (
+                          <button type="button" key={id} data-lesson-map-pack-customize={id}
+                            aria-label={tx('lesson_map.more_tool_options_aria', 'Customize options for {tool}', { tool: box.title })}
+                            onClick={() => {
+                              if (!visibleStep3Boxes.some(item => item.id === id)) {
+                                setStep3Query('');
+                                setStep3Group('essentials');
+                              }
+                              setOpenOptionsBox(id === 'analysis' ? '' : id);
+                              setJump({ destination: 'activity', boxId: id });
+                            }}
+                            className="lm-soft-btn inline-flex min-h-11 min-w-0 items-center gap-1.5 rounded-xl border border-indigo-300 bg-white px-3 py-2 text-start text-xs font-bold text-indigo-900">
+                            <LmPathIcon name="sliders" size={16} />
+                            <span>{box.title}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </LmMoreSettings>
                 )}
 
                 {extraActivityCount > 0 && !step3FilterOpen && (() => {
@@ -14291,7 +15141,7 @@ function LessonMapView(props) {
                           </button>
                         )}
                       </div>
-                      <span data-lesson-map-activity-count aria-live="polite" className="lm-muted text-xs font-semibold text-slate-600">
+                      <span data-lesson-map-activity-count aria-live="polite" className="lm-muted text-[11px] font-semibold text-slate-600">
                         {tx('lesson_map.activity_filter_count', 'Showing {shown} of {total} activities', { shown: visibleStep3Boxes.length, total: allActivities.length })}
                       </span>
                     </div>
@@ -14387,12 +15237,12 @@ function LessonMapView(props) {
                                       disabled={!aiUsable || isProcessing}
                                       onClick={() => runSingleBox(box.id)}
                                       title={tx('lesson_map.stale_source_title', 'Step 1 source changed since this was built — click to update')}
-                                      className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-black text-amber-950 hover:bg-amber-200 disabled:opacity-50"
+                                      className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-black text-amber-950 hover:bg-amber-200 disabled:opacity-50"
                                     >
                                       ↻ {tx('lesson_map.stale_source_badge', 'Source updated')}
                                     </button>
                                   )}
-                                  <span data-lesson-map-ready-badge={box.id} className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-black uppercase text-emerald-900">
+                                  <span data-lesson-map-ready-badge={box.id} className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-black uppercase text-emerald-900">
                                     {versions.length > 1
                                       ? tx('lesson_map.badge_versions', '✓ {count} versions', { count: versions.length })
                                       : tx('lesson_map.badge_ready', '✓ Ready')}
@@ -14401,19 +15251,19 @@ function LessonMapView(props) {
                               );
                             })()}
                             {!existing && box.noAi && (
-                              <span data-lesson-map-no-ai-badge={box.id} className="rounded-full bg-teal-100 px-2 py-0.5 text-xs font-black uppercase text-teal-900">
+                              <span data-lesson-map-no-ai-badge={box.id} className="rounded-full bg-teal-100 px-2 py-0.5 text-[10px] font-black uppercase text-teal-900">
                                 {tx('lesson_map.badge_no_ai', 'No AI needed')}
                               </span>
                             )}
                             {!existing && !box.noAi && botHighlighted && (
-                              <span className="rounded-full bg-indigo-700 px-2 py-0.5 text-xs font-black uppercase text-white">{tx('lesson_map.badge_suggested', 'Suggested')}</span>
+                              <span className="rounded-full bg-indigo-700 px-2 py-0.5 text-[10px] font-black uppercase text-white">{tx('lesson_map.badge_suggested', 'Suggested')}</span>
                             )}
                             {isNextUp && (
                               <span data-lesson-map-next-cue className="rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-bold uppercase text-indigo-900">{tx('lesson_map.badge_next', 'Next →').replace(/[←→]/g, '').trim()} <span aria-hidden="true">→</span></span>
                             )}
                           </div>
                           {box.udl && (
-                            <div className="mt-1 text-xs font-bold uppercase tracking-wider text-indigo-700/80 lm-muted">
+                            <div className="mt-1 text-[10px] font-bold uppercase tracking-wider text-indigo-700/80 lm-muted">
                               <span title={box.plainTag ? `UDL Principle: ${box.udl}` : undefined}>{box.plainTag || box.udl}</span>
                               <span aria-hidden="true">{' · '}</span>
                               <span>{box.noAi ? tx('lesson_map.runs_offline', 'Works offline') : tx('lesson_map.linked_to_step1', 'Linked to Step 1')}</span>
@@ -14427,6 +15277,7 @@ function LessonMapView(props) {
                             onToggleOpen={() => setOpenOptionsBox(prev => (prev === box.id ? '' : box.id))}
                             tx={tx}
                             panelPropsBuilder={buildFullPanelProps}
+                            onEdit={box.id === 'quiz' ? () => markPackEdit(box.id) : undefined}
                             emphasizeCustomize={buildMode === 'pack' && checked}
                             idPrefix="lm-"
                           />
@@ -14434,11 +15285,11 @@ function LessonMapView(props) {
                             <div data-lesson-map-versions={box.id} className="mt-2 flex flex-wrap gap-1">
                               {versions.slice(-4).map((ver, vIdx) => (
                                 <button
-                                  key={ver.id || vIdx}
+                                  key={_lmVersionRowKey(ver, vIdx)}
                                   type="button"
                                   data-lesson-map-version-open={ver.id || `${box.id}-${vIdx}`}
                                   onClick={() => openResourceInViewer(ver)}
-                                  className="lm-soft-btn min-h-11 rounded-full border border-emerald-300 bg-white px-2 py-0.5 text-xs font-bold text-emerald-950 hover:bg-emerald-100"
+                                  className="lm-soft-btn min-h-11 rounded-full border border-emerald-300 bg-white px-2 py-0.5 text-[10px] font-bold text-emerald-950 hover:bg-emerald-100"
                                 >
                                   {_lmVersionChipLabel(ver, vIdx)}
                                 </button>
@@ -14485,8 +15336,7 @@ function LessonMapView(props) {
                                 const higherTier = neighbors.find(c => String(c.hint).startsWith('+'));
                                 const existingLangs = new Set(versions.map(v => String(v?.language || v?.config?.language || 'English').toLowerCase()));
                                 const quickDiffLangs = Array.from(new Set([
-                                  ...(leveledTextLanguage && leveledTextLanguage !== 'English' ? [leveledTextLanguage] : []),
-                                  ...(Array.isArray(selectedLanguages) ? selectedLanguages : []),
+                                  ...companionLanguages,
                                   'Spanish',
                                   'French',
                                   'English'
@@ -14499,7 +15349,7 @@ function LessonMapView(props) {
                                       data-lesson-map-new-version={box.id}
                                       disabled={!aiUsable || isProcessing}
                                       onClick={() => runSingleBox(box.id)}
-                                      data-lm-rounded-s={aiUsable ? 'xl' : undefined} className={`lm-soft-btn min-h-11 border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-50 ${aiUsable ? 'rounded-s-xl border-e-0' : 'rounded-xl'}`}
+                                      className={`lm-soft-btn min-h-11 border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-50 ${aiUsable ? 'rounded-l-xl border-r-0' : 'rounded-xl'}`}
                                       title={diffHint
                                         ? tx('lesson_map.create_another_version_for', 'Create another version for {target}', { target: diffHint })
                                         : tx('lesson_map.create_another_version', 'Create another version')}
@@ -14518,7 +15368,7 @@ function LessonMapView(props) {
                                         aria-expanded={diffMenuOpen}
                                         onClick={() => setOpenDiffBox(prev => (prev === box.id ? '' : box.id))}
                                         title={tx('lesson_map.quick_diff_box_title', 'Quick differentiate by grade or language')}
-                                        className="lm-soft-btn min-h-11 rounded-e-xl border border-slate-300 bg-slate-50 px-2 py-1.5 text-xs font-black text-indigo-800 hover:bg-indigo-50 disabled:opacity-50"
+                                        className="lm-soft-btn min-h-11 rounded-r-xl border border-slate-300 bg-slate-50 px-2 py-1.5 text-xs font-black text-indigo-800 hover:bg-indigo-50 disabled:opacity-50"
                                       >
                                         ▾
                                       </button>
@@ -14529,7 +15379,7 @@ function LessonMapView(props) {
                                         role="menu"
                                         className="lm-surface absolute right-0 top-full z-30 mt-1.5 w-52 rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl space-y-0.5"
                                       >
-                                        <div className="lm-muted px-2 py-1 text-xs font-black uppercase tracking-wider text-slate-500">
+                                        <div className="lm-muted px-2 py-1 text-[10px] font-black uppercase tracking-wider text-slate-500">
                                           {tx('lesson_map.quick_diff_heading', 'Quick differentiate')}
                                         </div>
                                         {lowerTier && (
@@ -14575,7 +15425,7 @@ function LessonMapView(props) {
                                           return (
                                             <>
                                               <div className="my-1 border-t border-slate-200" role="separator" />
-                                              <div className="lm-muted px-2 py-0.5 text-xs font-black uppercase tracking-wider text-slate-500">
+                                              <div className="lm-muted px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-slate-500">
                                                 {tx('lesson_map.try_another_format', 'Try another format')}
                                               </div>
                                               {altFormats.map(alt => (
@@ -14722,16 +15572,19 @@ function LessonMapView(props) {
                         <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-700 text-xs font-black text-white">4</span>
                         <div>
                           <h3 tabIndex={-1} className="lm-heading text-base font-black text-slate-900">{tx('lesson_map.step4_title', 'Step 4: Deliver — share, print, or translate')}</h3>
-                          <p data-lesson-map-step4-summary className="lm-muted text-xs font-semibold text-emerald-800">
+                          <p data-lesson-map-step4-summary className="lm-muted text-[11px] font-semibold text-emerald-800">
                             {deliverySummary(safeHistory.length)}
                           </p>
                         </div>
                       </div>
                     </div>
                     <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4">
-                      {typeof createGuidedHomeworkShare === 'function' && roleKey !== 'independent' && (
-                        <button type="button" data-lesson-map-step4-student-link onClick={createGuidedHomeworkShare} className="lm-card min-h-11 rounded-xl border border-indigo-300 bg-indigo-50 p-3 text-start text-xs font-bold text-indigo-900 hover:border-indigo-500">
+                      {delivery.canShare && (
+                        <button type="button" data-lesson-map-step4-student-link onClick={delivery.share}
+                          aria-busy={delivery.sending} disabled={delivery.sending || !!delivery.linkError} title={delivery.linkError || undefined}
+                          className="lm-card min-h-11 rounded-xl border border-indigo-300 bg-indigo-50 p-3 text-start text-xs font-bold text-indigo-900 hover:border-indigo-500 disabled:opacity-50">
                           <span aria-hidden="true">📱 </span>{tx('lesson_map.deliver_student_qr', 'Student Link / QR')}
+                          {delivery.scoped && !delivery.linkError && <span> ({delivery.plan.resolved.length})</span>}
                         </button>
                       )}
                       {typeof setShowSessionStartOptions === 'function' && roleKey === 'teacher' && (
@@ -14740,8 +15593,10 @@ function LessonMapView(props) {
                         </button>
                       )}
                       {typeof openExportPreview === 'function' && (
-                        <button type="button" data-lesson-map-step4-print onClick={() => openExportPreview('print')} className="lm-card min-h-11 rounded-xl border border-slate-200 bg-slate-50 p-3 text-start text-xs font-bold text-slate-800 hover:border-indigo-400">
+                        <button type="button" data-lesson-map-step4-print disabled={!!delivery.docError} title={delivery.docError || undefined}
+                          onClick={() => delivery.preview('print')} className="lm-card min-h-11 rounded-xl border border-slate-200 bg-slate-50 p-3 text-start text-xs font-bold text-slate-800 hover:border-indigo-400 disabled:opacity-50">
                           <LmPathIcon name="print" size={16} />{' '}{tx('lesson_map.deliver_print_pdf_word', 'Print / PDF / Word')}
+                          {delivery.scoped && !delivery.docError && <span> ({delivery.plan.printable.length})</span>}
                         </button>
                       )}
                       {roleKey === 'teacher' && (() => {
@@ -14768,7 +15623,7 @@ function LessonMapView(props) {
                                   ? tx('lesson_map.deliver_view_audit', 'Lesson Audit')
                                   : tx('lesson_map.deliver_audit_lesson', 'Audit this lesson')}
                               </span>
-                              <span className="lm-muted mt-0.5 flex flex-wrap items-center gap-1 text-xs font-semibold text-teal-800">
+                              <span className="lm-muted mt-0.5 flex flex-wrap items-center gap-1 text-[10px] font-semibold text-teal-800">
                                 <span>
                                   {existingAudit
                                     ? (Number.isFinite(auditScore) ? `${auditScore}/100 · ${tx('lesson_map.view_short', 'View →')}` : tx('lesson_map.badge_ready', '✓ Ready'))
@@ -14777,7 +15632,7 @@ function LessonMapView(props) {
                                 {auditDelta !== null && (
                                   <span
                                     data-lesson-map-audit-delta={String(auditDelta)}
-                                    className={`lm-pill rounded-full px-1.5 py-0.5 text-xs font-black ${auditDelta > 0 ? 'bg-emerald-200 text-emerald-950' : auditDelta < 0 ? 'bg-amber-200 text-amber-950' : 'bg-slate-200 text-slate-800'}`}
+                                    className={`lm-pill rounded-full px-1.5 py-0.5 text-[9px] font-black ${auditDelta > 0 ? 'bg-emerald-200 text-emerald-950' : auditDelta < 0 ? 'bg-amber-200 text-amber-950' : 'bg-slate-200 text-slate-800'}`}
                                   >
                                     {auditDelta > 0 ? `↑ +${auditDelta}` : auditDelta < 0 ? `↓ ${auditDelta}` : '±0'}
                                   </span>
@@ -14794,7 +15649,7 @@ function LessonMapView(props) {
                                   runSingleBox(topGap.boxId, topGap.subtypes ? { subtypes: topGap.subtypes } : {});
                                 }}
                                 title={tx('lesson_map.audit_fix_gap_title', 'Address the lowest-scoring audit dimension ({dim}) by building {tool}', { dim: topGap.dimensionLabel, tool: topGap.boxTitle })}
-                                className="lm-soft-btn min-h-11 rounded-lg border border-amber-300 bg-amber-50 px-2 py-1 text-xs font-bold text-amber-950 hover:bg-amber-100 disabled:opacity-50 text-start truncate"
+                                className="lm-soft-btn min-h-11 rounded-lg border border-amber-300 bg-amber-50 px-2 py-1 text-[10px] font-bold text-amber-950 hover:bg-amber-100 disabled:opacity-50 text-start truncate"
                               >
                                 ⚡ {tx('lesson_map.audit_fix_gap', 'Fix {dim}: {tool} →', { dim: topGap.dimensionLabel, tool: topGap.boxTitle })}
                               </button>
@@ -14806,7 +15661,7 @@ function LessonMapView(props) {
                                 data-lesson-map-audit-updated-hint={auditInfo.hasNewerResources ? 'true' : undefined}
                                 disabled={isProcessing}
                                 onClick={() => runSingleBox('alignment-report')}
-                                className={`lm-soft-btn min-h-11 rounded-lg border px-2 py-1 text-xs font-bold disabled:opacity-50 ${auditInfo.hasNewerResources ? 'border-emerald-400 bg-emerald-50 text-emerald-950 hover:bg-emerald-100' : 'border-teal-200 bg-white text-teal-900 hover:bg-teal-50'}`}
+                                className={`lm-soft-btn min-h-11 rounded-lg border px-2 py-1 text-[10px] font-bold disabled:opacity-50 ${auditInfo.hasNewerResources ? 'border-emerald-400 bg-emerald-50 text-emerald-950 hover:bg-emerald-100' : 'border-teal-200 bg-white text-teal-900 hover:bg-teal-50'}`}
                               >
                                 {auditInfo.hasNewerResources
                                   ? `✨ ${tx('lesson_map.deliver_reaudit_updated', 'Lesson updated — Re-audit')}`
@@ -14824,7 +15679,7 @@ function LessonMapView(props) {
                           className="lm-card min-h-11 rounded-xl border border-violet-200 bg-violet-50 p-3 text-start text-xs font-bold text-violet-950 hover:border-violet-400"
                         >
                           <span className="block"><span aria-hidden="true">🧭 </span>{tx('lesson_map.deliver_student_directions', 'Student Directions')}</span>
-                          <span className="lm-muted mt-0.5 block text-xs font-semibold text-violet-800">
+                          <span className="lm-muted mt-0.5 block text-[10px] font-semibold text-violet-800">
                             {latestByType['directions']
                               ? tx('lesson_map.directions_ready_edit', '✓ Ready · Edit guide')
                               : tx('lesson_map.directions_sub', 'Choice board & stations')}
@@ -14847,7 +15702,7 @@ function LessonMapView(props) {
                             className="lm-card min-h-11 rounded-xl border border-sky-200 bg-sky-50 p-3 text-start text-xs font-bold text-sky-950 hover:border-sky-400"
                           >
                             <span className="block">📦 {tx('lesson_map.deliver_offline_packet', 'Offline Packet')}</span>
-                            <span className="lm-muted mt-0.5 block text-xs font-semibold text-sky-800">
+                            <span className="lm-muted mt-0.5 block text-[10px] font-semibold text-sky-800">
                               {packetWords.length > 0
                                 ? tx('lesson_map.deliver_offline_packet_terms', '{count} terms · No Wi-Fi', { count: packetWords.length })
                                 : tx('lesson_map.deliver_offline_packet_sub', 'Take-home · No Wi-Fi')}
@@ -14861,6 +15716,21 @@ function LessonMapView(props) {
                         </button>
                       )}
                     </div>
+                    {(delivery.canPreview || delivery.scopedLink || delivery.linkError) && (
+                      <div className="mt-3 min-w-0 space-y-2">
+                        {delivery.scoped && <div role="status" data-lm-delivery-feedback className="lm-muted break-words text-sm text-slate-800">
+                          {delivery.docError && <p>{delivery.docError}</p>}
+                          {delivery.linkError && delivery.linkError !== delivery.docError && <p>{delivery.linkError}</p>}
+                          {delivery.scopedLink && !delivery.linkError && delivery.plan.resolved.length > delivery.plan.requested.length &&
+                            <p>{tx('lesson_map.delivery_attached', 'The student link also includes {titles}.', {
+                              titles: delivery.plan.resolved.filter(item => !delivery.plan.requested.includes(item.id)).map(delivery.title).join(', ')
+                            })}</p>}
+                        </div>}
+                        {(delivery.canPreview || delivery.scopedLink) && <LmMoreSettings tx={tx} name="delivery" hint={delivery.scoped ? delivery.count(delivery.plan) : tx('lesson_map.delivery_hint', 'Choose resources and formats')}>
+                          <LmDeliveryEditor delivery={delivery} tx={tx} />
+                        </LmMoreSettings>}
+                      </div>
+                    )}
                     <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-slate-200 pt-3">
                       {roleKey === 'teacher' && (() => {
                         const coveredPillars = [];
@@ -14871,7 +15741,7 @@ function LessonMapView(props) {
                         return (
                           <div data-lesson-map-udl-coverage role="group" className="flex flex-wrap items-center gap-1" aria-label={tx('lesson_map.udl_coverage_aria', 'UDL pillars covered')}>
                             {coveredPillars.map(pillar => (
-                              <span key={pillar} className="lm-pill rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-black text-emerald-950">
+                              <span key={pillar} className="lm-pill rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-black text-emerald-950">
                                 ✓ {pillar}
                               </span>
                             ))}
@@ -14907,18 +15777,14 @@ function LessonMapView(props) {
                             }
                           } catch (_) { copied = false; }
                           if (copied) {
-                            if (mapMountedRef.current) setSummaryCopied(true);
+                            setSummaryCopied(true);
                             addToast(tx('lesson_map.summary_copied', 'Copied lesson summary to clipboard.'), 'success');
-                            if (summaryCopyTimerRef.current) clearTimeout(summaryCopyTimerRef.current);
-                            summaryCopyTimerRef.current = setTimeout(() => {
-                              summaryCopyTimerRef.current = null;
-                              if (mapMountedRef.current) setSummaryCopied(false);
-                            }, 2000);
+                            setTimeout(() => setSummaryCopied(false), 2000);
                           } else {
                             addToast(tx('lesson_map.summary_copy_failed', 'Could not copy summary automatically in this browser.'), 'info');
                           }
                         }}
-                        className="lm-soft-btn min-h-11 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-bold text-slate-700 hover:bg-slate-50"
+                        className="lm-soft-btn min-h-11 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-bold text-slate-700 hover:bg-slate-50"
                       >
                         {summaryCopied ? `✓ ${tx('lesson_map.copied', 'Copied')}` : `📋 ${tx('lesson_map.copy_summary', 'Copy summary')}`}
                       </button>
@@ -14949,7 +15815,7 @@ function LessonMapView(props) {
                             addToast(tx('lesson_map.printable_save_failed', 'Could not download Lesson Map HTML.'), 'info');
                           }
                         }}
-                        className="lm-soft-btn min-h-11 rounded-lg border border-indigo-300 bg-indigo-50 px-2.5 py-1 text-xs font-bold text-indigo-900 hover:bg-indigo-100"
+                        className="lm-soft-btn min-h-11 rounded-lg border border-indigo-300 bg-indigo-50 px-2.5 py-1 text-[11px] font-bold text-indigo-900 hover:bg-indigo-100"
                       >
                         <span aria-hidden="true">🖨️ </span>{tx('lesson_map.print_save_map', 'Print / Save Map')}
                       </button>
@@ -14988,7 +15854,7 @@ function LmMapPositionButton({ tx, side, move, buttonRef }) {
     const bar = button.closest('[data-lesson-map-bar]');
     if (!pane || !bar || !button.setPointerCapture) return;
     const escape = key => {
-      if (key.key !== 'Escape') return;
+      if (key.defaultPrevented || key.isComposing || key.key !== 'Escape') return;
       key.preventDefault();
       key.stopPropagation();
       ignoreClick.current = true;
@@ -15359,7 +16225,7 @@ function LessonMapRail(props) {
         >
           <LmPathIcon name="map" size={17} />
           <span className="min-w-0">{mapTitle}{progressCaption}</span>
-          <span aria-hidden="true" className="text-xs opacity-90">▾</span>
+          <span aria-hidden="true" className="text-[10px] opacity-90">▾</span>
         </button>
         {safeHistory.length >= 2 && (() => {
           const curIdx = activeResourceId ? safeHistory.findIndex(x => x && x.id === activeResourceId) : safeHistory.length - 1;
@@ -15374,7 +16240,7 @@ function LessonMapRail(props) {
                 aria-label={prevLabel}
                 title={prevItem?.title || prevLabel}
                 onClick={() => onOpenResource(prevItem)}
-                data-lm-rounded-s="xl" className="lm-soft-btn min-h-11 min-w-8 inline-flex items-center justify-center rounded-s-xl border border-e-0 border-slate-300 bg-white px-2 text-sm font-black text-slate-700 hover:bg-slate-50"
+                className="lm-soft-btn min-h-11 min-w-8 inline-flex items-center justify-center rounded-l-xl border border-r-0 border-slate-300 bg-white px-2 text-sm font-black text-slate-700 hover:bg-slate-50"
               >
                 ‹
               </button>
@@ -15384,7 +16250,7 @@ function LessonMapRail(props) {
                 aria-label={nextLabel}
                 title={nextItem?.title || nextLabel}
                 onClick={() => onOpenResource(nextItem)}
-                className="lm-soft-btn min-h-11 min-w-8 inline-flex items-center justify-center rounded-e-xl border border-slate-300 bg-white px-2 text-sm font-black text-slate-700 hover:bg-slate-50"
+                className="lm-soft-btn min-h-11 min-w-8 inline-flex items-center justify-center rounded-r-xl border border-slate-300 bg-white px-2 text-sm font-black text-slate-700 hover:bg-slate-50"
               >
                 ›
               </button>
@@ -15447,7 +16313,7 @@ function LessonMapRail(props) {
                 aria-label={prevLabel}
                 title={prevItem?.title || prevLabel}
                 onClick={() => onOpenResource(prevItem)}
-                data-lm-rounded-s="xl" className="lm-soft-btn min-h-11 min-w-6 inline-flex items-center justify-center rounded-s-xl border border-e-0 border-slate-300 bg-white px-2 text-sm font-black text-slate-700 hover:bg-slate-50"
+                className="lm-soft-btn min-h-11 min-w-6 inline-flex items-center justify-center rounded-l-xl border border-r-0 border-slate-300 bg-white px-2 text-sm font-black text-slate-700 hover:bg-slate-50"
               >
                 ‹
               </button>
@@ -15457,7 +16323,7 @@ function LessonMapRail(props) {
                 aria-label={nextLabel}
                 title={nextItem?.title || nextLabel}
                 onClick={() => onOpenResource(nextItem)}
-                className="lm-soft-btn min-h-11 min-w-6 inline-flex items-center justify-center rounded-e-xl border border-slate-300 bg-white px-2 text-sm font-black text-slate-700 hover:bg-slate-50"
+                className="lm-soft-btn min-h-11 min-w-6 inline-flex items-center justify-center rounded-r-xl border border-slate-300 bg-white px-2 text-sm font-black text-slate-700 hover:bg-slate-50"
               >
                 ›
               </button>
@@ -15488,11 +16354,11 @@ function LessonMapRail(props) {
                   if (hasOtherBuilt) setSwitcherOpen(v => !v);
                   else onOpenResource(activeVer);
                 }}
-                data-lm-rounded-s={hasMultiple ? 'xl' : undefined} className={`lm-rail-chip-active min-h-11 inline-flex max-w-[16rem] sm:max-w-[20rem] items-center gap-1 border border-indigo-600 bg-indigo-50 px-2.5 py-1 text-xs font-bold text-indigo-950 transition-colors motion-reduce:transition-none ${hasMultiple ? 'rounded-s-xl border-e-0' : 'rounded-xl'}`}
+                className={`lm-rail-chip-active min-h-11 inline-flex max-w-[16rem] sm:max-w-[20rem] items-center gap-1 border border-indigo-600 bg-indigo-50 px-2.5 py-1 text-xs font-bold text-indigo-950 transition-colors motion-reduce:transition-none ${hasMultiple ? 'rounded-l-xl border-r-0' : 'rounded-xl'}`}
               >
                 <span aria-hidden="true">✓</span>
                 <span className="truncate">{label}{activeVerLabel ? ` · ${activeVerLabel}` : ''}{hasMultiple ? ` (${countsByType[type]})` : ''}</span>
-                {hasOtherBuilt && <span aria-hidden="true" className="ms-0.5 text-xs opacity-80">▾</span>}
+                {hasOtherBuilt && <span aria-hidden="true" className="ms-0.5 text-[10px] opacity-80">▾</span>}
               </button>
               {hasMultiple && (
                 <button
@@ -15502,7 +16368,7 @@ function LessonMapRail(props) {
                   aria-expanded={versionMenuOpen}
                   aria-haspopup="menu"
                   onClick={() => { setSwitcherOpen(false); setMoreMenuOpen(false); setOpenVersionBox(prev => (prev === type ? '' : type)); }}
-                  className="lm-rail-chip-active min-h-11 inline-flex items-center rounded-e-xl border border-indigo-600 bg-indigo-100/80 px-2 py-1 text-xs font-black text-indigo-950 hover:bg-indigo-200/70 transition-colors motion-reduce:transition-none"
+                  className="lm-rail-chip-active min-h-11 inline-flex items-center rounded-r-xl border border-indigo-600 bg-indigo-100/80 px-2 py-1 text-xs font-black text-indigo-950 hover:bg-indigo-200/70 transition-colors motion-reduce:transition-none"
                 >
                   ▾
                 </button>
@@ -15514,7 +16380,7 @@ function LessonMapRail(props) {
                   aria-label={tx('lesson_map.rail_pick_version', 'Switch {box} version', { box: label })}
                   className="lm-surface absolute left-0 top-full z-30 mt-1.5 w-56 rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl"
                 >
-                  <div className="lm-muted px-2 py-1 text-xs font-black uppercase tracking-wider text-slate-500">
+                  <div className="lm-muted px-2 py-1 text-[10px] font-black uppercase tracking-wider text-slate-500">
                     {tx('lesson_map.rail_versions_heading', '{box} versions', { box: label })}
                   </div>
                   {versions.map((ver, vIdx) => {
@@ -15523,7 +16389,7 @@ function LessonMapRail(props) {
                     const displayVerLabel = !isRole && /^v\d+$/.test(verLabel) && ver.title ? String(ver.title).slice(0, 32) : verLabel;
                     return (
                       <button
-                        key={ver.id || vIdx}
+                        key={_lmVersionRowKey(ver, vIdx)}
                         type="button"
                         role="menuitem"
                         data-lesson-map-rail-version-pick={ver.id || `${type}-${vIdx}`}
@@ -15544,7 +16410,7 @@ function LessonMapRail(props) {
                   aria-label={tx('lesson_map.rail_also_built', 'Also built in this lesson')}
                   className="lm-surface absolute left-0 top-full z-30 mt-1.5 max-h-[60vh] w-64 overflow-y-auto rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl"
                 >
-                  <div className="lm-muted px-2 py-1 text-xs font-black uppercase tracking-wider text-slate-500">
+                  <div className="lm-muted px-2 py-1 text-[10px] font-black uppercase tracking-wider text-slate-500">
                     {tx('lesson_map.rail_also_built', 'Also built in this lesson')}
                   </div>
                   {allBuiltEntries.map(entry => {
@@ -15552,7 +16418,7 @@ function LessonMapRail(props) {
                     const cnt = entry.versions.length;
                     return (
                       <button
-                        key={entry.item?.id || entry.type}
+                        key={entry.type}
                         type="button"
                         role="menuitem"
                         data-lesson-map-rail-item={entry.type}
@@ -15562,7 +16428,7 @@ function LessonMapRail(props) {
                         className={`lm-soft-btn flex min-h-11 w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-start text-xs font-bold ${isEntryActive ? 'bg-indigo-50 text-indigo-950' : 'text-slate-800 hover:bg-emerald-50 hover:text-emerald-950'}`}
                       >
                         <span className="truncate"><span aria-hidden="true" className="me-1.5">{isEntryActive ? '✓' : entry.icon}</span>{entry.label}</span>
-                        {cnt > 1 && <span className="text-xs font-black opacity-80">({cnt})</span>}
+                        {cnt > 1 && <span className="text-[10px] font-black opacity-80">({cnt})</span>}
                       </button>
                     );
                   })}
@@ -15604,7 +16470,7 @@ function LessonMapRail(props) {
                 type="button"
                 onClick={() => { if (typeof onOpenTeachLive === 'function') onOpenTeachLive(); }}
                 title={tx('lesson_map.live_pill_title', 'Live class session is active — click to manage room')}
-                data-lm-rounded-s={activeItem && typeof onPushResourceToLive === 'function' ? 'xl' : undefined} className={`lm-pill min-h-11 inline-flex items-center gap-1 border border-emerald-300 bg-emerald-50 px-2.5 py-1 text-xs font-black text-emerald-900 hover:bg-emerald-100 ${activeItem && typeof onPushResourceToLive === 'function' ? 'rounded-s-xl border-e-0' : 'rounded-xl'}`}
+                className={`lm-pill min-h-11 inline-flex items-center gap-1 border border-emerald-300 bg-emerald-50 px-2.5 py-1 text-xs font-black text-emerald-900 hover:bg-emerald-100 ${activeItem && typeof onPushResourceToLive === 'function' ? 'rounded-l-xl border-r-0' : 'rounded-xl'}`}
               >
                 <span aria-hidden="true">📡</span>
                 <span>{tx('lesson_map.live_pill_label', 'Live: {code}', { code: activeSessionCode })}</span>
@@ -15615,7 +16481,7 @@ function LessonMapRail(props) {
                   data-lesson-map-rail-push-live
                   onClick={() => onPushResourceToLive(activeItem)}
                   title={tx('lesson_map.rail_push_live_title', 'Push the current resource to live students')}
-                  className="min-h-11 inline-flex items-center rounded-e-xl border border-emerald-400 bg-emerald-700 px-2.5 py-1 text-xs font-black text-white hover:bg-emerald-700"
+                  className="min-h-11 inline-flex items-center rounded-r-xl border border-emerald-400 bg-emerald-700 px-2.5 py-1 text-[11px] font-black text-white hover:bg-emerald-700"
                 >
                   {tx('lesson_map.rail_push_live', 'Push ↗')}
                 </button>
@@ -15625,18 +16491,6 @@ function LessonMapRail(props) {
         })()}
       </div>
       <div className="lm-rail-actions flex items-center gap-1.5">
-        {safeHistory.length > 0 && typeof onOpenDeliver === 'function' && (
-          <button
-            type="button"
-            data-lesson-map-rail-deliver-quick="true"
-            onClick={() => { setSwitcherOpen(false); setOpenVersionBox(''); setMoreMenuOpen(false); onOpenDeliver(); }}
-            title={tx('lesson_map.rail_deliver_quick_title', 'Print, export, or share this lesson')}
-            className="lm-soft-btn hidden sm:inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-bold text-indigo-900 hover:bg-indigo-100 transition-colors motion-reduce:transition-none"
-          >
-            <span aria-hidden="true">🖨️</span>
-            <span>{tx('lesson_map.print_share', 'Print / Share')}</span>
-          </button>
-        )}
         {(() => {
           const canOfferRailAudit = roleKey === 'teacher' && aiUsable && safeHistory.length > 0 && !latestByType['alignment-report'];
           const hasAddItems = aiUsable && (unbuiltBoxes.length > 0 || canOfferRailAudit);
@@ -15730,7 +16584,7 @@ function LessonMapRail(props) {
                   {hasDeliverItems && (
                     <>
                       {hasAddItems && <div className="my-1 border-t border-slate-200" role="separator" />}
-                      <div className="lm-muted px-2 py-1 text-xs font-black uppercase tracking-wider text-slate-500">
+                      <div className="lm-muted px-2 py-1 text-[10px] font-black uppercase tracking-wider text-slate-500">
                         {tx('lesson_map.rail_deliver_heading', 'Deliver')}
                       </div>
                       {typeof onStartWalkthrough === 'function' && (
@@ -15828,7 +16682,7 @@ function LessonMapRail(props) {
       {alloVoiceActive && (
         <div
           data-lesson-map-rail-voice-strip="true"
-          className="flex w-full flex-wrap items-center justify-between gap-2 border-t border-indigo-100 pt-2 text-xs"
+          className="flex w-full flex-wrap items-center justify-between gap-2 border-t border-indigo-100 pt-2 text-[11px]"
         >
           <div className="flex min-w-0 flex-1 items-center gap-2">
             <span className="lm-pill inline-flex shrink-0 items-center gap-1 rounded-full bg-indigo-100 px-2 py-0.5 font-black text-indigo-900">
@@ -15851,7 +16705,7 @@ function LessonMapRail(props) {
                   type="button"
                   data-rail-voice-chip={phrase}
                   onClick={() => onVoiceQuickCommand(phrase)}
-                  className="lm-soft-btn min-h-11 rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-xs font-bold text-indigo-900 hover:bg-indigo-100"
+                  className="lm-soft-btn min-h-11 rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-[11px] font-bold text-indigo-900 hover:bg-indigo-100"
                 >
                   “{phrase}”
                 </button>
@@ -15912,13 +16766,14 @@ LessonMapView.createWorkspaceActions = function createWorkspaceActions({
       : null,
     onExitToFullWorkspace: () => {
       setLessonMapMode(false);
-      try { if (typeof window !== 'undefined' && typeof window.__alloSafeSetItem === 'function') window.__alloSafeSetItem('alloflow_lesson_map_mode', 'off'); else localStorage.setItem('alloflow_lesson_map_mode', 'off'); } catch (_) {}
-      try { if (typeof window !== 'undefined' && typeof window.__alloSafeSetItem === 'function') window.__alloSafeSetItem('alloflow_teacher_workspace', 'full'); else localStorage.setItem('alloflow_teacher_workspace', 'full'); } catch (_) {}
+      try { localStorage.setItem('alloflow_lesson_map_mode', 'off'); } catch (_) {}
+      try { localStorage.setItem('alloflow_teacher_workspace', 'full'); } catch (_) {}
     },
     onLaunchMathFluency: () => launchFluency('math-fluency-probe', 'math-fluency-', '⏱️ Math Fluency'),
     onLaunchFluencyMaze: () => launchFluency('math-fluency-maze', 'fluency-maze-', '🏰 Fluency Maze'),
-    onLoadFinishedExample: async () => {
+    onLoadFinishedExample: async (canImport) => {
       const packRel = 'allopacks/current/photosynthesis_grade7.allopack.json';
+      try { window.__alloPromoteModule?.('InstructionalContext'); } catch (_) {}
       // The desktop build carries the same verified example as the website.
       // Keep a missing or damaged local copy on the local recovery path.
       const loc = typeof window !== 'undefined' ? window.location : null;
@@ -15937,6 +16792,12 @@ LessonMapView.createWorkspaceActions = function createWorkspaceActions({
         addToast(_lmTx(t, 'lesson_map.example_unavailable', 'Could not load the example. Try Ready-made lessons.'), 'warning');
         return { ok: false };
       }
+      const currentText = String(inputText || '').trim();
+      const isBuiltInSample = ['teacher', 'family', 'independent'].some(rk => _lmRoleStarters(rk).some(st => st.text.trim() === currentText));
+      if ((currentText && !isBuiltInSample) || (typeof canImport === 'function' && !canImport())) {
+        addToast(_lmTx(t, 'lesson_map.example_kept_work', 'Your work is still here. Start a new lesson to try the example.'), 'info');
+        return { ok: false };
+      }
       const imported = await loadProjectFromJson(
         loadedPack.sampleSourceCheck ? { ...loadedPack, history: [loadedPack.sampleSourceCheck, ...loadedPack.history] } : loadedPack,
         _lmTx(t, 'lesson_map.example_loaded', 'Photosynthesis is ready. Choose an activity to preview it.')
@@ -15946,9 +16807,7 @@ LessonMapView.createWorkspaceActions = function createWorkspaceActions({
         if (!packInputText) {
           const simp = loadedPack.history.find(h => h && h.type === 'simplified' && h.data);
           const fallbackText = typeof simp?.data === 'string' ? simp.data : (simp?.data?.text || simp?.data?.passage || loadedPack.sourceTopic || 'Photosynthesis');
-          const currentText = String(inputText || '').trim();
-          const isBuiltInSample = ['teacher', 'family', 'independent'].some(rk => _lmRoleStarters(rk).some(st => st.text.trim() === currentText));
-          if (fallbackText && (currentText.length < 20 || isBuiltInSample)) setInputText(String(fallbackText).slice(0, 6000));
+          if (fallbackText) setInputText(String(fallbackText).slice(0, 6000));
         }
         setLessonMapMode(true);
         setLessonMapSurface('map');

@@ -75,7 +75,7 @@ beforeAll(async () => {
   React = require2(resolve(modulesDir, 'react'));
   ReactDOMClient = require2(resolve(modulesDir, 'react-dom/client'));
   ({ act } = require2(resolve(modulesDir, 'react-dom/test-utils')));
-  axe = require2(resolve(modulesDir, 'axe-core'));
+  try { axe = require2(resolve(modulesDir, 'axe-core')); } catch { axe = require2('axe-core'); }
   global.React = window.React = React;
   global.IS_REACT_ACT_ENVIRONMENT = true;
   window.AlloIcons = new Proxy({}, { get: () => () => null });

@@ -89,7 +89,7 @@ window.StemLab = window.StemLab || {
     if (!document.getElementById('allo-machinelab-a11y-css')) {
       var a11ySt = document.createElement('style');
       a11ySt.id = 'allo-machinelab-a11y-css';
-      a11ySt.textContent = "[data-stem-tool-shell=\"machineLab\"] :is(button,input,select,summary){touch-action:manipulation}[data-stem-tool-shell=\"machineLab\"] :where(button,a,label,input,select,textarea,summary){touch-action:manipulation}@media (forced-colors:active){[data-stem-tool-shell=\"machineLab\"] :is(button,input,select,summary,a,textarea,[tabindex]):focus-visible{outline:3px solid Highlight!important;outline-offset:2px}}@media print{[data-stem-tool-shell=\"machineLab\"] :is(button,[role=\"tablist\"],input[type=\"range\"]){display:none!important}[data-stem-tool-shell=\"machineLab\"],[data-stem-tool-shell=\"machineLab\"] *{background:#fff!important;background-image:none!important;color:#000!important;box-shadow:none!important}[data-stem-tool-shell=\"machineLab\"] :is(canvas,svg,table){break-inside:avoid;max-width:100%}}";
+      a11ySt.textContent = "[data-stem-tool-shell=\"machineLab\"] :is(button,input,select,summary){touch-action:manipulation}[data-stem-tool-shell=\"machineLab\"] :where(button,a,label,input,select,textarea,summary){touch-action:manipulation}@media (forced-colors:active){[data-stem-tool-shell=\"machineLab\"] :is(button,input,select,summary,a,textarea,[tabindex]):focus-visible{outline:3px solid Highlight!important;outline-offset:2px}}";
       document.head.appendChild(a11ySt);
     }
   })();
@@ -5031,29 +5031,6 @@ window.StemLab = window.StemLab || {
     return f * f;
   }
 
-  function clampMachineDpr(raw) {
-    var n = Number(raw);
-    if (!Number.isFinite(n) || n <= 0) return 1;
-    return Math.max(1, Math.min(2.5, n));
-  }
-  function syncMachineCanvasHiDpi(canvas, cssW, cssH, dprOverride) {
-    var dpr = clampMachineDpr(dprOverride != null ? dprOverride : ((typeof window !== 'undefined' && window.devicePixelRatio) || 1));
-    var w = Math.max(1, Math.round(Number(cssW) || (canvas && canvas.clientWidth) || 340));
-    var hgt = Math.max(1, Math.round(Number(cssH) || (canvas && canvas.clientHeight) || 72));
-    var bw = Math.round(w * dpr);
-    var bh = Math.round(hgt * dpr);
-    if (canvas) {
-      if (canvas.width !== bw) canvas.width = bw;
-      if (canvas.height !== bh) canvas.height = bh;
-      if (canvas.setAttribute) canvas.setAttribute('data-machinelab-dpr', String(dpr));
-      try {
-        var c2 = canvas.getContext && canvas.getContext('2d');
-        if (c2 && typeof c2.setTransform === 'function') c2.setTransform(dpr, 0, 0, dpr, 0, 0);
-      } catch (_) {}
-    }
-    return { dpr: dpr, cssWidth: w, cssHeight: hgt, backingWidth: bw, backingHeight: bh };
-  }
-
   function makeCanvasTexture(THREE, size, paint) {
     if (typeof document === 'undefined' || !THREE || typeof THREE.CanvasTexture !== 'function') return null;
     var c;
@@ -5109,7 +5086,7 @@ window.StemLab = window.StemLab || {
     try {
       c = document.createElement('canvas');
       if (c.setAttribute) c.setAttribute('aria-hidden', 'true');
-      syncMachineCanvasHiDpi(c, 256, 128);
+      c.width = 256; c.height = 128;
       g = c.getContext('2d');
       if (!g) return null;
     } catch (e) { return null; }
@@ -8689,56 +8666,9 @@ window.StemLab = window.StemLab || {
     return MachineLabLifecycleGuard;
   }
 
-  function _mlCsvCell(v) {
-    var s = String(v == null ? '' : v);
-    if (/^[\s\u00A0\uFEFF]*[=+\-@|\t\r]/.test(s)) s = "'" + s;
-    return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
-  }
-
-  function compareSimpleMachinesTable(loadN, mu) {
-    var load = Math.max(10, Math.min(10000, Number(loadN) || 200));
-    var friction = Math.max(0, Math.min(0.8, mu != null ? Number(mu) : 0.15));
-    var presets = [
-      { id: 'lever', label: 'Class 1 Lever (3:1)', ima: 3.0, effBase: 0.96 },
-      { id: 'pulley', label: 'Block & Tackle (4 strands)', ima: 4.0, effBase: 0.90 },
-      { id: 'ramp', label: 'Inclined Plane (1:4 slope)', ima: 4.0, effBase: 0.85 },
-      { id: 'wheel', label: 'Wheel & Axle (5:1)', ima: 5.0, effBase: 0.92 },
-      { id: 'wedge', label: 'Splitting Wedge (6:1)', ima: 6.0, effBase: 0.65 },
-      { id: 'screw', label: 'Jack Screw (12:1)', ima: 12.0, effBase: 0.45 }
-    ];
-    var rows = presets.map(function (p) {
-      var eff = Math.max(0.15, Math.min(0.99, p.effBase * (1 - friction * 0.45)));
-      var ama = Math.round(p.ima * eff * 100) / 100;
-      var effortN = Math.round((load / ama) * 10) / 10;
-      var effPct = Math.round(eff * 1000) / 10;
-      return {
-        id: p.id,
-        label: p.label,
-        loadN: load,
-        ima: p.ima,
-        ama: ama,
-        efficiencyPct: effPct,
-        effortForceN: effortN,
-        frictionLossPct: Math.round((100 - effPct) * 10) / 10
-      };
-    });
-    return { loadN: load, mu: friction, rows: rows };
-  }
-
-  function machineComparisonToCsv(table) {
-    var data = table && Array.isArray(table.rows) ? table : compareSimpleMachinesTable(200, 0.15);
-    var lines = [['Machine', 'Load (N)', 'IMA', 'AMA', 'Efficiency (%)', 'Effort Force (N)', 'Friction Loss (%)'].map(_mlCsvCell).join(',')];
-    data.rows.forEach(function (r) {
-      lines.push([r.label, r.loadN, r.ima, r.ama, r.efficiencyPct, r.effortForceN, r.frictionLossPct].map(_mlCsvCell).join(','));
-    });
-    return lines.join('\r\n');
-  }
-
   var _mlPureEngine = _mlDeepFreeze({
     computeFrictionEfficiencyLab: computeFrictionEfficiencyLab,
     computeCompoundMachineLab: computeCompoundMachineLab,
-    compareSimpleMachinesTable: compareSimpleMachinesTable,
-    machineComparisonToCsv: machineComparisonToCsv,
     evaluateMachineLabCoach: evaluateMachineLabCoach,
     imaPresets: ML_IMA_PRESETS,
     imaForecast: ML_IMA_FORECAST,
@@ -8803,7 +8733,6 @@ window.StemLab = window.StemLab || {
 
     // Exposed for tests: the pure model, with no DOM or React in sight.
     _math: _machineMath,
-    _hidpi: { clampDpr: clampMachineDpr, syncCanvasHiDpi: syncMachineCanvasHiDpi },
     _benchFigure: benchFigure,
     _figAmount: figAmount,
     _resolveBand: resolveBand,
@@ -8968,7 +8897,7 @@ window.StemLab = window.StemLab || {
           return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>';
         }).join('');
         var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
-          '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; object-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'">' +
+          '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'; object-src \'none\'">' +
           '<meta name="referrer" content="no-referrer"><title>Machine Lab Engineering Sheet</title>' +
           '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:780px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#92400e;margin:0 0 6px;}h2{color:#b45309;margin:18px 0 6px;font-size:16px;}.idbar{display:flex;flex-wrap:wrap;gap:14px;border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;margin:12px 0;font-size:13px;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#fffbeb;}.box{border:1.5px solid #d97706;border-radius:8px;padding:12px;background:#fffbeb;margin-top:14px;}@media print{body{margin:0;}}@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;}}@media (forced-colors: active){.box,.idbar,th,td{border-color:CanvasText;}}</style></head><body><main>' +
           '<h1>AlloFlow Machine Lab Sheet</h1>' +
@@ -9321,17 +9250,17 @@ window.StemLab = window.StemLab || {
           screw: __alloT('stem.machinelab.station_cue_screw', 'Follow one turn of the thread.')
         };
         return h('section', { key: 'station-chooser', className: 'ml-station-chooser', 'data-ml-station-chooser': '', 'aria-labelledby': 'ml-station-chooser-title',
-          style: { marginBottom: 18, color: T.text, '--ml-chooser-focus': T.text } }, [
-          h('h2', { key: 'title', id: 'ml-station-chooser-title', style: { margin: '0 0 6px', fontSize: 24, lineHeight: 1.35, fontWeight: 850, overflowWrap: 'anywhere' } },
+          style: { marginBottom: 10, color: T.text, '--ml-chooser-focus': T.text } }, [
+          h('h2', { key: 'title', id: 'ml-station-chooser-title', style: { margin: '0 0 4px', fontSize: 21, lineHeight: 1.3, fontWeight: 850, overflowWrap: 'anywhere' } },
             __alloT('stem.machinelab.station_explore_title', 'Choose a machine to explore')),
-          h('p', { key: 'intro', style: { margin: '0 0 14px', fontSize: 14, lineHeight: 1.55, overflowWrap: 'anywhere' } },
+          h('p', { key: 'intro', style: { margin: '0 0 8px', fontSize: 13, lineHeight: 1.45, overflowWrap: 'anywhere' } },
             __alloT('stem.machinelab.station_explore_intro', 'Pick a station, change one setting, and watch how the motion changes.')),
           h('div', {
           key: 'tabs', className: 'ml-bench-tabs',
           role: 'tablist',
           'aria-label': __alloT('stem.machinelab.aria_benchlist', 'Simple machine benches'),
           style: {
-            display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 10
+            display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8
           }
         }, BENCHES.map(function (b, stationIndex) {
           var active = b.id === bench.id;
@@ -9356,14 +9285,14 @@ window.StemLab = window.StemLab || {
             'aria-selected': active ? 'true' : 'false',
             onClick: function () { updMulti({ bench: b.id, benchPrediction: '', benchChoice: null, benchResult: null, shopAnimating: false, shopMotionProgress: null, shopClueBench: null }); },
             style: {
-              position: 'relative', minWidth: 0, minHeight: 134, padding: 14, borderRadius: 14, cursor: 'pointer',
+              position: 'relative', minWidth: 0, minHeight: 96, padding: 10, borderRadius: 12, cursor: 'pointer',
               border: '2px solid ' + (active ? T.accent : T.border), textAlign: 'left',
               background: active ? T.bg : T.card, color: T.text,
-              font: 'inherit', display: 'grid', gridTemplateColumns: '64px minmax(0,1fr)',
-              alignContent: 'center', alignItems: 'center', gap: '8px 12px', overflowWrap: 'anywhere'
+              font: 'inherit', display: 'grid', gridTemplateColumns: '54px minmax(0,1fr)',
+              alignContent: 'center', alignItems: 'center', gap: '4px 10px', overflowWrap: 'anywhere'
             }
           }, [
-            h('span', { key: 'preview', className: 'ml-station-card-preview', 'aria-hidden': 'true', style: { gridRow: '1 / span 2', width: 64, height: 64, display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 12, background: active ? T.accent : T.bg } }, benchPreview(b.id, active)),
+            h('span', { key: 'preview', className: 'ml-station-card-preview', 'aria-hidden': 'true', style: { gridRow: '1 / span 2', width: 54, height: 54, display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 10, background: active ? T.accent : T.bg } }, benchPreview(b.id, active)),
             h('span', { key: 'l', id: 'ml-station-name-' + b.id, style: { minWidth: 0, lineHeight: 1.35 } }, [
               h('span', { key: 'n', style: { display: 'block', fontSize: 11, fontWeight: 750, letterSpacing: 0.5, textTransform: 'uppercase' } },
                 __alloT('stem.machinelab.station', 'Station ') + (stationIndex + 1)),
@@ -9386,7 +9315,7 @@ window.StemLab = window.StemLab || {
       function bandPicker() {
         return h('div', {
           key: 'bandpick',
-          style: { display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 6, marginBottom: 12 }
+          style: { display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 6, marginBottom: 6 }
         }, [
           h('span', { key: 'lbl', style: { fontSize: 12, color: T.dim, fontWeight: 700 } },
             __alloT('stem.machinelab.reading_level', 'Level:')),
@@ -13574,7 +13503,7 @@ window.StemLab = window.StemLab || {
           'aria-label': __alloT('stem.machinelab.aria_views', 'Machine Lab sections'),
           style: {
             display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(115px, 1fr))',
-            gap: 6, marginBottom: 14, padding: 5, borderRadius: 14,
+            gap: 5, marginBottom: 8, padding: 4, borderRadius: 12,
             border: '1px solid ' + T.border, background: T.card
           }
         }, views.map(function (v, viewIndex) {
@@ -15214,57 +15143,6 @@ window.StemLab = window.StemLab || {
                   __alloT('stem.machinelab.aria_traj3', ' metres, flight time ') + fmt(s.flightTime, 1) +
                   __alloT('stem.machinelab.aria_traj4', ' seconds.')
               }, trajectoryGraph(s)),
-              h('canvas', {
-                key: 'g-hidpi',
-                'aria-hidden': 'true',
-                'data-machinelab-hidpi-canvas': 'true',
-                'data-machinelab-dpr': String(clampMachineDpr((typeof window !== 'undefined' && window.devicePixelRatio) || 1)),
-                style: { width: '100%', height: 54, display: 'block', marginTop: 6, borderRadius: 8, border: '1px solid ' + T.border },
-                ref: function (cv) {
-                  if (!cv) return;
-                  var paintStrip = function () {
-                    if (!cv.isConnected) {
-                      if (cv._mlRo) { try { cv._mlRo.disconnect(); } catch (_) {} cv._mlRo = null; }
-                      return;
-                    }
-                    var cssW = cv.clientWidth || (cv.parentElement && cv.parentElement.clientWidth) || 340;
-                    var m = syncMachineCanvasHiDpi(cv, cssW, 54);
-                    var c2 = null;
-                    try { c2 = cv.getContext && cv.getContext('2d'); } catch (_) { c2 = null; }
-                    if (!c2) return;
-                    var W = m.cssWidth, H = m.cssHeight;
-                    c2.clearRect(0, 0, W, H);
-                    c2.fillStyle = T.bg;
-                    c2.fillRect(0, 0, W, H);
-                    var pts = (cv._mlPath && cv._mlPath.length > 1) ? cv._mlPath : [];
-                    if (pts.length < 2) return;
-                    var maxX = 1, maxV = 1;
-                    for (var i = 0; i < pts.length; i++) {
-                      if (pts[i].x > maxX) maxX = pts[i].x;
-                      if ((pts[i].v || 0) > maxV) maxV = pts[i].v;
-                    }
-                    c2.strokeStyle = T.effort;
-                    c2.lineWidth = 2;
-                    c2.beginPath();
-                    for (var j = 0; j < pts.length; j++) {
-                      var px = 12 + (pts[j].x / maxX) * (W - 24);
-                      var py = (H - 12) - ((pts[j].v || 0) / maxV) * (H - 22);
-                      if (j === 0) c2.moveTo(px, py); else c2.lineTo(px, py);
-                    }
-                    c2.stroke();
-                  };
-                  cv._mlPath = s && Array.isArray(s.path) ? s.path : [];
-                  cv._mlPaint = paintStrip;
-                  paintStrip();
-                  if (!cv._mlRo && typeof ResizeObserver === 'function') {
-                    cv._mlRo = new ResizeObserver(function () {
-                      if (!cv.isConnected) { try { cv._mlRo.disconnect(); } catch (_) {} cv._mlRo = null; return; }
-                      if (typeof cv._mlPaint === 'function') cv._mlPaint();
-                    });
-                    cv._mlRo.observe(cv.parentElement || cv);
-                  }
-                }
-              }),
               ((d.showOverlay !== false) && (Array.isArray(d.shotHistory) ? d.shotHistory : []).length > 1) ? h('p', {
                 key: 'ovtxt',
                 style: { margin: '6px 0 0', fontSize: 12, color: T.dim, lineHeight: 1.5 }
@@ -16076,6 +15954,106 @@ window.StemLab = window.StemLab || {
         var completed = Object.keys(d.provenBenches || {}).length;
         return h('div', { key: 'machview' }, [
           benchTabs(),
+          // ── Ideal Mechanical Advantage & Work Conservation Proof Bench (non-spoiler, Machine Shop view only) ──
+          (!d.benchPrediction) && (function () {
+            var mb = (d._maBench && typeof d._maBench === 'object') ? d._maBench : {};
+            var RIGS = [
+              { id: 'balanced', label: __alloT('stem.machinelab.ma_balanced', '1:1 Seesaw (1.0m / 1.0m)'), dIn: 1.0, dOut: 1.0, loadN: 200 },
+              { id: 'lever3', label: __alloT('stem.machinelab.ma_lever3', '3:1 Lever (3.0m / 1.0m)'), dIn: 3.0, dOut: 1.0, loadN: 200 },
+              { id: 'pulley4', label: __alloT('stem.machinelab.ma_pulley4', '4-Strand Pulley (4.0m / 1.0m)'), dIn: 4.0, dOut: 1.0, loadN: 200 },
+              { id: 'ramp5', label: __alloT('stem.machinelab.ma_ramp5', '5:1 Ramp (5.0m / 1.0m)'), dIn: 5.0, dOut: 1.0, loadN: 200 }
+            ];
+            var curR = RIGS.filter(function (r) { return r.id === mb.id; })[0] || RIGS[0];
+            var dIn = (typeof mb.dIn === 'number' && mb.dIn >= 0.5 && mb.dIn <= 12) ? mb.dIn : curR.dIn;
+            var dOut = (typeof mb.dOut === 'number' && mb.dOut >= 0.5 && mb.dOut <= 4) ? mb.dOut : curR.dOut;
+            var loadN = (typeof mb.loadN === 'number' && mb.loadN >= 50 && mb.loadN <= 1000) ? mb.loadN : curR.loadN;
+            var base = (mb.baseline && typeof mb.baseline === 'object' && mb.baseline.dOut > 0) ? mb.baseline : null;
+            var ima = dIn / dOut;
+            var fIn = loadN / ima;
+            var workJ = loadN * dOut;
+            var baseIma = base ? (base.dIn / base.dOut) : null;
+            var baseFin = base ? (base.loadN / baseIma) : null;
+            var baseWork = base ? (base.loadN * base.dOut) : null;
+            var maxFin = Math.max(400, fIn, baseFin || 0);
+            var barW = Math.max(8, Math.min(336, (fIn / maxFin) * 336));
+            var baseX = baseFin != null ? (108 + Math.max(4, Math.min(336, (baseFin / maxFin) * 336))) : null;
+            var boxBg = isContrast ? '#000000' : (isDark ? '#0f172a' : '#fffbeb');
+            var cardBg = isContrast ? '#000000' : (isDark ? '#1e293b' : '#ffffff');
+            var ink = isContrast ? '#ffff00' : (isDark ? '#f8fafc' : '#0f172a');
+            var subInk = isContrast ? '#ffffff' : (isDark ? '#cbd5e1' : '#334155');
+            var borderCol = isContrast ? '#ffff00' : (isDark ? '#475569' : '#fcd34d');
+            var commitMb = function (patch, msg) {
+              var next = Object.assign({ id: curR.id, dIn: dIn, dOut: dOut, loadN: loadN, baseline: base }, patch);
+              upd('_maBench', next);
+              if (msg && typeof announceToSR === 'function') announceToSR(msg);
+            };
+            return h('section', {
+              key: 'ma-proof-bench',
+              'data-machine-ma-bench': 'true',
+              'aria-label': __alloT('stem.machinelab.ma_region_aria', 'Ideal Mechanical Advantage and Work Conservation Proof Bench'),
+              style: { marginBottom: 12, padding: 12, borderRadius: 14, background: boxBg, border: (isContrast ? '2px solid ' : '1px solid ') + borderCol, color: ink, maxWidth: '100%', boxSizing: 'border-box', overflowX: 'clip', overflowWrap: 'anywhere' }
+            }, [
+              h('div', { key: 'head', style: { display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, marginBottom: 6 } }, [
+                h('h3', { key: 't', style: { margin: 0, fontSize: 14, fontWeight: 900, color: isContrast ? '#ffff00' : (isDark ? '#fcd34d' : '#92400e') } }, __alloT('stem.machinelab.ma_title', 'Ideal Mechanical Advantage & Work Conservation Proof Bench')),
+                h('span', { key: 'f', style: { fontSize: 11.5, fontFamily: 'monospace', color: subInk, overflowWrap: 'anywhere' } }, __alloT('stem.machinelab.ma_formula', 'IMA = d_in / d_out \u00b7 F_in = F_load / IMA \u00b7 W = F\u00b7d'))
+              ]),
+              h('div', { key: 'btns', role: 'group', 'aria-label': __alloT('stem.machinelab.ma_group_aria', 'Mechanical advantage distance-force trials'), style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8 } }, RIGS.map(function (r) {
+                var on = curR.id === r.id && Math.abs(dIn - r.dIn) < 0.01 && Math.abs(dOut - r.dOut) < 0.01 && Math.abs(loadN - r.loadN) < 0.1;
+                return h('button', {
+                  key: r.id, type: 'button', 'data-machine-ma-trial': r.id, 'aria-pressed': on ? 'true' : 'false',
+                  onClick: function () { commitMb({ id: r.id, dIn: r.dIn, dOut: r.dOut, loadN: r.loadN }, r.label); },
+                  style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: on ? (isContrast ? '#ffff00' : '#b45309') : cardBg, color: on ? (isContrast ? '#000000' : '#ffffff') : ink, border: '1.5px solid ' + borderCol }
+                }, r.label);
+              }).concat([
+                h('button', {
+                  key: 'dd', type: 'button', 'data-machine-ma-trial': 'double-dist',
+                  onClick: function () { commitMb({ id: 'custom', dIn: Math.min(12, dIn * 2), baseline: base || { id: curR.id, dIn: dIn, dOut: dOut, loadN: loadN } }, __alloT('stem.machinelab.ma_sr_dist', 'Doubled effort distance; required effort force halved while work stayed conserved.')); },
+                  style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: isContrast ? '#000000' : '#0369a1', color: isContrast ? '#ffff00' : '#ffffff', border: '1.5px solid ' + (isContrast ? '#ffff00' : '#38bdf8') }
+                }, __alloT('stem.machinelab.ma_double_dist', '2\u00d7 Effort Distance (0.5\u00d7 F_in)')),
+                h('button', {
+                  key: 'dl', type: 'button', 'data-machine-ma-trial': 'double-load',
+                  onClick: function () { commitMb({ id: 'custom', loadN: Math.min(1000, loadN * 2), baseline: base || { id: curR.id, dIn: dIn, dOut: dOut, loadN: loadN } }, __alloT('stem.machinelab.ma_sr_load', 'Doubled lifted load; effort force and work both doubled while IMA stayed fixed.')); },
+                  style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: isContrast ? '#000000' : '#4338ca', color: isContrast ? '#ffff00' : '#ffffff', border: '1.5px solid ' + (isContrast ? '#ffff00' : '#818cf8') }
+                }, __alloT('stem.machinelab.ma_double_load', '2\u00d7 Load Force (2\u00d7 W)')),
+                h('button', {
+                  key: 'fr', type: 'button', 'data-machine-ma-action': 'freeze',
+                  onClick: function () { commitMb({ baseline: { id: curR.id, dIn: dIn, dOut: dOut, loadN: loadN } }, __alloT('stem.machinelab.ma_sr_frozen', 'Mechanical advantage baseline frozen.')); },
+                  style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: cardBg, color: ink, border: '1.5px solid ' + borderCol }
+                }, __alloT('stem.machinelab.ma_freeze', 'Freeze Baseline')),
+                base ? h('button', {
+                  key: 'rs', type: 'button', 'data-machine-ma-action': 'restore',
+                  onClick: function () { commitMb({ id: base.id, dIn: base.dIn, dOut: base.dOut, loadN: base.loadN }, __alloT('stem.machinelab.ma_sr_restored', 'Mechanical advantage baseline restored.')); },
+                  style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: isContrast ? '#000000' : '#fef3c7', color: isContrast ? '#ffff00' : '#78350f', border: '1.5px solid ' + (isContrast ? '#ffff00' : '#d97706') }
+                }, __alloT('stem.machinelab.ma_restore', 'Restore Baseline')) : null,
+                base ? h('button', {
+                  key: 'cl', type: 'button', 'data-machine-ma-action': 'clear',
+                  onClick: function () { commitMb({ baseline: null }, __alloT('stem.machinelab.ma_sr_cleared', 'Mechanical advantage baseline cleared.')); },
+                  style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: cardBg, color: subInk, border: '1px solid ' + borderCol }
+                }, __alloT('stem.machinelab.ma_clear', 'Clear Baseline')) : null
+              ])),
+              h('div', { key: 'svgwrap', role: 'img', 'aria-label': __alloT('stem.machinelab.ma_svg_aria', 'Required effort force bar in newtons comparing current mechanical advantage against any frozen baseline.') }, [
+                h('svg', { key: 'svg', 'aria-hidden': 'true', focusable: 'false', 'data-machine-ma-svg': 'true', viewBox: '0 0 460 66', style: { width: '100%', maxWidth: '100%', height: 'auto', display: 'block', overflow: 'hidden', borderRadius: 8, background: cardBg, border: '1px solid ' + borderCol, marginBottom: 8 } }, [
+                  h('text', { key: 'lbl', x: 10, y: 20, fill: ink, fontSize: 10, fontWeight: 800 }, 'EFFORT (N)'),
+                  h('rect', { key: 'trk', x: 108, y: 10, width: 336, height: 18, rx: 4, fill: isContrast ? '#000000' : (isDark ? '#0b1220' : '#fef3c7'), stroke: borderCol, strokeWidth: 1 }),
+                  h('rect', { key: 'bar', x: 108, y: 10, width: barW, height: 18, rx: 4, fill: isContrast ? '#ffff00' : '#b45309' }),
+                  baseX !== null ? h('line', { key: 'bm', x1: baseX, y1: 6, x2: baseX, y2: 34, stroke: isContrast ? '#00ff00' : '#0369a1', strokeWidth: 2, strokeDasharray: '3 2' }) : null,
+                  h('text', { key: 'l1', x: 108, y: 46, fill: ink, fontSize: 10, fontWeight: 800 }, 'F_in = ' + fIn.toFixed(1) + ' N \u00b7 IMA = ' + ima.toFixed(2) + '\u00d7 \u00b7 Work W = ' + Math.round(workJ) + ' J'),
+                  h('text', { key: 'l2', x: 108, y: 60, fill: subInk, fontSize: 10, fontWeight: 700 }, base ? ('Baseline: ' + baseFin.toFixed(1) + ' N \u00b7 F_in ' + (fIn / baseFin).toFixed(2) + '\u00d7 \u00b7 IMA ' + (ima / baseIma).toFixed(2) + '\u00d7 \u00b7 W ' + (workJ / baseWork).toFixed(2) + '\u00d7') : __alloT('stem.machinelab.ma_hint', 'Freeze 1:1 Seesaw, then test 2\u00d7 Distance (F_in 0.50\u00d7 \u00b7 W 1.00\u00d7).'))
+                ])
+              ]),
+              h('div', { key: 'cards', style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 150px), 1fr))', gap: 8 } }, [
+                { id: 'effort', k: __alloT('stem.machinelab.ma_card_effort', 'Required Effort (F_in)'), v: fIn.toFixed(1) + ' N', sub: 'Lifting ' + loadN + ' N load (' + ima.toFixed(2) + '\u00d7 IMA)' },
+                { id: 'work', k: __alloT('stem.machinelab.ma_card_work', 'Mechanical Work (W)'), v: Math.round(workJ) + ' J', sub: 'd_in ' + dIn.toFixed(1) + ' m \u00b7 d_out ' + dOut.toFixed(1) + ' m' },
+                { id: 'ratio', k: __alloT('stem.machinelab.ma_card_ratio', 'Ratio vs Baseline'), v: base ? ('F_in ' + (fIn / baseFin).toFixed(2) + '\u00d7 \u00b7 W ' + (workJ / baseWork).toFixed(2) + '\u00d7') : '\u2014', sub: base ? ('IMA ' + (ima / baseIma).toFixed(2) + '\u00d7 (Base ' + baseFin.toFixed(1) + ' N)') : __alloT('stem.machinelab.ma_no_base', 'No baseline frozen') }
+              ].map(function (card) {
+                return h('div', { key: card.id, 'data-machine-ma-delta': card.id, style: { padding: '8px 10px', borderRadius: 10, background: cardBg, border: '1px solid ' + borderCol, minWidth: 0 } }, [
+                  h('div', { key: 'k', style: { fontSize: 11, fontWeight: 700, color: subInk } }, card.k),
+                  h('div', { key: 'v', style: { fontSize: 15, fontWeight: 900, color: ink, fontVariantNumeric: 'tabular-nums' } }, card.v),
+                  h('div', { key: 's', style: { fontSize: 11, color: subInk } }, card.sub)
+                ]);
+              }))
+            ]);
+          })(),
           h('style', { key: 'station-controls' },
             '.ml-station-range{-webkit-appearance:none;appearance:none;display:block;box-sizing:border-box;background:transparent;border:0;border-radius:6px;padding:0}' +
             '.ml-station-range::-webkit-slider-runnable-track{height:8px;border:1px solid var(--ml-setting-border);border-radius:99px;background:linear-gradient(to right,var(--ml-setting-ink) 0%,var(--ml-setting-ink) var(--ml-setting-fill),var(--ml-setting-rest) var(--ml-setting-fill),var(--ml-setting-rest) 100%)}' +
@@ -16084,7 +16062,7 @@ window.StemLab = window.StemLab || {
             '.ml-station-range::-moz-range-thumb{box-sizing:border-box;width:24px;height:24px;border:4px solid var(--ml-setting-rest);border-radius:50%;background:var(--ml-setting-ink);box-shadow:0 0 0 2px var(--ml-setting-ink)}' +
             '.ml-station-range:focus-visible{outline:3px solid var(--ml-setting-ink);outline-offset:2px}' +
             '@media(forced-colors:active){.ml-station-range{forced-color-adjust:none;--ml-setting-ink:Highlight!important;--ml-setting-rest:Canvas!important;--ml-setting-border:CanvasText!important}.ml-setting-scale>span>span:first-child{background:CanvasText!important}.ml-setting-track [data-ml-saved-marker]{color:CanvasText!important}.ml-setting-track [data-ml-saved-marker] path{fill:Canvas}}'),
-          h('style', {key:'shop-layout'}, '.ml-shop-station-card{grid-column:1;grid-row:1}.ml-shop-observation{grid-column:1/-1;grid-row:2}.ml-shop-advantage-card{grid-column:2;grid-row:1}.ml-shop-station-icon svg{width:44px;height:44px;max-width:100%;max-height:100%}.ml-shop-guide{display:block;margin-top:12px;padding-top:12px;border-top:1px dashed;font-size:14px;line-height:1.6}.ml-shop-observation h3>span{min-width:0}@media(max-width:600px){.ml-shop-world .ml-shop-bay{height:250px!important;min-height:220px!important;flex:0 0 auto!important}.ml-shop-world .ml-shop-legend{position:relative!important;left:auto!important;bottom:auto!important;align-self:flex-start;margin:8px 0 0}}@media(max-width:1000px){.ml-shop-advantage-card{grid-template-columns:minmax(0,1fr)!important}.ml-shop-ma-value{grid-column:1!important;grid-row:2!important;font-size:28px!important;text-align:left!important}}@media(max-width:800px){.ml-shop-world .ml-shop-hud{grid-template-columns:minmax(0,1fr)!important}.ml-shop-advantage-card{grid-column:1;grid-row:2}.ml-shop-observation{grid-row:3}}@media(max-width:440px){.ml-shop-station-card{flex-direction:column;align-items:flex-start!important;padding:12px!important}.ml-shop-advantage-card{padding:12px!important}.ml-shop-ma-value{font-size:22px!important}.ml-shop-observation{padding:12px!important;font-size:16px!important}.ml-shop-observation h3{font-size:18px!important}}@media(forced-colors:active){.ml-shop-observation svg{color:CanvasText!important}}'),
+          h('style', {key:'shop-layout'}, '.ml-shop-station-card{grid-column:1;grid-row:1}.ml-shop-observation{grid-column:1/-1;grid-row:2}.ml-shop-advantage-card{grid-column:2;grid-row:1}.ml-shop-station-icon svg{width:44px;height:44px;max-width:100%;max-height:100%}.ml-shop-guide{display:block;margin-top:12px;padding-top:12px;border-top:1px dashed;font-size:14px;line-height:1.6}.ml-shop-observation h3>span{min-width:0}@media(max-width:600px){.ml-shop-world .ml-shop-bay{height:250px!important;min-height:220px!important;flex:0 0 auto!important}.ml-shop-world .ml-shop-legend{position:relative!important;left:auto!important;bottom:auto!important;align-self:flex-start;margin:8px 0 0}}@media(max-width:1000px){.ml-shop-advantage-card{grid-template-columns:minmax(0,1fr)!important}.ml-shop-ma-value{grid-column:1!important;grid-row:2!important;font-size:28px!important;text-align:left!important}}@media(max-width:800px){.ml-shop-world .ml-shop-hud{grid-template-columns:minmax(0,1fr)!important}.ml-shop-advantage-card{grid-column:1;grid-row:2}.ml-shop-observation{grid-row:3}}@media(max-width:440px){.ml-shop-station-card{flex-direction:column;align-items:flex-start!important;padding:12px!important}.ml-shop-advantage-card{padding:12px!important}.ml-shop-ma-value{font-size:22px!important}.ml-shop-observation{padding:12px!important;font-size:16px!important}.ml-shop-observation h3{font-size:18px!important}}@media(forced-colors:active){.ml-shop-observation svg{color:CanvasText!important}[data-machine-ma-bench]{background:Canvas!important;color:CanvasText!important;border:1px solid CanvasText!important}[data-machine-ma-bench] button{background:ButtonFace!important;color:ButtonText!important;border:1px solid ButtonText!important}[data-machine-ma-bench] button[aria-pressed="true"]{background:Highlight!important;color:HighlightText!important;border-color:Highlight!important}}'),
           h('div', {
             key: 'world', ref: shopFsRef, className:'ml-shop-world', id: 'ml-shop-panel', role: 'tabpanel',
             'aria-labelledby': 'ml-bench-tab-' + bench.id,
@@ -19289,8 +19267,8 @@ window.StemLab = window.StemLab || {
 
       return h('div', {
         style: {
-          background: T.bg, color: T.text, padding: 16,
-          minHeight: '100%', fontFamily: 'system-ui, sans-serif'
+          background: T.bg, color: T.text, padding: 10,
+          minHeight: '100%', fontFamily: 'system-ui, sans-serif', overflowX: 'clip'
         }
       }, [
         h(mlLifecycleGuardComponent(React), {
@@ -19307,7 +19285,7 @@ window.StemLab = window.StemLab || {
         }),
         tutorial,
         h('div', { key: 'hd', className: 'ml-hero-deck', style: {
-          marginBottom: 12, padding: '15px 17px', borderRadius: 16,
+          marginBottom: 8, padding: '10px 14px', borderRadius: 14,
           border: '1px solid ' + T.border,
           background: isContrast ? T.card : (isDark ? 'linear-gradient(135deg,#111827 0%,#1e293b 52%,#332110 100%)' : 'linear-gradient(135deg,#ffffff 0%,#fffbeb 58%,#ffedd5 100%)'),
           boxShadow: isDark ? '0 12px 28px rgba(0,0,0,.24)' : '0 12px 28px rgba(15,23,42,.08)'

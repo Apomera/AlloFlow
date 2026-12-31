@@ -3400,6 +3400,23 @@ const TEST_PREP_LARGE_TEXT_STYLES = `
 @media (min-width: 640px) {
   [data-test-prep-text-size="large"] [class~="sm:text-2xl"] { font-size: 1.875rem !important; line-height: 2.375rem !important; }
 }
+[data-test-prep-hub-root] [data-test-prep-heading] { min-width: min(5rem, 100%); }
+[data-test-prep-hub-root] #test-prep-title {
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  line-height: 1.25;
+}
+@media (max-width: 389px) {
+  [data-test-prep-heading-icon] { display: none; }
+}
+/* Keep the heading and Close together when the expanded controls need their own row. */
+@media (min-width: 640px) and (max-width: 879px) {
+  [data-test-prep-hub-root] [data-test-prep-close] { order: 0; }
+  [data-test-prep-hub-root] [data-test-prep-header-controls] {
+    flex-basis: 100%;
+    justify-content: flex-end;
+  }
+}
 [data-test-prep-hub-root="true"] :where(button, a, input, select, textarea, summary, [tabindex]):focus-visible,
 [data-test-prep-text-size] :where(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
   outline: 3px solid #4f46e5 !important;
@@ -5888,10 +5905,14 @@ function TestPrepPaeStudy({ progress, packId, timeoutMs, progressTab }) {
   const snapshot = React.useMemo(() => testPrepPaeStudySnapshot(progress, packId), [progress, packId]);
   const count = Object.keys(snapshot.marks).length;
   if (progressTab && !count && !TEST_PREP_PAE_BUNDLE.tracks.some(t => t.id === packId)) return null;
-  // The hosted React shell may live under /app/. The downloadable file is at the site root.
+  // The desktop loopback server mounts its packaged assets under /app/.
+  // A hosted React shell at the same path uses the site's root assets.
   const onAssetHost = /^(localhost|127\.0\.0\.1|\[::1\]|(?:[a-z0-9-]+\.)?alloflow-cdn\.pages\.dev)$/i.test(window.location.hostname);
-  const base = onAssetHost ? '/' : window._isDesktopBundledApp ? './' : TEST_PREP_CDN_BASE;
+  const base = window._isDesktopBundledApp === true
+    ? (/^\/app(?:\/|$)/.test(window.location.pathname) ? '/app/' : './')
+    : onAssetHost ? '/' : TEST_PREP_CDN_BASE;
   const url = base + 'pae-study.html?v=' + TEST_PREP_PAE_BUNDLE.sha256.slice(0, 12);
+  const libraryUrl = base + 'pae-library.html?v=' + TEST_PREP_PAE_BUNDLE.librarySha256.slice(0, 12);
   async function saveDashboard() {
     if (busy) return;
     setBusy(true);
@@ -5899,11 +5920,11 @@ function TestPrepPaeStudy({ progress, packId, timeoutMs, progressTab }) {
     const controller = typeof AbortController !== 'undefined' ? new AbortController() : { abort() { this.cancelled = true; } };
     request.current = controller;
     try {
-      const bytes = await testPrepFetchCandidate(url, { signal: controller.signal, timeoutMs }, response => {
+      const bytes = await testPrepFetchCandidate(libraryUrl, { signal: controller.signal, timeoutMs }, response => {
         if (!response?.ok) throw Error('Dashboard unavailable');
         return response.arrayBuffer();
       });
-      if (await testPrepSha256Hex(bytes) !== TEST_PREP_PAE_BUNDLE.sha256) throw Error('Unexpected dashboard version');
+      if (await testPrepSha256Hex(bytes) !== TEST_PREP_PAE_BUNDLE.librarySha256) throw Error('Unexpected study library version');
       if (controller.signal?.aborted || controller.cancelled) return;
       const page = new TextDecoder().decode(bytes);
       const marker = '<script id="pae-start" type="application/json">{}<\/script>';
@@ -5919,21 +5940,24 @@ function TestPrepPaeStudy({ progress, packId, timeoutMs, progressTab }) {
       }
       setNotice('Open the downloaded HTML file in a browser to study offline. Keep copies with scores private.');
     } catch (_) {
-      if (!controller.signal?.aborted && !controller.cancelled) setNotice('The dashboard could not be verified or saved. Reconnect and try again, or open a blank dashboard.');
+      if (!controller.signal?.aborted && !controller.cancelled) setNotice('The library could not be verified or saved. Reconnect and try again, or open guided learning.');
     } finally {
       if (!controller.signal?.aborted && !controller.cancelled) setBusy(false);
     }
   }
   return (
     <section data-test-prep-pae-study="true" className="rounded-xl border border-teal-300 bg-teal-50 p-4 text-sm text-teal-950">
-      <h3 className="font-black text-base">Adult education · Study dashboard</h3>
-      <p className="mt-1">Practice HiSET, CASAS and USCIS skills, try a spoken civics interview and print a scorecard.</p>
+      <h3 className="font-black text-base">Adult education · Start learning while you wait</h3>
+      <p className="mt-1">Choose your language and a goal for a short lesson with 16 languages, offline audio, and zero login. Save lessons and audio on Wi-Fi to keep practicing offline.</p>
       <div className="mt-3 flex flex-wrap items-center gap-2">
-        <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center rounded-lg border border-teal-600 bg-white px-3 py-2 font-bold text-teal-900 focus:ring-2 focus:ring-teal-700">
-          Open blank dashboard (new tab)
+        <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center rounded-lg bg-teal-800 px-3 py-2 font-bold text-white hover:bg-teal-900 focus:ring-2 focus:ring-teal-700">
+          Guided learning (new tab)
         </a>
-        <button type="button" data-pae-save="true" disabled={busy} onClick={saveDashboard} className="min-h-11 rounded-lg bg-teal-800 px-3 py-2 font-bold text-white hover:bg-teal-900 focus:ring-2 focus:ring-teal-700">
-          {busy ? 'Preparing file…' : count ? 'Save offline with my scores' : 'Save for offline study'}
+        <a href={libraryUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center rounded-lg border border-teal-600 bg-white px-3 py-2 font-bold text-teal-900 focus:ring-2 focus:ring-teal-700">
+          Full study library (new tab)
+        </a>
+        <button type="button" data-pae-save="true" disabled={busy} onClick={saveDashboard} className="min-h-11 rounded-lg border border-teal-600 bg-white px-3 py-2 font-bold text-teal-900 focus:ring-2 focus:ring-teal-700">
+          {busy ? 'Preparing file…' : count ? 'Save offline with my scores' : 'Save library file without audio'}
         </button>
       </div>
       {count > 0 && <p className="mt-2">Your private file includes scores for {count} adult education {count === 1 ? 'question' : 'questions'}. It uses each question’s latest independent result and skips timed-out sets. It excludes notes and personal details.</p>}
@@ -6013,14 +6037,14 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
   const [catalogSearch, setCatalogSearch] = React.useState('');
   const catalogSearchRef = React.useRef(null);
   const [pinnedAudience, setPinnedAudience] = React.useState(readTestPrepPinnedAudience);
-  const [catalogCategory, setCatalogCategory] = React.useState(() => {
+  const [requestedCategory, setCatalogCategory] = React.useState(() => {
     const pinned = readTestPrepPinnedAudience();
     return pinned ? (TEST_PREP_VALID_AUDIENCE_CATEGORY[pinned] || 'all') : 'all';
   });
   const [catalogSort, setCatalogSort] = React.useState('default');
-  const [catalogAudience, setCatalogAudience] = React.useState(() => readTestPrepPinnedAudience() || 'all');
+  const [requestedAudience, setCatalogAudience] = React.useState(() => readTestPrepPinnedAudience() || 'all');
   const [catalogApSubject, setCatalogApSubject] = React.useState('all');
-  const [catalogWorkforceTrack, setCatalogWorkforceTrack] = React.useState(() => (readTestPrepPinnedAudience() === 'healthcare-clinical' ? 'healthcare-clinical' : 'all'));
+  const [requestedWorkforceTrack, setCatalogWorkforceTrack] = React.useState(() => (readTestPrepPinnedAudience() === 'healthcare-clinical' ? 'healthcare-clinical' : 'all'));
   const [catalogProfessionalTrack, setCatalogProfessionalTrack] = React.useState('all');
   const [catalogStartedOnly, setCatalogStartedOnly] = React.useState(false);
   const [catalogUnstartedOnly, setCatalogUnstartedOnly] = React.useState(false);
@@ -9708,11 +9732,11 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
       <style data-test-prep-accessibility-styles="true">{TEST_PREP_LARGE_TEXT_STYLES}</style>
       <section ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="test-prep-title" data-test-prep-hub-root="true" data-test-prep-text-size={largeText ? 'large' : 'standard'} className="allo-docsuite flex max-h-[94vh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl ring-4 ring-indigo-300">
         <header className="flex flex-wrap items-center gap-2 sm:gap-3 border-b border-slate-200 bg-gradient-to-r from-indigo-950 via-indigo-900 to-violet-900 px-3 py-2.5 text-white sm:px-6 sm:py-4">
-          <div className="min-w-0 flex-1">
+          <div data-test-prep-heading="true" className="flex-1">
             <div className="flex items-center gap-2 sm:gap-3">
-              <span className="text-2xl sm:text-3xl" aria-hidden="true">{'\uD83E\uDDED'}</span>
+              <span data-test-prep-heading-icon="true" className="text-2xl sm:text-3xl" aria-hidden="true">{'\uD83E\uDDED'}</span>
               <div className="min-w-0">
-                <h2 id="test-prep-title" className="truncate text-lg font-black sm:text-2xl">{_alloE2T("test_prep.ui.test_prep_hub", "Test Prep Hub")}</h2>
+                <h2 id="test-prep-title" className="text-lg font-black sm:text-2xl">{_alloE2T("test_prep.ui.test_prep_hub", "Test Prep Hub")}</h2>
                 <p className="hidden text-sm text-indigo-100 sm:block">{_alloE2T("test_prep.ui.accessible_practice_transparent_evidence_no", "Accessible practice, transparent evidence, no pretend official scores.")}</p>
               </div>
             </div>
@@ -9730,7 +9754,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
             <span>{Math.round(handsFreeRate * 100)}%</span>
             <span aria-hidden="true">· Aa {mobileHeaderControlsOpen ? '▴' : '▾'}</span>
           </button>
-          <button type="button" onClick={onClose} aria-label={_alloE2T("test_prep.ui.close_test_prep_hub", "Close Test Prep Hub")} className="sm:order-last min-h-11 min-w-11 rounded-lg border border-indigo-200 bg-indigo-800 px-3 py-2 text-lg font-black text-white hover:bg-indigo-700 focus:ring-2 focus:ring-white">{'\u2715'}</button>
+          <button type="button" data-test-prep-close="true" onClick={onClose} aria-label={_alloE2T("test_prep.ui.close_test_prep_hub", "Close Test Prep Hub")} className="sm:order-last min-h-11 min-w-11 rounded-lg border border-indigo-200 bg-indigo-800 px-3 py-2 text-lg font-black text-white hover:bg-indigo-700 focus:ring-2 focus:ring-white">{'\u2715'}</button>
           <div id="test-prep-header-display-controls" data-test-prep-header-controls="true" className={(mobileHeaderControlsOpen ? 'flex' : 'hidden') + ' sm:flex w-full sm:w-auto flex-wrap items-center gap-2'}>
           <div data-test-prep-rate-group="true" onKeyDown={(e) => {
             if (e.defaultPrevented || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
@@ -9842,10 +9866,35 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                   { id: 'workforce-it', title: 'IT, Cloud, Business & Trades', subtitle: 'CompTIA (A+/Net+/Sec+/CySA+/PenTest+/Project+/Linux+/Cloud+/Data+/Server+), Cisco, ISC2 (CISSP/CCSP), ISACA (CISM/CISA), Kubernetes CKA, Terraform, AWS (CLF/SAA/DVA/SOA), Azure (AZ-900/AZ-104), GCP (CDL/ACE), PMI, ASQ Six Sigma, SHRM, CFA Level I, CFP, CPA, IRS EA, Real Estate, NMLS SAFE MLO, Insurance Producer, FINRA SIE/Series 7, NASAA Series 65, NCEES FE Engineering, OSHA 30, EPA 608, NEC Electrician, ASE Automotive, FAA Part 107 Drone, CDL, ServSafe & ASVAB', category: 'workforce-vocational', matches: (c) => Boolean(c && (c.portfolioCategory === 'workforce-vocational' || /^(?:comptia-|cisco-|isc2-|isaca-|cncf-|hashicorp-|aws-|azure-|gcp-|pmi-|asq-|shrm-|cfa-|cfp-|cpa-|irs-|real-estate-|nmls-|state-insurance-|finra-|nasaa-|ncees-|osha-|epa-|nec-|ase-|faa-|cdl-|servsafe-|asvab-|workplace-)/i.test(String(c.id || ''))) && !/^(?:nclex-|teas-|nremt-|ptcb-|nha-|hesi-|aapc-|cna-|nasm-|bacb-|danb-|ascp-|ardms-|arrt-|nbrc-)/i.test(String(c.id || ''))) },
                   { id: 'healthcare-clinical', title: 'Healthcare & Clinical Licensure', subtitle: 'NCLEX-RN/PN, ATI TEAS 7, HESI A2, NREMT EMT/Paramedic, CNA, PTCB PTCE, NHA CCMA/CPT/CET/CBCS/CMAA, AAPC CPC, NASM CPT, BACB RBT, DANB Dental, ASCP MLT/MLS, ARDMS SPI, ARRT Radiography & NBRC TMC/RRT', category: 'workforce-vocational', matches: (c) => /^(?:nclex-|teas-|nremt-|ptcb-|nha-|hesi-|aapc-|cna-|nasm-|bacb-|danb-|ascp-|ardms-|arrt-|nbrc-)/i.test(String((c && c.id) || '')) },
                 ];
-                const activeAudienceDef = audiencePathwayDefs.find((aud) => aud.id === catalogAudience) || null;
-                const audienceCountFor = (aud) => catalogCards.filter((c) => aud.matches(c)).length;
-                const selectAudiencePathway = (audId) => {
+                const compactWorkforceLabel = card => {
+                  const label = card.shortTitle || card.title || card.id;
+                  // Keep the platform abbreviation alongside the Google Cloud exam name.
+                  return /^gcp-/i.test(card.id) && !/\bGCP\b/i.test(label) ? label + ' (GCP)' : label;
+                };
+                // Count only cards that selecting the goal could actually open.
+                // A saved pin can be unavailable offline or in a different catalog.
+                // Keep the preference intact and fall back to all visible packs.
+                const availableAudiences = audiencePathwayDefs.map(aud => {
+                  const members = catalogCards.filter(card => card.portfolioCategory === aud.category && aud.matches(card));
+                  const compact = aud.id === 'workforce-it' && members.length <= 6;
+                  return { ...aud, count: members.length,
+                    title: compact ? 'Workforce' : aud.title,
+                    subtitle: compact ? members.map(compactWorkforceLabel).join(' · ') : aud.subtitle };
+                }).filter(aud => aud.count > 0);
+                const activeAudienceDef = availableAudiences.find(aud => aud.id === requestedAudience) || null;
+                const unavailable = requestedAudience !== 'all' && !activeAudienceDef;
+                const catalogAudience = unavailable ? 'all' : requestedAudience;
+                const catalogCategory = unavailable ? 'all' : requestedCategory;
+                const selectAudiencePathway = (audId, event) => {
                   if (audId === 'all' || catalogAudience === audId) {
+                    // Keep focus on a surviving control without summoning a phone keyboard.
+                    if (event) {
+                      const section = event.currentTarget.closest('[data-test-prep-audience-pathways]');
+                      const goal = catalogCards.length > 6 && section?.querySelector('[data-test-prep-audience-pathway][aria-pressed="true"]');
+                      const next = goal || dialogRef.current?.querySelector('[data-test-prep-catalog-category="all"]')
+                        || dialogRef.current?.querySelector('[data-test-prep-tab][aria-selected="true"]');
+                      next?.focus();
+                    }
                     setCatalogAudience('all');
                     setCatalogCategory('all');
                     setCatalogApSubject('all');
@@ -9854,7 +9903,8 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                     announce('Showing all exam audiences.', 'info');
                     return;
                   }
-                  const target = audiencePathwayDefs.find((aud) => aud.id === audId);
+                  const target = availableAudiences.find((aud) => aud.id === audId);
+                  if (!target) return;
                   setCatalogAudience(audId);
                   setCatalogCategory(target ? target.category : 'all');
                   setCatalogApSubject('all');
@@ -9916,6 +9966,10 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                 const workforceTrackCountFor = (trackId) => trackId === 'all'
                   ? workforceCardsInScope.length
                   : workforceCardsInScope.filter((c) => workforceTrackForCard(c) === trackId).length;
+                // Selecting the Workforce category clears the goal. A previously
+                // pinned, unavailable sub-track must not silently filter it again.
+                const catalogWorkforceTrack = !unavailable && workforceTrackCountFor(requestedWorkforceTrack) > 0
+                  ? requestedWorkforceTrack : 'all';
                 const professionalTrackForCard = (card) => {
                   const id = String((card && card.id) || '').toLowerCase();
                   if (/(?:5322|5355|5372|5383|5547|5692)/.test(id)) return 'special-education';
@@ -10029,7 +10083,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                 const startedVisiblePackCount = sortedCatalogCards.filter((card) => hasLocalPackProgress(card.id)).length;
                 const totalVisibleQuestions = sortedCatalogCards.reduce((sum, card) => sum + Number(card.itemCount || (card.pack && Array.isArray(card.pack.items) ? card.pack.items.length : 0) || 0), 0);
                 const resetCatalogFilters = () => { setCatalogSearch(''); setCatalogCategory('all'); setCatalogSort('default'); setCatalogAudience('all'); setCatalogApSubject('all'); setCatalogWorkforceTrack('all'); setCatalogProfessionalTrack('all'); setCatalogStartedOnly(false); setCatalogUnstartedOnly(false); setCatalogStarredOnly(false); announce('Explore filters reset.', 'info'); };
-                const populatedAudienceCount = audiencePathwayDefs.filter((aud) => catalogCards.some((c) => aud.matches(c))).length;
+                const populatedAudienceCount = availableAudiences.length;
                 const canUseGroupedView = catalogCards.length > 12 && populatedAudienceCount >= 3 && catalogSort === 'default' && !catalogFiltered;
                 const showGroupedView = canUseGroupedView && exploreViewMode === 'grouped';
                 const groupedAudienceShelves = (() => {
@@ -10259,7 +10313,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                         </div>
                       </section>
                     )}
-                    {catalogCards.length > 6 && (
+                    {populatedAudienceCount > 0 && (catalogCards.length > 6 || activeAudienceDef) && (
                       <section data-test-prep-audience-pathways="true" aria-label={_alloE2T('test_prep.catalog.goal', 'Choose your exam goal')} className="rounded-2xl border border-indigo-200 bg-gradient-to-br from-indigo-50/70 via-white to-slate-50 p-4 shadow-sm">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div>
@@ -10270,22 +10324,23 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                             <button
                               type="button"
                               data-test-prep-audience-reset="true"
-                              onClick={() => selectAudiencePathway('all')}
+                              onClick={event => selectAudiencePathway('all', event)}
                               className="min-h-11 rounded-lg border border-indigo-300 bg-white px-3 py-1.5 text-xs font-black text-indigo-900 hover:bg-indigo-50 focus:ring-2 focus:ring-indigo-600"
                             >
                               All audiences ({catalogCards.length})
                             </button>
                           )}
                         </div>
-                        <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3" role="group" aria-label={_alloE2T('test_prep.catalog.goal', 'Choose your exam goal')}>
-                          {audiencePathwayDefs.map((aud) => {
-                            const count = audienceCountFor(aud);
+                        <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3" role="group" aria-label={_alloE2T('test_prep.catalog.goal', 'Choose your exam goal')}>
+                          {availableAudiences.map((aud) => {
+                            const count = aud.count;
                             const pressed = catalogAudience === aud.id;
                             return (
                               <button
                                 key={aud.id}
                                 type="button"
                                 data-test-prep-audience-pathway={aud.id}
+                                style={{ minWidth: 0, overflowWrap: 'anywhere' }}
                                 aria-pressed={pressed}
                                 onClick={() => selectAudiencePathway(aud.id)}
                                 className={'flex flex-col items-start rounded-xl border p-3 text-start transition focus:ring-2 focus:ring-indigo-600 focus:ring-offset-1 ' + (pressed ? 'border-indigo-700 bg-indigo-700 text-white shadow-sm' : 'border-slate-300 bg-white text-slate-900 hover:border-indigo-400 hover:bg-indigo-50/50')}
@@ -10323,7 +10378,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                               </button>
                               <button
                                 type="button"
-                                onClick={() => selectAudiencePathway('all')}
+                                onClick={event => selectAudiencePathway('all', event)}
                                 className="rounded-md border border-indigo-400 bg-white px-2.5 py-1 font-black text-indigo-900 hover:bg-indigo-100 focus:ring-2 focus:ring-indigo-600"
                               >
                                 All audiences
@@ -10486,7 +10541,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                         {showWorkforceTrackPills && (
                           <div data-test-prep-workforce-track-filter="true" className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-slate-200 pt-3" role="group" aria-label="Filter Workforce and Industry Credentials by track">
                             <span className="me-1 text-xs font-black uppercase tracking-wide text-slate-600">Workforce tracks:</span>
-                            {workforceTrackOptions.map(([trackId, trackLabel]) => (
+                            {workforceTrackOptions.filter(([id]) => workforceTrackCountFor(id) > 0).map(([trackId, trackLabel]) => (
                               <button
                                 key={trackId}
                                 type="button"
@@ -10520,7 +10575,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                         {catalogFiltered && (() => {
                           const activeChips = [];
                           if (trimmedCatalogQuery) activeChips.push({ key: 'search', label: 'Search: "' + catalogSearch.trim() + '"', clear: () => { setCatalogSearch(''); announce('Cleared search filter.', 'info'); } });
-                          if (activeAudienceDef) activeChips.push({ key: 'audience', label: 'Goal: ' + activeAudienceDef.title, clear: () => selectAudiencePathway('all') });
+                          if (activeAudienceDef) activeChips.push({ key: 'audience', label: 'Goal: ' + activeAudienceDef.title, clear: event => selectAudiencePathway('all', event) });
                           else if (catalogCategory !== 'all') {
                             const catMeta = availableCategories.find(([id]) => id === catalogCategory);
                             activeChips.push({ key: 'category', label: 'Category: ' + (catMeta ? catMeta[1] : catalogCategory), clear: () => { setCatalogCategory('all'); setCatalogApSubject('all'); setCatalogWorkforceTrack('all'); setCatalogProfessionalTrack('all'); announce('Cleared category filter.', 'info'); } });

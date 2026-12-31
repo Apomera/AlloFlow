@@ -62,6 +62,12 @@
       "canonicalPath": "allopacks/current/sound_vibration_grade1.allopack.json",
       "reviewReport": "reports/allopacks-collection-review-2026-11-02",
       "publication": "Local revision only; publication unchanged"
+    },
+    "workflowRevision": {
+      "coreResourceIds": [
+        "sv-directions",
+        "sv-visual-1"
+      ]
     }
   },
   "sourceTopic": "Feel the Buzz — Sound and Vibration",
@@ -72,8 +78,14 @@
       "title": "Start Here",
       "timestamp": "2026-09-08T00:00:00.000Z",
       "data": {
-        "body": "Read **Feel the Buzz — Sound and Vibration** with a partner or use read-aloud. Explore **Key Words**, then play Matching and Memory. Use **Keep the Ideas Clear** as a reference. Try **Sort and Explain**, **Explain Your Thinking**, and **Check Your Understanding**. Use **Remember the Ideas** to build a memory cue. Read **Questions to Explore**, then complete **Try It with Evidence**.\n\nExplain an answer using a detail from the lesson. Pictures support the activity text. A still picture cannot tell us exactly what a sound is like.\n\nPicture panels: Feel and watch a shake; Different sounds; Join the investigation; Observe and record. Motion marks are drawing cues, not things you can see in the air.",
+        "body": "## Find the part that shakes\n\nI can connect a sound to a moving part. A tapped drum makes a sound as its top shakes.\n\n**Your turn**\n\nImagine a child humming, then resting quietly. Point to the picture or tell where the child might feel a buzz. What changes when the humming stops?\n\n**Check your thinking**\n\nName the sound and the part that shakes. Can you show how the buzz changes without making a sound yourself?\n\nYou can use paper or share your idea in your own way. You can stop here.\n\n## More practice\n\n1. Read **Feel the Buzz — Sound and Vibration** on your own, with a partner or with read-aloud.\n2. Explore **Key Words**. For extra practice, try Matching or Memory. You can also draw or explain a word on paper.\n3. Look at **Keep the Ideas Clear**.\n4. Try **Sort and Explain**. Show why a card belongs in its group.\n5. Use **Explain Your Thinking** to share an idea.\n6. Try **Check Your Understanding**. Use the hints to try again.\n7. Use **Remember the Ideas** to make a memory clue.\n8. Read **Questions to Explore**.\n9. Finish with **Try It with Evidence**.\n\nExplain an answer using a detail from the lesson. Pictures support the activity text. A still picture cannot tell us exactly what a sound is like.\n\nPicture panels: Feel and watch a shake; Different sounds; Join the investigation; Observe and record. Motion marks are drawing cues, not things you can see in the air.",
         "objectives": [
+          {
+            "id": "sv-goal-show-learning",
+            "kind": "manual",
+            "label": "I linked a sound to the part that vibrates",
+            "resourceRef": "sv-visual-1"
+          },
           {
             "id": "sv-goal-match",
             "label": "Complete Matching",
@@ -644,64 +656,119 @@
             "question": "What does vibrate mean?",
             "options": [
               "Move back and forth",
-              "Stay in one place",
+              "Stay in one spot",
               "Change to a new color",
               "Grow into a new shape"
             ],
             "correctAnswer": "Move back and forth",
             "conceptLabel": "shaking sources",
-            "studyKey": "question-32856737c3"
+            "studyKey": "question-32856737c3",
+            "optionFeedback": [
+              "A quick wiggle that repeats is a vibration.",
+              "Trace a wiggly line. Does your finger stay still?",
+              "A string can shake and keep its color. Watch how it moves.",
+              "A plucked string can sound without getting bigger."
+            ],
+            "transferPrompt": "Show or describe a wiggle that repeats. What changes when it stops?",
+            "transferCriteria": [
+              "I showed a motion that repeats.",
+              "I showed how being still is different."
+            ]
           },
           {
             "type": "mcq",
-            "question": "What can make a drum sound?",
+            "question": "What makes a tapped drum sound?",
             "options": [
-              "Its color looks bright",
-              "Its top starts to shake",
-              "Its side stays smooth",
-              "Its shape looks round"
+              "Its bright color",
+              "Its shaking top",
+              "Its smooth side",
+              "Its round shape"
             ],
-            "correctAnswer": "Its top starts to shake",
+            "correctAnswer": "Its shaking top",
             "conceptLabel": "shaking sources",
-            "studyKey": "question-2ddbf49ee5"
+            "studyKey": "question-2ddbf49ee5",
+            "optionFeedback": [
+              "The color stays the same before and after a tap.",
+              "The top vibrates. That moving part makes the air shake, too.",
+              "The smooth side is there even in silence. What moves after a tap?",
+              "The drum stays round when it is quiet. What changes?"
+            ],
+            "transferPrompt": "Imagine the end of a ruler wiggling over a desk. It buzzes. Which part vibrates?",
+            "transferCriteria": [
+              "I named the moving part.",
+              "I linked the wiggle to the buzz."
+            ]
           },
           {
             "type": "mcq",
-            "question": "How can you feel a hum?",
+            "question": "Where might you feel a buzz as you hum?",
             "options": [
-              "Put a toy in your ear",
-              "Shout right at a friend",
-              "Touch your throat gently",
-              "Hold your breath tightly"
+              "On a book",
+              "On a desk",
+              "On your throat",
+              "On a chair"
             ],
-            "correctAnswer": "Touch your throat gently",
+            "correctAnswer": "On your throat",
             "conceptLabel": "observe safely",
-            "studyKey": "question-62087b2eec"
+            "studyKey": "question-62087b2eec",
+            "optionFeedback": [
+              "The book is not making the hum. Think about where your voice starts.",
+              "The hum comes from your body. Which spot is close to your voice?",
+              "Inside your throat, tiny folds vibrate as you hum.",
+              "The chair can stay still. Where in your body does the hum start?"
+            ],
+            "transferPrompt": "Imagine someone humming, then resting. Where might a buzz start and stop?",
+            "transferCriteria": [
+              "I chose a place near the voice.",
+              "I described a change in the buzzing."
+            ]
           },
           {
             "type": "mcq",
-            "question": "How should we try the drum test?",
+            "question": "How can we repeat a gentle drum test?",
             "options": [
-              "Tap a new drum each time",
-              "Hit as hard as we can",
-              "Never listen after a tap",
-              "Use gentle taps and repeat"
+              "Switch drums each time",
+              "Change how we tap",
+              "Skip the next try",
+              "Tap the same way"
             ],
-            "correctAnswer": "Use gentle taps and repeat",
+            "correctAnswer": "Tap the same way",
             "conceptLabel": "observe safely",
-            "studyKey": "question-d8a59f7c1f"
+            "studyKey": "question-d8a59f7c1f",
+            "optionFeedback": [
+              "A new drum might sound different. What should we keep the same?",
+              "Changing the tap makes it hard to compare the two tries.",
+              "To repeat a test we need another try.",
+              "Gentle taps on the same drum let us compare what happens each time."
+            ],
+            "transferPrompt": "Plan two gentle taps on one drum. What will you keep the same? What will you watch?",
+            "transferCriteria": [
+              "I kept the drum and the tap the same.",
+              "I named something I could watch or feel."
+            ]
           },
           {
             "type": "mcq",
-            "question": "Which is true about loud and high sounds?",
+            "question": "Do high and loud mean the same thing?",
             "options": [
-              "They are different features",
-              "They always mean the same",
-              "Both mean there is no shake",
-              "Both tell us what color it is"
+              "No, high notes can be soft.",
+              "Yes, every high note is loud.",
+              "Yes, both mean a slow shake.",
+              "No, high notes have no shake."
             ],
-            "correctAnswer": "They are different features",
-            "conceptLabel": "shaking sources"
+            "correctAnswer": "No, high notes can be soft.",
+            "conceptLabel": "shaking sources",
+            "optionFeedback": [
+              "Pitch tells high or low. Volume tells loud or soft.",
+              "Imagine a tiny, quiet squeak. Can its pitch still be high?",
+              "Pitch is about how fast something vibrates. Loudness is a different clue.",
+              "Even a very high, quiet note comes from a vibration."
+            ],
+            "transferPrompt": "A low note goes from soft to loud. What changed? What stayed the same?",
+            "transferCriteria": [
+              "I named the change in loudness.",
+              "I kept the pitch low both times."
+            ]
           },
           {
             "type": "shortAnswer",

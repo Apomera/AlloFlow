@@ -1,6 +1,12 @@
 {
   "allopack": {
     "spec": "0.1",
+    "workflowRevision": {
+      "coreResourceIds": [
+        "ph-directions",
+        "phx-visual-1"
+      ]
+    },
     "title": "Photosynthesis — How Plants Eat Sunlight — Illustrated Edition",
     "author": "AlloFlow; AI-assisted illustrated draft, educator review pending",
     "license": "CC-BY-4.0",
@@ -40,15 +46,15 @@
       "visibleConceptReferenceResources": 2
     },
     "contentRefinements": {
-      "count": 85,
+      "count": 87,
       "audit": "allopacks/media/photosynthesis_grade7/content-refinements.json",
       "review": "Scientific wording refined; educator review pending",
-      "auditBasis": "Current text-only source to current illustrated edition; native picture-panel directions appended before comparison",
-      "updatedAt": "2026-09-19",
+      "auditBasis": "The illustrated edition builds on the original text and picture directions. The short lesson revises the directions, goals and optional practice reminder from the prior illustrated edition.",
+      "updatedAt": "2026-12-29",
       "log": "allopacks/media/photosynthesis_grade7/content-refinements.json",
       "sourceOnlyResourceIds": []
     },
-    "revisionReviewStatus": "2026-09-19: AI-assisted wording and structural review; educator review of this revision pending",
+    "revisionReviewStatus": "Short lesson and goal wording updated 2026-12-29 with AI assistance. Educator review is pending.",
     "collectionRevision": {
       "date": "2026-11-02",
       "status": "Illustrated teaching draft; educator review pending",
@@ -79,27 +85,27 @@
       "title": "Become a Plant Detective",
       "timestamp": "2026-07-20T01:00:00.000Z",
       "data": {
-        "body": "**Due:** (your teacher will tell you)\n\nPhotosynthesis supports most familiar food webs and replenishes atmospheric oxygen. Investigate how matter and energy contribute to plant growth.\n\n1. Read **The Sugar Factory in Every Leaf**. Look for two materials a plant takes in and the energy it uses.\n2. Explore **Inputs and living leaves**. Choose Air, Water or Light. Trace where it goes in the diagram.\n3. Open **Photosynthesis Vocabulary**. Win the Word Scramble and Memory games.\n4. Walk through **Follow One Carbon Atom** and trace the order of events.\n5. Study the **Inputs and Outputs Map**. Which materials enter a leaf? What leaves it?\n6. Try **In, Out, or Neither?**. Sort the cards and explain one choice.\n7. Read **Four Things People Get Wrong** before the quiz. Which idea would you correct?\n8. Take the **Plant Detective Check**. Use the evidence for your answers. Revisit a picture if you need it.\n9. Write your explanation in **Explain It Like a Scientist**.\n10. Study **Remember the Sugar Factory**. Use the example to make your own memory aid.\n11. Finish with **Investigation: Which Light Grows a Plant?**. Mark each guess as a guess.\n\nCheck the difference between matter and energy, and between observations and conclusions. 🌱☀️\n\nPicture panels: Inputs and living leaves; Inside the leaf; Energy and respiration; Building living matter. Text-free illustrations use editable captions and image-specific descriptions. Diagrams simplify scale, anatomy and processes; colors and tokens are explained in captions. Follow the lesson text for scientific context. Educator review is pending.",
+        "body": "## Trace matter and energy into a leaf\n\nI can trace an atom and identify an energy source. A plant takes in water through its roots. The hydrogen in that water can become part of a sugar molecule. Light supplies energy for the process.\n\n**Your turn**\n\nA mature plant makes sugar under a lamp. Where does the carbon in that new sugar come from? Point to the input in the picture, sketch the path on paper or explain it aloud. Show where the energy comes from too.\n\n**Check your thinking**\n\nFollow one carbon atom from its source to the sugar. Can you explain why the lamp alone cannot supply that atom?\n\nUse the picture in **Inputs and living leaves** if it helps. For the short lesson, stop here.\n\n## More practice\n\n**Due:** (your teacher will tell you)\n\nPhotosynthesis supports most familiar food webs and replenishes atmospheric oxygen. Investigate how matter and energy contribute to plant growth.\n\n1. Read **The Sugar Factory in Every Leaf**. Look for two materials a plant takes in and the energy it uses.\n2. Explore **Inputs and living leaves**. Choose Air, Water or Light. Trace where it goes in the diagram.\n3. Open **Photosynthesis Vocabulary**. In AlloFlow, practice with Word Scramble and Memory. On paper, draw or describe how one of the words relates to a leaf.\n4. Walk through **Follow One Carbon Atom** and trace the order of events.\n5. Study the **Inputs and Outputs Map**. Which materials enter a leaf? What leaves it?\n6. Try **In, Out, or Neither?**. Sort the cards and explain one choice.\n7. Read **Four Things People Get Wrong** before the quiz. Which idea would you correct?\n8. Take the **Plant Detective Check**. Use the evidence for your answers. Revisit a picture if you need it.\n9. Write your explanation in **Explain It Like a Scientist**.\n10. Study **Remember the Sugar Factory**. Use the example to make your own memory aid.\n11. Finish with **Investigation: Which Light Grows a Plant?**. Mark each guess as a guess.\n\nCheck the difference between matter and energy, and between observations and conclusions. 🌱☀️\n\nPicture panels: Inputs and living leaves; Inside the leaf; Energy and respiration; Building living matter. Text-free illustrations use editable captions and image-specific descriptions. Diagrams simplify scale, anatomy and processes; colors and tokens are explained in captions. Follow the lesson text for scientific context. Educator review is pending.",
         "objectives": [
           {
+            "id": "ph-goal-carbon",
+            "kind": "manual",
+            "label": "I traced carbon into sugar and identified the energy source",
+            "resourceRef": "phx-visual-1"
+          },
+          {
             "id": "ph-goal-scramble",
-            "label": "Win the Word Scramble",
+            "label": "Try every word in Word Scramble",
             "kind": "game",
             "gameType": "wordScramble",
             "resourceRef": "ph-glossary"
           },
           {
             "id": "ph-goal-memory",
-            "label": "Win the Memory match",
+            "label": "Find every pair in Memory",
             "kind": "game",
             "gameType": "memory",
             "resourceRef": "ph-glossary"
-          },
-          {
-            "id": "ph-goal-xp",
-            "label": "Earn 40 XP today",
-            "kind": "xp",
-            "amount": 40
           },
           {
             "id": "ph-goal-explain",
@@ -107,7 +113,7 @@
             "kind": "manual"
           }
         ],
-        "softGate": true,
+        "softGate": false,
         "resourceOrder": [
           {
             "resourceRef": "ph-reading"
@@ -153,7 +159,146 @@
       "timestamp": "2026-07-20T01:00:01.000Z",
       "data": "## The Sugar Factory in Every Leaf\n\nA tree gains mass as it grows. Where does that new matter come from? Long ago, Jan Baptist van Helmont grew a willow and found that it gained much more mass than the soil lost. This was evidence against the idea that the tree simply ate the soil. It did not identify every source of its matter.\n\nCarbon in plant sugars and wood comes from carbon dioxide in the air. Water supplies matter too. Fresh plants contain a great deal of water, and they need mineral nutrients. Sunlight supplies **energy**. It does not turn into the atoms in wood.\n\n**Photosynthesis** uses light energy to build sugars. In plant cells, it takes place in **chloroplasts**. These structures contain **chlorophyll**, a green **pigment** that absorbs light. Leaves absorb red and blue light strongly. They absorb some green light too. Some green light bounces off or passes through, helping leaves look green. Green light is not useless.\n\nA simple equation shows carbon dioxide and water going in. They are material **reactants**. Light supplies energy, not atoms. Sugars and oxygen are **products**. **Glucose** is the sugar used in our simple equation. The real process has many steps. The released oxygen comes from water. The carbon in sugar comes from carbon dioxide.\n\n**Stomata** are tiny pores. Guard cells control their openings. Gases move through them, but water can leave too. The pattern of opening depends on the plant and its conditions. Some plants take in much of their carbon dioxide at night.\n\nPlants use sugars to grow and store material. They also use them in cellular **respiration**, day and night. One form of respiration uses oxygen and transfers energy from sugar into forms cells can use. It releases carbon dioxide and water. It is not the same as breathing.\n\nPhotosynthesis needs suitable light. A lamp can provide it as well as the Sun. In darkness, stored material can support growth and respiration for a while. Light-driven sugar production cannot continue without light.\n\nA plant releases oxygen overall when photosynthesis makes more than respiration uses. Bright light alone does not guarantee this. Water, temperature and carbon dioxide also matter.\n\nMany algae and some bacteria use photosynthesis too. It supports most familiar food webs. Some other ecosystems use energy from chemical reactions instead. Compare a bean plant, an oak and algae: what do they share, and what differs?",
       "meta": "7th Grade • Matter, energy and plant processes",
-      "imageSlot": "ph-img-leaf-cross-section"
+      "imageSlot": "ph-img-leaf-cross-section",
+      "dataEncoding": "text/v1",
+      "sourceSnapshot": {
+        "schemaVersion": 1,
+        "text": "## The Sugar Factory in Every Leaf\n\nA tree gains mass as it grows. Where does that new matter come from? Long ago, Jan Baptist van Helmont grew a willow and found that it gained much more mass than the soil lost. This was evidence against the idea that the tree simply ate the soil. It did not identify every source of its matter.\n\nCarbon in plant sugars and wood comes from carbon dioxide in the air. Water supplies matter too. Fresh plants contain a great deal of water, and they need mineral nutrients. Sunlight supplies **energy**. It does not turn into the atoms in wood.\n\n**Photosynthesis** uses light energy to build sugars. In plant cells, it takes place in **chloroplasts**. These structures contain **chlorophyll**, a green **pigment** that absorbs light. Leaves absorb red and blue light strongly. They absorb some green light too. Some green light bounces off or passes through, helping leaves look green. Green light is not useless.\n\nA simple equation shows carbon dioxide and water going in. They are material **reactants**. Light supplies energy, not atoms. Sugars and oxygen are **products**. **Glucose** is the sugar used in our simple equation. The real process has many steps. The released oxygen comes from water. The carbon in sugar comes from carbon dioxide.\n\n**Stomata** are tiny pores. Guard cells control their openings. Gases move through them, but water can leave too. The pattern of opening depends on the plant and its conditions. Some plants take in much of their carbon dioxide at night.\n\nPlants use sugars to grow and store material. They also use them in cellular **respiration**, day and night. One form of respiration uses oxygen and transfers energy from sugar into forms cells can use. It releases carbon dioxide and water. It is not the same as breathing.\n\nPhotosynthesis needs suitable light. A lamp can provide it as well as the Sun. In darkness, stored material can support growth and respiration for a while. Light-driven sugar production cannot continue without light.\n\nA plant releases oxygen overall when photosynthesis makes more than respiration uses. Bright light alone does not guarantee this. Water, temperature and carbon dioxide also matter.\n\nMany algae and some bacteria use photosynthesis too. It supports most familiar food webs. Some other ecosystems use energy from chemical reactions instead. Compare a bean plant, an oak and algae: what do they share, and what differs?",
+        "language": "English",
+        "format": "plain-text",
+        "sourceArtifactId": "ph-source-check",
+        "capturedAt": "2026-12-10T04:23:45.027Z",
+        "fingerprint": "source-utf16-v1-41c2eef8-2428",
+        "provenance": {
+          "selection": "saved-analysis",
+          "origin": "selected-source",
+          "note": ""
+        }
+      },
+      "instructionalText": {
+        "schemaVersion": 1,
+        "role": "primary",
+        "form": "same-text-supported",
+        "sourceArtifactId": "ph-source-check",
+        "primaryArtifactId": "ph-source-check",
+        "designationSource": "workflow-default",
+        "replacementAuthorization": {
+          "authorized": false,
+          "source": "none"
+        },
+        "complexity": {
+          "requestedGrade": "7th Grade",
+          "calibrationTarget": "",
+          "measuredGrade": null,
+          "method": "",
+          "status": "unavailable",
+          "contentFingerprint": "",
+          "measuredAt": "",
+          "language": "English",
+          "measurementScope": "",
+          "measurementVersion": "",
+          "extractionVersion": "",
+          "rawFleschKincaidGrade": null,
+          "displayFleschKincaidGrade": null,
+          "averageSentenceLength": null,
+          "averageSyllablesPerWord": null,
+          "bodyCounts": null,
+          "artifactCharacterCount": null,
+          "bodyCharacterCount": null,
+          "artifactFingerprint": "",
+          "bodyFingerprint": "",
+          "legacyArtifactMetrics": null
+        }
+      },
+      "sourceInstructionalText": {
+        "schemaVersion": 1,
+        "role": "primary",
+        "form": "original",
+        "sourceArtifactId": "ph-source-check",
+        "primaryArtifactId": "ph-source-check",
+        "designationSource": "workflow-default",
+        "replacementAuthorization": {
+          "authorized": false,
+          "source": "none"
+        },
+        "complexity": {
+          "requestedGrade": "7th Grade",
+          "calibrationTarget": "",
+          "measuredGrade": null,
+          "method": "",
+          "status": "unavailable",
+          "contentFingerprint": "",
+          "measuredAt": "",
+          "language": "English",
+          "measurementScope": "",
+          "measurementVersion": "",
+          "extractionVersion": "",
+          "rawFleschKincaidGrade": null,
+          "displayFleschKincaidGrade": null,
+          "averageSentenceLength": null,
+          "averageSyllablesPerWord": null,
+          "bodyCounts": null,
+          "artifactCharacterCount": null,
+          "bodyCharacterCount": null,
+          "artifactFingerprint": "",
+          "bodyFingerprint": "",
+          "legacyArtifactMetrics": null
+        }
+      },
+      "sourceFamilyId": "ph-source-check",
+      "unitId": null,
+      "config": {
+        "grade": "7th Grade",
+        "language": "English",
+        "instructionalText": {
+          "schemaVersion": 1,
+          "role": "primary",
+          "form": "same-text-supported",
+          "sourceArtifactId": "ph-source-check",
+          "primaryArtifactId": "ph-source-check",
+          "designationSource": "workflow-default",
+          "replacementAuthorization": {
+            "authorized": false,
+            "source": "none"
+          },
+          "complexity": {
+            "requestedGrade": "7th Grade",
+            "calibrationTarget": "",
+            "measuredGrade": null,
+            "method": "",
+            "status": "unavailable",
+            "contentFingerprint": "",
+            "measuredAt": "",
+            "language": "English",
+            "measurementScope": "",
+            "measurementVersion": "",
+            "extractionVersion": "",
+            "rawFleschKincaidGrade": null,
+            "displayFleschKincaidGrade": null,
+            "averageSentenceLength": null,
+            "averageSyllablesPerWord": null,
+            "bodyCounts": null,
+            "artifactCharacterCount": null,
+            "bodyCharacterCount": null,
+            "artifactFingerprint": "",
+            "bodyFingerprint": "",
+            "legacyArtifactMetrics": null
+          }
+        }
+      },
+      "readingSupports": {
+        "schemaVersion": 1,
+        "sourceFingerprint": "source-utf16-v1-41c2eef8-2428",
+        "annotations": [],
+        "suppressedAnnotations": [],
+        "rejectedCount": 0,
+        "coveredRanges": [],
+        "skippedRanges": [],
+        "status": "complete",
+        "sourceFamilyId": "ph-source-check",
+        "unitId": null,
+        "ownerArtifactId": "ph-reading"
+      }
     },
     {
       "id": "phx-visual-1",
@@ -1314,7 +1459,11 @@
               "Light supplies energy. Trace a carbon atom on the diagram. Which arrow brings matter into the leaf?"
             ],
             "transferPrompt": "Lettuce grows new leaves in water with dissolved minerals and no soil. Where did the carbon in the new leaves come from? Explain how it got there.",
-            "studyKey": "wood-carbon"
+            "studyKey": "wood-carbon",
+            "transferCriteria": [
+              "I identified a source of carbon available to the plant.",
+              "I traced carbon from that source into new leaf material."
+            ]
           },
           {
             "type": "mcq",
@@ -1334,18 +1483,22 @@
               "Look at a leaf with green and white patches. Both receive minerals from the same roots. What else could change the color?"
             ],
             "transferPrompt": "A thin leaf looks green when you hold it in front of a lamp. Trace the light from the lamp to your eye.",
-            "studyKey": "green-light"
+            "studyKey": "green-light",
+            "transferCriteria": [
+              "I drew or described a path from the lamp through the leaf to my eye.",
+              "I explained what the color tells me about the light that reached my eye."
+            ]
           },
           {
             "type": "mcq",
-            "question": "Do plants perform cellular respiration?",
+            "question": "When do living plant cells carry out cellular respiration?",
             "options": [
-              "No — respiration is only for animals",
-              "Only at night, when photosynthesis stops",
-              "Yes — day and night, using the sugar they made",
-              "Only when they are sick or dying"
+              "Never, because only animals respire",
+              "At night, after photosynthesis stops",
+              "In both light and darkness",
+              "Only when a plant is sick"
             ],
-            "correctAnswer": "Yes — day and night, using the sugar they made",
+            "correctAnswer": "In both light and darkness",
             "conceptLabel": "plant respiration",
             "optionFeedback": [
               "Root cells need energy for their work. What can they do with sugar delivered from a leaf?",
@@ -1354,7 +1507,11 @@
               "Growing new cells takes energy. How could a healthy seedling get that energy from stored food?"
             ],
             "transferPrompt": "A seed sprouts underground in darkness. How can its cells get usable energy before any leaves reach the light?",
-            "studyKey": "respiration"
+            "studyKey": "respiration",
+            "transferCriteria": [
+              "I identified a food source the seed can use before it has leaves.",
+              "I explained how cells can release usable energy from that food."
+            ]
           },
           {
             "type": "mcq",
@@ -1374,7 +1531,11 @@
               "Carbon dioxide and water supply atoms. Light supplies the energy the plant uses to rearrange them into sugars and oxygen."
             ],
             "transferPrompt": "Draw and label three arrows into a pond plant making sugar. Which arrows carry matter and which carries energy?",
-            "studyKey": "inputs"
+            "studyKey": "inputs",
+            "transferCriteria": [
+              "I named each input and showed how it reaches the plant.",
+              "I marked each arrow as matter or energy and explained the difference."
+            ]
           },
           {
             "type": "mcq",
@@ -1394,7 +1555,11 @@
               "Minerals help a plant grow. Which input normally reaches chlorophyll from above the soil?"
             ],
             "transferPrompt": "Two watered seedlings have the same soil. One receives light and the other stays in complete darkness. Which can keep making new sugar by photosynthesis? Explain.",
-            "studyKey": "darkness"
+            "studyKey": "darkness",
+            "transferCriteria": [
+              "I compared both seedlings using the one condition that changed.",
+              "I explained what that condition does in photosynthesis."
+            ]
           },
           {
             "type": "shortAnswer",
@@ -1798,7 +1963,7 @@
     "data": {
       "readingLevel": {
         "range": "5th-7th Grade",
-        "explanation": "The sentences are short, so the text measures at about grade 5.4. The ideas are closer to grade 7: ten science terms, and the distinction between matter (carbon dioxide and water) and energy (light) runs through the whole text."
+        "explanation": "The sentences are short. Readers still need to connect ten science terms and distinguish the materials plants use to make sugar (carbon dioxide and water) from the energy they get from light."
       },
       "concepts": [
         "Plants build sugars from carbon dioxide and water",
@@ -1994,6 +2159,27 @@
     "config": {
       "grade": "7th Grade",
       "language": "English"
+    },
+    "levelCheck": {
+      "origin": "lesson-example",
+      "targetGradeLevel": "7th Grade",
+      "contentFingerprint": "txt-41c2eef8-2428",
+      "checkedChars": 2428,
+      "totalChars": 2428,
+      "rubric": {
+        "vocabulary": {
+          "score": 0,
+          "reason": "The passage defines “stomata” as tiny pores as soon as the term appears."
+        },
+        "sentenceStructure": {
+          "score": -1,
+          "reason": "The short sentence “Water supplies matter too” gives readers a pause after the explanation of carbon dioxide."
+        },
+        "conceptDensity": {
+          "score": 1,
+          "reason": "To explain when a plant releases oxygen overall, readers must compare how much it makes in photosynthesis with how much it uses in respiration."
+        }
+      }
     }
   }
 }

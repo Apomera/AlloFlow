@@ -29,7 +29,13 @@
       }
     ],
     "imageStatus": "illustrated-draft-educator-review-pending",
-    "review_status": "AI content and structural checks; educator review pending"
+    "review_status": "AI content and structural checks; educator review pending",
+    "workflowRevision": {
+      "coreResourceIds": [
+        "sca-directions",
+        "sca-visual-space"
+      ]
+    }
   },
   "sourceTopic": "Morning Meeting Routines, Classroom Agreements, Personal Space, Voice Levels, and Inclusion (Grades K-2 SEL)",
   "history": [
@@ -38,29 +44,22 @@
       "type": "directions",
       "title": "Our Classroom Agreements Mission",
       "timestamp": "2026-12-06T00:10:00.000Z",
-      "meta": "Grades K-2 • Morning Meeting SEL guide • 4 auto-checking goals",
+      "meta": "Grades K-2 • Morning Meeting SEL guide • picture task and longer practice",
       "data": {
-        "body": "Teacher & Family Note: Use *Read Aloud* during Morning Meeting or circle time. Act out each skill gently and cheer that kids listen and join in different ways!\n\n1. Read or listen to **Promises That Help Our Class Shine!** together.\n2. Explore **Kindness & Agreements Picture Glossary** and try the **Crossword** or **Word Scramble** with a partner.\n3. Open **Morning Meeting & Three Classroom Promises** and **Personal Space Bubbles & Making Room for Everyone**, and tap the labels to talk through each scene.\n4. Keep **Our Three Big Classroom Promises Poster** on your wall.\n5. Play **Sort It: Which Classroom Skill Fits?** and tell why each card fits.\n6. Try **Check Your Classroom Know-How** together.\n7. Practice kind words with **Kindness Talk Starters**, **Remember Our Kindness Promises**, and **Common Questions About Classroom Agreements**.\n8. Make your own promise in **Propose Challenge: Our Kindness Promise Poster!**\n\nKids may point, act out, speak aloud, draw, or write to share their ideas.",
+        "body": "## Make room for one more\n\nI can let a classmate choose. I move over and ask, “Want to draw with us?” I wait for a nod, a sign or words.\n\n**Your turn**\n\nFind the block builders in the picture. Show a way to welcome a classmate. What could you do if they would rather watch?\n\n**Check your thinking**\n\nDid you leave room to join and room to say no? You can wave, draw or use words.\n\nYou can use paper or share your idea in your own way. You can stop here.\n\n## More practice\n\nChoose one classroom promise to try together. Read aloud or use the pictures. Welcome signs, gestures, words and quiet ways to join.\n\n1. Read or listen to **Promises That Help Our Class Shine!** together.\n2. Explore **Kindness & Agreements Picture Glossary**. For extra practice, try **Crossword** or **Word Scramble** with a helper.\n3. Open **Morning Meeting & Three Classroom Promises** and **Personal Space Bubbles & Making Room for Everyone**, and tap the labels to talk through each scene.\n4. Keep **Our Three Big Classroom Promises Poster** on your wall.\n5. Play **Sort It: Which Classroom Skill Fits?** and tell why each card fits.\n6. Try **Check Your Classroom Know-How** together.\n7. Practice kind words with **Kindness Talk Starters**, **Remember Our Kindness Promises**, and **Common Questions About Classroom Agreements**.\n8. Make your own promise in **Propose Challenge: Our Kindness Promise Poster!**\n\nKids may point, act out, speak aloud, draw, or write to share their ideas.",
         "objectives": [
           {
-            "id": "sca-goal-crossword",
-            "label": "Try the glossary Crossword with a partner",
-            "kind": "game",
-            "gameType": "crossword",
-            "resourceRef": "sca-glossary"
-          },
-          {
-            "id": "sca-goal-scramble",
-            "label": "Try the glossary Word Scramble with a partner",
-            "kind": "game",
-            "gameType": "wordScramble",
-            "resourceRef": "sca-glossary"
+            "id": "sca-goal-show-learning",
+            "kind": "manual",
+            "resourceRef": "sca-visual-space",
+            "label": "I invited someone and gave them a choice"
           },
           {
             "id": "sca-goal-sort",
-            "label": "Play the Classroom Promises Concept Sort",
-            "kind": "visited",
-            "resourceRef": "sca-sort"
+            "label": "Finish the Classroom Promises Concept Sort",
+            "kind": "game",
+            "resourceRef": "sca-sort",
+            "gameType": "conceptSort"
           },
           {
             "id": "sca-goal-quiz",
@@ -914,100 +913,166 @@
         "questions": [
           {
             "type": "mcq",
-            "question": "Why does a class create classroom agreements together at the start of the year?",
+            "question": "Why do we make class agreements?",
             "options": [
-              "So everyone knows the promises that keep our class safe and fair",
-              "So only the oldest student gets to pick every classroom game",
-              "So nobody is allowed to talk or smile during Morning Meeting",
-              "So students never have to clean up shared crayons or blocks"
+              "To help everyone learn together",
+              "To pick one class leader",
+              "To plan the daily art time",
+              "To choose a favorite game"
             ],
-            "correctAnswer": "So everyone knows the promises that keep our class safe and fair",
+            "correctAnswer": "To help everyone learn together",
             "conceptLabel": "purpose of agreements",
-            "studyKey": "question-de74d9184f"
+            "studyKey": "question-de74d9184f",
+            "optionFeedback": [
+              "Agreements help everyone know how to care for each other.",
+              "A leader can help. Who else follows a class promise?",
+              "A schedule tells us when. What tells us how to treat each other?",
+              "You can choose a game today. Which promise could help in any game?"
+            ],
+            "transferPrompt": "Imagine two children sharing a box of crayons. Show a class promise that could help both of them.",
+            "transferCriteria": [
+              "I showed one promise.",
+              "I showed how it helps both children."
+            ]
           },
           {
             "type": "mcq",
-            "question": "Two classmates both want to paint at the single art easel right now. What is the kindest solution?",
+            "question": "Two painters want the only easel. How can both get a turn today?",
             "options": [
-              "Grab both paintbrushes first and hide them behind your back",
-              "Walk away shouting that nobody is allowed to paint today",
-              "Set a short timer so one paints first and then they swap turns",
-              "Push the other painter gently out of their personal space bubble"
+              "Let the first painter stay",
+              "Choose the fastest painter",
+              "Set a timer and swap",
+              "Wait until the bell rings"
             ],
-            "correctAnswer": "Set a short timer so one paints first and then they swap turns",
+            "correctAnswer": "Set a timer and swap",
             "conceptLabel": "taking turns fairly",
-            "studyKey": "question-928e58850b"
+            "studyKey": "question-928e58850b",
+            "optionFeedback": [
+              "The first painter has a turn. How will the next one know when to start?",
+              "Speed can give one painter a start. Who plans the next turn?",
+              "A timer tells both painters when to switch.",
+              "When the bell rings, is there still time for both to paint?"
+            ],
+            "transferPrompt": "Three children share one puppet. Show how they can take turns. How will each know when to switch?",
+            "transferCriteria": [
+              "I gave everyone a turn.",
+              "I showed a signal for switching."
+            ]
           },
           {
             "type": "mcq",
-            "question": "You notice a classmate standing quietly at the edge of the block rug watching you build. What shows inclusion?",
+            "question": "A classmate is watching you build. What gives them a choice?",
             "options": [
-              "Build a taller wall so they cannot see your wooden castle",
-              "Wave warmly, scoot over, and ask if they want to add blocks",
-              "Tell them they have to wait until next week to play blocks",
-              "Keep staring down at the floor and pretend nobody is there"
+              "Pick their job for them",
+              "Offer a block and ask",
+              "Tell them they must join",
+              "Move the blocks closer together"
             ],
-            "correctAnswer": "Wave warmly, scoot over, and ask if they want to add blocks",
+            "correctAnswer": "Offer a block and ask",
             "conceptLabel": "including others",
-            "studyKey": "question-927f5f2318"
+            "studyKey": "question-927f5f2318",
+            "optionFeedback": [
+              "They might have a different idea. How could you find out?",
+              "An offer lets someone say yes, say no or keep watching.",
+              "An invitation leaves a way to say no. Does this one?",
+              "The blocks moved. Does the classmate know they are welcome?"
+            ],
+            "transferPrompt": "Show how to invite someone to draw. They shake their head. What might you do next?",
+            "transferCriteria": [
+              "I made an invitation.",
+              "I respected their answer."
+            ]
           },
           {
             "type": "mcq",
-            "question": "A classmate accidentally stands inside your personal space bubble in line. What is the best first step?",
+            "question": "A classmate is too close in line. How could you ask for space?",
             "options": [
-              "Shove them backward quickly so they move away from you",
-              "Yell across the whole hallway at your outdoor voice level",
-              "Leave the line and run back into the classroom by yourself",
-              "Hold up a calm hand and politely ask for a little space"
+              "Ask for a turn",
+              "Point at the clock",
+              "Stand a bit closer",
+              "Signal for more room"
             ],
-            "correctAnswer": "Hold up a calm hand and politely ask for a little space",
+            "correctAnswer": "Signal for more room",
             "conceptLabel": "personal space boundaries",
-            "studyKey": "question-19dd84e983"
+            "studyKey": "question-19dd84e983",
+            "optionFeedback": [
+              "A turn helps with sharing. What do you need more of in line?",
+              "A clock gives a clue about time. What could show a gap?",
+              "Check the space between you. Did the gap grow?",
+              "A hand signal or the words “More room, please” can show what you need."
+            ],
+            "transferPrompt": "Use two marks on paper to show comfortable space. Show a way to ask for more room without touching anyone.",
+            "transferCriteria": [
+              "I showed a gap.",
+              "I showed a request for space."
+            ]
           },
           {
             "type": "mcq",
-            "question": "Your class is reading quietly at tables while one student needs to ask a partner for a blue crayon. Which voice level fits best?",
+            "question": "During quiet reading, you need to speak to a neighbor. Which voice fits?",
             "options": [
-              "A booming playground voice heard across the whole yard",
-              "Clapping loudly and shouting until the whole table stops",
-              "A soft whisper or quiet partner voice just for your neighbor",
-              "No words at all, just snatching the crayon from their hand"
+              "A voice for the playground",
+              "A voice for the whole room",
+              "A quiet voice for two",
+              "A voice for the hallway"
             ],
-            "correctAnswer": "A soft whisper or quiet partner voice just for your neighbor",
-            "conceptLabel": "matching voice levels"
+            "correctAnswer": "A quiet voice for two",
+            "conceptLabel": "matching voice levels",
+            "optionFeedback": [
+              "A playground voice carries far. How close is your neighbor?",
+              "Who needs to hear this message?",
+              "A quiet voice can reach your neighbor while others read.",
+              "A hallway voice can travel past your table. Try a shorter distance."
+            ],
+            "transferPrompt": "Imagine telling a partner about a book. Now imagine telling the whole class. How could you change your voice or your signal?",
+            "transferCriteria": [
+              "I showed two ways to share.",
+              "I matched each way to the group."
+            ]
           },
           {
             "type": "mcq",
-            "question": "Sam listens very carefully during circle time while squeezing a quiet sensory ball and looking at his knees. Is Sam showing respect?",
+            "question": "Sam looks down and squeezes a quiet ball. Sam follows the story. Is Sam listening?",
             "options": [
-              "Yes, different brains focus in different calm ways while listening",
-              "No, every single learner must freeze without ever moving a hand",
-              "No, quiet tools are never helpful during Morning Meeting time",
-              "Yes, because Sam is interrupting the speaker to show the ball"
+              "Yes, Sam follows the story",
+              "No, listeners must look up",
+              "No, listeners must keep still",
+              "Yes, all listeners need a ball"
             ],
-            "correctAnswer": "Yes, different brains focus in different calm ways while listening",
+            "correctAnswer": "Yes, Sam follows the story",
             "conceptLabel": "inclusive listening styles",
-            "studyKey": "question-18ae1d4e64"
+            "studyKey": "question-18ae1d4e64",
+            "optionFeedback": [
+              "Following the story is a clue. Listening can look different for different people.",
+              "Someone can listen without looking at the reader. What does Sam understand?",
+              "Quiet movement can help a listener. Look for a clue in the story.",
+              "The ball might help Sam. Would everyone choose the same tool?"
+            ],
+            "transferPrompt": "One listener draws a scene. Another points to what happens next. Show a different way to follow the same story.",
+            "transferCriteria": [
+              "I chose a way to listen.",
+              "I showed a detail from the story."
+            ]
           },
           {
             "type": "shortAnswer",
-            "question": "Tell ONE way you can keep a class promise to care for yourself, a friend, or your room.",
+            "question": "Show one promise for taking care of yourself, a classmate or your room.",
             "expectedAnswer": "Accept any positive action such as taking a calm breath, using safe hands, putting blocks away, taking turns, or using a quiet indoor voice.",
             "conceptLabel": "purpose of agreements"
           },
           {
             "type": "shortAnswer",
-            "question": "What kind words can you say to invite a shy friend watching your game to join in?",
-            "expectedAnswer": "Accept any warm, welcoming invitation such as 'Want to build with us?', 'Come sit next to me!', or 'You can have a turn next!'",
+            "question": "A classmate watches your game. How could you invite them to play?",
+            "expectedAnswer": "Accept an invitation that lets the other person choose. They might offer a seat, wave and point to the game, or ask if the classmate wants a turn.",
             "conceptLabel": "including others"
           }
         ],
         "reflections": [
           {
-            "text": "Pick ONE classroom agreement (taking care of ourselves, each other, or our space). Tell or draw one way you kept that promise this week!"
+            "text": "Draw or show a way to take care of your classroom."
           },
           {
-            "text": "What friendly words could you use tomorrow to invite a classmate who looks shy into your game or partner work?"
+            "text": "Someone wants to watch a game today. How could you let them know they can join another time?"
           }
         ]
       }

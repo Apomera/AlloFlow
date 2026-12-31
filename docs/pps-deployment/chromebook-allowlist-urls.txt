@@ -9,7 +9,7 @@
 # - Zero student accounts, zero logins, zero cookies, zero student PII egress.
 # - Zero third-party CDNs, analytics, trackers, ad networks, web fonts, or
 #   external audio/media APIs are required on student Chromebooks.
-# - All 757 studio MP3 audio clips (237 PAE Adult Ed + 520 AlloPedia K-3),
+# - All 2,257 MP3s (1,585 PAE, 624 AlloPedia, 30 reading and 18 fluency),
 #   104 K-3 multilingual articles, 660 assessment items, and 56 NGSS STEM labs
 #   are served strictly from your single static origin.
 
@@ -21,6 +21,9 @@ https://YOUR-ALLOFLOW-HOST/*
 # Key Managed Bookmark Entry Paths (all covered by the single origin above):
 # - https://YOUR-ALLOFLOW-HOST/app/pps-launch.html
 # - https://YOUR-ALLOFLOW-HOST/pae-study.html
+# - https://YOUR-ALLOFLOW-HOST/pae-library.html
+# - https://YOUR-ALLOFLOW-HOST/pae-offline-sw.js
+# Include pae_audio, pae_bridge_audio, pae_multilingual_audio and pae_prelit_audio.
 # - https://YOUR-ALLOFLOW-HOST/allopedia-k3.html
 # - https://YOUR-ALLOFLOW-HOST/ada-title2-workbench.html
 # - https://YOUR-ALLOFLOW-HOST/app/pps-launch.html?tour=1
@@ -29,7 +32,7 @@ https://YOUR-ALLOFLOW-HOST/*
 # - No Google Analytics / Tag Manager / telemetry endpoints
 # - No external JavaScript CDNs (jsdelivr, unpkg, cloudflare cdnjs)
 # - No external font hosts (fonts.googleapis.com / fonts.gstatic.com)
-# - No external TTS / audio streaming hosts (all 757 MP3s are self-hosted)
+# - No external TTS / audio streaming hosts (all MP3s are self-hosted)
 
 ================================================================================
 2. OPTIONAL — STAFF-ONLY AI ENDPOINTS (KEEP BLOCKED ON STUDENT CHROMEBOOKS!)

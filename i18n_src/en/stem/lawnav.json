@@ -125,6 +125,10 @@
     "study_views": "Statutory layer views",
     "study_leg_fed": "Federal floor (eCFR)",
     "study_leg_state": "State layer (adds above)",
-    "study_leg_floor": "Baseline: never less"
+    "study_leg_floor": "Baseline: never less",
+    "sr_sheet_exported": "Exported printable zero-PII Education Law Navigator Lab Sheet (.html).",
+    "toast_sheet_exported": "Law Navigator Lab Sheet (.html) downloaded",
+    "export_lab_sheet_aria": "Export printable zero-PII Education Law Navigator Lab Sheet HTML",
+    "export_lab_sheet": "Lab Sheet (.html)"
   }
 }

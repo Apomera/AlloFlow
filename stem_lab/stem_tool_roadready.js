@@ -38847,6 +38847,103 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               __alloT('stem.roadready.save_private_window_note', 'In a private or guest window, all of this is gone when you close the window.')) : null,
             h('p', { id: 'rr-save-privacy-note', style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, #94a3b8)', margin: '8px 0 0', lineHeight: '1.5' } },
               __alloT('stem.roadready.save_privacy_note', 'This file includes the name and dates you typed. Keep it private.')),
+            // Stopping Distance & Braking Physics Proof Bench (non-spoiler, hidden on quiz/lock and outside menu)
+            !(ctx && (ctx.quizMode || ctx.teacherLock || ctx.lockMode || ctx.locked)) && !d._teacherLocked && (function() {
+              var sdSpeed = Number.isFinite(d._rrSdSpeed) && d._rrSdSpeed >= 20 ? d._rrSdSpeed : 30;
+              var sdMu = Number.isFinite(d._rrSdMu) && d._rrSdMu >= 0.2 ? d._rrSdMu : 0.8;
+              var sdBase = (d._rrSdBase && Number.isFinite(d._rrSdBase.brake) && d._rrSdBase.brake > 0 && Number.isFinite(d._rrSdBase.react) && d._rrSdBase.react > 0) ? d._rrSdBase : null;
+              var vFps = sdSpeed * 1.4666667;
+              var dReact = vFps * 1.5;
+              var dBrake = (vFps * vFps) / (2 * sdMu * 32.174);
+              var dTotal = dReact + dBrake;
+              var brakeRatio = sdBase ? (dBrake / sdBase.brake) : null;
+              var reactRatio = sdBase ? (dReact / sdBase.react) : null;
+              var scaleMax = Math.max(400, dTotal);
+              var reactW = Math.max(8, Math.round((dReact / scaleMax) * 300));
+              var brakeW = Math.max(8, Math.round((dBrake / scaleMax) * 300));
+              var presets = [
+                { id: 'dry30', label: __alloT('stem.roadready.sd_preset_dry30', 'Dry 30 mph · μ=0.8'), v: 30, mu: 0.8 },
+                { id: '2x_speed', label: __alloT('stem.roadready.sd_preset_2x_speed', '2× Speed (60 mph)'), v: 60, mu: 0.8 },
+                { id: 'wet', label: __alloT('stem.roadready.sd_preset_wet', 'Wet Road (μ=0.4)'), v: 30, mu: 0.4 },
+                { id: 'ice', label: __alloT('stem.roadready.sd_preset_ice', 'Icy Road (μ=0.2)'), v: 30, mu: 0.2 }
+              ];
+              return h('section', {
+                className: 'rr-dk',
+                'data-rr-stop-bench': 'true',
+                'aria-label': __alloT('stem.roadready.sd_region_aria', 'Stopping Distance and Braking Physics Proof Bench'),
+                style: { marginTop: '14px', padding: '14px 16px', borderRadius: '14px', border: '1px solid #38bdf8', background: '#0f172a', color: '#f8fafc' }
+              },
+                h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '8px', marginBottom: '10px' } },
+                  h('div', null,
+                    h('h3', { style: { margin: 0, fontSize: '15px', fontWeight: 900, color: '#f8fafc' } },
+                      __alloT('stem.roadready.sd_title', '🛑 Stopping Distance & Braking Physics Proof Bench')),
+                    h('p', { style: { margin: '2px 0 0', fontSize: '12px', color: '#cbd5e1' } },
+                      __alloT('stem.roadready.sd_formula', 'd_stop = v·t_r + v² / (2μg) · Reaction time t_r = 1.5 s · 2× speed → 4.00× braking distance'))
+                  ),
+                  h('button', {
+                    type: 'button',
+                    'data-rr-sd-pin': 'true',
+                    onClick: function() {
+                      if (sdBase) upd('_rrSdBase', null);
+                      else upd('_rrSdBase', { v: sdSpeed, mu: sdMu, react: dReact, brake: dBrake, total: dTotal });
+                    },
+                    style: { minHeight: '44px', padding: '6px 12px', borderRadius: '10px', border: '1.5px solid #38bdf8', background: sdBase ? '#0284c7' : '#1e293b', color: '#ffffff', fontSize: '12px', fontWeight: 800, cursor: 'pointer' }
+                  }, sdBase ? __alloT('stem.roadready.sd_clear_base', '✕ Clear Baseline') : __alloT('stem.roadready.sd_pin_base', '📌 Pin Baseline'))
+                ),
+                h('div', { role: 'group', 'aria-label': __alloT('stem.roadready.sd_presets_aria', 'Stopping distance physics presets'), style: { display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '10px' } },
+                  presets.map(function(pr) {
+                    var on = sdSpeed === pr.v && Math.abs(sdMu - pr.mu) < 0.01;
+                    return h('button', {
+                      key: pr.id,
+                      type: 'button',
+                      'data-rr-sd-preset': pr.id,
+                      'aria-pressed': on ? 'true' : 'false',
+                      onClick: function() { updMulti({ _rrSdSpeed: pr.v, _rrSdMu: pr.mu }); },
+                      style: { minHeight: '44px', padding: '6px 11px', borderRadius: '9px', border: '1px solid ' + (on ? '#7dd3fc' : '#475569'), background: on ? '#0369a1' : '#1e293b', color: '#f8fafc', fontSize: '12px', fontWeight: 700, cursor: 'pointer' }
+                    }, pr.label);
+                  })
+                ),
+                h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 190px), 1fr))', gap: '10px', marginBottom: '10px' } },
+                  h('div', null,
+                    h('label', { htmlFor: 'rr-sd-speed', style: { display: 'flex', justifyContent: 'space-between', fontSize: '12px', fontWeight: 700, marginBottom: '4px', color: '#e2e8f0' } },
+                      h('span', null, __alloT('stem.roadready.sd_speed_label', 'Speed v (mph)')),
+                      h('span', { style: { fontFamily: 'ui-monospace, monospace', color: '#f8fafc' } }, sdSpeed + ' mph')
+                    ),
+                    h('input', { id: 'rr-sd-speed', 'data-rr-sd-slider': 'speed', type: 'range', min: 20, max: 70, step: 5, value: sdSpeed, 'aria-valuetext': __alloT('stem.roadready.sd_speed_valuetext', '{val} miles per hour').replace('{val}', sdSpeed), onChange: function(e) { upd('_rrSdSpeed', Number(e.target.value)); }, style: { width: '100%', accentColor: '#38bdf8' } })
+                  ),
+                  h('div', null,
+                    h('label', { htmlFor: 'rr-sd-mu', style: { display: 'flex', justifyContent: 'space-between', fontSize: '12px', fontWeight: 700, marginBottom: '4px', color: '#e2e8f0' } },
+                      h('span', null, __alloT('stem.roadready.sd_mu_label', 'Road friction coefficient μ')),
+                      h('span', { style: { fontFamily: 'ui-monospace, monospace', color: '#f8fafc' } }, 'μ = ' + sdMu.toFixed(1))
+                    ),
+                    h('input', { id: 'rr-sd-mu', 'data-rr-sd-slider': 'mu', type: 'range', min: 0.2, max: 0.8, step: 0.1, value: sdMu, 'aria-valuetext': __alloT('stem.roadready.sd_mu_valuetext', 'friction {val}').replace('{val}', sdMu.toFixed(1)), onChange: function(e) { upd('_rrSdMu', Number(e.target.value)); }, style: { width: '100%', accentColor: '#f59e0b' } })
+                  )
+                ),
+                h('svg', { role: 'img', 'aria-label': __alloT('stem.roadready.sd_svg_aria', 'Stopping distance diagram comparing reaction distance and quadratic braking distance'), 'data-rr-sd-svg': 'true', viewBox: '0 0 460 66',
+                  style: { width: '100%', height: 'auto', display: 'block', borderRadius: '10px', background: '#0b1220', border: '1px solid #334155', marginBottom: '8px' }
+                },
+                  h('text', { x: 12, y: 20, fontSize: 11, fontWeight: 700, fill: '#e2e8f0' }, __alloT('stem.roadready.sd_svg_react', 'Reaction')),
+                  h('rect', { x: 84, y: 10, width: 300, height: 14, rx: 4, fill: '#1e293b' }),
+                  h('rect', { x: 84, y: 10, width: reactW, height: 14, rx: 4, fill: '#38bdf8' }),
+                  h('text', { x: 390, y: 21, fontSize: 11, fontWeight: 800, fill: '#7dd3fc' }, dReact.toFixed(1) + ' ft'),
+                  h('text', { x: 12, y: 45, fontSize: 11, fontWeight: 700, fill: '#e2e8f0' }, __alloT('stem.roadready.sd_svg_brake', 'Braking')),
+                  h('rect', { x: 84, y: 35, width: 300, height: 14, rx: 4, fill: '#1e293b' }),
+                  h('rect', { x: 84, y: 35, width: brakeW, height: 14, rx: 4, fill: '#f59e0b' }),
+                  h('text', { x: 390, y: 46, fontSize: 11, fontWeight: 800, fill: '#fcd34d' }, dBrake.toFixed(1) + ' ft'),
+                  h('text', { x: 84, y: 61, fontSize: 10, fill: '#cbd5e1' }, __alloT('stem.roadready.sd_svg_hint', '2× speed → 4.00× braking distance · 0.5× friction μ → 2.00× braking distance'))
+                ),
+                h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '10px', alignItems: 'center', fontSize: '12px', fontWeight: 700, color: '#e2e8f0' } },
+                  h('span', { 'data-rr-sd-react': 'true' }, __alloT('stem.roadready.sd_react_readout', 'Reaction:') + ' ' + dReact.toFixed(1) + ' ft'),
+                  h('span', { 'data-rr-sd-brake': 'true' }, __alloT('stem.roadready.sd_brake_readout', 'Braking:') + ' ' + dBrake.toFixed(1) + ' ft'),
+                  h('span', { 'data-rr-sd-total': 'true' }, __alloT('stem.roadready.sd_total_readout', 'Total stop:') + ' ' + dTotal.toFixed(1) + ' ft'),
+                  sdBase && h('span', {
+                    'data-rr-sd-ratio': 'true',
+                    role: 'status',
+                    style: { marginLeft: 'auto', padding: '2px 9px', borderRadius: '999px', background: '#0c4a6e', border: '1px solid #38bdf8', color: '#e0f2fe', fontSize: '12px', fontWeight: 800 }
+                  }, __alloT('stem.roadready.sd_vs_base', 'vs Baseline:') + ' Brake ' + brakeRatio.toFixed(2) + '× · React ' + reactRatio.toFixed(2) + '×')
+                )
+              );
+            })(),
             // Shared devices: the next student should not see the last student's name,
             // pledge, dates and logbook. Two steps (ask, then confirm), all real buttons.
             h('div', { 'data-rr-start-fresh': 'true', style: { marginTop: '12px', paddingTop: '10px', borderTop: '1px solid var(--allo-stem-border, #334155)' } },

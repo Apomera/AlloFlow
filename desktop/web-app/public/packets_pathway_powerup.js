@@ -4725,7 +4725,7 @@
       '<head>',
       '<meta charset="utf-8">',
       '<meta name="viewport" content="width=device-width, initial-scale=1">',
-      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; object-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src data:; connect-src \'none\'; form-action \'none\'; base-uri \'none\'">',
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src data:; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'">',
       '<meta name="referrer" content="no-referrer">',
       '<title>5-Minute Mini-Lesson: ' + escHtml(lesson.title) + '</title>',
       '<style>',
@@ -4746,11 +4746,14 @@
       '.scaffolds{margin-top:12px;border:1px solid #cbd5e1;border-radius:10px;padding:11px 13px;background:#f8fafc;break-inside:avoid}',
       '.scaffolds h2{margin:0 0 6px;font-size:14px;color:#1e3a8a}',
       '.foot{margin-top:14px;font-size:11.5px;color:#475569;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;border-top:1px solid #cbd5e1;padding-top:8px}',
+      '@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}',
+      '@media (forced-colors:active){body,.sheet,.head,.tag,.alert,.obj,.block,.model,.key,.scaffolds,.foot{background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important}}',
       '@media print{body{padding:0}.sheet{border:1px solid #334155;border-radius:0;padding:14px 16px}@page{margin:0.45in}}',
       '@media (max-width:640px){.grid{grid-template-columns:1fr}}',
       '</style>',
       '</head>',
       '<body>',
+      '<main>',
       '<article class="sheet">',
       '<header class="head">',
       '<div>',
@@ -4802,6 +4805,7 @@
       '<span>Lesson ID: ' + escHtml(lesson.id) + '</span>',
       '</footer>',
       '</article>',
+      '</main>',
       '</body>',
       '</html>',
     ].join('\n');
@@ -4980,7 +4984,7 @@
         '<p class="meta">Standard: ' + escHtml(ws.standardTag) + ' &middot; Target Word: <strong>' + escHtml(ws.targetWord) + '</strong></p>',
         '<p class="strategy"><strong>Strategy Cue:</strong> ' + escHtml(ws.visualCue) + '</p>',
         '<p><strong>Part A. Break down the word parts</strong> (write each part’s meaning in your own words):</p>',
-        '<table class="morph-table"><thead><tr><th scope="col">Word Part</th><th scope="col">Role</th><th scope="col">Meaning (Student Response)</th></tr></thead><tbody>' + morphRows + '</tbody></table>',
+        '<table class="morph-table" aria-label="Word part morphology breakdown"><thead><tr><th scope="col">Word Part</th><th scope="col">Role</th><th scope="col">Meaning (Student Response)</th></tr></thead><tbody>' + morphRows + '</tbody></table>',
         '<p><strong>Part B. Apply in context:</strong> ' + escHtml(ws.prompt) + '</p>',
         '<p class="stim">' + escHtml(ws.stimulus) + '</p>',
         '<ol class="choices">' + wsChoices + '</ol>',
@@ -5095,7 +5099,7 @@
       '<head>',
       '<meta charset="utf-8">',
       '<meta name="viewport" content="width=device-width, initial-scale=1">',
-      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; object-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src data:; connect-src \'none\'; form-action \'none\'; base-uri \'none\'">',
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src data:; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'">',
       '<meta name="referrer" content="no-referrer">',
       '<title>Skill Practice Packet: ' + escHtml(passage.title) + '</title>',
       '<style>',
@@ -5125,10 +5129,13 @@
       '.key-block{border:1px solid #bfdbfe;background:#f8fafc;border-radius:10px;padding:11px 14px;margin-bottom:11px;break-inside:avoid}',
       '.key-block ul{margin:4px 0 0 18px;padding:0}.key-block li{margin-bottom:4px}',
       '.foot{margin-top:14px;font-size:11.5px;color:#475569;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;border-top:1px solid #cbd5e1;padding-top:8px}',
+      '@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}',
+      '@media (forced-colors:active){body,.head,.tag,.rationale,.passage,.drill-block,.strategy,.stim,.morph-table th,.morph-table td,.chunk-chip,.key-block,.foot{background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important}}',
       '@media print{body{padding:0}.page-break{border-top:none;margin-top:0;padding-top:0}@page{margin:0.45in}}',
       '</style>',
       '</head>',
       '<body>',
+      '<main>',
       '<article class="packet" data-skill-practice-packet="true" data-passage-id="' + escHtml(passage.id) + '">',
       '<header class="head">',
       '<div>' + strandPills + stdPills + '</div>',
@@ -5155,97 +5162,13 @@
       '</footer>',
       '</section>',
       '</article>',
+      '</main>',
       '</body>',
       '</html>',
     ].join('\n');
   }
 
-  function getPowerUpItemsForStep(step) {
-    var s = Math.round(Number(step) || 11);
-    if (s < 11 || s > 16) return [];
-    return POWERUP_ITEMS.concat(POWERUP_EXTRA_ITEMS).filter(function (it) { return it.step === s; });
-  }
-
-  function buildCelebrationVignetteSvg(doc, step, kind, isCardsSkin) {
-    if (!doc || typeof doc.createElementNS !== 'function') return null;
-    var s = Math.max(1, Math.min(16, Math.round(Number(step) || 1)));
-    if (s >= 11 || isCardsSkin) return null;
-    var pal = WORLD_PALETTES[s] || WORLD_PALETTES[1];
-    var ns = 'http://www.w3.org/2000/svg';
-    var mk = function (tag, attrs, text) {
-      var n = doc.createElementNS(ns, tag);
-      if (attrs) Object.keys(attrs).forEach(function (k) { n.setAttribute(k, String(attrs[k])); });
-      if (text != null) n.textContent = String(text);
-      return n;
-    };
-    var svg = mk('svg', {
-      viewBox: '0 0 132 104',
-      class: 'pw-celebration-vignette',
-      role: 'img',
-      'aria-label': (kind === 'step' ? 'Milestone lantern celebration for ' : 'Unit lantern celebration for ') + pal.title
-    });
-    svg.appendChild(mk('rect', { x: 2, y: 2, width: 128, height: 100, rx: 16, fill: pal.sky, stroke: '#cbd5e1', 'stroke-width': 1.5 }));
-    svg.appendChild(mk('ellipse', { cx: 66, cy: 104, rx: 72, ry: 28, fill: pal.hill1 }));
-    svg.appendChild(mk('path', { d: 'M 24 84 Q 66 16 108 84', fill: 'none', stroke: '#0f766e', 'stroke-width': 2.5, 'stroke-dasharray': '5 4', opacity: 0.6 }));
-    // Glowing Story Trail lantern medallion
-    svg.appendChild(mk('circle', { cx: 66, cy: 52, r: 26, fill: '#fef08a', opacity: 0.72, class: 'pw-scene-glow' }));
-    svg.appendChild(mk('rect', { x: 52, y: 34, width: 28, height: 34, rx: 8, fill: '#f59e0b', stroke: '#92400e', 'stroke-width': 2 }));
-    svg.appendChild(mk('rect', { x: 57, y: 40, width: 18, height: 22, rx: 4, fill: '#fef9c3' }));
-    svg.appendChild(mk('text', { x: 66, y: 56, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 'bold', fill: '#92400e' }, kind === 'step' ? '★' : '✓'));
-    // Gentle floating sparkles (reduced-motion safe)
-    [[26, 28], [104, 30], [34, 62], [98, 60]].forEach(function (pt, idx) {
-      svg.appendChild(mk('circle', {
-        cx: pt[0], cy: pt[1], r: idx % 2 === 0 ? 3.5 : 2.5,
-        fill: '#f59e0b', class: 'pw-cel-sparkle'
-      }));
-    });
-    return svg;
-  }
-
-  function balanceCapstoneChoices(cap, formOffset) {
-    if (!cap || typeof cap !== 'object' || !Array.isArray(cap.questions)) return cap;
-    var stepOffset = Math.abs((Number(cap.step) || 11) - 11);
-    var offset = Number(formOffset) || 0;
-    var mcIdx = 0;
-    var questions = cap.questions.map(function (q, qi) {
-      if (!q || q.kind === 'evidence_click' || !Array.isArray(q.choices) || q.choices.length < 2 ||
-          !Number.isInteger(q.answer) || q.answer < 0 || q.answer >= q.choices.length) {
-        return q ? Object.assign({}, q) : q;
-      }
-      var len = q.choices.length;
-      var target = (stepOffset + offset + mcIdx) % len;
-      mcIdx += 1;
-      var correct = q.choices[q.answer];
-      var distractors = [];
-      for (var i = 0; i < len; i += 1) {
-        if (i !== q.answer) distractors.push(q.choices[i]);
-      }
-      var mixed = shuffle(distractors, 'pu-cap:' + cap.step + ':' + (cap.form || '') + ':' + (cap.title || '') + ':' + qi);
-      var ordered = [];
-      var dPtr = 0;
-      for (var p = 0; p < len; p += 1) {
-        ordered.push(p === target ? correct : mixed[dPtr++]);
-      }
-      return Object.assign({}, q, { choices: ordered, answer: target });
-    });
-    return Object.assign({}, cap, {
-      sentences: Array.isArray(cap.sentences) ? cap.sentences.slice() : cap.sentences,
-      questions: questions,
-    });
-  }
-
-  function getPowerUpCapstonesForStep(step) {
-    var s = Math.round(Number(step) || 11);
-    var out = [];
-    if (POWERUP_CAPSTONES[s]) out.push(balanceCapstoneChoices(POWERUP_CAPSTONES[s], 0));
-    if (POWERUP_ALT_CAPSTONES[s]) out.push(balanceCapstoneChoices(POWERUP_ALT_CAPSTONES[s], 1));
-    return out;
-  }
-
   var api = {
-    buildCelebrationVignetteSvg: buildCelebrationVignetteSvg,
-    getPowerUpCapstonesForStep: getPowerUpCapstonesForStep,
-    getPowerUpItemsForStep: getPowerUpItemsForStep,
     VERSION: VERSION,
     POWERUP_MILESTONES: POWERUP_MILESTONES,
     POWERUP_PLACEMENT_ITEMS: POWERUP_PLACEMENT_ITEMS,

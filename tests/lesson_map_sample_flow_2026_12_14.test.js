@@ -42,7 +42,7 @@ function open(props = {}) {
     const [history, setHistory] = React.useState([]);
     seen.grade = gradeLevel;
     const onLoadFinishedExample = props.withExample === false ? undefined : async () => {
-      setHistory([
+      setHistory(props.exampleHistory || [
         { id: 'r1', type: 'simplified', title: 'Reading', data: 'x' },
         { id: 'r2', type: 'glossary', title: 'Words', data: [] },
         ...(props.withQuiz ? [
@@ -50,7 +50,7 @@ function open(props = {}) {
           { id: 'quiz', type: 'quiz', title: 'Latest check', data: { questions: [{ type: 'short-answer', question: 'What enters the leaf?' }] } },
         ] : []),
       ]);
-      setInputText('The finished example reading about how a leaf makes sugar from light, water and air.');
+      setInputText(props.exampleText || 'The finished example reading about how a leaf makes sugar from light, water and air.');
       return { ok: true, gradeLevel: '7th Grade' };
     };
     return React.createElement(LM, {
@@ -67,9 +67,42 @@ function open(props = {}) {
   return seen;
 }
 
-const chooseConnected = () => act(() => { [...host.querySelectorAll('button')].find(b => /Build a Connected Lesson/.test(b.textContent)).click(); });
+const chooseConnected = () => act(() => { host.querySelector('[data-lesson-map-branch="lesson"]').click(); });
 
 describe('Step 1 sample row', () => {
+  it('asks before replacing even two words, and Escape restores focus without changing the source', () => {
+    const setInputText = vi.fn(), setSourceTopic = vi.fn();
+    open({ actions: { teacherGuide: { firstVisit: false }, inputText: 'Unfinished notes', setInputText, setSourceTopic } });
+    const starter = $('[data-lesson-map-starter="branches"]');
+    expect($('[data-lesson-map-finished-example-step1]')).toBeNull();
+    act(() => starter.click());
+    expect(document.activeElement).toBe($('[data-lesson-map-cancel-starter]'));
+    expect(setInputText).not.toHaveBeenCalled();
+    act(() => document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })));
+    expect(document.activeElement).toBe(starter);
+    expect($('[data-lesson-map-confirm-starter]')).toBeNull();
+    expect(setInputText).not.toHaveBeenCalled();
+    expect(setSourceTopic).not.toHaveBeenCalled();
+    act(() => starter.click());
+    act(() => $('[data-lesson-map-confirm-starter]').click());
+    expect(setInputText).toHaveBeenCalledOnce();
+    expect(setInputText).toHaveBeenCalledWith(expect.stringContaining('Constitution'));
+    expect(setSourceTopic).toHaveBeenCalledOnce();
+  });
+
+  it('will not import a project over resources hidden by the current unit filter', () => {
+    const onLoadFinishedExample = vi.fn(), onAutoLoadExampleDone = vi.fn();
+    open({ actions: {
+      history: [{ id: 'hidden', unitId: 'science', type: 'quiz', data: { questions: [] } }],
+      units: [{ id: 'science' }, { id: 'math' }], activeUnitId: 'math',
+      autoLoadFinishedExample: true, onLoadFinishedExample, onAutoLoadExampleDone,
+    } });
+    expect($('[data-lesson-map-built-shelf]')).toBeNull();
+    expect($('[data-lesson-map-finished-example]')).toBeNull();
+    expect(onLoadFinishedExample).not.toHaveBeenCalled();
+    expect(onAutoLoadExampleDone).toHaveBeenCalledOnce();
+  });
+
   it('offers the finished lesson beside the sample passages, and says how they differ when there is no AI', () => {
     open({ ai: false });
     chooseConnected();
@@ -136,14 +169,40 @@ describe('a sample passage with no AI', () => {
 });
 
 describe('a ready lesson with a reading and a check', () => {
-  const ready = async extra => {
+  const ready = async (extra, example = {}) => {
     const actions = { onReadOriginal: vi.fn(), handleRestoreView: vi.fn(), onOpenViewer: vi.fn(),
       openExportPreview: vi.fn(), setShowSessionStartOptions: vi.fn(), ...extra };
-    open({ withQuiz: true, actions });
+    open({ withQuiz: true, actions, ...example });
     chooseConnected();
     await act(async () => { $('[data-lesson-map-finished-example-step1]').click(); });
     return actions;
   };
+
+  it.each(['verified', 'different source', 'edited input', 'other selection', 'more than one reading'])(
+    'uses a single shortcut only for the verified supported example (%s)', async scenario => {
+      loadAlloModule('instructional_context_module.js');
+      const pack = require('../allopacks/current/photosynthesis_grade7.allopack.json');
+      const reading = pack.history.find(row => row.id === 'ph-reading');
+      const source = { ...pack.sampleSourceCheck };
+      if (scenario === 'different source') source.id = 'other';
+      const exampleHistory = [source, reading, pack.history.find(row => row.id === 'ph-quiz')];
+      if (scenario === 'more than one reading') exampleHistory.unshift({ ...reading, id: 'earlier' });
+      const actions = await ready({ selectedReadingSourceId: scenario === 'other selection' ? '__input__' : '' }, {
+        exampleHistory, exampleText: reading.data + (scenario === 'edited input' ? ' Changed' : ''),
+      });
+      const second = $('[data-lesson-map-shelf-open="simplified"]');
+      act(() => $('[data-lesson-map-read-original]').click());
+      if (scenario === 'verified') {
+        expect(second).toBeNull();
+        expect(actions.handleRestoreView).toHaveBeenCalledWith(reading);
+        expect(actions.onOpenViewer).toHaveBeenCalledOnce();
+        expect(actions.onReadOriginal).not.toHaveBeenCalled();
+      } else {
+        expect(second.textContent).toContain('Original reading');
+        expect(actions.onReadOriginal).toHaveBeenCalledOnce();
+        expect(actions.handleRestoreView).not.toHaveBeenCalled();
+      }
+    });
 
   it('starts with the original, three ready resources and delivery, and keeps the full history available', async () => {
     const a = await ready();
@@ -252,13 +311,14 @@ describe('workspace action: load the finished example', () => {
   const pack = { allopack: { gradeLevel: '7th Grade' }, history: [{ type: 'simplified', data: 'The example reading about leaves and light.' }] };
   function actions(inputText) {
     const setInputText = vi.fn();
+    const loadProjectFromJson = vi.fn(async () => ({ success: true }));
     vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => pack })));
     const a = LM.createWorkspaceActions({
       t: () => '', addToast: vi.fn(), inputText, setInputText, isCanvas: false,
-      loadProjectFromJson: vi.fn(async () => ({ success: true })),
+      loadProjectFromJson,
       setLessonMapMode: vi.fn(), setLessonMapSurface: vi.fn(),
     });
-    return { a, setInputText };
+    return { a, setInputText, loadProjectFromJson };
   }
 
   it('replaces a built-in sample passage so the source matches the example, and reports the grade', async () => {
@@ -282,9 +342,53 @@ describe('workspace action: load the finished example', () => {
     }
   });
 
-  it("keeps a teacher's own passage", async () => {
-    const { a, setInputText } = actions('My own class notes about volcanoes, written out in full for tomorrow.');
-    expect((await a.onLoadFinishedExample()).ok).toBe(true);
+  it.each(['My own class notes about volcanoes, written out in full for tomorrow.', 'Draft'])("keeps a teacher's own text and leaves their project untouched (#%#)", async input => {
+    const { a, setInputText, loadProjectFromJson } = actions(input);
+    expect((await a.onLoadFinishedExample()).ok).toBe(false);
+    expect(loadProjectFromJson).not.toHaveBeenCalled();
+    expect(setInputText).not.toHaveBeenCalled();
+  });
+
+  it('loads a requested example once in an empty workspace with Strict Mode enabled', async () => {
+    localStorage.clear();
+    const { a, setInputText, loadProjectFromJson } = actions('');
+    const onAutoLoadExampleDone = vi.fn();
+    host = document.createElement('div');
+    document.body.append(host);
+    root = createRoot(host);
+    await act(async () => root.render(React.createElement(React.StrictMode, null, React.createElement(LM, {
+      autoLoadFinishedExample: true, onAutoLoadExampleDone, onLoadFinishedExample: a.onLoadFinishedExample,
+    }))));
+    expect(fetch).toHaveBeenCalledOnce();
+    expect(loadProjectFromJson).toHaveBeenCalledOnce();
+    expect(onAutoLoadExampleDone).toHaveBeenCalledOnce();
+    expect(setInputText).toHaveBeenCalledWith(pack.history[0].data);
+  });
+
+  it.each(['home', 'editor'])('cancels a pending %s download when the teacher starts typing instead', async from => {
+    const { a, setInputText, loadProjectFromJson } = actions('');
+    let finish;
+    const pending = new Promise(resolve => { finish = resolve; });
+    fetch.mockReturnValue(pending);
+    open({ actions: { teacherGuide: { firstVisit: true }, onLoadFinishedExample: a.onLoadFinishedExample } });
+    if (from === 'home') act(() => $('[data-lesson-map-finished-example]').click());
+    act(() => $('[data-lesson-map-branch="lesson"]').click());
+    act(() => $('[data-lesson-map-source="paste"]').click());
+    if (from === 'editor') act(() => $('[data-lesson-map-finished-example-step1]').click());
+    expect(fetch).toHaveBeenCalledOnce();
+    const field = $('[data-lesson-map-paste-textarea]');
+    act(() => {
+      field.focus();
+      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(field, 'Saved draft');
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await act(async () => {
+      finish({ ok: true, json: async () => pack });
+      await pending;
+    });
+    expect(document.activeElement).toBe(field);
+    expect(field.value).toBe('Saved draft');
+    expect(loadProjectFromJson).not.toHaveBeenCalled();
     expect(setInputText).not.toHaveBeenCalled();
   });
 });

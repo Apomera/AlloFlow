@@ -7082,7 +7082,12 @@
       "whisper_ready": "✓ Whisper este gata",
       "whisper_speech_recognition": "Recunoaștere vocală cu Whisper",
       "whisper_unavailable_for_this_language": "Whisper nu este disponibil pentru această limbă"
-    }
+    },
+    "practice_files": "Fișiere de exersare rapidă",
+    "practice_web_hint": "Conectează-te prima dată. Salvează separat lansatorul și fișierul de exersare pentru utilizare offline.",
+    "practice_desktop_hint": "Instrumentele de exersare sunt incluse pe acest dispozitiv. Salvează fișierul de exersare pentru a-l folosi offline.",
+    "practice_open_saved": "Deschide un fișier de exersare salvat",
+    "practice_same_tab": "Deschide instrumentele în această filă"
   },
   "guided": {
     "indicator_title": "Guided mod",
@@ -15700,7 +15705,8 @@
     "study_sheet_fold_note": "Pliază pagina spre spate de-a lungul liniei întrerupte ca să ascunzi sensurile. Spune fiecare sens, apoi verifică.",
     "study_sheet_customize_label": "Personalizează fișa de studiu",
     "study_sheet_customize": "Personalizează",
-    "study_sheet_options": "Afișează pe fișa de studiu"
+    "study_sheet_options": "Afișează pe fișa de studiu",
+    "sort_filter": "Sortare și filtrare"
   },
   "text_tools": {
     "click_to_add": "Apasă la adaugă la glosar",
@@ -17750,7 +17756,16 @@
     "original_reading": "Text original",
     "turn_off": "Dezactivează",
     "compact_audio_fast_tip": "Vrei pregătire mai rapidă pentru engleză, fără a consuma din cota cloud?",
-    "compact_audio_use_fast": "Folosește Heart Fast (~2.3 MB)"
+    "compact_audio_use_fast": "Folosește Heart Fast (~2.3 MB)",
+    "role_linked_original": "Este asociat un text original salvat. Compară-l înainte de distribuire.",
+    "role_source_unverified": "Sursa salvată nu a putut fi verificată. Verific-o înainte de distribuire.",
+    "role_source_ambiguous": "Mai multe surse corespund acestei referințe. Verifică lecturile salvate înainte de distribuire.",
+    "review_saved_readings": "Compară lecturile salvate",
+    "review_choose_reading": "Alege o lectură salvată",
+    "review_selected_reading": "Lectura selectată",
+    "review_source_help": "Deschide lectura potrivită din lecția ta sau adaugă textul original. Apoi verifică ambele versiuni înainte de distribuire.",
+    "student_source_missing": "Originalul nu a fost salvat.",
+    "offline_reading_downloaded": "Copia de lectură offline în format HTML a fost descărcată."
   },
   "quiz": {
     "live_student": {
@@ -18218,7 +18233,8 @@
       "saving": "Se salvează răspunsurile tale…",
       "submission_failed": "Evaluarea ta nu a fost trimisă, deoarece acest browser nu a putut-o salva. Ține această pagină deschisă, descarcă-ți ciorna sau reîncearcă trimiterea când salvarea locală este disponibilă.",
       "unsaved": "Cele mai recente răspunsuri ale tale nu sunt salvate pe acest dispozitiv.",
-      "use_saved": "Folosește răspunsurile salvate"
+      "use_saved": "Folosește răspunsurile salvate",
+      "label": "Ciornă de test"
     },
     "earlier_version_note": "Lucrarea ta salvată dintr-o versiune anterioară a acestei teme poate fi descărcată. Întrebările s-au schimbat, așa că aceste răspunsuri au fost păstrate separat.",
     "earlier_work_note": "Pentru acest set de întrebări există lucrări salvate anterior. Ele pot aparține altei teme sau unei versiuni anterioare, așa că nu au fost adăugate la această încercare.",
@@ -18398,7 +18414,8 @@
       "confidence_need_support": "Am nevoie de sprijin",
       "confidence_unsure_now": "Nu sunt sigur",
       "selected": "Selectat",
-      "skipped": "Răspuns omis"
+      "skipped": "Răspuns omis",
+      "next_unanswered": "Următoarea fără răspuns"
     },
     "student_view_help": "Răspunde la întrebările de mai jos. Poți revizui răspunsurile înainte de trimitere.",
     "student_view_title": "Evaluarea ta",
@@ -19070,7 +19087,58 @@
     "solution_list": "Lista soluțiilor",
     "total_score": ":score din :maxScore corecte",
     "your_reflection_aria": "Reflecția ta",
-    "your_result": "Rezultatul tău:"
+    "your_result": "Rezultatul tău:",
+    "teacher_actions": "Prezintă, joacă, editează și barem de răspunsuri",
+    "change_review": {
+      "conflict": "Textul răspunsului și numărul variantei salvate nu coincid. Verifică baremul pentru această întrebare.",
+      "review_suggestion": "Verifică baremul sugerat pentru Î{n}",
+      "check": "Verifică doar Î{n}",
+      "rewrite": "Rescrie doar Î{n}",
+      "correct": "Corectează baremul pentru Î{n}",
+      "compare": "Compară modificările",
+      "all": "Repară întreaga evaluare",
+      "whole_warning": "Aceasta poate rescrie fiecare întrebare, variantă de răspuns și explicație. Poți compara evaluarea propusă înainte de salvare.",
+      "media": "Fișier încorporat",
+      "type": "Tip de întrebare",
+      "prompt": "Întrebare",
+      "position": "Numărul variantei corecte",
+      "answers": "Răspunsuri corecte",
+      "explanation": "Explicație",
+      "rationale": "Argumentare",
+      "feedback": "Feedback",
+      "option_feedback": "Feedback pentru fiecare variantă",
+      "previous_check": "Verificare anterioară a faptelor",
+      "verdict": "Starea verificării",
+      "concept": "Concept",
+      "updated": "{name} (actualizat)",
+      "question": "Întrebarea {n}",
+      "all_title": "Revizuiește întreaga evaluare",
+      "item_title": "Revizuiește modificările la întrebarea {n}",
+      "count": "{changed} întrebări modificate sau adăugate. Verifică fiecare modificare înainte de salvare.",
+      "limited": "Se va modifica doar întrebarea {n}. Toate celelalte întrebări vor rămâne neschimbate.",
+      "verify_note": "Verifică dacă explicația și feedbackul pentru variante se mai potrivesc cu răspunsul. Rulează din nou verificarea faptelor pentru a confirma noul barem.",
+      "drafted": "Verificarea anterioară a oferit această ciornă de explicație. Editeaz-o înainte de a o distribui elevilor.",
+      "reuse": "Folosește verificarea anterioară ca ciornă",
+      "restore_note": "Folosește explicația originală",
+      "removal": "Am verificat explicațiile sau feedbackul care vor fi eliminate.",
+      "stale": "Această întrebare sau evaluare s-a schimbat în timpul revizuirii. Închide această comparație și începe din nou.",
+      "saving": "Se salvează…",
+      "save_all": "Salvează toate modificările",
+      "failed": "Modificarea nu a putut fi verificată. Munca ta curentă a fost păstrată. Redeschide întrebarea pentru a încerca din nou.",
+      "invalid": "Întrebările propuse nu au trecut verificările de barem sau de format. Evaluarea ta a fost păstrată.",
+      "restored": "Originalul a fost restaurat.",
+      "unconfirmed": "Modificarea este încă neconfirmată. Verifică întrebarea curentă înainte de a încerca din nou.",
+      "saved_all": "Modificările au fost aplicate acestei evaluări.",
+      "saved": "Modificările au fost aplicate întrebării {n}.",
+      "undo_all": "Anulează toate modificările",
+      "undo": "Anulează întrebarea {n}",
+      "incomplete": "Răspunsul a fost incomplet sau a schimbat structura întrebărilor. Evaluarea ta inițială a fost păstrată.",
+      "compare_checks": "Compară verificările pentru Î{n}",
+      "earlier_check": "Folosește formularea anterioară",
+      "latest_check": "Folosește cea mai recentă formulare",
+      "check_diff": "Formularea verificării faptelor",
+      "note_only": "Verifică explicația înainte de a o distribui elevilor. Salvarea aici păstrează răspunsul curent și cea mai recentă verificare."
+    }
   },
   "outline": {
     "title": "vizual Organizer",
@@ -19975,7 +20043,28 @@
     "adapt_only_original": "Doar în original",
     "adapt_only_adapted": "Doar în adaptare",
     "adapt_review_more": "și încă {count}",
-    "edit_original_note": "Editarea originalului modifică fragmentul sursă. Pentru a crea o copie separată, alege Gata și ajustează nivelul de lectură."
+    "edit_original_note": "Editarea originalului modifică fragmentul sursă. Pentru a crea o copie separată, alege Gata și ajustează nivelul de lectură.",
+    "fit_both": "Ambele estimări",
+    "fit_review": "Cerințe de lectură",
+    "fit_status_above": "Peste țintă",
+    "fit_status_within": "În intervalul țintă",
+    "fit_status_below": "Sub țintă",
+    "fit_reference": "Interval țintă {range}",
+    "fit_details": "Medii pentru propoziții și cuvinte",
+    "fit_next": "Încearcă aceasta",
+    "fit_split": "Fă o pauză după fiecare idee dintr-o frază lungă. Roagă elevii să o reformuleze înainte de a continua.",
+    "fit_term": "Prezintă termenul „{term}” cu un exemplu înainte de lectură. Roagă elevii să îl găsească în context.",
+    "fit_background": "Întreabă ce știu deja elevii despre „{term}” înainte să citească.",
+    "fit_background_general": "Previzualizează ideea principală și întreabă ce cuvinte au nevoie de o explicație.",
+    "fit_connect": "Roagă elevii să explice „{term}” cu propriile cuvinte.",
+    "fit_extend": "Întreabă elevii ce detalii susțin ideea principală și cum se leagă între ele.",
+    "fit_contrast": "Estimările diferă.",
+    "fit_checked": "Verificare detaliată",
+    "fit_check_first": "Roagă elevii să parafrazeze un scurt fragment înainte de a decide dacă îl adaptezi.",
+    "fit_average_words": "Propozițiile au în medie {value} cuvinte. Urmărește aproximativ {max} sau mai puține.",
+    "fit_average_syllables": "Cuvintele au în medie {value} silabe. Urmărește aproximativ {max} sau mai puține.",
+    "brief_html_downloaded": "Rezumatul analizei în format HTML a fost descărcat.",
+    "reading_copy_html_downloaded": "Copia de lectură în format HTML a fost descărcată."
   },
   "udl_advice": {
     "title": "Strategie UDL",
@@ -24756,7 +24845,8 @@
     "ppt_skipped": "{count} resursă(e) nu au format de diapozitiv și au fost omise din prezentare: {titles}. Folosește exportul HTML pentru ele.",
     "ppt_teacher_only_left_out": "Aceasta este o prezentare pentru elevi, deci {count} resursă(e) ale profesorului au fost omise: {titles}. Activează Barem profesor pentru a le include.",
     "qti_images_omitted": "{count} imagine(i) nu au putut fi împachetate (doar imaginile stocate în interiorul testului pot fi incluse), deci acele întrebări sau opțiuni apar fără imagine.",
-    "qti_images_packaged": "{count} imagine(i) sunt împachetate în acest fișier QTI. Verifică-le după import, deoarece unele platforme LMS nu importă imaginile din teste."
+    "qti_images_packaged": "{count} imagine(i) sunt împachetate în acest fișier QTI. Verifică-le după import, deoarece unele platforme LMS nu importă imaginile din teste.",
+    "ims_key_strip_stopped": "Exportul IMS a fost oprit: nu s-a putut verifica eliminarea baremelor profesorului."
   },
   "output": {
     "this_activity": "această activitate",
@@ -25378,12 +25468,25 @@
       "desktop_title": "LAN desktop, previzualizare locală și serverul districtului",
       "desktop": "În centrul de comandă desktop, alege LAN pentru o clasă dintr-o rețea locală accesibilă. Același nume Wi-Fi nu garantează accesul. Previzualizarea locală permite doar repetiții individuale. Serverul districtului este o opțiune viitoare.",
       "offline_title": "Nu este necesară o conexiune în direct",
-      "offline": "Pentru lucru individual, alege mai jos un fișier de lecție sau materiale tipărite. Elevii lucrează în ritmul propriu, fără listă în timp real sau predare automată a lucrărilor."
+      "offline": "Pentru lucru individual, alege mai jos un fișier de lecție sau materiale tipărite. Elevii lucrează în ritmul propriu, fără listă în timp real sau predare automată a lucrărilor.",
+      "canvas_help": "Ghidul Google pentru partajarea în Canvas",
+      "canvas_materials": "Folosiți aici doar materiale publice de lecție. Nu includeți nume și fișe ale elevilor.",
+      "canvas_options": "Pentru lucrările elevilor, alegeți Pachete offline ori o Căsuță poștală Apps Script sau un Portal de domeniu administrat de inspectorat.",
+      "canvas_public": "Oricine are linkul public către această aplicație Canvas cu mai mulți utilizatori poate vedea sau modifica datele partajate. Districtul școlar nu administrează această bază de date Canvas."
     },
     "how_to_share_badge": "Cum vrei să partajezi?",
     "section_canvas_live": "În direct în Gemini Canvas",
     "section_school_server": "Serverul școlii sau rețeaua locală",
-    "other_ways_summary": "Alte moduri de a preda în direct sau a partaja"
+    "other_ways_summary": "Alte moduri de a preda în direct sau a partaja",
+    "switch_check_file": "Verificați că fișierul s-a descărcat înainte să plecați. Anulați pentru a păstra lucrarea curentă deschisă.",
+    "switch_join": "Alătură-te noii clase",
+    "switch_join_title": "Gata să te alături noii clase?",
+    "switch_save_file": "Salvează lucrarea mea",
+    "switch_save_message": "Alăturarea la noua clasă va înlocui resursele și răspunsurile din această filă. Fișierele pe care le-ai salvat deja vor rămâne pe dispozitivul tău.",
+    "switch_save_title": "Salvezi lucrarea înainte de a schimba clasa?",
+    "switch_without_saving": "Alătură-te fără a salva",
+    "timer_paused": "În pauză",
+    "timer_sync_failed": "Cronometrul clasei nu s-a putut sincroniza. Verifică conexiunea, apoi pune pe pauză și reia."
   },
   "student": {
     "save_banner_title": "Salvează-ți progresul",
@@ -29620,7 +29723,23 @@
       "waiting_its_turn": "Își așteaptă rândul…",
       "you_can_begin_now_or_generate": "Poți începe acum sau poți genera restul portretelor pentru o consecvență vizuală mai bună.",
       "your_cast_is_ready": "Personajele tale sunt gata."
-    }
+    },
+    "class_vote_ai_disabled_toast": "Votul clasei rămâne ACTIV cât timp AI pentru elevi este dezactivat (activați AI pentru elevi în setările sesiunii pentru aventuri individuale).",
+    "teacher_key_panel_aria": "Barem privat al profesorului și concepții greșite frecvente",
+    "filter_source_paragraphs_aria": "Filtrează paragrafele textului sursă",
+    "filter_source_placeholder": "Caută un cuvânt-cheie sau numărul ¶...",
+    "clear_source_filter_aria": "Șterge filtrul de paragrafe sursă",
+    "rationale_placeholder": "Opțional: În ¶__, textul explică..., așadar această alegere evită...",
+    "live_rationale_check_aria": "Verificare în timp real a justificării",
+    "live_draft_check_aria": "Verificare în timp real a ciornei",
+    "class_vote_ballot_aria": "Buletin de vot al clasei",
+    "send_idea_teacher_aria": "Trimite ideea scrisă profesorului",
+    "write_idea_placeholder": "Scrie ideea ta pentru următorul pas...",
+    "write_idea_aria": "Scrie ideea ta pentru următorul pas",
+    "class_ideas_voting_aria": "Ideile clasei și votul prin clasare",
+    "voting_method_aria": "Metoda de votare",
+    "voting_timer_aria": "Cronometru de votare",
+    "vote_timer_aria": "Cronometru vot"
   },
   "grades": {
     "k": "Grădiniță",
@@ -30304,7 +30423,8 @@
     "guided_resume_short": "Reia ghidat",
     "guided_resume_step": "Pasul {n}",
     "reading_tools_open": "Deschide Instrumente de citire",
-    "reading_tools_close": "Închide Instrumente de citire"
+    "reading_tools_close": "Închide Instrumente de citire",
+    "setup_wizard": "Asistent de configurare"
   },
   "about": {
     "title": "Despre AlloFlow",
@@ -35810,7 +35930,27 @@
     "book_expand": "Afișați lucrarea",
     "book_delete": "Eliminați din catalogul local",
     "book_empty": "Nu există încă note salvate. Notați câteva predări și faceți clic pe „💾 Salvați toate cele notate” sau pe butonul „Salvați în catalog” din fiecare rând pentru a popula această listă.",
-    "rehearsal_material": "Instrucțiuni de exersat"
+    "rehearsal_material": "Instrucțiuni de exersat",
+    "ph_course": "de ex., Matematică clasa a IV-a",
+    "ph_sender": "de ex., Dl. Alvarez",
+    "ph_student_note": "de ex., [Student] a adus idei bine gândite în timpul discuției în perechi.",
+    "ph_family_action": "de ex., Vă rugăm să semnați și să returnați jurnalul de lectură până vineri sau să îmi spuneți dacă preferați un apel telefonic.",
+    "ph_lesson_topic": "de ex., Exersarea fracțiilor cu mai mulți pași și verificare de final",
+    "ph_video_title": "de ex., Cum se desfășoară circuitul apei în natură",
+    "ph_transcript": "Lipește aici propoziții din transcriere pentru a genera întrebări și un barem de răspunsuri...",
+    "ph_concepts": "de ex., Fracții echivalente, gravitație, dovezi persuasive",
+    "ph_interests": "de ex., Fotbal, patiserie, jocuri video, mareele din Casco Bay",
+    "ph_objective": "de ex., Să explice cauza și efectul printr-un exemplu",
+    "ph_criteria": "de ex., Claritatea tezei, dovezi din surse primare, contraargument, corectitudine lingvistică",
+    "ph_writing_sample": "Lipește aici un text anonimizat al unui elev pentru a redacta Puncte tari, Aspecte de îmbunătățit și Pași concreți următori...",
+    "ph_standard": "de ex., MS-PS1-4: Dezvoltă un model care prezice și descrie schimbările în mișcarea particulelor, temperatură și starea de agregare a unei substanțe pure...",
+    "ph_dok_topic": "de ex., Surse primare despre drepturile civile, pante liniare, circuitul apei",
+    "ph_dok_excerpt": "Lipește un scurt fragment sau fapte-cheie de la oră pentru a ancora întrebările DOK 1–4...",
+    "ph_unit_topics": "de ex., Fracții, Ecosisteme, Revoluția Americană",
+    "ph_vocab_words": "de ex., numărător, numitor, echivalent, reper",
+    "ph_unit_title": "de ex., Unitatea 4 — Fracții echivalente",
+    "ph_coach_topic": "de ex., Fracții echivalente, Harriet Tubman, revizuirea eseului persuasiv",
+    "ph_learner_seat": "de ex., Locul 14 sau Elevul A"
   },
   "report_writer": {
     "loading": "Se încarcă Generatorul de rapoarte...",
@@ -36558,7 +36698,9 @@
     "source_sentence_label": "Propoziție sursă:",
     "aria_edit_fact_chunk": "Editează acest fapt",
     "aria_section_title": "Titlul secțiunii {num}",
-    "how_this_was_checked": "Cum a fost verificat"
+    "how_this_was_checked": "Cum a fost verificat",
+    "toast_json_size_limit": "Fișierul JSON al raportului depășește limita de 2 MB",
+    "toast_could_not_read_file": "Nu s-a putut citi fișierul"
   },
   "learning_hub": {
     "title": "Învățare instrumente",
@@ -38031,7 +38173,7 @@
     "image_provider_aria": "Furnizor de generare a imaginilor",
     "guided_card_canvas_title": "Folosește AlloFlow în interiorul Gemini Canvas",
     "guided_card_canvas_badge": "Fără instalare",
-    "guided_card_canvas_body": "Cel mai simplu mod de a avea IA: deschide AlloFlow în interiorul Google Gemini. Gratuit cu un cont Google, folosind cota zilnică a planului tău Gemini (planurile personale, de Educație sau plătite funcționează toate). Nimic de instalat și nicio cheie de gestionat.",
+    "guided_card_canvas_body": "Folosiți doar materiale de lecție publice. Excludeți numele și evidențele elevilor. Conectarea școlară nu confirmă aprobarea districtului pentru stocarea partajată Canvas sau solicitările IA.",
     "guided_card_canvas_req": "Deschide gemini.google.com într-o filă nouă. Detalii despre planuri la google.com/gemini",
     "guided_back": "Înapoi",
     "guided_card_gemini_badge": "Recomandat",
@@ -38057,7 +38199,7 @@
     "gemini_images_note": "Nivelul gratuit al API-ului Google nu include generarea de imagini. Toate instrumentele text funcționează: lecții, întrebări, traducere, adaptarea nivelului și glosare. Instrumentele care DESENEAZĂ ceva nu vor funcționa cu o cheie gratuită.",
     "guided_card_connect_body": "Folosești deja LM Studio, Ollama sau LocalAI pe acest computer? Conectează-l.",
     "guided_card_connect_title": "O aplicație AI pe care o rulez deja",
-    "guided_card_gemini_body": "Cea mai bună calitate și viteză. Rulează în cloudul Google cu o cheie gratuită — te vom ghida să obții una (aproximativ 2 minute).",
+    "guided_card_gemini_body": "Conectați-vă cu o cheie Gemini API. Verificați termenii separați ai API și modul în care acest dispozitiv salvează cheile înainte de a introduce una. Nu introduceți evidențele elevilor în solicitări.",
     "guided_card_gemini_req": "Funcționează oriunde · necesită internet",
     "guided_card_gemini_title": "Google Gemini",
     "guided_card_private_badge": "Cea mai privată",
@@ -38148,7 +38290,7 @@
     "key_lock_wait": "Prea multe încercări incorecte. Te rugăm să aștepți puțin înainte de a încerca din nou.",
     "key_terms_age": "Fiecare furnizor IA stabilește propriile reguli pentru minori și pentru modul în care tratează datele trimise. Verifică-le înainte de conectare. AlloFlow nu folosește niciodată această cheie în modul elev, pe niciun dispozitiv.",
     "key_terms_kicker": "Doar pentru profesori",
-    "key_terms_review": "Termenii API-ului Google Gemini impun utilizatorilor să aibă cel puțin 18 ani și restricționează utilizarea în aplicații accesate probabil de persoane sub 18 ani. Pe nivelul gratuit, angajații Google pot revizui ceea ce trimiți, iar Google poate folosi datele pentru a-și îmbunătăți produsele. Omite numele și datele personale ale elevilor sau activează facturarea pentru această cheie: Google nu folosește prompturile din planul plătit în acest mod.",
+    "key_terms_review": "Google impune ca utilizatorii API să aibă cel puțin 18 ani și restricționează utilizarea în aplicații pe care persoanele sub 18 ani le-ar putea accesa.",
     "wolfram_unused_note": "Niciun instrument nu îl folosește încă. Este păstrat doar pe acest dispozitiv; golește câmpul pentru a-l șterge.",
     "auto_vision_model": "Automat (potrivește implicit / moondream pentru Ollama)",
     "student_blocked_body": "Setările AI și cheile API sunt dezactivate în această sesiune de elev. Poți folosi în continuare toate activitățile offline și cele pregătite de profesor.",
@@ -38174,7 +38316,10 @@
     "vision_model_aria": "Model AI de viziune",
     "vision_model_hint": "(analiză imagini / OCR)",
     "vision_model_label": "Model de viziune",
-    "personal_key_notice": "Cheia ta este destinată uzului personal. Elevii ar trebui să folosească AI prin contul Gemini al școlii, cu aprobarea inspectoratului sau a conducerii școlare."
+    "personal_key_notice": "Cheia ta este destinată uzului personal. Elevii ar trebui să folosească AI prin contul Gemini al școlii, cu aprobarea inspectoratului sau a conducerii școlare.",
+    "key_terms_education": "Google AI Studio este un serviciu suplimentar în afara acordului de prelucrare a datelor (DPA) Google Workspace for Education. Cheile sale folosesc termeni separați Gemini Developer API. În nivelul gratuit din US, persoane autorizate pot analiza solicitările și răspunsurile. Google le poate folosi pentru a îmbunătăți modelele. Nu trimiteți niciodată informații care identifică elevii, chiar dacă facturarea este activată.",
+    "key_terms_link": "Citiți termenii Google Gemini API",
+    "key_terms_unlocked": "Acest browser poate salva o cheie fără criptare. Folosiți doar un dispozitiv privat aprobat și eliminați cheia după utilizare."
   },
   "diff_view": {
     "title": "sursă PDF ↔ Remediated HTML · Diff",
@@ -39929,7 +40074,19 @@
       "wikisource": "Wikisource"
     },
     "cancelled_short": "Stopped",
-    "preparing_tools": "Loading lesson generation tools..."
+    "preparing_tools": "Loading lesson generation tools...",
+    "cinematic_studio_title": "Studio cinematografic",
+    "submission_inbox_title": "Cutie de lucrări trimise",
+    "reading_no_match": "Nu am găsit încă o potrivire solidă",
+    "reading_match": "Am găsit o potrivire bună",
+    "reading_index_loading": "Indexul bibliotecii încă se încarcă. Încearcă din nou acest subiect peste o clipă.",
+    "stem_named_unavailable": "Această versiune nu poate sări direct la un instrument numit.",
+    "stem_name_prompt": "Numiți un instrument și pot merge direct la el.",
+    "stem_catalog_unavailable": "Catalogul de instrumente nu a fost disponibil; răsfoiți lista.",
+    "word_sounds_goal_request": "Se deschide Sunetele cuvintelor cu obiectivele dvs. în Descrieți obiectivele. Apăsați Sugerează o lecție, apoi revizuiți-o înainte de utilizare.",
+    "canvas_setup_request": "Se deschide configurarea IA. Primul card explică utilizarea AlloFlow în Gemini Canvas fără configurare.",
+    "block_suggestions_request": "Se deschide Creatorul de documente. Căutați Sugestii de blocuri în panoul evidențiat din partea de sus.",
+    "poll_review_before_broadcast": "Verificați înainte de a difuza. Nu a fost trimis nimic încă."
   },
   "palette": {
     "aria": "Paleta de comenzi AlloFlow",
@@ -39993,7 +40150,7 @@
     "expand_progress": "Expand progress details",
     "minimize_progress": "Minimize progress to a compact tab",
     "progress_failed": "failed",
-    "progress_left": "left",
+    "progress_left": "rămase",
     "progress_paused": "Paused",
     "progress_ready": "ready",
     "row_failed": "failed",
@@ -41624,7 +41781,12 @@
       "left_out_add_teacher_copy": "Adaugă exemplarul profesorului",
       "left_out_interactive": "(interactiv: se exportă din propriul instrument)",
       "left_out_details": "Detalii",
-      "left_out_dismiss": "Ascunde această notificare"
+      "left_out_dismiss": "Ascunde această notificare",
+      "preview_estimate": "Estimare previzualizare",
+      "preview_pages": "Pagini de previzualizare",
+      "print_page_hint": "Paginile de previzualizare sunt estimative. Verifică numărul final de pagini în fereastra de tipărire.",
+      "review_resources": "Revizuiește resursele ({included} din {total})",
+      "more_tabs": "Mai multe file"
     },
     "e_g_500": "de ex. 500",
     "10_xxxx_xxxxx": "10.xxxx/xxxxx",
@@ -43838,7 +44000,14 @@
     "offline_hint": "Editarea dezactivează partajarea. Acest dispozitiv poate păstra o ciornă. Verifică-ți munca înainte de a o partaja.",
     "offline_withheld": "Acest text este exclus din următoarea ta trimitere și tipărire.",
     "offline_shared": "Acest text va fi inclus. Copiile anterioare păstrează ceea ce ai partajat atunci.",
-    "offline_app_goal": "Finalizează obiectivele de joc și XP în AlloFlow. Nu se iau în calcul în această listă pe hârtie sau offline."
+    "offline_app_goal": "Finalizează obiectivele de joc și XP în AlloFlow. Nu se iau în calcul în această listă pe hârtie sau offline.",
+    "audio_muted": "Sunetul este oprit. Activați citirea cu voce tare în AlloFlow pentru a asculta.",
+    "audio_unavailable": "Citirea cu voce tare nu este disponibilă acum. Încercați din nou sau citiți textul de pe ecran.",
+    "listen_to_task": "Ascultă sarcina",
+    "offline_html": "pentru utilizare fără internet (HTML)",
+    "open_picture": "Deschide imaginea",
+    "save_checklist": "Salvează lista de verificare",
+    "short_goal": "Obiectiv scurt al lecției"
   },
   "universal": {
     "report_language_note": "Rapoartele pentru profesori, precum verificarea sursei, folosesc limba aplicației.",
@@ -50293,7 +50462,8 @@
     "role_teacher_lower": "profesori",
     "section_all": "Toate",
     "read_a_book": "Citește o carte",
-    "explore_a_lab": "Explorează un laborator"
+    "explore_a_lab": "Explorează un laborator",
+    "ai_tools_unavailable": "Instrumentele care necesită IA sunt ascunse în această sesiune."
   },
   "lesson_import": {
     "activities_description": "Diapozitivele și materialul sursă se importă, însă sondajele proprietare, norii de cuvinte, sarcinile de desen, feedbackul IA și datele de răspuns nu. Recreează-le ca activități AlloFlow, apoi lansează-le din Tabloul de bord Live în timpul predării.",
@@ -55444,7 +55614,28 @@
     "aac_fitzgerald_key_colors_title": "Colorează marginile celulelor AAC folosind părțile de vorbire din Modified Fitzgerald Key",
     "copy_sentence_title": "Copiază această propoziție cu simboluri pentru a o lipi în documente sau chat",
     "close_word_forms_bar_aria": "Închide bara formelor cuvintelor",
-    "show_word_forms_title": "Arată formele cuvintelor (plurale, timpuri verbale)"
+    "show_word_forms_title": "Arată formele cuvintelor (plurale, timpuri verbale)",
+    "vs_open_aria": "Deschide Suporturi vizuale și Analiza sarcinilor",
+    "vs_exported_html_toast": "HTML imprimabil fără scripturi exportat ({file})",
+    "vs_back_quick_boards_aria": "Înapoi la Panouri rapide",
+    "vs_tools_group_aria": "Instrumente de suport vizual",
+    "vs_learner_code_aria": "Pseudonim cod elev",
+    "vs_language_aria": "Limba suportului vizual",
+    "vs_first_panel_aria": "Eticheta panoului Întâi (Întâi–Apoi)",
+    "vs_then_panel_aria": "Eticheta panoului Apoi (Întâi–Apoi)",
+    "vs_export_first_then_aria": "Exportă panoul Întâi–Apoi ca HTML imprimabil",
+    "vs_schedule_title_aria": "Titlul programului vizual zilnic",
+    "vs_schedule_steps_aria": "Pașii programului vizual zilnic",
+    "vs_export_schedule_aria": "Exportă programul vizual zilnic ca HTML imprimabil",
+    "vs_reinforcement_target_aria": "Obiectiv de recompensare",
+    "vs_token_goal_aria": "Țintă pozitivă de jetoane",
+    "vs_token_slot_aria": "Loc vizual pentru jeton {index} din {total}",
+    "vs_export_token_aria": "Exportă sistemul de jetoane ca HTML imprimabil",
+    "vs_ta_title_aria": "Titlul rutinei de analiză a sarcinii",
+    "vs_chaining_method_aria": "Metoda de înlănțuire",
+    "vs_ta_steps_aria": "Pașii analizei sarcinii",
+    "vs_ta_step_prompt_aria": "Nivelul de sprijin pentru pasul {step}, încercarea {trial}",
+    "vs_export_ta_aria": "Exportă fișa de date a analizei sarcinii ca HTML imprimabil"
   },
   "identifier_redaction": {
     "a11y_review_what_ai_receives": "Verifică ce primește IA",
@@ -57459,7 +57650,8 @@
     "find_resource": "Găsește o resursă",
     "result_count": "Resurse găsite: {count}",
     "no_results": "Nicio resursă potrivită",
-    "show_more": "Arată mai mult"
+    "show_more": "Arată mai mult",
+    "next_activity": "Activitatea următoare"
   },
   "resource_read_aloud": {
     "cancel": "Anulează salvarea",
@@ -58706,7 +58898,55 @@
     "packet_word_work": "Exersare offline a cuvintelor",
     "packet_work_tip": "Alege cuvintele lecției, apoi descarcă pachetul. Deschide fișierele primite și o listă de nume de cod în Adună rezultatele. Doar totalurile revin în această filă atunci când alegi tu.",
     "packet_prepare": "Pregătește un pachet",
-    "packet_review": "Adună rezultatele"
+    "packet_review": "Adună rezultatele",
+    "guide_more_tasks": "Mai multe sarcini de predare",
+    "guide_hide_tasks": "Ascunde sarcinile de predare",
+    "start_material_hint": "Lipește text, încarcă un fișier sau folosește un link ori un subiect.",
+    "start_tool_hint": "Încearcă vocabular, un test sau matematică fără un text de lectură.",
+    "resume_lesson": "Reia lecția",
+    "example_kept_work": "Munca ta este încă aici. Începe o lecție nouă ca să încerci exemplul.",
+    "replace_source_sample": "Înlocuiești textul tău cu acest fragment de exemplu?",
+    "delivery_stale": "Lecția s-a schimbat. Verifică lista și selectează din nou resursele.",
+    "delivery_no_document": "Selectează cel puțin o resursă marcată Generator de documente pentru a previzualiza un document.",
+    "delivery_unavailable": "Un link pentru elevi nu este disponibil pentru această selecție. Alege resurse marcate Link pentru elevi sau folosește o previzualizare de document.",
+    "delivery_limit": "Alege mai puține resurse. Un link pentru elevi poate include până la 25 de elemente, inclusiv lecturi și activități asociate.",
+    "delivery_cross_unit": "O resursă asociată aparține altei unități. Comută la „Toate unitățile” pentru a o verifica sau deselectează activitatea care are nevoie de ea.",
+    "delivery_count": "{selected} din {total} selectate",
+    "delivery_scope": "Alegerile tale se aplică previzualizărilor de documente și linkurilor pentru elevi. Celelalte acțiuni își păstrează propriile setări.",
+    "delivery_select": "Alege resurse",
+    "delivery_student_only": "Selectează resursele pentru elevi",
+    "reset": "Resetează",
+    "glossary_builtin_opt": "Dicționar încorporat (offline)",
+    "done_customizing": "Personalizare finalizată",
+    "more_settings": "Mai multe setări",
+    "writer_options": "Vocabular, instrucțiuni, standarde și nivel de lectură",
+    "separate_source_level": "Stabilește o altă clasă doar pentru acest fragment",
+    "write_ai_target_grade_prefix": "Nivel de redactare:",
+    "open_source_editor": "Deschide editorul complet",
+    "upload_formats": "Trage aici un document, o prezentare, o foaie de calcul, o imagine, un fișier audio sau video ori alege un fișier.",
+    "diff_pick_tool": "Alege o activitate din Mai multe opțiuni pentru a folosi aceste clase.",
+    "diff_targets": "Construiește fiecare activitate selectată pentru {grades}.",
+    "saved_default_active": "Valoare implicită salvată pentru clasă: {grade} · {lang}",
+    "defaults_saved": "{grade} · {lang} a fost salvat ca valoare implicită pentru Harta lecției.",
+    "save_my_default": "Salvează {grade} · {lang} ca implicit",
+    "blueprint_refine_summary": "Rafinează cu AlloBot",
+    "blueprint_refine_draft": "Ciornă",
+    "blueprint_add_more_label": "Adaugă la acest Plan al lecției sau modifică-l cu AlloBot. Apoi alege din nou „Rulează planul”: resursele finalizate sunt păstrate.",
+    "blueprint_refine_label": "Rafinează acest Plan al lecției cu AlloBot (sau deschide Chatul pentru întrebări și modificări de setări):",
+    "blueprint_add_more_placeholder": "de ex., „adaugă o Cronologie”, „adaugă un al doilea test” sau „înlocuiește testul cu un DBQ”",
+    "blueprint_refine_placeholder": "de ex., „înlocuiește testul cu un DBQ”, „adaugă o Cronologie” sau „pune mai mult accent pe înțelegerea lecturii”",
+    "blueprint_refine_cta": "Rafinează planul",
+    "more_tool_options_aria": "Personalizează opțiunile pentru {tool}",
+    "delivery_attached": "Linkul pentru elevi include și: {titles}.",
+    "delivery_hint": "Alege resurse și formate",
+    "research_settings": "Setări",
+    "plan_review_passage": "Verifică noul fragment înainte de a construi activitățile planificate.",
+    "use_one_tool": "Folosește un instrument",
+    "add_material_cta": "Adaugă material →",
+    "choose_tool_cta": "Alege un instrument →",
+    "dbq_focus_placeholder": "de ex., Federaliști vs. Antifederaliști",
+    "social_story_focus_placeholder": "de ex., așteptarea rândului, cererea de ajutor",
+    "standards_placeholder": "de ex., NGSS MS-LS1-6, CCSS.ELA-LITERACY.RI.5.2"
   },
   "submission_inbox": {
     "student_drawing": "Desenul elevului",
@@ -61493,7 +61733,7 @@
       "selectable_standard_join_link": "Link standard de acces selectabil",
       "selectable_student_join_link": "Link selectabil de acces pentru elevi",
       "session_active": "Sesiune activă",
-      "share_your_canvas_link_as_usual": "distribuie linkul Canvas ca de obicei și dă-le codul clasei de mai sus pentru a intra din Canvas.",
+      "share_your_canvas_link_as_usual": "Pentru o demonstrație aprobată, distribuiți linkul Canvas și codul clasei. Păstrați informațiile elevilor în afara sesiunii.",
       "show_the_standard_join_link_anyway": "Arată oricum linkul standard de acces (pentru depanare)",
       "student_link_ready": "Linkul pentru elevi este gata",
       "student_qr_join": "Acces elevi prin QR",
@@ -63621,7 +63861,10 @@
       "transfer_failed": "Transferul către Redactorul de rapoarte nu a putut fi finalizat."
     },
     "print_packet_aria": "Tipărește pachetul — raport de observație clinică",
-    "print_packet_title": "Generează un PDF/exemplar tipărit alb-negru independent al sesiunii, gata de inserat într-un raport clinic."
+    "print_packet_title": "Generează un PDF/exemplar tipărit alb-negru independent al sesiunii, gata de inserat într-un raport clinic.",
+    "incomplete_saved_toast": "Fișa de evaluare incompletă a fost salvată fără interpretare.",
+    "generate_all_outputs_aria": "Generează toate cele cinci panouri de rezultate în paralel",
+    "generate_all_outputs_title": "Rulează în paralel obiective IEP + adaptări + scrisoare către familie + predare către profesor + plan de monitorizare"
   },
   "error_reporter_description_help": "Nu include date ale elevilor sau alte informații private. Până la 2.000 de caractere.",
   "error_reporter_description_label": "Ce s-a întâmplat? (opțional)",
@@ -63778,7 +64021,8 @@
     "type_label": "Tip de termen",
     "urgent_short": "scadent ≤14z",
     "vault_locked": "Deblochează seiful Spațiului de lucru sensibil înainte de a adăuga termene.",
-    "vault_locked_banner": "Spațiul de lucru sensibil este blocat. Deblochează-l înainte de a adăuga sau edita termene."
+    "vault_locked_banner": "Spațiul de lucru sensibil este blocat. Deblochează-l înainte de a adăuga sau edita termene.",
+    "import_read_error": "Import eșuat: eroare de citire"
   },
   "timeline_studio": {
     "ai_off": "Crearea manuală a axelor cronologice funcționează în continuare când AI nu este disponibilă.",
@@ -64603,5 +64847,23 @@
     "language_hint": "Setează citirea cu voce tare și direcția de citire. Păstrează formularea ta.",
     "stop_reading": "Oprește citirea",
     "back_to_prompt": "Înapoi la cerință"
+  },
+  "change_review": {
+    "passage": "Compară fragmentele",
+    "updated_draft": "Ciorna ta s-a modificat. Compară cel mai recent text cu fragmentul propus.",
+    "keep": "Păstrează originalul",
+    "save": "Salvează modificările",
+    "saved": "Noul fragment a fost salvat.",
+    "restored": "Fragmentul original a fost restaurat.",
+    "undo": "Anulează înlocuirea",
+    "redo": "Folosește din nou noul fragment",
+    "no_text": "Fără text",
+    "spacing": "S-au modificat doar spațiile sau întreruperile de rând.",
+    "no_changes": "Textul este neschimbat.",
+    "show_full": "Arată textul complet",
+    "show_edits": "Arată fragmentele",
+    "excerpts": "Textul neschimbat a fost scurtat",
+    "jump_before": "Vezi textul original",
+    "jump_after": "Vezi textul propus"
   }
 }

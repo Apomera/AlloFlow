@@ -8170,7 +8170,7 @@
     var React = props.React, latest = React.useRef(props.onChange); latest.current = props.onChange;
     React.useEffect(function () {
       var size = function () { return window.innerWidth <= 640 ? 'phone' : (window.innerWidth <= 980 ? 'tablet' : 'wide'); }, last = size();
-      var check = function () { var now = size(); if (now !== last) { last = now; latest.current(); } };
+      var check = function () { var now = size(); if (now !== last) { last = now; latest.current(window.innerWidth); } };
       window.addEventListener('resize', check);
       return function () { window.removeEventListener('resize', check); };
     }, []);
@@ -30139,8 +30139,9 @@ var d = (labToolData && labToolData.dissection && typeof labToolData.dissection 
               )
             );
           }
-          function specimenFirst() { return typeof window !== 'undefined' && window.innerWidth > 0 && window.innerWidth <= 980; }
-          function phoneWide() { return typeof window !== 'undefined' && window.innerWidth > 0 && window.innerWidth <= 640; }
+          var _dissViewportWidth = (labToolData && labToolData._dissViewportWidth) || (typeof window !== 'undefined' ? window.innerWidth : 0) || 1024;
+          function specimenFirst() { return _dissViewportWidth > 0 && _dissViewportWidth <= 980; }
+          function phoneWide() { return _dissViewportWidth > 0 && _dissViewportWidth <= 640; }
           function renderProcedureLearningCheckpoint(place) {
             if (!procedureLearningCheckpointVisible()) return null;
             if ((place || 'before') !== (specimenFirst() ? 'under' : (currentFlowState() && !flowCardIsWide() ? 'after' : 'before'))) return null;
@@ -32626,7 +32627,7 @@ var d = (labToolData && labToolData.dissection && typeof labToolData.dissection 
               // Canvas + peel button
 
               renderFlowCard(),
-              React.createElement(DissectionScreenWatch, { React: React, onChange: function () { setLabToolData(function (p) { return Object.assign({}, p); }); } }),
+              React.createElement(DissectionScreenWatch, { React: React, onChange: function (w) { setLabToolData(function (p) { return Object.assign({}, p, { _dissViewportWidth: w }); }); } }),
               !specimenFirst() && renderViewTools(),
               !specimenFirst() && renderLabTools(),
 

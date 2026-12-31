@@ -3364,7 +3364,7 @@
       reefCvdSafe ? h('div', {
         'data-coralreef-cvd-legend': '1',
         role: 'note',
-        'aria-label': 'Okabe-Ito reef health and bleaching tier key with texture and symbol cues',
+        'aria-label': __alloT('stem.coralreef.cvd_legend_aria', 'Okabe-Ito reef health and bleaching tier key with texture and symbol cues'),
         style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, margin: '8px 0 0', padding: '7px 10px', borderRadius: 10, background: '#0f172a', border: '1.5px solid #56B4E9', color: '#f8fafc', fontSize: 12 }
       },
         [

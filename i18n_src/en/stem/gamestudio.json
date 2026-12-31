@@ -885,6 +885,10 @@
     "pf_engine_win": "The safest way to win takes {m} moves.",
     "pf_engine_no": "It cannot be won yet.",
     "pf_tab": "Path Finder",
-    "pf_link": "How does a computer find the way?"
+    "pf_link": "How does a computer find the way?",
+    "sr_sheet_exported": "Exported printable zero-PII Game Design Studio Lab Sheet (.html).",
+    "toast_sheet_exported": "Game Design Studio Lab Sheet (.html) downloaded",
+    "export_lab_sheet_aria": "Export printable zero-PII Game Design Studio Lab Sheet HTML",
+    "export_lab_sheet": "Lab Sheet (.html)"
   }
 }

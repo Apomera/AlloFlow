@@ -132,27 +132,45 @@ function VideoLibraryOverlay({ onClose, t }) {
   const rootRef = React.useRef(null);
   const videoRef = React.useRef(null);
   const mountedRef = React.useRef(true);
-  const speechTokenRef = React.useRef(0);
+  const speechRef = React.useRef(null);
+  const mutedByAppRef = React.useRef(null);
   const copyTimerRef = React.useRef(null);
+  const copyAttemptRef = React.useRef(0);
   const onCloseRef = React.useRef(onClose);
   onCloseRef.current = onClose;
   const hasSpeechBackend = typeof window !== "undefined" && (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === "function" || typeof window.speechSynthesis !== "undefined" && typeof window.SpeechSynthesisUtterance === "function");
-  const stopTranscriptSpeech = React.useCallback(() => {
-    speechTokenRef.current += 1;
-    try {
-      if (typeof window !== "undefined" && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === "function") {
-        window.AlloSpeechPlayer.stop();
-      }
-    } catch (_) {
-    }
-    try {
-      if (typeof window !== "undefined" && window.speechSynthesis && typeof window.speechSynthesis.cancel === "function") {
-        window.speechSynthesis.cancel();
-      }
-    } catch (_) {
-    }
+  const finishTranscriptSpeech = React.useCallback((reading) => {
+    if (speechRef.current !== reading) return;
+    speechRef.current = null;
     if (mountedRef.current) setIsSpeakingTranscript(false);
   }, []);
+  const stopTranscriptSpeech = React.useCallback(() => {
+    const reading = speechRef.current;
+    if (!reading) return;
+    finishTranscriptSpeech(reading);
+    try {
+      if (reading.player) {
+        if (!reading.player.getCurrentId || reading.player.getCurrentId() === reading.id) reading.player.stop?.();
+      } else {
+        reading.synth?.cancel();
+      }
+    } catch (_) {
+    }
+  }, [finishTranscriptSpeech]);
+  const syncMute = React.useCallback(() => {
+    const muted = isGlobalMuted();
+    const video = videoRef.current;
+    if (muted) {
+      stopTranscriptSpeech();
+      if (video && !video.muted) {
+        mutedByAppRef.current = video;
+        video.muted = true;
+      }
+    } else if (video && mutedByAppRef.current === video) {
+      mutedByAppRef.current = null;
+      video.muted = false;
+    }
+  }, [stopTranscriptSpeech]);
   React.useEffect(() => {
     mountedRef.current = true;
     const syncReading = (e) => {
@@ -164,50 +182,46 @@ function VideoLibraryOverlay({ onClose, t }) {
       }
     };
     const onSpeechState = (event) => {
+      const reading = speechRef.current;
+      if (!reading?.player) return;
       const detail = event && event.detail || {};
       const st = detail.state || detail.status;
-      if (detail.isPlaying === false || detail.playing === false || st === "idle" || st === "stopped" || st === "ended" || st === "error") {
-        if (mountedRef.current) setIsSpeakingTranscript(false);
+      if (detail.isPlaying === false || detail.playing === false || st === "idle" || st === "stopped" || st === "ended" || st === "error" || reading.id != null && detail.currentId != null && reading.id !== detail.currentId) {
+        finishTranscriptSpeech(reading);
       }
-    };
-    const onMuteChanged = () => {
-      const muted = isGlobalMuted();
-      const video = videoRef.current || rootRef.current && rootRef.current.querySelector("video");
-      if (video) {
-        try {
-          video.muted = muted;
-        } catch (_) {
-        }
-      }
-      if (muted) stopTranscriptSpeech();
     };
     syncReading();
     if (typeof window !== "undefined") {
       window.addEventListener("alloflow:reading-settings-changed", syncReading);
       window.addEventListener("alloflow:module-registry-changed", syncReading);
       window.addEventListener("allo-speech-state", onSpeechState);
-      window.addEventListener("alloflow-mute-changed", onMuteChanged);
+      window.addEventListener("alloflow-mute-changed", syncMute);
     }
     return () => {
       mountedRef.current = false;
-      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
       if (typeof window !== "undefined") {
         window.removeEventListener("alloflow:reading-settings-changed", syncReading);
         window.removeEventListener("alloflow:module-registry-changed", syncReading);
         window.removeEventListener("allo-speech-state", onSpeechState);
-        window.removeEventListener("alloflow-mute-changed", onMuteChanged);
+        window.removeEventListener("alloflow-mute-changed", syncMute);
       }
-      try {
-        videoRef.current?.pause();
-      } catch (_) {
+    };
+  }, [finishTranscriptSpeech, syncMute]);
+  React.useEffect(() => {
+    const video = videoRef.current;
+    setPlaybackRate(1);
+    setTranscriptCopied(false);
+    return () => {
+      copyAttemptRef.current += 1;
+      clearTimeout(copyTimerRef.current);
+      if (video && !video.paused) {
+        try {
+          video.pause();
+        } catch (_) {
+        }
       }
       stopTranscriptSpeech();
     };
-  }, [stopTranscriptSpeech]);
-  React.useEffect(() => {
-    setPlaybackRate(1);
-    setTranscriptCopied(false);
-    stopTranscriptSpeech();
   }, [activeId, stopTranscriptSpeech]);
   React.useEffect(() => {
     const video = videoRef.current || rootRef.current && rootRef.current.querySelector("video");
@@ -216,11 +230,8 @@ function VideoLibraryOverlay({ onClose, t }) {
       video.playbackRate = playbackRate;
     } catch (_) {
     }
-    try {
-      if (isGlobalMuted()) video.muted = true;
-    } catch (_) {
-    }
-  }, [activeId, playbackRate, failed]);
+    syncMute();
+  }, [activeId, playbackRate, failed, syncMute]);
   const jumpVideoSeconds = (delta) => {
     const video = videoRef.current || rootRef.current && rootRef.current.querySelector("video");
     if (!video) return;
@@ -232,39 +243,42 @@ function VideoLibraryOverlay({ onClose, t }) {
     }
   };
   const toggleListenTranscript = (lines) => {
-    if (isSpeakingTranscript) {
+    if (speechRef.current) {
       stopTranscriptSpeech();
       return;
     }
     if (isGlobalMuted()) return;
     const speechText = (Array.isArray(lines) ? lines : []).map((s) => String(s || "").trim()).filter(Boolean).join(" ");
     if (!speechText || typeof window === "undefined") return;
-    const token = ++speechTokenRef.current;
+    const video = videoRef.current;
+    if (video && !video.paused) {
+      try {
+        video.pause();
+      } catch (_) {
+      }
+    }
+    const reading = {};
+    const finish = () => finishTranscriptSpeech(reading);
+    speechRef.current = reading;
+    setIsSpeakingTranscript(true);
     try {
       if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === "function") {
-        window.AlloSpeechPlayer.stop?.();
-        setIsSpeakingTranscript(true);
-        const res = window.AlloSpeechPlayer.speak(speechText);
-        if (res && typeof res.then === "function") {
-          res.catch(() => {
-          }).finally(() => {
-            if (mountedRef.current && speechTokenRef.current === token) setIsSpeakingTranscript(false);
-          });
-        }
+        const player = window.AlloSpeechPlayer;
+        const res = player.speak(speechText, { onEnd: finish, onError: finish });
+        reading.player = player;
+        reading.id = player.getCurrentId?.();
+        Promise.resolve(res).then((id) => {
+          if (id === null || id === false) finish();
+        }, finish);
       } else if (window.speechSynthesis && typeof window.SpeechSynthesisUtterance === "function") {
-        window.speechSynthesis.cancel();
+        reading.synth = window.speechSynthesis;
+        reading.synth.cancel();
         const utter = new window.SpeechSynthesisUtterance(speechText);
         const rate = Number(window.__alloPlaybackRate);
         if (Number.isFinite(rate) && rate > 0) utter.rate = Math.max(0.5, Math.min(2, rate));
         const vol = Number(window.__alloVoiceVolume);
         if (Number.isFinite(vol)) utter.volume = Math.max(0, Math.min(1, vol));
-        utter.onend = () => {
-          if (mountedRef.current && speechTokenRef.current === token) setIsSpeakingTranscript(false);
-        };
-        utter.onerror = () => {
-          if (mountedRef.current && speechTokenRef.current === token) setIsSpeakingTranscript(false);
-        };
-        setIsSpeakingTranscript(true);
+        utter.onend = utter.onerror = finish;
         (function(_u) {
           try {
             if (typeof window !== "undefined") {
@@ -304,17 +318,19 @@ function VideoLibraryOverlay({ onClose, t }) {
           }
           window.speechSynthesis.speak(_u);
         })(utter);
-      }
+      } else finish();
     } catch (_) {
-      if (mountedRef.current) setIsSpeakingTranscript(false);
+      finish();
     }
   };
   const copyTranscriptText = (lines) => {
     const text = (Array.isArray(lines) ? lines : []).map((s) => String(s || "").trim()).filter(Boolean).join("\n");
     if (!text) return;
+    const attempt = ++copyAttemptRef.current;
+    const isCurrent = () => mountedRef.current && copyAttemptRef.current === attempt;
     try {
       const markTranscriptCopied = () => {
-        if (!mountedRef.current) return;
+        if (!isCurrent()) return;
         setTranscriptCopied(true);
         if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
         copyTimerRef.current = setTimeout(() => {
@@ -323,6 +339,7 @@ function VideoLibraryOverlay({ onClose, t }) {
       };
       if (typeof window !== "undefined" && typeof window.alloCopyText === "function") {
         Promise.resolve(window.alloCopyText(text)).then((ok) => {
+          if (!isCurrent()) return;
           if (ok) {
             markTranscriptCopied();
             return;
@@ -579,6 +596,8 @@ function VideoLibraryOverlay({ onClose, t }) {
         src: video.src,
         controls: true,
         playsInline: true,
+        onPlay: stopTranscriptSpeech,
+        onVolumeChange: syncMute,
         preload: "none",
         className: "w-full rounded-xl bg-black",
         style: { maxHeight: "56vh" },
@@ -718,7 +737,9 @@ function VideoLibraryOverlay({ onClose, t }) {
           /* @__PURE__ */ React.createElement("span", { className: "flex items-center gap-2 text-sm font-bold text-slate-800" }, /* @__PURE__ */ React.createElement(PlayCircle, { size: 15, className: "shrink-0 text-indigo-600", "aria-hidden": "true" }), tr("video_library.item_" + video.id.replace(/-/g, "_") + "_title", video.title)),
           /* @__PURE__ */ React.createElement("span", { className: "mt-1 block text-xs text-slate-600" }, formatDuration(video.durationSec))
         ))
-      ), active && /* @__PURE__ */ React.createElement("div", null, VIDEO_CATALOG.length > 1 && /* @__PURE__ */ React.createElement("h3", { className: "mb-1 text-sm font-bold text-slate-800" }, tr("video_library.item_" + active.id.replace(/-/g, "_") + "_title", active.title)), /* @__PURE__ */ React.createElement("p", { className: "mb-3 text-xs text-slate-600" }, formatDuration(active.durationSec), active.blurb ? /* @__PURE__ */ React.createElement(React.Fragment, null, " \xB7 ", bt(tr("video_library.item_" + active.id.replace(/-/g, "_") + "_blurb", active.blurb))) : ""), renderPlayer(active), active.transcript && active.transcript.length > 0 && /* @__PURE__ */ React.createElement("details", { "data-help-key": "video_library_transcript", className: "mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3" }, /* @__PURE__ */ React.createElement("summary", { className: "min-h-11 cursor-pointer select-none py-2 text-sm font-bold text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-600" }, tr("video_library.transcript", "Text version")), /* @__PURE__ */ React.createElement(
+      ), active && /* @__PURE__ */ React.createElement("div", null, VIDEO_CATALOG.length > 1 && /* @__PURE__ */ React.createElement("h3", { className: "mb-1 text-sm font-bold text-slate-800" }, tr("video_library.item_" + active.id.replace(/-/g, "_") + "_title", active.title)), /* @__PURE__ */ React.createElement("p", { className: "mb-3 text-xs text-slate-600" }, formatDuration(active.durationSec), active.blurb ? /* @__PURE__ */ React.createElement(React.Fragment, null, " \xB7 ", bt(tr("video_library.item_" + active.id.replace(/-/g, "_") + "_blurb", active.blurb))) : ""), renderPlayer(active), active.transcript && active.transcript.length > 0 && /* @__PURE__ */ React.createElement("details", { "data-help-key": "video_library_transcript", onToggle: (e) => {
+        if (!e.currentTarget.open) stopTranscriptSpeech();
+      }, className: "mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3" }, /* @__PURE__ */ React.createElement("summary", { className: "min-h-11 cursor-pointer select-none py-2 text-sm font-bold text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-600" }, tr("video_library.transcript", "Text version")), /* @__PURE__ */ React.createElement(
         "div",
         {
           className: "mt-2 flex flex-wrap items-center gap-2",

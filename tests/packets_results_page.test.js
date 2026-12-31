@@ -13,7 +13,7 @@ import { indexOfOrThrow } from './helpers/anchored_slice.js';
 // Part 2 runs the reader and the dashboard's importer on the same files and compares every field both produce.
 // Part 3 reads the new files as text. Part 4 runs the page in jsdom.
 const require = createRequire(import.meta.url);
-const reader = require('../packets_results_reader.js');
+const reader = require('../packets_runtime/packets_results_reader.js');
 const checks = require('../packet_check_builder.js');
 const read = (file) => readFileSync(file, 'utf8');
 const lender = { crypto: webcrypto };
@@ -22,7 +22,7 @@ new Function('window', read('word_sounds_take_home_loader.js')).call(lender, len
 const loader = lender.AlloWordSoundsTakeHome;
 
 const PAGE = 'packets-results.html';
-const SCRIPTS = ['packets_results_reader.js', 'packets_followup.js', 'packets_iep_family.js', 'packets_plaafp.js', 'packets-results.js'];
+const SCRIPTS = ['packets_runtime/packets_results_reader.js', 'packets_followup.js', 'packets_iep_family.js', 'packets_plaafp.js', 'packets-results.js'];
 const NEW_FILES = [PAGE, ...SCRIPTS, 'packets-results.css'];
 const NAME = 'AlloFlow Packets';
 const CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'";
@@ -959,7 +959,7 @@ describe('the page as files', () => {
     const doc = parse();
     expect(doc.querySelectorAll('style').length).toBe(0);
     for (const script of doc.querySelectorAll('script')) {
-      expect(script.getAttribute('src')).toMatch(/^[\w.-]+\.js$/);
+      expect(script.getAttribute('src')).toMatch(/^(?:packets_runtime\/)?[\w.-]+\.js$/);
       expect(script.textContent.trim()).toBe('');
     }
     for (const node of doc.querySelectorAll('*')) {
@@ -983,11 +983,14 @@ describe('the page as files', () => {
     }
     for (const file of NEW_FILES) expect(read(file).match(/(?:https?:|wss?:)?\/\/[a-z0-9.-]+\.[a-z]{2,}[^\s"'<>)]*/gi) || [], file).toEqual([]);
     expect(read(PAGE)).not.toMatch(/shared\.css|site\.js|lucide|fonts\.g|unpkg|promo/i);
-    // The reader stands alone: no imports, and the page script reaches storage through one key only.
-    expect(read('packets_results_reader.js')).not.toMatch(/\brequire\s*\(|^\s*import\s|localStorage|sessionStorage|document\b/m);
+    // The standalone reader has no storage. The optional educator handoff is read once and removed.
+    expect(read('packets_runtime/packets_results_reader.js')).not.toMatch(/\brequire\s*\(|^\s*import\s|localStorage|sessionStorage|document\b/m);
     expect(read('packets-results.js').match(/'alloflow-packets-results\/1'/g)).toHaveLength(1);
-    expect(read('packets-results.js')).not.toMatch(/sessionStorage/);
-    expect(read('packets-results.js').match(/\.(?:setItem|getItem|removeItem)\(([A-Z_a-z]+)/g)).toEqual(['.removeItem(STORE_KEY', '.setItem(STORE_KEY', '.getItem(STORE_KEY', '.getItem(SHARED_UDL_KEY']);
+    const source = read('packets-results.js');
+    expect(source).toContain("var EDUCATOR_HANDOFF_KEY = 'alloflow-educator-workspace-handoff/1'");
+    expect(source).toMatch(/hash === '#from-workspace=1'[\s\S]{0,370}sessionStorage\.getItem\(EDUCATOR_HANDOFF_KEY\)[\s\S]{0,160}sessionStorage\.removeItem\(EDUCATOR_HANDOFF_KEY\)/);
+    expect(source.match(/sessionStorage/g)).toHaveLength(4);
+    expect(read('packets-results.js').match(/\.(?:setItem|getItem|removeItem)\(([A-Z_a-z]+)/g)).toEqual(['.removeItem(STORE_KEY', '.setItem(STORE_KEY', '.getItem(STORE_KEY', '.getItem(SHARED_UDL_KEY', '.getItem(EDUCATOR_HANDOFF_KEY', '.removeItem(EDUCATOR_HANDOFF_KEY']);
     expect(read('packets-results.js')).not.toMatch(/\.(?:setItem|removeItem)\(\s*SHARED_UDL_KEY\b/);
   });
 
@@ -996,14 +999,14 @@ describe('the page as files', () => {
     const loaded = [];
     for (const node of doc.querySelectorAll('[href], [src]')) {
       const address = node.getAttribute('href') || node.getAttribute('src');
-      expect(address).toMatch(/^(?:#[\w-]+|\.\/|[\w.-]+(?:#[\w-]+)?)$/);
+      expect(address).toMatch(/^(?:#[\w-]+|\.\/|(?:packets_runtime\/)?[\w.-]+(?:#[\w-]+)?)$/);
       if (address.startsWith('#')) expect(doc.getElementById(address.slice(1)), address).toBeTruthy();
       else expect(existsSync(address === './' ? 'index.html' : address.replace(/#.*$/, '')), address).toBe(true);
       if (node.tagName !== 'A') loaded.push(address);
     }
-    expect(loaded).toEqual(['packets-mark.svg', 'packets.css', 'packets-results.css', 'packets-evidence.css', 'packets-page.js', 'packets_handoff.js', 'packets_station_bilingual.js', 'packets_results_reader.js', 'packets_followup.js', 'packets_studio_helpers.js', 'packets_iep_family.js', 'packets_plaafp.js', 'packets-results.js']);
+    expect(loaded).toEqual(['packets-mark.svg', 'packets.css', 'packets-results.css', 'packets-evidence.css', 'packets-guided-reader.css', 'packets-page.js', 'packets_guided_reader.js', 'packets_handoff.js', 'packets_station_bilingual.js', 'packets_runtime/packets_results_reader.js', 'packets_math_instruction.js', 'packets_results_math_ui.js', 'packets_followup.js', 'packets_studio_helpers.js', 'packets_at_report.js', 'packets_iep_family.js', 'packets_plaafp.js', 'packets-results.js']);
     const said = [...doc.querySelectorAll('details.proof li')].find((item) => item.textContent.startsWith('This page loads'));
-    expect(said.textContent).toContain('This page loads fourteen files, all from this site');
+    expect(said.textContent).toContain('This page loads nineteen files, all from this site');
     expect([...said.querySelectorAll('code')].map((node) => node.textContent)).toEqual(loaded.filter((file) => /\.(?:css|js)$/.test(file)));
     for (const file of SCRIPTS) {
       const source = read(file);
@@ -1011,6 +1014,8 @@ describe('the page as files', () => {
         // A ZIP member name is generated output. The same name used as an input still has to exist.
         const line = source.slice(source.lastIndexOf('\n', match.index) + 1, match.index);
         if (/\bzip\.add\([^,]*$/.test(line)) continue;
+          // The two local handoffs name in-memory JSON objects. Neither file is requested.
+          if (/\bname:\s*$/.test(line) && ['results-bundle.json', 'console-class-sessions.json'].includes(match[1])) continue;
         expect(existsSync(match[1]), file + ' -> ' + match[0]).toBe(true);
       }
     }
@@ -1057,13 +1062,17 @@ describe('the page as files', () => {
   it('describes, and never judges: no published benchmark, no labels for children', () => {
     for (const file of NEW_FILES) {
       const content = file === PAGE
-        ? read(file).replace(/<details class="top-menu">[\s\S]*?<\/details>/g, '')
+        ? read(file).replace(/<details class="top-menu">[\s\S]*?<\/details>/g, '').replace('<a href="packets-rti.html">RTI &amp; Local Norms</a>', '')
         : read(file);
       expect(JUDGING.exec(content), file).toBeNull();
     }
     const script = read('packets-results.js');
     expect(script).toContain("var HONEST = '" + HONEST + "';");
-    expect(NEW_FILES.map(read).join('\n')).not.toMatch(/benchmark/i);
+    // Math reference points and the demo drill title are not published scores.
+    const scoringCopy = NEW_FILES.map(read).join('\n')
+      .replace(/drillId: 'benchmark', drillName: 'Connected-Prose Benchmark'/g, '')
+      .replace(/benchmark against 1\/2|benchmark comparisons|friendly benchmarks|rational benchmarks|benchmark unit|benchmark scaling error/g, '');
+    expect(scoringCopy).not.toMatch(/benchmark/i);
     // One of a unit reads as one (2026-11-12): "1 digit correct per minute", "1 item correct"; 2026-12-01: also "1 sound item".
     expect(script).toContain("function unitFor(value, unitName) { return Number(value) === 1 ? String(unitName).replace(/^digits /, 'digit ').replace(/^items /, 'item ').replace(/^sound items /, 'sound item ') : unitName; }");
     // The group view is not a landmark of its own (axe: landmark-unique). 2026-11-13: the group has two tables, checks and practice; each
@@ -2091,6 +2100,77 @@ describe('the page: from files to results', () => {
     page.dom.window.close();
   });
 
+  it('reports practice-only typing without exporting an invented speed or grade', async () => {
+    const page = openPage();
+    const drill = {
+      date: '2026-12-22T14:38:23Z', drillId: 'lesson', drillName: 'Home row',
+      wpm: 212, accuracyPct: 99, measurementComparable: false, durationSec: 44,
+    };
+    const typing = { kind: 'alloflow-typing-practice-result', schemaVersion: 1,
+      learner: 'Owl14', sessions: [drill] };
+    try {
+      const raw = JSON.stringify(typing);
+      const results = (await reader.read(raw, { name: 'assisted.json' })).sessions;
+      expect(results[0].items[0].practice).toBe(true);
+      for (const format of ['infinite_campus', 'canvas', 'synergy']) {
+        expect(reader.lmsGradebookCsv(results, { format })).not.toContain('Owl14');
+      }
+      const qr = await reader.read(JSON.stringify({
+        k: 'tp-qr/1', s: 'Owl14', n: 1, mc: false, a: 99, w: 0, b: 0, d: drill.date,
+      }), { name: 'qr.json' });
+      expect(qr.sessions[0].typingMetrics.metricComparable).toBe(false);
+      expect(qr.sessions[0].items[0].practice).toBe(true);
+
+      await page.drop([page.file(raw, 'assisted.json')]);
+      const box = () => page.$('group-typing-summary');
+      expect(box().textContent).toContain('Practice only');
+      expect(box().textContent).not.toContain('212');
+      expect(page.$('group-typing-export-gradebook')).toBeNull();
+
+      const next = { ...typing, learner: 'Cat9', sessions: [
+        { ...drill, date: '2026-12-22T13:08:23Z', wpm: 26, accuracyPct: 92, measurementComparable: true },
+        drill,
+      ] };
+      await page.drop([page.file(JSON.stringify(next), 'mixed.json')]);
+      const catRow = page.table(box().querySelector('table')).find(row => row[0] === 'Cat9');
+      expect(catRow.slice(1, 5)).toEqual(['2', 'Practice only', '26', '92%']);
+      page.$('group-typing-export-gradebook').click();
+      const csv = page.downloads.at(-1).body;
+      expect(csv).toContain('Cat9');
+      expect(csv).not.toContain('Owl14');
+      expect(csv).not.toContain('212');
+    } finally { page.w.close(); }
+  });
+
+  it('keeps the typing and STEM demo separate from classroom files', async () => {
+    const page = openPage({ before(w) { w.history.replaceState(null, '', '#demo=1'); } });
+    await page.until(() => page.state() === 'state-results', 'typing and STEM samples');
+    expect(page.seen('sample-note')).toBe(true);
+    expect(page.$('keep').disabled).toBe(true);
+    expect(page.$('results-handoff-console').hidden).toBe(true);
+    expect(page.$('results-line').textContent).toMatch(/^9 results from 6 students/);
+    await page.drop([page.file(csvOf(A1), nameOf(A1))]);
+    expect(page.$('results-line').textContent).toBe('1 result from 1 student. Nov 3, 2026.');
+    expect(page.seen('sample-note')).toBe(false);
+    expect(page.$('results-handoff-console').hidden).toBe(false);
+    expect(page.stored()).toEqual({ local: 0, session: 0, cookie: '' });
+    page.dom.window.close();
+  });
+
+  it('never invents practice answers or dates for a summary without session data', async () => {
+    const page = openPage({ before(w) {
+      w.history.replaceState(null, '', '#from-workspace=1');
+      w.sessionStorage.setItem('alloflow-educator-workspace-handoff/1', JSON.stringify({
+        kind: 'alloflow-educator-handoff/1',
+        snapshot: { classDashboards: { demo: { students: [{ code: 'Owl14', weeklyMinutes: 30 }] } } },
+      }));
+    } });
+    expect(page.state()).toBe('state-empty');
+    expect(page.$('said').textContent).toContain('original results files');
+    expect(page.stored()).toEqual({ local: 0, session: 0, cookie: '' });
+    page.dom.window.close();
+  });
+
   it('shows the middle of the group for a check that five learners took, with the line that says what it is', async () => {
     const page = openPage();
     page.$('samples').click();
@@ -2530,13 +2610,17 @@ describe('the page: files that are not what they seem', () => {
     expect(page.downloads[0].body).toContain('"<img src=x onerror=alert(1)>","2026-11-03"');
     expect(page.downloads[0].body).toContain('"<b>bold</b>.csv"');
     // Nothing from a file became an element, and nothing was reached.
-    // 2026-11-17: the page's own "Practice missed ..." links (a.nav-new-tab) and 2026-11-30 #scan-more-qr link are the only links in main.
+    // Verify the fixed workspace destinations separately from file-generated links.
     expect(page.d.querySelectorAll('main #results-reading-plan')).toHaveLength(1);
     expect(page.d.querySelector('#results-reading-plan').getAttribute('href')).toBe('packets-reading-plan.html');
-    expect(page.d.querySelectorAll('main img, main script, main b, main iframe, main a:not(.nav-new-tab):not(#scan-more-qr):not(#results-reading-plan):not([href$="#open-followup"])').length).toBe(0);
+    const workspace = page.d.querySelector('main [data-educator-wayfinding]');
+    expect([...workspace.querySelectorAll('a')].map(a => a.getAttribute('href'))).toEqual([
+      'packets-district-console.html', 'packets-results.html', 'packets-rti.html',
+    ]);
+    expect(page.d.querySelectorAll('main img, main script, main b, main iframe, main a:not([data-educator-wayfinding] a):not(.nav-new-tab):not(#scan-more-qr):not(#results-reading-plan):not([href$="#open-followup"])').length).toBe(0);
     for (const link of page.d.querySelectorAll('main a[href$="#open-followup"]')) expect(link.getAttribute('href')).toMatch(/^packets-[a-z-]+\.html#open-followup$/);
     for (const link of page.d.querySelectorAll('main a.nav-new-tab:not(#scan-more-qr)')) expect(link.getAttribute('href')).toMatch(/^packets-[a-z-]+\.html#[a-z]+=/);
-    expect(page.d.querySelectorAll('script')).toHaveLength(9);
+    expect(page.d.querySelectorAll('script')).toHaveLength(13);
     expect(page.reached).toEqual([]);
     expect(({}).polluted).toBeUndefined();
     page.dom.window.close();

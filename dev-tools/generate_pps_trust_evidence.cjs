@@ -29,8 +29,9 @@ const DISCLAIMER_TEXT =
 
 const FLAGSHIP_PAGES = [
   { file: 'pps-launch.html', label: 'PPS Managed Chromebook Toolkit Launcher', role: 'District Front Door & 3-Second IT Self-Check' },
-  { file: 'pae-study.html', label: 'PAE Learning Lab (Adult Ed)', role: 'ESOL, Civics, HiSET & Workforce (237 Studio MP3s)' },
-  { file: 'allopedia-k3.html', label: 'AlloPedia K-3 Visual Explorer', role: '104 Multilingual K-3 Articles (520 Studio MP3s)' },
+  { file: 'pae-study.html', label: 'PAE Waitlist Bridge', role: 'Guided learning in 16 interface languages' },
+  { file: 'pae-library.html', label: 'PAE Full Study Library', role: 'ESOL, civics, HiSET, workforce and teacher review' },
+  { file: 'allopedia-k3.html', label: 'AlloPedia K-3 Visual Explorer', role: '104 Multilingual K-3 Articles' },
   { file: 'ada-title2-workbench.html', label: 'ADA Title II & Title VI Workbench', role: 'Finalsite HTML Export & Vital Document Audit' },
   { file: 'packets-sel.html', label: 'SEL Advisory Slides', role: '30-Week Projectable K-5 Advisory Decks' },
   { file: 'packets-quiz-export.html', label: 'Quiz & Checkpoint Builder', role: '660 IM Math & Classify Items + Printable Bubble Sheet' },
@@ -291,7 +292,8 @@ function inspectAudioManifests(rootDir) {
       manifestSha256: sha256Buffer(Buffer.from(raw, 'utf8')),
       clipCount,
       verifiedClipEntries: clipEntries,
-      totalBytes: Number.isFinite(data.totalBytes) ? data.totalBytes : 0,
+      totalBytes: Number.isFinite(data.totalBytes) ? data.totalBytes :
+        Object.values(clipsObj).reduce((sum, clip) => sum + (Number.isSafeInteger(clip.bytes) ? clip.bytes : 0), 0),
       audioFormat: data.audioFormat || null,
       generatedAt: typeof data.generatedAt === 'string' ? data.generatedAt : null,
       voicesCount: voices.length
@@ -309,12 +311,18 @@ function inspectAudioManifests(rootDir) {
   };
 
   const pae = readManifest(paePath, 'pae_audio/manifest.json');
+  const readBank = dir => readManifest(path.join(rootDir, dir, 'manifest.json'), dir + '/manifest.json');
+  const paeBridge = readBank('pae_bridge_audio');
+  const paeMultilingual = readBank('pae_multilingual_audio');
+  const paePrelit = readBank('pae_prelit_audio');
   const allopedia = readManifest(alloPath, 'allopedia_audio/manifest.json');
+  const banks = [pae, paeBridge, paeMultilingual, paePrelit, allopedia];
   return {
-    pae,
+    pae, paeBridge, paeMultilingual, paePrelit,
     allopedia,
-    totalClips: pae.clipCount + allopedia.clipCount,
-    totalBytes: pae.totalBytes + allopedia.totalBytes
+    allManifestsPresent: banks.every(bank => bank.exists && bank.clipCount > 0 && bank.verifiedClipEntries === bank.clipCount),
+    totalClips: banks.reduce((sum, bank) => sum + bank.clipCount, 0),
+    totalBytes: banks.reduce((sum, bank) => sum + bank.totalBytes, 0)
   };
 }
 
@@ -433,7 +441,16 @@ function renderEvidenceHtml(report) {
     );
   }).join('\n');
 
-  const pae = report.offlineAudio.pae;
+  const paeRows = [
+    [report.offlineAudio.pae, 'PAE study library', 'English'],
+    [report.offlineAudio.paeBridge, 'PAE guided prompts', 'English'],
+    [report.offlineAudio.paeMultilingual, 'PAE phrasebook', '12 languages'],
+    [report.offlineAudio.paePrelit, 'PAE words and signs', '11 home languages']
+  ].map(([bank, label, coverage]) => '<tr><td><strong>' + escapeHtml(label) + '</strong></td>' +
+    '<td class="mono">' + escapeHtml(bank.manifestPath) + '</td>' +
+    '<td class="num">' + escapeHtml(String(bank.clipCount)) + '</td>' +
+    '<td class="num">' + escapeHtml(formatBytes(bank.totalBytes)) + '</td>' +
+    '<td>' + (bank.exists ? 'MP3 &middot; ' + escapeHtml(coverage) : 'Manifest missing') + '</td></tr>').join('\n');
   const allo = report.offlineAudio.allopedia;
 
   return `<!DOCTYPE html>
@@ -688,7 +705,7 @@ function renderEvidenceHtml(report) {
         <div class="kpi-card">
           <p class="kpi-label">Offline Studio Audio</p>
           <p class="kpi-value">${escapeHtml(String(s.offlineAudioTotalClips))} MP3s</p>
-          <p class="kpi-note">${escapeHtml(String(pae.clipCount))} PAE + ${escapeHtml(String(allo.clipCount))} AlloPedia</p>
+          <p class="kpi-note">${escapeHtml(String(s.offlineAudioPaeClips))} PAE + ${escapeHtml(String(allo.clipCount))} AlloPedia</p>
         </div>
         <div class="kpi-card">
           <p class="kpi-label">Repo Security Gates</p>
@@ -698,10 +715,10 @@ function renderEvidenceHtml(report) {
       </div>
 
       <section aria-labelledby="sec-flagship">
-        <h2 id="sec-flagship">1. PPS Flagship Pages Integrity, CSP &amp; 3-Way Mirror Parity (12 Pages)</h2>
+        <h2 id="sec-flagship">1. PPS Flagship Pages Integrity, CSP &amp; 3-Way Mirror Parity (${s.flagshipPageCount} Pages)</h2>
         <p class="section-note">Each page is hashed (SHA-256) and compared across repository root, <code>desktop/web-app/public/</code>, and <code>desktop/web-app/build/</code>. External non-xmlns URL counts exclude W3C SVG/XHTML namespace URIs; inline scripts show inline/total script tag counts.</p>
         <table>
-          <caption>Deterministic static inspection of all 12 Portland Public Schools flagship HTML deliverables</caption>
+          <caption>Static inspection of the Portland Public Schools flagship HTML pages</caption>
           <thead>
             <tr>
               <th scope="col">Page &amp; Purpose</th>
@@ -722,26 +739,20 @@ function renderEvidenceHtml(report) {
 
       <section aria-labelledby="sec-audio">
         <h2 id="sec-audio">2. Bundled Offline Studio Audio Inventory (Zero External Audio APIs)</h2>
-        <p class="section-note">All audio clips are pre-generated, loudness-normalized mono MP3 assets bundled directly inside the static deployment with SHA-256 manifest verification. Student Chromebooks require zero external TTS or audio API access.</p>
+        <p class="section-note">These counts come from the PAE and AlloPedia manifests. Check the deployed files with the district verifier and test playback on the intended device. Some PAE instructions use installed voices.</p>
         <table>
-          <caption>Verified offline audio manifests across PAE Adult Ed and AlloPedia K-3</caption>
+          <caption>Offline audio manifests for PAE Adult Ed and AlloPedia K-3</caption>
           <thead>
             <tr>
               <th scope="col">Audio Bundle</th>
               <th scope="col">Manifest Path</th>
-              <th scope="col" class="num">Verified Clips</th>
+              <th scope="col" class="num">Listed Clips</th>
               <th scope="col" class="num">Total Size</th>
               <th scope="col">Format &amp; Language Coverage</th>
             </tr>
           </thead>
           <tbody>
-            <tr>
-              <td><strong>PAE Adult Education Lab</strong></td>
-              <td class="mono">${escapeHtml(pae.manifestPath)}</td>
-              <td class="num">${escapeHtml(String(pae.clipCount))}</td>
-              <td class="num">${escapeHtml(formatBytes(pae.totalBytes))}</td>
-              <td>${escapeHtml(pae.audioFormat ? (pae.audioFormat.codec + ' ' + pae.audioFormat.bitrate + ' mono ' + pae.audioFormat.sampleRateHz + 'Hz') : 'N/A')} &middot; ${escapeHtml(String(pae.voicesCount))} studio voices</td>
-            </tr>
+            ${paeRows}
             <tr>
               <td><strong>AlloPedia K-3 Visual Explorer</strong></td>
               <td class="mono">${escapeHtml(allo.manifestPath)}</td>
@@ -751,10 +762,10 @@ function renderEvidenceHtml(report) {
             </tr>
             <tr>
               <td><strong>Combined Bundled Studio Audio</strong></td>
-              <td class="mono">pae_audio + allopedia_audio</td>
+              <td>PAE and AlloPedia</td>
               <td class="num"><strong>${escapeHtml(String(report.offlineAudio.totalClips))}</strong></td>
               <td class="num"><strong>${escapeHtml(formatBytes(report.offlineAudio.totalBytes))}</strong></td>
-              <td>100% self-hosted static MP3 delivery; zero runtime cloud TTS calls on student Chromebooks</td>
+              <td>Recordings served by the district host</td>
             </tr>
           </tbody>
         </table>
@@ -857,7 +868,7 @@ function generateTrustEvidence(options) {
       flagshipExistsCount: flagshipPages.filter((p) => p.exists).length,
       flagshipCspCount,
       flagshipThreeWayParityCount,
-      offlineAudioPaeClips: offlineAudio.pae.clipCount,
+      offlineAudioPaeClips: offlineAudio.totalClips - offlineAudio.allopedia.clipCount,
       offlineAudioAllopediaClips: offlineAudio.allopedia.clipCount,
       offlineAudioTotalClips: offlineAudio.totalClips,
       gatesPassed,
@@ -938,7 +949,8 @@ if (require.main === module) {
       ', gates=' + s.gatesPassed + '/' + s.gatesTotal +
       ', sensitiveHits=' + res.report.securitySanity.sensitiveHits + ')'
     );
-    if (opts.strict && (!s.allGatesPassed || !s.allFlagshipThreeWayParity || !s.allFlagshipHaveCsp)) {
+    if (opts.strict && (!s.allGatesPassed || !s.allFlagshipThreeWayParity || !s.allFlagshipHaveCsp ||
+        !res.report.offlineAudio.allManifestsPresent)) {
       process.exitCode = 1;
     }
   } catch (err) {

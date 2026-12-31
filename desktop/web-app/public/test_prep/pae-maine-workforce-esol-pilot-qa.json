@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "packId": "pae-maine-workforce-esol-pilot",
+  "version": "1.0.0-internal-preview",
+  "status": "pass",
+  "generatedFrom": [
+    {
+      "file": "dev-tools/pae-study/esol_workforce.json",
+      "sha256": "119abade9656b8d7eadd69a09298d6180a37694a1ba509b83c9850e9cc1eeca4",
+      "items": 50
+    },
+    {
+      "file": "dev-tools/pae-study/hiset_workforce_tools.json",
+      "sha256": "8eb07ea4c8f94a76cbc279b2f0868f8fe150e9ba5589c50a05fa998f4a0904e5",
+      "items": 40
+    },
+    {
+      "file": "dev-tools/pae-study/workforce_specials.json",
+      "sha256": "c781c7251ee57a70db6d93a2ac640cf63797b316d3bb6ee96b10957853049c61",
+      "items": 36
+    }
+  ],
+  "metrics": {
+    "itemCount": 126,
+    "domainCount": 4,
+    "domainCounts": {
+      "esol-workforce-scenarios": 50,
+      "timed-maine-cna-cdl": 40,
+      "maine-bmv-road-signs": 18,
+      "maine-cna-clinical-math": 18
+    },
+    "answerDistribution": [
+      32,
+      31,
+      32,
+      31
+    ],
+    "longestStrictCount": 18,
+    "longestStrictPct": 14.3,
+    "meanLengthRatio": 1.001,
+    "fillerHits": 0,
+    "hubValidatePackPassed": true
+  },
+  "findings": []
+}

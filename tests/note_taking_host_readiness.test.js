@@ -122,7 +122,8 @@ describe('actual note-taking host with the real shared lazy wait', () => {
     expect(branch).toContain('React.createElement(NoteTakingHostView');
     expect(branch).not.toContain('&& window.AlloModules');
     expect(shell).toContain('const activeResponseId = getArtifactResponseId(generatedContent);');
-    expect(branch).toContain("key: activeResponseId + ':' + selectedProfileId + ':' + isTeacherMode");
+    expect(branch).toContain('key: resourceWorkScope,');
+    expect(shell).toContain('learnerWorkspaceScope, generatedContent?.type, getArtifactInstanceId(generatedContent), activeResponseId');
     expect(branch).toContain('studentResponses: activeStudentResponses');
     expect(branch).toContain('onResponseChange: (id, response) => handleStudentInput(id, \'studio\', response)');
   });

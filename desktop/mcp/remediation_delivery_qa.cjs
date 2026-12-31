@@ -6,6 +6,7 @@ const {openPackage,safeName,inspectOfficeOrBook,mp3Seconds}=require('./remediati
 const {sourceBlocks}=require('./remediation_reading_source.cjs');
 const parser=require(require.resolve('parse5',{paths:[path.join(__dirname,'runtime'),__dirname]}));
 const sha=b=>createHash('sha256').update(b).digest('hex');
+const safeJsonReviver=(k,v)=>(k==='__proto__'||k==='constructor'||k==='prototype')?undefined:v;
 const clean=s=>String(s??'').normalize('NFKC').replace(/\s+/gu,' ').trim();
 const norm=s=>clean(s).toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
 function compareReport(visible, taggedHash, webHash) {
@@ -104,7 +105,7 @@ function captionText(s){
 function jsonWarning(s){
   if(accessWarning(s))return true;
   let value;
-  try{value=JSON.parse(s.replace(/^\uFEFF/,''))}catch{return accessWarning(s.replace(/["{}\[\],:]+/g,' '))}
+  try{value=JSON.parse(s.replace(/^\uFEFF/,''),safeJsonReviver)}catch{return accessWarning(s.replace(/["{}\[\],:]+/g,' '))}
   const stack=[value],parts=[];
   let tail='';
   while(stack.length){
@@ -397,7 +398,7 @@ function inspectDelivery(folder,options={}) {
     if(bytes.length>max)throw Error('File limit exceeded');
     return bytes;
   }
-  const parseJson=data=>JSON.parse(data.toString('utf8').replace(/^\uFEFF/,''));
+  const parseJson=data=>JSON.parse(data.toString('utf8').replace(/^\uFEFF/,''),safeJsonReviver);
   const name='SHA256SUMS.txt';
   const hasInventory=files.has(name),manifestFile='showcase_manifest.json';
   let manifestContent={};
@@ -863,7 +864,7 @@ function inspectDelivery(folder,options={}) {
     const dir=(file.includes('/')?path.posix.dirname(file)+'/':'');
     const key=dir+'audio_'+lang+'.tts_manifest.json';
     if(!actual.has(key)){review('no-audio-receipt',file);return;}
-    const meta=JSON.parse(read(key)), v=meta.audioFiles;
+    const meta=JSON.parse(read(key),safeJsonReviver), v=meta.audioFiles;
     const primary=dir+(v?v.naturalMp3:meta.audioFile);
     if(!actual.has(primary)||meta.language!==lang||urlFor(file,player.src)?.[0]!==primary)
       report('wrong-audio-track',file);
@@ -1053,7 +1054,7 @@ function inspectDelivery(folder,options={}) {
         if(mode==='bar'&&bar)bar.src=attrs.src;
       }
       if(n.tagName==='script'&&classes.includes('allo-karaoke-data')){
-        try{tracks=JSON.parse(flat(n))}catch{}
+        try{tracks=JSON.parse(flat(n),safeJsonReviver)}catch{}
       }
       if(n.tagName==='a')contact(file,attrs.href,n,index);
       if(!mode&&n.nodeName==='#text'&&n.value?.length>=8&&needsDirection(n))phoneSpans++;
@@ -1228,7 +1229,7 @@ function inspectDelivery(folder,options={}) {
       review('translation-title',file,'The '+code+' tab label matches the English edition or catalog. Check the heading and PDF title.');
   }
   for(const [file,refs] of links)for(const ref of refs){
-    const [dest,anchor]=JSON.parse(ref);
+    const [dest,anchor]=JSON.parse(ref,safeJsonReviver);
     if(!actual.has(dest)&&dest!==name)report('missing-target',file,dest);
     else if(anchor&&anchors.has(dest)&&!anchors.get(dest).has(anchor)){
       if(anchor==='split'&&compared.has(dest))counts.splitLinks++;

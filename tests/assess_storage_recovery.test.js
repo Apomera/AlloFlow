@@ -54,9 +54,9 @@ describe('Assess local save recovery', () => {
     const access = vi.spyOn(window, 'localStorage', 'get').mockImplementation(() => { throw new DOMException('Blocked', 'SecurityError'); });
     const p = props(); await render(p);
     expect(host.querySelector('[data-assessment-draft-status]').textContent).toContain('not saved');
-    await fill('My newest explanation'); await click(button('Next'));
+    await fill('My newest explanation'); await click(button('Next question'));
     await click([...host.querySelectorAll('[role="button"]')].find(el => el.textContent.includes('Square')));
-    await click(button('Previous')); expect(host.querySelector('textarea').value).toBe('My newest explanation');
+    await click(button('Previous question')); expect(host.querySelector('textarea').value).toBe('My newest explanation');
     await act(async () => vi.advanceTimersByTime(400));
     const leave = new Event('beforeunload', { cancelable: true });
     await act(async () => window.dispatchEvent(leave)); expect(leave.defaultPrevented).toBe(true);

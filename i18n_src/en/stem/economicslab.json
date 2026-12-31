@@ -1539,6 +1539,10 @@
     "a11y_plus_gdp_vt": "plus {val} percent of GDP",
     "a11y_gdp_vt": "{val} percent of GDP",
     "a11y_plus_pct_vt": "plus {val} percent",
-    "a11y_pct_vt": "{val} percent"
+    "a11y_pct_vt": "{val} percent",
+    "sr_sheet_exported": "Exported printable zero-PII Economics Lab Sheet (.html).",
+    "toast_sheet_exported": "Economics Lab Sheet (.html) downloaded",
+    "export_lab_sheet_aria": "Export printable zero-PII Economics Lab Sheet HTML",
+    "export_lab_sheet": "Lab Sheet (.html)"
   }
 }

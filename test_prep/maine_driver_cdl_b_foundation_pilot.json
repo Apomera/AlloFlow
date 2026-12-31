@@ -1027,8 +1027,8 @@
       "choices": [
         "Slow down to twenty miles per hour and coast carefully without stopping.",
         "Speed up slightly to clear the intersection before cross traffic arrives.",
-        "Sound the horn twice and turn left immediately without checking crosswalks.",
-        "Come to a full stop, yield right-of-way as at a stop sign, and proceed when safe."
+        "Sound the horn twice and turn left briskly without checking crosswalks.",
+        "Come to a full stop, yield as at a stop sign, and proceed when safe."
       ],
       "answerIndex": 3,
       "rationale": "Under Maine motor vehicle statutes, a flashing red signal carries the exact same legal duty as a STOP sign: come to a complete stop, yield to pedestrians and cross traffic, and go only when clear.",
@@ -1191,7 +1191,7 @@
       "choices": [
         "Passing slower vehicles is permitted whenever oncoming lanes appear empty.",
         "Both lanes move in the exact same one-way direction toward the interstate.",
-        "Passing is prohibited from either direction except when turning left into a driveway.",
+        "Passing is prohibited both ways except when turning left into a driveway.",
         "The center line marks an optional bicycle passing zone for motorcycles."
       ],
       "answerIndex": 2,
@@ -1272,9 +1272,9 @@
       "prompt": "At a signalized intersection, you face a flashing yellow left-turn arrow while oncoming traffic has a green light. What does the flashing yellow arrow mean?",
       "choices": [
         "You have a fully protected left turn and oncoming cars must stop for you.",
-        "Left turns are strictly forbidden until the signal turns solid red.",
-        "Left turns are allowed only after yielding to oncoming traffic and pedestrians.",
-        "You must turn right immediately because the left lane is closed."
+        "Left turns are prohibited until the traffic signal turns solid red.",
+        "Left turns are permitted after yielding to oncoming traffic and pedestrians.",
+        "You must turn right at the corner because the left lane is closed."
       ],
       "answerIndex": 2,
       "rationale": "A flashing yellow left-turn arrow permits a left turn only when a safe gap exists, requiring drivers to yield fully to oncoming vehicles and pedestrians crossing the street.",
@@ -1356,7 +1356,7 @@
         "Traffic circulates clockwise and drivers inside the circle yield to entering cars.",
         "Traffic moves counterclockwise and entering drivers yield to circulating cars.",
         "Drivers may turn left directly across the central island when traffic is light.",
-        "Larger trucks always enter first without slowing for vehicles inside the circle."
+        "Larger trucks enter first without slowing for vehicles inside the circle."
       ],
       "answerIndex": 1,
       "rationale": "All U.S. and Maine roundabouts circulate counterclockwise around the center island; approaching vehicles must slow, watch for crosswalk pedestrians, and yield to vehicles already circulating.",
@@ -1435,7 +1435,7 @@
       "difficulty": "intermediate",
       "prompt": "A pedestrian carrying a white cane or walking with a guide dog steps into a crosswalk ahead of your vehicle. Under Maine law, what must you do?",
       "choices": [
-        "Come to a complete stop and yield the right-of-way until the pedestrian crosses safely.",
+        "Come to a full stop and yield until the pedestrian crosses safely.",
         "Tap the horn briskly so the pedestrian pauses near the curb while you pass.",
         "Edge closely behind the pedestrian heels to encourage faster walking.",
         "Pass slowly on the left side of the crosswalk if two feet of space remain."
@@ -1518,9 +1518,9 @@
       "prompt": "You are stopped at a red light behind a marked crosswalk and want to make a right turn on red where no sign prohibits it. What sequence is required by Maine law?",
       "choices": [
         "Roll slowly around the corner at five miles per hour if cross traffic looks clear.",
-        "Turn right immediately ahead of oncoming left-turning vehicles that have a green arrow.",
-        "Wait until every vehicle behind you honks before checking the right crosswalk.",
-        "Come to a full stop before the crosswalk, yield to all pedestrians and traffic, then turn right safely."
+        "Turn right ahead of oncoming left-turning vehicles that have a green arrow.",
+        "Wait until trailing drivers honk impatiently before checking the right crosswalk.",
+        "Stop before the crosswalk, yield to pedestrians and traffic, then turn right."
       ],
       "answerIndex": 3,
       "rationale": "Right turn on red in Maine requires a complete stop prior to the crosswalk or stop line, confirming no \"No Turn on Red\" sign is posted, and yielding fully to pedestrians and green-light traffic.",
@@ -1600,9 +1600,9 @@
       "prompt": "When merging onto Interstate 295 from an entrance acceleration ramp, who holds the legal right-of-way?",
       "choices": [
         "Entering ramp traffic holds right-of-way so highway drivers must brake sharply.",
-        "Whichever driver activates a turn signal first automatically owns the travel lane.",
-        "Commercial vehicles on ramps always force passenger cars onto the left shoulder.",
-        "Through traffic already traveling on the highway holds right-of-way over merging vehicles."
+        "Whichever driver activates a turn signal first holds priority in the travel lane.",
+        "Commercial vehicles on ramps force passenger cars onto the left shoulder.",
+        "Through traffic already on the highway holds right-of-way over merging cars."
       ],
       "answerIndex": 3,
       "rationale": "Vehicles already on the interstate hold the right-of-way; merging drivers use the acceleration lane to match highway speed smoothly, signal early, and enter a safe open gap.",
@@ -1683,7 +1683,7 @@
       "choices": [
         "Brake to an instant halt directly in the center of the intersection.",
         "Accelerate ten miles per hour above the limit so you stay well ahead of it.",
-        "Pull as far right as safely possible clear of intersections and stop until it passes.",
+        "Pull far right clear of intersections and stop until it passes.",
         "Follow fifty feet behind the ambulance bumper to bypass upcoming red lights."
       ],
       "answerIndex": 2,
@@ -1763,9 +1763,9 @@
       "difficulty": "foundational",
       "prompt": "Under Maine headlight law, when must drivers turn on vehicle headlights during daytime hours in addition to nighttime driving?",
       "choices": [
-        "Only when driving inside downtown parking garages after noon.",
-        "Whenever windshield wipers are in continuous use due to rain, snow, sleet, or fog.",
-        "Only during the month of January when daylight lasts fewer than nine hours.",
+        "When driving inside downtown parking garages during afternoon hours.",
+        "Whenever wipers run continuously in rain, snow, sleet, or fog.",
+        "During January afternoons when daylight lasts fewer than nine hours.",
         "Daytime headlights are optional unless visibility drops under twenty feet."
       ],
       "answerIndex": 1,
@@ -1847,7 +1847,7 @@
       "choices": [
         "Signal and move smoothly into the non-adjacent left lane to give wide clearance.",
         "Keep steady highway speed in the right lane while watching the shoulder closely.",
-        "Stop completely in the right travel lane beside the police cruiser.",
+        "Come to a full stop in the right travel lane beside the police cruiser.",
         "Flash your high beams repeatedly to alert the officer you are passing."
       ],
       "answerIndex": 0,
@@ -1927,10 +1927,10 @@
       "difficulty": "foundational",
       "prompt": "You are driving past a Maine highway work zone with orange signs, cones, and a flagger holding a red STOP paddle. How do speed fines and flagger signals apply?",
       "choices": [
-        "Drivers must obey flaggers like traffic signals and face doubled speeding fines in work zones.",
+        "Obey flaggers like signals and expect doubled speeding fines in work zones.",
         "Flagger signals are advisory suggestions that motorists may bypass when traffic is light.",
         "Commercial trucks are exempt from posted work-zone speed reductions during weekday mornings.",
-        "Work-zone speed limits expire automatically whenever no workers are visible within ten feet."
+        "Work-zone speed limits expire once no workers are visible within ten feet."
       ],
       "answerIndex": 0,
       "rationale": "Maine law gives road flaggers legal traffic-control authority and imposes doubled fines for speeding through marked highway construction or maintenance zones to protect road crews.",
@@ -2010,8 +2010,8 @@
       "prompt": "On a four-lane divided Maine highway separated by a raised grassy median barrier, a school bus stops on the OPPOSITE side of the median with flashing red lights. What rule applies to your side?",
       "choices": [
         "Traffic on the opposite side of a grassy divided median must still stop for five full minutes.",
-        "Drivers on the opposite side must reverse onto the shoulder immediately.",
-        "Traffic separated by a physical divided median does not stop, though drivers should stay alert.",
+        "Drivers on the opposite side must reverse onto the paved shoulder quickly.",
+        "Traffic across a physical divided median does not stop but stays alert.",
         "Drivers must accelerate ten miles per hour faster to clear the median rapidly."
       ],
       "answerIndex": 2,
@@ -2175,7 +2175,7 @@
       "choices": [
         "Slam the brake pedal to the floor and yank the wheel hard to the left.",
         "Ease off the gas gently and steer smoothly in the skid direction.",
-        "Shift immediately into Park while pressing the emergency brake fully.",
+        "Shift quickly into Park while pressing the emergency brake fully.",
         "Accelerate briskly forward so spinning tires melt through the ice layer."
       ],
       "answerIndex": 1,
@@ -2258,7 +2258,7 @@
         "Pass the snowplow quickly on the right shoulder where pavement looks clear.",
         "Tailgate twenty feet behind the salt spreader so your tires stay on freshly salted road.",
         "Flash high beams continuously to demand the plow pull into a side driveway.",
-        "Drop back generously behind the plow, stay out of its blind spots, and never pass through blowing snow."
+        "Drop back generously behind the plow, stay visible, and avoid passing in snow."
       ],
       "answerIndex": 3,
       "rationale": "Snowplows carry wide steel wing blades extending right, travel slowly, and create near-zero visibility clouds; staying well back and never passing on the right prevents devastating blade collisions.",
@@ -2337,10 +2337,10 @@
       "difficulty": "foundational",
       "prompt": "Why are moose collisions on rural Maine highways especially dangerous at dusk, dawn, and nighttime compared with smaller woodland animals?",
       "choices": [
-        "Moose always travel in bright white winter coats that blend into highway markings.",
+        "Moose wear bright white winter coats that blend into highway markings.",
         "Moose have tall legs and dark coats that absorb headlights at windshield level.",
         "Moose run faster than sixty miles per hour down paved interstate shoulders.",
-        "Moose only cross highways during sunny July afternoons in downtown cities."
+        "Moose cross paved highways mainly during sunny July afternoons in cities."
       ],
       "answerIndex": 1,
       "rationale": "Adult Maine moose weigh over 800 pounds with long legs and dark brown fur; their height puts their torso directly at windshield level and their eyes above standard low-beam headlight reflection.",
@@ -2422,7 +2422,7 @@
         "Roof snow warms the vehicle cabin too quickly and fogs the rear mirror.",
         "Packed snow reduces engine oil pressure inside winter diesel blocks.",
         "Sliding snow sheets can blind your windshield or smash into trailing vehicles.",
-        "Clearing roof snow is only recommended for passenger sedans under two tons."
+        "Clearing roof snow applies to passenger sedans under two tons rather than trucks."
       ],
       "answerIndex": 2,
       "rationale": "Unsecured snow and ice slabs flying off roofs shatter trailing windshields or slide forward across your own windshield during braking, creating severe safety hazards and traffic violations.",
@@ -2666,9 +2666,9 @@
       "prompt": "How far ahead should a commercial Class B driver scan the roadway during city driving versus open highway driving?",
       "choices": [
         "Directly over the front hood bumper in town and fifty feet ahead on highways.",
-        "Strictly two car lengths ahead so mirror glances are unnecessary.",
+        "About two car lengths ahead so frequent mirror glances are unnecessary.",
         "One full mile ahead in downtown traffic regardless of buildings or curves.",
-        "About 12 to 15 seconds ahead—roughly one city block in town or a quarter-mile on highways."
+        "About 12 to 15 seconds ahead—one city block or a quarter-mile on highways."
       ],
       "answerIndex": 3,
       "rationale": "Scanning 12 to 15 seconds ahead (one block in urban traffic, about a quarter-mile at highway speed) gives heavy trucks ample time to adjust speed or change lanes smoothly without emergency braking.",
@@ -2911,10 +2911,10 @@
       "difficulty": "advanced",
       "prompt": "A 35-foot commercial bus approaches a low railroad overpass marked \"Clearance 12 ft 6 in\" while the bus height is 12 ft 4 in on freshly repaved asphalt. What must the driver remember about clearance signs?",
       "choices": [
-        "Posted height signs are always accurate even after repaving or snow accumulation.",
+        "Posted height signs remain exact even after repaving or winter snow buildup.",
         "Speeding up compresses bus air suspension enough to gain six extra inches of roof clearance.",
-        "Fresh paving or packed winter snow can reduce real clearance below posted signs, so stop and verify if unsure.",
-        "Empty buses always sit three feet lower than loaded buses."
+        "Repaving or packed snow can shrink real clearance, so stop and verify if unsure.",
+        "Empty buses sit three feet lower than fully loaded passenger buses."
       ],
       "answerIndex": 2,
       "rationale": "Road repaving layers and packed winter snow reduce actual vertical clearance underneath bridges, and empty trucks/buses actually sit HIGHER on their springs than loaded ones—always check clearances carefully.",
@@ -2994,7 +2994,7 @@
       "prompt": "What are the four consecutive components that combine to form Total Stopping Distance for a commercial vehicle equipped with air brakes?",
       "choices": [
         "Engine idle time + Tire warm-up distance + Mirror glance time + Horn distance.",
-        "Perception distance + Reaction distance + Brake lag distance + Effective braking distance.",
+        "Perception, reaction, air brake lag, and effective braking distances.",
         "Fuel consumption + Axle weight + Trailer length + Lane width.",
         "Speedometer reading + Hill slope + Windshield wiper speed + Cabin temperature."
       ],
@@ -3157,9 +3157,9 @@
       "difficulty": "foundational",
       "prompt": "Heavy summer rain puddles across a highway lane and your steering suddenly feels light and unresponsive as tires hydroplane. What is the safest recovery action?",
       "choices": [
-        "Brake hard immediately and turn the steering wheel sharply toward the ditch.",
+        "Brake hard right away and turn the steering wheel sharply toward the ditch.",
         "Accelerate briskly so faster spinning treads throw standing water away.",
-        "Pull up the parking brake lever sharply to slow only the rear tires.",
+        "Pull up the parking brake lever sharply to slow the rear tires down.",
         "Ease off the gas smoothly, avoid sudden braking, and let tires regain grip."
       ],
       "answerIndex": 3,
@@ -3240,7 +3240,7 @@
       "prompt": "Why is the road surface often MOST slippery during the first 10 to 15 minutes of a light rainstorm after a dry week?",
       "choices": [
         "Cool raindrops shrink tire rubber temporarily during the first ten minutes.",
-        "Traffic signals automatically switch faster during the first quarter-hour of rain.",
+        "Traffic signals switch faster during the first quarter-hour of a rainstorm.",
         "Asphalt absorbs rainwater instantly and releases soapy detergent.",
         "Fresh rain lifts road oil and grease into a slick film before washing away."
       ],
@@ -3321,10 +3321,10 @@
       "difficulty": "advanced",
       "prompt": "When driving a heavy Class B truck empty versus fully loaded, why can stopping distance on dry pavement sometimes be LONGER when the truck is completely empty?",
       "choices": [
-        "Air brake tanks automatically disconnect whenever cargo weight drops below five tons.",
+        "Air brake tanks disconnect from rear axles when cargo weight drops below five tons.",
         "Empty trucks accelerate faster downhill because gravity pulls lighter objects downward faster.",
         "Empty trucks have less tire traction on stiff springs, letting wheels lock sooner.",
-        "Empty trucks always lack working front steering-axle brakes."
+        "Empty commercial trucks lack active front steering-axle service brakes."
       ],
       "answerIndex": 2,
       "rationale": "Commercial suspension and brakes are engineered for heavy loads; when completely empty, stiff springs bounce lighter wheels more easily, reducing tire traction and causing earlier wheel lockup.",
@@ -3404,7 +3404,7 @@
       "prompt": "Under Maine hands-free driving law, when is a motorist permitted to hold a smartphone in one hand to read or send a text message?",
       "choices": [
         "While stopped temporarily at a red traffic light downtown.",
-        "Only after pulling completely off the roadway into a legal parked position.",
+        "After pulling off the roadway into a legal parked position.",
         "Whenever driving slower than twenty-five miles per hour in light traffic.",
         "While cruising straight on an empty rural interstate highway."
       ],
@@ -3485,7 +3485,7 @@
       "difficulty": "intermediate",
       "prompt": "Under federal FMCSA regulations, what happens immediately if a commercial driver tests with ANY detectable alcohol level below 0.04% (for example, 0.02% BAC) while on duty?",
       "choices": [
-        "The driver is immediately placed out of service for 24 hours.",
+        "The driver is placed out of service for 24 hours right away.",
         "The driver receives a verbal warning and finishes the delivery shift normally.",
         "Nothing happens because 0.02% is below the 0.08% passenger-car limit.",
         "The driver may keep driving if a coworker rides in the passenger seat."
@@ -3649,9 +3649,9 @@
       "difficulty": "intermediate",
       "prompt": "What is the federal minimum CDL disqualification period for a first-offense conviction of OUI (0.04%+ BAC in a CMV, or 0.08% in a personal car), leaving the scene of an accident, or refusing a chemical test?",
       "choices": [
-        "Thirty days of license suspension.",
-        "Forty-eight hours of mandatory rest.",
-        "One full year of CDL disqualification (three years if hauling placarded hazmat).",
+        "Thirty days of commercial license suspension.",
+        "Forty-eight hours of mandatory off-duty rest.",
+        "One full year (three years if hauling placarded hazmat).",
         "No impact on a CDL if the offense occurred inside a personal car on a weekend."
       ],
       "answerIndex": 2,
@@ -3731,10 +3731,10 @@
       "difficulty": "advanced",
       "prompt": "A commercial driver takes an over-the-counter allergy antihistamine labeled \"May Cause Drowsiness\" before an early morning bus route. How do FMCSA safety rules treat sedating non-prescription medications?",
       "choices": [
-        "Over-the-counter medicines are always legal to drive on because no prescription is required.",
-        "Drowsiness warnings apply only to nighttime interstate driving after 22:00.",
+        "Over-the-counter medicines remain legal to drive on because no prescription is required.",
+        "Drowsiness labels apply to nighttime interstate driving after 22:00 rather than day shifts.",
         "Doubling coffee intake legally cancels medication drowsiness warnings.",
-        "Driving while impaired by any sedating over-the-counter or prescription drug is unsafe and prohibited."
+        "Driving while impaired by sedating OTC or prescription drugs is prohibited."
       ],
       "answerIndex": 3,
       "rationale": "Impaired driving laws cover any substance—including legal over-the-counter cold or allergy medicines—that slows reaction time, blurs judgment, or causes drowsiness behind the wheel.",
@@ -3813,10 +3813,10 @@
       "difficulty": "foundational",
       "prompt": "How frequently should an alert commercial driver glance systematically at their side mirrors while cruising along a highway?",
       "choices": [
-        "Once every ten minutes when exiting the highway.",
-        "Regularly every 5 to 8 seconds and before every lane change or turn.",
-        "Only while reversing into a warehouse loading dock.",
-        "Only after hearing another motorist honk beside the cab."
+        "Once per ten minutes when approaching an interstate exit ramp.",
+        "About once per 5 to 8 seconds and before lane changes or turns.",
+        "Mainly while reversing toward a warehouse loading dock.",
+        "After hearing another motorist honk beside the right cab door."
       ],
       "answerIndex": 1,
       "rationale": "Brief systematic mirror checks every 5 to 8 seconds keep drivers aware of approaching cars, tire smoke, shifting loads, and open escape lanes without staring away from the road ahead.",
@@ -3898,7 +3898,7 @@
         "Directly underneath the driver open left window.",
         "High above the top roofline clearance markers.",
         "Heavy trucks with convex mirrors have zero side blind spots.",
-        "The right passenger side extending widely beside and behind the cab."
+        "The right passenger side beside and behind the cab."
       ],
       "answerIndex": 3,
       "rationale": "Because the driver sits on the left, the right side of a heavy truck or bus has a massive No-Zone spanning multiple lanes; motorists should never linger alongside a truck right rear quarter.",
@@ -3978,8 +3978,8 @@
       "prompt": "While driving at night on a two-lane rural Maine road, an oncoming car fails to dim its bright high-beam headlights. Where should you direct your gaze to keep from being temporarily blinded?",
       "choices": [
         "Stare straight into the oncoming headlights to judge exact closing speed.",
-        "Look slightly down and toward the right white pavement edge line until the car passes.",
-        "Turn off your own headlights completely so both cars roll in darkness.",
+        "Look slightly down toward the right white edge line until it passes.",
+        "Switch off your own headlights briefly so both cars roll in darkness.",
         "Close both eyes for two seconds while holding the wheel straight."
       ],
       "answerIndex": 1,
@@ -4059,9 +4059,9 @@
       "difficulty": "intermediate",
       "prompt": "Your right front tire drops off the paved highway edge onto a low gravel shoulder at 45 mph. What is the safest way to return onto the pavement?",
       "choices": [
-        "Jerk the steering wheel sharply left immediately while pressing the brake hard.",
+        "Jerk the steering wheel sharply left while pressing the service brake hard.",
         "Accelerate sharply to hop the tire over the four-inch asphalt lip.",
-        "Grip firmly, slow straight on the shoulder, check traffic, then steer smoothly back.",
+        "Grip firmly, slow straight on the shoulder, check traffic, and steer back.",
         "Keep half the truck straddling the pavement edge indefinitely."
       ],
       "answerIndex": 2,
@@ -4143,7 +4143,7 @@
       "choices": [
         "Traveling faster than you can stop inside the distance lit by your headlights.",
         "High speeds cause halogen headlight filaments to shatter from wind vibration.",
-        "Headlights only illuminate painted yellow lines when traveling under 20 mph.",
+        "Headlights illuminate painted yellow lines effectively below 20 mph.",
         "Maine law forbids using low-beam headlights on paved roads after 21:00."
       ],
       "answerIndex": 0,
@@ -4634,7 +4634,7 @@
       "prompt": "During a Class B walk-around inspection, you notice rust-colored streaks radiating outward around two lug nuts on a rear steel wheel. What does this visual clue indicate?",
       "choices": [
         "Normal decorative polish left behind by commercial tire shops.",
-        "The lug nuts may be loose and rubbing metal-on-metal against the wheel rim.",
+        "Loose lug nuts may be rubbing metal-on-metal against the rim.",
         "The brake drum inside has brand-new ceramic pads installed.",
         "Tire air pressure is slightly higher than factory recommendation."
       ],
@@ -4715,7 +4715,7 @@
       "difficulty": "intermediate",
       "prompt": "What is the maximum safe steering-wheel free play (lash) before the front tires begin turning on a standard 20-inch commercial steering wheel?",
       "choices": [
-        "Up to 10 degrees, or roughly 2 inches of movement at the outer wheel rim.",
+        "Up to 10 degrees, or about 2 inches at the wheel rim.",
         "Up to 45 degrees, or roughly 8 inches of loose travel at the rim.",
         "Up to 90 degrees, or one-quarter full turn before wheels respond.",
         "Any amount of free play is fine as long as the horn button works."
@@ -4800,7 +4800,7 @@
         "Recapped tires cost twice as much as new factory rubber tires.",
         "Retreaded tires cannot hold standard winter air pressure below fifty degrees.",
         "Front fenders on buses are too narrow to fit standard tire dimensions.",
-        "Front steering-axle blowouts or tread separations cause sudden severe steering loss."
+        "Front steering-axle blowouts or tread failure cause sudden steering loss."
       ],
       "answerIndex": 3,
       "rationale": "A tread separation on a bus front steering axle can yank the steering wheel violently and endanger dozens of passengers; FMCSA forbids recapped or regrooved tires on bus steering axles.",
@@ -5044,7 +5044,7 @@
       "prompt": "Which three emergency safety items are required by federal law to be carried inside a Class B commercial vehicle cab before starting any trip?",
       "choices": [
         "A folding aluminum camp chair, jumper cables, and two gallons of windshield fluid.",
-        "Charged fire extinguisher, spare fuses (if equipped), and three red reflective triangles.",
+        "Fire extinguisher, spare fuses (if equipped), and three reflective triangles.",
         "A spare steering wheel, extra lug wrench, and paper road atlas.",
         "Three yellow plastic traffic cones, a megaphone, and extra wiper blades."
       ],
@@ -5126,9 +5126,9 @@
       "prompt": "Your Class B truck breaks down on a two-lane undivided Maine highway with no nearby hill or curve. Where should your three reflective warning triangles be positioned?",
       "choices": [
         "100 feet ahead, 10 feet behind (traffic side), and 100 feet behind.",
-        "10 feet, 100 feet, and 200 feet exclusively behind the rear bumper.",
+        "10 feet, 100 feet, and 200 feet lined up behind the rear bumper.",
         "50 feet ahead, 50 feet to the left across the lane, and 50 feet behind.",
-        "All three triangles aligned in a neat row across the front hood grille."
+        "Three reflective triangles aligned in a neat row across the front hood grille."
       ],
       "answerIndex": 0,
       "rationale": "On an undivided two-lane road where traffic approaches from both directions, federal rules place one triangle 100 feet ahead, one 10 feet behind on the traffic side, and one 100 feet behind.",
@@ -5209,7 +5209,7 @@
       "choices": [
         "Place the rear triangle up to 500 feet back before the blind hill or curve crest.",
         "Skip placing any triangles until a tow truck arrives so you avoid walking uphill.",
-        "Place all three triangles right against the rear mud flaps.",
+        "Place the three triangles tight against the rear rubber mud flaps.",
         "Stand in the center of the blind curve waving a dark winter jacket."
       ],
       "answerIndex": 0,
@@ -5292,7 +5292,7 @@
         "Red on the front bumper; bright white steady beams on the rear doors.",
         "Blue flashing beacons on the front corners; green clearance lamps on the rear.",
         "Amber (yellow) on the front and front sides; red on the rear and rear sides.",
-        "Any combination of colored bulbs is legal as long as all bulbs light up."
+        "Any combination of colored bulbs is legal as long as the bulbs light up."
       ],
       "answerIndex": 2,
       "rationale": "Federal lighting standards require amber clearance/marker lights on the front and sides, and red clearance/tail/brake lights on the rear so nighttime motorists instantly tell which way a vehicle faces.",
@@ -5372,9 +5372,9 @@
       "prompt": "How quickly must a commercial driver activate four-way emergency flashers and deploy reflective triangles after stopping unexpectedly on a roadway or highway shoulder?",
       "choices": [
         "Wait thirty minutes to see if the engine cools down before turning on flashers.",
-        "Deploy triangles only after darkness falls if the breakdown happens at noon.",
-        "Turn off all lights to conserve battery power while awaiting roadside service.",
-        "Activate four-way flashers immediately and place reflective triangles within 10 minutes."
+        "Deploy warning triangles after darkness falls if a breakdown occurs at noon.",
+        "Switch off exterior lights to conserve battery power while awaiting service.",
+        "Activate four-way flashers right away and place triangles within 10 minutes."
       ],
       "answerIndex": 3,
       "rationale": "FMCSA safety rules mandate turning on four-way hazard flashers immediately upon stopping and setting out all three warning triangles within 10 minutes regardless of daytime or nighttime.",
@@ -5454,7 +5454,7 @@
       "prompt": "When making a sharp right turn onto a narrow Portland side street in a 35-foot Class B box truck, how should you position your vehicle to handle rear-wheel off-tracking safely?",
       "choices": [
         "Swing far left into oncoming lanes first, leaving a wide open gap on your right curb side.",
-        "Keep rear close to the right curb on approach, swinging wide only into the cross street.",
+        "Keep rear close to the right curb on approach, swinging wide into the cross street.",
         "Turn sharply right at twenty-five miles per hour so rear wheels hop smoothly over the sidewalk.",
         "Drive onto the left sidewalk first before backing around the corner."
       ],
@@ -5535,10 +5535,10 @@
       "difficulty": "intermediate",
       "prompt": "Before starting down a steep two-mile mountain downgrade in western Maine with a fully loaded Class B dump truck, what is the proper gear selection rule?",
       "choices": [
-        "Coast down in Neutral so engine wear stays low while relying entirely on foot brakes.",
+        "Coast down in Neutral to limit engine wear while relying on foot brakes.",
         "Stay in top highway overdrive gear and press the service brake continuously.",
         "Downshift into first gear halfway down the hill once speed reaches 65 mph.",
-        "Shift into a proper low gear BEFORE starting downhill so engine braking controls your safe descent speed."
+        "Shift into a low gear BEFORE descending so engine braking controls speed."
       ],
       "answerIndex": 3,
       "rationale": "Selecting a low gear before descending lets engine compression hold safe speed, avoiding brake-drum overheating and fade; coasting in neutral is illegal and high-speed downshifts often miss gears.",
@@ -5783,8 +5783,8 @@
       "choices": [
         "The driver gets clearer direct visual line-of-sight down the left side.",
         "Reverse gear develops twice as much torque when turning left.",
-        "Right-side mirrors automatically fold inward whenever reverse gear is engaged.",
-        "Federal regulations strictly ban ever turning the steering wheel right in reverse."
+        "Right-side mirrors fold inward against the cab whenever reverse gear engages.",
+        "Federal rules prohibit turning the steering wheel right while reversing a truck."
       ],
       "answerIndex": 0,
       "rationale": "Backing toward the driver (sight) side provides direct visual line-of-sight alongside the vehicle body instead of relying solely on distorted right-side mirrors across huge blind zones.",
@@ -5947,8 +5947,8 @@
       "choices": [
         "It sounds the low-air dashboard buzzer whenever pressure drops below 60 psi.",
         "It pumps extra compressed air into front shock absorbers on bumpy roads.",
-        "It automatically shuts off the diesel engine whenever fuel drops below one quarter.",
-        "It automatically vents excess air around 150 psi if the governor fails, preventing tank rupture."
+        "It shuts off the diesel engine whenever tank fuel drops below one quarter.",
+        "It vents excess air around 150 psi if the governor fails, preventing rupture."
       ],
       "answerIndex": 3,
       "rationale": "If the air compressor governor sticks and keeps pumping past 125 psi, the safety relief valve pops open at roughly 150 psi to protect tanks and hoses from over-pressurization rupture.",
@@ -6029,8 +6029,8 @@
       "choices": [
         "Two separate air circuits preserve backup braking if one circuit leaks.",
         "It allows a Class B driver to operate safely without ever inspecting brake hoses.",
-        "It eliminates all air-brake stopping lag completely during emergency stops.",
-        "It automatically refills empty diesel fuel tanks during long highway descents."
+        "It removes air-brake stopping lag during rapid emergency brake applications.",
+        "It refills empty diesel saddle tanks during long interstate mountain descents."
       ],
       "answerIndex": 0,
       "rationale": "A dual air system splits primary (typically rear) and secondary (typically front) brake circuits with separate storage tanks and pressure needles so one ruptured line never destroys all braking instantly.",
@@ -6192,9 +6192,9 @@
       "prompt": "Why is an alcohol evaporator sometimes installed on air-brake trucks operated in freezing Maine winters, and what daily check does it require?",
       "choices": [
         "It mixes ethanol straight into the engine oil pan so cold engines turn over faster.",
-        "It sprays de-icing alcohol automatically onto rear cargo doors at loading docks.",
+        "It sprays de-icing alcohol onto rear cargo doors at cold loading docks.",
         "It adds alcohol vapor to prevent ice in air lines and needs daily cold-weather refills.",
-        "Once installed at the factory, an alcohol evaporator never needs checking or refilling."
+        "Once installed at the factory, an alcohol evaporator needs no routine refills."
       ],
       "answerIndex": 2,
       "rationale": "Alcohol evaporators introduce anti-freeze alcohol vapor into compressed air lines to prevent ice plugs in brake valves during winter; drivers check and top up the reservoir daily in freezing temperatures.",
@@ -6275,7 +6275,7 @@
       "choices": [
         "Within 5 full minutes.",
         "Within 45 seconds.",
-        "Within 10 minutes in winter only.",
+        "Within 10 minutes during freezing winter weather.",
         "Within 2 seconds instantly after turning the key."
       ],
       "answerIndex": 1,
@@ -6519,7 +6519,7 @@
       "difficulty": "intermediate",
       "prompt": "Why must the engine be turned OFF (with the key turned back to ON/accessory) during the one-minute applied air-brake leak test?",
       "choices": [
-        "Pressing the brake pedal while the engine runs immediately shatters the windshield.",
+        "Pressing the brake pedal while the engine runs can shatter the windshield.",
         "Air pressure gauges freeze at zero whenever a diesel engine idles.",
         "Federal rules prohibit running engines while parked inside truck yards.",
         "A running engine pumps air continuously and can mask a real brake-line leak."
@@ -6602,7 +6602,7 @@
       "prompt": "During the applied leak test on a single Class B truck, tank pressure initially drops from 122 psi to 116 psi as you press the brake pedal down, then drops from 116 psi to 114 psi during the timed 60 seconds. Does this pass?",
       "choices": [
         "No—because the initial drop when filling brake chambers counts as a failed 8 psi leak.",
-        "No—any single-vehicle loss over 0.5 psi automatically fails federal inspection.",
+        "No—any single-vehicle loss over 0.5 psi fails federal air-brake inspection.",
         "Yes—after settling at 116 psi, the 1-minute loss is 2 psi (within 3 psi limit).",
         "Yes—single vehicles are allowed to lose up to 15 psi during the applied test."
       ],
@@ -6684,7 +6684,7 @@
       "prompt": "While driving a Class B truck on I-95, the red low-air-pressure dashboard warning light turns on and the warning buzzer sounds around 60 psi. What must you do immediately?",
       "choices": [
         "Turn up the cab radio so the buzzer is less distracting and finish the last ten miles.",
-        "Pull safely off the roadway and stop immediately while controlled service braking is still available.",
+        "Pull safely off the road and stop while service braking still works.",
         "Pump the brake pedal rapidly five times to reset the electrical buzzer switch.",
         "Speed up slightly so higher engine RPM forces the compressor to pump faster."
       ],
@@ -6765,8 +6765,8 @@
       "difficulty": "intermediate",
       "prompt": "What mechanical force holds spring parking/emergency brakes ENGAGED when a commercial truck is parked with no air pressure in the tanks?",
       "choices": [
-        "Strong coiled steel springs lock rear brakes automatically without air pressure.",
-        "Electronic battery magnets clamp the steel drums shut all night.",
+        "Strong steel springs lock rear brakes mechanically without air pressure.",
+        "Electronic battery magnets clamp the steel drums shut overnight.",
         "Compressed air trapped permanently at 150 psi squeezes the shoes together.",
         "Hydraulic brake fluid pumped from the power-steering reservoir locks the axles."
       ],
@@ -6929,7 +6929,7 @@
       "difficulty": "intermediate",
       "prompt": "Why is \"fanning\" (repeatedly pressing and releasing) the air brake pedal on a long downhill slope dangerous?",
       "choices": [
-        "Pressing the pedal more than twice turns off the truck headlights automatically.",
+        "Pressing the brake pedal repeatedly turns off the truck exterior headlights.",
         "Fanning overcharges air tanks past 250 psi in under ten seconds.",
         "Each release vents air faster than the compressor can rebuild it.",
         "Fanning warms cab heater vents to uncomfortable temperatures."
@@ -7012,8 +7012,8 @@
       "prompt": "If one circuit (say, the primary circuit) of a dual air brake system develops a severe leak while driving, what happens to braking performance?",
       "choices": [
         "Stopping distance stays 100 percent unchanged so you can finish your entire delivery route.",
-        "The steering wheel immediately disconnects from the front tires.",
-        "The horn begins honking continuously while all four wheels accelerate.",
+        "The steering wheel disconnects from the front steer tires.",
+        "The air horn sounds continuously while the rear wheels accelerate.",
         "The intact secondary circuit still brakes, but stopping distance is much longer—stop now."
       ],
       "answerIndex": 3,
@@ -7094,9 +7094,9 @@
       "prompt": "How should a driver brake during a sudden emergency stop in a modern Class B commercial truck equipped with a working Antilock Braking System (ABS)?",
       "choices": [
         "Pump the brake pedal rapidly up and down as fast as your foot can move.",
-        "Press the pedal firmly and steadily without pumping while steering smoothly.",
+        "Press the pedal firmly and steadily without pumping while steering.",
         "Pull out the yellow diamond parking brake knob at 50 mph.",
-        "Turn the ignition key completely off before touching the brake pedal."
+        "Turn the ignition key off before pressing the service brake pedal."
       ],
       "answerIndex": 1,
       "rationale": "ABS automatically modulates brake pressure many times per second to prevent wheel lockup; firm continuous pedal pressure lets ABS preserve steering control without driver pumping.",
@@ -7175,10 +7175,10 @@
       "difficulty": "intermediate",
       "prompt": "When you start your Class B commercial vehicle, the yellow ABS malfunction lamp on the dashboard stays illuminated steadily instead of turning off after the self-check. What does this indicate?",
       "choices": [
-        "All service air brakes have completely failed and the truck has zero stopping ability.",
+        "Regular service air brakes have failed and the truck has zero stopping ability.",
         "The truck air conditioning filter needs routine seasonal cleaning.",
         "The parking brake is properly engaged and ready for highway travel.",
-        "ABS anti-lock is offline while regular air brakes still work—drive carefully and repair."
+        "ABS is offline while regular air brakes still work—drive carefully and repair."
       ],
       "answerIndex": 3,
       "rationale": "A steady yellow ABS lamp warns that anti-lock modulation on one or more wheels is offline; normal service air braking remains functional, so use extra care and schedule prompt ABS repair.",
@@ -7259,7 +7259,7 @@
       "choices": [
         "Accelerate rapidly to 35 mph across the parking lot and slam the brakes hard.",
         "Roll forward at 5 mph, brake firmly, and verify straight smooth stopping.",
-        "Reverse backward at 20 mph while checking only the dashboard clock.",
+        "Reverse backward at 20 mph while watching the dashboard clock.",
         "Skip the moving service-brake check whenever static pressure held at 120 psi."
       ],
       "answerIndex": 1,
@@ -7340,9 +7340,9 @@
       "prompt": "How do you perform \"stab braking\" during an emergency stop on an older heavy truck that is NOT equipped with ABS?",
       "choices": [
         "Hold the brake pedal lightly at 10 percent pressure while sounding the air horn.",
-        "Lock all wheels continuously and slide straight until the truck stops.",
-        "Brake hard until lock, release immediately to roll, then reapply smoothly.",
-        "Shift back and forth between Neutral and Drive every two seconds."
+        "Lock the wheels continuously and slide straight until the truck stops.",
+        "Brake hard until lock, release to roll right away, then reapply smoothly.",
+        "Shift back and forth between Neutral and Drive at two-second intervals."
       ],
       "answerIndex": 2,
       "rationale": "Stab braking maximizes stopping friction on non-ABS air-brake vehicles by braking hard until wheels lock, immediately releasing so tires roll and regain steering control, and reapplying smoothly.",
@@ -7424,7 +7424,7 @@
         "The pushrod bottoms out in the chamber, sharply reducing braking force.",
         "The brake shoes grip twice as hard and shorten stopping distance by half.",
         "The air compressor stops needing daily moisture tank draining.",
-        "Front headlights automatically brighten whenever pushrods extend too far."
+        "Front headlights brighten noticeably whenever brake pushrods extend too far."
       ],
       "answerIndex": 0,
       "rationale": "Brake chambers have limited stroke travel; once an out-of-adjustment slack adjuster lets the pushrod bottom out, air pressure can no longer press shoes tightly against the hot drum.",
@@ -7586,7 +7586,7 @@
       "prompt": "Which combination of CDL license class and endorsements is required to drive a 33,000-pound Portland Public Schools yellow school bus equipped with air brakes?",
       "choices": [
         "Class C non-commercial driver license with no special endorsements.",
-        "Class B CDL with only a T (Double/Triple Trailers) endorsement.",
+        "Class B CDL with a T (Double/Triple Trailers) endorsement.",
         "Class B CDL carrying an L (No Air Brakes) restriction and no P endorsement.",
         "Class B CDL (no Air Brakes restriction) plus P and S endorsements."
       ],
@@ -7751,7 +7751,7 @@
       "choices": [
         "A four-year college bachelor degree in mechanical engineering.",
         "Ten years of interstate taxi driving across New England.",
-        "FMCSA-registered Entry-Level Driver Training (ELDT) theory and behind-the-wheel course.",
+        "FMCSA-registered ELDT theory and behind-the-wheel training.",
         "Passing a private aviation radio operator exam."
       ],
       "answerIndex": 2,
@@ -7831,8 +7831,8 @@
       "difficulty": "advanced",
       "prompt": "What happens to your CDL license if you take the Class B road skills test in a bus or truck that has an AUTOMATIC transmission rather than a manual stick-shift transmission?",
       "choices": [
-        "Your entire CDL test is automatically canceled and failed.",
-        "You receive an automatic upgrade allowing Class A tractor-trailers immediately.",
+        "Your entire CDL skills examination is canceled and failed.",
+        "You receive an upgrade allowing Class A tractor-trailers right away.",
         "An E restriction is added, limiting your CDL to automatic commercial vehicles.",
         "Nothing changes; you may legally drive 18-speed manual trucks the next day."
       ],
@@ -7914,9 +7914,9 @@
       "prompt": "When loading heavy pallets into a Class B box truck, how should weight be positioned to keep the center of gravity safe and prevent highway rollovers?",
       "choices": [
         "Stack the heaviest steel crates high on top of lightweight cardboard cartons.",
-        "Place heavy items low on the floor, centered side-to-side, and balanced evenly across axles.",
-        "Pack every heavy pallet strictly against the far left wall beside the driver side.",
-        "Load all cargo weight overhanging behind the rear bumper doors."
+        "Place heavy items low on the floor, centered, and balanced across axles.",
+        "Pack heavy pallets tight against the far left wall beside the driver side.",
+        "Load heavy cargo weight overhanging behind the rear bumper doors."
       ],
       "answerIndex": 1,
       "rationale": "Keeping heavy freight low and balanced evenly side-to-side and front-to-back lowers the center of gravity, maintains steering traction, and prevents rollover on ramps and curves.",
@@ -7995,9 +7995,9 @@
       "difficulty": "intermediate",
       "prompt": "Under federal cargo securement rules, what is the minimum number of tie-downs required to secure a 34-foot bundle of steel pipes on a flatbed truck?",
       "choices": [
-        "4 tie-downs (1 per 10 feet or fraction).",
-        "1 tie-down at the center.",
-        "2 tie-downs total.",
+        "4 tie-downs (1 per 10 feet).",
+        "1 tie-down strapped across the center.",
+        "2 tie-downs spaced near the ends.",
         "10 tie-downs spaced one foot apart."
       ],
       "answerIndex": 0,
@@ -8077,10 +8077,10 @@
       "difficulty": "foundational",
       "prompt": "After your initial 50-mile cargo securement re-check on a long regional delivery route, how often must you re-inspect cargo and tie-downs?",
       "choices": [
-        "Only once per week every Monday morning.",
-        "Every 500 miles or whenever the fuel tank runs completely dry.",
-        "Never again once the initial 50-mile check passes.",
-        "Every 150 miles or every 3 hours, whichever comes first."
+        "Once per week on Monday mornings before dispatch.",
+        "After 500 miles or whenever the diesel tank runs near empty.",
+        "No further checks once the initial 50-mile inspection passes.",
+        "At 150-mile or 3-hour intervals, whichever comes first."
       ],
       "answerIndex": 3,
       "rationale": "FMCSA requires inspecting cargo securement before departure, within the first 50 miles, and thereafter every 150 miles or 3 hours (whichever comes first) and at every change of duty status.",
@@ -8244,7 +8244,7 @@
         "At least 1,000 pounds (10 percent of cargo weight).",
         "At least 2,500 pounds (one-quarter of cargo weight).",
         "At least 5,000 pounds (50 percent of cargo weight).",
-        "Working Load Limit ratings apply only to passenger luggage."
+        "Working Load Limit ratings apply to passenger luggage racks rather than freight."
       ],
       "answerIndex": 2,
       "rationale": "Federal cargo securement rules state that the aggregate Working Load Limit of all tie-downs must equal at least 50% (one-half) of the weight of the cargo being secured: 50% of 10,000 lb = 5,000 lb.",
@@ -8324,7 +8324,7 @@
       "prompt": "While operating a Greater Portland transit bus carrying standing commuters, where must all standing riders remain while the bus is moving?",
       "choices": [
         "Standing on the front entry steps beside the farebox to exit faster.",
-        "Behind the two-inch white or yellow standee line painted across the front aisle floor.",
+        "Behind the white or yellow standee line painted across the front floor.",
         "Leaning directly over the driver right shoulder to see upcoming street signs.",
         "Sitting on folded suitcases blocking the rear emergency exit door."
       ],
@@ -8405,7 +8405,7 @@
       "difficulty": "intermediate",
       "prompt": "After stopping 20 feet before a railroad crossing in a school bus, looking and listening both ways, and confirming the tracks are clear, what shifting rule applies while crossing the rails?",
       "choices": [
-        "Never shift gears on tracks; stay in one low gear until clear.",
+        "Do not shift gears on tracks; stay in one low gear until clear.",
         "Shift quickly from first through fourth gear while straddling the center rail.",
         "Pause briefly halfway across the tracks to wave at waiting motorists.",
         "Shut off the bus engine and coast across the steel rails silently."
@@ -8487,10 +8487,10 @@
       "difficulty": "foundational",
       "prompt": "Around a stopped yellow school bus, where is the \"Danger Zone\" in which loading or unloading students face the greatest risk of being struck by the bus or passing cars?",
       "choices": [
-        "About 10 feet around all sides—especially front, right side, and rear wheels.",
-        "Strictly inside the rear luggage compartment behind the back bumper.",
-        "Only more than fifty feet down the sidewalk away from the bus.",
-        "Only on the left driver side because mirrors cover the entire front bumper automatically."
+        "About 10 feet around the bus—especially front, right side, and rear wheels.",
+        "Inside the rear luggage compartment behind the back bumper.",
+        "More than fifty feet down the sidewalk away from the bus.",
+        "On the left driver side since mirrors cover the front bumper cleanly."
       ],
       "answerIndex": 0,
       "rationale": "The school-bus danger zone spans roughly 10 feet on every side, with the front bumper, right door/rear dual wheels, and rear bumper creating severe blind spots requiring careful mirror checks and student headcounts.",
@@ -8571,7 +8571,7 @@
       "choices": [
         "Passengers may carry open two-gallon gasoline cans as long as they sit in the back row.",
         "Refueling inside closed garages with passengers seated saves ten minutes on winter schedules.",
-        "Never fuel indoors with riders aboard, and ban gasoline or tear gas on board.",
+        "Do not fuel indoors with riders aboard, and ban gasoline or tear gas.",
         "Drivers must store spare gasoline containers underneath the rear emergency door."
       ],
       "answerIndex": 2,
@@ -8654,7 +8654,7 @@
         "Glance briefly in the overhead interior mirror from the driver seat before stepping out.",
         "Ask the last student stepping off the stairs whether anyone else stayed behind.",
         "Turn off the dome lights quickly and rely on automatic door sensors.",
-        "Walk all the way to the back row checking every seat for sleeping riders."
+        "Walk to the back row checking each seat carefully for sleeping riders."
       ],
       "answerIndex": 3,
       "rationale": "Physically walking to the rear of the bus and inspecting every seat and floor space prevents leaving a sleeping child or vulnerable passenger locked inside a freezing or overheated bus.",
@@ -8735,7 +8735,7 @@
       "choices": [
         "After 14 cumulative hours of nonstop highway driving.",
         "After 8 cumulative hours of driving time.",
-        "Only after crossing three different state borders.",
+        "After crossing three different state borders on a trip.",
         "No breaks are required for single-unit Class B delivery drivers."
       ],
       "answerIndex": 1,
@@ -8816,9 +8816,9 @@
       "prompt": "A property-carrying Class B delivery driver comes on duty at 06:00, spends 1 hour doing pre-trip and loading, drives 6 hours, takes a 2-hour unpaid lunch off duty, and returns to drive. By what exact clock time must she STOP driving under the 14-hour consecutive window?",
       "choices": [
         "22:00 (10:00 p.m.), because the 2-hour lunch pauses and extends the 14-hour window.",
-        "24:00 (midnight), because she only drove 6 hours so far.",
-        "17:00 (5:00 p.m.), because all Class B driving ends at dusk.",
-        "20:00 (8:00 p.m.), because the 14-hour consecutive window keeps running during ordinary lunch breaks."
+        "24:00 (midnight), because she drove 6 hours of her daily limit.",
+        "17:00 (5:00 p.m.), because Class B freight driving ends at dusk.",
+        "20:00 (8:00 p.m.), since lunch does not pause the 14-hour window."
       ],
       "answerIndex": 3,
       "rationale": "Starting on duty at 06:00 sets the 14-consecutive-hour boundary at 06:00 + 14 = 20:00; regular lunch breaks do not stop or extend the 14-hour consecutive window.",
@@ -9064,7 +9064,7 @@
         "A 34-hour consecutive off-duty restart period.",
         "A 6-hour overnight nap in the passenger seat.",
         "A 12-hour lunch break on Wednesday afternoon.",
-        "Weekly cycles never reset without taking two full weeks off."
+        "Weekly cycles reset after taking two full consecutive weeks off."
       ],
       "answerIndex": 0,
       "rationale": "FMCSA allows property-carrying commercial drivers to restart their 60-hour/7-day or 70-hour/8-day weekly on-duty clock after taking at least 34 consecutive hours off duty.",

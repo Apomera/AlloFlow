@@ -1431,6 +1431,23 @@
     "a11y_molar_ph_vt": "{molarity} molar, pH {ph}",
     "a11y_shell_subshells_electrons": "n equals {n}, {subs} subshells, {cap} electrons",
     "a11y_kelvin_celsius_vt": "{k} kelvin, {c} degrees Celsius",
-    "a11y_val_unit_celsius": "{val} {unit}, {c} degrees Celsius"
+    "a11y_val_unit_celsius": "{val} {unit}, {c} degrees Celsius",
+    "compare_bench_toggle_show": "Compare 2 molecules",
+    "compare_bench_toggle_hide": "Hide comparison",
+    "compare_bench_title": "Side-by-side molecular geometry & polarity contrast",
+    "compare_bench_pairs_aria": "Classic chemistry contrast pairs",
+    "compare_bench_partner_label": "Compare with:",
+    "compare_bench_active_tag": "Active model",
+    "compare_bench_partner_tag": "Comparison partner",
+    "compare_bench_shape": "VSEPR Shape",
+    "compare_bench_angle": "Bond Angle",
+    "compare_bench_polarity": "Polarity",
+    "compare_bench_mass": "Molar Mass",
+    "compare_bench_domains": "Electron Domains",
+    "compare_bench_angle_delta": "Angle difference: Δ {deg}°",
+    "export_sheet_aria": "Export Molecule Lab Sheet as printable HTML",
+    "sheet_exported_sr": "Downloaded printable Molecule & Bonding Lab Sheet (.html).",
+    "sheet_exported_toast": "Molecule Lab Sheet (.html) downloaded",
+    "export_sheet_btn": "Export Lab Sheet (.html)"
   }
 }

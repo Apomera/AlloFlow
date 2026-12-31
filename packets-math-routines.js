@@ -6,6 +6,7 @@
   var di = browser ? root.AlloPacketMathInstruction : require('./packets_math_instruction.js');
   var bank = browser ? root.AlloPacketMathRoutines : require('./packets_math_routines.js');
   var mathModels = browser ? root.AlloPacketMathModels : require('./packets_math_models.js');
+  var mathRender = browser ? root.AlloPacketMathRender : require('./packets_math_render.js');
   var models = mathModels();
   var verify = browser ? root.AlloPacketVerify : require('./packets_verify_core.js');
   var stationBi = browser ? (root.AlloPacketStationBilingual || null) : (function () { try { return require('./packets_station_bilingual.js'); } catch (_) { return null; } })();
@@ -1557,9 +1558,88 @@
       blocks: [{ items: [item] }] });
   }
 
+  function buildDrawingDisclosure(doc, svgNode, wasOpen) {
+    if (!doc || !svgNode || String(svgNode.tagName || '').toLowerCase() !== 'svg') return null;
+    var aria = String(svgNode.getAttribute('aria-label') || '').trim();
+    var titleEl = svgNode.querySelector ? svgNode.querySelector('title') : null;
+    var titleTxt = titleEl ? String(titleEl.textContent || '').trim() : '';
+    var summary = aria || titleTxt;
+    var labels = [];
+    var seen = Object.create(null);
+    var texts = svgNode.querySelectorAll ? svgNode.querySelectorAll('text') : [];
+    for (var i = 0; i < texts.length; i++) {
+      var t = String(texts[i].textContent || '').replace(/\s+/g, ' ').trim();
+      if (!t || seen[t]) continue;
+      seen[t] = 1;
+      labels.push(t);
+    }
+    if (!summary && !labels.length) return null;
+    var rows = [];
+    if (summary) rows.push(['Visual overview', summary]);
+    if (labels.length) rows.push(['Labels shown in diagram', labels.slice(0, 24).join(' · ')]);
+    var mr = (typeof window !== 'undefined' && window.AlloPacketMathRender) || null;
+    if (mr && typeof mr.createVisualModelDisclosure === 'function') {
+      return mr.createVisualModelDisclosure(doc, {
+        kind: 'math_routine_visual',
+        caption: 'Visual math model details',
+        summary: summary || ('Diagram labels: ' + labels.slice(0, 12).join(', ')),
+        headers: ['Feature', 'Shown in visual'],
+        rows: rows,
+      }, { open: !!wasOpen });
+    }
+    var det = doc.createElement('details');
+    det.className = 'math-model-table-disclosure';
+    det.setAttribute('data-model-kind', 'math_routine_visual');
+    if (wasOpen) det.open = true;
+    var sum = doc.createElement('summary');
+    sum.textContent = 'Show visual model as text and table';
+    det.appendChild(sum);
+    var body = doc.createElement('div');
+    body.className = 'math-model-table-body';
+    var p = doc.createElement('p');
+    p.className = 'math-model-text-summary';
+    p.textContent = summary || ('Diagram labels: ' + labels.slice(0, 12).join(', '));
+    body.appendChild(p);
+    var tbl = doc.createElement('table');
+    tbl.className = 'math-model-data-table';
+    var cap = doc.createElement('caption');
+    cap.textContent = 'Visual math model details';
+    tbl.appendChild(cap);
+    var thead = doc.createElement('thead');
+    var htr = doc.createElement('tr');
+    ['Feature', 'Shown in visual'].forEach(function (h) {
+      var th = doc.createElement('th');
+      th.setAttribute('scope', 'col');
+      th.textContent = h;
+      htr.appendChild(th);
+    });
+    thead.appendChild(htr);
+    tbl.appendChild(thead);
+    var tbody = doc.createElement('tbody');
+    rows.forEach(function (r) {
+      var tr = doc.createElement('tr');
+      var th = doc.createElement('th');
+      th.setAttribute('scope', 'row');
+      th.textContent = r[0];
+      var td = doc.createElement('td');
+      td.textContent = r[1];
+      tr.appendChild(th);
+      tr.appendChild(td);
+      tbody.appendChild(tr);
+    });
+    tbl.appendChild(tbody);
+    body.appendChild(tbl);
+    det.appendChild(body);
+    return det;
+  }
+
   function showDrawing(host, svg) {
+    var wasOpen = !!(host && host.querySelector && host.querySelector('details.math-model-table-disclosure[open]'));
     var paper = new DOMParser().parseFromString(svg, 'text/html');
     var node = host.ownerDocument.importNode(paper.body.firstElementChild, true);
+    if (node && String(node.tagName || '').toLowerCase() === 'svg') {
+      node.setAttribute('focusable', 'false');
+    }
     var docEl = host.ownerDocument && host.ownerDocument.documentElement;
     if (node && docEl && docEl.getAttribute('data-cvd-palette') === 'okabe-ito') {
       node.setAttribute('data-cvd-palette', 'okabe-ito');
@@ -1584,7 +1664,9 @@
         if (map[fl]) elNode.setAttribute('fill', map[fl]);
       }
     }
-    host.replaceChildren(node);
+    var disc = buildDrawingDisclosure(host.ownerDocument, node, wasOpen);
+    if (disc) host.replaceChildren(node, disc);
+    else host.replaceChildren(node);
   }
 
   function gcdInt(a, b) {
@@ -1940,6 +2022,11 @@
         || (typeof window === 'object' && window && window.AlloPacketStationBilingual) || null;
       var node = mr.renderMathNodes(doc, s, { lang: langCode || 'en', stationBilingual: sb, plainFractions: true });
       if (node) {
+        if (el.tagName === 'BUTTON' && !el.getAttribute('aria-label')) {
+          var srSpan = node.querySelector && node.querySelector('.sr-only');
+          var spokenLbl = srSpan ? String(srSpan.textContent || '').trim() : '';
+          if (spokenLbl) { el.setAttribute('aria-label', spokenLbl); srSpan.setAttribute('aria-hidden', 'true'); }
+        }
         el.replaceChildren(node);
         return el;
       }
@@ -3640,7 +3727,8 @@
       'h1,h2,p{margin:0 0 .7rem}h1,h2{line-height:1.22}svg{display:block;width:100%;max-height:13rem;margin:.8rem 0}' +
       ':focus-visible{outline:3px solid #000000;outline-offset:2px}' +
       '@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}' +
-      style + '</style></head><body>' + content + '</body></html>';
+      '@media (forced-colors:active){body{background:Canvas;color:CanvasText}}' +
+      style + '</style></head><body>' + (/<main\b/i.test(String(content || '')) ? content : ('<main>' + content + '</main>')) + '</body></html>';
   }
   function policy(script, allowDataImg, allowDataMedia) {
     return "default-src 'none'; script-src '" + script + "'; style-src 'unsafe-inline'; img-src " + (allowDataImg ? 'data:' : "'none'") +
@@ -4337,7 +4425,7 @@
       renderLangBox.toString(), syncBoardLang.toString(), mountLangBar.toString(),
       cspBlocksNeuralTts.toString(), readAloudClipKey.toString(), resolveReadAloudStore.toString(), getMathRender.toString(), formatSpokenMath.toString(),
       mrSpeaker.toString(), listenBar.toString(),
-      showDrawing.toString(), gcdInt.toString(), parseMathValue.toString(), checkEntry.toString(), errorCue.toString(), escapeHtml.toString(),
+      buildDrawingDisclosure.toString(), showDrawing.toString(), gcdInt.toString(), parseMathValue.toString(), checkEntry.toString(), errorCue.toString(), escapeHtml.toString(),
       mathModels.toString(), 'var models=mathModels();',
       put.toString(), setMathText.toString(), putMath.toString(), button.toString(), respond.toString(), offerModel.toString(), practiceSteps.toString(),
       runStepPractice.toString(), practiceSheet.toString(), largeProblem.toString(), installSheetPrint.toString(),
@@ -4920,9 +5008,9 @@
     var body = '<main class="mr-sheet mr-record mr-group-record ' + colClass + '"><header><p class="paper-type">AlloFlow Packets &nbsp; / &nbsp; Small-group record</p>' +
       '<h1>' + escapeHtml(lesson.title) + '</h1></header>' +
       '<p>Date ____________ &nbsp; Keep this sheet private. Mark I (Independent), H (Helped), or N (Not yet) on each first try.</p>' +
-      '<section><table><thead><tr><th>Code</th>' +
-      labels.map(function (lbl) { return '<th>' + escapeHtml(lbl) + '</th>'; }).join('') +
-      '<th>Notes / step (A, B, Finish)</th></tr></thead><tbody>';
+      '<section><table aria-label="Small-group visual math record"><thead><tr><th scope="col">Code</th>' +
+      labels.map(function (lbl) { return '<th scope="col">' + escapeHtml(lbl) + '</th>'; }).join('') +
+      '<th scope="col">Notes / step (A, B, Finish)</th></tr></thead><tbody>';
     for (var r = 0; r < 6; r++) {
       body += '<tr><th scope="row"></th>' + labels.map(function () {
         return '<td>' + ['I', 'H', 'N'].map(function (letter) {
@@ -4944,7 +5032,7 @@
       '<p>Mark the first try before giving a cue. For a retry, cover the work and ask again after a different problem. Note any help the learner still needs.</p>';
     lessons.forEach(function (lesson) {
       body += '<section><h2>Review ' + lesson.mix + ' &nbsp; / &nbsp; Date ___________</h2>' +
-        '<table><thead><tr><th>Problem and skill</th><th>First try</th><th>Later try or note</th></tr></thead><tbody>';
+        '<table aria-label="Three-day review teacher record"><thead><tr><th scope="col">Problem and skill</th><th scope="col">First try</th><th scope="col">Later try or note</th></tr></thead><tbody>';
       lesson.blocks[0].items.forEach(function (item, i) {
         body += '<tr><th scope="row">' + (i + 1) + '. ' + shortNames[item.skill.number - 1] + '</th>' +
           '<td>' + firstTryBoxes() + '</td><td></td></tr>';
@@ -5615,7 +5703,7 @@
         '<p>Keep this sheet private. Learner codes only — never add full names or student emails.</p>' +
         '<p><b>Summary</b> &nbsp; ' + escapeHtml(plan.evidence) + '</p>';
       if (plan.ready.length) body += '<p><b>Ready to move on</b> &nbsp; ' + escapeHtml(plan.ready.join(', ')) + '</p>';
-      body += '<table><thead><tr><th>Code</th><th>Skill</th><th>Status</th><th>Step</th><th>Teacher note</th></tr></thead><tbody>' +
+      body += '<table aria-label="Teacher huddle plan"><thead><tr><th scope="col">Code</th><th scope="col">Skill</th><th scope="col">Status</th><th scope="col">Step</th><th scope="col">Teacher note</th></tr></thead><tbody>' +
         plan.rows.map(function (row) {
           return '<tr><td>' + escapeHtml(row.code) + '</td><td>' + escapeHtml(row.skillTitle) + '</td><td>' + escapeHtml(row.status) + '</td><td>' + escapeHtml(row.stepHelp || '—') + '</td><td></td></tr>';
         }).join('') +
@@ -6608,6 +6696,8 @@
     largeFile: largeFile, hintFile: hintFile, checkFile: checkFile, stepFile: stepFile, matFile: matFile, anotherWay: anotherWay,
     mixes: mixes, mixLesson: mixLesson, mixStudentFile: mixStudentFile, mixFile: mixFile,
     secondaryModels: SECONDARY_MODELS, secondaryHref: secondaryHref, secondaryMatFile: secondaryMatFile, secondaryDocxFileAsync: secondaryDocxFileAsync,
+    createModelTableDisclosure: models.createModelTableDisclosure,
+    createEquationMath: models.createEquationMath,
     homeLangs: HOME_LANGS, langGlossary: langGlossary, buildOfflineBilingualGlossary: buildOfflineBilingualGlossary, mount: mount };
   if (browser) { root.AlloPacketVisualMath = api; mount(root.document); }
   else module.exports = api;

@@ -69,6 +69,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       '[data-beehive-root="true"] :is([class~="text-[0.625rem]"], [class~="text-[0.625rem]"], [class~="text-[0.625rem]"]) { font-size:0.75rem !important; line-height:1.35 !important; }' +
       '[data-beehive-root="true"] [class~="text-[0.6875rem]"] { font-size:0.8125rem !important; line-height:1.4 !important; }' +
       '[data-beehive-root="true"] :is(button, summary) { overflow-wrap:anywhere; }' +
+      '[data-beehive-root="true"] { overflow-x:clip; max-width:100%; }' +
+      '[data-beehive-root="true"] :is(label, select, input, button) { max-width:100%; min-width:0; }' +
+      '[data-beehive-root="true"] label { flex-wrap:wrap; }' +
+      '[data-beehive-root="true"] button { white-space:normal; flex-shrink:1; }' +
+      '[data-beehive-root="true"] [data-bee-forage-bench="true"] { border-radius:16px; border:1px solid #d6c59a; background:linear-gradient(135deg,#fffdf5 0%,#fef9e7 55%,#f3f8f1 100%); padding:14px 16px; color:#1e293b; }' +
+      '[data-beehive-theme="dark"] [data-bee-forage-bench="true"] { border-color:#854d0e; background:linear-gradient(135deg,#1c1917 0%,#262015 55%,#14261f 100%); color:#f1f5f9; }' +
+      '.theme-contrast [data-beehive-root="true"] [data-bee-forage-bench="true"] { background:#000 !important; color:#fff !important; border:2px solid #ff0 !important; }' +
       '[data-beehive-root="true"] :is(button, summary, a[href], input, select, textarea, canvas[tabindex], [role="tab"], [role="radio"], [data-beehive-focus-panel]) { scroll-margin-block:72px; }' +
       '@media (forced-colors:active) { [data-beehive-root="true"] :is(button, summary, a[href], input, select, textarea, canvas[tabindex], [role="tab"], [role="radio"], [data-beehive-focus-panel]):focus-visible { outline:3px solid CanvasText !important; box-shadow:none !important; forced-color-adjust:auto; } [data-beehive-root="true"] :is([aria-selected="true"], [aria-checked="true"], [aria-pressed="true"]) { border:2px solid Highlight !important; } [data-beehive-root="true"] [role="progressbar"] { border:1px solid CanvasText !important; } [data-beehive-root="true"] [role="progressbar"] > * { background:Highlight !important; forced-color-adjust:none; } }';
     st.textContent += '@media print{.beehive-telemetry-svg text{fill:#0f172a!important}}';
@@ -104,14 +111,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       [data-beehive-discovery-shell] [data-beehive-vital-bar] { margin-top:5px; height:3px; }
       [data-beehive-root] .bee-hero-heading { flex-wrap:wrap; }
       [data-beehive-root] .bee-hero-copy { flex:1 1 16rem; }
-      [data-beehive-root] .bee-toolbox { --bt-ink:#233d37; --bt-paper:#fffef8; --bt-line:#a9b8aa; --bt-tint:#eef2e7; width:100%; min-width:0; border-top:1px solid var(--bt-line); padding-top:12px; color:var(--bt-ink); }
+      [data-beehive-root] .bee-toolbox { --bt-ink:#233d37; --bt-paper:#fffef8; --bt-line:#a9b8aa; --bt-tint:#eef2e7; width:100%; min-width:0; border-top:1px solid var(--bt-line); padding-top:6px; color:var(--bt-ink); }
       [data-beehive-theme="dark"] .bee-toolbox { --bt-ink:#edf5e9; --bt-paper:#172b26; --bt-line:#789187; --bt-tint:#22392f; }
-      [data-beehive-root] .bee-toolbox-heading { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 16px; margin-bottom:10px; font-size:1rem; line-height:1.45; }
-      [data-beehive-root] .bee-toolbox-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,6.5rem),1fr)); gap:8px; }
-      [data-beehive-root] .bee-toolbox-button { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; min-width:44px; min-height:64px; padding:10px 8px; border:1px solid var(--bt-line); border-bottom-width:3px; border-radius:10px; background:var(--bt-paper); color:var(--bt-ink); font-size:.875rem; font-weight:750; line-height:1.4; text-align:center; white-space:normal; overflow-wrap:normal; word-break:normal; }
+      [data-beehive-root] .bee-toolbox-heading { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px 10px; margin-bottom:4px; font-size:.875rem; line-height:1.25; }
+      [data-beehive-root] .bee-toolbox-grid { display:flex; flex-wrap:wrap; gap:5px; }
+      [data-beehive-root] .bee-toolbox-button { display:inline-flex; flex-direction:row; align-items:center; justify-content:center; gap:5px; min-width:44px; min-height:44px; padding:4px 8px; border:1px solid var(--bt-line); border-bottom-width:2px; border-radius:9px; background:var(--bt-paper); color:var(--bt-ink); font-size:.875rem; font-weight:750; line-height:1.2; text-align:center; white-space:normal; overflow-wrap:anywhere; word-break:normal; }
       [data-beehive-root] .bee-toolbox-button:hover { background:var(--bt-tint); }
       [data-beehive-root] .bee-toolbox-button:is([aria-expanded="true"],[aria-pressed="true"]) { background:var(--bt-tint); border-color:var(--bt-ink); border-bottom-style:double; }
-      [data-beehive-root] .bee-toolbox-icon { font-size:1.25rem; line-height:1.2; }
+      [data-beehive-root] .bee-toolbox-icon { font-size:1.05rem; line-height:1.1; }
       [data-beehive-root] .bee-toolbox-label { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:center; gap:0 .3em; max-width:100%; }
       @media(forced-colors:active) { [data-beehive-root] .bee-toolbox { border-color:CanvasText; color:CanvasText; } [data-beehive-root] .bee-toolbox-button { background:ButtonFace; color:ButtonText; border-color:ButtonText; } [data-beehive-root] .bee-toolbox-button:is([aria-expanded="true"],[aria-pressed="true"]) { border-color:Highlight; border-bottom:3px double Highlight !important; } }
       .bee-discovery-grid { display:grid; grid-template-columns:minmax(0,1fr); align-items:start; gap:14px; }
@@ -1499,11 +1506,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       }
       [data-beehive-root] .bee-perspectives[data-beehive-mode-switcher] { --perspective-ink:#172033; --perspective-muted:#475569; --perspective-paper:#fff; --perspective-line:#94a3b8; container:bee-perspectives / inline-size; display:block; padding:0; border:0!important; border-radius:0; color:var(--perspective-ink); background:transparent!important; box-shadow:none!important; backdrop-filter:none; overflow:visible; }
       [data-beehive-theme="dark"] .bee-perspectives[data-beehive-mode-switcher] { --perspective-ink:#f1f5f9; --perspective-muted:#cbd5e1; --perspective-paper:#0f172a; --perspective-line:#64748b; }
-      .bee-perspective-heading { display:flex; align-items:baseline; gap:.65rem; flex-wrap:wrap; margin-bottom:.4rem; }
-      .bee-perspective-heading h2 { margin:0; font-size:1.05rem; line-height:1.35; font-weight:800; }
-      .bee-perspective-heading p { margin:0; color:var(--perspective-muted); font-size:.82rem; line-height:1.4; }
-      .bee-perspectives .bee-perspective-options { display:grid; grid-template-columns:minmax(0,1fr); gap:.6rem; overflow:visible; }
-      [data-beehive-root] .bee-perspectives [data-beehive-mode-tab] { --perspective-accent:#92400e; --perspective-selected:#fffbeb; position:relative; display:flex; flex-direction:column; align-items:stretch; gap:.2rem; width:100%; min-width:0; min-height:44px; margin:0; padding:.6rem .85rem; border:1px solid var(--perspective-line); border-radius:.75rem; background:var(--perspective-paper); color:var(--perspective-ink); text-align:start; overflow:visible; overflow-wrap:anywhere; box-shadow:none!important; transform:none!important; transition:none; }
+      .bee-perspective-heading { display:flex; align-items:baseline; gap:.5rem; flex-wrap:wrap; margin-bottom:.2rem; }
+      .bee-perspective-heading h2 { margin:0; font-size:.94rem; line-height:1.25; font-weight:800; }
+      .bee-perspective-heading p { margin:0; color:var(--perspective-muted); font-size:.78rem; line-height:1.3; }
+      .bee-perspectives .bee-perspective-options { display:grid; grid-template-columns:minmax(0,1fr); gap:.4rem; overflow:visible; }
+      [data-beehive-root] .bee-perspectives .bee-perspective-art { height:32px; max-height:32px; overflow:hidden; }
+      [data-beehive-root] .bee-perspectives [data-beehive-mode-tab] { --perspective-accent:#92400e; --perspective-selected:#fffbeb; position:relative; display:flex; flex-direction:column; align-items:stretch; gap:.1rem; width:100%; min-width:0; min-height:44px; margin:0; padding:.3rem .6rem; border:1px solid var(--perspective-line); border-radius:.65rem; background:var(--perspective-paper); color:var(--perspective-ink); text-align:start; overflow:visible; overflow-wrap:anywhere; box-shadow:none!important; transform:none!important; transition:none; }
       [data-beehive-root] .bee-perspectives [data-beehive-mode-tab="queen"] { --perspective-accent:#6b21a8; --perspective-selected:#faf5ff; }
       [data-beehive-root] .bee-perspectives [data-beehive-mode-tab="drone"] { --perspective-accent:#3730a3; --perspective-selected:#eef2ff; }
       [data-beehive-theme="dark"] .bee-perspectives [data-beehive-mode-tab="beekeeper"] { --perspective-accent:#fcd34d; --perspective-selected:#292418; }
@@ -1516,10 +1524,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       .bee-perspectives [data-perspective-label] { font-size:1.125rem; line-height:1.4; font-weight:800; }
       .bee-perspectives [data-perspective-selected] { margin-inline-start:auto; border:1px solid currentColor; border-radius:.4rem; padding:.1rem .4rem; color:var(--perspective-accent); font-size:.8125rem; line-height:1.5; font-weight:700; }
       [data-beehive-root] .bee-perspectives [data-beehive-mode-eyebrow] { display:block; color:var(--perspective-accent); font-size:.8125rem; line-height:1.5; font-weight:650; letter-spacing:.02em; }
-      .bee-perspectives [data-perspective-purpose] { display:block; color:var(--perspective-muted); font-size:.875rem; line-height:1.6; }
-      [data-beehive-root] .bee-perspectives [data-perspective-status] { display:block; margin-top:auto; padding-top:.35rem; border-top:1px solid var(--perspective-line); color:var(--perspective-muted); font-size:.8125rem; line-height:1.4; white-space:normal; }
+      .bee-perspectives [data-perspective-purpose] { display:block; color:var(--perspective-muted); font-size:.8rem; line-height:1.3; }
+      [data-beehive-root] .bee-perspectives [data-perspective-status] { display:block; margin-top:auto; padding-top:.2rem; border-top:1px solid var(--perspective-line); color:var(--perspective-muted); font-size:.78rem; line-height:1.25; white-space:normal; }
       .bee-perspective-status-label { font-weight:750; }
-      .bee-perspective-help { margin:.35rem 0 0; color:var(--perspective-muted); font-size:.8125rem; line-height:1.4; }
+      .bee-perspective-help { margin:.2rem 0 0; color:var(--perspective-muted); font-size:.75rem; line-height:1.25; }
       .bee-perspectives [data-beehive-mode-tab]:hover [data-perspective-label] { text-decoration:underline; text-underline-offset:.2em; }
       [data-beehive-root] .bee-perspectives [data-beehive-mode-tab]:focus-visible { outline:3px solid var(--perspective-accent); outline-offset:3px; }
       .bee-perspective-emblem { display:block; width:1.375rem; height:1.375rem; }
@@ -2663,22 +2671,24 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       .bee-reading { display:inline-flex; align-items:center; gap:.4rem; min-width:0; max-width:100%; } .bee-reading strong { color:var(--br-ink); font-weight:800; font-variant-numeric:tabular-nums; } .bee-reading svg { flex:none; }
       .bee-reading [data-ink="gold"] { fill:#e9a320; stroke:#7a4b0c; stroke-width:1; } .bee-reading [data-ink="dark"] { fill:#3a2208; } .bee-reading [data-ink="wing"] { fill:#ffffff; stroke:#8a7a55; stroke-width:.8; } .bee-reading [data-ink="shine"] { fill:none; stroke:#fff3cf; stroke-width:1.4; stroke-linecap:round; } .bee-reading [data-ink="cell"] { fill:none; stroke:var(--br-fill); stroke-width:1.6; stroke-linejoin:round; } .bee-reading [data-ink="pulse"] { fill:none; stroke:var(--br-fill); stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
       .bee-reading-bar { flex:1 1 100%; display:block; height:.5rem; border-radius:999px; background:var(--br-track); overflow:hidden; } .bee-readings[data-hc] .bee-reading-bar { box-shadow:inset 0 0 0 1px #fff; } .bee-reading-bar > span { display:block; height:100%; border-radius:999px; background:var(--br-fill); transition:width .4s ease; }
-      [data-beehive-root] .bee-perspectives [data-beehive-mode-tab] { display:grid; grid-template-columns:auto minmax(0,1fr); grid-template-rows:auto auto auto 1fr auto; column-gap:0; padding:.5rem .85rem .55rem; }
+      [data-beehive-root] .bee-perspectives [data-beehive-mode-tab] { display:grid; grid-template-columns:auto minmax(0,1fr); grid-template-rows:auto auto auto 1fr auto; column-gap:0; padding:.3rem .65rem .35rem; }
       .bee-perspectives [data-beehive-mode-tab] > * { grid-column:2; } .bee-perspectives [data-beehive-mode-tab] > .bee-perspective-meter { align-self:end; }
-      .bee-perspectives [data-beehive-mode-tab] > .bee-perspective-art { position:relative; grid-column:1; grid-row:1 / span 5; align-self:stretch; width:5.25rem; margin-block:-.5rem -.55rem; margin-inline:-.85rem .7rem; overflow:hidden; border-start-start-radius:.68rem; border-end-start-radius:.68rem; }
+      .bee-perspectives [data-beehive-mode-tab] > .bee-perspective-art { position:relative; grid-column:1; grid-row:1 / span 5; align-self:stretch; width:3.75rem; margin-block:-.3rem -.35rem; margin-inline:-.65rem .55rem; overflow:hidden; border-start-start-radius:.68rem; border-end-start-radius:.68rem; }
       .bee-perspectives [data-beehive-mode-tab] > .bee-perspective-art:not([data-thumb-painted]) { position:absolute; inset-block:0; inset-inline-start:0; margin:0; }
       .bee-perspective-art .bee-thumb { position:absolute; inset:0; width:100%; height:100%; margin:0; border-radius:0; }
-      [data-beehive-discovery-shell] .bee-discovery-bar { justify-content:flex-start; gap:6px 8px; } .bee-discovery-bar .bee-discovery-kicker { flex:1 1 100%; } .bee-discovery-bar label { flex-wrap:nowrap; margin-inline-start:auto; white-space:nowrap; } .bee-discovery-bar label select { min-width:0; }
-      @container bee-shell (min-width:82rem) { .bee-discovery-bar .bee-discovery-kicker { flex:0 1 auto; } }
-      @container bee-shell (max-width:559px) { .bee-discovery-bar label { flex:1 1 100%; margin-inline-start:0; } .bee-discovery-bar label select { flex:1 1 auto; } .bee-readings { gap:.35rem .75rem; padding:.5rem .7rem .6rem; }
+      [data-beehive-discovery-shell] .bee-discovery-bar { justify-content:flex-start; gap:4px 8px; } .bee-discovery-bar .bee-discovery-kicker { flex:1 1 100%; } .bee-discovery-bar label { flex-wrap:nowrap; margin-inline-start:auto; white-space:nowrap; } .bee-discovery-bar label select { min-width:0; }
+      [data-beehive-discovery-shell] .bee-readings { padding:.35rem .65rem .45rem; gap:.3rem .7rem; }
+      [data-beehive-discovery-shell] [data-beehive-hero] { padding:8px 12px !important; gap:6px !important; }
+      @container bee-shell (min-width:52rem) { .bee-discovery-bar .bee-discovery-kicker { flex:0 1 auto; } }
+      @container bee-shell (max-width:559px) { .bee-discovery-bar label { flex:1 1 100%; flex-wrap:wrap; white-space:normal; margin-inline-start:0; } .bee-discovery-bar label select { flex:1 1 auto; } .bee-readings { gap:.35rem .75rem; padding:.5rem .7rem .6rem; }
         [data-beehive-discovery-shell] .bee-toolbox-button { padding:6px 9px; gap:5px; } }
-      @container bee-perspectives (max-width:34.99rem) { .bee-perspectives [data-beehive-mode-tab] > .bee-perspective-art { width:4.6rem; margin-inline-end:.65rem; } .bee-perspectives [data-beehive-mode-tab] .bee-perspective-top { gap:.3rem; } }
+      @container bee-perspectives (max-width:34.99rem) { .bee-perspectives [data-beehive-mode-tab] > .bee-perspective-art { width:3.5rem; margin-inline-end:.5rem; } .bee-perspectives [data-beehive-mode-tab] .bee-perspective-top { gap:.3rem; } }
       @container bee-shell (max-width:559px) { .bee-reading[data-reading="stability"] { order:1; } .bee-reading[data-reading="workers"] { order:2; } .bee-reading[data-reading="stores"] { order:3; } .bee-reading-bar { order:4; } }
-      @container bee-perspectives (max-width:15rem) { [data-beehive-root] .bee-perspectives [data-beehive-mode-tab] { grid-template-columns:minmax(0,1fr); grid-template-rows:auto auto auto auto 1fr auto; } .bee-perspectives [data-beehive-mode-tab] > * { grid-column:1; } .bee-perspectives [data-beehive-mode-tab] > .bee-perspective-art[data-thumb-painted] { grid-column:1; grid-row:1; width:auto; height:4.5rem; margin:-.5rem -.85rem .5rem; border-end-start-radius:0; border-start-end-radius:.68rem; } }
+      @container bee-perspectives (max-width:15rem) { [data-beehive-root] .bee-perspectives [data-beehive-mode-tab] { grid-template-columns:minmax(0,1fr); grid-template-rows:auto auto auto auto 1fr auto; } .bee-perspectives [data-beehive-mode-tab] > * { grid-column:1; } .bee-perspectives [data-beehive-mode-tab] > .bee-perspective-art[data-thumb-painted] { grid-column:1; grid-row:1; width:auto; height:3.5rem; margin:-.3rem -.65rem .35rem; border-end-start-radius:0; border-start-end-radius:.68rem; } }
       @container bee-perspectives (min-width:35rem) and (max-width:47.99rem) {
         .bee-perspectives .bee-perspective-options { grid-template-columns:repeat(3,minmax(0,1fr)); }
         [data-beehive-root] .bee-perspectives [data-beehive-mode-tab] { grid-template-columns:minmax(0,1fr); grid-template-rows:auto auto auto auto 1fr auto; } .bee-perspectives [data-beehive-mode-tab] > * { grid-column:1; }
-        .bee-perspectives [data-beehive-mode-tab] > .bee-perspective-art[data-thumb-painted] { grid-column:1; grid-row:1; width:auto; height:6rem; margin:-.5rem -.85rem .55rem; border-end-start-radius:0; border-start-end-radius:.68rem; }
+        .bee-perspectives [data-beehive-mode-tab] > .bee-perspective-art[data-thumb-painted] { grid-column:1; grid-row:1; width:auto; height:3.75rem; margin:-.3rem -.65rem .35rem; border-end-start-radius:0; border-start-end-radius:.68rem; }
         .bee-perspective-art[data-thumb-painted] ~ .bee-perspective-top [data-perspective-selected] { position:absolute; top:.5rem; inset-inline-end:.5rem; background:var(--perspective-selected); }
       }
       .bee-start-art { position:relative; width:100%; align-self:stretch; } .bee-start-art .bee-thumb { height:9.25rem; margin:0 0 .5rem; } .bee-start-art[data-start-art="wide"] .bee-thumb { height:clamp(7rem,14vw,8.75rem); border-radius:.9rem; }
@@ -37903,6 +37913,111 @@ var i = 0;
             nav,
             explorer && h('details', { key: 'discovery-explorer', className: 'bee-discovery-drawer bee-topics-drawer', 'data-topic-drawer': 'true' }, h('summary', { id: 'beehive-topics-summary' }, h('strong', null, 'Browse all ' + BEE_VIEWS.length + ' science views'), h('span', { 'data-topic-drawer-count': 'true' }, exploredBeeViewIds.length + ' / ' + BEE_VIEWS.length + ' views opened'), h('span', { className: 'bee-topics-drawer-indicator', 'aria-hidden': 'true' }, h('span', { 'data-topic-drawer-closed': 'true' }, '+'), h('span', { 'data-topic-drawer-open': 'true' }, '−'))), h('div', null, explorer)),
             h('details', { key: 'discovery-guide', className: 'bee-discovery-drawer', 'data-discovery-settings': 'true' }, h('summary', null, discoveryText('ui', 'guide', 'Learning guide, model notes & display options')), h('div', null, scales, motion)),
+            (!quizOpen && !ctx.quizMode && !(ctx.teacherLock || d._teacherLocked) && viewMode !== 'drone') && (function() {
+              var fbDist = typeof d._beeForageDist === 'number' ? d._beeForageDist : 500;
+              var fbSugar = typeof d._beeForageSugar === 'number' ? d._beeForageSugar : 30;
+              var fbBase = d._beeForageBase || null;
+              var fbGross = 6.6 * fbSugar;
+              var fbCost = 0.02 * fbDist;
+              var fbNet = fbGross - fbCost;
+              var fbRatio = fbCost > 0 ? fbGross / fbCost : 0;
+              var fbNetPct = Math.max(0, Math.min(100, (fbNet / 429) * 100));
+              var fbCostPct = Math.max(2, Math.min(100, (fbCost / 429) * 100));
+              var fbBarW = Math.round((Math.max(0, fbNet) / 429) * 320);
+              var fbCostW = Math.max(6, Math.round((fbCost / 429) * 320));
+              var fbCostRatio = fbBase && fbBase.cost > 0 ? (fbCost / fbBase.cost) : null;
+              var fbGrossRatio = fbBase && fbBase.gross > 0 ? (fbGross / fbBase.gross) : null;
+              var fbPresets = [
+                { id: 'near', label: __alloT('stem.beehive.fb_preset_near', 'Near 500 m · 30%'), dist: 500, sugar: 30 },
+                { id: '2x_dist', label: __alloT('stem.beehive.fb_preset_2x_dist', '2× Distance (1000 m)'), dist: 1000, sugar: 30 },
+                { id: '2x_sugar', label: __alloT('stem.beehive.fb_preset_2x_sugar', '2× Sugar (60%)'), dist: 500, sugar: 60 },
+                { id: 'far_lean', label: __alloT('stem.beehive.fb_preset_far', 'Far 2000 m · 20%'), dist: 2000, sugar: 20 }
+              ];
+              return h('section', {
+                key: 'bee-forage-bench',
+                'data-bee-forage-bench': 'true',
+                'aria-label': __alloT('stem.beehive.fb_region_aria', 'Foraging Energy Budget Proof Bench')
+              },
+                h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '8px', marginBottom: '10px' } },
+                  h('div', null,
+                    h('h3', { style: { margin: 0, fontSize: '0.95rem', fontWeight: 800, color: isContrast ? '#ffff00' : (dk ? '#fde68a' : '#78350f') } },
+                      __alloT('stem.beehive.fb_title', '🍯 Foraging Energy Budget Proof Bench')),
+                    h('p', { style: { margin: '2px 0 0', fontSize: '0.75rem', color: isContrast ? '#ffffff' : (dk ? '#cbd5e1' : '#475569') } },
+                      __alloT('stem.beehive.fb_formula', 'E_net = E_nectar − E_flight (40 mg crop × 16.5 J/mg sucrose; round-trip 0.02 J/m)'))
+                  ),
+                  h('button', {
+                    type: 'button',
+                    'data-bee-fb-pin': 'true',
+                    onClick: function() {
+                      if (fbBase) upd('_beeForageBase', null);
+                      else upd('_beeForageBase', { dist: fbDist, sugar: fbSugar, gross: fbGross, cost: fbCost, net: fbNet });
+                    },
+                    style: isContrast
+                      ? { minHeight: 44, padding: '6px 12px', borderRadius: 10, border: '2px solid #ffff00', background: fbBase ? '#ffff00' : '#000', color: fbBase ? '#000' : '#ffff00', fontWeight: 800, fontSize: '0.75rem', cursor: 'pointer' }
+                      : { minHeight: 44, padding: '6px 12px', borderRadius: 10, border: '1px solid #b45309', background: fbBase ? '#92400e' : (dk ? '#292524' : '#ffffff'), color: fbBase ? '#ffffff' : (dk ? '#fde68a' : '#78350f'), fontWeight: 750, fontSize: '0.75rem', cursor: 'pointer' }
+                  }, fbBase ? __alloT('stem.beehive.fb_clear_base', '✕ Clear Baseline') : __alloT('stem.beehive.fb_pin_base', '📌 Pin Baseline'))
+                ),
+                h('div', { role: 'group', 'aria-label': __alloT('stem.beehive.fb_presets_aria', 'Foraging scaling presets'), style: { display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '10px' } },
+                  fbPresets.map(function(pr) {
+                    var active = fbDist === pr.dist && fbSugar === pr.sugar;
+                    return h('button', {
+                      key: pr.id,
+                      type: 'button',
+                      'data-bee-fb-preset': pr.id,
+                      'aria-pressed': active ? 'true' : 'false',
+                      onClick: function() { updAll({ _beeForageDist: pr.dist, _beeForageSugar: pr.sugar }); },
+                      style: isContrast
+                        ? { minHeight: 44, padding: '6px 11px', borderRadius: 9, border: '1.5px solid #ffff00', background: active ? '#ffff00' : '#000', color: active ? '#000' : '#ffff00', fontWeight: 750, fontSize: '0.75rem', cursor: 'pointer' }
+                        : { minHeight: 44, padding: '6px 11px', borderRadius: 9, border: '1px solid ' + (active ? '#92400e' : (dk ? '#57534e' : '#d6c59a')), background: active ? '#92400e' : (dk ? '#1c1917' : '#ffffff'), color: active ? '#ffffff' : (dk ? '#f5f5f4' : '#292524'), fontWeight: 700, fontSize: '0.75rem', cursor: 'pointer' }
+                    }, pr.label);
+                  })
+                ),
+                h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 190px), 1fr))', gap: '10px', marginBottom: '10px' } },
+                  h('div', null,
+                    h('label', { htmlFor: 'bee-fb-dist', style: { display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', fontWeight: 750, marginBottom: '4px' } },
+                      h('span', null, __alloT('stem.beehive.fb_dist_label', 'Forage distance d (m)')),
+                      h('span', { style: { fontFamily: 'ui-monospace, monospace' } }, fbDist + ' m')
+                    ),
+                    h('input', { id: 'bee-fb-dist', 'data-bee-fb-slider': 'dist', type: 'range', min: 200, max: 2500, step: 50, value: fbDist, 'aria-valuetext': fbDist + ' meters', onChange: function(e) { upd('_beeForageDist', Number(e.target.value)); }, style: { width: '100%', accentColor: '#b45309' } })
+                  ),
+                  h('div', null,
+                    h('label', { htmlFor: 'bee-fb-sugar', style: { display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', fontWeight: 750, marginBottom: '4px' } },
+                      h('span', null, __alloT('stem.beehive.fb_sugar_label', 'Nectar sucrose concentration (%)')),
+                      h('span', { style: { fontFamily: 'ui-monospace, monospace' } }, fbSugar + '%')
+                    ),
+                    h('input', { id: 'bee-fb-sugar', 'data-bee-fb-slider': 'sugar', type: 'range', min: 15, max: 65, step: 5, value: fbSugar, 'aria-valuetext': fbSugar + ' percent sucrose', onChange: function(e) { upd('_beeForageSugar', Number(e.target.value)); }, style: { width: '100%', accentColor: '#15803d' } })
+                  )
+                ),
+                h('svg', {
+                  'data-bee-fb-svg': 'true',
+                  viewBox: '0 0 460 66',
+                  role: 'img',
+                  'aria-label': __alloT('stem.beehive.fb_svg_aria', 'Foraging energy bar chart comparing nectar gross energy, round-trip flight cost, and net gain'),
+                  style: { width: '100%', height: 'auto', display: 'block', borderRadius: 10, background: isContrast ? '#000' : (dk ? '#0f172a' : '#ffffff'), border: '1px solid ' + (isContrast ? '#ffff00' : (dk ? '#475569' : '#e2d8bd')), marginBottom: '8px' }
+                },
+                  h('text', { x: 12, y: 20, fontSize: 11, fontWeight: 700, fill: isContrast ? '#ffffff' : (dk ? '#e2e8f0' : '#334155') }, __alloT('stem.beehive.fb_svg_gain', 'Net gain')),
+                  h('rect', { x: 82, y: 10, width: 320, height: 14, rx: 4, fill: isContrast ? '#222' : (dk ? '#1e293b' : '#f1f5f9') }),
+                  h('rect', { x: 82, y: 10, width: Math.max(4, fbBarW), height: 14, rx: 4, fill: isContrast ? '#ffff00' : '#15803d' }),
+                  h('text', { x: 408, y: 21, fontSize: 11, fontWeight: 800, fill: isContrast ? '#ffff00' : (dk ? '#86efac' : '#166534') }, fbNet.toFixed(0) + ' J'),
+                  h('text', { x: 12, y: 46, fontSize: 11, fontWeight: 700, fill: isContrast ? '#ffffff' : (dk ? '#e2e8f0' : '#334155') }, __alloT('stem.beehive.fb_svg_cost', 'Flight cost')),
+                  h('rect', { x: 82, y: 36, width: 320, height: 14, rx: 4, fill: isContrast ? '#222' : (dk ? '#1e293b' : '#f1f5f9') }),
+                  h('rect', { x: 82, y: 36, width: fbCostW, height: 14, rx: 4, fill: isContrast ? '#00ffff' : '#d97706' }),
+                  h('text', { x: 408, y: 47, fontSize: 11, fontWeight: 800, fill: isContrast ? '#00ffff' : (dk ? '#fcd34d' : '#92400e') }, fbCost.toFixed(0) + ' J'),
+                  h('text', { x: 82, y: 61, fontSize: 10, fill: isContrast ? '#ffffff' : (dk ? '#94a3b8' : '#64748b') },
+                    __alloT('stem.beehive.fb_svg_hint', '2× distance → 2.00× flight cost · 2× sucrose → 2.00× gross energy'))
+                ),
+                h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center', fontSize: '0.78rem', fontWeight: 700 } },
+                  h('span', { 'data-bee-fb-gross': 'true' }, __alloT('stem.beehive.fb_gross_readout', 'Gross:') + ' ' + fbGross.toFixed(1) + ' J'),
+                  h('span', { 'data-bee-fb-cost': 'true' }, __alloT('stem.beehive.fb_cost_readout', 'Flight cost:') + ' ' + fbCost.toFixed(1) + ' J'),
+                  h('span', { 'data-bee-fb-net': 'true' }, __alloT('stem.beehive.fb_net_readout', 'Net:') + ' ' + fbNet.toFixed(1) + ' J (' + fbRatio.toFixed(1) + '× B/C)'),
+                  fbBase && h('span', {
+                    'data-bee-fb-ratio': 'true',
+                    role: 'status',
+                    style: { marginLeft: 'auto', padding: '2px 8px', borderRadius: 999, background: isContrast ? '#000' : (dk ? '#3f2e12' : '#fef3c7'), border: '1px solid ' + (isContrast ? '#ffff00' : '#d97706'), color: isContrast ? '#ffff00' : (dk ? '#fde68a' : '#78350f'), fontSize: '0.75rem', fontWeight: 800 }
+                  }, __alloT('stem.beehive.fb_vs_base', 'vs Baseline:') + ' Cost ' + fbCostRatio.toFixed(2) + '× · Gross ' + fbGrossRatio.toFixed(2) + '×')
+                )
+              );
+            })(),
             nodes);
         }
 

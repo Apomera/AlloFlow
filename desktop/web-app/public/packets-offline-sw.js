@@ -6,7 +6,7 @@
   'use strict';
 
   var CACHE_PREFIX = 'alloflow-packets-offline-';
-  var CACHE_NAME = CACHE_PREFIX + 'v3';
+  var CACHE_NAME = CACHE_PREFIX + 'v4';
   var NAV_TIMEOUT_MS = 2500;
 
   var CORE_ASSETS = [
@@ -14,6 +14,7 @@
     'packets-page.js',
     'packets-mark.svg',
     'packets-fonts.css',
+    'packets-offline-client.js',
     'vendor/fonts/Lexend-latin.woff2',
     'vendor/fonts/AtkinsonHyperlegible-latin.woff2'
   ];
@@ -46,7 +47,7 @@
     'packets_mailbox_lite_turnin.js',
     'vendor/react.production.min.js',
     'vendor/react-dom.production.min.js',
-    'stem_lab/stem_tool_typingpractice.js'
+    'packets_runtime/stem_lab/stem_tool_typingpractice.js'
   ]);
 
   var STEM_HOST_BASE = CORE_ASSETS.concat([
@@ -60,6 +61,12 @@
   ]);
 
   var STEM_SUITE_ASSETS = STEM_HOST_BASE.concat([
+    'packets-literacy.html',
+    'packets-literacy.css',
+    'packets-literacy.js',
+    'packets-math.html',
+    'packets-math.css',
+    'packets-math.js',
     'packets-stem-suite.html',
     'packets-stem-suite.css',
     'packets-stem-suite.js',
@@ -79,20 +86,20 @@
     'packets_at_report.js',
     'packets_family_privacy.js',
     'packets_zip.js',
-    'stem_lab/stem_graph_access.js'
+    'packets_runtime/stem_lab/stem_graph_access.js'
   ]);
 
   var STEM_TOOL_PACKS = {
-    graphCalc: ['packets-graphcalc.html', 'stem_lab/stem_tool_graphcalc.js', 'stem_lab/stem_graph_access.js'],
-    algebraCAS: ['packets-algebra.html', 'stem_lab/stem_tool_algebracas.js', 'stem_lab/stem_graph_access.js'],
-    statsLab: ['packets-stats.html', 'stem_lab/stem_tool_statslab.js', 'stem_lab/stem_graph_access.js'],
-    calculus: ['packets-calculus.html', 'stem_lab/stem_tool_calculus.js', 'stem_lab/stem_graph_access.js'],
-    opticsLab: ['packets-optics.html', 'stem_lab/stem_tool_optics.js', 'stem_lab/stem_graph_access.js'],
-    magnetism: ['packets-magnetism.html', 'stem_lab/stem_tool_magnetism.js'],
-    chemBalance: ['packets-chemistry.html', 'stem_lab/stem_tool_chembalance.js'],
-    punnett: ['packets-genetics.html', 'stem_lab/stem_tool_punnett.js'],
-    dnaLab: ['packets-dna.html', 'stem_lab/stem_tool_dna.js', 'stem_lab/stem_graph_access.js'],
-    physics: ['packets-physics.html', 'stem_lab/stem_tool_physics.js', 'stem_lab/stem_graph_access.js']
+    graphCalc: ['packets-graphcalc.html', 'packets_runtime/stem_lab/stem_tool_graphcalc.js', 'packets_runtime/stem_lab/stem_graph_access.js'],
+    algebraCAS: ['packets-algebra.html', 'packets_runtime/stem_lab/stem_tool_algebracas.js', 'packets_runtime/stem_lab/stem_graph_access.js'],
+    statsLab: ['packets-stats.html', 'packets_runtime/stem_lab/stem_tool_statslab.js', 'packets_runtime/stem_lab/stem_graph_access.js'],
+    calculus: ['packets-calculus.html', 'packets_runtime/stem_lab/stem_tool_calculus.js', 'packets_runtime/stem_lab/stem_graph_access.js'],
+    opticsLab: ['packets-optics.html', 'packets_runtime/stem_lab/stem_tool_optics.js', 'packets_runtime/stem_lab/stem_graph_access.js'],
+    magnetism: ['packets-magnetism.html', 'packets_runtime/stem_lab/stem_tool_magnetism.js'],
+    chemBalance: ['packets-chemistry.html', 'packets_runtime/stem_lab/stem_tool_chembalance.js'],
+    punnett: ['packets-genetics.html', 'packets_runtime/stem_lab/stem_tool_punnett.js'],
+    dnaLab: ['packets-dna.html', 'packets_runtime/stem_lab/stem_tool_dna.js', 'packets_runtime/stem_lab/stem_graph_access.js'],
+    physics: ['packets-physics.html', 'packets_runtime/stem_lab/stem_tool_physics.js', 'packets_runtime/stem_lab/stem_graph_access.js']
   };
 
   var STEM_TOOL_ALIASES = {
@@ -115,6 +122,9 @@
   };
 
   var VANITY_TO_HTML = {
+    'literacy': 'packets-literacy.html',
+    'reading': 'packets-literacy.html',
+    'math': 'packets-math.html',
     'typing': 'packets-typing.html',
     'typing-vpat': 'packets-typing-vpat.html',
     'vpat': 'packets-vpat.html',
@@ -191,7 +201,7 @@
 
   function isSwrAsset(relPath) {
     return relPath.indexOf('vendor/') === 0 ||
-      relPath.indexOf('stem_lab/') === 0 ||
+      relPath.indexOf('packets_runtime/stem_lab/') === 0 ||
       /\.woff2$/i.test(relPath) ||
       /\.svg$/i.test(relPath);
   }
@@ -243,9 +253,13 @@
       return Promise.all(list.map(function (rel) {
         var key = './' + rel;
         return sw.fetch(key, { cache: 'no-cache' }).then(function (resp) {
+          // Static hosts may redirect the .html path to the clean URL. Fetch that URL directly
+          // so the cached navigation response is safe to serve to either address.
+          if (resp.redirected && /\.html$/.test(rel)) return sw.fetch(key.slice(0, -5), { cache: 'no-cache' });
+          return resp;
+        }).then(function (resp) {
           if (isCacheableResponse(resp)) {
-            cached++;
-            return cache.put(key, resp);
+            return cache.put(key, resp).then(function () { cached++; });
           }
           failed++;
           return null;
@@ -264,7 +278,7 @@
     if (packName === 'open') {
       dropList = ['packets-open.html', 'packets-open.css', 'packets-open.js', 'packets_studio_helpers.js', 'packets_verify_core.js', 'packets_handoff.js'];
     } else if (packName === 'typing') {
-      dropList = ['packets-typing.html', 'packets-typing.css', 'packets-typing.js', 'packets-typing-vpat.html', 'stem_lab/stem_tool_typingpractice.js'];
+      dropList = ['packets-typing.html', 'packets-typing.css', 'packets-typing.js', 'packets-typing-vpat.html', 'packets_runtime/stem_lab/stem_tool_typingpractice.js'];
     } else if (packName === 'stem') {
       dropList = ALL_STEM_TOOL_FILES.concat([
         'packets-stem-suite.html', 'packets-stem-suite.css', 'packets-stem-suite.js',

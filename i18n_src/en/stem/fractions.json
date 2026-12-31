@@ -1841,6 +1841,17 @@
     "word_score_unknown": "Earlier practice is saved. No first-try score is available.",
     "word_dollar_sample": "e.g. $1.25",
     "word_problem_count": "📚 {count} word problems",
-    "word_standards_count": "📋 {count} CCSS references"
+    "word_standards_count": "📋 {count} CCSS references",
+    "equiv_bench_title": "Equivalence & benchmark proof",
+    "equiv_bench_sub": "Split every piece into smaller equal parts — the shaded amount never changes.",
+    "equiv_bench_group": "Choose how finely to split each part",
+    "equiv_apply_btn": "Apply to sliders",
+    "equiv_simplify_btn": "Simplify ÷{g}",
+    "equiv_same_area_note": "Same shaded size: {n}/{d} = {sn}/{sd} (each part split ×{k}).",
+    "equiv_bench_half_eq": "= 1/2 (exact half)",
+    "equiv_bench_half_below": "< 1/2 ({diff} below half)",
+    "equiv_bench_half_above": "> 1/2 ({diff} above half)",
+    "equiv_bench_whole_eq": "= 1 whole",
+    "equiv_bench_whole_above": "> 1 whole ({mixed})"
   }
 }

@@ -86,33 +86,33 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
     var st = document.createElement('style');
     st.id = 'allo-singing-studio-css';
     st.textContent = [
-      '.sing-studio-hero { background: linear-gradient(135deg, #1b0a1a 0%, #3a0f2c 52%, #241038 100%); border: 1px solid rgba(251,113,133,0.38); border-radius: 18px; padding: 14px 16px; color: #fff1f2; box-shadow: 0 16px 34px -22px rgba(24,5,20,0.88); min-width: 0; }',
-      '.sing-hero-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; min-width: 0; }',
-      '.sing-hero-identity { display: flex; align-items: flex-start; gap: 12px; flex: 1 1 300px; min-width: 0; }',
-      '.sing-emblem-box { width: 52px; height: 52px; border-radius: 14px; background: linear-gradient(135deg, rgba(244,63,94,0.34), rgba(27,10,26,0.92)); border: 1.5px solid rgba(253,164,175,0.56); display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 6px 16px rgba(20,5,18,0.55); }',
-      '.sing-subject-badge { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; background: rgba(244,63,94,0.22); border: 1px solid rgba(253,164,175,0.50); color: #fecdd3; font-size: 10.5px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; }',
+      '.sing-studio-hero { background: linear-gradient(135deg, #1b0a1a 0%, #3a0f2c 52%, #241038 100%); border: 1px solid rgba(251,113,133,0.38); border-radius: 16px; padding: 10px 14px; color: #fff1f2; box-shadow: 0 16px 34px -22px rgba(24,5,20,0.88); min-width: 0; max-width: 100%; box-sizing: border-box; overflow-x: clip; }',
+      '.sing-hero-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; min-width: 0; }',
+      '.sing-hero-identity { display: flex; align-items: flex-start; gap: 10px; flex: 1 1 240px; min-width: 0; }',
+      '.sing-emblem-box { width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, rgba(244,63,94,0.34), rgba(27,10,26,0.92)); border: 1.5px solid rgba(253,164,175,0.56); display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 6px 16px rgba(20,5,18,0.55); }',
+      '.sing-subject-badge { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px; background: rgba(244,63,94,0.22); border: 1px solid rgba(253,164,175,0.50); color: #fecdd3; font-size: 10.5px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; max-width: 100%; overflow-wrap: anywhere; }',
       '.sing-back-btn { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; gap: 6px; padding: 8px 13px; border-radius: 10px; background: rgba(20,8,24,0.78); border: 1px solid rgba(253,164,175,0.42); color: #fff1f2; font-size: 12px; font-weight: 700; cursor: pointer; transition: background 140ms ease, border-color 140ms ease; }',
       '.sing-back-btn:hover { background: rgba(190,18,60,0.45); border-color: #fda4af; color: #ffffff; }',
-      '.sing-telemetry-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 10px; padding-top: 9px; border-top: 1px solid rgba(253,164,175,0.22); min-width: 0; }',
-      '.sing-telemetry-pill { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; background: rgba(18,7,22,0.82); border: 1px solid rgba(253,164,175,0.36); color: #ffe4e6; font-size: 11px; font-weight: 700; white-space: nowrap; }',
-      '.sing-vocal-schematic { margin-top: 10px; padding: 7px 10px; border-radius: 12px; background: rgba(16,6,20,0.78); border: 1px solid rgba(253,164,175,0.26); }',
-      '.sing-starter-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; padding-top: 9px; border-top: 1px solid rgba(253,164,175,0.22); }',
+      '.sing-telemetry-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(253,164,175,0.22); min-width: 0; }',
+      '.sing-telemetry-pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; background: rgba(18,7,22,0.82); border: 1px solid rgba(253,164,175,0.36); color: #ffe4e6; font-size: 11px; font-weight: 700; white-space: normal; overflow-wrap: anywhere; max-width: 100%; }',
+      '.sing-vocal-schematic { margin-top: 6px; padding: 4px 8px; border-radius: 10px; background: rgba(16,6,20,0.78); border: 1px solid rgba(253,164,175,0.26); }',
+      '.sing-starter-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(253,164,175,0.22); }',
       '.sing-starter-label { font-size: 10.5px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: #fecdd3; }',
-      '.sing-starter-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 8px 13px; border-radius: 10px; background: rgba(18,7,22,0.86); border: 1px solid rgba(253,164,175,0.40); color: #fff1f2; font-size: 12px; font-weight: 700; cursor: pointer; transition: background 140ms ease, border-color 140ms ease; }',
+      '.sing-starter-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 11px; border-radius: 10px; background: rgba(18,7,22,0.86); border: 1px solid rgba(253,164,175,0.40); color: #fff1f2; font-size: 12px; font-weight: 700; cursor: pointer; transition: background 140ms ease, border-color 140ms ease; white-space: normal; overflow-wrap: anywhere; max-width: 100%; }',
       '.sing-starter-chip:hover:not(:disabled) { background: rgba(190,18,60,0.44); border-color: #fda4af; color: #ffffff; }',
       '.sing-starter-chip[data-active="true"] { background: #be123c; border-color: #fecdd3; color: #ffffff; }',
-      '.sing-tab-btn { min-height: 40px; }',
+      '.sing-tab-btn { min-height: 44px; white-space: normal !important; overflow-wrap: anywhere; max-width: 100%; }',
+      '[data-stem-tool-shell="singing"] { overflow-x: clip; }',
+      '[data-stem-tool-shell="singing"] label, [data-stem-tool-shell="singing"] .inline-flex { max-width: 100%; flex-wrap: wrap; overflow-wrap: anywhere; }',
+      '[data-stem-tool-shell="singing"] select { max-width: 100%; min-width: 0; box-sizing: border-box; }',
       '.sing-studio-hero button:focus-visible, [data-stem-tool-shell="singing"] button:focus-visible { outline: 2.5px solid #fda4af; outline-offset: 2px; }',
       '.theme-contrast [data-stem-tool-shell="singing"] .sing-studio-hero { background: #000000 !important; background-image: none !important; border: 2px solid #ffff00 !important; color: #ffff00 !important; box-shadow: none !important; }',
       '.theme-contrast [data-stem-tool-shell="singing"] .sing-emblem-box, .theme-contrast [data-stem-tool-shell="singing"] .sing-subject-badge, .theme-contrast [data-stem-tool-shell="singing"] .sing-telemetry-pill, .theme-contrast [data-stem-tool-shell="singing"] .sing-vocal-schematic { background: #000000 !important; background-image: none !important; border-color: #ffff00 !important; color: #ffff00 !important; }',
       '.theme-contrast [data-stem-tool-shell="singing"] .sing-starter-label, .theme-contrast [data-stem-tool-shell="singing"] .sing-studio-hero h2, .theme-contrast [data-stem-tool-shell="singing"] .sing-studio-hero p { color: #ffff00 !important; }',
       '.theme-contrast [data-stem-tool-shell="singing"] .sing-starter-chip, .theme-contrast [data-stem-tool-shell="singing"] .sing-back-btn { background: #000000 !important; border: 1.5px solid #ffff00 !important; color: #ffff00 !important; }',
       '.theme-contrast [data-stem-tool-shell="singing"] .sing-starter-chip[data-active="true"] { background: #ffff00 !important; color: #000000 !important; border-color: #ffff00 !important; }',
-      '.theme-contrast [data-stem-tool-shell="singing"] .sing-starter-chip[data-active="true"] * { color: #000000 !important; -webkit-text-fill-color: #000000 !important; }',
       '.theme-contrast [data-stem-tool-shell="singing"] .sing-tab-hero { background: #000000 !important; background-image: none !important; border: 2px solid #ffff00 !important; color: #ffff00 !important; }',
-      '.theme-contrast [data-stem-tool-shell="singing"] .sing-tab-hero h3, .theme-contrast [data-stem-tool-shell="singing"] .sing-tab-hero p { color: #ffff00 !important; }',
-      '@media screen and (max-width:480px){[data-stem-tool-shell="singing"],[data-stem-tool-shell="singing"] :is(main,section,article,div,label,form,fieldset,nav){box-sizing:border-box;min-width:0;max-width:100%}[data-stem-tool-shell="singing"] .flex{flex-wrap:wrap}[data-stem-tool-shell="singing"] .grid{grid-template-columns:minmax(0,1fr)}[data-stem-tool-shell="singing"] :is(select,input,textarea){box-sizing:border-box;max-width:100%;min-width:0}[data-stem-tool-shell="singing"] :is(h1,h2,h3,h4,p,span,button,a,[role="tab"],.sing-telemetry-pill,.sing-starter-chip){max-width:100%;overflow-wrap:anywhere}[data-stem-tool-shell="singing"] :is(button,a,[role="tab"],.sing-telemetry-pill,.sing-starter-chip){white-space:normal}}',
-      '@media (forced-colors:active){[data-stem-tool-shell="singing"] :is([role="tab"][aria-selected="true"],button[aria-pressed="true"],[aria-current="page"]){background:Highlight!important;color:HighlightText!important;border-color:Highlight!important;outline:2px solid Highlight!important;outline-offset:1px!important;forced-color-adjust:none!important}[data-stem-tool-shell="singing"] :is([role="tab"][aria-selected="true"],button[aria-pressed="true"],[aria-current="page"]) *{color:HighlightText!important;forced-color-adjust:none!important}}'
+      '.theme-contrast [data-stem-tool-shell="singing"] .sing-tab-hero h3, .theme-contrast [data-stem-tool-shell="singing"] .sing-tab-hero p { color: #ffff00 !important; }'
     ].join('\n');
     document.head.appendChild(st);
   })();
@@ -309,29 +309,13 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
   // ═══════════════════════════════════════════
 
   var NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
-  // Canonical concert enharmonic spelling shared across both engines (C♯/E♭/F♯/A♭/B♭)
-  var CONCERT_NOTE_NAMES = ['C', 'C\u266F', 'D', 'E\u266D', 'E', 'F', 'F\u266F', 'G', 'A\u266D', 'A', 'B\u266D', 'B'];
-  var ENHARMONIC_PAIRS = ['C', 'C\u266F/D\u266D', 'D', 'D\u266F/E\u266D', 'E', 'F', 'F\u266F/G\u266D', 'G', 'G\u266F/A\u266D', 'A', 'A\u266F/B\u266D', 'B'];
-
-  /**
-   * Unified enharmonic note-name formatter used across Engine 1 & Engine 2.
-   * style: 'concert' (C♯4, E♭4 — default), 'ascii' (C#4), or 'enharmonic' (C♯/D♭4).
-   */
-  function formatUnifiedNoteName(midi, style) {
-    if (typeof midi !== 'number' || !isFinite(midi)) return '--';
-    var m = Math.round(midi);
-    var idx = ((m % 12) + 12) % 12;
-    var oct = Math.floor(m / 12) - 1;
-    var table = style === 'ascii' ? NOTE_NAMES : (style === 'enharmonic' ? ENHARMONIC_PAIRS : CONCERT_NOTE_NAMES);
-    return table[idx] + oct;
-  }
 
   /**
    * Convert frequency to note information.
-   * Returns { note, octave, cents, midi, freq, concertNote, concertStr, enharmonicStr }
+   * Returns { note, octave, cents, midi, freq }
    */
   function frequencyToNote(freq) {
-    if (freq <= 0) return { note: '--', octave: 0, cents: 0, midi: 0, freq: 0, concertNote: '--', concertStr: '--', enharmonicStr: '--' };
+    if (freq <= 0) return { note: '--', octave: 0, cents: 0, midi: 0, freq: 0 };
     var midi = 69 + 12 * Math.log2(freq / 440);
     var midiRounded = Math.round(midi);
     var cents = Math.round((midi - midiRounded) * 100);
@@ -339,9 +323,6 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
     var octave = Math.floor(midiRounded / 12) - 1;
     return {
       note: NOTE_NAMES[noteIdx],
-      concertNote: CONCERT_NOTE_NAMES[noteIdx],
-      concertStr: CONCERT_NOTE_NAMES[noteIdx] + octave,
-      enharmonicStr: ENHARMONIC_PAIRS[noteIdx] + octave,
       octave: octave,
       cents: cents,
       midi: midiRounded,
@@ -360,11 +341,8 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
     var octave = Math.floor(midi / 12) - 1;
     return {
       note: NOTE_NAMES[noteIdx],
-      concertNote: CONCERT_NOTE_NAMES[noteIdx],
       octave: octave,
-      str: NOTE_NAMES[noteIdx] + octave,
-      concertStr: CONCERT_NOTE_NAMES[noteIdx] + octave,
-      enharmonicStr: ENHARMONIC_PAIRS[noteIdx] + octave
+      str: NOTE_NAMES[noteIdx] + octave
     };
   }
 
@@ -383,7 +361,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
   var VIBRATO_MIN_SAMPLE_HZ = 18;
 
   function analyzeVibrato(history) {
-    var none = { rate: 0, depth: 0, extentCents: 0, plusMinusCents: 0, peakToPeakCents: 0, sampleHz: 0, reliable: false };
+    var none = { rate: 0, depth: 0, extentCents: 0, sampleHz: 0, reliable: false };
     if (!history || history.length < 10) return none;
     var midiValues = history.map(function(h) { return h.midi; });
     var mean = midiValues.reduce(function(a, b) { return a + b; }, 0) / midiValues.length;
@@ -398,14 +376,10 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
     if (!(durationSec > 0)) return none;
     var rate = (crossings / 2) / durationSec;
     var sampleHz = (history.length - 1) / durationSec;
-    var peakToPeakCents = rms * VIBRATO_RMS_TO_EXTENT;
-    var plusMinusCents = peakToPeakCents / 2;
     return {
       rate: rate,
       depth: rms * 2,                              // legacy index, kept for callers
-      extentCents: peakToPeakCents,                // peak-to-peak (2× amplitude), the displayed unit
-      plusMinusCents: plusMinusCents,              // ± half-amplitude (√2·RMS), unified with Engine 2
-      peakToPeakCents: peakToPeakCents,            // explicit peak-to-peak (2·√2·RMS = 2× plusMinusCents)
+      extentCents: rms * VIBRATO_RMS_TO_EXTENT,    // peak-to-peak, the displayed unit
       sampleHz: sampleHz,
       reliable: sampleHz >= VIBRATO_MIN_SAMPLE_HZ
     };
@@ -702,82 +676,12 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
     }
   }
 
-  // Pre-allocated zero-GC ring buffer for live high-frequency pitch & vibrato streams.
-  function createSingingRingBuffer(capacity) {
-    var cap = Math.max(16, capacity || 300);
-    var slots = new Array(cap);
-    for (var i = 0; i < cap; i++) {
-      slots[i] = { midi: 0, cents: 0, freq: 0, clarity: 0, time: 0, noteStr: '--', ring: 0, centroid: 0 };
-    }
-    var head = 0;
-    var count = 0;
-    return {
-      capacity: cap,
-      get length() { return count; },
-      push: function(entry) {
-        var writeIdx = (head + count) % cap;
-        if (count === cap) head = (head + 1) % cap;
-        else count++;
-        var slot = slots[writeIdx];
-        slot.midi = entry.midi || 0;
-        slot.cents = entry.cents || 0;
-        slot.freq = entry.freq || 0;
-        slot.clarity = entry.clarity || 0;
-        slot.time = entry.time || 0;
-        slot.noteStr = entry.noteStr || '--';
-        slot.ring = entry.ring || 0;
-        slot.centroid = entry.centroid || 0;
-        return slot;
-      },
-      trimBefore: function(cutoffTime) {
-        while (count > 2 && slots[head].time < cutoffTime) {
-          head = (head + 1) % cap;
-          count--;
-        }
-      },
-      at: function(idx) {
-        if (idx < 0 || idx >= count) return null;
-        return slots[(head + idx) % cap];
-      },
-      last: function() {
-        if (count === 0) return null;
-        return slots[(head + count - 1) % cap];
-      },
-      clear: function() {
-        head = 0;
-        count = 0;
-      },
-      toArray: function() {
-        var out = new Array(count);
-        for (var k = 0; k < count; k++) out[k] = slots[(head + k) % cap];
-        return out;
-      }
-    };
-  }
-
-  function _sgSyncHiDPICanvas(canvas, fallbackW, fallbackH) {
-    var c = canvas && canvas.getContext ? canvas.getContext('2d') : null;
-    if (!c) return null;
-    var dpr = (typeof window !== 'undefined' && window.devicePixelRatio) ? Math.min(window.devicePixelRatio, 2) : 1;
-    var cssW = (canvas.clientWidth && canvas.clientWidth > 0) ? canvas.clientWidth : (fallbackW || canvas.width || 600);
-    var cssH = (canvas.clientHeight && canvas.clientHeight > 0) ? canvas.clientHeight : (fallbackH || canvas.height || 160);
-    var targetW = Math.max(1, Math.round(cssW * dpr));
-    var targetH = Math.max(1, Math.round(cssH * dpr));
-    if (canvas.width !== targetW || canvas.height !== targetH) {
-      canvas.width = targetW;
-      canvas.height = targetH;
-    }
-    if (typeof c.setTransform === 'function') c.setTransform(dpr, 0, 0, dpr, 0, 0);
-    return { c: c, W: cssW, H: cssH, dpr: dpr };
-  }
-
   function drawPitchRoll(canvas, history, opts) {
     if (!canvas) return;
-    var synced = _sgSyncHiDPICanvas(canvas, 600, 200);
-    if (!synced) return;
-    var c = synced.c;
-    var W = synced.W;
-    var H = synced.H;
+    var c = canvas.getContext('2d');
+    if (!c) return;
+    var W = canvas.width;
+    var H = canvas.height;
     var isDark = opts && opts.isDark;
     var minMidi = (opts && opts.minMidi) || 36; // C2
     var maxMidi = (opts && opts.maxMidi) || 84; // C6
@@ -867,9 +771,8 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
     var segBounds = [];
     var segStart = -1;
     var histLen = history.length;
-    var hasAt = typeof history.at === 'function';
     for (var i = 0; i < histLen; i++) {
-      var entry = hasAt ? history.at(i) : history[i];
+      var entry = history[i];
       var valid = !!(entry && entry.midi > 0);
       var px = 0, py = 0;
       if (valid) {
@@ -994,7 +897,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
     c.restore();
 
     // Current pitch dot with luminous ±10¢ emerald resonance lock halo
-    var last = hasAt ? history.last() : history[history.length - 1];
+    var last = history[history.length - 1];
     if (last && last.midi > 0) {
       var dotY = plotH - ((last.midi - minMidi) / midiRange) * plotH;
       var cAbs = Math.abs(last.cents || 0);
@@ -1060,11 +963,10 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
   function drawCentsMeter(canvas, cents, isDark, labels) {
     var L = labels || {};
     if (!canvas) return;
-    var synced = _sgSyncHiDPICanvas(canvas, 400, 44);
-    if (!synced) return;
-    var c = synced.c;
-    var W = synced.W;
-    var H = synced.H;
+    var c = canvas.getContext('2d');
+    if (!c) return;
+    var W = canvas.width;
+    var H = canvas.height;
     var hc = _sgIsHighContrast(canvas);
     c.clearRect(0, 0, W, H);
 
@@ -1179,11 +1081,10 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
   function drawVibratoTrace(canvas, history, isDark, labels) {
     var L = labels || {};
     if (!canvas) return;
-    var synced = _sgSyncHiDPICanvas(canvas, 600, 160);
-    if (!synced) return;
-    var c = synced.c;
-    var W = synced.W;
-    var H = synced.H;
+    var c = canvas.getContext('2d');
+    if (!c) return;
+    var W = canvas.width;
+    var H = canvas.height;
     var reduced = _sgIsReducedMotion();
     var hc = _sgIsHighContrast(canvas);
     c.clearRect(0, 0, W, H);
@@ -1208,12 +1109,8 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
 
     // Calculate mean MIDI & excursion for the window (zero allocation)
     var vLen = history.length;
-    var vHasAt = typeof history.at === 'function';
     var meanSum = 0;
-    for (var mi = 0; mi < vLen; mi++) {
-      var mEntry = vHasAt ? history.at(mi) : history[mi];
-      meanSum += mEntry ? mEntry.midi : 0;
-    }
+    for (var mi = 0; mi < vLen; mi++) meanSum += history[mi].midi;
     var mean = meanSum / vLen;
 
     // Center line at 0
@@ -1258,8 +1155,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
     // Populate pre-allocated zero-GC vibrato point buffer
     var peakDev = 0;
     for (var i = 0; i < vLen; i++) {
-      var hItem = vHasAt ? history.at(i) : history[i];
-      var deviation = ((hItem ? hItem.midi : mean) - mean) * 100;
+      var deviation = (history[i].midi - mean) * 100;
       if (Math.abs(deviation) > peakDev) peakDev = Math.abs(deviation);
       var px = 30 + (i / (vLen - 1)) * (W - 30);
       var py = Math.max(4, Math.min(H - 4, centerY - deviation * scaleY));
@@ -6725,7 +6621,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
       instrument: { minHz: 40, maxHz: 4200, clarity: 0.8, label: 'Instrument' },
     };
 
-    const NOTE_NAMES = CONCERT_NOTE_NAMES;
+    const NOTE_NAMES = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
     const SILENCE_DB = -52; // below this RMS level the frame counts as silence (and loudness 0 sits here)
 
     /**
@@ -6758,7 +6654,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
     const PHRASE_GAP = 0.3; // seconds of silence that end a phrase
 
     const midiFromHz = (hz, a4 = 440) => 69 + 12 * Math.log2(hz / a4);
-    const noteName = (midi) => formatUnifiedNoteName(midi, 'concert');
+    const noteName = (midi) => `${NOTE_NAMES[((Math.round(midi) % 12) + 12) % 12]}${Math.floor(Math.round(midi) / 12) - 1}`;
 
     // ---- Pure signal analysis ------------------------------------------------------
 
@@ -6927,10 +6823,9 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
       if (dur <= 0.25) return null;
       const rate = (crossTimes.length - 1) / 2 / dur;
       const rms = Math.sqrt(core.reduce((s, v) => s + v * v, 0) / core.length);
-      const extent = rms * Math.SQRT2; // ± sine amplitude from its RMS
-      const peakToPeakCents = extent * 2; // full peak-to-peak excursion (2× ± extent)
+      const extent = rms * Math.SQRT2; // sine amplitude from its RMS
       if (rate < 3.5 || rate > 9 || extent < 8) return null;
-      return { rate, extent, plusMinusCents: extent, peakToPeakCents, extentCents: peakToPeakCents };
+      return { rate, extent };
     }
 
     // ---- Audio-thread tap ------------------------------------------------------------
@@ -7324,58 +7219,8 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
       }
     }
 
-    return { MODES, ROOMS, loadRoom, saveRoom, midiFromHz, noteName, detectPitch, spectralFeatures, measureVibrato, createTap, VoiceAnalyzer };
+    return { MODES, ROOMS, loadRoom, saveRoom, midiFromHz, noteName, detectPitch, spectralFeatures, measureVibrato, VoiceAnalyzer };
   })();
-
-  // Unified Singing Lab DSP bridge: routes live pitch + spectral analysis through
-  // Engine 2's radix-2 FFT McLeod Pitch Method (NSDF) + singer's formant extractor,
-  // while keeping legacy detectPitch() intact for backwards compatibility.
-  function detectPitchUnified(buf, sampleRate, opts) {
-    if (!buf || !buf.length || !(sampleRate > 0)) return { freq: -1, clarity: 0, engine: 'nsdf-fft' };
-    if (calculateRMS(buf) < 0.01) return { freq: -1, clarity: 0, engine: 'nsdf-fft' };
-    var minHz = (opts && opts.minHz) || PITCH_MIN_HZ;
-    var maxHz = (opts && opts.maxHz) || PITCH_MAX_HZ;
-    var clarityMin = (opts && opts.clarity != null) ? opts.clarity : CLARITY_MIN;
-    if (mod_voice_analyzer && typeof mod_voice_analyzer.detectPitch === 'function') {
-      var res = mod_voice_analyzer.detectPitch(buf, sampleRate, { minHz: minHz, maxHz: maxHz, clarity: clarityMin });
-      if (res && isFinite(res.hz) && res.hz >= minHz && res.hz <= maxHz) {
-        return { freq: res.hz, clarity: Math.min(1, Math.max(0, res.clarity || 0)), engine: 'nsdf-fft' };
-      }
-      return { freq: -1, clarity: 0, engine: 'nsdf-fft' };
-    }
-    var legacy = detectPitch(buf, sampleRate);
-    return { freq: legacy.freq, clarity: legacy.clarity, engine: 'legacy-nsdf' };
-  }
-
-  function extractSpectralTone(freqDb, sampleRate) {
-    if (!freqDb || !freqDb.length || !(sampleRate > 0) || !mod_voice_analyzer || typeof mod_voice_analyzer.spectralFeatures !== 'function') {
-      return { centroid: 0, ring: 0, flatness: 1, ringPct: 0, brightnessPct: 0 };
-    }
-    var sf = mod_voice_analyzer.spectralFeatures(freqDb, sampleRate);
-    var ringNorm = Math.max(0, Math.min(1, (sf.ring || 0) * 4));
-    var brightNorm = Math.max(0, Math.min(1, ((sf.centroid || 0) - 300) / 3500));
-    return {
-      centroid: sf.centroid || 0,
-      ring: sf.ring || 0,
-      flatness: sf.flatness != null ? sf.flatness : 1,
-      ringPct: Math.round(ringNorm * 100),
-      brightnessPct: Math.round(brightNorm * 100)
-    };
-  }
-
-  if (typeof window !== 'undefined') {
-    window.__alloSingingEngine = {
-      detectPitchUnified: detectPitchUnified,
-      detectPitchLegacy: detectPitch,
-      extractSpectralTone: extractSpectralTone,
-      analyzeVibrato: analyzeVibrato,
-      measureVibrato: mod_voice_analyzer.measureVibrato,
-      createSingingRingBuffer: createSingingRingBuffer,
-      formatUnifiedNoteName: formatUnifiedNoteName,
-      CONCERT_NOTE_NAMES: CONCERT_NOTE_NAMES,
-      createTap: mod_voice_analyzer.createTap
-    };
-  }
   var mod_voice_visuals = (function () {
     // Voice visuals: an immersive canvas scene ("Aurora") plus optional formal meters, driven by
     // frames from VoiceAnalyzer. Framework-free, no imports: reusable in AlloFlow.
@@ -9008,7 +8853,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           // Far from the song's note, cents stop being useful: name the note the song wants instead.
           const far = f.targetCents !== null && Math.abs(f.targetCents) > 150;
           $('cents').textContent = !f.voiced ? '–' : far ? `Song note: ${noteOf(f.target)}` : `${rc > 0 ? '+' : rc < 0 ? '−' : ''}${Math.abs(rc)} cents${f.targetCents !== null ? ' from the song' : ''}`;
-          $('vib').textContent = f.vibrato ? `${f.vibrato.rate.toFixed(1)} per second · ±${Math.round(f.vibrato.plusMinusCents ?? f.vibrato.extent)}¢ (${Math.round(f.vibrato.peakToPeakCents ?? (f.vibrato.extent * 2))}¢ p-p)` : f.voiced ? 'none' : '–';
+          $('vib').textContent = f.vibrato ? `${f.vibrato.rate.toFixed(1)} per second · ±${Math.round(f.vibrato.extent)} cents` : f.voiced ? 'none' : '–';
           $('phrase').textContent = `${f.phrase.current.toFixed(1)} s`;
           $('longest').textContent = `longest ${f.phrase.longest.toFixed(1)} s`;
         },
@@ -10729,8 +10574,8 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
     const MELODY_NAME = /melod|lead|vocal|voice|tune|solo|sing|soprano|canto/i;
     const GM_FAMILY = ['Piano', 'Bells', 'Organ', 'Guitar', 'Bass guitar', 'Strings', 'Strings', 'Brass', 'Reeds', 'Flutes', 'Synth', 'Synth', 'Synth', 'Plucked', 'Percussion', 'Effects'];
     const familyOf = (program) => (program >= 52 && program <= 54 ? 'Choir' : GM_FAMILY[(program ?? 0) >> 3]);
-    const NOTE_NAMES = CONCERT_NOTE_NAMES;
-    const nameOf = (m) => formatUnifiedNoteName(m, 'concert');
+    const NOTE_NAMES = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
+    const nameOf = (m) => `${NOTE_NAMES[m % 12]}${Math.floor(m / 12) - 1}`;
     const esc = (s) => String(s).replace(/[<>&"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' })[c]);
     
     const isMidi = (b) => b[0] === 0x4d && b[1] === 0x54 && b[2] === 0x68 && b[3] === 0x64; // "MThd"
@@ -11192,7 +11037,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
 
     return { isMidi, parseMidi, tickToSec, describeTracks, midiToMusicXML };
   })();
-    return Object.assign({}, mod_transcribe, mod_score_player, mod_common, mod_rhythm, mod_melody_gen, mod_intervals, mod_grade, mod_sing_score, mod_pitch_feedback, mod_voice_analyzer, mod_voice_visuals, mod_note_lane, mod_pitch_scope, mod_warmups, mod_song_packs, mod_library, mod_voice_profile, mod_phrases, mod_take_recorder, mod_find_note, mod_midi, { detectPitchUnified: detectPitchUnified, extractSpectralTone: extractSpectralTone });
+    return Object.assign({}, mod_transcribe, mod_score_player, mod_common, mod_rhythm, mod_melody_gen, mod_intervals, mod_grade, mod_sing_score, mod_pitch_feedback, mod_voice_analyzer, mod_voice_visuals, mod_note_lane, mod_pitch_scope, mod_warmups, mod_song_packs, mod_library, mod_voice_profile, mod_phrases, mod_take_recorder, mod_find_note, mod_midi);
   })();
   // ═══ End voice studio block ═══
 
@@ -11513,8 +11358,8 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             var a = document.createElement('a');
             a.href = URL.createObjectURL(blob);
             a.download = 'my-sound-painting.png';
-            var okD = false;
-            try { a.click(); okD = true; } finally { setTimeout(function () { try { URL.revokeObjectURL(a.href); } catch (_) {} }, okD ? 2000 : 0); }
+            a.click();
+            setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
           });
         } }, t('stem.singing.vs_save_picture', 'Save picture')),
         !prefs.explore && h('label', { className: 'inline-flex items-center gap-1.5 text-xs font-bold ' + (dark ? 'text-slate-200' : 'text-slate-700') }, t('stem.singing.vs_tuning_ref', 'Tuning'),
@@ -12209,9 +12054,9 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           var url = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
           var a = document.createElement('a');
           a.href = url; a.download = 'sight-singing-' + codeRef.current + '.html';
-          var okD = false;
-          try { document.body.appendChild(a); a.click(); okD = true; } finally { if (a.parentNode) a.parentNode.removeChild(a); setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, okD ? 2000 : 0); }
-          if (okD) setNote(t('stem.singing.vs_print_downloaded', 'This browser blocked the print window, so the page was downloaded instead: open the file and it prints.'));
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+          setNote(t('stem.singing.vs_print_downloaded', 'This browser blocked the print window, so the page was downloaded instead: open the file and it prints.'));
         }
         if (p.announce) p.announce(t('stem.singing.vs_print_ready', 'Ready to print.'));
       }).catch(function () {
@@ -12416,8 +12261,8 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
     }
 
     var dark = p.isDark || p.isContrast;
-    var selCls = 'px-2 py-1 rounded-lg text-xs font-semibold border max-w-full min-w-0 box-border ' + (dark ? 'bg-slate-800 border-slate-500 text-slate-100' : 'bg-white border-slate-400 text-slate-800');
-    var lab = 'inline-flex flex-wrap items-center gap-1.5 max-w-full min-w-0 text-xs font-bold ' + (dark ? 'text-slate-200' : 'text-slate-700');
+    var selCls = 'px-2 py-1 rounded-lg text-xs font-semibold border ' + (dark ? 'bg-slate-800 border-slate-500 text-slate-100' : 'bg-white border-slate-400 text-slate-800');
+    var lab = 'inline-flex items-center gap-1.5 text-xs font-bold ' + (dark ? 'text-slate-200' : 'text-slate-700');
     var feedback = '';
     if (q && answer) {
       var sp = vsSpell(q.semis, q.dir, q.ref);
@@ -12951,8 +12796,8 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
       return function () { alive = false; };
     }, []);
 
-    var selCls = 'px-2 py-1 rounded-lg text-xs font-semibold border max-w-full min-w-0 box-border ' + (dark ? 'bg-slate-800 border-slate-500 text-slate-100' : 'bg-white border-slate-400 text-slate-800');
-    var lab = 'inline-flex flex-wrap items-center gap-1.5 max-w-full min-w-0 text-xs font-bold ' + (dark ? 'text-slate-200' : 'text-slate-700');
+    var selCls = 'px-2 py-1 rounded-lg text-xs font-semibold border ' + (dark ? 'bg-slate-800 border-slate-500 text-slate-100' : 'bg-white border-slate-400 text-slate-800');
+    var lab = 'inline-flex items-center gap-1.5 text-xs font-bold ' + (dark ? 'text-slate-200' : 'text-slate-700');
 
     if (open.status === 'loading') return h('div', { className: c.cardClass }, h('p', { className: c.subTextClass + ' m-0', role: 'status' }, t('stem.singing.vs_lib_loading', 'Opening the song library…')));
     if (open.status === 'error') {
@@ -13730,8 +13575,8 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
     }
 
     var ready = load === 'ready' && info;
-    var selCls = 'px-2 py-1 rounded-lg text-xs font-semibold border max-w-full min-w-0 box-border ' + (dark ? 'bg-slate-800 border-slate-500 text-slate-100' : 'bg-white border-slate-400 text-slate-800');
-    var lab = 'inline-flex flex-wrap items-center gap-1.5 max-w-full min-w-0 text-xs font-bold ' + (dark ? 'text-slate-200' : 'text-slate-700');
+    var selCls = 'px-2 py-1 rounded-lg text-xs font-semibold border ' + (dark ? 'bg-slate-800 border-slate-500 text-slate-100' : 'bg-white border-slate-400 text-slate-800');
+    var lab = 'inline-flex items-center gap-1.5 text-xs font-bold ' + (dark ? 'text-slate-200' : 'text-slate-700');
     var chk = function (label, key, on, apply) {
       return h('label', { className: lab },
         h('input', { type: 'checkbox', className: 'w-4 h-4 accent-rose-600', checked: !!on, onChange: function (e) { var v = e.target.checked; var patch = {}; patch[key] = v; set(patch); if (apply && playerRef.current) apply(v); } }), label);
@@ -13963,8 +13808,8 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
       return function () { window.removeEventListener('microom:change', sync); };
     }, []);
     var roomLabels = { auto: t('stem.singing.vs_room_auto', 'Automatic'), quiet: t('stem.singing.vs_room_quiet', 'Quiet room (very soft singing)'), noisy: t('stem.singing.vs_room_noisy', 'Noisy room') };
-    var selCls = 'px-2 py-1 rounded-lg text-xs font-semibold border max-w-full min-w-0 box-border ' + (dark ? 'bg-slate-800 border-slate-500 text-slate-100' : 'bg-white border-slate-400 text-slate-800');
-    var lab = 'inline-flex flex-wrap items-center gap-1.5 max-w-full min-w-0 text-xs font-bold ' + (dark ? 'text-slate-200' : 'text-slate-700');
+    var selCls = 'px-2 py-1 rounded-lg text-xs font-semibold border ' + (dark ? 'bg-slate-800 border-slate-500 text-slate-100' : 'bg-white border-slate-400 text-slate-800');
+    var lab = 'inline-flex items-center gap-1.5 text-xs font-bold ' + (dark ? 'text-slate-200' : 'text-slate-700');
     var note = function (m) { return VS.noteLabel(m); };
     var m = v.measured;
     var suggested = m ? VS.suggestVoiceType(m.low, m.high) : null;
@@ -14000,71 +13845,12 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           Object.keys(VS.ROOMS).map(function (k) { return h('option', { key: k, value: k }, roomLabels[k] || VS.ROOMS[k].label); }))));
   }
 
-  var SING_CHAIN_STUDY_CFG = {
-    attr: 'data-singing-3d', rot: { x: 24, y: -16 }, fov: 33, fitSlack: 1.2,
-    lights: function (T, sc) { window.StemLab.studyLights(T, sc, 0.78); },
-    build: function (T, S, m) {
-      var hc = !!m.hc;
-      var activeIdx = Number(m.stage) || 0;
-      var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x160718, hc ? 0 : 0x33102d);
-      shade(0, -0.5, 0, 6.2, 4.0, 0.5);
-      var mkLbl = window.StemLab.makeStudyLabel;
-      var deck = new T.Mesh(new T.BoxGeometry(5.2, 0.12, 2.0), new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x1b0b1d, roughness: 0.84 }));
-      deck.position.set(0, -0.06, 0); S.model.add(deck);
-      var stages = [
-        { x: -1.80, lbl: '1 Breath', sub: 'Airflow' },
-        { x: -0.60, lbl: '2 Pitch f0', sub: 'Hz · Cents' },
-        { x: 0.60, lbl: '3 Formants', sub: 'Tone · Ring' },
-        { x: 1.80, lbl: '4 Phrasing', sub: 'Vibrato' }
-      ];
-      var railCol = hc ? 0xffff00 : 0xfda4af;
-      var rail = new T.Mesh(new T.CylinderGeometry(0.03, 0.03, 3.8, 10), new T.MeshStandardMaterial({ color: railCol, emissive: railCol, emissiveIntensity: 0.25 }));
-      rail.rotation.z = Math.PI / 2; rail.position.set(0, 0.52, 0); S.model.add(rail);
-      stages.forEach(function (st, i) {
-        var on = i === activeIdx;
-        var col = on ? (hc ? 0x00ff66 : 0xf43f5e) : (hc ? 0x00ffff : 0x9f1239);
-        var hex = on ? (hc ? '#00ff66' : '#fecdd3') : (hc ? '#00ffff' : '#fda4af');
-        var ped = new T.Mesh(new T.CylinderGeometry(0.36, 0.42, 0.28, 16), new T.MeshStandardMaterial({ color: hc ? 0x0a0a0a : 0x2d1128, roughness: 0.6 }));
-        ped.position.set(st.x, 0.14, 0); S.model.add(ped);
-        if (i === 0) {
-          var cyl = new T.Mesh(new T.CylinderGeometry(0.18, 0.18, 0.56, 16), new T.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: on ? 0.45 : 0.2, roughness: 0.42 }));
-          cyl.position.set(st.x, 0.56, 0); S.model.add(cyl);
-        } else if (i === 1) {
-          var pts = [];
-          for (var k = 0; k <= 14; k++) { var u = k / 14; pts.push(new T.Vector3(st.x - 0.34 + u * 0.68, 0.56 + Math.sin(u * Math.PI * 2) * 0.24, 0)); }
-          S.model.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 24, 0.045, 8, false), new T.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: on ? 0.5 : 0.25 })));
-        } else if (i === 2) {
-          [0.24, 0.36].forEach(function (r) {
-            var ring = new T.Mesh(new T.TorusGeometry(r, 0.032, 10, 24), new T.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: on ? 0.45 : 0.22 }));
-            ring.position.set(st.x, 0.56, 0); S.model.add(ring);
-          });
-        } else {
-          var vpts = [];
-          for (var v = 0; v <= 18; v++) { var w = v / 18; vpts.push(new T.Vector3(st.x - 0.34 + w * 0.68, 0.42 + w * 0.26 + Math.sin(w * Math.PI * 5) * 0.07, 0)); }
-          S.model.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(vpts), 28, 0.036, 8, false), new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0xfbbf24, emissive: hc ? 0xffff00 : 0xd97706, emissiveIntensity: on ? 0.52 : 0.28 })));
-        }
-        if (mkLbl) {
-          S.model.add(mkLbl(T, st.lbl, { pos: [st.x, 1.12, 0], color: '#fff1f2', border: hex, height: 0.15, hc: hc }));
-          S.model.add(mkLbl(T, st.sub, { pos: [st.x, 0.18, 0.72], color: '#fecdd3', border: hex, height: 0.12, hc: hc }));
-        }
-      });
-      S.target.set(0, 0.56, 0.05);
-      S.fitPts = [
-        new T.Vector3(-2.55, -0.15, -0.95),
-        new T.Vector3(2.55, -0.15, 1.05),
-        new T.Vector3(-2.55, 1.40, 1.05),
-        new T.Vector3(2.55, 1.40, -0.95)
-      ];
-    }
-  };
-
   window.StemLab.registerTool('singing', {
     icon: '\uD83C\uDFA4',
     label: 'Singing Lab',
     desc: 'Pitch training, vocal range, vibrato analysis, interval singing & music theory',
     color: 'rose',
     category: 'art',
-    themeMode: 'native',
     questHooks: [
       { id: 'find_range', label: 'Discover your vocal range', icon: '\uD83C\uDFBC',
         check: function(d) { return d.rangeLow && d.rangeHigh; },
@@ -14195,11 +13981,6 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
         var streamRef = React.useRef(null);
         var animFrameRef = React.useRef(null);
         var sourceRef = React.useRef(null);
-        var tapNodeRef = React.useRef(null);
-        var workletSamplesRef = React.useRef(null);
-        var audioClockRef = React.useRef('analyser');
-        var canvasRafRef = React.useRef(null);
-        var holdGateActiveRef = React.useRef(false);
 
         // ── Recording state ──
         var recordingState = React.useState(false);
@@ -14210,21 +13991,14 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
         var micError = micErrorState[0];
         var setMicError = micErrorState[1];
 
-        // ── High-frequency pitch & vibrato ring-buffer refs (no 25 Hz React re-renders) ──
-        var pitchHistoryRef = React.useRef(null);
-        if (!pitchHistoryRef.current) pitchHistoryRef.current = createSingingRingBuffer(300);
-        var vibratoHistoryRef = React.useRef(null);
-        if (!vibratoHistoryRef.current) vibratoHistoryRef.current = createSingingRingBuffer(150);
-        var latestPitchRef = React.useRef({ note: '--', octave: 0, cents: 0, midi: 0, freq: 0, noteStr: '--', concertStr: '--', enharmonicStr: '--', clarity: 0, ring: 0, centroid: 0 });
-        var vibratoResultRef = React.useRef({ rate: 0, depth: 0, extentCents: 0, plusMinusCents: 0, peakToPeakCents: 0, sampleHz: 0, reliable: false, sampleCount: 0 });
+        // ── Real-time pitch data ──
+        var pitchHistoryState = React.useState([]);
+        var pitchHistory = pitchHistoryState[0];
+        var setPitchHistory = pitchHistoryState[1];
 
-        var currentNoteState = React.useState({ note: '--', octave: 0, cents: 0, midi: 0, freq: 0, concertStr: '--', enharmonicStr: '--' });
+        var currentNoteState = React.useState({ note: '--', octave: 0, cents: 0, midi: 0, freq: 0 });
         var currentNote = currentNoteState[0];
         var setCurrentNote = currentNoteState[1];
-
-        var spectralInfoState = React.useState({ ring: 0, ringPct: 0, centroid: 0, brightnessPct: 0, engine: 'nsdf-fft', clock: 'analyser' });
-        var spectralInfo = spectralInfoState[0];
-        var setSpectralInfo = spectralInfoState[1];
 
         // ── Canvas refs ──
         var pitchRollCanvasRef = React.useRef(null);
@@ -14271,8 +14045,12 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
         var rangeStableCountRef = React.useRef(0);
         var rangeLastMidiRef = React.useRef(0);
 
-        // ── Vibrato HUD state (throttled <= 4.5 Hz; live samples stay in vibratoHistoryRef) ──
-        var vibratoResultState = React.useState({ rate: 0, depth: 0, extentCents: 0, plusMinusCents: 0, peakToPeakCents: 0, sampleHz: 0, reliable: false, sampleCount: 0 });
+        // ── Vibrato state ──
+        var vibratoHistoryState = React.useState([]);
+        var vibratoHistory = vibratoHistoryState[0];
+        var setVibratoHistory = vibratoHistoryState[1];
+
+        var vibratoResultState = React.useState({ rate: 0, depth: 0, extentCents: 0, sampleHz: 0, reliable: false });
         var vibratoResult = vibratoResultState[0];
         var setVibratoResult = vibratoResultState[1];
 
@@ -14399,45 +14177,12 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
 
         var sightReadCanvasRef = React.useRef(null);
 
-        // Track whether a timed hold-gate exercise is actively listening so throttled HUD ticks keep hold gates responsive
-        holdGateActiveRef.current = (pitchMatchMode === 'playing') || (rangeStep === 1 || rangeStep === 2) || (srMode === 'singing') || (!!intervalActive && !intervalResult);
-        var achievedVibratoRef = React.useRef(achievedHealthyVibrato);
-        achievedVibratoRef.current = achievedHealthyVibrato;
-
         // ════════════════════════════════════════
-        // Audio Engine: Start / Stop (Unified FFT McLeod NSDF + AudioWorklet VoiceTap + Ring Buffers)
+        // Audio Engine: Start / Stop
         // ══════════════════════════════════════════
 
         var startingMicRef = React.useRef(false);
         var singingMountedRef = React.useRef(true);
-        var _cleanupMicAudio = React.useCallback(function() {
-          if (animFrameRef.current) {
-            cancelAnimationFrame(animFrameRef.current);
-            animFrameRef.current = null;
-          }
-          if (tapNodeRef.current) {
-            try { if (tapNodeRef.current.port) tapNodeRef.current.port.onmessage = null; } catch (_) {}
-            try { tapNodeRef.current.disconnect(); } catch (_) {}
-            tapNodeRef.current = null;
-          }
-          workletSamplesRef.current = null;
-          audioClockRef.current = 'analyser';
-          if (streamRef.current) {
-            try { streamRef.current.getTracks().forEach(function(track) { track.stop(); }); } catch (_) {}
-            streamRef.current = null;
-          }
-          if (sourceRef.current) {
-            try { sourceRef.current.disconnect(); } catch (_) {}
-            sourceRef.current = null;
-          }
-          if (audioCtxRef.current) {
-            var ctxToClose = audioCtxRef.current;
-            audioCtxRef.current = null;
-            try { if (ctxToClose.state !== 'closed') Promise.resolve(ctxToClose.close()).catch(function() {}); } catch (_) {}
-          }
-          analyserRef.current = null;
-        }, []);
-
         var startMic = React.useCallback(function() {
           if (isRecording || startingMicRef.current) return;
           setMicError(null);
@@ -14469,43 +14214,18 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 try { stream.getTracks().forEach(function(tr) { tr.stop(); }); } catch (_) {}
                 return;
               }
-              _cleanupMicAudio();
+              if (streamRef.current) { try { streamRef.current.getTracks().forEach(function(tr) { tr.stop(); }); } catch (_) {} }
+              if (audioCtxRef.current) { try { audioCtxRef.current.close().catch(function() {}); } catch (_) {} }
               streamRef.current = stream;
-              var AudioCtxCtor = window.AudioContext || window.webkitAudioContext;
-              var audioCtx = new AudioCtxCtor();
+              var audioCtx = new (window.AudioContext || window.webkitAudioContext)();
               audioCtxRef.current = audioCtx;
               if (audioCtx.state === 'suspended') { try { Promise.resolve(audioCtx.resume()).catch(function() {}); } catch (_) {} }
               var source = audioCtx.createMediaStreamSource(stream);
               sourceRef.current = source;
               var analyser = audioCtx.createAnalyser();
               analyser.fftSize = 4096;
-              analyser.smoothingTimeConstant = 0.3;
               source.connect(analyser);
               analyserRef.current = analyser;
-
-              // Attach AudioWorklet VoiceTap (Engine 2) when supported; transparently falls back to AnalyserNode
-              audioClockRef.current = 'analyser';
-              workletSamplesRef.current = null;
-              if (VS && typeof VS.createTap === 'function') {
-                Promise.resolve(VS.createTap(audioCtx)).then(function(tap) {
-                  if (!tap) return;
-                  if (!singingMountedRef.current || audioCtxRef.current !== audioCtx || sourceRef.current !== source) {
-                    try { tap.disconnect(); } catch (_) {}
-                    return;
-                  }
-                  tapNodeRef.current = tap;
-                  audioClockRef.current = 'worklet';
-                  tap.port.onmessage = function(ev) {
-                    if (ev && ev.data && ev.data.samples) workletSamplesRef.current = ev.data.samples;
-                  };
-                  try {
-                    source.connect(tap);
-                    tap.connect(audioCtx.destination);
-                  } catch (_) {
-                    audioClockRef.current = 'analyser';
-                  }
-                }).catch(function() { audioClockRef.current = 'analyser'; });
-              }
 
               setIsRecording(true);
 
@@ -14513,18 +14233,17 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
 
               var bufLen = analyser.fftSize;
               var buf = new Float32Array(bufLen);
-              var freqBuf = new Float32Array(analyser.frequencyBinCount);
               var sampleRate = audioCtx.sampleRate;
 
-              // Analysis runs on its own 25 Hz DSP clock writing into pre-allocated ring-buffer
-              // refs (zero React re-renders per frame). React HUD numeric readouts are throttled
-              // to <= 4.5 Hz (HUD_UPDATE_MS = 220 ms) while HiDPI canvases repaint smoothly in rAF.
+              // Analysis runs on its own clock rather than once per repaint. 25 Hz is
+              // far more than the eye reads off a cents meter, and it keeps the
+              // detector — plus the React state writes it drives — off 35 of every
+              // 60 frames. History is trimmed by timestamp so the pitch roll spans a
+              // fixed number of seconds instead of silently varying with frame rate.
               var ANALYSIS_MS = 40;
-              var HUD_UPDATE_MS = 220;
               var ROLL_WINDOW_MS = 6000;
               var VIBRATO_WINDOW_MS = 3000;
               var lastAnalysis = -Infinity;
-              var lastHudEmitMs = -Infinity;
               var recentHz = [];
               var lastEmitted = null;
 
@@ -14537,20 +14256,8 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 if (stamp - lastAnalysis < ANALYSIS_MS) return;
                 lastAnalysis = stamp;
 
-                var sampleInput = workletSamplesRef.current;
-                if (!sampleInput || sampleInput.length < 2048) {
-                  analyser.getFloatTimeDomainData(buf);
-                  sampleInput = buf;
-                }
-                analyser.getFloatFrequencyData(freqBuf);
-
-                var detected = (VS && typeof VS.detectPitchUnified === 'function')
-                  ? VS.detectPitchUnified(sampleInput, sampleRate)
-                  : detectPitch(sampleInput, sampleRate);
-                var spectral = (VS && typeof VS.extractSpectralTone === 'function')
-                  ? VS.extractSpectralTone(freqBuf, sampleRate)
-                  : { centroid: 0, ring: 0, flatness: 1, ringPct: 0, brightnessPct: 0 };
-                var nowWall = Date.now();
+                analyser.getFloatTimeDomainData(buf);
+                var detected = detectPitch(buf, sampleRate);
 
                 if (detected.freq > 0) {
                   // Median of the last 3 readings: one bad frame can no longer
@@ -14562,64 +14269,39 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
 
                   var noteInfo = frequencyToNote(pitch);
                   noteInfo.noteStr = noteInfo.note + noteInfo.octave;
-                  noteInfo.time = nowWall;
+                  noteInfo.time = Date.now();
                   noteInfo.clarity = detected.clarity;
-                  noteInfo.ring = spectral.ring;
-                  noteInfo.centroid = spectral.centroid;
                   // Fractional MIDI for smooth vibrato tracking
                   noteInfo.midi = 69 + 12 * Math.log2(pitch / 440);
 
-                  latestPitchRef.current = noteInfo;
-
-                  // Append directly to zero-GC ring-buffer refs (no 25 Hz setState re-render storm!)
-                  pitchHistoryRef.current.push(noteInfo);
-                  pitchHistoryRef.current.trimBefore(noteInfo.time - ROLL_WINDOW_MS);
-
-                  vibratoHistoryRef.current.push(noteInfo);
-                  vibratoHistoryRef.current.trimBefore(noteInfo.time - VIBRATO_WINDOW_MS);
-
-                  // Throttle React HUD numeric readouts to <= 4.5 Hz (>= 220 ms) and only when moved (or hold gate active)
-                  var noteMoved = !lastEmitted || lastEmitted.noteStr !== noteInfo.noteStr ||
-                    Math.abs((lastEmitted.cents || 0) - (noteInfo.cents || 0)) >= 2;
-                  if ((nowWall - lastHudEmitMs >= HUD_UPDATE_MS) && (noteMoved || holdGateActiveRef.current)) {
-                    lastHudEmitMs = nowWall;
+                  // Only re-render when the reading actually moved. A held note used
+                  // to repaint this whole tool 60 times a second for nothing.
+                  if (!lastEmitted || lastEmitted.noteStr !== noteInfo.noteStr ||
+                      Math.abs((lastEmitted.cents || 0) - (noteInfo.cents || 0)) >= 2) {
                     lastEmitted = noteInfo;
                     setCurrentNote(noteInfo);
-                    setSpectralInfo({
-                      ring: spectral.ring,
-                      ringPct: spectral.ringPct,
-                      centroid: Math.round(spectral.centroid || 0),
-                      brightnessPct: spectral.brightnessPct,
-                      engine: detected.engine || 'nsdf-fft',
-                      clock: audioClockRef.current
-                    });
-                    var vibCount = vibratoHistoryRef.current.length;
-                    if (vibCount >= 20) {
-                      var result = analyzeVibrato(vibratoHistoryRef.current.toArray());
-                      result.sampleCount = vibCount;
-                      vibratoResultRef.current = result;
-                      setVibratoResult(result);
-
-                      // Check for healthy vibrato achievement
-                      var _isHealthyVibDone = !!achievedVibratoRef.current;
-                      if (!_isHealthyVibDone && !achievedHealthyVibrato && result.reliable &&
-                          result.rate >= 5 && result.rate <= 7 &&
-                          result.extentCents >= VIB_HEALTHY_MIN && result.extentCents <= VIB_HEALTHY_MAX) {
-                        achievedVibratoRef.current = true;
-                        upd('achievedHealthyVibrato', true);
-                        if (addToast) addToast(__alloT('stem.singing.healthy_vibrato_achieved', 'Healthy vibrato achieved!'), 'success');
-                        if (stemCelebrate) stemCelebrate();
-                        if (awardStemXP) awardStemXP('singing_vibrato', 15, 'Singing: healthy vibrato');
-                      }
-                    }
                   }
+
+                  setPitchHistory(function(prev) {
+                    var next = prev.concat([noteInfo]);
+                    var cutoff = noteInfo.time - ROLL_WINDOW_MS;
+                    while (next.length > 2 && next[0].time < cutoff) next = next.slice(1);
+                    if (next.length > 300) next = next.slice(-300);
+                    return next;
+                  });
+
+                  setVibratoHistory(function(prev) {
+                    var next = prev.concat([{ midi: noteInfo.midi, time: noteInfo.time }]);
+                    var vCutoff = noteInfo.time - VIBRATO_WINDOW_MS;
+                    while (next.length > 2 && next[0].time < vCutoff) next = next.slice(1);
+                    if (next.length > 150) next = next.slice(-150);
+                    return next;
+                  });
                 } else {
                   recentHz.length = 0;
-                  latestPitchRef.current = { note: '--', octave: 0, cents: 0, midi: 0, freq: 0, noteStr: '--', concertStr: '--', enharmonicStr: '--', clarity: 0, ring: 0, centroid: 0 };
-                  if ((!lastEmitted || lastEmitted.note !== '--') && (nowWall - lastHudEmitMs >= HUD_UPDATE_MS)) {
-                    lastHudEmitMs = nowWall;
-                    lastEmitted = { note: '--', octave: 0, cents: 0, midi: 0, freq: 0, noteStr: '--', concertStr: '--', enharmonicStr: '--' };
-                    setCurrentNote({ note: '--', octave: 0, cents: 0, midi: 0, freq: 0, concertStr: '--', enharmonicStr: '--', time: nowWall });
+                  if (!lastEmitted || lastEmitted.note !== '--') {
+                    lastEmitted = { note: '--', octave: 0, cents: 0, midi: 0, freq: 0, noteStr: '--' };
+                    setCurrentNote({ note: '--', octave: 0, cents: 0, midi: 0, freq: 0, time: Date.now() });
                   }
                 }
               }
@@ -14643,96 +14325,87 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               setMicError(msg);
               if (announceToSR) announceToSR(msg);
             });
-        }, [isRecording, _cleanupMicAudio]);
+        }, [isRecording]);
 
         var stopMic = React.useCallback(function() {
-          _cleanupMicAudio();
+          if (animFrameRef.current) {
+            cancelAnimationFrame(animFrameRef.current);
+            animFrameRef.current = null;
+          }
+          if (streamRef.current) {
+            streamRef.current.getTracks().forEach(function(track) { track.stop(); });
+            streamRef.current = null;
+          }
+          if (sourceRef.current) {
+            sourceRef.current.disconnect();
+            sourceRef.current = null;
+          }
+          if (audioCtxRef.current) {
+            audioCtxRef.current.close().catch(function() {});
+            audioCtxRef.current = null;
+          }
+          analyserRef.current = null;
           setIsRecording(false);
-        }, [_cleanupMicAudio]);
+        }, []);
 
-        // Cleanup on unmount — guarantees AudioContext, MediaStream, AudioWorklet, and timers never leak
+        // Cleanup on unmount
         React.useEffect(function() {
           singingMountedRef.current = true;
           return function() {
             singingMountedRef.current = false;
             startingMicRef.current = false;
-            _cleanupMicAudio();
-            if (canvasRafRef.current) {
-              cancelAnimationFrame(canvasRafRef.current);
-              canvasRafRef.current = null;
+            if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
+            if (streamRef.current) {
+              streamRef.current.getTracks().forEach(function(track) { track.stop(); });
+            }
+            if (audioCtxRef.current) {
+              audioCtxRef.current.close().catch(function() {});
             }
             stopRefTone();
             if (warmupTimerRefId.current) clearInterval(warmupTimerRefId.current);
             if (pitchMatchTimerRef.current) clearTimeout(pitchMatchTimerRef.current);
             if (srPreviewTimerRef.current) clearTimeout(srPreviewTimerRef.current);
           };
-        }, [_cleanupMicAudio]);
+        }, []);
 
         // ════════════════════════════════════════
-        // Direct HiDPI Canvas Render Loop (rAF + ResizeObserver, decoupled from React state)
+        // Canvas redraw effects
         // ════════════════════════════════════════
 
+        // Pitch roll canvas
         React.useEffect(function() {
-          var rollLabels = { isDark: isDark, emptyLabel: __alloT('stem.singing.roll_empty', 'Start singing to see your pitch') };
-          var centsLabels = {
+          drawPitchRoll(pitchRollCanvasRef.current, pitchHistory, { isDark: isDark, emptyLabel: __alloT('stem.singing.roll_empty', 'Start singing to see your pitch') });
+        }, [pitchHistory, isDark]);
+
+        // Cents meter canvas
+        React.useEffect(function() {
+          drawCentsMeter(centsMeterCanvasRef.current, currentNote.cents, isDark, {
             flat: __alloT('stem.singing.canvas_flat', 'Flat'),
             sharp: __alloT('stem.singing.canvas_sharp', 'Sharp')
-          };
-          var vibLabels = {
+          });
+        }, [currentNote, isDark]);
+
+        // Vibrato trace canvas
+        React.useEffect(function() {
+          drawVibratoTrace(vibratoCanvasRef.current, vibratoHistory, isDark, {
             empty: __alloT('stem.singing.canvas_vibrato_empty', 'Sustain a note to see vibrato waveform')
-          };
+          });
+          // Live vibrato analysis
+          if (vibratoHistory.length >= 20) {
+            var result = analyzeVibrato(vibratoHistory);
+            setVibratoResult(result);
 
-          function paintLiveCanvases() {
-            if (pitchRollCanvasRef.current) {
-              drawPitchRoll(pitchRollCanvasRef.current, pitchHistoryRef.current, rollLabels);
-            }
-            if (centsMeterCanvasRef.current) {
-              var liveCents = isRecording ? latestPitchRef.current.cents : currentNote.cents;
-              drawCentsMeter(centsMeterCanvasRef.current, liveCents, isDark, centsLabels);
-            }
-            if (vibratoCanvasRef.current) {
-              drawVibratoTrace(vibratoCanvasRef.current, vibratoHistoryRef.current, isDark, vibLabels);
+            // Check for healthy vibrato achievement
+            if (!achievedHealthyVibrato && result.reliable &&
+                result.rate >= 5 && result.rate <= 7 &&
+                result.extentCents >= VIB_HEALTHY_MIN && result.extentCents <= VIB_HEALTHY_MAX) {
+              upd('achievedHealthyVibrato', true);
+              if (addToast) addToast(__alloT('stem.singing.healthy_vibrato_achieved', 'Healthy vibrato achieved!'), 'success');
+              if (stemCelebrate) stemCelebrate();
+              if (awardStemXP) awardStemXP('singing_vibrato', 15, 'Singing: healthy vibrato');
             }
           }
-
-          paintLiveCanvases();
-
-          var ro = null;
-          if (typeof ResizeObserver === 'function') {
-            ro = new ResizeObserver(function() { paintLiveCanvases(); });
-            if (pitchRollCanvasRef.current) ro.observe(pitchRollCanvasRef.current);
-            if (centsMeterCanvasRef.current) ro.observe(centsMeterCanvasRef.current);
-            if (vibratoCanvasRef.current) ro.observe(vibratoCanvasRef.current);
-          }
-
-          var active = true;
-          function tickCanvas() {
-            if (!active) return;
-            if (typeof document === 'undefined' || !document.hidden) {
-              paintLiveCanvases();
-            }
-            if (isRecording) {
-              canvasRafRef.current = requestAnimationFrame(tickCanvas);
-            } else {
-              canvasRafRef.current = null;
-            }
-          }
-
-          if (isRecording) {
-            canvasRafRef.current = requestAnimationFrame(tickCanvas);
-          }
-
-          return function() {
-            active = false;
-            if (canvasRafRef.current) {
-              cancelAnimationFrame(canvasRafRef.current);
-              canvasRafRef.current = null;
-            }
-            if (ro) {
-              try { ro.disconnect(); } catch (_) {}
-            }
-          };
-        }, [isRecording, isDark, activeTab]);
+        }, [vibratoHistory, isDark]);
 
         // Range keyboard canvas
         React.useEffect(function() {
@@ -15147,18 +14820,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 style: { color: noteColor }
               }, noteLabel),
               currentNote.freq > 0 && h('div', { className: subTextClass },
-                Math.round(currentNote.freq) + ' Hz' + (currentNote.enharmonicStr && currentNote.enharmonicStr.indexOf('/') !== -1 ? ' \u00B7 ' + currentNote.enharmonicStr : '')),
-              h('div', {
-                'data-sing-spectral-hud': 'true',
-                className: 'mt-2 flex flex-wrap justify-center gap-2 text-xs font-mono ' + (isDark ? 'text-slate-300' : 'text-slate-600')
-              },
-                h('span', { className: 'px-2 py-0.5 rounded-full ' + (isDark ? 'bg-slate-700/80 text-rose-200' : 'bg-rose-50 text-rose-700') },
-                  'Engine: FFT-NSDF' + (spectralInfo.clock === 'worklet' ? ' (AudioWorklet)' : '')),
-                h('span', { className: 'px-2 py-0.5 rounded-full ' + (isDark ? 'bg-slate-700/80 text-amber-200' : 'bg-amber-50 text-amber-800') },
-                  "Singer's Formant Ring (2.5\u20133.5 kHz): " + (spectralInfo.ringPct || 0) + '%'),
-                h('span', { className: 'px-2 py-0.5 rounded-full ' + (isDark ? 'bg-slate-700/80 text-sky-200' : 'bg-sky-50 text-sky-800') },
-                  'Spectral Centroid: ' + (spectralInfo.centroid ? spectralInfo.centroid + ' Hz' : '\u2014'))
-              )
+                Math.round(currentNote.freq) + ' Hz')
             ),
 
             // Cents meter
@@ -15538,17 +15200,15 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
         function renderVibratoLab() {
           var rate = vibratoResult.rate;
           var extentCents = vibratoResult.extentCents || 0;
-          var plusMinusCents = vibratoResult.plusMinusCents != null ? vibratoResult.plusMinusCents : (extentCents / 2);
           var vibratoReliable = !!vibratoResult.reliable;
-          var vibSamples = Math.max(vibratoResult.sampleCount || 0, vibratoHistoryRef.current ? vibratoHistoryRef.current.length : 0);
 
           // Quality assessment
           var quality = { label: t('stem.singing.no_signal', 'No Signal'), color: 'var(--allo-stem-text-soft, #94a3b8)', desc: t('stem.singing.start_singing_a_sustained_note', 'Start singing a sustained note.') };
-          if (vibSamples >= 20 && currentNote.midi > 0 && !vibratoReliable) {
+          if (vibratoHistory.length >= 20 && currentNote.midi > 0 && !vibratoReliable) {
             // Too few pitch readings per second for zero-crossing counting to mean
             // anything. Saying nothing beats calling a healthy vibrato a wobble.
             quality = { label: t('stem.singing.vibrato_measuring', 'Measuring\u2026'), color: '#94a3b8', desc: t('stem.singing.vibrato_low_sample_rate', 'This device is producing too few pitch readings per second to measure vibrato rate. Close other tabs or apps and try again.') };
-          } else if (vibSamples >= 20 && currentNote.midi > 0) {
+          } else if (vibratoHistory.length >= 20 && currentNote.midi > 0) {
             if (extentCents < VIB_STRAIGHT_MAX) {
               quality = { label: t('stem.singing.straight_tone', 'Straight Tone'), color: '#6366f1', desc: t('stem.singing.very_little_pitch_variation_good_for_c', 'Very little pitch variation. Good for choral blend!') };
             } else if (rate > 8) {
@@ -15600,7 +15260,6 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               h('div', { className: cardClass + ' text-center' },
                 h('div', { className: subTextClass + ' mb-1' }, t('stem.singing.width', 'Width')),
                 h('div', { className: headingClass + ' text-2xl' }, Math.round(extentCents) + '\u00A2'),
-                h('div', { className: 'text-xs font-mono font-semibold ' + (isDark ? 'text-sky-300' : 'text-sky-700') }, '\u00B1' + Math.round(plusMinusCents) + '\u00A2 (half-width) \u00B7 ' + Math.round(extentCents) + '\u00A2 peak-to-peak'),
                 h('div', { className: subTextClass }, t('stem.singing.ideal_width_range', 'Ideal: 42-113\u00A2 peak to peak'))),
               h('div', { className: cardClass + ' text-center' },
                 h('div', { className: subTextClass + ' mb-1' }, t('stem.singing.quality', 'Quality')),
@@ -15627,8 +15286,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                         : (isDark ? 'transition-colors border-slate-600 bg-slate-700 hover:bg-slate-600 active:scale-[0.97]' : 'transition-colors border-slate-200 bg-slate-50 hover:bg-slate-100 active:scale-[0.97]')),
                     onClick: function() {
                       setVibratoExercise(isActive ? null : ex.id);
-                      if (vibratoHistoryRef.current) vibratoHistoryRef.current.clear();
-                      setVibratoResult({ rate: 0, depth: 0, extentCents: 0, plusMinusCents: 0, peakToPeakCents: 0, sampleHz: 0, reliable: false, sampleCount: 0 });
+                      setVibratoHistory([]);
                     }
                   },
                     h('div', { className: headingClass + ' text-xs mb-1' }, ex.label),
@@ -16886,14 +16544,14 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               progress: achievedHealthyVibrato ? '\u2713' : '\u2014' }
           ];
 
-          return h('div', { className: cardClass },
-            h('h3', { className: headingClass + ' text-sm mb-2 flex items-center gap-2' },
+          return h('div', { className: cardClass, style: { padding: '8px 12px' } },
+            h('h3', { className: headingClass + ' text-xs mb-1.5 flex items-center gap-2' },
               '\uD83C\uDFC6', t('stem.singing.quests', 'Quests')),
-            h('div', { className: 'space-y-1.5', role: 'list' },
+            h('div', { className: 'grid grid-cols-1 sm:grid-cols-3 gap-1.5', role: 'list' },
               quests.map(function(q, idx) {
                 return h('div', {
                   key: idx,
-                  className: 'flex items-center gap-3 p-2 rounded-lg ' +
+                  className: 'flex items-center gap-2 px-2.5 py-1.5 rounded-lg min-w-0 ' +
                     (q.done
                       ? (isDark ? 'bg-green-900/30 border border-green-700' : 'bg-green-50 border border-green-200')
                       : (isDark ? 'bg-slate-800 border border-slate-700' : 'bg-slate-50 border border-slate-400')),
@@ -16922,7 +16580,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           // inks are designed for a dark page, but the host renders tools on a
           // white card even under the dark theme - the subtitle measured
           // 1.23:1 there. Light mode is untouched.
-          style: isDark ? { background: 'var(--allo-stem-surface, #0f172a)', color: 'var(--allo-stem-text, #f1f5f9)', borderRadius: 12, padding: 12 } : undefined
+          style: isDark ? { background: '#0f172a', borderRadius: 12, padding: 12 } : undefined
         },
           // Header — Bespoke Vocal Acoustics & Singing Studio Workbench
           (function() {
@@ -16974,15 +16632,18 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                   'aria-live': 'polite'
                 }, h('span', { className: 'inline-block w-2 h-2 rounded-full bg-red-400' + (reducedMotion ? '' : ' animate-pulse') }), __alloT('stem.singing.listening_2', 'Listening'))
               ),
-              h('div', { className: 'sing-telemetry-strip', role: 'group', 'aria-label': __alloT('stem.singing.telemetry_aria', 'Live vocal studio telemetry') },
-                h('span', { className: 'sing-telemetry-pill' }, __alloFmt('stem.singing.pill_studio', 'Studio: {m}', { m: activeTabMeta.label })),
-                h('span', { className: 'sing-telemetry-pill' }, __alloFmt('stem.singing.pill_range', 'Range: {r}', { r: rangeText })),
-                h('span', { className: 'sing-telemetry-pill' }, isRecording ? __alloT('stem.singing.pill_mic_on', 'Mic: Listening') : __alloT('stem.singing.pill_mic_ready', 'Mic: Standby')),
-                h('span', { className: 'sing-telemetry-pill' }, __alloFmt('stem.singing.pill_streak', 'Best Streak: {n}', { n: bestStreak }))
-              ),
-              h('div', { className: 'sing-vocal-schematic' },
-                (function () {
-                  var sg2d = h('svg', {
+              h('details', { className: 'sing-overview-fold', style: { marginTop: 6, borderTop: '1px solid rgba(253,164,175,0.24)', paddingTop: 4 } },
+                h('summary', { style: { cursor: 'pointer', fontSize: 11.5, fontWeight: 700, color: '#fecdd3', listStylePosition: 'inside', minHeight: 28 } },
+                  __alloFmt('stem.singing.pill_studio', 'Studio: {m}', { m: activeTabMeta.label }) + ' · ' + __alloFmt('stem.singing.pill_range', 'Range: {r}', { r: rangeText }) + ' · ' + __alloT('stem.singing.quick_starters_label', 'Quick Sessions:')
+                ),
+                h('div', { className: 'sing-telemetry-strip', role: 'group', 'aria-label': __alloT('stem.singing.telemetry_aria', 'Live vocal studio telemetry') },
+                  h('span', { className: 'sing-telemetry-pill' }, __alloFmt('stem.singing.pill_studio', 'Studio: {m}', { m: activeTabMeta.label })),
+                  h('span', { className: 'sing-telemetry-pill' }, __alloFmt('stem.singing.pill_range', 'Range: {r}', { r: rangeText })),
+                  h('span', { className: 'sing-telemetry-pill' }, isRecording ? __alloT('stem.singing.pill_mic_on', 'Mic: Listening') : __alloT('stem.singing.pill_mic_ready', 'Mic: Standby')),
+                  h('span', { className: 'sing-telemetry-pill' }, __alloFmt('stem.singing.pill_streak', 'Best Streak: {n}', { n: bestStreak }))
+                ),
+                h('div', { className: 'sing-vocal-schematic' },
+                  h('svg', {
                     viewBox: '0 0 580 54',
                     style: { width: '100%', height: 'auto', maxHeight: 56, display: 'block' },
                     role: 'img',
@@ -17009,53 +16670,33 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                         h('text', { x: node.x + node.w / 2, y: 38, textAnchor: 'middle', fill: '#ffffff', fontSize: 11, fontWeight: 700, fontFamily: 'system-ui, sans-serif' }, node.val)
                       );
                     })
-                  );
-                  if (!(window.StemLab && window.StemLab.StudyStage)) return sg2d;
-                  var sgHc = (ctx.isContrast || ctx.theme === 'contrast' || (typeof document !== 'undefined' && document.documentElement && document.documentElement.classList && document.documentElement.classList.contains('theme-contrast')));
-                  var sgModel = { sig: [activeAcousticStage, sgHc ? 1 : 0].join('|'), hc: sgHc, stage: activeAcousticStage };
-                  var sgCap = '3D vocal acoustic chain: Breath airflow → Pitch (f0) wave → Formant rings → Vibrato phrasing (drag to orbit).';
-                  var sgLeg = [
-                    { color: sgHc ? '#00ff66' : '#f43f5e', label: __alloT('stem.singing.study_leg_active', 'Active stage') },
-                    { color: sgHc ? '#00ffff' : '#9f1239', label: __alloT('stem.singing.study_leg_chain', 'Acoustic flow') },
-                    { color: sgHc ? '#ffff00' : '#fbbf24', label: __alloT('stem.singing.study_leg_wave', 'Pitch / vibrato') }
-                  ];
-                  return h('div', { style: { display: 'block', width: '100%', minWidth: 0 } },
-                    h(window.StemLab.StudyStage, {
-                      React: React, t: __alloT, name: 'singing', compareColumns: 420,
-                      cfg: SING_CHAIN_STUDY_CFG, height: 'clamp(215px,27vw,300px)', contrast: sgHc,
-                      editorLabel: __alloT('stem.singing.study_2d', '2D schematic'),
-                      title: __alloT('stem.singing.study_views', 'Vocal acoustic chain views'),
-                      views: [
-                        { label: __alloT('stem.singing.study_3d', '3D vocal chain'), description: sgCap, caption: sgCap, legend: sgLeg, model: sgModel },
-                        { label: __alloT('stem.singing.study_compare', 'Compare'), paired: true, description: sgCap, caption: sgCap, legend: sgLeg, model: sgModel }
-                      ]
-                    }, sg2d));
-                })()
-              ),
-              (!isSingAssessTab && !isSingLocked) && h('div', { className: 'sing-starter-bar', role: 'group', 'aria-label': __alloT('stem.singing.quick_starters_aria', 'Quick vocal studio sessions') },
-                h('span', { className: 'sing-starter-label' }, __alloT('stem.singing.quick_starters_label', 'Quick Sessions:')),
-                [
-                  { id: 'warmups', label: __alloT('stem.singing.starter_warmup', 'Vocal Warm-ups') },
-                  { id: 'pitch', label: __alloT('stem.singing.starter_pitch', 'Pitch Match') },
-                  { id: 'mirror', label: __alloT('stem.singing.starter_mirror', 'Voice Mirror') },
-                  { id: 'range', label: __alloT('stem.singing.starter_range', 'Map Vocal Range') }
-                ].map(function(stItem) {
-                  return h('button', {
-                    key: stItem.id,
-                    type: 'button',
-                    className: 'sing-starter-chip',
-                    'data-active': activeTab === stItem.id ? 'true' : 'false',
-                    'aria-pressed': activeTab === stItem.id ? 'true' : 'false',
-                    onClick: function() { setActiveTab(stItem.id); }
-                  }, stItem.label);
-                })
+                  )
+                ),
+                (!isSingAssessTab && !isSingLocked) && h('div', { className: 'sing-starter-bar', role: 'group', 'aria-label': __alloT('stem.singing.quick_starters_aria', 'Quick vocal studio sessions') },
+                  h('span', { className: 'sing-starter-label' }, __alloT('stem.singing.quick_starters_label', 'Quick Sessions:')),
+                  [
+                    { id: 'warmups', label: __alloT('stem.singing.starter_warmup', 'Vocal Warm-ups') },
+                    { id: 'pitch', label: __alloT('stem.singing.starter_pitch', 'Pitch Match') },
+                    { id: 'mirror', label: __alloT('stem.singing.starter_mirror', 'Voice Mirror') },
+                    { id: 'range', label: __alloT('stem.singing.starter_range', 'Map Vocal Range') }
+                  ].map(function(stItem) {
+                    return h('button', {
+                      key: stItem.id,
+                      type: 'button',
+                      className: 'sing-starter-chip',
+                      'data-active': activeTab === stItem.id ? 'true' : 'false',
+                      'aria-pressed': activeTab === stItem.id ? 'true' : 'false',
+                      onClick: function() { setActiveTab(stItem.id); }
+                    }, stItem.label);
+                  })
+                )
               )
             );
           })(),
 
           // Tab navigation
           h('div', {
-            className: 'flex gap-1 p-1 rounded-xl overflow-x-auto ' + (isDark ? 'bg-slate-800' : 'bg-slate-100'),
+            className: 'flex flex-wrap gap-1 p-1 rounded-xl max-w-full ' + (isDark ? 'bg-slate-800' : 'bg-slate-100'),
             role: 'tablist',
             'aria-label': __alloT('stem.singing.singing_lab_sections', 'Singing Lab sections')
           },
@@ -17067,7 +16708,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 'aria-selected': isActive ? 'true' : 'false',
                 'aria-controls': 'singing-panel-' + tab.id,
                 tabIndex: isActive ? 0 : -1,
-                className: 'sing-tab-btn flex-1 px-2 py-2 rounded-lg text-xs font-semibold transition-all whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-rose-400 ' +
+                className: 'sing-tab-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all focus:outline-none focus:ring-2 focus:ring-rose-400 ' +
                   (isActive
                     ? (isDark ? 'bg-rose-600 text-white shadow-sm' : 'bg-white text-rose-700 shadow-sm')
                     : (isDark ? 'transition-colors text-slate-200 hover:bg-slate-700 hover:text-white active:scale-[0.97]' : 'transition-colors text-slate-600 hover:text-slate-700')),
@@ -17106,20 +16747,20 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             // Accent at 55% (light) or 45% toward white (dark) clears 4.5:1 on the tint.
             var heroInk = 'rgb(' + [1, 3, 5].map(function(i) { var c = parseInt(meta.accent.substr(i, 2), 16); return Math.round(isDark ? c + (255 - c) * 0.45 : c * 0.55); }).join(',') + ')';
             return h('div', {
-              className: 'sing-tab-hero mt-2',
+              className: 'sing-tab-hero mt-1.5',
               style: {
-                padding: '12px 14px',
+                padding: '8px 12px',
                 borderRadius: 12,
                 background: 'linear-gradient(135deg, ' + meta.soft + ' 0%, rgba(255,255,255,0) 100%)',
                 border: '1px solid ' + meta.accent + '55',
                 borderLeft: '4px solid ' + meta.accent,
-                display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap'
+                display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', maxWidth: '100%', boxSizing: 'border-box'
               }
             },
-              h('div', { style: { fontSize: 28, flexShrink: 0 }, 'aria-hidden': 'true' }, meta.icon),
-              h('div', { style: { flex: 1, minWidth: 220 } },
-                h('h3', { style: { color: heroInk, fontSize: 15, fontWeight: 900, margin: 0, lineHeight: 1.2 } }, meta.title),
-                h('p', { style: { margin: '3px 0 0', color: isDark ? '#cbd5e1' : '#475569', fontSize: 11, lineHeight: 1.45, fontStyle: 'italic' } }, meta.hint)
+              h('div', { style: { fontSize: 22, flexShrink: 0 }, 'aria-hidden': 'true' }, meta.icon),
+              h('div', { style: { flex: '1 1 180px', minWidth: 0 } },
+                h('h3', { style: { color: heroInk, fontSize: 14, fontWeight: 900, margin: 0, lineHeight: 1.2 } }, meta.title),
+                h('p', { style: { margin: '2px 0 0', color: isDark ? '#cbd5e1' : '#475569', fontSize: 11, lineHeight: 1.4, fontStyle: 'italic' } }, meta.hint)
               )
             );
           })(),
@@ -17193,6 +16834,105 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               );
             })()
           ),
+
+          // Vocal Acoustics Equal-Temperament Frequency & Wavelength Proof Bench (hidden during Interval/Sight-Reading/Resonance/Library assessments)
+          (activeTab === 'pitch' || activeTab === 'range' || activeTab === 'vibrato') && pitchMatchMode !== 'playing' && (function() {
+            var pb = (d._pitchBench && typeof d._pitchBench === 'object') ? d._pitchBench : {};
+            var NOTES = [
+              { id: 'c4', label: __alloT('stem.singing.pb_c4', 'C4 Middle (261.6 Hz)'), midi: 60 },
+              { id: 'a4', label: __alloT('stem.singing.pb_a4', 'A4 Concert (440.0 Hz)'), midi: 69 },
+              { id: 'c5', label: __alloT('stem.singing.pb_c5', 'C5 Soprano (523.3 Hz)'), midi: 72 },
+              { id: 'e5', label: __alloT('stem.singing.pb_e5', 'E5 High (659.3 Hz)'), midi: 76 }
+            ];
+            var curN = NOTES.filter(function(n) { return n.id === pb.id; })[0] || NOTES[1];
+            var midi = (typeof pb.midi === 'number' && pb.midi >= 36 && pb.midi <= 96) ? pb.midi : curN.midi;
+            var base = (pb.baseline && typeof pb.baseline === 'object' && typeof pb.baseline.midi === 'number') ? pb.baseline : null;
+            var freqHz = 440 * Math.pow(2, (midi - 69) / 12);
+            var lamCm = (343 / freqHz) * 100;
+            var baseHz = base ? (440 * Math.pow(2, (base.midi - 69) / 12)) : null;
+            var baseLam = base ? ((343 / baseHz) * 100) : null;
+            var maxHz = Math.max(1000, freqHz, baseHz || 0);
+            var barW = Math.max(8, Math.min(336, (freqHz / maxHz) * 336));
+            var baseX = base ? (108 + Math.max(4, Math.min(336, (baseHz / maxHz) * 336))) : null;
+            var isHC = !!(ctx && (ctx.isContrast || ctx.theme === 'contrast'));
+            var boxBg = isHC ? '#000000' : (isDark ? '#0f172a' : '#fff1f2');
+            var cardBg = isHC ? '#000000' : (isDark ? '#020617' : '#ffffff');
+            var ink = isHC ? '#ffff00' : (isDark ? '#f8fafc' : '#0f172a');
+            var subInk = isHC ? '#ffffff' : (isDark ? '#cbd5e1' : '#334155');
+            var borderCol = isHC ? '#ffff00' : (isDark ? '#475569' : '#fda4af');
+            var commitPb = function(patch, msg) {
+              var next = Object.assign({ id: curN.id, midi: midi, baseline: base }, patch);
+              upd('_pitchBench', next);
+              if (msg && typeof ctx.announceToSR === 'function') ctx.announceToSR(msg);
+            };
+            return h('section', {
+              'data-sing-pitch-bench': 'true',
+              'aria-label': __alloT('stem.singing.pb_region_aria', 'Vocal Pitch Frequency Ratio and Wavelength Proof Bench'),
+              className: 'rounded-2xl p-3 mt-2',
+              style: { background: boxBg, border: (isHC ? '2px solid ' : '1px solid ') + borderCol, color: ink, maxWidth: '100%', boxSizing: 'border-box', overflowX: 'clip', overflowWrap: 'anywhere' }
+            },
+              h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
+                h('h3', { style: { margin: 0, fontSize: 14, fontWeight: 900, color: isHC ? '#ffff00' : (isDark ? '#fda4af' : '#9f1239') } }, __alloT('stem.singing.pb_title', 'Vocal Pitch Frequency Ratio & Wavelength Proof Bench')),
+                h('span', { style: { fontSize: 12, fontFamily: 'monospace', color: subInk, overflowWrap: 'anywhere' } }, 'f = 440 \u00b7 2^((n-69)/12) \u00b7 \u03bb = 343/f \u00b7 MIDI ' + midi)
+              ),
+              h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8 }, role: 'group', 'aria-label': __alloT('stem.singing.pb_controls_aria', 'Pitch frequency ratio trials') },
+                NOTES.map(function(n) {
+                  var active = curN.id === n.id && midi === n.midi;
+                  return h('button', {
+                    key: n.id, type: 'button', 'data-sing-pitch-trial': n.id, 'aria-pressed': active ? 'true' : 'false',
+                    onClick: function() { commitPb({ id: n.id, midi: n.midi }, __alloT('stem.singing.pb_sr_updated', 'Vocal pitch frequency bench updated.')); },
+                    style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: active ? (isHC ? '#ffff00' : '#be123c') : cardBg, color: active ? (isHC ? '#000000' : '#ffffff') : ink, border: '1.5px solid ' + (active ? (isHC ? '#ffff00' : '#fda4af') : borderCol) }
+                  }, n.label);
+                }),
+                h('button', {
+                  type: 'button', 'data-sing-pitch-trial': 'octave',
+                  onClick: function() { commitPb({ midi: Math.min(93, midi + 12) }, __alloT('stem.singing.pb_sr_octave', 'Raised pitch by one octave (+12 semitones).')); },
+                  style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: isHC ? '#000000' : '#4338ca', color: isHC ? '#ffff00' : '#ffffff', border: '1.5px solid ' + (isHC ? '#ffff00' : '#818cf8') }
+                }, __alloT('stem.singing.pb_octave', '+1 Octave (+12 st)')),
+                h('button', {
+                  type: 'button', 'data-sing-pitch-trial': 'fifth',
+                  onClick: function() { commitPb({ midi: Math.min(93, midi + 7) }, __alloT('stem.singing.pb_sr_fifth', 'Raised pitch by a perfect fifth (+7 semitones).')); },
+                  style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: isHC ? '#000000' : '#0369a1', color: isHC ? '#ffff00' : '#ffffff', border: '1.5px solid ' + (isHC ? '#ffff00' : '#38bdf8') }
+                }, __alloT('stem.singing.pb_fifth', '+Perfect 5th (+7 st)')),
+                h('button', {
+                  type: 'button', 'data-sing-pitch-action': 'freeze',
+                  onClick: function() { commitPb({ baseline: { id: curN.id, midi: midi } }, __alloT('stem.singing.pb_sr_frozen', 'Pitch baseline frozen.')); },
+                  style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: cardBg, color: ink, border: '1.5px solid ' + borderCol }
+                }, __alloT('stem.singing.pb_freeze', 'Freeze Baseline')),
+                base && h('button', {
+                  type: 'button', 'data-sing-pitch-action': 'restore',
+                  onClick: function() { commitPb({ id: base.id, midi: base.midi }, __alloT('stem.singing.pb_sr_restored', 'Pitch baseline restored.')); },
+                  style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: isHC ? '#000000' : '#fef3c7', color: isHC ? '#ffff00' : '#78350f', border: '1.5px solid ' + (isHC ? '#ffff00' : '#d97706') }
+                }, __alloT('stem.singing.pb_restore', 'Restore Baseline')),
+                base && h('button', {
+                  type: 'button', 'data-sing-pitch-action': 'clear',
+                  onClick: function() { commitPb({ baseline: null }, __alloT('stem.singing.pb_sr_cleared', 'Pitch baseline cleared.')); },
+                  style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: cardBg, color: subInk, border: '1px solid ' + borderCol }
+                }, __alloT('stem.singing.pb_clear', 'Clear Baseline'))
+              ),
+              h('svg', { role: 'img', 'aria-label': __alloT('stem.singing.pb_svg_aria', 'Fundamental vocal frequency bar in hertz comparing current pitch against any frozen baseline.'), 'data-sing-pitch-svg': 'true', viewBox: '0 0 460 66', style: { width: '100%', maxWidth: '100%', height: 'auto', display: 'block', overflow: 'hidden', borderRadius: 8, background: cardBg, border: '1px solid ' + borderCol, marginBottom: 8 } },
+                h('text', { x: 10, y: 20, fill: ink, fontSize: 10, fontWeight: 800 }, 'PITCH (Hz)'),
+                h('rect', { x: 108, y: 10, width: 336, height: 18, rx: 4, fill: isHC ? '#000000' : (isDark ? '#1e293b' : '#fce7f3'), stroke: borderCol, strokeWidth: 1 }),
+                h('rect', { x: 108, y: 10, width: barW, height: 18, rx: 4, fill: isHC ? '#ffff00' : '#be123c' }),
+                baseX !== null && h('line', { x1: baseX, y1: 6, x2: baseX, y2: 34, stroke: isHC ? '#00ff00' : '#d97706', strokeWidth: 2, strokeDasharray: '3 2' }),
+                h('text', { x: 108, y: 46, fill: ink, fontSize: 10, fontWeight: 800 }, 'f = ' + freqHz.toFixed(1) + ' Hz \u00b7 \u03bb = ' + lamCm.toFixed(1) + ' cm \u00b7 2f = ' + (freqHz * 2).toFixed(0) + ' Hz'),
+                h('text', { x: 108, y: 60, fill: subInk, fontSize: 10, fontWeight: 700 }, base ? ('Baseline: ' + baseHz.toFixed(1) + ' Hz \u00b7 f ' + (freqHz / baseHz).toFixed(2) + '\u00d7 \u00b7 \u03bb ' + (lamCm / baseLam).toFixed(2) + '\u00d7') : __alloT('stem.singing.pb_hint', 'Freeze A4, then test +1 Octave (2.00\u00d7 f) or +Perfect 5th (1.50\u00d7 f).'))
+              ),
+              h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 150px), 1fr))', gap: 8 } },
+                [
+                  { id: 'freq', k: __alloT('stem.singing.pb_card_freq', 'Fundamental (f\u2080)'), v: freqHz.toFixed(1) + ' Hz', sub: '2nd harmonic: ' + (freqHz * 2).toFixed(1) + ' Hz' },
+                  { id: 'lam', k: __alloT('stem.singing.pb_card_lam', 'Air Wavelength (\u03bb = c/f)'), v: lamCm.toFixed(1) + ' cm', sub: 'MIDI ' + midi + ' (c = 343 m/s)' },
+                  { id: 'ratio', k: __alloT('stem.singing.pb_card_ratio', 'Ratio vs Baseline'), v: base ? ('f ' + (freqHz / baseHz).toFixed(2) + '\u00d7 \u00b7 \u03bb ' + (lamCm / baseLam).toFixed(2) + '\u00d7') : '\u2014', sub: base ? ('\u0394 ' + (midi - base.midi >= 0 ? '+' : '') + (midi - base.midi) + ' semitones') : __alloT('stem.singing.pb_no_base', 'No baseline frozen') }
+                ].map(function(card) {
+                  return h('div', { key: card.id, 'data-sing-pitch-delta': card.id, style: { padding: '8px 10px', borderRadius: 10, background: cardBg, border: '1px solid ' + borderCol, minWidth: 0 } },
+                    h('div', { style: { fontSize: 11, fontWeight: 700, color: subInk } }, card.k),
+                    h('div', { style: { fontSize: 15, fontWeight: 900, color: ink, fontVariantNumeric: 'tabular-nums' } }, card.v),
+                    h('div', { style: { fontSize: 11, color: subInk } }, card.sub)
+                  );
+                })
+              )
+            );
+          })(),
 
           // Bottom info
           h('div', { className: cardClass + ' text-center' },

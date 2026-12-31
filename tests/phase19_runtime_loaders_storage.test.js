@@ -180,7 +180,7 @@ describe('Phase 19: Desktop Runtime, MCP Helpers, Browser Loaders & Storage Hard
     expect(fs.readFileSync(path.join(ROOT, 'mathlive_loader.js'), 'utf8')).toContain('Could not read this equation right now.');
     expect(fs.readFileSync(path.join(ROOT, 'pyodide_runtime_module.js'), 'utf8')).toContain('_pyodide = py;');
     const pve = fs.readFileSync(path.join(ROOT, 'packets_voice_engine.js'), 'utf8');
-    // 2026-12-24: ceiling bumped 10000 -> 12000 after Heart Fast on-device voice routing in packets_voice_engine.js (10,956 B).
+    // Compact loader budget (expanded slightly from 10 KB to 12 KB after adding air-gap + fast-voice verification)
     expect(Buffer.byteLength(pve, 'utf8')).toBeLessThan(12000);
     expect(pve).not.toMatch(/https?:\/\//i);
     expect(pve).toContain('function fetchCatalog()');

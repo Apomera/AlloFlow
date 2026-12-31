@@ -1484,6 +1484,9 @@
     "a11y_resume_comp": "Resume compressions now",
     "a11y_press_comp_aria": "Press and release compression {num} of 30",
     "a11y_record_comp_aria": "Record compression {num} of 30",
-    "a11y_give_breath_aria": "Give simulated breath {num} of 2"
+    "a11y_give_breath_aria": "Give simulated breath {num} of 2",
+    "print_sheet_btn": "🖨️ Printable Lab Sheet",
+    "print_sheet_aria": "Download printable First Response Lab sheet (.html)",
+    "print_sheet_sr": "Downloaded printable First Response Lab sheet."
   }
 }

@@ -777,6 +777,7 @@ function SessionStartOptionsView(props) { if (props && typeof props.t === 'funct
       if (config?.mode === 'schoolbox-lan' && route !== 'lan') route = 'lanSetup';
     } catch (_) { /* Storage may be restricted. Keep the host's route. */ }
   }
+  const sharedCanvas = route === 'canvas' && props.canvasProvisionedStorage === true;
   const standard = {
     canvas: [tx('session.badge_canvas_full_live', 'Canvas · Full Live'), tx('session.guide.canvas', 'Students open AlloFlow in Gemini Canvas using the 5-letter class code. For phones outside Canvas, use Live Class Share or Class Mailbox.')],
     firebase: [tx('session.guide.firebase_name', 'Firebase'), tx('session.guide.firebase', 'Use your configured Firebase project for shared lessons, groups and checkpoints. Students need internet access and the same project. Share the class code or a join link when available.')],
@@ -852,7 +853,15 @@ function SessionStartOptionsView(props) { if (props && typeof props.t === 'funct
                 <h3 id="session-standard-heading" data-session-start-section="true" data-session-start-standard-heading="true" className="mb-1 text-xs font-bold text-slate-700">
                   {route === 'canvas' ? tx('session.section_canvas_live', 'Live inside Gemini Canvas') : tx('session.section_school_server', 'School server or local network')}
                 </h3>
-                <button type="button" data-session-start-card="true" data-session-start-standard="true" data-session-route={route} data-help-key="session_start_standard_session" disabled={!!standard[2] || props.hasLesson === false}
+                {sharedCanvas && (
+                  <div id="session-canvas-sharing" className="mb-2 rounded-xl border border-amber-300 bg-amber-50 p-3 text-start text-sm leading-relaxed text-amber-950">
+                    <p className="font-bold">{tx('session.guide.canvas_materials', "Use only public lesson materials here. Leave out names and student records.")}</p>
+                    <p className="mt-1">{tx('session.guide.canvas_public', "Anyone with the public link to this multi-user Canvas app can view or change its shared data. Your district does not manage this Canvas database.")}</p>
+                    <p className="mt-1">{tx('session.guide.canvas_options', "For student work, choose Offline Packets or a district-managed Apps Script Mailbox or Domain Portal.")}</p>
+                    <a className="font-bold underline" href="https://support.google.com/gemini/answer/16419134" target="_blank" rel="noopener noreferrer">{tx('session.guide.canvas_help', "Google’s Canvas sharing guidance")}</a>
+                  </div>
+                )}
+                <button type="button" aria-describedby={sharedCanvas ? 'session-canvas-sharing' : undefined} data-session-start-card="true" data-session-start-standard="true" data-session-route={route} data-help-key="session_start_standard_session" disabled={!!standard[2] || props.hasLesson === false}
                   onClick={() => { setShowSessionStartOptions(false); startClassSession(); }}
                   className={card + ' border-indigo-200 bg-indigo-50 enabled:hover:border-indigo-400 enabled:hover:bg-indigo-100 disabled:cursor-not-allowed'}>
                   <span className={line + ' text-indigo-950'}>

@@ -1535,7 +1535,12 @@
       "left_out_add_teacher_copy": "Add teacher copy",
       "left_out_interactive": "(interactive: exports from its own tool)",
       "left_out_details": "Details",
-      "left_out_dismiss": "Hide this notice"
+      "left_out_dismiss": "Hide this notice",
+      "preview_estimate": "Preview estimate",
+      "preview_pages": "Preview pages",
+      "print_page_hint": "Preview pages are estimates. Check the final page count in the print window.",
+      "review_resources": "Review resources ({included} of {total})",
+      "more_tabs": "More tabs"
     },
     "vp_adjust_dialog": "Adjust picture labels",
     "vp_adjust_instructions": "Drag a label or its anchor dot. Arrow keys move the focused one; hold Shift for bigger steps. Apply updates this document and saves the positions to the resource.",

@@ -51,6 +51,7 @@
     svg.setAttribute('viewBox', '0 0 180 100');
     svg.setAttribute('class', 'pw-book-svg');
     svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('focusable', 'false');
     var bg = doc.createElementNS(ns, 'rect');
     bg.setAttribute('width', '180');
     bg.setAttribute('height', '100');

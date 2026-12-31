@@ -493,15 +493,17 @@ describe('WCAG 2.2 AA Nov 15, 2026 audit remediations (Wave 2: held-file closure
   });
 
   it('keeps resource Previous/Next visible text separated by a space (2.5.3) and tags the toast region without adding comments to the host', () => {
-    // The nav buttons now show only the arrow + the neighbour's title; the
-    // accessible name ("Previous resource: {title}") still contains that
-    // visible title, which is what 2.5.3 Label in Name requires.
-    const PREV_BTN = "aria-label={previous ? text('resource_nav.previous_named', 'Previous resource: {title}', { title: title(previous) }) : text('resource_nav.previous', 'Previous resource')}><span aria-hidden=\"true\">‹ </span>{previous ? <span aria-hidden=\"true\">{title(previous)}</span> : text('resource_nav.previous', 'Previous resource')}</button>";
-    const NEXT_BTN = "aria-label={next ? text('resource_nav.next_named', 'Next resource: {title}', { title: title(next) }) : text('resource_nav.next', 'Next resource')}>{next ? <span aria-hidden=\"true\">{title(next)}</span> : text('resource_nav.next', 'Next resource')}<span aria-hidden=\"true\"> ›</span></button>";
+    // The nav buttons show the arrow + the neighbour's title in separate flex spans
+    // (visually separated via gap: 4px, with dir="auto" on the title); the accessible
+    // name ("Previous resource: {title}") still contains that visible title (WCAG 2.5.3).
+    const PREV_BTN = "aria-label={previous ? text('resource_nav.previous_named', 'Previous resource: {title}', { title: title(previous) }) : text('resource_nav.previous', 'Previous resource')}><span aria-hidden=\"true\" data-resource-nav-arrow>‹</span><span aria-hidden=\"true\" dir=\"auto\" data-resource-nav-title>{previous ? title(previous) : text('resource_nav.previous', 'Previous resource')}</span></button>";
+    const NEXT_BTN = "aria-label={next ? text('resource_nav.next_named', 'Next resource: {title}', { title: title(next) }) : text('resource_nav.next', 'Next resource')}><span aria-hidden=\"true\" dir=\"auto\" data-resource-nav-title>{next ? title(next) : text('resource_nav.next', 'Next resource')}</span><span aria-hidden=\"true\" data-resource-nav-arrow>›</span></button>";
     const anti = readFileSync('AlloFlowANTI.txt', 'utf8');
     const footer = readFileSync('resource_clarity_footer_source.jsx', 'utf8');
+    const styles = readFileSync('app_styles_source.jsx', 'utf8');
     expect(footer).toContain(PREV_BTN);
     expect(footer).toContain(NEXT_BTN);
+    expect(styles).toContain('[data-resource-nav-row] button.truncate { display: flex; align-items: center; gap: 4px; min-width: 44px; }');
     expect(anti.includes('moduleKey="ResourceContext.ResourceClarityFooter"')).toBe(true);
     expect(anti).toMatch(/<div\s+data-toast-region\s+className="fixed inset-x-4 z-\[170\]/);
     const app = readFileSync('desktop/web-app/src/App.jsx', 'utf8');

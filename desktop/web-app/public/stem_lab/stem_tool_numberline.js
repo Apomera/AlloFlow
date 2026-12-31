@@ -5522,7 +5522,7 @@ window.StemLab = window.StemLab || {
                 ),
 
                 !challenge
-                  ? h('button', { 'aria-label': t('stem.numberline.generate_challenge', 'Generate Challenge'),
+                  ? h('button', { type: 'button', 'aria-label': t('stem.numberline.generate_challenge', 'Generate Challenge'),
                       onClick: genChallenge, style: { minHeight: 44 },
                       className: 'w-full py-2.5 ' + (ctx.isContrast ? 'bg-black border-2 border-white' : 'bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-600 hover:to-indigo-600') + ' text-white font-bold rounded-xl text-sm transition-all shadow-md'
                     }, t('stem.numberline.generate_challenge_2', '🎲 Generate Challenge'))
@@ -5557,7 +5557,7 @@ window.StemLab = window.StemLab || {
                               upd({ answer: next, feedback: null });
                               if (quickInputRef.current) quickInputRef.current.focus();
                             } }, '±'),
-                        h('button', { 'aria-label': t('stem.numberline.check_answer', 'Check Answer'),
+                        h('button', { type: 'button', 'aria-label': t('stem.numberline.check_answer', 'Check Answer'),
                           onClick: checkAnswer,
                           disabled: !answer || closed, style: { minHeight: 44 },
                           className: 'px-4 py-2 bg-blue-700 text-white font-bold rounded-lg text-sm hover:bg-blue-800 disabled:opacity-50 transition-all'
@@ -6278,7 +6278,7 @@ window.StemLab = window.StemLab || {
                       ? t('stem.numberline.fd_cmp_shown', 'Worked comparison · no points')
                       : pred.first !== trueRel ? t('stem.numberline.fd_cmp_fixed', 'You corrected the comparison.')
                       : NLE.fill(t('stem.numberline.fd_cmp_right', 'Spot on: {a} {rel} {b}.'), { a: aR, rel: trueRel, b: bR }), pred.xp ? ' +' + pred.xp + ' XP' : ''),
-                    h('p', { 'data-nl-fd-result': true }, opts.find(function(o) { return o[0] === trueRel; })[2]),
+                    h('p', { 'data-nl-fd-result': true }, (opts.find(function(o) { return o[0] === trueRel; }) || ['', '', ''])[2]),
                     sameParts && sameParts.unit > 1 && h('div', { 'data-nl-fd-parts': true },
                       h('p', { className: 'text-xs font-semibold' }, t('stem.numberline.fd_cmp_explain', 'Both values in equal-sized parts')),
                       h('p', { dir: 'ltr', className: 'font-mono font-bold', style: { overflowWrap: 'anywhere' } },
@@ -9408,7 +9408,7 @@ window.StemLab = window.StemLab || {
                   moreTabIds.length > 0 && h('div', { key: 'more', className: rowCls, 'data-nl-tab-group': 'more' }, btns.slice(nCore))
                 ];
               })(tabs.map(function(t2, tabIndex) {
-                return h('button', { key: t2.id, id: 'numberline-tab-' + t2.id,
+                return h('button', { type: 'button', key: t2.id, id: 'numberline-tab-' + t2.id,
                   'aria-controls': 'numberline-panel-' + t2.id,
                   onClick: function() { sfxClick(); upd({ tab: t2.id }); },
                   onKeyDown: function(e) { numberlineTabKeyDown(e, tabIndex); },

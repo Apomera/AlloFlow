@@ -74,6 +74,64 @@ function listArticles(categoryId, language) {
     .map(id => getArticleById(id, language));
 }
 
+function normalizeSearchText(raw) {
+  const base = String(raw == null ? '' : raw).trim().toLowerCase();
+  if (!base) return '';
+  try { return base.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+  catch (_) { return base; }
+}
+
+function searchArticles(query, language) {
+  const q = normalizeSearchText(query);
+  if (!q) return [];
+  const lang = languageOf(language);
+  const ui = data.languages[lang];
+  const enUi = data.languages.en;
+  const terms = q.split(/\s+/).filter(Boolean);
+  if (!terms.length) return [];
+  const ranked = [];
+  for (const artId of ids) {
+    const art = getArticleById(artId, lang);
+    const enArt = lang === 'en' ? art : getArticleById(artId, 'en');
+    const titleHay = normalizeSearchText(art.title + ' ' + enArt.title);
+    const catHay = normalizeSearchText(ui.categories[art.category] + ' ' + enUi.categories[art.category]);
+    const glossHay = normalizeSearchText(art.glossary.map(g => g.word + ' ' + g.definition).join(' ') + ' ' + art.parts.join(' '));
+    const bodyHay = normalizeSearchText(art.tabs.map(t => t.text).join(' ') + ' ' + art.handsOnActivity);
+    const allHay = titleHay + ' ' + catHay + ' ' + glossHay + ' ' + bodyHay;
+    if (!terms.every(t => allHay.includes(t))) continue;
+    const score = terms.every(t => titleHay.includes(t)) ? 0
+      : terms.every(t => (titleHay + ' ' + catHay + ' ' + glossHay).includes(t)) ? 1 : 2;
+    ranked.push({ score, art });
+  }
+  ranked.sort((a, b) => a.score - b.score || a.art.title.localeCompare(b.art.title, lang));
+  return ranked.map(x => x.art);
+}
+
+function spokenWeight(text) {
+  const s = String(text || '').trim();
+  if (!s) return 0;
+  const letters = s.replace(/\s+/g, ' ').length;
+  const stops = (s.match(/[.!?؟…]+/g) || []).length;
+  const pauses = (s.match(/[;,،؛:–—]/g) || []).length;
+  return Math.max(4, letters) + stops * 7 + pauses * 3.5;
+}
+
+function computeSentenceSpans(sentences, titlePrefix) {
+  const list = Array.isArray(sentences) ? sentences : [];
+  if (!list.length) return [];
+  const prefixW = titlePrefix ? (spokenWeight(titlePrefix) + 9) : 0;
+  const weights = list.map(s => spokenWeight(typeof s === 'string' ? s : (s && s.text)));
+  const total = prefixW + weights.reduce((a, b) => a + b, 0);
+  if (total <= 0) return list.map((_, i) => ({ start: i / list.length, end: (i + 1) / list.length }));
+  let cursor = prefixW;
+  return weights.map(w => {
+    const start = cursor / total;
+    cursor += w;
+    const end = cursor / total;
+    return { start, end };
+  });
+}
+
 function formatCitation(art, year) {
   if (typeof art === 'string') art = getArticleById(art);
   if (!art) return '';
@@ -97,6 +155,8 @@ const sheetCSS = `
   section{break-inside:avoid}ul{margin:0;padding-inline-start:1.25em}.draw{min-height:6em;padding:.6em;border:1px dashed;margin:.7em 0;break-inside:avoid}
   footer{font-size:.9em;clear:both}article+article{border-top:2px solid;padding-top:1rem;margin-top:1rem}
   @media(max-width:460px){figure,[dir=rtl] figure{width:100%;margin:0 0 1em}}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+  @media (forced-colors:active){body,article,.draw,figcaption b,footer{background:Canvas;color:CanvasText;border-color:CanvasText}}
   @media print{body{font-size:12pt;line-height:1.38;margin:0;max-width:none;padding:0}h1{font-size:1.55em}h2{margin-top:.38em}
     figure{width:34%}.draw{min-height:5.5em}article+article{break-before:page;border:none;padding:0;margin:0}}
 `;
@@ -124,7 +184,7 @@ function buildMiniFactSheetHtml(articleId, opts = {}) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(art.title)} · AlloPedia K–3 · ${data.languages[lang].sheet}</title>
 <style>@page{size:${opts.pageSize === 'a4' ? 'A4' : 'letter'};margin:12mm}${sheetCSS}</style>
-</head><body>${sheet(art,opts.year)}${showEnglish ? sheet(getArticleById(id), opts.year) : ''}</body></html>`;
+</head><body><main>${sheet(art,opts.year)}${showEnglish ? sheet(getArticleById(id), opts.year) : ''}</main></body></html>`;
 }
 
 // speechSynthesis boundary indices count UTF-16 code units, including spaces.
@@ -161,20 +221,41 @@ const icons = {
   copy: '<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/>',
   book: '<path d="M2 5Q7 3 12 6Q17 3 22 5V19Q17 17 12 20Q7 17 2 19ZM12 6V20"/>',
   reset: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5"/>',
-  remove: '<path d="M18 6 6 18M6 6l12 12"/>'
+  remove: '<path d="M18 6 6 18M6 6l12 12"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  print: '<path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v7H6Z"/>'
 };
-const icon = name => `<svg class="ap-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${icons[name]}</svg>`;
-const studioCatalog = data.studioAudio || { base: './allopedia_audio/', langs: [], articles: [] };
+const icon = name => `<svg class="ap-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${icons[name]}</svg>`;
+const studioCatalog = data.studioAudio || { base: './allopedia_audio/', langs: [], articles: [], categories: [], sections: ['t0'] };
 const studioLangSet = new Set(studioCatalog.langs || []);
 const studioArticleSet = new Set(studioCatalog.articles || []);
-function hasStudioAudio(articleId, language) {
-  const code = languageOf(language);
-  return Boolean(articleId && studioArticleSet.has(String(articleId)) && studioLangSet.has(code));
+const studioCategorySet = new Set(Array.isArray(studioCatalog.categories) ? studioCatalog.categories : []);
+const studioSectionSet = new Set(Array.isArray(studioCatalog.sections) && studioCatalog.sections.length ? studioCatalog.sections : ['t0']);
+function normalizeStudioSection(section) {
+  const s = section == null || section === '' ? 't0' : String(section);
+  return studioSectionSet.has(s) ? s : '';
 }
-function getStudioAudioUrl(articleId, language) {
+function hasStudioAudio(articleId, language, section = 't0') {
   const code = languageOf(language);
-  if (!hasStudioAudio(articleId, code)) return '';
-  return `${studioCatalog.base || './allopedia_audio/'}${articleId}-${code}.mp3`;
+  const sec = normalizeStudioSection(section);
+  return Boolean(articleId && sec && studioArticleSet.has(String(articleId)) && studioLangSet.has(code));
+}
+function getStudioAudioUrl(articleId, language, section = 't0') {
+  const code = languageOf(language);
+  const sec = normalizeStudioSection(section);
+  if (!hasStudioAudio(articleId, code, sec)) return '';
+  const base = studioCatalog.base || './allopedia_audio/';
+  return sec === 't0' ? `${base}${articleId}-${code}.mp3` : `${base}${articleId}-${code}-${sec}.mp3`;
+}
+function hasStudioCategoryAudio(categoryId, language) {
+  const code = languageOf(language);
+  return Boolean(categoryId && studioCategorySet.has(String(categoryId)) && studioLangSet.has(code));
+}
+function getStudioCategoryAudioUrl(categoryId, language) {
+  const code = languageOf(language);
+  if (!hasStudioCategoryAudio(categoryId, code)) return '';
+  const base = studioCatalog.base || './allopedia_audio/';
+  return `${base}cat-${categoryId}-${code}.mp3`;
 }
 const canPlayMp3 = win => {
   try {
@@ -208,7 +289,7 @@ function mount(host, options = {}) {
   const controls = (action, label, image, attrs='') =>
     `<button type="button" data-do="${action}" ${attrs}>${image ? icon(image) : ''}${label}</button>`;
   const initialUrlLang = options.lang ? '' : readLocationLang(win && win.location);
-  let lang = languageOf(options.lang || initialUrlLang), compare = false, audioFirst = Boolean(options.audioFirst), armedTile = '';
+  let lang = languageOf(options.lang || initialUrlLang), compare = false, audioFirst = Boolean(options.audioFirst), largeText = false, armedTile = '', searchQuery = '', searchCategory = '';
   let lastSearch = String((win && win.location && win.location.search) || '');
   let category = '', id = '', tab = 0, glossary = -1;
   let speed = 1, active = null, timer = null, speech = null, audioEl = null, audioPaused = false, session = 0, views = {};
@@ -234,11 +315,27 @@ function mount(host, options = {}) {
   const isCurrentLangSaved = () => offlineCachedLangs.has(lang);
   const formatTemplate = (tpl, vars) => String(tpl || '').replace(/\{(\w+)\}/g, (_, k) => own(vars, k) ? String(vars[k]) : '');
   const audioRate = () => [0.78, 1.0, 1.18][speed] || 1.0;
-  const studioAvailable = (articleId, code) => {
-    const url = getStudioAudioUrl(articleId, code);
+  const studioAvailable = (articleId, code, section = 't0') => {
+    const url = getStudioAudioUrl(articleId, code, section);
     return Boolean(url && !failedStudioUrls.has(url) && canPlayMp3(win));
   };
-  const studioAvailableForPanel = code => tab === 0 && studioAvailable(id, code);
+  const studioCategoryAvailable = (categoryId, code) => {
+    const url = getStudioCategoryAudioUrl(categoryId, code);
+    return Boolean(url && !failedStudioUrls.has(url) && canPlayMp3(win));
+  };
+  const tileStudioUrl = (tile, code) => {
+    if (!tile) return '';
+    const artId = tile.dataset.tileArticle || '';
+    if (artId) {
+      if (studioAvailable(artId, code, 'title')) return getStudioAudioUrl(artId, code, 'title');
+      if (studioAvailable(artId, code, 't0')) return getStudioAudioUrl(artId, code, 't0');
+      return '';
+    }
+    const catId = tile.dataset.tileCategory || '';
+    if (catId && studioCategoryAvailable(catId, code)) return getStudioCategoryAudioUrl(catId, code);
+    return '';
+  };
+  const studioAvailableForPanel = code => studioAvailable(id, code, 't' + tab);
   const state = code => views[code];
   const translations = () => compare && lang !== 'en' ? [lang,'en'] : [lang];
   const inEnglish = text => compare && lang !== 'en' ? `<small lang="en" dir="ltr">${esc(text)}</small>` : '';
@@ -256,6 +353,7 @@ function mount(host, options = {}) {
       ${controls('home','<bdi lang="en" dir="ltr">AlloPedia <span>K–3</span></bdi>','book','class="ap-mark" aria-label="AlloPedia K–3 · '+ui.home+'"')}
       <div class="ap-bar">
         <label class="ap-audio-toggle"><input type="checkbox" data-setting="audioFirst" data-testid="allopedia-audio-first-toggle" ${audioFirst?'checked':''}>${icon('sound')}${ui.audioBrowse}</label>
+        <label class="ap-text-toggle"><input type="checkbox" data-setting="largeText" data-testid="allopedia-large-text-toggle" ${largeText?'checked':''}>${esc(ui.largeText)}</label>
         <label>${ui.language} <select data-setting="lang" data-testid="allopedia-language">${choices}</select></label>
         ${lang !== 'en' ? `<label><input type="checkbox" data-setting="compare" ${compare?'checked':''}>${ui.compare}</label>` : ''}
         ${!options.embedded ? controls('offline-save', esc(offlineActive && isCurrentLangSaved() ? ui.offlineSaved : ui.offlineSave), 'download', `id="allopedia-offline-save-btn" class="ap-offline-save" data-testid="allopedia-offline-save" data-offline-lang-saved="${offlineActive && isCurrentLangSaved() ? 'true' : 'false'}"${offlineBusy ? ' disabled aria-busy="true"' : ''}`) : ''}
@@ -274,28 +372,84 @@ function mount(host, options = {}) {
     }
     return html + esc(text.slice(end));
   }
-  function gallery(ui) {
-    const cards = category ? listArticles(category,lang) : listCategories(lang);
+  function galleryCardsHtml(ui) {
     const en = data.languages.en;
-    const prefix = category ? 'a:' : 'c:';
-    return `<div class="ap-intro">
-      ${title(category ? ui.categories[category] : ui.choose,category ? en.categories[category] : en.choose)}
-      <p>${audioFirst ? ui.audioHint : ui.hint}${inEnglish(audioFirst ? en.audioHint : en.hint)}</p>
-      ${audioFirst ? `<div class="ap-bar ap-audio-bar">${controls('tour',ui.listenChoices,'sound','class="ap-primary" data-testid="allopedia-listen-choices"')}</div>` : ''}</div>
-      <div class="ap-gallery ${category?'ap-articles':'ap-topics'}">
+    const searching = Boolean(searchQuery.trim());
+    const allMatches = searching ? searchArticles(searchQuery, lang) : [];
+    const catCounts = Object.create(null);
+    if (searching) {
+      for (const m of allMatches) catCounts[m.category] = (catCounts[m.category] || 0) + 1;
+      if (searchCategory && !catCounts[searchCategory]) searchCategory = '';
+    }
+    const matchedCats = searching ? Object.keys(categories).filter(cid => catCounts[cid] > 0) : [];
+    const cards = searching
+      ? (searchCategory ? allMatches.filter(a => a.category === searchCategory) : allMatches)
+      : (category ? listArticles(category, lang) : listCategories(lang));
+    const isArticleList = searching || Boolean(category);
+    if (searching && !cards.length) {
+      return `<p class="ap-search-empty" data-testid="allopedia-search-empty">${esc(ui.searchNoResults)}</p>`;
+    }
+    const filterBar = (searching && matchedCats.length >= 2)
+      ? `<div class="ap-search-filters" role="group" aria-label="${esc(ui.filterTopics)}" data-testid="allopedia-search-filters">
+          <button type="button" data-search-cat="" aria-pressed="${searchCategory === '' ? 'true' : 'false'}">${esc(ui.allTopics)} (${allMatches.length})</button>
+          ${matchedCats.map(cid => `<button type="button" data-search-cat="${esc(cid)}" aria-pressed="${searchCategory === cid ? 'true' : 'false'}">${esc(ui.categories[cid])} (${catCounts[cid]})</button>`).join('')}
+        </div>`
+      : '';
+    const prefix = isArticleList ? 'a:' : 'c:';
+    return `${filterBar}<div class="ap-gallery ${isArticleList ? 'ap-articles' : 'ap-topics'}">
       ${cards.map(card => {
-        const art = category ? card : getArticleById(card.article,lang);
-        const enTitle = category ? getArticleById(card.id).title : en.categories[card.id];
+        const art = isArticleList ? card : getArticleById(card.article, lang);
+        const enTitle = isArticleList ? getArticleById(card.id).title : en.categories[card.id];
         const key = prefix + card.id;
         const armed = audioFirst && armedTile === key;
-        const tileStudio = Boolean(category && studioAvailable(card.id, lang));
-        return `<div class="ap-tile${armed?' ap-tile-armed':''}" data-tile-key="${esc(key)}" data-tile-phrase="${esc(card.title)}"${category ? ` data-tile-article="${esc(card.id)}"` : ''}${tileStudio ? ' data-studio-audio="true"' : ''}><button type="button" class="ap-select" data-allopedia-${category?'article':'category'}="${card.id}"${armed?' data-spoken-ready="true"':''}>
+        const tileStudio = Boolean(isArticleList
+          ? (studioAvailable(card.id, lang, 'title') || studioAvailable(card.id, lang, 't0'))
+          : studioCategoryAvailable(card.id, lang));
+        const subMeta = searching
+          ? `${esc(ui.categories[art.category])} · <bdi dir="ltr" title="${ui.band}">${art.lexileBand}</bdi>`
+          : (category ? `<bdi dir="ltr" title="${ui.band}">${art.lexileBand}</bdi>` : `${listArticles(card.id).length} ${ui.articles}`);
+        return `<div class="ap-tile${armed?' ap-tile-armed':''}" data-tile-key="${esc(key)}" data-tile-phrase="${esc(card.title)}"${isArticleList ? ` data-tile-article="${esc(card.id)}"` : ` data-tile-category="${esc(card.id)}"`}${tileStudio ? ' data-studio-audio="true"' : ''}><button type="button" class="ap-select" data-allopedia-${isArticleList?'article':'category'}="${card.id}"${armed?' data-spoken-ready="true"':''}>
           ${diagram(art,true)}<span class="ap-tile-label">${audioFirst ? wordSpans(card.title) : esc(card.title)}${inEnglish(enTitle)}</span>
           ${tileStudio ? `<em class="ap-tile-studio">${esc(ui.studioVoice)}</em>` : ''}
           ${armed ? `<em class="ap-ready-cue">${esc(ui.tapAgainOpen)}</em>` : ''}
-          <small>${category ? `<bdi dir="ltr" title="${ui.band}">${art.lexileBand}</bdi>` : `${listArticles(card.id).length} ${ui.articles}`} ${icon('next')}</small></button>
+          <small>${subMeta} ${icon('next')}</small></button>
           ${controls('title','','sound',`class="ap-say" data-phrase="${esc(card.title)}" data-lang="${lang}" aria-label="${esc(ui.read+' · '+card.title)}"`)}</div>`;
       }).join('')}</div>`;
+  }
+  function searchMetaText(ui) {
+    if (!searchQuery.trim()) return '';
+    const allMatches = searchArticles(searchQuery, lang);
+    const filtered = searchCategory ? allMatches.filter(a => a.category === searchCategory) : allMatches;
+    const count = filtered.length;
+    return count ? formatTemplate(ui.searchMatches, { count }) : ui.searchNoResults;
+  }
+  function updateSearchView() {
+    stop();
+    armedTile = '';
+    const ui = data.languages[lang];
+    const region = find('.ap-gallery-region');
+    if (region) region.innerHTML = galleryCardsHtml(ui);
+    const meta = find('.ap-search-meta');
+    if (meta) meta.textContent = searchMetaText(ui);
+    const clearBtn = find('[data-do="search-clear"]');
+    if (clearBtn) clearBtn.hidden = !searchQuery.trim();
+    refreshVoices();
+  }
+  function gallery(ui) {
+    const en = data.languages.en;
+    return `<div class="ap-intro">
+      ${title(category ? ui.categories[category] : ui.choose,category ? en.categories[category] : en.choose)}
+      <p>${audioFirst ? ui.audioHint : ui.hint}${inEnglish(audioFirst ? en.audioHint : en.hint)}</p>
+      ${audioFirst ? `<div class="ap-bar ap-audio-bar">${controls('tour',ui.listenChoices,'sound','class="ap-primary" data-testid="allopedia-listen-choices"')}</div>` : ''}
+      <div class="ap-search" role="search" aria-label="${esc(ui.search)}">
+        <label class="ap-search-label" for="allopedia-search-input">${icon('search')}<span>${esc(ui.search)}</span></label>
+        <div class="ap-search-box">
+          <input id="allopedia-search-input" type="search" data-setting="search" data-testid="allopedia-search-input" value="${esc(searchQuery)}" placeholder="${esc(ui.searchPlaceholder)}" autocomplete="off" spellcheck="false">
+          ${controls('search-clear', esc(ui.searchClear), 'remove', `class="ap-search-clear" data-testid="allopedia-search-clear"${searchQuery.trim() ? '' : ' hidden'}`)}
+        </div>
+        <p class="ap-search-meta" data-testid="allopedia-search-meta" role="status" aria-live="polite">${esc(searchMetaText(ui))}</p>
+      </div></div>
+      <div class="ap-gallery-region">${galleryCardsHtml(ui)}</div>`;
   }
   function readingPanel(code) {
     const art = getArticleById(id,code), ui = data.languages[code], section = art.tabs[tab];
@@ -353,7 +507,7 @@ function mount(host, options = {}) {
           ${codes.map(code=>pairedItem(code,'activity')).join('')}
         </section>
       </div>
-      <footer><div class="ap-bar">${controls('download',ui.download,'download','data-testid="allopedia-download-sheet"')}${controls('copy',ui.copy,'copy','data-testid="allopedia-copy-citation"')}</div>
+      <footer><div class="ap-bar">${controls('print',esc(ui.print),'print','data-testid="allopedia-print-sheet"')}${controls('download',ui.download,'download','data-testid="allopedia-download-sheet"')}${controls('copy',ui.copy,'copy','data-testid="allopedia-copy-citation"')}</div>
         <div class="ap-status ap-copy-status" role="status"></div>
         <p>${ui.cite} · <bdi data-testid="allopedia-citation-text">${esc(formatCitation(art))}</bdi></p>
       </footer>
@@ -369,6 +523,7 @@ function mount(host, options = {}) {
       doc.documentElement.dir = direction(lang);
     }
     app.classList.toggle('ap-audio-first', audioFirst);
+    app.classList.toggle('ap-text-lg', largeText);
     const ui = data.languages[lang];
     const screen = id ? 'article' : category ? 'category' : 'root';
     app.setAttribute('data-testid','allopedia-k3-'+screen);
@@ -413,12 +568,18 @@ function mount(host, options = {}) {
       }
       panel.querySelector('.ap-voice-note').textContent = (studio || available) ? '' : ui.noVoice;
       panel.querySelector('[data-do=read]').disabled = !(studio || available);
-      panel.querySelector('[data-do=replay]').disabled = !available;
+      panel.querySelector('[data-do=replay]').disabled = !(studio || available);
     }
     for (const button of findAll('[data-lang]')) {
       const tile = button.closest('.ap-tile');
-      const artId = tile && tile.dataset.tileArticle;
-      const hasStudio = Boolean(artId && studioAvailable(artId, button.dataset.lang));
+      const action = button.dataset.do;
+      const hasStudio = tile
+        ? Boolean(tileStudioUrl(tile, button.dataset.lang))
+        : (action === 'define' && id && glossary >= 0)
+          ? studioAvailable(id, button.dataset.lang, 'g' + glossary)
+          : (action === 'activity' && id)
+            ? studioAvailable(id, button.dataset.lang, 'act')
+            : false;
       button.disabled = !(hasStudio || localVoice(win, button.dataset.lang));
     }
   }
@@ -547,8 +708,9 @@ function mount(host, options = {}) {
         paceTileWords(tile, () => { tile.classList.remove('ap-tile-active'); });
       }
     };
-    if (!mutedNow && artId && studioAvailable(artId, lang)) {
-      const url = getStudioAudioUrl(artId, lang);
+    const tileUrl = mutedNow ? '' : tileStudioUrl(tile, lang);
+    if (tileUrl) {
+      const url = tileUrl;
       try {
         const a = new win.Audio(url);
         audioEl = a;
@@ -590,7 +752,8 @@ function mount(host, options = {}) {
     const ui = data.languages[lang], stamp = session;
     const mutedNow = Boolean(options.muted && options.muted());
     const voice = mutedNow ? null : localVoice(win, lang);
-    active = { button, original: button.innerHTML, aria: button.getAttribute('aria-label'), silent: !voice };
+    const anyStudio = !mutedNow && tiles.some(t => Boolean(tileStudioUrl(t, lang)));
+    active = { button, original: button.innerHTML, aria: button.getAttribute('aria-label'), silent: !(voice || anyStudio) };
     button.setAttribute('aria-pressed', 'true');
     button.innerHTML = icon('stop') + ui.stop;
     const playAt = i => {
@@ -602,24 +765,60 @@ function mount(host, options = {}) {
       const phrase = tile.dataset.tilePhrase || '';
       tile.classList.add('ap-tile-active');
       note(phrase, lang);
-      if (!voice || (options.muted && options.muted())) {
-        paceTileWords(tile, () => { timer = win.setTimeout(() => playAt(i + 1), 240); });
-        return;
+      const isMuted = Boolean(options.muted && options.muted());
+      const runDeviceOrPace = () => {
+        if (stamp !== session) return;
+        const devVoice = isMuted ? null : localVoice(win, lang);
+        if (!devVoice) {
+          paceTileWords(tile, () => { timer = win.setTimeout(() => playAt(i + 1), 240); });
+          return;
+        }
+        try {
+          const u = new win.SpeechSynthesisUtterance(phrase);
+          speech = u;
+          u.voice = devVoice;
+          u.lang = devVoice.lang;
+          u.rate = [0.68,0.88,1.04][speed];
+          u.onerror = () => { if (speech === u) { speech = null; stop(); note(ui.failed, lang); } };
+          u.onend = () => {
+            if (stamp !== session || speech !== u) return;
+            speech = null;
+            playAt(i + 1);
+          };
+          win.speechSynthesis.speak(u);
+        } catch (_) { stop(); note(ui.failed, lang); }
+      };
+      const url = isMuted ? '' : tileStudioUrl(tile, lang);
+      if (url) {
+        try {
+          const a = new win.Audio(url);
+          audioEl = a;
+          a.preload = 'auto';
+          a.playbackRate = audioRate();
+          const words = Array.from(tile.querySelectorAll('[data-tile-word]'));
+          if (words.length) words[0].classList.add('ap-word');
+          const fallback = () => {
+            if (stamp !== session || audioEl !== a) return;
+            audioEl = null;
+            failedStudioUrls.add(url);
+            refreshVoices();
+            runDeviceOrPace();
+          };
+          a.onerror = fallback;
+          a.onended = () => {
+            if (stamp !== session || audioEl !== a) return;
+            audioEl = null;
+            timer = win.setTimeout(() => playAt(i + 1), 220);
+          };
+          const p = a.play();
+          if (p && typeof p.catch === 'function') p.catch(fallback);
+          return;
+        } catch (_) {
+          failedStudioUrls.add(url);
+          refreshVoices();
+        }
       }
-      try {
-        const u = new win.SpeechSynthesisUtterance(phrase);
-        speech = u;
-        u.voice = voice;
-        u.lang = voice.lang;
-        u.rate = [0.68,0.88,1.04][speed];
-        u.onerror = () => { if (speech === u) { speech = null; stop(); note(ui.failed, lang); } };
-        u.onend = () => {
-          if (stamp !== session || speech !== u) return;
-          speech = null;
-          playAt(i + 1);
-        };
-        win.speechSynthesis.speak(u);
-      } catch (_) { stop(); note(ui.failed, lang); }
+      runDeviceOrPace();
     };
     playAt(0);
   }
@@ -657,13 +856,24 @@ function mount(host, options = {}) {
     const rate = [0.68,0.88,1.04][speed];
     const first = mode==='replay' ? view.index : 0;
     const tile = mode==='title' ? button.closest('.ap-tile') : null;
-    const studioTargetId = mode==='read' ? (tab === 0 ? id : '') : mode==='title' ? (tile && tile.dataset.tileArticle || '') : '';
-    const useStudio = !silent && Boolean(studioTargetId && studioAvailable(studioTargetId, code));
+    let studioUrl = '';
+    if (!silent) {
+      if (mode === 'title') {
+        studioUrl = tileStudioUrl(tile, code);
+      } else if (mode === 'read' || mode === 'replay') {
+        if (id && studioAvailable(id, code, 't' + tab)) studioUrl = getStudioAudioUrl(id, code, 't' + tab);
+      } else if (mode === 'define' && glossary >= 0) {
+        if (id && studioAvailable(id, code, 'g' + glossary)) studioUrl = getStudioAudioUrl(id, code, 'g' + glossary);
+      } else if (mode === 'activity') {
+        if (id && studioAvailable(id, code, 'act')) studioUrl = getStudioAudioUrl(id, code, 'act');
+      }
+    }
+    const useStudio = Boolean(studioUrl);
     if (useStudio) {
       if (options.muted && options.muted()) { note(ui.muted, code); return; }
-      const url = getStudioAudioUrl(studioTargetId, code);
-      const panel = mode==='read' ? edition(code) : null;
-      const pauseBtn = panel && panel.querySelector('[data-do=pause]');
+      const url = studioUrl;
+      const panel = (mode === 'read' || mode === 'replay') ? edition(code) : null;
+      const pauseBtn = mode === 'read' ? (panel && panel.querySelector('[data-do=pause]')) : null;
       active = { button, original: button.innerHTML, aria: button.getAttribute('aria-label'), silent: false, studio: true };
       button.setAttribute('aria-pressed', 'true');
       if (active.aria) button.setAttribute('aria-label', ui.stop);
@@ -673,7 +883,8 @@ function mount(host, options = {}) {
         pauseBtn.removeAttribute('aria-pressed');
         pauseBtn.innerHTML = icon('pause') + ui.pause;
       }
-      if (mode==='read' && view) mark(code, 0);
+      if (mode === 'read' && view) mark(code, 0);
+      if (mode === 'replay' && view) mark(code, first);
       const fallbackToDeviceOrPacer = () => {
         if (stamp !== session) return;
         failedStudioUrls.add(url);
@@ -694,14 +905,43 @@ function mount(host, options = {}) {
         audioEl = a;
         a.preload = 'auto';
         a.playbackRate = audioRate();
+        const spans = (view && view.sentences.length)
+          ? computeSentenceSpans(view.sentences, tab === 0 && art ? art.title : '')
+          : [];
         if (mode === 'read' && view && view.sentences.length > 1) {
           a.ontimeupdate = () => {
             if (stamp !== session || audioEl !== a) return;
             const dur = Number(a.duration);
             if (!Number.isFinite(dur) || dur <= 0) return;
             const ratio = Math.max(0, Math.min(0.9999, Number(a.currentTime) / dur));
-            const idx = Math.min(view.sentences.length - 1, Math.floor(ratio * view.sentences.length));
-            mark(code, idx);
+            let idx = spans.length - 1;
+            for (let si = 0; si < spans.length; si++) {
+              if (ratio < spans[si].end) { idx = si; break; }
+            }
+            mark(code, Math.max(0, Math.min(view.sentences.length - 1, idx)));
+          };
+        } else if (mode === 'replay' && view && view.sentences.length > 1) {
+          let sliceEnd = Infinity;
+          let seeked = false;
+          const applySlice = () => {
+            if (seeked || stamp !== session || audioEl !== a) return;
+            const dur = Number(a.duration);
+            if (!Number.isFinite(dur) || dur <= 0) return;
+            seeked = true;
+            const span = spans[first] || { start: first / view.sentences.length, end: (first + 1) / view.sentences.length };
+            const startAt = Math.max(0, (span.start - (first === 0 && tab === 0 ? 0.01 : 0.008)) * dur);
+            sliceEnd = Math.min(dur, (span.end + 0.012) * dur);
+            if (startAt > 0 && startAt < dur) {
+              try { a.currentTime = startAt; } catch (_) {}
+            }
+          };
+          a.onloadedmetadata = applySlice;
+          a.ontimeupdate = () => {
+            if (stamp !== session || audioEl !== a) return;
+            applySlice();
+            if (first < view.sentences.length - 1 && Number(a.currentTime) >= sliceEnd) {
+              stop();
+            }
           };
         }
         a.onerror = fallbackToDeviceOrPacer;
@@ -802,6 +1042,13 @@ function mount(host, options = {}) {
       } catch (_) {}
     }
   }
+  function printSheet() {
+    stop();
+    try {
+      if (win && typeof win.print === 'function') { win.print(); return; }
+    } catch (_) {}
+    note(data.languages[lang].printError, lang, '.ap-copy-status');
+  }
   function download() {
     let url;
     const link = doc.createElement('a');
@@ -825,7 +1072,10 @@ function mount(host, options = {}) {
     }
     compare = false;
     audioFirst = Boolean(options.audioFirst);
+    largeText = false;
     armedTile = '';
+    searchQuery = '';
+    searchCategory = '';
     category = '';
     id = '';
     tab = 0;
@@ -1017,7 +1267,16 @@ function mount(host, options = {}) {
       const tile = b.closest('.ap-tile');
       const key = 'a:' + d.allopediaArticle;
       if (audioFirst && tile && armedTile !== key) { previewTile(tile, b); return; }
-      armedTile = ''; id=d.allopediaArticle; tab=0; glossary=-1; render('.ap-title',true); return;
+      armedTile = '';
+      if (own(data.index, d.allopediaArticle)) category = data.index[d.allopediaArticle].category;
+      id = d.allopediaArticle; tab = 0; glossary = -1; render('.ap-title', true); return;
+    }
+    if (d.searchCat != null) {
+      searchCategory = String(d.searchCat || '');
+      updateSearchView();
+      const chip = find(`[data-search-cat="${searchCategory}"]`);
+      if (chip) chip.focus({ preventScroll: true });
+      return;
     }
     if (d.tab != null) { changeTab(Number(d.tab)); return; }
     if (d.term != null) { selectTerm(Number(d.term)); return; }
@@ -1032,8 +1291,16 @@ function mount(host, options = {}) {
       }
       case 'home': {
         const old = category;
-        armedTile = ''; category=''; id='';
+        armedTile = ''; searchQuery = ''; searchCategory = ''; category=''; id='';
         render(old ? `[data-allopedia-category="${old}"]` : '.ap-title',true);
+        break;
+      }
+      case 'search-clear': {
+        searchQuery = '';
+        searchCategory = '';
+        const inp = find('[data-setting="search"]');
+        if (inp) { inp.value = ''; inp.focus({ preventScroll: true }); }
+        updateSearchView();
         break;
       }
       case 'next-student': nextStudentReset(); break;
@@ -1049,6 +1316,7 @@ function mount(host, options = {}) {
       case 'read': case 'pace': case 'replay': case 'define': case 'activity': case 'title':
         begin(b,code,d.do); break;
       case 'copy': copySource(); break;
+      case 'print': printSheet(); break;
       case 'download': download(); break;
     }
   }
@@ -1058,6 +1326,7 @@ function mount(host, options = {}) {
       case 'lang': armedTile=''; lang=languageOf(input.value); render('[data-setting=lang]'); break;
       case 'compare': compare=input.checked; render('[data-setting=compare]'); break;
       case 'audioFirst': armedTile=''; audioFirst=input.checked; render('[data-setting=audioFirst]'); break;
+      case 'largeText': largeText = input.checked; app.classList.toggle('ap-text-lg', largeText); break;
       case 'speed':
         speed=Number(input.value);
         if (audioEl) { try { audioEl.playbackRate = audioRate(); } catch (_) {} }
@@ -1065,7 +1334,23 @@ function mount(host, options = {}) {
         break;
     }
   }
+  function onInput(ev) {
+    const input = ev.target;
+    if (input && input.dataset && input.dataset.setting === 'search') {
+      searchQuery = String(input.value || '');
+      searchCategory = '';
+      updateSearchView();
+    }
+  }
   function keyboard(ev) {
+    if (ev.target && ev.target.dataset && ev.target.dataset.setting === 'search' && ev.key === 'Escape' && searchQuery) {
+      ev.preventDefault();
+      searchQuery = '';
+      searchCategory = '';
+      ev.target.value = '';
+      updateSearchView();
+      return;
+    }
     if (ev.target.dataset.tab == null || ev.ctrlKey || ev.altKey || ev.metaKey) return;
     const count = tabIds.length;
     const sign = direction(lang)==='rtl' ? -1 : 1;
@@ -1100,6 +1385,7 @@ function mount(host, options = {}) {
   }
   app.addEventListener('click',click);
   app.addEventListener('change',change);
+  app.addEventListener('input',onInput);
   app.addEventListener('keydown',keyboard);
   win.addEventListener('alloflow-mute-changed',mute);
   win.addEventListener('hashchange',onHashChange);
@@ -1131,6 +1417,7 @@ function mount(host, options = {}) {
     try { win.speechSynthesis.removeEventListener('voiceschanged',refreshVoices); } catch (_) {}
     app.removeEventListener('click',click);
     app.removeEventListener('change',change);
+    app.removeEventListener('input',onInput);
     app.removeEventListener('keydown',keyboard);
     app.remove();
     style.remove();
@@ -1139,8 +1426,8 @@ function mount(host, options = {}) {
 
 const api = {
   VERSION: 2, CATEGORIES: listCategories(), ARTICLES: listArticles(),
-  languages: Object.keys(data.languages), listCategories, listArticles, getArticleById,
-  hasStudioAudio, getStudioAudioUrl,
+  languages: Object.keys(data.languages), listCategories, listArticles, searchArticles, computeSentenceSpans, getArticleById,
+  hasStudioAudio, getStudioAudioUrl, hasStudioCategoryAudio, getStudioCategoryAudioUrl,
   formatCitation, buildMiniFactSheetHtml, diagram, mount
 };
 if (typeof module!=='undefined' && module.exports) module.exports = api;

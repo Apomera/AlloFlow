@@ -330,6 +330,10 @@ describe('3. Packets Vocabulary Practice Worksheets (buildVocabWorksheetHtml + p
 
     const scripts = [...d.querySelectorAll('script[src]')].map((s) => s.getAttribute('src'));
     for (const src of scripts) {
+      if (src === 'packets-vocab.js' && !scripts.includes('packets-print-cards.js')) {
+        // packets-vocab.js lazy-loads packets-print-cards.js in browsers; preload in JSDOM.
+        w.eval(read('packets-print-cards.js'));
+      }
       if (src === 'packets_vocab_bank_en.js') {
         w.eval(read('tests/fixtures/packets_vocab_bank_fixture.js'));
       } else {

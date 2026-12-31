@@ -15,7 +15,7 @@ const Contracts = require_(resolve(process.cwd(), 'agent_core_contracts_module.j
 // REAL directions normalizer, eval-sliced from the app.
 const _s = anti.indexOf('function _alloNormalizeDirectionsData(');
 const _e = anti.indexOf('let globalAudioCtx');
-const { normalize, goalOptions } = new Function('t', anti.slice(_s, _e) + '\nreturn { normalize: _alloNormalizeDirectionsData, goalOptions: _alloGoalOptionsForResource };')(() => undefined);
+const { normalize, goalOptions, evaluate } = new Function('t', anti.slice(_s, _e) + '\nreturn { normalize: _alloNormalizeDirectionsData, goalOptions: _alloGoalOptionsForResource, evaluate: _alloEvaluateObjectives };')(() => undefined);
 // Resource-backed goal kinds (visited/responded/completed/time, app support since b7c6a655f2)
 // are legal only when the referenced item can emit them, per the app's own goal composer.
 const RESOURCE_GOAL_KINDS = new Set(['visited', 'responded', 'completed', 'time']);
@@ -42,7 +42,6 @@ const ORGANIZER_STRUCTURE_TYPES = [
 ];
 const MEMORY_AID_TYPES = new Set(['acronym-acrostic', 'rhyme-rhythm', 'chunking', 'story-chain', 'keyword-association', 'visual-association', 'analogy-pattern', 'sequence-cue']);
 const CHALLENGE_FAMILIES = new Set(['investigate', 'design', 'decide', 'propose', 'explore']);
-const LEGAL_GAMES = new Set(['crossword', 'wordScramble', 'memory', 'matching', 'bingo', 'timelineGame', 'conceptSortGame', 'syntaxScramble', 'vennDiagram', 'causeEffectSort']);
 
 const files = readdirSync(resolve(process.cwd(), 'allopacks', 'current')).filter((f) => f.endsWith('.allopack.json'));
 expect(files.length).toBeGreaterThan(0);
@@ -56,6 +55,10 @@ const draftFiles = files.filter(file => isTeachingDraft(readPack(file).allopack.
 describe.each(files.filter(file => !draftFiles.includes(file)))('AlloPack: %s', (file) => {
   const pack = JSON.parse(readFileSync(resolve(process.cwd(), 'allopacks', 'current', file), 'utf8'));
   const items = pack.history;
+  const coreIds = pack.allopack.workflowRevision?.coreResourceIds;
+  const pictureLesson = Array.isArray(coreIds) && coreIds.length === 2 &&
+    items.some(r => r.id === coreIds[0] && r.type === 'directions') &&
+    items.some(r => r.id === coreIds[1] && r.type === 'image');
   const byId = Object.fromEntries(items.map((i) => [i.id, i]));
   const ofType = (t) => items.filter((i) => i.type === t);
 
@@ -93,6 +96,14 @@ describe.each(files.filter(file => !draftFiles.includes(file)))('AlloPack: %s', 
     expect(norm.body.length).toBeGreaterThan(80);
     const authored = (d[0].data && d[0].data.objectives) || [];
     expect(norm.objectives).toHaveLength(authored.length);
+    const kindergarten = /^(?:K|Kindergarten)$/i.test(pack.allopack.gradeLevel);
+    if (kindergarten) {
+      const firstSupport = ofType('image')[0].id;
+      expect(authored[0]).toMatchObject({ kind: 'manual', resourceRef: firstSupport });
+      expect(byId[firstSupport].type).toBe('image');
+      expect(authored.some(o => o.gameType === 'crossword' || o.gameType === 'wordScramble')).toBe(false);
+      expect(norm.body).toContain('For extra practice');
+    }
     for (const o of authored) {
       if (RESOURCE_GOAL_KINDS.has(o.kind)) {
         const target = byId[o.resourceRef];
@@ -102,15 +113,61 @@ describe.each(files.filter(file => !draftFiles.includes(file)))('AlloPack: %s', 
         expect(['xp', 'game', 'manual']).toContain(o.kind);
       }
       if (o.kind === 'game') {
-        expect(LEGAL_GAMES.has(o.gameType), 'illegal gameType ' + o.gameType).toBe(true);
-        if (o.resourceRef) expect(byId[o.resourceRef], 'unresolvable resourceRef ' + o.resourceRef).toBeTruthy();
+        // Check against the emitting resource instead of the old, incorrect "conceptSortGame" alias.
+        const targets = o.resourceRef ? [byId[o.resourceRef]] : items;
+        expect(targets.some(target => target && goalOptions(target).some(opt =>
+          opt.kind === 'game' && opt.gameType === o.gameType
+        )), 'no compatible ' + o.gameType + ' in ' + (o.resourceRef || file)).toBe(true);
+        if (o.gameType === 'matching' || o.gameType === 'wordScramble') {
+          expect(o.label, file).not.toMatch(/\bwin\b/i);
+        }
+        if (o.gameType === 'conceptSort') {
+          const ref = o.resourceRef;
+          expect(byId[ref]?.type).toBe('concept-sort');
+          const done = (type, resourceId, completedAt = '2026-12-03') => evaluate([o], {
+            visited: { [ref]: true }, gameCompletions: { [type]: [{ resourceId, completedAt }] }
+          }, { startedAt: '2026-12-02' })[0].done;
+          expect(done('conceptSortAttempt', ref)).toBe(false);
+          expect(done('conceptSort', 'another-sort')).toBe(false);
+          expect(done('conceptSort', ref, '2026-12-01')).toBe(false);
+          expect(done('conceptSort', ref)).toBe(true);
+        }
+      }
+      if (o.kind === 'visited' && byId[o.resourceRef]?.type === 'concept-sort') {
+        expect(o.label, file).toMatch(/^(open|explore|visit)\b/i);
       }
       if (o.kind === 'xp') { expect(o.amount).toBeGreaterThanOrEqual(1); expect(o.amount).toBeLessThanOrEqual(1000); }
     }
-    // a game goal needs a glossary to play against
-    if (authored.some((o) => o.kind === 'game')) expect(ofType('glossary').length).toBeGreaterThanOrEqual(1);
-    // exactly one honest self-check keeps the checklist human
+    // Keep a way to show learning away from a device.
     expect(authored.filter((o) => o.kind === 'manual').length).toBeGreaterThanOrEqual(1);
+    const order = d[0].data.resourceOrder;
+    const grouped = Array.isArray(order) && order.some((item, i) => i > 0 && Number.isInteger(item.instruction) &&
+      item.instruction === order[i - 1].instruction);
+    if (pictureLesson) {
+      const ids = coreIds;
+      expect(ids).toEqual([d[0].id, authored[0].resourceRef]);
+      expect(byId[ids[1]].type).toBe('image');
+      expect(authored[0].kind).toBe('manual');
+      const [start, more] = norm.body.split('## More practice');
+      expect(start).toContain('**Your turn**');
+      expect(start).toContain('**Check your thinking**');
+      expect(start).toMatch(/paper/);
+      expect(more).toMatch(/^1\. (?:Read|Listen)\b/m);
+      expect(start).toContain('stop here.');
+      // Some lessons group several stations under a single numbered step.
+      const stepCount = grouped ? new Set(order.map(row => row.instruction)).size : order.length;
+      expect(more.match(/^\d+\. /gm)).toHaveLength(stepCount);
+      if (grouped && !kindergarten) {
+        expect(more).toContain('For extra practice');
+        expect(authored.map(o => o.kind)).toEqual(['manual', 'game', 'completed', 'manual']);
+        expect(authored[1].gameType).toBe('conceptSort');
+      }
+      if (kindergarten) {
+        expect(start).toContain('You can stop here.');
+        expect(more.match(/^\d+\. /gm)).toHaveLength(8);
+      }
+      expect(authored.some(o => o.kind === 'xp')).toBe(false);
+    }
   });
 
   it('per-type shapes match what the renderers read', () => {
@@ -143,6 +200,28 @@ describe.each(files.filter(file => !draftFiles.includes(file)))('AlloPack: %s', 
           if (q.type === 'mcq') {
             expect(q.options).toHaveLength(4);
             expect(q.options, 'correctAnswer not byte-identical to an option: ' + q.question).toContain(q.correctAnswer);
+            if (pictureLesson) {
+              expect(q.optionFeedback).toHaveLength(q.options.length);
+              expect(new Set(q.optionFeedback).size).toBe(q.options.length);
+              for (const [i, clue] of q.optionFeedback.entries()) {
+                expect(clue.trim().length).toBeGreaterThan(10);
+                if (q.options[i] !== q.correctAnswer) expect(clue).not.toContain(q.correctAnswer);
+              }
+              expect(q.transferPrompt.trim().length).toBeGreaterThan(20);
+              expect(q.transferPrompt).not.toBe(q.question);
+              expect(q.transferCriteria).toHaveLength(2);
+              expect(new Set(q.transferCriteria).size).toBe(2);
+              for (const line of q.transferCriteria) expect(line).toMatch(/^I .+\.$/);
+              const words = text => text.trim().split(/\s+/).length;
+              const lengths = q.options.map(words);
+              // Avoid a longer explanation silently giving away the answer.
+              expect(lengths.filter(n => n >= words(q.correctAnswer)).length).toBeGreaterThan(1);
+              if (/^(?:K|Kindergarten)$/i.test(pack.allopack.gradeLevel)) {
+                // Keep explanations in feedback, with short, distinct choices on the card.
+                expect(new Set(q.options).size).toBe(q.options.length);
+                for (const label of q.options) expect(label.split(/\s+/).length).toBeLessThanOrEqual(6);
+              }
+            }
           } else if (q.type === 'shortAnswer') {
             expect(typeof q.expectedAnswer).toBe('string');
           }

@@ -6,13 +6,15 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <!-- The product name is written once on this page, in #product-name. packets-page.js puts it in front of this title. -->
-<title>My Reading &amp; Math Progress</title>
+<title>My progress</title>
 <meta name="description" content="Track your own self-paced reading and math progress offline. Drop saved CSV or JSON results files or Pathway Backpacks to see Reading and Math progress bars and clear next steps. Runs without AI. No accounts.">
 <link rel="icon" type="image/svg+xml" href="packets-mark.svg">
 <link rel="stylesheet" href="packets.css">
 <link rel="stylesheet" href="packets-my-progress.css">
+<link rel="stylesheet" href="packets-guided-reader.css">
 <script src="packets-page.js" defer></script>
-<script src="packets_results_reader.js" defer></script>
+<script src="packets_guided_reader.js" defer></script>
+<script src="packets_runtime/packets_results_reader.js" defer></script>
 <script src="packets_handoff.js" defer></script>
 <script src="packets-my-progress.js" defer></script>
 </head>
@@ -30,6 +32,7 @@
       <nav aria-label="Other Packets tools">
         <div class="top-menu-group" role="group" aria-labelledby="top-menu-g1">
           <span class="top-menu-label" id="top-menu-g1">Reading &amp; sounds</span>
+          <a href="packets-literacy.html">Literacy Hub &amp; Tool Chooser</a>
           <a href="packets-pathway.html">Guided Reading Pathway</a>
           <a href="packets-make.html">Phonics &amp; Sounds</a>
           <a href="packets-sound-check.html">Sound Skills Check</a>
@@ -39,8 +42,6 @@
           <a href="packets-maze.html">Maze Reading</a>
           <a href="packets-comprehension.html">Guided Comprehension</a>
           <a href="packets-read-along.html">Read-Along</a>
-          <a href="packets-chain-teach.html">Teach Word Chaining</a>
-          <a href="packets-fluency-teach.html">Teach Fluency &amp; Echo Reading</a>
           <a href="packets-story-trail.html">Wordwright&#39;s Cottage (Story Trail)</a>
           <a href="packets-reading-plan.html">Reading plans</a>
         </div>
@@ -49,20 +50,35 @@
           <a href="packets-vocab.html">Vocabulary</a>
           <a href="packets-morphology.html">Multisyllabic Words &amp; Morphology</a>
           <a href="packets-grammar.html">Grammar &amp; Academic Syntax</a>
-          <a href="packets-vocab-teach.html">Teach Vocabulary (On Screen)</a>
-          <a href="packets-morphology-teach.html">Teach Multisyllabic Words &amp; Morphology</a>
-          <a href="packets-spelling-teach.html">Teach Spelling &amp; Dictation</a>
-          <a href="packets-sentence-teach.html">Teach Sentence Building</a>
           <a href="packets-choice.html">Choice, Sort &amp; Write</a>
           <a href="packets-typing.html">Accessible Typing Practice</a>
           <a href="packets-present-export.html">Present &amp; print</a>
         </div>
         <div class="top-menu-group" role="group" aria-labelledby="top-menu-g3">
-          <span class="top-menu-label" id="top-menu-g3">Math &amp; STEM</span>
+          <span class="top-menu-label" id="top-menu-g3">Literacy teaching studios</span>
+          <a href="packets-chain-teach.html">Teach Word Chaining</a>
+          <a href="packets-spelling-teach.html">Teach Spelling &amp; Dictation</a>
+          <a href="packets-morphology-teach.html">Teach Multisyllabic Words &amp; Morphology</a>
+          <a href="packets-vocab-teach.html">Teach Vocabulary (On Screen)</a>
+          <a href="packets-fluency-teach.html">Teach Fluency &amp; Echo Reading</a>
+          <a href="packets-sentence-teach.html">Teach Sentence Building</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g4">
+          <span class="top-menu-label" id="top-menu-g4">Math &amp; STEM</span>
+          <a href="packets-math.html">Math Hub &amp; Tool Chooser</a>
           <a href="packets-math-pathway.html">Guided Math Pathway</a>
           <a href="packets-math-practice.html">Math Fact Practice</a>
-          <a href="packets-math-teach.html">Teach Math Facts (On Screen)</a>
+          <a href="packets-check.html">Math Check</a>
+          <a href="packets-manipulatives.html">Visual Math Manipulatives</a>
           <a href="packets-math-routines.html">Visual Math Lessons</a>
+          <a href="packets-math-studio.html">Math Intervention Studio</a>
+          <a href="packets-math-placement.html">Math Practice-Track Check (Grades 6–12)</a>
+          <a href="packets-math-secondary.html">Secondary Math Practice Maker (Grades 6–12)</a>
+          <a href="packets-stem-lab.html">STEM Quick Checks</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g5">
+          <span class="top-menu-label" id="top-menu-g5">Math teaching studios</span>
+          <a href="packets-math-teach.html">Teach Math Facts (On Screen)</a>
           <a href="packets-place-value-teach.html">Teach Place Value &amp; Regrouping</a>
           <a href="packets-area-model-teach.html">Teach Multiplication Area Models</a>
           <a href="packets-word-problem-teach.html">Teach Word-Problem Schemas</a>
@@ -70,16 +86,14 @@
           <a href="packets-time-teach.html">Teach Clocks &amp; Elapsed Time</a>
           <a href="packets-balance-teach.html">Teach Balance-Scale Equations</a>
           <a href="packets-number-line-teach.html">Teach Open Number Lines &amp; Integers</a>
-          <a href="packets-coord-teach.html">Coordinate Plane &amp; Linear Studio</a>
-          <a href="packets-ratio-teach.html">Ratios &amp; Double Number Line Studio</a>
-          <a href="packets-geom-teach.html">Geometry, Angles &amp; Volume Studio</a>
-          <a href="packets-data-teach.html">Data, Statistics &amp; Probability Studio</a>
-          <a href="packets-check.html">Math Check</a>
-          <a href="packets-manipulatives.html">Visual Math Manipulatives</a>
-          <a href="packets-math-studio.html">Math Intervention Studio</a>
-          <a href="packets-math-placement.html">6–12 Math Placement</a>
-          <a href="packets-math-secondary.html">Secondary Math Studio (6–12)</a>
-          <a href="packets-stem-suite.html">10-Lab NGSS STEM Suite Hub</a>
+          <a href="packets-ratio-teach.html">Teach Ratios &amp; Double Number Lines</a>
+          <a href="packets-coord-teach.html">Teach Coordinate Plane &amp; Linear Slope</a>
+          <a href="packets-geom-teach.html">Teach Geometry, Angles &amp; Volume</a>
+          <a href="packets-data-teach.html">Teach Data, Statistics &amp; Probability</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g6">
+          <span class="top-menu-label" id="top-menu-g6">STEM labs</span>
+          <a href="packets-stem-suite.html">STEM Labs (Grades 6–12)</a>
           <a href="packets-graphcalc.html">Accessible Graphing Calculator</a>
           <a href="packets-algebra.html">Algebra &amp; Equation Lab</a>
           <a href="packets-stats.html">Statistics &amp; Data Lab</a>
@@ -90,19 +104,19 @@
           <a href="packets-chemistry.html">Chemistry &amp; Equation Balancing Lab</a>
           <a href="packets-genetics.html">Genetics &amp; Punnett Square Lab</a>
           <a href="packets-dna.html">DNA &amp; CRISPR Lab</a>
-          <a href="packets-stem-lab.html">STEM Quick Checks</a>
         </div>
-        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g4">
-          <span class="top-menu-label" id="top-menu-g4">Life skills, communication &amp; focus</span>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g7">
+          <span class="top-menu-label" id="top-menu-g7">Life skills, communication &amp; focus</span>
           <a href="packets-life-skills.html">Life Skills &amp; Transition</a>
           <a href="packets-aac.html">AAC Boards</a>
           <a href="packets-sel.html">Focus &amp; Calm-Down Tools</a>
         </div>
-        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g5">
-          <span class="top-menu-label" id="top-menu-g5">Packs &amp; playlists</span>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g8">
+          <span class="top-menu-label" id="top-menu-g8">Packs &amp; playlists</span>
           <a href="packets-class.html">Make for my class</a>
-          <a href="packets-desk-cards.html">Multi-Tool QR Desk Cards</a>
           <a href="packets-lesson-block.html">Small-Group Lesson Block</a>
+          <a href="packets-projector.html">Classroom Projector</a>
+          <a href="packets-desk-cards.html">Multi-Tool QR Desk Cards</a>
           <a href="packets-week-planner.html">Weekly Rotation Planner</a>
           <a href="packets-quiz-export.html">Offline Quiz &amp; Paper Exit Ticket</a>
           <a href="packets-packs.html">Starter Pack Library</a>
@@ -110,25 +124,22 @@
           <a href="packets-open.html">Open a practice file</a>
           <a href="packets-compile.html">Bring In from AlloFlow</a>
         </div>
-        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g6">
-          <span class="top-menu-label" id="top-menu-g6">Results</span>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g9">
+          <span class="top-menu-label" id="top-menu-g9">School resources</span>
+          <a href="packets-pilot-kit.html">School Pilot Kit</a>
+          <a href="packets-vpat.html">Accessibility reports &amp; IT brief</a>
+          <a href="packets-typing-vpat.html">Typing accessibility report</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g10">
+          <span class="top-menu-label" id="top-menu-g10">Results</span>
           <a href="packets-results.html">Add up results</a>
-          <a href="packets-my-progress.html" aria-current="page">My Reading &amp; Math Progress (Students)</a>
-          <a href="packets-district-console.html">District Progress Console</a>
+          <a href="packets-my-progress.html" aria-current="page">My progress (reading, math and typing)</a>
+          <a href="packets-district-console.html">Class progress</a>
           <a href="packets-district-setup.html">District Setup</a>
           <a href="packets-rti.html">RTI studies and local norms</a>
           <a href="packets-qr.html">Collect results by QR code</a>
         </div>
-        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g7">
-          <span class="top-menu-label" id="top-menu-g7">Zero-AI District &amp; Pilot Suite</span>
-          <a href="packets-typing.html">Accessible Typing Practice (K–12)</a>
-          <a href="packets-stem-suite.html">10-Lab NGSS STEM Hub (Grades 6–12)</a>
-          <a href="packets-projector.html">Classroom Projector Launch Wall</a>
-          <a href="packets-desk-cards.html">Multi-Tool QR Desk Cards</a>
-          <a href="packets-pilot-kit.html">6-Week District Pilot-in-a-Box</a>
-          <a href="packets-vpat.html">WCAG 2.1 AA VPAT &amp; IT Brief</a>
-        </div>
-            </nav>
+      </nav>
     </details>
     <a class="top-link" href="packets-packs.html">Starter Pack Library</a>
   </div>
@@ -144,7 +155,7 @@
       <li>Nothing is sent. This page cannot connect to anything: the rule below tells the browser to refuse every connection, and the browser enforces it.</li>
       <li>This page runs without AI. Progress bars and next-step guidance come from fixed local rules applied to the answers in your files.</li>
       <li>Nothing is kept on this device unless you turn on <strong>Remember my progress on this device</strong>. When it is on, compact session summaries stay in this browser's local storage on this device only. Pressing <strong>Erase saved progress from this device</strong> deletes them right away. On a shared computer, leave it off.</li>
-      <li>This page loads <span id="file-count">eight</span> files, all from this site: the page itself, two stylesheets (<code>packets.css</code>, <code>packets-my-progress.css</code>), four scripts (<code>packets-page.js</code>, <code>packets_results_reader.js</code>, <code>packets_handoff.js</code>, <code>packets-my-progress.js</code>) and the icon in the browser tab. It loads no fonts, no trackers and nothing from another site.</li>
+      <li>This page loads <span id="file-count">ten</span> files, all from this site: the page itself, three stylesheets (<code>packets.css</code>, <code>packets-my-progress.css</code>, <code>packets-guided-reader.css</code>), five scripts (<code>packets-page.js</code>, <code>packets_guided_reader.js</code>, <code>packets_runtime/packets_results_reader.js</code>, <code>packets_handoff.js</code>, <code>packets-my-progress.js</code>) and the icon in the browser tab. It loads no fonts, no trackers and nothing from another site.</li>
       <li>There are no cookies and nothing to sign in to.</li>
     </ul>
     <p>The rule this page gives your browser. The browser refuses anything the rule does not allow:
@@ -169,7 +180,7 @@
       <a href="packets-math-pathway.html#zen=1">Guided Math Pathway</a>
       <a href="packets-packs.html#path=path_68_math">Math Pathways</a>
     </nav>
-    <h1>My Learning &amp; Growth Backpack</h1>
+    <h1>My progress</h1>
     <p class="progress-lead">Drop your saved weekly results files or Student Backpack here to track Guided Reading (Steps 1–16), Guided Math (Steps 1–20), Story Trail, Accessible Typing, and Standalone STEM Labs at your own pace, and see what to practice next.</p>
     <div id="previous-readers" class="note" hidden></div>
 
@@ -351,10 +362,6 @@
         </section>
       </div>
 
-      <section id="udl-reflection-panel" class="goal-panel no-print" aria-labelledby="udl-reflection-title" data-udl-reflection="1">
-        <h3 id="udl-reflection-title">My practice check-in &amp; focus goal (optional)</h3>
-      </section>
-
       <div id="placement-banner" class="placement-banner" role="region" aria-label="Latest Placement Check recommendation" hidden></div>
       <div id="math-placement-banner" class="placement-banner math-placement-banner" role="region" aria-label="Latest Math Placement Check recommendation" hidden></div>
       <div id="pathway-k5-banner" class="placement-banner" role="region" aria-label="Guided Reading Pathway progress" hidden></div>
@@ -362,7 +369,11 @@
       <div id="typing-pathway-banner" class="placement-banner" role="region" aria-label="Accessible Typing Practice progress" hidden></div>
       <div id="stem-labs-banner" class="placement-banner math-placement-banner" role="region" aria-label="Standalone STEM and Math Labs progress" hidden></div>
 
-      <section class="strand-section" aria-labelledby="strands-title">
+      <section id="udl-reflection-panel" class="goal-panel no-print" aria-labelledby="udl-reflection-title" data-udl-reflection="1">
+        <h3 id="udl-reflection-title">My practice check-in &amp; focus goal (optional)</h3>
+      </section>
+
+      <section id="reading-strand-section" class="strand-section" aria-labelledby="strands-title">
         <h3 id="strands-title">Progress by reading strand</h3>
         <p class="hint">First-try accuracy and hint usage guide your next step for each skill strand.</p>
         <div id="strand-grid" class="strand-grid"></div>

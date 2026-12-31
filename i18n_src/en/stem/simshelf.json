@@ -93,6 +93,9 @@
     "study_views": "Inquiry stage views",
     "study_leg_pred": "1 · Predict first",
     "study_leg_exp": "2 · Explore sim",
-    "study_leg_ex": "3 · Explain & check"
+    "study_leg_ex": "3 · Explain & check",
+    "print_sheet_btn": "Lab Sheet",
+    "print_sheet_aria": "Download printable Sim Shelf POE lab sheet (.html)",
+    "print_sheet_sr": "Downloaded printable Sim Shelf lab sheet."
   }
 }

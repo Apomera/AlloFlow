@@ -7081,7 +7081,12 @@
       "whisper_ready": "✓ Whisper pretas",
       "whisper_speech_recognition": "Parolrekono per Whisper",
       "whisper_unavailable_for_this_language": "Whisper ne disponeblas por ĉi tiu lingvo"
-    }
+    },
+    "practice_files": "Rapidaj ekzercdosieroj",
+    "practice_web_hint": "Konektiĝu la unuan fojon. Konservu la lanĉilon kaj vian ekzercdosieron aparte por senreta uzo.",
+    "practice_desktop_hint": "Ekzerciloj estas inkluzivitaj sur ĉi tiu aparato. Konservu la ekzercdosieron por uzi ĝin senrete.",
+    "practice_open_saved": "Malfermi konservitan ekzercdosieron",
+    "practice_same_tab": "Malfermi ilojn en ĉi tiu langeto"
   },
   "guided": {
     "indicator_title": "Gvidata Reĝimo",
@@ -15889,7 +15894,8 @@
     "study_sheet_fold_note": "Faldu la paĝon malantaŭen laŭ la strekita linio por kaŝi la signifojn. Diru ĉiun signifon, poste kontrolu.",
     "study_sheet_customize_label": "Adapti la studfolion",
     "study_sheet_customize": "Adapti",
-    "study_sheet_options": "Montri sur la studfolio"
+    "study_sheet_options": "Montri sur la studfolio",
+    "sort_filter": "Ordigi kaj filtri"
   },
   "text_tools": {
     "click_to_add": "Alklaku por aldoni al glosaro",
@@ -17939,7 +17945,16 @@
     "cloze_reset_confirm": "Viŝi finitajn respondojn",
     "cloze_reset_description": "Finitaj malplenaĵoj denove estos malplenaj. Via pasaĵo kaj vortbanko restas disponeblaj.",
     "cloze_reset_title": "Ĉu rekomencigi finitajn respondojn?",
-    "cloze_reset_done": "Finitaj respondoj viŝitaj."
+    "cloze_reset_done": "Finitaj respondoj viŝitaj.",
+    "role_linked_original": "Konservita originalo estas ligita. Komparu ĝin antaŭ ol kunhavigi.",
+    "role_source_unverified": "La konservita fonto ne povis esti kontrolita. Kontrolu ĝin antaŭ ol kunhavigi.",
+    "role_source_ambiguous": "Pli ol unu fonto kongruas kun ĉi tiu referenco. Kontrolu la konservitajn legaĵojn antaŭ ol kunhavigi.",
+    "review_saved_readings": "Kompari konservitajn legaĵojn",
+    "review_choose_reading": "Elekti konservitan legaĵon",
+    "review_selected_reading": "Elektita legaĵo",
+    "review_source_help": "Malfermu la kongruan legaĵon en via leciono aŭ aldonu la originalan tekston. Poste reviziu ambaŭ versiojn antaŭ ol kunhavigi.",
+    "student_source_missing": "Originalo ne kaptita.",
+    "offline_reading_downloaded": "Senreta legokopio en HTML elŝutita."
   },
   "quiz": {
     "live_student": {
@@ -18407,7 +18422,8 @@
       "saving": "Konservante viajn respondojn…",
       "submission_failed": "Via takso ne estis sendita, ĉar ĉi tiu retumilo ne povis konservi ĝin. Tenu ĉi tiun paĝon malfermita, elŝutu vian malneton, aŭ reprovu sendi, kiam loka konservado denove eblos.",
       "unsaved": "Viaj plej novaj respondoj ne estas konservitaj sur ĉi tiu aparato.",
-      "use_saved": "Uzi konservitajn respondojn"
+      "use_saved": "Uzi konservitajn respondojn",
+      "label": "Malneto de kvizo"
     },
     "earlier_version_note": "Via konservita laboro el pli frua versio de ĉi tiu tasko disponeblas por elŝuto. La demandoj ŝanĝiĝis, do ĉi tiuj respondoj estis konservitaj aparte.",
     "earlier_work_note": "Pli frua konservita laboro disponeblas por ĉi tiu demandaro. Ĝi povas aparteni al alia tasko aŭ al pli frua versio, do ĝi ne estis aldonita al ĉi tiu provo.",
@@ -19218,7 +19234,8 @@
       "type_fill_blank": "Plenigu la malplenon",
       "type_self_explanation": "Klarigu vian rezonadon",
       "type_short_answer": "Mallonga skriba respondo",
-      "type_to_enable_submit": "Tajpu respondon por ebligi sendon"
+      "type_to_enable_submit": "Tajpu respondon por ebligi sendon",
+      "next_unanswered": "Sekva nerespondita"
     },
     "total_score": ":score el :maxScore ĝustaj",
     "your_reflection_aria": "Via pripenso",
@@ -19259,7 +19276,58 @@
     "settings_drawer": "Agordoj, antaŭrigardo kaj eksporto",
     "skip_to_questions": "Salti al la demandoj",
     "student_view_help": "Respondu la subajn demandojn. Vi povas revizii viajn respondojn antaŭ sendo.",
-    "student_view_title": "Via taksado"
+    "student_view_title": "Via taksado",
+    "teacher_actions": "Prezenti, ludi, redakti kaj respondŝlosilo",
+    "change_review": {
+      "conflict": "La respondteksto kaj la konservita elektonumero malkongruas. Reviziu la ŝlosilon por ĉi tiu demando.",
+      "review_suggestion": "Revizii proponitan ŝlosilon por D{n}",
+      "check": "Kontroli nur D{n}",
+      "rewrite": "Reskribi nur D{n}",
+      "correct": "Korekti la ŝlosilon por D{n}",
+      "compare": "Kompari ŝanĝojn",
+      "all": "Ripari la tutan taksadon",
+      "whole_warning": "Ĉi tio povas reskribi ĉiun demandon, respondelekton kaj klarigon. Vi povas kompari la proponitan taksadon antaŭ ol konservi.",
+      "media": "Enkorpigita dosiero",
+      "type": "Demandotipo",
+      "prompt": "Demando",
+      "position": "Numero de ĝusta elekto",
+      "answers": "Ĝustaj respondoj",
+      "explanation": "Klarigo",
+      "rationale": "Kialo",
+      "feedback": "Reago",
+      "option_feedback": "Reago por ĉiu elekto",
+      "previous_check": "Antaŭa faktokontrolo",
+      "verdict": "Kontrola stato",
+      "concept": "Koncepto",
+      "updated": "{name} (ĝisdatigita)",
+      "question": "Demando {n}",
+      "all_title": "Revizii la tutan taksadon",
+      "item_title": "Revizii ŝanĝojn al demando {n}",
+      "count": "{changed} demandoj ŝanĝitaj aŭ aldonitaj. Reviziu ĉiun ŝanĝon antaŭ ol konservi.",
+      "limited": "Nur demando {n} ŝanĝiĝos. Ĉiuj aliaj demandoj restos tiaj, kiaj ili estas.",
+      "verify_note": "Kontrolu ke la klarigo kaj elekto-reagoj ankoraŭ kongruas kun la respondo. Rulu la faktokontrolon denove por kontroli la novan ŝlosilon.",
+      "drafted": "La antaŭa kontrolo provizis ĉi tiun malnetan klarigon. Redaktu ĝin antaŭ ol kunhavigi kun lernantoj.",
+      "reuse": "Uzi la antaŭan kontrolon kiel malneton",
+      "restore_note": "Uzi la originalan klarigon",
+      "removal": "Mi reviziis la klarigojn aŭ reagojn kiuj estos forigitaj.",
+      "stale": "Ĉi tiu demando aŭ taksado ŝanĝiĝis dum revizio. Fermu ĉi tiun komparon kaj rekomencu.",
+      "saving": "Konservante…",
+      "save_all": "Konservi ĉiujn ŝanĝojn",
+      "failed": "La ŝanĝo ne povis esti kontrolita. Via nuna laboro estis konservita. Remalfermu la demandon por provi denove.",
+      "invalid": "La proponitaj demandoj malsukcesis la kontrolojn de respondŝlosilo aŭ formato. Via taksado estis konservita.",
+      "restored": "Originalo restarigita.",
+      "unconfirmed": "La ŝanĝo ankoraŭ ne estas konfirmita. Kontrolu la nunan demandon antaŭ ol provi denove.",
+      "saved_all": "Ŝanĝoj aplikitaj al ĉi tiu taksado.",
+      "saved": "Ŝanĝoj aplikitaj al demando {n}.",
+      "undo_all": "Malfari ĉiujn ŝanĝojn",
+      "undo": "Malfari demandon {n}",
+      "incomplete": "La respondo estis nekompleta aŭ ŝanĝis la demandaron. Via originala taksado estis konservita.",
+      "compare_checks": "Kompari kontrolojn por D{n}",
+      "earlier_check": "Uzi pli fruan vortumon",
+      "latest_check": "Uzi plej novan vortumon",
+      "check_diff": "Vortumo de faktokontrolo",
+      "note_only": "Reviziu la klarigon antaŭ ol kunhavigi ĝin kun lernantoj. Konservi ĉi tie gardas la nunan respondon kaj la plej novan kontrolon."
+    }
   },
   "outline": {
     "title": "Vida Organizilo",
@@ -20164,7 +20232,28 @@
     "adapt_only_original": "Nur en la originalo",
     "adapt_only_adapted": "Nur en la adaptaĵo",
     "adapt_review_more": "kaj {count} pliaj",
-    "edit_original_note": "Redakti la originalon ŝanĝas la fontan tekston. Por fari apartan kopion, elektu Farite kaj alĝustigu la legnivelon."
+    "edit_original_note": "Redakti la originalon ŝanĝas la fontan tekston. Por fari apartan kopion, elektu Farite kaj alĝustigu la legnivelon.",
+    "fit_both": "Ambaŭ taksoj",
+    "fit_review": "Legopostuloj",
+    "fit_status_above": "Super celo",
+    "fit_status_within": "Ene de celo",
+    "fit_status_below": "Sub celo",
+    "fit_reference": "Cela intervalo {range}",
+    "fit_details": "Mezumo de frazoj kaj vortoj",
+    "fit_next": "Provu ĉi tion",
+    "fit_split": "Paŭzu post ĉiu ideo en longa frazo. Petu lernantojn rediri ĝin antaŭ ol daŭrigi.",
+    "fit_term": "Enkonduku “{term}” per ekzemplo antaŭ legado. Petu lernantojn trovi ĝin en kunteksto.",
+    "fit_background": "Demandu kion lernantoj jam scias pri “{term}” antaŭ ol ili legas.",
+    "fit_background_general": "Antaŭrigardu la ĉefan ideon kaj demandu kiuj vortoj bezonas klarigon.",
+    "fit_connect": "Petu lernantojn klarigi “{term}” per siaj propraj vortoj.",
+    "fit_extend": "Demandu lernantojn kiuj detaloj subtenas la ĉefan ideon kaj kiel ili ligiĝas.",
+    "fit_contrast": "La taksoj malsamas.",
+    "fit_checked": "Detala kontrolo",
+    "fit_check_first": "Petu lernantojn parafrazi mallongan parton antaŭ ol decidi ĉu adapti ĝin.",
+    "fit_average_words": "Frazoj havas averaĝe {value} vortojn. Celu ĉirkaŭ {max} aŭ malpli.",
+    "fit_average_syllables": "Vortoj havas averaĝe {value} silabojn. Celu ĉirkaŭ {max} aŭ malpli.",
+    "brief_html_downloaded": "Resumo de analizo en HTML elŝutita.",
+    "reading_copy_html_downloaded": "Legokopio en HTML elŝutita."
   },
   "udl_advice": {
     "title": "UDL-Strategio",
@@ -21917,7 +22006,12 @@
       "left_out_add_teacher_copy": "Aldoni instruistan kopion",
       "left_out_interactive": "(interaga: eksportas el sia propra ilo)",
       "left_out_details": "Detaloj",
-      "left_out_dismiss": "Kaŝi ĉi tiun avizon"
+      "left_out_dismiss": "Kaŝi ĉi tiun avizon",
+      "preview_estimate": "Antaŭrigarda takso",
+      "preview_pages": "Antaŭrigardi paĝojn",
+      "print_page_hint": "Antaŭrigardaj paĝoj estas taksoj. Kontrolu la finan paĝnombron en la presa fenestro.",
+      "review_resources": "Revizii rimedojn ({included} el {total})",
+      "more_tabs": "Pliaj langetoj"
     },
     "ims_student_copy_only": "La IMS-pakaĵo enhavas nur la lernantan kopion. Sekcioj nur por instruistoj, kiel respondoŝlosilo aŭ lecionplano, estis forlasitaj. Uzu Elŝuti HTML por la privata instruista kopio.",
     "worksheet_page_per_activity": "Komenci ĉiun aktivecon sur nova paĝo",
@@ -26450,7 +26544,8 @@
     "ppt_skipped": "{count} rimedo(j) ne havas lumbildan formaton kaj estis preterlasita(j) el la prezento: {titles}. Uzu la HTML-eksporton por ili.",
     "ppt_teacher_only_left_out": "Ĉi tiu estas lernanta prezento, do {count} instruista(j) rimedo(j) estis preterlasita(j): {titles}. Ŝaltu Instruistan ŝlosilon por inkluzivi ilin.",
     "qti_images_packaged": "{count} bildo(j) estas pakita(j) en ĉi tiu QTI-dosiero. Kontrolu ilin post importo, ĉar kelkaj LMS-oj ne importas kvizbildojn.",
-    "qti_images_omitted": "{count} bildo(j) ne povis esti pakita(j) (nur bildoj konservitaj ene de la kvizo povas kunvojaĝi), do tiuj demandoj aŭ elektoj aperas sen sia bildo."
+    "qti_images_omitted": "{count} bildo(j) ne povis esti pakita(j) (nur bildoj konservitaj ene de la kvizo povas kunvojaĝi), do tiuj demandoj aŭ elektoj aperas sen sia bildo.",
+    "ims_key_strip_stopped": "IMS-eksporto haltis: ne eblis konfirmi, ke la respondŝlosiloj de la instruisto estas forigitaj."
   },
   "output": {
     "this_activity": "ĉi tiun agadon",
@@ -27072,12 +27167,25 @@
       "desktop_title": "Labortabla LAN, loka antaŭrigardo kaj distrikta servilo",
       "desktop": "En la labortabla regejo elektu LAN por klaso en atingebla loka reto. Sama nomo de Wi-Fi ne garantias aliron. Loka antaŭrigardo estas por sola provludo. Distrikta servilo estas estonta opcio.",
       "offline_title": "Viva konekto ne necesas",
-      "offline": "Por memstara laboro uzu sube leciondosieron aŭ presaĵojn. Lernantoj laboras laŭ propra ritmo sen viva partoprenlisto aŭ aŭtomata transdono."
+      "offline": "Por memstara laboro uzu sube leciondosieron aŭ presaĵojn. Lernantoj laboras laŭ propra ritmo sen viva partoprenlisto aŭ aŭtomata transdono.",
+      "canvas_help": "Gvidilo de Google pri kunhavigo en Canvas",
+      "canvas_materials": "Uzu ĉi tie nur publikajn lecionajn materialojn. Forlasu nomojn kaj lernantajn registrojn.",
+      "canvas_options": "Por lernanta laboro, elektu Senretajn Pakojn aŭ distrikte administratan Poŝtkeston de Apps Script aŭ Domajnan Portalon.",
+      "canvas_public": "Ĉiu kun la publika ligilo al ĉi tiu pluruzanta Canvas-aplikaĵo povas vidi aŭ ŝanĝi ĝiajn kunhavigitajn datumojn. Via lerneja distrikto ne administras ĉi tiun Canvas-datumbazon."
     },
     "how_to_share_badge": "Kiel vi volas kunhavigi?",
     "section_canvas_live": "Vive en Gemini Canvas",
     "section_school_server": "Lerneja servilo aŭ loka reto",
-    "other_ways_summary": "Aliaj manieroj instrui vive aŭ kunhavigi"
+    "other_ways_summary": "Aliaj manieroj instrui vive aŭ kunhavigi",
+    "switch_check_file": "Kontrolu ke via dosiero elŝutiĝis antaŭ ol foriri. Nuligu por teni vian nunan laboron malfermita.",
+    "switch_join": "Aliĝi al nova klaso",
+    "switch_join_title": "Ĉu vi pretas aliĝi al la nova klaso?",
+    "switch_save_file": "Konservi mian laboron",
+    "switch_save_message": "Aliĝo al la nova klaso anstataŭigos la rimedojn kaj respondojn en ĉi tiu langeto. Dosieroj kiujn vi jam konservis restos sur via aparato.",
+    "switch_save_title": "Ĉu konservi vian laboron antaŭ ol ŝanĝi klason?",
+    "switch_without_saving": "Aliĝi sen konservi",
+    "timer_paused": "Paŭzita",
+    "timer_sync_failed": "La klasa tempomezurilo ne povis sinkroniĝi. Kontrolu vian konekton, poste paŭzigu kaj rekomencu."
   },
   "student": {
     "save_banner_title": "Konservu Vian Progreson",
@@ -31314,7 +31422,23 @@
     "protagonist_age_adult": "Plenkreskulo",
     "protagonist_age_older_adult": "Pli aĝa plenkreskulo",
     "protagonist_age_help": "Kiun rolon la lernanto ludas. Aŭtomata sekvas la celnivelon. Legnivelo restas senŝanĝa ambaŭokaze.",
-    "wait_for_class_vote": "Kiam via instruisto malfermos klasan voĉdonadon, vi povos elekti ĉi tie."
+    "wait_for_class_vote": "Kiam via instruisto malfermos klasan voĉdonadon, vi povos elekti ĉi tie.",
+    "class_vote_ai_disabled_toast": "Klasa Voĉdonado restas ŜALTITA dum Lernanta AI estas malŝaltita (ŝaltu Lernantan AI en seancaj agordoj por individuaj lernantaj aventuroj).",
+    "teacher_key_panel_aria": "Privata instruista respondŝlosilo kaj miskomprenoj",
+    "filter_source_paragraphs_aria": "Filtri alineojn de la fonta legaĵo",
+    "filter_source_placeholder": "Trovi ŝlosilvorton aŭ numeron ¶...",
+    "clear_source_filter_aria": "Forigi filtrilon de fontaj alineoj",
+    "rationale_placeholder": "Nedeviga: En ¶__, la teksto klarigas..., do ĉi tiu elekto evitas...",
+    "live_rationale_check_aria": "Realtempa kontrolo de pravigo",
+    "live_draft_check_aria": "Realtempa kontrolo de malneto",
+    "class_vote_ballot_aria": "Balotilo de klasa voĉdonado",
+    "send_idea_teacher_aria": "Sendi skribitan ideon al la instruisto",
+    "write_idea_placeholder": "Skribu vian ideon por la sekva paŝo...",
+    "write_idea_aria": "Skribu vian ideon por la sekva paŝo",
+    "class_ideas_voting_aria": "Klasaj ideoj kaj rangigita voĉdonado",
+    "voting_method_aria": "Voĉdona metodo",
+    "voting_timer_aria": "Voĉdona tempomezurilo",
+    "vote_timer_aria": "Tempomezurilo de voĉdono"
   },
   "grades": {
     "k": "Infanĝardeno",
@@ -31998,7 +32122,8 @@
     "guided_resume_short": "Daŭrigi gvidatan",
     "guided_resume_step": "Paŝo {n}",
     "reading_tools_open": "Malfermi Legilojn",
-    "reading_tools_close": "Fermi Legilojn"
+    "reading_tools_close": "Fermi Legilojn",
+    "setup_wizard": "Agorda sorĉisto"
   },
   "about": {
     "title": "Pri AlloFlow",
@@ -37543,7 +37668,27 @@
     "book_expand": "Montri laboron",
     "book_delete": "Forigi el loka notlibro",
     "book_empty": "Ankoraŭ neniuj konservitaj notoj. Prijuĝu kelkajn transdonojn kaj alklaku \"💾 Konservi ĉiujn prijuĝitajn\" aŭ la laŭlinian butonon \"Konservi en notlibro\" por plenigi ĉi tiun liston.",
-    "rehearsal_material": "Instrukcioj por ekzerci"
+    "rehearsal_material": "Instrukcioj por ekzerci",
+    "ph_course": "ekz. Matematiko de la 4-a klaso",
+    "ph_sender": "ekz. S-ro Alvarez",
+    "ph_student_note": "ekz. [Student] kontribuis pripensitajn ideojn dum nia para diskuto.",
+    "ph_family_action": "ekz. Bonvolu subskribi kaj resendi la legoprotokolon ĝis vendredo, aŭ sciigu min se vi preferas telefonvokon.",
+    "ph_lesson_topic": "ekz. Plurpaŝa praktiko pri frakcioj kaj elirkontrolo",
+    "ph_video_title": "ekz. Kiel moviĝas la akvociklo",
+    "ph_transcript": "Algluu frazojn de la transskribo ĉi tie por krei demandojn kaj respondŝlosilon...",
+    "ph_concepts": "ekz. Ekvivalentaj frakcioj, gravito, persvada pruvo",
+    "ph_interests": "ekz. Futbalo, bakado, videoludoj, tajdoj de Casco Bay",
+    "ph_objective": "ekz. Klarigi kaŭzon kaj efikon per unu ekzemplo",
+    "ph_criteria": "ekz. Klareco de tezo, pruvo el unuaranga fonto, kontraŭargumento, ortografio kaj gramatiko",
+    "ph_writing_sample": "Algluu anonimigitan lernantan skribaĵon ĉi tie por skizi Fortojn, Kreskopunktojn kaj Konkretajn Sekvajn Paŝojn...",
+    "ph_standard": "ekz. MS-PS1-4: Evoluigi modelon kiu antaŭdiras kaj priskribas ŝanĝojn en partikla movado, temperaturo kaj stato de pura substanco...",
+    "ph_dok_topic": "ekz. Unuarangaj fontoj pri civilaj rajtoj, linearaj deklivoj, akvociklo",
+    "ph_dok_excerpt": "Algluu mallongan eltiraĵon aŭ ĉefajn klasajn faktojn por ankri la demandojn DOK 1–4...",
+    "ph_unit_topics": "ekz. Frakcioj, Ekosistemoj, Usona Revolucio",
+    "ph_vocab_words": "ekz. numeratoro, denominatoro, ekvivalenta, referencpunkto",
+    "ph_unit_title": "ekz. Unuo 4 Ekvivalentaj Frakcioj",
+    "ph_coach_topic": "ekz. Ekvivalentaj frakcioj, Harriet Tubman, revizio de persvada eseo",
+    "ph_learner_seat": "ekz. Sidloko 14 aŭ Lernanto A"
   },
   "report_writer": {
     "loading": "Ŝargado de Report Writer...",
@@ -38291,7 +38436,9 @@
     "set_aside_cancel": "Nuligi",
     "set_aside_note": "Flankenmetita de la klinikisto: {reason}",
     "set_aside_undo": "Malfari",
-    "set_aside_count": "{count} ne-AI-trovaĵo(j) flankenmetitaj de la klinikisto, ĉiu kun kialo."
+    "set_aside_count": "{count} ne-AI-trovaĵo(j) flankenmetitaj de la klinikisto, ĉiu kun kialo.",
+    "toast_json_size_limit": "Raporta JSON superas la limon de 2 MB",
+    "toast_could_not_read_file": "Ne eblis legi la dosieron"
   },
   "learning_hub": {
     "title": "Lerniloj",
@@ -39895,7 +40042,7 @@
     "image_provider_aria": "Provizanto de bilda generado",
     "guided_card_canvas_title": "Uzu AlloFlow ene de Gemini Canvas",
     "guided_card_canvas_badge": "Sen agordo",
-    "guided_card_canvas_body": "La plej facila vojo akiri AI: malfermu AlloFlow ene de Google Gemini. Senpage kun Google-konto, uzante la ĉiutagan kvoton de via Gemini-plano (personaj, edukaj, aŭ pagataj planoj ĉiuj funkcias). Nenio instalenda kaj neniu ŝlosilo administrenda.",
+    "guided_card_canvas_body": "Uzu nur publikajn lecionmaterialojn. Forlasu nomojn kaj registrojn de lernantoj. Lerneja ensaluto ne konfirmas distriktan aprobon por komuna Canvas-konservejo aŭ AI-petoj.",
     "guided_card_canvas_req": "Malfermas gemini.google.com en nova langeto. Plandetaloj ĉe google.com/gemini",
     "guided_back": "Reen",
     "guided_card_gemini_badge": "Rekomendita",
@@ -39921,7 +40068,7 @@
     "gemini_images_note": "La senpaga Google API-nivelo ne inkluzivas bildgeneradon. Ĉiu teksta ilo funkcias: lecionoj, demandoj, tradukado, nivelado, terminaroj. La iloj kiuj DESENIS ion ne faros, sur libera ŝlosilo.",
     "guided_card_connect_body": "Ĉu jam uzas LM Studio, Ollama aŭ LocalAI sur ĉi tiu komputilo? Konektu ĝin.",
     "guided_card_connect_title": "AI-apliko, kiun mi jam funkcias",
-    "guided_card_gemini_body": "Plej bona kvalito kaj rapideco. Funkcias en la nubo de Google per senpaga ŝlosilo — ni gvidos vin por akiri unu (ĉirkaŭ 2 minutoj).",
+    "guided_card_gemini_body": "Konektiĝu per Gemini API-ŝlosilo. Kontrolu la apartajn API-kondiĉojn kaj kiel ĉi tiu aparato konservas ŝlosilojn antaŭ ol enigi unu. Tenu lernantajn registrojn ekster petoj.",
     "guided_card_gemini_req": "Funkcias ie ajn · bezonas interreton",
     "guided_card_gemini_title": "Google Gemini",
     "guided_card_private_badge": "Plej privata",
@@ -40012,7 +40159,7 @@
     "key_lock_wait": "Tro da malĝustaj provoj. Bonvolu atendi momenton antaŭ ol provi denove.",
     "key_terms_age": "Ĉiu AI-provizanto fiksas siajn proprajn regulojn por neplenaĝuloj kaj pri kiel ĝi traktas tion kion vi sendas. Kontrolu ilin antaŭ konekti. AlloFlow neniam uzas ĉi tiun ŝlosilon en lernanta reĝimo, en ajna aparato.",
     "key_terms_kicker": "Nur por instruistoj",
-    "key_terms_review": "La kondiĉoj de Gemini API de Google postulas ke uzantoj estu 18-jaraj aŭ pli aĝaj kaj limigas uzon en aplikaĵoj probable atingataj de personoj sub 18. En la senpaga nivelo, homoj ĉe Google povas revizii kion vi sendas, kaj Google povas uzi ĝin por plibonigi siajn produktojn. Preterlasu lernantajn nomojn kaj personajn detalojn, aŭ ŝaltu fakturadon por ĉi tiu ŝlosilo: Google ne uzas pagitnivelajn instigojn tiel.",
+    "key_terms_review": "Google postulas, ke uzantoj de la API havu almenaŭ 18 jarojn, kaj limigas uzon en aplikaĵoj, kiujn homoj sub 18 jaroj verŝajne uzos.",
     "wolfram_unused_note": "Neniu ilo ankoraŭ uzas ĉi tion. Ĝi konserviĝas nur en ĉi tiu aparato; malplenigu la keston por forigi ĝin.",
     "auto_vision_model": "Aŭtomata (kongruigi defaŭlton / moondream por Ollama)",
     "student_blocked_body": "AI-agordoj kaj API-ŝlosiloj estas malŝaltitaj por ĉi tiu lernanta sesio. Vi povas daŭre uzi ĉiujn eksterretajn kaj de instruisto preparitajn lernagadojn.",
@@ -40038,7 +40185,10 @@
     "vision_model_aria": "Vida AI-modelo",
     "vision_model_hint": "(bildanalizo / OCR)",
     "vision_model_label": "Vida Modelo",
-    "personal_key_notice": "Via ŝlosilo estas nur por via propra uzo. Lernantoj uzu AI per la Gemini de via lernejo, kun aprobo de via distrikto."
+    "personal_key_notice": "Via ŝlosilo estas nur por via propra uzo. Lernantoj uzu AI per la Gemini de via lernejo, kun aprobo de via distrikto.",
+    "key_terms_education": "Google AI Studio estas aldona servo ekster la interkonsento pri datumprilaborado (DPA) de Google Workspace for Education. Ĝiaj ŝlosiloj uzas apartajn kondiĉojn de Gemini Developer API. En la senpaga US-nivelo, homoj povas revizii demandojn kaj respondojn, kaj Google povas uzi ilin por plibonigi modelojn. Neniam sendu informojn kiuj identigas lernantojn, eĉ kiam pagado estas ŝaltita.",
+    "key_terms_link": "Legu la kondiĉojn de Gemini API de Google",
+    "key_terms_unlocked": "Ĉi tiu retumilo povas konservi ŝlosilon sen ĉifrado. Uzu nur aprobitan privatan aparaton kaj forigu vian ŝlosilon post uzo."
   },
   "diff_view": {
     "title": "Fonta PDF ↔ Riparita HTML · Diferenco",
@@ -41420,7 +41570,19 @@
       "wikisource": "Wikisource"
     },
     "cancelled_short": "Stopped",
-    "preparing_tools": "Loading lesson generation tools..."
+    "preparing_tools": "Loading lesson generation tools...",
+    "cinematic_studio_title": "Kinostudio",
+    "submission_inbox_title": "Enirkesto de sendaĵoj",
+    "reading_no_match": "Mi ankoraŭ ne povis trovi fortan kongruon",
+    "reading_match": "Mi trovis bonan kongruon",
+    "reading_index_loading": "La biblioteka indekso ankoraŭ ŝargiĝas. Provu tiun temon denove post momento.",
+    "stem_named_unavailable": "Ĉi tiu versio ne povas salti rekte al nomita ilo.",
+    "stem_name_prompt": "Nomu ilon kaj mi povos iri rekte al ĝi.",
+    "stem_catalog_unavailable": "La katalogo de iloj ne estis disponebla, do foliumu la liston.",
+    "word_sounds_goal_request": "Malfermante Vortsonojn kun viaj celoj en Priskribu viajn celojn. Premu Sugestu lecionon, poste reviziu ĝin antaŭ ol uzi ĝin.",
+    "canvas_setup_request": "Malfermante AI-agordon. La unua karto klarigas uzi AlloFlow ene de Gemini Canvas sen agordado.",
+    "block_suggestions_request": "Malfermante Dokument-konstruilon. Serĉu Bloksugestojn en la emfazita panelo proksime al la supro.",
+    "poll_review_before_broadcast": "Reviziu ĝin antaŭ ol dissendi. Nenio estas sendita."
   },
   "palette": {
     "aria": "AlloFlow komandopaletro",
@@ -41484,7 +41646,7 @@
     "expand_progress": "Expand progress details",
     "minimize_progress": "Minimize progress to a compact tab",
     "progress_failed": "failed",
-    "progress_left": "left",
+    "progress_left": "restas",
     "progress_paused": "Paused",
     "progress_ready": "ready",
     "row_failed": "failed",
@@ -43676,7 +43838,14 @@
     "offline_hint": "Redaktado malŝaltas kunhavigon. Ĉi tiu aparato povas konservi malneton. Kontrolu vian laboron antaŭ ol kunhavigi.",
     "offline_withheld": "Ĉi tiu skribado estas ekskludita el via sekva sendo kaj presaĵo.",
     "offline_shared": "Ĉi tiu skribado estos inkludita. Antaŭaj kopioj konservas kion vi kunhavigis tiam.",
-    "offline_app_goal": "Finu ludajn kaj XP-celojn en AlloFlow. Ili ne kalkuliĝas en ĉi tiu papera aŭ senreta kontrolisto."
+    "offline_app_goal": "Finu ludajn kaj XP-celojn en AlloFlow. Ili ne kalkuliĝas en ĉi tiu papera aŭ senreta kontrolisto.",
+    "audio_muted": "La sono estas malŝaltita. Ŝaltu voĉlegadon en AlloFlow por aŭskulti.",
+    "audio_unavailable": "Voĉlegado ne disponeblas nuntempe. Provu denove aŭ legu la tekston sur la ekrano.",
+    "listen_to_task": "Aŭskulti la taskon",
+    "offline_html": "por senreta uzo (HTML)",
+    "open_picture": "Malfermi bildon",
+    "save_checklist": "Konservi kontrolliston",
+    "short_goal": "Mallonga leciona celo"
   },
   "universal": {
     "report_language_note": "Raportoj por instruistoj, kiel la fontkontrolo, uzas la aplikaĵan lingvon.",
@@ -50131,7 +50300,8 @@
     "role_teacher_lower": "instruistoj",
     "section_all": "Ĉiuj",
     "read_a_book": "Legi libron",
-    "explore_a_lab": "Esplori laboratorion"
+    "explore_a_lab": "Esplori laboratorion",
+    "ai_tools_unavailable": "Iloj kiuj bezonas AI estas kaŝitaj en ĉi tiu seanco."
   },
   "lesson_import": {
     "activities_description": "Slides and source material import, but proprietary polls, word clouds, drawing prompts, AI feedback, and response data do not. Recreate those as AlloFlow activities, then launch them from the Live Dashboard while teaching.",
@@ -55282,7 +55452,28 @@
     "scanning_speed": "Skanrapido",
     "exit_scanning_mode": "Eliri el skanreĝimo",
     "close_symbol_studio": "Fermi Simbolstudion",
-    "studio_sections": "Sekcioj de studio"
+    "studio_sections": "Sekcioj de studio",
+    "vs_open_aria": "Malfermi Vidajn Subtenojn kaj Taskanalizon",
+    "vs_exported_html_toast": "Eksportita senskripta presebla HTML ({file})",
+    "vs_back_quick_boards_aria": "Reiri al Rapidaj Tabuloj",
+    "vs_tools_group_aria": "Iloj por vidaj subtenoj",
+    "vs_learner_code_aria": "Kaŝnomo de lernanta kodo",
+    "vs_language_aria": "Lingvo de vida subteno",
+    "vs_first_panel_aria": "Etikedo de la panelo Unue en Unue-Poste",
+    "vs_then_panel_aria": "Etikedo de la panelo Poste en Unue-Poste",
+    "vs_export_first_then_aria": "Eksporti preseblan HTML de Unue-Poste",
+    "vs_schedule_title_aria": "Titolo de ĉiutaga vida horaro",
+    "vs_schedule_steps_aria": "Paŝoj de ĉiutaga vida horaro",
+    "vs_export_schedule_aria": "Eksporti preseblan HTML de Ĉiutaga Vida Horaro",
+    "vs_reinforcement_target_aria": "Celo de plifortigo",
+    "vs_token_goal_aria": "Pozitiva celo de ĵetonoj",
+    "vs_token_slot_aria": "Vida ĵetonfako {index} el {total}",
+    "vs_export_token_aria": "Eksporti preseblan HTML de Ĵetona Ekonomio",
+    "vs_ta_title_aria": "Titolo de taskanaliza rutino",
+    "vs_chaining_method_aria": "Ĉeniga metodo",
+    "vs_ta_steps_aria": "Paŝoj de taskanalizo",
+    "vs_ta_step_prompt_aria": "Helponivelo por paŝo {step} {trial}",
+    "vs_export_ta_aria": "Eksporti preseblan HTML de Taskanaliza Datumfolio"
   },
   "identifier_redaction": {
     "a11y_review_what_ai_receives": "Review what AI receives",
@@ -57262,7 +57453,55 @@
     "packet_word_work": "Senreta vortekzercado",
     "packet_work_tip": "Elektu lecionvortojn, poste elŝutu la pakaĵon. Malfermu redonitajn dosierojn kaj liston de kodnomoj en Sumigi rezultojn. Nur sumoj revenas al ĉi tiu langeto kiam vi elektas.",
     "packet_prepare": "Prepari pakaĵon",
-    "packet_review": "Sumigi rezultojn"
+    "packet_review": "Sumigi rezultojn",
+    "guide_more_tasks": "Pliaj instruaj taskoj",
+    "guide_hide_tasks": "Kaŝi instruajn taskojn",
+    "start_material_hint": "Algluu tekston, alŝutu dosieron aŭ uzu ligilon aŭ temon.",
+    "start_tool_hint": "Provu vortprovizon, kvizon aŭ matematikon sen teksto.",
+    "resume_lesson": "Daŭrigi lecionon",
+    "example_kept_work": "Via laboro ankoraŭ estas ĉi tie. Komencu novan lecionon por provi la ekzemplon.",
+    "replace_source_sample": "Ĉu anstataŭigi vian tekston per ĉi tiu ekzempla legaĵo?",
+    "delivery_stale": "La leciono ŝanĝiĝis. Reviziu la liston kaj elektu rimedojn denove.",
+    "delivery_no_document": "Elektu almenaŭ unu rimedon markitan Document Builder por antaŭrigardi dokumenton.",
+    "delivery_unavailable": "Lernanta ligilo ne disponeblas por ĉi tiu elekto. Elektu rimedojn markitajn Lernanta Ligilo aŭ uzu dokumentan antaŭrigardon.",
+    "delivery_limit": "Elektu malpli da rimedoj. Lernanta ligilo povas inkluzivi ĝis 25, inkluzive de ligitaj legaĵoj kaj agadoj.",
+    "delivery_cross_unit": "Ligita rimedo apartenas al alia unuo. Ŝaltu al Ĉiuj unuoj por revizii ĝin, aŭ malelektu la agadon kiu bezonas ĝin.",
+    "delivery_count": "{selected} el {total} elektitaj",
+    "delivery_scope": "Viaj elektoj validas por dokumentaj antaŭrigardoj kaj lernantaj ligiloj. Aliaj agoj konservas siajn proprajn agordojn.",
+    "delivery_select": "Elekti rimedojn",
+    "delivery_student_only": "Elekti lernantajn rimedojn",
+    "reset": "Restarigi",
+    "glossary_builtin_opt": "Enkonstruita Vortaro (Senreta)",
+    "done_customizing": "Fini personigon",
+    "more_settings": "Pliaj agordoj",
+    "writer_options": "Vortprovizo, instrukcioj, normoj kaj legnivelo",
+    "separate_source_level": "Agordi alian klason nur por ĉi tiu legaĵo",
+    "write_ai_target_grade_prefix": "Skribante je:",
+    "open_source_editor": "Malfermi plenan redaktilon",
+    "upload_formats": "Demetu dokumenton, lumbildaron, kalkultabelon, bildon, sonon aŭ videodosieron ĉi tie, aŭ elektu dosieron.",
+    "diff_pick_tool": "Elektu agadon en Pliaj opcioj por uzi ĉi tiujn klasojn.",
+    "diff_targets": "Konstrui ĉiun elektitan agadon por {grades}.",
+    "saved_default_active": "Konservita klasa defaŭlto: {grade} · {lang}",
+    "defaults_saved": "Konservita {grade} · {lang} kiel via defaŭlto de Leciona Mapo.",
+    "save_my_default": "Konservi {grade} · {lang} kiel defaŭlton",
+    "blueprint_refine_summary": "Rafini kun AlloBot",
+    "blueprint_refine_draft": "Malneto",
+    "blueprint_add_more_label": "Aldonu al ĉi tiu Skizo, aŭ ŝanĝu ĝin, per AlloBot. Poste elektu Ruli planon denove: finitaj rimedoj estas konservitaj.",
+    "blueprint_refine_label": "Rafinu ĉi tiun Skizon kun AlloBot (aŭ malfermu Babilon por demandoj kaj ŝanĝoj de agordoj):",
+    "blueprint_add_more_placeholder": "ekz., \"aldonu Tempolinion\", \"aldonu duan kvizon\" aŭ \"ŝanĝu la kvizon al DBQ\"",
+    "blueprint_refine_placeholder": "ekz., \"ŝanĝu la kvizon al DBQ\", \"aldonu Tempolinion\" aŭ \"fokusiĝu pli al legkompreno\"",
+    "blueprint_refine_cta": "Rafini Skizon",
+    "more_tool_options_aria": "Personigi opciojn por {tool}",
+    "delivery_attached": "La lernanta ligilo ankaŭ inkluzivas {titles}.",
+    "delivery_hint": "Elekti rimedojn kaj formatojn",
+    "research_settings": "Agordoj",
+    "plan_review_passage": "Reviziu la novan legaĵon antaŭ ol konstrui la planitajn agadojn.",
+    "use_one_tool": "Uzi unu ilon",
+    "add_material_cta": "Aldoni materialon →",
+    "choose_tool_cta": "Elekti ilon →",
+    "dbq_focus_placeholder": "ekz. Federalistoj kontraŭ Kontraŭfederalistoj",
+    "social_story_focus_placeholder": "ekz. atendi sian vicon, peti helpon",
+    "standards_placeholder": "ekz. NGSS MS-LS1-6, CCSS.ELA-LITERACY.RI.5.2"
   },
   "submission_inbox": {
     "student_drawing": "Desegnaĵo de lernanto",
@@ -60326,7 +60565,8 @@
     "find_resource": "Trovi rimedon",
     "result_count": "Trovitaj rimedoj: {count}",
     "no_results": "Neniuj kongruaj rimedoj",
-    "show_more": "Montri pli"
+    "show_more": "Montri pli",
+    "next_activity": "Sekva agado"
   },
   "help_menu": {
     "explain": "Kion tio faras?",
@@ -60635,7 +60875,7 @@
       "selectable_standard_join_link": "Elektebla ordinara aliĝligilo",
       "selectable_student_join_link": "Elektebla aliĝligilo por lernantoj",
       "session_active": "Seanco aktiva",
-      "share_your_canvas_link_as_usual": "kunhavigu vian ligilon al Canvas kiel kutime kaj donu al ili la supran klasan kodon por aliĝi el Canvas.",
+      "share_your_canvas_link_as_usual": "Por aprobita demonstro, kunhavigu la Canvas-ligilon kaj la klaskodon. Tenu informojn pri lernantoj ekster la seanco.",
       "show_the_standard_join_link_anyway": "Tamen montri la ordinaran aliĝligilon (por solvi problemojn)",
       "student_link_ready": "Ligilo por lernantoj preta",
       "student_qr_join": "Aliĝo de lernantoj per QR-kodo",
@@ -63190,7 +63430,10 @@
       "transfer_failed": "Transdono al Raportverkilo ne povis finiĝi."
     },
     "print_packet_aria": "Presi pakaĵon — klinika observa raporto",
-    "print_packet_title": "Generas memstaran nigrablankan PDF-on/presaĵon de la seanco por alglui en klinikan raporton."
+    "print_packet_title": "Generas memstaran nigrablankan PDF-on/presaĵon de la seanco por alglui en klinikan raporton.",
+    "incomplete_saved_toast": "Nekompleta taksada registro konservita sen interpreto.",
+    "generate_all_outputs_aria": "Krei ĉiujn kvin elirpanelojn paralele",
+    "generate_all_outputs_title": "Ruli IEP-celojn + alĝustigojn + familian leteron + instruistan transdonon + monitoran planon paralele"
   },
   "error_reporter_description_help": "Ne inkluzivu detalojn pri lernantoj aŭ aliajn privatajn informojn. Ĝis 2 000 signoj.",
   "error_reporter_description_label": "Kio okazis? (nedeviga)",
@@ -63347,7 +63590,8 @@
     "type_label": "Tipo de tempolimo",
     "urgent_short": "limdato ≤14t",
     "vault_locked": "Malŝlosu la trezorujon Sentema laborareo antaŭ ol aldoni tempolimojn.",
-    "vault_locked_banner": "Sentema laborareo estas ŝlosita. Malŝlosu ĝin antaŭ ol aldoni aŭ redakti tempolimojn."
+    "vault_locked_banner": "Sentema laborareo estas ŝlosita. Malŝlosu ĝin antaŭ ol aldoni aŭ redakti tempolimojn.",
+    "import_read_error": "Importado malsukcesis: legeraro"
   },
   "timeline_studio": {
     "ai_off": "Mana kreado de templinioj ankoraŭ funkcias kiam AI ne disponeblas.",
@@ -64441,5 +64685,23 @@
     "language_hint": "Agordas parolon kaj legdirekton. Konservas viajn vortojn.",
     "stop_reading": "Ĉesi legi",
     "back_to_prompt": "Reiri al invito"
+  },
+  "change_review": {
+    "passage": "Kompari legaĵojn",
+    "updated_draft": "Via malneto ŝanĝiĝis. Komparu la plej novan tekston kun la proponita legaĵo.",
+    "keep": "Gardi originalon",
+    "save": "Konservi ŝanĝojn",
+    "saved": "Nova legaĵo konservita.",
+    "restored": "Originala legaĵo restarigita.",
+    "undo": "Malfari anstataŭigon",
+    "redo": "Uzi novan legaĵon denove",
+    "no_text": "Neniu teksto",
+    "spacing": "Nur spacetoj aŭ linisaltoj ŝanĝiĝis.",
+    "no_changes": "La teksto estas senŝanĝa.",
+    "show_full": "Montri plenan tekston",
+    "show_edits": "Montri eltiraĵojn",
+    "excerpts": "Senŝanĝa teksto mallongigita",
+    "jump_before": "Vidi originalan tekston",
+    "jump_after": "Vidi proponitan tekston"
   }
 }

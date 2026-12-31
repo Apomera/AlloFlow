@@ -244,7 +244,7 @@ describe('Wave 5: Read-Along Printable Student Worksheet (buildReadAlongWorkshee
 
     const teacherHtml = api.buildReadAlongWorksheetHtml(opts);
     // Strict zero-network CSP & monochrome CSS
-    expect(teacherHtml).toContain('<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'">');
+    expect(teacherHtml).toContain('<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src data:; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'">');
     // A letter/A4 page-size choice was added to the rule; the 12mm margin is the pinned property.
     expect(teacherHtml).toMatch(/@page\{size:(?:letter|A4);margin:12mm\}/);
     const styleMatch = /<style>([\s\S]*?)<\/style>/.exec(teacherHtml);

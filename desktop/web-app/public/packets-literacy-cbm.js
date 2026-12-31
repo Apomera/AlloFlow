@@ -824,9 +824,23 @@
     }
   }
 
+  function isSrQuiet() {
+    try {
+      if (window.AlloPacketUdl && typeof window.AlloPacketUdl.isScreenReaderQuiet === 'function' && window.AlloPacketUdl.isScreenReaderQuiet()) {
+        return true;
+      }
+      var docEl = doc && doc.documentElement;
+      if (docEl && docEl.dataset && (docEl.dataset.udlSrQuiet === '1' || docEl.dataset.alloSrQuiet === '1')) {
+        return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
   function playLitEndChime() {
     var muteBox = $('f-lit-mute');
     if (muteBox && muteBox.checked) return;
+    if (isSrQuiet()) return;
     try {
       var AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (!AudioCtx) return;
@@ -2854,6 +2868,10 @@
     if ($('lit-cbm-open-results')) $('lit-cbm-open-results').addEventListener('click', openLitResultInResults);
     if ($('lit-cbm-followup')) $('lit-cbm-followup').addEventListener('click', openLitFollowupPractice);
     if ($('lit-cbm-clip-file')) {
+      if (window.location.hash === '#lit-cbm-clip-fold') {
+        $('lit-cbm-clip-fold').open = true;
+        $('lit-cbm-clip-file').focus();
+      }
       $('lit-cbm-clip-file').addEventListener('change', function (ev) {
         var f = ev && ev.target && ev.target.files && ev.target.files[0];
         if (f) handleLitClipFile(f);

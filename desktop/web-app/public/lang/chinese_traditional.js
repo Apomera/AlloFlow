@@ -8160,7 +8160,8 @@
     "guided_resume_short": "繼續引導",
     "guided_resume_step": "第 {n} 步",
     "reading_tools_open": "開啟閱讀工具",
-    "reading_tools_close": "關閉閱讀工具"
+    "reading_tools_close": "關閉閱讀工具",
+    "setup_wizard": "設定精靈"
   },
   "launch_pad": {
     "subtitle": "選擇你的學習路徑",
@@ -8295,7 +8296,12 @@
     "mic_gate_cancel": "暫時不要",
     "mic_gate_confirm": "開啟麥克風",
     "mic_gate_anyway": "仍要開啟",
-    "mic_gate_left_off": "麥克風仍為關閉狀態。"
+    "mic_gate_left_off": "麥克風仍為關閉狀態。",
+    "practice_files": "快速練習檔案",
+    "practice_web_hint": "首次使用需連線。請將啟動器與練習檔案分開儲存以便離線使用。",
+    "practice_desktop_hint": "此裝置已內建練習工具。儲存練習檔案即可離線使用。",
+    "practice_open_saved": "開啟已儲存的練習檔案",
+    "practice_same_tab": "在此分頁中開啟工具"
   },
   "welcome": {
     "load": "載入教案文件",
@@ -10755,7 +10761,7 @@
     "image_provider_aria": "圖像生成提供商",
     "guided_card_canvas_title": "在 Gemini Canvas 中使用 AlloFlow",
     "guided_card_canvas_badge": "免設定",
-    "guided_card_canvas_body": "取得 AI 最簡單的方式：在 Google Gemini 中開啟 AlloFlow。使用 Google 帳號免費，用的是你 Gemini 方案的每日額度（個人、教育或付費方案皆可）。無需安裝，也沒有金鑰要管理。",
+    "guided_card_canvas_body": "僅使用公開教學教材。請勿包含學生姓名與紀錄。使用學校帳號登入並不代表學區已核准共用 Canvas 儲存空間或 AI 請求。",
     "guided_card_canvas_req": "在新分頁中開啟 gemini.google.com。方案詳情見 google.com/gemini",
     "guided_back": "返回",
     "guided_card_gemini_badge": "推薦",
@@ -10781,7 +10787,7 @@
     "gemini_images_note": "免費的 Google API 圖層不包含影像產生。每個文字工具都有效：課程、問題、翻譯、水平調整、術語表。繪製某些東西的工具不會在免費金鑰上。",
     "guided_card_connect_body": "在此電腦上已使用 LM Studio、Ollama 或 LocalAI？連接它。",
     "guided_card_connect_title": "我已經運行的人工智慧應用程式",
-    "guided_card_gemini_body": "最好的品質和速度。使用免費金鑰在 Google 雲端中運行 - 我們將引導您獲取一個（大約 2 分鐘）。",
+    "guided_card_gemini_body": "使用 Gemini API 金鑰連線。輸入金鑰前，請先查看獨立的 API 條款以及此裝置儲存金鑰的方式。請勿在提示詞中包含學生紀錄。",
     "guided_card_gemini_req": "隨時隨地工作 · 需要互聯網",
     "guided_card_gemini_title": "Google Gemini",
     "guided_card_private_badge": "最私密",
@@ -10872,7 +10878,7 @@
     "key_lock_wait": "錯誤次數過多，請稍候片刻再試。",
     "key_terms_age": "各 AI 服務供應商對未成年人及傳輸內容的處理方式都有各自規定。連線前請先確認。AlloFlow 絕不會在任何裝置的學生模式中使用此金鑰。",
     "key_terms_kicker": "僅限教師使用",
-    "key_terms_review": "Google 的 Gemini API 條款要求使用者年滿 18 歲，並限制用於可能由 18 歲以下人士存取的應用程式。在免費方案中，Google 人員可能會審閱你傳送的內容，且 Google 可能將其用於改進產品。請勿填入學生姓名或個人細節，或為此金鑰啟用計費：Google 不會以這種方式使用付費方案的提示內容。",
+    "key_terms_review": "Google 要求 API 使用者年滿 18 歲，並限制在 18 歲以下人員可能存取的應用程式中使用。",
     "wolfram_unused_note": "目前尚未有工具使用此項目。它僅保留在這台裝置上；清空欄位即可移除。",
     "auto_vision_model": "自動（符合預設模型 / Ollama 使用 moondream）",
     "student_blocked_body": "本次學生工作階段已關閉 AI 設定與 API 金鑰。您仍可繼續使用所有離線活動及老師準備的學習內容。",
@@ -10898,7 +10904,10 @@
     "vision_model_aria": "視覺 AI 模型",
     "vision_model_hint": "（影像分析 / OCR）",
     "vision_model_label": "視覺模型",
-    "personal_key_notice": "此金鑰僅供您個人使用。學生應在學區核准下，透過學校的 Gemini 使用 AI。"
+    "personal_key_notice": "此金鑰僅供您個人使用。學生應在學區核准下，透過學校的 Gemini 使用 AI。",
+    "key_terms_education": "Google AI Studio 屬於 Google Workspace for Education 資料處理協議 (DPA) 之外的附加服務，其金鑰適用獨立的 Gemini Developer API 條款。在 US 免費方案中，人工審查人員可能會檢視提示詞與回覆，Google 也可能將其用於改進模型。即使已啟用計費功能，也切勿傳送可識別學生身分的資訊。",
+    "key_terms_link": "閱讀 Google 的 Gemini API 條款",
+    "key_terms_unlocked": "此瀏覽器可能會以未加密的方式儲存金鑰。請僅在核准的個人裝置上使用，並於使用後移除您的金鑰。"
   },
   "profiles": {
     "title": "學生檔案",
@@ -13575,7 +13584,28 @@
     "adapt_only_original": "僅出現於原文",
     "adapt_only_adapted": "僅出現於改寫版",
     "adapt_review_more": "以及另外 {count} 項",
-    "edit_original_note": "編輯原文會直接修改原始段落。若要建立獨立副本，請選擇「完成」並調整閱讀程度。"
+    "edit_original_note": "編輯原文會直接修改原始段落。若要建立獨立副本，請選擇「完成」並調整閱讀程度。",
+    "fit_both": "兩項估算",
+    "fit_review": "閱讀理解需求",
+    "fit_status_above": "高於目標",
+    "fit_status_within": "符合目標",
+    "fit_status_below": "低於目標",
+    "fit_reference": "目標範圍 {range}",
+    "fit_details": "句長與字詞平均值",
+    "fit_next": "試試這樣做",
+    "fit_split": "遇到長句時，在每個概念結束後暫停，請學生先用自己的話覆述再繼續。",
+    "fit_term": "閱讀前先用例子介紹「{term}」，並請學生在文章脈絡中找出這個詞。",
+    "fit_background": "閱讀前先詢問學生對「{term}」已經知道多少。",
+    "fit_background_general": "先預覽主旨，並問問學生哪些字詞需要解釋。",
+    "fit_connect": "請學生用自己的話解釋「{term}」。",
+    "fit_extend": "請學生說明哪些細節支持主旨，以及它們之間如何關聯。",
+    "fit_contrast": "兩項估算結果有所差異。",
+    "fit_checked": "詳細檢查",
+    "fit_check_first": "在決定是否改寫前，先請學生改述一小段文章內容。",
+    "fit_average_words": "句子平均 {value} 個字詞。建議控制在約 {max} 個或更少。",
+    "fit_average_syllables": "單字平均 {value} 個音節。建議控制在約 {max} 個或更少。",
+    "brief_html_downloaded": "已下載分析簡報 HTML。",
+    "reading_copy_html_downloaded": "已下載閱讀版 HTML。"
   },
   "glossary_health": {
     "composite_accuracy": "综合準確性",
@@ -14842,7 +14872,16 @@
     "compare_more_options": "更多選項",
     "side_by_side_languages": "{first} + {second} 並排顯示",
     "compact_audio_fast_tip": "想要更快準備好英語語音，且不消耗雲端額度嗎？",
-    "compact_audio_use_fast": "使用 Heart Fast（約 2.3 MB）"
+    "compact_audio_use_fast": "使用 Heart Fast（約 2.3 MB）",
+    "role_linked_original": "已連結已儲存的原文。分享前請先比對。",
+    "role_source_unverified": "無法驗證已儲存的來源。分享前請先檢查。",
+    "role_source_ambiguous": "有多個來源符合此參照。分享前請檢查已儲存的閱讀材料。",
+    "review_saved_readings": "比對已儲存的閱讀材料",
+    "review_choose_reading": "選擇已儲存的閱讀材料",
+    "review_selected_reading": "已選取的閱讀材料",
+    "review_source_help": "請在課程中開啟相符的閱讀材料或新增原文，並在分享前檢視兩個版本。",
+    "student_source_missing": "未擷取原文。",
+    "offline_reading_downloaded": "已下載離線閱讀版 HTML。"
   },
   "outline": {
     "title": "可視化組織器",
@@ -15615,7 +15654,8 @@
     "vowel_marks_on": "母音符號：開啟",
     "vowel_marks_off": "母音符號：關閉",
     "edit_transliteration_lang_aria": "編輯 {term} 的 {lang} 音譯注音",
-    "transliteration_placeholder": "拉丁字母讀音提示"
+    "transliteration_placeholder": "拉丁字母讀音提示",
+    "sort_filter": "排序與篩選"
   },
   "lesson_plan": {
     "toast_drafting_plan": "正在起草教案...",
@@ -16783,7 +16823,8 @@
       "saving": "正在儲存你的答案…",
       "submission_failed": "你的測評尚未提交，因為這個瀏覽器無法儲存它。請保持這個頁面開啟，下載你的草稿，或等可以在本機儲存時再重試提交。",
       "unsaved": "你最新的答案尚未儲存在這台裝置上。",
-      "use_saved": "使用已儲存的答案"
+      "use_saved": "使用已儲存的答案",
+      "label": "測驗草稿"
     },
     "earlier_version_note": "你在這份作業較早版本中儲存的作答可以下載。題目已經改變，所以這些答案被分開保存。",
     "earlier_work_note": "這組題目有較早儲存的作答。它們可能屬於另一份作業或較早的版本，所以沒有加入這次作答。",
@@ -16963,7 +17004,8 @@
       "confidence_need_support": "我需要協助",
       "confidence_unsure_now": "我不太確定",
       "selected": "已選取",
-      "skipped": "已略過回答"
+      "skipped": "已略過回答",
+      "next_unanswered": "下一題未作答"
     },
     "student_view_help": "回答下方題目。提交前你可以檢視自己的作答。",
     "student_view_title": "你的評量",
@@ -17635,7 +17677,58 @@
     "download_my_portfolio": "下載我的作品集",
     "puzzle_loading": "正在載入解謎挑戰。載入完成後會自動開啟。",
     "puzzle_load_failed": "無法載入解謎挑戰。請檢查網路連線後再試一次。",
-    "concept_quest_card_description": "回答評量問題，贏得回合制戰鬥，探索地圖並擊敗最終首領。"
+    "concept_quest_card_description": "回答評量問題，贏得回合制戰鬥，探索地圖並擊敗最終首領。",
+    "teacher_actions": "簡報、進行遊戲、編輯與解答",
+    "change_review": {
+      "conflict": "答案文字與已儲存的選項編號不一致。請檢查此題的解答。",
+      "review_suggestion": "檢視第 {n} 題的建議解答",
+      "check": "僅檢查第 {n} 題",
+      "rewrite": "僅重寫第 {n} 題",
+      "correct": "更正第 {n} 題的解答",
+      "compare": "比較變更",
+      "all": "修復整份評量",
+      "whole_warning": "這可能會重寫每一道題目、選項與解析。儲存前您可以先比較建議的評量內容。",
+      "media": "內嵌檔案",
+      "type": "題型",
+      "prompt": "題目",
+      "position": "正確選項編號",
+      "answers": "正確答案",
+      "explanation": "解析",
+      "rationale": "說明依據",
+      "feedback": "回饋",
+      "option_feedback": "各選項回饋",
+      "previous_check": "先前的事實查核",
+      "verdict": "驗證狀態",
+      "concept": "概念",
+      "updated": "{name}（已更新）",
+      "question": "第 {n} 題",
+      "all_title": "檢視整份評量",
+      "item_title": "檢視第 {n} 題的變更",
+      "count": "已變更或新增 {changed} 題。儲存前請先逐一檢視每項變更。",
+      "limited": "僅第 {n} 題會變更。其他所有題目將維持原樣。",
+      "verify_note": "請確認解析與選項回饋仍符合答案。請重新執行事實查核以驗證新解答。",
+      "drafted": "先前的查核已提供此解析草稿。分享給學生前請先編輯。",
+      "reuse": "將先前的查核作為草稿",
+      "restore_note": "使用原本的解析",
+      "removal": "我已檢視即將被移除的解析或回饋。",
+      "stale": "在檢視期間，此題目或評量已有所變更。請關閉此比對畫面並重新開始。",
+      "saving": "儲存中…",
+      "save_all": "儲存所有變更",
+      "failed": "無法驗證這項變更。已保留您目前的內容。請重新開啟題目再試一次。",
+      "invalid": "建議的題目未通過解答或格式檢查。已保留您原本的評量。",
+      "restored": "已還原原本內容。",
+      "unconfirmed": "這項變更仍未確認。重試前請先檢查目前的題目。",
+      "saved_all": "已將變更套用至此評量。",
+      "saved": "已將變更套用至第 {n} 題。",
+      "undo_all": "復原所有變更",
+      "undo": "復原第 {n} 題",
+      "incomplete": "回應不完整或變更了題型組合。已保留您原本的評量。",
+      "compare_checks": "比較第 {n} 題的查核結果",
+      "earlier_check": "使用較早的措辭",
+      "latest_check": "使用最新的措辭",
+      "check_diff": "事實查核措辭",
+      "note_only": "分享給學生前請先檢視解析。在此儲存會保留目前的答案與最新查核結果。"
+    }
   },
   "timeline": {
     "title": "順序構建器",
@@ -22647,7 +22740,9 @@
     "aria_print_unreviewed_translated_draft": "列印未經審閱的翻譯草稿",
     "print_translated": "列印",
     "aria_download_unreviewed_translated_html": "下載未經審閱的翻譯 HTML",
-    "download_html": "HTML"
+    "download_html": "HTML",
+    "toast_json_size_limit": "報告 JSON 超過 2 MB 限制",
+    "toast_could_not_read_file": "無法讀取檔案"
   },
   "sel_hub": {
     "loading": "正在載入 SEL 中心……",
@@ -23919,7 +24014,8 @@
     "ppt_skipped": "有 {count} 項資源沒有投影片格式，已自簡報中略去：{titles}。請為這些資源使用 HTML 匯出。",
     "ppt_teacher_only_left_out": "這是學生版簡報，因此略去了 {count} 項教師專用資源：{titles}。開啟「教師參考答案」即可納入。",
     "qti_images_omitted": "有 {count} 張圖片無法封裝（僅儲存於測驗內部的圖片可隨包帶走），因此這些題目或選項將不含圖片顯示。",
-    "qti_images_packaged": "已將 {count} 張圖片封裝至此 QTI 檔案中。由於部分 LMS 不會匯入測驗圖片，匯入後請務必檢查。"
+    "qti_images_packaged": "已將 {count} 張圖片封裝至此 QTI 檔案中。由於部分 LMS 不會匯入測驗圖片，匯入後請務必檢查。",
+    "ims_key_strip_stopped": "IMS 匯出已停止：無法驗證教師解答已移除。"
   },
   "bot": {
     "mood_idle": "我是 Allo!需要幫助嗎？",
@@ -24376,7 +24472,27 @@
     "book_expand": "顯示作業",
     "book_delete": "從本機成績冊移除",
     "book_empty": "目前沒有已儲存的成績。請先為幾份繳交作業評分，再按「💾 儲存所有已評分」或各列的「儲存到成績冊」按鈕以填入此清單。",
-    "rehearsal_material": "要演練的說明內容"
+    "rehearsal_material": "要演練的說明內容",
+    "ph_course": "例如：四年級數學",
+    "ph_sender": "例如：阿爾瓦雷斯老師",
+    "ph_student_note": "例如：[Student] 在夥伴討論中提出了富有思考的想法。",
+    "ph_family_action": "例如：請在週五前簽名並交回閱讀紀錄，或告訴我您是否偏好電話聯絡。",
+    "ph_lesson_topic": "例如：多步驟分數練習與課後檢核",
+    "ph_video_title": "例如：水循環如何運作",
+    "ph_transcript": "在此貼上逐字稿句子以產生題目與解答...",
+    "ph_concepts": "例如：等值分數、重力、說服性證據",
+    "ph_interests": "例如：足球、烘焙、電玩遊戲、Casco Bay 潮汐",
+    "ph_objective": "例如：舉一個例子說明因果關係",
+    "ph_criteria": "例如：論點清晰度、一手史料證據、反駁論點、語文規範",
+    "ph_writing_sample": "在此貼上去識別化的學生寫作，以草擬亮點、待加強之處與具體下一步...",
+    "ph_standard": "例如：MS-PS1-4：建立模型，預測並描述純物質的粒子運動、溫度與物態變化……",
+    "ph_dok_topic": "例如：民權運動一手史料、線性斜率、水循環",
+    "ph_dok_excerpt": "貼上簡短摘錄或課堂關鍵事實，作為 DOK 1–4 題目的依據...",
+    "ph_unit_topics": "例如：分數、生態系統、美國獨立戰爭",
+    "ph_vocab_words": "例如：分子、分母、等值、基準",
+    "ph_unit_title": "例如：第四單元 等值分數",
+    "ph_coach_topic": "例如：等值分數、哈莉特·塔布曼、說服文修改",
+    "ph_learner_seat": "例如：14號座位 或 學習者 A"
   },
   "research": {
     "construct": "構念",
@@ -30160,12 +30276,25 @@
       "desktop_title": "電腦版區域網路、本機預覽和學區伺服器",
       "desktop": "如果區域網路可互通，請在電腦版控制中心選擇區域網路來上課。Wi-Fi 名稱相同並不保證可以互訪。本機預覽僅供個人演練。學區伺服器將在未來推出。",
       "offline_title": "無需即時連線",
-      "offline": "獨立學習時，請使用下方的課程檔案或列印資料包。學生按自己的節奏學習，沒有即時名單，也不會自動交回作業。"
+      "offline": "獨立學習時，請使用下方的課程檔案或列印資料包。學生按自己的節奏學習，沒有即時名單，也不會自動交回作業。",
+      "canvas_help": "Google 的 Canvas 共用指南",
+      "canvas_materials": "此處僅限使用公開課程教材。請勿包含姓名及學生紀錄。",
+      "canvas_options": "處理學生作業時，請選擇離線學習包，或由學區管理的 Apps Script 收件匣或網域入口網站。",
+      "canvas_public": "任何持有此多使用者 Canvas 應用程式公開連結的人，皆可檢視或變更其中的共用資料。您的學區並未管理此 Canvas 資料庫。"
     },
     "how_to_share_badge": "你想如何分享？",
     "section_canvas_live": "在 Gemini Canvas 內即時授課",
     "section_school_server": "學校伺服器或區域網路",
-    "other_ways_summary": "其他即時授課或分享方式"
+    "other_ways_summary": "其他即時授課或分享方式",
+    "switch_check_file": "離開前請確認檔案已完成下載。按一下取消即可保留目前開啟的作業。",
+    "switch_join": "加入新班級",
+    "switch_join_title": "準備好加入新班級了嗎？",
+    "switch_save_file": "儲存我的作業",
+    "switch_save_message": "加入新班級將會取代此分頁中的教材與作答內容。您先前已儲存的檔案仍會保留在裝置上。",
+    "switch_save_title": "切換班級前要先儲存您的作業嗎？",
+    "switch_without_saving": "不儲存並加入",
+    "timer_paused": "已暫停",
+    "timer_sync_failed": "課堂計時器無法同步。請檢查您的網路連線，然後暫停再繼續。"
   },
   "class_analytics": {
     "sr_class_heading": "全班的 Symbol Runner",
@@ -35424,7 +35553,23 @@
       "your_cast_is_ready": "你的角色陣容已準備完成。"
     },
     "xp_boost_active": "{activeXpMultiplier} 倍 XP 加成",
-    "xp_to_go": "距離升級還差 {remaining} XP（{percent}%）"
+    "xp_to_go": "距離升級還差 {remaining} XP（{percent}%）",
+    "class_vote_ai_disabled_toast": "學生 AI 停用期間，班級投票會保持開啟（在課程設定中啟用學生 AI 即可進行學生個人冒險）。",
+    "teacher_key_panel_aria": "教師專用解答與迷思概念",
+    "filter_source_paragraphs_aria": "篩選原文閱讀段落",
+    "filter_source_placeholder": "尋找關鍵字或 ¶ 段落編號...",
+    "clear_source_filter_aria": "清除原文段落篩選",
+    "rationale_placeholder": "選填：在 ¶__ 中，文本說明了……，因此這個選項避免了……",
+    "live_rationale_check_aria": "即時理由檢查",
+    "live_draft_check_aria": "即時草稿檢查",
+    "class_vote_ballot_aria": "班級選票",
+    "send_idea_teacher_aria": "將書面想法傳送給教師",
+    "write_idea_placeholder": "寫下你對下一步行動的想法...",
+    "write_idea_aria": "寫下你對下一步行動的想法",
+    "class_ideas_voting_aria": "班級想法與排序投票",
+    "voting_method_aria": "投票方式",
+    "voting_timer_aria": "投票計時器",
+    "vote_timer_aria": "表決計時器"
   },
   "stem": {
     "common": {
@@ -39781,7 +39926,19 @@
     "voice_last_heard": "你剛才聽到了什麼？",
     "voice_last_heard_hint": "重複這次語音工作階段中辨識到的上一句非私密語音內容",
     "cancelled_short": "Stopped",
-    "preparing_tools": "Loading lesson generation tools..."
+    "preparing_tools": "Loading lesson generation tools...",
+    "cinematic_studio_title": "電影工作室",
+    "submission_inbox_title": "作業收件匣",
+    "reading_no_match": "目前尚未找到高度符合的項目",
+    "reading_match": "找到很合適的項目",
+    "reading_index_loading": "資料庫索引仍在載入中。請稍後再試該主題。",
+    "stem_named_unavailable": "此版本無法直接跳轉至指定名稱的工具。",
+    "stem_name_prompt": "說出工具名稱，我可以直接跳轉前往。",
+    "stem_catalog_unavailable": "工具目錄無法使用，請直接瀏覽清單。",
+    "word_sounds_goal_request": "正在開啟字詞發音，並已將您的目標填入「描述您的目標」。按下「建議一堂課」，使用前請先檢視。",
+    "canvas_setup_request": "正在開啟 AI 設定。第一張卡片說明如何在 Gemini Canvas 中免設定使用 AlloFlow。",
+    "block_suggestions_request": "正在開啟文件建構器。請在頂端附近的高亮面板中查看區塊建議。",
+    "poll_review_before_broadcast": "發布前請先檢視。目前尚未送出任何內容。"
   },
   "palette": {
     "aria": "AlloFlow 指令面板",
@@ -39845,7 +40002,7 @@
     "expand_progress": "Expand progress details",
     "minimize_progress": "Minimize progress to a compact tab",
     "progress_failed": "failed",
-    "progress_left": "left",
+    "progress_left": "剩餘",
     "progress_paused": "Paused",
     "progress_ready": "ready",
     "row_failed": "failed",
@@ -41476,7 +41633,12 @@
       "left_out_add_teacher_copy": "新增教師版",
       "left_out_interactive": "（互動式：須從原本的工具匯出）",
       "left_out_details": "詳細資訊",
-      "left_out_dismiss": "隱藏此提示"
+      "left_out_dismiss": "隱藏此提示",
+      "preview_estimate": "預覽估算",
+      "preview_pages": "預覽頁數",
+      "print_page_hint": "預覽頁數僅為估算值。請在列印視窗中確認最終頁數。",
+      "review_resources": "檢視資源（已選 {included} / 共 {total} 項）",
+      "more_tabs": "更多分頁"
     },
     "10_xxxx_xxxxx": "10.xxxx/xxxxx",
     "audience_filter_label": "預覽對象篩選",
@@ -43690,7 +43852,14 @@
     "offline_hint": "編輯會暫停分享。此裝置可能會保留草稿。分享前請先檢查你的內容。",
     "offline_withheld": "這段文字不會包含在你的下一次提交與列印稿中。",
     "offline_shared": "這段文字將會包含在內。較早的副本會保留當時分享的內容。",
-    "offline_app_goal": "請在 AlloFlow 中完成遊戲與 XP 目標。這些不計入這份紙本或離線清單。"
+    "offline_app_goal": "請在 AlloFlow 中完成遊戲與 XP 目標。這些不計入這份紙本或離線清單。",
+    "audio_muted": "聲音已關閉。請在 AlloFlow 中開啟朗讀功能以聆聽。",
+    "audio_unavailable": "目前無法使用朗讀功能。請再試一次，或閱讀螢幕上的文字。",
+    "listen_to_task": "聆聽任務",
+    "offline_html": "供離線使用 (HTML)",
+    "open_picture": "開啟圖片",
+    "save_checklist": "儲存檢查清單",
+    "short_goal": "簡短課程目標"
   },
   "universal": {
     "report_language_note": "教師報告（例如原始材料檢查）使用應用程式語言。",
@@ -50145,7 +50314,8 @@
     "role_teacher_lower": "教師",
     "section_all": "全部",
     "read_a_book": "閱讀書籍",
-    "explore_a_lab": "探索實驗室"
+    "explore_a_lab": "探索實驗室",
+    "ai_tools_unavailable": "本工作階段已隱藏需要 AI 的工具。"
   },
   "lesson_import": {
     "activities_description": "投影片與來源教材會匯入，但專有投票、文字雲、繪圖題、AI 回饋與作答資料不會一併匯入。請將那些內容重新建立為 AlloFlow 活動，並在授課時從即時儀表板啟動。",
@@ -55296,7 +55466,28 @@
     "aac_fitzgerald_key_colors_title": "使用改良版 Fitzgerald 詞性色碼為 AAC 儲存格邊框上色",
     "copy_sentence_title": "複製此符號句子以貼到文件或聊天視窗中",
     "close_word_forms_bar_aria": "關閉詞形變化列",
-    "show_word_forms_title": "顯示詞形變化（複數、時態）"
+    "show_word_forms_title": "顯示詞形變化（複數、時態）",
+    "vs_open_aria": "開啟視覺支持與任務分析",
+    "vs_exported_html_toast": "已匯出無指令碼可列印 HTML（{file}）",
+    "vs_back_quick_boards_aria": "返回快捷圖板",
+    "vs_tools_group_aria": "視覺支持工具",
+    "vs_learner_code_aria": "學習者代碼化名",
+    "vs_language_aria": "視覺支持語言",
+    "vs_first_panel_aria": "先做-再做「先做」面板標籤",
+    "vs_then_panel_aria": "先做-再做「再做」面板標籤",
+    "vs_export_first_then_aria": "匯出可列印的先做-再做 HTML",
+    "vs_schedule_title_aria": "每日視覺作息表標題",
+    "vs_schedule_steps_aria": "每日視覺作息表步驟",
+    "vs_export_schedule_aria": "匯出可列印的每日視覺作息表 HTML",
+    "vs_reinforcement_target_aria": "增強目標",
+    "vs_token_goal_aria": "代幣正向目標",
+    "vs_token_slot_aria": "視覺代幣格位，第 {index} 個，共 {total} 個",
+    "vs_export_token_aria": "匯出可列印的代幣制度 HTML",
+    "vs_ta_title_aria": "任務分析例行程序標題",
+    "vs_chaining_method_aria": "連鎖教學法",
+    "vs_ta_steps_aria": "任務分析步驟",
+    "vs_ta_step_prompt_aria": "步驟 {step} {trial} 提示層級",
+    "vs_export_ta_aria": "匯出可列印的任務分析資料表 HTML"
   },
   "identifier_redaction": {
     "a11y_review_what_ai_receives": "檢視 AI 將接收的內容",
@@ -57311,7 +57502,8 @@
     "find_resource": "尋找資源",
     "result_count": "找到的資源：{count}",
     "no_results": "沒有相符的資源",
-    "show_more": "顯示更多"
+    "show_more": "顯示更多",
+    "next_activity": "下一個活動"
   },
   "resource_read_aloud": {
     "cancel": "取消儲存",
@@ -58558,7 +58750,55 @@
     "packet_word_work": "離線詞彙練習",
     "packet_work_tip": "選擇課程詞彙後下載練習包。在「彙整結果」中開啟繳回檔案與代號清單。僅在您選擇時，彙整數據才會回傳至此分頁。",
     "packet_prepare": "準備練習包",
-    "packet_review": "彙整結果"
+    "packet_review": "彙整結果",
+    "guide_more_tasks": "更多教學任務",
+    "guide_hide_tasks": "隱藏教學任務",
+    "start_material_hint": "貼上文字、上傳檔案，或使用連結或主題。",
+    "start_tool_hint": "無需閱讀文章即可體驗字詞、測驗或數學工具。",
+    "resume_lesson": "繼續課程",
+    "example_kept_work": "您原本的內容仍在。請建立新課程以試用範例。",
+    "replace_source_sample": "要用這段範例文章取代您的文字嗎？",
+    "delivery_stale": "課程內容已變更。請檢視清單並重新選取資源。",
+    "delivery_no_document": "請至少選取一項標記為「文件建構器」的資源以預覽文件。",
+    "delivery_unavailable": "此選取項目無法產生學生連結。請選擇標記為「學生連結」的資源或改用文件預覽。",
+    "delivery_limit": "請減少選取的資源數量。學生連結最多可包含 25 項（含連結的閱讀材料與活動）。",
+    "delivery_cross_unit": "有連結的資源屬於其他單元。請切換至「全部單元」檢視，或取消選取需要它的活動。",
+    "delivery_count": "已選取 {selected} / 共 {total} 項",
+    "delivery_scope": "您的選擇會套用到文件預覽與學生連結。其他操作會保留各自設定。",
+    "delivery_select": "選擇資源",
+    "delivery_student_only": "選取學生資源",
+    "reset": "重設",
+    "glossary_builtin_opt": "內建辭典（離線）",
+    "done_customizing": "完成自訂",
+    "more_settings": "更多設定",
+    "writer_options": "字詞、說明、課綱標準與閱讀程度",
+    "separate_source_level": "僅為此段落設定不同的年級",
+    "write_ai_target_grade_prefix": "寫作目標年級：",
+    "open_source_editor": "開啟完整編輯器",
+    "upload_formats": "將文件、簡報、試算表、圖片、音訊或視訊檔案拖曳至此處，或選取檔案。",
+    "diff_pick_tool": "請在「更多選項」中選擇一項活動以套用這些年級。",
+    "diff_targets": "為 {grades} 建立每個已選取的活動。",
+    "saved_default_active": "已儲存的班級預設設定：{grade} · {lang}",
+    "defaults_saved": "已將 {grade} · {lang} 儲存為您的課程地圖預設設定。",
+    "save_my_default": "將 {grade} · {lang} 設為預設",
+    "blueprint_refine_summary": "透過 AlloBot 調整",
+    "blueprint_refine_draft": "草稿",
+    "blueprint_add_more_label": "透過 AlloBot 補充或修改此藍圖，然後再點選一次「執行計畫」：已完成的資源將會保留。",
+    "blueprint_refine_label": "透過 AlloBot 調整此藍圖（或開啟聊天進行提問與變更設定）：",
+    "blueprint_add_more_placeholder": "例如：「新增時間軸」、「再加一份測驗」或「將測驗換成 DBQ」",
+    "blueprint_refine_placeholder": "例如：「將測驗換成 DBQ」、「新增時間軸」或「更著重閱讀理解」",
+    "blueprint_refine_cta": "調整藍圖",
+    "more_tool_options_aria": "自訂「{tool}」的選項",
+    "delivery_attached": "學生連結也包含 {titles}。",
+    "delivery_hint": "選擇資源與格式",
+    "research_settings": "設定",
+    "plan_review_passage": "建立計畫中的活動前，請先檢視新文章。",
+    "use_one_tool": "使用單一工具",
+    "add_material_cta": "新增教材 →",
+    "choose_tool_cta": "選擇工具 →",
+    "dbq_focus_placeholder": "例如：聯邦派與反聯邦派",
+    "social_story_focus_placeholder": "例如：輪流參與、尋求協助",
+    "standards_placeholder": "例如：NGSS MS-LS1-6, CCSS.ELA-LITERACY.RI.5.2"
   },
   "submission_inbox": {
     "student_drawing": "學生繪圖",
@@ -59949,7 +60189,10 @@
       "transfer_failed": "無法完成至報告撰寫器的傳送。"
     },
     "print_packet_aria": "列印資料包 — 臨床觀察報告",
-    "print_packet_title": "產生本次工作階段的獨立黑白 PDF／列印稿，方便貼入臨床報告。"
+    "print_packet_title": "產生本次工作階段的獨立黑白 PDF／列印稿，方便貼入臨床報告。",
+    "incomplete_saved_toast": "未完整的評量紀錄已儲存（未產生解讀）。",
+    "generate_all_outputs_aria": "同步產生全部五個輸出面板",
+    "generate_all_outputs_title": "同步產生 IEP 目標 + 教學調整 + 給家長的信 + 教師交接 + 監測計畫"
   },
   "device_storage": {
     "ui": {
@@ -61134,7 +61377,7 @@
       "selectable_standard_join_link": "可選取的標準加入連結",
       "selectable_student_join_link": "可選取的學生加入連結",
       "session_active": "工作階段進行中",
-      "share_your_canvas_link_as_usual": "如常分享您的 Canvas 連結，並將上方的班級代碼提供給學生，讓他們從 Canvas 內加入。",
+      "share_your_canvas_link_as_usual": "若是經核准的示範，請分享 Canvas 連結與課堂代碼。請勿在課堂工作階段中包含學生資訊。",
       "show_the_standard_join_link_anyway": "仍顯示標準加入連結（供疑難排解）",
       "student_link_ready": "學生連結已就緒",
       "student_qr_join": "學生 QR 碼加入",
@@ -61431,7 +61674,8 @@
     "type_label": "期程類型",
     "urgent_short": "≤14 天內到期",
     "vault_locked": "新增期程前，請先解鎖「敏感工作區」保險箱。",
-    "vault_locked_banner": "敏感工作區已鎖定。請先解鎖再新增或編輯期程。"
+    "vault_locked_banner": "敏感工作區已鎖定。請先解鎖再新增或編輯期程。",
+    "import_read_error": "匯入失敗：讀取錯誤"
   },
   "story_forge": {
     "ui": {
@@ -64455,5 +64699,23 @@
     "language_hint": "設定朗讀語音與閱讀方向，保留您原本的措辭。",
     "stop_reading": "停止朗讀",
     "back_to_prompt": "返回提示"
+  },
+  "change_review": {
+    "passage": "比對段落",
+    "updated_draft": "您的草稿已變更。請將最新文字與建議段落進行比對。",
+    "keep": "保留原文",
+    "save": "儲存變更",
+    "saved": "已儲存新段落。",
+    "restored": "已還原原本的段落。",
+    "undo": "復原取代",
+    "redo": "再次使用新段落",
+    "no_text": "無文字",
+    "spacing": "僅空格或換行有所變更。",
+    "no_changes": "文字未變更。",
+    "show_full": "顯示全文",
+    "show_edits": "顯示節錄",
+    "excerpts": "未變更文字已摺疊",
+    "jump_before": "查看原文",
+    "jump_after": "查看建議文字"
   }
 }

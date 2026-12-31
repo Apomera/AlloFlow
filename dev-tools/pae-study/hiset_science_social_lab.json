@@ -1,0 +1,679 @@
+{
+  "version": "1.0.0",
+  "title": "HiSET Science & Social Studies Data & Experiment Lab",
+  "disclaimer": "Illustrative instructional datasets and experiments built for HiSET Science and Social Studies practice. Practice scores guide study only and are not official HiSET test scores.",
+  "labs": [
+    {
+      "id": "hiset-lab-01",
+      "subject": "science",
+      "title": "Portland Community Garden Tomato Sunlight Trial",
+      "context": "Adult science students tested how daily sunlight hours affect tomato harvest weight using two identical raised beds with the same soil blend, watering schedule, and seedling variety.",
+      "chartType": "experiment",
+      "chartData": {
+        "hypothesis": "Tomato plants receiving 8 hours of direct sunlight per day will produce a higher total harvest weight than identical plants receiving 4 hours.",
+        "independentVar": "Daily hours of direct sunlight (4 hours vs 8 hours)",
+        "dependentVar": "Average tomato harvest weight per bed over 8 weeks (pounds)",
+        "controlGroup": "Bed A under partial shade cloth receiving 4 hours of direct sun (6.8 lb yield)",
+        "experimentalGroup": "Bed B in open garden receiving 8 hours of direct sun (14.2 lb yield)",
+        "results": "Bed B produced 14.2 lb of ripe tomatoes compared with 6.8 lb from Bed A, an increase of 7.4 lb with identical water and soil."
+      },
+      "caption": "Controlled 8-week garden trial comparing daily sunlight duration and tomato yield.",
+      "audioText": "Portland Community Garden Tomato Sunlight Trial. Students compared two identical raised beds with the same soil and watering. The control bed received 4 hours of sun under shade cloth and yielded 6.8 pounds of tomatoes. The experimental bed received 8 hours of direct sun and yielded 14.2 pounds over eight weeks.",
+      "questions": [
+        {
+          "id": "hiset-lab-01-q1",
+          "prompt": "Which factor served as the independent variable in this garden experiment?",
+          "choices": [
+            "Daily hours of direct sunlight per raised bed",
+            "Total pounds of ripe tomatoes picked at week eight",
+            "Shared soil mix and watering in both beds",
+            "Seedling tomato variety planted in spring"
+          ],
+          "answerIndex": 0,
+          "rationale": "The students intentionally changed daily sunlight duration between 4 hours and 8 hours while keeping soil, water, and plant variety constant.",
+          "choiceRationales": [
+            "Sunlight duration was the single condition deliberately varied between Bed A (4 hours) and Bed B (8 hours) to test its effect on plant growth.",
+            "Harvest weight in pounds was the final outcome measured after eight weeks of growth, which makes it the dependent variable rather than the manipulated factor.",
+            "Soil blend and watering schedules were held steady across both raised beds so they functioned as controlled constants instead of the tested variable.",
+            "Planting the exact same seedling variety in both raised beds prevented genetic differences from distorting the trial, acting as a controlled constant."
+          ]
+        },
+        {
+          "id": "hiset-lab-01-q2",
+          "prompt": "Why did the students keep watering, soil blend, and seedling variety identical in both beds?",
+          "choices": [
+            "To double tomato weight grown in Bed A",
+            "To shorten the harvest calendar from eight weeks down to four",
+            "To isolate sunlight as the clear cause of yield changes",
+            "To show soil quality plays no role in yields"
+          ],
+          "answerIndex": 2,
+          "rationale": "Holding other growth factors steady prevents confounding variables so the 7.4 lb harvest difference can be linked to sunlight duration.",
+          "choiceRationales": [
+            "Keeping conditions uniform creates a fair scientific comparison between plots rather than artificially boosting harvest weight inside the shaded control bed.",
+            "Controlled constants improve the accuracy of a scientific test without altering the total length of the eight-week harvest window.",
+            "Matching water, soil, and plant genetics across both beds eliminates competing explanations so sunlight clearly accounts for the 7.4-pound harvest difference.",
+            "Garden soil supplies vital nutrients and moisture to roots; holding it constant checks sunlight effects rather than claiming soil quality does not matter."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hiset-lab-02",
+      "subject": "science",
+      "title": "Casco Bay Surface Water Temperature (2015–2025)",
+      "context": "Marine monitors along Casco Bay recorded illustrative summer peak and winter low surface temperatures every two years to track coastal warming trends.",
+      "chartType": "line",
+      "chartData": {
+        "xLabel": "Year",
+        "yLabel": "Water Temperature (°F)",
+        "unit": "°F",
+        "labels": ["2015", "2017", "2019", "2021", "2023", "2025"],
+        "series": [
+          { "name": "August Peak (°F)", "values": [64, 65, 66, 67, 69, 70] },
+          { "name": "February Low (°F)", "values": [36, 37, 37, 38, 39, 40] }
+        ]
+      },
+      "caption": "Illustrative biennial surface temperature readings in Casco Bay (°F).",
+      "audioText": "Casco Bay Surface Water Temperature line chart from 2015 to 2025. August peak temperatures rose from 64 degrees Fahrenheit in 2015 to 66 in 2019 and 70 in 2025. February low temperatures rose from 36 degrees in 2015 to 38 in 2021 and 40 degrees Fahrenheit in 2025.",
+      "questions": [
+        {
+          "id": "hiset-lab-02-q1",
+          "prompt": "How much did the August peak water temperature increase between 2015 and 2025?",
+          "choices": [
+            "4 degrees Fahrenheit across the ten-year period",
+            "6 degrees Fahrenheit across the ten-year span",
+            "10 degrees Fahrenheit across the decade",
+            "30 degrees Fahrenheit across the ten-year period"
+          ],
+          "answerIndex": 1,
+          "rationale": "Subtracting the 2015 August reading (64°F) from the 2025 reading (70°F) gives an increase of 6°F.",
+          "choiceRationales": [
+            "Four degrees represents the upward shift in February low temperatures from 36°F in 2015 to 40°F in 2025 rather than the summer August peak series.",
+            "The August peak climbed from 64°F in 2015 to 70°F in 2025, producing a net temperature gain of 6 degrees Fahrenheit.",
+            "Ten counts the number of calendar years separating 2015 from 2025 on the horizontal axis rather than the change in degrees on the vertical axis.",
+            "Thirty degrees matches the seasonal spread between February (40°F) and August (70°F) during 2025 rather than the ten-year August rise."
+          ]
+        },
+        {
+          "id": "hiset-lab-02-q2",
+          "prompt": "Which conclusion is best supported by the two series on the Casco Bay graph?",
+          "choices": [
+            "Winter water cooled while summer stayed flat",
+            "Seasonal temperature spreads narrowed below ten degrees",
+            "August peak readings fell rapidly after 2021",
+            "Winter lows and summer highs both warmed"
+          ],
+          "answerIndex": 3,
+          "rationale": "From 2015 to 2025, August peaks rose from 64°F to 70°F and February lows climbed from 36°F to 40°F, showing warming in both seasons.",
+          "choiceRationales": [
+            "February readings climbed upward from 36°F to 40°F over the decade instead of cooling, and summer peak values also moved higher every two years.",
+            "The difference between August and February stayed wide at 28°F to 30°F in every sampled year rather than shrinking below ten degrees.",
+            "After 2021, the August surface water temperature rose further from 67°F to 69°F in 2023 and 70°F in 2025 instead of dropping.",
+            "Tracking the February and August lines side by side confirms a steady upward warming pattern in both the coldest winter and warmest summer months."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hiset-lab-03",
+      "subject": "science",
+      "title": "Home Weatherization & Winter Heating Fuel Use",
+      "context": "An energy audit compared illustrative annual heating oil use across four similar Maine homes upgraded with progressively stronger insulation and air sealing.",
+      "chartType": "bar",
+      "chartData": {
+        "xLabel": "Weatherization Package",
+        "yLabel": "Heating Oil Used (Gallons / Year)",
+        "unit": "gal",
+        "labels": ["Uninsulated", "Attic Only", "Walls + Attic", "Air Seal + Heat Pump"],
+        "series": [
+          { "name": "Annual Oil (Gallons)", "values": [920, 710, 560, 310] }
+        ]
+      },
+      "caption": "Illustrative annual heating oil consumption by home weatherization level.",
+      "audioText": "Home Weatherization and Winter Heating Fuel Use bar chart. An uninsulated Maine home used 920 gallons of heating oil per year. Attic-only insulation lowered use to 710 gallons. Adding wall and attic insulation reached 560 gallons, and full air sealing with a heat pump cut oil use to 310 gallons.",
+      "questions": [
+        {
+          "id": "hiset-lab-03-q1",
+          "prompt": "How many gallons of oil per year did upgrading from Uninsulated to Walls + Attic save?",
+          "choices": [
+            "150 gallons of heating oil saved each winter",
+            "210 gallons of oil saved each winter",
+            "360 gallons of heating oil saved each winter",
+            "610 gallons of heating oil saved per winter season"
+          ],
+          "answerIndex": 2,
+          "rationale": "Subtracting 560 gallons (Walls + Attic) from 920 gallons (Uninsulated) equals 360 gallons saved per year.",
+          "choiceRationales": [
+            "One hundred fifty gallons measures the smaller step from Attic Only (710) down to Walls + Attic (560) rather than starting from the 920-gallon baseline.",
+            "Two hundred ten gallons equals the savings from Uninsulated (920) down to Attic Only (710) before exterior wall insulation was installed.",
+            "Comparing 920 gallons in an uninsulated house against 560 gallons with walls and attic insulated shows an annual savings of 360 gallons.",
+            "Six hundred ten gallons reflects the full reduction from Uninsulated (920) all the way down to the Air Seal + Heat Pump bar (310)."
+          ]
+        },
+        {
+          "id": "hiset-lab-03-q2",
+          "prompt": "What physical principle explains why air sealing and insulation lower winter fuel use?",
+          "choices": [
+            "They slow conductive and convective heat loss outdoors",
+            "They warm outdoor January air near house walls",
+            "They raise chemical energy inside each gallon of oil",
+            "They remove the need for indoor fresh-air ventilation"
+          ],
+          "answerIndex": 0,
+          "rationale": "Insulation traps low-conductivity air pockets and sealing blocks drafts, slowing heat transfer from warm rooms to cold winter air.",
+          "choiceRationales": [
+            "Trapped air pockets in insulation slow thermal conduction while sealing gaps curbs warm-air leaks, helping rooms retain indoor heat far longer.",
+            "Building-envelope upgrades hold existing furnace heat indoors rather than warming the cold January atmosphere outside the exterior walls.",
+            "The chemical energy stored in one gallon of heating oil remains unchanged; weatherization simply lowers how many gallons must be burned.",
+            "Well-sealed buildings still rely on controlled fresh-air exchange to maintain safe indoor air quality rather than eliminating ventilation."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hiset-lab-04",
+      "subject": "science",
+      "title": "Soap Scrub vs Water-Only Hand Hygiene Swab Lab",
+      "context": "A health-science class tested surface bacteria remaining on fingertips after a 20-second soap-and-water wash versus a 20-second plain-water rinse across ten student pairs.",
+      "chartType": "experiment",
+      "chartData": {
+        "hypothesis": "Scrubbing hands with soap and warm water for 20 seconds leaves fewer viable bacterial colonies on agar plates than rinsing with warm water alone.",
+        "independentVar": "Hand-washing method (plain water rinse vs soap + 20-second scrub)",
+        "dependentVar": "Average bacterial colonies counted per agar plate after 48 hours",
+        "controlGroup": "Ten students rinsing hands in warm water for 20 seconds (48 colonies average)",
+        "experimentalGroup": "Ten students scrubbing with liquid soap and warm water for 20 seconds (6 colonies average)",
+        "results": "Soap-washed plates averaged 6 colonies compared with 48 colonies for water-only plates, an 87.5% reduction across ten trials."
+      },
+      "caption": "Controlled classroom microbiology comparison of hand-washing techniques.",
+      "audioText": "Soap Scrub versus Water-Only Hand Hygiene Swab Lab. Ten control students rinsed hands in warm water for 20 seconds and averaged 48 bacterial colonies after 48 hours. Ten experimental students scrubbed with liquid soap and warm water for 20 seconds and averaged 6 colonies, an 87.5 percent reduction.",
+      "questions": [
+        {
+          "id": "hiset-lab-04-q1",
+          "prompt": "What was the dependent variable measured in this hand-hygiene investigation?",
+          "choices": [
+            "Length of hand rinsing set at twenty seconds",
+            "Warm water temperature shared by both test groups",
+            "Liquid hand soap placed next to the sink",
+            "Average bacterial colonies on agar plates"
+          ],
+          "answerIndex": 3,
+          "rationale": "Colony count after 48 hours of incubation was the quantitative outcome recorded to evaluate each washing method.",
+          "choiceRationales": [
+            "Twenty seconds of washing was held identical for both student groups so time spent at the sink functioned as a controlled constant.",
+            "Keeping the water warm across both groups prevented temperature differences from biasing how effectively skin oils and microbes rinsed away.",
+            "Adding liquid soap for one group while omitting it for the other defined the independent variable rather than the measured lab result.",
+            "Counting visible colonies on each agar dish after 48 hours directly measured how well each washing method reduced surface bacteria."
+          ]
+        },
+        {
+          "id": "hiset-lab-04-q2",
+          "prompt": "Why did the class run ten student pairs instead of testing a single student per group?",
+          "choices": [
+            "To ensure zero microbes grow on any dish",
+            "To reduce random variation and improve reliability",
+            "To prove plain tap water adds bacteria onto hands",
+            "To skip incubating the agar dishes for forty-eight hours"
+          ],
+          "answerIndex": 1,
+          "rationale": "Repeating trials across ten pairs averages out individual skin-flora differences, making the experimental conclusion far more reliable.",
+          "choiceRationales": [
+            "Replicating trials improves statistical confidence in the average results rather than sterilizing human skin down to zero microbes on every dish.",
+            "Running ten pairs averages out person-to-person differences in skin microbes so researchers can trust that the drop from 48 to 6 colonies is genuine.",
+            "Plain water left more existing skin bacteria behind than soap did, which does not show that the classroom tap water introduced new bacteria.",
+            "Every swabbed agar plate still needed the full 48-hour incubation period so individual bacterial cells could multiply into countable colonies."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hiset-lab-05",
+      "subject": "science",
+      "title": "Maine Coastal Water Temp & Dissolved Oxygen",
+      "context": "Estuary biologists sampled water temperature and dissolved oxygen (DO) across four times on a sunny July day to check fish-habitat conditions.",
+      "chartType": "table",
+      "chartData": {
+        "headers": ["Sample Time", "Water Temp (°C)", "Dissolved Oxygen (mg/L)", "Condition Note"],
+        "rows": [
+          ["6:00 AM", "15.0", "8.6", "Cool pre-dawn water"],
+          ["10:00 AM", "17.5", "8.2", "Warming morning tide"],
+          ["2:00 PM", "21.0", "7.1", "Warm midday shallow water"],
+          ["6:00 PM", "19.0", "7.6", "Cooling evening ebb tide"]
+        ]
+      },
+      "caption": "Illustrative daytime water temperature and dissolved oxygen table (healthy cold-water fish target: >= 7.0 mg/L).",
+      "audioText": "Maine Coastal Water Temperature and Dissolved Oxygen table. At 6 AM water was 15 degrees Celsius with 8.6 milligrams per liter of dissolved oxygen. At 10 AM it was 17.5 degrees and 8.2. At 2 PM it peaked at 21 degrees with 7.1, and at 6 PM it cooled to 19 degrees with 7.6 milligrams per liter.",
+      "questions": [
+        {
+          "id": "hiset-lab-05-q1",
+          "prompt": "What relationship between water temperature and dissolved oxygen appears in the table?",
+          "choices": [
+            "Warmer estuary water held lower dissolved oxygen levels",
+            "Warmer estuary water held steadily higher oxygen levels",
+            "Dissolved oxygen stayed flat across all hours",
+            "Estuary water cooled steadily until midday"
+          ],
+          "answerIndex": 0,
+          "rationale": "As water warmed from 15.0°C (8.6 mg/L) to 21.0°C (7.1 mg/L), dissolved oxygen declined; when water cooled to 19.0°C, oxygen rose back to 7.6 mg/L.",
+          "choiceRationales": [
+            "Every warmer sample paired with less dissolved gas, demonstrating a clear inverse relationship between water temperature and oxygen solubility.",
+            "The warmest reading at 2:00 PM (21.0°C) actually matched the lowest dissolved oxygen value (7.1 mg/L), which contradicts a positive link.",
+            "Dissolved oxygen shifted by 1.5 mg/L between the cool 6:00 AM reading and the warm 2:00 PM reading rather than remaining unchanged.",
+            "Water temperature climbed by 6.0°C from 6:00 AM (15.0°C) up to 2:00 PM (21.0°C) before easing down to 19.0°C in the evening."
+          ]
+        },
+        {
+          "id": "hiset-lab-05-q2",
+          "prompt": "Based on the table, at which time were estuary fish closest to the 7.0 mg/L safety threshold?",
+          "choices": [
+            "At 6:00 AM when pre-dawn estuary water was coolest",
+            "At 10:00 AM during the morning incoming tide",
+            "At 2:00 PM when shallow water reached 21.0°C",
+            "At 6:00 PM while evening water cooled off"
+          ],
+          "answerIndex": 2,
+          "rationale": "At 2:00 PM, dissolved oxygen fell to 7.1 mg/L—just 0.1 mg/L above the 7.0 mg/L cold-water habitat threshold.",
+          "choiceRationales": [
+            "The 6:00 AM sample recorded the largest oxygen cushion in the entire dataset at 8.6 mg/L, well above the 7.0 mg/L safety target.",
+            "At 10:00 AM, dissolved oxygen still stood comfortably at 8.2 mg/L, leaving a 1.2 mg/L buffer above the cold-water habitat floor.",
+            "Midday solar heating to 21.0°C lowered dissolved oxygen to 7.1 mg/L, leaving just 0.1 mg/L of margin above the 7.0 mg/L threshold.",
+            "By 6:00 PM, cooler ebb-tide water lifted dissolved oxygen back up to 7.6 mg/L, moving farther away from the 7.0 mg/L limit."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hiset-lab-06",
+      "subject": "science",
+      "title": "Winter Road Salt & Roadside Seed Germination",
+      "context": "Environmental science learners tested how winter road-salt runoff affects native white clover sprouting by placing 50 seeds in each of three dishes at 20°C.",
+      "chartType": "experiment",
+      "chartData": {
+        "hypothesis": "Higher dissolved road-salt concentrations will lower the percentage of white clover seeds that sprout within seven days.",
+        "independentVar": "Salt-water concentration (0%, 1%, or 3% sodium chloride solution)",
+        "dependentVar": "Percentage of 50 clover seeds germinating after 7 days",
+        "controlGroup": "Dish 1 with 0% salt (distilled water only): 47 of 50 seeds sprouted (94%)",
+        "experimentalGroup": "Dish 2 with 1% salt (31/50 = 62%) and Dish 3 with 3% salt (9/50 = 18%)",
+        "results": "Germination fell sharply from 94% in plain water to 62% at 1% salt and 18% at 3% salt under identical light and 20°C room temperature."
+      },
+      "caption": "7-day controlled germination test across three road-salt concentrations.",
+      "audioText": "Winter Road Salt and Roadside Seed Germination experiment. Fifty white clover seeds were tested in three dishes at 20 degrees Celsius. The control dish in 0 percent salt sprouted 94 percent of seeds. At 1 percent salt, germination dropped to 62 percent, and at 3 percent salt, it fell to 18 percent.",
+      "questions": [
+        {
+          "id": "hiset-lab-06-q1",
+          "prompt": "Why was Dish 1 given distilled water with 0% salt?",
+          "choices": [
+            "To raise ambient room temperature near Dishes 2 and 3",
+            "To establish a clean baseline showing normal sprouting",
+            "To supply extra soil minerals missing from road salt",
+            "To confirm clover seeds sprout without any moisture"
+          ],
+          "answerIndex": 1,
+          "rationale": "The 0% salt dish establishes how well healthy seeds sprout under normal moisture so drops at 1% and 3% salt can be measured clearly.",
+          "choiceRationales": [
+            "All three dishes sat in the same controlled 20°C laboratory room; plain distilled water in Dish 1 did not heat the neighboring test dishes.",
+            "Without a zero-salt control demonstrating 94% normal sprouting, researchers could not tell whether poor sprouting came from salt stress or old seeds.",
+            "Distilled water has dissolved minerals removed rather than added, giving scientists a clean zero-salt reference for comparison.",
+            "Dish 1 provided plain liquid water to hydrate the clover seeds rather than testing dry storage conditions with zero moisture."
+          ]
+        },
+        {
+          "id": "hiset-lab-06-q2",
+          "prompt": "Which biological mechanism best explains why 3% salt reduced sprouting to 18%?",
+          "choices": [
+            "Dissolved salt blocked overhead light from seeds",
+            "Clover roots converted sodium chloride into oxygen gas",
+            "High salt levels doubled seed water absorption",
+            "Salty water pulled moisture out via osmosis"
+          ],
+          "answerIndex": 3,
+          "rationale": "High external salt creates osmotic stress that makes it harder for seeds to absorb water needed to activate germination enzymes.",
+          "choiceRationales": [
+            "A 3% sodium chloride water solution stays clear and transparent rather than forming an opaque layer that blocks laboratory light.",
+            "Plant embryos cannot chemically break down sodium chloride into oxygen gas during early germination inside a petri dish.",
+            "High external salt limits water entry into cells instead of doubling hydration, which is why most seeds failed to sprout.",
+            "Water moves toward higher external solute concentration through osmosis, depriving salt-stressed seeds of moisture needed to sprout."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hiset-lab-07",
+      "subject": "social",
+      "title": "Greater Portland Commuter Mode Share (2018 vs 2024)",
+      "context": "A regional planning survey compared illustrative commuter habits across Greater Portland workers before and after expanded remote work and METRO transit improvements.",
+      "chartType": "bar",
+      "chartData": {
+        "xLabel": "Commute Mode",
+        "yLabel": "Share of Workers (%)",
+        "unit": "%",
+        "labels": ["Drive Alone", "METRO Bus", "Walk / Bike", "Work From Home"],
+        "series": [
+          { "name": "2018 (%)", "values": [74, 8, 12, 6] },
+          { "name": "2024 (%)", "values": [60, 11, 13, 16] }
+        ]
+      },
+      "caption": "Illustrative share of Greater Portland workers by primary commute mode (sums to 100% each year).",
+      "audioText": "Greater Portland Commuter Mode Share bar chart comparing 2018 and 2024. Driving alone fell from 74 percent in 2018 to 60 percent in 2024. METRO bus rose from 8 to 11 percent, walking and biking moved from 12 to 13 percent, and working from home climbed from 6 to 16 percent.",
+      "questions": [
+        {
+          "id": "hiset-lab-07-q1",
+          "prompt": "Which commute category experienced the largest percentage-point gain from 2018 to 2024?",
+          "choices": [
+            "Driving alone to workplace shifts each morning",
+            "Riding public METRO bus routes across town",
+            "Working from home on regular weekly shifts",
+            "Walking or biking to downtown job sites"
+          ],
+          "answerIndex": 2,
+          "rationale": "Work From Home jumped by 10 percentage points (from 6% to 16%), outpacing METRO Bus (+3 points) and Walk/Bike (+1 point).",
+          "choiceRationales": [
+            "Solo driving fell sharply by 14 percentage points from 74% in 2018 down to 60% in 2024 rather than posting a positive gain.",
+            "METRO public bus ridership grew by a solid 3 percentage points (from 8% to 11%), which is smaller than the 10-point surge in remote work.",
+            "Working from home climbed from 6% to 16%, a 10-percentage-point expansion that outpaced every other category shown on the bar chart.",
+            "Walking and biking edged upward by 1 percentage point (from 12% to 13%), a modest rise compared with remote work's 10-point jump."
+          ]
+        },
+        {
+          "id": "hiset-lab-07-q2",
+          "prompt": "In 2024, what combined share of workers used either METRO Bus or Walk / Bike?",
+          "choices": [
+            "24 percent of surveyed Greater Portland workers",
+            "20 percent of Greater Portland workers",
+            "40 percent of surveyed Greater Portland commuters",
+            "14 percent of Greater Portland workers"
+          ],
+          "answerIndex": 0,
+          "rationale": "Adding the 2024 bars for METRO Bus (11%) and Walk / Bike (13%) totals 24%.",
+          "choiceRationales": [
+            "Adding 11% METRO Bus riders and 13% walkers or cyclists in the 2024 series produces a combined share of 24%.",
+            "Twenty percent matches the older 2018 combined share (8% bus plus 12% walking or biking) rather than the updated 2024 figures.",
+            "Forty percent sums every non-drive-alone category in 2024 (11% + 13% + 16%), mistakenly including remote workers who do not travel.",
+            "Fourteen percent measures the size of the 2018-to-2024 decline in solo driving (74% minus 60%) rather than transit plus active commuting."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hiset-lab-08",
+      "subject": "social",
+      "title": "Wage Index vs 1-Bedroom Rent Index (2019–2024)",
+      "context": "Economics students indexed illustrative entry-level wages and typical 1-bedroom apartment rents to 100 in the base year 2019 to compare housing affordability.",
+      "chartType": "line",
+      "chartData": {
+        "xLabel": "Year",
+        "yLabel": "Index (2019 = 100)",
+        "unit": "idx",
+        "labels": ["2019", "2020", "2021", "2022", "2023", "2024"],
+        "series": [
+          { "name": "Entry Wage Index", "values": [100, 106, 110, 116, 122, 126] },
+          { "name": "1-BR Rent Index", "values": [100, 104, 115, 130, 141, 146] }
+        ]
+      },
+      "caption": "Illustrative index chart where 2019 = 100 (a value of 146 means +46% above 2019).",
+      "audioText": "Entry Wage Index versus 1-Bedroom Rent Index line chart from 2019 to 2024, where 2019 equals 100. The wage index rose steadily to 110 in 2021 and 126 in 2024. The rent index stood at 104 in 2020, jumped to 130 in 2022, and reached 146 in 2024.",
+      "questions": [
+        {
+          "id": "hiset-lab-08-q1",
+          "prompt": "Between 2019 and 2024, how did rent growth compare with entry-level wage growth?",
+          "choices": [
+            "Entry wages grew faster than rents each year",
+            "Apartment rents dropped below their 2019 baseline level",
+            "Wages and apartment rents rose at the same rate",
+            "Rents climbed 20 index points higher than wages"
+          ],
+          "answerIndex": 3,
+          "rationale": "By 2024, the rent index hit 146 (+46%) while the wage index reached 126 (+26%), a 20-point gap showing faster rent growth.",
+          "choiceRationales": [
+            "Entry wages stood slightly ahead of rents in 2020 (106 versus 104), yet the rent index climbed well above wages from 2021 through 2024.",
+            "The rent index stayed above the 2019 baseline of 100 during every sampled year, rising steadily up to 146 in 2024.",
+            "A 46% cumulative rise in rent far exceeds a 26% rise in entry wages rather than matching an identical growth rate.",
+            "Comparing the 2024 rent index (146) with the 2024 wage index (126) reveals a 20-point gap showing faster housing inflation."
+          ]
+        },
+        {
+          "id": "hiset-lab-08-q2",
+          "prompt": "What economic effect does this chart indicate for a worker earning entry wages in 2024?",
+          "choices": [
+            "Housing took a smaller slice of monthly take-home pay",
+            "Rent absorbed a larger share of pay",
+            "Nominal hourly wages declined after year 2021",
+            "Base year 2019 had higher rents than 2024"
+          ],
+          "answerIndex": 1,
+          "rationale": "When housing costs grow faster (+46%) than wages (+26%), rent claims a larger percentage of a worker's budget, reducing real purchasing power.",
+          "choiceRationales": [
+            "Because apartment rents climbed 20 index points ahead of entry wages, housing grew heavier rather than lighter inside a worker's budget.",
+            "Faster rent inflation (+46%) relative to entry-wage growth (+26%) erodes purchasing power and causes rent to claim a larger share of pay.",
+            "The wage index rose steadily from 110 in 2021 to 116, 122, and 126 by 2024, confirming nominal hourly pay rose rather than fell.",
+            "An index reading of 146 in 2024 means typical apartment rents were 46% higher than in the 2019 base year of 100."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hiset-lab-09",
+      "subject": "social",
+      "title": "Federalism: Shared & Separate Civic Powers",
+      "context": "Under the U.S. Constitution, federalism divides and shares authority between the national government in Washington, D.C. and state governments such as Maine.",
+      "chartType": "table",
+      "chartData": {
+        "headers": ["Civic Policy Area", "Federal Government Role", "State Role (Maine)", "Primary Funding"],
+        "rows": [
+          ["Public K–12 & Adult Ed", "Civil rights rules & supplemental grants", "Curriculum, licensing & local districts", "State & local property tax"],
+          ["Immigration & Citizenship", "Sets naturalization & visa law nationwide", "No independent naturalization authority", "Federal fees & budget"],
+          ["Interstate Highways", "National safety standards & matching funds", "Builds, plows & maintains state segments", "Federal & state gas tax"],
+          ["Driver & CNA Licensing", "Sets baseline federal CDL/care rules", "Issues Maine driver & CNA credentials", "State licensing fees"]
+        ]
+      },
+      "caption": "Constitutional division of civic powers between federal and Maine state governments.",
+      "audioText": "Federalism table showing shared and separate civic powers. Immigration and citizenship law is set at the federal level. Public education relies mainly on state and local control with federal civil-rights grants. Interstate highways and driver or CNA licensing combine federal baseline standards with Maine state operations.",
+      "questions": [
+        {
+          "id": "hiset-lab-09-q1",
+          "prompt": "According to the table, which policy area rests under exclusive federal legal authority?",
+          "choices": [
+            "Setting naturalization and immigration law nationwide",
+            "Setting local K–12 curricula and district hiring rules",
+            "Issuing state driver and Maine CNA licenses",
+            "Plowing interstate road segments in winter"
+          ],
+          "answerIndex": 0,
+          "rationale": "The table shows federal law governs immigration and citizenship nationwide, with states holding no independent naturalization authority.",
+          "choiceRationales": [
+            "Naturalization and visa statutes belong exclusively to federal law so U.S. citizenship requirements remain uniform across all fifty states.",
+            "Public school curricula, teacher licensing, and local district operations are led by state and local governments rather than exclusively by Washington.",
+            "Maine state licensing boards issue individual driver licenses and CNA registry credentials while meeting baseline federal safety standards.",
+            "State transportation crews build, plow, and maintain highway segments within Maine alongside federal funding and safety standards."
+          ]
+        },
+        {
+          "id": "hiset-lab-09-q2",
+          "prompt": "Which statement best illustrates cooperative federalism using evidence from the table?",
+          "choices": [
+            "States draft separate U.S. naturalization exams",
+            "Local property taxes finance federal immigration courts",
+            "Federal funds and state crews jointly run highways",
+            "Federal officials issue neighborhood street parking permits"
+          ],
+          "answerIndex": 2,
+          "rationale": "Interstate highways combine federal standards and matching funds with state construction, plowing, and maintenance—a textbook example of shared authority.",
+          "choiceRationales": [
+            "States possess no independent naturalization authority under the Constitution and cannot write separate U.S. citizenship tests.",
+            "Immigration agencies and courts are financed through federal fees and the national budget rather than local municipal property taxes.",
+            "Combining national safety standards and matching dollars with Maine state road crews exemplifies cooperative federal-state partnership.",
+            "Local street parking rules are municipal responsibilities and do not appear as national powers in the federalism table."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hiset-lab-10",
+      "subject": "social",
+      "title": "Voter Turnout by Election Type (Sample Precincts)",
+      "context": "A civics class compared illustrative voter turnout rates among registered voters across four types of elections held in Maine precincts.",
+      "chartType": "bar",
+      "chartData": {
+        "xLabel": "Election Type",
+        "yLabel": "Registered Voter Turnout (%)",
+        "unit": "%",
+        "labels": ["Presidential", "Midterm Governor", "Municipal Council", "Special Bond Vote"],
+        "series": [
+          { "name": "Turnout (%)", "values": [78, 64, 39, 26] }
+        ]
+      },
+      "caption": "Illustrative percentage of registered voters casting ballots by election type.",
+      "audioText": "Voter Turnout by Election Type bar chart for sample Maine precincts. Turnout reached 78 percent in Presidential elections, 64 percent in Midterm Governor races, 39 percent in Municipal Council elections, and 26 percent in off-cycle Special Bond votes.",
+      "questions": [
+        {
+          "id": "hiset-lab-10-q1",
+          "prompt": "How many times higher was turnout in Presidential elections compared with Special Bond votes?",
+          "choices": [
+            "Two times the Special Bond turnout rate",
+            "Three times the Special Bond turnout rate",
+            "Four times the Special Bond turnout rate",
+            "Five times the Special Bond turnout rate"
+          ],
+          "answerIndex": 1,
+          "rationale": "Dividing 78% (Presidential) by 26% (Special Bond) equals exactly 3 times higher turnout.",
+          "choiceRationales": [
+            "Doubling the 26% Special Bond turnout produces 52%, which falls twenty-six percentage points short of the 78% Presidential bar.",
+            "Dividing 78% by 26% gives exactly 3, confirming Presidential participation was three times the Special Bond turnout rate.",
+            "Multiplying 26% by four yields 104%, which exceeds 100% and does not match the 78% figure plotted for Presidential races.",
+            "Multiplying 26% by five reaches 130%, far above both the maximum possible turnout and the 78% Presidential bar."
+          ]
+        },
+        {
+          "id": "hiset-lab-10-q2",
+          "prompt": "What civic implication follows from the lower turnout in municipal and bond elections?",
+          "choices": [
+            "City councils hold no authority over schools or local roads",
+            "Presidential contests also settle local municipal budgets",
+            "Registered residents cannot vote on bonds",
+            "Each local ballot carries greater relative weight"
+          ],
+          "answerIndex": 3,
+          "rationale": "When 26% to 39% of registered voters participate in local elections, a smaller group of active voters decides local schools, transit, and tax bonds.",
+          "choiceRationales": [
+            "Municipal councils and local bond votes directly decide school funding, streets, and city services regardless of lower voter turnout.",
+            "City budgets and municipal bond measures are decided separately on local ballots rather than through national presidential contests.",
+            "Every registered resident remains eligible to vote in local and special bond elections, even though fewer voters show up at the polls.",
+            "When far fewer total ballots are cast in off-cycle local contests, every participating voter exerts a larger share of influence on the outcome."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hiset-lab-11",
+      "subject": "social",
+      "title": "Maine Wind & Solar Electricity Share (2016–2024)",
+      "context": "Energy policy learners examined an illustrative timeline showing the combined share of in-state electricity generated by wind and solar facilities.",
+      "chartType": "line",
+      "chartData": {
+        "xLabel": "Year",
+        "yLabel": "Wind & Solar Share (%)",
+        "unit": "%",
+        "labels": ["2016", "2018", "2020", "2022", "2024"],
+        "series": [
+          { "name": "Wind & Solar (%)", "values": [18, 23, 27, 34, 41] }
+        ]
+      },
+      "caption": "Illustrative share of electricity supplied by wind and solar sources (%).",
+      "audioText": "Maine Wind and Solar Electricity Share line chart from 2016 to 2024. The combined wind and solar share rose from 18 percent in 2016 to 23 percent in 2018, 27 percent in 2020, 34 percent in 2022, and 41 percent in 2024.",
+      "questions": [
+        {
+          "id": "hiset-lab-11-q1",
+          "prompt": "During which two-year span did the wind and solar share increase the most?",
+          "choices": [
+            "From 2016 to 2018 with a 5-point increase",
+            "From 2018 to 2020 with a 4-point gain",
+            "Both 2020–2022 and 2022–2024 (+7 points each)",
+            "From 2016 to 2020 across four years (+9 points)"
+          ],
+          "answerIndex": 2,
+          "rationale": "Both 2020–2022 (27% to 34%) and 2022–2024 (34% to 41%) gained 7 percentage points, beating earlier two-year steps of +5 and +4.",
+          "choiceRationales": [
+            "A 5-percentage-point jump from 18% to 23% was steady progress, yet the two later intervals each expanded faster at 7 percentage points.",
+            "The 2018-to-2020 span posted the smallest two-year rise on the entire timeline at 4 percentage points (23% up to 27%).",
+            "Both 2020–2022 (27% to 34%) and 2022–2024 (34% to 41%) tied for the steepest two-year expansion at +7 percentage points apiece.",
+            "The span from 2016 to 2020 covers four full years rather than a single two-year interval asked for in the question."
+          ]
+        },
+        {
+          "id": "hiset-lab-11-q2",
+          "prompt": "If the 2022–2024 rate of growth continued unchanged, what share would appear in 2026?",
+          "choices": [
+            "48 percent of in-state electricity",
+            "45 percent of electricity from wind and solar",
+            "55 percent of electricity from wind and solar",
+            "64 percent of electricity from wind and solar"
+          ],
+          "answerIndex": 0,
+          "rationale": "Adding the 2022–2024 gain of +7 percentage points to the 2024 value of 41% projects 48% in 2026.",
+          "choiceRationales": [
+            "Continuing the +7 percentage-point biennial pace from 41% in 2024 yields a 2026 projection of 48%.",
+            "Forty-five percent adds the slower 2018–2020 increase (+4 points) instead of extending the recent 2022–2024 pace (+7 points) forward from 41%.",
+            "Fifty-five percent adds fourteen percentage points—two full biennial intervals—which projects forward to year 2028 rather than stopping at 2026.",
+            "Sixty-four percent adds the entire eight-year 2016–2024 gain (+23 percentage points) all at once into a single two-year projection step."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hiset-lab-12",
+      "subject": "social",
+      "title": "Illustrative Municipal Operating Budget Summary",
+      "context": "A civics workshop reviewed an illustrative $300 million municipal operating budget to see how local tax revenues support everyday city services.",
+      "chartType": "table",
+      "chartData": {
+        "headers": ["City Department", "Budget ($ Millions)", "Budget Share (%)", "Core Services"],
+        "rows": [
+          ["Public Schools & Adult Ed", "$144M", "48%", "K–12 classrooms, adult learning, buses"],
+          ["Public Safety", "$54M", "18%", "Fire, EMS rescue, police response"],
+          ["Public Works & Transit", "$48M", "16%", "Road plowing, parks, local bus match"],
+          ["Health, Housing & Admin", "$54M", "18%", "Public clinics, shelter, clerk offices"]
+        ]
+      },
+      "caption": "Illustrative $300M municipal operating budget across four major service categories.",
+      "audioText": "Illustrative Municipal Operating Budget Summary totaling 300 million dollars. Public Schools and Adult Ed receive 144 million dollars or 48 percent. Public Safety receives 54 million or 18 percent. Public Works and Transit receive 48 million or 16 percent, and Health, Housing and Admin receive 54 million or 18 percent.",
+      "questions": [
+        {
+          "id": "hiset-lab-12-q1",
+          "prompt": "Which statement accurately compares Public Schools & Adult Ed with the other three departments?",
+          "choices": [
+            "Schools receive less than one third of municipal spending",
+            "Schools receive the same share as Public Safety",
+            "Schools receive more than sixty percent of city spending",
+            "Schools receive nearly half of city spending"
+          ],
+          "answerIndex": 3,
+          "rationale": "At $144M out of $300M (48%), Public Schools & Adult Ed represent nearly half of total operating spending.",
+          "choiceRationales": [
+            "One third of a $300M operating budget equals $100M (33%), whereas Public Schools & Adult Ed are budgeted at $144M (48%).",
+            "Public Safety accounts for 18% ($54M), which is well under half of the 48% ($144M) allocated to Public Schools & Adult Ed.",
+            "Sixty percent of a $300M municipal operating budget would equal $180M, exceeding the listed $144M education allocation by $36M.",
+            "Forty-eight percent ($144M of $300M) sits just two percentage points below half of total municipal operating expenditures."
+          ]
+        },
+        {
+          "id": "hiset-lab-12-q2",
+          "prompt": "If the city raised Public Works & Transit by $6M without raising total taxes, what trade-off occurs?",
+          "choices": [
+            "Total municipal spending expands freely up to $306M",
+            "Other departments trim $6M to keep budgets balanced",
+            "Budget shares no longer add up to 100%",
+            "Public Works surpasses Public Schools in funding"
+          ],
+          "answerIndex": 1,
+          "rationale": "Under a fixed $300M revenue cap, adding $6M to one department requires $6M in reductions elsewhere—a classic opportunity cost.",
+          "choiceRationales": [
+            "Holding total tax revenue constant keeps the balanced operating cap fixed at $300M rather than allowing total spending to grow to $306M.",
+            "Opportunity cost means adding $6M to Public Works under a fixed revenue ceiling requires trimming $6M from other departments.",
+            "Percentage shares of any fixed total budget still sum to 100% whenever dollars shift from one department to another.",
+            "Adding $6M lifts Public Works from $48M to $54M, leaving it $90M smaller than the $144M Public Schools allocation."
+          ]
+        }
+      ]
+    }
+  ]
+}

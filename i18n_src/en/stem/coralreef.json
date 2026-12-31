@@ -5446,6 +5446,7 @@
     "sm_bite": "Bite! ({n})",
     "sm_start": "Start counting",
     "sm_axis": "Length of the fish in cm",
-    "sm_size_sr": "{cm} cm: {kg} kg"
+    "sm_size_sr": "{cm} cm: {kg} kg",
+    "cvd_legend_aria": "Okabe-Ito reef health and bleaching tier key with texture and symbol cues"
   }
 }

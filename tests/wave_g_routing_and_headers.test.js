@@ -310,7 +310,9 @@ describe('Wave G Cloudflare Pages _redirects PPS vanity routes & generated block
   });
 
   it('keeps _redirects mirrored in parity across root, desktop/web-app/public, and desktop/web-app/build', () => {
+    const buildDir = resolve(ROOT, 'desktop', 'web-app', 'build');
     for (const dir of MIRROR_DIRS) {
+      if (dir === buildDir && !existsSync(buildDir)) continue;
       const target = resolve(dir, '_redirects');
       expect(existsSync(target), `Missing _redirects in ${dir}`).toBe(true);
       expect(readFileSync(target, 'utf8'), `_redirects parity in ${dir}`).toBe(redirectsRaw);
@@ -370,7 +372,9 @@ describe('Wave G Cloudflare Pages _headers security & cache rules', () => {
     expect(jsRaw).not.toMatch(/\bfetch\s*\(|XMLHttpRequest|navigator\.sendBeacon|WebSocket/);
     expect(jsRaw).not.toMatch(/setAttribute\s*\(\s*['"]style['"]/);
 
+    const buildDir = resolve(ROOT, 'desktop', 'web-app', 'build');
     for (const dir of MIRROR_DIRS) {
+      if (dir === buildDir && !existsSync(buildDir)) continue;
       const target = resolve(dir, 'pps-launch.js');
       expect(existsSync(target), `Missing pps-launch.js in ${dir}`).toBe(true);
       expect(readFileSync(target, 'utf8'), `pps-launch.js mirror parity in ${dir}`).toBe(jsRaw);

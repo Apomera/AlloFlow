@@ -606,6 +606,25 @@
     "a11y_percent_intensity_vt": "{pct} percent intensity",
     "a11y_output_step_vt": "Output step {step}, modeled time {time}",
     "a11y_percent_variability_vt": "{pct} percent variability",
-    "a11y_degrees_vt": "{deg} degrees"
+    "a11y_degrees_vt": "{deg} degrees",
+    "shock_bar_title": "Controlled shock comparison",
+    "shock_freeze_btn": "📌 Freeze baseline",
+    "shock_restore_btn": "↺ Restore baseline",
+    "shock_clear_btn": "Clear",
+    "shock_try_label": "Try one ecological shock:",
+    "shock_drought": "🌵 Drought (−35% K)",
+    "shock_pred_surge": "🦊 Predator surge (×2)",
+    "shock_prey_boom": "🌿 Prey boom (+40% birth)",
+    "shock_delta_prey": "Peak Prey Δ",
+    "shock_delta_pred": "Peak Predator Δ",
+    "shock_delta_state": "Model Regime",
+    "shock_delta_lag": "Predator Lag Δ",
+    "cvd_on_sr": "Okabe-Ito colorblind-safe multi-species population palette with line-dash and marker cues enabled.",
+    "cvd_off_sr": "Standard ecosystem population palette restored.",
+    "cvd_palette_btn": "Colorblind Palette",
+    "cvd_legend_aria": "Okabe-Ito multi-species population key with line-dash and marker cues",
+    "step_valuetext": "step {step}",
+    "percent_intensity_valuetext": "{pct} percent intensity",
+    "output_step_time_valuetext": "Output step {step}, modeled time {time}"
   }
 }

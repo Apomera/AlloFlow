@@ -455,6 +455,9 @@
     "study_leg_p": "Perceivable",
     "study_leg_o": "Operable",
     "study_leg_u": "Understandable",
-    "study_leg_r": "Robust"
+    "study_leg_r": "Robust",
+    "html_report_exported_sr": "Downloaded printable Accessibility Audit Report (.html).",
+    "export_report_html_aria": "Export Accessibility Audit Report as printable HTML",
+    "export_report_html": "Export Report (.html)"
   }
 }

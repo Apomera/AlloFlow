@@ -1191,7 +1191,92 @@ const AppStylesStatic = React.memo(() => (
         /* Let the controls wrap before a large type setting leaves only a few letters
            beside them. Keep the scrollable reading pane and the measured voice slot. */
         @media screen and (max-width: 639px) {
-            [data-activity-notices-inline]:has([data-lesson-resource-bar]:not([data-lesson-full-page])):has([data-lesson-map-rail]) { container: allo-lesson / inline-size; }
+            [data-activity-notices-inline] { container: allo-app-shell / inline-size; }
+            [data-activity-notices-inline]:has([data-lesson-resource-bar]:not([data-lesson-full-page])):has([data-lesson-map-rail]) {
+                container-name: allo-app-shell allo-lesson;
+                container-type: inline-size;
+            }
+        }
+        /* WCAG 1.4.10 Reflow & 1.4.4 Resize Text: on short viewports (<= 32em tall, including
+           320x256 reflow, landscape phones, and browser text zoom) or narrow 200%-zoom panes
+           (<= 17rem wide), unlock the 100dvh flex trap so the header, secondary toolbars, and
+           resource footer scroll naturally with the page instead of crushing content into a
+           tiny strip. Primary skip-links, keyboard focus, and portalled dialogs stay intact. */
+        @media screen and (max-height: 32em) {
+            [data-activity-notices-inline] {
+                height: auto !important;
+                min-height: 100dvh;
+                overflow-x: clip;
+                overflow-y: visible !important;
+            }
+            [data-activity-notices-inline] > main,
+            #main-content {
+                flex: 1 0 auto !important;
+                height: auto !important;
+                min-height: 0 !important;
+                overflow: visible !important;
+            }
+            #workspace-preview-pane {
+                flex: 1 0 auto !important;
+                height: auto !important;
+                min-height: 0 !important;
+                overflow: visible !important;
+            }
+            #workspace-preview-pane > #allo-resource:not(.overflow-hidden) {
+                overflow-y: visible !important;
+            }
+            #workspace-preview-pane > #allo-resource > .overflow-hidden:has([data-lesson-map="true"]) {
+                overflow: visible !important;
+            }
+            header.allo-premium-header,
+            #main-content :is(.sticky, [data-lesson-resource-bar], [data-lesson-map-bar], [data-resource-clarity-footer], [data-student-task-bar], [data-lesson-map-rail]) {
+                position: static !important;
+            }
+            [data-activity-notices-inline] > [data-allo-notices] {
+                max-height: none;
+                overflow: visible;
+            }
+            #main-content :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible,
+            #main-content:focus,
+            #allo-resource:focus {
+                scroll-margin-top: 1rem;
+                scroll-margin-bottom: 1rem;
+            }
+        }
+        @container allo-app-shell (max-width: 17rem) {
+            [data-activity-notices-inline] > main,
+            #main-content {
+                flex: 1 0 auto !important;
+                height: auto !important;
+                min-height: 0 !important;
+                overflow: visible !important;
+            }
+            #workspace-preview-pane {
+                flex: 1 0 auto !important;
+                height: auto !important;
+                min-height: 0 !important;
+                overflow: visible !important;
+            }
+            #workspace-preview-pane > #allo-resource:not(.overflow-hidden) {
+                overflow-y: visible !important;
+            }
+            #workspace-preview-pane > #allo-resource > .overflow-hidden:has([data-lesson-map="true"]) {
+                overflow: visible !important;
+            }
+            header.allo-premium-header,
+            #main-content :is(.sticky, [data-lesson-resource-bar], [data-lesson-map-bar], [data-resource-clarity-footer], [data-student-task-bar], [data-lesson-map-rail]) {
+                position: static !important;
+            }
+            [data-activity-notices-inline] > [data-allo-notices] {
+                max-height: none;
+                overflow: visible;
+            }
+            #main-content :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible,
+            #main-content:focus,
+            #allo-resource:focus {
+                scroll-margin-top: 1rem;
+                scroll-margin-bottom: 1rem;
+            }
         }
         @container allo-lesson (max-width: 17rem) {
             header.allo-premium-header[data-header-expanded="false"] { padding-inline: 6px; }
@@ -1706,6 +1791,13 @@ const AppStylesStatic = React.memo(() => (
             [data-lesson-actions] [data-lesson-continue] { flex:1 1 auto; }
             [data-lesson-actions] [data-lesson-continue] svg, [data-lesson-menu] > svg { display:none; }
         }
+        @container resource-nav (11.75rem < width <= 16rem) {
+            /* Leave enough room for the lesson menu beside the destination
+               when the voice controls share the bottom row. */
+            [data-lesson-actions]:has([data-lesson-quiz-exit]) [data-lesson-menu] {
+                flex: 0 0 auto; max-inline-size: 27%; font-size: .75rem;
+            }
+        }
         @container resource-nav (max-width: 16rem) {
             [data-lesson-actions] [data-lesson-menu] small { display:none; }
             [data-lesson-navigator] [data-lesson-actions] button,
@@ -1772,6 +1864,10 @@ const AppStylesStatic = React.memo(() => (
         [data-allo-notices] > [data-allo-module-loading-pill] {
             pointer-events: auto; max-inline-size: 100%; min-inline-size: 0;
         }
+        /* The loading dialog owns Retry and announces its status. Restore the
+           global retry option once the dialog closes, including other failures. */
+        body:has([role="dialog"][aria-modal="true"][aria-labelledby^="allo-module-loading-"])
+        [data-allo-notices] > [data-allo-module-loading-pill] { display: none; }
         [data-activity-notices-inline] [data-allo-notices] > [data-allo-module-loading-pill] {
             position: static; padding: 2px; align-self: center; box-shadow: none;
             border-radius: .875rem; font-size: .875rem; line-height: 1.25;
@@ -1902,6 +1998,15 @@ const AppStylesStatic = React.memo(() => (
                 display: none;
             }
         }
+        /* Let longer translated counts use more space before breaking a word. */
+        [aria-labelledby="assessment-review-title"] { overflow-wrap: anywhere; }
+        [data-assessment-review-counts] > div { min-width: 0; }
+        @media screen and (max-width: 30rem) {
+            [aria-labelledby="assessment-review-title"] { padding: .75rem; }
+            [data-assessment-review-counts] { display: flex; gap: .375rem; }
+            [data-assessment-review-counts] > div { flex: 1 1 auto; padding: .5rem .25rem; }
+            [data-assessment-review-counts] > div > :last-child { text-transform: none; }
+        }
         /* Review must scroll as a single dialog when the action row wraps. */
         @media screen and (max-height: 36rem), screen and (max-width: 40rem) {
             [aria-labelledby="assessment-review-title"] > .sticky { position: static; }
@@ -1910,7 +2015,8 @@ const AppStylesStatic = React.memo(() => (
         /* Keep compact educator dialogs clear. Live voice controls and save
            warnings stay available. Confirmations still use their live region. */
         @media screen and (max-width: 63.99rem), screen and (max-height: 32rem) {
-            body:has([data-teacher-surface="dashboard"][aria-modal="true"], [data-communications-studio="true"][aria-modal="true"],
+            body:has([data-test-prep-hub-root="true"][aria-modal="true"], [aria-labelledby="assessment-review-title"][aria-modal="true"],
+                     [data-teacher-surface="dashboard"][aria-modal="true"], [data-communications-studio="true"][aria-modal="true"],
                      [data-directions-composer="true"][aria-modal="true"], [data-da-host-entry], [aria-labelledby="sa-ac-title"][aria-modal="true"])
             [data-allobot-control-surface="true"][data-allobot-control-live="false"] { display: none !important; }
             body:has([data-teacher-surface="dashboard"][aria-modal="true"], [data-communications-studio="true"][aria-modal="true"],
@@ -3168,7 +3274,23 @@ const AppStylesStatic = React.memo(() => (
            so enlarged text and short landscape screens get the same treatment. */
         @media screen {
             [data-activity-notices-inline]:has(#workspace-preview-pane[role="tabpanel"] > [data-lesson-resource-bar]):has(#allo-resource [data-adapted-reader="student"]),
+            [data-activity-notices-inline]:has(#workspace-preview-pane > [data-lesson-map-bar="title"][data-lesson-resource-bar]:not([data-lesson-full-page])):has(#allo-resource [data-analysis-view="true"]),
             [data-activity-notices-inline]:has([data-lesson-resource-bar]:not([data-lesson-full-page])):has([data-lesson-map-rail]):has([data-adapted-reader="teacher"]) {
+                container: allo-lesson / size;
+            }
+        }
+        /* A narrow reading column can be a wide physical screen with large
+           text. Give the report the full line and let long terms wrap. */
+        @container allo-lesson (max-width: 32rem) {
+            #allo-resource [data-analysis-view="true"] { overflow-wrap: anywhere; }
+            #allo-resource [data-analysis-view="true"] .p-5 { padding-inline: clamp(8px, 3cqi, 1.25rem); }
+            #allo-resource [data-analysis-view="true"] #analysis-sec-complexity { grid-template-columns: minmax(0, 1fr); }
+            #allo-resource [data-analysis-readability] > div:first-child { flex-wrap: wrap; }
+        }
+        /* Short teacher previews have two toolbars and a lesson footer.
+           Let those scroll with questions and vocabulary just as in the reader. */
+        @media screen and (max-height: 32rem) {
+            [data-activity-notices-inline]:has(#workspace-preview-pane > [data-lesson-map-bar="title"][data-lesson-resource-bar]):has(#allo-resource :is([data-quiz-view="true"], [data-glossary-view="true"])) {
                 container: allo-lesson / size;
             }
         }

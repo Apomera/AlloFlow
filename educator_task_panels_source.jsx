@@ -503,12 +503,32 @@ function EducatorOutput({ tr, title, text, html, name, preset, allowRefine = tru
   const copy = async () => {
     const token = ++version.current;
     setManual(false);
+    let ok = false;
     try {
-      if (typeof navigator.clipboard?.writeText !== 'function') throw new Error();
-      await navigator.clipboard.writeText(activeText);
-      if (token === version.current) setNotice(tr('educator_hub.task_copied', 'Copied.'));
-    } catch (_) {
-      if (token === version.current) {
+      if (typeof navigator.clipboard?.writeText === 'function') {
+        await navigator.clipboard.writeText(activeText);
+        ok = true;
+      }
+    } catch (_) {}
+    if (!ok && typeof window !== 'undefined' && typeof window.alloCopyText === 'function') {
+      try { ok = !!(await window.alloCopyText(activeText)); } catch (_) {}
+    }
+    if (!ok && typeof document !== 'undefined' && typeof document.execCommand === 'function' && document.body) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = activeText;
+        ta.setAttribute('readonly', '');
+        ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0;';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        ok = !!document.execCommand('copy');
+        ta.remove();
+      } catch (_) {}
+    }
+    if (token === version.current) {
+      if (ok) setNotice(tr('educator_hub.task_copied', 'Copied.'));
+      else {
         setManual(true);
         setNotice(tr('educator_hub.manual_copy', 'Copy the selected text using your device controls.'));
       }
@@ -518,6 +538,7 @@ function EducatorOutput({ tr, title, text, html, name, preset, allowRefine = tru
     const token = ++version.current;
     setManual(false);
     const richHtml = activeHtml || _ehBuildGoogleDocsHtml(title, activeText);
+    let ok = false;
     try {
       if (typeof navigator.clipboard?.write === 'function' && typeof ClipboardItem === 'function') {
         await navigator.clipboard.write([
@@ -526,16 +547,32 @@ function EducatorOutput({ tr, title, text, html, name, preset, allowRefine = tru
             'text/plain': new Blob([activeText], { type: 'text/plain' }),
           }),
         ]);
+        ok = true;
       } else if (typeof navigator.clipboard?.writeText === 'function') {
         await navigator.clipboard.writeText(activeText);
-      } else {
-        throw new Error();
+        ok = true;
       }
-      if (token === version.current) {
+    } catch (_) {}
+    if (!ok && typeof window !== 'undefined' && typeof window.alloCopyText === 'function') {
+      try { ok = !!(await window.alloCopyText(activeText)); } catch (_) {}
+    }
+    if (!ok && typeof document !== 'undefined' && typeof document.execCommand === 'function' && document.body) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = activeText;
+        ta.setAttribute('readonly', '');
+        ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0;';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        ok = !!document.execCommand('copy');
+        ta.remove();
+      } catch (_) {}
+    }
+    if (token === version.current) {
+      if (ok) {
         setNotice(tr('educator_hub.copied_google_docs', 'Copied formatted for Google Docs. Paste directly into a Google Doc.'));
-      }
-    } catch (_) {
-      if (token === version.current) {
+      } else {
         setManual(true);
         setNotice(tr('educator_hub.manual_copy', 'Copy the selected text using your device controls.'));
       }
@@ -1266,22 +1303,22 @@ function EducatorFamilyEmail({ tr, changed, onComms, onBridge, open, toolId = 'f
     <div className="eh-task-grid eh-two">
       <label>{tr('educator_hub.email_course', 'Class or grade')}
         <input data-email-field="course" autoComplete="off" maxLength={120} dir="auto" value={course}
-          placeholder="e.g. Grade 4 Math" onChange={e => { changed(); setCourse(e.target.value); }} />
+          placeholder={tr('educator_hub.ph_course', 'e.g. Grade 4 Math')} onChange={e => { changed(); setCourse(e.target.value); }} />
       </label>
       <label>{tr('educator_hub.email_sender', 'Your sign-off name')}
         <input data-email-field="sender" autoComplete="off" maxLength={80} dir="auto" value={sender}
-          placeholder="e.g. Mr. Alvarez" onChange={e => { changed(); setSender(e.target.value); }} />
+          placeholder={tr('educator_hub.ph_sender', 'e.g. Mr. Alvarez')} onChange={e => { changed(); setSender(e.target.value); }} />
       </label>
     </div>
     <div className="eh-task-grid eh-two">
       <label>{tr('educator_hub.email_strength', 'Strength or bright spot (de-identified)')}
         <textarea data-email-field="strength" rows={3} maxLength={600} dir="auto" value={strength}
-          placeholder="e.g. [Student] contributed thoughtful ideas during our partner discussion."
+          placeholder={tr('educator_hub.ph_student_note', 'e.g. [Student] contributed thoughtful ideas during our partner discussion.')}
           onChange={e => { changed(); setStrength(e.target.value); }} />
       </label>
       <label>{tr('educator_hub.email_next', 'Main update or next step')}
         <textarea data-email-field="nextStep" rows={3} maxLength={600} dir="auto" value={nextStep}
-          placeholder="e.g. Please sign and return the reading log by Friday, or let me know if you prefer a phone call."
+          placeholder={tr('educator_hub.ph_family_action', 'e.g. Please sign and return the reading log by Friday, or let me know if you prefer a phone call.')}
           onChange={e => { changed(); setNextStep(e.target.value); }} />
       </label>
     </div>
@@ -1429,7 +1466,7 @@ function EducatorAccommodations504({ tr, changed, onOpenIep, toolId = 'accommoda
     </div>
     <label>{tr('educator_hub.accom_context', 'Classroom task context (optional, de-identified)')}
       <textarea data-accom-field="context" rows={2} maxLength={500} dir="auto" value={taskNote}
-        placeholder="e.g. Multi-step fractions practice and exit check"
+        placeholder={tr('educator_hub.ph_lesson_topic', 'e.g. Multi-step fractions practice and exit check')}
         onChange={e => { changed(); setTaskNote(e.target.value); }} />
     </label>
     <EducatorOutput tr={tr} title={tr('educator_hub.accom_preview', '504 & IEP Accommodation Plan')} name="504-iep-accommodations" text={text} toolId={toolId} toolLabel={toolLabel} onRecordOutput={onRecordOutput} />
@@ -1532,7 +1569,7 @@ function EducatorTranscriptQuiz({ tr, changed, toolId = 'transcript-quiz', toolL
     <div className="eh-task-grid">
       <label>{tr('educator_hub.quiz_title', 'Video or lesson title')}
         <input data-quiz-field="title" autoComplete="off" maxLength={140} dir="auto" value={title}
-          placeholder="e.g. How the Water Cycle Moves" onChange={e => { changed(); setTitle(e.target.value); }} />
+          placeholder={tr('educator_hub.ph_video_title', 'e.g. How the Water Cycle Moves')} onChange={e => { changed(); setTitle(e.target.value); }} />
       </label>
       <label>{tr('educator_hub.grade_band', 'Grade band')}
         <select data-quiz-field="band" value={band} onChange={e => { changed(); setBand(e.target.value); }}>
@@ -1563,7 +1600,7 @@ function EducatorTranscriptQuiz({ tr, changed, toolId = 'transcript-quiz', toolL
     </label>
     <label>{tr('educator_hub.quiz_transcript', 'Paste video transcript or captions')}
       <textarea data-quiz-field="transcript" rows={6} maxLength={12000} dir="auto" value={transcript}
-        placeholder="Paste transcript sentences here to generate questions and an answer key..."
+        placeholder={tr('educator_hub.ph_transcript', 'Paste transcript sentences here to generate questions and an answer key...')}
         onChange={e => { changed(); setTranscript(e.target.value); }} />
     </label>
     <EducatorOutput tr={tr} title={tr('educator_hub.quiz_preview', 'Quiz & Answer Key draft')} name="video-transcript-quiz" text={quizText} toolId={toolId} toolLabel={toolLabel} onRecordOutput={onRecordOutput} />
@@ -1606,7 +1643,7 @@ function EducatorRealWorldHook({ tr, changed, toolId = 'real-world-hook', toolLa
     <div className="eh-task-grid eh-two">
       <label>{tr('educator_hub.hook_topic', 'Topic or concept')}
         <input data-hook-field="topic" autoComplete="off" maxLength={140} dir="auto" value={topic}
-          placeholder="e.g. Equivalent fractions, gravity, persuasive evidence"
+          placeholder={tr('educator_hub.ph_concepts', 'e.g. Equivalent fractions, gravity, persuasive evidence')}
           onChange={e => { changed(); setTopic(e.target.value); }} />
       </label>
       <label>{tr('educator_hub.grade_band', 'Grade band')}
@@ -1621,12 +1658,12 @@ function EducatorRealWorldHook({ tr, changed, toolId = 'real-world-hook', toolLa
     <div className="eh-task-grid eh-two">
       <label>{tr('educator_hub.hook_interests', 'Student interests or local context')}
         <input data-hook-field="interests" autoComplete="off" maxLength={200} dir="auto" value={interests}
-          placeholder="e.g. Soccer, baking, video games, Casco Bay tides"
+          placeholder={tr('educator_hub.ph_interests', 'e.g. Soccer, baking, video games, Casco Bay tides')}
           onChange={e => { changed(); setInterests(e.target.value); }} />
       </label>
       <label>{tr('educator_hub.hook_goal', 'Learning target (optional)')}
         <input data-hook-field="goal" autoComplete="off" maxLength={240} dir="auto" value={goal}
-          placeholder="e.g. Explain cause and effect with one example"
+          placeholder={tr('educator_hub.ph_objective', 'e.g. Explain cause and effect with one example')}
           onChange={e => { changed(); setGoal(e.target.value); }} />
       </label>
     </div>
@@ -1804,13 +1841,13 @@ function EducatorWritingFeedback({ tr, changed, toolId = 'writing-feedback', too
     {focus === 'custom' && (
       <label>{tr('educator_hub.wf_custom_criteria', 'Custom rubric criteria (comma-separated)')}
         <input data-wf-field="customCriteria" autoComplete="off" maxLength={240} dir="auto" value={customCriteria}
-          placeholder="e.g. Thesis clarity, Primary source evidence, Counterclaim, Mechanics"
+          placeholder={tr('educator_hub.ph_criteria', 'e.g. Thesis clarity, Primary source evidence, Counterclaim, Mechanics')}
           onChange={e => { changed(); setCustomCriteria(e.target.value); }} />
       </label>
     )}
     <label>{tr('educator_hub.wf_writing', 'Paste de-identified student writing (remove names first)')}
       <textarea data-wf-field="writing" rows={6} maxLength={8000} dir="auto" value={writing}
-        placeholder="Paste de-identified student writing here to draft Glow, Grow, and Concrete Next Steps..."
+        placeholder={tr('educator_hub.ph_writing_sample', 'Paste de-identified student writing here to draft Glow, Grow, and Concrete Next Steps...')}
         onChange={e => { changed(); setWriting(e.target.value); }} />
     </label>
     <div className="eh-row">
@@ -1906,7 +1943,7 @@ function EducatorStandardsUnpacker({ tr, changed, toolId = 'standards-unpacker',
     </div>
     <label>{tr('educator_hub.std_text', 'Paste standard code and text')}
       <textarea data-std-field="standard" rows={4} maxLength={2500} dir="auto" value={standard}
-        placeholder="e.g. MS-PS1-4: Develop a model that predicts and describes changes in particle motion, temperature, and state of a pure substance..."
+        placeholder={tr('educator_hub.ph_standard', 'e.g. MS-PS1-4: Develop a model that predicts and describes changes in particle motion, temperature, and state of a pure substance...')}
         onChange={e => { changed(); setStandard(e.target.value); }} />
     </label>
     <EducatorOutput tr={tr} title={tr('educator_hub.std_preview', 'Unpacked Standard & "I Can" Targets')} name="standards-unpacker"
@@ -1964,7 +2001,7 @@ function EducatorDokSpiraler({ tr, changed, toolId = 'dok-spiraler', toolLabel =
     <div className="eh-task-grid">
       <label>{tr('educator_hub.dok_topic', 'Topic or concept')}
         <input data-dok-field="topic" autoComplete="off" maxLength={160} dir="auto" value={topic}
-          placeholder="e.g. Civil Rights primary sources, Linear slopes, Water cycle"
+          placeholder={tr('educator_hub.ph_dok_topic', 'e.g. Civil Rights primary sources, Linear slopes, Water cycle')}
           onChange={e => { changed(); setTopic(e.target.value); }} />
       </label>
       <label>{tr('educator_hub.dok_subject', 'Subject')}
@@ -1987,7 +2024,7 @@ function EducatorDokSpiraler({ tr, changed, toolId = 'dok-spiraler', toolLabel =
     </div>
     <label>{tr('educator_hub.dok_passage', 'Optional passage or lesson notes')}
       <textarea data-dok-field="passage" rows={4} maxLength={6000} dir="auto" value={passage}
-        placeholder="Paste a short excerpt or key class facts to anchor the DOK 1–4 questions..."
+        placeholder={tr('educator_hub.ph_dok_excerpt', 'Paste a short excerpt or key class facts to anchor the DOK 1–4 questions...')}
         onChange={e => { changed(); setPassage(e.target.value); }} />
     </label>
     <EducatorOutput tr={tr} title={tr('educator_hub.dok_preview', 'DOK 1–4 Question Spiral')} name="dok-question-spiral"
@@ -2119,7 +2156,7 @@ function EducatorBellRingerReview({ tr, changed, toolId = 'bell-ringer-review', 
     <div className="eh-task-grid">
       <label>{tr('educator_hub.br_topic', 'Unit or lesson topic')}
         <input data-br-field="topic" autoComplete="off" maxLength={140} dir="auto" value={topic}
-          placeholder="e.g. Fractions, Ecosystems, American Revolution"
+          placeholder={tr('educator_hub.ph_unit_topics', 'e.g. Fractions, Ecosystems, American Revolution')}
           onChange={e => { changed(); setTopic(e.target.value); }} />
       </label>
       <label>{tr('educator_hub.grade_band', 'Grade band')}
@@ -2132,7 +2169,7 @@ function EducatorBellRingerReview({ tr, changed, toolId = 'bell-ringer-review', 
       </label>
       <label>{tr('educator_hub.br_terms', 'Key vocabulary or sub-skills (optional, comma-separated)')}
         <input data-br-field="terms" autoComplete="off" maxLength={200} dir="auto" value={terms}
-          placeholder="e.g. numerator, denominator, equivalent, benchmark"
+          placeholder={tr('educator_hub.ph_vocab_words', 'e.g. numerator, denominator, equivalent, benchmark')}
           onChange={e => { changed(); setTerms(e.target.value); }} />
       </label>
     </div>
@@ -2370,7 +2407,7 @@ function EducatorMathSpiralLocal({ tr, changed, toolId = 'math-spiral-local', to
       </label>
       <label>{tr('educator_hub.math_custom', 'Custom unit label (optional)')}
         <input data-math-field="customTopic" autoComplete="off" maxLength={120} dir="auto" value={customTopic}
-          placeholder="e.g. Unit 4 Equivalent Fractions"
+          placeholder={tr('educator_hub.ph_unit_title', 'e.g. Unit 4 Equivalent Fractions')}
           onChange={e => { changed(); setCustomTopic(e.target.value); }} />
       </label>
     </div>
@@ -2576,7 +2613,7 @@ function EducatorStudentRoomPresets({ tr, changed, initialPreset = 'writing-coac
     <div className="eh-task-grid">
       <label>{tr('educator_hub.room_topic', 'Lesson topic / reading anchor')}
         <input data-room-field="topic" autoComplete="off" maxLength={160} dir="auto" value={topic}
-          placeholder="e.g. Equivalent fractions, Harriet Tubman, Persuasive essay revision"
+          placeholder={tr('educator_hub.ph_coach_topic', 'e.g. Equivalent fractions, Harriet Tubman, Persuasive essay revision')}
           onChange={e => { changed(); setTopic(e.target.value); }} />
       </label>
       <label>{tr('educator_hub.grade_band', 'Grade band')}
@@ -2632,7 +2669,7 @@ function EducatorStudentRoomPresets({ tr, changed, initialPreset = 'writing-coac
       </div>
       <label>{tr('educator_hub.room_alias', 'De-identified learner alias / seat number')}
         <input data-room-field="alias" autoComplete="off" maxLength={80} dir="auto" value={seatAlias}
-          placeholder="e.g. Seat 14 or Learner A"
+          placeholder={tr('educator_hub.ph_learner_seat', 'e.g. Seat 14 or Learner A')}
           onChange={e => { changed(); setSeatAlias(e.target.value); }} />
       </label>
       <label>{tr('educator_hub.room_log_input', 'Paste de-identified Socratic AI Room transcript')}

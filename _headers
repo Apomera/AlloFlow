@@ -281,10 +281,28 @@
   X-Frame-Options: DENY
   Referrer-Policy: no-referrer
   Content-Security-Policy: frame-ancestors 'none'; object-src 'none'; base-uri 'none'
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), hid=(), bluetooth=(), midi=(), magnetometer=(), gyroscope=(), accelerometer=(), display-capture=(), xr-spatial-tracking=(), browsing-topics=()
+  Cache-Control: no-cache
+/pae-study.html
+  ! Referrer-Policy
+  ! Permissions-Policy
+  ! Content-Security-Policy
+  X-Frame-Options: DENY
+  Referrer-Policy: no-referrer
+  Content-Security-Policy: frame-ancestors 'none'; object-src 'none'; base-uri 'none'
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), hid=(), bluetooth=(), midi=(), magnetometer=(), gyroscope=(), accelerometer=(), display-capture=(), xr-spatial-tracking=(), browsing-topics=()
+  Cache-Control: no-cache
+/pae-library
+  ! Referrer-Policy
+  ! Permissions-Policy
+  ! Content-Security-Policy
+  X-Frame-Options: DENY
+  Referrer-Policy: no-referrer
+  Content-Security-Policy: frame-ancestors 'none'; object-src 'none'; base-uri 'none'
   Permissions-Policy: camera=(), microphone=(self), geolocation=(), payment=(), usb=(), serial=(), hid=(), bluetooth=(), midi=(), magnetometer=(), gyroscope=(), accelerometer=(), display-capture=(), xr-spatial-tracking=(), browsing-topics=()
   Cache-Control: no-cache
   Access-Control-Allow-Origin: *
-/pae-study.html
+/pae-library.html
   ! Referrer-Policy
   ! Permissions-Policy
   ! Content-Security-Policy
@@ -404,6 +422,9 @@
   Cache-Control: no-cache
 
 # Portland Public Schools (PPS) standalone toolkit, audio assets, and offline service workers.
+/pae_bridge_audio/*
+  Cache-Control: public, max-age=0, must-revalidate
+  X-Content-Type-Options: nosniff
 /pae_audio/*
   Cache-Control: public, max-age=31536000, immutable
   X-Content-Type-Options: nosniff

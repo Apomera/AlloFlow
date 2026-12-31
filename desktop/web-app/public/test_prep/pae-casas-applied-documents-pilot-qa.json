@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "packId": "pae-casas-applied-documents-pilot",
+  "version": "1.0.0-internal-preview",
+  "status": "pass",
+  "generatedFrom": [
+    {
+      "file": "dev-tools/pae-study/casas_steps_goals_practice.json",
+      "sha256": "e2b80311342c5edee3cb150afada78b98e1d5ed5833dac1c3faaa0c6815044ab",
+      "items": 40
+    },
+    {
+      "file": "dev-tools/pae-study/casas_authentic_docs.json",
+      "sha256": "bbf987d859791aaf9335856c5e4d08e5a9425bda2bfa88a5bf08f2df756bb383",
+      "items": 36
+    },
+    {
+      "file": "dev-tools/pae-study/diagnostic_and_tvm.json",
+      "sha256": "a4336ccdba646c4eb15401faba4a8503cf55a2de154a67696193918d62bd808e",
+      "items": 30
+    }
+  ],
+  "metrics": {
+    "itemCount": 106,
+    "domainCount": 3,
+    "domainCounts": {
+      "casas-steps-goals-practice": 40,
+      "casas-authentic-documents": 36,
+      "pae-pre-post-diagnostic": 30
+    },
+    "answerDistribution": [
+      26,
+      27,
+      27,
+      26
+    ],
+    "longestStrictCount": 2,
+    "longestStrictPct": 1.9,
+    "meanLengthRatio": 0.989,
+    "fillerHits": 0,
+    "hubValidatePackPassed": true
+  },
+  "findings": []
+}

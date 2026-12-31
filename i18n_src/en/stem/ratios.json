@@ -1674,6 +1674,18 @@
     "gr_c_out": "Take gear C out",
     "gr_c_in": "Put gear C in",
     "gr_dots_note": "The painted dots are covered while the gears turn. They show again after step 3.",
-    "gr_rule": "Teeth of A × turns of A = teeth of B × turns of B: {ta} × {n} = {tb} × {nb}. The teeth are {p} to {q}, so the turns are {q} to {p}. More teeth, fewer turns."
+    "gr_rule": "Teeth of A × turns of A = teeth of B × turns of B: {ta} × {n} = {tb} × {nb}. The teeth are {p} to {q}, so the turns are {q} to {p}. More teeth, fewer turns.",
+    "fee_lab_label": "Test adding a starting fee (+b):",
+    "fee_lab_group": "Compare pure proportional versus starting fee",
+    "fee_btn_0": "Pure proportional (no fee)",
+    "fee_btn_3": "Add small starting fee",
+    "fee_btn_6": "Add larger starting fee",
+    "fee_k_bars_title": "Unit-rate check across rows (y ÷ x)",
+    "fee_k_bars_const": "Every row reaches the same constant rate k = {k}.",
+    "fee_k_bars_shift": "Adding a starting fee shifts y ÷ x from row to row — breaking proportionality.",
+    "export_lab_sheet_aria": "Export printable zero-PII Ratios & Proportions Lab Sheet HTML",
+    "export_lab_sheet": "Lab Sheet (.html)",
+    "sr_sheet_exported": "Exported printable zero-PII Ratios Lab Sheet (.html).",
+    "toast_sheet_exported": "Ratios Lab Sheet (.html) downloaded"
   }
 }

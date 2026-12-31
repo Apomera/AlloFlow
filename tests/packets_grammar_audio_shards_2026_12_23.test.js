@@ -7,7 +7,7 @@ const shardBuilder = require('../dev-tools/build_packets_gram_audio_shards.cjs')
 const fullAudio = require('../packets_gram_model_audio.js');
 
 describe('Grammar Audio Lazy Zone Shards', () => {
-  it('splits all 484 clips cleanly into 4 mirrored zone shards with zero data loss', () => {
+  it('splits all 422 clips cleanly into 4 mirrored zone shards with zero data loss', () => {
     const mergedUnits = {};
     const mergedParas = {};
     const mergedItems = {};

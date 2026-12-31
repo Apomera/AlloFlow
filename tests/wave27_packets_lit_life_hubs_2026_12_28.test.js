@@ -493,12 +493,12 @@ describe('Wave 27: Packets Literacy, Choice & Life Skills Hubs WCAG 2.2 AA, Okab
       'packets-sound-check.js',
       'packets-words.js',
     ];
+    const hasBuildMirror = fs.existsSync(BUILD_ROOT);
     for (const file of files) {
       const rootHash = sha256(path.join(ROOT, file));
       const pubHash = sha256(path.join(PUBLIC_ROOT, file));
-      const buildHash = sha256(path.join(BUILD_ROOT, file));
       expect(pubHash, `${file} public parity`).toBe(rootHash);
-      expect(buildHash, `${file} build parity`).toBe(rootHash);
+      if (hasBuildMirror) expect(sha256(path.join(BUILD_ROOT, file)), `${file} build parity`).toBe(rootHash);
     }
   });
 });

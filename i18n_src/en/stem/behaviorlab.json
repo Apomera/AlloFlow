@@ -611,6 +611,10 @@
     "abc_box_c": "C · CONSEQUENCE",
     "abc_feedback_loop": "Changes future probability of B",
     "cum_record_heading": "Cumulative Response Record",
-    "cum_slope_legend": "Steeper slope = higher response rate"
+    "cum_slope_legend": "Steeper slope = higher response rate",
+    "sr_sheet_exported": "Exported printable zero-PII Behavior Lab Sheet (.html).",
+    "toast_sheet_exported": "Behavior Lab Sheet (.html) downloaded",
+    "export_lab_sheet_aria": "Export printable zero-PII Behavior Lab Sheet HTML",
+    "export_lab_sheet": "Lab Sheet (.html)"
   }
 }

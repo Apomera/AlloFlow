@@ -1,6 +1,12 @@
 {
   "allopack": {
     "spec": "0.1",
+    "workflowRevision": {
+      "coreResourceIds": [
+        "sss-directions",
+        "sss-visual-shapes"
+      ]
+    },
     "title": "2D & 3D Shapes, Sorting & Comparing Size — Illustrated Edition",
     "author": "AlloFlow flagship; authored with AI-generated illustrations, educator review pending",
     "license": "CC-BY-4.0",
@@ -40,27 +46,20 @@
       "timestamp": "2026-12-07T03:45:00.000Z",
       "meta": "Kindergarten • Math guide • 4 auto-checking goals",
       "data": {
-        "body": "Goal: Name flat 2D shapes and solid 3D shapes, sort objects by a clear rule, and compare which object is taller, shorter, heavier, or lighter!\n\n1. Read or listen to **Shapes All Around Us: Flat Shapes, Solid Shapes, Sorting & Size!**\n2. Look at **Shapes & Sorting Picture Glossary** and play the **Crossword** and **Word Scramble**.\n3. Tap labels on **Flat 2D Shapes & Solid 3D Shapes** and **Sorting by Attribute & Comparing Height and Weight**.\n4. Keep **Shape & Size Helper Chart** nearby when exploring your classroom.\n5. Play **Sort It: Flat 2D Shape, Solid 3D Shape, or Sorting & Comparing?**\n6. Try **Check What You Know About Shapes & Size!**\n7. Practice talking about shapes with **Shape Detective Sentence Starters**, **Remember Flat 2D vs. Solid 3D, Sides & Balance Scales!**, and **Fun Kindergarten Questions About Shapes!**\n8. Go on **Explore Challenge: Classroom Shape & Size Detective Hunt!**\n\nYou may point, draw, count blocks, or record your voice.",
+        "body": "## Find a shape partner\n\nI can show how two shapes are alike. A triangle and a square both have straight sides. I trace one side on each.\n\n**Your turn**\n\nCan you find two different flat shapes with four corners each? Point to the shapes in the picture, draw them on paper or name them. Touch or count each corner once.\n\n**Check your thinking**\n\nShow a partner what is the same. Can you turn one shape and still find all its corners?\n\nYou can stop here. The picture shows the shapes.\n\n## More practice\n\n1. Read or listen to **Shapes All Around Us: Flat Shapes, Solid Shapes, Sorting & Size!**\n2. Explore **Shapes & Sorting Picture Glossary**. Show two shapes that go together. Point to what is the same, draw it or tell a partner. For extra practice, try **Crossword** or **Word Scramble** with a helper.\n3. Tap or point to the labels on **Flat 2D Shapes & Solid 3D Shapes** and **Sorting by Attribute & Comparing Height and Weight**.\n4. Keep **Shape & Size Helper Chart** nearby when exploring your classroom.\n5. Sort the cards in **Sort It: Flat 2D Shape, Solid 3D Shape, or Sorting & Comparing?**\n6. Try **Check What You Know About Shapes & Size!**\n7. Practice talking about shapes with **Shape Detective Sentence Starters**, **Remember Flat 2D vs. Solid 3D, Sides & Balance Scales!**, and **Fun Kindergarten Questions About Shapes!**\n8. Go on **Explore Challenge: Classroom Shape & Size Detective Hunt!**\n\nYou may point, draw, count blocks, or record your voice.",
         "objectives": [
           {
-            "id": "sss-goal-crossword",
-            "label": "Win the glossary Crossword",
-            "kind": "game",
-            "gameType": "crossword",
-            "resourceRef": "sss-glossary"
-          },
-          {
-            "id": "sss-goal-scramble",
-            "label": "Win the glossary Word Scramble",
-            "kind": "game",
-            "gameType": "wordScramble",
-            "resourceRef": "sss-glossary"
+            "id": "sss-goal-show",
+            "label": "I showed how two shapes are alike",
+            "kind": "manual",
+            "resourceRef": "sss-visual-shapes"
           },
           {
             "id": "sss-goal-sort",
-            "label": "Complete the Shape & Sorting Concept Sort",
-            "kind": "visited",
-            "resourceRef": "sss-sort"
+            "label": "Sort all the shape and size cards",
+            "kind": "game",
+            "resourceRef": "sss-sort",
+            "gameType": "conceptSort"
           },
           {
             "id": "sss-goal-quiz",
@@ -957,81 +956,147 @@
         "questions": [
           {
             "type": "mcq",
-            "question": "If you turn a triangle upside down so its point faces the floor, what shape is it now?",
+            "question": "Turn a triangle so it points down. What is it now?",
             "options": [
-              "It changes into a round circle with zero sides",
-              "It turns into a big hexagon with six sides",
-              "It stops being a real shape once it turns",
-              "It stays a triangle with 3 sides and 3 corners"
+              "A circle",
+              "A hexagon",
+              "No shape",
+              "A triangle"
             ],
-            "correctAnswer": "It stays a triangle with 3 sides and 3 corners",
+            "correctAnswer": "A triangle",
             "conceptLabel": "shape constancy regardless of orientation",
-            "studyKey": "question-74f48eb969"
+            "optionFeedback": [
+              "Trace the edge after the turn. Do you still feel corners?",
+              "Tap each side once. Did the turn add any sides?",
+              "Turn it back. Did any part go away?",
+              "It is still a triangle. It has three straight sides and three corners whichever way it points."
+            ],
+            "transferPrompt": "Make a triangle with three sticks. Turn it sideways. Point to each corner. What stayed the same?",
+            "studyKey": "question-74f48eb969",
+            "transferCriteria": [
+              "I showed a turn.",
+              "I checked the corners."
+            ]
           },
           {
             "type": "mcq",
-            "question": "Which object is shaped like a SOLID 3D SPHERE?",
+            "question": "Which object is shaped like a sphere?",
             "options": [
-              "A flat paper bookmark for a book",
-              "A soccer ball you can roll on grass",
-              "A flat triangle paper sticker",
-              "A square gift box with 6 flat faces"
+              "A bookmark",
+              "A soccer ball",
+              "A triangle sticker",
+              "A square box"
             ],
-            "correctAnswer": "A soccer ball you can roll on grass",
+            "correctAnswer": "A soccer ball",
             "conceptLabel": "identifying 3d sphere objects",
-            "studyKey": "question-ae2e91f769"
+            "optionFeedback": [
+              "Lay a bookmark flat. Can it roll every way like a ball?",
+              "A ball is shaped like a sphere. It is round all over and can roll in any direction.",
+              "Trace the sticker. A triangle has corners. Can you find corners on a ball?",
+              "Tap a flat face of a box. Try to find a flat face on a ball."
+            ],
+            "transferPrompt": "Think of a block and an orange. Point to or name the one shaped more like a sphere. Show how it rolls.",
+            "studyKey": "question-ae2e91f769",
+            "transferCriteria": [
+              "I chose the round object.",
+              "I showed how it moves."
+            ]
           },
           {
             "type": "mcq",
-            "question": "How many straight sides does a flat HEXAGON have?",
+            "question": "How many straight sides does a hexagon have?",
             "options": [
-              "3 straight sides",
-              "4 straight sides",
-              "6 straight sides",
-              "0 straight sides"
+              "3 sides",
+              "4 sides",
+              "6 sides",
+              "0 sides"
             ],
-            "correctAnswer": "6 straight sides",
+            "correctAnswer": "6 sides",
             "conceptLabel": "counting hexagon sides",
-            "studyKey": "question-189ae3e589"
+            "optionFeedback": [
+              "Three sides make a triangle. Trace a hexagon. Have you gone all the way around yet?",
+              "Start at a corner. Count four sides. Are you back where you started?",
+              "A hexagon has six straight sides. Touch each side once as you count around it.",
+              "Slide your finger from one corner to the next. Does the edge go straight or bend?"
+            ],
+            "transferPrompt": "Use short sticks to make a hexagon. Touch a different stick for each number as you count. Show where you started.",
+            "studyKey": "question-189ae3e589",
+            "transferCriteria": [
+              "I marked my starting place.",
+              "I counted each side once."
+            ]
           },
           {
             "type": "mcq",
-            "question": "Which 3D shape has 1 flat round bottom and 1 pointy tip like a party hat?",
+            "question": "What shape has a flat round bottom and one tip, like a party hat?",
             "options": [
-              "A solid cube",
-              "A solid sphere",
-              "A flat square",
-              "A solid cone"
+              "A cube",
+              "A sphere",
+              "A square",
+              "A cone"
             ],
-            "correctAnswer": "A solid cone",
+            "correctAnswer": "A cone",
             "conceptLabel": "identifying 3d cone attributes",
-            "studyKey": "question-480f09ff15"
+            "optionFeedback": [
+              "Look under a cube. Does its bottom look like a circle?",
+              "Roll a ball in your hands. Can you find a point at the top?",
+              "A paper square lies flat. Can you find a tip that rises up from it?",
+              "A cone has a circle at the bottom and a point at the top. A party hat has that shape."
+            ],
+            "transferPrompt": "Draw an ice cream cone. Trace the round opening and touch the point. How is it like a party hat?",
+            "studyKey": "question-480f09ff15",
+            "transferCriteria": [
+              "I showed the round part.",
+              "I found the tip."
+            ]
           },
           {
             "type": "mcq",
-            "question": "You put a big watermelon on one side of a balance scale and a small strawberry on the other side. Which side goes DOWN?",
+            "question": "A big watermelon and a small strawberry sit on opposite sides of a balance. Which side goes down?",
             "options": [
-              "The watermelon side goes down because it is heavier",
-              "The strawberry side goes down because it is lighter",
-              "Both scale pans float straight up into the air",
-              "Neither scale pan moves because fruit has no weight"
+              "The watermelon side",
+              "The strawberry side",
+              "Both sides",
+              "Neither side"
             ],
-            "correctAnswer": "The watermelon side goes down because it is heavier",
+            "correctAnswer": "The watermelon side",
             "conceptLabel": "comparing heavier vs lighter on a balance scale",
-            "studyKey": "question-89b0760fad"
+            "optionFeedback": [
+              "The heavier side goes down. A big watermelon is heavier than a little strawberry.",
+              "Pretend to lift one fruit in each hand. Which hand feels a stronger pull?",
+              "Picture a seesaw. When one seat goes down, which way does the other seat go?",
+              "A balance stays level when both sides weigh the same. Compare the two fruits."
+            ],
+            "transferPrompt": "Use your arms or a drawing to show a balance. Put a book on one pretend side and a feather on the other. Show what happens.",
+            "studyKey": "question-89b0760fad",
+            "transferCriteria": [
+              "I compared two things.",
+              "I showed which side goes down."
+            ]
           },
           {
             "type": "mcq",
-            "question": "Maya puts all red circles, red squares, and red triangles into Basket 1, and all blue shapes into Basket 2. What is Maya’s sorting rule?",
+            "question": "Maya puts red circles and squares together. Blue circles and squares go in another basket. How did she sort?",
             "options": [
-              "Sorting shapes by their weight",
-              "Sorting shapes by their color",
-              "Sorting shapes by their corners",
-              "Sorting shapes by if they roll"
+              "By weight",
+              "By color",
+              "By corners",
+              "By how they roll"
             ],
-            "correctAnswer": "Sorting shapes by their color",
+            "correctAnswer": "By color",
             "conceptLabel": "identifying a sorting rule",
-            "studyKey": "question-90ead9ab02"
+            "optionFeedback": [
+              "Did Maya use a scale? Look for a clue you can see on each shape.",
+              "Maya used color. Red shapes go together even when their sides and corners are different.",
+              "A circle and a square are together. Do they have the same number of corners?",
+              "A red circle and a blue circle have the same shape. Why are they in different baskets?"
+            ],
+            "transferPrompt": "Maya finds a blue triangle. Show where it goes and why. Can you sort the shapes a new way?",
+            "studyKey": "question-90ead9ab02",
+            "transferCriteria": [
+              "I used Maya’s rule.",
+              "I tried my own rule."
+            ]
           },
           {
             "type": "shortAnswer",

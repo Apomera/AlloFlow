@@ -8,6 +8,7 @@
  * Usage:
  *   node build.js --mode=dev     Load modules from local paths (for npm start)
  *   node build.js --mode=dev --shell-only  Regenerate app sources without copying unrelated assets
+ *   node build.js --dry-run      Check the current shell and delivered files without regenerating them
  *   node build.js --mode=prod    Load modules from CDN with auto-detected git hash
  *   node build.js --mode=prod --hash=abc1234   Use a specific hash
  *   node build.js --copy-student-shell        Publish the compiled app at public/app/
@@ -41,6 +42,13 @@ const mode = getArg('mode') || 'dev';
 const explicitHash = getArg('hash');
 const dryRun = hasFlag('dry-run');
 const forceFlag = hasFlag('force');
+
+// These commands can launch independent builders or publish a directory before
+// the shell reaches its final write guard. Fail before invoking any of them.
+if (dryRun && (hasFlag('compile') || getArg('compile-only') !== null || hasFlag('copy-student-shell'))) {
+    console.error('--dry-run checks existing files and cannot be combined with --compile, --compile-only or --copy-student-shell.');
+    process.exit(1);
+}
 
 if (!['dev', 'prod'].includes(mode)) {
     console.error('❌ Invalid mode. Use --mode=dev or --mode=prod');
@@ -2645,7 +2653,7 @@ if (compileOnlyArg !== null) {
 // synchronized with canonical Code.gs before every compile or application build.
 // The installer body intentionally stays out of the startup host; desktop keeps
 // the same generated module locally for offline use.
-syncMailboxScriptArtifacts();
+if (!dryRun) syncMailboxScriptArtifacts();
 // Standalone compile mode — run just the compilation step and exit.
 if (args.includes('--compile')) {
     console.log('── Compiling source modules ──');
@@ -2666,10 +2674,9 @@ if (!fs.existsSync(SOURCE)) {
     process.exit(1);
 }
 
-// Run compilation automatically in prod mode. Any compilation-produced changes
-// will be caught by the dirty-tree guard further down, forcing the user to
-// commit them before the CDN can pick them up.
-if (mode === 'prod') {
+// Some compiler wrappers write files themselves. A preview must use the
+// existing outputs, including when the production dirty-tree check will fail.
+if (mode === 'prod' && !dryRun) {
     console.log('── Compiling source modules ──');
     const compileResults = compileSources();
     // Same advisory in the PROD path — this is the one deploy.sh Step 3 runs, so it is
@@ -2684,7 +2691,9 @@ if (mode === 'prod') {
         process.exit(1);
     }
     console.log('');
+}
 
+if (mode === 'prod') {
     // ── Module registry contract check ────────────────────────────────
     // Verifies every `window.AlloModules.X` consumer in AlloFlowANTI.txt
     // has at least one CDN module that registers X. Catches the bug class
@@ -2729,6 +2738,7 @@ if (mode === 'prod') {
         try {
             const gitStatusRaw = execFileSync('git', ['status', '--porcelain=v1', '-z', '--no-renames'], {
                 cwd: ROOT,
+                env: { ...process.env, GIT_OPTIONAL_LOCKS: '0' },
                 encoding: 'utf-8',
                 maxBuffer: 16 * 1024 * 1024,
             });
@@ -3063,7 +3073,7 @@ function finalizeBrowserDeliveryHost(writeOutput) {
 // ── Write output ────────────────────────────────────────────────
 if (dryRun) {
     finalizeBrowserDeliveryHost(false);
-    console.log('\n🔍 Dry run — no files written.');
+    console.log('\n🔍 Dry run — checked existing outputs without regeneration, no files written.');
 } else {
     // Ensure output directory exists
     const outDir = path.dirname(OUTPUT);

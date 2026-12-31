@@ -163,9 +163,9 @@ describe('14/14 Firm-Up loop parity across chain, fluency, Lesson Block, and Wee
     expect(imp.ok).toBe(true);
     expect(imp.restoredCount).toBe(2);
 
-    // Week Planner counts both waiting firm-ups (14/14 studios have firmKey)
+    // Week Planner counts both waiting firm-ups (18/18 studios have firmKey)
     const studioKeysWithFirm = Object.keys(weekPlanner.STUDIO_MAP).filter((k) => !!weekPlanner.STUDIO_MAP[k].firmKey);
-    expect(studioKeysWithFirm).toHaveLength(14);
+    expect(studioKeysWithFirm).toHaveLength(18);
     const counts = weekPlanner.countWaitingFirmUps(mem2);
     expect(counts[chain.STORE_KEY]).toBe(1);
     expect(counts[fluency.STORE_KEY]).toBe(1);

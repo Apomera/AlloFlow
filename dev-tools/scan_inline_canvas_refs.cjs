@@ -37,7 +37,11 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
-const acorn = require(path.join(ROOT, 'desktop/web-app/node_modules/acorn'));
+let acorn;
+for (const p of [path.join(ROOT, 'node_modules', 'acorn'), path.join(ROOT, 'desktop/web-app', 'node_modules', 'acorn'), 'acorn']) {
+  try { acorn = require(p); break; } catch (e) { /* try next */ }
+}
+if (!acorn) { console.error('[' + path.basename(__filename, '.cjs') + '] acorn not found; cannot scan.'); process.exit(2); }
 
 const FN_TYPES = new Set(['FunctionExpression', 'ArrowFunctionExpression']);
 const INIT_CALL_RE = /^(init|setup|build|create|start|mount|attach|boot)[A-Z_]?/;

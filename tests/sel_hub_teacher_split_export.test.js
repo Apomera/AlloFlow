@@ -205,7 +205,7 @@ describe('the host side', () => {
   });
 
   it('a completed project save is announced to the hub, and a failed one is not', () => {
-    const wrapper = sliceBetween(ANTI, '  const executeSaveFile = async (interactionOptions) => {', '  const _studentSavePrivateFilenameTokens', { file: 'AlloFlowANTI.txt' });
+    const wrapper = sliceBetween(ANTI, '  const executeSaveFile = async ', '  const _studentSavePrivateFilenameTokens', { file: 'AlloFlowANTI.txt' });
     expect(wrapper).toContain("if (result && result.ok === true) { try { window.dispatchEvent(new CustomEvent('alloflow-project-saved')); } catch (_) {} }");
     expect(wrapper.indexOf("new CustomEvent('alloflow-project-saved')")).toBeLessThan(wrapper.indexOf('return result;'));
   });

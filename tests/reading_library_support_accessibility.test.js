@@ -36,6 +36,52 @@ function band() { return host.querySelector('[data-rl-ruler-band]'); }
 function geometry(height = 400) { vi.spyOn(page(), 'getBoundingClientRect').mockReturnValue({ top: 100, bottom: 100 + height, height, left: 0, width: 300 }); act(() => window.dispatchEvent(new Event('resize'))); }
 
 describe('library reading support keyboard recovery', () => {
+  it('focuses the library on entry, wraps from the dialog and returns to the launch button on Escape', async () => {
+    const opener = document.createElement('button');
+    document.body.appendChild(opener);
+    opener.focus();
+    try {
+      host = document.createElement('div');
+      document.body.appendChild(host);
+      root = createRoot(host);
+      window.fetch = async () => ({ ok: true, json: async () => ({ books: [] }) });
+      const render = () => root.render(React.createElement(ReadingLibrary, { isOpen: true, onClose: () => root.render(null) }));
+      await act(async () => render());
+      const dialog = host.querySelector('[role="dialog"][aria-label="Reading Library"]');
+      expect(dialog).toBe(document.activeElement);
+      key(dialog, 'Tab', { shiftKey: true });
+      const last = document.activeElement;
+      expect(dialog.contains(last)).toBe(true);
+      expect(last).not.toBe(dialog);
+      key(last, 'Tab');
+      const first = document.activeElement;
+      expect(first).toBe(dialog.querySelector('button'));
+      act(() => render());
+      expect(document.activeElement).toBe(first);
+      key(first, 'Escape');
+      expect(host.querySelector('[role="dialog"]')).toBeNull();
+      expect(document.activeElement).toBe(opener);
+    } finally { opener.remove(); }
+  });
+
+  it('yields Escape and focus to a palette opened above the library', async () => {
+    const opener = document.createElement('button');
+    const palette = document.createElement('div');
+    const search = document.createElement('input');
+    palette.setAttribute('data-allo-command-palette', 'true');
+    palette.appendChild(search);
+    document.body.append(opener, palette);
+    opener.focus();
+    try {
+      await mount(true);
+      search.focus();
+      key(search, 'Escape');
+      expect(page()).toBeTruthy();
+      act(() => root.render(null));
+      expect(document.activeElement).toBe(search);
+    } finally { opener.remove(); palette.remove(); }
+  });
+
   it.each(['Aa', 'Reading tools', 'Translate', 'Create'])('Escape dismisses %s and restores its opener before the enclosing book', async label => {
     await mount(true);
     const opener = btn(label); click(opener);

@@ -2,11 +2,11 @@
 
 exports[`career/nature long-tail render goldens (default state) > renders + pins a digest for autoRepair 1`] = `
 {
-  "buttons": 63,
-  "inputs": 1,
-  "lengthBucket": 323,
-  "sha": "4210ffa9c179cf09",
-  "svgs": 9,
+  "buttons": 68,
+  "inputs": 4,
+  "lengthBucket": 346,
+  "sha": "c1588d781e66b0a3",
+  "svgs": 10,
 }
 `;
 
@@ -32,21 +32,21 @@ exports[`career/nature long-tail render goldens (default state) > renders + pins
 
 exports[`career/nature long-tail render goldens (default state) > renders + pins a digest for codingPlayground 1`] = `
 {
-  "buttons": 50,
+  "buttons": 52,
   "inputs": 0,
-  "lengthBucket": 139,
-  "sha": "5e0b468e75750a2e",
+  "lengthBucket": 142,
+  "sha": "73bcfe392ad56b29",
   "svgs": 2,
 }
 `;
 
 exports[`career/nature long-tail render goldens (default state) > renders + pins a digest for companionPlanting 1`] = `
 {
-  "buttons": 25,
+  "buttons": 32,
   "inputs": 0,
-  "lengthBucket": 185,
-  "sha": "2f3f384b47bfdde8",
-  "svgs": 2,
+  "lengthBucket": 212,
+  "sha": "73dcd68978439c1e",
+  "svgs": 3,
 }
 `;
 
@@ -72,11 +72,11 @@ exports[`career/nature long-tail render goldens (default state) > renders + pins
 
 exports[`career/nature long-tail render goldens (default state) > renders + pins a digest for evoLab 1`] = `
 {
-  "buttons": 49,
-  "inputs": 6,
-  "lengthBucket": 810,
-  "sha": "da6e512c1cd5e326",
-  "svgs": 1,
+  "buttons": 55,
+  "inputs": 8,
+  "lengthBucket": 829,
+  "sha": "2c4a383b8446cf76",
+  "svgs": 2,
 }
 `;
 
@@ -92,11 +92,11 @@ exports[`career/nature long-tail render goldens (default state) > renders + pins
 
 exports[`career/nature long-tail render goldens (default state) > renders + pins a digest for lifeSkills 1`] = `
 {
-  "buttons": 126,
-  "inputs": 2,
-  "lengthBucket": 501,
-  "sha": "2423e93403cafd05",
-  "svgs": 2,
+  "buttons": 131,
+  "inputs": 5,
+  "lengthBucket": 521,
+  "sha": "59671a2507acd879",
+  "svgs": 3,
 }
 `;
 
@@ -162,11 +162,11 @@ exports[`career/nature long-tail render goldens (default state) > renders + pins
 
 exports[`career/nature long-tail render goldens (default state) > renders + pins a digest for singing 1`] = `
 {
-  "buttons": 37,
+  "buttons": 44,
   "inputs": 1,
-  "lengthBucket": 100,
-  "sha": "2c8df6ac7f292b97",
-  "svgs": 2,
+  "lengthBucket": 126,
+  "sha": "1cdfe974e2007f2a",
+  "svgs": 3,
 }
 `;
 

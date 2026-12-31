@@ -3053,6 +3053,19 @@
     "study_leg_base": "Base ray",
     "study_leg_ray": "Measured ray",
     "study_leg_arc": "Angle sector",
-    "study_leg_right": "Right-angle corner"
+    "study_leg_right": "Right-angle corner",
+    "proof_bench_title": "Partner relationships & turn-fraction proof",
+    "proof_swap_group": "Swap to benchmark or partner angle",
+    "proof_swap_comp": "⇄ Try complement ({c}°)",
+    "proof_swap_supp": "⇄ Try supplement ({s}°)",
+    "proof_snap_aria": "Snap proof bench to {n}°",
+    "complement_to_90": "complement {deg}° to 90°; ",
+    "at_or_above_90": "at or above 90°; ",
+    "supplement_to_180": "supplement {deg}° to 180°; ",
+    "at_or_above_180": "at or above 180°; ",
+    "export_sheet_aria": "Export Angle & Protractor Lab Sheet as printable HTML",
+    "sheet_exported_sr": "Downloaded printable Angle & Protractor Lab Sheet (.html).",
+    "sheet_exported_toast": "Angle Lab Sheet (.html) downloaded",
+    "export_sheet_btn": "Export Lab Sheet (.html)"
   }
 }

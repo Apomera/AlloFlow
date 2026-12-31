@@ -580,13 +580,18 @@
   }
 
   function sessionDayUtcMs(s) {
+    if (!s || s.dateFromFile === true) return null;
     var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String((s && s.date) || ''));
-    if (m) return Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    if (m) {
+      var day = Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+      return isoFromUtcMs(day) === m[0] ? day : null;
+    }
+    if (s.date) return null;
     var st = finiteNum(s && s.start);
     if (st !== null && st > 0) {
       var dt = new Date(st);
       if (!isNaN(dt.getTime())) {
-        return Date.UTC(dt.getUTCFullYear(), dt.getUTCMonth(), dt.getUTCDate());
+        return localDayMs(dt);
       }
     }
     return null;
@@ -918,11 +923,11 @@
 
   function analyzePlacement(sessions) {
     var reader = root && root.AlloPacketResults;
-    if (!reader && typeof require === 'function') reader = require('./packets_results_reader.js');
+    if (!reader && typeof require === 'function') reader = require('./packets_runtime/packets_results_reader.js');
     var placement = reader && reader.secondaryPlacement && reader.secondaryPlacement(sessions);
     if (!placement) return null;
     placement.dateLabel = formatDate(placement.date);
-    placement.overallTrackLabel = TRACK_LABELS[placement.overallTrack];
+    placement.overallTrackLabel = placement.provisional ? 'Choose with a teacher' : TRACK_LABELS[placement.overallTrack];
     placement.catHref = 'packets-cat.html';
     Object.keys(placement.strands).forEach(function (key) {
       var st = placement.strands[key];
@@ -982,9 +987,9 @@
     if (pct >= 85 && !frequentHints) {
       return {
         tier: 'advance',
-        badge: 'Ready to advance',
-        headline: 'Ready for your next week or next track',
-        detail: 'Strong first-try accuracy with light hint use. Download the next weekly bundle or step up a track when you feel ready.',
+        badge: 'Try a new example',
+        headline: 'Show how you solve something new',
+        detail: 'Try a different example without clues. Ask a teacher to check this skill again on another day before changing tracks.',
         links: [
           { label: 'High School Reading Pathway', href: 'packets-packs.html#path=path_912_reading' },
           { label: 'Middle Reading Pathway', href: 'packets-packs.html#path=path_68_reading' },
@@ -996,7 +1001,7 @@
       ? 'Accuracy is high, and you leaned on hints often (' + scaffoldRatePct + '% of items). One parallel set will help you do this smoothly on your own.'
       : (st.mazeThreeErrors
         ? 'You hit 3 misses in a row on your latest Maze check. Build one parallel Maze practice set at a steady pace before moving on.'
-        : 'You are building solid control here. One parallel practice set in this strand will lock it in before stepping up.');
+        : 'You are building solid control here. Try one more practice set, then explain a new example to a teacher.');
 
     return {
       tier: 'parallel',
@@ -1011,10 +1016,10 @@
 
   function mathSession(s) {
     if (!s) return false;
-    if (s.trailSubject === 'math' || /^(?:story-trail-math|guided-math-pathway|math-studio)(?:-|$)/i.test(s.packetId)) return true;
+    if (s.domain === 'math' || s.pathwayDomain === 'math' || s.trailSubject === 'math' || /^(?:story-trail-math|guided-math-pathway|hs-math-rti|math-studio|math-placement|math-secondary|ms_(?:rat|alg|geo)_u)/i.test(s.packetId)) return true;
     var list = Array.isArray(s.items) ? s.items : [];
     return list.length > 0 && list.every(function (it) {
-      return it && /^(?:math_|manip_|guided_math_)/i.test(it.activity);
+      return it && /^(?:math_|manip_|guided_math_|hs_rti_problem)/i.test(it.activity);
     });
   }
 
@@ -1408,18 +1413,20 @@
     }).filter(Boolean);
 
     var isMathSess = mathSession(s);
-    var maxStepCap = isMathSess ? 17 : 16;
+    var maxStepCap = isMathSess ? 20 : 16;
     var compact = {
       sessionId: sid,
       learner: cleanText(s.learner, 60),
       title: cleanText(s.title, 80) || cleanText(s.packetId, 80) || 'Reading session',
       packetId: cleanText(s.packetId, 80),
+      packetVersion: cleanText(s.packetVersion, 40),
       trailStep: Number.isInteger(s.trailStep) && s.trailStep >= 1 && s.trailStep <= 16 ? s.trailStep : 0,
       pathwayStep: Number.isInteger(s.pathwayStep) && s.pathwayStep >= 1 && s.pathwayStep <= maxStepCap ? s.pathwayStep : 0,
       trailSubject: s.trailSubject === 'phonics' || s.trailSubject === 'vocab' ? s.trailSubject : '',
       mode: s.mode === 'probe' ? 'probe' : 'practice',
       measure: cleanText(s.measure, 48),
       date: cleanText(s.date, 20),
+      dateFromFile: s.dateFromFile === true,
       start: Math.max(0, Math.round(finiteNum(s.start) || 0)),
       durationS: finiteNum(s.durationS) !== null ? Math.max(0, Math.round(Number(s.durationS))) : null,
       activeS: finiteNum(s.activeS) !== null ? Math.max(0, Math.round(Number(s.activeS))) : null,
@@ -1449,6 +1456,48 @@
       mazeCeiling: !!s.mazeCeiling,
       items: items,
     };
+    // An opt-in summary may predate the scoring corrections. Recompute the
+    // notices on import AND restore with the same reader used for class files.
+    // Do not copy warning text from stored files or add raw answers to notices.
+    var reader = root && root.AlloPacketResults;
+    if (!reader && typeof require === 'function') reader = require('./packets_runtime/packets_results_reader.js');
+    if (reader && reader.cleanSession && (s.pathwayEvidence || items.some(function (it) {
+      return /^(?:comp_|morph_meaning|hs_placement_|pathway_)/.test(it.activity);
+    }))) {
+      var checked = reader.cleanSession(Object.assign({}, compact, { pathwayEvidence: s.pathwayEvidence }));
+      if (checked && checked.pathwayEvidence) compact.pathwayEvidence = checked.pathwayEvidence;
+      if (checked && checked.readingReview) {
+        compact.readingReview = checked.readingReview;
+        checked.items.forEach(function (row, index) {
+          if (row.provisional && items[index]) {
+            items[index].practice = true;
+            items[index].provisional = true;
+          }
+        });
+        compact.summary = checked.summary;
+      }
+    }
+    if (isMathSess) compact.domain = 'math';
+    if (s.domain === 'typing' || s.activity === 'typing_practice') {
+      compact.domain = 'typing';
+      compact.activity = 'typing_practice';
+      compact.finishedLocal = cleanText(s.finishedLocal || s.at || s.date, 40);
+      var metrics = s.typingMetrics;
+      if (metrics && typeof metrics === 'object') {
+        compact.typingMetrics = {
+          wpm: Math.max(0, Math.round(finiteNum(metrics.wpm) || 0)),
+          accuracyPct: clampPct(finiteNum(metrics.accuracyPct) || 0),
+          masteryLevel: Math.max(0, Math.round(finiteNum(metrics.masteryLevel) || 0)),
+          tierLabel: cleanText(metrics.tierLabel, 48),
+          metricComparable: canCompareSpeed(metrics),
+          accommodationsUsed: Array.isArray(metrics.accommodationsUsed) ? metrics.accommodationsUsed.slice(0, 12).map(function (v) { return cleanText(v, 40); }) : [],
+          slowestKeys: Array.isArray(metrics.slowestKeys) ? metrics.slowestKeys.slice(0, 8).filter(Boolean).map(function (sk) {
+            return { key: cleanText(sk.key, 8), medianMs: Math.max(0, Math.round(finiteNum(sk.medianMs) || 0)) };
+          }) : [],
+        };
+      }
+    }
+    if (s.domain === 'stem') compact.domain = 'stem';
     var capSteps = cleanPathwayStepList(s.capstoneCompletedSteps, maxStepCap);
     if (capSteps.length) compact.capstoneCompletedSteps = capSteps;
     var bookSteps = cleanPathwayStepList(s.miniBooksCompleted, 16);
@@ -1481,13 +1530,13 @@
     return compactSession(s, { allowMath: isMathTrackableSession(s) });
   }
 
-  function computeWeeklyMinutes(rawSessions, goalMin) {
+  function computeWeeklyMinutes(rawSessions, goalMin, now) {
     var input = Array.isArray(rawSessions) ? rawSessions : [];
     var goal = normalizeGoalMinutes(goalMin);
     var byId = Object.create(null);
     var sessions = [];
     input.forEach(function (s, idx) {
-      if (!s || typeof s !== 'object' || mathSession(s)) return;
+      if (!s || typeof s !== 'object' || mathSession(s) || s.domain === 'typing' || s.domain === 'stem') return;
       var sid = cleanText(s.sessionId, 64) || ('session-' + idx);
       if (own(byId, sid)) return;
       byId[sid] = true;
@@ -1495,54 +1544,39 @@
     });
 
     var totalSeconds = 0;
-    var maxDayMs = null;
-    var records = sessions.map(function (s) {
+    var dayEnd = localDayMs(now == null ? new Date() : new Date(now));
+    var dayStart = dayEnd - 6 * DAY_MS;
+    var weeklySeconds = 0, weeklySessionCount = 0, undated = 0, future = 0;
+    sessions.forEach(function (s) {
       var sec = sessionActiveSeconds(s);
       totalSeconds += sec;
       var dayMs = sessionDayUtcMs(s);
-      if (dayMs !== null && (maxDayMs === null || dayMs > maxDayMs)) {
-        maxDayMs = dayMs;
+      if (dayMs === null) { undated++; return; }
+      if (dayMs > dayEnd) { future++; return; }
+      if (dayMs >= dayStart) {
+        weeklySeconds += sec;
+        weeklySessionCount++;
       }
-      return { sec: sec, dayMs: dayMs };
     });
-
-    var weeklySeconds = 0;
-    var weeklySessionCount = 0;
-    var windowStartDate = '';
-    var windowEndDate = '';
-    var windowLabel = 'Latest 7-day window';
-
-    if (maxDayMs !== null) {
-      var windowStartMs = maxDayMs - (6 * DAY_MS);
-      windowStartDate = isoFromUtcMs(windowStartMs);
-      windowEndDate = isoFromUtcMs(maxDayMs);
-      windowLabel = formatDate(windowStartDate) + ' \u2013 ' + formatDate(windowEndDate);
-      records.forEach(function (rec) {
-        if (rec.dayMs !== null && rec.dayMs >= windowStartMs && rec.dayMs <= maxDayMs) {
-          weeklySeconds += rec.sec;
-          weeklySessionCount += 1;
-        }
-      });
-    } else if (records.length) {
-      weeklySeconds = totalSeconds;
-      weeklySessionCount = records.length;
-      windowLabel = 'Logged sessions';
-    }
-
-    var weeklyMinutes = weeklySeconds > 0 ? Math.max(1, Math.round(weeklySeconds / 60)) : 0;
+    var known = !sessions.length || undated + future < sessions.length;
+    var windowStartDate = isoFromUtcMs(dayStart);
+    var windowEndDate = isoFromUtcMs(dayEnd);
+    var windowLabel = formatDate(windowStartDate) + ' – ' + formatDate(windowEndDate);
+    var weeklyMinutes = Math.floor(weeklySeconds / 60);
     var totalMinutes = totalSeconds > 0 ? Math.max(1, Math.round(totalSeconds / 60)) : 0;
-    var rawPct = goal > 0 ? Math.round((weeklyMinutes / goal) * 100) : 0;
-    var pct = Math.max(0, Math.min(100, rawPct));
-    var met = goal > 0 && weeklyMinutes >= goal;
+    var rawPct = Math.round(weeklySeconds * 100 / (goal * 60));
+    var met = known && weeklySeconds >= goal * 60;
+    var pct = met ? 100 : Math.min(99, rawPct);
     var remainingMinutes = Math.max(0, goal - weeklyMinutes);
-    var ariaLabel = weeklyMinutes + ' of ' + goal + ' weekly reading minutes completed'
-      + (met ? ' (weekly goal met)' : '');
+    var ariaLabel = !known ? 'Weekly reading time unavailable. Check the dates on the original results.' :
+      weeklyMinutes + ' of ' + goal + ' weekly reading minutes completed' + (met ? ' (weekly goal met)' : '');
 
     return {
       goalMin: goal,
-      weeklySeconds: weeklySeconds,
-      weeklyMinutes: weeklyMinutes,
-      weeklyMinutesLabel: formatMinutes(weeklySeconds),
+      known: known, undated: undated, future: future,
+      weeklySeconds: known ? weeklySeconds : null,
+      weeklyMinutes: known ? weeklyMinutes : null,
+      weeklyMinutesLabel: known ? (weeklySeconds > 0 && weeklySeconds < 60 ? '< 1 min' : weeklyMinutes + ' min') : 'Unknown',
       weeklySessionCount: weeklySessionCount,
       totalSeconds: totalSeconds,
       totalMinutes: totalMinutes,
@@ -1550,7 +1584,7 @@
       pct: pct,
       rawPct: rawPct,
       met: met,
-      remainingMinutes: remainingMinutes,
+      remainingMinutes: known ? remainingMinutes : null,
       windowStartDate: windowStartDate,
       windowEndDate: windowEndDate,
       windowLabel: windowLabel,
@@ -1773,10 +1807,10 @@
 
     var trackSessions = mathOnly ? totalSessions : (snap.sessionCount || 0);
     if (trackSessions >= 6) {
-      var trackUnit = mathOnly ? 'completed math session' : (hasMathData ? 'completed practice session' : 'completed reading session');
+      var trackUnit = mathOnly ? 'completed math session' : 'completed reading session';
       earned.push({
         id: 'track_six_weeks',
-        label: '6-Week Practice Track',
+        label: mathOnly ? 'Six Math Sessions' : 'Six Reading Sessions',
         strand: 'track',
         detail: countWord(trackSessions, trackUnit) + ' logged',
       });
@@ -2103,7 +2137,7 @@
     var st = (sum && sum.byStrand && sum.byStrand[cfg.strand])
       || (sum && sum.strand === cfg.strand ? sum : null);
     var placement = sum && sum.snapshot && sum.snapshot.placement ? sum.snapshot.placement : null;
-    var placeTrack = placement && placement.strands && placement.strands[cfg.placeKey]
+    var placeTrack = placement && !placement.provisional && placement.strands && placement.strands[cfg.placeKey]
       ? placement.strands[cfg.placeKey].track
       : '';
 
@@ -2187,7 +2221,16 @@
     return { weeks: weeks, recorded: Object.keys(weeks).length, next: next <= 12 ? next : null };
   }
 
-  function trackForStrand(key, summary) {
+  function trackForStrand(key, summary, band) {
+    // Keep the reader's chosen weekly track. A single successful practice
+    // item can suggest an extra challenge, but cannot switch the weekly path.
+    var st = summary.byStrand && summary.byStrand[key], latest;
+    (st && st.weeklyEvidence || []).forEach(function (entry) {
+      if (band && entry.band && entry.band !== band) return;
+      if (entry.track && (!latest || entry.time >= latest.time)) latest = entry;
+    });
+    if (latest) return latest.track;
+    if (band && st && st.weeklyEvidence && st.weeklyEvidence.length) return 'builder';
     var draft = buildNextPracticeDraft(key, summary);
     var zone = draft && draft.zone;
     if (zone === 'hilo' || zone === 'bridge') return 'bridge';
@@ -2207,7 +2250,7 @@
       if (own(byId, sid)) return;
       byId[sid] = true;
       sessions.push(s);
-      if (!mathSession(s)) readingSessionCount += 1;
+      if (!mathSession(s) && s.domain !== 'typing' && s.domain !== 'stem') readingSessionCount += 1;
     });
 
     var acc = Object.create(null);
@@ -2280,7 +2323,7 @@
       lookback_used: 'Look-back hints',
       lookback: 'Look-back hints',
       step_down_rescue: 'Step-down rescue cards',
-      guided_rescue_pass: 'Guided mastery checks',
+      guided_rescue_pass: 'Guided practice checks',
       rescue_transfer_pass: 'Mastery transfer checks',
       signal_words: 'Signal-word spotlight',
       vocab_preview: 'Pre-reading vocab warm-up',
@@ -2308,7 +2351,7 @@
     var history = [];
     var trails = [];
     var resultsReader = root && root.AlloPacketResults;
-    if (!resultsReader && typeof require === 'function') resultsReader = require('./packets_results_reader.js');
+    if (!resultsReader && typeof require === 'function') resultsReader = require('./packets_runtime/packets_results_reader.js');
     var latestLearner = '';
     var latestLearnerTime = -1;
     var pathwayStats = {
@@ -2360,9 +2403,13 @@
 
     sessions.forEach(function (s) {
       var activeSec = sessionActiveSeconds(s);
-      totalActiveSeconds += activeSec;
+      // The snapshot totals and study goals cover reading and math. Other
+      // activities keep their own time and still appear in the history.
       var dStr = cleanText(s.date, 20);
-      if (/^\d{4}-\d{2}-\d{2}$/.test(dStr)) daysMap[dStr] = true;
+      if (s.domain !== 'typing' && s.domain !== 'stem') {
+        totalActiveSeconds += activeSec;
+        if (/^\d{4}-\d{2}-\d{2}$/.test(dStr)) daysMap[dStr] = true;
+      }
       var sLearner = cleanText(s.learner, 60);
       var sTime = sessionSortKey(s);
       if (sLearner && sTime >= latestLearnerTime) {
@@ -2825,7 +2872,10 @@
       var matchedKeys = STRAND_ORDER.filter(function (k) { return !!sessionStrands[k]; });
       var strandKey = '';
       var strandLabel = 'Reading practice';
-      if (story) {
+      if (s.domain === 'typing' || s.domain === 'stem') {
+        strandKey = s.domain;
+        strandLabel = s.domain === 'typing' ? 'Typing practice' : 'STEM lab';
+      } else if (story) {
         strandKey = 'story_trail';
         strandLabel = story.subject === 'vocab' ? 'Story Trail · Vocabulary' : 'Story Trail · Phonics';
         sAttempted = story.attempted;
@@ -2855,6 +2905,7 @@
       }
 
       var sumObj = s.summary && typeof s.summary === 'object' ? s.summary : null;
+      if (s.readingReview && !sAttempted) sumObj = null;
       var rowFirstTryPct = sAttempted > 0
         ? Math.round((sFirstTry / sAttempted) * 100)
         : (sumObj && finiteNum(sumObj.firstTryPct) !== null ? clampPct(sumObj.firstTryPct) : null);
@@ -2870,6 +2921,7 @@
         title: cleanText(s.title, 80) || cleanText(s.packetId, 80) || 'Reading packet',
         strandKey: strandKey,
         strandLabel: strandLabel,
+        reviewNote: resultsReader && resultsReader.readingNotices ? resultsReader.readingNotices([s])[0] : null,
         mode: s.mode === 'probe' ? 'check' : 'practice',
         firstTryPct: rowFirstTryPct,
         accuracyPct: rowAccPct,
@@ -2988,7 +3040,7 @@
     var hasMathData = mathSessionCount > 0 || !!mathPlacement || mathPathwayStats.sessions > 0;
     var distinctDays = Object.keys(daysMap).length;
     var totalMinutes = totalActiveSeconds > 0 ? Math.max(1, Math.round(totalActiveSeconds / 60)) : 0;
-    var weekly = computeWeeklyMinutes(sessions, opts.weeklyGoalMin || DEFAULT_WEEKLY_GOAL_MIN);
+    var weekly = computeWeeklyMinutes(sessions, opts.weeklyGoalMin || DEFAULT_WEEKLY_GOAL_MIN, opts.now);
 
     writtenPortfolio.sort(function (a, b) { return b.sortKey - a.sortKey; });
     var helpfulTools = Object.keys(toolCounts).map(function (lbl) {
@@ -3079,7 +3131,7 @@
 
     var mathWeekly = hasMathData ? computeMathWeeklyMinutes(sessions) : null;
     var resultsApi = (root && root.AlloPacketResults)
-      || (typeof module === 'object' && typeof require === 'function' ? (function () { try { return require('./packets_results_reader.js'); } catch (_) { return null; } })() : null);
+      || (typeof module === 'object' && typeof require === 'function' ? (function () { try { return require('./packets_runtime/packets_results_reader.js'); } catch (_) { return null; } })() : null);
     var mathGrowth = (hasMathData && resultsApi && typeof resultsApi.buildLongitudinalMathGrowth === 'function')
       ? resultsApi.buildLongitudinalMathGrowth(sessions, latestLearner || '')
       : null;
@@ -3094,6 +3146,7 @@
         distinctDays: distinctDays,
         learner: latestLearner,
         placement: placement,
+        readingNotes: resultsReader && resultsReader.readingNotices ? resultsReader.readingNotices(sessions) : [],
         mathPlacement: mathPlacement,
         guidedPathway: guidedPathway,
         guidedMathPathway: guidedMathPathway,
@@ -3129,12 +3182,16 @@
     var lines = [
       'My Reading Progress Summary',
       'For self-paced reading practice — not a standardized test or school grade.',
+      'Before comparing first tries, check whether I used a hint or a worked example.',
       '',
       'Snapshot:',
       '- Sessions completed: ' + snap.sessionCount,
       '- Total active reading time: ' + snap.totalMinutesLabel,
       '- Distinct practice days: ' + snap.distinctDays,
     ];
+    (snap.readingNotes || []).forEach(function (entry) {
+      lines.push('- ' + (entry.id || 'Reading activity') + ' ' + (entry.version || '') + ' · ' + entry.note);
+    });
     var pathway = sum.guidedPathway;
     if (pathway) {
       lines.push('- Guided Reading' + (pathway.latestStep ? ' · resume Step ' + pathway.latestStep : '') +
@@ -3149,12 +3206,12 @@
     }
     if (snap.placement) {
       var p = snap.placement;
-      lines.push('- Latest Placement Check (' + p.dateLabel + ') · ' + p.overallTrackLabel);
+      lines.push('- Provisional. Confirm new work with a teacher. Latest Placement Check (' + p.dateLabel + ') · ' + p.overallTrackLabel);
       [['word_study', 'Word Study'], ['grammar', 'Grammar'], ['comprehension', 'Comprehension']].forEach(function (spec) {
         var st = p.strands[spec[0]];
-        if (st) lines.push('- ' + spec[1] + ' · ' + st.trackLabel + ' · ' + st.correct + ' of ' + st.total + ' right · ' + formatDate(st.date));
+        if (st) lines.push('- ' + spec[1] + ' · ' + (st.complete && st.supported === 0 ? st.trackLabel : 'Choose with a teacher') + ' · ' + st.correct + ' of ' + st.total + ' right · ' + formatDate(st.date));
       });
-      if (p.catNudge) {
+      if (p.complete && p.catNudge) {
         lines.push('- Decoding note: Try the 4-minute Word Reading Check (packets-cat.html) to check foundational word patterns.');
       }
     }
@@ -3292,9 +3349,9 @@
     var typingHtml = '';
     if (tp) {
       var tierN = Math.max(1, Math.min(8, Math.round(Number(tp.masteryTier) || 1)));
-      var levelBadge = cleanText(tp.proficiency || tp.level || '', 32);
+      var levelBadge = cleanText(tp.tierLabel || tp.level || '', 32);
       var bestW = Math.max(0, Math.round(Number(tp.bestWpm) || 0));
-      var latestW = Math.max(0, Math.round(Number(tp.latestWpm) || bestW));
+      var latestW = Math.max(0, Math.round(Number(tp.latestWpm) || 0));
       var avgA = Math.max(0, Math.min(100, Math.round(Number(tp.avgAccuracy) || 0)));
       var wkMin = Math.max(0, Math.round(Number(tp.weekMinutes) || 0));
       var tpSess = Math.max(0, Math.round(Number(tp.sessionsCount) || 0));
@@ -3303,9 +3360,9 @@
         '<p class="badges"><span class="pill pill-accent">Tier ' + tierN + ' of 8</span>' +
         (levelBadge ? (' <span class="pill pill-good">' + escHtml(levelBadge) + '</span>') : '') + '</p>' +
         '<div class="stats">' +
-        '<div class="stat"><span class="stat-val">' + bestW + ' WPM</span><span class="stat-lbl">Best Speed</span></div>' +
+        (tp.bestWpm == null ? '' : '<div class="stat"><span class="stat-val">' + bestW + ' WPM</span><span class="stat-lbl">Best Speed</span></div>') +
         '<div class="stat"><span class="stat-val">' + avgA + '%</span><span class="stat-lbl">Accuracy</span></div>' +
-        '<div class="stat"><span class="stat-val">' + (wkMin > 0 ? (wkMin + ' min') : (latestW + ' WPM')) + '</span><span class="stat-lbl">' + (wkMin > 0 ? 'Weekly Time' : 'Latest Speed') + '</span></div>' +
+        '<div class="stat"><span class="stat-val">' + (wkMin > 0 ? (wkMin + ' min') : tp.latestWpm == null ? 'Practice only' : (latestW + ' WPM')) + '</span><span class="stat-lbl">' + (wkMin > 0 ? 'Last 7 days' : 'Latest session') + '</span></div>' +
         (tpSess > 0 ? ('<div class="stat"><span class="stat-val">' + tpSess + '</span><span class="stat-lbl">Sessions</span></div>') : '') +
         '</div>' +
         '</section>';
@@ -3381,15 +3438,31 @@
     };
   }
 
+  function canCompareSpeed(metrics) {
+    return metrics && metrics.metricComparable !== false && metrics.measurementComparable !== false && metrics.wpm != null && isFinite(Number(metrics.wpm));
+  }
+
+  function typingDrillKey(s) {
+    var metrics = s.typingMetrics || s;
+    return [String(s.finishedLocal || s.at || s.date || '').slice(0, 19),
+      Math.round(Number(metrics.wpm) || 0),
+      Math.round(Number(metrics.accuracyPct != null ? metrics.accuracyPct : metrics.accuracy) || 0),
+      Math.round(Number(s.activeS != null ? s.activeS : s.durationSec || s.durationS) || 0)].join('|');
+  }
+
   function buildUnifiedStudentBackpack(sessions, weeklyGoalMin, extra) {
     var o = extra && typeof extra === 'object' ? extra : {};
     var list = (Array.isArray(sessions) ? sessions : []).slice(0, MAX_STORED_SESSIONS).map(compactStoredSession).filter(Boolean);
     var learnerCode = cleanText(o.learner || (list[0] && list[0].learner) || (o.typingSummary && o.typingSummary.learner) || '', 60);
+    // Imported drills already have a session ID. Only add new device drills
+    // to typingSessions so both student and teacher imports count each once.
+    var included = new Set(list.filter(function (s) { return s.typingMetrics; }).map(typingDrillKey));
     var tpSessions = Array.isArray(o.typingSessions) ? o.typingSessions.slice(-60).map(function (ts) {
-      if (!ts || typeof ts !== 'object') return null;
+      if (!ts || typeof ts !== 'object' || included.has(typingDrillKey(ts))) return null;
       return {
         date: cleanText(ts.date || ts.at || '', 40),
         wpm: Math.max(0, Math.round(Number(ts.wpm) || 0)),
+        metricComparable: canCompareSpeed(ts),
         accuracyPct: Math.max(0, Math.min(100, Math.round(Number(ts.accuracyPct != null ? ts.accuracyPct : ts.accuracy) || 0))),
         durationSec: Math.max(0, Math.round(Number(ts.durationSec || ts.durationS) || 0)),
         masteryLevel: Math.max(0, Math.round(Number(ts.masteryLevel) || 0)),
@@ -3424,8 +3497,8 @@
       sessions: list,
       typingSummary: o.typingSummary ? {
         sessionsCount: Number(o.typingSummary.sessionsCount) || tpSessions.length,
-        latestWpm: Number(o.typingSummary.latestWpm) || 0,
-        bestWpm: Number(o.typingSummary.bestWpm) || 0,
+        latestWpm: o.typingSummary.latestWpm == null ? null : Number(o.typingSummary.latestWpm) || 0,
+        bestWpm: o.typingSummary.bestWpm == null ? null : Number(o.typingSummary.bestWpm) || 0,
         avgAccuracy: Number(o.typingSummary.avgAccuracy) || 0,
         masteryTier: Number(o.typingSummary.masteryTier) || 1,
       } : null,
@@ -3804,13 +3877,13 @@
         if (!ts || typeof ts !== 'object') return;
         var wpmVal = Math.max(0, Math.round(Number(ts.wpm) || 0));
         var accVal = Math.max(0, Math.min(100, Math.round(Number(ts.accuracyPct != null ? ts.accuracyPct : ts.accuracy) || 0)));
-        var durSec = Math.max(10, Math.round(Number(ts.durationSec || ts.durationS) || 60));
+        var durSec = Math.max(0, Math.round(Number(ts.durationSec || ts.durationS) || 0));
         var dtIso = cleanText(ts.date || ts.at || parsed.exportedAt || '', 40);
         var sid = 'bp-tp-' + bpLearner.toLowerCase().replace(/[^a-z0-9]+/g, '') + '-' + dtIso.replace(/[^0-9]/g, '').slice(0, 14) + '-' + wpmVal + '-' + accVal + '-' + idx;
         outSessions.push({
           sessionId: sid.slice(0, 64),
           learner: bpLearner,
-          title: 'Typing Practice (' + wpmVal + ' WPM · ' + accVal + '%)',
+          title: canCompareSpeed(ts) ? 'Typing Practice (' + wpmVal + ' WPM · ' + accVal + '%)' : 'Typing practice (practice only)',
           packetId: 'typing-practice-backpack',
           domain: 'typing',
           activity: 'typing_practice',
@@ -3818,9 +3891,11 @@
           measure: 'typing_practice',
           date: /^\d{4}-\d{2}-\d{2}/.test(dtIso) ? dtIso.slice(0, 10) : '',
           start: Date.parse(dtIso) || 0,
+          finishedLocal: dtIso,
           durationS: durSec,
           activeS: durSec,
           typingMetrics: {
+            metricComparable: canCompareSpeed(ts),
             wpm: wpmVal,
             accuracyPct: accVal,
             masteryLevel: Math.max(0, Math.round(Number(ts.masteryLevel) || 0)),
@@ -3975,6 +4050,7 @@
       remember: false,
       busy: false,
       readerEpoch: 0,
+      hideDeviceActivity: false,
       weeklyGoalMin: DEFAULT_WEEKLY_GOAL_MIN,
       lastSummary: null,
       cvdPalette: false,
@@ -4180,7 +4256,8 @@
     }
 
     function readerCodes(sessions) {
-      return Array.from(new Set(sessions.map(function (s) { return cleanText(s && s.learner, 60); }).filter(Boolean)));
+      // A blank code cannot establish that two files are for the same reader.
+      return Array.from(new Set(sessions.filter(Boolean).map(function (s) { return cleanText(s.learner, 60); })));
     }
 
     function restoreIfSaved() {
@@ -4199,7 +4276,7 @@
       state.byId = Object.create(null);
       // Older versions could store multiple learners under one key. Let the
       // teacher inspect one reader at a time without rewriting that snapshot.
-      var codes = readerCodes(parsed.sessions);
+      var codes = readerCodes(Array.isArray(parsed.sessions) ? parsed.sessions : []);
       if (codes.length > 1) {
         var box = $('previous-readers');
         if (box) {
@@ -4208,13 +4285,13 @@
           var label = el('label', '', 'This browser has results for several readers. Choose one to view.');
           var select = el('select');
           select.appendChild(el('option', '', 'Choose a reader'));
-          codes.forEach(function (code) { select.appendChild(el('option', '', code)); });
+          codes.forEach(function (code) { select.appendChild(el('option', '', code || 'No code recorded')); });
           label.appendChild(select);
           box.appendChild(label);
           box.appendChild(el('p', 'hint', 'This view is temporary. The original saved group stays on this device until you erase it.'));
           select.addEventListener('change', function () {
             var code = codes[select.selectedIndex - 1];
-            if (!code) return;
+            if (code === undefined) return;
             var selected = parsed.sessions.filter(function (s) { return cleanText(s && s.learner, 60) === code; });
             if (readerCodes(state.sessions.concat(selected)).length > 1) {
               select.selectedIndex = 0;
@@ -4234,7 +4311,7 @@
         rememberBox.disabled = true;
         return false;
       }
-      parsed.sessions.slice(0, MAX_STORED_SESSIONS).forEach(function (s) {
+      (Array.isArray(parsed.sessions) ? parsed.sessions : []).slice(0, MAX_STORED_SESSIONS).forEach(function (s) {
         var c = compactStoredSession(s);
         if (!c || own(state.byId, c.sessionId)) return;
         state.byId[c.sessionId] = true;
@@ -4353,8 +4430,8 @@
         addStat(
           'Placement Check track',
           p.overallTrackLabel,
-          p.catNudge ? 'Word Study Zone 1 was under 60%:' : ('Latest on ' + p.dateLabel),
-          p.catNudge ? { label: 'Try Word Reading Check', href: 'packets-cat.html' } : null,
+          p.complete && p.catNudge ? 'Review the first word-study examples' : ('Latest on ' + p.dateLabel),
+          p.complete && p.catNudge ? { label: 'Try Word Reading Check', href: 'packets-cat.html' } : null,
           true
         );
       } else {
@@ -4411,7 +4488,9 @@
       head.appendChild(el('strong', 'placement-title', 'Latest check for each reading skill'));
       head.appendChild(el('span', 'placement-date', placement.dateLabel));
       host.appendChild(head);
-
+      host.appendChild(el('p', 'hint', placement.legacy ?
+        'Earlier or summary-only form. Its answer positions may have given clues. Treat these as historical scores and choose new work with a teacher.' :
+        'Provisional results. Choose each starting point with a teacher after trying a new example.'));
       var tracksRow = el('div', 'placement-tracks');
       [
         ['word_study', 'Word Study & Morphology'],
@@ -4423,7 +4502,8 @@
         var card = el('div', 'placement-strand');
         card.setAttribute('data-placement-strand', pair[0]);
         card.appendChild(el('span', 'placement-strand-name', pair[1]));
-        card.appendChild(el('strong', 'placement-strand-track', st.trackLabel));
+        card.appendChild(el('strong', 'placement-strand-track', st.complete && st.supported === 0 ? 'Suggested · ' + st.trackLabel : 'Choose with a teacher'));
+        card.appendChild(el('span', 'hint', st.reason));
         card.appendChild(el('span', 'placement-strand-score', st.correct + ' of ' + st.total + ' right (' + st.pct + '%)'));
         card.appendChild(el('span', 'hint', (st.supported === null ? 'Summary only' : st.supported ? 'Tools used on ' + st.supported : 'No tools recorded') +
           (st.date ? ' · ' + formatDate(st.date) : '')));
@@ -4431,7 +4511,7 @@
       });
       host.appendChild(tracksRow);
 
-      if (placement.catNudge) {
+      if (placement.complete && placement.catNudge) {
         var nudge = el('div', 'cat-nudge');
         nudge.setAttribute('data-cat-nudge', '1');
         var copy = el('div', 'cat-nudge-copy');
@@ -4845,8 +4925,11 @@
       var masteryLevel = 0;
       var code = String(learnerName || '').trim();
       var keys = [];
-      if (code) keys.push('alloflow-packets-typing-state/1::' + code.toLowerCase());
-      keys.push('alloflow-packets-typing-state/1');
+      // On shared devices, avoid linking an unnamed profile to a file.
+      if (!state.hideDeviceActivity && (code || !state.sessions.length)) {
+        if (code) keys.push('alloflow-packets-typing-state/1::' + code.toLowerCase());
+        keys.push('alloflow-packets-typing-state/1');
+      }
       for (var ki = 0; ki < keys.length; ki++) {
         try {
           var raw = root.localStorage && root.localStorage.getItem(keys[ki]);
@@ -4854,6 +4937,7 @@
           var parsed = JSON.parse(raw);
           if (parsed && typeof parsed === 'object') {
             if (Array.isArray(parsed.sessions) && parsed.sessions.length) {
+              if (code && String(parsed.studentName || '').trim().toLowerCase() !== code.toLowerCase()) continue;
               localSessions = parsed.sessions;
               masteryLevel = Math.max(masteryLevel, Number(parsed.masteryLevel) || 0);
               if (!code && parsed.studentName) code = String(parsed.studentName);
@@ -4863,14 +4947,15 @@
         } catch (_) {}
       }
       var droppedTyping = (state.sessions || []).filter(function (s) {
-        return s && (s.domain === 'typing' || (s.typingMetrics && typeof s.typingMetrics === 'object'));
+        return s && s.typingMetrics && (!code || code === String(s.learner || '').trim());
       }).map(function (s) {
         var tm = s.typingMetrics || {};
         var accNum = tm.accuracyPct != null ? Number(tm.accuracyPct) : (tm.accuracy != null ? Number(tm.accuracy) : 0);
         return {
           wpm: Number(tm.wpm) || 0,
+          metricComparable: canCompareSpeed(tm),
           accuracy: isFinite(accNum) ? accNum : 0,
-          date: s.at || s.date || '',
+          date: s.finishedLocal || s.at || s.date || '',
           durationSec: Math.max(0, Number(s.activeS != null ? s.activeS : s.durationS) || 0),
           masteryLevel: Number(tm.masteryLevel) || 0,
           tierLabel: tm.tierLabel || '',
@@ -4885,11 +4970,12 @@
         var w = Math.round(Number(s.wpm) || 0);
         var a = Math.round(Number(s.accuracyPct != null ? s.accuracyPct : s.accuracy) || 0);
         var dt = String(s.date || s.at || '').slice(0, 19);
-        var fp = dt + '|' + w + '|' + a + '|' + Math.round(Number(s.durationSec || s.durationS) || 0);
+        var fp = typingDrillKey(s);
         if (seenTp[fp]) return;
         seenTp[fp] = true;
         sessions.push({
           wpm: w,
+          metricComparable: canCompareSpeed(s),
           accuracy: a,
           date: dt,
           durationSec: Math.max(0, Math.round(Number(s.durationSec || s.durationS) || 0)),
@@ -4900,35 +4986,33 @@
         });
       });
       if (!sessions.length) return null;
-      var bestWpm = 0;
+      sessions.sort(function (a, b) { return a.date.localeCompare(b.date); });
+      var bestWpm = null;
       var accSum = 0;
       var accCount = 0;
-      var latestWpm = 0;
+      var latestWpm = null;
       var weekSec = 0;
       var weekCutoff = Date.now() - 7 * 86400000;
       sessions.forEach(function (s) {
         var w = Number(s.wpm) || 0;
         var a = Number(s.accuracy);
-        if (w > bestWpm) bestWpm = w;
-        latestWpm = w;
+        if (s.metricComparable && (bestWpm == null || w > bestWpm)) bestWpm = w;
+        latestWpm = s.metricComparable ? w : null;
         if (isFinite(a) && a >= 0) { accSum += a; accCount += 1; }
         if (Number(s.masteryLevel) > masteryLevel) masteryLevel = Number(s.masteryLevel);
         var ts = s.date ? new Date(s.date).getTime() : 0;
-        if (ts >= weekCutoff) weekSec += Math.max(0, Number(s.durationSec) || 0);
+        if (ts >= weekCutoff && ts <= Date.now()) weekSec += Math.max(0, Number(s.durationSec) || 0);
       });
       var avgAcc = accCount ? Math.round(accSum / accCount) : 0;
-      var profLevel = (bestWpm >= 30 && avgAcc >= 94) ? 'Exceeding'
-        : (bestWpm >= 20 && avgAcc >= 90) ? 'On Track'
-        : (bestWpm >= 12 && avgAcc >= 84) ? 'Approaching'
-        : 'Developing';
+      var tierLabel = cleanText(sessions[sessions.length - 1].tierLabel, 48);
       return {
         learner: code,
         sessionsCount: sessions.length,
-        latestWpm: Math.round(latestWpm),
-        bestWpm: Math.round(bestWpm),
+        latestWpm: latestWpm,
+        bestWpm: bestWpm,
         avgAccuracy: avgAcc,
-        proficiency: profLevel,
-        weekMinutes: Math.round(weekSec / 60),
+        tierLabel: tierLabel,
+        weekMinutes: Math.floor(weekSec / 60),
         masteryTier: Math.min(8, Math.max(1, masteryLevel + 1)),
         rawSessions: sessions,
       };
@@ -4944,24 +5028,20 @@
         return;
       }
       var head = el('div', 'placement-head');
-      head.appendChild(el('strong', 'placement-title', 'Accessible Typing Practice: Tier ' + tp.masteryTier + ' of 8 · ' + tp.proficiency));
+      head.appendChild(el('strong', 'placement-title', 'Accessible Typing Practice: Tier ' + tp.masteryTier + ' of 8' + (tp.tierLabel ? ' · ' + tp.tierLabel : '')));
       host.appendChild(head);
 
       host.appendChild(el(
         'p',
         'hint',
         countWord(tp.sessionsCount, 'session')
-          + ' · Latest ' + tp.latestWpm + ' WPM · Best ' + tp.bestWpm + ' WPM · Average ' + tp.avgAccuracy + '% accuracy'
-          + (tp.weekMinutes > 0 ? (' · ' + tp.weekMinutes + ' min this week') : '')
-          + ' (saved locally, runs without AI).'
+          + (tp.latestWpm == null ? ' · Latest session was practice only' : ' · Latest ' + tp.latestWpm + ' WPM')
+          + (tp.bestWpm == null ? '' : ' · Best ' + tp.bestWpm + ' WPM') + ' · Average ' + tp.avgAccuracy + '% accuracy'
+          + (tp.weekMinutes > 0 ? (' · ' + tp.weekMinutes + ' min in the last 7 days') : '')
+          + '.'
       ));
 
       var row = el('div', 'cat-nudge');
-      var copy = el('div', 'cat-nudge-copy');
-      copy.appendChild(el('strong', '', 'Continue your self-paced keyboarding'));
-      copy.appendChild(el('span', '', 'Open Accessible Typing Practice in calm Focus view with your saved accommodations and progress.'));
-      row.appendChild(copy);
-
       var contLink = el('a', 'btn btn-primary btn-small', 'Continue Accessible Typing Practice');
       contLink.setAttribute('data-typing-pathway-continue', '1');
       contLink.setAttribute('href', 'packets-typing.html#zen=1' + (tp.learner ? ('&student=' + encodeURIComponent(tp.learner)) : ''));
@@ -4972,6 +5052,7 @@
     }
 
     function readLocalStemLabsSummary(learnerName) {
+      if (state.hideDeviceActivity || (!learnerName && state.sessions.length)) return [];
       var tools = [
         { id: 'graphCalc', label: 'Graphing Calculator', href: 'packets-graphcalc.html' },
         { id: 'algebraCAS', label: 'Algebra & Equation Lab', href: 'packets-algebra.html' },
@@ -4989,10 +5070,8 @@
       try {
         if (typeof window === 'undefined' || !window.localStorage) return active;
         tools.forEach(function (t) {
-          var raw = window.localStorage.getItem('alloflow-packets-stem/' + t.id + '::' + slug)
-            || (slug !== 'default' ? window.localStorage.getItem('alloflow-packets-stem/' + t.id + '::default') : null);
-          var cerRaw = window.localStorage.getItem('alloflow-packets-stem/cer::' + t.id + '::' + slug)
-            || (slug !== 'default' ? window.localStorage.getItem('alloflow-packets-stem/cer::' + t.id + '::default') : null);
+          var raw = window.localStorage.getItem('alloflow-packets-stem/' + t.id + '::' + slug);
+          var cerRaw = window.localStorage.getItem('alloflow-packets-stem/cer::' + t.id + '::' + slug);
           var keyCount = 0;
           if (raw) {
             try {
@@ -5029,7 +5108,7 @@
       var activeLabs = readLocalStemLabsSummary(learnerName);
       if (!activeLabs.length) {
         var emptyHead = el('div', 'placement-head');
-        emptyHead.appendChild(el('strong', 'placement-title', 'Standalone Zero-AI STEM & Math Labs (Grades 6–12)'));
+        emptyHead.appendChild(el('strong', 'placement-title', 'STEM and math labs'));
         host.appendChild(emptyHead);
         host.appendChild(el('p', 'hint', 'Explore 10 interactive offline labs across Graphing, Algebra, Statistics, Physics, Chemistry, and Biology — zero accounts, runs without AI.'));
         var emptyRow = el('div', 'cat-nudge');
@@ -5156,6 +5235,7 @@
         var mMet = goalMin > 0 && mMin >= goalMin;
         var mRem = Math.max(0, goalMin - mMin);
         activeRing = {
+          known: true, weeklyMinutesLabel: mMin + ' min',
           goalMin: goalMin,
           weeklyMinutes: mMin,
           weeklySessionCount: mathWeekly.weeklySessionCount || 0,
@@ -5188,10 +5268,11 @@
         'aria-label': activeRing.ariaLabel,
         'data-goal-ring': '1',
         'data-goal-domain': mathOnlyMode ? 'math' : 'reading',
-        'data-weekly-minutes': String(activeRing.weeklyMinutes),
+        'data-weekly-minutes': activeRing.known ? String(activeRing.weeklyMinutes) : '',
         'data-goal-minutes': String(activeRing.goalMin),
         'data-goal-pct': String(activeRing.pct),
         'data-goal-met': activeRing.met ? '1' : '0',
+        'data-cvd-cue': activeRing.met ? 'goal-met' : 'goal-progress',
       });
       svg.appendChild(svgEl('circle', {
         'class': 'goal-ring-track',
@@ -5200,8 +5281,9 @@
         r: String(radius),
         fill: 'none',
         'stroke-width': '10',
+        'stroke-dasharray': '4 3',
       }));
-      svg.appendChild(svgEl('circle', {
+      var ringAttrs = {
         'class': 'goal-ring-progress',
         cx: '60',
         cy: '60',
@@ -5212,13 +5294,16 @@
         'stroke-dasharray': circ.toFixed(2),
         'stroke-dashoffset': dashOffset.toFixed(2),
         transform: 'rotate(-90 60 60)',
-      }));
+        'data-cvd-cue': activeRing.met ? 'goal-met' : 'goal-progress',
+      };
+      if (state.cvdPalette) ringAttrs.stroke = activeRing.met ? '#009E73' : '#0072B2';
+      svg.appendChild(svgEl('circle', ringAttrs));
       svg.appendChild(svgEl('text', {
         'class': 'goal-ring-value',
         x: '60',
         y: '56',
         'text-anchor': 'middle',
-      }, activeRing.weeklyMinutes + ' min'));
+      }, activeRing.known ? activeRing.weeklyMinutesLabel : '—'));
       svg.appendChild(svgEl('text', {
         'class': 'goal-ring-sub',
         x: '60',
@@ -5227,25 +5312,23 @@
       }, 'of ' + activeRing.goalMin + ' min'));
       ringHost.appendChild(svg);
 
-      var headline = mathOnlyMode
-        ? (activeRing.met
-          ? ('Weekly math practice goal met (' + activeRing.weeklyMinutes + ' of ' + activeRing.goalMin + ' min)')
-          : (activeRing.weeklyMinutes + ' of ' + activeRing.goalMin + ' weekly math practice minutes completed'))
-        : (activeRing.met
-          ? ('Weekly reading goal met (' + activeRing.weeklyMinutes + ' of ' + activeRing.goalMin + ' min)')
-          : (activeRing.weeklyMinutes + ' of ' + activeRing.goalMin + ' weekly reading minutes completed'));
+      var headline = !activeRing.known ? 'Check the dates on your results' : activeRing.met
+        ? ((mathOnlyMode ? 'Weekly math goal met (' : 'Weekly reading goal met (') + activeRing.weeklyMinutes + ' of ' + activeRing.goalMin + ' min)')
+        : (activeRing.weeklyMinutes + ' of ' + activeRing.goalMin + (mathOnlyMode ? ' weekly math minutes completed' : ' weekly reading minutes completed'));
       metaHost.appendChild(el('p', 'goal-status-headline', headline));
       metaHost.appendChild(el(
         'p',
         'goal-status-line',
-        activeRing.met
+        !activeRing.known ? 'No confirmed session dates through today.' : activeRing.met
           ? ('7-day window (' + activeRing.windowLabel + '): ' + countWord(activeRing.weeklySessionCount, 'session') + '.')
           : (countWord(activeRing.remainingMinutes, 'minute') + ' left in this 7-day window (' + activeRing.windowLabel + ').')
       ));
       metaHost.appendChild(el(
         'p',
         'goal-status-line',
-        'Total logged across all loaded files: ' + activeRing.totalMinutes + ' min.'
+        'Total logged across all loaded files: ' + activeRing.totalMinutes + ' min.' +
+        (activeRing.undated || activeRing.future ? ' Left out of the weekly count because the date is missing, comes from the file, or is in the future (' +
+          countWord(activeRing.undated + activeRing.future, 'session') + ').' : '')
       ));
       if (mathWeekly && !mathOnlyMode) {
         var mathChip = el(
@@ -5271,6 +5354,7 @@
         var badge = el('span', 'milestone-badge' + (m.id === 'weekly_goal_met' ? ' milestone-badge-goal' : ''));
         badge.setAttribute('role', 'listitem');
         badge.setAttribute('data-milestone', m.id);
+        badge.setAttribute('data-cvd-cue', m.id === 'weekly_goal_met' ? 'goal' : 'milestone');
         badge.setAttribute('title', m.detail || m.label);
         var icon = svgEl('svg', {
           'class': 'milestone-badge-icon',
@@ -5330,13 +5414,20 @@
 
       strandList.forEach(function (st) {
         var rec = st.recommendation;
+        var tierCue = TIER_CUES[rec.tier] || TIER_CUES.none;
         var card = el('article', 'strand-card');
         card.setAttribute('data-strand-card', st.strand);
         card.setAttribute('data-tier', rec.tier);
+        card.setAttribute('data-cvd-cue', rec.tier);
 
         var head = el('div', 'strand-card-head');
         head.appendChild(el('h4', '', st.label));
-        head.appendChild(el('span', 'tier-badge tier-' + rec.tier, rec.badge));
+        var badgeEl = el('span', 'tier-badge tier-' + rec.tier, rec.badge);
+        badgeEl.setAttribute('data-cvd-cue', rec.tier);
+        head.appendChild(badgeEl);
+        var cueSpan = el('span', 'cvd-tier-cue', tierCue.label);
+        cueSpan.setAttribute('data-cvd-cue', rec.tier);
+        head.appendChild(cueSpan);
         card.appendChild(head);
 
         var pctVal = st.firstTryPct !== null ? st.firstTryPct : 0;
@@ -5360,7 +5451,9 @@
         track.setAttribute('aria-label', st.label + ' first-try accuracy: ' + (st.firstTryPct !== null ? (pctVal + ' percent') : 'not started'));
 
         var fill = el('div', 'meter-fill' + (rec.tier === 'reteach' ? ' meter-fill-reteach' : (rec.tier === 'none' ? ' meter-fill-none' : '')));
+        fill.setAttribute('data-cvd-cue', rec.tier);
         fill.style.width = (st.firstTryPct !== null ? pctVal : 0) + '%';
+        if (state.cvdPalette && tierCue.color) fill.style.backgroundColor = tierCue.color;
         track.appendChild(fill);
         meterBlock.appendChild(track);
         card.appendChild(meterBlock);
@@ -5381,27 +5474,38 @@
           var deltaTxt = st.trendDelta > 0
             ? ('+' + st.trendDelta + ' pts across ' + pts.length + ' sessions')
             : (st.trendDelta < 0 ? (st.trendDelta + ' pts across ' + pts.length + ' sessions') : ('Steady across ' + pts.length + ' sessions'));
+          var sparkCue = st.trendDelta > 0 ? 'growth-up' : (st.trendDelta < 0 ? 'growth-down' : 'growth-steady');
+          var sparkSym = st.trendDelta > 0 ? '\u25b2' : (st.trendDelta < 0 ? '\u25bc' : '\u25cf');
+          var sparkDash = st.trendDelta > 0 ? 'none' : (st.trendDelta < 0 ? '2 3' : '6 3');
+          var sparkColor = st.trendDelta > 0 ? '#009E73' : (st.trendDelta < 0 ? '#D55E00' : '#0072B2');
           var sparkWrap = el('div', 'spark-wrap');
           sparkWrap.setAttribute('data-strand-sparkline', st.strand);
+          sparkWrap.setAttribute('data-cvd-cue', sparkCue);
           var spSvg = svgEl('svg', {
             'class': 'spark-svg',
             viewBox: '0 0 ' + W + ' ' + H,
             width: String(W),
             height: String(H),
             role: 'img',
+            'data-cvd-cue': sparkCue,
             'aria-label': st.label + ' accuracy trend: ' + pts[0].pct + '% to ' + pts[pts.length - 1].pct + '% (' + deltaTxt + ')',
           });
           spSvg.appendChild(svgEl('line', { 'class': 'spark-axis', x1: String(padX), y1: String(H - padY), x2: String(W - padX), y2: String(H - padY) }));
-          spSvg.appendChild(svgEl('polyline', {
+          var lineAttrs = {
             'class': 'spark-line',
             fill: 'none',
+            'stroke-dasharray': sparkDash,
             points: coords.map(function (c) { return c.x.toFixed(1) + ',' + c.y.toFixed(1); }).join(' '),
-          }));
+          };
+          if (state.cvdPalette) lineAttrs.stroke = sparkColor;
+          spSvg.appendChild(svgEl('polyline', lineAttrs));
           coords.forEach(function (c) {
-            spSvg.appendChild(svgEl('circle', { 'class': 'spark-dot', cx: c.x.toFixed(1), cy: c.y.toFixed(1), r: '3.5' }));
+            var dotAttrs = { 'class': 'spark-dot', cx: c.x.toFixed(1), cy: c.y.toFixed(1), r: '3.5' };
+            if (state.cvdPalette) dotAttrs.fill = sparkColor;
+            spSvg.appendChild(svgEl('circle', dotAttrs));
           });
           sparkWrap.appendChild(spSvg);
-          sparkWrap.appendChild(el('span', 'spark-caption', pts[0].pct + '% \u2192 ' + pts[pts.length - 1].pct + '% (' + deltaTxt + ')'));
+          sparkWrap.appendChild(el('span', 'spark-caption', sparkSym + ' ' + pts[0].pct + '% \u2192 ' + pts[pts.length - 1].pct + '% (' + deltaTxt + ')'));
           card.appendChild(sparkWrap);
         }
 
@@ -5477,7 +5581,21 @@
       state.sessions = state.sessions.filter(function (s) { return s.sessionId !== sessionId; });
       delete state.byId[sessionId];
       if (state.sessions.length !== before) {
-        persistIfOptedIn();
+        state.readerEpoch++;
+        state.busy = false;
+        if (!state.sessions.length) {
+        state.hideDeviceActivity = true;
+        state.mathSnapshot = null;
+        state.mathSessionIds = Object.create(null);
+      }
+      if (!state.sessions.length && state.remember) {
+          state.remember = false;
+          rememberBox.checked = false;
+          var removed = eraseStorageOnly();
+          var privacy = $('privacy-said');
+          if (privacy) privacy.textContent = removed ? 'Last result removed. Remember is off.' :
+            'This browser could not confirm removal of saved results. Keep this device private.';
+        } else persistIfOptedIn();
         render();
         say('Removed session from your progress view.');
       }
@@ -5511,15 +5629,18 @@
         if (!st) return;
         var plan = weeklyPlan(st, activeBand);
         var nextWeek = plan.next;
-        var track = trackForStrand(stKey, summary);
-        var trackLabel = track.charAt(0).toUpperCase() + track.slice(1);
+        var track = trackForStrand(stKey, summary, activeBand);
+        var trackLabel = track === 'advanced' ? 'Stretch' : track.charAt(0).toUpperCase() + track.slice(1);
         var semLabel = nextWeek <= 6 ? 'Semester 1' : 'Semester 2';
         var tile = el('article', 'launchpad-tile');
         tile.setAttribute('data-launchpad-tile', stKey);
+        tile.setAttribute('data-cvd-cue', st.recommendation.tier);
 
         var top = el('div', 'launchpad-tile-top');
         top.appendChild(el('span', 'launchpad-week', nextWeek ? trackLabel + ' · Week ' + nextWeek + ' · ' + semLabel : 'Results for all 12 weeks'));
-        top.appendChild(el('span', 'tier-badge tier-' + st.recommendation.tier, st.recommendation.badge));
+        var tileBadge = el('span', 'tier-badge tier-' + st.recommendation.tier, st.recommendation.badge);
+        tileBadge.setAttribute('data-cvd-cue', st.recommendation.tier);
+        top.appendChild(tileBadge);
         tile.appendChild(top);
 
         tile.appendChild(el('h4', '', st.label));
@@ -5565,7 +5686,7 @@
           var st = summary.byStrand[stKey];
           if (!st) return;
           var weekly = weeklyPlan(st, activeBand);
-          var suggestedTrack = trackForStrand(stKey, summary);
+          var suggestedTrack = trackForStrand(stKey, summary, activeBand);
           var row = el('div', 'level-map-row');
           row.setAttribute('data-level-map-strand', stKey);
           row.appendChild(el('span', 'level-map-name', st.shortLabel));
@@ -5577,11 +5698,12 @@
             var stateCls = recorded ? 'is-done' : (wk === weekly.next ? 'is-now' : 'is-todo');
             var sym = recorded ? '\u2713' : (wk === weekly.next ? '\u2192' : '');
             var track = recorded && recorded.track || suggestedTrack;
-            var zoneName = track.charAt(0).toUpperCase() + track.slice(1);
+            var zoneName = track === 'advanced' ? 'Stretch' : track.charAt(0).toUpperCase() + track.slice(1);
             var statusWord = recorded ? 'Results recorded' : (wk === weekly.next ? 'Up next' : 'No results yet');
             var node = el('a', 'level-map-node ' + stateCls, (sym ? (sym + ' ') : '') + 'W' + wk);
             if (wk === weekly.next) node.setAttribute('aria-current', 'step');
             node.setAttribute('data-level-week', String(wk));
+            node.setAttribute('data-cvd-cue', recorded ? 'done' : (wk === weekly.next ? 'next' : 'todo'));
             node.setAttribute('href', bundleHref + '&auto=week&week=' + wk + '&track=' + track);
             node.setAttribute('aria-label', st.shortLabel + ' Week ' + wk + ' (' + zoneName + ', ' + statusWord + ') \u2014 open Week ' + wk + ' pathway');
             node.setAttribute('title', st.shortLabel + ' Week ' + wk + ' (' + zoneName + '): ' + statusWord + ' \u2014 click to open');
@@ -5628,7 +5750,7 @@
         }
         var pickSt = summary.byStrand[pickKey];
         if (pickSt) {
-          var pickWeek = Math.min(12, Math.max(1, (pickSt.sessions || 0) + 1));
+          var pickWeek = weeklyPlan(pickSt, activeBand).next;
           var unmasteredWords = (Array.isArray(summary.wordsToOwn) ? summary.wordsToOwn : []).filter(function (w) { return !w.masteredLater; });
           var extraStep = unmasteredWords.length
             ? ('Then spend 5 minutes reviewing ' + countWord(unmasteredWords.length, 'word') + ' in My Words to Own.')
@@ -5638,7 +5760,7 @@
           focusBox.setAttribute('data-today-focus', '1');
           var focusText = el('div', 'today-focus-copy');
           focusText.appendChild(el('span', 'today-focus-kicker', 'Today\u2019s 15-Minute Focus Plan'));
-          focusText.appendChild(el('p', 'today-focus-desc', pickSt.label + ' ' + pickReason + '. Spend 10 minutes on Week ' + pickWeek + '. ' + extraStep));
+          focusText.appendChild(el('p', 'today-focus-desc', pickSt.label + ' ' + pickReason + (pickWeek ? '. Try 10 minutes of Week ' + pickWeek + '. ' : '. Ask for a new example to try. ') + extraStep));
           var growthWins = collectGrowthWins(summary);
           if (growthWins.length) {
             var winsBox = el('div', 'growth-wins-strip');
@@ -5661,7 +5783,7 @@
           planBtn.type = 'button';
           planBtn.setAttribute('data-download-study-plan', '1');
           planBtn.addEventListener('click', function () {
-            downloadStudyPlan(summary, pickSt.label + ' (Week ' + pickWeek + '): ' + pickReason + '. ' + extraStep);
+            downloadStudyPlan(summary, pickSt.label + (pickWeek ? ' (Week ' + pickWeek + ') ' : ' ') + pickReason + '. ' + extraStep);
           });
           focusActions.appendChild(planBtn);
 
@@ -5669,7 +5791,7 @@
           packZipBtn.type = 'button';
           packZipBtn.setAttribute('data-download-personal-zip', '1');
           packZipBtn.addEventListener('click', function () {
-            downloadPersonalizedPackZip(summary, pickSt.label + ' (Week ' + pickWeek + '): ' + pickReason + '. ' + extraStep, packZipBtn);
+            downloadPersonalizedPackZip(summary, pickSt.label + (pickWeek ? ' (Week ' + pickWeek + ') ' : ' ') + pickReason + '. ' + extraStep, packZipBtn);
           });
           focusActions.appendChild(packZipBtn);
           focusBox.appendChild(focusActions);
@@ -5708,7 +5830,7 @@
         wordsHost.hidden = false;
         var masteredCnt = words.filter(function (w) { return w.masteredLater; }).length;
         var wHead = el('div', 'portfolio-words-head');
-        wHead.appendChild(el('strong', '', 'My Words to Own (' + words.length + (masteredCnt ? (' \u00b7 ' + masteredCnt + ' mastered later') : '') + ')'));
+        wHead.appendChild(el('strong', '', 'My Words to Own (' + words.length + (masteredCnt ? (' \u00b7 ' + masteredCnt + ' correct later') : '') + ')'));
         var practiceWords = words.filter(function (w) { return !w.masteredLater; }).map(function (w) { return w.word; });
         if (!practiceWords.length) practiceWords = words.map(function (w) { return w.word; });
         var wActs = el('div', 'launchpad-tile-actions');
@@ -5739,7 +5861,7 @@
         copyWBtn.setAttribute('data-copy-my-words', '1');
         copyWBtn.addEventListener('click', function () {
           var listTxt = 'My Words to Own:\n' + words.map(function (w) {
-            return '- ' + w.word + (w.masteredLater ? ' (mastered later)' : (' (review \u00b7 ' + w.misses + 'x)'));
+            return '- ' + w.word + (w.masteredLater ? ' (correct later)' : (' (review \u00b7 ' + w.misses + 'x)'));
           }).join('\n');
           var done = function () {
             copyWBtn.textContent = 'Copied list';
@@ -5769,7 +5891,7 @@
         wordsHost.appendChild(wHead);
         var wList = el('div', 'portfolio-words-list');
         words.forEach(function (w) {
-          var chip = el('span', 'word-own-chip' + (w.masteredLater ? ' is-mastered' : ''), w.word + (w.masteredLater ? ' (mastered later)' : (' (' + w.misses + 'x)')));
+          var chip = el('span', 'word-own-chip' + (w.masteredLater ? ' is-mastered' : ''), w.word + (w.masteredLater ? ' (correct later)' : (' (' + w.misses + 'x)')));
           chip.setAttribute('data-word-own', w.word);
           wList.appendChild(chip);
         });
@@ -5795,6 +5917,7 @@
       host.textContent = '';
 
       var table = el('table', 'data data-cards');
+      table.setAttribute('aria-label', 'Practice session history');
       var thead = el('thead');
       var headRow = el('tr');
       ['Date', 'Packet', 'Strand', 'First-try %', 'Minutes', 'Action'].forEach(function (label, idx) {
@@ -5815,11 +5938,13 @@
 
         var thTitle = el('th', '', row.title);
         thTitle.setAttribute('scope', 'row');
+        if (row.reviewNote) thTitle.appendChild(el('p', 'hint',
+          (row.reviewNote.version ? row.reviewNote.version + ' · ' : '') + row.reviewNote.note));
 
         var tdStrand = el('td', '', row.strandLabel);
         tdStrand.setAttribute('data-label', 'Strand');
 
-        var tdPct = el('td', 'num', row.firstTryPct !== null ? (row.firstTryPct + '%') : 'Completed');
+        var tdPct = el('td', 'num', row.firstTryPct !== null ? (row.firstTryPct + '%') : row.reviewNote ? 'Review' : 'Completed');
         tdPct.setAttribute('data-label', 'First-try %');
 
         var tdMin = el('td', 'num', row.minutesLabel);
@@ -6068,8 +6193,9 @@
     function render() {
       renderDeviceLaunchpad();
       renderMathPathwaySnapshot();
-      var localTyping = readLocalTypingSummary('');
-      var localStem = readLocalStemLabsSummary(localTyping ? localTyping.learner : '');
+      var currentCode = state.sessions.length ? cleanText(state.sessions[0].learner, 60) : '';
+      var localTyping = readLocalTypingSummary(currentCode);
+      var localStem = readLocalStemLabsSummary(currentCode || (localTyping ? localTyping.learner : ''));
       var hasLocalOnly = state.sessions.length === 0 && !!(localTyping || (localStem && localStem.length));
       var hasData = state.sessions.length > 0 || hasLocalOnly;
       var dashboard = $('dashboard');
@@ -6086,6 +6212,22 @@
       if (copySaid) copySaid.textContent = '';
 
       if (!hasData) {
+        // Clear the rendered work too. Merely hiding the dashboard leaves
+        // reader text and download buttons attached to the previous session.
+        ['dashboard-sub', 'history-host', 'snapshot-bar', 'story-progress', 'launchpad-grid',
+          'weekly-goal-ring-host', 'weekly-goal-meta', 'milestones-list', 'certificate-said',
+          'placement-banner', 'pathway-k5-banner', 'typing-pathway-banner', 'stem-labs-banner',
+          'strand-grid', 'portfolio-writing',
+          'portfolio-words', 'portfolio-tools'].forEach(function (id) {
+          var node = $(id);
+          if (node) node.textContent = '';
+        });
+        ['today-focus-box', 'level-map-box'].forEach(function (id) {
+          var node = $(id);
+          if (node && node.parentNode) node.parentNode.removeChild(node);
+        });
+        if (fileInput) fileInput.value = '';
+        if (certNameInput) certNameInput.value = '';
         state.lastSummary = null;
         pickedBand = false;
         activeBand = 'hs';
@@ -6103,13 +6245,18 @@
         activeBand = bands.elem && !bands.ms && !bands.hs ? 'elem' : (bands.ms && !bands.hs ? 'ms' : 'hs');
       }
       syncBandButtons();
+      var practiceOnly = !(summary.snapshot.sessionCount || summary.hasMathData) && !!(localTyping || localStem.length);
+      ['snapshot-bar', 'launchpad-section', 'goal-milestones-grid', 'reading-strand-section'].forEach(function (id) {
+        var section = $(id);
+        if (section) section.hidden = practiceOnly;
+      });
       var sub = $('dashboard-sub');
       if (sub) {
-        if (hasLocalOnly) {
+        if (hasLocalOnly || practiceOnly) {
           var parts = [];
-          if (localTyping) parts.push(countWord(localTyping.sessionsCount, 'typing session') + ' (' + localTyping.bestWpm + ' best WPM)');
+          if (localTyping) parts.push(countWord(localTyping.sessionsCount, 'typing session') + (localTyping.bestWpm == null ? '' : ' (' + localTyping.bestWpm + ' best WPM)'));
           if (localStem && localStem.length) parts.push(countWord(localStem.length, 'active STEM lab'));
-          sub.textContent = 'Loaded from this device: ' + parts.join(' · ') + '. Save your Backpack anytime to continue or turn in.';
+          sub.textContent = (hasLocalOnly ? 'On this device · ' : '') + parts.join(' · ') + '. Save your Backpack anytime to continue or turn in.';
         } else {
           var isMathOnlySub = (summary.snapshot.sessionCount || 0) === 0 && summary.hasMathData;
           var loadedCountSub = isMathOnlySub
@@ -6124,6 +6271,12 @@
       }
       var activeLearnerName = (summary.snapshot && summary.snapshot.learner) || (localTyping && localTyping.learner) || '';
       renderSnapshot(summary.snapshot);
+      if (sub && summary.snapshot.readingNotes) {
+        var notices = summary.snapshot.readingNotes;
+        notices.slice(-5).forEach(function (entry) {
+          sub.appendChild(el('span', 'hint', ' · ' + (entry.id || 'Reading') + ' ' + (entry.version || '') + ' · ' + entry.note));
+        });
+      }
       renderStoryProgress(summary.storyTrails, activeLearnerName);
       renderPathwayLadder(summary);
       renderLaunchpad(summary);
@@ -6136,6 +6289,7 @@
       renderGuidedMathPathway(summary.guidedMathPathway, activeLearnerName);
       renderTypingPathwayBanner(activeLearnerName);
       renderStemLabsBanner(activeLearnerName);
+      if (practiceOnly && !localStem.length && $('stem-labs-banner')) $('stem-labs-banner').hidden = true;
       renderStrandCards(summary.strandList, summary);
       var showMath = !!summary.hasMathData || mathExpandedByUser;
       renderMathLaunchpad(summary, showMath);
@@ -6165,19 +6319,30 @@
       }
 
       state.busy = true;
+      var epoch = state.readerEpoch;
       var added = 0;
       var duplicates = 0;
       var problems = [];
       try {
         var expanded = [];
-        for (var fi = 0; fi < files.length; fi++) {
+        function differentLearner(incoming) {
+          var existing = state.sessions.slice();
+          if (state.mathSnapshot && state.mathSnapshot.learnerCode) existing.push({ learner: state.mathSnapshot.learnerCode });
+          var together = existing.concat(incoming);
+          return readerCodes(together).length > 1 || (together.length > 1 && together.some(function (s) {
+            return !cleanText(s && s.learner, 60);
+          }));
+        }
+        for (var fi = 0; fi < files.length && epoch === state.readerEpoch; fi++) {
           var rawF = files[fi];
           var rawName = cleanText(rawF && rawF.name, 120) || ('file-' + (fi + 1));
           var isZip = /\.zip$/i.test(rawName) || String((rawF && rawF.type) || '').toLowerCase().indexOf('zip') >= 0;
           if (isZip && reader && typeof reader.unpackZip === 'function') {
             try {
               var zBuf = await readFileBuffer(rawF);
+              if (epoch !== state.readerEpoch) break;
               var zRes = await reader.unpackZip(zBuf);
+              if (epoch !== state.readerEpoch) break;
               var zEntries = zRes && Array.isArray(zRes.files) ? zRes.files : [];
               if (!zEntries.length) {
                 problems.push(rawName + ': This ZIP file did not contain readable CSV or JSON results.');
@@ -6195,7 +6360,7 @@
             expanded.push({ file: rawF, name: rawName, lastModified: rawF && rawF.lastModified });
           }
         }
-        for (var i = 0; i < expanded.length; i++) {
+        for (var i = 0; i < expanded.length && epoch === state.readerEpoch; i++) {
           var itemEntry = expanded[i];
           var file = itemEntry.file || null;
           var fileName = itemEntry.name || ('file-' + (i + 1));
@@ -6205,6 +6370,7 @@
           } else {
             try {
               rawText = await readFileText(file);
+              if (epoch !== state.readerEpoch) break;
             } catch (err) {
               problems.push(fileName + ': ' + (err && err.message === 'too_big' ? 'This file is larger than 2 MB.' : 'Could not read this file.'));
               continue;
@@ -6212,7 +6378,7 @@
           }
           var snap = parseProgressSnapshot(rawText);
           if (snap) {
-            if (readerCodes(state.sessions.concat(snap.sessions)).length > 1) {
+            if (differentLearner(snap.sessions)) {
               problems.push('My Progress shows one reader at a time. Open group results in Add up results, or use a file for this reader.');
               continue;
             }
@@ -6221,7 +6387,7 @@
               if (weeklyGoalSelect) weeklyGoalSelect.value = String(state.weeklyGoalMin);
             }
             snap.sessions.forEach(function (sess) {
-              var compactS = (sess && sess.domain === 'typing' && sess.typingMetrics) ? sess : compactStoredSession(sess);
+              var compactS = compactStoredSession(sess);
               if (!compactS) return;
               if (own(state.byId, compactS.sessionId)) { duplicates += 1; return; }
               if (state.sessions.length >= MAX_STORED_SESSIONS) {
@@ -6236,7 +6402,7 @@
           }
           var kioskBundle = parseKioskStationBundle(rawText, fileName);
           if (kioskBundle) {
-            if (readerCodes(state.sessions.concat(kioskBundle)).length > 1) {
+            if (differentLearner(kioskBundle)) {
               problems.push('My Progress shows one reader at a time. Open group results in Add up results, or use a file for this reader.');
               continue;
             }
@@ -6254,7 +6420,7 @@
           }
           var rpwSess = parseReadingPathwayFile(rawText, fileName);
           if (rpwSess) {
-            if (readerCodes(state.sessions.concat([rpwSess])).length > 1) {
+            if (differentLearner([rpwSess])) {
               problems.push('My Progress shows one reader at a time. Open group results in Add up results, or use a file for this reader.');
               continue;
             }
@@ -6272,10 +6438,7 @@
           if (mpwSess) {
             var mpwBpParsed = safeJsonParse(String(rawText || '').trim());
             var mpwBpNorm = mpwBpParsed ? normalizeDroppedBackpack(mpwBpParsed, fileName) : null;
-            if (mpwBpNorm && mpwBpNorm.domain === 'math' && mpwBpNorm.snapshot) {
-              state.mathSnapshot = mergeMathSnapshots(state.mathSnapshot, mpwBpNorm.snapshot);
-            }
-            if (readerCodes(state.sessions.concat([mpwSess])).length > 1) {
+            if (differentLearner([mpwSess])) {
               problems.push('My Progress shows one reader at a time. Open group results in Add up results, or use a file for this reader.');
               continue;
             }
@@ -6283,6 +6446,9 @@
             if (state.sessions.length >= MAX_STORED_SESSIONS) {
               problems.push(fileName + ': Reached the limit of ' + MAX_STORED_SESSIONS + ' sessions on this page.');
               continue;
+            }
+            if (mpwBpNorm && mpwBpNorm.domain === 'math' && mpwBpNorm.snapshot) {
+              state.mathSnapshot = mergeMathSnapshots(state.mathSnapshot, mpwBpNorm.snapshot);
             }
             state.byId[mpwSess.sessionId] = true;
             state.sessions.push(mpwSess);
@@ -6295,6 +6461,10 @@
             var cotNorm = cotParsed && cotParsed.kind === 'alloflow-story-trail-cottage-save'
               ? normalizeDroppedBackpack(cotParsed, fileName) : null;
             if (cotNorm && cotNorm.session) {
+              if (differentLearner([cotNorm.session])) {
+                problems.push('My Progress shows one reader at a time. Choose a file for this reader.');
+                continue;
+              }
               var cotCompact = compactStoredSession(cotNorm.session);
               if (cotCompact && !own(state.byId, cotCompact.sessionId) && state.sessions.length < MAX_STORED_SESSIONS) {
                 state.byId[cotCompact.sessionId] = true;
@@ -6305,6 +6475,7 @@
             }
           }
           var res = await reader.read(rawText, { name: fileName, lastModified: itemEntry.lastModified });
+          if (epoch !== state.readerEpoch) break;
           if (!res || !res.ok) {
             problems.push(fileName + ': ' + ((res && res.why) || 'Not a reading results file.'));
             continue;
@@ -6315,7 +6486,7 @@
           } else if (res.bundle && Array.isArray(res.bundle.sessions) && res.bundle.sessions.length) {
             incoming = res.bundle.sessions;
           }
-          if (readerCodes(state.sessions.concat(incoming)).length > 1) {
+          if (differentLearner(incoming)) {
             problems.push('My Progress shows one reader at a time. Open group results in Add up results, or use a file for this reader.');
             continue;
           }
@@ -6345,8 +6516,9 @@
           });
         }
       } finally {
-        state.busy = false;
+        if (epoch === state.readerEpoch) state.busy = false;
       }
+      if (epoch !== state.readerEpoch) return { added: 0, skipped: files.length };
 
       if (added > 0) {
         persistIfOptedIn();
@@ -6362,7 +6534,7 @@
       render();
 
       var statusMsg = added > 0
-        ? ('Added ' + countWord(added, 'session') + '. Showing ' + countWord(state.sessions.length, 'session') + ' in your reading dashboard.')
+        ? ('Added ' + countWord(added, 'session') + '. Showing ' + countWord(state.sessions.length, 'session') + ' in My Progress.')
         : (notes.length ? notes[0] : 'No new sessions were added.');
       say(statusMsg);
       return { added: added, duplicates: duplicates, skipped: problems.length };
@@ -6740,6 +6912,7 @@
       if (certSaid) certSaid.textContent = '';
       state.readerEpoch++;
       state.busy = false;
+      state.hideDeviceActivity = true;
       state.sessions = [];
       state.byId = Object.create(null);
       state.mathSnapshot = null;
@@ -6771,8 +6944,9 @@
         band: activeBand,
         studentName: typedName || summary.snapshot.learner || 'Self-Paced Reader',
         focusLine: focusLine || '',
+        cvdPalette: state.cvdPalette,
       });
-      var dateStamp = (summary.history && summary.history[0] && summary.history[0].date) || new Date().toISOString().slice(0, 10);
+      var dateStamp = (summary.history && summary.history[0] && summary.history[0].date) || isoFromUtcMs(localDayMs(new Date()));
       var fileName = 'my-reading-study-plan-' + dateStamp.replace(/[^0-9-]/g, '') + '.html';
       try {
         if (typeof win.Blob === 'function' && win.URL && typeof win.URL.createObjectURL === 'function') {
@@ -6802,8 +6976,9 @@
       var typedName = certNameInput ? cleanText(certNameInput.value, 60) : '';
       var htmlOut = buildMyWordsFlashcardsHtml(summary, {
         studentName: typedName || (summary.snapshot && summary.snapshot.learner) || 'Self-Paced Reader',
+        cvdPalette: state.cvdPalette,
       });
-      var dateStamp = (summary.history && summary.history[0] && summary.history[0].date) || new Date().toISOString().slice(0, 10);
+      var dateStamp = (summary.history && summary.history[0] && summary.history[0].date) || isoFromUtcMs(localDayMs(new Date()));
       var fileName = 'my-words-to-own-flashcards-' + dateStamp.replace(/[^0-9-]/g, '') + '.html';
       try {
         if (typeof win.Blob === 'function' && win.URL && typeof win.URL.createObjectURL === 'function') {
@@ -6833,12 +7008,19 @@
       if (loadedScriptCache[src]) return loadedScriptCache[src];
       loadedScriptCache[src] = new Promise(function (resolve, reject) {
         var existing = doc.querySelector('script[src="' + src + '"]');
-        if (existing) { resolve(); return; }
+        if (existing && existing.getAttribute('data-pack-failed') !== '1') { resolve(); return; }
         var sc = doc.createElement('script');
         sc.src = src;
         sc.async = false;
-        sc.onload = function () { resolve(); };
-        sc.onerror = function () { reject(new Error('Could not load ' + src)); };
+        sc.onload = function () {
+          sc.setAttribute('data-pack-loaded', '1');
+          resolve();
+        };
+        sc.onerror = function () {
+          delete loadedScriptCache[src];
+          if (sc.parentNode) { try { sc.parentNode.removeChild(sc); } catch (_) {} }
+          reject(new Error('Could not load ' + src));
+        };
         doc.head.appendChild(sc);
       });
       return loadedScriptCache[src];
@@ -6847,6 +7029,8 @@
     function downloadPersonalizedPackZip(summary, focusLine, triggerBtn) {
       if (!summary || !summary.snapshot) return Promise.resolve('');
       if (triggerBtn) triggerBtn.disabled = true;
+      var epoch = state.readerEpoch;
+      var band = activeBand;
       say('Building your personalized 3-strand offline practice pack...');
       var scripts = [
         'packets_zip.js',
@@ -6874,7 +7058,7 @@
           throw new Error('Practice builders are not available on this page.');
         }
         var plan = selectAdaptivePackTargets(summary, {
-          pathwayTrack: state.pathwayTrack,
+          pathwayTrack: band === 'elem' ? 'path_25_reading' : (band === 'ms' ? 'path_68_reading' : 'path_912_reading'),
           morphBank: mBank,
           gramBank: gBank,
           compBank: cBank,
@@ -6889,13 +7073,14 @@
           }
         }
         var recordings = {
+          elem: 'packets_gram_audio_shards/elem.js',
           bridge: 'packets_gram_audio_shards/bridge.js',
           builder: 'packets_gram_audio_shards/builder.js',
           advanced: 'packets_gram_audio_shards/advanced.js',
         };
-        var gramAudioScript = own(recordings, gramZone) ? recordings[gramZone] : 'packets_gram_model_audio.js';
+        var gramAudioScript = own(recordings, gramZone) ? recordings[gramZone] : '';
         return Promise.all([
-          loadPackScriptOnce(gramAudioScript).catch(function () {}),
+          gramAudioScript ? loadPackScriptOnce(gramAudioScript).catch(function () {}) : Promise.resolve(),
           loadPackScriptOnce('packets_morph_context_audio.js').catch(function () {}),
         ]).then(function () {
           return {
@@ -6911,6 +7096,7 @@
           };
         });
       }).then(function (ctx) {
+        if (epoch !== state.readerEpoch) return '';
         var zipMod = ctx.zipMod;
         var thLoader = ctx.thLoader;
         var mBank = ctx.mBank;
@@ -6923,7 +7109,7 @@
         var typedName = certNameInput ? cleanText(certNameInput.value, 60) : '';
         var studentLabel = typedName || (summary.snapshot && summary.snapshot.learner) || 'Self-Paced Reader';
         var zip = zipMod.create();
-        zip.add('00_My_1-Page_Study_Plan.html', buildStudyPlanHtml(summary, { studentName: studentLabel, focusLine: focusLine || '', band: activeBand }));
+        zip.add('00_My_1-Page_Study_Plan.html', buildStudyPlanHtml(summary, { studentName: studentLabel, focusLine: focusLine || '', band: band }));
 
         var mBuilt = mBuilder.buildHtml({
           bank: mBank,
@@ -6959,7 +7145,7 @@
         }
 
         var parts = zip.finish();
-        var dateStamp = (summary.history && summary.history[0] && summary.history[0].date) || new Date().toISOString().slice(0, 10);
+        var dateStamp = (summary.history && summary.history[0] && summary.history[0].date) || isoFromUtcMs(localDayMs(new Date()));
         var fileName = 'my-personalized-3-strand-pack-' + dateStamp.replace(/[^0-9-]/g, '') + '.zip';
         if (typeof win.Blob === 'function' && win.URL && typeof win.URL.createObjectURL === 'function') {
           var blob = new win.Blob(parts, { type: 'application/zip' });
@@ -6981,7 +7167,7 @@
         say('Downloaded your personalized 3-strand offline practice pack.');
         return fileName;
       }).catch(function (err) {
-        say('Could not build personalized pack right now: ' + cleanText(err && err.message, 120));
+        if (epoch === state.readerEpoch) say('Could not build personalized pack right now: ' + cleanText(err && err.message, 120));
         return '';
       }).then(function (out) {
         if (triggerBtn) triggerBtn.disabled = false;
@@ -7433,11 +7619,12 @@
     if (copyBtn) {
       copyBtn.addEventListener('click', function () {
         if (!state.sessions.length) return;
+        var epoch = state.readerEpoch;
         var textOut = buildPlainTextSummary(summarizeSessions(state.sessions));
         var copySaid = $('copy-said');
         var copyBox = $('copy-box');
         var showFallback = function () {
-          if (!copyBox) return;
+          if (!copyBox || epoch !== state.readerEpoch) return;
           copyBox.textContent = '';
           var area = el('textarea', 'copy-summary-box');
           area.readOnly = true;
@@ -7451,11 +7638,13 @@
           say(msg);
           if (area.focus) area.focus();
           if (area.select) area.select();
+          scrollIntoViewRespectingMotion(copyBox, { behavior: 'smooth', block: 'nearest' });
         };
         if (win.navigator && win.navigator.clipboard && typeof win.navigator.clipboard.writeText === 'function') {
           try {
             win.navigator.clipboard.writeText(textOut).then(
               function () {
+                if (epoch !== state.readerEpoch) return;
                 var msg = 'Copied your plain-text reading summary to the clipboard.';
                 if (copySaid) copySaid.textContent = msg;
                 say(msg);
@@ -7593,9 +7782,10 @@
 
     var pickTier = function (st) {
       if (!st || st.items === 0) return 'builder';
-      var kind = st.recommendation && st.recommendation.kind;
-      if (kind === 'reteach' || (st.firstTryPct !== null && st.firstTryPct < 65)) return 'bridge';
-      if (kind === 'advance' || (st.firstTryPct !== null && st.firstTryPct >= 85)) return 'advanced';
+      var kind = st.recommendation && (st.recommendation.tier || st.recommendation.kind);
+      if (kind) return kind === 'reteach' ? 'bridge' : kind === 'advance' ? 'advanced' : 'builder';
+      if (st.firstTryPct !== null && st.firstTryPct < 65) return 'bridge';
+      if (st.firstTryPct !== null && st.firstTryPct >= 85 && !(st.scaffoldRatePct >= 25)) return 'advanced';
       return 'builder';
     };
 
@@ -7710,12 +7900,15 @@
       + '.prompt{margin:6px 0 4px;font-size:12px;color:#334155}'
       + '.line{height:22px;border-bottom:1px solid #94a3b8;margin-bottom:4px}'
       + '.foot{margin-top:16px;font-size:11px;color:#4b5563}'
-      + '@media print{body{padding:0}.grid{grid-template-columns:1fr 1fr}}</style></head><body><div class="wrap">'
+      + ':focus-visible{outline:3px solid #000;outline-offset:2px}'
+      + '@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}'
+      + '@media (forced-colors:active){body,.card,.tag,.line{background:Canvas;color:CanvasText;border-color:CanvasText}}'
+      + '@media print{body{padding:0}.grid{grid-template-columns:1fr 1fr}}</style></head><body><main class="wrap">'
       + '<h1>My Math Skills to Own &mdash; Printable Study Flashcards</h1>'
       + '<p class="sub">' + esc(who) + ' &middot; Cut along the dashed lines and fold each card to review key math steps offline.</p>'
       + '<div class="grid">' + cardsHtml + '</div>'
       + '<p class="foot">Informal self-paced math study sheet generated locally in your browser (zero accounts, no AI, no uploads).</p>'
-      + '</div></body></html>';
+      + '</main></body></html>';
   }
 
   function collectGrowthWins(summary) {
@@ -7730,7 +7923,7 @@
     });
     var masteredWords = (Array.isArray(sum.wordsToOwn) ? sum.wordsToOwn : []).filter(function (w) { return !!w.masteredLater; });
     if (masteredWords.length) {
-      wins.push('Mastered ' + countWord(masteredWords.length, 'tricky word') + ' from My Words to Own on later practice.');
+      wins.push('Answered ' + countWord(masteredWords.length, 'tricky word') + ' from My Words to Own correctly on later practice.');
     }
     var cerList = Array.isArray(sum.writtenPortfolio) ? sum.writtenPortfolio : [];
     if (cerList.length) {
@@ -7791,26 +7984,31 @@
         + winsList.map(function (w) { return '<li>' + esc(w) + '</li>'; }).join('')
         + '</ul></section>')
       : '';
-    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+    var planCvdOn = o.cvdPalette === true;
+    return '<!doctype html><html lang="en"' + (planCvdOn ? ' data-cvd-palette="okabe-ito"' : '') + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
       + '<meta http-equiv="Content-Security-Policy" content="' + CERT_CSP + '">'
+      + '<meta name="referrer" content="no-referrer">'
       + '<title>My 1-Page Reading Study Plan — ' + esc(who) + '</title>'
-      + '<style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#111827;background:#fff;margin:0;padding:24px;line-height:1.45}'
+      + '<style>:root{color-scheme:light' + (planCvdOn ? ';--cvd-blue:#0072B2;--cvd-vermillion:#D55E00;--cvd-green:#009E73;--cvd-orange:#E69F00;--cvd-sky:#56B4E9;--cvd-purple:#CC79A7' : '') + '}body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#111827;background:#fff;margin:0;padding:24px;line-height:1.45}'
       + '.wrap{max-width:760px;margin:0 auto}h1{margin:0 0 4px;font-size:22px}.sub{margin:0 0 14px;color:#4b5563;font-size:14px}'
       + '.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}.card{border:1.5px solid #cbd5e1;border-radius:10px;padding:12px}'
       + '.row{display:flex;justify-content:space-between;gap:8px;font-size:14px}.bar{height:10px;background:#e5e7eb;border-radius:999px;margin:8px 0;overflow:hidden}'
-      + '.fill{height:100%;background:#1d4ed8}.meta{margin:4px 0 0;font-size:13px;color:#374151}.sec{margin-top:16px;padding-top:12px;border-top:1px solid #e5e7eb}'
-      + '.focus{background:#eff6ff;border:1.5px solid #93c5fd;border-radius:10px;padding:12px 14px;border-top:1.5px solid #93c5fd}'
-      + '.wins{background:#ecfdf5;border:1.5px solid #6ee7b7;border-radius:10px;padding:12px 14px;border-top:1.5px solid #6ee7b7}.wins ul{margin:4px 0 0;padding-left:18px;font-size:13px}'
+      + '.fill{height:100%;background:' + (planCvdOn ? 'var(--cvd-blue,#0072B2)' : '#1d4ed8') + '}.meta{margin:4px 0 0;font-size:13px;color:#374151}.sec{margin-top:16px;padding-top:12px;border-top:1px solid #e5e7eb}'
+      + '.focus{background:#eff6ff;border:1.5px solid ' + (planCvdOn ? 'var(--cvd-blue,#0072B2)' : '#93c5fd') + ';border-radius:10px;padding:12px 14px;border-top:1.5px solid ' + (planCvdOn ? 'var(--cvd-blue,#0072B2)' : '#93c5fd') + '}'
+      + '.wins{background:#ecfdf5;border:1.5px solid ' + (planCvdOn ? 'var(--cvd-green,#009E73)' : '#6ee7b7') + ';border-radius:10px;padding:12px 14px;border-top:1.5px solid ' + (planCvdOn ? 'var(--cvd-green,#009E73)' : '#6ee7b7') + '}.wins ul{margin:4px 0 0;padding-left:18px;font-size:13px}'
       + 'h2{margin:0 0 6px;font-size:15px}.pill{display:inline-block;margin:2px 4px 2px 0;padding:2px 8px;border:1px solid #94a3b8;border-radius:999px;font-size:12px;font-weight:600}'
-      + 'blockquote{margin:6px 0;padding:8px 12px;border-left:4px solid #1d4ed8;background:#f8fafc;font-size:13px}'
+      + 'blockquote{margin:6px 0;padding:8px 12px;border-left:4px solid ' + (planCvdOn ? 'var(--cvd-blue,#0072B2)' : '#1d4ed8') + ';background:#f8fafc;font-size:13px}'
       + '.foot{margin-top:18px;padding-top:10px;border-top:1px solid #cbd5e1;font-size:12px;color:#4b5563}'
-      + '@media print{body{padding:0}.card,.sec,blockquote{break-inside:avoid}}</style></head><body><div class="wrap">'
+      + ':focus-visible{outline:3px solid #000;outline-offset:2px}'
+      + '@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none;transition:none;scroll-behavior:auto}}'
+      + '@media (forced-colors:active){.card,.focus,.wins,.pill,.bar,blockquote{border-color:CanvasText}.fill{background:Highlight}}'
+      + '@media print{body{padding:0;color:#000;background:#fff}.sub,.meta,.foot{color:#000}.card,.focus,.wins,.pill,blockquote{background:#fff;border-color:#000;break-inside:avoid}.bar{border:1px solid #000;background:#fff}.fill{background:#000;print-color-adjust:exact;-webkit-print-color-adjust:exact}}</style></head><body><main class="wrap">'
       + '<h1>My Reading Study Plan &mdash; ' + esc(who) + '</h1>'
       + '<p class="sub">' + esc(countWord(snap.sessionCount, 'session')) + ' &middot; ' + esc(snap.totalMinutesLabel) + ' active reading time &middot; ' + esc(countWord(snap.distinctDays, 'practice day')) + '</p>'
       + '<div class="grid">' + strandRows + '</div>'
       + winsHtml + focusHtml + wordsHtml + toolsHtml + cerHtml
       + '<p class="foot">Informal self-paced practice summary generated locally in your browser (zero accounts, no AI, no uploads).</p>'
-      + '</div></body></html>';
+      + '</main></body></html>';
   }
 
   function buildMyWordsFlashcardsHtml(summary, opts) {
@@ -7824,7 +8022,7 @@
         .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     };
     var cardsHtml = words.map(function (w) {
-      var badge = w.masteredLater ? 'Mastered later' : ('Review focus (' + (w.misses || 1) + 'x)');
+      var badge = w.masteredLater ? 'Correct later' : ('Review focus (' + (w.misses || 1) + 'x)');
       return '<article class="card">'
         + '<div class="head"><h2 class="word">' + esc(w.word) + '</h2><span class="tag' + (w.masteredLater ? ' done' : '') + '">' + esc(badge) + '</span></div>'
         + '<p class="prompt"><strong>Peel the word parts:</strong> [ Prefix: _________ ] + [ Root/Base: _____________ ] + [ Suffix: _________ ]</p>'
@@ -7832,26 +8030,31 @@
         + '<div class="line"></div><div class="line"></div>'
         + '</article>';
     }).join('');
-    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+    var fcCvdOn = o.cvdPalette === true;
+    return '<!doctype html><html lang="en"' + (fcCvdOn ? ' data-cvd-palette="okabe-ito"' : '') + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
       + '<meta http-equiv="Content-Security-Policy" content="' + CERT_CSP + '">'
+      + '<meta name="referrer" content="no-referrer">'
       + '<title>My Words to Own — Printable Study Flashcards (' + esc(who) + ')</title>'
-      + '<style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#111827;background:#fff;margin:0;padding:22px;line-height:1.4}'
+      + '<style>:root{color-scheme:light' + (fcCvdOn ? ';--cvd-blue:#0072B2;--cvd-vermillion:#D55E00;--cvd-green:#009E73;--cvd-orange:#E69F00;--cvd-sky:#56B4E9;--cvd-purple:#CC79A7' : '') + '}body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#111827;background:#fff;margin:0;padding:22px;line-height:1.4}'
       + '.wrap{max-width:820px;margin:0 auto}h1{margin:0 0 4px;font-size:20px}.sub{margin:0 0 14px;color:#4b5563;font-size:13px}'
       + '.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}'
       + '.card{border:2px dashed #64748b;border-radius:10px;padding:12px 14px;break-inside:avoid}'
       + '.head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}'
       + '.word{margin:0;font-size:20px;font-weight:800;letter-spacing:.01em}'
-      + '.tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background:#eff6ff;color:#1e3a8a;border:1px solid #93c5fd}'
-      + '.tag.done{background:#ecfdf5;color:#065f46;border-color:#6ee7b7}'
+      + '.tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background:#eff6ff;color:#1e3a8a;border:1px solid ' + (fcCvdOn ? 'var(--cvd-blue,#0072B2)' : '#93c5fd') + '}'
+      + '.tag.done{background:#ecfdf5;color:#065f46;border-color:' + (fcCvdOn ? 'var(--cvd-green,#009E73)' : '#6ee7b7') + '}'
       + '.prompt{margin:6px 0 4px;font-size:12px;color:#334155}'
       + '.line{height:22px;border-bottom:1px solid #94a3b8;margin-bottom:4px}'
       + '.foot{margin-top:16px;font-size:11px;color:#4b5563}'
-      + '@media print{body{padding:0}.grid{grid-template-columns:1fr 1fr}}</style></head><body><div class="wrap">'
+      + ':focus-visible{outline:3px solid #000;outline-offset:2px}'
+      + '@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none;transition:none;scroll-behavior:auto}}'
+      + '@media (forced-colors:active){.card,.tag,.line{border-color:CanvasText}}'
+      + '@media print{body{padding:0;color:#000;background:#fff}.sub,.prompt,.foot{color:#000}.card,.tag,.tag.done,.line{background:#fff;color:#000;border-color:#000}.grid{grid-template-columns:1fr 1fr}}</style></head><body><main class="wrap">'
       + '<h1>My Words to Own &mdash; Printable Study Flashcards</h1>'
       + '<p class="sub">' + esc(who) + ' &middot; Cut along the dashed lines and practice peeling each word into prefix + root + suffix.</p>'
       + '<div class="grid">' + cardsHtml + '</div>'
       + '<p class="foot">Offline study sheet generated locally in your browser (zero accounts, no AI, no uploads).</p>'
-      + '</div></body></html>';
+      + '</main></body></html>';
   }
 
   function buildMathStudyPlanHtml(summary, opts) {
@@ -7909,14 +8112,17 @@
       + '.focus{background:#eff6ff;border:1.5px solid #93c5fd;border-radius:10px;padding:12px 14px;border-top:1.5px solid #93c5fd}'
       + '.wins{background:#ecfdf5;border:1.5px solid #6ee7b7;border-radius:10px;padding:12px 14px;border-top:1.5px solid #6ee7b7}'
       + 'h2{margin:0 0 6px;font-size:15px}.foot{margin-top:18px;padding-top:10px;border-top:1px solid #cbd5e1;font-size:12px;color:#4b5563}'
-      + '@media print{body{padding:0}.card,.sec{break-inside:avoid}}</style></head><body><div class="wrap">'
+      + ':focus-visible{outline:3px solid #000;outline-offset:2px}'
+      + '@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}'
+      + '@media (forced-colors:active){body,.card,.focus,.wins,.bar{background:Canvas;color:CanvasText;border-color:CanvasText}.fill{background:Highlight}}'
+      + '@media print{body{padding:0}.card,.sec{break-inside:avoid}}</style></head><body><main class="wrap">'
       + '<h1>My Math Study Plan &mdash; ' + esc(who) + '</h1>'
       + '<p class="sub">' + esc(countWord(snap.mathSessionCount || 0, 'math session')) + ' &middot; ' + esc(countWord(snap.sessionCount || 0, 'total session')) + ' &middot; ' + esc(snap.totalMinutesLabel || '0 min') + ' active study time</p>'
       + placeHtml
       + '<div class="grid">' + cardsHtml + '</div>'
       + focusHtml
       + '<p class="foot">Informal self-paced math practice summary generated locally in your browser (not a standardized test or school grade; zero accounts, no AI, no uploads).</p>'
-      + '</div></body></html>';
+      + '</main></body></html>';
   }
 
   function buildWrittenPortfolioHtml(summary, opts) {
@@ -7970,13 +8176,16 @@
       + '.e-head h2{margin:0;font-size:15px;color:#124e45}.e-meta{font-size:12px;color:#4b5563;font-weight:600}'
       + '.e-body{margin:0;font-size:14px;white-space:pre-wrap}.empty{color:#4b5563;font-style:italic}'
       + '.foot{margin-top:16px;padding-top:8px;border-top:1px solid #cbd5e1;font-size:12px;color:#4b5563}'
-      + '@media print{body{padding:0}.entry{border-color:#000}}</style></head><body><div class="wrap">'
+      + ':focus-visible{outline:3px solid #000;outline-offset:2px}'
+      + '@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}'
+      + '@media (forced-colors:active){body,.entry,.e-head,.foot{background:Canvas;color:CanvasText;border-color:CanvasText}}'
+      + '@media print{body{padding:0}.entry{border-color:#000}}</style></head><body><main class="wrap">'
       + '<h1>My Reading &amp; Writing Showcase &mdash; ' + esc(who) + '</h1>'
       + '<p class="sub">' + esc(entries.length + (entries.length === 1 ? ' saved writing piece' : ' saved writing pieces')) + ' &middot; ' + esc(sum.sessionCount || (sum.snapshot && sum.snapshot.sessionCount) || 0) + ' total practice sessions</p>'
       + fluencyHtml
       + cardsHtml
       + '<p class="foot">Student Reading &amp; Writing Showcase · Zero scripts · Zero accounts · Runs without AI.</p>'
-      + '</div></body></html>';
+      + '</main></body></html>';
   }
 
   var api = {

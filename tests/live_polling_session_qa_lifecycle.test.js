@@ -76,6 +76,79 @@ function findButton(text) {
     .find((button) => button.textContent.includes(text));
 }
 
+function shortcut(target, key, props = {}) {
+  const event = new KeyboardEvent('keydown', { key, altKey: true, bubbles: true, cancelable: true, ...props });
+  act(() => target.dispatchEvent(event));
+  return event.defaultPrevented;
+}
+
+describe('live session feature transitions on a single teacher panel', () => {
+  it.each([false, true])('opens, switches and reopens presets when background Q&A is %s', async (enableSessionQa) => {
+    installTransportMocks();
+    hostElement = document.createElement('div');
+    document.body.appendChild(hostElement);
+    root = ReactDOMClient.createRoot(hostElement);
+    // The app keys the host by session, not by visibility or activity.
+    const closed = { isOpen: false, enableSessionQa };
+    await renderHost(closed);
+    for (const type of ['wordcloud', 'rating', 'freetext', 'mcq', 'wordcloud']) {
+      const initialPoll = { type, prompt: 'Try ' + type, feedbackEnabled: type === 'freetext' };
+      await renderHost({ ...closed, isOpen: true, initialPoll });
+      const dialog = hostElement.querySelector('[data-live-command-center]');
+      expect(dialog).toBeTruthy();
+      expect([...dialog.querySelectorAll('textarea, input')].some(field => field.value === initialPoll.prompt)).toBe(true);
+      await renderHost(closed);
+      expect(hostElement.querySelector('[role="dialog"]')).toBeNull();
+      expect(shortcut(document, 'p')).toBe(false);
+    }
+  });
+
+  it('keeps shortcuts scoped to the open activity, including the first word and moderation', async () => {
+    installTransportMocks();
+    const start = vi.spyOn(LivePolling.PollingHost.prototype, 'start');
+    hostElement = document.createElement('div');
+    document.body.appendChild(hostElement);
+    root = ReactDOMClient.createRoot(hostElement);
+    const props = { enableSessionQa: true, initialPoll: {type: 'wordcloud', prompt: 'One idea'} };
+    await renderHost({ ...props, isOpen: false });
+    await renderHost({ ...props, isOpen: true });
+    const dialog = hostElement.querySelector('[data-live-command-center]');
+    const project = dialog.querySelector('[role="switch"][aria-keyshortcuts="Alt+P"]');
+    const before = project.checked;
+    const field = [...dialog.querySelectorAll('textarea, input')].find(input => input.value === 'One idea');
+    for (const options of [{ ctrlKey: true }, { isComposing: true }, { repeat: true }, { shiftKey: true }]) {
+      expect(shortcut(dialog, 'p', options)).toBe(false);
+    }
+    expect(shortcut(field, 'p')).toBe(false);
+    expect(shortcut(document.body, 'p')).toBe(false);
+    expect(shortcut(dialog, 'l')).toBe(false);
+    expect(project.checked).toBe(before);
+    expect(shortcut(dialog, 'p')).toBe(true);
+    expect(project.checked).toBe(!before);
+    expect(shortcut(dialog, 'P')).toBe(true);
+    expect(project.checked).toBe(before);
+
+    const host = start.mock.instances.at(-1);
+    await act(async () => { host.onGuestConnected('u1', 'Blue Fox'); });
+    click(findButton('Broadcast to'));
+    expect(host.activePoll.type).toBe('wordcloud');
+    expect(shortcut(dialog, 'r')).toBe(false);
+    await act(async () => {
+      host.onResponse('u1', 'Blue Fox', { pollId: host.activePoll.id, response: 'Gravity', timestamp: Date.now() });
+    });
+    expect(shortcut(dialog, 'r')).toBe(false);
+    expect(shortcut(dialog, 'l')).toBe(true);
+    expect(findButton('Resume collecting')).toBeTruthy();
+    click(findButton('Approve visible held'));
+    expect(shortcut(dialog, 'r')).toBe(true);
+    expect(findButton('Reveal updated word cloud')).toBeTruthy();
+    click(findButton('End poll'));
+    expect(shortcut(dialog, 'p')).toBe(false);
+    await renderHost({ ...props, isOpen: false });
+    expect(shortcut(document.body, 'p')).toBe(false);
+  });
+});
+
 describe('session-wide Q&A background host lifecycle', () => {
   it('keeps the RTC host and presence alive while the panel closes, then disables cleanly', async () => {
     const transport = installTransportMocks();

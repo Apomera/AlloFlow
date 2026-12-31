@@ -92,9 +92,11 @@
   function isAnswerKeyDisputed(question) {
     if (!question || !['mcq', 'multiple-choice', 'multiple-choice-question', 'single-select', 'true-false', 'tf'].includes(String(question.itemType || question.type || 'mcq').toLowerCase().replace(/_/g, '-'))) return false;
     var review = question.keyCheck;
-    var key = question.correctAnswer != null ? String(question.correctAnswer) : Number.isInteger(question.correctIndex) && Array.isArray(question.options) && question.correctIndex >= 0 && question.correctIndex < question.options.length ? String(question.options[question.correctIndex]) : '';
+    var storedIndex = resolveStoredChoiceIndex(question);
+    var key = storedIndex < 0 ? String(question.correctAnswer ?? '') : String(question.options[storedIndex]);
     if (review && typeof review === 'object') {
-      if (review.checkedKey != null && String(review.checkedKey) !== key) return false;
+      if (review.checkedKey != null && String(review.checkedKey) !== key &&
+          !(question.correctAnswer != null && String(question.correctAnswer).trim() && String(review.checkedKey) === String(question.correctAnswer))) return false;
       if (review.checkedShape != null && String(review.checkedShape) !== keyCheckShape(question)) return false;
       if (['confirmed', 'disputed', 'unclear', 'stale'].indexOf(review.status) >= 0) return review.status === 'disputed';
     }
@@ -102,8 +104,14 @@
   }
 
   function resolveCorrectIdx(q) {
-    if (!q || !Array.isArray(q.options) || isAnswerKeyDisputed(q)) return -1;
-    var candidates = [q.correctAnswer, q.correctIndex, q.answer, q.correct];
+    return isAnswerKeyDisputed(q) ? -1 : resolveStoredChoiceIndex(q);
+  }
+
+  // For editing and validating the stored value only. Scoring always uses
+  // resolveCorrectIdx so a disputed key cannot award points.
+  function resolveStoredChoiceIndex(q) {
+    if (!q || !Array.isArray(q.options)) return -1;
+    var candidates = [q.correctAnswer, q.correctIndex, q.answer, q.correct, q.answerKey];
     var ca;
     for (var i = 0; i < candidates.length; i++) {
       var cand = candidates[i];
@@ -2825,6 +2833,7 @@
     gradeResponseForItem: gradeResponseForItem,
     gradePresentationResponse: gradePresentationResponse,
     isAnswerKeyDisputed: isAnswerKeyDisputed,
+    resolveStoredChoiceIndex: resolveStoredChoiceIndex,
     keyCheckShape: keyCheckShape,
     normalizeFillBlankComparable: normalizeFillBlankComparable,
     gradeFillBlankAnswer: gradeFillBlankAnswer,

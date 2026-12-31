@@ -73,11 +73,11 @@ describe('Guided Reading Pathway — static HTML, CSS, and JS hygiene', () => {
     expect(cssSrc).not.toContain('AlloFlow Packets');
     for (const f of jsFiles) expect(read(f), f).not.toContain('AlloFlow Packets');
 
-    // Exact file count = 31 (1 html + 1 icon + 2 css + 27 scripts; optional export/bank scripts lazy-loaded)
+    // Exact file count = 33 (1 html + 1 icon + 3 css + 28 scripts; optional export/bank scripts lazy-loaded)
     const icons = [...doc.querySelectorAll('link[rel="icon"]')];
     const styles = [...doc.querySelectorAll('link[rel="stylesheet"]')];
     const scripts = [...doc.querySelectorAll('script[src]')];
-    expect(1 + icons.length + styles.length + scripts.length).toBe(31);
+    expect(1 + icons.length + styles.length + scripts.length).toBe(33);
     expect(scripts.map(s => s.getAttribute('src'))).toContain('packets_pathway_oral.js');
     expect(scripts.map(s => s.getAttribute('src'))).toContain('packets_pathway_reading_tools.js');
     expect(scripts.map(s => s.getAttribute('src'))).toContain('packets_pathway_checks.js');
@@ -88,7 +88,7 @@ describe('Guided Reading Pathway — static HTML, CSS, and JS hygiene', () => {
     expect(scripts.map(s => s.getAttribute('src'))).toContain('packets_mailbox_lite_turnin.js');
     const proof = doc.querySelector('details.proof');
     expect(proof && !proof.hasAttribute('open')).toBe(true);
-    expect(doc.getElementById('file-count')?.textContent.trim()).toBe('thirty-one');
+    expect(doc.getElementById('file-count')?.textContent.trim()).toBe('thirty-three');
     expect(scripts.map(s => s.getAttribute('src'))).toContain('packets_pathway_word_models.js');
     expect(scripts.map(s => s.getAttribute('src'))).toContain('packets_pathway_recordings.js');
     expect(scripts.map(s => s.getAttribute('src'))).toContain('packets-reading-download.js');
@@ -406,6 +406,42 @@ describe('Guided Reading Pathway — bank & adaptive engine (Waves 2A-2C)', () =
     expect(doc.querySelectorAll('#pw-map .pw-step')).toHaveLength(3);
     expect(doc.querySelectorAll('#pw-stage .pw-choice')).toHaveLength(4);
     dom.window.close();
+  });
+
+  it.each(['packets-pathway.html#zen=1', 'packets-pathway.html'])('opens an answerable first question via %s even if a later step is unavailable', href => {
+    const home = new JSDOM(read('packets.html')).window;
+    expect(home.document.querySelector('a[href="' + href + '"]')).toBeTruthy();
+    home.close();
+    const dom = new JSDOM(read('packets-pathway.html'), {
+      runScripts: 'outside-only', url: 'https://packets.test/' + href,
+    });
+    const w = dom.window, doc = w.document;
+    try {
+      for (const script of doc.querySelectorAll('script[src]')) w.eval(read(script.getAttribute('src')));
+      const pathway = w.AlloReadingPathway;
+      w.AlloReadingPathway = { ...pathway, getStepGoal(profile, step) {
+        if (step === 11) throw new Error('Unavailable step materials');
+        return pathway.getStepGoal(profile, step);
+      } };
+      doc.dispatchEvent(new w.Event('DOMContentLoaded'));
+      const host = doc.getElementById('pw-stage-host');
+      expect(doc.querySelector('#pw-map-grid button:disabled').textContent).toMatch(/Step 11 unavailable/);
+      expect(host.querySelectorAll('[data-pw-choice]')).toHaveLength(4);
+      expect(host.querySelector('[data-pw-auto]').getAttribute('aria-pressed')).toBe('true');
+      expect(host.querySelector('.pw-listening-tools [data-pw-listen="prompt"]')).toBeTruthy();
+      expect(host.querySelector('.pw-listening-tools [aria-label="Stop audio"]')).toBeTruthy();
+      expect(host.querySelectorAll('[data-pw-listen="prompt"]')).toHaveLength(1);
+      expect(host.querySelector('.pw-pic-grid').nextElementSibling.classList.contains('pw-audio-row')).toBe(true);
+      const cat = host.querySelector('[data-picture-word="cat"]');
+      expect(cat.querySelector('[data-pw-caption]').hidden).toBe(true);
+      host.querySelector('[data-pw-words]').click();
+      expect(cat.querySelector('[data-pw-caption]').hidden).toBe(false);
+      host.querySelector('[data-pw-auto]').click();
+      cat.click();
+      expect(host.querySelectorAll('[data-branch-phase="guided"] [data-pw-choice]')).toHaveLength(2);
+      host.querySelector('[data-picture-word="sun"]').click();
+      expect(host.querySelector('[data-branch-phase="standard"] button')).toBeTruthy();
+    } finally { w.close(); }
   });
 
   it('keeps picture choices ahead of feedback and restores the same controls in Teacher Tools', () => {

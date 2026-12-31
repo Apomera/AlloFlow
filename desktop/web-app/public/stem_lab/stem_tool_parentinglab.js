@@ -2049,7 +2049,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('parentingLab')
                   },
                   className: 'rounded-lg border px-3 py-1.5 text-xs font-bold transition-colors motion-reduce:transition-none'
                 }, '↺ ' + __alloT('stem.parentingLab.reset_prep', 'Reset checklist')),
-                d.prepExportNotice && h('span', { role: 'status', 'aria-live': 'polite', className: 'text-xs font-bold', style: { color: pal.accent } }, d.prepExportNotice)
+                typeof d.prepExportNotice === 'string' && d.prepExportNotice && h('span', { role: 'status', 'aria-live': 'polite', className: 'text-xs font-bold', style: { color: pal.accent } }, d.prepExportNotice)
               );
             })()
           )
@@ -2155,6 +2155,21 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('parentingLab')
       );
     }
   });
+
+  // Scoped WCAG 1.4.10 / 1.4.12 narrow-viewport reflow guard (<=420px)
+  (function () {
+    if (typeof document === 'undefined' || !document.head || document.getElementById('allo-parentingLab-reflow-css')) return;
+    var st = document.createElement('style');
+    st.id = 'allo-parentingLab-reflow-css';
+    st.textContent = '[data-stem-tool-shell="parentingLab"]{overflow-x:clip;max-width:100%}' +
+      '@media(max-width:420px){[data-stem-tool-shell="parentingLab"] *{box-sizing:border-box;min-width:0!important;max-width:100%!important;flex-wrap:wrap!important}' +
+      '[data-stem-tool-shell="parentingLab"] > *{overflow-x:clip!important}' +
+      '[data-stem-tool-shell="parentingLab"] :is(.whitespace-nowrap,button,a,label,span,strong,h1,h2,h3,h4,p,legend,li,summary,div){white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important}' +
+      '[data-stem-tool-shell="parentingLab"] :is(.shrink-0,.flex-shrink-0){flex-shrink:1!important}' +
+      '[data-stem-tool-shell="parentingLab"] :is(.grid,[style*="grid-template-columns"]){grid-template-columns:minmax(0,1fr)!important}' +
+      '[data-stem-tool-shell="parentingLab"] :is(select,input:not([type="checkbox"]):not([type="radio"]),textarea,fieldset){width:100%!important;max-width:100%!important;min-width:0!important}}';
+    document.head.appendChild(st);
+  })();
 
 })();
 

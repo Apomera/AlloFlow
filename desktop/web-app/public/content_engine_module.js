@@ -1801,14 +1801,26 @@ var createContentEngine = function(deps) {
             sourceRetrySettings.set(record, [{ text, settings: retrySettings }, previous].filter(Boolean));
         }
         const replacement = { text, previous: liveText, topic: String(effTopic || '').trim(), at: Date.now() };
-        if (record && (editedMeanwhile || (replacing && overrides?.replaceConfirmed !== true))) {
+        // A queued Lesson Map plan must wait for this exact proposal to be
+        // accepted. A resolved promise alone can also mean cancellation.
+        const publishReceipt = status => {
+            if (typeof overrides?.onSourceResult === 'function') overrides.onSourceResult({ text, at: replacement.at, status });
+        };
+        // Older callers without a review panel published directly. Preserve
+        // that path only for unchanged input and no request to review first.
+        const needsReview = editedMeanwhile || (replacing && overrides?.replaceConfirmed !== true);
+        if (needsReview && !record && (editedMeanwhile || overrides?.replaceConfirmed === false ||
+            typeof overrides?.onSourceResult === 'function')) return;
+        if (needsReview && record) {
             record({ ...replacement, status: 'review', reason: editedMeanwhile ? 'edited' : 'unconfirmed' });
+            publishReceipt('review');
             if (switchView) setActiveView('input');
             setShowSourceGen(false);
             return;
         }
         setInputText(text);
         if (record) record(replacing ? { ...replacement, status: 'replaced' } : null);
+        publishReceipt('published');
         if (switchView) { setGeneratedContent(null); setActiveView('input'); }
         setShowSourceGen(false);
     };

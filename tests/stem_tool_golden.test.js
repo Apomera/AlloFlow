@@ -492,10 +492,24 @@ describe('STEM invariant · AI-gating sweep stays in force', () => {
 // ── Invariant: music keyboard a11y stays in force ──
 describe('STEM invariant · music piano keys remain keyboard-operable', () => {
   const s = _readFileSync(_resolve(process.cwd(), 'stem_lab/stem_tool_music.js'), 'utf8');
-  it('piano keys are role=button with tabIndex + Enter/Space key handlers', () => {
-    expect(s).toContain("role: 'button', tabIndex: dimmed ? -1 : 0");
-    expect(s).toContain('var onKeyDownKey = function');
-    expect(s).toMatch(/onKeyDown: onKeyDownKey/);
+  // Enter, Space and key release are exercised on the mounted piano in
+  // steam_interactive_investigations.test.js. Check the actual tab stops here.
+  it('includes every playable piano key and skips only notes excluded by Scale Lock', () => {
+    loadTool('stem_lab/stem_tool_music.js', 'musicSynth');
+    for (const scaleLock of [false, true]) {
+      const html = renderTool('musicSynth', { musicSynth: { synthTab: 'play', selectedRoot: 'C', selectedScale: 'major', scaleLock } });
+      const document = new DOMParser().parseFromString(html, 'text/html');
+      const keys = [...document.querySelectorAll('.mus-keybed [role="button"]')];
+      expect(keys).toHaveLength(24);
+      const labels = keys.map(key => key.getAttribute('aria-label'));
+      expect(new Set(labels).size).toBe(24);
+      for (const [i, key] of keys.entries()) {
+        expect(labels[i]).toMatch(/^[A-G]#?[45]/);
+        const disabled = scaleLock && labels[i].includes('#');
+        expect(key.getAttribute('aria-disabled')).toBe(String(disabled));
+        expect(key.tabIndex).toBe(disabled ? -1 : 0);
+      }
+    }
   });
   it('the XY pad is keyboard-operable (role + arrow-key handler)', () => {
     expect(s).toMatch(/role: 'application', tabIndex: 0/);

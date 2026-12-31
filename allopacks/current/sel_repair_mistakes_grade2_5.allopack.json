@@ -29,7 +29,13 @@
       }
     ],
     "imageStatus": "illustrated-draft-educator-review-pending",
-    "review_status": "AI content and structural checks; educator review pending"
+    "review_status": "AI content and structural checks; educator review pending",
+    "workflowRevision": {
+      "coreResourceIds": [
+        "srm-directions",
+        "srm-visual-apology"
+      ]
+    }
   },
   "sourceTopic": "Intent vs. Impact, Accountability, Four-Part Real Apologies, Making Amends, and Rebuilding Trust (Grades 2-5 SEL)",
   "history": [
@@ -38,29 +44,22 @@
       "type": "directions",
       "title": "Your Mistake-Repair & Friendship Mission",
       "timestamp": "2026-12-06T00:20:00.000Z",
-      "meta": "Grades 2-5 • Restorative SEL guide • 4 auto-checking goals",
+      "meta": "Grades 2-5 • Restorative SEL guide • picture task and longer practice",
       "data": {
-        "body": "Goal: Learn how owning a mistake honestly, seeing its impact, and making real amends can make friendships even stronger!\n\n1. Read **Owning Mistakes and Making Real Repairs** (use *Read Aloud* if helpful).\n2. Study **Repair & Empathy Picture Glossary** and practice with the **Crossword** and **Word Scramble**.\n3. Explore **Intent vs. Impact & The Four-Part Apology** and **Excuses vs. Accountability & Rebuilding Trust**, and toggle labels to test your thinking.\n4. Keep **Four-Part Real Apology Reference Chart** handy as a quick checklist.\n5. Complete **Sort It: Which Part of Repair Is Shown?** and explain why each card fits.\n6. Take **Check Your Repair Skills**.\n7. Practice sincere words with **Real Apology & Repair Sentence Frames**, **Remember Real Repair Steps**, and **Honest Questions About Apologies & Repair**.\n8. Solve a real school scene in **Decide Challenge: Fix a Friendship Mistake!**\n\nYou may write, speak aloud, role-play with a partner, or sketch your repair plan.",
+        "body": "## What could help with the rainbow?\n\nA ball rolls through a chalk rainbow. The player meant to play. The ball still rubbed out part of someone’s work.\n\n**Your turn**\n\nLook at the rainbow picture. Point out what changed. Give the player words to offer help and one idea for where to play next time.\n\n**Check your thinking**\n\nDoes the offer fit the damage? Can the artist say yes or no? Would the new plan protect the chalk drawing?\n\nYou can use paper or share your idea in your own way. You can stop here.\n\n## More practice\n\nPractice with the characters in this lesson. You can draw the next scene or give the player words to say. The artist can ask for time or choose a different repair.\n\n1. Read **Owning Mistakes and Making Real Repairs** (use *Read Aloud* if helpful).\n2. Explore **Repair & Empathy Picture Glossary**. For extra practice, try **Crossword** or **Word Scramble** with a helper.\n3. Explore **Intent vs. Impact & The Four-Part Apology** and **Excuses vs. Accountability & Rebuilding Trust**, and toggle labels to test your thinking.\n4. Keep **Four-Part Real Apology Reference Chart** handy as a quick checklist.\n5. Complete **Sort It: Which Part of Repair Is Shown?** and explain why each card fits.\n6. Take **Check Your Repair Skills**.\n7. Practice sincere words with **Real Apology & Repair Sentence Frames**, **Remember Real Repair Steps**, and **Honest Questions About Apologies & Repair**.\n8. Work through a made-up scene in **Decide Challenge: Fix a Friendship Mistake!**",
         "objectives": [
           {
-            "id": "srm-goal-crossword",
-            "label": "Win the glossary Crossword",
-            "kind": "game",
-            "gameType": "crossword",
-            "resourceRef": "srm-glossary"
-          },
-          {
-            "id": "srm-goal-scramble",
-            "label": "Win the glossary Word Scramble",
-            "kind": "game",
-            "gameType": "wordScramble",
-            "resourceRef": "srm-glossary"
+            "id": "srm-goal-show-learning",
+            "label": "I offered a repair and a plan for next time",
+            "kind": "manual",
+            "resourceRef": "srm-visual-apology"
           },
           {
             "id": "srm-goal-sort",
             "label": "Complete the Repair vs. Excuse Concept Sort",
-            "kind": "visited",
-            "resourceRef": "srm-sort"
+            "kind": "game",
+            "resourceRef": "srm-sort",
+            "gameType": "conceptSort"
           },
           {
             "id": "srm-goal-quiz",
@@ -70,7 +69,7 @@
           },
           {
             "id": "srm-goal-challenge",
-            "label": "Draft my realistic four-part repair plan",
+            "label": "I made a four-part repair plan for the story",
             "kind": "manual",
             "resourceRef": "srm-challenge"
           }
@@ -932,101 +931,167 @@
         "questions": [
           {
             "type": "mcq",
-            "question": "Jordan accidentally bumps Priya’s elbow while laughing, causing ink to streak across her map. Jordan says, \"Relax, I did not mean to!\" Why does Priya still feel upset?",
+            "question": "Jordan bumps Priya’s arm by accident. Ink streaks across her map. Which part is the impact?",
             "options": [
-              "Because Priya never likes laughing with friends at school",
-              "Because even accidental intent still caused a real impact on her work",
-              "Because Jordan should never speak to Priya again after an accident",
-              "Because ink streaks mean Jordan wanted to ruin the map on purpose"
+              "Jordan meant to be playful",
+              "Ink streaks across Priya’s map",
+              "Jordan did not mean harm",
+              "Jordan hoped to make Priya laugh"
             ],
-            "correctAnswer": "Because even accidental intent still caused a real impact on her work",
+            "correctAnswer": "Ink streaks across Priya’s map",
             "conceptLabel": "intent vs impact",
-            "studyKey": "question-305292eeca"
+            "studyKey": "question-305292eeca",
+            "optionFeedback": [
+              "That describes what Jordan had in mind. What changed for Priya?",
+              "The mark on the map is an effect of the bump. It matters even though Jordan never planned it.",
+              "That describes Jordan’s intent. What can Priya see on her work?",
+              "A hope is something Jordan might have before the bump. Look for a result afterward."
+            ],
+            "transferPrompt": "A student opens a window for fresh air. Papers blow off a neighbor’s desk. Show the intent and the impact in two pictures or sentences.",
+            "transferCriteria": [
+              "I showed what the student meant to do.",
+              "I showed what happened to someone else."
+            ]
           },
           {
             "type": "mcq",
-            "question": "Which of these is a REAL APOLOGY rather than a hidden excuse?",
+            "question": "“I’m sorry I grabbed your marker. It spoiled your line. I can help redraw it.” Which part of the apology is missing?",
             "options": [
-              "\"I am sorry you got so sensitive about a tiny joke.\"",
-              "\"Fine, sorry! Happy now? Can we stop talking about it?\"",
-              "\"I am sorry I grabbed the marker, but you were taking forever.\"",
-              "\"I am sorry I snatched the marker and interrupted you. Next time I will ask first.\""
+              "Owning what I did",
+              "Naming what went wrong",
+              "Offering help with repairs",
+              "Planning for next time"
             ],
-            "correctAnswer": "\"I am sorry I snatched the marker and interrupted you. Next time I will ask first.\"",
+            "correctAnswer": "Planning for next time",
             "conceptLabel": "four-part apology without excuses",
-            "studyKey": "question-ca8586e08b"
+            "studyKey": "question-ca8586e08b",
+            "optionFeedback": [
+              "Read the first sentence. The speaker already names the action.",
+              "The speaker describes a spoiled line. Which step looks beyond today’s drawing?",
+              "The offer to redraw the line is an offer of help. Which part would prevent another grab?",
+              "“I’ll ask before I take a marker” adds a change the speaker can make in the future."
+            ],
+            "transferPrompt": "A child knocks over a classmate’s blocks. Give the child a line to own the mistake and one to explain a new habit.",
+            "transferCriteria": [
+              "I named the child’s own action.",
+              "I gave a specific change for next time."
+            ]
           },
           {
             "type": "mcq",
-            "question": "You accidentally step on a classmate’s chalk rainbow mural during recess. Which action is the BEST example of MAKING AMENDS?",
+            "question": "A shoe smudges a chalk rainbow. Which offer would help repair the drawing?",
             "options": [
-              "Grab fresh chalk and offer to help redraw the smudged section together",
-              "Walk quickly to the swings and hope nobody noticed your muddy shoe",
-              "Tell everyone nearby that sidewalk chalk should not be drawn outside",
-              "Say \"sorry\" once from across the yard without looking back at the art"
+              "Could I help redraw that part?",
+              "Can I tell you why I ran?",
+              "Can I show you my shoes?",
+              "Could I draw a different picture?"
             ],
-            "correctAnswer": "Grab fresh chalk and offer to help redraw the smudged section together",
+            "correctAnswer": "Could I help redraw that part?",
             "conceptLabel": "making concrete amends",
-            "studyKey": "question-ae71939419"
+            "studyKey": "question-ae71939419",
+            "optionFeedback": [
+              "That offer fits the damage and lets the artist choose whether to accept help.",
+              "An explanation tells how it happened. What could help restore the missing color?",
+              "The shoe may show what happened. What would help the artist fix the mark?",
+              "The artist might prefer the original rainbow. Which offer asks about the damaged part?"
+            ],
+            "transferPrompt": "A model bridge loses a paper rail. Give the builder a choice about getting help with a repair.",
+            "transferCriteria": [
+              "I offered help that fits the broken part.",
+              "I left the choice with the builder."
+            ]
           },
           {
             "type": "mcq",
-            "question": "Why does adding the word \"BUT\" in the middle of an apology (\"I am sorry I yelled, but you...\") usually weaken it?",
+            "question": "“I’m sorry I yelled, but you made me!” What makes the apology hard to accept?",
             "options": [
-              "Because \"but\" is too short to use in a polite sentence",
-              "Because every apology must be written down instead of spoken aloud",
-              "Because \"but\" shifts blame onto the other person instead of owning your choice",
-              "Because good friends are never allowed to explain their side later"
+              "It names the yelling",
+              "It uses too few words",
+              "It blames the other person",
+              "It starts with an apology"
             ],
-            "correctAnswer": "Because \"but\" shifts blame onto the other person instead of owning your choice",
+            "correctAnswer": "It blames the other person",
             "conceptLabel": "accountability vs excuses",
-            "studyKey": "question-7d4534d71e"
+            "studyKey": "question-7d4534d71e",
+            "optionFeedback": [
+              "Naming the action is a useful first step. What does the last part do?",
+              "Short apologies can be sincere. Look at who the speaker says caused the yell.",
+              "The speaker gives up responsibility for yelling. They can name their action and offer to try again calmly.",
+              "Look past the opening words. Who is being held responsible at the end?"
+            ],
+            "transferPrompt": "Rewrite “I’m sorry I cut in, but you were slow!” so the speaker owns the choice and offers a repair.",
+            "transferCriteria": [
+              "I named the action without blaming anyone.",
+              "I offered a way to put things right."
+            ]
           },
           {
             "type": "mcq",
-            "question": "You gave a sincere four-part apology to your friend, and your friend says, \"Thanks for saying that. I still need a few minutes by myself before playing.\" What is the most respectful response?",
+            "question": "After an apology Lee asks for quiet time. Which reply respects that request?",
             "options": [
-              "Follow them around demanding that they smile right this second",
-              "Respect their space, say \"Okay, I am here when you are ready,\" and follow through",
-              "Take back your apology because they did not forgive you instantly",
-              "Tell other classmates that your friend is being unfair to you"
+              "Let’s talk about it now.",
+              "I’ll give you some space.",
+              "Tell me we’re friends first.",
+              "I’ll keep asking until you answer."
             ],
-            "correctAnswer": "Respect their space, say \"Okay, I am here when you are ready,\" and follow through",
+            "correctAnswer": "I’ll give you some space.",
             "conceptLabel": "respecting healing time",
-            "studyKey": "question-c005b77715"
+            "studyKey": "question-c005b77715",
+            "optionFeedback": [
+              "Lee asked to pause. When could the conversation continue instead?",
+              "Lee can choose when to talk. The person who apologized can still follow through on the repair.",
+              "Lee gets to decide when to respond. Does the request come with a condition?",
+              "More questions would interrupt the quiet. What did Lee ask for?"
+            ],
+            "transferPrompt": "A friend says, “Maybe later.” Draw or describe what the other character can do while waiting.",
+            "transferCriteria": [
+              "I respected the request to wait.",
+              "I showed what the other character could do."
+            ]
           },
           {
             "type": "mcq",
-            "question": "What proves most clearly over the next week that you are truly rebuilding trust after a mistake?",
+            "question": "Kai promised to ask before borrowing. What would help rebuild trust over the next week?",
             "options": [
-              "Buying expensive stickers to make everyone forget what happened",
-              "Never mentioning the topic again even if the same habit repeats",
-              "Repeating \"sorry\" ten times while making the exact same choice again",
-              "Showing consistent new habits that match the promise you made"
+              "Explain the promise to every classmate",
+              "Write the promise on a card",
+              "Ask once at the first recess",
+              "Ask and wait every single time"
             ],
-            "correctAnswer": "Showing consistent new habits that match the promise you made",
+            "correctAnswer": "Ask and wait every single time",
             "conceptLabel": "rebuilding trust over time",
-            "studyKey": "question-0a92951531"
+            "studyKey": "question-0a92951531",
+            "optionFeedback": [
+              "Telling others about a promise is different from keeping it. What would the owner notice?",
+              "A card can be a reminder. What action should it prompt each day?",
+              "One try is a start. What should happen the next time Kai wants to borrow?",
+              "Keeping the promise each time shows a new habit. The owner still gets to choose whether to lend."
+            ],
+            "transferPrompt": "A partner promises to return the art supplies. Show two different days when the partner keeps that promise.",
+            "transferCriteria": [
+              "I showed the same promise on two days.",
+              "I described an action the other person could notice."
+            ]
           },
           {
             "type": "shortAnswer",
-            "question": "Rewrite this weak excuse into a real four-part apology: \"Sorry your tower fell, okay? But you built it too close to the walkway!\"",
-            "expectedAnswer": "Accept any sincere four-part apology without 'but' or blame that (1) owns knocking over the tower, (2) recognizes the classmate's frustration, (3) offers to help rebuild, and (4) names a safer habit next time.",
+            "question": "Imagine you bumped a tower. Replace “Sorry, but you built it in my way!” with a four-part repair.",
+            "expectedAnswer": "Accept a response that owns the bump, recognizes the impact, offers to help and names a change for next time. The builder may decline help.",
             "conceptLabel": "four-part apology without excuses"
           },
           {
             "type": "shortAnswer",
-            "question": "Why does the impact of a mistake still matter even when your intent was completely accidental?",
-            "expectedAnswer": "Even if you did not mean to cause harm, the other person still felt hurt or had their work damaged, so acknowledging the impact and helping repair it shows empathy and builds trust.",
+            "question": "Why does the effect of an accident still matter? Use an example from a story.",
+            "expectedAnswer": "Accept an explanation that the result for another person is real even when it was unintended. An example might name lost work or time and a possible repair.",
             "conceptLabel": "intent vs impact"
           }
         ],
         "reflections": [
           {
-            "text": "Rewrite this weak excuse-apology into a real four-part apology: \"Sorry your tower fell, okay? But you built it too close to the walkway!\""
+            "text": "What could change in a classroom to make the block tower less likely to fall again?"
           },
           {
-            "text": "Why can two honest classmates remember the exact same playground disagreement differently? How does perspective-taking help both feel heard?"
+            "text": "How might two characters describe the same playground mix-up differently? Give each a turn to explain."
           }
         ]
       }

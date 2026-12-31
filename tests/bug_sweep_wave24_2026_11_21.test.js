@@ -157,7 +157,9 @@ describe('Wave 24 Bug Sweep — 18 Deliverables Parity, Safety, Security, Mute, 
       expect(src).toContain('_safeTimelineImageSrc');
       expect(src).toContain('image/png,image/jpeg,image/gif,image/webp,image/avif');
       expect(src).toContain('timelineMountedRef');
-      expect(src).toContain('startResourceId');
+      expect(src).toContain('pending.get(idx) !== reader');
+      expect(src).toContain('latest.generatedContent?.id !== generatedContent?.id');
+      expect(src).toContain('rows?.[idx] !== item');
       expect(src).toContain('_alloQrBlocked');
       expect(src).toMatch(/window\.__alloAiSecretsLocked === true[^;]*\) return false;/); // guard became early return (fec534c0da)
     });

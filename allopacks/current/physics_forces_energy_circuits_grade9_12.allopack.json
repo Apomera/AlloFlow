@@ -51,7 +51,7 @@
           },
           {
             "id": "phy-goal-scramble",
-            "label": "Win the glossary Word Scramble",
+            "label": "Try every word in Word Scramble",
             "kind": "game",
             "gameType": "wordScramble",
             "resourceRef": "phy-glossary"
@@ -59,8 +59,9 @@
           {
             "id": "phy-goal-sort",
             "label": "Complete the Physics Concept Sort",
-            "kind": "visited",
-            "resourceRef": "phy-sort"
+            "kind": "game",
+            "resourceRef": "phy-sort",
+            "gameType": "conceptSort"
           },
           {
             "id": "phy-goal-quiz",

@@ -1224,6 +1224,7 @@ function DirectionsSequenceEditor({ sequence, tr, paused, onOrder }) {
       {items.length > 8 && <input type="search" autoComplete="off"
         className="mb-2 block min-h-11 w-full rounded-lg border border-slate-400 bg-white px-2 text-slate-900"
         value={search} onChange={e => setSearch(e.target.value)}
+        onKeyDown={e => { if (e.key === 'Escape' && search && !e.isComposing) { e.preventDefault(); e.stopPropagation(); setSearch(''); } }}
         aria-label={tr('resource_nav.find_resource','Find a resource')} placeholder={tr('resource_nav.find_resource','Find a resource')} />}
       {filtered.length === 0 && <p role="status" className="text-sm">{tr('resource_nav.no_results','No matching resources')}</p>}
       {filtered.map(row => <button key={row.id} type="button" data-order-add="" className={button + ' mb-1 flex w-full items-center gap-2 text-start'}

@@ -3,13 +3,13 @@
     "resourceId": "fm-directions",
     "path": "data.body",
     "from": "**Due:** (your teacher will tell you)\n\nEvery time something starts moving, stops, or turns, a push or a pull did it. Today you learn to spot the push or pull every single time.\n\n1. Read **The Invisible Push**.\n2. Learn the words in the **Glossary**, then win the **Matching** game.\n3. Look at the **Push, Pull, Stop** chart.\n4. Sort the cards in **Balanced or Unbalanced?**\n5. Practise explaining with **Force Detective Frames**, then check yourself against the rubric.\n6. Take the quiz. Question 3 is about a ball that rolls and stops.\n7. Lock the ideas in with **Remember the Invisible Push** — study the example aid, then make one your own.\n8. Finish with **Investigation: The Ramp Race** — change one thing, and write down your guess first.\n\nThis week, catch one thing moving and say out loud what pushed or pulled it. 🛼",
-    "to": "**Due:** (your teacher will tell you)\n\nWhen something starts, stops, speeds up, slows down, or turns, look for an unbalanced push or pull. A moving object does not always need an ongoing unbalanced force.\n\n1. Read **The Invisible Push**.\n2. Learn the words in the **Glossary**, then win the **Matching** game.\n3. Look at the **Push, Pull, Stop** chart.\n4. Sort the cards in **Balanced or Unbalanced?**\n5. Practise explaining with **Force Detective Frames**, then check yourself against the rubric.\n6. Take the quiz. Question 3 is about a ball that rolls and stops.\n7. Lock the ideas in with **Remember the Invisible Push** — study the example aid, then make one your own.\n8. Finish with **Investigation: The Ramp Race** — change one thing, and write down your guess first.\n\nThis week, observe a change in motion and explain what push or pull may have caused it. 🛼\n\nPicture panels: Pushes, pulls, and support; Models of balanced and unbalanced forces; Friction and changes in motion; Testing and predicting. Use these alongside the activities."
+    "to": "## Which pull is stronger?\n\nThe rope starts still. The two arrows have the same length and point opposite ways. The pulls balance, so the rope stays still.\n\n**Your turn**\n\nFind the cart. Point to its longer arrow. If the cart starts still and only these two pulls act sideways, which way will it start moving? Show why.\n\n**Check your thinking**\n\nCompare both arrow lengths and directions. Would the cart still start moving if the arrows were the same length and pointed opposite ways?\n\nYou can use paper or share your idea in your own way. You can stop here.\n\n## More practice\n\nA push or pull can change how something moves. Check the arrows in each model and the motion at the start.\n\n1. Read **The Invisible Push**.\n2. Explore **Force Words**. For extra practice, try **Matching**. On paper, sketch or explain one term.\n3. Look at the **Push, Pull, Stop** chart.\n4. Sort the cards in **Balanced or Unbalanced?**\n5. Use **Force Detective Frames** to sketch or explain your idea. Check the rubric.\n6. Take the quiz. Question 3 is about a ball that rolls and stops.\n7. Study the example in **Remember the Invisible Push** and make your own reminder.\n8. Try **Investigation: The Ramp Race**. Predict what you think will happen and change just one thing.\n\nUse an example in the pictures or notice a change in motion nearby. What push or pull could explain the change?\n\nPicture panels: Pushes, pulls, and support; Models of balanced and unbalanced forces; Friction and changes in motion; Testing and predicting. Use these alongside the activities."
   },
   {
     "resourceId": "fm-directions",
     "path": "data.objectives.2.label",
     "from": "I watched something move and named the push or pull that did it",
-    "to": "I observed a change in motion and named a push or pull that could explain it"
+    "to": "I showed a change in motion and a force that could explain it"
   },
   {
     "resourceId": "fm-reading",
@@ -333,49 +333,49 @@
     "resourceId": "fm-quiz",
     "path": "data.questions.0.question",
     "from": "What is a force?",
-    "to": "Which answer gives the general meaning of a force?"
+    "to": "What does the word force mean in science?"
   },
   {
     "resourceId": "fm-quiz",
     "path": "data.questions.2.question",
     "from": "A ball rolls across the floor and slowly stops, even though nobody touched it. Why?",
-    "to": "A ball rolls across a floor and slowly stops without another hand touching it. Which explanation fits?"
+    "to": "A ball rolls on a level floor and slows to a stop. What could explain the change?"
   },
   {
     "resourceId": "fm-quiz",
     "path": "data.questions.2.options.0",
     "from": "The ball ran out of energy and got tired",
-    "to": "The ball uses up a push stored inside it"
+    "to": "The floor stops supporting the ball"
   },
   {
     "resourceId": "fm-quiz",
     "path": "data.questions.2.options.1",
     "from": "Gravity pulled it backward",
-    "to": "Gravity pulls the ball back along the floor"
+    "to": "The ball runs out of weight"
   },
   {
     "resourceId": "fm-quiz",
     "path": "data.questions.2.options.2",
     "from": "Friction with the floor pushed against its motion",
-    "to": "The floor and air can resist its motion"
+    "to": "The floor and air resist motion"
   },
   {
     "resourceId": "fm-quiz",
     "path": "data.questions.2.options.3",
     "from": "Balls always stop after a few seconds",
-    "to": "A ball must stop after a fixed time"
+    "to": "Gravity pulls backward along the floor"
   },
   {
     "resourceId": "fm-quiz",
     "path": "data.questions.2.correctAnswer",
     "from": "Friction with the floor pushed against its motion",
-    "to": "The floor and air can resist its motion"
+    "to": "The floor and air resist motion"
   },
   {
     "resourceId": "fm-quiz",
     "path": "data.questions.3.question",
     "from": "Two teams pull a rope with the same strength, and the rope does not move. What are the forces?",
-    "to": "Two equal opposite horizontal pulls act on a rope that remains still. How do these horizontal forces compare?"
+    "to": "A rope starts still. Two teams pull equally hard in opposite directions. Why does the rope stay still?"
   },
   {
     "resourceId": "fm-quiz",
@@ -405,7 +405,7 @@
     "resourceId": "fm-quiz",
     "path": "data.reflections.0.text",
     "from": "Name one thing you saw move today. What pushed or pulled it?",
-    "to": "Name a change in motion you observed. What force might explain it?"
+    "to": "Choose a moving object from a picture or a place you know. What could make its motion change?"
   },
   {
     "resourceId": "fm-faq",

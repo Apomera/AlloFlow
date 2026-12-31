@@ -313,11 +313,11 @@
     var wrap = document.createElement('div');
     wrap.style.cssText = visible ? 'color:#e2e8f0;padding:8px 16px;max-height:100%;overflow:auto;' : SR_ONLY;
     var heading = document.createElement('div');
-    heading.textContent = t('cg3d.outline_title') || 'Reading order';
+    heading.textContent = _tr(t, 'cg3d.outline_title', 'Reading order');
     heading.style.cssText = visible ? 'font-weight:800;font-size:13px;margin-bottom:6px;color:#f1f5f9;' : '';
     wrap.appendChild(heading);
     var ol = document.createElement('ol');
-    ol.setAttribute('aria-label', t('cg3d.outline_aria') || 'Concept map reading order');
+    ol.setAttribute('aria-label', _tr(t, 'cg3d.outline_aria', 'Concept map reading order'));
     ol.style.cssText = visible ? 'font-size:13px;line-height:1.6;padding-left:22px;margin:0;' : 'margin:0;';
     scene.outline.order.forEach(function (id, index) {
       var n = null; for (var i = 0; i < scene.nodes.length; i++) { if (scene.nodes[i].id === id) { n = scene.nodes[i]; break; } }
@@ -438,9 +438,9 @@
     opts = opts || {};
     if (window.THREE) return Promise.resolve(window.THREE);
     if (!opts.threeUrl && typeof window.__alloLoadOptionalScript === 'function') {
-      return Promise.resolve(window.__alloLoadOptionalScript('three-core')).then(function () {
+      return Promise.resolve(window.__alloLoadOptionalScript('three-core', undefined, function () { return !!window.THREE; })).then(function () {
         if (window.THREE) return window.THREE;
-        throw new Error('three.js loaded but window.THREE missing');
+        throw new Error('three.js is unavailable from approved sources');
       });
     }
     var srcUrl = opts.threeUrl || THREE_URL;
@@ -551,7 +551,7 @@
     try {
       var scr = document.querySelectorAll('script[src]');
       for (var i = 0; i < scr.length; i++) {
-        var src = scr[i].getAttribute('src') || '';
+        var src = scr[i].alloAssetUrl || scr[i].getAttribute('src') || '';
         var m = src.match(/^(.*\/)(?:concept_graph_3d_module|memory_palace_module|prim3d_module|stem_lab\/stem_tool_geosandbox)\.js(\?.*)?$/);
         if (m && _validateScriptUrl(m[1] + 'prim3d_module.js' + (m[2] || '')).ok) { base = m[1]; q = m[2] || ''; break; }
       }
@@ -1065,9 +1065,9 @@
     function showTip(node, ev) {
       tip.textContent = '';
       var ti = document.createElement('div'); ti.style.cssText = 'font-weight:800;margin-bottom:2px;'; ti.textContent = node.label; tip.appendChild(ti);
-      if (node.category) { var s = document.createElement('div'); s.style.cssText = 'color:#94a3b8;'; s.textContent = (t('cg3d.tip_strand') || 'Strand') + ': ' + node.category; tip.appendChild(s); }
+      if (node.category) { var s = document.createElement('div'); s.style.cssText = 'color:#94a3b8;'; s.textContent = (_tr(t, 'cg3d.tip_strand', 'Strand')) + ': ' + node.category; tip.appendChild(s); }
       var nb = (scene.adjacency[node.id] || []).length;
-      var c = document.createElement('div'); c.style.cssText = 'color:#94a3b8;'; c.textContent = nb + ' ' + (t('cg3d.tip_links') || 'connection(s)'); tip.appendChild(c);
+      var c = document.createElement('div'); c.style.cssText = 'color:#94a3b8;'; c.textContent = nb + ' ' + (_tr(t, 'cg3d.tip_links', 'connection(s)')); tip.appendChild(c);
       var r = el.getBoundingClientRect();
       tip.style.left = (ev.clientX - r.left + 14) + 'px'; tip.style.top = (ev.clientY - r.top + 14) + 'px'; tip.style.display = 'block';
       el.style.cursor = opts.editable ? 'grab' : 'pointer';   // editable nodes read as grabbable
@@ -1077,10 +1077,21 @@
     // ── Selection + detail panel (click a node) ──
     var selectedId = null;
     var panel = document.createElement('div');
-    panel.style.cssText = 'position:absolute;top:12px;right:12px;z-index:6;width:230px;max-height:72%;overflow:auto;background:rgba(2,6,23,0.92);border:1px solid #334155;border-radius:10px;padding:12px;color:#e2e8f0;font-size:12px;display:none;box-shadow:0 10px 28px rgba(0,0,0,0.5);';
+    // Give the controls their own row. The two panels share the remaining
+    // space with the legend, even in a narrow, independently resized dialog.
+    var overlay = document.createElement('div');
+    overlay.style.cssText = 'position:absolute;inset:12px;z-index:6;pointer-events:none;display:flex;flex-direction:column;gap:8px;overflow-wrap:anywhere;';
+    var tools = document.createElement('div');
+    tools.style.cssText = 'display:flex;align-items:center;gap:8px;flex-wrap:wrap;max-height:44%;flex-shrink:0;overflow:auto;pointer-events:auto;width:fit-content;max-width:100%;padding:4px;margin:-4px;box-sizing:border-box;';
+    var panes = document.createElement('div');
+    panes.style.cssText = 'display:grid;flex:1;min-height:0;gap:8px;grid-template-rows:minmax(0,1fr) auto;align-items:start;justify-items:start;';
+    overlay.appendChild(tools);
+    overlay.appendChild(panes);
+    holder.appendChild(overlay);
+    panel.style.cssText = 'grid-area:1/-2/2/-1;justify-self:end;width:min(256px,100%);max-height:100%;box-sizing:border-box;pointer-events:auto;overflow:auto;background:rgba(2,6,23,0.92);border:1px solid #334155;border-radius:10px;padding:12px;color:#e2e8f0;font-size:12px;display:none;box-shadow:0 10px 28px rgba(0,0,0,0.5);';
     panel.setAttribute('role', 'region');
     panel.setAttribute('aria-label', _tr(t, 'cg3d.details', 'Selected concept details'));
-    holder.appendChild(panel);
+    panes.appendChild(panel);
     function selectNode(id) {
       selectedId = id || null;
       if (selectedId && outlineVisible) {
@@ -1116,19 +1127,20 @@
       var outlinePos = (scene.outline.order || []).indexOf(selectedId);
       if (routeProgress) routeProgress.textContent = outlinePos >= 0 ? ('Concept ' + (outlinePos + 1) + ' of ' + scene.outline.order.length) : (scene.outline.order.length + ' concepts');
       if (routeProgress) routeProgress.setAttribute('aria-label', routeProgress.textContent);
+      if (controlsHint) controlsHint.hidden = compactControls && !!(selectedId || outlineVisible);
       if (!selectedId || !nodeById3d[selectedId]) { panel.style.display = 'none'; return; }
       var n = nodeById3d[selectedId].node;
       panel.textContent = '';
-      var close = document.createElement('button'); close.type = 'button'; close.textContent = '✕'; close.setAttribute('aria-label', t('common.close') || 'Close');
+      var close = document.createElement('button'); close.type = 'button'; close.textContent = '✕'; close.setAttribute('aria-label', _tr(t, 'common.close', 'Close'));
       close.style.cssText = 'float:right;border:1px solid transparent;background:transparent;color:#cbd5e1;cursor:pointer;font-size:15px;line-height:1;min-width:44px;min-height:44px;border-radius:8px;';
-      close.onclick = function () { selectNode(null); };
+      close.onclick = function () { selectNode(null); el.focus(); };
       panel.appendChild(close);
       var ti = document.createElement('div'); ti.style.cssText = 'font-weight:800;font-size:13px;margin-bottom:4px;padding-right:18px;'; ti.textContent = n.label; panel.appendChild(ti);
       if (n.category) { var st = document.createElement('div'); st.style.cssText = 'color:#f1f5f9;border-left:4px solid ' + n.color + ';padding-left:7px;font-weight:700;margin-bottom:5px;'; st.textContent = n.category; panel.appendChild(st); }
       if (n.summary) { var sm = document.createElement('div'); sm.style.cssText = 'color:#cbd5e1;margin-bottom:6px;line-height:1.45;'; sm.textContent = n.summary; panel.appendChild(sm); }
       var neigh = scene.adjacency[selectedId] || [];
       if (neigh.length) {
-        var nh = document.createElement('div'); nh.style.cssText = 'font-weight:700;color:#94a3b8;margin:6px 0 2px;'; nh.textContent = (t('cg3d.connections') || 'Connections') + ' (' + neigh.length + ')'; panel.appendChild(nh);
+        var nh = document.createElement('div'); nh.style.cssText = 'font-weight:700;color:#94a3b8;margin:6px 0 2px;'; nh.textContent = (_tr(t, 'cg3d.connections', 'Connections')) + ' (' + neigh.length + ')'; panel.appendChild(nh);
         neigh.forEach(function (nid) {
           if (!nodeById3d[nid]) return;
           var b = document.createElement('button'); b.type = 'button'; b.textContent = '• ' + nodeById3d[nid].node.label;
@@ -1139,7 +1151,7 @@
       }
       var chain = derivePrereqChain(scene, selectedId);
       if (chain.ids.length) {
-        var pb = document.createElement('button'); pb.type = 'button'; pb.textContent = '⛓ ' + (t('cg3d.show_prereqs') || 'Show prerequisites') + ' (' + chain.ids.length + ')';
+        var pb = document.createElement('button'); pb.type = 'button'; pb.textContent = '⛓ ' + (_tr(t, 'cg3d.show_prereqs', 'Show prerequisites')) + ' (' + chain.ids.length + ')';
         pb.style.cssText = 'margin-top:8px;width:100%;padding:6px;border:1px solid #d97706;background:#3b2a12;color:#fde68a;border-radius:7px;cursor:pointer;font-weight:700;';
         pb.onclick = function () { highlightChain([selectedId].concat(chain.ids), selectedId); };
         panel.appendChild(pb);
@@ -1182,7 +1194,7 @@
         panel.appendChild(editHint);
       }
       if (typeof opts.onOpenNode === 'function') {
-        var jb = document.createElement('button'); jb.type = 'button'; jb.textContent = '↗ ' + (t('cg3d.open') || 'Open');
+        var jb = document.createElement('button'); jb.type = 'button'; jb.textContent = '↗ ' + (_tr(t, 'cg3d.open', 'Open'));
         jb.style.cssText = 'margin-top:9px;width:100%;padding:6px;border:1px solid #6366f1;background:#312e81;color:#e0e7ff;border-radius:7px;cursor:pointer;font-weight:700;';
         jb.onclick = function () { try { opts.onOpenNode(selectedId); } catch (e) {} };
         panel.appendChild(jb);
@@ -1398,26 +1410,34 @@
 
     // ── Legend overlay (ties colour/axes/edges to MEANING) — collapsible ──
     var legend = document.createElement('div');
-    legend.style.cssText = 'position:absolute;left:12px;bottom:12px;z-index:6;background:rgba(2,6,23,0.82);border:1px solid #1e293b;border-radius:10px;font-size:11px;color:#cbd5e1;max-width:240px;line-height:1.5;overflow:hidden;';
+    legend.style.cssText = 'grid-area:2/1;align-self:end;pointer-events:auto;background:rgba(2,6,23,0.82);border:1px solid #1e293b;border-radius:10px;font-size:11px;color:#cbd5e1;max-width:min(240px,100%);line-height:1.5;overflow:auto;box-sizing:border-box;';
     var legHeader = document.createElement('button');
     legHeader.type = 'button';
-    legHeader.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;box-sizing:border-box;border:none;background:transparent;color:#f1f5f9;font-weight:800;font-size:11px;cursor:pointer;padding:7px 11px;';
-    var legTitle = document.createElement('span'); legTitle.textContent = t('cg3d.legend_title') || 'Legend';
+    legHeader.style.cssText = 'position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;box-sizing:border-box;border:none;background:#0f172a;color:#f1f5f9;font-weight:800;font-size:11px;cursor:pointer;padding:7px 11px;';
+    var legTitle = document.createElement('span'); legTitle.textContent = _tr(t, 'cg3d.legend_title', 'Legend');
     var legChevron = document.createElement('span'); legChevron.textContent = '▾'; legChevron.style.cssText = 'opacity:0.7;';
     legHeader.appendChild(legTitle); legHeader.appendChild(legChevron);
     var legBody = document.createElement('div'); legBody.style.cssText = 'padding:0 11px 9px;';
     legend.appendChild(legHeader); legend.appendChild(legBody);
     legBody.id = 'cg3d-legend-body-' + (window.__cg3dLegendSeq = (window.__cg3dLegendSeq || 0) + 1);
     legHeader.setAttribute('aria-controls', legBody.id);
-    legHeader.setAttribute('aria-expanded', 'true');
     legHeader.style.minHeight = '44px';
-    var legCollapsed = false;
-    legHeader.onclick = function () { legCollapsed = !legCollapsed; legBody.style.display = legCollapsed ? 'none' : 'block'; legChevron.textContent = legCollapsed ? '▸' : '▾'; legHeader.setAttribute('aria-expanded', legCollapsed ? 'false' : 'true'); };
+    var compactControls, legCollapsed, legendPreference;
+    function setLegendCollapsed(value) {
+      legCollapsed = value;
+      legBody.style.display = value ? 'none' : 'block';
+      legChevron.textContent = value ? '▸' : '▾';
+      legHeader.setAttribute('aria-expanded', value ? 'false' : 'true');
+    }
+    legHeader.onclick = function () {
+      legendPreference = !legCollapsed;
+      setLegendCollapsed(legendPreference);
+    };
     (function () {
       var strands = (scene.lanes || []).filter(function (l) { return l.key != null; });
       var hasUncat = (scene.nodes || []).some(function (n) { return n.category == null; });
       if (strands.length || hasUncat) {
-        var sh = document.createElement('div'); sh.style.cssText = 'font-weight:800;color:#f1f5f9;margin-bottom:3px;'; sh.textContent = t('cg3d.legend_strands') || 'Strands (depth)'; legBody.appendChild(sh);
+        var sh = document.createElement('div'); sh.style.cssText = 'font-weight:800;color:#f1f5f9;margin-bottom:3px;'; sh.textContent = _tr(t, 'cg3d.legend_strands', 'Strands (depth)'); legBody.appendChild(sh);
         strands.forEach(function (l) {
           var row = document.createElement('div'); row.style.cssText = 'display:flex;align-items:center;gap:6px;';
           var sw = document.createElement('span'); sw.style.cssText = 'display:inline-block;width:10px;height:10px;border-radius:50%;flex:0 0 auto;background:' + PALETTE[l.index % PALETTE.length] + ';';
@@ -1428,28 +1448,28 @@
         if (hasUncat) {
           var row2 = document.createElement('div'); row2.style.cssText = 'display:flex;align-items:center;gap:6px;';
           var sw2 = document.createElement('span'); sw2.style.cssText = 'display:inline-block;width:10px;height:10px;border-radius:50%;flex:0 0 auto;background:' + UNCATEGORIZED + ';';
-          var lb2 = document.createElement('span'); lb2.style.cssText = 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap;'; lb2.textContent = t('cg3d.legend_topic') || 'Topic / center';
+          var lb2 = document.createElement('span'); lb2.style.cssText = 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap;'; lb2.textContent = _tr(t, 'cg3d.legend_topic', 'Topic / center');
           row2.appendChild(sw2); row2.appendChild(lb2); legBody.appendChild(row2);
         }
       }
       if (scene.axes) {
-        var ah = document.createElement('div'); ah.style.cssText = 'font-weight:800;color:#f1f5f9;margin:6px 0 3px;'; ah.textContent = t('cg3d.legend_axes') || 'Axes'; legBody.appendChild(ah);
+        var ah = document.createElement('div'); ah.style.cssText = 'font-weight:800;color:#f1f5f9;margin:6px 0 3px;'; ah.textContent = _tr(t, 'cg3d.legend_axes', 'Axes'); legBody.appendChild(ah);
         ['x', 'y', 'z'].forEach(function (ax) { if (scene.axes[ax] && scene.axes[ax].label) { var d = document.createElement('div'); d.style.cssText = 'color:#94a3b8;'; var axisLabel = scene.axes[ax].labelKey ? _tr(t, scene.axes[ax].labelKey, scene.axes[ax].label) : scene.axes[ax].label; d.textContent = ax + ' = ' + axisLabel; legBody.appendChild(d); } });
       }
       var ek = document.createElement('div'); ek.style.cssText = 'margin-top:6px;color:#94a3b8;';
-      ek.textContent = (t('cg3d.legend_help') || 'Flowing line = teaching order · dashed amber = prerequisite. Hover to focus · click a node to center.')
+      ek.textContent = (_tr(t, 'cg3d.legend_help', 'Flowing line = teaching order · dashed amber = prerequisite. Hover to focus · click a node to center.'))
         + (opts.editable ? ' ' + (_tr(t, 'cg3d.legend_edit', 'Drag a node to move it — its place is saved.')) : '');
       legBody.appendChild(ek);
     })();
-    holder.appendChild(legend);
+    panes.appendChild(legend);
 
     // ── Reset / fit-view button ──
     var resetBtn = document.createElement('button');
     resetBtn.type = 'button';
-    resetBtn.textContent = '⊙ ' + (t('cg3d.reset') || 'Reset view');
-    resetBtn.style.cssText = 'position:absolute;top:12px;left:12px;z-index:6;background:rgba(2,6,23,0.88);border:1px solid #475569;color:#e2e8f0;border-radius:8px;min-height:44px;padding:8px 12px;font-size:12px;font-weight:700;cursor:pointer;';
+    resetBtn.textContent = '⊙ ' + (_tr(t, 'cg3d.reset', 'Reset view'));
+    resetBtn.style.cssText = 'max-width:100%;white-space:normal;overflow-wrap:anywhere;background:rgba(2,6,23,0.88);border:1px solid #475569;color:#e2e8f0;border-radius:8px;min-height:44px;padding:8px 12px;font-size:12px;font-weight:700;cursor:pointer;';
     resetBtn.onclick = function () { tTarget.set(0, 0, 0); tTheta = Math.PI * 0.25; tPhi = Math.PI * 0.34; tRadius = finalR; selectNode(null); };
-    holder.appendChild(resetBtn);
+    tools.appendChild(resetBtn);
     var outlineVisible = false;
     var outlinePanel = buildOutlineDom(scene, t, true, function (id) {
       kbFocus(id);
@@ -1457,23 +1477,24 @@
     });
     outlinePanel.id = 'cg3d-outline-panel-' + (window.__cg3dOutlineSeq = (window.__cg3dOutlineSeq || 0) + 1);
     outlinePanel.hidden = true;
-    outlinePanel.style.cssText = 'position:absolute;right:12px;top:12px;bottom:12px;z-index:7;width:min(360px,calc(100% - 24px));color:#e2e8f0;padding:14px 18px;overflow:auto;background:rgba(2,6,23,0.95);border:1px solid #475569;border-radius:12px;box-sizing:border-box;';
+    outlinePanel.style.cssText = 'grid-area:1/-2/2/-1;justify-self:end;width:min(360px,100%);height:100%;pointer-events:auto;color:#e2e8f0;padding:14px 18px;overflow:auto;background:rgba(2,6,23,0.95);border:1px solid #475569;border-radius:12px;box-sizing:border-box;';
     outlinePanel.setAttribute('role', 'region');
     outlinePanel.setAttribute('aria-label', _tr(t, 'cg3d.outline_title', 'Reading order'));
-    holder.appendChild(outlinePanel);
+    panes.appendChild(outlinePanel);
     var outlineBtn = document.createElement('button');
     outlineBtn.type = 'button';
     outlineBtn.textContent = _tr(t, 'cg3d.outline_title', 'Reading order');
     outlineBtn.setAttribute('aria-controls', outlinePanel.id);
     outlineBtn.setAttribute('aria-pressed', 'false');
     outlineBtn.setAttribute('aria-expanded', 'false');
-    outlineBtn.style.cssText = 'position:absolute;top:12px;left:126px;z-index:6;background:rgba(2,6,23,0.88);border:1px solid #475569;color:#e2e8f0;border-radius:8px;min-height:44px;padding:8px 12px;font-size:12px;font-weight:700;cursor:pointer;';
+    outlineBtn.style.cssText = 'max-width:100%;white-space:normal;overflow-wrap:anywhere;background:rgba(2,6,23,0.88);border:1px solid #475569;color:#e2e8f0;border-radius:8px;min-height:44px;padding:8px 12px;font-size:12px;font-weight:700;cursor:pointer;';
     function setOutlineVisible(visible, moveFocus) {
       outlineVisible = !!visible;
       outlinePanel.hidden = !outlineVisible;
       outlineBtn.setAttribute('aria-pressed', outlineVisible ? 'true' : 'false');
       outlineBtn.setAttribute('aria-expanded', outlineVisible ? 'true' : 'false');
       if (outlineVisible) selectNode(null);
+      else if (controlsHint) controlsHint.hidden = compactControls && !!selectedId;
       var buttons = outlinePanel.querySelectorAll('[data-outline-index]');
       var currentIndex = (scene.outline.order || []).indexOf(kbFocusId);
       if (currentIndex < 0) currentIndex = 0;
@@ -1500,12 +1521,22 @@
       setOutlineVisible(false, true);
     }
     outlinePanel.addEventListener('keydown', onOutlineKeyDown);
-    holder.appendChild(outlineBtn);
+    tools.appendChild(outlineBtn);
 
     var controlsHint = document.createElement('div');
     controlsHint.setAttribute('aria-hidden', 'true');
-    controlsHint.style.cssText = 'position:absolute;top:64px;left:12px;z-index:5;max-width:280px;background:rgba(2,6,23,0.82);border:1px solid #334155;border-radius:8px;padding:7px 10px;color:#cbd5e1;font-size:12px;line-height:1.35;pointer-events:none;';
-    controlsHint.textContent = _tr(t, 'cg3d.controls_hint', 'Drag to orbit ? scroll to zoom ? arrow keys step through concepts'); holder.appendChild(controlsHint);
+    controlsHint.style.cssText = 'grid-area:1/1;max-height:100%;overflow:auto;max-width:min(280px,100%);box-sizing:border-box;background:rgba(2,6,23,0.82);border:1px solid #334155;border-radius:8px;padding:7px 10px;color:#cbd5e1;font-size:12px;line-height:1.35;pointer-events:none;';
+    controlsHint.textContent = _tr(t, 'cg3d.controls_hint', 'Drag to orbit · scroll to zoom · arrow keys step through concepts');
+    panes.appendChild(controlsHint);
+    function layoutControls(width, height) {
+      compactControls = width < 680 || height < 430;
+      panes.style.gridTemplateColumns = compactControls ? 'minmax(0,1fr)' : 'repeat(2,minmax(0,1fr))';
+      panel.style.gridRowEnd = outlinePanel.style.gridRowEnd = compactControls ? '2' : '3';
+      legend.style.maxHeight = Math.max(48, Math.floor(height * (compactControls ? 0.24 : 0.46))) + 'px';
+      if (legendPreference === undefined) setLegendCollapsed(compactControls);
+      controlsHint.hidden = compactControls && !!(selectedId || outlineVisible);
+    }
+    layoutControls(w, hgt);
     // ── Orientation gizmo (corner xyz, drawn as a 2nd scissor viewport) ──
     var cw = w, ch = hgt, gizmoScene = null, gizmoCam = null;
     try {
@@ -1726,9 +1757,9 @@
     } catch (e) {}
     var routeProgress = document.createElement('div');
     routeProgress.setAttribute('aria-hidden', 'true');
-    routeProgress.style.cssText = 'position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:5;background:rgba(2,6,23,0.86);border:1px solid #475569;border-radius:999px;padding:8px 12px;color:#e2e8f0;font-size:12px;font-weight:800;pointer-events:none;';
+    routeProgress.style.cssText = 'max-width:100%;box-sizing:border-box;background:rgba(2,6,23,0.86);border:1px solid #475569;border-radius:999px;padding:8px 12px;color:#e2e8f0;font-size:12px;font-weight:800;pointer-events:none;';
     routeProgress.textContent = (scene.outline.order || []).length + ' concepts';
-    holder.appendChild(routeProgress);
+    tools.appendChild(routeProgress);
     // visual chrome is conveyed via the live region + the linear outline — hide from AT to avoid double-speak
     tip.setAttribute('aria-hidden', 'true');
     var kbFocusId = null;
@@ -1807,17 +1838,11 @@
       el.removeEventListener('keydown', onKeyDown);
       outlinePanel.removeEventListener('keydown', onOutlineKeyDown);
       try { if (tip.parentNode) tip.parentNode.removeChild(tip); } catch (e) {}
-      try { if (legend.parentNode) legend.parentNode.removeChild(legend); } catch (e) {}
-      try { if (panel.parentNode) panel.parentNode.removeChild(panel); } catch (e) {}
-      try { if (resetBtn.parentNode) resetBtn.parentNode.removeChild(resetBtn); } catch (e) {}
+      try { if (overlay.parentNode) overlay.parentNode.removeChild(overlay); } catch (e) {}
       try { if (instr.parentNode) instr.parentNode.removeChild(instr); } catch (e) {}
       try { if (live.parentNode) live.parentNode.removeChild(live); } catch (e) {}
       try { if (vignette.parentNode) vignette.parentNode.removeChild(vignette); } catch (e) {}
-      try { if (controlsHint.parentNode) controlsHint.parentNode.removeChild(controlsHint); } catch (e) {}
-      try { if (routeProgress.parentNode) routeProgress.parentNode.removeChild(routeProgress); } catch (e) {}
       try { if (composer && composer.dispose) composer.dispose(); } catch (e) {}
-      try { if (outlineBtn.parentNode) outlineBtn.parentNode.removeChild(outlineBtn); } catch (e) {}
-      try { if (outlinePanel.parentNode) outlinePanel.parentNode.removeChild(outlinePanel); } catch (e) {}
       // Dispose every geometry/material/texture in BOTH scenes (main graph + the
       // corner gizmo) — renderer.dispose() alone doesn't free these, so repeated
       // open/close would climb GPU memory until the context is lost. SKIP the
@@ -1956,6 +1981,7 @@
       var W = holder.clientWidth || w, H = holder.clientHeight || hgt;
       if (!W || !H) return;
       cw = W; ch = H;
+      layoutControls(W, H);
       camera.aspect = W / H; camera.updateProjectionMatrix(); renderer.setSize(W, H);
       if (composer && composer.setSize) composer.setSize(W, H);
     };
@@ -2094,7 +2120,7 @@
     };
 
     if (!isWebGLAvailable()) {
-      showFallback(t('cg3d.no_webgl') || 'This browser cannot show the 3D view. Showing the reading-order outline instead.');
+      showFallback(_tr(t, 'cg3d.no_webgl', 'This browser cannot show the 3D view. Showing the reading-order outline instead.'));
       return { destroy: destroy, update: function () {}, fellBack: true, flagNodes: flagNodes, setNodeImage: function () {}, setNodeObject: function () {}, clearNodeArt: function () {}, coverNodes: function () {}, revealNode: function () {}, uncoverAll: function () {}, setConstellation: function () {}, snapshot: function () { return null; } };
     }
 
@@ -2115,12 +2141,12 @@
         try { destroy(); } catch (_) {}
         try { if (holder && holder.parentNode) holder.parentNode.removeChild(holder); } catch (_) {}
         state.disposed = false;
-        showFallback(t('cg3d.gl_error') || 'The 3D view could not start. Showing the reading-order outline instead.');
+        showFallback(_tr(t, 'cg3d.gl_error', 'The 3D view could not start. Showing the reading-order outline instead.'));
       }
     }).catch(function (e) {
       if (state.disposed) return;
       console.warn('[ConceptGraph3D] three.js load failed:', e && e.message);
-      showFallback(t('cg3d.load_error') || 'The 3D library could not load. Showing the reading-order outline instead.');
+      showFallback(_tr(t, 'cg3d.load_error', 'The 3D library could not load. Showing the reading-order outline instead.'));
     });
 
     return { destroy: destroy, update: function () {}, fellBack: false, flagNodes: flagNodes, setNodeImage: artApi.setNodeImage, setNodeObject: artApi.setNodeObject, clearNodeArt: artApi.clearNodeArt,
@@ -2151,7 +2177,7 @@
     var scene = buildScene(props.graph, props.options || {});
     return h('div', { 'data-cg3d-root': 'true', style: { position: 'relative', width: '100%', height: props.height || '100%', minHeight: 320, background: '#0b1020', borderRadius: 12, overflow: 'hidden' } },
       h('div', { ref: ref, style: { position: 'absolute', inset: 0 } },
-        h('ol', { 'aria-label': t('cg3d.outline_aria') || 'Concept map reading order', style: { color: '#cbd5e1', fontSize: 13, lineHeight: 1.6, padding: '12px 20px 12px 38px', margin: 0 } },
+        h('ol', { 'aria-label': _tr(t, 'cg3d.outline_aria', 'Concept map reading order'), style: { color: '#cbd5e1', fontSize: 13, lineHeight: 1.6, padding: '12px 20px 12px 38px', margin: 0 } },
           scene.outline.order.map(function (id) {
             var n = null; for (var i = 0; i < scene.nodes.length; i++) { if (scene.nodes[i].id === id) { n = scene.nodes[i]; break; } }
             return h('li', { key: id }, n ? accessibleName(n) : id);

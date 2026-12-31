@@ -124,12 +124,31 @@
     if (numbers.length === 2 && numbers[1] === numbers[0] + 1) return 'items ' + numbers[0] + ' and ' + numbers[1] + ' were swapped';
     return 'items ' + numbers.slice(0, -1).join(', ') + ' and ' + numbers[numbers.length - 1] + ' were out of place';
   }
+  // In a saved MCQ a numeric key is a zero-based index, but a string
+  // first names the choice as printed (including a numeric label).
+  function mcqIndexFor(options, value, explicitIndex) {
+    if (!Array.isArray(options)) return -1;
+    if (Number.isInteger(explicitIndex)) return indexFor(options, value, explicitIndex);
+    if (Number.isInteger(value)) return value >= 0 && value < options.length ? value : -1;
+    var position = indexFor(options, value);
+    if (position >= 0 || typeof value !== 'string' || !/^\d+$/.test(value.trim())) return position;
+    var number = Number(value.trim());
+    return number < options.length ? number : -1;
+  }
+  function matchesReviewedKey(question) {
+    var checked = text(question.keyCheck.checkedKey);
+    if (checked === text(question.correctAnswer)) return true;
+    // Check the same saved choice that solo play would grade, including
+    // older saves whose answer text is blank but whose index is valid.
+    var options = question.options || question.choices;
+    var index = mcqIndexFor(options, question.correctAnswer, question.correctIndex);
+    return index >= 0 && checked === optionText(options[index]);
+  }
   function isAnswerKeyDisputed(question) {
     if (!question || typeof question !== 'object' || !['mcq', 'multiple-choice', 'multiple-choice-question', 'single-select', 'true-false', 'tf'].includes(text(question.itemType || question.type || 'mcq').toLowerCase().replace(/_/g, '-'))) return false;
     var review = question.keyCheck;
-    var key = question.correctAnswer != null ? text(question.correctAnswer) : Number.isInteger(question.correctIndex) && Array.isArray(question.options) ? text(question.options[question.correctIndex]) : '';
     if (review && typeof review === 'object') {
-      if (review.checkedKey != null && text(review.checkedKey) !== key) return false;
+      if (review.checkedKey != null && !matchesReviewedKey(question)) return false;
       if (['confirmed', 'disputed', 'unclear', 'stale'].indexOf(review.status) >= 0) return review.status === 'disputed';
     }
     var fc = text(question.factCheck);
@@ -174,18 +193,23 @@
       if (Array.isArray(item.principleOptions)) item.principleOptions = item.principleOptions.map(optionText);
       if (Array.isArray(item.candidatePartners)) item.candidatePartners = item.candidatePartners.map(optionText);
       if (Array.isArray(item.pairs)) item.pairs = item.pairs.map(function(pair) { return pair && typeof pair === 'object' ? Object.assign({}, pair, {left:optionText(pair.left),right:optionText(pair.right)}) : pair; });
-      item.correctIndex = indexFor(item.options, item.correctAnswer, item.correctIndex);
+      item.correctIndex = item.type === 'mcq' ? mcqIndexFor(item.options, item.correctAnswer, item.correctIndex)
+        : indexFor(item.options, item.correctAnswer, item.correctIndex);
       item.concept = text(item.conceptLabel || item.concept || item.standard || item.topic || item.skill || item.category || 'Question ' + (sourceIndex + 1));
-      item.explanation = isAnswerKeyDisputed(item) ? '' : text(item.keyCheck && item.keyCheck.checkedKey != null && text(item.keyCheck.checkedKey) !== text(item.correctAnswer) ? item.explanation || item.feedback || item.rationale : item.factCheck || item.explanation || item.feedback || item.rationale);
-      item.hint = isAnswerKeyDisputed(item) ? '' : text(item.hint);
-      item.hintSteps = isAnswerKeyDisputed(item) || !Array.isArray(item.hintSteps) ? [] : item.hintSteps.map(text).filter(Boolean).slice(0, 3);
+      var disputed = isAnswerKeyDisputed(item);
+      var stale = item.keyCheck && item.keyCheck.checkedKey != null && !matchesReviewedKey(item);
+      var authored = item.explanation || item.feedback || item.rationale || item.answerExplanation;
+      var checked = stale ? '' : text(item.factCheck).replace(/\[\[\s*KEY\s*:[^\]\n]*\]\]/gi, '').trim();
+      item.explanation = disputed ? '' : checked || text(authored);
+      item.hint = disputed ? '' : text(item.hint);
+      item.hintSteps = disputed || !Array.isArray(item.hintSteps) ? [] : item.hintSteps.map(text).filter(Boolean).slice(0, 3);
       item.imageUrl = text(item.imageUrl);
       item.imageAltText = text(item.imageAltText);
       item.optionImageUrls = Array.isArray(item.optionImageUrls) ? item.optionImageUrls : [];
       item.optionImageAltTexts = Array.isArray(item.optionImageAltTexts) ? item.optionImageAltTexts : [];
       item.soloPartialCredit = !(data.scoringPolicy && data.scoringPolicy.partialCredit === false);
       item.selfReviewRequired = !hasKey(item);
-      item.reviewReason = isAnswerKeyDisputed(item) ? 'This answer key is under review. Explain your reasoning; this item will not count toward accuracy or XP.' : item.type === 'short-answer' || item.type === 'self-explanation' ? 'Compare your response with the guide. This is self-review, not an automatic grade.' : item.selfReviewRequired ? 'This item has no valid automatic answer key. Review it with the guide; it will not count toward accuracy or XP.' : '';
+      item.reviewReason = disputed ? 'This answer key is under review. Explain your reasoning; this item will not count toward accuracy or XP.' : item.type === 'short-answer' || item.type === 'self-explanation' ? 'Compare your response with the guide. This is self-review, not an automatic grade.' : item.selfReviewRequired ? 'This item has no valid automatic answer key. Review it with the guide; it will not count toward accuracy or XP.' : '';
       result.push(item);
     });
     return result;

@@ -4775,14 +4775,15 @@
     var langBadges = (c.languages || []).map(function (l) {
       return '<span class="pill">' + _wcEscHtml(l) + '</span>';
     }).join('');
-    return '<!doctype html>\n' +
-      '<html lang="en" dir="ltr">\n' +
+    return '<!doctype html><html lang="en" dir="ltr">\n' +
       '<head>\n' +
       '<meta charset="utf-8">\n' +
       '<meta name="viewport" content="width=device-width,initial-scale=1">\n' +
       '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src \'none\'; script-src \'none\'; connect-src \'none\'; frame-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\';">\n' +
+      '<meta name="referrer" content="no-referrer">\n' +
       '<title>' + _wcEscHtml(c.name) + ' — World Cultures Fact Sheet</title>\n' +
       '<style>' +
+      ':root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
       '*{box-sizing:border-box}body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#0f172a;background:#ffffff;margin:0;padding:24px;line-height:1.55}' +
       '.sheet{max-width:820px;margin:0 auto;border:1px solid #cbd5e1;border-radius:12px;padding:28px}' +
       '.hdr{display:flex;align-items:center;gap:18px;border-bottom:3px solid #0f766e;padding-bottom:16px;margin-bottom:20px}' +
@@ -6124,6 +6125,20 @@
     var _th = useState(function () { return loadReaderPrefs(props.readingScope).theme; }); var readerThemeId = _th[0]; var setReaderThemeId = _th[1];
     var containerRef = useRef(null);
 
+    // Capture the launcher once. Catalog fetches and reader changes must
+    // leave the user's current focus in place.
+    useEffect(function () {
+      var dialog = containerRef.current;
+      if (!dialog || typeof document === 'undefined') return;
+      var opener = document.activeElement;
+      if (!dialog.contains(opener)) dialog.focus({ preventScroll: true });
+      return function () {
+        if (document.activeElement !== document.body && !dialog.contains(document.activeElement)) return;
+        if (opener && opener.isConnected && opener !== document.body && !opener.disabled &&
+            !opener.closest('[hidden], [inert], [aria-hidden="true"]')) opener.focus({ preventScroll: true });
+      };
+    }, []);
+
     useEffect(function () {
       ensureReaderFonts();
       ensureReaderThemes();
@@ -6141,6 +6156,7 @@
     useEffect(function () {
       var onKey = function (ev) {
         if (ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+        if (ev.target && ev.target.closest && ev.target.closest('[data-allo-command-palette]')) return;
         // These exact library-launched overlays own their Escape/Tab handling.
         var nestedReader = openBook && containerRef.current && containerRef.current.querySelector('[aria-labelledby="focus-reader-dialog-title"], [aria-labelledby="karaoke-reader-dialog-title"], [aria-labelledby="perspective-crawl-dialog-title"]');
         if (nestedReader && (ev.key === 'Escape' || ev.key === 'Tab')) return;
@@ -6165,7 +6181,7 @@
           });
           if (!els.length) return;
           var first = els[0]; var last = els[els.length - 1];
-          if (!containerRef.current.contains(document.activeElement)) { ev.preventDefault(); (ev.shiftKey ? last : first).focus(); }
+          if (document.activeElement === containerRef.current || !containerRef.current.contains(document.activeElement)) { ev.preventDefault(); (ev.shiftKey ? last : first).focus(); }
           else if (ev.shiftKey && document.activeElement === first) { ev.preventDefault(); last.focus(); }
           else if (!ev.shiftKey && document.activeElement === last) { ev.preventDefault(); first.focus(); }
         }
@@ -7005,7 +7021,7 @@
       e('div', {
         ref: containerRef,
         className: 'relative bg-white w-full h-full max-w-none flex flex-col p-4 ' + chromeThemeClass(readerThemeId),
-        role: 'dialog', 'aria-modal': 'true', 'aria-label': tr('readinglib_title', 'Reading Library'),
+        role: 'dialog', tabIndex: -1, 'aria-modal': 'true', 'aria-label': tr('readinglib_title', 'Reading Library'),
       },
         e('div', { className: 'flex flex-wrap items-center justify-between gap-2 pb-2' },
           e('h2', { className: 'text-xl font-extrabold text-slate-800' }, '📚 ' + tr('readinglib_title', 'Reading Library')),

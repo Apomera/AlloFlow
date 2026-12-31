@@ -29,49 +29,16 @@
       .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
 
-  function getMathRender() {
-    if (root && root.AlloPacketMathRender && typeof root.AlloPacketMathRender === 'object') return root.AlloPacketMathRender;
-    if (typeof require === 'function') {
-      try {
-        var loaded = require('./packets_math_render.js');
-        if (loaded && typeof loaded === 'object') return loaded;
-      } catch (_) {}
-    }
-    return null;
-  }
-
-  function getStationBilingual() {
-    if (root && root.AlloPacketStationBilingual && typeof root.AlloPacketStationBilingual === 'object') return root.AlloPacketStationBilingual;
-    return null;
-  }
-
-  function detectActiveStudioLang(doc, btn) {
-    var explicit = btn && typeof btn.getAttribute === 'function' ? String(btn.getAttribute('data-speak-lang') || '').trim() : '';
-    if (explicit) return explicit.toLowerCase().split('-')[0] || 'en';
-    var d = doc || (root && root.document);
-    if (d && typeof d.querySelector === 'function') {
-      var sel = d.querySelector('select[id$="-home-lang"]');
-      var val = sel && sel.value ? String(sel.value).trim() : '';
-      if (val) return val.toLowerCase().split('-')[0] || 'en';
-    }
-    return 'en';
-  }
-
   function pickLocalVoice(langPrefix) {
     if (!root || !root.speechSynthesis || typeof root.speechSynthesis.getVoices !== 'function') return null;
     var voices = root.speechSynthesis.getVoices() || [];
     var local = voices.filter(function (v) { return v && v.localService === true; });
     if (!local.length) return null;
-    var target = String(langPrefix || 'en').toLowerCase().split('-')[0] || 'en';
+    var target = String(langPrefix || 'en').toLowerCase().split('-')[0];
     for (var i = 0; i < local.length; i++) {
       if (String(local[i].lang || '').toLowerCase().indexOf(target) === 0) return local[i];
     }
-    if (target !== 'en') {
-      for (var j = 0; j < local.length; j++) {
-        if (String(local[j].lang || '').toLowerCase().indexOf('en') === 0) return local[j];
-      }
-    }
-    return local[0];
+    return target === 'en' ? local[0] : null;
   }
 
   function udlPlaybackRate() {
@@ -92,10 +59,24 @@
     return cap < 1 ? Math.min(base, cap) : base;
   }
 
+  function isSrQuiet() {
+    try {
+      if (root && root.AlloPacketUdl && typeof root.AlloPacketUdl.isScreenReaderQuiet === 'function' && root.AlloPacketUdl.isScreenReaderQuiet()) {
+        return true;
+      }
+      var docEl = root && root.document && root.document.documentElement;
+      if (docEl && docEl.dataset && (docEl.dataset.udlSrQuiet === '1' || docEl.dataset.alloSrQuiet === '1')) {
+        return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
   function speakLocal(text, opts) {
     var s = String(text || '').trim();
     if (!s || !root || !root.speechSynthesis || typeof root.SpeechSynthesisUtterance !== 'function') return false;
     var o = opts || {};
+    if (isSrQuiet() && o.userInitiated !== true) return false;
     var voice = pickLocalVoice(o.lang || 'en');
     if (!voice) return false;
     try {
@@ -119,11 +100,15 @@
   }
   if (root && typeof root.addEventListener === 'function') {
     try { root.addEventListener('pagehide', stopAudio); } catch (_) {}
+    var onDiUdlChange = function () { if (isSrQuiet()) stopAudio(); };
+    try { root.addEventListener('alloflow-udl-change', onDiUdlChange); } catch (_) {}
+    try { root.addEventListener('alloflow:udl-change', onDiUdlChange); } catch (_) {}
   }
 
   function playRecordedUri(uri, opts) {
     if (!uri || typeof uri !== 'string' || uri.indexOf('data:audio/') !== 0 || !root || typeof root.Audio !== 'function') return false;
     var o = opts || {};
+    if (isSrQuiet() && o.userInitiated !== true) return false;
     try {
       stopAudio();
       var el = new root.Audio(uri);
@@ -292,6 +277,8 @@
       + 'button.btn-primary{background:#13534f;color:#fff;} button.btn:focus-visible,.tile:focus-visible{outline:3px solid #15665e;outline-offset:2px;}\n'
       + '.note{background:#ebf5f2;border-left:4px solid #15665e;padding:10px 14px;border-radius:0 8px 8px 0;font-size:.95rem;}\n'
       + 'input[type="text"]{padding:9px 12px;border:1.5px solid #8ca8a4;border-radius:8px;font-size:1rem;width:240px;max-width:100%;}\n'
+      + '@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}\n'
+      + '@media (forced-colors:active){body,.card,.tile,button.btn,.note,input[type="text"]{background:Canvas;color:CanvasText;border-color:CanvasText}button.btn:focus-visible,.tile:focus-visible{outline:3px solid Highlight}}\n'
       + '</style>\n</head>\n<body>\n<main>\n'
       + '<div class="card">\n'
       + '<p class="eyebrow">Portland\'s Learning Lab &middot; Offline Practice (Zero Internet Needed)</p>\n'
@@ -355,7 +342,9 @@
       + '      return true;\n'
       + '    }catch(_){ return false; }\n'
       + '  }\n'
-      + '  function say(txt, cb, clipKind, clipKey){\n'
+      + '  function isQuiet(){ try { return !!(document.documentElement && document.documentElement.dataset && (document.documentElement.dataset.udlSrQuiet === "1" || document.documentElement.dataset.alloSrQuiet === "1")); } catch(_){ return false; } }\n'
+      + '  function say(txt, cb, clipKind, clipKey, userInitiated){\n'
+      + '    if(isQuiet() && !userInitiated){ if(cb) cb(); return; }\n'
       + '    var bucket = data.audio && clipKind ? data.audio[clipKind] : null;\n'
       + '    if(bucket && clipKey && playUri(bucket[clipKey], cb)) return;\n'
       + '    var v = pickVoice(); if(!v || !txt){ if(cb) cb(); return; }\n'
@@ -371,7 +360,7 @@
       + '      if(i >= tiles.length) return;\n'
       + '      if(btns[i]) btns[i].classList.add("active");\n'
       + '      var cue = data.soundMap[tiles[i]] || tiles[i]; i++;\n'
-      + '      say(cue, function(){ setTimeout(next, 220); });\n'
+      + '      say(cue, function(){ setTimeout(next, 220); }, null, null, true);\n'
       + '    }\n'
       + '    next();\n'
       + '  }\n'
@@ -385,10 +374,10 @@
       + '    var box = $("model-tiles"); box.innerHTML = "";\n'
       + '    s.nextTiles.forEach(function(t, ti){\n'
       + '      var b = document.createElement("button"); b.type = "button"; b.className = "tile" + (s.changedIndices.indexOf(ti)>=0 ? " changed" : "");\n'
-      + '      b.textContent = t; b.onclick = function(){ say(data.soundMap[t] || t); }; box.appendChild(b);\n'
+      + '      b.textContent = t; b.onclick = function(){ say(data.soundMap[t] || t, null, null, null, true); }; box.appendChild(b);\n'
       + '    });\n'
-      + '    $("m-dir").onclick = function(){ say("Watch how one sound changes. " + s.summary, null, "directions", "di_model_intro"); };\n'
-      + '    $("m-word").onclick = function(){ say(s.nextWord, null, "words", s.nextWord.toLowerCase()); };\n'
+      + '    $("m-dir").onclick = function(){ say("Watch how one sound changes. " + s.summary, null, "directions", "di_model_intro", true); };\n'
+      + '    $("m-word").onclick = function(){ say(s.nextWord, null, "words", s.nextWord.toLowerCase(), true); };\n'
       + '    $("m-sounds").onclick = function(){ playTiles(s.nextTiles, box); };\n'
       + '    $("model-card").hidden = false;\n'
       + '  }\n'
@@ -401,7 +390,7 @@
       + '    var tbox = $("p-tiles"); tbox.innerHTML = "";\n'
       + '    s.prevTiles.forEach(function(t){\n'
       + '      var b = document.createElement("button"); b.type = "button"; b.className = "tile"; b.textContent = t;\n'
-      + '      b.onclick = function(){ say(data.soundMap[t] || t); }; tbox.appendChild(b);\n'
+      + '      b.onclick = function(){ say(data.soundMap[t] || t, null, null, null, true); }; tbox.appendChild(b);\n'
       + '    });\n'
       + '    var targetTile = s.nextTiles[s.changedIndices[0] || 0] || s.nextTiles[0];\n'
       + '    var pool = [targetTile];\n'
@@ -419,7 +408,7 @@
       + '          tbox.innerHTML = "";\n'
       + '          s.nextTiles.forEach(function(t, ti){\n'
       + '            var b = document.createElement("button"); b.type = "button"; b.className = "tile" + (s.changedIndices.indexOf(ti)>=0?" changed":"");\n'
-      + '            b.textContent = t; b.onclick = function(){ say(data.soundMap[t] || t); }; tbox.appendChild(b);\n'
+      + '            b.textContent = t; b.onclick = function(){ say(data.soundMap[t] || t, null, null, null, true); }; tbox.appendChild(b);\n'
       + '          });\n'
       + '          $("p-next").hidden = false;\n'
       + '        } else {\n'
@@ -429,8 +418,8 @@
       + '      };\n'
       + '      cbox.appendChild(btn);\n'
       + '    });\n'
-      + '    $("p-dir").onclick = function(){ say("Change " + s.prevWord + " to " + s.nextWord + ". Tap the new sound tile.", null, "directions", "di_chain_swap"); };\n'
-      + '    $("p-word").onclick = function(){ say(s.nextWord, null, "words", s.nextWord.toLowerCase()); };\n'
+      + '    $("p-dir").onclick = function(){ say("Change " + s.prevWord + " to " + s.nextWord + ". Tap the new sound tile.", null, "directions", "di_chain_swap", true); };\n'
+      + '    $("p-word").onclick = function(){ say(s.nextWord, null, "words", s.nextWord.toLowerCase(), true); };\n'
       + '    $("p-sounds").onclick = function(){ playTiles(s.nextTiles, tbox); };\n'
       + '  }\n'
       + '  function showDone(){\n'
@@ -516,7 +505,7 @@
           var w = activeWordText();
           if (!w) return;
           var lw = w.toLowerCase();
-          var opts = { rate: slow ? 0.75 : 1.0 };
+          var opts = { rate: slow ? 0.75 : 1.0, userInitiated: true };
           if (hasLoadedClip('word', lw)) {
             speakOrPlayRecorded('word', lw, w, opts);
             return;
@@ -542,7 +531,7 @@
             var el = tiles[i++];
             el.classList.add('wc-tile-speaking');
             var cue = soundCueForGrapheme(el.textContent);
-            if (!speakLocal(cue, { rate: slow ? 0.75 : 0.95, onend: function () { setTimeout(step, 200); } })) {
+            if (!speakLocal(cue, { rate: slow ? 0.75 : 0.95, userInitiated: true, onend: function () { setTimeout(step, 200); } })) {
               setTimeout(step, 400);
             }
           }
@@ -554,7 +543,7 @@
           var el = e.target;
           if (!el || el === tilesWrap) return;
           var txt = String(el.textContent || '').trim();
-          if (/^[a-z]{1,4}$/i.test(txt)) speakLocal(soundCueForGrapheme(txt), { rate: slow ? 0.75 : 0.95 });
+          if (/^[a-z]{1,4}$/i.test(txt)) speakLocal(soundCueForGrapheme(txt), { rate: slow ? 0.75 : 0.95, userInitiated: true });
         });
       }
     }
@@ -586,19 +575,12 @@
           a.href = url;
           a.download = 'word-chain-student-refresher.html';
           a.hidden = true;
-          var okDl = false;
-          try {
-            d.body.appendChild(a);
-            a.click();
-            okDl = true;
-          } finally {
-            if (a.parentNode) a.parentNode.removeChild(a);
-            setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, okDl ? 30000 : 0);
-          }
-          if (okDl) {
-            var status = d.getElementById('wc-setup-status');
-            if (status) status.textContent = 'Downloaded offline student refresher + practice file (word-chain-student-refresher.html).';
-          }
+          d.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 30000);
+          var status = d.getElementById('wc-setup-status');
+          if (status) status.textContent = 'Downloaded offline student refresher + practice file (word-chain-student-refresher.html).';
         }
         var requiredDirKeys = ['di_model_intro', 'di_chain_swap', 'di_chain_blend', 'di_chain_retry'];
         var allReady = requiredDirKeys.every(function (k) { return hasLoadedClip('direction', k); })
@@ -629,154 +611,35 @@
     return String(s || '').toLowerCase().replace(/___+/g, 'blank').replace(/[^a-z0-9]+/g, ' ').trim();
   }
 
-  function normLookupWithSymbols(s) {
-    return normLookup(
-      String(s || '')
-        .replace(/<\s*,\s*=\s*,\s*or\s*>/gi, ' less than equals or greater than ')
-        .replace(/</g, ' less than ')
-        .replace(/>/g, ' greater than ')
-        .replace(/=/g, ' equals ')
-    );
-  }
-
-  function normalizeSpokenMathText(raw, langCode, stationBilingual) {
-    var s = String(raw || '').trim();
-    if (!s) return '';
-    var lang = String(langCode || 'en').trim().toLowerCase().split('-')[0] || 'en';
-    var bi = stationBilingual || getStationBilingual();
-    var mr = getMathRender();
-    var prepped = s
-      .replace(/_{2,}/g, ' blank ')
-      .replace(/\u2192|->/g, ' to ');
-    if (lang === 'en') {
-      prepped = prepped
-        .replace(/<\s*,\s*=\s*,\s*or\s*>/gi, ' less than, equals, or greater than ')
-        .replace(/=\s*\?/g, ' equals what ');
-    }
-    if (mr && typeof mr.toSpokenMath === 'function') {
-      return mr.toSpokenMath(prepped, lang, bi);
-    }
-    return prepped
-      .replace(/\u00d7/g, ' times ')
-      .replace(/\u00f7/g, ' divided by ')
-      .replace(/\u2212/g, ' minus ')
-      .replace(/\u2264/g, ' less than or equal to ')
-      .replace(/\u2265/g, ' greater than or equal to ')
-      .replace(/<\s*,\s*=\s*,\s*or\s*>/gi, ' less than, equals, or greater than ')
-      .replace(/</g, ' less than ')
-      .replace(/>/g, ' greater than ')
-      .replace(/=\s*\?/g, ' equals what ')
-      .replace(/=/g, ' equals ')
-      .replace(/\s+/g, ' ')
-      .trim();
-  }
-
-  function lookupRecordedUriForText(raw, bank, shardIndex) {
-    var b = bank || getRecordedBank();
-    var idx = b.textIndex || {};
+  function findRecordedClipsForTexts(texts) {
+    var bank = getRecordedBank();
+    var idx = bank.textIndex || {};
     var idxKeys = Object.keys(idx);
-    var shIdx = (shardIndex && shardIndex.textIndex) || (root && root.AlloPacketDiAudioShardIndex && root.AlloPacketDiAudioShardIndex.textIndex) || null;
-    function resolveRef(ref) {
-      if (!ref || typeof ref !== 'string') return '';
-      var uri = ref.indexOf('w:') === 0 ? (b.words && b.words[ref.slice(2)]) : (b.directions && b.directions[ref.slice(2)]);
-      return (typeof uri === 'string' && uri.indexOf('data:audio/') === 0) ? uri : '';
+    var uris = [];
+    var seen = Object.create(null);
+    function pushRef(ref) {
+      if (!ref || seen[ref]) return;
+      var uri = ref.indexOf('w:') === 0 ? (bank.words && bank.words[ref.slice(2)]) : (bank.directions && bank.directions[ref.slice(2)]);
+      if (typeof uri === 'string' && uri.indexOf('data:audio/') === 0) {
+        seen[ref] = true;
+        uris.push(uri);
+      }
     }
-    var candidates = [normLookup(raw)];
-    var symNorm = normLookupWithSymbols(raw);
-    if (symNorm && symNorm !== candidates[0]) candidates.push(symNorm);
-    for (var ci = 0; ci < candidates.length; ci++) {
-      var n = candidates[ci];
-      if (!n) continue;
-      if (idx[n]) {
-        var u1 = resolveRef(idx[n]);
-        if (u1) return { ref: idx[n], uri: u1 };
-      }
-      if (shIdx && shIdx[n] && shIdx[n].ref) {
-        var uIdx = resolveRef(shIdx[n].ref);
-        if (uIdx) return { ref: shIdx[n].ref, uri: uIdx };
-      }
-      if (b.words && b.words[n]) {
-        var u2 = resolveRef('w:' + n);
-        if (u2) return { ref: 'w:' + n, uri: u2 };
-      }
+    (texts || []).forEach(function (raw) {
+      var n = normLookup(raw);
+      if (!n) return;
+      if (idx[n]) { pushRef(idx[n]); return; }
+      if (bank.words && bank.words[n]) { pushRef('w:' + n); return; }
+      // Check if any recorded sentence/story/stem appears inside the target element text
       for (var i = 0; i < idxKeys.length; i++) {
         var k = idxKeys[i];
         if (k.length >= 16 && (n.indexOf(k) >= 0 || k.indexOf(n) >= 0)) {
-          var u3 = resolveRef(idx[k]);
-          if (u3) return { ref: idx[k], uri: u3 };
+          pushRef(idx[k]);
+          return;
         }
-      }
-    }
-    return null;
-  }
-
-  function findRecordedClipsForTexts(texts) {
-    var bank = getRecordedBank();
-    var uris = [];
-    var seen = Object.create(null);
-    (texts || []).forEach(function (raw) {
-      var hit = lookupRecordedUriForText(raw, bank);
-      if (hit && hit.uri && !seen[hit.ref]) {
-        seen[hit.ref] = true;
-        uris.push(hit.uri);
       }
     });
     return uris;
-  }
-
-  function buildSpeakPlan(texts, opts) {
-    var o = opts && typeof opts === 'object' ? opts : {};
-    var lang = String(o.lang || 'en').trim().toLowerCase().split('-')[0] || 'en';
-    var useEnglishClips = !lang || lang === 'en';
-    var bi = o.stationBilingual || getStationBilingual();
-    var bank = getRecordedBank();
-    var seenRef = Object.create(null);
-    var plan = [];
-    (texts || []).forEach(function (raw) {
-      var trimmed = String(raw || '').trim();
-      if (!trimmed) return;
-      var hit = useEnglishClips ? lookupRecordedUriForText(trimmed, bank) : null;
-      if (hit && hit.uri) {
-        if (!seenRef[hit.ref]) {
-          seenRef[hit.ref] = true;
-          plan.push({ kind: 'audio', uri: hit.uri, text: trimmed, lang: 'en' });
-        }
-      } else {
-        var spoken = normalizeSpokenMathText(trimmed, lang, bi);
-        if (spoken) plan.push({ kind: 'tts', text: spoken, lang: lang });
-      }
-    });
-    return plan;
-  }
-
-  function playSpeakPlan(plan, rate, onDone, opts) {
-    if (!plan || !plan.length) { if (onDone) onDone({ playedAny: false, ttsFailed: false }); return false; }
-    var o = opts && typeof opts === 'object' ? opts : {};
-    var defaultLang = String(o.lang || 'en').trim().toLowerCase().split('-')[0] || 'en';
-    var i = 0;
-    var r = Number(rate) > 0 ? Number(rate) : 1.0;
-    var playedAny = false;
-    var ttsFailed = false;
-    function next() {
-      if (i >= plan.length) { if (onDone) onDone({ playedAny: playedAny, ttsFailed: ttsFailed }); return; }
-      var step = plan[i++];
-      if (step.kind === 'audio') {
-        if (playRecordedUri(step.uri, { rate: r, onend: next })) {
-          playedAny = true;
-        } else {
-          next();
-        }
-      } else {
-        if (speakLocal(step.text, { rate: r, lang: step.lang || defaultLang, cancel: false, onend: next })) {
-          playedAny = true;
-        } else {
-          ttsFailed = true;
-          next();
-        }
-      }
-    }
-    next();
-    return playedAny;
   }
 
   function findShardIdsForTexts(texts, index) {
@@ -793,20 +656,15 @@
       }
     }
     (texts || []).forEach(function (raw) {
-      var candidates = [normLookup(raw)];
-      var symNorm = normLookupWithSymbols(raw);
-      if (symNorm && symNorm !== candidates[0]) candidates.push(symNorm);
-      for (var ci = 0; ci < candidates.length; ci++) {
-        var n = candidates[ci];
-        if (!n) continue;
-        if (idx[n] && idx[n].shard) { add(idx[n].shard); return; }
-        if (wordMap[n]) { add(wordMap[n]); return; }
-        for (var i = 0; i < idxKeys.length; i++) {
-          var k = idxKeys[i];
-          if (k.length >= 16 && (n.indexOf(k) >= 0 || k.indexOf(n) >= 0)) {
-            if (idx[k] && idx[k].shard) add(idx[k].shard);
-            return;
-          }
+      var n = normLookup(raw);
+      if (!n) return;
+      if (idx[n] && idx[n].shard) { add(idx[n].shard); return; }
+      if (wordMap[n]) { add(wordMap[n]); return; }
+      for (var i = 0; i < idxKeys.length; i++) {
+        var k = idxKeys[i];
+        if (k.length >= 16 && (n.indexOf(k) >= 0 || k.indexOf(n) >= 0)) {
+          if (idx[k] && idx[k].shard) add(idx[k].shard);
+          return;
         }
       }
     });
@@ -831,117 +689,83 @@
     Array.prototype.forEach.call(btns, function (btn) {
       if (!btn || btn.dataset.diBankWired === '1') return;
       btn.dataset.diBankWired = '1';
-      var origLabel = String(btn.textContent || '');
-      var swapLabel = /^Read aloud \(S\)$/i.test(origLabel.trim());
-      function setActiveUi(on) {
-        btn.setAttribute('aria-pressed', String(!!on));
-        if (swapLabel) btn.textContent = on ? 'Stop audio (S)' : 'Read aloud (S)';
-      }
-      function ensureStatusEl() {
-        var parent = btn.parentNode;
-        if (!parent || typeof d.createElement !== 'function') return null;
-        var existing = parent.querySelector && parent.querySelector('[data-di-audio-status="1"]');
-        if (existing) return existing;
-        var sEl = d.createElement('span');
-        sEl.className = 'hint di-audio-status';
-        sEl.setAttribute('data-di-audio-status', '1');
-        sEl.setAttribute('role', 'status');
-        sEl.setAttribute('aria-live', 'polite');
-        sEl.hidden = true;
-        parent.appendChild(sEl);
-        return sEl;
-      }
-      function setStatusMsg(msg) {
-        var sEl = ensureStatusEl();
-        if (!sEl) return;
-        sEl.textContent = msg || '';
-        sEl.hidden = !msg;
-      }
-      function collectTargetTexts() {
-        if (typeof btn._alloGetSpeakTexts === 'function') {
-          var custom = btn._alloGetSpeakTexts();
-          if (Array.isArray(custom)) return custom.map(function (s) { return String(s || '').trim(); }).filter(Boolean);
-          if (typeof custom === 'string' && custom.trim()) return [custom.trim()];
-        }
-        var ids = String(btn.getAttribute('data-speak-targets') || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
-        return ids.map(function (id) {
-          var el = d.getElementById(id);
-          if (!el) return '';
-          var hidden = el.hidden || (el.closest && el.closest('[hidden]'));
-          return hidden ? '' : String(el.textContent || '').trim();
-        }).filter(Boolean);
-      }
-      function runPlan(texts, token) {
-        if (token !== pendingPlayToken) { setActiveUi(false); return; }
-        var activeLang = detectActiveStudioLang(d, btn);
-        var planOpts = { lang: activeLang, stationBilingual: getStationBilingual() };
-        var plan = buildSpeakPlan(texts, planOpts);
-        if (!plan.length) { setActiveUi(false); return; }
-        setStatusMsg('');
-        playSpeakPlan(plan, 1.0, function (res) {
-          if (token === pendingPlayToken) {
-            setActiveUi(false);
-            if (res && !res.playedAny && res.ttsFailed) {
-              setStatusMsg('No offline on-device voice available on this device.');
-            }
-          }
-        }, planOpts);
-      }
       btn.addEventListener('click', function (ev) {
-        if (btn.getAttribute('aria-pressed') === 'true' && (activeAudioEl || pendingPlayToken > 0 || (root && root.speechSynthesis && root.speechSynthesis.speaking))) {
+        var ids = String(btn.getAttribute('data-speak-targets') || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+        var texts = ids.map(function (id) {
+          var el = d.getElementById(id);
+          return el && !el.hidden ? String(el.textContent || '').trim() : '';
+        }).filter(Boolean);
+        var textSig = texts.join('\n');
+        if (btn.getAttribute('aria-pressed') === 'true' && (activeAudioEl || pendingPlayToken > 0)) {
           pendingPlayToken++;
           stopAudio();
-          setActiveUi(false);
-          setStatusMsg('');
+          if (btn.dataset.diSpokenText === textSig) {
+            btn.setAttribute('aria-pressed', 'false');
+            btn.dataset.diSpokenText = '';
+            ev.stopImmediatePropagation();
+            return;
+          }
+        }
+        btn.dataset.diSpokenText = textSig;
+        var uris = findRecordedClipsForTexts(texts);
+        if (uris.length) {
           ev.stopImmediatePropagation();
+          btn.setAttribute('aria-pressed', 'true');
+          playRecordedSequence(uris, 1.0, function () { btn.setAttribute('aria-pressed', 'false'); });
           return;
         }
-        var texts = collectTargetTexts();
-        if (!texts.length) return;
-        ev.stopImmediatePropagation();
-        var token = ++pendingPlayToken;
-        setActiveUi(true);
-        setStatusMsg('');
-        var activeLangNow = detectActiveStudioLang(d, btn);
-        if (activeLangNow && activeLangNow !== 'en') {
-          runPlan(texts, token);
-          return;
-        }
-        // Check if every segment that could match a recorded clip is already loaded
         var preloadedIdx = root && root.AlloPacketDiAudioShardIndex && Array.isArray(root.AlloPacketDiAudioShardIndex.shards)
           ? root.AlloPacketDiAudioShardIndex
           : null;
         if (preloadedIdx) {
           var matchIds = findShardIdsForTexts(texts, preloadedIdx);
-          if (!matchIds.length) {
-            runPlan(texts, token);
-            return;
-          }
+          if (!matchIds.length) return; // no matching recorded clip: let built-in studio local voice run
+          ev.stopImmediatePropagation();
+          btn.setAttribute('aria-pressed', 'true');
+          var token1 = ++pendingPlayToken;
           Promise.all(matchIds.map(function (sid) { return ensureShard(sid, d); })).then(function () {
-            runPlan(texts, token);
+            if (token1 !== pendingPlayToken) { btn.setAttribute('aria-pressed', 'false'); return; }
+            var loadedUris = findRecordedClipsForTexts(texts);
+            if (loadedUris.length) {
+              playRecordedSequence(loadedUris, 1.0, function () { btn.setAttribute('aria-pressed', 'false'); });
+            } else {
+              var spoke = speakLocal(texts.join(' '), { onend: function () { btn.setAttribute('aria-pressed', 'false'); } });
+              if (!spoke) btn.setAttribute('aria-pressed', 'false');
+            }
           }, function () {
-            runPlan(texts, token);
+            if (token1 !== pendingPlayToken) { btn.setAttribute('aria-pressed', 'false'); return; }
+            var spoke = speakLocal(texts.join(' '), { onend: function () { btn.setAttribute('aria-pressed', 'false'); } });
+            if (!spoke) btn.setAttribute('aria-pressed', 'false');
           });
           return;
         }
-        // If clips already loaded in bank (preloaded back-compat) and no uncached index needed
-        var loadedHits = findRecordedClipsForTexts(texts);
-        if (loadedHits.length === texts.length) {
-          runPlan(texts, token);
-          return;
-        }
+        // Shard index not yet loaded: intercept to avoid double-speaking, lazy-load index + matching shard(s),
+        // and fall back cleanly to local device speech if no clip matches or loading fails.
+        ev.stopImmediatePropagation();
+        btn.setAttribute('aria-pressed', 'true');
+        var token2 = ++pendingPlayToken;
         ensureShardIndex(d).then(function (idx) {
-          if (token !== pendingPlayToken) { setActiveUi(false); return; }
+          if (token2 !== pendingPlayToken) { btn.setAttribute('aria-pressed', 'false'); return; }
           var sids = findShardIdsForTexts(texts, idx);
           if (!sids.length) {
-            runPlan(texts, token);
+            var spokeNoMatch = speakLocal(texts.join(' '), { onend: function () { btn.setAttribute('aria-pressed', 'false'); } });
+            if (!spokeNoMatch) btn.setAttribute('aria-pressed', 'false');
             return;
           }
           return Promise.all(sids.map(function (sid) { return ensureShard(sid, d); })).then(function () {
-            runPlan(texts, token);
+            if (token2 !== pendingPlayToken) { btn.setAttribute('aria-pressed', 'false'); return; }
+            var loadedUris = findRecordedClipsForTexts(texts);
+            if (loadedUris.length) {
+              playRecordedSequence(loadedUris, 1.0, function () { btn.setAttribute('aria-pressed', 'false'); });
+            } else {
+              var spokeFallback = speakLocal(texts.join(' '), { onend: function () { btn.setAttribute('aria-pressed', 'false'); } });
+              if (!spokeFallback) btn.setAttribute('aria-pressed', 'false');
+            }
           });
         }).catch(function () {
-          runPlan(texts, token);
+          if (token2 !== pendingPlayToken) { btn.setAttribute('aria-pressed', 'false'); return; }
+          var spokeErr = speakLocal(texts.join(' '), { onend: function () { btn.setAttribute('aria-pressed', 'false'); } });
+          if (!spokeErr) btn.setAttribute('aria-pressed', 'false');
         });
       }, true);
     });
@@ -950,14 +774,8 @@
   var api = {
     GRAPHEME_SOUND_MAP: GRAPHEME_SOUND_MAP,
     soundCueForGrapheme: soundCueForGrapheme,
-    detectActiveStudioLang: detectActiveStudioLang,
-    pickLocalVoice: pickLocalVoice,
-    speakLocal: speakLocal,
     findRecordedClipsForTexts: findRecordedClipsForTexts,
     findShardIdsForTexts: findShardIdsForTexts,
-    buildSpeakPlan: buildSpeakPlan,
-    playSpeakPlan: playSpeakPlan,
-    normalizeSpokenMathText: normalizeSpokenMathText,
     ensureShardIndex: ensureShardIndex,
     ensureShard: ensureShard,
     buildStudentChainRefresherHtml: buildStudentChainRefresherHtml,

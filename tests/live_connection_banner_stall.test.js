@@ -142,6 +142,19 @@ describe('banners are painted above the full-screen student activities', () => {
     for (const m of [firebaseBanner, hostWarning, mailboxBanner]) expect(zOf(m[1])).toBeGreaterThan(floor);
   });
 
+  it('keeps the class timer and hand reachable below a wrapped connection or delivery notice', () => {
+    const retryResource = /\{!isTeacherMode && activeSessionCode && [^\n]*liveResourceLoadState\.status === 'failed'[^\n]*\n\s*<div [^>]*?className=\{'([^']+)'/.exec(anti);
+    for (const banner of [firebaseBanner, hostWarning, mailboxBanner, retryResource]) {
+      expect(banner).toBeTruthy();
+      const classes = banner[1].trim().split(/\s+/);
+      expect(classes).not.toContain('fixed');
+      expect(classes).not.toContain('absolute');
+      expect(classes).toContain('flex-wrap');
+      expect(classes).toContain('overflow-y-auto');
+      expect(classes.some(c => /^max-h-\[\d+d?vh\]$/.test(c))).toBe(true);
+    }
+  });
+
   it('the teacher warning yields to the mailbox banner (same spot, and the stall is the real cause)', () => {
     expect(hostWarning).toBeTruthy();
   });

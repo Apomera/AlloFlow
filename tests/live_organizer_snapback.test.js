@@ -80,27 +80,32 @@ describe('organizer view mode is not a side effect of earning points', () => {
     expect(xpEffect()).not.toMatch(/setIsInteractiveMap\(/);
   });
 
-  it('view mode has its own effect, keyed on what actually decides it', () => {
+  function studentMapMode(sessionData = {}, isChallengeActive = false, isTeacherMode = false, activeSessionCode = 'CLASS') {
     const start = anti.indexOf('// Student organizer view mode in a live session.');
     expect(start, 'the dedicated effect should exist').toBeGreaterThan(-1);
     const end = anti.indexOf('sessionData?.interactiveOrganizer?.type]);', start);
     expect(end).toBeGreaterThan(start);
-    const effect = anti.slice(start, end);
-
-    expect(effect).toMatch(/if \(sessionData\?\.forceStatic\) \{ setIsInteractiveMap\(false\); return; \}/);
-    // globalPoints must not be what re-runs this.
+    const effect = anti.slice(start, end + 'sessionData?.interactiveOrganizer?.type]);'.length);
     expect(effect).not.toMatch(/globalPoints/);
+    let mode;
+    new Function('useEffect', 'sessionData', 'isChallengeActive', 'isTeacherMode', 'activeSessionCode', 'user', 'setIsInteractiveMap', effect)(
+      fn => fn(), sessionData, isChallengeActive, isTeacherMode, activeSessionCode, { uid: 'student' }, next => { mode = next; }
+    );
+    return mode;
+  }
+
+  it('shows the shared diagram on join, after a stop and while the teacher is preparing a game', () => {
+    expect(studentMapMode()).toBe(false);
+    expect(studentMapMode({ forceStatic: false, interactiveOrganizer: null })).toBe(false);
+    expect(studentMapMode({ interactiveOrganizer: { type: 'venn' } })).toBe(false);
   });
 
-  it('yields to an armed activity instead of covering it with the map view', () => {
-    const start = anti.indexOf('// Student organizer view mode in a live session.');
-    const end = anti.indexOf('sessionData?.interactiveOrganizer?.type]);', start);
-    const effect = anti.slice(start, end);
-    // 2026-12-14: since 4f44d6326a the bail-out also leaves the map view (setIsInteractiveMap(false)) before returning.
-    const bail = effect.search(/if \(sessionData\?\.interactiveOrganizer\?\.type\) (?:return;|\{ setIsInteractiveMap\(false\); return; \})/);
-    const force = effect.indexOf('setIsInteractiveMap(true);');
-    expect(bail, 'an armed activity should stop the forced map view').toBeGreaterThan(-1);
-    expect(force, 'the bail-out must come first').toBeGreaterThan(bail);
+  it('leaves intentional challenges and local views alone unless the teacher directs the class', () => {
+    expect(studentMapMode({}, true)).toBeUndefined();
+    expect(studentMapMode({ forceStatic: true }, true)).toBe(false);
+    expect(studentMapMode({ interactiveOrganizer: { type: 'tchart' } }, true)).toBe(false);
+    expect(studentMapMode({}, false, true)).toBeUndefined();
+    expect(studentMapMode({}, false, false, null)).toBeUndefined();
   });
 });
 

@@ -766,14 +766,16 @@
     }
     return [
       '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">',
-      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; object-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; connect-src \'none\'; base-uri \'none\'; form-action \'none\'">',
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; connect-src \'none\'; base-uri \'none\'; form-action \'none\'; object-src \'none\'">',
       '<title>Reading · ' + h(material.title) + '</title><style>',
       'body{max-width:44rem;margin:0 auto;padding:1.2rem;background:#f7f8f3;color:#143234;font:1.12rem/1.62 system-ui,sans-serif}h1,h2{line-height:1.22}h1{font:700 2.25rem/1.2 Georgia,serif;margin:.4rem 0}h2{font-size:1.3rem;color:#145853;margin:.25rem 0}.cap{color:#325d59;font-weight:700}',
       '*{box-sizing:border-box;overflow-wrap:anywhere}button,input,select,textarea{font:inherit;border:1px solid #52716e;border-radius:.45rem;color:inherit;padding:.55rem;background:white;max-width:100%;min-height:48px}textarea,select,input,label{display:block;width:100%}label{font-weight:600;font-size:1rem}textarea{margin:.3rem 0 .7rem}button{cursor:pointer;margin:.2rem 0}button.primary{background:#10504c;color:white;font-weight:700}section{padding:1rem 1.2rem;background:white;border:1px solid #c2d1ca;border-radius:.7rem;margin:1rem 0}.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.65rem}.reading{font:1.26rem/1.7 Georgia,serif}.words{font-size:1.65rem;word-spacing:.8rem;font-weight:650}*:focus-visible{outline:3px solid #98430a;outline-offset:3px}#notice{font-weight:700}.print{display:none}',
+      '@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}',
+      '@media (forced-colors:active){body,section,button,input,select,textarea{background:Canvas;color:CanvasText;border-color:CanvasText}*:focus-visible{outline:3px solid Highlight}}',
       '@media print{body{background:white;font-size:11pt;line-height:1.3;padding:0}h1{font-size:16pt}h2{font-size:13pt}button,.screen,.pair,select,#notice{display:none}section{break-inside:avoid;margin:.4rem 0;padding:.5rem}p{margin:.4rem 0}.print{display:block}.reading{font-size:12pt;line-height:1.35}.words{font-size:15pt}textarea{border:0;border-bottom:1px solid black;min-height:2.4em;padding:0}label{font-size:10pt}}',
       '</style></head><body><main><p class="cap">Reading · ' + h(info.group) + ' · ' + h(material.phase) + '</p>',
       '<h1>' + h(material.title) + '</h1><p lang="' + h(material.language) + '">' + h(material.directions.join(' ')) + '</p>',
-      '<div class="screen"><button id="read">Hear directions</button> <button id="print">Print</button></div>',
+      '<div class="screen"><button type="button" id="read">Hear directions</button> <button type="button" id="print">Print</button></div>',
       '<label>Your code<input id="code" maxlength="20" autocomplete="off"></label>',
       '<details class="screen"><summary>Continue unfinished work</summary><label>Enter your code above, then choose your partial file<input id="resume" type="file" accept=".json"></label></details>',
       response('word', 1, '<p>' + h(material.readPrompt) + '</p><p class="words">' + h(material.word) + ' · ' + h(material.invented) + '</p><p class="reading">' + h(material.line) + '</p>'),
@@ -782,8 +784,8 @@
       response('meaning', 4, '<p class="reading">' + h(material.passage) + '</p>' + (material.second ? '<h3>Second source</h3><p class="reading">' + h(material.second) + '</p>' : '') +
         '<label class="screen">Who read the passage?<select id="access">' + options(ACCESS) + '</select></label><p class="print">I read it / I listened / We read together</p><p>' + h(material.question) + '</p>'),
       '<p class="screen">Save before closing. If you edit a saved answer, your teacher can see the first draft and the change. Give your file to your teacher and check they received it. Clear the screen before the next reader. Downloads remain on this device.</p>',
-      '<button class="primary" id="finish">Save for teacher</button> <button id="partial">Save unfinished work</button> <button id="clear">Clear for next reader</button>',
-      '<div id="replace-choice" class="screen" role="group" aria-labelledby="replace-question" hidden><p id="replace-question"></p><button id="replace-no">Keep working</button> <button id="replace-yes">Clear my answers</button></div>',
+      '<button type="button" class="primary" id="finish">Save for teacher</button> <button type="button" id="partial">Save unfinished work</button> <button type="button" id="clear">Clear for next reader</button>',
+      '<div id="replace-choice" class="screen" role="group" aria-labelledby="replace-question" hidden><p id="replace-question"></p><button type="button" id="replace-no">Keep working</button> <button type="button" id="replace-yes">Clear my answers</button></div>',
       '<p id="notice" role="status" tabindex="-1"></p><small>' + h(info.version + ' · ' + info.assignment) + '</small>',
       '</main><script type="application/json" id="task">' + json + '</script><script>(' + learnerRuntime.toString() + ')();</script></body></html>'
     ].join('');

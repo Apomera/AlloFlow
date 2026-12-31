@@ -15,6 +15,10 @@
     "p11",
     "p12"
   ],
+  "englishTools": {
+    "optics": 3,
+    "weldlab": 1
+  },
   "tools": {
     "a11yauditor": 9,
     "accessLens": 6,

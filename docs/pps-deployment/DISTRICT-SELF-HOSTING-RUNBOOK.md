@@ -9,7 +9,7 @@
 
 AlloFlow is engineered so Portland Public Schools (or any public school district) can own, audit, host, and operate the entire suite indefinitely with **zero vendor dependency**:
 
-- **100% Static Web Assets:** Plain HTML, JavaScript, CSS, SVG, and 757 bundled offline studio MP3 clips (`237` PAE Adult Ed + `520` AlloPedia K–3). No application server, no container cluster, no runtime database.
+- **Static web assets** include HTML, JavaScript, CSS, SVG and 2,257 recordings. The bundle includes 1,585 PAE, 624 AlloPedia, 30 high school reading and 18 fluency recordings. No application server or runtime database is required.
 - **GNU AGPL-3.0 Open-Source License:** Full source code is permanently licensed under **GNU AGPL-3.0** (`LICENSE`). The district can fork the repository into a district-owned Git organization, retain it forever, and pay **$0/year in software licensing**.
 - **Zero Lockout Surfaces:** Zero backend database, zero license server, zero expiring API keys, zero subscription kill-switches, zero third-party trackers, and **zero student PII egress**.
 
@@ -19,7 +19,7 @@ AlloFlow is engineered so Portland Public Schools (or any public school district
 
 ### Turnkey 2-Command Self-Host Build & Verify (Recommended)
 
-From the repository root, build a complete, self-contained static deployment folder (all Packets studios, `pps-launch.html`, `pae-study.html` + 237 offline MP3s, `allopedia-k3.html` + 520 offline MP3s, `ada-title2-workbench.html`, `remediation.html`, `video_studio/video_studio.html`, offline service workers, `_headers`, `_redirects`, and full SHA-256 `packets-site-manifest.json`) and verify every file hash and security header offline:
+From the repository root, build and verify the static folder. It includes the Packets studios, `pps-launch.html`, `pae-study.html`, `pae-library.html`, `allopedia-k3.html`, `ada-title2-workbench.html`, `remediation.html`, `video_studio/video_studio.html`, audio, service workers, `_headers`, `_redirects` and the SHA-256 inventory in `packets-site-manifest.json`.
 
 ```bash
 node dev-tools/build_pps_district_bundle.cjs --out=../pps-static-deploy
@@ -46,10 +46,16 @@ Once verified, replace `https://YOUR-ALLOFLOW-HOST` in `docs/pps-deployment/chro
 3. Set response headers at the server/vhost level:
    - `X-Content-Type-Options: nosniff`
    - `Referrer-Policy: no-referrer`
-   - `X-Frame-Options: DENY` (for standalone pages: `pps-launch.html`, `pae-study.html`, `allopedia-k3.html`, `ada-title2-workbench.html`, `packets-*.html`)
+   - `X-Frame-Options: DENY` for standalone pages including `pps-launch.html`, `pae-study.html`, `pae-library.html`, `allopedia-k3.html`, `ada-title2-workbench.html` and `packets-*.html`
    - `Strict-Transport-Security: max-age=31536000; includeSubDomains`
 
 ---
+
+### Verify the Waitlist Bridge before sharing a QR code
+
+Keep the two PAE pages, `pae-offline-sw.js`, `pae_audio/`, `pae_bridge_audio/`, `pae_multilingual_audio/` and `pae_prelit_audio/` together. Serve the original bytes over HTTPS. Disable HTML rewriting. Let the worker and guided prompts revalidate. Guided lessons use no microphone. Only the library needs optional same-origin microphone access for its speaking tools.
+
+Use a fresh browser profile and synthetic practice only. Open `pae-study.html`, choose a language and a goal, download the guide, and check the download. Disconnect, reload and finish a lesson with audio. Return to the same browser and confirm the saved step. Repeat with the library and a selected language pack. Check both the language choice and playback on actual phones before sharing the address. For shared devices use `pae-study.html?shared=1` and guest practice. The [pilot guide](../pae-waitlist-bridge-pilot.md) covers device checks and privacy.
 
 ## 3. Chromebook Fleet Rollout (2 Minutes)
 

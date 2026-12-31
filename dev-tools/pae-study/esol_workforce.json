@@ -62,11 +62,11 @@
     }
   ],
   "waitlistChecklist": [
-    "Complete the 5-question Self-Check Level Finder above to pick your starting ESOL level.",
-    "Finish at least 4 listening and shadowing lessons (20–30 minutes each) before orientation.",
-    "Practice 2 Workforce English modules matched to your target Maine career.",
-    "Complete at least 2 Digital Literacy modules (Chromebook Basics and Email & Attachments).",
-    "Log your minutes in the Study-Hour Tracker and export or print your WIOA proxy-hour sheet."
+    "Choose a lesson you would like to try. The five questions above are optional.",
+    "Listen to a greeting or a short conversation. Point to a matching word or repeat a phrase.",
+    "Try a workplace English activity that fits your goal.",
+    "Practice a computer skill such as writing an email or attaching a file.",
+    "Keep your own practice log and share it with a teacher only if you choose. Your place on the waitlist stays the same."
   ],
   "modules": [
     {
@@ -77,24 +77,58 @@
       "title": "Greetings, Spelling Your Name & Contact Info",
       "goal": "Introduce yourself clearly, spell your name slowly, and share a phone number at PAE or a workplace.",
       "vocab": [
-        ["First name", "Your given name used first on U.S. forms."],
-        ["Last name", "Your family name (surname) written at the end."],
-        ["Spell", "Say each letter of a word one by one."],
-        ["Phone number", "The ten digits people call to reach you (area code 207 in Maine)."]
+        [
+          "First name",
+          "Your given name used first on U.S. forms."
+        ],
+        [
+          "Last name",
+          "Your family name (surname) written at the end."
+        ],
+        [
+          "Spell",
+          "Say each letter of a word one by one."
+        ],
+        [
+          "Phone number",
+          "The ten digits people call to reach you (area code 207 in Maine)."
+        ]
       ],
       "passage": "Hello! My name is Amina Farah. That is spelled A-M-I-N-A, last name F-A-R-A-H. I live on Congress Street in Portland, Maine. My phone number is 207-555-0148. I am here to register for morning English class.",
       "questions": [
         {
           "prompt": "Which class time does Amina want to register for?",
-          "choices": ["Morning English class", "Sunday night cooking class", "Saturday driving class"],
-          "answerIndex": 0,
-          "explanation": "Amina says clearly at the end, 'I am here to register for morning English class.'"
+          "choices": [
+            "Sunday evening cooking workshop",
+            "Saturday afternoon driving lesson",
+            "Morning English course session",
+            "Wednesday night math tutoring"
+          ],
+          "answerIndex": 2,
+          "explanation": "Amina says clearly at the end, 'I am here to register for morning English class.'",
+          "choiceRationales": [
+            "Cooking workshops on Sunday evenings are never mentioned by Amina; her closing sentence clearly states she came to sign up for morning English instruction.",
+            "Amina is visiting Portland Adult Education to study English rather than attending a weekend driving course on Saturday afternoons.",
+            "Correct. At the end of her introduction, Amina states plainly that she is there to register for morning English class.",
+            "Evening math tutoring is not what Amina requests during check-in; she specifically identifies daytime English instruction as her registration goal."
+          ]
         },
         {
           "prompt": "What street in Portland does Amina live on?",
-          "choices": ["Forest Avenue", "Congress Street", "Commercial Street"],
-          "answerIndex": 1,
-          "explanation": "Amina states, 'I live on Congress Street in Portland, Maine.'"
+          "choices": [
+            "Congress Street",
+            "Forest Avenue",
+            "Commercial Street",
+            "Brighton Avenue"
+          ],
+          "answerIndex": 0,
+          "explanation": "Amina states, 'I live on Congress Street in Portland, Maine.'",
+          "choiceRationales": [
+            "Correct. Right after spelling her full name, Amina gives her local address on Congress Street in Portland, Maine.",
+            "Although Forest Avenue is a major Portland corridor, Amina does not live there; her spoken introduction names Congress Street instead.",
+            "Commercial Street runs along Portland’s waterfront, whereas Amina states clearly that her home is located on Congress Street.",
+            "Brighton Avenue is another real Portland roadway, yet Amina explicitly gives Congress Street as her residential address."
+          ]
         }
       ],
       "shadowing": [
@@ -111,24 +145,58 @@
       "title": "Riding the Portland METRO Bus & Asking Directions",
       "goal": "Ask which bus goes to your destination, confirm the fare, and recognize stop announcements.",
       "vocab": [
-        ["Bus stop", "The marked sign where passengers wait to board the bus."],
-        ["Fare", "The ticket price you pay when boarding transit."],
-        ["Transfer", "Changing from one bus route to another route."],
-        ["Next stop", "The upcoming street or building where the bus will pause."]
+        [
+          "Bus stop",
+          "The marked sign where passengers wait to board the bus."
+        ],
+        [
+          "Fare",
+          "The ticket price you pay when boarding transit."
+        ],
+        [
+          "Transfer",
+          "Changing from one bus route to another route."
+        ],
+        [
+          "Next stop",
+          "The upcoming street or building where the bus will pause."
+        ]
       ],
       "passage": "Excuse me, does Bus Route 2 go to Portland Adult Education on Casco Street? Yes, it stops right near the Monument Square library. The ride takes about fifteen minutes. Pull the yellow cord before your stop to tell the driver.",
       "questions": [
         {
           "prompt": "How long does the Route 2 bus ride take?",
-          "choices": ["About five minutes", "About fifteen minutes", "About one hour"],
-          "answerIndex": 1,
-          "explanation": "The speaker says the ride takes about fifteen minutes."
+          "choices": [
+            "About five minutes",
+            "About thirty minutes",
+            "About one full hour",
+            "About fifteen minutes"
+          ],
+          "answerIndex": 3,
+          "explanation": "The speaker says the ride takes about fifteen minutes.",
+          "choiceRationales": [
+            "Five minutes is one-third of the travel time described in the dialogue; the speaker gives a longer quarter-hour estimate to Monument Square.",
+            "Thirty minutes doubles the travel duration stated by the rider, who estimates the trip takes only half as long.",
+            "A full hour far exceeds the local Route 2 trip length to Casco Street; the speaker gives a much shorter estimate.",
+            "Correct. The speaker confirms that Route 2 goes near Casco Street and takes roughly fifteen minutes from that stop."
+          ]
         },
         {
           "prompt": "How do you signal the driver to stop?",
-          "choices": ["Stand in the doorway", "Pull the yellow cord before your stop", "Tap the window glass"],
+          "choices": [
+            "Stand beside the front exit doorway",
+            "Pull the yellow cord before your exit",
+            "Tap lightly on the side window glass",
+            "Call out loudly from the back seat"
+          ],
           "answerIndex": 1,
-          "explanation": "Pulling the yellow cord alerts the driver to stop at the next bus stop."
+          "explanation": "Pulling the yellow cord alerts the driver to stop at the next bus stop.",
+          "choiceRationales": [
+            "Standing in the doorway while a transit bus is moving is unsafe and does not activate the passenger stop-request bell for the driver.",
+            "Correct. Pulling the yellow cord ahead of your destination rings the bell and signals the METRO driver to pull over at the upcoming bus stop.",
+            "Tapping on window glass will not trigger the bus stop indicator and may go completely unheard over traffic and engine noise.",
+            "Shouting from the back of a crowded bus can distract the driver and is unreliable compared with using the installed yellow pull cord."
+          ]
         }
       ],
       "shadowing": [
@@ -145,24 +213,58 @@
       "title": "Clinic Check-In & Pharmacy Labels",
       "goal": "State your date of birth, request an interpreter if needed, and understand simple prescription times.",
       "vocab": [
-        ["Appointment", "A scheduled date and time to see a doctor or nurse."],
-        ["Interpreter", "A trained person who translates between English and your home language."],
-        ["Twice daily", "Two times every day, usually morning and evening."],
-        ["Refill", "Getting more of the same medicine when the bottle is nearly empty."]
+        [
+          "Appointment",
+          "A scheduled date and time to see a doctor or nurse."
+        ],
+        [
+          "Interpreter",
+          "A trained person who translates between English and your home language."
+        ],
+        [
+          "Twice daily",
+          "Two times every day, usually morning and evening."
+        ],
+        [
+          "Refill",
+          "Getting more of the same medicine when the bottle is nearly empty."
+        ]
       ],
       "passage": "Good morning. I have a clinic appointment at 10:30 with Nurse Diaz. My date of birth is April 12, 1988. I need a French interpreter for my visit, please. Also, my pharmacy label says take one tablet twice daily with food.",
       "questions": [
         {
           "prompt": "What language interpreter does the patient request?",
-          "choices": ["Spanish", "French", "Arabic"],
-          "answerIndex": 1,
-          "explanation": "The speaker requests a French interpreter for the visit."
+          "choices": [
+            "French",
+            "Spanish",
+            "Arabic",
+            "Somali"
+          ],
+          "answerIndex": 0,
+          "explanation": "The speaker requests a French interpreter for the visit.",
+          "choiceRationales": [
+            "Correct. While checking in for the 10:30 appointment with Nurse Diaz, the patient specifically asks for a French medical interpreter.",
+            "Although clinics frequently provide Spanish interpreters, this speaker asks for a different language during check-in with Nurse Diaz.",
+            "Arabic is not the language named in this check-in dialogue; the speaker asks the front desk for French interpretation instead.",
+            "Somali is widely spoken in Portland clinics, yet the patient in this conversation explicitly requests a French interpreter."
+          ]
         },
         {
           "prompt": "How should the patient take the medicine on the label?",
-          "choices": ["One tablet twice daily with food", "Three tablets before driving", "One tablet once a week"],
-          "answerIndex": 0,
-          "explanation": "The pharmacy instruction says take one tablet twice daily with food."
+          "choices": [
+            "Three tablets before driving to work",
+            "One tablet once weekly at bedtime",
+            "One tablet twice daily with food",
+            "Two tablets every morning on empty stomach"
+          ],
+          "answerIndex": 2,
+          "explanation": "The pharmacy instruction says take one tablet twice daily with food.",
+          "choiceRationales": [
+            "Taking three tablets at once triples the prescribed single dose and creates a serious medication safety risk, especially before driving.",
+            "Taking a single tablet once a week underdoses the prescription, which calls for two separate doses every day alongside meals.",
+            "Correct. The pharmacy bottle directs the patient to take one tablet twice each day with food to absorb it safely and avoid stomach upset.",
+            "Doubling the dose on an empty stomach contradicts both the single-tablet quantity and the explicit mealtime instruction printed on the bottle."
+          ]
         }
       ],
       "shadowing": [
@@ -179,24 +281,58 @@
       "title": "Calling Your Landlord About Apartment Heat & Repairs",
       "goal": "Describe a home repair clearly, give your apartment number, and arrange a safe repair visit.",
       "vocab": [
-        ["Lease", "Your written rental agreement with the landlord."],
-        ["Maintenance", "Workers who fix heating, plumbing, or broken locks."],
-        ["Radiator", "The metal heater that warms an apartment in winter."],
-        ["Leak", "Water dripping or escaping where it should not be."]
+        [
+          "Lease",
+          "Your written rental agreement with the landlord."
+        ],
+        [
+          "Maintenance",
+          "Workers who fix heating, plumbing, or broken locks."
+        ],
+        [
+          "Radiator",
+          "The metal heater that warms an apartment in winter."
+        ],
+        [
+          "Leak",
+          "Water dripping or escaping where it should not be."
+        ]
       ],
       "passage": "Hello Mr. Pelletier, this is Carlos in Apartment 3B at 42 Oak Street. Since last night, the bedroom radiator has been completely cold, and the kitchen sink is leaking under the pipe. Could maintenance come tomorrow morning between nine and noon? Please call before entering.",
       "questions": [
         {
           "prompt": "What two problems does Carlos report in Apartment 3B?",
-          "choices": ["A cold bedroom radiator and a leaking kitchen sink", "A broken stove and a locked mailbox", "A noisy hallway fan and cracked paint"],
-          "answerIndex": 0,
-          "explanation": "Carlos reports both a cold bedroom radiator and a leak under the kitchen sink pipe."
+          "choices": [
+            "A broken kitchen stove and a jammed lobby mailbox",
+            "A cold bedroom radiator and a leaking sink pipe",
+            "A noisy hallway ceiling fan and peeling wall paint",
+            "A stuck front entry lock and a cracked living window"
+          ],
+          "answerIndex": 1,
+          "explanation": "Carlos reports both a cold bedroom radiator and a leak under the kitchen sink pipe.",
+          "choiceRationales": [
+            "Carlos does not mention appliance cooking failure or mail delivery issues; his call focuses on winter heating and under-sink plumbing.",
+            "Correct. Carlos reports to Mr. Pelletier that his bedroom radiator turned cold overnight and water is dripping beneath the kitchen sink pipe.",
+            "Hallway ventilation noise and cosmetic paint flaws are minor concerns not raised in Carlos’s message about urgent heat and water repairs.",
+            "Door locks and window glass are not part of Carlos’s repair request; he specifically describes no bedroom heat and a sink pipe leak."
+          ]
         },
         {
           "prompt": "What time window does Carlos offer for the maintenance visit?",
-          "choices": ["Tonight at midnight", "Tomorrow morning between 9:00 and noon", "Next Sunday afternoon"],
-          "answerIndex": 1,
-          "explanation": "He asks if maintenance can visit tomorrow morning between nine and noon and call before entering."
+          "choices": [
+            "Tonight around midnight before quiet hours",
+            "Next Sunday afternoon after two o’clock",
+            "Friday evening between five and eight",
+            "Tomorrow morning between nine and noon"
+          ],
+          "answerIndex": 3,
+          "explanation": "He asks if maintenance can visit tomorrow morning between nine and noon and call before entering.",
+          "choiceRationales": [
+            "Calling maintenance at midnight is outside normal repair hours and is not what Carlos proposes to his landlord during the phone call.",
+            "Waiting until the following Sunday afternoon would leave a winter apartment without heat and a leaking pipe running for days.",
+            "Friday evening is never suggested in Carlos’s voicemail; he proposes a daytime window the very next morning instead.",
+            "Correct. Carlos asks whether maintenance can visit tomorrow morning between nine and noon and requests a phone call before entering."
+          ]
         }
       ],
       "shadowing": [
@@ -213,24 +349,58 @@
       "title": "Talking With Your Child School Teacher",
       "goal": "Ask clear questions at a Portland Public Schools parent-teacher conference and report an absence.",
       "vocab": [
-        ["Attendance", "Being present at school every day on time."],
-        ["Conference", "A planned meeting between parents and a teacher."],
-        ["Homework", "Practice work students finish at home after school."],
-        ["Strength", "Something a student already does very well."]
+        [
+          "Attendance",
+          "Being present at school every day on time."
+        ],
+        [
+          "Conference",
+          "A planned meeting between parents and a teacher."
+        ],
+        [
+          "Homework",
+          "Practice work students finish at home after school."
+        ],
+        [
+          "Strength",
+          "Something a student already does very well."
+        ]
       ],
       "passage": "Hello Ms. Kim, thank you for meeting with me about Samuel. How is he doing in reading and math this semester? At home he reads aloud for twenty minutes every evening, and he enjoys science projects. Please let me know if he needs extra practice with fractions.",
       "questions": [
         {
           "prompt": "How long does Samuel read aloud at home each evening?",
-          "choices": ["Five minutes", "Twenty minutes", "Two hours"],
-          "answerIndex": 1,
-          "explanation": "The parent shares that Samuel reads aloud for twenty minutes every evening."
+          "choices": [
+            "Five minutes",
+            "Ten minutes",
+            "Twenty minutes",
+            "Two full hours"
+          ],
+          "answerIndex": 2,
+          "explanation": "The parent shares that Samuel reads aloud for twenty minutes every evening.",
+          "choiceRationales": [
+            "Five minutes is one-quarter of Samuel’s actual nightly routine; the parent describes a longer twenty-minute evening reading habit.",
+            "Ten minutes represents only half of the daily reading practice the parent shares with Ms. Kim during the conference.",
+            "Correct. The parent tells Ms. Kim that Samuel reads aloud at home for twenty minutes every evening and enjoys science projects.",
+            "Two full hours every night far exceeds the twenty-minute aloud reading routine described by Samuel’s parent at the meeting."
+          ]
         },
         {
           "prompt": "Which math topic does the parent ask about?",
-          "choices": ["Fractions", "Calculus", "Geometry proofs"],
+          "choices": [
+            "Fractions",
+            "Calculus",
+            "Geometry proofs",
+            "Trigonometry"
+          ],
           "answerIndex": 0,
-          "explanation": "The parent asks whether Samuel needs extra practice with fractions."
+          "explanation": "The parent asks whether Samuel needs extra practice with fractions.",
+          "choiceRationales": [
+            "Correct. At the end of the parent-teacher conference check-in, the parent asks whether Samuel needs extra practice with fractions.",
+            "Calculus is an advanced high-school or college math course and is not the skill the parent raises with Ms. Kim.",
+            "Formal geometry proofs are never mentioned in the dialogue; the parent specifically inquires about strengthening work with fractions.",
+            "Trigonometry is not discussed during the conference; the parent asks Ms. Kim specifically about extra practice on fractions."
+          ]
         }
       ],
       "shadowing": [
@@ -247,24 +417,58 @@
       "title": "Requesting a Work Schedule Change Politely",
       "goal": "Notify a supervisor early about a class or family conflict and propose a fair shift swap.",
       "vocab": [
-        ["Shift", "Your assigned working hours on a given day."],
-        ["Availability", "The days and times you are able to work."],
-        ["Coverage", "Another trained coworker working your hours."],
-        ["Advance notice", "Telling your manager early before the schedule posts."]
+        [
+          "Shift",
+          "Your assigned working hours on a given day."
+        ],
+        [
+          "Availability",
+          "The days and times you are able to work."
+        ],
+        [
+          "Coverage",
+          "Another trained coworker working your hours."
+        ],
+        [
+          "Advance notice",
+          "Telling your manager early before the schedule posts."
+        ]
       ],
       "passage": "Hi Manager Davis, I want to give you two weeks advance notice. Starting next month, my adult education English class meets on Tuesday and Thursday evenings from six to eight. I can work full day shifts on Tuesdays and Thursdays, or pick up an extra Saturday morning shift instead.",
       "questions": [
         {
           "prompt": "Why does the worker ask to adjust Tuesday and Thursday evenings?",
-          "choices": ["To attend adult education English class from 6:00 to 8:00", "To take a three-week beach vacation", "Because the building is closed on Tuesdays"],
-          "answerIndex": 0,
-          "explanation": "The worker explains that English class meets Tuesday and Thursday evenings from six to eight."
+          "choices": [
+            "To leave for a three-week summer vacation trip",
+            "Because the store closes early on those evenings",
+            "To pick up a second evening warehouse job",
+            "To attend English class from six to eight"
+          ],
+          "answerIndex": 3,
+          "explanation": "The worker explains that English class meets Tuesday and Thursday evenings from six to eight.",
+          "choiceRationales": [
+            "The employee is requesting an ongoing monthly schedule adjustment for education rather than time off for a short leisure trip.",
+            "The workplace stays open on Tuesday and Thursday nights—which is why the employee asks early to adjust those evening hours.",
+            "No second job is mentioned in the conversation; the schedule conflict comes from attending an adult education evening course.",
+            "Correct. Starting next month, the worker’s adult education English class meets Tuesday and Thursday evenings from six to eight."
+          ]
         },
         {
           "prompt": "How does the worker show teamwork when requesting the change?",
-          "choices": ["By quitting without notice", "By giving two weeks notice and offering daytime or Saturday coverage", "By skipping the Tuesday shift silently"],
+          "choices": [
+            "By resigning promptly without working notice shifts",
+            "By giving two weeks notice and offering shift swaps",
+            "By missing Tuesday evening shifts without texting",
+            "By asking coworkers to punch the time clock for them"
+          ],
           "answerIndex": 1,
-          "explanation": "Giving early notice and proposing alternative shifts helps the manager keep the schedule covered."
+          "explanation": "Giving early notice and proposing alternative shifts helps the manager keep the schedule covered.",
+          "choiceRationales": [
+            "Quitting suddenly leaves the supervisor shorthanded and ends employment rather than solving a predictable class scheduling conflict.",
+            "Correct. Giving two weeks advance notice while offering full day shifts or Saturday morning coverage helps the manager keep the schedule staffed.",
+            "Skipping scheduled shifts without communicating counts as a no-call no-show and violates basic workplace dependability expectations.",
+            "Having another worker clock in for you is timecard fraud that leads to termination rather than constructive schedule planning."
+          ]
         }
       ],
       "shadowing": [
@@ -281,24 +485,58 @@
       "title": "Reading Your Pay Stub, Overtime & Deductions",
       "goal": "Distinguish gross pay, net pay, overtime rates, and payroll tax deductions accurately.",
       "vocab": [
-        ["Gross pay", "Total wages earned before any taxes or deductions are taken out."],
-        ["Net pay", "Actual take-home pay deposited after deductions."],
-        ["Overtime", "Hours worked beyond 40 in one workweek, paid at 1.5 times base hourly rate."],
-        ["Withholding", "Federal, Maine state, and FICA taxes set aside from each paycheck."]
+        [
+          "Gross pay",
+          "Total wages earned before any taxes or deductions are taken out."
+        ],
+        [
+          "Net pay",
+          "Actual take-home pay deposited after deductions."
+        ],
+        [
+          "Overtime",
+          "Hours worked beyond 40 in one workweek, paid at 1.5 times base hourly rate."
+        ],
+        [
+          "Withholding",
+          "Federal, Maine state, and FICA taxes set aside from each paycheck."
+        ]
       ],
       "passage": "Welcome to payroll orientation. On your biweekly pay stub, check your total regular hours and overtime hours first. In Maine, eligible hourly employees earn time-and-a-half for hours over forty per week. If you spot a missing shift, email human resources before Wednesday at noon so payroll can issue a correction.",
       "questions": [
         {
           "prompt": "When must an employee contact HR about a missing shift to get a quick payroll correction?",
-          "choices": ["Before Wednesday at noon", "At the end of the calendar year", "Only on Sunday mornings"],
+          "choices": [
+            "Before Wednesday at noon",
+            "At the end of the calendar year",
+            "On Sunday morning before six",
+            "After the next monthly review"
+          ],
           "answerIndex": 0,
-          "explanation": "The orientation speaker says to email human resources before Wednesday at noon."
+          "explanation": "The orientation speaker says to email human resources before Wednesday at noon.",
+          "choiceRationales": [
+            "Correct. Payroll orientation instructs employees to email human resources before Wednesday at noon so a missing shift can be corrected promptly.",
+            "Waiting until year-end leaves wages unpaid for months and misses the immediate biweekly payroll adjustment cutoff.",
+            "Human resources offices process payroll corrections during business weekdays, and the stated deadline is midday Wednesday rather than Sunday.",
+            "Delaying until a monthly review misses the biweekly cutoff and postpones receiving earned pay for an unrecorded shift."
+          ]
         },
         {
           "prompt": "What is Maine overtime pay rate for eligible hourly workers beyond 40 hours per week?",
-          "choices": ["Half of regular pay", "Time-and-a-half (1.5 times regular hourly rate)", "Double pay after 10 hours"],
-          "answerIndex": 1,
-          "explanation": "Overtime beyond 40 hours in a workweek pays 1.5 times the regular hourly rate."
+          "choices": [
+            "Half of the base regular hourly wage",
+            "Flat regular pay regardless of extra hours",
+            "Time-and-a-half (1.5 times base pay)",
+            "Double pay starting after ten weekly hours"
+          ],
+          "answerIndex": 2,
+          "explanation": "Overtime beyond 40 hours in a workweek pays 1.5 times the regular hourly rate.",
+          "choiceRationales": [
+            "Paying half of regular wages would cut hourly compensation rather than rewarding eligible staff for working more than 40 weekly hours.",
+            "Paying flat straight time above 40 hours violates Maine and federal wage rules for eligible non-exempt hourly workers.",
+            "Correct. Eligible hourly employees in Maine earn time-and-a-half—1.5 times their regular hourly rate—for hours worked past 40 in a workweek.",
+            "Double pay after only 10 hours is inaccurate; standard statutory overtime begins after 40 weekly hours at 1.5 times base pay."
+          ]
         }
       ],
       "shadowing": [
@@ -315,24 +553,58 @@
       "title": "Job Interview: Describing Your Strengths & Experience",
       "goal": "Answer common Maine employer interview questions clearly using concrete workplace examples.",
       "vocab": [
-        ["Dependable", "Reliable; arriving on time and finishing tasks you promise."],
-        ["Teamwork", "Helping coworkers smoothly to reach a shared goal."],
-        ["Multilingual", "Able to communicate in two or more languages."],
-        ["Transferable skill", "An ability from one job (like customer care) that helps in a new career."]
+        [
+          "Dependable",
+          "Reliable; arriving on time and finishing tasks you promise."
+        ],
+        [
+          "Teamwork",
+          "Helping coworkers smoothly to reach a shared goal."
+        ],
+        [
+          "Multilingual",
+          "Able to communicate in two or more languages."
+        ],
+        [
+          "Transferable skill",
+          "An ability from one job (like customer care) that helps in a new career."
+        ]
       ],
       "passage": "Thank you for inviting me to interview today. In my previous position at a busy bakery, I opened the shop at five a.m. with zero late arrivals over two years. Because I speak English, French, and Lingala, I also helped new customers feel welcome and trained two new cashiers during the summer rush.",
       "questions": [
         {
           "prompt": "What concrete proof of dependability does the applicant share?",
-          "choices": ["Opening at 5:00 a.m. with zero late arrivals over two years", "Taking long coffee breaks every morning", "Living near the bus station"],
-          "answerIndex": 0,
-          "explanation": "Citing two years of 5:00 a.m. openings with zero tardiness gives concrete proof of dependability."
+          "choices": [
+            "Taking extended coffee breaks during busy morning shifts",
+            "Opening at 5:00 a.m. with zero late arrivals in two years",
+            "Renting an apartment two blocks from the downtown bus line",
+            "Preferring quiet afternoon shifts when customer lines slow"
+          ],
+          "answerIndex": 1,
+          "explanation": "Citing two years of 5:00 a.m. openings with zero tardiness gives concrete proof of dependability.",
+          "choiceRationales": [
+            "Extended breaks during peak hours would undermine team trust rather than proving consistent attendance and reliability to a hiring manager.",
+            "Correct. Citing two full years of 5:00 a.m. bakery openings with zero tardiness provides concrete, verifiable evidence of workplace dependability.",
+            "Living close to transit may help commuting, yet proximity alone does not prove an actual track record of punctual job performance.",
+            "Choosing slower shifts does not demonstrate strong attendance under demanding early-morning schedules the way a two-year zero-late record does."
+          ]
         },
         {
           "prompt": "Which workplace value did the applicant's language skills add?",
-          "choices": ["Welcoming diverse customers and training new coworkers", "Replacing the bakery oven", "Avoiding customer conversations"],
-          "answerIndex": 0,
-          "explanation": "Speaking three languages helped welcome customers and support new staff during busy periods."
+          "choices": [
+            "Repairing broken commercial bakery ovens faster",
+            "Avoiding direct conversations at the front counter",
+            "Cutting daily store hours during summer weekends",
+            "Welcoming diverse guests and training new cashiers"
+          ],
+          "answerIndex": 3,
+          "explanation": "Speaking three languages helped welcome customers and support new staff during busy periods.",
+          "choiceRationales": [
+            "Speaking multiple languages supports customer communication and team training rather than mechanical maintenance on kitchen baking equipment.",
+            "Multilingual skills expand customer engagement at the counter instead of keeping an employee away from direct guest interactions.",
+            "The applicant never mentions shortening business hours; instead, their skills helped the bakery handle busy summer customer rushes smoothly.",
+            "Correct. Speaking English, French, and Lingala allowed the candidate to welcome diverse shoppers and train two new cashiers during peak season."
+          ]
         }
       ],
       "shadowing": [
@@ -349,24 +621,58 @@
       "title": "Understanding Workplace Safety & OSHA Warnings",
       "goal": "Follow hazard signs, Safety Data Sheets, and lifting rules to prevent on-the-job injury.",
       "vocab": [
-        ["PPE", "Personal Protective Equipment such as gloves, goggles, or safety boots."],
-        ["SDS", "Safety Data Sheet explaining chemical hazards and emergency rinsing."],
-        ["Slip hazard", "A wet, icy, or cluttered floor where someone could fall."],
-        ["Report", "Tell your supervisor immediately about any spill, cut, or broken machine."]
+        [
+          "PPE",
+          "Personal Protective Equipment such as gloves, goggles, or safety boots."
+        ],
+        [
+          "SDS",
+          "Safety Data Sheet explaining chemical hazards and emergency rinsing."
+        ],
+        [
+          "Slip hazard",
+          "A wet, icy, or cluttered floor where someone could fall."
+        ],
+        [
+          "Report",
+          "Tell your supervisor immediately about any spill, cut, or broken machine."
+        ]
       ],
       "passage": "Safety reminder for all warehouse and kitchen staff: never mix bleach with ammonia-based cleaners, because the mixture releases toxic chlorine gas. Before using any chemical spray, check its container label and Safety Data Sheet binder by the sink. Always place a yellow wet-floor cone before mopping and lift heavy boxes by bending your knees, not your back.",
       "questions": [
         {
           "prompt": "Why must staff NEVER mix bleach with ammonia cleaners?",
-          "choices": ["It makes the floor sticky", "It releases dangerous toxic fumes", "It fades yellow safety cones"],
-          "answerIndex": 1,
-          "explanation": "Mixing bleach with ammonia creates toxic fumes that severely damage lungs and eyes."
+          "choices": [
+            "It leaves a sticky film across tile walkways",
+            "It fades bright yellow safety cones quickly",
+            "It creates hazardous toxic chlorine gas fumes",
+            "It dulls metal mop handles and plastic buckets"
+          ],
+          "answerIndex": 2,
+          "explanation": "Mixing bleach with ammonia creates toxic fumes that severely damage lungs and eyes.",
+          "choiceRationales": [
+            "Surface residue is not the emergency hazard; combining bleach and ammonia triggers a dangerous chemical reaction in the air.",
+            "Discoloring floor signs is trivial compared with the acute respiratory danger created when those two cleaning chemicals mix.",
+            "Correct. Combining bleach with ammonia-based cleaners releases toxic chlorine fumes that can severely injure lungs, airways, and eyes.",
+            "Equipment wear is unrelated to this OSHA warning; the strict ban exists because the chemical mixture produces poisonous airborne gas."
+          ]
         },
         {
           "prompt": "Where can staff find chemical hazard and first-aid details?",
-          "choices": ["In the container label and Safety Data Sheet binder", "On the breakroom coffee menu", "Inside personal lockers"],
+          "choices": [
+            "On container labels and the Safety Data Sheet binder",
+            "On the breakroom coffee schedule and menu board",
+            "Inside locked personal staff coat lockers by the door",
+            "On printed customer receipts beside the front register"
+          ],
           "answerIndex": 0,
-          "explanation": "Container labels and the Safety Data Sheet (SDS) binder list chemical hazards and emergency steps."
+          "explanation": "Container labels and the Safety Data Sheet (SDS) binder list chemical hazards and emergency steps.",
+          "choiceRationales": [
+            "Correct. Staff check each spray container label and the Safety Data Sheet (SDS) binder near the sink for chemical hazards and emergency rinsing.",
+            "Breakroom menus list snacks or shift announcements rather than OSHA-regulated chemical safety warnings and eye-wash protocols.",
+            "Safety Data Sheets must remain immediately accessible in shared work areas by the sink, never hidden inside private employee lockers.",
+            "Customer register receipts show purchases and taxes rather than workplace hazardous-material handling or emergency first-aid instructions."
+          ]
         }
       ],
       "shadowing": [
@@ -383,24 +689,58 @@
       "title": "De-Escalating a Customer Complaint Professionally",
       "goal": "Listen calmly without interrupting, apologize for inconvenience, and offer a clear solution.",
       "vocab": [
-        ["Empathy", "Showing you genuinely understand someone else frustration."],
-        ["De-escalate", "Lower tension calmly so a problem can be solved respectfully."],
-        ["Policy", "The official company rule for refunds, exchanges, or repairs."],
-        ["Follow up", "Check back after solving a problem to confirm satisfaction."]
+        [
+          "Empathy",
+          "Showing you genuinely understand someone else frustration."
+        ],
+        [
+          "De-escalate",
+          "Lower tension calmly so a problem can be solved respectfully."
+        ],
+        [
+          "Policy",
+          "The official company rule for refunds, exchanges, or repairs."
+        ],
+        [
+          "Follow up",
+          "Check back after solving a problem to confirm satisfaction."
+        ]
       ],
       "passage": "When a customer arrives upset about a billing mistake or delayed order, resist interrupting or becoming defensive. First, maintain calm posture and say, 'I understand how frustrating that delay is, and I want to help fix it right now.' Restate the exact issue to confirm accuracy, explain what action you can take immediately, and involve a supervisor only if policy requires approval.",
       "questions": [
         {
           "prompt": "What should you do FIRST when a customer is visibly frustrated?",
-          "choices": ["Listen calmly without interrupting and acknowledge their frustration", "Argue immediately that the customer caused the mistake", "Walk into the back office without speaking"],
-          "answerIndex": 0,
-          "explanation": "Listening calmly and acknowledging frustration de-escalates emotion so problem-solving can begin."
+          "choices": [
+            "Argue firmly that the error was caused by the buyer",
+            "Walk into the back office quietly without speaking",
+            "Hand over a printed rule book and point to page four",
+            "Listen calmly without interrupting and show empathy"
+          ],
+          "answerIndex": 3,
+          "explanation": "Listening calmly and acknowledging frustration de-escalates emotion so problem-solving can begin.",
+          "choiceRationales": [
+            "Becoming defensive or blaming an upset shopper escalates tension immediately and blocks collaborative resolution of the billing or order problem.",
+            "Leaving a frustrated guest standing at the counter without explanation signals disrespect and almost guarantees an angry escalation.",
+            "Pointing coldly at policy print before hearing the shopper’s concern dismisses their emotion and intensifies confrontation.",
+            "Correct. Keeping calm posture, letting the person finish speaking, and acknowledging their frustration lower tension so problem-solving can start."
+          ]
         },
         {
           "prompt": "Why is restating the customer issue helpful?",
-          "choices": ["It confirms you understood the exact problem accurately before acting", "It makes the conversation twice as long", "It avoids checking company policy"],
-          "answerIndex": 0,
-          "explanation": "Paraphrasing confirms both sides agree on the facts and shows active listening."
+          "choices": [
+            "It doubles the call length to fill quiet shift time",
+            "It confirms you grasped the exact problem before acting",
+            "It lets staff skip checking official company refund rules",
+            "It forces the shopper to repeat their complaint three times"
+          ],
+          "answerIndex": 1,
+          "explanation": "Paraphrasing confirms both sides agree on the facts and shows active listening.",
+          "choiceRationales": [
+            "Effective paraphrasing takes just one clear sentence and actually saves time by preventing misunderstandings and wrong fixes.",
+            "Correct. Paraphrasing the details verifies that both sides agree on the facts and reassures the guest that you listened carefully before acting.",
+            "Confirming the issue does not replace company policy; staff still follow refund or exchange rules and call a manager when policy requires approval.",
+            "Restating the facts in your own words avoids forcing the guest to repeat themselves while catching missing order numbers or dates early."
+          ]
         }
       ],
       "shadowing": [
@@ -417,24 +757,58 @@
       "title": "Writing Clear, Concise Workplace Emails",
       "goal": "Structure an email with a specific subject line, polite greeting, concise request, and clean signature.",
       "vocab": [
-        ["Subject line", "A short 4-to-7-word title summarizing the exact purpose of an email."],
-        ["Attachment", "A file (like a PDF resume or invoice) sent along with an email."],
-        ["Concise", "Clear and complete without unnecessary filler sentences."],
-        ["Action item", "The specific step or reply you are requesting and its deadline."]
+        [
+          "Subject line",
+          "A short 4-to-7-word title summarizing the exact purpose of an email."
+        ],
+        [
+          "Attachment",
+          "A file (like a PDF resume or invoice) sent along with an email."
+        ],
+        [
+          "Concise",
+          "Clear and complete without unnecessary filler sentences."
+        ],
+        [
+          "Action item",
+          "The specific step or reply you are requesting and its deadline."
+        ]
       ],
       "passage": "Effective workplace emails respect busy readers. Replace vague subject lines like 'Question' with specific ones like 'Shift Swap Request — Friday, Nov. 14.' Put your main request in the first two sentences, use bullet points for dates or numbers, double-check that you attached any mentioned PDF before hitting Send, and sign with your full name and callback number.",
       "questions": [
         {
           "prompt": "Which subject line best follows the speaker advice?",
-          "choices": ["Hey", "Question", "Shift Swap Request — Friday, Nov. 14"],
-          "answerIndex": 2,
-          "explanation": "A specific subject line tells the manager the topic and exact date before even opening the message."
+          "choices": [
+            "Shift Swap Request — Friday, Nov. 14",
+            "Quick Question About Next Week Maybe",
+            "Hey Please Read This Right Now",
+            "Important Email From Evening Staff"
+          ],
+          "answerIndex": 0,
+          "explanation": "A specific subject line tells the manager the topic and exact date before even opening the message.",
+          "choiceRationales": [
+            "Correct. A crisp 4-to-7-word title naming the exact request and calendar date lets a busy supervisor prioritize the email before opening it.",
+            "A vague heading leaves out both the specific action needed and the exact shift date, forcing the manager to dig through the message body.",
+            "An informal greeting and urgency command omit any topic detail and look unprofessional in a workplace inbox.",
+            "Naming only the sender group fails to state what the email concerns or what decision or deadline is involved."
+          ]
         },
         {
           "prompt": "What quick final step prevents a common email mistake?",
-          "choices": ["Typing everything in capital letters", "Checking that any mentioned PDF attachment is actually attached before sending", "Leaving out your name at the bottom"],
-          "answerIndex": 1,
-          "explanation": "Verifying attachments before sending prevents awkward follow-up emails."
+          "choices": [
+            "Typing the full message body in uppercase letters",
+            "Leaving your full name and phone number off the sign-off",
+            "Confirming every mentioned PDF file is actually attached",
+            "Sending three blank test emails before the real request"
+          ],
+          "answerIndex": 2,
+          "explanation": "Verifying attachments before sending prevents awkward follow-up emails.",
+          "choiceRationales": [
+            "Writing in all capital letters reads like shouting and makes workplace messages harder to scan quickly.",
+            "Omitting your name and callback number slows down replies when a manager or HR advisor needs to reach you promptly.",
+            "Correct. Double-checking that any referenced PDF resume, form, or invoice is truly attached before hitting Send prevents awkward follow-up emails.",
+            "Sending empty test messages clogs busy coworkers’ inboxes and creates unnecessary confusion instead of checking your draft cleanly."
+          ]
         }
       ],
       "shadowing": [
@@ -451,24 +825,58 @@
       "title": "Navigating Maine CareerCenter & Community Resources",
       "goal": "Ask clear eligibility questions for job training grants, credential evaluation, and library tools.",
       "vocab": [
-        ["CareerCenter", "Free Maine state employment and workforce training offices."],
-        ["Credential", "An official license, diploma, or certificate proving specialized skill."],
-        ["Eligibility", "Meeting the requirements to qualify for a program or tuition grant."],
-        ["Referral", "A formal recommendation connecting you to a partner service."]
+        [
+          "CareerCenter",
+          "Free Maine state employment and workforce training offices."
+        ],
+        [
+          "Credential",
+          "An official license, diploma, or certificate proving specialized skill."
+        ],
+        [
+          "Eligibility",
+          "Meeting the requirements to qualify for a program or tuition grant."
+        ],
+        [
+          "Referral",
+          "A formal recommendation connecting you to a partner service."
+        ]
       ],
       "passage": "Maine CareerCenter advisors in Portland help adult job seekers explore tuition grants for CNA, CDL, and IT certificates at no cost. Before your appointment, bring a list of your previous education and work history—including credentials earned outside the United States—so advisors can discuss foreign-credential evaluation options and free employer hiring fairs.",
       "questions": [
         {
           "prompt": "What should job seekers bring to a Maine CareerCenter advising appointment?",
-          "choices": ["A list of previous education and work history, including international credentials", "A cash application fee of $200", "Only a high-school yearbook"],
-          "answerIndex": 0,
-          "explanation": "Bringing full work and education history helps advisors match tuition grants and credential evaluations."
+          "choices": [
+            "A non-refundable two-hundred-dollar cash application fee",
+            "A list of prior education and work history, including abroad",
+            "A sealed high-school yearbook and family photo album",
+            "Three signed bank loan approvals from private lenders"
+          ],
+          "answerIndex": 1,
+          "explanation": "Bringing full work and education history helps advisors match tuition grants and credential evaluations.",
+          "choiceRationales": [
+            "Maine CareerCenter advising and hiring fairs are public workforce services provided free of charge, so no cash application fee is collected.",
+            "Correct. Bringing full education and employment history—including credentials earned outside the United States—helps advisors match grants and evaluations.",
+            "Yearbooks and personal photo albums do not document official skills, job duties, or academic diplomas needed for credential reviews.",
+            "CareerCenter advisors help job seekers explore free tuition grants rather than requiring private bank loans before advising appointments."
+          ]
         },
         {
           "prompt": "How much does Maine CareerCenter advising cost adult job seekers?",
-          "choices": ["$50 per hour", "It is provided at no cost", "$15 per resume"],
-          "answerIndex": 1,
-          "explanation": "The passage notes Maine CareerCenter workforce advising is offered at no cost."
+          "choices": [
+            "Fifty dollars per scheduled advising hour",
+            "Fifteen dollars for each resume review draft",
+            "One hundred dollars for initial registration",
+            "Zero charge—workforce advising is offered free"
+          ],
+          "answerIndex": 3,
+          "explanation": "The passage notes Maine CareerCenter workforce advising is offered at no cost.",
+          "choiceRationales": [
+            "CareerCenter offices are state-funded public employment centers and never charge hourly consulting fees to adult job seekers.",
+            "Resume coaching, grant navigation, and employer hiring fairs carry no per-document fee at Portland’s public Maine CareerCenter offices.",
+            "Job seekers do not pay an upfront registration deposit to meet with a Maine CareerCenter workforce advisor.",
+            "Correct. The passage explains that Maine CareerCenter advisors help adult job seekers explore training grants and hiring fairs at no cost."
+          ]
         }
       ],
       "shadowing": [
@@ -485,24 +893,58 @@
       "title": "Summarizing Policy Changes & Compliance Memos",
       "goal": "Distill multi-part company policies into clear action steps, deadlines, and exceptions.",
       "vocab": [
-        ["Compliance", "Following workplace regulations, safety rules, or legal standards."],
-        ["Effective date", "The exact calendar day a new rule begins."],
-        ["Exception", "A specific approved case where the standard rule works differently."],
-        ["Clarification", "Asking a focused question to remove any doubt about a rule."]
+        [
+          "Compliance",
+          "Following workplace regulations, safety rules, or legal standards."
+        ],
+        [
+          "Effective date",
+          "The exact calendar day a new rule begins."
+        ],
+        [
+          "Exception",
+          "A specific approved case where the standard rule works differently."
+        ],
+        [
+          "Clarification",
+          "Asking a focused question to remove any doubt about a rule."
+        ]
       ],
       "passage": "Effective January 15, all clinic employees must complete two-factor authentication before logging into scheduling portals from personal smartphones. Staff using shared facility Chromebooks will continue using badge tap-in only. Anyone needing setup assistance can drop into the IT help desk between two and four p.m. on Wednesdays, and requests for temporary hardware tokens require supervisor sign-off.",
       "questions": [
         {
           "prompt": "Who must set up two-factor authentication by January 15?",
-          "choices": ["Employees logging into scheduling portals from personal smartphones", "Only visitors checking into the lobby", "Staff who never use scheduling portals"],
-          "answerIndex": 0,
-          "explanation": "The policy applies specifically to logging into scheduling portals from personal smartphones; shared Chromebooks stay on badge tap-in."
+          "choices": [
+            "Lobby visitors signing in for routine afternoon visits",
+            "Facility nurses using shared clinic Chromebooks with badges",
+            "Clinic workers signing into scheduling portals on personal phones",
+            "Outside vendors delivering paper supplies to the loading dock"
+          ],
+          "answerIndex": 2,
+          "explanation": "The policy applies specifically to logging into scheduling portals from personal smartphones; shared Chromebooks stay on badge tap-in.",
+          "choiceRationales": [
+            "Patients and lobby guests do not access employee scheduling portals, so the January 15 authentication update does not apply to visitors.",
+            "The policy memo explicitly grants an exception so staff on shared facility Chromebooks continue using badge tap-in rather than phone two-factor login.",
+            "Correct. Effective January 15, clinic employees logging into scheduling portals from personal smartphones must complete two-factor authentication.",
+            "Delivery drivers do not log into internal employee scheduling software and are not covered by the staff portal compliance policy."
+          ]
         },
         {
           "prompt": "What is required if a staff member needs a temporary hardware token?",
-          "choices": ["Supervisor sign-off", "Buying one at a retail store", "Waiting until June"],
+          "choices": [
+            "Supervisor sign-off approval",
+            "Buying a personal token retail",
+            "Waiting until the June audit",
+            "Submitting a new phone contract"
+          ],
           "answerIndex": 0,
-          "explanation": "The memo states requests for temporary hardware tokens require supervisor sign-off."
+          "explanation": "The memo states requests for temporary hardware tokens require supervisor sign-off.",
+          "choiceRationales": [
+            "Correct. The compliance memo states clearly that requests for temporary hardware security tokens require supervisor sign-off.",
+            "Clinic IT issues approved security hardware rather than asking employees to buy unverified tokens at retail electronics stores.",
+            "The policy takes effect January 15, so waiting until June would leave an employee locked out of scheduling portals for months.",
+            "Hardware tokens exist specifically for staff who cannot or prefer not to use personal phone apps, so no phone contract is required."
+          ]
         }
       ],
       "shadowing": [
@@ -519,24 +961,58 @@
       "title": "Presenting a Constructive Workplace Improvement Proposal",
       "goal": "Frame an operational challenge objectively, propose a practical test, and cite measurable benefits.",
       "vocab": [
-        ["Bottleneck", "A point in a workflow where delays pile up."],
-        ["Pilot", "A small short-term trial to test whether a new idea works well."],
-        ["Feasible", "Practical and realistic given current time, staff, and budget."],
-        ["Metric", "A concrete number used to measure improvement (such as minutes saved)."]
+        [
+          "Bottleneck",
+          "A point in a workflow where delays pile up."
+        ],
+        [
+          "Pilot",
+          "A small short-term trial to test whether a new idea works well."
+        ],
+        [
+          "Feasible",
+          "Practical and realistic given current time, staff, and budget."
+        ],
+        [
+          "Metric",
+          "A concrete number used to measure improvement (such as minutes saved)."
+        ]
       ],
       "passage": "During our morning supply restock, nurses currently spend ten minutes searching unlabeled shelves for gauze and thermometer probes. I propose a two-week pilot adding color-coded bin labels and a laminated restock map inside Closet B. Materials cost under thirty dollars, and we can measure success by timing restocks before and after the pilot.",
       "questions": [
         {
           "prompt": "How does the speaker propose measuring whether the pilot succeeds?",
-          "choices": ["By timing supply restocks before and after adding labels", "By guessing how people feel next year", "By doubling the supply budget"],
-          "answerIndex": 0,
-          "explanation": "Timing restocks before and after creates an objective, measurable metric."
+          "choices": [
+            "By asking staff next year how rested they feel",
+            "By doubling the monthly gauze supply budget",
+            "By counting how many bins fit inside Closet A",
+            "By timing morning restocks before and after labels"
+          ],
+          "answerIndex": 3,
+          "explanation": "Timing restocks before and after creates an objective, measurable metric.",
+          "choiceRationales": [
+            "Waiting a full year for subjective opinions produces vague feedback instead of hard operational evidence on whether restocking sped up.",
+            "Increasing supply spending does not measure whether color-coded bin labels reduced the ten minutes spent searching shelves.",
+            "Counting storage containers in a different closet fails to test whether the Closet B labeling map actually shortened nurse restock time.",
+            "Correct. Comparing timed morning restocks before and after adding labels and the map yields an objective, measurable minutes-saved metric."
+          ]
         },
         {
           "prompt": "Why does calling it a 'two-week pilot under thirty dollars' make the proposal persuasive?",
-          "choices": ["It shows the test is low-risk, affordable, and feasible to try quickly", "It requires hiring five consultants", "It permanently changes every hospital floor without testing"],
-          "answerIndex": 0,
-          "explanation": "Low-cost, time-bounded pilots make it easy for managers to approve practical improvements."
+          "choices": [
+            "It commits the hospital to hiring five outside consultants",
+            "It frames a low-cost, time-bounded test that is easy to try",
+            "It redesigns every clinical floor permanently without review",
+            "It delays operational fixes until next year’s annual budget"
+          ],
+          "answerIndex": 1,
+          "explanation": "Low-cost, time-bounded pilots make it easy for managers to approve practical improvements.",
+          "choiceRationales": [
+            "Outside consulting contracts cost thousands of dollars and slow decisions down, whereas this proposal uses under thirty dollars in basic supplies.",
+            "Correct. Keeping the trial short (two weeks) and affordable (under thirty dollars) proves the idea is low-risk and feasible for managers to approve.",
+            "Making permanent hospital-wide changes without testing risks unintended bottlenecks, which is why starting with a single closet trial works better.",
+            "A low-cost two-week pilot can launch right away out of petty supplies rather than waiting for next year’s formal budget cycle."
+          ]
         }
       ],
       "shadowing": [
@@ -553,24 +1029,58 @@
       "title": "College Lecture Listening & Cornell Note-Taking",
       "goal": "Track academic lecture signposts ('first,' 'in contrast,' 'the key takeaway') and ask seminar questions.",
       "vocab": [
-        ["Signpost", "Spoken transition words showing lecture structure (e.g., 'consequently')."],
-        ["Hypothesis", "A testable scientific prediction evaluated through observation or experiment."],
-        ["Paraphrase", "Restating an academic idea accurately in your own words."],
-        ["Office hours", "Scheduled weekly times when college professors welcome student questions."]
+        [
+          "Signpost",
+          "Spoken transition words showing lecture structure (e.g., 'consequently')."
+        ],
+        [
+          "Hypothesis",
+          "A testable scientific prediction evaluated through observation or experiment."
+        ],
+        [
+          "Paraphrase",
+          "Restating an academic idea accurately in your own words."
+        ],
+        [
+          "Office hours",
+          "Scheduled weekly times when college professors welcome student questions."
+        ]
       ],
       "passage": "In today's environmental science lecture, we compare two wetland restoration methods. First, tidal culvert widening restores natural saltwater flow within months, although bridge engineering costs are higher upfront. By contrast, manual marsh replanting costs less initially but takes three to five summers to stabilize roots. For Friday's quiz, focus on how cost and recovery speed trade off between both approaches.",
       "questions": [
         {
           "prompt": "What clue tells students what will likely appear on Friday's quiz?",
-          "choices": ["The professor signpost 'For Friday's quiz, focus on how cost and recovery speed trade off'", "The greeting at the start of class", "The mention of summer vacation"],
+          "choices": [
+            "The professor cue to focus on cost versus recovery speed",
+            "The brief opening welcome spoken before the slide deck loads",
+            "The casual mention of warm summer months along the coast",
+            "The slide numbering printed in the lower corner of page one"
+          ],
           "answerIndex": 0,
-          "explanation": "Listening for explicit professor signposts like 'focus on' highlights high-priority exam concepts."
+          "explanation": "Listening for explicit professor signposts like 'focus on' highlights high-priority exam concepts.",
+          "choiceRationales": [
+            "Correct. Explicit lecture signposts like telling students what to focus on for Friday’s quiz highlight high-priority concepts directly tested.",
+            "Routine class greetings establish rapport at the start of a seminar but do not signal which academic comparisons will appear on an exam.",
+            "Mentions of summer growing seasons provide background detail on marsh roots rather than acting as an explicit exam-priority signpost.",
+            "Slide page numbers help organize Cornell notes chronologically yet tell you nothing about which trade-off the instructor plans to test."
+          ]
         },
         {
           "prompt": "How do the two restoration methods compare according to the lecture?",
-          "choices": ["Culvert widening recovers faster at higher upfront cost; replanting costs less upfront but takes longer", "Both methods cost identical amounts and finish in one week", "Replanting restores saltwater tides immediately"],
-          "answerIndex": 0,
-          "explanation": "The contrast cue 'By contrast' distinguishes faster/pricier culvert widening from slower/cheaper replanting."
+          "choices": [
+            "Both approaches cost equal amounts and finish within one week",
+            "Manual marsh replanting restores natural saltwater tides faster",
+            "Culvert widening restores faster at higher cost; replanting takes longer",
+            "Culvert widening costs less upfront but takes five summers to work"
+          ],
+          "answerIndex": 2,
+          "explanation": "The contrast cue 'By contrast' distinguishes faster/pricier culvert widening from slower/cheaper replanting.",
+          "choiceRationales": [
+            "The lecture explicitly contrasts the two approaches on both budget and timeline rather than describing them as equal in cost or speed.",
+            "Manual replanting actually takes three to five summers to stabilize roots, whereas tidal culvert widening restores saltwater flow within months.",
+            "Correct. The contrast cue separates faster, higher-upfront-cost culvert widening from lower-initial-cost manual replanting that needs three to five summers.",
+            "This reverses the two trade-offs described in the lecture: culvert widening carries higher upfront engineering costs and recovers within months."
+          ]
         }
       ],
       "shadowing": [
@@ -587,24 +1097,58 @@
       "title": "Resident Morning Care, Consent & Comfort Check",
       "goal": "Knock, introduce yourself clearly, explain care steps before touch, and ask comfort questions warmly.",
       "vocab": [
-        ["Privacy curtain", "The hanging divider closed around a bed before personal care."],
-        ["Gait belt", "A canvas safety belt worn around the waist during transfers."],
-        ["Call light", "The bedside button residents press to summon assistance."],
-        ["Brakes locked", "Wheelchair or bed wheels secured so equipment cannot roll."]
+        [
+          "Privacy curtain",
+          "The hanging divider closed around a bed before personal care."
+        ],
+        [
+          "Gait belt",
+          "A canvas safety belt worn around the waist during transfers."
+        ],
+        [
+          "Call light",
+          "The bedside button residents press to summon assistance."
+        ],
+        [
+          "Brakes locked",
+          "Wheelchair or bed wheels secured so equipment cannot roll."
+        ]
       ],
       "passage": "Knock, knock. Good morning, Mr. Moreau. My name is Nadia, and I am your nursing assistant today. I am closing your privacy curtain now. Are you ready to sit up slowly so we can wash your face and check your blood pressure? Let me know right away if you feel dizzy when we dangle your legs.",
       "questions": [
         {
           "prompt": "What symptom does Nadia ask Mr. Moreau to report immediately when sitting up?",
-          "choices": ["Feeling dizzy", "Feeling bored", "Hearing hallway footsteps"],
-          "answerIndex": 0,
-          "explanation": "Checking for dizziness while dangling prevents falls from orthostatic hypotension."
+          "choices": [
+            "Feeling mildly bored during morning routines",
+            "Feeling dizzy while dangling legs at bedside",
+            "Hearing routine staff footsteps in the hallway",
+            "Noticing cool morning air near the closed window"
+          ],
+          "answerIndex": 1,
+          "explanation": "Checking for dizziness while dangling prevents falls from orthostatic hypotension.",
+          "choiceRationales": [
+            "Boredom is not a fall-risk symptom when moving from lying to sitting; CNAs watch for blood-pressure drops that cause lightheadedness.",
+            "Correct. Asking Mr. Moreau to report dizziness while dangling legs helps prevent fainting and falls caused by sudden orthostatic blood-pressure drops.",
+            "Normal hallway sounds do not indicate physiological instability during a bedside position change from lying down to sitting upright.",
+            "Room air temperature may affect comfort, yet dizziness is the critical safety symptom Nadia asks him to speak up about right away."
+          ]
         },
         {
           "prompt": "How does Nadia show respect before beginning care?",
-          "choices": ["Knocking, introducing herself, closing the curtain, and explaining each step", "Pulling the blanket off silently", "Calling him by room number only"],
-          "answerIndex": 0,
-          "explanation": "Knocking, using the resident name, ensuring privacy, and explaining steps honor OBRA dignity."
+          "choices": [
+            "Pulling the blanket back swiftly without speaking first",
+            "Addressing the resident by room number rather than name",
+            "Leaving the doorway curtain open so coworkers can wave",
+            "Knocking, introducing herself, closing curtains, explaining steps"
+          ],
+          "answerIndex": 3,
+          "explanation": "Knocking, using the resident name, ensuring privacy, and explaining steps honor OBRA dignity.",
+          "choiceRationales": [
+            "Uncovering a resident silently without warning startles them and violates dignity and informed-consent standards before personal care.",
+            "Using a room number instead of a person’s preferred name is dehumanizing and fails basic OBRA resident-rights communication.",
+            "Leaving privacy curtains open exposes a resident during washing and vital-sign checks, breaking mandatory personal privacy protections.",
+            "Correct. Knocking, greeting Mr. Moreau by name, introducing herself, drawing the privacy curtain, and explaining care steps uphold OBRA dignity."
+          ]
         }
       ],
       "shadowing": [
@@ -621,24 +1165,58 @@
       "title": "Reporting Objective Vital Signs & Urgent Changes to a Nurse",
       "goal": "Give a crisp, factual SBAR-style verbal report separating resident quotes from measured numbers.",
       "vocab": [
-        ["Objective sign", "A measured or visible fact such as pulse 112 or redness."],
-        ["Subjective quote", "Exact words a resident says about pain or discomfort."],
-        ["Shortness of breath", "Labored or fast breathing requiring immediate nurse attention."],
-        ["Intake & Output", "Measured fluids drunk and urine voided in milliliters (mL)."]
+        [
+          "Objective sign",
+          "A measured or visible fact such as pulse 112 or redness."
+        ],
+        [
+          "Subjective quote",
+          "Exact words a resident says about pain or discomfort."
+        ],
+        [
+          "Shortness of breath",
+          "Labored or fast breathing requiring immediate nurse attention."
+        ],
+        [
+          "Intake & Output",
+          "Measured fluids drunk and urine voided in milliliters (mL)."
+        ]
       ],
       "passage": "Nurse Chen, I have an urgent update on Ms. Okafor in Room 118 at fourteen thirty. She told me, 'My chest feels tight and I cannot catch my breath.' Her radial pulse is 112, her respirations are 26, and her lips look slightly pale. She is sitting upright with the call light, and I stayed right outside her doorway to alert you.",
       "questions": [
         {
           "prompt": "Which pieces of Nadia report are objective clinical measurements?",
-          "choices": ["Pulse 112, respirations 26, and pale lips at 14:30", "A medical diagnosis of asthma", "A guess about what Ms. Okafor ate yesterday"],
+          "choices": [
+            "Pulse 112, respirations 26, and pale lips at 14:30",
+            "A clinical diagnosis of acute bronchial asthma",
+            "A personal guess about what she ate for lunch",
+            "A family rumor about her childhood allergy shots"
+          ],
           "answerIndex": 0,
-          "explanation": "Measured vital signs, visible pallor, and exact time are verifiable objective observations."
+          "explanation": "Measured vital signs, visible pallor, and exact time are verifiable objective observations.",
+          "choiceRationales": [
+            "Correct. Measured vital signs (pulse 112, respirations 26), visible lip pallor, and the exact timestamp 14:30 are verifiable objective observations.",
+            "Diagnosing asthma lies outside CNA scope of practice; nursing assistants report measurable signs and resident quotes rather than medical diagnoses.",
+            "Speculating about past meals is an unverified guess rather than direct measured evidence observed during the urgent bedside check.",
+            "Unverified secondhand rumors belong nowhere in an urgent SBAR handoff focused on current vital signs and visible respiratory distress."
+          ]
         },
         {
           "prompt": "Why did the CNA keep Ms. Okafor sitting upright?",
-          "choices": ["Upright posture makes breathing easier while waiting for the nurse", "So she can watch hallway traffic", "Because beds cannot lie flat"],
-          "answerIndex": 0,
-          "explanation": "Upright positioning allows full diaphragm expansion during shortness of breath."
+          "choices": [
+            "So she can see staff walking past in the hallway",
+            "Because hospital mattresses cannot adjust flat safely",
+            "Elevated posture eases breathing while awaiting the nurse",
+            "So her radial pulse slows down before the doctor calls"
+          ],
+          "answerIndex": 2,
+          "explanation": "Upright positioning allows full diaphragm expansion during shortness of breath.",
+          "choiceRationales": [
+            "Hallway views are unrelated to urgent respiratory care; upright elevation is chosen strictly to support lung expansion and airway comfort.",
+            "Electric care beds flatten smoothly when needed; Nadia intentionally kept the head elevated because the resident complained of chest tightness.",
+            "Correct. Sitting upright allows gravity to lower abdominal organs and gives the diaphragm fuller expansion room during shortness of breath.",
+            "While relieving breathlessness helps comfort, upright positioning primarily eases chest expansion and oxygen intake rather than artificially altering pulse counts."
+          ]
         }
       ],
       "shadowing": [
@@ -655,24 +1233,58 @@
       "title": "Hotel Guest Check-In, Local Tips & Room Requests",
       "goal": "Welcome Portland visitors warmly, confirm reservation details, and resolve room requests promptly.",
       "vocab": [
-        ["Reservation", "A booked hotel room confirmed under a guest name."],
-        ["Housekeeping", "The team responsible for cleaning rooms and fresh linens."],
-        ["Check-out time", "The morning hour by which departing guests return room keys."],
-        ["Amenities", "Extra hotel features such as Wi-Fi, breakfast, or parking."]
+        [
+          "Reservation",
+          "A booked hotel room confirmed under a guest name."
+        ],
+        [
+          "Housekeeping",
+          "The team responsible for cleaning rooms and fresh linens."
+        ],
+        [
+          "Check-out time",
+          "The morning hour by which departing guests return room keys."
+        ],
+        [
+          "Amenities",
+          "Extra hotel features such as Wi-Fi, breakfast, or parking."
+        ]
       ],
       "passage": "Welcome to Harborview Inn! Let me confirm your reservation for two nights in a queen room with harbor view. Complimentary breakfast is served from six thirty to nine thirty in the lobby dining room, and check-out is at eleven a.m. If you need extra blankets or a quiet room away from the elevator, just dial zero from your room phone.",
       "questions": [
         {
           "prompt": "What are the complimentary breakfast hours at Harborview Inn?",
-          "choices": ["6:30 a.m. to 9:30 a.m.", "8:00 a.m. to noon", "5:00 p.m. to 7:00 p.m."],
-          "answerIndex": 0,
-          "explanation": "The desk agent states breakfast runs from six thirty to nine thirty in the lobby dining room."
+          "choices": [
+            "8:00 a.m. to 12:00 noon",
+            "5:00 p.m. to 7:00 p.m.",
+            "7:00 a.m. to 10:30 a.m.",
+            "6:30 a.m. to 9:30 a.m."
+          ],
+          "answerIndex": 3,
+          "explanation": "The desk agent states breakfast runs from six thirty to nine thirty in the lobby dining room.",
+          "choiceRationales": [
+            "Eight to noon runs past the hotel’s 11:00 a.m. check-out time and does not match the earlier lobby dining schedule announced at check-in.",
+            "Five to seven in the evening describes dinner or evening reception hours rather than morning complimentary breakfast service.",
+            "Seven to ten-thirty shifts the serving window later than the actual Harborview Inn schedule shared by the front-desk agent.",
+            "Correct. The desk agent welcomes the guest and states that complimentary lobby breakfast runs from 6:30 a.m. to 9:30 a.m."
+          ]
         },
         {
           "prompt": "How can a guest request extra blankets quickly?",
-          "choices": ["Dial zero from the room phone", "Mail a letter to corporate headquarters", "Wait until check-out at eleven"],
-          "answerIndex": 0,
-          "explanation": "Dialing zero connects directly to the front desk for immediate guest support."
+          "choices": [
+            "Mail a written request to corporate headquarters",
+            "Dial zero directly from the bedside room telephone",
+            "Wait downstairs until eleven o’clock check-out time",
+            "Leave a handwritten note beside the lobby elevator"
+          ],
+          "answerIndex": 1,
+          "explanation": "Dialing zero connects directly to the front desk for immediate guest support.",
+          "choiceRationales": [
+            "Mailing corporate headquarters takes days and cannot help an overnight hotel guest who needs warm blankets immediately.",
+            "Correct. Dialing zero from the room telephone connects directly to the front desk so housekeeping can deliver blankets or handle room requests promptly.",
+            "Waiting until morning departure defeats the purpose of needing extra blankets to stay warm through the night.",
+            "Leaving unsigned notes in public hallways risks missing staff altogether compared with calling extension zero directly."
+          ]
         }
       ],
       "shadowing": [
@@ -689,24 +1301,58 @@
       "title": "Commercial Kitchen Food-Safety & Allergy Communication",
       "goal": "Communicate severe food allergies accurately and follow safe cooking and holding temperatures.",
       "vocab": [
-        ["Cross-contact", "When a food allergen (like peanuts or shellfish) accidentally touches an allergen-free dish."],
-        ["Danger zone", "Temperatures between 41 F and 135 F where food bacteria multiply fast."],
-        ["Sanitize", "Apply approved kitchen solution after washing to kill surface germs."],
-        ["Allergy alert", "Verbal and ticket warning to kitchen staff about a guest life-threatening allergy."]
+        [
+          "Cross-contact",
+          "When a food allergen (like peanuts or shellfish) accidentally touches an allergen-free dish."
+        ],
+        [
+          "Danger zone",
+          "Temperatures between 41 F and 135 F where food bacteria multiply fast."
+        ],
+        [
+          "Sanitize",
+          "Apply approved kitchen solution after washing to kill surface germs."
+        ],
+        [
+          "Allergy alert",
+          "Verbal and ticket warning to kitchen staff about a guest life-threatening allergy."
+        ]
       ],
       "passage": "Kitchen alert on Table 9: severe shellfish allergy on the grilled salmon plate. Please wash hands, put on fresh gloves, use a clean green cutting board and separate skillet, and confirm the salmon reaches 145 degrees Fahrenheit. Keep cold salads at 41 degrees or below and never let cooked food sit in the temperature danger zone.",
       "questions": [
         {
           "prompt": "What steps protect the Table 9 guest with a severe shellfish allergy?",
-          "choices": ["Wash hands, change gloves, and use a clean separate board and skillet", "Simply scrape shrimp off the same pan", "Serve cold bread only"],
-          "answerIndex": 0,
-          "explanation": "Fresh gloves and clean dedicated utensils prevent life-threatening allergen cross-contact."
+          "choices": [
+            "Scrape shrimp remnants off the hot skillet before searing",
+            "Serve plain cold bread rolls instead of the ordered fish",
+            "Wash hands, swap gloves, and use clean separate utensils",
+            "Rinse the shared cutting board briefly with cold tap water"
+          ],
+          "answerIndex": 2,
+          "explanation": "Fresh gloves and clean dedicated utensils prevent life-threatening allergen cross-contact.",
+          "choiceRationales": [
+            "Microscopic shellfish proteins stay bonded to pans even after scraping, which can trigger deadly anaphylaxis in a severely allergic guest.",
+            "Substituting bread without guest consent ignores their paid meal order instead of preparing the salmon safely using allergen protocols.",
+            "Correct. Thorough handwashing, fresh gloves, a clean green cutting board, and a separate skillet prevent life-threatening allergen cross-contact.",
+            "A quick cold-water rinse without detergent, sanitizing, and dedicated equipment leaves allergenic shellfish residue on the cutting surface."
+          ]
         },
         {
           "prompt": "What temperature range is the food-safety danger zone?",
-          "choices": ["41 F to 135 F", "0 F to 32 F", "165 F to 212 F"],
+          "choices": [
+            "41 F to 135 F",
+            "0 F to 32 F",
+            "165 F to 212 F",
+            "145 F to 165 F"
+          ],
           "answerIndex": 0,
-          "explanation": "Harmful bacteria multiply rapidly between 41 degrees and 135 degrees Fahrenheit."
+          "explanation": "Harmful bacteria multiply rapidly between 41 degrees and 135 degrees Fahrenheit.",
+          "choiceRationales": [
+            "Correct. Between 41°F and 135°F, foodborne bacteria multiply rapidly, so cold dishes must stay at 41°F or below and hot foods at 135°F or above.",
+            "Temperatures at or below 32°F freeze food and keep harmful bacteria dormant rather than allowing rapid microbial growth.",
+            "Temperatures from 165°F to boiling kill foodborne pathogens during active cooking and reheating rather than forming the bacterial danger zone.",
+            "Holding foods between 145°F and 165°F sits safely above the 135°F hot-holding minimum and covers safe internal temperatures for fish and meats."
+          ]
         }
       ],
       "shadowing": [
@@ -723,24 +1369,58 @@
       "title": "Helping Shoppers, Handling Returns & Counting Change",
       "goal": "Greet shoppers helpfully, process receipts accurately, and explain store exchange policies calmly.",
       "vocab": [
-        ["Receipt", "Printed or emailed proof of purchase showing date and payment method."],
-        ["Exchange", "Swapping an item for a different size, color, or replacement."],
-        ["Store credit", "A gift card balance issued when a return lacks an original receipt."],
-        ["Barcode", "Printed lines scanned at the register to pull up the item price."]
+        [
+          "Receipt",
+          "Printed or emailed proof of purchase showing date and payment method."
+        ],
+        [
+          "Exchange",
+          "Swapping an item for a different size, color, or replacement."
+        ],
+        [
+          "Store credit",
+          "A gift card balance issued when a return lacks an original receipt."
+        ],
+        [
+          "Barcode",
+          "Printed lines scanned at the register to pull up the item price."
+        ]
       ],
       "passage": "Hello, welcome in! Are you finding everything alright today? For returns within thirty days with your receipt, we can refund your original payment card or exchange the winter boots for another size right away. Your new total with Maine five-point-five percent sales tax is forty-two dollars and twenty cents. Out of fifty dollars, here is seven dollars and eighty cents change.",
       "questions": [
         {
           "prompt": "What is the store return window for a full refund to the original card with receipt?",
-          "choices": ["Within 30 days", "Within 2 hours only", "Within 5 years"],
-          "answerIndex": 0,
-          "explanation": "The cashier states returns within thirty days with a receipt qualify for a card refund or exchange."
+          "choices": [
+            "Within two hours of leaving the store",
+            "Within thirty days of purchase date",
+            "Within five full calendar years",
+            "Within seven days for holiday boots"
+          ],
+          "answerIndex": 1,
+          "explanation": "The cashier states returns within thirty days with a receipt qualify for a card refund or exchange.",
+          "choiceRationales": [
+            "Two hours is far shorter than the stated policy; shoppers have a full month to bring back unworn items with their receipt.",
+            "Correct. The cashier states that items returned within thirty days with a receipt qualify for a refund to the original card or an exchange.",
+            "Five years far exceeds the store’s stated thirty-day return policy for receiving an original-payment card refund with a receipt.",
+            "Seven days understates the actual month-long thirty-day return window that the cashier explains clearly during customer checkout."
+          ]
         },
         {
           "prompt": "How much change is returned when a customer pays $50.00 for a $42.20 purchase?",
-          "choices": ["$7.80", "$8.20", "$6.80"],
-          "answerIndex": 0,
-          "explanation": "$50.00 minus $42.20 equals exactly $7.80."
+          "choices": [
+            "$8.20",
+            "$6.80",
+            "$7.20",
+            "$7.80"
+          ],
+          "answerIndex": 3,
+          "explanation": "$50.00 minus $42.20 equals exactly $7.80.",
+          "choiceRationales": [
+            "Returning $8.20 overpays the shopper by 40 cents, adding 20 cents instead of subtracting 20 cents when computing $50.00 − $42.20.",
+            "Giving $6.80 shortchanges the customer by a full dollar because borrowing from $50 leaves $49 − $42 = $7, not $6.",
+            "Handing back $7.20 miscalculates the cents ($1.00 − $0.20 = $0.80, not $0.20), shorting the shopper by 60 cents.",
+            "Correct. Subtracting $42.20 from $50.00 yields $7.80 in change ($42.20 + $0.80 = $43.00, plus $7.00 = $50.00)."
+          ]
         }
       ],
       "shadowing": [
@@ -757,24 +1437,58 @@
       "title": "Inventory Stocking, FIFO Rotation & Pricing Accuracy",
       "goal": "Follow First-In, First-Out rotation, report damaged stock, and keep aisles clear for shoppers.",
       "vocab": [
-        ["FIFO", "First-In, First-Out: place older expiration dates in front so fresher items sell later."],
-        ["SKU", "Stock Keeping Unit—the unique code identifying each product size and variety."],
-        ["Out of stock", "An item temporarily sold out on both shelves and backroom pallets."],
-        ["Clearance", "Discounted items marked down to sell remaining seasonal inventory."]
+        [
+          "FIFO",
+          "First-In, First-Out: place older expiration dates in front so fresher items sell later."
+        ],
+        [
+          "SKU",
+          "Stock Keeping Unit—the unique code identifying each product size and variety."
+        ],
+        [
+          "Out of stock",
+          "An item temporarily sold out on both shelves and backroom pallets."
+        ],
+        [
+          "Clearance",
+          "Discounted items marked down to sell remaining seasonal inventory."
+        ]
       ],
       "passage": "When restocking dairy and bakery shelves this morning, always use FIFO rotation: pull older expiration dates forward and slide newer cartons behind them. Keep empty cardboard boxes flattened on the U-boat cart instead of blocking wheelchair aisles. If a shelf price tag does not match the handheld scanner SKU, alert the shift lead immediately.",
       "questions": [
         {
           "prompt": "Where do NEWER expiration dates go under FIFO stocking?",
-          "choices": ["Behind the older dates so older stock sells first", "At the very front edge of the shelf", "Inside the trash bin"],
+          "choices": [
+            "Behind older cartons so older items sell first",
+            "Along the front shelf lip for faster shopper reach",
+            "Inside the backroom disposal bin beside empty wrap",
+            "On the top clearance rack above the dairy case"
+          ],
           "answerIndex": 0,
-          "explanation": "FIFO (First-In, First-Out) puts older sell-by dates in front to prevent food spoilage."
+          "explanation": "FIFO (First-In, First-Out) puts older sell-by dates in front to prevent food spoilage.",
+          "choiceRationales": [
+            "Correct. Under FIFO (First-In, First-Out) rotation, older sell-by dates move forward while newer stock goes behind them so perishables sell before spoiling.",
+            "Placing fresh cartons at the front hides older inventory in the back until it expires, causing costly food waste and safety issues.",
+            "Discarding brand-new stock wastes saleable food; only expired or damaged merchandise leaves the sales floor for disposal.",
+            "Clearance racks hold discounted seasonal stock rather than fresh dairy cartons that belong refrigerated behind older sell-by dates."
+          ]
         },
         {
           "prompt": "Why should flattened boxes stay on the U-boat cart instead of the floor?",
-          "choices": ["To keep aisles safe and accessible for shoppers and wheelchairs", "Because boxes shrink on tile floors", "So scanners can count cardboard"],
-          "answerIndex": 0,
-          "explanation": "Clear aisles prevent tripping injuries and preserve ADA wheelchair access."
+          "choices": [
+            "Because damp tile floors warp folded cardboard boxes",
+            "So handheld scanners can tally empty shipping cartons",
+            "To keep walkways clear and ADA accessible for shoppers",
+            "So night managers can stack fresh dairy on top of them"
+          ],
+          "answerIndex": 2,
+          "explanation": "Clear aisles prevent tripping injuries and preserve ADA wheelchair access.",
+          "choiceRationales": [
+            "Cardboard moisture is not the store safety reason; loose cartons left on aisle floors create immediate tripping and mobility barriers.",
+            "Inventory scanners read product barcodes on shelves rather than counting flattened empty boxes stored on a rolling U-boat cart.",
+            "Correct. Keeping flattened cardboard on the cart prevents customer tripping injuries and maintains unobstructed ADA wheelchair aisle clearance.",
+            "Fresh perishable food is never stored on used shipping cardboard; the U-boat cart keeps pathways clean during stocking shifts."
+          ]
         }
       ],
       "shadowing": [
@@ -791,24 +1505,58 @@
       "title": "Morning Job-Site Safety Briefing & PPE Readiness",
       "goal": "Confirm daily hazards, fall protection, lockout/tagout tags, and required PPE on Maine work sites.",
       "vocab": [
-        ["Hard hat", "Impact-resistant helmet protecting against falling tools or beams."],
-        ["Lockout/Tagout", "Locking and labeling equipment power off during repair so nobody restarts it."],
-        ["Scaffold", "Temporary elevated work platform requiring guardrails or fall harness."],
-        ["Three points of contact", "Keeping two hands and one foot (or two feet and one hand) on a ladder."]
+        [
+          "Hard hat",
+          "Impact-resistant helmet protecting against falling tools or beams."
+        ],
+        [
+          "Lockout/Tagout",
+          "Locking and labeling equipment power off during repair so nobody restarts it."
+        ],
+        [
+          "Scaffold",
+          "Temporary elevated work platform requiring guardrails or fall harness."
+        ],
+        [
+          "Three points of contact",
+          "Keeping two hands and one foot (or two feet and one hand) on a ladder."
+        ]
       ],
       "passage": "Morning crew briefing: today we are framing the second-floor deck and pulling electrical conduit near the north stairwell. Hard hats, safety glasses, and steel-toe boots are mandatory across the entire zone. Never remove another worker's red lockout tag on Panel B, inspect extension cords for frayed jackets, and maintain three points of contact on every ladder climb.",
       "questions": [
         {
           "prompt": "Who is allowed to remove a red lockout/tagout lock on Panel B?",
-          "choices": ["Only the authorized worker who placed it (following lockout rules)", "Any crew member who wants lights turned on fast", "Delivery drivers arriving at lunch"],
-          "answerIndex": 0,
-          "explanation": "Removing another worker lockout tag can electrocute or crush someone servicing live equipment."
+          "choices": [
+            "Any crew member who wants stairwell lighting restored",
+            "A lunchtime delivery driver unloading fresh lumber pallets",
+            "The newest apprentice assigned to sweep the second floor",
+            "The authorized worker who placed it under LOTO rules"
+          ],
+          "answerIndex": 3,
+          "explanation": "Removing another worker lockout tag can electrocute or crush someone servicing live equipment.",
+          "choiceRationales": [
+            "Restoring power for convenience while another tradesperson works on live circuits can cause fatal electrocution or severe shock.",
+            "Outside delivery drivers are unauthorized to touch electrical panels or safety lockout devices anywhere on a construction site.",
+            "Apprentices and bystanders may never bypass another worker’s personal safety tag, regardless of how quickly a task needs power.",
+            "Correct. Under OSHA lockout/tagout rules, each worker controls their own red lock so live power is never restored while someone services Panel B."
+          ]
         },
         {
           "prompt": "What safe climbing rule applies to every job-site ladder?",
-          "choices": ["Maintain three points of contact while climbing", "Carry two buckets of nails in both hands", "Stand on the very top cap step"],
-          "answerIndex": 0,
-          "explanation": "Keeping three points of contact prevents severe ladder falls."
+          "choices": [
+            "Carry two heavy nail buckets upward in both hands",
+            "Keep three points of contact going up or down",
+            "Stand firmly atop the very highest plastic cap step",
+            "Lean outward past the side rails to reach conduit"
+          ],
+          "answerIndex": 1,
+          "explanation": "Keeping three points of contact prevents severe ladder falls.",
+          "choiceRationales": [
+            "Holding buckets in both hands removes hand grip on the rails and makes losing balance almost certain; raise heavy materials with a tool belt or rope.",
+            "Correct. Maintaining three points of contact—two hands and one foot, or two feet and one hand—keeps your body stable and prevents ladder falls.",
+            "Standing on the top cap step destroys stability and violates every OSHA and manufacturer ladder safety warning.",
+            "Overreaching past ladder side rails shifts your center of gravity outward and causes the ladder to tip sideways."
+          ]
         }
       ],
       "shadowing": [
@@ -825,24 +1573,58 @@
       "title": "Tape-Measure Fractions, Tools & Punch-List Updates",
       "goal": "Repeat measurements aloud accurately ('measure twice, cut once') and report completed punch-list tasks.",
       "vocab": [
-        ["Punch list", "A final checklist of small unfinished repairs before project handoff."],
-        ["Level", "A tool checking whether a surface is perfectly horizontal or vertical (plumb)."],
-        ["Flush", "Two adjoining boards or panels lined up completely even with no lip."],
-        ["On center", "Spacing measured from the exact midpoint of one stud to the midpoint of the next."]
+        [
+          "Punch list",
+          "A final checklist of small unfinished repairs before project handoff."
+        ],
+        [
+          "Level",
+          "A tool checking whether a surface is perfectly horizontal or vertical (plumb)."
+        ],
+        [
+          "Flush",
+          "Two adjoining boards or panels lined up completely even with no lip."
+        ],
+        [
+          "On center",
+          "Spacing measured from the exact midpoint of one stud to the midpoint of the next."
+        ]
       ],
       "passage": "Foreman update: we installed the twelve wall studs sixteen inches on center along the east hallway and confirmed every corner is plumb with the four-foot level. Next on the punch list, please cut four cedar trim strips to exactly thirty-six and three-eighths inches—repeat the measurement aloud before cutting so we avoid wasting lumber.",
       "questions": [
         {
           "prompt": "What exact length should each of the four cedar trim strips be cut?",
-          "choices": ["36 and 3/8 inches", "36 and 3/4 inches", "16 inches"],
-          "answerIndex": 0,
-          "explanation": "The foreman specifies thirty-six and three-eighths inches for the four cedar trim strips."
+          "choices": [
+            "36 and 3/4 inches",
+            "16 and 3/8 inches",
+            "36 and 3/8 inches",
+            "48 and 1/2 inches"
+          ],
+          "answerIndex": 2,
+          "explanation": "The foreman specifies thirty-six and three-eighths inches for the four cedar trim strips.",
+          "choiceRationales": [
+            "Cutting at 36 and 3/4 inches leaves every cedar strip three-eighths of an inch too long, forcing recuts and wasting finish lumber.",
+            "Sixteen inches refers to wall-stud spacing rather than the cedar trim strip length requested on the punch list.",
+            "Correct. The foreman specifies cutting all four cedar trim strips to exactly 36 and 3/8 inches and repeating the number aloud first.",
+            "Forty-eight inches matches the length of the four-foot spirit level mentioned earlier, not the finish trim measurement."
+          ]
         },
         {
           "prompt": "What does '16 inches on center' describe?",
-          "choices": ["Spacing from the center of one wall stud to the center of the next", "The thickness of a cedar trim board", "The length of the spirit level"],
+          "choices": [
+            "Distance between one stud midpoint and the next",
+            "Finished edge thickness of a dry cedar trim board",
+            "Overall frame length of the four-foot spirit level",
+            "Total height of the twelve east-hallway wall panels"
+          ],
           "answerIndex": 0,
-          "explanation": "Standard framing spaces studs 16 inches from centerline to centerline."
+          "explanation": "Standard framing spaces studs 16 inches from centerline to centerline.",
+          "choiceRationales": [
+            "Correct. Standard wall framing spaces vertical studs 16 inches on center—measured from the exact midpoint of one stud to the midpoint of the next.",
+            "Trim board thickness is measured in fractions of an inch (such as 3/4 inch) rather than 16-inch centerline layout spacing.",
+            "A four-foot level measures 48 inches long, whereas 16 inches on center specifies repeating wall-stud spacing along the hallway.",
+            "Wall panel height is typically 8 feet or higher; on-center spacing specifically measures horizontal distance between stud centerlines."
+          ]
         }
       ],
       "shadowing": [
@@ -859,24 +1641,58 @@
       "title": "Answering Business Calls & Scheduling Appointments",
       "goal": "Answer phone lines professionally, verify spelling and callback numbers, and take accurate messages.",
       "vocab": [
-        ["Hold", "Pausing a caller briefly after asking permission first."],
-        ["Confirm", "Repeating the date, time, and phone number back to prevent mistakes."],
-        ["Transfer", "Connecting a caller smoothly to another staff extension."],
-        ["Voicemail", "Recorded phone message checked promptly and logged for callback."]
+        [
+          "Hold",
+          "Pausing a caller briefly after asking permission first."
+        ],
+        [
+          "Confirm",
+          "Repeating the date, time, and phone number back to prevent mistakes."
+        ],
+        [
+          "Transfer",
+          "Connecting a caller smoothly to another staff extension."
+        ],
+        [
+          "Voicemail",
+          "Recorded phone message checked promptly and logged for callback."
+        ]
       ],
       "passage": "Good afternoon, Casco Bay Dental Office, this is Sam speaking. How may I assist you today? I can schedule your cleaning for Thursday, April 18 at two fifteen p.m. May I confirm the spelling of your last name and the best mobile number for a text reminder? Thank you—may I place you on a brief hold while I verify your insurance group number?",
       "questions": [
         {
           "prompt": "What polite step should an office receptionist take BEFORE placing a caller on hold?",
-          "choices": ["Ask the caller permission first ('May I place you on a brief hold?')", "Mute the phone silently without warning", "Hang up and hope they call back"],
-          "answerIndex": 0,
-          "explanation": "Asking permission before putting someone on hold shows professionalism and courtesy."
+          "choices": [
+            "Press the mute button silently without warning the patient",
+            "Ask permission first when pausing a patient line briefly",
+            "Disconnect the call and wait for the patient to redial",
+            "Put the speakerphone on loud so the lobby hears the check"
+          ],
+          "answerIndex": 1,
+          "explanation": "Asking permission before putting someone on hold shows professionalism and courtesy.",
+          "choiceRationales": [
+            "Muting silently makes callers think the phone dropped and feels dismissive compared with explaining why you need a brief pause.",
+            "Correct. Politely asking whether you may place someone on a brief hold before pausing the line shows courtesy and professional phone etiquette.",
+            "Hanging up abruptly forces frustrated patients to call back and damages trust in the front desk’s reliability.",
+            "Broadcasting a patient’s name and insurance verification over speakerphone in a waiting room violates healthcare confidentiality."
+          ]
         },
         {
           "prompt": "Why does Sam repeat the appointment date, time, and phone number?",
-          "choices": ["To confirm accuracy and prevent missed appointments or misdialed reminders", "To fill extra time on the line", "Because computers delete Thursday bookings"],
-          "answerIndex": 0,
-          "explanation": "Read-back confirmation catches typos in dates, times, and digits immediately."
+          "choices": [
+            "To stretch phone calls longer during quiet office hours",
+            "Because dental software erases every Thursday appointment",
+            "To avoid typing any contact digits into the booking screen",
+            "To verify accuracy and prevent missed visits or misdials"
+          ],
+          "answerIndex": 3,
+          "explanation": "Read-back confirmation catches typos in dates, times, and digits immediately.",
+          "choiceRationales": [
+            "Brief read-back confirmation takes seconds and prevents costly rescheduling headaches rather than wasting time on the line.",
+            "Scheduling software stores Thursday bookings normally; read-back guards against human hearing or typing errors, not calendar bugs.",
+            "Sam enters the confirmed details into the calendar and reminder system—reading them aloud simply checks that every digit and date matches.",
+            "Correct. Repeating the date, time, and mobile number aloud catches typos immediately, preventing missed visits and misrouted text reminders."
+          ]
         }
       ],
       "shadowing": [
@@ -893,24 +1709,58 @@
       "title": "Managing Shared Calendars & Client Follow-Up Notes",
       "goal": "Document client requests cleanly, protect confidential data, and follow up within promised timelines.",
       "vocab": [
-        ["Confidential", "Private client or employee data that must stay locked and unshared."],
-        ["Turnaround time", "The expected hours or business days to complete a request."],
-        ["Escalation", "Routing a complex billing or legal question to a senior specialist."],
-        ["Follow-up summary", "A brief written recap of agreed next steps after a call or meeting."]
+        [
+          "Confidential",
+          "Private client or employee data that must stay locked and unshared."
+        ],
+        [
+          "Turnaround time",
+          "The expected hours or business days to complete a request."
+        ],
+        [
+          "Escalation",
+          "Routing a complex billing or legal question to a senior specialist."
+        ],
+        [
+          "Follow-up summary",
+          "A brief written recap of agreed next steps after a call or meeting."
+        ]
       ],
       "passage": "After assisting a client by phone or front desk, log a brief factual note in the shared ticket system before moving to the next caller. Record the date, the exact document requested, and our promised two-business-day turnaround time. Never write client Social Security numbers or passwords on loose sticky notes beside a shared monitor.",
       "questions": [
         {
           "prompt": "Why should office staff NEVER write passwords or Social Security numbers on sticky notes?",
-          "choices": ["Loose paper exposes confidential personal data to passersby and identity theft", "Sticky notes lose glue in air conditioning", "Printers cannot scan yellow paper"],
+          "choices": [
+            "Loose paper exposes private client data to passersby",
+            "Yellow paper notes lose stickiness in cool office air",
+            "Shared desktop scanners fail to read handwritten ink",
+            "Office supply budgets ban sticky notes near keyboards"
+          ],
           "answerIndex": 0,
-          "explanation": "Leaving sensitive PII or passwords visible on desks violates privacy and data-security rules."
+          "explanation": "Leaving sensitive PII or passwords visible on desks violates privacy and data-security rules.",
+          "choiceRationales": [
+            "Correct. Leaving passwords or Social Security numbers visible beside a shared monitor breaks privacy rules and opens clients to identity theft.",
+            "Adhesive quality is irrelevant; the strict rule exists to protect confidential personally identifiable information from unauthorized eyes.",
+            "Sensitive credentials should never be scanned or written on desk scraps at all; they belong inside access-controlled, encrypted systems.",
+            "Sticky notes are fine for non-confidential reminders, whereas writing private credentials or SSNs on loose desk paper violates data security."
+          ]
         },
         {
           "prompt": "What three items belong in a clean client follow-up ticket note?",
-          "choices": ["Date, exact request, and promised turnaround timeline", "Personal guesses about the client mood", "Private coworker phone numbers"],
-          "answerIndex": 0,
-          "explanation": "Factual dates, requests, and timelines allow any teammate to follow up seamlessly."
+          "choices": [
+            "Personal opinions about the caller’s tone and mood",
+            "Private home phone numbers for off-duty coworkers",
+            "Date, requested document, and promised turnaround time",
+            "Login passwords needed to open the client’s portal"
+          ],
+          "answerIndex": 2,
+          "explanation": "Factual dates, requests, and timelines allow any teammate to follow up seamlessly.",
+          "choiceRationales": [
+            "Subjective guesses about someone’s mood are unprofessional in shared tickets and distract teammates from completing the actual request.",
+            "Coworkers’ private home phone numbers do not belong in shared client follow-up ticket records and create unnecessary privacy exposure.",
+            "Correct. Logging the date, exact document requested, and promised two-business-day turnaround lets any staff member follow up accurately.",
+            "Client or staff passwords must never be recorded in shared ticket notes, which violates basic workplace cybersecurity standards."
+          ]
         }
       ],
       "shadowing": [

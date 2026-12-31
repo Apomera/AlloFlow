@@ -364,6 +364,10 @@
     "toast_discovery_complete_xp": "🎉 Discovery complete! +20 XP",
     "toast_discovery_complete": "🎉 Discovery complete!",
     "toast_snapshot_saved": "📸 Snapshot saved!",
-    "prover_read_challenge_aria": "Read geometry challenge aloud"
+    "prover_read_challenge_aria": "Read geometry challenge aloud",
+    "sr_sheet_exported": "Exported printable zero-PII Geography Lab Sheet (.html).",
+    "toast_sheet_exported": "Geography Lab Sheet (.html) downloaded",
+    "export_lab_sheet_aria": "Export printable zero-PII Geography Lab Sheet HTML",
+    "export_lab_sheet": "Lab Sheet (.html)"
   }
 }

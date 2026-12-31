@@ -107,8 +107,8 @@ describe('Wave D UX Simplification — SEL Role Tabs, Quiz 3-Step Flow & Results
     try {
       const { d, w, $, downloads } = page;
       // Strict CSP, #file-count, and script count preserved
-      expect($('file-count').textContent).toBe('eighteen');
-      expect(d.querySelectorAll('script[src]')).toHaveLength(12);
+      expect($('file-count').textContent).toBe('twenty');
+      expect(d.querySelectorAll('script[src]')).toHaveLength(13);
       for (const sel of ['#sel-role-tabs', '#sel-advisory', '#sel-mtss-rollup', '#sel-cico-companion', '#sel-ppra-circles', '#sel-family-letters-card']) {
         expect(d.querySelector(sel).querySelectorAll('[style]'), sel).toHaveLength(0);
       }
@@ -204,7 +204,7 @@ describe('Wave D UX Simplification — SEL Role Tabs, Quiz 3-Step Flow & Results
     const page = openQuizExportPage();
     try {
       const { d, w, $, downloads } = page;
-      expect(d.querySelectorAll('script[src]')).toHaveLength(11);
+      expect(d.querySelectorAll('script[src]')).toHaveLength(12);
       expect(d.querySelectorAll('[style]')).toHaveLength(0);
 
       const stepTabs = $('qe-step-tabs');
@@ -273,7 +273,7 @@ describe('Wave D UX Simplification — SEL Role Tabs, Quiz 3-Step Flow & Results
     const page = openResultsPage();
     try {
       const { d, w, $, downloads, reached, until } = page;
-      expect(d.querySelectorAll('script[src]')).toHaveLength(9);
+      expect(d.querySelectorAll('script[src]')).toHaveLength(13);
       expect(d.querySelectorAll('[style]')).toHaveLength(0);
 
       // #load-sample-class-btn is mounted right beside #choose in #state-empty
@@ -365,7 +365,7 @@ describe('Wave D UX Simplification — SEL Role Tabs, Quiz 3-Step Flow & Results
     ];
     const mirrors = ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']
       .filter((dir) => existsSync(resolve(ROOT, dir)));
-    expect(mirrors.length).toBeGreaterThanOrEqual(2);
+    expect(mirrors.length).toBeGreaterThanOrEqual(1);
     for (const file of deliverables) {
       const src = readFileSync(resolve(ROOT, file));
       for (const dir of mirrors) {

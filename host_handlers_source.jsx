@@ -5598,7 +5598,9 @@ const _alloFollowResourceLive = (item, options = {}) => {
       if (!__d.isTeacherMode || !item || !item.id) return false;
       const liveChannel = __d.activeSessionCode || (__d.mbLive && __d.mbMode === 'sync');
       if (!liveChannel) return false;
-      item = __d._alloStudentSafeResources([item])[0];
+      // Reading projection can add an original before the selected adaptation.
+      const requestedId = item.id;
+      item = __d._alloStudentSafeResources([item]).find(resource => resource.id === requestedId);
       if (!item) {
           if (options.blockedToast) __d.addToast(options.blockedToast, 'info');
           return false;
@@ -5618,7 +5620,9 @@ const _alloFollowResourceLive = (item, options = {}) => {
           try {
               const followWrite = () => {
                   const sessionRef = __d.doc(__d.db, 'artifacts', __d.activeSessionAppId || __d.appId, 'public', 'data', 'sessions', __d.activeSessionCode);
-                  return __d.updateDoc(sessionRef, { currentResourceId: item.id });
+                  const follow = __d.liveSessionCommandStateRef?.current?.beginFollow?.(item.id);
+                  const write = patch => __d.updateDoc(sessionRef, patch);
+                  return follow ? follow.commit(write) : write({ currentResourceId: item.id });
               };
               const ST = window.AlloModules && window.AlloModules.SessionTransport;
               authoritativeTask = ST && typeof ST.followResource === 'function'
@@ -6631,39 +6635,21 @@ const handleGenerateWorksheetCover = async (index) => {
   };
 const handleQuizChange = (qIndex, field, value, optIndex = null, isEn = false) => {
     if (!__d.generatedContent || __d.generatedContent.type !== 'quiz') return;
+    if (field === 'correctAnswer') return _commitQuizPatch(qIndex, { correctAnswer: value });
+    if (field === 'question') return _commitQuizPatch(qIndex, { [isEn ? 'question_en' : 'question']: value });
+    if (field === 'option') return _commitQuizPatch(qIndex, q => {
+        if (!Number.isInteger(optIndex) || optIndex < 0 || !Array.isArray(q.options) || optIndex >= q.options.length) return null;
+        if (isEn) {
+            const options_en = Array.isArray(q.options_en) ? q.options_en.slice() : [];
+            options_en[optIndex] = value;
+            return { options_en };
+        }
+        return _quizOptionEdit(q, optIndex, value);
+    });
     const newData = { ...__d.generatedContent?.data };
     const newQuestions = [...newData.questions];
     const updatedQuestion = { ...newQuestions[qIndex] };
-    if (!isEn && (field === 'question' || field === 'option' || field === 'correctAnswer')) {
-        updatedQuestion.factCheck = null;
-        updatedQuestion.keyCheck = null;
-        updatedQuestion.optionFeedback = [];
-    }
-    if (field === 'question') {
-        if (isEn) updatedQuestion.question_en = value;
-        else updatedQuestion.question = value;
-    } else if (field === 'option') {
-        if (isEn) {
-             if (!updatedQuestion.options_en) updatedQuestion.options_en = [];
-             const newOptsEn = [...updatedQuestion.options_en];
-             newOptsEn[optIndex] = value;
-             updatedQuestion.options_en = newOptsEn;
-        } else {
-             const oldOptionValue = updatedQuestion.options[optIndex];
-             // An empty choice and an unset key are both '' in a new assessment.
-             const isCorrectAnswer = oldOptionValue === updatedQuestion.correctAnswer && String(oldOptionValue ?? '').trim() !== '';
-             const newOpts = [...updatedQuestion.options];
-             newOpts[optIndex] = value;
-             updatedQuestion.options = newOpts;
-             const cleared = !String(value ?? '').trim();
-             if (isCorrectAnswer) updatedQuestion.correctAnswer = cleared ? '' : value;
-             if (cleared && Number.isInteger(updatedQuestion.correctIndex) && (isCorrectAnswer || updatedQuestion.correctIndex === optIndex)) {
-                 updatedQuestion.correctIndex = null;
-             }
-        }
-    } else if (field === 'correctAnswer') {
-         updatedQuestion.correctAnswer = value;
-    } else if (field === 'itemType') {
+    if (field === 'itemType') {
          // Phase B (poll subtype): allow switching a question between item types.
          // When switching INTO likert, scrub the correctAnswer field (polls have
          // no correct answer) and ensure a scale shape exists. When switching OUT
@@ -6710,48 +6696,90 @@ const handleQuizChange = (qIndex, field, value, optIndex = null, isEn = false) =
   };
 const handleQuizQuestionAction = async (qIndex, action, payload = null, guard = null) => {
     if (!__d.generatedContent || __d.generatedContent.type !== 'quiz' || !__d.generatedContent.data) return;
-    if (action === 'replace' && guard != null) {
+    // A distinct read-only action is a safe no-op on older hosts as well.
+    if (action === 'preview-change') {
+        if (guard?.previewOnly !== true || !['patch', 'replace', 'restore-question', 'replace-all'].includes(payload?.action)) return false;
+        action = payload.action;
+        payload = payload.value;
+    } else if (guard?.previewOnly === true) return false;
+    if (action === 'patch' && guard == null) {
+        if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return false;
+        return _commitQuizPatch(qIndex, payload);
+    }
+    if ((action === 'restore-question' || action === 'restore-all') && guard == null) return false;
+    if ((action === 'replace-all' || action === 'restore-all') && guard != null) {
+        const source = __d.generatedContent;
+        if (guard.resourceId == null || typeof guard.questionsSignature !== 'string' || typeof guard.requestedMixSignature !== 'string'
+            || !Array.isArray(payload?.questions) || (!payload.questions.length && action !== 'restore-all')
+            || payload.questions.some(q => !q || typeof q !== 'object' || Array.isArray(q))) return false;
+        const { resourceId, questionsSignature, requestedMixSignature } = guard;
+        const matches = item => {
+            if (!item || item.type !== 'quiz' || item.id !== resourceId || !Array.isArray(item.data?.questions)
+                || source._artifactInstanceId && item._artifactInstanceId !== source._artifactInstanceId) return false;
+            try {
+                return JSON.stringify(item.data.questions) === questionsSignature &&
+                    JSON.stringify(item.data.requestedItemTypeMix || null) === requestedMixSignature;
+            } catch (_) { return false; }
+        };
+        if (!matches(source)) return false;
+        const questions = payload.questions.slice();
+        if (guard.previewOnly === true) return { status: 'preview', questions };
+        const apply = item => matches(item) ? _quizWithEditedQuestions(item, questions) : item;
+        __d.setGeneratedContent(apply);
+        _writeHistoryCopy(source, apply);
+        return { status: 'queued' };
+    }
+    if ((action === 'replace' || action === 'patch' || action === 'restore-question') && guard != null) {
         if (!guard || typeof guard !== 'object' || !Number.isInteger(qIndex) || qIndex < 0
             || guard.questionIndex !== qIndex || guard.resourceId == null || !guard.question
             || typeof guard.questionSignature !== 'string' || !payload || typeof payload !== 'object' || Array.isArray(payload)) return false;
         const targetId = String(guard.resourceId);
         const originalQuestion = guard.question;
         const originalSignature = guard.questionSignature;
+        const instance = __d.generatedContent._artifactInstanceId;
+        const restoreMix = action === 'restore-question' && Object.prototype.hasOwnProperty.call(guard, 'restoreRequestedMix');
+        const requestedMix = guard.restoreRequestedMix;
+        const recipeSignature = guard.requestedMixSignature;
+        if ((restoreMix || recipeSignature !== undefined) && typeof recipeSignature !== 'string') return false;
+        if (restoreMix && (guard.retargetMix || requestedMix != null && (typeof requestedMix !== 'object' || Array.isArray(requestedMix)))) return false;
         const matchesTarget = (item, requireIdentity) => {
-            if (!item || item.type !== 'quiz' || String(item.id) !== targetId || !Array.isArray(item.data?.questions)) return false;
+            if (!item || item.type !== 'quiz' || String(item.id) !== targetId || !Array.isArray(item.data?.questions)
+                || instance && item._artifactInstanceId !== instance) return false;
             const question = item.data.questions[qIndex];
             if (!question || requireIdentity && question !== originalQuestion) return false;
-            try { return JSON.stringify(question) === originalSignature; } catch (_) { return false; }
+            try {
+                return JSON.stringify(question) === originalSignature &&
+                    (recipeSignature === undefined || JSON.stringify(item.data.requestedItemTypeMix || null) === recipeSignature);
+            } catch (_) { return false; }
         };
         // The caller may have completed after navigation or a target edit.
         // Recheck now, and again against each latest state inside the updaters.
         if (!matchesTarget(__d.generatedContent, true)) return false;
-        const replacement = { ...payload, type: payload.type || originalQuestion.type || 'mcq', factCheck: null, keyCheck: null };
+        const replacement = action === 'patch' ? _quizPatchedQuestion(originalQuestion, payload, true)
+            : action === 'restore-question' ? { ...payload }
+            : { ...payload, type: payload.type || originalQuestion.type || 'mcq', factCheck: null, keyCheck: null };
+        if (!replacement) return false;
+        if (guard.previewOnly === true) return { status: 'preview', question: replacement };
         const applyReplacement = (item, requireIdentity) => {
             if (!matchesTarget(item, requireIdentity)) return item;
             const questions = item.data.questions.slice();
             questions[qIndex] = { ...replacement };
-            const actualMix = {};
-            questions.forEach(question => {
-                const type = question && question.type || 'mcq';
-                actualMix[type] = (actualMix[type] || 0) + 1;
-            });
-            const data = { ...item.data, questions, actualItemTypeMix: actualMix };
-            // A teacher's deliberate type change becomes the recipe, so the audit
-            // and "fix missing items" do not undo it.
-            if (guard.retargetMix && data.requestedItemTypeMix && typeof data.requestedItemTypeMix === 'object') data.requestedItemTypeMix = { ...actualMix };
-            if (data.requestedItemTypeMix && typeof data.requestedItemTypeMix === 'object') {
-                const keys = new Set([...Object.keys(data.requestedItemTypeMix), ...Object.keys(actualMix)]);
-                data.itemCountMismatch = Array.from(keys).some(key => (data.requestedItemTypeMix[key] || 0) !== (actualMix[key] || 0));
+            if (restoreMix) {
+                const data = { ...item.data };
+                if (requestedMix === undefined) delete data.requestedItemTypeMix;
+                else data.requestedItemTypeMix = requestedMix === null ? null : { ...requestedMix };
+                return _quizWithEditedQuestions({ ...item, data }, questions);
             }
-            return { ...item, data };
+            if (action !== 'replace' && !guard.retargetMix && originalQuestion.type === replacement.type) return { ...item, data: { ...item.data, questions } };
+            return _quizWithEditedQuestions(item, questions, guard.retargetMix);
         };
         __d.setGeneratedContent(previous => applyReplacement(previous, true));
         __d.setHistory(previous => {
             if (!Array.isArray(previous)) return previous;
             // Public ids must identify one saved resource. Do not guess when
             // imported history contains ambiguous copies with the same id.
-            if (previous.filter(item => item && item.type === 'quiz' && String(item.id) === targetId).length !== 1) return previous;
+            if (previous.filter(item => item && item.type === 'quiz' && String(item.id) === targetId &&
+                (!instance || item._artifactInstanceId === instance)).length !== 1) return previous;
             return previous.map(item => applyReplacement(item, false));
         });
         // React may defer or replay the pure updaters. This acknowledges that
@@ -6786,25 +6814,6 @@ const handleQuizQuestionAction = async (qIndex, action, payload = null, guard = 
         newQuestions.splice(qIndex + 1, 0, { ...payload.question, factCheck: null, keyCheck: null });
     } else if (action === 'patch-assessment' && payload && payload.deliverySettings && typeof payload.deliverySettings === 'object') {
         newData.deliverySettings = { ...payload.deliverySettings };
-    } else if (action === 'patch' && newQuestions[index]) {
-        const previousQuestion = newQuestions[index];
-        const patch = payload && typeof payload === 'object' && !Array.isArray(payload) ? payload : {};
-        // A follow-up task does not change the question or verified answer.
-        // Keep any dispute in force while the teacher writes practice guidance.
-        const fields = Object.keys(patch);
-        const practiceOnly = fields.length > 0 && fields.every(field => field === 'transferPrompt' || field === 'transferCriteria');
-        const updatedQuestion = { ...previousQuestion, ...patch, ...(practiceOnly ? {} : { factCheck: null, keyCheck: null }) };
-        const feedbackContentChanged = ['question', 'options', 'correctAnswer', 'correctAnswers', 'correctIndex', 'type', 'itemType'].some(field =>
-            Object.prototype.hasOwnProperty.call(patch, field) && JSON.stringify(previousQuestion[field]) !== JSON.stringify(updatedQuestion[field]));
-        // A teacher can supply reviewed replacement feedback in this same edit.
-        // Otherwise a changed stem, choice list, or key invalidates every old
-        // explanation, even when the replacement list happens to be the same length.
-        const suppliedFeedback = Object.prototype.hasOwnProperty.call(patch, 'optionFeedback')
-            && Array.isArray(patch.optionFeedback) && Array.isArray(updatedQuestion.options)
-            && patch.optionFeedback.length === updatedQuestion.options.length
-            && patch.optionFeedback.every(value => typeof value === 'string');
-        if (feedbackContentChanged && !suppliedFeedback) updatedQuestion.optionFeedback = [];
-        newQuestions[index] = updatedQuestion;
     } else if (action === 'replace' && payload && typeof payload === 'object' && newQuestions[index]) {
         newQuestions[index] = { ...payload, type: payload.type || newQuestions[index].type || 'mcq', factCheck: null, keyCheck: null };
     } else if (action === 'delete' && newQuestions[index]) {
@@ -6830,23 +6839,146 @@ const handleQuizQuestionAction = async (qIndex, action, payload = null, guard = 
     } else {
         return;
     }
-    newData.questions = newQuestions;
-    const actualMix = {};
-    newQuestions.forEach((question) => {
-        const key = question && question.type ? question.type : 'mcq';
-        actualMix[key] = (actualMix[key] || 0) + 1;
-    });
-    newData.actualItemTypeMix = actualMix;
     // Items the teacher adds, copies, or deletes on purpose define the new
     // recipe; otherwise the audit would report them as missing or extra.
-    if (['insert', 'duplicate', 'delete'].includes(action) && newData.requestedItemTypeMix && typeof newData.requestedItemTypeMix === 'object') newData.requestedItemTypeMix = { ...actualMix };
-    if (newData.requestedItemTypeMix && typeof newData.requestedItemTypeMix === 'object') {
-        const keys = new Set([...Object.keys(newData.requestedItemTypeMix), ...Object.keys(actualMix)]);
-        newData.itemCountMismatch = Array.from(keys).some(key => (newData.requestedItemTypeMix[key] || 0) !== (actualMix[key] || 0));
-    }
-    const updatedContent = { ...__d.generatedContent, data: newData };
+    const updatedContent = _quizWithEditedQuestions({ ...__d.generatedContent, data: newData }, newQuestions, ['insert', 'duplicate', 'delete'].includes(action));
     __d.setGeneratedContent(updatedContent);
-    _writeHistoryCopy(__d.generatedContent, item => ({ ...item, data: newData }));
+    _writeHistoryCopy(__d.generatedContent, item => ({ ...item, data: updatedContent.data }));
+  };
+const _quizWithEditedQuestions = (item, questions, retargetMix = false) => {
+    const actual = {};
+    for (const question of questions) {
+        const type = question?.type || 'mcq';
+        actual[type] = (actual[type] || 0) + 1;
+    }
+    const data = { ...item.data, questions, actualItemTypeMix: actual };
+    if (data.requestedItemTypeMix && typeof data.requestedItemTypeMix === 'object') {
+        if (retargetMix) data.requestedItemTypeMix = { ...actual };
+        const types = new Set([...Object.keys(data.requestedItemTypeMix), ...Object.keys(actual)]);
+        data.itemCountMismatch = Array.from(types).some(type => (data.requestedItemTypeMix[type] || 0) !== (actual[type] || 0));
+    }
+    return { ...item, data };
+  };
+// Key text is stored exactly as authored. Never guess between two matching rows.
+const _quizKeyRow = (options, key) => {
+    if (!Array.isArray(options) || typeof key !== 'string' || !key.trim()) return -1;
+    const norm = value => String(value ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
+    const target = norm(key);
+    let found = -1;
+    for (let i = 0; i < options.length; i++) {
+        if (typeof options[i] !== 'string' || norm(options[i]) !== target) continue;
+        if (found !== -1) return -1;
+        found = i;
+    }
+    return found;
+  };
+const _quizStoredChoice = (q, field, key, index) => {
+    const options = q[field];
+    const mcq = field === 'options' && (q.type || 'mcq') === 'mcq';
+    const resolver = mcq && typeof window !== 'undefined' && window.AlloModules?.QuizLiveAggregators?.resolveStoredChoiceIndex;
+    if (typeof resolver === 'function') {
+        const row = resolver(q);
+        if (row >= 0) return options[row];
+    } else if (mcq && typeof window !== 'undefined') {
+        const readSaved = window.AlloModules?.QuizView?.keyQuality?.storedChoice;
+        if (typeof readSaved === 'function') return readSaved(q) ?? '';
+    }
+    const candidates = [q[key], q[index], ...(mcq ? [q.answer, q.correct, q.answerKey] : [])];
+    const raw = candidates.find(value => value != null && String(value).trim());
+    if (Array.isArray(options) && Number.isInteger(raw) && raw >= 0 && raw < options.length) return options[raw];
+    return raw ?? '';
+  };
+const _quizOptionEdit = (q, index, value) => {
+    const options = q.options.slice();
+    const oldKey = _quizStoredChoice(q, 'options', 'correctAnswer', 'correctIndex');
+    options[index] = value;
+    return _quizKeyRow(q.options, oldKey) === index ? { options, correctAnswer: String(value ?? '').trim() ? value : '' } : { options };
+  };
+const _quizPatchedQuestion = (previous, patch, reviewedKey = false) => {
+    if (!previous || !patch || typeof patch !== 'object' || Array.isArray(patch)) return null;
+    const next = { ...previous, ...patch };
+    const has = (object, field) => Object.prototype.hasOwnProperty.call(object, field);
+    const changed = field => previous[field] !== next[field] && JSON.stringify(previous[field]) !== JSON.stringify(next[field]);
+    const type = next.type || 'mcq';
+    const syncChoice = (field, key, index) => {
+        const optionsChanged = changed(field);
+        if (!optionsChanged && !has(patch, key) && !has(patch, index)) return true;
+        const choices = next[field];
+        if (!Array.isArray(choices)) return false;
+        const byIndex = !has(patch, key) && has(patch, index);
+        if (byIndex && patch[index] != null && (!Number.isInteger(patch[index]) || patch[index] < 0 || patch[index] >= choices.length)) return false;
+        const wanted = has(patch, key) ? patch[key] : byIndex ? choices[patch[index]] : _quizStoredChoice(previous, field, key, index);
+        // An unrelated choice edit cannot resolve an ambiguous legacy key.
+        // Keep that value for review instead of blanking all the aliases.
+        if (optionsChanged && !has(patch, key) && !byIndex && String(wanted ?? '').trim() &&
+            _quizKeyRow(previous[field], wanted) < 0) return true;
+        const row = _quizKeyRow(choices, wanted);
+        // A removed answer leaves an empty key for the teacher. An invalid
+        // correction against an unchanged list is rejected in its entirety.
+        if (row < 0 && String(wanted ?? '').trim() && (!optionsChanged || reviewedKey && has(patch, key))) return false;
+        next[key] = row < 0 ? '' : choices[row];
+        if (has(next, index)) next[index] = row < 0 ? null : row;
+        if (type === 'mcq') {
+            // Older offline practice and portfolio readers prefer these aliases.
+            for (const alias of ['correct', 'answer', 'answerKey']) {
+                if (!has(next, alias) || next[alias] != null && typeof next[alias] === 'object') continue;
+                next[alias] = row < 0 ? null : typeof next[alias] === 'number' ? row : choices[row];
+            }
+        }
+        return true;
+    };
+    if (type === 'mcq' && !syncChoice('options', 'correctAnswer', 'correctIndex')) return null;
+    if (type === 'answer-evidence' && (!syncChoice('answerOptions', 'correctAnswer', 'correctIndex') ||
+        !syncChoice('evidenceOptions', 'correctEvidence', 'correctEvidenceIndex'))) return null;
+    if (type === 'multi-select' && has(patch, 'correctAnswers') && !Array.isArray(patch.correctAnswers)) return null;
+    if (type === 'multi-select' && (has(patch, 'correctAnswers') || changed('options')) && Array.isArray(next.correctAnswers)) {
+        const rows = next.correctAnswers.map(key => _quizKeyRow(next.options, key));
+        const valid = !rows.includes(-1) && new Set(rows).size === rows.length;
+        if (!valid && (!changed('options') || reviewedKey && has(patch, 'correctAnswers'))) return null;
+        next.correctAnswers = valid ? rows.map(i => next.options[i]) : [];
+        if (has(next, 'correctIndices')) next.correctIndices = valid ? rows : [];
+    }
+    const keyChanged = ['correctAnswer', 'correctAnswers', 'correctEvidence'].some(changed);
+    const contentChanged = keyChanged || ['question', 'type', 'itemType', 'options', 'answerOptions', 'evidencePrompt', 'evidenceOptions',
+        'correctIndex', 'correctIndices', 'correctEvidenceIndex'].some(changed);
+    if (contentChanged) {
+        next.factCheck = null;
+        next.keyCheck = null;
+        const reviewed = Array.isArray(patch.optionFeedback) && Array.isArray(next.options) &&
+            patch.optionFeedback.length === next.options.length && patch.optionFeedback.every(value => typeof value === 'string');
+        if (!reviewed && (has(next, 'optionFeedback') || type === 'mcq' || type === 'multi-select')) next.optionFeedback = [];
+    }
+    // A reviewed proposal explicitly chooses which explanations travel with
+    // the new answer. Direct typing never silently removes authored text.
+    // The comparison and undo snapshot stay in the teacher's view.
+    if (reviewedKey && keyChanged) {
+        for (const field of ['explanation', 'answerExplanation', 'rationale', 'feedback']) {
+            if (!has(patch, field)) delete next[field];
+        }
+    }
+    return next;
+  };
+const _commitQuizPatch = (index, patch) => {
+    const source = __d.generatedContent;
+    if (!Number.isInteger(index) || index < 0 || source?.type !== 'quiz') return false;
+    const original = source.data?.questions?.[index];
+    const edit = question => _quizPatchedQuestion(question, typeof patch === 'function' ? patch(question) : patch);
+    if (!original) return false;
+    const edited = edit(original);
+    if (!edited) return false;
+    const apply = item => {
+        if (item?.type !== 'quiz' || item.id !== source.id || !Array.isArray(item.data?.questions)
+            || source._artifactInstanceId && source._artifactInstanceId !== item._artifactInstanceId) return item;
+        const current = item.data.questions[index];
+        if (!current || current.id !== original.id || current.type !== original.type || current.question !== original.question) return item;
+        const next = current === original ? edited : edit(current);
+        if (!next) return item;
+        const questions = item.data.questions.slice();
+        questions[index] = next;
+        return next.type === current.type ? { ...item, data: { ...item.data, questions } } : _quizWithEditedQuestions(item, questions);
+    };
+    __d.setGeneratedContent(apply);
+    _writeHistoryCopy(source, apply);
   };
 const _selectQuizFactCheckSource = (rawSource, qItem, maxChars = 60000) => {
       const clean = typeof rawSource === 'string' ? rawSource.trim() : '';
@@ -6975,10 +7107,12 @@ const handleFactCheck = async (qIndex) => {
       const isAe = Boolean(questionData && questionData.type === 'answer-evidence' && Array.isArray(questionData.answerOptions) && questionData.answerOptions.length > 0 && Array.isArray(questionData.evidenceOptions) && questionData.evidenceOptions.length > 0);
       if (!isMcq && !isAe) return;
       const targetId = source.id;
-      const checkedShape = q => q && q.type === 'answer-evidence'
-          ? JSON.stringify([q.type, q.question, q.answerOptions, q.correctAnswer, q.evidencePrompt, q.evidenceOptions, q.correctEvidence])
-          : JSON.stringify([q && q.question, q && q.options, q && q.correctAnswer]);
+      const checkedShape = q => JSON.stringify([q.id, q.type, q.itemType, q.question, q.options, q.answerOptions,
+          q.correctAnswer, q.correctIndex, q.correct, q.answer, q.answerKey, q.evidencePrompt, q.evidenceOptions, q.correctEvidence, q.correctEvidenceIndex, q.sourceEvidence,
+          q.factCheck, q.keyCheck]);
       const checkedSignature = checkedShape(questionData);
+      const checkedAnswer = _quizStoredChoice(questionData, isAe ? 'answerOptions' : 'options', 'correctAnswer', 'correctIndex');
+      const checkedEvidence = isAe ? _quizStoredChoice(questionData, 'evidenceOptions', 'correctEvidence', 'correctEvidenceIndex') : '';
       __d.setIsFactChecking(prev => ({ ...prev, [qIndex]: true }));
       try {
           const resolvedSourceText = _resolveQuizSourceText(source, __d);
@@ -7003,12 +7137,12 @@ const handleFactCheck = async (qIndex) => {
             Part 1 — Question: "${questionData.question}"
             Answer Options:
             ${questionData.answerOptions.map((option, optionIdx) => (optionIdx + 1) + '. ' + option).join('\n            ')}
-            Indicated Correct Answer: "${questionData.correctAnswer}"
+            Indicated Correct Answer: "${checkedAnswer}"
 
             Part 2 — Evidence Prompt: "${questionData.evidencePrompt || 'Which evidence best supports your answer?'}"
             Evidence Options:
             ${questionData.evidenceOptions.map((option, optionIdx) => (optionIdx + 1) + '. ' + option).join('\n            ')}
-            Indicated Correct Evidence: "${questionData.correctEvidence}"
+            Indicated Correct Evidence: "${checkedEvidence}"
 
             Task:
             ${verifyTask}
@@ -7032,7 +7166,7 @@ const handleFactCheck = async (qIndex) => {
             Question: "${questionData.question}"
             Options:
             ${questionData.options.map((option, optionIdx) => (optionIdx + 1) + '. ' + option).join('\n            ')}
-            Indicated Correct Answer: "${questionData.correctAnswer}",
+            Indicated Correct Answer: "${checkedAnswer}",
             Task:
             ${verifyTask}
             Output Requirements:
@@ -7053,11 +7187,26 @@ const handleFactCheck = async (qIndex) => {
             ${xlateLine}
           `;
           const result = await __d.callGemini(prompt);
+          // A recheck can be the only copy of the answer explanation. Never replace
+          // it (or a disputed verdict) with a blank, a protocol marker or an error object.
+          if (typeof result !== 'string' || !result.replace(/\[\[\s*KEY\s*:[^\]\n]*\]\]/gi, '').trim()) {
+              if (typeof __d.addToast === 'function') __d.addToast(__d.t('common.seed_check_failed'), 'error');
+              return;
+          }
           const keyQuality = window.AlloModules && window.AlloModules.QuizView && window.AlloModules.QuizView.keyQuality;
           let keyCheck = null;
           try { keyCheck = keyQuality && typeof keyQuality.readFactCheck === 'function' ? keyQuality.readFactCheck(result, questionData) : null; } catch (_) {}
+          // A provider failure can also arrive as ordinary text. Keep a
+          // prior evaluation when the reply has no recognized verdict.
+          if ((questionData.factCheck || questionData.keyCheck) &&
+              !(keyCheck?.status === 'confirmed' || keyCheck?.status === 'disputed' ||
+                (!keyCheck && /^\s*\[\[\s*KEY\s*:\s*(?:CONFIRMED|DISPUTED(?:\s*:\s*\d+)?)\s*\]\]/i.test(result)))) {
+              if (typeof __d.addToast === 'function') __d.addToast(__d.t('common.seed_check_failed'), 'error');
+              return;
+          }
           const applyCheck = item => {
-              if (!item || item.id !== targetId || item.type !== 'quiz' || !item.data || !Array.isArray(item.data.questions)) return item;
+              if (!item || item.id !== targetId || item.type !== 'quiz' || !item.data || !Array.isArray(item.data.questions)
+                  || source._artifactInstanceId && item._artifactInstanceId !== source._artifactInstanceId) return item;
               const current = item.data.questions[qIndex];
               if (!current || checkedShape(current) !== checkedSignature) return item;
               const questions = item.data.questions.slice();
@@ -7065,7 +7214,10 @@ const handleFactCheck = async (qIndex) => {
               return { ...item, data: { ...item.data, questions } };
           };
           __d.setGeneratedContent(applyCheck);
-          __d.setHistory(prev => prev.map(applyCheck));
+          _writeHistoryCopy(source, applyCheck);
+          // The teacher can compare the wording once the exact check lands.
+          // No prior notes are attached to a question or shared with students.
+          return { status: 'queued', factCheck: result, keyCheck };
       } catch (err) {
            __d.warnLog("Unhandled error:", err);
       } finally {
@@ -7976,7 +8128,7 @@ const onUndoAnalysisSourceEdit = (resourceId) => {
     __d.setInputText(previous => previous === top.correctedText ? top.previousText : previous);
     return { ok: true, sourceRestored };
   };
-const handleAiRefineSource = async () => {
+const handleAiRefineSource = async (options = {}) => {
       if (!__d.generatedContent || __d.generatedContent.type !== 'analysis' || !__d.sourceRefineInstruction.trim()) return;
       const refineResourceId = __d.generatedContent.id;
       const expectedText = __d.generatedContent.data ? __d.generatedContent.data.originalText : undefined;
@@ -8005,6 +8157,11 @@ const handleAiRefineSource = async () => {
               __d.warnLog("Refinement rejected: empty or drastic length change", lengthRatio);
               __d.addToast(__d.t('analysis.refine_rejected'), "warning");
               return;
+          }
+          // The review UI owns this proposal until the teacher chooses Save.
+          // Older callers that do not request a preview keep their undo path.
+          if (options?.previewOnly === true) {
+              return { ok: true, resourceId: refineResourceId, original: currentText, corrected: refined };
           }
           // Id-bound and revision-checked: a late result never lands on another resource or over newer edits.
           if (!onCorrectAnalysisText(refineResourceId, expectedText, refined, [])) {
@@ -9421,6 +9578,8 @@ const broadcastInteractiveOrganizer = async (type, activityConfig = null) => {
     const previousType = __d.activeInteractiveOrganizerTypeRef.current || __d.sessionData?.interactiveOrganizer?.type || null;
     __d.setInteractiveOrganizerSync({ status: type ? 'starting' : 'stopping', type: type || previousType, activityId: null, error: null });
     __d.addToast(type ? _alloW2T("host_handlers.ui.starting_the_student_activity", "Starting the student activity…") : _alloW2T("host_handlers.ui.stopping_the_student_activity", "Stopping the student activity…"), 'info');
+    // Supersede an older resource that is still being prepared for Mailbox.
+    __d.interactiveOrganizerWriteQueueRef.activityVersion = (__d.interactiveOrganizerWriteQueueRef.activityVersion || 0) + 1;
     const previousWrite = __d.interactiveOrganizerWriteQueueRef.current;
     let releaseWrite;
     __d.interactiveOrganizerWriteQueueRef.current = new Promise(resolve => { releaseWrite = resolve; });
@@ -9463,6 +9622,7 @@ const broadcastInteractiveOrganizer = async (type, activityConfig = null) => {
       await window.__alloWriteToSession(sessionRef, { interactiveOrganizer });
       // Keep the acknowledged identity synchronously: React state and provider snapshots can lag the queue.
       __d.activeInteractiveOrganizerTypeRef.activityId = activityId;
+      __d.activeInteractiveOrganizerTypeRef.resourceId = type ? resourceId : null;
       __d.activeInteractiveOrganizerTypeRef.armedAt = armedAt;
       __d.activeInteractiveOrganizerTypeRef.sessionKey = targetAppId + '/' + launchSessionCode;
       if (type) {
@@ -10174,9 +10334,12 @@ const describeSavedFollowUpLiveFailure = (reason) => {
   };
 const pushResourceToMailbox = async (targetItem, opts = {}) => {
       if (!__d.mbLive || !__d.mbConfig?.url) return;
-      const candidates = __d._alloStudentSafeResources(__d.history);
-      const item = __d._alloStudentSafeResources([targetItem])[0]
-          || __d._alloStudentSafeResources([__d.generatedContent])[0] || candidates[candidates.length - 1];
+      const requested = targetItem || __d.generatedContent;
+      let item = requested?.id && __d._alloStudentSafeResources([requested]).find(resource => resource.id === requested.id);
+      if (!item && !targetItem) {
+          const candidates = __d._alloStudentSafeResources(__d.history);
+          item = candidates[candidates.length - 1];
+      }
       if (!item) {
           if (!opts.silentTeacher) __d.addToast((tr => tr('host.toast.open_a_student_safe_resource_first_then_push', 'Open a student-safe resource first, then push it to the class.'))(typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : (_, f) => f), 'info');
           return;
@@ -10188,7 +10351,14 @@ const pushResourceToMailbox = async (targetItem, opts = {}) => {
       )) return;
       if (!opts.silentTeacher) __d.setMbBusy(true);
       try {
-          const { rtcCount } = await __d._mbPushOneResource(item, opts);
+          const follow = opts.open !== false && !opts.quiet && __d.activeSessionCode && __d._alloMbBridgeActive()
+              ? __d.liveSessionCommandStateRef?.current?.beginFollow?.(item.id) : null;
+          const isCurrent = () => follow.current() && (!opts.isCurrent || opts.isCurrent());
+          const { rtcCount, published } = await __d._mbPushOneResource(item, follow ? { ...opts, isCurrent } : opts);
+          if (follow && published !== false && isCurrent()) {
+              const ref = __d.doc(__d.db, 'artifacts', __d.activeSessionAppId || __d.appId, 'public', 'data', 'sessions', __d.activeSessionCode);
+              await follow.commit(patch => __d.updateDoc(ref, patch), { onlyRelease: true, isCurrent });
+          }
           if (!opts.silentTeacher) {
               const total = Object.keys(__d.mbRoster).length;
               __d.addToast(_alloW2T("host_handlers.ui.pushed", "Pushed \"") + (item.title || item.type) + '" — ' + rtcCount + (" " + _alloW2T("host_handlers.ui.instant", "instant,") + " ") + Math.max(0, total - rtcCount) + (" " + _alloW2T("host_handlers.ui.via_mailbox", "via mailbox.")), 'success');
@@ -10497,9 +10667,13 @@ const printQrSheet = (svg, heading, detail, modeLabel, fallbackCode = '') => {
           return;
       }
       try { popup.opener = null; } catch (_) {}
+      const sanitizeHtml = (rawDoc) => String(rawDoc == null ? '' : rawDoc)
+          .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
+          .replace(/<(?:iframe|object|embed|applet)\b[^>]*>[\s\S]*?<\/(?:iframe|object|embed|applet)>/gi, '')
+          .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '');
       try {
           if (typeof popup.document.open === 'function') popup.document.open();
-          popup.document.write(html);
+          popup.document.write(sanitizeHtml(html));
           popup.document.close();
           setTimeout(() => { try { popup.focus(); popup.print(); } catch (_) {} }, 250);
       } catch (_) {
@@ -12019,30 +12193,28 @@ const moveItem = (e, itemInstanceId, direction, adjacentInstanceId) => {
     }
   };
 const handleQuizBulkOptionChange = (updates) => {
-    if (!__d.generatedContent || __d.generatedContent.type !== 'quiz') return;
-    if (!Array.isArray(updates) || updates.length === 0) return;
-    const newData = { ...__d.generatedContent?.data };
-    const newQuestions = [...newData.questions];
-    updates.forEach((u) => {
-        if (!u || typeof u.qIdx !== 'number' || typeof u.optIdx !== 'number' || !u.newText) return;
-        const q = newQuestions[u.qIdx];
-        if (!q || !Array.isArray(q.options)) return;
-        const updatedQuestion = { ...q };
-        const oldVal = updatedQuestion.options[u.optIdx];
-        const wasCorrect = oldVal === updatedQuestion.correctAnswer && String(oldVal ?? '').trim() !== '';
-        const newOpts = [...updatedQuestion.options];
-        newOpts[u.optIdx] = u.newText;
-        updatedQuestion.options = newOpts;
-        if (wasCorrect) updatedQuestion.correctAnswer = u.newText;
-        if (oldVal !== u.newText) updatedQuestion.optionFeedback = [];
-        updatedQuestion.factCheck = null;
-        updatedQuestion.keyCheck = null;
-        newQuestions[u.qIdx] = updatedQuestion;
-    });
-    newData.questions = newQuestions;
-    const updatedContent = { ...__d.generatedContent, data: newData };
-    __d.setGeneratedContent(updatedContent);
-    _writeHistoryCopy(__d.generatedContent, item => ({ ...item, data: newData }));
+    const source = __d.generatedContent;
+    if (source?.type !== 'quiz' || !Array.isArray(source.data?.questions) || !Array.isArray(updates) || !updates.length) return;
+    const apply = item => {
+        if (item?.type !== 'quiz' || item.id !== source.id || !Array.isArray(item.data?.questions)
+            || source._artifactInstanceId && source._artifactInstanceId !== item._artifactInstanceId) return item;
+        const questions = item.data.questions.slice();
+        let changed = false;
+        for (const u of updates) {
+            if (!Number.isInteger(u?.qIdx) || !Number.isInteger(u.optIdx) || u.optIdx < 0 || typeof u.newText !== 'string' || !u.newText.trim()) continue;
+            const q = questions[u.qIdx];
+            if (!Array.isArray(q?.options) || u.optIdx >= q.options.length) continue;
+            const original = source.data.questions[u.qIdx], current = item.data.questions[u.qIdx];
+            if (current !== original && JSON.stringify(current) !== JSON.stringify(original)) continue;
+            const next = _quizPatchedQuestion(q, _quizOptionEdit(q, u.optIdx, u.newText));
+            if (!next || q.correctAnswer && !next.correctAnswer) continue;
+            questions[u.qIdx] = next;
+            changed = true;
+        }
+        return changed ? { ...item, data: { ...item.data, questions } } : item;
+    };
+    __d.setGeneratedContent(apply);
+    _writeHistoryCopy(source, apply);
   };
 const handleQuizImageRefine = (qIndex, target, optIndex, newDataUrl) => {
     if (!__d.generatedContent || __d.generatedContent.type !== 'quiz') return;

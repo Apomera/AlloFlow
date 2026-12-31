@@ -64,6 +64,44 @@ const RubricRow = ({ entries }) => React.createElement(
   )),
 );
 
+describe('the compiled adapted-text grade scale', () => {
+  const show = rubric => {
+    const code = readFileSync('view_simplified_module.js', 'utf8');
+    const from = code.indexOf('function SimplifiedReadingRubric(');
+    const end = code.indexOf('function _ensureSimplifiedViewA11yCss(', from);
+    expect(from).toBeGreaterThan(0);
+    expect(end).toBeGreaterThan(from);
+    const Component = new Function('React', 'simplifiedAiText', code.slice(from, end) + '\nreturn SimplifiedReadingRubric;')(React, simplifiedAiText);
+    const viewText = (key, fallback, values) => fallback.replace(/\{(\w+)\}/g, (_, name) => values[name]);
+    mount(React.createElement(Component, { rubric, grade:'5th Grade', viewText }));
+  };
+
+  it('draws a point when the distance is zero and includes both edges of the target band', () => {
+    show({ vocabulary: {score:'0',reason:{text:'The term is explained.'}}, sentenceStructure:{score:-1}, conceptDensity:{score:1} });
+    expect(host.textContent).toContain('0 matches 5th Grade.');
+    expect(host.textContent).toContain('−1 to +1 are on target');
+    expect(host.textContent).toContain('Vocabulary On target · 0');
+    expect(host.textContent).toContain('The term is explained.');
+    expect(host.querySelectorAll('[data-rubric-fit="within"]')).toHaveLength(3);
+    expect([...host.querySelectorAll('[data-rubric-marker]')].map(m=>m.style.left)).toEqual(['50%','40%','60%']);
+  });
+
+  it('describes both directions in words and only plots finite scores on the scale', () => {
+    show({ vocabulary:{score:-5}, sentenceStructure:{score:'+5'}, conceptDensity:{score:6,reason:'Check the comparison.'} });
+    expect(host.textContent).toContain('Easier · -5');
+    expect(host.textContent).toContain('Harder · +5');
+    expect(host.textContent).toContain('Concept density Not assessed');
+    expect(host.textContent).toContain('Check the comparison.');
+    expect([...host.querySelectorAll('[data-rubric-marker]')].map(m=>m.style.left)).toEqual(['0%','100%']);
+  });
+
+  it('shows no axis, target message or dots when every value is missing', () => {
+    show({ vocabulary: null, sentenceStructure: {score:''}, conceptDensity: {score:false} });
+    expect(host.querySelectorAll('[data-rubric-fit="missing"]')).toHaveLength(3);
+    expect(host.querySelector('[data-rubric-scale],[data-rubric-track],[data-rubric-axis]')).toBeNull();
+  });
+});
+
 describe('simplifiedAiText', () => {
   it('passes a normal reason through unchanged', () => {
     expect(simplifiedAiText('Sentences are short and concrete.')).toBe('Sentences are short and concrete.');

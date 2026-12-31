@@ -13,10 +13,14 @@
     "vi",
     "zh",
     "ln",
-    "rw"
+    "rw",
+    "km",
+    "rn",
+    "ps",
+    "fa"
   ],
-  "intakeAddress": "14 Locust St, Portland, ME 04101",
-  "honestTranslationNote": "Community translations cover all 12 official Portland Public Schools vital-document languages to support adult learners; native-speaker review and phrasing suggestions from PAE staff, tutors, and community members are always welcome.",
+  "intakeAddress": "PAE Learning Lab · Room 2 · 14 Locust St, Portland, ME 04101",
+  "honestTranslationNote": "Community translations cover all 16 Portland Adult Education learner languages (the 12 official Portland Public Schools vital-document languages plus Khmer, Kirundi, Pashto, and Persian); native-speaker review and phrasing updates from PAE staff, tutors, and community partners are always welcome.",
   "i18n": {
     "en": {
       "code": "en",
@@ -34,7 +38,7 @@
         "completeLesson": "Complete Lesson",
         "lessonComplete": "Lesson Complete!",
         "browseAllTabs": "Browse All 8 Studio Tabs",
-        "printProgressSlip": "Print My Progress & TVM Slip",
+        "printProgressSlip": "Print my record",
         "openFullActivity": "Open Full Activity",
         "dayLabel": "Day {n}",
         "statusCompleted": "Completed",
@@ -43,12 +47,12 @@
         "listenEnglish": "Listen (English)",
         "listenNative": "Listen ({lang})",
         "minutesShort": "~{min} min",
-        "tvmUnitLabel": "TVM Unit",
-        "intakeSignOff": "Bring this slip to 14 Locust St, Portland, ME for PAE intake & TVM credit.",
+        "tvmUnitLabel": "Practice topics",
+        "intakeSignOff": "For help, visit the Learning Lab in Room 2 at 14 Locust St. Share your progress only if you want to.",
         "paths": {
           "newcomer-starter": {
             "title": "Newcomer & Waitlist Starter",
-            "summary": "Audio-first alphabet, survival sight words, Portland safety signs, and 12-language everyday phrases.",
+            "summary": "Audio-first alphabet, survival sight words, Portland safety signs, and 16-language everyday phrases.",
             "levelBadge": "Pre-Lit / EFL 1–2"
           },
           "work-portland-life": {
@@ -61,7 +65,8 @@
             "summary": "All 100 USCIS civics prompts (with 65/20 markers), reading/writing dictation, N-400, and Maine BMV road signs.",
             "levelBadge": "USCIS + BMV"
           }
-        }
+        },
+        "practiceOnly": "This is a personal record of independent practice. Official attendance and academic credit require program verification."
       }
     },
     "fr": {
@@ -80,7 +85,7 @@
         "completeLesson": "Terminer la leçon",
         "lessonComplete": "Leçon terminée !",
         "browseAllTabs": "Parcourir les 8 onglets du studio",
-        "printProgressSlip": "Imprimer ma fiche de progrès et TVM",
+        "printProgressSlip": "Imprimer mon carnet",
         "openFullActivity": "Ouvrir l’activité complète",
         "dayLabel": "Jour {n}",
         "statusCompleted": "Terminé",
@@ -89,12 +94,12 @@
         "listenEnglish": "Écouter (anglais)",
         "listenNative": "Écouter ({lang})",
         "minutesShort": "~{min} min",
-        "tvmUnitLabel": "Unité TVM",
-        "intakeSignOff": "Apportez cette fiche au 14 Locust St, Portland, ME pour l’accueil PAE et vos crédits TVM.",
+        "tvmUnitLabel": "Thèmes travaillés",
+        "intakeSignOff": "Pour obtenir de l’aide, rendez-vous au Learning Lab, salle 2, 14 Locust St. Partagez vos progrès seulement si vous le souhaitez.",
         "paths": {
           "newcomer-starter": {
             "title": "Débutant et liste d’attente",
-            "summary": "Alphabet audio, mots essentiels, panneaux de sécurité à Portland et phrases quotidiennes en 12 langues.",
+            "summary": "Alphabet audio, mots essentiels, panneaux de sécurité à Portland et phrases quotidiennes en 16 langues.",
             "levelBadge": "Pré-alpha / EFL 1–2"
           },
           "work-portland-life": {
@@ -107,7 +112,8 @@
             "summary": "Les 100 questions civiques USCIS (repères 65/20), lecture/dictée, N-400 et panneaux routiers du Maine BMV.",
             "levelBadge": "USCIS + BMV"
           }
-        }
+        },
+        "practiceOnly": "Ce carnet est personnel et retrace mon travail autonome. Le programme doit valider toute présence officielle et tout crédit scolaire."
       }
     },
     "pt": {
@@ -126,7 +132,7 @@
         "completeLesson": "Concluir Lição",
         "lessonComplete": "Lição Concluída!",
         "browseAllTabs": "Ver Todos os 8 Separadores do Estúdio",
-        "printProgressSlip": "Imprimir o Meu Progresso e Ficha TVM",
+        "printProgressSlip": "Imprimir meu registro",
         "openFullActivity": "Abrir Atividade Completa",
         "dayLabel": "Dia {n}",
         "statusCompleted": "Concluído",
@@ -135,12 +141,12 @@
         "listenEnglish": "Ouvir (Inglês)",
         "listenNative": "Ouvir ({lang})",
         "minutesShort": "~{min} min",
-        "tvmUnitLabel": "Unidade TVM",
-        "intakeSignOff": "Traga esta folha para 14 Locust St, Portland, ME para registo PAE e crédito TVM.",
+        "tvmUnitLabel": "Temas praticados",
+        "intakeSignOff": "Para receber ajuda, visite o Learning Lab na sala 2, 14 Locust St. Compartilhe seu progresso apenas se quiser.",
         "paths": {
           "newcomer-starter": {
             "title": "Iniciante e Lista de Espera",
-            "summary": "Alfabeto em áudio, palavras essenciais, sinais de segurança em Portland e frases do dia a dia em 12 línguas.",
+            "summary": "Alfabeto em áudio, palavras essenciais, sinais de segurança em Portland e frases do dia a dia em 16 línguas.",
             "levelBadge": "Pré-Lit / EFL 1–2"
           },
           "work-portland-life": {
@@ -153,7 +159,8 @@
             "summary": "Todas as 100 perguntas de civismo USCIS (marcadores 65/20), leitura/ditado, N-400 e sinais de trânsito BMV do Maine.",
             "levelBadge": "USCIS + BMV"
           }
-        }
+        },
+        "practiceOnly": "Este é um registro pessoal de estudo independente. A frequência oficial e os créditos acadêmicos exigem verificação pelo programa."
       }
     },
     "es": {
@@ -172,7 +179,7 @@
         "completeLesson": "Completar Lección",
         "lessonComplete": "¡Lección Completada!",
         "browseAllTabs": "Explorar las 8 Pestañas del Estudio",
-        "printProgressSlip": "Imprimir Mi Progreso y Comprobante TVM",
+        "printProgressSlip": "Imprimir mi registro",
         "openFullActivity": "Abrir Actividad Completa",
         "dayLabel": "Día {n}",
         "statusCompleted": "Completado",
@@ -181,12 +188,12 @@
         "listenEnglish": "Escuchar (Inglés)",
         "listenNative": "Escuchar ({lang})",
         "minutesShort": "~{min} min",
-        "tvmUnitLabel": "Unidad TVM",
-        "intakeSignOff": "Traiga este comprobante a 14 Locust St, Portland, ME para registro de PAE y crédito TVM.",
+        "tvmUnitLabel": "Temas practicados",
+        "intakeSignOff": "Para recibir ayuda, visite el Learning Lab en la sala 2, 14 Locust St. Comparta sus avances solo si lo desea.",
         "paths": {
           "newcomer-starter": {
             "title": "Inicio para Recién Llegados y Lista de Espera",
-            "summary": "Alfabeto con audio, palabras esenciales, señales de seguridad de Portland y frases diarias en 12 idiomas.",
+            "summary": "Alfabeto con audio, palabras esenciales, señales de seguridad de Portland y frases diarias en 16 idiomas.",
             "levelBadge": "Pre-Lit / EFL 1–2"
           },
           "work-portland-life": {
@@ -199,7 +206,8 @@
             "summary": "Las 100 preguntas cívicas de USCIS (marcas 65/20), lectura y dictado, N-400 y señales viales del BMV de Maine.",
             "levelBadge": "USCIS + BMV"
           }
-        }
+        },
+        "practiceOnly": "Este es un registro personal de práctica independiente. El programa debe verificar la asistencia oficial y los créditos académicos."
       }
     },
     "ar": {
@@ -218,7 +226,7 @@
         "completeLesson": "إكمال الدرس",
         "lessonComplete": "اكتمل الدرس!",
         "browseAllTabs": "تصفّح جميع تبويبات المختبر الثمانية",
-        "printProgressSlip": "طباعة ملخص تقدّمي وإيصال TVM",
+        "printProgressSlip": "طباعة سجلي",
         "openFullActivity": "افتح النشاط الكامل",
         "dayLabel": "اليوم {n}",
         "statusCompleted": "مكتمل",
@@ -227,12 +235,12 @@
         "listenEnglish": "استمع (بالإنجليزية)",
         "listenNative": "استمع ({lang})",
         "minutesShort": "~{min} د",
-        "tvmUnitLabel": "وحدة TVM",
-        "intakeSignOff": "أحضر هذه الورقة إلى 14 Locust St, Portland, ME للتسجيل في PAE واحتساب ساعات TVM.",
+        "tvmUnitLabel": "موضوعات التدريب",
+        "intakeSignOff": "للمساعدة، زُر مختبر التعلّم في الغرفة ٢ في 14 Locust St. شارك تقدّمك فقط إذا أردت.",
         "paths": {
           "newcomer-starter": {
             "title": "مسار المبتدئين وقائمة الانتظار",
-            "summary": "الحروف الصوتية، كلمات البقاء اليومية، لافتات السلامة في بورتلاند وعبارات يومية بـ 12 لغة.",
+            "summary": "الحروف الصوتية، كلمات البقاء اليومية، لافتات السلامة في بورتلاند وعبارات يومية بـ 16 لغة.",
             "levelBadge": "ما قبل القراءة / EFL 1–2"
           },
           "work-portland-life": {
@@ -245,7 +253,8 @@
             "summary": "جميع أسئلة التربية المدنية الـ 100 لـ USCIS (مع علامات 65/20)، القراءة والإملاء، N-400 وإشارات مرور مين.",
             "levelBadge": "USCIS + BMV"
           }
-        }
+        },
+        "practiceOnly": "هذا سجل شخصي للتدريب الفردي. يتطلب اعتماد الحضور والساعات الدراسية رسميًا تحقق البرنامج منهما."
       }
     },
     "so": {
@@ -264,7 +273,7 @@
         "completeLesson": "Dhammee Casharka",
         "lessonComplete": "Casharka Waad Dhammaysay!",
         "browseAllTabs": "Eeg Dhammaan 8-da Qaybood ee Istuudiyaha",
-        "printProgressSlip": "Daabac Horumarkayga iyo Warqadda TVM",
+        "printProgressSlip": "Daabac diiwaankayga",
         "openFullActivity": "Fur Hawsha Oo Dhan",
         "dayLabel": "Maalinta {n}",
         "statusCompleted": "La dhammeeyay",
@@ -273,12 +282,12 @@
         "listenEnglish": "Dhegeyso (Ingiriisi)",
         "listenNative": "Dhegeyso ({lang})",
         "minutesShort": "~{min} daq",
-        "tvmUnitLabel": "Cutubka TVM",
-        "intakeSignOff": "Warqaddan gee 14 Locust St, Portland, ME si loogu diiwaangeliyo saacadaha PAE iyo TVM.",
+        "tvmUnitLabel": "Mawduucyada tababarka",
+        "intakeSignOff": "Haddii aad rabto caawimo, tag Learning Lab, qolka 2, 14 Locust St. Horumarkaaga la wadaag qof kale haddii aad rabto oo keliya.",
         "paths": {
           "newcomer-starter": {
             "title": "Bilowga Cusub iyo Liiska Sugitaanka",
-            "summary": "Alifbeetada codka leh, erayada muhiimka ah, calaamadaha badbaadada Portland iyo weedho 12 luqadood ah.",
+            "summary": "Alifbeetada codka leh, erayada muhiimka ah, calaamadaha badbaadada Portland iyo weedho 16 luqadood ah.",
             "levelBadge": "Bilow / EFL 1–2"
           },
           "work-portland-life": {
@@ -291,7 +300,8 @@
             "summary": "Dhammaan 100-ka su’aalood ee USCIS (calaamadaha 65/20), akhriska iyo qorista, N-400 iyo calaamadaha waddooyinka BMV Maine.",
             "levelBadge": "USCIS + BMV"
           }
-        }
+        },
+        "practiceOnly": "Kani waa diiwaankaaga gaarka ah ee tababarka madaxbannaan. Barnaamijka ayaa xaqiijiya xaadiritaanka rasmiga ah iyo dhibcaha waxbarasho."
       }
     },
     "sw": {
@@ -310,7 +320,7 @@
         "completeLesson": "Kamilisha Somo",
         "lessonComplete": "Somo Limekamilika!",
         "browseAllTabs": "Vinjari Vichupo Vyote 8 vya Studio",
-        "printProgressSlip": "Chapisha Maendeleo Yangu na Karatasi ya TVM",
+        "printProgressSlip": "Chapisha rekodi yangu",
         "openFullActivity": "Fungua Zoezi Kamili",
         "dayLabel": "Siku ya {n}",
         "statusCompleted": "Imekamilika",
@@ -319,12 +329,12 @@
         "listenEnglish": "Sikiliza (Kiingereza)",
         "listenNative": "Sikiliza ({lang})",
         "minutesShort": "~dak {min}",
-        "tvmUnitLabel": "Sehemu ya TVM",
-        "intakeSignOff": "Leta karatasi hii 14 Locust St, Portland, ME kwa usajili wa PAE na alama za TVM.",
+        "tvmUnitLabel": "Mada za mazoezi",
+        "intakeSignOff": "Ukitaka msaada, tembelea Learning Lab katika chumba cha 2, 14 Locust St. Shiriki maendeleo yako ukipenda tu.",
         "paths": {
           "newcomer-starter": {
             "title": "Mwanzo kwa Wageni na Orodha ya Kusubiri",
-            "summary": "Alfabeti ya sauti, maneno muhimu ya kila siku, alama za usalama za Portland na misemo ya lugha 12.",
+            "summary": "Alfabeti ya sauti, maneno muhimu ya kila siku, alama za usalama za Portland na misemo ya lugha 16.",
             "levelBadge": "Awali / EFL 1–2"
           },
           "work-portland-life": {
@@ -337,7 +347,8 @@
             "summary": "Maswali yote 100 ya uraia wa USCIS (alama za 65/20), kusoma na kuandika, N-400 na alama za barabarani za BMV Maine.",
             "levelBadge": "USCIS + BMV"
           }
-        }
+        },
+        "practiceOnly": "Hii ni rekodi binafsi ya mazoezi ya kujitegemea. Programu yako ya masomo lazima ithibitishe mahudhurio rasmi na alama za masomo."
       }
     },
     "ht": {
@@ -356,7 +367,7 @@
         "completeLesson": "Fini Leson",
         "lessonComplete": "Leson Fini!",
         "browseAllTabs": "Gade Tout 8 Onglè Estidyo a",
-        "printProgressSlip": "Enprime Pwogrè Mwen ak Fèy TVM",
+        "printProgressSlip": "Enprime dosye mwen",
         "openFullActivity": "Ouvri Aktivite Konplè a",
         "dayLabel": "Jou {n}",
         "statusCompleted": "Fini",
@@ -365,12 +376,12 @@
         "listenEnglish": "Koute (Anglè)",
         "listenNative": "Koute ({lang})",
         "minutesShort": "~{min} min",
-        "tvmUnitLabel": "Inite TVM",
-        "intakeSignOff": "Pote fèy sa a nan 14 Locust St, Portland, ME pou enskripsyon PAE ak kredi TVM.",
+        "tvmUnitLabel": "Sijè pou pratike",
+        "intakeSignOff": "Pou jwenn èd, ale nan Learning Lab, sal 2, 14 Locust St. Pataje pwogrè w sèlman si w vle.",
         "paths": {
           "newcomer-starter": {
             "title": "Kòmansman pou Nouvo Vini ak Lis Datant",
-            "summary": "Alfabè ak odyo, mo esansyèl, panno sekirite Portland ak fraz chak jou nan 12 lang.",
+            "summary": "Alfabè ak odyo, mo esansyèl, panno sekirite Portland ak fraz chak jou nan 16 lang.",
             "levelBadge": "Pre-Lit / EFL 1–2"
           },
           "work-portland-life": {
@@ -383,7 +394,8 @@
             "summary": "Tout 100 kesyon sivik USCIS (mak 65/20), lekti ak dikte, N-400 ak panno sikilasyon BMV Maine.",
             "levelBadge": "USCIS + BMV"
           }
-        }
+        },
+        "practiceOnly": "Sa se yon dosye pèsonèl pou pratik ou fè poukont ou. Se pwogram ou an ki dwe verifye prezans ofisyèl ak kredi pou kou yo."
       }
     },
     "vi": {
@@ -402,7 +414,7 @@
         "completeLesson": "Hoàn Thành Bài Học",
         "lessonComplete": "Đã Hoàn Thành Bài Học!",
         "browseAllTabs": "Xem Tất Cả 8 Thẻ Thực Hành",
-        "printProgressSlip": "In Tiến Độ & Phiếu TVM Của Tôi",
+        "printProgressSlip": "In hồ sơ của tôi",
         "openFullActivity": "Mở Hoạt Động Đầy Đủ",
         "dayLabel": "Ngày {n}",
         "statusCompleted": "Hoàn thành",
@@ -411,12 +423,12 @@
         "listenEnglish": "Nghe (Tiếng Anh)",
         "listenNative": "Nghe ({lang})",
         "minutesShort": "~{min} phút",
-        "tvmUnitLabel": "Đơn vị TVM",
-        "intakeSignOff": "Mang phiếu này đến 14 Locust St, Portland, ME để ghi danh PAE và tính giờ TVM.",
+        "tvmUnitLabel": "Chủ đề luyện tập",
+        "intakeSignOff": "Nếu cần hỗ trợ, hãy đến Learning Lab, phòng 2, tại 14 Locust St. Bạn chỉ chia sẻ tiến độ khi muốn.",
         "paths": {
           "newcomer-starter": {
             "title": "Khởi Đầu Cho Người Mới & Danh Sách Chờ",
-            "summary": "Bảng chữ cái có âm thanh, từ thiết yếu, biển báo an toàn ở Portland và câu giao tiếp 12 ngôn ngữ.",
+            "summary": "Bảng chữ cái có âm thanh, từ thiết yếu, biển báo an toàn ở Portland và câu giao tiếp 16 ngôn ngữ.",
             "levelBadge": "Cơ bản / EFL 1–2"
           },
           "work-portland-life": {
@@ -429,7 +441,8 @@
             "summary": "Đủ 100 câu công dân USCIS (dấu 65/20), luyện đọc/chính tả, N-400 và biển báo giao thông BMV Maine.",
             "levelBadge": "USCIS + BMV"
           }
-        }
+        },
+        "practiceOnly": "Đây là hồ sơ tự học cá nhân. Chương trình học phải xác nhận chuyên cần chính thức và tín chỉ."
       }
     },
     "zh": {
@@ -448,7 +461,7 @@
         "completeLesson": "完成本课",
         "lessonComplete": "本课已完成！",
         "browseAllTabs": "浏览全部 8 个学习标签页",
-        "printProgressSlip": "打印我的进度与 TVM 凭证",
+        "printProgressSlip": "打印我的记录",
         "openFullActivity": "打开完整练习",
         "dayLabel": "第 {n} 天",
         "statusCompleted": "已完成",
@@ -457,12 +470,12 @@
         "listenEnglish": "收听（英语）",
         "listenNative": "收听（{lang}）",
         "minutesShort": "约 {min} 分钟",
-        "tvmUnitLabel": "TVM 单元",
-        "intakeSignOff": "请携带此表前往 14 Locust St, Portland, ME 办理 PAE 登记与 TVM 学时认证。",
+        "tvmUnitLabel": "练习主题",
+        "intakeSignOff": "如需帮助，请前往 14 Locust St 的学习室（2 号房间）。您可以自行决定是否分享学习进度。",
         "paths": {
           "newcomer-starter": {
             "title": "新移民与候补入门路径",
-            "summary": "语音字母表、日常高频词、波特兰安全标识和 12 种语言日常实用短语。",
+            "summary": "语音字母表、日常高频词、波特兰安全标识和 16 种语言日常实用短语。",
             "levelBadge": "零基础 / EFL 1–2"
           },
           "work-portland-life": {
@@ -475,7 +488,8 @@
             "summary": "全部 100 道 USCIS 公民题（含 65/20 标记）、读写听写、N-400 模拟与缅因州 BMV 交通标志。",
             "levelBadge": "USCIS + BMV"
           }
-        }
+        },
+        "practiceOnly": "这是个人自主练习记录。正式出勤和学分须由课程负责人核实。"
       }
     },
     "ln": {
@@ -494,7 +508,7 @@
         "completeLesson": "Silisa Liteya",
         "lessonComplete": "Liteya Esili!",
         "browseAllTabs": "Tala Biteni Nyonso 8 ya Studio",
-        "printProgressSlip": "Bimisa Lokasa ya Bokoli mpe TVM",
+        "printProgressSlip": "Bimisa mokanda na ngai na papye",
         "openFullActivity": "Fungola Ngalasisi Mobimba",
         "dayLabel": "Mokolo {n}",
         "statusCompleted": "Esili",
@@ -503,12 +517,12 @@
         "listenEnglish": "Yoka (Anglais)",
         "listenNative": "Yoka ({lang})",
         "minutesShort": "~min {min}",
-        "tvmUnitLabel": "Eteni ya TVM",
-        "intakeSignOff": "Mema lokasa oyo na 14 Locust St, Portland, ME mpo na kokomisa PAE mpe ngonga ya TVM.",
+        "tvmUnitLabel": "Makambo ya komeka",
+        "intakeSignOff": "Mpo na lisalisi, yá na Learning Lab, na shambrɛ 2, 14 Locust St. Lakisá bokoli na yo kaka soki olingi.",
         "paths": {
           "newcomer-starter": {
             "title": "Ebandeli ya Bapaya mpe Molongo ya Kozela",
-            "summary": "Alfabɛ na mongongo, maloba ya ntina, bilembo ya bobateli ya Portland mpe maloba ya mikolo nyonso na minoko 12.",
+            "summary": "Alfabɛ na mongongo, maloba ya ntina, bilembo ya bobateli ya Portland mpe maloba ya mikolo nyonso na minoko 16.",
             "levelBadge": "Ebandeli / EFL 1–2"
           },
           "work-portland-life": {
@@ -521,7 +535,8 @@
             "summary": "Mituna nyonso 100 ya USCIS (bilembo 65/20), kotanga mpe kokoma, N-400 mpe bilembo ya nzela ya Maine BMV.",
             "levelBadge": "USCIS + BMV"
           }
-        }
+        },
+        "practiceOnly": "Oyo ezali mokanda na yo ya boyekoli oyo osali yo moko. Programme ya kelasi nde esengeli kondimisa bozali na yo na kelasi mpe bapwɛ ya kelasi."
       }
     },
     "rw": {
@@ -540,7 +555,7 @@
         "completeLesson": "Soza Isomo",
         "lessonComplete": "Isomo Rirangiye!",
         "browseAllTabs": "Reba Ibice Byose 8 bya Studio",
-        "printProgressSlip": "Sohora Impapuro y’Iterambere na TVM",
+        "printProgressSlip": "Sohora inyandiko yanjye ku rupapuro",
         "openFullActivity": "Fungura Umwitozo Wose",
         "dayLabel": "Umunsi wa {n}",
         "statusCompleted": "Byarangiye",
@@ -549,12 +564,12 @@
         "listenEnglish": "Umva (Icyongereza)",
         "listenNative": "Umva ({lang})",
         "minutesShort": "~imin {min}",
-        "tvmUnitLabel": "Igice cya TVM",
-        "intakeSignOff": "Zana iyi mpapuro kuri 14 Locust St, Portland, ME kwiyandikisha muri PAE no kubarirwa amasaha ya TVM.",
+        "tvmUnitLabel": "Ingingo z’imyitozo",
+        "intakeSignOff": "Niba ukeneye ubufasha, jya muri Learning Lab mu cyumba cya 2 kuri 14 Locust St. Erekana aho ugeze ari uko ubishaka gusa.",
         "paths": {
           "newcomer-starter": {
             "title": "Intangiriro y’Abashya n’Urutonde rwo Gutegereza",
-            "summary": "Inyuguti zifite amajwi, amagambo y’ingenzi, ibyapa by’umutekano i Portland n’interuro za buri munsi mu ndimi 12.",
+            "summary": "Inyuguti zifite amajwi, amagambo y’ingenzi, ibyapa by’umutekano i Portland n’interuro za buri munsi mu ndimi 16.",
             "levelBadge": "Intangiriro / EFL 1–2"
           },
           "work-portland-life": {
@@ -567,7 +582,196 @@
             "summary": "Ibibazo byose 100 bya USCIS (ibirango 65/20), gusoma no kwandika, N-400 n’ibyapa by’umuhanda bya Maine BMV.",
             "levelBadge": "USCIS + BMV"
           }
-        }
+        },
+        "practiceOnly": "Iyi ni inyandiko yawe y’imyitozo wikoreye. Gahunda y’amasomo ni yo igomba kwemeza ko witabiriye amasomo ku mugaragaro n’amanota y’amasomo."
+      }
+    },
+    "km": {
+      "code": "km",
+      "nativeName": "ខ្មែរ",
+      "dir": "ltr",
+      "strings": {
+        "sectionTitle": "ផ្លូវសិក្សាប្រចាំថ្ងៃដែលមានការណែនាំ",
+        "sectionSubtitle": "ជ្រើសរើសផ្លូវមួយ ហើយអនុវត្ត ៤ ជំហានខ្លីៗរៀងរាល់ថ្ងៃ។",
+        "tagline": "១៥ នាទី/ថ្ងៃ · ដំណើរការក្រៅបណ្តាញលើទូរសព្ទរបស់អ្នក",
+        "startLesson": "ចាប់ផ្តើមមេរៀន",
+        "continueLesson": "បន្តមេរៀន",
+        "stepOf4": "ជំហានទី {step} ក្នុងចំណោម 4",
+        "back": "ត្រឡប់ក្រោយ",
+        "nextStep": "ជំហានបន្ទាប់",
+        "completeLesson": "បញ្ចប់មេរៀន",
+        "lessonComplete": "បានបញ្ចប់មេរៀនហើយ!",
+        "browseAllTabs": "មើលផ្ទាំងសិក្សាទាំង ៨",
+        "printProgressSlip": "បោះពុម្ពកំណត់ត្រារបស់ខ្ញុំ",
+        "openFullActivity": "បើកសកម្មភាពពេញលេញ",
+        "dayLabel": "ថ្ងៃទី {n}",
+        "statusCompleted": "បានបញ្ចប់",
+        "statusCurrent": "កំពុងសិក្សា",
+        "statusUpNext": "បន្ទាប់",
+        "listenEnglish": "ស្តាប់ (ភាសាអង់គ្លេស)",
+        "listenNative": "ស្តាប់ ({lang})",
+        "minutesShort": "~{min} នាទី",
+        "tvmUnitLabel": "ប្រធានបទហ្វឹកហាត់",
+        "intakeSignOff": "សម្រាប់ជំនួយ សូមមកកាន់ Learning Lab បន្ទប់លេខ 2 នៅ 14 Locust St។ ចែករំលែកវឌ្ឍនភាពរបស់អ្នកតែនៅពេលអ្នកចង់ប៉ុណ្ណោះ។",
+        "paths": {
+          "newcomer-starter": {
+            "title": "ផ្លូវចាប់ផ្តើមសម្រាប់អ្នកមកថ្មី និងបញ្ជីរង់ចាំ",
+            "summary": "អក្សរតាមសំឡេង ពាក្យប្រចាំថ្ងៃ ស្លាកសុវត្ថិភាព Portland និងឃ្លាប្រចាំថ្ងៃ ១៦ ភាសា។",
+            "levelBadge": "មូលដ្ឋាន / EFL 1–2"
+          },
+          "work-portland-life": {
+            "title": "ការងារ និងជីវិតនៅ Portland",
+            "summary": "សន្ទនាសម្តែងតួកន្លែងធ្វើការ ឯកសារ CASAS ពិតប្រាកដ ជំនាញឌីជីថល Northstar និងសម្ភាសន៍ NMRC។",
+            "levelBadge": "EFL 3–4"
+          },
+          "citizenship-driving": {
+            "title": "សញ្ជាតិអាមេរិក និងការបើកបរនៅ Maine",
+            "summary": "១០០ សំណួរពលរដ្ឋវិទ្យា USCIS (មានសញ្ញា 65/20) អាន/សរសេរ N-400 និងស្លាកផ្លូវ Maine BMV។",
+            "levelBadge": "USCIS + BMV"
+          }
+        },
+        "practiceOnly": "នេះជាកំណត់ត្រាផ្ទាល់ខ្លួននៃការហ្វឹកហាត់ឯករាជ្យ។ វត្តមានផ្លូវការ និងក្រេឌីតសិក្សាតម្រូវឱ្យមានការផ្ទៀងផ្ទាត់ពីកម្មវិធីសិក្សា។"
+      }
+    },
+    "rn": {
+      "code": "rn",
+      "nativeName": "Kirundi",
+      "dir": "ltr",
+      "strings": {
+        "sectionTitle": "Inzira z’ivyigwa vya buri musi",
+        "sectionSubtitle": "Hitamwo inzira imwe ukurikire intambwe 4 ngufi buri musi.",
+        "tagline": "Iminota 15 ku musi · Bikora ata internet kuri telefone yawe",
+        "startLesson": "Tangura icigwa",
+        "continueLesson": "Bandanya icigwa",
+        "stepOf4": "Intambwe {step} kuri 4",
+        "back": "Subira inyuma",
+        "nextStep": "Intambwe ikurikira",
+        "completeLesson": "Heza icigwa",
+        "lessonComplete": "Icigwa caheze!",
+        "browseAllTabs": "Raba ibice vyose 8 vyo kwiga",
+        "printProgressSlip": "Sohora icegeranyo canje",
+        "openFullActivity": "Ugurura igikorwa cose",
+        "dayLabel": "Umusi wa {n}",
+        "statusCompleted": "Vyaheze",
+        "statusCurrent": "Biriko birakorwa",
+        "statusUpNext": "Ibikurikira",
+        "listenEnglish": "Umviriza (Icongereza)",
+        "listenNative": "Umviriza ({lang})",
+        "minutesShort": "~iminota {min}",
+        "tvmUnitLabel": "Ivyigwa vyo kwimenyereza",
+        "intakeSignOff": "Ukeneye ubufasha, genda kuri Learning Lab mu cumba ca 2 kuri 14 Locust St. Sangiza iterambere ryawe gusa iyo ubishaka.",
+        "paths": {
+          "newcomer-starter": {
+            "title": "Intango ku bashasha n’abarindiriye ishure",
+            "summary": "Indome n’amajwi, amajambo ya misi yose, ibimenyetso vy’umutekano vya Portland n’amajambo mu ndimi 16.",
+            "levelBadge": "Intango / EFL 1–2"
+          },
+          "work-portland-life": {
+            "title": "Akazi n’ubuzima i Portland",
+            "summary": "Ibiganiro vyo ku kazi, inyandiko za CASAS, ubumenyi bwa mudasobwa Northstar n’ibiganiro vy’akazi NMRC.",
+            "levelBadge": "EFL 3–4"
+          },
+          "citizenship-driving": {
+            "title": "Ubwenegihugu no kugendesha imodoka muri Maine",
+            "summary": "Ibibazo 100 vya USCIS (harimwo 65/20), gusoma no kwandika, N-400 n’ibimenyetso vy’ibarabara vya Maine BMV.",
+            "levelBadge": "USCIS + BMV"
+          }
+        },
+        "practiceOnly": "Iki ni icegeranyo cawe c’umwimenyerezo wigenzura. Kwitaba amasomo n’amanota yemewe vyemezwa n’ishure gusa."
+      }
+    },
+    "ps": {
+      "code": "ps",
+      "nativeName": "پښتو",
+      "dir": "rtl",
+      "strings": {
+        "sectionTitle": "د ورځنۍ زده کړې لارښوونیزې لارې",
+        "sectionSubtitle": "یوه لاره وټاکئ او هره ورځ ۴ لنډ ګامونه تعقیب کړئ.",
+        "tagline": "ورځ کې ۱۵ دقیقې · ستاسو پر موبایل آفلاین کار کوي",
+        "startLesson": "درس پیل کړئ",
+        "continueLesson": "درس ته دوام ورکړئ",
+        "stepOf4": "له 4 څخه {step} ګام",
+        "back": "شاته",
+        "nextStep": "بل ګام",
+        "completeLesson": "درس بشپړ کړئ",
+        "lessonComplete": "درس بشپړ شو!",
+        "browseAllTabs": "ټول ۸ درسي ټبونه وګورئ",
+        "printProgressSlip": "زما ریکارډ چاپ کړئ",
+        "openFullActivity": "بشپړ فعالیت پرانیزئ",
+        "dayLabel": "{n} ورځ",
+        "statusCompleted": "بشپړ شوی",
+        "statusCurrent": "اوسنی",
+        "statusUpNext": "راتلونکی",
+        "listenEnglish": "واورئ (انګلیسي)",
+        "listenNative": "واورئ ({lang})",
+        "minutesShort": "~{min} دقیقې",
+        "tvmUnitLabel": "د تمرین موضوعات",
+        "intakeSignOff": "د مرستې لپاره په 14 Locust St کې د Learning Lab دویمې خونې ته ورشئ. خپل پرمختګ یوازې هغه وخت شریک کړئ که وغواړئ.",
+        "paths": {
+          "newcomer-starter": {
+            "title": "د نوي راغلو او انتظار لیست پیل",
+            "summary": "غږیزه الفبا، ورځنۍ کلمې، د پورټلنډ د خوندیتوب نښې او په ۱۶ ژبو ورځنۍ جملې.",
+            "levelBadge": "لومړنی / EFL 1–2"
+          },
+          "work-portland-life": {
+            "title": "کار او په پورټلنډ کې ژوند",
+            "summary": "د کارځای رول لوبول، د CASAS ریښتیني اسناد، د Northstar ډیجیټل مهارتونه او د NMRC مرکې.",
+            "levelBadge": "EFL 3–4"
+          },
+          "citizenship-driving": {
+            "title": "تابعیت او په مېن کې موټر چلول",
+            "summary": "د USCIS ټولې ۱۰۰ مدني پوښتنې (له 65/20 نښو سره)، لوستل او لیکل، N-400 او د Maine BMV د سړک نښې.",
+            "levelBadge": "USCIS + BMV"
+          }
+        },
+        "practiceOnly": "دا د خپلواک تمرین شخصي ریکارډ دی. رسمي حاضري او تعلیمي اعتبار د پروګرام تایید ته اړتیا لري."
+      }
+    },
+    "fa": {
+      "code": "fa",
+      "nativeName": "فارسی",
+      "dir": "rtl",
+      "strings": {
+        "sectionTitle": "مسیرهای راهنمای یادگیری روزانه",
+        "sectionSubtitle": "یک مسیر را انتخاب کنید و روزانه ۴ گام کوتاه را دنبال کنید.",
+        "tagline": "۱۵ دقیقه در روز · آفلاین روی گوشی شما کار می‌کند",
+        "startLesson": "شروع درس",
+        "continueLesson": "ادامهٔ درس",
+        "stepOf4": "گام {step} از 4",
+        "back": "بازگشت",
+        "nextStep": "گام بعدی",
+        "completeLesson": "تکمیل درس",
+        "lessonComplete": "درس کامل شد!",
+        "browseAllTabs": "مشاهدهٔ همهٔ ۸ بخش آموزشی",
+        "printProgressSlip": "چاپ گزارش من",
+        "openFullActivity": "باز کردن فعالیت کامل",
+        "dayLabel": "روز {n}",
+        "statusCompleted": "تکمیل‌شده",
+        "statusCurrent": "در حال انجام",
+        "statusUpNext": "بعدی",
+        "listenEnglish": "گوش دادن (انگلیسی)",
+        "listenNative": "گوش دادن ({lang})",
+        "minutesShort": "~{min} دقیقه",
+        "tvmUnitLabel": "موضوعات تمرینی",
+        "intakeSignOff": "برای دریافت کمک به Learning Lab در اتاق ۲، نشانی 14 Locust St مراجعه کنید. پیشرفت خود را فقط در صورت تمایل به اشتراک بگذارید.",
+        "paths": {
+          "newcomer-starter": {
+            "title": "مسیر آغازین تازه‌واردان و فهرست انتظار",
+            "summary": "الفبای صوتی، واژگان کاربردی، تابلوهای ایمنی پورتلند و عبارت‌های روزمره به ۱۶ زبان.",
+            "levelBadge": "مقدماتی / EFL 1–2"
+          },
+          "work-portland-life": {
+            "title": "کار و زندگی در پورتلند",
+            "summary": "ایفای نقش محیط کار، اسناد واقعی CASAS، مهارت‌های دیجیتال Northstar و مصاحبه‌های NMRC.",
+            "levelBadge": "EFL 3–4"
+          },
+          "citizenship-driving": {
+            "title": "شهروندی و رانندگی در ایالت مین",
+            "summary": "هر ۱۰۰ پرسش مدنی USCIS (با نشانه‌های 65/20)، دیکته و خواندن، N-400 و تابلوهای رانندگی Maine BMV.",
+            "levelBadge": "USCIS + BMV"
+          }
+        },
+        "practiceOnly": "این یک گزارش شخصی از تمرین مستقل است. حضور رسمی و واحد درسی نیازمند تأیید برنامهٔ آموزشی است."
       }
     }
   },
@@ -576,7 +780,7 @@
       "id": "newcomer-starter",
       "title": "Newcomer & Waitlist Starter",
       "levelLabel": "Pre-Lit / EFL 1–2",
-      "summary": "Audio-first alphabet, survival sight words, Portland safety signs, and 12-language everyday phrases.",
+      "summary": "Audio-first alphabet, survival sight words, Portland safety signs, and 16-language everyday phrases.",
       "estimatedMinutesPerLesson": 15,
       "recommendedPlaylistId": "waitlist-esol-beg",
       "defaultTab": "tab-esol",
@@ -614,7 +818,7 @@
             {
               "stepNumber": 2,
               "kind": "phrasebook",
-              "title": "12-Language Portland Phrases",
+              "title": "16-Language Portland Phrases",
               "prompt": "Listen to each everyday phrase in English and your home language, then repeat.",
               "estimatedMinutes": 4,
               "targetTab": "tab-esol",
@@ -695,7 +899,7 @@
             {
               "stepNumber": 2,
               "kind": "phrasebook",
-              "title": "12-Language Portland Phrases",
+              "title": "16-Language Portland Phrases",
               "prompt": "Listen to each everyday phrase in English and your home language, then repeat.",
               "estimatedMinutes": 4,
               "targetTab": "tab-esol",
@@ -776,7 +980,7 @@
             {
               "stepNumber": 2,
               "kind": "phrasebook",
-              "title": "12-Language Portland Phrases",
+              "title": "16-Language Portland Phrases",
               "prompt": "Listen to each everyday phrase in English and your home language, then repeat.",
               "estimatedMinutes": 4,
               "targetTab": "tab-esol",
@@ -858,7 +1062,7 @@
             {
               "stepNumber": 2,
               "kind": "phrasebook",
-              "title": "12-Language Portland Phrases",
+              "title": "16-Language Portland Phrases",
               "prompt": "Listen to each everyday phrase in English and your home language, then repeat.",
               "estimatedMinutes": 4,
               "targetTab": "tab-esol",
@@ -940,7 +1144,7 @@
             {
               "stepNumber": 2,
               "kind": "phrasebook",
-              "title": "12-Language Portland Phrases",
+              "title": "16-Language Portland Phrases",
               "prompt": "Listen to each everyday phrase in English and your home language, then repeat.",
               "estimatedMinutes": 4,
               "targetTab": "tab-esol",
@@ -1022,7 +1226,7 @@
             {
               "stepNumber": 2,
               "kind": "phrasebook",
-              "title": "12-Language Portland Phrases",
+              "title": "16-Language Portland Phrases",
               "prompt": "Listen to each everyday phrase in English and your home language, then repeat.",
               "estimatedMinutes": 4,
               "targetTab": "tab-esol",
@@ -1101,7 +1305,7 @@
             {
               "stepNumber": 2,
               "kind": "phrasebook",
-              "title": "12-Language Portland Phrases",
+              "title": "16-Language Portland Phrases",
               "prompt": "Listen to each everyday phrase in English and your home language, then repeat.",
               "estimatedMinutes": 4,
               "targetTab": "tab-esol",
@@ -1181,7 +1385,7 @@
             {
               "stepNumber": 2,
               "kind": "phrasebook",
-              "title": "12-Language Portland Phrases",
+              "title": "16-Language Portland Phrases",
               "prompt": "Listen to each everyday phrase in English and your home language, then repeat.",
               "estimatedMinutes": 4,
               "targetTab": "tab-esol",
@@ -1260,7 +1464,7 @@
             {
               "stepNumber": 2,
               "kind": "phrasebook",
-              "title": "12-Language Portland Phrases",
+              "title": "16-Language Portland Phrases",
               "prompt": "Listen to each everyday phrase in English and your home language, then repeat.",
               "estimatedMinutes": 4,
               "targetTab": "tab-esol",
@@ -1341,7 +1545,7 @@
             {
               "stepNumber": 2,
               "kind": "phrasebook",
-              "title": "12-Language Portland Phrases",
+              "title": "16-Language Portland Phrases",
               "prompt": "Listen to each everyday phrase in English and your home language, then repeat.",
               "estimatedMinutes": 4,
               "targetTab": "tab-esol",
@@ -1422,7 +1626,7 @@
             {
               "stepNumber": 2,
               "kind": "phrasebook",
-              "title": "12-Language Portland Phrases",
+              "title": "16-Language Portland Phrases",
               "prompt": "Listen to each everyday phrase in English and your home language, then repeat.",
               "estimatedMinutes": 4,
               "targetTab": "tab-esol",
@@ -1503,7 +1707,7 @@
             {
               "stepNumber": 2,
               "kind": "phrasebook",
-              "title": "12-Language Portland Phrases",
+              "title": "16-Language Portland Phrases",
               "prompt": "Listen to each everyday phrase in English and your home language, then repeat.",
               "estimatedMinutes": 4,
               "targetTab": "tab-esol",

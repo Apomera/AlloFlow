@@ -3,7 +3,7 @@
     "resourceId": "mt-directions",
     "path": "data.body",
     "from": "**Due:** (your teacher will tell you)\n\nNobody makes a window out of wool. Nobody makes a sweater out of glass. This week you find out why, and it turns out there is a rule behind it.\n\n1. Read **Why Windows Are Not Wool** with a partner.\n2. Learn the words in **Material Words**, then win the **Matching** game and the **Memory** game.\n3. Look at the **Pick the Right Stuff** chart.\n4. Play **Which Job Is It For?** and sort the cards.\n5. Take **Material Check** — say each answer out loud first.\n6. Lock it in with **Remember the Rule**.\n7. Read **Material Questions Kids Ask**.\n8. Finish with **Investigation: The Spill Test** — find out for yourself which cloth soaks up most.\n\nYour job this week: pick one thing in your home and say why it is made of what it is made of. 🧱",
-    "to": "**Due:** (your teacher will tell you)\n\nClear glass is useful for windows. Wool is useful for sweaters. This week you find out why, and it turns out there is a rule behind it.\n\n1. Read **Why Windows Are Not Wool** with a partner.\n2. Learn the words in **Material Words**, then win the **Matching** game and the **Memory** game.\n3. Look at the **Pick the Right Stuff** chart.\n4. Play **Which Job Is It For?** and sort the cards.\n5. Take **Material Check** — say each answer out loud first.\n6. Lock it in with **Remember the Rule**.\n7. Read **Material Questions Kids Ask**.\n8. Finish with **Investigation: The Spill Test** — compare how three samples behave when they meet water.\n\nYour job this week: pick one thing in your home and say why it is made of what it is made of. 🧱\n\nPicture panels: Materials fit a job; Look closely at properties; Make a fair comparison; Materials around us. Use these alongside the activities."
+    "to": "## Choose a material for the job\n\nI can match a material to a job. Clear glass lets light through. That helps me see through a window.\n\n**Your turn**\n\nA kitchen has a metal pot and a cloth towel. Which would you use to soak up spilled water? Point to it in the picture, draw it or explain your choice.\n\n**Check your thinking**\n\nWhat will the drops do on metal? What will they do on cloth? Use that difference to check your choice.\n\nYou can use paper or share your idea in your own way. You can stop here.\n\n## More practice\n\n**Due:** (your teacher will tell you)\n\nClear glass is useful for windows. Wool is useful for sweaters. This week you find out why, and it turns out there is a rule behind it.\n\n1. Read **Why Windows Are Not Wool** on your own, with a partner or with read-aloud.\n2. Learn the words in **Material Words**. For extra practice, try **Matching** or **Memory**. On paper, sketch or explain one term in your own words.\n3. Look at the **Pick the Right Stuff** chart.\n4. Play **Which Job Is It For?** and sort the cards.\n5. Take **Material Check** — show your idea by pointing, drawing or using words.\n6. Review with **Remember the Rule**.\n7. Read **Material Questions Kids Ask**.\n8. Finish with **Investigation: The Spill Test** — compare how three samples behave when they meet water.\n\nChoose one object in class, in a picture or at home. Show why its material fits the job.\n\nPicture panels: Materials fit a job; Look closely at properties; Make a fair comparison; Materials around us. Use these alongside the activities."
   },
   {
     "resourceId": "mt-reading",
@@ -261,55 +261,55 @@
     "resourceId": "mt-quiz",
     "path": "data.questions.0.question",
     "from": "Why are windows made of glass and not wool?",
-    "to": "Why is clear glass useful for a window?"
+    "to": "Why use clear glass in a window?"
   },
   {
     "resourceId": "mt-quiz",
     "path": "data.questions.0.options.0",
     "from": "Glass is hard and clear, which is what a window needs",
-    "to": "It lets us see outside and resists dents"
+    "to": "It lets light through."
   },
   {
     "resourceId": "mt-quiz",
     "path": "data.questions.0.correctAnswer",
     "from": "Glass is hard and clear, which is what a window needs",
-    "to": "It lets us see outside and resists dents"
+    "to": "It lets light through."
   },
   {
     "resourceId": "mt-quiz",
     "path": "data.questions.4.question",
     "from": "You test three cloths to see which soaks up most. What makes it fair?",
-    "to": "Which plan makes a water comparison fairer?"
+    "to": "We compare two dry materials. Which water test is fairer?"
   },
   {
     "resourceId": "mt-quiz",
     "path": "data.questions.4.options.0",
     "from": "Use more water on the cloth you like best",
-    "to": "Give more water to your favorite sample"
+    "to": "Same size, more drops on one piece."
   },
   {
     "resourceId": "mt-quiz",
     "path": "data.questions.4.options.1",
     "from": "Use a different sized cloth for every test",
-    "to": "Use different sizes and compare after different times"
+    "to": "Same drops, check one piece much later."
   },
   {
     "resourceId": "mt-quiz",
     "path": "data.questions.4.options.2",
     "from": "Use the same amount of water on each cloth",
-    "to": "Use equal-size dry samples, equal water amounts, and the same waiting time"
+    "to": "Same size, equal drops, same waiting time."
   },
   {
     "resourceId": "mt-quiz",
     "path": "data.questions.4.options.3",
     "from": "Do the test once and trust what you saw",
-    "to": "Use a wet sample for one material and a dry one for another"
+    "to": "Same time, one piece twice as big."
   },
   {
     "resourceId": "mt-quiz",
     "path": "data.questions.4.correctAnswer",
     "from": "Use the same amount of water on each cloth",
-    "to": "Use equal-size dry samples, equal water amounts, and the same waiting time"
+    "to": "Same size, equal drops, same waiting time."
   },
   {
     "resourceId": "mt-quiz",

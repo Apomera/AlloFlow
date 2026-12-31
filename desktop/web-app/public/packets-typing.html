@@ -11,10 +11,13 @@
 <link rel="icon" type="image/svg+xml" href="packets-mark.svg">
 <link rel="stylesheet" href="packets.css">
 <link rel="stylesheet" href="packets-typing.css">
+<link rel="stylesheet" href="packets-guided-reader.css">
 <script src="packets-page.js" defer></script>
+<script src="packets_guided_reader.js" defer></script>
 <script src="vendor/react.production.min.js" defer></script>
 <script src="vendor/react-dom.production.min.js" defer></script>
-<script src="stem_lab/stem_tool_typingpractice.js" defer></script>
+<script src="packets_runtime/stem_lab/stem_tool_typingpractice.js" defer></script>
+<script src="packets-offline-client.js" defer></script>
 <script src="packets-typing.js" defer></script>
 </head>
 <body>
@@ -31,6 +34,7 @@
       <nav aria-label="Other Packets tools">
         <div class="top-menu-group" role="group" aria-labelledby="top-menu-g1">
           <span class="top-menu-label" id="top-menu-g1">Reading &amp; sounds</span>
+          <a href="packets-literacy.html">Literacy Hub &amp; Tool Chooser</a>
           <a href="packets-pathway.html">Guided Reading Pathway</a>
           <a href="packets-make.html">Phonics &amp; Sounds</a>
           <a href="packets-sound-check.html">Sound Skills Check</a>
@@ -40,8 +44,6 @@
           <a href="packets-maze.html">Maze Reading</a>
           <a href="packets-comprehension.html">Guided Comprehension</a>
           <a href="packets-read-along.html">Read-Along</a>
-          <a href="packets-chain-teach.html">Teach Word Chaining</a>
-          <a href="packets-fluency-teach.html">Teach Fluency &amp; Echo Reading</a>
           <a href="packets-story-trail.html">Wordwright&#39;s Cottage (Story Trail)</a>
           <a href="packets-reading-plan.html">Reading plans</a>
         </div>
@@ -50,20 +52,35 @@
           <a href="packets-vocab.html">Vocabulary</a>
           <a href="packets-morphology.html">Multisyllabic Words &amp; Morphology</a>
           <a href="packets-grammar.html">Grammar &amp; Academic Syntax</a>
-          <a href="packets-vocab-teach.html">Teach Vocabulary (On Screen)</a>
-          <a href="packets-morphology-teach.html">Teach Multisyllabic Words &amp; Morphology</a>
-          <a href="packets-spelling-teach.html">Teach Spelling &amp; Dictation</a>
-          <a href="packets-sentence-teach.html">Teach Sentence Building</a>
           <a href="packets-choice.html">Choice, Sort &amp; Write</a>
           <a href="packets-typing.html" aria-current="page">Accessible Typing Practice</a>
           <a href="packets-present-export.html">Present &amp; print</a>
         </div>
         <div class="top-menu-group" role="group" aria-labelledby="top-menu-g3">
-          <span class="top-menu-label" id="top-menu-g3">Math &amp; STEM</span>
+          <span class="top-menu-label" id="top-menu-g3">Literacy teaching studios</span>
+          <a href="packets-chain-teach.html">Teach Word Chaining</a>
+          <a href="packets-spelling-teach.html">Teach Spelling &amp; Dictation</a>
+          <a href="packets-morphology-teach.html">Teach Multisyllabic Words &amp; Morphology</a>
+          <a href="packets-vocab-teach.html">Teach Vocabulary (On Screen)</a>
+          <a href="packets-fluency-teach.html">Teach Fluency &amp; Echo Reading</a>
+          <a href="packets-sentence-teach.html">Teach Sentence Building</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g4">
+          <span class="top-menu-label" id="top-menu-g4">Math &amp; STEM</span>
+          <a href="packets-math.html">Math Hub &amp; Tool Chooser</a>
           <a href="packets-math-pathway.html">Guided Math Pathway</a>
           <a href="packets-math-practice.html">Math Fact Practice</a>
-          <a href="packets-math-teach.html">Teach Math Facts (On Screen)</a>
+          <a href="packets-check.html">Math Check</a>
+          <a href="packets-manipulatives.html">Visual Math Manipulatives</a>
           <a href="packets-math-routines.html">Visual Math Lessons</a>
+          <a href="packets-math-studio.html">Math Intervention Studio</a>
+          <a href="packets-math-placement.html">Math Practice-Track Check (Grades 6–12)</a>
+          <a href="packets-math-secondary.html">Secondary Math Practice Maker (Grades 6–12)</a>
+          <a href="packets-stem-lab.html">STEM Quick Checks</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g5">
+          <span class="top-menu-label" id="top-menu-g5">Math teaching studios</span>
+          <a href="packets-math-teach.html">Teach Math Facts (On Screen)</a>
           <a href="packets-place-value-teach.html">Teach Place Value &amp; Regrouping</a>
           <a href="packets-area-model-teach.html">Teach Multiplication Area Models</a>
           <a href="packets-word-problem-teach.html">Teach Word-Problem Schemas</a>
@@ -71,16 +88,14 @@
           <a href="packets-time-teach.html">Teach Clocks &amp; Elapsed Time</a>
           <a href="packets-balance-teach.html">Teach Balance-Scale Equations</a>
           <a href="packets-number-line-teach.html">Teach Open Number Lines &amp; Integers</a>
-          <a href="packets-coord-teach.html">Coordinate Plane &amp; Linear Studio</a>
-          <a href="packets-ratio-teach.html">Ratios &amp; Double Number Line Studio</a>
-          <a href="packets-geom-teach.html">Geometry, Angles &amp; Volume Studio</a>
-          <a href="packets-data-teach.html">Data, Statistics &amp; Probability Studio</a>
-          <a href="packets-check.html">Math Check</a>
-          <a href="packets-manipulatives.html">Visual Math Manipulatives</a>
-          <a href="packets-math-studio.html">Math Intervention Studio</a>
-          <a href="packets-math-placement.html">6–12 Math Placement</a>
-          <a href="packets-math-secondary.html">Secondary Math Studio (6–12)</a>
-          <a href="packets-stem-suite.html">10-Lab NGSS STEM Suite Hub</a>
+          <a href="packets-ratio-teach.html">Teach Ratios &amp; Double Number Lines</a>
+          <a href="packets-coord-teach.html">Teach Coordinate Plane &amp; Linear Slope</a>
+          <a href="packets-geom-teach.html">Teach Geometry, Angles &amp; Volume</a>
+          <a href="packets-data-teach.html">Teach Data, Statistics &amp; Probability</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g6">
+          <span class="top-menu-label" id="top-menu-g6">STEM labs</span>
+          <a href="packets-stem-suite.html">STEM Labs (Grades 6–12)</a>
           <a href="packets-graphcalc.html">Accessible Graphing Calculator</a>
           <a href="packets-algebra.html">Algebra &amp; Equation Lab</a>
           <a href="packets-stats.html">Statistics &amp; Data Lab</a>
@@ -91,19 +106,19 @@
           <a href="packets-chemistry.html">Chemistry &amp; Equation Balancing Lab</a>
           <a href="packets-genetics.html">Genetics &amp; Punnett Square Lab</a>
           <a href="packets-dna.html">DNA &amp; CRISPR Lab</a>
-          <a href="packets-stem-lab.html">STEM Quick Checks</a>
         </div>
-        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g4">
-          <span class="top-menu-label" id="top-menu-g4">Life skills, communication &amp; focus</span>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g7">
+          <span class="top-menu-label" id="top-menu-g7">Life skills, communication &amp; focus</span>
           <a href="packets-life-skills.html">Life Skills &amp; Transition</a>
           <a href="packets-aac.html">AAC Boards</a>
           <a href="packets-sel.html">Focus &amp; Calm-Down Tools</a>
         </div>
-        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g5">
-          <span class="top-menu-label" id="top-menu-g5">Packs &amp; playlists</span>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g8">
+          <span class="top-menu-label" id="top-menu-g8">Packs &amp; playlists</span>
           <a href="packets-class.html">Make for my class</a>
-          <a href="packets-desk-cards.html">Multi-Tool QR Desk Cards</a>
           <a href="packets-lesson-block.html">Small-Group Lesson Block</a>
+          <a href="packets-projector.html">Classroom Projector</a>
+          <a href="packets-desk-cards.html">Multi-Tool QR Desk Cards</a>
           <a href="packets-week-planner.html">Weekly Rotation Planner</a>
           <a href="packets-quiz-export.html">Offline Quiz &amp; Paper Exit Ticket</a>
           <a href="packets-packs.html">Starter Pack Library</a>
@@ -111,25 +126,22 @@
           <a href="packets-open.html">Open a practice file</a>
           <a href="packets-compile.html">Bring In from AlloFlow</a>
         </div>
-        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g6">
-          <span class="top-menu-label" id="top-menu-g6">Results</span>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g9">
+          <span class="top-menu-label" id="top-menu-g9">School resources</span>
+          <a href="packets-pilot-kit.html">School Pilot Kit</a>
+          <a href="packets-vpat.html">Accessibility reports &amp; IT brief</a>
+          <a href="packets-typing-vpat.html">Typing accessibility report</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g10">
+          <span class="top-menu-label" id="top-menu-g10">Results</span>
           <a href="packets-results.html">Add up results</a>
-          <a href="packets-my-progress.html">My Reading &amp; Math Progress (Students)</a>
-          <a href="packets-district-console.html">District Progress Console</a>
+          <a href="packets-my-progress.html">My progress (reading, math and typing)</a>
+          <a href="packets-district-console.html">Class progress</a>
           <a href="packets-district-setup.html">District Setup</a>
           <a href="packets-rti.html">RTI studies and local norms</a>
           <a href="packets-qr.html">Collect results by QR code</a>
         </div>
-        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g7">
-          <span class="top-menu-label" id="top-menu-g7">Zero-AI District &amp; Pilot Suite</span>
-          <a href="packets-typing.html" aria-current="page">Accessible Typing Practice (K–12)</a>
-          <a href="packets-stem-suite.html">10-Lab NGSS STEM Hub (Grades 6–12)</a>
-          <a href="packets-projector.html">Classroom Projector Launch Wall</a>
-          <a href="packets-desk-cards.html">Multi-Tool QR Desk Cards</a>
-          <a href="packets-pilot-kit.html">6-Week District Pilot-in-a-Box</a>
-          <a href="packets-vpat.html">WCAG 2.1 AA VPAT &amp; IT Brief</a>
-        </div>
-            </nav>
+      </nav>
     </details>
     <a class="top-link" href="packets-results.html">Add up results</a>
   </div>
@@ -142,7 +154,7 @@
     <div class="wrap proof-body">
       <ul>
         <li>No AI models, API keys, or AI backend scripts are loaded on this page. AI passage generation and AI image features are completely disabled.</li>
-        <li>This page loads only local files from this site: <code>packets.css</code>, <code>packets-typing.css</code>, <code>packets-page.js</code>, local <code>vendor/react.production.min.js</code> and <code>vendor/react-dom.production.min.js</code>, <code>stem_lab/stem_tool_typingpractice.js</code>, and <code>packets-typing.js</code> (plus <code>packets_qr_crypto.js</code> on demand when QR tools are opened).</li>
+        <li>This page loads only local files from this site: <code>packets.css</code>, <code>packets-typing.css</code>, <code>packets-guided-reader.css</code>, <code>packets-page.js</code>, <code>packets_guided_reader.js</code>, local <code>vendor/react.production.min.js</code> and <code>vendor/react-dom.production.min.js</code>, <code>packets_runtime/stem_lab/stem_tool_typingpractice.js</code>, and <code>packets-typing.js</code> (plus <code>packets_qr_crypto.js</code> on demand when QR tools are opened).</li>
         <li>Student progress, accommodations, custom drills, and IEP benchmarks save only in this browser&#39;s local storage. Export CSV/JSON backups or print an IEP progress report at any time.</li>
         <li>Network connections stay strictly dormant (zero requests) unless a teacher launches this page with an encrypted Mailbox Lite room link (<code>#lite-turnin=</code>) or school-owned District Progress Hub link (<code>localhost</code> or Google Apps Script).</li>
         <li>Optional device voice read-aloud is off by default; if turned on, it uses your browser&#39;s built-in speech synthesis.</li>
@@ -157,6 +169,8 @@
 
 <main id="main" tabindex="-1" class="tp-standalone-main">
   <div class="wrap">
+    <h1 class="sr-only">Accessible Typing Practice</h1>
+    <div data-udl-comfort-host></div>
     <section class="tp-host-bar" id="typing-host-bar" aria-label="Standalone Typing Practice session controls">
       <div class="tp-host-identity">
         <span class="tp-host-pill" id="tp-host-learner-pill">Local practice · No account</span>
@@ -174,7 +188,7 @@
             <button type="button" class="tp-host-btn" id="tp-host-switch-btn">Switch student</button>
             <button type="button" class="tp-host-btn" id="tp-host-backup-btn">Save backup</button>
             <button type="button" class="tp-host-btn" id="tp-host-restore-btn">Load backup</button>
-            <input type="file" id="tp-host-restore-file" accept=".json,application/json" hidden aria-label="Load saved Typing Practice backup file">
+            <input type="file" id="tp-host-restore-file" accept=".json,application/json" hidden aria-hidden="true" tabindex="-1" aria-label="Load saved Typing Practice backup file">
             <button type="button" class="tp-host-btn" id="tp-host-demo-btn">Sample demo</button>
             <button type="button" class="tp-host-btn" id="tp-host-offline-btn" hidden>Save offline</button>
           </div>
@@ -182,12 +196,12 @@
       </div>
     </section>
 
-    <section class="tp-turnin-qr-panel" id="tp-turnin-qr-panel" role="dialog" aria-labelledby="tp-turnin-qr-title" hidden>
+    <section class="tp-turnin-qr-panel" id="tp-turnin-qr-panel" role="dialog" aria-modal="true" aria-labelledby="tp-turnin-qr-title" hidden>
       <div class="tp-turnin-qr-inner">
         <div id="tp-turnin-qr-host" class="tp-builder-qr-host tp-turnin-qr-host-lg" aria-label="Student Typing Practice result QR code"></div>
         <div class="tp-turnin-qr-copy">
           <div id="tp-turnin-qr-student-code" class="tp-turnin-qr-code-banner" aria-label="Student code name"></div>
-          <h3 id="tp-turnin-qr-title">Show this QR code to your teacher · Muestra este código QR a tu maestro</h3>
+          <h2 id="tp-turnin-qr-title">Show this QR code to your teacher · Muestra este código QR a tu maestro</h2>
           <p id="tp-turnin-qr-summary" class="tp-turnin-qr-summary"></p>
           <p class="tp-turnin-qr-note">Generated 100% locally in your browser — no upload or account needed. Hold screen steady for scanning on Chromebooks or iPads.</p>
           <div class="tp-turnin-qr-actions">
@@ -198,19 +212,19 @@
       </div>
     </section>
 
-    <section class="tp-switch-dialog" id="tp-switch-dialog" role="dialog" aria-labelledby="tp-switch-dialog-title" aria-describedby="tp-switch-dialog-desc" hidden>
-      <form id="tp-switch-form" class="tp-switch-dialog-card">
-        <h3 id="tp-switch-dialog-title">Switch student on this device</h3>
+    <section class="tp-switch-dialog" id="tp-switch-dialog" role="dialog" aria-modal="true" aria-labelledby="tp-switch-dialog-title" aria-describedby="tp-switch-dialog-desc" hidden>
+      <div id="tp-switch-form" class="tp-switch-dialog-card">
+        <h2 id="tp-switch-dialog-title">Switch student on this device</h2>
         <p id="tp-switch-dialog-desc" class="tp-builder-qr-note">Enter a learner code name for this device (leave blank for default local practice). No account or password is created.</p>
         <div class="tp-builder-field">
           <label for="tp-switch-input">Learner code name</label>
           <input id="tp-switch-input" type="text" maxlength="48" autocomplete="off" spellcheck="false" placeholder="e.g., BlueFox">
         </div>
         <div class="tp-switch-dialog-actions">
-          <button type="submit" class="tp-host-btn tp-host-btn-primary" id="tp-switch-confirm">Switch learner</button>
+          <button type="button" class="tp-host-btn tp-host-btn-primary" id="tp-switch-confirm">Switch learner</button>
           <button type="button" class="tp-host-btn" id="tp-switch-cancel">Cancel</button>
         </div>
-      </form>
+      </div>
     </section>
 
     <p class="tp-host-voice-note" id="tp-host-voice-note" hidden>
@@ -349,7 +363,7 @@
             <span id="tp-b-roster-count" class="tp-builder-qr-note" role="status">Paste 2–40 code names (or import a .txt / .csv class list) to print scannable desk cards using the supports selected above.</span>
             <div class="tp-builder-batch-btns">
               <button type="button" class="tp-host-btn" id="tp-b-roster-import-btn">Import .txt / .csv roster</button>
-              <input type="file" id="tp-b-roster-file" accept=".txt,.csv,text/plain,text/csv" hidden aria-label="Import class list of student code names">
+              <input type="file" id="tp-b-roster-file" accept=".txt,.csv,text/plain,text/csv" hidden aria-hidden="true" tabindex="-1" aria-label="Import class list of student code names">
               <button type="button" class="tp-host-btn" id="tp-b-print-class" disabled>Print class QR sheet</button>
             </div>
           </div>
@@ -365,7 +379,7 @@
     </div>
 
     <p class="tp-standalone-footer-note">
-      Use <strong>Turn in</strong> above (or <strong>Teacher Results (.json)</strong> / <strong>Download CSV</strong> inside <strong>Progress &amp; IEP</strong>) to combine Typing results in <a href="packets-results.html">Add up results</a> or review class trends in <a href="packets-district-console.html">District Progress Console</a>. District IT &amp; ADA Title II reviewers: <a href="packets-typing-vpat.html">WCAG 2.1 AA VPAT 2.5 &amp; Procurement Brief</a>.
+      Use <strong>Turn in</strong> above (or <strong>Teacher Results (.json)</strong> / <strong>Download CSV</strong> inside <strong>Progress &amp; IEP</strong>) to combine Typing results in <a href="packets-results.html">Add up results</a> or review class trends in <a href="packets-district-console.html">Track class progress</a>. District IT &amp; ADA Title II reviewers: <a href="packets-typing-vpat.html">WCAG 2.1 AA VPAT 2.5 &amp; Procurement Brief</a>.
     </p>
   </div>
 </main>

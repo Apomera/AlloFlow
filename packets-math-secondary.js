@@ -64,8 +64,8 @@
 
   var SVG_NS = ['http:', '', 'www.w3.org', '2000', 'svg'].join('/');
 
-  function svgFrame(w, h, body) {
-    return '<svg xmlns="' + SVG_NS + '" viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '">'
+  function svgFrame(w, h, body, ariaLabel) {
+    return '<svg xmlns="' + SVG_NS + '" viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" role="img" focusable="false" aria-label="' + escSvg(ariaLabel || 'Math visual diagram') + '">'
       + '<rect x="0" y="0" width="' + w + '" height="' + h + '" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>'
       + body + '</svg>';
   }
@@ -93,7 +93,8 @@
           + '<rect x="60" y="38" width="110" height="68" fill="#f8fafc" stroke="#1e293b" stroke-width="2"/>'
           + '<rect x="170" y="38" width="110" height="68" fill="#f8fafc" stroke="#1e293b" stroke-width="2"/>'
           + '<text x="115" y="77" font-family="Arial,sans-serif" font-size="13" text-anchor="middle" fill="#64748b">?</text>'
-          + '<text x="225" y="77" font-family="Arial,sans-serif" font-size="13" text-anchor="middle" fill="#64748b">?</text>'),
+          + '<text x="225" y="77" font-family="Arial,sans-serif" font-size="13" text-anchor="middle" fill="#64748b">?</text>',
+          'Distributive area box for ' + String(ab.outer || '') + ' across ' + String(ab.top1 || '') + ' and ' + String(ab.top2 || '')),
       };
     }
     if (it.nl) {
@@ -115,7 +116,7 @@
         ticks += '<circle cx="' + sx + '" cy="54" r="5" fill="#1d4ed8"/>';
         ticks += '<text x="' + sx + '" y="36" font-family="Arial,sans-serif" font-size="11" font-weight="700" text-anchor="middle" fill="#1d4ed8">Start ' + nl.start + '</text>';
       }
-      return { essential: false, svg: svgFrame(340, 96, ticks) };
+      return { essential: false, svg: svgFrame(340, 96, ticks, 'Number line from ' + minN + ' to ' + maxN + (Number.isFinite(Number(nl.start)) ? (' starting at ' + nl.start) : '')) };
     }
     if (it.ray) {
       var ry = it.ray;
@@ -130,7 +131,7 @@
         rOut += '<line x1="' + rx + '" y1="40" x2="' + rx + '" y2="52" stroke="#0f172a" stroke-width="1.3"/>';
         rOut += '<text x="' + rx + '" y="69" font-family="Arial,sans-serif" font-size="11" text-anchor="middle" fill="#0f172a">' + rv + '</text>';
       }
-      return { essential: true, svg: svgFrame(340, 84, rOut) };
+      return { essential: true, svg: svgFrame(340, 84, rOut, 'Number line from ' + rMin + ' to ' + rMax) };
     }
     if (it.graph) {
       var g = it.graph;
@@ -183,7 +184,7 @@
         gOut += '<text x="' + lbl1X.toFixed(1) + '" y="' + lbl1Y.toFixed(1) + '" font-family="Arial,sans-serif" font-size="10.5" font-weight="700" fill="#1d4ed8">(' + fmtAxis(x1v) + ', ' + fmtAxis(y1v) + ')</text>';
       }
       gOut += '<text x="' + lbl2X.toFixed(1) + '" y="' + lbl2Y.toFixed(1) + '" font-family="Arial,sans-serif" font-size="10.5" font-weight="700" fill="#1d4ed8">(' + fmtAxis(x2v) + ', ' + fmtAxis(y2v) + ')</text>';
-      return { essential: true, svg: svgFrame(286, 186, gOut) };
+      return { essential: true, svg: svgFrame(286, 186, gOut, 'Coordinate graph with line through (' + x1v + ', ' + y1v + ') and (' + x2v + ', ' + y2v + ')') };
     }
     if (it.table && Array.isArray(it.table.headers) && Array.isArray(it.table.rows)) {
       var hdrs = it.table.headers;
@@ -207,7 +208,7 @@
           tOut += '<text x="' + (cx2 + colW / 2) + '" y="' + (ryPos + 17) + '" font-family="Arial,sans-serif" font-size="11" text-anchor="middle" fill="#0f172a">' + escSvg(val) + '</text>';
         }
       });
-      return { essential: true, svg: svgFrame(320, hTot, tOut) };
+      return { essential: true, svg: svgFrame(320, hTot, tOut, 'Data table with columns ' + hdrs.join(', ')) };
     }
     if (it.plot && Array.isArray(it.plot.values) && it.plot.values.length) {
       var vals = it.plot.values.slice().map(Number).filter(Number.isFinite).sort(function (a, b) { return a - b; });
@@ -229,7 +230,7 @@
         dOut += '<line x1="' + dx2 + '" y1="72" x2="' + dx2 + '" y2="80" stroke="#0f172a" stroke-width="1.4"/>';
         dOut += '<text x="' + dx2 + '" y="95" font-family="Arial,sans-serif" font-size="11" text-anchor="middle" fill="#0f172a">' + escSvg(k) + '</text>';
       });
-      return { essential: true, svg: svgFrame(320, 108, dOut) };
+      return { essential: true, svg: svgFrame(320, 108, dOut, 'Dot plot of values ' + vals.join(', ')) };
     }
     if (it.geo && it.geo.shape) {
       var geo = it.geo;
@@ -242,7 +243,8 @@
             + '<rect x="48" y="106" width="14" height="14" fill="none" stroke="#0f172a" stroke-width="1.5"/>'
             + '<text x="32" y="80" font-family="Arial,sans-serif" font-size="12" font-weight="700" text-anchor="middle" fill="#0f172a">' + escSvg(geo.a || 'a') + '</text>'
             + '<text x="124" y="138" font-family="Arial,sans-serif" font-size="12" font-weight="700" text-anchor="middle" fill="#0f172a">' + escSvg(geo.b || 'b') + '</text>'
-            + '<text x="138" y="68" font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="#1d4ed8">' + escSvg(geo.c || 'c') + '</text>'),
+            + '<text x="138" y="68" font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="#1d4ed8">' + escSvg(geo.c || 'c') + '</text>',
+            'Right triangle with sides ' + String(geo.a || 'a') + ', ' + String(geo.b || 'b') + ', and hypotenuse ' + String(geo.c || 'c')),
         };
       }
       if (sh === 'angle_line') {
@@ -252,7 +254,8 @@
             '<line x1="24" y1="88" x2="236" y2="88" stroke="#0f172a" stroke-width="2.2"/>'
             + '<line x1="130" y1="88" x2="188" y2="24" stroke="#1d4ed8" stroke-width="2.2"/>'
             + '<text x="86" y="72" font-family="Arial,sans-serif" font-size="12" font-weight="700" text-anchor="middle" fill="#0f172a">' + escSvg(geo.a || '') + '</text>'
-            + '<text x="172" y="74" font-family="Arial,sans-serif" font-size="12" font-weight="700" text-anchor="middle" fill="#1d4ed8">' + escSvg(geo.b || 'x°') + '</text>'),
+            + '<text x="172" y="74" font-family="Arial,sans-serif" font-size="12" font-weight="700" text-anchor="middle" fill="#1d4ed8">' + escSvg(geo.b || 'x°') + '</text>',
+            'Straight-line supplementary angle pair with ' + String(geo.a || '') + ' and ' + String(geo.b || 'x')),
         };
       }
       if (sh === 'angle_right') {
@@ -264,7 +267,8 @@
             + '<rect x="48" y="86" width="14" height="14" fill="none" stroke="#0f172a" stroke-width="1.5"/>'
             + '<line x1="48" y1="100" x2="150" y2="38" stroke="#1d4ed8" stroke-width="2"/>'
             + '<text x="82" y="54" font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="#0f172a">' + escSvg(geo.a || '') + '</text>'
-            + '<text x="128" y="88" font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="#1d4ed8">' + escSvg(geo.b || 'x°') + '</text>'),
+            + '<text x="128" y="88" font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="#1d4ed8">' + escSvg(geo.b || 'x°') + '</text>',
+            'Right-angle complementary pair with ' + String(geo.a || '') + ' and ' + String(geo.b || 'x')),
         };
       }
       if (sh === 'triangle_angles' || sh === 'triangle_area') {
@@ -278,7 +282,7 @@
             + '<text x="132" y="78" font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="#1d4ed8">' + escSvg(geo.height || '') + '</text>'
             + '<text x="124" y="136" font-family="Arial,sans-serif" font-size="12" font-weight="700" text-anchor="middle" fill="#0f172a">' + escSvg(geo.base || '') + '</text>';
         }
-        return { essential: true, svg: svgFrame(250, 146, tBody) };
+        return { essential: true, svg: svgFrame(250, 146, tBody, sh === 'triangle_angles' ? ('Triangle with angles ' + String(geo.a || '') + ', ' + String(geo.b || '') + ', and ' + String(geo.c || 'x')) : ('Triangle with base ' + String(geo.base || '') + ' and height ' + String(geo.height || ''))) };
       }
       if (sh === 'rect') {
         return {
@@ -286,7 +290,8 @@
           svg: svgFrame(250, 126,
             '<rect x="44" y="28" width="150" height="72" fill="#f8fafc" stroke="#0f172a" stroke-width="2"/>'
             + '<text x="119" y="20" font-family="Arial,sans-serif" font-size="12" font-weight="700" text-anchor="middle" fill="#0f172a">' + escSvg(geo.w || '') + '</text>'
-            + '<text x="206" y="68" font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="#0f172a">' + escSvg(geo.h || '') + '</text>'),
+            + '<text x="206" y="68" font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="#0f172a">' + escSvg(geo.h || '') + '</text>',
+            'Rectangle with width ' + String(geo.w || '') + ' and height ' + String(geo.h || '')),
         };
       }
       if (sh === 'circle') {
@@ -296,7 +301,8 @@
             '<circle cx="110" cy="67" r="46" fill="#f8fafc" stroke="#0f172a" stroke-width="2"/>'
             + '<circle cx="110" cy="67" r="3" fill="#0f172a"/>'
             + '<line x1="110" y1="67" x2="156" y2="67" stroke="#1d4ed8" stroke-width="2"/>'
-            + '<text x="133" y="58" font-family="Arial,sans-serif" font-size="12" font-weight="700" text-anchor="middle" fill="#1d4ed8">' + escSvg(geo.r || '') + '</text>'),
+            + '<text x="133" y="58" font-family="Arial,sans-serif" font-size="12" font-weight="700" text-anchor="middle" fill="#1d4ed8">' + escSvg(geo.r || '') + '</text>',
+            'Circle with radius ' + String(geo.r || '')),
         };
       }
       if (sh === 'prism') {
@@ -308,7 +314,8 @@
             + '<polygon points="160,48 196,22 196,90 160,116" fill="#f1f5f9" stroke="#0f172a" stroke-width="1.8"/>'
             + '<text x="100" y="132" font-family="Arial,sans-serif" font-size="12" font-weight="700" text-anchor="middle" fill="#0f172a">' + escSvg(geo.l || '') + '</text>'
             + '<text x="192" y="114" font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="#0f172a">' + escSvg(geo.w || '') + '</text>'
-            + '<text x="204" y="62" font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="#1d4ed8">' + escSvg(geo.h || '') + '</text>'),
+            + '<text x="204" y="62" font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="#1d4ed8">' + escSvg(geo.h || '') + '</text>',
+            'Rectangular prism with length ' + String(geo.l || '') + ', width ' + String(geo.w || '') + ', and height ' + String(geo.h || '')),
         };
       }
       if (sh === 'cylinder') {
@@ -321,7 +328,8 @@
             + '<ellipse cx="104" cy="108" rx="46" ry="14" fill="#f8fafc" stroke="#0f172a" stroke-width="2"/>'
             + '<line x1="104" y1="34" x2="150" y2="34" stroke="#1d4ed8" stroke-width="2"/>'
             + '<text x="127" y="26" font-family="Arial,sans-serif" font-size="11" font-weight="700" text-anchor="middle" fill="#1d4ed8">' + escSvg(geo.r || '') + '</text>'
-            + '<text x="160" y="76" font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="#0f172a">' + escSvg(geo.h || '') + '</text>'),
+            + '<text x="160" y="76" font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="#0f172a">' + escSvg(geo.h || '') + '</text>',
+            'Cylinder with radius ' + String(geo.r || '') + ' and height ' + String(geo.h || '')),
         };
       }
     }
@@ -470,7 +478,15 @@
       if (mr && typeof mr.renderMathNodes === 'function') {
         try {
           var node = mr.renderMathNodes(doc, text);
-          if (node) { parent.appendChild(node); return; }
+          if (node) {
+            if (parent.tagName === 'BUTTON' && !parent.getAttribute('aria-label')) {
+              var srSpan = node.querySelector && node.querySelector('.sr-only');
+              var spokenLbl = srSpan ? String(srSpan.textContent || '').trim() : '';
+              if (spokenLbl) { parent.setAttribute('aria-label', spokenLbl); srSpan.setAttribute('aria-hidden', 'true'); }
+            }
+            parent.appendChild(node);
+            return;
+          }
         } catch (_) {}
       }
       parent.appendChild(doc.createTextNode(String(text || '')));
@@ -518,7 +534,9 @@
         if (!svgEl || String(svgEl.tagName || '').toLowerCase() !== 'svg' || parsed.querySelector('parsererror')) return false;
         var imported = doc.importNode(svgEl, true);
         imported.setAttribute('role', 'img');
-        imported.setAttribute('aria-label', ariaLabel || 'Math visual diagram');
+        if (!String(imported.getAttribute('aria-label') || '').trim()) {
+          imported.setAttribute('aria-label', ariaLabel || 'Math visual diagram');
+        }
         imported.setAttribute('focusable', 'false');
         host.appendChild(imported);
         return true;
@@ -538,6 +556,184 @@
       var zIn = $('ms-board-zoom-in');
       if (zOut) zOut.disabled = clamped <= 0;
       if (zIn) zIn.disabled = clamped >= 3;
+    }
+
+    function buildSecondaryVisualDisclosure(it, idx, answerShown, svgNode) {
+      if (!it || typeof it !== 'object') return null;
+      var spec = null;
+      if (it.areaBox) {
+        var ab = it.areaBox;
+        spec = {
+          kind: 'secondary-area-box',
+          caption: 'Distributive area box for item ' + (idx + 1),
+          summary: 'Two-part area model with outer factor ' + String(ab.outer || '') + ' across top terms ' + String(ab.top1 || '') + ' and ' + String(ab.top2 || '') + '.',
+          headers: ['Region', 'Factor / Term', 'Product'],
+          rows: [
+            ['Outer factor', String(ab.outer || ''), 'Multiplies each column'],
+            ['Left box', String(ab.top1 || ''), answerShown && it.target ? String(it.target) : '?'],
+            ['Right box', String(ab.top2 || ''), answerShown && it.target ? 'See combined answer' : '?']
+          ]
+        };
+      } else if (it.nl) {
+        var nl = it.nl;
+        var minN = Number.isFinite(Number(nl.min)) ? Number(nl.min) : -10;
+        var maxN = Number.isFinite(Number(nl.max)) ? Number(nl.max) : 10;
+        spec = {
+          kind: 'secondary-number-line',
+          caption: 'Number line for item ' + (idx + 1),
+          summary: 'Number line spanning ' + minN + ' to ' + maxN + (Number.isFinite(Number(nl.start)) ? (' with starting point at ' + nl.start + '.') : '.'),
+          headers: ['Feature', 'Value'],
+          rows: [
+            ['Minimum tick', String(minN)],
+            ['Maximum tick', String(maxN)],
+            ['Marked start', Number.isFinite(Number(nl.start)) ? String(nl.start) : 'None']
+          ]
+        };
+      } else if (it.ray) {
+        var ry = it.ray;
+        var rMin = Number.isFinite(Number(ry.min)) ? Number(ry.min) : -8;
+        var rMax = Number.isFinite(Number(ry.max)) ? Number(ry.max) : 8;
+        spec = {
+          kind: 'secondary-inequality-ray',
+          caption: 'Inequality number line for item ' + (idx + 1),
+          summary: 'Number line from ' + rMin + ' to ' + rMax + ' for graphing the inequality solution set.',
+          headers: ['Feature', 'Value'],
+          rows: [
+            ['Minimum tick', String(rMin)],
+            ['Maximum tick', String(rMax)],
+            ['Boundary', answerShown && it.target ? String(it.target) : 'Hidden until answer shown']
+          ]
+        };
+      } else if (it.graph) {
+        var g = it.graph;
+        spec = {
+          kind: 'secondary-coordinate-graph',
+          caption: 'Coordinate plane for item ' + (idx + 1),
+          summary: 'Coordinate grid displaying plotted points (' + String(g.x1 != null ? g.x1 : 0) + ', ' + String(g.y1 != null ? g.y1 : 0) + ') and (' + String(g.x2 != null ? g.x2 : 0) + ', ' + String(g.y2 != null ? g.y2 : 0) + ').',
+          headers: ['Point', 'x', 'y'],
+          rows: [
+            ['Point 1', String(g.x1 != null ? g.x1 : 0), String(g.y1 != null ? g.y1 : 0)],
+            ['Point 2', String(g.x2 != null ? g.x2 : 0), String(g.y2 != null ? g.y2 : 0)]
+          ]
+        };
+      } else if (it.table && Array.isArray(it.table.headers) && Array.isArray(it.table.rows)) {
+        spec = {
+          kind: 'secondary-data-table',
+          caption: 'Data table for item ' + (idx + 1),
+          summary: 'Table with columns ' + it.table.headers.map(String).join(', ') + ' (' + it.table.rows.length + ' rows).',
+          headers: it.table.headers.map(String),
+          rows: it.table.rows.map(function (r) {
+            return Array.isArray(r) ? r.map(function (v) { return v == null ? '' : String(v); }) : [String(r || '')];
+          })
+        };
+      } else if (it.plot && Array.isArray(it.plot.values) && it.plot.values.length) {
+        var pVals = it.plot.values.slice().map(Number).filter(Number.isFinite).sort(function (a, b) { return a - b; });
+        var freq = Object.create(null);
+        pVals.forEach(function (v) { freq[String(v)] = (freq[String(v)] || 0) + 1; });
+        spec = {
+          kind: 'secondary-dot-plot',
+          caption: 'Dot plot values for item ' + (idx + 1),
+          summary: 'Dot plot showing ' + pVals.length + ' values in ascending order: ' + pVals.join(', ') + '.',
+          headers: ['Value', 'Count'],
+          rows: Object.keys(freq).sort(function (a, b) { return Number(a) - Number(b); }).map(function (k) {
+            return [k, String(freq[k])];
+          })
+        };
+      } else if (it.geo && it.geo.shape) {
+        var geo = it.geo;
+        var gRows = [['Shape', String(geo.shape).replace(/_/g, ' ')]];
+        Object.keys(geo).forEach(function (k) {
+          if (k !== 'shape' && geo[k] != null && geo[k] !== '') {
+            gRows.push([k, String(geo[k])]);
+          }
+        });
+        gRows.push(['Answer', answerShown && it.target ? String(it.target) : 'Hidden until answer shown']);
+        spec = {
+          kind: 'secondary-geometry-diagram',
+          caption: 'Geometry diagram for item ' + (idx + 1),
+          summary: 'Geometry figure (' + String(geo.shape).replace(/_/g, ' ') + ') with given measurements listed in the table.',
+          headers: ['Dimension / Angle', 'Label'],
+          rows: gRows
+        };
+      } else if (it.hsVisual && it.hsVisual.kind) {
+        var hv = it.hsVisual;
+        var hvRows = [['Visual type', String(hv.kind).replace(/_/g, ' ')]];
+        if (hv.label) hvRows.push(['Label', String(hv.label)]);
+        if (hv.caption) hvRows.push(['Caption', String(hv.caption)]);
+        if (hv.subLabel) hvRows.push(['Detail', String(hv.subLabel)]);
+        if (hv.prompt) hvRows.push(['Context', String(hv.prompt)]);
+        spec = {
+          kind: 'secondary-hs-visual',
+          caption: 'High school math diagram for item ' + (idx + 1),
+          summary: String(hv.alt || hv.ariaLabel || hv.caption || ('Visual diagram (' + hv.kind + ') for item ' + (idx + 1) + '.')),
+          headers: ['Feature', 'Detail'],
+          rows: hvRows
+        };
+      } else if (svgNode) {
+        var svgLabels = [];
+        var tNodes = svgNode.querySelectorAll('text');
+        for (var ti = 0; ti < tNodes.length; ti++) {
+          var tv = String(tNodes[ti].textContent || '').replace(/\s+/g, ' ').trim();
+          if (tv && svgLabels.indexOf(tv) < 0) svgLabels.push(tv);
+        }
+        spec = {
+          kind: 'secondary-visual-diagram',
+          caption: 'Diagram labels for item ' + (idx + 1),
+          summary: String(svgNode.getAttribute('aria-label') || ('Math visual diagram for item ' + (idx + 1) + '.')),
+          headers: ['Feature', 'Value'],
+          rows: [
+            ['Visible labels', svgLabels.length ? svgLabels.join(', ') : 'Unlabeled diagram'],
+            ['Answer', answerShown && it.target ? String(it.target) : 'Hidden until answer shown']
+          ]
+        };
+      }
+      if (!spec) return null;
+      var mathApi = mr || (win && win.AlloPacketMathRender) || (root && root.AlloPacketMathRender) || null;
+      if (mathApi && typeof mathApi.createVisualModelDisclosure === 'function') {
+        return mathApi.createVisualModelDisclosure(doc, spec);
+      }
+      var det = doc.createElement('details');
+      det.className = 'math-model-table-disclosure';
+      det.setAttribute('data-model-kind', spec.kind);
+      var sum = doc.createElement('summary');
+      sum.textContent = 'Show visual model as text and table';
+      det.appendChild(sum);
+      var body = doc.createElement('div');
+      body.className = 'math-model-table-body';
+      var p = doc.createElement('p');
+      p.className = 'math-model-text-summary';
+      p.textContent = spec.summary;
+      body.appendChild(p);
+      var tbl = doc.createElement('table');
+      tbl.className = 'math-model-data-table';
+      var cap = doc.createElement('caption');
+      cap.textContent = spec.caption;
+      tbl.appendChild(cap);
+      var thead = doc.createElement('thead');
+      var htr = doc.createElement('tr');
+      spec.headers.forEach(function (hTxt) {
+        var th = doc.createElement('th');
+        th.setAttribute('scope', 'col');
+        th.textContent = hTxt;
+        htr.appendChild(th);
+      });
+      thead.appendChild(htr);
+      tbl.appendChild(thead);
+      var tbody = doc.createElement('tbody');
+      spec.rows.forEach(function (rArr) {
+        var tr = doc.createElement('tr');
+        rArr.forEach(function (cellTxt, ci) {
+          var cell = doc.createElement(ci === 0 ? 'th' : 'td');
+          if (ci === 0) cell.setAttribute('scope', 'row');
+          cell.textContent = cellTxt;
+          tr.appendChild(cell);
+        });
+        tbody.appendChild(tr);
+      });
+      tbl.appendChild(tbody);
+      body.appendChild(tbl);
+      det.appendChild(body);
+      return det;
     }
 
     function renderBoardItem() {
@@ -572,8 +768,16 @@
         appendMath(promptEl, it.prompt || '');
       }
       if (visEl) {
+        var wasOpen = !!visEl.querySelector('details.math-model-table-disclosure[open]');
         var visObj = buildSecondaryItemSvg(it);
         var mounted = visObj && visObj.svg ? mountSvgVisual(visEl, visObj.svg, 'Diagram for item ' + (boardState.idx + 1)) : false;
+        if (mounted) {
+          var disc = buildSecondaryVisualDisclosure(it, boardState.idx, !!boardState.answerShown, visEl.querySelector('svg'));
+          if (disc) {
+            if (wasOpen) disc.open = true;
+            visEl.appendChild(disc);
+          }
+        }
         visEl.hidden = !mounted;
       }
       if (stepsWrap && stepsOl) {
@@ -1454,8 +1658,8 @@
     }
 
     var SEC_FROM_MAP = {
-      console: { label: 'District Console', href: 'packets-district-console.html' },
-      'district-console': { label: 'District Console', href: 'packets-district-console.html' },
+      console: { label: 'Class progress', href: 'packets-district-console.html' },
+      'district-console': { label: 'Class progress', href: 'packets-district-console.html' },
       'week-planner': { label: 'Weekly Rotation Planner', href: 'packets-week-planner.html' },
       week: { label: 'Weekly Rotation Planner', href: 'packets-week-planner.html' },
       'lesson-block': { label: 'Small-Group Lesson Block', href: 'packets-lesson-block.html' },

@@ -57,6 +57,74 @@ const button=label=>[...container.querySelectorAll('button')].find(b=>b.textCont
 const click=label=>{const b=button(label);expect(b).toBeTruthy();act(()=>b.click());};
 const freeze=o=>{if(o&&typeof o==='object'){Object.values(o).forEach(freeze);Object.freeze(o);}return o;};
 const targetProps=(data={},other={})=>makeProps({analysisTargets:{grade:'5th Grade',dok:'Level 2'},depthOfKnowledge:{level:2,reason:'Use concepts',ideas:['Discuss']},...data},{currentAnalysisTargets:{grade:'2nd Grade',dok:'Level 4'},onCheckSourceLevel:vi.fn(),onGenerateFromIdea:vi.fn(),...other});
+describe('Analysis summary and suggested reading step', () => {
+  const summary = () => container.querySelector('#analysis-sec-complexity');
+  const fit = () => container.querySelector('[data-analysis-target-fit]');
+  const action = () => container.querySelector('[data-analysis-next-step]');
+  it('shows the measurement and the qualitative explanation once, then a single shared verdict', () => {
+    const props = targetProps({ localStats: { words: 110, sentences: 10, syllables: 142, score: '5.37' } });
+    freeze(props.generatedContent);
+    render(props);
+    expect(summary().textContent).toContain('5.37');
+    expect(summary().textContent).toContain('The original explanation.');
+    expect(fit().textContent).not.toContain('5.37');
+    expect(fit().textContent).not.toContain('The original explanation.');
+    expect(fit().querySelector('[data-grade-fit]')).toBe(fit().querySelector('[data-qualitative-fit]'));
+    expect(fit().textContent.match(/Within target/g)).toHaveLength(1);
+    expect(action().textContent).toContain('Foxes');
+    expect(fit().querySelector('[data-fit-disagreement]')).toBeNull();
+    click('Compare with current targets');
+    // The same eleven-word average is over the grade two target of ten.
+    expect(action().textContent).toContain('long sentence');
+    expect(fit().querySelector('[data-grade-fit]').dataset.gradeFit).toBe('above');
+    expect(props.callGemini).not.toHaveBeenCalled();
+    expect(props.onUpdateResource).not.toHaveBeenCalled();
+    click('Show saved targets');
+    expect(fit().querySelector('[data-grade-fit]').dataset.gradeFit).toBe('within');
+  });
+  it('keeps disagreeing measures distinct and suggests a term not already in vocabulary focus', () => {
+    render(targetProps({ readingLevel: { range: 'Grades 7–8', explanation: 'Assumes background knowledge.' }, vocabulary: ['prior', 'ecosystem'] }, { sourceVocabulary: 'Prior' }));
+    expect(fit().querySelector('[data-qualitative-fit="above"]')).toBeTruthy();
+    expect(fit().querySelector('[data-grade-fit="within"]')).toBeTruthy();
+    expect(fit().querySelector('[data-fit-disagreement]')).toBeTruthy();
+    expect(action().textContent).toContain('ecosystem');
+    expect(container.textContent.split('Assumes background knowledge.')).toHaveLength(2);
+  });
+  it('preserves both optional averages and tailors the next step for a long passage', () => {
+    render(targetProps({ localStats: { words: 96, sentences: 3, syllables: 190, score: 12.6 } }));
+    expect(action().textContent).toContain('long sentence');
+    const averages = fit().querySelector('[data-fit-tip="sentences"]').closest('details');
+    expect(averages.open).toBe(false);
+    act(() => averages.querySelector('summary').click());
+    expect(averages.open).toBe(true);
+    expect(averages.textContent).toContain('32.0');
+    expect(averages.querySelector('[data-fit-tip="syllables"]')).toBeTruthy();
+  });
+  it('does not substitute a reading age for a school grade or reuse an English score on a Spanish source', () => {
+    render(targetProps({ sourceLanguage: 'Spanish', readingLevel: { range: 'ages 8–10', explanation: 'Explicación.' } }));
+    expect(summary().querySelector('[data-analysis-readability]')).toBeNull();
+    expect(summary().textContent).toContain('Explicación.');
+    expect(fit().querySelector('[data-grade-fit],[data-qualitative-fit]')).toBeNull();
+    expect(action()).toBeNull();
+    render(targetProps({ localStats: null, readingLevel: { range: 'Unclear', explanation: 'Insufficient data.' } }));
+    expect(action()).toBeNull();
+    expect(container.textContent.split('Insufficient data.')).toHaveLength(2);
+  });
+  it('keeps translated explanations, rubric detail and the original source in their own sections', () => {
+    const props = targetProps();
+    render(props); selectReport('Spanish');
+    expect(summary().textContent).toContain('Explicación de la fuente.');
+    expect(fit().textContent).not.toContain('Explicación de la fuente.');
+    expect(summary().textContent).not.toContain('UNSAFE REPLACEMENT GRADE');
+    expect(fit().textContent).not.toContain('The original explanation.');
+    expect(container.textContent).toContain('The fox jupms');
+    render({ ...props, isTeacherMode: false });
+    expect(fit()).toBeNull();
+    expect(summary()).toBeNull();
+    expect(action()).toBeNull();
+  });
+});
+
 describe('view-only analysis target comparison',()=>{
  it('changes displayed grade and DOK comparisons without mutating saved report or invoking generation',()=>{
   const p=targetProps(),original=JSON.stringify(p.generatedContent);freeze(p.generatedContent);render(p);const hadLevelCheck=!!button('Check level');
@@ -76,5 +144,25 @@ describe('view-only analysis target comparison',()=>{
  });
  it('permits comparing a legacy report without saved targets and never invents a missing grade score',()=>{
   render(targetProps({analysisTargets:undefined,localStats:null}));click('Compare with current targets');expect(container.querySelector('[data-grade-fit]')).toBeNull();expect(container.querySelector('[data-dok-target]').getAttribute('data-dok-target')).toBe('4');
+ });
+ it('promotes InstructionalContext and refreshes reading fit when reopened after reload',()=>{
+  const savedApi=window.AlloModules.InstructionalContext;
+  const savedPromote=window.__alloPromoteModule;
+  const promote=vi.fn();
+  try{
+   delete window.AlloModules.InstructionalContext;
+   window.__alloPromoteModule=promote;
+   render(targetProps({analysisTargets:{grade:'7th Grade',dok:'Level 2'},localStats:{words:397,sentences:47,syllables:598,score:5.5},readingLevel:{range:'5th-7th Grade',explanation:'Short sentences with ten science terms.'}},{currentAnalysisTargets:null}));
+   expect(promote).toHaveBeenCalledWith('InstructionalContext');
+   expect(container.querySelector('[data-grade-fit]')).toBeNull();
+   window.AlloModules.InstructionalContext=savedApi;
+   act(()=>{window.dispatchEvent(new Event('alloflow:module-registry-changed'));});
+   expect(container.querySelector('[data-grade-fit="below"]')).toBeTruthy();
+   expect(container.querySelector('[data-qualitative-fit="within"]')).toBeTruthy();
+   expect(container.querySelector('[data-analysis-next-step]')?.textContent).toMatch(/paraphrase a short passage/i);
+  }finally{
+   window.AlloModules.InstructionalContext=savedApi;
+   if(savedPromote===undefined)delete window.__alloPromoteModule;else window.__alloPromoteModule=savedPromote;
+  }
  });
 });

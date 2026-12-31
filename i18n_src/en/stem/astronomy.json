@@ -3462,6 +3462,24 @@
     "finder_map": "Open sky map",
     "finder_details": "Full observing plan and upcoming events",
     "finder_previous": "Show earlier sections",
-    "finder_next": "Show more sections"
+    "finder_next": "Show more sections",
+    "sky_bench_title": "Sky darkness & faint-star reach proof (Bortle scale)",
+    "sky_bench_aria": "Sky darkness and faint-star reach proof bench",
+    "sky_freeze": "Freeze sky",
+    "sky_restore": "Restore baseline",
+    "sky_clear": "Clear",
+    "sky_trials_group": "Sky darkness comparison sites",
+    "sky_bortle_1": "Dark Sky (Bortle 1)",
+    "sky_bortle_3": "Rural (Bortle 3)",
+    "sky_bortle_6": "Suburban (Bortle 6)",
+    "sky_bortle_9": "City Core (Bortle 9)",
+    "sky_svg_aria": "Limiting magnitude comparison: current Bortle {b} reaches magnitude {m}",
+    "sky_svg_legend": "Cyan: live mag · Dashed gold: baseline (2.512× per +1 mag)",
+    "sky_card_mag": "Limiting magnitude",
+    "sky_card_flux": "Faint-star flux reach",
+    "sky_card_why": "Why dark skies matter",
+    "sky_why_darker": "Darker skies push the limit {dm} mag fainter, revealing {f}× fainter starlight under Pogson's 2.512×-per-magnitude law.",
+    "sky_why_brighter": "City skyglow cuts limiting magnitude by {dm} mag, hiding stars fainter than {m} mag ({f}× less light reach).",
+    "sky_why_same": "Bortle {b} reaches magnitude {m}. Freeze this sky, then switch between Dark Sky (B1) and City Core (B9) to measure light pollution."
   }
 }

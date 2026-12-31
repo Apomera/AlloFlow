@@ -1,0 +1,559 @@
+{
+  "version": "1.0.0",
+  "title": "CASAS Listening STEPS Practice Studio (EFL 1–6)",
+  "disclaimer": "Independent listening comprehension practice modeled on real Greater Portland community and workplace calls. Practice scores do not represent an official CASAS score or NRS EFL placement.",
+  "items": [
+    {
+      "id": "casas-listen-01",
+      "eflLevel": 1,
+      "context": "Adult Education Front Desk",
+      "speakerRole": "Intake Staff",
+      "transcript": "Hello! Welcome to Portland Adult Education at fourteen Locust Street. Our registration desk opens at eight thirty in the morning and closes at twelve thirty on Friday.",
+      "prompt": "What time does the registration desk close on Friday?",
+      "choices": [
+        "12:30 p.m.",
+        "8:30 a.m.",
+        "2:30 p.m.",
+        "5:00 p.m."
+      ],
+      "answerIndex": 0,
+      "rationale": "The intake staff member states clearly that the registration desk closes at 12:30 p.m. on Friday.",
+      "choiceRationales": [
+        "The speaker directly says the Locust Street registration desk closes at twelve thirty on Friday afternoon.",
+        "Eight thirty in the morning is when the registration desk opens for the day, not when it closes on Friday.",
+        "Two thirty in the afternoon is two hours after the posted twelve thirty Friday closing time announced in the message.",
+        "Five o clock in the afternoon is not mentioned anywhere in the welcome announcement for Friday intake hours."
+      ],
+      "audioText": "Hello! Welcome to Portland Adult Education at fourteen Locust Street. Our registration desk opens at eight thirty in the morning and closes at twelve thirty on Friday."
+    },
+    {
+      "id": "casas-listen-02",
+      "eflLevel": 1,
+      "context": "Clinic Appointment Reminder",
+      "speakerRole": "Clinic Receptionist",
+      "transcript": "Hi Nadia, this is Bayside Clinic calling about your visit tomorrow. Please arrive at nine fifteen and bring your photo ID and MaineCare card to the front desk.",
+      "prompt": "What time does the clinic ask Nadia to arrive tomorrow?",
+      "choices": [
+        "8:15 a.m.",
+        "9:15 a.m.",
+        "9:45 a.m.",
+        "10:15 a.m."
+      ],
+      "answerIndex": 1,
+      "rationale": "The receptionist asks Nadia to arrive at 9:15 a.m. tomorrow with her photo ID and MaineCare card.",
+      "choiceRationales": [
+        "Eight fifteen is a full hour earlier than the arrival time requested in the reminder call from Bayside Clinic.",
+        "The clinic receptionist explicitly asks Nadia to arrive at nine fifteen with her photo ID and MaineCare card.",
+        "Nine forty-five is thirty minutes later than nine fifteen and would make Nadia late for front-desk check-in.",
+        "Ten fifteen is a full hour after the nine fifteen arrival time stated clearly in the clinic message."
+      ],
+      "audioText": "Hi Nadia, this is Bayside Clinic calling about your visit tomorrow. Please arrive at nine fifteen and bring your photo ID and MaineCare card to the front desk."
+    },
+    {
+      "id": "casas-listen-03",
+      "eflLevel": 1,
+      "context": "METRO Bus Platform Announcement",
+      "speakerRole": "Transit Announcer",
+      "transcript": "Attention METRO riders at Elm Street Pulse. The Route Two bus to Forest Avenue is now boarding at Bay Five. Please have your two-dollar cash fare or smart card ready.",
+      "prompt": "Where should riders go to board the Route Two bus?",
+      "choices": [
+        "Bay Two",
+        "Bay Four",
+        "Bay Five",
+        "Bay One"
+      ],
+      "answerIndex": 2,
+      "rationale": "The transit announcer tells riders that the Route 2 bus to Forest Avenue is boarding now at Bay 5.",
+      "choiceRationales": [
+        "Two is the bus route number heading to Forest Avenue rather than the boarding bay number announced at Elm Street Pulse.",
+        "Bay Four is not announced anywhere in the transit message for the Forest Avenue Route Two departure.",
+        "The Elm Street Pulse announcement directs all Route Two riders to board right now at Bay Five.",
+        "Bay One is a different platform at the transit hub and is not where Route Two is currently boarding."
+      ],
+      "audioText": "Attention METRO riders at Elm Street Pulse. The Route Two bus to Forest Avenue is now boarding at Bay Five. Please have your two-dollar cash fare or smart card ready."
+    },
+    {
+      "id": "casas-listen-04",
+      "eflLevel": 1,
+      "context": "Pharmacy Pickup Voicemail",
+      "speakerRole": "Pharmacy Technician",
+      "transcript": "Good afternoon, David. Your allergy medicine is ready at Congress Street Pharmacy. Your copay is five dollars, and our pickup counter stays open until six o clock tonight.",
+      "prompt": "How much is David’s copay at the pharmacy counter?",
+      "choices": [
+        "Two dollars",
+        "Six dollars",
+        "Ten dollars",
+        "Five dollars"
+      ],
+      "answerIndex": 3,
+      "rationale": "The pharmacy technician tells David his copay is five dollars and the counter closes at six o clock.",
+      "choiceRationales": [
+        "Two dollars is lower than the actual copay amount stated in the message from Congress Street Pharmacy.",
+        "Six refers to the six o clock evening closing time for the pickup counter, not the dollar amount of the copay.",
+        "Ten dollars is double the amount the technician told David he owes for his ready allergy prescription.",
+        "The voicemail clearly confirms that David owes a five-dollar copay when picking up his allergy medicine."
+      ],
+      "audioText": "Good afternoon, David. Your allergy medicine is ready at Congress Street Pharmacy. Your copay is five dollars, and our pickup counter stays open until six o clock tonight."
+    },
+    {
+      "id": "casas-listen-05",
+      "eflLevel": 2,
+      "context": "School Nurse Phone Call",
+      "speakerRole": "Elementary School Nurse",
+      "transcript": "Hello, this is Nurse Kelly at East End School calling for Carlos. Your daughter has a mild fever of one hundred degrees and is resting in the health office. Please come sign her out at the main office door when you can.",
+      "prompt": "Where should Carlos go when he arrives at East End School?",
+      "choices": [
+        "Wait at the school cafeteria door",
+        "Sign out at the main office door",
+        "Meet her by the playground gate",
+        "Join the afternoon school bus line"
+      ],
+      "answerIndex": 1,
+      "rationale": "Nurse Kelly instructs Carlos to come to the main office door to sign his daughter out.",
+      "choiceRationales": [
+        "The school nurse does not mention the cafeteria; parents picking up a sick child must check in at the main office.",
+        "Nurse Kelly specifically directs Carlos to sign his daughter out at the main office door when he arrives.",
+        "Waiting at the playground gate would bypass school visitor sign-out rules required when a child leaves early.",
+        "His daughter is resting in the health office with a fever rather than riding the afternoon school bus home."
+      ],
+      "audioText": "Hello, this is Nurse Kelly at East End School calling for Carlos. Your daughter has a mild fever of one hundred degrees and is resting in the health office. Please come sign her out at the main office door when you can."
+    },
+    {
+      "id": "casas-listen-06",
+      "eflLevel": 2,
+      "context": "Workplace Supervisor Voicemail",
+      "speakerRole": "Hotel Housekeeping Lead",
+      "transcript": "Hi Fatima, this is Elena at Harbor Hotel. Tomorrow’s morning huddle moved from seven o clock to seven thirty because our laundry truck is running late. Please clock in at seven twenty-five in the basement break room.",
+      "prompt": "Why did tomorrow’s morning huddle move to seven thirty?",
+      "choices": [
+        "The basement break room stays closed",
+        "Weekend hotel guests checked out early",
+        "The laundry truck is running late",
+        "The hotel opens thirty minutes early"
+      ],
+      "answerIndex": 2,
+      "rationale": "Elena explains that the morning huddle shifted from 7:00 to 7:30 because the laundry truck is running late.",
+      "choiceRationales": [
+        "The basement break room is open—Elena actually instructs Fatima to clock in there at seven twenty-five.",
+        "Early guest checkouts are not mentioned in the voicemail; a delayed laundry delivery caused the later huddle.",
+        "Elena states directly that a late laundry truck pushed the morning team huddle back by thirty minutes.",
+        "The hotel schedule shifted thirty minutes later rather than opening earlier, giving the laundry delivery time to arrive."
+      ],
+      "audioText": "Hi Fatima, this is Elena at Harbor Hotel. Tomorrow’s morning huddle moved from seven o clock to seven thirty because our laundry truck is running late. Please clock in at seven twenty-five in the basement break room."
+    },
+    {
+      "id": "casas-listen-07",
+      "eflLevel": 2,
+      "context": "Portland Snow Ban Notice",
+      "speakerRole": "City Winter Alert Line",
+      "transcript": "This is a Portland winter parking alert. A citywide snow ban begins tonight at ten p.m. and ends tomorrow at six a.m. Free yellow-zone parking lots open at five p.m. so residents can move cars off street plow routes.",
+      "prompt": "When do the free yellow-zone parking lots open for residents?",
+      "choices": [
+        "At six o clock tomorrow morning",
+        "At ten o clock tonight",
+        "At midnight after plowing starts",
+        "At five o clock this evening"
+      ],
+      "answerIndex": 3,
+      "rationale": "The Portland winter alert announces that free yellow-zone lots open at 5:00 p.m. so cars can move off streets before 10:00 p.m.",
+      "choiceRationales": [
+        "Six a.m. tomorrow is when the overnight citywide snow parking ban ends, not when the emergency lots first open.",
+        "Ten p.m. tonight is when street towing begins under the snow ban, five hours after the free lots become available.",
+        "Waiting until midnight leaves a car on city streets two hours after the ten p.m. ban starts and risks towing.",
+        "Free yellow-zone parking lots open at five p.m. so residents have five full hours to move vehicles before the ban."
+      ],
+      "audioText": "This is a Portland winter parking alert. A citywide snow ban begins tonight at ten p.m. and ends tomorrow at six a.m. Free yellow-zone parking lots open at five p.m. so residents can move cars off street plow routes."
+    },
+    {
+      "id": "casas-listen-08",
+      "eflLevel": 2,
+      "context": "Dental Office Reschedule Call",
+      "speakerRole": "Dental Scheduler",
+      "transcript": "Hi Jean, this is Portland Community Dental calling about your Thursday cleaning at ten a.m. Our hygienist is out sick, so we moved your visit to Monday at one thirty. Please call us back if Monday does not fit your work shift.",
+      "prompt": "When is Jean’s new dental cleaning appointment?",
+      "choices": [
+        "Monday at 1:30 p.m.",
+        "Thursday at 10:00 a.m.",
+        "Monday at 10:00 a.m.",
+        "Friday at 1:30 p.m."
+      ],
+      "answerIndex": 0,
+      "rationale": "Because the hygienist is out sick Thursday, the scheduler moved Jean’s cleaning to Monday at 1:30 p.m.",
+      "choiceRationales": [
+        "The dental scheduler directly confirms moving Jean’s cleaning to Monday afternoon at one thirty.",
+        "Thursday at ten a.m. was the original appointment that had to be moved because the hygienist called out sick.",
+        "Although the new day is Monday, the clinic changed the time to one thirty in the afternoon instead of ten a.m.",
+        "Friday is not mentioned in the call; the rescheduled slot offered to Jean is on Monday at one thirty."
+      ],
+      "audioText": "Hi Jean, this is Portland Community Dental calling about your Thursday cleaning at ten a.m. Our hygienist is out sick, so we moved your visit to Monday at one thirty. Please call us back if Monday does not fit your work shift."
+    },
+    {
+      "id": "casas-listen-09",
+      "eflLevel": 3,
+      "context": "Landlord Heating Inspection Notice",
+      "speakerRole": "Property Manager",
+      "transcript": "Hello tenants at forty-two Danforth Street. A licensed technician will inspect apartment radiators this Wednesday between nine a.m. and noon to make sure every room holds sixty-eight degrees. Please move sofas two feet away from vents before Wednesday morning.",
+      "prompt": "What does the property manager ask tenants to do before Wednesday morning?",
+      "choices": [
+        "Turn off the apartment radiator valve",
+        "Leave spare keys at the corner market",
+        "Move sofas two feet back from vents",
+        "Wait indoors until five o clock p.m."
+      ],
+      "answerIndex": 2,
+      "rationale": "The property manager asks tenants to pull sofas two feet back from radiator vents before Wednesday morning’s inspection.",
+      "choiceRationales": [
+        "Tenants are not asked to shut off heat valves; the technician needs radiators running to verify sixty-eight-degree heating.",
+        "Leaving spare apartment keys at a neighborhood store is never requested by management and would create a serious security risk.",
+        "Clearing furniture two feet away from vents gives the technician safe access to inspect and test every radiator.",
+        "The heating inspection window runs from nine a.m. to noon rather than requiring anyone to wait until five p.m."
+      ],
+      "audioText": "Hello tenants at forty-two Danforth Street. A licensed technician will inspect apartment radiators this Wednesday between nine a.m. and noon to make sure every room holds sixty-eight degrees. Please move sofas two feet away from vents before Wednesday morning."
+    },
+    {
+      "id": "casas-listen-10",
+      "eflLevel": 3,
+      "context": "Telehealth Interpreter Confirmation",
+      "speakerRole": "Care Coordinator",
+      "transcript": "Good morning, Amina. Your video visit with Dr. Park is confirmed for Thursday at two thirty, and a Somali medical interpreter will join the screen at two twenty-five. If your home Wi-Fi drops out, call us by Wednesday afternoon to switch to a phone call.",
+      "prompt": "What should Amina do if her home Wi-Fi stops working before Thursday’s visit?",
+      "choices": [
+        "Wait until two twenty-five to text clinic",
+        "Walk into the emergency room for a visit",
+        "Cancel and skip her follow-up visit",
+        "Call Wednesday afternoon for a phone call"
+      ],
+      "answerIndex": 3,
+      "rationale": "The care coordinator tells Amina to call by Wednesday afternoon to switch from video to a phone appointment.",
+      "choiceRationales": [
+        "Two twenty-five Thursday is when the Somali interpreter enters the video room, which is too late to arrange a format switch.",
+        "A routine follow-up visit does not belong in the emergency room when the clinic can easily convert it to a phone visit.",
+        "The coordinator offers a simple phone backup specifically so Amina can complete her follow-up care rather than canceling.",
+        "Phoning the clinic by Wednesday afternoon gives staff advance time to change the video visit into a telephone visit."
+      ],
+      "audioText": "Good morning, Amina. Your video visit with Dr. Park is confirmed for Thursday at two thirty, and a Somali medical interpreter will join the screen at two twenty-five. If your home Wi-Fi drops out, call us by Wednesday afternoon to switch to a phone call."
+    },
+    {
+      "id": "casas-listen-11",
+      "eflLevel": 3,
+      "context": "Kitchen Delivery Safety Huddle",
+      "speakerRole": "Shift Supervisor",
+      "transcript": "Quick morning update for the kitchen crew. Because of Congress Street paving, the dairy truck will unload at the side alley door at eight thirty instead of the front dock. Check milk temperatures with a clean probe before signing, and reject anything above forty-one degrees.",
+      "prompt": "When must a kitchen worker reject a dairy shipment according to the supervisor?",
+      "choices": [
+        "When milk measures warmer than 41 degrees",
+        "When the dairy driver uses the side alley door",
+        "When Congress Street paving delays the truck",
+        "When the morning crew unloads at 8:30 a.m."
+      ],
+      "answerIndex": 0,
+      "rationale": "The supervisor orders staff to measure milk temperatures before signing and reject any delivery above 41°F.",
+      "choiceRationales": [
+        "Food-safety rules require rejecting dairy above forty-one degrees Fahrenheit to prevent bacterial spoilage.",
+        "Using the side alley door is the approved temporary delivery plan during street paving, not a reason to refuse milk.",
+        "Road paving explains the dock change and timing, whereas rejecting dairy depends strictly on unsafe milk temperature.",
+        "Unloading at eight thirty is the planned morning delivery time set by the supervisor rather than a violation."
+      ],
+      "audioText": "Quick morning update for the kitchen crew. Because of Congress Street paving, the dairy truck will unload at the side alley door at eight thirty instead of the front dock. Check milk temperatures with a clean probe before signing, and reject anything above forty-one degrees."
+    },
+    {
+      "id": "casas-listen-12",
+      "eflLevel": 3,
+      "context": "HR Onboarding Document Call",
+      "speakerRole": "HR Coordinator",
+      "transcript": "Congratulations on your job offer at Casco Senior Living, Sam. Orientation starts Tuesday at eight a.m. in Cedar Room. For federal Form I-9 verification, bring original unexpired documents—either your passport or both your Maine ID and Social Security card. Photocopies cannot be accepted.",
+      "prompt": "Why does HR remind Sam to bring original unexpired documents instead of photocopies?",
+      "choices": [
+        "Cedar Room lacks a copy machine",
+        "Federal Form I-9 mandates live papers",
+        "Tuesday orientation moved online",
+        "HR mails new-hire passports away"
+      ],
+      "answerIndex": 1,
+      "rationale": "Federal Form I-9 employment verification requires HR to inspect original, unexpired identity and work-authorization documents.",
+      "choiceRationales": [
+        "Office equipment availability in Cedar Room is not the reason; federal employment verification law forbids accepting paper photocopies.",
+        "Federal Form I-9 rules require employers to examine physical, unexpired original documents in person on day one.",
+        "Orientation is still scheduled in person at eight a.m. in Cedar Room rather than moving to an online portal.",
+        "HR inspects the original identification documents during orientation and hands them right back—never mailing them away."
+      ],
+      "audioText": "Congratulations on your job offer at Casco Senior Living, Sam. Orientation starts Tuesday at eight a.m. in Cedar Room. For federal Form I-9 verification, bring original unexpired documents—either your passport or both your Maine ID and Social Security card. Photocopies cannot be accepted."
+    },
+    {
+      "id": "casas-listen-13",
+      "eflLevel": 4,
+      "context": "Credit Union Overdraft Courtesy Call",
+      "speakerRole": "Member Services Specialist",
+      "transcript": "Hello, this is Priya from Casco Credit Union about your October statement. An automatic utility payment dropped your balance twenty-two dollars below zero, causing a thirty-five-dollar fee. Because this is your first overdraft in twelve months, we can waive it if you bring the balance above zero within five business days.",
+      "prompt": "How can the member get the thirty-five-dollar overdraft fee waived?",
+      "choices": [
+        "Close the checking account this month",
+        "Wait thirty days for the next statement",
+        "Cancel automatic direct deposit now",
+        "Bring the balance above zero in 5 days"
+      ],
+      "answerIndex": 3,
+      "rationale": "Priya explains that bringing the account back above $0 within five business days qualifies for a first-time fee waiver.",
+      "choiceRationales": [
+        "Closing an overdrawn account does not waive an existing fee and leaves the negative balance still owed to the credit union.",
+        "Waiting thirty days misses the five-business-day grace deadline Priya set for granting the first-time courtesy waiver.",
+        "Stopping employer direct deposit makes refilling the checking account harder rather than satisfying the waiver condition.",
+        "Depositing enough money to lift checking back above zero within five business days meets the exact waiver requirement."
+      ],
+      "audioText": "Hello, this is Priya from Casco Credit Union about your October statement. An automatic utility payment dropped your balance twenty-two dollars below zero, causing a thirty-five-dollar fee. Because this is your first overdraft in twelve months, we can waive it if you bring the balance above zero within five business days."
+    },
+    {
+      "id": "casas-listen-14",
+      "eflLevel": 4,
+      "context": "Portland Job Fair Briefing",
+      "speakerRole": "NMRC Career Coach",
+      "transcript": "Welcome to the Greater Portland Hiring Fair. General employer booths stay open downstairs until three p.m., and our career coaches near Entrance B offer quick ten-minute resume checks. Healthcare recruiters holding on-the-spot CNA and dietary interviews are upstairs in Room two-oh-four—be sure to sign their clipboard before one thirty.",
+      "prompt": "Where should a CNA candidate go before one thirty for a same-day interview?",
+      "choices": [
+        "Upstairs to Room 204 to sign the clipboard",
+        "Downstairs to the main booths after 3:00 p.m.",
+        "Outside Entrance B to drop off a paper resume",
+        "To the Locust Street office for intake forms"
+      ],
+      "answerIndex": 0,
+      "rationale": "Healthcare employers conducting on-the-spot CNA and dietary interviews are upstairs in Room 204 with sign-up before 1:30 p.m.",
+      "choiceRationales": [
+        "Room 204 upstairs hosts healthcare recruiters conducting same-day CNA interviews, with clipboard sign-up closing at one thirty.",
+        "Downstairs booths close at three p.m. and are general tables rather than the upstairs healthcare interview room.",
+        "The coach table near Entrance B provides ten-minute resume feedback rather than live hospital hiring interviews.",
+        "The hiring fair interviews happen on site upstairs in Room 204 rather than requiring a trip back to Locust Street."
+      ],
+      "audioText": "Welcome to the Greater Portland Hiring Fair. General employer booths stay open downstairs until three p.m., and our career coaches near Entrance B offer quick ten-minute resume checks. Healthcare recruiters holding on-the-spot CNA and dietary interviews are upstairs in Room two-oh-four—be sure to sign their clipboard before one thirty."
+    },
+    {
+      "id": "casas-listen-15",
+      "eflLevel": 4,
+      "context": "City of Portland Recycling Update",
+      "speakerRole": "Public Works Coordinator",
+      "transcript": "A quick reminder from Portland Public Works. Curbside household trash goes in official purple city bags by six thirty a.m. Clean cardboard, rinsed metal cans, and numbered plastic bottles belong loose—not inside plastic bags—in your blue recycling cart, because plastic shopping bags jam our sorting rollers.",
+      "prompt": "Why should residents place recyclables loose in the blue cart instead of tying them in plastic bags?",
+      "choices": [
+        "Purple city bags cost less than carts",
+        "Shopping bags tangle sorting rollers",
+        "Metal cans go inside plastic boxes",
+        "Recycling trucks run after 6:30 p.m."
+      ],
+      "answerIndex": 1,
+      "rationale": "Public Works warns that plastic shopping bags wrap around and jam the recycling facility’s sorting rollers.",
+      "choiceRationales": [
+        "Purple city bags are strictly for curbside household trash, not a cheaper substitute for placing items loose in blue carts.",
+        "Plastic film and shopping bags tangle inside sorting rollers at the recycling center, halting processing lines.",
+        "Cardboard and rinsed cans both go directly loose into the blue cart rather than being packed inside sealed boxes.",
+        "Curbside pickup starts early at six thirty in the morning, and pickup time is unrelated to why bags are banned."
+      ],
+      "audioText": "A quick reminder from Portland Public Works. Curbside household trash goes in official purple city bags by six thirty a.m. Clean cardboard, rinsed metal cans, and numbered plastic bottles belong loose—not inside plastic bags—in your blue recycling cart, because plastic shopping bags jam our sorting rollers."
+    },
+    {
+      "id": "casas-listen-16",
+      "eflLevel": 4,
+      "context": "Payroll Open-Enrollment Voicemail",
+      "speakerRole": "Payroll Specialist",
+      "transcript": "Hi Samira, this is Jordan in Payroll. Your four Saturday overtime hours were added at one-and-a-half times pay, so your net deposit of one thousand one hundred eleven dollars lands Friday morning. If you want to adjust next year’s health plan, return the open-enrollment form to the front office by Wednesday, November fifth.",
+      "prompt": "What is the deadline to submit a health plan change form for next year?",
+      "choices": [
+        "This Friday morning when payroll lands",
+        "Saturday afternoon after the overtime shift",
+        "Wednesday, November 5 at the front office",
+        "Within five business days of Friday payday"
+      ],
+      "answerIndex": 2,
+      "rationale": "Jordan specifies that next year’s open-enrollment health plan form is due at the front office by Wednesday, November 5.",
+      "choiceRationales": [
+        "Friday morning is when Samira’s net direct deposit arrives in her bank account, not the open-enrollment benefit cutoff.",
+        "Saturday refers to the past overtime shift already added to this paycheck rather than an upcoming benefit deadline.",
+        "The payroll specialist clearly sets Wednesday, November fifth as the deadline to turn in health plan changes.",
+        "A five-day window is never mentioned in Jordan’s voicemail; the open-enrollment cutoff is specifically November fifth."
+      ],
+      "audioText": "Hi Samira, this is Jordan in Payroll. Your four Saturday overtime hours were added at one-and-a-half times pay, so your net deposit of one thousand one hundred eleven dollars lands Friday morning. If you want to adjust next year’s health plan, return the open-enrollment form to the front office by Wednesday, November fifth."
+    },
+    {
+      "id": "casas-listen-17",
+      "eflLevel": 5,
+      "context": "Hospital Clinical Credentialing Call",
+      "speakerRole": "CNA Program Advisor",
+      "transcript": "Hi Sofia, this is the clinical coordinator checking files for our November CNA cohort. Your quiz average is ninety-four percent, which is terrific, but your two-step TB result is missing. Partner hospitals defer any trainee whose file stays incomplete fewer than ten business days before clinicals start, so please upload it by Friday.",
+      "prompt": "What will happen if Sofia does not submit her missing TB screening before the ten-business-day cutoff?",
+      "choices": [
+        "Her clinical rotation moves next cohort",
+        "Her 94% classroom average waives TB",
+        "She loses Maine healthcare job access",
+        "She starts hospital shifts on schedule"
+      ],
+      "answerIndex": 0,
+      "rationale": "Partner hospitals defer placement to the next cohort when a file remains incomplete fewer than 10 business days before clinicals—even with strong grades.",
+      "choiceRationales": [
+        "Even a ninety-four percent classroom average cannot bypass hospital credentialing cutoffs; incomplete files defer to the next cohort.",
+        "The coordinator explicitly warns that strong classroom quiz scores do not waive the hospital’s TB screening rule.",
+        "Missing the deadline delays hospital rotation to the following cohort rather than barring Sofia from Maine healthcare permanently.",
+        "Partner hospitals forbid trainees from entering clinical patient units until TB clearance is verified before the cutoff."
+      ],
+      "audioText": "Hi Sofia, this is the clinical coordinator checking files for our November CNA cohort. Your quiz average is ninety-four percent, which is terrific, but your two-step TB result is missing. Partner hospitals defer any trainee whose file stays incomplete fewer than ten business days before clinicals start, so please upload it by Friday."
+    },
+    {
+      "id": "casas-listen-18",
+      "eflLevel": 5,
+      "context": "Electric Utility Winter Protection Call",
+      "speakerRole": "Utility Customer Care",
+      "transcript": "This is a courtesy call from Pine Tree Electric. Our Equal Payment Plan averages high winter bills evenly across twelve months at zero extra charge. Between November fifteenth and April fifteenth, Maine winter rules protect residential homes—so if you fall behind, call customer support right away to set up a payment plan.",
+      "prompt": "What key advantage of the Equal Payment Plan does the utility message highlight?",
+      "choices": [
+        "It cuts winter electric rates in half",
+        "It spreads bills over twelve months free",
+        "It erases winter debt on April fifteenth",
+        "It enrolls all homes in LIHEAP aid"
+      ],
+      "answerIndex": 1,
+      "rationale": "The Equal Payment Plan averages seasonal bills into predictable installments across all twelve months with zero extra fee.",
+      "choiceRationales": [
+        "Budget billing smooths out seasonal payment spikes without discounting the underlying electricity supply rate by fifty percent.",
+        "Spreading higher winter electricity bills across twelve equal monthly payments at no extra fee makes household budgeting predictable.",
+        "April fifteenth ends Maine’s winter disconnection protection period—it does not forgive or erase unpaid utility balances.",
+        "LIHEAP fuel assistance requires a separate eligibility application through a Community Action Agency rather than utility budget billing."
+      ],
+      "audioText": "This is a courtesy call from Pine Tree Electric. Our Equal Payment Plan averages high winter bills evenly across twelve months at zero extra charge. Between November fifteenth and April fifteenth, Maine winter rules protect residential homes—so if you fall behind, call customer support right away to set up a payment plan."
+    },
+    {
+      "id": "casas-listen-19",
+      "eflLevel": 5,
+      "context": "Apartment Move-Out & Deposit Call",
+      "speakerRole": "Residential Property Office",
+      "transcript": "Hi Hassan, this is Fore River Management calling about your August thirty-first move-out. Please schedule your walk-through three days early and leave a written forwarding address with your keys so we can mail your deposit within thirty days. Normal paint scuffing counts as wear and tear and will not be charged.",
+      "prompt": "Why does the office ask Hassan to leave a written forwarding address with his keys?",
+      "choices": [
+        "So they can bill him for wall scuffs",
+        "So city staff can inspect his home",
+        "So they can mail his deposit check",
+        "So his electricity moves on its own"
+      ],
+      "answerIndex": 2,
+      "rationale": "Management needs Hassan’s written forwarding address so they can mail his security deposit refund within Maine’s 30-day statutory deadline.",
+      "choiceRationales": [
+        "The caller explicitly confirms that normal paint scuffing counts as ordinary wear and tear and will not be deducted.",
+        "City housing inspectors are not involved in Hassan’s move-out; the forwarding address is used by property management for mail.",
+        "Under Maine written-lease rules, having a forwarding address lets the landlord mail the deposit check within thirty days.",
+        "Tenants arrange electricity service changes directly with the utility company rather than through a landlord forwarding note."
+      ],
+      "audioText": "Hi Hassan, this is Fore River Management calling about your August thirty-first move-out. Please schedule your walk-through three days early and leave a written forwarding address with your keys so we can mail your deposit within thirty days. Normal paint scuffing counts as wear and tear and will not be charged."
+    },
+    {
+      "id": "casas-listen-20",
+      "eflLevel": 5,
+      "context": "Hospital Dietary Shift-Swap Briefing",
+      "speakerRole": "Nutrition Services Manager",
+      "transcript": "Team reminder on shift trades: you may swap with a trained coworker in the same role if both sign the swap form forty-eight hours ahead. Keep in mind that any swap pushing either worker past forty weekly hours needs manager pre-approval, and you remain responsible for your shift until I sign off.",
+      "prompt": "When does a scheduled worker stop being responsible for a traded shift?",
+      "choices": [
+        "As soon as a coworker texts yes to the trade",
+        "Forty-eight hours before the shift starts",
+        "Whenever both workers work under 40 hours",
+        "Once the manager officially signs the form"
+      ],
+      "answerIndex": 3,
+      "rationale": "The manager states clearly that the originally scheduled employee remains responsible for the shift until the manager signs off on the form.",
+      "choiceRationales": [
+        "An informal text message agreement between coworkers does not transfer official shift accountability under hospital department policy.",
+        "Forty-eight hours is the advance submission deadline for turning in the swap form, not the moment approval takes effect.",
+        "Staying under forty weekly hours avoids needing overtime pre-approval, yet written supervisor sign-off is still mandatory.",
+        "Responsibility transfers to the covering coworker once the manager reviews and signs the completed shift-swap form."
+      ],
+      "audioText": "Team reminder on shift trades: you may swap with a trained coworker in the same role if both sign the swap form forty-eight hours ahead. Keep in mind that any swap pushing either worker past forty weekly hours needs manager pre-approval, and you remain responsible for your shift until I sign off."
+    },
+    {
+      "id": "casas-listen-21",
+      "eflLevel": 6,
+      "context": "CareerCenter WIOA Grant Orientation",
+      "speakerRole": "Workforce Funding Advisor",
+      "transcript": "Welcome to the Portland CareerCenter grant briefing. Approved WIOA vouchers pay tuition, state exams, and boots or scrubs for CNA and CDL-B training. First complete intake testing, orientation, and two employer interviews—and wait for written approval rather than paying out of pocket, since vouchers pay schools directly.",
+      "prompt": "Which action would violate the CareerCenter training voucher funding procedure?",
+      "choices": [
+        "Finishing two employer interviews first",
+        "Paying tuition before written approval",
+        "Attending orientation and testing first",
+        "Using a grant for CDL-B exam fees"
+      ],
+      "answerIndex": 1,
+      "rationale": "Because WIOA vouchers pay approved schools directly after written authorization, paying tuition out of pocket beforehand breaks procedure.",
+      "choiceRationales": [
+        "Conducting two employer informational interviews is one of the required prerequisite steps before funding can be approved.",
+        "Paying tuition before receiving written authorization breaks voucher rules because CareerCenter funds are remitted straight to the school.",
+        "Finishing intake assessment and orientation ahead of time follows the exact eligibility sequence explained by the advisor.",
+        "Exam fees and required safety gear for high-demand Maine credentials like CDL-B are expressly covered once approved."
+      ],
+      "audioText": "Welcome to the Portland CareerCenter grant briefing. Approved WIOA vouchers pay tuition, state exams, and boots or scrubs for CNA and CDL-B training. First complete intake testing, orientation, and two employer interviews—and wait for written approval rather than paying out of pocket, since vouchers pay schools directly."
+    },
+    {
+      "id": "casas-listen-22",
+      "eflLevel": 6,
+      "context": "OSHA Chemical Dispenser Briefing",
+      "speakerRole": "Environmental Services Lead",
+      "transcript": "Attention night crew: we installed an automatic sanitizer dispenser in Closet B. Press the blue button to fill spray bottles with cool water—hot water creates irritating chemical vapors. If a bottle’s secondary hazard label peels off or turns unreadable, bring it to the shift lead for replacement rather than guessing.",
+      "prompt": "Why does the shift lead forbid using hot water with the new sanitizer dispenser?",
+      "choices": [
+        "Hot water shuts off the blue valve",
+        "Hot water makes bottle labels peel off",
+        "Hot water releases irritating vapors",
+        "Hot water cuts cleaning strength in half"
+      ],
+      "answerIndex": 2,
+      "rationale": "Using hot water with the concentrated disinfectant generates chemical vapors that irritate workers’ lungs and airways.",
+      "choiceRationales": [
+        "The blue button supplies cool water as designed rather than shutting off from temperature; the danger is airborne fumes.",
+        "Peeling secondary labels are mentioned as a separate safety rule about replacing unreadable bottles, not as the hot-water hazard.",
+        "Mixing sanitizer concentrate with hot water releases irritating chemical vapors, which is why cool water is mandatory.",
+        "The briefing warns about respiratory irritation from vapors rather than claiming hot water reduces cleaning strength by half."
+      ],
+      "audioText": "Attention night crew: we installed an automatic sanitizer dispenser in Closet B. Press the blue button to fill spray bottles with cool water—hot water creates irritating chemical vapors. If a bottle’s secondary hazard label peels off or turns unreadable, bring it to the shift lead for replacement rather than guessing."
+    },
+    {
+      "id": "casas-listen-23",
+      "eflLevel": 6,
+      "context": "Maine Earned Paid Leave HR Briefing",
+      "speakerRole": "Employee Benefits Director",
+      "transcript": "Under Maine Earned Paid Leave, workers at covered companies with over ten staff earn one paid hour per forty hours worked, up to forty hours a year. Accrual starts on day one, though staff wait one hundred twenty calendar days before using hours for illness, family care, or personal needs with notice.",
+      "prompt": "A full-time employee has worked sixty calendar days and accrued six hours. What does the law permit?",
+      "choices": [
+        "Spending six hours with a doctor note",
+        "Earning up to 120 paid hours in year one",
+        "Accruing zero hours until 120 days pass",
+        "Accruing now, then using after day 120"
+      ],
+      "answerIndex": 3,
+      "rationale": "Leave accrues starting on day one (up to 40 hours/year), while usage begins once the employee completes 120 calendar days.",
+      "choiceRationales": [
+        "A medical note does not shorten Maine’s statutory one-hundred-twenty-day waiting period before newly hired staff may use leave.",
+        "The annual accrual cap is forty hours per year—one hundred twenty refers to calendar days of employment, not leave hours.",
+        "Accrual begins on the very first day of employment at one hour per forty worked, so the employee legitimately holds six hours.",
+        "Newly hired employees accumulate earned paid leave from day one and unlock access to spend those hours after 120 calendar days."
+      ],
+      "audioText": "Under Maine Earned Paid Leave, workers at covered companies with over ten staff earn one paid hour per forty hours worked, up to forty hours a year. Accrual starts on day one, though staff wait one hundred twenty calendar days before using hours for illness, family care, or personal needs with notice."
+    },
+    {
+      "id": "casas-listen-24",
+      "eflLevel": 6,
+      "context": "Municipal Electric Bus Planning Hearing",
+      "speakerRole": "Transit Operations Engineer",
+      "transcript": "Thank you for asking about electric buses in Maine winters. Cold air does trim battery range by roughly twenty percent on freezing mornings. Rather than cutting routes, planners schedule brief midday top-up charges at the downtown hub, keeping ninety-eight percent of runs on time while removing diesel exhaust from streets.",
+      "prompt": "How did transit engineers address winter battery range loss on Portland bus routes?",
+      "choices": [
+        "By scheduling brief midday hub top-up charges",
+        "By canceling early morning bus routes in winter",
+        "By denying that freezing weather reduces range",
+        "By switching neighborhood lines back to diesel"
+      ],
+      "answerIndex": 0,
+      "rationale": "Engineers scheduled short midday top-up charges at the downtown hub to offset the ~20% winter range dip and maintain 98% on-time service.",
+      "choiceRationales": [
+        "Planned midday charging at the downtown hub compensates for cold-weather range loss and keeps ninety-eight percent of trips on time.",
+        "The engineer explicitly notes they maintained service rather than canceling or cutting routes during freezing Maine mornings.",
+        "The speaker openly acknowledges a roughly twenty-percent cold-weather range drop and explains the operational fix used to handle it.",
+        "The agency kept electric buses running to eliminate diesel exhaust along residential corridors instead of returning to diesel."
+      ],
+      "audioText": "Thank you for asking about electric buses in Maine winters. Cold air does trim battery range by roughly twenty percent on freezing mornings. Rather than cutting routes, planners schedule brief midday top-up charges at the downtown hub, keeping ninety-eight percent of runs on time while removing diesel exhaust from streets."
+    }
+  ]
+}

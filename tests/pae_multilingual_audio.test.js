@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
-import vm from 'node:vm';
+import { paeWorker } from './pae_worker_harness.js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const require = createRequire(import.meta.url);
@@ -17,8 +17,7 @@ const {
   BITRATE,
 } = require(resolve(root, 'dev-tools/build_pae_multilingual_audio.cjs'));
 
-const pageHtml = readFileSync(resolve(root, 'pae-study.html'), 'utf8');
-const swSource = readFileSync(resolve(root, 'pae-offline-sw.js'), 'utf8');
+const pageHtml = readFileSync(resolve(root, 'pae-library.html'), 'utf8');
 const manifestPath = resolve(root, 'pae_multilingual_audio/manifest.json');
 const audioManifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
 const engManifest = JSON.parse(readFileSync(resolve(root, 'pae_audio/manifest.json'), 'utf8'));
@@ -33,7 +32,7 @@ function isValidMp3Buffer(buf) {
   return false;
 }
 
-function openPaeWithAudioMock({ url = 'https://alloflow.example/pae-study.html', failAudio = false, voices = [] } = {}) {
+function openPaeWithAudioMock({ url = 'https://alloflow.example/pae-library.html', failAudio = false, voices = [] } = {}) {
   const createdAudios = [];
   const spokenUtterances = [];
   const { window: win } = new JSDOM(pageHtml, {
@@ -91,104 +90,6 @@ function openPaeWithAudioMock({ url = 'https://alloflow.example/pae-study.html',
   return { win, $, createdAudios, spokenUtterances };
 }
 
-function makeFakeResponse(body, { ok = true, status = 200, type = 'basic' } = {}) {
-  const textVal = typeof body === 'string' ? body : JSON.stringify(body);
-  const make = () => ({
-    ok,
-    status,
-    type,
-    async text() { return textVal; },
-    async json() { return JSON.parse(textVal); },
-    clone() { return make(); },
-  });
-  return make();
-}
-
-function createSwHarness({ origin = 'https://alloflow.example', basePath = '/pae-offline-sw.js', fetchImpl } = {}) {
-  const listeners = new Map();
-  const stores = new Map();
-  const normKey = (req) => new URL(typeof req === 'string' ? req : req.url, origin + basePath).href;
-
-  function makeCacheObj(map) {
-    return {
-      async put(req, resp) { map.set(normKey(req), resp.clone()); },
-      async match(req) {
-        const hit = map.get(normKey(req));
-        return hit ? hit.clone() : undefined;
-      },
-      async keys() { return Array.from(map.keys()).map((u) => ({ url: u })); },
-    };
-  }
-
-  const caches = {
-    async open(name) {
-      if (!stores.has(name)) stores.set(name, new Map());
-      return makeCacheObj(stores.get(name));
-    },
-    async has(name) { return stores.has(name); },
-    async keys() { return Array.from(stores.keys()); },
-    async delete(name) { return stores.delete(name); },
-  };
-
-  const swFetch = vi.fn(fetchImpl || (async () => makeFakeResponse('', { ok: false, status: 404 })));
-  const swSelf = {
-    location: new URL(origin + basePath),
-    caches,
-    fetch: swFetch,
-    skipWaiting: vi.fn(async () => {}),
-    clients: { claim: vi.fn(async () => {}), matchAll: vi.fn(async () => []) },
-    addEventListener(type, fn) {
-      if (!listeners.has(type)) listeners.set(type, []);
-      listeners.get(type).push(fn);
-    },
-  };
-  swSelf.self = swSelf;
-
-  const ctx = vm.createContext({
-    self: swSelf,
-    URL,
-    Set,
-    Promise,
-    Error,
-    Object,
-    Array,
-    String,
-    RegExp,
-    JSON,
-  });
-  vm.runInContext(swSource, ctx, { filename: 'pae-offline-sw.js' });
-
-  async function dispatchMessage(dataObj) {
-    const posted = [];
-    const waits = [];
-    const evt = {
-      origin,
-      data: dataObj,
-      source: { url: origin + '/pae-study.html', postMessage: (m) => posted.push(m) },
-      waitUntil: (p) => waits.push(Promise.resolve(p)),
-    };
-    for (const fn of listeners.get('message') || []) fn(evt);
-    await Promise.all(waits);
-    return posted;
-  }
-
-  function dispatchFetch(url, { method = 'GET' } = {}) {
-    let responded = false;
-    let responsePromise = null;
-    const evt = {
-      request: { url, method },
-      respondWith(p) {
-        responded = true;
-        responsePromise = Promise.resolve(p);
-      },
-    };
-    for (const fn of listeners.get('fetch') || []) fn(evt);
-    return { responded, responsePromise };
-  }
-
-  return { stores, swFetch, dispatchMessage, dispatchFetch };
-}
-
 afterEach(() => {
   for (const win of sessions.splice(0)) win.close();
   vi.restoreAllMocks();
@@ -241,7 +142,9 @@ describe('PAE 12-Language Phrasebook Gemini TTS Audio Bank', () => {
     // Mirror parity across all existing desktop mirror roots
     const mirrorRoots = ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']
       .filter((dir) => existsSync(resolve(root, dir)));
-    expect(mirrorRoots.length).toBeGreaterThanOrEqual(2);
+    // Fresh worktrees include public. Both CRA output directories are optional
+    // and must pass the same byte checks whenever a build exists.
+    expect(mirrorRoots).toContain('desktop/web-app/public');
 
     const rootManifestBytes = readFileSync(manifestPath);
     for (const dir of mirrorRoots) {
@@ -249,14 +152,10 @@ describe('PAE 12-Language Phrasebook Gemini TTS Audio Bank', () => {
       expect(existsSync(mDest), mDest).toBe(true);
       expect(readFileSync(mDest).equals(rootManifestBytes), mDest).toBe(true);
 
-      // Verify first + last phrase of every language in each mirror
-      for (const lang of catalogData.languages) {
-        for (const id of ['pb-lab-01', 'pb-pol-12']) {
-          const src = resolve(root, 'pae_multilingual_audio', lang, `${id}.mp3`);
-          const dst = resolve(root, dir, 'pae_multilingual_audio', lang, `${id}.mp3`);
-          expect(existsSync(dst), dst).toBe(true);
-          expect(readFileSync(dst).equals(readFileSync(src)), dst).toBe(true);
-        }
+      for (const clip of catalogData.clips) {
+        const dst = resolve(root, dir, 'pae_multilingual_audio', clip.file);
+        expect(existsSync(dst), dst).toBe(true);
+        expect(sha256(readFileSync(dst)), dst).toBe(audioManifest.clips[clip.clipKey].sha256);
       }
     }
   });
@@ -339,42 +238,22 @@ describe('PAE 12-Language Phrasebook Gemini TTS Audio Bank', () => {
     expect(noVoice.$('pb-audio-stop').hidden).toBe(true);
   });
 
-  it('optionally caches only the active home language (~60 clips) in pae-offline-sw.js without bloating default English cache', async () => {
-    let online = true;
-    const fetchedUrls = [];
-    const harness = createSwHarness({
-      fetchImpl: async (req) => {
-        const url = typeof req === 'string' ? req : req.url;
-        fetchedUrls.push(url);
-        if (!online) throw new Error('offline');
-        if (url.endsWith('pae_audio/manifest.json')) return makeFakeResponse(engManifest);
-        if (url.endsWith('pae_multilingual_audio/manifest.json')) return makeFakeResponse(audioManifest);
-        if (url.endsWith('pae-study.html')) return makeFakeResponse('<!doctype html><title>PAE</title>');
-        return makeFakeResponse('MP3:' + url);
-      },
-    });
-
-    // Request offline cache with active homeLang = 'so'
-    const msgs = await harness.dispatchMessage({ type: 'CACHE_PAE_OFFLINE', homeLang: 'so' });
-    // 239 base + 1 multilingual manifest + 60 Somali clips = 300 total
-    expect(msgs[msgs.length - 1]).toEqual({ type: 'PAE_OFFLINE_READY', cached: 300, total: 300 });
-    expect(harness.stores.get('alloflow-pae-offline-v1').size).toBe(300);
-
-    // Zero clips from other 11 languages were fetched!
-    const multiFetches = fetchedUrls.filter((u) => u.includes('pae_multilingual_audio/') && u.endsWith('.mp3'));
-    expect(multiFetches).toHaveLength(60);
-    expect(multiFetches.every((u) => u.includes('pae_multilingual_audio/so/'))).toBe(true);
-
-    // Cached Somali clip serves cache-first while offline
-    online = false;
-    harness.swFetch.mockClear();
-    const cachedSo = harness.dispatchFetch('https://alloflow.example/pae_multilingual_audio/so/pb-lab-01.mp3');
-    expect(cachedSo.responded).toBe(true);
-    expect(await (await cachedSo.responsePromise).text()).toContain('pae_multilingual_audio/so/pb-lab-01.mp3');
-    expect(harness.swFetch).not.toHaveBeenCalled();
-
-    // Query-string multilingual MP3 is rejected by SW allowlist
-    expect(harness.dispatchFetch('https://alloflow.example/pae_multilingual_audio/so/pb-lab-01.mp3?x=1').responded).toBe(false);
+  it('saves English and the requested phrase bank with one welcome preview for each other recorded language', async () => {
+    const h = paeWorker();
+    const msgs = await h.message({ type: 'CACHE_PAE_OFFLINE', homeLang: 'so' });
+    expect(msgs.at(-1)).toMatchObject({ type: 'PAE_OFFLINE_READY', lang: 'so', libraryReady: true });
+    const phrases = h.requests.filter(url => url.startsWith('pae_multilingual_audio/'));
+    for (const lang of ['en', 'so']) expect(phrases.filter(url => url.includes('/' + lang + '/'))).toHaveLength(60);
+    const previews = phrases.filter(url => !/\/(?:en|so)\//.test(url));
+    expect(previews).toHaveLength(10);
+    expect(previews.every(url => url.endsWith('/pb-pol-09.mp3'))).toBe(true);
+    h.requests.length = 0;
+    h.offline();
+    const clip = 'pae_multilingual_audio/so/pb-lab-01.mp3';
+    const hit = await h.fetch(clip);
+    expect(sha256(Buffer.from(await hit.arrayBuffer()))).toBe(sha256(readFileSync(resolve(root, clip))));
+    expect(h.fetch(clip + '?x=1')).toBeUndefined();
+    expect(h.requests).toEqual([]);
   });
 
   it('enforces zero sensitive strings, strict CSP, and SHA-256 integrity across builder, manifest, and built PAE files', () => {
@@ -388,6 +267,7 @@ describe('PAE 12-Language Phrasebook Gemini TTS Audio Bank', () => {
       'dev-tools/build_pae_multilingual_audio.cjs',
       'dev-tools/pae-study/study.js',
       'pae-study.html',
+      'pae-library.html',
       'pae-offline-sw.js',
       'pae_multilingual_audio/manifest.json',
     ];
@@ -398,7 +278,7 @@ describe('PAE 12-Language Phrasebook Gemini TTS Audio Bank', () => {
       }
     }
 
-    // Strict CSP & zero forbidden APIs preserved in pae-study.html
+    // Strict CSP & zero forbidden APIs preserved in pae-library.html
     expect(pageHtml).toContain("connect-src 'none'");
     expect(pageHtml).toContain("media-src 'self' blob:");
     expect(pageHtml).toContain("worker-src 'self'");

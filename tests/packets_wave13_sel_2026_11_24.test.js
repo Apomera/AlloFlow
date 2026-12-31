@@ -4,7 +4,7 @@
 // Strict Student Privacy Controls (opt-in reflection/check-in sharing defaulted OFF across
 // localStorage, JSON, CSV, and Sealed QR), Bilingual RTL, Station Mode, Reopen + Batch .zip,
 // verifyPacket closed verdict, and all #5 static/CSP/a11y/US-spelling/non-clinical invariants.
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -414,32 +414,44 @@ describe('Wave 4C — Combined Daily Toolkit, Bilingual RTL, Station Mode & Seal
     t.q('[data-bilingual-lang="ar"]').click();
     expect(t.q('[data-bilingual-banner="start"]').getAttribute('dir')).toBe('rtl');
 
+    // Bilingual controls have a separate, language-tagged second line.
+    const clickBilingual = async (label, translated) => {
+      // The observer translates each new activity after it appears.
+      const ready = await vi.waitFor(() => {
+        const btn = t.qa('#app button').filter(t.seen).find(b => b.textContent.trim() === label + translated);
+        expect(btn, label).toBeTruthy();
+        const sub = btn.querySelector('[data-bi-ctrl-sub][lang="ar"][dir="rtl"]');
+        expect(sub?.textContent).toBe(translated);
+        return btn;
+      });
+      ready.click();
+    };
     t.d.getElementById('learner-name').value = 'StudentA';
-    t.button('Start').click();
+    await clickBilingual('Start', 'ابدأ');
 
     // 1. First-Then
     expect(t.q('[data-sel="first_then"]')).toBeTruthy();
     t.q('[data-ft-step="s1"]').click();
     t.q('[data-sel-done]').click();
-    t.button('Next').click();
+    await clickBilingual('Next', 'التالي');
 
     // 2. Focus Timer
     expect(t.q('[data-sel="focus_timer"]')).toBeTruthy();
     t.q('[data-sel-done]').click();
-    t.button('Next').click();
+    await clickBilingual('Next', 'التالي');
 
     // 3. Calm-Down Cards
     expect(t.q('[data-sel="calm_toolkit"]')).toBeTruthy();
     t.q('[data-cm-breath-step]').click();
     t.q('[data-sel-done]').click();
-    t.button('Next').click();
+    await clickBilingual('Next', 'التالي');
 
     // 4. UDL Reflection (keep private!)
     expect(t.q('[data-sel="udl_reflect"]')).toBeTruthy();
     t.q('[data-ur-goal]').value = 'Private student note A';
     t.q('[data-ur-support="udlTimer"]').click();
     t.q('[data-sel-done]').click();
-    t.button('See my results').click();
+    await clickBilingual('See my results', 'عرض نتائجي');
 
     // Seal QR -> pushes into Station Deck without plaintext in localStorage
     t.q('[data-qr-toggle]').click();
@@ -646,8 +658,8 @@ describe('Wave 4C — Maker Page UI, Reopen Round-Trip, Batch .zip & #5 Static/C
     expect(proof.hasAttribute('open')).toBe(false);
     expect(proof.querySelector('summary').textContent.trim()).toMatch(/^This page runs without AI\. No account\. Nothing you choose leaves your device\./);
     const assetCount = 1 + d.querySelectorAll('link[rel="icon"], link[rel="stylesheet"], script[src]').length;
-    expect(assetCount).toBe(17);
-    expect(d.getElementById('file-count').textContent.trim()).toBe('seventeen');
+    expect(assetCount).toBe(20);
+    expect(d.getElementById('file-count').textContent.trim()).toBe('twenty');
 
     // Footer & Look inside a file naming
     expect(d.querySelector('footer a[href="packets-feedback.html#from-packets-sel"]')).toBeTruthy();

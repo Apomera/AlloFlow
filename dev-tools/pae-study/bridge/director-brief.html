@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-__STYLE__'; base-uri 'none'; form-action 'none'">
+<title>PAE Director Executive Brief &amp; 3-Minute Demo Script · AlloFlow</title>
+<style>
+* { box-sizing:border-box }
+body { margin:0; background:#eaf1f2; color:#15364a; font-family:"Segoe UI",Arial,sans-serif; line-height:1.36 }
+.intro, .sheet { width:min(100%,8.5in); margin:0 auto 18px; background:#ffffff; padding:clamp(14px,3.5vw,.38in) }
+.intro { border-top:6px solid #075456 }
+.intro h1 { margin:0 0 6px; font-size:clamp(1.45rem,4vw,1.9rem); line-height:1.18; color:#113245 }
+.intro p { margin:0; max-width:78ch; font-size:.96rem }
+.sheet { display:flex; flex-direction:column; gap:8px; border-top:5px solid #075456 }
+.sheet-head { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; border-bottom:2px solid #c4dbd8; padding-bottom:6px }
+.kicker { font-size:8.8pt; letter-spacing:.05em; font-weight:700; color:#075456; text-transform:uppercase; margin:0 0 2px }
+.sheet h2 { margin:0; font-size:15.8pt; line-height:1.14; color:#113245 }
+.subtitle { margin:3px 0 0; font-size:9pt; color:#2b4a59 }
+.sheet-badge { flex:none; background:#e2f2ee; color:#043e42; border:1px solid #8eb8b0; border-radius:.5rem; padding:4px 9px; font-size:8.8pt; font-weight:700; text-align:right; white-space:nowrap }
+.kpi-strip { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px }
+.kpi { background:#f4faf8; border:1px solid #bfd7d3; border-radius:.5rem; padding:5px 7px }
+.kpi strong { display:block; color:#075456; font-size:9.3pt; line-height:1.18; margin-bottom:2px }
+.kpi span { display:block; font-size:8.2pt; color:#2b4a59; line-height:1.25 }
+.grid-2 { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px }
+.card { border:1px solid #b5cecb; border-radius:.55rem; padding:7px 9px; background:#ffffff; break-inside:avoid }
+.card.accent { background:#f8f6ef; border-color:#c9be9e }
+.card h3 { margin:0 0 4px; font-size:10pt; line-height:1.2; color:#075456; border-bottom:1px solid #dcebe8; padding-bottom:3px }
+.card.accent h3 { color:#5a3b08; border-bottom-color:#dfd6be }
+.card ul { margin:0; padding-left:1.06rem; font-size:8.7pt; line-height:1.31 }
+.card li { margin:0 0 3.5px }
+.card li:last-child { margin-bottom:0 }
+.demo-box { border:1.5px solid #075456; border-radius:.55rem; padding:7px 10px; background:#f2f9f7; break-inside:avoid }
+.demo-box h3 { margin:0 0 5px; font-size:10pt; color:#043e42; border-bottom:1px solid #bfd7d3; padding-bottom:3px }
+.demo-steps { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px 10px }
+.demo-steps li { background:#ffffff; border:1px solid #bfd7d3; border-radius:.45rem; padding:5px 8px; font-size:8.45pt; line-height:1.28; color:#15364a }
+.demo-steps strong { display:block; color:#075456; font-size:8.7pt; margin-bottom:1px }
+.pilot-box { border:1px solid #b5cecb; border-radius:.55rem; padding:7px 10px; background:#fbfdfc; break-inside:avoid }
+.pilot-box h3 { margin:0 0 4px; font-size:9.8pt; color:#075456 }
+.pilot-box ul { margin:0; padding-left:1.06rem; font-size:8.5pt; line-height:1.3 }
+.pilot-box li { margin:0 0 3px }
+.pilot-box li:last-child { margin-bottom:0 }
+code { font-family:Consolas,"Courier New",monospace; font-size:.92em; color:#0e3d4f }
+.sheet-foot { margin-top:auto; padding-top:5px; border-top:1px solid #c4dbd8; display:flex; justify-content:space-between; gap:10px; font-size:8.2pt; color:#355462 }
+@media screen and (max-width:680px) {
+  .sheet-head, .sheet-foot { flex-direction:column }
+  .kpi-strip { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .grid-2, .demo-steps { grid-template-columns:minmax(0,1fr) }
+  .sheet-badge { align-self:flex-start }
+}
+@media screen and (max-width:420px) {
+  .kpi-strip { grid-template-columns:minmax(0,1fr) }
+}
+@page { size:Letter; margin:.38in }
+@media print {
+  body { background:#ffffff; print-color-adjust:exact; -webkit-print-color-adjust:exact }
+  .intro { display:none }
+  .sheet { width:100%; height:10.16in; padding:4px 0 0; margin:0; border-top:4px solid #075456; gap:6px; overflow:hidden; break-after:auto }
+  .sheet-head { padding-bottom:5px }
+  .kpi { padding:4px 6px }
+  .card { padding:6px 8px }
+  .card ul { font-size:8.45pt; line-height:1.28 }
+  .demo-box { padding:6px 9px }
+  .demo-steps li { padding:4.5px 7px; font-size:8.25pt; line-height:1.25 }
+  .pilot-box { padding:6px 9px }
+  .pilot-box ul { font-size:8.3pt; line-height:1.27 }
+  .sheet-foot { padding-top:4px }
+}
+</style>
+</head>
+<body>
+<div class="intro" id="top">
+<h1>PAE Director Executive Brief &amp; 3-Minute Demo Script</h1>
+<p>This script-free, single-page executive overview is prepared for Portland Adult Education leadership and Maine Adult Education directors. Print directly on US Letter (1 page) or share <b>PAE-Director-Executive-Brief.pdf</b> alongside the pilot kit.</p>
+</div>
+<main>
+__SHEET__
+</main>
+</body>
+</html>

@@ -29,7 +29,13 @@
       }
     ],
     "imageStatus": "illustrated-draft-educator-review-pending",
-    "review_status": "AI content and structural checks; educator review pending"
+    "review_status": "AI content and structural checks; educator review pending",
+    "workflowRevision": {
+      "coreResourceIds": [
+        "tmm-directions",
+        "tmm-visual-coins-units"
+      ]
+    }
   },
   "sourceTopic": "Early Elementary Measurement & Data Math: Analog Clocks (Hours, Half-Hours, Quarter-Hours & 5-Minute Intervals), U.S. Coin Values & Counting Greatest-to-Least, and Measuring Length from Zero in Inches vs. Centimeters (Grades 1-3)",
   "history": [
@@ -38,29 +44,22 @@
       "type": "directions",
       "title": "Your Clocks, Coins & Rulers Math Mission",
       "timestamp": "2026-12-06T09:45:00.000Z",
-      "meta": "Grades 1-3 • Everyday measurement guide • 4 auto-checking goals",
+      "meta": "Grades 1-3 • Everyday measurement guide • picture task and longer practice",
       "data": {
-        "body": "Goal: Tell time on a clock, count mixed coins from biggest value to least, and measure length cleanly from 0 in inches and centimeters.\n\n1. Read **Clocks, Coins & Rulers: Everyday Math You Can Hold!**\n2. Study **Time, Coins & Measurement Glossary** and play the **Crossword** and **Word Scramble**.\n3. Explore **Reading Analog Clocks & Starting Cleanly at Zero** and **Coin Values & Comparing Inches vs. Centimeters**, and toggle labels to test yourself.\n4. Keep **Clocks, Coins & Rulers Helper Chart** nearby while practicing.\n5. Complete **Sort It: Analog Clock, U.S. Coins, Starting Clean, or Length Units?**\n6. Take **Check Your Time, Coin & Ruler Skills**.\n7. Practice explaining your answers with **Time, Coin & Measurement Math-Talk Frames**, **Remember Clock Hands, Coin Values & Ruler Zero**, and **Common Questions About Clocks, Coins & Rulers**.\n8. Plan a fun classroom stand in **Design Challenge: Run the Classroom Sticker & Pencil Shop!**\n\nYou may write, draw coins and clock hands, measure real desk objects, or explain your math aloud.",
+        "body": "## Match the value of a dime\n\nI can show the value of a coin with smaller coins. A nickel is worth five cents. Five pennies are worth five cents too.\n\n**Your turn**\n\nFind the dime in the picture. How many nickels match its value? Point to the groups of gold squares, draw dots or explain your idea.\n\n**Check your thinking**\n\nCount the cents in each group. Do they add up to the same amount? Which way uses fewer coins?\n\nYou can use paper or share your idea in your own way. You can stop here.\n\n## More practice\n\nPractice telling time, counting US coins and measuring in equal units. You can draw pretend coins and use paper strips.\n\n1. Read **Clocks, Coins & Rulers: Everyday Math You Can Hold!**\n2. Explore **Time, Coins & Measurement Glossary**. For extra practice, try **Crossword** or **Word Scramble** with a helper.\n3. Explore **Reading Analog Clocks & Starting Cleanly at Zero** and **Coin Values & Comparing Inches vs. Centimeters**, and toggle labels to test yourself.\n4. Keep **Clocks, Coins & Rulers Helper Chart** nearby while practicing.\n5. Complete **Sort It: Analog Clock, U.S. Coins, Starting Clean, or Length Units?**\n6. Take **Check Your Time, Coin & Ruler Skills**.\n7. Practice explaining your answers with **Time, Coin & Measurement Math-Talk Frames**, **Remember Clock Hands, Coin Values & Ruler Zero**, and **Common Questions About Clocks, Coins & Rulers**.\n8. Plan a fun classroom stand in **Design Challenge: Run the Classroom Sticker & Pencil Shop!**\n\nYou may write, draw coins and clock hands, measure real desk objects, or explain your math aloud.",
         "objectives": [
           {
-            "id": "tmm-goal-crossword",
-            "label": "Win the glossary Crossword",
-            "kind": "game",
-            "gameType": "crossword",
-            "resourceRef": "tmm-glossary"
-          },
-          {
-            "id": "tmm-goal-scramble",
-            "label": "Win the glossary Word Scramble",
-            "kind": "game",
-            "gameType": "wordScramble",
-            "resourceRef": "tmm-glossary"
+            "id": "tmm-goal-show-learning",
+            "kind": "manual",
+            "resourceRef": "tmm-visual-coins-units",
+            "label": "I showed the same coin value two ways"
           },
           {
             "id": "tmm-goal-sort",
             "label": "Complete the Time, Coins & Length Sort",
-            "kind": "visited",
-            "resourceRef": "tmm-sort"
+            "kind": "game",
+            "resourceRef": "tmm-sort",
+            "gameType": "conceptSort"
           },
           {
             "id": "tmm-goal-quiz",
@@ -70,7 +69,7 @@
           },
           {
             "id": "tmm-goal-challenge",
-            "label": "Complete my Classroom Shop Math Plan",
+            "label": "I showed the math for my pretend shop",
             "kind": "manual",
             "resourceRef": "tmm-challenge"
           }
@@ -236,9 +235,9 @@
               "type": "image",
               "title": "Short hour hand, long minute hand, and quarter/half turns",
               "imagenPrompt": "Large blank teal-rimmed analog clock on cream with 12 rim dots, warm gold top-right wedge, mint bottom-right wedge, short blue hour hand, and long coral minute hand pointing right",
-              "caption": "Read the short hour hand first, then see how far the long minute hand traveled around the circle: quarter past (:15) or half past (:30).",
+              "caption": "The short hand is past 2. The long hand has moved a quarter turn from the top. That is 15 minutes, so the clock shows 2:15. Another quarter turn makes 2:30.",
               "imageUrl": "data:image/webp;base64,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",
-              "alt": "A blank teal-rimmed analog clock with twelve slate rim dots, warm-gold upper-right and mint-green lower-right wedges, a short blue pointer angled above three, and a long coral pointer aiming right.",
+              "alt": "A clock face has 12 marks. The short blue hand points just past 2. The long orange hand points to 3. Shading covers the right half in two quarter turns.",
               "altSource": "vision",
               "altHash": "img-94n-d905a107",
               "decorative": false,
@@ -328,29 +327,29 @@
             {
               "id": "tmm-panel-ruler-zero-align",
               "type": "image",
-              "title": "Aligning at 0 vs. the starting-at-1 trap",
+              "title": "Count the spaces from the starting mark",
               "imagenPrompt": "Split comparison on cream: left yellow pencil aligned flush at glowing green left tick spanning 5 ruler blocks under green dot; right pencil shifted right past coral gap under coral ring",
-              "caption": "Starting cleanly at the 0 tick gives the true length (5 units); sliding the pencil right past the first empty space tricks you into reading an extra unit!",
+              "caption": "This drawing is a sketch. Try two marks on a ruler. From 0 to 5 there are five spaces. From 1 to 6 there are also five. Subtract the starting mark from the end mark.",
               "imageUrl": "data:image/webp;base64,UklGRsQUAABXRUJQVlA4ILgUAACQuQCdASoAAwQCPnk8nEokpqYho1E44NAPCWdu+CeH/0kjeL9h643TVKsrP7qe7/2np08s8JGbA9s5y8+X+b/4vs5/2v7d+4l55/St5rf5d/lP3D90DpAP2x9ar1y/QQ86v1qftJ9o7VzvR39o51qyt/yH2j6Tn/I7/7r3mF+un2bix0sv6v6gH6P5c352Ic+2EYn8fq/9X/q/9azG7CMT+P1f+r/29+P1f+r/1f+r/4Vifx+r/1f+r/1gfv1f+r/1f+r/1f+r/1f+r/1f+r/1gBJJGr/1f+r/1f+r/1f+tZjdhGJ/H6zk/1/SJ/LOTc47tR/35l9JVhC/x+r/1f+r/1f+r/1gzk3OO5x3Ul+YErOKcM5yvH7e/H6v/V/6v/V/6v+S9Q9Cb4RmltIk9CatJSFePkqw0PX+CLzL+2rTWtaZ7TSFePhMJWtbSUXkeg7tM9pnzoxP4/fQ47Ci8stIjrOinXa4dOX4a6E8P4nYHL+9kWme0z2memSDs93uwi74UUB5YnbD2mbNeO6d3JrdM9pntNP/vzK/TXTL6RpiBCnJsdeLWeMQdbB46qv/V/unA8Ihy1ngeohC6Tt2iuudqBx/TG2G/IFlnXQLyysk5fH3WwDNUiR3th7OKA13ydaPUogVC0/77oMic09wpRVd6pFy7sRuDmjby2qddRNIADrqeMbAjj2vu/71kWS13+eKiBFKOFf+fWf+9CeQHDNvueYcHtFmdUb/pF2zB2MXNOf5K9rRrRFKTX4O5G6jdZsweGUASoeHM6mSsc7vl/snc94u/yzfwnj2SQtULMLLjib8NSPR5OJ+ZshI6MNy77afd0rrF/T62YxNJ610pat49eIbBNmmZ18JZvMjh5mTqrHV1Po4Z+CgB2m/AiijtmMU+7pXWL+n1swdMZCO8SRTbmZ9AU8e+cP051O1sfE8tmhFdxf0VIVZTNDpZdRzRpZZcjrGIVG/6RbDRXblDc/+eztJtrzyOqCLWn1sTB5R3GyBnlw6ydARt30dbRTYkBiFRv+kXbMbYvghSAd/EN/bLv5rRXahhooS+jCfkq7XB9v3lLW37ylYCCWdKt+8pVHc/bulQ/j6XzO8DQ5HE1efEMUl0A4cLK5gx5T62YuDneldYv6fWCb83VmLgHdjkmcLYjBHVDasBd/CqxFHHQOLSevJ8A+rCIluRjqXzzArZtV1qrhaeBarEG05v5dhiRUJm5ITn08TMUiAxJY6OMHMwCwp2xJyLB7+cq0QKmhAtuxNIBHcljT0VvWyDr+ooD4Pc5U8ZYR4GEZw9U9s+3Fo6bCzEbO9SGWfluHb1MFpERDsCPmYllV3IA32oudHw5wPqQ6HsVBOCblGkmEC98kI4H2Ork0dWCAjO8br9RlQfGhNpApkd5wTv2HsEI/JwM4wv0bVQKUSwMypVTxIuxBbAZ2JZElbwiHVcuipEwm4tOofXRKzPG+a8v7y5R3rXZ2jkVJj2YOxnLZggnj2YPfOlid22rgt4tqxn1cubsWJqtlzeGpbSLr4Nsxb/x7QFXa4OcWx9D0vi9j3Zz90rNcHaD8q7+cvu6O3iSc3BfHpWoPctG7YK57TMnStn0SCI61O83OagbLIDtcJZ5f6FFmr7em1fkQRlYHMk7OW6e0NTbroh7sb9ZO5Z/WDfK3kqnDXRZUI//8DQklcTQKwMU05u0ZLjvyzk3OejTKZ3aqz87eQPhOCFSuufVj1B6f8o5ni6gGNX/q/9X/q/9X/q+2cw0PKSo/+/Mv5l/Mv5l/Mv5loBiSrC0zdhCZHkMLOX3LvzLSG/IHxifx+r/1f+r/1f+r/z+S+IyUQ+P1f+r/1f+r/1f+r/1f+r8Rifx+tbof35l/Mv5l9kWme0z2me0z2mb8jbD2me0z2me0z2me0z2me0z2me0z2me0z2me0z2me0z2me0z2me0z2me0z2me0z2me0z2me0z2me0z2me0z2me0z2me0z2me0z2me0z2me0z0AAD+/sxz9s2hMKm5vNsXjdQABm+mD2OOgAGuxMwiTogD+gVpJEgD1IlJHwYQqEwtA/j+UuMkoG26SejIO3cU2rTAAsJENDChyJeVfMe8xADBhwDtknH3B+42k6iTfIBaxhriS04hzalHWOZ37Rn0kHiDEfnZ4Pcg4uUcNQV0jyrcMMiG71eNUupikrB3os4Qa3bEgsY/A/RHdxm/RuFvUOillis0LFuonALA2ekfW3KltIneF24HPPfTske1UFFolv7tt2vUKIgcLEJ+T/JKGJJHs4G9nBCAPrl8/xejgUteqtVgbgg49HEKltjPnR3oSRsNajep5mYeGiTybnOQKfj0TJYfjbDuD/Ab6tDc+QHPW0ClKOSbSe2DIIRokN3/EIlidAqUon0oYy7PBsxAAnzzj1Zl0U1R7opHJ935CnMzSUsGQQLhXVNLHRvn9Pi1XEyY+AAFuI1FdAABgXFCiHsFcwndT+LjoffkWWmmVh7viCt2NSbEmAcs2M74R69AkJGKGndgcVpRmvbJUjFCezD4U1hevduUekpK0P79A9FSjmN9dnVs8Q0Zhru4wSfLGWMIPfA4UmLIFBQ/gONQfa9O4ouv1GXM9zA+WD8RSFE8448MkHcIUe9y7cBaghKAPEU0zoDw1TruMuAklwRamaY/7sQ1WV0sOUxeXJFypi97Rw9jilzIhOR2zk3T63pWgJl6pWGRfdCJlLc78YOHrqSbRGnMn3W64vSyz6eFrcVd+Vh/3x6QDJU7uUGIjctO1UCwuYzzvIlYmU27wiDiFonlzjjo/tedcp+NUDxaNGygV7QLVMAWlmcWuyQYQ743/RxRdqWXCg2lcTKC38YiAfGjTEeotv9Nj2XDnHXa3iChYI4z/oj7bKl/XqOMSsRi7+VPlkxXjiQrzJ7KMNWwp5+EO1f39oKnEbjqdk/8HhR9a8H+oFC3r7mxl6OryU7Txy31FCTvFfEQZFCkWFE2EgpU1OG/5gKKjq81UTvullciJ71a/ZJ4/SVVYfhPVDip1v1oTfz4UIazpj4I+2cdPqNKs1gZJ88BKF0m+HQ4578MxCttzMwTDAfWNfoVL/ID1HorIxsE0yLzWksM+hhK5mXcFzt4WVnd+kXkyPHg9+wX1MxIudu/Yj/GX+n+qijTDTOLzw5Qll/AsP1TrPPqMS5w5AKgtQHTPHOsgnmN8M6ilAfJAkx2hktsly3JgAug1Z1khCKkyOXhrdl3+FkbieGKLaP+/XFAojDIV97pxlznocf81GTUxprzaH/+Sc6JGpFN9JIyqjq7PFsSYnTPVHE+9piNKNqz7Ddl4AUmOblQB7eTYr0nbI3cJUnm+3Ap8/G3S5IejXQpC5JBs8x77pRPdcaFkaUoVKb69Fnj9c4Dm2GP0uAy3Vn4F5cUXS0PPkOqHuYyYGuuilB3tI0YxtTiWrmNw8tBGgHb2pmhQvDzU2tiyQTvtpG8XhmiFeshuMiLdQGKxN6In38jhO0CP1zE3zdzo6HhOtgUujNYyL2Jboh9KC6RliWlHHDIVwJrsOfxa7vanhs4hk1/U7QIhHJcHd7R1mX6Kea38K/cYIJ0FJpIyZHZ4oo94khO36GdArL9DXVG2DL1kPtAyCgX5oKmz8c3TBlrQMlEdeLrZu6XulZcyMUrWM1ANZAJJ3OY6rqQ8hPEzPGoV7Eqdfjjmb516z8Kp3qIpErvBWUeORJn7/GPN6O+zcCPAHaEQTvKIcshaZaBEBpyMrYadSO4jsw+XnE0MXQ0c3quTbh3NmU2fNF8p46d3e825kl4S2/9iOtvNfOlqd0BAzP2bJWa50soSMX/L41oMSE8xUqUIifOPanOXz2zlX7LZIeeEb14U3LZsOZ6ANSBaNvw7TCZ/R86ndqHGZVxy6fot6IO5UrKd3IYgOIZ8w8XzQWXUi2wngLYQ8gWXaeK7AdU+yS3oChCYKddarHHNWFV7ho9VSeSqIrBsFWWmabE1YinlMdAixZLqb+kAOD88Qe5VZk7bK4R0PW/2NRNrFbMDeVIJi0vRkATOLpOFg3cWsaJc9loG7yYoXHkVYIyxiH3P9MloONj7K3eXonK2X9u61GRrlr+LM+/jv+Nmhfdmh+y2oyNpwY2Dh+KRBDqv4BnaNU6D7gDvcqbGQlsTQThpBX9Z6UBCrBYoCMJ/m2y+CFaLlxOxW/U4/Sq1L9HSGXrZpKy04cg2v5b3drBHdcMuLn8mMj9Zwskd5evJYbvVcH5BBQc4tBn+XZOeJlGrtQHJ6WsOR0Rcf2LeEgRIDD+dGvTzQ5EACAUME9vVuo903MMYd6L81B36BSWz66B6oS/1H1TaFFLDEpEVXNcG8pCaSgG1YYP32NnJtqUPP6OYHQGK0VcBztQsHoypO6iopfTOn5ZS8N1OgElI9dgutcvfgQbARQDSYhtWhQAjJVGTQLBFMcljipjqove1B8/dHgasCb3i+2H+djJ5ke0ExNB1SCaliMYM1nIe/a2siP1SmwB54UsrPh3oAixLy2DWlrVvW5+bm4UhSRakL5wGUYYHIwjfiT+s7v+TP03wokFFEfSCEFCPHUj4ins+fpUZk8vukUn/XtoJLyWh+4I41lkQmaOz3POh5d+GuQFPiQCsLjZ79250i7esOIG+I0d7h7K8Qt1pe2uckfSWv9I0a8uPIHf2nmB/Uwkjr725eh3qzG8DtMXGu2OBbBOTCfauc29uMVUyFZ5N8sasbeyZS77q09DYAhFlY9agT6P3cnDzkTRa6KkEhJ84zp3Ly8BxkimAPC5o16D+AF8mZEsPp/VkZyqAjiiykXunO2O6EfHgLJOUokvk3Y0FzRxREqA1Wc7butersEIEitQmhAGJkyLZtW6/4UcV+TJaoaYaFGz84nxYC79hmBGpZ2c9JHas4nS/k/StvEVLX7nsXTa3sQWUr5pW+kWtvgCODY6AW1bueR36O0Au2Yc+yKk1feqPOavsBXj1v+Tsxf5ebB7QNpkdbyYcFPrOD0VX5mq/aNzT+3omzML4rtxsKLDFNCEmEeZTHBn64uImDmOL/8mavlD1QB3ENWfMk6zuro6F6OIaJ6NaK21tfY8tvd9Cu32vcLEPwbdCtUPTO1tVOaVav4N97P+vdSUucimrZM2MlPCN/PKjmpQ0164M3/cS44eX/SYGEZn9Xcvg2Ah7Q+IsdEnbuqV8Tf67+oRiCMcv4RO9ASW9m3YMDhONj9GGzpoKr+GBE4tSCUeBUIdJFurv3g6evdT35FlprNzwCXiQmpePLmDMuaZPrx4MmaQkWL9C+vt77jTus9I0lTzqxBSiU22SsYdkPLWa3TPgHE7WVJbU51SRjzpvK6m10/tyaqQzj5/2KLp3RO1PONWqB8vplz5ZY5PHeawzfNeTsDRvt7GqJzrUUGowNWW18R7UFlkepTs7+hOTFcntmPTDeNAriP0qXTaIHkO0/n1h0ZAn35Upy3C0TnDzUvRwDVWDb1SLtaqsko71vdSBYOkjrZdM9fDgyNWzQfHpf97jw7f/IGD0qzxtAAyCsCCb48Ao8DjNOaDBP53gSW9nLJU8YHCebRuCn+lPC9naoiXLhP0G83bUrIVQ36rqdNMnZ6tyZNa7avybtn31a4eanOzEElPkeNFwOxAnQv/rJCI7qygWynjwH8po+T8Hue0ycJFK7Iks6nvxHM+hkk4LD9ugsMSYmS8p9i0BvuKjeaXcRiqAy4pD3e/kI5+i8gjdni10gg7H5pcuNZMNMGOd+MrULZJp8WXRr7g90WWiVlWlt//5XQF9X6W2mSuZUp51y3LIOqSTRFzH62aiOYqrzW/NwhcqZ4iSyloBCLmzDm0BM1uh1Cw67unB0oGW9lgjlwq4ZuGviNZ5eQB+fm3daSGQtqMKhliB+x0EKPWgUbiDJYESD9MvdU1eefPhoo6WZbChNRnSlkpJKcCvWucO3tiba64lO+eaeIXAzq+Arwba3K5J25x28KMom+TkIjtEhAaAYDSDldPr+e3qCCnjf973PcGmvlB7sc1H14HEPyVMgHVlUIgtYujQ4ciDcOIJZ/pm6dvSDuNW127tD/CK6DFhxB9o0tLjYDrtGi1z5MtSnc3L/rdOnc4RxCAiXVDVSf8CHVRQCWt9HrNU5KpkWOcaW7KGPSuW/8rrEI3/RSUzCvtKykAn6hWjAJj5v8FwHBzgMzDXWOPNPxCMiOFy7fPgDlCwLyUYoLEbCsxteAIp/C65+SYqW6Qy++4RiQuZXwEXSSHkcR18xgEFEpcsJZXkebJfjErqeSX8lNrCBf07W2lqYxpftkZPry1D59UWTmCioDZofLzuoj2hrWbf8Uy/FfB6nHAkFsiRF2Mxe7RMmIfM9C6bt1ZSt2nzP7E81zccVZoZ6+HQEsC87Vax/xsrMTstrFIWCPybRM0wUESTZ4qLKJsXKvAO4MAl1Q+kZfcwDHieIbs2Y+r9UFFMsExNCO6Y+u68Ag4C7WxcWIwuLaI2F1URFZ1OoqPQlZhRSE2vZfa5tQVgEBA+h1TJCHtIdlXp/2vyLpIjZAMAAAAADAShj4VCG6jYZe4gxQSAQZvY3Xt6yjQT+X6kD+tg2pwP0lNf3O5Xdrd2Af8231ewcnagGkDOMiyVsaz/ZWRLcXTxaCLolVf0is4kD6BkaPjOZecnXU3PtXBav1k74bYB3w1p1wYVhqk6aU1Rp2i+SBBt3R5I8hh3PV5JxyYSASIAAEQIA/uCqxlaNqVuhofFcXLM+hzVgj62O/XTjjGSM/86s/OQAAADcEdqe426OncL3P5BSkVgJAVmoUnZqGOLjM8c/mNNYcPS567b4GVHGX60ck+5gXFialIjPHvay+iEddUiCNbQ5xcUkwRqqLULz9iEUfwTNlEbIUIj3ut81BSJ8fIAf11GNdTEHRCkjDY50da73WtgB3Vwc9BWvbQzl7cmnjZk7/P+7CbO9QnIfCsraGwQRVhvwR63iEL1ACS2f4MWAyELBYnrXiAts3IFmE7g4Vj01VJmScPeHRYxAfoXyv9qexbl0epS7ebLAMzHn1kQAAAAAAAH7wIM1qlmYPt9LWJlNRsB+YQse6uXuk2DaGXlS/V/GqADUQhIAA=",
-              "alt": "Split ruler comparison: on the left a yellow pencil starts flush on a glowing green starting line spanning five segments; on the right the same pencil starts past a red empty first segment.",
+              "alt": "Two pencils above strips of equal spaces. The first pencil starts at the left edge. The second starts farther right. A red space marks the part to skip.",
               "altSource": "vision",
               "altHash": "img-5hv-c36951b3",
               "decorative": false,
               "labels": [
                 {
-                  "text": "Correct: Start Cleanly at Zero (0)",
+                  "text": "Start at zero",
                   "position": "top-left",
                   "anchorX": 6,
                   "anchorY": 44
                 },
                 {
-                  "text": "Trap: Empty First Space Shifts Count",
+                  "text": "Check the starting mark",
                   "position": "top-right",
                   "anchorX": 58,
                   "anchorY": 56
                 },
                 {
-                  "text": "True Length = 5 Full Equal Units",
+                  "text": "Count the spaces",
                   "position": "bottom-left",
                   "anchorX": 24,
                   "anchorY": 58
@@ -394,7 +393,7 @@
                   "x": 74,
                   "y": 52,
                   "label": "Starting-at-1 trap",
-                  "description": "Starting at 1 skips the red first inch—you must subtract 1 from the ending number to get the real length.",
+                  "description": "On a ruler, starting at 1 skips the first space. For an object from 1 to 6, find the length by taking 1 from 6.",
                   "check": {
                     "resourceRef": "tmm-quiz",
                     "itemKey": "ruler-start-trap"
@@ -633,7 +632,7 @@
               "type": "image",
               "title": "Why the same crayon takes more centimeters than inches",
               "imagenPrompt": "Horizontal bright emerald crayon dead-center on cream aligned by dotted end lines with 4 wide cobalt rectangular tiles directly above and 10 smaller amber square tiles directly below",
-              "caption": "One crayon stays the exact same length—yet bigger inch blocks need fewer units while smaller centimeter blocks pack in more units!",
+              "caption": "The paper crayon stays the same length. More of the smaller units fit along it. Four inches is about ten centimeters.",
               "imageUrl": "data:image/webp;base64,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",
               "alt": "A horizontal green wax crayon centered between vertical dotted end guides, matched cleanly by four wide cobalt blocks directly above it and ten smaller amber squares directly below it.",
               "altSource": "vision",
@@ -653,7 +652,7 @@
                   "anchorY": 50
                 },
                 {
-                  "text": "Smaller Units (10 cm) → More Units",
+                  "text": "About 10 centimeters",
                   "position": "bottom-center",
                   "anchorX": 50,
                   "anchorY": 74
@@ -697,7 +696,7 @@
                   "x": 50,
                   "y": 74,
                   "label": "10 smaller centimeters",
-                  "description": "Because gold centimeter blocks are much smaller, it takes 10 of them to match the exact same crayon.",
+                  "description": "The gold blocks show smaller units. A four-inch crayon is about ten centimeters long.",
                   "check": {
                     "resourceRef": "tmm-quiz",
                     "itemKey": "cm-vs-inches"
@@ -964,123 +963,147 @@
         "questions": [
           {
             "type": "mcq",
-            "question": "On an analog clock, the short hand sits halfway between 7 and 8, and the long hand points straight down at 6. What time is it?",
+            "question": "The short hand is halfway from 7 to 8. The long hand points to 6. What time is it?",
             "options": [
-              "8:30 (half past 8)",
-              "7:30 (half past 7)",
-              "6:07 (seven past 6)",
-              "7:06 (six past 7)"
+              "8:30",
+              "7:30",
+              "6:07",
+              "7:06"
             ],
-            "correctAnswer": "7:30 (half past 7)",
+            "correctAnswer": "7:30",
             "conceptLabel": "reading half past on analog clock",
             "studyKey": "analog-half-past",
             "optionFeedback": [
-              "The short hand is HALFWAY between 7 and 8—it has not reached 8 yet, so the hour is still 7!",
-              "Spot on! Past 7 (not yet 8) with the long minute hand on 6 (30 minutes) is 7:30.",
-              "Remember: the short hand tells the hour (7), and the long hand at 6 counts 30 minutes (by 5s).",
-              "At 6 on the clock face, count by 5s from 12: 5, 10, 15, 20, 25, 30—so it is 7:30, not 7:06."
+              "Has the short hand reached 8 yet? Start with the hour it just passed.",
+              "The short hand has passed 7. The long hand at 6 means 30 minutes past the hour.",
+              "Which hand tells the hour? Trace the shorter hand first.",
+              "The minute hand counts by fives. How many groups of five lead from 12 to 6?"
             ],
-            "transferPrompt": "If the short hand sits halfway between 4 and 5 and the long hand points straight down at 6, what time is it?"
+            "transferPrompt": "The minute hand points to 6. The hour hand is halfway from 4 to 5. Show the time on a clock or write it.",
+            "transferCriteria": [
+              "I found the hour just passed.",
+              "I counted the minutes by fives."
+            ]
           },
           {
             "type": "mcq",
-            "question": "Maya has 1 quarter, 2 dimes, and 1 nickel in her pocket. How much money does she have in all?",
+            "question": "Maya has a quarter, two dimes and a nickel. How many cents is that?",
             "options": [
-              "35 cents total",
-              "40 cents total",
-              "50 cents total",
-              "60 cents total"
+              "35 cents",
+              "40 cents",
+              "50 cents",
+              "60 cents"
             ],
-            "correctAnswer": "50 cents total",
+            "correctAnswer": "50 cents",
             "conceptLabel": "counting mixed coins greatest to least",
             "studyKey": "count-coins-50",
             "optionFeedback": [
-              "Count from greatest value to least: 25¢ + 10¢ = 35¢, then add the SECOND dime (+10¢) and the nickel (+5¢)!",
-              "You counted 25¢ + 10¢ + 5¢ = 40¢—check carefully: Maya has TWO dimes, not one!",
-              "Yes! 25¢ + 10¢ + 10¢ + 5¢ = 50¢ total.",
-              "60¢ would need an extra dime—add 25 + 10 = 35, + 10 = 45, + 5 = 50 cents."
+              "A quarter and one dime make that much. Which two coins are left?",
+              "Check how many dimes Maya has. Did you count both?",
+              "The four coins add up to 25 + 10 + 10 + 5 cents.",
+              "Line up the four coins. Make sure no dime has been counted twice."
             ],
-            "transferPrompt": "How much money is 2 quarters, 1 dime, and 3 pennies? Show your greatest-to-least addition."
+            "transferPrompt": "Find the value of two quarters, one dime and three pennies. Show how you counted each coin.",
+            "transferCriteria": [
+              "I counted each coin once.",
+              "I gave the total in cents."
+            ]
           },
           {
             "type": "mcq",
-            "question": "Which coin is physically SMALLER than a nickel yet worth TWICE AS MUCH?",
+            "question": "Which US coin is smaller than a nickel and worth twice as much?",
             "options": [
-              "A copper penny (1¢)",
-              "A silver quarter (25¢)",
-              "Two copper pennies (2¢)",
-              "A small silver dime (10¢)"
+              "A penny",
+              "A quarter",
+              "A nickel",
+              "A dime"
             ],
-            "correctAnswer": "A small silver dime (10¢)",
+            "correctAnswer": "A dime",
             "conceptLabel": "coin size vs coin value",
             "studyKey": "dime-smaller-ten",
             "optionFeedback": [
-              "A penny is worth only 1¢—less than a 5¢ nickel, not twice as much.",
-              "A quarter (25¢) is larger than a nickel and worth five times as much.",
-              "Two pennies total 2¢, which is less than a 5¢ nickel.",
-              "Exactly! A dime is tiny (smaller than a nickel), yet worth 10¢—twice a 5¢ nickel!"
+              "A penny is smaller. Is it worth more or less than five cents?",
+              "A quarter is larger. What value do you get from two groups of five?",
+              "Compare the nickel to itself. Has its value doubled?",
+              "A dime is smaller than a nickel. Its ten cents equal two nickels."
             ],
-            "transferPrompt": "Why can you NOT tell which U.S. coin is worth more just by looking at which coin is physically bigger?"
+            "transferPrompt": "Show two ways to make ten cents with US coins. Which group uses more coins?",
+            "transferCriteria": [
+              "I made ten cents twice.",
+              "I compared the coin counts."
+            ]
           },
           {
             "type": "mcq",
-            "question": "Leo measures his bookmark by starting at the 1-inch mark and sees it stops at the 6-inch mark. How long is Leo’s bookmark really?",
+            "question": "A bookmark starts at inch 1 and ends at inch 6. How long is it?",
             "options": [
-              "5 inches long (6 minus 1)",
-              "6 inches long (just read the end)",
-              "7 inches long (6 plus 1)",
-              "1 inch long (where it began)"
+              "5 inches",
+              "6 inches",
+              "7 inches",
+              "1 inch"
             ],
-            "correctAnswer": "5 inches long (6 minus 1)",
+            "correctAnswer": "5 inches",
             "conceptLabel": "measuring from zero vs broken ruler",
             "studyKey": "ruler-start-trap",
             "optionFeedback": [
-              "Spot on! Starting at 1 instead of 0 skips the first inch, so count the spaces from 1 to 6: 6 − 1 = 5 inches.",
-              "Reading the ending mark (6) only works when the left edge starts cleanly at 0!",
-              "Adding 6 + 1 gives 7, which is longer than the ruler span—subtract the skipped 1 inch instead.",
-              "1 inch is only where Leo started, not the full length spanning from 1 to 6."
+              "The bookmark covers five spaces. Taking the start mark from the end mark gives the length.",
+              "Did the bookmark cover the space from zero to one? Count only the spaces it covers.",
+              "Adding the two marks counts extra space. Trace the distance between them.",
+              "That is the starting mark. How many spaces come after it before the end?"
             ],
-            "transferPrompt": "A broken ruler starts at the 2-inch mark, and a marker stretches from 2 inches to 9 inches. How long is the marker?"
+            "transferPrompt": "A ruler is broken at the start. A marker runs from inch 2 to inch 9. Show the length without using zero.",
+            "transferCriteria": [
+              "I found the two end marks.",
+              "I counted the spaces between them."
+            ]
           },
           {
             "type": "mcq",
-            "question": "Sam measures the SAME glue stick first in inches and then in centimeters. Which number will be GREATER?",
+            "question": "You measure one pencil in inches and in centimeters. Which number is greater?",
             "options": [
-              "Inches, because inches are much larger units",
-              "Both numbers will always be exactly equal",
-              "Centimeters, because centimeters are smaller units",
-              "Neither one, because rulers cannot measure glue sticks"
+              "The count in inches",
+              "Both counts are equal",
+              "The count in centimeters",
+              "It depends on which goes first"
             ],
-            "correctAnswer": "Centimeters, because centimeters are smaller units",
+            "correctAnswer": "The count in centimeters",
             "conceptLabel": "inverse relationship between unit size and count",
             "studyKey": "cm-vs-inches",
             "optionFeedback": [
-              "Larger units take FEWER copies to span the same object—check the crayon diagram!",
-              "Because inches and centimeters are different sizes, the two numbers cannot be equal.",
-              "Yes! Smaller units (centimeters) take MORE copies end-to-end to cover the same glue stick.",
-              "Rulers measure everyday objects easily in both inches and centimeters!"
+              "An inch is the longer unit. Do you need more or fewer long pieces to cover a pencil?",
+              "The pencil stays the same length. Compare the size of one unit in each row.",
+              "More of the smaller units fit along the same pencil.",
+              "Try switching the order. Does that change the size of an inch or a centimeter?"
             ],
-            "transferPrompt": "If a pencil measures 6 inches long, would its length in centimeters be MORE than 6 or LESS than 6, and why?"
+            "transferPrompt": "Cover the same line with long paper strips and then shorter ones. Which size took more strips? Show why.",
+            "transferCriteria": [
+              "I used the same line both times.",
+              "I linked the count to the strip size."
+            ]
           },
           {
             "type": "mcq",
-            "question": "Reading time starts at 2:15 and lasts for 30 minutes (half an hour). What time does reading end?",
+            "question": "Reading starts at 2:15 and lasts 30 minutes. When does it end?",
             "options": [
-              "2:30 (half past 2)",
-              "2:45 (quarter to 3)",
-              "3:15 (quarter past 3)",
-              "2:20 (twenty past 2)"
+              "2:30",
+              "2:45",
+              "3:15",
+              "2:20"
             ],
-            "correctAnswer": "2:45 (quarter to 3)",
+            "correctAnswer": "2:45",
             "conceptLabel": "simple elapsed time interval",
             "studyKey": "elapsed-30-min",
             "optionFeedback": [
-              "2:15 to 2:30 is only 15 minutes (a quarter hour)—add another 15 minutes for a full 30 minutes!",
-              "Exactly! 2:15 + 30 minutes = 2:45 (quarter to 3).",
-              "3:15 is a full 60 minutes (one whole hour) after 2:15—reading only lasted 30 minutes.",
-              "2:20 is only 5 minutes after 2:15—add 30 minutes to the 15 minutes (15 + 30 = 45)."
+              "You moved ahead 15 minutes. How much of the half hour is still left?",
+              "Two jumps of 15 minutes take the clock from quarter past two to quarter to three.",
+              "That is a whole hour later. How long is half an hour?",
+              "You made one five-minute jump. How many jumps make 30 minutes?"
             ],
-            "transferPrompt": "Recess starts at 11:30 and lasts 30 minutes. What time does recess end?"
+            "transferPrompt": "Recess starts at 11:30 and lasts half an hour. Show how the minute hand moves. What time does recess end?",
+            "transferCriteria": [
+              "I moved forward half an hour.",
+              "I checked the new hour."
+            ]
           },
           {
             "type": "shortAnswer",

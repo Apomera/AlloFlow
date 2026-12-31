@@ -3372,15 +3372,6 @@ window.StemLab = window.StemLab || {
                     canvas._crAnim = null;
                     return;
                   }
-                  if (typeof document !== 'undefined' && document.hidden) {
-                    canvas._crAnim = null;
-                    document.addEventListener('visibilitychange', function () {
-                      if (!document.hidden && canvas.isConnected && !canvas._crAnim && !_moneyPrefersReducedMotion()) {
-                        canvas._crAnim = requestAnimationFrame(crTick);
-                      }
-                    }, { once: true });
-                    return;
-                  }
                   paintCashierFrame(ts);
                   canvas._crAnim = requestAnimationFrame(crTick);
                 };
@@ -6407,8 +6398,8 @@ window.StemLab = window.StemLab || {
                         React.createElement("span", {
                           className: "px-2 py-0.5 rounded-full text-[0.625rem] font-black uppercase tracking-wider",
                           style: {
-                            background: ctx.isContrast ? '#000000' : 'rgba(0,0,0,0.28)',
-                            color: ctx.isContrast ? '#ffff00' : '#ffffff',
+                            background: ctx.isContrast ? '#000000' : 'rgba(255,255,255,0.16)',
+                            color: ctx.isContrast ? '#ffff00' : '#ecfdf5',
                             border: '1px solid ' + (ctx.isContrast ? '#ffff00' : 'rgba(255,255,255,0.28)')
                           }
                         }, __alloT('stem.money.subject_badge', 'Math · Financial Literacy'))
@@ -6487,7 +6478,7 @@ window.StemLab = window.StemLab || {
                           return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>';
                         }).join('');
                         var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
-                          '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; object-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'">' +
+                          '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'; object-src \'none\'">' +
                           '<meta name="referrer" content="no-referrer"><title>Money Math Lab Sheet</title>' +
                           '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:780px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#047857;margin:0 0 6px;}h2{color:#065f46;margin:18px 0 6px;font-size:16px;}.hdr{display:flex;flex-wrap:wrap;gap:14px;margin:12px 0;font-size:13px;font-weight:600;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#ecfdf5;width:36%;}.box{border:1.5px solid #059669;border-radius:8px;padding:12px;background:#ecfdf5;margin-top:14px;}.note{font-size:12px;color:#334155;margin-top:12px;}@media print{body{margin:0;}}@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;}}@media (forced-colors: active){.box,th,td{border-color:CanvasText;}}</style></head><body>' +
                           '<h1>AlloFlow Money Math — Printable Lab Sheet</h1>' +
@@ -9064,15 +9055,6 @@ window.StemLab = window.StemLab || {
                         if (side !== lastSide) { lastSide = side; lastBlink = -1; }
                         if (isHC !== lastHC) { lastHC = isHC; cvEl._dbForcePaint = true; }
                         if (blink !== lastBlink) { blinkChangedAt = elapsedSec; }
-                        if (typeof document !== 'undefined' && document.hidden) {
-                          cvEl._dbAnim = null;
-                          document.addEventListener('visibilitychange', function () {
-                            if (!document.hidden && cvEl.isConnected && !cvEl._dbAnim && typeof requestAnimationFrame === 'function') {
-                              cvEl._dbAnim = requestAnimationFrame(drawDb);
-                            }
-                          }, { once: true });
-                          return;
-                        }
                         // Repaint when the highlighted feature or selected side changes, or smoothly pulse when animating.
                         if (!animatePulse && blink === lastBlink && !cvEl._dbForcePaint) {
                           if (typeof requestAnimationFrame === 'function') cvEl._dbAnim = requestAnimationFrame(drawDb);

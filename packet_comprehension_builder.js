@@ -365,6 +365,7 @@
       cSvg.setAttribute('width', '468');
       cSvg.setAttribute('height', '50');
       cSvg.setAttribute('role', 'img');
+      cSvg.setAttribute('focusable', 'false');
       cSvg.setAttribute('aria-label', 'Reading strategy diagram: ' + steps.join(', then '));
       var fills = ['#eff6ff', '#fef3c7', '#ecfdf5'];
       var strokes = ['#1d4ed8', '#b45309', '#047857'];

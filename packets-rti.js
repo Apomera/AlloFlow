@@ -3412,16 +3412,15 @@
     notify('Saved unmatched codes and reasons only. Keep the file in restricted storage.');
   });
   on('print-evidence', () => print(heading('Evidence review'), $('research')));
-  const EDUCATOR_HANDOFF_KEY = 'alloflow-educator-workspace-handoff/1';
   let workspaceHandoff = null;
-  function consumeWorkspaceHandoff() {
-    if (typeof window === 'undefined' || !window.location || window.location.hash !== '#from-workspace=1') return null;
+  async function consumeWorkspaceHandoff() {
+    if (!window.location || window.location.hash !== '#class-roster') return null;
     try { window.history.replaceState(null, '', window.location.pathname + (window.location.search || '')); } catch (_) {}
     let raw = '';
     try {
-      raw = window.sessionStorage ? (window.sessionStorage.getItem(EDUCATOR_HANDOFF_KEY) || '') : '';
-      if (raw && window.sessionStorage) window.sessionStorage.removeItem(EDUCATOR_HANDOFF_KEY);
-    } catch (_) { return null; }
+      const file = window.AlloPacketHandoff && await window.AlloPacketHandoff.take();
+      if (file && file.bytes) raw = decodeHandoffBytes(file.bytes);
+    } catch (_) { /* An expired or blocked transfer leaves the study unchanged. */ }
     if (!raw) return null;
     let payload = null;
     try { payload = parseJsonStrict(raw); } catch (_) { return null; }
@@ -3443,10 +3442,11 @@
     const safeStudy = className.toUpperCase().replace(/[^A-Z0-9_-]+/g, '').slice(0, 18) || 'CLASSRTI';
     if ($('study') && !$('study').value.trim()) $('study').value = safeStudy;
     const siteTag = safeStudy.slice(0, 12) || 'CLASS';
+    setRoleTab('setup');
     const rosterHost = $('roster-result');
     if (rosterHost && codes.length) {
       rosterHost.replaceChildren();
-      rosterHost.append(el('span', 'Handed off from District Console: ' + className + ' (' + codes.length + ' student code' + (codes.length === 1 ? '' : 's') + '). '));
+      rosterHost.append(el('span', 'Codes from Class progress · ' + className + ' (' + codes.length + ' student code' + (codes.length === 1 ? '' : 's') + '). '));
       const dlBtn = el('button', 'Download handed-off roster CSV (code,site)', 'btn btn-small');
       dlBtn.type = 'button';
       dlBtn.id = 'rti-download-handoff-roster';
@@ -3456,12 +3456,12 @@
       });
       rosterHost.append(dlBtn);
     }
-    notify('Received ' + className + ' (' + codes.length + ' code' + (codes.length === 1 ? '' : 's') + ') from District Console. Press Start study, then load the handed-off roster CSV.');
+    notify('Received ' + className + ' (' + codes.length + ' code' + (codes.length === 1 ? '' : 's') + ') from Class progress. Press Start study, then load the handed-off roster CSV.');
     return workspaceHandoff;
   }
   function applyRoleHash(rawHash) {
     const hash = String(rawHash != null ? rawHash : (window.location && window.location.hash) || '').trim().toLowerCase();
-    if (!hash || hash === '#' || /^#handoff=/.test(hash) || /^#from-workspace=/.test(hash)) return null;
+    if (!hash || hash === '#' || /^#handoff=/.test(hash) || hash === '#class-roster') return null;
     const token = hash.replace(/^#/, '').split('&')[0].replace(/^(?:tab|section|role)=/, '');
     if (token === 'plaafp' || token === 'intervention' || token === 'interventions' || token === 'iep' || token === 'support') {
       setRoleTab('interventions', { stepId: 'support' });

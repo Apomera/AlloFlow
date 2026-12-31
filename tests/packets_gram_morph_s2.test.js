@@ -77,18 +77,18 @@ function makeDomHarness() {
 }
 
 describe('Upgrades #2, #3, #6b — Semester 2 Morphology & Grammar, Paragraph Editing, Visual Clause Tagging & Adaptive Step-Down Rescue', () => {
-  it('ships 24 morphology sets (288 unique words, 12 S1 + 12 S2) with 288/288 word_audio_shards coverage and exact parts/syllables joins', () => {
-    expect(morphBank.WORD_SETS).toHaveLength(24);
-    expect(morphBank.getSetsBySemester(1)).toHaveLength(12);
-    expect(morphBank.getSetsBySemester(2)).toHaveLength(12);
+  it('ships 30 morphology sets (360 unique words, 15 S1 + 15 S2) with 360/360 word_audio_shards coverage and exact parts/syllables joins', () => {
+    expect(morphBank.WORD_SETS).toHaveLength(30);
+    expect(morphBank.getSetsBySemester(1)).toHaveLength(15);
+    expect(morphBank.getSetsBySemester(2)).toHaveLength(15);
     expect(morphBank.filterSets({ semester: 2, zone: 'bridge' })).toHaveLength(4);
     expect(morphBank.filterSets({ semester: 2, zone: 'builder' })).toHaveLength(4);
     expect(morphBank.filterSets({ semester: 2, zone: 'advanced' })).toHaveLength(4);
 
     const words = morphBank.allWords();
-    expect(words).toHaveLength(288);
+    expect(words).toHaveLength(360);
     const uniqueWords = new Set(words.map((w) => w.word.toLowerCase()));
-    expect(uniqueWords.size).toBe(288);
+    expect(uniqueWords.size).toBe(360);
 
     const shardIdx = JSON.parse(read('word_audio_shards/index.json'));
     const idxWords = shardIdx.words || {};
@@ -103,11 +103,11 @@ describe('Upgrades #2, #3, #6b — Semester 2 Morphology & Grammar, Paragraph Ed
     }
   });
 
-  it('ships 24 grammar units (360 items, 12 S1 + 12 S2) with gram_paragraph_edit and gram_clause_tag in every Semester 2 unit', () => {
-    expect(gramBank.UNITS).toHaveLength(24);
-    expect(gramBank.totalItemCount()).toBe(360);
-    expect(gramBank.getUnitsBySemester(1)).toHaveLength(12);
-    expect(gramBank.getUnitsBySemester(2)).toHaveLength(12);
+  it('ships 31 grammar units (465 items, 15 S1 + 16 S2) with gram_paragraph_edit and gram_clause_tag in every Semester 2 unit', () => {
+    expect(gramBank.UNITS).toHaveLength(31);
+    expect(gramBank.totalItemCount()).toBe(465);
+    expect(gramBank.getUnitsBySemester(1)).toHaveLength(15);
+    expect(gramBank.getUnitsBySemester(2)).toHaveLength(16);
     expect(gramBank.filterUnits({ semester: 2, zone: 'bridge' })).toHaveLength(4);
     expect(gramBank.filterUnits({ semester: 2, zone: 'builder' })).toHaveLength(4);
     expect(gramBank.filterUnits({ semester: 2, zone: 'advanced' })).toHaveLength(4);
@@ -119,8 +119,9 @@ describe('Upgrades #2, #3, #6b — Semester 2 Morphology & Grammar, Paragraph Ed
       expect(u.items, u.id).toHaveLength(15);
       const peItems = u.items.filter((i) => i.type === 'gram_paragraph_edit');
       const ctItems = u.items.filter((i) => i.type === 'gram_clause_tag');
-      expect(peItems.length, `${u.id} gram_paragraph_edit`).toBeGreaterThanOrEqual(2);
-      expect(ctItems.length, `${u.id} gram_clause_tag`).toBeGreaterThanOrEqual(2);
+      const requiredPerFormat = u.zone === 'elem' ? 1 : 2;
+      expect(peItems.length, `${u.id} gram_paragraph_edit`).toBeGreaterThanOrEqual(requiredPerFormat);
+      expect(ctItems.length, `${u.id} gram_clause_tag`).toBeGreaterThanOrEqual(requiredPerFormat);
 
       for (const pe of peItems) {
         expect(pe.sentences.length, pe.id).toBeGreaterThanOrEqual(3);
@@ -408,16 +409,19 @@ describe('Upgrades #2, #3, #6b — Semester 2 Morphology & Grammar, Paragraph Ed
     dom.window.close();
   });
 
-  it('filters all 24 units/sets cleanly by Semester 1 / Semester 2 and Zone in packets-grammar.html and packets-morphology.html and passes all static hygiene gates', () => {
+  it('filters 31 units and 30 sets cleanly by Semester 1 / Semester 2 and Zone in packets-grammar.html and packets-morphology.html and passes all static hygiene gates', () => {
     // Grammar maker page JSDOM check
     const gHtml = read('packets-grammar.html');
     const gDom = new JSDOM(gHtml, { url: 'https://packets.test/packets-grammar.html', runScripts: 'outside-only' });
     const gw = gDom.window;
     const gd = gw.document;
     for (const sc of gd.querySelectorAll('script[src]')) gw.eval(read(sc.getAttribute('src')));
-    expect(gd.querySelectorAll('#unit-list .template-card')).toHaveLength(24);
+    expect(gd.querySelectorAll('#unit-list .template-card')).toHaveLength(31);
+    gd.querySelector('#zone-filters button[data-zone="elem"]').click();
+    expect(gd.querySelectorAll('#unit-list .template-card')).toHaveLength(7);
+    gd.querySelector('#zone-filters button[data-zone="all"]').click();
     gd.querySelector('#semester-filters button[data-semester="2"]').click();
-    expect(gd.querySelectorAll('#unit-list .template-card')).toHaveLength(12);
+    expect(gd.querySelectorAll('#unit-list .template-card')).toHaveLength(16);
     gd.querySelector('#zone-filters button[data-zone="advanced"]').click();
     expect(gd.querySelectorAll('#unit-list .template-card')).toHaveLength(4);
     expect(gd.getElementById('fmt-para').checked).toBe(true);
@@ -432,9 +436,12 @@ describe('Upgrades #2, #3, #6b — Semester 2 Morphology & Grammar, Paragraph Ed
     const mw = mDom.window;
     const md = mw.document;
     for (const sc of md.querySelectorAll('script[src]')) mw.eval(read(sc.getAttribute('src')));
-    expect(md.querySelectorAll('#set-list .template-card')).toHaveLength(24);
+    expect(md.querySelectorAll('#set-list .template-card')).toHaveLength(30);
+    md.querySelector('#zone-filters button[data-zone="elem"]').click();
+    expect(md.querySelectorAll('#set-list .template-card')).toHaveLength(6);
+    md.querySelector('#zone-filters button[data-zone="all"]').click();
     md.querySelector('#semester-filters button[data-semester="2"]').click();
-    expect(md.querySelectorAll('#set-list .template-card')).toHaveLength(12);
+    expect(md.querySelectorAll('#set-list .template-card')).toHaveLength(15);
     md.querySelector('#zone-filters button[data-zone="bridge"]').click();
     expect(md.querySelectorAll('#set-list .template-card')).toHaveLength(4);
     expect(md.body.textContent).not.toContain('!');

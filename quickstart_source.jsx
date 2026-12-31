@@ -920,7 +920,7 @@ const QuickStartWizard = React.memo(({ isOpen, onClose, onComplete, canContinueG
     // Privacy-safe static wizard guidance only — never read pastedText, fetchedContent, topic, URLs, or file titles.
     const helpEntry = wizardStepHelp[step];
     const parts = [
-      wt('wizard.title', 'Quick Start') + '.',
+      wt('toolbar.setup_wizard', 'Setup wizard') + '.',
       wt('wizard.step_status', 'Step') + ' ' + step + ' ' + wt('wizard.step_of', 'of') + ' 4.',
       helpEntry ? (helpEntry.title + '. ' + helpEntry.text) : '',
     ];
@@ -1294,10 +1294,10 @@ const QuickStartWizard = React.memo(({ isOpen, onClose, onComplete, canContinueG
           <div className="bg-slate-50 px-8 py-6 border-b border-slate-100 flex justify-between items-center shrink-0">
               <div>
                   <h2 id="quickstart-wizard-title" className="text-xl font-black text-slate-800 flex items-center gap-2">
-                    <Sparkles className="text-yellow-500 fill-current" size={20} aria-hidden="true" /> {t('wizard.title')}
+                    <Sparkles className="text-yellow-500 fill-current" size={20} aria-hidden="true" /> {t('toolbar.setup_wizard') || 'Setup wizard'}
                   </h2>
                   <p id="quickstart-step-status" role="status" aria-live="polite" aria-atomic="true" className="text-xs font-bold text-slate-600 mt-1">{wt('wizard.step_status', 'Step')} {step} {wt('wizard.step_of', 'of')} 4</p>
-                  <div className="flex gap-1 mt-2" role="progressbar" aria-label={wt('wizard.progress', 'Quick Start progress')} aria-valuemin={1} aria-valuemax={4} aria-valuenow={step} aria-valuetext={(wt('wizard.progress_value', 'Step {current} of {total}')).replace('{current}', String(step)).replace('{total}', '4')}>
+                  <div className="flex gap-1 mt-2" role="progressbar" aria-label={wt('wizard.progress', 'Setup wizard progress')} aria-valuemin={1} aria-valuemax={4} aria-valuenow={step} aria-valuetext={(wt('wizard.progress_value', 'Step {current} of {total}')).replace('{current}', String(step)).replace('{total}', '4')}>
                       {[1, 2, 3, 4].map(s => (
                           <div key={s} aria-hidden="true" className={`h-1.5 w-5 rounded-full transition-colors motion-reduce:transition-none ${step >= s ? 'bg-indigo-600' : 'bg-slate-200'}`}></div>
                       ))}
@@ -1316,7 +1316,7 @@ const QuickStartWizard = React.memo(({ isOpen, onClose, onComplete, canContinueG
                     <button type="button" data-quickstart-reading-settings="true" data-help-key="quickstart_reading_settings" aria-haspopup="dialog" onClick={openQsReadingSettings} aria-label={wt('reading_settings.title', 'Reading settings')} title={wt('reading_settings.title', 'Reading settings')} className="min-w-11 min-h-11 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-2.5 text-xs font-bold text-slate-700 hover:bg-slate-100 transition-colors motion-reduce:transition-none"><span aria-hidden="true">Aa</span></button>
                   )}
                   <button type="button" data-quickstart-listen="true" data-help-key="quickstart_listen" aria-pressed={qsSpeaking} onClick={toggleQsSpeech} className={`min-h-11 inline-flex items-center justify-center rounded-lg border px-3 text-xs font-bold transition-colors motion-reduce:transition-none ${qsSpeaking ? 'border-indigo-600 bg-indigo-600 text-white hover:bg-indigo-700' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100'}`}>{qsSpeaking ? wt('common.stop', 'Stop') : wt('common.listen', 'Listen')}</button>
-                  <button type="button" data-help-ignore="true" onClick={handleClose} className="min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-full text-slate-600 hover:text-slate-900 hover:bg-slate-100 focus:bg-slate-100 focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors motion-reduce:transition-none" aria-label={t('common.close_wizard') || 'Close Quick Start'}><X size={24} aria-hidden="true"/></button>
+                  <button type="button" data-help-ignore="true" onClick={handleClose} className="min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-full text-slate-600 hover:text-slate-900 hover:bg-slate-100 focus:bg-slate-100 focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors motion-reduce:transition-none" aria-label={t('common.close_wizard') || 'Close Setup wizard'}><X size={24} aria-hidden="true"/></button>
               </div>
           </div>
           {isHelpMode && wizardStepHelp[step] && (

@@ -9463,11 +9463,11 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           var control = { minHeight: 44, boxSizing: 'border-box', width: '100%', minWidth: 0, padding: '8px 12px', border: '2px solid ' + edge,
             borderRadius: 9, background: paper, color: ink, fontSize: 16, lineHeight: 1.4 };
           var canClear = menuQueryState[0].length > 0 || menuUnit !== 'all';
-          return h('section', { 'data-weld-module-finder': '', 'aria-labelledby': 'weld-menu8-title', className: 'mb-4 rounded-xl border-2 p-4 space-y-2', style: { background: paper, color: ink, borderColor: edge } },
+          return h('section', { 'data-weld-module-finder': '', 'aria-labelledby': 'weld-menu8-title', className: 'mb-3 rounded-xl border-2 p-3 space-y-1.5', style: { background: paper, color: ink, borderColor: edge } },
             h('style', null, '[data-weld-module-finder] :is(input,select,button):focus-visible{outline:3px solid ' + edge + '!important;outline-offset:3px}'),
-            h('h2', { id: 'weld-menu8-title', className: 'text-lg font-black', style: { margin: 0 } }, __alloT('stem.weldlab.menu8_title', 'Find a module')),
-            h('p', { id: 'weld-menu8-help', className: 'text-base leading-snug', style: { color: soft, margin: '2px 0 0' } }, __alloT('stem.weldlab.menu8_help', 'Search module titles, descriptions and topics, or choose a unit. Matches include every word you enter.')),
-            h('div', { className: 'grid grid-cols-1 md:grid-cols-2 gap-3', style: { minWidth: 0 } },
+            h('h2', { id: 'weld-menu8-title', className: 'text-base font-black', style: { margin: 0 } }, __alloT('stem.weldlab.menu8_title', 'Find a module')),
+            h('p', { id: 'weld-menu8-help', className: 'text-sm leading-snug', style: { color: soft, margin: '1px 0 0' } }, __alloT('stem.weldlab.menu8_help', 'Search module titles, descriptions and topics, or choose a unit. Matches include every word you enter.')),
+            h('div', { className: 'grid grid-cols-1 md:grid-cols-2 gap-2', style: { minWidth: 0 } },
               h('div', { className: 'space-y-1', style: { minWidth: 0 } },
                 h('label', { htmlFor: 'weld-menu8-query', className: 'block text-base font-bold' }, __alloT('stem.weldlab.menu8_query', 'Search modules')),
                 h('input', { id: 'weld-menu8-query', 'data-weld-module-query': '', ref: menuQueryRef, type: 'search', maxLength: 160, value: menuQueryState[0], 'aria-describedby': 'weld-menu8-help weld-menu8-count',
@@ -10002,6 +10002,118 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                   )
                 ),
                 h('span', { 'aria-hidden': true, className: 'text-2xl text-orange-700 font-black flex-shrink-0' }, '→')
+              )
+            );
+          })(),
+          // Interactive Arc Welding Heat-Input & Power Proof Bench (non-spoiler, menu only, hidden on quiz/lock)
+          !(ctx && (ctx.quizMode || ctx.teacherLock || ctx.lockMode || ctx.locked)) && !d._teacherLocked && (function () {
+            var hbA = Number.isFinite(d._wlHbAmps) && d._wlHbAmps >= 60 ? d._wlHbAmps : 120;
+            var hbV = Number.isFinite(d._wlHbVolts) && d._wlHbVolts >= 16 ? d._wlHbVolts : 20;
+            var hbS = Number.isFinite(d._wlHbSpeed) && d._wlHbSpeed >= 150 ? d._wlHbSpeed : 300;
+            var hbBase = (d._wlHbBase && Number.isFinite(d._wlHbBase.hi) && d._wlHbBase.hi > 0 && Number.isFinite(d._wlHbBase.pwr) && d._wlHbBase.pwr > 0) ? d._wlHbBase : null;
+            var hbPwr = (hbV * hbA) / 1000;
+            var hbHI = (0.80 * hbV * hbA * 60) / (1000 * hbS);
+            var hiRatio = hbBase ? (hbHI / hbBase.hi) : null;
+            var pwrRatio = hbBase ? (hbPwr / hbBase.pwr) : null;
+            var hiBarW = Math.max(8, Math.min(300, Math.round((hbHI / 2.0) * 300)));
+            var pwrBarW = Math.max(8, Math.min(300, Math.round((hbPwr / 10.0) * 300)));
+            var presets = [
+              { id: 'base', label: __alloT('stem.weldlab.hb_preset_base', 'Baseline (120 A · 300 mm/min)'), a: 120, v: 20, s: 300 },
+              { id: '2x_amps', label: __alloT('stem.weldlab.hb_preset_2x_amps', '2× Current (240 A)'), a: 240, v: 20, s: 300 },
+              { id: '2x_speed', label: __alloT('stem.weldlab.hb_preset_2x_speed', '2× Travel Speed (600 mm/min)'), a: 120, v: 20, s: 600 },
+              { id: 'slow_hot', label: __alloT('stem.weldlab.hb_preset_slow_hot', 'Slow & Hot (240 A · 150 mm/min)'), a: 240, v: 20, s: 150 }
+            ];
+            return h('section', {
+              'data-wl-heat-bench': 'true',
+              'aria-label': __alloT('stem.weldlab.hb_region_aria', 'Arc Welding Heat Input and Power Proof Bench'),
+              className: 'mt-6 rounded-2xl border-2 p-4 shadow-sm',
+              style: isContrast
+                ? { background: '#000000', color: '#ffffff', borderColor: '#ffff00' }
+                : { background: 'linear-gradient(135deg, #fff7ed 0%, #ffffff 55%, #fef3c7 100%)', borderColor: '#ea580c', color: '#0f172a' }
+            },
+              h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 10 } },
+                h('div', null,
+                  h('h3', { style: { margin: 0, fontSize: '0.96rem', fontWeight: 900, color: isContrast ? '#ffff00' : '#9a3412' } },
+                    __alloT('stem.weldlab.hb_title', '🔥 Arc Welding Heat-Input & Power Proof Bench')),
+                  h('p', { style: { margin: '2px 0 0', fontSize: '0.78rem', color: isContrast ? '#ffffff' : '#475569' } },
+                    __alloT('stem.weldlab.hb_formula', 'HI = (η · V · I · 60) / (1000 · S) kJ/mm (GMAW η = 0.80) · Arc power P = V · I'))
+                ),
+                h('button', {
+                  type: 'button',
+                  'data-wl-hb-pin': 'true',
+                  onClick: function () {
+                    if (hbBase) upd('_wlHbBase', null);
+                    else upd('_wlHbBase', { a: hbA, v: hbV, s: hbS, hi: hbHI, pwr: hbPwr });
+                  },
+                  style: isContrast
+                    ? { minHeight: 44, padding: '6px 12px', borderRadius: 10, border: '2px solid #ffff00', background: hbBase ? '#ffff00' : '#000', color: hbBase ? '#000' : '#ffff00', fontWeight: 800, fontSize: '0.78rem', cursor: 'pointer' }
+                    : { minHeight: 44, padding: '6px 12px', borderRadius: 10, border: '1.5px solid #9a3412', background: hbBase ? '#9a3412' : '#ffffff', color: hbBase ? '#ffffff' : '#9a3412', fontWeight: 800, fontSize: '0.78rem', cursor: 'pointer' }
+                }, hbBase ? __alloT('stem.weldlab.hb_clear_base', '✕ Clear Baseline') : __alloT('stem.weldlab.hb_pin_base', '📌 Pin Baseline'))
+              ),
+              h('div', { role: 'group', 'aria-label': __alloT('stem.weldlab.hb_presets_aria', 'Heat input scaling presets'), style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 } },
+                presets.map(function (pr) {
+                  var on = hbA === pr.a && hbV === pr.v && hbS === pr.s;
+                  return h('button', {
+                    key: pr.id,
+                    type: 'button',
+                    'data-wl-hb-preset': pr.id,
+                    'aria-pressed': on ? 'true' : 'false',
+                    onClick: function () { upd('_wlHbAmps', pr.a); upd('_wlHbVolts', pr.v); upd('_wlHbSpeed', pr.s); },
+                    style: isContrast
+                      ? { minHeight: 44, padding: '6px 11px', borderRadius: 9, border: '1.5px solid #ffff00', background: on ? '#ffff00' : '#000', color: on ? '#000' : '#ffff00', fontWeight: 800, fontSize: '0.75rem', cursor: 'pointer' }
+                      : { minHeight: 44, padding: '6px 11px', borderRadius: 9, border: '1px solid ' + (on ? '#9a3412' : '#fdba74'), background: on ? '#9a3412' : '#ffffff', color: on ? '#ffffff' : '#1e293b', fontWeight: 700, fontSize: '0.75rem', cursor: 'pointer' }
+                  }, pr.label);
+                })
+              ),
+              h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 170px), 1fr))', gap: 10, marginBottom: 10 } },
+                h('div', null,
+                  h('label', { htmlFor: 'wl-hb-amps', style: { display: 'flex', justifyContent: 'space-between', fontSize: '0.78rem', fontWeight: 750, marginBottom: 4 } },
+                    h('span', null, __alloT('stem.weldlab.hb_amps_label', 'Current I (A)')),
+                    h('span', { style: { fontFamily: 'ui-monospace, monospace' } }, hbA + ' A')
+                  ),
+                  h('input', { id: 'wl-hb-amps', 'data-wl-hb-slider': 'amps', type: 'range', min: 60, max: 320, step: 10, value: hbA, 'aria-valuetext': __alloT('stem.weldlab.hb_amps_valuetext', '{val} amps').replace('{val}', hbA), onChange: function (e) { upd('_wlHbAmps', Number(e.target.value)); }, style: { width: '100%', accentColor: '#c2410c' } })
+                ),
+                h('div', null,
+                  h('label', { htmlFor: 'wl-hb-volts', style: { display: 'flex', justifyContent: 'space-between', fontSize: '0.78rem', fontWeight: 750, marginBottom: 4 } },
+                    h('span', null, __alloT('stem.weldlab.hb_volts_label', 'Arc voltage V (V)')),
+                    h('span', { style: { fontFamily: 'ui-monospace, monospace' } }, hbV + ' V')
+                  ),
+                  h('input', { id: 'wl-hb-volts', 'data-wl-hb-slider': 'volts', type: 'range', min: 16, max: 32, step: 1, value: hbV, 'aria-valuetext': __alloT('stem.weldlab.hb_volts_valuetext', '{val} volts').replace('{val}', hbV), onChange: function (e) { upd('_wlHbVolts', Number(e.target.value)); }, style: { width: '100%', accentColor: '#b45309' } })
+                ),
+                h('div', null,
+                  h('label', { htmlFor: 'wl-hb-speed', style: { display: 'flex', justifyContent: 'space-between', fontSize: '0.78rem', fontWeight: 750, marginBottom: 4 } },
+                    h('span', null, __alloT('stem.weldlab.hb_speed_label', 'Travel speed S (mm/min)')),
+                    h('span', { style: { fontFamily: 'ui-monospace, monospace' } }, hbS + ' mm/min')
+                  ),
+                  h('input', { id: 'wl-hb-speed', 'data-wl-hb-slider': 'speed', type: 'range', min: 150, max: 600, step: 25, value: hbS, 'aria-valuetext': __alloT('stem.weldlab.hb_speed_valuetext', '{val} millimeters per minute').replace('{val}', hbS), onChange: function (e) { upd('_wlHbSpeed', Number(e.target.value)); }, style: { width: '100%', accentColor: '#0369a1' } })
+                )
+              ),
+              h('svg', {
+                'data-wl-hb-svg': 'true',
+                viewBox: '0 0 460 66',
+                role: 'img',
+                'aria-label': __alloT('stem.weldlab.hb_svg_aria', 'Welding heat input and electrical arc power bar chart'),
+                style: { width: '100%', height: 'auto', display: 'block', borderRadius: 10, background: isContrast ? '#000' : '#ffffff', border: '1px solid ' + (isContrast ? '#ffff00' : '#fed7aa'), marginBottom: 8 }
+              },
+                h('text', { x: 10, y: 20, fontSize: 11, fontWeight: 700, fill: isContrast ? '#ffffff' : '#1e293b' }, __alloT('stem.weldlab.hb_svg_hi', 'Heat Input')),
+                h('rect', { x: 84, y: 10, width: 300, height: 14, rx: 4, fill: isContrast ? '#222' : '#ffedd5' }),
+                h('rect', { x: 84, y: 10, width: hiBarW, height: 14, rx: 4, fill: isContrast ? '#ffff00' : '#c2410c' }),
+                h('text', { x: 390, y: 21, fontSize: 11, fontWeight: 800, fill: isContrast ? '#ffff00' : '#9a3412' }, hbHI.toFixed(2) + ' kJ/mm'),
+                h('text', { x: 10, y: 45, fontSize: 11, fontWeight: 700, fill: isContrast ? '#ffffff' : '#1e293b' }, __alloT('stem.weldlab.hb_svg_power', 'Arc Power')),
+                h('rect', { x: 84, y: 35, width: 300, height: 14, rx: 4, fill: isContrast ? '#222' : '#e0f2fe' }),
+                h('rect', { x: 84, y: 35, width: pwrBarW, height: 14, rx: 4, fill: isContrast ? '#00ffff' : '#0369a1' }),
+                h('text', { x: 390, y: 46, fontSize: 11, fontWeight: 800, fill: isContrast ? '#00ffff' : '#0369a1' }, hbPwr.toFixed(2) + ' kW'),
+                h('text', { x: 84, y: 61, fontSize: 10, fill: isContrast ? '#ffffff' : '#475569' },
+                  __alloT('stem.weldlab.hb_svg_hint', '2× current → 2.00× heat input · 2× travel speed → 0.50× heat input'))
+              ),
+              h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center', fontSize: '0.78rem', fontWeight: 700 } },
+                h('span', { 'data-wl-hb-hi': 'true' }, __alloT('stem.weldlab.hb_hi_readout', 'Heat input:') + ' ' + hbHI.toFixed(3) + ' kJ/mm'),
+                h('span', { 'data-wl-hb-pwr': 'true' }, __alloT('stem.weldlab.hb_pwr_readout', 'Arc power:') + ' ' + hbPwr.toFixed(2) + ' kW'),
+                hbBase && h('span', {
+                  'data-wl-hb-ratio': 'true',
+                  role: 'status',
+                  style: { marginLeft: 'auto', padding: '2px 9px', borderRadius: 999, background: isContrast ? '#000' : '#ffedd5', border: '1px solid ' + (isContrast ? '#ffff00' : '#c2410c'), color: isContrast ? '#ffff00' : '#7c2d12', fontSize: '0.75rem', fontWeight: 800 }
+                }, __alloT('stem.weldlab.hb_vs_base', 'vs Baseline:') + ' HI ' + hiRatio.toFixed(2) + '× · Power ' + pwrRatio.toFixed(2) + '×')
               )
             );
           })(),

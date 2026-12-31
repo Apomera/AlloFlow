@@ -150,8 +150,10 @@ function VideoLibraryOverlay({ onClose, t }) {
   const rootRef = React.useRef(null);
   const videoRef = React.useRef(null);
   const mountedRef = React.useRef(true);
-  const speechTokenRef = React.useRef(0);
+  const speechRef = React.useRef(null);
+  const mutedByAppRef = React.useRef(null);
   const copyTimerRef = React.useRef(null);
+  const copyAttemptRef = React.useRef(0);
   const onCloseRef = React.useRef(onClose);
   onCloseRef.current = onClose;
 
@@ -160,20 +162,39 @@ function VideoLibraryOverlay({ onClose, t }) {
     || (typeof window.speechSynthesis !== 'undefined' && typeof window.SpeechSynthesisUtterance === 'function')
   );
 
-  const stopTranscriptSpeech = React.useCallback(() => {
-    speechTokenRef.current += 1;
-    try {
-      if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === 'function') {
-        window.AlloSpeechPlayer.stop();
-      }
-    } catch (_) {}
-    try {
-      if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') {
-        window.speechSynthesis.cancel();
-      }
-    } catch (_) {}
+  const finishTranscriptSpeech = React.useCallback((reading) => {
+    if (speechRef.current !== reading) return;
+    speechRef.current = null;
     if (mountedRef.current) setIsSpeakingTranscript(false);
   }, []);
+
+  const stopTranscriptSpeech = React.useCallback(() => {
+    const reading = speechRef.current;
+    if (!reading) return;
+    finishTranscriptSpeech(reading);
+    try {
+      if (reading.player) {
+        if (!reading.player.getCurrentId || reading.player.getCurrentId() === reading.id) reading.player.stop?.();
+      } else {
+        reading.synth?.cancel();
+      }
+    } catch (_) {}
+  }, [finishTranscriptSpeech]);
+
+  const syncMute = React.useCallback(() => {
+    const muted = isGlobalMuted();
+    const video = videoRef.current;
+    if (muted) {
+      stopTranscriptSpeech();
+      if (video && !video.muted) {
+        mutedByAppRef.current = video;
+        video.muted = true;
+      }
+    } else if (video && mutedByAppRef.current === video) {
+      mutedByAppRef.current = null;
+      video.muted = false;
+    }
+  }, [stopTranscriptSpeech]);
 
   React.useEffect(() => {
     mountedRef.current = true;
@@ -187,51 +208,51 @@ function VideoLibraryOverlay({ onClose, t }) {
       } catch (_) {}
     };
     const onSpeechState = (event) => {
+      const reading = speechRef.current;
+      if (!reading?.player) return;
       const detail = (event && event.detail) || {};
       const st = detail.state || detail.status;
-      if (detail.isPlaying === false || detail.playing === false || st === 'idle' || st === 'stopped' || st === 'ended' || st === 'error') {
-        if (mountedRef.current) setIsSpeakingTranscript(false);
+      if (detail.isPlaying === false || detail.playing === false || st === 'idle' || st === 'stopped' || st === 'ended' || st === 'error'
+          || (reading.id != null && detail.currentId != null && reading.id !== detail.currentId)) {
+        finishTranscriptSpeech(reading);
       }
-    };
-    const onMuteChanged = () => {
-      const muted = isGlobalMuted();
-      const video = videoRef.current || (rootRef.current && rootRef.current.querySelector('video'));
-      if (video) { try { video.muted = muted; } catch (_) {} }
-      if (muted) stopTranscriptSpeech();
     };
     syncReading();
     if (typeof window !== 'undefined') {
       window.addEventListener('alloflow:reading-settings-changed', syncReading);
       window.addEventListener('alloflow:module-registry-changed', syncReading);
       window.addEventListener('allo-speech-state', onSpeechState);
-      window.addEventListener('alloflow-mute-changed', onMuteChanged);
+      window.addEventListener('alloflow-mute-changed', syncMute);
     }
     return () => {
       mountedRef.current = false;
-      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
       if (typeof window !== 'undefined') {
         window.removeEventListener('alloflow:reading-settings-changed', syncReading);
         window.removeEventListener('alloflow:module-registry-changed', syncReading);
         window.removeEventListener('allo-speech-state', onSpeechState);
-        window.removeEventListener('alloflow-mute-changed', onMuteChanged);
+        window.removeEventListener('alloflow-mute-changed', syncMute);
       }
-      try { videoRef.current?.pause(); } catch (_) {}
-      stopTranscriptSpeech();
     };
-  }, [stopTranscriptSpeech]);
+  }, [finishTranscriptSpeech, syncMute]);
 
   React.useEffect(() => {
+    const video = videoRef.current;
     setPlaybackRate(1);
     setTranscriptCopied(false);
-    stopTranscriptSpeech();
+    return () => {
+      copyAttemptRef.current += 1;
+      clearTimeout(copyTimerRef.current);
+      if (video && !video.paused) { try { video.pause(); } catch (_) {} }
+      stopTranscriptSpeech();
+    };
   }, [activeId, stopTranscriptSpeech]);
 
   React.useEffect(() => {
     const video = videoRef.current || (rootRef.current && rootRef.current.querySelector('video'));
     if (!video) return;
     try { video.playbackRate = playbackRate; } catch (_) {}
-    try { if (isGlobalMuted()) video.muted = true; } catch (_) {}
-  }, [activeId, playbackRate, failed]);
+    syncMute();
+  }, [activeId, playbackRate, failed, syncMute]);
 
   const jumpVideoSeconds = (delta) => {
     const video = videoRef.current || (rootRef.current && rootRef.current.querySelector('video'));
@@ -244,50 +265,54 @@ function VideoLibraryOverlay({ onClose, t }) {
   };
 
   const toggleListenTranscript = (lines) => {
-    if (isSpeakingTranscript) { stopTranscriptSpeech(); return; }
+    if (speechRef.current) { stopTranscriptSpeech(); return; }
     if (isGlobalMuted()) return;
     const speechText = (Array.isArray(lines) ? lines : []).map((s) => String(s || '').trim()).filter(Boolean).join(' ');
     if (!speechText || typeof window === 'undefined') return;
-    const token = ++speechTokenRef.current;
+    const video = videoRef.current;
+    if (video && !video.paused) { try { video.pause(); } catch (_) {} }
+    const reading = {};
+    const finish = () => finishTranscriptSpeech(reading);
+    speechRef.current = reading;
+    setIsSpeakingTranscript(true);
     try {
       if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') {
-        window.AlloSpeechPlayer.stop?.();
-        setIsSpeakingTranscript(true);
-        const res = window.AlloSpeechPlayer.speak(speechText);
-        if (res && typeof res.then === 'function') {
-          res.catch(() => {}).finally(() => {
-            if (mountedRef.current && speechTokenRef.current === token) setIsSpeakingTranscript(false);
-          });
-        }
+        // speak() may first emit idle for the previous reader. Its result is
+        // a playback ID, so keep Stop available until this reading ends.
+        const player = window.AlloSpeechPlayer;
+        const res = player.speak(speechText, { onEnd: finish, onError: finish });
+        reading.player = player;
+        reading.id = player.getCurrentId?.();
+        Promise.resolve(res).then(id => { if (id === null || id === false) finish(); }, finish);
       } else if (window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
-        window.speechSynthesis.cancel();
+        reading.synth = window.speechSynthesis;
+        reading.synth.cancel();
         const utter = new window.SpeechSynthesisUtterance(speechText);
         const rate = Number(window.__alloPlaybackRate);
         if (Number.isFinite(rate) && rate > 0) utter.rate = Math.max(0.5, Math.min(2, rate));
         const vol = Number(window.__alloVoiceVolume);
         if (Number.isFinite(vol)) utter.volume = Math.max(0, Math.min(1, vol));
-        utter.onend = () => { if (mountedRef.current && speechTokenRef.current === token) setIsSpeakingTranscript(false); };
-        utter.onerror = () => { if (mountedRef.current && speechTokenRef.current === token) setIsSpeakingTranscript(false); };
-        setIsSpeakingTranscript(true);
+        utter.onend = utter.onerror = finish;
         (function(_u){try{if(typeof window!=="undefined"){if((typeof window.__alloIsGlobalMuted==="function"&&window.__alloIsGlobalMuted())||window._alloGlobalMute===true||window._alloGlobalMuted===true||window.__alloFlowMuted===true||window.__alloSoundMuted===true||(typeof window.__alloIsTtsOff==="function"&&window.__alloIsTtsOff())||(typeof window.__alloIsTtsDisabled==="function"&&window.__alloIsTtsDisabled())){try{if(_u&&typeof _u.onend==="function")_u.onend();}catch(_){}return;}try{var _rc=window.localStorage&&window.localStorage.getItem("alloflow_ai_config");if(_rc){var _pc=JSON.parse(_rc,function(k,v){return(k==="__proto__"||k==="constructor"||k==="prototype")?undefined:v;});if(_pc&&_pc.ttsProvider==="off"){try{if(_u&&typeof _u.onend==="function")_u.onend();}catch(_){}return;}}}catch(_){}if(_u){if(!_u.lang||!/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(String(_u.lang))){var _dl=(typeof document!=="undefined"&&document.documentElement&&document.documentElement.lang)||"en";_u.lang=/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(_dl)?_dl:"en";}if(typeof window.__alloVoiceVolume==="number"&&isFinite(window.__alloVoiceVolume))_u.volume=Math.max(0,Math.min(1,window.__alloVoiceVolume));if(typeof window.__alloPlaybackRate==="number"&&isFinite(window.__alloPlaybackRate)&&window.__alloPlaybackRate>0)_u.rate=Math.max(0.5,Math.min(2,window.__alloPlaybackRate));}}}catch(_){}window.speechSynthesis.speak(_u);})(utter);
-      }
-    } catch (_) {
-      if (mountedRef.current) setIsSpeakingTranscript(false);
-    }
+      } else finish();
+    } catch (_) { finish(); }
   };
 
   const copyTranscriptText = (lines) => {
     const text = (Array.isArray(lines) ? lines : []).map((s) => String(s || '').trim()).filter(Boolean).join('\n');
     if (!text) return;
+    const attempt = ++copyAttemptRef.current;
+    const isCurrent = () => mountedRef.current && copyAttemptRef.current === attempt;
     try {
       const markTranscriptCopied = () => {
-        if (!mountedRef.current) return;
+        if (!isCurrent()) return;
         setTranscriptCopied(true);
         if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
         copyTimerRef.current = setTimeout(() => { if (mountedRef.current) setTranscriptCopied(false); }, 2000);
       };
       if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') {
         Promise.resolve(window.alloCopyText(text)).then((ok) => {
+          if (!isCurrent()) return;
           if (ok) { markTranscriptCopied(); return; }
           if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
             Promise.resolve(navigator.clipboard.writeText(text)).then(markTranscriptCopied).catch(() => {});
@@ -502,6 +527,8 @@ function VideoLibraryOverlay({ onClose, t }) {
           src={video.src}
           controls
           playsInline
+          onPlay={stopTranscriptSpeech}
+          onVolumeChange={syncMute}
           preload="none"
           className="w-full rounded-xl bg-black"
           style={{ maxHeight: '56vh' }}
@@ -678,7 +705,7 @@ function VideoLibraryOverlay({ onClose, t }) {
               </p>
               {renderPlayer(active)}
               {active.transcript && active.transcript.length > 0 && (
-                <details data-help-key="video_library_transcript" className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3">
+                <details data-help-key="video_library_transcript" onToggle={e => { if (!e.currentTarget.open) stopTranscriptSpeech(); }} className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3">
                   <summary className="min-h-11 cursor-pointer select-none py-2 text-sm font-bold text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-600">
                     {tr('video_library.transcript', 'Text version')}
                   </summary>

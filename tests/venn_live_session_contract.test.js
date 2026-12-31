@@ -36,8 +36,7 @@ describe('Venn live-session activity lifecycle', () => {
     const host = readFileSync(path, 'utf8');
     const setup = host.slice(host.indexOf('const handleInitializeVenn ='), host.indexOf('const handleAddVennItem ='));
     expect(setup).toContain('setIsInteractiveVenn(true)');
-    expect(setup).toContain('broadcastInteractiveOrganizer(null)');
-    expect(setup).not.toContain("broadcastInteractiveOrganizer('venn')");
+    expect(setup).not.toContain('broadcastInteractiveOrganizer(');
   });
 
   it('launches only a complete activity and publishes the teacher-edited answer zones', () => {

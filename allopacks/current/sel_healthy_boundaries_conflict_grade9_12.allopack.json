@@ -51,7 +51,7 @@
           },
           {
             "id": "shb-goal-scramble",
-            "label": "Win the glossary Word Scramble",
+            "label": "Try every word in Word Scramble",
             "kind": "game",
             "gameType": "wordScramble",
             "resourceRef": "shb-glossary"
@@ -59,8 +59,9 @@
           {
             "id": "shb-goal-sort",
             "label": "Complete the Boundaries & Conflict Sort",
-            "kind": "visited",
-            "resourceRef": "shb-sort"
+            "kind": "game",
+            "resourceRef": "shb-sort",
+            "gameType": "conceptSort"
           },
           {
             "id": "shb-goal-quiz",

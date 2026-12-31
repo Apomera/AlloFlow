@@ -250,6 +250,9 @@
     "study_views": "Gallery scale views",
     "study_leg_micro": "Micro & nature",
     "study_leg_museum": "Museum & maps",
-    "study_leg_space": "Space & cosmos"
+    "study_leg_space": "Space & cosmos",
+    "print_sheet_btn": "🖨️ Lab Sheet",
+    "print_sheet_aria": "Download printable Zoom Gallery observation lab sheet (.html)",
+    "print_sheet_sr": "Downloaded printable Zoom Gallery observation lab sheet."
   }
 }

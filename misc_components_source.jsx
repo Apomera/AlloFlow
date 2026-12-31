@@ -571,6 +571,7 @@ const WordSoundsReviewPanel = ({
     const [fixingGap, setFixingGap] = React.useState(null);
     const [gapFixResult, setGapFixResult] = React.useState(null);
     const unmountedRef = React.useRef(false);
+    const phonemeRunRef = React.useRef(0);
     // The runner reads words through a ref, not the prop it closed over: a fix
     // updates host state, and the async loop needs to see the result to know
     // whether the gap actually closed.
@@ -581,10 +582,11 @@ const WordSoundsReviewPanel = ({
     // closure, so it cannot serialise anything. The ref can.
     const gapBusyRef = React.useRef(false);
     React.useEffect(() => {
+        unmountedRef.current = false;
         _ensureMiscComponentsA11yCss();
         return () => {
             unmountedRef.current = true;
-            if (typeof window !== 'undefined') window._currentPhonemeSeqId = null;
+            phonemeRunRef.current += 1;
         };
     }, []);
     // Runs one gap and RETURNS its tally. It does not write the outcome line,
@@ -1579,6 +1581,7 @@ const phonemeLabel = (p) => (typeof p === 'string' ? p : (p && (p.grapheme || p.
                                             onClick={async (e) => {
                                                 e.stopPropagation();
                                                 if (!onPlayAudio || playingWordIndex !== null) return;
+                                                phonemeRunRef.current += 1;
                                                 setPlayingWordIndex(idx);
                                                 try {
                                                     const timeoutPromise = new Promise((_, reject) =>
@@ -1637,16 +1640,13 @@ const phonemeLabel = (p) => (typeof p === 'string' ? p : (p && (p.grapheme || p.
                                                 onClick={async (e) => {
                                                     e.stopPropagation();
                                                     if (onPlayAudio) {
-                                                        const seqId = Date.now();
-                                                        window._currentPhonemeSeqId = seqId;
-                                                        for (const phoneme of word.phonemes) {
-                                                            if (unmountedRef.current || window._currentPhonemeSeqId !== seqId) {
-                                                                debugLog('Phoneme sequence cancelled');
-                                                                break;
+                                                        const run = ++phonemeRunRef.current;
+                                                        for (let i = 0; i < word.phonemes.length; i++) {
+                                                            if (unmountedRef.current || phonemeRunRef.current !== run) break;
+                                                            try { await onPlayAudio(phonemeLabel(word.phonemes[i])); } catch (err) { warnLog('Play phoneme error:', err); }
+                                                            if (i + 1 < word.phonemes.length && phonemeRunRef.current === run) {
+                                                                await new Promise(r => setTimeout(r, 900));
                                                             }
-                                                            try { await onPlayAudio(phonemeLabel(phoneme)); } catch (err) { warnLog('Play phoneme error:', err); }
-                                                            if (unmountedRef.current || window._currentPhonemeSeqId !== seqId) break;
-                                                            await new Promise(r => setTimeout(r, 900));
                                                         }
                                                     }
                                                 }}
@@ -2652,6 +2652,7 @@ const DictationButton = ({ onTranscript, language, disabled = false, label, stop
 
     React.useEffect(() => {
         mountedRef.current = true;
+        if (disabled) { setListening(false); setStatusNote(''); }
         return () => {
             mountedRef.current = false;
             const rec = recognitionRef.current;
@@ -2664,7 +2665,7 @@ const DictationButton = ({ onTranscript, language, disabled = false, label, stop
                 } catch (_) {}
             }
         };
-    }, []);
+    }, [disabled]);
 
     const Ctor = getRecognitionCtor();
     if (!Ctor) return null;
@@ -2696,8 +2697,8 @@ const DictationButton = ({ onTranscript, language, disabled = false, label, stop
     const toggle = () => {
         if (disabled) return;
         if (listening) {
-            try { recognitionRef.current && recognitionRef.current.stop(); } catch (_) {}
-            recognitionRef.current = null;
+            // stop() can deliver the final words before onend. A new session supersedes them.
+            try { recognitionRef.current?.stop(); } catch (_) { recognitionRef.current = null; }
             setListening(false);
             return;
         }
@@ -2719,8 +2720,10 @@ const DictationButton = ({ onTranscript, language, disabled = false, label, stop
                 }
                 const spoken = chunks.join(' ').trim();
                 if (spoken && typeof onTranscriptRef.current === 'function') {
-                    onTranscriptRef.current(spoken);
-                    setStatusNote(tr('common.dictation_added', 'Added spoken text.'));
+                    const result = onTranscriptRef.current(spoken);
+                    setStatusNote(result === 'character-limit'
+                        ? tr('common.dictation_too_long', 'That exceeds the character limit. Try a shorter phrase.')
+                        : tr('common.dictation_added', 'Added spoken text.'));
                 }
             };
             rec.onerror = (event) => {

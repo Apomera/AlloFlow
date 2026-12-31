@@ -16,7 +16,8 @@ const MODULES_DIR = resolve(process.cwd(), 'desktop/web-app/node_modules');
 const React = require(resolve(MODULES_DIR, 'react'));
 const ReactDOMClient = require(resolve(MODULES_DIR, 'react-dom/client'));
 const { act } = React;
-const axe = require(resolve(MODULES_DIR, 'axe-core'));
+let axe;
+try { axe = require(resolve(MODULES_DIR, 'axe-core')); } catch (_) { axe = require('axe-core'); }
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 

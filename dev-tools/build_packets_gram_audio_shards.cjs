@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
-// Splits packets_gram_model_audio.js (372 verified Vertex Kore clips, ~14.4 MB)
-// into 3 same-origin lazy zone shards under packets_gram_audio_shards/{bridge,builder,advanced}.js
+// Splits packets_gram_model_audio.js (422 Vertex Kore clips)
+// into 4 same-origin lazy zone shards under packets_gram_audio_shards/{elem,bridge,builder,advanced}.js
 // so packets-grammar.html loads 0 KB of audio upfront and fetches only the active zone (~4-5 MB)
 // under strict script-src 'self'; connect-src 'none'.
 //

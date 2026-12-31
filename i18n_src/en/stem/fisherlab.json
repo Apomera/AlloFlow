@@ -146,6 +146,26 @@
     "a11y_through_water_speed": "Through-water speed: {speed}",
     "a11y_species_illustration_alt": "Scientific illustration of {name} ({sci}). {marks}",
     "a11y_features_to_check": "Features to check: {list}",
-    "a11y_open_regulations_new_tab": "Open current fishing regulations from {authority} in a new tab"
+    "a11y_open_regulations_new_tab": "Open current fishing regulations from {authority} in a new tab",
+    "msy_preset_peak": "MSY Peak (50% K · 400 t)",
+    "msy_preset_overfished": "Overfished (20% K)",
+    "msy_preset_2x_k": "2× Habitat K (800 t)",
+    "msy_preset_crowded": "Near Capacity (90% K)",
+    "msy_region_aria": "Schaefer Logistic Growth and Maximum Sustainable Yield Proof Bench",
+    "msy_title": "🐟 Schaefer Logistic Growth & MSY Proof Bench",
+    "msy_formula": "dN/dt = r·N·(1 − N/K) · Peak sustainable yield MSY = rK/4 occurs at N = 50% K",
+    "msy_clear_base": "✕ Clear Baseline",
+    "msy_pin_base": "📌 Pin Baseline",
+    "msy_presets_aria": "Fisheries sustainable yield presets",
+    "msy_stock_label": "Stock biomass N (% of K)",
+    "msy_k_label": "Carrying capacity K (t)",
+    "msy_r_label": "Growth rate r (/yr)",
+    "msy_svg_aria": "Sustainable harvest yield compared with maximum sustainable yield MSY",
+    "msy_svg_yield": "Yield dN/dt",
+    "msy_svg_peak": "MSY (rK/4)",
+    "msy_svg_hint": "Overfishing to 20% K → 0.64× MSY · 2× habitat K → 2.00× MSY",
+    "msy_yield_readout": "Surplus yield:",
+    "msy_peak_readout": "MSY:",
+    "msy_vs_base": "vs Baseline:"
   }
 }

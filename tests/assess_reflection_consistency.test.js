@@ -9,7 +9,7 @@ const t = (key, options) => options?.defaultValue || key;
 let host, root;
 function helpers() {
   return new Function(source.slice(source.indexOf('var _QUIZ_DRAFT_STORAGE_PREFIX'), source.indexOf('function _quizUseDraftField')) +
-    source.slice(source.indexOf('function _quizAttemptAnswer'), source.indexOf('function AssessmentAttemptFeedback')) +
+    source.slice(source.indexOf('function _quizAttemptAnswer'), source.indexOf('function _quizProjectResponseCandidate')) +
     ';return {snapshot:_quizResponseSnapshot,response:_quizReflectionResponse,progress:_quizBuildAttemptProgress};')();
 }
 beforeAll(() => {

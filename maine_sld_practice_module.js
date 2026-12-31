@@ -872,7 +872,12 @@ function MaineSldPracticePanel(props) {
   const [removedFindings, setRemovedFindings] = React.useState({});
   const [search, setSearch] = React.useState(""), [testFilter, setTestFilter] = React.useState("all"), [selectedOnly, setSelectedOnly] = React.useState(false), [toolsOpen, setToolsOpen] = React.useState(false);
   const [referenceOpen, setReferenceOpen] = React.useState(false), [referenceQuestion, setReferenceQuestion] = React.useState(null), [evidenceReturn, setEvidenceReturn] = React.useState(null);
-  const [status, setStatus] = React.useState(""), [storageOkay, setStorageOkay] = React.useState(true), [confirm, setConfirm] = React.useState(null), [copyFallback, setCopyFallback] = React.useState("");
+  const [status, setStatus] = React.useState(""), [storageOkay, setStorageOkay] = React.useState(true), [confirm, setConfirmState] = React.useState(null), [copyFallback, setCopyFallback] = React.useState("");
+  const restoreRequest = React.useRef(0);
+  const setConfirm = (next) => {
+    restoreRequest.current += 1;
+    setConfirmState(next);
+  };
   const current = data.cases.find((c) => c.id === state.activeCase) || data.cases[0];
   const work = state.byCase[current.id], counts = Core.progress(work);
   const comparisonPartner = data.cases.find((c) => c.id === comparisonCase && c.id !== current.id) || data.cases.find((c) => c.id === defaultComparison(current.id));
@@ -894,8 +899,12 @@ function MaineSldPracticePanel(props) {
   ];
   const externalAnnouncement = typeof props.announceToSR === "function";
   const mountedRef = React.useRef(true);
-  React.useEffect(() => () => {
-    mountedRef.current = false;
+  React.useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      restoreRequest.current += 1;
+    };
   }, []);
   const say = (message) => {
     if (!mountedRef.current) return;
@@ -1432,38 +1441,45 @@ function MaineSldPracticePanel(props) {
     const file = event.target.files && event.target.files[0];
     event.target.value = "";
     if (!file) return;
+    const request = ++restoreRequest.current;
+    const currentRequest = () => mountedRef.current && restoreRequest.current === request;
     if (file.size > 1e6) {
       say("Choose a Case Lab worksheet under 1 MB.");
       return;
     }
     try {
       const rawText = await file.text();
-      if (!mountedRef.current) return;
+      if (!currentRequest()) return;
       const restored = Core.importWorksheet(rawText, data);
-      setConfirm({ kind: "restore", title: "Restore this worksheet?", body: "This replaces the responses currently in this tab for all " + data.cases.length + " practice cases. Download your current worksheet first if you want to keep it. Older compatible worksheets retain their recorded cases and start the added cases blank.", action: () => {
-        setParticipantReturn(null);
-        setEarlierReviewOpen(false);
-        setPlanningReviewOpen(false);
-        pendingParticipantReviewRef.current = null;
-        pendingReflectionRef.current = null;
-        setLibraryOpen(false);
-        setComparisonReturn(null);
-        setComparisonOpen(false);
-        setComparisonCase(defaultComparison(restored.activeCase));
-        setRemovedFindings({});
-        pendingFocusRef.current = null;
-        clearScoreFilters();
-        setEvidenceReturn(null);
-        setReferenceOpen(false);
-        setReferenceQuestion(null);
-        pendingQuestionRef.current = null;
-        pendingFindingRef.current = null;
-        setState(restored);
-        setConfirm(null);
-        say("Worksheet restored.");
-      } });
+      setConfirm({
+        kind: "restore",
+        title: "Restore this worksheet?",
+        body: "This replaces the responses currently in this tab for all " + data.cases.length + " practice cases. Download your current worksheet first if you want to keep it. Older compatible worksheets retain their recorded cases and start the added cases blank.",
+        action: () => {
+          setParticipantReturn(null);
+          setEarlierReviewOpen(false);
+          setPlanningReviewOpen(false);
+          pendingParticipantReviewRef.current = null;
+          pendingReflectionRef.current = null;
+          setLibraryOpen(false);
+          setComparisonReturn(null);
+          setComparisonOpen(false);
+          setComparisonCase(defaultComparison(restored.activeCase));
+          setRemovedFindings({});
+          pendingFocusRef.current = null;
+          clearScoreFilters();
+          setEvidenceReturn(null);
+          setReferenceOpen(false);
+          setReferenceQuestion(null);
+          pendingQuestionRef.current = null;
+          pendingFindingRef.current = null;
+          setState(restored);
+          setConfirm(null);
+          say("Worksheet restored.");
+        }
+      });
     } catch (error) {
-      if (mountedRef.current) say(error.message);
+      if (currentRequest()) say(error.message);
     }
   };
   const copyLink = async () => {
@@ -1780,7 +1796,7 @@ function MaineSldPracticePanel(props) {
     }
   });
   const [isSpeaking, setIsSpeaking] = React.useState(false);
-  const speakingRef = React.useRef(false);
+  const speakingRef = React.useRef(null);
   const isMsldGlobalMuted = () => {
     if (typeof window === "undefined") return false;
     if (typeof window.__alloIsGlobalMuted === "function") {
@@ -1791,18 +1807,24 @@ function MaineSldPracticePanel(props) {
     }
     return !!(window.__alloMuted || window._alloGlobalMute || window._alloGlobalMuted);
   };
-  const stopMsldSpeech = React.useCallback(() => {
-    speakingRef.current = false;
+  const finishMsldSpeech = React.useCallback((reading) => {
+    if (!reading || reading !== speakingRef.current) return;
+    speakingRef.current = null;
     if (mountedRef.current) setIsSpeaking(false);
-    try {
-      if (typeof window !== "undefined" && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === "function") window.AlloSpeechPlayer.stop();
-    } catch (_) {
-    }
-    try {
-      if (typeof window !== "undefined" && window.speechSynthesis && typeof window.speechSynthesis.cancel === "function") window.speechSynthesis.cancel();
-    } catch (_) {
-    }
   }, []);
+  const stopMsldSpeech = React.useCallback(() => {
+    const reading = speakingRef.current;
+    if (!reading) return;
+    finishMsldSpeech(reading);
+    try {
+      if (reading.player) {
+        if (reading.id == null || reading.player.getCurrentId?.() === reading.id) reading.player.stop?.();
+      } else {
+        window.speechSynthesis?.cancel();
+      }
+    } catch (_) {
+    }
+  }, [finishMsldSpeech]);
   const stopMsldSpeechRef = React.useRef(stopMsldSpeech);
   stopMsldSpeechRef.current = stopMsldSpeech;
   React.useEffect(() => {
@@ -1821,13 +1843,11 @@ function MaineSldPracticePanel(props) {
     };
     const onSpeechState = (ev) => {
       const d = ev && ev.detail;
-      if (!d || !speakingRef.current) return;
+      const reading = speakingRef.current;
+      if (!d || !reading) return;
       const st = typeof d.status === "string" ? d.status.toLowerCase() : typeof d.state === "string" ? d.state.toLowerCase() : "";
       const stopped = d.isPlaying === false || d.playing === false || d.speaking === false || st === "idle" || st === "stopped" || st === "ended" || st === "error";
-      if (stopped) {
-        speakingRef.current = false;
-        if (mountedRef.current) setIsSpeaking(false);
-      }
+      if (stopped || reading.id != null && d.currentId != null && d.currentId !== reading.id) finishMsldSpeech(reading);
     };
     syncRs();
     if (typeof window !== "undefined") {
@@ -1845,7 +1865,7 @@ function MaineSldPracticePanel(props) {
       }
       if (speakingRef.current) stopMsldSpeech();
     };
-  }, [stopMsldSpeech]);
+  }, [stopMsldSpeech, finishMsldSpeech]);
   const openMsldReadingSettings = () => {
     try {
       if (typeof window !== "undefined" && typeof window.__alloOpenReadingSettings === "function") {
@@ -1874,29 +1894,19 @@ function MaineSldPracticePanel(props) {
       t("maineSldPractice.subtitle", "Examine a fictional record. Weigh the evidence. Explain a defensible decision path."),
       t("maineSldPractice.listen_guide", "Work through five untimed steps: Case record, Score record, Evidence board, Form reasoning, and Debrief. All cases are fictional training records, and your notes stay local in this tab without being read aloud.")
     ].join(" ");
-    speakingRef.current = true;
+    const reading = {};
+    const finish = () => finishMsldSpeech(reading);
+    speakingRef.current = reading;
     setIsSpeaking(true);
     try {
       if (typeof window !== "undefined" && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === "function") {
-        const p = window.AlloSpeechPlayer.speak(text, {
-          onEnd: () => {
-            speakingRef.current = false;
-            if (mountedRef.current) setIsSpeaking(false);
-          },
-          onError: () => {
-            speakingRef.current = false;
-            if (mountedRef.current) setIsSpeaking(false);
-          }
-        });
-        if (p && typeof p.then === "function") {
-          p.then(() => {
-            speakingRef.current = false;
-            if (mountedRef.current) setIsSpeaking(false);
-          }).catch(() => {
-            speakingRef.current = false;
-            if (mountedRef.current) setIsSpeaking(false);
-          });
-        }
+        const player = window.AlloSpeechPlayer;
+        const result = player.speak(text, { onEnd: finish, onError: finish });
+        reading.player = player;
+        reading.id = player.getCurrentId?.();
+        Promise.resolve(result).then((id) => {
+          if (id === null || id === false) finish();
+        }, finish);
         return;
       }
       if (typeof window !== "undefined" && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === "function") {
@@ -1909,21 +1919,13 @@ function MaineSldPracticePanel(props) {
         if (typeof window.__alloPlaybackRate === "number" && isFinite(window.__alloPlaybackRate) && window.__alloPlaybackRate > 0) {
           u.rate = Math.max(0.5, Math.min(2, window.__alloPlaybackRate));
         }
-        u.onend = () => {
-          speakingRef.current = false;
-          if (mountedRef.current) setIsSpeaking(false);
-        };
-        u.onerror = () => {
-          speakingRef.current = false;
-          if (mountedRef.current) setIsSpeaking(false);
-        };
+        u.onend = u.onerror = finish;
         window.speechSynthesis.speak(u);
         return;
       }
     } catch (_) {
     }
-    speakingRef.current = false;
-    if (mountedRef.current) setIsSpeaking(false);
+    finish();
   };
   const canOpenMsldReadingSettings = rsReady || typeof window !== "undefined" && (typeof window.__alloOpenReadingSettings === "function" || !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === "function" && window.AlloModules.UIFontLibrary.readingSettingsAvailable()));
   const handleMsldClose = () => {

@@ -313,6 +313,7 @@
       gSvg.setAttribute('width', '460');
       gSvg.setAttribute('height', '54');
       gSvg.setAttribute('role', 'img');
+      gSvg.setAttribute('focusable', 'false');
       gSvg.setAttribute('aria-label', 'Syntax structure diagram: Subject and Verb connected cleanly through ' + (item.ruleTitle || 'Syntax Rule') + ' to Clear Sentence Ending.');
       var makeNode = function (x, w, fill, stroke, label, textCol) {
         var r = gSvgDoc.createElementNS(G_NS, 'rect');
@@ -3043,7 +3044,14 @@
     gram_s2_z3_elliptical: ['My score exceeded Jo.', 'My score exceeded Jo’s score.', 'Which sentence compares two costs?', 'Our cost was lower than theirs.', 'Our cost was lower than them.'],
     gram_s2_z3_register_tone: ['The fee was way up.', 'The fee rose by 20%.', 'Which sentence gives a precise observation?', 'Six of ten plants grew.', 'Lots of plants grew well.'],
     gram_s2_z3_coherence: ['It snowed. Instead, we stayed in.', 'It snowed. As a result, we stayed in.', 'Which word signals contrast with an earlier idea?', 'However', 'Therefore'],
-    gram_s2_z3_rhetorical_editing: ['We aimed to learn and teaching.', 'We aimed to learn and teach.', 'Which revision keeps the paired actions parallel?', 'We planned to write and edit.', 'We planned to write and editing.']
+    gram_s2_z3_rhetorical_editing: ['We aimed to learn and teaching.', 'We aimed to learn and teach.', 'Which revision keeps the paired actions parallel?', 'We planned to write and edit.', 'We planned to write and editing.'],
+    gram_elem_complete: ['The red bus.', 'The red bus stopped at the corner.', 'Which choice is a complete sentence with a subject and a verb?', 'The dog barked at the gate.', 'Down by the muddy creek.'],
+    gram_elem_parts_action: ['The puppy ran quick across the yard.', 'The puppy ran quickly across the yard.', 'Which sentence uses an adverb to tell how the bird sang?', 'The bird sang softly in the tree.', 'The bird sang soft in the tree.'],
+    gram_elem_compound: ['It started to snow we put on our coats.', 'It started to snow, so we put on our coats.', 'Which sentence joins two complete thoughts cleanly with a comma and connector?', 'We packed snacks, and we hiked the trail.', 'We packed snacks, we hiked the trail.'],
+    gram_elem_subord: ['When the bell rang we lined up.', 'When the bell rang, we lined up.', 'Which sentence puts a comma after the opening clause?', 'Because it rained, we played inside.', 'Because it rained we played inside.'],
+    gram_elem_dialogue: ['Sam said "Pass the paint."', 'Sam said, "Pass the paint."', 'Which sentence uses quotation marks and a comma accurately?', 'Maya asked, "Where is the map?"', 'Maya asked "Where is the map?"'],
+    gram_elem_tense_agree: ['The squirrel climb the oak tree.', 'The squirrel climbs the oak tree.', 'Which sentence matches its singular subject and verb?', 'The cat naps on the warm rug.', 'The cat nap on the warm rug.'],
+    gram_elem_editing_polish: ['On friday we visited maine.', 'On Friday we visited Maine.', 'Which sentence capitalizes the day and place name accurately?', 'We went to Boston on Monday.', 'We went to boston on monday.']
   };
 
   function unitPractice(unitId, label, it, idx) {

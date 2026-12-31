@@ -42,9 +42,6 @@ beforeAll(() => {
   Pictionary = window.AlloModules?.ConceptPictionary;
   SoloGM = window.AlloModules?.ConceptQuestSoloGM;
   ConceptQuestEngine = window.AlloModules?.ConceptQuestEngine;
-
-  registerCredentialPacks(['parapro']);
-  registerEpppPartOne(TestPrepHub);
 });
 
 beforeEach(() => {
@@ -347,7 +344,7 @@ describe('Wave 64 — UDL Chat prompt fencing, command-router crisis gate, and 3
     for (const file of hosts) {
       const src = readFileSync(file, 'utf8');
       expect(src).toContain('getStudentSafeResources: _alloStudentSafeResources');
-      expect(src).toContain('activeResource: generatedContent ? (_alloStudentSafeResources([generatedContent])[0] || null) : null');
+      expect(src).toContain('activeResource: generatedContent ? (_alloStudentSafeResources([generatedContent]).find(item => item.id === generatedContent.id) || null) : null');
       expect(src).toContain('history: _alloStudentSafeResources(Array.isArray(history) ? history : [])');
       expect(src).toContain('onSafetyFlag: handleAiSafetyFlag');
       expect(src).toContain('isTeacherMode, isParentMode, isIndependentMode, onSafetyFlag: handleAiSafetyFlag');
@@ -356,6 +353,12 @@ describe('Wave 64 — UDL Chat prompt fencing, command-router crisis gate, and 3
 });
 
 describe('Wave 64 — Test Prep Hub crisis gate, simulation resume lock, Unicode workshop, and shared-device storage', () => {
+  // Keep test-prep pack files out of the independent live-sharing checks.
+  beforeAll(() => {
+    registerCredentialPacks(['parapro']);
+    registerEpppPartOne(TestPrepHub);
+  });
+
   it('routes student persistence to sessionStorage (not localStorage) when window.__alloStudentView is true', async () => {
     window.__alloStudentView = true;
     await act(async () => {

@@ -9,7 +9,8 @@ const modulesDir = resolve('desktop/web-app/node_modules');
 const React = require(resolve(modulesDir, 'react'));
 const { act } = React;
 const { createRoot } = require(resolve(modulesDir, 'react-dom/client'));
-const axe = require(resolve(modulesDir, 'axe-core'));
+let axe;
+try { axe = require(resolve(modulesDir, 'axe-core')); } catch (_) { axe = require('axe-core'); }
 
 let Hub;
 let host;

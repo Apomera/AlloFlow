@@ -29,10 +29,11 @@ const open = (html) => {
   return dom.window.document;
 };
 const styleOf = (html) => /<style>([\s\S]*?)<\/style>/.exec(html)[1];
-// The rules inside every "@media (max-width:480px){...}" block of the file's style sheet.
-// A line of the sheet that is one phone-only block: narrow screens, or narrow and short ones.
-const isPhoneLine = (line) => line.startsWith('@media (max-width:480px){') || line.startsWith('@media (max-width:480px) and (max-height:700px){');
-const phoneRules = (css) => css.split('\n').filter((line) => line.indexOf('@media (max-width:480px){') === 0).map((line) => line.slice('@media (max-width:480px){'.length, -1)).join('');
+// Each narrow rule occupies one line. Screen-only adjustments exclude printed sheets.
+const narrow = /^@media (?:screen and )?\(max-width:480px\)\{/;
+const isPhoneLine = (line) => narrow.test(line) || line.startsWith('@media (max-width:480px) and (max-height:700px){');
+const phoneRules = (css) => css.split(/\r?\n/).filter((line) => narrow.test(line))
+  .map((line) => line.replace(narrow, '').slice(0, -1)).join('');
 
 describe('the student file on a phone', () => {
   const phone = phoneRules(styleOf(CHECK));
@@ -48,7 +49,7 @@ describe('the student file on a phone', () => {
   it('while a screen shows its own heading, the title is one small line and the tools bar stays compact without negative-margin jump', () => {
     expect(phone).toContain('[data-step] h1{font-size:1rem;margin:0 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}');
     expect(phone).toContain('[data-step] #app>h2:first-child{margin:0 0 6px}');
-    expect(phone).toContain('[data-step] .lt-bar{min-height:48px;margin:0 0 8px;flex-wrap:nowrap;justify-content:flex-end}');
+    expect(phone).toContain('[data-step] .lt-bar{min-height:48px;margin:0 0 8px;gap:6px;flex-wrap:wrap;justify-content:center}');
     // Only on phones: outside the phone blocks nothing is keyed on data-step.
     const rest = styleOf(CHECK).split(/\r?\n/).filter((line) => !isPhoneLine(line)).join(' ');
     expect(rest).not.toContain('data-step');
@@ -68,6 +69,14 @@ describe('the student file on a phone', () => {
     // The meaning lists of a vocabulary file carry their own columns (in shared takeHomeVocab), so long sentences never go two across.
     const loader = read('word_sounds_take_home_loader.js');
     expect(loader).toContain("class: 'choices', style: pictured ? 'grid-template-columns:repeat(2,minmax(0,1fr))' : 'grid-template-columns:1fr'");
+  });
+
+  it('centers the last unpaired choice on a two-column phone while large text keeps the whole row', () => {
+    const cards = '.choices:not([style]):has(>.choice:nth-child(4))';
+    expect(phone).toContain('[data-lt-size="2"] ' + cards + ',[data-lt-size="3"] ' + cards + '{grid-template-columns:1fr}');
+    const last = ':root:not([data-lt-size="2"],[data-lt-size="3"]) [data-sound-board]>' + cards + '>.choice:last-child:nth-child(odd)';
+    expect(phone).toContain(last + '{grid-column:1/-1;justify-self:center;width:calc(50% - 5px)}');
+    expect(styleOf(CHECK)).toContain('@media screen and (max-width:480px){' + last);
   });
 
   it('the start screen keeps the full title; a screen with its own heading is marked for the phone rules', () => {
@@ -139,7 +148,24 @@ describe('vocabulary maker on a phone: the Fill the blank and picture rows keep 
   it('only step 2 rows use the collapsible review panel, at all screen widths', () => {
     const css = read('packets-vocab.css');
     expect(css).toContain('.v-row[data-row].is-changing');
-    expect(css).not.toMatch(/\.v-(?:tools|change)[^{]*\{[^}]*display:\s*none/);
+    // Editing controls belong on screen, but can be hidden on a paper copy.
+    const doc = new JSDOM('<style></style>');
+    opened.push(doc.window);
+    const style = doc.window.document.querySelector('style');
+    style.textContent = css;
+    const screenRules = [];
+    function collect(rules) {
+      for (const rule of rules) {
+        if (rule.media?.mediaText === 'print') continue;
+        if (rule.cssRules) collect(rule.cssRules);
+        if (/\.v-(?:tools|change)\b/.test(rule.selectorText || '')) screenRules.push(rule);
+      }
+    }
+    collect(style.sheet.cssRules);
+    for (const selector of ['.v-tools', '.v-change']) {
+      expect(screenRules.some(rule => rule.selectorText.includes(selector))).toBe(true);
+    }
+    for (const rule of screenRules) expect(rule.style.display, rule.selectorText).not.toBe('none');
     expect(css).not.toContain('.v-row:not(.is-changing)');
     const page = read('packets-vocab.js');
     // Only a step 2 row has the Review button and its associated editor.

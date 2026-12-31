@@ -80,6 +80,8 @@
     "study_views": "Schematic views",
     "study_leg_wire": "Power & copper traces",
     "study_leg_active": "Component / probe",
-    "study_leg_meter": "Meter / scope"
+    "study_leg_meter": "Meter / scope",
+    "export_sr": "Downloaded Circuit Shelf lab sheet (.txt).",
+    "download_guide": "Download Lab Sheet (.txt)"
   }
 }

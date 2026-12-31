@@ -456,7 +456,7 @@
         '.tip{border-inline-start:4px dashed var(--cvd-vermillion);background:#fff5eb}'
       : '';
 
-    return '<!doctype html>\n<html lang="en"' + (cvdOn ? ' data-cvd-palette="okabe-ito"' : '') + '>\n<head>\n<meta charset="utf-8">\n' +
+    return '<!doctype html>\n<html lang="en"' + (cvdOn ? ' data-cvd-palette="okabe-ito"' : '') + '>\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
       '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'">\n' +
       '<meta name="referrer" content="no-referrer">\n' +
       '<title>Family Practice Note — ' + escHtml(title) + '</title>\n' +
@@ -474,11 +474,11 @@
       '@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.001ms!important;transition-duration:0.001ms!important;scroll-behavior:auto!important}}' +
       '@media (forced-colors:active){body,.slip,.lang-box,.tip{background:Canvas;color:CanvasText;border-color:CanvasText}h1,.meta,.sec,.foot,.cut-lbl{color:CanvasText}.cut{border-top-color:CanvasText}}' +
       '@media print{body{margin:8px;color:#000;background:#fff}h1,.meta,.sec,.foot,.cut-lbl{color:#000}.slip,.lang-box,.tip{background:#fff;border-color:#000}}' + mathCss + '</style>\n' +
-      '</head>\n<body>\n' +
+      '</head>\n<body>\n<main>\n' +
       slipHtml() + '\n' +
       '<hr class="cut"><p class="cut-lbl">&#9986; ' + escHtml(isLocalNonEn ? (i18n.cutLabel + ' · Cut along dashed line (2 slips per page)') : 'Cut along dashed line (2 slips per page)') + '</p>\n' +
       slipHtml() + '\n' +
-      '</body>\n</html>\n';
+      '</main>\n</body>\n</html>\n';
   }
 
   function buildBatchFamilyNotesHtml(slips, opts) {
@@ -580,7 +580,7 @@
         '.tip{border-inline-start:4px dashed var(--cvd-vermillion);background:#fff5eb}'
       : '';
 
-    return '<!doctype html>\n<html lang="en"' + (cvdOn ? ' data-cvd-palette="okabe-ito"' : '') + '>\n<head>\n<meta charset="utf-8">\n' +
+    return '<!doctype html>\n<html lang="en"' + (cvdOn ? ' data-cvd-palette="okabe-ito"' : '') + '>\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
       '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'">\n' +
       '<meta name="referrer" content="no-referrer">\n' +
       '<title>' + escHtml(docTitle) + '</title>\n' +
@@ -599,9 +599,9 @@
       '@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.001ms!important;transition-duration:0.001ms!important;scroll-behavior:auto!important}}' +
       '@media (forced-colors:active){body,.slip,.lang-box,.tip{background:Canvas;color:CanvasText;border-color:CanvasText}h1,.meta,.sec,.foot,.cut-lbl{color:CanvasText}.cut{border-top-color:CanvasText}}' +
       '@media print{body{margin:0;color:#000;background:#fff}h1,.meta,.sec,.foot,.cut-lbl{color:#000}.slip,.lang-box,.tip{background:#fff;border-color:#000}}' + mathCss + '</style>\n' +
-      '</head>\n<body>\n' +
+      '</head>\n<body>\n<main>\n' +
       (pagesHtml.length ? pagesHtml.join('\n') : '<p>No groups scheduled.</p>') + '\n' +
-      '</body>\n</html>\n';
+      '</main>\n</body>\n</html>\n';
   }
 
   function downloadFamilyNote(doc, win, fileName, opts) {
@@ -988,7 +988,7 @@
       : '<section class="box solid"><h2>Mastery Snapshot</h2><p>All practiced items were answered cleanly on the first try — ready for spaced review or the next skill set.</p></section>';
     var breakdownHtml = bRows.length
       ? ('<section class="sec"><h2>Per-Student Small-Group Breakdown (Code Names Only)</h2>'
-        + '<table data-summary-breakdown-table="1"><thead><tr><th scope="col">Student (code)</th><th scope="col">First-try</th><th scope="col">Items to firm up</th></tr></thead><tbody>'
+        + '<table data-summary-breakdown-table="1" aria-label="Student first-try and firm-up breakdown"><thead><tr><th scope="col">Student (code)</th><th scope="col">First-try</th><th scope="col">Items to firm up</th></tr></thead><tbody>'
         + bRows.map(function (r) {
             return '<tr><td><strong>' + escHtml(cleanStr(r.codeName, 60)) + '</strong></td>'
               + '<td>' + escHtml(cleanStr(r.scoreText, 80)) + '</td>'
@@ -1004,7 +1004,7 @@
         + '.solid{background:#ebf7f2;border-color:var(--cvd-green)}'
       : '';
 
-    return '<!doctype html>\n<html lang="en"' + (cvdOn ? ' data-cvd-palette="okabe-ito"' : '') + '>\n<head>\n<meta charset="utf-8">\n'
+    return '<!doctype html>\n<html lang="en"' + (cvdOn ? ' data-cvd-palette="okabe-ito"' : '') + '>\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
       + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'">\n'
       + '<meta name="referrer" content="no-referrer">\n'
       + '<title>Session Summary — ' + escHtml(studio) + '</title>\n'
@@ -1309,6 +1309,7 @@
 
     var table = doc.createElement('table');
     table.className = 'sg-breakdown-table';
+    table.setAttribute('aria-label', 'Per-student small-group breakdown');
     var thead = doc.createElement('thead');
     var htr = doc.createElement('tr');
     ['Student (code)', 'First-try', 'Items to firm up', 'Follow-up'].forEach(function (col) {

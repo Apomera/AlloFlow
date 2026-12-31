@@ -366,7 +366,7 @@ function ImageView(props) {
       }
       closeFind();
       if (typeof addToast === 'function') addToast(t('visuals.picture_added'), 'success');
-      announceViewStatus(imageText('visuals.picture_added', 'Picture added.'));
+      announceViewStatus(imageText('visuals.picture_added', 'Picture updated. Its credit is shown under it and saved in the image.'));
     } catch (_) {
       if (imageViewMountedRef.current && typeof addToast === 'function') addToast(t('visuals.picture_add_failed'), 'error');
     } finally {

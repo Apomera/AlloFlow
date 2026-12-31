@@ -99,7 +99,7 @@ describe('Wave 87 — Non-Latin Unicode, AlloSheet BOM/CSV, Canvas Dialog/Print,
       expect(vep).toMatch(/_builderCitationSourceFingerprint[\s\S]*?fnv1a/);
 
       const sym = read('symbol_studio_module.js');
-      expect(sym).toContain('/^[\\p{L}\\p{M}]+$/u.test(w.displayLabel)');
+      expect(sym).toContain('/^[\\p{L}\\p{M}]+$/u.test(w.label)');
     });
 
     it('connected_escape_room_transfer.js and all 24 filename slugifiers preserve Unicode + deterministic FNV-1a fallback', async () => {

@@ -5,11 +5,11 @@ import path from 'node:path';
 import { JSDOM } from 'jsdom';
 
 const ROOT = process.cwd();
-const menuCount = 54 + Number(fs.existsSync(path.join(ROOT, 'packets-math-pathway.html')));
+const menuCount = 80;
 
 describe('Wave 37: Streamlined Switch Maker, Decluttered Results Exports & Compact Maze Picker', () => {
   // 2026-12-10: the 4 categories became 6 subjects, the same subject names the front door (packets.html) uses for its folds.
-  it('groups the All tools dropdown into 6 subject categories across every menu page without altering links or heading hierarchy', () => {
+  it('groups the All tools dropdown into 10 subject categories across every menu page without altering links or heading hierarchy', () => {
     const htmls = fs.readdirSync(ROOT).filter((f) => /^packets.*\.html$/.test(f)).sort();
     const menuPages = [];
     for (const file of htmls) {
@@ -21,9 +21,13 @@ describe('Wave 37: Streamlined Switch Maker, Decluttered Results Exports & Compa
       expect(labels, file).toEqual([
         'Reading & sounds',
         'Vocabulary & writing',
+        'Literacy teaching studios',
         'Math & STEM',
+        'Math teaching studios',
+        'STEM labs',
         'Life skills, communication & focus',
         'Packs & playlists',
+        'School resources',
         'Results',
       ]);
       // Uses non-heading span elements so heading hierarchy stays untouched
@@ -41,22 +45,18 @@ describe('Wave 37: Streamlined Switch Maker, Decluttered Results Exports & Compa
     expect(menuPages).toContain('packets-my-progress.html');
     expect(menuPages).toContain('packets-pathway.html');
     expect(menuPages).toContain('packets-district-console.html');
-    expect(menuPages).toContain('packets-coord-teach.html');
-    expect(menuPages).toContain('packets-ratio-teach.html');
-    expect(menuPages).toContain('packets-geom-teach.html');
-    expect(menuPages).toContain('packets-data-teach.html');
-    expect(menuPages.length).toBe(56);
     expect(menuPages).toContain('packets-reading-plan.html');
+    expect(menuPages).toContain('packets-literacy.html');
     expect(menuPages.length).toBe(menuCount);
     // The front door's subject folds carry the same names (Reading & sounds has no fold: all of its tools are goals in the picker;
     // Results is the front door's own Results section).
     const door = new JSDOM(fs.readFileSync(path.join(ROOT, 'packets.html'), 'utf8')).window.document;
     expect([...door.querySelectorAll('.door-folds > details.door-fold:not(.door-voice) > summary > h3')].map((h) => h.textContent))
-      .toEqual(['Vocabulary & writing', 'Math & STEM', 'Life skills, communication & focus', 'Packs & playlists']);
-    // The script's own list (what a visitor sees once the page has run) has the same six names, in the same order.
+      .toEqual(['Vocabulary & writing', 'Literacy teaching studios', 'Math & STEM', 'Math teaching studios', 'STEM labs', 'Life skills, communication & focus', 'Packs & playlists', 'School resources']);
+    // The script's own list (what a visitor sees once the page has run) has the same names, in the same order.
     const pageJs = fs.readFileSync(path.join(ROOT, 'packets-page.js'), 'utf8');
     expect([...pageJs.matchAll(/^\s+label: '([^']+)',$/gm)].map((m) => m[1]))
-      .toEqual(['Reading & sounds', 'Vocabulary & writing', 'Math & STEM', 'Life skills, communication & focus', 'Packs & playlists', 'Results']);
+      .toEqual(['Reading & sounds', 'Vocabulary & writing', 'Literacy teaching studios', 'Math & STEM', 'Math teaching studios', 'STEM labs', 'Life skills, communication & focus', 'Packs & playlists', 'School resources', 'Results']);
 
     const baseCss = fs.readFileSync(path.join(ROOT, 'packets.css'), 'utf8');
     expect(baseCss).toMatch(/\.top-menu-label\s*\{[^}]*grid-column:\s*1 \/ -1/);
@@ -91,19 +91,21 @@ describe('Wave 37: Streamlined Switch Maker, Decluttered Results Exports & Compa
     // 2026-12-18: 44 with the 17 teacher/DI pages (26 -> 43) plus Wordwright's Cottage (43 -> 44).
     // 2026-12-22: +3 High School Reading student makers (44 -> 47); +1 student My Reading Progress tracker (packets-my-progress.html: 47 -> 48); +1 Guided Reading Pathway (packets-pathway.html: 48 -> 49).
     expect(pages).toBe(menuCount);
-    // What a visitor gets once the page has run: all six groups, built the same way, with the page's own link marked.
+    // What a visitor gets once the page has run: all eight groups, built the same way, with the page's own link marked.
     const dom = new JSDOM(fs.readFileSync(path.join(ROOT, 'packets-vocab.html'), 'utf8'), { runScripts: 'outside-only', url: 'https://packets.test/site/packets-vocab.html' });
     dom.window.eval(fs.readFileSync(path.join(ROOT, 'packets-page.js'), 'utf8'));
-    expect(check(dom.window.document, 'packets-vocab.html, run')).toEqual(['Reading & sounds', 'Vocabulary & writing', 'Math & STEM', 'Life skills, communication & focus', 'Packs & playlists', 'Results']);
+    expect(check(dom.window.document, 'packets-vocab.html, run')).toEqual(['Reading & sounds', 'Vocabulary & writing', 'Literacy teaching studios', 'Math & STEM', 'Math teaching studios', 'STEM labs', 'Life skills, communication & focus', 'Packs & playlists', 'School resources', 'Results']);
     // 2026-12-12: RTI studies and local norms (packets-rti.html, 22 -> 23) and Make for my class (packets-class.html, 23 -> 24) joined the menu.
     // 2026-12-13: Math Intervention Studio (packets-math-studio.html, 24 -> 25) joined Math & STEM.
     // 2026-12-14: the 12-13 releases added 17 links (311a3ff572: 25 -> 35, 47369aed58: 35 -> 42): the fourteen teaching
     // studios, Lesson block, Week planner and Offline Quiz & Paper Exit Ticket. Each one leads to a page that exists.
     // 2026-12-18 / 2026-12-20: +1 Wordwright's Cottage (Story Trail) (42 -> 43), +1 Visual Math Lessons (packets-math-routines.html, 43 -> 44).
     // 2026-12-22: +3 High School Reading student makers (44 -> 47); +1 student My Reading Progress tracker (packets-my-progress.html: 47 -> 48); +1 Guided Reading Pathway (packets-pathway.html: 48 -> 49); +1 District Progress Console (packets-district-console.html: 49 -> 50).
+    // 2026-12-30: +1 Math Hub & Tool Chooser (packets-math.html: 77 -> 78) and split 12 live math studios into 'Math teaching studios'.
+    // 2026-12-30: +1 Literacy Hub & Tool Chooser (packets-literacy.html: 78 -> 79) and split 6 live literacy studios into 'Literacy teaching studios'.
     const builtLinks = [...dom.window.document.querySelectorAll('details.top-menu nav a[href]')].map((a) => a.getAttribute('href'));
-    expect(builtLinks).toHaveLength(57);
-    expect(new Set(builtLinks).size).toBe(57);
+    expect(builtLinks).toHaveLength(79);
+    expect(new Set(builtLinks).size).toBe(79);
     for (const href of builtLinks) expect(fs.existsSync(path.join(ROOT, href)), href).toBe(true);
     expect(builtLinks.filter((href) => /-teach\.html$/.test(href))).toHaveLength(18);
     for (const href of ['packets-lesson-block.html', 'packets-week-planner.html', 'packets-quiz-export.html']) expect(builtLinks).toContain(href);
@@ -113,7 +115,7 @@ describe('Wave 37: Streamlined Switch Maker, Decluttered Results Exports & Compa
     expect(fs.readFileSync(path.join(ROOT, 'packets.css'), 'utf8')).toContain('.top-menu-group { display: contents; }');
   });
 
-  it('streamlines Results "Take it with you" into 4 primary buttons plus a collapsed More exports & backup fold keeping all IDs accessible', () => {
+  it('streamlines Results "Take it with you" into 5 primary buttons plus a collapsed More exports & backup fold keeping all IDs accessible', () => {
     const html = fs.readFileSync(path.join(ROOT, 'packets-results.html'), 'utf8');
     const doc = new JSDOM(html).window.document;
     const primaryBtns = [...doc.querySelectorAll('#take > .take-row > button')].map((b) => b.id);

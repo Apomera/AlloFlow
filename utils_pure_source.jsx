@@ -695,6 +695,30 @@ if (_dsBridgeWanted && typeof window !== 'undefined') {
     if (document.visibilityState === 'hidden') _lsSnapshot();
   });
 }
+// idb-keyval caches its default connection even when the browser closes
+// it. Reopen the same store once on a closed transaction. Share the new
+// connection across concurrent reads, writes and later refreshes.
+const _keyvalStores = new WeakMap();
+const _keyvalRequest = async (method, ...args) => {
+  const api = window.idbKeyval;
+  const store = _keyvalStores.get(api);
+  const run = current => current ? api[method](...args, current) : api[method](...args);
+  try {
+    return await run(store);
+  } catch (error) {
+    if (error?.name !== 'InvalidStateError' || typeof api?.createStore !== 'function' || window.idbKeyval !== api) throw error;
+    if (_keyvalStores.get(api) === store) {
+      _keyvalStores.set(api, api.createStore('keyval-store', 'keyval'));
+    }
+    const replacement = _keyvalStores.get(api);
+    try {
+      return await run(replacement);
+    } catch (retryError) {
+      if (_keyvalStores.get(api) === replacement) _keyvalStores.delete(api);
+      throw retryError;
+    }
+  }
+};
 // Keys can identify a profile. Errors can include source text or the failing
 // value. Keep diagnostics local to the operation and rethrow to strict callers.
 const storageDB = {
@@ -705,7 +729,7 @@ const storageDB = {
         if (strict) throw new Error('Device storage is not ready yet.');
         warnLog('storageDB read skipped while device storage is unavailable'); return null;
       }
-      let val = await window.idbKeyval.get(key);
+      let val = await _keyvalRequest('get', key);
       if ((val === undefined || val === null) && _dsBridgeWanted && !(options && options.localOnly)) {
         // Fresh Canvas session: local IDB is empty but the bridge may hold
         // the previous session's autosave. Backfill local so later reads hit
@@ -713,7 +737,7 @@ const storageDB = {
         try {
           val = await _dsBridge().then((ds) => ds.get('app_kv', key));
           if (val !== undefined && val !== null) {
-            try { await window.idbKeyval.set(key, val); } catch (_) {}
+            try { await _keyvalRequest('set', key, val); } catch (_) {}
           }
         } catch (e) {
           warnLog('storageDB bridge read failed');
@@ -756,7 +780,7 @@ const storageDB = {
     try {
       const stringified = JSON.stringify(value);
       const valToStore = window.LZString ? window.LZString.compressToUTF16(stringified) : stringified;
-      await window.idbKeyval.set(key, valToStore);
+      await _keyvalRequest('set', key, valToStore);
       _dsMirrorSet(key, valToStore);
       return true;
     } catch (e) {
@@ -773,7 +797,7 @@ const storageDB = {
   },
   del: async (key) => {
     try {
-      if (typeof window !== 'undefined' && window.idbKeyval) await window.idbKeyval.del(key);
+      if (typeof window !== 'undefined' && window.idbKeyval) await _keyvalRequest('del', key);
     } catch (_) { warnLog('storageDB delete failed'); }
     if (_dsBridgeWanted) {
       _dsBridge().then((ds) => ds.remove('app_kv', key))
@@ -782,7 +806,7 @@ const storageDB = {
   },
   clear: async () => {
     try {
-      if (typeof window !== 'undefined' && window.idbKeyval) await window.idbKeyval.clear();
+      if (typeof window !== 'undefined' && window.idbKeyval) await _keyvalRequest('clear');
     } catch (_) { warnLog('storageDB clear failed'); }
     if (_dsBridgeWanted) {
       _dsBridge().then((ds) => ds.clearNamespace('app_kv'))

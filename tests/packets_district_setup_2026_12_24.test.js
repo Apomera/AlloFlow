@@ -584,37 +584,35 @@ describe('5-Minute District Setup — Google Workspace $0/yr Deployment Helper (
   it('generates Chrome Enterprise ManagedBookmarks JSON + minimal firewall allowlist, rejects javascript:/http: origins, and supports copy & spec download', async () => {
     const { win, doc, copied, downloaded, localSetSpy } = mountSetupInJsdom();
 
-    // Default origin (https://alloflow.dev) + Google Workspace hosting path
-    doc.getElementById('ds-gws-district-name').value = 'Pinecrest USD';
-    doc.getElementById('ds-gws-district-name').dispatchEvent(new win.Event('input'));
+    // Default origin (window.location.origin) + upgraded Chromebook+ 6 student-OU links (no staff pages in student OU)
+    doc.getElementById('ds-name').value = 'Pinecrest USD';
+    doc.getElementById('ds-name').dispatchEvent(new win.Event('input'));
 
     const defBookmarks = JSON.parse(doc.getElementById('ds-chromebook-bookmarks-json').value);
-    expect(defBookmarks[0]).toEqual({ toplevel_name: 'Pinecrest USD Reading & Math Packets' });
+    expect(defBookmarks[0]).toEqual({ toplevel_name: 'AlloFlow · Pinecrest USD' });
     const defUrls = defBookmarks.slice(1).map((b) => b.url);
     expect(defUrls).toEqual([
-      'https://alloflow.dev/packets-pathway.html',
-      'https://alloflow.dev/packets-math-pathway.html',
-      'https://alloflow.dev/packets-my-progress.html',
-      'https://alloflow.dev/packets-district-console.html',
-      'https://alloflow.dev/packets-results.html',
-      'https://alloflow.dev/packets.html',
+      'https://packets.school.test/app/?tool=typingPractice',
+      'https://packets.school.test/packets-pathway.html',
+      'https://packets.school.test/packets-math-pathway.html',
+      'https://packets.school.test/allopedia-k3.html',
+      'https://packets.school.test/packets-sel.html',
+      'https://packets.school.test/packets-my-progress.html',
     ]);
-    expect(doc.getElementById('ds-chromebook-allowlist').textContent).toContain('https://script.google.com');
-    expect(doc.getElementById('ds-chromebook-allowlist').textContent).toContain('https://script.googleusercontent.com');
 
-    // Custom HTTPS district origin + Offline Local path trims allowlist to host origin ONLY
+    // Custom HTTPS district origin + Offline Local path keeps bookmarks & instructions on district origin ONLY
     doc.getElementById('ds-chromebook-origin').value = 'https://packets.pinecrest.k12.us';
     doc.getElementById('ds-chromebook-origin').dispatchEvent(new win.Event('input'));
-    doc.getElementById('ds-gws-hosting-path').value = 'offline';
-    doc.getElementById('ds-gws-hosting-path').dispatchEvent(new win.Event('change'));
+    doc.getElementById('ds-mode-a').checked = true;
+    doc.getElementById('ds-mode-a').dispatchEvent(new win.Event('change'));
 
     const customBookmarks = JSON.parse(doc.getElementById('ds-chromebook-bookmarks-json').value);
     expect(customBookmarks.slice(1).every((b) => b.url.startsWith('https://packets.pinecrest.k12.us/'))).toBe(true);
-    const offlineAllow = doc.getElementById('ds-chromebook-allowlist').textContent;
-    expect(offlineAllow).toContain('https://packets.pinecrest.k12.us');
-    expect(offlineAllow).not.toContain('script.google.com');
+    const offlineSteps = doc.getElementById('ds-chromebook-steps').textContent;
+    expect(offlineSteps).toContain('https://packets.pinecrest.k12.us');
+    expect(offlineSteps).not.toContain('script.google.com');
 
-    // Copy & download rollout spec (.json)
+    // Copy & download ManagedBookmarks JSON
     doc.getElementById('ds-copy-chromebook-bookmarks').click();
     doc.getElementById('ds-download-chromebook-policy').click();
     await new Promise((r) => setTimeout(r, 20));
@@ -622,10 +620,8 @@ describe('5-Minute District Setup — Google Workspace $0/yr Deployment Helper (
     expect(JSON.parse(copied[0])).toEqual(customBookmarks);
     expect(downloaded).toHaveLength(1);
     expect(downloaded[0].type).toBe('application/json;charset=utf-8');
-    const policySpec = JSON.parse(await downloaded[0].text());
-    expect(policySpec.kind).toBe('alloflow-chromebook-rollout-policy/1');
-    expect(policySpec.ManagedBookmarks).toEqual(customBookmarks);
-    expect(policySpec.firewallAllowlist).toEqual(['https://packets.pinecrest.k12.us']);
+    const downloadedBookmarks = JSON.parse(await downloaded[0].text());
+    expect(downloadedBookmarks).toEqual(customBookmarks);
 
     // Reject javascript: and http: origins fail-closed
     for (const badOrigin of ['javascript:alert(1)', 'http://packets.pinecrest.k12.us']) {

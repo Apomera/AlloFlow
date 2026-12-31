@@ -458,6 +458,13 @@ function HeaderBar(props) {
     if (homeBehaviorToolsAvailable) setShowBehaviorLens(true);
   };
   const viewModeAvailable = !isStudentLinkMode && !isIndependentMode;
+  const viewModeLabel = isTeacherMode ? homeToolsText("header.nav_student_view", "Student view") : homeToolsText("header.nav_teacher_view", "Teacher view");
+  const viewModeAction = isTeacherMode ? homeToolsText("header.view_student", "Switch to Student View") : homeToolsText("header.view_teacher", "Switch to Teacher View");
+  const workspaceLabel = lessonMapMode ? homeToolsText("lesson_map.rail_full_workspace", "Full Workspace") : homeToolsText("lesson_map.title", "Lesson Map");
+  const destinationNames = (label, action) => ({
+    title: action,
+    "aria-label": action.toLowerCase().includes(label.toLowerCase()) ? action : label
+  });
   const startAppTour = (step) => {
     setShowSetupPathMenu(false);
     if (isHelpMode && typeof handleToggleIsHelpMode === "function") handleToggleIsHelpMode();
@@ -476,6 +483,8 @@ function HeaderBar(props) {
   };
   const [showSetupPathMenu, setShowSetupPathMenu] = React.useState(false);
   const [showHelpMenu, setShowHelpMenu] = React.useState(false);
+  const [moreSection, setMoreSection] = React.useState("tools");
+  const moreDeckRef = React.useRef(null);
   const localHeaderSession = React.useRef(null);
   const headerSession = props.headerSessionRef || localHeaderSession;
   const foldForRoleChange = viewModeAvailable && !tourRevealHeader && typeof window !== "undefined" && (window.innerWidth <= 639 || window.innerHeight <= 420);
@@ -527,6 +536,18 @@ function HeaderBar(props) {
       }
     }
   }, [headerCollapsed]);
+  const closeExpandedHeader = React.useCallback(() => {
+    if (_collapseTimerRef.current) {
+      clearTimeout(_collapseTimerRef.current);
+      _collapseTimerRef.current = null;
+    }
+    _toggleFocusHandoffRef.current = true;
+    setHeaderCollapsed(true);
+    try {
+      localStorage.setItem("allo_header_collapsed", "true");
+    } catch (_) {
+    }
+  }, []);
   React.useEffect(() => {
     if (headerCollapsed || tourRevealHeader || typeof document === "undefined") return void 0;
     const onEscapeExpandedHeader = (event) => {
@@ -539,16 +560,11 @@ function HeaderBar(props) {
       if (target && typeof target.closest === "function" && target.closest('textarea, select, [contenteditable="true"], input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]), [role=menu], [role=listbox], [role=dialog]')) return;
       if (document.querySelector('header[data-header-expanded="true"] [aria-expanded="true"]:not([data-help-key="header_settings_toggle"])')) return;
       event.preventDefault();
-      _toggleFocusHandoffRef.current = true;
-      setHeaderCollapsed(true);
-      try {
-        localStorage.setItem("allo_header_collapsed", "true");
-      } catch (_) {
-      }
+      closeExpandedHeader();
     };
     document.addEventListener("keydown", onEscapeExpandedHeader);
     return () => document.removeEventListener("keydown", onEscapeExpandedHeader);
-  }, [headerCollapsed, tourRevealHeader, isHelpMode, showTextSettings, showVoiceSettings, showExportMenu, showHelpMenu]);
+  }, [headerCollapsed, tourRevealHeader, isHelpMode, showTextSettings, showVoiceSettings, showExportMenu, showHelpMenu, closeExpandedHeader]);
   const toggleHeaderCollapsed = React.useCallback((event) => {
     const button = event && event.currentTarget;
     _toggleFocusHandoffRef.current = !!button && typeof document !== "undefined" && document.activeElement === button;
@@ -565,36 +581,34 @@ function HeaderBar(props) {
         button.removeAttribute("aria-busy");
         button.style.opacity = "";
       }
-      const toggle = () => setHeaderCollapsed((previous) => {
-        const next = !previous;
-        try {
-          localStorage.setItem("allo_header_collapsed", String(next));
-        } catch (_) {
-        }
-        return next;
-      });
+      const toggle = () => {
+        if (headerCollapsed) setMoreSection("tools");
+        setHeaderCollapsed((previous) => {
+          const next = !previous;
+          try {
+            localStorage.setItem("allo_header_collapsed", String(next));
+          } catch (_) {
+          }
+          return next;
+        });
+      };
       if (typeof React.startTransition === "function") React.startTransition(toggle);
       else toggle();
     }, 40);
-  }, []);
+  }, [headerCollapsed]);
   const collapseHeaderOnEscape = React.useCallback((event) => {
     if (event.key !== "Escape" || event.defaultPrevented || event.isComposing || event.nativeEvent?.isComposing || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
-    if (headerCollapsed || tourRevealHeader || isHelpMode) return;
+    if (headerCollapsed || tourRevealHeader || isHelpMode || showTextSettings || showVoiceSettings || showExportMenu || showHelpMenu || event.keyCode === 229) return;
     const header = event.currentTarget;
     const target = event.target;
     if (!header || !target || typeof target.closest !== "function" || !header.contains(target)) return;
     if (target.closest('textarea, select, [contenteditable="true"], input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]), [role=menu], [role=listbox], [role=dialog]')) return;
     if (header.querySelector('[aria-expanded="true"]:not([data-help-key="header_settings_toggle"])')) return;
-    if (typeof document !== "undefined" && document.querySelector("[data-tour-close], [data-tour-loading-pill]")) return;
+    if (typeof document !== "undefined" && document.querySelector('[aria-modal="true"], [data-tour-close], [data-tour-loading-pill]')) return;
     event.preventDefault();
     event.stopPropagation();
-    _toggleFocusHandoffRef.current = true;
-    setHeaderCollapsed(true);
-    try {
-      localStorage.setItem("allo_header_collapsed", "true");
-    } catch (_) {
-    }
-  }, [headerCollapsed, tourRevealHeader, isHelpMode]);
+    closeExpandedHeader();
+  }, [headerCollapsed, tourRevealHeader, isHelpMode, showTextSettings, showVoiceSettings, showExportMenu, showHelpMenu, closeExpandedHeader]);
   const [singleKeyShortcuts, setSingleKeyShortcuts] = React.useState(() => {
     try {
       return localStorage.getItem("allo_single_key_shortcuts") !== "off";
@@ -1731,16 +1745,17 @@ function HeaderBar(props) {
       });
     }
   };
-  const piiStudentText = (() => {
+  const studentReminder = !isTeacherMode && !isParentMode && !isIndependentMode;
+  const piiWarningText = (() => {
+    const key = studentReminder ? "header.pii_warning_student" : "header.pii_warning_plain";
     try {
-      const v = t("header.pii_warning_student") || "";
-      return v && v !== "header.pii_warning_student" ? v : "";
+      const notice = studentReminder ? t("header.pii_warning_student") : t("header.pii_warning_plain");
+      if (typeof notice === "string" && notice.trim() && notice !== key) return notice;
     } catch (_) {
-      return "";
     }
+    return studentReminder ? "Don't type your real name or other personal information." : "Don't enter student names or other personal information (PII).";
   })();
-  const piiWarningText = !isTeacherMode && !isParentMode && !isIndependentMode ? piiStudentText || "Don't type your real name or other personal information." : t("header.pii_warning_plain");
-  const compactRoleLabel = isTeacherMode && isSpecialistMode ? homeToolsText("launch_pad.door_specialist", "Specialist") : isIndependentMode ? t("roles.independent") || "Independent Learner" : isParentMode ? t("parent_mode.label") || t("roles.parent") || "Family Mode" : isTeacherMode ? t("roles.teacher") || "Teacher" : t("roles.student") || "Student";
+  const compactRoleLabel = isTeacherMode && isSpecialistMode ? homeToolsText("launch_pad.door_specialist", "Specialist") : isIndependentMode ? t("roles.independent") || "Independent Learner" : isTeacherMode && isParentMode ? t("parent_mode.label") || t("roles.parent") || "Family Mode" : isTeacherMode ? homeToolsText("roles.teacher", "Teacher") : homeToolsText("roles.student", "Student");
   const dashboardNavLabel = isParentMode ? t("parent_mode.dashboard_title") || t("dashboard.title_parent") || "Family Dashboard" : isIndependentMode ? t("common.progress") || "My Learning Progress" : isTeacherMode ? t("dashboard.title") || "Dashboard" : t("common.progress") || "My Learning Progress";
   const dashboardShortLabel = isTeacherMode && !isParentMode && !isIndependentMode ? homeToolsText("header.more_dashboard", "Dashboard") : dashboardNavLabel;
   const parentProgressLabel = isParentMode ? t("parent_mode.progress_label") || t("common.assessment_center") || "Child Progress" : t("common.assessment_center") || "Assessment Center";
@@ -2171,10 +2186,10 @@ function HeaderBar(props) {
     /* @__PURE__ */ React.createElement("span", null, t("toolbar.guided_resume_short") || "Resume guided"),
     /* @__PURE__ */ React.createElement("span", { className: "hidden sm:inline font-semibold text-emerald-100" }, (t("toolbar.guided_resume_step") || "Step {n}").replace("{n}", String((typeof guidedStep === "number" ? guidedStep : 0) + 1)))
   ) : null;
-  const [moreSection, setMoreSection] = React.useState("tools");
   const selectMoreSection = (id) => {
     setShowHelpMenu(false);
     setShowEngineStatus(false);
+    if (moreDeckRef.current) moreDeckRef.current.scrollTop = 0;
     setMoreSection(id);
   };
   const navigateMoreSections = (event) => {
@@ -2219,6 +2234,11 @@ function HeaderBar(props) {
           }
           /* Secondary compact destinations are icon-only (each keeps its aria-label and tooltip); the expanded header labels them. */
           .allo-premium-compact-cluster .allo-compact-label { display: none; }
+          .allo-premium-compact-cluster [data-header-current-role] { display: none; }
+          .allo-premium-compact-cluster :is([data-header-lesson-map-toggle], [data-compact-view-toggle]) > [aria-hidden="true"] { display: none; }
+          .allo-premium-compact-cluster :is([data-header-lesson-map-toggle], [data-compact-view-toggle]) .allo-compact-label {
+            display: inline; line-height: 1.2; white-space: normal; overflow-wrap: anywhere;
+          }
           .allo-premium-context-line { font-size: .75rem; }
           .allo-premium-context-line, .allo-premium-pii-text { overflow-wrap: anywhere; }
           .allo-premium-compact-nav { scrollbar-width: none; }
@@ -2229,16 +2249,17 @@ function HeaderBar(props) {
                and live microphone status visible, with engine details one click away. */
             .allo-premium-header[data-header-expanded="false"] { container: allo-header / inline-size; }
             .allo-premium-compact-nav, .allo-premium-compact-nav > button, .allo-premium-appbar [data-compact-help-toggle] { min-width: 44px; }
-            @container allo-header (max-width: 80rem) {
-              .allo-premium-appbar .allo-engine-detail,
-              .allo-premium-appbar [data-compact-help-tip],
+            .allo-premium-compact-cluster :is([data-compact-view-toggle], [data-header-lesson-map-toggle]) { max-width: 6.5rem; padding-inline: .5rem; }
+            @container allo-header (max-width: 88rem) {
               .allo-premium-compact-cluster [data-help-key="header_settings_toggle"] .allo-compact-desktop-label,
               .allo-premium-compact-cluster [data-live-lamp="off"],
-              .allo-premium-compact-cluster [data-live-lamp="off"] + svg,
-              .allo-premium-compact-cluster [data-header-lesson-map-toggle] [aria-hidden="true"] { display: none; }
+              .allo-premium-compact-cluster [data-live-lamp="off"] + svg { display: none; }
               .allo-premium-compact-cluster [data-live-lamp="off"] ~ .allo-compact-desktop-label,
-              .allo-premium-compact-cluster [data-header-lesson-map-toggle] .allo-compact-label,
               .allo-premium-compact-cluster [data-help-key="header_settings_toggle"] .allo-compact-phone-label { display: inline; }
+            }
+            @container allo-header (max-width: 80rem) {
+              .allo-premium-appbar .allo-engine-detail,
+              .allo-premium-appbar [data-compact-help-tip] { display: none; }
               .allo-premium-appbar .allo-compact-help-label { display: inline; margin-inline-start: .3rem; }
               .allo-premium-compact-cluster { gap: .375rem; }
               .allo-premium-compact-cluster > button, .allo-premium-compact-cluster :is([data-help-key="header_settings_toggle"], [data-compact-help-toggle]) { min-width: 44px; padding-inline: .5rem; }
@@ -2260,6 +2281,16 @@ function HeaderBar(props) {
             @container allo-header (max-width: 40rem) {
               .allo-premium-appbar .allo-premium-brand-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
               .allo-premium-compact-cluster { gap: .25rem; }
+            }
+            /* In short landscape keep the brand mark and all actions on the
+               first row where they fit. The privacy reminder stays visible. */
+            @media (max-height: 32rem) {
+              @container allo-header (max-width: 55rem) {
+                .allo-premium-appbar .allo-premium-brand-name {
+                  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
+                }
+                .allo-premium-header .allo-premium-compact-cluster { gap: .25rem; }
+              }
             }
             @container allo-header (max-width: 29rem) {
               .allo-premium-appbar .allo-compact-brand-mark { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
@@ -2475,6 +2506,12 @@ function HeaderBar(props) {
             .allo-expanded-shell:not([data-more-current="all"]) .allo-expanded-deck {
               display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); gap: .5rem;
             }
+            /* Keep the active lesson in view. Setup has an anchored Help menu
+               that needs to extend outside this grid. Tours show all controls. */
+            .allo-expanded-shell:is([data-more-current="tools"], [data-more-current="reading"], [data-more-current="language"]) .allo-expanded-deck {
+              max-height: clamp(7rem, 23dvh, 15rem); overflow-y: auto; overscroll-behavior: contain; scroll-padding-block: .5rem;
+            }
+            .allo-expanded-shell .allo-expanded-deck button:focus-visible { outline-offset: -3px; }
             .allo-expanded-shell:not([data-more-current="all"]) :is(.allo-expanded-utility-strip,.allo-expanded-utility-right,
               .allo-expanded-subbar,.allo-expanded-destinations,.allo-expanded-actions,.allo-expanded-actions-right,
               .allo-expanded-utility-cluster,.allo-expanded-actions-right > .flex) { display: contents; }
@@ -2542,7 +2579,8 @@ function HeaderBar(props) {
             .allo-premium-header[data-header-theme="contrast"] .allo-expanded-legal > span { padding-inline: .5rem; }
           }
           @container allo-more (max-width: 30rem) {
-            .allo-expanded-shell:not([data-more-current="all"]) :is(.allo-more-nav,.allo-expanded-deck) { grid-template-columns: repeat(2,minmax(0,1fr)); }
+            .allo-expanded-shell:not([data-more-current="all"]) .allo-expanded-deck { grid-template-columns: repeat(2,minmax(0,1fr)); }
+            .allo-more-nav button > svg { display: none; }
             .allo-expanded-shell .allo-more-session { grid-column: 1 / -1; }
              .allo-expanded-shell:not([data-more-current="all"]) .allo-expanded-deck .allo-more-session button[data-help-key="header_session_start"] { justify-content: center; }
           }
@@ -2554,13 +2592,14 @@ function HeaderBar(props) {
             .allo-more-nav button { gap: .25rem; padding-inline: .25rem; }
           }
           @container allo-more (max-width: 21rem) {
+            .allo-expanded-shell:not([data-more-current="all"]) .allo-more-nav { grid-template-columns: repeat(2,minmax(0,1fr)); }
             .allo-expanded-brand-bar h1 > [aria-hidden="true"] { display: inline-flex; }
             .allo-expanded-brand-bar .allo-premium-brand-name { position: absolute; width: 1px; height: 1px; clip: rect(0,0,0,0); overflow: hidden; }
             .allo-expanded-brand-actions :is([data-header-engine-status], [data-help-key="header_settings_toggle"]) { padding-inline: .375rem; }
             .allo-expanded-shell .allo-expanded-deck button > :is(.hidden,.allo-more-label,.whitespace-nowrap) { hyphens: auto; }
           }
           @container allo-more (max-width: 18rem) {
-            .allo-expanded-brand-bar h1 > [aria-hidden="true"], .allo-more-nav button > svg { display: none; }
+            .allo-expanded-brand-bar h1 > [aria-hidden="true"] { display: none; }
             .allo-expanded-brand-bar .allo-expanded-brand-actions { width: 100%; justify-content: space-between; }
             .allo-expanded-shell [data-help-key="header_view_student"] > svg { display: none; }
           }
@@ -2594,9 +2633,11 @@ function HeaderBar(props) {
             .allo-premium-compact-cluster > :last-child, .allo-premium-compact-nav { flex: 0 0 auto; }
             .allo-premium-compact-cluster button { padding-inline: .25rem; min-width: 44px; max-width: 100%; line-height: 1.2; }
             .allo-premium-compact-cluster button span { overflow-wrap: break-word; }
+            .allo-premium-compact-cluster [data-header-lesson-map-toggle] .allo-compact-label { overflow-wrap: break-word; }
             .allo-premium-compact-cluster .allo-compact-phone-label { display: inline; }
-            .allo-premium-compact-cluster [data-header-lesson-map-toggle] .allo-compact-label { display: inline; white-space: normal; }
-            .allo-premium-compact-cluster [data-header-lesson-map-toggle] [aria-hidden="true"] { display: none; }
+            .allo-premium-compact-cluster [data-header-current-role] {
+              display: block; font-size: .6875rem; font-weight: 600; max-width: 6rem; overflow-wrap: anywhere;
+            }
             .allo-premium-compact-cluster:has([data-header-lesson-map-toggle]) :is([data-help-key="header_dashboard"],[data-help-key="header_session_start"]) svg { display: none; }
             @container allo-toolbar (max-width: 17.5rem) {
               .allo-premium-compact-cluster:has([data-help-key="header_session_start"]):has([data-header-lesson-map-toggle]) > * { flex: 1 1 calc(50% - .25rem); justify-content: center; }
@@ -2684,6 +2725,7 @@ function HeaderBar(props) {
           [aria-labelledby="header-join-session-title"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible,
           [aria-labelledby="header-setup-options-title"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }
           @media (forced-colors: active) {
+            .allo-premium-pii-row, .allo-premium-pii-text { color: CanvasText !important; }
             .allo-header-settings-dialog,
             [aria-labelledby="header-documents-dialog-title"],
             [data-live-status-dialog="true"],
@@ -3017,11 +3059,10 @@ function HeaderBar(props) {
       "data-help-key": isTeacherMode ? "header_view_student" : "header_view_teacher",
       "data-compact-view-toggle": "",
       className: "inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 px-3 text-xs font-black text-white hover:bg-white/20 transition-colors motion-reduce:transition-none",
-      title: isTeacherMode ? t("header.view_student") : t("header.view_teacher"),
-      "aria-label": isTeacherMode ? t("header.view_student") : t("header.view_teacher")
+      ...destinationNames(viewModeLabel, viewModeAction)
     },
     isTeacherMode ? /* @__PURE__ */ React.createElement(School, { size: 16, "aria-hidden": "true" }) : /* @__PURE__ */ React.createElement(GraduationCap, { size: 16, "aria-hidden": "true" }),
-    /* @__PURE__ */ React.createElement("span", { className: "allo-compact-label whitespace-nowrap" }, isTeacherMode ? homeToolsText("header.nav_student_view", "Student view") : homeToolsText("header.nav_teacher_view", "Teacher view"))
+    /* @__PURE__ */ React.createElement("span", { className: "allo-compact-label" }, viewModeLabel)
   ), isTeacherMode && typeof onToggleLessonMap === "function" && /* @__PURE__ */ React.createElement(
     "button",
     {
@@ -3029,11 +3070,10 @@ function HeaderBar(props) {
       onClick: onToggleLessonMap,
       "data-header-lesson-map-toggle": "",
       className: `inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl border px-2.5 text-xs font-black transition-colors motion-reduce:transition-none ${lessonMapMode ? "border-white/40 bg-white/10 text-white hover:bg-white/20" : "border-white/25 bg-white/10 text-white hover:bg-white/20"}`,
-      title: lessonMapMode ? t("lesson_map.switch_full") || "Switch to Full Workspace" : t("lesson_map.open_map") || "Open Lesson Map",
-      "aria-label": lessonMapMode ? t("lesson_map.switch_full") || "Switch to Full Workspace" : t("lesson_map.open_map") || "Open Lesson Map"
+      ...destinationNames(workspaceLabel, lessonMapMode ? homeToolsText("lesson_map.switch_full", "Switch to Full Workspace") : homeToolsText("lesson_map.open_map", "Open Lesson Map"))
     },
     /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F5FA}\uFE0F"),
-    /* @__PURE__ */ React.createElement("span", { className: "allo-compact-label whitespace-nowrap" }, lessonMapMode ? t("lesson_map.full_view_short") || "Full view" : t("lesson_map.title") || "Lesson Map")
+    /* @__PURE__ */ React.createElement("span", { className: "allo-compact-label" }, workspaceLabel)
   ), isTeacherMode && /* @__PURE__ */ React.createElement(
     "button",
     {
@@ -3116,7 +3156,7 @@ function HeaderBar(props) {
       className: "inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl border border-white/25 bg-white/10 px-3 text-xs font-black text-white hover:bg-white/20 transition-colors motion-reduce:transition-none"
     },
     /* @__PURE__ */ React.createElement("span", { className: "allo-compact-desktop-label" }, t("header.more_settings") || "Settings & more"),
-    /* @__PURE__ */ React.createElement("span", { className: "allo-compact-phone-label hidden" }, lessonMapMode ? homeToolsText("lesson_map.workspace_menu", "Workspace") : homeToolsText("common.more", "More")),
+    /* @__PURE__ */ React.createElement("span", { className: "allo-compact-phone-label hidden" }, viewModeAvailable && /* @__PURE__ */ React.createElement("span", { "data-header-current-role": "", "aria-hidden": "true" }, compactRoleLabel), homeToolsText("common.more", "More")),
     /* @__PURE__ */ React.createElement(ChevronDown, { size: 14, "aria-hidden": "true" })
   ))), headerCollapsed && props.lessonMapVoiceSlot && /* @__PURE__ */ React.createElement("span", { "data-lesson-map-voice-slot": "", "aria-hidden": "true" }), !headerCollapsed && /* @__PURE__ */ React.createElement(React.Fragment, null, !tourRevealHeader && /* @__PURE__ */ React.createElement(
     "div",
@@ -3154,6 +3194,7 @@ function HeaderBar(props) {
     "div",
     {
       id: "allo-expanded-controls",
+      ref: moreDeckRef,
       className: "flex flex-col items-stretch allo-expanded-deck w-full min-w-0",
       onFocusCapture: (event) => {
         const pane = event.target.closest?.("[data-more-pane]")?.dataset.morePane;
@@ -3249,30 +3290,28 @@ function HeaderBar(props) {
       },
       disableAnimations ? /* @__PURE__ */ React.createElement(ZapOff, { size: 18, "aria-hidden": "true" }) : /* @__PURE__ */ React.createElement(Zap, { size: 18, "aria-hidden": "true" }),
       /* @__PURE__ */ React.createElement("span", { className: "allo-more-label" }, t("header.reduce_animations") || "Reduce animations", " ", /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true", className: "allo-more-state" }, disableAnimations ? t("common.on") || "On" : t("common.off") || "Off"))
-    ), /* @__PURE__ */ React.createElement("span", { id: "header-motion-scope", className: "sr-only" }, t("header.motion_scope") || "Your device\u2019s reduced-motion preference also applies.")), /* @__PURE__ */ React.createElement("div", { className: "allo-expanded-utility-right" }, /* @__PURE__ */ React.createElement("div", { id: "tour-header-tools", className: `relative z-40 flex items-center gap-1.5 rounded-xl transition-all motion-reduce:transition-none allo-expanded-subbar ${theme === "contrast" ? "border border-yellow-400 bg-black p-1" : ""}`, "data-more-pane": "tools" }, isTeacherMode && typeof onToggleLessonMap === "function" && /* @__PURE__ */ React.createElement(
-      "button",
-      {
-        type: "button",
-        onClick: onToggleLessonMap,
-        "data-header-lesson-map-toggle": "",
-        className: `px-2.5 py-1.5 rounded-xl transition-all motion-reduce:transition-none flex items-center gap-1.5 ${lessonMapMode ? "allo-expanded-soft-btn font-bold" : "allo-expanded-soft-btn"}`,
-        title: lessonMapMode ? t("lesson_map.switch_full") || "Switch to Full Workspace" : t("lesson_map.open_map") || "Open Lesson Map",
-        "aria-label": lessonMapMode ? t("lesson_map.switch_full") || "Switch to Full Workspace" : t("lesson_map.open_map") || "Open Lesson Map"
-      },
-      /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F5FA}\uFE0F"),
-      /* @__PURE__ */ React.createElement("span", { className: "hidden xl:inline text-xs font-semibold whitespace-nowrap" }, lessonMapMode ? t("lesson_map.full_view_short") || "Full view" : t("lesson_map.title") || "Lesson Map")
-    ), viewModeAvailable && /* @__PURE__ */ React.createElement(
+    ), /* @__PURE__ */ React.createElement("span", { id: "header-motion-scope", className: "sr-only" }, t("header.motion_scope") || "Your device\u2019s reduced-motion preference also applies.")), /* @__PURE__ */ React.createElement("div", { className: "allo-expanded-utility-right" }, /* @__PURE__ */ React.createElement("div", { id: "tour-header-tools", className: `relative z-40 flex items-center gap-1.5 rounded-xl transition-all motion-reduce:transition-none allo-expanded-subbar ${theme === "contrast" ? "border border-yellow-400 bg-black p-1" : ""}`, "data-more-pane": "tools" }, viewModeAvailable && /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
         onClick: toggleViewMode,
         "data-help-key": isTeacherMode ? "header_view_student" : "header_view_teacher",
         className: `px-2.5 py-1.5 rounded-xl transition-all motion-reduce:transition-none flex items-center gap-1.5 ${isTeacherMode ? "allo-expanded-soft-btn" : "bg-teal-700 hover:bg-teal-800 text-white shadow-sm border border-teal-400"}`,
-        title: isTeacherMode ? t("header.view_student") : t("header.view_teacher"),
-        "aria-label": isTeacherMode ? t("header.view_student") : t("header.view_teacher")
+        ...destinationNames(viewModeLabel, viewModeAction)
       },
       isTeacherMode ? /* @__PURE__ */ React.createElement(School, { size: 17, "aria-hidden": "true" }) : /* @__PURE__ */ React.createElement(GraduationCap, { size: 17, "aria-hidden": "true" }),
-      /* @__PURE__ */ React.createElement("span", { className: "hidden xl:inline text-xs font-semibold whitespace-nowrap" }, isTeacherMode ? homeToolsText("header.nav_student_view", "Student view") : homeToolsText("header.nav_teacher_view", "Teacher view"))
+      /* @__PURE__ */ React.createElement("span", { className: "hidden xl:inline text-xs font-semibold whitespace-nowrap" }, viewModeLabel)
+    ), isTeacherMode && typeof onToggleLessonMap === "function" && /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        onClick: onToggleLessonMap,
+        "data-header-lesson-map-toggle": "",
+        className: `px-2.5 py-1.5 rounded-xl transition-all motion-reduce:transition-none flex items-center gap-1.5 ${lessonMapMode ? "allo-expanded-soft-btn font-bold" : "allo-expanded-soft-btn"}`,
+        ...destinationNames(workspaceLabel, lessonMapMode ? homeToolsText("lesson_map.switch_full", "Switch to Full Workspace") : homeToolsText("lesson_map.open_map", "Open Lesson Map"))
+      },
+      /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F5FA}\uFE0F"),
+      /* @__PURE__ */ React.createElement("span", { className: "hidden xl:inline text-xs font-semibold whitespace-nowrap" }, workspaceLabel)
     ), /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(
       "button",
       {
@@ -3725,7 +3764,7 @@ function HeaderBar(props) {
             "data-help-key": "header_quickstart_setup",
             className: "w-full text-start rounded-xl border border-indigo-300/30 bg-indigo-500/15 hover:bg-indigo-500/25 px-4 py-3 transition-colors motion-reduce:transition-none"
           },
-          /* @__PURE__ */ React.createElement("span", { className: "flex items-center gap-2 text-sm font-black" }, /* @__PURE__ */ React.createElement(Sparkles, { size: 16 }), t("toolbar.rerun_wizard") || "Re-run Setup Wizard"),
+          /* @__PURE__ */ React.createElement("span", { className: "flex items-center gap-2 text-sm font-black" }, /* @__PURE__ */ React.createElement(Sparkles, { size: 16 }), t("toolbar.setup_wizard") || "Setup wizard"),
           /* @__PURE__ */ React.createElement("span", { className: "block text-xs text-indigo-100 mt-1 leading-relaxed" }, t("toolbar.quickstart_setup_desc") || "Set grade, source material, standards, languages, and personalization.")
         ), canUseTeacherGuidedMode && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(
           "button",

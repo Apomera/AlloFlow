@@ -5581,6 +5581,92 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           refrHide ? __alloT('stem.optics.ops_core_both_branches_are_drawn_alike_until_you_2', 'Both branches are drawn alike until you save a prediction.') : __alloT('stem.optics.ops_core_ray_emphasis_follows_the_split_a', 'Ray emphasis follows the split; a visibility floor keeps weak branches traceable.')
         )
       ),
+      // ── Track 6: Snell's Law & Critical-Angle Comparison Bench (strictly honors refrHide) ──
+      (function() {
+        var sb = (state._snellBench && typeof state._snellBench === 'object') ? state._snellBench : {};
+        var sbBase = (sb.base && typeof sb.base === 'object') ? sb.base : null;
+        var lhs = n1 * Math.sin(theta1);
+        var rhs = (!isTIR && theta2 != null) ? (n2 * Math.sin(theta2)) : null;
+        var maxProd = Math.max(n1, n2, 1.5, lhs);
+        var regimeIcon = refrHide ? '🔒' : isTIR ? '⚡' : noDirectionalBend ? '↓' : (refractionOutcomeState === 'toward-normal' ? '↙' : '↗');
+        var makeSnap = function(lbl) {
+          return { n1: n1, n2: n2, theta1: theta1Deg, theta2: theta2Deg, tir: isTIR, criticalDeg: criticalDeg, label: lbl || '' };
+        };
+        var runTrial = function(id) {
+          var cfg = id === 'airWater' ? { refrN1: 1.000, refrN2: 1.333, refrTheta1: 30 }
+            : id === 'airDiamond' ? { refrN1: 1.000, refrN2: 2.417, refrTheta1: 30 }
+            : id === 'waterAir' ? { refrN1: 1.333, refrN2: 1.000, refrTheta1: 30 }
+            : { refrN1: 1.520, refrN2: 1.000, refrTheta1: 50 };
+          var nextBase = sbBase || makeSnap('Baseline');
+          upd(Object.assign({}, cfg, { _snellBench: { base: nextBase, trial: id } }));
+        };
+        var freezeSnell = function() { upd('_snellBench', { base: makeSnap('Frozen'), trial: null }); };
+        var restoreSnell = function() {
+          if (!sbBase) return;
+          upd({ refrN1: sbBase.n1, refrN2: sbBase.n2, refrTheta1: sbBase.theta1, _snellBench: { base: sbBase, trial: null } });
+        };
+        var clearSnell = function() { upd('_snellBench', null); };
+        var btnSt = { minHeight: 36, padding: '5px 9px', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: 'pointer', border: '1px solid rgba(125,211,252,0.45)', background: 'var(--allo-stem-panel, #1e293b)', color: 'var(--allo-stem-text, #f8fafc)' };
+        return h('section', {
+          'data-optics-snell-bench': 'true',
+          'aria-label': __alloT('stem.optics.snell_bench_title', "Snell's Law & critical-angle proof"),
+          style: { maxWidth: 460, marginTop: 10, padding: 10, borderRadius: 10, border: '1px solid var(--allo-stem-border, rgba(56,189,248,0.42))', background: 'var(--allo-stem-panel, #1e293b)', color: 'var(--allo-stem-text, #f8fafc)', display: 'flex', flexDirection: 'column', gap: 8 }
+        },
+          h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 6 } },
+            h('strong', { style: { fontSize: 12, fontWeight: 800, color: 'var(--op-accent-text, #7dd3fc)' } }, '🔬 ' + __alloT('stem.optics.snell_bench_title', "Snell's Law & critical-angle proof")),
+            h('span', {
+              'data-optics-snell-badge': refrHide ? 'locked' : refractionOutcomeState,
+              style: { fontSize: 11, fontWeight: 800, padding: '2px 8px', borderRadius: 999, border: '1px solid var(--allo-stem-border, rgba(125,211,252,0.45))', background: 'var(--allo-stem-canvas, #0f172a)', color: isTIR && !refrHide ? 'var(--op-amber-text, #fde047)' : 'var(--op-accent-text, #7dd3fc)' }
+            }, regimeIcon + ' ' + refractionOutcomeLabel)
+          ),
+          h('div', { role: 'group', 'aria-label': __alloT('stem.optics.snell_trials_group', 'Medium interface comparison trials'), style: { display: 'flex', flexWrap: 'wrap', gap: 6 } },
+            h('button', { type: 'button', 'data-optics-snell-trial': 'airWater', 'data-op-focusable': 'true', onClick: function() { runTrial('airWater'); }, style: btnSt }, __alloT('stem.optics.snell_trial_air_water', 'Air → Water (30°)')),
+            h('button', { type: 'button', 'data-optics-snell-trial': 'airDiamond', 'data-op-focusable': 'true', onClick: function() { runTrial('airDiamond'); }, style: btnSt }, __alloT('stem.optics.snell_trial_air_diamond', 'Air → Diamond (30°)')),
+            h('button', { type: 'button', 'data-optics-snell-trial': 'waterAir', 'data-op-focusable': 'true', onClick: function() { runTrial('waterAir'); }, style: btnSt }, __alloT('stem.optics.snell_trial_water_air', 'Water → Air (30°)')),
+            h('button', { type: 'button', 'data-optics-snell-trial': 'glassAirTir', 'data-op-focusable': 'true', onClick: function() { runTrial('glassAirTir'); }, style: btnSt }, __alloT('stem.optics.snell_trial_tir', 'Glass → Air TIR (50°)')),
+            !refrHide && h('button', { type: 'button', 'data-optics-snell-freeze': 'true', 'data-op-focusable': 'true', onClick: freezeSnell, style: Object.assign({}, btnSt, { background: '#0369a1', color: '#ffffff', borderColor: '#38bdf8' }) }, '📌 ' + __alloT('stem.optics.snell_freeze', 'Freeze setup')),
+            !refrHide && sbBase && h('button', { type: 'button', 'data-optics-snell-restore': 'true', 'data-op-focusable': 'true', onClick: restoreSnell, style: btnSt }, '↺ ' + __alloT('stem.optics.snell_restore', 'Restore')),
+            !refrHide && sbBase && h('button', { type: 'button', 'data-optics-snell-clear': 'true', 'data-op-focusable': 'true', onClick: clearSnell, style: btnSt }, __alloT('stem.optics.snell_clear', 'Clear'))
+          ),
+          refrHide
+            ? h('p', { 'data-optics-snell-locked': 'true', style: { margin: 0, fontSize: 12, color: 'var(--allo-stem-text-soft, #cbd5e1)' } }, __alloT('stem.optics.snell_locked_note', 'Save a prediction for this setup to unlock the Snell invariant bars (n₁ sin θ₁ = n₂ sin θ₂) and TIR threshold comparison.'))
+            : h('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
+                h('svg', {
+                  'data-optics-snell-svg': 'true',
+                  viewBox: '0 0 360 66',
+                  role: 'img',
+                  'aria-label': isTIR
+                    ? _opsFill(__alloT('stem.optics.snell_svg_tir_aria', 'Total internal reflection: n1 sin theta1 equals {lhs}, exceeding n2 limit {n2}'), { lhs: lhs.toFixed(3), n2: n2.toFixed(3) })
+                    : _opsFill(__alloT('stem.optics.snell_svg_balance_aria', 'Snell invariant balance: n1 sin theta1 equals {lhs} and n2 sin theta2 equals {rhs}'), { lhs: lhs.toFixed(3), rhs: rhs.toFixed(3) }),
+                  style: { width: '100%', height: 'auto', display: 'block', background: '#0b1220', borderRadius: 8, border: '1px solid var(--allo-stem-border, rgba(125,211,252,0.28))' }
+                },
+                  h('text', { x: 8, y: 22, fontSize: 10.5, fontWeight: 700, fill: '#fde047' }, 'n₁ sin θ₁'),
+                  h('rect', { x: 68, y: 11, width: 204, height: 14, rx: 4, fill: 'rgba(148,163,184,0.18)', stroke: '#475569', strokeWidth: 1 }),
+                  h('rect', { x: 68, y: 11, width: Math.min(204, (lhs / maxProd) * 204), height: 14, rx: 4, fill: '#eab308' }),
+                  h('text', { x: 278, y: 22, fontSize: 10.5, fontWeight: 800, fill: '#fde047' }, lhs.toFixed(3)),
+                  h('text', { x: 8, y: 48, fontSize: 10.5, fontWeight: 700, fill: isTIR ? '#f87171' : '#38bdf8' }, isTIR ? __alloT('stem.optics.snell_n2_cap', 'n₂ cap') : 'n₂ sin θ₂'),
+                  h('rect', { x: 68, y: 37, width: 204, height: 14, rx: 4, fill: 'rgba(148,163,184,0.18)', stroke: '#475569', strokeWidth: 1 }),
+                  h('rect', { x: 68, y: 37, width: Math.min(204, ((isTIR ? n2 : rhs) / maxProd) * 204), height: 14, rx: 4, fill: isTIR ? '#ef4444' : '#0ea5e9' }),
+                  h('text', { x: 278, y: 48, fontSize: 10.5, fontWeight: 800, fill: isTIR ? '#f87171' : '#38bdf8' }, isTIR ? _opsFill(__alloT('stem.optics.snell_tir_tag', '>{n2} TIR'), { n2: n2.toFixed(2) }) : rhs.toFixed(3))
+                ),
+                h('div', { 'data-optics-snell-delta': 'true', style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(115px, 1fr))', gap: 6, fontSize: 11.5 } },
+                  h('div', { style: { padding: 6, borderRadius: 8, background: 'var(--allo-stem-panel, #1e293b)', border: '1px solid rgba(125,211,252,0.28)' } },
+                    h('div', { style: { fontSize: 10, fontWeight: 800, color: 'var(--allo-stem-text-soft, #94a3b8)', textTransform: 'uppercase' } }, __alloT('stem.optics.snell_card_out', 'Output angle')),
+                    h('div', { style: { fontFamily: 'monospace', fontWeight: 800 } }, isTIR ? (_opsFill(__alloT('stem.optics.snell_tir_out', 'TIR ({deg}°)'), { deg: theta1Deg.toFixed(1) })) : ('θ₂ = ' + theta2Deg.toFixed(1) + '°')),
+                    sbBase && !isTIR && sbBase.theta2 != null && h('div', { style: { fontFamily: 'monospace', fontSize: 10.5, color: 'var(--allo-stem-text-soft, #cbd5e1)' } }, _opsFill(__alloT('stem.optics.snell_vs_base', '{sign}{delta}° vs base'), { sign: (theta2Deg - sbBase.theta2) >= 0 ? '▲ +' : '▼ ', delta: (theta2Deg - sbBase.theta2).toFixed(1) }))
+                  ),
+                  h('div', { style: { padding: 6, borderRadius: 8, background: 'var(--allo-stem-panel, #1e293b)', border: '1px solid rgba(125,211,252,0.28)' } },
+                    h('div', { style: { fontSize: 10, fontWeight: 800, color: 'var(--allo-stem-text-soft, #94a3b8)', textTransform: 'uppercase' } }, __alloT('stem.optics.snell_card_bend', 'Deflection |θ₂−θ₁|')),
+                    h('div', { style: { fontFamily: 'monospace', fontWeight: 800 } }, isTIR ? __alloT('stem.optics.snell_reflected_100', '100% reflected') : (Math.abs(theta2Deg - theta1Deg).toFixed(1) + '°'))
+                  ),
+                  h('div', { style: { padding: 6, borderRadius: 8, background: 'var(--allo-stem-panel, #1e293b)', border: '1px solid rgba(125,211,252,0.28)' } },
+                    h('div', { style: { fontSize: 10, fontWeight: 800, color: 'var(--allo-stem-text-soft, #94a3b8)', textTransform: 'uppercase' } }, __alloT('stem.optics.snell_card_crit', 'Critical angle θc')),
+                    h('div', { style: { fontFamily: 'monospace', fontWeight: 800 } }, criticalDeg != null ? (criticalDeg.toFixed(1) + '°') : __alloT('stem.optics.snell_no_crit', 'None (n₁ ≤ n₂)'))
+                  )
+                )
+              )
+        );
+      })(),
       _renderOpticsSemanticKey(h),
       h('div', { style: { fontSize: 12, color: 'var(--allo-stem-text, #cbd5e1)', marginTop: 2 } },
         __alloT('stem.optics.ops_core_tip_count_the_wavelength_tick_marks_on', 'Tip: count the wavelength tick marks on each ray. The refracted ray has more ticks per beat in dense media — that\'s') + ' ',
@@ -12594,18 +12680,18 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     var st = document.createElement('style');
     st.id = 'allo-optics-studio-css';
     st.textContent = [
-      '.op-hero-deck { background: linear-gradient(125deg, #0b1120 0%, #172554 50%, #0f172a 100%); border: 1px solid rgba(125,211,252,0.36); border-radius: 18px; padding: 16px 18px; margin-bottom: 16px; color: #f8fafc; box-shadow: 0 14px 32px -20px rgba(11,17,32,0.85); min-width: 0; }',
-      '.op-hero-top { display: flex; align-items: flex-start; gap: 14px; flex-wrap: wrap; min-width: 0; }',
-      '.op-emblem-box { width: 54px; height: 54px; border-radius: 14px; background: linear-gradient(135deg, rgba(56,189,248,0.26), rgba(30,27,75,0.92)); border: 1.5px solid rgba(125,211,252,0.52); display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 4px 16px rgba(15,23,42,0.55); }',
-      '.op-subject-badge { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; background: rgba(56,189,248,0.2); border: 1px solid rgba(125,211,252,0.48); color: #e0f2fe; font-size: 10px; font-weight: 850; letter-spacing: 0.06em; text-transform: uppercase; }',
-      '.op-telemetry-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(125,211,252,0.22); }',
-      '.op-telemetry-pill { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; background: rgba(15,23,42,0.72); border: 1px solid rgba(125,211,252,0.34); color: #f0f9ff; font-size: 11px; font-weight: 700; white-space: nowrap; }',
+      '.op-hero-deck { background: linear-gradient(125deg, #0b1120 0%, #172554 50%, #0f172a 100%); border: 1px solid rgba(125,211,252,0.36); border-radius: 16px; padding: 12px 14px; margin-bottom: 12px; color: #f8fafc; box-shadow: 0 12px 28px -20px rgba(11,17,32,0.85); min-width: 0; max-width: 100%; overflow-x: hidden; }',
+      '.op-hero-top { display: flex; align-items: flex-start; gap: 12px; flex-wrap: wrap; min-width: 0; }',
+      '.op-emblem-box { width: 46px; height: 46px; border-radius: 12px; background: linear-gradient(135deg, rgba(56,189,248,0.26), rgba(30,27,75,0.92)); border: 1.5px solid rgba(125,211,252,0.52); display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 4px 14px rgba(15,23,42,0.5); }',
+      '.op-subject-badge { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px; background: rgba(56,189,248,0.2); border: 1px solid rgba(125,211,252,0.48); color: #e0f2fe; font-size: 10px; font-weight: 850; letter-spacing: 0.06em; text-transform: uppercase; max-width: 100%; white-space: normal; }',
+      '.op-telemetry-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 9px; padding-top: 8px; border-top: 1px solid rgba(125,211,252,0.22); }',
+      '.op-telemetry-pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; background: rgba(15,23,42,0.72); border: 1px solid rgba(125,211,252,0.34); color: #f0f9ff; font-size: 11px; font-weight: 700; white-space: normal; max-width: 100%; }',
       '@media (max-width:560px){[data-stem-tool-shell="opticsLab"] .op-regime-strip{display:none;}}',
-      '.op-regime-strip { margin-top: 12px; padding: 8px 10px; border-radius: 12px; background: rgba(15,23,42,0.68); border: 1px solid rgba(125,211,252,0.26); }',
+      '.op-regime-strip { margin-top: 9px; padding: 6px 8px; border-radius: 10px; background: rgba(15,23,42,0.68); border: 1px solid rgba(125,211,252,0.26); }',
       '.op-starter-bar.op-starter-bar--home { display: none; }',
-      '.op-starter-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(125,211,252,0.22); }',
+      '.op-starter-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 9px; padding-top: 8px; border-top: 1px solid rgba(125,211,252,0.22); }',
       '.op-starter-label { font-size: 10.5px; font-weight: 850; letter-spacing: 0.06em; text-transform: uppercase; color: #bae6fd; }',
-      '.op-starter-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 8px 13px; border-radius: 10px; background: rgba(15,23,42,0.78); border: 1px solid rgba(125,211,252,0.38); color: #f0f9ff; font-size: 12px; font-weight: 700; cursor: pointer; transition: background 140ms ease, border-color 140ms ease; }',
+      '.op-starter-chip { display: inline-flex; align-items: center; gap: 5px; min-height: 38px; padding: 6px 11px; border-radius: 9px; background: rgba(15,23,42,0.78); border: 1px solid rgba(125,211,252,0.38); color: #f0f9ff; font-size: 12px; font-weight: 700; cursor: pointer; transition: background 140ms ease, border-color 140ms ease; }',
       '.op-starter-chip:hover:not(:disabled) { background: rgba(56,189,248,0.26); border-color: #7dd3fc; color: #ffffff; }',
       '.op-starter-chip[data-active="true"] { background: #0369a1; border-color: #7dd3fc; color: #ffffff; }',
       '.op-hero-deck button:focus-visible { outline: 2px solid #7dd3fc; outline-offset: 2px; }',
@@ -12789,13 +12875,13 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             interferenceViewed: false, diffractionViewed: false, polarizationExtinct: false,
             // Arrival is tracked separately from the award (see Quest tracking).
           };
-      if (!labToolData || !labToolData.opticsLab) {
+      if (!labToolData || !labToolData.opticsLab || (typeof labToolData.opticsLab === 'object' && !Array.isArray(labToolData.opticsLab) && Object.keys(labToolData.opticsLab).length === 0)) {
         setLabToolData(function(prev) {
           return Object.assign({}, prev, { opticsLab: OPTICS_DEFAULTS });
         });
       }
       var _rawOp = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToolData)) ? labToolData.opticsLab : null;
-      var d = (_rawOp && typeof _rawOp === 'object' && !Array.isArray(_rawOp)) ? _rawOp : OPTICS_DEFAULTS;
+      var d = (_rawOp && typeof _rawOp === 'object' && !Array.isArray(_rawOp) && Object.keys(_rawOp).length > 0) ? _rawOp : OPTICS_DEFAULTS;
 
       // ── Mounted ref for async callback guards (prevents setState after unmount) ──
       var _mounted = React.useRef(true);
@@ -13227,8 +13313,9 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           '--op-amber-text': opAmberText,
           '--op-indigo-text': opIndigoText,
           '--op-purple-text': opPurpleText,
-          padding: 20,
+          padding: 14,
           maxWidth: 1100,
+          overflowX: 'hidden',
           margin: '0 auto'
         }
       },
@@ -37056,7 +37143,7 @@ null
     try {
       var s = String(text).replace(/\s+/g, '');
       if (s.length > 12000 || s.slice(0, 4) !== 'LT1.') return null;
-      var raw = _opsPlain(JSON.parse(atob(s.slice(4)))), pieces = optCleanAll(raw.p).slice(0, OPT_MAX_PIECES);
+      var raw = _opsPlain(JSON.parse(atob(s.slice(4)), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; })), pieces = optCleanAll(raw.p).slice(0, OPT_MAX_PIECES);
       return pieces.length ? { pieces: pieces.map(function (p) { p.fixed = false; return p; }), around: ['air', 'water', 'oil'].indexOf(raw.a) !== -1 ? raw.a : 'air', ghosts: raw.g === 1 } : null;
     } catch (e) { return null; }
   }

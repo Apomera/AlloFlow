@@ -177,15 +177,19 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     var st = document.createElement('style');
     st.id = 'allo-nutritionlab-studio-css';
     st.textContent = [
-      '.nl-hero-deck { background: linear-gradient(125deg, #064e3b 0%, #0f5132 52%, #0f4c5c 100%); border: 1px solid rgba(110,231,183,0.36); border-radius: 18px; padding: 18px 20px; margin-bottom: 18px; color: #f8fafc; box-shadow: 0 14px 32px -20px rgba(6,78,59,0.75); }',
-      '.nl-emblem-box { width: 56px; height: 56px; border-radius: 14px; background: linear-gradient(135deg, rgba(16,185,129,0.28), rgba(6,78,59,0.92)); border: 1.5px solid rgba(110,231,183,0.55); display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 4px 16px rgba(6,78,59,0.45); }',
-      '.nl-subject-badge { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; background: rgba(163,230,53,0.18); border: 1px solid rgba(190,242,100,0.48); color: #ecfccb; font-size: 10px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }',
-      '.nl-telemetry-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(110,231,183,0.22); }',
-      '.nl-telemetry-pill { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; background: rgba(2,44,34,0.62); border: 1px solid rgba(110,231,183,0.34); color: #ecfdf5; font-size: 11px; font-weight: 700; white-space: nowrap; }',
-      '.nl-pathway-strip { margin-top: 12px; padding: 8px 10px; border-radius: 12px; background: rgba(2,44,34,0.56); border: 1px solid rgba(110,231,183,0.26); }',
-      '.nl-starter-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(110,231,183,0.22); }',
+      '[data-stem-tool-shell="nutritionLab"] { overflow-x: clip; }',
+      '[data-stem-tool-shell="nutritionLab"] button, [data-stem-tool-shell="nutritionLab"] p, [data-stem-tool-shell="nutritionLab"] strong { overflow-wrap: anywhere; max-width: 100%; }',
+      '.nl-hero-deck { background: linear-gradient(125deg, #064e3b 0%, #0f5132 52%, #0f4c5c 100%); border: 1px solid rgba(110,231,183,0.36); border-radius: 16px; padding: 12px 14px; margin-bottom: 10px; color: #f8fafc; box-shadow: 0 14px 32px -20px rgba(6,78,59,0.75); max-width: 100%; box-sizing: border-box; overflow-x: clip; }',
+      '.nl-hero-deck h1 { font-size: clamp(1.25rem, 6vw, 1.875rem); overflow-wrap: anywhere; max-width: 100%; }',
+      '.nl-emblem-box { width: 46px; height: 46px; border-radius: 12px; background: linear-gradient(135deg, rgba(16,185,129,0.28), rgba(6,78,59,0.92)); border: 1.5px solid rgba(110,231,183,0.55); display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 4px 16px rgba(6,78,59,0.45); }',
+      '.nl-subject-badge { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px; background: rgba(163,230,53,0.18); border: 1px solid rgba(190,242,100,0.48); color: #ecfccb; font-size: 10px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }',
+      '.nl-telemetry-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(110,231,183,0.22); }',
+      '.nl-telemetry-pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; background: rgba(2,44,34,0.62); border: 1px solid rgba(110,231,183,0.34); color: #ecfdf5; font-size: 11px; font-weight: 700; white-space: normal; overflow-wrap: anywhere; max-width: 100%; }',
+      '.nl-pathway-strip { margin-top: 8px; padding: 6px 8px; border-radius: 10px; background: rgba(2,44,34,0.56); border: 1px solid rgba(110,231,183,0.26); }',
+      '.nl-starter-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(110,231,183,0.22); }',
       '.nl-starter-label { font-size: 10.5px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #d1fae5; }',
-      '.nl-starter-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 8px 13px; border-radius: 10px; background: rgba(2,44,34,0.72); border: 1px solid rgba(110,231,183,0.38); color: #ecfdf5; font-size: 12px; font-weight: 700; cursor: pointer; transition: background 140ms ease, border-color 140ms ease; }',
+      '.nl-starter-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 11px; border-radius: 10px; background: rgba(2,44,34,0.72); border: 1px solid rgba(110,231,183,0.38); color: #ecfdf5; font-size: 12px; font-weight: 700; cursor: pointer; transition: background 140ms ease, border-color 140ms ease; white-space: normal; overflow-wrap: anywhere; max-width: 100%; }',
+      '@media (forced-colors: active) { [data-nl-atp-bench] { background: Canvas !important; color: CanvasText !important; border: 1px solid CanvasText !important; } [data-nl-atp-bench] button { background: ButtonFace !important; color: ButtonText !important; border: 1px solid ButtonText !important; } [data-nl-atp-bench] button[aria-pressed="true"] { background: Highlight !important; color: HighlightText !important; border-color: Highlight !important; } }',
       '.nl-starter-chip:hover:not(:disabled) { background: rgba(16,185,129,0.34); border-color: #bef264; color: #ffffff; }',
       '.nl-starter-chip:focus-visible, .nl-hero-deck button:focus-visible { outline: 2px solid #bef264; outline-offset: 2px; }',
       '@keyframes nl-pathway-flow { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }',
@@ -15169,12 +15173,12 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
           );
         };
 
-        return h('div', { className: 'p-6 max-w-6xl mx-auto' },
+        return h('div', { className: 'p-3 sm:p-5 max-w-6xl mx-auto', style: { overflowX: 'clip' } },
           h('div', { className: 'nl-hero-deck' },
-            h('div', { className: 'flex flex-wrap items-center gap-4' },
+            h('div', { className: 'flex flex-wrap items-center gap-3' },
               // Bespoke Nutritional Physiology SVG Emblem
               h('div', { className: 'nl-emblem-box', 'aria-hidden': 'true' },
-                h('svg', { width: 40, height: 40, viewBox: '0 0 48 48', 'aria-hidden': 'true' },
+                h('svg', { width: 34, height: 34, viewBox: '0 0 48 48', 'aria-hidden': 'true' },
                   h('circle', { cx: 24, cy: 24, r: 21, fill: 'rgba(2,44,34,0.72)', stroke: '#6ee7b7', strokeWidth: 1.4, strokeDasharray: '4 3', className: 'nl-anim-orbit' }),
                   // Balanced nutrient ring arcs (carbs, protein, healthy fats, fiber/micros)
                   h('circle', { cx: 24, cy: 24, r: 13, fill: 'none', stroke: '#34d399', strokeWidth: 4, strokeDasharray: '26 56', strokeDashoffset: '0' }),
@@ -15187,67 +15191,67 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
                   h('line', { x1: 24, y1: 18, x2: 24, y2: 30, stroke: '#065f46', strokeWidth: 1.4, strokeLinecap: 'round' })
                 )
               ),
-              h('div', { className: 'flex-1 min-w-[220px]' },
-                h('div', { className: 'flex flex-wrap items-center gap-2 mb-1' },
+              h('div', { className: 'flex-1 min-w-0' },
+                h('div', { className: 'flex flex-wrap items-center gap-2 mb-0.5' },
                   h('h1', { className: 'text-2xl sm:text-3xl font-black text-white tracking-tight m-0' }, 'NutritionLab'),
                   h('span', { className: 'nl-subject-badge' }, __alloT('stem.nutritionlab.subject_badge', 'Human Physiology · Nutrition Science'))
                 ),
-                h('p', { className: 'text-sm text-emerald-50/95 leading-relaxed m-0 max-w-3xl' },
+                h('p', { className: 'text-xs sm:text-sm text-emerald-50/95 leading-snug m-0 max-w-3xl' },
                   __alloT('stem.nutritionlab.nutrition_science_from_a_physiology_fi', 'Nutrition science from a physiology-first lens. What your body uses food for, why micronutrients matter, how to read a label, and the careers built on this knowledge. No calorie targets, no good/bad food binaries — just real biology.'))
               )
             ),
-            // Live non-spoiler telemetry strip
-            h('div', { className: 'nl-telemetry-strip' },
-              h('span', { className: 'nl-telemetry-pill' }, '\uD83E\uDDED ' + __alloT('stem.nutritionlab.telemetry_explored', 'Modules Explored: ') + visitedCount + ' / ' + totalCount),
-              h('span', { className: 'nl-telemetry-pill' }, '\uD83E\uDDEC ' + __alloT('stem.nutritionlab.telemetry_nutrients_v2', '{n} Nutrients · {r} Body Regions').replace('{n}', String(Object.keys(BODY_NUTRIENT_MAP).length)).replace('{r}', String(BODY_REGIONS.length))),
-              h('span', { className: 'nl-telemetry-pill' }, '\uD83E\uDD57 ' + __alloT('stem.nutritionlab.telemetry_foods_v2', '{n} USDA Foods').replace('{n}', String(NUTRITION_KIT_FOOD_DB.length))),
-              h('span', { className: 'nl-telemetry-pill' }, '\uD83E\uDDF0 ' + __alloT('stem.nutritionlab.telemetry_kit_v2', '{n} Personal Kit Tools').replace('{n}', String(nlKitCounts().tools)))
-            ),
-            // Physiology-first Nutrient Pathway Schematic (inline SVG, >=10.5px labels, non-spoiler)
-            h('div', { className: 'nl-pathway-strip' },
-              h('svg', {
-                viewBox: '0 0 560 64', role: 'img',
-                'aria-label': __alloT('stem.nutritionlab.a11y_nutrient_pathway_diagram', 'Physiology-first nutrient pathway: Macronutrients for fuel and repair flow through digestion and absorption into micronutrients and cellular ATP supporting brain, muscle, and blood'),
-                style: { width: '100%', maxHeight: 68, height: 'auto', display: 'block' }
-              },
-                h('line', { x1: 168, y1: 32, x2: 204, y2: 32, stroke: '#34d399', strokeWidth: 6, strokeOpacity: 0.22, className: 'nl-svg-fx nl-anim-glow' }),
-                h('line', { x1: 168, y1: 32, x2: 204, y2: 32, stroke: '#6ee7b7', strokeWidth: 2, strokeDasharray: '5 4', className: 'nl-anim-flow' }),
-                h('line', { x1: 356, y1: 32, x2: 392, y2: 32, stroke: '#38bdf8', strokeWidth: 6, strokeOpacity: 0.22, className: 'nl-svg-fx nl-anim-glow', style: { animationDelay: '0.6s' } }),
-                h('line', { x1: 356, y1: 32, x2: 392, y2: 32, stroke: '#7dd3fc', strokeWidth: 2, strokeDasharray: '5 4', className: 'nl-anim-flow', style: { animationDelay: '0.4s' } }),
-                h('circle', { cx: 186, cy: 32, r: 4.5, fill: 'none', stroke: '#6ee7b7', strokeWidth: 1.2, className: 'nl-svg-fx nl-anim-dv-halo' }),
-                h('circle', { cx: 374, cy: 32, r: 4.5, fill: 'none', stroke: '#7dd3fc', strokeWidth: 1.2, className: 'nl-svg-fx nl-anim-dv-halo', style: { animationDelay: '0.8s' } }),
-                h('rect', { x: 8, y: 10, width: 160, height: 44, rx: 10, fill: 'rgba(16,185,129,0.20)', stroke: '#34d399', strokeWidth: 1.4 }),
-                h('rect', { x: 14, y: 12, width: 148, height: 2.5, rx: 1.2, fill: '#a7f3d0', className: 'nl-svg-fx nl-anim-shimmer' }),
-                h('text', { x: 88, y: 28, textAnchor: 'middle', fill: '#ecfdf5', fontSize: 11.5, fontWeight: 800 }, 'Macronutrients'),
-                h('text', { x: 88, y: 44, textAnchor: 'middle', fill: '#a7f3d0', fontSize: 10.5 }, 'Carbs · Protein · Fat · Fiber'),
-                h('rect', { x: 204, y: 10, width: 152, height: 44, rx: 10, fill: 'rgba(56,189,248,0.18)', stroke: '#38bdf8', strokeWidth: 1.4 }),
-                h('rect', { x: 210, y: 12, width: 140, height: 2.5, rx: 1.2, fill: '#bae6fd', className: 'nl-svg-fx nl-anim-shimmer', style: { animationDelay: '0.5s' } }),
-                h('text', { x: 280, y: 28, textAnchor: 'middle', fill: '#f0f9ff', fontSize: 11.5, fontWeight: 800 }, 'Digestion & Transport'),
-                h('text', { x: 280, y: 44, textAnchor: 'middle', fill: '#bae6fd', fontSize: 10.5 }, 'Enzymes · Gut · Circulation'),
-                h('rect', { x: 392, y: 10, width: 160, height: 44, rx: 10, fill: 'rgba(251,191,36,0.18)', stroke: '#fbbf24', strokeWidth: 1.4 }),
-                h('rect', { x: 398, y: 12, width: 148, height: 2.5, rx: 1.2, fill: '#fde68a', className: 'nl-svg-fx nl-anim-shimmer', style: { animationDelay: '1s' } }),
-                h('text', { x: 472, y: 28, textAnchor: 'middle', fill: '#fefce8', fontSize: 11.5, fontWeight: 800 }, 'Cellular ATP & Organs'),
-                h('text', { x: 472, y: 44, textAnchor: 'middle', fill: '#fde68a', fontSize: 10.5 }, 'Brain · Muscle · Oxygen · Bone')
-              )
-            ),
-            // One-click Lab Workflow Starters (44px touch targets, hidden when locked)
-            !nlLocked && h('div', { className: 'nl-starter-bar', role: 'group', 'aria-label': __alloT('stem.nutritionlab.quick_starters_label', 'Quick nutrition lab starters') },
-              h('details', { 'data-nl-quick-launch': 'true', style: { width: '100%' } },
-                h('summary', { className: 'nl-starter-label', style: { cursor: 'pointer', listStylePosition: 'inside' } }, __alloT('stem.nutritionlab.quick_launch', 'Quick launch:') + ' (5)'),
-                h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 8 } },
-                  [
-                    { id: 'macroLab', icon: '🍽️', label: __alloT('stem.nutritionlab.starter_plate', 'Build a Plate') },
-                    { id: 'bodyMap', icon: '🫀', label: __alloT('stem.nutritionlab.starter_bodymap', '3D Body Map') },
-                    { id: 'labelReader', icon: '🏷️', label: __alloT('stem.nutritionlab.starter_labels', 'Decode Food Labels') },
-                    { id: 'energyBalance', icon: '⚡', label: __alloT('stem.nutritionlab.starter_atp', 'ATP & Metabolism') },
-                    { id: 'myNutritionKit', icon: '🥗', label: __alloT('stem.nutritionlab.starter_kit', 'My Nutrition Kit') }
-                  ].map(function(st) {
-                    return h('button', {
-                      key: 'nl-st-' + st.id, type: 'button', className: 'nl-starter-chip',
-                      onClick: function() { goto(st.id); }
-                    }, h('span', { 'aria-hidden': 'true' }, st.icon), h('span', null, st.label));
-                  })
+            h('details', { className: 'nl-hero-fold', 'data-nl-quick-launch': 'true', style: { marginTop: 8, borderTop: '1px solid rgba(110,231,183,0.22)', paddingTop: 6 } },
+              h('summary', { className: 'nl-starter-label', style: { cursor: 'pointer', listStylePosition: 'inside', minHeight: 28 } },
+                __alloT('stem.nutritionlab.telemetry_explored', 'Modules Explored: ') + visitedCount + '/' + totalCount + ' · ' + __alloT('stem.nutritionlab.quick_launch', 'Quick launch:') + ' (5)'
+              ),
+              // Live non-spoiler telemetry strip
+              h('div', { className: 'nl-telemetry-strip' },
+                h('span', { className: 'nl-telemetry-pill' }, '\uD83E\uDDED ' + __alloT('stem.nutritionlab.telemetry_explored', 'Modules Explored: ') + visitedCount + ' / ' + totalCount),
+                h('span', { className: 'nl-telemetry-pill' }, '\uD83E\uDDEC ' + __alloT('stem.nutritionlab.telemetry_nutrients_v2', '{n} Nutrients · {r} Body Regions').replace('{n}', String(Object.keys(BODY_NUTRIENT_MAP).length)).replace('{r}', String(BODY_REGIONS.length))),
+                h('span', { className: 'nl-telemetry-pill' }, '\uD83E\uDD57 ' + __alloT('stem.nutritionlab.telemetry_foods_v2', '{n} USDA Foods').replace('{n}', String(NUTRITION_KIT_FOOD_DB.length))),
+                h('span', { className: 'nl-telemetry-pill' }, '\uD83E\uDDF0 ' + __alloT('stem.nutritionlab.telemetry_kit_v2', '{n} Personal Kit Tools').replace('{n}', String(nlKitCounts().tools)))
+              ),
+              // Physiology-first Nutrient Pathway Schematic (inline SVG, >=10.5px labels, non-spoiler)
+              h('div', { className: 'nl-pathway-strip' },
+                h('svg', {
+                  viewBox: '0 0 560 64', role: 'img',
+                  'aria-label': __alloT('stem.nutritionlab.a11y_nutrient_pathway_diagram', 'Physiology-first nutrient pathway: Macronutrients for fuel and repair flow through digestion and absorption into micronutrients and cellular ATP supporting brain, muscle, and blood'),
+                  style: { width: '100%', maxHeight: 68, height: 'auto', display: 'block' }
+                },
+                  h('line', { x1: 168, y1: 32, x2: 204, y2: 32, stroke: '#34d399', strokeWidth: 6, strokeOpacity: 0.22, className: 'nl-svg-fx nl-anim-glow' }),
+                  h('line', { x1: 168, y1: 32, x2: 204, y2: 32, stroke: '#6ee7b7', strokeWidth: 2, strokeDasharray: '5 4', className: 'nl-anim-flow' }),
+                  h('line', { x1: 356, y1: 32, x2: 392, y2: 32, stroke: '#38bdf8', strokeWidth: 6, strokeOpacity: 0.22, className: 'nl-svg-fx nl-anim-glow', style: { animationDelay: '0.6s' } }),
+                  h('line', { x1: 356, y1: 32, x2: 392, y2: 32, stroke: '#7dd3fc', strokeWidth: 2, strokeDasharray: '5 4', className: 'nl-anim-flow', style: { animationDelay: '0.4s' } }),
+                  h('circle', { cx: 186, cy: 32, r: 4.5, fill: 'none', stroke: '#6ee7b7', strokeWidth: 1.2, className: 'nl-svg-fx nl-anim-dv-halo' }),
+                  h('circle', { cx: 374, cy: 32, r: 4.5, fill: 'none', stroke: '#7dd3fc', strokeWidth: 1.2, className: 'nl-svg-fx nl-anim-dv-halo', style: { animationDelay: '0.8s' } }),
+                  h('rect', { x: 8, y: 10, width: 160, height: 44, rx: 10, fill: 'rgba(16,185,129,0.20)', stroke: '#34d399', strokeWidth: 1.4 }),
+                  h('rect', { x: 14, y: 12, width: 148, height: 2.5, rx: 1.2, fill: '#a7f3d0', className: 'nl-svg-fx nl-anim-shimmer' }),
+                  h('text', { x: 88, y: 28, textAnchor: 'middle', fill: '#ecfdf5', fontSize: 11.5, fontWeight: 800 }, 'Macronutrients'),
+                  h('text', { x: 88, y: 44, textAnchor: 'middle', fill: '#a7f3d0', fontSize: 10.5 }, 'Carbs · Protein · Fat · Fiber'),
+                  h('rect', { x: 204, y: 10, width: 152, height: 44, rx: 10, fill: 'rgba(56,189,248,0.18)', stroke: '#38bdf8', strokeWidth: 1.4 }),
+                  h('rect', { x: 210, y: 12, width: 140, height: 2.5, rx: 1.2, fill: '#bae6fd', className: 'nl-svg-fx nl-anim-shimmer', style: { animationDelay: '0.5s' } }),
+                  h('text', { x: 280, y: 28, textAnchor: 'middle', fill: '#f0f9ff', fontSize: 11.5, fontWeight: 800 }, 'Digestion & Transport'),
+                  h('text', { x: 280, y: 44, textAnchor: 'middle', fill: '#bae6fd', fontSize: 10.5 }, 'Enzymes · Gut · Circulation'),
+                  h('rect', { x: 392, y: 10, width: 160, height: 44, rx: 10, fill: 'rgba(251,191,36,0.18)', stroke: '#fbbf24', strokeWidth: 1.4 }),
+                  h('rect', { x: 398, y: 12, width: 148, height: 2.5, rx: 1.2, fill: '#fde68a', className: 'nl-svg-fx nl-anim-shimmer', style: { animationDelay: '1s' } }),
+                  h('text', { x: 472, y: 28, textAnchor: 'middle', fill: '#fefce8', fontSize: 11.5, fontWeight: 800 }, 'Cellular ATP & Organs'),
+                  h('text', { x: 472, y: 44, textAnchor: 'middle', fill: '#fde68a', fontSize: 10.5 }, 'Brain · Muscle · Oxygen · Bone')
                 )
+              ),
+              // One-click Lab Workflow Starters (44px touch targets, hidden when locked)
+              !nlLocked && h('div', { className: 'nl-starter-bar', role: 'group', 'aria-label': __alloT('stem.nutritionlab.quick_starters_label', 'Quick nutrition lab starters') },
+                [
+                  { id: 'macroLab', icon: '🍽️', label: __alloT('stem.nutritionlab.starter_plate', 'Build a Plate') },
+                  { id: 'bodyMap', icon: '🫀', label: __alloT('stem.nutritionlab.starter_bodymap', '3D Body Map') },
+                  { id: 'labelReader', icon: '🏷️', label: __alloT('stem.nutritionlab.starter_labels', 'Decode Food Labels') },
+                  { id: 'energyBalance', icon: '⚡', label: __alloT('stem.nutritionlab.starter_atp', 'ATP & Metabolism') },
+                  { id: 'myNutritionKit', icon: '🥗', label: __alloT('stem.nutritionlab.starter_kit', 'My Nutrition Kit') }
+                ].map(function(st) {
+                  return h('button', {
+                    key: 'nl-st-' + st.id, type: 'button', className: 'nl-starter-chip',
+                    onClick: function() { goto(st.id); }
+                  }, h('span', { 'aria-hidden': 'true' }, st.icon), h('span', null, st.label));
+                })
               )
             )
           ),
@@ -15286,12 +15290,12 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
             )
           ),
           // Framing banner — sets tone immediately, especially for adolescent users
-          h('div', { className: 'mb-6 p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-300' },
-            h('div', { className: 'flex items-start gap-3' },
-              h('span', { className: 'text-2xl', 'aria-hidden': true }, '💚'),
-              h('div', null,
-                h('div', { className: 'font-bold text-emerald-900 mb-1' }, __alloT('stem.nutritionlab.a_note_on_how_this_tool_talks_about_fo', 'A note on how this tool talks about food')),
-                h('p', { className: 'text-sm text-slate-800 leading-relaxed' },
+          h('div', { className: 'mb-3 p-3 rounded-2xl bg-emerald-50 border-2 border-emerald-300' },
+            h('div', { className: 'flex items-start gap-2.5' },
+              h('span', { className: 'text-xl shrink-0', 'aria-hidden': true }, '💚'),
+              h('div', { className: 'min-w-0 flex-1' },
+                h('div', { className: 'font-bold text-emerald-900 mb-0.5 text-sm' }, __alloT('stem.nutritionlab.a_note_on_how_this_tool_talks_about_fo', 'A note on how this tool talks about food')),
+                h('p', { className: 'text-xs sm:text-sm text-slate-800 leading-snug m-0' },
                   __alloT('stem.nutritionlab.no_food_is_bad_no_body_type_is_right_t_v2', 'No food is "bad." No body type is "right." This tool covers nutrition science the way a registered dietitian or doctor would — focused on what nutrients do for your body and brain, not what to avoid. If you or a friend are struggling with eating, the National Alliance for Eating Disorders helpline is '),
                   h('strong', { className: 'font-mono text-emerald-900' }, '1-866-662-1235'),
                   __alloT('stem.nutritionlab.helpline_hours_and_24_7_v2', ' (Mon-Fri, 9am-7pm ET). Any time, day or night: text HOME to 741741 or call or text 988.'))
@@ -15300,13 +15304,13 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
           ),
           // Start-here path: three concrete moves in order. Dismissible and
           // remembered, so returning students are not nagged.
-          !d.nlStartDismissed && h('div', { className: 'mb-6 p-4 rounded-2xl border-2 border-fuchsia-300 bg-gradient-to-r from-fuchsia-50 via-white to-emerald-50', 'data-nutrition-start-here': 'true' },
-            h('div', { className: 'flex items-start justify-between gap-3 flex-wrap' },
-              h('div', { className: 'flex items-start gap-3' },
-                h('span', { className: 'text-2xl', 'aria-hidden': true }, '🧭'),
-                h('div', null,
-                  h('div', { className: 'font-bold text-fuchsia-900 mb-1' }, __alloT('stem.nutritionlab.start_here_title', 'Start here — a three-step first lap')),
-                  h('p', { className: 'text-sm text-slate-800 leading-relaxed' },
+          !d.nlStartDismissed && h('div', { className: 'mb-3 p-3 rounded-2xl border-2 border-fuchsia-300 bg-gradient-to-r from-fuchsia-50 via-white to-emerald-50', 'data-nutrition-start-here': 'true' },
+            h('div', { className: 'flex items-start justify-between gap-2 flex-wrap' },
+              h('div', { className: 'flex items-start gap-2.5 min-w-0 flex-1' },
+                h('span', { className: 'text-xl shrink-0', 'aria-hidden': true }, '🧭'),
+                h('div', { className: 'min-w-0 flex-1' },
+                  h('div', { className: 'font-bold text-fuchsia-900 mb-0.5 text-sm' }, __alloT('stem.nutritionlab.start_here_title', 'Start here — a three-step first lap')),
+                  h('p', { className: 'text-xs sm:text-sm text-slate-800 leading-snug m-0' },
                     __alloT('stem.nutritionlab.start_here_copy', 'New to the lab? Build a plate, follow it into the body in 3D, then decode a real label. Each step takes about five minutes and none of them keeps score.'))
                 )
               ),
@@ -15317,7 +15321,7 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
                 className: 'text-xs font-bold px-2.5 py-1 rounded-lg bg-white border border-fuchsia-300 text-fuchsia-900 hover:bg-fuchsia-100 focus:outline-none focus:ring-2 ring-fuchsia-500/40'
               }, __alloT('stem.nutritionlab.start_here_dismiss', 'Got it'))
             ),
-            h('div', { className: 'mt-3 grid gap-2 sm:grid-cols-3' },
+            h('div', { className: 'mt-2.5 grid gap-2 sm:grid-cols-3' },
               [
                 { id: 'macroLab',    n: '1', icon: '🍽️', label: __alloT('stem.nutritionlab.start_step_1', 'Build a plate'),           hint: __alloT('stem.nutritionlab.start_step_1_hint', 'Add foods; watch carbs, protein, fat and fiber add up') },
                 { id: 'bodyMap',     n: '2', icon: '🫀', label: __alloT('stem.nutritionlab.start_step_2', 'Follow it into the body'), hint: __alloT('stem.nutritionlab.start_step_2_hint', 'See which organs use each nutrient, in 3D') },
@@ -15326,18 +15330,123 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
                 return h('button', {
                   key: step.id, type: 'button',
                   onClick: function() { goto(step.id); },
-                  className: 'text-left rounded-xl border-2 border-slate-200 bg-white p-3 hover:border-fuchsia-500 hover:shadow transition focus:outline-none focus:ring-2 ring-fuchsia-500/40 nutritionlab-card-lift'
+                  className: 'min-w-0 text-left rounded-xl border-2 border-slate-200 bg-white p-2.5 hover:border-fuchsia-500 hover:shadow transition focus:outline-none focus:ring-2 ring-fuchsia-500/40 nutritionlab-card-lift'
                 },
-                  h('div', { className: 'flex items-center gap-2 mb-1' },
-                    h('span', { className: 'w-6 h-6 rounded-full bg-fuchsia-700 text-white text-xs font-black flex items-center justify-center', 'aria-hidden': true }, step.n),
-                    h('span', { className: 'text-xl', 'aria-hidden': true }, step.icon),
-                    h('span', { className: 'text-sm font-black text-slate-800' }, step.label)
+                  h('div', { className: 'flex items-center gap-2 mb-1 min-w-0' },
+                    h('span', { className: 'w-6 h-6 shrink-0 rounded-full bg-fuchsia-700 text-white text-xs font-black flex items-center justify-center', 'aria-hidden': true }, step.n),
+                    h('span', { className: 'text-lg shrink-0', 'aria-hidden': true }, step.icon),
+                    h('span', { className: 'text-sm font-black text-slate-800 min-w-0' }, step.label)
                   ),
                   h('div', { className: 'text-[0.75rem] text-slate-700 leading-snug' }, step.hint)
                 );
               })
             )
           ),
+          // ── Cellular Fuel Biochemistry & Bond Energy Density Proof Bench (physiology-first, body-neutral, non-spoiler) ──
+          !nlLocked && (function() {
+            var cb = (d._atpBench && typeof d._atpBench === 'object') ? d._atpBench : {};
+            var SUBS = [
+              { id: 'glucose', label: __alloT('stem.nutritionlab.cb_glucose', 'Glucose / Oats (10 g Carb)'), c: 10, p: 0, f: 0 },
+              { id: 'amino', label: __alloT('stem.nutritionlab.cb_amino', 'Amino Acids / Lentils (10 g Protein)'), c: 0, p: 10, f: 0 },
+              { id: 'lipid', label: __alloT('stem.nutritionlab.cb_lipid', 'Lipids / Olive Oil (10 g Fat)'), c: 0, p: 0, f: 10 },
+              { id: 'mixed', label: __alloT('stem.nutritionlab.cb_mixed', 'Balanced Sample (20g C · 10g P · 10g F)'), c: 20, p: 10, f: 10 }
+            ];
+            var curS = SUBS.filter(function(s) { return s.id === cb.id; })[0] || SUBS[0];
+            var cg = (typeof cb.c === 'number' && cb.c >= 0) ? cb.c : curS.c;
+            var pg = (typeof cb.p === 'number' && cb.p >= 0) ? cb.p : curS.p;
+            var fg = (typeof cb.f === 'number' && cb.f >= 0) ? cb.f : curS.f;
+            var base = (cb.baseline && typeof cb.baseline === 'object' && (cb.baseline.c + cb.baseline.p + cb.baseline.f) > 0) ? cb.baseline : null;
+            var massG = Math.max(1, cg + pg + fg);
+            var kcal = 4 * cg + 4 * pg + 9 * fg;
+            var kj = kcal * 4.184;
+            var densKj = kj / massG;
+            var baseMass = base ? Math.max(1, base.c + base.p + base.f) : null;
+            var baseKcal = base ? (4 * base.c + 4 * base.p + 9 * base.f) : null;
+            var baseKj = baseKcal != null ? (baseKcal * 4.184) : null;
+            var baseDens = baseKj != null ? (baseKj / baseMass) : null;
+            var maxKj = Math.max(1000, kj, baseKj || 0);
+            var barW = Math.max(8, Math.min(336, (kj / maxKj) * 336));
+            var baseX = baseKj != null ? (108 + Math.max(4, Math.min(336, (baseKj / maxKj) * 336))) : null;
+            var isDark = !!(ctx && (ctx.isDark || ctx.theme === 'dark' || ctx.darkMode));
+            var isHC = !!(ctx && (ctx.isContrast || ctx.theme === 'contrast'));
+            var boxBg = isHC ? '#000000' : (isDark ? '#0f172a' : '#f0fdf4');
+            var cardBg = isHC ? '#000000' : (isDark ? '#020617' : '#ffffff');
+            var ink = isHC ? '#ffff00' : (isDark ? '#f8fafc' : '#0f172a');
+            var subInk = isHC ? '#ffffff' : (isDark ? '#cbd5e1' : '#334155');
+            var borderCol = isHC ? '#ffff00' : (isDark ? '#334155' : '#86efac');
+            var commitCb = function(patch, msg) {
+              var next = Object.assign({ id: curS.id, c: cg, p: pg, f: fg, baseline: base }, patch);
+              upd('_atpBench', next);
+              if (msg && typeof announce === 'function') announce(msg);
+            };
+            return h('section', {
+              'data-nl-atp-bench': 'true',
+              'aria-label': __alloT('stem.nutritionlab.cb_region_aria', 'Cellular Fuel Biochemistry and Atwater Bond Energy Density Proof Bench'),
+              className: 'rounded-2xl p-3 mb-3',
+              style: { background: boxBg, border: (isHC ? '2px solid ' : '1px solid ') + borderCol, color: ink, maxWidth: '100%', boxSizing: 'border-box', overflowX: 'clip', overflowWrap: 'anywhere' }
+            },
+              h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, marginBottom: 6 } },
+                h('h2', { style: { margin: 0, fontSize: 14, fontWeight: 900, color: isHC ? '#ffff00' : (isDark ? '#86efac' : '#065f46') } }, __alloT('stem.nutritionlab.cb_title', 'Cellular Fuel Biochemistry & Bond Energy Proof Bench')),
+                h('span', { style: { fontSize: 11.5, fontFamily: 'monospace', color: subInk, overflowWrap: 'anywhere' } }, __alloT('stem.nutritionlab.cb_formula', 'E = 16.7 kJ/g (C, P) · 37.7 kJ/g (Lipid) · Atwater 4-4-9'))
+              ),
+              h('div', { role: 'group', 'aria-label': __alloT('stem.nutritionlab.cb_group_aria', 'Cellular substrate trials'), style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8 } },
+                SUBS.map(function(s) {
+                  var on = curS.id === s.id && cg === s.c && pg === s.p && fg === s.f;
+                  return h('button', {
+                    key: s.id, type: 'button', 'data-nl-atp-trial': s.id, 'aria-pressed': on ? 'true' : 'false',
+                    onClick: function() { commitCb({ id: s.id, c: s.c, p: s.p, f: s.f }, s.label); },
+                    style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: on ? (isHC ? '#ffff00' : '#047857') : cardBg, color: on ? (isHC ? '#000000' : '#ffffff') : ink, border: '1.5px solid ' + borderCol }
+                  }, s.label);
+                }),
+                h('button', {
+                  type: 'button', 'data-nl-atp-trial': 'double-mass',
+                  onClick: function() { commitCb({ id: 'custom', c: Math.min(80, cg * 2), p: Math.min(80, pg * 2), f: Math.min(80, fg * 2), baseline: base || { id: curS.id, c: cg, p: pg, f: fg } }, __alloT('stem.nutritionlab.cb_sr_double', 'Doubled substrate mass; chemical energy doubled while bond density stayed constant.')); },
+                  style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: isHC ? '#000000' : '#0369a1', color: isHC ? '#ffff00' : '#ffffff', border: '1.5px solid ' + (isHC ? '#ffff00' : '#38bdf8') }
+                }, __alloT('stem.nutritionlab.cb_double_mass', '2\u00d7 Sample Mass')),
+                h('button', {
+                  type: 'button', 'data-nl-atp-trial': 'swap-lipid',
+                  onClick: function() { commitCb({ id: 'custom', c: 0, p: 0, f: Math.min(80, massG), baseline: base || { id: curS.id, c: cg, p: pg, f: fg } }, __alloT('stem.nutritionlab.cb_sr_lipid', 'Swapped equal mass to pure lipid chains; energy density rose to 37.7 kJ/g.')); },
+                  style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: isHC ? '#000000' : '#4338ca', color: isHC ? '#ffff00' : '#ffffff', border: '1.5px solid ' + (isHC ? '#ffff00' : '#818cf8') }
+                }, __alloT('stem.nutritionlab.cb_swap_lipid', 'Equal Mass as Lipid')),
+                h('button', {
+                  type: 'button', 'data-nl-atp-action': 'freeze',
+                  onClick: function() { commitCb({ baseline: { id: curS.id, c: cg, p: pg, f: fg } }, __alloT('stem.nutritionlab.cb_sr_frozen', 'Biochemistry baseline frozen.')); },
+                  style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: cardBg, color: ink, border: '1.5px solid ' + borderCol }
+                }, __alloT('stem.nutritionlab.cb_freeze', 'Freeze Baseline')),
+                base && h('button', {
+                  type: 'button', 'data-nl-atp-action': 'restore',
+                  onClick: function() { commitCb({ id: base.id, c: base.c, p: base.p, f: base.f }, __alloT('stem.nutritionlab.cb_sr_restored', 'Biochemistry baseline restored.')); },
+                  style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: isHC ? '#000000' : '#fef3c7', color: isHC ? '#ffff00' : '#78350f', border: '1.5px solid ' + (isHC ? '#ffff00' : '#d97706') }
+                }, __alloT('stem.nutritionlab.cb_restore', 'Restore Baseline')),
+                base && h('button', {
+                  type: 'button', 'data-nl-atp-action': 'clear',
+                  onClick: function() { commitCb({ baseline: null }, __alloT('stem.nutritionlab.cb_sr_cleared', 'Biochemistry baseline cleared.')); },
+                  style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: cardBg, color: subInk, border: '1px solid ' + borderCol }
+                }, __alloT('stem.nutritionlab.cb_clear', 'Clear Baseline'))
+              ),
+              h('svg', { role: 'img', 'aria-label': __alloT('stem.nutritionlab.cb_svg_aria', 'Cellular chemical energy bar in kilojoules comparing current macronutrient substrate against any frozen baseline.'), 'data-nl-atp-svg': 'true', viewBox: '0 0 460 66', style: { width: '100%', maxWidth: '100%', height: 'auto', display: 'block', overflow: 'hidden', borderRadius: 8, background: cardBg, border: '1px solid ' + borderCol, marginBottom: 8 } },
+                h('text', { x: 10, y: 20, fill: ink, fontSize: 10, fontWeight: 800 }, 'FUEL (kJ)'),
+                h('rect', { x: 108, y: 10, width: 336, height: 18, rx: 4, fill: isHC ? '#000000' : (isDark ? '#1e293b' : '#dcfce7'), stroke: borderCol, strokeWidth: 1 }),
+                h('rect', { x: 108, y: 10, width: barW, height: 18, rx: 4, fill: isHC ? '#ffff00' : '#047857' }),
+                baseX !== null && h('line', { x1: baseX, y1: 6, x2: baseX, y2: 34, stroke: isHC ? '#00ff00' : '#d97706', strokeWidth: 2, strokeDasharray: '3 2' }),
+                h('text', { x: 108, y: 46, fill: ink, fontSize: 10, fontWeight: 800 }, Math.round(kj) + ' kJ (' + Math.round(kcal) + ' kcal) \u00b7 ' + densKj.toFixed(1) + ' kJ/g \u00b7 ' + massG + ' g'),
+                h('text', { x: 108, y: 60, fill: subInk, fontSize: 10, fontWeight: 700 }, base ? ('Baseline: ' + Math.round(baseKj) + ' kJ \u00b7 Energy ' + (kj / baseKj).toFixed(2) + '\u00d7 \u00b7 Density ' + (densKj / baseDens).toFixed(2) + '\u00d7') : __alloT('stem.nutritionlab.cb_hint', 'Freeze Glucose, then test Equal Mass as Lipid (2.25\u00d7) or 2\u00d7 Mass.'))
+              ),
+              h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 150px), 1fr))', gap: 8 } },
+                [
+                  { id: 'energy', k: __alloT('stem.nutritionlab.cb_card_energy', 'Cellular Fuel Yield'), v: Math.round(kj) + ' kJ', sub: Math.round(kcal) + ' kcal (' + massG + ' g total)' },
+                  { id: 'density', k: __alloT('stem.nutritionlab.cb_card_density', 'Bond Energy Density'), v: densKj.toFixed(1) + ' kJ/g', sub: (kcal / massG).toFixed(1) + ' kcal/g (C ' + cg + ' · P ' + pg + ' · F ' + fg + ' g)' },
+                  { id: 'ratio', k: __alloT('stem.nutritionlab.cb_card_ratio', 'Ratio vs Baseline'), v: base ? ('Energy ' + (kj / baseKj).toFixed(2) + '\u00d7 \u00b7 Density ' + (densKj / baseDens).toFixed(2) + '\u00d7') : '\u2014', sub: base ? ('Base ' + Math.round(baseKj) + ' kJ @ ' + baseDens.toFixed(1) + ' kJ/g') : __alloT('stem.nutritionlab.cb_no_base', 'No baseline frozen') }
+                ].map(function(card) {
+                  return h('div', { key: card.id, 'data-nl-atp-delta': card.id, style: { padding: '8px 10px', borderRadius: 10, background: cardBg, border: '1px solid ' + borderCol, minWidth: 0 } },
+                    h('div', { style: { fontSize: 11, fontWeight: 700, color: subInk } }, card.k),
+                    h('div', { style: { fontSize: 15, fontWeight: 900, color: ink, fontVariantNumeric: 'tabular-nums' } }, card.v),
+                    h('div', { style: { fontSize: 11, color: subInk } }, card.sub)
+                  );
+                })
+              )
+            );
+          })(),
           h('div', {
             'aria-live': 'polite',
             className: 'mb-6 p-4 rounded-2xl border-2 ' + (allDone ? 'bg-emerald-50 border-emerald-300' : 'bg-slate-50 border-slate-200') + ' flex flex-wrap items-center justify-between gap-4'

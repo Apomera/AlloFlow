@@ -3906,6 +3906,12 @@
     portable: ['portability', 'Portability is the quality of being easy to carry.'],
     symphony: ['symphonic', 'Symphonic music is written for a large orchestra or resembles a symphony.'],
     unavoidable: ['unavoidably', 'A bus delayed by a closed bridge may arrive unavoidably late.'],
+    playing: ['playful', 'A playful puppy loves games. Notice the base play before -ful.'],
+    sunlight: ['sunshine', 'Sunshine is the bright warmth of the sun. Both compound words share the base sun.'],
+    unhappy: ['unhappily', 'Walking unhappily means moving in a sad way. Notice un- + happy before -ly.'],
+    helpful: ['helpfully', 'Speaking helpfully means offering clear support. Notice the base help + -ful + -ly.'],
+    rabbit: ['rabbits', 'Several rabbits hopped across the grass. The ending -s signals more than one.'],
+    apple: ['apples', 'A basket of apples holds more than one apple. The ending -s signals more than one.'],
   };
 
   // Elsewhere require a matching part, role and meaning.

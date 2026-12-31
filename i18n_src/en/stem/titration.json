@@ -1288,6 +1288,12 @@
     "a11y_select_indicator": "Select indicator: {label}",
     "a11y_ml_axis_status": "{vol} milliliters, {axis}, {status}",
     "a11y_drop_by_drop": "Drop-by-drop (precise)",
-    "a11y_stream_fast": "Stream (fast)"
+    "a11y_stream_fast": "Stream (fast)",
+    "cvd_legend_aria": "Okabe-Ito colorblind-safe pH indicator key with numeric and pattern cues",
+    "glassware_bench_intro_aria": "Six vessels side by side, each drawn at its true bore with a one millilitre slice to scale. ",
+    "glassware_vessel_item_aria": "{label}, bore {bore} millimetres, one millilitre stands {height} millimetres tall",
+    "glassware_bench_keys_aria": ". Arrow keys orbit, 0 resets.",
+    "molar_valuetext": "{val} molar",
+    "milliliters_valuetext": "{val} milliliters"
   }
 }

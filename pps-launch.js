@@ -177,23 +177,23 @@
       id: 'pae',
       label: 'PAE Adult Learner & Coach',
       shortLabel: 'Door 4',
-      summary: '12-language Portland Adult Education self-study lab, WIOA TVM coach rollup, QR playlists, and adult reading fluency.',
+      summary: 'Start learning while you wait. Choose a language and a goal, practice offline, or open the full study library.',
       tools: [
         {
           id: 'pae-learner-mode',
-          title: 'PAE Learning Lab \u2014 Learner Mode',
+          title: 'PAE Learning Lab \u2014 Waitlist Bridge',
           href: './pae-study.html',
-          badge: '12-lang Gemini TTS \u00b7 Offline',
-          description: '12-lang Gemini TTS phrasebook + 237 studio MP3s, Pre-Literate phonics, 14 Northstar modules, HiSET exam.',
-          keywords: ['pae', 'adult', 'esol', 'hiset', 'casas', 'northstar', 'civics', 'cna', 'cdl', 'accuplacer', 'pre-literate', 'slife', 'phonics', 'arabic', 'somali', 'portuguese', 'french', 'lingala', 'kinyarwanda', 'mp3', '12 languages', 'gemini', 'tts', 'phrasebook']
+          badge: '16 languages \u00b7 Guided learning',
+          description: 'Start a guided lesson with pictures and sound. Continue at home or bring a personal learning record to the Learning Lab.',
+          keywords: ['pae', 'adult', 'esol', 'hiset', 'casas', 'northstar', 'civics', 'cna', 'cdl', 'accuplacer', 'pre-literate', 'slife', 'phonics', 'arabic', 'somali', 'portuguese', 'french', 'lingala', 'kinyarwanda', 'mp3', '12 languages', '16 languages', 'waitlist', 'bridge', 'guided', 'learner mode', 'offline', 'phrasebook']
         },
         {
           id: 'pae-coach-tools',
-          title: 'PAE Coach Tools (WIOA TVM, Bulk CSV & QR Playlists)',
+          title: 'PAE Coach Tools (Teacher Review & QR Playlists)',
           href: './pae-study.html#coach',
-          badge: '26 TVM Units \u00b7 QR Cohorts',
-          description: '26 Maine DOE TVM units, MaineSTARS CSV, <2-min QR cohort playlists.',
-          keywords: ['pae', 'coach', 'tutor', 'wioa', 'tvm', 'proxy hours', 'mainestars', 'csv', 'bulk', 'qr', 'playlists', 'cohort', 'waitlist', 'rollup']
+          badge: 'Welcome cards \u00b7 QR playlists',
+          description: 'Print welcome cards, share QR playlists and review practice that learners choose to share.',
+          keywords: ['pae', 'coach', 'tutor', 'teacher review', 'practice', 'qr', 'playlists', 'cohort', 'waitlist', 'welcome']
         },
         {
           id: 'pae-adult-cbm',
@@ -321,7 +321,7 @@
         },
         pae: {
           label: 'PAE Adult Learner & Coach',
-          summary: '12-language Portland Adult Education self-study lab, WIOA TVM coach rollup, QR playlists, and adult reading fluency.'
+          summary: 'Start learning while you wait. Choose a language and a goal, practice offline, or open the full study library.'
         },
         admin: {
           label: 'District IT, Family & ADA Admin',
@@ -369,7 +369,7 @@
         },
         pae: {
           label: 'Estudiante Adulto y Tutor PAE',
-          summary: 'Laboratorio de autoestudio PAE en 12 idiomas, paneles WIOA TVM, listas QR y fluidez de lectura para adultos.'
+          summary: 'Empieza a aprender mientras esperas. Elige un idioma y una meta para practicar sin conexi\u00f3n o abre la biblioteca de estudio.'
         },
         admin: {
           label: 'TI del Distrito, Familias y ADA',
@@ -417,7 +417,7 @@
         },
         pae: {
           label: 'Apprenant Adulte et Coach PAE',
-          summary: 'Laboratoire d\u2019auto-apprentissage PAE en 12 langues, suivi WIOA TVM, playlists QR et lecture adulte.'
+          summary: 'Apprenez pendant votre attente. Choisissez une langue et un objectif pour travailler hors ligne ou ouvrez la biblioth\u00e8que.'
         },
         admin: {
           label: 'TI du District, Familles et ADA',
@@ -465,7 +465,7 @@
         },
         pae: {
           label: 'Estudante Adulto e Tutor PAE',
-          summary: 'Laborat\u00f3rio de autoestudo PAE em 12 idiomas, acompanhamento WIOA TVM, playlists QR e flu\u00eancia de leitura para adultos.'
+          summary: 'Comece a estudar enquanto espera. Escolha um idioma e um objetivo, pratique sem internet ou abra a biblioteca.'
         },
         admin: {
           label: 'TI do Distrito, Fam\u00edlias e ADA',
@@ -513,7 +513,7 @@
         },
         pae: {
           label: '\u0645\u062a\u0639\u0644\u0645 \u0648\u0645\u062f\u0631\u0628 \u062a\u0639\u0644\u064a\u0645 \u0627\u0644\u0643\u0628\u0627\u0631 PAE',
-          summary: '\u0645\u062e\u062a\u0628\u0631 \u0627\u0644\u062a\u0639\u0644\u0645 \u0627\u0644\u0630\u0627\u062a\u064a PAE \u0628\u0640 12 \u0644\u063a\u0629\u060c \u0623\u062f\u0648\u0627\u062a \u0627\u0644\u0645\u062f\u0631\u0628 WIOA TVM\u060c \u0642\u0648\u0627\u0626\u0645 QR\u060c \u0648\u0637\u0644\u0627\u0642\u0629 \u0627\u0644\u0642\u0631\u0627\u0621\u0629 \u0644\u0644\u0643\u0628\u0627\u0631.'
+          summary: '\u0627\u0628\u062f\u0623 \u0627\u0644\u062a\u0639\u0644\u0651\u0645 \u0648\u0623\u0646\u062a \u062a\u0646\u062a\u0638\u0631. \u0627\u062e\u062a\u0631 \u0644\u063a\u0629 \u0648\u0647\u062f\u0641\u064b\u0627\u060c \u0648\u062a\u062f\u0631\u0651\u0628 \u062f\u0648\u0646 \u0627\u062a\u0635\u0627\u0644 \u0628\u0627\u0644\u0625\u0646\u062a\u0631\u0646\u062a \u0623\u0648 \u0627\u0641\u062a\u062d \u0645\u0643\u062a\u0628\u0629 \u0627\u0644\u062f\u0631\u0627\u0633\u0629.'
         },
         admin: {
           label: '\u062a\u0642\u0646\u064a\u0629 \u0627\u0644\u0645\u0646\u0637\u0642\u0629 \u0648\u0627\u0644\u0623\u0633\u0631 \u0648ADA',
@@ -561,7 +561,7 @@
         },
         pae: {
           label: 'Ardayga Waaweyn & Tababaraha PAE',
-          summary: 'Shaybaarka waxbarashada dadka waaweyn ee 12 luqadood, qalabka tababaraha WIOA TVM, liisaska QR, iyo akhriska waaweyn.'
+          summary: 'Inta aad sugayso wax baro. Dooro luqad iyo yool. Ku tababbar internet la\u2019aan ama fur maktabadda waxbarashada.'
         },
         admin: {
           label: 'IT-ga Degmada, Qoyska & Maamulka ADA',
@@ -609,7 +609,7 @@
         },
         pae: {
           label: 'Moyekoli Mokolo & Molakisi PAE',
-          summary: 'Esika ya koyekola ya bakolo PAE na nk\u00f3t\u00e1 12, bisaleli WIOA TVM, baliste QR mpe botangi ya bakolo.'
+          summary: 'Yekol\u00e1 ntango ozali kozela. Pon\u00e1 mon\u0254k\u0254 mpe mokano, mek\u00e1 kozanga internet to fungol\u00e1 bibliot\u025bk\u025b.'
         },
         admin: {
           label: 'IT ya Distrike, Mabota & ADA',
@@ -657,7 +657,7 @@
         },
         pae: {
           label: 'Umunyeshuri Mukuru & Umutoza PAE',
-          summary: 'Laboratwari yo kwiyigisha ya PAE mu ndimi 12, ibikoresho bya WIOA TVM, urutonde rwa QR n\u2019isoma ry\u2019abakuze.'
+          summary: 'Tangira kwiga mu gihe utegereje. Hitamo ururimi n\u2019intego, witoze nta murandasi cyangwa ufungure isomero.'
         },
         admin: {
           label: 'IT y\u2019Akarere, Imiryango & ADA',
@@ -705,7 +705,7 @@
         },
         pae: {
           label: 'H\u1ecdc vi\u00ean Ng\u01b0\u1eddi l\u1edbn & Hu\u1ea5n luy\u1ec7n PAE',
-          summary: 'Ph\u00f2ng t\u1ef1 h\u1ecdc PAE 12 ng\u00f4n ng\u1eef, c\u00f4ng c\u1ee5 WIOA TVM, danh s\u00e1ch QR v\u00e0 luy\u1ec7n \u0111\u1ecdc ng\u01b0\u1eddi l\u1edbn.'
+          summary: 'B\u1eaft \u0111\u1ea7u h\u1ecdc trong khi ch\u1edd. Ch\u1ecdn ng\u00f4n ng\u1eef v\u00e0 m\u1ee5c ti\u00eau, luy\u1ec7n t\u1eadp ngo\u1ea1i tuy\u1ebfn ho\u1eb7c m\u1edf th\u01b0 vi\u1ec7n.'
         },
         admin: {
           label: 'CNTT Qu\u1eadn, Gia \u0111\u00ecnh & Qu\u1ea3n tr\u1ecb ADA',
@@ -753,7 +753,7 @@
         },
         pae: {
           label: 'PAE \u6210\u4eba\u5b66\u5458\u4e0e\u5bfc\u5e08',
-          summary: '12 \u79cd\u8bed\u8a00\u6ce2\u7279\u5170\u6210\u4eba\u6559\u80b2\u81ea\u5b66\u5b9e\u9a8c\u5ba4\u3001WIOA TVM \u5bfc\u5e08\u5de5\u5177\u3001\u4e8c\u7ef4\u7801\u6e05\u5355\u4e0e\u6210\u4eba\u9605\u8bfb\u3002'
+          summary: '\u7b49\u5019\u65f6\u5c31\u80fd\u5f00\u59cb\u5b66\u4e60\u3002\u9009\u62e9\u8bed\u8a00\u548c\u76ee\u6807\uff0c\u79bb\u7ebf\u7ec3\u4e60\uff0c\u6216\u6253\u5f00\u5b66\u4e60\u8d44\u6599\u5e93\u3002'
         },
         admin: {
           label: '\u5b66\u533a IT\u3001\u5bb6\u5ead\u4e0e ADA \u7ba1\u7406',
@@ -801,7 +801,7 @@
         },
         pae: {
           label: '\u179f\u17b7\u179f\u17d2\u179f\u1798\u1793\u17bb\u179f\u17d2\u179f\u1796\u17c1\u1789\u179c\u17d0\u1799 \u1793\u17b7\u1784\u1782\u17d2\u179a\u17bc PAE',
-          summary: '\u1798\u1793\u17d2\u1791\u17b8\u179a\u179f\u17d2\u179c\u17d0\u1799\u179f\u17b7\u1780\u17d2\u179f\u17b6 PAE 12 \u1797\u17b6\u179f\u17b6 \u17a7\u1794\u1780\u179a\u178e\u17cd WIOA TVM \u1794\u1789\u17d2\u1787\u17b8 QR \u1793\u17b7\u1784\u1780\u17b6\u179a\u17a2\u17b6\u1793\u17d4'
+          summary: '\u1785\u17b6\u1794\u17cb\u1795\u17d2\u178a\u17be\u1798\u179a\u17c0\u1793\u1796\u17c1\u179b\u1780\u17c6\u1796\u17bb\u1784\u179a\u1784\u17cb\u1785\u17b6\u17c6\u17d4 \u1787\u17d2\u179a\u17be\u179f\u179a\u17be\u179f\u1797\u17b6\u179f\u17b6 \u1793\u17b7\u1784\u1782\u17c4\u179b\u178a\u17c5 \u17a0\u17b6\u178f\u17cb\u178a\u17c4\u1799\u1782\u17d2\u1798\u17b6\u1793\u17a2\u17ca\u17b8\u1793\u1792\u17ba\u178e\u17b7\u178f \u17ac\u1794\u17be\u1780\u1794\u178e\u17d2\u178e\u17b6\u179b\u17d0\u1799\u17d4'
         },
         admin: {
           label: 'IT \u179f\u17d2\u179a\u17bb\u1780 \u1782\u17d2\u179a\u17bd\u179f\u17b6\u179a \u1793\u17b7\u1784 ADA',
@@ -849,7 +849,7 @@
         },
         pae: {
           label: '\u0414\u043e\u0440\u043e\u0441\u043b\u0438\u0439 \u0443\u0447\u0435\u043d\u044c \u0456 \u0442\u0440\u0435\u043d\u0435\u0440 PAE',
-          summary: '\u041b\u0430\u0431\u043e\u0440\u0430\u0442\u043e\u0440\u0456\u044f \u0441\u0430\u043c\u043e\u043d\u0430\u0432\u0447\u0430\u043d\u043d\u044f PAE 12 \u043c\u043e\u0432\u0430\u043c\u0438, \u0456\u043d\u0441\u0442\u0440\u0443\u043c\u0435\u043d\u0442\u0438 WIOA TVM, QR-\u043f\u043b\u0435\u0439\u043b\u0438\u0441\u0442\u0438 \u0442\u0430 \u0447\u0438\u0442\u0430\u043d\u043d\u044f.'
+          summary: '\u041f\u043e\u0447\u043d\u0456\u0442\u044c \u043d\u0430\u0432\u0447\u0430\u0442\u0438\u0441\u044f, \u043f\u043e\u043a\u0438 \u0447\u0435\u043a\u0430\u0454\u0442\u0435. \u0412\u0438\u0431\u0435\u0440\u0456\u0442\u044c \u043c\u043e\u0432\u0443 \u0439 \u043c\u0435\u0442\u0443, \u043f\u0440\u0430\u043a\u0442\u0438\u043a\u0443\u0439\u0442\u0435\u0441\u044f \u043e\u0444\u043b\u0430\u0439\u043d \u0430\u0431\u043e \u0432\u0456\u0434\u043a\u0440\u0438\u0439\u0442\u0435 \u0431\u0456\u0431\u043b\u0456\u043e\u0442\u0435\u043a\u0443.'
         },
         admin: {
           label: '\u0406\u0422 \u043e\u043a\u0440\u0443\u0433\u0443, \u0440\u043e\u0434\u0438\u043d\u0438 \u0442\u0430 ADA',
@@ -2032,11 +2032,11 @@
       index: 3,
       id: 'pae-ada-workbench',
       shortLabel: '4. PAE Lab & ADA',
-      title: 'PAE Learning Lab (237 MP3s + 12-lang Gemini TTS) & Apr 26 ADA Title II Workbench',
-      description: 'Support Portland Adult Education learners and district accessibility teams in one calm offline toolkit — from Pre-Literate Phonics to April 26 ADA Title II compliance.',
+      title: 'PAE Learning Lab and Apr 26 ADA Title II Workbench',
+      description: 'Explore adult learning activities and district accessibility tools.',
       highlights: [
-        'PAE Learning Lab: Simple Learner Mode vs. Coach Mode (#coach), 12-lang Gemini TTS phrasebook + 237 studio MP3s, Pre-Literate Phonics, and 14 Northstar modules.',
-        'Maine DOE WIOA TVM sign-off across 26 units, MaineSTARS CSV export, and <2-minute QR cohort playlists.',
+        'Choose a language and a goal to start the Waitlist Bridge. The full study library includes phonics, 237 English recordings and a 12-language phrasebook.',
+        'Use Coach Mode (#coach) to create QR playlists and review learner-shared activities. Program staff manage official attendance separately.',
         'Apr 26 ADA Title II Workbench: Finalsite HTML drop-in, 25\u00d712 Vital Docs MMC tracker, and Goal 4 Enrollment Form QA.'
       ],
       actions: [
@@ -2211,41 +2211,41 @@
       kicker: 'Door 4 \u00b7 Portland Adult Education',
       bookmarkPath: 'pps-launch.html#role=pae',
       startSteps: [
-        'Open pps-launch.html#role=pae \u2014 guide learners to Learner Mode (pae-study.html) and open Coach Mode (pae-study.html#coach) for staff tools.',
-        'For beginning or SLIFE readers, switch on Pre-Literate Audio-First Big-Button Mode with 12-lang Gemini TTS + 237 studio MP3s.',
-        'At the end of every lab block on shared Chromebooks, tap Next Student reset so the next adult learner starts fresh.'
+        'Open pae-study.html to choose a language and goal. Staff can open pae-study.html#coach for a welcome card or QR playlist.',
+        'Tap Listen for instructions. On Wi-Fi, open Study offline, choose a download and use Check download before leaving.',
+        'On a shared device, choose Practice without saving. Use Switch learner to end the visit. In the library, use Next Student reset.'
       ],
       coreTools: [
         {
-          name: 'Learner vs. Coach Mode (#coach)',
+          name: 'Waitlist Bridge and Coach Mode (#coach)',
           path: 'pae-study.html & pae-study.html#coach',
-          detail: 'Calm distraction-free Learner Mode for self-study; Coach Mode (#coach) for WIOA dashboards and bulk exports.'
+          detail: 'Start a guided lesson before placement, change practice at any time or open a teacher playlist.'
         },
         {
-          name: '237 Studio MP3s + 12-Lang Gemini TTS & Pre-Literate Audio-First Big-Button Mode',
+          name: 'Guided learning in 16 languages',
           path: 'pae-study.html',
-          detail: '12-lang Gemini TTS phrasebook + 237 studio MP3s plus Pre-Literate Audio-First Big-Button Mode and phonics decoding.'
+          detail: 'Choose a short practice or a full lesson. Use pictures, spoken English, pre-literacy activities and quiet mode.'
         },
         {
-          name: '14 Northstar Certificates',
-          path: 'pae-study.html',
-          detail: '14 self-paced Northstar digital-literacy modules with printable completion certificates and HiSET exam practice.'
+          name: 'Full study library',
+          path: 'pae-library.html',
+          detail: 'Explore the 12-language phrasebook, 237 English audio clips, 14 digital literacy modules and HiSET practice.'
         },
         {
-          name: '26 Maine DOE WIOA TVM Sign-Off & MaineSTARS CSV',
+          name: 'Teacher review record',
           path: 'pae-study.html#coach',
-          detail: 'Verify all 26 Maine DOE WIOA Teacher Verification Model units and export ready-to-upload MaineSTARS CSVs.'
+          detail: 'Review assignments together. Independent practice and the ten-hour milestone do not establish official attendance or placement.'
         },
         {
-          name: '<2-Min QR Playlists & Next Student Reset',
+          name: 'QR playlists and Next Student reset',
           path: 'pae-study.html#coach',
-          detail: 'Generate scannable <2-min QR Playlists for evening or waitlist cohorts, paired with 1-tap Next Student reset.'
+          detail: 'Print a welcome card or assign a playlist. Use Next Student reset before handing off the library.'
         }
       ],
       privacyRules: [
-        'Zero learner accounts or emails required \u2014 all 12-lang Gemini TTS phrasebook clips, 237 studio MP3s, phonics drills, and modules run 100% locally offline.',
-        'Always tap Next Student reset between lab sessions on shared PAE Chromebooks to clear session progress.',
-        'Keep MaineSTARS CSV exports strictly on authorized PAE staff drives; zero learner PII is sent over the network.'
+        'No email or sign-in is needed. Guided progress stays in this browser unless a learner saves or shares a copy.',
+        'Anyone can open an unlocked profile. Use guest practice or a code on a shared device. End the visit before switching learners.',
+        'Keep saved files private. Teacher review is voluntary. The program maintains its own attendance records.'
       ]
     },
     {

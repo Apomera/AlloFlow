@@ -79,7 +79,7 @@
       "title": "Check Before You Claim",
       "timestamp": "2026-09-06T00:10:00.000Z",
       "data": {
-        "body": "**Due:** (your teacher will tell you)\n\nBubbles are not proof. Neither is a colour change. This week you learn what actually counts as evidence that a new substance formed, and why mass that seems to disappear never really does.\n\n1. Read **Did Anything New Actually Form?**\n2. Learn the words in **Reaction Words**, then win the **Crossword** and the **Matching** game.\n3. Study the **Signs and Their Impostors** chart — it is the heart of the unit.\n4. Trace **What Happens to the Atoms** before the quiz.\n5. Sort the cards in **Chemical or Physical?**\n6. Take **Reaction Check**.\n7. Lock it in with **Remember the Two Rules**.\n8. Read **Reaction Questions Kids Ask**.\n9. Finish with **Investigation: Account for the Atoms**.\n\nYour job this week: catch one claim — an advert, a video, a classmate — that treats a sign as if it were proof. ⚗️\n\nPicture panels: Identity and rearrangement; Clues need context; Everyday reaction examples; New solids and conserved atoms. Text-free illustrations use editable captions and image-specific descriptions. Diagrams simplify scale, anatomy and processes; colors and tokens are explained in captions. Follow the lesson text for scientific context. Educator review is pending.",
+        "body": "**Due:** (your teacher will tell you)\n\nBubbles are not proof. Neither is a colour change. This week you learn what actually counts as evidence that a new substance formed, and why mass that seems to disappear never really does.\n\n1. Read **Did Anything New Actually Form?**\n2. Learn the words in **Reaction Words**. In AlloFlow, practice with the **Crossword** and the **Matching** game. On paper, sketch or explain one term in your own words.\n3. Study the **Signs and Their Impostors** chart — it is the heart of the unit.\n4. Trace **What Happens to the Atoms** before the quiz.\n5. Sort the cards in **Chemical or Physical?**\n6. Take **Reaction Check**.\n7. Lock it in with **Remember the Two Rules**.\n8. Read **Reaction Questions Kids Ask**.\n9. Finish with **Investigation: Account for the Atoms**.\n\nYour job this week: catch one claim — an advert, a video, a classmate — that treats a sign as if it were proof. ⚗️\n\nPicture panels: Identity and rearrangement; Clues need context; Everyday reaction examples; New solids and conserved atoms. Text-free illustrations use editable captions and image-specific descriptions. Diagrams simplify scale, anatomy and processes; colors and tokens are explained in captions. Follow the lesson text for scientific context. Educator review is pending.",
         "objectives": [
           {
             "id": "cr-goal-crossword",
@@ -90,7 +90,7 @@
           },
           {
             "id": "cr-goal-matching",
-            "label": "Win the Matching game",
+            "label": "Try every pair in Matching",
             "kind": "game",
             "gameType": "matching",
             "resourceRef": "cr-glossary"

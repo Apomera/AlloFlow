@@ -18,7 +18,8 @@ const read = (file) => readFileSync(file, 'utf8');
 const PAGE = 'packets-open.html';
 const SCRIPT = 'packets-open.js';
 // 2026-12-13 (47369aed58): the page also loads its live turn-in part, packets_mailbox_lite_turnin.js (same site, deferred).
-const SCRIPTS = ['packets-page.js', 'packets_studio_helpers.js', 'packets_verify_core.js', 'packets_handoff.js', 'packets_mailbox_lite_turnin.js', SCRIPT];
+const STYLES = ['packets.css', 'packets-open.css', 'packets-guided-reader.css'];
+const SCRIPTS = ['packets-page.js', 'packets_guided_reader.js', 'packets_studio_helpers.js', 'packets_verify_core.js', 'packets_handoff.js', 'packets_mailbox_lite_turnin.js', SCRIPT];
 const RULE = "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src data: blob:; font-src data:; "
   + "frame-src blob:; form-action 'none'; base-uri 'none'; connect-src https://script.google.com https://script.googleusercontent.com";
 const BRITISH = /practis|standardis|licence|colour|\bmarking\b|\bmarked\b|\btick(?:ed|s)?\b|USB stick|\bwhilst\b|\bmaths\b|favour|behaviour|\bcentre\b/i;
@@ -67,7 +68,8 @@ describe('the page as a file', () => {
     expect(head.slice(0, head.indexOf(meta)).every((node) => node.tagName === 'META')).toBe(true); // allow-raw-slice: array index lookup
     expect([...doc.querySelectorAll('script')].map((s) => s.getAttribute('src'))).toEqual(SCRIPTS);
     expect([...doc.querySelectorAll('script')].every((s) => s.defer && !s.textContent.trim())).toBe(true);
-    expect([...doc.querySelectorAll('link[rel="stylesheet"]')].map((l) => l.getAttribute('href'))).toEqual(['packets.css', 'packets-open.css']);
+    expect([...doc.querySelectorAll('link[rel="stylesheet"]')].map((l) => l.getAttribute('href'))).toEqual(STYLES);
+    expect([...doc.querySelectorAll('link[rel=icon]')].map((l) => l.getAttribute('href'))).toEqual(['packets-mark.svg']);
     expect(doc.querySelectorAll('style, [style]')).toHaveLength(0);
     for (const node of doc.querySelectorAll('*')) for (const a of node.attributes) expect(/^on/i.test(a.name), node.tagName + ' ' + a.name).toBe(false);
     // The two addresses are the class mailbox's, in the rule only; the page's own code fetches nothing.
@@ -121,10 +123,12 @@ describe('the page as a file', () => {
     for (const line of read(SCRIPT).split('\n')) if (/\bAI\b/.test(line)) expect(line.trim().startsWith('//')).toBe(true);
     // The list of files it loads is the list of files it loads.
     const loads = [...doc.querySelectorAll('details.proof li')].find((li) => li.textContent.startsWith('This page loads')).textContent;
-    // 2026-12-21: ten files and six scripts with packets_studio_helpers.js.
-    expect(loads).toContain('ten files');
-    expect(loads).toContain('six scripts');
-    for (const file of [...SCRIPTS, 'packets.css', 'packets-open.css']) expect(loads, file).toContain(file);
+    // This checkout includes the guided reader. Count the page and tab icon too.
+    expect(2 + STYLES.length + SCRIPTS.length).toBe(12);
+    expect(loads).toContain('twelve files');
+    expect(loads).toContain('three stylesheets');
+    expect(loads).toContain('seven scripts');
+    for (const file of [...SCRIPTS, ...STYLES]) expect(loads, file).toContain(file);
   });
 });
 
@@ -514,7 +518,7 @@ describe('Change this file', () => {
 });
 
 describe('where people are pointed to it', () => {
-  it('the four makers say it after saving, and the front door says it twice, briefly', () => {
+  it('the four makers, one shared file shortcut and the offline instructions point to the launcher', () => {
     // 2026-11-14 (T1): packets-open.html is named "Open a practice file or check", and all four makers take handed files.
     // 2026-11-17 (review D14 and 2.9): any device that will not open the file, and the address is filled in by the page it is on.
     const LINE = 'If the file does not open on a device (a phone, a tablet, or a school computer that will not open downloaded files), a student opens it on Open a practice file or check: apomera.github.io/AlloFlow/packets-open.html.';
@@ -528,8 +532,12 @@ describe('where people are pointed to it', () => {
     const door = parse('packets.html');
     // 2026-11-16: also a card of its own, so a student finds it on the first screens (it was only a link 3,215 px down a phone page).
     // 2026-11-18 (owner): the student's way in now leads the section, a button in its own box above the cards.
-    expect([...door.querySelectorAll('a[href="packets-open.html"]')].map((a) => [a.textContent, !!a.closest('.student-door')])).toEqual([['Open a practice file or check', true], ['Open a practice file or check', false]]);
-    expect(door.getElementById('what').textContent).toContain('On a phone or tablet, the student opens it on Open a practice file or check.');
+    const openLinks = [...door.querySelectorAll('a[href="packets-open.html"]')];
+    expect(openLinks.map(a => a.textContent)).toEqual(['Open a saved file (.html)', 'Open a practice file or check']);
+    expect(openLinks[0].closest('#practice-files')).toBeTruthy();
+    expect(openLinks[0].closest('[hidden], details')).toBeNull();
+    expect(openLinks[1].closest('#what')).toBeTruthy();
+    expect(door.getElementById('what').textContent).toContain('On a phone or tablet, visit Open a practice file or check while connected. If available, choose Save this launcher for offline use and wait for confirmation.');
     // All four makers can open a file again and take the handed file.
     for (const file of ['packets-make.html', 'packets-vocab.html', 'packets-check.html', 'packets-math-practice.html']) {
       expect([...parse(file).querySelectorAll('script')].map((s) => s.getAttribute('src')), file).toContain('packets_handoff.js');

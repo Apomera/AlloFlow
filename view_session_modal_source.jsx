@@ -573,6 +573,7 @@ function SessionModal({
   aiRoomLog = [],
   aiRoomPaused = false,
   appId: rawAppId,
+  canvasProvisionedStorage = false,
   copyToClipboard,
   connectedStudentCount = 0,
   db,
@@ -671,6 +672,7 @@ function SessionModal({
   // capability and touches no Firebase at all.
   const isCanvasManagedBackend = !isMailboxSession && !isLocalOnly
     && typeof window !== 'undefined' && window._isCanvasEnv === true;
+  const sharedCanvas = isCanvasManagedBackend && canvasProvisionedStorage === true;
   const [qrResult, setQrResult] = React.useState(null);
   const qrLabel = tr('session_modal.ui.alloflow_student_join_qr', 'AlloFlow student join QR');
   const effectiveAiPolicy = _smManagedAiBlocked() ? 'off' : studentAiPolicy;
@@ -1002,10 +1004,18 @@ function SessionModal({
             <span>{connectedStudentCount === 1 ? tr('session.projection_one_joined', '1 student joined') : tr('session.projection_many_joined', '{count} students joined', { count: formatCount(connectedStudentCount) })}</span>
           </div>
         )}
-        <p id="alloflow-session-modal-description" className="text-slate-600 mb-6 font-medium">{isLocalOnly ? _alloS2T("session_modal.ui.firebase_did_not_create_a_shareable", "Firebase did not create a shareable session. This preview stays on the teacher device.") : isMailboxSession ? _alloS2T("session_modal.ui.students_join_through_your_class_mailbox", "Students join through your Class Mailbox without accounts.") : tr('session.live_instruction', 'Share this code with students to join.')}</p>
+        <p id="alloflow-session-modal-description" className="text-slate-600 mb-6 font-medium">{isLocalOnly ? _alloS2T("session_modal.ui.firebase_did_not_create_a_shareable", "Firebase did not create a shareable session. This preview stays on the teacher device.") : isMailboxSession ? _alloS2T("session_modal.ui.students_join_through_your_class_mailbox", "Students join through your Class Mailbox without accounts.") : sharedCanvas ? tr('session.guide.canvas_materials', "Use only public lesson materials here. Leave out names and student records.") : tr('session.live_instruction', 'Share this code with students to join.')}</p>
+        {sharedCanvas && (
+          <div id="session-canvas-sharing-live" className="mb-4 rounded-xl border border-amber-300 bg-amber-50 p-3 text-start text-sm leading-relaxed text-amber-950">
+            <p>{tr('session.guide.canvas_public', "Anyone with the public link to this multi-user Canvas app can view or change its shared data. Your district does not manage this Canvas database.")}</p>
+            <p className="mt-1">{tr('session.guide.canvas_options', "For student work, choose Offline Packets or a district-managed Apps Script Mailbox or Domain Portal.")}</p>
+            <a className="font-bold underline" href="https://support.google.com/gemini/answer/16419134" target="_blank" rel="noopener noreferrer">{tr('session.guide.canvas_help', "Google’s Canvas sharing guidance")}</a>
+          </div>
+        )}
         <button
           type="button"
           data-session-copy="code"
+          aria-describedby={sharedCanvas ? 'session-canvas-sharing-live' : undefined}
           aria-label={`${activeSessionCode}. ${tr('session.click_to_copy', 'Click to Copy')}`}
           className={`w-full bg-indigo-50 border-4 border-indigo-100 rounded-2xl cursor-pointer hover:bg-indigo-100 focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 transition-colors motion-reduce:transition-none group relative ${isProjectionMode ? 'mx-auto max-w-4xl p-4 mb-4' : 'p-4 sm:p-6 mb-6'}`}
           onClick={() => handleCopyValue('code', activeSessionCode)}
@@ -1077,7 +1087,7 @@ function SessionModal({
               <li><b>{tr('session.guide.direct_badge', 'Direct · P2P')}</b>{' — '}{withMethod(
                 tr('session_modal.use_direct', 'End this session and open {method} to share pages by QR code, use timers and run quick checks without extra setup.'),
                 tr('live_share.title', 'Live Class Share (Direct P2P)'))}</li>
-              <li><b>{_alloS2T("session_modal.ui.students_who_have_gemini_access", "Students who have Gemini access:")}</b> {_alloS2T("session_modal.ui.share_your_canvas_link_as_usual", "share your Canvas link as usual, and give them the class code above to join from inside Canvas.")}</li>
+              <li><b>{_alloS2T("session_modal.ui.students_who_have_gemini_access", "Students who have Gemini access:")}</b> {_alloS2T("session_modal.ui.share_your_canvas_link_as_usual", "For an approved demo, share the Canvas link and the class code. Keep student information out of the session.")}</li>
             </ul>
             <details data-session-connection-help="true" className="mt-2 text-xs text-amber-900">
               <summary className="min-h-11 inline-flex items-center py-1 rounded cursor-pointer font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600">{tr('session.guide.test_title', 'QR or link opens, but no one joins')}</summary>

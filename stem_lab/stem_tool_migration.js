@@ -15137,7 +15137,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               'aria-label': (step === 12 ? t('stem.migration.why_year_later', 'One year later') : MONTHS[row.month]) + '. ' + t('stem.migration.why_scene_aria', 'The flock is {place}. Birds: {total}.').replace('{place}', placeName).replace('{total}', row.total) + ' ' + note },
               whyBand('north', row, early), whyBand('south', row, early),
               h('div', { className: 'mg-why-flock', 'data-at': row.place },
-                h('svg', { viewBox: '0 10 300 ' + Math.max(2, Math.ceil(birds.length / 7)) * 29, preserveAspectRatio: 'xMidYMin meet', focusable: 'false' }, birds.map(function(b, i) {
+                h('svg', { viewBox: '0 10 300 ' + Math.max(2, Math.ceil(birds.length / 7)) * 29, preserveAspectRatio: 'xMidYMin meet', focusable: 'false', 'aria-hidden': 'true' }, birds.map(function(b, i) {
                   return h('path', { key: i, d: 'M-15 5Q-8-6 0 0Q8-6 15 5Q7 0 0 5Q-7 0-15 5Z', transform: 'translate(' + b.x + ' ' + b.y + ') scale(' + (b.young ? 0.72 : 1) + ')', fill: b.young ? '#c2410c' : '#12313f', stroke: '#fff', strokeWidth: 2.4, paintOrder: 'stroke', strokeLinejoin: 'round' });
                 }))),
               h('div', { className: 'mg-why-month' }, step === 12 ? t('stem.migration.why_year_later', 'One year later') : MONTHS[row.month])),

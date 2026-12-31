@@ -97,6 +97,37 @@ describe('1. Submit Work inbox passes the fill-blank AI verdict', () => {
 });
 
 describe('2. teacher-release copies are withheld until release', () => {
+  it('requires releasing revised explanations again while preserving the same learner answers', () => {
+    const teacher = teacherQuiz();
+    const quiz = teacher.data;
+    const signature = keyQuality.feedbackSignature(quiz);
+    const approved = 'Compare the first orbit with the second.';
+    const corrected = 'The innermost orbit is the shortest distance from the Sun.';
+    quiz.deliverySettings.feedbackReleasedFor = signature;
+    quiz.feedbackReleaseKeys = keyQuality.releaseKeyPayload(quiz, signature);
+    const row = quiz.questions[0];
+    row.reviewedExplanationField = 'explanation';
+    row.explanation = approved;
+    for (const send of [live, pack]) {
+      const outdated = send(teacher);
+      expect(outdated.data.feedbackReleaseKeys).toBeUndefined();
+      expect(keyQuality.feedbackSignature(outdated.data)).toBe(signature);
+      expect(JSON.stringify(outdated)).not.toContain(approved);
+    }
+    quiz.feedbackReleaseKeys = keyQuality.releaseKeyPayload(quiz, signature);
+    for (const send of [live, pack]) {
+      const released = send(teacher);
+      const keys = released.data.feedbackReleaseKeys;
+      expect(keys.questions[0].explanation).toBe(approved);
+      const restored = keyQuality.applyReleasedKeys(released.data, keys);
+      expect(keyQuality.studentExplanation(restored.questions[0])).toBe(approved);
+      expect(JSON.stringify(released)).not.toContain('MERCURY_EXPLANATION_TEXT');
+    }
+    row.explanation = corrected;
+    expect(keyQuality.feedbackSignature(quiz)).toBe(signature);
+    for (const send of [live, pack]) expect(send(teacher).data.feedbackReleaseKeys).toBeUndefined();
+  });
+
   it('withholds the clues and new example on both delivery paths and binds them to an explicit release', () => {
     for (const timing of ['teacher-graded', 'teacher-release']) {
       const teacher = teacherQuiz(timing);
@@ -280,7 +311,11 @@ describe('4. bulk distractor edits clear keyCheck', () => {
     const quiz = teacherQuiz('immediate');
     const deps = { generatedContent: quiz, setGeneratedContent: vi.fn(), setHistory: vi.fn(), t };
     createHandlers(deps).handleQuizBulkOptionChange([{ qIdx: 0, optIdx: 0, newText: 'Jupiter' }]);
-    const updated = deps.setGeneratedContent.mock.calls[0][0];
+    const update = deps.setGeneratedContent.mock.calls[0][0];
+    const updated = typeof update === 'function' ? update(quiz) : update;
+    expect(updated.data.questions[0].options[0]).toBe('Jupiter');
+    expect(updated.data.questions.slice(1)).toEqual(quiz.data.questions.slice(1));
+    expect(deps.setHistory.mock.calls[0][0]([quiz])[0]).toEqual(updated);
     expect(updated.data.questions[0].factCheck).toBe(null);
     expect(updated.data.questions[0].keyCheck).toBe(null);
   });

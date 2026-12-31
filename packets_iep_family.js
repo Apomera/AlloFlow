@@ -287,7 +287,21 @@
   };
 
   var RTL_LANGS = { ar: true, fa: true, ps: true, ur: true };
-  var languages = Object.keys(TEXT).map(function (code) { return { code: code, name: TEXT[code][0] }; });
+  function dirOf(lang) { return RTL_LANGS[lang] ? 'rtl' : 'ltr'; }
+  var languages = Object.keys(TEXT).map(function (code) { return { code: code, name: TEXT[code][0], dir: dirOf(code) }; });
+  function preview(language) {
+    var code = typeof language === 'string' && Object.prototype.hasOwnProperty.call(TEXT, language) ? language : 'en';
+    var entry = TEXT[code];
+    return {
+      code: code,
+      name: entry[0],
+      dir: dirOf(code),
+      title: entry[1],
+      intro: entry[2],
+      note: entry[8],
+      ask: entry[14]
+    };
+  }
   function count(x) { return Number.isSafeInteger(x) && x >= 0 && x <= 100000000; }
   function fraction(row) {
     return row && count(row.right) && count(row.total) && row.total && row.right <= row.total ? row.right + ' / ' + row.total : '—';
@@ -301,7 +315,6 @@
     var mathRatio = fraction(a.mathPathway), mathStepText = stepOf20(a.mathStep);
     var hasMathPathway = mathRatio !== '—' || mathStepText !== '—';
     var cols = code === 'en' ? [code] : [code, 'en'];
-    function dirOf(lang) { return RTL_LANGS[lang] ? 'rtl' : 'ltr'; }
     function pair(index, tag, cls) {
       return '<div class="pair ' + cls + '">' + cols.map(function (lang) {
         return '<' + tag + ' lang="' + lang + '" dir="' + dirOf(lang) + '">' +
@@ -316,27 +329,27 @@
     }
     var mathRowsHtml = '';
     if (hasMathPathway) {
-      if (mathRatio !== '—') mathRowsHtml += '<div class="row">' + mathPair(0, 'p', 'metric') + '<b dir="ltr">' + mathRatio + '</b></div>';
-      if (mathStepText !== '—') mathRowsHtml += '<div class="row">' + mathPair(1, 'p', 'metric') + '<b dir="ltr">' + mathStepText + '</b></div>';
+      if (mathRatio !== '—') mathRowsHtml += '<div class="row">' + mathPair(0, 'p', 'metric') + '<b lang="en" dir="ltr">' + mathRatio + '</b></div>';
+      if (mathStepText !== '—') mathRowsHtml += '<div class="row">' + mathPair(1, 'p', 'metric') + '<b lang="en" dir="ltr">' + mathStepText + '</b></div>';
     }
-    return '<!doctype html><html lang="' + code + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+    return '<!doctype html><html lang="' + code + '"' + (code === 'en' ? '' : (' dir="' + dirOf(code) + '"')) + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
       '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; connect-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; object-src \'none\'">' +
       '<meta name="referrer" content="no-referrer">' +
       '<title>' + TEXT[code][1] + '</title><style>:root{color-scheme:light}@page{margin:12mm}body{font:1rem/1.4 system-ui,sans-serif;color:#142e3d;background:#fff;max-width:54rem;margin:1.5rem auto;padding:0 1rem;overflow-wrap:anywhere}' +
       '.pair{display:grid;grid-template-columns:repeat(' + cols.length + ',minmax(0,1fr));gap:1rem}p,h1,h2{margin:.24em 0}h1{font-size:1.4em}h2{font-size:1.06em;color:#10534a}' +
       'header{border-top:5px solid #14645d;padding-top:.4em}.row{display:grid;align-items:center;gap:1em;grid-template-columns:1fr auto;border-bottom:1px solid #b3c3c7}.row b{font-variant-numeric:tabular-nums;white-space:nowrap}' +
       '.note{font-size:.92em;color:#364f5e;margin:.45em 0}.question{font-weight:600;align-items:start;padding:.5em 0 1.95em;border-bottom:1px solid #55737e;break-inside:avoid}.ask{padding:.7em .8em;margin-top:1em;border:1px solid #14645d;break-inside:avoid;row-gap:0}.ask:after{content:"";grid-column:1/-1;min-height:1.6em;border-bottom:1px solid #55737e}' +
-      '@media screen and (max-width:640px){.pair{grid-template-columns:1fr;gap:.15em}.question{padding-bottom:1em}}@media (forced-colors:active){header,.row,.question,.ask{border-color:CanvasText}}@media print{body{font-size:10.5pt;line-height:1.3;margin:0;padding:0;color:#000;background:#fff}h2,.note{color:#000}.row{break-inside:avoid}}</style></head>' +
+      '@media screen and (max-width:640px){.pair{grid-template-columns:1fr;gap:.15em}.question{padding-bottom:1em}}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}@media (forced-colors:active){body,header,.row,.question,.ask{background:Canvas;color:CanvasText;border-color:CanvasText}}@media print{body{font-size:10.5pt;line-height:1.3;margin:0;padding:0;color:#000;background:#fff}h2,.note{color:#000}.row{break-inside:avoid}}</style></head>' +
       '<body><header>' + pair(1, 'h1', 'title') + pair(2, 'p', 'intro') + '</header><main>' +
-      (a.sample === true ? '<p lang="en"><strong>SAMPLE · ' + 'DEMO</strong></p>' : '') + pair(3, 'h2', 'label') +
-      values.map(function (v, i) { return '<div class="row">' + pair(i + 4, 'p', 'metric') + '<b dir="ltr">' + v + '</b></div>'; }).join('') +
+      (a.sample === true ? '<p lang="en" dir="ltr"><strong>SAMPLE · ' + 'DEMO</strong></p>' : '') + pair(3, 'h2', 'label') +
+      values.map(function (v, i) { return '<div class="row">' + pair(i + 4, 'p', 'metric') + '<b lang="en" dir="ltr">' + v + '</b></div>'; }).join('') +
       mathRowsHtml +
       pair(8, 'p', 'note') + (hasMathPathway ? mathPair(2, 'p', 'note') : '') +
       [9, 10, 11, 12, 13].map(function (i) { return pair(i, 'p', 'question'); }).join('') +
       pair(14, 'p', 'ask') + '</main></body></html>';
   }
 
-  var api = { languages: languages, build: build };
+  var api = { languages: languages, dirOf: dirOf, preview: preview, build: build };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.AlloIepFamily = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -2740,7 +2740,7 @@ function _alloE2T(key, fallback, params) {
       const _htmlName = _alloExportFilename(htmlContent, 'alloflow-export');
       if (_teacherKeyOnly) {
         await _alloDownloadFiles([{ name: _htmlName + '-TEACHER-KEY.html', blob: new Blob([htmlContent], { type: 'text/html;charset=utf-8' }) }]);
-        if (history?.length) _alloOfferProjectBackupDownload({ name: _htmlName + '-project.json', blob: new Blob([JSON.stringify(history, null, 2)], { type: 'application/json' }) });
+        if (history?.length) _alloOfferProjectBackupDownload({ name: _htmlName + '-project.json', blob: new Blob([JSON.stringify(history, null, 2)], { type: 'application/json;charset=utf-8' }) });
         if (addToast) addToast(_alloE2T("export_handlers.ui.teacher_requested", "Private teacher key download requested. Keep this file separate from the student copy."), 'success');
         setShowExportPreview(false);
         return true;

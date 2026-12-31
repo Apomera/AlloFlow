@@ -17,7 +17,6 @@ window.StemLab = window.StemLab || {
 if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth'))) {
 (function() {
   'use strict';
-  (function(){if(typeof document==='undefined'||!document.head||document.getElementById('allo-musicsynth-mob200-css'))return;var _m=document.createElement('style');_m.id='allo-musicsynth-mob200-css';_m.textContent="@media screen and (max-width:480px){[data-stem-tool-shell=\"musicSynth\"],[data-stem-tool-shell=\"musicSynth\"] :is(main,section,article,div,label,form,fieldset,nav,header,aside,ul,li){box-sizing:border-box;min-width:0;max-width:100%}[data-stem-tool-shell=\"musicSynth\"] .flex{flex-wrap:wrap}[data-stem-tool-shell=\"musicSynth\"] .grid{grid-template-columns:minmax(0,1fr)}[data-stem-tool-shell=\"musicSynth\"] table{display:block;max-width:100%;overflow-x:auto}[data-stem-tool-shell=\"musicSynth\"] .whitespace-nowrap{white-space:normal}[data-stem-tool-shell=\"musicSynth\"] :is(select,input,textarea){box-sizing:border-box;max-width:100%;min-width:0}[data-stem-tool-shell=\"musicSynth\"] :is(h1,h2,h3,h4,th,td,p,span,button,a,[role=\"tab\"],summary,details,li){max-width:100%;min-width:0;overflow-wrap:anywhere;word-break:break-word}[data-stem-tool-shell=\"musicSynth\"] :is(button,a){white-space:normal}}";document.head.appendChild(_m);})();
   // ── Reduced motion CSS (WCAG 2.3.3) — shared across all STEAM Lab tools ──
   // Contrast theme: hovered buttons, owned by this tool (allo-music-hc-extra-css).
   (function() {
@@ -25,7 +24,6 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
     var st = document.createElement('style');
     st.id = 'allo-music-hc-extra-css';
     st.textContent = ".theme-contrast [data-stem-tool-shell=\"musicSynth\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h){background-color:#00ff00!important;background-image:none!important;color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"musicSynth\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *{color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"musicSynth\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *:not(:empty):not(svg,svg *,canvas,img,video){background-color:#00ff00!important;background-image:none!important}";
-    st.textContent += '@media (forced-colors: active) { [data-stem-tool-shell="musicSynth"] :is(button,[role="tab"]):is([aria-pressed="true"],[aria-selected="true"],[aria-current]:not([aria-current="false"]),[data-active="true"]) { background: Highlight !important; color: HighlightText !important; border-color: Highlight !important; outline: 2px solid Highlight !important; outline-offset: 2px !important; forced-color-adjust: auto; } [data-stem-tool-shell="musicSynth"] :is(button,[role="tab"]):is([aria-pressed="true"],[aria-selected="true"],[aria-current]:not([aria-current="false"]),[data-active="true"]) * { color: HighlightText !important; -webkit-text-fill-color: HighlightText !important; } }';
     document.head.appendChild(st);
   })();
   (function() {
@@ -154,15 +152,26 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
     var st = document.createElement('style');
     st.id = 'allo-music-compact-css';
     st.textContent = [
-      '.allo-music-tool{container-type:inline-size}',
-      '.mus-launcher-fold{margin-bottom:6px;border-radius:12px;border:1px solid rgba(192,132,252,0.42);background:linear-gradient(135deg,#130a2b 0%,#28124d 58%,#3a134e 100%);color:#f5f3ff;overflow:hidden}',
-      '.mus-launcher-fold>summary{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 10px;min-height:40px;font-size:12px;font-weight:700}',
+      '.allo-music-tool{container-type:inline-size;overflow-x:clip}',
+    // At large text sizes let each group reflow. Keep the value next to its
+    // label, with the full track available for the slider on the next line.
+    '@container (max-width:25rem){' +
+      '.allo-music-tool .mus-tuning>.flex,.allo-music-tool .mus-wrap{max-width:100%;flex-wrap:wrap;row-gap:6px;overflow-wrap:anywhere}' +
+      '.allo-music-tool .mus-wrap>*{max-width:100%}.allo-music-tool .mus-parameter{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 6px}' +
+      '.allo-music-tool .mus-parameter>span{width:auto;overflow-wrap:anywhere}.allo-music-tool .mus-parameter input{grid-area:2/1/3/3;min-width:0;width:100%}' +
+      '.allo-music-tool .mus-waves{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.allo-music-tool .mus-waves button{overflow-wrap:anywhere}' +
+      '.allo-music-tool .mus-clap{padding-inline:min(.75rem,10px)}' +
+      '.allo-music-tool select:not([multiple]):not([size]){max-width:100%;padding-right:24px;background-size:16px;background-position:right 4px center}}',
+      '.mus-launcher-fold{margin-bottom:4px;border-radius:12px;border:1px solid rgba(192,132,252,0.42);background:linear-gradient(135deg,#130a2b 0%,#28124d 58%,#3a134e 100%);color:#f5f3ff;overflow:hidden}',
+      '.mus-launcher-fold>summary{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:4px 10px;min-height:36px;font-size:12px;font-weight:700}',
       '.mus-launcher-fold>summary::-webkit-details-marker{display:none}',
       '.mus-launcher-fold>summary .mus-fold-pill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;background:rgba(15,10,34,0.82);border:1px solid rgba(216,180,254,0.34);color:#f3e8ff;font-size:11px;font-weight:700;white-space:nowrap}',
       '.mus-launcher-fold>summary .mus-fold-cta{margin-left:auto;display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:8px;background:rgba(147,51,234,0.36);border:1px solid rgba(240,171,252,0.52);color:#faf5ff;font-size:11px;font-weight:800;white-space:nowrap}',
       '.mus-launcher-fold[open]>summary{border-bottom:1px solid rgba(216,180,254,0.22)}',
       '.mus-launcher-fold>.mus-studio-hero{margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:10px!important}',
-      '.allo-music-tool [data-study-stage]{margin-bottom:8px}',
+      '.allo-music-tool [data-study-stage]{margin-bottom:6px}',
+      '@media(forced-colors:active){.allo-music-tool [data-music-dsp-bench]{background:Canvas!important;color:CanvasText!important;border:1px solid CanvasText!important}.allo-music-tool [data-music-dsp-bench] button{background:ButtonFace!important;color:ButtonText!important;border:1px solid ButtonText!important}.allo-music-tool [data-music-dsp-bench] button[aria-pressed="true"]{background:Highlight!important;color:HighlightText!important;border-color:Highlight!important}}',
+      '@media(prefers-reduced-motion:reduce){.allo-music-tool [data-music-dsp-bench] *{transition:none!important;animation:none!important}}',
       '.theme-contrast [data-stem-tool-shell="musicSynth"] .mus-launcher-fold{background:#000!important;background-image:none!important;border:2px solid #ffff00!important;color:#ffff00!important}',
       '.theme-contrast [data-stem-tool-shell="musicSynth"] .mus-launcher-fold>summary .mus-fold-pill,.theme-contrast [data-stem-tool-shell="musicSynth"] .mus-launcher-fold>summary .mus-fold-cta{background:#000!important;border-color:#ffff00!important;color:#ffff00!important}',
       '@container(max-width:520px){.allo-music-tool [data-study-stage]>[role="group"]{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}.allo-music-tool [data-study-stage]>[role="group"] button{min-height:40px!important;padding:4px 6px!important;font-size:12px!important;overflow-wrap:normal!important;word-break:keep-all!important}.mus-launcher-fold>summary .mus-fold-hide-sm{display:none!important}.mus-launcher-fold>summary .mus-fold-cta{margin-left:0}}'
@@ -1311,107 +1320,6 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
       return { bpm: tempo, beatsPerBar: per, windowSec: win, secPerBeat: secPerBeat, beats: beats };
     }
 
-    // Pure fractional-delay Karplus-Strong plucked-string synthesizer (offline/WebAudio buffer).
-    // Bypasses Web Audio's 128-sample feedback-loop render-quantum floor (~344 Hz cap) via
-    // 4-point cubic Lagrange interpolation + 1-pole brightness loop filter + phase-delay compensation.
-    function synthesizeKarplusStrong(freq, sampleRate, durationSec, brightness, damping) {
-      var f = Number(freq);
-      if (!isFinite(f) || f < 20) f = 220;
-      if (f > 8000) f = 8000;
-      var sr = Number(sampleRate);
-      if (!isFinite(sr) || sr < 8000) sr = 44100;
-      var dur = Number(durationSec);
-      if (!isFinite(dur) || dur <= 0) dur = 2.5;
-      dur = Math.max(0.05, Math.min(8, dur));
-      var br = brightness == null ? 0.8 : clampNum(brightness, 0.8, 0.05, 1.0);
-      var dmp = damping == null ? 0.996 : clampNum(damping, 0.996, 0.9, 0.9995);
-
-      var totalSamples = Math.max(64, Math.round(sr * dur));
-      var out = new Float32Array(totalSamples);
-      // 1-pole loop lowpass: y[n] = (1 - alpha)*x[n] + alpha*x[n-1]; phase delay at DC is alpha samples.
-      var alpha = 0.5 * (1 - 0.58 * br);
-      var period = sr / f;
-      var delayExact = Math.max(2.01, period - alpha);
-      var M = Math.floor(delayExact);
-      var u = delayExact - M;
-      // 4-point cubic Lagrange weights at t = 1 + u on nodes {0, 1, 2, 3}
-      var t = 1 + u;
-      var w0 = ((t - 1) * (t - 2) * (t - 3)) / -6;
-      var w1 = (t * (t - 2) * (t - 3)) / 2;
-      var w2 = (t * (t - 1) * (t - 3)) / -2;
-      var w3 = (t * (t - 1) * (t - 2)) / 6;
-
-      // Ring buffer sized to power of 2 >= M + 8
-      var bufLen = 16;
-      while (bufLen < M + 8) bufLen <<= 1;
-      var bufMask = bufLen - 1;
-      var ring = new Float32Array(bufLen);
-
-      // Deterministic-seeded zero-mean noise burst filling one string period (warm pick-shaped excitation)
-      var excLen = Math.max(2, Math.min(bufLen - 4, Math.round(period)));
-      var seed = (Math.round(f * 100) ^ 0x5f3759df) >>> 0;
-      var meanVal = 0;
-      for (var ei = 0; ei < excLen; ei++) {
-        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-        var rnd = (seed / 2147483648) - 1;
-        ring[ei] = rnd;
-        meanVal += rnd;
-      }
-      meanVal /= excLen;
-      var lpExc = 0;
-      var excSmooth = 0.18 + 0.55 * br;
-      for (var ej = 0; ej < excLen; ej++) {
-        var centered = ring[ej] - meanVal;
-        lpExc += excSmooth * (centered - lpExc);
-        ring[ej] = lpExc * 0.85;
-      }
-
-      // Frequency-compensated loop feedback gain so C2..C7 all sustain naturally
-      var targetPerSec = Math.pow(dmp, 260);
-      var loopGain = Math.min(0.9997, Math.max(0.92, Math.pow(targetPerSec, 1 / f)));
-      var prevDelayed = 0;
-      var warmthState = 0;
-      var warmthCoeff = Math.min(0.98, Math.max(0.15, (2 * Math.PI * Math.min(f * (3 + 5 * br), sr * 0.42)) / sr));
-      var fadeSamples = Math.min(Math.round(sr * 0.025), Math.floor(totalSamples * 0.1));
-      var fadeStart = totalSamples - fadeSamples;
-
-      var writeIdx = excLen;
-      for (var n = 0; n < totalSamples; n++) {
-        var sample;
-        if (n < excLen) {
-          sample = ring[n];
-          prevDelayed = sample;
-        } else {
-          var s0 = ring[(writeIdx - (M - 1)) & bufMask];
-          var s1 = ring[(writeIdx - M) & bufMask];
-          var s2 = ring[(writeIdx - (M + 1)) & bufMask];
-          var s3 = ring[(writeIdx - (M + 2)) & bufMask];
-          var delayed = w0 * s0 + w1 * s1 + w2 * s2 + w3 * s3;
-          var filtered = ((1 - alpha) * delayed + alpha * prevDelayed) * loopGain;
-          prevDelayed = delayed;
-          ring[writeIdx & bufMask] = filtered;
-          writeIdx++;
-          sample = filtered;
-        }
-        warmthState += warmthCoeff * (sample - warmthState);
-        var envMul = n >= fadeStart ? (totalSamples - n) / Math.max(1, fadeSamples) : 1;
-        out[n] = warmthState * envMul;
-      }
-      return out;
-    }
-
-    // Pure swing step-duration helper (musical swing: downbeat->offbeat is LONGER 1+swing,
-    // offbeat->next downbeat is SHORTER 1-swing, preserving total 2-step beat duration).
-    function computeSequencerStepDelayMs(bpm, swingInput, step) {
-      var safeB = pureSafeBPM(bpm);
-      var baseMs = (60000 / safeB) / 4;
-      var swingPct = pureSafeSwingFraction(swingInput);
-      var isDownbeat = ((step % 2) + 2) % 2 === 0;
-      var delay = isDownbeat ? baseMs * (1 + swingPct) : baseMs * (1 - swingPct);
-      if (!isFinite(delay) || delay < 10) delay = 10;
-      return delay;
-    }
-
     var engine = {
       version: 'wave32',
       NOTE_NAMES: PURE_NOTE_NAMES.slice(),
@@ -1436,8 +1344,6 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
       scoreRhythm: scoreRhythmFn,
       computeFourierSpectrum: computeFourierSpectrum,
       computeTuningBeats: computeTuningBeats,
-      synthesizeKarplusStrong: synthesizeKarplusStrong,
-      computeSequencerStepDelayMs: computeSequencerStepDelayMs,
       oscSample: pureOscSample,
       wavePicture: wavePicture,
       harmonicStack: harmonicStack,
@@ -2284,7 +2190,6 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
         '<p class="foot">' + vsrEsc(t('stem.music.rg_print_foot', 'To hear one: open Rhythm Clap-Back in the AlloFlow Music Lab, choose the same level, time signature and length, and type its exercise code.')) + '</p>' +
         '</div></body></html>';
       if (w && !w.closed) {
-        try { w.opener = null; } catch (_) {}
         w.document.open(); w.document.write(html); w.document.close();
         setTimeout(function () { try { if (w && !w.closed) w.print(); } catch (_) {} }, 250);
         return 'opened';
@@ -2292,9 +2197,9 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
       var url = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
       var a = document.createElement('a');
       a.href = url; a.download = 'rhythm-' + codes[0] + '.html';
-      var okD = false;
-      try { document.body.appendChild(a); a.click(); okD = true; } finally { if (a.parentNode) a.parentNode.removeChild(a); setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, okD ? 2000 : 0); }
-      return okD ? 'downloaded' : 'failed';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+      return 'downloaded';
     }, function (e) {
       holder.remove();
       try { if (w && !w.closed) w.close(); } catch (x) { /* gone */ }
@@ -2769,6 +2674,592 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
     }
   };
 
+  // A physical keyboard layout always runs low to high from left to right.
+  // Split at the octave on narrow containers so the high notes stay reachable.
+  var MUSIC_KEYS_CSS = [
+    '.mus-piano{container-type:inline-size;margin:6px 0 8px;min-width:0}',
+    '.mus-piano .mus-instrument{background:linear-gradient(120deg,#241943,#332063 50%,#1a2548);color:#fff;border:1px solid #675395;border-radius:16px;padding:10px 12px;box-shadow:0 6px 16px #19174421}',
+    '.mus-piano .mus-echo{display:grid;grid-template-columns:minmax(180px,1fr) minmax(200px,1.08fr) auto;gap:8px 16px;align-items:center;margin:0 2px 8px}',
+    '.mus-piano .mus-echo h4{display:flex;align-items:center;gap:8px;font-size:1.05rem;line-height:1.3;font-weight:800;color:#fff;margin:0 0 5px}',
+    '.mus-piano .mus-echo-copy{font-size:.84rem;line-height:1.45;color:#ebe5ff;overflow-wrap:anywhere}',
+    '.mus-piano .mus-echo-tempo{margin-top:5px;font-size:.8rem;font-weight:750;line-height:1.35;color:#f1eeff;font-variant-numeric:tabular-nums}',
+    '.mus-piano .mus-echo-tempo label,.mus-piano .mus-echo-tempo div{display:flex;gap:9px;align-items:center;min-width:0;overflow-wrap:anywhere}',
+    '.mus-piano .mus-echo-tempo label{flex-wrap:wrap}.mus-piano .mus-echo-tempo input{accent-color:#91f1da;flex:1 1 64px;width:64px;min-width:48px;min-height:32px;margin:0;cursor:pointer}.mus-piano .mus-echo-tempo input:focus-visible{outline:2px solid #ffeb91;outline-offset:1px;border-radius:4px}',
+    '.mus-piano .mus-echo-tempo .mus-beatline{display:flex;flex:1;align-items:center;min-width:0;height:14px;gap:3px}.mus-piano .mus-beatline i{height:7px;background:#aa99de;border-radius:3px}.mus-piano .mus-beatline i[data-hit]{background:#91f1da}.mus-piano .mus-beatline i[data-current]{height:13px;background:#ffeb91;outline:1px solid #fff;outline-offset:1px}',
+    '@media(forced-colors:active){.mus-piano .mus-beatline i{forced-color-adjust:none;background:CanvasText!important}.mus-piano .mus-beatline i[data-current]{background:Highlight!important;outline-color:Highlight}}',
+    '.mus-piano .mus-echo-track{padding:7px 4px 3px;border-radius:12px;background:#110e2a80;box-shadow:inset 0 0 0 1px #cac4ff35}',
+    '.mus-piano .mus-echo-track svg{display:block;width:100%;height:40px}',
+    '.mus-piano .mus-contour{position:relative}.mus-piano .mus-contour i{position:absolute;transform:translate(-50%,-50%);width:13px;height:13px;border-radius:50%;background:#eee9ff;border:1.5px solid #251d44;text-align:center;font:900 10px/11px system-ui}',
+    '.mus-piano .mus-contour i[data-hit]{background:#81f8dc;color:#124838!important}.mus-piano .mus-contour i[data-current]{background:#ffeb91;outline:2px solid #ffeb91;outline-offset:2px}',
+    '.mus-piano .mus-echo-track ol{display:flex;list-style:none;padding:0;margin:1px 0 0;color:#ddd6fe;font-variant-numeric:tabular-nums}',
+    '.mus-piano .mus-echo-track li{flex:1;text-align:center;font-size:.78rem;font-weight:700;line-height:1.55;white-space:normal;overflow-wrap:anywhere}',
+    '.mus-piano .mus-echo-track li[aria-current]{color:#fff5a3;text-decoration:underline;text-underline-offset:3px}',
+    '.mus-piano .mus-echo-track li[data-hit]{color:#81f8dc}',
+    '.mus-piano .mus-actions{display:flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:240px}',
+    '.mus-piano .mus-actions button,.mus-piano .mus-actions select{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;border:1px solid #aca3d7;background:#312758;color:#fff;font-size:.82rem;line-height:1.25;font-weight:700;border-radius:10px;padding:6px 12px;cursor:pointer;max-width:100%;flex:1 1 auto}',
+    '.mus-piano .mus-actions select{padding-right:24px;color-scheme:dark}',
+    '.mus-piano .mus-actions .mus-action-main{background:#91f1da;color:#122346;border-color:#91f1da}',
+    '.mus-piano .mus-actions button:hover{box-shadow:inset 0 0 0 2px currentColor}',
+    '.mus-piano .mus-actions :focus-visible{outline:3px solid #ffe681;outline-offset:2px}',
+    '.mus-piano .mus-actions button:disabled{opacity:.72;cursor:default;border-style:dashed}.mus-piano .mus-actions button:disabled:hover{box-shadow:none}.mus-piano .mus-echo-track li{min-width:0;flex:1 1 0}.mus-piano .mus-echo-track li>*{margin:0 auto;border:1px dashed #8983ab;width:calc(100% - 4px);max-width:54px;min-height:40px;display:grid;place-items:center;border-radius:8px;font-size:inherit;font-weight:800}.mus-piano .mus-echo-track li>button{border:1px solid #b9adec;background:#392f5f;color:#fff;cursor:pointer}.mus-piano .mus-echo-track button[aria-pressed=true]{background:#ffeb91;color:#271747;text-decoration:underline;text-underline-offset:3px}.mus-piano .mus-echo-track button:focus-visible{outline:2px solid #fff;outline-offset:1px}.mus-piano .mus-echo-track [data-outside]{text-decoration:line-through 2px}.mus-piano[data-mus-contrast] .mus-echo-track button[aria-pressed=true]{outline:2px solid #ff0;outline-offset:-4px}',
+    '.mus-piano .mus-lengths{display:flex;align-items:center;min-height:calc(1.3em + 7px);margin:5px 0;color:#c5f8f0;font-size:.75rem;font-weight:800;text-align:center;line-height:1.3}.mus-piano .mus-lengths span{flex:1;min-width:0}.mus-piano .mus-lengths i{display:block;height:5px;border-radius:3px;background:currentColor;margin:0 auto 2px}.mus-piano .mus-lengths span[data-current]{color:#ffeb91;text-decoration:underline}',
+    '.mus-piano .mus-pulse{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px;color:#eeeaff;font-size:.8rem;line-height:1.4;padding:0 2px 3px}.mus-piano .mus-pulse strong{text-align:center;overflow-wrap:anywhere}.mus-piano .mus-pulse button{min-width:42px;min-height:40px;background:#392f5f;color:#fff;cursor:pointer;font-weight:800;border-radius:9px;border:1px solid #b9adec;padding:3px 7px;font-size:.9rem}',
+    '@media(forced-colors:active){.mus-piano .mus-lengths i{background:CanvasText!important;forced-color-adjust:none}.mus-piano .mus-pulse button[aria-pressed=true]{outline:2px solid Highlight;outline-offset:-4px}}',
+    '.mus-piano .mus-keybed,.mus-piano .mus-octave{display:flex;position:relative;min-width:0;gap:2px}',
+    '.mus-piano .mus-keybed{background:#110d25;box-shadow:0 1px 0 #ffffff40;border-radius:10px;padding:5px}',
+    '.mus-piano .mus-octave{flex:1 1 0;height:110px}',
+    '.mus-piano .mus-note{box-sizing:border-box;flex:1 1 0;align-items:center;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;min-width:0;line-height:1.1;background:linear-gradient(#e1dff0,#fff 56%,#f9faff);color:#272240;border-radius:3px 3px 8px 8px;padding:0 0 12px;box-shadow:inset 0 -5px #c6c8df;cursor:pointer;touch-action:none;user-select:none;font-size:.81rem;font-weight:800;position:relative}',
+    '.mus-piano .mus-sharp{position:absolute;top:0;z-index:2;height:55%;width:9.5%;background:linear-gradient(#0d1023,#393655 72%,#1b1a32);box-shadow:inset 0 -5px #080718,0 3px 4px #0a0c2455;color:#fff;font-size:.72rem}',
+    '.mus-piano .mus-note kbd{font:700 .7rem/1.35 system-ui;text-transform:uppercase;min-width:18px;border-radius:4px;text-align:center;background:#e5e4f2;color:#45405e}',
+    '.mus-piano .mus-sharp kbd{color:#efeaff;background:#534e70}',
+    '.mus-piano .mus-note .mus-dot{height:6px;width:6px;border-radius:50%;background:#9070cc}',
+    '.mus-piano .mus-sharp .mus-dot{background:#c5b6fa}',
+    '.mus-piano .mus-note[data-root] .mus-dot{border-radius:2px;width:14px;background:#7b39bd}',
+    '.mus-piano .mus-sharp[data-root] .mus-dot{background:#c5b6fa}',
+    '.mus-piano .mus-note[aria-disabled=true]{cursor:default;background:#c4c5d6;color:#48495f;box-shadow:inset 0 -5px #a2a4b9}',
+    '.mus-piano .mus-sharp[aria-disabled=true]{background:#464658;color:#ececf9;box-shadow:inset 0 -5px #292837}',
+    '.mus-piano .mus-note[aria-disabled=true] kbd{visibility:hidden}',
+    '.mus-piano .mus-note[data-mus-next]{background:linear-gradient(#ffe488,#ffefb4);box-shadow:inset 0 -5px #cd8a18;color:#462715}',
+    '.mus-piano .mus-note[data-mus-next] .mus-dot{width:0;height:0;background:transparent;border-radius:0;border:6px solid transparent;border-bottom:0;border-top:7px solid #783701}',
+    '.mus-piano .mus-note[aria-pressed=true],.mus-piano .mus-note[data-demo]{background:linear-gradient(#48caaa,#bafdeb);color:#102b32;box-shadow:inset 0 -3px #16907d}',
+    '.mus-piano .mus-note:focus-visible{outline:3px solid #1561eb!important;outline-offset:-4px!important}',
+    '.mus-piano .mus-sharp:focus-visible{outline-color:#f85895!important}',
+    '.mus-piano[data-mus-contrast] .mus-instrument,.mus-piano[data-mus-contrast] .mus-echo-track{background:#000;border:1px solid #ff0}',
+    '.mus-piano[data-mus-contrast] .mus-keybed .mus-note{background:#fff!important;border:1px solid #000;box-shadow:none}',
+    '.mus-piano[data-mus-contrast] .mus-keybed .mus-note>span,.mus-piano[data-mus-contrast] .mus-keybed .mus-note kbd{color:#000!important;background-color:transparent}',
+    '.mus-piano[data-mus-contrast] .mus-keybed .mus-note .mus-dot{background:#000}.mus-piano[data-mus-contrast] .mus-keybed .mus-sharp .mus-dot{background:#fff}',
+    '.mus-piano[data-mus-contrast] .mus-keybed .mus-sharp{background:#000!important;border-color:#fff}',
+    '.mus-piano[data-mus-contrast] .mus-keybed .mus-sharp>span,.mus-piano[data-mus-contrast] .mus-keybed .mus-sharp kbd{color:#fff!important}',
+    '.mus-piano[data-mus-contrast] .mus-keybed .mus-note[data-mus-next]{background:#ff0!important}.mus-piano[data-mus-contrast] .mus-keybed .mus-note[data-mus-next] .mus-dot{background:none;border-top-color:#000}',
+    '.mus-piano[data-mus-contrast] .mus-keybed .mus-note:is([aria-pressed=true],[data-demo]){background:#0f0!important}',
+    '.mus-piano[data-mus-contrast] .mus-keybed .mus-note:is([data-mus-next],[data-demo],[aria-pressed=true])>*{color:#000!important}',
+    '.mus-piano[data-mus-contrast] .mus-keybed .mus-note[aria-disabled=true]>span{text-decoration:line-through}',
+    '.mus-piano .mus-tuning,.mus-piano .mus-presets{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-top:6px}',
+    '.mus-piano .mus-tuning button,.mus-piano .mus-tuning select,.mus-piano .mus-presets button{min-height:32px;min-width:32px;font-size:.78rem;max-width:100%}',
+    '.mus-piano .mus-presets button{flex:1 0 auto}',
+    '@media(hover:hover){.mus-piano .mus-note:not([aria-disabled=true]):hover{outline:2px solid #9263ff;outline-offset:-3px}}',
+    '@media(pointer:coarse){.mus-piano .mus-keybed kbd{display:none}.mus-piano .mus-note{gap:6px;padding-bottom:14px}.mus-piano .mus-sharp{padding-bottom:11px}}',
+    '@container(max-width:810px){.mus-piano .mus-echo{grid-template-columns:1fr 1fr;gap:10px}.mus-piano .mus-actions{max-width:none;grid-column:1/-1}}',
+    '@container(max-width:625px){.mus-piano .mus-keybed{flex-direction:column;gap:7px}.mus-piano .mus-octave{flex:0 0 134px}.mus-piano .mus-note{padding-bottom:9px;gap:2px}.mus-piano .mus-instrument{padding:10px}.mus-piano .mus-echo{grid-template-columns:minmax(0,1fr);margin:0 0 10px}.mus-piano .mus-echo-track svg{height:36px}.mus-piano .mus-actions button,.mus-piano .mus-actions select{min-height:42px;padding-inline:9px}.mus-piano .mus-tuning button,.mus-piano .mus-tuning select,.mus-piano .mus-presets button{min-height:40px}}',
+    '.mus-piano .mus-echo-track li>button,.mus-piano .mus-echo-track li>span{min-height:44px}',
+    '@container(max-width:625px){.mus-piano [data-music-echo=edit]{row-gap:6px;margin-bottom:7px}.mus-piano [data-music-echo=edit] .mus-echo-tempo{margin-top:3px}.mus-piano [data-music-echo=edit] .mus-echo-track svg{height:32px}.mus-piano [data-music-echo=edit]+.mus-keybed .mus-octave{flex-basis:128px}}',
+    '@container(max-width:365px){.mus-piano .mus-instrument{padding:7px}.mus-piano .mus-keybed{padding:4px}.mus-piano .mus-sharp{width:10.6%;margin-left:-.55%;font-size:.65rem}.mus-piano .mus-echo-track li{font-size:.72rem}}',
+    // Keep each note in the same column as its pitch and duration.
+    '.mus-piano .mus-echo-track li>*{grid-template-columns:minmax(0,1fr);padding-inline:0;white-space:normal;overflow-wrap:anywhere}',
+    '.mus-piano .mus-note>span:not(.mus-dot){max-width:100%;text-align:center;overflow-wrap:anywhere}',
+    // At larger text sizes keep the accidental with the letter and line up the octaves.
+    '@container (max-width:15rem){.mus-piano .mus-keybed .mus-octave{min-height:5.8rem}.mus-piano .mus-keybed .mus-sharp{font-size:.58rem}.mus-piano .mus-octave-num{display:block}}',
+    '@media(forced-colors:active){.mus-piano .mus-instrument .mus-keybed [role=button].mus-note{border:1px solid ButtonText;forced-color-adjust:none!important;background:ButtonFace!important;color:ButtonText!important;-webkit-text-fill-color:currentColor!important}.mus-piano .mus-instrument .mus-keybed [role=button].mus-sharp{background:ButtonText!important;color:ButtonFace!important}.mus-piano .mus-instrument .mus-keybed [role=button].mus-note:is([data-mus-next],[aria-pressed=true],[data-demo]){background:Highlight!important;color:HighlightText!important;outline:2px solid HighlightText;outline-offset:-4px}.mus-piano .mus-instrument .mus-keybed [role=button].mus-note:focus-visible{outline:3px dashed currentColor!important}.mus-piano .mus-instrument .mus-keybed [role=button][data-mus-next]>span:last-of-type{text-decoration:underline 2px;text-underline-offset:2px}.mus-piano .mus-instrument .mus-keybed [role=button].mus-note>:is(span,kbd){color:inherit!important;-webkit-text-fill-color:inherit!important}.mus-piano .mus-instrument .mus-keybed [role=button][aria-disabled=true]>span{text-decoration:line-through}.mus-piano .mus-instrument .mus-keybed [role=button]:not([data-mus-next]) .mus-dot{background:currentColor!important}.mus-piano .mus-instrument .mus-keybed [role=button][data-mus-next] .mus-dot{border-color:currentColor transparent transparent!important;background:transparent!important}}'
+  ].join('\n');
+
+  var musicPreviewId = 0;
+  var MUSIC_SHIFT_CSS = [
+    '.mus-piano .mus-shift{margin-top:8px;scroll-margin-block:10px;line-height:1.4;font-size:.88rem;overflow-wrap:anywhere}.mus-piano .mus-shift .mus-actions{max-width:none;justify-content:center}.mus-shift .mus-actions button{min-height:44px}.mus-shift-panel{max-width:570px;margin:10px auto 0;text-align:center}',
+    '.mus-shift .mus-shift-panel p{margin:0;color:#eeeaff}.mus-shift-panel strong{display:block;margin-top:6px;color:#ffed93;font-size:1rem}.mus-piano .mus-shift-range{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:10px;margin:5px 0 8px}',
+    '.mus-piano .mus-shift-range input{min-width:0;width:100%;height:42px;accent-color:#8ff8db;appearance:auto;background:transparent;cursor:pointer}.mus-piano .mus-shift-range button{font-weight:800;font-size:1.25rem;min-height:44px;border:1px solid #afa4d8;color:#fff;background:#312758;border-radius:11px}.mus-piano .mus-shift-range button[aria-disabled=true]{border-style:dashed;opacity:.64}.mus-piano .mus-shift-range :focus-visible{outline:3px solid #ffe681;outline-offset:2px}',
+    '.mus-shift-score{max-width:410px;background:#161332;border-radius:12px;padding:7px 6px;margin:0 auto 8px}.mus-piano .mus-shift-score svg{width:100%;height:auto;display:block;forced-color-adjust:none}.mus-shift-line>span{color:#d1c3ff;font-weight:750;font-size:.83rem}.mus-shift-line>span:before{content:"○ ";font-size:1rem}.mus-shift-line[data-shifted=true]>span{color:#8ff8db}.mus-shift-line[data-shifted=true]>span:before{content:"◆ ";font-size:.83rem}',
+    '.mus-piano .mus-shift-line ol{display:flex;padding:0;margin:0;list-style:none;gap:2px}.mus-piano .mus-shift-line li{flex:1 1 0;min-width:0;font-size:.82rem;font-weight:750;border-radius:6px;padding:2px 0}.mus-piano .mus-shift-line li[aria-current]{background:#ffed93;color:#181434;text-decoration:underline}',
+    '.mus-piano .mus-shift-line [data-pitch-pair]{min-width:0;width:100%;display:block;min-height:44px;border-radius:8px;background:#193647;color:#ceffef;border:1px solid #74caba;font:inherit;padding:1px 0;overflow-wrap:anywhere;cursor:pointer}.mus-shift-line [data-pitch-pair]:after{content:"";display:block;background:currentColor;height:3px;width:var(--beat-width);margin:4px auto 0;border-radius:4px}',
+    '.mus-piano .mus-shift-line [data-pitch-pair]:disabled{cursor:default;border-style:dashed;background:transparent}.mus-piano .mus-shift-line [data-pitch-pair]:focus-visible{position:relative;outline:3px solid #ffed93;outline-offset:1px;z-index:1}.mus-piano .mus-shift-line li[data-pitch-selected]{text-decoration:underline}.mus-piano .mus-shift-line [data-pitch-selected] button{border-color:#ffed93;box-shadow:inset 0 0 0 1px #ffed93}.mus-piano .mus-shift-line [aria-current] button{color:inherit;background:inherit;text-decoration:underline}.mus-piano .mus-pair-hint{min-height:2.8em;display:grid;align-items:center;margin:3px auto 0;color:#f2efff;font-size:.86rem}',
+    '@container(min-width:820px){.mus-piano .mus-shift>.mus-actions{max-width:510px;margin-inline:auto}.mus-shift-panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);column-gap:30px;max-width:930px;align-items:center}.mus-shift-panel>p{align-self:end;font-size:1rem;line-height:1.55}.mus-shift-panel strong{font-size:1.25rem}.mus-piano .mus-shift-panel>.mus-actions{align-self:start}.mus-shift-score{grid-row:1/5;grid-column:2;width:100%;max-width:455px;margin:auto}.mus-piano .mus-pair-hint{min-height:1.5em}}',
+    '@media(forced-colors:active){.mus-piano .mus-shift-line li[aria-current]{outline:2px solid Highlight}.mus-piano .mus-shift-line [data-pitch-selected] button{border-style:dashed}.mus-shift-line [data-pitch-pair]:after{forced-color-adjust:none;background:ButtonText}.mus-shift-score svg{background:#161332}}'
+  ].join('\n');
+
+  function MusicEchoKeyboard(p) {
+    var R = p.React, h = R.createElement, t = p.t;
+    var options = [
+      { name: t('stem.music.echo_steps', 'Steps'), degrees: [0, 1, 2, 0] },
+      { name: t('stem.music.echo_arch', 'Arch'), degrees: [0, 2, 4, 2, 0] },
+      { name: t('stem.music.echo_leaps', 'Leaps'), degrees: [0, 3, 2, 1, 3, 0] }
+    ];
+    var choice = R.useState(0), session = R.useState(null), preview = R.useState(null);
+    // A sketch stores positions on this two-octave keyboard. Changing octave transposes it.
+    var editor = R.useState(null), editing = editor[0] !== null;
+    var pitch = R.useState(null), undo = R.useState(null), examined = R.useState(-1);
+    var ownLabel = t('stem.music.echo_mine', 'My melody');
+    var saved = p.sketch && p.sketch.profile === p.profile && p.sketch.notes;
+    var notes = Array.isArray(saved) && saved.length <= 6 && Array.from(saved).every(function(n) {
+      return Number.isInteger(n) && n >= 0 && n < p.keys.length;
+    }) ? saved : [];
+    // Earlier sketches contain only pitches. Reject a partial rhythm as a whole
+    // so an invalid entry can never shift the durations onto the wrong keys.
+    var lengths = [0.5, 1, 2], rhythm = notes.length && p.sketch.beats;
+    var beats = Array.isArray(rhythm) && rhythm.length === notes.length && Array.from(rhythm).every(function(n) {
+      return lengths.indexOf(n) !== -1;
+    }) ? rhythm : notes.map(function() { return 1; });
+    function beatName(n) {
+      if (n === 0.5) return t('stem.music.echo_half', 'Half a beat');
+      if (n === 1) return t('stem.music.echo_single', '1 beat');
+      return t('stem.music.echo_beats', '{n} beats').replace('{n}', n);
+    }
+    function signature(pitches, durations) { return pitches.join(',') + '/' + durations.join(','); }
+    var blocked = p.lock && notes.some(function(n) { return !p.inScale(n); });
+    var own = editing || (choice[0] === options.length && notes.length >= 2);
+    var editingIndex = editing && editor[0] < notes.length ? editor[0] : -1;
+    // Restoring a snapshot can replace the melody without remounting the keyboard.
+    // Never apply the old cursor to new notes, even on the first render.
+    var sequenceKey = signature(notes, beats), previousKey = R.useRef(sequenceKey);
+    var restoring = choice[0] === options.length && previousKey.current !== sequenceKey;
+    var run = restoring ? null : session[0], step = run ? run.hits : 0;
+    var demo = restoring || !preview[0] ? -1 : preview[0].index;
+    var demoShift = demo >= 0 && preview[0].shift || 0;
+    var pairing = demo >= 0 && preview[0].paired;
+    var even = demo >= 0 && preview[0].even, playing = demo >= 0 && !even && !demoShift && !pairing;
+    var compareRhythm = own && notes.length > 1 && beats.some(function(n) { return n !== 1; });
+    var shownBeats = even ? beats.map(function() { return 1; }) : beats;
+    var totalBeats = shownBeats.reduce(function(sum, n) { return sum + n; }, 0);
+    var selected = options[choice[0]] || options[0];
+    // Preview lights follow the new pitches. The editable slots keep their
+    // original names until the learner actually accepts the new melody.
+    var track = own ? notes.map(function(n) { return p.keys[n]; })
+      : selected.degrees.map(function (degree) { return p.keys[p.root + p.intervals[degree]]; });
+    var sounding = demoShift ? p.keys[notes[demo] + demoShift] : track[demo];
+    var ready = track.length > 0 && !(own && blocked);
+    var complete = !!run && step === track.length;
+    var playback = R.useRef({ timer: null, song: null });
+    var held = R.useRef({});
+    var silent = R.useState(_musGlobalMuted() || !p.canPlay);
+    function label(k) { return k.note + k.octave; }
+    function cancel() {
+      var state = playback.current;
+      clearTimeout(state.timer);
+      state.timer = null;
+      if (state.song) state.song.stop();
+      state.song = null;
+    }
+    function stop() { cancel(); preview[1](null); }
+    function begin() { stop(); pitch[1](null); editor[1](null); session[1]({ hits: 0 }); }
+    function compose() { stop(); session[1](null); editor[1](-1); choice[1](options.length); }
+    function free() { stop(); pitch[1](null); session[1](null); editor[1](null); if (choice[0] === options.length) choice[1](0); }
+    function revise(next, durations, keepSelection) {
+      stop(); pitch[1](null); undo[1](null);
+      if (!keepSelection) editor[1](-1);
+      previousKey.current = signature(next, durations);
+      p.saveSketch({ profile: p.profile, notes: next, beats: durations });
+    }
+    function releaseKeys() {
+      Object.keys(held.current).forEach(function (id) { clearTimeout(held.current[id].timer); });
+      held.current = {};
+      p.releaseAll();
+    }
+    R.useEffect(function() {
+      previousKey.current = sequenceKey;
+      if (restoring) {
+        pitch[1](null); undo[1](null); releaseKeys();
+        if (!notes.length) free();
+        else if (editing || notes.length < 2 || blocked) compose();
+        else begin();
+      } else if (own && blocked) {
+        stop();
+        if (run) compose();
+      }
+    }, [sequenceKey, own && blocked]);
+    R.useEffect(function() {
+      if (playback.current.timer !== null) stop();
+    }, [p.bpm, p.lock]);
+    function listen(uniform, offset, pair) {
+      if (!ready) return;
+      stop();
+      // A single pair uses the same clock and cancellation as a whole melody.
+      // Only the second note moves. Both keep the chosen note's beat length.
+      var paired = Number.isInteger(pair);
+      examined[1](paired ? pair : -1);
+      var beatMs = 60000 / p.bpm;
+      var soundKeys = paired ? [track[pair], p.keys[notes[pair] + offset]]
+        : own ? notes.map(function(n) { return p.keys[n + (offset || 0)]; }) : track;
+      var ends = [], total = 0;
+      soundKeys.forEach(function(_, i) {
+        total += own ? beatMs * (uniform ? 1 : beats[paired ? pair : i]) : Math.min(1000, Math.max(430, beatMs));
+        ends.push(total);
+      });
+      var song = !_musGlobalMuted() && p.canPlay ? p.schedulePreview(soundKeys, ends) : null;
+      playback.current.song = song;
+      silent[1](!song);
+      var start = Date.now(), current = -1;
+      function follow() {
+        if (song && (song.cancelled || _musGlobalMuted())) { stop(); return; }
+        // A blocked context must never play old notes after a later user gesture.
+        if (song && current >= 0 && song.ctx.state !== 'running') {
+          song.stop();
+          playback.current.song = song = null;
+          silent[1](true);
+        }
+        // Sound sets the pace. In silent mode the lights are the whole
+        // demonstration, so give each a full turn after a long pause.
+        var elapsed = song ? (song.ctx.currentTime - song.start) * 1000 : Date.now() - start;
+        if (!song && current >= 0 && current + 1 < ends.length) {
+          var late = elapsed - ends[current];
+          if (late > 0.45 * (ends[current + 1] - ends[current])) {
+            start += late;
+            elapsed = ends[current];
+          }
+        }
+        var i = 0;
+        while (i < ends.length && elapsed >= ends[i] - 0.001) i++;
+        if (i === ends.length) { stop(); return; }
+        if (i !== current) {
+          current = i;
+          if (song) song.show(i);
+          preview[1]({ index: paired ? pair : i, even: uniform, paired: paired, shift: paired && i === 0 ? 0 : offset || 0 });
+        }
+        // Round up to the next millisecond. An early callback at a fractional
+        // beat otherwise waits for a second timer before the next key lights.
+        playback.current.timer = setTimeout(follow, Math.max(4, Math.ceil(ends[i] - elapsed - 0.001)));
+      }
+      follow();
+    }
+    R.useEffect(function () {
+      function onBlur() { stop(); releaseKeys(); }
+      function muteChanged(ev) {
+        var muted = ev.detail && typeof ev.detail.muted === 'boolean' ? ev.detail.muted : _musGlobalMuted();
+        if (muted) onBlur();
+        silent[1](muted || !p.canPlay);
+      }
+      window.addEventListener('blur', onBlur);
+      window.addEventListener('alloflow-mute-changed', muteChanged);
+      return function () {
+        cancel(); releaseKeys();
+        window.removeEventListener('blur', onBlur);
+        window.removeEventListener('alloflow-mute-changed', muteChanged);
+      };
+    }, []);
+    // Listen and practice share the same key map. A real key always takes over
+    // from a preview, and the preview cannot supply any of the learner's hits.
+    R.useEffect(function () {
+      // Two fingers or keyboard events can arrive before the host renders again.
+      var written = notes, timing = beats, slot = editingIndex;
+      p.inputRef.current = function (played) {
+        if (playback.current.timer !== null) stop();
+        if (!p.allowLesson) return;
+        if (editing) {
+          var next = written.slice();
+          if (slot >= 0) next[slot] = played.semitone;
+          else if (next.length < 6) { next.push(played.semitone); timing = timing.concat(1); }
+          else return;
+          written = next;
+          slot = -1;
+          revise(next, timing);
+          return;
+        }
+        if (!run || complete) return;
+        session[1](function (old) {
+          if (!old || !track[old.hits]) return old;
+          var target = track[old.hits];
+          if (target.semitone === played.semitone) return { hits: old.hits + 1 };
+          return { hits: old.hits, last: label(played), higher: target.semitone > played.semitone };
+        });
+      };
+      return function () { p.inputRef.current = null; };
+    });
+    var target = run && !complete && ready && demo < 0 ? track[step] : null;
+    var status = t('stem.music.echo_free', 'Explore the keys, or follow the notes to play a short melody.');
+    if (pairing || demoShift) status = t('stem.music.transpose_cue', 'Previewing new pitches. Your melody stays unchanged.');
+    else if (even) status = t('stem.music.echo_even_play', 'Same pitches, one beat each. Your melody stays unchanged.');
+    else if (demo >= 0) status = t('stem.music.echo_watching', 'Watch the keys light up. Play when you are ready.');
+    else if (editing && editingIndex >= 0) status = t('stem.music.echo_timing', 'Set the length of note {n} or play a key to replace it.').replace('{n}', editingIndex + 1);
+    else if (own && blocked) status = t('stem.music.echo_blocked', 'Replace the crossed-out notes or turn off Scale Lock to practice.');
+    else if (editing) status = track.length === 6
+      ? t('stem.music.echo_full', 'Six notes ready. Select a note to change it, or play along.')
+      : t('stem.music.echo_write', 'Play 2–6 notes. Select one to change its pitch or length.');
+    else if (complete) status = t('stem.music.echo_done', 'Every note matched! Try another pattern or change the root.');
+    else if (run && run.last) status = (run.higher
+      ? t('stem.music.echo_higher', 'You played {last}. Go higher to {next}.')
+      : t('stem.music.echo_lower', 'You played {last}. Go lower to {next}.')).replace('{last}', run.last).replace('{next}', label(target));
+    else if (run) status = t('stem.music.echo_next', 'Note {step} of {count} · Play {next} at your own pace.').replace('{step}', step + 1).replace('{count}', track.length).replace('{next}', label(target));
+
+    // Audition the same intervals at another pitch without writing to the sketch.
+    function pitchLab() {
+      if (!p.allowLesson || !editing || notes.length < 2) return null;
+      var open = pitch[0] !== null && !restoring;
+      var back = undo[0] && undo[0].key === sequenceKey && !restoring ? undo[0] : null;
+      var opener = h('button', { type: 'button', 'data-echo-transpose': true, 'aria-expanded': open, onClick: function(ev) {
+        stop(); examined[1](-1); pitch[1](open ? null : 'suggest');
+        var panel = ev && ev.currentTarget.closest('.mus-shift');
+        if (!open && panel && panel.scrollIntoView) requestAnimationFrame(function() {
+          if (panel.isConnected) panel.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+        });
+      } }, open ? t('stem.music.transpose_close', 'Close pitch comparison') : t('stem.music.transpose_open', 'Move the melody higher or lower'));
+      function apply(ev, next, remember) {
+        ev.currentTarget.closest('.mus-shift').querySelector('[data-echo-transpose]').focus();
+        revise(next, beats);
+        if (remember) undo[1]({ key: signature(next, beats), notes: notes.slice() });
+      }
+      function panel() {
+        // The slider visits only offsets that fit every note, including Scale Lock.
+        var choices = [];
+        for (var d = -Math.min.apply(null, notes); d <= p.keys.length - 1 - Math.max.apply(null, notes); d++) {
+          if (!p.lock || notes.every(function(n) { return p.inScale(n + d); })) choices.push(d);
+        }
+        if (blocked || choices.length < 2) return h('p', { role: 'status' }, blocked
+          ? t('stem.music.echo_blocked', 'Replace the crossed-out notes or turn off Scale Lock to practice.')
+          : p.lock ? t('stem.music.transpose_lock', 'No other position fits this scale. Change a note or turn off Scale Lock.')
+          : t('stem.music.transpose_edges', 'Your melody spans the whole keyboard. Move an end note inward to make room.'));
+        // Start with an audible contrast, even if one end of the keyboard
+        // rules out going higher. Zero is still an explicit slider stop.
+        var offset = choices.indexOf(pitch[0]) >= 0 ? pitch[0] : 0;
+        if (pitch[0] === 'suggest') {
+          // Prefer a perfect fourth in either direction. Give equally close
+          // choices the smaller move, then prefer going up if both fit.
+          offset = choices.filter(function(d) { return d !== 0; }).sort(function(a, b) {
+            return Math.abs(Math.abs(a) - 5) - Math.abs(Math.abs(b) - 5) || Math.abs(a) - Math.abs(b) || b - a;
+          })[0];
+        }
+        var index = choices.indexOf(offset);
+        var next = notes.map(function(n) { return n + offset; });
+        var unit = Math.abs(offset) === 1 ? t('stem.music.transpose_one', '1 semitone')
+          : t('stem.music.transpose_steps', '{n} semitones').replace('{n}', Math.abs(offset));
+        var distance = offset === 0 ? t('stem.music.transpose_same', 'Original pitch') :
+          (offset < 0 ? t('stem.music.transpose_down', 'Down {distance}') : t('stem.music.transpose_up', 'Up {distance}')).replace('{distance}', unit);
+        function move(i) { if (i >= 0 && i < choices.length) { stop(); pitch[1](choices[i]); } }
+        var picked = offset && examined[0] < notes.length ? examined[0] : -1;
+        function compareAt(i) {
+          if (!offset) return;
+          if (pairing && demo === i) stop();
+          else listen(false, offset, i);
+        }
+        function comparePoint(e) {
+          var rect = e.currentTarget.getBoundingClientRect();
+          if (rect.width > 0) compareAt(Math.min(notes.length - 1, Math.max(0,
+            Math.floor((e.clientX - rect.left) * notes.length / rect.width))));
+        }
+        function pairName(i) {
+          return t('stem.music.transpose_both', '{from} then {to} · {duration} each')
+            .replace('{from}', label(p.keys[notes[i]])).replace('{to}', label(p.keys[next[i]])).replace('{duration}', beatName(beats[i]));
+        }
+        function strip(series, shifted) {
+          var names = series.map(function(n) { return label(p.keys[n]); });
+          var trackName = shifted ? t('stem.music.transpose_new', 'New') : t('stem.music.transpose_old', 'Original');
+          var playingHere = demo >= 0 && !even && !!demoShift === shifted;
+          return h('div', { className: 'mus-shift-line', 'data-shifted': shifted, 'data-playing': playingHere || undefined },
+            h('span', null, trackName),
+            h('ol', { dir: 'ltr', 'aria-label': trackName }, names.map(function(name, i) {
+              return h('li', { key: i, 'aria-current': playingHere && demo === i ? 'step' : undefined,
+                'data-pitch-selected': picked === i || undefined },
+                !shifted ? name : h('button', { type: 'button', 'data-pitch-pair': i, disabled: !offset,
+                  'aria-label': t('stem.music.transpose_pair_number', 'Compare note {n}').replace('{n}', i + 1) + ' · ' + pairName(i),
+                  'aria-pressed': pairing && demo === i, style: { '--beat-width': 50 * beats[i] + '%' },
+                  onClick: function() { compareAt(i); } }, name));
+            })));
+        }
+        var hint = t('stem.music.transpose_help', 'A semitone is a step to the next key, including raised keys. The melody keeps its shape and rhythm.');
+        return h('div', { className: 'mus-shift-panel' },
+          h('p', null, hint, p.lock && ' ' + t('stem.music.transpose_skip', 'Scale Lock skips positions that do not fit.')),
+          h('strong', { role: 'status', 'aria-atomic': 'true', 'data-semitones': offset }, distance,
+            h('span', { className: 'sr-only' }, ' · ' + next.map(function(n) { return label(p.keys[n]); }).join(', '))),
+          h('div', { className: 'mus-shift-range', dir: 'ltr' },
+            h('button', { type: 'button', 'data-shift-down': true, 'aria-label': t('stem.music.transpose_lower', 'Lower all notes'),
+              'aria-disabled': index === 0, onClick: function() { move(index - 1); } }, '−'),
+            h('input', { type: 'range', min: 0, max: choices.length - 1, value: index, step: 1, 'data-shift-range': true,
+              'aria-label': t('stem.music.transpose_slide', 'Move every note by the same interval'), 'aria-valuetext': distance,
+              onChange: function(e) { move(Number(e.target.value)); } }),
+            h('button', { type: 'button', 'data-shift-up': true, 'aria-label': t('stem.music.transpose_higher', 'Raise all notes'),
+              'aria-disabled': index === choices.length - 1, onClick: function() { move(index + 1); } }, '+')),
+          h('div', { className: 'mus-shift-score' },
+            strip(notes, false),
+            h('svg', { viewBox: '0 0 300 118', 'aria-hidden': 'true', focusable: 'false',
+              onClick: offset ? comparePoint : undefined, style: { cursor: offset ? 'pointer' : 'default' } },
+              picked >= 0 && h('rect', { x: (picked + .5) * 300 / notes.length - 14, width: 28, y: 0, height: 118,
+                rx: 7, fill: '#ffed93', fillOpacity: .12, stroke: '#ffed93', strokeDasharray: '2 4', strokeOpacity: .76,
+                'data-melody-column': picked }),
+              [1, 2, 3].map(function(i) {
+                return h('path', { key: i, d: 'M0 ' + (11 + 24 * i) + 'h300', stroke: '#4a4776', strokeDasharray: '2 4' });
+              }),
+              [notes, next].map(function(series, row) {
+                var ink = row ? '#8ff8db' : '#d1c3ff';
+                var coords = series.map(function(n, i) { return [(i + .5) * 300 / notes.length, 105 - n * 92 / (p.keys.length - 1)]; });
+                return h('g', { key: row, 'data-melody-line': row },
+                  h('polyline', { points: coords.map(function(pt) { return pt.join(','); }).join(' '), stroke: ink, opacity: .91,
+                    strokeWidth: 2.4, strokeDasharray: row ? undefined : '5 4', fill: 'none' }),
+                  coords.map(function(pt, i) {
+                    var lit = demo === i && !even && !!demoShift === !!row;
+                    return h('g', { key: i, transform: 'translate(' + pt.join(' ') + ')' },
+                      lit && h('circle', { r: 9.4, fill: 'none', stroke: '#ffed93', strokeWidth: 2.4 }),
+                      row ? h('path', { d: 'M0 -5L5 0 0 5 -5 0Z', stroke: '#141132', fill: ink })
+                        : h('circle', { r: 6, stroke: ink, strokeWidth: 2, fill: '#161332' }));
+                  }));
+              })),
+            strip(next, true),
+            h('div', { className: 'mus-pair-hint', role: 'status', 'aria-atomic': 'true' },
+              picked >= 0 ? pairName(picked) : offset
+                ? t('stem.music.transpose_compare', 'Pick a new note to compare both pitches.')
+                : t('stem.music.transpose_unison', 'Move the slider to try a different pitch.'))),
+          h('div', { className: 'mus-actions' },
+            h('button', { type: 'button', 'data-play-base': true, onClick: playing ? stop : function() { listen(false); } },
+              playing ? t('stem.music.echo_stop', 'Stop') : '▶ ' + t('stem.music.transpose_old', 'Original')),
+            h('button', { type: 'button', 'data-play-shift': true, disabled: !offset,
+              onClick: demoShift && !pairing ? stop : function() { listen(false, offset); } },
+              demoShift && !pairing ? t('stem.music.echo_stop', 'Stop') : '▶ ' + t('stem.music.transpose_new', 'New')),
+            h('button', { type: 'button', className: 'mus-action-main', 'data-accept-shift': true, disabled: !offset,
+              onClick: function(e) { apply(e, next, true); } }, t('stem.music.transpose_apply', 'Use new pitches'))));
+      }
+      return h('div', { className: 'mus-shift' },
+        h('style', null, MUSIC_SHIFT_CSS),
+        h('div', { className: 'mus-actions' }, opener, back && h('button', { type: 'button', 'data-undo-shift': true,
+          onClick: function(e) { apply(e, back.notes, false); } }, t('stem.music.transpose_undo', 'Undo pitch change'))),
+        open && panel());
+    }
+    // Semitone height records the actual pitch contour, including altered scales.
+    var pitches = track.map(function(k) { return k.semitone; });
+    var low = track.length ? Math.min.apply(null, pitches) : 0;
+    var pitchRange = track.length ? Math.max.apply(null, pitches) - low : 0;
+    var points = track.map(function (k, i) {
+      return { x: (i + 0.5) * 300 / (editing ? 6 : track.length), y: pitchRange ? 41 - (k.semitone - low) * 26 / pitchRange : 28 };
+    });
+    var lesson = p.allowLesson && h('div', { className: 'mus-echo', 'data-music-echo': editing ? 'edit' : run ? (complete ? 'finished' : step) : 'free' },
+      h('div', null,
+        h('h4', null,
+          h('svg', { viewBox: '0 0 24 24', width: 23, height: 23, stroke: '#91f1da', strokeWidth: 2.5, strokeLinecap: 'round', 'aria-hidden': true },
+            h('path', { d: 'M2 10v4 M7 5v14 M12 2v20 M17 7v10 M22 10v4' })),
+          editing ? ownLabel + ' · ' + notes.length + '/6' : t('stem.music.echo_title', 'Echo a melody')),
+        h('div', { className: 'mus-echo-copy', role: 'status', 'aria-atomic': 'true' }, status),
+        // Reserve the tempo and beat rows before the first touch. Moving the
+        // piano on pointerdown can put Remove last under the same fingertip.
+        own && h('div', { className: 'mus-echo-tempo' },
+          h('label', null, t('stem.music.tempo', 'Tempo'),
+            h('input', { type: 'range', min: p.minBpm, max: p.maxBpm, step: 1, value: p.bpm,
+              'aria-label': ownLabel + ' · ' + t('stem.music.tempo_bpm', 'Tempo in beats per minute'),
+              'aria-valuetext': p.bpm + ' BPM', onChange: function(e) { stop(); p.setBpm(e.target.value); } }),
+            h('strong', { 'data-echo-total': totalBeats }, beatName(totalBeats) + ' · ' + p.bpm + ' BPM')),
+          h('div', { dir: 'ltr' },
+            h('span', { className: 'mus-beatline', 'aria-hidden': true }, shownBeats.map(function(n, i) {
+              var active = demo >= 0 ? demo === i : editing ? editingIndex === i : !!target && step === i;
+              return h('i', { key: i, style: { flex: (track.length === 1 ? 1 : n) + ' 1 0%' }, 'data-current': active || undefined, 'data-hit': i < step || undefined });
+            })),
+            h('span', { 'data-echo-seconds': true }, (60 * totalBeats / p.bpm).toFixed(2) + ' s')))),
+      h('div', { className: 'mus-echo-track', dir: 'ltr' },
+        h('div', { className: 'mus-contour', 'aria-hidden': true },
+          h('svg', { viewBox: '0 0 300 56', preserveAspectRatio: 'none' },
+            h('path', { d: 'M0 15H300 M0 28H300 M0 41H300', stroke: '#dbd8ff', opacity: 0.15 }),
+            h('polyline', { points: points.map(function (pt) { return pt.x + ',' + pt.y; }).join(' '), stroke: '#b9a4ff', strokeWidth: 2.8, strokeLinejoin: 'round', fill: 'none' })),
+          points.map(function (pt, i) {
+            var now = i === demo || (demo < 0 && (editing ? editingIndex === i : i === step && !!target));
+            return h('i', { key: i, 'data-current': now ? 'true' : undefined, 'data-hit': i < step ? 'true' : undefined,
+              style: { left: (pt.x / 3) + '%', top: (pt.y * 100 / 56) + '%' } }, i < step ? '✓' : null);
+          })),
+        h('ol', { 'aria-label': t('stem.music.echo_notes', 'Notes in order') }, editing ? Array.from({ length: 6 }, function(_, i) {
+          var key = track[i], outside = key && p.lock && !p.inScale(key.semitone);
+          if (!key) return h('li', { key: i, 'aria-hidden': true }, h('span', null, i + 1));
+          var name = t('stem.music.echo_slot', 'Change note {n}, {note}').replace('{n}', i + 1).replace('{note}', label(key)) + ', ' + beatName(shownBeats[i]);
+          return h('li', { key: i }, h('button', { type: 'button', 'data-echo-slot': i, 'aria-pressed': editingIndex === i,
+            'data-outside': outside || undefined, 'aria-label': outside ? name + '. ' + t('stem.music.echo_outside', 'Outside the scale') : name,
+            onClick: function() { stop(); editor[1](editingIndex === i ? -1 : i); } }, label(key)));
+        }) : track.map(function (k, i) {
+          return h('li', { key: i, 'aria-label': own ? label(k) + ', ' + beatName(shownBeats[i]) : undefined,
+            'aria-current': (i === demo || (demo < 0 && i === step && target)) ? 'step' : undefined, 'data-hit': i < step ? 'true' : undefined }, label(k));
+        })),
+        own && h('div', { className: 'mus-lengths', 'aria-hidden': true },
+          Array.from({ length: editing ? 6 : track.length }, function(_, i) {
+            var n = shownBeats[i], active = demo >= 0 ? demo === i : editing ? editingIndex === i : !!target && step === i;
+            return h('span', { key: i, 'data-echo-duration': n, 'data-current': active || undefined },
+              n && h('i', { style: { width: (43 * n) + '%' } }), n === 0.5 ? '½' : n);
+          })),
+        editingIndex >= 0 && h('div', { className: 'mus-pulse', role: 'group',
+          'aria-label': t('stem.music.echo_length', 'Length of {note}').replace('{note}', label(track[editingIndex])) },
+          h('strong', null, t('stem.music.echo_duration', 'Beats')),
+          lengths.map(function(n) {
+            return h('button', { key: n, type: 'button', 'data-echo-beat': n, 'aria-label': beatName(n),
+              'aria-pressed': beats[editingIndex] === n, onClick: function() {
+                var next = beats.slice();
+                next[editingIndex] = n;
+                revise(notes, next, true);
+              } }, n === 0.5 ? '½' : n);
+          }))),
+      h('div', { className: 'mus-actions' },
+        run && h('select', { value: choice[0], 'aria-label': t('stem.music.echo_pattern', 'Melody pattern'), onChange: function (ev) { choice[1](Number(ev.target.value)); begin(); } },
+          options.map(function (item, i) { return h('option', { key: i, value: i }, item.name + ' · ' + item.degrees.length); }),
+          !blocked && notes.length >= 2 && h('option', { value: options.length }, ownLabel + ' · ' + notes.length)),
+        h('button', { type: 'button', disabled: !ready, onClick: playing ? stop : function() { listen(false); }, 'data-echo-demo': playing ? 'playing' : 'ready' },
+          h('svg', { width: 13, height: 13, viewBox: '0 0 14 14', fill: 'currentColor', 'aria-hidden': true }, h('path', { d: playing ? 'M2 2h10v10H2Z' : 'M2 1L13 7L2 13Z' })),
+          playing ? t('stem.music.echo_stop', 'Stop') : compareRhythm ? t('stem.music.echo_mine_beats', 'My rhythm') :
+            silent[0] ? t('stem.music.echo_watch', 'Watch') : t('stem.music.echo_listen', 'Listen')),
+        compareRhythm && h('button', { type: 'button', disabled: !ready, onClick: even ? stop : function() { listen(true); },
+          'data-echo-even': even ? 'playing' : 'ready' },
+          h('svg', { width: 13, height: 13, viewBox: '0 0 14 14', fill: 'currentColor', 'aria-hidden': true }, h('path', { d: even ? 'M2 2h10v10H2Z' : 'M2 1L13 7L2 13Z' })),
+          even ? t('stem.music.echo_stop', 'Stop') : t('stem.music.echo_even', 'Even beats')),
+        h('button', { type: 'button', className: 'mus-action-main', disabled: !ready || track.length < 2, onClick: begin, 'data-echo-start': true },
+          !run ? t('stem.music.echo_try', 'Play along') : complete ? t('stem.music.echo_again', 'Play again') : t('stem.music.echo_restart', 'Start over')),
+        (!run || own) && h('button', { type: 'button', 'data-echo-compose': true, onClick: editing ? free : compose },
+          editing ? t('stem.music.echo_exit', 'Free play') : run ? t('stem.music.echo_edit', 'Edit melody') :
+            notes.length ? ownLabel + ' · ' + notes.length : t('stem.music.echo_make', 'Make a melody')),
+        editing && h('button', { type: 'button', disabled: !notes.length, 'data-echo-remove': true, onClick: function() {
+          var next = notes.slice(), timing = beats.slice(), index = editingIndex < 0 ? next.length - 1 : editingIndex;
+          next.splice(index, 1);
+          timing.splice(index, 1);
+          revise(next, timing);
+        } }, editingIndex < 0 ? t('stem.music.echo_remove', 'Remove last') : t('stem.music.echo_delete', 'Remove note')),
+        run && h('button', { type: 'button', onClick: free }, t('stem.music.echo_exit', 'Free play'))));
+
+    function renderKey(k) {
+      var id = label(k), inScale = p.inScale(k.semitone), disabled = p.lock && !inScale;
+      var shortcut = Object.keys(p.map).find(function (letter) { return p.map[letter] === k.semitone; });
+      var highlighted = k === target;
+      function press() {
+        if (disabled || held.current[id]) return;
+        held.current[id] = {};
+        p.press(k);
+      }
+      function release() {
+        if (!held.current[id]) return;
+        clearTimeout(held.current[id].timer);
+        delete held.current[id];
+        p.release(k);
+      }
+      return h('div', {
+        key: id, role: 'button', tabIndex: disabled ? -1 : 0, className: 'mus-note' + (k.isBlack ? ' mus-sharp' : ''),
+        style: k.isBlack ? { left: ((k.position % 7 + 1) * 100 / 7 - 4.75) + '%' } : undefined,
+        'aria-pressed': p.active.indexOf(id) !== -1, 'aria-disabled': disabled,
+        'aria-label': disabled ? t('stem.music.key_out_of_scale_aria', '{note} (out of scale)').replace('{note}', id) : id,
+        'aria-keyshortcuts': !disabled && shortcut ? shortcut : undefined,
+        'aria-current': highlighted ? 'step' : undefined,
+        'data-mus-next': highlighted ? id : undefined, 'data-demo': sounding === k ? id : undefined,
+        'data-root': k.semitone % 12 === p.root ? 'true' : undefined,
+        onMouseDown: function (ev) { if (ev.button === 0) { ev.preventDefault(); press(); } },
+        onMouseLeave: release, onMouseUp: release, onBlur: release,
+        onPointerDown: function (ev) {
+          if (ev.pointerType === 'mouse' || disabled) return;
+          ev.preventDefault();
+          if (ev.currentTarget.setPointerCapture) ev.currentTarget.setPointerCapture(ev.pointerId);
+          press();
+        },
+        onPointerUp: release, onPointerCancel: release, onLostPointerCapture: release,
+        // The pointer already played this key. Suppress a touch-generated
+        // click if a wrapped hint or a changed button shifts the layout.
+        onTouchEnd: function (ev) { if (ev.cancelable) ev.preventDefault(); },
+        onKeyDown: function (ev) {
+          if (ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+          if (ev.key === ' ' || ev.key === 'Enter') { ev.preventDefault(); if (!ev.repeat) press(); }
+        },
+        onKeyUp: function (ev) { if (ev.key === ' ' || ev.key === 'Enter') release(); },
+        // An assistive click has no matching keyup. Give it an audible duration.
+        onClick: function (ev) {
+          if (ev.detail || disabled || held.current[id]) return;
+          press();
+          held.current[id].timer = setTimeout(release, 180);
+        }
+      },
+        inScale && h('span', { 'aria-hidden': true, className: 'mus-dot' }),
+        h('span', null, id.slice(0, -1), h('span', { className: 'mus-octave-num' }, id.slice(-1))),
+        h('kbd', { 'aria-hidden': true, style: shortcut ? undefined : { visibility: 'hidden' } }, shortcut || '\u00a0'));
+    }
+    // Navigate in pitch order across both octaves without playing a note.
+    function moveOnKeyboard(ev) {
+      if (ev.isComposing || ev.keyCode === 229 || ev.shiftKey || ev.altKey || ev.ctrlKey || ev.metaKey) return;
+      if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].indexOf(ev.key) < 0) return;
+      var playable = ev.currentTarget.querySelectorAll('.mus-note[tabindex="0"]');
+      var from = Array.prototype.indexOf.call(playable, ev.target);
+      if (from < 0) return;
+      var to = ev.key === 'Home' ? 0 : ev.key === 'End' ? playable.length - 1 : from + (ev.key === 'ArrowRight' ? 1 : -1);
+      ev.preventDefault();
+      ev.stopPropagation();
+      if (playable[to]) playable[to].focus();
+    }
+    return h('div', { className: 'mus-instrument' }, lesson,
+      h('div', { className: 'mus-keybed', dir: 'ltr', role: 'group', 'aria-label': t('stem.music.echo_keyboard', 'Piano keyboard'),
+        'aria-keyshortcuts': 'ArrowLeft ArrowRight Home End', onKeyDown: moveOnKeyboard },
+        [0, 12].map(function (offset) {
+          return h('div', { key: offset, className: 'mus-octave' }, p.keys.slice(offset, offset + 12).map(renderKey));
+        })), pitchLab());
+  }
   // ── Okabe-Ito Colorblind-Safe Note, Interval & Chord Symbol Cues Bar ──
   function MusicSynthCvdBar(props) {
     var R = props.React;
@@ -2798,7 +3289,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
     return el('div', {
       className: 'cvd-bar music-cvd-bar',
       'data-music-cvd-bar': '1',
-      style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, margin: '0 0 8px', padding: '6px 10px', borderRadius: 10, background: props.isDark ? '#1e293b' : '#f8fafc', border: '1px solid ' + (props.isDark ? '#475569' : '#cbd5e1') }
+      style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, margin: '0 0 6px', padding: '4px 10px', borderRadius: 10, background: props.isDark ? '#1e293b' : '#f8fafc', border: '1px solid ' + (props.isDark ? '#475569' : '#cbd5e1') }
     },
       el('button', {
         type: 'button',
@@ -2940,6 +3431,8 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
 
       // StrictMode mount & async refs + ref-backed teardown callbacks (0 spurious cancels on re-render)
       var _mountedRef = React.useRef(false);
+      var _echoInput = React.useRef(null);
+      var _pianoHeld = React.useRef({});
       var _aiReqSeqRef = React.useRef(0);
       var _updRef = React.useRef(upd); _updRef.current = upd;
       var _announceRef = React.useRef(announceToSR); _announceRef.current = announceToSR;
@@ -3084,7 +3577,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
                 className: "w-5 h-5 rounded-full text-[0.6875rem] font-bold leading-none inline-flex items-center justify-center focus:ring-2 focus:ring-offset-1 focus:ring-violet-500 focus:outline-none transition-colors " + (isOpen ? "bg-violet-600 text-white" : "bg-violet-100 text-violet-700 hover:bg-violet-200"),
                 title: props.text
               }, "\u24D8"),
-              isOpen && React.createElement("div", { tabIndex: 0, className: "absolute z-50 left-6 top-0 w-64 p-2.5 bg-white border border-violet-200 rounded-lg shadow-xl text-[0.6875rem] text-slate-600 leading-relaxed", style: { maxHeight: "200px", overflowY: "auto" } },
+              isOpen && React.createElement("div", { className: "absolute z-50 left-6 top-0 w-64 p-2.5 bg-white border border-violet-200 rounded-lg shadow-xl text-[0.6875rem] text-slate-600 leading-relaxed", style: { maxHeight: "200px", overflowY: "auto" } },
                 React.createElement("div", { className: "font-bold text-violet-700 mb-0.5" }, "\uD83D\uDD2C " + props.title),
                 props.text
               )
@@ -3159,6 +3652,12 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
             for (var i = 0; i < samples; i++) { var x = (i * 2) / samples - 1; curve[i] = ((3 + k) * x * 20 * (Math.PI / 180)) / (Math.PI + k * Math.abs(x)); }
             return curve;
           }
+          function setDistortion(fx, amount) {
+            // Reuse the 44,100-point curve between notes and their releases.
+            if (fx.distAmount === amount) return;
+            fx.distortion.curve = makeDistCurve(amount);
+            fx.distAmount = amount;
+          }
           function getAudioContextCtor() {
             return (typeof window !== 'undefined' && (window.AudioContext || window.webkitAudioContext)) || null;
           }
@@ -3185,7 +3684,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
               delay.connect(delayFeedback); delayFeedback.connect(delay); delay.connect(delayWet);
               // Distortion
               var distortion = ac.createWaveShaper();
-              distortion.curve = makeDistCurve(d.distAmount || 0); distortion.oversample = '4x';
+              distortion.oversample = '4x';
               // Reverb
               var convolver = ac.createConvolver();
               var reverbWet = ac.createGain(); reverbWet.gain.value = d.reverbMix || 0;
@@ -3213,7 +3712,9 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
               delayDry.connect(tremoloNode); delayWet.connect(tremoloNode); reverbDry.connect(tremoloNode);
               convolver.connect(reverbWet); reverbWet.connect(tremoloNode);
               chorusDelay.connect(chorusWet); chorusWet.connect(tremoloNode);
-              tremoloNode.connect(gain); gain.connect(analyser); analyser.connect(ac.destination);
+              tremoloNode.connect(gain);
+              connectSynthOutput(ac, gain, analyser);
+              analyser.connect(ac.destination);
               window._alloSynthCtx = ac; window._alloSynthGain = gain; window._alloSynthAnalyser = analyser;
               window._alloSynthEffects = { filter: filter, distortion: distortion, delay: delay, delayFeedback: delayFeedback, delayWet: delayWet, delayDry: delayDry, convolver: convolver, reverbWet: reverbWet, reverbDry: reverbDry, chorusDelay: chorusDelay, chorusLFO: chorusLFO, chorusDepth: chorusDepth, chorusWet: chorusWet, tremoloLFO: tremoloLFO, tremoloGain: tremoloGain, tremoloNode: tremoloNode };
             }
@@ -3223,13 +3724,12 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
             if (fx) {
               fx.filter.type = d.filterType || 'lowpass'; fx.filter.frequency.value = d.filterCutoff || 20000; fx.filter.Q.value = d.filterQ || 1;
               fx.delay.delayTime.value = (d.delayTime || 300) / 1000; fx.delayFeedback.gain.value = d.delayFeedback || 0.3;
-              fx.delayWet.gain.value = d.delayMix || 0; fx.distortion.curve = makeDistCurve(d.distAmount || 0);
+              fx.delayWet.gain.value = d.delayMix || 0; setDistortion(fx, d.distAmount || 0);
               fx.reverbWet.gain.value = d.reverbMix || 0; fx.chorusLFO.frequency.value = d.chorusRate || 1.5;
               fx.chorusDepth.gain.value = (d.chorusMix || 0) > 0 ? 0.003 : 0; fx.chorusWet.gain.value = d.chorusMix || 0;
               fx.tremoloLFO.frequency.value = d.tremoloRate || 5; fx.tremoloGain.gain.value = d.tremoloDepth || 0;
             }
             var audioState = { ctx: window._alloSynthCtx, gain: window._alloSynthGain, analyser: window._alloSynthAnalyser, effects: window._alloSynthEffects };
-            ensureSynthEffects(audioState);
             return audioState;
           }
 
@@ -3245,11 +3745,22 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
             return 440 * Math.pow(2, n / 12);
           }
           function noteColor(note) { return NOTE_COLORS[NOTE_NAMES.indexOf(note)] || '#6366f1'; }
-          // Keeps the key before the last one, so "See the sound" can draw two notes side by side.
-          function rememberPrevNote(noteId) {
-            if (typeof d.lastNote === 'string' && d.lastNote !== noteId && typeof d.lastFreq === 'number' && isFinite(d.lastFreq)) { upd('prevNote', d.lastNote); upd('prevFreq', d.lastFreq); }
+          // Two fingers may play before the next render. Keep the quest count and
+          // the last two distinct pitches for "See the sound" in performance order.
+          var playedCount = Number.isSafeInteger(d.notesPlayed) && d.notesPlayed > 0 ? d.notesPlayed : 0;
+          var lastPianoNote = d.lastNote, lastPianoFreq = d.lastFreq;
+          function recordPianoKey(id, key) {
+            if (typeof lastPianoNote === 'string' && lastPianoNote !== id && Number.isFinite(lastPianoFreq)) {
+              upd('prevNote', lastPianoNote);
+              upd('prevFreq', lastPianoFreq);
+            }
+            lastPianoNote = id;
+            lastPianoFreq = key.freq;
+            upd('lastNote', id); upd('lastFreq', key.freq); upd('lastNoteColor', noteColor(key.note));
+            upd('notesPlayed', ++playedCount);
           }
-          var oct = d.octave || 4;
+          var safeOctave = (typeof d.octave === 'number' && isFinite(d.octave)) ? Math.max(2, Math.min(6, Math.round(d.octave))) : 4;
+          var oct = safeOctave;
           var KEYS = [];
           var whiteKeyIdx = 0;
           for (var o = oct; o <= oct + 1; o++) {
@@ -3295,36 +3806,41 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
 
           // ═══ ENHANCED SYNTH ENGINES ═══
 
+          function registerVoice(noteId, voice, cue) {
+            if (cue) cue.voice = voice;
+            else window._alloSynthActiveNotes[noteId] = voice;
+          }
+
           // FM Synthesis — two oscillators where one modulates the other's frequency
-          function playFM(freq, noteId, modRatio, modDepth) {
-            var audio = getCtx(); var cx = audio.ctx; var now = cx.currentTime;
+          function playFM(freq, noteId, modRatio, modDepth, cue) {
+            var audio = cue ? cue.audio : getCtx(); var cx = audio.ctx; var now = cue ? cue.at : cx.currentTime;
             if (window._alloSynthActiveNotes[noteId]) return;
             var carrier = cx.createOscillator(); carrier.type = 'sine'; carrier.frequency.value = freq;
             var modulator = cx.createOscillator(); modulator.type = 'sine';
             modulator.frequency.value = freq * (modRatio || 2);
             var modGain = cx.createGain();
             modGain.gain.value = freq * (modDepth || 1.5);
-            modulator.connect(modGain);
+            modulator.connect(modGain); modGain.connect(carrier.frequency);
             var env = cx.createGain();
             var atk = d.attack || 0.02; var dec = d.decay || 0.2; var sus = d.sustain || 0.5; var rel = d.release || 0.4;
             env.gain.setValueAtTime(0, now); env.gain.linearRampToValueAtTime(1, now + atk);
             env.gain.linearRampToValueAtTime(sus, now + atk + dec);
-            // FM mod envelope — depth decreases over time for evolving timbre (single routed path via modEnv)
+            // FM mod envelope — depth decreases over time for evolving timbre
             var modEnv = cx.createGain(); modEnv.gain.setValueAtTime(1, now);
             modEnv.gain.exponentialRampToValueAtTime(0.3, now + 1);
             modGain.connect(modEnv); modEnv.connect(carrier.frequency);
-            carrier.connect(env); env.connect(audio.effects.filter);
+            carrier.connect(env); env.connect(cue ? cue.gate : audio.effects.filter);
             carrier.start(now); modulator.start(now);
-            window._alloSynthActiveNotes[noteId] = { osc: carrier, env: env, extras: [modulator], fmModGain: modGain, fmRatio: modRatio || 2, fmDepth: modDepth || 1.5 };
+            registerVoice(noteId, { osc: carrier, env: env, extras: [modulator] }, cue);
             var ni = NOTE_NAMES.indexOf(noteId.replace(/[0-9]/g, '')); if (ni >= 0) spawnParticles(noteId, NOTE_COLORS[ni]);
           }
 
           // SuperSaw — multiple detuned sawtooth oscillators stacked for huge EDM leads/pads
-          function playSuperSaw(freq, noteId, voiceCount, detune, spread) {
-            var audio = getCtx(); var cx = audio.ctx; var now = cx.currentTime;
+          function playSuperSaw(freq, noteId, cue) {
+            var audio = cue ? cue.audio : getCtx(); var cx = audio.ctx; var now = cue ? cue.at : cx.currentTime;
             if (window._alloSynthActiveNotes[noteId]) return;
-            var voices = voiceCount || d.superVoices || 5;
-            var det = detune || d.superDetune || 15; // cents
+            var voices = Math.max(1, Math.min(9, Math.round(d.superVoices) || 5));
+            var det = d.superDetune || 15; // cents
             var merger = cx.createGain(); merger.gain.value = 1 / voices;
             var env = cx.createGain();
             var atk = d.attack || 0.01; var sus = d.sustain || 0.8;
@@ -3341,14 +3857,14 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
               osc.connect(pan); pan.connect(merger);
               osc.start(now); oscs.push(osc);
             }
-            merger.connect(env); env.connect(audio.effects.filter);
-            window._alloSynthActiveNotes[noteId] = { osc: oscs[0], env: env, extras: oscs.slice(1) };
+            merger.connect(env); env.connect(cue ? cue.gate : audio.effects.filter);
+            registerVoice(noteId, { osc: oscs[0], env: env, extras: oscs.slice(1) }, cue);
             var ni = NOTE_NAMES.indexOf(noteId.replace(/[0-9]/g, '')); if (ni >= 0) spawnParticles(noteId, NOTE_COLORS[ni]);
           }
 
           // Sub Bass — deep sine sub with optional square overtone
-          function playSubBass(freq, noteId) {
-            var audio = getCtx(); var cx = audio.ctx; var now = cx.currentTime;
+          function playSubBass(freq, noteId, cue) {
+            var audio = cue ? cue.audio : getCtx(); var cx = audio.ctx; var now = cue ? cue.at : cx.currentTime;
             if (window._alloSynthActiveNotes[noteId]) return;
             // Sub oscillator (sine, 1 octave down)
             var sub = cx.createOscillator(); sub.type = 'sine'; sub.frequency.value = freq / 2;
@@ -3366,15 +3882,15 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
             env.gain.linearRampToValueAtTime(d.sustain || 0.9, now + 0.01 + (d.decay || 0.05));
             sub.connect(subGain); body.connect(bodyGain);
             subGain.connect(env); bodyGain.connect(env);
-            env.connect(audio.effects.filter);
+            env.connect(cue ? cue.gate : audio.effects.filter);
             sub.start(now); body.start(now);
-            window._alloSynthActiveNotes[noteId] = { osc: sub, env: env, extras: [body] };
+            registerVoice(noteId, { osc: sub, env: env, extras: [body] }, cue);
             var ni = NOTE_NAMES.indexOf(noteId.replace(/[0-9]/g, '')); if (ni >= 0) spawnParticles(noteId, NOTE_COLORS[ni]);
           }
 
           // Pad Synth — warm layered sine+triangle with slow attack, chorus-like detuning
-          function playPad(freq, noteId) {
-            var audio = getCtx(); var cx = audio.ctx; var now = cx.currentTime;
+          function playPad(freq, noteId, cue) {
+            var audio = cue ? cue.audio : getCtx(); var cx = audio.ctx; var now = cue ? cue.at : cx.currentTime;
             if (window._alloSynthActiveNotes[noteId]) return;
             var oscs = [];
             var merger = cx.createGain(); merger.gain.value = 0.25;
@@ -3390,8 +3906,8 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
             var env = cx.createGain();
             env.gain.setValueAtTime(0, now); env.gain.linearRampToValueAtTime(0.8, now + (d.attack || 0.5));
             env.gain.linearRampToValueAtTime(d.sustain || 0.6, now + (d.attack || 0.5) + (d.decay || 0.3));
-            merger.connect(env); env.connect(audio.effects.filter);
-            window._alloSynthActiveNotes[noteId] = { osc: oscs[0], env: env, extras: oscs.slice(1) };
+            merger.connect(env); env.connect(cue ? cue.gate : audio.effects.filter);
+            registerVoice(noteId, { osc: oscs[0], env: env, extras: oscs.slice(1) }, cue);
           }
 
           // ═══ EDM PRESET ENGINE ═══
@@ -3420,25 +3936,26 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
             if (fx && preset.params.delayMix !== undefined) fx.delayWet.gain.value = preset.params.delayMix;
             if (fx && preset.params.delayTime !== undefined) fx.delay.delayTime.value = preset.params.delayTime / 1000;
             if (fx && preset.params.delayFeedback !== undefined) fx.delayFeedback.gain.value = preset.params.delayFeedback;
-            if (fx && preset.params.distAmount !== undefined) fx.distortion.curve = makeDistCurve(preset.params.distAmount);
+            if (fx && preset.params.distAmount !== undefined) setDistortion(fx, preset.params.distAmount || 0);
             addToast(__alloFmt('stem.music.toast_preset', '\uD83C\uDFB5 Preset: {name}', { name: preset.name }), 'success');
           }
 
           // ═══ PLAY / STOP NOTE (enhanced with engine routing) ═══
-          function playNote(freq, noteId, vibratoOverride) {
+          function playNote(freq, noteId, vibratoOverride, cue) {
             if (_musGlobalMuted()) return;
-            var audio = getCtx();
+            var audio = cue ? cue.audio : getCtx();
             if (window._alloSynthActiveNotes[noteId]) return;
             var engine = (['standard','fm','pad','plucked','sub','supersaw'].indexOf(d.synthEngine) !== -1 ? d.synthEngine : 'standard');
             // Route to appropriate engine
-            if (engine === 'fm') { playFM(freq, noteId, d.fmRatio || 2, d.fmDepth || 1.5); return; }
-            if (engine === 'supersaw') { playSuperSaw(freq, noteId); return; }
-            if (engine === 'sub') { playSubBass(freq, noteId); return; }
-            if (engine === 'pad') { playPad(freq, noteId); return; }
-            if (engine === 'plucked') { playPlucked(freq, noteId, d.ksBrightness, d.ksDamping); return; }
+            if (engine === 'fm') { playFM(freq, noteId, d.fmRatio || 2, d.fmDepth || 1.5, cue); return; }
+            if (engine === 'supersaw') { playSuperSaw(freq, noteId, cue); return; }
+            if (engine === 'sub') { playSubBass(freq, noteId, cue); return; }
+            if (engine === 'pad') { playPad(freq, noteId, cue); return; }
+            if (engine === 'plucked') { playPlucked(freq, noteId, d.ksBrightness, d.ksDamping, cue); return; }
             // Standard oscillator engine
             var osc = audio.ctx.createOscillator(); var env = audio.ctx.createGain();
             osc.type = d.waveType || 'sine'; osc.frequency.value = freq;
+            var now = cue ? cue.at : audio.ctx.currentTime;
             // Vibrato (pitch LFO)
             var vibDepth = vibratoOverride !== undefined ? vibratoOverride : (d.vibratoDepth || 0);
             var _vibLFO = null;
@@ -3446,15 +3963,14 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
               _vibLFO = audio.ctx.createOscillator(); _vibLFO.type = 'sine';
               _vibLFO.frequency.value = d.vibratoRate || 5;
               var vibGain = audio.ctx.createGain(); vibGain.gain.value = vibDepth * freq * 0.02;
-              _vibLFO.connect(vibGain); vibGain.connect(osc.frequency); _vibLFO.start();
+              _vibLFO.connect(vibGain); vibGain.connect(osc.frequency); _vibLFO.start(now);
             }
-            var now = audio.ctx.currentTime;
             var atk = d.attack != null ? d.attack : 0.02; var dec = d.decay != null ? d.decay : 0.1; var sus = d.sustain != null ? d.sustain : 0.7;
             env.gain.setValueAtTime(0, now); env.gain.linearRampToValueAtTime(1, now + atk);
             env.gain.linearRampToValueAtTime(sus, now + atk + dec);
-            osc.connect(env); env.connect(audio.effects.filter); osc.start(now);
+            osc.connect(env); env.connect(cue ? cue.gate : audio.effects.filter); osc.start(now);
             var _extras = _vibLFO ? [_vibLFO] : [];
-            window._alloSynthActiveNotes[noteId] = { osc: osc, env: env, extras: _extras };
+            registerVoice(noteId, { osc: osc, env: env, extras: _extras }, cue);
             // Spawn particles
             var noteIdx = NOTE_NAMES.indexOf(noteId.replace(/[0-9]/g, ''));
             if (noteIdx >= 0) spawnParticles(noteId, NOTE_COLORS[noteIdx]);
@@ -3462,33 +3978,14 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
           function stopNote(noteId) {
             var entry = window._alloSynthActiveNotes[noteId];
             if (!entry) return;
-            if (entry.cleanupTimer) { try { clearTimeout(entry.cleanupTimer); } catch (e) {} }
+            if (entry.cancelPreview) { entry.cancelPreview(); return; }
             var audio = getCtx(); var now = audio.ctx.currentTime; var rel = d.release || 0.3;
-            var gainParam = (entry.env && entry.env.gain) ? entry.env.gain
-              : (entry.master && entry.master.gain ? entry.master.gain : null);
-            if (gainParam) {
-              if (typeof gainParam.cancelAndHoldAtTime === 'function') {
-                try { gainParam.cancelAndHoldAtTime(now); }
-                catch (e) { gainParam.cancelScheduledValues(now); gainParam.setValueAtTime(gainParam.value, now); }
-              } else {
-                gainParam.cancelScheduledValues(now);
-                gainParam.setValueAtTime(gainParam.value, now);
-              }
-              gainParam.linearRampToValueAtTime(0, now + rel);
-            }
-            if (entry.osc && typeof entry.osc.stop === 'function') {
-              try { entry.osc.stop(now + rel + 0.05); } catch (e) {}
-            }
-            if (entry.o && typeof entry.o.stop === 'function') {
-              try { entry.o.stop(now + rel + 0.05); } catch (e) {}
-            }
+            entry.env.gain.cancelScheduledValues(now); entry.env.gain.setValueAtTime(entry.env.gain.value, now);
+            entry.env.gain.linearRampToValueAtTime(0, now + rel);
+            try { entry.osc.stop(now + rel + 0.05); } catch(e) {}
             // Stop extra oscillators (SuperSaw voices, FM modulator, Pad layers, Sub body)
-            if (Array.isArray(entry.extras)) {
-              entry.extras.forEach(function(extra) { try { if (extra && typeof extra.stop === 'function') extra.stop(now + rel + 0.05); } catch(e) {} });
-            }
-            // Stop HarmonyPad { oscs, master } oscillator lists cleanly
-            if (Array.isArray(entry.oscs)) {
-              entry.oscs.forEach(function(oItem) { try { if (oItem && typeof oItem.stop === 'function') oItem.stop(now + rel + 0.05); } catch(e) {} });
+            if (entry.extras) {
+              entry.extras.forEach(function(extra) { try { extra.stop(now + rel + 0.05); } catch(e) {} });
             }
             delete window._alloSynthActiveNotes[noteId];
           }
@@ -3542,119 +4039,90 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
             var freq = 440 * Math.pow(2, ((baseOct + octaveOffset - 4) * 12 + semitone - 9) / 12);
             var noteName = NOTE_NAMES[semitone % 12] + (baseOct + octaveOffset);
             upd('xyNoteName', NOTE_NAMES[semitone % 12]);
-            // Map Y to effect parameter (smoothly ramped to prevent zipper noise)
+            // Map Y to effect parameter
             var yVal = 1 - yPct / 100; // invert so top = high
             var mode = d.xyMode || 'filter';
-            var audio = getCtx(); var now = audio.ctx.currentTime;
             var fx = window._alloSynthEffects;
             if (fx) {
-              if (mode === 'filter') {
-                if (typeof fx.filter.frequency.setTargetAtTime === 'function') fx.filter.frequency.setTargetAtTime(200 + yVal * 12000, now, 0.015);
-                else fx.filter.frequency.value = 200 + yVal * 12000;
-              } else if (mode === 'volume' && window._alloSynthGain) {
-                var targetVol = yVal * (d.volume || 0.5);
-                if (typeof window._alloSynthGain.gain.setTargetAtTime === 'function') window._alloSynthGain.gain.setTargetAtTime(targetVol, now, 0.015);
-                else window._alloSynthGain.gain.value = targetVol;
-              } else if (mode === 'vibrato') { /* handled below */ }
-              else if (mode === 'reverb') {
-                if (typeof fx.reverbWet.gain.setTargetAtTime === 'function') fx.reverbWet.gain.setTargetAtTime(yVal * 0.8, now, 0.015);
-                else fx.reverbWet.gain.value = yVal * 0.8;
-              }
+              if (mode === 'filter') { fx.filter.frequency.value = 200 + yVal * 12000; }
+              else if (mode === 'volume') { window._alloSynthGain.gain.value = yVal * (d.volume || 0.5); }
+              else if (mode === 'vibrato') { /* handled in playNote */ }
+              else if (mode === 'reverb') { fx.reverbWet.gain.value = yVal * 0.8; }
             }
-            // Glide one persistent voice via setTargetAtTime instead of spawning an oscillator storm per pixel
-            var activeXy = window._alloSynthActiveNotes['xy_note'];
-            var curEngine = (['standard','fm','pad','plucked','sub','supersaw'].indexOf(d.synthEngine) !== -1 ? d.synthEngine : 'standard');
-            if (activeXy && activeXy.osc && activeXy.osc.frequency && typeof activeXy.osc.frequency.setTargetAtTime === 'function' && activeXy.xyEngine === curEngine) {
-              activeXy.osc.frequency.setTargetAtTime(freq, now, 0.015);
-              if (curEngine === 'fm' && activeXy.extras && activeXy.extras[0] && activeXy.extras[0].frequency) {
-                activeXy.extras[0].frequency.setTargetAtTime(freq * (activeXy.fmRatio || d.fmRatio || 2), now, 0.015);
-                if (activeXy.fmModGain && activeXy.fmModGain.gain) activeXy.fmModGain.gain.setTargetAtTime(freq * (activeXy.fmDepth || d.fmDepth || 1.5), now, 0.015);
-              } else if (curEngine === 'supersaw' && Array.isArray(activeXy.extras)) {
-                activeXy.extras.forEach(function(eo) { if (eo && eo.frequency && typeof eo.frequency.setTargetAtTime === 'function') eo.frequency.setTargetAtTime(freq, now, 0.015); });
-              } else if (curEngine === 'sub') {
-                activeXy.osc.frequency.setTargetAtTime(freq / 2, now, 0.015);
-                if (activeXy.extras && activeXy.extras[0] && activeXy.extras[0].frequency) activeXy.extras[0].frequency.setTargetAtTime(freq, now, 0.015);
-              } else if (curEngine === 'pad' && Array.isArray(activeXy.extras)) {
-                var padRatios = [2, 1.5, 1.003];
-                activeXy.extras.forEach(function(eo, pi) { if (eo && eo.frequency && typeof eo.frequency.setTargetAtTime === 'function') eo.frequency.setTargetAtTime(freq * (padRatios[pi] || 1), now, 0.015); });
-              }
-              activeXy.xyFreq = freq;
-              return;
-            }
-            // For one-shot plucked voices, only re-pluck when crossing to a new note pitch
-            if (activeXy && curEngine === 'plucked' && activeXy.xyFreq === freq) return;
+            // Play/update note
             stopNote('xy_note');
             if (mode === 'vibrato') {
               playNote(freq, 'xy_note', yVal * 2);
             } else {
               playNote(freq, 'xy_note');
             }
-            if (window._alloSynthActiveNotes['xy_note']) {
-              window._alloSynthActiveNotes['xy_note'].xyEngine = curEngine;
-              window._alloSynthActiveNotes['xy_note'].xyFreq = freq;
-            }
           }
 
-          function playNoteFor(freq, noteId, durationMs, whenSec) {
-            if (_musGlobalMuted()) return;
-            if (typeof whenSec === 'number' && isFinite(whenSec)) {
-              var audio = getCtx(); var cx = audio.ctx;
-              var tAt = whenSec > cx.currentTime ? whenSec : cx.currentTime;
-              var durSec = Math.max(0.03, (durationMs || 200) / 1000);
-              var osc = cx.createOscillator(); var env = cx.createGain();
-              osc.type = d.waveType || 'sine'; osc.frequency.setValueAtTime(freq, tAt);
-              var atk = Math.min(durSec * 0.25, d.attack != null ? d.attack : 0.015);
-              var rel = Math.min(0.25, d.release || 0.12);
-              env.gain.setValueAtTime(0, tAt);
-              env.gain.linearRampToValueAtTime(0.75, tAt + atk);
-              env.gain.setValueAtTime(0.75 * (d.sustain != null ? d.sustain : 0.7), tAt + durSec);
-              env.gain.linearRampToValueAtTime(0, tAt + durSec + rel);
-              osc.connect(env); env.connect(audio.effects ? audio.effects.filter : audio.gain);
-              osc.start(tAt); osc.stop(tAt + durSec + rel + 0.03);
-              return;
-            }
+          function playNoteFor(freq, noteId, durationMs) {
             playNote(freq, noteId);
             setTimeout(function () { stopNote(noteId); }, durationMs);
           }
 
-          // ═══ KARPLUS-STRONG PLUCKED STRING (Fractional-delay AudioBuffer: full C2–C7 pitch accuracy) ═══
-          function playPlucked(freq, noteId, brightness, damping) {
+          // ═══ KARPLUS-STRONG PLUCKED STRING ═══
+          function playPlucked(freq, noteId, brightness, damping, cue) {
             if (_musGlobalMuted()) return;
-            var audio = getCtx();
+            var audio = cue ? cue.audio : getCtx();
             if (window._alloSynthActiveNotes[noteId]) return;
-            var cx = audio.ctx; var now = cx.currentTime;
-            var sampleRate = cx.sampleRate || 44100;
+            var ctx = audio.ctx; var now = cue ? cue.at : ctx.currentTime;
+            var sampleRate = ctx.sampleRate;
+            var delayTime = 1 / freq;
             var br = brightness !== undefined ? brightness : 0.8;
             var dmp = damping !== undefined ? damping : 0.996;
-            var durSec = 3.2;
-            var ksEngine = window.__MusicSynthPure && typeof window.__MusicSynthPure.synthesizeKarplusStrong === 'function'
-              ? window.__MusicSynthPure.synthesizeKarplusStrong : null;
-            var samples = ksEngine ? ksEngine(freq, sampleRate, durSec, br, dmp) : new Float32Array(Math.round(sampleRate * 0.5));
-            var buf = cx.createBuffer(1, samples.length, sampleRate);
-            if (typeof buf.copyToChannel === 'function') buf.copyToChannel(samples, 0);
-            else buf.getChannelData(0).set(samples);
-            var src = cx.createBufferSource();
-            src.buffer = buf;
-            var env = cx.createGain();
-            env.gain.setValueAtTime(0.85, now);
-            env.gain.exponentialRampToValueAtTime(0.001, now + durSec);
-            src.connect(env);
-            env.connect(audio.effects ? audio.effects.filter : audio.gain);
-            var cleanupTimer = setTimeout(function () {
-              if (window._alloSynthActiveNotes[noteId] && window._alloSynthActiveNotes[noteId].osc === src) {
-                delete window._alloSynthActiveNotes[noteId];
-              }
-            }, Math.round(durSec * 1000) + 150);
-            src.onended = function () {
-              try { clearTimeout(cleanupTimer); } catch (e) {}
-              if (window._alloSynthActiveNotes[noteId] && window._alloSynthActiveNotes[noteId].osc === src) {
-                delete window._alloSynthActiveNotes[noteId];
-              }
-            };
-            src.start(now);
-            window._alloSynthActiveNotes[noteId] = { osc: src, env: env, extras: [], cleanupTimer: cleanupTimer };
+            // Longer noise burst (40ms) for fuller attack
+            var noiseLen = Math.round(sampleRate * 0.04);
+            var noiseBuf = ctx.createBuffer(1, noiseLen, sampleRate);
+            var noiseData = noiseBuf.getChannelData(0);
+            // Shaped noise: mix filtered noise for warmer character
+            for (var i = 0; i < noiseLen; i++) {
+              var frac = i / noiseLen;
+              noiseData[i] = (Math.random() * 2 - 1) * (1 - frac * 0.5); // fade noise tail
+            }
+            var noiseSrc = ctx.createBufferSource(); noiseSrc.buffer = noiseBuf;
+            // Delay line for KS
+            var delay = ctx.createDelay(1); delay.delayTime.value = delayTime;
+            var feedback = ctx.createGain(); feedback.gain.value = dmp;
+            // Primary LPF — warmer ceiling: max 4.8kHz instead of 10kHz
+            var lpf = ctx.createBiquadFilter(); lpf.type = 'lowpass';
+            lpf.frequency.value = br * 4000 + 800;
+            lpf.Q.value = 0.5; // gentle resonance
+            // Secondary warmth filter in feedback — removes harsh highs each cycle
+            var warmth = ctx.createBiquadFilter(); warmth.type = 'lowpass';
+            warmth.frequency.value = Math.min(freq * 4, 6000);
+            warmth.Q.value = 0.3;
+            // Output envelope — gentler 4s decay
+            var env = ctx.createGain(); env.gain.setValueAtTime(0.6, now);
+            env.gain.exponentialRampToValueAtTime(0.001, now + 4);
+            // Body tone — sine at fundamental for pitch clarity (10% volume)
+            var body = ctx.createOscillator(); body.type = 'sine'; body.frequency.value = freq;
+            var bodyGain = ctx.createGain(); bodyGain.gain.setValueAtTime(0.10, now);
+            bodyGain.gain.exponentialRampToValueAtTime(0.001, now + 2.5);
+            body.connect(bodyGain); bodyGain.connect(env);
+            body.start(now); body.stop(now + 2.5);
+            // Second harmonic for warmth/richness (4% volume)
+            var harm2 = ctx.createOscillator(); harm2.type = 'sine'; harm2.frequency.value = freq * 2;
+            var harm2Gain = ctx.createGain(); harm2Gain.gain.setValueAtTime(0.04, now);
+            harm2Gain.gain.exponentialRampToValueAtTime(0.001, now + 1.5);
+            harm2.connect(harm2Gain); harm2Gain.connect(env);
+            harm2.start(now); harm2.stop(now + 1.5);
+            // Signal path: Noise -> delay -> LPF -> warmth -> feedback -> delay
+            noiseSrc.connect(delay); delay.connect(lpf); lpf.connect(warmth);
+            warmth.connect(feedback); feedback.connect(delay);
+            warmth.connect(env); env.connect(cue ? cue.gate : audio.effects.filter);
+            noiseSrc.start(now); noiseSrc.stop(now + 0.04);
+            if (cue) {
+              cue.feedback = feedback;
+              cue.voice = { osc: noiseSrc, env: env, extras: [body, harm2] };
+              return;
+            }
+            window._alloSynthActiveNotes[noteId] = { osc: noiseSrc, env: env };
             var nIdx = NOTE_NAMES.indexOf(noteId.replace(/[0-9]/g, ''));
             if (nIdx >= 0) spawnParticles(noteId, NOTE_COLORS[nIdx]);
+            setTimeout(function () { delete window._alloSynthActiveNotes[noteId]; }, 4500);
           }
           function playPluckedFor(freq, noteId, durationMs, brightness, damping) {
             playPlucked(freq, noteId, brightness, damping);
@@ -3713,13 +4181,12 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
             master.gain.linearRampToValueAtTime(vol, now + attack);
             osc1.connect(gain1); osc2.connect(gain2);
             gain1.connect(master); gain2.connect(master);
-            var harmonyOscs = [osc1, osc2];
             if (p !== 'harp') {
               var osc3 = ctx.createOscillator(); osc3.type = 'sine';
               osc3.frequency.value = freq * 1.003;
               var gain3 = ctx.createGain(); gain3.gain.value = 0.12;
               osc3.connect(gain3); gain3.connect(master); osc3.start(now);
-              harmonyOscs.push(osc3);
+              window._alloSynthActiveNotes[noteId + '_ch'] = { o: osc3 };
             }
             master.connect(audio.gain);
             osc1.start(now); osc2.start(now);
@@ -3728,13 +4195,15 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
             var endT = now + dur / 1000;
             master.gain.setValueAtTime(vol, endT);
             master.gain.linearRampToValueAtTime(0, endT + release);
-            var hTimer = setTimeout(function () {
-              harmonyOscs.forEach(function (ho) { try { ho.stop(); } catch (e) { } });
-              if (window._alloSynthActiveNotes[noteId] && window._alloSynthActiveNotes[noteId].master === master) {
-                delete window._alloSynthActiveNotes[noteId];
+            setTimeout(function () {
+              try { osc1.stop(); osc2.stop(); } catch (e) { }
+              if (window._alloSynthActiveNotes[noteId + '_ch']) {
+                try { window._alloSynthActiveNotes[noteId + '_ch'].o.stop(); } catch (e) { }
+                delete window._alloSynthActiveNotes[noteId + '_ch'];
               }
+              delete window._alloSynthActiveNotes[noteId];
             }, dur + release * 1000 + 100);
-            window._alloSynthActiveNotes[noteId] = { oscs: harmonyOscs, master: master, cleanupTimer: hTimer };
+            window._alloSynthActiveNotes[noteId] = { oscs: [osc1, osc2], master: master };
           }
           function strumHarmony(rootNote, chordType, preset) {
             var chordData = _safeOwnGet(CHORDS, chordType, null); if (!chordData) return;
@@ -3838,10 +4307,9 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
             }
           }
           // Kit-flavored drum synthesis: applies per-kit tonal adjustments to synth drums
-          function playDrumStyled(type, style, vol, whenSec) {
+          function playDrumStyled(type, style, vol) {
             if (_musGlobalMuted()) return;
-            var audio = getCtx(); var ctxA = audio.ctx;
-            var now = (typeof whenSec === 'number' && isFinite(whenSec) && whenSec > ctxA.currentTime) ? whenSec : ctxA.currentTime;
+            var audio = getCtx(); var ctxA = audio.ctx; var now = ctxA.currentTime;
             var dm = (style && style.decayMul) || 1.0;
             var ps = (style && style.pitchShift) || 0;
             var ff = (style && style.filterFreq) || 6000;
@@ -4235,7 +4703,6 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
           var selectedChord = (typeof d.selectedChord === 'string' && _safeOwnGet(CHORDS, d.selectedChord, null)) ? d.selectedChord : 'Major';
           var chordRoot = (typeof d.chordRoot === 'string' && NOTE_NAMES.indexOf(d.chordRoot) !== -1) ? d.chordRoot : 'C';
           var chordInversion = (typeof d.chordInversion === 'number' && isFinite(d.chordInversion)) ? Math.max(0, Math.min(3, Math.floor(d.chordInversion))) : 0;
-          var safeOctave = (typeof d.octave === 'number' && isFinite(d.octave)) ? Math.max(2, Math.min(6, Math.round(d.octave))) : 4;
           var scaleLock = !!d.scaleLock;
           var looping = d.looping !== false;
           var seqPlaying = !!d.seqPlaying;
@@ -4281,7 +4748,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
           var rootIdx = NOTE_NAMES.indexOf(selectedRoot);
           var _selScaleObj = _safeOwnGet(SCALES, selectedScale, null);
           var scaleIntervals = (_selScaleObj && Array.isArray(_selScaleObj.intervals)) ? _selScaleObj.intervals : [0, 2, 4, 5, 7, 9, 11];
-          function isInScale(semitone) { return scaleIntervals.indexOf(semitone % 12) !== -1; }
+          function isInScale(semitone) { return scaleIntervals.indexOf((semitone - rootIdx + 12) % 12) !== -1; }
 
           // ═══ CHORD & SCALE PLAYBACK ═══
           function playChord(root, chordType, inv) {
@@ -4600,31 +5067,97 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
             'z': 0, 'x': 2, 'c': 4, 'v': 5, 'b': 7, 'n': 9, 'm': 11, ',': 12, '.': 14, '/': 16,
             's': 1, 'd': 3, 'g': 6, 'h': 8, 'j': 10, 'l': 13, ';': 15
           };
-          window._alloSynthKeyDown = function (e) {
-            if (!e || e.repeat || typeof e.key !== 'string') return;
-            if (!musicKeyInTool(e)) return;
-            var semi = KEYBOARD_MAP[e.key.toLowerCase()];
-            if (semi !== undefined && synthTab === 'play') {
-              var key = KEYS[semi];
-              if (key) {
-                var noteId = key.note + key.octave;
-                if (scaleLock && !isInScale(key.semitone)) return;
-                if (synthEngine === 'plucked') { playPlucked(key.freq, noteId, d.ksBrightness, d.ksDamping); }
-                else { playNote(key.freq, noteId); }
-                rememberPrevNote(noteId);
-                upd('activeKeys', _msKeys(d).concat([noteId])); upd('lastNote', noteId); upd('lastFreq', key.freq);
-              }
+          // A short preview fits on the audio clock in one gesture. Only the
+          // highlighted voice belongs in the live keyboard's note registry.
+          function schedulePianoPreview(track, ends) {
+            var id = 'echo_' + (++musicPreviewId), cues = [];
+            var song = { stop: cancelPreview, show: function(i) {
+              window._alloSynthActiveNotes[id] = cues[i].voice;
+            } };
+            function stopSources(voice, when) {
+              [voice.osc].concat(voice.extras || []).forEach(function(source) {
+                try { source.stop(when); } catch (_) {}
+              });
             }
+            function cancelPreview() {
+              if (song.cancelled) return;
+              song.cancelled = true;
+              delete window._alloSynthActiveNotes[id];
+              cues.forEach(function(cue) {
+                cue.gate.disconnect();
+                if (cue.feedback) cue.feedback.disconnect();
+                if (cue.voice) stopSources(cue.voice, song.ctx.currentTime);
+              });
+            }
+            try {
+              var audio = getCtx();
+              song.ctx = audio.ctx;
+              song.start = audio.ctx.currentTime + 0.035;
+              track.forEach(function(key, i) {
+                var at = song.start + (i ? ends[i - 1] : 0) / 1000;
+                var end = song.start + ends[i] / 1000;
+                var cue = { audio: audio, at: at, gate: audio.ctx.createGain() };
+                cues.push(cue);
+                // Let the preset shape its attack and decay. Leave a little
+                // space after the release so repeated pitches stay distinct.
+                var release = at + (end - at) * 0.75;
+                cue.gate.gain.setValueAtTime(1, release);
+                cue.gate.gain.linearRampToValueAtTime(0, release + Math.min(d.release || 0.3, (end - at) * 0.22));
+                cue.gate.connect(audio.effects.filter);
+                playNote(key.freq, id, undefined, cue);
+                cue.voice.cancelPreview = cancelPreview;
+                stopSources(cue.voice, end);
+              });
+              return song;
+            } catch (_) {
+              cancelPreview();
+              return null;
+            }
+          }
+          // Keep every input method on the same scale and the same lesson step.
+          // The keyboard remains usable for visual practice without Web Audio.
+          function startPianoVoice(key, noteId) {
+            if (_musGlobalMuted() || !hasUsableAudioContext()) return false;
+            try { playNote(key.freq, noteId); return true; } catch (_) { return false; }
+          }
+          function pressPianoKey(key) {
+            if (!key || (scaleLock && !isInScale(key.semitone))) return;
+            var id = key.note + key.octave;
+            if (_pianoHeld.current[id]) return;
+            _pianoHeld.current[id] = true;
+            if (_echoInput.current) _echoInput.current(key);
+            startPianoVoice(key, id);
+            recordPianoKey(id, key);
+            upd('activeKeys', Object.keys(_pianoHeld.current));
+            if (announceToSR) announceToSR(id);
+          }
+          function releasePianoKey(key) {
+            if (!key) return;
+            var id = key.note + key.octave;
+            if (!_pianoHeld.current[id]) return;
+            delete _pianoHeld.current[id];
+            if (window._alloSynthActiveNotes && window._alloSynthActiveNotes[id]) stopNote(id);
+            upd('activeKeys', Object.keys(_pianoHeld.current));
+          }
+          function releaseHeldPianoKeys() {
+            var ids = Object.keys(_pianoHeld.current);
+            if (!ids.length) return;
+            _pianoHeld.current = {};
+            ids.forEach(function (id) {
+              if (window._alloSynthActiveNotes && window._alloSynthActiveNotes[id]) stopNote(id);
+            });
+            upd('activeKeys', []);
+          }
+          window._alloSynthKeyDown = function (e) {
+            if (!e || e.repeat || typeof e.key !== 'string' || !musicKeyInTool(e)) return;
+            var semi = KEYBOARD_MAP[e.key.toLowerCase()];
+            if (semi !== undefined && synthTab === 'play') pressPianoKey(KEYS[semi]);
           };
           window._alloSynthKeyUp = function (e) {
             if (!e || typeof e.key !== 'string') return;
             var semi = KEYBOARD_MAP[e.key.toLowerCase()];
-            if (semi !== undefined) {
-              var key = KEYS[semi];
-              if (key) { var noteId = key.note + key.octave; stopNote(noteId); upd('activeKeys', _msKeys(d).filter(function (x) { return x !== noteId; })); }
-            }
+            if (semi !== undefined && synthTab === 'play') releasePianoKey(KEYS[semi]);
           };
-
           // ═══ NOTATION HELPERS (for composition view) ═══
           var NOTE_TO_STAFF = { 'C': 0, 'D': 1, 'E': 2, 'F': 3, 'G': 4, 'A': 5, 'B': 6 };
           function seqToNotation(seqArr) {
@@ -4642,9 +5175,8 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
           // ═══ OSCILLOSCOPE REF (Zero-GC Phosphor Bloom, Dual-Harmonic Echo, FFT Waterfall & Resonance Ripples) ═══
           var canvasRef = function (canvasEl) {
             if (!canvasEl) {
-              if (canvasRef._lastCanvas) {
-                if (canvasRef._lastCanvas._synthVizAnim) cancelAnimationFrame(canvasRef._lastCanvas._synthVizAnim);
-                if (canvasRef._lastCanvas._synthVizRO) { try { canvasRef._lastCanvas._synthVizRO.disconnect(); } catch (_) {} canvasRef._lastCanvas._synthVizRO = null; }
+              if (canvasRef._lastCanvas && canvasRef._lastCanvas._synthVizAnim) {
+                cancelAnimationFrame(canvasRef._lastCanvas._synthVizAnim);
                 canvasRef._lastCanvas._synthVizInit = false;
               }
               canvasRef._lastCanvas = null;
@@ -4653,29 +5185,10 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
             if (canvasEl._synthVizInit) return;
             canvasRef._lastCanvas = canvasEl;
             canvasEl._synthVizInit = true;
+            var W = canvasEl.width = Math.max(2, (canvasEl.offsetWidth || 300) * 2);
+            var H = canvasEl.height = Math.max(2, (canvasEl.offsetHeight || 110) * 2);
             var ctx = canvasEl.getContext('2d');
             if (!ctx) return;
-            var W = 300, H = 110;
-            function syncScopeCanvasSize() {
-              var dpr = Math.min(2.5, Math.max(1, (typeof window !== 'undefined' && window.devicePixelRatio) || 1));
-              W = Math.max(2, canvasEl.offsetWidth || 300);
-              H = Math.max(2, canvasEl.offsetHeight || 110);
-              canvasEl.width = Math.round(W * dpr);
-              canvasEl.height = Math.round(H * dpr);
-              if (typeof ctx.setTransform === 'function') ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-              else ctx.scale(dpr, dpr);
-            }
-            syncScopeCanvasSize();
-            if (typeof ResizeObserver === 'function') {
-              canvasEl._synthVizRO = new ResizeObserver(function () {
-                if (!canvasEl.isConnected) {
-                  if (canvasEl._synthVizRO) { canvasEl._synthVizRO.disconnect(); canvasEl._synthVizRO = null; }
-                  return;
-                }
-                syncScopeCanvasSize();
-              });
-              canvasEl._synthVizRO.observe(canvasEl);
-            }
             // Pre-allocated zero-GC scratch buffers & pools
             var timeBuf = null;
             var freqBuf = null;
@@ -5211,48 +5724,41 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
           }, [d.omniVoice]);
 
           // ═══ SOUND ENGINE BOOST: Reverb + Compressor ═══
-          function ensureSynthEffects(audio) {
-            if (window._alloSynthReverbInit) return;
-            if (!hasUsableAudioContext() || !audio || !audio.ctx || !audio.gain) return;
-            window._alloSynthReverbInit = true;
+          // Build the mix once per audio context. The analyser is the sole output
+          // so the scope and spectrum see the same signal as the speakers.
+          function connectSynthOutput(ctx, gain, analyser) {
             try {
-              var ctx = audio.ctx;
-              // Create DynamicsCompressor for master limiting
-              if (!audio._compressor) {
-                var comp = ctx.createDynamicsCompressor();
-                comp.threshold.value = -12;
-                comp.knee.value = 10;
-                comp.ratio.value = 4;
-                comp.attack.value = 0.003;
-                comp.release.value = 0.15;
-                // Create convolver reverb with procedural impulse response
-                var reverbLen = ctx.sampleRate * 1.5;
-                var impulse = ctx.createBuffer(2, reverbLen, ctx.sampleRate);
-                for (var ch = 0; ch < 2; ch++) {
-                  var impData = impulse.getChannelData(ch);
-                  for (var i = 0; i < reverbLen; i++) {
-                    impData[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / reverbLen, 2.5);
-                  }
+              var comp = ctx.createDynamicsCompressor();
+              comp.threshold.value = -12;
+              comp.knee.value = 10;
+              comp.ratio.value = 4;
+              comp.attack.value = 0.003;
+              comp.release.value = 0.15;
+              // Create convolver reverb with procedural impulse response
+              var reverbLen = ctx.sampleRate * 1.5;
+              var impulse = ctx.createBuffer(2, reverbLen, ctx.sampleRate);
+              for (var ch = 0; ch < 2; ch++) {
+                var impData = impulse.getChannelData(ch);
+                for (var i = 0; i < reverbLen; i++) {
+                  impData[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / reverbLen, 2.5);
                 }
-                var convolver = ctx.createConvolver();
-                convolver.buffer = impulse;
-                var reverbGain = ctx.createGain();
-                reverbGain.gain.value = 0.15; // wet mix
-                var dryGain = ctx.createGain();
-                dryGain.gain.value = 0.85;
-                // Reroute: audio.gain → split → dry + reverb → compressor → destination
-                audio.gain.disconnect();
-                audio.gain.connect(dryGain);
-                audio.gain.connect(convolver);
-                convolver.connect(reverbGain);
-                dryGain.connect(comp);
-                reverbGain.connect(comp);
-                comp.connect(ctx.destination);
-                audio._compressor = comp;
-                audio._convolver = convolver;
-                audio._reverbGain = reverbGain;
               }
-            } catch (e) { console.warn('[Synth] Reverb init failed:', e); }
+              var convolver = ctx.createConvolver();
+              convolver.buffer = impulse;
+              var reverbGain = ctx.createGain();
+              reverbGain.gain.value = 0.15; // wet mix
+              var dryGain = ctx.createGain();
+              dryGain.gain.value = 0.85;
+              convolver.connect(reverbGain);
+              dryGain.connect(comp);
+              reverbGain.connect(comp);
+              gain.connect(dryGain);
+              gain.connect(convolver);
+              comp.connect(analyser);
+            } catch (e) {
+              gain.connect(analyser);
+              console.warn('[Synth] Reverb init failed:', e);
+            }
           }
 
           // ═══ BEAT PAD: 16-step sequencer state & engine ═══
@@ -5437,9 +5943,9 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
                 var blobUrl = URL.createObjectURL(blob);
                 var a = document.createElement('a'); a.href = blobUrl;
                 a.download = 'beat_' + new Date().toISOString().slice(0, 10) + '.webm';
-                var okD = false;
-                try { document.body.appendChild(a); a.click(); okD = true; } finally { if (a.parentNode) a.parentNode.removeChild(a); setTimeout(function () { try { URL.revokeObjectURL(blobUrl); } catch (e) {} }, okD ? 1000 : 0); }
-                if (okD) { addToast(__alloT('stem.music.beat_exported', '\uD83D\uDCE5 Beat exported!'), 'success'); } upd('bpExporting', false);
+                document.body.appendChild(a); a.click(); document.body.removeChild(a);
+                setTimeout(function () { try { URL.revokeObjectURL(blobUrl); } catch (e) {} }, 1000);
+                addToast(__alloT('stem.music.beat_exported', '\uD83D\uDCE5 Beat exported!'), 'success'); upd('bpExporting', false);
               };
               rec.start(); upd('bpExporting', true);
               var bpm = d.seqBPM || 120; var total = ((60000 / bpm) / 4) * 16 + 300;
@@ -5563,92 +6069,52 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
             return { name: 'Random #' + Math.floor(Math.random() * 100), pattern: p, desc: __alloT('stem.music.try_to_match_this_pattern', 'Try to match this pattern!') };
           }
 
-          // ═══ SEQUENCER ENGINE (Web Audio currentTime lookahead scheduler + true musical swing) ═══
-          var SEQ_LOOKAHEAD_SEC = 0.1;
-          var SEQ_POLL_MS = 25;
+          // ═══ SEQUENCER ENGINE (setTimeout chain for swing support) ═══
           var _seqTimer = React.useRef(null);
           var _seqStep = React.useRef(0);
-          var _seqNextTime = React.useRef(0);
-          var _seqUiTimers = React.useRef([]);
           var _seqTickRef = React.useRef(null);
-          // Shared lookahead pump — schedules audio strictly on audioCtx.currentTime, decouples UI highlight
+          // Shared tick function — reads d (grid, melody, BPM, swing) fresh each render
           function _seqTick() {
-            var audio = getCtx();
-            var actx = audio && audio.ctx;
             var bpm = safeBPM(d.seqBPM);
             var baseMs = (60000 / bpm) / 4; // 16th note base
             var swingPct = safeSwingFraction(d.seqSwing);
+            var step = _seqStep.current;
+            // Play drum grid
             var grid = d.seqGrid || {};
+            BEAT_PAD_SOUNDS.forEach(function (sound, row) {
+              if (grid[row + '_' + step]) {
+                playSample(sound.type, row);
+              }
+            });
+            // Play melody note (scale-aware)
             var mel = d.beatMelody || [];
             var _scD = getScaleNotes();
-            var nowSec = actx ? actx.currentTime : 0;
-            if (!actx) {
-              var stepFallback = _seqStep.current;
-              BEAT_PAD_SOUNDS.forEach(function (sound, row) {
-                if (grid[row + '_' + stepFallback]) playSample(sound.type, row);
-              });
-              var niF = mel[stepFallback];
-              if (niF > 0 && niF <= _scD.freqs.length) playNoteFor(_scD.freqs[niF - 1], 'bpmel_' + stepFallback, baseMs * 0.8);
-              upd('seqCurrentStep', stepFallback);
-              _seqStep.current = (stepFallback + 1) % 16;
-              var isDownbeatF = stepFallback % 2 === 0;
-              var nextDelay = isDownbeatF ? baseMs * (1 + swingPct) : baseMs * (1 - swingPct);
-              if (!isFinite(nextDelay) || nextDelay < 10) nextDelay = 10;
-              _seqTimer.current = setTimeout(function() { if (_seqTickRef.current) _seqTickRef.current(); }, nextDelay);
-              return;
+            var ni = mel[step];
+            if (ni > 0 && ni <= _scD.freqs.length) {
+              playNoteFor(_scD.freqs[ni - 1], 'bpmel_' + step, baseMs * 0.8);
             }
-            if (_seqNextTime.current < nowSec - 0.15) _seqNextTime.current = nowSec + 0.015;
-            while (_seqNextTime.current < nowSec + SEQ_LOOKAHEAD_SEC) {
-              var step = _seqStep.current;
-              var schedSec = _seqNextTime.current;
-              // Schedule drum grid on audioCtx.currentTime
-              BEAT_PAD_SOUNDS.forEach(function (sound, row) {
-                if (grid[row + '_' + step]) {
-                  playSample(sound.type, row, schedSec);
-                }
-              });
-              // Schedule melody note on audioCtx.currentTime
-              var ni = mel[step];
-              if (ni > 0 && ni <= _scD.freqs.length) {
-                playNoteFor(_scD.freqs[ni - 1], 'bpmel_' + step, baseMs * 0.8, schedSec);
-              }
-              // Decouple visual step indicator from audio scheduling
-              (function(visStep, delayMs) {
-                var uiId = setTimeout(function() {
-                  if (_seqTimer.current) upd('seqCurrentStep', visStep);
-                }, Math.max(0, Math.round(delayMs)));
-                _seqUiTimers.current.push(uiId);
-                if (_seqUiTimers.current.length > 64) _seqUiTimers.current.splice(0, 32);
-              })(step, (schedSec - nowSec) * 1000);
-              // Advance audio clock with true musical swing:
-              // even downbeat -> offbeat is LONGER (1 + swingPct), offbeat -> next downbeat is SHORTER (1 - swingPct)
-              var isDownbeat = step % 2 === 0;
-              var nextDelay = isDownbeat ? baseMs * (1 + swingPct) : baseMs * (1 - swingPct);
-              if (!isFinite(nextDelay) || nextDelay < 10) nextDelay = 10;
-              _seqNextTime.current += nextDelay / 1000;
-              _seqStep.current = (step + 1) % 16;
-            }
-            _seqTimer.current = setTimeout(function() { if (_seqTickRef.current) _seqTickRef.current(); }, SEQ_POLL_MS);
+            upd('seqCurrentStep', step);
+            _seqStep.current = (step + 1) % 16;
+            // Schedule next tick with swing: odd steps get delayed, even steps get shortened
+            var isSwungStep = step % 2 === 1;
+            var nextDelay = isSwungStep ? baseMs * (1 + swingPct) : baseMs * (1 - swingPct);
+            // Guard against NaN as well as too-small: NaN < 10 is false, so the old
+            // floor let a NaN delay through and setTimeout treated it as zero.
+            if (!isFinite(nextDelay) || nextDelay < 10) nextDelay = 10;
+            // Use ref indirection so the chain always calls the latest render's tick
+            _seqTimer.current = setTimeout(function() { if (_seqTickRef.current) _seqTickRef.current(); }, nextDelay);
           }
           // Keep ref pointing to latest render's _seqTick
           _seqTickRef.current = _seqTick;
           function startSequencer() {
             if (_musGlobalMuted()) return;
             if (_seqTimer.current) return;
-            var audio = getCtx();
-            var actx = audio && audio.ctx;
-            if (actx && actx.state === 'suspended') {
-              try { var sp = actx.resume(); if (sp && typeof sp.catch === 'function') sp.catch(function () {}); } catch (_) {}
-            }
             _seqStep.current = 0;
-            _seqNextTime.current = actx ? actx.currentTime + 0.025 : 0;
-            _seqTick(); // schedule initial lookahead window immediately
+            _seqTick(); // fire first tick immediately, it schedules the chain
             upd('seqPlaying', true);
           }
           function stopSequencer() {
             if (_seqTimer.current) { clearTimeout(_seqTimer.current); _seqTimer.current = null; }
-            for (var ui = 0; ui < _seqUiTimers.current.length; ui++) clearTimeout(_seqUiTimers.current[ui]);
-            _seqUiTimers.current = [];
             upd('seqPlaying', false);
             upd('seqCurrentStep', -1);
           }
@@ -5792,8 +6258,8 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
             window._alloSampleAbortControllers = window._alloSampleAbortControllers || {};
             window._alloSampleAbortControllers[kitName] = abortControllers;
           }
-          // Play sample from loaded kit, fall back to synth (optional audio-clock whenSec)
-          function playSample(type, row, whenSec) {
+          // Play sample from loaded kit, fall back to synth
+          function playSample(type, row) {
             if (_musGlobalMuted()) return;
             if (row !== undefined && isChMuted(row)) return;
             var vol = (row !== undefined) ? getChVol(row) : 0.8;
@@ -5802,36 +6268,35 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
             var cache = _safeOwnGet(window._alloSampleCache, kit, null);
             if (cache && _safeOwnGet(cache, type, null)) {
               var audio = getCtx(); var ctx = audio.ctx;
-              var tStart = (typeof whenSec === 'number' && isFinite(whenSec) && whenSec > ctx.currentTime) ? whenSec : ctx.currentTime;
               var source = ctx.createBufferSource();
               source.buffer = cache[type];
               var g = ctx.createGain();
               var dest = _getBpFxDest(audio);
               // Creative re-mappings: openhat = hihat with longer envelope
               if (type === 'openhat') {
-                g.gain.setValueAtTime(vol, tStart);
-                g.gain.exponentialRampToValueAtTime(0.01, tStart + 0.3);
+                g.gain.setValueAtTime(vol, ctx.currentTime);
+                g.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.3);
               } else if (type === 'clap') {
                 // Clap re-maps from snare — pitch up slightly, short burst
                 source.playbackRate.value = 1.3;
-                g.gain.setValueAtTime(vol * 0.8, tStart);
-                g.gain.exponentialRampToValueAtTime(0.01, tStart + 0.08);
+                g.gain.setValueAtTime(vol * 0.8, ctx.currentTime);
+                g.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.08);
               } else if (type === 'rim') {
                 // Rim re-maps from snare — pitch way up, very short
                 source.playbackRate.value = 1.8;
-                g.gain.setValueAtTime(vol * 0.6, tStart);
-                g.gain.exponentialRampToValueAtTime(0.01, tStart + 0.03);
+                g.gain.setValueAtTime(vol * 0.6, ctx.currentTime);
+                g.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.03);
               } else {
                 g.gain.value = vol;
               }
               source.connect(g);
               g.connect(dest);
-              source.start(tStart);
+              source.start(0);
               return;
             }
             // Fall back to synthesis with kit style applied
             var style = (kitDef && kitDef.synthStyle) ? kitDef.synthStyle : null;
-            playDrumStyled(type, style, vol, whenSec);
+            playDrumStyled(type, style, vol);
           }
           // Play user-uploaded sample by index
           function playUserSample(idx) {
@@ -5898,7 +6363,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
             // ── Header ──
             React.createElement("div", { className: "flex flex-wrap items-center gap-2 mb-1.5", style: { minWidth: 0 } },
               (!(ctx && ctx.hostOwnsBack) ? (React.createElement("button", { type: 'button', onClick: function () { setStemLabTool(null); stopSequencer(); stopMetronome(); stopArpeggiator(); stopRhythm(); stopAllNotes(); }, className: "mus-back-btn p-1.5 hover:bg-slate-100 rounded-lg transition-colors", 'aria-label': __alloT('stem.music.back_to_tools', 'Back to tools') }, React.createElement(ArrowLeft, { size: 18, className: "text-slate-600" }))) : null),
-              React.createElement("h3", { className: "text-lg font-bold text-transparent bg-clip-text bg-gradient-to-r " + (isDark ? "from-purple-400 to-pink-400" : "from-purple-700 to-pink-700") }, __alloT('stem.music.music_synthesizer', "\uD83C\uDFB9 Music Synthesizer")),
+              React.createElement("h3", { className: "text-lg font-bold " + (isDark ? "text-purple-200" : "text-purple-800") }, __alloT('stem.music.music_synthesizer', "\uD83C\uDFB9 Music Synthesizer")),
               React.createElement("span", { className: "px-2 py-0.5 bg-purple-100 text-purple-700 text-[0.6875rem] font-bold rounded-full" },
                 synthEngine === 'supersaw' ? '\u26A1 SUPERSAW' : synthEngine === 'fm' ? '\uD83C\uDF1F FM' : synthEngine === 'sub' ? '\uD83C\uDF0A SUB' : synthEngine === 'pad' ? '\u2601\uFE0F PAD' : synthEngine === 'plucked' ? '\uD83C\uDFB8 PLUCKED' : '\u223F ' + (["sine","square","sawtooth","triangle"].indexOf(d.waveType) !== -1 ? d.waveType : 'sine').toUpperCase()
               ),
@@ -5914,6 +6379,81 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
               )
             ),
 
+            synthTab === 'play' && React.createElement('div', { className: 'mus-piano', 'data-mus-contrast': isContrast ? 'true' : undefined },
+              React.createElement('style', null, MUSIC_KEYS_CSS),
+              React.createElement(MusicEchoKeyboard, {
+                key: JSON.stringify([activeProfileId, selectedRoot, selectedScale, safeOctave, synthEngine, isStudioLocked, isMusicAssess]),
+                React: React, t: __alloT, keys: KEYS, root: rootIdx, intervals: scaleIntervals, inScale: isInScale, lock: scaleLock,
+                active: _msKeys(d), map: KEYBOARD_MAP, bpm: tempoBPM, inputRef: _echoInput, allowLesson: !isStudioLocked && !isMusicAssess,
+                minBpm: BPM_MIN, maxBpm: BPM_MAX, setBpm: function(value) { upd('seqBPM', safeBPM(value)); },
+                sketch: _safeOwnGet(d, 'echoSketch', null), profile: activeProfileId,
+                saveSketch: function(sketch) { if (!isStudioLocked && !isMusicAssess) upd('echoSketch', sketch); },
+                canPlay: hasUsableAudioContext(), schedulePreview: schedulePianoPreview,
+                press: pressPianoKey, release: releasePianoKey, releaseAll: releaseHeldPianoKeys
+              }),
+              // Preset bar
+              React.createElement("div", { className: "mus-presets" },
+                Object.keys(PRESETS).map(function (name) {
+                  return React.createElement("button", { type: 'button', "aria-label": __alloFmt('stem.music.aria_instrument_preset', 'Instrument preset: {name}', { name: name }),
+                    key: name,
+                    'aria-pressed': d.activePreset === name,
+                    onClick: function () { applyInstrumentPreset(name); },
+                    className: "px-2.5 py-1 rounded-lg text-[0.6875rem] font-bold transition-all " + (d.activePreset === name ? 'bg-purple-600 text-white shadow-md' : 'bg-slate-100 text-slate-600 hover:bg-slate-200')
+                  }, (name === 'Plucked' ? '\uD83C\uDFB8' : name === 'Guitar' ? '\uD83C\uDFB8' : name === 'Strings' ? '\uD83C\uDFBB' : name === 'Organ' ? '\u26EA' : name === 'Bass' ? '\uD83C\uDFB8' : name === 'Pad' ? '\u2601\uFE0F' : name === 'Lead' ? '\u26A1' : name === 'Retro' ? '\uD83D\uDC7E' : name === 'Spooky' ? '\uD83D\uDC7B' : '\uD83C\uDFB9') + ' ' + name);
+                })
+              ),
+
+              // Root & Octave & Scale Lock
+              React.createElement("div", { className: "mus-tuning" },
+                React.createElement("div", { className: "flex items-center gap-1" },
+                  React.createElement("span", { className: "text-[0.6875rem] font-bold text-slate-600 uppercase" }, __alloT('stem.music.root', "Root")),
+                  React.createElement("select", {
+                    'aria-label': __alloT('stem.music.root_note', 'Root note'),
+                    value: selectedRoot,
+                    onChange: function (e) { upd('selectedRoot', e.target.value); },
+                    className: "px-2 py-1 rounded-lg text-xs font-bold bg-slate-100 border-0 focus:ring-2 focus:ring-purple-400"
+                  }, NOTE_NAMES.map(function (n) { return React.createElement("option", { key: n, value: n }, n); }))
+                ),
+                React.createElement("div", { className: "flex items-center gap-1" },
+                  React.createElement("span", { className: "text-[0.6875rem] font-bold text-slate-600 uppercase" }, __alloT('stem.music.echo_octave', 'Octave')),
+                  React.createElement("div", { className: "flex gap-0.5" },
+                    [3, 4, 5, 6].map(function (o) {
+                      return React.createElement("button", { type: 'button', key: o, 'aria-label': __alloT('stem.music.echo_oct_num', 'Octave {n}').replace('{n}', o),
+                        'aria-pressed': safeOctave === o,
+                        onClick: function () { upd('octave', o); },
+                        className: "w-7 h-7 rounded text-xs font-bold transition-all " + (safeOctave === o ? 'bg-purple-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200')
+                      }, o);
+                    })
+                  )
+                ),
+                React.createElement("button", { type: 'button', 'aria-pressed': !!scaleLock, onClick: function () { upd('scaleLock', !scaleLock); },
+                  className: "px-2.5 py-1.5 rounded-lg text-[0.6875rem] font-bold transition-all " + (scaleLock ? 'bg-green-700 text-white' : 'bg-slate-100 text-slate-600')
+                }, (scaleLock ? '\uD83D\uDD12' : '\uD83D\uDD13') + ' ' + __alloT('stem.music.echo_lock', 'Scale Lock')),
+                React.createElement("select", {
+                  'aria-label': __alloT('stem.music.musical_scale', 'Musical scale'),
+                  value: selectedScale,
+                  onChange: function (e) { upd('selectedScale', e.target.value); noteScaleTried(e.target.value); },
+                  className: "px-2 py-1 rounded-lg text-xs font-bold bg-slate-100 border-0 focus:ring-2 focus:ring-purple-400"
+                }, Object.keys(SCALES).map(function (s) { return React.createElement("option", { key: s, value: s }, s); })),
+                // Engine toggle
+                React.createElement("div", { className: "flex gap-0.5 ml-auto" },
+                  [{ id: 'standard', label: __alloT('stem.music.synth', '\u223F Synth') }, { id: 'plucked', label: __alloT('stem.music.plucked', '\uD83C\uDFB8 Plucked') }].map(function (eng) {
+                    return React.createElement("button", { type: 'button', "aria-label": __alloT('stem.music.engine_aria', '{label} engine').replace('{label}', eng.label),
+                      key: eng.id,
+                      'aria-pressed': synthEngine === eng.id,
+                      onClick: function () {
+                        // Clear all active notes (including extras: vibLFO, FM modulator, SuperSaw voices)
+                        Object.keys(window._alloSynthActiveNotes || {}).forEach(function (nid) {
+                          stopNote(nid);
+                        });
+                        upd('synthEngine', eng.id);
+                      },
+                      className: "px-2 py-1 rounded text-[0.6875rem] font-bold transition-all " + (synthEngine === eng.id ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200')
+                    }, eng.label);
+                  })
+                )
+              )
+            ),
             React.createElement(MusicSynthCvdBar, {
               React: React,
               initial: !!(d && d._cvdPalette),
@@ -6144,6 +6684,177 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
               }, oscCard);
             })(),
 
+            // ── Nyquist & Decibel Acoustics Proof Bench (non-spoiler, explore-only) ──
+            ((synthTab === 'play' || synthTab === 'scales' || synthTab === 'chords') && !isMusicAssess && !isStudioLocked) && (function () {
+              var DSP_PRESETS = [
+                { id: 'phone', label: __alloT('stem.music.db_p_phone', 'Phone 8 kHz · 60 dB'), fs: 8, db: 60 },
+                { id: 'cd', label: __alloT('stem.music.db_p_cd', 'CD 44.1 kHz · 70 dB'), fs: 44.1, db: 70 },
+                { id: 'master', label: __alloT('stem.music.db_p_master', 'Studio 96 kHz · 80 dB'), fs: 96, db: 80 },
+                { id: 'concert', label: __alloT('stem.music.db_p_concert', 'Hall 48 kHz · 90 dB'), fs: 48, db: 90 }
+              ];
+              var rawB = (d._dspBench && typeof d._dspBench === 'object') ? d._dspBench : {};
+              var fsKHz = (typeof rawB.fs === 'number' && isFinite(rawB.fs) && rawB.fs >= 4 && rawB.fs <= 192) ? rawB.fs : 44.1;
+              var splDb = (typeof rawB.db === 'number' && isFinite(rawB.db) && rawB.db >= 40 && rawB.db <= 110) ? rawB.db : 70;
+              var activePresetId = typeof rawB.preset === 'string' ? rawB.preset : 'cd';
+              var baseObj = (rawB.baseline && typeof rawB.baseline === 'object' && typeof rawB.baseline.fs === 'number' && typeof rawB.baseline.db === 'number') ? rawB.baseline : null;
+              var nyqKHz = fsKHz / 2;
+              var relI = Math.pow(10, (splDb - 60) / 10);
+              var baseNyq = baseObj ? (baseObj.fs / 2) : null;
+              var baseRelI = baseObj ? Math.pow(10, (baseObj.db - 60) / 10) : null;
+              var iRatio = baseRelI ? (relI / baseRelI) : null;
+              var nyqRatio = baseNyq ? (nyqKHz / baseNyq) : null;
+              var setBench = function (nextObj) { upd('_dspBench', nextObj); };
+              var fmtRelI = function (v) { return v >= 100 ? Math.round(v) + '\u00D7' : (v >= 10 ? v.toFixed(1) + '\u00D7' : v.toFixed(2) + '\u00D7'); };
+              var fmtKHz = function (v) { return (Math.abs(v - Math.round(v)) < 0.01 ? String(Math.round(v)) : v.toFixed(2).replace(/0$/, '')) + ' kHz'; };
+              var nyqFrac = Math.min(1, nyqKHz / 96);
+              var dbFrac = Math.max(0.04, Math.min(1, (splDb - 40) / 70));
+              var baseNyqFrac = baseNyq != null ? Math.min(1, baseNyq / 96) : null;
+              var baseDbFrac = baseObj != null ? Math.max(0.04, Math.min(1, (baseObj.db - 40) / 70)) : null;
+              var barW = 336;
+              var benchBg = isContrast ? '#000000' : (isDark ? '#0f172a' : '#f8fafc');
+              var benchBorder = isContrast ? '#ffff00' : (isDark ? '#475569' : '#cbd5e1');
+              var benchText = isContrast ? '#ffffff' : (isDark ? '#f8fafc' : '#0f172a');
+              var benchMuted = isContrast ? '#ffff00' : (isDark ? '#cbd5e1' : '#475569');
+              var activeBg = isContrast ? '#ffff00' : (isDark ? '#38bdf8' : '#0369a1');
+              var activeFg = isContrast ? '#000000' : (isDark ? '#0f172a' : '#ffffff');
+              var idleBg = isContrast ? '#000000' : (isDark ? '#1e293b' : '#ffffff');
+              var idleFg = isContrast ? '#ffffff' : (isDark ? '#f8fafc' : '#0f172a');
+              var nyqColor = isContrast ? '#ffff00' : (isDark ? '#c084fc' : '#6d28d9');
+              var markColor = isContrast ? '#00ff00' : (isDark ? '#fbbf24' : '#b45309');
+              var trackBg = isContrast ? '#000000' : (isDark ? '#1e293b' : '#e2e8f0');
+              var cardBg = isContrast ? '#000000' : (isDark ? '#0b1220' : '#ffffff');
+              var svgNyqFillW = Math.max(4, Math.round(barW * nyqFrac));
+              var svgBaseX = baseNyqFrac != null ? (108 + Math.round(barW * baseNyqFrac)) : null;
+              var svgHearX = 108 + Math.round(barW * (20 / 96));
+              return React.createElement('section', {
+                'data-music-dsp-bench': '1',
+                'aria-label': __alloT('stem.music.db_aria', 'Digital audio Nyquist and decibel scaling proof bench'),
+                style: {
+                  margin: '0 0 10px',
+                  padding: '10px 12px',
+                  borderRadius: 12,
+                  background: benchBg,
+                  border: '1px solid ' + benchBorder,
+                  color: benchText,
+                  overflowX: 'clip',
+                  overflowWrap: 'anywhere'
+                }
+              },
+                React.createElement('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 6, marginBottom: 6 } },
+                  React.createElement('div', { style: { fontSize: 13, fontWeight: 800, color: benchText } },
+                    __alloT('stem.music.db_title', 'Nyquist & Decibel Scaling Proof Bench')
+                  ),
+                  React.createElement('span', {
+                    style: {
+                      fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
+                      fontSize: 11,
+                      fontWeight: 700,
+                      padding: '2px 8px',
+                      borderRadius: 999,
+                      background: isContrast ? '#000000' : (isDark ? '#1e293b' : '#e2e8f0'),
+                      border: isContrast ? '1px solid #ffff00' : 'none',
+                      color: benchText,
+                      overflowWrap: 'anywhere'
+                    }
+                  }, __alloT('stem.music.db_formula', 'f_Nyq = fs / 2 · \u0394I = 10^(\u0394dB/10)'))
+                ),
+                React.createElement('p', { style: { margin: '0 0 8px', fontSize: 12, lineHeight: 1.4, color: benchMuted } },
+                  __alloT('stem.music.db_desc', 'Compare digital sample-rate ceilings against logarithmic loudness: +10 dB multiplies acoustic power 10\u00D7 while doubling fs doubles the alias-free Nyquist limit.')
+                ),
+                React.createElement('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8 } },
+                  DSP_PRESETS.map(function (p) {
+                    var isSel = activePresetId === p.id && Math.abs(fsKHz - p.fs) < 0.01 && Math.abs(splDb - p.db) < 0.01;
+                    return React.createElement('button', {
+                      key: p.id,
+                      type: 'button',
+                      'data-dsp-preset': p.id,
+                      'aria-pressed': isSel ? 'true' : 'false',
+                      onClick: function () { setBench({ preset: p.id, fs: p.fs, db: p.db, baseline: baseObj }); },
+                      style: {
+                        minHeight: 44,
+                        padding: '6px 10px',
+                        borderRadius: 8,
+                        border: '1.5px solid ' + (isSel ? activeBg : benchBorder),
+                        background: isSel ? activeBg : idleBg,
+                        color: isSel ? activeFg : idleFg,
+                        fontSize: 12,
+                        fontWeight: 700,
+                        cursor: 'pointer',
+                        whiteSpace: 'normal',
+                        overflowWrap: 'anywhere'
+                      }
+                    }, p.label);
+                  })
+                ),
+                React.createElement('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8 } },
+                  React.createElement('button', {
+                    type: 'button',
+                    'data-dsp-action': 'plus10db',
+                    onClick: function () {
+                      var b = baseObj || { fs: fsKHz, db: splDb, preset: activePresetId };
+                      setBench({ preset: 'custom', fs: fsKHz, db: Math.min(110, splDb + 10), baseline: b });
+                    },
+                    style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, border: '1.5px solid ' + benchBorder, background: idleBg, color: idleFg, fontSize: 12, fontWeight: 700, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere' }
+                  }, __alloT('stem.music.db_act_plus10db', '+10 dB Level (10\u00D7 I)')),
+                  React.createElement('button', {
+                    type: 'button',
+                    'data-dsp-action': 'double-fs',
+                    onClick: function () {
+                      var b = baseObj || { fs: fsKHz, db: splDb, preset: activePresetId };
+                      setBench({ preset: 'custom', fs: Math.min(192, Math.round(fsKHz * 20) / 10), db: splDb, baseline: b });
+                    },
+                    style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, border: '1.5px solid ' + benchBorder, background: idleBg, color: idleFg, fontSize: 12, fontWeight: 700, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere' }
+                  }, __alloT('stem.music.db_act_double_fs', '2\u00D7 Sample Rate (2\u00D7 f_Nyq)')),
+                  React.createElement('button', {
+                    type: 'button',
+                    'data-dsp-action': 'freeze',
+                    onClick: function () { setBench({ preset: activePresetId, fs: fsKHz, db: splDb, baseline: { fs: fsKHz, db: splDb, preset: activePresetId } }); },
+                    style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, border: '1.5px solid ' + benchBorder, background: idleBg, color: idleFg, fontSize: 12, fontWeight: 700, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere' }
+                  }, __alloT('stem.music.db_act_freeze', 'Freeze Baseline')),
+                  baseObj && React.createElement('button', {
+                    type: 'button',
+                    'data-dsp-action': 'restore',
+                    onClick: function () { setBench({ preset: baseObj.preset || 'custom', fs: baseObj.fs, db: baseObj.db, baseline: baseObj }); },
+                    style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, border: '1.5px solid ' + benchBorder, background: idleBg, color: idleFg, fontSize: 12, fontWeight: 700, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere' }
+                  }, __alloT('stem.music.db_act_restore', 'Restore Baseline')),
+                  baseObj && React.createElement('button', {
+                    type: 'button',
+                    'data-dsp-action': 'clear',
+                    onClick: function () { setBench({ preset: activePresetId, fs: fsKHz, db: splDb, baseline: null }); },
+                    style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, border: '1.5px solid ' + benchBorder, background: idleBg, color: idleFg, fontSize: 12, fontWeight: 700, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere' }
+                  }, __alloT('stem.music.db_act_clear', 'Clear'))
+                ),
+                React.createElement('div', {
+                  'data-dsp-readout': '1',
+                  style: { display: 'flex', flexWrap: 'wrap', gap: '4px 12px', marginBottom: 6, fontSize: 12, fontWeight: 700, color: benchText }
+                },
+                  React.createElement('span', null, __alloT('stem.music.db_lbl_fs', 'Sample rate:') + ' ' + fmtKHz(fsKHz)),
+                  React.createElement('span', null, __alloT('stem.music.db_lbl_nyq', 'Nyquist ceiling:') + ' ' + fmtKHz(nyqKHz)),
+                  React.createElement('span', null, __alloT('stem.music.db_lbl_spl', 'Level:') + ' ' + splDb + ' dB (' + fmtRelI(relI) + ' vs 60 dB)'),
+                  (iRatio != null && nyqRatio != null) && React.createElement('span', {
+                    'data-dsp-delta': '1',
+                    style: { color: markColor, fontWeight: 800 }
+                  }, __alloT('stem.music.db_lbl_ratio', 'vs Baseline:') + ' I ' + iRatio.toFixed(2) + '\u00D7 \u00B7 Nyq ' + nyqRatio.toFixed(2) + '\u00D7')
+                ),
+                React.createElement('svg', {
+                  viewBox: '0 0 460 66',
+                  role: 'img',
+                  'aria-label': __alloT('stem.music.db_svg_aria', 'Nyquist frequency ceiling and decibel loudness comparison bar'),
+                  style: { display: 'block', width: '100%', maxWidth: '100%', height: 'auto', overflow: 'hidden', borderRadius: 8, background: cardBg, border: '1px solid ' + benchBorder }
+                },
+                  React.createElement('text', { x: 10, y: 20, fill: benchText, fontSize: 10, fontWeight: 800 }, __alloT('stem.music.db_svg_nyq', 'NYQUIST (kHz)')),
+                  React.createElement('rect', { x: 108, y: 10, width: barW, height: 18, rx: 4, fill: trackBg, stroke: benchBorder, strokeWidth: 1 }),
+                  React.createElement('rect', { x: 108, y: 10, width: svgNyqFillW, height: 18, rx: 4, fill: nyqColor }),
+                  React.createElement('line', { x1: svgHearX, y1: 8, x2: svgHearX, y2: 30, stroke: benchMuted, strokeWidth: 1, strokeDasharray: '2 2' }),
+                  svgBaseX !== null && React.createElement('line', { x1: svgBaseX, y1: 6, x2: svgBaseX, y2: 34, stroke: markColor, strokeWidth: 2, strokeDasharray: '3 2' }),
+                  React.createElement('text', { x: 108, y: 46, fill: benchText, fontSize: 10, fontWeight: 800 }, 'f_Nyq = ' + fmtKHz(nyqKHz) + ' (fs ' + fmtKHz(fsKHz) + ') \u00B7 ' + splDb + ' dB (' + fmtRelI(relI) + ' vs 60 dB)'),
+                  React.createElement('text', { x: 108, y: 60, fill: benchMuted, fontSize: 10, fontWeight: 700 }, (iRatio != null && nyqRatio != null)
+                    ? ('Baseline: ' + fmtKHz(baseObj.fs) + ' · ' + baseObj.db + ' dB \u00B7 I ' + iRatio.toFixed(2) + '\u00D7 \u00B7 Nyq ' + nyqRatio.toFixed(2) + '\u00D7')
+                    : __alloT('stem.music.db_svg_hint', 'Dashed 20 kHz tick = human hearing limit; freeze a baseline to compare ratios.'))
+                )
+              );
+            })(),
+
             // ── Topic-accent hero band per synth tab ──
             (function() {
               var TAB_META = {
@@ -6179,131 +6890,6 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
 
             // ═══════════ TAB: PLAY ═══════════
             synthTab === 'play' && React.createElement("div", null,
-              // Preset bar
-              React.createElement("div", { className: "flex flex-wrap gap-1.5 mb-3" },
-                Object.keys(PRESETS).map(function (name) {
-                  return React.createElement("button", { type: 'button', "aria-label": __alloFmt('stem.music.aria_instrument_preset', 'Instrument preset: {name}', { name: name }),
-                    key: name,
-                    'aria-pressed': d.activePreset === name,
-                    onClick: function () { applyInstrumentPreset(name); },
-                    className: "px-2.5 py-1 rounded-lg text-[0.6875rem] font-bold transition-all " + (d.activePreset === name ? 'bg-purple-600 text-white shadow-md' : 'bg-slate-100 text-slate-600 hover:bg-slate-200')
-                  }, (name === 'Plucked' ? '\uD83C\uDFB8' : name === 'Guitar' ? '\uD83C\uDFB8' : name === 'Strings' ? '\uD83C\uDFBB' : name === 'Organ' ? '\u26EA' : name === 'Bass' ? '\uD83C\uDFB8' : name === 'Pad' ? '\u2601\uFE0F' : name === 'Lead' ? '\u26A1' : name === 'Retro' ? '\uD83D\uDC7E' : name === 'Spooky' ? '\uD83D\uDC7B' : '\uD83C\uDFB9') + ' ' + name);
-                })
-              ),
-
-              // Root & Octave & Scale Lock
-              React.createElement("div", { className: "flex flex-wrap gap-2 mb-3 items-center" },
-                React.createElement("div", { className: "flex items-center gap-1" },
-                  React.createElement("span", { className: "text-[0.6875rem] font-bold text-slate-600 uppercase" }, __alloT('stem.music.root', "Root")),
-                  React.createElement("select", {
-                    'aria-label': __alloT('stem.music.root_note', 'Root note'),
-                    value: selectedRoot,
-                    onChange: function (e) { upd('selectedRoot', e.target.value); },
-                    className: "px-2 py-1 rounded-lg text-xs font-bold bg-slate-100 border-0 focus:ring-2 focus:ring-purple-400"
-                  }, NOTE_NAMES.map(function (n) { return React.createElement("option", { key: n, value: n }, n); }))
-                ),
-                React.createElement("div", { className: "flex items-center gap-1" },
-                  React.createElement("span", { className: "text-[0.6875rem] font-bold text-slate-600 uppercase" }, "Oct"),
-                  React.createElement("div", { className: "flex gap-0.5" },
-                    [3, 4, 5, 6].map(function (o) {
-                      return React.createElement("button", { type: 'button', key: o,
-                        'aria-pressed': (d.octave || 4) === o,
-                        onClick: function () { upd('octave', o); },
-                        className: "w-7 h-7 rounded text-xs font-bold transition-all " + ((d.octave || 4) === o ? 'bg-purple-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200')
-                      }, o);
-                    })
-                  )
-                ),
-                React.createElement("button", { type: 'button', 'aria-pressed': !!scaleLock, onClick: function () { upd('scaleLock', !scaleLock); },
-                  className: "px-2.5 py-1.5 rounded-lg text-[0.6875rem] font-bold transition-all " + (scaleLock ? 'bg-green-700 text-white' : 'bg-slate-100 text-slate-600')
-                }, (scaleLock ? '\uD83D\uDD12' : '\uD83D\uDD13') + ' Scale Lock'),
-                React.createElement("select", {
-                  'aria-label': __alloT('stem.music.musical_scale', 'Musical scale'),
-                  value: selectedScale,
-                  onChange: function (e) { upd('selectedScale', e.target.value); noteScaleTried(e.target.value); },
-                  className: "px-2 py-1 rounded-lg text-xs font-bold bg-slate-100 border-0 focus:ring-2 focus:ring-purple-400"
-                }, Object.keys(SCALES).map(function (s) { return React.createElement("option", { key: s, value: s }, s); })),
-                // Engine toggle
-                React.createElement("div", { className: "flex gap-0.5 ml-auto" },
-                  [{ id: 'standard', label: __alloT('stem.music.synth', '\u223F Synth') }, { id: 'plucked', label: __alloT('stem.music.plucked', '\uD83C\uDFB8 Plucked') }].map(function (eng) {
-                    return React.createElement("button", { type: 'button', "aria-label": __alloT('stem.music.engine_aria', '{label} engine').replace('{label}', eng.label),
-                      key: eng.id,
-                      'aria-pressed': synthEngine === eng.id,
-                      onClick: function () {
-                        // Clear all active notes (including extras: vibLFO, FM modulator, SuperSaw voices)
-                        Object.keys(window._alloSynthActiveNotes || {}).forEach(function (nid) {
-                          stopNote(nid);
-                        });
-                        upd('synthEngine', eng.id);
-                      },
-                      className: "px-2 py-1 rounded text-[0.6875rem] font-bold transition-all " + (synthEngine === eng.id ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200')
-                    }, eng.label);
-                  })
-                )
-              ),
-
-              // ── Piano Keyboard ──
-              React.createElement("div", { className: "relative mb-3 overflow-x-auto overflow-y-hidden", style: { height: '160px' } },
-                React.createElement("div", { className: "flex relative", style: { height: '140px', minWidth: '504px' } },
-                  KEYS.map(function (key, idx) {
-                    var isActive = _msKeys(d).indexOf(key.note + key.octave) !== -1;
-                    var isBlack = key.isBlack;
-                    var isScaleNote = isInScale(key.semitone);
-                    var isRoot = key.semitone === 0;
-                    var dimmed = scaleLock && !isScaleNote;
-                    // Shared press/release so mouse, touch, and KEYBOARD (Enter/Space)
-                    // all play the key — keyboard/switch users were locked out before.
-                    var noteId = key.note + key.octave;
-                    var pressKey = function () {
-                      if (dimmed) return;
-                      if (synthEngine === 'plucked') { playPlucked(key.freq, noteId, d.ksBrightness, d.ksDamping); }
-                      else { playNote(key.freq, noteId); }
-                      rememberPrevNote(noteId);
-                      upd('activeKeys', _msKeys(d).concat([noteId])); upd('lastNote', noteId); upd('lastFreq', key.freq); upd('lastNoteColor', key.color || '#a855f7');
-                      upd('notesPlayed', (d.notesPlayed || 0) + 1);
-                      if (announceToSR) announceToSR(key.note + key.octave);
-                    };
-                    var releaseKey = function () { stopNote(noteId); upd('activeKeys', _msKeys(d).filter(function (x) { return x !== noteId; })); };
-                    var onKeyDownKey = function (e) { if (!e || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); pressKey(); } };
-                    var onKeyUpKey = function (e) { if (!e || e.isComposing || e.keyCode === 229) return; if (e.key === ' ' || e.key === 'Enter') releaseKey(); };
-                    if (isBlack) {
-                      return React.createElement("div", {
-                        key: idx,
-                        role: 'button', tabIndex: dimmed ? -1 : 0,
-                        'aria-label': dimmed ? __alloT('stem.music.key_out_of_scale_aria', '{note} (out of scale)').replace('{note}', key.note + key.octave) : key.note + key.octave,
-                        'aria-pressed': isActive ? 'true' : 'false',
-                        onMouseDown: function (e) { e.preventDefault(); pressKey(); },
-                        onMouseUp: releaseKey,
-                        onMouseLeave: releaseKey,
-                        onKeyDown: onKeyDownKey,
-                        onKeyUp: onKeyUpKey,
-                        className: "absolute z-10 rounded-b-md select-none flex flex-col items-center justify-end pb-1 transition-all cursor-pointer " + (isActive ? 'bg-purple-600 shadow-lg shadow-purple-500/50' : dimmed ? 'bg-slate-700 opacity-30' : 'bg-slate-800 hover:bg-slate-700'),
-                        style: { width: '5.5%', height: '85px', left: (key.position * (100 / 14) + (100 / 14) * 0.65) + '%', top: 0 }
-                      },
-                        React.createElement("span", { className: "text-[0.6875rem] text-slate-200 font-bold" }, key.note)
-                      );
-                    }
-                    return React.createElement("div", {
-                      key: idx,
-                      role: 'button', tabIndex: dimmed ? -1 : 0,
-                      'aria-label': dimmed ? __alloT('stem.music.key_out_of_scale_aria', '{note} (out of scale)').replace('{note}', key.note + key.octave) : key.note + key.octave,
-                      'aria-pressed': isActive ? 'true' : 'false',
-                      onMouseDown: function (e) { e.preventDefault(); pressKey(); },
-                      onMouseUp: releaseKey,
-                      onMouseLeave: releaseKey,
-                      onKeyDown: onKeyDownKey,
-                      onKeyUp: onKeyUpKey,
-                      className: "flex-1 rounded-b-lg select-none flex flex-col items-center justify-end pb-2 border transition-all cursor-pointer " + (isActive ? 'bg-purple-100 border-purple-400 shadow-lg shadow-purple-300/50' : dimmed ? 'bg-slate-50 border-slate-200 opacity-30' : 'bg-white border-slate-200 hover:bg-purple-50'),
-                      style: { minWidth: '36px' }
-                    },
-                      isScaleNote && React.createElement("div", { className: "w-2 h-2 rounded-full mb-1 " + (isRoot ? 'bg-purple-600' : 'bg-purple-300') }),
-                      React.createElement("span", { className: "text-[0.6875rem] font-bold " + (isActive ? 'text-purple-700' : 'text-slate-600') }, key.note),
-                      React.createElement("span", { className: "text-[0.6875rem] text-slate-500" }, KEYBOARD_MAP && Object.keys(KEYBOARD_MAP).find(function (k) { return KEYBOARD_MAP[k] === key.semitone + (key.octave - (d.octave || 4)) * 12; }) || '')
-                    );
-                  })
-                )
-              ),
-
               // ── Sound picture (visuals pass 2026-11-29): the wave the Wave engine plays for the last two keys ──
               (function () {
                 var E = window.__MusicSynthPure;
@@ -6438,7 +7024,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
               ),
 
               // ── Strum Harp (moved to HarmonyPad tab — this is now a link) ──
-              React.createElement("div", { className: "mb-3 bg-gradient-to-r from-amber-50 to-orange-50 rounded-xl border border-amber-200 p-3 flex items-center justify-between" },
+              React.createElement("div", { className: "mus-wrap mb-3 bg-gradient-to-r from-amber-50 to-orange-50 rounded-xl border border-amber-200 p-3 flex items-center justify-between" },
                 React.createElement("div", { className: "flex items-center gap-2" },
                   React.createElement("span", { className: "text-lg" }, "\uD83C\uDFB8"),
                   React.createElement("div", null,
@@ -6610,7 +7196,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
                   { k: 'sustain', label: t('stem.synth.sustain', 'Sustain'), min: 0, max: 1, step: 0.01, unit: '', def: 0.7 },
                   { k: 'release', label: t('stem.synth.release', 'Release'), min: 0.01, max: 3, step: 0.01, unit: 's', def: 0.3 }].map(function (param) {
                     var cur = d[param.k] != null ? d[param.k] : param.def;
-                    return React.createElement("div", { key: param.k, className: "flex items-center gap-2 mb-0.5" },
+                    return React.createElement("div", { key: param.k, className: "mus-parameter flex items-center gap-2 mb-0.5" },
                       React.createElement("span", { className: "text-[0.6875rem] font-bold text-slate-600 w-12" }, param.label),
                       React.createElement("input", { type: "range", 'aria-label': param.label, 'aria-valuetext': (cur.toFixed(2) + (param.unit || '')), min: param.min, max: param.max, step: param.step, value: cur, onChange: function (e) { upd(param.k, parseFloat(e.target.value)); }, className: "flex-1 accent-purple-600 h-6" }),
                       React.createElement("span", { className: "text-[0.6875rem] text-slate-600 w-10 text-right" }, cur.toFixed(2) + param.unit)
@@ -6622,7 +7208,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
                 React.createElement("div", { className: "bg-slate-50 rounded-xl border p-3" },
                   React.createElement("span", { className: "text-xs font-bold text-slate-700 block mb-2" }, __alloT('stem.music.effects', "\u2699\uFE0F Effects")),
                   // Waveform selector (for standard engine)
-                  synthEngine === 'standard' && React.createElement("div", { className: "flex gap-1 mb-2" },
+                  synthEngine === 'standard' && React.createElement("div", { className: "mus-waves flex gap-1 mb-2" },
                     ['sine', 'square', 'sawtooth', 'triangle'].map(function (w) {
                       var wi = WAVE_INFO[w];
                       return React.createElement("button", { type: 'button', key: w,
@@ -6641,7 +7227,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
                     ),
                     [{ k: 'ksBrightness', label: t('stem.synth.brightness', 'Brightness'), min: 0.1, max: 1, step: 0.01 },
                     { k: 'ksDamping', label: t('stem.synth.damping', 'Damping'), min: 0.99, max: 0.9999, step: 0.0001 }].map(function (p) {
-                      return React.createElement("div", { key: p.k, className: "flex items-center gap-2" },
+                      return React.createElement("div", { key: p.k, className: "mus-parameter flex items-center gap-2" },
                         React.createElement("span", { className: "text-[0.6875rem] font-bold text-slate-600 w-16" }, p.label),
                         React.createElement("input", { type: "range", 'aria-label': p.label, 'aria-valuetext': (String(d[p.k] != null ? d[p.k] : (p.k === 'ksBrightness' ? 0.8 : 0.996))), min: p.min, max: p.max, step: p.step, value: d[p.k] || (p.k === 'ksBrightness' ? 0.8 : 0.996), onChange: function (e) { upd(p.k, parseFloat(e.target.value)); }, className: "flex-1 accent-amber-500 h-6" }),
                         React.createElement("span", { className: "text-[0.6875rem] text-slate-600 w-10 text-right" }, (d[p.k] || (p.k === 'ksBrightness' ? 0.8 : 0.996)).toFixed(p.k === 'ksDamping' ? 4 : 2))
@@ -6651,7 +7237,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
                   // Volume + Reverb
                   [{ k: 'volume', label: __alloT('stem.music.volume', '\uD83D\uDD0A Volume'), min: 0, max: 1, step: 0.01 },
                   { k: 'reverbMix', label: __alloT('stem.music.reverb', '\uD83C\uDFDB Reverb'), min: 0, max: 1, step: 0.01 }].map(function (p) {
-                    return React.createElement("div", { key: p.k, className: "flex items-center gap-2 mb-0.5" },
+                    return React.createElement("div", { key: p.k, className: "mus-parameter flex items-center gap-2 mb-0.5" },
                       React.createElement("span", { className: "text-[0.6875rem] font-bold text-slate-600 w-16" }, p.label),
                       React.createElement("input", { type: "range", 'aria-label': p.label, 'aria-valuetext': (((d[p.k] != null ? d[p.k] : (p.k === 'volume' ? 0.5 : 0)) * 100).toFixed(0) + '%'), min: p.min, max: p.max, step: p.step, value: d[p.k] != null ? d[p.k] : (p.k === 'volume' ? 0.5 : 0), onChange: function (e) { upd(p.k, parseFloat(e.target.value)); }, className: "flex-1 accent-purple-600 h-6" }),
                       React.createElement("span", { className: "text-[0.6875rem] text-slate-600 w-8 text-right" }, ((d[p.k] != null ? d[p.k] : (p.k === 'volume' ? 0.5 : 0)) * 100).toFixed(0) + '%')
@@ -6659,7 +7245,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
                   }),
                   // Filter
                   React.createElement("div", { className: "mt-1 pt-1 border-t border-slate-200" },
-                    React.createElement("div", { className: "flex items-center gap-2 mb-1" },
+                    React.createElement("div", { className: "mus-wrap flex items-center gap-2 mb-1" },
                       React.createElement("span", { className: "text-[0.6875rem] font-bold text-slate-600" }, __alloT('stem.music.filter', "\uD83C\uDF0A Filter")),
                       React.createElement("span", { className: "text-[0.6875rem] text-slate-600 cursor-help", title: EFFECT_TIPS.filter.text }, "\u2753"),
                       React.createElement("select", {
@@ -6678,7 +7264,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
                       fmt: function (v) { return (v || 8000) >= 1000 ? ((v || 8000) / 1000).toFixed(1) + 'k' : Math.round(v || 8000) + ''; } },
                     { k: 'filterQ', label: 'Q', min: 0.1, max: 20, step: 0.1, fmt: function (v) { return (v || 1).toFixed(1); } }].map(function (p) {
                       var stored = d[p.k] || (p.k === 'filterCutoff' ? 8000 : 1);
-                      return React.createElement("div", { key: p.k, className: "flex items-center gap-2 mb-0.5" },
+                      return React.createElement("div", { key: p.k, className: "mus-parameter flex items-center gap-2 mb-0.5" },
                         React.createElement("span", { className: "text-[0.6875rem] font-bold text-slate-600 w-10" }, p.label),
                         React.createElement("input", { type: "range", 'aria-label': p.label,
                           'aria-valuetext': (p.fmt ? p.fmt(stored) : String(stored)) + (p.k === 'filterCutoff' ? ' Hz' : ''),
@@ -6716,7 +7302,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
               // ── Progression player ──
               React.createElement("div", { className: "bg-slate-50 rounded-xl border p-3 mb-3" },
                 React.createElement("span", { className: "text-xs font-bold text-slate-700 block mb-2" }, __alloT('stem.music.chord_progressions', "\uD83C\uDFB6 Chord Progressions")),
-                React.createElement("div", { className: "grid grid-cols-3 gap-1.5" },
+                React.createElement("div", { className: "grid grid-cols-2 sm:grid-cols-3 gap-1.5 break-words" },
                   PROGRESSIONS.map(function (prog) {
                     return React.createElement("button", { type: 'button', "aria-label": __alloFmt('stem.music.aria_play_progression', 'Play progression: {name}', { name: prog.name }),
                       key: prog.name,
@@ -6735,7 +7321,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
               // was fully written but had no control anywhere in the tool, so none of
               // it could be reached. d.timeSig had no writer for the same reason.
               React.createElement("div", { className: "bg-gradient-to-r from-teal-50 to-cyan-50 rounded-xl border border-teal-200 p-3 mb-3" },
-                React.createElement("div", { className: "flex items-center gap-2 mb-2" },
+                React.createElement("div", { className: "mus-wrap flex items-center gap-2 mb-2" },
                   React.createElement("span", { className: "text-xs font-bold text-teal-700" }, __alloT('stem.music.metronome', "\u23F1\uFE0F Metronome")),
                   React.createElement("button", { type: 'button',
                     'aria-label': metroOn ? __alloT('stem.music.stop_metronome', 'Stop metronome') : __alloT('stem.music.start_metronome', 'Start metronome'),
@@ -6822,7 +7408,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
               // ── Rhythm Clap-Back ──
               // The assessment half of the rhythm gap: the metronome above gives the
               // reference, this measures whether the student can reproduce a pattern.
-              React.createElement("div", { className: "bg-gradient-to-r from-rose-50 to-orange-50 rounded-xl border border-rose-200 p-3 mb-3" },
+              React.createElement("div", { className: "mus-clap bg-gradient-to-r from-rose-50 to-orange-50 rounded-xl border border-rose-200 p-3 mb-3" },
                 React.createElement("div", { className: "flex items-center gap-2 mb-2 flex-wrap" },
                   React.createElement("span", { className: "text-xs font-bold text-rose-700" }, __alloT('stem.music.rhythm_clap_back', "\uD83D\uDC4F Rhythm Clap-Back")),
                   (d.rhythmStreak || 0) > 0 && React.createElement("span", { className: "text-[0.6875rem] font-bold text-orange-700" },
@@ -6836,7 +7422,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
                       if (/^gen[1-4]$/.test(v)) upd('rhythmGen', vsrMakeGen(Number(v.slice(3)), d.rhythmGenMeter, d.rhythmGenBars));
                       upd('rhythmPatternId', v); upd('rhythmResult', null);
                     },
-                    className: "ml-auto px-1.5 py-0.5 rounded text-[0.6875rem] font-bold bg-white border border-rose-500"
+                    className: "ml-auto min-w-0 max-w-full min-h-10 px-1.5 py-0.5 rounded text-[0.6875rem] font-bold bg-white border border-rose-500"
                   }, RHYTHM_PATTERNS.map(function (p) {
                     return React.createElement("option", { key: p.id, value: p.id },
                       __alloFmt('stem.music.rhythm_option', 'L{level} \u2014 {name}', { level: p.level, name: __alloT('stem.music.rhythm_' + p.id, p.name) }));
@@ -6950,7 +7536,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
 
               // ── Arpeggiator ──
               React.createElement("div", { className: "bg-gradient-to-r from-indigo-50 to-purple-50 rounded-xl border border-indigo-200 p-3 mb-3" },
-                React.createElement("div", { className: "flex items-center gap-2 mb-2" },
+                React.createElement("div", { className: "mus-wrap flex items-center gap-2 mb-2" },
                   React.createElement("span", { className: "text-xs font-bold text-indigo-700" }, __alloT('stem.music.arpeggiator', "\uD83C\uDF00 Arpeggiator")),
                   React.createElement("span", { className: "text-[0.6875rem] text-indigo-400 cursor-help", title: EFFECT_TIPS.arpeggiator.text }, "\u2753"),
                   React.createElement("button", { type: 'button',
@@ -7003,7 +7589,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
 
             // ── Live Mic Effects Lab ──
             synthTab === 'play' && React.createElement("div", { className: "bg-gradient-to-br from-rose-50 via-pink-50 to-fuchsia-50 rounded-xl border border-rose-200 p-3 mb-3" },
-              React.createElement("div", { className: "flex items-center gap-2 mb-2" },
+              React.createElement("div", { className: "mus-wrap flex items-center gap-2 mb-2" },
                 React.createElement("span", { className: "text-xs font-bold text-rose-800" }, __alloT('stem.music.live_mic_effects_lab', "\uD83C\uDFA4 Live Mic Effects Lab")),
                 React.createElement("span", { className: "text-[0.6875rem] text-rose-700" }, __alloT('stem.music.sing_speak_or_play_an_instrument_hear_', "Sing, speak, or play an instrument \u2014 hear effects in real-time!")),
                 React.createElement("button", { type: 'button',
@@ -7225,7 +7811,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
 
             // ── XY Performance Pad ──
             synthTab === 'play' && React.createElement("div", { className: "bg-gradient-to-br from-slate-900 via-indigo-900 to-purple-900 rounded-xl border border-indigo-500/30 p-3 mb-3" },
-              React.createElement("div", { className: "flex items-center gap-2 mb-2" },
+              React.createElement("div", { className: "mus-wrap flex items-center gap-2 mb-2" },
                 React.createElement("span", { className: "text-xs font-bold text-indigo-300" }, __alloT('stem.music.xy_performance_pad', "\uD83C\uDFAF XY Performance Pad")),
                 React.createElement("span", { className: "text-[0.6875rem] text-indigo-200" }, __alloT('stem.music.touch_drag_x_pitch_y_filter_effect', "Touch & drag \u2014 X = pitch, Y = filter/effect")),
                 React.createElement(stableType('Tip', Tip), { id: 'xypad', title: __alloT('stem.music.xy_pad_performance', 'XY Pad Performance'), text: __alloT('stem.music.the_xy_pad_maps_your_finger_mouse_posi', 'The XY pad maps your finger/mouse position to musical parameters in real-time. The X axis controls pitch (left = low, right = high). The Y axis controls the filter cutoff frequency (top = bright, bottom = dark). This is similar to instruments like the Korg Kaoss Pad, which revolutionized live electronic music performance by turning 2D gestures into sound.') })
@@ -7268,10 +7854,10 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
                   return React.createElement("div", { key: 'hl' + i, style: { position: 'absolute', top: y + '%', left: 0, right: 0, height: '1px', background: 'rgba(255,255,255,0.08)' } });
                 }),
                 // Axis labels
-                React.createElement("div", { style: { position: 'absolute', bottom: '4px', left: '8px', color: 'rgba(255,255,255,0.3)', fontSize: '0.75rem', fontWeight: 700 } }, __alloT('stem.music.low', '\u2190 LOW')),
-                React.createElement("div", { style: { position: 'absolute', bottom: '4px', right: '8px', color: 'rgba(255,255,255,0.3)', fontSize: '0.75rem', fontWeight: 700 } }, __alloT('stem.music.high', 'HIGH \u2192')),
-                React.createElement("div", { style: { position: 'absolute', top: '4px', left: '8px', color: 'rgba(255,255,255,0.3)', fontSize: '0.75rem', fontWeight: 700 } }, __alloT('stem.music.bright_2', '\u2191 BRIGHT')),
-                React.createElement("div", { style: { position: 'absolute', bottom: '18px', left: '8px', color: 'rgba(255,255,255,0.2)', fontSize: '0.75rem', fontWeight: 700 } }, __alloT('stem.music.dark', '\u2193 DARK')),
+                React.createElement("div", { style: { position: 'absolute', bottom: '4px', left: '8px', color: 'rgba(255,255,255,0.3)', fontSize: '9px', fontWeight: 700 } }, __alloT('stem.music.low', '\u2190 LOW')),
+                React.createElement("div", { style: { position: 'absolute', bottom: '4px', right: '8px', color: 'rgba(255,255,255,0.3)', fontSize: '9px', fontWeight: 700 } }, __alloT('stem.music.high', 'HIGH \u2192')),
+                React.createElement("div", { style: { position: 'absolute', top: '4px', left: '8px', color: 'rgba(255,255,255,0.3)', fontSize: '9px', fontWeight: 700 } }, __alloT('stem.music.bright_2', '\u2191 BRIGHT')),
+                React.createElement("div", { style: { position: 'absolute', bottom: '18px', left: '8px', color: 'rgba(255,255,255,0.2)', fontSize: '9px', fontWeight: 700 } }, __alloT('stem.music.dark', '\u2193 DARK')),
                 // Touch point indicator
                 (d.xyX !== null && d.xyX !== undefined) && React.createElement("div", { style: {
                   position: 'absolute', left: d.xyX + '%', top: d.xyY + '%', transform: 'translate(-50%,-50%)',
@@ -7319,14 +7905,11 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
 
             // ═══════════ COMPOSE — redirect to Production Studio ═══════════
             synthTab === 'play' && React.createElement("div", { className: "mt-3" },
-              React.createElement("div", {
-                role: 'button',
-                tabIndex: 0,
+              React.createElement("div", { 
                 onClick: function () { upd('synthTab', 'beatpad'); },
-                onKeyDown: function (e) { if (e && !e.isComposing && e.keyCode !== 229 && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); upd('synthTab', 'beatpad'); } },
-                className: "bg-gradient-to-r from-purple-50 to-pink-50 rounded-xl border border-purple-200 p-4 cursor-pointer hover:shadow-md hover:from-purple-100 hover:to-pink-100 focus:outline-none focus:ring-2 focus:ring-purple-400 transition-all motion-reduce:transition-none group"
+                className: "bg-gradient-to-r from-purple-50 to-pink-50 rounded-xl border border-purple-200 p-4 cursor-pointer hover:shadow-md hover:from-purple-100 hover:to-pink-100 transition-all motion-reduce:transition-none group"
               },
-                React.createElement("div", { className: "flex items-center gap-3" },
+                React.createElement("div", { className: "mus-wrap flex items-center gap-3" },
                   React.createElement("span", { className: "text-3xl" }, "\uD83E\uDD41"),
                   React.createElement("div", null,
                     React.createElement("div", { className: "transition-colors motion-reduce:transition-none text-sm font-bold text-purple-700 group-hover:text-purple-800" }, __alloT('stem.music.production_studio', "Production Studio")),
@@ -7656,7 +8239,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
                       style: { background: isHit ? sound.color : 'linear-gradient(145deg, ' + sound.color + '55, ' + sound.color + '99)', border: '1px solid ' + sound.color + '44' }
                     },
                       React.createElement("div", { className: "text-[0.6875rem] font-bold drop-shadow-sm" }, sound.label),
-                      React.createElement("div", { className: "text-[0.6875rem] opacity-90 mt-0.5 font-mono" }, sound.key)
+                      React.createElement("div", { className: "text-[0.6875rem] opacity-40 mt-0.5 font-mono" }, sound.key)
                     );
                   })
                 )
@@ -7678,7 +8261,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
                 // BPM
                 React.createElement("div", { className: "flex items-center gap-1" },
                   React.createElement("span", { className: "text-[0.6875rem] font-bold text-slate-600" }, "BPM"),
-                  React.createElement("input", { type: "range", 'aria-label': __alloT('stem.music.sequencer_bpm', 'Sequencer BPM'), 'aria-valuetext': ((d.seqBPM || 120) + ' BPM'), min: BPM_MIN, max: BPM_MAX, step: 1, value: tempoBPM, onChange: function (e) { upd('seqBPM', safeBPM(e.target.value)); }, className: "w-20 accent-purple-600" }),
+                  React.createElement("input", { type: "range", 'aria-label': __alloT('stem.music.sequencer_bpm', 'Sequencer BPM'), 'aria-valuetext': ((d.seqBPM || 120) + ' ' + __alloT('stem.music.bpm_unit', 'BPM')), min: BPM_MIN, max: BPM_MAX, step: 1, value: tempoBPM, onChange: function (e) { upd('seqBPM', safeBPM(e.target.value)); }, className: "w-20 accent-purple-600" }),
                   React.createElement("span", { className: "text-xs font-bold text-purple-700 w-8 text-center" }, d.seqBPM || 120)
                 ),
                 // Tap Tempo
@@ -8204,16 +8787,12 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
                 (window._alloUserSamples || []).length > 0
                   ? React.createElement("div", { className: "flex gap-2 flex-wrap" },
                       (window._alloUserSamples || []).map(function (smp, si) {
-                        return React.createElement("div", { key: si, className: "inline-flex items-center rounded-lg bg-white border border-indigo-600 hover:shadow-sm overflow-hidden" },
-                          React.createElement("button", { type: 'button', "aria-label": __alloFmt('stem.music.aria_play_sample', 'Play recorded sample {n}', { n: si + 1 }), onMouseDown: function () { playUserSample(si); },
-                            className: "pl-3 pr-2 py-2 text-[0.6875rem] font-bold text-indigo-700 hover:bg-indigo-50 transition-all motion-reduce:transition-none flex items-center gap-1"
-                          },
-                            React.createElement("span", null, "\uD83C\uDFB5"),
-                            React.createElement("span", { className: "truncate max-w-[80px]" }, smp.name)
-                          ),
-                          React.createElement("button", { type: 'button', "aria-label": 'Delete recorded sample ' + (si + 1), onClick: function (e) { e.stopPropagation(); window._alloUserSamples.splice(si, 1); upd('userSampleCount', window._alloUserSamples.length); },
-                            className: "transition-colors motion-reduce:transition-none px-2 py-2 text-[0.6875rem] font-bold text-red-700 hover:bg-red-50 hover:text-red-800 border-l border-indigo-200 cursor-pointer"
-                          }, "\u2715")
+                        return React.createElement("button", { type: 'button', "aria-label": __alloFmt('stem.music.aria_play_sample', 'Play recorded sample {n}', { n: si + 1 }), key: si, onMouseDown: function () { playUserSample(si); },
+                          className: "px-3 py-2 rounded-lg text-[0.6875rem] font-bold bg-white border border-indigo-600 text-indigo-700 hover:bg-indigo-50 hover:shadow-sm transition-all motion-reduce:transition-none flex items-center gap-1"
+                        },
+                          React.createElement("span", null, "\uD83C\uDFB5"),
+                          React.createElement("span", { className: "truncate max-w-[80px]" }, smp.name),
+                          React.createElement("span", { role: "button", tabIndex: 0, onKeyDown: function(e) { if (e && !e.isComposing && e.keyCode !== 229 && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); e.target.click(); } },  onClick: function (e) { e.stopPropagation(); window._alloUserSamples.splice(si, 1); upd('userSampleCount', window._alloUserSamples.length); }, className: "transition-colors motion-reduce:transition-none ml-1 text-red-400 hover:text-red-600 cursor-pointer" }, "\u2715")
                         );
                       })
                     )
@@ -8447,7 +9026,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
                           },
                           className: "py-2 rounded-lg text-[0.6875rem] font-bold transition-all motion-reduce:transition-none " + (isActive ? 'bg-gradient-to-b ' + ct.color + ' text-white shadow-md scale-105' : 'bg-white border border-amber-600 text-amber-800 hover:border-amber-400 hover:bg-amber-50')
                         }, root + ct.label,
-                          React.createElement("div", { className: "text-[0.6875rem] opacity-90 mt-0.5" }, (function() { var keys = { C: 'QAZ', D: 'WSX', E: 'EDC', F: 'RFV', G: 'TGB', A: 'YHN', B: 'UJM' }; var row = { Major: 0, Minor: 1, Dom7: 2 }; return keys[root] ? keys[root][row[ct.type]] : ''; })())
+                          React.createElement("div", { className: "text-[0.6875rem] opacity-40 mt-0.5" }, (function() { var keys = { C: 'QAZ', D: 'WSX', E: 'EDC', F: 'RFV', G: 'TGB', A: 'YHN', B: 'UJM' }; var row = { Major: 0, Minor: 1, Dom7: 2 }; return keys[root] ? keys[root][row[ct.type]] : ''; })())
                         );
                       })
                     );
@@ -8899,7 +9478,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
                 React.createElement("div", { className: "grid grid-cols-2 gap-1" },
                   INTERVALS.map(function (intv) {
                     var qColors = { perfect: 'bg-green-50 border-green-200 text-green-700', consonant: 'bg-blue-50 border-blue-200 text-blue-700', dissonant: 'bg-red-50 border-red-200 text-red-700' };
-                    return React.createElement("button", { type: 'button', "aria-label": __alloT('stem.music.a11y_interval_button', '{name} interval').replace('{name}', intv.name),
+                    return React.createElement("button", { type: 'button', "aria-label": intv.name + " interval",
                       key: intv.name,
                       onClick: function () {
                         var base = noteFreq(selectedRoot, d.octave || 4);
@@ -9801,7 +10380,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
                     return h('div', { key: s.key },
                       h('label', { htmlFor: 'th-' + s.key, className: 'block text-[0.6875rem] font-bold text-slate-700' },
                         s.label + ': ', h('span', { className: 'font-mono text-purple-700' }, s.val)),
-                      h('input', { id: 'th-' + s.key, type: 'range', 'aria-valuetext': __alloT('stem.music.a11y_percent_vt', '{val} percent').replace('{val}', s.val), min: 0, max: 100, step: 1, value: s.val,
+                      h('input', { id: 'th-' + s.key, type: 'range', 'aria-valuetext': __alloT('stem.music.percent_valuetext', '{val} percent').replace('{val}', s.val), min: 0, max: 100, step: 1, value: s.val,
                         onChange: function(e) { var p = {}; p[s.key] = parseInt(e.target.value, 10); setIQ(p); },
                         className: 'w-full', 'aria-label': s.label }));
                   })
@@ -10275,7 +10854,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
                     if (!stEl) return;
                     var btn3d = stEl.querySelector('[data-study-view="1"]');
                     if (btn3d) btn3d.click();
-                    if (typeof stEl.scrollIntoView === 'function') stEl.scrollIntoView({ behavior: (typeof window !== 'undefined' && typeof window.__alloScrollBehavior === 'function') ? window.__alloScrollBehavior() : (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'), block: 'start' });
+                    if (typeof stEl.scrollIntoView === 'function') stEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
                   },
                   style: { minHeight: 34, padding: '4px 10px', borderRadius: 8, border: '1px solid ' + (isContrast ? '#ffff00' : '#4f46e5'), background: isContrast ? '#000' : '#312e81', color: isContrast ? '#ffff00' : '#f5f3ff', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
                 }, __alloT('stem.music.jump_3d_harmonics', 'View 3D harmonics ↑'))

@@ -623,6 +623,14 @@
     "study_views": "Keeling curve views",
     "study_leg_co2": "Mauna Loa CO₂ (ppm)",
     "study_leg_temp": "Temp anomaly (°C)",
-    "study_leg_ref": "400 ppm / 0 °C refs"
+    "study_leg_ref": "400 ppm / 0 °C refs",
+    "sheet_exported_sr": "Downloaded printable Climate Explorer Lab Sheet (.html).",
+    "sheet_exported_toast": "Climate Lab Sheet (.html) downloaded",
+    "cvd_palette_btn": "Colorblind Palette",
+    "cvd_legend_aria": "Okabe-Ito warming bands and emissions series key with pattern cues",
+    "cvd_on_sr": "Okabe-Ito colorblind-safe warming bands and emissions pattern cues enabled.",
+    "cvd_off_sr": "Standard climate color palette restored.",
+    "export_sheet_aria": "Export Climate Explorer Lab Sheet as printable HTML",
+    "export_sheet_btn": "Export Lab Sheet (.html)"
   }
 }

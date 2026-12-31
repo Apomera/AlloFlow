@@ -5,6 +5,7 @@ const { parse } = require('@babel/parser');
 const { transformSync } = require('esbuild');
 
 const root = path.resolve(__dirname, '../..');
+const reports = process.env.ALLOFLOW_BUILDER_TEST_REPORT_DIR || path.join(root, 'reports');
 const builderSource = fs.readFileSync(path.join(root, 'view_export_preview_source.jsx'), 'utf8');
 const declaration = parse(builderSource, { sourceType: 'script', plugins: ['jsx'] }).program.body
   .find((node: any) => node.type === 'FunctionDeclaration' && node.id.name === 'ExportPreviewView');
@@ -102,17 +103,17 @@ for (const [width, height] of [[1440, 900], [1024, 768], [768, 1024], [390, 844]
   });
 }
 
-test('counts the document once at each zoom without counting viewport space or margins', async ({ page }) => {
+test('labels the editable page estimate across zoom and reflow and identifies the final print count separately', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   const errors = await mount(page);
   const zoom = page.locator('#builder-zoom-buttons input[type=range]');
   const summary = page.locator('.builder-page-summary');
   await zoom.press('Home');
   await expect(zoom).toHaveValue('50');
-  await expect(summary).toHaveText('Page 1 of 1');
+  await expect(summary).toHaveText('Preview estimate Page 1 of 1');
   await zoom.press('End');
   await expect(zoom).toHaveValue('200');
-  await expect(summary).toHaveText('Page 1 of 1');
+  await expect(summary).toHaveText('Preview estimate Page 1 of 1');
 
   // The same block spans two pages on desktop and reflows to three on a phone.
   await page.frameLocator('#document-builder-preview').locator('main').evaluate(node => {
@@ -121,22 +122,90 @@ test('counts the document once at each zoom without counting viewport space or m
     node.ownerDocument.head.appendChild(style);
   });
   // Late content must refresh the count without scrolling, typing or zooming.
-  await expect(summary).toHaveText('Page 1 of 2');
+  await expect(summary).toHaveText('Preview estimate Page 1 of 2');
   await zoom.press('Home');
   await expect(zoom).toHaveValue('50');
-  await expect(summary).toHaveText('Page 1 of 2');
+  await expect(summary).toHaveText('Preview estimate Page 1 of 2');
   await zoom.press('End');
   await expect(zoom).toHaveValue('200');
-  await expect(summary).toHaveText('Page 1 of 2');
+  await expect(summary).toHaveText('Preview estimate Page 1 of 2');
   await page.setViewportSize({ width: 390, height: 844 });
-  await expect(page.locator('[data-builder-status-toggle]')).toContainText('Page 1 of 3');
+  await expect(page.locator('[data-builder-status-toggle]')).toContainText('Preview estimate Page 1 of 3');
+  await page.locator('#builder-export-menu > summary').click();
+  const hint = page.locator('[data-builder-print-hint]');
+  await expect(hint).toBeVisible();
+  await expect(hint).toHaveText('Preview pages are estimates. Check the final page count in the print window.');
+  await expect(page.getByRole('button', { name: 'Print / Save as PDF', exact: true })).toHaveAccessibleDescription(/final page count in the print window/);
+  await page.keyboard.press('Escape');
   await page.setViewportSize({ width: 1440, height: 900 });
-  await expect(summary).toHaveText('Page 1 of 2');
+  await expect(summary).toHaveText('Preview estimate Page 1 of 2');
+  await page.frameLocator('#document-builder-preview').locator('main').evaluate(node => { node.style.height = '2400in'; });
+  await expect(summary).toHaveText('Preview estimate Page 1 of 200+');
   expect(errors).toEqual([]);
 });
 
 test.describe('Compact document controls', () => {
   test.use({ hasTouch: true });
+  for (const [width, height] of [[320, 640], [390, 844]]) {
+    test('keeps resource review, audience and selected export in reach at ' + width, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      const errors = await mount(page, 'history', true);
+      const paragraph = page.frameLocator('#document-builder-preview').locator('#editable');
+      await paragraph.click();
+      await page.keyboard.press('End');
+      await page.keyboard.type(' Still here.');
+      const trigger = page.locator('#builder-export-menu > summary');
+      await expect(trigger).toContainText('PDF / Print');
+      await trigger.tap();
+      const panel = page.locator('.builder-export-panel');
+      const resources = panel.locator('[data-builder-review-resources]');
+      await expect(resources).toHaveText('Review resources (0 of 1)');
+      for (const control of [panel.locator('[data-builder-recipient]'), panel.locator('[data-builder-purpose]'),
+        resources, panel.locator('[data-builder-format-switch="menu"]'), panel.locator('[data-help-key="doc_builder_export_action"]')]) {
+        await expect(control).toBeInViewport({ ratio: 0.95 });
+      }
+      await resources.tap();
+      await expect(panel).not.toBeVisible();
+      await expect(page.locator('#builder-included-resources')).toBeFocused();
+      await expect(page.locator('#builder-included-resources')).toBeInViewport();
+      await page.keyboard.press('Escape');
+      await expect(trigger).toBeFocused();
+      await expect(paragraph).toContainText('Still here.');
+      expect(await page.evaluate(() => (window as any).__builderCloseRequests)).toBe(0);
+      expect(errors).toEqual([]);
+    });
+
+    test('opens all compact ribbon tabs, restores focus and keeps edits at ' + width, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      const errors = await mount(page);
+      const paragraph = page.frameLocator('#document-builder-preview').locator('#editable');
+      await paragraph.click(); await page.keyboard.press('End'); await page.keyboard.type(' Keep this.');
+      const overflow = page.locator('#builder-ribbon-overflow > summary');
+      await expect(overflow).toBeInViewport({ ratio: 0.95 });
+      await overflow.press('Enter');
+      await page.keyboard.press('Tab');
+      await expect(page.locator('[data-builder-show-tab="insert"]')).toBeFocused();
+      await page.keyboard.press('Escape');
+      await expect(overflow).toBeFocused();
+      for (const id of ['view', 'review', 'insert', 'expert', 'layout', 'home']) {
+        await overflow.tap();
+        const command = page.locator('[data-builder-show-tab="' + id + '"]');
+        await expect(command).toBeInViewport({ ratio: 0.95 });
+        await command.tap();
+        const tab = page.locator('#builder-ribbon-tab-' + id);
+        await expect(tab).toBeFocused();
+        await expect(tab).toBeInViewport({ ratio: 0.95 });
+        await expect(tab).toHaveAttribute('aria-expanded', 'true');
+        await expect(page.locator('#builder-ribbon-panel-' + id)).toBeVisible();
+        await page.keyboard.press('Escape');
+        await expect(tab).toBeFocused();
+        await expect(page.locator('#builder-tool-tray')).not.toBeVisible();
+      }
+      await expect(paragraph).toContainText('Keep this.');
+      expect(await page.evaluate(() => (window as any).__builderCloseRequests)).toBe(0);
+      expect(errors).toEqual([]);
+    });
+  }
   for (const [width, height] of [[320, 568], [390, 844], [480, 320], [568, 320], [667, 375], [844, 390]]) {
     test('keeps a page visible with excluded resources at ' + width + 'x' + height, async ({ page }) => {
       await page.setViewportSize({ width, height });
@@ -599,7 +668,7 @@ test('Escape inside the document dismisses tools and in-app Focus mode without c
   expect(errors).toEqual([]);
 });
 
-const enhancementEvidence = path.join(root, 'reports/document-builder-enhancements-2026-09-19');
+const enhancementEvidence = path.join(reports, 'document-builder-enhancements-2026-09-19');
 fs.mkdirSync(enhancementEvidence, { recursive: true });
 for (const width of [1440, 390]) {
   test('Enhancements: find tools without shrinking the preview at ' + width, async ({ page }) => {
@@ -692,7 +761,7 @@ test('Enhancements: storage failure exposes a current HTML backup', async ({ pag
   expect(errors).toEqual([]);
 });
 
-const backupSearchEvidence = path.join(root, 'reports/document-builder-backup-search-2026-09-19');
+const backupSearchEvidence = path.join(reports, 'document-builder-backup-search-2026-09-19');
 fs.mkdirSync(backupSearchEvidence, { recursive: true });
 const importedLesson = '<!doctype html><html lang="en"><head><title>Recovered lesson</title><style>h1{color:#4338ca}p{font-size:18px}</style></head><body><main><h1>Recovered lesson</h1><p id="restored-editable">Backup lesson text.</p><a href="https://example.org/reference">Lesson reference</a><img alt="Recovered diagram" width="40" height="40" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jf1sAAAAASUVORK5CYII="><script>parent.__backupScriptRan=true</script><p onclick="parent.__backupScriptRan=true">Safe text</p></main></body></html>';
 async function openBackupFile(page: Page, content = importedLesson, name = 'lesson-backup.html') {
@@ -757,7 +826,10 @@ for (const width of [1440, 390]) {
     await frame.locator('#restored-editable').click(); await page.keyboard.press('End'); await page.keyboard.type(' Still editable.');
     await expect(frame.locator('#restored-editable')).toContainText('Still editable.');
     await page.keyboard.press('Alt+q'); await expect(page.getByRole('searchbox')).toBeFocused(); await page.keyboard.press('Escape');
-    await page.getByRole('tab', { name: 'Review', exact: true }).click();
+    if (width < 1024 && !await page.locator('#builder-ribbon-tab-review').isVisible()) {
+      await page.locator('#builder-ribbon-overflow > summary').click();
+      await page.locator('[data-builder-show-tab="review"]').click();
+    } else await page.getByRole('tab', { name: 'Review', exact: true }).click();
     const history = page.locator('#builder-version-history');
     if ((await history.getAttribute('open')) === null) await history.locator('summary').click();
     await page.getByRole('button', { name: 'Undo backup restore', exact: true }).click();

@@ -346,7 +346,7 @@
         ':root[data-cvd-palette="okabe-ito"] .cum{color:#D55E00}'
       : '';
 
-    return '<!doctype html>\n<html lang="en"' + (useCvd ? ' data-cvd-palette="okabe-ito"' : '') + '>\n<head>\n<meta charset="utf-8">\n' +
+    return '<!doctype html>\n<html lang="en"' + (useCvd ? ' data-cvd-palette="okabe-ito"' : '') + '>\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
       '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'">\n' +
       '<meta name="referrer" content="no-referrer">\n' +
       '<title>' + escHtml(title) + '</title>\n' +
@@ -362,19 +362,19 @@
       '@media (forced-colors: active){body,table,th,td,article,section,div{background:Canvas;color:CanvasText;border-color:CanvasText}}' +
       '@media (forced-colors:active){:focus-visible{outline:3px solid Highlight;outline-offset:2px}}' +
       '@media print{body{margin:10px;color:#000;background:#fff}.foot{color:#000}th,td,article,section,div,.box{border-color:#000;background:#fff;color:#000}}</style>\n' +
-      '</head>\n<body>\n' +
+      '</head>\n<body>\n<main>\n' +
       '<h1>' + escHtml(title) + '</h1>\n' +
       '<p class="meta"><strong>Code name(s):</strong> ' + escHtml(learners) + ' &nbsp;|&nbsp; <strong>Total words:</strong> ' + p.wordCount + ' &nbsp;|&nbsp; <strong>Date:</strong> ' + escHtml(todayIso()) + '</p>\n' +
       previewHtml +
       '<h2>2. Teacher Copy — Echo Read &amp; 1-Minute Fluency Count</h2>\n' +
-      '<table><thead><tr><th class="num">#</th><th>Sentence (Model &rarr; Echo &rarr; Choral / Timed Read)</th><th class="cum">Words</th></tr></thead><tbody>\n' +
+      '<table aria-label="Fluency and echo reading sentences"><thead><tr><th scope="col" class="num">#</th><th scope="col">Sentence (Model &rarr; Echo &rarr; Choral / Timed Read)</th><th scope="col" class="cum">Words</th></tr></thead><tbody>\n' +
       rowsHtml + '\n</tbody></table>\n' +
       '<div class="rubric">' +
       '<div class="box"><h2>3. 60-Second Fluency Score</h2><p>Words read: ______ &minus; Miscues: ______ = <strong>WCPM: ______</strong></p><p>Accuracy: ______ % (Target: 95%+ for independent practice)</p></div>' +
       '<div class="box"><h2>4. Prosody &amp; Gist Check</h2><p>&#9744; Smooth phrasing &nbsp; &#9744; Pauses at punctuation &nbsp; &#9744; Expression</p><p><strong>10-Word Gist + Look-Back:</strong> &#9744; Got it &nbsp; &#9744; Not yet</p></div>' +
       '</div>\n' +
       '<p class="foot">AlloFlow Packets &middot; Offline printable teacher desk sheet &middot; Zero scripts &middot; Code names only.</p>\n' +
-      '</body>\n</html>\n';
+      '</main>\n</body>\n</html>\n';
   }
 
   function parseHashLearners(hashStr) {

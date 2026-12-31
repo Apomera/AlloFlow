@@ -167,6 +167,7 @@ function VideoRefPlayerOverlay({ item, onClose, addToast, t }) {
   const mountedRef = React.useRef(true);
   const rootRef = React.useRef(null);
   const videoRef = React.useRef(null);
+  const mutedByAppRef = React.useRef(null);
   const attachInputRef = React.useRef(null);
   const onCloseRef = React.useRef(onClose);
   onCloseRef.current = onClose;
@@ -187,6 +188,7 @@ function VideoRefPlayerOverlay({ item, onClose, addToast, t }) {
     _ensureVideoRefPlayerA11yCss();
     const dialog = rootRef.current;
     if (!dialog || typeof document === 'undefined') return undefined;
+    mountedRef.current = true;
     const previousFocus = document.activeElement;
     const trap = { root: dialog };
     const trapStack = typeof window !== 'undefined' ? (window.__alloFocusTrapStack = window.__alloFocusTrapStack || []) : null;
@@ -325,7 +327,7 @@ function VideoRefPlayerOverlay({ item, onClose, addToast, t }) {
         if (idx >= 0) trapStack.splice(idx, 1);
       }
       mountedRef.current = false;
-      if (helperPollTimerRef.current) { clearInterval(helperPollTimerRef.current); helperPollTimerRef.current = null; }
+      helperPollTimerRef.current?.();
       try { videoRef.current?.pause(); } catch (_) {}
       revokeObjectUrls(urlsRef.current.splice(0));
       if (wasTopTrap && previousFocus && previousFocus !== document.body && previousFocus !== document.documentElement && previousFocus.isConnected && typeof previousFocus.focus === 'function') {
@@ -342,48 +344,57 @@ function VideoRefPlayerOverlay({ item, onClose, addToast, t }) {
       return;
     }
     let waited = 0;
-    if (helperPollTimerRef.current) { clearInterval(helperPollTimerRef.current); helperPollTimerRef.current = null; }
+    helperPollTimerRef.current?.();
+    const finish = (error, api) => {
+      clearInterval(timer);
+      helperPollTimerRef.current = null;
+      if (error) reject(error);
+      else resolve(api);
+    };
     const timer = setInterval(() => {
-      if (!mountedRef.current) {
-        clearInterval(timer);
-        if (helperPollTimerRef.current === timer) helperPollTimerRef.current = null;
-        reject(new Error('Video player closed'));
-        return;
-      }
       const moduleApi = window.AlloModules && window.AlloModules.VideoStudio;
       if (moduleApi && typeof moduleApi.vsReadZip === 'function') {
-        clearInterval(timer);
-        if (helperPollTimerRef.current === timer) helperPollTimerRef.current = null;
-        resolve(moduleApi);
+        finish(null, moduleApi);
       } else if ((waited += 200) > 12000) {
-        clearInterval(timer);
-        if (helperPollTimerRef.current === timer) helperPollTimerRef.current = null;
-        reject(new Error('Video Studio helpers did not load'));
+        finish(new Error('Video Studio helpers did not load'));
       }
     }, 200);
-    helperPollTimerRef.current = timer;
+    helperPollTimerRef.current = () => finish(new Error('Video player closed'));
   });
 
   const handleFile = async (file) => {
     if (!file || busy) return;
+    const isPack = /\.allopack$/i.test(file.name);
+    const videoType = !isPack && /^video\//i.test(file.type || '') ? file.type : '';
+    if (!isPack && !videoType && !/\.(webm|mp4|mov|m4v|mkv)$/i.test(file.name)) {
+      notify(vrSafeT('toasts.unsupported_file_type', 'Unsupported file type.'), 'error');
+      return;
+    }
     setBusy(true);
     let createdUrls = [];
     try {
       let bytes = new Uint8Array(await file.arrayBuffer());
+      if (!mountedRef.current) return;
       let vttText = null;
       let descriptions = [];
       let descriptionsInvalid = false;
       let videoName = file.name;
-      if (/\.allopack$/i.test(file.name)) {
+      if (isPack) {
         const moduleApi = await loadStudioHelpers();
+        if (!mountedRef.current) return;
         const entries = (moduleApi.vsReadZip(bytes) || []).filter(entry => entry && typeof entry === 'object' && entry.data && typeof entry.data.length === 'number');
         const video = entries
           .filter(entry => /\.(webm|mp4|mov|m4v|mkv)$/i.test(String(entry.name || '')))
           .sort((a, b) => b.data.length - a.data.length)[0];
         if (!video) throw new Error('no video file inside this .allopack');
-        const vttEntries = entries.filter(entry => /\.vtt$/i.test(String(entry.name || '')));
-        const vtt = vttEntries.find(entry => /(?:caption|subtitle)/i.test(String(entry.name || '')))
-          || vttEntries.find(entry => !/(?:description|visual)/i.test(String(entry.name || '')));
+        // Studio exports a same-name VTT, even for lessons such as "Visual Fractions".
+        const entryPath = entry => String(entry.name || '').replace(/\\/g, '/').toLowerCase();
+        const captionPath = entryPath(video).replace(/\.[^.]+$/, '.vtt');
+        const trackName = entry => entryPath(entry).split('/').pop();
+        const vttEntries = entries.filter(entry => entryPath(entry).endsWith('.vtt'));
+        const vtt = vttEntries.find(entry => entryPath(entry) === captionPath)
+          || vttEntries.find(entry => /caption|subtitle/.test(trackName(entry)) && !/description/.test(trackName(entry)))
+          || vttEntries.find(entry => !/description|visual/.test(trackName(entry)));
         if (vtt) vttText = new TextDecoder().decode(vtt.data);
         const descriptionEntry = entries.find(entry => /(?:^|[\\/])visual_descriptions\.json$/i.test(String(entry.name || '')));
         if (descriptionEntry) {
@@ -394,21 +405,26 @@ function VideoRefPlayerOverlay({ item, onClose, addToast, t }) {
         bytes = video.data;
         videoName = video.name;
       }
+      if (!bytes.length) {
+        notify(vrSafeT('toasts.re_attach_failed_empty_file', 'This file is empty.'), 'error');
+        return;
+      }
 
       let verdict = 'unknown';
       if (ref.sha256 && window.crypto && window.crypto.subtle) {
         const digest = await window.crypto.subtle.digest('SHA-256', bytes);
+        if (!mountedRef.current) return;
         const hex = Array.from(new Uint8Array(digest))
           .map(byte => byte.toString(16).padStart(2, '0'))
           .join('');
         verdict = hex.toLowerCase() === String(ref.sha256).trim().toLowerCase() ? 'match' : 'mismatch';
       }
 
-      const mime = /\.(mp4|m4v)$/i.test(videoName)
+      const mime = videoType || (/\.(mp4|m4v)$/i.test(videoName)
         ? 'video/mp4'
         : /\.mov$/i.test(videoName)
           ? 'video/quicktime'
-          : 'video/webm';
+          : /\.mkv$/i.test(videoName) ? 'video/x-matroska' : 'video/webm');
       const nextVideoUrl = URL.createObjectURL(new Blob([bytes], { type: mime }));
       createdUrls.push(nextVideoUrl);
       const nextVttUrl = vttText
@@ -427,6 +443,7 @@ function VideoRefPlayerOverlay({ item, onClose, addToast, t }) {
         return;
       }
 
+      stopVideoSpeechRef.current();
       replaceObjectUrls(createdUrls);
       createdUrls = [];
       setVideoUrl(nextVideoUrl);
@@ -451,8 +468,9 @@ function VideoRefPlayerOverlay({ item, onClose, addToast, t }) {
           'error'
         );
       }
+    } finally {
+      if (mountedRef.current) setBusy(false);
     }
-    if (mountedRef.current) setBusy(false);
   };
 
   const syncActiveDescription = (event) => {
@@ -502,10 +520,21 @@ function VideoRefPlayerOverlay({ item, onClose, addToast, t }) {
     if (!video) return undefined;
     videoRef.current = video;
     video.tabIndex = 0;
-    try { if (isGlobalMuted()) video.muted = true; } catch (_) {}
     const onMuteChanged = () => {
-      try { if (isGlobalMuted()) video.muted = true; } catch (_) {}
+      try {
+        if (isGlobalMuted()) {
+          if (!video.muted) {
+            mutedByAppRef.current = video;
+            video.muted = true;
+          }
+        } else if (mutedByAppRef.current === video) {
+          mutedByAppRef.current = null;
+          video.muted = false;
+        }
+      } catch (_) {}
     };
+    onMuteChanged();
+    video.addEventListener('volumechange', onMuteChanged);
     if (typeof window !== 'undefined') window.addEventListener('alloflow-mute-changed', onMuteChanged);
     const sync = () => syncActiveDescription({ currentTarget: video });
     ['timeupdate', 'seeked', 'loadedmetadata'].forEach(name => video.addEventListener(name, sync));
@@ -527,6 +556,7 @@ function VideoRefPlayerOverlay({ item, onClose, addToast, t }) {
     }
     return () => {
       if (typeof window !== 'undefined') window.removeEventListener('alloflow-mute-changed', onMuteChanged);
+      video.removeEventListener('volumechange', onMuteChanged);
       ['timeupdate', 'seeked', 'loadedmetadata'].forEach(name => video.removeEventListener(name, sync));
       video.removeEventListener('ended', clear);
       video.removeEventListener('play', onVideoPlay);
@@ -583,13 +613,24 @@ function VideoRefPlayerOverlay({ item, onClose, addToast, t }) {
     } catch (_) { return false; }
   });
   const [isSpeaking, setIsSpeaking] = React.useState(false);
-  const speakingRef = React.useRef(false);
-  const stopVideoSpeech = React.useCallback(() => {
-    speakingRef.current = false;
+  const speakingRef = React.useRef(null);
+  const finishVideoSpeech = React.useCallback((reading) => {
+    if (!reading || speakingRef.current !== reading) return;
+    speakingRef.current = null;
     if (mountedRef.current) setIsSpeaking(false);
-    try { if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === 'function') window.AlloSpeechPlayer.stop(); } catch (_) {}
-    try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') window.speechSynthesis.cancel(); } catch (_) {}
   }, []);
+  const stopVideoSpeech = React.useCallback(() => {
+    const reading = speakingRef.current;
+    if (!reading) return;
+    finishVideoSpeech(reading);
+    try {
+      if (reading.player) {
+        if (reading.id == null || reading.player.getCurrentId?.() === reading.id) reading.player.stop?.();
+      } else {
+        window.speechSynthesis?.cancel();
+      }
+    } catch (_) {}
+  }, [finishVideoSpeech]);
   const stopVideoSpeechRef = React.useRef(stopVideoSpeech);
   stopVideoSpeechRef.current = stopVideoSpeech;
   React.useEffect(() => {
@@ -607,9 +648,12 @@ function VideoRefPlayerOverlay({ item, onClose, addToast, t }) {
     };
     const onMute = () => { if (isGlobalMuted()) stopVideoSpeech(); };
     const onSpeechState = ev => {
-      if (ev && ev.detail && ev.detail.speaking === false && speakingRef.current) {
-        speakingRef.current = false;
-        if (mountedRef.current) setIsSpeaking(false);
+      const reading = speakingRef.current;
+      const state = ev?.detail;
+      if (reading?.player && state && (state.isPlaying === false || state.speaking === false
+          || state.status === 'idle' || state.status === 'stopped'
+          || (reading.id != null && state.currentId != null && state.currentId !== reading.id))) {
+        finishVideoSpeech(reading);
       }
     };
     syncRs();
@@ -628,7 +672,7 @@ function VideoRefPlayerOverlay({ item, onClose, addToast, t }) {
       }
       if (speakingRef.current) stopVideoSpeech();
     };
-  }, [stopVideoSpeech]);
+  }, [stopVideoSpeech, finishVideoSpeech]);
   const openVideoReadingSettings = () => {
     try {
       if (typeof window !== 'undefined' && typeof window.__alloOpenReadingSettings === 'function') { window.__alloOpenReadingSettings(); return; }
@@ -649,28 +693,30 @@ function VideoRefPlayerOverlay({ item, onClose, addToast, t }) {
       badges ? (vrSafeT('video_ref.listen_includes', 'Includes') + ': ' + badges + '.') : '',
       descSummary,
     ].filter(Boolean).join(' ');
-    speakingRef.current = true;
+    const reading = {};
+    const finish = () => finishVideoSpeech(reading);
+    speakingRef.current = reading;
     setIsSpeaking(true);
     try {
       if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') {
-        const p = window.AlloSpeechPlayer.speak(text, {
-          onEnd: () => { speakingRef.current = false; if (mountedRef.current) setIsSpeaking(false); },
-          onError: () => { speakingRef.current = false; if (mountedRef.current) setIsSpeaking(false); },
-        });
-        if (p && typeof p.then === 'function') p.then(() => { speakingRef.current = false; if (mountedRef.current) setIsSpeaking(false); }).catch(() => { speakingRef.current = false; if (mountedRef.current) setIsSpeaking(false); });
+        const player = window.AlloSpeechPlayer;
+        // Starting a new clip can first emit an idle event for the previous reader.
+        const result = player.speak(text, { onEnd: finish, onError: finish });
+        reading.player = player;
+        reading.id = player.getCurrentId?.();
+        // A playback ID means speech has started. The idle event signals its end.
+        Promise.resolve(result).then(id => { if (id === null || id === false) finish(); }, finish);
         return;
       }
       if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
         window.speechSynthesis.cancel();
         const u = new window.SpeechSynthesisUtterance(text);
-        u.onend = () => { speakingRef.current = false; if (mountedRef.current) setIsSpeaking(false); };
-        u.onerror = () => { speakingRef.current = false; if (mountedRef.current) setIsSpeaking(false); };
+        u.onend = u.onerror = finish;
         (function(_u){try{if(typeof window!=="undefined"){if((typeof window.__alloIsGlobalMuted==="function"&&window.__alloIsGlobalMuted())||window._alloGlobalMute===true||window._alloGlobalMuted===true||window.__alloFlowMuted===true||window.__alloSoundMuted===true||(typeof window.__alloIsTtsOff==="function"&&window.__alloIsTtsOff())||(typeof window.__alloIsTtsDisabled==="function"&&window.__alloIsTtsDisabled())){try{if(_u&&typeof _u.onend==="function")_u.onend();}catch(_){}return;}try{var _rc=window.localStorage&&window.localStorage.getItem("alloflow_ai_config");if(_rc){var _pc=JSON.parse(_rc,function(k,v){return(k==="__proto__"||k==="constructor"||k==="prototype")?undefined:v;});if(_pc&&_pc.ttsProvider==="off"){try{if(_u&&typeof _u.onend==="function")_u.onend();}catch(_){}return;}}}catch(_){}if(_u){if(!_u.lang||!/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(String(_u.lang))){var _dl=(typeof document!=="undefined"&&document.documentElement&&document.documentElement.lang)||"en";_u.lang=/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(_dl)?_dl:"en";}if(typeof window.__alloVoiceVolume==="number"&&isFinite(window.__alloVoiceVolume))_u.volume=Math.max(0,Math.min(1,window.__alloVoiceVolume));if(typeof window.__alloPlaybackRate==="number"&&isFinite(window.__alloPlaybackRate)&&window.__alloPlaybackRate>0)_u.rate=Math.max(0.5,Math.min(2,window.__alloPlaybackRate));}}}catch(_){}window.speechSynthesis.speak(_u);})(u);
         return;
       }
     } catch (_) {}
-    speakingRef.current = false;
-    if (mountedRef.current) setIsSpeaking(false);
+    finish();
   };
   const canOpenVideoReadingSettings = rsReady || (typeof window !== 'undefined' && (typeof window.__alloOpenReadingSettings === 'function' || !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === 'function' && window.AlloModules.UIFontLibrary.readingSettingsAvailable())));
   const handleVideoClose = () => { stopVideoSpeech(); if (typeof onClose === 'function') onClose(); };
@@ -850,12 +896,13 @@ function VideoRefPlayerOverlay({ item, onClose, addToast, t }) {
               handleFile(event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0]);
             }}
           >
-            <p className="mb-2">{busy
+            <p className="mb-2" aria-live="polite">{busy
               ? (tr('video_ref.attach_busy') || 'Opening the file…')
               : (tr('video_ref.attach_hint') || 'Have the downloaded file? Drop the .webm/.mp4 or .allopack here to play it on this device — nothing is uploaded.')}</p>
             <button
               type="button"
               data-video-ref-choose-file="true"
+              disabled={busy}
               className="inline-flex items-center min-h-11 px-3 py-1.5 rounded-lg border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
               onClick={() => {
                 try { attachInputRef.current?.click(); } catch (_) {}

@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-__STYLE__'; base-uri 'none'; form-action 'none'">
+<title>Everyday phrases · AlloFlow</title>
+<style>
+* { box-sizing:border-box }
+body { margin:0; background:#eaf1f2; color:#15364a; font-family:"Segoe UI",Arial,sans-serif }
+[lang=km] { font-family:"Khmer UI","Leelawadee UI","Noto Sans Khmer",sans-serif }
+[lang=zh] { font-family:"Microsoft YaHei","Noto Sans CJK SC",sans-serif }
+[dir=rtl] { font-family:Tahoma,"Segoe UI","Noto Sans Arabic",sans-serif }
+.intro, .sheet, .topic-sheet { width:min(100%,8.5in); margin:0 auto 18px; background:white; padding:clamp(14px,4vw,.35in) }
+h1 { margin:0 }
+.intro p { margin:10px 0 14px; line-height:1.5 }
+.pack-picker { margin:12px 0 14px; padding:.7rem .85rem .8rem; border:1px solid #8eb0b8; border-radius:.75rem; background:#f6fbfa }
+.pack-picker legend { font-weight:700; color:#075456; padding:0 .35rem }
+.pack-options { display:flex; flex-wrap:wrap; gap:6px; margin-top:4px }
+.pack-tab { display:inline-flex; gap:7px; align-items:center; min-height:48px; padding:.45rem .8rem; background:white; color:#074959; border:1px solid #70929d; border-radius:.6rem; font-weight:600; cursor:pointer }
+.pack-tab:hover { background:#e3f6f2 }
+.pack-tab:has(:checked) { border:2px solid #075456; background:#dff2ec; color:#043e42 }
+.pack-tab:has(:focus-visible) { outline:3px solid #a24710; outline-offset:2px }
+.pack-tab input { margin:0; width:1.1rem; height:1.1rem; accent-color:#075456; flex:none; cursor:pointer }
+nav { display:flex; flex-wrap:wrap; gap:6px }
+a { display:inline-flex; gap:6px; align-items:center; justify-content:center; min-height:46px; padding:.5rem .8rem; color:#074959; border:1px solid #70929d; border-radius:.6rem; font-weight:600 }
+a:focus-visible { outline:3px solid #a24710; outline-offset:2px }
+a:hover { background:#e3f6f2 }
+.pack-group { display:none }
+body:has(#pack-starter:checked) .pack-group[data-pack=starter],
+body:has(#pack-school:checked) .pack-group[data-pack=school],
+body:has(#pack-health:checked) .pack-group[data-pack=health],
+body:has(#pack-work:checked) .pack-group[data-pack=work],
+body:has(#pack-transit:checked) .pack-group[data-pack=transit],
+body:has(#pack-community:checked) .pack-group[data-pack=community] { display:block }
+.sheet, .topic-sheet { scroll-margin-top:8px }
+.sheet:target, .topic-sheet:target { outline:3px solid #077363 }
+main:has(.sheet:target) .sheet:not(:target),
+main:has(#sheet-en:target) .topic-sheet:not([data-lang=en]),
+main:has(#sheet-pt:target) .topic-sheet:not([data-lang=pt]),
+main:has(#sheet-fr:target) .topic-sheet:not([data-lang=fr]),
+main:has(#sheet-ar:target) .topic-sheet:not([data-lang=ar]),
+main:has(#sheet-so:target) .topic-sheet:not([data-lang=so]),
+main:has(#sheet-sw:target) .topic-sheet:not([data-lang=sw]),
+main:has(#sheet-es:target) .topic-sheet:not([data-lang=es]),
+main:has(#sheet-ht:target) .topic-sheet:not([data-lang=ht]),
+main:has(#sheet-vi:target) .topic-sheet:not([data-lang=vi]),
+main:has(#sheet-zh:target) .topic-sheet:not([data-lang=zh]),
+main:has(#sheet-ln:target) .topic-sheet:not([data-lang=ln]),
+main:has(#sheet-rw:target) .topic-sheet:not([data-lang=rw]),
+main:has(#sheet-km:target) .topic-sheet:not([data-lang=km]),
+main:has(#sheet-rn:target) .topic-sheet:not([data-lang=rn]),
+main:has(#sheet-ps:target) .topic-sheet:not([data-lang=ps]),
+main:has(#sheet-fa:target) .topic-sheet:not([data-lang=fa]) { display:none }
+header, footer { display:flex; gap:8px; justify-content:space-between; align-items:center }
+header { padding:0 0 10px }
+header span { font-size:10pt; letter-spacing:.05em; font-weight:700; color:#09615d; text-transform:uppercase }
+h2 { font-size:20pt; line-height:1.4; margin:0 }
+.guide { text-align:right; line-height:1.35; font-size:11pt }
+ol { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); padding:0; margin:0; list-style:none; border:1px dashed #5f7780 }
+li { display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; position:relative; padding:11px 14px; gap:7px; break-inside:avoid; overflow-wrap:anywhere }
+li:nth-child(odd) { border-right:1px dashed #5f7780 }
+li:nth-child(n+3) { border-top:1px dashed #5f7780 }
+.number { position:absolute; top:11px; left:13px; color:#416173; font-size:11pt; font-weight:600; line-height:1 }
+.language { position:absolute; top:9px; right:10px; font-size:11pt; font-weight:700; line-height:1.22; color:#075456; max-width:35% }
+.art { flex:none; width:68px; height:54px }
+li strong { display:block; font-size:15pt; line-height:1.18; text-wrap:balance }
+li p { margin:0; font-size:13pt; line-height:1.32; color:#074f51; text-wrap:balance }
+li p[lang=km], li p[dir=rtl] { line-height:1.53 }
+.line { width:85%; height:1.5em; border-bottom:1px solid #74868a }
+footer { font-size:10pt; padding-top:10px; color:#355462 }
+.back { margin-top:16px }
+@media screen and (max-width:620px) {
+  ol { grid-template-columns:minmax(0,1fr) }
+  li:nth-child(odd) { border-right:0 }
+  li+li { border-top:1px dashed #5f7780 }
+  header { display:block }
+  .guide { text-align:left; font-size:1rem }
+  li { padding:18px 12px }
+}
+@media(forced-colors:active) { .pack-tab:has(:checked) { outline:2px solid Highlight } }
+@page { size:Letter; margin:.35in }
+@media print {
+  body { background:white; print-color-adjust:exact; -webkit-print-color-adjust:exact }
+  .intro, .back { display:none }
+  .sheet, .topic-sheet { display:grid; grid-template-rows:.76in minmax(0,1fr) .32in; width:100%; height:10.22in; padding:0; margin:0; break-after:page; outline:none !important }
+  .sheet:last-child, .topic-sheet:last-child, .sheet:target, main:has(.sheet:target) .topic-sheet { break-after:auto }
+  ol { grid-template-rows:repeat(4,minmax(0,1fr)) }
+  li { padding:7px 14px; gap:6px }
+  footer { padding-top:5px }
+}
+</style>
+</head>
+<body>
+<div class="intro" id="all">
+<h1>Everyday phrases</h1>
+<p>Choose a phrase pack and a language to view its eight illustrated cards. Use your browser’s Print option, or open the PDF for the default Starter 8 pack. On the English sheet you can add your own words below each phrase.</p>
+<fieldset class="pack-picker" id="pack-picker">
+<legend>Choose a phrase pack</legend>
+<div class="pack-options">
+__PACKS__
+</div>
+</fieldset>
+<nav aria-label="Choose a sheet"><a href="#all">All languages</a>
+__LINKS__</nav>
+</div>
+<main>
+__SHEETS__
+</main>
+</body>
+</html>

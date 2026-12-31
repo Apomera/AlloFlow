@@ -51,7 +51,7 @@
           },
           {
             "id": "arg-goal-scramble",
-            "label": "Win the glossary Word Scramble",
+            "label": "Try every word in Word Scramble",
             "kind": "game",
             "gameType": "wordScramble",
             "resourceRef": "arg-glossary"
@@ -59,8 +59,9 @@
           {
             "id": "arg-goal-sort",
             "label": "Complete the Argument & Logic Concept Sort",
-            "kind": "visited",
-            "resourceRef": "arg-sort"
+            "kind": "game",
+            "resourceRef": "arg-sort",
+            "gameType": "conceptSort"
           },
           {
             "id": "arg-goal-quiz",

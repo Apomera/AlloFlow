@@ -161,7 +161,7 @@ describe('UI Complexity D1 Stage 1 — content-first resource screen', () => {
 
   it('exits free-form isInteractiveMap mode on student devices when an interactive organizer activity is armed', () => {
     const anti = readFileSync(resolve('AlloFlowANTI.txt'), 'utf8');
-    expect(anti).toContain('if (sessionData?.interactiveOrganizer?.type) { setIsInteractiveMap(false); return; }');
+    expect(anti).toContain('if (!isChallengeActive || sessionData?.forceStatic || sessionData?.interactiveOrganizer?.type) setIsInteractiveMap(false);');
     expect(anti).toContain('if (syncedGameData) setVennGameData(syncedGameData);\n      setIsInteractiveMap(false);\n      setter(true);');
   });
 

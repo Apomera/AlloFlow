@@ -241,6 +241,39 @@ describe('deterministic delivery manifest builder', () => {
       .toBe('https://school.test/app/classroom-import.html');
   });
 
+  it.each([
+    ['view_renderers_module.js', 'view_renderers_source.jsx', 'var _VO_CG3D_CDN_FALLBACK', '_voCg3dEnsure'],
+    ['mind_map_module.js', 'mind_map_module.js', 'var CG_CDN_FALLBACK', 'ensureConceptGraph'],
+    ['concept_graph_3d_module.js', 'concept_graph_3d_module.js', 'var _CG3D_SRI', 'loadPrim3d'],
+  ])('loads 3D companions from their own versioned paths when called by %s', async (owner, file, start, ensure) => {
+    const cdn = 'https://alloflow-cdn.pages.dev/';
+    const companions = ensure === 'loadPrim3d'
+      ? ['prim3d_module.js'] : ['concept_graph_engine_module.js', 'concept_graph_3d_module.js'];
+    const config = policy(builder.buildManifest({ assets: [owner, ...companions], versioned: true }));
+    const parent = config.configureScript(document.createElement('script'), cdn + owner + '?v=12345678');
+    expect(parent.src).toContain('/app/module-files/');
+    const injected = [];
+    const doc = {
+      getElementsByTagName: () => [parent], querySelectorAll: () => [parent], querySelector: () => null,
+      createElement: () => document.createElement('script'),
+      head: { appendChild(script) { injected.push(script); script.onload(); } },
+    };
+    const win = { __alloConfigureTrustedScript: config.configureScript, AlloModules: { ConceptGraphEngine: {} } };
+    const source = fs.readFileSync(file, 'utf8');
+    const first = source.indexOf(start);
+    const last = source.indexOf('\n' + (file.endsWith('.jsx') ? '' : '  ') + '}', source.indexOf('function ' + ensure + '(', first));
+    expect(first).toBeGreaterThan(-1);
+    expect(last).toBeGreaterThan(first);
+    const load = new Function('window', 'document', source.slice(first, source.indexOf('}', last) + 1) + '\nreturn ' + ensure + ';')(win, doc);
+    await load();
+    expect(injected).toHaveLength(companions.length);
+    for (const [index, name] of companions.entries()) {
+      const own = config.configureScript({}, cdn + name);
+      expect(injected[index].src).toBe(own.src);
+      expect(injected[index].integrity).toBe(own.integrity);
+    }
+  });
+
   it('packages stable paths for eligible modules and keeps local, sibling and backup resolution intact', () => {
     const { materialize, modulePath } = require('../dev-tools/prepare_versioned_modules.cjs');
     const input = fixture();

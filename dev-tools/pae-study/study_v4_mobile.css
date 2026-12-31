@@ -1552,6 +1552,31 @@ body.pae-audio-bar-active {
     margin-inline: auto;
   }
 
+  .guided-lang-banner {
+    padding: .85rem;
+    max-width: 100%;
+    min-width: 0;
+  }
+  .guided-lang-banner-actions {
+    width: 100%;
+  }
+  .guided-lang-banner-actions .btn-link,
+  .guided-lang-banner-actions button {
+    flex: 1 1 100%;
+    justify-content: center;
+    min-height: 48px;
+  }
+  .typing-target {
+    font-size: .98rem;
+    padding: .75rem;
+    max-width: 100%;
+  }
+  #diglit-typing-picker button {
+    flex: 1 1 100%;
+    text-align: start;
+    min-height: 48px;
+  }
+
   .pae-mobile-audio-bar {
     padding-inline: .75rem;
   }
@@ -1572,5 +1597,23 @@ body.pae-audio-bar-active {
   .pae-gp-step-dot.is-current {
     outline: 3px solid Highlight;
     outline-offset: -3px;
+  }
+  .pae-gp-path-card.is-selected,
+  .pae-gp-path-card.is-selected .pae-gp-level-badge,
+  .pae-gp-path-card.is-selected .pae-gp-path-title,
+  .pae-gp-path-card.is-selected .pae-gp-path-summary,
+  .pae-gp-path-card.is-selected .pae-gp-path-progress,
+  .pae-mobile-audio-bar,
+  .pae-mobile-audio-bar .pae-mobile-audio-title,
+  .pae-mobile-audio-bar .pae-mobile-audio-state,
+  .pae-casas-topbar,
+  .pae-cred-topbar,
+  .pae-casas-topbar .pae-timer-pill,
+  .pae-cred-topbar .pae-timer-pill,
+  .pae-casas-topbar .pae-progress-pill,
+  .pae-cred-topbar .pae-progress-pill {
+    background: Canvas;
+    color: CanvasText;
+    border-color: CanvasText;
   }
 }

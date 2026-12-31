@@ -69,7 +69,13 @@
         "url": "https://www.readingrockets.org/reading-101/reading-and-writing-basics",
         "use": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
       }
-    ]
+    ],
+    "workflowRevision": {
+      "coreResourceIds": [
+        "cc-directions",
+        "ccx-visual-1"
+      ]
+    }
   },
   "sourceTopic": "Context Clues and Word Parts",
   "history": [
@@ -79,8 +85,14 @@
       "title": "Read Around the Word",
       "timestamp": "2026-09-05T23:10:00.000Z",
       "data": {
-        "body": "**Due:** (your teacher will tell you)\n\nYou already do this. When you hit a word you do not know, you keep reading and you often work it out. This week you learn the moves you were already making, so you can use them on purpose.\n\n1. Read **The Words Around the Word**.\n2. Learn the words in **Clue Words**, then win the **Crossword** and the **Matching** game.\n3. Keep the **Four Kinds of Clue** chart where you can see it.\n4. Sort the cards in **Which Clue Is It?**\n5. Say the **Word Detective Frames** out loud with a partner.\n6. Take **Word Check**.\n7. Lock it in with **Remember the Four Clues**.\n8. Read **Word Questions Kids Ask** — one answer says when to check a dictionary.\n9. Finish with **Design: A Clue Hunt for a Reading Buddy**.\n\nYour job this week: catch yourself working out one real word while reading, and tell somebody how you did it. 🔍\n\nPicture panels: Read around a word; Definitions and examples; Similar and contrasting meanings; Word parts and checking. Pictures support the lesson text and do not replace decoding or evidence from narration. Key lesson word-part examples have native editable labels; other schematic marks illustrate organization. Read sort statements in their supplied context. Educator review is pending.",
+        "body": "## Find a clue in the words\n\n“The path was so narrow we walked in single file.” Walking one behind the other gives me a clue. The path probably had little room across. I can compare that idea with the picture.\n\n**Your turn**\n\n“Then the path widened. We could walk side by side.” What does widened mean? Point to or repeat the words that helped. Show how the path changed.\n\n**Check your thinking**\n\nTry your meaning in place of widened. Does it fit the new way the walkers can travel together? Which words support your idea?\n\nYou can use paper or share your idea in your own way. You can stop here.\n\n## More practice\n\nA picture can help you imagine a scene. To check a word’s meaning, look at the sentence and the words around it.\n\n1. Read **The Words Around the Word**.\n2. Explore **Clue Words**. For extra practice, try **Crossword** or **Matching**. On paper, sketch or explain one term.\n3. Keep the **Four Kinds of Clue** chart where you can see it.\n4. Sort the cards in **Which Clue Is It?**\n5. Use **Word Detective Frames** to show your thinking to a partner or on paper.\n6. Take **Word Check**.\n7. Review a clue with **Remember the Four Clues**.\n8. Look in **Word Questions Kids Ask** for a time to use a dictionary.\n9. Finish with **Design: A Clue Hunt for a Reading Buddy**.\n\nChoose a word from the lesson or another story. Show what helped you understand it. If the words give too little information, show where you would check the meaning.\n\nPicture panels: Read around a word; Definitions and examples; Similar and contrasting meanings; Word parts and checking. Pictures support the lesson text and do not replace decoding or evidence from narration. Key lesson word-part examples have native editable labels; other schematic marks illustrate organization. Read sort statements in their supplied context. Educator review is pending.",
         "objectives": [
+          {
+            "id": "cc-goal-show-learning",
+            "label": "I used words in the story to explain what widened means",
+            "kind": "manual",
+            "resourceRef": "ccx-visual-1"
+          },
           {
             "id": "cc-goal-crossword",
             "label": "Win the Crossword",
@@ -90,20 +102,14 @@
           },
           {
             "id": "cc-goal-matching",
-            "label": "Win the Matching game",
+            "label": "Try every pair in Matching",
             "kind": "game",
             "gameType": "matching",
             "resourceRef": "cc-glossary"
           },
           {
-            "id": "cc-goal-xp",
-            "label": "Earn 20 XP",
-            "kind": "xp",
-            "amount": 20
-          },
-          {
             "id": "cc-goal-catch",
-            "label": "I caught myself working out a real word and said how I did it",
+            "label": "I used a clue to explain a word or showed where I could check it",
             "kind": "manual"
           }
         ],
@@ -137,7 +143,7 @@
           }
         ]
       },
-      "meta": "3rd Grade • 4 goals • catch yourself doing it"
+      "meta": "3rd Grade • 4 goals • picture task and longer practice"
     },
     {
       "id": "cc-reading",
@@ -1086,67 +1092,79 @@
         "questions": [
           {
             "type": "mcq",
-            "question": "\"A glacier, a large mass of ice formed on land that moves under its own weight, carved this valley.\" Which clue is that?",
+            "question": "“A glacier, a large mass of ice that moves slowly on land, carved this valley.” What kind of clue appears between the commas?",
             "options": [
-              "An example clue, since it lists some cases",
-              "A definition clue, since it says what it means",
-              "A synonym clue, since a matching word is near",
-              "An antonym clue, since a flipping word is near"
+              "An example clue",
+              "A definition clue",
+              "A synonym clue",
+              "An opposite clue"
             ],
-            "correctAnswer": "A definition clue, since it says what it means",
+            "correctAnswer": "A definition clue",
             "conceptLabel": "naming the clue type",
             "studyKey": "definition-clue",
             "optionFeedback": [
-              "An example clue lists specific cases like \"lemons, limes, and oranges\" — here the sentence explains what a glacier is.",
-              "Right between the commas, the sentence directly defines glacier as a large mass of ice formed on land that moves under its own weight.",
-              "A synonym clue uses a single matching word nearby rather than a full explanation set off by commas.",
-              "An antonym clue signals an opposite with words like \"not,\" \"but,\" or \"however.\""
+              "Examples might name several glaciers. Does the phrase list examples or explain the word?",
+              "The phrase tells what a glacier is. Put it in place of “glacier” to check.",
+              "A synonym is another word with a similar meaning. The whole phrase explains what a glacier is.",
+              "Look for two meanings that clash. Do the words between the commas describe the same thing as “glacier”?"
             ],
-            "transferPrompt": "Read: \"A habitat, the natural home where an animal finds food and shelter, must stay healthy.\" Name the clue type and explain how the sentence helps you know what habitat means."
+            "transferPrompt": "“A burrow, a hole an animal uses as a home, lay under the tree.” Explain burrow and show the words that tell you.",
+            "transferCriteria": [
+              "I explained what a burrow is.",
+              "I pointed to the part that gives its meaning."
+            ]
           },
           {
             "type": "mcq",
-            "question": "\"The room was not tidy; it was a shambles.\" What does the word not tell you?",
+            "question": "“The room was not tidy. It was a shambles.” What does shambles suggest here?",
             "options": [
-              "A shambles means the opposite of tidy",
-              "A shambles means about the same as tidy",
-              "A shambles is a kind of room in a house",
-              "A shambles is a word nobody uses any more"
+              "A messy place",
+              "A neat place",
+              "A quiet place",
+              "A sunny place"
             ],
-            "correctAnswer": "A shambles means the opposite of tidy",
+            "correctAnswer": "A messy place",
             "conceptLabel": "signal words point the way",
             "studyKey": "antonym-not",
             "optionFeedback": [
-              "The word \"not\" flips the meaning of tidy — so a shambles must mean messy or disorganized, the opposite of tidy.",
-              "Watch for the flipping word \"not\": it signals contrast rather than similarity.",
-              "\"The room was a shambles\" describes the room’s condition, not a type of room.",
-              "The sentence gives a real clue to the word’s meaning right beside it — check the contrast with \"not tidy.\""
+              "The word “not” rules out tidy. A room in a shambles is in a mess.",
+              "Try putting “neat” into the second sentence. Does it fit with “not tidy”?",
+              "A room can be quiet and tidy at the same time. What does the sentence tell you about order?",
+              "The sentence does not describe light. Which word tells you how things are arranged?"
             ],
-            "transferPrompt": "Read: \"The water was not murky; it was crystal clear.\" Explain what the word \"not\" tells you about the meaning of murky."
+            "transferPrompt": "“The water was not clear. It was murky.” Suggest a meaning for murky. Which two words led you there?",
+            "transferCriteria": [
+              "I gave a possible meaning for murky.",
+              "I used the words that rule out a meaning."
+            ]
           },
           {
             "type": "mcq",
-            "question": "Which small words most often warn you that an opposite is coming?",
+            "question": "Which set of words often signals a contrast?",
             "options": [
-              "such as, like, including",
-              "first, next, finally",
-              "but, however, instead",
-              "and, also, as well"
+              "Such as, including",
+              "First, then, last",
+              "But, however, instead",
+              "And, also, too"
             ],
-            "correctAnswer": "but, however, instead",
+            "correctAnswer": "But, however, instead",
             "conceptLabel": "signal words point the way",
             "studyKey": "contrast-signals",
             "optionFeedback": [
-              "\"Such as,\" \"like,\" and \"including\" signal examples rather than opposites.",
-              "\"First,\" \"next,\" and \"finally\" show time order rather than contrasting meanings.",
-              "Words like \"but,\" \"however,\" and \"instead\" warn a reader that a contrasting or opposite idea is coming next.",
-              "\"And,\" \"also,\" and \"as well\" add similar ideas rather than flipping the meaning."
+              "Those words often introduce examples. Which set hints that an idea may change direction?",
+              "Those words tell order. A contrast compares different ideas.",
+              "These words can signal a change. Read both parts to check whether the meanings differ.",
+              "Those words often add a similar idea. Which set can introduce a different one?"
             ],
-            "transferPrompt": "Write one sentence using \"however\" or \"instead\" to give a contrast clue for the word \"timid.\""
+            "transferPrompt": "Finish “The first drum was quiet, but the next drum was …” Choose a word that creates a contrast and explain it.",
+            "transferCriteria": [
+              "I picked a word that contrasts with quiet.",
+              "I showed which word signals the change."
+            ]
           },
           {
             "type": "mcq",
-            "question": "The word unbreakable has a prefix and a suffix. What is the root?",
+            "question": "Take un- and -able off unbreakable. What base word remains?",
             "options": [
               "unbreak",
               "break",
@@ -1157,32 +1175,40 @@
             "conceptLabel": "word parts",
             "studyKey": "word-root",
             "optionFeedback": [
-              "\"Un-\" is a prefix meaning \"not\" — take off the prefix too to find the base root word.",
-              "Removing the prefix \"un-\" and the suffix \"-able\" leaves the core root word \"break.\"",
-              "\"-able\" is a suffix meaning \"can be\" — take off both the prefix and the suffix to find the root.",
-              "\"-able\" is the suffix at the end, not the core root word."
+              "You removed the ending. Check the beginning for a prefix too.",
+              "Taking away both word parts leaves the base. Rebuild the word to check.",
+              "You found the part after the prefix. What ending is still attached?",
+              "You found the ending. The base sits between the beginning and the ending."
             ],
-            "transferPrompt": "Break the word \"reusable\" into prefix, root, and suffix, and use those parts to explain what reusable means."
+            "transferPrompt": "In unhelpful, find the beginning un- and the ending -ful. What word is left? Use it in a sentence.",
+            "transferCriteria": [
+              "I found the word between the two added parts.",
+              "I used that base word in a sentence."
+            ]
           },
           {
             "type": "mcq",
-            "question": "You read a sentence with a hard word and there is no clue anywhere. What is the smart move?",
+            "question": "You need a word’s meaning, but the nearby sentences give no clue. What could you do?",
             "options": [
-              "Keep re-reading it until a meaning appears",
-              "Skip the whole page and start a new book",
-              "Pick any meaning and carry on regardless",
-              "Ask somebody or look it up in a dictionary"
+              "Reread the same line forever",
+              "Pick a meaning at random",
+              "Skip the rest of the book",
+              "Ask or check a dictionary"
             ],
-            "correctAnswer": "Ask somebody or look it up in a dictionary",
+            "correctAnswer": "Ask or check a dictionary",
             "conceptLabel": "knowing when to stop guessing",
             "studyKey": "no-clue-strategy",
             "optionFeedback": [
-              "If the sentence truly has no context clue, re-reading the same sentence alone will not reveal the definition.",
-              "One hard word is no reason to abandon a book — there is a quick way to check it and keep reading.",
-              "Guessing randomly without clues can confuse the rest of the story.",
-              "When context does not give enough clues, asking someone or checking a dictionary is the smartest move."
+              "Rereading can help find a missed clue. Where else could you look when there is none?",
+              "How would you check a guess before using it to understand the story?",
+              "A single word need not stop the whole story. Who or what could help you check it?",
+              "Look up a possible meaning or ask a reader. Try that meaning in the sentence before moving on."
             ],
-            "transferPrompt": "You read: \"Maya carried the compass in her pocket.\" Imagine you do not know the word compass. Explain whether the sentence gives enough clues and what you should do next."
+            "transferPrompt": "“The guide pointed to a spindle.” Does this sentence explain the last word? Name a source to check and say how you would use it.",
+            "transferCriteria": [
+              "I explained what the sentence does or does not tell me.",
+              "I described a way to check a meaning."
+            ]
           },
           {
             "type": "shortAnswer",
@@ -1199,10 +1225,10 @@
         ],
         "reflections": [
           {
-            "text": "What is a word you worked out from a sentence this week?"
+            "text": "Which sentence from this lesson helped you figure out a new word? Show the clue."
           },
           {
-            "text": "Is it harder for you to spot a clue, or to admit there is not one? Why?"
+            "text": "What could you try if two meanings both seem to fit?"
           }
         ]
       },

@@ -373,7 +373,7 @@ const _educatorTabProgress = /* @__PURE__ */ new Map();
 function _readEducatorProgress(key, routines) {
   let raw = _educatorTabProgress.get(key);
   try {
-    if (!raw) raw = JSON.parse(sessionStorage.getItem(key));
+    if (!raw) raw = JSON.parse(sessionStorage.getItem(key), (k, v) => k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v);
   } catch (_) {
   }
   const done = {};
@@ -605,6 +605,9 @@ body:has([data-educator-hub-modal="true"]) [data-allobot-control-surface="true"]
 .eh-dialog .eh-recent,.eh-dialog .eh-results{margin-top:.75rem;gap:.5rem}
 .eh-dialog .eh-results strong{font-size:.975rem;color:var(--eh-text)}
 .eh-dialog .eh-recent .eh-action{font-size:.825rem}
+.eh-dialog .eh-specialist{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));gap:.5rem;margin-bottom:.75rem}
+.eh-dialog .eh-specialist .eh-action{background:var(--eh-accent);color:var(--eh-brand);border-color:var(--eh-brand);padding-inline:.45rem;min-width:0}
+.eh-dialog .eh-specialist .eh-action:hover{background:var(--eh-soft)}
 .eh-dialog .eh-grid,.eh-dialog .eh-routines,.eh-dialog .eh-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem}
 .eh-dialog [data-hub-section-heading]{grid-column:1/-1;margin-top:.65rem}
 .eh-dialog [data-hub-section-heading] h3,.eh-dialog .eh-title{
@@ -1588,6 +1591,8 @@ function EducatorHubModal(props) {
   const hubUsageRankedIds = Object.keys(hubUsageCounts).filter((id) => hubUsageCounts[id] > 0 && hubCardMap.has(id)).sort((a, b) => hubUsageCounts[b] - hubUsageCounts[a]);
   const roleIds = hubRoleRecommendations[hubRoleKey];
   const quickCards = availableCards([...hubFavoriteIds, ...hubRecentIds]);
+  const specialistCards = staffTools && userRole === "specialist" ? availableCards(["behavior-lens", "report-writer"]).filter((card) => typeof (card.id === "behavior-lens" ? props.setShowBehaviorLens : props.setShowReportWriter) === "function") : [];
+  const browseQuickCards = quickCards.filter((card) => !specialistCards.some((shortcut2) => shortcut2.id === card.id));
   const recentCards = availableCards(hubRecentIds);
   const favoriteCards = availableCards(hubFavoriteIds);
   const recommendedCards = availableCards([...roleIds.slice(0, 2), ...hubUsageRankedIds, ...roleIds]).filter((card) => !hubFavoriteIds.includes(card.id)).slice(0, 5);
@@ -1717,12 +1722,35 @@ function EducatorHubModal(props) {
   }, [routineProgress.active, hubView]);
   const copyRoutine = async () => {
     const request = ++copyRequest.current;
-    let status = "copied";
+    let copied = false;
     try {
-      await navigator.clipboard.writeText(routineText);
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        await navigator.clipboard.writeText(routineText);
+        copied = true;
+      }
     } catch (_) {
-      status = "manual";
     }
+    if (!copied && typeof window !== "undefined" && typeof window.alloCopyText === "function") {
+      try {
+        copied = !!await window.alloCopyText(routineText);
+      } catch (_) {
+      }
+    }
+    if (!copied && typeof document !== "undefined" && typeof document.execCommand === "function" && document.body) {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = routineText;
+        ta.setAttribute("readonly", "");
+        ta.style.cssText = "position:fixed;left:-9999px;top:0;opacity:0;";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        copied = !!document.execCommand("copy");
+        ta.remove();
+      } catch (_) {
+      }
+    }
+    const status = copied ? "copied" : "manual";
     if (educatorHubMountedRef.current && request === copyRequest.current) setCopyState(status);
   };
   React.useEffect(() => {
@@ -1758,7 +1786,8 @@ function EducatorHubModal(props) {
       return Array.from(new Set(cards.map((c) => c.label))).join(", ");
     }
     const ids = Array.from(hubGridRef.current?.querySelectorAll("[data-hub-id]:not([hidden])") || [], (el) => el.dataset.hubId);
-    return [relatedLabel, ...availableCards(ids).map((c) => {
+    const browseIds = hubFiltered ? ids : [...specialistCards.map((card) => card.id), ...ids];
+    return [relatedLabel, ...availableCards(browseIds).map((c) => {
       if (c.id === "symbol-studio" && studioTab) return c.label + " \xB7 " + studioTabLabel(studioTab);
       if (c.id === "teaching-workspace" && task === "exit") return c.label + " \xB7 " + ticketLabel;
       return c.label;
@@ -2024,7 +2053,18 @@ function EducatorHubModal(props) {
         !!count && /* @__PURE__ */ React.createElement("span", { className: "eh-count", "aria-hidden": "true" }, count)
       ))),
       pdfBatchIntakeProgress && /* @__PURE__ */ React.createElement("div", { className: "eh-batch rounded-xl border border-teal-300 bg-teal-50 p-3", role: "region", "aria-label": _alloS2T("educator_hub.ui.pdf_batch_preparation_progress", "PDF batch preparation progress") }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-3" }, /* @__PURE__ */ React.createElement("div", { className: "min-w-0", role: "status", "aria-live": "polite" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm font-bold text-teal-900" }, _alloS2T("educator_hub.ui.preparing_pdf_batch", "Preparing PDF batch:"), " ", pdfBatchIntakeProgress.completed, "/", pdfBatchIntakeProgress.total), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-teal-700 truncate" }, pdfBatchIntakeProgress.currentName ? _alloS2T("educator_hub.ui.reading", "Reading") + " " + pdfBatchIntakeProgress.currentIndex + " of " + pdfBatchIntakeProgress.total + ": " + pdfBatchIntakeProgress.currentName : _alloS2T("educator_hub.ui.starting", "Starting\u2026"))), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => _cancelPdfBatchIntake(true), className: "min-h-11 px-3 py-2 rounded-lg border border-rose-300 bg-white text-rose-700 text-xs font-bold hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600" }, _alloS2T("educator_hub.ui.cancel", "Cancel"))), /* @__PURE__ */ React.createElement("progress", { className: "w-full mt-2 accent-teal-600", max: pdfBatchIntakeProgress.total, value: pdfBatchIntakeProgress.completed, "aria-label": _alloS2T("educator_hub.ui.pdfs_prepared", "PDFs prepared") })),
-      /* @__PURE__ */ React.createElement("div", { className: "eh-scroll", "data-voice-scroll-body": "true", ref: hubBodyRef }, activePage && /* @__PURE__ */ React.createElement(
+      /* @__PURE__ */ React.createElement("div", { className: "eh-scroll", "data-voice-scroll-body": "true", ref: hubBodyRef }, !activePage && specialistCards.length > 0 && (hubView === "browse" && !hubFiltered || hubView === "routines" && activeRoutine) && /* @__PURE__ */ React.createElement("div", { className: "eh-specialist", role: "group", "aria-label": tr("launch_pad.professional_tools", "Professional tools") }, specialistCards.map((card) => /* @__PURE__ */ React.createElement(
+        "button",
+        {
+          key: card.id,
+          type: "button",
+          className: "eh-action",
+          "data-educator-specialist-shortcut": card.id,
+          onClick: () => activateHubCard(card.id)
+        },
+        /* @__PURE__ */ React.createElement(EducatorIcon, { name: card.id === "behavior-lens" ? "Eye" : "Edit", size: 18, fallback: card.id === "behavior-lens" ? "\u25C9" : "\u270E" }),
+        /* @__PURE__ */ React.createElement("span", { dir: "auto" }, card.label)
+      ))), activePage && /* @__PURE__ */ React.createElement(
         EducatorTaskPanel,
         {
           key: activePage,
@@ -2429,7 +2469,7 @@ function EducatorHubModal(props) {
               event.preventDefault();
               launchSingleVisibleHubMatch();
             } else if (event.key === "ArrowDown") {
-              const firstMatch = dialogRef.current?.querySelector("#educator-browse [data-educator-match]:not([disabled]), #educator-browse [data-quick-tool-match]:not([disabled]), #educator-tool-results button:not([disabled])");
+              const firstMatch = dialogRef.current?.querySelector("#educator-browse [data-educator-match]:not([disabled]), #educator-browse [data-quick-tool-match]:not([disabled]), #educator-tool-results [data-hub-id]:not([hidden]) [data-hub-launch]:not([disabled])");
               if (firstMatch) {
                 event.preventDefault();
                 firstMatch.focus();
@@ -2541,7 +2581,7 @@ function EducatorHubModal(props) {
         /* @__PURE__ */ React.createElement(EducatorIcon, { name: relatedQuickTool.icon, size: 18, fallback: "\u2726" }),
         tr("educator_hub.quick_tool_match", "Quick Tool \xB7 {title}", { title: relatedQuickTool.title }),
         /* @__PURE__ */ React.createElement(EducatorIcon, { name: "ArrowRight", size: 16, fallback: "\u2192" })
-      ), !hubFiltered && hubCards.length > 0 && hubVisibleCount === 0 && /* @__PURE__ */ React.createElement("button", { type: "button", className: "eh-action", onClick: () => setHubCollapsedSections([]) }, tr("educator_hub.expand_all", "Expand all categories")), !hubFiltered && quickCards.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "eh-row eh-recent" }, /* @__PURE__ */ React.createElement("span", null, tr("hub.quick_access", "Quick access")), quickCards.slice(0, 3).map((card) => /* @__PURE__ */ React.createElement("button", { type: "button", className: "eh-action", key: card.id, disabled: card.id === "pdf-accessibility" && !!pdfBatchIntakeProgress, onClick: () => activateHubCard(card.id) }, card.label))), /* @__PURE__ */ React.createElement(
+      ), !hubFiltered && hubCards.length > 0 && hubVisibleCount === 0 && /* @__PURE__ */ React.createElement("button", { type: "button", className: "eh-action", onClick: () => setHubCollapsedSections([]) }, tr("educator_hub.expand_all", "Expand all categories")), !hubFiltered && browseQuickCards.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "eh-row eh-recent" }, /* @__PURE__ */ React.createElement("span", null, tr("hub.quick_access", "Quick access")), browseQuickCards.slice(0, 3).map((card) => /* @__PURE__ */ React.createElement("button", { type: "button", className: "eh-action", key: card.id, disabled: card.id === "pdf-accessibility" && !!pdfBatchIntakeProgress, onClick: () => activateHubCard(card.id) }, card.label))), /* @__PURE__ */ React.createElement(
         "div",
         {
           ref: hubGridRef,
@@ -3485,12 +3525,37 @@ function EducatorOutput({ tr, title, text, html, name, preset, allowRefine = tru
   const copy = async () => {
     const token = ++version.current;
     setManual(false);
+    let ok = false;
     try {
-      if (typeof navigator.clipboard?.writeText !== "function") throw new Error();
-      await navigator.clipboard.writeText(activeText);
-      if (token === version.current) setNotice(tr("educator_hub.task_copied", "Copied."));
+      if (typeof navigator.clipboard?.writeText === "function") {
+        await navigator.clipboard.writeText(activeText);
+        ok = true;
+      }
     } catch (_) {
-      if (token === version.current) {
+    }
+    if (!ok && typeof window !== "undefined" && typeof window.alloCopyText === "function") {
+      try {
+        ok = !!await window.alloCopyText(activeText);
+      } catch (_) {
+      }
+    }
+    if (!ok && typeof document !== "undefined" && typeof document.execCommand === "function" && document.body) {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = activeText;
+        ta.setAttribute("readonly", "");
+        ta.style.cssText = "position:fixed;left:-9999px;top:0;opacity:0;";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        ok = !!document.execCommand("copy");
+        ta.remove();
+      } catch (_) {
+      }
+    }
+    if (token === version.current) {
+      if (ok) setNotice(tr("educator_hub.task_copied", "Copied."));
+      else {
         setManual(true);
         setNotice(tr("educator_hub.manual_copy", "Copy the selected text using your device controls."));
       }
@@ -3500,6 +3565,7 @@ function EducatorOutput({ tr, title, text, html, name, preset, allowRefine = tru
     const token = ++version.current;
     setManual(false);
     const richHtml = activeHtml || _ehBuildGoogleDocsHtml(title, activeText);
+    let ok = false;
     try {
       if (typeof navigator.clipboard?.write === "function" && typeof ClipboardItem === "function") {
         await navigator.clipboard.write([
@@ -3508,16 +3574,37 @@ function EducatorOutput({ tr, title, text, html, name, preset, allowRefine = tru
             "text/plain": new Blob([activeText], { type: "text/plain" })
           })
         ]);
+        ok = true;
       } else if (typeof navigator.clipboard?.writeText === "function") {
         await navigator.clipboard.writeText(activeText);
-      } else {
-        throw new Error();
-      }
-      if (token === version.current) {
-        setNotice(tr("educator_hub.copied_google_docs", "Copied formatted for Google Docs. Paste directly into a Google Doc."));
+        ok = true;
       }
     } catch (_) {
-      if (token === version.current) {
+    }
+    if (!ok && typeof window !== "undefined" && typeof window.alloCopyText === "function") {
+      try {
+        ok = !!await window.alloCopyText(activeText);
+      } catch (_) {
+      }
+    }
+    if (!ok && typeof document !== "undefined" && typeof document.execCommand === "function" && document.body) {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = activeText;
+        ta.setAttribute("readonly", "");
+        ta.style.cssText = "position:fixed;left:-9999px;top:0;opacity:0;";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        ok = !!document.execCommand("copy");
+        ta.remove();
+      } catch (_) {
+      }
+    }
+    if (token === version.current) {
+      if (ok) {
+        setNotice(tr("educator_hub.copied_google_docs", "Copied formatted for Google Docs. Paste directly into a Google Doc."));
+      } else {
         setManual(true);
         setNotice(tr("educator_hub.manual_copy", "Copy the selected text using your device controls."));
       }
@@ -4120,7 +4207,7 @@ function EducatorFamilyEmail({ tr, changed, onComms, onBridge, open, toolId = "f
       maxLength: 120,
       dir: "auto",
       value: course,
-      placeholder: "e.g. Grade 4 Math",
+      placeholder: tr("educator_hub.ph_course", "e.g. Grade 4 Math"),
       onChange: (e) => {
         changed();
         setCourse(e.target.value);
@@ -4134,7 +4221,7 @@ function EducatorFamilyEmail({ tr, changed, onComms, onBridge, open, toolId = "f
       maxLength: 80,
       dir: "auto",
       value: sender,
-      placeholder: "e.g. Mr. Alvarez",
+      placeholder: tr("educator_hub.ph_sender", "e.g. Mr. Alvarez"),
       onChange: (e) => {
         changed();
         setSender(e.target.value);
@@ -4148,7 +4235,7 @@ function EducatorFamilyEmail({ tr, changed, onComms, onBridge, open, toolId = "f
       maxLength: 600,
       dir: "auto",
       value: strength,
-      placeholder: "e.g. [Student] contributed thoughtful ideas during our partner discussion.",
+      placeholder: tr("educator_hub.ph_student_note", "e.g. [Student] contributed thoughtful ideas during our partner discussion."),
       onChange: (e) => {
         changed();
         setStrength(e.target.value);
@@ -4162,7 +4249,7 @@ function EducatorFamilyEmail({ tr, changed, onComms, onBridge, open, toolId = "f
       maxLength: 600,
       dir: "auto",
       value: nextStep,
-      placeholder: "e.g. Please sign and return the reading log by Friday, or let me know if you prefer a phone call.",
+      placeholder: tr("educator_hub.ph_family_action", "e.g. Please sign and return the reading log by Friday, or let me know if you prefer a phone call."),
       onChange: (e) => {
         changed();
         setNextStep(e.target.value);
@@ -4281,7 +4368,7 @@ function EducatorAccommodations504({ tr, changed, onOpenIep, toolId = "accommoda
       maxLength: 500,
       dir: "auto",
       value: taskNote,
-      placeholder: "e.g. Multi-step fractions practice and exit check",
+      placeholder: tr("educator_hub.ph_lesson_topic", "e.g. Multi-step fractions practice and exit check"),
       onChange: (e) => {
         changed();
         setTaskNote(e.target.value);
@@ -4379,7 +4466,7 @@ function EducatorTranscriptQuiz({ tr, changed, toolId = "transcript-quiz", toolL
       maxLength: 140,
       dir: "auto",
       value: title,
-      placeholder: "e.g. How the Water Cycle Moves",
+      placeholder: tr("educator_hub.ph_video_title", "e.g. How the Water Cycle Moves"),
       onChange: (e) => {
         changed();
         setTitle(e.target.value);
@@ -4405,7 +4492,7 @@ function EducatorTranscriptQuiz({ tr, changed, toolId = "transcript-quiz", toolL
       maxLength: 12e3,
       dir: "auto",
       value: transcript,
-      placeholder: "Paste transcript sentences here to generate questions and an answer key...",
+      placeholder: tr("educator_hub.ph_transcript", "Paste transcript sentences here to generate questions and an answer key..."),
       onChange: (e) => {
         changed();
         setTranscript(e.target.value);
@@ -4455,7 +4542,7 @@ function EducatorRealWorldHook({ tr, changed, toolId = "real-world-hook", toolLa
       maxLength: 140,
       dir: "auto",
       value: topic,
-      placeholder: "e.g. Equivalent fractions, gravity, persuasive evidence",
+      placeholder: tr("educator_hub.ph_concepts", "e.g. Equivalent fractions, gravity, persuasive evidence"),
       onChange: (e) => {
         changed();
         setTopic(e.target.value);
@@ -4472,7 +4559,7 @@ function EducatorRealWorldHook({ tr, changed, toolId = "real-world-hook", toolLa
       maxLength: 200,
       dir: "auto",
       value: interests,
-      placeholder: "e.g. Soccer, baking, video games, Casco Bay tides",
+      placeholder: tr("educator_hub.ph_interests", "e.g. Soccer, baking, video games, Casco Bay tides"),
       onChange: (e) => {
         changed();
         setInterests(e.target.value);
@@ -4486,7 +4573,7 @@ function EducatorRealWorldHook({ tr, changed, toolId = "real-world-hook", toolLa
       maxLength: 240,
       dir: "auto",
       value: goal,
-      placeholder: "e.g. Explain cause and effect with one example",
+      placeholder: tr("educator_hub.ph_objective", "e.g. Explain cause and effect with one example"),
       onChange: (e) => {
         changed();
         setGoal(e.target.value);
@@ -4624,7 +4711,7 @@ function EducatorWritingFeedback({ tr, changed, toolId = "writing-feedback", too
       maxLength: 240,
       dir: "auto",
       value: customCriteria,
-      placeholder: "e.g. Thesis clarity, Primary source evidence, Counterclaim, Mechanics",
+      placeholder: tr("educator_hub.ph_criteria", "e.g. Thesis clarity, Primary source evidence, Counterclaim, Mechanics"),
       onChange: (e) => {
         changed();
         setCustomCriteria(e.target.value);
@@ -4638,7 +4725,7 @@ function EducatorWritingFeedback({ tr, changed, toolId = "writing-feedback", too
       maxLength: 8e3,
       dir: "auto",
       value: writing,
-      placeholder: "Paste de-identified student writing here to draft Glow, Grow, and Concrete Next Steps...",
+      placeholder: tr("educator_hub.ph_writing_sample", "Paste de-identified student writing here to draft Glow, Grow, and Concrete Next Steps..."),
       onChange: (e) => {
         changed();
         setWriting(e.target.value);
@@ -4730,7 +4817,7 @@ function EducatorStandardsUnpacker({ tr, changed, toolId = "standards-unpacker",
       maxLength: 2500,
       dir: "auto",
       value: standard,
-      placeholder: "e.g. MS-PS1-4: Develop a model that predicts and describes changes in particle motion, temperature, and state of a pure substance...",
+      placeholder: tr("educator_hub.ph_standard", "e.g. MS-PS1-4: Develop a model that predicts and describes changes in particle motion, temperature, and state of a pure substance..."),
       onChange: (e) => {
         changed();
         setStandard(e.target.value);
@@ -4813,7 +4900,7 @@ function EducatorDokSpiraler({ tr, changed, toolId = "dok-spiraler", toolLabel =
       maxLength: 160,
       dir: "auto",
       value: topic,
-      placeholder: "e.g. Civil Rights primary sources, Linear slopes, Water cycle",
+      placeholder: tr("educator_hub.ph_dok_topic", "e.g. Civil Rights primary sources, Linear slopes, Water cycle"),
       onChange: (e) => {
         changed();
         setTopic(e.target.value);
@@ -4833,7 +4920,7 @@ function EducatorDokSpiraler({ tr, changed, toolId = "dok-spiraler", toolLabel =
       maxLength: 6e3,
       dir: "auto",
       value: passage,
-      placeholder: "Paste a short excerpt or key class facts to anchor the DOK 1\u20134 questions...",
+      placeholder: tr("educator_hub.ph_dok_excerpt", "Paste a short excerpt or key class facts to anchor the DOK 1\u20134 questions..."),
       onChange: (e) => {
         changed();
         setPassage(e.target.value);
@@ -4964,7 +5051,7 @@ function EducatorBellRingerReview({ tr, changed, toolId = "bell-ringer-review", 
       maxLength: 140,
       dir: "auto",
       value: topic,
-      placeholder: "e.g. Fractions, Ecosystems, American Revolution",
+      placeholder: tr("educator_hub.ph_unit_topics", "e.g. Fractions, Ecosystems, American Revolution"),
       onChange: (e) => {
         changed();
         setTopic(e.target.value);
@@ -4981,7 +5068,7 @@ function EducatorBellRingerReview({ tr, changed, toolId = "bell-ringer-review", 
       maxLength: 200,
       dir: "auto",
       value: terms,
-      placeholder: "e.g. numerator, denominator, equivalent, benchmark",
+      placeholder: tr("educator_hub.ph_vocab_words", "e.g. numerator, denominator, equivalent, benchmark"),
       onChange: (e) => {
         changed();
         setTerms(e.target.value);
@@ -5201,7 +5288,7 @@ function EducatorMathSpiralLocal({ tr, changed, toolId = "math-spiral-local", to
       maxLength: 120,
       dir: "auto",
       value: customTopic,
-      placeholder: "e.g. Unit 4 Equivalent Fractions",
+      placeholder: tr("educator_hub.ph_unit_title", "e.g. Unit 4 Equivalent Fractions"),
       onChange: (e) => {
         changed();
         setCustomTopic(e.target.value);
@@ -5397,7 +5484,7 @@ Verification Code: ${_ehReceiptChecksum(receiptBody)}` : "";
       maxLength: 160,
       dir: "auto",
       value: topic,
-      placeholder: "e.g. Equivalent fractions, Harriet Tubman, Persuasive essay revision",
+      placeholder: tr("educator_hub.ph_coach_topic", "e.g. Equivalent fractions, Harriet Tubman, Persuasive essay revision"),
       onChange: (e) => {
         changed();
         setTopic(e.target.value);
@@ -5445,7 +5532,7 @@ Verification Code: ${_ehReceiptChecksum(receiptBody)}` : "";
       maxLength: 80,
       dir: "auto",
       value: seatAlias,
-      placeholder: "e.g. Seat 14 or Learner A",
+      placeholder: tr("educator_hub.ph_learner_seat", "e.g. Seat 14 or Learner A"),
       onChange: (e) => {
         changed();
         setSeatAlias(e.target.value);

@@ -1035,6 +1035,10 @@
     "choose_rotation": "Choose rotation",
     "choose_color": "Choose color",
     "start_template": "Browse templates",
-    "shortcut_span_pick": "Shift+Click Line • Ctrl+Shift+Click Rect • Alt+Click Pick"
+    "shortcut_span_pick": "Shift+Click Line • Ctrl+Shift+Click Rect • Alt+Click Pick",
+    "sr_sheet_exported": "Exported printable zero-PII Architecture Studio Lab Sheet (.html).",
+    "toast_sheet_exported": "Architecture Studio Lab Sheet (.html) downloaded",
+    "export_lab_sheet_aria": "Export printable zero-PII Architecture Studio Lab Sheet HTML",
+    "export_lab_sheet": "Lab Sheet (.html)"
   }
 }

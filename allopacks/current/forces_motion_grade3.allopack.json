@@ -66,7 +66,13 @@
       "reviewReport": "reports/allopacks-collection-review-2026-11-02",
       "publication": "Local revision only; publication unchanged"
     },
-    "imageStatus": "illustrated-draft-educator-review-pending"
+    "imageStatus": "illustrated-draft-educator-review-pending",
+    "workflowRevision": {
+      "coreResourceIds": [
+        "fm-directions",
+        "fm-visual-2"
+      ]
+    }
   },
   "sourceTopic": "Forces and Motion",
   "history": [
@@ -75,26 +81,26 @@
       "type": "directions",
       "title": "Be a Force Detective",
       "timestamp": "2026-09-05T13:20:00.000Z",
-      "meta": "3rd Grade • Homework mission • 3 auto-checking goals",
+      "meta": "3rd Grade • 3 goals • picture task and longer practice",
       "data": {
-        "body": "**Due:** (your teacher will tell you)\n\nWhen something starts, stops, speeds up, slows down, or turns, look for an unbalanced push or pull. A moving object does not always need an ongoing unbalanced force.\n\n1. Read **The Invisible Push**.\n2. Learn the words in the **Glossary**, then win the **Matching** game.\n3. Look at the **Push, Pull, Stop** chart.\n4. Sort the cards in **Balanced or Unbalanced?**\n5. Practise explaining with **Force Detective Frames**, then check yourself against the rubric.\n6. Take the quiz. Question 3 is about a ball that rolls and stops.\n7. Lock the ideas in with **Remember the Invisible Push** — study the example aid, then make one your own.\n8. Finish with **Investigation: The Ramp Race** — change one thing, and write down your guess first.\n\nThis week, observe a change in motion and explain what push or pull may have caused it. 🛼\n\nPicture panels: Pushes, pulls, and support; Models of balanced and unbalanced forces; Friction and changes in motion; Testing and predicting. Use these alongside the activities.",
+        "body": "## Which pull is stronger?\n\nThe rope starts still. The two arrows have the same length and point opposite ways. The pulls balance, so the rope stays still.\n\n**Your turn**\n\nFind the cart. Point to its longer arrow. If the cart starts still and only these two pulls act sideways, which way will it start moving? Show why.\n\n**Check your thinking**\n\nCompare both arrow lengths and directions. Would the cart still start moving if the arrows were the same length and pointed opposite ways?\n\nYou can use paper or share your idea in your own way. You can stop here.\n\n## More practice\n\nA push or pull can change how something moves. Check the arrows in each model and the motion at the start.\n\n1. Read **The Invisible Push**.\n2. Explore **Force Words**. For extra practice, try **Matching**. On paper, sketch or explain one term.\n3. Look at the **Push, Pull, Stop** chart.\n4. Sort the cards in **Balanced or Unbalanced?**\n5. Use **Force Detective Frames** to sketch or explain your idea. Check the rubric.\n6. Take the quiz. Question 3 is about a ball that rolls and stops.\n7. Study the example in **Remember the Invisible Push** and make your own reminder.\n8. Try **Investigation: The Ramp Race**. Predict what you think will happen and change just one thing.\n\nUse an example in the pictures or notice a change in motion nearby. What push or pull could explain the change?\n\nPicture panels: Pushes, pulls, and support; Models of balanced and unbalanced forces; Friction and changes in motion; Testing and predicting. Use these alongside the activities.",
         "objectives": [
           {
+            "id": "fm-goal-show-learning",
+            "label": "I compared two pulls and predicted the cart’s motion",
+            "kind": "manual",
+            "resourceRef": "fm-visual-2"
+          },
+          {
             "id": "fm-goal-match",
-            "label": "Win the Matching game",
+            "label": "Try every pair in Matching",
             "kind": "game",
             "gameType": "matching",
             "resourceRef": "fm-glossary"
           },
           {
-            "id": "fm-goal-xp",
-            "label": "Earn 20 XP",
-            "kind": "xp",
-            "amount": 20
-          },
-          {
             "id": "fm-goal-manual",
-            "label": "I observed a change in motion and named a push or pull that could explain it",
+            "label": "I showed a change in motion and a force that could explain it",
             "kind": "manual"
           }
         ],
@@ -1399,27 +1405,31 @@
         "questions": [
           {
             "type": "mcq",
-            "question": "Which answer gives the general meaning of a force?",
+            "question": "What does the word force mean in science?",
             "options": [
               "A push or a pull",
-              "Anything that is moving",
-              "A kind of energy in batteries",
-              "The weight of an object"
+              "The speed of a toy",
+              "The energy a battery stores",
+              "The distance a cart travels"
             ],
             "correctAnswer": "A push or a pull",
             "conceptLabel": "what a force is",
             "studyKey": "force-meaning",
             "optionFeedback": [
-              "A force is any push or pull acting on an object — whether or not the object moves.",
-              "An object can keep moving without an ongoing push, and forces can act on still objects too.",
-              "Batteries store chemical energy, which is different from a push or pull force.",
-              "Weight is the pull of gravity on an object — just one example of a force, not the general definition."
+              "A force can act even when an object stays still. Think of the two ends of the rope.",
+              "Speed tells how fast something moves. What could make a toy speed up?",
+              "A battery can store energy. Think about what a hand does to a wagon handle.",
+              "Distance tells how far the cart went. What could get it started?"
             ],
-            "transferPrompt": "Name one push and one pull you used before school today, and tell what object each force acted on."
+            "transferPrompt": "Show a way to open a door and a way to close it. Name a force your hand could use each time.",
+            "transferCriteria": [
+              "I described what my hand did.",
+              "I named each action as a push or a pull."
+            ]
           },
           {
             "type": "mcq",
-            "question": "You drop a pencil and it falls to the floor. Which force pulled it down?",
+            "question": "A pencil slips off a desk. Which force pulls it toward Earth?",
             "options": [
               "Friction",
               "Gravity",
@@ -1430,72 +1440,88 @@
             "conceptLabel": "gravity pulls down",
             "studyKey": "gravity-pull",
             "optionFeedback": [
-              "Friction resists surfaces sliding past each other; it does not pull a dropped pencil downward.",
-              "Earth’s gravity pulls objects downward toward the ground whenever they are unsupported.",
-              "Magnetism pulls certain metals like iron and steel, not a wooden pencil falling in air.",
-              "Wind pushes sideways or upward; gravity is the steady downward pull toward Earth."
+              "Friction can resist sliding across the desk. What still pulls the pencil after it leaves the edge?",
+              "Earth pulls on the pencil even while it rests on the desk. Off the edge, the desk no longer holds it up.",
+              "The pencil can fall without a magnet nearby. What else falls toward the ground when dropped?",
+              "The pencil falls even in still air. Which pull is always there?"
             ],
-            "transferPrompt": "An apple breaks off a tree branch and drops to the grass below. Name the force that pulled it downward and explain whether it needed to touch the apple."
+            "transferPrompt": "A leaf and a stone fall in different ways. Name one force that acts on both and show its direction.",
+            "transferCriteria": [
+              "I named a force they share.",
+              "I showed which way it pulls."
+            ]
           },
           {
             "type": "mcq",
-            "question": "A ball rolls across a floor and slowly stops without another hand touching it. Which explanation fits?",
+            "question": "A ball rolls on a level floor and slows to a stop. What could explain the change?",
             "options": [
-              "The ball uses up a push stored inside it",
-              "Gravity pulls the ball back along the floor",
-              "The floor and air can resist its motion",
-              "A ball must stop after a fixed time"
+              "The floor stops supporting the ball",
+              "The ball runs out of weight",
+              "The floor and air resist motion",
+              "Gravity pulls backward along the floor"
             ],
-            "correctAnswer": "The floor and air can resist its motion",
+            "correctAnswer": "The floor and air resist motion",
             "conceptLabel": "friction slows motion",
             "studyKey": "friction-resistance",
             "optionFeedback": [
-              "Moving objects do not carry a hidden tank of \"push\" that runs out; outside forces like friction slow them down.",
-              "Gravity pulls straight downward toward Earth’s center rather than backward along a level floor.",
-              "Contact friction with the floor and resistance from the air push against the rolling ball’s motion until it stops.",
-              "Objects do not have an internal timer; how far a ball rolls depends on the forces resisting its motion."
+              "The ball is still on the floor. What can act against its rolling motion?",
+              "The ball still has weight when it stops. Think about the surfaces touching the ball.",
+              "Contact with the floor can slow rolling. Air also pushes against the moving ball.",
+              "On a level floor, Earth pulls the ball down. Which effects can slow it along its path?"
             ],
-            "transferPrompt": "A hockey puck slides much farther across smooth ice than across a gym rug when tapped the same way. Explain why using friction or resistance."
+            "transferPrompt": "A toy rolls across a smooth mat and a thick rug. How could you compare the distances fairly? What might slow it?",
+            "transferCriteria": [
+              "I kept the toy and starting motion the same.",
+              "I named an effect that could slow the toy."
+            ]
           },
           {
             "type": "mcq",
-            "question": "Two equal opposite horizontal pulls act on a rope that remains still. How do these horizontal forces compare?",
+            "question": "A rope starts still. Two teams pull equally hard in opposite directions. Why does the rope stay still?",
             "options": [
-              "Unbalanced, because both teams are pulling hard",
-              "There are no forces, because nothing is moving",
-              "Balanced, because the pulls are equal and opposite",
-              "Gravity, because the rope is heavy"
+              "The teams are both too weak",
+              "No one pulls on the rope",
+              "The two sideways pulls are balanced",
+              "Gravity cancels one team’s pull"
             ],
-            "correctAnswer": "Balanced, because the pulls are equal and opposite",
+            "correctAnswer": "The two sideways pulls are balanced",
             "conceptLabel": "balanced forces",
             "studyKey": "balanced-pulls",
             "optionFeedback": [
-              "Even strong pulls are balanced when they are equal in strength and opposite in direction — that is why the rope stays still.",
-              "Forces are definitely acting on both ends of the rope; they simply cancel each other out.",
-              "Equal pulls in opposite directions balance each other, so the still rope does not start moving.",
-              "Gravity pulls downward on the rope, while the question asks about the two horizontal pulls."
+              "Even strong teams can match each other. What do the two arrow lengths tell you?",
+              "Each end of the rope has a pull on it. Can two pulls act without changing the motion?",
+              "Equal pulls act on the same rope in opposite directions. The rope’s motion does not change.",
+              "Gravity pulls down. Look at the arrows pointing to the left and right along the rope."
             ],
-            "transferPrompt": "Two friends push on opposite sides of a heavy cardboard box with equal strength and the box does not budge. Are the horizontal forces balanced or unbalanced, and how can you tell?"
+            "transferPrompt": "A box starts still. Draw or describe two sideways pushes that keep it still. Change one arrow so the box starts to move.",
+            "transferCriteria": [
+              "I matched two opposite pushes on the same box.",
+              "I changed one push and predicted a direction."
+            ]
           },
           {
             "type": "mcq",
-            "question": "You roll a ball down a ramp three times from the same spot, and it stops near the same place each time. What can you do with that pattern?",
+            "question": "A ball released from one mark stops near the same spot on three tries. Which prediction fits another try from that mark?",
             "options": [
-              "Nothing, because every roll is different",
-              "Prove that friction does not exist on ramps",
-              "Make the ball roll forever by trying again",
-              "Predict about where it will stop on the fourth roll"
+              "It will stop exactly on the dot.",
+              "It will roll twice as far.",
+              "It will stay in one place.",
+              "It will likely stop near that spot."
             ],
-            "correctAnswer": "Predict about where it will stop on the fourth roll",
+            "correctAnswer": "It will likely stop near that spot.",
             "conceptLabel": "patterns predict motion",
             "studyKey": "pattern-predict",
             "optionFeedback": [
-              "Small differences happen, yet repeated measurements that land in the same zone reveal a useful pattern.",
-              "The ball stopped on every roll precisely because friction and air resistance slowed it down.",
-              "Repeating the same test will keep producing similar stopping distances rather than endless motion.",
-              "When repeated fair trials land near the same spot, you can use that pattern to predict where the next roll will stop."
+              "The three stops were close together. Do they tell you an exact point?",
+              "Which earlier roll gives a reason to double the distance?",
+              "Each earlier roll slowed and stopped. What is the pattern across all three?",
+              "Past stops give a useful estimate when the setup stays the same. The next stop can be a little different."
             ],
-            "transferPrompt": "In three fair trials, a toy car rolled 118 cm, 122 cm, and 120 cm off a ramp. Predict about how far it will roll on trial 4 and explain why you cannot guarantee the exact centimeter."
+            "transferPrompt": "A car rolls 8, 9 and 8 floor tiles in three tests. Estimate a fourth distance. Name something to keep the same.",
+            "transferCriteria": [
+              "I used all three distances for my estimate.",
+              "I named one part of the test to keep the same."
+            ]
           },
           {
             "type": "shortAnswer",
@@ -1512,10 +1538,10 @@
         ],
         "reflections": [
           {
-            "text": "Name a change in motion you observed. What force might explain it?"
+            "text": "Choose a moving object from a picture or a place you know. What could make its motion change?"
           },
           {
-            "text": "Where in your home is there a lot of friction? Where is there very little?"
+            "text": "Compare two surfaces from the lesson. How could you investigate which one slows a rolling toy more?"
           }
         ]
       }

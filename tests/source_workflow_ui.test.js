@@ -76,17 +76,27 @@ describe('empty workspace', () => {
     openSourceView: vi.fn(), setExpandedTools: vi.fn(), ...props,
   });
 
-  it('lets a teacher read an example without importing anything or repeating the sidebar action', () => {
+  it('offers a direct route to the editor even when the expanded sidebar input has scrolled away', () => {
     const { el, props } = renderEmpty();
-    expect(q(el, paste)).toBeNull();
-    expect(q(el, example).textContent).toContain('How plants make food');
-    const details = q(el, example + ' details');
-    expect(details.open).toBe(false);
-    act(() => details.querySelector('summary').click());
-    expect(details.open).toBe(true);
-    expect(details.textContent).toContain('From sunlight');
+    expect(q(el, example)).toBeNull();
+    expect(el.textContent).not.toContain('How plants make food');
+    expect(el.querySelectorAll('button')).toHaveLength(1);
+    expect(q(el, paste).textContent).toBe('Add source material');
     expect(props.openSourceView).not.toHaveBeenCalled();
     expect(props.setExpandedTools).not.toHaveBeenCalled();
+    act(() => q(el, paste).click());
+    const openTools = ['source-input', 'glossary'];
+    expect(props.setExpandedTools.mock.calls[0][0](openTools)).toBe(openTools);
+    expect(props.openSourceView).toHaveBeenCalledTimes(1);
+    expect(props.openSourceView).toHaveBeenCalledWith({ focus: true });
+    expect(props.history).toEqual([]);
+  });
+
+  it('uses the localized add-source action without requesting any sample lesson', () => {
+    const t = vi.fn(key => key === 'sidebar.needs_source_add' ? 'Agregar material' : key);
+    const { el } = renderEmpty({ t });
+    expect(q(el, paste).textContent).toBe('Agregar material');
+    expect(t.mock.calls.some(([key]) => key.startsWith('input.example_'))).toBe(false);
   });
 
   it.each([[true, false], [false, true], [false, false]])(
@@ -102,14 +112,17 @@ describe('empty workspace', () => {
     }
   );
 
-  it('keeps recent work and student and guided empty states separate from the example', () => {
+  it('keeps recent work, student and guided empty states separate from teacher setup', () => {
     const { el, render } = renderEmpty({ history: [analysisOf(PASSAGE)] });
     expect(q(el, example)).toBeNull();
+    expect(q(el, paste)).toBeNull();
     expect(q(el, '[data-help-key="empty_workspace_history"]')).toBeTruthy();
     for (const opts of [{ isTeacherMode: false }, { isTeacherMode: true, guidedMode: true }]) {
-      render({ history: [], sidebarHasPaste: false, ...opts });
-      expect(q(el, example)).toBeNull();
-      expect(q(el, paste)).toBeNull();
+      for (const sidebarHasPaste of [true, false]) {
+        render({ history: [], sidebarHasPaste, ...opts });
+        expect(q(el, example)).toBeNull();
+        expect(q(el, paste)).toBeNull();
+      }
     }
   });
 });

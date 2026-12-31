@@ -22,11 +22,43 @@ body.dt-text-lg .dt-prompt, body.dt-text-lg .dt-cue-box, body.dt-text-lg .dt-sum
 body.dt-text-lg .dt-expr-display { font-size: 2.1rem; }
 
 @media (prefers-color-scheme: dark) {
-  .dt-ans-box, .dt-vocab-glossary, .dt-summary-strip { background: var(--soft, #1a2c28); color: var(--ink, #eaf4f0); }
-  .dt-ans-revealed { background: #14532d; color: #dcfce7; }
-  .dt-correction { background: #3b2a0f; color: #fef3c7; border-color: #f59e0b; }
+  :root:where(:not([data-udl-warm="1"]):not([data-udl-hc="1"]):not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="contrast"])) :is(.dt-ans-box, .dt-vocab-glossary, .dt-summary-strip) { background: var(--soft, #1a2c28); color: var(--ink, #eaf4f0); }
+  :root:where(:not([data-udl-warm="1"]):not([data-udl-hc="1"]):not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="contrast"])) .dt-ans-revealed { background: #14532d; color: #dcfce7; }
+  :root:where(:not([data-udl-warm="1"]):not([data-udl-hc="1"]):not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="contrast"])) .dt-correction { background: #3b2a0f; color: #fef3c7; border-color: #f59e0b; }
 }
 @media (forced-colors: active) {
   .dt-ans-box, .dt-correction, .dt-badge, .dt-summary-strip { border: 2px solid CanvasText; background: Canvas; color: CanvasText; }
 }
 @media print { .dt-stage-tools, .dt-live-controls { display: none; } }
+
+/* Reading Comfort Warm Paper & High Contrast parity */
+:root[data-udl-warm="1"] .dt-visual-host,
+:root[data-udl-warm="1"] .dt-cue-box,
+:root[data-udl-warm="1"] .dt-summary-strip {
+  background: #fbf6ea;
+  color: #231a0f;
+  border-color: #c8b698;
+}
+:root[data-udl-hc="1"] .dt-ans-box,
+:root[data-udl-hc="1"] .dt-correction,
+:root[data-udl-hc="1"] .dt-badge,
+:root[data-udl-hc="1"] .dt-summary-strip {
+  background: #000000;
+  color: #ffffff;
+  border: 2px solid #ffff00;
+}
+
+.dt-stage-tools :focus-visible,
+.dt-live-controls :focus-visible,
+.dt-visual-host :focus-visible {
+  outline: 3px solid #1d4ed8;
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

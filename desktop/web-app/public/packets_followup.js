@@ -4034,6 +4034,49 @@
     return parent;
   }
 
+  function hubFilterLinkForSpec(spec) {
+    if (!spec || typeof spec !== 'object') return null;
+    var tgt = String(spec.target || '').toLowerCase();
+    var href = String(spec.href || spec.studioHref || '').toLowerCase();
+    var txt = (tgt + ' ' + String(spec.name || '') + ' ' + String(spec.pattern || '') + ' ' + href).toLowerCase();
+    var isMath = /(?:^|[_-])math|manipul|fraction|place[_-]?value|area[_-]?model|balance|number[_-]?line|word[_-]?problem|ratio|coord|geom|data[_-]?teach|packets-check\.html|packets-time-teach/.test(txt);
+    var isLit = !isMath && /(?:phonics|word[_-]?sounds|vocab|morph|comprehen|grammar|maze|read[_-]?along|sound[_-]?check|fluency|literacy|chain|spell|sentence|choice|writing|pathway|cat|symbol[_-]?runner|packets-make\.html)/.test(txt);
+    if (!isMath && !isLit) return null;
+    var q = '';
+    if (isMath) {
+      if (/fraction/.test(txt)) q = 'fractions';
+      else if (/ratio|percent|proportion/.test(txt)) q = 'ratios';
+      else if (/slope|coord|linear/.test(txt)) q = 'slope';
+      else if (/geom|angle|volume|area/.test(txt)) q = 'geometry';
+      else if (/data|stat|probab|median|iqr/.test(txt)) q = 'statistics';
+      else if (/equation|balance|algebra|inequal/.test(txt)) q = 'equations';
+      else if (/time|clock/.test(txt)) q = 'time';
+      else if (/place|regroup|base/.test(txt)) q = 'place value';
+      else if (/number[_ -]?line|integer|signed/.test(txt)) q = 'integers';
+      else if (/word[_ -]?problem|schema/.test(txt)) q = 'word problems';
+      else if (/fact|rehearse|fluency|add|sub|mul|div/.test(txt)) q = 'facts';
+      return {
+        hub: 'math',
+        href: 'packets-math.html#role=teach' + (q ? '&q=' + encodeURIComponent(q) : ''),
+        label: q ? ('More ' + q + ' tools in Math Hub') : 'Browse Math Hub options',
+      };
+    }
+    if (/morph|prefix|suffix|root|multisyllab/.test(txt)) q = 'morphology';
+    else if (/comprehen|passage|evidence/.test(txt)) q = 'comprehension';
+    else if (/grammar|syntax|clause|sentence/.test(txt)) q = 'grammar';
+    else if (/vocab/.test(txt)) q = 'vocabulary';
+    else if (/maze/.test(txt)) q = 'maze';
+    else if (/fluency|orf|read[_ -]?along|echo/.test(txt)) q = 'fluency';
+    else if (/spell|dictat/.test(txt)) q = 'spelling';
+    else if (/writ|choice/.test(txt)) q = 'writing';
+    else if (/phon|sound|chain|blend|digraph|vowel|cvc/.test(txt)) q = 'phonics';
+    return {
+      hub: 'literacy',
+      href: 'packets-literacy.html#role=teach' + (q ? '&q=' + encodeURIComponent(q) : ''),
+      label: q ? ('More ' + q + ' tools in Literacy Hub') : 'Browse Literacy Hub options',
+    };
+  }
+
   function renderFollowupCard(doc, analysis, callbacks) {
     if (!doc || !analysis || !analysis.hasAny) return null;
     var cb = callbacks || {};
@@ -4112,6 +4155,19 @@
           if (typeof cb.say === 'function') cb.say(msg);
         });
       }
+    });
+
+    var seenHubs = Object.create(null);
+    analysis.list.forEach(function (spec) {
+      var hubInfo = hubFilterLinkForSpec(spec);
+      if (!hubInfo || seenHubs[hubInfo.hub]) return;
+      seenHubs[hubInfo.hub] = true;
+      var hubLink = domEl(doc, 'a', 'btn btn-small followup-hub-link', hubInfo.label);
+      hubLink.href = hubInfo.href;
+      hubLink.target = '_blank';
+      hubLink.rel = 'noopener noreferrer';
+      hubLink.setAttribute('data-followup-hub', hubInfo.hub);
+      row.appendChild(hubLink);
     });
 
     var note = domEl(doc, 'p', 'hint followup-note', 'Opens the maker in a new tab with missed and mastered review items preloaded. This page stays open.');
@@ -5756,6 +5812,7 @@
     formatMtssHuddleText: formatMtssHuddleText,
     renderMtssHuddleCard: renderMtssHuddleCard,
     renderFollowupCard: renderFollowupCard,
+    hubFilterLinkForSpec: hubFilterLinkForSpec,
     renderProgressSummaryCard: renderProgressSummaryCard,
     listL1Languages: listL1Languages,
     getL1Language: getL1Language,

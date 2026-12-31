@@ -372,6 +372,7 @@
 :where(#stem-standalone-root) .border-cyan-800 { border-color: #155e75; }
 :where(#stem-standalone-root) .border-sky-200 { border-color: #bae6fd; }
 :where(#stem-standalone-root) .border-sky-300 { border-color: #7dd3fc; }
+:where(#stem-standalone-root) .border-sky-300\/60 { border-color: rgba(125, 211, 252, 0.60); }
 :where(#stem-standalone-root) .border-sky-400 { border-color: #38bdf8; }
 :where(#stem-standalone-root) .border-sky-500 { border-color: #0ea5e9; }
 :where(#stem-standalone-root) .border-sky-600 { border-color: #0284c7; }
@@ -423,10 +424,14 @@
 :where(#stem-standalone-root) .bg-white { background-color: #ffffff; }
 :where(#stem-standalone-root) .bg-white\/5 { background-color: rgba(255, 255, 255, 0.05); }
 :where(#stem-standalone-root) .bg-white\/10 { background-color: rgba(255, 255, 255, 0.10); }
+:where(#stem-standalone-root) .bg-white\/15 { background-color: rgba(255, 255, 255, 0.15); }
+:where(#stem-standalone-root) .bg-white\/20 { background-color: rgba(255, 255, 255, 0.20); }
+:where(#stem-standalone-root) .bg-white\/25 { background-color: rgba(255, 255, 255, 0.25); }
 :where(#stem-standalone-root) .bg-black\/20 { background-color: rgba(0, 0, 0, 0.20); }
 :where(#stem-standalone-root) .bg-white\/60 { background-color: rgba(255, 255, 255, 0.60); }
 :where(#stem-standalone-root) .bg-white\/70 { background-color: rgba(255, 255, 255, 0.70); }
 :where(#stem-standalone-root) .bg-white\/80 { background-color: rgba(255, 255, 255, 0.80); }
+:where(#stem-standalone-root) .bg-white\/85 { background-color: rgba(255, 255, 255, 0.85); }
 :where(#stem-standalone-root) .bg-white\/90 { background-color: rgba(255, 255, 255, 0.90); }
 :where(#stem-standalone-root) .bg-slate-50 { background-color: #f8fafc; }
 :where(#stem-standalone-root) .bg-slate-100 { background-color: #f1f5f9; }
@@ -638,6 +643,8 @@
 :where(#stem-standalone-root) .transition-colors { transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease; }
 :where(#stem-standalone-root) .active\:scale-\[0\.97\]:active { transform: scale(0.97); }
 :where(#stem-standalone-root) .hover\:bg-white\/20:hover { background-color: rgba(255, 255, 255, 0.20); }
+:where(#stem-standalone-root) .hover\:bg-white\/25:hover { background-color: rgba(255, 255, 255, 0.25); }
+:where(#stem-standalone-root) .hover\:bg-white\/25:hover { background-color: rgba(255, 255, 255, 0.25); }
 :where(#stem-standalone-root) .hover\:bg-slate-50:hover { background-color: #f8fafc; }
 :where(#stem-standalone-root) .hover\:bg-slate-100:hover { background-color: #f1f5f9; }
 :where(#stem-standalone-root) .hover\:bg-slate-200:hover { background-color: #e2e8f0; }
@@ -731,6 +738,7 @@
    while allowing any lab's own custom dark-mode rules to win cleanly. */
 :where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .bg-white,
 :where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .bg-white\/90,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .bg-white\/85,
 :where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .bg-white\/80,
 :where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .bg-white\/70,
 :where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .bg-white\/60 { background-color: #1e293b; }
@@ -746,7 +754,8 @@
 :where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .bg-cyan-50,
 :where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .bg-sky-50,
 :where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .bg-sky-100,
-:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .bg-blue-50 { background-color: #0c4a6e; }
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .bg-blue-50,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .bg-blue-100 { background-color: #0c4a6e; }
 :where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .bg-indigo-50,
 :where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .bg-indigo-50\/60,
 :where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .bg-indigo-100,
@@ -914,6 +923,7 @@
 /* Low-specificity universal High-Contrast utility overrides (0,1,0) */
 :where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .bg-white,
 :where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .bg-white\/90,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .bg-white\/85,
 :where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .bg-white\/80,
 :where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .bg-white\/70,
 :where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .bg-white\/60,
@@ -930,6 +940,7 @@
 :where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .bg-sky-50,
 :where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .bg-sky-100,
 :where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .bg-blue-50,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .bg-blue-100,
 :where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .bg-indigo-50,
 :where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .bg-indigo-50\/60,
 :where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .bg-indigo-100,
@@ -1047,8 +1058,44 @@
   :where(#stem-standalone-root) .transition-all,
   :where(#stem-standalone-root) .transition-colors,
   :where(#stem-standalone-root) .motion-reduce\:transition-none,
+  :where(#stem-standalone-root) .op-starter-chip,
   :where(#stem-standalone-root) .active\:scale-\[0\.97\]:active {
     transition: none !important;
     transform: none !important;
   }
+}
+
+@media (forced-colors: active) {
+  :where(#stem-standalone-root) :where(button, a, input, select, textarea) {
+    border-color: ButtonText;
+    color: ButtonText;
+  }
+  :where(#stem-standalone-root) :where(button, a, input, select, textarea):focus-visible {
+    outline: 3px solid Highlight;
+    outline-offset: 2px;
+  }
+}
+
+@media print {
+  :where(#stem-standalone-root) .no-print {
+    display: none !important;
+  }
+}
+
+/* Reading Comfort Warm Paper & High Contrast parity */
+:where(:root[data-udl-warm="1"] #stem-standalone-root) .bg-white,
+:where(:root[data-udl-warm="1"] #stem-standalone-root) .bg-slate-50 {
+  background-color: #fbf6ea;
+  color: #231a0f;
+}
+:where(:root[data-udl-warm="1"] #stem-standalone-root) .text-slate-500,
+:where(:root[data-udl-warm="1"] #stem-standalone-root) .text-gray-500 {
+  color: #475569;
+}
+:where(:root[data-udl-hc="1"] #stem-standalone-root) .bg-white,
+:where(:root[data-udl-hc="1"] #stem-standalone-root) .bg-slate-50,
+:where(:root[data-udl-hc="1"] #stem-standalone-root) .bg-slate-100 {
+  background-color: #000000;
+  color: #ffffff;
+  border-color: #ffff00;
 }

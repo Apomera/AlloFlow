@@ -140,9 +140,19 @@ function reviewStatus(pack, rawLicense) {
 // These describe this exact version, not a different edition or a catalog submission date.
 function resourceDetails(pack) {
   const counts = new Map();
+  // Only public vocabulary labels belong in the search index. Definitions,
+  // possible answers, notes and images stay inside the pack.
+  const terms = new Set();
   for (const resource of pack.history.filter(Boolean)) {
     const type = typeof resource.type === 'string' ? resource.type : 'resource';
     counts.set(type, (counts.get(type) || 0) + 1);
+    if (type === 'glossary' && Array.isArray(resource.data)) {
+      for (const row of resource.data) {
+        if (terms.size >= 24) break;
+        const term = typeof row?.term === 'string' ? row.term.trim() : '';
+        if (term && term.length <= 64 && !/[<>\r\n]|https?:|data:/i.test(term)) terms.add(term);
+      }
+    }
   }
   const meta = pack.allopack || {}, basis = meta.sourceBasis || {};
   const existingIds = new Set(pack.history.filter(Boolean).map(resource => resource.id).filter(id => typeof id === 'string' && id));
@@ -161,6 +171,7 @@ function resourceDetails(pack) {
   return {
     resource_count: pack.history.filter(Boolean).length,
     ...(coreCount > 0 ? {core_resource_count:coreCount} : {}),
+    ...(terms.size ? {glossary_terms:[...terms]} : {}),
     resource_types: [...counts].sort(([a], [b]) => a.localeCompare(b)).map(([type, count]) => ({type, count})),
     source_links: sourceLinks,
     created_at: isoDate(meta.createdAt),
@@ -199,6 +210,7 @@ function entryFromPack(repoRoot, published) {
   derived.review_status = reviewStatus(pack, rawLicense);
   derived.tags = reconcileCapabilityTags(pack, derived.tags);
   delete derived.core_resource_count;
+  delete derived.glossary_terms;
   Object.assign(derived, resourceDetails(pack));
   // Share aliases are independent of catalog ids: old ?lesson= links stay valid.
   derived.share_slug = derived.share_slug || derived.slug.toLowerCase().replace(/_/g, '-');

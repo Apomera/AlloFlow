@@ -567,6 +567,10 @@
     "a11y_badges_earned_aria": "{earned} of {total} badges earned.",
     "a11y_badge_detail_aria": "{status} {label}. {desc}",
     "a11y_badge_earned_prefix": "Earned.",
-    "a11y_badge_unearned_prefix": "Not yet earned."
+    "a11y_badge_unearned_prefix": "Not yet earned.",
+    "export_lab_sheet_aria": "Export printable zero-PII Fire Ecology Lab Sheet HTML",
+    "export_lab_sheet": "Lab Sheet (.html)",
+    "sr_sheet_exported": "Exported printable zero-PII Fire Ecology Lab Sheet (.html).",
+    "toast_sheet_exported": "Fire Ecology Lab Sheet (.html) downloaded"
   }
 }

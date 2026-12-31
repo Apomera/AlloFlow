@@ -243,10 +243,11 @@ describe('Wave 33 Pass 3 - printable_model_module.js runtime security & math har
 });
 
 describe('Wave 33 Pass 3 - FullPackRunView, FabStack, CanvasRecoveryDialog, InfoModal & LiveSessionDock', () => {
-  it('view_full_pack_run_source.jsx mounts as a React component with unconditional focus hooks, gates student AI fail-closed, and blocks prohibited adapted text', () => {
+  it('view_full_pack_run_source.jsx mounts via React.createElement, gates student AI fail-closed, and blocks prohibited adapted text', () => {
     const src = read('view_full_pack_run_source.jsx');
+    // FullPackRunView uses focus-restoration refs/effect and is mounted via React.createElement(View, surfaceProps) in FirstWaveCdnView.
     const host = read('AlloFlowANTI.txt');
-    expect(host).toContain("const FullPackRunView = _alloCreateFirstWaveCdnView('FullPackRunView', '__alloLazyFullPackRunView', '📦');");
+    expect(host).toContain("const FullPackRunView = _alloCreateFirstWaveCdnView('FullPackRunView'");
     expect(host).toContain('{(View) => React.createElement(View, surfaceProps)}');
     expect(src).toContain('const studentAiBlocked = typeof window !== \'undefined\'');
     expect(src).toContain('disabled={!hasSourceOrAnalysis || isProcessing || isRunActive || !aiCapability.text || studentAiBlocked}');

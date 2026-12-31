@@ -629,6 +629,10 @@
     "time_m_guess": "Guess the dates",
     "time_m_fossils": "Place the fossils",
     "time_intro": "The sixteen animals of Clade Lab again, now with fossil-calibrated dates. Each fork is a real split dated from peer-reviewed fossil and molecular studies.",
-    "time_modes": "Choose a time activity"
+    "time_modes": "Choose a time activity",
+    "sr_sheet_exported": "Exported printable zero-PII Taxonomy Explorer Lab Sheet (.html).",
+    "toast_sheet_exported": "Taxonomy Explorer Lab Sheet (.html) downloaded",
+    "export_lab_sheet_aria": "Export printable zero-PII Taxonomy Explorer Lab Sheet HTML",
+    "export_lab_sheet": "Lab Sheet (.html)"
   }
 }

@@ -117,4 +117,45 @@ describe('writing a new source passage never silently replaces the teacher\'s te
     await finish(h.engine.handleGenerateSource({}));
     expect(h.state.inputText).toContain('photosynthesis');
   });
+
+  it('protects later edits even on a host without a review panel', async () => {
+    let release;
+    const h = harness({}, new Promise(resolve => { release = resolve; }));
+    delete h.state.setSourceReplacement;
+    const pending = h.engine.handleGenerateSource({ replaceConfirmed: true });
+    await vi.advanceTimersByTimeAsync(10);
+    h.state.inputText = 'A new draft.';
+    release();
+    await finish(pending);
+    expect(h.state.inputText).toBe('A new draft.');
+  });
+
+  it('does not approve a queued plan or overwrite a short draft without a place to review it', async () => {
+    const h = harness({ inputText: 'My idea' });
+    delete h.state.setSourceReplacement;
+    const onSourceResult = vi.fn();
+    await finish(h.engine.handleGenerateSource({ onSourceResult }));
+    expect(onSourceResult).not.toHaveBeenCalled();
+    expect(h.state.inputText).toBe('My idea');
+    await finish(h.engine.handleGenerateSource({ replaceConfirmed: false }));
+    expect(h.state.inputText).toBe('My idea');
+  });
+
+  it('identifies the exact text offered for review separately from a completed write', async () => {
+    const h = harness({ inputText: 'My idea' });
+    const onSourceResult = vi.fn();
+    await finish(h.engine.handleGenerateSource({ onSourceResult }));
+    expect(onSourceResult).toHaveBeenCalledExactlyOnceWith({
+      text: h.state.sourceReplacement.text, at: h.state.sourceReplacement.at, status: 'review',
+    });
+    expect(h.state.inputText).toBe('My idea');
+    h.state.inputText = '';
+    h.state.sourceReplacement = null;
+    onSourceResult.mockClear();
+    await finish(h.engine.handleGenerateSource({ onSourceResult }));
+    expect(onSourceResult).toHaveBeenCalledExactlyOnceWith({
+      text: h.state.inputText, at: expect.any(Number), status: 'published',
+    });
+    expect(h.state.inputText).toContain('photosynthesis');
+  });
 });

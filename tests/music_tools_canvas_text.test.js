@@ -102,7 +102,7 @@ describe('canvas text — Echo Navigator', () => {
     // (2026-11-23 leftovers round).
     const at = source.indexOf('stem.echotrainer.hud_line');
     const block = source.slice(at, at + 700);
-    expect(block).toMatch(/env: t\('stem\.echotrainer\.env_' \+ envType \+ '_name', EchoModel\.envName\(envType\)\)/);
+    expect(block).toMatch(/env: (?:__alloT|t)\('stem\.echotrainer\.env_' \+ envType \+ '_name', EchoModel\.envName\(envType\)\)/);
     expect(block).not.toMatch(/'_name', envType\)/);
   });
 });

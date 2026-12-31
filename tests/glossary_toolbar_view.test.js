@@ -39,8 +39,49 @@ describe('compact glossary toolbar', () => {
     const view = mount();
     const row = view.section.querySelector('[data-glossary-compact-toolbar]');
     const items = [...row.children];
-    expect(items.map((el) => el.getAttribute('data-help-key') || el.getAttribute('role') || (el.hasAttribute('data-glossary-sort') ? 'sort' : el.hasAttribute('data-glossary-tools-toggle') ? 'tools' : el.hasAttribute('data-glossary-export-toggle') ? 'exports' : el.tagName))).toEqual(['glossary_search', 'sort', 'glossary_edit', 'tools', 'exports']);
+    expect(items.map((el) => el.getAttribute('data-help-key') || el.getAttribute('role') || (el.hasAttribute('data-glossary-options-toggle') ? 'phone options' : el.hasAttribute('data-glossary-sort') ? 'sort' : el.hasAttribute('data-glossary-tools-toggle') ? 'tools' : el.hasAttribute('data-glossary-export-toggle') ? 'exports' : el.tagName))).toEqual(['glossary_search', 'phone options', 'sort', 'glossary_edit', 'tools', 'exports']);
     for (const el of controls(row).filter(shown)) expect(el.className.includes('min-h-11'), name(el) + ' is 44 px tall').toBe(true);
+  });
+
+  it('shares the same sort and filter fields across layouts and restores keyboard focus on Escape', () => {
+    const view = mount({ glossaryFilter: 'academic', glossarySort: 'az', adjustmentPanel: React.createElement('button', {}, 'Adjust definitions') });
+    const toggle = view.section.querySelector('[data-glossary-options-toggle]');
+    const toolbar = toggle.closest('[data-glossary-toolbar]');
+    const labels = toggle.getAttribute('aria-controls').split(' ').map(id => document.getElementById(id));
+    expect(labels).toEqual(['[data-glossary-sort]', '[data-glossary-tier-filter]', '[data-help-key="glossary_edit"]', '[data-glossary-density-toggle]', '[data-glossary-adjustment]']
+      .map(selector => view.container.querySelector(selector)));
+    expect(labels.every(Boolean)).toBe(true);
+    expect(toggle.textContent.trim()).toBe('Teacher setup');
+    expect(toggle.title).toContain('Sort & filter');
+    expect(toolbar.hasAttribute('data-glossary-quick')).toBe(true);
+    expect(toolbar.querySelector('[data-glossary-export-toggle]').getAttribute('aria-label')).toBe('Present & Export');
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(toggle.hasAttribute('data-glossary-options-active')).toBe(true);
+    toggle.getClientRects = () => [toggle.getBoundingClientRect()];
+    click(toggle);
+    expect(toolbar.getAttribute('data-options-open')).toBe('true');
+    expect(toolbar.hasAttribute('data-glossary-quick')).toBe(false);
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    const select = labels[1].querySelector('select');
+    act(() => { select.focus(); select.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); });
+    expect(toolbar.getAttribute('data-options-open')).toBe('false');
+    expect(document.activeElement).toBe(toggle);
+    click(toggle);
+    expect(labels.slice(0, 2).map(label => label.querySelector('select').value)).toEqual(['az', 'academic']);
+    expect(view.section.querySelectorAll('[data-glossary-sort]')).toHaveLength(1);
+    expect(view.section.querySelectorAll('[data-glossary-tier-filter]')).toHaveLength(1);
+  });
+
+  it('keeps learner sort direct and legacy teacher filtering usable without a sort callback', () => {
+    const student = mount({ isTeacherMode: false });
+    const legacy = mount({ setGlossarySort: undefined });
+    for (const { container } of [student, legacy]) {
+      expect(container.querySelector('[data-glossary-options-toggle]')).toBeNull();
+      expect(container.querySelector('[data-glossary-toolbar]').hasAttribute('data-options-open')).toBe(false);
+    }
+    expect(student.section.querySelector('[data-glossary-sort] select')).toBeTruthy();
+    expect(student.section.querySelector('[data-glossary-tier-filter]')).toBeNull();
+    expect(legacy.section.querySelector('[data-glossary-tier-filter] select')).toBeTruthy();
   });
 
   it('wraps the skip link and the toolbar together so the parent spacing adds no gap above it', () => {

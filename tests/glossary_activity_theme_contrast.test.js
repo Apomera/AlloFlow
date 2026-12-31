@@ -26,6 +26,7 @@
 // covers the glossary and games surfaces.
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 
 const games = readFileSync('games_source.jsx', 'utf8');
 const gamesBuilt = readFileSync('games_module.js', 'utf8');
@@ -122,10 +123,25 @@ describe('G5 the elements that measured below AA no longer carry a bare hover co
 
   it('the Word Scramble hint button clears AA in light mode', () => {
     const scramble = region(games, 'const WordScrambleGame =', 'const _MultiZoneColorMap');
-    // amber-600 #d97706 on amber-50 #fffbeb measured 3.07:1 resting and
-    // 2.86:1 hovered, both under 4.5:1. amber-800 #92400e gives 6.9:1 and
-    // matches the crossword's own hint button.
-    expect(scramble).toContain('text-amber-800 bg-amber-50');
-    expect(scramble).not.toContain('text-amber-600 bg-amber-50');
+    // Measure the button itself. Other amber text in this game should never
+    // make a low-contrast hint pass, and a darker shade is also acceptable.
+    const classes = scramble.match(/onClick=\{useHint\}\s+className="([^"]+)"/)?.[1] || '';
+    const palette = createRequire(import.meta.url)('../desktop/web-app/node_modules/tailwindcss/colors');
+    const luminance = token => {
+      const [, name, shade] = token || [];
+      const hex = palette[name]?.[shade];
+      expect(hex, classes).toMatch(/^#[\da-f]{6}$/i);
+      const [r, g, b] = hex.slice(1).match(/../g).map(pair => {
+        const c = parseInt(pair, 16) / 255;
+        return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const text = classes.match(/(?:^|\s)text-(\w+)-(\d+)\b/);
+    for (const hover of [false, true]) {
+      const fg = luminance(hover && classes.match(/\bhover:text-(\w+)-(\d+)\b/) || text);
+      const bg = luminance(classes.match(hover ? /\bhover:bg-(\w+)-(\d+)\b/ : /(?:^|\s)bg-(\w+)-(\d+)\b/));
+      expect((Math.max(fg, bg) + 0.05) / (Math.min(fg, bg) + 0.05), classes).toBeGreaterThanOrEqual(4.5);
+    }
   });
 });

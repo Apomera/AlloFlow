@@ -602,7 +602,7 @@
       '<h1>' + escHtml(title) + '</h1>',
       '<p class="meta">Teacher desk script · ' + list.length + (list.length === 1 ? ' word' : ' words') + ' · Code names: ' + escHtml(learners.join(', ')) + ' · Zero AI, offline</p>',
       '<p class="routine"><strong>3-Step Routine:</strong> (1) <strong>Say &amp; see (I do):</strong> pronounce the word, give the plain meaning, and read the example. (2) <strong>Say together &amp; partner talk (We do):</strong> choral read and use the word in a sentence. (3) <strong>Meaning check (You do):</strong> cover the meaning, wait 3 seconds, mark <strong>+</strong> (Got it) or <strong>\u2212</strong> (Not yet).</p>',
-      '<table><thead><tr><th>#</th><th>Word</th><th>Plain Meaning &amp; Example</th>' + studentCols + '</tr></thead><tbody>',
+      '<table aria-label="Vocabulary direct instruction desk script"><thead><tr><th scope="col">#</th><th scope="col">Word</th><th scope="col">Plain Meaning &amp; Example</th>' + studentCols + '</tr></thead><tbody>',
       bodyRows,
       '</tbody></table>',
       '<section class="fix"><strong>Fix a miss right away (4 steps):</strong> (1) My turn: give the plain meaning plus one clear example and non-example. (2) Together: say the word and meaning together. (3) Your turn: student explains in their own words. (4) Return to every <strong>\u2212</strong> word after 2 intervening words and queue for tomorrow’s 1-minute firm-up.</section>',

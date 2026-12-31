@@ -24,23 +24,23 @@ exports[`big STEM tool render goldens (default state) > renders + pins a digest 
 
 exports[`big STEM tool render goldens (default state) > renders + pins a digest for beehive 1`] = `
 {
-  "buttons": 179,
-  "inputs": 13,
-  "lengthBucket": 1824,
+  "buttons": 184,
+  "inputs": 16,
+  "lengthBucket": 1946,
   "selects": 6,
-  "sha": "507bf0e119571815",
-  "svgs": 115,
+  "sha": "db94d5bc532cad43",
+  "svgs": 135,
 }
 `;
 
 exports[`big STEM tool render goldens (default state) > renders + pins a digest for birdLab 1`] = `
 {
-  "buttons": 108,
-  "inputs": 1,
-  "lengthBucket": 5330,
+  "buttons": 115,
+  "inputs": 4,
+  "lengthBucket": 6073,
   "selects": 0,
-  "sha": "33b6d6cc014d8eb1",
-  "svgs": 16,
+  "sha": "8465ac2b1b54c108",
+  "svgs": 15,
 }
 `;
 
@@ -68,22 +68,22 @@ exports[`big STEM tool render goldens (default state) > renders + pins a digest 
 
 exports[`big STEM tool render goldens (default state) > renders + pins a digest for nutritionLab 1`] = `
 {
-  "buttons": 29,
+  "buttons": 36,
   "inputs": 0,
-  "lengthBucket": 198,
+  "lengthBucket": 225,
   "selects": 0,
-  "sha": "8f1dc174cd842ec5",
-  "svgs": 2,
+  "sha": "ebaf725ded303245",
+  "svgs": 3,
 }
 `;
 
 exports[`big STEM tool render goldens (default state) > renders + pins a digest for plateTectonics 1`] = `
 {
-  "buttons": 18,
+  "buttons": 19,
   "inputs": 1,
-  "lengthBucket": 79,
+  "lengthBucket": 81,
   "selects": 0,
-  "sha": "78c3486c8f191e5f",
+  "sha": "378900e75fa9aa7e",
   "svgs": 2,
 }
 `;
@@ -112,12 +112,12 @@ exports[`big STEM tool render goldens (default state) > renders + pins a digest 
 
 exports[`big STEM tool render goldens (default state) > renders + pins a digest for roadReady 1`] = `
 {
-  "buttons": 90,
-  "inputs": 6,
-  "lengthBucket": 442,
+  "buttons": 95,
+  "inputs": 8,
+  "lengthBucket": 463,
   "selects": 3,
-  "sha": "ddcc896d4d91545d",
-  "svgs": 3,
+  "sha": "f14c6ef08e7419bc",
+  "svgs": 4,
 }
 `;
 

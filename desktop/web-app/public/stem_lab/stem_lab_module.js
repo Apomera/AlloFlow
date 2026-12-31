@@ -1061,7 +1061,7 @@
   if (typeof window !== 'undefined' && !window.__alloStemNoticeObserverInit) {
     window.__alloStemNoticeObserverInit = true;
     var _syncAlloNoticeInset = function () {
-      if (typeof document === 'undefined' || !document.body) return;
+      if (typeof document === 'undefined' || !document.body || typeof document.querySelectorAll !== 'function' || typeof document.querySelector !== 'function') return;
       var shells = document.querySelectorAll('[data-stem-tool-shell]');
       if (!shells || !shells.length) return;
       var link = document.querySelector('[role=complementary] > a[href="/app/"]');
@@ -1083,7 +1083,9 @@
       var _noticeMo = new MutationObserver(_syncAlloNoticeInset);
       var _startNoticeMo = function () {
         if (document.body) {
-          _noticeMo.observe(document.body, { childList: true, subtree: true });
+          if (typeof Node === 'undefined' || document.body instanceof Node) {
+            try { _noticeMo.observe(document.body, { childList: true, subtree: true }); } catch (_) {}
+          }
           _syncAlloNoticeInset();
         }
       };
@@ -6073,6 +6075,16 @@
           '.stem-lab-more-sep { height: 1px; margin: 4px 6px; background: rgba(148,163,184,0.4); }',
           '@media (max-width: 640px) { .stem-lab-modal-shell { margin: 0 !important; border-radius: 0 !important; max-width: 100vw !important; max-height: 100% !important; } .stem-lab-topbar { padding: 10px 12px 10px 88px !important; align-items: center !important; flex-wrap: wrap !important; } .stem-lab-brand-block { flex: 1 1 0 !important; gap: 8px !important; } .stem-lab-brand-icon, .stem-lab-keyboard-badge, .stem-lab-xp-badge { display: none !important; } .stem-lab-title-lockup h2 { font-size: 19px !important; line-height: 1.1 !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .stem-lab-title-lockup p { font-size: 11.5px !important; line-height: 1.3 !important; max-width: 190px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .stem-lab-actionbar { flex: 0 0 auto !important; margin-left: 0 !important; margin-top: 2px !important; gap: 2px !important; flex-wrap: wrap; max-width: 100%; } .stem-lab-actionbar button { box-sizing: border-box; flex: 0 0 36px !important; width: 36px; min-width: 36px; max-width: 36px; height: 36px; min-height: 36px; padding: 0 !important; justify-content: center; background: rgba(255,255,255,0.14); } .stem-lab-actionbar button span { display: none !important; } .stem-active-toolbar { padding: 10px 12px; gap: 10px; } .stem-active-tool-icon { width: 32px; height: 32px; } .stem-active-tool-title p, .stem-active-tool-hint { display: none; } .stem-active-tool-back { min-height: 36px; padding: 0 10px; } .stem-tool-catalog { width: 100%; } .stem-tool-searchbar { position: static; padding-top: 0; } .stem-catalog-context { align-items: flex-start; margin-top: 0; } .stem-catalog-status, .stem-catalog-clear { min-height: 32px; } .stem-catalog-chip { min-height: 38px; font-size: 12px; padding: 0 12px; } .stem-tool-matchmaker-form, .stem-tool-ai-suggestions { grid-template-columns: 1fr; } .stem-tool-matchmaker-button { width: 100%; } .stem-tool-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; } .stem-tool-card { min-height: 220px; padding: 22px !important; } .stem-tool-card h4, .stem-tool-card .stem-tool-card-title { font-size: 20px !important; line-height: 1.25; } .stem-tool-card p, .stem-tool-card .stem-tool-card-desc { font-size: 16px !important; line-height: 1.55; } }',
           '@media (max-width: 640px) { .stem-lab-modal-shell { max-height: 100% !important; } .stem-lab-scroll-region { scrollbar-gutter: auto; } }',
+          // Give the active tool name its own row before Pin and Snapshots crowd it out.
+          '@media screen and (max-width: 34rem) {',
+          '  .stem-active-toolbar { flex-wrap: wrap; padding: 4px 10px 6px; gap: 4px 8px; }',
+          '  .stem-active-tool-main { display: contents; }',
+          '  .stem-active-tool-icon { display: none; }',
+          '  .stem-active-tool-title { flex: 1 0 100%; order: -1; text-align: center; }',
+          '  .stem-active-tool-title h3 { white-space: normal; overflow: visible; overflow-wrap: anywhere; }',
+          '  .stem-active-toolbar .stem-active-tool-back, .stem-active-toolbar .stem-active-snapshots-btn { min-height: 44px; padding-inline: .5rem; gap: 4px; }',
+          '  .stem-active-tool-actions { flex: 1 1 auto; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }',
+          '}',
           '@media (max-width: 430px) { .stem-lab-topbar { padding-left: 96px !important; column-gap: 8px; } .stem-tool-grid { grid-template-columns: 1fr; } .stem-tool-card { min-height: auto; } }'
         ].join('\n');
         document.head.appendChild(s);
@@ -10374,6 +10386,7 @@
               { id: '_cat_DataStatsProbability', icon: '', label: t('stem.tools_menu.data_statistics_probability') || '\uD83D\uDCCA Data, Statistics & Probability', desc: '', color: 'slate', chip: 'math', palette: ['blue', 'indigo', 'cyan'], category: true },
               {
                 id: 'probability', icon: '\uD83C\uDFB2', label: t('stem.tools_menu.probability') || 'Probability',
+                aliases: ['Probability Lab'],
                 desc: t('stem.tools_menu.coin_flips_dice_rolls_and_spinners') || 'Coin flips, dice rolls, and spinners. Visualize outcomes and explore chance.',
                 color: 'sky', ready: true
               },

@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
+import { loadTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
 
 const read = (rel) => fs.readFileSync(path.join(process.cwd(), rel), 'utf8');
 
@@ -170,8 +171,24 @@ describe('Wave 12 Bug Sweep (2026-11-20) — Pass 3: Core K-8 Math & Bio STEM La
   it('stem_tool_numberline.js carries mixedNumber overflow, qualifies non-exact decimals, hoists _nlAudioCtx, supports unmute force beep, and uses NLE.lineTicks', () => {
     const src = read('stem_lab/stem_tool_numberline.js');
     expect(src).toContain('var _nlAudioCtx = null;');
-    expect(src).toContain('if (rNum >= fdDen) return { whole: wholePart + 1, num: 0, den: 1, sign: sign };');
-    expect(src).toContain("isExactFrac ? (simpNum + ' ÷ ' + simpDen + ' = ' + decimal) : ('≈ ' + nearestNum + ' ÷ ' + fdDen)");
+    resetStemLab();
+    const engine = loadTool('stem_lab/stem_tool_numberline.js', 'numberline')._engine;
+    const block = src.match(/var mixedNumber = \(function\(\) \{[\s\S]*?\}\)\(\);/)?.[0];
+    expect(block).toBeTruthy();
+    const mixed = new Function('fdValue', 'isExactFrac', 'simpNum', 'simpDen', block + '\nreturn mixedNumber;');
+    // An off-grid exact value must retain its own denominator, even when
+    // rounding to the displayed fourths would carry across a whole.
+    for (const [value, expected] of [
+      [1.99, { whole: 1, num: 99, den: 100, sign: '' }],
+      [-1.99, { whole: 1, num: 99, den: 100, sign: '-' }],
+      [2, { whole: 2, num: 0, den: 1, sign: '' }],
+      [Math.SQRT2, null],
+    ]) {
+      const point = engine.fractionPoint(value, 4);
+      expect(mixed(value, point.known, point.n, point.d)).toEqual(expected);
+    }
+    expect(engine.fractionPoint(Math.SQRT2, 4)).toMatchObject({ fraction: '≈ 6/4', decimal: '≈ 1.4142' });
+    expect(src).toContain("isExactFrac ? (simpNum + ' ÷ ' + simpDen + ' = ' + point.decimal) : point.fraction");
     expect(src).toContain('playTone(660, 0.08, \'sine\', 0.08, true)');
     expect(src).toContain('var cerTk = NLE.lineTicks(0, maxV)');
     expect(src).toContain('var magTk = NLE.lineTicks(0, magMax)');

@@ -7082,7 +7082,12 @@
       "whisper_ready": "✓ Whisper ya shirya",
       "whisper_speech_recognition": "Gane magana ta Whisper",
       "whisper_unavailable_for_this_language": "Babu Whisper don wannan harshen"
-    }
+    },
+    "practice_files": "Fayilolin atisaye na gaggawa",
+    "practice_web_hint": "Haɗa da farko. Ajiye mai kunnawa da fayil ɗin atisayenka daban don amfani ba tare da intanet ba.",
+    "practice_desktop_hint": "An haɗa kayan aikin atisaye a wannan na'urar. Ajiye fayil ɗin atisayen don amfani da shi ba tare da intanet ba.",
+    "practice_open_saved": "Buɗe fayil ɗin atisaye da aka ajiye",
+    "practice_same_tab": "Buɗe kayan aiki a wannan shafin"
   },
   "guided": {
     "indicator_title": "Guided yanayi",
@@ -15700,7 +15705,8 @@
     "study_sheet_fold_note": "Nade shafin zuwa baya a kan layin tsinke-tsinke don ɓoye maʼanonin. Faɗi kowace maʼana, sannan ka duba.",
     "study_sheet_customize_label": "Keɓance takardar nazari",
     "study_sheet_customize": "Keɓance",
-    "study_sheet_options": "Nuna a kan takardar nazari"
+    "study_sheet_options": "Nuna a kan takardar nazari",
+    "sort_filter": "Tsara & tace"
   },
   "text_tools": {
     "click_to_add": "Danna zuwa ƙara zuwa ƙamus",
@@ -17750,7 +17756,16 @@
     "original_reading": "Karatun asali",
     "turn_off": "Kashe",
     "compact_audio_fast_tip": "Kuna son shirya Turanci cikin sauri ba tare da amfani da adadin gajimare ba?",
-    "compact_audio_use_fast": "Yi amfani da Heart Fast (~2.3 MB)"
+    "compact_audio_use_fast": "Yi amfani da Heart Fast (~2.3 MB)",
+    "role_linked_original": "An haɗa asalin da aka ajiye. Kwatanta shi kafin a raba.",
+    "role_source_unverified": "Ba a iya tabbatar da tushen da aka ajiye ba. Duba shi kafin a raba.",
+    "role_source_ambiguous": "Fiye da tushe ɗaya ya dace da wannan nassin. Duba karatuttukan da aka ajiye kafin a raba.",
+    "review_saved_readings": "Kwatanta karatuttukan da aka ajiye",
+    "review_choose_reading": "Zaɓi karatun da aka ajiye",
+    "review_selected_reading": "Karatun da aka zaɓa",
+    "review_source_help": "Buɗe karatun da ya dace a cikin darasinka ko ƙara ainihin rubutun. Sannan ka duba nau'ikan biyu kafin ka raba.",
+    "student_source_missing": "Ba a ɗauki asalin ba.",
+    "offline_reading_downloaded": "An sauke kwafin karatu na HTML ba tare da intanet ba."
   },
   "quiz": {
     "live_student": {
@@ -18218,7 +18233,8 @@
       "saving": "Ana ajiye amsoshinka…",
       "submission_failed": "Ba a mika tantancewarka ba saboda wannan burauza ba ta iya ajiye ta ba. Bar wannan shafi a buɗe, sauke daftarinka, ko sake gwada mikawa idan ajiya a na'ura ta samu.",
       "unsaved": "Ba a ajiye amsoshinka na baya-bayan nan a wannan na'ura ba.",
-      "use_saved": "Yi amfani da amsoshin da aka ajiye"
+      "use_saved": "Yi amfani da amsoshin da aka ajiye",
+      "label": "Daftarin gwaji"
     },
     "earlier_version_note": "Aikinka da ka ajiye daga tsohuwar sigar wannan aiki yana nan don sauke shi. Tambayoyin sun canza, don haka an ajiye waɗannan amsoshi dabam.",
     "earlier_work_note": "Akwai aikin da aka ajiye a baya ga wannan rukunin tambayoyi. Yana iya zama na wani aiki ko tsohuwar sigar, don haka ba a ƙara shi a wannan ƙoƙari ba.",
@@ -18398,7 +18414,8 @@
       "confidence_need_support": "Ina buƙatar tallafi",
       "confidence_unsure_now": "Ban tabbatar ba",
       "selected": "An zaɓa",
-      "skipped": "An tsallake amsa"
+      "skipped": "An tsallake amsa",
+      "next_unanswered": "Na gaba da ba a amsa ba"
     },
     "student_view_help": "Amsa tambayoyin da ke ƙasa. Za ka iya duba amsoshinka kafin turawa.",
     "student_view_title": "Tantancewarka",
@@ -19070,7 +19087,58 @@
     "solution_list": "Jerin amsoshi",
     "total_score": ":score cikin :maxScore daidai",
     "your_reflection_aria": "Tunaninka",
-    "your_result": "Sakamakonka:"
+    "your_result": "Sakamakonka:",
+    "teacher_actions": "Gabatar, kunna, gyara & maɓallin amsa",
+    "change_review": {
+      "conflict": "Rubutun amsa da lambar zaɓin da aka ajiye ba su dace ba. Duba maɓallin wannan tambayar.",
+      "review_suggestion": "Duba maɓallin da aka ba da shawarar don Q{n}",
+      "check": "Duba Q{n} kaɗai",
+      "rewrite": "Sake rubuta Q{n} kaɗai",
+      "correct": "Gyara maɓallin Q{n}",
+      "compare": "Kwatanta canje-canje",
+      "all": "Gyara dukkan tantancewar",
+      "whole_warning": "Wannan na iya sake rubuta kowace tambaya, zaɓin amsa da bayani. Za ka iya kwatanta tantancewar da aka gabatar kafin ajiyewa.",
+      "media": "Fayil da aka haɗa",
+      "type": "Nau'in tambaya",
+      "prompt": "Tambaya",
+      "position": "Lambar zaɓi mai daidai",
+      "answers": "Amsoshi masu daidai",
+      "explanation": "Bayani",
+      "rationale": "Dalili",
+      "feedback": "Ra'ayi",
+      "option_feedback": "Ra'ayi ga kowane zaɓi",
+      "previous_check": "Tantancewar gaskiya ta baya",
+      "verdict": "Matsayin tabbatarwa",
+      "concept": "Ma'ana",
+      "updated": "{name} (an sabunta)",
+      "question": "Tambaya {n}",
+      "all_title": "Duba dukkan tantancewar",
+      "item_title": "Duba canje-canje ga tambaya {n}",
+      "count": "An canza ko ƙara tambayoyi {changed}. Duba kowane canji kafin ajiyewa.",
+      "limited": "Tambaya {n} kaɗai za ta canza. Duk sauran tambayoyin za su kasance yadda suke.",
+      "verify_note": "Tabbatar cewa bayanin da ra'ayin zaɓin suna dacewa da amsar har yanzu. Sake gudanar da tantancewar gaskiya don tabbatar da sabon maɓallin.",
+      "drafted": "Tantancewar da ta gabata ta kawo wannan daftarin bayani. Gyara shi kafin a raba da ɗalibai.",
+      "reuse": "Yi amfani da tantancewar baya a matsayin daftari",
+      "restore_note": "Yi amfani da bayanin asali",
+      "removal": "Na duba bayanai ko ra'ayoyin da za a cire.",
+      "stale": "Wannan tambayar ko tantancewar ta canza yayin dubawa. Rufe wannan kwatancen kuma sake farawa.",
+      "saving": "Ana ajiyewa…",
+      "save_all": "Ajiye dukkan canje-canje",
+      "failed": "Ba a iya tabbatar da canjin ba. An riƙe aikinka na yanzu. Sake buɗe tambayar don sake gwadawa.",
+      "invalid": "Tambayoyin da aka gabatar sun gaza a gwajin maɓallin amsa ko tsari. An riƙe tantancewarka.",
+      "restored": "An dawo da asali.",
+      "unconfirmed": "Har yanzu ba a tabbatar da canjin ba. Duba tambayar yanzu kafin a sake gwadawa.",
+      "saved_all": "An yi amfani da canje-canje a kan wannan tantancewar.",
+      "saved": "An yi amfani da canje-canje a kan tambaya {n}.",
+      "undo_all": "Janye dukkan canje-canje",
+      "undo": "Janye tambaya {n}",
+      "incomplete": "Amsar ba ta cika ba ko ta canza haɗin tambayoyin. An riƙe tantancewarka ta asali.",
+      "compare_checks": "Kwatanta tantancewa don Q{n}",
+      "earlier_check": "Yi amfani da kalmomin baya",
+      "latest_check": "Yi amfani da kalmomin baya-bayan nan",
+      "check_diff": "Kalmomin tantancewar gaskiya",
+      "note_only": "Duba bayanin kafin raba shi da ɗalibai. Ajiyewa a nan yana riƙe da amsar yanzu da tantancewar baya-bayan nan."
+    }
   },
   "outline": {
     "title": "gani Organizer",
@@ -19975,7 +20043,28 @@
     "adapt_only_original": "A rubutun asali kaɗai",
     "adapt_only_adapted": "A rubutun da aka daidaita kaɗai",
     "adapt_review_more": "da ƙari {count}",
-    "edit_original_note": "Gyara rubutun asali yana canza asalin nassin. Don ƙirƙirar kwafi daban, zaɓi An gama sannan ka daidaita matakin karatu."
+    "edit_original_note": "Gyara rubutun asali yana canza asalin nassin. Don ƙirƙirar kwafi daban, zaɓi An gama sannan ka daidaita matakin karatu.",
+    "fit_both": "Dukkan ƙiyasin biyu",
+    "fit_review": "Bukatun karatu",
+    "fit_status_above": "Sama da manufa",
+    "fit_status_within": "Cikin manufa",
+    "fit_status_below": "Ƙasa da manufa",
+    "fit_reference": "Adadin manufa {range}",
+    "fit_details": "Matsakaicin jimloli da kalmomi",
+    "fit_next": "Gwada wannan",
+    "fit_split": "Dakata bayan kowane ra'ayi a cikin doguwar jimla. Tambayi ɗalibai su sake faɗin sa kafin a ci gaba.",
+    "fit_term": "Gabatar da “{term}” da misali kafin karatu. Tambayi ɗalibai su nemo shi a cikin mahallinsa.",
+    "fit_background": "Tambayi abin da ɗalibai suka riga suka sani game da “{term}” kafin su karanta.",
+    "fit_background_general": "Duba babban ra'ayin tukuna kuma tambayi waɗanne kalmomi ne ke buƙatar bayani.",
+    "fit_connect": "Tambayi ɗalibai su bayyana “{term}” da nasu kalmomin.",
+    "fit_extend": "Tambayi ɗalibai waɗanne bayanai ne ke goyan bayan babban ra'ayin da yadda suke haɗuwa.",
+    "fit_contrast": "Ƙiyasin sun bambanta.",
+    "fit_checked": "Cikakken bincike",
+    "fit_check_first": "Tambayi ɗalibai su taƙaita ɗan gajeren nassi da nasu kalmomin kafin yanke shawarar gyara shi.",
+    "fit_average_words": "Jimloli suna da matsakaicin kalmomi {value}. Nufi kusan {max} ko ƙasa da haka.",
+    "fit_average_syllables": "Kalmomi suna da matsakaicin gaɓoɓin kalma {value}. Nufi kusan {max} ko ƙasa da haka.",
+    "brief_html_downloaded": "An sauke taƙaitaccen nazarin HTML.",
+    "reading_copy_html_downloaded": "An sauke kwafin karatu na HTML."
   },
   "udl_advice": {
     "title": "UDL dabara",
@@ -24764,7 +24853,8 @@
     "ppt_skipped": "Albarkatu {count} ba su da tsarin nunin faifai kuma an cire su daga tarin: {titles}. Yi amfani da fitarwar HTML don su.",
     "ppt_teacher_only_left_out": "Wannan tarin nunin faifai na ɗalibi ne, don haka an cire albarkatun malami {count}: {titles}. Kunna Maɓallin Malami don haɗa su.",
     "qti_images_omitted": "Ba a iya kunshi hotuna {count} ba (hotunan da aka ajiye a cikin gwajin ne kaɗai za su iya tafiya), don haka waɗannan tambayoyin ko zaɓuɓɓukan suna bayyana ba tare da hotonsu ba.",
-    "qti_images_packaged": "An kunshi hotuna {count} a cikin wannan fayil ɗin QTI. Duba su bayan shigo da su, saboda wasu LMS ba sa shigo da hotunan gwaji."
+    "qti_images_packaged": "An kunshi hotuna {count} a cikin wannan fayil ɗin QTI. Duba su bayan shigo da su, saboda wasu LMS ba sa shigo da hotunan gwaji.",
+    "ims_key_strip_stopped": "An dakatar da fitar da IMS: ba a iya tabbatar da cewa an cire amsoshin malami ba."
   },
   "output": {
     "this_activity": "wannan aiki",
@@ -25386,12 +25476,25 @@
       "desktop_title": "LAN na kwamfuta, samfoti a nan da uwar garken gunduma",
       "desktop": "A cibiyar sarrafawa ta kwamfuta zaɓi LAN idan ajin na iya haɗuwa a hanyar sadarwar gida. Suna ɗaya na Wi-Fi ba ya tabbatar da shiga. Samfoti na atisayen mutum ɗaya ne. Uwar garken gunduma za ta zo nan gaba.",
       "offline_title": "Ba sai an haɗu kai tsaye ba",
-      "offline": "Don aikin kai, yi amfani da fayil ɗin darasi ko kunshin bugawa a ƙasa. Ɗalibai su yi aiki a hankali yadda suka ga dama ba tare da jerin halarta kai tsaye ko mayar da aiki ta atomatik ba."
+      "offline": "Don aikin kai, yi amfani da fayil ɗin darasi ko kunshin bugawa a ƙasa. Ɗalibai su yi aiki a hankali yadda suka ga dama ba tare da jerin halarta kai tsaye ko mayar da aiki ta atomatik ba.",
+      "canvas_help": "Jagorar raba abubuwa a Canvas ta Google",
+      "canvas_materials": "Yi amfani da kayan darasi na jama'a kawai a nan. Kada ka sanya sunaye da bayanan ɗalibai.",
+      "canvas_options": "Don aikin ɗalibai, zaɓi Fakitin Ba Tare da Intanet ba ko Akwatin Saƙon Apps Script ko Ƙofar Yanki da hukumar makaranta ke kula da ita.",
+      "canvas_public": "Duk wanda ke da hanyar haɗin jama'a ta wannan manhajar Canvas mai masu amfani da yawa zai iya gani ko canza bayanan da aka raba. Hukumar makarantarka ba ta kula da wannan rumbun adana bayanai na Canvas ba."
     },
     "how_to_share_badge": "Yaya kuke son rabawa?",
     "section_canvas_live": "Kai tsaye a Gemini Canvas",
     "section_school_server": "Uwar garken makaranta ko hanyar sadarwar gida",
-    "other_ways_summary": "Wasu hanyoyin koyarwa kai tsaye ko rabawa"
+    "other_ways_summary": "Wasu hanyoyin koyarwa kai tsaye ko rabawa",
+    "switch_check_file": "Tabbatar fayil ɗinka ya sauka kafin ka fita. Danna Soke don barin aikinka na yanzu a buɗe.",
+    "switch_join": "Shiga sabon aji",
+    "switch_join_title": "A shirye kake don shiga sabon ajin?",
+    "switch_save_file": "Adana aikina",
+    "switch_save_message": "Shiga sabon ajin zai maye gurbin kayan aiki da amsoshi a wannan shafin. Fayilolin da ka riga ka adana za su ci gaba da kasancewa a na'urarka.",
+    "switch_save_title": "Za ka adana aikinka kafin ka canza aji?",
+    "switch_without_saving": "Shiga ba tare da adanawa ba",
+    "timer_paused": "An dakatar",
+    "timer_sync_failed": "Agogon aji ya kasa daidaitawa. Duba haɗin intanet ɗinka, sannan ka dakatar ka sake ci gaba."
   },
   "student": {
     "save_banner_title": "Ajiye naka ci gaba",
@@ -29734,7 +29837,23 @@
       "waiting_its_turn": "Yana jiran lokacinsa…",
       "you_can_begin_now_or_generate": "Za ka iya farawa yanzu ko ka ƙirƙiri sauran hotunan fuska don ƙarfafa daidaiton gani.",
       "your_cast_is_ready": "Jarumanka sun shirya."
-    }
+    },
+    "class_vote_ai_disabled_toast": "Zaɓen Aji yana ci gaba da kasancewa A KUNNE yayin da aka kashe AI na Ɗalibi (kunna AI na Ɗalibi a saitunan zama don kasadar ɗalibi ɗaiɗaiku).",
+    "teacher_key_panel_aria": "Amsoshin sirri na malami da kuskuren fahimta",
+    "filter_source_paragraphs_aria": "Tace sakin layi na ainihin rubutun karatu",
+    "filter_source_placeholder": "Nemi kalmar mahimmanci ko lambar ¶...",
+    "clear_source_filter_aria": "Share tace sakin layi na asali",
+    "rationale_placeholder": "Na zaɓi: A cikin ¶__, rubutun ya bayyana..., don haka wannan zaɓin ya guji...",
+    "live_rationale_check_aria": "Duba hujja kai tsaye",
+    "live_draft_check_aria": "Duba daftari kai tsaye",
+    "class_vote_ballot_aria": "Katin zaɓen aji",
+    "send_idea_teacher_aria": "Aika rubutaccen ra'ayi ga malami",
+    "write_idea_placeholder": "Rubuta ra'ayinka don mataki na gaba...",
+    "write_idea_aria": "Rubuta ra'ayinka don mataki na gaba",
+    "class_ideas_voting_aria": "Ra'ayoyin aji da zaɓen jera fifiko",
+    "voting_method_aria": "Hanyar zaɓe",
+    "voting_timer_aria": "Mai ƙidayar lokacin zaɓe",
+    "vote_timer_aria": "Lokacin zaɓe"
   },
   "grades": {
     "k": "Makarantar Yara Ƙanana",
@@ -30418,7 +30537,8 @@
     "guided_resume_short": "Ci gaba da jagora",
     "guided_resume_step": "Mataki {n}",
     "reading_tools_open": "Buɗe Kayan karatu",
-    "reading_tools_close": "Rufe Kayan karatu"
+    "reading_tools_close": "Rufe Kayan karatu",
+    "setup_wizard": "Jagoran saitawa"
   },
   "about": {
     "title": "Game da AlloFlow",
@@ -35963,7 +36083,27 @@
     "book_expand": "Nuna aiki",
     "book_delete": "Cire daga littafin maki na na'ura",
     "book_empty": "Babu makin da aka adana tukuna. Ba wa wasu ayyuka maki sannan ka danna \"💾 Adana duka waɗanda aka ba maki\" ko maɓallin \"Adana a littafin maki\" na kowane layi don cika wannan jeri.",
-    "rehearsal_material": "Umarnin atisaye"
+    "rehearsal_material": "Umarnin atisaye",
+    "ph_course": "misali, Lissafi Aji na 4",
+    "ph_sender": "misali, Malam Alvarez",
+    "ph_student_note": "misali, [Student] ya ba da ra'ayoyi masu ma'ana yayin tattaunawarmu ta biyu-biyu.",
+    "ph_family_action": "misali, Da fatan a sa hannu kuma a mayar da littafin karatu kafin Juma'a, ko a sanar da ni idan an fi son kiran waya.",
+    "ph_lesson_topic": "misali, Atisayen kaso mai matakai da yawa da gwajin fita",
+    "ph_video_title": "misali, Yadda Zagayowar Ruwa Ke Tafiya",
+    "ph_transcript": "Manna jimlolin rubutun bidiyo a nan don ƙirƙirar tambayoyi da amsoshi...",
+    "ph_concepts": "misali, Kason daidai, nauyin ƙasa, hujja mai gamsarwa",
+    "ph_interests": "misali, Ƙwallon ƙafa, gasa burodi, wasannin bidiyo, igiyar ruwa ta Casco Bay",
+    "ph_objective": "misali, Bayyana dalili da sakamako tare da misali ɗaya",
+    "ph_criteria": "misali, Bayyanar babban ra'ayi, shaidar tushe na farko, ra'ayin adawa, ƙa'idodin rubutu",
+    "ph_writing_sample": "Manna rubutun ɗalibi ba tare da suna ba a nan don tsara Yabo (Glow), Ƙwarewa (Grow), da Matakai na Gaba...",
+    "ph_standard": "misali, MS-PS1-4: Ƙirƙiri samfurin da ke hasashe da bayyana canje-canje a motsin ƙwayoyin zarra, zafin jiki, da yanayin abu tsarkakakke...",
+    "ph_dok_topic": "misali, Tushen farko na Haƙƙin Bil'adama, gangaren layi, zagayowar ruwa",
+    "ph_dok_excerpt": "Manna ɗan gajeren ɓangare ko muhimman bayanai na aji don gina tambayoyin DOK 1–4...",
+    "ph_unit_topics": "misali, Kaso, Yanayin halittu, Juyin Juya Halin Amurka",
+    "ph_vocab_words": "misali, lambar sama, lambar ƙasa, daidai, ma'auni",
+    "ph_unit_title": "misali, Babi na 4 Kason Daidai",
+    "ph_coach_topic": "misali, Kason daidai, Harriet Tubman, gyara maƙalar shawo kai",
+    "ph_learner_seat": "misali, Kujera 14 ko Ɗalibi A"
   },
   "report_writer": {
     "loading": "Ana loda Marubucin Rahoto...",
@@ -36711,7 +36851,9 @@
     "source_sentence_label": "Jimlar tushe:",
     "aria_edit_fact_chunk": "Gyara wannan gaskiyar",
     "aria_section_title": "Taken sashe na {num}",
-    "how_this_was_checked": "Yadda aka duba wannan"
+    "how_this_was_checked": "Yadda aka duba wannan",
+    "toast_json_size_limit": "Rahoton JSON ya wuce iyakar 2 MB",
+    "toast_could_not_read_file": "Ba a iya karanta fayil ɗin ba"
   },
   "learning_hub": {
     "title": "Learning kayan aiki",
@@ -38184,7 +38326,7 @@
     "image_provider_aria": "Mai bayar da samar da hoto",
     "guided_card_canvas_title": "Yi amfani da AlloFlow a cikin Gemini Canvas",
     "guided_card_canvas_badge": "Ba saiti",
-    "guided_card_canvas_body": "Hanya mafi sauki ta samun AI: bude AlloFlow a cikin Google Gemini. Kyauta da asusun Google, yana amfani da adadin yau da kullum na shirin Gemini naka (shirye-shiryen kai, na ilimi, ko na biya duk suna aiki). Babu abin da za a shigar kuma babu makullin da za a kula.",
+    "guided_card_canvas_body": "Yi amfani da kayan darasi na jama’a kawai. Cire sunayen ɗalibai da bayanansu. Shiga da asusun makaranta ba ya tabbatar da amincewar gunduma don ajiyar Canvas ta haɗin gwiwa ko buƙatun AI ba.",
     "guided_card_canvas_req": "Yana bude gemini.google.com a sabon shafi. Bayanan shirye-shirye a google.com/gemini",
     "guided_back": "Baya",
     "guided_card_gemini_badge": "An Bayar da Shawara",
@@ -38209,7 +38351,7 @@
     "gemini_images_note": "Matakin kyauta na Google API bai haɗa da samar da hoto ba. Duk kayan aikin rubutu suna aiki: darussa, tambayoyi, fassara, daidaita mataki, da ƙamus. Kayan aikin da ke ZANA wani abu ba za su yi aiki da maɓallin kyauta ba",
     "guided_card_connect_body": "Kana riga kana amfani da LM Studio, Ollama, ko LocalAI a wannan kwamfutar? Haɗa shi",
     "guided_card_connect_title": "Manhajar AI da nake riga ina amfani da ita",
-    "guided_card_gemini_body": "Mafi kyawun inganci da sauri. Yana aiki a girgijen Google da maɓallin kyauta — za mu bi da kai wajen samunsa (kusan mintuna 2)",
+    "guided_card_gemini_body": "Haɗa da maɓallin Gemini API. Duba sharuɗɗan API na daban da yadda wannan na’urar ke ajiye maɓallai kafin ka shigar da ɗaya. Ka nisanta bayanan ɗalibai daga rubutun tambaya.",
     "guided_card_gemini_req": "Yana aiki ko'ina · yana buƙatar intanet",
     "guided_card_gemini_title": "Google Gemini",
     "guided_card_private_badge": "Mafi sirri",
@@ -38301,7 +38443,7 @@
     "key_lock_wait": "Yunƙuri marasa daidai sun yi yawa. Da fatan za a ɗan jira kafin sake gwadawa.",
     "key_terms_age": "Kowane mai ba da sabis na AI yana kafa nasa ƙa'idodi ga ƙananan yara da yadda yake sarrafa abin da kake aikawa. Duba su kafin haɗawa. AlloFlow ba ta taɓa amfani da wannan maɓallin a yanayin ɗalibi ba, a kowace na'ura.",
     "key_terms_kicker": "Ga malamai kawai",
-    "key_terms_review": "Sharuddan API na Google Gemini suna buƙatar masu amfani su zama masu shekaru 18 ko sama da haka kuma suna takaita amfani a manhajojin da ƙila mutane ƙasa da 18 za su iya shiga. A matakin kyauta, mutane a Google na iya duba abin da kake aikawa, kuma Google na iya amfani da shi don inganta kayayyakinta. Cire sunayen ɗalibai da bayanan sirri, ko kunna biyan kuɗi don wannan maɓallin: Google ba ta amfani da umarnin matakin biyan kuɗi ta wannan hanyar.",
+    "key_terms_review": "Google yana buƙatar masu amfani da API su kai shekara 18 ko fiye, kuma yana taƙaita amfani a manhajoji da waɗanda ba su kai 18 ba ka iya shiga.",
     "wolfram_unused_note": "Babu kayan aikin da ke amfani da wannan tukuna. Ana adana shi a wannan na'urar kawai; share akwatin don cire shi.",
     "auto_vision_model": "Ta atomatik (daidaita da na asali / moondream don Ollama)",
     "student_blocked_body": "An kashe saitunan AI da maɓallan API don wannan zaman ɗalibi. Za ka iya ci gaba da amfani da duk ayyukan koyo ba tare da intanet ba da waɗanda malami ya shirya.",
@@ -38327,7 +38469,10 @@
     "vision_model_aria": "Samfurin AI na gani",
     "vision_model_hint": "(nazarin hoto / OCR)",
     "vision_model_label": "Samfurin Gani",
-    "personal_key_notice": "Maɓallinka na amfaninka ne kaɗai. Ya kamata ɗalibai su yi amfani da AI ta hanyar Gemini na makarantarka, tare da amincewar gundumarka ta ilimi."
+    "personal_key_notice": "Maɓallinka na amfaninka ne kaɗai. Ya kamata ɗalibai su yi amfani da AI ta hanyar Gemini na makarantarka, tare da amincewar gundumarka ta ilimi.",
+    "key_terms_education": "Google AI Studio ƙarin sabis ne da ke wajen yarjejeniyar sarrafa bayanai (DPA) ta Google Workspace for Education. Maɓallansa suna amfani da sharuɗɗan Gemini Developer API na daban. A matakin US na kyauta, mutane na iya duba tambayoyi da amsoshi, kuma Google na iya amfani da su don inganta samfuran. Kada ka taɓa aika bayanan da za su bayyana asalin ɗalibi, ko da an kunna biyan kuɗi.",
+    "key_terms_link": "Karanta sharuɗɗan Gemini API na Google",
+    "key_terms_unlocked": "Wannan burauzar tana iya adana maɓalli ba tare da ɓoyewa ba. Yi amfani da na'urar kanka da aka amince da ita kawai, sannan ka cire maɓallinka bayan amfani."
   },
   "diff_view": {
     "title": "tushe PDF ↔ Remediated HTML · Diff",
@@ -40082,7 +40227,19 @@
       "wikisource": "Wikisource"
     },
     "cancelled_short": "Stopped",
-    "preparing_tools": "Loading lesson generation tools..."
+    "preparing_tools": "Loading lesson generation tools...",
+    "cinematic_studio_title": "Gidan Fim",
+    "submission_inbox_title": "Akwatin karɓar ayyuka",
+    "reading_no_match": "Ban sami cikakkiyar dacewa ba tukuna",
+    "reading_match": "Na sami kyakkyawan dacewa",
+    "reading_index_loading": "Har yanzu ana loda fihirisar ɗakin karatu. Sake gwada wannan maudu'in bayan ɗan lokaci.",
+    "stem_named_unavailable": "Wannan sigar ba za ta iya tsallakawa kai tsaye zuwa kayan aiki da suna ba.",
+    "stem_name_prompt": "Faɗi sunan kayan aiki, zan kai ka kai tsaye zuwa gare shi.",
+    "stem_catalog_unavailable": "Jerin kayan aiki bai samu ba, don haka duba lissafin.",
+    "word_sounds_goal_request": "Ana buɗe Sautunan Kalmomi da manufofinka a Bayyana manufofinka. Danna Ba da shawarar darasi, sannan ka duba kafin amfani.",
+    "canvas_setup_request": "Ana buɗe saitin AI. Kati na farko yana bayyana yadda ake amfani da AlloFlow cikin Gemini Canvas ba tare da saiti ba.",
+    "block_suggestions_request": "Ana buɗe Mai Gina Takarda. Duba Shawarwarin tubali a cikin akwatin da aka haskaka kusa da sama.",
+    "poll_review_before_broadcast": "Duba shi kafin ka watsa. Ba a aika komai ba tukuna."
   },
   "palette": {
     "aria": "Panel ɗin umarni na AlloFlow",
@@ -40146,7 +40303,7 @@
     "expand_progress": "Expand progress details",
     "minimize_progress": "Minimize progress to a compact tab",
     "progress_failed": "failed",
-    "progress_left": "left",
+    "progress_left": "ya rage",
     "progress_paused": "Paused",
     "progress_ready": "ready",
     "row_failed": "failed",
@@ -41779,7 +41936,12 @@
       "left_out_add_teacher_copy": "Ƙara kwafin malami",
       "left_out_interactive": "(mai hulɗa: yana fitowa daga kayan aikinsa)",
       "left_out_details": "Cikakken bayani",
-      "left_out_dismiss": "Ɓoye wannan sanarwar"
+      "left_out_dismiss": "Ɓoye wannan sanarwar",
+      "preview_estimate": "Ƙiyasin samfoti",
+      "preview_pages": "Shafukan samfoti",
+      "print_page_hint": "Shafukan samfoti ƙiyasi ne. Duba adadin shafuka na ƙarshe a tagar bugawa.",
+      "review_resources": "Duba albarkatu ({included} cikin {total})",
+      "more_tabs": "Ƙarin shafuka"
     },
     "audience_filter_label": "Tace masu kallo na samfoti",
     "cloze_frequency_label": "Yawan guraben cikewa",
@@ -43991,7 +44153,14 @@
     "offline_hint": "Gyara yana kashe rabawa. Wannan na'urar na iya ajiye daftari. Duba aikinka kafin rabawa.",
     "offline_withheld": "An cire wannan rubutun daga miƙawa da bugunka na gaba.",
     "offline_shared": "Za a haɗa wannan rubutun. Tsoffin kwafi suna riƙe abin da ka raba a lokacin.",
-    "offline_app_goal": "Kammala manufofin wasa da XP a cikin AlloFlow. Ba a ƙidaya su a cikin wannan jerin duba na takarda ko na layin-waje ba."
+    "offline_app_goal": "Kammala manufofin wasa da XP a cikin AlloFlow. Ba a ƙidaya su a cikin wannan jerin duba na takarda ko na layin-waje ba.",
+    "audio_muted": "An kashe sauti. Kunna karatu da babbar murya a AlloFlow don saurara.",
+    "audio_unavailable": "Karatu da babbar murya ba ya samuwa a yanzu. Sake gwadawa ko karanta rubutun da ke kan allo.",
+    "listen_to_task": "Saurari aikin",
+    "offline_html": "don amfani ba tare da intanet ba (HTML)",
+    "open_picture": "Buɗe hoto",
+    "save_checklist": "Adana jerin dubawa",
+    "short_goal": "Gajeren manufar darasi"
   },
   "universal": {
     "report_language_note": "Rahotannin malamai, kamar binciken tushe, suna amfani da harshen manhajar.",
@@ -50446,7 +50615,8 @@
     "role_teacher_lower": "malamai",
     "section_all": "Duka",
     "read_a_book": "Karanta littafi",
-    "explore_a_lab": "Bincika ɗakin gwaji"
+    "explore_a_lab": "Bincika ɗakin gwaji",
+    "ai_tools_unavailable": "An ɓoye kayan aikin da ke buƙatar AI a wannan zaman."
   },
   "lesson_import": {
     "activities_description": "Nunin faifai da kayan asali suna shigowa, amma zaɓuka na musamman, girgijen kalmomi, tambayoyin zane, raʼayin AI, da bayanan amsoshi ba sa shigowa. Sake ƙirƙirar waɗannan a matsayin ayyukan AlloFlow, sannan ƙaddamar da su daga Live Dashboard yayin koyarwa.",
@@ -55597,7 +55767,28 @@
     "aac_fitzgerald_key_colors_title": "Sanya launin gefen akwatunan AAC bisa rukunin kalmomi na Modified Fitzgerald Key",
     "copy_sentence_title": "Kwafe wannan jimlar alamu don liƙawa a takardu ko taɗi",
     "close_word_forms_bar_aria": "Rufe sandar siffofin kalma",
-    "show_word_forms_title": "Nuna siffofin kalma (jam'i, lokuta)"
+    "show_word_forms_title": "Nuna siffofin kalma (jam'i, lokuta)",
+    "vs_open_aria": "Buɗe Tallafin Gani da Nazarin Aiki",
+    "vs_exported_html_toast": "An fitar da HTML mai buguwa mara rubutun lamba ({file})",
+    "vs_back_quick_boards_aria": "Koma zuwa Allunan Gaggawa",
+    "vs_tools_group_aria": "Kayan aikin tallafin gani",
+    "vs_learner_code_aria": "Sunan laƙabi na lambar ɗalibi",
+    "vs_language_aria": "Harshen tallafin gani",
+    "vs_first_panel_aria": "Lambar ɓangaren Farko na Farko-Sa'an Nan",
+    "vs_then_panel_aria": "Lambar ɓangaren Sa'an Nan na Farko-Sa'an Nan",
+    "vs_export_first_then_aria": "Fitar da HTML mai buguwa na Farko-Sa'an Nan",
+    "vs_schedule_title_aria": "Taken jadawalin gani na yau da kullum",
+    "vs_schedule_steps_aria": "Matakan jadawalin gani na yau da kullum",
+    "vs_export_schedule_aria": "Fitar da HTML mai buguwa na Jadawalin Gani na Yau da Kullum",
+    "vs_reinforcement_target_aria": "Manufar ƙarfafa gwiwa",
+    "vs_token_goal_aria": "Manufar alamar lada mai kyau",
+    "vs_token_slot_aria": "Gurin alamar lada ta gani {index} cikin {total}",
+    "vs_export_token_aria": "Fitar da HTML mai buguwa na Tsarin Alamar Lada",
+    "vs_ta_title_aria": "Taken tsarin nazarin aiki",
+    "vs_chaining_method_aria": "Hanyar haɗa matakai",
+    "vs_ta_steps_aria": "Matakan nazarin aiki",
+    "vs_ta_step_prompt_aria": "Matakin taimako na mataki {step} {trial}",
+    "vs_export_ta_aria": "Fitar da HTML mai buguwa na Takardar Bayanan Nazarin Aiki"
   },
   "identifier_redaction": {
     "a11y_review_what_ai_receives": "Duba abin da AI ke karɓa",
@@ -57612,7 +57803,8 @@
     "find_resource": "Nemo kayan koyo",
     "result_count": "Kayayyakin da aka samu: {count}",
     "no_results": "Babu kayayyakin koyo masu dacewa",
-    "show_more": "Nuna ƙari"
+    "show_more": "Nuna ƙari",
+    "next_activity": "Aiki na gaba"
   },
   "resource_read_aloud": {
     "cancel": "Soke ajiyewa",
@@ -58859,7 +59051,55 @@
     "packet_word_work": "Aikin kalmomi ba tare da intanet ba",
     "packet_work_tip": "Zaɓi kalmomin darasi, sannan ka sauke fakitin. Buɗe fayilolin da aka dawo da su da jerin sunayen sirri a cikin Haɗa sakamako. Jimla kawai ke dawowa wannan shafin lokacin da ka zaɓa.",
     "packet_prepare": "Shirya fakiti",
-    "packet_review": "Haɗa sakamako"
+    "packet_review": "Haɗa sakamako",
+    "guide_more_tasks": "Ƙarin ayyukan koyarwa",
+    "guide_hide_tasks": "Ɓoye ayyukan koyarwa",
+    "start_material_hint": "Manna rubutu, ɗora fayil, ko yi amfani da haɗi ko maudu'i.",
+    "start_tool_hint": "Gwada ƙamus, gwaji, ko lissafi ba tare da nassin karatu ba.",
+    "resume_lesson": "Ci gaba da darasi",
+    "example_kept_work": "Aikinka yana nan har yanzu. Fara sabon darasi don gwada misalin.",
+    "replace_source_sample": "A sauya rubutunka da wannan nassin misali?",
+    "delivery_stale": "Darasin ya canza. Duba jerin kuma zaɓi albarkatu sake.",
+    "delivery_no_document": "Zaɓi aƙalla albarkatu ɗaya mai alamar Mai Gina Takarda don duba samfotin takarda.",
+    "delivery_unavailable": "Ba a samun haɗin ɗalibi ga wannan zaɓin. Zaɓi albarkatu masu alamar Haɗin Ɗalibi ko yi amfani da samfotin takarda.",
+    "delivery_limit": "Zaɓi albarkatu kaɗan. Haɗin ɗalibi zai iya haɗa har zuwa 25, ciki har da karatuttuka da ayyukan da aka haɗa.",
+    "delivery_cross_unit": "Wani albarkatun da aka haɗa na wani sashi ne dabam. Sauya zuwa Dukkan sassan don duba shi, ko cire zaɓin aikin da ke buƙatarsa.",
+    "delivery_count": "An zaɓi {selected} cikin {total}",
+    "delivery_scope": "Zaɓuɓɓukanka suna aiki ga samfotin takardu da haɗin ɗalibai. Sauran ayyukan suna riƙe da nasu saitunan.",
+    "delivery_select": "Zaɓi albarkatu",
+    "delivery_student_only": "Zaɓi albarkatun ɗalibai",
+    "reset": "Sake saitawa",
+    "glossary_builtin_opt": "Ƙamus na Ciki (Ba tare da intanet ba)",
+    "done_customizing": "An gama keɓancewa",
+    "more_settings": "Ƙarin saituna",
+    "writer_options": "Kalmomi, umarni, ƙa'idodi da matakin karatu",
+    "separate_source_level": "Saita aji dabam don wannan nassin kaɗai",
+    "write_ai_target_grade_prefix": "Ana rubutu a matakin:",
+    "open_source_editor": "Buɗe cikakken mai gyara",
+    "upload_formats": "Saka takarda, gabatarwar silaidi, jadawali, hoto, sauti ko fayil ɗin bidiyo a nan, ko zaɓi fayil.",
+    "diff_pick_tool": "Zaɓi wani aiki a cikin Ƙarin zaɓuɓɓuka don amfani da waɗannan ajujuwan.",
+    "diff_targets": "Gina kowane aikin da aka zaɓa don {grades}.",
+    "saved_default_active": "Tsohon saitin aji da aka ajiye: {grade} · {lang}",
+    "defaults_saved": "An ajiye {grade} · {lang} a matsayin tsohon saitin Taswirar Darasinka.",
+    "save_my_default": "Ajiye {grade} · {lang} a matsayin tsoho",
+    "blueprint_refine_summary": "Inganta da AlloBot",
+    "blueprint_refine_draft": "Daftari",
+    "blueprint_add_more_label": "Ƙara zuwa wannan Tsarin, ko sauya shi, tare da AlloBot. Sannan zaɓi sake gudanar da shirin: ana ajiye albarkatun da aka gama.",
+    "blueprint_refine_label": "Inganta wannan Tsarin tare da AlloBot (ko buɗe Tattaunawa don tambayoyi & canjin saituna):",
+    "blueprint_add_more_placeholder": "misali, \"ƙara Jeri na Lokaci\", \"ƙara gwaji na biyu\", ko \"sauya gwajin da DBQ\"",
+    "blueprint_refine_placeholder": "misali, \"sauya gwajin da DBQ\", \"ƙara Jeri na Lokaci\", ko \"mayar da hankali sosai kan fahimtar karatu\"",
+    "blueprint_refine_cta": "Inganta Tsari",
+    "more_tool_options_aria": "Keɓance zaɓuɓɓuka don {tool}",
+    "delivery_attached": "Haɗin ɗalibi kuma ya haɗa da {titles}.",
+    "delivery_hint": "Zaɓi albarkatu da tsare-tsare",
+    "research_settings": "Saituna",
+    "plan_review_passage": "Duba sabon nassin kafin gina ayyukan da aka tsara.",
+    "use_one_tool": "Yi amfani da kayan aiki ɗaya",
+    "add_material_cta": "Ƙara kayan karatu →",
+    "choose_tool_cta": "Zaɓi kayan aiki →",
+    "dbq_focus_placeholder": "misali, Masu goyon bayan tarayya da Masu adawa da tarayya",
+    "social_story_focus_placeholder": "misali, jiran lokaci, neman taimako",
+    "standards_placeholder": "misali, NGSS MS-LS1-6, CCSS.ELA-LITERACY.RI.5.2"
   },
   "submission_inbox": {
     "student_drawing": "Zanen ɗalibi",
@@ -61646,7 +61886,7 @@
       "selectable_standard_join_link": "Mahaɗin shiga na yau da kullum da za a iya zaɓa",
       "selectable_student_join_link": "Mahaɗin shigar ɗalibi da za a iya zaɓa",
       "session_active": "Zama yana gudana",
-      "share_your_canvas_link_as_usual": "raba mahaɗin Canvas naka kamar yadda ka saba, ka kuma ba su lambar ajin da ke sama don su shiga daga cikin Canvas.",
+      "share_your_canvas_link_as_usual": "Don gwajin da aka amince da shi, raba hanyar haɗin Canvas da lambar aji. Ka nisanta bayanan ɗalibai daga zaman.",
       "show_the_standard_join_link_anyway": "Nuna mahaɗin shiga na yau da kullum duk da haka (don gano matsala)",
       "student_link_ready": "An shirya mahaɗin ɗalibi",
       "student_qr_join": "Shigar ɗalibi da QR",
@@ -63774,7 +64014,10 @@
       "transfer_failed": "Canja wuri zuwa Mai Rubuta Rahoto bai kammala ba."
     },
     "print_packet_aria": "Buga fakiti — rahoton lura na asibiti",
-    "print_packet_title": "Yana samar da PDF/bugawa baƙi da fari mai zaman kansa na zaman don liƙawa cikin rahoton asibiti."
+    "print_packet_title": "Yana samar da PDF/bugawa baƙi da fari mai zaman kansa na zaman don liƙawa cikin rahoton asibiti.",
+    "incomplete_saved_toast": "An adana bayanan tantancewa da ba su cika ba ba tare da fassara ba.",
+    "generate_all_outputs_aria": "Ƙirƙiri dukkan ɓangarorin sakamako biyar a lokaci guda",
+    "generate_all_outputs_title": "Gudanar da manufofin IEP + gyare-gyare + wasiƙar iyali + miƙa wa malami + shirin sa ido a lokaci guda"
   },
   "error_reporter_description_help": "Kada ka haɗa bayanan ɗalibai ko wasu bayanan sirri. Har zuwa haruffa 2,000.",
   "error_reporter_description_label": "Me ya faru? (na zaɓi)",
@@ -63931,7 +64174,8 @@
     "type_label": "Nau'in jadawalin lokaci",
     "urgent_short": "ƙarewa ≤14 kw",
     "vault_locked": "Buɗe ma'ajiyar Wurin Aiki Mai Mahimmanci kafin ƙara jadawalin lokaci.",
-    "vault_locked_banner": "Wurin Aiki Mai Mahimmanci yana kulle. Buɗe shi kafin ƙara ko gyara jadawalin lokaci."
+    "vault_locked_banner": "Wurin Aiki Mai Mahimmanci yana kulle. Buɗe shi kafin ƙara ko gyara jadawalin lokaci.",
+    "import_read_error": "Shigarwa ta gaza: kuskuren karatu"
   },
   "timeline_studio": {
     "ai_off": "Gina jadawalin lokaci da hannu yana ci gaba da aiki idan AI ba ta samuwa.",
@@ -64756,5 +65000,23 @@
     "language_hint": "Yana saita magana da alkiblar karatu. Yana kiyaye kalmominka.",
     "stop_reading": "Dakatar da karatu",
     "back_to_prompt": "Koma zuwa tambayar jagora"
+  },
+  "change_review": {
+    "passage": "Kwatanta nassosi",
+    "updated_draft": "Daftarin ka ya canza. Kwatanta rubutun baya-bayan nan da nassin da aka gabatar.",
+    "keep": "Riƙe asali",
+    "save": "Ajiye canje-canje",
+    "saved": "An ajiye sabon nassi.",
+    "restored": "An dawo da nassin asali.",
+    "undo": "Janye sauyi",
+    "redo": "Sake amfani da sabon nassi",
+    "no_text": "Babu rubutu",
+    "spacing": "Tazara ko karyewar layi kaɗai suka canza.",
+    "no_changes": "Rubutun bai canza ba.",
+    "show_full": "Nuna cikakken rubutu",
+    "show_edits": "Nuna gutsure",
+    "excerpts": "An taƙaita rubutun da bai canza ba",
+    "jump_before": "Duba rubutun asali",
+    "jump_after": "Duba rubutun da aka gabatar"
   }
 }

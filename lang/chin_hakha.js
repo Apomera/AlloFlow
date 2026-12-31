@@ -230,7 +230,12 @@
       "whisper_ready": "✓ Whisper a timh cang",
       "whisper_speech_recognition": "Whisper aw hngalhnak",
       "whisper_unavailable_for_this_language": "Hi holh caah Whisper a um lo"
-    }
+    },
+    "practice_files": "Cawnhnak file rang pawl",
+    "practice_web_hint": "A voi khatnak ah pehtlaih. Internet um lo caanah hman awkah thoknak le na cawnhnak file cu a dangdang in khumh hna.",
+    "practice_desktop_hint": "Cawnhnak hmanrua pawl cu hi thilri chungah telh chih an si. Internet um lo caanah hman awkah cawnhnak file khumh.",
+    "practice_open_saved": "Khumh ciami cawnhnak file ong",
+    "practice_same_tab": "Hmanrua pawl hi tab chungah ong"
   },
   "guided": {
     "indicator_title": "Guided Mode",
@@ -8852,7 +8857,8 @@
     "study_sheet_fold_note": "Sullam pawl thuh awkah cahmai kha a cat-cat mi rin zulh in thlep. Sullam pakhat cio chim, cun chek.",
     "study_sheet_customize_label": "Cawnnak cahmai remh",
     "study_sheet_customize": "Remh",
-    "study_sheet_options": "Cawnnak cahmai cungah langhter"
+    "study_sheet_options": "Cawnnak cahmai cungah langhter",
+    "sort_filter": "Tlar & thim"
   },
   "text_tools": {
     "click_to_add": "Hnen ah tel ah glossary",
@@ -10902,7 +10908,16 @@
     "compare_language_shown": "Langhtermi holh",
     "compare_scroll_matched": "Aa khatmi bawm chungah ca pahnih veve scroll tuah",
     "compare_more_options": "Thimnak tam deuh",
-    "side_by_side_languages": "{first} + {second} pawng tein"
+    "side_by_side_languages": "{first} + {second} pawng tein",
+    "role_linked_original": "Khumh ciami a hram he pehtlaih a si. Hrawm hlanah tahchunh ta.",
+    "role_source_unverified": "Khumh ciami hrampi cu fehter khawh a si lo. Hrawm hlanah chek ta.",
+    "role_source_ambiguous": "Hi hmuhnak he aa tlakmi hrampi pakhat nak tam a um. Hrawm hlanah khumh ciami carelmi pawl chek ta.",
+    "review_saved_readings": "Khumh ciami carelmi pawl tahchunh",
+    "review_choose_reading": "Khumh ciami carelmi pakhat thim",
+    "review_selected_reading": "Thimmi carelmi",
+    "review_source_help": "Na cawnnak chungah aa tlakmi carelmi ong asiloah a hram ca chap. Cun hrawm hlanah phun hnih veve zohfel ta.",
+    "student_source_missing": "A hram cu kaih a si lo.",
+    "offline_reading_downloaded": "Offline rel ding copy HTML download cang."
   },
   "quiz": {
     "title": "Cinah",
@@ -11370,7 +11385,8 @@
       "saving": "Saving your answers…",
       "submission_failed": "Your assessment has not been submitted because this browser could not save it. Keep this page open, download your draft, or retry submission when local saving is available.",
       "unsaved": "Your latest answers are not saved on this device.",
-      "use_saved": "Use saved answers"
+      "use_saved": "Use saved answers",
+      "label": "Quiz ruangpum"
     },
     "earlier_version_note": "Your saved work from an earlier version of this assignment is available to download. The questions have changed, so these answers have been kept separate.",
     "earlier_work_note": "Earlier saved work is available for this question set. It may belong to another assignment or an earlier version, so it has not been added to this attempt.",
@@ -12138,7 +12154,8 @@
       "confidence_need_support": "Bawmhnak ka herh",
       "confidence_unsure_now": "Ka fiang lo",
       "selected": "Thimmi",
-      "skipped": "Lehnak lanhmi"
+      "skipped": "Lehnak lanhmi",
+      "next_unanswered": "Leh rih lomi a changtu"
     },
     "fill_blank": {
       "key_match": "A hman. Na aphi cu aphi cazin he aa khat.",
@@ -12222,7 +12239,58 @@
     "solution_list": "Aphi cazin",
     "total_score": ":maxScore chungin :score a hman",
     "your_reflection_aria": "Na ruahṭhannak",
-    "your_result": "Na phichuak:"
+    "your_result": "Na phichuak:",
+    "teacher_actions": "Langhter, i celh, remh & lehnak tawh",
+    "change_review": {
+      "conflict": "Lehnak ca le khumh ciami thimnak nambat an i khat lo. Hi biahalnak caah lehnak tawh zohfel.",
+      "review_suggestion": "Q{n} caah ruahnak cheuhmi lehnak tawh zohfel",
+      "check": "Q{n} lawng chek",
+      "rewrite": "Q{n} lawng ṭial ṭhan",
+      "correct": "Q{n} caah lehnak tawh remh",
+      "compare": "Thlennak pawl tahchunh",
+      "all": "Hneksaknak dihlak remh",
+      "whole_warning": "Hi nih biahalnak pakhat cio, lehnak thim ding le fianternak a ṭial ṭhan khawh. Khumh hlanah ruahnak cheuhmi hneksaknak tahchunh khawh a si.",
+      "media": "Telh ciami file",
+      "type": "Biahalnak phun",
+      "prompt": "Biahalnak",
+      "position": "A hmanmi thimnak nambat",
+      "answers": "A hmanmi lehnak pawl",
+      "explanation": "Fianternak",
+      "rationale": "A ruang",
+      "feedback": "Ruahnak cheuhnak",
+      "option_feedback": "Thim ding pakhat cio caah ruahnak cheuhnak",
+      "previous_check": "Hlan lio thil dik cheknak",
+      "verdict": "Fehternak dirhmun",
+      "concept": "Ruahnak biapi",
+      "updated": "{name} (remh tharmi)",
+      "question": "Biahalnak {n}",
+      "all_title": "Hneksaknak dihlak zohfel",
+      "item_title": "Biahalnak {n} thlennak pawl zohfel",
+      "count": "Biahalnak {changed} thlen asiloah chap an si. Khumh hlanah thlennak pakhat cio zohfel.",
+      "limited": "Biahalnak {n} lawng aa thleng lai. Biahalnak dang dihlak cu an um ning kel in an um lai.",
+      "verify_note": "Fianternak le thim ding ruahnak cheuhnak cu lehnak he an i tlak rih maw chek. Lehnak tawh thar fehter awkah thil dik cheknak tuah ṭhan.",
+      "drafted": "Hlan lio cheknak nih hi fianternak ruangpum hi a pek. Siangngakchia pawl sinah hrawm hlanah remh.",
+      "reuse": "Hlan lio cheknak kha ruangpum ah hmang",
+      "restore_note": "A hram fianternak hmang",
+      "removal": "Hloh dingmi fianternak asiloah ruahnak cheuhnak pawl ka zohfel cang.",
+      "stale": "Zohfel lioah hi biahalnak asiloah hneksaknak aa thleng. Hi tahchunhnak khar law thok ṭhan.",
+      "saving": "Khumh lio…",
+      "save_all": "Thlennak dihlak khumh",
+      "failed": "Thlennak cu fehter khawh a si lo. Tu lio na rian cu chiah cia a si. Hneksak ṭhan awkah biahalnak ong ṭhan.",
+      "invalid": "Ruahnak cheuhmi biahalnak pawl cu lehnak tawh asiloah dirhmun cheknak ah an tling lo. Na hneksaknak cu chiah cia a si.",
+      "restored": "A hram ah chiah ṭhan a si cang.",
+      "unconfirmed": "Thlennak cu fehter a si rih lo. Hneksak ṭhan hlanah tu lio biahalnak chek.",
+      "saved_all": "Hi hneksaknak ah thlennak pawl hman a si cang.",
+      "saved": "Biahalnak {n} ah thlennak pawl hman a si cang.",
+      "undo_all": "Thlennak dihlak kirter",
+      "undo": "Biahalnak {n} kirter",
+      "incomplete": "Lehnak a tling lo asiloah biahalnak cawhning aa thleng. Na hram hneksaknak cu chiah cia a si.",
+      "compare_checks": "Q{n} caah cheknak pawl tahchunh",
+      "earlier_check": "Hlan lio biafang hmang",
+      "latest_check": "A thar bik biafang hmang",
+      "check_diff": "Thil dik cheknak biafang",
+      "note_only": "Siangngakchia pawl sinah hrawm hlanah fianternak zohfel ta. Hika ah khumhnak nih tu lio lehnak le a thar bik cheknak a chiah."
+    }
   },
   "outline": {
     "title": "Visual Organizer",
@@ -13127,7 +13195,28 @@
     "adapt_only_original": "Ca hrampi lawng ah",
     "adapt_only_adapted": "Remhmi ca lawng ah",
     "adapt_review_more": "le {count} dang",
-    "edit_original_note": "Ca hrampi remh nih a hrampi catlang a thlen lai. Dang tein pakhat ser nakhnga A dih cang thim law carel dirhmun remh."
+    "edit_original_note": "Ca hrampi remh nih a hrampi catlang a thlen lai. Dang tein pakhat ser nakhnga A dih cang thim law carel dirhmun remh.",
+    "fit_both": "Tuakning pahnih veve",
+    "fit_review": "Carelnak herhmi pawl",
+    "fit_status_above": "Tinhmi cung",
+    "fit_status_within": "Tinhmi chung",
+    "fit_status_below": "Tinhmi tang",
+    "fit_reference": "Tinhmi karlak {range}",
+    "fit_details": "Catlang le biafang zat hlang",
+    "fit_next": "Hi hneksak",
+    "fit_split": "Catlang sau pakhat chungah ruahnak pakhat cio hnu ah dir ta. Peh hlanah siangngakchia pawl chim ṭhanter hna.",
+    "fit_term": "Rel hlanah tahchunhnak he “{term}” theihter. Siangngakchia pawl kha ca chungah kawlter hna.",
+    "fit_background": "An rel hlanah siangngakchia pawl nih “{term}” kong zeizat dah an hngalh cang ti hal hna.",
+    "fit_background_general": "Tlangtar biapi zohcia law zei biafang nih dah fianternak a herh ti hal.",
+    "fit_connect": "Siangngakchia pawl kha anmah biafang in “{term}” fianterter hna.",
+    "fit_extend": "Siangngakchia pawl kha zei thawngpang nih dah ruahnak biapi a bawmh i zeitindah an i pehtlaih ti hal hna.",
+    "fit_contrast": "Tuakning pawl an i dang.",
+    "fit_checked": "Tling tein cheknak",
+    "fit_check_first": "Remh ding maw timi biakhiah hlanah siangngakchia pawl kha capar tawi te mah biafang in chim ṭhanter hna.",
+    "fit_average_words": "Catlang pawl ah a hlang in biafang {value} a um. {max} hrawng asiloah cu nak tlawm deuh tinh.",
+    "fit_average_syllables": "Biafang pawl ah a hlang in aw-tlar {value} a um. {max} hrawng asiloah cu nak tlawm deuh tinh.",
+    "brief_html_downloaded": "Zohfelnak tawifiah HTML download cang.",
+    "reading_copy_html_downloaded": "Rel ding copy HTML download cang."
   },
   "udl_advice": {
     "title": "UDL Strategy",
@@ -17908,7 +17997,8 @@
     "ppt_skipped": "Thilri {count} nih slide format an ngeih lo caah deck chungin tanhtak an si: {titles}. Anmah caah HTML export hmang.",
     "ppt_teacher_only_left_out": "Hihi siangngakchia deck a si caah cawnpiaktu thilri {count} tanhtak an si: {titles}. Telh awkah Cawnpiaktu Lehnak on.",
     "qti_images_packaged": "Hi QTI file chungah hmanthlak {count} fungh an si. La lut hnu ah chek hna, zeicahtiah LMS cheukhat nih quiz hmanthlak an la lut lo.",
-    "qti_images_omitted": "Hmanthlak {count} fungh khawh an si lo (quiz chungah khumhmi hmanthlak lawng an kal kho), cucaah cu biahalnak asiloah thimnak hna cu an hmanthlak loin an lang."
+    "qti_images_omitted": "Hmanthlak {count} fungh khawh an si lo (quiz chungah khumhmi hmanthlak lawng an kal kho), cucaah cu biahalnak asiloah thimnak hna cu an hmanthlak loin an lang.",
+    "ims_key_strip_stopped": "IMS chuahnak a ngol: cachimtu phi tawh hna hlonh a si cang ti fehter khawh a si lo."
   },
   "output": {
     "analysis_complexity": "Text Complexity",
@@ -18529,13 +18619,26 @@
       "desktop_title": "Desktop i LAN, hika ah zoh hmasanak le sianginn peng i server",
       "desktop": "Pehtlaih khawhmi local network a hmanmi sianginnkhan caah Desktop Command Center ah LAN thim. Wi-Fi hmin a i lawh lawng in luh khawh ding a fiang lo. Hika ah zoh hmasanak cu nangmah tein i zir awkah a si. Peng server cu hmailei caah a si.",
       "offline_title": "Chikkhat pehtlaihnak a herh lo",
-      "offline": "Pakhat cio rianṭuan awkah tanglei cawnnak fael asiloah nammi ca hman. Siangngakchia nih mah lungduh caan in an ṭuan. A tu hmin cazin le amah tein rian kuat ṭhanchan a um lo."
+      "offline": "Pakhat cio rianṭuan awkah tanglei cawnnak fael asiloah nammi ca hman. Siangngakchia nih mah lungduh caan in an ṭuan. A tu hmin cazin le amah tein rian kuat ṭhanchan a um lo.",
+      "canvas_help": "Google i Canvas hrawmnak lamhmuhnak",
+      "canvas_materials": "Hika ah zapi cawnnak thilri lawng hmang. Min hna le siangngakchia cazin hna telh hlah.",
+      "canvas_options": "Siangngakchia rianṭuanmi caah Intanet Lo Cawnnak Bup asiloah sianginn peng nih tawlrelmi Apps Script Cakuat Kuang asiloah Peng Luhnak thim.",
+      "canvas_public": "Hi mi tampi hmanmi Canvas hmanrua i zapi pehtlaihnak a ngeimi paoh nih hrawmmi thawngpang an zoh asiloah an thlen khawh. Na sianginn peng nih hi Canvas thawngpang khumhnak a tawlrel lo."
     },
     "how_to_share_badge": "Zei tin na hrawm lai?",
     "section_canvas_live": "Gemini Canvas chung ah chikkhat",
     "badge_canvas_full_live": "Canvas · Chikkhat cawnnak pumhlum",
     "section_school_server": "Sianginn server asiloah local network",
-    "other_ways_summary": "Chikkhat ca cawnpiaknak asiloah hrawmnak lam dang"
+    "other_ways_summary": "Chikkhat ca cawnpiaknak asiloah hrawmnak lam dang",
+    "switch_check_file": "Na chuah hlanah na cazual a ṭum dih cang ti zohfel. Na tuah liomi on peng dingah let ṭhan.",
+    "switch_join": "Khan thar ah lut",
+    "switch_join_title": "Khan thar luh dingin timhcia na si maw?",
+    "switch_save_file": "Ka rianṭuanmi khumh",
+    "switch_save_message": "Khan thar luhnak nih hi cahmai chung i cawnnak thilri le bialehnak hna a thlen lai. Na khumh ciami cazual hna cu na seh chungah an um peng lai.",
+    "switch_save_title": "Khan na thlen hlanah na rianṭuanmi khumh na duh maw?",
+    "switch_without_saving": "Khumh loin lut",
+    "timer_paused": "Dinh chung",
+    "timer_sync_failed": "Khan caan tahnak a komh khawh lo. Na pehtlaihnak zohfel law, dinh chung in peh ṭhan."
   },
   "student": {
     "save_banner_title": "Na hmasawnnak khawl aw",
@@ -22359,7 +22462,23 @@
     "meter_valuetext": "{meter}: 100 chungin {value} ({level})",
     "polishing_scene": "Scene konglam tling remh lio…",
     "scene_title": "Khualtlawnnak scene {turn}",
-    "stability": "Feknak"
+    "stability": "Feknak",
+    "class_vote_ai_disabled_toast": "Siangngakchia AI phih lioah Khaan Mee Pek cu ON in a um peng (pakhat cio siangngakchia khualtlawnnak caah session settings ah Siangngakchia AI ong).",
+    "teacher_key_panel_aria": "Cachimtu mah lawng phi tawh le theihsualnak hna",
+    "filter_source_paragraphs_aria": "Hram ca rel hlawm hna thliar",
+    "filter_source_placeholder": "Biafang biapi asiloah ¶ nambat kawl...",
+    "clear_source_filter_aria": "Hram ca hlawm thliarnak thianh",
+    "rationale_placeholder": "Duh ahcun: ¶__ ah ca nih a fianter..., cucaah hi thimnak nih a hrial...",
+    "live_rationale_check_aria": "Live ruang cheknak",
+    "live_draft_check_aria": "Live ca ṭialcia cheknak",
+    "class_vote_ballot_aria": "Khaan mee peknak catlap",
+    "send_idea_teacher_aria": "Ṭialmi ruahnak cachimtu sinah kuat",
+    "write_idea_placeholder": "Hmailei kehlan caah na ruahnak ṭial...",
+    "write_idea_aria": "Hmailei kehlan caah na ruahnak ṭial",
+    "class_ideas_voting_aria": "Khaan ruahnak hna le tlar ning mee peknak",
+    "voting_method_aria": "Mee peknak ning",
+    "voting_timer_aria": "Mee peknak caan rikhiah",
+    "vote_timer_aria": "Mee caan rikhiah"
   },
   "grades": {
     "k": "Kindergarten",
@@ -23043,7 +23162,8 @@
     "reading_tools_open": "Carelnak thilri pawl ong",
     "tour_resume": "Na cawlhnak hmun in lenkainak pehzulh",
     "tour_take": "App lenkainak tuah",
-    "tour_take_desc": "AlloFlow hmun kip lamhruai zohnak. Lenkainak catlap in ṭhen zeipaoh ah per."
+    "tour_take_desc": "AlloFlow hmun kip lamhruai zohnak. Lenkainak catlap in ṭhen zeipaoh ah per.",
+    "setup_wizard": "Remhnak bawmtu"
   },
   "about": {
     "title": "About AlloFlow",
@@ -28588,7 +28708,27 @@
     "book_expand": "Rian langhter",
     "book_delete": "Hmunhma mark cauk in hloh",
     "book_empty": "Khon ciami mark a um rih lo. Apnak cheukhat mark pe law hi cazin khah awkah \"💾 Mark pekmi dihlak khon\" asiloah tlar pakhat cio i \"Mark cauk ah khon\" button hmet.",
-    "rehearsal_material": "Cawn hnik ding lamhruainak hna"
+    "rehearsal_material": "Cawn hnik ding lamhruainak hna",
+    "ph_course": "tahchunhnak, Tang 4 Kanan",
+    "ph_sender": "tahchunhnak, Pu Alvarez",
+    "ph_student_note": "tahchunhnak, [Student] nih hawikom biaruahnak ah ruahnak ṭha ngai a rak chuahpi.",
+    "ph_family_action": "tahchunhnak, Zaangfahnak in Zarhpini hlanah ca rel cazin ah min thu in kuat ṭhan, asiloah phone chawnh na duh deuh ahcun ka theihter.",
+    "ph_lesson_topic": "tahchunhnak, Kehlan tampi ṭhenkhat kanan cawnnak le chuah cheknak",
+    "ph_video_title": "tahchunhnak, Ti Virvel A Cawlh Ning",
+    "ph_transcript": "Biahalnak le phi tawh ser awkah transcript tlar hna hikaah benh...",
+    "ph_concepts": "tahchunhnak, A khatmi ṭhenkhat kanan, vawlei hnihnak, lungkheng tehte",
+    "ph_interests": "tahchunhnak, Bawhlung, changreu emh, video games, Casco Bay tipi kaiṭum",
+    "ph_objective": "tahchunhnak, A ruang le a phichuak tahchunhnak pakhat he fianter",
+    "ph_criteria": "tahchunhnak, Tlangpi ruahnak fiannak, Hram tehte, Ralchanh ruahnak, Ca ṭial ning",
+    "ph_writing_sample": "Ṭhatnak (Glow), Ṭhanconak (Grow), le Hmailei Kehlan ṭial awkah min hlonhmi siangngakchia ca hikaah benh...",
+    "ph_standard": "tahchunhnak, MS-PS1-4: Thil thianghlim pakhat i a hme tete cawlh ning, linhnak, le sining thlennak chim cia khawhmi model ser...",
+    "ph_dok_topic": "tahchunhnak, Civil Rights hram ca hna, Tlar awi ning, Ti virvel",
+    "ph_dok_excerpt": "DOK 1–4 biahalnak hna hram bunh awkah ca tawi asiloah khaan thudik biapi hna hikaah benh...",
+    "ph_unit_topics": "tahchunhnak, Ṭhenkhat kanan, Nungnak hmun, American Revolution",
+    "ph_vocab_words": "tahchunhnak, cunglei nambat, tanglei nambat, a khatmi, tahfung",
+    "ph_unit_title": "tahchunhnak, Ṭhen 4 A Khatmi Ṭhenkhat Kanan",
+    "ph_coach_topic": "tahchunhnak, A khatmi ṭhenkhat kanan, Harriet Tubman, Lungkheng capar remh ṭhannak",
+    "ph_learner_seat": "tahchunhnak, Ṭhutnak 14 asiloah Cawngtu A"
   },
   "report_writer": {
     "loading": "Loading Tlangtlanglam Writer...",
@@ -29336,7 +29476,9 @@
     "set_aside_cancel": "Ngol",
     "set_aside_note": "Clinician nih a dangte ah chiahmi: {reason}",
     "set_aside_undo": "Kirter ṭhan",
-    "set_aside_count": "Clinician nih a ruang pakhat cio he a dangte ah chiahmi AI a si lomi hmuhmi {count}."
+    "set_aside_count": "Clinician nih a ruang pakhat cio he a dangte ah chiahmi AI a si lomi hmuhmi {count}.",
+    "toast_json_size_limit": "Report JSON cu 2 MB rikhiah a luan",
+    "toast_could_not_read_file": "File rel khawh a si lo"
   },
   "learning_hub": {
     "title": "Cawnnak Hriamnam",
@@ -30952,7 +31094,10 @@
     "vision_model_hint": "(hmanthlak zohfelnak / OCR)",
     "vision_model_label": "Hmuhnak Model",
     "wolfram_unused_note": "Thilri pakhat hmanh nih hihi a hmang rih lo. Hi seh thilri lawngah chiah a si; hloh awkah bawm kha thianh.",
-    "personal_key_notice": "Na tawh cu nangmah pumpak hman ding lawng a si. Siangngakchia pawl nih AI cu nan sianginn Gemini hmangin, nan sianginn peng hnatlaknak he an hman awk a si."
+    "personal_key_notice": "Na tawh cu nangmah pumpak hman ding lawng a si. Siangngakchia pawl nih AI cu nan sianginn Gemini hmangin, nan sianginn peng hnatlaknak he an hman awk a si.",
+    "key_terms_education": "Google AI Studio cu Google Workspace for Education thawngpang tawlrelnak hnatlaknak (DPA) lengah a ummi rianṭuannak dang a si. A tawh hna nih a dang tein Gemini Developer API zulhphung an hman. Man lo US dirhmun ah minung nih biahalnak le bialehnak hna an zoh ṭhan khawh. Google nih a seh ṭhanchoter nak caah a hman khawh. Tangka peknak on hmanh ah siangngakchia hngalh khawhnak thawngpang zeihmanh kuat hrimhrim hlah.",
+    "key_terms_link": "Google i Gemini API zulhphung hna rel",
+    "key_terms_unlocked": "Hi zohnak seh nih hin tawh cu thuh lo tein a khumh khawh. Hnatlakpi mi mah pumpak seh lawng hmang law, na hman dih hnuah na tawh hlonh."
   },
   "diff_view": {
     "title": "Source PDF ↔ Remediated HTML · Diff",
@@ -32510,7 +32655,19 @@
       "transfer_reflection": "Hmannak ruahṭhannak",
       "voice": "Aw",
       "wikisource": "Wikisource"
-    }
+    },
+    "cinematic_studio_title": "Cinematic Studio",
+    "submission_inbox_title": "Submission inbox",
+    "reading_no_match": "I could not find a strong match yet",
+    "reading_match": "I found a good match",
+    "reading_index_loading": "Cauk cazin khawmhmi cu a thun lio a si rih. Cu tlangtar cu chikkhat hnu ah hneksak ṭhan.",
+    "stem_named_unavailable": "This build cannot jump straight to a named tool.",
+    "stem_name_prompt": "Name a tool and I can go straight to it.",
+    "stem_catalog_unavailable": "The tool catalog was not available, so browse the list.",
+    "word_sounds_goal_request": "Opening Word Sounds with your goals in Describe your goals. Press Suggest a lesson, then review it before using it.",
+    "canvas_setup_request": "Opening AI setup. The first card explains using AlloFlow inside Gemini Canvas with no setup.",
+    "block_suggestions_request": "Opening Document Builder. Look for Block suggestions in the highlighted panel near the top.",
+    "poll_review_before_broadcast": "Review it before you broadcast. Nothing has been sent."
   },
   "palette": {
     "aria": "AlloFlow command palette",
@@ -32574,7 +32731,7 @@
     "expand_progress": "Expand progress details",
     "minimize_progress": "Minimize progress to a compact tab",
     "progress_failed": "failed",
-    "progress_left": "left",
+    "progress_left": "a tangmi",
     "progress_paused": "Paused",
     "progress_ready": "ready",
     "row_failed": "failed",
@@ -35857,7 +36014,12 @@
       "left_out_add_teacher_copy": "Cachimtu copy khumh",
       "left_out_interactive": "(i pehtlaihmi: amah hriam in leng chuahmi)",
       "left_out_details": "Fianternak",
-      "left_out_dismiss": "Hi theihternak thup"
+      "left_out_dismiss": "Hi theihternak thup",
+      "preview_estimate": "Zohcia tuakning",
+      "preview_pages": "Zohcia cahmai pawl",
+      "print_page_hint": "Zohcia cahmai pawl cu tuakning men an si. Print chuahnak tukverh chungah a donghnak cahmai zat chek.",
+      "review_resources": "Thilri pawl zohfel ({total} chungin {included})",
+      "more_tabs": "Tab dang pawl"
     },
     "ims_student_copy_only": "IMS package nih siangngakchia copy lawng a chiah. Cachin lawng ṭhen pawl, tahchunhnak lehnak tawh (answer key) asiloah cawnnak khuakhannak pawl cu chuah an si. Cachin biahthup copy caah Download HTML hmang law.",
     "worksheet_page_per_activity": "Cawnnak rian kip catlap thar ah thawk",
@@ -36419,7 +36581,14 @@
     "offline_hint": "Remhnak nih hrawmhnak a phit. Hi thilri nih draft a chiah khawh. Hrawmh hlanah na rianṭuan zohfel.",
     "offline_withheld": "Hi caṭial hi a changtu na pekmi le print tuahmi in chiah taan a si.",
     "offline_shared": "Hi caṭial hi telh a si lai. Hmai ta copy hna nih cu caan i na hrawmhmi an chiah.",
-    "offline_app_goal": "AlloFlow chungah game le XP tinhmi hna lim. Hi cakuat asiloah offline cazin ah an tel lo."
+    "offline_app_goal": "AlloFlow chungah game le XP tinhmi hna lim. Hi cakuat asiloah offline cazin ah an tel lo.",
+    "audio_muted": "Aw a phit. Ngaih awkah AlloFlow chungah thanpi in relnak on.",
+    "audio_unavailable": "Thanpi in relnak atu cu hman khawh a si lo. I zuam ṭhan asiloah thlalang cung i ca hi rel.",
+    "listen_to_task": "Rianṭuan ding ngai",
+    "offline_html": "intanet um lo lio hman ding (HTML)",
+    "open_picture": "Hmanthlak ong",
+    "save_checklist": "Zohfelnak cazin khumh",
+    "short_goal": "Cawnnak tinhmi tawi"
   },
   "universal": {
     "title": "Zapi Timhtuahnak",
@@ -42849,7 +43018,8 @@
     "role_teacher_lower": "cawnpiaktu hna",
     "section_all": "Di hlir",
     "read_a_book": "Cauk pakhat rel",
-    "explore_a_lab": "Lab pakhat zohhliah"
+    "explore_a_lab": "Lab pakhat zohhliah",
+    "ai_tools_unavailable": "AI a herhmi hmanrua pawl cu hi caan chungah thuh an si."
   },
   "lesson_import": {
     "activities_description": "Slides and source material import, but proprietary polls, word clouds, drawing prompts, AI feedback, and response data do not. Recreate those as AlloFlow activities, then launch them from the Live Dashboard while teaching.",
@@ -48000,7 +48170,28 @@
     "toast_sequence_loaded": "Aa peh ning load cang!",
     "toast_sequence_delete_unavailable": "Device chiahnak hman khawh lo caah khumhmi aa peh ning hloh khawh a si lo.",
     "toast_translation_failed": "Lehnak a tlamtling lo: {error}",
-    "toast_blank_story_started": "A lawngmi cahmai 3 tuanbia thok cang. Cahmai pakhat cio ah ca remh asiloah hmanthlak/hmelchunhnak chap."
+    "toast_blank_story_started": "A lawngmi cahmai 3 tuanbia thok cang. Cahmai pakhat cio ah ca remh asiloah hmanthlak/hmelchunhnak chap.",
+    "vs_open_aria": "Hmuh Khawhmi Bawmhnak le Rianṭuannak Zohfelnak ong",
+    "vs_exported_html_toast": "Script um lo print khawhmi HTML chuah cang ({file})",
+    "vs_back_quick_boards_aria": "Quick Boards ah kir ṭhan",
+    "vs_tools_group_aria": "Hmuh khawhmi bawmhnak hmanrua hna",
+    "vs_learner_code_aria": "Cawngtu code min thup",
+    "vs_language_aria": "Hmuh khawhmi bawmhnak holh",
+    "vs_first_panel_aria": "Hmasa-Cun hmasa panel min",
+    "vs_then_panel_aria": "Hmasa-Cun cun panel min",
+    "vs_export_first_then_aria": "Print khawhmi Hmasa-Cun HTML chuah",
+    "vs_schedule_title_aria": "Nitin hmuh khawhmi cazin tlangtar",
+    "vs_schedule_steps_aria": "Nitin hmuh khawhmi cazin kehlan hna",
+    "vs_export_schedule_aria": "Print khawhmi Nitin Hmuh Khawhmi Cazin HTML chuah",
+    "vs_reinforcement_target_aria": "Thazang peknak tinhmi",
+    "vs_token_goal_aria": "Token tinhmi ṭha",
+    "vs_token_slot_aria": "Hmuh khawhmi token hmun {index} / {total}",
+    "vs_export_token_aria": "Print khawhmi Token Economy HTML chuah",
+    "vs_ta_title_aria": "Rianṭuannak zohfelnak tlangtar",
+    "vs_chaining_method_aria": "Pehzulh ning",
+    "vs_ta_steps_aria": "Rianṭuannak zohfelnak kehlan hna",
+    "vs_ta_step_prompt_aria": "Kehlan {step} {trial} bawmhnak dot",
+    "vs_export_ta_aria": "Print khawhmi Rianṭuannak Zohfelnak Data Sheet HTML chuah"
   },
   "identifier_redaction": {
     "a11y_review_what_ai_receives": "Review what AI receives",
@@ -55931,7 +56122,55 @@
     "packet_word_work": "Offline biafang cawn ṭhan",
     "packet_work_tip": "Cawnnak biafang pawl thim, cun bawm download. Kir ṭhanmi file pawl le code min cazin cu Phichuak fonhnak chungah ong. Na thim tik lawngah a dihlak hi tab ah a ra kir lai.",
     "packet_prepare": "Bawm pakhat timhtuah",
-    "packet_review": "Phichuak fonh"
+    "packet_review": "Phichuak fonh",
+    "guide_more_tasks": "Cawnpiaknak rian tam deuh",
+    "guide_hide_tasks": "Cawnpiaknak rian pawl thup",
+    "start_material_hint": "Ca kop-khumh, file thun, asiloah link maw tlangtar hmang.",
+    "start_tool_hint": "Capar um loin biafang, quiz, asiloah kanaan hneksak.",
+    "resume_lesson": "Cawnnak peh",
+    "example_kept_work": "Na rian cu hika ah a um rih. Tahchunhnak hneksak awkah cawnnak thar thok.",
+    "replace_source_sample": "Hi tahchunhnak capar he na ca thleng lai maw?",
+    "delivery_stale": "Cawnnak aa thleng cang. Cazin zohfel law thilri pawl thim ṭhan.",
+    "delivery_no_document": "Capar zohcia dingah «Ca Sertu» tiah hmelchunhmi thilri pakhat tal thim.",
+    "delivery_unavailable": "Hi thimmi caah siangngakchia link a um lo. «Siangngakchia Link» tiah hmelchunhmi thilri pawl thim asiloah capar zohcia hmang.",
+    "delivery_limit": "Thilri tlawm deuh thim. Siangngakchia link pakhat ah pehtlaihmi carelmi le tuahsernak pawl telh in 25 tiang a telh khawh.",
+    "delivery_cross_unit": "Pehtlaihmi thilri pakhat cu unit dang ta a si. Zohfel awkah «Unit Dihlak» ah thleng asiloah amah a herhmi tuahsernak thim lonak tuah.",
+    "delivery_count": "{total} chungin {selected} thimmi",
+    "delivery_scope": "Na thimmi pawl cu capar zohcia le siangngakchia link pawl ah hman a si. Tuahnak dang pawl nih anmah remhnak an ngei lai.",
+    "delivery_select": "Thilri pawl thim",
+    "delivery_student_only": "Siangngakchia thilri pawl thim",
+    "reset": "Thok ṭhan",
+    "glossary_builtin_opt": "Chungah um ciami Biafang Sulam (Internet um lo)",
+    "done_customizing": "Mah duhning remh a dih cang",
+    "more_settings": "Remhnak tam deuh",
+    "writer_options": "Biafang, lamhruainak, tehfung le carelnak dirhmun",
+    "separate_source_level": "Hi capar pakhat te caah tang dang chiah",
+    "write_ai_target_grade_prefix": "Ṭialmi dirhmun:",
+    "open_source_editor": "Remhnak tling ong",
+    "upload_formats": "Capar, slide, kanaan cazin, hmanthlak, aw asiloah video file hika ah thlak, asiloah file pakhat thim.",
+    "diff_pick_tool": "Hi tang pawl hman awkah «Thim ding tam deuh» chungin tuahsernak pakhat thim.",
+    "diff_targets": "Thimmi tuahsernak pakhat cio cu {grades} caah ser.",
+    "saved_default_active": "Khumh ciami khaan hman tawnmi: {grade} · {lang}",
+    "defaults_saved": "{grade} · {lang} cu na Cawnnak Hmanthlak hman tawnmi ah khumh a si cang.",
+    "save_my_default": "{grade} · {lang} hi hman tawnmi ah khumh",
+    "blueprint_refine_summary": "AlloBot he remh ṭha",
+    "blueprint_refine_draft": "Ruangpum",
+    "blueprint_add_more_label": "AlloBot he hi Timhtuahnak Hram ah chap asiloah thleng. Cun «Timhtuahnak tuah» thim ṭhan: a lim ciami thilri pawl cu chiah cia an si.",
+    "blueprint_refine_label": "AlloBot he hi Timhtuahnak Hram remh ṭha (asiloah biahalnak le remhnak thlen awkah Biaruahnak ong):",
+    "blueprint_add_more_placeholder": "tahchunhnak, \"Caan Tlar pakhat chap\", \"quiz pahnihnak chap\", asiloah \"quiz kha DBQ in thleng\"",
+    "blueprint_refine_placeholder": "tahchunhnak, \"quiz kha DBQ in thleng\", \"Caan Tlar pakhat chap\", asiloah \"carel hngalhthiamnak ah lung pe tam deuh\"",
+    "blueprint_refine_cta": "Timhtuahnak Hram Remh Ṭha",
+    "more_tool_options_aria": "{tool} caah thim ding pawl mah duhning in remh",
+    "delivery_attached": "Siangngakchia link ah {titles} zong aa tel.",
+    "delivery_hint": "Thilri le dirhmun pawl thim",
+    "research_settings": "Remhnak pawl",
+    "plan_review_passage": "Timhtuahmi tuahsernak pawl ser hlanah capar thar zohfel ta.",
+    "use_one_tool": "Hmanrua pakhat hmang",
+    "add_material_cta": "Thilri chap →",
+    "choose_tool_cta": "Hmanrua pakhat thim →",
+    "dbq_focus_placeholder": "tahchunhnak, Federalists le Anti-Federalists",
+    "social_story_focus_placeholder": "tahchunhnak, mah caan hngah, bawmhnak hal",
+    "standards_placeholder": "tahchunhnak, NGSS MS-LS1-6, CCSS.ELA-LITERACY.RI.5.2"
   },
   "submission_inbox": {
     "student_drawing": "Siangngakchia suaimi zuk",
@@ -59068,7 +59307,8 @@
     "find_resource": "Thilri pakhat kawl",
     "result_count": "Hmuhmi thilri hna: {count}",
     "no_results": "Aa tlakmi thilri a um lo",
-    "show_more": "Tam deuh langhter"
+    "show_more": "Tam deuh langhter",
+    "next_activity": "A chang tuahsernak"
   },
   "help_menu": {
     "explain": "Hi nih zei dah a tuah?",
@@ -62959,7 +63199,8 @@
     "type_label": "Caan tlar phun",
     "urgent_short": "ap caan ≤14d",
     "vault_locked": "Caan tlar hna chap hlanah A Biapi Riantuannak Hmun vault ong.",
-    "vault_locked_banner": "A Biapi Riantuannak Hmun khar a si. Caan tlar hna chap asiloah remh hlanah ong."
+    "vault_locked_banner": "A Biapi Riantuannak Hmun khar a si. Caan tlar hna chap asiloah remh hlanah ong.",
+    "import_read_error": "Luhpinak a tlamtling lo: rel palhnak"
   },
   "timeline_studio": {
     "ai_off": "AI a um lo tikah kut in caan tlar sernak a rian a ṭuan ko.",
@@ -63709,7 +63950,10 @@
       "transfer_failed": "Report Ṭialtu kuatnak a tlamtling kho lo."
     },
     "print_packet_aria": "Bungh print tuah — clinic zohfelnak report",
-    "print_packet_title": "Clinic report chungah paste tuah awkah session i amah tein a tlingmi a nak le a rang PDF/print a ser."
+    "print_packet_title": "Clinic report chungah paste tuah awkah session i amah tein a tlingmi a nak le a rang PDF/print a ser.",
+    "incomplete_saved_toast": "A tling lomi cheknak cazin sullam fianternak um loin khumh cang.",
+    "generate_all_outputs_aria": "A chuak panel panga zapi rual in ser",
+    "generate_all_outputs_title": "IEP tinhmi + remhpiaknak + chungkhar ca + cachimtu pekṭhannak + zohfelnak khuakhan rual in tuah"
   },
   "rl": {
     "eng": {
@@ -64036,5 +64280,23 @@
     "language_hint": "Holhnak le relnak lei khiah. Na biafang a kilven.",
     "stop_reading": "Rel dihter",
     "back_to_prompt": "Kaihruai ah kir ṭhan"
+  },
+  "change_review": {
+    "passage": "Capar pawl tahchunh",
+    "updated_draft": "Na ruangpum aa thleng cang. A thar bik ca cu ruahnak cheuhmi capar he tahchunh.",
+    "keep": "A hram chiah",
+    "save": "Thlennak pawl khumh",
+    "saved": "Capar thar khumh a si cang.",
+    "restored": "A hram capar chiah ṭhan a si cang.",
+    "undo": "Thlennak kirter",
+    "redo": "Capar thar hmang ṭhan",
+    "no_text": "Ca a um lo",
+    "spacing": "Karlak lawng asiloah tlar thennak lawng aa thleng.",
+    "no_changes": "Ca aa thleng lo.",
+    "show_full": "Ca dihlak langhter",
+    "show_edits": "Ca then pawl langhter",
+    "excerpts": "Aa thleng lomi ca tawihter a si",
+    "jump_before": "A hram ca zoh",
+    "jump_after": "Ruahnak cheuhmi ca zoh"
   }
 }

@@ -7082,7 +7082,12 @@
     "mic_gate_cancel": "나중에",
     "mic_gate_confirm": "마이크 켜기",
     "mic_gate_anyway": "그래도 켜기",
-    "mic_gate_left_off": "마이크를 끈 상태로 유지했습니다."
+    "mic_gate_left_off": "마이크를 끈 상태로 유지했습니다.",
+    "practice_files": "빠른 연습 파일",
+    "practice_web_hint": "처음에는 인터넷에 연결하세요. 오프라인으로 사용하려면 실행기와 연습 파일을 각각 저장하세요.",
+    "practice_desktop_hint": "이 기기에 연습 도구가 포함되어 있습니다. 오프라인으로 사용하려면 연습 파일을 저장하세요.",
+    "practice_open_saved": "저장된 연습 파일 열기",
+    "practice_same_tab": "이 탭에서 도구 열기"
   },
   "guided": {
     "indicator_title": "안내 모드",
@@ -15713,7 +15718,8 @@
     "vowel_marks_on": "모음 부호: 켜짐",
     "vowel_marks_off": "모음 부호: 꺼짐",
     "edit_transliteration_lang_aria": "{term}의 {lang} 발음 표기 편집",
-    "transliteration_placeholder": "로마자 발음 안내"
+    "transliteration_placeholder": "로마자 발음 안내",
+    "sort_filter": "정렬 및 필터"
   },
   "text_tools": {
     "click_to_add": "클릭 에 추가 에 용어집",
@@ -17771,7 +17777,16 @@
     "compare_more_options": "옵션 더 보기",
     "side_by_side_languages": "{first} + {second} 나란히 보기",
     "compact_audio_fast_tip": "클라우드 사용량 소진 없이 더 빠르게 영어를 준비하고 싶으신가요?",
-    "compact_audio_use_fast": "Heart Fast 사용하기 (~2.3 MB)"
+    "compact_audio_use_fast": "Heart Fast 사용하기 (~2.3 MB)",
+    "role_linked_original": "저장된 원문이 연결되어 있습니다. 공유하기 전에 비교해 보세요.",
+    "role_source_unverified": "저장된 출처를 확인할 수 없습니다. 공유하기 전에 확인하세요.",
+    "role_source_ambiguous": "이 참조와 일치하는 출처가 둘 이상입니다. 공유하기 전에 저장된 읽기 자료를 확인하세요.",
+    "review_saved_readings": "저장된 읽기 자료 비교",
+    "review_choose_reading": "저장된 읽기 자료 선택",
+    "review_selected_reading": "선택한 읽기 자료",
+    "review_source_help": "수업에서 일치하는 읽기 자료를 열거나 원문을 추가하세요. 그런 다음 공유하기 전에 두 버전을 모두 검토하세요.",
+    "student_source_missing": "원문이 저장되지 않았습니다.",
+    "offline_reading_downloaded": "오프라인 읽기용 사본 HTML이 다운로드되었습니다."
   },
   "quiz": {
     "live_student": {
@@ -18239,7 +18254,8 @@
       "saving": "답안을 저장하는 중…",
       "submission_failed": "이 브라우저에서 저장하지 못해 평가가 제출되지 않았습니다. 이 페이지를 열어 두고 임시 저장본을 다운로드하거나, 로컬 저장이 가능해지면 제출을 다시 시도하세요.",
       "unsaved": "가장 최근 답안이 이 기기에 저장되지 않았습니다.",
-      "use_saved": "저장된 답안 사용"
+      "use_saved": "저장된 답안 사용",
+      "label": "퀴즈 초안"
     },
     "earlier_version_note": "이 과제의 이전 버전에서 저장한 작업을 다운로드할 수 있습니다. 문제가 바뀌었으므로 이 답안은 따로 보관되어 있습니다.",
     "earlier_work_note": "이 문제 세트에 대해 이전에 저장한 작업이 있습니다. 다른 과제나 이전 버전의 것일 수 있어서 이번 시도에는 추가하지 않았습니다.",
@@ -18419,7 +18435,8 @@
       "confidence_need_support": "도움이 필요해요",
       "confidence_unsure_now": "확신이 없어요",
       "selected": "선택됨",
-      "skipped": "응답 건너뜀"
+      "skipped": "응답 건너뜀",
+      "next_unanswered": "다음 미응답 문항"
     },
     "student_view_help": "아래 문항에 답해 보세요. 제출하기 전에 답안을 다시 검토할 수 있어요.",
     "student_view_title": "나의 평가",
@@ -19091,7 +19108,58 @@
     "download_my_portfolio": "내 포트폴리오 다운로드",
     "puzzle_loading": "퍼즐 챌린지를 불러오는 중입니다. 준비되면 자동으로 열립니다.",
     "puzzle_load_failed": "퍼즐 챌린지를 불러올 수 없습니다. 연결을 확인하고 다시 시도하세요.",
-    "concept_quest_card_description": "평가 문제에 답해 턴제 전투에서 승리하고 지도를 탐험하며 최종 보스를 물리치세요."
+    "concept_quest_card_description": "평가 문제에 답해 턴제 전투에서 승리하고 지도를 탐험하며 최종 보스를 물리치세요.",
+    "teacher_actions": "발표, 실행, 편집 및 정답지",
+    "change_review": {
+      "conflict": "정답 텍스트와 저장된 보기 번호가 서로 다릅니다. 이 문항의 정답을 확인하세요.",
+      "review_suggestion": "Q{n} 추천 정답 검토",
+      "check": "Q{n}만 확인",
+      "rewrite": "Q{n}만 다시 작성",
+      "correct": "Q{n} 정답 수정",
+      "compare": "변경 사항 비교",
+      "all": "전체 평가 수정",
+      "whole_warning": "모든 문항, 보기, 해설이 다시 작성될 수 있습니다. 저장하기 전에 제안된 평가를 비교할 수 있습니다.",
+      "media": "포함된 파일",
+      "type": "문항 유형",
+      "prompt": "문항",
+      "position": "정답 보기 번호",
+      "answers": "정답",
+      "explanation": "해설",
+      "rationale": "근거",
+      "feedback": "피드백",
+      "option_feedback": "각 보기별 피드백",
+      "previous_check": "이전 사실 확인",
+      "verdict": "검증 상태",
+      "concept": "개념",
+      "updated": "{name} (업데이트됨)",
+      "question": "문항 {n}",
+      "all_title": "전체 평가 검토",
+      "item_title": "문항 {n}의 변경 사항 검토",
+      "count": "{changed}개 문항이 변경되었거나 추가되었습니다. 저장하기 전에 모든 변경 사항을 검토하세요.",
+      "limited": "문항 {n}만 변경됩니다. 다른 모든 문항은 그대로 유지됩니다.",
+      "verify_note": "해설과 보기 피드백이 여전히 정답과 맞는지 확인하세요. 새 정답을 검증하려면 사실 확인을 다시 실행하세요.",
+      "drafted": "이전 확인에서 이 해설 초안을 제공했습니다. 학생들과 공유하기 전에 수정하세요.",
+      "reuse": "이전 확인 내용을 초안으로 사용",
+      "restore_note": "기존 해설 사용",
+      "removal": "삭제될 해설이나 피드백을 확인했습니다.",
+      "stale": "검토하는 동안 이 문항이나 평가가 변경되었습니다. 이 비교 창을 닫고 다시 시작하세요.",
+      "saving": "저장 중…",
+      "save_all": "모든 변경 사항 저장",
+      "failed": "변경 사항을 확인할 수 없습니다. 현재 작업 내용은 유지되었습니다. 문항을 다시 열어 재시도하세요.",
+      "invalid": "제안된 문항이 정답지 또는 형식 검사를 통과하지 못했습니다. 기존 평가가 유지되었습니다.",
+      "restored": "원본으로 복원되었습니다.",
+      "unconfirmed": "변경 사항이 아직 확인되지 않았습니다. 다시 시도하기 전에 현재 문항을 확인하세요.",
+      "saved_all": "이 평가에 변경 사항을 적용했습니다.",
+      "saved": "문항 {n}에 변경 사항을 적용했습니다.",
+      "undo_all": "모든 변경 실행 취소",
+      "undo": "문항 {n} 실행 취소",
+      "incomplete": "응답이 불완전하거나 문항 구성이 바뀌었습니다. 기존 평가가 유지되었습니다.",
+      "compare_checks": "Q{n} 확인 결과 비교",
+      "earlier_check": "이전 문구 사용",
+      "latest_check": "최신 문구 사용",
+      "check_diff": "사실 확인 문구",
+      "note_only": "학생들과 공유하기 전에 해설을 검토하세요. 여기에서 저장하면 현재 정답과 최신 확인 결과가 유지됩니다."
+    }
   },
   "outline": {
     "title": "시각 조직자",
@@ -19996,7 +20064,28 @@
     "adapt_only_original": "원문에만 있음",
     "adapt_only_adapted": "조정본에만 있음",
     "adapt_review_more": "외 {count}개 더 보기",
-    "edit_original_note": "원문을 수정하면 원본 지문이 바뀝니다. 별도의 사본을 만들려면 ‘완료’를 선택한 뒤 읽기 수준을 조정하세요."
+    "edit_original_note": "원문을 수정하면 원본 지문이 바뀝니다. 별도의 사본을 만들려면 ‘완료’를 선택한 뒤 읽기 수준을 조정하세요.",
+    "fit_both": "두 가지 추정치",
+    "fit_review": "읽기 난이도 요구",
+    "fit_status_above": "목표보다 높음",
+    "fit_status_within": "목표 범위 내",
+    "fit_status_below": "목표보다 낮음",
+    "fit_reference": "목표 범위 {range}",
+    "fit_details": "문장 및 단어 평균",
+    "fit_next": "이렇게 해 보세요",
+    "fit_split": "긴 문장에서는 각 생각 단위가 끝날 때마다 멈추고, 계속하기 전에 학생들에게 내용을 다시 말해 보게 하세요.",
+    "fit_term": "읽기 전에 예시와 함께 “{term}”을(를) 소개하고, 학생들이 글의 맥락 속에서 찾아보게 하세요.",
+    "fit_background": "읽기 전에 학생들이 “{term}”에 대해 이미 무엇을 알고 있는지 물어보세요.",
+    "fit_background_general": "중심 생각을 먼저 훑어보고 어떤 단어에 설명이 필요한지 물어보세요.",
+    "fit_connect": "학생들에게 “{term}”을(를) 자신의 말로 설명해 보게 하세요.",
+    "fit_extend": "어떤 세부 내용이 중심 생각을 뒷받침하며 서로 어떻게 연결되는지 학생들에게 물어보세요.",
+    "fit_contrast": "두 추정치가 서로 다릅니다.",
+    "fit_checked": "상세 확인",
+    "fit_check_first": "지문을 수정할지 결정하기 전에, 학생들에게 짧은 구절을 자신의 말로 바꾸어 말해 보게 하세요.",
+    "fit_average_words": "문장당 평균 단어 수는 {value}개입니다. 약 {max}개 이하를 목표로 하세요.",
+    "fit_average_syllables": "단어당 평균 음절 수는 {value}개입니다. 약 {max}개 이하를 목표로 하세요.",
+    "brief_html_downloaded": "분석 요약 HTML이 다운로드되었습니다.",
+    "reading_copy_html_downloaded": "읽기용 사본 HTML이 다운로드되었습니다."
   },
   "udl_advice": {
     "title": "UDL 전략",
@@ -24778,7 +24867,8 @@
     "ppt_skipped": "자료 {count}개는 슬라이드 형식이 없어 발표 자료에서 제외되었어요: {titles}. 해당 자료는 HTML 내보내기를 이용해 주세요.",
     "ppt_teacher_only_left_out": "학생용 발표 자료이므로 교사용 자료 {count}개가 제외되었어요: {titles}. 포함하려면 교사용 정답을 켜 주세요.",
     "qti_images_omitted": "그림 {count}개를 패키지에 담지 못했어요(퀴즈 안에 저장된 그림만 함께 이동할 수 있어요). 따라서 해당 문제나 선택지는 그림 없이 표시돼요.",
-    "qti_images_packaged": "그림 {count}개가 이 QTI 파일에 함께 담겼어요. 일부 LMS는 퀴즈 그림을 가져오지 않으므로 가져온 뒤에 꼭 확인해 주세요."
+    "qti_images_packaged": "그림 {count}개가 이 QTI 파일에 함께 담겼어요. 일부 LMS는 퀴즈 그림을 가져오지 않으므로 가져온 뒤에 꼭 확인해 주세요.",
+    "ims_key_strip_stopped": "IMS 내보내기가 중단되었습니다: 교사용 정답지가 제거되었는지 확인할 수 없습니다."
   },
   "output": {
     "this_activity": "이 활동",
@@ -25400,12 +25490,25 @@
       "desktop_title": "데스크톱 LAN, 로컬 미리보기, 교육구 서버",
       "desktop": "접근 가능한 로컬 네트워크에서 수업하려면 데스크톱 제어 센터에서 LAN을 선택하세요. Wi-Fi 이름이 같아도 연결된다는 보장은 없습니다. 로컬 미리보기는 혼자 연습할 때만 사용하세요. 교육구 서버는 추후 지원 예정입니다.",
       "offline_title": "실시간 연결 불필요",
-      "offline": "개별 학습에는 아래의 수업 파일이나 인쇄 자료를 사용하세요. 학생은 자신의 속도에 맞게 학습합니다. 실시간 명단이나 자동 과제 제출 기능은 없습니다."
+      "offline": "개별 학습에는 아래의 수업 파일이나 인쇄 자료를 사용하세요. 학생은 자신의 속도에 맞게 학습합니다. 실시간 명단이나 자동 과제 제출 기능은 없습니다.",
+      "canvas_help": "Google의 Canvas 공유 안내",
+      "canvas_materials": "여기서는 공개 수업 자료만 사용하세요. 이름과 학생 기록은 제외하세요.",
+      "canvas_options": "학생 과제에는 오프라인 패킷 또는 교육구에서 관리하는 Apps Script 메일박스나 도메인 포털을 선택하세요.",
+      "canvas_public": "이 다중 사용자 Canvas 앱의 공개 링크가 있는 사람은 누구나 공유 데이터를 보거나 변경할 수 있습니다. 교육구는 이 Canvas 데이터베이스를 관리하지 않습니다."
     },
     "how_to_share_badge": "어떻게 공유할까요?",
     "section_canvas_live": "Gemini Canvas 안에서 실시간 수업",
     "section_school_server": "학교 서버 또는 로컬 네트워크",
-    "other_ways_summary": "실시간 수업이나 공유를 위한 기타 방법"
+    "other_ways_summary": "실시간 수업이나 공유를 위한 기타 방법",
+    "switch_check_file": "이동하기 전에 파일이 다운로드되었는지 확인하세요. 현재 작업을 계속 열어 두려면 취소하세요.",
+    "switch_join": "새 수업 참여",
+    "switch_join_title": "새 수업에 참여할 준비가 되었나요?",
+    "switch_save_file": "내 작업 저장",
+    "switch_save_message": "새 수업에 참여하면 이 탭의 자료와 답안이 바뀝니다. 이미 저장한 파일은 기기에 그대로 남습니다.",
+    "switch_save_title": "수업을 전환하기 전에 작업을 저장할까요?",
+    "switch_without_saving": "저장하지 않고 참여",
+    "timer_paused": "일시 정지됨",
+    "timer_sync_failed": "수업 타이머를 동기화하지 못했습니다. 연결을 확인한 다음 일시 정지했다가 다시 시작하세요."
   },
   "student": {
     "save_banner_title": "내 진행 상황 저장",
@@ -29642,7 +29745,23 @@
       "your_cast_is_ready": "등장인물 준비가 완료되었습니다."
     },
     "xp_boost_active": "{activeXpMultiplier}배 XP 부스트",
-    "xp_to_go": "남은 경험치 {remaining} XP ({percent}%)"
+    "xp_to_go": "남은 경험치 {remaining} XP ({percent}%)",
+    "class_vote_ai_disabled_toast": "학생 AI가 비활성화된 동안 학급 투표는 켜진 상태로 유지됩니다(개별 학생 모험을 사용하려면 세션 설정에서 학생 AI를 활성화하세요).",
+    "teacher_key_panel_aria": "교사 전용 정답지 및 오개념",
+    "filter_source_paragraphs_aria": "원문 읽기 문단 필터링",
+    "filter_source_placeholder": "키워드 또는 ¶ 번호 찾기...",
+    "clear_source_filter_aria": "원문 문단 필터 지우기",
+    "rationale_placeholder": "선택 사항: ¶__에서 본문은 ...라고 설명하므로 이 선택은 ...을 피합니다",
+    "live_rationale_check_aria": "실시간 근거 확인",
+    "live_draft_check_aria": "실시간 초안 확인",
+    "class_vote_ballot_aria": "학급 투표용지",
+    "send_idea_teacher_aria": "작성한 아이디어를 교사에게 보내기",
+    "write_idea_placeholder": "다음 단계에 대한 아이디어를 적어 보세요...",
+    "write_idea_aria": "다음 단계에 대한 아이디어 작성",
+    "class_ideas_voting_aria": "학급 아이디어 및 순위 선택 투표",
+    "voting_method_aria": "투표 방식",
+    "voting_timer_aria": "투표 타이머",
+    "vote_timer_aria": "투표 시간 타이머"
   },
   "grades": {
     "k": "유치원",
@@ -30326,7 +30445,8 @@
     "guided_resume_short": "안내 이어가기",
     "guided_resume_step": "{n}단계",
     "reading_tools_open": "읽기 도구 열기",
-    "reading_tools_close": "읽기 도구 닫기"
+    "reading_tools_close": "읽기 도구 닫기",
+    "setup_wizard": "설정 마법사"
   },
   "about": {
     "title": "AlloFlow 소개",
@@ -35871,7 +35991,27 @@
     "book_expand": "과제 보기",
     "book_delete": "로컬 성적부에서 삭제",
     "book_empty": "아직 저장된 성적이 없습니다. 제출물을 채점한 뒤 \"💾 채점된 항목 모두 저장\" 또는 각 행의 \"성적부에 저장\" 버튼을 클릭해 목록을 채우세요.",
-    "rehearsal_material": "연습할 안내 내용"
+    "rehearsal_material": "연습할 안내 내용",
+    "ph_course": "예: 4학년 수학",
+    "ph_sender": "예: 알바레스 선생님",
+    "ph_student_note": "예: [Student]은(는) 짝 토론 중에 깊이 있는 의견을 나누었습니다.",
+    "ph_family_action": "예: 금요일까지 독서 기록장에 서명해 보내 주시거나, 전화 통화를 원하시면 알려 주세요.",
+    "ph_lesson_topic": "예: 다단계 분수 연습 및 형성평가",
+    "ph_video_title": "예: 물의 순환은 어떻게 움직일까",
+    "ph_transcript": "질문과 정답지를 생성하려면 대본 문장을 여기에 붙여넣으세요...",
+    "ph_concepts": "예: 크기가 같은 분수, 중력, 설득력 있는 근거",
+    "ph_interests": "예: 축구, 베이킹, 비디오 게임, 캐스코 만의 조수",
+    "ph_objective": "예: 하나의 예를 들어 원인과 결과를 설명하기",
+    "ph_criteria": "예: 주장의 명확성, 1차 사료 근거, 반론 대응, 맞춤법과 문법",
+    "ph_writing_sample": "익명 처리된 학생 글쓰기를 여기에 붙여넣어 잘한 점, 보완할 점, 구체적인 다음 단계를 작성하세요...",
+    "ph_standard": "예: MS-PS1-4: 순물질의 입자 운동, 온도 및 상태 변화를 예측하고 설명하는 모형을 개발한다...",
+    "ph_dok_topic": "예: 시민권 운동 1차 사료, 일차함수의 기울기, 물의 순환",
+    "ph_dok_excerpt": "DOK 1–4 질문의 기준이 될 짧은 발췌문이나 수업 핵심 내용을 붙여넣으세요...",
+    "ph_unit_topics": "예: 분수, 생태계, 미국 독립 혁명",
+    "ph_vocab_words": "예: 분자, 분모, 동치, 기준점",
+    "ph_unit_title": "예: 4단원 크기가 같은 분수",
+    "ph_coach_topic": "예: 크기가 같은 분수, 해리엇 터브먼, 설득하는 글 고쳐 쓰기",
+    "ph_learner_seat": "예: 14번 좌석 또는 학습자 A"
   },
   "report_writer": {
     "loading": "Loading 보고서 Writer...",
@@ -36619,7 +36759,9 @@
     "aria_print_unreviewed_translated_draft": "검토되지 않은 번역 초안 인쇄",
     "print_translated": "인쇄",
     "aria_download_unreviewed_translated_html": "검토되지 않은 번역 HTML 다운로드",
-    "download_html": "HTML"
+    "download_html": "HTML",
+    "toast_json_size_limit": "보고서 JSON이 2 MB 제한을 초과했습니다",
+    "toast_could_not_read_file": "파일을 읽을 수 없습니다"
   },
   "learning_hub": {
     "title": "학습 도구",
@@ -38092,7 +38234,7 @@
     "image_provider_aria": "이미지 생성 서비스",
     "guided_card_canvas_title": "Gemini Canvas 안에서 AlloFlow 사용하기",
     "guided_card_canvas_badge": "설정 불필요",
-    "guided_card_canvas_body": "AI를 쓰는 가장 쉬운 방법: Google Gemini 안에서 AlloFlow를 여세요. Google 계정으로 무료이며, 사용 중인 Gemini 요금제의 일일 한도를 사용합니다(개인, 교육, 유료 요금제 모두 가능). 설치할 것도, 관리할 키도 없습니다.",
+    "guided_card_canvas_body": "공개 수업 자료만 사용하세요. 학생 이름과 기록은 제외하세요. 학교 계정 로그인만으로 공유 Canvas 저장소나 AI 요청에 대한 교육구 승인이 확인되는 것은 아닙니다.",
     "guided_card_canvas_req": "새 탭에서 gemini.google.com을 엽니다. 요금제 정보는 google.com/gemini",
     "guided_back": "뒤로",
     "guided_card_gemini_badge": "추천",
@@ -38118,7 +38260,7 @@
     "gemini_images_note": "Google API 무료 등급에는 이미지 생성이 포함되지 않습니다. 수업, 질문, 번역, 수준 조정, 용어집 등 모든 텍스트 도구는 작동하지만 무언가를 그리는 도구는 무료 키로 작동하지 않습니다.",
     "guided_card_connect_body": "이 컴퓨터에서 이미 LM Studio, Ollama 또는 LocalAI를 사용하고 있나요? 연결하세요.",
     "guided_card_connect_title": "이미 실행 중인 AI 앱",
-    "guided_card_gemini_body": "최상의 품질과 속도를 제공합니다. 무료 키로 Google 클라우드에서 실행되며, 키를 받는 과정을 약 2분 동안 안내해 드립니다.",
+    "guided_card_gemini_body": "Gemini API 키로 연결하세요. 키를 입력하기 전에 별도의 API 약관과 이 기기에서 키를 저장하는 방식을 확인하세요. 프롬프트에 학생 기록을 넣지 마세요.",
     "guided_card_gemini_req": "어디서나 작동 · 인터넷 필요",
     "guided_card_gemini_title": "Google Gemini",
     "guided_card_private_badge": "최고 수준의 개인정보 보호",
@@ -38209,7 +38351,7 @@
     "key_lock_wait": "잘못된 시도가 너무 많아요. 잠시 후 다시 시도해 주세요.",
     "key_terms_age": "각 AI 제공업체는 미성년자 이용과 전송 데이터 처리에 관한 자체 약관을 두고 있어요. 연결하기 전에 꼭 확인해 주세요. AlloFlow는 어떤 기기에서도 학생 모드에서는 이 키를 사용하지 않아요.",
     "key_terms_kicker": "교사 전용",
-    "key_terms_review": "Google의 Gemini API 약관은 만 18세 이상 사용자를 대상으로 하며, 만 18세 미만이 접근할 가능성이 높은 앱에서의 사용을 제한해요. 무료 등급에서는 Google 담당자가 전송 내용을 검토할 수 있고, Google이 제품 개선에 활용할 수 있어요. 학생 이름과 개인정보는 제외하거나 이 키에 결제를 사용 설정하세요. 유료 등급 프롬프트는 그런 방식으로 사용되지 않아요.",
+    "key_terms_review": "Google은 API 사용자가 만 18세 이상이어야 하며, 18세 미만 사용자가 접근할 가능성이 있는 앱에서의 사용을 제한합니다.",
     "wolfram_unused_note": "아직 이 값을 사용하는 도구가 없어요. 이 기기에만 보관되며, 입력란을 비우면 제거돼요.",
     "auto_vision_model": "자동(기본값 일치 / Ollama용 moondream)",
     "student_blocked_body": "이 학생 세션에서는 AI 설정과 API 키가 꺼져 있습니다. 모든 오프라인 활동과 선생님이 준비한 학습 자료는 계속 사용할 수 있습니다.",
@@ -38235,7 +38377,10 @@
     "vision_model_aria": "비전 AI 모델",
     "vision_model_hint": "(이미지 분석 / OCR)",
     "vision_model_label": "비전 모델",
-    "personal_key_notice": "이 키는 교사 개인 전용입니다. 학생은 교육청의 승인을 받아 학교의 Gemini를 통해 AI를 사용해야 합니다."
+    "personal_key_notice": "이 키는 교사 개인 전용입니다. 학생은 교육청의 승인을 받아 학교의 Gemini를 통해 AI를 사용해야 합니다.",
+    "key_terms_education": "Google AI Studio는 Google Workspace for Education 데이터 처리 계약(DPA)에 포함되지 않는 추가 서비스입니다. 이 키에는 별도의 Gemini Developer API 약관이 적용됩니다. 무료 US 등급에서는 사람이 프롬프트와 응답을 검토할 수 있습니다. Google은 모델 개선을 위해 이를 사용할 수 있습니다. 결제가 활성화되어 있더라도 학생을 식별할 수 있는 정보는 절대 전송하지 마세요.",
+    "key_terms_link": "Google의 Gemini API 약관 읽기",
+    "key_terms_unlocked": "이 브라우저는 키를 암호화하지 않고 저장할 수 있습니다. 승인된 개인 기기만 사용하고 사용 후에는 키를 삭제하세요."
   },
   "diff_view": {
     "title": "소스 PDF ↔ Remediated HTML · Diff",
@@ -39781,7 +39926,19 @@
     "voice_last_heard": "방금 무엇을 들었나요?",
     "voice_last_heard_hint": "이 음성 세션에서 인식된 마지막 비공개가 아닌 음성 문장을 다시 들려줍니다",
     "cancelled_short": "Stopped",
-    "preparing_tools": "Loading lesson generation tools..."
+    "preparing_tools": "Loading lesson generation tools...",
+    "cinematic_studio_title": "시네마틱 스튜디오",
+    "submission_inbox_title": "제출물 받은편지함",
+    "reading_no_match": "아직 딱 맞는 항목을 찾지 못했습니다",
+    "reading_match": "잘 맞는 항목을 찾았습니다",
+    "reading_index_loading": "자료실 색인을 불러오는 중입니다. 잠시 후 해당 주제를 다시 시도해 주세요.",
+    "stem_named_unavailable": "이 빌드에서는 지정한 이름의 도구로 바로 이동할 수 없습니다.",
+    "stem_name_prompt": "도구 이름을 말씀해 주시면 바로 이동해 드립니다.",
+    "stem_catalog_unavailable": "도구 카탈로그를 사용할 수 없으므로 목록을 둘러보세요.",
+    "word_sounds_goal_request": "‘목표 설명’에 목표를 담아 단어 소리를 여는 중입니다. ‘수업 제안’을 누른 뒤 사용하기 전에 검토하세요.",
+    "canvas_setup_request": "AI 설정을 여는 중입니다. 첫 번째 카드에서 별도 설정 없이 Gemini Canvas 안에서 AlloFlow를 사용하는 방법을 안내합니다.",
+    "block_suggestions_request": "문서 빌더를 여는 중입니다. 상단 근처 강조 표시된 패널에서 블록 제안을 확인하세요.",
+    "poll_review_before_broadcast": "전송하기 전에 검토하세요. 아직 아무것도 전송되지 않았습니다."
   },
   "palette": {
     "aria": "AlloFlow 명령 팔레트",
@@ -39845,7 +40002,7 @@
     "expand_progress": "Expand progress details",
     "minimize_progress": "Minimize progress to a compact tab",
     "progress_failed": "failed",
-    "progress_left": "left",
+    "progress_left": "남음",
     "progress_paused": "Paused",
     "progress_ready": "ready",
     "row_failed": "failed",
@@ -41476,7 +41633,12 @@
       "left_out_add_teacher_copy": "교사용 사본 추가",
       "left_out_interactive": "(상호작용형: 해당 도구에서 따로 내보내기)",
       "left_out_details": "자세히",
-      "left_out_dismiss": "이 안내 숨기기"
+      "left_out_dismiss": "이 안내 숨기기",
+      "preview_estimate": "미리보기 예상치",
+      "preview_pages": "미리보기 페이지",
+      "print_page_hint": "미리보기 페이지는 예상치입니다. 인쇄 창에서 최종 페이지 수를 확인하세요.",
+      "review_resources": "자료 검토 ({total}개 중 {included}개)",
+      "more_tabs": "더 많은 탭"
     },
     "2026_or_n_d": "2026 또는 발행연도 미상(n.d.)",
     "audience_filter_label": "미리보기 대상 필터",
@@ -43690,7 +43852,14 @@
     "offline_hint": "편집하면 공유가 꺼집니다. 이 기기에 초안이 남을 수 있습니다. 공유하기 전에 내용을 확인하세요.",
     "offline_withheld": "이 글은 다음 제출물과 인쇄물에서 제외됩니다.",
     "offline_shared": "이 글이 포함됩니다. 이전 사본에는 그때 공유한 내용이 유지됩니다.",
-    "offline_app_goal": "게임 목표와 XP 목표는 AlloFlow에서 완료하세요. 이 종이 또는 오프라인 체크리스트에는 반영되지 않습니다."
+    "offline_app_goal": "게임 목표와 XP 목표는 AlloFlow에서 완료하세요. 이 종이 또는 오프라인 체크리스트에는 반영되지 않습니다.",
+    "audio_muted": "소리가 꺼져 있습니다. 들으려면 AlloFlow에서 소리 내어 읽기를 켜세요.",
+    "audio_unavailable": "지금은 소리 내어 읽기를 사용할 수 없습니다. 다시 시도하거나 화면의 글을 읽어 보세요.",
+    "listen_to_task": "과제 듣기",
+    "offline_html": "오프라인 사용용 (HTML)",
+    "open_picture": "그림 열기",
+    "save_checklist": "체크리스트 저장",
+    "short_goal": "짧은 수업 목표"
   },
   "universal": {
     "report_language_note": "원문 검사와 같은 교사용 보고서는 앱 언어를 사용합니다.",
@@ -50145,7 +50314,8 @@
     "role_teacher_lower": "교사",
     "section_all": "전체",
     "read_a_book": "책 읽기",
-    "explore_a_lab": "실험실 탐구하기"
+    "explore_a_lab": "실험실 탐구하기",
+    "ai_tools_unavailable": "이 세션에서는 AI가 필요한 도구가 숨겨져 있습니다."
   },
   "lesson_import": {
     "activities_description": "슬라이드와 원본 자료는 가져올 수 있지만, 타사 전용 투표, 워드 클라우드, 그리기 과제, AI 피드백 및 응답 데이터는 가져오지 않아요. AlloFlow 활동으로 다시 만든 뒤 수업 중 실시간 대시보드에서 실행해 주세요.",
@@ -55296,7 +55466,28 @@
     "aac_fitzgerald_key_colors_title": "수정 피츠제럴드 키 품사 색상으로 AAC 셀 테두리 구분",
     "copy_sentence_title": "문서나 채팅에 붙여넣을 수 있도록 이 심볼 문장 복사",
     "close_word_forms_bar_aria": "어형 변화 막대 닫기",
-    "show_word_forms_title": "어형 변화 보기(복수형, 시제)"
+    "show_word_forms_title": "어형 변화 보기(복수형, 시제)",
+    "vs_open_aria": "시각적 지원 및 과제 분석 열기",
+    "vs_exported_html_toast": "스크립트 없는 인쇄용 HTML을 내보냈습니다({file})",
+    "vs_back_quick_boards_aria": "빠른 보드로 돌아가기",
+    "vs_tools_group_aria": "시각적 지원 도구",
+    "vs_learner_code_aria": "학습자 코드 가명",
+    "vs_language_aria": "시각적 지원 언어",
+    "vs_first_panel_aria": "먼저-다음 첫 번째 패널 라벨",
+    "vs_then_panel_aria": "먼저-다음 두 번째 패널 라벨",
+    "vs_export_first_then_aria": "인쇄용 먼저-다음 HTML 내보내기",
+    "vs_schedule_title_aria": "일일 시각적 일정 제목",
+    "vs_schedule_steps_aria": "일일 시각적 일정 단계",
+    "vs_export_schedule_aria": "인쇄용 일일 시각적 일정 HTML 내보내기",
+    "vs_reinforcement_target_aria": "강화 목표",
+    "vs_token_goal_aria": "토큰 긍정 목표",
+    "vs_token_slot_aria": "시각적 토큰 칸 {total}개 중 {index}번째",
+    "vs_export_token_aria": "인쇄용 토큰 경제 HTML 내보내기",
+    "vs_ta_title_aria": "과제 분석 루틴 제목",
+    "vs_chaining_method_aria": "연쇄 방법",
+    "vs_ta_steps_aria": "과제 분석 단계",
+    "vs_ta_step_prompt_aria": "{step}단계 {trial} 촉구 수준",
+    "vs_export_ta_aria": "인쇄용 과제 분석 기록지 HTML 내보내기"
   },
   "identifier_redaction": {
     "a11y_review_what_ai_receives": "AI가 받는 내용 검토",
@@ -57420,7 +57611,8 @@
     "find_resource": "자료 찾기",
     "result_count": "찾은 자료: {count}개",
     "no_results": "일치하는 자료가 없어요",
-    "show_more": "더 보기"
+    "show_more": "더 보기",
+    "next_activity": "다음 활동"
   },
   "resource_read_aloud": {
     "cancel": "저장 취소",
@@ -58558,7 +58750,55 @@
     "packet_word_work": "오프라인 어휘 연습",
     "packet_work_tip": "수업 단어를 선택한 뒤 패킷을 다운로드하세요. '결과 합산'에서 제출 파일과 코드명 목록을 엽니다. 사용자가 선택할 때만 합계 결과가 이 탭으로 돌아옵니다.",
     "packet_prepare": "패킷 준비",
-    "packet_review": "결과 합산"
+    "packet_review": "결과 합산",
+    "guide_more_tasks": "수업 작업 더 보기",
+    "guide_hide_tasks": "수업 작업 숨기기",
+    "start_material_hint": "텍스트 붙여넣기, 파일 업로드 또는 링크나 주제를 사용하세요.",
+    "start_tool_hint": "지문 없이도 어휘, 퀴즈 또는 수학 도구를 사용해 볼 수 있습니다.",
+    "resume_lesson": "수업 이어하기",
+    "example_kept_work": "작업 내용은 그대로 유지됩니다. 예시를 사용해 보려면 새 수업을 시작하세요.",
+    "replace_source_sample": "현재 텍스트를 이 예시 지문으로 바꿀까요?",
+    "delivery_stale": "수업 내용이 변경되었습니다. 목록을 확인하고 자료를 다시 선택하세요.",
+    "delivery_no_document": "문서를 미리 보려면 '문서 작성기' 표시가 있는 자료를 하나 이상 선택하세요.",
+    "delivery_unavailable": "이 선택 항목에는 학생 링크를 사용할 수 없습니다. '학생 링크' 표시가 있는 자료를 선택하거나 문서 미리보기를 이용하세요.",
+    "delivery_limit": "자료를 더 적게 선택하세요. 학생 링크에는 연결된 읽기 자료와 활동을 포함해 최대 25개까지 담을 수 있습니다.",
+    "delivery_cross_unit": "연결된 자료가 다른 단원에 속해 있습니다. 검토하려면 '모든 단원'으로 전환하거나 해당 자료가 필요한 활동의 선택을 해제하세요.",
+    "delivery_count": "{total}개 중 {selected}개 선택됨",
+    "delivery_scope": "선택한 내용은 문서 미리보기와 학생 링크에 적용됩니다. 다른 작업은 각자의 설정을 유지합니다.",
+    "delivery_select": "자료 선택",
+    "delivery_student_only": "학생용 자료 선택",
+    "reset": "초기화",
+    "glossary_builtin_opt": "내장 사전(오프라인)",
+    "done_customizing": "사용자 지정 완료",
+    "more_settings": "추가 설정",
+    "writer_options": "어휘, 지시사항, 성취기준 및 읽기 수준",
+    "separate_source_level": "이 지문에만 다른 학년 설정",
+    "write_ai_target_grade_prefix": "작성 대상 수준:",
+    "open_source_editor": "전체 편집기 열기",
+    "upload_formats": "문서, 슬라이드, 스프레드시트, 이미지, 오디오 또는 비디오 파일을 여기에 끌어다 놓거나 파일을 선택하세요.",
+    "diff_pick_tool": "이 학년들을 사용하려면 '더 많은 옵션'에서 활동을 선택하세요.",
+    "diff_targets": "선택한 각 활동을 {grades} 수준으로 만듭니다.",
+    "saved_default_active": "저장된 학급 기본값: {grade} · {lang}",
+    "defaults_saved": "{grade} · {lang} 설정을 수업 지도 기본값으로 저장했습니다.",
+    "save_my_default": "{grade} · {lang} 기본값으로 저장",
+    "blueprint_refine_summary": "AlloBot으로 다듬기",
+    "blueprint_refine_draft": "초안",
+    "blueprint_add_more_label": "AlloBot으로 이 설계도에 내용을 추가하거나 변경하세요. 그런 다음 '계획 실행'을 다시 선택하면 완료된 자료는 그대로 유지됩니다.",
+    "blueprint_refine_label": "AlloBot으로 이 설계도를 다듬거나(질문 및 설정 변경은 채팅 열기):",
+    "blueprint_add_more_placeholder": "예: \"타임라인 추가\", \"퀴즈 하나 더 추가\" 또는 \"퀴즈를 DBQ로 변경\"",
+    "blueprint_refine_placeholder": "예: \"퀴즈를 DBQ로 변경\", \"타임라인 추가\" 또는 \"독해에 더 집중\"",
+    "blueprint_refine_cta": "설계도 다듬기",
+    "more_tool_options_aria": "{tool} 옵션 사용자 지정",
+    "delivery_attached": "학생 링크에는 {titles}도 포함됩니다.",
+    "delivery_hint": "자료 및 형식 선택",
+    "research_settings": "설정",
+    "plan_review_passage": "계획된 활동을 만들기 전에 새 지문을 검토하세요.",
+    "use_one_tool": "도구 하나 사용하기",
+    "add_material_cta": "자료 추가 →",
+    "choose_tool_cta": "도구 선택 →",
+    "dbq_focus_placeholder": "예: 연방주의자 대 반연방주의자",
+    "social_story_focus_placeholder": "예: 차례 지키기, 도움 요청하기",
+    "standards_placeholder": "예: NGSS MS-LS1-6, CCSS.ELA-LITERACY.RI.5.2"
   },
   "submission_inbox": {
     "student_drawing": "학생 그림",
@@ -59949,7 +60189,10 @@
       "transfer_failed": "보고서 작성기 전달을 완료하지 못했습니다."
     },
     "print_packet_aria": "인쇄 자료 묶음 — 임상 관찰 보고서",
-    "print_packet_title": "임상 보고서에 붙여넣을 수 있도록 회기 내용의 흑백 PDF/인쇄본을 생성합니다."
+    "print_packet_title": "임상 보고서에 붙여넣을 수 있도록 회기 내용의 흑백 PDF/인쇄본을 생성합니다.",
+    "incomplete_saved_toast": "미완료 평가 기록이 해석 없이 저장되었습니다.",
+    "generate_all_outputs_aria": "다섯 개의 출력 패널을 모두 동시에 생성",
+    "generate_all_outputs_title": "IEP 목표 + 편의 제공 + 가정통신문 + 교사 인계 + 모니터링 계획을 동시에 실행"
   },
   "device_storage": {
     "ui": {
@@ -61134,7 +61377,7 @@
       "selectable_standard_join_link": "선택 가능한 표준 참여 링크",
       "selectable_student_join_link": "선택 가능한 학생 참여 링크",
       "session_active": "세션 활성",
-      "share_your_canvas_link_as_usual": "평소처럼 Canvas 링크를 공유하고 위의 학급 코드를 안내해 Canvas 안에서 참여하게 하세요.",
+      "share_your_canvas_link_as_usual": "승인된 데모의 경우 Canvas 링크와 수업 코드를 공유하세요. 세션에 학생 정보를 넣지 마세요.",
       "show_the_standard_join_link_anyway": "표준 참여 링크 그래도 표시(문제 해결용)",
       "student_link_ready": "학생 링크 준비 완료",
       "student_qr_join": "학생 QR 참여",
@@ -61431,7 +61674,8 @@
     "type_label": "일정 유형",
     "urgent_short": "마감 ≤14일",
     "vault_locked": "일정을 추가하기 전에 민감 작업 공간 금고의 잠금을 해제하세요.",
-    "vault_locked_banner": "민감 작업 공간이 잠겨 있습니다. 일정을 추가하거나 편집하기 전에 잠금을 해제하세요."
+    "vault_locked_banner": "민감 작업 공간이 잠겨 있습니다. 일정을 추가하거나 편집하기 전에 잠금을 해제하세요.",
+    "import_read_error": "가져오기 실패: 읽기 오류"
   },
   "story_forge": {
     "ui": {
@@ -64455,5 +64699,23 @@
     "language_hint": "음성 읽기와 읽기 방향을 설정합니다. 작성한 문구는 유지됩니다.",
     "stop_reading": "읽기 중지",
     "back_to_prompt": "안내 문구로 돌아가기"
+  },
+  "change_review": {
+    "passage": "지문 비교",
+    "updated_draft": "초안이 변경되었습니다. 최신 텍스트와 제안된 지문을 비교하세요.",
+    "keep": "원본 유지",
+    "save": "변경 사항 저장",
+    "saved": "새 지문이 저장되었습니다.",
+    "restored": "원본 지문이 복원되었습니다.",
+    "undo": "바꾸기 실행 취소",
+    "redo": "새 지문 다시 사용",
+    "no_text": "텍스트 없음",
+    "spacing": "공백이나 줄 바꿈만 변경되었습니다.",
+    "no_changes": "텍스트가 변경되지 않았습니다.",
+    "show_full": "전체 텍스트 보기",
+    "show_edits": "발췌만 보기",
+    "excerpts": "변경되지 않은 텍스트 축약됨",
+    "jump_before": "원본 텍스트 보기",
+    "jump_after": "제안된 텍스트 보기"
   }
 }

@@ -1549,6 +1549,18 @@
     "study_slope_3d": "3D slope",
     "leg_pos_area": "f(x) ≥ 0 (+)",
     "leg_neg_area": "f(x) < 0 (−)",
-    "leg_tangent": "Tangent at x₀"
+    "leg_tangent": "Tangent at x₀",
+    "conv_bench_title": "Subdivision & method convergence proof",
+    "conv_n_ladder_aria": "Quick subdivision counts",
+    "conv_n_label": "Try n:",
+    "conv_locked_note": "Step through n = 4 → 50 to watch the rectangles hug the curve. Answer the Over/Under check below to unlock the 5-method exact error comparison.",
+    "conv_exact_ref": "Exact integral = {ex} (at n = {n})",
+    "conv_pick_hint": "Select any method row to inspect it on the graph",
+    "conv_badge_exact": "Exact",
+    "conv_badge_over": "Over",
+    "conv_badge_under": "Under",
+    "sr_sheet_exported": "Exported printable zero-PII Calculus Explorer Lab Sheet HTML.",
+    "export_lab_sheet_aria": "Export printable zero-PII Calculus Lab Sheet HTML",
+    "export_lab_sheet": "Lab Sheet"
   }
 }

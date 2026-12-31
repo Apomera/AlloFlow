@@ -541,7 +541,7 @@
         ':root[data-cvd-palette="okabe-ito"] .cut{border-top:2px dashed #009E73}'
       : '';
 
-    return '<!doctype html>\n<html lang="en"' + (useCvd ? ' data-cvd-palette="okabe-ito"' : '') + '>\n<head>\n<meta charset="utf-8">\n' +
+    return '<!doctype html>\n<html lang="en"' + (useCvd ? ' data-cvd-palette="okabe-ito"' : '') + '>\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
       '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'">\n' +
       '<meta name="referrer" content="no-referrer">\n' +
       '<title>' + escHtml(title) + '</title>\n' +
@@ -557,15 +557,15 @@
       '@media (forced-colors: active){body,table,th,td,article,section,div,span{background:Canvas;color:CanvasText;border-color:CanvasText}}' +
       '@media (forced-colors:active){:focus-visible{outline:3px solid Highlight;outline-offset:2px}}' +
       '@media print{body{margin:10px;color:#000;background:#fff}th,td,article,section,div,.pill{border-color:#000;background:#fff;color:#000}.cut{page-break-before:always;border-top:none}}</style>\n' +
-      '</head>\n<body>\n' +
+      '</head>\n<body>\n<main>\n' +
       '<h1>' + escHtml(title) + '</h1>\n' +
       '<p class="meta"><strong>Code name:</strong> ______________________ &nbsp;|&nbsp; <strong>Date:</strong> ' + escHtml(todayIso()) + ' &nbsp;|&nbsp; Say your sentence aloud first, then write with a capital letter and end mark.</p>\n' +
       studentBlocks + '\n' +
       '<div class="cut"><h2>Teacher Model Answer Key (Code names: ' + escHtml(learners) + ')</h2>\n' +
-      '<table><thead><tr><th class="num">#</th><th>Prompt / Stem</th><th>Strong Model Sentence</th></tr></thead><tbody>\n' +
+      '<table aria-label="Sentence building model key"><thead><tr><th scope="col" class="num">#</th><th scope="col">Prompt / Stem</th><th scope="col">Strong Model Sentence</th></tr></thead><tbody>\n' +
       keyRows + '\n</tbody></table></div>\n' +
       '<p class="meta">AlloFlow Packets · Offline printable sentence-building worksheet · Zero scripts · Code names only.</p>\n' +
-      '</body>\n</html>\n';
+      '</main>\n</body>\n</html>\n';
   }
 
   function parseHashLearners(hashStr) {

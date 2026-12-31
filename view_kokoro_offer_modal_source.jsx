@@ -148,17 +148,19 @@ function _ensureKokoroOfferModalA11yCss() {
 }
 _ensureKokoroOfferModalA11yCss();
 
-function KokoroOfferModal({ setShowKokoroOfferModal: rawSetShowKokoroOfferModal, setSelectedVoice, addToast }) {
+function KokoroOfferModal({ setShowKokoroOfferModal: rawSetShowKokoroOfferModal, setSelectedVoice, addToast, studentChoice }) {
   // Host translator when present, English otherwise (this modal receives no t prop).
   const tr = (k, fb) => { const v = typeof window.__alloT === 'function' ? window.__alloT(k) : null; return typeof v === 'string' && v && v !== k ? v : fb; };
   const dialogRef = React.useRef(null);
+  const studentOffer = typeof studentChoice === 'function';
   const dragFromInsideRef = React.useRef(false);
   const setShowKokoroOfferModal = (val) => {
     if (val === false && dragFromInsideRef.current) { dragFromInsideRef.current = false; return; }
+    if (studentOffer && val === false) return studentChoice(false);
     if (typeof rawSetShowKokoroOfferModal === 'function') rawSetShowKokoroOfferModal(val);
   };
   const closeRef = React.useRef(rawSetShowKokoroOfferModal);
-  closeRef.current = rawSetShowKokoroOfferModal;
+  closeRef.current = studentOffer ? studentChoice : rawSetShowKokoroOfferModal;
   React.useEffect(function () {
     const dialog = dialogRef.current;
     if (!dialog) return undefined;
@@ -245,7 +247,7 @@ function KokoroOfferModal({ setShowKokoroOfferModal: rawSetShowKokoroOfferModal,
       if (wasTopTrap && previousFocus && previousFocus !== document.body && previousFocus !== document.documentElement && previousFocus.isConnected && typeof previousFocus.focus === 'function') previousFocus.focus();
     };
   }, []);
-  const studentAiOff = typeof window !== 'undefined' && window.__alloStudentAiDisabled === true;
+  const studentAiOff = !studentOffer && typeof window !== 'undefined' && window.__alloStudentAiDisabled === true;
   const useFastVoice = typeof window !== 'undefined' && typeof window.__loadKokoroFastTTS === 'function';
   const alreadyDownloading = typeof window !== 'undefined' && (window.__kokoroTTSDownloading === true || (useFastVoice && window.__kokoroFastTTSDownloading === true));
   const handleKokoroActionsKeyDown = (event) => {
@@ -268,13 +270,18 @@ function KokoroOfferModal({ setShowKokoroOfferModal: rawSetShowKokoroOfferModal,
         <div className="flex items-center gap-3 mb-4">
           <div className="bg-amber-100 p-3 rounded-full" aria-hidden="true"><span className="text-2xl">{'\uD83C\uDFA4'}</span></div>
           <div>
-            <h2 id="kokoro-offer-title" className="text-lg font-bold text-slate-800">{tr('voice_engine.kokoro_offer_title', 'Cloud Voice Unavailable')}</h2>
-            <p id="kokoro-offer-reason" className="text-xs text-slate-600">{tr('voice_engine.kokoro_offer_reason', 'Cloud speech did not complete. Check the audio status or technical details for the reported cause.')}</p>
+            <h2 id="kokoro-offer-title" className="text-lg font-bold text-slate-800">{studentOffer
+              ? tr('voice_engine.student_choice_title', 'Which voice would you like to hear?')
+              : tr('voice_engine.kokoro_offer_title', 'Cloud Voice Unavailable')}</h2>
+            <p id="kokoro-offer-reason" className="text-xs text-slate-600">{studentOffer
+              ? tr('voice_engine.student_choice_reason', 'There’s no recording for this part. You can listen with your device voice right away.')
+              : tr('voice_engine.kokoro_offer_reason', 'Cloud speech did not complete. Check the audio status or technical details for the reported cause.')}</p>
           </div>
         </div>
         <div data-testid="kokoro-offer-facts" className="flex flex-wrap gap-1.5 mb-3">
           <span className="rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-xs font-bold text-indigo-900">
-            {useFastVoice ? tr('voice_engine.kokoro_fast_fact_size', '~2.3 MB · Instant') : tr('voice_engine.kokoro_fact_size', '~88 MB one-time')}
+            {studentOffer ? tr('voice_engine.student_choice_size', '2.3 MB voice · about 27 MB with the speech engine')
+              : useFastVoice ? tr('voice_engine.kokoro_fast_fact_size', '~2.3 MB · Instant') : tr('voice_engine.kokoro_fact_size', '~88 MB one-time')}
           </span>
           <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-900">
             {tr('voice_engine.kokoro_fact_local', 'Runs on this device')}
@@ -284,12 +291,16 @@ function KokoroOfferModal({ setShowKokoroOfferModal: rawSetShowKokoroOfferModal,
           </span>
         </div>
         <p id="kokoro-offer-description" className="text-sm text-slate-600 mb-4">
-          {useFastVoice
+          {studentOffer
+            ? tr('voice_engine.student_choice_description', 'Heart Fast is a Kokoro voice that reads English on this device. It doesn’t send your reading to a voice service.')
+            : useFastVoice
             ? tr('voice_engine.kokoro_fast_offer_description', 'Download Heart Fast (~2.3 MB), a compact distilled Kokoro voice. Once ready on this device, it generates English speech locally in a fraction of a second and saves cloud quota. All 27 Kokoro voices remain available in Voice Settings.')
             : tr('voice_engine.kokoro_offer_description', 'Download Kokoro, a free voice model (~88MB). Once ready on this device, it generates English speech locally. The first clip may still take time to generate.')}
         </p>
         <p id="kokoro-offer-note" className="text-xs text-slate-600 mb-4">
-          {tr('voice_engine.kokoro_offer_note', "This download prepares the voice model. Preparing and saving sentence clips for offline playback are separate steps. Model retention depends on this browser's storage; clearing it may require another download.")}
+          {studentOffer
+            ? tr('voice_engine.student_choice_note', 'AlloFlow will try to save the voice on this device. You may need a connection to start it again or download files the browser clears.')
+            : tr('voice_engine.kokoro_offer_note', "This download prepares the voice model. Preparing and saving sentence clips for offline playback are separate steps. Model retention depends on this browser's storage; clearing it may require another download.")}
         </p>
         {studentAiOff && (
           <p role="status" data-testid="kokoro-student-notice" className="mb-4 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-950">
@@ -302,11 +313,12 @@ function KokoroOfferModal({ setShowKokoroOfferModal: rawSetShowKokoroOfferModal,
           </p>
         )}
         <div data-kokoro-offer-actions="true" onKeyDown={handleKokoroActionsKeyDown} className="flex flex-col sm:flex-row gap-3">
-          <button type="button" onClick={() => { setShowKokoroOfferModal(false); window.__kokoroOfferDeclined = true; }} className="flex-1 min-h-11 py-2.5 px-4 rounded-xl font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-slate-600 transition-colors motion-reduce:transition-none text-sm">
-            {tr('voice_engine.kokoro_offer_decline', 'No Thanks')}
+          <button type="button" onClick={() => { closeRef.current?.(false); if (!studentOffer) window.__kokoroOfferDeclined = true; }} className="flex-1 min-h-11 py-2.5 px-4 rounded-xl font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-slate-600 transition-colors motion-reduce:transition-none text-sm">
+            {studentOffer ? tr('voice_engine.student_choice_device', 'Use device voice') : tr('voice_engine.kokoro_offer_decline', 'No Thanks')}
           </button>
           <button type="button" data-help-key="kokoro_offer_download" disabled={studentAiOff} onClick={() => {
-            setShowKokoroOfferModal(false);
+            if (studentOffer) return studentChoice(true);
+            closeRef.current?.(false);
             if (typeof window !== 'undefined' && window.__alloStudentAiDisabled === true) {
               if (typeof addToast === 'function') addToast(tr('voice_engine.kokoro_student_disabled', 'Voice model downloads are turned off in Student Mode. Your device voice is ready to use.'), 'info');
               return;
@@ -347,7 +359,7 @@ function KokoroOfferModal({ setShowKokoroOfferModal: rawSetShowKokoroOfferModal,
               addToast(tr('voice_engine.kokoro_prep_failed', 'Voice model preparation did not finish. Check network access or browser storage, then try again.'), 'error');
             });
           }} className="flex-1 min-h-11 py-2.5 px-4 rounded-xl font-bold text-white bg-indigo-700 hover:bg-indigo-800 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-indigo-700 transition-colors motion-reduce:transition-none text-sm">
-            {tr('voice_engine.kokoro_offer_download', 'Download Voice')}
+            {studentOffer ? tr('voice_engine.student_choice_download', 'Download Heart Fast') : tr('voice_engine.kokoro_offer_download', 'Download Voice')}
           </button>
         </div>
       </div>

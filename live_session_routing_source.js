@@ -255,6 +255,10 @@
     } else {
       setVisualSupportsPayload(null);
     }
+    // A late or revised passage can fill a blank reader without changing
+    // the resource ID. Only refresh a reading the student still has open.
+    const refreshOpenReading = item => item?.type === 'simplified' && currentGenContentIdRef.current === item.id
+        && typeof item.data === 'string' && item.data.trim().length > 0 && currentGenContentRevisionRef.current !== item.data;
     const organizerResourceId = String(data.interactiveOrganizer?.resourceId || '');
     const organizerResource = organizerResourceId
         ? resourcesToRender.find(resource => resource && String(resource.id) === organizerResourceId)
@@ -396,7 +400,7 @@
         else {
             const target = resourcesToRender.find(r => r.id === targetResourceId);
             if (target) {
-                if (currentGenContentIdRef.current !== targetResourceId) {
+                if (currentGenContentIdRef.current !== targetResourceId || refreshOpenReading(target)) {
                     if (_maybeOpenReadingBookSync(target, targetResourceId)) {
                         addToast(t('toasts.synced_resource', { title: target.title || getDefaultTitle(target.type) }) || `Synced: ${target.title || getDefaultTitle(target.type)}`, "info");
                     } else {
@@ -420,7 +424,10 @@
         const myEntry = data.roster[user.uid];
         const individualPushKey = myEntry.resourceId + '|' + (myEntry.resourceAt || 0);
         const target = resourcesToRender.find(r => r.id === myEntry.resourceId);
-        if (target && currentGenContentIdRef.current !== myEntry.resourceId && lastIndividualPushKeyRef.current !== individualPushKey) {
+        const individualAlreadyOpen = currentGenContentIdRef.current === myEntry.resourceId;
+        if (target && individualAlreadyOpen) lastIndividualPushKeyRef.current = individualPushKey;
+        if (target && (refreshOpenReading(target)
+            || (!individualAlreadyOpen && lastIndividualPushKeyRef.current !== individualPushKey))) {
             lastIndividualPushKeyRef.current = individualPushKey;
             debugLog(`Individual Differentiation: Showing per-student resource ${myEntry.resourceId}`);
             if (_maybeOpenReadingBookSync(target, myEntry.resourceId)) {
@@ -447,7 +454,10 @@
             // pushes without it still dedupe on group+resource.
             const groupPushKey = userGroupId + '|' + groupResourceId + '|' + (data.groups[userGroupId].resourceAt || 0);
             const target = resourcesToRender.find(r => r.id === groupResourceId);
-            if (target && currentGenContentIdRef.current !== groupResourceId && lastGroupPushKeyRef.current !== groupPushKey) {
+            const groupAlreadyOpen = currentGenContentIdRef.current === groupResourceId;
+            if (target && groupAlreadyOpen) lastGroupPushKeyRef.current = groupPushKey;
+            if (target && (refreshOpenReading(target)
+                || (!groupAlreadyOpen && lastGroupPushKeyRef.current !== groupPushKey))) {
                 lastGroupPushKeyRef.current = groupPushKey;
                 debugLog(`Group Differentiation: Showing group-specific resource ${groupResourceId}`);
                 if (_maybeOpenReadingBookSync(target, groupResourceId)) {

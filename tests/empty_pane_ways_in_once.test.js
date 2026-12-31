@@ -29,10 +29,12 @@ describe('the empty Create screen shows each way in once', () => {
   it('the paste button stays whenever the sidebar does not already show it', () => {
     const paste = SRC.lastIndexOf("{t('sidebar.source_paste_or_type') || 'Paste or type your own text'}", at);
     expect(paste).toBeGreaterThan(0);
-    // The narrow starting-point cards open after the paste button, while wide screens with a visible sidebar paste control show the example lesson instead of duplicating Paste.
+    // The expanded sidebar may have scrolled away. Keep a small route to the
+    // editor in an empty workspace without showing a sample as loaded work.
     expect(SRC.lastIndexOf('{!isWide && <>', at)).toBeGreaterThan(paste);
     const gate = SRC.slice(SRC.lastIndexOf('{isTeacherMode && !guidedMode && (', paste), paste);
     expect(gate).toContain('{isWide && sidebarHasPaste ? (');
-    expect(gate).toContain('data-empty-lesson-sample');
+    expect(gate).toContain('sidebar.needs_source_add');
+    expect(gate).not.toContain('data-empty-lesson-sample');
   });
 });

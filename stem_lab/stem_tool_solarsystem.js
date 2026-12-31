@@ -19768,7 +19768,7 @@ var i = 0;
 
           return React.createElement("div", { ref: solarRootRef, className: "solar-cosmos max-w-6xl mx-auto animate-in fade-in duration-200", "data-solarsystem-tool": true, style: { width: "100%", minWidth: 0, maxWidth: "100%", boxSizing: "border-box", "--solar-glow": selectedAccent } },
 
-            React.createElement("div", { className: "solar-tool-heading flex items-center gap-3 mb-3" },
+            React.createElement("div", { className: "solar-tool-heading flex items-center gap-3 mb-1.5" },
 
               (!(ctx && ctx.hostOwnsBack) ? (React.createElement("button", { ref: solarBackButtonRef, type: "button", onClick: () => setStemLabTool(null), className: "p-1.5 rounded-lg transition-colors " + (isDark ? 'hover:bg-slate-700' : 'hover:bg-slate-100'), 'aria-label': __alloT('stem.solarsystem.back_to_tools', 'Back to tools') }, React.createElement(ArrowLeft, { size: 18, className: isDark ? "text-slate-200" : "text-slate-600" }))) : null),
 
@@ -19781,7 +19781,7 @@ var i = 0;
 
             React.createElement("details", {
               "data-solarsystem-science-trust": true,
-              className: "mb-3 rounded-xl border px-3 py-2 " + (isDark ? 'border-cyan-400/25 bg-slate-950 text-slate-100' : 'border-cyan-200 bg-cyan-50/70 text-slate-800')
+              className: "mb-1.5 rounded-xl border px-3 py-1.5 " + (isDark ? 'border-cyan-400/25 bg-slate-950 text-slate-100' : 'border-cyan-200 bg-cyan-50/70 text-slate-800')
             },
               React.createElement("summary", { className: "cursor-pointer text-xs font-black " + (isDark ? 'text-cyan-200' : 'text-cyan-900') },
                 "Science notes \u00b7 reviewed " + SOLAR_SCIENCE_REVIEWED
@@ -19824,7 +19824,7 @@ var i = 0;
               // browser; inert is belt-and-braces for the hidden orrery canvas, which
               // carries tabIndex=0 and its own key handlers.
               ref: function (node) { if (node) { try { node.inert = !!droneImmersive; } catch (e) {} } },
-              className: "relative mb-4 rounded-2xl overflow-hidden border-2 border-indigo-800/40", style: { background: '#0a0e27', boxShadow: '0 0 30px rgba(79,70,229,0.1), 0 8px 32px rgba(0,0,0,0.4)', display: droneImmersive ? 'none' : undefined } },
+              className: "relative mb-2.5 rounded-2xl overflow-hidden border-2 border-indigo-800/40", style: { background: '#0a0e27', boxShadow: '0 0 30px rgba(79,70,229,0.1), 0 8px 32px rgba(0,0,0,0.4)', display: droneImmersive ? 'none' : undefined } },
 
               d.webglError ? React.createElement("div", {
                 className: "flex flex-col items-center justify-center p-6 text-center text-white",
@@ -27624,6 +27624,100 @@ React.createElement('div', { className: 'solar-phase solar-ray-status', hidden: 
               ))
 
             ),
+
+            // ── Kepler Third Law & Inverse-Square Insolation Proof Bench (hidden during active quiz, Mars mission, or drone flight) ──
+            (!(d.quiz && d.quiz.active) && !marsMission.active && !droneImmersive) && (function() {
+              var kb = (d._keplerBench && typeof d._keplerBench === 'object') ? d._keplerBench : {};
+              var WORLDS = [
+                { id: 'mercury', label: __alloT('stem.solarsystem.kb_mercury', 'Mercury (0.39 AU)'), aAU: 0.387 },
+                { id: 'earth', label: __alloT('stem.solarsystem.kb_earth', 'Earth (1.00 AU)'), aAU: 1.000 },
+                { id: 'mars', label: __alloT('stem.solarsystem.kb_mars', 'Mars (1.52 AU)'), aAU: 1.524 },
+                { id: 'jupiter', label: __alloT('stem.solarsystem.kb_jupiter', 'Jupiter (5.20 AU)'), aAU: 5.203 },
+                { id: 'saturn', label: __alloT('stem.solarsystem.kb_saturn', 'Saturn (9.54 AU)'), aAU: 9.537 }
+              ];
+              var curW = WORLDS.filter(function(w) { return w.id === kb.id; })[0] || WORLDS[1];
+              var aAU = (typeof kb.aAU === 'number' && kb.aAU > 0) ? kb.aAU : curW.aAU;
+              var base = (kb.baseline && typeof kb.baseline === 'object' && kb.baseline.aAU > 0) ? kb.baseline : null;
+              var pYr = Math.pow(aAU, 1.5);
+              var flux = 1361 / (aAU * aAU);
+              var baseP = base ? Math.pow(base.aAU, 1.5) : null;
+              var baseFlux = base ? (1361 / (base.aAU * base.aAU)) : null;
+              var maxP = Math.max(30, pYr, baseP || 0);
+              var barW = Math.max(8, Math.min(336, (pYr / maxP) * 336));
+              var baseX = base ? (108 + Math.max(4, Math.min(336, (baseP / maxP) * 336))) : null;
+              var commitKb = function(patch, msg) {
+                var next = Object.assign({ id: curW.id, aAU: aAU, baseline: base }, patch);
+                upd('_keplerBench', next);
+                if (msg && typeof announceToSR === 'function') announceToSR(msg);
+              };
+              var boxBg = isContrast ? '#000000' : (isDark ? '#0f172a' : '#f8fafc');
+              var cardBg = isContrast ? '#000000' : (isDark ? '#020617' : '#ffffff');
+              var ink = isContrast ? '#ffff00' : (isDark ? '#f8fafc' : '#0f172a');
+              var subInk = isContrast ? '#ffffff' : (isDark ? '#cbd5e1' : '#334155');
+              var borderCol = isContrast ? '#ffff00' : (isDark ? '#334155' : '#cbd5e1');
+              return React.createElement('section', {
+                'data-solar-kepler-bench': 'true',
+                'aria-label': __alloT('stem.solarsystem.kb_region_aria', 'Kepler Third Law and Inverse-Square Insolation Proof Bench'),
+                className: 'mt-3 rounded-2xl p-3',
+                style: { background: boxBg, border: (isContrast ? '2px solid ' : '1px solid ') + borderCol, color: ink, maxWidth: '100%', boxSizing: 'border-box' }
+              },
+                React.createElement('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
+                  React.createElement('h4', { style: { margin: 0, fontSize: 14, fontWeight: 900, color: isContrast ? '#ffff00' : (isDark ? '#7dd3fc' : '#0c4a6e') } }, __alloT('stem.solarsystem.kb_title', 'Kepler\u2019s 3rd Law & Inverse-Square Insolation Bench')),
+                  React.createElement('span', { style: { fontSize: 12, fontFamily: 'monospace', color: subInk } }, 'P = a^(3/2) \u00b7 S = 1361/a\u00b2 \u00b7 a = ' + aAU.toFixed(3) + ' AU')
+                ),
+                React.createElement('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8 }, role: 'group', 'aria-label': __alloT('stem.solarsystem.kb_controls_aria', 'Kepler orbital scaling trials') },
+                  WORLDS.map(function(w) {
+                    var active = curW.id === w.id && Math.abs(aAU - w.aAU) < 0.002;
+                    return React.createElement('button', {
+                      key: w.id, type: 'button', 'data-solar-kepler-trial': w.id, 'aria-pressed': active ? 'true' : 'false',
+                      onClick: function() { commitKb({ id: w.id, aAU: w.aAU }, __alloT('stem.solarsystem.kb_sr_updated', 'Kepler orbital bench updated.')); },
+                      style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: active ? (isContrast ? '#ffff00' : '#4338ca') : cardBg, color: active ? (isContrast ? '#000000' : '#ffffff') : ink, border: '1.5px solid ' + (active ? (isContrast ? '#ffff00' : '#818cf8') : borderCol) }
+                    }, w.label);
+                  }),
+                  React.createElement('button', {
+                    type: 'button', 'data-solar-kepler-trial': 'double-a',
+                    onClick: function() { commitKb({ aAU: Math.min(40, Math.round(aAU * 2000) / 1000) }, __alloT('stem.solarsystem.kb_sr_doubled', 'Orbital radius doubled on Kepler bench.')); },
+                    style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: isContrast ? '#000000' : '#0369a1', color: isContrast ? '#ffff00' : '#ffffff', border: '1.5px solid ' + (isContrast ? '#ffff00' : '#38bdf8') }
+                  }, __alloT('stem.solarsystem.kb_double_a', 'Double Orbit (2\u00d7 a)')),
+                  React.createElement('button', {
+                    type: 'button', 'data-solar-kepler-action': 'freeze',
+                    onClick: function() { commitKb({ baseline: { id: curW.id, aAU: aAU } }, __alloT('stem.solarsystem.kb_sr_frozen', 'Kepler orbital baseline frozen.')); },
+                    style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: cardBg, color: ink, border: '1.5px solid ' + borderCol }
+                  }, __alloT('stem.solarsystem.kb_freeze', 'Freeze Baseline')),
+                  base && React.createElement('button', {
+                    type: 'button', 'data-solar-kepler-action': 'restore',
+                    onClick: function() { commitKb({ id: base.id, aAU: base.aAU }, __alloT('stem.solarsystem.kb_sr_restored', 'Kepler orbital baseline restored.')); },
+                    style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: isContrast ? '#000000' : '#fef3c7', color: isContrast ? '#ffff00' : '#78350f', border: '1.5px solid ' + (isContrast ? '#ffff00' : '#d97706') }
+                  }, __alloT('stem.solarsystem.kb_restore', 'Restore Baseline')),
+                  base && React.createElement('button', {
+                    type: 'button', 'data-solar-kepler-action': 'clear',
+                    onClick: function() { commitKb({ baseline: null }, __alloT('stem.solarsystem.kb_sr_cleared', 'Kepler orbital baseline cleared.')); },
+                    style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: cardBg, color: subInk, border: '1px solid ' + borderCol }
+                  }, __alloT('stem.solarsystem.kb_clear', 'Clear Baseline'))
+                ),
+                React.createElement('svg', { role: 'img', 'aria-label': __alloT('stem.solarsystem.kb_svg_aria', 'Orbital period bar comparing current semi-major axis against any frozen baseline.'), 'data-solar-kepler-svg': 'true', viewBox: '0 0 460 66', style: { width: '100%', maxWidth: '100%', height: 'auto', display: 'block', borderRadius: 8, background: cardBg, border: '1px solid ' + borderCol, marginBottom: 8 } },
+                  React.createElement('text', { x: 10, y: 20, fill: ink, fontSize: 10, fontWeight: 800 }, 'PERIOD (yr)'),
+                  React.createElement('rect', { x: 108, y: 10, width: 336, height: 18, rx: 4, fill: isContrast ? '#000000' : (isDark ? '#1e293b' : '#e2e8f0'), stroke: borderCol, strokeWidth: 1 }),
+                  React.createElement('rect', { x: 108, y: 10, width: barW, height: 18, rx: 4, fill: isContrast ? '#ffff00' : '#4f46e5' }),
+                  baseX !== null && React.createElement('line', { x1: baseX, y1: 6, x2: baseX, y2: 34, stroke: isContrast ? '#00ff00' : '#d97706', strokeWidth: 2, strokeDasharray: '3 2' }),
+                  React.createElement('text', { x: 108, y: 46, fill: ink, fontSize: 10, fontWeight: 800 }, 'P = ' + pYr.toFixed(2) + ' yr \u00b7 S = ' + Math.round(flux).toLocaleString() + ' W/m\u00b2'),
+                  React.createElement('text', { x: 108, y: 60, fill: subInk, fontSize: 10, fontWeight: 700 }, base ? ('Baseline: ' + baseP.toFixed(2) + ' yr \u00b7 P ' + (pYr / baseP).toFixed(2) + '\u00d7 \u00b7 S ' + (flux / baseFlux).toFixed(2) + '\u00d7') : __alloT('stem.solarsystem.kb_hint', 'Freeze a baseline, then click Double Orbit (2\u00d7 a) to prove P \u2192 2.83\u00d7 & S \u2192 0.25\u00d7.'))
+                ),
+                React.createElement('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 150px), 1fr))', gap: 8 } },
+                  [
+                    { id: 'period', k: __alloT('stem.solarsystem.kb_card_period', 'Orbital Period (P = a^1.5)'), v: pYr.toFixed(2) + ' yr', sub: 'a = ' + aAU.toFixed(3) + ' AU' },
+                    { id: 'flux', k: __alloT('stem.solarsystem.kb_card_flux', 'Solar Flux (1361 / a\u00b2)'), v: Math.round(flux).toLocaleString() + ' W/m\u00b2', sub: (100 / (aAU * aAU)).toFixed(1) + '% of Earth' },
+                    { id: 'ratio', k: __alloT('stem.solarsystem.kb_card_ratio', 'Scaling vs Baseline'), v: base ? ('P ' + (pYr / baseP).toFixed(2) + '\u00d7 \u00b7 S ' + (flux / baseFlux).toFixed(2) + '\u00d7') : '\u2014', sub: base ? ('Base a = ' + base.aAU.toFixed(2) + ' AU') : __alloT('stem.solarsystem.kb_no_base', 'No baseline frozen') }
+                  ].map(function(card) {
+                    return React.createElement('div', { key: card.id, 'data-solar-kepler-delta': card.id, style: { padding: '8px 10px', borderRadius: 10, background: cardBg, border: '1px solid ' + borderCol, minWidth: 0 } },
+                      React.createElement('div', { style: { fontSize: 11, fontWeight: 700, color: subInk } }, card.k),
+                      React.createElement('div', { style: { fontSize: 15, fontWeight: 900, color: ink, fontVariantNumeric: 'tabular-nums' } }, card.v),
+                      React.createElement('div', { style: { fontSize: 11, color: subInk } }, card.sub)
+                    );
+                  })
+                )
+              );
+            })(),
 
             React.createElement("div", { className: "mt-3" },
               buildActivityFinder(),

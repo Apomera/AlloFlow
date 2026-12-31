@@ -1,0 +1,546 @@
+{
+  "version": "1.0.0",
+  "title": "Adult Education Track Vocabulary Flashcards (60 Essential Terms)",
+  "cards": [
+    {
+      "id": "vocab-hiset-01",
+      "track": "hiset",
+      "term": "Inference",
+      "plainDef": "A logical conclusion drawn from text clues even when not stated directly.",
+      "example": "From her packed coat and shovel, we infer heavy snow is coming.",
+      "tip": "Always point to at least one exact clue in the passage that backs up your inference.",
+      "audioText": "Inference. A logical conclusion drawn from text clues even when not stated directly. From her packed coat and shovel, we infer heavy snow is coming."
+    },
+    {
+      "id": "vocab-hiset-02",
+      "track": "hiset",
+      "term": "Main Idea",
+      "plainDef": "The central message that connects all the major details of a passage.",
+      "example": "The main idea explains why evening buses help both workers and students.",
+      "tip": "Check the first and last sentences, then verify the idea covers every paragraph.",
+      "audioText": "Main Idea. The central message that connects all the major details of a passage. The main idea explains why evening buses help both workers and students."
+    },
+    {
+      "id": "vocab-hiset-03",
+      "track": "hiset",
+      "term": "Evidence",
+      "plainDef": "Facts, numbers, or quotes used to prove a claim in reading or essays.",
+      "example": "The author cites a three-year study as evidence for evening childcare.",
+      "tip": "On HiSET essays, pair every opinion with specific evidence from the two passages.",
+      "audioText": "Evidence. Facts, numbers, or quotes used to prove a claim in reading or essays. The author cites a three-year study as evidence for evening childcare."
+    },
+    {
+      "id": "vocab-hiset-04",
+      "track": "hiset",
+      "term": "Comma Splice",
+      "plainDef": "An error where two complete sentences are joined by only a comma.",
+      "example": "Fix a comma splice by adding a linking word like but, so, or yet.",
+      "tip": "If both halves can stand alone as full sentences, never separate them with a bare comma.",
+      "audioText": "Comma Splice. An error where two complete sentences are joined by only a comma. Fix a comma splice by adding a linking word like but, so, or yet."
+    },
+    {
+      "id": "vocab-hiset-05",
+      "track": "hiset",
+      "term": "Slope",
+      "plainDef": "The steady rate of change of a line, found by dividing rise by run.",
+      "example": "Earning twenty dollars each hour is a constant slope of twenty.",
+      "tip": "In y = mx + b, m is always the slope (the amount that changes per unit).",
+      "audioText": "Slope. The steady rate of change of a line, found by dividing rise by run. Earning twenty dollars each hour is a constant slope of twenty."
+    },
+    {
+      "id": "vocab-hiset-06",
+      "track": "hiset",
+      "term": "Equation",
+      "plainDef": "A math statement showing two expressions have the exact same value.",
+      "example": "In 2x + 5 = 15, whatever you do to one side you must do to the other.",
+      "tip": "Undo addition or subtraction first, then undo multiplication or division to isolate x.",
+      "audioText": "Equation. A math statement showing two expressions have the exact same value. In 2x + 5 = 15, whatever you do to one side you must do to the other."
+    },
+    {
+      "id": "vocab-hiset-07",
+      "track": "hiset",
+      "term": "Independent Variable",
+      "plainDef": "The single factor a scientist deliberately changes during an experiment.",
+      "example": "Changing water temperature across three cups makes temperature independent.",
+      "tip": "Think \"I change the Independent variable\" to separate it from the measured outcome.",
+      "audioText": "Independent Variable. The single factor a scientist deliberately changes during an experiment. Changing water temperature across three cups makes temperature independent."
+    },
+    {
+      "id": "vocab-hiset-08",
+      "track": "hiset",
+      "term": "Control Group",
+      "plainDef": "The baseline group kept under normal conditions for fair scientific comparison.",
+      "example": "Plain water without salt acts as the control group in a freezing test.",
+      "tip": "Without a control group, scientists cannot tell if the tested change caused the result.",
+      "audioText": "Control Group. The baseline group kept under normal conditions for fair scientific comparison. Plain water without salt acts as the control group in a freezing test."
+    },
+    {
+      "id": "vocab-hiset-09",
+      "track": "hiset",
+      "term": "Primary Source",
+      "plainDef": "A firsthand record created during the actual historical event.",
+      "example": "An 1820 letter from a Maine statehood delegate is a primary source.",
+      "tip": "Check the date: letters, laws, and photos from the era are primary; textbooks are secondary.",
+      "audioText": "Primary Source. A firsthand record created during the actual historical event. An 1820 letter from a Maine statehood delegate is a primary source."
+    },
+    {
+      "id": "vocab-hiset-10",
+      "track": "hiset",
+      "term": "Supply and Demand",
+      "plainDef": "The economic balance between how much is available and how many people want it.",
+      "example": "When winter coats are scarce and demand rises, store prices climb.",
+      "tip": "High demand with low supply pushes prices up; high supply with low demand pushes prices down.",
+      "audioText": "Supply and Demand. The economic balance between how much is available and how many people want it. When winter coats are scarce and demand rises, store prices climb."
+    },
+    {
+      "id": "vocab-casas-01",
+      "track": "casas",
+      "term": "Unit Price",
+      "plainDef": "The cost for one single pound, ounce, or item inside a package.",
+      "example": "A ten-pound rice bag at twelve dollars has a unit price of one twenty.",
+      "tip": "Divide the total price by the number of pounds or units to spot the true bargain.",
+      "audioText": "Unit Price. The cost for one single pound, ounce, or item inside a package. A ten-pound rice bag at twelve dollars has a unit price of one twenty."
+    },
+    {
+      "id": "vocab-casas-02",
+      "track": "casas",
+      "term": "Gross Pay",
+      "plainDef": "Total wages earned before taxes or benefit deductions are taken out.",
+      "example": "Regular hours plus overtime hours equal your weekly gross pay.",
+      "tip": "Gross pay is always the larger top number on a paystub before withholdings.",
+      "audioText": "Gross Pay. Total wages earned before taxes or benefit deductions are taken out. Regular hours plus overtime hours equal your weekly gross pay."
+    },
+    {
+      "id": "vocab-casas-03",
+      "track": "casas",
+      "term": "Net Pay",
+      "plainDef": "The take-home money left after taxes and deductions are subtracted.",
+      "example": "Net pay is the exact amount deposited into your checking account.",
+      "tip": "Remember \"Net is what stays in your pocket\" — Gross Pay minus Total Deductions.",
+      "audioText": "Net Pay. The take-home money left after taxes and deductions are subtracted. Net pay is the exact amount deposited into your checking account."
+    },
+    {
+      "id": "vocab-casas-04",
+      "track": "casas",
+      "term": "Deduction",
+      "plainDef": "An amount subtracted from gross wages for taxes, health plans, or retirement.",
+      "example": "Federal tax and Social Security appear as deductions on every paystub.",
+      "tip": "Review your deduction lines every payday so you notice any payroll mistake quickly.",
+      "audioText": "Deduction. An amount subtracted from gross wages for taxes, health plans, or retirement. Federal tax and Social Security appear as deductions on every paystub."
+    },
+    {
+      "id": "vocab-casas-05",
+      "track": "casas",
+      "term": "Lease",
+      "plainDef": "A signed legal contract setting rent, rules, and dates for an apartment.",
+      "example": "A twelve-month Maine lease lists which utilities are included in rent.",
+      "tip": "Read grace periods, utility duties, and deposit rules carefully before signing any lease.",
+      "audioText": "Lease. A signed legal contract setting rent, rules, and dates for an apartment. A twelve-month Maine lease lists which utilities are included in rent."
+    },
+    {
+      "id": "vocab-casas-06",
+      "track": "casas",
+      "term": "Security Deposit",
+      "plainDef": "Refundable money held by a landlord to cover unpaid rent or damage.",
+      "example": "In Maine, landlords must return a written-lease deposit within thirty days.",
+      "tip": "Normal wear and tear like light paint scuffs cannot be deducted from your deposit.",
+      "audioText": "Security Deposit. Refundable money held by a landlord to cover unpaid rent or damage. In Maine, landlords must return a written-lease deposit within thirty days."
+    },
+    {
+      "id": "vocab-casas-07",
+      "track": "casas",
+      "term": "Overdraft Fee",
+      "plainDef": "A bank penalty charged when a payment drops your balance below zero.",
+      "example": "Linking a savings account helps prevent a thirty-five-dollar overdraft fee.",
+      "tip": "Turn on free low-balance text alerts so automatic bills never push you below zero.",
+      "audioText": "Overdraft Fee. A bank penalty charged when a payment drops your balance below zero. Linking a savings account helps prevent a thirty-five-dollar overdraft fee."
+    },
+    {
+      "id": "vocab-casas-08",
+      "track": "casas",
+      "term": "Copay",
+      "plainDef": "A fixed small fee a patient pays at a clinic visit or pharmacy counter.",
+      "example": "Marcus paid a four-dollar copay when picking up his refill.",
+      "tip": "Bring your insurance card and photo ID to every clinic visit so your copay is billed accurately.",
+      "audioText": "Copay. A fixed small fee a patient pays at a clinic visit or pharmacy counter. Marcus paid a four-dollar copay when picking up his refill."
+    },
+    {
+      "id": "vocab-casas-09",
+      "track": "casas",
+      "term": "Detour",
+      "plainDef": "A temporary alternate route used when a regular street or bus stop closes.",
+      "example": "During Congress Street road work, Route One uses a Spring Street detour.",
+      "tip": "Check both the dates and hours on a transit detour notice to find your temporary stop.",
+      "audioText": "Detour. A temporary alternate route used when a regular street or bus stop closes. During Congress Street road work, Route One uses a Spring Street detour."
+    },
+    {
+      "id": "vocab-casas-10",
+      "track": "casas",
+      "term": "Refill",
+      "plainDef": "An extra supply of the same prescription medicine approved by your doctor.",
+      "example": "Zero refills remaining means the pharmacy must contact your clinic first.",
+      "tip": "Check the refills line on your pill bottle at least five days before running out.",
+      "audioText": "Refill. An extra supply of the same prescription medicine approved by your doctor. Zero refills remaining means the pharmacy must contact your clinic first."
+    },
+    {
+      "id": "vocab-uscis-01",
+      "track": "uscis",
+      "term": "Constitution",
+      "plainDef": "The supreme written law that sets up the United States government.",
+      "example": "The U.S. Constitution was written in seventeen eighty-seven.",
+      "tip": "Connect Constitution directly to \"supreme law of the land\" for the oral civics interview.",
+      "audioText": "Constitution. The supreme written law that sets up the United States government. The U.S. Constitution was written in seventeen eighty-seven."
+    },
+    {
+      "id": "vocab-uscis-02",
+      "track": "uscis",
+      "term": "Amendment",
+      "plainDef": "A formal written change or addition made to the U.S. Constitution.",
+      "example": "The Constitution currently has twenty-seven total amendments.",
+      "tip": "Remember: 27 amendments total, and the first 10 are called the Bill of Rights.",
+      "audioText": "Amendment. A formal written change or addition made to the U.S. Constitution. The Constitution currently has twenty-seven total amendments."
+    },
+    {
+      "id": "vocab-uscis-03",
+      "track": "uscis",
+      "term": "Bill of Rights",
+      "plainDef": "The first ten amendments protecting individual freedoms and legal rights.",
+      "example": "The Bill of Rights guarantees freedom of speech and religion.",
+      "tip": "Be ready to name two First Amendment rights, such as speech and assembly.",
+      "audioText": "Bill of Rights. The first ten amendments protecting individual freedoms and legal rights. The Bill of Rights guarantees freedom of speech and religion."
+    },
+    {
+      "id": "vocab-uscis-04",
+      "track": "uscis",
+      "term": "Rule of Law",
+      "plainDef": "The principle that every person and government leader must obey the law.",
+      "example": "Under the rule of law, no president or official is above the law.",
+      "tip": "Keep the short USCIS answer ready: \"Everyone must follow the law.\"",
+      "audioText": "Rule of Law. The principle that every person and government leader must obey the law. Under the rule of law, no president or official is above the law."
+    },
+    {
+      "id": "vocab-uscis-05",
+      "track": "uscis",
+      "term": "Checks and Balances",
+      "plainDef": "The constitutional system stopping any one branch from becoming too powerful.",
+      "example": "Congress can override a presidential veto through checks and balances.",
+      "tip": "Think of the three branches balancing each other like a three-way scale.",
+      "audioText": "Checks and Balances. The constitutional system stopping any one branch from becoming too powerful. Congress can override a presidential veto through checks and balances."
+    },
+    {
+      "id": "vocab-uscis-06",
+      "track": "uscis",
+      "term": "Veto",
+      "plainDef": "The President’s power to reject a bill passed by Congress.",
+      "example": "If the President issues a veto, Congress needs a two-thirds vote to pass it.",
+      "tip": "Remember the pair: President vetoes bills; Congress makes laws and can override.",
+      "audioText": "Veto. The President’s power to reject a bill passed by Congress. If the President issues a veto, Congress needs a two-thirds vote to pass it."
+    },
+    {
+      "id": "vocab-uscis-07",
+      "track": "uscis",
+      "term": "Cabinet",
+      "plainDef": "The group of top department secretaries who advise the President.",
+      "example": "The Secretary of Education and Attorney General serve in the Cabinet.",
+      "tip": "Practice naming two Cabinet positions, such as Secretary of State and Secretary of Labor.",
+      "audioText": "Cabinet. The group of top department secretaries who advise the President. The Secretary of Education and Attorney General serve in the Cabinet."
+    },
+    {
+      "id": "vocab-uscis-08",
+      "track": "uscis",
+      "term": "Naturalization",
+      "plainDef": "The legal process by which a lawful permanent resident becomes a U.S. citizen.",
+      "example": "Applicants submit Form N-400 to apply for naturalization.",
+      "tip": "Practice pronouncing naturalization slowly in syllables: na-chu-ra-li-ZA-tion.",
+      "audioText": "Naturalization. The legal process by which a lawful permanent resident becomes a U.S. citizen. Applicants submit Form N-400 to apply for naturalization."
+    },
+    {
+      "id": "vocab-uscis-09",
+      "track": "uscis",
+      "term": "Oath of Allegiance",
+      "plainDef": "The final solemn promise to support and defend the U.S. Constitution.",
+      "example": "New citizens take the Oath of Allegiance at their citizenship ceremony.",
+      "tip": "Review the promises inside the Oath before your N-400 interview, including obeying U.S. laws.",
+      "audioText": "Oath of Allegiance. The final solemn promise to support and defend the U.S. Constitution. New citizens take the Oath of Allegiance at their citizenship ceremony."
+    },
+    {
+      "id": "vocab-uscis-10",
+      "track": "uscis",
+      "term": "Federalism",
+      "plainDef": "Sharing government power between the national government and individual states.",
+      "example": "States issue driver licenses while the federal government prints money.",
+      "tip": "Connect Maine state powers (schools, police, driver licenses) vs federal powers (money, military).",
+      "audioText": "Federalism. Sharing government power between the national government and individual states. States issue driver licenses while the federal government prints money."
+    },
+    {
+      "id": "vocab-cna-01",
+      "track": "cna",
+      "term": "Scope of Practice",
+      "plainDef": "The exact care tasks a Maine CNA is legally trained and permitted to perform.",
+      "example": "Measuring vital signs is inside CNA scope, while giving medicine is not.",
+      "tip": "If a task asks you to diagnose, give medication, or perform sterile care, inform the nurse.",
+      "audioText": "Scope of Practice. The exact care tasks a Maine CNA is legally trained and permitted to perform. Measuring vital signs is inside CNA scope, while giving medicine is not."
+    },
+    {
+      "id": "vocab-cna-02",
+      "track": "cna",
+      "term": "HIPAA",
+      "plainDef": "Federal law protecting the privacy of every resident’s health information.",
+      "example": "Under HIPAA, never discuss a resident’s diagnosis in a public hallway.",
+      "tip": "Share health updates only with authorized care-team staff directly caring for the resident.",
+      "audioText": "HIPAA. Federal law protecting the privacy of every resident’s health information. Under HIPAA, never discuss a resident’s diagnosis in a public hallway."
+    },
+    {
+      "id": "vocab-cna-03",
+      "track": "cna",
+      "term": "Mandated Reporter",
+      "plainDef": "A healthcare worker legally required to report suspected abuse or neglect right away.",
+      "example": "As a mandated reporter, a CNA reports any unexplained bruise to the nurse.",
+      "tip": "Never investigate suspected abuse yourself—report immediately to keep the resident safe.",
+      "audioText": "Mandated Reporter. A healthcare worker legally required to report suspected abuse or neglect right away. As a mandated reporter, a CNA reports any unexplained bruise to the nurse."
+    },
+    {
+      "id": "vocab-cna-04",
+      "track": "cna",
+      "term": "Hand Hygiene",
+      "plainDef": "Cleaning hands with soap and water or alcohol rub to stop germs from spreading.",
+      "example": "Wash with soap and warm water after caring for a resident with C. diff.",
+      "tip": "Use soap and water for at least 20 seconds whenever hands look soiled or after C. diff contact.",
+      "audioText": "Hand Hygiene. Cleaning hands with soap and water or alcohol rub to stop germs from spreading. Wash with soap and warm water after caring for a resident with C. diff."
+    },
+    {
+      "id": "vocab-cna-05",
+      "track": "cna",
+      "term": "PPE",
+      "plainDef": "Personal Protective Equipment such as gloves, gowns, masks, and goggles.",
+      "example": "Put on your gown before gloves, and remove dirty gloves first.",
+      "tip": "Doff dirty-to-clean: Gloves first, then goggles, gown, mask, and finish with hand hygiene.",
+      "audioText": "PPE. Personal Protective Equipment such as gloves, gowns, masks, and goggles. Put on your gown before gloves, and remove dirty gloves first."
+    },
+    {
+      "id": "vocab-cna-06",
+      "track": "cna",
+      "term": "Gait Belt",
+      "plainDef": "A sturdy strap placed snugly over clothing to steady a resident during transfers.",
+      "example": "Lock wheelchair brakes and check the gait belt before standing a resident.",
+      "tip": "Place the belt over clothing at the waist—tight enough to fit two flat fingers comfortably.",
+      "audioText": "Gait Belt. A sturdy strap placed snugly over clothing to steady a resident during transfers. Lock wheelchair brakes and check the gait belt before standing a resident."
+    },
+    {
+      "id": "vocab-cna-07",
+      "track": "cna",
+      "term": "Intake and Output",
+      "plainDef": "Measuring all fluids a resident drinks and excretes in milliliters.",
+      "example": "Six ounces of water equals one hundred eighty milliliters of intake.",
+      "tip": "Multiply every fluid ounce by 30 mL, including broth, ice chips (half volume), and gelatin.",
+      "audioText": "Intake and Output. Measuring all fluids a resident drinks and excretes in milliliters. Six ounces of water equals one hundred eighty milliliters of intake."
+    },
+    {
+      "id": "vocab-cna-08",
+      "track": "cna",
+      "term": "Dysphagia",
+      "plainDef": "Difficulty swallowing food or liquids safely without choking or aspirating.",
+      "example": "Sit a resident with dysphagia upright at ninety degrees during meals.",
+      "tip": "Watch for coughing or wet voice during eating and keep residents upright 30 minutes after meals.",
+      "audioText": "Dysphagia. Difficulty swallowing food or liquids safely without choking or aspirating. Sit a resident with dysphagia upright at ninety degrees during meals."
+    },
+    {
+      "id": "vocab-cna-09",
+      "track": "cna",
+      "term": "Restorative Care",
+      "plainDef": "Daily support that helps residents keep or rebuild independence and strength.",
+      "example": "Allowing extra time to button a sweater is good restorative care.",
+      "tip": "Encourage residents to do every safe step themselves instead of rushing and taking over.",
+      "audioText": "Restorative Care. Daily support that helps residents keep or rebuild independence and strength. Allowing extra time to button a sweater is good restorative care."
+    },
+    {
+      "id": "vocab-cna-10",
+      "track": "cna",
+      "term": "Objective Charting",
+      "plainDef": "Recording only measured facts you directly see, hear, smell, or feel.",
+      "example": "Chart \"ate half of lunch\" instead of writing an opinion like \"felt picky.\"",
+      "tip": "Use exact numbers, 24-hour military time, and direct resident quotes in quotation marks.",
+      "audioText": "Objective Charting. Recording only measured facts you directly see, hear, smell, or feel. Chart \"ate half of lunch\" instead of writing an opinion like \"felt picky.\""
+    },
+    {
+      "id": "vocab-cdl-01",
+      "track": "cdl",
+      "term": "GVWR",
+      "plainDef": "Gross Vehicle Weight Rating—the maximum safe loaded weight of a vehicle.",
+      "example": "A single vehicle with a GVWR of twenty-six thousand one pounds requires Class B.",
+      "tip": "Remember 26,001 lbs as the key federal weight line separating standard licenses from CDL.",
+      "audioText": "GVWR. Gross Vehicle Weight Rating—the maximum safe loaded weight of a vehicle. A single vehicle with a GVWR of twenty-six thousand one pounds requires Class B."
+    },
+    {
+      "id": "vocab-cdl-02",
+      "track": "cdl",
+      "term": "Pre-Trip Inspection",
+      "plainDef": "A full safety walk-around checking tires, brakes, lights, and fluids before driving.",
+      "example": "Front steer tires need at least four thirty-seconds inch tread during pre-trip.",
+      "tip": "Follow the exact same route around your bus or truck every shift so no item is missed.",
+      "audioText": "Pre-Trip Inspection. A full safety walk-around checking tires, brakes, lights, and fluids before driving. Front steer tires need at least four thirty-seconds inch tread during pre-trip."
+    },
+    {
+      "id": "vocab-cdl-03",
+      "track": "cdl",
+      "term": "Air Governor",
+      "plainDef": "The valve controlling when the air compressor pumps air into brake tanks.",
+      "example": "The air governor normally cuts out around one hundred twenty-five p s i.",
+      "tip": "Memorize governor cut-out (120–125 psi) and cut-in (around 100 psi) for the air brakes test.",
+      "audioText": "Air Governor. The valve controlling when the air compressor pumps air into brake tanks. The air governor normally cuts out around one hundred twenty-five p s i."
+    },
+    {
+      "id": "vocab-cdl-04",
+      "track": "cdl",
+      "term": "Spring Brakes",
+      "plainDef": "Powerful emergency and parking brakes held off by air pressure.",
+      "example": "If air pressure falls between twenty and forty-five p s i, spring brakes pop out.",
+      "tip": "Loss of air pressure activates spring brakes automatically to stop the truck safely.",
+      "audioText": "Spring Brakes. Powerful emergency and parking brakes held off by air pressure. If air pressure falls between twenty and forty-five p s i, spring brakes pop out."
+    },
+    {
+      "id": "vocab-cdl-05",
+      "track": "cdl",
+      "term": "Slack Adjuster",
+      "plainDef": "The mechanical arm connecting the air-brake pushrod to the wheel brake cam.",
+      "example": "Check during pre-trip that pushrod travel stays within safe slack limits.",
+      "tip": "Too much free play on a slack adjuster means brakes may fail on a steep downgrade.",
+      "audioText": "Slack Adjuster. The mechanical arm connecting the air-brake pushrod to the wheel brake cam. Check during pre-trip that pushrod travel stays within safe slack limits."
+    },
+    {
+      "id": "vocab-cdl-06",
+      "track": "cdl",
+      "term": "No-Zone",
+      "plainDef": "Large blind spots around the front, back, and sides of a truck or bus.",
+      "example": "Scan mirrors every few seconds to spot cars entering your side No-Zones.",
+      "tip": "Remember: if a car driver cannot see your mirrors, you cannot see their car.",
+      "audioText": "No-Zone. Large blind spots around the front, back, and sides of a truck or bus. Scan mirrors every few seconds to spot cars entering your side No-Zones."
+    },
+    {
+      "id": "vocab-cdl-07",
+      "track": "cdl",
+      "term": "Off-Tracking",
+      "plainDef": "When a long vehicle’s rear wheels follow a tighter inner path during a turn.",
+      "example": "Swing carefully on right turns so off-tracking rear tires clear the curb.",
+      "tip": "Watch your right-side convex mirror closely throughout every urban corner turn.",
+      "audioText": "Off-Tracking. When a long vehicle’s rear wheels follow a tighter inner path during a turn. Swing carefully on right turns so off-tracking rear tires clear the curb."
+    },
+    {
+      "id": "vocab-cdl-08",
+      "track": "cdl",
+      "term": "Black Ice",
+      "plainDef": "A thin, clear frozen glaze on winter roads that looks like wet pavement.",
+      "example": "Slow down gently on Maine bridges where black ice forms first.",
+      "tip": "Never slam brakes on black ice; ease off the accelerator and steer smoothly.",
+      "audioText": "Black Ice. A thin, clear frozen glaze on winter roads that looks like wet pavement. Slow down gently on Maine bridges where black ice forms first."
+    },
+    {
+      "id": "vocab-cdl-09",
+      "track": "cdl",
+      "term": "Hydroplaning",
+      "plainDef": "When tires ride up on a film of rain water and lose contact with the road.",
+      "example": "Worn tire tread increases hydroplaning risk during heavy rainstorms.",
+      "tip": "If hydroplaning starts, release the gas pedal gently and avoid sudden steering or braking.",
+      "audioText": "Hydroplaning. When tires ride up on a film of rain water and lose contact with the road. Worn tire tread increases hydroplaning risk during heavy rainstorms."
+    },
+    {
+      "id": "vocab-cdl-10",
+      "track": "cdl",
+      "term": "Hours of Service",
+      "plainDef": "Federal rest and driving limits designed to prevent dangerous driver fatigue.",
+      "example": "Property-carrying drivers follow the eleven-hour driving limit under Hours of Service.",
+      "tip": "Take required 30-minute breaks and 10-hour off-duty rest periods before getting tired.",
+      "audioText": "Hours of Service. Federal rest and driving limits designed to prevent dangerous driver fatigue. Property-carrying drivers follow the eleven-hour driving limit under Hours of Service."
+    },
+    {
+      "id": "vocab-diglit-01",
+      "track": "diglit",
+      "term": "Phishing",
+      "plainDef": "A scam email or text pretending to be a trusted agency to steal passwords or money.",
+      "example": "A fake toll text using a dot x y z web link is phishing.",
+      "tip": "Check the real web address ending (like maine.gov) and never click urgent payment links.",
+      "audioText": "Phishing. A scam email or text pretending to be a trusted agency to steal passwords or money. A fake toll text using a dot x y z web link is phishing."
+    },
+    {
+      "id": "vocab-diglit-02",
+      "track": "diglit",
+      "term": "Passphrase",
+      "plainDef": "A long password made of four random words that is easy to remember yet hard to guess.",
+      "example": "A twelve-character passphrase protects your email far better than a birthday.",
+      "tip": "Use a different unique passphrase for your email, bank, and job portals.",
+      "audioText": "Passphrase. A long password made of four random words that is easy to remember yet hard to guess. A twelve-character passphrase protects your email far better than a birthday."
+    },
+    {
+      "id": "vocab-diglit-03",
+      "track": "diglit",
+      "term": "Two-Factor Authentication",
+      "plainDef": "A second login check—such as a phone code—added on top of your password.",
+      "example": "Turning on two-factor authentication blocks hackers even if they guess your password.",
+      "tip": "Enable 2FA on your personal email first, since other accounts reset through email.",
+      "audioText": "Two-Factor Authentication. A second login check—such as a phone code—added on top of your password. Turning on two-factor authentication blocks hackers even if they guess your password."
+    },
+    {
+      "id": "vocab-diglit-04",
+      "track": "diglit",
+      "term": "Attachment",
+      "plainDef": "A separate file—such as a PDF resume—sent along with an email message.",
+      "example": "Check that your PDF attachment is added before clicking Send on a job email.",
+      "tip": "Name resume attachments clearly, such as FirstName_LastName_Resume.pdf.",
+      "audioText": "Attachment. A separate file—such as a PDF resume—sent along with an email message. Check that your PDF attachment is added before clicking Send on a job email."
+    },
+    {
+      "id": "vocab-diglit-05",
+      "track": "diglit",
+      "term": "PDF",
+      "plainDef": "Portable Document Format—a locked file layout that looks identical on every screen.",
+      "example": "Export your resume as a PDF so margins never shift for hiring managers.",
+      "tip": "Keep an editable Doc copy for future updates and upload the clean PDF copy to job portals.",
+      "audioText": "PDF. Portable Document Format—a locked file layout that looks identical on every screen. Export your resume as a PDF so margins never shift for hiring managers."
+    },
+    {
+      "id": "vocab-diglit-06",
+      "track": "diglit",
+      "term": "Browser Tab",
+      "plainDef": "One open web page window sitting along the top bar of your internet browser.",
+      "example": "Sign out and close every browser tab before leaving a shared Chromebook.",
+      "tip": "Leaving an email tab open on a public computer lets the next person read your inbox.",
+      "audioText": "Browser Tab. One open web page window sitting along the top bar of your internet browser. Sign out and close every browser tab before leaving a shared Chromebook."
+    },
+    {
+      "id": "vocab-diglit-07",
+      "track": "diglit",
+      "term": "Commenter Access",
+      "plainDef": "A cloud sharing setting that lets a teacher suggest edits without changing your text.",
+      "example": "Give your career coach Commenter access when sharing a draft cover letter.",
+      "tip": "Avoid \"Anyone on the internet can Edit\" so strangers never alter your personal documents.",
+      "audioText": "Commenter Access. A cloud sharing setting that lets a teacher suggest edits without changing your text. Give your career coach Commenter access when sharing a draft cover letter."
+    },
+    {
+      "id": "vocab-diglit-08",
+      "track": "diglit",
+      "term": "Telehealth Portal",
+      "plainDef": "A secure clinic website used for video doctor visits, messages, and test results.",
+      "example": "Log into your telehealth portal fifteen minutes early to test audio and video.",
+      "tip": "Use a private internet connection and request a free interpreter 24 hours ahead if needed.",
+      "audioText": "Telehealth Portal. A secure clinic website used for video doctor visits, messages, and test results. Log into your telehealth portal fifteen minutes early to test audio and video."
+    },
+    {
+      "id": "vocab-diglit-09",
+      "track": "diglit",
+      "term": "Required Field",
+      "plainDef": "An online form box—marked with a red star—that must be filled before submitting.",
+      "example": "Complete every required field on a job portal to get a confirmation number.",
+      "tip": "Never paste a Social Security number into an open cover-letter or public comment box.",
+      "audioText": "Required Field. An online form box—marked with a red star—that must be filled before submitting. Complete every required field on a job portal to get a confirmation number."
+    },
+    {
+      "id": "vocab-diglit-10",
+      "track": "diglit",
+      "term": "Sign Out",
+      "plainDef": "Closing your logged-in session completely so the next person cannot open your account.",
+      "example": "Always click Sign Out and refuse Remember Password on a library computer.",
+      "tip": "On shared Learning Lab Chromebooks, sign out of both your email and the Chromebook itself.",
+      "audioText": "Sign Out. Closing your logged-in session completely so the next person cannot open your account. Always click Sign Out and refuse Remember Password on a library computer."
+    }
+  ]
+}

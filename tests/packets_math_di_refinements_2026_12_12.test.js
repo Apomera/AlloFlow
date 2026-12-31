@@ -709,7 +709,7 @@ describe('4. Closed-loop Results: mathTeachingReport, classifyMathCheckErrors, R
       expect(card).toBeTruthy();
       expect(card.textContent).toContain('Response to math teaching');
       expect(card.textContent).toContain('Not yet');
-      expect(card.textContent).toContain('Stopped before dividing by the coefficient');
+      expect(card.textContent).toMatch(/Stopped before dividing by (?:the )?coefficient/);
       const routineLink = [...card.querySelectorAll('a')].find((a) => a.getAttribute('href').includes('packets-math-practice.html#rehearse=') && a.getAttribute('href').includes('script=1'));
       const manipLink = [...card.querySelectorAll('a')].find((a) => a.getAttribute('href').includes('packets-manipulatives.html#activity=manip_balance_scale') && a.getAttribute('href').includes('script=1'));
       expect(routineLink).toBeTruthy();

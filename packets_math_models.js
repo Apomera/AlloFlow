@@ -922,6 +922,29 @@
       talk = 'Explain why each move must happen to both sides of the scale, and substitute your value back to check.';
       equation = eqText + (konst !== 0 ? '  \u2192  ' + termTxt + ' = ' + fmtSignedNum(rhs - konst) : '') +
         (needStep2 ? '  \u2192  ' + vName + ' = (' + fmtSignedNum(rhs - konst) + ' \u00f7 ' + coeffLbl + ') = ?' : '  \u2192  ' + vName + ' = ?');
+    } else if (spec.kind === 'coordinate' && spec.m2 != null) {
+      // Both rules must give the same result for the chosen input.
+      var m1 = Number(spec.m[0]) / Number(spec.m[1]), m2 = Number(spec.m2);
+      var b1 = Number(spec.b), b2 = Number(spec.b2);
+      var testX = a, y1 = m1 * testX + b1, y2 = m2 * testX + b2;
+      var right = 6, top = Math.max(m1 * right + b1, m2 * right + b2, 1) + 1;
+      var bottom = Math.min(b1, b2, 0) - 1;
+      var sx = function (x) { return 32 + x * 46; };
+      var sy = function (y) { return 156 - (y - bottom) * 134 / (top - bottom); };
+      var plot = line(sx(0), sy(0), sx(right), sy(0)) + line(sx(0), 16, sx(0), 156);
+      for (var input = 0; input <= right; input++) plot += text(sx(input), 176, input, 13);
+      plot += line(sx(0), sy(b1), sx(right), sy(m1 * right + b1), 3);
+      plot += line(sx(0), sy(b2), sx(right), sy(m2 * right + b2), 1.5);
+      plot += line(sx(testX), 16, sx(testX), 156, 1);
+      plot += dot(sx(testX), sy(y1), 7, teal) + rect(sx(testX) - 4, sy(y2) - 4, 8, 8, '#fff');
+      plot += text(394, 53, 'x = ' + testX) + text(394, 83, '● First y = ' + y1, 15) + text(394, 113, '□ Second y = ' + y2, 15);
+      drawing = picture(480, 186, plot);
+      guide = 'Change x until both lines give the same value for y.';
+      row('Try a value of x', [adjust(0, -1, right, 'Decrease x'), adjust(0, 1, right, 'Increase x')]);
+      readout = 'At x = ' + testX + ', the first rule gives ' + y1 + ' and the second gives ' + y2 + '.';
+      if (y1 !== y2) cue = y1 < y2 ? 'The first line is lower. Try a larger x.' : 'The first line is higher. Try a smaller x.';
+      talk = 'How do you know this point is on both lines?';
+      equation = m1 + 'x ' + signed(b1) + ' = ' + m2 + 'x ' + signed(b2) + ' → x = ?';
     } else if (spec.kind === 'coordinate') {
       var cg = coordGeometry(spec);
       var cRun = state[0] || 0, cRise = state[1] || 0, cShow = state[2] || 0;
@@ -1062,6 +1085,13 @@
         var trOpts = uniqueOpts([trAns, fmtSignedNum(db), fmtAlgX(-db, dv), fmtAlgX(db + 1, dv), fmtAlgX(db + 2, dv)]).slice(0, 4);
         var blOpts = uniqueOpts([blAns, fmtSignedNum(da), fmtAlgX(-da, dv), fmtAlgX(da + 1, dv), fmtAlgX(da + 2, dv)]).slice(0, 4);
         var brOpts = uniqueOpts([brAns, fmtSignedNum(da + db), fmtSignedNum(-da * db), fmtSignedNum(da * db + 1), fmtSignedNum(Math.abs(da - db))]).slice(0, 4);
+        // Rotate the distractors deterministically for retries and offline copies.
+        if (typeof spec.askConst === 'boolean') {
+          [trOpts, blOpts, brOpts].forEach(function (choices, i) {
+            var shift = (Math.abs(da + 2 * db) + i + 1) % choices.length;
+            choices.push.apply(choices, choices.splice(0, shift));
+          });
+        }
         var binExpr = '(' + dv + ' ' + fmtBinTerm(da) + ')(' + dv + ' ' + fmtBinTerm(db) + ')';
         guide = 'Fill all four partial-product boxes for ' + binExpr + ', then combine the like ' + dv + ' terms.';
         choose('Top-left · ' + dv + ' × ' + dv, 0, tlOpts);
@@ -1083,8 +1113,29 @@
         else if (bp[3] === fmtSignedNum(da + db) && da * db !== da + db) cue = 'Multiply the two constant edges (' + fmtSignedNum(da) + ' × ' + fmtSignedNum(db) + ') rather than adding them.';
         else if (bp[3] !== brAns) cue = 'Check the product ' + fmtSignedNum(da) + ' × ' + fmtSignedNum(db) + ' (including its sign).';
         talk = 'Which two boxes hold like terms? Combine those ' + dv + ' terms to write the final expression.';
-        equation = binExpr + ' = ' + sqLbl + ' + (' + trAns + ' + ' + blAns + ') ' + fmtBinTerm(da * db) + ' = ' + sqLbl + ' + ?' + dv + ' ' + fmtBinTerm(da * db);
+        equation = spec.askConst ? binExpr + ' → constant term = ' + da + ' × ' + db + ' = ?' :
+          binExpr + ' = ' + sqLbl + ' + (' + trAns + ' + ' + blAns + ') ' + fmtBinTerm(da * db) + ' = ' + sqLbl + ' + ?' + dv + ' ' + fmtBinTerm(da * db);
       }
+    } else if (spec.kind === 'data_plot' && (spec.measure === 'mean' || spec.measure === 'median')) {
+      var center = dataStats(spec.values), meanTask = spec.measure === 'mean';
+      var ordered = a === 2, total = sum(center.sorted), size = center.sorted.length;
+      var half = Math.floor(size / 2), even = size % 2 === 0;
+      var goal = meanTask ? total : center.median;
+      var options = uniqueOpts([goal, center.min, center.max, center.unsortedMid, goal + 1, goal - 1]).slice(0, 4);
+      options.sort(function (x, y) { return Number(x) - Number(y); });
+      var picked = b ? Number(options[b - 1]) : null;
+      guide = meanTask ? 'Order the data, add every value, then share the total equally.' : 'Order the data and find the middle value.';
+      choose('Step 1 · Order the data', 0, ['Keep unsorted', 'Sort least to greatest']);
+      choose(meanTask ? 'Step 2 · Total' : 'Step 2 · Median', 1, options.map(fmtSignedNum));
+      drawing = dataPlotSvg(spec, center, ordered, meanTask ? null : picked, false);
+      readout = (ordered ? 'Sorted data ' + center.sorted.join(', ') : 'Data ' + center.raw.join(', ')) +
+        (picked == null ? '' : (meanTask ? ' · Total ' : ' · Median ') + picked);
+      if (!ordered) cue = 'Sort the data from least to greatest first.';
+      else if (picked !== goal) cue = meanTask ? 'Add all the values, counting each dot once.' :
+        (even ? 'Average the middle two values.' : 'Cross off an equal number of values on each end.');
+      talk = meanTask ? 'How many values share the total?' : 'How many values fall on either side of the middle?';
+      equation = meanTask ? total + ' ÷ ' + size + ' = ?' :
+        (even ? '(' + center.sorted[half - 1] + ' + ' + center.sorted[half] + ') ÷ 2 = ?' : 'Median of ' + center.sorted.join(', ') + ' = ?');
     } else if (spec.kind === 'data_plot') {
       var ds = dataStats(spec.values);
       var dpSort = state[0] || 0, dpMedIdx = state[1] || 0, dpBox = state[2] || 0;
@@ -1151,8 +1202,245 @@
           ? ('a² = c² − b²  →  a² = ' + c2 + ' − ' + b2 + '  →  a = √?')
           : ('b² = c² − a²  →  b² = ' + c2 + ' − ' + a2 + '  →  b = √?'));
     }
+    var tableModel = describeTableModel(spec, state);
     return { guide: guide, rows: rows, drawing: drawing, readout: readout, cue: cue, talk: talk,
-      equation: cue ? '' : equation, joined: joined };
+      equation: cue ? '' : equation, joined: joined, tableModel: tableModel };
+  }
+
+  // Accessible text and data-table representation for every visual math model.
+  // Never includes unrevealed answers — describes only what is currently shown.
+  function describeTableModel(spec, state) {
+    var s = spec && typeof spec === 'object' ? spec : {};
+    var st = Array.isArray(state) ? state : [];
+    var a = st[0] || 0, b = st[1] || 0;
+    function sumArr(vals) { return vals.reduce(function (acc, n) { return acc + (Number(n) || 0); }, 0); }
+    function signedStr(n) { return n < 0 ? '\u2212 ' + Math.abs(n) : '+ ' + n; }
+
+    if (s.kind === 'line') {
+      var marked = st.length > 1;
+      var at = s.start + a + b;
+      var nlRows = [['Start', String(s.start), 'Starting point on number line']];
+      if (s.ones) {
+        nlRows.push(['Single jumps', signedStr(a), 'Now at ' + (s.start + a)]);
+      } else {
+        nlRows.push(['First jump', signedStr(a), 'Lands on ' + (s.start + a) + (marked ? ' (stop marked)' : '')]);
+        if (marked) nlRows.push(['Second jump', signedStr(b), 'Now at ' + at]);
+      }
+      return {
+        kind: 'number-line',
+        caption: 'Number line jump model',
+        summary: 'Start at ' + s.start + '. Current position is ' + at + '.',
+        headers: ['Step', 'Jump', 'Position'],
+        rows: nlRows
+      };
+    }
+    if (s.kind === 'bars') {
+      var unit = s.parts || 1;
+      var barRows = [];
+      (s.bars || []).forEach(function (bar, i) {
+        var matched = st[i] || 0;
+        barRows.push(['Bar ' + (i + 1) + ' (' + bar[0] + '/' + bar[1] + ')', String(matched), String(unit), matched + '/' + unit]);
+      });
+      return {
+        kind: 'fraction-bars',
+        caption: 'Fraction bars comparison table',
+        summary: 'Equal-whole fraction strips divided into ' + unit + ' equal pieces.',
+        headers: ['Target fraction', 'Shaded pieces', 'Equal pieces', 'Matched strip'],
+        rows: barRows
+      };
+    }
+    if (s.kind === 'grid') {
+      var g = s.groups || 0;
+      if (g) {
+        var perGroup = 100 / g;
+        return {
+          kind: 'area-model',
+          caption: 'Hundredths area grid table',
+          summary: a + ' of ' + g + ' equal groups shaded (' + perGroup + ' squares per group).',
+          headers: ['Region', 'Count'],
+          rows: [
+            ['Shaded groups', a + ' of ' + g],
+            ['Squares per group', String(perGroup)],
+            ['Total grid squares', '100']
+          ]
+        };
+      }
+      return {
+        kind: 'area-model',
+        caption: 'Hundredths area grid table',
+        summary: Math.floor(a / 10) + ' full rows of 10 and ' + (a % 10) + ' single squares shaded out of 100.',
+        headers: ['Part', 'Count'],
+        rows: [
+          ['Full rows (tenths)', String(Math.floor(a / 10))],
+          ['Extra squares (hundredths)', String(a % 10)],
+          ['Total shaded squares', a + ' of 100']
+        ]
+      };
+    }
+    if (s.kind === 'frame') {
+      var ten = s.pattern && s.pattern.length === 10;
+      var div = ten ? 5 : 2;
+      var p1 = sumArr(st.slice(0, div));
+      var p2 = sumArr(st.slice(div, ten ? 10 : 5));
+      return {
+        kind: 'ten-frame',
+        caption: (ten ? 'Ten-frame' : 'Five-frame') + ' dot table',
+        summary: (ten ? 'Top row ' : 'Left side ') + p1 + ', ' + (ten ? 'bottom row ' : 'right side ') + p2 + '.',
+        headers: ['Section', 'Filled dots', 'Empty spaces'],
+        rows: [
+          [ten ? 'Top row' : 'Left side', String(p1), String(div - p1)],
+          [ten ? 'Bottom row' : 'Right side', String(p2), String((ten ? 5 : 3) - p2)]
+        ]
+      };
+    }
+    if (s.kind === 'pairs') {
+      return {
+        kind: 'pairs',
+        caption: 'Paired dot rows table',
+        summary: 'Top row has ' + a + ' dots, bottom row has ' + b + ' dots (' + Math.min(a, b) + ' pairs, ' + Math.abs(a - b) + ' unpaired).',
+        headers: ['Row', 'Filled dots'],
+        rows: [
+          ['Top row', String(a)],
+          ['Bottom row', String(b)],
+          ['Matched pairs', String(Math.min(a, b))],
+          ['Unpaired dots', String(Math.abs(a - b))]
+        ]
+      };
+    }
+    if (s.kind === 'groups') {
+      var share = s.mode === 'share';
+      var groups = share && !st.length ? Array(s.size).fill(0) : st;
+      var left = s.total - sumArr(groups);
+      var gRows = [['Pile (unplaced)', String(left)]];
+      groups.forEach(function (cnt, i) { gRows.push(['Group ' + (i + 1), String(cnt)]); });
+      return {
+        kind: 'groups',
+        caption: 'Equal groups counter table',
+        summary: left + ' counters in the pile across ' + groups.length + ' groups.',
+        headers: ['Container', 'Counters'],
+        rows: gRows
+      };
+    }
+    if (s.kind === 'balance-scale' || s.kind === 'balance') {
+      return {
+        kind: 'balance-scale',
+        caption: 'Balance scale equation table',
+        summary: 'Left pan: ' + (s.leftPan || '') + '. Right pan: ' + (s.rightPan || '') + '.',
+        headers: ['Pan', 'Expression', 'Action'],
+        rows: [
+          ['Left pan', String(s.leftPan || ''), String(s.leftInverse || 'Balanced')],
+          ['Right pan', String(s.rightPan || ''), String(s.rightInverse || 'Balanced')]
+        ]
+      };
+    }
+    if (s.kind === 'area-model') {
+      var rParts = Array.isArray(s.rows) ? s.rows : [];
+      var cParts = Array.isArray(s.cols) ? s.cols : [];
+      var amHeaders = ['Row \\ Column'].concat(cParts.map(String));
+      var amRows = rParts.map(function (rv) {
+        return [String(rv)].concat(cParts.map(function (cv) {
+          return s.showPartials ? String(Number(rv) * Number(cv)) : (rv + ' \u00d7 ' + cv);
+        }));
+      });
+      return {
+        kind: 'area-model',
+        caption: 'Area model table',
+        summary: 'Area model with rows (' + rParts.join(', ') + ') and columns (' + cParts.join(', ') + ').',
+        headers: amHeaders,
+        rows: amRows
+      };
+    }
+    if (s.kind === 'story' || s.kind === 'reverse') {
+      return {
+        kind: s.kind,
+        caption: s.kind === 'story' ? 'Word problem plan table' : 'Work-back moves table',
+        summary: s.kind === 'story' ? 'Selected clues and operations.' : 'Reverse steps from ending amount ' + (s.end != null ? s.end : '') + '.',
+        headers: ['Part', 'Selection'],
+        rows: [['Current state', st.length ? st.join(', ') : 'Not selected yet']]
+      };
+    }
+    return {
+      kind: 'visual-model',
+      caption: 'Visual model table',
+      summary: 'Interactive visual math model.',
+      headers: ['Part', 'Value'],
+      rows: [['State', st.join(', ') || 'Empty']]
+    };
+  }
+
+  function createModelTableDisclosure(doc, spec, state, opts) {
+    var d = doc || (typeof document === 'object' ? document : null);
+    if (!d || typeof d.createElement !== 'function') return null;
+    var tableModel = describeTableModel(spec, state);
+    var renderer = (typeof window === 'object' && window && window.AlloPacketMathRender)
+      || (typeof globalThis === 'object' && globalThis && globalThis.AlloPacketMathRender);
+    if (renderer && typeof renderer.createVisualModelDisclosure === 'function') {
+      return renderer.createVisualModelDisclosure(d, tableModel, opts);
+    }
+    var o = opts || {};
+    var details = d.createElement('details');
+    details.className = 'math-model-table-disclosure';
+    details.setAttribute('data-model-kind', tableModel.kind);
+    if (o.open === true) details.open = true;
+    var summary = d.createElement('summary');
+    summary.textContent = o.summaryLabel || 'Show visual model as text and table';
+    details.appendChild(summary);
+    var body = d.createElement('div');
+    body.className = 'math-model-table-body';
+    if (tableModel.summary) {
+      var p = d.createElement('p');
+      p.className = 'math-model-text-summary';
+      p.textContent = tableModel.summary;
+      body.appendChild(p);
+    }
+    var table = d.createElement('table');
+    table.className = 'math-model-data-table';
+    var cap = d.createElement('caption');
+    cap.textContent = tableModel.caption;
+    table.appendChild(cap);
+    var thead = d.createElement('thead');
+    var htr = d.createElement('tr');
+    tableModel.headers.forEach(function (h) {
+      var th = d.createElement('th');
+      th.setAttribute('scope', 'col');
+      th.textContent = h;
+      htr.appendChild(th);
+    });
+    thead.appendChild(htr);
+    table.appendChild(thead);
+    var tbody = d.createElement('tbody');
+    tableModel.rows.forEach(function (row) {
+      var tr = d.createElement('tr');
+      row.forEach(function (val, idx) {
+        var cell = d.createElement(idx === 0 ? 'th' : 'td');
+        if (idx === 0) cell.setAttribute('scope', 'row');
+        cell.textContent = val;
+        tr.appendChild(cell);
+      });
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    body.appendChild(table);
+    details.appendChild(body);
+    return details;
+  }
+
+  function createEquationMath(doc, expr, opts) {
+    var d = doc || (typeof document === 'object' ? document : null);
+    if (!d || typeof d.createElementNS !== 'function') return null;
+    var renderer = (typeof window === 'object' && window && window.AlloPacketMathRender)
+      || (typeof globalThis === 'object' && globalThis && globalThis.AlloPacketMathRender);
+    if (renderer && typeof renderer.createMathMLElement === 'function') {
+      return renderer.createMathMLElement(expr, Object.assign({}, opts || {}, { doc: d }));
+    }
+    var ns = ['http:', '', 'www.w3.org', '1998', 'Math', 'MathML'].join('/');
+    var math = d.createElementNS(ns, 'math');
+    math.setAttribute('xmlns', ns);
+    math.setAttribute('display', opts && (opts.display === 'block' || opts.displayMode) ? 'block' : 'inline');
+    var mtext = d.createElementNS(ns, 'mtext');
+    mtext.textContent = String(expr == null ? '' : expr);
+    math.appendChild(mtext);
+    return math;
   }
 
   // Demonstrate an actual first move on a fresh surface. The host holds
@@ -1207,6 +1495,9 @@
       explain = konst !== 0
         ? 'I keep the scale balanced by undoing ' + (konst > 0 ? '+ ' + konst : '− ' + Math.abs(konst)) + ' on both sides first.'
         : 'I divide both sides into ' + (spec.a || 1) + ' equal groups to find one ' + (spec.variable || 'x') + '.';
+    } else if (spec.kind === 'coordinate' && spec.m2 != null) {
+      index = 1;
+      explain = 'I try the same x in both equations and compare their y values.';
     } else if (spec.kind === 'coordinate') {
       var fcg = coordGeometry(spec);
       if (fcg.targetRun === 0) {
@@ -1242,7 +1533,7 @@
         : 'I start with Box 1 and multiply the outside factor by the first term inside the parentheses.';
     } else if (spec.kind === 'data_plot') {
       index = 1;
-      explain = 'Before finding the median or quartiles, I always sort the data from least to greatest.';
+      explain = spec.measure === 'mean' ? 'I sort the values first so I can count each one as I add.' : 'Before finding the median or quartiles, I always sort the data from least to greatest.';
     } else if (spec.kind === 'pythagorean') {
       index = 0;
       explain = 'I draw the square on leg a first so I can see its area (a²) directly on the right triangle.';
@@ -1261,6 +1552,8 @@
   }
   function matPage(lesson) {
     var id = lesson.lessonId.slice(5), spec = lesson.blocks[0].items[0].build;
+    if (spec.kind === 'coordinate' && spec.m2 != null) spec = { kind: 'systems_graph' };
+    if (spec.kind === 'distributive' && spec.binomial) spec = { kind: 'quadratic_box' };
     var shapes = '', build, how, tell, record, description;
     function tiles(x, y, columns, rows, w, h) {
       for (var j = 0; j < rows; j++) {
@@ -1814,5 +2107,17 @@
   var HS_KINDS = ['exp_scale', 'radical_square', 'systems_graph', 'quadratic_box', 'trig_triangle', 'solid_3d', 'exp_growth_curve', 'rational_asymptote', 'normal_curve'];
   var KINDS = ['frame', 'pairs', 'line', 'groups', 'bars', 'grid', 'story', 'reverse', 'ratio', 'balance', 'coordinate', 'inequality', 'chips', 'distributive', 'data_plot', 'pythagorean'].concat(HS_KINDS);
   var SECONDARY_KINDS = ['ratio', 'balance', 'coordinate', 'inequality', 'chips', 'distributive', 'data_plot', 'pythagorean'].concat(HS_KINDS);
-  return { task: task, firstMove: firstMove, matPage: matPage, piecesPage: piecesPage, hsVisualSvg: hsVisualSvg, kinds: KINDS, secondaryKinds: SECONDARY_KINDS, hsKinds: HS_KINDS };
+  return {
+    task: task,
+    firstMove: firstMove,
+    matPage: matPage,
+    piecesPage: piecesPage,
+    hsVisualSvg: hsVisualSvg,
+    kinds: KINDS,
+    secondaryKinds: SECONDARY_KINDS,
+    hsKinds: HS_KINDS,
+    describeTableModel: describeTableModel,
+    createModelTableDisclosure: createModelTableDisclosure,
+    createEquationMath: createEquationMath
+  };
 });

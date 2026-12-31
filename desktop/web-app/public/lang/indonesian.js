@@ -7082,7 +7082,12 @@
       "whisper_ready": "✓ Whisper siap",
       "whisper_speech_recognition": "Pengenalan ucapan Whisper",
       "whisper_unavailable_for_this_language": "Whisper tidak tersedia untuk bahasa ini"
-    }
+    },
+    "practice_files": "File latihan cepat",
+    "practice_web_hint": "Hubungkan internet saat pertama kali. Simpan peluncur dan file latihan Anda secara terpisah untuk penggunaan luring.",
+    "practice_desktop_hint": "Alat latihan sudah tersedia di perangkat ini. Simpan file latihan untuk menggunakannya secara luring.",
+    "practice_open_saved": "Buka file latihan tersimpan",
+    "practice_same_tab": "Buka alat di tab ini"
   },
   "guided": {
     "indicator_title": "Guided mode",
@@ -15700,7 +15705,8 @@
     "study_sheet_fold_note": "Lipat halaman ke belakang di sepanjang garis putus-putus untuk menyembunyikan arti. Ucapkan setiap arti, lalu periksa.",
     "study_sheet_customize_label": "Sesuaikan lembar belajar",
     "study_sheet_customize": "Sesuaikan",
-    "study_sheet_options": "Tampilkan di lembar belajar"
+    "study_sheet_options": "Tampilkan di lembar belajar",
+    "sort_filter": "Urutkan & filter"
   },
   "text_tools": {
     "click_to_add": "Klik ke tambah ke daftar istilah",
@@ -17750,7 +17756,16 @@
     "original_reading": "Bacaan asli",
     "turn_off": "Matikan",
     "compact_audio_fast_tip": "Ingin persiapan bahasa Inggris lebih cepat tanpa memakai kuota cloud?",
-    "compact_audio_use_fast": "Gunakan Heart Fast (~2.3 MB)"
+    "compact_audio_use_fast": "Gunakan Heart Fast (~2.3 MB)",
+    "role_linked_original": "Teks asli yang tersimpan telah ditautkan. Bandingkan sebelum membagikan.",
+    "role_source_unverified": "Sumber yang tersimpan tidak dapat diverifikasi. Periksa sebelum membagikan.",
+    "role_source_ambiguous": "Lebih dari satu sumber cocok dengan referensi ini. Periksa bacaan tersimpan sebelum membagikan.",
+    "review_saved_readings": "Bandingkan bacaan tersimpan",
+    "review_choose_reading": "Pilih bacaan tersimpan",
+    "review_selected_reading": "Bacaan terpilih",
+    "review_source_help": "Buka bacaan yang cocok di pelajaran Anda atau tambahkan teks asli. Lalu tinjau kedua versi sebelum membagikan.",
+    "student_source_missing": "Teks asli tidak terekam.",
+    "offline_reading_downloaded": "HTML salinan bacaan luring berhasil diunduh."
   },
   "quiz": {
     "live_student": {
@@ -18218,7 +18233,8 @@
       "saving": "Menyimpan jawabanmu…",
       "submission_failed": "Penilaianmu belum terkirim karena browser ini tidak dapat menyimpannya. Biarkan halaman ini tetap terbuka, unduh drafmu, atau coba kirim lagi saat penyimpanan lokal tersedia.",
       "unsaved": "Jawaban terbarumu belum tersimpan di perangkat ini.",
-      "use_saved": "Pakai jawaban tersimpan"
+      "use_saved": "Pakai jawaban tersimpan",
+      "label": "Draf kuis"
     },
     "earlier_version_note": "Pekerjaanmu yang tersimpan dari versi tugas yang lebih lama tersedia untuk diunduh. Pertanyaannya sudah berubah, jadi jawaban ini disimpan terpisah.",
     "earlier_work_note": "Pekerjaan tersimpan sebelumnya tersedia untuk kumpulan pertanyaan ini. Mungkin milik tugas lain atau versi yang lebih lama, jadi tidak ditambahkan ke percobaan ini.",
@@ -18398,7 +18414,8 @@
       "confidence_need_support": "Saya butuh bantuan",
       "confidence_unsure_now": "Saya ragu",
       "selected": "Dipilih",
-      "skipped": "Jawaban dilewati"
+      "skipped": "Jawaban dilewati",
+      "next_unanswered": "Soal belum terjawab berikutnya"
     },
     "student_view_help": "Jawab pertanyaan di bawah ini. Kamu dapat meninjau jawabanmu sebelum mengirim.",
     "student_view_title": "Asesmenmu",
@@ -19070,7 +19087,58 @@
     "solution_list": "Daftar solusi",
     "total_score": ":score dari :maxScore benar",
     "your_reflection_aria": "Refleksimu",
-    "your_result": "Hasilmu:"
+    "your_result": "Hasilmu:",
+    "teacher_actions": "Presentasikan, mainkan, edit & kunci jawaban",
+    "change_review": {
+      "conflict": "Teks jawaban dan nomor pilihan yang tersimpan tidak sesuai. Tinjau kunci jawaban untuk soal ini.",
+      "review_suggestion": "Tinjau kunci jawaban yang disarankan untuk Q{n}",
+      "check": "Periksa Q{n} saja",
+      "rewrite": "Tulis ulang Q{n} saja",
+      "correct": "Perbaiki kunci jawaban untuk Q{n}",
+      "compare": "Bandingkan perubahan",
+      "all": "Perbaiki seluruh penilaian",
+      "whole_warning": "Ini dapat menulis ulang setiap soal, pilihan jawaban, dan penjelasan. Anda dapat membandingkan penilaian yang diusulkan sebelum menyimpan.",
+      "media": "File tersemat",
+      "type": "Jenis soal",
+      "prompt": "Pertanyaan",
+      "position": "Nomor pilihan yang benar",
+      "answers": "Jawaban benar",
+      "explanation": "Penjelasan",
+      "rationale": "Dasar pemikiran",
+      "feedback": "Umpan balik",
+      "option_feedback": "Umpan balik untuk setiap pilihan",
+      "previous_check": "Pemeriksaan fakta sebelumnya",
+      "verdict": "Status verifikasi",
+      "concept": "Konsep",
+      "updated": "{name} (diperbarui)",
+      "question": "Soal {n}",
+      "all_title": "Tinjau seluruh penilaian",
+      "item_title": "Tinjau perubahan pada soal {n}",
+      "count": "{changed} soal diubah atau ditambahkan. Tinjau setiap perubahan sebelum menyimpan.",
+      "limited": "Hanya soal {n} yang akan berubah. Semua soal lainnya akan tetap seperti semula.",
+      "verify_note": "Periksa apakah penjelasan dan umpan balik pilihan masih sesuai dengan jawaban. Jalankan pemeriksaan fakta lagi untuk memverifikasi kunci jawaban baru.",
+      "drafted": "Pemeriksaan sebelumnya menyediakan draf penjelasan ini. Edit sebelum dibagikan kepada siswa.",
+      "reuse": "Gunakan pemeriksaan sebelumnya sebagai draf",
+      "restore_note": "Gunakan penjelasan asli",
+      "removal": "Saya sudah meninjau penjelasan atau umpan balik yang akan dihapus.",
+      "stale": "Soal atau penilaian ini berubah saat ditinjau. Tutup perbandingan ini dan mulai lagi.",
+      "saving": "Menyimpan…",
+      "save_all": "Simpan semua perubahan",
+      "failed": "Perubahan tidak dapat diverifikasi. Pekerjaan Anda saat ini tetap disimpan. Buka kembali soal untuk mencoba lagi.",
+      "invalid": "Soal yang diusulkan gagal melewati pemeriksaan kunci jawaban atau format. Penilaian Anda tetap dipertahankan.",
+      "restored": "Asli dipulihkan.",
+      "unconfirmed": "Perubahan masih belum dikonfirmasi. Periksa soal saat ini sebelum mencoba lagi.",
+      "saved_all": "Perubahan diterapkan ke penilaian ini.",
+      "saved": "Perubahan diterapkan ke soal {n}.",
+      "undo_all": "Urungkan semua perubahan",
+      "undo": "Urungkan soal {n}",
+      "incomplete": "Respons tidak lengkap atau mengubah susunan soal. Penilaian asli Anda tetap dipertahankan.",
+      "compare_checks": "Bandingkan pemeriksaan untuk Q{n}",
+      "earlier_check": "Gunakan redaksi sebelumnya",
+      "latest_check": "Gunakan redaksi terbaru",
+      "check_diff": "Redaksi pemeriksaan fakta",
+      "note_only": "Tinjau penjelasan sebelum membagikannya kepada siswa. Menyimpan di sini mempertahankan jawaban saat ini dan pemeriksaan terbaru."
+    }
   },
   "outline": {
     "title": "Pengatur Visual",
@@ -19975,7 +20043,28 @@
     "adapt_only_original": "Hanya di teks asli",
     "adapt_only_adapted": "Hanya di teks adaptasi",
     "adapt_review_more": "dan {count} lainnya",
-    "edit_original_note": "Mengedit teks asli akan mengubah bacaan sumber. Untuk membuat salinan terpisah, pilih Selesai lalu sesuaikan tingkat bacaan."
+    "edit_original_note": "Mengedit teks asli akan mengubah bacaan sumber. Untuk membuat salinan terpisah, pilih Selesai lalu sesuaikan tingkat bacaan.",
+    "fit_both": "Kedua perkiraan",
+    "fit_review": "Tuntutan membaca",
+    "fit_status_above": "Di atas target",
+    "fit_status_within": "Sesuai target",
+    "fit_status_below": "Di bawah target",
+    "fit_reference": "Rentang target {range}",
+    "fit_details": "Rata-rata kalimat dan kata",
+    "fit_next": "Coba ini",
+    "fit_split": "Berhentilah sejenak setelah setiap gagasan dalam kalimat panjang. Minta siswa mengungkapkannya kembali sebelum melanjutkan.",
+    "fit_term": "Perkenalkan “{term}” dengan sebuah contoh sebelum membaca. Minta siswa menemukannya dalam konteks.",
+    "fit_background": "Tanyakan apa yang sudah diketahui siswa tentang “{term}” sebelum mereka membaca.",
+    "fit_background_general": "Pratinjau gagasan utama dan tanyakan kata mana yang perlu dijelaskan.",
+    "fit_connect": "Minta siswa menjelaskan “{term}” dengan kata-kata mereka sendiri.",
+    "fit_extend": "Tanyakan kepada siswa detail mana yang mendukung gagasan utama dan bagaimana keterkaitannya.",
+    "fit_contrast": "Kedua perkiraan berbeda.",
+    "fit_checked": "Pemeriksaan terperinci",
+    "fit_check_first": "Minta siswa memparafrasekan bacaan singkat sebelum memutuskan apakah perlu mengadaptasinya.",
+    "fit_average_words": "Kalimat rata-rata {value} kata. Targetkan sekitar {max} kata atau kurang.",
+    "fit_average_syllables": "Kata rata-rata {value} suku kata. Targetkan sekitar {max} atau kurang.",
+    "brief_html_downloaded": "HTML ringkasan analisis berhasil diunduh.",
+    "reading_copy_html_downloaded": "HTML salinan bacaan berhasil diunduh."
   },
   "udl_advice": {
     "title": "Strategi UDL",
@@ -24764,7 +24853,8 @@
     "ppt_skipped": "{count} sumber tidak memiliki format slide sehingga tidak dimasukkan dalam dek: {titles}. Gunakan ekspor HTML untuk sumber tersebut.",
     "ppt_teacher_only_left_out": "Ini adalah dek siswa, sehingga {count} sumber khusus guru tidak disertakan: {titles}. Aktifkan Kunci Guru untuk menyertakannya.",
     "qti_images_omitted": "{count} gambar tidak dapat dikemas (hanya gambar yang tersimpan di dalam kuis yang dapat ikut terbawa), sehingga pertanyaan atau pilihan tersebut tampil tanpa gambarnya.",
-    "qti_images_packaged": "{count} gambar dikemas dalam file QTI ini. Periksa kembali setelah impor, karena beberapa LMS tidak mengimpor gambar kuis."
+    "qti_images_packaged": "{count} gambar dikemas dalam file QTI ini. Periksa kembali setelah impor, karena beberapa LMS tidak mengimpor gambar kuis.",
+    "ims_key_strip_stopped": "Ekspor IMS dihentikan: tidak dapat memverifikasi bahwa kunci jawaban guru telah dihapus."
   },
   "output": {
     "this_activity": "aktivitas ini",
@@ -25386,12 +25476,25 @@
       "desktop_title": "LAN desktop, Pratinjau lokal, dan Server distrik sekolah",
       "desktop": "Di Pusat Kendali desktop, pilih LAN untuk mengajar di jaringan lokal yang bisa diakses. Nama Wi-Fi yang sama tidak menjamin akses. Pratinjau lokal hanya untuk berlatih sendiri. Server distrik akan tersedia nanti.",
       "offline_title": "Tidak perlu koneksi langsung",
-      "offline": "Untuk belajar mandiri, gunakan berkas pelajaran atau paket cetak di bawah. Siswa belajar sesuai ritme sendiri tanpa daftar peserta langsung atau pengumpulan otomatis."
+      "offline": "Untuk belajar mandiri, gunakan berkas pelajaran atau paket cetak di bawah. Siswa belajar sesuai ritme sendiri tanpa daftar peserta langsung atau pengumpulan otomatis.",
+      "canvas_help": "Panduan berbagi Canvas dari Google",
+      "canvas_materials": "Gunakan hanya materi pelajaran publik di sini. Jangan sertakan nama dan data siswa.",
+      "canvas_options": "Untuk pekerjaan siswa, pilih Paket Luring atau Kotak Surat Apps Script atau Portal Domain yang dikelola distrik.",
+      "canvas_public": "Siapa pun yang memiliki tautan publik ke aplikasi Canvas multipengguna ini dapat melihat atau mengubah data bersamanya. Distrik Anda tidak mengelola basis data Canvas ini."
     },
     "how_to_share_badge": "Bagaimana Anda ingin berbagi?",
     "section_canvas_live": "Sesi langsung di Gemini Canvas",
     "section_school_server": "Server sekolah atau jaringan lokal",
-    "other_ways_summary": "Cara lain untuk mengajar langsung atau berbagi"
+    "other_ways_summary": "Cara lain untuk mengajar langsung atau berbagi",
+    "switch_check_file": "Pastikan berkas Anda sudah diunduh sebelum keluar. Batalkan agar pekerjaan Anda saat ini tetap terbuka.",
+    "switch_join": "Gabung kelas baru",
+    "switch_join_title": "Siap bergabung ke kelas baru?",
+    "switch_save_file": "Simpan pekerjaan saya",
+    "switch_save_message": "Bergabung ke kelas baru akan mengganti sumber belajar dan jawaban di tab ini. Berkas yang sudah Anda simpan akan tetap ada di perangkat Anda.",
+    "switch_save_title": "Simpan pekerjaan Anda sebelum berpindah kelas?",
+    "switch_without_saving": "Gabung tanpa menyimpan",
+    "timer_paused": "Dijeda",
+    "timer_sync_failed": "Pengatur waktu kelas tidak dapat disinkronkan. Periksa koneksi Anda, lalu jeda dan lanjutkan."
   },
   "student": {
     "save_banner_title": "Simpan kemajuan Anda",
@@ -29734,7 +29837,23 @@
       "waiting_its_turn": "Menunggu giliran…",
       "you_can_begin_now_or_generate": "Anda dapat mulai sekarang atau membuat potret yang tersisa untuk konsistensi visual yang lebih kuat.",
       "your_cast_is_ready": "Para tokoh Anda sudah siap."
-    }
+    },
+    "class_vote_ai_disabled_toast": "Pemungutan Suara Kelas tetap AKTIF selama AI Siswa dinonaktifkan (aktifkan AI Siswa di pengaturan sesi untuk petualangan siswa secara individu).",
+    "teacher_key_panel_aria": "Kunci jawaban pribadi guru dan miskonsepsi",
+    "filter_source_paragraphs_aria": "Saring paragraf bacaan sumber",
+    "filter_source_placeholder": "Cari kata kunci atau nomor ¶...",
+    "clear_source_filter_aria": "Hapus penyaring paragraf sumber",
+    "rationale_placeholder": "Opsional: Pada ¶__, teks menjelaskan..., sehingga pilihan ini menghindari...",
+    "live_rationale_check_aria": "Pemeriksaan alasan langsung",
+    "live_draft_check_aria": "Pemeriksaan draf langsung",
+    "class_vote_ballot_aria": "Surat suara kelas",
+    "send_idea_teacher_aria": "Kirim ide tertulis ke guru",
+    "write_idea_placeholder": "Tulis idemu untuk langkah berikutnya...",
+    "write_idea_aria": "Tulis idemu untuk langkah berikutnya",
+    "class_ideas_voting_aria": "Ide kelas dan pemungutan suara berperingkat",
+    "voting_method_aria": "Metode pemungutan suara",
+    "voting_timer_aria": "Pengatur waktu pemungutan suara",
+    "vote_timer_aria": "Pengatur waktu suara"
   },
   "grades": {
     "k": "Kindergsenien",
@@ -30418,7 +30537,8 @@
     "guided_resume_short": "Lanjutkan terpandu",
     "guided_resume_step": "Langkah {n}",
     "reading_tools_open": "Buka Alat baca",
-    "reading_tools_close": "Tutup Alat baca"
+    "reading_tools_close": "Tutup Alat baca",
+    "setup_wizard": "Panduan pengaturan"
   },
   "about": {
     "title": "Tentang AlloFlow",
@@ -35952,7 +36072,27 @@
     "book_expand": "Tampilkan pekerjaan",
     "book_delete": "Hapus dari buku nilai lokal",
     "book_empty": "Belum ada nilai tersimpan. Nilai beberapa kiriman lalu klik \"💾 Simpan semua yang dinilai\" atau tombol \"Simpan ke buku nilai\" di setiap baris untuk mengisi daftar ini.",
-    "rehearsal_material": "Petunjuk untuk dilatihkan"
+    "rehearsal_material": "Petunjuk untuk dilatihkan",
+    "ph_course": "mis., Matematika Kelas 4",
+    "ph_sender": "mis., Pak Alvarez",
+    "ph_student_note": "mis., [Student] menyampaikan gagasan yang matang selama diskusi berpasangan.",
+    "ph_family_action": "mis., Mohon tanda tangani dan kembalikan catatan membaca sebelum Jumat, atau beri tahu saya jika Anda lebih memilih panggilan telepon.",
+    "ph_lesson_topic": "mis., Latihan pecahan bertahap dan cek pemahaman akhir",
+    "ph_video_title": "mis., Cara Kerja Siklus Air",
+    "ph_transcript": "Tempel kalimat transkrip di sini untuk membuat pertanyaan dan kunci jawaban...",
+    "ph_concepts": "mis., Pecahan senilai, gravitasi, bukti persuasif",
+    "ph_interests": "mis., Sepak bola, membuat kue, gim video, pasang surut Teluk Casco",
+    "ph_objective": "mis., Jelaskan sebab dan akibat dengan satu contoh",
+    "ph_criteria": "mis., Kejelasan tesis, Bukti sumber primer, Argumen tandingan, Tata bahasa",
+    "ph_writing_sample": "Tempel tulisan siswa tanpa nama di sini untuk menyusun Keunggulan, Area Berkembang, dan Langkah Lanjutan Nyata...",
+    "ph_standard": "mis., MS-PS1-4: Kembangkan model yang memprediksi dan menjelaskan perubahan gerak partikel, suhu, dan wujud zat murni...",
+    "ph_dok_topic": "mis., Sumber primer Hak Sipil, Kemiringan garis lurus, Siklus air",
+    "ph_dok_excerpt": "Tempel kutipan singkat atau fakta utama kelas untuk menjadi dasar pertanyaan DOK 1–4...",
+    "ph_unit_topics": "mis., Pecahan, Ekosistem, Revolusi Amerika",
+    "ph_vocab_words": "mis., pembilang, penyebut, senilai, tolok ukur",
+    "ph_unit_title": "mis., Unit 4 Pecahan Senilai",
+    "ph_coach_topic": "mis., Pecahan senilai, Harriet Tubman, Revisi esai persuasif",
+    "ph_learner_seat": "mis., Kursi 14 atau Peserta Didik A"
   },
   "report_writer": {
     "loading": "Loading Laporan Writer...",
@@ -36700,7 +36840,9 @@
     "source_sentence_label": "Kalimat sumber:",
     "aria_edit_fact_chunk": "Sunting fakta ini",
     "aria_section_title": "Judul bagian {num}",
-    "how_this_was_checked": "Cara ini diperiksa"
+    "how_this_was_checked": "Cara ini diperiksa",
+    "toast_json_size_limit": "Laporan JSON melebihi batas 2 MB",
+    "toast_could_not_read_file": "Tidak dapat membaca berkas"
   },
   "learning_hub": {
     "title": "Pembelajaran alat",
@@ -38173,7 +38315,7 @@
     "image_provider_aria": "Penyedia pembuatan gambar",
     "guided_card_canvas_title": "Gunakan AlloFlow di dalam Gemini Canvas",
     "guided_card_canvas_badge": "Tanpa penyiapan",
-    "guided_card_canvas_body": "Cara termudah mendapatkan AI: buka AlloFlow di dalam Google Gemini. Gratis dengan akun Google, memakai kuota harian paket Gemini Anda (paket pribadi, Pendidikan, atau berbayar semuanya bisa). Tidak ada yang diinstal dan tidak ada kunci yang dikelola.",
+    "guided_card_canvas_body": "Gunakan hanya materi pelajaran publik. Jangan sertakan nama dan catatan siswa. Masuk dengan akun sekolah tidak memastikan persetujuan distrik untuk penyimpanan Canvas bersama atau permintaan AI.",
     "guided_card_canvas_req": "Membuka gemini.google.com di tab baru. Detail paket di google.com/gemini",
     "guided_back": "Kembali",
     "guided_card_gemini_badge": "Direkomendasikan",
@@ -38199,7 +38341,7 @@
     "gemini_images_note": "Tingkat gratis Google API tidak mencakup pembuatan gambar. Semua alat teks berfungsi: pelajaran, pertanyaan, terjemahan, penyesuaian tingkat, dan glosarium. Alat yang MENGGAMBAR sesuatu tidak akan berfungsi dengan kunci gratis.",
     "guided_card_connect_body": "Sudah menggunakan LM Studio, Ollama, atau LocalAI di komputer ini? Hubungkan.",
     "guided_card_connect_title": "Aplikasi AI yang sudah saya jalankan",
-    "guided_card_gemini_body": "Kualitas dan kecepatan terbaik. Berjalan di cloud Google dengan kunci gratis — kami akan memandu Anda mendapatkannya (sekitar 2 menit).",
+    "guided_card_gemini_body": "Hubungkan dengan kunci Gemini API. Periksa ketentuan API terpisah dan cara perangkat ini menyimpan kunci sebelum memasukkannya. Jauhkan catatan siswa dari prompt.",
     "guided_card_gemini_req": "Berfungsi di mana saja · memerlukan internet",
     "guided_card_gemini_title": "Google Gemini",
     "guided_card_private_badge": "Paling privat",
@@ -38290,7 +38432,7 @@
     "key_lock_wait": "Terlalu banyak percobaan salah. Harap tunggu sebentar sebelum mencoba lagi.",
     "key_terms_age": "Setiap penyedia AI menetapkan aturannya sendiri bagi anak di bawah umur dan cara menangani data yang Anda kirim. Periksa sebelum menghubungkan. AlloFlow tidak pernah memakai kunci ini di mode siswa, pada perangkat mana pun.",
     "key_terms_kicker": "Khusus untuk guru",
-    "key_terms_review": "Ketentuan Gemini API Google mewajibkan pengguna berusia 18 tahun ke atas dan membatasi penggunaan pada aplikasi yang mungkin diakses oleh anak di bawah 18 tahun. Pada paket gratis, tim Google dapat meninjau apa yang Anda kirim, dan Google dapat menggunakannya untuk meningkatkan produknya. Jangan sertakan nama siswa dan data pribadi, atau aktifkan penagihan untuk kunci ini: Google tidak menggunakan prompt paket berbayar dengan cara tersebut.",
+    "key_terms_review": "Google mewajibkan pengguna API berusia 18 tahun ke atas dan membatasi penggunaan pada aplikasi yang kemungkinan diakses oleh pengguna di bawah 18 tahun.",
     "wolfram_unused_note": "Belum ada alat yang menggunakannya. Disimpan hanya di perangkat ini; kosongkan kotak untuk menghapusnya.",
     "auto_vision_model": "Otomatis (sesuaikan bawaan / moondream untuk Ollama)",
     "student_blocked_body": "Pengaturan AI dan kunci API dimatikan untuk sesi siswa ini. Anda tetap dapat menggunakan semua aktivitas belajar luring dan yang disiapkan guru.",
@@ -38316,7 +38458,10 @@
     "vision_model_aria": "Model AI visi",
     "vision_model_hint": "(analisis gambar / OCR)",
     "vision_model_label": "Model Visi",
-    "personal_key_notice": "Kunci ini hanya untuk penggunaan pribadi Anda. Siswa harus menggunakan AI melalui akun Gemini sekolah dengan persetujuan distrik sekolah Anda."
+    "personal_key_notice": "Kunci ini hanya untuk penggunaan pribadi Anda. Siswa harus menggunakan AI melalui akun Gemini sekolah dengan persetujuan distrik sekolah Anda.",
+    "key_terms_education": "Google AI Studio adalah layanan tambahan di luar perjanjian pemrosesan data (DPA) Google Workspace for Education. Kuncinya menggunakan ketentuan Gemini Developer API yang terpisah. Pada paket US gratis, peninjau manusia dapat meninjau perintah dan respons. Google dapat menggunakannya untuk meningkatkan model. Jangan pernah mengirim informasi identitas siswa, meskipun penagihan diaktifkan.",
+    "key_terms_link": "Baca ketentuan Gemini API Google",
+    "key_terms_unlocked": "Peramban ini dapat menyimpan kunci tanpa enkripsi. Gunakan hanya perangkat pribadi yang disetujui dan hapus kunci Anda setelah selesai digunakan."
   },
   "diff_view": {
     "title": "sumber PDF ↔ Remediated HTML · Diff",
@@ -40071,7 +40216,19 @@
       "wikisource": "Wikisource"
     },
     "cancelled_short": "Stopped",
-    "preparing_tools": "Loading lesson generation tools..."
+    "preparing_tools": "Loading lesson generation tools...",
+    "cinematic_studio_title": "Studio Sinematik",
+    "submission_inbox_title": "Kotak masuk pengumpulan",
+    "reading_no_match": "Saya belum menemukan kecocokan yang kuat",
+    "reading_match": "Saya menemukan kecocokan yang bagus",
+    "reading_index_loading": "Indeks pustaka masih dimuat. Coba topik itu lagi sebentar lagi.",
+    "stem_named_unavailable": "Versi ini tidak dapat langsung melompat ke alat berdasarkan namanya.",
+    "stem_name_prompt": "Sebutkan nama alat dan saya dapat langsung menuju ke sana.",
+    "stem_catalog_unavailable": "Katalog alat tidak tersedia, jadi telusuri daftarnya.",
+    "word_sounds_goal_request": "Membuka Bunyi Kata dengan tujuan Anda di Jelaskan tujuan Anda. Tekan Sarankan pelajaran, lalu tinjau sebelum menggunakannya.",
+    "canvas_setup_request": "Membuka pengaturan AI. Kartu pertama menjelaskan cara menggunakan AlloFlow di dalam Gemini Canvas tanpa pengaturan.",
+    "block_suggestions_request": "Membuka Pembuat Dokumen. Cari Saran blok di panel tersorot di dekat bagian atas.",
+    "poll_review_before_broadcast": "Tinjau terlebih dahulu sebelum menyiarkan. Belum ada yang dikirim."
   },
   "palette": {
     "aria": "Palet perintah AlloFlow",
@@ -40135,7 +40292,7 @@
     "expand_progress": "Expand progress details",
     "minimize_progress": "Minimize progress to a compact tab",
     "progress_failed": "failed",
-    "progress_left": "left",
+    "progress_left": "tersisa",
     "progress_paused": "Paused",
     "progress_ready": "ready",
     "row_failed": "failed",
@@ -41766,7 +41923,12 @@
       "left_out_add_teacher_copy": "Tambahkan salinan guru",
       "left_out_interactive": "(interaktif: diekspor dari alatnya sendiri)",
       "left_out_details": "Detail",
-      "left_out_dismiss": "Sembunyikan pemberitahuan ini"
+      "left_out_dismiss": "Sembunyikan pemberitahuan ini",
+      "preview_estimate": "Perkiraan pratinjau",
+      "preview_pages": "Halaman pratinjau",
+      "print_page_hint": "Halaman pratinjau bersifat perkiraan. Periksa jumlah halaman akhir di jendela cetak.",
+      "review_resources": "Tinjau materi ({included} dari {total})",
+      "more_tabs": "Tab lainnya"
     },
     "10_xxxx_xxxxx": "10.xxxx/xxxxx",
     "audience_filter_label": "Filter audiens pratinjau",
@@ -43980,7 +44142,14 @@
     "offline_hint": "Mengedit akan mematikan berbagi. Perangkat ini mungkin menyimpan draf. Periksa pekerjaanmu sebelum berbagi.",
     "offline_withheld": "Tulisan ini tidak disertakan dalam pengiriman dan hasil cetakmu berikutnya.",
     "offline_shared": "Tulisan ini akan disertakan. Salinan sebelumnya mempertahankan apa yang dibagikan saat itu.",
-    "offline_app_goal": "Selesaikan tujuan gim dan XP di AlloFlow. Tujuan tersebut tidak dihitung dalam daftar periksa kertas atau luring ini."
+    "offline_app_goal": "Selesaikan tujuan gim dan XP di AlloFlow. Tujuan tersebut tidak dihitung dalam daftar periksa kertas atau luring ini.",
+    "audio_muted": "Suara mati. Aktifkan baca dengan suara keras di AlloFlow untuk mendengarkan.",
+    "audio_unavailable": "Fitur baca dengan suara keras tidak tersedia saat ini. Coba lagi atau baca teks di layar.",
+    "listen_to_task": "Dengarkan tugas",
+    "offline_html": "untuk penggunaan luring (HTML)",
+    "open_picture": "Buka gambar",
+    "save_checklist": "Simpan daftar periksa",
+    "short_goal": "Tujuan pelajaran singkat"
   },
   "universal": {
     "report_language_note": "Laporan guru, seperti pemeriksaan sumber, menggunakan bahasa aplikasi.",
@@ -50435,7 +50604,8 @@
     "role_teacher_lower": "guru",
     "section_all": "Semua",
     "read_a_book": "Baca buku",
-    "explore_a_lab": "Jelajahi lab"
+    "explore_a_lab": "Jelajahi lab",
+    "ai_tools_unavailable": "Alat yang memerlukan AI disembunyikan dalam sesi ini."
   },
   "lesson_import": {
     "activities_description": "Slide dan materi sumber akan diimpor, tetapi jajak pendapat bawaan, awan kata, perintah menggambar, umpan balik AI, dan data jawaban tidak ikut terbawa. Buat ulang sebagai aktivitas AlloFlow, lalu luncurkan dari Dasbor Langsung saat mengajar.",
@@ -55586,7 +55756,28 @@
     "aac_fitzgerald_key_colors_title": "Beri kode warna tepi sel AAC berdasarkan kelas kata Kunci Fitzgerald Modifikasi",
     "copy_sentence_title": "Salin kalimat simbol ini untuk ditempel ke dokumen atau obrolan",
     "close_word_forms_bar_aria": "Tutup bilah bentuk kata",
-    "show_word_forms_title": "Tampilkan bentuk kata (jamak, kala)"
+    "show_word_forms_title": "Tampilkan bentuk kata (jamak, kala)",
+    "vs_open_aria": "Buka Dukungan Visual & Analisis Tugas",
+    "vs_exported_html_toast": "HTML siap cetak tanpa skrip berhasil diekspor ({file})",
+    "vs_back_quick_boards_aria": "Kembali ke Papan Cepat",
+    "vs_tools_group_aria": "Alat dukungan visual",
+    "vs_learner_code_aria": "Nama samaran kode peserta didik",
+    "vs_language_aria": "Bahasa dukungan visual",
+    "vs_first_panel_aria": "Label panel pertama Pertama-Lalu",
+    "vs_then_panel_aria": "Label panel berikutnya Pertama-Lalu",
+    "vs_export_first_then_aria": "Ekspor HTML Pertama-Lalu siap cetak",
+    "vs_schedule_title_aria": "Judul jadwal visual harian",
+    "vs_schedule_steps_aria": "Langkah jadwal visual harian",
+    "vs_export_schedule_aria": "Ekspor HTML Jadwal Visual Harian siap cetak",
+    "vs_reinforcement_target_aria": "Target penguatan positif",
+    "vs_token_goal_aria": "Tujuan positif token",
+    "vs_token_slot_aria": "Slot token visual {index} dari {total}",
+    "vs_export_token_aria": "Ekspor HTML Ekonomi Token siap cetak",
+    "vs_ta_title_aria": "Judul rutinitas analisis tugas",
+    "vs_chaining_method_aria": "Metode perangkaian langkah",
+    "vs_ta_steps_aria": "Langkah analisis tugas",
+    "vs_ta_step_prompt_aria": "Tingkat bantuan langkah {step} {trial}",
+    "vs_export_ta_aria": "Ekspor HTML Lembar Data Analisis Tugas siap cetak"
   },
   "identifier_redaction": {
     "a11y_review_what_ai_receives": "Tinjau apa yang diterima AI",
@@ -57601,7 +57792,8 @@
     "find_resource": "Cari sumber belajar",
     "result_count": "Sumber belajar ditemukan: {count}",
     "no_results": "Tidak ada sumber belajar yang cocok",
-    "show_more": "Tampilkan lebih banyak"
+    "show_more": "Tampilkan lebih banyak",
+    "next_activity": "Aktivitas berikutnya"
   },
   "resource_read_aloud": {
     "cancel": "Batalkan penyimpanan",
@@ -58848,7 +59040,55 @@
     "packet_word_work": "Latihan kata luring",
     "packet_work_tip": "Pilih kata pelajaran, lalu unduh paketnya. Buka file yang dikembalikan dan daftar nama kode di Gabungkan hasil. Hanya rekap total yang kembali ke tab ini bila Anda memilihnya.",
     "packet_prepare": "Siapkan paket",
-    "packet_review": "Gabungkan hasil"
+    "packet_review": "Gabungkan hasil",
+    "guide_more_tasks": "Tugas mengajar lainnya",
+    "guide_hide_tasks": "Sembunyikan tugas mengajar",
+    "start_material_hint": "Tempel teks, unggah file, atau gunakan tautan atau topik.",
+    "start_tool_hint": "Coba kosakata, kuis, atau matematika tanpa bacaan.",
+    "resume_lesson": "Lanjutkan pelajaran",
+    "example_kept_work": "Pekerjaan Anda masih ada di sini. Mulai pelajaran baru untuk mencoba contoh.",
+    "replace_source_sample": "Ganti teks Anda dengan bacaan contoh ini?",
+    "delivery_stale": "Pelajaran telah berubah. Tinjau daftar dan pilih kembali materi.",
+    "delivery_no_document": "Pilih setidaknya satu materi bertanda Penyusun Dokumen untuk mempratinjau dokumen.",
+    "delivery_unavailable": "Tautan siswa tidak tersedia untuk pilihan ini. Pilih materi bertanda Tautan Siswa atau gunakan pratinjau dokumen.",
+    "delivery_limit": "Pilih lebih sedikit materi. Tautan siswa dapat memuat hingga 25 item, termasuk bacaan dan aktivitas tertaut.",
+    "delivery_cross_unit": "Materi tertaut berasal dari unit lain. Beralihlah ke Semua unit untuk meninjaunya, atau batalkan pilihan aktivitas yang memerlukannya.",
+    "delivery_count": "{selected} dari {total} dipilih",
+    "delivery_scope": "Pilihan Anda berlaku untuk pratinjau dokumen dan tautan siswa. Tindakan lainnya tetap menggunakan pengaturannya masing-masing.",
+    "delivery_select": "Pilih materi",
+    "delivery_student_only": "Pilih materi siswa",
+    "reset": "Atur ulang",
+    "glossary_builtin_opt": "Kamus Bawaan (Luring)",
+    "done_customizing": "Selesai menyesuaikan",
+    "more_settings": "Pengaturan lainnya",
+    "writer_options": "Kosakata, instruksi, standar, dan tingkat membaca",
+    "separate_source_level": "Atur tingkat kelas berbeda hanya untuk bacaan ini",
+    "write_ai_target_grade_prefix": "Menulis untuk tingkat:",
+    "open_source_editor": "Buka editor lengkap",
+    "upload_formats": "Letakkan file dokumen, slide, spreadsheet, gambar, audio, atau video di sini, atau pilih file.",
+    "diff_pick_tool": "Pilih aktivitas di Opsi lainnya untuk menggunakan tingkat kelas ini.",
+    "diff_targets": "Buat setiap aktivitas yang dipilih untuk {grades}.",
+    "saved_default_active": "Pengaturan awal kelas tersimpan: {grade} · {lang}",
+    "defaults_saved": "Menyimpan {grade} · {lang} sebagai pengaturan awal Peta Pelajaran Anda.",
+    "save_my_default": "Simpan {grade} · {lang} sebagai default",
+    "blueprint_refine_summary": "Sempurnakan dengan AlloBot",
+    "blueprint_refine_draft": "Draf",
+    "blueprint_add_more_label": "Tambahkan ke Cetak Biru ini, atau ubah, dengan AlloBot. Lalu pilih Jalankan rencana lagi: materi yang sudah selesai akan tetap dipertahankan.",
+    "blueprint_refine_label": "Sempurnakan Cetak Biru ini dengan AlloBot (atau buka Obrolan untuk pertanyaan & perubahan pengaturan):",
+    "blueprint_add_more_placeholder": "mis., \"tambahkan Linimasa\", \"tambahkan kuis kedua\", atau \"ganti kuis dengan DBQ\"",
+    "blueprint_refine_placeholder": "mis., \"ganti kuis dengan DBQ\", \"tambahkan Linimasa\", atau \"lebih fokus pada pemahaman bacaan\"",
+    "blueprint_refine_cta": "Sempurnakan Cetak Biru",
+    "more_tool_options_aria": "Sesuaikan opsi untuk {tool}",
+    "delivery_attached": "Tautan siswa juga menyertakan {titles}.",
+    "delivery_hint": "Pilih materi dan format",
+    "research_settings": "Pengaturan",
+    "plan_review_passage": "Tinjau bacaan baru sebelum membuat aktivitas yang direncanakan.",
+    "use_one_tool": "Gunakan satu alat",
+    "add_material_cta": "Tambahkan materi →",
+    "choose_tool_cta": "Pilih alat →",
+    "dbq_focus_placeholder": "mis., Federalis vs. Anti-Federalis",
+    "social_story_focus_placeholder": "mis., bergantian, meminta bantuan",
+    "standards_placeholder": "mis., NGSS MS-LS1-6, CCSS.ELA-LITERACY.RI.5.2"
   },
   "submission_inbox": {
     "student_drawing": "Gambar siswa",
@@ -61635,7 +61875,7 @@
       "selectable_standard_join_link": "Tautan standar untuk bergabung yang bisa dipilih",
       "selectable_student_join_link": "Tautan bergabung bagi siswa yang bisa dipilih",
       "session_active": "Sesi aktif",
-      "share_your_canvas_link_as_usual": "bagikan tautan Canvas seperti biasa dan berikan kode kelas di atas agar mereka bisa bergabung dari dalam Canvas.",
+      "share_your_canvas_link_as_usual": "Untuk demo yang disetujui, bagikan tautan Canvas dan kode kelas. Jangan sertakan informasi siswa dalam sesi.",
       "show_the_standard_join_link_anyway": "Tetap tampilkan tautan standar untuk bergabung (untuk menelusuri masalah)",
       "student_link_ready": "Tautan siswa siap",
       "student_qr_join": "Siswa bergabung lewat QR",
@@ -63763,7 +64003,10 @@
       "transfer_failed": "Pemindahan ke Penulis Laporan tidak dapat diselesaikan."
     },
     "print_packet_aria": "Cetak paket — laporan observasi klinis",
-    "print_packet_title": "Menghasilkan PDF/cetakan hitam-putih mandiri dari sesi untuk ditempel ke laporan klinis."
+    "print_packet_title": "Menghasilkan PDF/cetakan hitam-putih mandiri dari sesi untuk ditempel ke laporan klinis.",
+    "incomplete_saved_toast": "Catatan asesmen yang belum lengkap disimpan tanpa interpretasi.",
+    "generate_all_outputs_aria": "Buat kelima panel keluaran secara paralel",
+    "generate_all_outputs_title": "Jalankan tujuan IEP + akomodasi + surat keluarga + serah terima guru + rencana pemantauan secara paralel"
   },
   "error_reporter_description_help": "Jangan sertakan data siswa atau informasi pribadi lainnya. Maksimal 2.000 karakter.",
   "error_reporter_description_label": "Apa yang terjadi? (opsional)",
@@ -63920,7 +64163,8 @@
     "type_label": "Jenis linimasa",
     "urgent_short": "tenggat ≤14h",
     "vault_locked": "Buka kunci brankas Ruang Kerja Sensitif sebelum menambahkan linimasa.",
-    "vault_locked_banner": "Ruang Kerja Sensitif terkunci. Buka kunci sebelum menambahkan atau menyunting linimasa."
+    "vault_locked_banner": "Ruang Kerja Sensitif terkunci. Buka kunci sebelum menambahkan atau menyunting linimasa.",
+    "import_read_error": "Impor gagal: kesalahan membaca berkas"
   },
   "timeline_studio": {
     "ai_off": "Pembuatan linimasa secara manual tetap berfungsi saat AI tidak tersedia.",
@@ -64745,5 +64989,23 @@
     "language_hint": "Mengatur suara pembacaan dan arah baca. Mempertahankan kata-kata Anda.",
     "stop_reading": "Hentikan pembacaan",
     "back_to_prompt": "Kembali ke arahan"
+  },
+  "change_review": {
+    "passage": "Bandingkan bacaan",
+    "updated_draft": "Draf Anda telah berubah. Bandingkan teks terbaru dengan bacaan yang diusulkan.",
+    "keep": "Pertahankan asli",
+    "save": "Simpan perubahan",
+    "saved": "Bacaan baru disimpan.",
+    "restored": "Bacaan asli dipulihkan.",
+    "undo": "Urungkan penggantian",
+    "redo": "Gunakan bacaan baru lagi",
+    "no_text": "Tidak ada teks",
+    "spacing": "Hanya spasi atau jeda baris yang berubah.",
+    "no_changes": "Teks tidak berubah.",
+    "show_full": "Tampilkan teks lengkap",
+    "show_edits": "Tampilkan kutipan",
+    "excerpts": "Teks yang tidak berubah diringkas",
+    "jump_before": "Lihat teks asli",
+    "jump_after": "Lihat teks usulan"
   }
 }

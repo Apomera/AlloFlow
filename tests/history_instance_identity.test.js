@@ -281,10 +281,10 @@ describe('persistent history artifact instance identity', () => {
       const sibling = rows[1 - active];
       const original = structuredClone(sibling);
       const keys = rows.map(api.getArtifactResponseId);
-      let displayed;
-      const deps = { ...api, generatedContent: structuredClone(rows[active]), _alloActivityDispatcher: () => null,
+      let displayed = structuredClone(rows[active]);
+      const deps = { ...api, generatedContent: displayed, _alloActivityDispatcher: () => null,
         setHistory: fn => { rows = api.normalizeArtifactInstanceIds(fn(rows), rows); },
-        setGeneratedContent: next => { displayed = next; } };
+        setGeneratedContent: next => { displayed = typeof next === 'function' ? next(displayed) : next; } };
       change(create(deps));
       expect(rows[1 - active]).toBe(sibling);
       expect(sibling).toEqual(original);

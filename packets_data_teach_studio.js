@@ -536,14 +536,17 @@
     return lines.join('\n') + '\n';
   }
 
-  function buildDataExitCheckHtml(problems, title) {
+  function buildDataExitCheckHtml(problems, title, opts) {
     var vp = (root && root.AlloPacketMathVisualPractice) || (typeof require === 'function' ? require('./packets_math_visual_practice.js') : null);
     if (!vp || typeof vp.buildHtml !== 'function') return '';
     var list = (Array.isArray(problems) ? problems : []).slice(0, 5);
     if (!list.length) return '';
+    var o = opts && typeof opts === 'object' ? opts : {};
     return vp.buildHtml({
       title: (title || 'Data, Statistics & Probability') + ' — Exit Check',
+      studioTitle: 'Data, Statistics & Probability',
       mode: 'check',
+      homeLang: o.homeLang || '',
       items: list.map(function (p, i) {
         var promptTxt = p.kind === 'box' ? ('Find the IQR (Q3 − Q1) for: ' + p.values.join(', '))
           : (p.kind === 'mean' ? ('Find the Mean for: ' + p.values.join(', '))
@@ -751,12 +754,63 @@
       else $('dt-expr').textContent = prob.expr;
 
       var vis = $('dt-visual');
+      var wasDataDiscOpen = !!(vis && vis.querySelector('details.math-model-table-disclosure[open]'));
       vis.replaceChildren();
       vis.appendChild(buildDataVisualSvg(doc, prob, {
         sortedOn: sortedOn || ph === 'fix', meanOn: meanOn || ph === 'fix',
         iqrOn: iqrOn || ph === 'fix', outlierOn: outlierOn,
         revealAnswer: rev || ph === 'fix', selectedDot: selectedDot
       }));
+      var dtShowAns = !!(rev || ph === 'fix');
+      var dtSpec = null;
+      if (prob.kind === 'prob' && Array.isArray(prob.groups)) {
+        var pRows = prob.groups.map(function (grp) { return [String(grp.label), String(grp.count), String(prob.total)]; });
+        pRows.push(['Target probability', prob.fav ? String(prob.fav.label) : 'Target', dtShowAns ? String(prob.answerText) : 'Hidden until Reveal']);
+        dtSpec = {
+          kind: 'data-probability',
+          caption: 'Probability outcome counts for ' + String(prob.expr || ''),
+          summary: 'Equally likely outcomes with total = ' + String(prob.total) + '.',
+          headers: ['Outcome group', 'Count', 'Total'],
+          rows: pRows
+        };
+      } else if (prob.kind === 'twoway' && Array.isArray(prob.cells)) {
+        dtSpec = {
+          kind: 'data-two-way-table',
+          caption: 'Two-way frequency table for ' + String(prob.expr || ''),
+          summary: 'Two-way table with grand total ' + String(prob.grandTotal) + '.',
+          headers: ['Category', 'Col A', 'Col B', 'Row Total'],
+          rows: [
+            ['Row 1', String(prob.cells[0][0]), String(prob.cells[0][1]), String(prob.rowTotals[0])],
+            ['Row 2', String(prob.cells[1][0]), String(prob.cells[1][1]), String(prob.rowTotals[1])],
+            ['Col Total', String(prob.colTotals[0]), String(prob.colTotals[1]), String(prob.grandTotal)]
+          ]
+        };
+      } else if (Array.isArray(prob.values)) {
+        var valsShown = (sortedOn || ph === 'fix') ? prob.values.slice().sort(function (a, b) { return a - b; }) : prob.values.slice();
+        var dRows = [
+          ['Values (' + (sortedOn || ph === 'fix' ? 'sorted' : 'as given') + ')', valsShown.map(fmt).join(', ')],
+          ['Count (n)', String(valsShown.length)]
+        ];
+        if (dtShowAns) {
+          var stNow = computeStats(prob.values, outlierOn);
+          dRows.push(['Mean', fmt(stNow.mean)], ['Median', fmt(stNow.median)], ['Q1 / Q3 / IQR', fmt(stNow.q1) + ' / ' + fmt(stNow.q3) + ' / ' + fmt(stNow.iqr)]);
+        } else {
+          dRows.push(['Summary measures', 'Hidden until Reveal']);
+        }
+        dtSpec = {
+          kind: 'data-distribution',
+          caption: 'Data set table for ' + String(prob.expr || ''),
+          summary: 'Distribution with ' + valsShown.length + ' data values.',
+          headers: ['Measure', 'Value'],
+          rows: dRows
+        };
+      }
+      var mrDt = (typeof window === 'object' && window && window.AlloPacketMathRender) || (typeof globalThis === 'object' && globalThis && globalThis.AlloPacketMathRender);
+      if (dtSpec && mrDt && typeof mrDt.createVisualModelDisclosure === 'function') {
+        var dtDisc = mrDt.createVisualModelDisclosure(doc, dtSpec);
+        if (wasDataDiscOpen) dtDisc.open = true;
+        vis.appendChild(dtDisc);
+      }
 
       var strip = $('dt-summary-strip');
       if (strip) {
@@ -897,7 +951,7 @@
     $('dt-setup-docx').addEventListener('click', function () { downloadDocx($('dt-setup-status')); });
     $('dt-done-docx').addEventListener('click', function () { downloadDocx($('dt-done-status')); });
     function downloadExitCheck(statusEl) {
-      var html = buildDataExitCheckHtml(parseDataLines($('dt-problems').value), activeTitle);
+      var html = buildDataExitCheckHtml(parseDataLines($('dt-problems').value), activeTitle, { homeLang: $('dt-home-lang') ? $('dt-home-lang').value : '' });
       if (html && CORE && typeof CORE.downloadBlob === 'function') { CORE.downloadBlob(doc, win, 'Packets-data-exit-check.html', html, 'text/html;charset=utf-8'); if (statusEl) statusEl.textContent = 'Downloaded sealed 5-item Exit Check (.html).'; }
     }
     $('dt-setup-exit-check').addEventListener('click', function () { downloadExitCheck($('dt-setup-status')); });

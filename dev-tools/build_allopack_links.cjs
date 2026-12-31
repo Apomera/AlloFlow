@@ -61,7 +61,7 @@ function renderResourceDetails(entry) {
   const types = Array.isArray(entry.resource_types) ? entry.resource_types : [];
   if (!Number.isSafeInteger(entry.resource_count) || !types.length) return '';
   return `<p class="pack-resource-count"><strong>${entry.resource_count} resources</strong> · ${types.length} activity types</p>
-    ${Number.isSafeInteger(entry.core_resource_count) && entry.core_resource_count > 0 && entry.core_resource_count <= entry.resource_count ? `<p class="pack-core-route">Start with <strong>${entry.core_resource_count} core ${entry.core_resource_count === 1 ? 'resource' : 'resources'}</strong>${entry.core_resource_count < entry.resource_count ? '; supports included.' : '.'}</p>` : ''}`;
+    ${Number.isSafeInteger(entry.core_resource_count) && entry.core_resource_count > 0 && entry.core_resource_count <= entry.resource_count ? `<p class="pack-core-route">Start with <strong>${entry.core_resource_count} core ${entry.core_resource_count === 1 ? 'resource' : 'resources'}</strong>${entry.core_resource_count < entry.resource_count ? ' or explore the full pack.' : '.'}</p>` : ''}`;
 }
 
 // The full list sits in the card's Details fold; the count above stays visible.
@@ -153,25 +153,25 @@ function renderVersion(entry, single = false) {
   const link = ORIGIN + '/p/' + entry.share_slug;
   const images = entry.tags.includes('illustrated') ? 'Includes images' : 'Text resources';
   const terms = renderReviewAndReuse(entry);
-  // Card face: count, review status and actions. Everything else is one fold away.
+  // Give teachers the learning goal before they open the pack.
   return `<div class="pack-version" data-pack-id="${esc(entry.slug)}">
+    ${entry.learning_purpose ? `<p class="pack-purpose">${esc(entry.learning_purpose)}</p>` : ''}
     ${renderResourceDetails(entry)}
-    ${terms.review ? `<p class="pack-status">${terms.review}</p>` : ''}
-    <p class="pack-credit">${esc(entry.credit || 'Review this resource before teaching.')}</p>
     <div class="pack-actions"><a class="pack-open" href="${link}" data-pack-alias="${esc(entry.share_slug)}" aria-label="Open pack: ${esc(entry.title)} — ${label}">Open pack</a>
     <button type="button" data-copy-pack="${link}" hidden aria-label="Copy link: ${esc(entry.title)} — ${label}">Copy link</button>
     <a href="./${esc(entry.path)}" data-pack-download="${esc(entry.path)}" download="${esc(path.basename(entry.path))}" aria-label="Download JSON: ${esc(entry.title)} — ${label}">Download JSON</a></div>
+    ${terms.review ? `<p class="pack-status">${terms.review}</p>` : ''}
+    <p class="pack-credit">${esc(entry.credit || 'Review this resource before teaching.')}</p>
     <label class="pack-copy-fallback" hidden>Copy this link<input readonly value="${link}"></label>
     <details class="pack-details"><summary>Details, standards and sources</summary>
     <h4>${label}</h4><p>${images}</p>
     ${entry.audience ? `<p class="pack-audience"><strong>For:</strong> ${esc(entry.audience)}</p>` : ''}
-    ${entry.learning_purpose ? `<p class="pack-purpose"><strong>Learning goal:</strong> ${esc(entry.learning_purpose)}</p>` : ''}
     ${(entry.standards || []).length ? `<p class="pack-standards"><strong>Standards:</strong> ${entry.standards.map(s => `<span title="${esc(s.description || s.code)}">${esc(shortStandardCode(s.code))}</span>`).join(', ')}</p>` : ''}
     ${renderResourceList(entry)}
     ${terms.reuse}
     ${renderProvenance(entry)}
     </details>
-  </div>`;
+  </div>`.replace(/^[ \t]+$/gm, '');
 }
 
 function gradeOptionsFor(groups) {
@@ -200,12 +200,26 @@ function renderDirectory(manifest, previewAssets = new Map()) {
   const subjects = [...new Set(groups.map(g => g.subject))].sort();
   const grades = gradeOptionsFor(groups);
   const cards = groups.map(g => {
-    const hay = [g.title, g.subject, ...g.entries.flatMap(e => [...e.tags, e.audience || '', e.learning_purpose || '', ...(e.resource_types || []).map(r => resourceLabel(r.type)), ...(e.source_links || []).flatMap(s => [s.title,s.author || '']), ...(e.standards || []).flatMap(s => [s.code, shortStandardCode(s.code)])])].join(' ');
+    const hay = [g.title, g.subject, ...g.entries.flatMap(e => [
+      ...e.tags, e.audience || '', e.learning_purpose || '', ...(e.glossary_terms || []),
+      ...(e.source_links || []).flatMap(s => [s.title, s.author || '']),
+      ...(e.standards || []).flatMap(s => [s.code, shortStandardCode(s.code)])
+    ])].join(' ');
+    const codes = g.entries.flatMap(e => (e.standards || []).map(s => s.code));
+    const types = g.entries.flatMap(e => (e.resource_types || []).filter(r => r.count > 0).map(r => r.type));
     const preview = previewForPack(readPack(ROOT, g.entries[0].path));
     if (preview) previewAssets.set(preview.path, preview.bytes);
-    return `<article class="pack-topic" data-pack-search="${esc(hay)}" data-pack-subject="${esc(g.subject)}" data-pack-grade="${esc(g.grade)}">
-      ${preview ? `<figure class="pack-preview"><img src="./${esc(preview.path)}" alt="${esc(preview.alt)}" width="480" height="300" loading="lazy" decoding="async"><figcaption>Sample artwork · ${esc(preview.title)}</figcaption></figure>` : ''}
-      <p class="pack-topic-meta">${esc(g.subject)} · ${g.grade === 'K' ? 'Kindergarten' : 'Grades ' + esc(g.grade)}</p><h3>${esc(unified ? g.title.replace(/\s+[—–-]\s+Illustrated Edition$/i, '') : g.title)}</h3>
+    const shorter = g.entries.find(e => Number.isSafeInteger(e.core_resource_count) && e.core_resource_count > 0 &&
+      Number.isSafeInteger(e.resource_count) && e.core_resource_count < e.resource_count);
+    const route = shorter ? ` data-pack-core="${shorter.core_resource_count}" data-pack-total="${shorter.resource_count}"` : '';
+    return `<article class="pack-topic" data-pack-search="${esc(hay)}" data-pack-subject="${esc(g.subject)}" data-pack-grade="${esc(g.grade)}" data-pack-codes="${esc(codes.join('|'))}" data-pack-types="${esc(types.join(' '))}"${route}>
+      <div class="pack-card-heading">
+        <div>
+          <p class="pack-topic-meta">${esc(g.subject)} · ${g.grade === 'K' ? 'Kindergarten' : (/^\d+$/.test(g.grade) ? 'Grade ' : 'Grades ') + esc(g.grade)}</p>
+          <h3>${esc(unified ? g.title.replace(/\s+[—–-]\s+Illustrated Edition$/i, '') : g.title)}</h3>
+        </div>
+        ${preview ? `<figure class="pack-preview"><a href="./${esc(preview.path)}" target="_blank" rel="noopener noreferrer" title="${esc(preview.title)}" aria-label="View sample artwork from ${esc(g.title)} in a new tab"><img src="./${esc(preview.path)}" alt="${esc(preview.alt)}" width="480" height="300" loading="lazy" decoding="async"><span>Sample art <span aria-hidden="true">↗</span></span></a></figure>` : ''}
+      </div>
       ${renderVersion(g.entries[0], g.entries.length === 1)}
 ${g.entries.length > 1 ? `      <details class="pack-other-versions"><summary>Other version (${g.entries.length - 1})</summary>${g.entries.slice(1).map(e => renderVersion(e)).join('\n')}</details>` : ''}
     </article>`;
@@ -214,15 +228,23 @@ ${g.entries.length > 1 ? `      <details class="pack-other-versions"><summary>Ot
 <section class="section pack-directory" aria-labelledby="pack-directory-title" id="allopacks">
  <div class="section-inner">
   <h2 id="pack-directory-title">Find a lesson</h2>
-  <p class="pack-review-note">These AI-authored resources need educator review before teaching. ${unified ? 'Each topic has one current illustrated pack.' : 'Base and illustrated editions can contain different activities.'} Sample artwork is an illustration from the pack. Check the content, answer keys, accessibility, and source credits before teaching.</p>
-  <details class="pack-gemini-help"><summary>Using these packs in Gemini Canvas</summary><p>Open the <a href="launch.html">current AlloFlow Canvas</a> and find the pack in its Community Catalog, or download the clickable HTML lesson file here (double-click to open in AlloFlow, or use <strong>Load Project</strong>). Pack links open the browser app; they do not automatically open a particular pack inside Google's shared Canvas.</p></details>
   <form class="pack-filters" id="pack-filters" role="search" hidden>
-   <label>Search topics or activities<input id="pack-search" type="search" placeholder="Water cycle, collaboration, memory aid…"></label>
-   <label>Subject<select id="pack-subject"><option value="">All subjects</option>${subjects.map(s => `<option>${esc(s)}</option>`).join('')}</select></label>
-   <label>Grade<select id="pack-grade"><option value="">All grades</option>${grades.map(g => `<option value="${esc(g)}">${esc(g)}</option>`).join('')}</select></label>
+   <label>Topic, activity or standard<input id="pack-search" type="search" maxlength="200" placeholder="Plant quiz or MS-LS1-6"></label>
+   <button type="button" id="pack-options" hidden aria-expanded="false" aria-controls="pack-subject-field pack-grade-field pack-cvd-toggle">Filters &amp; display</button>
+   <label id="pack-subject-field">Subject<select id="pack-subject"><option value="">All subjects</option>${subjects.map(s => `<option>${esc(s)}</option>`).join('')}</select></label>
+   <label id="pack-grade-field">Grade<select id="pack-grade"><option value="">All grades</option>${grades.map(g => `<option value="${esc(g)}">${esc(g)}</option>`).join('')}</select></label>
    <button type="reset">Clear filters</button>
   </form>
-  <p id="pack-results" role="status" aria-live="polite" aria-atomic="true" data-pack-count-label="${unified ? 'packs' : 'pack versions'}">${groups.length} topics · ${countLabel}</p>
+  <p id="pack-applied" hidden></p>
+  <div class="pack-result-row">
+    <p id="pack-results" role="status" aria-live="polite" aria-atomic="true" data-pack-count-label="${unified ? 'packs' : 'pack versions'}">${groups.length} topics · ${countLabel}</p>
+    <button type="button" id="pack-short" hidden>Short lessons</button>
+    <button type="button" id="pack-jump" aria-controls="pack-grid" hidden>View results</button>
+  </div>
+  <div class="pack-guidance">
+   <p class="pack-review-note"><strong>Educator review needed.</strong> Check AI-authored content, answer keys, accessibility and sources before teaching.${unified ? '' : ' Base and illustrated editions can contain different activities.'}</p>
+   <details class="pack-gemini-help"><summary>Using Gemini Canvas</summary><p>Pack links open the browser app. To use a pack in <a href="launch.html">AlloFlow Canvas</a>, find it in the Community Catalog or download the lesson here and choose <strong>Load Project</strong> in Canvas.</p></details>
+  </div>
   <p id="pack-copy-status" role="status" aria-live="polite" aria-atomic="true"></p>
   <div class="pack-grid" id="pack-grid">${cards}</div>
   <p id="pack-empty" hidden>No topics match. Try a different search or clear the filters.</p>
@@ -242,12 +264,25 @@ function replaceBlock(text, start, end, content) {
   return text.slice(0, from) + content + text.slice(to + end.length);
 }
 
+// The static directory runs without React. Copy the pure matcher from the
+// catalog so both surfaces stay in sync without another network dependency.
+function librarySearchScript() {
+  const catalog = fs.readFileSync(path.join(ROOT, 'catalog_module.js'), 'utf8');
+  const start = '  // BEGIN LESSON SEARCH', end = '  // END LESSON SEARCH';
+  const from = catalog.indexOf(start), to = catalog.indexOf(end, from);
+  if (from < 0 || to < 0) throw new Error('Missing lesson search block in catalog_module.js');
+  return replaceBlock(fs.readFileSync(path.join(ROOT, 'allopack-library.js'), 'utf8'),
+    start, end, catalog.slice(from, to + end.length));
+}
+
 function artifactContents(manifest) {
   const previews = new Map();
   const library = replaceBlock(fs.readFileSync(path.join(ROOT, 'library.html'), 'utf8'), START, END, renderDirectory(manifest, previews));
   const current = fs.readFileSync(path.join(ROOT, '_redirects'), 'utf8');
   const redirects = current.includes(RSTART) ? replaceBlock(current, RSTART, REND, redirectsBlock(manifest)) : current.trimEnd() + '\n' + redirectsBlock(manifest) + '\n';
-  return new Map([['library.html', library], ['_redirects', redirects], ...['allopack-library.css', 'allopack-library.js'].map(rel => [rel, fs.readFileSync(path.join(ROOT, rel), 'utf8')]), ...previews]);
+  return new Map([['library.html', library], ['_redirects', redirects],
+    ['allopack-library.css', fs.readFileSync(path.join(ROOT, 'allopack-library.css'), 'utf8')],
+    ['allopack-library.js', librarySearchScript()], ...previews]);
 }
 
 function writeArtifacts(manifest, check = false) {

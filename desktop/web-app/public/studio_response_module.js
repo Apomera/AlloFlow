@@ -225,9 +225,24 @@ ${SC} :focus-visible { outline: 3px solid #2563eb !important; outline-offset: 2p
     if (key === 'blanks') return (Array.isArray(value) ? value : []).map((row, i) => { const r = record(row) ? row : {}; return { id: noteRowId(r, 'blanks', i), studentAnswer: _srStr(r.studentAnswer) }; });
     return value;
   }
+  // The teacher controls the prompts. A saved list can predate additions or reordering.
+  function guidedAnswers(prompts, rows, previous) {
+    const answers = new Map();
+    for (const list of [previous, rows]) {
+      if (!Array.isArray(list)) continue;
+      list.forEach((row, i) => {
+        if (typeof row?.studentAnswer === 'string') answers.set(noteRowId(row, 'blanks', i), row.studentAnswer);
+      });
+    }
+    return prompts.map((prompt, i) => {
+      const id = noteRowId(prompt, 'blanks', i);
+      return { id, studentAnswer: answers.get(id) || '' };
+    });
+  }
   function mergeNoteRows(original, rows, key = 'blanks') {
     const origArr = Array.isArray(original) ? original : [];
     const rowArr = Array.isArray(rows) ? rows : [];
+    if (key === 'blanks') return guidedAnswers(origArr, rowArr).map((answer, i) => ({ ...origArr[i], ...answer }));
     return rowArr.map((row, i) => {
       const r = record(row) ? row : {};
       const match = origArr.find((old, idx) => record(old) && noteRowId(old, key, idx) === noteRowId(r, key, i));
@@ -255,11 +270,16 @@ ${SC} :focus-visible { outline: 3px solid #2563eb !important; outline-offset: 2p
       seen.delete(value);
     }
   }
-  function noteSubmission(resource, raw) {
+  function noteSubmission(resource, raw, previous) {
     const original = (record(resource) && record(resource.data)) ? resource.data : {}, out = { schemaVersion: 1, templateType: original.templateType || 'cornell-notes' };
     const safeRaw = record(raw) ? raw : {};
     const learnerKeys = new Set(Object.keys(legacyNotes(original)));
     noteFields.forEach(key => {
+      if (key === 'blanks' && Array.isArray(original.blanks) && (Array.isArray(safeRaw.blanks) || Array.isArray(previous?.blanks))) {
+        out.blanks = guidedAnswers(original.blanks.slice(0, 100), safeRaw.blanks, previous?.blanks)
+          .map(({ id, studentAnswer }) => ({ id, studentAnswer: studentAnswer.slice(0, 12000) }));
+        return;
+      }
       if (!own(safeRaw, key)) return;
       const value = safeRaw[key];
       if (Array.isArray(value)) {
@@ -493,7 +513,7 @@ ${SC} :focus-visible { outline: 3px solid #2563eb !important; outline-offset: 2p
       if (own(raw, 'coachHint') && typeof raw.coachHint !== 'string') throw new Error('Invalid coach hint');
       if (['feedback', 'stressTest'].some(key => own(raw, key) && raw[key] !== null && !record(raw[key]))) throw new Error('Invalid response feedback');
     }
-    const restored = resource.type === 'note-taking' ? { schemaVersion:1, ...pick(noteSubmission(resource,raw),noteFields) } : toSubmission(resource, raw).data;
+    const restored = resource.type === 'note-taking' ? { schemaVersion:1, ...pick(noteSubmission(resource,raw,previous),noteFields) } : toSubmission(resource, raw).data;
     if (record(restored.feedback)) delete restored.feedback.earlierDraft;
     if (resource.type === 'memory-aid' && previous) {
       const prevCards = Array.isArray(previous.cards) ? previous.cards : [];
@@ -674,7 +694,7 @@ ${SC} :focus-visible { outline: 3px solid #2563eb !important; outline-offset: 2p
         if (file.size > maxBackupBytes) throw new Error('Backup too large');
         const serialized = await file.text();
         if (!isCurrentAttempt()) return;
-        const data = readBackup(resource, safeJsonParse(serialized), startingResponse);
+        const data = readBackup(current.current.resource, safeJsonParse(serialized), startingResponse);
         if (current.current.response !== startingResponse) throw new Error('Work changed during restore');
         if (typeof current.current.onResponseChange === 'function') current.current.onResponseChange(startingResource, data);
         if (isCurrentAttempt()) setBackupMessage(tr('backup_restored', 'Backup restored to this workspace. Check the save status before leaving.'));

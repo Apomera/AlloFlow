@@ -69,7 +69,13 @@
         "url": "https://illustrativemathematics.org/k-5/",
         "use": "Curriculum framework and educator background reference; original activities in this pack were authored for AlloFlow."
       }
-    ]
+    ],
+    "workflowRevision": {
+      "coreResourceIds": [
+        "tn-directions",
+        "tnx-visual-2"
+      ]
+    }
   },
   "sourceTopic": "Place Value to 1000",
   "history": [
@@ -79,8 +85,14 @@
       "title": "Count by Bundles",
       "timestamp": "2026-09-05T22:10:00.000Z",
       "data": {
-        "body": "**Due:** (your teacher will tell you)\n\nThere are only ten digits. So how do we write a number as big as 900? The answer is a trick with bundles, and once you see it you cannot unsee it.\n\n1. Read **Ten Is a Bundle**.\n2. Learn the words in **Number Words**, then win the **Crossword** and the **Matching** game.\n3. Keep the **Where a Digit Stands** chart next to you.\n4. Sort the cards in **Worth 4, 40, or 400?**\n5. Work through **Bundle Problems** with a pencil and paper.\n6. Take **Number Check**.\n7. Lock it in with **Remember the Places**.\n8. Read **Number Questions Kids Ask** if something is bugging you.\n9. Finish with **Design: A Number Poster for a Reading Buddy**.\n\nYour job this week: find a three-digit number somewhere at home and say what each digit is worth. 🔢\n\nPicture panels: Ones and bundled tens; Places and a whole number; Zero and regrouping; Compare and expand. Text-free pictures have editable captions and image descriptions. Graph captions give axis ranges and grid steps; add editable labels before independent graph reading. Models use stated assumptions and limited domains. Educator review is pending.",
+        "body": "## Build a number\n\nI can show what each digit is worth. In 132, the 1 means one hundred, the 3 means three tens and the 2 means two ones.\n\n**Your turn**\n\nBuild 241. Use the picture to find the places, draw groups or name the hundreds, tens and ones. How much is the 4 worth?\n\n**Check your thinking**\n\nCount four groups of ten. Does that match what you said about the 4? Add the three place values to check that they make 241.\n\nYou can use paper or share your idea in your own way. You can stop here.\n\n## More practice\n\n**Due:** (your teacher will tell you)\n\nThere are only ten digits. So how do we write a number as big as 900? The answer is a trick with bundles, and once you see it you cannot unsee it.\n\n1. Read **Ten Is a Bundle**.\n2. Learn the words in **Number Words**. For extra practice, try **Crossword** with a helper or play **Matching**. On paper, sketch or explain one term in your own words.\n3. Keep the **Where a Digit Stands** chart next to you.\n4. Sort the cards in **Worth 4, 40, or 400?**\n5. Work through **Bundle Problems** with a pencil and paper.\n6. Take **Number Check**.\n7. Review with **Remember the Places**.\n8. Read **Number Questions Kids Ask** if something is bugging you.\n9. Finish with **Design: A Number Poster for a Reading Buddy**.\n\nFind or make a three-digit number in class or at home. Show what each digit is worth. You can use 352.\n\nPicture panels: Ones and bundled tens; Places and a whole number; Zero and regrouping; Compare and expand. Text-free pictures have editable captions and image descriptions. Use dots, bundles and squares to show each place. Educator review is pending.",
         "objectives": [
+          {
+            "id": "tn-goal-show-learning",
+            "kind": "manual",
+            "label": "I showed what each digit in 241 is worth",
+            "resourceRef": "tnx-visual-2"
+          },
           {
             "id": "tn-goal-crossword",
             "label": "Win the Crossword",
@@ -90,20 +102,14 @@
           },
           {
             "id": "tn-goal-matching",
-            "label": "Win the Matching game",
+            "label": "Try every pair in Matching",
             "kind": "game",
             "gameType": "matching",
             "resourceRef": "tn-glossary"
           },
           {
-            "id": "tn-goal-xp",
-            "label": "Earn 20 XP",
-            "kind": "xp",
-            "amount": 20
-          },
-          {
             "id": "tn-goal-find",
-            "label": "I found a three-digit number at home and said what each digit is worth",
+            "label": "I found a three-digit number and showed what each digit is worth",
             "kind": "manual"
           }
         ],
@@ -985,58 +991,102 @@
         "questions": [
           {
             "type": "mcq",
-            "question": "In the number 245, what is the 4 really worth?",
+            "question": "What is the 4 worth in 245?",
             "options": [
-              "Forty, because it sits in the tens place",
-              "Four single things, one at a time",
-              "Four hundred, since it is near the front",
-              "Nothing at all until you add it up"
+              "40",
+              "4",
+              "400",
+              "0"
             ],
-            "correctAnswer": "Forty, because it sits in the tens place",
+            "correctAnswer": "40",
             "conceptLabel": "a digit is worth its place",
-            "studyKey": "question-5a2e82999b"
+            "studyKey": "question-5a2e82999b",
+            "optionFeedback": [
+              "The 4 is in the tens place. Four groups of ten make forty.",
+              "That counts four ones. What place is just to the left of the 5?",
+              "Hundreds are on the left. Which digit is there?",
+              "The 4 stands for groups you can count. What size are the groups?"
+            ],
+            "transferPrompt": "In 428 and 284, point to the 4. Show what it is worth in each number.",
+            "transferCriteria": [
+              "I found the place of each 4.",
+              "I showed two different values."
+            ]
           },
           {
             "type": "mcq",
-            "question": "Why does 305 need the zero?",
+            "question": "What does the 0 tell us in 305?",
             "options": [
-              "It makes the number look longer on the page",
-              "It holds the tens place open so 3 stays in hundreds",
-              "It is a habit that people just got used to",
-              "It shows the number is meant to be an even one"
+              "There are no ones.",
+              "There are no tens.",
+              "There are no hundreds.",
+              "The number is even."
             ],
-            "correctAnswer": "It holds the tens place open so 3 stays in hundreds",
+            "correctAnswer": "There are no tens.",
             "conceptLabel": "zero holds a place",
-            "studyKey": "question-6c6ec47f39"
+            "studyKey": "question-6c6ec47f39",
+            "optionFeedback": [
+              "The last digit tells about ones. Look at the 5.",
+              "The 0 holds the tens place. The 3 still means three hundreds.",
+              "The digit on the left counts hundreds. Which digit do you see there?",
+              "The last digit helps us check even or odd. What does the middle digit show?"
+            ],
+            "transferPrompt": "Show six hundreds, no tens and two ones. What changes if you leave the zero out?",
+            "transferCriteria": [
+              "I kept the hundreds and ones in their places.",
+              "I explained why the middle place needs a zero."
+            ]
           },
           {
             "type": "mcq",
-            "question": "What does it mean to regroup?",
+            "question": "Which trade keeps the same value?",
             "options": [
-              "To put the digits in order from big to small",
-              "To count the whole number over again slowly",
-              "To trade ten of one place for one of the next",
-              "To split a number into two smaller numbers"
+              "10 ones for 1 hundred",
+              "10 tens for 1 ten",
+              "10 tens for 1 hundred",
+              "10 ones for 1 one"
             ],
-            "correctAnswer": "To trade ten of one place for one of the next",
+            "correctAnswer": "10 tens for 1 hundred",
             "conceptLabel": "regrouping is trading",
-            "studyKey": "question-3f7722e2b2"
-          },
-          {
-            "type": "mcq",
-            "question": "To compare 519 and 591, where should you look first?",
-            "options": [
-              "At the ones, because that is where you start counting",
-              "At the middle digit, since it is in between",
-              "At whichever digit happens to be the largest",
-              "At the left, because that place is worth the most"
+            "studyKey": "question-3f7722e2b2",
+            "optionFeedback": [
+              "Bundle ten single dots. Would you have a group of ten or a group of a hundred?",
+              "One ten is one bundle. You started with ten bundles.",
+              "Count by tens ten times. That makes the same amount as one hundred.",
+              "Start with ten dots. How many would be missing if you kept just one?"
             ],
-            "correctAnswer": "At the left, because that place is worth the most",
-            "conceptLabel": "compare from the left"
+            "transferPrompt": "Start with 24. Trade one of the two tens for ones. Show the new groups.",
+            "transferCriteria": [
+              "I traded one ten for ten ones.",
+              "I counted the same total after the trade."
+            ]
           },
           {
             "type": "mcq",
-            "question": "Which shows 406 in expanded form?",
+            "question": "519 and 591 have the same hundreds digit. Which place tells which number is greater?",
+            "options": [
+              "The ones",
+              "The hundreds",
+              "The thousands",
+              "The tens"
+            ],
+            "correctAnswer": "The tens",
+            "conceptLabel": "compare from the left",
+            "optionFeedback": [
+              "The last digits differ. Check the larger place just to their left first.",
+              "Both have five hundreds. Move one place to the right.",
+              "Each number has just three digits. Start with the hundreds and move right.",
+              "Nine tens is more than one ten. So 591 is greater."
+            ],
+            "transferPrompt": "Compare 672 and 675 from the left. Which digit lets you decide which number is greater?",
+            "transferCriteria": [
+              "I passed over the places that match.",
+              "I used the first different digits to compare."
+            ]
+          },
+          {
+            "type": "mcq",
+            "question": "Which sum shows 406?",
             "options": [
               "400 + 6",
               "40 + 0 + 6",
@@ -1045,7 +1095,18 @@
             ],
             "correctAnswer": "400 + 6",
             "conceptLabel": "a digit is worth its place",
-            "studyKey": "question-4079800d2c"
+            "studyKey": "question-4079800d2c",
+            "optionFeedback": [
+              "The 4 means four hundreds. Add six ones. There are no tens.",
+              "Count the places in 406. Does the 4 stand for tens?",
+              "Each digit has a place. A 4 on the left here means more than four ones.",
+              "The 6 is last. Should it count ones or tens?"
+            ],
+            "transferPrompt": "Show 703 as a sum of two values. Tell what the zero means.",
+            "transferCriteria": [
+              "I used the value of the 7 and the value of the 3.",
+              "I explained which group is missing."
+            ]
           },
           {
             "type": "shortAnswer",

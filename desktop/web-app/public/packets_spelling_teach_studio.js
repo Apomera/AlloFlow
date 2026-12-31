@@ -576,7 +576,7 @@
         ':root[data-cvd-palette="okabe-ito"] .cut{border-top:2px dashed #009E73}'
       : '';
 
-    return '<!doctype html>\n<html lang="en"' + (useCvd ? ' data-cvd-palette="okabe-ito"' : '') + '>\n<head>\n<meta charset="utf-8">\n' +
+    return '<!doctype html>\n<html lang="en"' + (useCvd ? ' data-cvd-palette="okabe-ito"' : '') + '>\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
       '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'">\n' +
       '<meta name="referrer" content="no-referrer">\n' +
       '<title>' + escHtml(title) + '</title>\n' +
@@ -592,16 +592,16 @@
       '@media (forced-colors: active){body,table,th,td,article,section,div,span{background:Canvas;color:CanvasText;border-color:CanvasText}}' +
       '@media (forced-colors:active){:focus-visible{outline:3px solid Highlight;outline-offset:2px}}' +
       '@media print{body{margin:10px;color:#000;background:#fff}th,td,article,section,div,.box{border-color:#000;background:#fff;color:#000}.cut{page-break-before:always;border-top:none}}</style>\n' +
-      '</head>\n<body>\n' +
+      '</head>\n<body>\n<main>\n' +
       '<h1>' + escHtml(title) + ' — Student Sound-Box Sheet</h1>\n' +
       '<p class="meta"><strong>Code name:</strong> ______________________ &nbsp;|&nbsp; <strong>Date:</strong> ' + escHtml(todayIso()) + ' &nbsp;|&nbsp; Tap one sound per box, then write the whole word.</p>\n' +
-      '<table><thead><tr><th class="num">#</th><th>Tap &amp; Map the Sounds</th><th>Write the Whole Word</th></tr></thead><tbody>\n' +
+      '<table aria-label="Student sound-box spelling worksheet"><thead><tr><th scope="col" class="num">#</th><th scope="col">Tap &amp; Map the Sounds</th><th scope="col">Write the Whole Word</th></tr></thead><tbody>\n' +
       studentRows + '\n</tbody></table>\n' +
       '<div class="cut"><h2>Teacher Dictation Key (Code names: ' + escHtml(learners) + ')</h2>\n' +
-      '<table><thead><tr><th class="num">#</th><th>Word</th><th>Sound Boxes</th><th>Dictation Sentence</th></tr></thead><tbody>\n' +
+      '<table aria-label="Teacher dictation and sound-box key"><thead><tr><th scope="col" class="num">#</th><th scope="col">Word</th><th scope="col">Sound Boxes</th><th scope="col">Dictation Sentence</th></tr></thead><tbody>\n' +
       teacherRows + '\n</tbody></table></div>\n' +
       '<p class="meta">AlloFlow Packets · Offline printable Elkonin dictation sheet · Zero scripts · Code names only.</p>\n' +
-      '</body>\n</html>\n';
+      '</main>\n</body>\n</html>\n';
   }
 
   function parseHashWords(hashStr) {

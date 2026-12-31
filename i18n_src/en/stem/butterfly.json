@@ -1123,6 +1123,10 @@
     "ux_camera": "Camera, pollinators, light and sound",
     "ux_journal": "Examine each patch to add its nectar and milkweed to your notes.",
     "ux_return": "Back to meadow",
-    "ux_choose": "Choose an activity"
+    "ux_choose": "Choose an activity",
+    "sr_sheet_exported": "Exported printable zero-PII Butterfly Habitat Lab Sheet (.html).",
+    "toast_sheet_exported": "Butterfly Habitat Lab Sheet (.html) downloaded",
+    "export_lab_sheet": "Lab Sheet (.html)",
+    "export_lab_sheet_aria": "Export printable zero-PII Butterfly Habitat Lab Sheet HTML"
   }
 }

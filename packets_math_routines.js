@@ -364,7 +364,7 @@
       'Which two boxes add to 10x and which box multiplies to 21?'),
     'data-center-outlier': caseStudy([[18, 4, 14, 6, 8], 'median'],
       'I look at the list 18, 4, 14, 6, 8 and pick the middle position right away.', 'So the median must be 14.',
-      'A', 'Are the values ordered from least to greatest yet? (diag_median_unsorted)',
+      'A', 'Are the values ordered from least to greatest yet?',
       'You must sort first: 4, 6, 8, 14, 18. The true middle value is 8, not 14.',
       'Why does picking the middle of an unsorted list give the wrong median?')
   };
@@ -390,8 +390,8 @@
     'combine-and-share': 'Three shares of eight give 3 × 8 = 24 beads. That matches 18 + 6.',
     'groups-then-change': 'I draw three rows of seven dots and count 7, 14, 21. Then I cross out six dots.',
     'missing-start': 'I would get 25 + 8 − 2 = 31. The story ends at 15, so 25 cannot be the start.',
-    'linear-systems-intersect': 'In y = 2(4) + 1 = 9 and y = 4 + 5 = 9. Both lines pass through (4, 9).',
-    'quadratic-area-factor': 'The two x-boxes (3x and 5x) add to 8x; the bottom-right corner multiplies 3 × 5 = 15.',
+    'linear-systems-intersect': 'At x = 4, the first rule gives 3(4) + 1 = 13 and the second gives 4 + 9 = 13. Both lines pass through (4, 13).',
+    'quadratic-area-factor': 'The two x terms add to 3x + 7x = 10x. The constant term is 3 × 7 = 21.',
     'data-center-outlier': 'Because any value could be typed in the middle spot; only sorted order puts half the values below and half above the median.'
   };
 
@@ -627,7 +627,7 @@
     'missing-start': 'The learner begins at the ending amount and repeats the changes in the same direction.',
     'linear-systems-intersect': 'The learner solves only one line or adds instead of subtracting variable terms when setting equations equal.',
     'quadratic-area-factor': 'The learner writes (x + a)(x + b) = x² + ab, dropping the middle linear terms ax + bx.',
-    'data-center-outlier': 'The learner picks the middle of an unsorted list (diag_median_unsorted) or confuses mean and median under outliers.'
+    'data-center-outlier': 'The learner picks the middle of an unsorted list or confuses mean and median under outliers.'
   };
 
   // Three separate checks. Within each set of three the last task asks
@@ -1901,10 +1901,10 @@
       correction: 'Subtract ' + m2 + 'x from both sides so ' + stepEq + '. Then x = ' + xInt + ' and y = ' + yInt + '.',
       explanation: 'At (' + xInt + ', ' + yInt + '), both ' + e1 + ' and ' + e2 + ' evaluate to ' + yInt + '.',
       draw: function (model, hint, step, working) {
-        if (working) step = 2;
+        if (working) step = 1;
         var gx = 54, gy = 14, gw = 200, gh = 152;
         var maxX = Math.max(6, Math.ceil(xInt) + 2);
-        var maxY = Math.max(10, Math.ceil(Math.max(yInt, b1, b2)) + 2);
+        var maxY = Math.max(10, Math.ceil(Math.max(yInt, m1 * maxX + b1, m2 * maxX + b2)) + 2);
         var minY = Math.min(0, Math.floor(Math.min(b1, b2)) - 1);
         var px = function (xv) { return (gx + (xv / maxX) * gw).toFixed(1); };
         var py = function (yv) { return (gy + gh - ((yv - minY) / Math.max(1, maxY - minY)) * gh).toFixed(1); };
@@ -1916,8 +1916,8 @@
           parts += dot(px(xInt), py(yInt), 6, false);
         }
         parts += label(368, 42, e1, 16) + label(368, 70, e2, 16);
-        parts += label(368, 112, model ? ('(' + xInt + ', ' + yInt + ')') : (step === 2 ? stepEq : (hint ? 'Set y equal' : 'Crossing x = ?')), 18);
-        return svg(182, 'Two-line graph of ' + e1 + ' and ' + e2 + (model ? (' intersecting at (' + xInt + ', ' + yInt + ').') : '.'), parts);
+        parts += label(368, 112, model ? ('(' + xInt + ', ' + yInt + ')') : (step === 2 ? stepEq : (hint || step === 1 ? 'Set y equal' : 'Crossing x = ?')), 18);
+        return svg(182, 'Two-line graph of ' + e1 + ' and ' + e2 + (model ? (' intersecting at (' + xInt + ', ' + yInt + ').') : step === 2 ? ' Collect like terms to get ' + stepEq + '.' : step === 1 ? ' Set the two expressions for y equal.' : '.'), parts);
       }
     };
   }
@@ -1945,7 +1945,10 @@
           'The constant corner area is ' + a + ' × ' + b + ' = ' + cst + '.')
       ],
       finish: askConst ? 'Write the constant corner product a × b.' : 'Write the combined middle x-coefficient a + b.',
-      step: focusStep('How do you find the bottom-right constant box in ' + expr + '?',
+      step: !askConst ? focusStep('How do you find the coefficient of x in ' + expr + '?',
+        'Add the two x coefficients', 'Multiply the two constants',
+        'The two x terms combine because they have the same variable.', cst,
+        'That product gives the constant term. Combine the two x terms instead.') : focusStep('How do you find the bottom-right constant box in ' + expr + '?',
         'Multiply ' + a + ' × ' + b, 'Add ' + a + ' + ' + b,
         'Area of a rectangle is length × width, so the constant corner multiplies ' + a + ' × ' + b + ' while the two x-boxes add.',
         askConst ? mid : cst, askConst ? 'That is the sum for the middle x-term. Multiply for the constant corner!' : 'That is the constant corner product. Add the two x-boxes for the middle term!'),
@@ -1968,7 +1971,7 @@
         parts += box(x0, y0 + ch, cw, ch, (model || step >= 1) ? '#eef5ff' : white) + label(x0 + cw / 2, y0 + ch + 35, (model || step >= 1) ? (b + 'x') : '?', 19);
         parts += box(x0 + cw, y0 + ch, cw, ch, model ? mint : white) + label(x0 + cw * 1.5, y0 + ch + 35, model ? String(cst) : (step === 2 ? (a + '×' + b) : '?'), 19);
         parts += label(406, 94, model ? expanded : (hint ? '4 boxes' : expr), 16);
-        return svg(170, '2 by 2 quadratic area box for ' + expr + (model ? (' showing ' + expanded + '.') : '.'), parts);
+        return svg(170, '2 by 2 quadratic area box for ' + expr + (model ? (' showing ' + expanded + '.') : step === 2 ? ' Multiply the two constant edges.' : step === 1 ? ' Fill the two boxes with one x edge.' : '.'), parts);
       }
     };
   }
@@ -1999,22 +2002,20 @@
           isMean ? ('The sum is ' + sum + '; next divide by ' + n + '.') : ('The sorted list runs from ' + sorted[0] + ' to ' + sorted[n - 1] + '.'))
       ],
       finish: isMean ? ('Divide the sum ' + sum + ' by ' + n + ' to find the mean.') : 'Pick the exact middle value of the sorted list to find the median.',
-      step: focusStep('What must you do BEFORE picking the middle number for the median?',
+      step: isMean ? focusStep('How do you find the mean?',
+        'Add the values and divide by the count', 'Pick the middle value after sorting',
+        'Sharing the total equally gives the mean.', sum, 'That is the total. Divide it by the number of values.') : focusStep('What must you do BEFORE picking the middle number for the median?',
         'Sort from least to greatest', 'Pick the middle of the raw list',
-        'Sorting puts half the values below and half above the median; raw order gives the wrong middle (diag_median_unsorted).',
-        isMean ? sum : (unsortedMid !== median ? unsortedMid : sorted[n - 1]),
-        isMean
-          ? ('That is the sum before dividing by ' + n + '. Divide ' + sum + ' by ' + n + ' to find the mean.')
-          : (unsortedMid !== median
-            ? ('That is the middle of the UNSORTED list! Sort [' + vals.join(', ') + '] first to get [' + sorted.join(', ') + '].')
-            : ('That is the maximum value, not the middle value. Find the middle rank of [' + sorted.join(', ') + '].'))),
+        'The median is the center of the ordered data. For two middle values, use their average.',
+        unsortedMid !== median ? unsortedMid : sorted[n - 1],
+        'Cross off one value at each end of the sorted list until you reach the middle.'),
       steps: [
         'Sort least to greatest: ' + sorted.join(', ') + '.',
         isMean ? ('Add all ' + n + ' values: sum = ' + sum + '.') : ('Cross off pairs from both ends to reach the middle rank.'),
         isMean ? ('Divide by ' + n + ': mean = ' + sum + ' ÷ ' + n + ' = ' + mean + '.') : ('The true median is ' + median + ' (mean = ' + mean + ').')
       ],
       hint: isMean ? 'Mean is the balance point: sum ÷ count.' : 'Always sort from least to greatest before finding the middle value.',
-      misconception: isMean ? 'Forgetting to divide the sum by how many data points there are.' : 'Picking the middle of an unsorted list (diag_median_unsorted).',
+      misconception: isMean ? 'Forgetting to divide the sum by how many data points there are.' : 'Picking the middle of an unsorted list.',
       correction: 'Sorted: [' + sorted.join(', ') + ']. Median = ' + median + ', Mean = ' + sum + ' ÷ ' + n + ' = ' + mean + '.',
       explanation: 'In sorted order [' + sorted.join(', ') + '], median is ' + median + ' and mean is ' + mean + '.',
       draw: function (model, hint, step, working) {
@@ -2034,8 +2035,8 @@
           parts += '<line x1="' + markX + '" y1="42" x2="' + markX + '" y2="' + axY + '" stroke="' + blue + '" stroke-width="3" stroke-dasharray="4 3"/>';
         }
         parts += label(240, 26, (model || step >= 1) ? ('Sorted: ' + sorted.join(', ')) : ('Raw: ' + vals.join(', ')), 16);
-        parts += label(240, 158, model ? ((isMean ? 'Mean = ' : 'Median = ') + ans) : (hint ? (isMean ? 'Sum ÷ ' + n : 'Sort first!') : (isMean ? 'Balance point?' : 'Middle value?')), 17);
-        return svg(172, 'Dot plot of ' + sorted.join(', ') + (model ? (' showing ' + (isMean ? 'mean ' : 'median ') + ans + '.') : '.'), parts);
+        parts += label(240, 158, model ? ((isMean ? 'Mean = ' : 'Median = ') + ans) : (step === 2 ? (isMean ? 'Add each value once' : 'Cross off pairs from the ends') : hint ? (isMean ? 'Sum ÷ ' + n : 'Sort first!') : (isMean ? 'Balance point?' : 'Middle value?')), 17);
+        return svg(172, 'Dot plot of ' + sorted.join(', ') + (model ? (' showing ' + (isMean ? 'mean ' : 'median ') + ans + '.') : step === 2 ? (isMean ? ' Add all values.' : ' Take one from each end.') : step === 1 ? ' The values are in order.' : '.'), parts);
       }
     };
   }

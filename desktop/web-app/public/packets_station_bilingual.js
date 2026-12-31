@@ -38,9 +38,9 @@
   ].join('\n');
 
   var CONTROL_CSS = [
-    'button[data-bi-label]::after,summary[data-bi-label]::after,label[data-bi-label]::after,.lt-l[data-bi-label]::after,.lt-h[data-bi-label]::after{content:attr(data-bi-label);content:attr(data-bi-label)/"";display:block;font-size:max(1rem,1em);font-weight:600;line-height:1.5;white-space:normal;overflow-wrap:anywhere;margin-top:4px}',
-    'button[data-bi-dir=rtl]::after,summary[data-bi-dir=rtl]::after,label[data-bi-dir=rtl]::after,.lt-l[data-bi-dir=rtl]::after,.lt-h[data-bi-dir=rtl]::after{direction:rtl;unicode-bidi:isolate}',
-    '.lt-tabs button[data-bi-label]{max-width:100%;white-space:normal}',
+    '.bi-ctrl-sub{display:block;font-size:max(1rem,1em);font-weight:600;line-height:1.5;white-space:normal;overflow-wrap:anywhere;margin-top:4px}',
+    '.bi-ctrl-sub[dir=rtl]{direction:rtl;unicode-bidi:isolate}',
+    '.lt-tabs button[data-bi-label],.lt-tabs button[data-bi-sub]{max-width:100%;white-space:normal}',
     '.bi-note{margin:4px 0 8px;padding:8px 12px;border-inline-start:3px solid var(--accent);border-radius:8px;background:var(--soft);font-size:max(1rem,1em);line-height:1.5;overflow-wrap:anywhere}',
     '.bi-note[dir=rtl]{text-align:right}',
   ].join('\n');
@@ -3741,7 +3741,25 @@
   // Embedded via Function.prototype.toString() ONLY into packets that opt into homeLanguages/bilingualGlossary.
   // Uses ONLY its opts argument; DOM-built nodes only, no browser storage, no network.
   function takeHomeBilingual(opts) {
-    var doc = opts.doc, el = opts.el, data = (opts.lesson && opts.lesson.bilingual) || opts.data || {};
+    var doc = opts.doc;
+    var el = typeof opts.el === 'function' ? opts.el : function (tag, attrs, kids) {
+      var n = doc.createElement(tag);
+      if (attrs && typeof attrs === 'object') {
+        Object.keys(attrs).forEach(function (k) {
+          var v = attrs[k];
+          if (k === 'text') n.textContent = v == null ? '' : String(v);
+          else if (k === 'hidden') n.hidden = !!v;
+          else if (v != null && v !== false) n.setAttribute(k, v === true ? '' : String(v));
+        });
+      }
+      if (Array.isArray(kids)) {
+        kids.forEach(function (c) {
+          if (c != null && c !== false) n.appendChild(typeof c === 'string' ? doc.createTextNode(c) : c);
+        });
+      }
+      return n;
+    };
+    var data = (opts.lesson && opts.lesson.bilingual) || opts.data || {};
     var codes = Array.isArray(data.codes) ? data.codes : [];
     var packs = data.packs && typeof data.packs === 'object' ? data.packs : {};
     var glossary = data.glossary && typeof data.glossary === 'object' ? data.glossary : {};
@@ -3950,6 +3968,51 @@
     // home-language words after the English; the English is kept in data-en and put back for English).
     var pickerMap = { 'learner-adj': 'pick_adjective', 'learner-animal': 'pick_animal' };
 
+    var baseTextOf = function (rootNode) {
+      if (!rootNode) return '';
+      var out = '';
+      var children = rootNode.childNodes;
+      if (!children || !children.length) return String(rootNode.textContent || '');
+      for (var ci = 0; ci < children.length; ci++) {
+        var ch = children[ci];
+        if (!ch) continue;
+        if (ch.nodeType === 3) {
+          out += String(ch.nodeValue || '');
+        } else if (ch.nodeType === 1) {
+          if ((ch.classList && ch.classList.contains('bi-ctrl-sub')) || (ch.hasAttribute && ch.hasAttribute('data-bi-ctrl-sub'))) {
+            continue;
+          }
+          out += baseTextOf(ch);
+        }
+      }
+      return out;
+    };
+
+    var syncControlSubNode = function (node, label, langCode, dirVal) {
+      if (!node || !node.childNodes) return;
+      var existing = [];
+      for (var ci = 0; ci < node.childNodes.length; ci++) {
+        var ch = node.childNodes[ci];
+        if (ch && ch.nodeType === 1 && ((ch.classList && ch.classList.contains('bi-ctrl-sub')) || (ch.hasAttribute && ch.hasAttribute('data-bi-ctrl-sub')))) {
+          existing.push(ch);
+        }
+      }
+      if (label && langCode) {
+        var sub = existing.length ? existing[0] : el('span', { class: 'bi-ctrl-sub', 'data-bi-ctrl-sub': '1' });
+        for (var ex = 1; ex < existing.length; ex++) {
+          if (existing[ex].parentNode) existing[ex].parentNode.removeChild(existing[ex]);
+        }
+        if (sub.getAttribute('lang') !== langCode) sub.setAttribute('lang', langCode);
+        if (sub.getAttribute('dir') !== dirVal) sub.setAttribute('dir', dirVal);
+        if (sub.textContent !== label) sub.textContent = label;
+        if (sub.parentNode !== node) node.appendChild(sub);
+      } else {
+        for (var rm = 0; rm < existing.length; rm++) {
+          if (existing[rm].parentNode) existing[rm].parentNode.removeChild(existing[rm]);
+        }
+      }
+    };
+
     var syncing = false;
     var observeTarget = function () {
       if (!obs || !doc) return;
@@ -4027,7 +4090,7 @@
           else node.removeAttribute('aria-description');
           continue;
         }
-        var raw = String(node.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase();
+        var raw = baseTextOf(node).replace(/\s+/g, ' ').trim().toLowerCase();
         var clean = raw.replace(/^[\u25a0\u25b6\u21a9\u232b\s]+/, '').trim();
         var key = node.getAttribute('data-bi-key') || '';
         if (!key && Object.prototype.hasOwnProperty.call(chromeMap, raw)) key = chromeMap[raw];
@@ -4095,18 +4158,28 @@
         var ariaTarget = isHeadingSpan && node.id && doc.querySelector
           ? (doc.querySelector('[role="group"][aria-labelledby="' + node.id + '"],section[aria-labelledby="' + node.id + '"]') || null)
           : node;
-        if (label) {
+        if (label && p) {
+          syncControlSubNode(node, label, p.code, dirAttr);
+          node.setAttribute('data-bi-sub', '1');
           node.setAttribute('data-bi-label', label);
           node.setAttribute('data-bi-dir', dirAttr);
-          if (isHeadingSpan) node.removeAttribute('aria-description');
-          if (ariaTarget) ariaTarget.setAttribute('aria-description', label);
+          if (node.hasAttribute('aria-description')) node.removeAttribute('aria-description');
+          if (ariaTarget && ariaTarget !== node) ariaTarget.setAttribute('aria-description', label);
         } else {
+          syncControlSubNode(node, '', '', '');
+          if (node.hasAttribute('data-bi-sub')) node.removeAttribute('data-bi-sub');
           if (node.hasAttribute('data-bi-label')) {
             node.removeAttribute('data-bi-label');
             node.removeAttribute('data-bi-dir');
           }
           if (ariaTarget && ariaTarget.hasAttribute('aria-description')) ariaTarget.removeAttribute('aria-description');
           if (isHeadingSpan && node.hasAttribute('aria-description')) node.removeAttribute('aria-description');
+        }
+      }
+      if (!p) {
+        var leftoverSubs = doc.querySelectorAll('.bi-ctrl-sub,[data-bi-ctrl-sub="1"]');
+        for (var ls = 0; ls < leftoverSubs.length; ls++) {
+          if (leftoverSubs[ls].parentNode) leftoverSubs[ls].parentNode.removeChild(leftoverSubs[ls]);
         }
       }
       // Priority #1 companion notes for dynamic hints, confirmations, error recovery, and results (never mutates English textContent).
@@ -4367,11 +4440,11 @@
           var allGloss = isCheckLesson ? [] : matchGlossary(null, activeCode);
           if (allGloss.length) {
             wrap.appendChild(el('details', { class: 'bi-family', lang: p.code, dir: dirAttr, 'data-bilingual-glossary': 'all' }, [
-              el('summary', { text: (s.glossary_heading || 'Word help') + ' (' + allGloss.length + ')' }),
+              el('summary', { lang: p.code, dir: dirAttr, text: (s.glossary_heading || 'Word help') + ' (' + allGloss.length + ')' }),
               el('ul', { class: 'bi-gloss-list' }, allGloss.map(function (g) {
                 return el('li', { class: 'bi-gloss-row' }, [
                   el('span', { class: 'bi-gloss-en', lang: 'en', dir: 'ltr', text: g.word }),
-                  el('span', { text: g.translation }),
+                  el('span', { class: 'bi-gloss-tr', lang: p.code, dir: dirAttr, text: g.translation }),
                 ]);
               })),
             ]));
@@ -4383,17 +4456,17 @@
           // Keep the actual instruction visible. General encouragement can be
           // opened on demand instead of pushing each new question off screen.
           wrap.appendChild(assigned && !prompt ? optionalIntro() : el('div', { class: 'bi-banner', lang: p.code, dir: dirAttr, 'data-bilingual-banner': 'item' }, [
-            assigned ? null : el('p', { class: 'bi-head', text: s.directions_heading || p.nativeName }),
-            el('p', { class: 'bi-text', text: prompt || introText }),
+            assigned ? null : el('p', { class: 'bi-head', lang: p.code, dir: dirAttr, text: s.directions_heading || p.nativeName }),
+            el('p', { class: 'bi-text', lang: p.code, dir: dirAttr, text: prompt || introText }),
           ]));
           var itemGloss = isCheckLesson ? [] : matchGlossary(item, activeCode);
           if (itemGloss.length) {
             wrap.appendChild(el('div', { class: 'bi-glossary', lang: p.code, dir: dirAttr, 'data-bilingual-glossary': 'item' }, [
-              el('p', { class: 'bi-head', text: s.glossary_heading || 'Word help' }),
+              el('p', { class: 'bi-head', lang: p.code, dir: dirAttr, text: s.glossary_heading || 'Word help' }),
               el('ul', { class: 'bi-gloss-list' }, itemGloss.map(function (g) {
                 return el('li', { class: 'bi-gloss-row' }, [
                   el('span', { class: 'bi-gloss-en', lang: 'en', dir: 'ltr', text: g.word }),
-                  el('span', { text: g.translation }),
+                  el('span', { class: 'bi-gloss-tr', lang: p.code, dir: dirAttr, text: g.translation }),
                 ]);
               })),
             ]));
@@ -4634,11 +4707,14 @@
       var titleRow = doc.createElement('div');
       titleRow.className = 'bi-preview-title';
       var strong = doc.createElement('strong');
+      strong.setAttribute('lang', pack.code);
+      strong.setAttribute('dir', pack.dir || 'ltr');
       strong.textContent = pack.strings.directions_heading || (pack.name + ' (' + pack.nativeName + ')');
       titleRow.appendChild(strong);
       if (pack.dir === 'rtl') {
         var badge = doc.createElement('span');
         badge.className = 'bi-preview-rtl';
+        badge.setAttribute('lang', 'en');
         badge.setAttribute('dir', 'ltr');
         badge.textContent = 'RTL';
         titleRow.appendChild(badge);
@@ -4646,6 +4722,8 @@
       item.appendChild(titleRow);
       var body = doc.createElement('p');
       body.className = 'bi-preview-copy';
+      body.setAttribute('lang', pack.code);
+      body.setAttribute('dir', pack.dir || 'ltr');
       body.textContent = isCheck
         ? (pack.strings.intro_check || CHECK_INTROS[code] || pack.strings.intro || '')
         : (pack.strings.intro || '');
@@ -4686,7 +4764,13 @@
       cb.addEventListener('change', notify);
       inputs[code] = cb;
       lbl.appendChild(cb);
-      lbl.appendChild(doc.createTextNode(' ' + pack.name + ' (' + pack.nativeName + ')'));
+      lbl.appendChild(doc.createTextNode(' ' + pack.name + ' ('));
+      var natSpan = doc.createElement('span');
+      natSpan.setAttribute('lang', pack.code);
+      natSpan.setAttribute('dir', pack.dir || 'ltr');
+      natSpan.textContent = pack.nativeName;
+      lbl.appendChild(natSpan);
+      lbl.appendChild(doc.createTextNode(')'));
       fieldset.appendChild(lbl);
     });
     renderBilingualPreview(doc, fieldset, initial, previewOpts);

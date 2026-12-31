@@ -95,7 +95,7 @@
           },
           {
             "id": "wc-goal-scramble",
-            "label": "Win the Word Scramble",
+            "label": "Try every word in Word Scramble",
             "kind": "game",
             "gameType": "wordScramble",
             "resourceRef": "wc-glossary"

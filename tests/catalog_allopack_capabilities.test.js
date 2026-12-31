@@ -2,6 +2,15 @@ import {describe,it,expect,vi} from 'vitest';import fs from 'node:fs';import {cr
 const {tagsFor,reconcileCapabilityTags,entryFromPack,resourceDetails,catalogLicense}=createRequire(import.meta.url)('../catalog/allopack_entry.js');
 const pack={allopack:{standards:'NGSS'},history:[{id:'r',type:'simplified',data:'Read'},{id:'m',type:'memory-aid',data:{}},{id:'g',type:'glossary',data:[{image:'data:image/webp;base64,AAAA'}]}]};
 describe('catalog tags reflect current pack contents',()=>{
+ it('indexes a bounded list of vocabulary terms without definitions, images or answers', () => {
+  const history = [{type:'glossary',data:[{term:' Chlorophyll ',def:'Do not index the definition',image:'data:image/webp;base64,AAAA'},
+    null,{term:'Chlorophyll'},{term:'data:text/html,raw'},{term:'<span>bad</span>'},{term:'x'.repeat(65)},{term:'水'}]},
+    {type:'quiz',data:{correctAnswer:'Private answer'}}];
+  const detail = resourceDetails({history});
+  expect(detail.glossary_terms).toEqual(['Chlorophyll','水']);
+  expect(JSON.stringify(detail)).not.toMatch(/definition|image|answer|<span>/i);
+  expect(resourceDetails({history:[{type:'glossary',data:Array.from({length:37},(_,i)=>({term:'term '+i}))}]}).glossary_terms).toHaveLength(24);
+ });
  it('detects inline illustrations without a standalone image resource',()=>{expect(tagsFor(pack,'water_grade6')).toContain('illustrated');expect(tagsFor(pack,'water_grade6')).not.toContain('text-only');});
  it('keeps custom topical tags while correcting stale capability tags',()=>{expect(reconcileCapabilityTags(pack,['water','Text-Only','applied-challenge','pilot','memory-aid','MEMORY-AID'])).toEqual(['water','pilot','memory-aid','illustrated']);});
  it('does not advertise planned images',()=>{expect(tagsFor({history:[{type:'image',data:{imagenPrompt:'Please draw water',imageUrl:'pending'}}]},'water_grade6')).toContain('text-only');});

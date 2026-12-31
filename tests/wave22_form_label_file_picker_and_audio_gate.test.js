@@ -168,7 +168,12 @@ describe('Wave 22: Keyboard file-picker, 100% form-control labeling & AudioConte
 
         const lookback = src.slice(Math.max(0, m.index - 1200), m.index);
         if (lookback.lastIndexOf('<label') > lookback.lastIndexOf('</label>')) continue;
-        if (/var\s+sentencePicker\s*=/.test(beforeOnLine) && allowedFactoryHelpers.has(`${f}:sentencePicker`)) continue;
+        if (allowedFactoryHelpers.has(`${f}:sentencePicker`) && /\bvar\s+sentencePicker\s*=\s*\([^)]*\)\s*=>\s*\(?\s*$/.test(lookback)) {
+          // The select starts on its own line. Require a label at every call site.
+          const calls = src.match(/\bsentencePicker\s*\(/g) || [];
+          const labeled = src.match(/<label\b[^>]*>[^<]*\{\s*sentencePicker\s*\([^)]*\)\s*\}\s*<\/label>/g) || [];
+          if (calls.length && calls.length === labeled.length) continue;
+        }
 
         const lineNum = src.slice(0, m.index).split(/\r?\n/).length;
         violations.push(`${f}:${lineNum} <${m[1]}>`);

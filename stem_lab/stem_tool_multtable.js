@@ -2390,6 +2390,7 @@ window.StemLab = window.StemLab || {
         h('canvas', {
           ref: canvasRef,
           role: 'img',
+          'data-a11y-static': 'true',
           'aria-labelledby': headingId,
           'aria-describedby': summaryId,
           'data-multtable-area-canvas': 'true',
@@ -6763,7 +6764,7 @@ window.StemLab = window.StemLab || {
         var doneCount = lp.steps.filter(function(s) { return s.done; }).length;
         var hc = mtTheme === 'hc';
         var nextStep = lp.next >= 0 ? lp.steps[lp.next] : null;
-        return h('section', { className: 'rounded-xl border-2 border-pink-300 bg-white px-3 py-2', 'aria-labelledby': 'mt-path-h', 'data-mt-path': band, style: cardStyle() },
+        return h('section', { className: 'rounded-xl border-2 border-pink-300 bg-white px-3 py-1.5', 'aria-labelledby': 'mt-path-h', 'data-mt-path': band, style: cardStyle() },
           h('div', { className: 'flex flex-wrap items-center gap-x-3 gap-y-1' },
             h('h3', { id: 'mt-path-h', className: 'text-sm font-black text-pink-900', style: cardInk('head') }, t('stem.multtable.path_heading', 'Start here')),
             h('span', { className: 'text-xs font-bold text-slate-800', 'data-mt-path-count': doneCount, style: cardInk('text') },
@@ -6872,12 +6873,12 @@ window.StemLab = window.StemLab || {
       var drillActive = !!(_mt.drill && _mt.drill.active);
       var visitMissedCount = getUniqueMissed(visit.missed).length;
 
-      return h('div', { className: 'space-y-4 max-w-5xl mx-auto animate-in fade-in duration-200', 'data-multtable-root': 'true', 'data-mt-theme': mtTheme, 'data-mt-hc': mtTheme === 'hc' ? 'true' : undefined, 'data-mt-reduce-motion': ctx.reduceMotion === true ? 'true' : undefined },
+      return h('div', { className: 'space-y-2.5 max-w-5xl mx-auto animate-in fade-in duration-200', 'data-multtable-root': 'true', 'data-mt-theme': mtTheme, 'data-mt-hc': mtTheme === 'hc' ? 'true' : undefined, 'data-mt-reduce-motion': ctx.reduceMotion === true ? 'true' : undefined, style: { maxWidth: '100%', overflowX: 'clip', boxSizing: 'border-box' } },
 
         // ── Header ──
         h('section', { 'data-multtable-command': 'true', className: 'overflow-hidden rounded-2xl border border-pink-300/40 bg-gradient-to-br from-slate-950 via-pink-950 to-violet-950 text-white shadow-xl allo-mt-hero-deck' },
-          h('div', { className: 'p-4 sm:p-5' },
-            h('div', { className: 'flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between' },
+          h('div', { className: 'px-3.5 py-2.5 sm:px-4 sm:py-3' },
+            h('div', { className: 'flex flex-col gap-2.5 lg:flex-row lg:items-start lg:justify-between' },
               h('div', { className: 'min-w-0' },
                 h('div', { className: 'flex flex-wrap items-center gap-2' },
                   !ctx.embedded && (!(ctx && ctx.hostOwnsBack) ? (h('button', { type: 'button', onClick: function() { stopRunQuietly(); setStemLabTool(null); }, className: 'shrink-0 rounded-lg border border-white/20 bg-white/10 p-2 text-white transition hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-pink-300', style: { minWidth: 44, minHeight: 44 }, 'aria-label': t('stem.multtable.back_to_tools', 'Back to tools') }, h(ArrowLeft, { size: 18 }))) : null),
@@ -6910,34 +6911,34 @@ window.StemLab = window.StemLab || {
                   h('span', { className: 'rounded-full bg-pink-300/15 px-2.5 py-1 text-[0.625rem] font-black uppercase tracking-[0.18em] text-pink-100 ring-1 ring-pink-200/30' }, t('stem.multtable.studio_tag', 'Fact strategy studio')),
                   h('span', { className: 'rounded-full bg-white/10 px-2.5 py-1 text-[0.625rem] font-bold uppercase tracking-[0.14em] text-pink-100 border border-white/15' }, t('stem.multtable.subject_badge', 'Math · Number Sense'))
                 ),
-                h('h3', { className: 'mt-3 text-xl font-black tracking-tight sm:text-2xl' }, t('stem.multtable.multiplication_table', '🔢 Multiplication Table')),
-                h('p', { className: 'mt-1 max-w-2xl text-sm leading-6 text-pink-100' }, t('stem.multtable.subtitle', 'Use arrays, patterns, and fact families to reason toward fluent multiplication and division.')),
-                h('p', { className: 'mt-2 text-sm text-white' }, multNext)
+                h('h3', { className: 'mt-1.5 text-lg font-black tracking-tight sm:text-xl' }, t('stem.multtable.multiplication_table', '🔢 Multiplication Table')),
+                h('p', { className: 'mt-0.5 max-w-2xl text-xs leading-5 text-pink-100' }, t('stem.multtable.subtitle', 'Use arrays, patterns, and fact families to reason toward fluent multiplication and division.')),
+                h('p', { className: 'mt-1 text-xs text-white' }, multNext)
               ),
               (function() {
                 var tracked = Object.keys(factScores).length;
                 var mastered = Object.keys(factScores).filter(function(k) { var s = factScores[k]; return s && Number(s.attempts) >= 2 && Number(s.correct) / Number(s.attempts) >= 0.85; }).length;
-                return h('div', { className: 'hidden sm:flex flex-col gap-2 lg:w-[22rem]' },
-                  h('div', { className: 'grid grid-cols-3 gap-2' },
+                return h('div', { className: 'hidden sm:flex flex-col gap-1.5 lg:w-[22rem]' },
+                  h('div', { className: 'grid grid-cols-3 gap-1.5' },
                     [
                       { k: 'focus', label: t('stem.multtable.metric_focus', 'Focus'), value: multTabLabel },
                       { k: 'correct', label: t('stem.multtable.metric_correct', 'Correct'), value: String(_ext.totalCorrect || 0) },
                       { k: 'streak', label: t('stem.multtable.metric_streak', 'Streak'), value: String(_mt.streak || 0) }
                     ].map(function(metric) {
-                      return h('div', { key: metric.k, className: 'min-w-0 rounded-xl border border-white/15 bg-white/10 px-2 py-3 text-center' },
+                      return h('div', { key: metric.k, className: 'min-w-0 rounded-xl border border-white/15 bg-white/10 px-2 py-1.5 text-center' },
                         h('div', { className: 'truncate text-sm font-black text-white', title: metric.value }, metric.value),
-                        h('div', { className: 'mt-1 text-[0.625rem] font-bold uppercase tracking-wider text-pink-200' }, metric.label)
+                        h('div', { className: 'mt-0.5 text-[0.625rem] font-bold uppercase tracking-wider text-pink-200' }, metric.label)
                       );
                     })
                   ),
-                  h('div', { className: 'flex items-center justify-between gap-2 rounded-xl border border-white/15 bg-black/20 px-3 py-1.5 text-[0.6875rem] text-pink-100' },
+                  h('div', { className: 'flex items-center justify-between gap-2 rounded-xl border border-white/15 bg-black/20 px-3 py-1 text-[0.6875rem] text-pink-100' },
                     h('span', { className: 'font-bold' }, fmt(t('stem.multtable.hero_mastery_label', 'Mastery lattice: {m} mastered · {n} tracked'), { m: mastered, n: tracked })),
                     h('span', { className: 'font-mono font-bold text-white' }, earnedCount + '/' + BADGES.length + ' 🏅')
                   )
                 );
               })()
             ),
-            h('details', { className: 'mt-3 text-white' }, h('summary', { style: { color: mtTheme === 'hc' ? '#ffffff' : undefined, minHeight: 32 }, className: 'cursor-pointer text-sm font-bold' }, t('stem.multtable.learning_steps', 'Learning steps')), h('ol', { className: 'mt-4 grid gap-2 text-xs sm:grid-cols-3', 'aria-label': t('stem.multtable.multiplication_reasoning_pathway','Multiplication reasoning pathway') },
+            h('details', { className: 'mt-1.5 text-white' }, h('summary', { style: { color: mtTheme === 'hc' ? '#ffffff' : undefined, minHeight: 28 }, className: 'cursor-pointer text-xs font-bold' }, t('stem.multtable.learning_steps', 'Learning steps')), h('ol', { className: 'mt-2.5 grid gap-2 text-xs sm:grid-cols-3', 'aria-label': t('stem.multtable.multiplication_reasoning_pathway','Multiplication reasoning pathway') },
               [
                 { n: '1', title: t('stem.multtable.step_observe', 'Observe'), detail: t('stem.multtable.step_observe_detail', 'See the fact as an array or pattern.') },
                 { n: '2', title: t('stem.multtable.step_predict', 'Predict'), detail: t('stem.multtable.step_predict_detail', 'Use a fact you know to predict.') },
@@ -6951,7 +6952,7 @@ window.StemLab = window.StemLab || {
             ))
           )
         ),
-        h('div', { className: 'flex flex-wrap items-center gap-2 rounded-xl border border-pink-100 bg-white/80 p-2' },
+        h('div', { className: 'flex flex-wrap items-center gap-1.5 rounded-xl border border-pink-100 bg-white/80 p-1.5' },
             h('button', { 'aria-pressed': multTableHidden, type: 'button',
               onClick: function() { setMultTableHidden(!multTableHidden); setMultTableRevealed(new Set()); },
               className: 'text-[0.6875rem] font-bold px-3 rounded-full border transition-all ' +
@@ -7018,7 +7019,7 @@ window.StemLab = window.StemLab || {
                   ['Current Streak & Badges', (_mt.streak || 0) + ' streak \u00B7 ' + earnedCount + '/' + BADGES.length + ' badges']
                 ];
                 var html = '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n'
-                  + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; object-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'">\n'
+                  + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'; object-src \'none\'">\n'
                   + '<meta name="referrer" content="no-referrer">\n'
                   + '<title>Multiplication Table \u2014 Printable Lab Sheet</title>\n<style>'
                   + 'body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#0f172a;background:#fff;margin:0;padding:24px;line-height:1.5}'
@@ -7095,7 +7096,7 @@ window.StemLab = window.StemLab || {
         mtTab === 'torn' && h('div', { className: 'allo-mt-bg-patterns space-y-4' }, renderTorn()),
         mtTab === 'game' && h('div', { className: 'allo-mt-bg-patterns space-y-4' }, renderGame()),
 
-        mtTab === 'practice' && h('div', { className: 'space-y-4 allo-mt-bg-practice' },
+        mtTab === 'practice' && h('div', { className: 'space-y-2.5 allo-mt-bg-practice' },
 
         // ── Badge panel ──
         _ext.showBadges && h('section', { className: 'bg-gradient-to-r from-amber-50 to-yellow-50 rounded-xl p-3 border-2 border-amber-200', 'aria-labelledby': 'mt-badges-h' },
@@ -7254,15 +7255,100 @@ window.StemLab = window.StemLab || {
         renderResults(),
 
         // ── Explore one fact ──
-        h('section', { className: 'rounded-xl border border-pink-200 bg-white p-4 space-y-3' },
+        h('section', { className: 'rounded-xl border border-pink-200 bg-white p-3 space-y-2' },
           h('h3', { className: 'text-base font-bold text-pink-900' }, t('stem.multtable.focus_one_fact', 'Explore one fact')),
-          h('p', { className: 'text-sm text-slate-700' }, t('stem.multtable.focus_fact_prompt', 'Choose two factors, then build an array and connect the related facts.')),
-          h('div', { className: 'flex flex-wrap items-center', style: { columnGap: 40, rowGap: 12 } },
+          h('p', { className: 'text-xs text-slate-700' }, t('stem.multtable.focus_fact_prompt', 'Choose two factors, then build an array and connect the related facts.')),
+          h('div', { className: 'flex flex-wrap items-center', style: { columnGap: 28, rowGap: 10 } },
           h('div', { className: 'flex flex-wrap gap-3 items-end' },
             [['visualA', visualA, t('stem.multtable.factor_one', 'First factor')], ['visualB', visualB, t('stem.multtable.factor_two', 'Second factor')]].map(function(item) {
               return h('label', { key: item[0], className: 'text-sm font-bold text-slate-700' }, item[2], h('select', { value: item[1], className: 'block rounded-lg border border-pink-700 bg-white p-2 text-lg text-pink-900', style: { minHeight: 44 }, onChange: function(e) { var patch = {}; patch[item[0]] = Number(e.target.value); extUpd(patch); } }, Array.from({ length: 12 }, function(_, i) { return h('option', { key: i, value: i + 1 }, i + 1); }))); }),
             h('button', { type: 'button', className: 'rounded-lg bg-pink-700 text-white px-4 py-3 font-bold', style: BTN, onClick: function() { openArrays({}); } }, t('stem.multtable.build_fact', 'Build this fact'))),
           h('div', { className: 'mx-auto sm:mx-0', style: { minWidth: 0, maxWidth: '100%' } }, renderExplorePicture()))),
+
+        // ── Non-Spoiler Distributive Split & Commutative Factor Proof Bench (hidden while answers hidden or quiz/speed run active) ──
+        !multTableHidden && !_mt.active && !challengeOpen && (function() {
+          var fa = Math.max(1, Math.min(12, Math.round(Number(visualA) || 1)));
+          var fb = Math.max(1, Math.min(12, Math.round(Number(visualB) || 1)));
+          var prod = fa * fb;
+          var splitMode = _ext.distSplit === 'half' ? 'half' : 'five';
+          var leftPart = splitMode === 'half' ? Math.max(1, Math.floor(fb / 2)) : (fb > 5 ? 5 : Math.max(1, Math.floor(fb / 2)));
+          var rightPart = Math.max(0, fb - leftPart);
+          var pLeft = fa * leftPart;
+          var pRight = fa * rightPart;
+          var base = (_ext.distBaseline && typeof _ext.distBaseline === 'object' && Number.isFinite(Number(_ext.distBaseline.a)) && Number.isFinite(Number(_ext.distBaseline.b))) ? _ext.distBaseline : null;
+          var baseProd = base ? (Number(base.a) * Number(base.b)) : null;
+          var prodRatio = baseProd && baseProd > 0 ? (prod / baseProd) : null;
+          var isTwin = !!(base && Number(base.a) === fb && Number(base.b) === fa && fa !== fb);
+          var maxW = 240;
+          var totalBarW = Math.max(12, Math.round((prod / 144) * maxW));
+          var leftBarW = prod > 0 ? Math.max(6, Math.round((pLeft / prod) * totalBarW)) : 0;
+          var rightBarW = Math.max(0, totalBarW - leftBarW);
+          var baseMarkerX = baseProd ? (92 + Math.max(12, Math.round((baseProd / 144) * maxW))) : null;
+          var hc = mtTheme === 'hc';
+          var isDarkMt = mtTheme === 'dark';
+          var benchBg = hc ? '#000000' : (isDarkMt ? '#0f172a' : '#fdf2f8');
+          var benchInk = hc ? '#ffff00' : (isDarkMt ? '#f1f5f9' : '#0f172a');
+          var benchBorder = hc ? '#ffff00' : (isDarkMt ? '#ec4899' : '#f9a8d4');
+          var cardBg = hc ? '#000000' : (isDarkMt ? '#1e293b' : '#ffffff');
+          var applyFact = function(na, nb, label) {
+            var ca = Math.max(1, Math.min(12, Math.round(na)));
+            var cb = Math.max(1, Math.min(12, Math.round(nb)));
+            extUpd({ visualA: ca, visualB: cb, visualPred: null });
+            announceToSR(fmt(t('stem.multtable.dist_trial_sr', '{label}: {a} times {b} equals {p}.'), { label: label, a: ca, b: cb, p: ca * cb }));
+          };
+          var benchBtnStyle = Object.assign({}, CHIP, { minHeight: 44, maxWidth: '100%', whiteSpace: 'normal', overflowWrap: 'anywhere', background: cardBg, color: benchInk, border: '1px solid ' + benchBorder });
+          return h('section', {
+            'data-mt-dist-bench': 'true', 'aria-labelledby': 'mt-dist-bench-title',
+            className: 'rounded-xl p-3 space-y-2',
+            style: { background: benchBg, color: benchInk, border: '1px solid ' + benchBorder, minWidth: 0, overflowWrap: 'anywhere' }
+          },
+            h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
+              h('h3', { id: 'mt-dist-bench-title', className: 'text-sm font-black m-0', style: { color: benchInk } }, t('stem.multtable.dist_bench_title', '🧩 Distributive Split & Factor Scaling Proof Bench')),
+              h('span', { className: 'text-xs font-mono font-bold', style: { color: benchInk } }, fa + ' × ' + fb + ' = ' + prod)
+            ),
+            h('p', { className: 'text-xs m-0 leading-relaxed', style: { color: benchInk } }, t('stem.multtable.dist_bench_desc', 'Freeze a fact baseline, then swap factors, double a side, or split by 5s to prove commutative invariance and distributive area conservation.')),
+            h('div', { className: 'flex flex-wrap gap-1.5', role: 'group', 'aria-label': t('stem.multtable.dist_trials_group', 'Factor scaling and distributive trials') },
+              h('button', { type: 'button', 'data-mt-dist-trial': 'swap', style: benchBtnStyle, className: 'px-2.5 rounded-lg text-xs font-bold cursor-pointer', onClick: function() { applyFact(fb, fa, t('stem.multtable.dist_trial_swap', 'Swap a ↔ b')); } }, t('stem.multtable.dist_trial_swap', 'Swap a ↔ b')),
+              h('button', { type: 'button', 'data-mt-dist-trial': 'double-a', style: benchBtnStyle, className: 'px-2.5 rounded-lg text-xs font-bold cursor-pointer', onClick: function() { applyFact(fa * 2, fb, t('stem.multtable.dist_trial_2a', 'Double 1st (2×a)')); } }, t('stem.multtable.dist_trial_2a', 'Double 1st (2×a)')),
+              h('button', { type: 'button', 'data-mt-dist-trial': 'double-both', style: benchBtnStyle, className: 'px-2.5 rounded-lg text-xs font-bold cursor-pointer', onClick: function() { applyFact(fa * 2, fb * 2, t('stem.multtable.dist_trial_2ab', 'Double Both')); } }, t('stem.multtable.dist_trial_2ab', 'Double Both')),
+              h('button', { type: 'button', 'data-mt-dist-trial': 'classic-7x8', style: benchBtnStyle, className: 'px-2.5 rounded-lg text-xs font-bold cursor-pointer', onClick: function() { applyFact(7, 8, t('stem.multtable.dist_trial_7x8', '7 × 8 Split')); } }, t('stem.multtable.dist_trial_7x8', '7 × 8 Split')),
+              h('button', { type: 'button', 'data-mt-dist-split': splitMode, 'aria-pressed': splitMode === 'half', style: benchBtnStyle, className: 'px-2.5 rounded-lg text-xs font-bold cursor-pointer', onClick: function() { extUpd({ distSplit: splitMode === 'five' ? 'half' : 'five' }); } }, splitMode === 'five' ? t('stem.multtable.dist_split_5', 'Split: 5s + rest') : t('stem.multtable.dist_split_half', 'Split: Halves')),
+              h('button', { type: 'button', 'data-mt-dist-freeze': 'true', style: benchBtnStyle, className: 'px-2.5 rounded-lg text-xs font-bold cursor-pointer', onClick: function() {
+                extUpd({ distBaseline: { a: fa, b: fb, prod: prod } });
+                announceToSR(fmt(t('stem.multtable.dist_frozen_sr', 'Fact baseline frozen: {a} times {b} equals {p}.'), { a: fa, b: fb, p: prod }));
+              } }, t('stem.multtable.dist_freeze_btn', 'Freeze Baseline')),
+              h('button', { type: 'button', 'data-mt-dist-restore': 'true', disabled: !base, style: benchBtnStyle, className: 'px-2.5 rounded-lg text-xs font-bold cursor-pointer disabled:opacity-50', onClick: function() { if (base) applyFact(Number(base.a), Number(base.b), t('stem.multtable.dist_restore_btn', 'Restore Baseline')); } }, t('stem.multtable.dist_restore_btn', 'Restore Baseline')),
+              base && h('button', { type: 'button', 'data-mt-dist-clear': 'true', style: benchBtnStyle, className: 'px-2.5 rounded-lg text-xs font-bold cursor-pointer', onClick: function() { extUpd({ distBaseline: null }); } }, t('stem.multtable.dist_clear_btn', 'Clear'))
+            ),
+            h('svg', { role: 'img', 'aria-label': fmt(t('stem.multtable.dist_svg_aria', 'Distributive area bar splitting {a} times {b} ({p}) into {p1} plus {p2}'), { a: fa, b: fb, p: prod, p1: pLeft, p2: pRight }), 'data-mt-dist-svg': 'true', viewBox: '0 0 460 66', width: '100%', style: { display: 'block', maxHeight: 74, borderRadius: 10, border: '1px solid ' + benchBorder, background: cardBg } },
+              h('text', { x: 8, y: 24, fontSize: 10, fontWeight: 700, fill: benchInk }, t('stem.multtable.dist_svg_area', 'Product Area')),
+              h('rect', { x: 92, y: 12, width: maxW, height: 16, rx: 4, fill: 'none', stroke: benchBorder, strokeWidth: 1 }),
+              h('rect', { x: 92, y: 12, width: leftBarW, height: 16, rx: 4, fill: '#be185d' }),
+              rightBarW > 0 && h('rect', { x: 92 + leftBarW, y: 12, width: rightBarW, height: 16, rx: 3, fill: '#0284c7' }),
+              baseMarkerX && h('line', { x1: baseMarkerX, y1: 8, x2: baseMarkerX, y2: 32, stroke: benchInk, strokeWidth: 2, strokeDasharray: '3 2' }),
+              h('text', { x: 340, y: 24, fontSize: 10, fontWeight: 800, fill: benchInk }, prod + ' / 144'),
+              h('text', { x: 8, y: 50, fontSize: 10, fontWeight: 700, fill: benchInk },
+                rightPart > 0
+                  ? (fa + '×' + fb + ' = (' + fa + '×' + leftPart + ') + (' + fa + '×' + rightPart + ') = ' + pLeft + ' + ' + pRight + ' = ' + prod)
+                  : (fa + ' × ' + fb + ' = ' + prod + ' (unit factor)')
+              )
+            ),
+            h('div', { className: 'grid gap-2', style: { gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 165px), 1fr))' } },
+              h('div', { 'data-mt-dist-delta': 'fact', className: 'rounded-lg p-2', style: { background: cardBg, border: '1px solid ' + benchBorder } },
+                h('div', { className: 'text-[0.6875rem] font-bold opacity-80' }, t('stem.multtable.dist_card_fact', 'Live Fact Product')),
+                h('strong', { className: 'text-sm font-black tabular-nums' }, fa + ' × ' + fb + ' = ' + prod)
+              ),
+              h('div', { 'data-mt-dist-delta': 'split', className: 'rounded-lg p-2', style: { background: cardBg, border: '1px solid ' + benchBorder } },
+                h('div', { className: 'text-[0.6875rem] font-bold opacity-80' }, t('stem.multtable.dist_card_split', 'Distributive Parts')),
+                h('strong', { className: 'text-sm font-black tabular-nums' }, rightPart > 0 ? (pLeft + ' + ' + pRight + ' = ' + prod) : String(prod))
+              ),
+              h('div', { 'data-mt-dist-delta': 'ratio', className: 'rounded-lg p-2', style: { background: cardBg, border: '1px solid ' + benchBorder } },
+                h('div', { className: 'text-[0.6875rem] font-bold opacity-80' }, t('stem.multtable.dist_card_ratio', 'Ratio vs Baseline')),
+                h('strong', { className: 'text-sm font-black tabular-nums' }, prodRatio ? ('×' + prodRatio.toFixed(2) + (isTwin ? ' · ' + t('stem.multtable.dist_twin_tag', 'Commutative twin') : '')) : t('stem.multtable.dist_no_base', 'Freeze baseline to test'))
+              )
+            )
+          );
+        })(),
         renderFullTable(),
         renderHeatmap(),
         h(MultTableAreaCanvas, { React: React, t: t, idPrefix: 'mt-area-practice', theme: mtTheme }),

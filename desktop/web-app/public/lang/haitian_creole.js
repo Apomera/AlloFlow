@@ -8160,7 +8160,8 @@
     "guided_resume_short": "Reprann mòd gide",
     "guided_resume_step": "Etap {n}",
     "reading_tools_open": "Ouvri Zouti lekti",
-    "reading_tools_close": "Fèmen Zouti lekti"
+    "reading_tools_close": "Fèmen Zouti lekti",
+    "setup_wizard": "Asistan konfigirasyon"
   },
   "launch_pad": {
     "subtitle": "Chwazi chemen aprantisaj ou",
@@ -8295,7 +8296,12 @@
     "mic_gate_cancel": "Pa kounye a",
     "mic_gate_confirm": "Limen mikwo a",
     "mic_gate_anyway": "Limen l kanmenm",
-    "mic_gate_left_off": "Mikwo a rete etenn."
+    "mic_gate_left_off": "Mikwo a rete etenn.",
+    "practice_files": "Fichye pratik rapid",
+    "practice_web_hint": "Konekte premye fwa a. Anrejistre lansè a ak fichye pratik ou a separeman pou itilize san entènèt.",
+    "practice_desktop_hint": "Zouti pratik yo enkli sou aparèy sa a. Anrejistre fichye pratik la pou itilize l san entènèt.",
+    "practice_open_saved": "Louvri yon fichye pratik ki anrejistre",
+    "practice_same_tab": "Louvri zouti yo nan onglet sa a"
   },
   "welcome": {
     "load": "Chaje Fichye Leson",
@@ -12086,7 +12092,7 @@
     "image_provider_aria": "Founisè jenerasyon imaj",
     "guided_card_canvas_title": "Sèvi ak AlloFlow anndan Gemini Canvas",
     "guided_card_canvas_badge": "San enstalasyon",
-    "guided_card_canvas_body": "Fason ki pi fasil pou jwenn AI: ouvri AlloFlow anndan Google Gemini. Gratis ak yon kont Google, li sèvi ak kota chak jou plan Gemini ou a (plan pèsonèl, Edikasyon, oswa peye yo tout mache). Pa gen anyen pou enstale e pa gen kle pou jere.",
+    "guided_card_canvas_body": "Sèvi ak materyèl leson piblik sèlman. Pa mete non ni dosye elèv yo. Yon koneksyon lekòl pa konfime apwobasyon distri a pou depo Canvas pataje oswa demann AI.",
     "guided_card_canvas_req": "Li ouvri gemini.google.com nan yon nouvo tab. Detay plan yo sou google.com/gemini",
     "guided_back": "Retounen",
     "guided_card_gemini_badge": "Rekòmande",
@@ -12112,7 +12118,7 @@
     "gemini_images_note": "Nivo gratis Google API a pa enkli jenerasyon imaj. Chak zouti tèks ap travay: leson, kesyon, tradiksyon, nivelman, glosè. Zouti yo ki trase yon bagay pa pral, sou yon kle gratis.",
     "guided_card_connect_body": "Ou deja itilize LM Studio, Ollama, oswa LocalAI sou òdinatè sa a? Konekte li.",
     "guided_card_connect_title": "Yon aplikasyon AI mwen deja kouri",
-    "guided_card_gemini_body": "Pi bon kalite ak vitès. Kouri nan nwaj Google la ak yon kle gratis - nou pral ede w jwenn youn (apeprè 2 minit).",
+    "guided_card_gemini_body": "Konekte ak yon kle Gemini API. Tcheke kondisyon API separe yo ak fason aparèy sa a sove kle yo anvan ou antre yonn. Kenbe dosye elèv yo deyò demann yo.",
     "guided_card_gemini_req": "Travay nenpòt kote · bezwen entènèt",
     "guided_card_gemini_title": "Google Gemini",
     "guided_card_private_badge": "Pifò prive",
@@ -12203,7 +12209,7 @@
     "key_lock_wait": "Twòp tantativ ki pa kòrèk. Tanpri tann yon ti moman anvan ou eseye ankò.",
     "key_terms_age": "Chak founisè AI fikse pwòp règ pa l pou minè ak fason li trete sa ou voye. Verifye yo anvan ou konekte. AlloFlow pa janm itilize kle sa a nan mòd elèv, sou okenn aparèy.",
     "key_terms_kicker": "Pou pwofesè sèlman",
-    "key_terms_review": "Kondisyon Gemini API Google yo mande pou itilizatè yo gen 18 an oswa plis epi yo limite itilizasyon nan aplikasyon moun ki poko gen 18 an ka itilize. Nan nivo gratis la, anplwaye Google ka revize sa ou voye, epi Google ka itilize l pou amelyore pwodwi li yo. Pa mete non elèv ni enfòmasyon pèsonèl, oswa aktive faktirasyon pou kle sa a: Google pa itilize pwompt nivo peye yo konsa.",
+    "key_terms_review": "Google mande pou itilizatè API yo gen 18 an oswa plis epi li limite itilizasyon an nan aplikasyon kote moun ki poko gen 18 an gen chans gen aksè.",
     "wolfram_unused_note": "Okenn zouti poko itilize sa. Li rete sou aparèy sa a sèlman; efase bwat la pou retire l.",
     "auto_vision_model": "Otomatik (koresponn ak modèl pa defo / moondream pou Ollama)",
     "student_blocked_body": "Paramèt IA ak kle API yo etenn pou sesyon elèv sa a. Ou ka kontinye itilize tout aktivite aprantisaj san koneksyon ak sa pwofesè a prepare yo.",
@@ -12229,7 +12235,10 @@
     "vision_model_aria": "Modèl IA vizyon",
     "vision_model_hint": "(analiz imaj / OCR)",
     "vision_model_label": "Modèl Vizyon",
-    "personal_key_notice": "Kle ou a se pou itilizasyon pèsonèl ou sèlman. Elèv yo dwe sèvi ak AI atravè Gemini lekòl ou a, avèk apwobasyon distri lekòl ou a."
+    "personal_key_notice": "Kle ou a se pou itilizasyon pèsonèl ou sèlman. Elèv yo dwe sèvi ak AI atravè Gemini lekòl ou a, avèk apwobasyon distri lekòl ou a.",
+    "key_terms_education": "Google AI Studio se yon sèvis anplis ki deyò akò tretman done (DPA) Google Workspace for Education lan. Kle li yo sèvi ak kondisyon Gemini Developer API ki separe. Nan nivo gratis US la, moun ka revize demann ak repons yo, epi Google ka itilize yo pou amelyore modèl yo. Pa janm voye enfòmasyon ki ka idantifye yon elèv, menm lè peman an aktive.",
+    "key_terms_link": "Li kondisyon Gemini API Google yo",
+    "key_terms_unlocked": "Navigatè sa a ka sove yon kle san chifreman. Itilize sèlman yon aparèy prive ki apwouve epi retire kle ou a apre ou fin itilize li."
   },
   "profiles": {
     "title": "Pwofil Elèv yo",
@@ -13679,7 +13688,28 @@
     "adapt_only_original": "Sèlman nan orijinal la",
     "adapt_only_adapted": "Sèlman nan vèsyon adapte a",
     "adapt_review_more": "ak {count} lòt ankò",
-    "edit_original_note": "Modifye orijinal la chanje pasaj sous la. Pou fè yon kopi separe, chwazi Fini epi ajiste nivo lekti a."
+    "edit_original_note": "Modifye orijinal la chanje pasaj sous la. Pou fè yon kopi separe, chwazi Fini epi ajiste nivo lekti a.",
+    "fit_both": "Tou de estimasyon yo",
+    "fit_review": "Egzijans lekti",
+    "fit_status_above": "Pi wo pase objektif la",
+    "fit_status_within": "Nan limit objektif la",
+    "fit_status_below": "Pi ba pase objektif la",
+    "fit_reference": "Entèval objektif {range}",
+    "fit_details": "Mwayèn fraz ak mo yo",
+    "fit_next": "Eseye sa a",
+    "fit_split": "Fè yon poz apre chak lide nan yon fraz long. Mande elèv yo pou yo refòmile l anvan yo kontinye.",
+    "fit_term": "Prezante «{term}» ak yon egzanp anvan lekti. Mande elèv yo pou yo jwenn li nan kontèks la.",
+    "fit_background": "Mande sa elèv yo deja konnen sou «{term}» anvan yo li.",
+    "fit_background_general": "Bay yon apèsi sou lide prensipal la epi mande ki mo ki bezwen yon eksplikasyon.",
+    "fit_connect": "Mande elèv yo pou yo eksplike «{term}» ak pwòp mo pa yo.",
+    "fit_extend": "Mande elèv yo ki detay ki sipòte lide prensipal la ak kijan yo konekte.",
+    "fit_contrast": "Estimasyon yo diferan.",
+    "fit_checked": "Verifikasyon detaye",
+    "fit_check_first": "Mande elèv yo pou yo parafraze yon ti pasaj anvan ou deside si pou adapte l.",
+    "fit_average_words": "Fraz yo gen an mwayèn {value} mo. Vize anviwon {max} oswa mwens.",
+    "fit_average_syllables": "Mo yo gen an mwayèn {value} silab. Vize anviwon {max} oswa mwens.",
+    "brief_html_downloaded": "Rezime analiz HTML la telechaje.",
+    "reading_copy_html_downloaded": "Kopi lekti HTML la telechaje."
   },
   "udl_advice": {
     "title": "Estrateji UDL",
@@ -14589,7 +14619,16 @@
     "word_pics_stop": "Kanpe preparasyon imaj mo kle yo",
     "word_pics_tip": "Verifye senbòl san entènèt yo anvan epi pre-jenere imaj pou mo kle ki pa kouvri yo pou elèv yo wè yo san IA an dirèk",
     "compact_audio_fast_tip": "Ou vle yon preparasyon anglè pi rapid san w pa itilize kota nwaj?",
-    "compact_audio_use_fast": "Itilize Heart Fast (~2.3 MB)"
+    "compact_audio_use_fast": "Itilize Heart Fast (~2.3 MB)",
+    "role_linked_original": "Gen yon orijinal ki anrejistre ki lye. Konpare l anvan ou pataje.",
+    "role_source_unverified": "Yo pa t kapab verifye sous ki anrejistre a. Tcheke l anvan ou pataje.",
+    "role_source_ambiguous": "Gen plis pase yon sous ki koresponn ak referans sa a. Tcheke lekti ki anrejistre yo anvan ou pataje.",
+    "review_saved_readings": "Konpare lekti ki anrejistre yo",
+    "review_choose_reading": "Chwazi yon lekti ki anrejistre",
+    "review_selected_reading": "Lekti ki chwazi a",
+    "review_source_help": "Louvri lekti ki koresponn nan leson ou a oswa ajoute tèks orijinal la. Apre sa, revize tou de vèsyon yo anvan ou pataje.",
+    "student_source_missing": "Orijinal la pa kaptire.",
+    "offline_reading_downloaded": "Kopi lekti san entènèt HTML la telechaje."
   },
   "outline": {
     "title": "Òganizatè Vizyèl",
@@ -15615,7 +15654,8 @@
     "study_sheet_fold_note": "Pliye paj la pa dèyè sou liy pwentiye a pou kache siyifikasyon yo. Di chak siyifikasyon, epi verifye.",
     "study_sheet_customize_label": "Pèsonalize fèy etid la",
     "study_sheet_customize": "Pèsonalize",
-    "study_sheet_options": "Montre sou fèy etid la"
+    "study_sheet_options": "Montre sou fèy etid la",
+    "sort_filter": "Triye ak filtre"
   },
   "visuals": {
     "title": "Sipò Vizyèl",
@@ -16620,7 +16660,8 @@
       "saving": "N ap sove repons ou yo…",
       "submission_failed": "Evalyasyon ou a poko soumèt paske navigatè sa a pa t ka sove l. Kenbe paj sa a louvri, telechaje bouyon ou, oswa eseye soumèt ankò lè sovgad lokal la disponib.",
       "unsaved": "Dènye repons ou yo pa sove sou aparèy sa a.",
-      "use_saved": "Itilize repons ki sove yo"
+      "use_saved": "Itilize repons ki sove yo",
+      "label": "Bouyon egzamen"
     },
     "earlier_version_note": "Travay ou te sove nan yon vèsyon anvan devwa sa a disponib pou telechaje. Kesyon yo chanje, kidonk repons sa yo rete separe.",
     "earlier_work_note": "Gen travay ki sove anvan pou seri kesyon sa a. Li ka pou yon lòt devwa oswa yon vèsyon anvan, kidonk nou pa ajoute l nan tantativ sa a.",
@@ -16800,7 +16841,8 @@
       "confidence_need_support": "Mwen bezwen sipò",
       "confidence_unsure_now": "Mwen pa sèten",
       "selected": "Chwazi",
-      "skipped": "Repons sote"
+      "skipped": "Repons sote",
+      "next_unanswered": "Pwochen ki san repons"
     },
     "student_view_help": "Reponn kesyon ki anba yo. Ou ka revize repons ou yo anvan ou soumèt.",
     "student_view_title": "Evalyasyon ou",
@@ -17472,7 +17514,58 @@
     "download_my_portfolio": "Telechaje pòtfolyo mwen",
     "puzzle_loading": "Defi devinèt la ap chaje. L ap ouvri poukont li.",
     "puzzle_load_failed": "Defi devinèt la pa t ka chaje. Tcheke koneksyon w epi eseye ankò.",
-    "concept_quest_card_description": "Reponn kesyon evalyasyon yo pou w genyen batay kote chak moun jwe tou pa yo, eksplore yon kat epi bat dènye advèsè a."
+    "concept_quest_card_description": "Reponn kesyon evalyasyon yo pou w genyen batay kote chak moun jwe tou pa yo, eksplore yon kat epi bat dènye advèsè a.",
+    "teacher_actions": "Prezante, jwe, modifye ak kle repons",
+    "change_review": {
+      "conflict": "Tèks repons lan ak nimewo chwa ki anrejistre a pa dakò. Revize kle pou kesyon sa a.",
+      "review_suggestion": "Revize kle yo sijere pou Q{n}",
+      "check": "Verifye Q{n} sèlman",
+      "rewrite": "Re-ekri Q{n} sèlman",
+      "correct": "Korije kle a pou Q{n}",
+      "compare": "Konpare chanjman yo",
+      "all": "Repare tout evalyasyon an",
+      "whole_warning": "Sa ka re-ekri chak kesyon, chwa repons ak eksplikasyon. Ou ka konpare evalyasyon yo pwopoze a anvan ou anrejistre.",
+      "media": "Fichye entegre",
+      "type": "Kalite kesyon",
+      "prompt": "Kesyon",
+      "position": "Nimewo bon chwa a",
+      "answers": "Bon repons yo",
+      "explanation": "Eksplikasyon",
+      "rationale": "Jistifikasyon",
+      "feedback": "Kòmantè",
+      "option_feedback": "Kòmantè pou chak chwa",
+      "previous_check": "Verifikasyon enfòmasyon anvan",
+      "verdict": "Estati verifikasyon an",
+      "concept": "Konsèp",
+      "updated": "{name} (mete ajou)",
+      "question": "Kesyon {n}",
+      "all_title": "Revize tout evalyasyon an",
+      "item_title": "Revize chanjman pou kesyon {n}",
+      "count": "{changed} kesyon chanje oswa ajoute. Revize chak chanjman anvan ou anrejistre.",
+      "limited": "Se sèlman kesyon {n} k ap chanje. Tout lòt kesyon yo ap rete jan yo ye a.",
+      "verify_note": "Verifye si eksplikasyon an ak kòmantè chwa yo toujou ale ak repons lan. Fè verifikasyon enfòmasyon an ankò pou verifye nouvo kle a.",
+      "drafted": "Verifikasyon anvan an te bay bouyon eksplikasyon sa a. Modifye l anvan ou pataje l ak elèv yo.",
+      "reuse": "Itilize verifikasyon anvan an kòm bouyon",
+      "restore_note": "Itilize eksplikasyon orijinal la",
+      "removal": "Mwen revize eksplikasyon oswa kòmantè k ap retire yo.",
+      "stale": "Kesyon oswa evalyasyon sa a te chanje pandan revizyon an. Fèmen konparezon sa a epi rekòmanse.",
+      "saving": "Ap anrejistre…",
+      "save_all": "Anrejistre tout chanjman yo",
+      "failed": "Chanjman an pa t ka verifye. Travay ou kounye a konsève. Louvri kesyon an ankò pou eseye ankò.",
+      "invalid": "Kesyon yo pwopoze yo pa t pase verifikasyon kle repons lan oswa fòma a. Evalyasyon ou a konsève.",
+      "restored": "Orijinal la retabli.",
+      "unconfirmed": "Chanjman an poko konfime. Verifye kesyon aktyèl la anvan ou eseye ankò.",
+      "saved_all": "Chanjman yo aplike nan evalyasyon sa a.",
+      "saved": "Chanjman yo aplike nan kesyon {n}.",
+      "undo_all": "Anile tout chanjman yo",
+      "undo": "Anile kesyon {n}",
+      "incomplete": "Repons lan pa t konplè oswa li te chanje melanj kesyon yo. Evalyasyon orijinal ou a konsève.",
+      "compare_checks": "Konpare verifikasyon yo pou Q{n}",
+      "earlier_check": "Itilize fòmilasyon anvan an",
+      "latest_check": "Itilize dènye fòmilasyon an",
+      "check_diff": "Fòmilasyon verifikasyon enfòmasyon",
+      "note_only": "Revize eksplikasyon an anvan ou pataje l ak elèv yo. Anrejistre isit la kenbe repons aktyèl la ak dènye verifikasyon an."
+    }
   },
   "math": {
     "title": "Laboratwa STEAM",
@@ -18029,12 +18122,25 @@
       "desktop_title": "LAN sou òdinatè, apèsi lokal ak sèvè distri a",
       "desktop": "Nan sant kòmand òdinatè a, chwazi LAN pou yon klas sou yon rezo lokal aksesib. Menm non Wi-Fi pa garanti aksè. Apèsi lokal se pou pratike poukont ou. Sèvè distri a ap vini pita.",
       "offline_title": "Pa bezwen koneksyon an dirèk",
-      "offline": "Pou travay endepandan, sèvi ak yon fichye leson oswa pake pou enprime anba a. Elèv yo travay nan ritm pa yo san lis prezans an dirèk ni remiz otomatik."
+      "offline": "Pou travay endepandan, sèvi ak yon fichye leson oswa pake pou enprime anba a. Elèv yo travay nan ritm pa yo san lis prezans an dirèk ni remiz otomatik.",
+      "canvas_help": "Konsèy pataj Canvas Google yo",
+      "canvas_materials": "Itilize sèlman materyèl leson piblik isit la. Pa mete non ni dosye elèv yo.",
+      "canvas_options": "Pou travay elèv yo, chwazi Pakè San Entènèt oswa yon Bwat Resepsyon Apps Script oswa Pòtay Domèn distri lekòl la jere.",
+      "canvas_public": "Nenpòt moun ki gen lyen piblik aplikasyon Canvas sa a pou plizyè itilizatè ka wè oswa chanje done ki pataje yo. Distri lekòl ou a pa jere baz done Canvas sa a."
     },
     "how_to_share_badge": "Kijan ou vle pataje?",
     "section_canvas_live": "An dirèk nan Gemini Canvas",
     "section_school_server": "Sèvè lekòl oswa rezo lokal",
-    "other_ways_summary": "Lòt fason pou anseye an dirèk oswa pataje"
+    "other_ways_summary": "Lòt fason pou anseye an dirèk oswa pataje",
+    "switch_check_file": "Verifye si fichye ou a fin telechaje anvan ou kite. Anile pou kenbe travay ou ap fè kounye a louvri.",
+    "switch_join": "Antre nan nouvo klas la",
+    "switch_join_title": "Èske ou pare pou antre nan nouvo klas la?",
+    "switch_save_file": "Sove travay mwen",
+    "switch_save_message": "Lè ou antre nan nouvo klas la, sa ap ranplase resous ak repons ki nan onglè sa a. Fichye ou te deja sove yo ap rete sou aparèy ou a.",
+    "switch_save_title": "Èske ou vle sove travay ou anvan ou chanje klas?",
+    "switch_without_saving": "Antre san sove",
+    "timer_paused": "An poz",
+    "timer_sync_failed": "Kwonomèt klas la pa t kapab senkronize. Verifye koneksyon ou, epi mete l an poz ak rekòmanse li."
   },
   "dashboard": {
     "title": "Tablo Notasyon Pwofesè",
@@ -23840,7 +23946,23 @@
     "storybook_failed": "Ekspòtasyon Liv istwa a pa t ka fini.",
     "storybook_segments": "{completed} sou {total} segman",
     "storybook_progress_aria": "Pwogrè ekspòtasyon lekti a",
-    "storybook_progress_valuetext": "{completed} sou {total} segman ({percent}%)"
+    "storybook_progress_valuetext": "{completed} sou {total} segman ({percent}%)",
+    "class_vote_ai_disabled_toast": "Vòt Klas la rete AKTIVE pandan IA Elèv la dezaktive (aktive IA Elèv nan paramèt sesyon an pou avanti endividyèl elèv yo).",
+    "teacher_key_panel_aria": "Kle repons prive pwofesè a ak move konpreyansyon yo",
+    "filter_source_paragraphs_aria": "Filtre paragraf tèks lekti sous la",
+    "filter_source_placeholder": "Chèche yon mo kle oswa nimewo ¶...",
+    "clear_source_filter_aria": "Efase filtè paragraf sous la",
+    "rationale_placeholder": "Opsyonèl: Nan ¶__, tèks la eksplike..., kidonk chwa sa a evite...",
+    "live_rationale_check_aria": "Verifikasyon jistifikasyon an dirèk",
+    "live_draft_check_aria": "Verifikasyon bouyon an dirèk",
+    "class_vote_ballot_aria": "Bilten vòt klas la",
+    "send_idea_teacher_aria": "Voye lide ekri a bay pwofesè a",
+    "write_idea_placeholder": "Ekri lide ou pou pwochen etap la...",
+    "write_idea_aria": "Ekri lide ou pou pwochen etap la",
+    "class_ideas_voting_aria": "Lide klas la ak vòt pa klasman",
+    "voting_method_aria": "Metòd vòt",
+    "voting_timer_aria": "Minutri vòt la",
+    "vote_timer_aria": "Minutri vòt"
   },
   "persona": {
     "role_swap": {
@@ -32847,7 +32969,8 @@
     "ppt_skipped": "{count} resous pa gen fòma diapozitiv epi yo te kite deyò prezantasyon an: {titles}. Itilize ekspòtasyon HTML la pou yo.",
     "ppt_teacher_only_left_out": "Sa a se yon prezantasyon pou elèv, donk {count} resous pwofesè te kite deyò: {titles}. Aktive Kle Pwofesè a pou mete yo ladan l.",
     "qti_images_omitted": "{count} imaj pa t ka mete nan pake a (se sèlman imaj ki sere andedan kwiz la ki ka transfere), donk kesyon oswa chwa sa yo parèt san imaj yo.",
-    "qti_images_packaged": "{count} imaj mete nan pake fichye QTI sa a. Verifye yo apre enpòtasyon, paske kèk LMS pa enpòte imaj kwiz yo."
+    "qti_images_packaged": "{count} imaj mete nan pake fichye QTI sa a. Verifye yo apre enpòtasyon, paske kèk LMS pa enpòte imaj kwiz yo.",
+    "ims_key_strip_stopped": "Ekspòtasyon IMS kanpe: pa t kapab verifye si kle repons pwofesè yo te retire."
   },
   "roster": {
     "title": "Kle Rejis Klas",
@@ -35882,7 +36005,27 @@
     "book_expand": "Montre travay",
     "book_delete": "Retire nan kaye nòt lokal la",
     "book_empty": "Poko gen nòt ki anrejistre. Note kèk soumisyon epi klike sou \"💾 Anrejistre tout sa ki note\" oswa bouton \"Anrejistre nan kaye nòt\" sou chak liy pou ranpli lis sa a.",
-    "rehearsal_material": "Enstriksyon pou pratike"
+    "rehearsal_material": "Enstriksyon pou pratike",
+    "ph_course": "pa egzanp, Matematik 4yèm ane",
+    "ph_sender": "pa egzanp, Mesye Alvarez",
+    "ph_student_note": "pa egzanp, [Student] te pataje bèl lide byen reflechi pandan diskisyon an pè nou an.",
+    "ph_family_action": "pa egzanp, Tanpri siyen epi retounen jounal lekti a anvan vandredi, oswa fè m konnen si ou prefere yon apèl telefòn.",
+    "ph_lesson_topic": "pa egzanp, Pratik fraksyon plizyè etap ak verifikasyon fen kou",
+    "ph_video_title": "pa egzanp, Kijan Sik Dlo a Fonksyone",
+    "ph_transcript": "Kole fraz transkripsyon yo isit la pou jenere kesyon ak yon kle repons...",
+    "ph_concepts": "pa egzanp, Fraksyon ekivalan, gravite, prèv konvenkan",
+    "ph_interests": "pa egzanp, Foutbòl, patisri, jwèt videyo, mare nan Casco Bay",
+    "ph_objective": "pa egzanp, Eksplike kòz ak konsekans ak yon egzanp",
+    "ph_criteria": "pa egzanp, Klète tèz la, prèv sous primè, kont-agiman, òtograf ak gramè",
+    "ph_writing_sample": "Kole yon tèks elèv san non isit la pou ekri Pwen Fò, Pwen Pou Amelyore ak Pwochen Etap Konkrè...",
+    "ph_standard": "pa egzanp, MS-PS1-4: Devlope yon modèl ki predi epi dekri chanjman nan mouvman patikil, tanperati, ak eta yon sibstans pi...",
+    "ph_dok_topic": "pa egzanp, Sous primè Dwa Sivil, pant lineyè, sik dlo",
+    "ph_dok_excerpt": "Kole yon ti ekstrè oswa enfòmasyon kle nan klas la pou ankre kesyon DOK 1–4 yo...",
+    "ph_unit_topics": "pa egzanp, Fraksyon, Ekosistèm, Revolisyon Ameriken",
+    "ph_vocab_words": "pa egzanp, nimeratè, denominatè, ekivalan, pwen repè",
+    "ph_unit_title": "pa egzanp, Inite 4 Fraksyon Ekivalan",
+    "ph_coach_topic": "pa egzanp, Fraksyon ekivalan, Harriet Tubman, revizyon esè agimantatif",
+    "ph_learner_seat": "pa egzanp, Chèz 14 oswa Elèv A"
   },
   "report_writer": {
     "loading": "K ap chaje Report Writer...",
@@ -36630,7 +36773,9 @@
     "toast_could_not_download_translated_draft": "Pa t kapab telechaje bouyon tradui a.",
     "toast_popup_blocked_downloaded_html": "Fenèt pop-up yo te bloke — yo telechaje fichye HTML enprimab la pito.",
     "toast_print_fallback_html_downloaded": "Enpresyon an pa t kapab kòmanse — yo telechaje fichye HTML enprimab la pito.",
-    "toast_translated_html_downloaded": "Bouyon HTML tradui a telechaje."
+    "toast_translated_html_downloaded": "Bouyon HTML tradui a telechaje.",
+    "toast_json_size_limit": "Rapò JSON nan depase limit 2 MB a",
+    "toast_could_not_read_file": "Pa t kapab li fichye a"
   },
   "learning_hub": {
     "title": "Zouti Aprantisaj",
@@ -39970,7 +40115,19 @@
     "voice_last_heard": "Kisa ou te tande?",
     "voice_last_heard_hint": "Repete dènye fraz pale ki pa prive yo te rekonèt nan sesyon vokal sa a",
     "cancelled_short": "Stopped",
-    "preparing_tools": "Loading lesson generation tools..."
+    "preparing_tools": "Loading lesson generation tools...",
+    "cinematic_studio_title": "Estidyo Sinema",
+    "submission_inbox_title": "Bwat resepsyon travay",
+    "reading_no_match": "Mwen poko jwenn yon bon korespondans solid",
+    "reading_match": "Mwen jwenn yon bon korespondans",
+    "reading_index_loading": "Endèks bibliyotekè a toujou ap chaje. Eseye sijè sa a ankò nan yon ti moman.",
+    "stem_named_unavailable": "Vèsyon sa a pa ka ale dirèkteman sou yon zouti pa non li.",
+    "stem_name_prompt": "Nonmen yon zouti epi mwen ka ale dirèkteman ladan li.",
+    "stem_catalog_unavailable": "Katalòg zouti a pa t disponib, kidonk gade lis la.",
+    "word_sounds_goal_request": "Ap ouvri Son Mo yo ak objektif ou yo nan Dekri objektif ou yo. Peze Sijere yon leson, epi revize li anvan ou sèvi ak li.",
+    "canvas_setup_request": "Ap ouvri konfigirasyon AI. Premye kat la eksplike kijan pou sèvi ak AlloFlow anndan Gemini Canvas san konfigirasyon.",
+    "block_suggestions_request": "Ap ouvri Kreyatè Dokiman. Chèche Sijesyon blòk nan panèl ki souliye toupre tèt la.",
+    "poll_review_before_broadcast": "Revize li anvan ou difize li. Anyen poko voye."
   },
   "palette": {
     "aria": "Palèt kòmand AlloFlow",
@@ -40034,7 +40191,7 @@
     "expand_progress": "Expand progress details",
     "minimize_progress": "Minimize progress to a compact tab",
     "progress_failed": "failed",
-    "progress_left": "left",
+    "progress_left": "ki rete",
     "progress_paused": "Paused",
     "progress_ready": "ready",
     "row_failed": "failed",
@@ -41674,7 +41831,12 @@
       "left_out_add_teacher_copy": "Ajoute kopi pwofesè",
       "left_out_interactive": "(entèaktif: ekspòte nan pwòp zouti pa li)",
       "left_out_details": "Detay",
-      "left_out_dismiss": "Kache avi sa a"
+      "left_out_dismiss": "Kache avi sa a",
+      "preview_estimate": "Estimasyon apèsi",
+      "preview_pages": "Paj apèsi yo",
+      "print_page_hint": "Paj apèsi yo se estimasyon. Verifye kantite paj final la nan fenèt enpresyon an.",
+      "review_resources": "Revize resous yo ({included} sou {total})",
+      "more_tabs": "Plis onglet"
     },
     "vp_adjust_add_anchor": "Ajoute yon pwen ankrè",
     "vp_adjust_anchor_added": "Pwen ankrè ajoute pou « {label} ». Glise l sou pati li nonmen an.",
@@ -43879,7 +44041,14 @@
     "offline_hint": "Modifikasyon koupe pataj la. Aparèy sa a ka kenbe yon bouyon. Verifye travay ou anvan ou pataje.",
     "offline_withheld": "Ekriti sa a rete deyò pwochen soumisyon ou ak enpresyon ou.",
     "offline_shared": "Ekriti sa a pral enkli. Kopi anvan yo kenbe sa ou te pataje lè sa a.",
-    "offline_app_goal": "Fini objektif jwèt ak XP nan AlloFlow. Yo pa konte nan lis verifikasyon papye oswa san entènèt sa a."
+    "offline_app_goal": "Fini objektif jwèt ak XP nan AlloFlow. Yo pa konte nan lis verifikasyon papye oswa san entènèt sa a.",
+    "audio_muted": "Son an fèmen. Limen lekti a vwa wo nan AlloFlow pou koute.",
+    "audio_unavailable": "Lekti a vwa wo pa disponib kounye a. Eseye ankò oswa li tèks ki sou ekran an.",
+    "listen_to_task": "Koute travay la",
+    "offline_html": "pou itilizasyon san entènèt (HTML)",
+    "open_picture": "Louvri imaj la",
+    "save_checklist": "Sove lis verifikasyon an",
+    "short_goal": "Ti objektif leson an"
   },
   "universal": {
     "report_language_note": "Rapò pou pwofesè yo, tankou verifikasyon sous la, itilize lang aplikasyon an.",
@@ -50334,7 +50503,8 @@
     "role_teacher_lower": "pwofesè yo",
     "section_all": "Tout",
     "read_a_book": "Li yon liv",
-    "explore_a_lab": "Eksplore yon laboratwa"
+    "explore_a_lab": "Eksplore yon laboratwa",
+    "ai_tools_unavailable": "Zouti ki mande AI yo kache nan sesyon sa a."
   },
   "lesson_import": {
     "activities_description": "Diapozitiv yo ak materyèl sous la enpòte, men sondaj pwopriyetè, nyaj mo, desen, fidbak AI, ak done repons pa transfere. Rekreye yo kòm aktivite AlloFlow, epi lanse yo depi Tablo An Dirèk la pandan w ap anseye.",
@@ -55485,7 +55655,28 @@
     "toast_word_added_to_board": "« {label} » ajoute sou tablo a!",
     "toast_word_added_to_sequence": "« {label} » ajoute nan yon Sekans.",
     "unknown_error": "Erè enkoni",
-    "untitled": "San tit"
+    "untitled": "San tit",
+    "vs_open_aria": "Louvri Sipò Vizyèl ak Analiz Tach",
+    "vs_exported_html_toast": "HTML enprimab san eskrip ekspòte ({file})",
+    "vs_back_quick_boards_aria": "Retounen nan Tablo Rapid yo",
+    "vs_tools_group_aria": "Zouti sipò vizyèl",
+    "vs_learner_code_aria": "Surnon kòd elèv la",
+    "vs_language_aria": "Lang sipò vizyèl la",
+    "vs_first_panel_aria": "Etikèt premye panèl Anvan-Apre",
+    "vs_then_panel_aria": "Etikèt panèl apre nan Anvan-Apre",
+    "vs_export_first_then_aria": "Ekspòte HTML enprimab Anvan-Apre",
+    "vs_schedule_title_aria": "Tit orè vizyèl chak jou",
+    "vs_schedule_steps_aria": "Etap orè vizyèl chak jou",
+    "vs_export_schedule_aria": "Ekspòte HTML enprimab Orè Vizyèl Chak Jou",
+    "vs_reinforcement_target_aria": "Sib ankourajman",
+    "vs_token_goal_aria": "Objektif pozitif jeton",
+    "vs_token_slot_aria": "Plas jeton vizyèl {index} sou {total}",
+    "vs_export_token_aria": "Ekspòte HTML enprimab Sistèm Jeton",
+    "vs_ta_title_aria": "Tit woutin analiz tach",
+    "vs_chaining_method_aria": "Metòd anchennman",
+    "vs_ta_steps_aria": "Etap analiz tach",
+    "vs_ta_step_prompt_aria": "Nivo èd pou etap {step} {trial}",
+    "vs_export_ta_aria": "Ekspòte HTML enprimab Fèy Done Analiz Tach"
   },
   "identifier_redaction": {
     "a11y_review_what_ai_receives": "Revize sa AI a resevwa",
@@ -57544,7 +57735,8 @@
     "find_resource": "Chèche yon resous",
     "result_count": "Resous yo jwenn: {count}",
     "no_results": "Pa gen resous ki koresponn",
-    "show_more": "Montre plis"
+    "show_more": "Montre plis",
+    "next_activity": "Pwochen aktivite"
   },
   "resource_read_aloud": {
     "cancel": "Anile anrejistreman",
@@ -59213,7 +59405,7 @@
       "selectable_standard_join_link": "Lyen koneksyon estanda ou ka chwazi",
       "selectable_student_join_link": "Lyen koneksyon elèv ou ka chwazi",
       "session_active": "Sesyon aktif",
-      "share_your_canvas_link_as_usual": "pataje lyen Canvas ou jan ou abitye epi ba yo kòd klas anlè a pou konekte anndan Canvas.",
+      "share_your_canvas_link_as_usual": "Pou yon demonstrasyon ki apwouve, pataje lyen Canvas la ak kòd klas la. Kenbe enfòmasyon elèv yo deyò sesyon an.",
       "show_the_standard_join_link_anyway": "Montre lyen estanda a kanmenm (pou depanaj)",
       "student_link_ready": "Lyen elèv pare",
       "student_qr_join": "Koneksyon elèv pa QR",
@@ -60421,7 +60613,10 @@
       "transfer_failed": "Transfè nan Redaktè Rapò a pa t ka fini."
     },
     "print_packet_aria": "Enprime pakè a — rapò obsèvasyon klinik",
-    "print_packet_title": "Jenere yon PDF/enpresyon otonòm an nwa e blan pou sesyon an pou kole nan yon rapò klinik."
+    "print_packet_title": "Jenere yon PDF/enpresyon otonòm an nwa e blan pou sesyon an pou kole nan yon rapò klinik.",
+    "incomplete_saved_toast": "Dosye evalyasyon enkonplè a anrejistre san entèpretasyon.",
+    "generate_all_outputs_aria": "Jenere tout senk panèl rezilta yo an paralèl",
+    "generate_all_outputs_title": "Lanse an paralèl: objektif IEP + akomodasyon + lèt pou fanmi + pasasyon pwofesè + plan siveyans"
   },
   "dispro": {
     "add_row": "Ajoute gwoup",
@@ -61231,7 +61426,8 @@
     "type_label": "Tip delè",
     "urgent_short": "echeyans ≤14j",
     "vault_locked": "Debloke kòf Espas Sansib la anvan w ajoute delè.",
-    "vault_locked_banner": "Espas Sansib la fèmen ak kle. Debloke l anvan w ajoute oswa modifye delè."
+    "vault_locked_banner": "Espas Sansib la fèmen ak kle. Debloke l anvan w ajoute oswa modifye delè.",
+    "import_read_error": "Enpòtasyon echwe: erè lekti"
   },
   "timeline_studio": {
     "ai_off": "Kreyasyon liy tan alamen kontinye mache lè AI pa disponib.",
@@ -61885,7 +62081,55 @@
     "packet_word_work": "Pratik mo san entènèt",
     "packet_work_tip": "Chwazi mo leson an, epi telechaje pakè a. Ouvè fichye ki tounen yo ak yon lis non kòd nan Adisyone rezilta yo. Se sèlman total yo ki tounen nan onglet sa a lè ou chwazi sa.",
     "packet_prepare": "Prepare yon pakè",
-    "packet_review": "Adisyone rezilta yo"
+    "packet_review": "Adisyone rezilta yo",
+    "guide_more_tasks": "Plis travay ansèyman",
+    "guide_hide_tasks": "Kache travay ansèyman yo",
+    "start_material_hint": "Kole tèks, telechaje yon fichye, oswa itilize yon lyen oswa yon sijè.",
+    "start_tool_hint": "Eseye vokabilè, yon egzamen, oswa matematik san yon pasaj.",
+    "resume_lesson": "Kontinye leson an",
+    "example_kept_work": "Travay ou a toujou la. Kòmanse yon nouvo leson pou eseye egzanp lan.",
+    "replace_source_sample": "Ranplase tèks ou a ak egzanp pasaj sa a?",
+    "delivery_stale": "Leson an chanje. Revize lis la epi chwazi resous yo ankò.",
+    "delivery_no_document": "Chwazi omwen yon resous ki make Konstriktè Dokiman pou wè yon apèsi dokiman.",
+    "delivery_unavailable": "Yon lyen elèv pa disponib pou seleksyon sa a. Chwazi resous ki make Lyen Elèv oswa itilize yon apèsi dokiman.",
+    "delivery_limit": "Chwazi mwens resous. Yon lyen elèv ka gen jiska 25 ladan l, tankou lekti ak aktivite ki lye.",
+    "delivery_cross_unit": "Yon resous ki lye fè pati yon lòt inite. Chanje sou Tout inite pou revize l, oswa dezaktive aktivite ki bezwen l lan.",
+    "delivery_count": "{selected} sou {total} chwazi",
+    "delivery_scope": "Chwa ou yo aplike nan apèsi dokiman ak lyen elèv yo. Lòt aksyon yo kenbe pwòp paramèt pa yo.",
+    "delivery_select": "Chwazi resous yo",
+    "delivery_student_only": "Chwazi resous elèv yo",
+    "reset": "Reyajiste",
+    "glossary_builtin_opt": "Diksyonè entegre (San entènèt)",
+    "done_customizing": "Fini pèsonalize",
+    "more_settings": "Plis paramèt",
+    "writer_options": "Vokabilè, enstriksyon, estanda ak nivo lekti",
+    "separate_source_level": "Fikse yon lòt nivo klas pou pasaj sa a sèlman",
+    "write_ai_target_grade_prefix": "Ekri nan nivo:",
+    "open_source_editor": "Louvri editè konplè a",
+    "upload_formats": "Depoze yon dokiman, prezantasyon, fèy kalkil, imaj, odyo oswa videyo isit la, oswa chwazi yon fichye.",
+    "diff_pick_tool": "Chwazi yon aktivite nan Plis opsyon pou itilize nivo klas sa yo.",
+    "diff_targets": "Kreye chak aktivite ki chwazi pou {grades}.",
+    "saved_default_active": "Paramèt pa defo klas la ki anrejistre: {grade} · {lang}",
+    "defaults_saved": "Nou anrejistre {grade} · {lang} kòm paramèt pa defo Kat Leson an.",
+    "save_my_default": "Anrejistre {grade} · {lang} kòm pa defo",
+    "blueprint_refine_summary": "Rafine ak AlloBot",
+    "blueprint_refine_draft": "Bouyon",
+    "blueprint_add_more_label": "Ajoute nan Plan Modèl sa a, oswa chanje l, ak AlloBot. Apre sa, chwazi Egzekite plan an ankò: resous ki fini yo rete konsève.",
+    "blueprint_refine_label": "Rafine Plan Modèl sa a ak AlloBot (oswa louvri Chat pou kesyon ak chanjman paramèt):",
+    "blueprint_add_more_placeholder": "pa egz., \"ajoute yon Liy Tan\", \"ajoute yon dezyèm egzamen\", oswa \"chanje egzamen an pou yon DBQ\"",
+    "blueprint_refine_placeholder": "pa egz., \"chanje egzamen an pou yon DBQ\", \"ajoute yon Liy Tan\", oswa \"konsantre plis sou konpreyansyon lekti\"",
+    "blueprint_refine_cta": "Rafine Plan Modèl la",
+    "more_tool_options_aria": "Pèsonalize opsyon yo pou {tool}",
+    "delivery_attached": "Lyen elèv la gen ladan l tou {titles}.",
+    "delivery_hint": "Chwazi resous ak fòma",
+    "research_settings": "Paramèt",
+    "plan_review_passage": "Revize nouvo pasaj la anvan ou kreye aktivite ki planifye yo.",
+    "use_one_tool": "Itilize yon sèl zouti",
+    "add_material_cta": "Ajoute materyèl →",
+    "choose_tool_cta": "Chwazi yon zouti →",
+    "dbq_focus_placeholder": "pa egzanp, Federalis kont Antifederalis",
+    "social_story_focus_placeholder": "pa egzanp, tann tou pa w, mande èd",
+    "standards_placeholder": "pa egzanp, NGSS MS-LS1-6, CCSS.ELA-LITERACY.RI.5.2"
   },
   "prompt_dialog": {
     "choose_source": "Chwazi yon sous anvan ou kontinye.",
@@ -64644,5 +64888,23 @@
     "language_hint": "Regle lang lekti a ak direksyon ekriti a. Li kenbe mo ou ekri yo.",
     "stop_reading": "Kanpe lekti a",
     "back_to_prompt": "Retounen nan konsiy la"
+  },
+  "change_review": {
+    "passage": "Konpare pasaj yo",
+    "updated_draft": "Bouyon ou a chanje. Konpare dènye tèks la ak pasaj yo pwopoze a.",
+    "keep": "Kenbe orijinal la",
+    "save": "Anrejistre chanjman yo",
+    "saved": "Nouvo pasaj anrejistre.",
+    "restored": "Pasaj orijinal la retabli.",
+    "undo": "Anile ranplasman an",
+    "redo": "Itilize nouvo pasaj la ankò",
+    "no_text": "Pa gen tèks",
+    "spacing": "Se sèlman espas oswa so liy ki chanje.",
+    "no_changes": "Tèks la pa chanje.",
+    "show_full": "Montre tout tèks la",
+    "show_edits": "Montre ekstrè yo",
+    "excerpts": "Tèks ki pa chanje yo rakousi",
+    "jump_before": "Gade tèks orijinal la",
+    "jump_after": "Gade tèks yo pwopoze a"
   }
 }

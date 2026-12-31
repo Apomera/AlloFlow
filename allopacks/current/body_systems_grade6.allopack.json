@@ -85,7 +85,7 @@
         "objectives": [
           {
             "id": "bs-goal-matching",
-            "label": "Win the Matching game",
+            "label": "Try every pair in Matching",
             "kind": "game",
             "gameType": "matching",
             "resourceRef": "bs-glossary"

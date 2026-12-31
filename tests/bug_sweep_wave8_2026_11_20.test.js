@@ -193,7 +193,8 @@ describe('Bug Sweep Wave 8 (2026-11-20) — 57 Fixes Regression Suite', () => {
     it('#19: maine_sld_practice_module.js preserves comparisonReturn, guards restore unmount, and passes expectedState to deferFocus', () => {
       const src = readSrc('maine_sld_practice_module.js');
       expect(src).toContain('if (compOrigin) setComparisonReturn(compOrigin)');
-      expect(src).toContain('const rawText = await file.text();\n      if (!mountedRef.current) return;');
+      expect(src).toContain('const currentRequest = () => mountedRef.current && restoreRequest.current === request;');
+      expect(src).toContain('const rawText = await file.text();\n      if (!currentRequest()) return;');
       expect(src).toContain('restored.activeState');
     });
   });

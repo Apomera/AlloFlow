@@ -135,10 +135,16 @@ describe('mailbox live-session parity', () => {
         expect(mailboxLiveSource).not.toMatch(/tries >= 4/);
         // Cursor self-heal on server counter eviction, both directions.
         expect((mailboxLiveSource.match(/box\.latest === 'number' && box\.latest < mb/g) || []).length).toBe(2);
-        // Live-join students start with a clean pack (Firestore parity), but the
-        // reset is idempotent so it can't wipe a live pack that already arrived.
+        // Joining must preserve the current tab through the save decision.
+        // Reset before connecting the new channel, never after its first pack.
         const entry = anti.slice(anti.indexOf('// Mailbox live-session student entry'), anti.indexOf('setMbStudent(student)'));
-        expect(entry).toMatch(/setHistory\(prev => \(Array\.isArray\(prev\) && prev\.length \? prev : \[\]\)\);/);
+        expect(entry).toContain('const admitted = await joinClassSession(mbJoinCode)');
+        expect(entry).toContain('if (!admitted)');
+        expect(entry).not.toContain('setHistory(');
+        const admission = anti.slice(anti.indexOf('const activateLiveStudentWorkspace ='), anti.indexOf('// Desktop LAN classroom auto-join'));
+        expect(admission).toContain('if (previous?.key === target.key) return');
+        expect(admission).toContain('clearCanvasWorkspaceState({ preserveStudentEntryLoad: true })');
+        expect(admission.indexOf('activateLiveStudentWorkspace(target)')).toBeGreaterThan(admission.indexOf('await updateDoc(sessionRef'));
     });
 
     it('server-side session resume works without local storage (Canvas-correct)', () => {

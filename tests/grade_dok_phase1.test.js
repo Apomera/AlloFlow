@@ -337,7 +337,9 @@ describe('Analysis view: fit to your targets', () => {
     expect(card.querySelector('[data-grade-fit]').dataset.gradeFit).toBe('within');
     expect(card.querySelector('[data-qualitative-fit]').dataset.qualitativeFit).toBe('above');
     expect(card.querySelector('[data-fit-disagreement]')).toBeTruthy();
-    expect(card.textContent).toContain('cell division');
+    expect(container.querySelector('#analysis-sec-complexity').textContent).toContain('cell division');
+    expect(card.textContent).not.toContain('cell division');
+    expect(card.textContent).toContain('Above target');
   });
   it('lets the teacher edit an idea and choose the resource before generation', () => {
     const generate = vi.fn();
@@ -353,7 +355,9 @@ describe('Analysis view: fit to your targets', () => {
   it('flags text above the grade with sentence and word tips from the local measurement', () => {
     const card = show({ analysisTargets: { grade: '5th Grade', dok: '' }, localStats: stats('12.4', 100, 4, 190) });
     expect(card.querySelector('[data-grade-fit="above"]')).toBeTruthy();
-    expect(card.textContent).toContain('Flesch-Kincaid 12.4');
+    expect(container.querySelector('[data-analysis-readability]').textContent).toContain('12.4');
+    expect(card.textContent).not.toContain('12.4');
+    expect(card.textContent).toContain('Above target');
     expect(card.querySelector('[data-fit-tip="sentences"]').textContent).toContain('25.0');
     expect(card.querySelector('[data-fit-tip="syllables"]')).toBeTruthy();
   });

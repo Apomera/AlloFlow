@@ -85,7 +85,7 @@
         continue;
       }
       if (k === 'mathStep') {
-        if (!validPathwayStep(v, 17)) throw Error('A learning setting is not supported. Check the class file or export it again.');
+        if (!validPathwayStep(v, 20)) throw Error('A learning setting is not supported. Check the class file or export it again.');
         if (v !== '') clean.mathStep = v;
         continue;
       }
@@ -150,7 +150,7 @@
         if (s.readingStep !== '') clean.readingStep = s.readingStep;
       }
       if (s.mathStep !== undefined) {
-        if (!validPathwayStep(s.mathStep, 17)) throw Error('A learning setting is not supported. Check the class file or export it again.');
+        if (!validPathwayStep(s.mathStep, 20)) throw Error('A learning setting is not supported. Check the class file or export it again.');
         if (s.mathStep !== '') clean.mathStep = s.mathStep;
       }
       const current = { ...defaults, ...base, ...clean.profile };
@@ -276,7 +276,7 @@
   function pathwayStep(group, student, domain) {
     const isMath = domain === 'math';
     const key = isMath ? 'mathStep' : 'readingStep';
-    const max = isMath ? 17 : 16;
+    const max = isMath ? 20 : 16;
     const candidates = [
       student && student[key],
       student && student.profile && student.profile[key],

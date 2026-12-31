@@ -2851,30 +2851,30 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         var metricBorder = isDark ? 'rgba(129,140,248,0.28)' : 'rgba(99,102,241,0.22)';
         function metric(label, value, detail, color) {
           return h('div', {
-            className: 'rounded-xl p-2 border',
-            style: { background: metricBg, borderColor: metricBorder, minHeight: 74 }
+            className: 'rounded-xl p-1.5 border',
+            style: { background: metricBg, borderColor: metricBorder, minHeight: 54 }
           },
             h('div', { className: 'text-[0.625rem] font-bold uppercase', style: { color: isDark ? '#a5b4fc' : '#4338ca', letterSpacing: 0 } }, label),
-            h('div', { className: 'text-lg font-black', style: { color: color || (isDark ? '#f8fafc' : '#0f172a'), lineHeight: 1.1 } }, value),
+            h('div', { className: 'text-base font-black', style: { color: color || (isDark ? '#f8fafc' : '#0f172a'), lineHeight: 1.1 } }, value),
             h('div', { className: 'text-[0.6875rem]', style: { color: isDark ? '#cbd5e1' : '#475569' } }, detail)
           );
         }
         return h('section', {
           'data-echolocation-run-focus': 'true',
           'aria-label': t('stem.echolocation.sonar_run_focus', 'Sonar run focus'),
-          className: 'echo-focus-grid rounded-2xl border p-3',
+          className: 'echo-focus-grid rounded-2xl border p-2',
           style: {
             background: isDark
               ? 'linear-gradient(135deg,rgba(30,41,59,0.96),rgba(49,46,129,0.72))'
               : 'linear-gradient(135deg,#eef2ff,#f0fdfa)',
             borderColor: isDark ? 'rgba(129,140,248,0.4)' : 'rgba(99,102,241,0.22)',
-            boxShadow: isDark ? '0 18px 34px rgba(0,0,0,0.22)' : '0 14px 32px rgba(79,70,229,0.12)'
+            boxShadow: isDark ? '0 14px 24px rgba(0,0,0,0.2)' : '0 10px 22px rgba(79,70,229,0.1)'
           }
         },
           h('div', null,
-            h('div', { className: 'flex flex-wrap items-center gap-2 mb-2' },
+            h('div', { className: 'flex flex-wrap items-center gap-1.5 mb-1' },
               h('span', {
-                className: 'px-2 py-1 rounded-full text-[0.6875rem] font-black',
+                className: 'px-2 py-0.5 rounded-full text-[0.6875rem] font-black',
                 style: {
                   background: pulseReady ? 'rgba(16,185,129,0.18)' : 'rgba(245,158,11,0.18)',
                   color: pulseReady ? (isDark ? '#86efac' : '#047857') : (isDark ? '#fde68a' : '#92400e'),
@@ -2883,20 +2883,20 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               }, pulseReady ? t('stem.echolocation.pulse_ready', 'Pulse ready') : t('stem.echolocation.pulse_recharging', 'Pulse recharging')),
               h('span', {
                 className: 'echo-focus-subtitle text-[0.6875rem] font-bold',
-                style: { color: isDark ? '#c7d2fe' : '#3730a3', whiteSpace: 'nowrap' }
+                style: { color: isDark ? '#c7d2fe' : '#3730a3' }
               }, speciesData.name + ' - ' + sceneName)
             ),
-            h('div', { className: 'text-base font-black', style: { color: isDark ? '#f8fafc' : '#111827' } }, goalLabel),
-            h('div', { className: 'text-xs mt-1', style: { color: isDark ? '#dbeafe' : '#334155' } }, nextStep),
+            h('div', { className: 'text-sm font-black', style: { color: isDark ? '#f8fafc' : '#111827' } }, goalLabel),
+            h('div', { className: 'text-xs mt-0.5', style: { color: isDark ? '#dbeafe' : '#334155' } }, nextStep),
             // Cave quest card: what it takes, and this flight's progress on each part.
             (sceneIdx === 0 && !isFrugivore) ? (function() {
               var q = EchoModel.caveQuest(st.hiddenChamberFound, st.clarity);
               var ink = isDark ? '#e2e8f0' : '#1e293b', okInk = isDark ? '#86efac' : '#047857';
-              return h('div', { 'data-echolocation-cave-quest': d.caveMapped ? 'done' : 'open', className: 'mt-2 rounded-lg border px-2 py-1.5 text-xs', style: { borderColor: isDark ? 'rgba(251,191,36,0.45)' : '#b45309', color: ink } },
+              return h('div', { 'data-echolocation-cave-quest': d.caveMapped ? 'done' : 'open', className: 'mt-1 rounded-lg border px-2 py-1 text-xs', style: { borderColor: isDark ? 'rgba(251,191,36,0.45)' : '#b45309', color: ink } },
                 h('div', { className: 'font-black' }, d.caveMapped
                   ? t('stem.echolocation.cave_quest_done', '✓ Cave quest complete. You mapped the cave.')
                   : __alloFill(t('stem.echolocation.cave_quest_title', 'Cave quest: find the hidden passage and map {value1}% of the cave in one flight.'), { value1: q.need })),
-                h('ul', { className: 'mt-1 space-y-0.5' },
+                h('ul', { className: 'mt-0.5 space-y-0.5' },
                   h('li', { 'data-echolocation-cave-passage': q.passage ? 'found' : 'missing', style: { color: q.passage ? okInk : ink } },
                     q.passage
                       ? t('stem.echolocation.cave_quest_passage_found', '✓ Hidden passage found')
@@ -2907,8 +2907,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       : t('stem.echolocation.cave_quest_clarity_short', '○ Clarity {value1}% of {value2}%. Fly to new parts of the cave and call.'), { value1: q.clarity, value2: q.need }))));
             })() : null,
             h('div', {
-              className: 'mt-3 rounded-full overflow-hidden',
-              style: { height: 9, background: isDark ? 'rgba(15,23,42,0.72)' : 'rgba(99,102,241,0.16)' },
+              className: 'mt-1.5 rounded-full overflow-hidden',
+              style: { height: 7, background: isDark ? 'rgba(15,23,42,0.72)' : 'rgba(99,102,241,0.16)' },
               role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': Math.round(runProgress) || 0,
               'aria-label': t('stem.echolocation.current_run_progress', 'Current run progress')
             },
@@ -2931,7 +2931,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('button', { type: 'button',
               onClick: function() { emitSonarPulse(); },
               disabled: !pulseReady,
-              className: 'mt-2 w-full rounded-xl px-3 py-2 text-xs font-black transition-colors motion-reduce:transition-none',
+              className: 'mt-1.5 w-full rounded-xl px-3 py-1.5 min-h-[40px] text-xs font-black transition-colors motion-reduce:transition-none',
               style: {
                 background: pulseReady ? 'linear-gradient(90deg,#4f46e5,#0891b2)' : (isDark ? 'rgba(71,85,105,0.72)' : '#cbd5e1'),
                 color: pulseReady ? '#fff' : (isDark ? '#cbd5e1' : '#475569'),
@@ -2980,7 +2980,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           : ['Cave Exploration', 'Night Forest', 'Urban Night', 'Custom'];
         var sceneIndices = isFrugivore ? [3, 1, 2, 4] : [0, 1, 2, 4];
 
-        return h('div', { id: 'echo-sonar-fs-workspace', className: 'space-y-3', 'data-echolocation-fullscreen-workspace': 'true', role: 'region', 'aria-label': __alloT('stem.echolocation.a11y_echolocation_sonar_scene_and_flight_controls', 'Echolocation sonar scene and flight controls') },
+        return h('div', { id: 'echo-sonar-fs-workspace', className: 'space-y-1.5 min-w-0 max-w-full', 'data-echolocation-fullscreen-workspace': 'true', role: 'region', 'aria-label': __alloT('stem.echolocation.a11y_echolocation_sonar_scene_and_flight_controls', 'Echolocation sonar scene and flight controls') },
           // Species toggle + energy bar
           h('div', { className: 'flex flex-wrap gap-2 items-center justify-between' },
             h('div', { className: 'flex items-center gap-2' },
@@ -3031,11 +3031,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           renderSonarFocus(speciesData, isFrugivore, getActiveScene().name),
           // Controls hint
           h('div', { className: 'echo-scene-row text-[0.6875rem]', 'data-echolocation-controls': 'true' },
-            h('span', { className: 'echo-control-chip inline-flex items-center rounded-full px-3 py-1 font-bold border ' + (isDark ? 'bg-slate-900/55 border-indigo-500/30 text-indigo-200' : 'bg-white border-indigo-200 text-indigo-700') }, t('stem.echolocation.a_d_steer', '\u2B05\uFE0F\u27A1\uFE0F A/D: Steer')),
-            h('span', { className: 'echo-control-chip inline-flex items-center rounded-full px-3 py-1 font-bold border ' + (isDark ? 'bg-slate-900/55 border-indigo-500/30 text-indigo-200' : 'bg-white border-indigo-200 text-indigo-700') }, t('stem.echolocation.w_flap_wings_thrust_up', '\u2B06\uFE0F W: Flap wings')),
-            h('span', { className: 'echo-control-chip inline-flex items-center rounded-full px-3 py-1 font-bold border ' + (isDark ? 'bg-slate-900/55 border-indigo-500/30 text-indigo-200' : 'bg-white border-indigo-200 text-indigo-700') }, t('stem.echolocation.s_dive', '\u2B07\uFE0F S: Dive')),
-            h('span', { className: 'echo-control-chip inline-flex items-center rounded-full px-3 py-1 font-bold border ' + (isDark ? 'bg-slate-900/55 border-indigo-500/30 text-indigo-200' : 'bg-white border-indigo-200 text-indigo-700') }, t('stem.echolocation.space_emit_sonar_pulse', 'SPACE: Emit sonar')),
-            h('span', { className: 'echo-control-chip inline-flex items-center rounded-full px-3 py-1 font-bold border ' + (isDark ? 'bg-slate-900/55 border-amber-500/30 text-amber-200' : 'bg-amber-50 border-amber-200 text-amber-800') }, t('stem.echolocation.touch_ceiling_wall_perch_rest', 'Perch: touch wall or ceiling'))
+            h('span', { className: 'echo-control-chip inline-flex items-center rounded-full px-2 py-0.5 font-bold border ' + (isDark ? 'bg-slate-900/55 border-indigo-500/30 text-indigo-200' : 'bg-white border-indigo-200 text-indigo-700') }, t('stem.echolocation.a_d_steer', '\u2B05\uFE0F\u27A1\uFE0F A/D: Steer')),
+            h('span', { className: 'echo-control-chip inline-flex items-center rounded-full px-2 py-0.5 font-bold border ' + (isDark ? 'bg-slate-900/55 border-indigo-500/30 text-indigo-200' : 'bg-white border-indigo-200 text-indigo-700') }, t('stem.echolocation.w_flap_wings_thrust_up', '\u2B06\uFE0F W: Flap wings')),
+            h('span', { className: 'echo-control-chip inline-flex items-center rounded-full px-2 py-0.5 font-bold border ' + (isDark ? 'bg-slate-900/55 border-indigo-500/30 text-indigo-200' : 'bg-white border-indigo-200 text-indigo-700') }, t('stem.echolocation.s_dive', '\u2B07\uFE0F S: Dive')),
+            h('span', { className: 'echo-control-chip inline-flex items-center rounded-full px-2 py-0.5 font-bold border ' + (isDark ? 'bg-slate-900/55 border-indigo-500/30 text-indigo-200' : 'bg-white border-indigo-200 text-indigo-700') }, t('stem.echolocation.space_emit_sonar_pulse', 'SPACE: Emit sonar')),
+            h('span', { className: 'echo-control-chip inline-flex items-center rounded-full px-2 py-0.5 font-bold border ' + (isDark ? 'bg-slate-900/55 border-amber-500/30 text-amber-200' : 'bg-amber-50 border-amber-200 text-amber-800') }, t('stem.echolocation.touch_ceiling_wall_perch_rest', 'Perch: touch wall or ceiling'))
             // (The third "Emit Pulse" button that sat here is gone: the focus panel and
             // the flight pad under the scene each have one.)
           ),
@@ -3265,6 +3265,105 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             role: 'alert'
           }, t('stem.echolocation.tiger_moth_jamming_your_sonar_these_mo', '\uD83D\uDD07 Tiger moth jamming your sonar! These moths produce ultrasonic clicks that interfere with bat echolocation \u2014 a real anti-predator defense!')) : null,
 
+          // Round-Trip Echo Ranging & Acoustic Wave Speed Proof Bench (Sonar tab, outside collapsible details)
+          (function() {
+            var sb = (d._sonarBench && typeof d._sonarBench === 'object') ? d._sonarBench : {};
+            var MEDIA = [
+              { id: 'bat', label: t('stem.echolocation.sb_bat', 'Bat \u00b7 Air (343 m/s, 50 kHz)'), cMs: 343, delayMs: 20, freqKHz: 50 },
+              { id: 'dolphin', label: t('stem.echolocation.sb_dolphin', 'Dolphin \u00b7 Water (1500 m/s, 120 kHz)'), cMs: 1500, delayMs: 20, freqKHz: 120 },
+              { id: 'ultrasound', label: t('stem.echolocation.sb_ultrasound', 'Ultrasound \u00b7 Tissue (1540 m/s, 4 MHz)'), cMs: 1540, delayMs: 0.2, freqKHz: 4000 }
+            ];
+            var curM = MEDIA.filter(function(m) { return m.id === sb.id; })[0] || MEDIA[0];
+            var cMs = (typeof sb.cMs === 'number' && sb.cMs > 0) ? sb.cMs : curM.cMs;
+            var delayMs = (typeof sb.delayMs === 'number' && sb.delayMs > 0) ? sb.delayMs : curM.delayMs;
+            var freqKHz = (typeof sb.freqKHz === 'number' && sb.freqKHz > 0) ? sb.freqKHz : curM.freqKHz;
+            var base = (sb.baseline && typeof sb.baseline === 'object' && sb.baseline.cMs > 0 && sb.baseline.delayMs > 0 && sb.baseline.freqKHz > 0) ? sb.baseline : null;
+            var distM = (cMs * (delayMs / 1000)) / 2;
+            var lambdaMm = cMs / freqKHz;
+            var baseDist = base ? ((base.cMs * (base.delayMs / 1000)) / 2) : null;
+            var baseLam = base ? (base.cMs / base.freqKHz) : null;
+            var maxDist = Math.max(30, distM, baseDist || 0);
+            var barW = Math.max(8, Math.min(336, (distM / maxDist) * 336));
+            var baseX = base ? (108 + Math.max(4, Math.min(336, (baseDist / maxDist) * 336))) : null;
+            var boxBg = isContrast ? '#000000' : (isDark ? '#0f172a' : '#f8fafc');
+            var cardBg = isContrast ? '#000000' : (isDark ? '#020617' : '#ffffff');
+            var ink = isContrast ? '#ffff00' : (isDark ? '#f8fafc' : '#0f172a');
+            var subInk = isContrast ? '#ffffff' : (isDark ? '#cbd5e1' : '#334155');
+            var borderCol = isContrast ? '#ffff00' : (isDark ? '#334155' : '#cbd5e1');
+            var commitSb = function(patch, msg) {
+              var next = Object.assign({ id: curM.id, cMs: cMs, delayMs: delayMs, freqKHz: freqKHz, baseline: base }, patch);
+              upd('_sonarBench', next);
+              if (msg && typeof srAnnounce === 'function') srAnnounce(msg);
+            };
+            return h('section', {
+              'data-echo-sonar-bench': 'true',
+              'aria-label': t('stem.echolocation.sb_region_aria', 'Round-Trip Echo Ranging and Acoustic Wavelength Proof Bench'),
+              className: 'rounded-xl p-3',
+              style: { background: boxBg, border: (isContrast ? '2px solid ' : '1px solid ') + borderCol, color: ink, maxWidth: '100%', boxSizing: 'border-box' }
+            },
+              h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
+                h('h4', { style: { margin: 0, fontSize: 14, fontWeight: 900, color: isContrast ? '#ffff00' : (isDark ? '#a5b4fc' : '#312e81') } }, t('stem.echolocation.sb_title', 'Round-Trip Echo Ranging & Wavelength Proof Bench')),
+                h('span', { style: { fontSize: 12, fontFamily: 'monospace', color: subInk } }, 'd = c\u00b7\u0394t/2 \u00b7 \u03bb = c/f \u00b7 c=' + cMs + ' m/s \u00b7 \u0394t=' + delayMs + ' ms')
+              ),
+              h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8 }, role: 'group', 'aria-label': t('stem.echolocation.sb_controls_aria', 'Echo ranging trials') },
+                MEDIA.map(function(m) {
+                  var active = curM.id === m.id && cMs === m.cMs && Math.abs(delayMs - m.delayMs) < 0.01 && freqKHz === m.freqKHz;
+                  return h('button', {
+                    key: m.id, type: 'button', 'data-echo-sonar-trial': m.id, 'aria-pressed': active ? 'true' : 'false',
+                    onClick: function() { commitSb({ id: m.id, cMs: m.cMs, delayMs: m.delayMs, freqKHz: m.freqKHz }, t('stem.echolocation.sb_sr_updated', 'Echo ranging bench updated.')); },
+                    style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: active ? (isContrast ? '#ffff00' : '#4338ca') : cardBg, color: active ? (isContrast ? '#000000' : '#ffffff') : ink, border: '1.5px solid ' + (active ? (isContrast ? '#ffff00' : '#818cf8') : borderCol) }
+                  }, m.label);
+                }),
+                h('button', {
+                  type: 'button', 'data-echo-sonar-trial': 'double-dt',
+                  onClick: function() { commitSb({ delayMs: Math.min(200, Math.round(delayMs * 200) / 100) }, t('stem.echolocation.sb_sr_double_dt', 'Echo delay doubled on ranging bench.')); },
+                  style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: isContrast ? '#000000' : '#0369a1', color: isContrast ? '#ffff00' : '#ffffff', border: '1.5px solid ' + (isContrast ? '#ffff00' : '#38bdf8') }
+                }, t('stem.echolocation.sb_double_dt', 'Double Delay (2\u00d7 \u0394t)')),
+                h('button', {
+                  type: 'button', 'data-echo-sonar-trial': 'double-f',
+                  onClick: function() { commitSb({ freqKHz: Math.min(16000, Math.round(freqKHz * 2)) }, t('stem.echolocation.sb_sr_double_f', 'Call frequency doubled on ranging bench.')); },
+                  style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: isContrast ? '#000000' : '#065f46', color: isContrast ? '#ffff00' : '#ecfdf5', border: '1.5px solid ' + (isContrast ? '#ffff00' : '#34d399') }
+                }, t('stem.echolocation.sb_double_f', 'Double Pitch (2\u00d7 f)')),
+                h('button', {
+                  type: 'button', 'data-echo-sonar-action': 'freeze',
+                  onClick: function() { commitSb({ baseline: { id: curM.id, cMs: cMs, delayMs: delayMs, freqKHz: freqKHz } }, t('stem.echolocation.sb_sr_frozen', 'Echo baseline frozen.')); },
+                  style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: cardBg, color: ink, border: '1.5px solid ' + borderCol }
+                }, t('stem.echolocation.sb_freeze', 'Freeze Baseline')),
+                base && h('button', {
+                  type: 'button', 'data-echo-sonar-action': 'restore',
+                  onClick: function() { commitSb({ id: base.id, cMs: base.cMs, delayMs: base.delayMs, freqKHz: base.freqKHz }, t('stem.echolocation.sb_sr_restored', 'Echo baseline restored.')); },
+                  style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: isContrast ? '#000000' : '#fef3c7', color: isContrast ? '#ffff00' : '#78350f', border: '1.5px solid ' + (isContrast ? '#ffff00' : '#d97706') }
+                }, t('stem.echolocation.sb_restore', 'Restore Baseline')),
+                base && h('button', {
+                  type: 'button', 'data-echo-sonar-action': 'clear',
+                  onClick: function() { commitSb({ baseline: null }, t('stem.echolocation.sb_sr_cleared', 'Echo baseline cleared.')); },
+                  style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: cardBg, color: subInk, border: '1px solid ' + borderCol }
+                }, t('stem.echolocation.sb_clear', 'Clear Baseline'))
+              ),
+              h('svg', { role: 'img', 'aria-label': t('stem.echolocation.sb_svg_aria', 'Echo target range bar in meters comparing current acoustic medium and delay against any frozen baseline.'), 'data-echo-sonar-svg': 'true', viewBox: '0 0 460 66', style: { width: '100%', maxWidth: '100%', height: 'auto', display: 'block', borderRadius: 8, background: cardBg, border: '1px solid ' + borderCol, marginBottom: 8 } },
+                h('text', { x: 10, y: 20, fill: ink, fontSize: 10, fontWeight: 800 }, 'ECHO RANGE'),
+                h('rect', { x: 108, y: 10, width: 336, height: 18, rx: 4, fill: isContrast ? '#000000' : (isDark ? '#1e293b' : '#e2e8f0'), stroke: borderCol, strokeWidth: 1 }),
+                h('rect', { x: 108, y: 10, width: barW, height: 18, rx: 4, fill: isContrast ? '#ffff00' : '#4f46e5' }),
+                baseX !== null && h('line', { x1: baseX, y1: 6, x2: baseX, y2: 34, stroke: isContrast ? '#00ff00' : '#d97706', strokeWidth: 2, strokeDasharray: '3 2' }),
+                h('text', { x: 108, y: 46, fill: ink, fontSize: 10, fontWeight: 800 }, 'd = ' + distM.toFixed(2) + ' m \u00b7 \u03bb = ' + lambdaMm.toFixed(2) + ' mm'),
+                h('text', { x: 108, y: 60, fill: subInk, fontSize: 10, fontWeight: 700 }, base ? ('Baseline: d=' + baseDist.toFixed(2) + ' m \u00b7 d ' + (distM / baseDist).toFixed(2) + '\u00d7 \u00b7 \u03bb ' + (lambdaMm / baseLam).toFixed(2) + '\u00d7') : t('stem.echolocation.sb_hint', 'Freeze a baseline, then test 2\u00d7 \u0394t (2.00\u00d7 range) or 2\u00d7 f (0.50\u00d7 wavelength).'))
+              ),
+              h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 150px), 1fr))', gap: 8 } },
+                [
+                  { id: 'dist', k: t('stem.echolocation.sb_card_dist', 'Target Range (d = c\u0394t/2)'), v: distM.toFixed(2) + ' m', sub: '\u0394t = ' + delayMs + ' ms' },
+                  { id: 'lam', k: t('stem.echolocation.sb_card_lam', 'Wavelength (\u03bb = c/f)'), v: lambdaMm.toFixed(2) + ' mm', sub: 'f = ' + freqKHz + ' kHz' },
+                  { id: 'ratio', k: t('stem.echolocation.sb_card_ratio', 'Scaling vs Baseline'), v: base ? ('d ' + (distM / baseDist).toFixed(2) + '\u00d7 \u00b7 \u03bb ' + (lambdaMm / baseLam).toFixed(2) + '\u00d7') : '\u2014', sub: base ? ('Base c=' + base.cMs + ', \u0394t=' + base.delayMs + 'ms') : t('stem.echolocation.sb_no_base', 'No baseline frozen') }
+                ].map(function(card) {
+                  return h('div', { key: card.id, 'data-echo-sonar-delta': card.id, style: { padding: '8px 10px', borderRadius: 10, background: cardBg, border: '1px solid ' + borderCol, minWidth: 0 } },
+                    h('div', { style: { fontSize: 11, fontWeight: 700, color: subInk } }, card.k),
+                    h('div', { style: { fontSize: 15, fontWeight: 900, color: ink, fontVariantNumeric: 'tabular-nums' } }, card.v),
+                    h('div', { style: { fontSize: 11, color: subInk } }, card.sub)
+                  );
+                })
+              )
+            );
+          })(),
+
           // One disclosure holds the reading (how it works, species table, flight and energy
           // rules, echo materials). It used to be four open panels under the game.
           h('details', { className: 'rounded-xl ' + (isDark ? 'bg-slate-900/40 border border-slate-700/50' : 'bg-white border border-slate-300'), 'data-echolocation-more': 'true' },
@@ -3295,10 +3394,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           ),
 
           // Species Comparison Table
-          h('div', { className: 'rounded-xl p-4 ' + (isDark ? 'bg-indigo-900/20 border border-indigo-800/30' : 'bg-indigo-50 border border-indigo-200') },
+          h('div', { className: 'rounded-xl p-3 min-w-0 max-w-full overflow-hidden ' + (isDark ? 'bg-indigo-900/20 border border-indigo-800/30' : 'bg-indigo-50 border border-indigo-200') },
             h('div', { className: 'text-xs font-bold mb-2 ' + (isDark ? 'text-indigo-300' : 'text-indigo-700') }, t('stem.echolocation.species_comparison_insectivore_vs_frug', '\uD83E\uDD87 Species Comparison \u2014 Insectivore vs Frugivore')),
-            h('div', { className: 'overflow-x-auto' },
-              h('table', { className: 'w-full text-[0.6875rem] ' + (isDark ? 'text-slate-300' : 'text-slate-600'), role: 'table', 'aria-label': t('stem.echolocation.species_comparison_table', 'Species comparison table') },
+            h('div', { className: 'overflow-x-auto max-w-full' },
+              h('table', { className: 'w-full text-[0.6875rem] ' + (isDark ? 'text-slate-300' : 'text-slate-600'), style: { width: '100%', maxWidth: '100%', tableLayout: 'fixed', wordBreak: 'break-word' }, role: 'table', 'aria-label': t('stem.echolocation.species_comparison_table', 'Species comparison table') },
                 h('thead', null,
                   h('tr', { className: isDark ? 'bg-slate-700/50' : 'bg-slate-100' },
                     ['Feature', 'Little Brown Bat', 'Egyptian Fruit Bat'].map(function(hdr) {
@@ -6931,10 +7030,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       // branch on isDark, but the shell painted nothing, so light inks floated
       // on the host's white content card (40 dark violations).
       var activeSpeciesLabel = currentSpeciesData ? currentSpeciesData.name : t('stem.echolocation.select_species_short', 'Choose species');
-      return h('div', { className: 'echo-root space-y-4', style: isDark ? { background: '#0f172a', borderRadius: 12, padding: 12 } : undefined },
+      return h('div', { className: 'echo-root space-y-2', style: Object.assign({ maxWidth: '100%', overflowX: 'clip', boxSizing: 'border-box' }, isDark ? { background: '#0f172a', borderRadius: 12, padding: 10 } : {}) },
         // Bespoke Bio-Acoustics & Sonar Observatory Hero Workbench Header
         h('section', {
           'data-echo-hero': 'true',
+          style: { padding: '8px 12px' },
           className: 'echo-hero-deck ' + (isContrast ? 'echo-hero-deck--hc' : (isDark ? 'echo-hero-deck--dark' : 'echo-hero-deck--light'))
         },
           h('div', { className: 'flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between' },
@@ -6987,7 +7087,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         ),
 
         // Tab bar
-        h('div', { className: 'echo-tabbar flex gap-1.5 flex-wrap p-1.5 rounded-xl border ' + (isContrast ? 'bg-black border-yellow-300' : (isDark ? 'bg-slate-900/80 border-slate-700' : 'bg-slate-100/90 border-slate-200')), role: 'tablist', 'aria-label': t('stem.echolocation.echolocation_lab_sections', 'Echolocation Lab sections') },
+        h('div', { className: 'echo-tabbar flex gap-1 flex-wrap p-1 rounded-xl border ' + (isContrast ? 'bg-black border-yellow-300' : (isDark ? 'bg-slate-900/80 border-slate-700' : 'bg-slate-100/90 border-slate-200')), role: 'tablist', 'aria-label': t('stem.echolocation.echolocation_lab_sections', 'Echolocation Lab sections') },
           TABS.map(function(tb, ti) {
             var active = tab === tb.id;
             return h('button', { type: 'button',
@@ -7030,19 +7130,19 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           return h('div', { role: 'tabpanel', id: 'echolocation-panel-' + tab,
             'aria-labelledby': 'echolocation-tab-' + tab, tabIndex: 0,
             style: {
-              margin: '0 0 12px',
-              padding: '12px 14px',
-              borderRadius: 12,
+              margin: '0 0 6px',
+              padding: '7px 10px',
+              borderRadius: 10,
               background: 'linear-gradient(135deg, ' + meta.soft + ' 0%, rgba(255,255,255,0) 100%)' + (isDark ? ', #0f172a' : ''),
               border: '1px solid ' + meta.accent + '55',
               borderLeft: '4px solid ' + meta.accent,
-              display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap'
+              display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap'
             }
           },
-            h('div', { style: { fontSize: 28, flexShrink: 0 }, 'aria-hidden': 'true' }, meta.icon),
-            h('div', { style: { flex: 1, minWidth: 220 } },
-              h('h3', { style: { color: meta.ink, fontSize: 15, fontWeight: 900, margin: 0, lineHeight: 1.2 } }, meta.title),
-              h('p', { style: { margin: '3px 0 0', color: (isDark ? '#cbd5e1' : '#475569'), fontSize: 12.5, lineHeight: 1.45 } }, meta.hint)
+            h('div', { style: { fontSize: 22, flexShrink: 0 }, 'aria-hidden': 'true' }, meta.icon),
+            h('div', { style: { flex: 1, minWidth: 'min(100%, 200px)' } },
+              h('h3', { style: { color: meta.ink, fontSize: 14, fontWeight: 900, margin: 0, lineHeight: 1.2 } }, meta.title),
+              h('p', { style: { margin: '2px 0 0', color: (isDark ? '#cbd5e1' : '#475569'), fontSize: 12, lineHeight: 1.35 } }, meta.hint)
             )
           );
         })(),

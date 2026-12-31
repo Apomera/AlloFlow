@@ -3935,6 +3935,10 @@
     "route_signal_copy": "Catch a ball, read a word, or touch a hot pan, and see where the signal goes at each moment.",
     "journey_hero_title": "Follow a signal through the brain",
     "journey_hero_hint": "Choose an everyday moment and go from stop to stop. Then switch to guessing and find the next stop yourself.",
-    "scene_note_simple": "This picture is simplified for learning and cannot diagnose anyone."
+    "scene_note_simple": "This picture is simplified for learning and cannot diagnose anyone.",
+    "export_study_sheet_aria": "Export Brain Atlas Study Sheet as printable HTML",
+    "study_sheet_exported_sr": "Downloaded printable Brain Atlas Study Sheet (.html).",
+    "study_sheet_exported_toast": "Brain Atlas Study Sheet (.html) downloaded",
+    "export_study_sheet": "Export Study Sheet (.html)"
   }
 }

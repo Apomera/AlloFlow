@@ -9883,7 +9883,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       ref: barRef,
       className: 'cvd-bar renewables-cvd-bar',
       'data-renewables-cvd-bar': '1',
-      style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, padding: '8px 14px', borderBottom: '1px solid ' + (props.borderColor || 'rgba(148,163,184,0.3)') }
+      style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, padding: '4px 12px', borderBottom: '1px solid ' + (props.borderColor || 'rgba(148,163,184,0.3)') }
     },
       el('button', {
         type: 'button',
@@ -10347,14 +10347,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           return { id: seg.id, x: rx, w: w, color: seg.color, label: seg.label, pct: seg.pct };
         });
         var presetsLocked = !!(ctx.quizMode || ctx.teacherLock || d._teacherLocked);
-        return h('div', { style: { padding: 20, maxWidth: '62.5rem', width: '100%', margin: '0 auto', color: T.text } },
+        return h('div', { style: { padding: '10px 14px', maxWidth: '62.5rem', width: '100%', margin: '0 auto', color: T.text } },
           // ── Bespoke Clean-Energy Hero Workbench Header ──
           h('div', {
             'data-renewables-hero': 'true',
             style: {
               borderRadius: 16,
-              padding: '16px 18px',
-              marginBottom: 14,
+              padding: '10px 14px',
+              marginBottom: 8,
               backgroundColor: isContrast ? '#000000' : '#064e3b',
               backgroundImage: isContrast ? 'none' : 'linear-gradient(128deg, #022c22 0%, #065f46 52%, #0f172a 100%)',
               border: (isContrast ? '2px' : '1px') + ' solid ' + (isContrast ? '#ffff00' : 'rgba(110,231,183,0.42)'),
@@ -10396,9 +10396,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             )
           ),
           h('section', { 'data-renewables-launch-panel': 'true',
-            style: { padding: 16, borderRadius: 12, background: isContrast ? '#000000' : 'linear-gradient(135deg, rgba(6,78,59,0.92), rgba(15,23,42,0.96))', border: (isContrast ? '2px' : '1px') + ' solid ' + (isContrast ? '#ffff00' : T.accent + '77'), marginBottom: 14, color: '#ecfdf5', boxShadow: isContrast ? 'none' : '0 16px 38px rgba(2,8,23,0.22)' } },
+            style: { padding: 12, borderRadius: 12, background: isContrast ? '#000000' : 'linear-gradient(135deg, rgba(6,78,59,0.92), rgba(15,23,42,0.96))', border: (isContrast ? '2px' : '1px') + ' solid ' + (isContrast ? '#ffff00' : T.accent + '77'), marginBottom: 10, color: '#ecfdf5', boxShadow: isContrast ? 'none' : '0 16px 38px rgba(2,8,23,0.22)' } },
             // Live Saved Energy Mix Spectrum SVG Stage
-            h('div', { style: { marginBottom: 12, padding: '10px 12px', borderRadius: 10, background: isContrast ? '#000000' : 'rgba(2,6,23,0.5)', border: '1px solid ' + (isContrast ? '#ffffff' : 'rgba(134,239,172,0.28)') } },
+            h('div', { style: { marginBottom: 8, padding: '6px 10px', borderRadius: 10, background: isContrast ? '#000000' : 'rgba(2,6,23,0.5)', border: '1px solid ' + (isContrast ? '#ffffff' : 'rgba(134,239,172,0.28)') } },
               h('div', { style: { display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 6, marginBottom: 4 } },
                 h('span', { style: { fontSize: 11, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.05em', color: isContrast ? '#ffff00' : '#86efac' } },
                   __alloT('stem.renewables.svg_mix_title', 'Current Portfolio Mix Telemetry')),
@@ -10462,6 +10462,105 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             )
           ),
           startHereCard(),
+          // ── Wind Turbine Cubic Power & Swept-Area Proof Bench (Menu home view, non-locked) ──
+          !presetsLocked && (function () {
+            var wb = (d._windBench && typeof d._windBench === 'object') ? d._windBench : {};
+            var TURBINES = [
+              { id: 'breeze', label: __alloT('stem.renewables.wb_breeze', 'Breeze (4 m/s, R=40 m)'), vMs: 4, radiusM: 40, cp: 0.42 },
+              { id: 'rated', label: __alloT('stem.renewables.wb_rated', 'Onshore Rated (10 m/s, R=50 m)'), vMs: 10, radiusM: 50, cp: 0.42 },
+              { id: 'offshore', label: __alloT('stem.renewables.wb_offshore', 'Offshore Giant (14 m/s, R=80 m)'), vMs: 14, radiusM: 80, cp: 0.45 },
+              { id: 'betz', label: __alloT('stem.renewables.wb_betz', 'Betz Limit (10 m/s, Cp=59.3%)'), vMs: 10, radiusM: 50, cp: 0.593 }
+            ];
+            var curT = TURBINES.filter(function (x) { return x.id === wb.id; })[0] || TURBINES[1];
+            var vMs = (typeof wb.vMs === 'number' && wb.vMs > 0) ? wb.vMs : curT.vMs;
+            var radiusM = (typeof wb.radiusM === 'number' && wb.radiusM > 0) ? wb.radiusM : curT.radiusM;
+            var cp = (typeof wb.cp === 'number' && wb.cp > 0 && wb.cp <= 0.593) ? wb.cp : curT.cp;
+            var base = (wb.baseline && typeof wb.baseline === 'object' && wb.baseline.vMs > 0 && wb.baseline.radiusM > 0) ? wb.baseline : null;
+            var rho = 1.225;
+            var area = Math.PI * radiusM * radiusM;
+            var powerMw = (0.5 * rho * area * vMs * vMs * vMs * cp) / 1e6;
+            var baseArea = base ? (Math.PI * base.radiusM * base.radiusM) : null;
+            var baseMw = base ? ((0.5 * rho * baseArea * base.vMs * base.vMs * base.vMs * base.cp) / 1e6) : null;
+            var maxMw = Math.max(16, powerMw, baseMw || 0);
+            var barW = Math.max(8, Math.min(336, (powerMw / maxMw) * 336));
+            var baseX = base ? (108 + Math.max(4, Math.min(336, (baseMw / maxMw) * 336))) : null;
+            var boxBg = isContrast ? '#000000' : (isDark ? '#0f172a' : '#f8fafc');
+            var cardBg = isContrast ? '#000000' : (isDark ? '#020617' : '#ffffff');
+            var ink = isContrast ? '#ffff00' : (isDark ? '#f8fafc' : '#0f172a');
+            var subInk = isContrast ? '#ffffff' : (isDark ? '#cbd5e1' : '#334155');
+            var borderCol = isContrast ? '#ffff00' : (isDark ? '#334155' : '#cbd5e1');
+            var commitWb = function (patch, msg) {
+              var next = Object.assign({ id: curT.id, vMs: vMs, radiusM: radiusM, cp: cp, baseline: base }, patch);
+              upd('_windBench', next);
+              if (msg) rnAnnounce(msg);
+            };
+            return h('section', {
+              'data-renewables-wind-bench': 'true',
+              'aria-label': __alloT('stem.renewables.wb_region_aria', 'Wind Turbine Cubic Power and Swept-Area Proof Bench'),
+              style: { marginBottom: 14, padding: 14, borderRadius: 14, background: boxBg, border: (isContrast ? '2px solid ' : '1px solid ') + borderCol, color: ink, maxWidth: '100%', boxSizing: 'border-box', overflowX: 'clip', overflowWrap: 'anywhere' }
+            },
+              h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
+                h('h3', { style: { margin: 0, fontSize: 14, fontWeight: 900, color: isContrast ? '#ffff00' : (isDark ? '#86efac' : '#065f46') } }, __alloT('stem.renewables.wb_title', 'Wind Turbine Cubic Power & Betz Limit Proof Bench')),
+                h('span', { style: { fontSize: 12, fontFamily: 'monospace', color: subInk, overflowWrap: 'anywhere', wordBreak: 'break-word', maxWidth: '100%' } }, 'P = \u00bd\u03c1\u03c0R\u00b2v\u00b3Cp \u00b7 v=' + vMs + ' m/s \u00b7 R=' + radiusM + ' m \u00b7 Cp=' + Math.round(cp * 1000) / 10 + '%')
+              ),
+              h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8 }, role: 'group', 'aria-label': __alloT('stem.renewables.wb_controls_aria', 'Wind turbine power proof trials') },
+                TURBINES.map(function (tb) {
+                  var active = curT.id === tb.id && vMs === tb.vMs && radiusM === tb.radiusM && Math.abs(cp - tb.cp) < 0.002;
+                  return h('button', {
+                    key: tb.id, type: 'button', 'data-renewables-wind-trial': tb.id, 'aria-pressed': active ? 'true' : 'false',
+                    onClick: function () { commitWb({ id: tb.id, vMs: tb.vMs, radiusM: tb.radiusM, cp: tb.cp }, __alloT('stem.renewables.wb_sr_updated', 'Wind turbine power bench updated.')); },
+                    style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: active ? (isContrast ? '#ffff00' : '#065f46') : cardBg, color: active ? (isContrast ? '#000000' : '#ffffff') : ink, border: '1.5px solid ' + (active ? (isContrast ? '#ffff00' : '#34d399') : borderCol) }
+                  }, tb.label);
+                }),
+                h('button', {
+                  type: 'button', 'data-renewables-wind-trial': 'double-v',
+                  onClick: function () { commitWb({ vMs: Math.min(28, Math.round(vMs * 20) / 10) }, __alloT('stem.renewables.wb_sr_double_v', 'Wind speed doubled on power bench.')); },
+                  style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: isContrast ? '#000000' : '#0369a1', color: isContrast ? '#ffff00' : '#ffffff', border: '1.5px solid ' + (isContrast ? '#ffff00' : '#38bdf8') }
+                }, __alloT('stem.renewables.wb_double_v', 'Double Wind (2\u00d7 v)')),
+                h('button', {
+                  type: 'button', 'data-renewables-wind-trial': 'double-r',
+                  onClick: function () { commitWb({ radiusM: Math.min(160, Math.round(radiusM * 2)) }, __alloT('stem.renewables.wb_sr_double_r', 'Blade radius doubled on power bench.')); },
+                  style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: isContrast ? '#000000' : '#4338ca', color: isContrast ? '#ffff00' : '#ffffff', border: '1.5px solid ' + (isContrast ? '#ffff00' : '#818cf8') }
+                }, __alloT('stem.renewables.wb_double_r', 'Double Blade Radius (2\u00d7 R)')),
+                h('button', {
+                  type: 'button', 'data-renewables-wind-action': 'freeze',
+                  onClick: function () { commitWb({ baseline: { id: curT.id, vMs: vMs, radiusM: radiusM, cp: cp } }, __alloT('stem.renewables.wb_sr_frozen', 'Wind power baseline frozen.')); },
+                  style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: cardBg, color: ink, border: '1.5px solid ' + borderCol }
+                }, __alloT('stem.renewables.wb_freeze', 'Freeze Baseline')),
+                base && h('button', {
+                  type: 'button', 'data-renewables-wind-action': 'restore',
+                  onClick: function () { commitWb({ id: base.id, vMs: base.vMs, radiusM: base.radiusM, cp: base.cp }, __alloT('stem.renewables.wb_sr_restored', 'Wind power baseline restored.')); },
+                  style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: isContrast ? '#000000' : '#fef3c7', color: isContrast ? '#ffff00' : '#78350f', border: '1.5px solid ' + (isContrast ? '#ffff00' : '#d97706') }
+                }, __alloT('stem.renewables.wb_restore', 'Restore Baseline')),
+                base && h('button', {
+                  type: 'button', 'data-renewables-wind-action': 'clear',
+                  onClick: function () { commitWb({ baseline: null }, __alloT('stem.renewables.wb_sr_cleared', 'Wind power baseline cleared.')); },
+                  style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: cardBg, color: subInk, border: '1px solid ' + borderCol }
+                }, __alloT('stem.renewables.wb_clear', 'Clear Baseline'))
+              ),
+              h('svg', { role: 'img', 'aria-label': __alloT('stem.renewables.wb_svg_aria', 'Wind turbine electrical power output bar in megawatts comparing current wind speed and rotor radius against any frozen baseline.'), 'data-renewables-wind-svg': 'true', viewBox: '0 0 460 66', style: { width: '100%', maxWidth: '100%', height: 'auto', display: 'block', overflow: 'hidden', borderRadius: 8, background: cardBg, border: '1px solid ' + borderCol, marginBottom: 8 } },
+                h('text', { x: 10, y: 20, fill: ink, fontSize: 10, fontWeight: 800 }, 'POWER (MW)'),
+                h('rect', { x: 108, y: 10, width: 336, height: 18, rx: 4, fill: isContrast ? '#000000' : (isDark ? '#1e293b' : '#e2e8f0'), stroke: borderCol, strokeWidth: 1 }),
+                h('rect', { x: 108, y: 10, width: barW, height: 18, rx: 4, fill: isContrast ? '#ffff00' : '#059669' }),
+                baseX !== null && h('line', { x1: baseX, y1: 6, x2: baseX, y2: 34, stroke: isContrast ? '#00ff00' : '#d97706', strokeWidth: 2, strokeDasharray: '3 2' }),
+                h('text', { x: 108, y: 46, fill: ink, fontSize: 10, fontWeight: 800 }, 'P = ' + powerMw.toFixed(2) + ' MW \u00b7 Swept Area = ' + Math.round(area).toLocaleString() + ' m\u00b2'),
+                h('text', { x: 108, y: 60, fill: subInk, fontSize: 10, fontWeight: 700 }, base ? ('Baseline: ' + baseMw.toFixed(2) + ' MW \u00b7 P ' + (powerMw / baseMw).toFixed(2) + '\u00d7 \u00b7 Area ' + (area / baseArea).toFixed(2) + '\u00d7') : __alloT('stem.renewables.wb_hint', 'Freeze a baseline, then test 2\u00d7 v (8.00\u00d7 power) or 2\u00d7 R (4.00\u00d7 area & power).'))
+              ),
+              h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 150px), 1fr))', gap: 8 } },
+                [
+                  { id: 'power', k: __alloT('stem.renewables.wb_card_power', 'Turbine Power (P \u221d R\u00b2v\u00b3)'), v: powerMw.toFixed(2) + ' MW', sub: 'Cp = ' + Math.round(cp * 1000) / 10 + '% (Betz max 59.3%)' },
+                  { id: 'area', k: __alloT('stem.renewables.wb_card_area', 'Swept Area (\u03c0R\u00b2)'), v: Math.round(area).toLocaleString() + ' m\u00b2', sub: 'R = ' + radiusM + ' m \u00b7 v = ' + vMs + ' m/s' },
+                  { id: 'ratio', k: __alloT('stem.renewables.wb_card_ratio', 'Scaling vs Baseline'), v: base ? ('P ' + (powerMw / baseMw).toFixed(2) + '\u00d7 \u00b7 A ' + (area / baseArea).toFixed(2) + '\u00d7') : '\u2014', sub: base ? ('Base v=' + base.vMs + ', R=' + base.radiusM + 'm') : __alloT('stem.renewables.wb_no_base', 'No baseline frozen') }
+                ].map(function (card) {
+                  return h('div', { key: card.id, 'data-renewables-wind-delta': card.id, style: { padding: '8px 10px', borderRadius: 10, background: cardBg, border: '1px solid ' + borderCol, minWidth: 0 } },
+                    h('div', { style: { fontSize: 11, fontWeight: 700, color: subInk } }, card.k),
+                    h('div', { style: { fontSize: 15, fontWeight: 900, color: ink, fontVariantNumeric: 'tabular-nums' } }, card.v),
+                    h('div', { style: { fontSize: 11, color: subInk } }, card.sub)
+                  );
+                })
+              )
+            );
+          })(),
           // ── Energy Mastery summary tile (clickable → Mastery view) ──
           (function () {
             var mastery2 = (d.quizMastery && typeof d.quizMastery === 'object') ? d.quizMastery : {};
@@ -14361,7 +14460,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       }
       if (view === 'energy3d' && d.tycoonInspection) viewBody = h('div', null,
         h('div', {style:{padding:'12px 16px'}}, h('button', {type:'button',onClick:function(){updMulti({view:'tycoon',tycoonInspection:false});},style:{padding:'10px 16px',borderRadius:8,border:'1px solid '+T.border,background:T.card,color:T.text,cursor:'pointer'}}, __alloT('stem.renewables.return_to_tycoon','Return to Tycoon campaign'))), viewBody);
-      return React.createElement('div', { 'data-renewables-root': 'true', style: { background: T.bg, borderRadius: 12 } },
+      return React.createElement('div', { 'data-renewables-root': 'true', style: { background: T.bg, borderRadius: 12, overflowX: 'clip', maxWidth: '100%', boxSizing: 'border-box' } },
         renCelebOverlay(),
         React.createElement(RenewablesCvdBar, {
           React: React,

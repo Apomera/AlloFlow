@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-__STYLE__'; base-uri 'none'; form-action 'none'">
+<title>IT Security, Privacy &amp; Accessibility Brief · AlloFlow PAE</title>
+<style>
+* { box-sizing:border-box }
+body { margin:0; background:#eaf1f2; color:#15364a; font-family:"Segoe UI",Arial,sans-serif; line-height:1.38 }
+.intro, .sheet { width:min(100%,8.5in); margin:0 auto 18px; background:#ffffff; padding:clamp(14px,3.5vw,.38in) }
+.intro { border-top:6px solid #075456 }
+.intro h1 { margin:0 0 6px; font-size:clamp(1.45rem,4vw,1.9rem); line-height:1.18; color:#113245 }
+.intro p { margin:0; max-width:78ch; font-size:.96rem }
+.sheet { display:flex; flex-direction:column; gap:9px; border-top:5px solid #075456 }
+.sheet-head { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; border-bottom:2px solid #c4dbd8; padding-bottom:7px }
+.kicker { font-size:9pt; letter-spacing:.05em; font-weight:700; color:#075456; text-transform:uppercase; margin:0 0 3px }
+.sheet h2 { margin:0; font-size:16.5pt; line-height:1.15; color:#113245 }
+.subtitle { margin:3px 0 0; font-size:9.3pt; color:#2b4a59 }
+.sheet-badge { flex:none; background:#e2f2ee; color:#043e42; border:1px solid #8eb8b0; border-radius:.5rem; padding:4px 9px; font-size:9pt; font-weight:700; text-align:right; white-space:nowrap }
+.kpi-strip { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:7px }
+.kpi { background:#f4faf8; border:1px solid #bfd7d3; border-radius:.5rem; padding:6px 8px }
+.kpi strong { display:block; color:#075456; font-size:9.6pt; line-height:1.2; margin-bottom:2px }
+.kpi span { display:block; font-size:8.5pt; color:#2b4a59; line-height:1.28 }
+.grid-2 { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px }
+.card { border:1px solid #b5cecb; border-radius:.55rem; padding:8px 10px; background:#ffffff; break-inside:avoid }
+.card.accent { background:#f8f6ef; border-color:#c9be9e }
+.card h3 { margin:0 0 5px; font-size:10.4pt; line-height:1.2; color:#075456; border-bottom:1px solid #dcebe8; padding-bottom:3px }
+.card.accent h3 { color:#5a3b08; border-bottom-color:#dfd6be }
+.card ul { margin:0; padding-left:1.08rem; font-size:9pt; line-height:1.34 }
+.card li { margin:0 0 4px }
+.card li:last-child { margin-bottom:0 }
+.verify-box { border:1px solid #9abcb6; border-radius:.55rem; padding:6px 9px; background:#f2f9f7; break-inside:avoid }
+.verify-box h3 { margin:0 0 3px; font-size:9.3pt; color:#075456 }
+.verify-box ul { margin:0; padding-left:1.05rem; font-size:8.2pt; line-height:1.28 }
+.verify-box li { margin:0 0 2.5px }
+.verify-box li:last-child { margin-bottom:0 }
+.pps-box { border:1.5px solid #075456; border-radius:.55rem; padding:6px 9px; background:#f7fcfa; break-inside:avoid }
+.pps-box h3 { margin:0 0 4px; font-size:9.4pt; color:#043e42; border-bottom:1px solid #bfd7d3; padding-bottom:2px }
+.pps-grid { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px 10px; font-size:8.15pt; line-height:1.25 }
+.pps-grid li { color:#15364a }
+.pps-grid strong { color:#075456 }
+code { font-family:Consolas,"Courier New",monospace; font-size:.93em; color:#0e3d4f }
+.sheet-foot { margin-top:auto; padding-top:5px; border-top:1px solid #c4dbd8; display:flex; justify-content:space-between; gap:10px; font-size:8.1pt; color:#355462 }
+@media screen and (max-width:680px) {
+  .sheet-head, .sheet-foot { flex-direction:column }
+  .kpi-strip { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .grid-2, .pps-grid { grid-template-columns:minmax(0,1fr) }
+  .sheet-badge { align-self:flex-start }
+}
+@media screen and (max-width:420px) {
+  .kpi-strip { grid-template-columns:minmax(0,1fr) }
+}
+@page { size:Letter; margin:.38in }
+@media print {
+  body { background:#ffffff; print-color-adjust:exact; -webkit-print-color-adjust:exact }
+  .intro { display:none }
+  .sheet { width:100%; height:10.16in; padding:4px 0 0; margin:0; border-top:4px solid #075456; gap:5px; overflow:hidden; break-after:auto }
+  .sheet-head { padding-bottom:4px }
+  .sheet h2 { font-size:15.2pt }
+  .subtitle { font-size:8.6pt; margin-top:2px }
+  .kpi { padding:4px 6px }
+  .kpi strong { font-size:8.9pt }
+  .kpi span { font-size:7.9pt; line-height:1.2 }
+  .grid-2 { gap:6px }
+  .card { padding:5px 8px }
+  .card h3 { margin-bottom:3px; font-size:9.3pt; padding-bottom:2px }
+  .card ul { font-size:8pt; line-height:1.24 }
+  .card li { margin-bottom:2px }
+  .pps-box { padding:5px 8px }
+  .pps-box h3 { font-size:9pt }
+  .pps-grid { font-size:7.9pt; line-height:1.22; gap:3px 9px }
+  .verify-box { padding:4.5px 8px }
+  .verify-box h3 { font-size:8.9pt }
+  .verify-box ul { font-size:7.9pt; line-height:1.22 }
+  .sheet-foot { padding-top:4px; font-size:7.9pt }
+}
+</style>
+</head>
+<body>
+<div class="intro" id="top">
+<h1>IT Security, Privacy &amp; Accessibility Brief</h1>
+<p>This script-free, single-page executive summary is prepared for Portland Adult Education IT, district security reviewers, and program leadership. Use your browser’s <b>Print</b> command (US Letter, 1 page) or share <b>PAE-IT-Privacy-Accessibility-Brief.pdf</b> directly.</p>
+</div>
+<main>
+__SHEET__
+</main>
+</body>
+</html>
