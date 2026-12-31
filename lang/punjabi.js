@@ -15700,7 +15700,17 @@
     "study_sheet_fold_note": "ਅਰਥ ਲੁਕਾਉਣ ਲਈ ਪੰਨੇ ਨੂੰ ਡੈਸ਼ ਵਾਲੀ ਲਕੀਰ ਤੋਂ ਪਿੱਛੇ ਵੱਲ ਮੋੜੋ। ਹਰ ਅਰਥ ਬੋਲੋ, ਫਿਰ ਜਾਂਚੋ।",
     "study_sheet_customize_label": "ਅਧਿਐਨ ਸ਼ੀਟ ਅਨੁਕੂਲਿਤ ਕਰੋ",
     "study_sheet_customize": "ਅਨੁਕੂਲਿਤ ਕਰੋ",
-    "study_sheet_options": "ਅਧਿਐਨ ਸ਼ੀਟ 'ਤੇ ਦਿਖਾਓ"
+    "study_sheet_options": "ਅਧਿਐਨ ਸ਼ੀਟ 'ਤੇ ਦਿਖਾਓ",
+    "study_sheet_transliteration": "ਲਿਪੀਅੰਤਰਨ",
+    "study_sheet_vowel_marks": "ਸ੍ਵਰ ਚਿੰਨ੍ਹ",
+    "transliteration_label": "ਲਿਪੀਅੰਤਰਨ",
+    "transliteration_edit_aria": "{term} ਲਈ ਲਿਪੀਅੰਤਰਨ",
+    "transliteration_on": "ਲਿਪੀਅੰਤਰਨ: ਚਾਲੂ",
+    "transliteration_off": "ਲਿਪੀਅੰਤਰਨ: ਬੰਦ",
+    "vowel_marks_on": "ਸ੍ਵਰ ਚਿੰਨ੍ਹ: ਚਾਲੂ",
+    "vowel_marks_off": "ਸ੍ਵਰ ਚਿੰਨ੍ਹ: ਬੰਦ",
+    "edit_transliteration_lang_aria": "{term} ਲਈ {lang} ਲਿਪੀਅੰਤਰਨ ਸੋਧੋ",
+    "transliteration_placeholder": "ਉਚਾਰਨ ਸੇਧ"
   },
   "text_tools": {
     "click_to_add": "ਕਲਿੱਕ ਕਰੋ ਨੂੰ ਜੋੜੋ ਨੂੰ ਸ਼ਬਦਕੋਸ਼",
@@ -15821,7 +15831,9 @@
     "check_study_extra": "ਕੁਝ ਕਾਰਡਾਂ ਲਈ ਕੋਈ ਢੁੱਕਵਾਂ ਕੁਇਜ਼ ਮੇਲ ਨਹੀਂ ਹੈ। ਤੁਸੀਂ ਫਿਰ ਵੀ ਉਨ੍ਹਾਂ ਕਾਰਡਾਂ ਦਾ ਅਧਿਐਨ ਕਰ ਸਕਦੇ ਹੋ।",
     "check_open_study": "ਅਧਿਐਨ ਮੋਡ ਵਿੱਚ ਜਾਓ",
     "no_score_round": "ਇਸ ਦੌਰ ਵਿੱਚ ਕੋਈ ਸਕੋਰ ਨਹੀਂ",
-    "corrected_check": "ਇਸ ਵਾਰ ਸਹੀ ਹੈ। ਤੁਸੀਂ ਪਹਿਲਾਂ ਦੀ ਇੱਕ ਗ਼ਲਤੀ ਸੁਧਾਰ ਲਈ।"
+    "corrected_check": "ਇਸ ਵਾਰ ਸਹੀ ਹੈ। ਤੁਸੀਂ ਪਹਿਲਾਂ ਦੀ ਇੱਕ ਗ਼ਲਤੀ ਸੁਧਾਰ ਲਈ।",
+    "field_transliteration": "ਲਿਪੀਅੰਤਰਨ",
+    "field_vowel_marks": "ਸ੍ਵਰ ਚਿੰਨ੍ਹ"
   },
   "language_selector": {
     "search_placeholder": "ਭਾਸ਼ਾ ਦਾ ਨਾਂ ਦਰਜ ਕਰੋ…",
@@ -16118,7 +16130,8 @@
     "picture_print_instructions": "ਹਰ ਸ਼ਬਦ ਦੇ ਨਾਲ ਮੇਲ ਖਾਂਦੀ ਤਸਵੀਰ ਜਾਂ ਪਰਿਭਾਸ਼ਾ ਦਾ ਅੱਖਰ ਲਿਖੋ।",
     "picture_unavailable": "ਤਸਵੀਰ ਉਪਲਬਧ ਨਹੀਂ",
     "pictures": "ਤਸਵੀਰਾਂ",
-    "restart_all": "ਸਾਰੇ ਜੋੜੇ ਦੁਬਾਰਾ ਸ਼ੁਰੂ ਕਰੋ"
+    "restart_all": "ਸਾਰੇ ਜੋੜੇ ਦੁਬਾਰਾ ਸ਼ੁਰੂ ਕਰੋ",
+    "language_instructions": "ਇੱਕ ਸ਼ਬਦ ਚੁਣੋ, ਫਿਰ ਉਸ ਨੂੰ ਉਸ ਦੇ ਅਨੁਵਾਦ ਨਾਲ ਮਿਲਾਓ।"
   },
   "baking": {
     "title": "ਬੇਕਿੰਗ ਪ੍ਰਯੋਗਸ਼ਾਲਾ",
@@ -24731,7 +24744,8 @@
     "assessment_package_blocked": "{format} ਨਿਰਯਾਤ ਰੁਕ ਗਿਆ। ਗੁੰਮ ਪ੍ਰਸ਼ਨਾਂ, ਵਿਕਲਪਾਂ ਜਾਂ ਜਵਾਬ ਕੁੰਜੀਆਂ ਲਈ ਪ੍ਰਸ਼ਨ {positions} ਦੀ ਸਮੀਖਿਆ ਕਰੋ। ਕੋਈ ਗ੍ਰੇਡਡ ਪੈਕੇਜ ਡਾਊਨਲੋਡ ਨਹੀਂ ਹੋਇਆ।",
     "assessment_package_skipped": "{format} ਨੇ ਪ੍ਰਸ਼ਨ {positions} ਛੱਡ ਦਿੱਤੇ। ਆਯਾਤ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ ਪ੍ਰਸ਼ਨ, ਵਿਕਲਪ ਅਤੇ ਜਵਾਬ ਕੁੰਜੀਆਂ ਦੀ ਜਾਂਚ ਕਰੋ।",
     "assessment_package_summary": "{format} ਨੇ {total} ਸਰੋਤ ਆਈਟਮਾਂ ਵਿੱਚੋਂ {emitted} ਇੰਟਰਐਕਟਿਵ ਪ੍ਰਸ਼ਨ ਤਿਆਰ ਕੀਤੇ। {omitted} ਛੱਡ ਦਿੱਤੇ ਗਏ। ਆਯਾਤ ਤੋਂ ਬਾਅਦ ਪੈਕੇਜ ਦੀ ਜਾਂਚ ਕਰੋ।",
-    "h5p_manual_positions": "ਚੁਣੇ ਗਏ ਗ੍ਰੇਡਿੰਗ ਨਿਯਮਾਂ ਨੂੰ ਬਰਕਰਾਰ ਰੱਖਣ ਲਈ H5P ਪ੍ਰਸ਼ਨ {positions} ਲਈ ਅਧਿਆਪਕ ਦੀ ਸਮੀਖਿਆ ਲੋੜੀਂਦੀ ਹੈ।"
+    "h5p_manual_positions": "ਚੁਣੇ ਗਏ ਗ੍ਰੇਡਿੰਗ ਨਿਯਮਾਂ ਨੂੰ ਬਰਕਰਾਰ ਰੱਖਣ ਲਈ H5P ਪ੍ਰਸ਼ਨ {positions} ਲਈ ਅਧਿਆਪਕ ਦੀ ਸਮੀਖਿਆ ਲੋੜੀਂਦੀ ਹੈ।",
+    "word_list_col_transliteration": "ਲਿਪੀਅੰਤਰਨ"
   },
   "export_status": {
     "lib_loading": "ਕੰਪਰੈਸ਼ਨ ਲਾਇਬ੍ਰੇਰੀ ਲੋਡ ਹੋ ਰਹੀ ਹੈ...",

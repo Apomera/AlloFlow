@@ -15709,7 +15709,17 @@
     "study_sheet_fold_note": "অর্থগুলো লুকাতে ড্যাশ দেওয়া রেখা বরাবর পাতাটি পেছনে ভাঁজ করুন। প্রতিটি অর্থ বলুন, তারপর মিলিয়ে দেখুন।",
     "study_sheet_customize_label": "পড়ার পাতা কাস্টমাইজ করুন",
     "study_sheet_customize": "কাস্টমাইজ",
-    "study_sheet_options": "পড়ার পাতায় দেখান"
+    "study_sheet_options": "পড়ার পাতায় দেখান",
+    "study_sheet_transliteration": "প্রতিবর্ণীকরণ",
+    "study_sheet_vowel_marks": "স্বরচিহ্ন",
+    "transliteration_label": "প্রতিবর্ণীকরণ",
+    "transliteration_edit_aria": "{term}-এর প্রতিবর্ণীকরণ",
+    "transliteration_on": "প্রতিবর্ণীকরণ: চালু",
+    "transliteration_off": "প্রতিবর্ণীকরণ: বন্ধ",
+    "vowel_marks_on": "স্বরচিহ্ন: চালু",
+    "vowel_marks_off": "স্বরচিহ্ন: বন্ধ",
+    "edit_transliteration_lang_aria": "{term}-এর {lang} প্রতিবর্ণীকরণ সম্পাদনা করুন",
+    "transliteration_placeholder": "উচ্চারণ নির্দেশিকা"
   },
   "text_tools": {
     "click_to_add": "ক্লিক করুন যোগ করুন এর শব্দকোষ",
@@ -15830,7 +15840,9 @@
     "check_study_extra": "কিছু কার্ডের জন্য কোনো উপযুক্ত কুইজ মিল নেই। আপনি তবুও সেই কার্ডগুলো অধ্যয়ন করতে পারেন।",
     "check_open_study": "অধ্যয়ন মোডে যান",
     "no_score_round": "এই রাউন্ডে কোনো স্কোর নেই",
-    "corrected_check": "এবার সঠিক হয়েছে। আপনি আগের একটি ভুল সংশোধন করেছেন।"
+    "corrected_check": "এবার সঠিক হয়েছে। আপনি আগের একটি ভুল সংশোধন করেছেন।",
+    "field_transliteration": "প্রতিবর্ণীকরণ",
+    "field_vowel_marks": "স্বরচিহ্ন"
   },
   "language_selector": {
     "search_placeholder": "ভাষার নাম লিখুন…",
@@ -16127,7 +16139,8 @@
     "picture_print_instructions": "প্রতিটি শব্দের পাশে মিল থাকা ছবি বা সংজ্ঞার অক্ষরটি লেখো।",
     "picture_unavailable": "ছবি উপলব্ধ নয়",
     "pictures": "ছবিসমূহ",
-    "restart_all": "সব জোড়া পুনরায় শুরু করো"
+    "restart_all": "সব জোড়া পুনরায় শুরু করো",
+    "language_instructions": "একটি শব্দ বেছে নিন, তারপর সেটির সঠিক অনুবাদের সাথে মেলান।"
   },
   "baking": {
     "title": "বেকিং ল্যাব",
@@ -24740,7 +24753,8 @@
     "assessment_package_blocked": "{format} রপ্তানি বন্ধ হয়েছে। প্রশ্নপত্রের লেখা, বিকল্প বা উত্তরমালা অনুপস্থিত কি না তা দেখতে প্রশ্ন {positions} পর্যালোচনা করুন। কোনো নম্বরযুক্ত প্যাকেজ ডাউনলোড করা হয়নি।",
     "assessment_package_skipped": "{format} প্রশ্ন {positions} বাদ দিয়েছে। আমদানি করার আগে প্রশ্ন, বিকল্প এবং উত্তরমালা পরীক্ষা করুন।",
     "assessment_package_summary": "{format} মোট {total}টি উৎস আইটেম থেকে {emitted}টি ইন্টারেক্টিভ প্রশ্ন প্রস্তুত করেছে। {omitted}টি বাদ দেওয়া হয়েছে। আমদানির পরে প্যাকেজটি পরীক্ষা করুন।",
-    "h5p_manual_positions": "নির্বাচিত নম্বর প্রদানের নিয়ম বজায় রাখতে H5P প্রশ্ন {positions}-এর জন্য শিক্ষকের পর্যালোচনা প্রয়োজন।"
+    "h5p_manual_positions": "নির্বাচিত নম্বর প্রদানের নিয়ম বজায় রাখতে H5P প্রশ্ন {positions}-এর জন্য শিক্ষকের পর্যালোচনা প্রয়োজন।",
+    "word_list_col_transliteration": "প্রতিবর্ণীকরণ"
   },
   "export_status": {
     "lib_loading": "Compression library লোড করুন...",

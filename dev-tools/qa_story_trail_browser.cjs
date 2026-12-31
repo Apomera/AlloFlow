@@ -613,6 +613,120 @@ async function runBrowserQa(opts = {}) {
 
       await context.close();
     }
+
+    // 3. Wave 31–32 Permanent Visual & Interactive Guards (Living Cottage keepsakes, Windowbox & Porch Garden/Notice Post, Slide-to-Blend Rail)
+    {
+      const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+      const page = await context.newPage();
+      const pageErrors = [];
+      page.on('pageerror', (err) => pageErrors.push(String(err && err.message ? err.message : err)));
+      await page.addInitScript(() => {
+        try {
+          window.localStorage.setItem('alloflow-story-trail-cottage/1', JSON.stringify({
+            version: 1, day: 4, companion: 'pip', wallPalette: 'parchment', weatherPref: 'sunny-meadow',
+            unlockedIds: ['brass-lamp', 'tea-set', 'storybook-shelf'],
+            unlockedRooms: { porch: true, observatory: false },
+            placed: {},
+            storyGarden: {
+              seeds: { clover: 2 },
+              plots: [
+                { cropId: 'clover', stage: 0 },
+                { cropId: 'honeybell', stage: 1 },
+                { cropId: 'lantern-fern', stage: 2 },
+                { cropId: 'starberry', stage: 3 },
+                null,
+                null,
+              ],
+              harvested: {},
+              hearts: {},
+              noticesClaimed: [],
+              crafted: ['pressed-garland', 'herbal-kettle', 'starlight-bouquet'],
+            },
+          }));
+        } catch (_e) {}
+      });
+      await page.goto(`${baseUrl}/packets-story-trail.html`, { waitUntil: 'networkidle' });
+      await page.waitForSelector('.st-cottage-svg', { timeout: 15000 });
+      await page.waitForTimeout(100);
+      const cottageW31 = await page.evaluate(() => ({
+        keepsakes: document.querySelectorAll('[data-st-cottage-keepsake]').length,
+        windowGarden: !!document.querySelector('[data-st-cottage-window-garden="1"]'),
+      }));
+      const cottageMetrics = await inspectPageMetrics(page);
+      pushCheck('story-trail/wave31-32:living-cottage-keepsakes-and-windowbox',
+        pageErrors.length === 0 && cottageW31.keepsakes === 3 && cottageW31.windowGarden && cottageMetrics.overflowPx <= 1 && cottageMetrics.svgInlineStyleCount === 0,
+        { pageErrors, ...cottageW31, overflowPx: cottageMetrics.overflowPx, svgInlineStyleCount: cottageMetrics.svgInlineStyleCount });
+
+      // Switch to Front Porch and verify living raised garden bed + wooden notice post
+      const porchBtn = page.locator('.st-room-tab', { hasText: /Front Porch/i }).first();
+      await porchBtn.click();
+      await page.waitForSelector('.st-porch-svg', { timeout: 10000 });
+      await page.waitForTimeout(80);
+      const porchW32 = await page.evaluate(() => ({
+        gardenBed: !!document.querySelector('[data-st-porch-garden-bed="1"]'),
+        noticePost: !!document.querySelector('[data-st-porch-notice-post="1"]'),
+      }));
+      const porchMetrics = await inspectPageMetrics(page);
+      pushCheck('story-trail/wave31-32:porch-garden-bed-and-notice-post',
+        pageErrors.length === 0 && porchW32.gardenBed && porchW32.noticePost && porchMetrics.overflowPx <= 1 && porchMetrics.svgInlineStyleCount === 0,
+        { pageErrors, ...porchW32, overflowPx: porchMetrics.overflowPx, svgInlineStyleCount: porchMetrics.svgInlineStyleCount });
+      const outPorch = path.join(screenshotDir, 'porch_living_garden_desktop.png');
+      await page.locator('.st-hero-frame').screenshot({ path: outPorch });
+      screenshots.push(outPorch);
+
+      // Verify Slide-to-Blend Finger-Sweep Rail + Hear sweep tip live in Phonics Trail
+      await page.locator('[data-st-action="start-trail"]').first().click();
+      await page.waitForSelector('[data-st-choice]', { timeout: 10000 });
+      const chLoc = page.locator('[data-st-choice]');
+      const chCount = await chLoc.count();
+      for (let ci = 0; ci < chCount; ci++) {
+        if ((await page.locator('[data-st-blend-rail="1"]').count()) > 0) break;
+        await chLoc.nth(ci).click();
+        await page.waitForTimeout(60);
+      }
+      await page.waitForSelector('[data-st-blend-slider="1"]', { timeout: 10000 });
+      await page.evaluate(() => {
+        const sl = document.querySelector('[data-st-blend-slider="1"]');
+        if (sl) { sl.value = '2'; sl.dispatchEvent(new Event('input', { bubbles: true })); }
+      });
+      await page.waitForTimeout(60);
+      const railW32 = await page.evaluate(() => ({
+        railPresent: !!document.querySelector('[data-st-blend-rail="1"]'),
+        tipBtn: !!document.querySelector('[data-st-hear-blend-rail="1"]'),
+        litBeads: document.querySelectorAll('[data-st-bead-lit="1"]').length,
+      }));
+      const railMetrics = await inspectPageMetrics(page);
+      pushCheck('story-trail/wave31-32:slide-to-blend-finger-rail',
+        pageErrors.length === 0 && railW32.railPresent && railW32.tipBtn && railW32.litBeads === 2 && railMetrics.overflowPx <= 1 && railMetrics.svgInlineStyleCount === 0,
+        { pageErrors, ...railW32, overflowPx: railMetrics.overflowPx, svgInlineStyleCount: railMetrics.svgInlineStyleCount });
+
+      // Wave 33: Multi-paragraph Fluent passage (read45) + Calm Fluency Check panel
+      await page.goto(`${baseUrl}/packets-story-trail.html?w33=1#listening=read45`, { waitUntil: 'networkidle' });
+      await page.waitForSelector('[data-st-action="listen-library"]', { timeout: 15000 });
+      await page.locator('[data-st-action="listen-library"]').first().click();
+      await page.waitForSelector('dialog[open].st-listen-room', { timeout: 10000 });
+      await page.waitForSelector('[data-st-open-fluency="1"]', { timeout: 10000 });
+      await page.locator('[data-st-open-fluency="1"]').click();
+      await page.waitForTimeout(80);
+      const w33 = await page.evaluate(() => {
+        const dlg = document.querySelector('dialog[open].st-listen-room');
+        const panel = dlg && dlg.querySelector('[data-st-fluency-panel="1"]');
+        return {
+          listeningId: dlg ? dlg.dataset.stListening : '',
+          paraBreaks: dlg ? dlg.querySelectorAll('.st-reading-row.st-para-break').length : 0,
+          panelVisible: !!(panel && !panel.hidden),
+          rubricChips: panel ? panel.querySelectorAll('[data-st-fluency-rubric-item]').length : 0,
+        };
+      });
+      const w33Metrics = await inspectPageMetrics(page);
+      pushCheck('story-trail/wave33:fluent-read45-and-calm-fluency-panel',
+        pageErrors.length === 0 && w33.listeningId === 'read45' && w33.paraBreaks === 2 && w33.panelVisible && w33.rubricChips === 3 && w33Metrics.overflowPx <= 1 && w33Metrics.svgInlineStyleCount === 0,
+        { pageErrors, ...w33, overflowPx: w33Metrics.overflowPx, svgInlineStyleCount: w33Metrics.svgInlineStyleCount });
+      const outW33 = path.join(screenshotDir, 'fluency_panel_read45_desktop.png');
+      await page.locator('dialog[open].st-listen-room').screenshot({ path: outW33 });
+      screenshots.push(outW33);
+      await context.close();
+    }
   } finally {
     if (browser) await browser.close();
     await new Promise((resolve) => server.close(resolve));

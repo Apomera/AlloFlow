@@ -3626,7 +3626,22 @@ The first answer omitted these saved glossary terms: ${JSON.stringify(omitted)}.
     if (missing(retry.text).length) throw new Error("The passage translation omitted required glossary terms.");
     return retry;
   };
+  const glossaryLangUsesNonLatin = (language) => {
+    const s = String(language || "").trim().toLowerCase();
+    if (!s) return false;
+    return /^(?:ar|he|iw|fa|prs|ur|ps|sd|ug|dv|yi|zh|cmn|yue|ja|ko|ru|uk|bg|sr|mk|be|el|hi|bn|mr|ne|gu|pa|ta|te|kn|ml|si|as|or|th|lo|km|my|ka|hy|am|ti|bo|dz)(?:[-_\s(]|$)/.test(s) || /\b(?:arabic|hebrew|farsi|persian|dari|urdu|pashto|yiddish|chinese|mandarin|cantonese|japanese|korean|russian|ukrainian|greek|hindi|bengali|marathi|nepali|gujarati|punjabi|tamil|telugu|kannada|malayalam|thai|lao|khmer|burmese|amharic|tigrinya|georgian|armenian|tibetan)\b/.test(s);
+  };
+  const glossaryIsHebrew = (language) => /^(?:he|iw)(?:[-_\s(]|$)|\bhebrew\b/i.test(String(language || "").trim());
+  const glossaryTranslationUsable = (value) => {
+    if (typeof value === "string") return !!value.trim();
+    if (value && typeof value === "object" && !Array.isArray(value)) {
+      return [value.term, value.word, value.definition, value.def, value.meaning, value.text, value.translation].some((part) => typeof part === "string" && part.trim());
+    }
+    return false;
+  };
   const glossaryTargets = [...nativeGlossary ? [] : [primaryLanguage], ...companionEnabled ? [companionTarget] : []].filter((language, index, languages) => (nativeGlossary ? !sameLanguage(language, primaryLanguage) : !sameLanguage(language, "English")) && languages.findIndex((candidate) => sameLanguage(candidate, language)) === index);
+  const glossaryNonLatinTargets = glossaryTargets.filter(glossaryLangUsesNonLatin);
+  const glossaryHebrewTarget = nativeGlossary && glossaryIsHebrew(primaryLanguage) || glossaryTargets.some(glossaryIsHebrew);
   let prompt = "";
   let primaryPassageTerms = [];
   if (item.type === "simplified") {
@@ -3647,10 +3662,10 @@ The first answer omitted these saved glossary terms: ${JSON.stringify(omitted)}.
               Translate this ${glossaryBaseLanguage} glossary into ${primaryLanguage}.
               Input Data: ${dataStr}
               For every row:
-              1. Translate "term" and "def" into ${primaryLanguage}. Preserve their meaning; do not simplify or substitute unrelated vocabulary.
+              1. Translate "term" and "def" into ${primaryLanguage}. Preserve their meaning; do not simplify or substitute unrelated vocabulary.${glossaryLangUsesNonLatin(primaryLanguage) ? ` Because ${primaryLanguage} uses a non-Latin script, also include a separate "transliteration" field with a clear Latin pronunciation guide for "term" (never inside "term" or "def").` : ""}${glossaryIsHebrew(primaryLanguage) ? ' For Hebrew terms, include standard nikud (vowel marks) in "term".' : ""}
               2. Set termLanguage, definitionLanguage and baseLanguage to ${JSON.stringify(primaryLanguage)} and glossaryLanguageSchemaVersion to 1.
-              3. ${companionEnabled ? `Add a translations entry for ${companionTarget}, containing both translated term and definition as "Term: Definition".` : "Do not add any translation columns or a second-language version."}
-              4. Preserve existing unrelated named translation entries exactly. Do not add an entry for the new base language or any unrequested language.
+              3. ${companionEnabled ? glossaryLangUsesNonLatin(companionTarget) ? `Add a translations entry for ${companionTarget} as an object {"term":"native script term","definition":"translated definition","transliteration":"Latin pronunciation guide"} (keep pronunciation strictly in "transliteration"${glossaryIsHebrew(companionTarget) ? ", and include standard nikud on Hebrew terms" : ""}).` : `Add a translations entry for ${companionTarget}, containing both translated term and definition as "Term: Definition".` : "Do not add any translation columns or a second-language version."}
+              4. Preserve existing unrelated named translation entries exactly (whether string or structured object). Do not add an entry for the new base language or any unrequested language.
               5. Preserve row order, row count, IDs, illustration placeholders, sourceTerm and sourceLanguage exactly. Do not regenerate audio, pronunciation, dictionary evidence, or word roots from the old base words.
               Put the updated JSON array in "translatedData".
           ` : `
@@ -3660,8 +3675,8 @@ The first answer omitted these saved glossary terms: ${JSON.stringify(omitted)}.
               For every item in the array:
               1. Keep the "term" and "def" fields in English.
               2. ADD or UPDATE the "translations" object for EACH of these requested languages: ${JSON.stringify(glossaryTargets)}.
-              3. Format for translation field: "TranslatedTerm: TranslatedDefinition".
-              4. Preserve all existing named-language entries unless that entry is one of the requested languages. If the list is empty, keep the English base without adding a redundant English translation.
+              3. ${glossaryNonLatinTargets.length ? `For non-Latin languages (${glossaryNonLatinTargets.join(", ")}), format each entry as {"term":"Native Script Term","definition":"Translated Definition","transliteration":"Latin pronunciation guide"} keeping pronunciation strictly in "transliteration"${glossaryHebrewTarget ? " (and include standard nikud on Hebrew terms)" : ""}. For Latin-script languages, use "TranslatedTerm: TranslatedDefinition".` : 'Format for translation field: "TranslatedTerm: TranslatedDefinition".'}
+              4. Preserve all existing named-language entries (whether string or structured object) unless that entry is one of the requested languages. If the list is empty, keep the English base without adding a redundant English translation.
               Put the updated JSON array in "translatedData".
           `;
   } else if (item.type === "quiz") {
@@ -3763,7 +3778,7 @@ ${companion.text}`;
           }
           for (const language of glossaryTargets) {
             const key = Object.keys(namedTranslations).find((candidate) => sameLanguage(candidate, language));
-            if (!key || typeof namedTranslations[key] !== "string" || !namedTranslations[key].trim()) throw new Error(`The glossary translation omitted ${language}.`);
+            if (!key || !glossaryTranslationUsable(namedTranslations[key])) throw new Error(`The glossary translation omitted ${language}.`);
             if (key !== language) {
               namedTranslations[language] = namedTranslations[key];
               delete namedTranslations[key];

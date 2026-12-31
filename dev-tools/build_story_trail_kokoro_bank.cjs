@@ -28,6 +28,7 @@ const WAVE6_CUES_FILE = path.join(__dirname, 'story_trail_wave6_cues_en.json');
 const WAVE7_CUES_FILE = path.join(__dirname, 'story_trail_wave7_cues_en.json');
 const BADGES_GOALS_FILE = path.join(__dirname, 'story_trail_badges_goals_en.json');
 const READ4_9_FILE = path.join(__dirname, 'story_trail_read4_9_en.json');
+const PASSAGES_EXT_FILE = path.join(__dirname, 'story_trail_passages_ext_en.json');
 const LISTENING_EXT_MATH_SENT_FILE = path.join(__dirname, 'story_trail_listening_ext_math_sent_en.json');
 const LISTENING_EXT_QUESTIONS_FILE = path.join(__dirname, 'story_trail_listening_ext_questions_en.json');
 const READING_TIPS_FILE = path.join(__dirname, 'story_trail_reading_tips_en.json');
@@ -817,6 +818,23 @@ function buildPayload() {
       durationsMs: Array.isArray(entry.durationsMs) ? entry.durationsMs : [],
     };
   }
+  const rawPassagesExt = readJson(PASSAGES_EXT_FILE);
+  const rawPassExtMap = rawPassagesExt && rawPassagesExt.passages && typeof rawPassagesExt.passages === 'object' ? rawPassagesExt.passages : {};
+  const passagesExt = {};
+  const missingPassagesExt = [];
+  for (let pri = 31; pri <= 45; pri++) {
+    const pid = 'read' + pri;
+    const entry = rawPassExtMap[pid];
+    if (!entry || !Array.isArray(entry.clips) || !entry.clips.length || !entry.clips.every(isAudioUri)) {
+      missingPassagesExt.push(pid);
+      continue;
+    }
+    passagesExt[pid] = {
+      clips: entry.clips.map((u) => u.trim()),
+      marks: Array.isArray(entry.marks) ? entry.marks : [],
+      durationsMs: Array.isArray(entry.durationsMs) ? entry.durationsMs : [],
+    };
+  }
   const rawMathSentExt = readJson(LISTENING_EXT_MATH_SENT_FILE);
   const rawMathSentPassages = rawMathSentExt && rawMathSentExt.passages && typeof rawMathSentExt.passages === 'object' ? rawMathSentExt.passages : {};
   const expectedMathSentIds = [
@@ -1128,6 +1146,9 @@ function buildPayload() {
   if (missingGardenAudio.length) {
     throw new Error('Missing pre-recorded gardenAudio clips: ' + missingGardenAudio.join(', '));
   }
+  if (missingPassagesExt.length) {
+    throw new Error('Missing pre-recorded passagesExt clips: ' + missingPassagesExt.join(', '));
+  }
 
   const sentences = Object.fromEntries(Object.entries(PHONICS_SENTENCE_CLIPS).map(([w, clip]) => [w, rawDi.metadata[clip].text]));
   return {
@@ -1158,6 +1179,7 @@ function buildPayload() {
       morphExplains,
       listening: library.clips,
       listeningExt,
+      passagesExt,
       listeningQuestionsExt,
       listeningQuestionsExtAt,
       readingTips,
@@ -1210,6 +1232,7 @@ function makeBundles(payload, primary, support) {
       bookBlurbs: payload.bookBlurbs,
       cottageGuides: payload.cottageGuides,
       gardenAudio: payload.gardenAudio },
+    passages_ext: { passagesExt: payload.passagesExt },
     books: { books: payload.books, booksAt: payload.booksAt,
       questions: payload.questions, questionsAt: payload.questionsAt },
     harbor: { harbor: payload.harbor, harborAt: payload.harborAt },

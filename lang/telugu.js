@@ -15700,7 +15700,17 @@
     "study_sheet_fold_note": "అర్థాలను దాచడానికి డ్యాష్ గీత వెంట పేజీని వెనక్కి మడవండి. ప్రతి అర్థాన్ని చెప్పండి, తర్వాత సరిచూసుకోండి.",
     "study_sheet_customize_label": "అధ్యయన షీట్‌ను అనుకూలీకరించండి",
     "study_sheet_customize": "అనుకూలీకరించండి",
-    "study_sheet_options": "అధ్యయన షీట్‌పై చూపించు"
+    "study_sheet_options": "అధ్యయన షీట్‌పై చూపించు",
+    "study_sheet_transliteration": "లిప్యంతరీకరణ",
+    "study_sheet_vowel_marks": "అచ్చు గుర్తులు",
+    "transliteration_label": "లిప్యంతరీకరణ",
+    "transliteration_edit_aria": "{term} కోసం లిప్యంతరీకరణ",
+    "transliteration_on": "లిప్యంతరీకరణ: ఆన్",
+    "transliteration_off": "లిప్యంతరీకరణ: ఆఫ్",
+    "vowel_marks_on": "అచ్చు గుర్తులు: ఆన్",
+    "vowel_marks_off": "అచ్చు గుర్తులు: ఆఫ్",
+    "edit_transliteration_lang_aria": "{term} కోసం {lang} లిప్యంతరీకరణను సవరించండి",
+    "transliteration_placeholder": "ఉచ్చారణ మార్గదర్శి"
   },
   "text_tools": {
     "click_to_add": "క్లిక్ చేయి కు జోడించు కు పదకోశం",
@@ -15821,7 +15831,9 @@
     "check_study_extra": "కొన్ని కార్డులకు సరైన క్విజ్ జత లేదు. మీరు ఆ కార్డులను ఇంకా అధ్యయనం చేయవచ్చు.",
     "check_open_study": "అధ్యయన మోడ్‌కు మారండి",
     "no_score_round": "ఈ రౌండ్‌లో స్కోర్ లేదు",
-    "corrected_check": "ఈసారి సరియైనది. మీరు మునుపటి తప్పును సరిదిద్దారు."
+    "corrected_check": "ఈసారి సరియైనది. మీరు మునుపటి తప్పును సరిదిద్దారు.",
+    "field_transliteration": "లిప్యంతరీకరణ",
+    "field_vowel_marks": "అచ్చు గుర్తులు"
   },
   "language_selector": {
     "search_placeholder": "భాష పేరు నమోదు చేయండి…",
@@ -16118,7 +16130,8 @@
     "picture_print_instructions": "ప్రతి పదం పక్కన సరిపోలే చిత్రం లేదా నిర్వచనం యొక్క అక్షరాన్ని రాయండి.",
     "picture_unavailable": "చిత్రం అందుబాటులో లేదు",
     "pictures": "చిత్రాలు",
-    "restart_all": "అన్ని జతలను మళ్ళీ ప్రారంభించండి"
+    "restart_all": "అన్ని జతలను మళ్ళీ ప్రారంభించండి",
+    "language_instructions": "ఒక పదాన్ని ఎంచుకుని, దాని అనువాదంతో జత చేయండి."
   },
   "baking": {
     "title": "Baking ప్రయోగశాల",
@@ -24739,7 +24752,8 @@
     "assessment_package_blocked": "{format} ఎగుమతి నిలిపివేయబడింది. తప్పిపోయిన ప్రశ్నలు, ఎంపికలు లేదా జవాబు కీల కోసం {positions} ప్రశ్నలను సమీక్షించండి. గ్రేడెడ్ ప్యాకేజీ ఏదీ డౌన్‌లోడ్ చేయబడలేదు.",
     "assessment_package_skipped": "{format} {positions} ప్రశ్నలను దాటవేసింది. దిగుమతి చేయడానికి ముందు ప్రశ్నలు, ఎంపికలు మరియు జవాబు కీలను తనిఖీ చేయండి.",
     "assessment_package_summary": "{format} {total} మూల అంశాల నుండి {emitted} ఇంటరాక్టివ్ ప్రశ్నలను సిద్ధం చేసింది. {omitted} దాటవేయబడ్డాయి. దిగుమతి చేసిన తర్వాత ప్యాకేజీని తనిఖీ చేయండి.",
-    "h5p_manual_positions": "ఎంచుకున్న గ్రేడింగ్ నియమాలను కాపాడుకోవడానికి H5P ప్రశ్నలు {positions} ఉపాధ్యాయుల సమీక్ష అవసరం."
+    "h5p_manual_positions": "ఎంచుకున్న గ్రేడింగ్ నియమాలను కాపాడుకోవడానికి H5P ప్రశ్నలు {positions} ఉపాధ్యాయుల సమీక్ష అవసరం.",
+    "word_list_col_transliteration": "లిప్యంతరీకరణ"
   },
   "export_status": {
     "lib_loading": "సంపీడన లైబ్రరీ లోడ్ అవుతోంది...",

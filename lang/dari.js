@@ -15623,7 +15623,17 @@
     "study_sheet_fold_note": "برای پنهان کردن معناها، صفحه را در امتداد خط‌چین به عقب قات کنید. هر معنا را بگویید، سپس بررسی کنید.",
     "study_sheet_customize_label": "سفارشی‌سازی برگهٔ مطالعه",
     "study_sheet_customize": "سفارشی‌سازی",
-    "study_sheet_options": "نمایش در برگهٔ مطالعه"
+    "study_sheet_options": "نمایش در برگهٔ مطالعه",
+    "study_sheet_transliteration": "تلفظ لاتین",
+    "study_sheet_vowel_marks": "اعراب و حرکات",
+    "transliteration_label": "تلفظ لاتین",
+    "transliteration_edit_aria": "تلفظ لاتین برای {term}",
+    "transliteration_on": "تلفظ لاتین: روشن",
+    "transliteration_off": "تلفظ لاتین: خاموش",
+    "vowel_marks_on": "اعراب: روشن",
+    "vowel_marks_off": "اعراب: خاموش",
+    "edit_transliteration_lang_aria": "ویرایش تلفظ لاتین {lang} برای {term}",
+    "transliteration_placeholder": "تلفظ با حروف لاتین"
   },
   "lesson_plan": {
     "toast_drafting_plan": "در حال تهیه پلان درس...",
@@ -20752,7 +20762,8 @@
     "picture_print_instructions": "حرف تصویر یا تعریف مطابق را کنار هر کلمه بنویسید.",
     "picture_unavailable": "تصویر در دسترس نیست",
     "pictures": "تصاویر",
-    "restart_all": "آغاز دوبارهٔ همهٔ جفت‌ها"
+    "restart_all": "آغاز دوبارهٔ همهٔ جفت‌ها",
+    "language_instructions": "یک کلمه را انتخاب کنید، سپس آن را با ترجمه‌اش جفت نمایید."
   },
   "review_game": {
     "title": "تحدی بازبینی",
@@ -21274,7 +21285,9 @@
     "check_study_extra": "برخی کارت‌ها تطابق مناسبی برای امتحان ندارند. شما هنوز هم می‌توانید آن کارت‌ها را مطالعه کنید.",
     "check_open_study": "تبدیل به حالت مطالعه",
     "no_score_round": "در این دور نمره‌ای وجود ندارد",
-    "corrected_check": "این بار درست است. شما یک اشتباه قبلی را اصلاح کردید."
+    "corrected_check": "این بار درست است. شما یک اشتباه قبلی را اصلاح کردید.",
+    "field_transliteration": "تلفظ لاتین",
+    "field_vowel_marks": "اعراب"
   },
   "timeline": {
     "title": "ابزار ایجاد دنباله",
@@ -29866,7 +29879,8 @@
     "assessment_package_blocked": "صادر کردن {format} متوقف شد. سوال‌های {positions} را برای نبود متن سوال، گزینه‌ها یا کلید جواب بررسی کنید. هیچ بسته نمره‌دار دانلود نشد.",
     "assessment_package_skipped": "{format} از سوال‌های {positions} عبور کرد. پیش از وارد کردن، متن سوال‌ها، گزینه‌ها و کلیدهای جواب را بررسی کنید.",
     "assessment_package_summary": "{format} تعداد {emitted} فعالیت تعاملی از مجموع {total} مورد اصلی آماده کرد. {omitted} مورد رد شد. پس از وارد کردن، بسته را بررسی کنید.",
-    "h5p_manual_positions": "سوال‌های H5P شماره {positions} برای حفظ قوانین نمره‌دهی انتخاب‌شده نیاز به بررسی معلم دارند."
+    "h5p_manual_positions": "سوال‌های H5P شماره {positions} برای حفظ قوانین نمره‌دهی انتخاب‌شده نیاز به بررسی معلم دارند.",
+    "word_list_col_transliteration": "تلفظ لاتین"
   },
   "export_status": {
     "lib_loading": "در حال بارگذاری کتابخانه فشرده‌سازی...",

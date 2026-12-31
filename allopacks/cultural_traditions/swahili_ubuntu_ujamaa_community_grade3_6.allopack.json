@@ -1,0 +1,819 @@
+{
+  "allopack": {
+    "spec": "0.1",
+    "title": "Harambee, Ujamaa & Storytelling — Swahili & African Community Traditions",
+    "author": "AlloFlow; AI-assisted draft authored for opt-in Grades 3–6 African cultural & Kiswahili linguistic UDL review (draft — awaiting cultural broker, native translator & educator review)",
+    "license": "CC-BY-4.0",
+    "language": "en",
+    "gradeLevel": "3rd–6th Grade",
+    "standards": "NCSS C3 Framework World Cultures & Global Connections (East African Swahili coastal heritage, Bantu noun-class morphology & Ubuntu/Harambee community ethics); ACTFL World-Readiness Standards; UDL Guidelines 3.0",
+    "createdAt": "2026-12-31T14:16:52.187Z",
+    "updatedAt": "2026-12-31T14:37:59.935Z",
+    "reviewStatus": "draft-awaiting-cultural-broker-and-translator",
+    "audienceNote": "Introduces 10 core Kiswahili community & nature words (Harambee, Ujamaa, Umoja, Ukarimu, Amani, Heshima, Upendo, Hadithi, Mazingira, Asante), showcases Bantu u- abstract-value noun prefixes and Indian Ocean Arabic-Swahili linguistic bridges (Amani, Heshima, Ukarimu, Hadithi), and respectfully connects Southern African Ubuntu (\"I am because we are\").",
+    "collection": "cultural-linguistic-religious-studies",
+    "catalogPool": "opt-in-cultural-traditions",
+    "tradition": "East African Swahili & Sub-Saharan African Community Traditions (Harambee, Ujamaa & Ubuntu)",
+    "languages": [
+      "English",
+      "Swahili"
+    ],
+    "pedagogicalFraming": "comparative-academic",
+    "artStylePlan": "Bold East African Tingatinga & Kanga Textile Print Illustration (joyful high-contrast enamel-bright colors, rhythmic geometric border motifs, sunlit baobab/acacia & coastal dhows, zero text or motto letters)",
+    "publicSchoolGuidance": "100% objective, descriptive cultural and linguistic study aligned with NCSS C3 and ACTFL standards; celebrates the rich linguistic diversity of East and Southern Africa.",
+    "reviewGate": {
+      "status": "awaiting-cultural-broker-and-translator",
+      "label": "Awaiting Cultural Broker & Native Translator Review",
+      "notice": "Draft AlloPack — Awaiting Cultural Broker & Native Translator Review: This AI-assisted draft has not yet been vetted by an East African cultural broker and native Kiswahili translator. Before classroom or community distribution, review cultural framing, script/diacritic accuracy, pronunciation, and community terminology with qualified reviewers.",
+      "requiredReviewers": [
+        "East African / Kiswahili Cultural Broker (Kenyan, Tanzanian & Swahili Coast Perspectives)",
+        "Native Kiswahili Translator & Bantu Linguistics Reviewer"
+      ],
+      "verificationChecklist": [
+        "Verify Kiswahili spelling, natural Kiswahili definitions, Bantu u- abstract-noun prefix notes, and pronunciation guides.",
+        "Confirm accurate distinction between East African Kiswahili (Harambee, Ujamaa, Umoja) and Southern African Nguni Ubuntu.",
+        "Verify Indian Ocean trade loanword pathways (Ukarimu/Karam, Amani/Amān, Hadithi/Ḥadīth) and Wangari Maathai reference.",
+        "Review upcoming Tingatinga & Kanga textile artwork brief prior to illustration generation."
+      ]
+    }
+  },
+  "sourceTopic": "Harambee, Ujamaa & Storytelling: Swahili & African Community Traditions",
+  "history": [
+    {
+      "id": "sw-directions",
+      "type": "directions",
+      "title": "Pull Together with Kiswahili Prefixes, Stories & Ubuntu",
+      "timestamp": "2026-12-31T14:16:52.187Z",
+      "data": {
+        "body": "**Due:** (your teacher will tell you)\n\nSpoken by over 150 million people across Kenya, Tanzania, Uganda, Rwanda, DR Congo, and the Indian Ocean coast, **Kiswahili** is one of the world’s great bridge languages! Look at how Kiswahili builds community value words by snapping the prefix **u-** right onto the front: **Umoja** (*unity* from *moja*, one), **Ujamaa** (*extended familyhood* from *jamaa*, family), and **Upendo** (*love/care* from *penda*, to love)!\n\n1. Read or listen to **Pulling Together Along the Swahili Coast & Across Africa**.\n2. Explore **Kiswahili Community & Nature Word Bank** — notice the **u-** prefix pattern and Indian Ocean word bridges, and play **Matching in Swahili mode** or **Crossword**!\n3. Keep **Kiswahili Prefixes & African Community Ethics** handy.\n4. Sort the everyday moments in **Sort Unity, Hospitality & Stewardship** and check **Why?**.\n5. Practice **Community & Prefix Talk Frames**, try the **Memory Cues**, complete the **Check-In**, and design a **Text-Free Kanga Pattern & Story Tile**!\n\n> **⏳ Draft — Awaiting Cultural Broker & Native Translator Review:** This AlloPack is an AI-assisted draft awaiting verification by an East African cultural broker and native Kiswahili translator before formal classroom or community distribution.",
+        "objectives": [
+          {
+            "id": "sw-goal-match",
+            "label": "Win Matching in Swahili or English mode with the Word Bank",
+            "kind": "game",
+            "gameType": "matching",
+            "resourceRef": "sw-glossary"
+          },
+          {
+            "id": "sw-goal-crossword",
+            "label": "Win Crossword with the Swahili Word Bank",
+            "kind": "game",
+            "gameType": "crossword",
+            "resourceRef": "sw-glossary"
+          },
+          {
+            "id": "sw-goal-xp",
+            "label": "Earn 20 XP",
+            "kind": "xp",
+            "amount": 20
+          },
+          {
+            "id": "sw-goal-prefix",
+            "label": "I explained how the Kiswahili u- prefix turns a root word into a community value",
+            "kind": "manual"
+          }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "sw-reading"
+          },
+          {
+            "resourceRef": "sw-glossary"
+          },
+          {
+            "resourceRef": "sw-anchor"
+          },
+          {
+            "resourceRef": "sw-sort"
+          },
+          {
+            "resourceRef": "sw-frames"
+          },
+          {
+            "resourceRef": "sw-memory"
+          },
+          {
+            "resourceRef": "sw-quiz"
+          },
+          {
+            "resourceRef": "sw-faq"
+          },
+          {
+            "resourceRef": "sw-challenge"
+          },
+          {
+            "resourceRef": "sw-udl-advice"
+          }
+        ]
+      },
+      "meta": "Grades 3–6 • Kiswahili Bantu prefixes, Indian Ocean bridges & Ubuntu"
+    },
+    {
+      "id": "sw-reading",
+      "type": "simplified",
+      "title": "Pulling Together Along the Swahili Coast & Across Africa",
+      "timestamp": "2026-12-31T14:16:52.187Z",
+      "data": "## Pulling Together Along the Swahili Coast & Across Africa\n\nImagine wooden *dhow* sailboats catching the monsoon breeze along the turquoise coast of East Africa, carrying spices, woven cloth, stories, and music between African ports and Indian Ocean neighbors. Out of centuries of Bantu-speaking coastal communities welcoming traders and travelers grew **Kiswahili** — a rhythmic, welcoming language whose very structure celebrates **connection**.\n\n### Snap On the Prefix `u-` to Build Big Ideas!\nKiswahili belongs to the **Bantu language family**, which builds word families using neat **front prefixes** instead of changing the end of a word:\n- **moja** (*one*) → **Umoja** (*unity* — standing together as one!)\n- **penda** (*to love*) → **Upendo** (*love and active care*)\n- **jamaa** (*family/relatives*) → **Ujamaa** (*extended familyhood & cooperative community*)\n- **karimu** (*generous*) → **Ukarimu** (*generous hospitality*)\n\n### Surprise Cross-Ocean Word Bridges\nBecause East African coastal cities like Zanzibar, Lamu, and Kilwa traded across the Indian Ocean for over a thousand years, Kiswahili also wove in warm Arabic loanwords — so if you studied our Arabic packs, you will recognize **Amani** (*peace*, from *amān*), **Ukarimu** (*generosity*, cousin of *Karam*!), **Heshima** (*respect*), and **Hadithi** (*story*)!\n\n### Harambee & Ubuntu: Community Strength\nAcross East Africa, neighbors shout **“Harambee!”** (*“All pull together!”*) when lifting a heavy roof beam, building a school, or planting trees side by side. Farther south, Zulu and Xhosa speakers share the sister philosophy of **Ubuntu** (*“I am because we are”*) — reminding every generation that human dignity grows brightest in community, storytelling (**Hadithi**), gratitude (**Asante**), and caring for our shared environment (**Mazingira**).",
+      "meta": "Grades 3–6 • Kiswahili morphology, coastal history & Ubuntu reading"
+    },
+    {
+      "id": "sw-glossary",
+      "type": "glossary",
+      "title": "Kiswahili Community & Nature Word Bank",
+      "timestamp": "2026-12-31T14:16:52.187Z",
+      "data": [
+        {
+          "term": "Harambee",
+          "def": "Pulling together as a community — pooling effort, time, and resources to build something bigger than one person could build alone.",
+          "tier": "Domain-Specific",
+          "pos": "noun",
+          "phoneticSpelling": "hah-rahm-BAY",
+          "syllables": [
+            "ha",
+            "ram",
+            "bee"
+          ],
+          "stressedSyllable": 2,
+          "example": "Neighbors organized a weekend harambee to paint the community library and plant shade trees.",
+          "translations": {
+            "Swahili": {
+              "term": "Harambee",
+              "definition": "Kushirikiana na kuvuta pamoja kwa manufaa ya jamii nzima.",
+              "transliteration": "hah-rahm-BAY"
+            }
+          },
+          "etymology": "Kenya’s national motto (\"All pull together!\") — traditionally sung rhythmically by sailors and builders lifting heavy loads in unison."
+        },
+        {
+          "term": "Ujamaa",
+          "def": "Extended familyhood and cooperative community — looking out for neighbors as kin and sharing mutual responsibility.",
+          "tier": "Academic",
+          "pos": "noun",
+          "phoneticSpelling": "oo-jah-MAA",
+          "syllables": [
+            "u",
+            "ja",
+            "maa"
+          ],
+          "stressedSyllable": 2,
+          "example": "Sharing harvests and tutoring neighborhood younger kids reflect the spirit of ujamaa.",
+          "translations": {
+            "Swahili": {
+              "term": "Ujamaa",
+              "definition": "Udugu, ushirikiano na kutunzana kama familia moja kubwa.",
+              "transliteration": "oo-jah-MAA"
+            }
+          },
+          "etymology": "Snaps the Bantu abstract-value prefix u- onto jamaa (family/gathering — itself echoing Arabic jamāʿah!).",
+          "roots": [
+            {
+              "root": "u- + jamaa",
+              "lang": "Swahili (Bantu)",
+              "meaning": "value prefix + family → cooperative familyhood",
+              "related": [
+                "Ujamaa",
+                "Jamaa (family)"
+              ]
+            }
+          ]
+        },
+        {
+          "term": "Umoja",
+          "def": "Unity — bringing diverse voices and talents together in harmony toward a common purpose.",
+          "tier": "Academic",
+          "pos": "noun",
+          "phoneticSpelling": "oo-MOH-jah",
+          "syllables": [
+            "u",
+            "mo",
+            "ja"
+          ],
+          "stressedSyllable": 1,
+          "example": "Even when players had different strengths, umoja carried their team forward.",
+          "translations": {
+            "Swahili": {
+              "term": "Umoja",
+              "definition": "Kuungana pamoja kwa amani na lengo moja.",
+              "transliteration": "oo-MOH-jah"
+            }
+          },
+          "etymology": "Combines abstract prefix u- + moja (the number one) → literally \"oneness / unity\"!",
+          "roots": [
+            {
+              "root": "u- + moja",
+              "lang": "Swahili (Bantu)",
+              "meaning": "value prefix + one → unity",
+              "related": [
+                "Umoja (unity)",
+                "Moja (one)"
+              ]
+            }
+          ]
+        },
+        {
+          "term": "Ukarimu",
+          "def": "Generosity and warm hospitality — welcoming guests openheartedly with food, shade, and kindness.",
+          "tier": "Academic",
+          "pos": "noun",
+          "phoneticSpelling": "oo-kah-REE-moo",
+          "syllables": [
+            "u",
+            "ka",
+            "ri",
+            "mu"
+          ],
+          "stressedSyllable": 2,
+          "example": "Offering cool mango juice and the shadiest seat on the veranda shows ukarimu.",
+          "translations": {
+            "Swahili": {
+              "term": "Ukarimu",
+              "definition": "Utoaji wa moyo mkunjufu na kuwakaribisha wageni kwa upendo.",
+              "transliteration": "oo-kah-REE-moo"
+            }
+          },
+          "etymology": "An awesome Indian Ocean bridge! Bantu prefix u- + karimu (generous — directly related to Arabic Karam كَرَم)!",
+          "roots": [
+            {
+              "root": "u- + karimu",
+              "lang": "Swahili–Arabic bridge",
+              "meaning": "value prefix + generous → hospitality",
+              "related": [
+                "Ukarimu",
+                "Karibu (welcome!)"
+              ]
+            }
+          ]
+        },
+        {
+          "term": "Amani",
+          "def": "Peace, safety, and calm trust among neighbors and nations.",
+          "tier": "Basic",
+          "pos": "noun",
+          "phoneticSpelling": "ah-MAH-nee",
+          "syllables": [
+            "a",
+            "ma",
+            "ni"
+          ],
+          "stressedSyllable": 1,
+          "example": "Greeting classmates calmly and resolving conflicts fairly builds amani in school.",
+          "translations": {
+            "Swahili": {
+              "term": "Amani",
+              "definition": "Utulivu, usalama na maelewano mema kati ya watu.",
+              "transliteration": "ah-MAH-nee"
+            }
+          },
+          "etymology": "Shares coastal trade roots with Arabic amān (safety/trust) and Hebrew emunah (faithfulness)!"
+        },
+        {
+          "term": "Heshima",
+          "def": "Respect, dignity, and honoring elders, classmates, and every person’s voice.",
+          "tier": "Academic",
+          "pos": "noun",
+          "phoneticSpelling": "heh-SHEE-mah",
+          "syllables": [
+            "he",
+            "shi",
+            "ma"
+          ],
+          "stressedSyllable": 1,
+          "example": "Listening closely without interrupting shows heshima for your partner.",
+          "translations": {
+            "Swahili": {
+              "term": "Heshima",
+              "definition": "Kuthamini utu, sauti na haki za kila mtu.",
+              "transliteration": "heh-SHEE-mah"
+            }
+          },
+          "etymology": "A cherished coastal Kiswahili virtue guiding respectful greetings and civic listening."
+        },
+        {
+          "term": "Upendo",
+          "def": "Love, affection, and active caring kindness.",
+          "tier": "Basic",
+          "pos": "noun",
+          "phoneticSpelling": "oo-PEN-doh",
+          "syllables": [
+            "u",
+            "pen",
+            "do"
+          ],
+          "stressedSyllable": 1,
+          "example": "Checking in on a sick friend with soup and a bright card shares upendo.",
+          "translations": {
+            "Swahili": {
+              "term": "Upendo",
+              "definition": "Mapenzi ya dhati, huruma na kuwajali wengine.",
+              "transliteration": "oo-PEN-doh"
+            }
+          },
+          "etymology": "Snaps Bantu prefix u- onto verb root -penda (to love) → Upendo (love)!",
+          "roots": [
+            {
+              "root": "u- + -penda",
+              "lang": "Swahili (Bantu)",
+              "meaning": "value prefix + love → active care",
+              "related": [
+                "Upendo (love)",
+                "Kupenda (to love)"
+              ]
+            }
+          ]
+        },
+        {
+          "term": "Hadithi",
+          "def": "A story or traditional folktale — often opened with call-and-response (\"Hadithi, hadithi!\" → \"Hadithi njoo!\").",
+          "tier": "Basic",
+          "pos": "noun",
+          "phoneticSpelling": "hah-DEE-thee",
+          "syllables": [
+            "ha",
+            "di",
+            "thi"
+          ],
+          "stressedSyllable": 1,
+          "example": "Under the evening baobab tree, the storyteller called \"Hadithi, hadithi!\" and the kids cheered \"Hadithi njoo!\" (\"Story, come!\").",
+          "translations": {
+            "Swahili": {
+              "term": "Hadithi",
+              "definition": "Simulizi au ngano yenye mafunzo na burudani kwa jamii.",
+              "transliteration": "hah-DEE-thee"
+            }
+          },
+          "etymology": "Shares coastal trade roots with Arabic ḥadīth (narrative/story) and anchors lively call-and-response oral literature!"
+        },
+        {
+          "term": "Mazingira",
+          "def": "The natural environment and surroundings — forests, savannas, reefs, and wildlife we steward together.",
+          "tier": "Academic",
+          "pos": "noun",
+          "phoneticSpelling": "mah-zeen-GEE-rah",
+          "syllables": [
+            "ma",
+            "zi",
+            "ngi",
+            "ra"
+          ],
+          "stressedSyllable": 2,
+          "example": "Nobel Peace Prize laureate Wangari Maathai’s Green Belt Movement planted millions of trees to protect Kenya’s mazingira!",
+          "translations": {
+            "Swahili": {
+              "term": "Mazingira",
+              "definition": "Asili yote inayotuzunguka — miti, mito, wanyama na hewa.",
+              "transliteration": "mah-zeen-GEE-rah"
+            }
+          },
+          "etymology": "From root -zingira (to surround/encircle) — literally \"everything that surrounds and sustains us!\""
+        },
+        {
+          "term": "Asante",
+          "def": "Thank you — warm gratitude spoken in everyday greetings and community gatherings (\"Asante sana!\" = Thank you very much!).",
+          "tier": "Basic",
+          "pos": "interjection",
+          "phoneticSpelling": "ah-SAHN-teh",
+          "syllables": [
+            "a",
+            "san",
+            "te"
+          ],
+          "stressedSyllable": 1,
+          "example": "Everyone smiled and said \"Asante sana!\" after sharing fresh fruit together.",
+          "translations": {
+            "Swahili": {
+              "term": "Asante",
+              "definition": "Neno la shukrani na kuthamini wema uliotendewa.",
+              "transliteration": "ah-SAHN-teh"
+            }
+          },
+          "etymology": "One of the warmest, most recognizable words across East Africa — closely linked with coastal expressions of appreciation."
+        }
+      ],
+      "meta": "10 Kiswahili terms • Bantu u- prefixes, coastal word bridges & Ubuntu"
+    },
+    {
+      "id": "sw-anchor",
+      "type": "anchor-chart",
+      "title": "Kiswahili Prefixes & African Community Ethics",
+      "timestamp": "2026-12-31T14:16:52.187Z",
+      "data": {
+        "chartType": "reference",
+        "title": "KISWAHILI U- PREFIXES & COMMUNITY STRENGTH",
+        "sections": [
+          {
+            "label": "1. THE BANTU \"U-\" VALUE PREFIX",
+            "bullets": [
+              "moja (one) → Umoja (unity) · -penda (love) → Upendo (active love)",
+              "jamaa (family) → Ujamaa (extended familyhood) · karimu (generous) → Ukarimu (hospitality)"
+            ]
+          },
+          {
+            "label": "2. INDIAN OCEAN LINGUISTIC BRIDGES",
+            "bullets": [
+              "Kiswahili blends Bantu grammar with centuries of Indian Ocean trade vocabulary",
+              "Compare Swahili Ukarimu ↔ Arabic Karam, Swahili Amani ↔ Arabic Amān, Swahili Hadithi ↔ Arabic Ḥadīth!"
+            ]
+          },
+          {
+            "label": "3. HARAMBEE & UBUNTU",
+            "bullets": [
+              "East African Harambee (\"All pull together!\") & Southern African Ubuntu (\"I am because we are\")",
+              "Call-and-response storytelling: \"Hadithi, hadithi!\" → \"Hadithi njoo!\" (\"Story, come!\")"
+            ]
+          }
+        ]
+      },
+      "meta": "3 visual anchors • Bantu prefixes, coastal trade & Ubuntu"
+    },
+    {
+      "id": "sw-sort",
+      "type": "concept-sort",
+      "title": "Sort Unity, Hospitality & Stewardship",
+      "timestamp": "2026-12-31T14:16:52.187Z",
+      "data": {
+        "categories": [
+          {
+            "id": "sw-cat-unity",
+            "label": "Pulling Together & Unity",
+            "color": "bg-amber-500"
+          },
+          {
+            "id": "sw-cat-welcome",
+            "label": "Hospitality, Respect & Gratitude",
+            "color": "bg-rose-500"
+          },
+          {
+            "id": "sw-cat-story",
+            "label": "Storytelling, Peace & Environment",
+            "color": "bg-emerald-500"
+          }
+        ],
+        "items": [
+          {
+            "id": "sw-s1",
+            "content": "Neighbors teaming up on Saturday morning to build a playground ramp and garden beds together (Harambee).",
+            "categoryId": "sw-cat-unity",
+            "explanation": "Harambee literally means \"all pull together\" for a shared neighborhood goal."
+          },
+          {
+            "id": "sw-s2",
+            "content": "Bringing different grade levels together into one welcoming school chorus (Umoja).",
+            "categoryId": "sw-cat-unity",
+            "explanation": "Umoja (u- + moja \"one\") celebrates unity across diverse voices."
+          },
+          {
+            "id": "sw-s3",
+            "content": "Older students mentoring younger neighbors after school like one big extended family (Ujamaa).",
+            "categoryId": "sw-cat-unity",
+            "explanation": "Ujamaa (u- + jamaa \"family\") practices cooperative extended community care."
+          },
+          {
+            "id": "sw-s4",
+            "content": "Welcoming guests onto a shaded porch with cool fruit juice and joyful smiles (Ukarimu).",
+            "categoryId": "sw-cat-welcome",
+            "explanation": "Ukarimu expresses warm generosity and gracious hospitality."
+          },
+          {
+            "id": "sw-s5",
+            "content": "Listening attentively while an elder shares community history without interrupting (Heshima).",
+            "categoryId": "sw-cat-welcome",
+            "explanation": "Heshima honors every person’s dignity and voice with respect."
+          },
+          {
+            "id": "sw-s6",
+            "content": "Saying \"Asante sana!\" warmly and writing a bright note to a classmate who helped you (Asante & Upendo).",
+            "categoryId": "sw-cat-welcome",
+            "explanation": "Asante (thank you) and Upendo (care/love) nurture joyful everyday gratitude."
+          },
+          {
+            "id": "sw-s7",
+            "content": "Calling out \"Hadithi, hadithi!\" beneath an evening tree as kids answer \"Hadithi njoo!\" for a folktale (Hadithi).",
+            "categoryId": "sw-cat-story",
+            "explanation": "Hadithi anchors lively East African call-and-response oral storytelling."
+          },
+          {
+            "id": "sw-s8",
+            "content": "Planting native acacia and fruit tree seedlings along a river valley to stop erosion (Mazingira).",
+            "categoryId": "sw-cat-story",
+            "explanation": "Mazingira (inspired by Wangari Maathai’s Green Belt Movement) protects our living environment."
+          },
+          {
+            "id": "sw-s9",
+            "content": "Helping two classmates cool down and restore calm trust after an argument (Amani).",
+            "categoryId": "sw-cat-story",
+            "explanation": "Amani builds calm peace and safety among neighbors."
+          }
+        ]
+      },
+      "meta": "3 community categories • 9 cards with built-in Why? explanations"
+    },
+    {
+      "id": "sw-frames",
+      "type": "sentence-frames",
+      "title": "Kiswahili Prefix & Community Talk Frames",
+      "timestamp": "2026-12-31T14:16:52.187Z",
+      "data": {
+        "mode": "list",
+        "items": [
+          {
+            "text": "In Kiswahili, snapping the prefix u- onto ____ creates ____, which means ____.",
+            "studyKey": "u-prefix"
+          },
+          {
+            "text": "The word ____ shows how East African coastal trade connected Bantu languages with ____.",
+            "studyKey": "indian-ocean"
+          },
+          {
+            "text": "Both East African Harambee and Southern African Ubuntu teach that ____.",
+            "studyKey": "ubuntu-harambee"
+          },
+          {
+            "text": "One way our class can protect our local mazingira (environment) together is ____.",
+            "studyKey": "mazingira"
+          }
+        ],
+        "rubric": "| Criteria | 1 — Beginning | 3 — Proficient | 5 — Cultural Explorer |\n|---|---|---|---|\n| Prefix Mastery | Spots u- on 1 word | Explains 1 u- value word | Connects Bantu u- prefix AND Indian Ocean bridges accurately |\n| African Diversity | Mentions Africa | Distinguishes East & Southern African traditions accurately | Connects Harambee, Ubuntu, and Wangari Maathai’s environmental leadership clearly |"
+      },
+      "meta": "4 Grades 3–6 talk/write frames"
+    },
+    {
+      "id": "sw-memory",
+      "type": "memory-aid",
+      "title": "Remember the Bantu \"U-\" Team & Call-and-Response",
+      "timestamp": "2026-12-31T14:16:52.187Z",
+      "data": {
+        "schemaVersion": 2,
+        "title": "Remember the Bantu \"U-\" Team & Call-and-Response",
+        "instructions": "Two bouncy tricks for remembering Kiswahili u- value prefixes and story openings!",
+        "selectionMode": "manual",
+        "selectedTypes": [
+          "chunking",
+          "acronym-acrostic"
+        ],
+        "authorshipMode": "scaffolded",
+        "reflectionLevel": "quick",
+        "reasoningRequired": false,
+        "sourceExcerpt": "Bantu prefix u- builds abstract values: Umoja (unity), Ujamaa (familyhood), Ukarimu (hospitality), Upendo (love).",
+        "lessonRef": {
+          "resourceId": "sw-reading",
+          "title": "Pulling Together Along the Swahili Coast & Across Africa"
+        },
+        "cards": [
+          {
+            "id": "sw-ma-u",
+            "target": "Remembering the 4 \"U-\" community value words (Umoja, Ujamaa, Ukarimu, Upendo)",
+            "essentialFacts": [
+              "Umoja = unity (moja = 1).",
+              "Ujamaa = familyhood.",
+              "Ukarimu = hospitality.",
+              "Upendo = love/care."
+            ],
+            "factLocked": true,
+            "factVerified": false,
+            "type": "chunking",
+            "mode": "scaffolded",
+            "aiExample": "The Four-U Community Quilt: Umoja (1-ness), Ujamaa (family), Ukarimu (welcome), Upendo (love) — every U stands for \"Us together!\"",
+            "mapping": "Picturing U as \"Us\" locks in all four Bantu u- value words in one heartbeat.",
+            "scaffoldStarter": "In Kiswahili, U + ____ = ____ (meaning ____)!",
+            "scaffoldSteps": [
+              "Spot the leading U on Umoja, Ujamaa, Ukarimu, and Upendo.",
+              "Name the base word underneath (moja = 1, penda = love)!"
+            ],
+            "coachPrompts": [
+              "Which other African value word also starts with U? (Hint: Ubuntu!)"
+            ],
+            "studentPrompt": "Sketch a 4-square colorful kanga cloth pattern for the Four-U Team!",
+            "reasoningPrompt": "Why do prefixes like u- make Bantu languages wonderfully systematic to learn?",
+            "hookFact": {
+              "text": "Kiswahili snaps the prefix u- onto roots like moja (one) and penda (love) to form value nouns.",
+              "sourceTitle": "Pulling Together Along the Swahili Coast & Across Africa"
+            }
+          },
+          {
+            "id": "sw-ma-story",
+            "target": "Remembering Harambee, Hadithi, and Mazingira",
+            "essentialFacts": [
+              "Harambee = pulling together.",
+              "Hadithi = storytelling.",
+              "Mazingira = environment that surrounds us."
+            ],
+            "factLocked": true,
+            "factVerified": false,
+            "type": "acronym-acrostic",
+            "mode": "scaffolded",
+            "aiExample": "H-H-M: Hands pull together (Harambee), Hear the tale (Hadithi), Mind our trees (Mazingira)!",
+            "mapping": "Pairing action verbs with each H/M initial makes all three terms stick.",
+            "scaffoldStarter": "When I hear ____, I picture ____!",
+            "scaffoldSteps": [
+              "Say \"Hadithi, hadithi!\" and answer \"Hadithi njoo!\" with a partner."
+            ],
+            "coachPrompts": [
+              "What story would you tell under a shady baobab tree?"
+            ],
+            "studentPrompt": "Write a 1-sentence opening for your own Hadithi folktale about animals protecting Mazingira!",
+            "reasoningPrompt": "How do traditional stories help communities remember environmental wisdom?",
+            "hookFact": {
+              "text": "Wangari Maathai’s Green Belt Movement planted millions of trees to protect Kenya’s mazingira.",
+              "sourceTitle": "Pulling Together Along the Swahili Coast & Across Africa"
+            }
+          }
+        ]
+      },
+      "meta": "Grades 3–6 • 2 UDL memory cues"
+    },
+    {
+      "id": "sw-quiz",
+      "type": "quiz",
+      "title": "Kiswahili & African Community Traditions Check-In",
+      "timestamp": "2026-12-31T14:16:52.187Z",
+      "data": {
+        "questions": [
+          {
+            "type": "mcq",
+            "question": "In Kiswahili, moja means \"one.\" What does adding the Bantu prefix u- create in Umoja?",
+            "options": [
+              "Ocean waves",
+              "Unity (\"oneness\")",
+              "A wooden boat",
+              "Evening stars"
+            ],
+            "correctAnswer": "Unity (\"oneness\")",
+            "conceptLabel": "Bantu u- prefix",
+            "studyKey": "umoja-prefix",
+            "optionFeedback": [
+              "Prefix u- builds abstract qualities and community values, not waves.",
+              "Yes! u- + moja (\"one\") literally builds Umoja — \"oneness\" or unity!",
+              "Look at the root moja (\"one\") inside Umoja.",
+              "Adding u- to moja turns \"one\" into the value of unity."
+            ]
+          },
+          {
+            "type": "mcq",
+            "question": "What does the East African rallying call \"Harambee!\" inspire neighbors to do?",
+            "options": [
+              "Work separately so nobody copies someone else’s design",
+              "Wait quietly until next year before starting a community project",
+              "\"All pull together!\" — pooling teamwork and energy for a shared goal",
+              "Keep total silence inside a neighborhood hall during meetings"
+            ],
+            "correctAnswer": "\"All pull together!\" — pooling teamwork and energy for a shared goal",
+            "conceptLabel": "Harambee meaning",
+            "studyKey": "harambee",
+            "optionFeedback": [
+              "Harambee is the exact opposite of working alone!",
+              "Harambee calls neighbors into joyful, active teamwork right now.",
+              "Yes! Harambee is Kenya’s national motto celebrating collective effort!",
+              "Harambee was traditionally chanted rhythmically while lifting heavy loads together!"
+            ]
+          },
+          {
+            "type": "mcq",
+            "question": "How does Kiswahili Ukarimu (hospitality/generosity) reflect East Africa’s Indian Ocean history?",
+            "options": [
+              "It was invented online last decade as a hashtag for coastal sports teams",
+              "It came from Antarctic explorers trading ice blocks along inland lakes",
+              "It grew in complete isolation without ever contacting any neighboring languages",
+              "It blends the Bantu prefix u- with karimu, linked through coastal trade to Arabic Karam (generosity)"
+            ],
+            "correctAnswer": "It blends the Bantu prefix u- with karimu, linked through coastal trade to Arabic Karam (generosity)",
+            "conceptLabel": "Indian Ocean linguistic bridge",
+            "studyKey": "ukarimu-bridge",
+            "optionFeedback": [
+              "Ukarimu is a centuries-old Kiswahili cultural virtue.",
+              "Kiswahili flourished along warm Indian Ocean coastal trade routes.",
+              "Kiswahili is famous for weaving Bantu grammar together with centuries of Indian Ocean vocabulary!",
+              "Yes! Bantu grammar (prefix u-) + Indian Ocean coastal word karimu (cognate with Arabic Karam) shows living cultural exchange!"
+            ]
+          },
+          {
+            "type": "mcq",
+            "question": "Nobel Peace Prize winner Wangari Maathai led Kenyan communities to plant millions of trees for Mazingira. What does Mazingira mean?",
+            "options": [
+              "The living natural environment that surrounds and sustains us",
+              "A carved ceremonial drum beaten to open harvest festivals",
+              "A handwoven woolen cloak worn during mountain winter rains",
+              "A small earthenware oil lamp lit on coastal stone porches"
+            ],
+            "correctAnswer": "The living natural environment that surrounds and sustains us",
+            "conceptLabel": "Mazingira meaning",
+            "studyKey": "mazingira",
+            "optionFeedback": [
+              "Yes! Root -zingira means \"to surround\" — Mazingira is the entire living environment around us!",
+              "Mazingira names the environment rather than a drum.",
+              "Mazingira means the surrounding natural world, not a cloak.",
+              "Mazingira comes from -zingira (\"to surround\"), naming nature and ecosystems."
+            ]
+          }
+        ],
+        "reflections": [
+          {
+            "text": "How do Harambee (\"all pull together\") and Ubuntu (\"I am because we are\") connect to how your own classroom or neighborhood works best?"
+          }
+        ]
+      },
+      "meta": "4 MCQs + 1 reflection • Kiswahili & African pluralism"
+    },
+    {
+      "id": "sw-faq",
+      "type": "faq",
+      "title": "Questions Kids Ask About Kiswahili & African Languages",
+      "timestamp": "2026-12-31T14:16:52.187Z",
+      "data": [
+        {
+          "question": "Is \"African\" a single language?",
+          "answer": "No! Africa is a vast, wonderfully diverse continent of 54 countries and over 2,000 living languages — including Kiswahili, Yoruba, Amharic, Hausa, Somali, Igbo, Kinyarwanda, Zulu, Arabic, and many more (over a dozen of which you can switch AlloFlow’s UI into!)."
+        },
+        {
+          "question": "Wait — have I heard Kiswahili words in movies before?",
+          "answer": "Probably yes! Words like Simba (lion), Rafiki (friend), Safari (journey), and Asante (thank you) are real everyday Kiswahili words!"
+        },
+        {
+          "question": "What is the difference between Ujamaa/Harambee (East Africa) and Ubuntu (Southern Africa)?",
+          "answer": "Harambee and Ujamaa are Kiswahili words from East Africa (Kenya & Tanzania), while Ubuntu comes from Nguni Bantu languages (like Zulu and Xhosa) in Southern Africa. They are regional cousins sharing a deep Bantu focus on community care!"
+        }
+      ],
+      "meta": "3 African linguistic diversity FAQs"
+    },
+    {
+      "id": "sw-challenge",
+      "type": "applied-challenge",
+      "title": "Design a Tingatinga & Kanga Community Value Tile",
+      "timestamp": "2026-12-31T14:16:52.187Z",
+      "data": {
+        "schemaVersion": 6,
+        "title": "Design a Tingatinga & Kanga Community Value Tile",
+        "instructions": "Create a bold, colorful East African textile-inspired art tile spotlighting ONE Kiswahili value word (such as Umoja, Harambee, Ukarimu, or Mazingira), showing its u- prefix or root plus a classroom action!",
+        "selectionMode": "manual",
+        "family": "design",
+        "fitReason": "Combining rhythmic East African visual artistry with Bantu prefix analysis and community action engages learners joyfully across modalities.",
+        "agencyMode": "co-framed",
+        "scope": "compact",
+        "brief": {
+          "family": "design",
+          "context": "Your school is painting a vibrant hallway banner inspired by East African kanga cloth geometry and Tingatinga storytelling art.",
+          "role": "Community Textile Artist",
+          "audience": "Grades 3–6 students, teachers, and families",
+          "drivingQuestion": "How can bold color, pattern, and one Kiswahili value word inspire our school to pull together?",
+          "seedDirection": "Pick one Word Bank word, frame it with rhythmic geometric borders and nature imagery (baobab, coastal dhow, birds, or trees), explain its u- prefix or meaning, and add one Harambee action.",
+          "lockedLessonFacts": [
+            "Kiswahili is a Bantu bridge language spoken by 150+ million people across East Africa.",
+            "Prefix u- builds community value nouns (Umoja, Ujamaa, Ukarimu, Upendo).",
+            "Africa is home to 2,000+ diverse languages; East African Harambee and Southern African Ubuntu are distinct regional traditions."
+          ],
+          "openQuestions": [
+            "Which bright jewel colors and natural motifs fit your value word best?",
+            "What Harambee project could our class actually pull off this month?"
+          ],
+          "stakeholders": [
+            "Students and families",
+            "School community"
+          ],
+          "criteria": [
+            "Accurate Kiswahili spelling, pronunciation, and meaning",
+            "Explains prefix u- or coastal/cultural context accurately",
+            "Proposes one concrete cooperative school action"
+          ],
+          "constraints": [
+            "One square tile poster, digital card, or short call-and-response audio story"
+          ],
+          "deliverable": "One vibrant Community Value Tile + 1 Harambee classroom action idea.",
+          "factLocked": true,
+          "factVerified": false
+        },
+        "supports": {
+          "parallelExample": {
+            "context": "A 4th grader picked Mazingira (environment) & Harambee.",
+            "move": "They painted a bright yellow-and-teal Tingatinga baobab tree bordered with geometric triangles and proposed a Friday schoolyard tree-watering team.",
+            "whyItHelps": "It connects Wangari Maathai’s legacy directly to real student stewardship."
+          },
+          "frameStarter": "My Kiswahili tile celebrates ____ (say: ____), which means ____ — let’s pull together by ____!",
+          "frameChoices": [
+            "Umoja (unity)",
+            "Harambee (pulling together)",
+            "Ukarimu (hospitality)",
+            "Mazingira (environment)"
+          ],
+          "coachPrompts": [
+            "Did you check how your word connects to Bantu u- or coastal history?",
+            "Is your action realistic for kids to lead together?"
+          ]
+        },
+        "coachHint": "1 Kiswahili word + Bantu u- / coastal clue + bold geometric art + 1 Harambee action!",
+        "sourceExcerpt": "Neighbors shout Harambee (\"All pull together!\") to build what no single person could accomplish alone.",
+        "lessonRef": {
+          "resourceId": "sw-reading",
+          "title": "Pulling Together Along the Swahili Coast & Across Africa"
+        }
+      },
+      "meta": "Grades 3–6 • Tingatinga & kanga community art challenge"
+    },
+    {
+      "id": "sw-udl-advice",
+      "type": "udl-advice",
+      "title": "East African Multilingual & Anti-Stereotype UDL Guide",
+      "timestamp": "2026-12-31T14:16:52.187Z",
+      "data": "> **⏳ Review Gate — Awaiting Cultural Broker & Native Translator Review**\n> This AlloPack is an unverified AI-assisted draft awaiting review by **East African / Kiswahili Cultural Broker (Kenyan, Tanzanian & Swahili Coast Perspectives); Native Kiswahili Translator & Bantu Linguistics Reviewer**.\n> **Before classroom use, confirm:**\n> - Verify Kiswahili spelling, natural Kiswahili definitions, Bantu u- abstract-noun prefix notes, and pronunciation guides.\n> - Confirm accurate distinction between East African Kiswahili (Harambee, Ujamaa, Umoja) and Southern African Nguni Ubuntu.\n> - Verify Indian Ocean trade loanword pathways (Ukarimu/Karam, Amani/Amān, Hadithi/Ḥadīth) and Wangari Maathai reference.\n> - Review upcoming Tingatinga & Kanga textile artwork brief prior to illustration generation.\n\n## Educator Guide — Kiswahili & African Traditions (Grades 3–6)\n\n- **Counter the \"Africa is a country\" myth:** Point out right away that Africa holds 54 countries and 2,000+ languages — and open AlloFlow’s UI language selector to show students living African languages including Kiswahili, Amharic, Yoruba, Igbo, Hausa, Somali, and Kinyarwanda!\n- **Switch UI or Matching to Swahili:** Because AlloFlow already includes a full `lang/swahili.js` UI pack AND Target-Language Matching, East African heritage families can explore both the pack and the interface seamlessly.",
+      "meta": "Grades 3–6 African diversity & UDL educator guide"
+    }
+  ]
+}

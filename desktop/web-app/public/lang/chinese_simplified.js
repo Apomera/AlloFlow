@@ -15605,7 +15605,17 @@
     "study_sheet_fold_note": "沿虚线将页面向后折，遮住释义。说出每个释义，然后检查。",
     "study_sheet_customize_label": "自定义学习单",
     "study_sheet_customize": "自定义",
-    "study_sheet_options": "在学习单上显示"
+    "study_sheet_options": "在学习单上显示",
+    "study_sheet_transliteration": "音译注音",
+    "study_sheet_vowel_marks": "元音符号",
+    "transliteration_label": "音译注音",
+    "transliteration_edit_aria": "{term} 的音译注音",
+    "transliteration_on": "音译注音：开启",
+    "transliteration_off": "音译注音：关闭",
+    "vowel_marks_on": "元音符号：开启",
+    "vowel_marks_off": "元音符号：关闭",
+    "edit_transliteration_lang_aria": "编辑 {term} 的 {lang} 音译注音",
+    "transliteration_placeholder": "拉丁字母读音提示"
   },
   "lesson_plan": {
     "toast_drafting_plan": "正在起草教案...",
@@ -23856,7 +23866,11 @@
     "picture_print_instructions": "在每个词语旁写下对应图片或释义的字母。",
     "picture_unavailable": "图片不可用",
     "pictures": "图片",
-    "restart_all": "重新开始所有配对"
+    "restart_all": "重新开始所有配对",
+    "language_instructions": "先选择一个词语，再将其与对应的译文配对。",
+    "mode_smart": "智能（图片与释义）",
+    "mode_mixed": "综合挑战",
+    "mixed_instructions": "将每个词与其释义、图片或翻译配对。"
   },
   "probes": {
     "benchmark_battery": "基准探测组合",
@@ -27633,7 +27647,9 @@
     "toggle_images_aria": "切换图片卡开关",
     "show_images_title": "在卡片上显示图片",
     "hide_images_title": "从卡片中隐藏图片",
-    "card_ready_announcement": "宾果卡已就绪。选择一个方格进行标记或取消标记。"
+    "card_ready_announcement": "宾果卡已就绪。选择一个方格进行标记或取消标记。",
+    "caller_language": "线索语言",
+    "card_language": "卡片语言"
   },
   "flashcards": {
     "no_translations": "无可用翻译。请添加目标语言以生成语言记忆卡。",
@@ -27743,7 +27759,9 @@
     "check_study_extra": "部分卡片暂无合适的测验配对。你仍然可以学习这些卡片。",
     "check_open_study": "切换到学习模式",
     "no_score_round": "本轮不计分",
-    "corrected_check": "这次答对了。你纠正了之前的错误。"
+    "corrected_check": "这次答对了。你纠正了之前的错误。",
+    "field_transliteration": "音译注音",
+    "field_vowel_marks": "元音符号"
   },
   "standards": {
     "target_standard": "目标标准",
@@ -30599,7 +30617,8 @@
       "word_points": "本词可获分值",
       "correct": "正确",
       "incorrect": "不正确，请再试一次。",
-      "restart_all": "重做全部单词"
+      "restart_all": "重做全部单词",
+      "language_label": "词语语言"
     },
     "crossword": {
       "title": "填字挑战",
@@ -30847,7 +30866,8 @@
       "stop_reading": "停止朗读",
       "title": "定义侦探",
       "well_done": "完全匹配！",
-      "your_choice": "你的选择"
+      "your_choice": "你的选择",
+      "language_label": "术语语言"
     },
     "points_value": "{score} 分",
     "explain_loading_aria": "正在加载解析",
@@ -30906,7 +30926,8 @@
       "title": "词语填空",
       "try_again": "还差一点，再试一次。",
       "try_again_show": "还差一点，请再试一次或选择“显示答案”。",
-      "word_bank": "词库"
+      "word_bank": "词库",
+      "peek_language": "翻译提示"
     },
     "label_fillTheGap": "词语填空",
     "ui": {
@@ -31617,7 +31638,8 @@
     "assessment_package_blocked": "{format} 导出已停止。请检查第 {positions} 题是否缺少题干、选项或答案。未下载评分包。",
     "assessment_package_skipped": "{format} 跳过了第 {positions} 题。导入前请检查题干、选项和参考答案。",
     "assessment_package_summary": "{format} 已从 {total} 个源题项中生成 {emitted} 个互动题项，跳过 {omitted} 个。导入后请检查该资料包。",
-    "h5p_manual_positions": "H5P 第 {positions} 题需要教师审核，以保留所选的评分规则。"
+    "h5p_manual_positions": "H5P 第 {positions} 题需要教师审核，以保留所选的评分规则。",
+    "word_list_col_transliteration": "音译注音"
   },
   "word_sounds": {
     "voice_pack_ai_make": "用 AI 语音生成 {label}",

@@ -2093,6 +2093,106 @@ function glossaryTranslationText(value) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return text(value);
   return text(value.text) || text(value.translation) || [text(value.term) || text(value.word), text(value.def) || text(value.definition) || text(value.meaning)].filter(Boolean).join(': ');
 }
+// Structured transliteration / romanization kept separate from native-script text so
+// RTL BiDi layout, screen readers, and native-language TTS remain clean and toggleable.
+function glossaryTranslationTransliteration(value) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return '';
+  var raw = value.transliteration || value.romanization || value.pinyin || value.phoneticSpelling || value.pronunciation;
+  return typeof raw === 'string' ? raw.trim() : '';
+}
+function glossaryLanguageUsesNonLatinScript(language) {
+  var s = String(language || '').trim().toLowerCase();
+  if (!s) return false;
+  return /^(?:ar|he|iw|fa|prs|ur|ps|sd|ug|dv|yi|zh|cmn|yue|ja|ko|ru|uk|bg|sr|mk|be|el|hi|bn|mr|ne|gu|pa|ta|te|kn|ml|si|as|or|th|lo|km|my|ka|hy|am|ti|bo|dz)(?:[-_\s(]|$)/.test(s) || /\b(?:arabic|hebrew|farsi|persian|dari|urdu|pashto|yiddish|chinese|mandarin|cantonese|japanese|korean|russian|ukrainian|greek|hindi|bengali|marathi|nepali|gujarati|punjabi|tamil|telugu|kannada|malayalam|thai|lao|khmer|burmese|amharic|tigrinya|georgian|armenian|tibetan)\b/.test(s);
+}
+function glossaryUpdateTranslationWithText(existing, nextText) {
+  var translit = glossaryTranslationTransliteration(existing);
+  if (!translit) return nextText;
+  var text = String(nextText == null ? '' : nextText);
+  var colon = /^https?:\/\//i.test(text.trim()) ? -1 : text.search(/[:：]/);
+  if (colon > 0 && colon <= 80 && !/^https?$/i.test(text.slice(0, colon).trim())) {
+    return {
+      term: text.slice(0, colon).trim(),
+      definition: text.slice(colon + 1).trim(),
+      transliteration: translit
+    };
+  }
+  return {
+    text: text,
+    transliteration: translit
+  };
+}
+function glossaryUpdateTranslationTransliteration(existing, nextTranslit) {
+  var clean = String(nextTranslit == null ? '' : nextTranslit).trim();
+  var spoken = glossaryTranslationText(existing);
+  if (!clean) {
+    if (existing && typeof existing === 'object' && !Array.isArray(existing)) {
+      var copy = Object.assign({}, existing);
+      delete copy.transliteration;
+      delete copy.romanization;
+      delete copy.pinyin;
+      return copy;
+    }
+    return spoken;
+  }
+  if (existing && typeof existing === 'object' && !Array.isArray(existing)) {
+    return Object.assign({}, existing, {
+      transliteration: clean
+    });
+  }
+  var colon = /^https?:\/\//i.test(spoken) ? -1 : spoken.search(/[:：]/);
+  if (colon > 0 && colon <= 80 && !/^https?$/i.test(spoken.slice(0, colon).trim())) {
+    return {
+      term: spoken.slice(0, colon).trim(),
+      definition: spoken.slice(colon + 1).trim(),
+      transliteration: clean
+    };
+  }
+  return {
+    text: spoken,
+    transliteration: clean
+  };
+}
+// UDL visual display filter for Hebrew nikud / cantillation and Arabic harakat / tashkil.
+// Preserves base letters, punctuation (e.g. Hebrew maqaf U+05BE), stored item data, and TTS audio text.
+var GLOSSARY_VOWEL_MARKS_RE = /[\u0591-\u05BD\u05BF\u05C1\u05C2\u05C4\u05C5\u05C7\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g;
+function glossaryHasVowelMarks(value) {
+  if (typeof value !== 'string' || !value) return false;
+  GLOSSARY_VOWEL_MARKS_RE.lastIndex = 0;
+  return GLOSSARY_VOWEL_MARKS_RE.test(value);
+}
+function glossaryStripVowelMarks(value) {
+  if (typeof value !== 'string' || !value) return value == null ? '' : String(value);
+  return value.replace(GLOSSARY_VOWEL_MARKS_RE, '');
+}
+function glossaryItemHasVowelMarks(item) {
+  if (!item || typeof item !== 'object') return false;
+  if (glossaryHasVowelMarks(item.term) || glossaryHasVowelMarks(item.def) || glossaryHasVowelMarks(item.definition) || glossaryHasVowelMarks(item.example) || glossaryHasVowelMarks(item.contextSentence) || glossaryHasVowelMarks(item.etymology)) return true;
+  if (Array.isArray(item.translations)) {
+    if (item.translations.some(function (tr) {
+      return tr && (glossaryHasVowelMarks(tr.term) || glossaryHasVowelMarks(tr.definition) || glossaryHasVowelMarks(tr.text));
+    })) return true;
+  } else if (item.translations && typeof item.translations === 'object') {
+    if (Object.values(item.translations).some(function (tr) {
+      return glossaryHasVowelMarks(glossaryTranslationText(tr));
+    })) return true;
+  }
+  if (item.exampleByLang && typeof item.exampleByLang === 'object') {
+    if (Object.values(item.exampleByLang).some(glossaryHasVowelMarks)) return true;
+  }
+  if (item.etymologyByLang && typeof item.etymologyByLang === 'object') {
+    if (Object.values(item.etymologyByLang).some(glossaryHasVowelMarks)) return true;
+  }
+  if (Array.isArray(item.roots)) {
+    if (item.roots.some(function (r) {
+      if (!r || typeof r !== 'object') return false;
+      if (glossaryHasVowelMarks(r.root) || glossaryHasVowelMarks(r.meaning)) return true;
+      if (Array.isArray(r.related) && r.related.some(glossaryHasVowelMarks)) return true;
+      return false;
+    })) return true;
+  }
+  return false;
+}
 
 // A saved glossary's base is independent of the current generation language.
 // Legacy translation copies can say config.language=Spanish while their terms
@@ -2601,7 +2701,7 @@ function glossaryCustomSyllables(item) {
 }
 function glossaryHasCustomPronunciation(item) {
   if (!item || typeof item !== 'object') return false;
-  return !!(glossaryCustomSyllables(item) || Number.isInteger(item.stressedSyllable) || typeof item.phoneticSpelling === 'string' && item.phoneticSpelling.trim() || typeof item.ipa === 'string' && item.ipa.trim());
+  return !!(glossaryCustomSyllables(item) || Number.isInteger(item.stressedSyllable) || typeof item.phoneticSpelling === 'string' && item.phoneticSpelling.trim() || typeof item.transliteration === 'string' && item.transliteration.trim() || typeof item.ipa === 'string' && item.ipa.trim());
 }
 var GLOSSARY_POS_OPTIONS = ['noun', 'verb', 'adjective', 'adverb', 'pronoun', 'preposition', 'conjunction', 'interjection', 'determiner'];
 function glossaryEntryPos(item) {
@@ -3383,6 +3483,7 @@ function glossaryAuditTerms(items) {
     }).filter(Boolean) : [];
     var stressedSyllable = Number.isInteger(item.stressedSyllable) && item.stressedSyllable >= 0 && item.stressedSyllable < sylParts.length ? item.stressedSyllable : -1;
     var phoneticSpelling = String(item.phoneticSpelling || '').trim();
+    var transliteration = String(item.transliteration || '').trim();
     var ipa = String(item.ipa || '').trim();
     var etymology = String(item.etymology || (item.etymologyByLang && typeof item.etymologyByLang === 'object' ? Object.values(item.etymologyByLang).find(function (v) {
       return typeof v === 'string' && v.trim();
@@ -3417,18 +3518,21 @@ function glossaryAuditTerms(items) {
     if (item.translations && typeof item.translations === 'object') {
       Object.keys(item.translations).forEach(function (lang) {
         var raw = item.translations[lang];
-        var txt = typeof raw === 'string' ? raw.trim() : raw && typeof raw === 'object' ? [raw.term, raw.definition || raw.def].filter(Boolean).join(': ').trim() : '';
+        var txt = glossaryTranslationText(raw);
+        var translit = glossaryTranslationTransliteration(raw);
         if (lang && txt) {
           langSet.add(lang);
-          var pair = raw && typeof raw === 'object';
+          var pair = raw && typeof raw === 'object' && !Array.isArray(raw);
           translations.push(pair ? {
             language: lang,
             text: txt,
-            term: String(raw.term || '').trim(),
-            definition: String(raw.definition || raw.def || '').trim()
+            term: String(raw.term || raw.word || '').trim(),
+            definition: String(raw.definition || raw.def || raw.meaning || '').trim(),
+            transliteration: translit
           } : {
             language: lang,
-            text: txt
+            text: txt,
+            transliteration: ''
           });
         }
       });
@@ -3443,6 +3547,7 @@ function glossaryAuditTerms(items) {
       syllables: sylParts,
       stressedSyllable: stressedSyllable,
       phoneticSpelling: phoneticSpelling,
+      transliteration: transliteration,
       ipa: ipa,
       etymology: etymology,
       roots: roots,
@@ -3467,6 +3572,8 @@ var GLOSSARY_STUDY_OPTIONS_KEY = 'allo_glossary_study_sheet';
 var GLOSSARY_STUDY_DEFAULTS = {
   pictures: true,
   translations: true,
+  transliteration: true,
+  vowelMarks: true,
   sentence: true,
   pronunciation: true,
   roots: false,
@@ -3512,6 +3619,9 @@ function glossaryBuildStudySheetHtml(opts) {
   var esc = glossaryWsEscapeHtml;
   var selfCheck = cfg.selfCheck === true;
   var show = glossaryStudyOptions(cfg.options);
+  var vm = function (s) {
+    return show.vowelMarks ? s : glossaryStripVowelMarks(s);
+  };
   var label = function (key, fallback) {
     return esc(cfg.labels && cfg.labels[key] || fallback);
   };
@@ -3541,6 +3651,7 @@ function glossaryBuildStudySheetHtml(opts) {
         return (i > 0 ? '·' : '') + (i === e.stressedSyllable ? '<strong>' + esc(p) + '</strong>' : esc(p));
       }).join(''));
     }
+    if (show.transliteration && e.transliteration) bits.push('<span class="tr-translit" dir="ltr" lang="en">' + esc(e.transliteration) + '</span>');
     if (show.pronunciation && e.phoneticSpelling) bits.push('<em>/' + esc(e.phoneticSpelling.replace(/^\/+|\/+$/g, '')) + '/</em>');
     if (show.pronunciation && e.ipa) bits.push('<span class="ipa">' + esc(e.ipa) + '</span>');
     if (e.pos) bits.push('<em>' + esc(e.pos) + '</em>');
@@ -3548,7 +3659,7 @@ function glossaryBuildStudySheetHtml(opts) {
   };
   // Word-tier labels (Academic, Domain-Specific) are for teachers, so these student handouts leave them out.
   var bodyHtml = audit.entries.length ? selfCheck ? '<ol class="quiz-list">' + audit.entries.map(function (e) {
-    return '<li><div class="term">' + esc(e.term) + '</div>' + '<div class="line"><span>Definition in your own words:</span></div>' + '<div class="line"><span>Use it in a sentence:</span></div></li>';
+    return '<li><div class="term">' + esc(vm(e.term)) + '</div>' + '<div class="line"><span>Definition in your own words:</span></div>' + '<div class="line"><span>Use it in a sentence:</span></div></li>';
   }).join('') + '</ol>' : (show.fold ? '<p class="fold-note">' + label('fold_note', 'Fold the page back along the dashed line to hide the meanings. Say each meaning, then check.') + '</p>' : '') + '<table class="sheet' + (show.fold ? ' fold' : '') + '"><thead><tr>' + (hasImages ? '<th scope="col" class="img-cell">' + label('picture', 'Picture') + '</th>' : '') + '<th scope="col" class="word-cell">' + label('word', 'Word') + '</th><th scope="col" class="mean-cell">' + label('meaning', 'Meaning') + '</th></tr></thead><tbody>' + audit.entries.map(function (e) {
     var words = [],
       meanings = [],
@@ -3558,19 +3669,20 @@ function glossaryBuildStudySheetHtml(opts) {
       var attrs = (info.tag ? ' lang="' + esc(info.tag) + '"' : '') + ' dir="' + (info.dir === 'rtl' ? 'rtl' : 'ltr') + '"';
       var parts = glossaryTranslationParts(tr);
       // The language is named once: over the translated word, or over the meaning when there is no separate word.
-      if (parts.word) words.push('<div class="tr"><span class="tr-lang">' + esc(tr.language) + '</span><strong' + attrs + '>' + esc(parts.word) + '</strong></div>');
-      if (parts.meaning) meanings.push('<div class="tr-def">' + (!parts.word || e.translations.length > 1 ? '<span class="tr-lang">' + esc(tr.language) + '</span>' : '') + '<div' + attrs + '>' + esc(parts.meaning) + '</div></div>');
+      var translitHtml = show.transliteration && tr.transliteration ? '<div class="tr-translit" dir="ltr" lang="en">' + esc(tr.transliteration) + '</div>' : '';
+      if (parts.word) words.push('<div class="tr"><span class="tr-lang">' + esc(tr.language) + '</span><strong' + attrs + '>' + esc(vm(parts.word)) + '</strong>' + translitHtml + '</div>');
+      if (parts.meaning) meanings.push('<div class="tr-def">' + (!parts.word || e.translations.length > 1 ? '<span class="tr-lang">' + esc(tr.language) + '</span>' : '') + '<div' + attrs + '>' + esc(vm(parts.meaning)) + '</div>' + (!parts.word ? translitHtml : '') + '</div>');
     });
-    if (show.sentence && e.example) extra.push('<div class="note"><em>' + label('example', 'Example:') + '</em> ' + esc(e.example) + '</div>');
-    if (show.sentence && e.contextSentence && e.contextSentence.toLowerCase() !== (e.example || '').toLowerCase()) extra.push('<div class="note"><em>' + label('in_text', 'In the text:') + '</em> <q>' + esc(e.contextSentence) + '</q></div>');
-    if (show.roots && e.etymology) extra.push('<div class="note"><em>' + label('word_roots', 'Word roots:') + '</em> ' + esc(e.etymology) + '</div>');
+    if (show.sentence && e.example) extra.push('<div class="note"><em>' + label('example', 'Example:') + '</em> ' + esc(vm(e.example)) + '</div>');
+    if (show.sentence && e.contextSentence && e.contextSentence.toLowerCase() !== (e.example || '').toLowerCase()) extra.push('<div class="note"><em>' + label('in_text', 'In the text:') + '</em> <q>' + esc(vm(e.contextSentence)) + '</q></div>');
+    if (show.roots && e.etymology) extra.push('<div class="note"><em>' + label('word_roots', 'Word roots:') + '</em> ' + esc(vm(e.etymology)) + '</div>');
     if (show.roots && e.roots && e.roots.length) {
       extra.push('<div class="roots">' + e.roots.map(function (r) {
-        return '<span class="root-chip">' + esc(r.root) + (r.lang ? ' (' + esc(r.lang) + ')' : '') + (r.meaning ? ' = ' + esc(r.meaning) : '') + '</span>';
+        return '<span class="root-chip">' + esc(vm(r.root)) + (r.lang ? ' (' + esc(r.lang) + ')' : '') + (r.meaning ? ' = ' + esc(vm(r.meaning)) : '') + '</span>';
       }).join(' ') + '</div>');
     }
     if (show.writing) extra.push('<div class="write">' + label('write_prompt', 'Use it in a sentence, or draw it:') + '</div>');
-    return '<tr>' + (hasImages ? '<td class="img-cell">' + (e.image ? '<img src="' + esc(e.image) + '" alt="' + esc(e.imageAlt) + '"' + (e.imageAlt ? '' : ' role="presentation"') + ' />' : '') + '</td>' : '') + '<td class="word-cell"><strong class="word">' + esc(e.term) + '</strong>' + renderPronun(e) + words.join('') + '</td>' + '<td class="mean-cell"><div>' + esc(e.definition || '—') + '</div>' + meanings.join('') + extra.join('') + '</td></tr>';
+    return '<tr>' + (hasImages ? '<td class="img-cell">' + (e.image ? '<img src="' + esc(e.image) + '" alt="' + esc(e.imageAlt) + '"' + (e.imageAlt ? '' : ' role="presentation"') + ' />' : '') + '</td>' : '') + '<td class="word-cell"><strong class="word">' + esc(vm(e.term)) + '</strong>' + renderPronun(e) + words.join('') + '</td>' + '<td class="mean-cell"><div>' + esc(vm(e.definition || '—')) + '</div>' + meanings.join('') + extra.join('') + '</td></tr>';
   }).join('') + '</tbody></table>' + (hasDictCredit && cfg.dictionaryCredit ? '<p class="credit">' + esc(cfg.dictionaryCredit) + '</p>' : '') : '<p class="muted">No vocabulary terms available.</p>';
   var readingTheme = String(cfg.readingTheme || 'default');
   var palettes = {
@@ -3716,7 +3828,7 @@ function glossaryBuildStudySheetHtml(opts) {
     scheme: 'light'
   };
   var bw = readingTheme === 'highContrast' ? '2px' : '1px';
-  return '<!DOCTYPE html><html lang="' + esc(docLang) + '" dir="' + docDir + '"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">' + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\';"><meta name="referrer" content="no-referrer">' + '<title>' + esc(title) + '</title>' + '<style>:root{color-scheme:' + pal.scheme + ';-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:12mm}body{font-family:system-ui,-apple-system,sans-serif;max-width:840px;margin:0 auto;padding:22px 16px;color:' + pal.fg + ';line-height:1.55;background:' + pal.bg + '}header{border-bottom:3px solid ' + pal.accent + ';padding-bottom:10px;margin-bottom:16px}h1{margin:0 0 6px;font-size:20px;color:' + pal.title + '}.meta{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:' + pal.muted + '}table{width:100%;border-collapse:collapse;background:' + pal.cardBg + ';font-size:13px;color:' + pal.fg + '}tr{break-inside:avoid;page-break-inside:avoid}th,td{border:' + bw + ' solid ' + pal.border + ';padding:8px 10px;text-align:start;vertical-align:top}th{background:' + pal.thBg + ';color:' + pal.thFg + '}.img-cell{width:76px;text-align:center}.img-cell img{max-width:64px;max-height:64px;object-fit:contain;border-radius:6px}.meta-line{font-size:11.5px;color:' + pal.muted + ';margin-top:3px}.ipa{font-family:ui-monospace,Consolas,monospace}.roots{margin-top:4px}.root-chip{display:inline-block;font-size:11px;padding:1px 6px;border-radius:999px;border:' + bw + ' solid ' + pal.border + ';background:' + pal.tierBg + ';color:' + pal.tierFg + ';margin:2px 4px 2px 0}.credit{margin-top:10px;font-size:11px;color:' + pal.muted + '}.quiz-list{padding-inline-start:20px;margin:0}.quiz-list li{background:' + pal.cardBg + ';border:' + bw + ' solid ' + pal.border + ';border-radius:10px;padding:12px 14px;margin-bottom:12px;page-break-inside:avoid}.term{font-size:15px;font-weight:800;color:' + pal.title + ';margin-bottom:8px}.line{border-bottom:1.5px solid ' + pal.border + ';min-height:28px;margin-top:8px;font-size:11.5px;color:' + pal.muted + '}.muted{color:' + pal.muted + ';font-style:italic}footer{margin-top:16px;font-size:11px;color:' + pal.muted + ';text-align:center}.name-line{display:flex;gap:24px;font-size:14px;margin-top:10px}.name-line span{flex:1;border-bottom:1.5px solid ' + pal.muted + ';padding-bottom:3px}.name-line span:first-child{flex:2}.sheet{font-size:15px}.sheet .img-cell{width:132px}.sheet .img-cell img{max-width:116px;max-height:104px}.sheet .word-cell{width:26%}.sheet .word{font-size:1.15em}.sheet .meta-line{font-size:.87em}.tr{margin-top:6px}.tr strong{display:block}.tr-lang{display:block;font-size:.8em;color:' + pal.muted + '}.tr-def{margin-top:6px}.note{margin-top:6px;font-size:.87em;color:' + pal.muted + '}.write{margin-top:8px;min-height:96px;padding:4px 8px;font-size:.8em;color:' + pal.muted + ';border:1.5px dashed ' + pal.muted + ';border-radius:8px}.fold-note{font-size:14px;color:' + pal.muted + ';margin:0 0 10px}.sheet.fold .mean-cell{border-inline-start:2.5px dashed ' + pal.fg + '}.large .sheet{font-size:18pt;line-height:1.4}.large .name-line,.large .fold-note{font-size:18pt}.large .note,.large .meta-line,.large .tr-lang,.large .write{font-size:1em}.large .sheet .img-cell{width:150px}.large .sheet .img-cell img{max-width:134px;max-height:134px}.large h1{font-size:28px}@media (max-width:560px){.sheet .img-cell,.large .sheet .img-cell{width:84px}.sheet .img-cell img,.large .sheet .img-cell img{max-width:68px}.sheet td{overflow-wrap:anywhere}}@media print{:root{color-scheme:light}body{background:#fff;color:#0f172a;padding:0}header{border-bottom-color:#0284c7}h1,.term{color:#0c4a6e}table,.quiz-list li{background:#fff;color:#0f172a}th,td,.quiz-list li{border:1px solid #cbd5e1}th{background:#f0f9ff;color:#075985}.root-chip{background:#e0f2fe;color:#075985;border:1px solid #bae6fd}.meta,.meta-line,.line,.muted,.credit,.tr-lang,.note,.write,.fold-note,footer{color:#475569}.name-line span,.write{border-color:#475569}.sheet.fold .mean-cell{border-inline-start:2.5px dashed #334155}}</style>' + '</head><body' + (!selfCheck && show.large ? ' class="large"' : '') + '>' + '<header><h1>' + esc(title) + '</h1>' + (selfCheck ? '<div class="meta"><span><strong>Mode:</strong> Spoiler-Free Self-Quiz</span><span><strong>Terms:</strong> ' + audit.termCount + '</span>' + (exportedDate ? '<span><strong>Exported:</strong> ' + esc(exportedDate) + '</span>' : '') + '</div>' : '<div class="name-line"><span>' + label('name', 'Name') + '</span><span>' + label('date', 'Date') + '</span></div>') + '</header>' + '<main>' + bodyHtml + '</main>' + '<footer>' + (selfCheck ? 'Generated by AlloFlow Vocabulary Studio &bull; Offline-safe CSP HTML Export' : 'AlloFlow') + '</footer>' + '</body></html>';
+  return '<!DOCTYPE html><html lang="' + esc(docLang) + '" dir="' + docDir + '"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">' + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\';"><meta name="referrer" content="no-referrer">' + '<title>' + esc(title) + '</title>' + '<style>:root{color-scheme:' + pal.scheme + ';-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:12mm}body{font-family:system-ui,-apple-system,sans-serif;max-width:840px;margin:0 auto;padding:22px 16px;color:' + pal.fg + ';line-height:1.55;background:' + pal.bg + '}header{border-bottom:3px solid ' + pal.accent + ';padding-bottom:10px;margin-bottom:16px}h1{margin:0 0 6px;font-size:20px;color:' + pal.title + '}.meta{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:' + pal.muted + '}table{width:100%;border-collapse:collapse;background:' + pal.cardBg + ';font-size:13px;color:' + pal.fg + '}tr{break-inside:avoid;page-break-inside:avoid}th,td{border:' + bw + ' solid ' + pal.border + ';padding:8px 10px;text-align:start;vertical-align:top}th{background:' + pal.thBg + ';color:' + pal.thFg + '}.img-cell{width:76px;text-align:center}.img-cell img{max-width:64px;max-height:64px;object-fit:contain;border-radius:6px}.meta-line{font-size:11.5px;color:' + pal.muted + ';margin-top:3px}.ipa{font-family:ui-monospace,Consolas,monospace}.roots{margin-top:4px}.root-chip{display:inline-block;font-size:11px;padding:1px 6px;border-radius:999px;border:' + bw + ' solid ' + pal.border + ';background:' + pal.tierBg + ';color:' + pal.tierFg + ';margin:2px 4px 2px 0}.credit{margin-top:10px;font-size:11px;color:' + pal.muted + '}.quiz-list{padding-inline-start:20px;margin:0}.quiz-list li{background:' + pal.cardBg + ';border:' + bw + ' solid ' + pal.border + ';border-radius:10px;padding:12px 14px;margin-bottom:12px;page-break-inside:avoid}.term{font-size:15px;font-weight:800;color:' + pal.title + ';margin-bottom:8px}.line{border-bottom:1.5px solid ' + pal.border + ';min-height:28px;margin-top:8px;font-size:11.5px;color:' + pal.muted + '}.muted{color:' + pal.muted + ';font-style:italic}footer{margin-top:16px;font-size:11px;color:' + pal.muted + ';text-align:center}.name-line{display:flex;gap:24px;font-size:14px;margin-top:10px}.name-line span{flex:1;border-bottom:1.5px solid ' + pal.muted + ';padding-bottom:3px}.name-line span:first-child{flex:2}.sheet{font-size:15px}.sheet .img-cell{width:132px}.sheet .img-cell img{max-width:116px;max-height:104px}.sheet .word-cell{width:26%}.sheet .word{font-size:1.15em}.sheet .meta-line{font-size:.87em}.tr{margin-top:6px}.tr strong{display:block}.tr-lang{display:block;font-size:.8em;color:' + pal.muted + '}.tr-translit{display:block;font-size:.85em;font-style:italic;color:' + pal.muted + ';margin-top:2px}.tr-def{margin-top:6px}.note{margin-top:6px;font-size:.87em;color:' + pal.muted + '}.write{margin-top:8px;min-height:96px;padding:4px 8px;font-size:.8em;color:' + pal.muted + ';border:1.5px dashed ' + pal.muted + ';border-radius:8px}.fold-note{font-size:14px;color:' + pal.muted + ';margin:0 0 10px}.sheet.fold .mean-cell{border-inline-start:2.5px dashed ' + pal.fg + '}.large .sheet{font-size:18pt;line-height:1.4}.large .name-line,.large .fold-note{font-size:18pt}.large .note,.large .meta-line,.large .tr-lang,.large .write{font-size:1em}.large .sheet .img-cell{width:150px}.large .sheet .img-cell img{max-width:134px;max-height:134px}.large h1{font-size:28px}@media (max-width:560px){.sheet .img-cell,.large .sheet .img-cell{width:84px}.sheet .img-cell img,.large .sheet .img-cell img{max-width:68px}.sheet td{overflow-wrap:anywhere}}@media print{:root{color-scheme:light}body{background:#fff;color:#0f172a;padding:0}header{border-bottom-color:#0284c7}h1,.term{color:#0c4a6e}table,.quiz-list li{background:#fff;color:#0f172a}th,td,.quiz-list li{border:1px solid #cbd5e1}th{background:#f0f9ff;color:#075985}.root-chip{background:#e0f2fe;color:#075985;border:1px solid #bae6fd}.meta,.meta-line,.line,.muted,.credit,.tr-lang,.tr-translit,.note,.write,.fold-note,footer{color:#475569}.name-line span,.write{border-color:#475569}.sheet.fold .mean-cell{border-inline-start:2.5px dashed #334155}}</style>' + '</head><body' + (!selfCheck && show.large ? ' class="large"' : '') + '>' + '<header><h1>' + esc(title) + '</h1>' + (selfCheck ? '<div class="meta"><span><strong>Mode:</strong> Spoiler-Free Self-Quiz</span><span><strong>Terms:</strong> ' + audit.termCount + '</span>' + (exportedDate ? '<span><strong>Exported:</strong> ' + esc(exportedDate) + '</span>' : '') + '</div>' : '<div class="name-line"><span>' + label('name', 'Name') + '</span><span>' + label('date', 'Date') + '</span></div>') + '</header>' + '<main>' + bodyHtml + '</main>' + '<footer>' + (selfCheck ? 'Generated by AlloFlow Vocabulary Studio &bull; Offline-safe CSP HTML Export' : 'AlloFlow') + '</footer>' + '</body></html>';
 }
 
 // Fill the Gap (no AI): each word goes back into a sentence from the glossary's
@@ -3936,7 +4048,8 @@ function buildGlossaryFillGapItems(words, passage) {
       term: term,
       sentence: pick.sentence,
       parts: pick.split.parts,
-      forms: pick.split.forms
+      forms: pick.split.forms,
+      translations: word && word.translations ? word.translations : undefined
     });
   });
   return items;
@@ -4803,6 +4916,11 @@ function GlossaryView(props) {
   var [vocabPacketNotice, setVocabPacketNotice] = React.useState('');
   var [studyOptions, setStudyOptions] = React.useState(readGlossaryStudyOptions);
   var [studyOptionsOpen, setStudyOptionsOpen] = React.useState(false);
+  var [showTransliteration, setShowTransliteration] = React.useState(true);
+  var [showVowelMarks, setShowVowelMarks] = React.useState(true);
+  var mv = function (value) {
+    return showVowelMarks ? value : glossaryStripVowelMarks(value);
+  };
   function changeStudyOption(key, on) {
     var next = Object.assign({}, studyOptions, {
       [key]: on
@@ -4823,6 +4941,10 @@ function GlossaryView(props) {
     }) && ['pictures', glossaryText('glossary.study_sheet_pictures', 'Pictures')], any(function (e) {
       return e.translations.length;
     }) && ['translations', glossaryText('glossary.study_sheet_translations', 'Translations')], any(function (e) {
+      return e.transliteration || e.translations.some(function (tr) {
+        return !!tr.transliteration;
+      });
+    }) && ['transliteration', glossaryText('glossary.study_sheet_transliteration', 'Transliteration')], any(glossaryItemHasVowelMarks) && ['vowelMarks', glossaryText('glossary.study_sheet_vowel_marks', 'Vowel marks')], any(function (e) {
       return e.example || e.contextSentence;
     }) && ['sentence', glossaryText('glossary.study_sheet_sentence', 'Example sentences')], any(function (e) {
       return e.syllables.length || e.phoneticSpelling || e.ipa;
@@ -4864,8 +4986,10 @@ function GlossaryView(props) {
       }).join(', ') : '';
       if (etym || roots) lines.push('  ' + glossaryText('glossary.etymology_label', 'Word roots') + ': ' + [etym, roots].filter(Boolean).join(' · '));
       activeLangs.forEach(function (lang) {
-        var tr = glossaryTranslationText(item.translations && item.translations[lang]);
-        if (tr) lines.push('  ' + glossaryLanguageLabel(lang) + ': ' + tr);
+        var trObj = item.translations && item.translations[lang];
+        var tr = glossaryTranslationText(trObj);
+        var trTranslit = glossaryTranslationTransliteration(trObj);
+        if (tr) lines.push('  ' + glossaryLanguageLabel(lang) + ': ' + tr + (trTranslit ? ' [' + trTranslit + ']' : ''));
       });
       return lines.join('\n');
     }).join('\n\n');
@@ -5929,8 +6053,9 @@ function GlossaryView(props) {
     var syllables = hasDetails ? glossaryResolvedSyllables(item) : null;
     var pos = hasDetails ? glossaryEntryPos(item) : '';
     var phonetic = hasDetails && typeof item.phoneticSpelling === 'string' ? item.phoneticSpelling.trim() : '';
+    var translit = hasDetails && showTransliteration && typeof item.transliteration === 'string' ? item.transliteration.trim() : '';
     var ipa = hasDetails && typeof item.ipa === 'string' ? item.ipa.trim() : '';
-    if (!syllables && !pos && !phonetic && !ipa && !tierLabel) return null;
+    if (!syllables && !pos && !phonetic && !translit && !ipa && !tierLabel) return null;
     var parts = [];
     if (syllables) {
       parts.push(/*#__PURE__*/React.createElement("span", _extends({
@@ -5946,6 +6071,15 @@ function GlossaryView(props) {
           className: i === syllables.stress ? onCard ? 'font-black text-white underline decoration-white/60' : 'font-bold text-slate-900' : undefined
         }, part));
       })));
+    }
+    if (translit) {
+      parts.push(/*#__PURE__*/React.createElement("span", {
+        key: "translit",
+        "data-glossary-transliteration": true,
+        dir: "ltr",
+        lang: "en",
+        className: onCard ? 'italic text-blue-100' : 'italic font-medium text-indigo-800'
+      }, translit));
     }
     if (phonetic) {
       parts.push(/*#__PURE__*/React.createElement("span", {
@@ -6119,7 +6253,24 @@ function GlossaryView(props) {
         handleGlossaryChange(idx, 'ipa', e.target.value ? e.target.value : undefined);
       },
       className: "w-full rounded border border-slate-300 bg-white px-2 py-1.5 text-xs font-mono text-slate-800 focus:ring-2 focus:ring-indigo-500"
-    }))), hasCustom && /*#__PURE__*/React.createElement("button", {
+    }))), (!glossaryEnglishBase(generatedContent, item) || !!(item.transliteration && String(item.transliteration).trim())) && /*#__PURE__*/React.createElement("label", {
+      className: "block"
+    }, /*#__PURE__*/React.createElement("span", {
+      className: "block text-xs font-bold text-slate-600 mb-0.5"
+    }, glossaryText('glossary.transliteration_label', 'Transliteration')), /*#__PURE__*/React.createElement("input", {
+      type: "text",
+      "data-glossary-edit-transliteration": true,
+      dir: "ltr",
+      "aria-label": glossaryText('glossary.transliteration_edit_aria', 'Transliteration for {term}', {
+        term: item.term || ''
+      }),
+      value: item.transliteration || '',
+      placeholder: "sha-LOM",
+      onChange: function (e) {
+        handleGlossaryChange(idx, 'transliteration', e.target.value ? e.target.value : undefined);
+      },
+      className: "w-full rounded border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-800 focus:ring-2 focus:ring-indigo-500"
+    })), hasCustom && /*#__PURE__*/React.createElement("button", {
       type: "button",
       "data-glossary-reset-pronunciation": true,
       onClick: function () {
@@ -6127,6 +6278,7 @@ function GlossaryView(props) {
           syllables: undefined,
           stressedSyllable: undefined,
           phoneticSpelling: undefined,
+          transliteration: undefined,
           ipa: undefined
         });
       },
@@ -6134,6 +6286,17 @@ function GlossaryView(props) {
     }, glossaryText('glossary.reset_pronunciation', 'Reset to automatic'))));
   }
   var glossaryHasDictionaryEntries = (Array.isArray(generatedContent?.data) ? generatedContent.data : []).some(glossaryIsDictionaryEntry);
+  var glossaryHasTransliterations = (Array.isArray(generatedContent?.data) ? generatedContent.data : []).some(function (item) {
+    if (!item || typeof item !== 'object') return false;
+    if (typeof item.transliteration === 'string' && item.transliteration.trim()) return true;
+    if (item.translations && typeof item.translations === 'object') {
+      return Object.values(item.translations).some(function (tr) {
+        return !!glossaryTranslationTransliteration(tr);
+      });
+    }
+    return false;
+  });
+  var glossaryHasVocalizedText = (Array.isArray(generatedContent?.data) ? generatedContent.data : []).some(glossaryItemHasVowelMarks);
   function updateGlossaryEntry(item, idx, change) {
     var update = props.onUpdateResource,
       origin = generatedContent;
@@ -6714,7 +6877,7 @@ function GlossaryView(props) {
       className: 'block mb-1 ' + (labelClassName || '')
     }, displayLabel), " ", /*#__PURE__*/React.createElement("q", _extends({
       className: "block text-start"
-    }, glossaryLanguageAttrs(language)), bt(sentence, language)));
+    }, glossaryLanguageAttrs(language)), bt(mv(sentence), language)));
   }
   function glossaryLocalizedMapValue(map, language) {
     if (!map || typeof map !== 'object' || Array.isArray(map) || !language) return undefined;
@@ -7089,7 +7252,7 @@ function GlossaryView(props) {
         className: "flex items-start justify-between gap-2"
       }, /*#__PURE__*/React.createElement("span", _extends({
         className: "block min-w-0 flex-1 text-start"
-      }, glossaryLanguageAttrs(targetLang)), bt(sentence, targetLang)), /*#__PURE__*/React.createElement("button", {
+      }, glossaryLanguageAttrs(targetLang)), bt(mv(sentence), targetLang)), /*#__PURE__*/React.createElement("button", {
         type: "button",
         "data-glossary-icon-btn": opts.onCard ? undefined : 'true',
         "data-glossary-single-audio": opts.onCard ? undefined : 'true',
@@ -9955,7 +10118,23 @@ function GlossaryView(props) {
       className: "min-h-11 inline-flex items-center justify-center gap-1.5 rounded-lg border border-blue-300 bg-white px-3 py-1.5 text-xs font-bold text-blue-900 transition-colors hover:border-indigo-400 hover:bg-indigo-50 focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
     }, glossaryText('glossary.clear_filters', 'Clear filters'))), /*#__PURE__*/React.createElement("div", {
       className: "flex flex-wrap items-center gap-3"
-    }, glossaryContextControl('text-blue-900'), !isEditingGlossary && glossaryTotalCount > 0 && /*#__PURE__*/React.createElement("button", {
+    }, glossaryContextControl('text-blue-900'), !isEditingGlossary && glossaryHasTransliterations && /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      "data-glossary-transliteration-toggle": true,
+      "aria-pressed": showTransliteration,
+      onClick: () => setShowTransliteration(prev => !prev),
+      className: 'min-h-11 inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-indigo-600 ' + (showTransliteration ? 'border-indigo-700 bg-indigo-700 text-white' : 'border-blue-300 bg-white text-blue-900 hover:bg-indigo-50')
+    }, /*#__PURE__*/React.createElement("span", {
+      "aria-hidden": "true"
+    }, "Aa"), /*#__PURE__*/React.createElement("span", null, showTransliteration ? glossaryText('glossary.transliteration_on', 'Transliteration: On') : glossaryText('glossary.transliteration_off', 'Transliteration: Off'))), !isEditingGlossary && glossaryHasVocalizedText && /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      "data-glossary-vowel-marks-toggle": true,
+      "aria-pressed": showVowelMarks,
+      onClick: () => setShowVowelMarks(prev => !prev),
+      className: 'min-h-11 inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-indigo-600 ' + (showVowelMarks ? 'border-indigo-700 bg-indigo-700 text-white' : 'border-blue-300 bg-white text-blue-900 hover:bg-indigo-50')
+    }, /*#__PURE__*/React.createElement("span", {
+      "aria-hidden": "true"
+    }, "אָ"), /*#__PURE__*/React.createElement("span", null, showVowelMarks ? glossaryText('glossary.vowel_marks_on', 'Vowel marks: On') : glossaryText('glossary.vowel_marks_off', 'Vowel marks: Off'))), !isEditingGlossary && glossaryTotalCount > 0 && /*#__PURE__*/React.createElement("button", {
       type: "button",
       "data-glossary-density-toggle": true,
       "aria-pressed": glossaryDensity === 'compact',
@@ -10089,7 +10268,19 @@ function GlossaryView(props) {
   }, /*#__PURE__*/React.createElement(Shuffle, {
     size: 16,
     "aria-hidden": "true"
-  }), flashcardShuffledKeys ? glossaryText('flashcards.shuffled', 'Shuffled') : glossaryText('flashcards.shuffle_short', 'Shuffle')))), /*#__PURE__*/React.createElement("div", {
+  }), flashcardShuffledKeys ? glossaryText('flashcards.shuffled', 'Shuffled') : glossaryText('flashcards.shuffle_short', 'Shuffle')), glossaryHasTransliterations && /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-flashcard-transliteration-toggle": "true",
+    "aria-pressed": showTransliteration,
+    onClick: () => setShowTransliteration(prev => !prev),
+    className: `flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-bold transition-colors shadow-lg border focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 ${showTransliteration ? 'bg-indigo-600 text-white border-indigo-400' : 'bg-slate-800 text-slate-300 border-slate-700 hover:text-white'}`
+  }, showTransliteration ? glossaryText('glossary.transliteration_on', 'Transliteration: On') : glossaryText('glossary.transliteration_off', 'Transliteration: Off')), glossaryHasVocalizedText && /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-flashcard-vowel-marks-toggle": "true",
+    "aria-pressed": showVowelMarks,
+    onClick: () => setShowVowelMarks(prev => !prev),
+    className: `flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-bold transition-colors shadow-lg border focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 ${showVowelMarks ? 'bg-indigo-600 text-white border-indigo-400' : 'bg-slate-800 text-slate-300 border-slate-700 hover:text-white'}`
+  }, showVowelMarks ? glossaryText('glossary.vowel_marks_on', 'Vowel marks: On') : glossaryText('glossary.vowel_marks_off', 'Vowel marks: Off')))), /*#__PURE__*/React.createElement("div", {
     id: "flashcard-live-status",
     className: "sr-only",
     "aria-live": "polite",
@@ -10188,7 +10379,7 @@ function GlossaryView(props) {
     className: "min-h-11 max-w-full inline-flex items-center justify-center gap-2 appearance-none border-0 bg-transparent p-0 text-inherit [font:inherit] cursor-pointer rounded  focus-visible:ring-2 focus-visible:ring-indigo-700 focus-visible:ring-offset-2"
   }, /*#__PURE__*/React.createElement("span", _extends({
     "data-flashcard-term-text": true
-  }, glossaryLanguageAttrs(glossaryFieldLanguage(generatedContent, currentFlashcardItem, 'term'))), generatedContent?.data[flashcardIndex].term))), renderFlashcardSoundOutStrip(currentFlashcardItem, 'front'), standardDeckLang !== 'English Only' && /*#__PURE__*/React.createElement("div", {
+  }, glossaryLanguageAttrs(glossaryFieldLanguage(generatedContent, currentFlashcardItem, 'term'))), mv(generatedContent?.data[flashcardIndex].term)))), renderFlashcardSoundOutStrip(currentFlashcardItem, 'front'), standardDeckLang !== 'English Only' && /*#__PURE__*/React.createElement("div", {
     className: "mt-3 pt-3 border-t border-slate-100 w-2/3 animate-in fade-in slide-in-from-bottom-2 motion-reduce:animate-none"
   }, /*#__PURE__*/React.createElement("p", {
     "data-flashcard-translation-language": true,
@@ -10213,10 +10404,15 @@ function GlossaryView(props) {
   }, glossaryTranslationText(currentFlashcardItem?.translations?.[standardDeckLang]) ? glossaryLanguageAttrs(standardDeckLang) : {}), (() => {
     const fullTrans = glossaryTranslationText(generatedContent?.data[flashcardIndex].translations?.[standardDeckLang]) || "";
     if (fullTrans.search(/[:：]/) >= 0) {
-      return fullTrans.split(/[:：]/)[0].trim();
+      return mv(fullTrans.split(/[:：]/)[0].trim());
     }
     return "";
-  })()))))) : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+  })()))), showTransliteration && glossaryTranslationTransliteration(generatedContent?.data[flashcardIndex].translations?.[standardDeckLang]) && /*#__PURE__*/React.createElement("p", {
+    "data-flashcard-translation-transliteration": standardDeckLang,
+    dir: "ltr",
+    lang: "en",
+    className: "mt-1 text-sm sm:text-base italic font-medium text-indigo-700"
+  }, glossaryTranslationTransliteration(generatedContent?.data[flashcardIndex].translations?.[standardDeckLang])))) : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
     "data-flashcard-source-language": true,
     className: "self-start mb-4 max-w-full min-w-0 text-xs font-bold text-indigo-600 uppercase tracking-widest flex items-center gap-2"
   }, /*#__PURE__*/React.createElement(Globe, {
@@ -10247,7 +10443,7 @@ function GlossaryView(props) {
     className: "min-h-11 max-w-full inline-flex items-center justify-center gap-2 appearance-none border-0 bg-transparent p-0 text-inherit [font:inherit] cursor-pointer rounded  focus-visible:ring-2 focus-visible:ring-indigo-700 focus-visible:ring-offset-2"
   }, /*#__PURE__*/React.createElement("span", _extends({
     "data-flashcard-term-text": true
-  }, glossaryLanguageAttrs(glossaryFieldLanguage(generatedContent, currentFlashcardItem, 'term'))), generatedContent?.data[flashcardIndex].term))), renderFlashcardSoundOutStrip(currentFlashcardItem, 'front'), currentFlashcardItem?.def && glossaryHasDifferentDefinitionLanguage(currentFlashcardItem) && /*#__PURE__*/React.createElement("p", {
+  }, glossaryLanguageAttrs(glossaryFieldLanguage(generatedContent, currentFlashcardItem, 'term'))), mv(generatedContent?.data[flashcardIndex].term)))), renderFlashcardSoundOutStrip(currentFlashcardItem, 'front'), currentFlashcardItem?.def && glossaryHasDifferentDefinitionLanguage(currentFlashcardItem) && /*#__PURE__*/React.createElement("p", {
     "data-flashcard-definition-language": true,
     className: "mt-2 w-full max-w-2xl break-words text-xs font-bold text-indigo-600"
   }, glossaryDefinitionLabel(currentFlashcardItem)), /*#__PURE__*/React.createElement("p", {
@@ -10266,7 +10462,7 @@ function GlossaryView(props) {
     className: "min-h-11 max-w-full inline-flex items-center justify-center gap-2 appearance-none border-0 bg-transparent p-0 text-center text-inherit [font:inherit] cursor-pointer rounded  focus-visible:ring-2 focus-visible:ring-indigo-700 focus-visible:ring-offset-2"
   }, /*#__PURE__*/React.createElement("span", _extends({
     "data-flashcard-definition-text": true
-  }, glossaryLanguageAttrs(glossaryFieldLanguage(generatedContent, currentFlashcardItem, 'definition'))), bt(generatedContent?.data[flashcardIndex].def))))), /*#__PURE__*/React.createElement("div", {
+  }, glossaryLanguageAttrs(glossaryFieldLanguage(generatedContent, currentFlashcardItem, 'definition'))), bt(mv(generatedContent?.data[flashcardIndex].def)))))), /*#__PURE__*/React.createElement("div", {
     className: "mt-3 text-slate-600 text-xs font-bold uppercase tracking-widest flex items-center gap-1 animate-pulse motion-reduce:animate-none"
   }, glossaryText('flashcards.flip_hint', 'Click card to flip'), " ", /*#__PURE__*/React.createElement(RefreshCw, {
     size: 10,
@@ -10288,15 +10484,15 @@ function GlossaryView(props) {
       if (trans && trans.search(/[:：]/) >= 0) {
         return /*#__PURE__*/React.createElement("span", _extends({
           "data-flashcard-term-text": true
-        }, glossaryLanguageAttrs(flashcardLang)), trans.split(/[:：]/)[0].trim());
+        }, glossaryLanguageAttrs(flashcardLang)), mv(trans.split(/[:：]/)[0].trim()));
       }
       return /*#__PURE__*/React.createElement("span", _extends({
         "data-flashcard-term-text": true
-      }, glossaryLanguageAttrs(glossaryFieldLanguage(generatedContent, item, 'term'))), item.term);
+      }, glossaryLanguageAttrs(glossaryFieldLanguage(generatedContent, item, 'term'))), mv(item.term));
     }
     return /*#__PURE__*/React.createElement("span", _extends({
       "data-flashcard-term-text": true
-    }, glossaryLanguageAttrs(glossaryFieldLanguage(generatedContent, item, 'term'))), item.term);
+    }, glossaryLanguageAttrs(glossaryFieldLanguage(generatedContent, item, 'term'))), mv(item.term));
   })()), renderFlashcardContext(), /*#__PURE__*/React.createElement("h3", {
     role: "status",
     "aria-live": "polite",
@@ -10346,7 +10542,7 @@ function GlossaryView(props) {
       "data-flashcard-option-text": true
     }, flashcardOptionLanguageAttrs(opt), {
       className: "min-w-0 break-words text-start"
-    }), bt(opt, flashcardMode === 'language' ? flashcardLang : glossaryBaseLanguage)), effectiveQuizChoice && (isCorrectAnswer || isSelected) && /*#__PURE__*/React.createElement("span", {
+    }), bt(mv(opt), flashcardMode === 'language' ? flashcardLang : glossaryBaseLanguage)), effectiveQuizChoice && (isCorrectAnswer || isSelected) && /*#__PURE__*/React.createElement("span", {
       className: "sr-only",
       "data-quiz-option-result": "true"
     }, ' (' + (isCorrectAnswer ? glossaryText('glossary.quiz_correct_answer', 'correct answer') : glossaryText('glossary.quiz_your_answer', 'your answer')) + ')'));
@@ -10357,7 +10553,7 @@ function GlossaryView(props) {
   }, flashcardDefinitionLabel), currentFlashcardItem?.term && /*#__PURE__*/React.createElement("span", _extends({
     "data-flashcard-back-headword": true,
     className: "text-sm font-bold opacity-85 truncate max-w-[65%]"
-  }, glossaryLanguageAttrs(glossaryFieldLanguage(generatedContent, currentFlashcardItem, 'term'))), currentFlashcardItem.term)), /*#__PURE__*/React.createElement("div", {
+  }, glossaryLanguageAttrs(glossaryFieldLanguage(generatedContent, currentFlashcardItem, 'term'))), mv(currentFlashcardItem.term))), /*#__PURE__*/React.createElement("div", {
     "data-flashcard-meaning": true,
     className: "w-full max-w-3xl mx-auto px-1 space-y-3 text-center"
   }, renderGlossaryDetails(generatedContent?.data[flashcardIndex], true), renderFlashcardSoundOutStrip(currentFlashcardItem, 'back'), /*#__PURE__*/React.createElement("div", {
@@ -10380,7 +10576,7 @@ function GlossaryView(props) {
     className: "min-h-11 max-w-full inline-flex items-center justify-center gap-2 appearance-none border-0 bg-transparent p-0 text-center text-inherit [font:inherit] cursor-pointer rounded  focus-visible:ring-2 focus-visible:ring-yellow-300 focus-visible:ring-offset-blue-600 focus-visible:ring-offset-2"
   }, /*#__PURE__*/React.createElement("span", _extends({
     "data-flashcard-definition-text": true
-  }, glossaryLanguageAttrs(glossaryFieldLanguage(generatedContent, currentFlashcardItem, 'definition'))), bt(generatedContent?.data[flashcardIndex].def)), /*#__PURE__*/React.createElement(Volume2, {
+  }, glossaryLanguageAttrs(glossaryFieldLanguage(generatedContent, currentFlashcardItem, 'definition'))), bt(mv(generatedContent?.data[flashcardIndex].def))), /*#__PURE__*/React.createElement(Volume2, {
     size: 18,
     className: "shrink-0 opacity-65",
     "aria-hidden": "true"
@@ -10397,7 +10593,9 @@ function GlossaryView(props) {
     "data-flashcard-translation-language": true,
     className: "max-w-full break-words text-xs font-bold tracking-wider text-blue-100 uppercase mb-1"
   }, glossaryLanguageLabel(standardDeckLang)), (() => {
-    const rawTrans = glossaryTranslationText(generatedContent?.data[flashcardIndex].translations?.[standardDeckLang]) || "";
+    const rawTransObj = generatedContent?.data[flashcardIndex].translations?.[standardDeckLang];
+    const rawTrans = glossaryTranslationText(rawTransObj) || "";
+    const backTranslit = showTransliteration ? glossaryTranslationTransliteration(rawTransObj) : "";
     const splitIdx = rawTrans.search(/[:：]/);
     const transHeadword = splitIdx >= 0 ? rawTrans.substring(0, splitIdx).trim() : "";
     const spokenDef = splitIdx >= 0 ? rawTrans.substring(splitIdx + 1).trim() : rawTrans;
@@ -10406,7 +10604,12 @@ function GlossaryView(props) {
       "data-flashcard-back-trans-term": true,
       className: "text-lg md:text-xl font-bold text-white mb-0.5 leading-snug",
       dir: glossaryLanguageInfo(standardDeckLang).dir
-    }, /*#__PURE__*/React.createElement("span", glossaryLanguageAttrs(standardDeckLang), transHeadword)), /*#__PURE__*/React.createElement("p", {
+    }, /*#__PURE__*/React.createElement("span", glossaryLanguageAttrs(standardDeckLang), mv(transHeadword))), backTranslit && /*#__PURE__*/React.createElement("p", {
+      "data-flashcard-back-trans-transliteration": standardDeckLang,
+      dir: "ltr",
+      lang: "en",
+      className: "text-sm italic text-blue-100 mb-1"
+    }, backTranslit), /*#__PURE__*/React.createElement("p", {
       className: "text-base md:text-lg font-medium leading-relaxed text-blue-50 hover:text-white cursor-pointer",
       dir: glossaryLanguageInfo(standardDeckLang).dir
     }, /*#__PURE__*/React.createElement("button", {
@@ -10420,7 +10623,7 @@ function GlossaryView(props) {
       className: "min-h-11 max-w-full inline-flex items-center justify-center gap-2 appearance-none border-0 bg-transparent p-0 text-center text-inherit [font:inherit] cursor-pointer rounded  focus-visible:ring-2 focus-visible:ring-yellow-300 focus-visible:ring-offset-blue-600 focus-visible:ring-offset-2"
     }, /*#__PURE__*/React.createElement("span", _extends({
       "data-flashcard-translation-text": true
-    }, rawTrans ? glossaryLanguageAttrs(standardDeckLang) : {}), rawTrans ? bt(shownTrans, standardDeckLang) : shownTrans), /*#__PURE__*/React.createElement(Volume2, {
+    }, rawTrans ? glossaryLanguageAttrs(standardDeckLang) : {}), rawTrans ? bt(mv(shownTrans), standardDeckLang) : shownTrans), /*#__PURE__*/React.createElement(Volume2, {
       size: 16,
       className: "shrink-0 opacity-65",
       "aria-hidden": "true"
@@ -10443,7 +10646,7 @@ function GlossaryView(props) {
     },
     "aria-label": `${glossaryText('common.click_read_aloud', 'Click to read aloud')}: ${t('glossary.etymology_label') || 'Word roots'}`,
     className: "min-h-11 max-w-full inline-flex items-center justify-center gap-2 appearance-none border-0 bg-transparent p-0 text-center text-inherit [font:inherit] cursor-pointer rounded  focus-visible:ring-2 focus-visible:ring-yellow-300 focus-visible:ring-offset-blue-600 focus-visible:ring-offset-2"
-  }, /*#__PURE__*/React.createElement("span", glossaryLanguageAttrs(currentFlashcardOrigin.language), bt(currentFlashcardOrigin.text)), /*#__PURE__*/React.createElement(Volume2, {
+  }, /*#__PURE__*/React.createElement("span", glossaryLanguageAttrs(currentFlashcardOrigin.language), bt(mv(currentFlashcardOrigin.text))), /*#__PURE__*/React.createElement(Volume2, {
     size: 16,
     className: "shrink-0 opacity-65",
     "aria-hidden": "true"
@@ -10473,17 +10676,19 @@ function GlossaryView(props) {
       className: "inline-flex items-center gap-1 rounded-full bg-white/15 border border-white/25 px-2.5 py-0.5 text-xs text-white"
     }, /*#__PURE__*/React.createElement("span", {
       className: "font-bold"
-    }, r.root), r.lang && /*#__PURE__*/React.createElement("span", {
+    }, mv(r.root)), r.lang && /*#__PURE__*/React.createElement("span", {
       className: "text-[0.6875rem] uppercase tracking-wide opacity-85"
     }, r.lang), r.meaning && /*#__PURE__*/React.createElement("span", {
       className: "opacity-90"
-    }, "= ", r.meaning)))), fcRelated.length > 0 && /*#__PURE__*/React.createElement("p", {
+    }, "= ", mv(r.meaning))))), fcRelated.length > 0 && /*#__PURE__*/React.createElement("p", {
       className: "text-xs text-blue-100"
     }, /*#__PURE__*/React.createElement("span", {
       className: "font-semibold"
-    }, t('glossary.related_words_label') || 'Related words:'), " ", fcRelated.slice(0, 6).join(', ')));
+    }, t('glossary.related_words_label') || 'Related words:'), " ", mv(fcRelated.slice(0, 6).join(', '))));
   })()), renderFlashcardDictBack(generatedContent.data[flashcardIndex], t, flashcardDictAudioKey, playGlossaryDictionaryAudio, generatedContent, warmGlossaryBankForFold))) : (() => {
-    const fullTrans = glossaryTranslationText(generatedContent?.data[flashcardIndex].translations?.[flashcardLang]) || glossaryText('glossary.translation_unavailable', 'Translation not available');
+    const rawLangTransObj = generatedContent?.data[flashcardIndex].translations?.[flashcardLang];
+    const fullTrans = glossaryTranslationText(rawLangTransObj) || glossaryText('glossary.translation_unavailable', 'Translation not available');
+    const langCardTranslit = showTransliteration ? glossaryTranslationTransliteration(rawLangTransObj) : "";
     let transTerm = "";
     let transDef = fullTrans;
     if (fullTrans.search(/[:：]/) >= 0) {
@@ -10516,7 +10721,12 @@ function GlossaryView(props) {
       className: "min-h-11 max-w-full inline-flex items-center justify-center gap-2 appearance-none border-0 bg-transparent p-0 text-inherit [font:inherit] cursor-pointer rounded  focus-visible:ring-2 focus-visible:ring-yellow-300 focus-visible:ring-offset-indigo-700 focus-visible:ring-offset-2"
     }, /*#__PURE__*/React.createElement("span", _extends({
       "data-flashcard-translation-text": true
-    }, glossaryLanguageAttrs(flashcardLang)), transTerm))), /*#__PURE__*/React.createElement("p", {
+    }, glossaryLanguageAttrs(flashcardLang)), mv(transTerm)))), langCardTranslit && /*#__PURE__*/React.createElement("p", {
+      "data-flashcard-translation-transliteration": flashcardLang,
+      dir: "ltr",
+      lang: "en",
+      className: "text-lg sm:text-xl italic text-indigo-200 -mt-4 mb-4"
+    }, langCardTranslit), /*#__PURE__*/React.createElement("p", {
       className: "text-xl md:text-2xl text-indigo-100 leading-relaxed hover:text-white transition-colors cursor-pointer",
       dir: glossaryLanguageInfo(flashcardLang).dir
     }, /*#__PURE__*/React.createElement("button", {
@@ -10530,7 +10740,7 @@ function GlossaryView(props) {
       className: "min-h-11 max-w-full inline-flex items-center justify-center gap-2 appearance-none border-0 bg-transparent p-0 text-center text-inherit [font:inherit] cursor-pointer rounded  focus-visible:ring-2 focus-visible:ring-yellow-300 focus-visible:ring-offset-indigo-700 focus-visible:ring-offset-2"
     }, /*#__PURE__*/React.createElement("span", _extends({
       "data-flashcard-translation-text": true
-    }, glossaryTranslationText(currentFlashcardItem?.translations?.[flashcardLang]) ? glossaryLanguageAttrs(flashcardLang) : {}), glossaryTranslationText(currentFlashcardItem?.translations?.[flashcardLang]) ? bt(transDef, flashcardLang) : transDef))));
+    }, glossaryTranslationText(currentFlashcardItem?.translations?.[flashcardLang]) ? glossaryLanguageAttrs(flashcardLang) : {}), glossaryTranslationText(currentFlashcardItem?.translations?.[flashcardLang]) ? bt(mv(transDef), flashcardLang) : transDef))));
   })()))), /*#__PURE__*/React.createElement("div", {
     role: "status",
     "aria-atomic": "true",
@@ -10542,6 +10752,7 @@ function GlossaryView(props) {
     fallbackMessage: glossaryText('glossary.game_error', 'This activity ran into a problem. Close it and try again.')
   }, /*#__PURE__*/React.createElement(DefinitionDetectiveGame, {
     data: activityData('detective'),
+    baseLanguage: glossaryBaseLanguage,
     onClose: () => setDetectiveOpen(false),
     playSound: playSound,
     onScoreUpdate: handleGameScoreUpdate,
@@ -10561,6 +10772,7 @@ function GlossaryView(props) {
     fallbackMessage: glossaryText('glossary.game_error', 'This activity ran into a problem. Close it and try again.')
   }, /*#__PURE__*/React.createElement(MemoryGame, {
     data: activityData('memory'),
+    baseLanguage: glossaryBaseLanguage,
     roundSize: activitySize('memory'),
     onClose: closeMemory,
     onScoreUpdate: handleGameScoreUpdate,
@@ -10569,6 +10781,7 @@ function GlossaryView(props) {
     fallbackMessage: glossaryText('glossary.game_error', 'This activity ran into a problem. Close it and try again.')
   }, /*#__PURE__*/React.createElement(CrosswordGame, {
     data: activityData('crossword'),
+    baseLanguage: glossaryBaseLanguage,
     onClose: closeCrossword,
     isTeacherMode: isTeacherMode,
     playSound: playSound,
@@ -10578,6 +10791,7 @@ function GlossaryView(props) {
     fallbackMessage: glossaryText('glossary.game_error', 'This activity ran into a problem. Close it and try again.')
   }, /*#__PURE__*/React.createElement(MatchingGame, {
     data: activityData('matching'),
+    baseLanguage: glossaryBaseLanguage,
     roundSize: activitySize('matching'),
     onClose: closeMatching,
     playSound: playSound,
@@ -10587,6 +10801,7 @@ function GlossaryView(props) {
     fallbackMessage: glossaryText('glossary.game_error', 'This activity ran into a problem. Close it and try again.')
   }, /*#__PURE__*/React.createElement(BingoGame, {
     data: activityData('bingo'),
+    baseLanguage: glossaryBaseLanguage,
     onClose: closeBingo,
     settings: bingoSettings,
     setSettings: setBingoSettings,
@@ -10600,6 +10815,7 @@ function GlossaryView(props) {
     fallbackMessage: glossaryText('glossary.game_error', 'This activity ran into a problem. Close it and try again.')
   }, /*#__PURE__*/React.createElement(StudentBingoGame, {
     data: activityData('studentBingo'),
+    baseLanguage: glossaryBaseLanguage,
     onClose: closeStudentBingo,
     playSound: playSound,
     onGameComplete: handleGameCompletion
@@ -10607,6 +10823,7 @@ function GlossaryView(props) {
     fallbackMessage: glossaryText('glossary.game_error', 'This activity ran into a problem. Close it and try again.')
   }, /*#__PURE__*/React.createElement(WordScrambleGame, {
     data: activityData('scramble'),
+    baseLanguage: glossaryBaseLanguage,
     onClose: handleCloseWordScramble,
     playSound: playSound,
     onScoreUpdate: handleGameScoreUpdate,
@@ -10615,6 +10832,7 @@ function GlossaryView(props) {
     fallbackMessage: glossaryText('glossary.game_error', 'This activity ran into a problem. Close it and try again.')
   }, /*#__PURE__*/React.createElement(FillTheGapGame, {
     data: fillGapItems,
+    baseLanguage: glossaryBaseLanguage,
     onClose: () => setFillGapOpen(false),
     playSound: playSound,
     onScoreUpdate: handleGameScoreUpdate,
@@ -11431,7 +11649,7 @@ function GlossaryView(props) {
     }), item.emoji ? /*#__PURE__*/React.createElement("span", {
       "aria-hidden": "true",
       className: "me-1.5"
-    }, item.emoji) : null, renderGlossaryHighlightedText(item.term, activeGlossarySearchQuery)), termDetailsNode, isSoundOutOpen && /*#__PURE__*/React.createElement("div", {
+    }, item.emoji) : null, renderGlossaryHighlightedText(mv(item.term), activeGlossarySearchQuery)), termDetailsNode, isSoundOutOpen && /*#__PURE__*/React.createElement("div", {
       "data-glossary-sound-out-strip": entryKey,
       role: "group",
       "aria-label": glossaryText('glossary.sound_it_out_strip_aria', 'Tap each part of {term} to hear it', {
@@ -11674,10 +11892,10 @@ function GlossaryView(props) {
       dir: "auto"
     }, currentUiLanguage !== 'English' && /*#__PURE__*/React.createElement("span", _extends({}, glossaryLanguageAttrs(glossaryFieldLanguage(generatedContent, item, 'term')), {
       className: "block font-bold text-indigo-900 text-xs mb-1 uppercase tracking-wide"
-    }), item.term), /*#__PURE__*/React.createElement("span", _extends({
+    }), mv(item.term)), /*#__PURE__*/React.createElement("span", _extends({
       "data-glossary-definition-text": true,
       className: "block text-start"
-    }, glossaryLanguageAttrs(glossaryFieldLanguage(generatedContent, item, 'definition'))), renderGlossaryHighlightedText(item.def, activeGlossarySearchQuery, bt))), /*#__PURE__*/React.createElement("div", {
+    }, glossaryLanguageAttrs(glossaryFieldLanguage(generatedContent, item, 'definition'))), renderGlossaryHighlightedText(mv(item.def), activeGlossarySearchQuery, bt))), /*#__PURE__*/React.createElement("div", {
       role: "toolbar",
       "aria-label": glossaryText('glossary.definition_actions_aria', 'Definition actions for {term}', {
         term: item.term || ''
@@ -11928,7 +12146,7 @@ function GlossaryView(props) {
         className: "flex items-start gap-2"
       }, /*#__PURE__*/React.createElement("p", _extends({}, glossaryLanguageAttrs(displayLang), {
         className: "text-sm text-slate-700 leading-relaxed flex-1"
-      }), bt(etymologyProse)), /*#__PURE__*/React.createElement("button", {
+      }), bt(mv(etymologyProse))), /*#__PURE__*/React.createElement("button", {
         type: "button",
         "data-glossary-etymology-speak": "true",
         "data-glossary-single-audio": "true",
@@ -11974,11 +12192,11 @@ function GlossaryView(props) {
             "aria-hidden": "true"
           }), /*#__PURE__*/React.createElement("span", {
             className: "font-bold"
-          }, r.root), _langP && /*#__PURE__*/React.createElement("span", {
+          }, mv(r.root)), _langP && /*#__PURE__*/React.createElement("span", {
             className: "text-xs text-indigo-700 uppercase tracking-wide"
           }, _langP), _meaningP && /*#__PURE__*/React.createElement("span", {
             className: "text-slate-600"
-          }, "= ", _meaningP));
+          }, "= ", mv(_meaningP)));
         })), (() => {
           const allRelated = [];
           const seen = new Set();
@@ -12004,7 +12222,7 @@ function GlossaryView(props) {
             className: "text-slate-600"
           }, ", "), /*#__PURE__*/React.createElement("span", {
             className: "font-medium text-indigo-800"
-          }, w))));
+          }, mv(w)))));
         })());
       })());
     })()) : includeEtymology ? /*#__PURE__*/React.createElement("button", {
@@ -12050,7 +12268,10 @@ function GlossaryView(props) {
       const translationStatus = isTeacherMode ? glossaryTranslationStatus(item, lang) : '';
       const canRetryTranslation = !!translationStatus && typeof props.handleRetryGlossaryTranslation === 'function';
       const retryState = glossaryRetryState[entryKey + '|' + lang];
-      const translationRaw = glossaryTranslationText(item.translations?.[lang]) || "";
+      const translationEntry = item.translations?.[lang];
+      const translationRaw = glossaryTranslationText(translationEntry) || "";
+      const translationTranslit = glossaryTranslationTransliteration(translationEntry);
+      const showTranslationTranslitEditor = glossaryLanguageUsesNonLatinScript(lang) || !!translationTranslit;
       const companionExampleRaw = glossaryLocalizedMapValue(item.exampleByLang, lang);
       const companionExampleText = typeof companionExampleRaw === 'string' ? companionExampleRaw : '';
       const translationActionsBar = translationRaw || canRetryTranslation ? /*#__PURE__*/React.createElement("div", {
@@ -12122,9 +12343,28 @@ function GlossaryView(props) {
         }),
         value: translationRaw,
         placeholder: glossaryText('glossary.translation_cell_placeholder', 'Word: meaning'),
-        onChange: e => handleGlossaryChange(idx, 'translations', e.target.value, lang),
+        onChange: e => handleGlossaryChange(idx, 'translations', glossaryUpdateTranslationWithText(translationEntry, e.target.value), lang),
         rows: getRows(translationRaw, 30),
         className: "w-full bg-white border border-blue-300 rounded px-2 py-1  focus:ring-2 focus:ring-blue-200 resize-y text-sm text-start"
+      })), showTranslationTranslitEditor && /*#__PURE__*/React.createElement("div", {
+        className: "w-full space-y-0.5 text-start",
+        dir: "ltr"
+      }, /*#__PURE__*/React.createElement("label", {
+        htmlFor: `glossary-translit-${idx}-${lang}`,
+        className: "block text-xs font-bold text-slate-600"
+      }, glossaryText('glossary.transliteration_label', 'Transliteration'), " (", glossaryLanguageLabel(lang), ")"), /*#__PURE__*/React.createElement("input", {
+        id: `glossary-translit-${idx}-${lang}`,
+        type: "text",
+        "data-glossary-edit-transliteration-lang": lang,
+        dir: "ltr",
+        "aria-label": glossaryText('glossary.edit_transliteration_lang_aria', 'Edit {lang} transliteration for {term}', {
+          lang: glossaryLanguageLabel(lang),
+          term: item.term
+        }),
+        value: translationTranslit,
+        placeholder: glossaryText('glossary.transliteration_placeholder', 'Pronunciation in Latin letters (e.g. sha-LOM)'),
+        onChange: e => handleGlossaryChange(idx, 'translations', glossaryUpdateTranslationTransliteration(translationEntry, e.target.value), lang),
+        className: "w-full rounded border border-slate-300 bg-white px-2 py-1 text-xs text-slate-800 focus:ring-2 focus:ring-indigo-200"
       })), translationStatus && renderGlossaryTranslationStatus(translationStatus, retryState), translationActionsBar, (includeExampleSentence || !!companionExampleText.trim() || !!(item.example && String(item.example).trim())) && /*#__PURE__*/React.createElement("div", {
         className: "mt-1 w-full space-y-1 text-start",
         dir: isRtlLang(lang) ? 'rtl' : 'ltr'
@@ -12156,12 +12396,19 @@ function GlossaryView(props) {
       }))) : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
         dir: glossaryLanguageInfo(lang).dir === 'rtl' ? 'rtl' : 'ltr',
         className: "flex w-full items-start justify-between gap-2"
+      }, /*#__PURE__*/React.createElement("div", {
+        className: "min-w-0 flex-1"
       }, /*#__PURE__*/React.createElement("div", _extends({
         "data-glossary-prose": true,
         "data-glossary-translation-text": true
       }, glossaryLanguageAttrs(lang), {
-        className: "min-w-0 flex-1 text-lg text-slate-800 whitespace-pre-wrap text-start leading-relaxed"
-      }), renderGlossaryFormattedTranslation(translationRaw, lang, bt, activeGlossarySearchQuery)), translationActionsBar), translationStatus && renderGlossaryTranslationStatus(translationStatus, retryState)), !isEditingGlossary && !isEntryHiddenInStudy && translationRaw && renderGlossaryExampleSentence(item, idx, entryKey, 'w-full border-t border-slate-200 pt-3 text-base text-slate-700 text-start leading-relaxed', 'text-indigo-700', {
+        className: "text-lg text-slate-800 whitespace-pre-wrap text-start leading-relaxed"
+      }), renderGlossaryFormattedTranslation(mv(translationRaw), lang, bt, activeGlossarySearchQuery)), showTransliteration && translationTranslit && /*#__PURE__*/React.createElement("div", {
+        "data-glossary-translation-transliteration": lang,
+        dir: "ltr",
+        lang: "en",
+        className: 'mt-1 text-sm italic font-medium text-indigo-800 ' + (glossaryLanguageInfo(lang).dir === 'rtl' ? 'text-right' : 'text-start')
+      }, translationTranslit)), translationActionsBar), translationStatus && renderGlossaryTranslationStatus(translationStatus, retryState)), !isEditingGlossary && !isEntryHiddenInStudy && translationRaw && renderGlossaryExampleSentence(item, idx, entryKey, 'w-full border-t border-slate-200 pt-3 text-base text-slate-700 text-start leading-relaxed', 'text-indigo-700', {
         language: lang
       }), !isEditingGlossary && !isEntryHiddenInStudy && !glossarySameLanguage(lang, glossaryFieldLanguage(generatedContent, item, 'definition')) && renderGlossaryContextSentence(item, 'w-full border-t border-slate-200 pt-3 text-base text-slate-600 text-start leading-relaxed', 'text-slate-600', lang, {
         eyebrow: true
@@ -12348,7 +12595,7 @@ function GlossaryView(props) {
             className: "flex items-start gap-2"
           }, /*#__PURE__*/React.createElement("p", _extends({}, glossaryLanguageAttrs(lang), {
             className: "text-sm text-slate-700 leading-relaxed flex-1"
-          }), etyLangProse), /*#__PURE__*/React.createElement("button", {
+          }), mv(etyLangProse)), /*#__PURE__*/React.createElement("button", {
             type: "button",
             "data-glossary-etymology-speak": "true",
             "data-glossary-single-audio": "true",
@@ -12389,11 +12636,11 @@ function GlossaryView(props) {
               "aria-hidden": "true"
             }), /*#__PURE__*/React.createElement("span", {
               className: "font-bold"
-            }, r.root), _langLoc && /*#__PURE__*/React.createElement("span", {
+            }, mv(r.root)), _langLoc && /*#__PURE__*/React.createElement("span", {
               className: "text-xs text-indigo-700 uppercase tracking-wide"
             }, _langLoc), _meaningLoc && /*#__PURE__*/React.createElement("span", {
               className: "text-slate-600"
-            }, "= ", _meaningLoc));
+            }, "= ", mv(_meaningLoc)));
           })), (() => {
             const allRelL = [];
             const seenL = new Set();
@@ -12419,7 +12666,7 @@ function GlossaryView(props) {
               className: "text-slate-600"
             }, ", "), /*#__PURE__*/React.createElement("span", {
               className: "font-medium text-indigo-800"
-            }, w))));
+            }, mv(w)))));
           })())));
         }
         if (validRootsL.length > 0) {
@@ -12460,11 +12707,11 @@ function GlossaryView(props) {
               "aria-hidden": "true"
             }), /*#__PURE__*/React.createElement("span", {
               className: "font-bold"
-            }, r.root), _langLoc && /*#__PURE__*/React.createElement("span", {
+            }, mv(r.root)), _langLoc && /*#__PURE__*/React.createElement("span", {
               className: "text-xs text-indigo-700 uppercase tracking-wide"
             }, _langLoc), _meaningLoc && /*#__PURE__*/React.createElement("span", {
               className: "text-slate-600"
-            }, "= ", _meaningLoc));
+            }, "= ", mv(_meaningLoc)));
           })), /*#__PURE__*/React.createElement("button", {
             type: "button",
             hidden: !canEditGlossary,
@@ -12606,7 +12853,7 @@ function GlossaryView(props) {
     }), zoomItem.emoji ? /*#__PURE__*/React.createElement("span", {
       "aria-hidden": "true",
       className: "me-1.5"
-    }, zoomItem.emoji) : null, zoomItem.term), zoomDetailsNode), /*#__PURE__*/React.createElement("div", {
+    }, zoomItem.emoji) : null, mv(zoomItem.term)), zoomDetailsNode), /*#__PURE__*/React.createElement("div", {
       className: "flex shrink-0 items-center gap-1.5"
     }, /*#__PURE__*/React.createElement("button", {
       type: "button",
@@ -12651,7 +12898,7 @@ function GlossaryView(props) {
       "data-glossary-lightbox-definition": true
     }, glossaryLanguageAttrs(glossaryFieldLanguage(generatedContent, zoomItem, 'definition')), {
       className: "min-w-0 flex-1 text-base sm:text-lg leading-relaxed text-slate-800 whitespace-pre-wrap text-start"
-    }), bt(zoomItem.def)), /*#__PURE__*/React.createElement("button", {
+    }), bt(mv(zoomItem.def))), /*#__PURE__*/React.createElement("button", {
       type: "button",
       "data-glossary-lightbox-speak-def": true,
       onClick: () => handleGlossarySpeak(zoomItem, 'definition', zoomItem.def, zoomDefAudioId, glossaryFieldLanguage(generatedContent, zoomItem, 'definition')),
@@ -12675,7 +12922,7 @@ function GlossaryView(props) {
       className: "border-t border-slate-200 pt-2.5 text-sm sm:text-base leading-relaxed text-slate-700 text-start"
     }), /*#__PURE__*/React.createElement("span", {
       className: "block mb-1 text-[0.6875rem] font-bold uppercase tracking-wider text-indigo-700"
-    }, String(glossaryText('glossary.example_sentence_label', 'Example sentence:') || '').replace(/[:：]\s*$/, '')), /*#__PURE__*/React.createElement("p", null, bt(zoomExampleText))), zoomOrigin.text && /*#__PURE__*/React.createElement("div", {
+    }, String(glossaryText('glossary.example_sentence_label', 'Example sentence:') || '').replace(/[:：]\s*$/, '')), /*#__PURE__*/React.createElement("p", null, bt(mv(zoomExampleText)))), zoomOrigin.text && /*#__PURE__*/React.createElement("div", {
       "data-glossary-lightbox-etymology": "true",
       className: "border-t border-slate-200 pt-2.5 space-y-2 text-start"
     }, /*#__PURE__*/React.createElement("span", {
@@ -12685,7 +12932,7 @@ function GlossaryView(props) {
       className: "flex items-start justify-between gap-2"
     }, /*#__PURE__*/React.createElement("p", _extends({}, glossaryLanguageAttrs(zoomOrigin.language), {
       className: "min-w-0 flex-1 text-sm leading-relaxed text-slate-700"
-    }), bt(zoomOrigin.text)), /*#__PURE__*/React.createElement("button", {
+    }), bt(mv(zoomOrigin.text))), /*#__PURE__*/React.createElement("button", {
       type: "button",
       onClick: () => handleUncachedGlossarySpeak(zoomOrigin.text, `etym-${zoomIdx}`, zoomOrigin.language),
       disabled: isGeneratingAudio && playingContentId !== `etym-${zoomIdx}`,
@@ -12701,12 +12948,13 @@ function GlossaryView(props) {
       className: "inline-flex items-center gap-1 rounded-full bg-indigo-50 border border-indigo-200 px-2.5 py-0.5 text-xs text-indigo-900"
     }, /*#__PURE__*/React.createElement("span", {
       className: "font-bold"
-    }, r.root), r.lang && /*#__PURE__*/React.createElement("span", {
+    }, mv(r.root)), r.lang && /*#__PURE__*/React.createElement("span", {
       className: "text-[0.6875rem] uppercase tracking-wide text-indigo-700"
     }, r.lang), r.meaning && /*#__PURE__*/React.createElement("span", {
       className: "text-slate-600"
-    }, "= ", r.meaning))))), displayLanguages.filter(l => glossaryTranslationText(zoomItem.translations?.[l])).map(lang => {
+    }, "= ", mv(r.meaning)))))), displayLanguages.filter(l => glossaryTranslationText(zoomItem.translations?.[l])).map(lang => {
       var tText = glossaryTranslationText(zoomItem.translations?.[lang]);
+      var tTranslit = showTransliteration ? glossaryTranslationTransliteration(zoomItem.translations?.[lang]) : '';
       var tAudioId = 'trans-' + zoomIdx + '-' + lang;
       return /*#__PURE__*/React.createElement("div", {
         key: lang,
@@ -12719,7 +12967,12 @@ function GlossaryView(props) {
         className: "block text-[0.6875rem] font-bold uppercase tracking-wider text-indigo-700"
       }, glossaryLanguageLabel(lang)), /*#__PURE__*/React.createElement("p", _extends({}, glossaryLanguageAttrs(lang), {
         className: "text-base leading-relaxed text-slate-800 whitespace-pre-wrap text-start"
-      }), renderGlossaryFormattedTranslation(tText, lang, bt))), /*#__PURE__*/React.createElement("button", {
+      }), renderGlossaryFormattedTranslation(mv(tText), lang, bt)), tTranslit && /*#__PURE__*/React.createElement("p", {
+        "data-glossary-lightbox-transliteration": lang,
+        dir: "ltr",
+        lang: "en",
+        className: 'text-xs italic font-medium text-indigo-800 ' + (glossaryLanguageInfo(lang).dir === 'rtl' ? 'text-right' : 'text-start')
+      }, tTranslit)), /*#__PURE__*/React.createElement("button", {
         type: "button",
         onClick: () => handleGlossarySpeak(zoomItem, 'translation', tText, tAudioId, lang),
         disabled: isGeneratingAudio && playingContentId !== tAudioId,
@@ -12933,7 +13186,14 @@ GlossaryView.vocabChecks = Object.freeze({
 });
 GlossaryView.helpers = Object.freeze({
   glossaryAuditTerms: glossaryAuditTerms,
-  glossaryBuildStudySheetHtml: glossaryBuildStudySheetHtml
+  glossaryBuildStudySheetHtml: glossaryBuildStudySheetHtml,
+  glossaryTranslationTransliteration: glossaryTranslationTransliteration,
+  glossaryLanguageUsesNonLatinScript: glossaryLanguageUsesNonLatinScript,
+  glossaryUpdateTranslationWithText: glossaryUpdateTranslationWithText,
+  glossaryUpdateTranslationTransliteration: glossaryUpdateTranslationTransliteration,
+  glossaryHasVowelMarks: glossaryHasVowelMarks,
+  glossaryStripVowelMarks: glossaryStripVowelMarks,
+  glossaryItemHasVowelMarks: glossaryItemHasVowelMarks
 });
 
   window.AlloModules = window.AlloModules || {};

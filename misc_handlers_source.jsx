@@ -879,6 +879,30 @@ const _extractLessonFromHtml = async (htmlText) => {
     return { ok: true, text: lessonText, meta };
 };
 
+const extractPackReviewGate = (rawData) => {
+  const env = rawData && typeof rawData === 'object' && !Array.isArray(rawData) ? rawData.allopack : null;
+  if (!env || typeof env !== 'object' || Array.isArray(env)) return null;
+  const cleanText = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+  const cleanList = (arr, maxItems, maxLen) => Array.isArray(arr)
+    ? arr.map(v => cleanText(v, maxLen)).filter(Boolean).slice(0, maxItems)
+    : [];
+  const gate = env.reviewGate && typeof env.reviewGate === 'object' && !Array.isArray(env.reviewGate) ? env.reviewGate : null;
+  const rawStatus = cleanText(gate ? gate.status : env.reviewStatus, 80);
+  if (!rawStatus) return null;
+  if (/^(?:reviewed|approved|community-reviewed|verified)$/i.test(rawStatus)) return null;
+  if (!gate && !/(?:draft|awaiting|pending|unreviewed)/i.test(rawStatus)) return null;
+  return {
+    status: rawStatus,
+    label: cleanText(gate && gate.label, 140) || 'Draft AlloPack — Awaiting Cultural Broker & Native Translator Review',
+    notice: cleanText(gate && gate.notice, 600)
+      || 'This AlloPack is an AI-assisted draft awaiting review by a cultural broker, native translator, or educator before formal classroom distribution.',
+    packTitle: cleanText(env.title || rawData.sourceTopic, 160),
+    framing: cleanText(env.pedagogicalFraming, 60),
+    requiredReviewers: cleanList(gate && gate.requiredReviewers, 8, 160),
+    verificationChecklist: cleanList(gate && gate.verificationChecklist, 10, 260)
+  };
+};
+
 const handleLoadProject = (e, deps) => {
   const { setStudentProgressLog, setStudentProjectSettings, setIsIndependentMode, setIsTeacherMode, setIsParentMode, setIsStudentLinkMode, setAdventureDifficulty, setAdventureInputMode, setAdventureLanguageMode, setAdventureCustomInstructions, setAdventureChanceMode, setAdventureFreeResponseEnabled, setAdventureTypingPaceEnabled, setAdventureFluencyEnabled, setAdventureConsistentCharacters, setIsAdventureStoryMode, setIsSocialStoryMode, setSocialStoryFocus, setAdventureArtStyle, setAdventureCustomArtStyle, setUseLowQualityVisuals, setEnableFactionResources, setFactionResourceMode, setStudentNickname, setAdventureState, setHasSavedAdventure, setGameCompletions, setLabelChallengeResults, setSocraticMessages, setWordSoundsHistory, setWordSoundsFamilies, setWordSoundsAudioLibrary, setWordSoundsBadges, setPhonemeMastery, setWordSoundsDailyProgress, setWordSoundsConfusionPatterns, setFluencyAssessments, setFlashcardEngagement, setTimeOnTask, setGlobalPoints, setPointHistory, setCompletedActivities, setProbeHistory, setInterventionLogs, setSurveyResponses, setFidelityLog, setSessionCounter, setExternalCBMScores, setResearchMode, setHistory, setGeneratedContent, setActiveView, setIsMapLocked, setIsFullscreen, setLeftWidth, projectFileInputRef, t, addToast, warnLog, hydrateHistory, normalizeArtifactInstanceIds, setStickers, setConceptMasteryLocal, bankImportedConceptMastery, onProjectLoadStart, onProjectLoadComplete } = deps;
   try { if (window._DEBUG_MISC_HANDLERS) console.log("[MiscHandlers] handleLoadProject fired"); } catch(_) {}
@@ -1557,6 +1581,12 @@ const handleLoadProject = (e, deps) => {
                 if (restoredGrade && typeof deps.setGradeLevel === 'function') deps.setGradeLevel(String(restoredGrade));
                 const restoredLang = rawData?.leveledTextLanguage || rawData?.allopack?.language || '';
                 if (restoredLang && typeof deps.setLeveledTextLanguage === 'function') deps.setLeveledTextLanguage(String(restoredLang));
+                if (typeof deps.setLoadedPackReviewGate === 'function') {
+                    deps.setLoadedPackReviewGate(extractPackReviewGate(rawData));
+                }
+                if (typeof deps.setReviewGateDismissed === 'function') {
+                    deps.setReviewGateDismissed(false);
+                }
                 const input = typeof rawData?.inputText === 'string' ? rawData.inputText : '';
                 if (replaceProjectSource && typeof deps.setInputText === 'function') deps.setInputText(input);
                 if (Array.isArray(rawData?.targetStandards) && rawData.targetStandards.length && typeof deps.setTargetStandards === 'function') deps.setTargetStandards(rawData.targetStandards);
@@ -1998,6 +2028,7 @@ window.AlloModules = window.AlloModules || {};
 window.AlloModules.MiscHandlers = { runAutoFixLoop,
   handleFileUpload,
   handleLoadProject,
+  extractPackReviewGate,
   handleRestoreView,
   cancelProjectLoad,
   cancelFileIntakeOperations,

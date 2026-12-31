@@ -1,0 +1,780 @@
+{
+  "allopack": {
+    "spec": "0.1",
+    "title": "Seven Generations & The Three Sisters — Ecological Stewardship & Reciprocity Across Indigenous Traditions",
+    "author": "AlloFlow; AI-assisted draft authored for opt-in Grades 3–6 comparative Indigenous ecological & Spanish/English bilingual review (Indigenous educator & local Nation consultation strongly recommended before classroom use) (awaiting cultural broker & native translator review)",
+    "license": "CC-BY-4.0",
+    "language": "en",
+    "gradeLevel": "3rd–6th Grade",
+    "standards": "NCSS C3 Framework Geography, Civics & Religious/Cultural Studies (honoring distinct, living Indigenous Nations rather than monoliths); NGSS 3-5 Ecosystems & Interdependence (Three Sisters companion planting & watershed stewardship); UDL Guidelines 3.0",
+    "createdAt": "2026-12-31T14:16:52.187Z",
+    "updatedAt": "2026-12-31T14:37:59.935Z",
+    "reviewStatus": "draft-awaiting-cultural-broker-and-translator",
+    "audienceNote": "Explicitly distinguishes specific living Indigenous Nations and knowledge traditions — Haudenosaunee (Three Sisters companion ecology & Seventh Generation stewardship), Andean Quechua (Ayni sacred reciprocity), and Anishinaabe (Minobimaadiziwin / good balanced life) — with Spanish (Latin America) bilingual support for hemispheric Americas classrooms. Educators are strongly encouraged to consult local Indigenous nations, museums, or tribal education offices when adapting for their region.",
+    "collection": "cultural-linguistic-religious-studies",
+    "catalogPool": "opt-in-cultural-traditions",
+    "tradition": "Indigenous & Global Ecological Stewardship Traditions (Haudenosaunee, Quechua & Anishinaabe Examples)",
+    "languages": [
+      "English",
+      "Spanish (Latin America)"
+    ],
+    "pedagogicalFraming": "comparative-academic",
+    "artStylePlan": "Hand-Printed Botanical Linocut & Natural Earth-Pigment Gouache (rich sage green, heritage corn indigo, squash ochre, river slate blue, clay red, crisp hand-carved botanical print textures, zero text or letters)",
+    "publicSchoolGuidance": "Objective, respectful academic study aligned with NCSS C3 and NGSS ecosystems standards; emphasizes living contemporary Indigenous Nations, ecological science, and local tribal consultation — never appropriative crafts or generic pan-Indigenous stereotypes.",
+    "reviewGate": {
+      "status": "awaiting-cultural-broker-and-translator",
+      "label": "Awaiting Cultural Broker & Native Translator Review",
+      "notice": "Draft AlloPack — Awaiting Cultural Broker & Native Translator Review: This AI-assisted draft has not yet been vetted by Indigenous cultural brokers (Haudenosaunee, Quechua, and Anishinaabe community reviewers) and a native Latin American Spanish translator. Before classroom or community distribution, review cultural framing, script/diacritic accuracy, pronunciation, and community terminology with qualified reviewers.",
+      "requiredReviewers": [
+        "Indigenous Cultural Brokers from Named Living Nations (Haudenosaunee, Andean Quechua & Anishinaabe Consultants)",
+        "Native Latin American Spanish Translator & Culturally Sustaining Science Educator"
+      ],
+      "verificationChecklist": [
+        "Confirm present-tense, living-Nations framing with zero pan-Indigenous stereotyping or romanticized past-tense language.",
+        "Verify accurate spelling, context, and community appropriateness of Three Sisters, Seventh Generation, Quechua Ayni, and Anishinaabe Minobimaadiziwin.",
+        "Confirm natural Latin American Spanish terminology (Milpa, Buen Vivir, Cuenca Hidrográfica, Reciprocidad).",
+        "Review upcoming Botanical Linocut artwork brief with Indigenous cultural advisors prior to illustration generation."
+      ]
+    }
+  },
+  "sourceTopic": "Seven Generations & The Three Sisters: Ecological Stewardship & Reciprocity Across Indigenous Traditions",
+  "history": [
+    {
+      "id": "ind-directions",
+      "type": "directions",
+      "title": "Learn Ecological Reciprocity from Living Indigenous Traditions",
+      "timestamp": "2026-12-31T14:16:52.187Z",
+      "data": {
+        "body": "**Due:** (your teacher will tell you)\n\nAcross the Americas, hundreds of **distinct, living Indigenous Nations** — each with its own language, history, science, and contemporary leadership — have cared for forests, watersheds, soils, and crops for thousands of years. In this comparative pack, we look respectfully at three specific examples: **Haudenosaunee** *Three Sisters* companion planting and *Seventh Generation* thinking, **Andean Quechua** *Ayni* (reciprocity), and **Anishinaabe** *Minobimaadiziwin* (living in balanced harmony).\n\n1. Read or listen to **Corn, Beans, Squash & Thinking Seven Generations Ahead**.\n2. Explore **Ecological Stewardship & Reciprocity Word Bank** (with English + Spanish bilingual support for hemispheric classrooms!), then play **Matching** or **Crossword**.\n3. Keep **How Reciprocity & Companion Ecology Work** open.\n4. Sort the ecological and community actions in **Sort Companion Ecology, Reciprocity & Future Care** and click **Why?**.\n5. Practice **Ecological Stewardship Talk Frames**, try the **Memory Cues**, complete the **Check-In**, and design a **Local Watershed & Native-Plant Care Plan**!\n\n> **⏳ Draft — Awaiting Cultural Broker & Native Translator Review:** This AlloPack is an AI-assisted draft awaiting verification by Indigenous cultural brokers (Haudenosaunee, Quechua, and Anishinaabe community reviewers) and a native Latin American Spanish translator before formal classroom or community distribution.",
+        "objectives": [
+          {
+            "id": "ind-goal-match",
+            "label": "Win Matching in English or Spanish (Latin America) mode with the Word Bank",
+            "kind": "game",
+            "gameType": "matching",
+            "resourceRef": "ind-glossary"
+          },
+          {
+            "id": "ind-goal-crossword",
+            "label": "Win Crossword with the Word Bank",
+            "kind": "game",
+            "gameType": "crossword",
+            "resourceRef": "ind-glossary"
+          },
+          {
+            "id": "ind-goal-xp",
+            "label": "Earn 20 XP",
+            "kind": "xp",
+            "amount": 20
+          },
+          {
+            "id": "ind-goal-nation",
+            "label": "I named a specific Indigenous Nation or tradition accurately and explained one ecological stewardship idea",
+            "kind": "manual"
+          }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "ind-reading"
+          },
+          {
+            "resourceRef": "ind-glossary"
+          },
+          {
+            "resourceRef": "ind-anchor"
+          },
+          {
+            "resourceRef": "ind-sort"
+          },
+          {
+            "resourceRef": "ind-frames"
+          },
+          {
+            "resourceRef": "ind-memory"
+          },
+          {
+            "resourceRef": "ind-quiz"
+          },
+          {
+            "resourceRef": "ind-faq"
+          },
+          {
+            "resourceRef": "ind-challenge"
+          },
+          {
+            "resourceRef": "ind-udl-advice"
+          }
+        ]
+      },
+      "meta": "Grades 3–6 • Ecological science, reciprocity & specific Indigenous Nations"
+    },
+    {
+      "id": "ind-reading",
+      "type": "simplified",
+      "title": "Corn, Beans, Squash & Thinking Seven Generations Ahead",
+      "timestamp": "2026-12-31T14:16:52.187Z",
+      "data": "## Corn, Beans, Squash & Thinking Seven Generations Ahead\n\nFirst, an essential rule of respectful learning: **Indigenous peoples are not one single group from the past.** Across North, Central, and South America today, there are over a thousand distinct, living Indigenous Nations — each with its own language, governance, science, art, and relationship to its homeland.\n\n### 1. Haudenosaunee Science: The Three Sisters & Seventh Generation\nIn the Northeast woodlands, **Haudenosaunee** (Mohawk, Oneida, Onondaga, Cayuga, Seneca, and Tuscarora) farmers perfected a brilliant ecological partnership called **The Three Sisters** — planting **corn, climbing beans, and squash** together in the same soil mound:\n- **Corn** grows tall and sturdy, acting as a living trellis pole.\n- **Beans** climb the cornstalks and host helpful root bacteria that pull nitrogen from the air to naturally fertilize the soil!\n- **Squash** spreads broad, prickly leaves across the ground to shade the soil, lock in moisture, and block weeds.\n\nHaudenosaunee civic tradition also teaches **Seventh Generation stewardship**: before making a major decision about land, water, or community, ask how it will affect children **seven generations from now**!\n\n### 2. Andean Quechua Ethics: *Ayni* (Sacred Reciprocity)\nHigh in the Andes mountains of Peru, Bolivia, and Ecuador, **Quechua** communities practice **Ayni** — mutual reciprocity (*\"today for you, tomorrow for me\"*). Neighbors help one another harvest terraced fields and repair mountain water channels, and treat soil and rivers as living partners you give back to rather than endlessly take from.\n\n### 3. Anishinaabe Wisdom: *Minobimaadiziwin* & Gratitude\nAround the Great Lakes, **Anishinaabe** (Ojibwe, Odawa, Potawatomi) teachings speak of **Minobimaadiziwin** — *\"the good life\"* rooted in balance, gratitude, and caring for **living water** (*Nibi*), wild rice beds, and neighbors. Across every region, Indigenous ecological science shows that when we care for ecosystems as reciprocal partners, both people and nature thrive!",
+      "meta": "Grades 3–6 • NGSS companion ecology + specific Indigenous Nations"
+    },
+    {
+      "id": "ind-glossary",
+      "type": "glossary",
+      "title": "Ecological Stewardship & Reciprocity Word Bank",
+      "timestamp": "2026-12-31T14:16:52.187Z",
+      "data": [
+        {
+          "term": "Reciprocity (Ayni)",
+          "def": "Mutual give-and-take — giving back care to neighbors and ecosystems that sustain you (called Ayni in Andean Quechua tradition).",
+          "tier": "Academic",
+          "pos": "noun",
+          "phoneticSpelling": "res-ih-PROS-ih-tee / EYE-nee",
+          "syllables": [
+            "re",
+            "ci",
+            "pro",
+            "ci",
+            "ty"
+          ],
+          "stressedSyllable": 2,
+          "example": "Through Quechua ayni, families help build a neighbor’s terraced stone wall knowing the whole village supports one another.",
+          "translations": {
+            "Spanish (Latin America)": {
+              "term": "Reciprocidad (Ayni)",
+              "definition": "Apoyo mutuo y equilibrio de dar y recibir entre vecinos y con la naturaleza."
+            }
+          },
+          "etymology": "Quechua Ayni (\"today for you, tomorrow for me\") captures reciprocity between people AND between humans and Earth."
+        },
+        {
+          "term": "The Three Sisters",
+          "def": "An Indigenous companion-planting ecosystem (corn, climbing beans, and broad-leafed squash) where each plant supports the other two.",
+          "tier": "Domain-Specific",
+          "pos": "noun",
+          "phoneticSpelling": "thee THREE SIS-terz",
+          "syllables": [
+            "three",
+            "sis",
+            "ters"
+          ],
+          "stressedSyllable": 1,
+          "example": "In a Three Sisters mound, corn lifts beans, beans enrich soil nitrogen, and squash shades the roots.",
+          "translations": {
+            "Spanish (Latin America)": {
+              "term": "Las Tres Hermanas (Milpa)",
+              "definition": "Cultivo conjunto de maíz, frijol y calabaza donde cada planta cuida a las demás."
+            }
+          },
+          "etymology": "Practiced across Haudenosaunee and many Eastern Woodlands nations, and parallel to Mesoamerican Milpa agroecology!"
+        },
+        {
+          "term": "Seventh Generation",
+          "def": "Long-term ethical stewardship — weighing how today’s choices about water, forests, and justice will shape people seven generations ahead.",
+          "tier": "Academic",
+          "pos": "noun",
+          "phoneticSpelling": "SEV-enth jen-er-AY-shun",
+          "syllables": [
+            "sev",
+            "enth",
+            "gen",
+            "er",
+            "a",
+            "tion"
+          ],
+          "stressedSyllable": 4,
+          "example": "Protecting a watershed today honors Seventh Generation thinking for kids we will never meet.",
+          "translations": {
+            "Spanish (Latin America)": {
+              "term": "Séptima Generación",
+              "definition": "Tomar decisiones hoy cuidando el bienestar de quienes vivirán siete generaciones después."
+            }
+          },
+          "etymology": "Rooted in Haudenosaunee Great Law of Peace civic deliberation."
+        },
+        {
+          "term": "Ecological Stewardship",
+          "def": "Caring responsibly for land, soil, plants, and animals as a trustee rather than an owner who wastes resources.",
+          "tier": "Academic",
+          "pos": "noun",
+          "phoneticSpelling": "ee-kuh-LOJ-ih-kul STOO-erd-ship",
+          "syllables": [
+            "stew",
+            "ard",
+            "ship"
+          ],
+          "stressedSyllable": 0,
+          "example": "Restoring native wildflowers and keeping plastic out of streams practices ecological stewardship.",
+          "translations": {
+            "Spanish (Latin America)": {
+              "term": "Cuidado de la Tierra",
+              "definition": "Responsabilidad activa de proteger y restaurar los ecosistemas para todos."
+            }
+          },
+          "etymology": "Connects modern conservation science with generations of Traditional Ecological Knowledge (TEK)."
+        },
+        {
+          "term": "Minobimaadiziwin (Balanced Good Life)",
+          "def": "An Anishinaabe concept meaning living \"the good life\" in respectful balance with family, community, and the living world.",
+          "tier": "Domain-Specific",
+          "pos": "noun",
+          "phoneticSpelling": "mih-noh-bih-MAH-dzih-win",
+          "syllables": [
+            "mi",
+            "no",
+            "bi",
+            "maa",
+            "di",
+            "zi",
+            "win"
+          ],
+          "stressedSyllable": 3,
+          "example": "Taking only what you need and expressing gratitude reflects minobimaadiziwin.",
+          "translations": {
+            "Spanish (Latin America)": {
+              "term": "Buen Vivir (Equilibrio)",
+              "definition": "Vivir en armonía, gratitud y equilibrio con la comunidad y la naturaleza."
+            }
+          },
+          "etymology": "Anishinaabemowin word echoed across the Americas by Andean Sumak Kawsay / Buen Vivir (\"living well in balance\")."
+        },
+        {
+          "term": "Watershed",
+          "def": "The connected area of land where every stream, raindrop, and snowmelt drains into the same river, lake, or bay.",
+          "tier": "Academic",
+          "pos": "noun",
+          "phoneticSpelling": "WAW-ter-shed",
+          "syllables": [
+            "wa",
+            "ter",
+            "shed"
+          ],
+          "stressedSyllable": 0,
+          "example": "What flows into a neighborhood creek travels downstream through the entire watershed.",
+          "translations": {
+            "Spanish (Latin America)": {
+              "term": "Cuenca Hidrográfica",
+              "definition": "Territorio conectado donde toda el agua de lluvia fluye hacia un mismo río o lago."
+            }
+          },
+          "etymology": "Highlights why Indigenous water protectors describe water (like Anishinaabe Nibi) as a shared living connector."
+        },
+        {
+          "term": "Oral Tradition",
+          "def": "Carefully preserved histories, ecological maps, songs, and ethical stories passed from elders to youth by spoken voice.",
+          "tier": "Academic",
+          "pos": "noun",
+          "phoneticSpelling": "OR-ul truh-DISH-un",
+          "syllables": [
+            "or",
+            "al",
+            "tra",
+            "di",
+            "tion"
+          ],
+          "stressedSyllable": 3,
+          "example": "Seasonal oral traditions record when salmon return, which plants heal, and how treaties were made.",
+          "translations": {
+            "Spanish (Latin America)": {
+              "term": "Tradición Oral",
+              "definition": "Conocimientos, historias y cantos transmitidos con cuidado de generación en generación."
+            }
+          },
+          "etymology": "A rigorous memory and teaching system that complements written records."
+        },
+        {
+          "term": "Biodiversity",
+          "def": "The rich variety of plants, insects, birds, fungi, and microbes thriving together in a healthy ecosystem.",
+          "tier": "Academic",
+          "pos": "noun",
+          "phoneticSpelling": "by-oh-dy-VUR-sih-tee",
+          "syllables": [
+            "bi",
+            "o",
+            "di",
+            "ver",
+            "si",
+            "ty"
+          ],
+          "stressedSyllable": 3,
+          "example": "Planting corn, beans, squash, and native pollinators together boosts garden biodiversity.",
+          "translations": {
+            "Spanish (Latin America)": {
+              "term": "Biodiversidad",
+              "definition": "Rica variedad de plantas, animales y organismos que sostienen un ecosistema sano."
+            }
+          },
+          "etymology": "Greek bio- (life) + Latin diversitas (variety) — showing how multiple species strengthen resilience."
+        },
+        {
+          "term": "Gratitude & Thanksgiving",
+          "def": "Pausing daily to acknowledge gifts from sun, rain, soil, plants, animals, and neighbors before taking from nature.",
+          "tier": "Basic",
+          "pos": "noun",
+          "phoneticSpelling": "GRAT-ih-tood",
+          "syllables": [
+            "grat",
+            "i",
+            "tude"
+          ],
+          "stressedSyllable": 0,
+          "example": "In the Haudenosaunee Thanksgiving Address, communities express gratitude to waters, trees, birds, and winds before starting meetings.",
+          "translations": {
+            "Spanish (Latin America)": {
+              "term": "Gratitud",
+              "definition": "Reconocer y agradecer los dones del agua, el sol, la tierra y la comunidad."
+            }
+          },
+          "etymology": "Connects gratitude directly to ecological humility and avoiding needless waste."
+        },
+        {
+          "term": "Interdependence",
+          "def": "The way living beings and communities depend on one another for survival, health, and resilience.",
+          "tier": "Academic",
+          "pos": "noun",
+          "phoneticSpelling": "in-ter-dih-PEN-dens",
+          "syllables": [
+            "in",
+            "ter",
+            "de",
+            "pen",
+            "dence"
+          ],
+          "stressedSyllable": 3,
+          "example": "Just as bees need blossoms and blossoms need bees, humans live in interdependence with watersheds and forests.",
+          "translations": {
+            "Spanish (Latin America)": {
+              "term": "Interdependencia",
+              "definition": "Vínculo en el que seres vivos y comunidades se necesitan y apoyan mutuamente."
+            }
+          },
+          "etymology": "Latin inter- (between/among) + dependere (hang together) — the scientific heart of both ecology and community!"
+        }
+      ],
+      "meta": "10 ecological & stewardship terms • English + Spanish (Latin America) + specific Indigenous concepts"
+    },
+    {
+      "id": "ind-anchor",
+      "type": "anchor-chart",
+      "title": "How Reciprocity & Companion Ecology Work",
+      "timestamp": "2026-12-31T14:16:52.187Z",
+      "data": {
+        "chartType": "reference",
+        "title": "THREE SISTERS, RECIPROCITY & SEVENTH GENERATION",
+        "sections": [
+          {
+            "label": "1. THE THREE SISTERS ECOSYSTEM (HAUDENOSAUNEE / MILPA)",
+            "bullets": [
+              "Corn stands tall as a natural climbing pole",
+              "Beans fix nitrogen in the soil to feed all three crops",
+              "Squash spreads wide shady leaves to keep soil cool and moist"
+            ]
+          },
+          {
+            "label": "2. SPECIFIC NATIONS — NEVER ONE MONOLITH",
+            "bullets": [
+              "Haudenosaunee (Northeast): Three Sisters & Seventh Generation stewardship",
+              "Quechua (Andes): Ayni — mutual neighborhood & land reciprocity",
+              "Anishinaabe (Great Lakes): Minobimaadiziwin — living in balanced harmony"
+            ]
+          },
+          {
+            "label": "3. RESPECTFUL LEARNING RULES",
+            "bullets": [
+              "Speak of Indigenous Nations in the PRESENT tense — they are thriving, contemporary communities!",
+              "Learn who the Indigenous stewards of YOUR local watershed are today"
+            ]
+          }
+        ]
+      },
+      "meta": "3 visual anchors • companion ecology, distinct nations & present-tense respect"
+    },
+    {
+      "id": "ind-sort",
+      "type": "concept-sort",
+      "title": "Sort Companion Ecology, Reciprocity & Future Care",
+      "timestamp": "2026-12-31T14:16:52.187Z",
+      "data": {
+        "categories": [
+          {
+            "id": "ind-cat-ecology",
+            "label": "Companion Ecology & Biodiversity",
+            "color": "bg-emerald-500"
+          },
+          {
+            "id": "ind-cat-reciprocity",
+            "label": "Reciprocity & Gratitude",
+            "color": "bg-amber-500"
+          },
+          {
+            "id": "ind-cat-future",
+            "label": "Watershed & Seventh Generation Care",
+            "color": "bg-sky-500"
+          }
+        ],
+        "items": [
+          {
+            "id": "ind-s1",
+            "content": "Planting tall cornstalks so climbing bean vines can spiral upward into the sunlight (The Three Sisters).",
+            "categoryId": "ind-cat-ecology",
+            "explanation": "Corn provides structural support while beans enrich soil nitrogen in Three Sisters companion planting."
+          },
+          {
+            "id": "ind-s2",
+            "content": "Growing broad squash leaves along the soil to block weeds and hold rainwater naturally (The Three Sisters).",
+            "categoryId": "ind-cat-ecology",
+            "explanation": "Squash acts as living mulch, protecting soil moisture for corn and beans."
+          },
+          {
+            "id": "ind-s3",
+            "content": "Planting native milkweed, berry shrubs, and wildflowers so pollinators and songbirds thrive together (Biodiversity).",
+            "categoryId": "ind-cat-ecology",
+            "explanation": "High biodiversity strengthens ecosystems through mutual interdependence."
+          },
+          {
+            "id": "ind-s4",
+            "content": "Neighbors working together to repair stone garden terraces knowing each family will help the next (Quechua Ayni).",
+            "categoryId": "ind-cat-reciprocity",
+            "explanation": "Ayni practices mutual community reciprocity: \"today for you, tomorrow for me.\""
+          },
+          {
+            "id": "ind-s5",
+            "content": "Pausing before harvesting berries to express gratitude and leaving plenty behind for birds and regrowth (Gratitude / Minobimaadiziwin).",
+            "categoryId": "ind-cat-reciprocity",
+            "explanation": "Taking only what you need and leaving enough for other living beings practices reciprocity and balance."
+          },
+          {
+            "id": "ind-s6",
+            "content": "Listening carefully as an elder shares seasonal knowledge about local plants and bird migrations (Oral Tradition).",
+            "categoryId": "ind-cat-reciprocity",
+            "explanation": "Oral tradition preserves detailed ecological and community wisdom across generations."
+          },
+          {
+            "id": "ind-s7",
+            "content": "Testing creek water quality and planting riverside willow roots to keep downstream lakes clean (Watershed).",
+            "categoryId": "ind-cat-future",
+            "explanation": "Everything entering a creek flows through the connected watershed to downstream neighbors and wildlife."
+          },
+          {
+            "id": "ind-s8",
+            "content": "Choosing renewable materials and planting slow-growing oak trees for kids 150 years from now (Seventh Generation).",
+            "categoryId": "ind-cat-future",
+            "explanation": "Seventh Generation stewardship weighs how today’s decisions affect children far in the future."
+          },
+          {
+            "id": "ind-s9",
+            "content": "Designing a schoolyard rain garden that absorbs stormwater and supports local wildlife for decades (Ecological Stewardship).",
+            "categoryId": "ind-cat-future",
+            "explanation": "Ecological stewardship treats land and water as living trusts for future generations."
+          }
+        ]
+      },
+      "meta": "3 stewardship categories • 9 cards with built-in Why? explanations"
+    },
+    {
+      "id": "ind-frames",
+      "type": "sentence-frames",
+      "title": "Ecological Stewardship & Reciprocity Talk Frames",
+      "timestamp": "2026-12-31T14:16:52.187Z",
+      "data": {
+        "mode": "list",
+        "items": [
+          {
+            "text": "In a Three Sisters garden, ____ helps ____ by ____.",
+            "studyKey": "three-sisters"
+          },
+          {
+            "text": "The [Haudenosaunee / Quechua / Anishinaabe] principle of ____ teaches that ____.",
+            "studyKey": "specific-nation"
+          },
+          {
+            "text": "If we use Seventh Generation thinking about our local watershed, one choice we should make today is ____.",
+            "studyKey": "seventh-gen"
+          },
+          {
+            "text": "Reciprocity is different from only taking from nature because ____.",
+            "studyKey": "reciprocity"
+          }
+        ],
+        "rubric": "| Criteria | 1 — Beginning | 3 — Proficient | 5 — Ecological Steward |\n|---|---|---|---|\n| Ecological Science | Names 1 plant | Explains how 2+ plants help each other | Explains full Three Sisters interdependence and watershed links |\n| Cultural Specificity | Mentions Indigenous people | Names a specific living Nation accurately | Connects a specific Indigenous framework respectfully to local environmental action |"
+      },
+      "meta": "4 Grades 3–6 STEM & stewardship talk frames"
+    },
+    {
+      "id": "ind-memory",
+      "type": "memory-aid",
+      "title": "Remember The Three Sisters Jobs & Three Frameworks",
+      "timestamp": "2026-12-31T14:16:52.187Z",
+      "data": {
+        "schemaVersion": 2,
+        "title": "Remember The Three Sisters Jobs & Three Frameworks",
+        "instructions": "Two visual memory tricks linking plant science and Indigenous stewardship concepts!",
+        "selectionMode": "manual",
+        "selectedTypes": [
+          "acronym-acrostic",
+          "chunking"
+        ],
+        "authorshipMode": "scaffolded",
+        "reflectionLevel": "quick",
+        "reasoningRequired": false,
+        "sourceExcerpt": "Corn stands tall as a pole, beans add nitrogen to soil, and squash shades the ground. Haudenosaunee (Seventh Generation), Quechua (Ayni), and Anishinaabe (Minobimaadiziwin) are three distinct traditions.",
+        "lessonRef": {
+          "resourceId": "ind-reading",
+          "title": "Corn, Beans, Squash & Thinking Seven Generations Ahead"
+        },
+        "cards": [
+          {
+            "id": "ind-ma-sisters",
+            "target": "Remembering each plant’s scientific job in a Three Sisters mound",
+            "essentialFacts": [
+              "Corn = tall climbing pole.",
+              "Beans = nitrogen fertilizer in soil.",
+              "Squash = shady living mulch keeping moisture in."
+            ],
+            "factLocked": true,
+            "factVerified": false,
+            "type": "acronym-acrostic",
+            "mode": "scaffolded",
+            "aiExample": "C-B-S: Corn Climbs tall (pole), Beans Boost soil (nitrogen), Squash Shades soil (mulch)!",
+            "mapping": "Three alliterative verbs (Climb, Boost, Shade) lock in all three ecological roles instantly.",
+            "scaffoldStarter": "Corn ____, Beans ____, and Squash ____!",
+            "scaffoldSteps": [
+              "Stand tall like corn, spiral fingers up like beans, spread arms wide like squash leaves!"
+            ],
+            "coachPrompts": [
+              "Why do all three crops grow stronger together than separately?"
+            ],
+            "studentPrompt": "Sketch a Three Sisters mound with one icon for each plant’s job!",
+            "reasoningPrompt": "How is companion planting a real example of biological interdependence?",
+            "hookFact": {
+              "text": "Corn lifts beans, beans enrich soil nitrogen, and squash shades the ground.",
+              "sourceTitle": "Corn, Beans, Squash & Thinking Seven Generations Ahead"
+            }
+          },
+          {
+            "id": "ind-ma-nations",
+            "target": "Keeping three specific Indigenous traditions distinct by region and concept",
+            "essentialFacts": [
+              "Haudenosaunee (Northeast) → Three Sisters & Seventh Generation.",
+              "Quechua (Andes) → Ayni reciprocity.",
+              "Anishinaabe (Great Lakes) → Minobimaadiziwin balanced life."
+            ],
+            "factLocked": true,
+            "factVerified": false,
+            "type": "chunking",
+            "mode": "scaffolded",
+            "aiExample": "Map 3 Distinct Regions: Northeast Woodlands (Haudenosaunee), Great Lakes (Anishinaabe), High Andes Mountains (Quechua)!",
+            "mapping": "Anchoring each Nation to its real geography prevents lumping distinct peoples together.",
+            "scaffoldStarter": "In the [region], the [Nation] teaches ____!",
+            "scaffoldSteps": [
+              "Point to the Northeast, Great Lakes, and Andes on a map of the Americas."
+            ],
+            "coachPrompts": [
+              "Which Indigenous Nation(s) live in or steward the region around your own school?"
+            ],
+            "studentPrompt": "Add one fact about a local watershed or regional Nation to your notes.",
+            "reasoningPrompt": "Why is naming specific living Nations far more accurate and respectful than speaking generically?",
+            "hookFact": {
+              "text": "Over a thousand distinct, living Indigenous Nations span North, Central, and South America.",
+              "sourceTitle": "Corn, Beans, Squash & Thinking Seven Generations Ahead"
+            }
+          }
+        ]
+      },
+      "meta": "Grades 3–6 • Companion-ecology & geography memory cues"
+    },
+    {
+      "id": "ind-quiz",
+      "type": "quiz",
+      "title": "Ecological Stewardship & Reciprocity Check-In",
+      "timestamp": "2026-12-31T14:16:52.187Z",
+      "data": {
+        "questions": [
+          {
+            "type": "mcq",
+            "question": "In a Three Sisters garden, what ecological job do climbing beans perform for corn and squash?",
+            "options": [
+              "Their leaves form a solid canopy that blocks morning sunlight from the cornstalks",
+              "Their roots partner with bacteria that add nitrogen to naturally fertilize the soil",
+              "Their stems absorb all rainwater before it can reach neighboring squash vines",
+              "Their vines loosen topsoil into dry sand so insects cannot nest near the plot"
+            ],
+            "correctAnswer": "Their roots partner with bacteria that add nitrogen to naturally fertilize the soil",
+            "conceptLabel": "Three Sisters ecology",
+            "studyKey": "three-sisters-beans",
+            "optionFeedback": [
+              "Broad squash leaves shade the ground against weeds while leaving the tall corn in full sun!",
+              "Yes! Nitrogen-fixing beans nourish the soil while corn offers climbing stalks and squash protects moisture.",
+              "Squash leaves actually help hold rainwater in the soil for all three plants.",
+              "Healthy Three Sisters plots keep soil moist, fertile, and alive with beneficial organisms."
+            ]
+          },
+          {
+            "type": "mcq",
+            "question": "What does Haudenosaunee Seventh Generation stewardship ask leaders and communities to weigh?",
+            "options": [
+              "Only which short-term plan saves the most money during the current week",
+              "How to build seven separate stone fences around every community farmland plot",
+              "How today’s choices about land, water, and justice will shape people seven generations ahead",
+              "Which single crop grows fastest without needing rain or neighboring pollinators"
+            ],
+            "correctAnswer": "How today’s choices about land, water, and justice will shape people seven generations ahead",
+            "conceptLabel": "Seventh Generation stewardship",
+            "studyKey": "seventh-gen",
+            "optionFeedback": [
+              "Seventh Generation thinking looks roughly 150–200 years ahead rather than just this week.",
+              "It is a long-term ethical principle for decision-making, not a fence-building rule.",
+              "Yes! It invites communities to make decisions worthy of descendants generations from now.",
+              "Indigenous stewardship values biodiversity and interdependence rather than single-crop shortcuts."
+            ]
+          },
+          {
+            "type": "mcq",
+            "question": "What does the Andean Quechua principle of Ayni describe?",
+            "options": [
+              "A seasonal wind pattern sweeping across coastal desert sand dunes",
+              "Working completely alone so neighbors never need to trade favors",
+              "A curved ceramic flute used to call mountain herds back before dusk",
+              "Mutual reciprocity — give-and-take care among neighbors and with the living Earth"
+            ],
+            "correctAnswer": "Mutual reciprocity — give-and-take care among neighbors and with the living Earth",
+            "conceptLabel": "Quechua Ayni",
+            "studyKey": "ayni-reciprocity",
+            "optionFeedback": [
+              "Ayni is an ethical practice of reciprocity, not a weather pattern.",
+              "Ayni celebrates mutual cooperation (\"today for you, tomorrow for me\"), the opposite of working alone.",
+              "Ayni describes reciprocal care rather than a musical instrument.",
+              "Yes! Ayni (\"today for you, tomorrow for me\") honors mutual care among people and ecosystems!"
+            ]
+          },
+          {
+            "type": "mcq",
+            "question": "Which statement models accurate, respectful learning about Indigenous Nations?",
+            "options": [
+              "Indigenous Nations are hundreds of distinct, living contemporary communities with their own languages, science, and leadership",
+              "All Indigenous communities across North and South America share one single language, climate, and set of traditions",
+              "Indigenous ecological traditions existed only in the distant past and are no longer practiced by modern scientists or leaders",
+              "Ecological research began only in modern industrial laboratories without any earlier Traditional Ecological Knowledge"
+            ],
+            "correctAnswer": "Indigenous Nations are hundreds of distinct, living contemporary communities with their own languages, science, and leadership",
+            "conceptLabel": "Respectful living-Nations framing",
+            "studyKey": "living-nations",
+            "optionFeedback": [
+              "Yes! Naming specific living Nations (such as Haudenosaunee, Quechua, and Anishinaabe) respects real diversity and living leadership.",
+              "Hundreds of distinct Indigenous Nations speak hundreds of languages across very different biomes.",
+              "Indigenous Nations are vibrant, contemporary communities leading conservation, governance, art, and science today!",
+              "Modern ecology increasingly partners with generations of Indigenous Traditional Ecological Knowledge (TEK)."
+            ]
+          }
+        ],
+        "reflections": [
+          {
+            "text": "What is one concrete change your school or neighborhood could make this year that would still help kids seven generations from now?"
+          }
+        ]
+      },
+      "meta": "4 MCQs + 1 reflection • NGSS ecology & NCSS C3 respect"
+    },
+    {
+      "id": "ind-faq",
+      "type": "faq",
+      "title": "Questions Students & Teachers Ask About Indigenous Ecological Traditions",
+      "timestamp": "2026-12-31T14:16:52.187Z",
+      "data": [
+        {
+          "question": "Why should we avoid generic crafts (like paper headdresses) when studying Indigenous traditions?",
+          "answer": "Regalia and sacred items carry deep specific meaning within particular Nations and are not costumes. Instead, respectful learning explores real ecological science (like Three Sisters botany), native-plant gardening, watershed stewardship, and books/resources authored by Indigenous writers and scientists!"
+        },
+        {
+          "question": "Can schools plant a real Three Sisters or native pollinator garden?",
+          "answer": "Yes! Many school gardens grow corn, climbing beans, and squash (or local native wildflowers) to observe nitrogen fixation, shade mulch, and pollinators firsthand while crediting Indigenous agricultural innovation accurately."
+        },
+        {
+          "question": "How can our class learn about the Indigenous Nations in our own area?",
+          "answer": "Consult official tribal Nation websites, local Indigenous cultural centers, and regional educational frameworks (such as Native Knowledge 360° from the Smithsonian National Museum of the American Indian)."
+        }
+      ],
+      "meta": "3 respectful learning & local consultation FAQs"
+    },
+    {
+      "id": "ind-challenge",
+      "type": "applied-challenge",
+      "title": "Design a Local Watershed & Native-Plant Stewardship Plan",
+      "timestamp": "2026-12-31T14:16:52.187Z",
+      "data": {
+        "schemaVersion": 6,
+        "title": "Design a Local Watershed & Native-Plant Stewardship Plan",
+        "instructions": "Design a botanical linocut-style poster or garden map proposing ONE realistic ecological stewardship action for your schoolyard or local creek, grounded in interdependence, reciprocity, and Seventh Generation thinking.",
+        "selectionMode": "manual",
+        "family": "design",
+        "fitReason": "Channeling Indigenous ecological principles into real local botany and watershed science avoids appropriative crafts while delivering authentic NGSS + civic impact.",
+        "agencyMode": "co-framed",
+        "scope": "compact",
+        "brief": {
+          "family": "design",
+          "context": "Your school green-team wants to turn a dry corner of the schoolyard into a native-plant or Three Sisters learning plot that cares for soil, pollinators, and local storm runoff.",
+          "role": "Young Ecological Steward",
+          "audience": "School principal, science teachers, and neighborhood families",
+          "drivingQuestion": "How can our schoolyard garden practice real ecological reciprocity and care for our local watershed?",
+          "seedDirection": "Sketch or describe a small native-plant or Three Sisters plot, explain how at least 2 species help each other, and describe how your plan supports future students.",
+          "lockedLessonFacts": [
+            "In Three Sisters companion planting, corn supports beans, beans enrich soil nitrogen, and squash shades the ground.",
+            "Haudenosaunee (Seventh Generation), Quechua (Ayni), and Anishinaabe (Minobimaadiziwin) are distinct, living Indigenous traditions.",
+            "Watersheds connect local creeks, storm drains, and downstream ecosystems."
+          ],
+          "openQuestions": [
+            "Which native plants or companion crops thrive in your local climate?",
+            "How will students care for the plot across seasons?"
+          ],
+          "stakeholders": [
+            "Local pollinators and birds",
+            "Downstream watershed neighbors",
+            "Future students at your school"
+          ],
+          "criteria": [
+            "Explains at least 1 real ecological interdependence link",
+            "Credits specific Indigenous frameworks accurately without stereotypes",
+            "Proposes a realistic, respectful schoolyard or watershed action"
+          ],
+          "constraints": [
+            "One garden map, botanical poster, or short audio proposal"
+          ],
+          "deliverable": "One Local Watershed & Native-Plant Stewardship Plan.",
+          "factLocked": true,
+          "factVerified": false
+        },
+        "supports": {
+          "parallelExample": {
+            "context": "A 5th-grade team mapped a 4x4-foot Three Sisters & native wildflower bed by the school rain barrel.",
+            "move": "They labeled how corn, beans, and squash support one another, added native milkweed for monarchs, and planned a compost bucket so scraps return to the soil (reciprocity!).",
+            "whyItHelps": "It translates ecological interdependence and reciprocity into real hands-on school science."
+          },
+          "frameStarter": "Our schoolyard stewardship plan helps our local watershed by ____, inspired by the principle of ____.",
+          "frameChoices": [
+            "Three Sisters companion planting",
+            "Seventh Generation thinking",
+            "Reciprocity (Ayni)",
+            "Biodiversity & watershed care"
+          ],
+          "coachPrompts": [
+            "Did you credit the specific Nation accurately and in present tense?",
+            "How does your plan give back to the soil or water?"
+          ]
+        },
+        "coachHint": "Real local ecology + respectful credit to specific living Nations + future care!",
+        "sourceExcerpt": "When communities treat ecosystems as reciprocal partners, both people and nature thrive.",
+        "lessonRef": {
+          "resourceId": "ind-reading",
+          "title": "Corn, Beans, Squash & Thinking Seven Generations Ahead"
+        }
+      },
+      "meta": "Grades 3–6 • NGSS watershed & native-plant design challenge"
+    },
+    {
+      "id": "ind-udl-advice",
+      "type": "udl-advice",
+      "title": "Indigenous Education Consultation & Anti-Appropriation Guide",
+      "timestamp": "2026-12-31T14:16:52.187Z",
+      "data": "> **⏳ Review Gate — Awaiting Cultural Broker & Native Translator Review**\n> This AlloPack is an unverified AI-assisted draft awaiting review by **Indigenous Cultural Brokers from Named Living Nations (Haudenosaunee, Andean Quechua & Anishinaabe Consultants); Native Latin American Spanish Translator & Culturally Sustaining Science Educator**.\n> **Before classroom use, confirm:**\n> - Confirm present-tense, living-Nations framing with zero pan-Indigenous stereotyping or romanticized past-tense language.\n> - Verify accurate spelling, context, and community appropriateness of Three Sisters, Seventh Generation, Quechua Ayni, and Anishinaabe Minobimaadiziwin.\n> - Confirm natural Latin American Spanish terminology (Milpa, Buen Vivir, Cuenca Hidrográfica, Reciprocidad).\n> - Review upcoming Botanical Linocut artwork brief with Indigenous cultural advisors prior to illustration generation.\n\n## Educator & Consultation Guide — Indigenous Stewardship (Grades 3–6)\n\n- **Consult local voices:** Before teaching this unit, educators are encouraged to pair it with materials authored by Indigenous scholars and educators (such as Smithsonian **Native Knowledge 360°**, Robin Wall Kimmerer’s youth editions, or local tribal education departments).\n- **Avoid pan-Indigenous generalizations & appropriative crafts:** Keep focus strictly on real ecological science, specific named Nations in the present tense, and local environmental stewardship.\n- **Bilingual Americas bridge:** Includes full **Spanish (Latin America)** translations so dual-language classrooms across the Americas can play Matching, Flashcards, and Word Practice bilingually!",
+      "meta": "Indigenous consultation, NGSS & bilingual educator guide"
+    }
+  ]
+}

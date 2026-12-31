@@ -14683,7 +14683,8 @@
       "word_points": "Pointi zinazopatikana kwa neno hili",
       "correct": "Sahihi",
       "incorrect": "Si sahihi. Jaribu tena.",
-      "restart_all": "Anza upya maneno yote"
+      "restart_all": "Anza upya maneno yote",
+      "language_label": "Lugha ya maneno"
     },
     "crossword": {
       "title": "pangu za maneno changamoto",
@@ -14931,7 +14932,8 @@
       "stop_reading": "Acha kusoma",
       "title": "Mpelelezi wa Maana",
       "well_done": "Hilo ndilo jibu sahihi!",
-      "your_choice": "Chaguo lako"
+      "your_choice": "Chaguo lako",
+      "language_label": "Lugha ya istilahi"
     },
     "points_value": "pointi {score}",
     "explain_loading_aria": "Inapakia maelezo",
@@ -14955,7 +14957,8 @@
       "title": "Jaza Pengo",
       "try_again": "Bado kidogo. Jaribu tena.",
       "try_again_show": "Bado kidogo. Jaribu tena, au chagua Onyesha jibu.",
-      "word_bank": "Benki ya maneno"
+      "word_bank": "Benki ya maneno",
+      "peek_language": "Kidokezo cha tafsiri"
     },
     "label_bingo": "Bingo",
     "label_causeEffectSort": "Upangaji wa Sababu na Matokeo",
@@ -16118,7 +16121,10 @@
     "picture_print_instructions": "Andika herufi ya picha au ufafanuzi unaolingana kando ya kila neno.",
     "picture_unavailable": "Picha haipatikani",
     "pictures": "Picha",
-    "restart_all": "Anza upya jozi zote"
+    "restart_all": "Anza upya jozi zote",
+    "mode_smart": "Mahiri (Picha na Maana)",
+    "mode_mixed": "Changamoto Mchanganyiko",
+    "mixed_instructions": "Oanisha kila neno na maana yake, picha, au tafsiri."
   },
   "baking": {
     "title": "Baking maabara",
@@ -16347,7 +16353,9 @@
     "toggle_images_aria": "Washa au zima kadi za picha",
     "show_images_title": "Onyesha picha kwenye kadi",
     "hide_images_title": "Ficha picha kwenye kadi",
-    "card_ready_announcement": "Kadi ya Bingo iko tayari. Chagua mraba ili kuuweka au kuondoa alama."
+    "card_ready_announcement": "Kadi ya Bingo iko tayari. Chagua mraba ili kuuweka au kuondoa alama.",
+    "caller_language": "Lugha ya vidokezo",
+    "card_language": "Lugha ya kadi"
   },
   "audio_player": {
     "resume": "Endelea sauti",

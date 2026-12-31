@@ -13829,7 +13829,8 @@
       "word_points": "Puntos disponibles para esta palabra",
       "correct": "Correcto",
       "incorrect": "Incorrecto. Inténtalo de nuevo.",
-      "restart_all": "Reiniciar todas las palabras"
+      "restart_all": "Reiniciar todas las palabras",
+      "language_label": "Idioma de las palabras"
     },
     "crossword": {
       "title": "Desafío de Crucigrama",
@@ -14046,7 +14047,8 @@
       "stop_reading": "Dejar de leer",
       "title": "Detective de Definiciones",
       "well_done": "¡Esa es la coincidencia!",
-      "your_choice": "Tu elección"
+      "your_choice": "Tu elección",
+      "language_label": "Idioma de los términos"
     },
     "points_value": "{score} pts",
     "explain_loading_aria": "Cargando explicación",
@@ -14105,7 +14107,8 @@
       "title": "Completa el espacio",
       "try_again": "Casi. Inténtalo de nuevo.",
       "try_again_show": "Casi. Inténtalo de nuevo o elige Mostrar respuesta.",
-      "word_bank": "Banco de palabras"
+      "word_bank": "Banco de palabras",
+      "peek_language": "Pista de traducción"
     },
     "label_fillTheGap": "Completa el espacio",
     "ui": {
@@ -14256,7 +14259,9 @@
     "toggle_images_aria": "Activar o desactivar cartones con imágenes",
     "show_images_title": "Mostrar imágenes en los cartones",
     "hide_images_title": "Ocultar imágenes de los cartones",
-    "card_ready_announcement": "Cartón de bingo listo. Selecciona una casilla para marcarla o desmarcarla."
+    "card_ready_announcement": "Cartón de bingo listo. Selecciona una casilla para marcarla o desmarcarla.",
+    "caller_language": "Idioma de las pistas",
+    "card_language": "Idioma de las tarjetas"
   },
   "memory": {
     "title": "Memorama",
@@ -14318,7 +14323,10 @@
     "picture_print_instructions": "Escribe la letra de la imagen o definición correspondiente junto a cada palabra.",
     "picture_unavailable": "Imagen no disponible",
     "pictures": "Imágenes",
-    "restart_all": "Reiniciar todos los pares"
+    "restart_all": "Reiniciar todos los pares",
+    "mode_smart": "Inteligente (imágenes y definiciones)",
+    "mode_mixed": "Desafío mixto",
+    "mixed_instructions": "Relaciona cada palabra con su definición, imagen o traducción."
   },
   "review_game": {
     "title": "Desafío de Repaso",

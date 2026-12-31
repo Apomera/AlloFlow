@@ -1,0 +1,775 @@
+{
+  "allopack": {
+    "spec": "0.1",
+    "title": "Sankofa, Griots & Adinkra — West African Visual Proverbs, Music & Oral History",
+    "author": "AlloFlow; AI-assisted draft authored for opt-in Grades 3–6 comparative West African cultural & linguistic UDL review (draft — awaiting cultural broker, native translator & educator review)",
+    "license": "CC-BY-4.0",
+    "language": "en",
+    "gradeLevel": "3rd–6th Grade",
+    "standards": "NCSS C3 Framework World Cultures & History (honoring distinct Akan, Ewe, Mandé, and Wolof West African heritage across Ghana, Mali, Senegal & Côte d’Ivoire); CCSS ELA RL/RI.3-6 (proverbs, oral history & symbolism); ACTFL French Cultural Connections; UDL Guidelines 3.0",
+    "createdAt": "2026-12-31T15:24:35.080Z",
+    "updatedAt": "2026-12-31T15:24:35.080Z",
+    "reviewStatus": "draft-awaiting-cultural-broker-and-translator",
+    "reviewGate": {
+      "status": "awaiting-cultural-broker-and-translator",
+      "label": "Awaiting Cultural Broker & Native Translator Review",
+      "notice": "Draft AlloPack — Awaiting Cultural Broker & Native Translator Review: This AI-assisted draft has not yet been vetted by West African cultural brokers (Akan/Ghanaian, Mandé/Malian, and Wolof/Senegalese educators) and a native French / West African heritage language reviewer. Before classroom or community distribution, review cultural framing, specific Nation/language credits, and community terminology with qualified reviewers.",
+      "requiredReviewers": [
+        "West African Cultural Brokers (Akan/Ghanaian, Mandé/Malian & Wolof/Senegalese Perspectives)",
+        "Native French Translator (Francophone West African Context) & Oral Literature Educator"
+      ],
+      "verificationChecklist": [
+        "Confirm distinct attribution of specific West African nations and languages (Akan Twi Sankofa/Adinkra/Ananse, Akan & Ewe Kente, Mandé Jeli/Kora, Wolof Teranga).",
+        "Verify respectful, present-tense portrayal of living West African musicians, historians, weavers, and scholars.",
+        "Confirm natural French translations and accurate pronunciation guides for Akan, Mandinka, and Wolof heritage terms.",
+        "Review upcoming Adinkra & Kente textile collage artwork brief for authentic, non-stereotyping respect prior to generation."
+      ]
+    },
+    "audienceNote": "Explores living West African visual literacy, oral history, and musical traditions — crediting specific cultures accurately (Akan Adinkra & Sankofa, Akan & Ewe Kente, Mandé Jeli/Griot & Kora, Senegalese Wolof Teranga) with bilingual English + French support honoring Francophone and Anglophone West Africa.",
+    "collection": "cultural-linguistic-religious-studies",
+    "catalogPool": "opt-in-cultural-traditions",
+    "tradition": "West African Cultural, Oral Literature & Visual Symbol Traditions (Akan, Ewe, Mandé, Wolof)",
+    "languages": [
+      "English",
+      "French"
+    ],
+    "pedagogicalFraming": "comparative-academic",
+    "artStylePlan": "Bold West African Adinkra Stamped Cloth & Woven Kente Collage (rich indigo, golden ochre, terracotta red, forest emerald, crisp hand-stamped geometric textile motifs, zero text or letters)",
+    "publicSchoolGuidance": "100% objective cultural, historical, and literary study aligned with NCSS C3 Framework and CCSS ELA; explicitly credits distinct West African nations and languages rather than treating Africa as one culture."
+  },
+  "sourceTopic": "Sankofa, Griots & Adinkra: West African Visual Proverbs, Music & Oral History",
+  "history": [
+    {
+      "id": "wa-directions",
+      "type": "directions",
+      "title": "Decode Visual Proverbs, Griot Music & Living West African Heritage",
+      "timestamp": "2026-12-31T15:24:35.080Z",
+      "data": {
+        "body": "**Due:** (your teacher will tell you)\n\nCan a piece of woven cloth or a carved calabash stamp carry a whole proverb — without a single English letter? Across **West Africa**, distinct nations and languages have created extraordinary systems of **visual literacy, musical memory, and community wisdom**: **Akan** *Adinkra* symbols and *Sankofa* in Ghana, **Akan & Ewe** woven *Kente*, **Mandé** *Jelis (Griots)* playing the 21-string *Kora* in Mali and Senegal, and **Wolof** *Teranga* hospitality!\n\n1. Read or listen to **Woven Stories, Stamped Wisdom & Living Libraries**.\n2. Explore **West African Heritage Word Bank** (with English + French — honoring Francophone and Anglophone West Africa!) and play **Matching**, **Memory**, **Bingo**, or **Crossword**!\n3. Keep **How Visual Proverbs & Griot Memory Work** open as a visual helper.\n4. Sort the cultural examples in **Sort Visual Symbols, Music & Community Wisdom** and click **Why?**.\n5. Practice **West African Oral & Visual Literacy Talk Frames**, try the **Memory Cues**, complete the **Check-In**, and design an **Original Classroom Proverb Emblem**!\n\n> **⏳ Draft — Awaiting Cultural Broker & Native Translator Review:** This AlloPack is an AI-assisted draft awaiting verification by West African cultural brokers (Akan, Mandé, and Wolof perspectives) and a native French translator before formal classroom or community distribution.",
+        "objectives": [
+          {
+            "id": "wa-goal-match",
+            "label": "Win Matching in English or French mode",
+            "kind": "game",
+            "gameType": "matching",
+            "resourceRef": "wa-glossary"
+          },
+          {
+            "id": "wa-goal-crossword",
+            "label": "Win Crossword with the Word Bank",
+            "kind": "game",
+            "gameType": "crossword",
+            "resourceRef": "wa-glossary"
+          },
+          {
+            "id": "wa-goal-xp",
+            "label": "Earn 20 XP",
+            "kind": "xp",
+            "amount": 20
+          },
+          {
+            "id": "wa-goal-cred",
+            "label": "I named at least two specific West African cultures (such as Akan, Mandé, Ewe, or Wolof) accurately",
+            "kind": "manual"
+          }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "wa-reading"
+          },
+          {
+            "resourceRef": "wa-glossary"
+          },
+          {
+            "resourceRef": "wa-anchor"
+          },
+          {
+            "resourceRef": "wa-sort"
+          },
+          {
+            "resourceRef": "wa-frames"
+          },
+          {
+            "resourceRef": "wa-memory"
+          },
+          {
+            "resourceRef": "wa-quiz"
+          },
+          {
+            "resourceRef": "wa-faq"
+          },
+          {
+            "resourceRef": "wa-challenge"
+          },
+          {
+            "resourceRef": "wa-udl-advice"
+          }
+        ]
+      },
+      "meta": "Grades 3–6 • Akan, Ewe, Mandé & Wolof heritage + English/French UDL"
+    },
+    {
+      "id": "wa-reading",
+      "type": "simplified",
+      "title": "Woven Stories, Stamped Wisdom & Living Libraries",
+      "timestamp": "2026-12-31T15:24:35.080Z",
+      "data": "## Woven Stories, Stamped Wisdom & Living Libraries\n\nWest Africa is home to hundreds of distinct nations, languages, and artistic traditions stretching from coastal **Senegal** and **Ghana** to historic **Mali** and **Nigeria**. Across these vibrant communities, stories and history live not only in books (like the centuries-old manuscripts of Timbuktu!), but also in **hand-stamped cloth, woven patterns, intricate harp music, and spoken memory**.\n\n### Sankofa & Adinkra: Reading Proverbs in Patterns (Akan, Ghana)\nAmong the **Akan** people of Ghana and Côte d’Ivoire, artisans carve curved stamps from dried calabash gourds and print geometric **Adinkra** symbols onto cloth using rich dark tree-bark dye. Every symbol encodes a memorable proverb! One beloved Adinkra symbol is **Sankofa** — often shown as a graceful bird glancing back over its shoulder to gently pick up an egg while its feet face forward. In the Twi language, *Sankofa* means *\"go back and fetch it\"*: it is never wrong to learn from the wisdom of the past as we move forward into the future!\n\nNearby, **Akan and Ewe** master weavers create luminous **Kente** cloth by stitching together narrow handwoven strips where every geometric pattern and color carries meaning — gold for dignity and warmth, green for growth and renewal, blue for peace and harmony.\n\n### Jelis (Griots) & the 21-String Kora (Mandé, Mali & Senegal)\nAcross Mandé communities of Mali, Senegal, The Gambia, and Guinea, hereditary oral historians and musicians — known in Mandinka as **Jelis** (and in French as **Griots**) — preserve centuries of family lineages, historical treaties, proverbs, and peace-making songs. Accompanied by the cascading golden notes of the 21-string **Kora** harp-lute or rhythmic **Djembe** and **talking drums** (whose pitches mimic spoken tones!), *jelis* are living libraries who still advise leaders and celebrate community milestones today.\n\n### Teranga & Ananse: Generosity and Wit\nIn Senegal, the **Wolof** virtue of **Teranga** celebrates open-hearted hospitality — welcoming guests warmly as honored family. And across Ghana and the African diaspora, lively **Ananse** spider folktales delight children while teaching that cleverness, patience, and listening can outshine brute force!",
+      "meta": "Grades 3–6 • Specific West African nations, visual symbols & oral history"
+    },
+    {
+      "id": "wa-glossary",
+      "type": "glossary",
+      "title": "West African Heritage Word Bank",
+      "timestamp": "2026-12-31T15:24:35.080Z",
+      "data": [
+        {
+          "term": "Sankofa",
+          "def": "An Akan (Ghanaian) proverb and Adinkra symbol meaning \"go back and fetch it\" — learning wisely from the past to build a stronger future.",
+          "tier": "Academic",
+          "pos": "noun",
+          "phoneticSpelling": "sahn-KOH-fah",
+          "syllables": [
+            "sahn",
+            "koh",
+            "fah"
+          ],
+          "stressedSyllable": 1,
+          "example": "Reviewing old community journals before planning a new neighborhood garden puts Sankofa into action.",
+          "translations": {
+            "French": {
+              "term": "Sankofa",
+              "definition": "Proverbe et symbole akan signifiant « retourner chercher la sagesse du passé pour bâtir l’avenir ».",
+              "transliteration": "sahn-KOH-fah"
+            }
+          },
+          "etymology": "In Akan Twi: san (return) + ko (go) + fa (fetch/seek) — visualized as a bird looking back while stepping forward!",
+          "roots": [
+            {
+              "root": "san + ko + fa",
+              "lang": "Akan (Twi)",
+              "meaning": "return + go + fetch → learn from the past"
+            }
+          ]
+        },
+        {
+          "term": "Griot (Jeli)",
+          "def": "A West African hereditary oral historian, storyteller, poet, and musician (called Jeli in Mandinka) who preserves community history and sings songs of praise and counsel.",
+          "tier": "Domain-Specific",
+          "pos": "noun",
+          "phoneticSpelling": "GREE-oh / JEH-lee",
+          "syllables": [
+            "gree",
+            "oh"
+          ],
+          "stressedSyllable": 0,
+          "example": "A Mandé jeli can recite centuries of historical epics while accompanying themselves on the 21-string kora.",
+          "translations": {
+            "French": {
+              "term": "Griot",
+              "definition": "Historien oral, poète et musicien ouest-africain qui préserve la mémoire vivante de sa communauté.",
+              "transliteration": "GREE-oh"
+            }
+          },
+          "etymology": "Griot entered international usage through French in West Africa; among Mandé peoples the respected title is Jeli (or Jali)."
+        },
+        {
+          "term": "Adinkra",
+          "def": "Hand-stamped visual symbols created by the Akan people of Ghana and Côte d’Ivoire, where each geometric motif represents a proverb, value, or historical idea.",
+          "tier": "Domain-Specific",
+          "pos": "noun",
+          "phoneticSpelling": "ah-DEEN-krah",
+          "syllables": [
+            "ah",
+            "deen",
+            "krah"
+          ],
+          "stressedSyllable": 1,
+          "example": "Artisans carve Adinkra stamps from dried calabash gourds and print them in crisp rows onto woven cloth.",
+          "translations": {
+            "French": {
+              "term": "Adinkra",
+              "definition": "Symboles visuels akan imprimés sur tissu, chacun transmettant un proverbe ou une valeur morale.",
+              "transliteration": "ah-DEEN-krah"
+            }
+          },
+          "etymology": "Associated in Akan history with cloth designs honoring wisdom, farewell, and remembrance."
+        },
+        {
+          "term": "Kente",
+          "def": "Vibrant handwoven strip-cloth crafted by Akan and Ewe weavers in Ghana and Togo, where every woven pattern and color communicates a specific meaning.",
+          "tier": "Domain-Specific",
+          "pos": "noun",
+          "phoneticSpelling": "KEN-teh",
+          "syllables": [
+            "ken",
+            "teh"
+          ],
+          "stressedSyllable": 0,
+          "example": "Master weavers weave narrow geometric Kente strips on wooden looms and stitch them into dazzling ceremonial cloth.",
+          "translations": {
+            "French": {
+              "term": "Kenté",
+              "definition": "Tissu traditionnel tissé à la main par les peuples akan et éwé, où chaque motif et couleur porte un sens.",
+              "transliteration": "KEN-teh"
+            }
+          },
+          "etymology": "Connected in Akan tradition to the woven pattern of a basket (kenten) — and legend says weavers were inspired by watching a spider weave!"
+        },
+        {
+          "term": "Kora",
+          "def": "A cascading 21-string West African bridge-harp crafted from a large calabash gourd and long hardwood neck, played by Mandé jelis.",
+          "tier": "Domain-Specific",
+          "pos": "noun",
+          "phoneticSpelling": "KOR-ah",
+          "syllables": [
+            "kor",
+            "ah"
+          ],
+          "stressedSyllable": 0,
+          "example": "Plucking the Kora’s twenty-one strings with thumbs and index fingers weaves melody and rhythm simultaneously.",
+          "translations": {
+            "French": {
+              "term": "Kora",
+              "definition": "Harpe-luth ouest-africaine à 21 cordes fabriquée avec une calebasse, jouée par les griots mandingues.",
+              "transliteration": "KOR-ah"
+            }
+          },
+          "etymology": "Unites features of both a harp and a lute, heard in concert halls worldwide today."
+        },
+        {
+          "term": "Djembe & Talking Drum",
+          "def": "Iconic West African drums — the goblet-shaped Djembe uniting community rhythm and the hourglass talking drum whose squeeze-cords mimic the pitch of spoken words.",
+          "tier": "Basic",
+          "pos": "noun",
+          "phoneticSpelling": "JEM-bay",
+          "syllables": [
+            "jem",
+            "bay"
+          ],
+          "stressedSyllable": 0,
+          "example": "Because many West African languages use musical pitch, skilled talking-drum players can literally drum proverbs across villages!",
+          "translations": {
+            "French": {
+              "term": "Djembé",
+              "definition": "Tambour ouest-africain en bois sculpté qui rassemble la communauté par le rythme et la musique.",
+              "transliteration": "JEM-bay"
+            }
+          },
+          "etymology": "According to Bamana tradition in Mali, Djembe echoes the phrase \"Anke djé, anke bé\" — \"Everyone gather together in peace!\""
+        },
+        {
+          "term": "Proverb",
+          "def": "A concise, vivid community saying that packs ethical wisdom, humor, and life lessons into one unforgettable sentence.",
+          "tier": "Academic",
+          "pos": "noun",
+          "phoneticSpelling": "PRAH-verb",
+          "syllables": [
+            "prah",
+            "verb"
+          ],
+          "stressedSyllable": 0,
+          "example": "The proverb \"Cross the river in a crowd and the crocodile won’t eat you\" celebrates teamwork and safety in unity.",
+          "translations": {
+            "French": {
+              "term": "Proverbe",
+              "definition": "Courte formule imagée qui transmet une sagesse collective et des valeurs morales.",
+              "transliteration": "pro-VEHRB"
+            }
+          },
+          "etymology": "In West African storytelling, proverbs are often called \"the palm oil with which words are eaten\"!"
+        },
+        {
+          "term": "Teranga",
+          "def": "A celebrated Senegalese Wolof value of warm, generous hospitality — treating guests, neighbors, and newcomers with genuine kindness and dignity.",
+          "tier": "Academic",
+          "pos": "noun",
+          "phoneticSpelling": "teh-RAHN-gah",
+          "syllables": [
+            "teh",
+            "rahn",
+            "gah"
+          ],
+          "stressedSyllable": 1,
+          "example": "Senegal is proudly nicknamed the \"Land of Teranga\" for its welcoming spirit and shared community platters.",
+          "translations": {
+            "French": {
+              "term": "Téranga",
+              "definition": "Valeur wolof du Sénégal exprimant l’hospitalité généreuse, le partage et le respect envers l’invité.",
+              "transliteration": "teh-RAHN-gah"
+            }
+          },
+          "etymology": "A living Wolof civic ethic shared alongside hospitality ideals across cultures (comparing nicely with Arabic Karam and Greek Philoxenía!)."
+        },
+        {
+          "term": "Oral History",
+          "def": "Carefully verified histories, genealogies, songs, and eyewitness memories preserved and taught across generations through spoken voice.",
+          "tier": "Academic",
+          "pos": "noun",
+          "phoneticSpelling": "OR-ul HIS-tor-ee",
+          "syllables": [
+            "or",
+            "ul",
+            "his",
+            "tor",
+            "ee"
+          ],
+          "stressedSyllable": 2,
+          "example": "Historians combine West African oral history with written Timbuktu manuscripts and archaeology to understand Mali’s rich past.",
+          "translations": {
+            "French": {
+              "term": "Histoire orale",
+              "definition": "Transmission rigoureuse de l’histoire, des récits et de la mémoire collective par la parole.",
+              "transliteration": "ees-TWAHR oh-RAHL"
+            }
+          },
+          "etymology": "Demonstrates that spoken archives trained over decades carry deep historical rigor alongside written books."
+        },
+        {
+          "term": "Ananse",
+          "def": "The famous clever spider hero of Akan (Ghanaian) and Caribbean folktales who uses wit, curiosity, and storytelling to solve big problems — and sometimes learns humility!",
+          "tier": "Basic",
+          "pos": "noun",
+          "phoneticSpelling": "ah-NAHN-see",
+          "syllables": [
+            "ah",
+            "nahn",
+            "see"
+          ],
+          "stressedSyllable": 1,
+          "example": "Traditional Akan tales explain how Ananse won the sky’s golden box of stories and shared them with the whole world.",
+          "translations": {
+            "French": {
+              "term": "Anansi",
+              "definition": "Célèbre araignée malicieuse des contes akan qui enseigne l’ingéniosité, l’humilité et l’art du récit.",
+              "transliteration": "ah-NAHN-see"
+            }
+          },
+          "etymology": "From Akan Twi ananse (spider) — carried across the Atlantic into Jamaican, Caribbean, and American storytelling traditions."
+        }
+      ],
+      "meta": "10 English/French + West African heritage terms • Akan, Ewe, Mandé & Wolof"
+    },
+    {
+      "id": "wa-anchor",
+      "type": "anchor-chart",
+      "title": "How Visual Proverbs & Griot Memory Work",
+      "timestamp": "2026-12-31T15:24:35.080Z",
+      "data": {
+        "chartType": "reference",
+        "title": "WEST AFRICAN VISUAL LITERACY & ORAL MEMORY",
+        "sections": [
+          {
+            "label": "1. CREDIT SPECIFIC NATIONS & LANGUAGES",
+            "bullets": [
+              "Akan (Ghana / Côte d’Ivoire): Sankofa, Adinkra stamps, Ananse tales, Kente cloth (with Ewe weavers)",
+              "Mandé (Mali / Senegal / Gambia): Jeli / Griot oral historians & 21-string Kora music",
+              "Wolof (Senegal): Teranga hospitality — hundreds of vibrant living cultures!"
+            ]
+          },
+          {
+            "label": "2. READING SYMBOLS, COLOR & RHYTHM",
+            "bullets": [
+              "Adinkra symbols encode full ethical proverbs in crisp geometric shapes",
+              "Talking drums vary pitch with squeeze cords to echo spoken tonal phrases"
+            ]
+          },
+          {
+            "label": "3. ORAL HISTORY + WRITTEN ARCHIVES TOGETHER",
+            "bullets": [
+              "West Africa pairs living Griot/Jeli oral archives with historic written libraries like Timbuktu!"
+            ]
+          }
+        ]
+      },
+      "meta": "3 visual anchors • Specific nations, visual/musical literacy & oral archives"
+    },
+    {
+      "id": "wa-sort",
+      "type": "concept-sort",
+      "title": "Sort Visual Symbols, Music & Community Wisdom (West Africa)",
+      "timestamp": "2026-12-31T15:24:35.080Z",
+      "data": {
+        "categories": [
+          {
+            "id": "wa-cat-visual",
+            "label": "Visual Symbols & Woven Cloth",
+            "color": "bg-amber-500"
+          },
+          {
+            "id": "wa-cat-music",
+            "label": "Music, Drums & Oral History",
+            "color": "bg-sky-500"
+          },
+          {
+            "id": "wa-cat-wisdom",
+            "label": "Proverbs, Tales & Hospitality",
+            "color": "bg-emerald-500"
+          }
+        ],
+        "items": [
+          {
+            "id": "wa-s1",
+            "content": "Carving a bird-glancing-back gourd stamp to remind people to learn from the past (Sankofa).",
+            "categoryId": "wa-cat-visual",
+            "explanation": "Sankofa encodes \"go back and fetch wisdom from the past\" in an unmistakable visual emblem."
+          },
+          {
+            "id": "wa-s2",
+            "content": "Printing rows of geometric proverb emblems onto cloth using dark tree-bark dye (Adinkra).",
+            "categoryId": "wa-cat-visual",
+            "explanation": "Akan Adinkra transforms cloth into readable visual proverbs."
+          },
+          {
+            "id": "wa-s3",
+            "content": "Weaving colorful narrow geometric strips of gold, green, and indigo cloth on a wooden loom (Kente).",
+            "categoryId": "wa-cat-visual",
+            "explanation": "Akan and Ewe Kente weavers encode specific meanings in every color and pattern."
+          },
+          {
+            "id": "wa-s4",
+            "content": "Plucking a 21-string calabash bridge-harp while singing centuries-old historical epics (Kora).",
+            "categoryId": "wa-cat-music",
+            "explanation": "The Kora accompanies Mandé jelis (griots) in preserving living music and history."
+          },
+          {
+            "id": "wa-s5",
+            "content": "Squeezing cords on an hourglass drum to raise and lower musical pitch like spoken sentences (Talking Drum).",
+            "categoryId": "wa-cat-music",
+            "explanation": "Talking drums mirror tonal language pitches to communicate across distances."
+          },
+          {
+            "id": "wa-s6",
+            "content": "Memorizing and sharing generations of family lineages, peace treaties, and songs aloud (Griot / Oral History).",
+            "categoryId": "wa-cat-music",
+            "explanation": "Jelis (griots) serve as trained living libraries of community memory."
+          },
+          {
+            "id": "wa-s7",
+            "content": "Welcoming guests warmly around a generous shared meal as honored family in Senegal (Teranga).",
+            "categoryId": "wa-cat-wisdom",
+            "explanation": "Wolof Teranga embodies open-hearted hospitality and mutual respect."
+          },
+          {
+            "id": "wa-s8",
+            "content": "Telling a lively spider folktale showing how cleverness and listening solve a tricky riddle (Ananse).",
+            "categoryId": "wa-cat-wisdom",
+            "explanation": "Akan Ananse stories blend humor with sharp lessons in wit and humility."
+          },
+          {
+            "id": "wa-s9",
+            "content": "Sharing a short vivid saying like \"Cross the river in a crowd\" to spark group teamwork (Proverb).",
+            "categoryId": "wa-cat-wisdom",
+            "explanation": "Proverbs condense deep community ethics into memorable everyday imagery."
+          }
+        ]
+      },
+      "meta": "3 comparative categories • 9 cards with built-in Why? explanations"
+    },
+    {
+      "id": "wa-frames",
+      "type": "sentence-frames",
+      "title": "West African Oral & Visual Literacy Talk Frames",
+      "timestamp": "2026-12-31T15:24:35.080Z",
+      "data": {
+        "mode": "list",
+        "items": [
+          {
+            "text": "Among the ____ people of ____, the tradition of ____ communicates meaning through ____.",
+            "studyKey": "specific-credit"
+          },
+          {
+            "text": "The Akan proverb Sankofa (\"go back and fetch it\") helps learners today when ____.",
+            "studyKey": "sankofa"
+          },
+          {
+            "text": "A Mandé jeli (griot) preserves community history by combining ____ with ____.",
+            "studyKey": "griot"
+          },
+          {
+            "text": "Senegalese Teranga compares thoughtfully with hospitality words we studied such as ____ because ____.",
+            "studyKey": "teranga-bridge"
+          }
+        ],
+        "rubric": "| Criteria | 1 — Beginning | 3 — Proficient | 5 — Cultural Historian |\n|---|---|---|---|\n| Specific Attribution | Says \"Africa\" generally | Names 1 West African country or group | Accurately credits specific nations (Akan, Ewe, Mandé, Wolof) |\n| Literacy Connection | Describes 1 symbol/instrument | Connects symbol or rhythm to meaning | Explains how visual, musical, and oral archives complement written history |"
+      },
+      "meta": "4 Grades 3–6 talk/write frames"
+    },
+    {
+      "id": "wa-memory",
+      "type": "memory-aid",
+      "title": "Remember Sankofa, Adinkra & Jeli/Kora",
+      "timestamp": "2026-12-31T15:24:35.080Z",
+      "data": {
+        "schemaVersion": 2,
+        "title": "Remember Sankofa, Adinkra & Jeli/Kora",
+        "instructions": "Two visual memory anchors for Akan symbols and Mandé musical history!",
+        "selectionMode": "manual",
+        "selectedTypes": [
+          "chunking",
+          "acronym-acrostic"
+        ],
+        "authorshipMode": "scaffolded",
+        "reflectionLevel": "quick",
+        "reasoningRequired": false,
+        "sourceExcerpt": "Akan Sankofa means \"return, go, fetch\" (learn from the past). Adinkra stamps encode proverbs. Mandé jelis (griots) play the 21-string kora to share oral history.",
+        "lessonRef": {
+          "resourceId": "wa-reading",
+          "title": "Woven Stories, Stamped Wisdom & Living Libraries"
+        },
+        "cards": [
+          {
+            "id": "wa-ma-sankofa",
+            "target": "Breaking down Akan Sankofa (san + ko + fa) and picturing the backward-glancing bird",
+            "essentialFacts": [
+              "San (return) + ko (go) + fa (fetch) = Sankofa.",
+              "Feet face forward while the head looks back to carry wisdom forward."
+            ],
+            "factLocked": true,
+            "factVerified": false,
+            "type": "chunking",
+            "mode": "scaffolded",
+            "aiExample": "Picture the Sankofa bird: feet pointing FORWARD into tomorrow, head turning BACK to gently pick up a golden egg of past wisdom — San (return), Ko (go), Fa (fetch)!",
+            "mapping": "Matching the 3 Twi syllables directly to the bird’s motion makes Sankofa unforgettable.",
+            "scaffoldStarter": "In Sankofa, the bird’s feet face ____ while its head looks ____ to teach ____.",
+            "scaffoldSteps": [
+              "Say san-ko-fa aloud in 3 crisp beats.",
+              "Connect one lesson from last week you can \"fetch\" for today!"
+            ],
+            "coachPrompts": [
+              "Why does the bird’s body still face forward instead of walking backward?"
+            ],
+            "studentPrompt": "Sketch a tiny forward-stepping arrow curving back to pick up an idea.",
+            "reasoningPrompt": "Why is learning from mistakes a strength rather than something to hide?",
+            "hookFact": {
+              "text": "In Akan Twi, Sankofa combines san (return) + ko (go) + fa (fetch).",
+              "sourceTitle": "Woven Stories, Stamped Wisdom & Living Libraries"
+            }
+          },
+          {
+            "id": "wa-ma-west",
+            "target": "Matching West African heritage roles and crafts to specific cultures accurately",
+            "essentialFacts": [
+              "Akan/Ewe: Adinkra & Kente.",
+              "Mandé: Jeli (Griot) & Kora.",
+              "Wolof: Teranga hospitality."
+            ],
+            "factLocked": true,
+            "factVerified": false,
+            "type": "acronym-acrostic",
+            "mode": "scaffolded",
+            "aiExample": "A-M-W: Akan stamps Adinkra & weaves Kente · Mandé Jelis pluck the Kora · Wolof welcomes guests with Teranga!",
+            "mapping": "Grouping traditions by specific nations replaces vague generalizations with true respect.",
+            "scaffoldStarter": "Instead of saying \"Africa\" generally, I can credit ____ for ____ and ____ for ____.",
+            "scaffoldSteps": [
+              "Link Akan → Adinkra/Sankofa/Ananse.",
+              "Link Mandé → Jeli/Kora and Wolof → Teranga."
+            ],
+            "coachPrompts": [
+              "Why does naming specific communities matter when studying any continent?"
+            ],
+            "studentPrompt": "Pick one tradition from A-M-W and share one detail you admire.",
+            "reasoningPrompt": "How do written Timbuktu libraries and spoken Jeli epics work together?",
+            "hookFact": {
+              "text": "West Africa spans hundreds of distinct cultures including Akan, Ewe, Mandé, and Wolof.",
+              "sourceTitle": "Woven Stories, Stamped Wisdom & Living Libraries"
+            }
+          }
+        ]
+      },
+      "meta": "Grades 3–6 • 2 UDL memory cues"
+    },
+    {
+      "id": "wa-quiz",
+      "type": "quiz",
+      "title": "Sankofa, Griots & Adinkra Check-In",
+      "timestamp": "2026-12-31T15:24:35.080Z",
+      "data": {
+        "questions": [
+          {
+            "type": "mcq",
+            "question": "What life lesson does the Akan proverb and Adinkra symbol Sankofa (\"go back and fetch it\") teach?",
+            "options": [
+              "Forget everything that happened before today so you never look back",
+              "Learn wisely from past history and experience so you can build a stronger future",
+              "Copy someone else’s woven pattern without asking the artisan who created it",
+              "Wait until winter arrives before planting any new seeds or weaving cloth"
+            ],
+            "correctAnswer": "Learn wisely from past history and experience so you can build a stronger future",
+            "conceptLabel": "Sankofa meaning",
+            "studyKey": "sankofa-meaning",
+            "optionFeedback": [
+              "Sankofa teaches the opposite — carrying hard-earned wisdom forward!",
+              "Yes! The Sankofa bird’s feet face forward while glancing back to retrieve wisdom from the past.",
+              "Adinkra and Kente honor original artistry and thoughtful community memory.",
+              "Sankofa is a guiding philosophy about learning from history anytime."
+            ]
+          },
+          {
+            "type": "mcq",
+            "question": "What vital community role do Mandé Jelis (Griots) fulfill across Mali, Senegal, and neighboring West African nations?",
+            "options": [
+              "Carving stone lighthouses exclusively along Mediterranean mountain cliffs",
+              "Translating modern computer software manuals into Latin and Greek",
+              "Preserving centuries of oral history, family lineages, proverbs, and peace-making songs with instruments like the Kora",
+              "Enforcing total silence during wedding feasts and neighborhood harvests"
+            ],
+            "correctAnswer": "Preserving centuries of oral history, family lineages, proverbs, and peace-making songs with instruments like the Kora",
+            "conceptLabel": "Role of Jelis / Griots",
+            "studyKey": "griot-role",
+            "optionFeedback": [
+              "Jelis are Mandé West African oral historians and musicians.",
+              "Their historic craft centers on spoken epics, genealogy, music, and community counsel.",
+              "Yes! Trained over years, jelis serve as living libraries, historians, and peacemakers!",
+              "Jeli gatherings overflow with cascading Kora melodies, song, and storytelling."
+            ]
+          },
+          {
+            "type": "mcq",
+            "question": "How can a West African talking drum communicate clear phrases across a distance?",
+            "options": [
+              "Its player shouts through a hidden brass megaphone tucked inside the drum",
+              "Its wooden shell flashes colored electric lights in Morse code patterns",
+              "Its leather rim prints ink words onto rolled parchment as it spins",
+              "Its player squeezes tension cords to raise and lower drum pitches mirroring tonal spoken speech"
+            ],
+            "correctAnswer": "Its player squeezes tension cords to raise and lower drum pitches mirroring tonal spoken speech",
+            "conceptLabel": "Talking drum acoustics",
+            "studyKey": "talking-drum",
+            "optionFeedback": [
+              "The drum’s own musical pitches carry the message — no megaphone needed!",
+              "Traditional talking drums are purely acoustic wood, hide, and cord instruments.",
+              "Carved proverb printing belongs to Akan Adinkra calabash stamps.",
+              "Yes! Pressing the hourglass drum cords under the arm bends pitch cleanly to echo tonal languages!"
+            ]
+          },
+          {
+            "type": "mcq",
+            "question": "Why does accurate social studies writing credit Akan Adinkra, Mandé Jelis, and Wolof Teranga specifically instead of saying \"African culture\"?",
+            "options": [
+              "Because Africa is a vast continent of 54 countries and thousands of distinct living cultures, languages, and artistic traditions",
+              "Because only three small villages anywhere on the African continent ever practiced storytelling or weaving",
+              "Because West African musicians stopped playing the Kora and Djembe more than two hundred years ago",
+              "Because every West African country uses the exact same woven pattern and single spoken language"
+            ],
+            "correctAnswer": "Because Africa is a vast continent of 54 countries and thousands of distinct living cultures, languages, and artistic traditions",
+            "conceptLabel": "Avoiding continent generalizations",
+            "studyKey": "specific-nations",
+            "optionFeedback": [
+              "Yes! Crediting specific peoples and languages honors the real richness and living diversity of West Africa.",
+              "Thousands of diverse communities across Africa maintain thriving literary, musical, and artistic traditions!",
+              "Kora masters, Kente weavers, and contemporary artists continue innovating worldwide today.",
+              "West Africa alone is home to hundreds of distinct languages and unique weaving/musical styles."
+            ]
+          }
+        ],
+        "reflections": [
+          {
+            "text": "If you designed a geometric visual symbol (inspired by Adinkra) for one value that matters to your class, what shape would you choose and what proverb would it carry?"
+          }
+        ]
+      },
+      "meta": "4 balanced MCQs + 1 reflection • NCSS C3 comparative check"
+    },
+    {
+      "id": "wa-faq",
+      "type": "faq",
+      "title": "Questions Students Ask About West African Traditions",
+      "timestamp": "2026-12-31T15:24:35.080Z",
+      "data": [
+        {
+          "question": "Did West Africa have written books as well as oral history?",
+          "answer": "Absolutely! While Jelis (Griots) preserved extraordinary oral histories, cities like Timbuktu and Djenné in Mali were also famous centers of scholarship housing hundreds of thousands of handwritten manuscripts in Arabic and local African languages (Ajami) covering astronomy, law, medicine, and poetry!"
+        },
+        {
+          "question": "Why does this pack include French alongside Akan, Mandinka, and Wolof terms?",
+          "answer": "Across Francophone West Africa (including Senegal, Mali, Côte d’Ivoire, Benin, and Guinea), French is widely spoken alongside dozens of vibrant national languages — so pairing English, French, and accurately credited heritage terms mirrors real multilingual classrooms!"
+        },
+        {
+          "question": "Can anyone learn to play the Kora or weave Kente?",
+          "answer": "Today, West African master musicians and weavers teach students around the world while emphasizing credit and respect for the lineages and communities who originated these art forms!"
+        }
+      ],
+      "meta": "3 historical & multilingual FAQs"
+    },
+    {
+      "id": "wa-challenge",
+      "type": "applied-challenge",
+      "title": "Design a Classroom Proverb Emblem & Oral Story Card",
+      "timestamp": "2026-12-31T15:24:35.080Z",
+      "data": {
+        "schemaVersion": 6,
+        "title": "Design a Classroom Proverb Emblem & Oral Story Card",
+        "instructions": "Inspired by Akan visual proverbs and Mandé oral storytelling (without copying sacred symbols carelessly), design an ORIGINAL geometric emblem for one classroom value, pair it with a 1-sentence proverb, and credit 1 specific West African tradition you studied.",
+        "selectionMode": "manual",
+        "family": "design",
+        "fitReason": "Designing an original visual proverb honors Adinkra’s communicative brilliance while teaching cultural attribution and creative synthesis.",
+        "agencyMode": "co-framed",
+        "scope": "compact",
+        "brief": {
+          "family": "design",
+          "context": "Your school hallway is celebrating \"How Humans Tell Stories Without Print\" — combining visual emblems, rhythms, and oral history.",
+          "role": "Visual Proverb Designer & Storyteller",
+          "audience": "Grades 3–6 classmates and families",
+          "drivingQuestion": "How can one crisp geometric emblem and one spoken proverb teach a community value clearly?",
+          "seedDirection": "Sketch an original geometric emblem, write its 1-sentence proverb, explain your chosen colors (inspired by Kente color symbolism), and cite one specific West African tradition (Akan, Ewe, Mandé, or Wolof) with appreciation.",
+          "lockedLessonFacts": [
+            "Akan Sankofa means \"go back and fetch it\" — learning from the past to move forward.",
+            "Mandé Jelis (Griots) preserve oral history alongside written West African archives like Timbuktu.",
+            "West Africa contains many distinct nations and languages (Akan, Ewe, Mandé, Wolof) that deserve specific credit."
+          ],
+          "openQuestions": [
+            "Which simple shapes communicate your proverb instantly from across the room?",
+            "How could you add a short rhythmic clap or drum pattern to introduce your proverb aloud?"
+          ],
+          "stakeholders": [
+            "Classmates exploring global storytelling",
+            "West African heritage families and educators"
+          ],
+          "criteria": [
+            "Creates an original geometric emblem + crisp 1-sentence proverb",
+            "Accurately credits at least one specific West African nation/tradition",
+            "Uses respectful, present-tense NCSS C3 framing"
+          ],
+          "constraints": [
+            "One card, digital slide, or 30-second spoken audio recording"
+          ],
+          "deliverable": "One Classroom Proverb Emblem & Oral Story Card.",
+          "factLocked": true,
+          "factVerified": false
+        },
+        "supports": {
+          "parallelExample": {
+            "context": "A 5th grader created an emblem of two interlocking golden bridges over green waves.",
+            "move": "They wrote the proverb \"Two short bridges reach farther than one proud wall,\" chose gold for warmth and green for growth, and credited Akan Adinkra & Senegalese Wolof Teranga as their inspiration.",
+            "whyItHelps": "Classmates immediately connect visual geometry, clear attribution, and community ethics."
+          },
+          "frameStarter": "Inspired by ____ (of the ____ people), my original geometric emblem represents the proverb \"____\" because ____.",
+          "frameChoices": [
+            "Akan Adinkra & Sankofa",
+            "Mandé Jeli & Kora storytelling",
+            "Wolof Teranga hospitality"
+          ],
+          "coachPrompts": [
+            "Did you design an original emblem rather than mislabeling an existing symbol?",
+            "Did you credit a specific West African culture rather than generalizing?"
+          ]
+        },
+        "coachHint": "1 original geometric emblem + 1 crisp proverb + 1 specific West African cultural credit!",
+        "sourceExcerpt": "Across West Africa, distinct nations have created extraordinary systems of visual literacy, musical memory, and community wisdom.",
+        "lessonRef": {
+          "resourceId": "wa-reading",
+          "title": "Woven Stories, Stamped Wisdom & Living Libraries"
+        }
+      },
+      "meta": "Grades 3–6 • Visual proverb & oral storytelling challenge"
+    },
+    {
+      "id": "wa-udl-advice",
+      "type": "udl-advice",
+      "title": "NCSS C3 West African Comparative UDL Guide",
+      "timestamp": "2026-12-31T15:24:35.080Z",
+      "data": "> **⏳ Review Gate — Awaiting Cultural Broker & Native Translator Review**\n> This AlloPack is an unverified AI-assisted draft awaiting review by **West African Cultural Brokers (Akan/Ghanaian, Mandé/Malian & Wolof/Senegalese Perspectives); Native French Translator (Francophone West African Context) & Oral Literature Educator**.\n> **Before classroom use, confirm:**\n> - Confirm distinct attribution of specific West African nations and languages (Akan Twi Sankofa/Adinkra/Ananse, Akan & Ewe Kente, Mandé Jeli/Kora, Wolof Teranga).\n> - Verify respectful, present-tense portrayal of living West African musicians, historians, weavers, and scholars.\n> - Confirm natural French translations and accurate pronunciation guides for Akan, Mandinka, and Wolof heritage terms.\n> - Review upcoming Adinkra & Kente textile collage artwork brief for authentic, non-stereotyping respect prior to generation.\n\n## Educator Guide — West African Traditions (Grades 3–6)\n\n- **Avoid continent-level flattening:** Remind students that Africa includes 54 countries and thousands of distinct languages; credit Akan, Ewe, Mandé, and Wolof traditions specifically.\n- **Pair oral & written literacy:** Highlight both Jeli oral archives and Timbuktu’s written manuscripts so students see oral history as a rigorous intellectual tradition.",
+      "meta": "NCSS C3 + multilingual West African UDL teacher note"
+    }
+  ]
+}

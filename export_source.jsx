@@ -2678,7 +2678,7 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                             const norm = _flashcardTranslation(card, lang);
                             if (!norm.usable) return '';
                             const lbl = _glossaryLanguageLabel(lang) || lang;
-                            return `${lbl}: ${norm.spoken}`;
+                            return `${lbl}: ${norm.spoken}${norm.transliteration ? ` (${norm.transliteration})` : ''}`;
                         }).filter(Boolean);
                         backTipLines.push(...trLines);
                     }
@@ -3942,16 +3942,17 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                         const languages = values && typeof values === 'object' && !Array.isArray(values) ? Object.keys(values) : [];
                         const translations = languages.map((language) => {
                             const value = _flashcardTranslation(entry, language);
-                            return value.usable ? { language, label: _glossaryLanguageLabel(language), text: value.spoken } : null;
+                            return value.usable ? { language, label: _glossaryLanguageLabel(language), text: value.spoken, transliteration: value.transliteration || '' } : null;
                         }).filter(Boolean);
                         const labels = new Map();
                         translations.forEach(({ label }) => labels.set(label, (labels.get(label) || 0) + 1));
                         const cleanTerm = _glossaryPlainText(entry.term || entry.word || '').trim();
                         const cleanPos = _glossaryPlainText(entry.pos || entry.partOfSpeech || '').trim();
                         const sylParts = Array.isArray(entry.syllables) ? entry.syllables.map(p => _glossaryPlainText(typeof p === 'object' ? (p?.syllable || p?.text || '') : p).trim()).filter(Boolean) : [];
+                        const cleanTranslit = _glossaryPlainText(entry.transliteration || '').trim();
                         const cleanPhon = _glossaryPlainText(entry.phoneticSpelling || '').trim();
                         const cleanIpa = _glossaryPlainText(entry.ipa || '').trim();
-                        const termMeta = [cleanPos, sylParts.length ? sylParts.join('·') : '', cleanPhon ? '/' + cleanPhon.replace(/^\/+|\/+$/g, '') + '/' : '', cleanIpa].filter(Boolean).join(' · ');
+                        const termMeta = [cleanPos, sylParts.length ? sylParts.join('·') : '', cleanTranslit, cleanPhon ? '/' + cleanPhon.replace(/^\/+|\/+$/g, '') + '/' : '', cleanIpa].filter(Boolean).join(' · ');
                         const termDisplay = termMeta ? `${cleanTerm}\n${termMeta}` : cleanTerm;
                         const cleanDef = _glossaryPlainText(entry.def || entry.definition || entry.meaning || '').trim();
                         const cleanExample = _glossaryPlainText(entry.example || entry.exampleSentence || entry.sentence || '').trim();
@@ -3966,7 +3967,7 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                         return {
                             term: termDisplay,
                             definition: defWithExample,
-                            translations: hideSlideGlossDefs ? '' : translations.map(({ language, label, text }) => (label ? label + (labels.get(label) > 1 ? ' (' + language + ')' : '') + ': ' : '') + text).join('\n')
+                            translations: hideSlideGlossDefs ? '' : translations.map(({ language, label, text, transliteration }) => (label ? label + (labels.get(label) > 1 ? ' (' + language + ')' : '') + ': ' : '') + text + (transliteration ? ` [${transliteration}]` : '')).join('\n')
                         };
                     });
                     const hasTrans = glossaryRows.some((entry) => !!entry.translations);
@@ -6074,12 +6075,15 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
     const _flashcardTranslation = (item, language) => {
         const translations = item && item.translations;
         const value = translations && typeof translations === 'object' && !Array.isArray(translations) ? translations[language] : '';
+        const text = input => typeof input === 'string' ? input.trim() : '';
+        const transliteration = (value && typeof value === 'object' && !Array.isArray(value))
+            ? text(value.transliteration || value.romanization || value.pinyin || value.phoneticSpelling || value.pronunciation)
+            : '';
         const shared = window.AlloModules?.normalizeGlossaryTranslation;
         if (typeof shared === 'function') {
             const normalized = shared(value);
-            return { ...normalized, usable: !![normalized.term, normalized.definition].some(text => _glossaryPlainText(text).trim()) };
+            return { ...normalized, transliteration: text(normalized.transliteration) || transliteration, usable: !![normalized.term, normalized.definition].some(v => _glossaryPlainText(v).trim()) };
         }
-        const text = value => typeof value === 'string' ? value.trim() : '';
         let term = '', definition = '', spoken = '';
         if (value && typeof value === 'object' && !Array.isArray(value)) {
             spoken = text(value.text) || text(value.translation);
@@ -6094,8 +6098,8 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
             if (split >= 0) { term = spoken.slice(0, split).trim(); definition = spoken.slice(split + 1).trim(); }
             else definition = spoken;
         }
-        const usable = !![term, definition].some(value => _glossaryPlainText(value).trim());
-        return { term, definition, spoken, usable };
+        const usable = !![term, definition].some(v => _glossaryPlainText(v).trim());
+        return { term, definition, spoken, transliteration, usable };
     };
 
     // ─── handleExportFlashcards ───────────────────────────────────────
@@ -6249,6 +6253,7 @@ function flashcardExportImageAlt(item) {
             .card-details .card-phonetic { font-style: italic; color: #065f46; }
             .card-details .card-ipa { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
             .card-details .card-pos { font-style: italic; }
+            .card-translit { font-size: 0.875rem; font-style: italic; font-weight: 600; color: #3730a3; margin: 2px 0 6px; direction: ltr; unicode-bidi: isolate; }
             .secondary-text { font-size: 1rem; color: #4f46e5; font-weight: bold; margin-top: 5px; }
             .def-text { font-size: 0.8125rem; color: #475569; line-height: 1.4; }
             .def-trans { font-size: 0.8125rem; color: #475569; line-height: 1.4; margin-top: 10px; padding-top: 10px; border-top: 1px solid #e2e8f0; width: 100%; }
@@ -6329,10 +6334,21 @@ function flashcardExportImageAlt(item) {
             return bits.length ? `<div class="card-details fc-field-details" data-fc-field="details">${bits.join(' <span aria-hidden="true">·</span> ')}</div>` : '';
         };
         const _fcExampleOf = c => [c && c.example, c && c.exampleSentence, c && c.sentence].find(v => typeof v === 'string' && v.trim()) || '';
+        const _FC_VOWEL_MARKS_RE = /[\u0591-\u05BD\u05BF\u05C1\u05C2\u05C4\u05C5\u05C7\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/;
+        const _fcHasVowelMarks = value => typeof value === 'string' && _FC_VOWEL_MARKS_RE.test(value);
+        const _fcCardHasVowelMarks = c => !!(c && (
+            _fcHasVowelMarks(c.term) || _fcHasVowelMarks(c.def) || _fcHasVowelMarks(c.definition)
+            || _fcHasVowelMarks(_fcExampleOf(c)) || _fcHasVowelMarks(c.contextSentence) || _fcHasVowelMarks(c.etymology)
+            || (c.translations && typeof c.translations === 'object' && !Array.isArray(c.translations) && Object.keys(c.translations).some(k => _fcHasVowelMarks(_flashcardTranslation(c, k).spoken)))
+            || (c.etymologyByLang && typeof c.etymologyByLang === 'object' && Object.values(c.etymologyByLang).some(_fcHasVowelMarks))
+            || (Array.isArray(c.roots) && c.roots.some(r => r && (_fcHasVowelMarks(r.root) || _fcHasVowelMarks(r.meaning) || (Array.isArray(r.related) && r.related.some(_fcHasVowelMarks)))))
+        ));
         const deckHas = {
             image: cards.some(c => typeof c.image === 'string' && c.image.trim()),
             details: cards.some(c => (Array.isArray(c.syllables) && c.syllables.length) || (typeof c.phoneticSpelling === 'string' && c.phoneticSpelling.trim()) || (typeof c.ipa === 'string' && c.ipa.trim()) || (typeof c.pos === 'string' && c.pos.trim()) || (typeof c.partOfSpeech === 'string' && c.partOfSpeech.trim()) || (typeof c.tier === 'string' && c.tier.trim())),
             translation: cards.some(c => c.translations && typeof c.translations === 'object' && Object.keys(c.translations).some(k => _flashcardTranslation(c, k).usable)),
+            transliteration: cards.some(c => (typeof c.transliteration === 'string' && c.transliteration.trim()) || (c.translations && typeof c.translations === 'object' && !Array.isArray(c.translations) && Object.keys(c.translations).some(k => !!_flashcardTranslation(c, k).transliteration))),
+            vowelMarks: cards.some(_fcCardHasVowelMarks),
             example: cards.some(c => !!_fcExampleOf(c).trim()),
             context: cards.some(c => typeof c.contextSentence === 'string' && c.contextSentence.trim()),
             etymology: cards.some(c => (typeof c.etymology === 'string' && c.etymology.trim()) || (c.etymologyByLang && typeof c.etymologyByLang === 'object' && Object.values(c.etymologyByLang).some(v => typeof v === 'string' && v.trim())) || (Array.isArray(c.roots) && c.roots.length > 0)),
@@ -6342,6 +6358,7 @@ function flashcardExportImageAlt(item) {
             { id: 'image', label: uiText('flashcards.field_images', 'Images'), show: deckHas.image },
             { id: 'details', label: uiText('flashcards.field_pronunciation', 'Pronunciation & POS'), show: deckHas.details },
             { id: 'translation', label: uiText('flashcards.field_translations', 'Translations'), show: !isLanguageMode && deckHas.translation },
+            { id: 'transliteration', label: uiText('flashcards.field_transliteration', 'Transliteration'), show: deckHas.transliteration },
             { id: 'example', label: uiText('flashcards.field_example', 'Example sentence'), show: deckHas.example },
             { id: 'context', label: uiText('flashcards.field_context', 'In the text'), show: deckHas.context },
             { id: 'etymology', label: uiText('flashcards.field_etymology', 'Word roots'), show: deckHas.etymology },
@@ -6372,7 +6389,7 @@ function flashcardExportImageAlt(item) {
                 </div>
                 <div class="fc-fields-bar" data-fc-fields-bar role="group" aria-label="${_escapeExportText(uiText('flashcards.show_on_cards', 'Show on cards'))}">
                     <span class="fc-fields-label">${_escapeExportText(uiText('flashcards.show_on_cards', 'Show on cards:'))}</span>
-                    ${fieldToggles.map(ft => `<button type="button" class="fc-field-toggle" data-fc-toggle-field="${ft.id}" aria-pressed="true">✓ ${_escapeExportText(ft.label)}</button>`).join('')}
+                    ${fieldToggles.map(ft => `<button type="button" class="fc-field-toggle" data-fc-toggle-field="${ft.id}" aria-pressed="true">✓ ${_escapeExportText(ft.label)}</button>`).join('')}${deckHas.vowelMarks ? `<button type="button" class="fc-field-toggle" data-fc-action="toggle-vowel-marks" aria-pressed="true">✓ ${_escapeExportText(uiText('flashcards.field_vowel_marks', 'Vowel marks'))}</button>` : ''}
                 </div>
                 <div class="fc-summary" data-fc-summary role="status" aria-live="polite"></div>
                 <div class="fc-progress-wrap">
@@ -6462,11 +6479,15 @@ function flashcardExportImageAlt(item) {
             setCards.forEach(item => {
                 let transTerm = "";
                 let transDef = "";
+                let transTranslit = "";
                 if (lang) {
                     const translation = _flashcardTranslation(item, lang);
                     transTerm = translation.term;
                     transDef = translation.definition;
+                    transTranslit = translation.transliteration || "";
                 }
+                const baseTranslit = typeof item.transliteration === 'string' ? item.transliteration.trim() : '';
+                const baseTranslitHtml = baseTranslit ? `<div class="card-translit fc-field-transliteration" data-fc-field="transliteration" dir="ltr" lang="en">${cleanText(baseTranslit)}</div>` : '';
                 let frontContent = "";
                 let backContent = "";
                 let sharedPicture = "";
@@ -6490,6 +6511,7 @@ function flashcardExportImageAlt(item) {
                     frontContent = `
                         <div class="lang-label">${_escapeExportText(termLabel)}</div>
                         <div class="primary-text"${termAttrs}>${cleanText(item.term)}</div>
+                        ${baseTranslitHtml}
                         ${renderCardDetails(item)}
                         ${showDefinitionLanguage ? `<div class="lang-label fc-field-def" data-fc-field="def">${_escapeExportText(definitionLabel)}</div>` : ''}
                         <div class="def-text fc-field-def" data-fc-field="def"${definitionAttrs}>${cleanText(item.def || item.definition)}</div>
@@ -6497,18 +6519,20 @@ function flashcardExportImageAlt(item) {
                     backContent = `
                         <div class="lang-label">${targetLabelHtml}</div>
                         <div class="primary-text"${tr}>${cleanText(transTerm)}</div>
+                        ${transTranslit ? `<div class="card-translit fc-field-transliteration" data-fc-field="transliteration" dir="ltr" lang="en">${cleanText(transTranslit)}</div>` : ''}
                         <div class="def-text fc-field-def" data-fc-field="def"${tr}>${cleanText(transDef)}</div>${exampleHtml}${quote}${etymologyBlock}
                     `;
                 } else {
                     frontContent = `
                         <div class="lang-label">${_escapeExportText(termLabel)}</div>
                         <div class="primary-text"${termAttrs}>${cleanText(item.term)}</div>
+                        ${baseTranslitHtml}
                         ${renderCardDetails(item)}
-                        ${transTerm ? `<div class="secondary-text fc-field-translation" data-fc-field="translation"${tr}>${cleanText(transTerm)}</div><div class="lang-label fc-field-translation" data-fc-field="translation" style="margin-top:2px;">${targetLabelHtml}</div>` : ''}
+                        ${transTerm ? `<div class="secondary-text fc-field-translation" data-fc-field="translation"${tr}>${cleanText(transTerm)}</div>${transTranslit ? `<div class="card-translit fc-field-transliteration fc-field-translation" data-fc-field="transliteration" dir="ltr" lang="en">${cleanText(transTranslit)}</div>` : ''}<div class="lang-label fc-field-translation" data-fc-field="translation" style="margin-top:2px;">${targetLabelHtml}</div>` : ''}
                     `;
                     backContent = `
                         <div class="def-text fc-field-def" data-fc-field="def"><strong class="lang-label">${_escapeExportText(definitionLabel)}:</strong> <span${definitionAttrs}>${cleanText(item.def || item.definition)}</span></div>
-                        ${transDef ? `<div class="def-trans fc-field-translation" data-fc-field="translation"><strong class="lang-label">${targetLabelHtml}:</strong> <span${tr}>${cleanText(transDef)}</span></div>` : ''}${exampleHtml}${quote}${etymologyBlock}
+                        ${transDef ? `<div class="def-trans fc-field-translation" data-fc-field="translation"><strong class="lang-label">${targetLabelHtml}:</strong> <span${tr}>${cleanText(transDef)}</span>${!transTerm && transTranslit ? `<div class="card-translit fc-field-transliteration fc-field-translation" data-fc-field="transliteration" dir="ltr" lang="en">${cleanText(transTranslit)}</div>` : ''}</div>` : ''}${exampleHtml}${quote}${etymologyBlock}
                     `;
                 }
                 if (audioIds.size) {
@@ -6698,6 +6722,7 @@ function flashcardExportImageAlt(item) {
                     body.fc-hide-def .fc-field-def { display: none !important; }
                     body.fc-hide-details .fc-field-details { display: none !important; }
                     body.fc-hide-translation .fc-field-translation { display: none !important; }
+                    body.fc-hide-transliteration .fc-field-transliteration { display: none !important; }
                     body.fc-hide-example .fc-field-example { display: none !important; }
                     body.fc-hide-context .fc-field-context { display: none !important; }
                     body.fc-hide-etymology .fc-field-etymology { display: none !important; }
@@ -6734,6 +6759,7 @@ function flashcardExportImageAlt(item) {
                         .lang-label, .card-details, .def-text, .def-trans, .etym-text, .etym-related, .card-picture figcaption, .language-alias { color: var(--fc-muted); }
                         body[data-fc-theme="dark"] .def-text, body[data-fc-theme="dark"] .def-trans, body[data-fc-theme="dark"] .etym-text, body[data-fc-theme="dark"] .card-details .syl-stress { color: var(--fc-fg); }
                         body[data-fc-theme="dark"] .card-details .card-phonetic { color: #6ee7b7; }
+                        body[data-fc-theme="dark"] .card-translit { color: #c7d2fe; }
                         .def-trans, .etym-text { border-top-color: var(--fc-border); }
                         .root-chip { background: var(--fc-accent-soft); border-color: var(--fc-border); color: var(--fc-fg); }
                         .root-language { color: var(--fc-accent); }
@@ -6768,6 +6794,26 @@ function flashcardExportImageAlt(item) {
                   var filter = 'all';
                   var flippedAll = false;
                   var hideBacksAll = false;
+                  var vowelMarksOn = true;
+                  var vowelMarkNodes = null;
+                  var vowelMarkRe = /[\u0591-\u05BD\u05BF\u05C1\u05C2\u05C4\u05C5\u05C7\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g;
+                  function ensureVowelMarkNodes(){
+                    if (vowelMarkNodes) return vowelMarkNodes;
+                    vowelMarkNodes = [];
+                    var cardEls = document.querySelectorAll('.card-container');
+                    for (var ci = 0; ci < cardEls.length; ci++){
+                      var walker = document.createTreeWalker(cardEls[ci], NodeFilter.SHOW_TEXT, null);
+                      var node;
+                      while ((node = walker.nextNode())){
+                        var parent = node.parentElement;
+                        if (parent && (parent.closest('.card-study-controls') || parent.tagName === 'SCRIPT' || parent.tagName === 'STYLE')) continue;
+                        var orig = node.nodeValue || '';
+                        vowelMarkRe.lastIndex = 0;
+                        if (vowelMarkRe.test(orig)) vowelMarkNodes.push({ node: node, orig: orig });
+                      }
+                    }
+                    return vowelMarkNodes;
+                  }
                   var focusMode = false;
                   var focusIndex = 0;
                   var themes = ['light', 'warm', 'dark'];
@@ -7009,6 +7055,15 @@ function flashcardExportImageAlt(item) {
                       } else if (act === 'toggle-bw'){
                         var isBw = document.body.classList.toggle('fc-bw');
                         actBtn.setAttribute('aria-pressed', isBw ? 'true' : 'false');
+                      } else if (act === 'toggle-vowel-marks'){
+                        vowelMarksOn = !vowelMarksOn;
+                        var list = ensureVowelMarkNodes();
+                        for (var vi = 0; vi < list.length; vi++){
+                          list[vi].node.nodeValue = vowelMarksOn ? list[vi].orig : list[vi].orig.replace(vowelMarkRe, '');
+                        }
+                        actBtn.setAttribute('aria-pressed', vowelMarksOn ? 'true' : 'false');
+                        var rawVm = actBtn.textContent.replace(/^[✓✕]\s*/, '');
+                        actBtn.textContent = (vowelMarksOn ? '✓ ' : '✕ ') + rawVm;
                       } else if (act === 'hide-backs'){
                         if (focusMode) exitFocusMode();
                         hideBacksAll = !hideBacksAll;
@@ -7400,6 +7455,8 @@ function flashcardExportImageAlt(item) {
         return /[",\r\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
     };
     const _gxPos = item => _gxOneLine(item && (item.pos || item.partOfSpeech || ''));
+    const _gxBaseTransliteration = item => _gxOneLine(item && item.transliteration || '');
+    const _gxTranslationTransliteration = (item, lang) => _gxOneLine(_flashcardTranslation(item, lang).transliteration || '');
     const _gxPronunciation = item => {
         if (!item || typeof item !== 'object') return '';
         const syl = Array.isArray(item.syllables) ? item.syllables.map(p => _gxOneLine(typeof p === 'object' ? (p?.syllable || p?.text || '') : p)).filter(Boolean).join('·') : '';
@@ -7418,7 +7475,14 @@ function flashcardExportImageAlt(item) {
     // A spreadsheet has no comment line, so dictionary-made rows carry the credit in a last Source column.
     // Rich linguistic columns appear dynamically only when at least one entry has them, keeping sparse decks backwards-compatible.
     const _gxCsv = (entries, languages, credit = '') => {
+        const translitColLabel = _gxText('export.word_list_col_transliteration', 'Transliteration');
+        const langTranslitCols = languages.map(lang => ({
+            label: `${lang} ${translitColLabel}`,
+            get: item => _gxTranslationTransliteration(item, lang),
+        }));
         const extraCols = [
+            { label: translitColLabel, get: _gxBaseTransliteration },
+            ...langTranslitCols,
             { label: _gxText('export.word_list_col_pos', 'Part of Speech'), get: _gxPos },
             { label: _gxText('export.word_list_col_pronunciation', 'Pronunciation'), get: _gxPronunciation },
             { label: _gxText('export.word_list_col_example', 'Example'), get: _gxExample },
@@ -7434,8 +7498,10 @@ function flashcardExportImageAlt(item) {
         return String.fromCharCode(0xFEFF) + rows.map(row => row.map(_gxCsvCell).join(',')).join('\r\n') + '\r\n';
     };
     const _gxPairs = (entries, back, resource = liveRef.current?.generatedContent) => entries.map(item => {
+        const backTranslit = back === 'definition' ? _gxBaseTransliteration(item) : _gxTranslationTransliteration(item, back);
         const noteParts = [
             _gxPos(item) ? `(${_gxPos(item)})` : '',
+            backTranslit ? `${_gxText('glossary.transliteration_label', 'Transliteration')}: ${backTranslit}` : '',
             _gxPronunciation(item),
             _gxExample(item) ? `Example: ${_gxExample(item)}` : '',
             (_gxContext(item) && _gxContext(item).toLowerCase() !== _gxExample(item).toLowerCase()) ? `In the text: ${_gxContext(item)}` : '',

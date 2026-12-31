@@ -1695,6 +1695,36 @@
           });
           sumBox.appendChild(firmBtn);
         }
+        var nextSkillStep = computeNextSkillSuggestion(cottage, currentConfig, completedRun || run, {
+          summary: lastSummary,
+          fixedPath: fixedPath(),
+          offlineStudent: !!options.offlineStudent
+        });
+        if (nextSkillStep) {
+          var nextSkillCard = htmlEl(doc, 'section', 'st-next-skill-card');
+          nextSkillCard.setAttribute('data-st-next-skill-card', '1');
+          nextSkillCard.setAttribute('data-st-next-skill-id', nextSkillStep.id);
+          nextSkillCard.setAttribute('aria-label', 'Suggested next skill step');
+          nextSkillCard.appendChild(htmlEl(doc, 'strong', 'st-next-skill-title', 'Ready for the next skill step: ' + nextSkillStep.title));
+          nextSkillCard.appendChild(htmlEl(doc, 'p', 'st-copy', nextSkillStep.reason));
+          var nextSkillBtn = htmlEl(doc, 'button', 'st-btn st-btn-primary st-next-skill-btn', 'Try ' + nextSkillStep.title);
+          nextSkillBtn.type = 'button';
+          nextSkillBtn.setAttribute('data-st-action', 'launch-next-skill');
+          nextSkillBtn.addEventListener('click', function () {
+            currentConfig = Object.assign({}, currentConfig, {
+              subject: nextSkillStep.subject,
+              title: nextSkillStep.title,
+              words: nextSkillStep.words,
+              seed: 'next-' + nextSkillStep.id + '-' + cottage.day
+            });
+            delete currentConfig.items;
+            run = createStoryRun(Object.assign({}, currentConfig, { unlockedIds: cottage.unlockedIds, unlockedRooms: cottage.unlockedRooms, previousRoute: cottage.lastRoute }));
+            notifyRunChange();
+            startTrail();
+          });
+          nextSkillCard.appendChild(nextSkillBtn);
+          sumBox.appendChild(nextSkillCard);
+        }
         if (completedRun) {
           var practice = transferFor(completedRun);
           var extension = htmlEl(doc, 'details', 'st-transfer');
@@ -3278,11 +3308,38 @@
 
       var svgWrap = htmlEl(doc, 'div', 'st-svg-wrap st-hero-frame');
       svgWrap.setAttribute('data-st-hero-frame', '1');
+      var cottageGarden = cottage.storyGarden ? normalizeStoryGarden(cottage.storyGarden) : null;
+      var hideGardenHere = isCozyGardenHidden();
+      var readyNoticeCountHere = hideGardenHere ? 0 : getVillageNotices(cottage).filter(function (n) { return n.ready && !n.claimed; }).length;
       var zoneHandlers = {
         selectedZoneId: selectedPlaqueZone,
         justPlacedZoneId: justPlacedZoneId,
         companionId: cottage.companion,
         dimmedItems: dimmedItems,
+        hideCozyGarden: hideGardenHere,
+        gardenCrafted: (!hideGardenHere && cottageGarden && Array.isArray(cottageGarden.crafted)) ? cottageGarden.crafted : [],
+        gardenPlots: (!hideGardenHere && cottageGarden && Array.isArray(cottageGarden.plots)) ? cottageGarden.plots : [],
+        readyNoticeCount: readyNoticeCountHere,
+        onGardenKeepsakeClick: function (recipeId) {
+          clockNoteText = GARDEN_KEEPSAKE_NOTES[recipeId] || 'Handcrafted from your Story Garden harvest!';
+          hotspotNoteId = 'keepsake-' + recipeId;
+          var craftAudioKey = 'garden:craft:' + recipeId;
+          if (udl.sound && Object.prototype.hasOwnProperty.call(GARDEN_AUDIO_LINES, craftAudioKey)) {
+            playGardenAudioClip(craftAudioKey, GARDEN_AUDIO_LINES[craftAudioKey], null);
+          } else {
+            maybeChime('step');
+          }
+          announce(clockNoteText);
+          renderAndRefocus('[data-st-cottage-keepsake="' + recipeId + '"]');
+        },
+        onOpenGardenFromWindow: function () {
+          var wbEl = stage.querySelector('[data-st-cottage-window-garden="1"], [data-st-porch-garden-bed="1"]');
+          openStoryGarden(wbEl || stage);
+        },
+        onOpenNoticeFromPorch: function () {
+          var npEl = stage.querySelector('[data-st-porch-notice-post="1"]');
+          openNoticeBoard(npEl || stage);
+        },
         onCompanionClick: greetCompanion,
         onClockClick: function (moodId) {
           clockNoteText = CLOCK_MOOD_NOTES[moodId] || CLOCK_MOOD_NOTES['sunny-meadow'];
@@ -4301,7 +4358,9 @@
             appendRetryPair(correction, contrastInfo.pair);
             boxHost.appendChild(correction);
           } else if (isPhonicsWord && /^[a-z'-]+$/i.test(String(choiceVal))) {
-            boxHost.appendChild(buildSoundBoxesEl(doc, String(choiceVal), 'retry', contrastInfo.diffIdx, playPhonemeTile, playPhonemeWave));
+            boxHost.appendChild(buildSoundBoxesEl(doc, String(choiceVal), 'retry', contrastInfo.diffIdx, playPhonemeTile, playPhonemeWave, function (btn) {
+              playGardenAudioClip('garden:blend_rail', GARDEN_AUDIO_LINES['garden:blend_rail'], btn);
+            }));
             appendRetryPair(boxHost,contrastInfo.pair);
           }
           else if (run.subject === 'math' && !trial.board) appendMathVisualWithHook(boxHost, effScene === 'train' ? chosenStr : trial.word, trial.activity === 'math_missing' ? 'missing' : (trial.activity === 'math_bridge' ? 'bridge' : 'retry'), null, trial.missingSlot, { bridgeInfo: trial.bridgeInfo, onHopAnnounce: announce });
@@ -4443,7 +4502,9 @@
           rewardHead.appendChild(patEl);
         }
         appendSyllableButtons(rewardText, trial.word, trial.audioUri);
-        rewardText.appendChild(buildSoundBoxesEl(doc, trial.word, 'solved', -1, playPhonemeTile, playPhonemeWave));
+        rewardText.appendChild(buildSoundBoxesEl(doc, trial.word, 'solved', -1, playPhonemeTile, playPhonemeWave, function (btn) {
+          playGardenAudioClip('garden:blend_rail', GARDEN_AUDIO_LINES['garden:blend_rail'], btn);
+        }));
         var solvedSylTypeEl = buildSyllableTypeStripEl(doc, trial.word);
         if (solvedSylTypeEl) rewardText.appendChild(solvedSylTypeEl);
         var solvedRhymes = getWordFamilyFriends(trial.word, 4);
@@ -5443,7 +5504,9 @@
       if (meaningClue) appendReadBack(bubble, trial, true, meaningClue.meaning, 'Meaning');
       else if (trial.meaningPair) appendReadBack(bubble, trial, true);
       else if (run.subject === 'phonics' && effScene === 'train' && /^[a-z'-]+$/i.test(String(trial.word))) {
-        trainBoxRef = buildSoundBoxesEl(doc, trial.word, 'train', -1, playPhonemeTile, playPhonemeWave);
+        trainBoxRef = buildSoundBoxesEl(doc, trial.word, 'train', -1, playPhonemeTile, playPhonemeWave, function (btn) {
+          playGardenAudioClip('garden:blend_rail', GARDEN_AUDIO_LINES['garden:blend_rail'], btn);
+        });
         bubble.appendChild(trainBoxRef);
       } else if (trial.activity === 'orthography') bubble.appendChild(htmlEl(doc, 'div', 'st-crate-card', trial.baseVerb + ' + ' + trial.suffix));
       else if (trial.activity === 'pattern_match' || trial.activity === 'math_family') {
@@ -6903,7 +6966,7 @@
     hasRecording: function (word) { return soundTiles(word).length > 0; }, lessonMedia: lessonMedia, lessonRecordings: lessonRecordings,
     buildMinaHarborScene: buildMinaHarborScene,
     buildCharmSvg: buildCharmSvg, buildCompanionSvg: buildCompanionSvg, buildPipSvg: buildPipSvg, buildVisitorSvg: buildVisitorSvg, buildMathVisualSvg: buildMathVisualSvg, buildBridgeNumberLineSvg: buildBridgeNumberLineSvg,
-    buildCottageSvg: buildCottageSvg, buildPorchSvg: buildPorchSvg, buildObservatorySvg: buildObservatorySvg, buildStargazerSkySvg: buildStargazerSkySvg, STORY_TRAIL_ICON_NAMES: STORY_TRAIL_ICON_NAMES, buildStoryTrailIconSvg: buildStoryTrailIconSvg, appendWeatherAtmosphereLayer: appendWeatherAtmosphereLayer, buildCompanionPortraitFrameSvg: buildCompanionPortraitFrameSvg, buildStopLandmarkCrestSvg: buildStopLandmarkCrestSvg, buildStorybookFlourishSvg: buildStorybookFlourishSvg, computeAdaptiveScaffoldPlan: computeAdaptiveScaffoldPlan, buildBonusStretchChallenge: buildBonusStretchChallenge, buildBadgeEmblemSvg: buildBadgeEmblemSvg, getPlainStopInstruction: getPlainStopInstruction, GARDEN_CROPS: GARDEN_CROPS, GARDEN_CRAFT_RECIPES: GARDEN_CRAFT_RECIPES, normalizeStoryGarden: normalizeStoryGarden, plantGardenSeed: plantGardenSeed, waterGardenAfterTrail: waterGardenAfterTrail, harvestGardenPlot: harvestGardenPlot, giftHarvestToNeighbor: giftHarvestToNeighbor, getVillageNotices: getVillageNotices, claimVillageNotice: claimVillageNotice, craftGardenKeepsake: craftGardenKeepsake, getStoryGardenReadyCounts: getStoryGardenReadyCounts, GARDEN_AUDIO_LINES: GARDEN_AUDIO_LINES, buildGardenPlotSvg: buildGardenPlotSvg, buildSolveBurstSvg: buildSolveBurstSvg, STARGAZER_CONSTELLATIONS: STARGAZER_CONSTELLATIONS, buildPrintableScrapbookHtml: buildPrintableScrapbookHtml, buildSceneBackdropSvg: buildSceneBackdropSvg, buildWorldProgressMapSvg: buildWorldProgressMapSvg,
+    buildCottageSvg: buildCottageSvg, buildPorchSvg: buildPorchSvg, buildObservatorySvg: buildObservatorySvg, buildStargazerSkySvg: buildStargazerSkySvg, STORY_TRAIL_ICON_NAMES: STORY_TRAIL_ICON_NAMES, buildStoryTrailIconSvg: buildStoryTrailIconSvg, appendWeatherAtmosphereLayer: appendWeatherAtmosphereLayer, buildCompanionPortraitFrameSvg: buildCompanionPortraitFrameSvg, buildStopLandmarkCrestSvg: buildStopLandmarkCrestSvg, buildStorybookFlourishSvg: buildStorybookFlourishSvg, computeAdaptiveScaffoldPlan: computeAdaptiveScaffoldPlan, buildBonusStretchChallenge: buildBonusStretchChallenge, buildBadgeEmblemSvg: buildBadgeEmblemSvg, getPlainStopInstruction: getPlainStopInstruction, GARDEN_CROPS: GARDEN_CROPS, GARDEN_CRAFT_RECIPES: GARDEN_CRAFT_RECIPES, normalizeStoryGarden: normalizeStoryGarden, plantGardenSeed: plantGardenSeed, waterGardenAfterTrail: waterGardenAfterTrail, harvestGardenPlot: harvestGardenPlot, giftHarvestToNeighbor: giftHarvestToNeighbor, getVillageNotices: getVillageNotices, claimVillageNotice: claimVillageNotice, craftGardenKeepsake: craftGardenKeepsake, getStoryGardenReadyCounts: getStoryGardenReadyCounts, GARDEN_AUDIO_LINES: GARDEN_AUDIO_LINES, NEXT_SKILL_PATHWAY: NEXT_SKILL_PATHWAY, computeNextSkillSuggestion: computeNextSkillSuggestion, computeWordKaraokeSchedule: computeWordKaraokeSchedule, buildSoundBoxesEl: buildSoundBoxesEl, isPassagesExtReadId: isPassagesExtReadId, FLUENCY_RUBRIC_ITEMS: FLUENCY_RUBRIC_ITEMS, computeFluencyPaceBand: computeFluencyPaceBand, normalizeFluencyChecks: normalizeFluencyChecks, recordFluencyCheck: recordFluencyCheck, buildGardenPlotSvg: buildGardenPlotSvg, buildSolveBurstSvg: buildSolveBurstSvg, STARGAZER_CONSTELLATIONS: STARGAZER_CONSTELLATIONS, buildPrintableScrapbookHtml: buildPrintableScrapbookHtml, buildSceneBackdropSvg: buildSceneBackdropSvg, buildWorldProgressMapSvg: buildWorldProgressMapSvg,
     loadCottageState: loadCottageState, saveCottageState: saveCottageState, loadUdlPrefs: loadUdlPrefs, saveUdlPrefs: saveUdlPrefs, VALID_AUDIO_RATES: VALID_AUDIO_RATES, VALID_READ_FONTS: VALID_READ_FONTS, resolveAudioRate: resolveAudioRate, normalizeReadFont: normalizeReadFont, collectCottageWords: collectCottageWords,
     exportCottageBackup: exportCottageBackup, importCottageBackup: importCottageBackup, importPacketResultToCottage: importPacketResultToCottage,
     buildTakeHomeResult: buildTakeHomeResult, buildCottagePostcardHtml: buildCottagePostcardHtml, buildTrailWorksheetHtml: buildTrailWorksheetHtml, buildFamilyCardHtml: buildFamilyCardHtml, buildWeekStripHtml: buildWeekStripHtml, buildCertificateHtml: buildCertificateHtml, buildValleyPassportHtml: buildValleyPassportHtml, buildTeacherPrepHtml: buildTeacherPrepHtml, buildStandaloneStoryTrailHtml: buildStandaloneStoryTrailHtml,

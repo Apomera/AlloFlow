@@ -1,0 +1,787 @@
+{
+  "allopack": {
+    "spec": "0.1",
+    "title": "Star Compasses, Aloha ʻĀina & Ocean Voyaging — Pacific Wayfinding & Ecological Stewardship",
+    "author": "AlloFlow; AI-assisted draft authored for opt-in Grades 3–6 Pacific & Polynesian cultural, linguistic, and STEM wayfinding UDL review (draft — awaiting cultural broker, native translator & educator review)",
+    "license": "CC-BY-4.0",
+    "language": "en",
+    "gradeLevel": "3rd–6th Grade",
+    "standards": "NCSS C3 Framework World Cultures & Geography (honoring distinct Native Hawaiian, Māori, Samoan & Tahitian Pacific voyaging communities); NGSS Earth’s Systems & Astronomy (star compass navigation & ridge-to-reef ahupuaʻa watersheds); UDL Guidelines 3.0",
+    "createdAt": "2026-12-31T15:45:46.298Z",
+    "updatedAt": "2026-12-31T15:45:46.298Z",
+    "reviewStatus": "draft-awaiting-cultural-broker-and-translator",
+    "reviewGate": {
+      "status": "awaiting-cultural-broker-and-translator",
+      "label": "Awaiting Cultural Broker & Native Translator Review",
+      "notice": "Draft AlloPack — Awaiting Cultural Broker & Native Translator Review: This AI-assisted draft has not yet been vetted by Native Hawaiian (Kānaka Maoli) or Pacific Islander cultural brokers and a fluent ʻŌlelo Hawaiʻi translator. Before classroom or community distribution, review cultural framing, ʻokina/kahakō diacritics, and Pacific Nation attributions with qualified reviewers.",
+      "requiredReviewers": [
+        "Native Hawaiian (Kānaka Maoli) & Pacific Voyaging Cultural Broker",
+        "Fluent ʻŌlelo Hawaiʻi (Hawaiian) Translator & Polynesian Linguist"
+      ],
+      "verificationChecklist": [
+        "Verify accurate ʻokina (ʻ) glottal stops and kahakō (ā ē ī ō ū) macrons across every ʻŌlelo Hawaiʻi term and definition.",
+        "Confirm respectful, present-tense attribution honoring distinct Pacific peoples (Native Hawaiian, Māori, Samoan, Tahitian, Micronesian master navigators like Mau Piailug).",
+        "Verify scientific accuracy of star compass houses, swell-reading wayfinding, and ahupuaʻa ridge-to-reef stewardship.",
+        "Review upcoming Kapa barkcloth & star-chart artwork brief with Pacific cultural advisors prior to generation."
+      ]
+    },
+    "audienceNote": "Celebrates Pacific Islanders’ extraordinary ocean-voyaging STEM (non-instrument wayfinding by stars, ocean swells, and seabirds — revived by Hōkūleʻa and Micronesian master navigator Mau Piailug!) alongside ʻŌlelo Hawaiʻi ʻokina/kahakō literacy and ahupuaʻa ecological stewardship.",
+    "collection": "cultural-linguistic-religious-studies",
+    "catalogPool": "opt-in-cultural-traditions",
+    "tradition": "Polynesian & Pacific Island Wayfinding, Language & Ecological Traditions (Hawaiian, Māori, Samoan, Tahitian)",
+    "languages": [
+      "English",
+      "Hawaiian"
+    ],
+    "pedagogicalFraming": "comparative-academic",
+    "artStylePlan": "Pacific Tapa Barkcloth (Kapa) & Star-Chart Indigo Gouache (warm barkcloth cream, deep Pacific midnight indigo, coral terracotta, seafoam turquoise, geometric kapa border stamps, zero text or letters)",
+    "publicSchoolGuidance": "100% objective cultural, linguistic, and NGSS earth-and-space science study aligned with NCSS C3 Framework; credits specific Pacific nations (Native Hawaiian, Māori, Samoan, Tahitian, Micronesian) in the present tense."
+  },
+  "sourceTopic": "Star Compasses, Aloha ʻĀina & Ocean Voyaging: Pacific Wayfinding & Ecological Stewardship",
+  "history": [
+    {
+      "id": "pc-directions",
+      "type": "directions",
+      "title": "Explore Pacific Star Compasses, ʻŌlelo Hawaiʻi & Ocean Stewardship",
+      "timestamp": "2026-12-31T15:45:46.298Z",
+      "data": {
+        "body": "**Due:** (your teacher will tell you)\n\nLong before GPS satellites or metal compasses existed, master **Pacific navigators** sailed double-hulled voyaging canoes thousands of miles across open ocean by reading **rising stars, ocean swells, seabirds, and island cloud reflections** — and modern wayfinders aboard **Hōkūleʻa** still sail around the world using those exact living sciences today!\n\n1. Read or listen to **Reading the Stars, Swells & Ridge-to-Reef Waters**.\n2. Explore **Pacific Wayfinding & ʻŌlelo Hawaiʻi Word Bank** — notice the **ʻokina (`ʻ`)** glottal pause and **kahakō (`ā ē ī ō ū`)** long-vowel marks, and play **Matching**, **Memory**, **Bingo**, **Word Scramble**, or **Crossword in Hawaiian**!\n3. Keep **How ʻŌlelo Hawaiʻi Marks & Wayfinding Work** open as a visual helper.\n4. Sort the real-life examples in **Sort Star Navigation, Stewardship & Community** and click **Why?**.\n5. Practice **Pacific Voyaging & Stewardship Talk Frames**, try the **Memory Cues**, complete the **Check-In**, and design a **Star-Compass & Watershed Voyaging Card**!\n\n> **⏳ Draft — Awaiting Cultural Broker & Native Translator Review:** This AlloPack is an AI-assisted draft awaiting verification by Native Hawaiian (Kānaka Maoli) / Pacific cultural brokers and a fluent ʻŌlelo Hawaiʻi translator before formal classroom or community distribution.",
+        "objectives": [
+          {
+            "id": "pc-goal-match",
+            "label": "Win Matching in Hawaiian or English mode",
+            "kind": "game",
+            "gameType": "matching",
+            "resourceRef": "pc-glossary"
+          },
+          {
+            "id": "pc-goal-crossword",
+            "label": "Win Crossword with the Word Bank",
+            "kind": "game",
+            "gameType": "crossword",
+            "resourceRef": "pc-glossary"
+          },
+          {
+            "id": "pc-goal-xp",
+            "label": "Earn 20 XP",
+            "kind": "xp",
+            "amount": 20
+          },
+          {
+            "id": "pc-goal-stem",
+            "label": "I explained two natural clues (stars, swells, or birds) that Pacific wayfinders read at sea",
+            "kind": "manual"
+          }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "pc-reading"
+          },
+          {
+            "resourceRef": "pc-glossary"
+          },
+          {
+            "resourceRef": "pc-anchor"
+          },
+          {
+            "resourceRef": "pc-sort"
+          },
+          {
+            "resourceRef": "pc-frames"
+          },
+          {
+            "resourceRef": "pc-memory"
+          },
+          {
+            "resourceRef": "pc-quiz"
+          },
+          {
+            "resourceRef": "pc-faq"
+          },
+          {
+            "resourceRef": "pc-challenge"
+          },
+          {
+            "resourceRef": "pc-udl-advice"
+          }
+        ]
+      },
+      "meta": "Grades 3–6 • Pacific wayfinding STEM, ʻŌlelo Hawaiʻi & ahupuaʻa stewardship"
+    },
+    {
+      "id": "pc-reading",
+      "type": "simplified",
+      "title": "Reading the Stars, Swells & Ridge-to-Reef Waters",
+      "timestamp": "2026-12-31T15:45:46.298Z",
+      "data": "## Reading the Stars, Swells & Ridge-to-Reef Waters\n\nStretching across a vast ocean triangle linking **Hawaiʻi**, **Aotearoa (New Zealand)**, **Rapa Nui**, **Sāmoa**, and **Tahiti**, Pacific Islanders built one of humanity’s greatest achievements in science and engineering: **non-instrument wayfinding** (**Hoʻokele**).\n\n### Navigating Thousands of Miles by Sky and Sea\nHow do you steer a double-hulled voyaging canoe (**Waʻa** in Hawaiian, **Waka** in Māori, **Vaʻa** in Samoan!) across 2,500 miles of open ocean with zero electronics? Wayfinders memorize a mental **Star Compass** dividing the 360° horizon into named \"star houses\" where specific stars rise and set. By day, navigators feel rhythmic **ocean swells** gently rocking the hull, watch seabirds like fairy terns flying home to islands at dusk, and spot pale turquoise lagoon reflections glowing on the underside of clouds! In 1976, Micronesian master navigator **Mau Piailug** generously shared his living knowledge to guide the Hawaiian voyaging canoe **Hōkūleʻa** from Hawaiʻi to Tahiti — sparking a thriving Pacific cultural and scientific renaissance.\n\n### Ridge-to-Reef Care: Ahupuaʻa & Aloha ʻĀina\nOn land, Native Hawaiian communities organized entire islands into sustainable pie-slice watersheds called **Ahupuaʻa** stretching from misty mountain ridges down taro streams to coastal coral reefs. Because upstream water flows straight to downstream fishponds, everyone practiced **Aloha ʻĀina** (active love and care for the land) and **Kuleana** (shared personal responsibility) — echoed in Aotearoa by the Māori stewardship ethic **Kaitiakitanga**!\n\n### Listening for ʻOkina and Kahakō in ʻŌlelo Hawaiʻi\nIn Hawaiian (`ʻŌlelo Hawaiʻi`), two crisp marks are full parts of spelling and meaning: the **ʻokina (`ʻ`)** marks a quick gentle catch in the throat (like the pause inside *\"uh-oh\"*, as in **waʻa**), and the **kahakō (`ā ē ī ō ū`)** stretches a vowel smoothly (as in **mālama** and **ʻāina**). Look at how **ʻohana** (extended family) grows from **ʻohā** — the young taro shoots sprouting together from one shared root!",
+      "meta": "Grades 3–6 • Pacific wayfinding STEM, ahupuaʻa ecology & ʻŌlelo Hawaiʻi literacy"
+    },
+    {
+      "id": "pc-glossary",
+      "type": "glossary",
+      "title": "Pacific Wayfinding & ʻŌlelo Hawaiʻi Word Bank",
+      "timestamp": "2026-12-31T15:45:46.298Z",
+      "data": [
+        {
+          "term": "Hoʻokele (Wayfinding)",
+          "def": "Non-instrument Pacific ocean navigation — steering a canoe across open sea using rising stars, ocean swells, winds, clouds, and seabirds.",
+          "tier": "Domain-Specific",
+          "pos": "noun",
+          "phoneticSpelling": "hoh-oh-KEH-leh",
+          "syllables": [
+            "hoh",
+            "oh",
+            "keh",
+            "leh"
+          ],
+          "stressedSyllable": 2,
+          "example": "Through hoʻokele, voyagers guided Hōkūleʻa across thousands of ocean miles without a magnetic compass or GPS.",
+          "translations": {
+            "Hawaiian": {
+              "term": "Hoʻokele",
+              "definition": "Ka hoʻokele waʻa ma ke kai ākea me nā hōkū, nā ʻale, a me nā manu.",
+              "transliteration": "hoh-oh-KEH-leh"
+            }
+          },
+          "etymology": "Hawaiian hoʻo- (causative prefix) + kele (to sail/glide smoothly through water) — also means navigator/steersperson!"
+        },
+        {
+          "term": "Waʻa (Voyaging Canoe)",
+          "def": "A handcrafted canoe — especially a double-hulled ocean voyaging canoe linking island nations across the Pacific.",
+          "tier": "Basic",
+          "pos": "noun",
+          "phoneticSpelling": "WAH-ah",
+          "syllables": [
+            "wah",
+            "ah"
+          ],
+          "stressedSyllable": 0,
+          "example": "Polynesian cousins Waʻa (Hawaiian), Waka (Māori), and Vaʻa (Samoan) reveal shared Pacific ocean heritage!",
+          "translations": {
+            "Hawaiian": {
+              "term": "Waʻa",
+              "definition": "He moku kālai ʻia no ka holo kai ma waena o nā mokupuni.",
+              "transliteration": "WAH-ah"
+            }
+          },
+          "etymology": "Direct Polynesian cognate of Māori Waka and Samoan/Tahitian Vaʻa — listen for the crisp ʻokina pause in the middle!"
+        },
+        {
+          "term": "Hōkū (Star)",
+          "def": "A star in the night sky — memorized in rising and setting horizon houses on a navigator’s Star Compass.",
+          "tier": "Basic",
+          "pos": "noun",
+          "phoneticSpelling": "hoh-KOO",
+          "syllables": [
+            "hoh",
+            "koo"
+          ],
+          "stressedSyllable": 1,
+          "example": "Hōkūleʻa (\"Star of Gladness\") is the Hawaiian name for Arcturus, the zenith star directly over Hawaiʻi!",
+          "translations": {
+            "Hawaiian": {
+              "term": "Hōkū",
+              "definition": "He kukui ʻālohilohi ma ka lani pō e alakaʻi ana i nā mea hoʻokele.",
+              "transliteration": "hoh-KOO"
+            }
+          },
+          "etymology": "Notice both long kahakō vowels (ō, ū) giving Hōkū its smooth, resonant sound!"
+        },
+        {
+          "term": "Ahupuaʻa",
+          "def": "A traditional Hawaiian ridge-to-reef watershed division uniting upland forests, freshwater streams, terraced taro farms, and coastal reefs in balance.",
+          "tier": "Domain-Specific",
+          "pos": "noun",
+          "phoneticSpelling": "ah-hoo-poo-AH-ah",
+          "syllables": [
+            "ah",
+            "hoo",
+            "poo",
+            "ah",
+            "ah"
+          ],
+          "stressedSyllable": 3,
+          "example": "Inside an ahupuaʻa, upland farmers and coastal fishers exchanged resources and kept shared streams clean.",
+          "translations": {
+            "Hawaiian": {
+              "term": "Ahupuaʻa",
+              "definition": "He māhele ʻāina mai uka a i kai e mālama like ai i ka wai a me nā mea ola.",
+              "transliteration": "ah-hoo-poo-AH-ah"
+            }
+          },
+          "etymology": "A celebrated model of sustainable circular watershed design studied by environmental scientists worldwide!"
+        },
+        {
+          "term": "Aloha ʻĀina",
+          "def": "Deep love, active care, and reciprocity toward the land and waters that nourish everyone (\"that which feeds\").",
+          "tier": "Academic",
+          "pos": "noun",
+          "phoneticSpelling": "ah-LOH-hah EYE-nah",
+          "syllables": [
+            "ah",
+            "loh",
+            "hah",
+            "eye",
+            "nah"
+          ],
+          "stressedSyllable": 1,
+          "example": "Restoring native streams and coastal habitats puts aloha ʻāina into joyful daily action.",
+          "translations": {
+            "Hawaiian": {
+              "term": "Aloha ʻĀina",
+              "definition": "Ke aloha hohonu a me ka mālama ʻana i ka ʻāina nāna kākou e hānai.",
+              "transliteration": "ah-LOH-hah EYE-nah"
+            }
+          },
+          "etymology": "ʻĀina comes from ʻai (to eat/nourish) + -na — literally \"that which feeds us!\"",
+          "roots": [
+            {
+              "root": "ʻai + -na",
+              "lang": "ʻŌlelo Hawaiʻi",
+              "meaning": "nourish/feed → living land that sustains us"
+            }
+          ]
+        },
+        {
+          "term": "Mālama",
+          "def": "To care for, tend gently, protect, and preserve — whether caring for a garden, a reef, a canoe, or a classmate.",
+          "tier": "Academic",
+          "pos": "verb",
+          "phoneticSpelling": "maa-LAH-mah",
+          "syllables": [
+            "maa",
+            "lah",
+            "mah"
+          ],
+          "stressedSyllable": 1,
+          "example": "Caring for a schoolyard native garden teaches mālama in hands-on ways (paralleling Māori Kaitiakitanga!).",
+          "translations": {
+            "Hawaiian": {
+              "term": "Mālama",
+              "definition": "Ka hoʻomalu, ka hānai, a me ka mālama pono ʻana i ka ʻāina a me nā kānaka.",
+              "transliteration": "maa-LAH-mah"
+            }
+          },
+          "etymology": "Also carries the sense of light and guardianship — caring for what is entrusted to us."
+        },
+        {
+          "term": "Kuleana",
+          "def": "Cherished personal responsibility, right, and stewardship duty — noticing what is yours to care for and stepping up.",
+          "tier": "Academic",
+          "pos": "noun",
+          "phoneticSpelling": "koo-leh-AH-nah",
+          "syllables": [
+            "koo",
+            "leh",
+            "ah",
+            "nah"
+          ],
+          "stressedSyllable": 2,
+          "example": "Every voyager aboard a canoe holds a vital kuleana, from watching the wind to cooking warm meals.",
+          "translations": {
+            "Hawaiian": {
+              "term": "Kuleana",
+              "definition": "Ka hana koʻikoʻi a me ka pono e hāpai ʻia e kēlā me kēia kanaka no ke kaiāulu.",
+              "transliteration": "koo-leh-AH-nah"
+            }
+          },
+          "etymology": "Pairs privilege with responsibility — true leadership grows out of caring for the community."
+        },
+        {
+          "term": "ʻOhana",
+          "def": "Extended family and supportive community network — rooted in the image of young taro shoots growing from one parent plant.",
+          "tier": "Basic",
+          "pos": "noun",
+          "phoneticSpelling": "oh-HAH-nah",
+          "syllables": [
+            "oh",
+            "hah",
+            "nah"
+          ],
+          "stressedSyllable": 1,
+          "example": "A welcoming classroom feels like an ʻohana where nobody gets left behind.",
+          "translations": {
+            "Hawaiian": {
+              "term": "ʻOhana",
+              "definition": "Ka ʻohana ākea a me ke kaiāulu e kū like ana me ke aloha.",
+              "transliteration": "oh-HAH-nah"
+            }
+          },
+          "etymology": "Grows from ʻohā (taro offshoots sprouting around one corm) — literally \"sprouting from the same root!\"",
+          "roots": [
+            {
+              "root": "ʻohā",
+              "lang": "ʻŌlelo Hawaiʻi",
+              "meaning": "taro offshoots → extended family"
+            }
+          ]
+        },
+        {
+          "term": "Moana",
+          "def": "The deep open ocean — viewed across Pacific cultures not as a barrier dividing islands, but as a living highway connecting them!",
+          "tier": "Basic",
+          "pos": "noun",
+          "phoneticSpelling": "moh-AH-nah",
+          "syllables": [
+            "moh",
+            "ah",
+            "nah"
+          ],
+          "stressedSyllable": 1,
+          "example": "Pacific scholar Epeli Hauʻofa described Oceania as a \"sea of islands\" united by the great moana.",
+          "translations": {
+            "Hawaiian": {
+              "term": "Moana",
+              "definition": "Ke kai hohonu ākea e hoʻohui ana i nā mokupuni o ka Pākīpika.",
+              "transliteration": "moh-AH-nah"
+            }
+          },
+          "etymology": "Shared across Hawaiian, Māori, Samoan, and Tahitian — one of the great unifying words of Oceania!"
+        },
+        {
+          "term": "Mahalo",
+          "def": "Deep gratitude, admiration, and sincere respect spoken warmly to people, elders, and the natural world.",
+          "tier": "Basic",
+          "pos": "noun",
+          "phoneticSpelling": "mah-HAH-loh",
+          "syllables": [
+            "mah",
+            "hah",
+            "loh"
+          ],
+          "stressedSyllable": 1,
+          "example": "Saying \"Mahalo nui loa!\" expresses heartfelt appreciation for a friend’s generosity.",
+          "translations": {
+            "Hawaiian": {
+              "term": "Mahalo",
+              "definition": "Ka mahalo hohonu a me ka mahalo nui i ka lokomaikaʻi o kekahi.",
+              "transliteration": "mah-HAH-loh"
+            }
+          },
+          "etymology": "Carries both warm thankfulness and genuine wonder at beauty or kindness."
+        }
+      ],
+      "meta": "10 ʻŌlelo Hawaiʻi & Pacific terms • ʻokina/kahakō & wayfinding STEM"
+    },
+    {
+      "id": "pc-anchor",
+      "type": "anchor-chart",
+      "title": "How ʻŌlelo Hawaiʻi Marks & Wayfinding Work",
+      "timestamp": "2026-12-31T15:45:46.298Z",
+      "data": {
+        "chartType": "reference",
+        "title": "PACIFIC WAYFINDING & ʻŌLELO HAWAIʻI GUIDE",
+        "sections": [
+          {
+            "label": "1. TWO IMPORTANT HAWAIIAN SOUND MARKS",
+            "bullets": [
+              "ʻOkina (ʻ): a crisp tiny consonant pause (like the break in \"uh-oh\") — waʻa, ʻohana, ahupuaʻa",
+              "Kahakō (ā ē ī ō ū): stretches the vowel smoothly — hōkū, mālama, ʻāina"
+            ]
+          },
+          {
+            "label": "2. FOUR NATURAL CLUES ON A VOYAGING CANOE",
+            "bullets": [
+              "Night: Star Compass rising & setting horizon houses (like Hōkūleʻa / Arcturus)",
+              "Day: Rhythmic ocean swells, seabirds flying island-ward at dusk, and pale lagoon reflections on clouds!"
+            ]
+          },
+          {
+            "label": "3. RIDGE-TO-REEF STEWARDSHIP ACROSS OCEANIA",
+            "bullets": [
+              "Hawaiian Ahupuaʻa & Aloha ʻĀina · Māori Kaitiakitanga · Polynesian Waʻa / Waka / Vaʻa cognates!"
+            ]
+          }
+        ]
+      },
+      "meta": "3 visual anchors • ʻokina/kahakō, wayfinding science & Polynesian cognates"
+    },
+    {
+      "id": "pc-sort",
+      "type": "concept-sort",
+      "title": "Sort Star Navigation, Stewardship & Community (Pacific Heritage)",
+      "timestamp": "2026-12-31T15:45:46.298Z",
+      "data": {
+        "categories": [
+          {
+            "id": "pc-cat-nav",
+            "label": "Wayfinding & Ocean Science",
+            "color": "bg-sky-500"
+          },
+          {
+            "id": "pc-cat-land",
+            "label": "Ridge-to-Reef Stewardship",
+            "color": "bg-emerald-500"
+          },
+          {
+            "id": "pc-cat-comm",
+            "label": "Family, Responsibility & Gratitude",
+            "color": "bg-amber-500"
+          }
+        ],
+        "items": [
+          {
+            "id": "pc-s1",
+            "content": "Tracking rising and setting star houses around the 360° horizon at night (Hōkū / Star Compass).",
+            "categoryId": "pc-cat-nav",
+            "explanation": "Stars rising along fixed horizon points guide wayfinders across open sea."
+          },
+          {
+            "id": "pc-s2",
+            "content": "Feeling steady ocean swells under a double-hulled canoe hull and spotting island-bound seabirds (Hoʻokele & Waʻa).",
+            "categoryId": "pc-cat-nav",
+            "explanation": "Daytime wayfinding reads ocean swells, winds, cloud colors, and seabird flights."
+          },
+          {
+            "id": "pc-s3",
+            "content": "Viewing the open ocean as a living highway connecting Polynesian islands rather than a wall (Moana).",
+            "categoryId": "pc-cat-nav",
+            "explanation": "Moana unites Hawaiʻi, Aotearoa, Sāmoa, and Tahiti across vibrant voyaging routes."
+          },
+          {
+            "id": "pc-s4",
+            "content": "Keeping mountain forest streams clean so downstream taro ponds and coral reefs thrive (Ahupuaʻa).",
+            "categoryId": "pc-cat-land",
+            "explanation": "Ahupuaʻa manages entire ridge-to-reef watersheds as one connected ecosystem."
+          },
+          {
+            "id": "pc-s5",
+            "content": "Planting native shoreline plants and removing coastal plastic with active love for the land (Aloha ʻĀina).",
+            "categoryId": "pc-cat-land",
+            "explanation": "Aloha ʻĀina pairs affection with hands-on care for the land that feeds everyone."
+          },
+          {
+            "id": "pc-s6",
+            "content": "Protecting native reef fish populations for future generations (Mālama / Māori Kaitiakitanga).",
+            "categoryId": "pc-cat-land",
+            "explanation": "Mālama and Kaitiakitanga practice active ecological guardianship."
+          },
+          {
+            "id": "pc-s7",
+            "content": "Supporting cousins, elders, and neighbors like young taro shoots sharing one root (ʻOhana).",
+            "categoryId": "pc-cat-comm",
+            "explanation": "ʻOhana grows from ʻohā (taro offshoots), celebrating deep family interconnectedness."
+          },
+          {
+            "id": "pc-s8",
+            "content": "Taking proud ownership of your assigned crew role on deck or in class (Kuleana).",
+            "categoryId": "pc-cat-comm",
+            "explanation": "Kuleana honors personal responsibility to the whole crew and community."
+          },
+          {
+            "id": "pc-s9",
+            "content": "Expressing warm admiration and thankfulness to mentors and neighbors (Mahalo).",
+            "categoryId": "pc-cat-comm",
+            "explanation": "Mahalo conveys heartfelt gratitude and respect."
+          }
+        ]
+      },
+      "meta": "3 comparative categories • 9 cards with built-in Why? explanations"
+    },
+    {
+      "id": "pc-frames",
+      "type": "sentence-frames",
+      "title": "Pacific Voyaging & Stewardship Talk Frames",
+      "timestamp": "2026-12-31T15:45:46.298Z",
+      "data": {
+        "mode": "list",
+        "items": [
+          {
+            "text": "Without a GPS or metal compass, Pacific wayfinders navigate across the Moana by reading ____ and ____.",
+            "studyKey": "wayfinding-clues"
+          },
+          {
+            "text": "Inside an Ahupuaʻa watershed, protecting upland streams matters to coastal reefs because ____.",
+            "studyKey": "ahupuaa"
+          },
+          {
+            "text": "Comparing Hawaiian ____ with Māori ____ and Samoan ____ shows how Pacific languages share deep ocean roots.",
+            "studyKey": "polynesian-cognates"
+          },
+          {
+            "text": "In our classroom or neighborhood, I can practice Kuleana and Mālama by ____.",
+            "studyKey": "kuleana"
+          }
+        ],
+        "rubric": "| Criteria | 1 — Beginning | 3 — Proficient | 5 — Wayfinder & Steward |\n|---|---|---|---|\n| Wayfinding STEM | Names 1 sky/sea clue | Explains how stars, swells, or birds guide canoes | Connects astronomy, wave physics, and living voyaging revival |\n| Language & Ecology | Uses 1 Hawaiian word | Respects ʻokina/kahakō and explains Ahupuaʻa | Connects ridge-to-reef ecology with Polynesian language cousins |"
+      },
+      "meta": "4 Grades 3–6 talk/write frames"
+    },
+    {
+      "id": "pc-memory",
+      "type": "memory-aid",
+      "title": "Remember ʻOkina/Kahakō & Ahupuaʻa Ecology",
+      "timestamp": "2026-12-31T15:45:46.298Z",
+      "data": {
+        "schemaVersion": 2,
+        "title": "Remember ʻOkina/Kahakō & Ahupuaʻa Ecology",
+        "instructions": "Two visual memory tricks for Hawaiian sound marks and ridge-to-reef stewardship!",
+        "selectionMode": "manual",
+        "selectedTypes": [
+          "chunking",
+          "acronym-acrostic"
+        ],
+        "authorshipMode": "scaffolded",
+        "reflectionLevel": "quick",
+        "reasoningRequired": false,
+        "sourceExcerpt": "ʻOkina (ʻ) marks a crisp consonant pause (waʻa); kahakō (ā ē ī ō ū) stretches a vowel (mālama). Ahupuaʻa links mountain ridges, streams, taro farms, and coral reefs.",
+        "lessonRef": {
+          "resourceId": "pc-reading",
+          "title": "Reading the Stars, Swells & Ridge-to-Reef Waters"
+        },
+        "cards": [
+          {
+            "id": "pc-ma-marks",
+            "target": "Distinguishing ʻokina (glottal pause) and kahakō (long vowel bar) in ʻŌlelo Hawaiʻi",
+            "essentialFacts": [
+              "ʻOkina (ʻ) sounds like the crisp pause in \"uh-oh.\"",
+              "Kahakō (ā) stretches the vowel smoothly like a long ocean swell."
+            ],
+            "factLocked": true,
+            "factVerified": false,
+            "type": "chunking",
+            "mode": "scaffolded",
+            "aiExample": "Picture a canoe gliding over a long flat wave (kahakō ¯ stretches the vowel) and tapping a tiny wave-crest pause (ʻokina ʻ says \"uh-oh\"!) — waʻa and hōkū become effortless to say!",
+            "mapping": "Visual wave shapes match the exact sound change of both Hawaiian diacritics.",
+            "scaffoldStarter": "The flat bar (kahakō) tells my voice to ____, while the ʻokina (ʻ) makes a crisp ____!",
+            "scaffoldSteps": [
+              "Say waʻa aloud with a crisp pause in the middle.",
+              "Stretch both vowels smoothly in hōkū!"
+            ],
+            "coachPrompts": [
+              "Why is it respectful to include ʻokina and kahakō instead of dropping them?"
+            ],
+            "studentPrompt": "Spot one word with an ʻokina and one word with a kahakō in the Word Bank.",
+            "reasoningPrompt": "How can one vowel mark completely change a word’s meaning in Hawaiian?",
+            "hookFact": {
+              "text": "Both ʻokina and kahakō are essential letters/marks in ʻŌlelo Hawaiʻi spelling.",
+              "sourceTitle": "Reading the Stars, Swells & Ridge-to-Reef Waters"
+            }
+          },
+          {
+            "id": "pc-ma-voyage",
+            "target": "Connecting Wayfinding science (Stars, Swells, Seabirds) with Ahupuaʻa stewardship",
+            "essentialFacts": [
+              "Wayfinders read stars, swells, winds, clouds, and seabirds.",
+              "Ahupuaʻa connects ridge to reef."
+            ],
+            "factLocked": true,
+            "factVerified": false,
+            "type": "acronym-acrostic",
+            "mode": "scaffolded",
+            "aiExample": "S-S-S-A: Stars at night · Swells under the hull · Seabirds at dusk · Ahupuaʻa from ridge to reef!",
+            "mapping": "Four vivid nature cues link open-ocean navigation directly with island watershed science.",
+            "scaffoldStarter": "Pacific wayfinders navigate by ____, ____, and ____, and care for islands from ____ to ____!",
+            "scaffoldSteps": [
+              "Name 2 clues wayfinders read during daytime when stars aren’t visible.",
+              "Trace one raindrop from mountain ridge to coral reef!"
+            ],
+            "coachPrompts": [
+              "How does Hawaiian Ahupuaʻa compare with Haudenosaunee/Anishinaabe watershed care?"
+            ],
+            "studentPrompt": "Sketch a tiny island pie-slice showing mountain forest, stream, taro pond, and reef.",
+            "reasoningPrompt": "Why do wayfinders say \"the island itself is a canoe\"?",
+            "hookFact": {
+              "text": "Ahupuaʻa organizes watershed care from upland mountain ridges down to coastal reefs.",
+              "sourceTitle": "Reading the Stars, Swells & Ridge-to-Reef Waters"
+            }
+          }
+        ]
+      },
+      "meta": "Grades 3–6 • 2 UDL memory cues"
+    },
+    {
+      "id": "pc-quiz",
+      "type": "quiz",
+      "title": "Pacific Wayfinding & Stewardship Check-In",
+      "timestamp": "2026-12-31T15:45:46.298Z",
+      "data": {
+        "questions": [
+          {
+            "type": "mcq",
+            "question": "How do Pacific wayfinders (Hoʻokele) navigate across open ocean without electronic instruments or metal compasses?",
+            "options": [
+              "By sailing strictly along frozen glaciers that stretch between tropical islands",
+              "By reading rising and setting star houses, ocean swells, winds, cloud reflections, and seabird flights",
+              "By trailing a thousand-mile braided rope tied back to their starting harbor",
+              "By waiting for passing cargo ships to broadcast radio directions every hour"
+            ],
+            "correctAnswer": "By reading rising and setting star houses, ocean swells, winds, cloud reflections, and seabird flights",
+            "conceptLabel": "Non-instrument wayfinding",
+            "studyKey": "wayfinding-science",
+            "optionFeedback": [
+              "Tropical Pacific voyaging sails across warm open waters with no glaciers.",
+              "Yes! Wayfinding integrates astronomy, oceanography, meteorology, and ornithology into living science!",
+              "Voyaging canoes sail thousands of open-ocean miles freely.",
+              "Master navigators like Mau Piailug and the Hōkūleʻa crew sail completely without modern instruments."
+            ]
+          },
+          {
+            "type": "mcq",
+            "question": "What ecological system does a traditional Hawaiian Ahupuaʻa manage together?",
+            "options": [
+              "An isolated desert cave cut off from rainfall and rivers",
+              "A single downtown street intersection with concrete gutters",
+              "An entire ridge-to-reef watershed uniting upland forests, freshwater streams, farms, and coastal reefs",
+              "An indoor greenhouse powered exclusively by artificial electric lamps"
+            ],
+            "correctAnswer": "An entire ridge-to-reef watershed uniting upland forests, freshwater streams, farms, and coastal reefs",
+            "conceptLabel": "Ahupuaʻa ridge-to-reef ecology",
+            "studyKey": "ahupuaa-ecology",
+            "optionFeedback": [
+              "Ahupuaʻa connects lush upland watersheds straight to the sea.",
+              "Ahupuaʻa is a whole-ecosystem watershed model from mountain peak to coral reef.",
+              "Yes! Managing ridge to reef together keeps streams, farms, and marine habitats thriving!",
+              "Ahupuaʻa relies on natural rainfall, mountain clouds, streams, and healthy reefs."
+            ]
+          },
+          {
+            "type": "mcq",
+            "question": "What do the matching words Waʻa (Hawaiian), Waka (Māori), and Vaʻa (Samoan) for \"canoe\" reveal?",
+            "options": [
+              "That Pacific islands had zero contact with one another until airplanes arrived",
+              "That Hawaiian, Māori, and Samoan belong to completely unrelated language families",
+              "That Polynesian languages cannot pronounce consonant sounds at all",
+              "That Polynesian peoples share deep ancestral language roots woven together by ocean voyaging"
+            ],
+            "correctAnswer": "That Polynesian peoples share deep ancestral language roots woven together by ocean voyaging",
+            "conceptLabel": "Polynesian cognates",
+            "studyKey": "waa-cognates",
+            "optionFeedback": [
+              "Pacific navigators connected islands across thousands of miles for centuries!",
+              "Those cognate words prove Hawaiian, Māori, and Samoan are sister Polynesian languages!",
+              "Polynesian languages have crisp consonants including the glottal stop (ʻokina).",
+              "Yes! Shared cognates like Waʻa/Waka/Vaʻa and Moana trace living Polynesian ocean kinship!"
+            ]
+          },
+          {
+            "type": "mcq",
+            "question": "What botanical image lies inside the Hawaiian word ʻOhana (extended family)?",
+            "options": [
+              "Young taro shoots (ʻohā) sprouting together from one shared parent root",
+              "Loose pebbles tumbling separately down a windy hillside",
+              "Falling autumn oak leaves blowing away from a tree trunk",
+              "Single raindrops evaporating separately on hot volcanic rock"
+            ],
+            "correctAnswer": "Young taro shoots (ʻohā) sprouting together from one shared parent root",
+            "conceptLabel": "ʻOhana root meaning",
+            "studyKey": "ohana-root",
+            "optionFeedback": [
+              "Yes! ʻOhā (taro offshoots) captures how extended family and community grow nourished from one root!",
+              "ʻOhana symbolizes being rooted and connected together, not scattered.",
+              "ʻOhana comes from the nourishing Hawaiian taro plant (kalo / ʻohā).",
+              "ʻOhana emphasizes lasting rooted connection and mutual care."
+            ]
+          }
+        ],
+        "reflections": [
+          {
+            "text": "Pacific wayfinders sometimes call Earth \"Island Earth\" — a single canoe we all sail together. How does Kuleana (shared responsibility) apply to caring for our shared planet?"
+          }
+        ]
+      },
+      "meta": "4 balanced MCQs + 1 reflection • NCSS C3 + NGSS check"
+    },
+    {
+      "id": "pc-faq",
+      "type": "faq",
+      "title": "Questions Students Ask About Pacific Wayfinding & ʻŌlelo Hawaiʻi",
+      "timestamp": "2026-12-31T15:45:46.298Z",
+      "data": [
+        {
+          "question": "Is ʻŌlelo Hawaiʻi still spoken today?",
+          "answer": "Yes! Thanks to dedicated Native Hawaiian educators, elders, and language-immersion schools (Pūnana Leo and Kula Kaiapuni), thousands of young people and families speak, sing, and study science in ʻŌlelo Hawaiʻi today!"
+        },
+        {
+          "question": "Who was Mau Piailug and why is he honored across the Pacific?",
+          "answer": "Pius \"Mau\" Piailug was a master navigator from the Micronesian island of Satawal. In 1976, when traditional non-instrument wayfinding had nearly vanished in Hawaiʻi, he generously taught Hawaiian crews and guided Hōkūleʻa to Tahiti — helping revive ocean wayfinding across all of Polynesia!"
+        },
+        {
+          "question": "Why are the ʻokina and kahakō so important in spelling Hawaiian words?",
+          "answer": "They change both sound and meaning! For example, pau means \"finished,\" paʻu means \"soot,\" and paʻū means \"moist\" — so keeping ʻokina and kahakō accurate shows genuine respect for the language."
+        }
+      ],
+      "meta": "3 Pacific heritage & language FAQs"
+    },
+    {
+      "id": "pc-challenge",
+      "type": "applied-challenge",
+      "title": "Design a \"Star Compass & Ridge-to-Reef\" Voyaging Guide",
+      "timestamp": "2026-12-31T15:45:46.298Z",
+      "data": {
+        "schemaVersion": 6,
+        "title": "Design a \"Star Compass & Ridge-to-Reef\" Voyaging Guide",
+        "instructions": "Create a visual two-part field card showing (1) two natural clues Pacific wayfinders read across the Moana and (2) how an Ahupuaʻa watershed connects mountain streams to coral reefs, using accurate ʻŌlelo Hawaiʻi spelling with ʻokina and kahakō.",
+        "selectionMode": "manual",
+        "family": "design",
+        "fitReason": "Combining non-instrument wayfinding STEM with ridge-to-reef watershed science showcases Indigenous Pacific innovation respectfully.",
+        "agencyMode": "co-framed",
+        "scope": "compact",
+        "brief": {
+          "family": "design",
+          "context": "Your school science museum is adding an Oceania Voyaging & Watersheds station.",
+          "role": "Pacific Science & Language Curator",
+          "audience": "Grades 3–6 students and families",
+          "drivingQuestion": "How do Pacific wayfinding science and Ahupuaʻa watershed care model living sustainability today?",
+          "seedDirection": "Sketch a horizon star-house ring beside a ridge-to-reef island diagram, label 3 accurate ʻŌlelo Hawaiʻi terms (with ʻokina/kahakō), and name one concrete Kuleana action for your local watershed.",
+          "lockedLessonFacts": [
+            "Pacific wayfinders navigate using stars, ocean swells, winds, cloud reflections, and seabirds.",
+            "Ahupuaʻa manages upland forests, streams, taro farms, and coral reefs as one connected system.",
+            "Hawaiian Waʻa, Māori Waka, and Samoan Vaʻa are sister Polynesian words."
+          ],
+          "openQuestions": [
+            "How can you clearly show how upstream choices affect downstream reefs or lakes?",
+            "Which Kuleana role fits your own local creek or park?"
+          ],
+          "stakeholders": [
+            "Students exploring astronomy and ecology",
+            "Native Hawaiian and Pacific Islander families"
+          ],
+          "criteria": [
+            "Accurate wayfinding and watershed science",
+            "Preserves ʻokina and kahakō marks faithfully",
+            "Credits specific Pacific peoples in present tense"
+          ],
+          "constraints": [
+            "One illustrated field card, digital slide, or short audio clip"
+          ],
+          "deliverable": "One \"Star Compass & Ridge-to-Reef\" Voyaging Guide.",
+          "factLocked": true,
+          "factVerified": false
+        },
+        "supports": {
+          "parallelExample": {
+            "context": "A 5th grader illustrated Hōkūleʻa sailing toward a rising star house beside an Ahupuaʻa cross-section.",
+            "move": "They showed how fairy terns guide sailors toward islands at dusk, labeled ʻĀina and Mālama with accurate kahakō bars, and pledged to keep storm drains litter-free.",
+            "whyItHelps": "Readers connect open-ocean astronomy straight back to everyday local watershed care."
+          },
+          "frameStarter": "Across the Moana, wayfinders read ____ to steer their Waʻa; on land, ____ protects water from mountain ridge to coral reef.",
+          "frameChoices": [
+            "Hoʻokele & Hōkū",
+            "Ahupuaʻa & Aloha ʻĀina",
+            "Kuleana & Mālama"
+          ],
+          "coachPrompts": [
+            "Did you keep every ʻokina (ʻ) and kahakō (¯) intact?",
+            "Did you write about Pacific Islanders as vibrant living communities today?"
+          ]
+        },
+        "coachHint": "2 wayfinding clues + 1 ridge-to-reef diagram + accurate ʻokina/kahakō + 1 local watershed action!",
+        "sourceExcerpt": "Master Pacific navigators sailed double-hulled voyaging canoes thousands of miles across open ocean by reading rising stars, ocean swells, seabirds, and island cloud reflections.",
+        "lessonRef": {
+          "resourceId": "pc-reading",
+          "title": "Reading the Stars, Swells & Ridge-to-Reef Waters"
+        }
+      },
+      "meta": "Grades 3–6 • Pacific wayfinding & watershed design challenge"
+    },
+    {
+      "id": "pc-udl-advice",
+      "type": "udl-advice",
+      "title": "NCSS C3 Pacific Wayfinding & Stewardship UDL Guide",
+      "timestamp": "2026-12-31T15:45:46.298Z",
+      "data": "> **⏳ Review Gate — Awaiting Cultural Broker & Native Translator Review**\n> This AlloPack is an unverified AI-assisted draft awaiting review by **Native Hawaiian (Kānaka Maoli) & Pacific Voyaging Cultural Broker; Fluent ʻŌlelo Hawaiʻi (Hawaiian) Translator & Polynesian Linguist**.\n> **Before classroom use, confirm:**\n> - Verify accurate ʻokina (ʻ) glottal stops and kahakō (ā ē ī ō ū) macrons across every ʻŌlelo Hawaiʻi term and definition.\n> - Confirm respectful, present-tense attribution honoring distinct Pacific peoples (Native Hawaiian, Māori, Samoan, Tahitian, Micronesian master navigators like Mau Piailug).\n> - Verify scientific accuracy of star compass houses, swell-reading wayfinding, and ahupuaʻa ridge-to-reef stewardship.\n> - Review upcoming Kapa barkcloth & star-chart artwork brief with Pacific cultural advisors prior to generation.\n\n## Educator Guide — Pacific Wayfinding & Stewardship (Grades 3–6)\n\n- **Honor living Pacific STEM:** Frame Hōkūleʻa, ʻŌlelo Hawaiʻi immersion schools, and Māori Kaitiakitanga as vibrant contemporary science and language movements.\n- **Cross-pack ecology bridge:** Pair with our Indigenous Ecological Stewardship pack (Haudenosaunee/Quechua/Anishinaabe) so students compare watershed ethics across continents and oceans!",
+      "meta": "NCSS C3 + NGSS Pacific wayfinding teacher note"
+    }
+  ]
+}

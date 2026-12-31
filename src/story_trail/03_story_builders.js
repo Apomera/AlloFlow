@@ -484,7 +484,7 @@
       }
       if (opts && typeof opts.timeline === 'function' && typeof clip.addEventListener === 'function') {
         clip.addEventListener('timeupdate', function () {
-          if (!finished && win.__stActiveVoice === clip) opts.timeline(clip.currentTime);
+          if (!finished && win.__stActiveVoice === clip) opts.timeline(clip.currentTime, clip.duration);
         });
       }
       clip.__stToken = token;
@@ -520,7 +520,7 @@
           function frame() {
             if (finished || clip.paused || request!==clip.__stPlayRequest || win.__stActiveVoice!==clip) return;
             var current=clip.currentTime;
-            if (current!==previous) { opts.timeline(current);previous=current; }
+            if (current!==previous) { opts.timeline(current, clip.duration);previous=current; }
             win.requestAnimationFrame(frame);
           }
           win.requestAnimationFrame(frame);
@@ -750,6 +750,7 @@
         sections.push('listening');
       }
       if (listenRecIds.some(function (id) { return isExtendedReadId(id) || isExtendedMathSentId(id); })) sections.push('listening_ext');
+      if (listenRecIds.some(function (id) { return isPassagesExtReadId(id); })) sections.push('passages_ext');
       listenRecIds.forEach(function (id) { if (isMinibookReadId(id)) sections.push(id); });
       var passToks = collectStandalonePassageTokens(listenRecIds, config.customPassage, config.customPassages);
       if (passToks.words.length) need = need.concat(passToks.words);

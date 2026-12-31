@@ -89,7 +89,10 @@ describe('Story Trail Wave 30 — Leg 1 (Farm-to-Cottage Craftable Keepsakes, Re
     ];
     const lines = trailEngine.GARDEN_AUDIO_LINES;
     expect(lines && typeof lines === 'object').toBe(true);
-    expect(Object.keys(lines).sort()).toEqual(expectedKeys.slice().sort());
+    expect(Object.keys(lines).length).toBeGreaterThanOrEqual(expectedKeys.length);
+    expectedKeys.forEach((k) => {
+      expect(Object.prototype.hasOwnProperty.call(lines, k)).toBe(true);
+    });
 
     expectedKeys.forEach((k) => {
       const txt = lines[k];

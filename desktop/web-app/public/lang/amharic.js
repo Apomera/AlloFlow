@@ -14683,7 +14683,8 @@
       "word_points": "ለዚህ ቃል የሚገኙ ነጥቦች",
       "correct": "ትክክል",
       "incorrect": "የተሳሳተ። እንደገና ይሞክሩ።",
-      "restart_all": "ሁሉንም ቃላት እንደገና ጀምር"
+      "restart_all": "ሁሉንም ቃላት እንደገና ጀምር",
+      "language_label": "የቃላት ቋንቋ"
     },
     "crossword": {
       "title": "ክሮስዎርድ ፈተና",
@@ -14931,7 +14932,8 @@
       "stop_reading": "ማንበብ አቁም",
       "title": "የትርጉም መርማሪ",
       "well_done": "ትክክለኛ ተዛማጅ ነው!",
-      "your_choice": "ምርጫዎ"
+      "your_choice": "ምርጫዎ",
+      "language_label": "የቃላት ቋንቋ"
     },
     "points_value": "{score} ነጥብ",
     "explain_loading_aria": "ማብራሪያ በመጫን ላይ",
@@ -14955,7 +14957,8 @@
       "title": "ክፍተቱን ሙላ",
       "try_again": "ትንሽ ቀርቷል። እንደገና ይሞክሩ።",
       "try_again_show": "ትንሽ ቀርቷል። እንደገና ይሞክሩ ወይም «መልስ አሳይ»ን ይምረጡ።",
-      "word_bank": "የቃላት ባንክ"
+      "word_bank": "የቃላት ባንክ",
+      "peek_language": "የትርጉም ፍንጭ"
     },
     "label_bingo": "ቢንጎ",
     "label_causeEffectSort": "የምክንያት እና ውጤት መለያ",
@@ -15700,7 +15703,17 @@
     "study_sheet_fold_note": "ትርጉሞቹን ለመደበቅ ገጹን በነጠብጣብ መስመሩ ላይ ወደ ኋላ እጠፍ። እያንዳንዱን ትርጉም ተናገር፣ ከዚያ አረጋግጥ።",
     "study_sheet_customize_label": "የጥናት ወረቀቱን አብጅ",
     "study_sheet_customize": "አብጅ",
-    "study_sheet_options": "በጥናት ወረቀቱ ላይ አሳይ"
+    "study_sheet_options": "በጥናት ወረቀቱ ላይ አሳይ",
+    "study_sheet_transliteration": "የአነባበብ ፊደል መመሪያ",
+    "study_sheet_vowel_marks": "የአናባቢ ምልክቶች",
+    "transliteration_label": "የአነባበብ ፊደል መመሪያ",
+    "transliteration_edit_aria": "የ {term} አነባበብ ፊደል መመሪያ",
+    "transliteration_on": "የአነባበብ መመሪያ: በርቷል",
+    "transliteration_off": "የአነባበብ መመሪያ: ጠፍቷል",
+    "vowel_marks_on": "የአናባቢ ምልክቶች: በርቷል",
+    "vowel_marks_off": "የአናባቢ ምልክቶች: ጠፍቷል",
+    "edit_transliteration_lang_aria": "የ {term} {lang} አነባበብ መመሪያን ያርትዑ",
+    "transliteration_placeholder": "የአነባበብ መመሪያ"
   },
   "text_tools": {
     "click_to_add": "ጠቅ ያድርጉ ወደ ጨምር ወደ መዝገበ ቃላት",
@@ -15821,7 +15834,9 @@
     "check_study_extra": "አንዳንድ ካርዶች ፍትሐዊ የፈተና ተዛማጅ የላቸውም። አሁንም እነዚያን ካርዶች ማጥናት ይችላሉ።",
     "check_open_study": "ወደ ጥናት ቀይር",
     "no_score_round": "በዚህ ዙር ነጥብ የለም",
-    "corrected_check": "በዚህ ጊዜ ትክክል ነው። ቀደም ሲል ያመለጠዎትን አስተካክለዋል።"
+    "corrected_check": "በዚህ ጊዜ ትክክል ነው። ቀደም ሲል ያመለጠዎትን አስተካክለዋል።",
+    "field_transliteration": "የአነባበብ ፊደል መመሪያ",
+    "field_vowel_marks": "የአናባቢ ምልክቶች"
   },
   "language_selector": {
     "search_placeholder": "ቋንቋ ያስገቡ...",
@@ -16118,7 +16133,11 @@
     "picture_print_instructions": "ከእያንዳንዱ ቃል ጎን የተዛማጁን ሥዕል ወይም ትርጉም ፊደል ይጻፉ።",
     "picture_unavailable": "ሥዕል አይገኝም",
     "pictures": "ሥዕሎች",
-    "restart_all": "ሁሉንም ጥንዶች እንደገና ጀምር"
+    "restart_all": "ሁሉንም ጥንዶች እንደገና ጀምር",
+    "language_instructions": "አንድ ቃል ይምረጡ እና ከትርጉሙ ጋር ያዛምዱ።",
+    "mode_smart": "ብልህ (ምስሎች እና ትርጉሞች)",
+    "mode_mixed": "ድብልቅ ፈተና",
+    "mixed_instructions": "እያንዳንዱን ቃል ከትርጉሙ፣ ከምስሉ ወይም ከሌላ ቋንቋ ትርጉሙ ጋር ያዛምዱ።"
   },
   "baking": {
     "title": "Baking ላቦራቶሪ",
@@ -16347,7 +16366,9 @@
     "toggle_images_aria": "የስዕል ካርዶችን አብራ ወይም አጥፋ",
     "show_images_title": "በካርዶች ላይ ምስሎችን አሳይ",
     "hide_images_title": "ምስሎችን ከካርዶች ደብቅ",
-    "card_ready_announcement": "የቢንጎ ካርድ ዝግጁ ነው። ምልክት ለማድረግ ወይም ምልክት ለማንሳት አንድ ካሬ ይምረጡ።"
+    "card_ready_announcement": "የቢንጎ ካርድ ዝግጁ ነው። ምልክት ለማድረግ ወይም ምልክት ለማንሳት አንድ ካሬ ይምረጡ።",
+    "caller_language": "የፍንጭ ቋንቋ",
+    "card_language": "የካርድ ቋንቋ"
   },
   "audio_player": {
     "resume": "Resume ድምጽ",
@@ -24731,7 +24752,8 @@
     "assessment_package_blocked": "የ{format} ወደ ውጪ መላክ ቆሟል። የጎደሉ ጥያቄዎችን፣ ምርጫዎችን ወይም የመልስ ቁልፎችን ለማየት ጥያቄዎች {positions} ይገምግሙ። ምንም ነጥብ የሚሰጥበት ጥቅል አልወረደም።",
     "assessment_package_skipped": "{format} ጥያቄዎች {positions}ን ዘሏል። ወደ ውስጥ ከማስገባትዎ በፊት ጥያቄዎቹን፣ ምርጫዎቹን እና የመልስ ቁልፎቹን ያረጋግጡ።",
     "assessment_package_summary": "{format} ከ{total} ምንጭ ንጥሎች {emitted} በይነተገናኝ ጥያቄዎችን አዘጋጅቷል። {omitted} ተዘለዋል። ካስገቡ በኋላ ጥቅሉን ያረጋግጡ።",
-    "h5p_manual_positions": "የH5P ጥያቄዎች {positions} የተመረጡትን የነጥብ አሰጣጥ ደንቦች ለመጠበቅ የመምህር ግምገማ ያስፈልጋቸዋል።"
+    "h5p_manual_positions": "የH5P ጥያቄዎች {positions} የተመረጡትን የነጥብ አሰጣጥ ደንቦች ለመጠበቅ የመምህር ግምገማ ያስፈልጋቸዋል።",
+    "word_list_col_transliteration": "የአነባበብ ፊደል መመሪያ"
   },
   "export_status": {
     "lib_loading": "የመጨመቂያ ቤተ-መጻሕፍት በመጫን ላይ...",

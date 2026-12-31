@@ -17390,7 +17390,17 @@
     "study_sheet_fold_note": "พับหน้ากระดาษไปด้านหลังตามเส้นประเพื่อซ่อนความหมาย พูดความหมายแต่ละคำ แล้วตรวจคำตอบ",
     "study_sheet_customize_label": "ปรับแต่งใบสรุปสำหรับเรียน",
     "study_sheet_customize": "ปรับแต่ง",
-    "study_sheet_options": "แสดงบนใบสรุปสำหรับเรียน"
+    "study_sheet_options": "แสดงบนใบสรุปสำหรับเรียน",
+    "study_sheet_transliteration": "คำอ่านทับศัพท์",
+    "study_sheet_vowel_marks": "เครื่องหมายสระ",
+    "transliteration_label": "คำอ่านทับศัพท์",
+    "transliteration_edit_aria": "คำอ่านทับศัพท์สำหรับ {term}",
+    "transliteration_on": "คำอ่านทับศัพท์: เปิด",
+    "transliteration_off": "คำอ่านทับศัพท์: ปิด",
+    "vowel_marks_on": "เครื่องหมายสระ: เปิด",
+    "vowel_marks_off": "เครื่องหมายสระ: ปิด",
+    "edit_transliteration_lang_aria": "แก้ไขคำอ่านทับศัพท์ {lang} สำหรับ {term}",
+    "transliteration_placeholder": "คำอ่านออกเสียง"
   },
   "chat_guide": {
     "header": "ผู้ช่วยและไกด์ AI",
@@ -21332,7 +21342,8 @@
     "picture_print_instructions": "เขียนตัวอักษรของภาพหรือความหมายที่ตรงกันข้างคำแต่ละคำ",
     "picture_unavailable": "ภาพไม่พร้อมใช้งาน",
     "pictures": "รูปภาพ",
-    "restart_all": "เริ่มจับคู่ใหม่ทั้งหมด"
+    "restart_all": "เริ่มจับคู่ใหม่ทั้งหมด",
+    "language_instructions": "เลือกคำศัพท์ แล้วจับคู่กับคำแปลให้ถูกต้อง"
   },
   "flashcards": {
     "no_translations": "ไม่มีคำแปล โปรดเพิ่มภาษาเป้าหมายเพื่อสร้างบัตรคำภาษา",
@@ -21442,7 +21453,9 @@
     "check_study_extra": "บัตรบางใบไม่มีคู่จับที่เหมาะสมสำหรับแบบทดสอบ คุณยังคงสามารถทบทวนบัตรเหล่านั้นได้",
     "check_open_study": "สลับไปโหมดทบทวน",
     "no_score_round": "ไม่มีคะแนนในรอบนี้",
-    "corrected_check": "ครั้งนี้ถูกต้อง คุณแก้ไขข้อที่เคยพลาดได้แล้ว"
+    "corrected_check": "ครั้งนี้ถูกต้อง คุณแก้ไขข้อที่เคยพลาดได้แล้ว",
+    "field_transliteration": "คำอ่านทับศัพท์",
+    "field_vowel_marks": "เครื่องหมายสระ"
   },
   "pictionary": {
     "open_aria": "เปิด Concept Pictionary",
@@ -29086,7 +29099,8 @@
     "assessment_package_blocked": "หยุดการส่งออก {format} แล้ว โปรดตรวจสอบคำถามข้อ {positions} เนื่องจากขาดโจทย์ ตัวเลือก หรือเฉลย ไม่มีการดาวน์โหลดชุดแบบทดสอบที่มีการให้คะแนน",
     "assessment_package_skipped": "{format} ข้ามคำถามข้อ {positions} โปรดตรวจสอบโจทย์ ตัวเลือก และเฉลยก่อนนำเข้า",
     "assessment_package_summary": "{format} เตรียมข้อสอบโต้ตอบ {emitted} ข้อจากรายการต้นฉบับ {total} ข้อ และข้าม {omitted} ข้อ โปรดตรวจสอบชุดไฟล์หลังนำเข้า",
-    "h5p_manual_positions": "คำถาม H5P ข้อ {positions} ต้องให้ครูตรวจสอบเพื่อคงเกณฑ์การให้คะแนนที่เลือกไว้"
+    "h5p_manual_positions": "คำถาม H5P ข้อ {positions} ต้องให้ครูตรวจสอบเพื่อคงเกณฑ์การให้คะแนนที่เลือกไว้",
+    "word_list_col_transliteration": "คำอ่านทับศัพท์"
   },
   "export_status": {
     "generating_pdf": "กำลังสร้าง PDF...",

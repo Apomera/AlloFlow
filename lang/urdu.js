@@ -15615,7 +15615,17 @@
     "study_sheet_fold_note": "معنی چھپانے کے لیے صفحے کو ڈیش والی لکیر سے پیچھے کی طرف موڑیں۔ ہر معنی بولیں، پھر جانچیں۔",
     "study_sheet_customize_label": "مطالعہ شیٹ حسبِ منشا بنائیں",
     "study_sheet_customize": "حسبِ منشا",
-    "study_sheet_options": "مطالعہ شیٹ پر دکھائیں"
+    "study_sheet_options": "مطالعہ شیٹ پر دکھائیں",
+    "study_sheet_transliteration": "لاطینی تلفظ",
+    "study_sheet_vowel_marks": "اعراب",
+    "transliteration_label": "لاطینی تلفظ",
+    "transliteration_edit_aria": "{term} کے لیے لاطینی تلفظ",
+    "transliteration_on": "لاطینی تلفظ: آن",
+    "transliteration_off": "لاطینی تلفظ: آف",
+    "vowel_marks_on": "اعراب: آن",
+    "vowel_marks_off": "اعراب: آف",
+    "edit_transliteration_lang_aria": "{term} کے لیے {lang} لاطینی تلفظ میں ترمیم کریں",
+    "transliteration_placeholder": "لاطینی حروف میں تلفظ"
   },
   "lesson_plan": {
     "toast_drafting_plan": "سبق کا منصوبہ تیار کیا جا رہا ہے...",
@@ -20224,7 +20234,8 @@
       "word_points": "اس لفظ کے لیے دستیاب پوائنٹس",
       "correct": "درست",
       "incorrect": "غلط۔ دوبارہ کوشش کریں۔",
-      "restart_all": "تمام الفاظ دوبارہ شروع کریں"
+      "restart_all": "تمام الفاظ دوبارہ شروع کریں",
+      "language_label": "الفاظ کی زبان"
     },
     "crossword": {
       "title": "لفظی پہیلی چیلنج",
@@ -20472,7 +20483,8 @@
       "stop_reading": "پڑھنا بند کریں",
       "title": "تعریف کا سراغ رساں",
       "well_done": "بالکل درست جوڑ ہے!",
-      "your_choice": "آپ کا انتخاب"
+      "your_choice": "آپ کا انتخاب",
+      "language_label": "اصطلاحات کی زبان"
     },
     "points_value": "{score} پوائنٹس",
     "explain_loading_aria": "وضاحت لوڈ ہو رہی ہے",
@@ -20496,7 +20508,8 @@
       "title": "خالی جگہ پُر کریں",
       "try_again": "بالکل درست نہیں۔ دوبارہ کوشش کریں۔",
       "try_again_show": "بالکل درست نہیں۔ دوبارہ کوشش کریں، یا جواب دکھائیں منتخب کریں۔",
-      "word_bank": "الفاظ کا بینک"
+      "word_bank": "الفاظ کا بینک",
+      "peek_language": "ترجمہ اشارہ"
     },
     "label_bingo": "بنگو",
     "label_causeEffectSort": "سبب و نتیجہ درجہ بندی",
@@ -20682,7 +20695,9 @@
     "toggle_images_aria": "تصویری کارڈ آن یا آف کریں",
     "show_images_title": "کارڈز پر تصاویر دکھائیں",
     "hide_images_title": "چھپائیں تصااوریر سے بطاقات",
-    "card_ready_announcement": "بنگو کارڈ تیار ہے۔ نشان لگانے یا ہٹانے کے لیے کوئی خانہ منتخب کریں۔"
+    "card_ready_announcement": "بنگو کارڈ تیار ہے۔ نشان لگانے یا ہٹانے کے لیے کوئی خانہ منتخب کریں۔",
+    "caller_language": "اشاروں کی زبان",
+    "card_language": "کارڈز کی زبان"
   },
   "memory": {
     "title": "یادداشت کی جوڑ ملاؤ",
@@ -20744,7 +20759,11 @@
     "picture_print_instructions": "ہر لفظ کے ساتھ متعلقہ تصویر یا تعریف کا حرف لکھیں۔",
     "picture_unavailable": "تصویر دستیاب نہیں",
     "pictures": "تصاویر",
-    "restart_all": "تمام جوڑے دوبارہ شروع کریں"
+    "restart_all": "تمام جوڑے دوبارہ شروع کریں",
+    "language_instructions": "ایک لفظ منتخب کریں، پھر اسے اس کے ترجمے سے ملائیں۔",
+    "mode_smart": "اسمارٹ (تصاویر اور تعریفیں)",
+    "mode_mixed": "مخلوط چیلنج",
+    "mixed_instructions": "ہر لفظ کو اس کی تعریف، تصویر یا ترجمے سے ملائیں۔"
   },
   "review_game": {
     "title": "دہرائی کا چیلنج",
@@ -21266,7 +21285,9 @@
     "check_study_extra": "کچھ کارڈز کے لیے کوئی مناسب کوئز مطابقت نہیں ہے۔ آپ پھر بھی ان کارڈز کا مطالعہ کر سکتے ہیں۔",
     "check_open_study": "مطالعہ موڈ پر جائیں",
     "no_score_round": "اس راؤنڈ میں کوئی اسکور نہیں",
-    "corrected_check": "اس بار درست ہے۔ آپ نے پہلے کی ایک غلطی ٹھیک کر لی۔"
+    "corrected_check": "اس بار درست ہے۔ آپ نے پہلے کی ایک غلطی ٹھیک کر لی۔",
+    "field_transliteration": "لاطینی تلفظ",
+    "field_vowel_marks": "اعراب"
   },
   "timeline": {
     "title": "آلہ تخلیق تسلسل",
@@ -29858,7 +29879,8 @@
     "assessment_package_blocked": "{format} برآمد رک گئی۔ گمشدہ سوالات، اختیارات یا جوابی کلید کے لیے سوالات {positions} کا جائزہ لیں۔ کوئی گریڈڈ پیکج ڈاؤن لوڈ نہیں ہوا۔",
     "assessment_package_skipped": "{format} نے سوالات {positions} کو چھوڑ دیا۔ درآمد کرنے سے پہلے سوالات، اختیارات اور جوابی کلیدیں جانچ لیں۔",
     "assessment_package_summary": "{format} نے {total} اصل آئٹمز سے {emitted} انٹرایکٹو سوالات تیار کیے۔ {omitted} چھوڑ دیے گئے۔ درآمد کے بعد پیکج کی جانچ کریں۔",
-    "h5p_manual_positions": "منتخب کردہ گریڈنگ اصولوں کو برقرار رکھنے کے لیے H5P سوالات {positions} پر استاد کے جائزے کی ضرورت ہے۔"
+    "h5p_manual_positions": "منتخب کردہ گریڈنگ اصولوں کو برقرار رکھنے کے لیے H5P سوالات {positions} پر استاد کے جائزے کی ضرورت ہے۔",
+    "word_list_col_transliteration": "لاطینی تلفظ"
   },
   "export_status": {
     "lib_loading": "کمپریشن لائبریری لوڈ ہو رہی ہے...",

@@ -1,0 +1,801 @@
+{
+  "allopack": {
+    "spec": "0.1",
+    "title": "Nowruz, Poetry & Paradise Gardens — Persian Spring Equinox, Astronomy & Indo-European Roots",
+    "author": "AlloFlow; AI-assisted draft authored for opt-in Grades 4–7 comparative Persian & Central Asian cultural and linguistic UDL review (draft — awaiting cultural broker, native translator & educator review)",
+    "license": "CC-BY-4.0",
+    "language": "en",
+    "gradeLevel": "4th–7th Grade",
+    "standards": "NCSS C3 Framework Comparative Cultural Studies (honoring Nowruz across Persian, Afghan, Tajik, Kurdish, Azerbaijani & Central Asian communities); NGSS Earth’s Place in the Universe (vernal equinox astronomy); CCSS ELA L.4-7.4 (Indo-European cognates); UDL Guidelines 3.0",
+    "createdAt": "2026-12-31T15:24:35.080Z",
+    "updatedAt": "2026-12-31T15:24:35.080Z",
+    "reviewStatus": "draft-awaiting-cultural-broker-and-translator",
+    "reviewGate": {
+      "status": "awaiting-cultural-broker-and-translator",
+      "label": "Awaiting Cultural Broker & Native Translator Review",
+      "notice": "Draft AlloPack — Awaiting Cultural Broker & Native Translator Review: This AI-assisted draft has not yet been vetted by Persian/Central Asian cultural brokers and a native Farsi/Dari/Tajik translator. Before classroom or community distribution, review cultural framing, Perso-Arabic script accuracy, pronunciation transliteration, and regional Nowruz diversity with qualified reviewers.",
+      "requiredReviewers": [
+        "Persian / Iranian, Afghan, Kurdish or Central Asian Cultural Broker",
+        "Native Farsi / Dari Translator & Linguist",
+        "NCSS C3 World Cultures / Astronomy Educator"
+      ],
+      "verificationChecklist": [
+        "Confirm inclusive framing of Nowruz across Iranian, Afghan, Tajik, Kurdish, Azerbaijani, and Central Asian communities.",
+        "Verify Farsi (Persian) Unicode spelling (including Persian ye ی and kaf ک, plus zero-width non-joiner where standard in هفت‌سین).",
+        "Confirm Indo-European cognate notes (Pardis/Paradise, Setāreh/Star, Barādar/Brother, Mādar/Mother) and natural Farsi definitions.",
+        "Review upcoming Persian Miniature & Turquoise Tilework artwork brief before generating illustrations."
+      ]
+    },
+    "audienceNote": "Showcases an eye-opening linguistic discovery for Grades 4–7: Persian (Farsi / Dari) is written right-to-left in an adapted Perso-Arabic script, yet belongs to the Indo-European language family alongside English and Sanskrit — sharing cognates like Setāreh (star), Mādar (mother), and Pardis (paradise)!",
+    "collection": "cultural-linguistic-religious-studies",
+    "catalogPool": "opt-in-cultural-traditions",
+    "tradition": "Persian & Central Asian Cultural, Poetic & Linguistic Traditions (Nowruz Heritage)",
+    "languages": [
+      "English",
+      "Farsi"
+    ],
+    "pedagogicalFraming": "comparative-academic",
+    "artStylePlan": "Illuminated Persian Miniature & Turquoise Lapis Tilework (lapis lazuli blue, turquoise, spring blossom rose, cypress emerald, warm gold-leaf geometric borders, zero calligraphy or letters)",
+    "publicSchoolGuidance": "100% objective cultural, astronomical, and linguistic study aligned with NCSS C3 World Cultures and NGSS Equinox Astronomy; honors diverse nationalities and faiths celebrating Nowruz across West and Central Asia."
+  },
+  "sourceTopic": "Nowruz, Poetry & Paradise Gardens: Persian Spring Equinox, Astronomy & Indo-European Roots",
+  "history": [
+    {
+      "id": "fa-directions",
+      "type": "directions",
+      "title": "Explore Nowruz Astronomy, Persian Poetry & Indo-European Cousins",
+      "timestamp": "2026-12-31T15:24:35.080Z",
+      "data": {
+        "body": "**Due:** (your teacher will tell you)\n\nHere is a cool language mystery: **Persian (Farsi / Dari)** is written from **right to left (←)** in a flowing script related to Arabic — yet spoken Persian is actually a distant **Indo-European cousin of English and Sanskrit**! Words like **Setāreh** (`ستاره`, *star*), **Barādar** (*brother*), and **Pardis** (`پردیس`, *paradise*) share ancient roots across continents!\n\n1. Read or listen to **The Exact Second of Spring & Gardens of Poetry**.\n2. Explore **Persian & Nowruz Word Bank** — toggle **Transliteration On/Off**, notice the Persian four-extra letters (`پ چ ژ گ`), and play **Matching**, **Memory**, **Bingo**, or **RTL Crossword in Farsi**!\n3. Keep **Persian RTL Script & Indo-European Cousins** open as a visual helper.\n4. Sort the cultural & linguistic examples in **Sort Spring Equinox, Gardens & Poetry** and click **Why?**.\n5. Practice **Nowruz & Linguistics Talk Frames**, try the **Memory Cues**, complete the **Check-In**, and design a **Haft-Sīn Spring Courtyard Postcard**!\n\n> **⏳ Draft — Awaiting Cultural Broker & Native Translator Review:** This AlloPack is an AI-assisted draft awaiting verification by Persian/Central Asian cultural brokers and a native Farsi/Dari translator before formal classroom or community distribution.",
+        "objectives": [
+          {
+            "id": "fa-goal-match",
+            "label": "Win Matching in Farsi or English mode",
+            "kind": "game",
+            "gameType": "matching",
+            "resourceRef": "fa-glossary"
+          },
+          {
+            "id": "fa-goal-crossword",
+            "label": "Win Crossword with the Word Bank",
+            "kind": "game",
+            "gameType": "crossword",
+            "resourceRef": "fa-glossary"
+          },
+          {
+            "id": "fa-goal-xp",
+            "label": "Earn 20 XP",
+            "kind": "xp",
+            "amount": 20
+          },
+          {
+            "id": "fa-goal-cog",
+            "label": "I explained why Persian writes right-to-left yet shares ancient Indo-European cognates with English",
+            "kind": "manual"
+          }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "fa-reading"
+          },
+          {
+            "resourceRef": "fa-glossary"
+          },
+          {
+            "resourceRef": "fa-anchor"
+          },
+          {
+            "resourceRef": "fa-sort"
+          },
+          {
+            "resourceRef": "fa-frames"
+          },
+          {
+            "resourceRef": "fa-memory"
+          },
+          {
+            "resourceRef": "fa-quiz"
+          },
+          {
+            "resourceRef": "fa-faq"
+          },
+          {
+            "resourceRef": "fa-challenge"
+          },
+          {
+            "resourceRef": "fa-udl-advice"
+          }
+        ]
+      },
+      "meta": "Grades 4–7 • RTL Farsi script, Nowruz astronomy & Indo-European cognates"
+    },
+    {
+      "id": "fa-reading",
+      "type": "simplified",
+      "title": "The Exact Second of Spring & Gardens of Poetry",
+      "timestamp": "2026-12-31T15:24:35.080Z",
+      "data": "## The Exact Second of Spring & Gardens of Poetry\n\nEvery March, at the **exact astronomical moment of the vernal equinox** — when Earth’s tilt brings equal daylight and darkness across the globe — more than 300 million people across **Iran, Afghanistan, Tajikistan, Kurdistan, Azerbaijan, Uzbekistan, Kazakhstan, and global diaspora neighborhoods** welcome **Nowruz** (`نوروز`, literally *\"New Day\"*)!\n\n### An Astronomical New Year Over 3,000 Years Old\nBecause Nowruz follows the sun’s exact equinox crossing, families count down to the precise minute and second of spring’s arrival — whether it lands at sunrise or midnight! Before the equinox, people spring-clean their homes, mend old disagreements (**Āshtī**, `آشتی`, reconciliation), and arrange a vibrant symbolic table called the **Haft-Sīn** (`هفت‌سین`) featuring seven springtime items starting with the Persian letter **س (Sīn)** — such as sprouted wheatgrass (*sabzeh*), apples (*sīb*), garlic (*sīr*), and sweet sprouted wheat pudding (*samanū*).\n\n### Walled Oasis Gardens That Named \"Paradise\"\nCenturies ago, Persian engineers designed shaded, fragrant courtyard gardens watered by clever underground gravity channels (*qanats*) and divided into four quadrants symbolizing balance. They called a walled garden **Pardis** (`پردیس`, from Old Persian *pairidaēza*, *\"walled around\"*). Greek travelers admired these oasis gardens so much that they borrowed the word as *parádeisos* — giving English the word **paradise**!\n\n### Right-to-Left Script, Surprising Indo-European Cousins\nWhen you look at Persian writing (`نوروز`, `ستاره`, `پردیس`), it flows gracefully from **right to left (←)** using the Arabic alphabet plus **four extra Persian letters** (`پ /p/`, `چ /ch/`, `ژ /zh/`, `گ /g/`). Yet linguists know that writing systems and language families are two separate things: spoken Persian belongs to the **Indo-European family**, making words like **Setāreh** (*star*), **Barādar** (*brother*), **Mādar** (*mother*), and **Nām** (*name*) genuine ancient cousins of English and Sanskrit! And compound words paint vivid pictures: **Hamdelī** (`همدلی`, empathy) combines **ham-** (*together/same*) + **del** (*heart*) — literally *\"being of one heart\"*!",
+      "meta": "Grades 4–7 • Nowruz equinox astronomy, Persian gardens & Indo-European cognates"
+    },
+    {
+      "id": "fa-glossary",
+      "type": "glossary",
+      "title": "Persian & Nowruz Word Bank",
+      "timestamp": "2026-12-31T15:24:35.080Z",
+      "data": [
+        {
+          "term": "Nowruz",
+          "def": "The spring equinox New Year (\"New Day\") celebrated for over 3,000 years across Persian, Afghan, Kurdish, Tajik, and Central Asian communities.",
+          "tier": "Domain-Specific",
+          "pos": "noun",
+          "phoneticSpelling": "noh-ROOZ",
+          "syllables": [
+            "noh",
+            "rooz"
+          ],
+          "stressedSyllable": 1,
+          "example": "Families gather around the Haft-Sīn table to count down to the exact astronomical second of Nowruz.",
+          "translations": {
+            "Farsi": {
+              "term": "نوروز",
+              "definition": "جشن باستانی آغاز بهار و سال نو در لحظه اعتدال بهاری.",
+              "transliteration": "now-ROOZ"
+            }
+          },
+          "etymology": "Combines Persian نو (now, new — cognate with English \"new\"!) + روز (rūz, day) → \"New Day\"!",
+          "roots": [
+            {
+              "root": "نو + روز",
+              "lang": "Persian (Farsi)",
+              "meaning": "new + day → spring equinox new year"
+            }
+          ]
+        },
+        {
+          "term": "Pardis (Paradise Garden)",
+          "def": "A shaded, fragrant walled garden watered by streams and fruit trees — the ancient Persian origin of the English word \"paradise.\"",
+          "tier": "Academic",
+          "pos": "noun",
+          "phoneticSpelling": "par-DEES",
+          "syllables": [
+            "par",
+            "dees"
+          ],
+          "stressedSyllable": 1,
+          "example": "Persian pardis gardens cooled hot desert air with cypress trees, roses, and symmetrical turquoise water channels.",
+          "translations": {
+            "Farsi": {
+              "term": "پردیس",
+              "definition": "باغ سرسبز، خرم و پرگل؛ ریشه واژه انگلیسی پارادایس.",
+              "transliteration": "par-DEES"
+            }
+          },
+          "etymology": "From Old Persian pairidaēza (walled enclosure/garden) → Greek parádeisos → English \"paradise\" — notice the 3-dot Persian letter پ (/p/)!",
+          "roots": [
+            {
+              "root": "pairi- + daēza",
+              "lang": "Old Persian",
+              "meaning": "around + wall → lush walled garden"
+            }
+          ]
+        },
+        {
+          "term": "Haft-Sīn",
+          "def": "A symbolic Nowruz spring tabletop displaying seven natural items whose Persian names begin with the letter س (Sīn), representing renewal, health, and abundance.",
+          "tier": "Domain-Specific",
+          "pos": "noun",
+          "phoneticSpelling": "haft-SEEN",
+          "syllables": [
+            "haft",
+            "seen"
+          ],
+          "stressedSyllable": 1,
+          "example": "Green sprouted wheatgrass (sabzeh) and bright red apples (sīb) brighten the Haft-Sīn display alongside poetry books.",
+          "translations": {
+            "Farsi": {
+              "term": "هفت‌سین",
+              "definition": "سفره نمادین نوروز با هفت چیز که نامشان با حرف «س» آغاز می‌شود.",
+              "transliteration": "haft-SEEN"
+            }
+          },
+          "etymology": "Combines Persian هفت (haft, seven — Indo-European cousin of Greek hepta and English seven!) + سین (the letter Sīn).",
+          "roots": [
+            {
+              "root": "هفت + س",
+              "lang": "Persian (Farsi)",
+              "meaning": "seven + letter Sīn"
+            }
+          ]
+        },
+        {
+          "term": "Setāreh",
+          "def": "A star — central to classical Persian astronomy, poetry, and mathematical sky-charts.",
+          "tier": "Basic",
+          "pos": "noun",
+          "phoneticSpelling": "seh-taa-REH",
+          "syllables": [
+            "seh",
+            "taa",
+            "reh"
+          ],
+          "stressedSyllable": 2,
+          "example": "Astronomer-poet Omar Khayyām calculated the solar year with remarkable precision by tracking the sun and setāreh.",
+          "translations": {
+            "Farsi": {
+              "term": "ستاره",
+              "definition": "جرم آسمانی درخشان در شب؛ هم‌ریشه با واژه انگلیسی استار.",
+              "transliteration": "se-taa-REH"
+            }
+          },
+          "etymology": "Direct Indo-European cousin of English \"star,\" Greek astēr, Latin stella, and Sanskrit tārā!"
+        },
+        {
+          "term": "Mehmān-navāzī",
+          "def": "Warm, gracious hospitality — welcoming visitors generously with steeped saffron tea, fresh fruit, sweets, and genuine warmth.",
+          "tier": "Academic",
+          "pos": "noun",
+          "phoneticSpelling": "meh-mahn na-vaa-ZEE",
+          "syllables": [
+            "meh",
+            "mahn",
+            "na",
+            "vaa",
+            "zee"
+          ],
+          "stressedSyllable": 4,
+          "example": "During the thirteen days of Nowruz, neighbors exchange joyful visits celebrating mehmān-navāzī.",
+          "translations": {
+            "Farsi": {
+              "term": "مهمان‌نوازی",
+              "definition": "پذیرایی گرم، صمیمی و با احترام از مهمانان.",
+              "transliteration": "meh-maan-na-vaa-ZEE"
+            }
+          },
+          "etymology": "Combines مهمان (mehmān, guest) + نوازی (navāzī, cherishing/soothing) — literally \"cherishing the guest\"!"
+        },
+        {
+          "term": "Āshtī",
+          "def": "Reconciliation, making peace after a disagreement, and renewing friendship with a clean slate.",
+          "tier": "Academic",
+          "pos": "noun",
+          "phoneticSpelling": "aash-TEE",
+          "syllables": [
+            "aash",
+            "tee"
+          ],
+          "stressedSyllable": 1,
+          "example": "Before Nowruz arrives, families encourage āshtī so everyone steps into spring without lingering grudges.",
+          "translations": {
+            "Farsi": {
+              "term": "آشتی",
+              "definition": "صلح، دوستی دوباره و کنار گذاشتن دلخوری‌ها.",
+              "transliteration": "aash-TEE"
+            }
+          },
+          "etymology": "A beloved everyday Persian virtue celebrating restorative peace among friends and neighbors."
+        },
+        {
+          "term": "Dānesh",
+          "def": "Knowledge, curiosity, and wisdom gained through study, poetry, and careful observation.",
+          "tier": "Academic",
+          "pos": "noun",
+          "phoneticSpelling": "daa-NESH",
+          "syllables": [
+            "daa",
+            "nesh"
+          ],
+          "stressedSyllable": 1,
+          "example": "Poet Ferdowsi wrote \"Tavānā bovad har keh dānā bovad\" — \"Capable is whoever seeks dānesh (knowledge)!\"",
+          "translations": {
+            "Farsi": {
+              "term": "دانش",
+              "definition": "علم، آگاهی و دانایی که از یادگیری و پژوهش به دست می‌آید.",
+              "transliteration": "daa-NESH"
+            }
+          },
+          "etymology": "Comes from Persian verb دان (dān, to know) — also inside Dānesh-gāh (university, \"place of knowledge\")!",
+          "roots": [
+            {
+              "root": "دان (dān)",
+              "lang": "Persian (Farsi)",
+              "meaning": "know → knowledge, scholar, university"
+            }
+          ]
+        },
+        {
+          "term": "She'r (Poetry)",
+          "def": "Lyrical verse and rhythmic poetry — memorized, recited, and shared around family tables across Persian-speaking cultures.",
+          "tier": "Basic",
+          "pos": "noun",
+          "phoneticSpelling": "SHEHR",
+          "syllables": [
+            "shehr"
+          ],
+          "stressedSyllable": 0,
+          "example": "Books of classical she'r by Hafez, Rumi, Sa'di, and Ferdowsi are treasured family companions during Nowruz.",
+          "translations": {
+            "Farsi": {
+              "term": "شعر",
+              "definition": "سخن موزون و آهنگین برای بیان احساسات، داستان‌ها و اندیشه‌ها.",
+              "transliteration": "shehr"
+            }
+          },
+          "etymology": "Borrowed long ago from Arabic shiʿr and woven into a millennium of world-famous Persian literary classics."
+        },
+        {
+          "term": "Bahār",
+          "def": "Springtime — the season of pink blossoms, green hills, flowing mountain streams, and renewal.",
+          "tier": "Basic",
+          "pos": "noun",
+          "phoneticSpelling": "ba-HAAR",
+          "syllables": [
+            "ba",
+            "haar"
+          ],
+          "stressedSyllable": 1,
+          "example": "Almond blossoms bursting along hillside orchards announce the return of bahār.",
+          "translations": {
+            "Farsi": {
+              "term": "بهار",
+              "definition": "فصل شکوفایی طبیعت، سرسبزی و آغاز سال نو.",
+              "transliteration": "ba-HAAR"
+            }
+          },
+          "etymology": "Shares an ancient Indo-European spring root with Latin vēr (source of English \"vernal equinox\")!"
+        },
+        {
+          "term": "Hamdelī",
+          "def": "Deep empathy and solidarity — feeling in tune with another person’s joy or hardship (\"same-heartedness\").",
+          "tier": "Academic",
+          "pos": "noun",
+          "phoneticSpelling": "ham-deh-LEE",
+          "syllables": [
+            "ham",
+            "deh",
+            "lee"
+          ],
+          "stressedSyllable": 2,
+          "example": "Poet Rumi wrote that hamdelī — sharing one heart — brings people even closer than sharing one language.",
+          "translations": {
+            "Farsi": {
+              "term": "همدلی",
+              "definition": "درک عمیق احساسات دیگران و همراهی صمیمانه با آنان.",
+              "transliteration": "ham-de-LEE"
+            }
+          },
+          "etymology": "Combines هم (ham-, together/same — cousin of Greek sym-!) + دل (del, heart) → literally \"same-heartedness\"!",
+          "roots": [
+            {
+              "root": "هم + دل",
+              "lang": "Persian (Farsi)",
+              "meaning": "together/same + heart → empathy"
+            }
+          ]
+        }
+      ],
+      "meta": "10 RTL Farsi/Persian terms • Indo-European cognates & transliteration"
+    },
+    {
+      "id": "fa-anchor",
+      "type": "anchor-chart",
+      "title": "Persian RTL Script & Indo-European Cousins",
+      "timestamp": "2026-12-31T15:24:35.080Z",
+      "data": {
+        "chartType": "reference",
+        "title": "PERSIAN (FARSI / DARI) SCRIPT & COGNATE MAP",
+        "sections": [
+          {
+            "label": "1. READ RIGHT TO LEFT (←) + FOUR EXTRA LETTERS",
+            "bullets": [
+              "Persian uses the flowing right-to-left Arabic alphabet PLUS four custom letters: پ (/p/), چ (/ch/), ژ (/zh/), گ (/g/)",
+              "Spot 3-dot پ right at the start of پردیس (Pardis → Paradise)!"
+            ]
+          },
+          {
+            "label": "2. SURPRISING INDO-EUROPEAN COUSINS WITH ENGLISH",
+            "bullets": [
+              "نوروز (Nowruz): now (\"new\") + rūz (\"day\") · ستاره (Setāreh) ↔ \"star\"",
+              "پردیس (Pardis) → English \"paradise\" · بهار (Bahār) ↔ \"vernal\" (spring)",
+              "هفت (Haft) ↔ Greek hepta / English \"seven\" · هم (Ham-) ↔ Greek sym- (\"together\")"
+            ]
+          },
+          {
+            "label": "3. NOWRUZ = ASTRONOMICAL VERNAL EQUINOX",
+            "bullets": [
+              "Begins at the exact minute Earth reaches the March spring equinox (equal day & night)",
+              "Celebrated across Iranian, Afghan, Tajik, Kurdish, Azerbaijani, and Central Asian communities!"
+            ]
+          }
+        ]
+      },
+      "meta": "3 visual anchors • RTL Persian letters, Indo-European cognates & equinox STEM"
+    },
+    {
+      "id": "fa-sort",
+      "type": "concept-sort",
+      "title": "Sort Spring Equinox, Gardens & Poetry (Persian Heritage)",
+      "timestamp": "2026-12-31T15:24:35.080Z",
+      "data": {
+        "categories": [
+          {
+            "id": "fa-cat-spring",
+            "label": "Equinox, Astronomy & Spring",
+            "color": "bg-emerald-500"
+          },
+          {
+            "id": "fa-cat-garden",
+            "label": "Gardens, Poetry & Knowledge",
+            "color": "bg-sky-500"
+          },
+          {
+            "id": "fa-cat-heart",
+            "label": "Hospitality, Empathy & Peace",
+            "color": "bg-amber-500"
+          }
+        ],
+        "items": [
+          {
+            "id": "fa-s1",
+            "content": "Counting down to the exact minute of the March spring equinox to celebrate the New Day (Nowruz / نوروز).",
+            "categoryId": "fa-cat-spring",
+            "explanation": "Nowruz begins at the exact astronomical instant of the vernal equinox."
+          },
+          {
+            "id": "fa-s2",
+            "content": "Arranging seven springtime items starting with the letter س — wheatgrass, apples, and sweet pudding (Haft-Sīn / هفت‌سین).",
+            "categoryId": "fa-cat-spring",
+            "explanation": "The Haft-Sīn table celebrates seven symbolic gifts of spring renewal."
+          },
+          {
+            "id": "fa-s3",
+            "content": "Watching almond blossoms open under bright night stars as winter melts away (Bahār / بهار & Setāreh / ستاره).",
+            "categoryId": "fa-cat-spring",
+            "explanation": "Bahār (spring) and Setāreh (star) tie seasonal renewal to the night sky."
+          },
+          {
+            "id": "fa-s4",
+            "content": "Designing a shaded courtyard with cypress trees, roses, and symmetrical water channels (Pardis / پردیس).",
+            "categoryId": "fa-cat-garden",
+            "explanation": "Persian Pardis gardens inspired both oasis engineering and the English word \"paradise.\""
+          },
+          {
+            "id": "fa-s5",
+            "content": "Reading classical couplets by Hafez, Rumi, or Sa'di aloud together after dinner (She'r / شعر).",
+            "categoryId": "fa-cat-garden",
+            "explanation": "Poetry (She'r) is a vibrant everyday bridge for storytelling and reflection."
+          },
+          {
+            "id": "fa-s6",
+            "content": "Investigating solar calendars and sharing discoveries across a community library (Dānesh / دانش).",
+            "categoryId": "fa-cat-garden",
+            "explanation": "Dānesh honors lifelong curiosity, science, and shared learning."
+          },
+          {
+            "id": "fa-s7",
+            "content": "Pouring fragrant saffron tea and offering fresh pomegranates and sweets to visiting neighbors (Mehmān-navāzī / مهمان‌نوازی).",
+            "categoryId": "fa-cat-heart",
+            "explanation": "Mehmān-navāzī literally means \"cherishing the guest.\""
+          },
+          {
+            "id": "fa-s8",
+            "content": "Reaching out to forgive a disagreement and start spring fresh as friends (Āshtī / آشتی).",
+            "categoryId": "fa-cat-heart",
+            "explanation": "Āshtī celebrates reconciliation and renewing trust."
+          },
+          {
+            "id": "fa-s9",
+            "content": "Listening with deep empathy so a classmate knows your heart stands beside theirs (Hamdelī / همدلی).",
+            "categoryId": "fa-cat-heart",
+            "explanation": "Hamdelī combines ham- (same/together) + del (heart) — literally \"same-heartedness\"!"
+          }
+        ]
+      },
+      "meta": "3 comparative categories • 9 cards with built-in Why? explanations"
+    },
+    {
+      "id": "fa-frames",
+      "type": "sentence-frames",
+      "title": "Nowruz & Linguistics Talk Frames",
+      "timestamp": "2026-12-31T15:24:35.080Z",
+      "data": {
+        "mode": "list",
+        "items": [
+          {
+            "text": "Even though Persian writes right-to-left like Arabic, words like ____ and ____ reveal its Indo-European kinship with English.",
+            "studyKey": "ie-cognate"
+          },
+          {
+            "text": "Astronomically, Nowruz begins at the exact moment of the ____, which explains why ____.",
+            "studyKey": "equinox"
+          },
+          {
+            "text": "Inside the compound word ____, the part ____ combines with ____ to mean ____.",
+            "studyKey": "compound"
+          },
+          {
+            "text": "One way to practice Hamdelī (same-heartedness) or Āshtī (reconciliation) in our school community is ____.",
+            "studyKey": "community"
+          }
+        ],
+        "rubric": "| Criteria | 1 — Beginning | 3 — Proficient | 5 — Cultural Astronomer & Linguist |\n|---|---|---|---|\n| Script vs. Family | Notes RTL direction | Distinguishes writing system from language family | Cites 2+ Indo-European cognates accurately |\n| Astronomical & Cultural Fit | Names Nowruz | Connects vernal equinox and regional diversity | Integrates astronomy, poetry, and community ethics clearly |"
+      },
+      "meta": "4 Grades 4–7 talk/write frames"
+    },
+    {
+      "id": "fa-memory",
+      "type": "memory-aid",
+      "title": "Remember Persian Script vs. Language Family",
+      "timestamp": "2026-12-31T15:24:35.080Z",
+      "data": {
+        "schemaVersion": 2,
+        "title": "Remember Persian Script vs. Language Family",
+        "instructions": "Two quick memory hooks for Persian cognates and RTL script clues!",
+        "selectionMode": "manual",
+        "selectedTypes": [
+          "chunking",
+          "acronym-acrostic"
+        ],
+        "authorshipMode": "scaffolded",
+        "reflectionLevel": "quick",
+        "reasoningRequired": false,
+        "sourceExcerpt": "Persian writes right-to-left with 4 extra letters (پ چ ژ گ) yet belongs to the Indo-European family: Nowruz (new day), Setareh (star), Pardis (paradise), Hamdeli (same heart).",
+        "lessonRef": {
+          "resourceId": "fa-reading",
+          "title": "The Exact Second of Spring & Gardens of Poetry"
+        },
+        "cards": [
+          {
+            "id": "fa-ma-coat",
+            "target": "Remembering that writing script and spoken language family are two different things",
+            "essentialFacts": [
+              "Persian uses an adapted right-to-left script with پ چ ژ گ.",
+              "Spoken Persian is Indo-European (cousin of English and Sanskrit)."
+            ],
+            "factLocked": true,
+            "factVerified": false,
+            "type": "chunking",
+            "mode": "scaffolded",
+            "aiExample": "Think of an alphabet like a coat a language wears! Persian wears a flowing RTL coat (with 4 custom buttons پ چ ژ گ), while underneath its words (Setāreh = star, Now = new) are cousins of English!",
+            "mapping": "Separating \"writing system\" from \"language family\" unlocks linguistics worldwide.",
+            "scaffoldStarter": "Persian wears a ____ script coat, yet words like ____ show it is an ____ cousin of English!",
+            "scaffoldSteps": [
+              "Spot 3-dot پ at the right start of پردیس (Pardis).",
+              "Compare ستاره (Setāreh) aloud with English \"star\"!"
+            ],
+            "coachPrompts": [
+              "What other languages share an alphabet even though they belong to different language families?"
+            ],
+            "studentPrompt": "Name two English–Persian cognate pairs you can hear right away.",
+            "reasoningPrompt": "Why do neighboring cultures often borrow each other’s writing systems?",
+            "hookFact": {
+              "text": "Persian adds 4 custom letters (پ چ ژ گ) to the RTL alphabet while belonging to the Indo-European language family.",
+              "sourceTitle": "The Exact Second of Spring & Gardens of Poetry"
+            }
+          },
+          {
+            "id": "fa-ma-compounds",
+            "target": "Building compound words: Now-ruz (new day) and Ham-del-i (same-heartedness)",
+            "essentialFacts": [
+              "Now (new) + rūz (day) = Nowruz.",
+              "Ham (together/same) + del (heart) = Hamdelī."
+            ],
+            "factLocked": true,
+            "factVerified": false,
+            "type": "acronym-acrostic",
+            "mode": "scaffolded",
+            "aiExample": "N-P-H: Nowruz (New Day equinox), Pardis (Paradise walled garden), Hamdelī (Same-hearted empathy)!",
+            "mapping": "Compound word parts make multi-syllable Persian words memorable and logical.",
+            "scaffoldStarter": "Inside ____, the parts ____ + ____ build the meaning ____.",
+            "scaffoldSteps": [
+              "Split نوروز into نو (new) + روز (day).",
+              "Split همدلی into هم (same) + دل (heart)."
+            ],
+            "coachPrompts": [
+              "How does Persian ham- (\"together\") compare with Greek sym- (\"together\") in Symphony?"
+            ],
+            "studentPrompt": "Write one sentence comparing Hamdelī with Karuṇā or Chesed.",
+            "reasoningPrompt": "Why do so many world languages build empathy words around the word \"heart\"?",
+            "hookFact": {
+              "text": "Hamdelī combines ham- (same/together) and del (heart) to express empathy.",
+              "sourceTitle": "The Exact Second of Spring & Gardens of Poetry"
+            }
+          }
+        ]
+      },
+      "meta": "Grades 4–7 • 2 UDL memory cues"
+    },
+    {
+      "id": "fa-quiz",
+      "type": "quiz",
+      "title": "Nowruz, Poetry & Persian Roots Check-In",
+      "timestamp": "2026-12-31T15:24:35.080Z",
+      "data": {
+        "questions": [
+          {
+            "type": "mcq",
+            "question": "What exact astronomical event marks the start of Nowruz (نوروز — \"New Day\") each year?",
+            "options": [
+              "The hottest afternoon of midsummer when shadows disappear completely",
+              "The exact minute of the March vernal equinox when day and night balance in length",
+              "The first winter snowstorm recorded in the high Zagros mountain passes",
+              "The twelfth full moon following the autumn wheat harvest every November"
+            ],
+            "correctAnswer": "The exact minute of the March vernal equinox when day and night balance in length",
+            "conceptLabel": "Vernal equinox astronomy",
+            "studyKey": "nowruz-equinox",
+            "optionFeedback": [
+              "That describes the summer solstice rather than the spring equinox.",
+              "Yes! Nowruz begins at the exact astronomical instant of the March vernal equinox!",
+              "Nowruz welcomes spring’s astronomical arrival, not winter snowfall.",
+              "Nowruz follows the solar equinox rather than a lunar full-moon count."
+            ]
+          },
+          {
+            "type": "mcq",
+            "question": "Which everyday English word grew from the Old Persian walled garden word Pardis (پردیس / pairidaēza)?",
+            "options": [
+              "Library",
+              "Compass",
+              "Paradise",
+              "Pyramid"
+            ],
+            "correctAnswer": "Paradise",
+            "conceptLabel": "Pardis-Paradise etymology",
+            "studyKey": "pardis-etymology",
+            "optionFeedback": [
+              "Library comes from Latin liber (book).",
+              "Compass comes from Latin roots meaning \"measure together.\"",
+              "Yes! Greek travelers borrowed Persian pairidaēza / Pardis as parádeisos → English \"paradise\"!",
+              "Pyramid entered Greek from ancient Egyptian architecture."
+            ]
+          },
+          {
+            "type": "mcq",
+            "question": "What does comparing Persian Setāreh (\"star\") and English \"star\" show linguists even though Persian writes right-to-left?",
+            "options": [
+              "Writing direction always forces two spoken languages into the exact same family",
+              "Persian borrowed every everyday nature word from modern English television",
+              "Persian has no vowels or consonants in common with any other Asian language",
+              "A language’s writing script and its spoken language family are separate — Persian and English share ancient Indo-European roots"
+            ],
+            "correctAnswer": "A language’s writing script and its spoken language family are separate — Persian and English share ancient Indo-European roots",
+            "conceptLabel": "Script vs language family",
+            "studyKey": "ie-kinship",
+            "optionFeedback": [
+              "Languages often adopt neighboring scripts without changing their spoken language family.",
+              "Setāreh, Barādar, and Mādar are thousands of years old — ancient Indo-European cognates!",
+              "Persian shares deep Indo-European roots with Sanskrit, Hindi, Greek, Latin, and English.",
+              "Yes! Distinguishing writing script from spoken language family is a major linguistic insight!"
+            ]
+          },
+          {
+            "type": "mcq",
+            "question": "What two meaningful parts build the Persian empathy word Hamdelī (همدلی)?",
+            "options": [
+              "Ham- (\"together / same\") + del (\"heart\") → literally \"same-heartedness\"",
+              "Haft (\"seven\") + sīn (\"the letter S\") → seven springtime fruits",
+              "Now (\"new\") + rūz (\"day\") → the first sunrise of spring",
+              "Dān (\"know\") + gāh (\"place\") → a university campus"
+            ],
+            "correctAnswer": "Ham- (\"together / same\") + del (\"heart\") → literally \"same-heartedness\"",
+            "conceptLabel": "Hamdeli compound",
+            "studyKey": "hamdeli-parts",
+            "optionFeedback": [
+              "Yes! Ham- (together/same) + del (heart) expresses heartfelt empathy and solidarity!",
+              "Haft + Sīn builds Haft-Sīn, the symbolic Nowruz table.",
+              "Now + rūz builds Nowruz (\"New Day\").",
+              "Dān + gāh builds Dānesh-gāh (university)."
+            ]
+          }
+        ],
+        "reflections": [
+          {
+            "text": "What surprised you most about discovering that right-to-left Persian shares ancient word cousins like Setāreh (star) and Pardis (paradise) with English?"
+          }
+        ]
+      },
+      "meta": "4 balanced MCQs + 1 reflection • NCSS C3 + STEM check"
+    },
+    {
+      "id": "fa-faq",
+      "type": "faq",
+      "title": "Questions Students Ask About Persian & Nowruz",
+      "timestamp": "2026-12-31T15:24:35.080Z",
+      "data": [
+        {
+          "question": "Are Farsi, Dari, and Tajik completely different languages?",
+          "answer": "They are closely related regional varieties of the Persian language — somewhat like American, British, and Australian English (with Tajik written in the Cyrillic alphabet in Tajikistan, while Farsi in Iran and Dari in Afghanistan use the Perso-Arabic script)!"
+        },
+        {
+          "question": "Is Nowruz a religious holiday or a cultural seasonal festival?",
+          "answer": "Nowruz is rooted in ancient Iranian spring-equinox heritage and is celebrated joyfully across many diverse faiths and secular communities — including Muslims, Zoroastrians, Bahá’ís, Persian Jews, Christians, and families of many backgrounds across West and Central Asia!"
+        },
+        {
+          "question": "Why does the Persian letter پ (Pe) have three dots underneath while Arabic ب (Ba) has one?",
+          "answer": "Arabic does not use a /p/ sound, so Persian speakers cleverly added two extra dots under ب to invent پ (/p/) — along with چ (/ch/), ژ (/zh/), and گ (/g/) — tailoring the alphabet cleanly to Persian sounds!"
+        }
+      ],
+      "meta": "3 linguistic & cultural FAQs"
+    },
+    {
+      "id": "fa-challenge",
+      "type": "applied-challenge",
+      "title": "Design a \"Nowruz Equinox & Cognate Garden\" Poster",
+      "timestamp": "2026-12-31T15:24:35.080Z",
+      "data": {
+        "schemaVersion": 6,
+        "title": "Design a \"Nowruz Equinox & Cognate Garden\" Poster",
+        "instructions": "Design an illuminated garden-courtyard poster connecting the vernal equinox science of Nowruz with 2 Persian words (in RTL Farsi + transliteration), 1 Indo-European cognate bridge, and 1 welcoming spring action (like Āshtī or Hamdelī).",
+        "selectionMode": "manual",
+        "family": "design",
+        "fitReason": "Combining equinox astronomy with Persian Indo-European etymology and garden engineering creates a memorable interdisciplinary NCSS C3 + NGSS showcase.",
+        "agencyMode": "co-framed",
+        "scope": "compact",
+        "brief": {
+          "family": "design",
+          "context": "Your school science & world cultures fair is featuring an exhibit on how different calendars track Earth’s seasons.",
+          "role": "Equinox & Language Exhibit Curator",
+          "audience": "Grades 4–7 students, science teachers, and families",
+          "drivingQuestion": "How do astronomy, garden design, and Indo-European word roots come together in Nowruz?",
+          "seedDirection": "Sketch a four-quadrant Pardis garden diagram showing the March equinox, two RTL Persian terms, one cognate pair with English, and one community peace habit.",
+          "lockedLessonFacts": [
+            "Nowruz begins at the exact astronomical instant of the March vernal equinox.",
+            "Persian writes right-to-left with 4 custom letters (پ چ ژ گ) yet belongs to the Indo-European family.",
+            "Nowruz is celebrated across Iranian, Afghan, Tajik, Kurdish, Azerbaijani, and Central Asian communities."
+          ],
+          "openQuestions": [
+            "Which symbolic Haft-Sīn element connects best to spring biology?",
+            "How can you visually show the difference between a writing script and a language family?"
+          ],
+          "stakeholders": [
+            "Students studying Earth seasons and world languages",
+            "Persian, Afghan, Kurdish, and Central Asian heritage families"
+          ],
+          "criteria": [
+            "Accurately explains equinox astronomy",
+            "Includes accurate RTL Farsi + transliteration + cognate bridge",
+            "Honors multi-country cultural diversity of Nowruz"
+          ],
+          "constraints": [
+            "One illustrated poster, digital slide, or short audio museum card"
+          ],
+          "deliverable": "One \"Nowruz Equinox & Cognate Garden\" Poster.",
+          "factLocked": true,
+          "factVerified": false
+        },
+        "supports": {
+          "parallelExample": {
+            "context": "A 6th grader drew a turquoise four-part courtyard garden.",
+            "move": "They labeled earth’s equal day/night tilt at the equinox, showed پردیس (Pardis → Paradise) with 3-dot پ highlighted, and wrote a note on practicing Āshtī before spring break.",
+            "whyItHelps": "Viewers grasp astronomy, linguistics, and empathy in a single clean glance."
+          },
+          "frameStarter": "At the March vernal equinox, Nowruz (نوروز) connects Earth’s orbit with ____, while the Persian word ____ links directly to English ____.",
+          "frameChoices": [
+            "Pardis (پردیس) → Paradise",
+            "Setāreh (ستاره) → Star",
+            "Hamdelī (همدلی) → Same-Heartedness"
+          ],
+          "coachPrompts": [
+            "Did you verify your RTL Persian letters flow cleanly right-to-left?",
+            "Did you mention multiple regions/communities that celebrate Nowruz?"
+          ]
+        },
+        "coachHint": "Equinox diagram + 2 RTL Farsi terms + 1 English cognate + 1 spring peace action!",
+        "sourceExcerpt": "Every March, at the exact astronomical moment of the vernal equinox, more than 300 million people across West and Central Asia welcome Nowruz.",
+        "lessonRef": {
+          "resourceId": "fa-reading",
+          "title": "The Exact Second of Spring & Gardens of Poetry"
+        }
+      },
+      "meta": "Grades 4–7 • Interdisciplinary equinox & linguistics challenge"
+    },
+    {
+      "id": "fa-udl-advice",
+      "type": "udl-advice",
+      "title": "NCSS C3 Persian & Central Asian UDL Guide",
+      "timestamp": "2026-12-31T15:24:35.080Z",
+      "data": "> **⏳ Review Gate — Awaiting Cultural Broker & Native Translator Review**\n> This AlloPack is an unverified AI-assisted draft awaiting review by **Persian / Iranian, Afghan, Kurdish or Central Asian Cultural Broker; Native Farsi / Dari Translator & Linguist; NCSS C3 World Cultures / Astronomy Educator**.\n> **Before classroom use, confirm:**\n> - Confirm inclusive framing of Nowruz across Iranian, Afghan, Tajik, Kurdish, Azerbaijani, and Central Asian communities.\n> - Verify Farsi (Persian) Unicode spelling (including Persian ye ی and kaf ک, plus zero-width non-joiner where standard in هفت‌سین).\n> - Confirm Indo-European cognate notes (Pardis/Paradise, Setāreh/Star, Barādar/Brother, Mādar/Mother) and natural Farsi definitions.\n> - Review upcoming Persian Miniature & Turquoise Tilework artwork brief before generating illustrations.\n\n## Educator Guide — Persian & Nowruz Traditions (Grades 4–7)\n\n- **Distinguish script from family:** Highlight how Persian (Farsi/Dari) uses an adapted RTL Perso-Arabic script while sharing deep Indo-European roots with English, Greek, and Sanskrit.\n- **RTL Games Ready:** Matching, Memory Pairs, Student Bingo, and Bilingual Crossword all render RTL Farsi cleanly with English clues by default and toggleable transliteration.",
+      "meta": "NCSS C3 + RTL Farsi UDL teacher note"
+    }
+  ]
+}

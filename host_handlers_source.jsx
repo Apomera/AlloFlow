@@ -15219,6 +15219,8 @@ const handleLoadProject = (e, loadOptions) => {
         setSelectedLanguages: __d.setSelectedLanguages,
         setExportConfig: __d.setExportConfig,
         setPersistedLessonDNA: __d.setPersistedLessonDNA,
+        setLoadedPackReviewGate: __d.setLoadedPackReviewGate,
+        setReviewGateDismissed: __d.setReviewGateDismissed,
         restoreProjectSource: lessonDNA => {
             // Replacing the open source does not erase saved teacher preferences.
             __d.setPersistedLessonDNAState(lessonDNA);
@@ -15556,7 +15558,15 @@ const handleRetryGlossaryTranslation = async (index, lang) => {
       const row = Array.isArray(translated?.data) ? translated.data[0] : null;
       const map = row && row.translations && typeof row.translations === 'object' ? row.translations : {};
       const found = Object.keys(map).find(key => key.toLowerCase() === String(lang).toLowerCase());
-      const value = found && typeof map[found] === 'string' ? map[found].trim() : '';
+      const rawVal = found ? map[found] : null;
+      let value = null;
+      if (typeof rawVal === 'string') {
+        value = rawVal.trim();
+      } else if (rawVal && typeof rawVal === 'object' && !Array.isArray(rawVal)) {
+        const hasPart = [rawVal.term, rawVal.word, rawVal.definition, rawVal.def, rawVal.meaning, rawVal.text, rawVal.translation]
+          .some(part => typeof part === 'string' && part.trim());
+        if (hasPart) value = rawVal;
+      }
       if (!value) return { ok: false, reason: 'failed' };
       const saved = task.commit(entry => ({ translations: { ...(entry.translations || {}), [lang]: value }, translationSource: { ...(entry.translationSource || {}), [lang]: fingerprint(entry) } }));
       return saved ? { ok: true } : { ok: false, reason: 'changed' };

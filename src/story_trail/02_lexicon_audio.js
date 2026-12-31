@@ -10,6 +10,7 @@
     glossary: 'packets_story_trail_glossary.js',
     listening: 'packets_story_trail_listening.js',
     listening_ext: 'packets_story_trail_listening_ext.js',
+    passages_ext: 'packets_story_trail_passages_ext.js',
     books: 'packets_story_trail_books.js',
     harbor: 'packets_story_trail_harbor.js',
     oren: 'packets_story_trail_oren.js',
@@ -8403,6 +8404,21 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
     read28: 'rc:details',
     read29: 'rc:sequence',
     read30: 'rc:sequence',
+    read31: 'rc:details',
+    read32: 'rc:details',
+    read33: 'rc:character',
+    read34: 'rc:sequence',
+    read35: 'rc:setting',
+    read36: 'rc:cause_effect',
+    read37: 'rc:cause_effect',
+    read38: 'rc:cause_effect',
+    read39: 'rc:main_idea',
+    read40: 'rc:sequence',
+    read41: 'rc:evidence',
+    read42: 'rc:cause_effect',
+    read43: 'rc:main_idea',
+    read44: 'rc:inference',
+    read45: 'rc:main_idea',
     sentence1: 'rc:cause_effect',
     sentence2: 'rc:compare',
     sentence3: 'rc:cause_effect',
@@ -9706,8 +9722,201 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
     'garden:watered': 'Gentle valley rain watered your garden after your walk! Check your plots to see how much your plants grew.',
     'garden:harvest': 'Wonderful harvest! Your blooming flower is in your basket, ready to share with a neighbor or craft into a keepsake.',
     'garden:notice_howto': 'Check the Village Notice Board for calm, no-rush favors from your neighbors. Claim ready favors to earn bonus seeds for your garden.',
-    'garden:notice_claim': 'Favor complete! Your neighbor tucked a fresh bonus seed right into your Story Garden pouch.'
+    'garden:notice_claim': 'Favor complete! Your neighbor tucked a fresh bonus seed right into your Story Garden pouch.',
+    'garden:craft:pressed-garland': 'Your Pressed Flower Garland brightens the cottage rafters with dried valley blooms from your garden.',
+    'garden:craft:herbal-kettle': 'Your copper Herbal Tea Kettle is steeping warm valley herbs right on the cottage shelf.',
+    'garden:craft:starlight-bouquet': 'Your Starlight Lantern Bouquet glows softly beside the bookshelf with harvested blossoms.',
+    'garden:blend_rail': 'Slide the bead smoothly from left to right to hear each sound and blend them into one whole word.'
   };
+  var GARDEN_KEEPSAKE_NOTES = {
+    'pressed-garland': 'Pressed Flower Garland · Woven from your harvested valley blooms and hung across the cottage rafters.',
+    'herbal-kettle': 'Herbal Tea Kettle · Steeping warm valley herbs by the cottage shelf.',
+    'starlight-bouquet': 'Starlight Lantern Bouquet · Glowing softly with harvested blossoms beside the bookshelf.'
+  };
+  var NEXT_SKILL_PATHWAY = {
+    phonics: [
+      { id: 'cvc', label: 'Short vowels (CVC)', title: 'Digraphs sh / ch', words: 'ship, chip, shop, chop, chin, shut, thin, chat', reason: 'You mastered short-vowel blending — try two letters that make one sound next.' },
+      { id: 'digraphs', label: 'Digraphs sh / ch', title: 'Two sounds of th', words: 'thin, this, bath, then, moth, them, path, that', reason: 'You nailed sh and ch — explore voiced and unvoiced th next.' },
+      { id: 'twoTh', label: 'Two sounds of th', title: 'Beginning blends', words: 'frog, flag, sled, drum, clap, crab, twig, swim', reason: 'Ready to blend two consonants together at the start of a word.' },
+      { id: 'blends', label: 'Beginning blends', title: 'Silent e · Long vowels', words: 'cake, bike, home, tube, cape, kite, note, flute', reason: 'See how a quiet final e makes the vowel say its name.' },
+      { id: 'silentE', label: 'Silent e', title: 'Vowel teams', words: 'rain, train, boat, coat, seed, tree, leaf, team', reason: 'Step up to two-letter vowel teams that work together.' },
+      { id: 'vowelTeams', label: 'Vowel teams', title: 'R-controlled vowels', words: 'star, barn, fork, corn, bird, fern, curl, turn', reason: 'Discover how r changes the sound of the vowel beside it.' },
+      { id: 'rControlled', label: 'R-controlled vowels', title: 'Diphthongs ou / oi / ow', words: 'cloud, house, coin, boil, toy, boy, owl, town', reason: 'Try sliding vowel sounds like ou, oi, and ow.' },
+      { id: 'diphthongs', label: 'Diphthongs', title: 'Two-syllable everyday words', words: 'basket, sunset, picnic, napkin, rabbit, window, pencil, turtle', reason: 'Stretch your skills to scooping two-syllable words.' },
+      { id: 'multisyllabic', label: 'Two-syllable words', title: 'Compound words', words: 'rainbow, raincoat, snowman, sunrise, backpack, moonlight, playground, sunflower', reason: 'Combine two whole words into big compound words.' }
+    ],
+    math: [
+      { id: 'make10', label: 'Make 10 partners', title: 'Bridge to 10', words: '8 + 5, 9 + 4, 7 + 6, 8 + 7, 9 + 6, 7 + 5', reason: 'You know make-10 partners — use them to bridge past 10.' },
+      { id: 'bridge10', label: 'Bridge to 10', title: 'Teen subtraction', words: '14 - 6, 15 - 7, 13 - 5, 16 - 8, 12 - 4, 17 - 9', reason: 'Apply your ten-frame sense to subtracting back through 10.' },
+      { id: 'teenSub', label: 'Teen subtraction', title: 'Multiplication arrays', words: '3 × 4, 4 × 5, 6 × 3, 5 × 6, 4 × 7, 3 × 8', reason: 'Build equal rows and skip-count to multiply.' },
+      { id: 'mulArrays', label: 'Multiplication arrays', title: 'Equal-sharing division', words: '12 ÷ 3, 15 ÷ 5, 18 ÷ 3, 20 ÷ 4, 24 ÷ 6, 16 ÷ 4', reason: 'Use your array facts in reverse to share dots into equal trays.' },
+      { id: 'divShare', label: 'Equal-sharing division', title: 'Fraction strips', words: '1/2, 2/4, 3/4, 1/3, 2/3, 3/6', reason: 'See how equal shares become fraction parts of a whole.' },
+      { id: 'fractions', label: 'Fraction strips', title: 'Telling time on the clock', words: '3:00, 3:30, 4:15, 6:45, 7:15, 9:30', reason: 'Connect halves and quarters to reading clock faces.' }
+    ],
+    vocab: [
+      { id: 'everyday', label: 'Everyday vocabulary', title: 'Valley explorer words', words: 'harvest, meadow, lantern, harbor, compass, shelter', reason: 'Grow your word bank with rich story-world vocabulary.' },
+      { id: 'valley', label: 'Valley explorer words', title: 'Academic vocabulary', words: 'observe, compare, predict, explain, describe, evidence', reason: 'Step into classroom thinking words used across reading and science.' },
+      { id: 'academic', label: 'Academic vocabulary', title: 'Word parts · Prefixes & suffixes', words: 'unhappy, careful, preview, replay, hopeful, unlock', reason: 'Unlock big words by spotting prefixes and suffixes.' }
+    ]
+  };
+  function detectSkillStepId(subject, wordsArr, titleStr) {
+    var words = (Array.isArray(wordsArr) ? wordsArr : []).map(function (w) { return String(w || '').trim().toLowerCase(); }).filter(Boolean);
+    var title = String(titleStr || '').toLowerCase();
+    if (subject === 'math') {
+      if (words.some(function (w) { return /^\d{1,2}:\d{2}$/.test(w); })) return 'clocks';
+      if (words.some(function (w) { return /^\d+\/\d+$/.test(w); })) return 'fractions';
+      if (words.some(function (w) { return /[÷/]/.test(w); })) return 'divShare';
+      if (words.some(function (w) { return /[×x*]/i.test(w); })) return 'mulArrays';
+      if (words.some(function (w) { return /[-−]/.test(w); })) return 'teenSub';
+      if (words.some(function (w) {
+        var m = w.match(/^(\d+)\s*\+\s*(\d+)$/);
+        return m && (Number(m[1]) + Number(m[2]) > 10);
+      }) || /bridge/.test(title)) return 'bridge10';
+      return 'make10';
+    }
+    if (subject === 'vocab') {
+      if (words.some(function (w) { return /^(observe|compare|predict|explain|describe|evidence|analyze|measure)$/.test(w); }) || /academic/.test(title)) return 'academic';
+      if (words.some(function (w) { return /^(unhappy|careful|preview|replay|hopeful|unlock|rebuild|careless|kindness)$/.test(w) || /^(un|re|dis|mis)[a-z]{3,}|[a-z]{3,}(ful|less|ness)$/.test(w); }) || /prefix|morph|part/.test(title)) return 'morph';
+      if (words.some(function (w) { return /^(harvest|meadow|lantern|harbor|compass|shelter)$/.test(w); }) || /valley/.test(title)) return 'valley';
+      return 'everyday';
+    }
+    if (words.some(function (w) { return /^(rainbow|raincoat|snowman|sunrise|backpack|moonlight|playground|sunflower)$/.test(w); }) || /compound/.test(title)) return 'compound';
+    if (words.some(function (w) { return w.length >= 6 && /[aeiouy][^aeiouy]+[aeiouy]/.test(w); }) || /syllable/.test(title)) return 'multisyllabic';
+    if (words.some(function (w) { return /(ou|oi|oy|ow)/.test(w); }) || /diphthong/.test(title)) return 'diphthongs';
+    if (words.some(function (w) { return /(ar|or|er|ir|ur)/.test(w); }) || /r-control/.test(title)) return 'rControlled';
+    if (words.some(function (w) { return /(ai|ay|ea|ee|oa|oe|igh)/.test(w); }) || /vowel team/.test(title)) return 'vowelTeams';
+    if (words.some(function (w) { return /^[a-z]+[aeiou][^aeiou]e$/.test(w); }) || /silent e/.test(title)) return 'silentE';
+    if (words.some(function (w) { return /^(bl|br|cl|cr|dr|fl|fr|gl|gr|pl|pr|sc|sk|sl|sm|sn|sp|st|sw|tr|tw)/.test(w); }) || /blend/.test(title)) return 'blends';
+    if (words.some(function (w) { return /\b(this|that|then|them|thin|moth|bath|path)\b/.test(w); }) || /two sounds of th/.test(title)) return 'twoTh';
+    if (words.some(function (w) { return /(sh|ch|th|wh|ck)/.test(w); }) || /digraph/.test(title)) return 'digraphs';
+    return 'cvc';
+  }
+  function computeNextSkillSuggestion(cottage, currentConfig, run, opts) {
+    var o = opts && typeof opts === 'object' ? opts : {};
+    if (o.fixedPath || o.offlineStudent || o.locked) return null;
+    var sum = o.summary || (cottage && Array.isArray(cottage.log) && cottage.log[0]) || null;
+    if (!sum) return null;
+    var pct = typeof sum.firstTryPct === 'number' ? sum.firstTryPct : null;
+    var tricky = Array.isArray(sum.reviewWords) ? sum.reviewWords : [];
+    if (pct === null || pct < 85 || tricky.length > 0) return null;
+    var subj = (run && run.subject) || (currentConfig && currentConfig.subject) || sum.subject || 'phonics';
+    if (subj !== 'phonics' && subj !== 'math' && subj !== 'vocab') subj = 'phonics';
+    var chain = NEXT_SKILL_PATHWAY[subj];
+    if (!Array.isArray(chain) || !chain.length) return null;
+    var curWords = (run && Array.isArray(run.words) && run.words.length) ? run.words : (Array.isArray(sum.words) ? sum.words : []);
+    var curTitle = (run && run.title) || (currentConfig && currentConfig.title) || sum.title || '';
+    var stepId = detectSkillStepId(subj, curWords, curTitle);
+    var match = chain.find(function (step) { return step.id === stepId; });
+    if (!match) return null;
+    var curSet = Object.create(null);
+    curWords.forEach(function (w) { curSet[String(w || '').trim().toLowerCase()] = true; });
+    var nextWordsArr = match.words.split(/[,;]+/).map(function (w) { return w.trim().toLowerCase(); }).filter(Boolean);
+    var overlap = nextWordsArr.filter(function (w) { return !!curSet[w]; }).length;
+    if (nextWordsArr.length && overlap >= nextWordsArr.length) return null;
+    return {
+      id: match.id,
+      subject: subj,
+      currentLabel: match.label,
+      title: match.title,
+      words: match.words,
+      reason: match.reason,
+      firstTryPct: pct
+    };
+  }
+  function computeWordKaraokeSchedule(wordsOrText, durationSec) {
+    var tokens = [];
+    if (Array.isArray(wordsOrText)) {
+      tokens = wordsOrText.map(function (item) {
+        if (typeof item === 'string') return item.trim();
+        if (item && typeof item.textContent === 'string') return item.textContent.trim();
+        return '';
+      });
+    } else if (typeof wordsOrText === 'string') {
+      tokens = (wordsOrText.match(/[A-Za-z0-9'-]+[,.;:!?—-]?/g) || []).map(function (t) { return t.trim(); });
+    }
+    if (!tokens.length) return [];
+    var weights = tokens.map(function (tok) {
+      var clean = tok.replace(/[^A-Za-z0-9]/g, '');
+      var vowelGroups = (clean.toLowerCase().match(/[aeiouy]+/g) || []).length;
+      var sylEst = Math.max(1, vowelGroups);
+      var lenBoost = clean.length > 6 ? 0.35 : (clean.length <= 2 ? -0.15 : 0);
+      var pause = /[.!?—]$/.test(tok) ? 0.75 : (/[,;:]$/.test(tok) ? 0.45 : 0);
+      return Math.max(0.55, sylEst * 0.72 + lenBoost + pause);
+    });
+    var totalW = weights.reduce(function (a, b) { return a + b; }, 0) || 1;
+    var durMs = (typeof durationSec === 'number' && isFinite(durationSec) && durationSec > 0.15)
+      ? Math.round(durationSec * 1000)
+      : Math.max(600, Math.round(totalW * 340));
+    var out = [];
+    var acc = 0;
+    for (var i = 0; i < weights.length; i++) {
+      out.push(Math.round((acc / totalW) * durMs));
+      acc += weights[i];
+    }
+    return out;
+  }
+  var FLUENCY_RUBRIC_ITEMS = [
+    { id: 'accuracy', label: 'Accurate words', prompt: 'I read almost every word cleanly without guessing.' },
+    { id: 'phrasing', label: 'Smooth phrasing', prompt: 'I grouped words into smooth phrases and paused at punctuation.' },
+    { id: 'expression', label: 'Warm expression', prompt: 'My voice matched the story\u2019s feeling and questions.' }
+  ];
+  var VALID_FLUENCY_RUBRIC = { accuracy: true, phrasing: true, expression: true };
+  function computeFluencyPaceBand(wcpm, band) {
+    var rate = Math.round(Number(wcpm) || 0);
+    if (!isFinite(rate) || rate <= 0) {
+      return { bandId: 'steady', label: 'Steady & Careful', tip: 'Take a calm breath and read one smooth phrase at a time.' };
+    }
+    if (rate > 210) {
+      return { bandId: 'too-fast', label: 'Pause & Breathe', tip: 'Super speedy! Slow down just a touch so every word and punctuation pause shines clearly.' };
+    }
+    var b = String(band || 'growing').toLowerCase();
+    var targetSmooth = b === 'early' ? 75 : (b === 'fluent' ? 115 : 95);
+    var targetGrowing = b === 'early' ? 45 : (b === 'fluent' ? 80 : 65);
+    if (rate >= targetSmooth) {
+      return { bandId: 'fluent', label: 'Smooth & Fluent', tip: 'Warm, confident flow! Try a second read focusing on expression and punctuation.' };
+    }
+    if (rate >= targetGrowing) {
+      return { bandId: 'growing', label: 'Growing Flow', tip: 'Nice steady rhythm! Reading the same passage once more builds automatic smoothness.' };
+    }
+    return { bandId: 'steady', label: 'Steady & Careful', tip: 'Careful decoding comes first! Tap any tricky word or use Echo reading, then try again.' };
+  }
+  function normalizeFluencyChecks(raw) {
+    if (!Array.isArray(raw)) return [];
+    var out = [];
+    for (var i = 0; i < raw.length && out.length < 30; i++) {
+      var item = raw[i];
+      if (!item || typeof item !== 'object' || Array.isArray(item)) continue;
+      var pid = cleanStr(item.passageId || '', 32);
+      if (!pid || PROTO_BLOCK[pid]) continue;
+      var title = cleanStr(item.title || pid, 80);
+      var wordsRead = Math.max(1, Math.min(600, Math.round(Number(item.wordsRead) || 0)));
+      var elapsedSec = Math.max(2, Math.min(1800, Number((Number(item.elapsedSec) || 0).toFixed(1))));
+      var wcpm = Math.max(1, Math.min(320, Math.round(Number(item.wcpm) || Math.round((wordsRead / elapsedSec) * 60))));
+      var paceBand = cleanStr(item.paceBand || computeFluencyPaceBand(wcpm, item.band).label, 40);
+      var attempt = Math.max(1, Math.min(20, Math.floor(Number(item.attempt) || 1)));
+      var rubric = [];
+      if (Array.isArray(item.rubric)) {
+        item.rubric.forEach(function (rk) {
+          var k = String(rk || '').trim().toLowerCase();
+          if (VALID_FLUENCY_RUBRIC[k] && rubric.indexOf(k) < 0) rubric.push(k);
+        });
+      }
+      var dateStr = cleanStr(item.date || '', 24);
+      out.push({ passageId: pid, title: title, wordsRead: wordsRead, elapsedSec: elapsedSec, wcpm: wcpm, paceBand: paceBand, attempt: attempt, rubric: rubric, date: dateStr });
+    }
+    return out;
+  }
+  function recordFluencyCheck(cottageState, entry) {
+    var list = normalizeFluencyChecks(cottageState && cottageState.fluencyChecks);
+    var normArr = normalizeFluencyChecks([entry]);
+    if (!normArr.length) return { ok: false, fluencyChecks: list };
+    var nextItem = normArr[0];
+    var prevForPassage = list.filter(function (x) { return x.passageId === nextItem.passageId; });
+    nextItem.attempt = prevForPassage.length + 1;
+    var nextList = [nextItem].concat(list).slice(0, 30);
+    if (cottageState && typeof cottageState === 'object') cottageState.fluencyChecks = nextList;
+    return { ok: true, entry: nextItem, previous: prevForPassage[0] || null, fluencyChecks: nextList };
+  }
   function plantGardenSeed(garden, plotIdx, cropId) {
     var g = normalizeStoryGarden(garden);
     var idx = Math.floor(Number(plotIdx));

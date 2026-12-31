@@ -6024,7 +6024,7 @@
     return svg;
   }
 
-  function buildSoundBoxesEl(doc, word, mode, diffIdx, onPhonemeClick, onBlendAll) {
+  function buildSoundBoxesEl(doc, word, mode, diffIdx, onPhonemeClick, onBlendAll, onRailTipClick) {
     var tiles = soundTiles(word), parts = splitWordGraphemes(String(word || '').toLowerCase());
     var spellingOnly = !tiles.length;
     var isTrain = mode === 'train';
@@ -6106,6 +6106,99 @@
         if (typeof onBlendAll === 'function') onBlendAll(word, tileBtns, slideBtn);
       });
       wrap.appendChild(slideBtn);
+      if (typeof onPhonemeClick === 'function') {
+        var rail = htmlEl(doc, 'div', 'st-blend-rail');
+        rail.setAttribute('data-st-blend-rail', '1');
+        rail.setAttribute('data-st-rail-steps', String(parts.length));
+        var railHead = htmlEl(doc, 'div', 'st-blend-rail-head');
+        var railLabel = htmlEl(doc, 'span', 'st-blend-rail-label', 'Finger-sweep rail');
+        var railStatus = htmlEl(doc, 'span', 'st-blend-rail-status', 'Drag or press → to sweep each sound');
+        railStatus.setAttribute('data-st-blend-rail-status', '1');
+        railStatus.setAttribute('aria-live', 'polite');
+        railHead.appendChild(railLabel);
+        railHead.appendChild(railStatus);
+        if (typeof onRailTipClick === 'function') {
+          var railTipBtn = htmlEl(doc, 'button', 'st-audio-btn st-blend-rail-tip-btn', 'Hear sweep tip');
+          railTipBtn.type = 'button';
+          railTipBtn.setAttribute('aria-pressed', 'false');
+          railTipBtn.setAttribute('data-st-hear-blend-rail', '1');
+          railTipBtn.setAttribute('data-st-garden-audio-key', 'garden:blend_rail');
+          railTipBtn.setAttribute('aria-label', 'Hear how to use the finger-sweep rail');
+          railTipBtn.addEventListener('click', function () { onRailTipClick(railTipBtn); });
+          railHead.appendChild(railTipBtn);
+        }
+        rail.appendChild(railHead);
+        var slider = doc.createElement('input');
+        slider.type = 'range';
+        slider.className = 'st-blend-slider';
+        slider.min = '0';
+        slider.max = String(parts.length);
+        slider.step = '1';
+        slider.value = '0';
+        slider.setAttribute('data-st-blend-slider', '1');
+        slider.setAttribute('aria-label', isTrain ? 'Slide left to right to sweep each sound' : ('Slide left to right to blend sounds in ' + word));
+        slider.setAttribute('aria-valuemin', '0');
+        slider.setAttribute('aria-valuemax', String(parts.length));
+        slider.setAttribute('aria-valuenow', '0');
+        rail.appendChild(slider);
+        var beads = htmlEl(doc, 'div', 'st-blend-beads');
+        beads.setAttribute('aria-hidden', 'true');
+        var beadNodes = [];
+        parts.forEach(function (g, idx) {
+          var bead = htmlEl(doc, 'span', 'st-blend-bead', g);
+          bead.setAttribute('data-st-bead-idx', String(idx));
+          bead.setAttribute('data-st-bead-lit', '0');
+          beads.appendChild(bead);
+          beadNodes.push(bead);
+        });
+        rail.appendChild(beads);
+        var lastRailVal = 0;
+        var sweptFromStart = false;
+        slider.addEventListener('input', function () {
+          clearSlideTimers();
+          var v = Math.max(0, Math.min(parts.length, Math.floor(Number(slider.value) || 0)));
+          slider.setAttribute('aria-valuenow', String(v));
+          if (v === 1) sweptFromStart = true;
+          tileBtns.forEach(function (tb, idx) {
+            tb.setAttribute('data-st-box-active', (v > 0 && idx < v) ? '1' : '0');
+            tb.setAttribute('data-st-box-lead', (v > 0 && idx === v - 1) ? '1' : '0');
+          });
+          beadNodes.forEach(function (bd, idx) {
+            bd.setAttribute('data-st-bead-lit', (v > 0 && idx < v) ? '1' : '0');
+          });
+          if (v === 0) {
+            sweptFromStart = false;
+            wrap.setAttribute('data-st-slide-state', 'ready');
+            railStatus.textContent = 'Drag or press → to sweep each sound';
+          } else {
+            var activeIdx = v - 1;
+            var activePart = parts[activeIdx];
+            var activeTile = tileBtns[activeIdx];
+            var isSilentTile = tiles[activeIdx] && !tiles[activeIdx].sounds.length;
+            if (v !== lastRailVal && !isSilentTile && /^[a-z]+$/.test(activePart)) {
+              onPhonemeClick(activePart, activeTile, word, activeIdx);
+            }
+            if (v === parts.length) {
+              wrap.setAttribute('data-st-slide-state', 'blended');
+              railStatus.textContent = 'Blended! All ' + parts.length + ' sounds together';
+              if (sweptFromStart && lastRailVal < parts.length && typeof onBlendAll === 'function') {
+                var wRef2 = doc.defaultView;
+                if (wRef2 && typeof wRef2.setTimeout === 'function') {
+                  var bTimer = wRef2.setTimeout(function () {
+                    if (wrap.isConnected && Number(slider.value) === parts.length) onBlendAll(word, tileBtns, slider);
+                  }, 260);
+                  slideTimers.push(bTimer);
+                }
+              }
+            } else {
+              wrap.setAttribute('data-st-slide-state', 'sweeping');
+              railStatus.textContent = 'Sound ' + v + ' of ' + parts.length + ': ' + activePart;
+            }
+          }
+          lastRailVal = v;
+        });
+        wrap.appendChild(rail);
+      }
     }
     var quiet=tiles.filter(function (tile) { return !tile.sounds.length; });
     if (quiet.length) {
@@ -8756,6 +8849,143 @@
     svg.appendChild(g);
   }
 
+  function appendCottageGardenKeepsakes(doc, svg, brush, craftedIds, handlers) {
+    if (!svg || !Array.isArray(craftedIds) || !craftedIds.length) return;
+    if (handlers && handlers.hideCozyGarden) return;
+    var add = brush.add, path = brush.path, box = brush.box, oval = brush.oval, group = brush.group;
+    var ink = '#4b3128';
+    var clickable = !!(handlers && typeof handlers.onGardenKeepsakeClick === 'function');
+    function makeKeepsakeGroup(recipeId, ariaLabel) {
+      var attrs = {
+        class: clickable ? 'st-cottage-keepsake st-room-hotspot' : 'st-cottage-keepsake',
+        'data-st-cottage-keepsake': recipeId
+      };
+      if (clickable) {
+        attrs.role = 'button';
+        attrs.tabindex = '0';
+        attrs['aria-label'] = ariaLabel;
+      } else {
+        attrs['aria-hidden'] = 'true';
+      }
+      var g = add(svg, 'g', attrs);
+      if (clickable) {
+        var activate = function () { handlers.onGardenKeepsakeClick(recipeId); };
+        g.addEventListener('click', activate);
+        g.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); activate(); }
+        });
+      }
+      return g;
+    }
+    if (craftedIds.indexOf('pressed-garland') >= 0) {
+      var garland = makeKeepsakeGroup('pressed-garland', 'Inspect Pressed Flower Garland');
+      path(garland, 'M256 18Q348 39 442 18', null, '#6b4728', 2);
+      var blooms = [
+        { x: 278, y: 24, c: '#f28b82' },
+        { x: 306, y: 28, c: '#f7c948' },
+        { x: 334, y: 30, c: '#b794f4' },
+        { x: 364, y: 30, c: '#68b88a' },
+        { x: 394, y: 27, c: '#f6ad55' },
+        { x: 422, y: 23, c: '#f28b82' }
+      ];
+      blooms.forEach(function (bl, bi) {
+        path(garland, 'M' + (bl.x - 7) + ' ' + (bl.y - 2) + 'Q' + bl.x + ' ' + (bl.y - 6) + ' ' + (bl.x + 7) + ' ' + (bl.y - 2), '#4e8a5c', '#2e5c3a', 1);
+        oval(garland, bl.x, bl.y + 2, 4.8, 4.8, bl.c, { stroke: ink, 'stroke-width': 1 });
+        oval(garland, bl.x, bl.y + 2, 1.8, 1.8, '#fff5cc');
+        if (bi % 2 === 1) oval(garland, bl.x, bl.y + 8.5, 2, 2.8, '#5c9665');
+      });
+    }
+    if (craftedIds.indexOf('herbal-kettle') >= 0) {
+      var kettle = makeKeepsakeGroup('herbal-kettle', 'Inspect Herbal Tea Kettle');
+      // Timber bracket shelf along dado rail between window and bookshelf (x=392..428, y=162..206)
+      box(kettle, 391, 200, 38, 6, '#8a5232', 2, { stroke: ink, 'stroke-width': 1.4 });
+      path(kettle, 'M400 183Q404 176 401 171M410 181Q414 174 411 168', null, '#f6efe0', 1.8, { class: 'st-anim-sway', opacity: 0.82 });
+      path(kettle, 'M399 184A11 9 0 0 1 421 184', null, '#5b3924', 2.2);
+      path(kettle, 'M421 192Q428 190 427 183', null, '#b86832', 3);
+      oval(kettle, 410, 193, 12, 8.5, '#c9743a', { stroke: ink, 'stroke-width': 1.5 });
+      oval(kettle, 407, 190, 4.5, 2.4, '#f5c07d', { opacity: 0.72 });
+      oval(kettle, 410, 185, 6, 2.3, '#9a5224', { stroke: ink, 'stroke-width': 1.1 });
+      oval(kettle, 410, 182.5, 2.2, 2.2, '#f4c864', { stroke: ink, 'stroke-width': 0.9 });
+    }
+    if (craftedIds.indexOf('starlight-bouquet') >= 0) {
+      var bouquet = makeKeepsakeGroup('starlight-bouquet', 'Inspect Starlight Lantern Bouquet');
+      // Timber bracket shelf on right dado rail beside bookshelf (x=564..606, y=162..206)
+      box(bouquet, 565, 200, 40, 6, '#8a5232', 2, { stroke: ink, 'stroke-width': 1.4 });
+      oval(bouquet, 585, 178, 19, 17, '#fae08c', { opacity: 0.32, class: 'st-anim-glow' });
+      path(bouquet, 'M578 186H592L594 199H576Z', '#cde7e6', ink, 1.4);
+      path(bouquet, 'M579 186H591', null, '#f3b749', 2.4);
+      path(bouquet, 'M585 186V173M583 186L576 175M587 186L594 175', null, '#3e7c50', 1.7);
+      oval(bouquet, 585, 170, 5, 5, '#ffe074', { stroke: ink, 'stroke-width': 1 });
+      oval(bouquet, 575, 174, 4.3, 4.3, '#b894f6', { stroke: ink, 'stroke-width': 1 });
+      oval(bouquet, 595, 174, 4.3, 4.3, '#f2957a', { stroke: ink, 'stroke-width': 1 });
+      oval(bouquet, 585, 170, 1.9, 1.9, '#fffdf5');
+      oval(bouquet, 578, 165, 1.6, 1.6, '#fff3b0');
+      oval(bouquet, 593, 166, 1.6, 1.6, '#fff3b0');
+    }
+  }
+
+  function appendCottageWindowGarden(doc, svg, brush, plots, handlers) {
+    if (!svg || !Array.isArray(plots) || (handlers && handlers.hideCozyGarden)) return;
+    var planted = [];
+    for (var i = 0; i < plots.length && i < 6; i++) {
+      if (plots[i] && plots[i].cropId && GARDEN_CROP_BY_ID[plots[i].cropId]) {
+        planted.push({ idx: i, crop: GARDEN_CROP_BY_ID[plots[i].cropId], stage: Math.max(0, Math.min(3, Number(plots[i].stage) || 0)) });
+      }
+    }
+    if (!planted.length) return;
+    var readyCount = planted.filter(function (p) { return p.stage >= 3; }).length;
+    var add = brush.add, path = brush.path, box = brush.box, oval = brush.oval;
+    var ink = '#4b3128';
+    var clickable = !!(handlers && typeof handlers.onOpenGardenFromWindow === 'function');
+    var attrs = {
+      class: clickable ? 'st-cottage-window-garden st-room-hotspot' : 'st-cottage-window-garden',
+      'data-st-cottage-window-garden': '1',
+      'data-st-planted-count': String(planted.length),
+      'data-st-ready-count': String(readyCount)
+    };
+    if (clickable) {
+      attrs.role = 'button';
+      attrs.tabindex = '0';
+      attrs['aria-label'] = 'Open Story Garden windowbox (' + planted.length + ' planted' + (readyCount ? (', ' + readyCount + ' ready to harvest') : '') + ')';
+    } else {
+      attrs['aria-hidden'] = 'true';
+    }
+    var wb = add(svg, 'g', attrs);
+    // Wooden planter box mounted cleanly beneath the window sill (y=162..173, full blooms clear of sill y=145)
+    box(wb, 268, 163, 108, 11, '#8c5330', 2.5, { stroke: ink, 'stroke-width': 1.5 });
+    path(wb, 'M270 165H374', null, '#d99a5a', 1.4);
+    box(wb, 272, 160, 100, 4, '#5a3a26', 1.5);
+    planted.forEach(function (pl, pi) {
+      var px = 280 + pi * 17;
+      var py = 161;
+      if (pl.stage === 0) {
+        oval(wb, px, py, 3.8, 2.2, '#7d5333', { stroke: ink, 'stroke-width': 0.8 });
+      } else if (pl.stage === 1) {
+        path(wb, 'M' + px + ' ' + py + 'V' + (py - 6), null, '#3e844f', 1.8);
+        oval(wb, px - 2.6, py - 5, 2.6, 1.5, '#63ab62');
+        oval(wb, px + 2.6, py - 5, 2.6, 1.5, '#63ab62');
+      } else if (pl.stage === 2) {
+        path(wb, 'M' + px + ' ' + py + 'V' + (py - 9), null, '#357848', 2);
+        oval(wb, px - 3, py - 5, 3, 1.8, '#589e5a');
+        oval(wb, px + 3, py - 5, 3, 1.8, '#589e5a');
+        oval(wb, px, py - 10, 3.2, 3.2, pl.crop.color || '#f4b942', { stroke: ink, 'stroke-width': 0.8 });
+      } else {
+        path(wb, 'M' + px + ' ' + py + 'V' + (py - 10), null, '#2e6f41', 2);
+        oval(wb, px - 3.2, py - 5, 3.2, 1.8, '#589e5a');
+        oval(wb, px + 3.2, py - 5, 3.2, 1.8, '#589e5a');
+        oval(wb, px, py - 11, 4.6, 4.6, pl.crop.color || '#f4b942', { stroke: ink, 'stroke-width': 1 });
+        oval(wb, px, py - 11, 1.8, 1.8, '#fff7cf');
+      }
+    });
+    if (clickable) {
+      var openWinGarden = function () { handlers.onOpenGardenFromWindow(); };
+      wb.addEventListener('click', openWinGarden);
+      wb.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openWinGarden(); }
+      });
+    }
+  }
+
   function buildCottageSvg(doc, weather, placedMap, pendingItemId, handlers, wallPaletteId) {
     var w = weather || WEATHER_MOODS[0], pal = WALL_BY_ID[wallPaletteId] || WALL_PALETTES[0];
     var svg = svgEl(doc, 'svg', { viewBox: '0 0 640 340', class: 'st-scene-svg st-cottage-svg', 'data-st-wall-active': pal.id, role: handlers && handlers.onZoneClick ? 'group' : 'img', 'aria-label': "Wordwright's cottage with six places to decorate" });
@@ -8978,6 +9208,8 @@
       svg.appendChild(svgEl(doc, 'circle', { cx: 498, cy: 256, r: 62, fill: 'rgba(247,216,124,0.24)', class: 'st-anim-glow', 'pointer-events': 'none', 'data-st-cozy-glow': 'brass-lamp' }));
     }
     appendSeasonalRoomDecor(doc, svg, handlers && handlers.seasonId, 'cottage');
+    appendCottageGardenKeepsakes(doc, svg, brush, handlers && handlers.gardenCrafted, handlers);
+    appendCottageWindowGarden(doc, svg, brush, handlers && handlers.gardenPlots, handlers);
     appendInteractiveZones(doc, svg, COTTAGE_ZONES, placedMap, pendingItemId, handlers);
     svg.appendChild(drawRoomCompanionBadge(doc, handlers && handlers.companionId, 242, 235, handlers && handlers.onCompanionClick));
     return svg;
@@ -8996,6 +9228,116 @@
       });
     }
     return button;
+  }
+
+  function appendPorchGardenAndNoticePost(doc, svg, b, plots, readyNoticeCount, handlers) {
+    if (!svg || (handlers && handlers.hideCozyGarden)) return;
+    var add = b.add, path = b.path, box = b.box, oval = b.oval;
+    var ink = '#4b3128';
+    var plotArr = Array.isArray(plots) ? plots : [null, null, null, null, null, null];
+    var plantedCount = 0;
+    var readyCount = 0;
+    for (var pi = 0; pi < 6; pi++) {
+      var pl = plotArr[pi];
+      if (pl && pl.cropId && GARDEN_CROP_BY_ID[pl.cropId]) {
+        plantedCount += 1;
+        if (Number(pl.stage) >= 3) readyCount += 1;
+      }
+    }
+    // 1. Living Raised Garden Bed on the sunny left lawn (x=24..136, y=276..316, clear of walkway and all 6 PORCH_ZONES)
+    var canOpenGarden = !!(handlers && typeof handlers.onOpenGardenFromWindow === 'function');
+    var bedAttrs = {
+      class: canOpenGarden ? 'st-porch-garden-bed st-room-hotspot' : 'st-porch-garden-bed',
+      'data-st-porch-garden-bed': '1',
+      'data-st-planted-count': String(plantedCount),
+      'data-st-ready-count': String(readyCount)
+    };
+    if (canOpenGarden) {
+      bedAttrs.role = 'button';
+      bedAttrs.tabindex = '0';
+      bedAttrs['aria-label'] = 'Open Story Garden bed (' + plantedCount + ' of 6 planted' + (readyCount ? (', ' + readyCount + ' ready to harvest') : '') + ')';
+    } else {
+      bedAttrs['aria-hidden'] = 'true';
+    }
+    var bed = add(svg, 'g', bedAttrs);
+    oval(bed, 80, 315, 60, 7, '#2d4726', { opacity: 0.34 });
+    box(bed, 24, 294, 112, 19, '#8c5330', 3, { stroke: ink, 'stroke-width': 1.7 });
+    path(bed, 'M27 297H133M27 305H133', null, '#c98a50', 1.3);
+    box(bed, 28, 287, 104, 9, '#5e3c26', 2, { stroke: ink, 'stroke-width': 1.2 });
+    for (var slot = 0; slot < 6; slot++) {
+      var sx = 37 + slot * 17;
+      var sy = 292;
+      var item = plotArr[slot];
+      if (!item || !item.cropId || !GARDEN_CROP_BY_ID[item.cropId]) {
+        oval(bed, sx, sy, 5, 2.2, '#492e1d');
+      } else {
+        var crop = GARDEN_CROP_BY_ID[item.cropId];
+        var stg = Math.max(0, Math.min(3, Number(item.stage) || 0));
+        if (stg === 0) {
+          oval(bed, sx, sy, 4.4, 2.5, '#7c5333', { stroke: ink, 'stroke-width': 0.8 });
+        } else if (stg === 1) {
+          path(bed, 'M' + sx + ' ' + sy + 'V' + (sy - 7), null, '#3b824d', 2);
+          oval(bed, sx - 2.8, sy - 6, 2.8, 1.6, '#66b064');
+          oval(bed, sx + 2.8, sy - 6, 2.8, 1.6, '#66b064');
+        } else if (stg === 2) {
+          path(bed, 'M' + sx + ' ' + sy + 'V' + (sy - 10), null, '#317646', 2.1);
+          oval(bed, sx - 3.2, sy - 6, 3.2, 1.8, '#58a35c');
+          oval(bed, sx + 3.2, sy - 6, 3.2, 1.8, '#58a35c');
+          oval(bed, sx, sy - 11, 3.4, 3.4, crop.color || '#f4b942', { stroke: ink, 'stroke-width': 0.9 });
+        } else {
+          path(bed, 'M' + sx + ' ' + sy + 'V' + (sy - 12), null, '#2b6d3f', 2.2);
+          oval(bed, sx - 3.5, sy - 6, 3.5, 1.9, '#58a35c');
+          oval(bed, sx + 3.5, sy - 6, 3.5, 1.9, '#58a35c');
+          oval(bed, sx, sy - 13, 5, 5, crop.color || '#f4b942', { stroke: ink, 'stroke-width': 1 });
+          oval(bed, sx, sy - 13, 2, 2, '#fff7cf');
+        }
+      }
+    }
+    if (canOpenGarden) {
+      var openBed = function () { handlers.onOpenGardenFromWindow(); };
+      bed.addEventListener('click', openBed);
+      bed.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openBed(); }
+      });
+    }
+
+    // 2. Rustic Wooden Village Notice Post on the right porch lawn (x=562..608, y=256..316, clear of bench & trellis)
+    var canOpenNotices = !!(handlers && typeof handlers.onOpenNoticeFromPorch === 'function');
+    var readyN = Math.max(0, Math.floor(Number(readyNoticeCount) || 0));
+    var postAttrs = {
+      class: canOpenNotices ? 'st-porch-notice-post st-room-hotspot' : 'st-porch-notice-post',
+      'data-st-porch-notice-post': '1',
+      'data-st-ready-notices': String(readyN)
+    };
+    if (canOpenNotices) {
+      postAttrs.role = 'button';
+      postAttrs.tabindex = '0';
+      postAttrs['aria-label'] = 'Open Village Notice Board' + (readyN ? (' (' + readyN + ' favor' + (readyN === 1 ? '' : 's') + ' ready)') : '');
+    } else {
+      postAttrs['aria-hidden'] = 'true';
+    }
+    var post = add(svg, 'g', postAttrs);
+    oval(post, 585, 315, 22, 5.5, '#2d4726', { opacity: 0.34 });
+    box(post, 581, 286, 8, 29, '#7a4528', 1.5, { stroke: ink, 'stroke-width': 1.4 });
+    box(post, 565, 265, 40, 26, '#a6683c', 2.5, { stroke: ink, 'stroke-width': 1.6 });
+    box(post, 569, 269, 32, 18, '#d9b583', 1.5);
+    path(post, 'M561 267L585 256L609 267Z', '#7a4528', ink, 1.6);
+    box(post, 572, 272, 11, 11, '#fff9e6', 1, { stroke: '#8c6e46', 'stroke-width': 0.8 });
+    box(post, 586, 273, 12, 10, '#eef7ee', 1, { stroke: '#62856d', 'stroke-width': 0.8 });
+    path(post, 'M574 276H581M574 279H580M588 277H595', null, '#6b5336', 1);
+    oval(post, 577.5, 272.5, 1.4, 1.4, '#c74c34');
+    oval(post, 592, 273.5, 1.4, 1.4, '#2f7a64');
+    if (readyN > 0) {
+      oval(post, 603, 265, 6.5, 6.5, '#f5b83d', { stroke: ink, 'stroke-width': 1.3, class: 'st-anim-glow' });
+      oval(post, 603, 265, 2.3, 2.3, '#fffdf5');
+    }
+    if (canOpenNotices) {
+      var openNotice = function () { handlers.onOpenNoticeFromPorch(); };
+      post.addEventListener('click', openNotice);
+      post.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openNotice(); }
+      });
+    }
   }
 
   function buildPorchSvg(doc, weather, placedMap, pendingItemId, handlers) {
@@ -9097,6 +9439,7 @@
     }
     applyLivingPorchAccents(doc, svg, w.id, paint.prefix);
     appendSeasonalRoomDecor(doc, svg, handlers && handlers.seasonId, 'porch');
+    appendPorchGardenAndNoticePost(doc, svg, b, handlers && handlers.gardenPlots, handlers && handlers.readyNoticeCount, handlers);
     appendInteractiveZones(doc, svg, PORCH_ZONES, placedMap, pendingItemId, handlers);
     svg.appendChild(drawRoomCompanionBadge(doc, handlers && handlers.companionId, 224, 212, handlers && handlers.onCompanionClick));
     return svg;
@@ -12797,6 +13140,7 @@
     var outObj = { placed: placed, unlockedIds: unlocked, unlockedRooms: unlockedRooms, lifetimeMasteredWords: lifetimeMasteredWords, lifetimeSubjects: lifetimeSubjects, lifetimeVisitors: lifetimeVisitors, earnedBadgeIds: earnedBadgeIds, day: Math.max(1, Number(parsed.day) || 1), log: log, companion: companion, accessory: accessory, wallPalette: wallPalette, weatherPref: weatherPref, seasonPref: seasonPref, seasonsSeen: seasonsSeen, crossovers: crossovers, postcards: postcards, morphBuilt: morphBuilt, festivalVisited: festivalVisited, lastRoute: lastRoute, dimmedIds: dimmedIds, memories: memories, completedStories: completedStories, visitedStops: visitedStops, completedRoutes: completedRoutes, landmarkStats: landmarkStats, progressEntries: progressEntries, smoothStars: smoothStars, bookBookmarks: normalizeBookBookmarks(parsed.bookBookmarks), bookReactions: normalizeBookReactions(parsed.bookReactions), trailGoal: normalizeTrailGoal(parsed.trailGoal), moodCheckIn: normalizeMoodCheckIn(parsed.moodCheckIn), homeFocused: !!parsed.homeFocused, welcomeDismissed: !!parsed.welcomeDismissed, dailyCozy: dailyCozy, branchHistory: branchHistory, zines: zines,
       reviewGarden: normalizeGarden(parsed.reviewGarden),
       storyGarden: normalizeStoryGarden(parsed.storyGarden),
+      fluencyChecks: normalizeFluencyChecks(parsed.fluencyChecks),
       neighbors: neighborsNorm, earned: normalizeEarnedTrail(parsed.earned),
       activeSeconds: Math.max(0, Math.round(Number(parsed.activeSeconds) || 0)),
       weeklyLog: normalizeStoryWeeklyLog(parsed.weeklyLog) };
@@ -13122,6 +13466,7 @@
     if (Object.keys(normalized.neighbors).length) body.neighbors = normalized.neighbors;
     if (normalized.reviewGarden.length) body.reviewGarden = normalized.reviewGarden;
     if (normalized.storyGarden && !isStoryGardenDefault(normalized.storyGarden)) body.storyGarden = normalized.storyGarden;
+    if (normalized.fluencyChecks && normalized.fluencyChecks.length) body.fluencyChecks = normalized.fluencyChecks;
     if (normalized.earned) body.earned = normalized.earned;
     return { kind: 'alloflow-story-trail-cottage-save', schemaVersion: 1, exportedAt: new Date().toISOString(), cottage: body };
   }

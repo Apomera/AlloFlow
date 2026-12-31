@@ -1,0 +1,841 @@
+{
+  "allopack": {
+    "spec": "0.1",
+    "title": "Lanterns, Harmony & Character Radicals — Mandarin & East Asian Lunar Traditions",
+    "author": "AlloFlow; AI-assisted draft authored for opt-in Grades 2–5 East Asian cultural & linguistic UDL review (draft — awaiting cultural broker, native translator & educator review)",
+    "license": "CC-BY-4.0",
+    "language": "en",
+    "gradeLevel": "2nd–5th Grade",
+    "standards": "NCSS C3 Framework Comparative Cultural & Religious Studies (honoring shared East Asian Lunar New Year celebrations across Chinese, Korean Seollal & Vietnamese Tết traditions); ACTFL World-Readiness Standards (Chinese characters & radicals); UDL Guidelines 3.0",
+    "createdAt": "2026-12-31T14:16:52.187Z",
+    "updatedAt": "2026-12-31T14:37:59.935Z",
+    "reviewStatus": "draft-awaiting-cultural-broker-and-translator",
+    "audienceNote": "Introduces 10 high-meaning Simplified Chinese vocabulary terms with Pinyin tone-mark transliteration and visual character radicals (heart 心, person 亻, fire 火, grain 禾, mouth 口) while celebrating shared East Asian Lunar New Year & seasonal traditions objectively.",
+    "collection": "cultural-linguistic-religious-studies",
+    "catalogPool": "opt-in-cultural-traditions",
+    "tradition": "East Asian Cultural, Philosophical & Linguistic Traditions (Mandarin + Lunar New Year Heritage)",
+    "languages": [
+      "English",
+      "Chinese (Simplified)"
+    ],
+    "pedagogicalFraming": "comparative-academic",
+    "artStylePlan": "Delicate Sumi-e Ink Wash & Soft Mineral Watercolor (flowing ink brushwork, misty celadon green, warm vermilion lantern glow, soft peach blossoms on warm handmade rice paper, zero text or Chinese characters in the artwork)",
+    "publicSchoolGuidance": "Objective, descriptive cultural and linguistic study aligned with NCSS C3 and ACTFL World Languages standards; honors diversity across Chinese, Korean, Vietnamese, and Japanese East Asian communities.",
+    "illustrations": {
+      "style": "Delicate Sumi-e Ink Wash & Soft Mineral Watercolor (text-free)",
+      "format": "webp",
+      "maxDimension": 280,
+      "uniqueImageCount": 4,
+      "imagePlacementCount": 4,
+      "imageCount": 4
+    },
+    "resourceIllustrations": {
+      "glossaryImages": 4,
+      "conceptSortCardImages": 0,
+      "pendingSortImages": 9
+    },
+    "reviewGate": {
+      "status": "awaiting-cultural-broker-and-translator",
+      "label": "Awaiting Cultural Broker & Native Translator Review",
+      "notice": "Draft AlloPack — Awaiting Cultural Broker & Native Translator Review: This AI-assisted draft has not yet been vetted by East Asian cultural brokers and a native Mandarin Chinese translator. Before classroom or community distribution, review cultural framing, script/diacritic accuracy, pronunciation, and community terminology with qualified reviewers.",
+      "requiredReviewers": [
+        "East Asian Cultural Brokers (Chinese, Korean & Vietnamese Community Perspectives)",
+        "Native Mandarin Chinese Translator & Character-Pedagogy Educator"
+      ],
+      "verificationChecklist": [
+        "Confirm inclusive Lunar New Year framing honoring Chinese Chūnjié, Korean Seollal, and Vietnamese Tết distinctly.",
+        "Verify Simplified Chinese (Hànzì) accuracy, Pinyin tone marks, and character radical explanations (心, 火, ⺮, 艹, 亻, 禾, 囗, 礻, 宀).",
+        "Verify Mandarin glossary definitions read naturally for Grades 2–5 learners.",
+        "Inspect Sumi-e ink-wash illustrations for cultural accuracy and zero unintended calligraphy or artist seals (15 cards queued)."
+      ]
+    }
+  },
+  "sourceTopic": "Lanterns, Harmony & Character Radicals: Mandarin & East Asian Lunar Traditions",
+  "history": [
+    {
+      "id": "ea-directions",
+      "type": "directions",
+      "title": "Unlock Chinese Character Radicals & Lunar Traditions",
+      "timestamp": "2026-12-31T14:16:52.187Z",
+      "data": {
+        "body": "**Due:** (your teacher will tell you)\n\nDid you know Chinese characters are built like **meaning puzzles**? Little picture clues called **radicals** sit inside characters to hint at what a word is about — like the **heart radical (`心`)** inside gratitude (`感恩`), the **fire radical (`火`)** inside lantern (`灯笼`), and **person + two (`亻 + 二`)** inside humaneness (`仁`)!\n\n1. Read or listen to **Picture Clues, Tone Marks & Glowing Lanterns**.\n2. Explore **East Asian Harmony & Radicals Word Bank** — toggle **Transliteration (Pinyin) On/Off**, hear native Mandarin tones, and play **Matching in Chinese (Simplified) mode**!\n3. Keep **How Chinese Radicals & Pinyin Tones Work** handy.\n4. Sort the cultural & radical clues in **Sort Lanterns, Harmony & Radical Clues** and click **Why?**.\n5. Practice **East Asian Character Talk Frames**, try the **Memory Cues**, complete the **Check-In**, and paint a **Sumi-e Radical Story Lantern**!\n\n> **⏳ Draft — Awaiting Cultural Broker & Native Translator Review:** This AlloPack is an AI-assisted draft awaiting verification by East Asian cultural brokers and a native Mandarin Chinese translator before formal classroom or community distribution.",
+        "objectives": [
+          {
+            "id": "ea-goal-match",
+            "label": "Win Matching in Chinese (Simplified) or English mode",
+            "kind": "game",
+            "gameType": "matching",
+            "resourceRef": "ea-glossary"
+          },
+          {
+            "id": "ea-goal-xp",
+            "label": "Earn 20 XP",
+            "kind": "xp",
+            "amount": 20
+          },
+          {
+            "id": "ea-goal-rad",
+            "label": "I spotted one Chinese radical clue (like 心 heart, 火 fire, 亻 person, or 禾 grain) inside a character",
+            "kind": "manual"
+          }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "ea-reading"
+          },
+          {
+            "resourceRef": "ea-glossary"
+          },
+          {
+            "resourceRef": "ea-anchor"
+          },
+          {
+            "resourceRef": "ea-sort"
+          },
+          {
+            "resourceRef": "ea-frames"
+          },
+          {
+            "resourceRef": "ea-memory"
+          },
+          {
+            "resourceRef": "ea-quiz"
+          },
+          {
+            "resourceRef": "ea-faq"
+          },
+          {
+            "resourceRef": "ea-challenge"
+          },
+          {
+            "resourceRef": "ea-udl-advice"
+          }
+        ]
+      },
+      "meta": "Grades 2–5 • Character radicals, Pinyin tones & East Asian Lunar traditions"
+    },
+    {
+      "id": "ea-reading",
+      "type": "simplified",
+      "title": "Picture Clues, Tone Marks & Glowing Lanterns",
+      "timestamp": "2026-12-31T14:16:52.187Z",
+      "data": "## Picture Clues, Tone Marks & Glowing Lanterns\n\nEvery winter, on the second new moon after the winter solstice, hundreds of millions of families across East and Southeast Asia — and in neighborhoods worldwide — welcome the **Lunar New Year**! Different communities celebrate with their own cherished names, foods, and songs: **Chūnjié** (`春节`, Spring Festival) in Chinese traditions, **Seollal** in Korean traditions, and **Tết** in Vietnamese traditions.\n\n### Characters Built Like LEGO Meaning Pieces\nUnlike English, which strings together alphabet letters for individual sounds, Chinese writing uses **characters** (*Hànzì*) that often pair a **meaning clue (radical)** with a sound clue! Spotting radicals turns unfamiliar characters into exciting visual mysteries:\n\n- **Harmony (`和`, *hé*):** Combines **grain (`禾`)** on the left + **mouth (`口`)** on the right — reminding us that when everyone has food to share, harmony blooms!\n- **Humaneness / Kindness (`仁`, *rén*):** Combines **person (`亻`)** + **two (`二`)** — a core Confucian idea that goodness lives in how two people care for each other.\n- **Lantern (`灯笼`, *dēnglóng*):** The first character **灯** holds the **fire radical (`火`)** on the left, while **笼** wears the **bamboo radical (`⺮`)** on top — literally a glowing woven bamboo lamp!\n- **Gratitude (`感恩`, *gǎn'ēn*):** BOTH characters carry the **heart radical (`心`)** along the bottom!\n- **Peace & Safety (`平安`, *píng'ān*):** Notice **安** shows a cozy **roof (`宀`)** sheltering a person safely inside!\n\n### Singing the Four Pinyin Tones\nWhen Pinyin transliteration is turned ON, little marks over vowels show how your voice glides — high and level (`ā`), rising like a question (`á`), dipping low (`ǎ`), or dropping crisply (`à`). Clicking the speaker button lets you hear natural Mandarin tones clearly!",
+      "meta": "Grades 2–5 • Character radicals, Pinyin tones & Lunar New Year reading"
+    },
+    {
+      "id": "ea-glossary",
+      "type": "glossary",
+      "title": "East Asian Harmony & Radicals Word Bank",
+      "timestamp": "2026-12-31T14:16:52.187Z",
+      "data": [
+        {
+          "term": "Hé (Harmony)",
+          "def": "Gentle balance and peaceful harmony among people, music, and nature — without forcing everyone to be identical.",
+          "tier": "Academic",
+          "pos": "noun",
+          "phoneticSpelling": "huh (rising tone: hé)",
+          "syllables": [
+            "hé"
+          ],
+          "stressedSyllable": 0,
+          "example": "A classic East Asian saying teaches that harmony is like delicious soup: different ingredients blend without losing their flavor!",
+          "translations": {
+            "Chinese (Simplified)": {
+              "term": "和",
+              "definition": "彼此平衡、相互尊重的融洽状态。",
+              "transliteration": "hé"
+            }
+          },
+          "etymology": "Visually combines the grain radical 禾 on the left + mouth 口 on the right — sharing nourishment creates peace!",
+          "roots": [
+            {
+              "root": "禾 + 口 → 和",
+              "lang": "Chinese radicals",
+              "meaning": "grain + mouth → harmony",
+              "related": [
+                "Hépíng (和平)",
+                "Héxié (和谐)"
+              ]
+            }
+          ],
+          "image": "data:image/webp;base64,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",
+          "imageAlt": "Sumi-e ink wash of golden rice stalks curving beside a turquoise stream, pink plum blossoms, and twin cranes",
+          "imageAltHash": "img-e9j-ed4cac6d",
+          "imageAltSource": "vision",
+          "imageDecorative": false
+        },
+        {
+          "term": "Rén (Humaneness)",
+          "def": "Warm humaneness, empathy, and caring kindness in how people treat one another.",
+          "tier": "Academic",
+          "pos": "noun",
+          "phoneticSpelling": "ren (rising tone: rén)",
+          "syllables": [
+            "rén"
+          ],
+          "stressedSyllable": 0,
+          "example": "Rén reminds students to imagine how a classmate feels before speaking or acting.",
+          "translations": {
+            "Chinese (Simplified)": {
+              "term": "仁",
+              "definition": "人与人之间的仁爱、体贴与善意。",
+              "transliteration": "rén"
+            }
+          },
+          "etymology": "Combines the standing-person radical 亻 + the number two 二 — kindness is born whenever two people meet!",
+          "roots": [
+            {
+              "root": "亻 + 二 → 仁",
+              "lang": "Chinese radicals",
+              "meaning": "person + two → humaneness",
+              "related": [
+                "Rén-ài (仁爱)"
+              ]
+            }
+          ],
+          "image": "data:image/webp;base64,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",
+          "imageAlt": "Sumi-e ink wash of two smiling companions crossing a wooden bridge under weeping willows sharing a paper umbrella",
+          "imageAltHash": "img-gfb-47f47003",
+          "imageAltSource": "vision",
+          "imageDecorative": false
+        },
+        {
+          "term": "Chūnjié (Spring Festival)",
+          "def": "Lunar New Year / Spring Festival — a joyful multi-day celebration welcoming spring’s renewal with family, music, and red lanterns.",
+          "tier": "Domain-Specific",
+          "pos": "noun",
+          "phoneticSpelling": "chwen-jyeh (chūnjié)",
+          "syllables": [
+            "chūn",
+            "jié"
+          ],
+          "stressedSyllable": 0,
+          "example": "Families sweep away old dust before Chūnjié to welcome fresh luck and spring energy.",
+          "translations": {
+            "Chinese (Simplified)": {
+              "term": "春节",
+              "definition": "迎接新春与家人团聚的传统农历新年节日。",
+              "transliteration": "chūn-jié"
+            }
+          },
+          "etymology": "春 (chūn, spring — notice sun 日 warming sprouts beneath!) + 节 (jié, seasonal node/festival — Simplified 节 wears the grass radical 艹 on top, while Traditional 節 wears bamboo ⺮ for a bamboo joint/node!).",
+          "image": "data:image/webp;base64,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",
+          "imageAlt": "Sumi-e watercolor of a festive twilight courtyard glowing with vermilion silk lanterns, plum blossoms, and swirling ribbons",
+          "imageAltHash": "img-kdn-e00291b4",
+          "imageAltSource": "vision",
+          "imageDecorative": false
+        },
+        {
+          "term": "Dēnglóng (Lantern)",
+          "def": "A glowing paper or silk lantern hung during Lunar New Year and the full-moon Lantern Festival (Yuánxiāojié).",
+          "tier": "Basic",
+          "pos": "noun",
+          "phoneticSpelling": "dung-long (dēnglóng)",
+          "syllables": [
+            "dēng",
+            "lóng"
+          ],
+          "stressedSyllable": 0,
+          "example": "Glowing red and gold dēnglóng lanterns lit the courtyard for riddle games under the first full moon.",
+          "translations": {
+            "Chinese (Simplified)": {
+              "term": "灯笼",
+              "definition": "节日里悬挂的明亮纸灯或丝绸灯。",
+              "transliteration": "dēng-lóng"
+            }
+          },
+          "etymology": "灯 holds fire radical 火 (light/flame); 笼 wears bamboo radical ⺮ on top (woven bamboo frame)!",
+          "roots": [
+            {
+              "root": "火 (fire) + ⺮ (bamboo)",
+              "lang": "Chinese radicals",
+              "meaning": "flame inside woven bamboo → lantern",
+              "related": [
+                "Dēng (灯, lamp)"
+              ]
+            }
+          ],
+          "image": "data:image/webp;base64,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",
+          "imageAlt": "Sumi-e watercolor of a glowing vermilion lantern painted with golden clouds and peach blossoms hanging from a pine branch",
+          "imageAltHash": "img-abr-767ff3a8",
+          "imageAltSource": "vision",
+          "imageDecorative": false
+        },
+        {
+          "term": "Tuányuán (Family Reunion)",
+          "def": "Gathering back together in a complete circle — symbolized by round tables, dumplings, and round sweet rice balls (tāngyuán).",
+          "tier": "Domain-Specific",
+          "pos": "noun",
+          "phoneticSpelling": "twahn-ywahn (tuányuán)",
+          "syllables": [
+            "tuán",
+            "yuán"
+          ],
+          "stressedSyllable": 1,
+          "example": "Sharing round sweet rice balls under the full moon celebrates tuányuán — everyone home together.",
+          "translations": {
+            "Chinese (Simplified)": {
+              "term": "团圆",
+              "definition": "家人朋友欢聚一堂、圆满相伴。",
+              "transliteration": "tuán-yuán"
+            }
+          },
+          "etymology": "Notice the enclosing box radical 囗 surrounding BOTH characters (团 and 圆) — visually drawing a warm circle holding everyone inside!",
+          "roots": [
+            {
+              "root": "囗 (enclosure)",
+              "lang": "Chinese radical",
+              "meaning": "circle, fullness, reunion",
+              "related": [
+                "Tuányuán (团圆)",
+                "Yuán (圆, round)"
+              ]
+            }
+          ]
+        },
+        {
+          "term": "Lǐ (Courtesy & Respect)",
+          "def": "Thoughtful courtesy, gracious manners, and caring rituals that make guests and elders feel honored.",
+          "tier": "Academic",
+          "pos": "noun",
+          "phoneticSpelling": "lee (dipping tone: lǐ)",
+          "syllables": [
+            "lǐ"
+          ],
+          "stressedSyllable": 0,
+          "example": "Handing a teacup or gift politely with both hands is a beloved everyday expression of lǐ.",
+          "translations": {
+            "Chinese (Simplified)": {
+              "term": "礼",
+              "definition": "待人接物的尊重、礼貌与美好仪式。",
+              "transliteration": "lǐ"
+            }
+          },
+          "etymology": "Left side 礻 is the altar/respectful-ceremony radical, connecting everyday manners with deep reverence."
+        },
+        {
+          "term": "Fú (Good Fortune & Blessing)",
+          "def": "Blessing, happiness, and well-being — often brushed onto red diamond paper and hung on doors (sometimes upside-down as a pun meaning \"fortune has arrived!\").",
+          "tier": "Domain-Specific",
+          "pos": "noun",
+          "phoneticSpelling": "foo (rising tone: fú)",
+          "syllables": [
+            "fú"
+          ],
+          "stressedSyllable": 0,
+          "example": "Hanging Fú upside-down (dào) sounds just like the Mandarin word for \"arrived\" (dào) — a joyful visual pun!",
+          "translations": {
+            "Chinese (Simplified)": {
+              "term": "福",
+              "definition": "幸福、安康与美好的祝福。",
+              "transliteration": "fú"
+            }
+          },
+          "etymology": "Combines respect radical 礻 + a generous household jar/field — symbolizing warmth, abundance, and peace."
+        },
+        {
+          "term": "Gǎn’ēn (Gratitude)",
+          "def": "Deep thankfulness felt in the heart for kindness received from family, teachers, neighbors, and nature.",
+          "tier": "Academic",
+          "pos": "noun",
+          "phoneticSpelling": "gahn-en (gǎn-ēn)",
+          "syllables": [
+            "gǎn",
+            "ēn"
+          ],
+          "stressedSyllable": 0,
+          "example": "Writing a sincere note to a school custodian or mentor practices gǎn’ēn.",
+          "translations": {
+            "Chinese (Simplified)": {
+              "term": "感恩",
+              "definition": "发自内心牢记并感谢他人的善意。",
+              "transliteration": "gǎn-ēn"
+            }
+          },
+          "etymology": "BOTH characters (感 and 恩) sit right atop the heart radical 心 — gratitude lives in the heart!",
+          "roots": [
+            {
+              "root": "心 (xīn)",
+              "lang": "Chinese radical",
+              "meaning": "heart, feeling, mind",
+              "related": [
+                "Gǎn’ēn (感恩)",
+                "Sī (思, think)"
+              ]
+            }
+          ]
+        },
+        {
+          "term": "Zìrán (Nature & Natural Flow)",
+          "def": "The natural world — mountains, bamboo, flowing streams, and living smoothly in rhythm with nature.",
+          "tier": "Academic",
+          "pos": "noun",
+          "phoneticSpelling": "dzih-rahn (zì-rán)",
+          "syllables": [
+            "zì",
+            "rán"
+          ],
+          "stressedSyllable": 1,
+          "example": "East Asian ink-wash landscape paintings celebrate zìrán by leaving calm misty space beside mountains and rivers.",
+          "translations": {
+            "Chinese (Simplified)": {
+              "term": "自然",
+              "definition": "山川草木构成的大自然以及顺应自然的和谐状态。",
+              "transliteration": "zì-rán"
+            }
+          },
+          "etymology": "Literally \"self-so\" (as nature unfolds naturally without forcing) — a key Daoist and artistic ideal!"
+        },
+        {
+          "term": "Píng’ān (Peace & Safety)",
+          "def": "Calm, safe well-being — a favorite wish exchanged on journeys and Lunar New Year cards (paired with apples, píngguǒ, as a joyful sound-alike!).",
+          "tier": "Basic",
+          "pos": "noun",
+          "phoneticSpelling": "ping-ahn (píng-ān)",
+          "syllables": [
+            "píng",
+            "ān"
+          ],
+          "stressedSyllable": 0,
+          "example": "Giving crisp red apples (píngguǒ) shares a sweet pun wishing friends píng’ān (peace and safety)!",
+          "translations": {
+            "Chinese (Simplified)": {
+              "term": "平安",
+              "definition": "安宁稳妥、健康平安的美好祝愿。",
+              "transliteration": "píng-ān"
+            }
+          },
+          "etymology": "平 (level/balanced) + 安 (cozy roof 宀 sheltering someone safely inside)!"
+        }
+      ],
+      "meta": "10 Mandarin Simplified words • Pinyin tones & visual character radicals"
+    },
+    {
+      "id": "ea-anchor",
+      "type": "anchor-chart",
+      "title": "How Chinese Radicals & Pinyin Tones Work",
+      "timestamp": "2026-12-31T14:16:52.187Z",
+      "data": {
+        "chartType": "reference",
+        "title": "CHINESE CHARACTER RADICALS & LUNAR TRADITIONS",
+        "sections": [
+          {
+            "label": "1. FIVE FAMOUS MEANING RADICALS",
+            "bullets": [
+              "心 (heart) → inside 感恩 (gǎn’ēn, gratitude) — feelings from the heart",
+              "亻 (person) + 二 (two) → 仁 (rén, humaneness) — caring between people",
+              "火 (fire) + ⺮ (bamboo) → 灯笼 (dēnglóng, lantern) — glowing bamboo lamp",
+              "禾 (grain) + 口 (mouth) → 和 (hé, harmony) · 囗 (circle) → 团圆 (reunion)"
+            ]
+          },
+          {
+            "label": "2. PLAYFUL SOUND-ALIKE PUNS",
+            "bullets": [
+              "Hanging 福 (Fú) upside-down (\"dào\") sounds like \"arrived\" (\"dào\")!",
+              "Apples (píngguǒ) echo 平安 (píng’ān — peace & safety)!"
+            ]
+          },
+          {
+            "label": "3. SHARED EAST ASIAN LUNAR HERITAGE",
+            "bullets": [
+              "Celebrated across Chinese (Chūnjié), Korean (Seollal), Vietnamese (Tết), and diaspora communities — each with unique foods, clothing, and songs!"
+            ]
+          }
+        ]
+      },
+      "meta": "3 visual anchors • radicals, puns & East Asian diversity"
+    },
+    {
+      "id": "ea-sort",
+      "type": "concept-sort",
+      "title": "Sort Lanterns, Harmony & Radical Clues",
+      "timestamp": "2026-12-31T14:16:52.187Z",
+      "data": {
+        "categories": [
+          {
+            "id": "ea-cat-festival",
+            "label": "Lunar New Year & Gathering",
+            "color": "bg-rose-500"
+          },
+          {
+            "id": "ea-cat-values",
+            "label": "Harmony, Courtesy & Gratitude",
+            "color": "bg-amber-500"
+          },
+          {
+            "id": "ea-cat-nature",
+            "label": "Nature, Safety & Radical Clues",
+            "color": "bg-emerald-500"
+          }
+        ],
+        "items": [
+          {
+            "id": "ea-s1",
+            "content": "Hanging glowing red bamboo-and-paper lanterns along a misty evening street (灯笼 / Dēnglóng).",
+            "categoryId": "ea-cat-festival",
+            "explanation": "Dēnglóng (combining fire 火 and bamboo ⺮) lights up Lunar New Year and the Lantern Festival."
+          },
+          {
+            "id": "ea-s2",
+            "content": "Sharing round sweet rice balls around a circular dinner table with grandparents and cousins (团圆 / Tuányuán).",
+            "categoryId": "ea-cat-festival",
+            "explanation": "Tuányuán (framed by enclosure radical 囗) celebrates family reunion and completeness."
+          },
+          {
+            "id": "ea-s3",
+            "content": "Welcoming spring’s arrival with traditional lion dances, blossoms, and family visits (春节 / Chūnjié).",
+            "categoryId": "ea-cat-festival",
+            "explanation": "Chūnjié (Spring Festival) marks the joyful start of the lunisolar new year."
+          },
+          {
+            "id": "ea-s4",
+            "content": "Offering a cup of warm tea to an elder politely with both hands (礼 / Lǐ).",
+            "categoryId": "ea-cat-values",
+            "explanation": "Lǐ expresses gracious courtesy and everyday respect for others."
+          },
+          {
+            "id": "ea-s5",
+            "content": "Blending different student ideas smoothly in a group project without silencing anyone (和 / Hé).",
+            "categoryId": "ea-cat-values",
+            "explanation": "Hé (harmony — grain + mouth) balances different voices harmoniously."
+          },
+          {
+            "id": "ea-s6",
+            "content": "Writing a heartfelt thank-you message noticing someone’s kindness (感恩 / Gǎn’ēn & 仁 / Rén).",
+            "categoryId": "ea-cat-values",
+            "explanation": "Gǎn’ēn carries the heart radical 心 in both characters, paired with Rén (person + two)."
+          },
+          {
+            "id": "ea-s7",
+            "content": "Painting calm misty mountains, bamboo groves, and winding streams with soft ink washes (自然 / Zìrán).",
+            "categoryId": "ea-cat-nature",
+            "explanation": "Zìrán honors the natural rhythm and beauty of landscapes and living ecosystems."
+          },
+          {
+            "id": "ea-s8",
+            "content": "Gifting bright red apples to wish neighbors calm safety and good fortune (平安 / Píng’ān & 福 / Fú).",
+            "categoryId": "ea-cat-nature",
+            "explanation": "Apples (píngguǒ) playfully echo píng’ān (peace/safety), with 安 picturing shelter beneath a roof 宀."
+          },
+          {
+            "id": "ea-s9",
+            "content": "Spotting the fire radical 火 inside 灯 and the heart radical 心 inside 感恩 to decode new words!",
+            "categoryId": "ea-cat-nature",
+            "explanation": "Radicals act like visual meaning keys built right inside Chinese characters."
+          }
+        ]
+      },
+      "meta": "3 comparative categories • 9 cards with built-in Why? explanations"
+    },
+    {
+      "id": "ea-frames",
+      "type": "sentence-frames",
+      "title": "East Asian Character & Cultural Talk Frames",
+      "timestamp": "2026-12-31T14:16:52.187Z",
+      "data": {
+        "mode": "list",
+        "items": [
+          {
+            "text": "Inside the Chinese character ____, I can spot the radical ____, which gives a clue about ____.",
+            "studyKey": "radical-clue"
+          },
+          {
+            "text": "The Mandarin word ____ (Pinyin: ____) means ____.",
+            "studyKey": "pinyin-meaning"
+          },
+          {
+            "text": "Families celebrate Lunar New Year across East Asia in distinct ways, such as ____.",
+            "studyKey": "east-asian-diversity"
+          },
+          {
+            "text": "One everyday way to show ____ (Hé / Rén / Lǐ / Gǎn’ēn) in our classroom is ____.",
+            "studyKey": "classroom-harmony"
+          }
+        ],
+        "rubric": "| Criteria | 1 — Beginning | 3 — Proficient | 5 — Radical Detective |\n|---|---|---|---|\n| Character Clue | Copies 1 character | Names 1 radical clue | Connects radical visuals clearly to the word’s meaning |\n| Cultural Respect | Mentions Lunar New Year | Uses accurate descriptive phrasing | Recognizes shared AND distinct East Asian traditions |"
+      },
+      "meta": "4 Grades 2–5 talk/write frames"
+    },
+    {
+      "id": "ea-memory",
+      "type": "memory-aid",
+      "title": "Remember Five Character Radicals Visually",
+      "timestamp": "2026-12-31T14:16:52.187Z",
+      "data": {
+        "schemaVersion": 2,
+        "title": "Remember Five Character Radicals Visually",
+        "instructions": "Turn Chinese radicals into unforgettable mini-drawings!",
+        "selectionMode": "manual",
+        "selectedTypes": [
+          "chunking",
+          "acronym-acrostic"
+        ],
+        "authorshipMode": "scaffolded",
+        "reflectionLevel": "quick",
+        "reasoningRequired": false,
+        "sourceExcerpt": "Chinese radicals give visual meaning clues: heart 心 (gratitude 感恩), person 亻 + two 二 (kindness 仁), fire 火 + bamboo ⺮ (lantern 灯笼), and circle 囗 (reunion 团圆).",
+        "lessonRef": {
+          "resourceId": "ea-reading",
+          "title": "Picture Clues, Tone Marks & Glowing Lanterns"
+        },
+        "cards": [
+          {
+            "id": "ea-ma-radicals",
+            "target": "Visualizing 4 key radicals: 心 (heart), 亻 (person), 火 (fire), 囗 (circle)",
+            "essentialFacts": [
+              "心 = heart (in 感恩).",
+              "亻 + 二 = person + two (in 仁).",
+              "火 = fire (in 灯).",
+              "囗 = enclosing circle (in 团圆)."
+            ],
+            "factLocked": true,
+            "factVerified": false,
+            "type": "chunking",
+            "mode": "scaffolded",
+            "aiExample": "Picture a glowing Lunar New Year courtyard: a Fire lantern (火) shines over Two People (亻+二) sitting inside a Circle table (囗) with warm Hearts (心)!",
+            "mapping": "Placing all four radicals into one cozy festival scene makes them jump off any page.",
+            "scaffoldStarter": "In my picture, the radical ____ reminds me of ____ inside the word ____!",
+            "scaffoldSteps": [
+              "Draw a tiny flame for 火, a heart for 心, and a round table for 囗.",
+              "Spot each one inside the Word Bank!"
+            ],
+            "coachPrompts": [
+              "Which radical looks most like the real object it represents?"
+            ],
+            "studentPrompt": "Sketch your own mini festival scene labeling 2 radicals!",
+            "reasoningPrompt": "How is spotting a Chinese radical similar to spotting a Hebrew or Arabic 3-letter root?",
+            "hookFact": {
+              "text": "Radicals sit inside Chinese characters as visual meaning clues.",
+              "sourceTitle": "Picture Clues, Tone Marks & Glowing Lanterns"
+            }
+          },
+          {
+            "id": "ea-ma-tones",
+            "target": "Hearing and tracing the 4 Pinyin tone shapes with your finger",
+            "essentialFacts": [
+              "1st tone (ā) is high and flat.",
+              "2nd tone (á) rises upward.",
+              "3rd tone (ǎ) dips down and up.",
+              "4th tone (à) drops crisply."
+            ],
+            "factLocked": true,
+            "factVerified": false,
+            "type": "acronym-acrostic",
+            "mode": "scaffolded",
+            "aiExample": "S-U-D-F: Straight high (ā), Up like a question (á), Dip like a smile (ǎ), Fall crisp (à)!",
+            "mapping": "Tracing the actual Pinyin accent shape in the air connects eyes, hands, and voice!",
+            "scaffoldStarter": "My finger traces ____ when I say the tone in ____!",
+            "scaffoldSteps": [
+              "Press the speaker button on 和 (hé, rising) and 礼 (lǐ, dipping).",
+              "Trace the tone mark shape in the air with your finger!"
+            ],
+            "coachPrompts": [
+              "Which tone is easiest for your voice to copy?"
+            ],
+            "studentPrompt": "Practice air-tracing the tone marks of two favorite words.",
+            "reasoningPrompt": "Why do tone marks in Pinyin matter so much in Mandarin?",
+            "hookFact": {
+              "text": "Pinyin marks show how voice pitch glides across syllables in Mandarin.",
+              "sourceTitle": "Picture Clues, Tone Marks & Glowing Lanterns"
+            }
+          }
+        ]
+      },
+      "meta": "Grades 2–5 • Radical & tone air-tracing cues"
+    },
+    {
+      "id": "ea-quiz",
+      "type": "quiz",
+      "title": "East Asian Radicals & Lunar Traditions Check-In",
+      "timestamp": "2026-12-31T14:16:52.187Z",
+      "data": {
+        "questions": [
+          {
+            "type": "mcq",
+            "question": "Which meaning radical sits at the bottom of BOTH characters in 感恩 (gǎn’ēn — gratitude)?",
+            "options": [
+              "Water (氵)",
+              "Heart (心)",
+              "Mountain (山)",
+              "Rain (雨)"
+            ],
+            "correctAnswer": "Heart (心)",
+            "conceptLabel": "Heart radical 心",
+            "studyKey": "heart-radical",
+            "optionFeedback": [
+              "Water (氵) appears on the left of river/ocean words like 河 or 海.",
+              "Yes! Look underneath both 感 and 恩 — the heart radical 心 shows gratitude lives in the heart!",
+              "Mountain (山) depicts three peaks.",
+              "Rain (雨) sits atop weather words like 雪 (snow)."
+            ]
+          },
+          {
+            "type": "mcq",
+            "question": "What two meaning clues build the word 灯笼 (dēnglóng — lantern)?",
+            "options": [
+              "Snow (雪) + Fish (鱼)",
+              "Tree (木) + Sun (日)",
+              "Fire (火) + Bamboo (⺮)",
+              "Book (书) + Hand (手)"
+            ],
+            "correctAnswer": "Fire (火) + Bamboo (⺮)",
+            "conceptLabel": "Lantern radicals",
+            "studyKey": "lantern-radicals",
+            "optionFeedback": [
+              "Neither snow nor fish appears inside 灯笼.",
+              "Tree and sun do not build 灯笼 (sun 日 appears in 春, spring!).",
+              "Yes! 灯 carries fire (火) on the left, and 笼 wears bamboo (⺮) on top — a glowing bamboo lamp!",
+              "Look closely at the left of 灯 (火 fire) and top of 笼 (⺮ bamboo)."
+            ]
+          },
+          {
+            "type": "mcq",
+            "question": "Why is the Lunar New Year known by different names — such as Chūnjié, Seollal, and Tết?",
+            "options": [
+              "Because different communities cannot agree on which month follows January on a wall calendar",
+              "Because each country rotates a brand-new festival name every twelve animal zodiac years",
+              "Because the moon disappears completely from East Asian skies during the month of February",
+              "Because Chinese, Korean, Vietnamese, and neighboring communities celebrate with their own languages and customs"
+            ],
+            "correctAnswer": "Because Chinese, Korean, Vietnamese, and neighboring communities celebrate with their own languages and customs",
+            "conceptLabel": "East Asian cultural diversity",
+            "studyKey": "lunar-pluralism",
+            "optionFeedback": [
+              "All three follow the lunisolar calendar’s new moon — the names reflect distinct languages and cultures.",
+              "Chūnjié, Seollal, and Tết are longstanding names across Chinese, Korean, and Vietnamese heritage.",
+              "The new moon occurs every month worldwide and marks the start of the festival.",
+              "Yes! Honoring Chūnjié, Seollal, and Tết respects the rich diversity of East and Southeast Asian communities!"
+            ]
+          },
+          {
+            "type": "mcq",
+            "question": "What do the two parts of 仁 (Rén — humaneness/kindness) visually combine?",
+            "options": [
+              "Person (亻) + Two (二)",
+              "Grain (禾) + Mouth (口)",
+              "Roof (宀) + Shelter (安)",
+              "Sun (日) + Moon (月)"
+            ],
+            "correctAnswer": "Person (亻) + Two (二)",
+            "conceptLabel": "Ren radical",
+            "studyKey": "ren-radical",
+            "optionFeedback": [
+              "Yes! Standing person 亻 + two 二 shows that humaneness comes alive whenever two people care for one another!",
+              "Grain (禾) + mouth (口) builds 和 (Hé, harmony)!",
+              "Roof (宀) sits atop 安 in 平安 (Píng’ān, peace & safety).",
+              "Sun (日) + moon (月) combines into 明 (míng, bright)!"
+            ]
+          }
+        ],
+        "reflections": [
+          {
+            "text": "Which Chinese radical visual clue helped you decode a character the fastest today?"
+          }
+        ]
+      },
+      "meta": "4 MCQs + 1 reflection • radicals & East Asian pluralism"
+    },
+    {
+      "id": "ea-faq",
+      "type": "faq",
+      "title": "Questions Kids & Families Ask About Chinese Characters & Lunar New Year",
+      "timestamp": "2026-12-31T14:16:52.187Z",
+      "data": [
+        {
+          "question": "Why do people sometimes hang the character 福 (Fú — good fortune) upside-down?",
+          "answer": "In Mandarin, the word for \"upside-down\" (dào) sounds just like the word for \"has arrived\" (dào)! Hanging 福 upside-down is a playful holiday pun saying \"Good fortune has arrived at our door!\""
+        },
+        {
+          "question": "What is Pinyin, and should I turn it off?",
+          "answer": "Pinyin spells Mandarin sounds and pitch tones using familiar alphabet letters (like hé or dēnglóng). Keep Transliteration ON while learning tones, then toggle it OFF to test recognizing favorite characters by their radicals!"
+        },
+        {
+          "question": "Does Japan also share some of the same characters?",
+          "answer": "Yes! Japanese kanji borrowed many historical characters (such as 和 harmony, 仁 humaneness, and 自然 nature), though Japanese pronounces them differently and pairs them with hiragana and katakana."
+        }
+      ],
+      "meta": "3 kid- & family-friendly Mandarin & East Asian FAQs"
+    },
+    {
+      "id": "ea-challenge",
+      "type": "applied-challenge",
+      "title": "Paint a Sumi-e \"Radical Story Lantern\" Card",
+      "timestamp": "2026-12-31T14:16:52.187Z",
+      "data": {
+        "schemaVersion": 6,
+        "title": "Paint a Sumi-e \"Radical Story Lantern\" Card",
+        "instructions": "Design a watercolor or paper-lantern exhibition card showcasing ONE Chinese character from our Word Bank, breaking apart its visual radical clue with arrows or drawings, plus Pinyin and a joyful wish for your school!",
+        "selectionMode": "manual",
+        "family": "design",
+        "fitReason": "Breaking a character visually into its radical parts turns abstract logographs into concrete, memorable art for Grades 2–5 learners.",
+        "agencyMode": "co-framed",
+        "scope": "compact",
+        "brief": {
+          "family": "design",
+          "context": "Your school hallway is hanging student-created paper lanterns celebrating how different writing systems build words for peace, harmony, and belonging.",
+          "role": "Radical Lantern Designer",
+          "audience": "Grades 2–5 students and families",
+          "drivingQuestion": "How can we show the hidden visual radical inside one Chinese character so anyone understands it at a glance?",
+          "seedDirection": "Pick one character (和, 仁, 灯笼, 感恩, 团圆, or 平安), illustrate its radical clue softly in ink/watercolor style, and add Pinyin + English meaning.",
+          "lockedLessonFacts": [
+            "Radicals are visual meaning clues inside Chinese characters (heart 心, person 亻, fire 火, grain 禾, circle 囗).",
+            "Pinyin tone marks show how pitch moves across Mandarin syllables.",
+            "Lunar New Year is celebrated with distinct traditions across Chinese, Korean, Vietnamese, and global communities."
+          ],
+          "openQuestions": [
+            "Which radical picture makes your character’s meaning pop right away?",
+            "How can you pair your lantern with a welcoming greeting for classmates?"
+          ],
+          "stakeholders": [
+            "Young readers discovering Chinese characters",
+            "East Asian heritage & non-heritage families"
+          ],
+          "criteria": [
+            "Shows one character cleanly with accurate Pinyin and meaning",
+            "Spotlights at least 1 radical clue visually",
+            "Uses respectful, inclusive cultural framing"
+          ],
+          "constraints": [
+            "One paper lantern panel, drawing, or digital slide"
+          ],
+          "deliverable": "One illustrated Sumi-e \"Radical Story Lantern\" Card.",
+          "factLocked": true,
+          "factVerified": false
+        },
+        "supports": {
+          "parallelExample": {
+            "context": "A 3rd grader chose 和 (Hé — harmony).",
+            "move": "They painted golden stalks of grain (禾) beside a smiling mouth (口) inside a soft red lantern and wrote: \"Grain + Mouth = Harmony (hé) — sharing makes peace!\"",
+            "whyItHelps": "Classmates immediately remember how 和 is drawn AND what it means."
+          },
+          "frameStarter": "Look inside ____ (Pinyin: ____)! The radical ____ shows ____, which means ____!",
+          "frameChoices": [
+            "和 (grain + mouth = harmony)",
+            "仁 (person + two = humaneness)",
+            "感恩 (heart = gratitude)",
+            "灯笼 (fire + bamboo = lantern)"
+          ],
+          "coachPrompts": [
+            "Did you include the Pinyin tone mark?",
+            "Can a friend spot the radical picture right away?"
+          ]
+        },
+        "coachHint": "1 character + 1 highlighted radical clue + Pinyin tone + ink-wash art!",
+        "sourceExcerpt": "Spotting radicals turns unfamiliar Chinese characters into exciting visual puzzles.",
+        "lessonRef": {
+          "resourceId": "ea-reading",
+          "title": "Picture Clues, Tone Marks & Glowing Lanterns"
+        }
+      },
+      "meta": "Grades 2–5 • Sumi-e radical lantern design challenge"
+    },
+    {
+      "id": "ea-udl-advice",
+      "type": "udl-advice",
+      "title": "East Asian Multilingual & UDL Educator Guide",
+      "timestamp": "2026-12-31T14:16:52.187Z",
+      "data": "> **⏳ Review Gate — Awaiting Cultural Broker & Native Translator Review**\n> This AlloPack is an unverified AI-assisted draft awaiting review by **East Asian Cultural Brokers (Chinese, Korean & Vietnamese Community Perspectives); Native Mandarin Chinese Translator & Character-Pedagogy Educator**.\n> **Before classroom use, confirm:**\n> - Confirm inclusive Lunar New Year framing honoring Chinese Chūnjié, Korean Seollal, and Vietnamese Tết distinctly.\n> - Verify Simplified Chinese (Hànzì) accuracy, Pinyin tone marks, and character radical explanations (心, 火, ⺮, 艹, 亻, 禾, 囗, 礻, 宀).\n> - Verify Mandarin glossary definitions read naturally for Grades 2–5 learners.\n> - Inspect Sumi-e ink-wash illustrations for cultural accuracy and zero unintended calligraphy or artist seals (15 cards queued).\n\n## Educator Guide — Mandarin & East Asian Traditions (Grades 2–5)\n\n- **Visual-morphological leverage for neurodivergent readers:** Teaching semantic radicals (`心`, `火`, `亻`, `禾`, `囗`) supports visual and dyslexic learners by anchoring characters to concrete meaning rather than rote stroke memorization.\n- **Inclusive Lunar New Year framing:** Frame lessons around **Lunar New Year** broadly so Korean (*Seollal*), Vietnamese (*Tết*), and Chinese (*Chūnjié*) students all see their family heritage respected.",
+      "meta": "East Asian pluralism & character-radical UDL guide"
+    }
+  ]
+}

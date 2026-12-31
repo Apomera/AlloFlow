@@ -14683,7 +14683,8 @@
       "word_points": "이 단어에서 얻을 수 있는 점수",
       "correct": "정답",
       "incorrect": "오답입니다. 다시 시도해 보세요.",
-      "restart_all": "모든 단어 다시 시작"
+      "restart_all": "모든 단어 다시 시작",
+      "language_label": "단어 언어"
     },
     "crossword": {
       "title": "십자말풀이 도전",
@@ -14931,7 +14932,8 @@
       "stop_reading": "읽기 중지",
       "title": "뜻 탐정",
       "well_done": "정확하게 찾았어요!",
-      "your_choice": "내가 고른 답"
+      "your_choice": "내가 고른 답",
+      "language_label": "용어 언어"
     },
     "points_value": "{score}점",
     "explain_loading_aria": "해설 불러오는 중",
@@ -14955,7 +14957,8 @@
       "title": "빈칸 채우기",
       "try_again": "아쉽네요. 다시 시도해 보세요.",
       "try_again_show": "아쉽네요. 다시 시도하거나 '정답 보기'를 선택하세요.",
-      "word_bank": "어휘 보기"
+      "word_bank": "어휘 보기",
+      "peek_language": "번역 힌트"
     },
     "label_bingo": "빙고",
     "label_causeEffectSort": "원인과 결과 분류",
@@ -15700,7 +15703,17 @@
     "study_sheet_fold_note": "점선을 따라 종이를 뒤로 접어 뜻을 가리세요. 뜻을 하나씩 말한 다음 확인하세요.",
     "study_sheet_customize_label": "학습지 맞춤 설정",
     "study_sheet_customize": "맞춤 설정",
-    "study_sheet_options": "학습지에 표시"
+    "study_sheet_options": "학습지에 표시",
+    "study_sheet_transliteration": "발음 표기",
+    "study_sheet_vowel_marks": "모음 부호",
+    "transliteration_label": "발음 표기",
+    "transliteration_edit_aria": "{term} 발음 표기",
+    "transliteration_on": "발음 표기: 켜짐",
+    "transliteration_off": "발음 표기: 꺼짐",
+    "vowel_marks_on": "모음 부호: 켜짐",
+    "vowel_marks_off": "모음 부호: 꺼짐",
+    "edit_transliteration_lang_aria": "{term}의 {lang} 발음 표기 편집",
+    "transliteration_placeholder": "로마자 발음 안내"
   },
   "text_tools": {
     "click_to_add": "클릭 에 추가 에 용어집",
@@ -15821,7 +15834,9 @@
     "check_study_extra": "일부 카드에는 적합한 퀴즈 짝이 없습니다. 그래도 해당 카드들을 계속 학습할 수 있습니다.",
     "check_open_study": "학습 모드로 전환",
     "no_score_round": "이번 라운드는 점수 없음",
-    "corrected_check": "이번에는 맞혔습니다. 이전에 틀린 문제를 바로잡았습니다."
+    "corrected_check": "이번에는 맞혔습니다. 이전에 틀린 문제를 바로잡았습니다.",
+    "field_transliteration": "발음 표기",
+    "field_vowel_marks": "모음 부호"
   },
   "language_selector": {
     "search_placeholder": "언어 이름 입력…",
@@ -16118,7 +16133,11 @@
     "picture_print_instructions": "각 단어 옆에 알맞은 그림이나 정의의 기호를 적으세요.",
     "picture_unavailable": "그림을 사용할 수 없음",
     "pictures": "그림",
-    "restart_all": "모든 짝 다시 시작"
+    "restart_all": "모든 짝 다시 시작",
+    "language_instructions": "단어를 선택한 다음 해당하는 번역과 연결하세요.",
+    "mode_smart": "스마트 (그림과 뜻)",
+    "mode_mixed": "혼합 챌린지",
+    "mixed_instructions": "각 단어를 뜻, 그림 또는 번역과 연결하세요."
   },
   "baking": {
     "title": "Baking 실험실",
@@ -16347,7 +16366,9 @@
     "toggle_images_aria": "그림 카드 켜기 또는 끄기",
     "show_images_title": "카드에 그림 보이기",
     "hide_images_title": "카드에서 그림 숨기기",
-    "card_ready_announcement": "빙고 카드가 준비되었습니다. 칸을 선택해 표시하거나 해제하세요."
+    "card_ready_announcement": "빙고 카드가 준비되었습니다. 칸을 선택해 표시하거나 해제하세요.",
+    "caller_language": "단서 언어",
+    "card_language": "카드 언어"
   },
   "audio_player": {
     "resume": "Resume 오디오",
@@ -24731,7 +24752,8 @@
     "assessment_package_blocked": "{format} 내보내기가 중단되었습니다. {positions}번 문항의 지문, 선택지 또는 정답이 누락되지 않았는지 확인하세요. 채점 패키지는 다운로드되지 않았습니다.",
     "assessment_package_skipped": "{format}에서 {positions}번 문항을 건너뛰었습니다. 가져오기 전에 지문, 선택지, 정답 키를 확인하세요.",
     "assessment_package_summary": "{format}에서 전체 {total}개 원본 문항 중 {emitted}개의 상호작용 문항을 준비했습니다({omitted}개 건너뜀). 가져오기 후 패키지를 확인하세요.",
-    "h5p_manual_positions": "H5P {positions}번 문항은 선택한 채점 규칙을 유지하기 위해 교사의 검토가 필요합니다."
+    "h5p_manual_positions": "H5P {positions}번 문항은 선택한 채점 규칙을 유지하기 위해 교사의 검토가 필요합니다.",
+    "word_list_col_transliteration": "발음 표기"
   },
   "export_status": {
     "lib_loading": "압축 라이브러리를 불러오는 중입니다...",

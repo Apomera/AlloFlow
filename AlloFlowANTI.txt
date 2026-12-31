@@ -15872,7 +15872,7 @@ const AlloFlowContent = () => {
     get setLastSaved() { return setLastSaved; }, get setLearningWebRegistryRevision() { return setLearningWebRegistryRevision; }, get setLeftWidth() { return setLeftWidth; }, get setLessonCustomAdditions() { return setLessonCustomAdditions; },
     get setLessonMapPackProgress() { return setLessonMapPackProgress; }, get setLeveledTextCustomInstructions() { return setLeveledTextCustomInstructions; }, get setLeveledTextLanguage() { return setLeveledTextLanguage; }, get setLeveledTextLength() { return setLeveledTextLength; },
     get setLiveChunkExpanded() { return setLiveChunkExpanded; }, get setLiveChunkRejected() { return setLiveChunkRejected; }, get setLiveChunkSessionActive() { return setLiveChunkSessionActive; }, get setLiveChunkStream() { return setLiveChunkStream; },
-    get setLivePollPreset() { return setLivePollPreset; }, get setLiveResourceLoadState() { return setLiveResourceLoadState; }, get setLiveResourceRetryEpoch() { return setLiveResourceRetryEpoch; }, get setMapAddInput() { return setMapAddInput; },
+    get setLivePollPreset() { return setLivePollPreset; }, get setLiveResourceLoadState() { return setLiveResourceLoadState; }, get setLiveResourceRetryEpoch() { return setLiveResourceRetryEpoch; }, get setLoadedPackReviewGate() { return setLoadedPackReviewGate; }, get setMapAddInput() { return setMapAddInput; },
     get setMathCheckResults() { return setMathCheckResults; }, get setMathEditingProblem() { return setMathEditingProblem; }, get setMathHintData() { return setMathHintData; }, get setMathInput() { return setMathInput; },
     get setMathMode() { return setMathMode; }, get setMathProbeForm() { return setMathProbeForm; }, get setMathSelfGradeMode() { return setMathSelfGradeMode; }, get setMathStudentAnswers() { return setMathStudentAnswers; },
     get setMbAdminInput() { return setMbAdminInput; }, get setMbBusy() { return setMbBusy; }, get setMbConfig() { return setMbConfig; }, get setMbDirectionsDraft() { return setMbDirectionsDraft; },
@@ -15897,7 +15897,7 @@ const AlloFlowContent = () => {
     get setPresentationState() { return setPresentationState; }, get setProbeActivity() { return setProbeActivity; }, get setProbeGradeLevel() { return setProbeGradeLevel; }, get setProbeHistory() { return setProbeHistory; },
     get setProcessingProgress() { return setProcessingProgress; }, get setProfiles() { return setProfiles; }, get setProgressionData() { return setProgressionData; }, get setQrShareModal() { return setQrShareModal; },
     get setQuizCustomInstructions() { return setQuizCustomInstructions; }, get setQuizMcqCount() { return setQuizMcqCount; }, get setQuizMode() { return setQuizMode; }, get setQuizSelectedOption() { return setQuizSelectedOption; },
-    get setReadingLibraryIndexForBot() { return setReadingLibraryIndexForBot; }, get setReadingStudySource() { return setReadingStudySource; }, get setRecentQrShares() { return setRecentQrShares; }, get setResearchMode() { return setResearchMode; },
+    get setReadingLibraryIndexForBot() { return setReadingLibraryIndexForBot; }, get setReadingStudySource() { return setReadingStudySource; }, get setRecentQrShares() { return setRecentQrShares; }, get setResearchMode() { return setResearchMode; }, get setReviewGateDismissed() { return setReviewGateDismissed; },
     get setResolvedStandardsSelection() { return setResolvedStandardsSelection; }, get setResourceCount() { return setResourceCount; }, get setRevisionData() { return setRevisionData; }, get setRosterKey() { return setRosterKey; },
     get setRtiGoals() { return setRtiGoals; }, get setRtpCurrentIndex() { return setRtpCurrentIndex; }, get setRtpPlaybackState() { return setRtpPlaybackState; }, get setRunTour() { return setRunTour; },
     get setSaveEncryptPassword() { return setSaveEncryptPassword; }, get setSaveEncryptPasswordConfirm() { return setSaveEncryptPasswordConfirm; }, get setSaveFileName() { return setSaveFileName; }, get setSaveType() { return setSaveType; },
@@ -18800,7 +18800,7 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
     loadModule('TTS', 'https://alloflow-cdn.pages.dev/tts_module.js?v=588d92fa');
 
     loadModule('Personas', 'https://alloflow-cdn.pages.dev/personas_module.js?v=bb534c5e');
-    loadModule('Export', 'https://alloflow-cdn.pages.dev/export_module.js?v=907868d4');
+    loadModule('Export', 'https://alloflow-cdn.pages.dev/export_module.js?v=43149ae4');
     loadModule('MiscComponents', 'https://alloflow-cdn.pages.dev/misc_components_module.js?v=e3d893e290e755398fb8a645fd2a693b8688b041');
     loadModule('RemediationAudio', 'https://alloflow-cdn.pages.dev/remediation_audio_module.js?v=e3d893e290e755398fb8a645fd2a693b8688b041');
     loadModule('StemLab', 'https://alloflow-cdn.pages.dev/stem_lab/stem_lab_module.js?v=7f4e6eb9');
@@ -19335,7 +19335,7 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
     loadModule('MathManipulativeGraderModule', 'https://alloflow-cdn.pages.dev/math_manipulative_grader_module.js?v=cb7faa46');
     loadModule('CmapHandlersModule', 'https://alloflow-cdn.pages.dev/concept_map_handlers_module.js?v=e3d893e290e755398fb8a645fd2a693b8688b041');
     loadModule('GenDispatcherModule', 'https://alloflow-cdn.pages.dev/generate_dispatcher_module.js?v=e3d893e290e755398fb8a645fd2a693b8688b041');
-    loadModule('PhaseKHelpersModule', 'https://alloflow-cdn.pages.dev/phase_k_helpers_module.js?v=4fac12c0');
+    loadModule('PhaseKHelpersModule', 'https://alloflow-cdn.pages.dev/phase_k_helpers_module.js?v=31a41212');
     loadModule('AdventureSessionHandlersModule', 'https://alloflow-cdn.pages.dev/adventure_session_handlers_module.js?v=e3d893e290e755398fb8a645fd2a693b8688b041');
     loadModule('TextUtilityHelpersModule', 'https://alloflow-cdn.pages.dev/text_utility_helpers_module.js?v=e3d893e290e755398fb8a645fd2a693b8688b041');
     loadModule('ViewDbqModule', 'https://alloflow-cdn.pages.dev/view_dbq_module.js?v=e3d893e290e755398fb8a645fd2a693b8688b041');
@@ -19364,7 +19364,7 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
     loadModule('OnboardingCoach', 'https://alloflow-cdn.pages.dev/onboarding_coach_module.js');
     loadModule('AlloCommands', 'https://alloflow-cdn.pages.dev/allo_commands_module.js?v=640015de');
     loadModule('AlloCommandContext', 'https://alloflow-cdn.pages.dev/allo_command_context_module.js?v=97f450f0');
-    loadModule('HostHandlers', 'https://alloflow-cdn.pages.dev/host_handlers_module.js?v=02dac3e6');
+    loadModule('HostHandlers', 'https://alloflow-cdn.pages.dev/host_handlers_module.js?v=00036788');
     loadModule('OnboardingHelpers', 'https://alloflow-cdn.pages.dev/onboarding_helpers_module.js');
     loadModule('ViewAdventureModule', 'https://alloflow-cdn.pages.dev/view_adventure_module.js?v=e3d893e290e755398fb8a645fd2a693b8688b041');
     loadModule('PhaseNHelpersModule', 'https://alloflow-cdn.pages.dev/phase_n_misc_helpers_module.js?v=e3d893e290e755398fb8a645fd2a693b8688b041');
@@ -29117,6 +29117,8 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
     return findings;
   };
   const [sourceTopic, setSourceTopic] = useState('');
+  const [loadedPackReviewGate, setLoadedPackReviewGate] = useState(null);
+  const [reviewGateDismissed, setReviewGateDismissed] = useState(false);
   const openTeachingWorkspace = React.useCallback((opts = {}) => {
     setTeachingWorkspaceIntake(null);
     try { if (window.__alloLazyTeachingWorkspaceView) window.__alloLazyTeachingWorkspaceView(); } catch (_) {}
@@ -39802,6 +39804,8 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
       setActiveSidebarTab('create');
       setInputText('');
       setSourceTopic('');
+      setLoadedPackReviewGate(null);
+      setReviewGateDismissed(false);
       setSelectedOwnSourceIds(null);
       setDocumentsOnly(false);
       setUseOwnSources(false);
@@ -47101,6 +47105,48 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
               transition: 'background-color 0.24s ease, color 0.24s ease',
             } : { transition: 'background-color 0.24s ease, color 0.24s ease' }}
           >
+            {loadedPackReviewGate && !reviewGateDismissed && (
+              <div data-allopack-review-gate="1" role="region" aria-label={loadedPackReviewGate.label} className="no-print mb-4 rounded-xl border border-amber-300 border-s-4 border-s-amber-600 bg-amber-50 px-4 py-3 text-xs text-amber-950 shadow-sm">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <div className="font-bold text-amber-950 flex flex-wrap items-center gap-1.5">
+                      <span aria-hidden="true">⏳</span>
+                      <span>{loadedPackReviewGate.label}</span>
+                    </div>
+                    <p className="text-amber-900 leading-relaxed">{loadedPackReviewGate.notice}</p>
+                    {(loadedPackReviewGate.requiredReviewers.length > 0 || loadedPackReviewGate.verificationChecklist.length > 0) && (
+                      <details className="pt-1">
+                        <summary className="cursor-pointer font-bold text-amber-950 hover:underline">
+                          {t('common.review_checklist') || 'View Cultural Broker & Translator Review Checklist'}
+                          {loadedPackReviewGate.verificationChecklist.length > 0 ? ` (${loadedPackReviewGate.verificationChecklist.length})` : ''}
+                        </summary>
+                        <div className="mt-1.5 space-y-1.5 text-amber-900">
+                          {loadedPackReviewGate.requiredReviewers.length > 0 && (
+                            <p><strong>Requested reviewers:</strong> {loadedPackReviewGate.requiredReviewers.join(' · ')}</p>
+                          )}
+                          {loadedPackReviewGate.verificationChecklist.length > 0 && (
+                            <ul className="list-disc ps-5 space-y-0.5">
+                              {loadedPackReviewGate.verificationChecklist.map((item, idx) => (
+                                <li key={idx}>{item}</li>
+                              ))}
+                            </ul>
+                          )}
+                        </div>
+                      </details>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    data-dismiss-review-gate="1"
+                    onClick={() => setReviewGateDismissed(true)}
+                    className="min-h-11 shrink-0 rounded-lg border border-amber-400 bg-white px-3 py-1.5 text-xs font-bold text-amber-950 hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600"
+                    aria-label={t('common.dismiss') || 'Dismiss review status notice'}
+                  >
+                    {t('common.dismiss') || 'Dismiss'}
+                  </button>
+                </div>
+              </div>
+            )}
             {directionsChoiceOrigin && activeView !== 'directions' && activeResponseId === directionsChoiceOrigin.resourceId && (() => {
                 const _directionOrigin = (Array.isArray(history) ? history : []).find(item => item && getArtifactResponseId(item) === directionsChoiceOrigin.directionId);
                 if (!_directionOrigin) return null;

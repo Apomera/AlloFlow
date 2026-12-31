@@ -15889,7 +15889,17 @@
     "study_sheet_fold_note": "अर्थ लपवण्यासाठी तुटक रेषेवर पान मागे दुमडा. प्रत्येक अर्थ सांगा, मग तपासा.",
     "study_sheet_customize_label": "अभ्यास पत्रिका सानुकूलित करा",
     "study_sheet_customize": "सानुकूलित करा",
-    "study_sheet_options": "अभ्यास पत्रिकेवर दाखवा"
+    "study_sheet_options": "अभ्यास पत्रिकेवर दाखवा",
+    "study_sheet_transliteration": "लिप्यंतरण",
+    "study_sheet_vowel_marks": "स्वर चिन्हे",
+    "transliteration_label": "लिप्यंतरण",
+    "transliteration_edit_aria": "{term} साठी लिप्यंतरण",
+    "transliteration_on": "लिप्यंतरण: सुरू",
+    "transliteration_off": "लिप्यंतरण: बंद",
+    "vowel_marks_on": "स्वर चिन्हे: सुरू",
+    "vowel_marks_off": "स्वर चिन्हे: बंद",
+    "edit_transliteration_lang_aria": "{term} साठी {lang} लिप्यंतरण संपादित करा",
+    "transliteration_placeholder": "उच्चार मार्गदर्शक"
   },
   "text_tools": {
     "click_to_add": "शब्दकोशात जोडण्यासाठी क्लिक करा",
@@ -16010,7 +16020,9 @@
     "check_study_extra": "काही कार्ड्ससाठी योग्य चाचणी जोडी उपलब्ध नाही. तुम्ही त्या कार्ड्सचा अभ्यास तरीही करू शकता.",
     "check_open_study": "अभ्यास मोडवर जा",
     "no_score_round": "या फेरीत कोणतेही गुण नाहीत",
-    "corrected_check": "या वेळी बरोबर आहे. तुम्ही आधीची चूक सुधारली."
+    "corrected_check": "या वेळी बरोबर आहे. तुम्ही आधीची चूक सुधारली.",
+    "field_transliteration": "लिप्यंतरण",
+    "field_vowel_marks": "स्वर चिन्हे"
   },
   "language_selector": {
     "search_placeholder": "भाषा प्रविष्ट करा...",
@@ -16307,7 +16319,8 @@
     "picture_print_instructions": "प्रत्येक शब्दासमोर जुळणाऱ्या चित्राचे किंवा व्याख्येचे अक्षर लिहा.",
     "picture_unavailable": "चित्र उपलब्ध नाही",
     "pictures": "चित्रे",
-    "restart_all": "सर्व जोड्या पुन्हा सुरू करा"
+    "restart_all": "सर्व जोड्या पुन्हा सुरू करा",
+    "language_instructions": "एक शब्द निवडा आणि त्यानंतर त्याच्या भाषांतराशी जुळवा."
   },
   "baking": {
     "title": "बेकिंग प्रयोगशाळा",
@@ -26425,7 +26438,8 @@
     "assessment_package_blocked": "{format} निर्यात थांबवला गेला. गहाळ प्रश्न, पर्याय किंवा उत्तरसूचीसाठी प्रश्न {positions} तपासा. कोणतेही गुणांकित पॅकेज डाउनलोड केले गेले नाही.",
     "assessment_package_skipped": "{format} ने प्रश्न {positions} वगळले. आयात करण्यापूर्वी प्रश्न, पर्याय आणि उत्तरसूची तपासा.",
     "assessment_package_summary": "{format} ने {total} मूळ घटकांमधून {emitted} संवादात्मक प्रश्न तयार केले. {omitted} वगळले गेले. आयात केल्यानंतर पॅकेज तपासा.",
-    "h5p_manual_positions": "निवडलेले गुणांकन नियम कायम ठेवण्यासाठी H5P प्रश्न {positions} चे शिक्षकांनी पुनरावलोकन करणे आवश्यक आहे."
+    "h5p_manual_positions": "निवडलेले गुणांकन नियम कायम ठेवण्यासाठी H5P प्रश्न {positions} चे शिक्षकांनी पुनरावलोकन करणे आवश्यक आहे.",
+    "word_list_col_transliteration": "लिप्यंतरण"
   },
   "export_status": {
     "lib_loading": "कॉम्प्रेशन लायब्ररी लोड होत आहे...",

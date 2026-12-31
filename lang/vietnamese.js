@@ -14686,7 +14686,8 @@
       "word_points": "Số điểm có thể đạt cho từ này",
       "correct": "Đúng",
       "incorrect": "Chưa đúng. Hãy thử lại.",
-      "restart_all": "Chơi lại tất cả từ"
+      "restart_all": "Chơi lại tất cả từ",
+      "language_label": "Ngôn ngữ từ vựng"
     },
     "crossword": {
       "title": "Thử thách Ô chữ",
@@ -14934,7 +14935,8 @@
       "stop_reading": "Dừng đọc",
       "title": "Thám tử Định nghĩa",
       "well_done": "Chính xác rồi!",
-      "your_choice": "Lựa chọn của bạn"
+      "your_choice": "Lựa chọn của bạn",
+      "language_label": "Ngôn ngữ thuật ngữ"
     },
     "points_value": "{score} điểm",
     "explain_loading_aria": "Đang tải lời giải thích",
@@ -14993,7 +14995,8 @@
       "title": "Điền vào Chỗ trống",
       "try_again": "Chưa đúng lắm. Hãy thử lại.",
       "try_again_show": "Chưa đúng lắm. Hãy thử lại hoặc chọn Xem đáp án.",
-      "word_bank": "Ngân hàng từ"
+      "word_bank": "Ngân hàng từ",
+      "peek_language": "Gợi ý dịch nghĩa"
     },
     "label_fillTheGap": "Điền vào Chỗ trống",
     "ui": {
@@ -16121,7 +16124,10 @@
     "picture_print_instructions": "Viết chữ cái của hình ảnh hoặc định nghĩa tương ứng bên cạnh mỗi từ.",
     "picture_unavailable": "Không có hình ảnh",
     "pictures": "Hình ảnh",
-    "restart_all": "Làm lại tất cả các cặp"
+    "restart_all": "Làm lại tất cả các cặp",
+    "mode_smart": "Thông minh (Hình ảnh & Định nghĩa)",
+    "mode_mixed": "Thử thách tổng hợp",
+    "mixed_instructions": "Ghép mỗi từ với định nghĩa, hình ảnh hoặc bản dịch tương ứng."
   },
   "baking": {
     "title": "Phòng Bánh nướng",
@@ -16350,7 +16356,9 @@
     "toggle_images_aria": "Bật/tắt thẻ hình ảnh",
     "show_images_title": "Hiện hình ảnh trên thẻ",
     "hide_images_title": "Ẩn hình ảnh khỏi thẻ",
-    "card_ready_announcement": "Thẻ Bingo đã sẵn sàng. Chọn một ô để đánh dấu hoặc bỏ đánh dấu."
+    "card_ready_announcement": "Thẻ Bingo đã sẵn sàng. Chọn một ô để đánh dấu hoặc bỏ đánh dấu.",
+    "caller_language": "Ngôn ngữ gợi ý",
+    "card_language": "Ngôn ngữ thẻ"
   },
   "audio_player": {
     "resume": "Tiếp tục Âm thanh",

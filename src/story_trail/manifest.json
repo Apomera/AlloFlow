@@ -1,69 +1,69 @@
 {
   "version": 1,
   "bundleFile": "packets_story_trail.js",
-  "bundleBytes": 4674766,
-  "bundleLines": 61064,
-  "bundleSha256": "089f49c18e6cc9b70e525f342bcbd7555b1fc704c4a9e89c4bdbf3b1c0504101",
+  "bundleBytes": 4770141,
+  "bundleLines": 62262,
+  "bundleSha256": "d246fefebe63d0a8eb4d7a9334412ea6c7a32a7b81131ffa8930bd4b3622ca65",
   "modules": [
     {
       "file": "01_header_constants.js",
       "title": "Header, constants, stories, print packs, cottage catalogs & audio helpers",
       "startAnchor": null,
       "startLine": 1,
-      "endLine": 11112,
-      "lines": 11112,
-      "bytes": 769664,
-      "sha256": "2d09faec34fd2eb5b5078877319b27aba1fa303888091626d19d02e0b96b4f8d"
+      "endLine": 11508,
+      "lines": 11508,
+      "bytes": 809341,
+      "sha256": "1f47035a8a18ef3247ac08829815a7c73a0a969975609c3395096833446cb7c0"
     },
     {
       "file": "02_lexicon_audio.js",
       "title": "Kokoro pack scripts & generated sound/spelling/division/verb/lexicon index",
       "startAnchor": "  var KOKORO_BANK_SCRIPT = 'packets_story_trail_kokoro_bank.js';",
-      "startLine": 11113,
-      "endLine": 21227,
-      "lines": 10115,
-      "bytes": 495530,
-      "sha256": "2f4a5c52061ad8bbce074b2ecd20c69e831054616e072fb0c3330128f4e40ac7"
+      "startLine": 11509,
+      "endLine": 21832,
+      "lines": 10324,
+      "bytes": 510730,
+      "sha256": "510ddb56bbc666602d8aa8ee0159468a19cbbc26754abb23e9216c0ea3d5eaa7"
     },
     {
       "file": "03_story_builders.js",
       "title": "Phonics/vocab/math trial builders, strategy models & createStoryRun",
       "startAnchor": "  // Each tile retains its position. The same spelling may make different",
-      "startLine": 21228,
-      "endLine": 27682,
-      "lines": 6455,
-      "bytes": 420282,
-      "sha256": "ff13d9eb50f808f9d7dd9e64e589c3818ace098e44d5c308354c54415b7d9e62"
+      "startLine": 21833,
+      "endLine": 28288,
+      "lines": 6456,
+      "bytes": 420423,
+      "sha256": "eff416e2e0da92a334cdc9d6f8b7007c5bb5d27ca9b4ffa9b70f0fbeaa6e8fcc"
     },
     {
       "file": "04_svg_printables.js",
       "title": "Voyage/scene/cottage SVGs, printable zines/keepsakes & cottage persistence",
       "startAnchor": "  function paintOrenVoyage(v) {",
-      "startLine": 27683,
-      "endLine": 42936,
-      "lines": 15254,
-      "bytes": 1319124,
-      "sha256": "4e6436d4590a7b1f5920c1d69458ea4691c34994eb2f70c5f15c270b6d86a17b"
+      "startLine": 28289,
+      "endLine": 43887,
+      "lines": 15599,
+      "bytes": 1337272,
+      "sha256": "69c9e4246c0e25cdac1cd24ec47cc631e51c35dba3d037866150e71ff7c1d721"
     },
     {
       "file": "05_standalone_mount_core.js",
       "title": "Standalone offline HTML builder, embedded CSS & mountStoryTrail core/rooms",
       "startAnchor": "  function buildStandaloneStoryTrailHtml(config) {",
-      "startLine": 42937,
-      "endLine": 54147,
-      "lines": 11211,
-      "bytes": 1229628,
-      "sha256": "eb87e5193c120c9f06552f873067c2236b2f8e52c59509637072a133d320b3fd"
+      "startLine": 43888,
+      "endLine": 55282,
+      "lines": 11395,
+      "bytes": 1247606,
+      "sha256": "b409b516f1ceba70332f62d38e9989f28f4a76ab39b63ce75cd3a46994e1383f"
     },
     {
       "file": "06_mount_views_exports.js",
       "title": "mountStoryTrail HUD, Cottage/Trail views, keyboard controller & UMD exports",
       "startAnchor": "    function renderHud() {",
-      "startLine": 54148,
-      "endLine": 61064,
-      "lines": 6917,
-      "bytes": 440538,
-      "sha256": "817804092cc581c810d25b982dc00a25334071ecd7f09ed35f91da52943fe120"
+      "startLine": 55283,
+      "endLine": 62262,
+      "lines": 6980,
+      "bytes": 444769,
+      "sha256": "1d2b0015cd23c3413a729f8f4c40498bbc0044b4bda961218e14a1e1f1c174b0"
     }
   ]
 }

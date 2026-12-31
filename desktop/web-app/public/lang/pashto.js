@@ -15615,7 +15615,17 @@
     "study_sheet_fold_note": "د ماناګانو د پټولو لپاره پاڼه د ټوټه ټوټه کرښې په اوږدو شاته قات کړئ. هره مانا ووایئ، بیا یې وګورئ.",
     "study_sheet_customize_label": "د زده کړې پاڼه تنظیم کړئ",
     "study_sheet_customize": "تنظیمول",
-    "study_sheet_options": "د زده کړې په پاڼه کې وښایاست"
+    "study_sheet_options": "د زده کړې په پاڼه کې وښایاست",
+    "study_sheet_transliteration": "لاتیني تلفظ",
+    "study_sheet_vowel_marks": "حرکات او اعراب",
+    "transliteration_label": "لاتیني تلفظ",
+    "transliteration_edit_aria": "د {term} لپاره لاتیني تلفظ",
+    "transliteration_on": "لاتیني تلفظ: فعال",
+    "transliteration_off": "لاتیني تلفظ: بند",
+    "vowel_marks_on": "حرکات: فعال",
+    "vowel_marks_off": "حرکات: بند",
+    "edit_transliteration_lang_aria": "د {term} لپاره د {lang} لاتیني تلفظ سمول",
+    "transliteration_placeholder": "په لاتیني تورو تلفظ"
   },
   "lesson_plan": {
     "toast_drafting_plan": "د درس پلان چمتو کیږي...",
@@ -20744,7 +20754,8 @@
     "picture_print_instructions": "د هرې کلمې ترڅنګ د سمون لرونکي انځور یا تعریف توری ولیکئ.",
     "picture_unavailable": "انځور شتون نه لري",
     "pictures": "انځورونه",
-    "restart_all": "ټولې جوړې بیا پیل کړئ"
+    "restart_all": "ټولې جوړې بیا پیل کړئ",
+    "language_instructions": "یوه کلمه وټاکئ، بیا یې له خپلې ژباړې سره یوځای کړئ."
   },
   "review_game": {
     "title": "د بیاکتنې ننګونه",
@@ -21266,7 +21277,9 @@
     "check_study_extra": "ځینې کارتونه د ازموینې لپاره مناسبه پرتله نه لري. تاسو بیا هم کولای شئ هغه کارتونه مطالعه کړئ.",
     "check_open_study": "د مطالعې حالت ته لاړ شئ",
     "no_score_round": "په دې پړاو کې نمره نشته",
-    "corrected_check": "دا ځل سم دی. تاسو پخوانۍ تېروتنه سمه کړه."
+    "corrected_check": "دا ځل سم دی. تاسو پخوانۍ تېروتنه سمه کړه.",
+    "field_transliteration": "لاتیني تلفظ",
+    "field_vowel_marks": "حرکات"
   },
   "timeline": {
     "title": "وسیله جوړونه تسلسل",
@@ -29858,7 +29871,8 @@
     "assessment_package_blocked": "د {format} صادرول ودرول شول. د ورکو پوښتنو، انتخابونو یا د ځوابونو کیلي لپاره {positions} پوښتنې وګورئ. هېڅ نمره‌لرونکې بسته ډاونلوډ نه شوه.",
     "assessment_package_skipped": "{format} له {positions} پوښتنو تېر شو. له واردولو مخکې د پوښتنو متنونه، انتخابونه او د ځوابونو کیلي وګورئ.",
     "assessment_package_summary": "{format} له {total} اصلي توکو څخه {emitted} تعاملي پوښتنې چمتو کړې. {omitted} پرېښودل شوې. له واردولو وروسته بسته وګورئ.",
-    "h5p_manual_positions": "د H5P {positions} پوښتنې د ټاکل شویو نمره‌ورکولو اصولو د ساتلو لپاره د ښوونکي کتنې ته اړتیا لري."
+    "h5p_manual_positions": "د H5P {positions} پوښتنې د ټاکل شویو نمره‌ورکولو اصولو د ساتلو لپاره د ښوونکي کتنې ته اړتیا لري.",
+    "word_list_col_transliteration": "لاتیني تلفظ"
   },
   "export_status": {
     "lib_loading": "د کمپریشن کتابتون پورته کیږي...",

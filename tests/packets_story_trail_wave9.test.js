@@ -135,7 +135,7 @@ describe('Story Trail Wave 9 — Leg 1 (Interactive Division Trays, Fraction Str
     const map = trailEngine.WORD_CLUES_AUDIO_LINES;
     expect(map && typeof map === 'object').toBe(true);
     const keys = Object.keys(map);
-    expect(keys.length).toBe(314);
+    expect(keys.length).toBe(316);
     keys.forEach((k) => {
       expect(k.startsWith('rd:')).toBe(true);
       expect(map[k].startsWith('Riddle: ')).toBe(true);
@@ -251,9 +251,9 @@ describe('Story Trail Wave 9 — Phase 2 (314 Gemini Aoede Riddles Pack, Hear ri
     const riddlesPack = require(packPath);
     const kokoroBank = require(path.join(ROOT, 'packets_story_trail_kokoro_bank.js'));
     const expectedKeys = Object.keys(trailEngine.WORD_CLUES_AUDIO_LINES || {});
-    expect(expectedKeys).toHaveLength(314);
-    expect(Object.keys(riddlesPack.riddles || {})).toHaveLength(314);
-    expect(Object.keys(kokoroBank.riddles || {})).toHaveLength(314);
+    expect(expectedKeys).toHaveLength(316);
+    expect(Object.keys(riddlesPack.riddles || {})).toHaveLength(316);
+    expect(Object.keys(kokoroBank.riddles || {})).toHaveLength(316);
 
     expectedKeys.forEach((k) => {
       expect(kokoroBank.riddles[k], 'missing riddle clip ' + k).toMatch(audioRe);

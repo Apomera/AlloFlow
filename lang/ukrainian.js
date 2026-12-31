@@ -14683,7 +14683,8 @@
       "word_points": "Доступні бали за це слово",
       "correct": "Правильно",
       "incorrect": "Неправильно. Спробуйте ще раз.",
-      "restart_all": "Почати всі слова заново"
+      "restart_all": "Почати всі слова заново",
+      "language_label": "Мова слів"
     },
     "crossword": {
       "title": "кросворд виклики",
@@ -14931,7 +14932,8 @@
       "stop_reading": "Зупинити читання",
       "title": "Детектив визначень",
       "well_done": "Точний збіг!",
-      "your_choice": "Ваш вибір"
+      "your_choice": "Ваш вибір",
+      "language_label": "Мова термінів"
     },
     "points_value": "{score} б.",
     "explain_loading_aria": "Завантаження пояснення",
@@ -14955,7 +14957,8 @@
       "title": "Заповни пропуск",
       "try_again": "Не зовсім. Спробуйте ще раз.",
       "try_again_show": "Не зовсім. Спробуйте ще раз або натисніть «Показати відповідь».",
-      "word_bank": "Банк слів"
+      "word_bank": "Банк слів",
+      "peek_language": "Підказка перекладу"
     },
     "label_bingo": "Бінго",
     "label_causeEffectSort": "Сортування «Причина й наслідок»",
@@ -15700,7 +15703,17 @@
     "study_sheet_fold_note": "Зігни сторінку назад по пунктирній лінії, щоб приховати значення. Назви кожне значення, а потім перевір себе.",
     "study_sheet_customize_label": "Налаштувати аркуш для вивчення",
     "study_sheet_customize": "Налаштувати",
-    "study_sheet_options": "Показувати на аркуші для вивчення"
+    "study_sheet_options": "Показувати на аркуші для вивчення",
+    "study_sheet_transliteration": "Транслітерація",
+    "study_sheet_vowel_marks": "Оголоси",
+    "transliteration_label": "Транслітерація",
+    "transliteration_edit_aria": "Транслітерація для {term}",
+    "transliteration_on": "Транслітерація: увімк.",
+    "transliteration_off": "Транслітерація: вимк.",
+    "vowel_marks_on": "Оголоси: увімк.",
+    "vowel_marks_off": "Оголоси: вимк.",
+    "edit_transliteration_lang_aria": "Редагувати транслітерацію ({lang}) для {term}",
+    "transliteration_placeholder": "Вимова латиницею"
   },
   "text_tools": {
     "click_to_add": "Натиснути до додати до глосарій",
@@ -15821,7 +15834,9 @@
     "check_study_extra": "Для деяких карток немає належної пари для тесту. Ви все одно можете вивчати ці картки.",
     "check_open_study": "Перейти до вивчення",
     "no_score_round": "Без оцінки в цьому раунді",
-    "corrected_check": "Цього разу правильно. Ви виправили попередню помилку."
+    "corrected_check": "Цього разу правильно. Ви виправили попередню помилку.",
+    "field_transliteration": "Транслітерація",
+    "field_vowel_marks": "Оголоси"
   },
   "language_selector": {
     "search_placeholder": "Введіть мову…",
@@ -16118,7 +16133,11 @@
     "picture_print_instructions": "Напишіть літеру відповідної картинки або визначення поруч із кожним словом.",
     "picture_unavailable": "Зображення недоступне",
     "pictures": "Картинки",
-    "restart_all": "Почати всі пари заново"
+    "restart_all": "Почати всі пари заново",
+    "language_instructions": "Оберіть слово, а потім з’єднайте його з перекладом.",
+    "mode_smart": "Розумний (зображення й визначення)",
+    "mode_mixed": "Змішаний виклик",
+    "mixed_instructions": "Поєднайте кожне слово з його визначенням, зображенням або перекладом."
   },
   "baking": {
     "title": "Baking лабораторія",
@@ -16347,7 +16366,9 @@
     "toggle_images_aria": "Увімкнути або вимкнути картки із зображеннями",
     "show_images_title": "Показати малюнки на картках",
     "hide_images_title": "Сховати малюнки з карток",
-    "card_ready_announcement": "Картка бінго готова. Виберіть клітинку, щоб позначити або зняти позначку."
+    "card_ready_announcement": "Картка бінго готова. Виберіть клітинку, щоб позначити або зняти позначку.",
+    "caller_language": "Мова підказок",
+    "card_language": "Мова карток"
   },
   "audio_player": {
     "resume": "Resume аудіо",
@@ -24731,7 +24752,8 @@
     "assessment_package_blocked": "Експорт {format} зупинено. Перевірте запитання {positions}: можливо, відсутні формулювання, варіанти відповідей або ключі. Оцінюваний пакет не завантажено.",
     "assessment_package_skipped": "{format} пропустив запитання {positions}. Перевірте формулювання, варіанти відповідей і ключі перед імпортом.",
     "assessment_package_summary": "{format}: підготовлено {emitted} інтерактивних завдань із {total} вихідних (пропущено: {omitted}). Перевірте пакет після імпорту.",
-    "h5p_manual_positions": "Запитання H5P {positions} потребують перевірки вчителя, щоб зберегти вибрані правила оцінювання."
+    "h5p_manual_positions": "Запитання H5P {positions} потребують перевірки вчителя, щоб зберегти вибрані правила оцінювання.",
+    "word_list_col_transliteration": "Транслітерація"
   },
   "export_status": {
     "lib_loading": "Завантаження бібліотеки стиснення...",

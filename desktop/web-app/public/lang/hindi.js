@@ -14683,7 +14683,8 @@
       "word_points": "इस शब्द के लिए उपलब्ध अंक",
       "correct": "सही",
       "incorrect": "गलत। पुनः प्रयास करें।",
-      "restart_all": "सभी शब्द पुनः प्रारंभ करें"
+      "restart_all": "सभी शब्द पुनः प्रारंभ करें",
+      "language_label": "शब्द भाषा"
     },
     "crossword": {
       "title": "क्रॉसवर्ड चुनौती",
@@ -14931,7 +14932,8 @@
       "stop_reading": "पढ़ना रोकें",
       "title": "परिभाषा जासूस",
       "well_done": "सही मिलान!",
-      "your_choice": "आपकी पसंद"
+      "your_choice": "आपकी पसंद",
+      "language_label": "शब्दावली भाषा"
     },
     "points_value": "{score} अंक",
     "explain_loading_aria": "व्याख्या लोड हो रही है",
@@ -14955,7 +14957,8 @@
       "title": "रिक्त स्थान भरो",
       "try_again": "बिल्कुल सही नहीं। पुनः प्रयास करें।",
       "try_again_show": "बिल्कुल सही नहीं। पुनः प्रयास करें, या उत्तर दिखाएँ चुनें।",
-      "word_bank": "शब्द कोष"
+      "word_bank": "शब्द कोष",
+      "peek_language": "अनुवाद संकेत"
     },
     "label_bingo": "बिंगो",
     "label_causeEffectSort": "कारण और प्रभाव छँटाई",
@@ -15700,7 +15703,17 @@
     "study_sheet_fold_note": "अर्थ छिपाने के लिए पन्ने को डैश वाली रेखा पर पीछे की ओर मोड़ें। हर अर्थ बोलें, फिर जाँचें।",
     "study_sheet_customize_label": "अध्ययन-शीट अनुकूलित करें",
     "study_sheet_customize": "अनुकूलित करें",
-    "study_sheet_options": "अध्ययन-शीट पर दिखाएँ"
+    "study_sheet_options": "अध्ययन-शीट पर दिखाएँ",
+    "study_sheet_transliteration": "लिप्यंतरण",
+    "study_sheet_vowel_marks": "स्वर चिह्न",
+    "transliteration_label": "लिप्यंतरण",
+    "transliteration_edit_aria": "{term} के लिए लिप्यंतरण",
+    "transliteration_on": "लिप्यंतरण: चालू",
+    "transliteration_off": "लिप्यंतरण: बंद",
+    "vowel_marks_on": "स्वर चिह्न: चालू",
+    "vowel_marks_off": "स्वर चिह्न: बंद",
+    "edit_transliteration_lang_aria": "{term} के लिए {lang} लिप्यंतरण संपादित करें",
+    "transliteration_placeholder": "रोमन अक्षरों में उच्चारण"
   },
   "text_tools": {
     "click_to_add": "क्लिक करें को जोड़ें को शब्दकोश",
@@ -15821,7 +15834,9 @@
     "check_study_extra": "कुछ कार्डों के लिए कोई उपयुक्त क्विज़ मिलान नहीं है। आप फिर भी उन कार्डों का अध्ययन कर सकते हैं।",
     "check_open_study": "अध्ययन मोड पर जाएं",
     "no_score_round": "इस राउंड में कोई स्कोर नहीं",
-    "corrected_check": "इस बार सही है। आपने पिछली गलती सुधार ली।"
+    "corrected_check": "इस बार सही है। आपने पिछली गलती सुधार ली।",
+    "field_transliteration": "लिप्यंतरण",
+    "field_vowel_marks": "स्वर चिह्न"
   },
   "language_selector": {
     "search_placeholder": "भाषा का नाम दर्ज करें…",
@@ -16118,7 +16133,11 @@
     "picture_print_instructions": "प्रत्येक शब्द के पास मेल खाते चित्र या परिभाषा का अक्षर लिखें।",
     "picture_unavailable": "चित्र अनुपलब्ध",
     "pictures": "चित्र",
-    "restart_all": "सभी जोड़े पुनः शुरू करें"
+    "restart_all": "सभी जोड़े पुनः शुरू करें",
+    "language_instructions": "एक शब्द चुनें, फिर उसका सही अनुवाद मिलाएं।",
+    "mode_smart": "स्मार्ट (चित्र और परिभाषाएँ)",
+    "mode_mixed": "मिश्रित चुनौती",
+    "mixed_instructions": "प्रत्येक शब्द को उसकी परिभाषा, चित्र या अनुवाद से मिलाएँ।"
   },
   "baking": {
     "title": "Baking प्रयोगशाला",
@@ -16347,7 +16366,9 @@
     "toggle_images_aria": "चित्र कार्ड चालू या बंद टॉगल करें",
     "show_images_title": "कार्डों पर चित्र दिखाएँ",
     "hide_images_title": "कार्डों से चित्र छिपाएँ",
-    "card_ready_announcement": "बिंगो कार्ड तैयार है। चिह्नित करने या हटाने के लिए कोई वर्ग चुनें।"
+    "card_ready_announcement": "बिंगो कार्ड तैयार है। चिह्नित करने या हटाने के लिए कोई वर्ग चुनें।",
+    "caller_language": "संकेत भाषा",
+    "card_language": "कार्ड भाषा"
   },
   "audio_player": {
     "resume": "Resume ऑडियो",
@@ -24731,7 +24752,8 @@
     "assessment_package_blocked": "{format} निर्यात रुक गया। छूटे हुए प्रश्न-पाठ, विकल्प या उत्तर कुंजी के लिए प्रश्न {positions} की समीक्षा करें। कोई ग्रेडेड पैकेज डाउनलोड नहीं हुआ।",
     "assessment_package_skipped": "{format} ने प्रश्न {positions} को छोड़ दिया। आयात करने से पहले प्रश्न-पाठ, विकल्प और उत्तर कुंजियों की जांच करें।",
     "assessment_package_summary": "{format} ने {total} स्रोत आइटम से {emitted} इंटरैक्टिव प्रश्न तैयार किए। {omitted} छोड़ दिए गए। आयात के बाद पैकेज की जांच करें।",
-    "h5p_manual_positions": "चुने गए ग्रेडिंग नियमों को बनाए रखने के लिए H5P प्रश्न {positions} पर शिक्षक की समीक्षा आवश्यक है।"
+    "h5p_manual_positions": "चुने गए ग्रेडिंग नियमों को बनाए रखने के लिए H5P प्रश्न {positions} पर शिक्षक की समीक्षा आवश्यक है।",
+    "word_list_col_transliteration": "लिप्यंतरण"
   },
   "export_status": {
     "lib_loading": "संपीड़न लाइब्रेरी लोड हो रही है...",

@@ -18,6 +18,7 @@ const MIRROR_DIRS = [
 const NEW_PACKS = [
   'packets_story_trail_companion.js',
   'packets_story_trail_listening_ext.js',
+  'packets_story_trail_passages_ext.js',
   'packets_story_trail_vocab_apply.js',
   'packets_story_trail_riddles.js',
   'packets_story_trail_glossary.js',
@@ -33,6 +34,7 @@ const SIBLING_LAZY_PACKS = [
   'packets_story_trail_glossary.js',
   'packets_story_trail_listening.js',
   'packets_story_trail_listening_ext.js',
+  'packets_story_trail_passages_ext.js',
   'packets_story_trail_books.js',
   'packets_story_trail_readback.js',
 ];

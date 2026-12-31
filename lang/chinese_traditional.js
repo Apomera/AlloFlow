@@ -15605,7 +15605,17 @@
     "study_sheet_fold_note": "沿虛線將頁面向後摺，遮住字義。說出每個字義，然後檢查。",
     "study_sheet_customize_label": "自訂學習單",
     "study_sheet_customize": "自訂",
-    "study_sheet_options": "在學習單上顯示"
+    "study_sheet_options": "在學習單上顯示",
+    "study_sheet_transliteration": "音譯注音",
+    "study_sheet_vowel_marks": "母音符號",
+    "transliteration_label": "音譯注音",
+    "transliteration_edit_aria": "{term} 的音譯注音",
+    "transliteration_on": "音譯注音：開啟",
+    "transliteration_off": "音譯注音：關閉",
+    "vowel_marks_on": "母音符號：開啟",
+    "vowel_marks_off": "母音符號：關閉",
+    "edit_transliteration_lang_aria": "編輯 {term} 的 {lang} 音譯注音",
+    "transliteration_placeholder": "拉丁字母讀音提示"
   },
   "lesson_plan": {
     "toast_drafting_plan": "正在起草教案...",
@@ -23856,7 +23866,11 @@
     "picture_print_instructions": "在每個詞彙旁邊寫下對應圖片或定義的字母代號。",
     "picture_unavailable": "無法顯示圖片",
     "pictures": "圖片",
-    "restart_all": "重新配對全部"
+    "restart_all": "重新配對全部",
+    "language_instructions": "先選擇一個詞語，再將其與對應的譯文配對。",
+    "mode_smart": "智慧（圖片與釋義）",
+    "mode_mixed": "綜合挑戰",
+    "mixed_instructions": "將每個詞與其釋義、圖片或翻譯配對。"
   },
   "probes": {
     "benchmark_battery": "基準探測組合",
@@ -27633,7 +27647,9 @@
     "toggle_images_aria": "切換圖片卡開關",
     "show_images_title": "在卡片上顯示圖片",
     "hide_images_title": "從卡片中隱藏圖片",
-    "card_ready_announcement": "賓果卡已就緒。請選擇任一方格進行標記或取消標記。"
+    "card_ready_announcement": "賓果卡已就緒。請選擇任一方格進行標記或取消標記。",
+    "caller_language": "線索語言",
+    "card_language": "卡片語言"
   },
   "flashcards": {
     "no_translations": "無可用翻譯。請添加目標語言以生成語言記憶卡。",
@@ -27743,7 +27759,9 @@
     "check_study_extra": "部分字卡目前沒有合適的測驗配對。你仍然可以學習這些字卡。",
     "check_open_study": "切換到學習模式",
     "no_score_round": "本輪不計分",
-    "corrected_check": "這次答對了。你修正了先前的錯誤。"
+    "corrected_check": "這次答對了。你修正了先前的錯誤。",
+    "field_transliteration": "音譯注音",
+    "field_vowel_marks": "母音符號"
   },
   "standards": {
     "target_standard": "目標標準",
@@ -30599,7 +30617,8 @@
       "word_points": "此字詞可得分數",
       "correct": "答對了",
       "incorrect": "不正確，請再試一次。",
-      "restart_all": "重新開始所有字詞"
+      "restart_all": "重新開始所有字詞",
+      "language_label": "詞語語言"
     },
     "crossword": {
       "title": "填字挑戰",
@@ -30847,7 +30866,8 @@
       "stop_reading": "停止朗讀",
       "title": "定義偵探",
       "well_done": "完全符合！",
-      "your_choice": "你的選擇"
+      "your_choice": "你的選擇",
+      "language_label": "術語語言"
     },
     "points_value": "{score} 分",
     "explain_loading_aria": "正在載入解說",
@@ -30871,7 +30891,8 @@
       "title": "填空挑戰",
       "try_again": "還差一點，再試一次。",
       "try_again_show": "還差一點，再試一次，或點選「顯示答案」。",
-      "word_bank": "字詞庫"
+      "word_bank": "字詞庫",
+      "peek_language": "翻譯提示"
     },
     "label_bingo": "賓果遊戲",
     "label_causeEffectSort": "因果分類",
@@ -31617,7 +31638,8 @@
     "assessment_package_blocked": "{format} 匯出已停止。請檢查第 {positions} 題是否缺少題幹、選項或解答。未下載評分套件。",
     "assessment_package_skipped": "{format} 已略過第 {positions} 題。匯入前請檢查題幹、選項與解答。",
     "assessment_package_summary": "{format} 已從 {total} 個來源題項中建立 {emitted} 個互動題項，略過 {omitted} 個。匯入後請檢查該套件。",
-    "h5p_manual_positions": "H5P 第 {positions} 題需要教師檢閱，以保留所選的評分規則。"
+    "h5p_manual_positions": "H5P 第 {positions} 題需要教師檢閱，以保留所選的評分規則。",
+    "word_list_col_transliteration": "音譯注音"
   },
   "word_sounds": {
     "voice_pack_ai_make": "用 AI 語音產生 {label}",

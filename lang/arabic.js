@@ -15605,7 +15605,17 @@
     "study_sheet_fold_note": "اطوِ الصفحة إلى الخلف على طول الخط المتقطع لإخفاء المعاني. قُل كل معنى، ثم تحقّق.",
     "study_sheet_customize_label": "تخصيص ورقة المذاكرة",
     "study_sheet_customize": "تخصيص",
-    "study_sheet_options": "إظهار في ورقة المذاكرة"
+    "study_sheet_options": "إظهار في ورقة المذاكرة",
+    "study_sheet_transliteration": "النطق اللاتيني",
+    "study_sheet_vowel_marks": "التشكيل",
+    "transliteration_label": "النطق اللاتيني",
+    "transliteration_edit_aria": "النطق اللاتيني لكلمة {term}",
+    "transliteration_on": "النطق اللاتيني: مفعّل",
+    "transliteration_off": "النطق اللاتيني: متوقف",
+    "vowel_marks_on": "التشكيل: مفعّل",
+    "vowel_marks_off": "التشكيل: متوقف",
+    "edit_transliteration_lang_aria": "تعديل النطق اللاتيني بـ{lang} لكلمة {term}",
+    "transliteration_placeholder": "النطق بحروف لاتينية"
   },
   "lesson_plan": {
     "toast_drafting_plan": "جارٍ صياغة خطة الدرس...",
@@ -20248,7 +20258,8 @@
       "word_points": "النقاط المتاحة لهذه الكلمة",
       "correct": "صحيح",
       "incorrect": "غير صحيح. حاول مرة أخرى.",
-      "restart_all": "إعادة تشغيل جميع الكلمات"
+      "restart_all": "إعادة تشغيل جميع الكلمات",
+      "language_label": "لغة الكلمات"
     },
     "crossword": {
       "title": "تحدي الكلمات المتقاطعة",
@@ -20496,7 +20507,8 @@
       "stop_reading": "إيقاف القراءة",
       "title": "محقق التعريفات",
       "well_done": "هذه هي المطابقة الصحيحة!",
-      "your_choice": "اختيارك"
+      "your_choice": "اختيارك",
+      "language_label": "لغة المصطلحات"
     },
     "points_value": "{score} نقطة",
     "explain_loading_aria": "جارٍ تحميل الشرح",
@@ -20555,7 +20567,8 @@
       "title": "املأ الفراغ",
       "try_again": "ليس تمامًا. حاول مرة أخرى.",
       "try_again_show": "ليس تمامًا. حاول مرة أخرى، أو اختر «إظهار الإجابة».",
-      "word_bank": "بنك الكلمات"
+      "word_bank": "بنك الكلمات",
+      "peek_language": "تلميح الترجمة"
     },
     "label_fillTheGap": "املأ الفراغ",
     "ui": {
@@ -20706,7 +20719,9 @@
     "toggle_images_aria": "تبديل بطاقات الصور تشغيلًا أو إيقافًا",
     "show_images_title": "إظهار الصور على البطاقات",
     "hide_images_title": "إخفاء الصور من البطاقات",
-    "card_ready_announcement": "بطاقة البنغو جاهزة. اختر مربعًا لتحديده أو إلغاء تحديده."
+    "card_ready_announcement": "بطاقة البنغو جاهزة. اختر مربعًا لتحديده أو إلغاء تحديده.",
+    "caller_language": "لغة الأدلة",
+    "card_language": "لغة البطاقات"
   },
   "memory": {
     "title": "تطابق الذاكرة",
@@ -20768,7 +20783,11 @@
     "picture_print_instructions": "اكتب حرف الصورة أو التعريف المطابق بجانب كل كلمة.",
     "picture_unavailable": "الصورة غير متاحة",
     "pictures": "الصور",
-    "restart_all": "إعادة تشغيل جميع الأزواج"
+    "restart_all": "إعادة تشغيل جميع الأزواج",
+    "language_instructions": "اختر كلمة ثم طابقها مع ترجمتها.",
+    "mode_smart": "ذكي (صور وتعريفات)",
+    "mode_mixed": "تحدٍّ مختلط",
+    "mixed_instructions": "طابق كل كلمة مع تعريفها أو صورتها أو ترجمتها."
   },
   "review_game": {
     "title": "تحدي المراجعة",
@@ -21256,6 +21275,8 @@
     "field_images": "الصور",
     "field_pronunciation": "النطق وقسم الكلام",
     "field_translations": "الترجمات",
+    "field_transliteration": "النطق اللاتيني",
+    "field_vowel_marks": "التشكيل",
     "show_on_cards": "إظهار على البطاقات",
     "study_filter_all": "الكل",
     "study_flip": "اقلب",
@@ -29591,6 +29612,7 @@
     "h5p_requires_library": "يجب أن تكون {library} مثبَّتة في الوجهة.",
     "h5p_failed": "فشل إنشاء حزمة H5P.",
     "word_list_col_tier": "الفئة",
+    "word_list_col_transliteration": "النطق اللاتيني",
     "word_list_quizlet_title": "نسخ إلى Quizlet",
     "word_list_quizlet_help": "في Quizlet، أنشئ مجموعة، واختر «استيراد» (Import)، ثم الصق هذا النص. أبقِ «Tab» بين المصطلح والتعريف و«سطر جديد» (New line) بين البطاقات.",
     "word_list_quizlet_text": "النص الذي تلصقه في Quizlet",

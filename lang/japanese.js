@@ -14831,7 +14831,17 @@
     "study_sheet_fold_note": "破線に沿ってページを後ろに折り、意味を隠します。意味を一つずつ言ってから、確かめましょう。",
     "study_sheet_customize_label": "学習シートをカスタマイズ",
     "study_sheet_customize": "カスタマイズ",
-    "study_sheet_options": "学習シートに表示"
+    "study_sheet_options": "学習シートに表示",
+    "study_sheet_transliteration": "読み方表記",
+    "study_sheet_vowel_marks": "母音記号",
+    "transliteration_label": "読み方表記",
+    "transliteration_edit_aria": "{term} の読み方表記",
+    "transliteration_on": "読み方表記：オン",
+    "transliteration_off": "読み方表記：オフ",
+    "vowel_marks_on": "母音記号：オン",
+    "vowel_marks_off": "母音記号：オフ",
+    "edit_transliteration_lang_aria": "{term} の {lang} 読み方表記を編集",
+    "transliteration_placeholder": "発音ガイド"
   },
   "glossary_health": {
     "composite_accuracy": "複合精度",
@@ -18732,7 +18742,9 @@
     "check_study_extra": "一部のカードには適切なクイズのペアがありません。それらのカードも引き続き学習できます。",
     "check_open_study": "学習モードに切り替える",
     "no_score_round": "このラウンドは採点なし",
-    "corrected_check": "今回は正解です。以前の誤答を克服しました。"
+    "corrected_check": "今回は正解です。以前の誤答を克服しました。",
+    "field_transliteration": "読み方表記",
+    "field_vowel_marks": "母音記号"
   },
   "memory": {
     "title": "メモリーマッチ",
@@ -18794,7 +18806,11 @@
     "picture_print_instructions": "各単語の横に、一致する画像または定義の記号を書いてください。",
     "picture_unavailable": "画像を利用できません",
     "pictures": "画像",
-    "restart_all": "すべてのペアをやり直す"
+    "restart_all": "すべてのペアをやり直す",
+    "language_instructions": "言葉を選んでから、対応する訳語とつなげてください。",
+    "mode_smart": "スマート（画像と定義）",
+    "mode_mixed": "ミックスチャレンジ",
+    "mixed_instructions": "各単語を定義・画像・翻訳と組み合わせましょう。"
   },
   "bingo": {
     "generator_title": "ビンゴジェネレーター",
@@ -18833,7 +18849,9 @@
     "toggle_images_aria": "カードの画像を切り替え",
     "show_images_title": "カードに画像を表示",
     "hide_images_title": "カードから画像を非表示",
-    "card_ready_announcement": "ビンゴカードの準備ができました。マスを選んでマークのオン・オフを切り替えられます。"
+    "card_ready_announcement": "ビンゴカードの準備ができました。マスを選んでマークのオン・オフを切り替えられます。",
+    "caller_language": "ヒントの言語",
+    "card_language": "カードの言語"
   },
   "review_game": {
     "title": "復習チャレンジ",
@@ -21394,7 +21412,8 @@
     "assessment_package_blocked": "{format} のエクスポートを中止しました。問題 {positions} の問題文、選択肢、または解答が不足していないか確認してください。採点用パッケージはダウンロードされませんでした。",
     "assessment_package_skipped": "{format} で問題 {positions} をスキップしました。インポート前に問題文、選択肢、解答キーを確認してください。",
     "assessment_package_summary": "{format} により、元の {total} 件の項目から {emitted} 件のインタラクティブ問題を作成しました（スキップ: {omitted} 件）。インポート後にパッケージを確認してください。",
-    "h5p_manual_positions": "H5P の問題 {positions} は、選択した採点ルールを保持するため先生による確認が必要です。"
+    "h5p_manual_positions": "H5P の問題 {positions} は、選択した採点ルールを保持するため先生による確認が必要です。",
+    "word_list_col_transliteration": "読み方表記"
   },
   "immersive": {
     "title": "イマーシブリーダー",
@@ -24160,7 +24179,8 @@
       "word_points": "この単語で獲得できるポイント",
       "correct": "正解",
       "incorrect": "不正解です。もう一度試しましょう。",
-      "restart_all": "すべての単語をやり直す"
+      "restart_all": "すべての単語をやり直す",
+      "language_label": "単語の言語"
     },
     "crossword": {
       "title": "クロスワードチャレンジ",
@@ -24408,7 +24428,8 @@
       "stop_reading": "読み上げを停止",
       "title": "意味の探偵",
       "well_done": "ぴったりの組み合わせです！",
-      "your_choice": "あなたの選択"
+      "your_choice": "あなたの選択",
+      "language_label": "用語の言語"
     },
     "points_value": "{score}ポイント",
     "explain_loading_aria": "解説を読み込み中",
@@ -24432,7 +24453,8 @@
       "title": "穴埋めゲーム",
       "try_again": "惜しいです。もう一度試しましょう。",
       "try_again_show": "惜しいです。もう一度試すか、「答えを見る」を選んでください。",
-      "word_bank": "語群"
+      "word_bank": "語群",
+      "peek_language": "翻訳ヒント"
     },
     "label_bingo": "ビンゴ",
     "label_causeEffectSort": "原因と結果ソート",

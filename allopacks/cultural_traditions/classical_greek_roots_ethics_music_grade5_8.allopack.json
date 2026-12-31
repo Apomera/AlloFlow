@@ -1,0 +1,859 @@
+{
+  "allopack": {
+    "spec": "0.1",
+    "title": "From Philoxenia to Symphony — Classical Greek & Mediterranean Roots in Ethics & Art",
+    "author": "AlloFlow; AI-assisted draft authored for opt-in Grades 5–8 classical humanities, linguistics & interfaith civic ethics review (draft — awaiting cultural broker, native translator & educator review)",
+    "license": "CC-BY-4.0",
+    "language": "en",
+    "gradeLevel": "5th–8th Grade",
+    "standards": "NCSS C3 Framework History & Religious Studies (classical Greek philosophy, early Christian/Eastern Mediterranean ethical texts & civic traditions); CCSS ELA L.5-8.4b (Greek roots & affixes); UDL Guidelines 3.0",
+    "createdAt": "2026-12-31T14:16:52.187Z",
+    "updatedAt": "2026-12-31T14:37:59.935Z",
+    "reviewStatus": "draft-awaiting-cultural-broker-and-translator",
+    "audienceNote": "Connects the Greek alphabet and 10 high-leverage Greek cultural/ethical words (Philoxenia, Agape, Eirene, Koinonia, Sophia, Harmonia, Symphonia, Dikaiosyne, Ethos, Logos) across ancient philosophy, early Christian & Byzantine Mediterranean heritage, music, and modern English academic vocabulary.",
+    "collection": "cultural-linguistic-religious-studies",
+    "catalogPool": "opt-in-cultural-traditions",
+    "tradition": "Classical Mediterranean, Greek & Early Christian/Interfaith Civic Roots",
+    "languages": [
+      "English",
+      "Greek"
+    ],
+    "pedagogicalFraming": "comparative-academic",
+    "artStylePlan": "Terracotta Ceramic & Aegean Fresco Minimalist Illustration (warm clay terracotta, luminous Aegean cobalt blue, sun-bleached plaster ivory, olive green, clean vase-and-fresco silhouette elegance, zero text or Greek letters in the artwork)",
+    "publicSchoolGuidance": "100% objective historical, literary, and linguistic study aligned with NCSS C3 and CCSS Greek-root standards; examines classical philosophy and Mediterranean/Christian ethical terminology academically.",
+    "reviewGate": {
+      "status": "awaiting-cultural-broker-and-translator",
+      "label": "Awaiting Cultural Broker & Native Translator Review",
+      "notice": "Draft AlloPack — Awaiting Cultural Broker & Native Translator Review: This AI-assisted draft has not yet been vetted by a Greek cultural broker / classics educator and native Greek translator. Before classroom or community distribution, review cultural framing, script/diacritic accuracy, pronunciation, and community terminology with qualified reviewers.",
+      "requiredReviewers": [
+        "Greek Heritage Cultural Broker & Classics / Mediterranean History Educator",
+        "Native Greek Translator & Etymology Reviewer"
+      ],
+      "verificationChecklist": [
+        "Verify Modern monotonic Greek headwords, natural Greek definitions, and clear notes where Ancient polytonic roots are cited.",
+        "Confirm pronunciation transliterations match modern vs. classical expectations clearly for Grades 5–8.",
+        "Verify historical bridges across Greek philosophy, Septuagint translation, and Mediterranean interfaith civic ethics.",
+        "Review upcoming Terracotta & Aegean Fresco artwork brief prior to illustration generation."
+      ]
+    }
+  },
+  "sourceTopic": "From Philoxenia to Symphony: Classical Greek & Mediterranean Roots in Ethics & Art",
+  "history": [
+    {
+      "id": "gr-directions",
+      "type": "directions",
+      "title": "Decode Ten Greek Roots Living Inside Ethics, Music & English",
+      "timestamp": "2026-12-31T14:16:52.187Z",
+      "data": {
+        "body": "**Due:** (your teacher will tell you)\n\nEver wondered why **symphony** literally means *\"sounding together,\"* why **philosophy** means *\"love of wisdom,\"* or why ancient Mediterranean travelers cherished **philoxenía** (*\"love of the stranger\"*)? Greek script gave English not only words like *alphabet* (from **alpha + beta**!), but an entire toolkit of ethical, musical, and civic roots shared across classical philosophy, early Christian writings, and Eastern Mediterranean heritage.\n\n1. Read or listen to **Mediterranean Ships, Music & Ten Living Greek Roots**.\n2. Explore **Classical Greek Roots Word Bank** — toggle **Transliteration On/Off**, hear Modern Greek pronunciation, and play **Matching in Greek mode** or **Crossword**!\n3. Keep **Greek Alphabet Clues & Morpheme Bridges** open.\n4. Sort the real-world civic and artistic scenarios in **Sort Civic Ethics, Community & Harmony** and check **Why?**.\n5. Practice **Greek Morpheme Talk Frames**, build memory cues, complete the **Check-In**, and design an **Aegean Fresco Word-Family Plaque**!\n\n> **⏳ Draft — Awaiting Cultural Broker & Native Translator Review:** This AlloPack is an AI-assisted draft awaiting verification by a Greek cultural broker / classics educator and native Greek translator before formal classroom or community distribution.",
+        "objectives": [
+          {
+            "id": "gr-goal-match",
+            "label": "Win Matching in Greek or English mode with the Word Bank",
+            "kind": "game",
+            "gameType": "matching",
+            "resourceRef": "gr-glossary"
+          },
+          {
+            "id": "gr-goal-crossword",
+            "label": "Win Crossword with the Greek Word Bank",
+            "kind": "game",
+            "gameType": "crossword",
+            "resourceRef": "gr-glossary"
+          },
+          {
+            "id": "gr-goal-xp",
+            "label": "Earn 25 XP",
+            "kind": "xp",
+            "amount": 25
+          },
+          {
+            "id": "gr-goal-morph",
+            "label": "I decoded at least three English academic words using Greek morphemes from this pack",
+            "kind": "manual"
+          }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "gr-reading"
+          },
+          {
+            "resourceRef": "gr-glossary"
+          },
+          {
+            "resourceRef": "gr-anchor"
+          },
+          {
+            "resourceRef": "gr-sort"
+          },
+          {
+            "resourceRef": "gr-frames"
+          },
+          {
+            "resourceRef": "gr-memory"
+          },
+          {
+            "resourceRef": "gr-quiz"
+          },
+          {
+            "resourceRef": "gr-faq"
+          },
+          {
+            "resourceRef": "gr-challenge"
+          },
+          {
+            "resourceRef": "gr-udl-advice"
+          }
+        ]
+      },
+      "meta": "Grades 5–8 • Greek alphabet, civic roots & English morpheme bridges"
+    },
+    {
+      "id": "gr-reading",
+      "type": "simplified",
+      "title": "Mediterranean Ships, Music & Ten Living Greek Roots",
+      "timestamp": "2026-12-31T14:16:52.187Z",
+      "data": "## Mediterranean Ships, Music & Ten Living Greek Roots\n\nAround 2,800 years ago, sailors and merchants crisscrossing the sparkling Aegean Sea adapted Phoenician consonant letters — cousins of ancient Hebrew and Arabic! — and made a groundbreaking tweak: they assigned dedicated letters to **vowels** too. The first two letters, **Alpha (`α`)** and **Beta (`β`)**, literally gave English the word **alphabet**!\n\n### Words That Shaped Ethics, Fellowship & Faith Traditions\nBecause Koine Greek became a shared bridge language across the Eastern Mediterranean — from Athens and Alexandria to Antioch and Constantinople — classical philosophers, Jewish translators of the *Septuagint*, and early Christian writers all used Greek ethical words that still resonate today:\n\n- **Philoxenía (`φιλοξενία`):** Literally *philo-* (warm friendship/care) + *xenos* (guest or stranger) — welcoming travelers warmly at the door!\n- **Agápē (`αγάπη`):** Selfless, unconditional care for another person’s well-being — central in early Christian ethics alongside **Koinōnía (`κοινωνία`)**, deep fellowship and shared community.\n- **Eirḗnē (`ειρήνη`):** Calm peace and civic harmony (ancestor of the name *Irene*).\n- **Dikaiosýnē (`δικαιοσύνη`) & Ēthos (`ήθος`):** Justice, fairness, and trustworthy moral character — giving English the word **ethics**!\n\n### Words That Shaped Music, Logic & Science\nGreek roots also power the arts and sciences you study every day:\n- **Harmonía (`αρμονία`):** Originally meant *\"joining planks tightly together\"* like a skilled shipbuilder — before becoming musical **harmony**!\n- **Symphōnía (`συμφωνία`):** *Sym-* (together) + *phōnē* (voice/sound) → **symphony**!\n- **Sophía (`σοφία`, wisdom) & Lógos (`λόγος`, word/reason):** Combine them and you unlock *philosophy* (love of wisdom), *dialogue* (speaking across), *logic*, and every *-ology* science (*biology, geology, ecology*)!",
+      "meta": "Grades 5–8 • Mediterranean history, Greek roots & ethics reading"
+    },
+    {
+      "id": "gr-glossary",
+      "type": "glossary",
+      "title": "Classical Greek Roots Word Bank",
+      "timestamp": "2026-12-31T14:16:52.187Z",
+      "data": [
+        {
+          "term": "Philoxenía",
+          "def": "Warm hospitality and befriending newcomers — literally \"love of the stranger/guest.\"",
+          "tier": "Academic",
+          "pos": "noun",
+          "phoneticSpelling": "fee-lo-kseh-NEE-ah",
+          "syllables": [
+            "fee",
+            "lo",
+            "kseh",
+            "nee",
+            "ah"
+          ],
+          "stressedSyllable": 3,
+          "example": "Welcoming a new classmate from another country with warmth turns philoxenía into daily action.",
+          "translations": {
+            "Greek": {
+              "term": "φιλοξενία",
+              "definition": "Θερμή υποδοχή και γενναιόδωρη φροντίδα προς τον επισκέπτη ή τον ξένο.",
+              "transliteration": "fee-lo-kseh-NEE-ah"
+            }
+          },
+          "etymology": "Combines φιλο- (philo-, love/care) + ξένος (xenos, guest/stranger) — the joyful opposite of xenophobia!",
+          "roots": [
+            {
+              "root": "φιλο- + ξένος",
+              "lang": "Greek",
+              "meaning": "love/befriend + guest/stranger",
+              "related": [
+                "Philoxenía (φιλοξενία)",
+                "Philanthropy"
+              ]
+            }
+          ]
+        },
+        {
+          "term": "Agápē",
+          "def": "Selfless, generous love and goodwill directed toward the well-being of others without expecting anything back.",
+          "tier": "Academic",
+          "pos": "noun",
+          "phoneticSpelling": "ah-GAH-pee",
+          "syllables": [
+            "ah",
+            "gah",
+            "pee"
+          ],
+          "stressedSyllable": 1,
+          "example": "In early Christian and classical ethical writing, agápē names active goodwill toward neighbors and strangers alike.",
+          "translations": {
+            "Greek": {
+              "term": "αγάπη",
+              "definition": "Ανιδιοτελής φροντίδα, καλοσύνη και αφοσίωση για το καλό του άλλου.",
+              "transliteration": "ah-GAH-pee"
+            }
+          },
+          "etymology": "One of several Greek words for love (alongside philia friendship and storge family affection), central in New Testament and Byzantine ethical traditions."
+        },
+        {
+          "term": "Eirḗnē",
+          "def": "Peace, civic calm, and harmonious coexistence among neighbors and nations.",
+          "tier": "Academic",
+          "pos": "noun",
+          "phoneticSpelling": "ee-REE-nee",
+          "syllables": [
+            "ee",
+            "ree",
+            "nee"
+          ],
+          "stressedSyllable": 1,
+          "example": "Ancient Mediterranean olive branches symbolized eirḗnē and peaceful diplomacy.",
+          "translations": {
+            "Greek": {
+              "term": "ειρήνη",
+              "definition": "Κατάσταση ηρεμίας, αρμονίας και ειρηνικής συνύπαρξης.",
+              "transliteration": "ee-REE-nee"
+            }
+          },
+          "etymology": "Used in the Greek Septuagint to translate Hebrew Shalom — linking Mediterranean peace traditions directly!"
+        },
+        {
+          "term": "Koinōnía",
+          "def": "Deep fellowship, partnership, and shared community life where resources and encouragement are held in common.",
+          "tier": "Academic",
+          "pos": "noun",
+          "phoneticSpelling": "kee-no-NEE-ah",
+          "syllables": [
+            "kee",
+            "no",
+            "nee",
+            "ah"
+          ],
+          "stressedSyllable": 2,
+          "example": "A neighborhood orchestra or cooperative garden builds koinōnía through shared effort.",
+          "translations": {
+            "Greek": {
+              "term": "κοινωνία",
+              "definition": "Συλλογική κοινότητα, συντροφικότητα και μοίρασμα ζωής.",
+              "transliteration": "kee-no-NEE-ah"
+            }
+          },
+          "etymology": "From κοινός (koinos, shared/common) — also the root of \"Koine Greek,\" the common everyday language of the ancient Mediterranean!",
+          "roots": [
+            {
+              "root": "κοινός (koinos)",
+              "lang": "Greek",
+              "meaning": "common, shared together",
+              "related": [
+                "Koinōnía (κοινωνία)",
+                "Koine"
+              ]
+            }
+          ]
+        },
+        {
+          "term": "Sophía",
+          "def": "Wisdom, insight, and sound practical judgment — the Greek root inside \"philosophy\" (love of wisdom).",
+          "tier": "Academic",
+          "pos": "noun",
+          "phoneticSpelling": "so-FEE-ah",
+          "syllables": [
+            "so",
+            "fee",
+            "ah"
+          ],
+          "stressedSyllable": 1,
+          "example": "Philosophers debated how sophía helps citizens balance knowledge with humility and fairness.",
+          "translations": {
+            "Greek": {
+              "term": "σοφία",
+              "definition": "Βαθιά κατανόηση, ορθή κρίση και σοφή στάση ζωής.",
+              "transliteration": "so-FEE-ah"
+            }
+          },
+          "etymology": "Combines with φιλο- (love) → φιλοσοφία (philosophy) and names historic monuments like Hagia Sophia (\"Holy Wisdom\").",
+          "roots": [
+            {
+              "root": "σοφία (sophia)",
+              "lang": "Greek",
+              "meaning": "wisdom, skill, insight",
+              "related": [
+                "Philosophy",
+                "Sophisticated"
+              ]
+            }
+          ]
+        },
+        {
+          "term": "Harmonía",
+          "def": "Harmony — originally a carpenter’s or shipwright’s word for fitting pieces together seamlessly, now used for music and social balance.",
+          "tier": "Academic",
+          "pos": "noun",
+          "phoneticSpelling": "ar-mo-NEE-ah",
+          "syllables": [
+            "ar",
+            "mo",
+            "nee",
+            "ah"
+          ],
+          "stressedSyllable": 2,
+          "example": "Just as ship planks fit tightly to keep a vessel steady, musical notes blend into harmonía.",
+          "translations": {
+            "Greek": {
+              "term": "αρμονία",
+              "definition": "Ισορροπημένο ταίριασμα ήχων, μορφών και ανθρώπινων σχέσεων.",
+              "transliteration": "ar-mo-NEE-ah"
+            }
+          },
+          "etymology": "From Ancient Greek ἁρμός (harmos, a tight joint or fastening) — showing how hands-on carpentry metaphors shaped music and civic ethics!",
+          "roots": [
+            {
+              "root": "ἁρμός (harmos)",
+              "lang": "Greek",
+              "meaning": "joint, fitting together cleanly",
+              "related": [
+                "Harmony",
+                "Harmonic"
+              ]
+            }
+          ]
+        },
+        {
+          "term": "Symphōnía",
+          "def": "Sounding together in agreement — giving English the musical word \"symphony.\"",
+          "tier": "Academic",
+          "pos": "noun",
+          "phoneticSpelling": "seem-fo-NEE-ah",
+          "syllables": [
+            "seem",
+            "fo",
+            "nee",
+            "ah"
+          ],
+          "stressedSyllable": 2,
+          "example": "Strings, woodwinds, and percussion join voices to create a symphōnía.",
+          "translations": {
+            "Greek": {
+              "term": "συμφωνία",
+              "definition": "Συνήχηση διαφορετικών φωνών ή οργάνων σε κοινό ρυθμό και συμφωνία.",
+              "transliteration": "seem-fo-NEE-ah"
+            }
+          },
+          "etymology": "Combines συμ- (sym-, together) + φωνή (phōnē, voice/sound — also inside telephone, microphone, and phonics!).",
+          "roots": [
+            {
+              "root": "συμ- + φωνή",
+              "lang": "Greek",
+              "meaning": "together + voice/sound",
+              "related": [
+                "Symphony",
+                "Telephone",
+                "Phonics"
+              ]
+            }
+          ]
+        },
+        {
+          "term": "Dikaiosýnē",
+          "def": "Justice, righteousness, and fair treatment under shared civic principles.",
+          "tier": "Academic",
+          "pos": "noun",
+          "phoneticSpelling": "dee-keh-oh-SEE-nee",
+          "syllables": [
+            "dee",
+            "keh",
+            "oh",
+            "see",
+            "nee"
+          ],
+          "stressedSyllable": 3,
+          "example": "Civic assemblies debated how laws could uphold dikaiosýnē for all members of a city.",
+          "translations": {
+            "Greek": {
+              "term": "δικαιοσύνη",
+              "definition": "Δίκαιη μεταχείριση, ισότητα και σεβασμός στα δικαιώματα όλων.",
+              "transliteration": "dee-keh-oh-SEE-nee"
+            }
+          },
+          "etymology": "From δίκη (dikē, custom, right, justice) — used across Greek philosophy and Septuagint translations of Hebrew Tzedek!"
+        },
+        {
+          "term": "Ēthos",
+          "def": "Moral character, trustworthy habits, and the guiding spirit of a person or community — root of English \"ethics.\"",
+          "tier": "Academic",
+          "pos": "noun",
+          "phoneticSpelling": "EE-thohs",
+          "syllables": [
+            "ee",
+            "thohs"
+          ],
+          "stressedSyllable": 0,
+          "example": "Aristotle described ēthos as the credibility and integrity a speaker earns through consistent action.",
+          "translations": {
+            "Greek": {
+              "term": "ήθος",
+              "definition": "Χαρακτήρας, αξιοπιστία και ηθικές αξίες που καθοδηγούν τις πράξεις μας.",
+              "transliteration": "EE-thohs"
+            }
+          },
+          "etymology": "From Ancient Greek ἦθος (accustomed dwelling place, habit, character) — giving English both \"ethos\" and \"ethics\"!",
+          "roots": [
+            {
+              "root": "ἦθος (ethos)",
+              "lang": "Greek",
+              "meaning": "character, habit, dwelling place",
+              "related": [
+                "Ethos",
+                "Ethics",
+                "Ethical"
+              ]
+            }
+          ]
+        },
+        {
+          "term": "Lógos",
+          "def": "Word, reasoned speech, story, or underlying rational principle — ancestor of \"logic,\" \"dialogue,\" and every \"-ology\" science!",
+          "tier": "Academic",
+          "pos": "noun",
+          "phoneticSpelling": "LOH-gohs",
+          "syllables": [
+            "loh",
+            "gohs"
+          ],
+          "stressedSyllable": 0,
+          "example": "Spotting -log- inside dialogue, biology, and apology shows how far Greek lógos traveled!",
+          "translations": {
+            "Greek": {
+              "term": "λόγος",
+              "definition": "Λόγος, σκέψη, τεκμηριωμένο επιχείρημα και νόημα.",
+              "transliteration": "LOH-gohs"
+            }
+          },
+          "etymology": "One of the most influential words in Mediterranean thought — used in Stoic philosophy, Jewish thinker Philo of Alexandria, and Christian theology, plus modern STEM (-ology)!",
+          "roots": [
+            {
+              "root": "λόγος (logos)",
+              "lang": "Greek",
+              "meaning": "word, reason, study, account",
+              "related": [
+                "Logic",
+                "Dialogue",
+                "Biology",
+                "Ecology"
+              ]
+            }
+          ]
+        }
+      ],
+      "meta": "10 Greek terms • Mediterranean philosophy, Christian/interfaith roots & English morphemes"
+    },
+    {
+      "id": "gr-anchor",
+      "type": "anchor-chart",
+      "title": "Greek Alphabet Clues & Morpheme Bridges",
+      "timestamp": "2026-12-31T14:16:52.187Z",
+      "data": {
+        "chartType": "reference",
+        "title": "GREEK ROOTS LIVING IN ENGLISH & MEDITERRANEAN CULTURE",
+        "sections": [
+          {
+            "label": "1. FOUR POWER MORPHEMES TO SPOT EVERYWHERE",
+            "bullets": [
+              "φιλο- (philo- = love/care) → Philoxenía (hospitality), Philosophy, Philanthropy",
+              "συμ-/συν- (sym-/syn- = together) + φωνή (sound) → Symphōnía (symphony), Synthesis",
+              "λόγος (logos = word/reason) → Logic, Dialogue, Biology, Ecology, Geology",
+              "ἦθος (ethos = character) → Ethics · σοφία (sophia) → Philosophy"
+            ]
+          },
+          {
+            "label": "2. MEDITERRANEAN BRIDGE LANGUAGE",
+            "bullets": [
+              "Ancient Greek adapted Phoenician letters (cousins of Hebrew & Arabic!) and added full vowel letters",
+              "Koine Greek linked classical philosophy, Jewish Septuagint translation, and early Christian & Byzantine writings"
+            ]
+          },
+          {
+            "label": "3. HANDY GREEK LETTER LOOK-OUTS",
+            "bullets": [
+              "φ (phi) = \"f\" · π (pi) = \"p\" · ρ (rho) looks like P but says \"r\"!",
+              "Toggle Transliteration On/Off in the Word Bank and Matching Game to test your Greek decoding!"
+            ]
+          }
+        ]
+      },
+      "meta": "3 visual anchors • Greek morphemes, letters & Mediterranean history"
+    },
+    {
+      "id": "gr-sort",
+      "type": "concept-sort",
+      "title": "Sort Civic Ethics, Community & Harmony",
+      "timestamp": "2026-12-31T14:16:52.187Z",
+      "data": {
+        "categories": [
+          {
+            "id": "gr-cat-welcome",
+            "label": "Hospitality, Care & Fellowship",
+            "color": "bg-sky-500"
+          },
+          {
+            "id": "gr-cat-civic",
+            "label": "Character, Justice & Wisdom",
+            "color": "bg-amber-500"
+          },
+          {
+            "id": "gr-cat-art",
+            "label": "Music, Dialogue & Peace",
+            "color": "bg-emerald-500"
+          }
+        ],
+        "items": [
+          {
+            "id": "gr-s1",
+            "content": "Welcoming a visiting traveler or exchange student warmly with bread, olives, and a tour of town (Philoxenía / φιλοξενία).",
+            "categoryId": "gr-cat-welcome",
+            "explanation": "Philoxenía literally means \"love of the guest/stranger.\""
+          },
+          {
+            "id": "gr-s2",
+            "content": "Organizing a neighborhood care circle that checks on homebound neighbors with zero expectation of return (Agápē / αγάπη).",
+            "categoryId": "gr-cat-welcome",
+            "explanation": "Agápē expresses selfless, unconditional care for others’ well-being."
+          },
+          {
+            "id": "gr-s3",
+            "content": "Building a vibrant community choir and shared garden where everyone contributes and belongs (Koinōnía / κοινωνία).",
+            "categoryId": "gr-cat-welcome",
+            "explanation": "Koinōnía (from koinos, shared) describes deep fellowship and common life."
+          },
+          {
+            "id": "gr-s4",
+            "content": "Keeping your promises consistently so teammates trust your word and character (Ēthos / ήθος).",
+            "categoryId": "gr-cat-civic",
+            "explanation": "Ēthos (root of \"ethics\") describes trustworthy moral character built through daily habits."
+          },
+          {
+            "id": "gr-s5",
+            "content": "Revising unfair rules in a civic council so every resident’s rights are protected equally (Dikaiosýnē / δικαιοσύνη).",
+            "categoryId": "gr-cat-civic",
+            "explanation": "Dikaiosýnē centers on civic justice, equity, and fairness."
+          },
+          {
+            "id": "gr-s6",
+            "content": "Weighing evidence calmly and asking thoughtful questions before choosing a wise course of action (Sophía / σοφία).",
+            "categoryId": "gr-cat-civic",
+            "explanation": "Sophía (wisdom — inside \"philosophy\") pairs knowledge with sound judgment."
+          },
+          {
+            "id": "gr-s7",
+            "content": "Blending different instruments — lyre, flute, and voices — so they sound together as one musical piece (Symphōnía / συμφωνία).",
+            "categoryId": "gr-cat-art",
+            "explanation": "Symphōnía combines sym- (together) + phōnē (sound/voice)."
+          },
+          {
+            "id": "gr-s8",
+            "content": "Fitting carved wooden planks or complementary musical notes seamlessly together into balance (Harmonía / αρμονία).",
+            "categoryId": "gr-cat-art",
+            "explanation": "Harmonía began as a shipwright’s term for fitting joints cleanly before inspiring music and design!"
+          },
+          {
+            "id": "gr-s9",
+            "content": "Using calm, reasoned dialogue to settle a dispute peacefully and restore civic calm (Lógos / λόγος & Eirḗnē / ειρήνη).",
+            "categoryId": "gr-cat-art",
+            "explanation": "Lógos (reasoned speech/dialogue) helps communities build Eirḗnē (peace)."
+          }
+        ]
+      },
+      "meta": "3 thematic categories • 9 cards with built-in Why? explanations"
+    },
+    {
+      "id": "gr-frames",
+      "type": "sentence-frames",
+      "title": "Greek Morpheme & Humanities Talk Frames",
+      "timestamp": "2026-12-31T14:16:52.187Z",
+      "data": {
+        "mode": "list",
+        "items": [
+          {
+            "text": "The English word ____ borrows the Greek morpheme ____, which means ____.",
+            "studyKey": "greek-morpheme"
+          },
+          {
+            "text": "Knowing that Harmonía originally described ____ changes how I picture harmony in ____.",
+            "studyKey": "craft-metaphor"
+          },
+          {
+            "text": "Both Greek ____ and [Hebrew/Arabic/Hindi/Chinese] ____ express ____ while coming from different histories.",
+            "studyKey": "cross-tradition"
+          },
+          {
+            "text": "In a healthy classroom community, we can strengthen ____ (Philoxenía / Koinōnía / Ēthos) by ____.",
+            "studyKey": "civic-ethos"
+          }
+        ],
+        "rubric": "| Criteria | 1 — Beginning | 3 — Proficient | 5 — Humanities Scholar |\n|---|---|---|---|\n| Morpheme Analysis | Names 1 Greek word | Links 1 Greek root to English | Unpacks compound Greek parts cleanly across multiple English words |\n| Historical Context | Mentions Greece | Uses objective NCSS C3 phrasing | Connects classical philosophy, Mediterranean heritage, and civic life accurately |"
+      },
+      "meta": "4 Grades 5–8 humanities & etymology talk frames"
+    },
+    {
+      "id": "gr-memory",
+      "type": "memory-aid",
+      "title": "Remember Greek Roots & Letter Look-Outs",
+      "timestamp": "2026-12-31T14:16:52.187Z",
+      "data": {
+        "schemaVersion": 2,
+        "title": "Remember Greek Roots & Letter Look-Outs",
+        "instructions": "Two memory cues to decode Greek letters and English compound roots fast!",
+        "selectionMode": "manual",
+        "selectedTypes": [
+          "chunking",
+          "acronym-acrostic"
+        ],
+        "authorshipMode": "scaffolded",
+        "reflectionLevel": "quick",
+        "reasoningRequired": false,
+        "sourceExcerpt": "Greek alphabet added full vowels to Phoenician letters. Sym- (together) + phone (sound) forms symphony; philo- (care) + xenos (guest) forms philoxenia.",
+        "lessonRef": {
+          "resourceId": "gr-reading",
+          "title": "Mediterranean Ships, Music & Ten Living Greek Roots"
+        },
+        "cards": [
+          {
+            "id": "gr-ma-compounds",
+            "target": "Decoding compound Greek roots: philo- + xenos, philo- + sophia, sym- + phone",
+            "essentialFacts": [
+              "philo- = love/care; xenos = guest; sophia = wisdom.",
+              "sym- = together; phone = sound/voice."
+            ],
+            "factLocked": true,
+            "factVerified": false,
+            "type": "chunking",
+            "mode": "scaffolded",
+            "aiExample": "Snap the Greek LEGO bricks: PHILO + XENOS = guest-love (Philoxenia); PHILO + SOPHIA = wisdom-love (Philosophy); SYM + PHONE = sound-together (Symphony)!",
+            "mapping": "Seeing recurring front-and-back Greek bricks lets students decode dozens of middle-school ELA and science words.",
+            "scaffoldStarter": "Brick 1 (____) + Brick 2 (____) = ____!",
+            "scaffoldSteps": [
+              "Split Philoxenia, Philosophy, and Symphony right down the middle.",
+              "Name each half’s meaning!"
+            ],
+            "coachPrompts": [
+              "What other English word can you build with philo- or -phone?"
+            ],
+            "studentPrompt": "Invent or list two more English words using -log-, -phone-, or philo-!",
+            "reasoningPrompt": "How do Greek roots connect ELA vocabulary tests to real Mediterranean history?",
+            "hookFact": {
+              "text": "Greek compound roots power everyday English words like symphony, philosophy, dialogue, and ethics.",
+              "sourceTitle": "Mediterranean Ships, Music & Ten Living Greek Roots"
+            }
+          },
+          {
+            "id": "gr-ma-letters",
+            "target": "Spotting tricky Greek letters: ρ (rho = \"r\"), φ (phi = \"f\"), λ (lambda = \"l\")",
+            "essentialFacts": [
+              "ρ looks like English p but makes the \"r\" sound (αρμονία, ειρήνη).",
+              "φ makes the \"f\" sound (σοφία, φιλοξενία)."
+            ],
+            "factLocked": true,
+            "factVerified": false,
+            "type": "acronym-acrostic",
+            "mode": "scaffolded",
+            "aiExample": "R-P-L: Rho (ρ) rolls like R, Phi (φ) blows F like a Flute, Lambda (λ) leans like a Ladder (L)!",
+            "mapping": "Clearing up the 3 false-friend Greek letters unlocks reading whole Greek words immediately.",
+            "scaffoldStarter": "When I see Greek ____, I remember it sounds like ____!",
+            "scaffoldSteps": [
+              "Spot ρ in ειρήνη (ee-REE-nee) and φ in σοφία (so-FEE-ah).",
+              "Test yourself in Target-Language Matching with Transliteration Off!"
+            ],
+            "coachPrompts": [
+              "Why does knowing ρ = \"r\" prevent the #1 beginner Greek mix-up?"
+            ],
+            "studentPrompt": "Try reading σοφία and λόγος aloud using your 3-letter clue!",
+            "reasoningPrompt": "Why do English and Greek share so many similar-looking letters?",
+            "hookFact": {
+              "text": "Greek adapted Phoenician letters and added dedicated vowel letters — giving us the word alphabet.",
+              "sourceTitle": "Mediterranean Ships, Music & Ten Living Greek Roots"
+            }
+          }
+        ]
+      },
+      "meta": "Grades 5–8 • Greek compound & alphabet cues"
+    },
+    {
+      "id": "gr-quiz",
+      "type": "quiz",
+      "title": "Classical Greek Roots Check-In",
+      "timestamp": "2026-12-31T14:16:52.187Z",
+      "data": {
+        "questions": [
+          {
+            "type": "mcq",
+            "question": "What did the Greek word Harmonía (αρμονία) originally describe before it became a musical term?",
+            "options": [
+              "Forecasting winter winds across the Aegean islands",
+              "Fitting carved wooden planks or craft joints tightly together",
+              "Pressing ripe autumn olives into ceramic amphora jars",
+              "Counting silver coins inside an ancient civic marketplace"
+            ],
+            "correctAnswer": "Fitting carved wooden planks or craft joints tightly together",
+            "conceptLabel": "Harmonia craft origin",
+            "studyKey": "harmonia-origin",
+            "optionFeedback": [
+              "Weather forecasting was not the root craft meaning of Harmonía.",
+              "Yes! Harmonía grew from ἁρμός (a tight carpenter’s or shipwright’s joint) before describing balanced chords and communities.",
+              "Olive pressing was unrelated to the joinery root ἁρμός.",
+              "Marketplace accounting was not the origin of Harmonía."
+            ]
+          },
+          {
+            "type": "mcq",
+            "question": "Break down Symphōnía (συμφωνία → \"symphony\"). What do its two Greek word parts mean?",
+            "options": [
+              "Light (phōs) + drawing/writing (graphē)",
+              "Earth (gē) + measuring (métron)",
+              "Together (sym-) + voice/sound (phōnē)",
+              "Distant/far (tēle) + looking/viewing (skopeîn)"
+            ],
+            "correctAnswer": "Together (sym-) + voice/sound (phōnē)",
+            "conceptLabel": "Symphonia morphemes",
+            "studyKey": "symphonia-parts",
+            "optionFeedback": [
+              "Light + writing builds English \"photography,\" not symphony.",
+              "Earth + measure builds English \"geometry,\" not symphony.",
+              "Yes! Sym- (\"together\") + phōnē (\"sound/voice\") = sounding together in harmony!",
+              "Far + viewing builds English \"telescope,\" not symphony."
+            ]
+          },
+          {
+            "type": "mcq",
+            "question": "Which Greek word literally means \"love of the stranger/guest\" — expressing generous hospitality?",
+            "options": [
+              "Lógos (λόγος — reasoned word or principle)",
+              "Ēthos (ήθος — moral character and habit)",
+              "Symphōnía (συμφωνία — sounding together)",
+              "Philoxenía (φιλοξενία — welcoming newcomers)"
+            ],
+            "correctAnswer": "Philoxenía (φιλοξενία — welcoming newcomers)",
+            "conceptLabel": "Philoxenia morphemes",
+            "studyKey": "philoxenia",
+            "optionFeedback": [
+              "Lógos means word, reasoned speech, or study.",
+              "Ēthos means character or guiding moral habits.",
+              "Symphōnía combines sym- (together) and phōnē (sound).",
+              "Yes! Philo- (love/care) + xenos (guest/stranger) = Philoxenía, the joyful opposite of xenophobia!"
+            ]
+          },
+          {
+            "type": "mcq",
+            "question": "Which Greek root appears inside English words like \"logic,\" \"dialogue,\" \"biology,\" and \"ecology\"?",
+            "options": [
+              "Lógos (λόγος)",
+              "Eirḗnē (ειρήνη)",
+              "Agápē (αγάπη)",
+              "Koinōnía (κοινωνία)"
+            ],
+            "correctAnswer": "Lógos (λόγος)",
+            "conceptLabel": "Logos word family",
+            "studyKey": "logos-family",
+            "optionFeedback": [
+              "Yes! Lógos powers logic, dialogue, analogy, and every \"-ology\" science!",
+              "Eirḗnē means peace (giving English the name Irene).",
+              "Agápē means selfless goodwill and care.",
+              "Koinōnía means shared community and fellowship."
+            ]
+          }
+        ],
+        "reflections": [
+          {
+            "text": "Pick one Greek root from this pack (like philo-, logos, ethos, or harmonia) and explain how knowing its original story helps you understand modern English words."
+          }
+        ]
+      },
+      "meta": "4 MCQs + 1 reflection • Greek roots & humanities"
+    },
+    {
+      "id": "gr-faq",
+      "type": "faq",
+      "title": "Questions Students Ask About Greek & Mediterranean Roots",
+      "timestamp": "2026-12-31T14:16:52.187Z",
+      "data": [
+        {
+          "question": "Wait — how are the Greek, Hebrew, and Arabic alphabets related?",
+          "answer": "All three trace back to the ancient Phoenician/Proto-Sinaitic script along the Eastern Mediterranean! Notice the very names of the first two letters: Hebrew Alef–Bet, Arabic Alif–Bāʾ, and Greek Alpha–Beta!"
+        },
+        {
+          "question": "Why did early Christian texts get written in Greek instead of only Hebrew or Aramaic?",
+          "answer": "In the 1st century CE, Koine (\"common\") Greek was spoken by merchants, travelers, and cities all around the Eastern Mediterranean — so writing in Koine Greek let letters and stories reach diverse communities across many regions."
+        },
+        {
+          "question": "Is Ancient Greek still spoken today?",
+          "answer": "Greek has evolved continuously for over 3,000 years into vibrant Modern Greek spoken in Greece, Cyprus, and diaspora communities worldwide — and Modern Greek speakers can still recognize almost every root in this pack!"
+        }
+      ],
+      "meta": "3 Mediterranean linguistics & history FAQs"
+    },
+    {
+      "id": "gr-challenge",
+      "type": "applied-challenge",
+      "title": "Design an Aegean Fresco \"Living Greek Root\" Plaque",
+      "timestamp": "2026-12-31T14:16:52.187Z",
+      "data": {
+        "schemaVersion": 6,
+        "title": "Design an Aegean Fresco \"Living Greek Root\" Plaque",
+        "instructions": "Design a terracotta-and-Aegean-blue museum plaque tracing ONE Greek root from this pack to at least THREE modern English words AND one Mediterranean civic or artistic tradition.",
+        "selectionMode": "manual",
+        "family": "design",
+        "fitReason": "Connecting ancient Mediterranean cultural roots directly to high-frequency English academic vocabulary strengthens CCSS morphology and global historical literacy together.",
+        "agencyMode": "co-framed",
+        "scope": "compact",
+        "brief": {
+          "family": "design",
+          "context": "A humanities museum is creating a student-curated wall titled \"Ancient Roots, Everyday Voices\" connecting Greek ethical and musical terms to modern language.",
+          "role": "Humanities & Word-History Curator",
+          "audience": "Middle-school students and museum visitors",
+          "drivingQuestion": "How can one Greek root illuminate both ancient Mediterranean culture and modern English academic vocabulary?",
+          "seedDirection": "Spotlight one Greek word (such as Philoxenía, Harmonía, Symphōnía, Sophía, Ēthos, or Lógos), display its Greek script + transliteration, branch out 3 English relatives, and add a real civic/art connection.",
+          "lockedLessonFacts": [
+            "The Greek alphabet adapted Phoenician letters (cousins of Hebrew/Arabic) and added dedicated vowel letters.",
+            "Greek morphemes (philo-, sym-, phone, logos, sophia, ethos) build hundreds of English academic words.",
+            "Classical philosophy, Jewish Septuagint translation, and early Christian ethics all conversed in Mediterranean Greek."
+          ],
+          "openQuestions": [
+            "Which classic craft or musical image (ship planks, lyre, olive branch, welcoming table) captures your word’s history best?",
+            "Which English relatives will surprise visitors most?"
+          ],
+          "stakeholders": [
+            "ELA & Social Studies students",
+            "Museum visitors"
+          ],
+          "criteria": [
+            "Accurate Greek spelling, transliteration, and original meaning",
+            "Branches cleanly to 3+ English relatives or comparative traditions",
+            "Uses objective NCSS C3 humanities framing"
+          ],
+          "constraints": [
+            "Fits on one museum plaque, slide, or 60-second audio guide"
+          ],
+          "deliverable": "One Aegean Fresco \"Living Greek Root\" Plaque.",
+          "factLocked": true,
+          "factVerified": false
+        },
+        "supports": {
+          "parallelExample": {
+            "context": "A 7th grader chose Harmonía (αρμονία).",
+            "move": "They drew a shipwright’s dovetail plank joint transforming into musical staff lines, branching out Harmony, Harmonic, and Philharmonic.",
+            "whyItHelps": "Visitors immediately see how a hands-on Mediterranean craft word blossomed into music and community balance."
+          },
+          "frameStarter": "Greek ____ (say: ____) originally meant ____ — today it lives inside English words like ____, ____, and ____!",
+          "frameChoices": [
+            "Harmonía (αρμονία)",
+            "Symphōnía (συμφωνία)",
+            "Lógos (λόγος)",
+            "Philoxenía (φιλοξενία)"
+          ],
+          "coachPrompts": [
+            "Did you check your Greek letters (especially ρ vs p and φ vs f)?",
+            "Are all three English word connections accurate?"
+          ]
+        },
+        "coachHint": "1 Greek root + 3 English relatives + 1 Mediterranean craft/civic story!",
+        "sourceExcerpt": "Alpha and Beta gave us the word alphabet, while roots like harmonía and lógos still shape music, science, and civic dialogue.",
+        "lessonRef": {
+          "resourceId": "gr-reading",
+          "title": "Mediterranean Ships, Music & Ten Living Greek Roots"
+        }
+      },
+      "meta": "Grades 5–8 • Aegean plaque morphology challenge"
+    },
+    {
+      "id": "gr-udl-advice",
+      "type": "udl-advice",
+      "title": "Classical Humanities & CCSS Greek-Roots UDL Guide",
+      "timestamp": "2026-12-31T14:16:52.187Z",
+      "data": "> **⏳ Review Gate — Awaiting Cultural Broker & Native Translator Review**\n> This AlloPack is an unverified AI-assisted draft awaiting review by **Greek Heritage Cultural Broker & Classics / Mediterranean History Educator; Native Greek Translator & Etymology Reviewer**.\n> **Before classroom use, confirm:**\n> - Verify Modern monotonic Greek headwords, natural Greek definitions, and clear notes where Ancient polytonic roots are cited.\n> - Confirm pronunciation transliterations match modern vs. classical expectations clearly for Grades 5–8.\n> - Verify historical bridges across Greek philosophy, Septuagint translation, and Mediterranean interfaith civic ethics.\n> - Review upcoming Terracotta & Aegean Fresco artwork brief prior to illustration generation.\n\n## Educator Guide — Classical Greek & Mediterranean Roots (Grades 5–8)\n\n- **High-ROI ELA crossover:** Every term in this pack directly reinforces Grades 5–8 CCSS Greek root standards (`philo-`, `sym-`, `phone`, `logos`, `sophia`, `ethos`) while introducing Mediterranean cultural and early interfaith linguistic history objectively.\n- **Tri-script Mediterranean link:** Pair with our Hebrew and Arabic packs to let students compare **Alef–Bet**, **Alif–Bāʾ**, and **Alpha–Beta** side by side!",
+      "meta": "Grades 5–8 ELA + NCSS C3 humanities guide"
+    }
+  ]
+}

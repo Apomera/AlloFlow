@@ -14682,7 +14682,8 @@
       "word_points": "Доступные очки за это слово",
       "correct": "Верно",
       "incorrect": "Неверно. Попробуйте ещё раз.",
-      "restart_all": "Начать все слова заново"
+      "restart_all": "Начать все слова заново",
+      "language_label": "Язык слов"
     },
     "crossword": {
       "title": "Кроссворд-вызов",
@@ -14930,7 +14931,8 @@
       "stop_reading": "Остановить чтение",
       "title": "Детектив определений",
       "well_done": "Точное совпадение!",
-      "your_choice": "Ваш выбор"
+      "your_choice": "Ваш выбор",
+      "language_label": "Язык терминов"
     },
     "points_value": "{score} очк.",
     "explain_loading_aria": "Загрузка объяснения",
@@ -14989,7 +14991,8 @@
       "title": "Заполни пропуск",
       "try_again": "Не совсем. Попробуйте ещё раз.",
       "try_again_show": "Не совсем. Попробуйте ещё раз или нажмите «Показать ответ».",
-      "word_bank": "Банк слов"
+      "word_bank": "Банк слов",
+      "peek_language": "Подсказка перевода"
     },
     "label_fillTheGap": "Заполни пропуск",
     "ui": {
@@ -15699,7 +15702,17 @@
     "study_sheet_fold_note": "Согни страницу назад по пунктирной линии, чтобы скрыть значения. Назови каждое значение, затем проверь себя.",
     "study_sheet_customize_label": "Настроить лист для изучения",
     "study_sheet_customize": "Настроить",
-    "study_sheet_options": "Показывать на листе для изучения"
+    "study_sheet_options": "Показывать на листе для изучения",
+    "study_sheet_transliteration": "Транслитерация",
+    "study_sheet_vowel_marks": "Огласовки",
+    "transliteration_label": "Транслитерация",
+    "transliteration_edit_aria": "Транслитерация для {term}",
+    "transliteration_on": "Транслитерация: вкл.",
+    "transliteration_off": "Транслитерация: выкл.",
+    "vowel_marks_on": "Огласовки: вкл.",
+    "vowel_marks_off": "Огласовки: выкл.",
+    "edit_transliteration_lang_aria": "Редактировать транслитерацию ({lang}) для {term}",
+    "transliteration_placeholder": "Произношение латиницей"
   },
   "text_tools": {
     "click_to_add": "Нажмите, чтобы добавить в глоссарий",
@@ -15820,7 +15833,9 @@
     "check_study_extra": "Для некоторых карточек нет подходящей пары для теста. Вы всё равно можете изучать эти карточки.",
     "check_open_study": "Перейти к изучению",
     "no_score_round": "Без оценки в этом раунде",
-    "corrected_check": "На этот раз верно. Вы исправили прежнюю ошибку."
+    "corrected_check": "На этот раз верно. Вы исправили прежнюю ошибку.",
+    "field_transliteration": "Транслитерация",
+    "field_vowel_marks": "Огласовки"
   },
   "language_selector": {
     "search_placeholder": "Введите язык...",
@@ -16117,7 +16132,11 @@
     "picture_print_instructions": "Напишите букву подходящей картинки или определения рядом с каждым словом.",
     "picture_unavailable": "Картинка недоступна",
     "pictures": "Картинки",
-    "restart_all": "Начать все пары заново"
+    "restart_all": "Начать все пары заново",
+    "language_instructions": "Выберите слово, затем соедините его с переводом.",
+    "mode_smart": "Умный (картинки и определения)",
+    "mode_mixed": "Смешанный режим",
+    "mixed_instructions": "Сопоставьте каждое слово с его определением, картинкой или переводом."
   },
   "baking": {
     "title": "Лаборатория выпечки",
@@ -16346,7 +16365,9 @@
     "toggle_images_aria": "Переключить картинки на карточках",
     "show_images_title": "Показать картинки на карточках",
     "hide_images_title": "Скрыть картинки с карточек",
-    "card_ready_announcement": "Карточка бинго готова. Выберите клетку, чтобы отметить её или снять отметку."
+    "card_ready_announcement": "Карточка бинго готова. Выберите клетку, чтобы отметить её или снять отметку.",
+    "caller_language": "Язык подсказок",
+    "card_language": "Язык карточек"
   },
   "audio_player": {
     "resume": "Возобновить аудио",
@@ -24730,7 +24751,8 @@
     "assessment_package_blocked": "Экспорт {format} остановлен. Проверьте вопросы {positions}: возможно, отсутствуют формулировки, варианты ответов или ключи. Пакет с оцениванием не загружен.",
     "assessment_package_skipped": "{format} пропустил вопросы {positions}. Проверьте формулировки, варианты ответов и ключи перед импортом.",
     "assessment_package_summary": "{format}: подготовлено {emitted} интерактивных заданий из {total} исходных (пропущено: {omitted}). Проверьте пакет после импорта.",
-    "h5p_manual_positions": "Вопросы H5P {positions} требуют проверки учителя, чтобы сохранить выбранные правила оценивания."
+    "h5p_manual_positions": "Вопросы H5P {positions} требуют проверки учителя, чтобы сохранить выбранные правила оценивания.",
+    "word_list_col_transliteration": "Транслитерация"
   },
   "export_status": {
     "lib_loading": "Загрузка библиотеки сжатия...",

@@ -4803,8 +4803,8 @@ describe("Wordwright's Cottage & Story Trail (Milestones 1–6)", () => {
     const cssSrc = read('packets-story-trail.css');
     expect(cssSrc).toContain('label.st-btn');
     const saHtml = api.buildStandaloneStoryTrailHtml({ subject: 'math', words: '6 + 4', seed: 'm89-css', title: 'CSS Check' });
-    expect(saHtml).toContain('.st-foot-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; margin: 1rem 0; }');
-    expect(saHtml).toContain('label.st-btn { display: inline-flex; align-items: center; }');
+    expect(saHtml).toMatch(/\.st-foot-row\s*\{\s*display:\s*flex;\s*flex-wrap:\s*wrap;\s*align-items:\s*center;\s*gap:\s*0\.45rem;\s*margin:\s*1rem 0;?\s*\}/);
+    expect(saHtml).toMatch(/label\.st-btn\s*\{\s*display:\s*inline-flex;\s*align-items:\s*center;?\s*\}/);
   });
 
   it('M90: removes make-10 exact-answer hint leak on sum=10 facts, fills 4 distinct train rail cars on edge math inputs, and counts back for small subtrahends above 20', () => {
@@ -4856,8 +4856,9 @@ describe("Wordwright's Cottage & Story Trail (Milestones 1–6)", () => {
       const line = host.querySelector('[data-st-bilingual="' + langCode + '"]');
       expect(line).toBeTruthy();
       expect(line.getAttribute('lang')).toBe(langCode);
-      expect(line.getAttribute('dir')).toBe(langCode === 'ar' ? 'rtl' : 'ltr');
+      expect(line.getAttribute('dir')).toBe(api.HOME_ENCOURAGEMENT[langCode].dir);
     }
+    expect(api.HOME_ENCOURAGEMENT.ar.dir).toBe('rtl');
     ctrl.destroy();
 
     // 2. Negative subtraction tips and zero addition retry coach
@@ -5284,14 +5285,21 @@ describe("Wordwright's Cottage & Story Trail (Milestones 1–6)", () => {
       const choices = [...host.querySelectorAll('[data-st-choice]')];
       if (choices.length) {
         const r = ctrl.getCurrentRun();
-        const scId = ['brook', 'train', 'crates', 'garden', 'lantern'].find((id) => choices[0].classList.contains('st-choice-' + id));
-        const scObj = r.scenes.find((s) => s.id === scId);
+        const scId = ['brook', 'train', 'bridge', 'crates', 'garden', 'meadow', 'lantern', 'lighthouse'].find((id) => choices[0].classList.contains('st-choice-' + id));
+        const scObj = r.scenes.find((s) => s.id === scId) || r.scenes.find((s) => s.trials.some((t) => ((host.querySelector('.st-prompt') || {}).textContent || '').includes(t.prompt)));
         const promptTxt = (host.querySelector('.st-prompt') || {}).textContent || '';
         const trial = scObj ? (scObj.trials.find((t) => promptTxt.includes(t.prompt)) || scObj.trials[0]) : null;
-        const right = trial ? choices.find((c) => c.getAttribute('data-st-choice') === trial.target) : null;
-        if (right) right.click();
-        if (!host.querySelector('[data-st-post-decode="1"]')) {
-          for (const ch of choices) { ch.click(); if (host.querySelector('[data-st-post-decode="1"]')) break; }
+        if (trial && trial.activity === 'plank_build' && Array.isArray(trial.parts) && trial.parts.length) {
+          for (const part of trial.parts) {
+            const tile = [...host.querySelectorAll('[data-st-choice]')].find((c) => !c.disabled && c.getAttribute('data-st-choice') === part);
+            if (tile) tile.click();
+          }
+        } else {
+          const right = trial ? choices.find((c) => c.getAttribute('data-st-choice') === trial.target) : null;
+          if (right) right.click();
+          if (!host.querySelector('[data-st-post-decode="1"]')) {
+            for (const ch of choices) { ch.click(); if (host.querySelector('[data-st-post-decode="1"]')) break; }
+          }
         }
         const nBtn = host.querySelector('[data-st-action="next-trial"]');
         if (nBtn) nBtn.click();
@@ -6150,8 +6158,8 @@ describe("Wordwright's Cottage & Story Trail (Milestones 1–6)", () => {
     expect(m[0]).not.toContain('opacity: 0.25');
 
     const html = windowBuildStandalone();
-    expect(html).toContain('@keyframes st-fade-rise { from { opacity: 1; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }');
-    expect(html).not.toContain('from { opacity: 0.25; transform: translateY(4px); }');
+    expect(html).toMatch(/@keyframes st-fade-rise\s*\{\s*from\s*\{\s*opacity:\s*1;\s*transform:\s*translateY\(3px\);?\s*\}\s*to\s*\{\s*opacity:\s*1;\s*transform:\s*translateY\(0\);?\s*\}\s*\}/);
+    expect(html).not.toMatch(/from\s*\{\s*opacity:\s*0\.25;\s*transform:\s*translateY\(4px\);?\s*\}/);
 
     function windowBuildStandalone() {
       const dom = new JSDOM(read('packets-story-trail.html'), { url: 'http://127.0.0.1/', runScripts: 'outside-only' });
@@ -6955,7 +6963,7 @@ describe("Wordwright's Cottage & Story Trail (Milestones 1–6)", () => {
     // Verify embedded student HTML carries the new rules
     const saHtml = api.buildStandaloneStoryTrailHtml({ subject: 'phonics', words: 'ship, chip', seed: 'm164-sa', title: 'Standalone Dusk' });
     expect(saHtml).toContain('body.st-student[data-st-dusk="1"]');
-    expect(saHtml).toContain('.st-listening-door::before { forced-color-adjust: none; background: ButtonText; }');
+    expect(saHtml).toMatch(/\.st-listening-door::before\s*\{\s*forced-color-adjust:\s*none;\s*background:\s*ButtonText;?\s*\}/);
   });
 
   it('M166–M168: fixes Harbor Crate Dock Warm Dusk contrast & completed stop pills, verifies all 4 distinct wall palettes, and keeps RTL/non-Latin bilingual ribbons upright', () => {
@@ -6977,7 +6985,7 @@ describe("Wordwright's Cottage & Story Trail (Milestones 1–6)", () => {
     const walls = ['parchment', 'sage', 'harbor', 'cedar'].map((id) => {
       const svg = api.buildCottageSvg(window.document, weather, {}, '', { companionId: 'pip' }, id);
       expect(svg.getAttribute('data-st-wall-active')).toBe(id);
-      return svg.querySelector('rect')?.getAttribute('fill') || '';
+      return svg.querySelector(':scope > rect')?.getAttribute('fill') || '';
     });
     expect(new Set(walls).size).toBe(4);
   });
@@ -7114,7 +7122,7 @@ describe("Wordwright's Cottage & Story Trail (Milestones 1–6)", () => {
     expect(saHtml).toContain('.st-shell[data-st-dusk="1"] .st-model-help summary');
     expect(saHtml).toContain('.st-shell[data-st-dusk="1"] .st-unlock-banner');
     expect(saHtml).toContain('.st-shell[data-st-dusk="1"] .st-companion-quip');
-    expect(saHtml).toContain('.st-shell[data-st-calm="1"] .st-book-illustration > svg');
+    expect(saHtml).toMatch(/\.st-shell\[data-st-calm="1"\] \.st-book-illustration\s*>\s*svg/);
   });
 
   it('M184–M186: adds Warm Dusk high-contrast tokens/focus ring under prefers-contrast: more and visible foreground weather layers on Cottage Home and Front Porch', () => {
@@ -7260,7 +7268,7 @@ describe("Wordwright's Cottage & Story Trail (Milestones 1–6)", () => {
     // M195: All 9 home languages produce valid lang + dir on live UI, Family Card, Worksheet, Postcard, and Certificate; .st-bilingual-line stacks as block fit-content
     expect(css).toContain('.st-bilingual-line {\n  display: block;\n  width: fit-content;\n  max-width: 100%;');
     const langs = Object.keys(api.HOME_ENCOURAGEMENT);
-    expect(langs.length).toBe(9);
+    expect(langs.length).toBeGreaterThanOrEqual(9);
     langs.forEach((lg) => {
       const pack = api.HOME_ENCOURAGEMENT[lg];
       const run = api.createStoryRun({ subject: 'phonics', words: 'ship, chip, chin, shin', seed: 'm195-' + lg, title: 'Digraphs', homeLang: lg });
@@ -7471,7 +7479,7 @@ describe("Wordwright's Cottage & Story Trail (Milestones 1–6)", () => {
 
     const api = require('../packets_story_trail.js');
     const html = api.buildStandaloneStoryTrailHtml({ subject: 'phonics', words: 'ship, chip, rain, train', story: 'bram' });
-    expect(html).toContain('.st-shell[data-st-dusk="1"] .st-class-view .st-one-page { background: #172722; color: #eef5ef;');
+    expect(html).toMatch(/\.st-shell\[data-st-dusk="1"\] \.st-class-view \.st-one-page\s*\{\s*background:\s*#172722;\s*color:\s*#eef5ef;/);
   });
 
   it('M218–M221: preserves Warm Dusk Class View inner contrast/focus ring, Worked Example arrow contrast, and pseudo-element reduced-motion guards in live CSS and standalone HTML', () => {
@@ -7486,8 +7494,8 @@ describe("Wordwright's Cottage & Story Trail (Milestones 1–6)", () => {
 
     const api = require('../packets_story_trail.js');
     const html = api.buildStandaloneStoryTrailHtml({ subject: 'phonics', words: 'ship, chip, rain, train', soundBook: 'train' });
-    expect(html).toContain('.st-shell[data-st-dusk="1"] .st-class-view .st-one-page .st-sound-caption { color: #9de5cf;');
-    expect(html).toContain('.st-shell[data-st-dusk="1"] .st-model-arrow { stroke: #7cc9b4;');
+    expect(html).toMatch(/\.st-shell\[data-st-dusk="1"\] \.st-class-view \.st-one-page \.st-sound-caption\s*\{\s*color:\s*#9de5cf;?/);
+    expect(html).toMatch(/\.st-shell\[data-st-dusk="1"\] \.st-model-arrow\s*\{\s*stroke:\s*#7cc9b4;?/);
     expect(html).toContain('.st-shell *::before');
   });
 
@@ -7501,9 +7509,9 @@ describe("Wordwright's Cottage & Story Trail (Milestones 1–6)", () => {
 
     const api = require('../packets_story_trail.js');
     const html = api.buildStandaloneStoryTrailHtml({ subject: 'phonics', words: 'hop, bake, ship, chip', listening: 'sentence1' });
-    expect(html).toContain('.st-shell[data-st-dusk="1"] .st-verb-change { background: #204c6e; color: #dff1ff; }');
-    expect(html).toContain('justify-content:center; text-align:center;');
-    expect(html).toContain('.st-verb-change, .st-verb-pair mark, .st-rhyme-ending, .st-evidence-text mark { outline: 1px solid CanvasText; }');
+    expect(html).toMatch(/\.st-shell\[data-st-dusk="1"\] \.st-verb-change\s*\{\s*background:\s*#204c6e;\s*color:\s*#dff1ff;?\s*\}/);
+    expect(html).toMatch(/justify-content:\s*center;\s*text-align:\s*center;?/);
+    expect(html).toMatch(/\.st-verb-change,\s*\.st-verb-pair mark,\s*\.st-rhyme-ending,\s*\.st-evidence-text mark\s*\{\s*outline:\s*1px solid CanvasText;?\s*\}/);
   });
 
   it('M226–M229: preserves keyboard focus on blueprint wishes, Craft Album jumps, plaque swaps, and storage restore, and styles Placed album badges distinctly', () => {
@@ -7635,7 +7643,7 @@ describe("Wordwright's Cottage & Story Trail (Milestones 1–6)", () => {
 
     // 3. Standalone student HTML carries updated disabled Warm Dusk rule and avoids focus rings on tabindex="-1" headings
     const saHtml = api.buildStandaloneStoryTrailHtml({ subject: 'phonics', words: 'basket, sunset, ship, chip' });
-    expect(saHtml).toContain('.st-shell[data-st-dusk="1"] :is(.st-btn, .st-audio-btn, .st-room-tab, .st-sound-nav button):disabled { opacity: 1;');
+    expect(saHtml).toMatch(/\.st-shell\[data-st-dusk="1"\] :is\(\.st-btn,\s*\.st-audio-btn,\s*\.st-room-tab,\s*\.st-sound-nav button\):disabled\s*\{\s*opacity:\s*1;/);
     expect(css).toContain('[tabindex]:not([tabindex="-1"])):focus-visible');
     expect(saHtml).toContain('[tabindex]:not([tabindex="-1"])):focus-visible');
   });

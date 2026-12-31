@@ -424,10 +424,13 @@ function storyTrailModule(root) {
   var ALL_READ_IDS = ['read1', 'read2', 'read3', 'read4', 'read5', 'read6', 'read7', 'read8', 'read9',
     'read10', 'read11', 'read12', 'read13', 'read14', 'read15', 'read16', 'read17', 'read18', 'read19', 'read20',
     'read21', 'read22', 'read23', 'read24', 'read25',
-    'read26', 'read27', 'read28', 'read29', 'read30'];
-  var EARLY_READ_IDS = ['read1', 'read4', 'read5', 'read10', 'read11', 'read12', 'read13', 'read21', 'read22', 'read23'];
-  var GROWING_READ_IDS = ['read2', 'read3', 'read6', 'read14', 'read15', 'read26', 'read27', 'read28', 'read29', 'read30'];
-  var FLUENT_READ_IDS = ['read7', 'read8', 'read9', 'read16', 'read17', 'read18', 'read19', 'read20', 'read24', 'read25'];
+    'read26', 'read27', 'read28', 'read29', 'read30',
+    'read31', 'read32', 'read33', 'read34', 'read35',
+    'read36', 'read37', 'read38', 'read39', 'read40',
+    'read41', 'read42', 'read43', 'read44', 'read45'];
+  var EARLY_READ_IDS = ['read1', 'read4', 'read5', 'read10', 'read11', 'read12', 'read13', 'read21', 'read22', 'read23', 'read31', 'read32', 'read33', 'read34', 'read35'];
+  var GROWING_READ_IDS = ['read2', 'read3', 'read6', 'read14', 'read15', 'read26', 'read27', 'read28', 'read29', 'read30', 'read36', 'read37', 'read38', 'read39', 'read40'];
+  var FLUENT_READ_IDS = ['read7', 'read8', 'read9', 'read16', 'read17', 'read18', 'read19', 'read20', 'read24', 'read25', 'read41', 'read42', 'read43', 'read44', 'read45'];
   var ALL_MATH_IDS = ['math1', 'math2', 'math3', 'math4', 'math5', 'math6', 'math7', 'math8', 'math9', 'math10', 'math11', 'math12', 'math13', 'math14', 'math15', 'math16', 'math17', 'math18'];
   var MATH_COMBINE_IDS = ['math1', 'math4', 'math11'];
   var MATH_CHANGE_IDS = ['math2', 'math8', 'math12'];
@@ -617,7 +620,22 @@ function storyTrailModule(root) {
     read27: 'growing',
     read28: 'growing',
     read29: 'growing',
-    read30: 'growing'
+    read30: 'growing',
+    read31: 'early',
+    read32: 'early',
+    read33: 'early',
+    read34: 'early',
+    read35: 'early',
+    read36: 'growing',
+    read37: 'growing',
+    read38: 'growing',
+    read39: 'growing',
+    read40: 'growing',
+    read41: 'fluent',
+    read42: 'fluent',
+    read43: 'fluent',
+    read44: 'fluent',
+    read45: 'fluent'
   };
   var READ_PASSAGE_META = {
     read1: { band: 'early', bandLabel: 'Early \u00b7 Gr 1\u20132', sub: 'Frog at the pond \u00b7 6 sentences', sceneLabel: 'Pond & frog', picture: 'pond', animLabel: 'Pond ripple animation \u00b7 6 sentences' },
@@ -649,7 +667,22 @@ function storyTrailModule(root) {
     read27: { band: 'growing', bandLabel: 'Growing \u00b7 Gr 3\u20135', sub: 'A small kitchen on wheels \u00b7 6 sentences', sceneLabel: 'Busy food truck', picture: 'foodtruck', animLabel: 'Busy food truck animation \u00b7 6 sentences' },
     read28: { band: 'growing', bandLabel: 'Growing \u00b7 Gr 3\u20135', sub: 'Eyes, feet, and hands \u00b7 6 sentences', sceneLabel: 'Keeper on the field', picture: 'goalkeeper', animLabel: 'Keeper on the field animation \u00b7 6 sentences' },
     read29: { band: 'growing', bandLabel: 'Growing \u00b7 Gr 3\u20135', sub: 'Plan it, play it, fix it \u00b7 6 sentences', sceneLabel: 'Making a game level', picture: 'gamelevel', animLabel: 'Making a game level animation \u00b7 6 sentences' },
-    read30: { band: 'growing', bandLabel: 'Growing \u00b7 Gr 3\u20135', sub: 'A little more each week \u00b7 6 sentences', sceneLabel: 'First race training', picture: 'firstrun', animLabel: 'First race training animation \u00b7 6 sentences' }
+    read30: { band: 'growing', bandLabel: 'Growing \u00b7 Gr 3\u20135', sub: 'A little more each week \u00b7 6 sentences', sceneLabel: 'First race training', picture: 'firstrun', animLabel: 'First race training animation \u00b7 6 sentences' },
+    read31: { band: 'early', bandLabel: 'Early \u00b7 Gr 1\u20132', sub: 'R-controlled vowels decodable \u00b7 6 sentences', sceneLabel: 'Farm pond & red hen', picture: 'redhen', animLabel: 'Star barn animation \u00b7 6 sentences' },
+    read32: { band: 'early', bandLabel: 'Early \u00b7 Gr 1\u20132', sub: 'Diphthongs ou / oi / oy / ow \u00b7 6 sentences', sceneLabel: 'Treasure map & pond', picture: 'treasuremap', animLabel: 'Coins in the soil animation \u00b7 6 sentences' },
+    read33: { band: 'early', bandLabel: 'Early \u00b7 Gr 1\u20132', sub: 'Soft c and soft g decodable \u00b7 6 sentences', sceneLabel: 'Town libraries', picture: 'library', animLabel: 'City stage animation \u00b7 6 sentences' },
+    read34: { band: 'early', bandLabel: 'Early \u00b7 Gr 1\u20132', sub: 'Inflections -ed and -ing \u00b7 6 sentences', sceneLabel: 'Busy food truck', picture: 'foodtruck', animLabel: 'Rainy kitchen animation \u00b7 6 sentences' },
+    read35: { band: 'early', bandLabel: 'Early \u00b7 Gr 1\u20132', sub: 'Compound & two-syllable words \u00b7 6 sentences', sceneLabel: 'Mountain trail crew', picture: 'trailcrew', animLabel: 'Waterfall hike animation \u00b7 6 sentences' },
+    read36: { band: 'growing', bandLabel: 'Growing \u00b7 Gr 3\u20135', sub: 'Night pollinators \u00b7 2 paragraphs', sceneLabel: 'Firefly night', picture: 'firefly', animLabel: 'Night garden animation \u00b7 8 sentences' },
+    read37: { band: 'growing', bandLabel: 'Growing \u00b7 Gr 3\u20135', sub: 'Weathering & canyons \u00b7 2 paragraphs', sceneLabel: 'Mountain glacier', picture: 'ice', animLabel: 'Canyon river animation \u00b7 8 sentences' },
+    read38: { band: 'growing', bandLabel: 'Growing \u00b7 Gr 3\u20135', sub: 'Bridge engineering \u00b7 2 paragraphs', sceneLabel: 'Harbor lighthouse', picture: 'lighthouse', animLabel: 'Harbor bridge animation \u00b7 8 sentences' },
+    read39: { band: 'growing', bandLabel: 'Growing \u00b7 Gr 3\u20135', sub: 'Community pocket garden \u00b7 2 paragraphs', sceneLabel: 'City street trees', picture: 'cityblocks', animLabel: 'Pocket garden animation \u00b7 8 sentences' },
+    read40: { band: 'growing', bandLabel: 'Growing \u00b7 Gr 3\u20135', sub: 'Monarch migration \u00b7 2 paragraphs', sceneLabel: 'Meadow & bee', picture: 'bee', animLabel: 'Monarch meadow animation \u00b7 8 sentences' },
+    read41: { band: 'fluent', bandLabel: 'Fluent \u00b7 Gr 4\u20136', sub: 'Whale acoustics & ocean corridors \u00b7 3 paragraphs', sceneLabel: 'Oyster reef shoreline', picture: 'oysterreef', animLabel: 'Ocean acoustics animation \u00b7 9 sentences' },
+    read42: { band: 'fluent', bandLabel: 'Fluent \u00b7 Gr 4\u20136', sub: 'Stars, longitude & sea clocks \u00b7 3 paragraphs', sceneLabel: 'Observatory at sunset', picture: 'observatory', animLabel: 'Sea navigation animation \u00b7 9 sentences' },
+    read43: { band: 'fluent', bandLabel: 'Fluent \u00b7 Gr 4\u20136', sub: 'Urban sponge parks & storms \u00b7 3 paragraphs', sceneLabel: 'Boat bay in the rain', picture: 'rainbay', animLabel: 'Sponge park animation \u00b7 9 sentences' },
+    read44: { band: 'fluent', bandLabel: 'Fluent \u00b7 Gr 4\u20136', sub: 'Forest root networks \u00b7 3 paragraphs', sceneLabel: 'Tree ring archive', picture: 'treerings', animLabel: 'Forest roots animation \u00b7 9 sentences' },
+    read45: { band: 'fluent', bandLabel: 'Fluent \u00b7 Gr 4\u20136', sub: 'Curb cuts & universal design \u00b7 3 paragraphs', sceneLabel: 'Building a skate park', picture: 'skatepark', animLabel: 'Universal sidewalks animation \u00b7 9 sentences' }
   };
   var SCENE_BEAT_LABELS = {
     read1: ['Narrow path', 'Green grass', 'Quiet frog', 'Big splash', 'Water rings', 'Under the leaf'],
@@ -681,13 +714,29 @@ function storyTrailModule(root) {
     read27: ['Plan the menu', 'Only a few meals', 'A place for every tool', 'The lunch line', 'Orders and cooking', 'Count the money'],
     read28: ['Watch the field', 'Step toward the ball', 'Hands up high', 'Hold it tight', 'Dive or jump', 'Keep getting better'],
     read29: ['Start with a goal', 'Check the path', 'Other people play', 'Find the bugs', 'Write it down', 'Color, light, and sound'],
-    read30: ['Jog, then walk', 'A little longer', 'Run with a friend', 'Race morning', 'Cups of water', 'Cheer for every runner']
+    read30: ['Jog, then walk', 'A little longer', 'Run with a friend', 'Race morning', 'Cups of water', 'Cheer for every runner'],
+    read31: ['Dirt path', 'Bird on fork', 'North storm', 'Thirsty horse', 'Market carrots', 'Barn star'],
+    read32: ['Brown pouch', 'Moist soil', 'Loud owl', 'Count coins', 'Lost boy', 'Porch chowder'],
+    read33: ['City bike', 'Paper giraffe', 'Silver pencil', 'Ginger mice', 'Thank-you card', 'Cedar ride'],
+    read34: ['Rainy kitchen', 'Mixing batter', 'Slicing apples', 'Warm steam', 'Tasting crust', 'Bright afternoon'],
+    read35: ['Blue backpack', 'Sunflowers', 'Mist rainbow', 'Sketchbook', 'Wooden signpost', 'Bedroom wall'],
+    read36: ['Pale petals', 'Night scents', 'Long tongues', 'Bat pollen', 'Seed pods', 'Silent workers', 'Porch lights', 'Dark skies'],
+    read37: ['Trickle of water', 'Pebbles scrape', 'Deep trench', 'Rock layers', 'Ancient fossils', 'Wind & frost', 'Slow patience', 'Living map'],
+    read38: ['Gusty narrows', 'Rigid steel', 'Triangle trusses', 'Flexible cables', 'Wind tunnel', 'Scale models', 'Bridge sensors', 'Built to sway'],
+    read39: ['Weedy corner', 'Soil check', 'Neighbor list', 'Cedar beds', 'Rain barrels', 'First sprouts', 'Bench & shade', 'Shared harvest'],
+    read40: ['Milkweed leaves', 'Golden chrysalis', 'Autumn chill', 'Sun compass', 'Mountain ridges', 'Pine groves', 'Spring relay', 'Milkweed corridor'],
+    read41: ['Deep waters', 'Low notes', 'Hydrophones', 'Shipping noise', 'Quiet lanes', 'Listening buoys', 'Slowed engines', 'Shared ocean', 'Clear songs'],
+    read42: ['North Star', 'East or west', 'Drifting clocks', 'Marine timepiece', 'Noon sun', 'Exact degrees', 'Safer routes', 'Careful craft', 'Modern time'],
+    read43: ['Heavy asphalt', 'Storm runoff', 'Porous pavers', 'Bioswale bowls', 'Deep roots', 'Clean groundwater', 'Dry basements', 'Park paths', 'Working with rain'],
+    read44: ['Shaded floor', 'Fungal threads', 'Root exchange', 'Mineral water', 'Canopy sugars', 'Young saplings', 'Warning signals', 'Connected woods', 'Mutual care'],
+    read45: ['High curbs', 'Student voices', 'Concrete ramps', 'Wheelchair access', 'Strollers & carts', 'City laws', 'Curb-cut effect', 'Shared benefit', 'Design for all']
   };
   var SENTENCE_TOPIC_MAP = ['pond', 'pond', 'pond', 'cave', 'cheer', 'seed', 'bee', 'watercycle', 'ice', 'quietroom', 'library', 'skatepark', 'oysterreef', 'foodtruck', 'firstrun'];
   // The painted moment that fits each sentence, such as a frog on dry land.
   var SENTENCE_SCENE_LINES = [5, 2, 3, 0, 0, 3, 1, 4, 2, 2, 3, 3, 2, 4, 5];
   function isRecordedReadId(id) { return RECORDED_READ_IDS.indexOf(id) >= 0; }
   function isExtendedReadId(id) { return /^read[4-9]$/.test(String(id || '')); }
+  function isPassagesExtReadId(id) { return /^read(?:3[1-9]|4[0-5])$/.test(String(id || '')); }
   function isExtendedMathSentId(id) { return /^(?:math1[3-8]|sentence1[0-5])$/.test(String(id || '')); }
   // These passages come from other Packets pages, and they play the same
   // recordings. A number is a Pathway mini-book step. A name is a comprehension
@@ -786,6 +835,36 @@ function storyTrailModule(root) {
       'Each week, the runner jogs a little longer and takes shorter walking breaks.',
       'Running with a partner makes practice feel easier and helps keep a steady pace.',
       'On race morning, tying tight laces and pacing calmly helps every runner cross the finish line smiling.'
+    ],
+    read41: [
+      'Far beneath the ocean waves, whales stay in touch by sending low calls across miles of water.',
+      'Scientists lower underwater microphones called hydrophones to listen and map where whales travel.',
+      'Loud ship engines can drown out whale songs, making it harder for families to stay together.',
+      'When ships slow down near whale paths, the sea becomes quieter and whales can hear each other again.'
+    ],
+    read42: [
+      'Long ago, sailors used stars to find how far north or south they were, but east and west were much harder.',
+      'Regular clocks lost time on rocking wooden ships, so crews could drift far off course.',
+      'Clockmaker John Harrison built a steady sea clock that kept accurate time even during rough storms.',
+      'By comparing noon sun time to their home clock, sailors could map safe routes across every ocean.'
+    ],
+    read43: [
+      'When heavy rain falls on solid concrete streets, water rushes quickly into drains and can flood nearby homes.',
+      'Some cities build sponge parks with porous stone paths and sunken garden bowls that soak up rainwater.',
+      'Deep-rooted native grasses filter dirt from the water while guiding it slowly back into the ground.',
+      'On sunny days the park is a playground, and during storms it protects the whole neighborhood.'
+    ],
+    read44: [
+      'Underneath a quiet forest floor, tree roots connect with tiny thread-like fungi in the soil.',
+      'The fungi gather water and minerals for the trees, while the trees share sweet food made from sunlight.',
+      'Tall sunlit trees can even send extra food through these root links to young shaded sprouts nearby.',
+      'Instead of growing alone, the whole woodland shares resources like one connected community.'
+    ],
+    read45: [
+      'Years ago, tall concrete street curbs made it hard or impossible for wheelchair users to cross roads safely.',
+      'Students and disability advocates spoke up until cities cut smooth sloped ramps into sidewalk corners.',
+      'Soon people noticed that parents with strollers, travelers with rolling bags, and delivery workers loved the ramps too.',
+      'Designing sidewalks for people with disabilities ended up making the whole city easier for everyone.'
     ]
   };
   var MORPH_BENCH_ITEMS = [
@@ -3179,6 +3258,8 @@ function storyTrailModule(root) {
     flower: 'a colorful blooming blossom in a garden',
     flour: 'soft ground grain used to bake bread',
     deer: 'a gentle forest animal with tall antlers',
+    dear: 'a warm greeting at the start of a letter, or someone you love',
+    this: 'pointing to the one right beside you right now',
     see: 'notice something using both eyes',
     hear: 'catch a sound with your ears',
     here: 'in this exact spot right beside you',
@@ -4082,6 +4163,311 @@ function storyTrailModule(root) {
         [3, 'What does the runner eat on race morning?', 'Look for a word that names a meal.', 'The runner eats a light breakfast they have tried before.']
       ],
       retell: 'Tell how a runner gets ready for a first race. Then tell what happens on race morning.'
+    },
+    {
+      title: 'Star barn on the farm', picture: 'redhen', band: 'early', bandLabel: 'Early \u00b7 Gr 1\u20132', animLabel: 'Star barn animation \u00b7 6 sentences',
+      marks: [0, 4.0, 8.0, 12.0, 16.0, 20.0], duration: 24.0,
+      sentences: [
+        'Bart walked down the dark dirt path toward the red star barn.',
+        'A smart bird perched on a short fork by the corn cart.',
+        'Soft ferns curled near the warm porch while the storm turned north.',
+        'His friend Fern poured cool water for a thirsty horse.',
+        'Together they sorted crisp carrots and sweet corn for the market.',
+        'By dark, a bright star sparkled over the quiet barn.'
+      ],
+      questions: [
+        [1, 'Where did the smart bird perch?', 'Check the second sentence for the tool by the corn cart.', 'The smart bird perched on a short fork by the corn cart.'],
+        [3, 'Who did Fern help with cool water?', 'Look at the end of the fourth sentence.', 'Fern poured cool water for a thirsty horse.'],
+        [4, 'What two crops did Bart and Fern sort for the market?', 'Read the fifth sentence carefully.', 'They sorted crisp carrots and sweet corn for the market.']
+      ],
+      retell: 'Retell Bart and Fern\u2019s visit to the star barn. Name three r-controlled words you read.'
+    },
+    {
+      title: 'Coins in the soil', picture: 'treasuremap', band: 'early', bandLabel: 'Early \u00b7 Gr 1\u20132', animLabel: 'Coins in the soil animation \u00b7 6 sentences',
+      marks: [0, 4.0, 8.0, 12.0, 16.0, 20.0], duration: 24.0,
+      sentences: [
+        'Joy and Roy found a round brown pouch beside the south fence.',
+        'Inside the moist soil, three shiny coins poked out near a sprout.',
+        'A loud owl called from the bough as soft clouds rolled over town.',
+        'Joy pointed down and counted each coin without making a sound.',
+        'They proudly brought the pouch back to the boy who lost it.',
+        'Everyone shouted with joy and shared warm chowder on the porch.'
+      ],
+      questions: [
+        [0, 'Where did Joy and Roy find the brown pouch?', 'Look at the end of the first sentence.', 'They found the round brown pouch beside the south fence.'],
+        [1, 'What poked out of the moist soil near a sprout?', 'Check the second sentence for what they spotted.', 'Three shiny coins poked out of the moist soil near a sprout.'],
+        [4, 'What kind choice did Joy and Roy make with the pouch?', 'Read the fifth sentence to see who received the pouch.', 'They proudly brought the pouch back to the boy who lost it.']
+      ],
+      retell: 'Retell what Joy and Roy discovered by the fence and how the story ended on the porch.'
+    },
+    {
+      title: 'A gentle giant at the city stage', picture: 'library', band: 'early', bandLabel: 'Early \u00b7 Gr 1\u20132', animLabel: 'City stage animation \u00b7 6 sentences',
+      marks: [0, 4.0, 8.0, 12.0, 16.0, 20.0], duration: 24.0,
+      sentences: [
+        'Grace cycled past the city fence to see a gentle giant puppet show.',
+        'In the center of the stage stood a huge cardboard giraffe with shiny gems.',
+        'A clever magician held a silver pencil and drew a circle in the air.',
+        'Twice the audience cheered as ginger mice danced beside a large cage.',
+        'After the finale, Grace placed a nice thank-you card by the stage edge.',
+        'Riding home past the cedar trees, she traced every scene in her mind.'
+      ],
+      questions: [
+        [1, 'What stood in the center of the stage?', 'Look at the second sentence for the tall animal.', 'A huge cardboard giraffe with shiny gems stood in the center of the stage.'],
+        [2, 'What did the magician draw in the air?', 'Check the third sentence for the shape.', 'The magician drew a circle in the air with a silver pencil.'],
+        [4, 'How did Grace thank the performers after the show?', 'Read the fifth sentence carefully.', 'Grace placed a nice thank-you card by the stage edge.']
+      ],
+      retell: 'Tell what Grace saw at the city stage and what she left behind after the finale.'
+    },
+    {
+      title: 'Baking and hopping on rain day', picture: 'foodtruck', band: 'early', bandLabel: 'Early \u00b7 Gr 1\u20132', animLabel: 'Rainy kitchen animation \u00b7 6 sentences',
+      marks: [0, 4.0, 8.0, 12.0, 16.0, 20.0], duration: 24.0,
+      sentences: [
+        'Rain tapped the roof while Sam was hopping along the warm kitchen rug.',
+        'He washed his hands, mixed the batter, and smiled as the loaves started baking.',
+        'His sister waved from the table while slicing crisp apples and placing them neatly.',
+        'When the timer buzzed, warm steam drifted upward and filled the cozy room.',
+        'They tasted the crust, clapped their hands, and thanked each other for helping.',
+        'Even a soaked afternoon felt bright once the baking finished.'
+      ],
+      questions: [
+        [1, 'What did Sam do right before mixing the batter?', 'Look at the start of the second sentence.', 'Sam washed his hands before mixing the batter.'],
+        [2, 'How did Sam\u2019s sister help at the table?', 'Read the third sentence for what she prepared.', 'She was slicing crisp apples and placing them neatly.'],
+        [4, 'Which sentence shows that both children enjoyed working together?', 'Check the fifth sentence for how they celebrated.', 'They tasted the crust, clapped their hands, and thanked each other for helping.']
+      ],
+      retell: 'Retell the steps Sam and his sister followed to bake on a rainy afternoon.'
+    },
+    {
+      title: 'Backpack hike to the waterfall', picture: 'trailcrew', band: 'early', bandLabel: 'Early \u00b7 Gr 1\u20132', animLabel: 'Waterfall hike animation \u00b7 6 sentences',
+      marks: [0, 4.0, 8.0, 12.0, 16.0, 20.0], duration: 24.0,
+      sentences: [
+        'At sunrise, Maya packed her blue backpack with a notebook, raincoat, and snack.',
+        'She followed the footpath past blooming sunflowers and a sleepy turtle by the brook.',
+        'Halfway up the hillside, a bright rainbow arched across the mist of a tall waterfall.',
+        'Maya sat on a flat boulder and sketched the silver droplets in her sketchbook.',
+        'On the downhill walk, a cheerful rabbit hopped right beside the wooden signpost.',
+        'Back inside her bedroom, she hung her waterfall drawing beside the window.'
+      ],
+      questions: [
+        [0, 'What three items did Maya pack inside her blue backpack?', 'Look at the first sentence.', 'Maya packed a notebook, a raincoat, and a snack.'],
+        [2, 'What appeared across the mist of the waterfall?', 'Check the third sentence for something colorful.', 'A bright rainbow arched across the mist of the tall waterfall.'],
+        [5, 'Where did Maya display her drawing when she returned home?', 'Look at the last sentence.', 'She hung her waterfall drawing beside her bedroom window.']
+      ],
+      retell: 'Retell Maya\u2019s hike from sunrise to her bedroom wall. Name two compound words from the story.'
+    },
+    {
+      title: 'How moths and bats help night gardens', picture: 'firefly', band: 'growing', bandLabel: 'Growing \u00b7 Gr 3\u20135', animLabel: 'Night garden animation \u00b7 8 sentences',
+      paraBreaks: [4],
+      marks: [0, 4.2, 8.4, 12.6, 16.8, 21.0, 25.2, 29.4], duration: 33.8,
+      sentences: [
+        'Most people watch bees and butterflies visit bright flowers in the afternoon sun.',
+        'After sunset, however, a quiet second shift of pollinators wakes up across the garden.',
+        'Night-blooming plants open pale white petals that reflect faint moonlight and release sweet scents.',
+        'Hawk moths hover like tiny helicopters, uncurling long tongues to sip deep nectar while dusting their wings with pollen.',
+        'In warm deserts and valleys, nectar-feeding bats visit cactus blossoms and carry heavy pollen from ridge to ridge.',
+        'Without these nocturnal visitors, dozens of wild fruits and desert plants could not form new seeds.',
+        'Bright outdoor porch lights can confuse night moths and pull them away from blooming beds.',
+        'Shielding yard lamps and planting pale evening flowers helps keep the whole night food web thriving.'
+      ],
+      questions: [
+        [2, 'Why do night-blooming plants have pale white petals and strong scents?', 'Look at the third sentence for how plants help pollinators find them in the dark.', 'Pale petals reflect faint moonlight and sweet scents guide night pollinators to the blooms.'],
+        [5, 'What would happen to many desert plants without nocturnal pollinators?', 'Read the second paragraph to find the effect on seeds.', 'Dozens of wild fruits and desert plants could not form new seeds.'],
+        [7, 'What practical action can families take to help night gardens thrive?', 'Check the last sentence for two helpful choices.', 'Shielding yard lamps and planting pale evening flowers helps protect night pollinators.']
+      ],
+      retell: 'Explain how moths and bats pollinate flowers at night and one way people can help protect them.'
+    },
+    {
+      title: 'How slow rivers shape canyon stone', picture: 'ice', band: 'growing', bandLabel: 'Growing \u00b7 Gr 3\u20135', animLabel: 'Canyon river animation \u00b7 8 sentences',
+      paraBreaks: [4],
+      marks: [0, 4.2, 8.4, 12.6, 16.8, 21.0, 25.2, 29.4], duration: 33.8,
+      sentences: [
+        'A winding river may look gentle from a cliff overlook, yet moving water is one of Earth\u2019s strongest sculptors.',
+        'Whenever snow melts in the mountains, rushing currents tumble sand, grit, and smooth pebbles along the riverbed.',
+        'Those tumbling grains act like liquid sandpaper, scraping tiny flakes off solid rock day after day.',
+        'Over millions of years, that steady erosion carves a shallow stream valley into a steep, towering canyon.',
+        'As the canyon deepens, striped rock bands appear along the cliffs like pages in a giant stone book.',
+        'Geologists read these layers from bottom to top, spotting ancient sea shells and fern fossils pressed inside.',
+        'Winter frost also widens cracks whenever trapped rainwater freezes and expands inside the ledges.',
+        'Together, water, grit, and patience turn a flat plateau into a living map of Earth\u2019s deep history.'
+      ],
+      questions: [
+        [2, 'Why does the author compare tumbling sand and pebbles to "liquid sandpaper"?', 'Look at the third sentence for what the grains do to solid rock.', 'The tumbling grains scrape tiny flakes off solid rock day after day, wearing it down.'],
+        [5, 'How do geologists learn about ancient life from canyon cliffs?', 'Check the sixth sentence for clues preserved in the rock layers.', 'Geologists read the striped layers and find ancient sea shells and fern fossils pressed inside.'],
+        [6, 'Besides flowing water, what winter force helps widen canyon cracks?', 'Read the seventh sentence carefully.', 'Trapped rainwater freezes and expands during winter frost, widening cracks in the ledges.']
+      ],
+      retell: 'Explain how a river carves a canyon over time and what scientists can learn by studying the cliff layers.'
+    },
+    {
+      title: 'Bridges that bend with the wind', picture: 'lighthouse', band: 'growing', bandLabel: 'Growing \u00b7 Gr 3\u20135', animLabel: 'Harbor bridge animation \u00b7 8 sentences',
+      paraBreaks: [4],
+      marks: [0, 4.2, 8.4, 12.6, 16.8, 21.0, 25.2, 29.4], duration: 33.8,
+      sentences: [
+        'Crossing a wide harbor strait takes more than stacking heavy concrete pillars into the water.',
+        'Strong coastal gusts push sideways against a bridge deck just as heavy trucks press downward from above.',
+        'If a long bridge were built completely stiff, fierce storm winds could crack its beams like a dry twig.',
+        'Instead, engineers weave steel cables and triangular truss frames that let the roadway flex gently without snapping.',
+        'Before a single tower rises in the bay, designers test scale models inside giant wind tunnels.',
+        'High-speed fans blow steady blasts across the miniature deck while sensors record every tiny vibration.',
+        'When engineers spot a wobble, they reshape the deck edge so air slices smoothly around the steel.',
+        'By designing a bridge to bend a little with nature, builders make the crossing far stronger and safer.'
+      ],
+      questions: [
+        [2, 'Why could a completely stiff bridge be dangerous in a coastal storm?', 'Look at the third sentence for the simile comparing beams to a twig.', 'Fierce storm winds could crack a completely stiff bridge like a dry twig.'],
+        [4, 'How do engineers test a bridge design before building full-size towers?', 'Read the start of the second paragraph.', 'Designers test scale models inside giant wind tunnels with sensors.'],
+        [6, 'What do engineers change if the scale model wobbles in the wind tunnel?', 'Check the seventh sentence.', 'They reshape the deck edge so air slices smoothly around the steel.']
+      ],
+      retell: 'Explain why bridges are designed to flex and how engineers use wind tunnels to make them safer.'
+    },
+    {
+      title: 'Turning an empty lot into a pocket garden', picture: 'cityblocks', band: 'growing', bandLabel: 'Growing \u00b7 Gr 3\u20135', animLabel: 'Pocket garden animation \u00b7 8 sentences',
+      paraBreaks: [4],
+      marks: [0, 4.2, 8.4, 12.6, 16.8, 21.0, 25.2, 29.4], duration: 33.8,
+      sentences: [
+        'For five summers, the corner lot beside Oak Street held nothing but cracked concrete and dusty weeds.',
+        'One spring, a group of students and neighbors drafted a sketch to transform the space into a pocket garden.',
+        'First they tested soil samples and collected forty signatures to share their plan with the town council.',
+        'Once approved, volunteers built raised cedar beds filled with clean compost so vegetables would grow safely.',
+        'Because the corner lacked an outdoor faucet, two carpenters linked rain barrels to the next-door roof gutter.',
+        'By June, green bean vines climbed wooden stakes while bright marigolds bordered every walkway.',
+        'Families added a shaded wooden bench where older neighbors could rest and read with younger children.',
+        'What began as an empty corner soon became a weekly gathering spot with fresh baskets of herbs for everyone.'
+      ],
+      questions: [
+        [3, 'Why did volunteers build raised beds filled with clean compost?', 'Look at the fourth sentence for the reason after "so".', 'Raised beds with clean compost ensured vegetables would grow safely above the old lot.'],
+        [4, 'How did the neighborhood solve the problem of having no outdoor faucet?', 'Read the first sentence of the second paragraph.', 'Two carpenters linked rain barrels to the next-door roof gutter to collect rainwater.'],
+        [7, 'What is the main idea of this passage?', 'Check the final sentence to sum up the whole transformation.', 'Neighbors worked together to turn an unused corner lot into a thriving community garden.']
+      ],
+      retell: 'Summarize the steps the neighbors took to plan, build, and water their pocket garden.'
+    },
+    {
+      title: 'How monarch butterflies navigate south', picture: 'bee', band: 'growing', bandLabel: 'Growing \u00b7 Gr 3\u20135', animLabel: 'Monarch meadow animation \u00b7 8 sentences',
+      paraBreaks: [4],
+      marks: [0, 4.2, 8.4, 12.6, 16.8, 21.0, 25.2, 29.4], duration: 33.8,
+      sentences: [
+        'Every autumn, orange-and-black monarch butterflies lift off from northern meadows on an extraordinary journey.',
+        'Weighing less than a paper clip, a single butterfly can glide more than two thousand miles to cool mountain forests.',
+        'Scientists discovered that monarchs use a built-in sun compass paired with tiny clocks inside their antennae.',
+        'Even as the sun shifts across the sky each hour, their internal clocks adjust so they keep flying southwest.',
+        'Along the route, monarchs stop at blooming asters and goldenrod to fuel up on sweet nectar.',
+        'In spring, the survivors head north and lay eggs exclusively on milkweed leaves, the only food monarch caterpillars eat.',
+        'Because the return trip takes several generations, the butterflies arriving in summer are great-grandchildren of the autumn travelers.',
+        'Planting native milkweed and late-blooming wildflowers creates vital rest stops along this remarkable highway.'
+      ],
+      questions: [
+        [2, 'What two tools inside a monarch\u2019s body help it steer southwest?', 'Look at the third sentence for what scientists discovered.', 'Monarchs use a built-in sun compass paired with tiny clocks inside their antennae.'],
+        [5, 'Why is milkweed essential to the monarch life cycle?', 'Check the sixth sentence for what caterpillars need.', 'Milkweed leaves are the only food monarch caterpillars eat.'],
+        [6, 'What surprising fact explains how monarchs complete the spring return trip?', 'Read the seventh sentence carefully.', 'The return trip takes several generations, so great-grandchildren finish the journey north.']
+      ],
+      retell: 'Explain how monarch butterflies navigate south and why milkweed and wildflowers matter along their route.'
+    },
+    {
+      title: 'Listening to whales across an ocean basin', picture: 'oysterreef', band: 'fluent', bandLabel: 'Fluent \u00b7 Gr 4\u20136', animLabel: 'Ocean acoustics animation \u00b7 9 sentences',
+      paraBreaks: [3, 6],
+      marks: [0, 4.4, 8.8, 13.2, 17.6, 22.0, 26.4, 30.8, 35.2], duration: 39.8,
+      sentences: [
+        'In the open ocean, sunlight fades quickly below the surface, so marine mammals rely heavily on sound rather than sight.',
+        'Blue and fin whales produce deep, low-frequency notes that resonate through cold water layers for hundreds of miles.',
+        'These steady acoustic calls help mothers locate calves, warn groups about hazards, and map rich feeding grounds.',
+        'Over the past fifty years, however, busy container ships have filled coastal corridors with a constant mechanical hum.',
+        'Marine acousticians lower moored listening devices called hydrophones onto the seabed to measure how loud shipping lanes become.',
+        'Their recordings revealed that overlapping engine noise shrinks a whale\u2019s listening range dramatically, like trying to whisper beside a highway.',
+        'Working with port captains, researchers tested voluntary slowdown zones during peak whale migration months.',
+        'When cargo vessels reduced speed by just a few knots, underwater engine roar dropped by nearly half while saving fuel too.',
+        'Listening carefully to the sea proved that small shifts in human travel can restore a quiet, navigable corridor for ocean wildlife.'
+      ],
+      questions: [
+        [1, 'What does the word "resonate" mean as used in the second sentence?', 'Use the context clues about deep notes traveling through cold water for hundreds of miles.', 'Resonate means to carry and vibrate richly over long distances through the water.'],
+        [5, 'Why does the author compare ship noise to "trying to whisper beside a highway"?', 'Check the sixth sentence to see how engine hum affects a whale\u2019s calls.', 'The comparison shows how loud background engine noise shrinks how far whales can hear one another.'],
+        [7, 'Which evidence best supports the main idea that slowdown zones benefit both people and whales?', 'Look at the eighth sentence for two positive results.', 'Slowing cargo ships cut underwater noise nearly in half while also saving fuel.']
+      ],
+      retell: 'Summarize why whales depend on low-frequency sound, how shipping noise interferes, and how slowdown zones help.'
+    },
+    {
+      title: 'Maps drawn from stars and pocket clocks', picture: 'observatory', band: 'fluent', bandLabel: 'Fluent \u00b7 Gr 4\u20136', animLabel: 'Sea navigation animation \u00b7 9 sentences',
+      paraBreaks: [3, 6],
+      marks: [0, 4.4, 8.8, 13.2, 17.6, 22.0, 26.4, 30.8, 35.2], duration: 39.8,
+      sentences: [
+        'For centuries, ocean navigators could measure latitude\u2014their distance north or south of the equator\u2014by sighting the midday sun or North Star.',
+        'Measuring longitude, or position east and west, was far harder because Earth rotates steadily beneath the stars.',
+        'Without knowing their exact east-west location, ships frequently misjudged reefs and drifted hundreds of miles off course.',
+        'Astronomers realized that comparing local solar noon with the exact time at a home port would solve longitude immediately.',
+        'Yet ordinary pendulum clocks swung wildly on rolling wooden decks, and humid sea air warped metal springs.',
+        'A self-taught carpenter named John Harrison spent three decades inventing a compact marine chronometer that stayed steady through gales and temperature swings.',
+        'On a famous Atlantic trial voyage in 1761, Harrison\u2019s pocket-sized timepiece lost only five seconds over two stormy months.',
+        'That breakthrough meant crews could calculate their longitude within a single nautical mile and chart coastlines accurately.',
+        'Today, satellite navigation still relies on Harrison\u2019s core insight: turning precise time into an exact place on Earth.'
+      ],
+      questions: [
+        [3, 'Why did solving longitude depend on keeping accurate time at sea?', 'Check the fourth sentence for the comparison navigators needed to make.', 'Comparing local solar noon to the exact time at a home port revealed how far east or west a ship had sailed.'],
+        [4, 'Why did ordinary pendulum clocks fail aboard ocean ships?', 'Look at the fifth sentence for two shipboard challenges.', 'Rolling decks threw pendulums off rhythm and humid sea air warped metal springs.'],
+        [8, 'What lasting idea connects John Harrison\u2019s chronometer to modern satellite navigation?', 'Read the final sentence carefully.', 'Both systems turn precise time measurement into an exact location on Earth.']
+      ],
+      retell: 'Explain the difference between latitude and longitude, why sea clocks were hard to build, and how Harrison solved the problem.'
+    },
+    {
+      title: 'Sponge parks that soak up cloudbursts', picture: 'rainbay', band: 'fluent', bandLabel: 'Fluent \u00b7 Gr 4\u20136', animLabel: 'Sponge park animation \u00b7 9 sentences',
+      paraBreaks: [3, 6],
+      marks: [0, 4.4, 8.8, 13.2, 17.6, 22.0, 26.4, 30.8, 35.2], duration: 39.8,
+      sentences: [
+        'In a forest, fallen leaves and spongy soil absorb most rainfall right where it lands, feeding streams slowly over weeks.',
+        'In densely paved neighborhoods, however, asphalt streets and rooftops seal the ground like an upside-down raincoat.',
+        'During a sudden cloudburst, millions of gallons race down storm drains at once, overwhelming pipes and flooding basements.',
+        'To break this cycle, urban planners are building "sponge parks" designed to welcome rainwater instead of fighting it.',
+        'Walkways use permeable pavers with tiny gravel gaps that let rainwater seep straight through into underground stone basins.',
+        'Along street edges, sunken garden bowls called bioswales capture runoff and guide it across deep-rooted native sedges and wildflowers.',
+        'As stormwater trickles through roots and sandy soil, microbes naturally trap oil and road grit before clean water reaches the river.',
+        'During dry summer weeks, the stored moisture keeps park trees lush and cools surrounding blocks by several degrees.',
+        'On sunny mornings a sponge park looks like an ordinary neighborhood green, yet in a downpour it quietly shields the entire watershed.'
+      ],
+      questions: [
+        [4, 'What does the word "permeable" mean in the fifth sentence?', 'Look at the context clue describing tiny gravel gaps that let rainwater seep straight through.', 'Permeable means allowing water or liquid to pass through tiny openings instead of pooling on top.'],
+        [6, 'Besides preventing floods, how do bioswales protect nearby rivers?', 'Check the seventh sentence for what roots, sand, and microbes do to runoff.', 'Roots and microbes filter out oil and road grit so cleaner water reaches the river.'],
+        [8, 'What is the central idea of this three-paragraph passage?', 'Connect the problem in paragraph 1 with the solution described in paragraphs 2 and 3.', 'Sponge parks copy natural forests to absorb, filter, and store urban stormwater while serving as neighborhood greens.']
+      ],
+      retell: 'Compare what happens to rain in a paved city versus a sponge park, and explain two benefits of bioswales.'
+    },
+    {
+      title: 'How forest roots trade nutrients underground', picture: 'treerings', band: 'fluent', bandLabel: 'Fluent \u00b7 Gr 4\u20136', animLabel: 'Forest roots animation \u00b7 9 sentences',
+      paraBreaks: [3, 6],
+      marks: [0, 4.4, 8.8, 13.2, 17.6, 22.0, 26.4, 30.8, 35.2], duration: 39.8,
+      sentences: [
+        'Walking through an old pine and birch woodland, each tree trunk looks like an independent tower competing for sun.',
+        'Beneath the mossy soil, though, tree roots intertwine with miles of microscopic fungal filaments finer than spider silk.',
+        'Biologists call this underground partnership a symbiotic network because both trees and fungi gain something vital.',
+        'The spreading fungal threads reach tiny soil pores to collect water, nitrogen, and phosphorus that thick tree roots cannot grasp alone.',
+        'In exchange, sunlit leaves convert carbon dioxide into sweet sugars and pump a generous share downward to feed the fungi.',
+        'Careful isotope experiments showed that tall canopy trees can even transfer extra carbon sugars through these fungal bridges to shaded saplings nearby.',
+        'That quiet boost helps young seedlings survive under dense branches until an opening in the canopy lets direct sunlight through.',
+        'When beetles attack one pine, chemical distress signals can also travel through the shared root zone, prompting neighboring trees to raise bitter defenses.',
+        'Understanding this hidden economy reminds foresters that protecting old mother trees helps keep the entire woodland resilient.'
+      ],
+      questions: [
+        [2, 'What context clue in the third sentence defines the word "symbiotic"?', 'Look right after the word "because" in sentence three.', 'A symbiotic network is a partnership where both trees and fungi gain something vital.'],
+        [5, 'How can a shaded sapling survive even when tall canopy trees block its sunlight?', 'Check the sixth and seventh sentences for what travels through the fungal bridges.', 'Tall canopy trees can share extra carbon sugars through underground fungal bridges to sustain shaded saplings.'],
+        [7, 'What inference can you make about why foresters value keeping old trees standing?', 'Combine sentence eight and sentence nine.', 'Old trees supply nutrients and warning connections through the root network that strengthen younger trees around them.']
+      ],
+      retell: 'Explain the underground exchange between tree roots and fungi and two ways connected trees support one another.'
+    },
+    {
+      title: 'How curb cuts redesigned sidewalks for everyone', picture: 'skatepark', band: 'fluent', bandLabel: 'Fluent \u00b7 Gr 4\u20136', animLabel: 'Universal sidewalks animation \u00b7 9 sentences',
+      paraBreaks: [3, 6],
+      marks: [0, 4.4, 8.8, 13.2, 17.6, 22.0, 26.4, 30.8, 35.2], duration: 39.8,
+      sentences: [
+        'Fifty years ago, almost every city sidewalk ended in a sharp six-inch concrete drop down to the street.',
+        'For people using wheelchairs, those steep curbs turned an ordinary trip to the library, market, or classroom into a daily barrier.',
+        'In the early 1970s, student disability advocates in Berkeley, California campaigned persistently for sloped ramps cut right into street corners.',
+        'Some skeptics first argued that pouring curb cuts on every block would serve only a tiny fraction of residents.',
+        'Once cities began installing the smooth ramps, however, planners witnessed an unexpected wave of everyday enthusiasm.',
+        'Parents pushing baby strollers, travelers pulling rolling suitcases, delivery workers steering hand trucks, and cyclists all rolled effortlessly across the corners.',
+        'Today, designers call this pattern the "curb-cut effect": removing a barrier for people with disabilities often improves daily life for the whole community.',
+        'The same universal-design mindset inspired closed captions on videos, audio crosswalk signals, and flexible font controls in reading tools.',
+        'History shows that when communities listen to excluded voices first, they build smarter, fairer spaces where everyone belongs.'
+      ],
+      questions: [
+        [2, 'Who led the push for sloped sidewalk ramps in Berkeley during the early 1970s?', 'Check the third sentence for the group who campaigned.', 'Student disability advocates in Berkeley, California campaigned for sloped curb cuts.'],
+        [5, 'Which evidence disproved the skeptics who thought curb cuts would help only a few people?', 'Look at the sixth sentence listing other everyday users.', 'Parents with strollers, travelers with suitcases, delivery workers, and cyclists all benefited from the ramps.'],
+        [6, 'How does the passage define the "curb-cut effect"?', 'Read the seventh sentence right after the colon.', 'The curb-cut effect means that removing a barrier for people with disabilities often improves life for the whole community.']
+      ],
+      retell: 'Explain why curb cuts were first created, what the "curb-cut effect" means, and give one modern example of universal design.'
     }
   ];
   var MATH_STORIES = [
@@ -8765,6 +9151,16 @@ function storyTrailModule(root) {
         '</ul></div>' +
       '</section>' +
       '<section class="next-box" data-st-print-next-step="1"><strong>Recommended Next Practice:</strong> ' + escHtml(sum.nextStep) + '</section>' +
+      (function () {
+        var fList = normalizeFluencyChecks(cottageState && cottageState.fluencyChecks);
+        if (!fList.length) return '';
+        var latest = fList[0];
+        var rubMap = { accuracy: 'Accuracy', phrasing: 'Phrasing', expression: 'Expression' };
+        var rubTxt = (latest.rubric || []).map(function (rk) { return rubMap[rk] || rk; }).join(', ') || 'Self-reflection recorded';
+        return '<section class="card" data-st-print-fluency="1"><strong>Reading Fluency Practice (' + fList.length + ' check' + (fList.length === 1 ? '' : 's') + ')</strong><p>Latest: ' +
+          escHtml(latest.title || latest.passageId) + ' \u00b7 ' + escHtml(latest.paceBand || 'Steady') +
+          (latest.wcpm ? (' (' + latest.wcpm + ' WCPM)') : '') + ' \u00b7 Self-check: ' + escHtml(rubTxt) + '</p></section>';
+      })() +
       '<p class="foot">' + escHtml(PORTFOLIO_COPY.report.footerNote) + '</p>' +
       '</article></main></body></html>';
   }
@@ -10532,8 +10928,8 @@ function storyTrailModule(root) {
     return best;
   }
 
-  var COMPLETED_STORY_RE = /^(?:listen:(?:read(?:[1-9]|[12]\d|30)|custom-read(?:-[2-5])?|sentence[1-9]|math(?:1[0-2]|[1-9]))|sound:[a-z0-9_-]{1,24}|book:(?:oren|mina|bram|tessa|linden|cora))$/;
-  var MAX_COMPLETED_STORIES = 64;
+  var COMPLETED_STORY_RE = /^(?:listen:(?:read(?:[1-9]|[1-3]\d|4[0-5])|custom-read(?:-[2-5])?|sentence(?:1[0-5]|[1-9])|math(?:1[0-8]|[1-9]))|sound:[a-z0-9_-]{1,24}|book:(?:oren|mina|bram|tessa|linden|cora))$/;
+  var MAX_COMPLETED_STORIES = 96;
 
   function countCompletedByPrefix(st, prefix) {
     var list = (st && Array.isArray(st.completedStories)) ? st.completedStories : [];

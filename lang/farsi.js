@@ -15623,7 +15623,17 @@
     "study_sheet_fold_note": "برای پنهان کردن معناها، صفحه را از روی خط‌چین به عقب تا کن. هر معنا را بگو، سپس بررسی کن.",
     "study_sheet_customize_label": "سفارشی‌سازی برگهٔ مطالعه",
     "study_sheet_customize": "سفارشی‌سازی",
-    "study_sheet_options": "نمایش در برگهٔ مطالعه"
+    "study_sheet_options": "نمایش در برگهٔ مطالعه",
+    "study_sheet_transliteration": "آوانویسی لاتین",
+    "study_sheet_vowel_marks": "اعراب و حرکت‌گذاری",
+    "transliteration_label": "آوانویسی لاتین",
+    "transliteration_edit_aria": "آوانویسی لاتین برای {term}",
+    "transliteration_on": "آوانویسی: روشن",
+    "transliteration_off": "آوانویسی: خاموش",
+    "vowel_marks_on": "اعراب‌گذاری: روشن",
+    "vowel_marks_off": "اعراب‌گذاری: خاموش",
+    "edit_transliteration_lang_aria": "ویرایش آوانویسی {lang} برای {term}",
+    "transliteration_placeholder": "تلفظ با حروف لاتین"
   },
   "lesson_plan": {
     "toast_drafting_plan": "در حال تدوین طرح درس...",
@@ -20232,7 +20242,8 @@
       "word_points": "امتیاز در دسترس برای این واژه",
       "correct": "درست",
       "incorrect": "نادرست. دوباره امتحان کن.",
-      "restart_all": "شروع دوبارهٔ همهٔ واژه‌ها"
+      "restart_all": "شروع دوبارهٔ همهٔ واژه‌ها",
+      "language_label": "زبان واژه‌ها"
     },
     "crossword": {
       "title": "چالش جدول کلمات متقاطع",
@@ -20480,7 +20491,8 @@
       "stop_reading": "توقف خواندن",
       "title": "کارآگاه تعریف‌ها",
       "well_done": "همین جفت درست است!",
-      "your_choice": "انتخاب شما"
+      "your_choice": "انتخاب شما",
+      "language_label": "زبان اصطلاحات"
     },
     "points_value": "{score} امتیاز",
     "explain_loading_aria": "در حال بارگذاری توضیح",
@@ -20504,7 +20516,8 @@
       "title": "پر کردن جای خالی",
       "try_again": "تقریباً. دوباره امتحان کن.",
       "try_again_show": "تقریباً. دوباره امتحان کن یا «نمایش پاسخ» را انتخاب کن.",
-      "word_bank": "بانک واژگان"
+      "word_bank": "بانک واژگان",
+      "peek_language": "راهنمای ترجمه"
     },
     "label_bingo": "بینگو",
     "label_causeEffectSort": "دسته‌بندی علت و معلول",
@@ -20690,7 +20703,9 @@
     "toggle_images_aria": "روشن یا خاموش کردن کارت‌های تصویری",
     "show_images_title": "نمایش تصویر روی کارت‌ها",
     "hide_images_title": "پنهان کردن تصاویر از کارت‌ها",
-    "card_ready_announcement": "کارت بینگو آماده است. یک خانه را انتخاب کنید تا علامت بزنید یا علامت آن را بردارید."
+    "card_ready_announcement": "کارت بینگو آماده است. یک خانه را انتخاب کنید تا علامت بزنید یا علامت آن را بردارید.",
+    "caller_language": "زبان راهنماها",
+    "card_language": "زبان کارت‌ها"
   },
   "memory": {
     "title": "تطبیق حافظه",
@@ -20752,7 +20767,11 @@
     "picture_print_instructions": "حرفِ تصویر یا تعریف مطابق را کنار هر واژه بنویسید.",
     "picture_unavailable": "تصویر در دسترس نیست",
     "pictures": "تصاویر",
-    "restart_all": "شروع دوبارهٔ همهٔ جفت‌ها"
+    "restart_all": "شروع دوبارهٔ همهٔ جفت‌ها",
+    "language_instructions": "یک واژه انتخاب کنید، سپس آن را با ترجمه‌اش تطبیق دهید.",
+    "mode_smart": "هوشمند (تصویر و تعریف)",
+    "mode_mixed": "چالش ترکیبی",
+    "mixed_instructions": "هر واژه را با تعریف، تصویر یا ترجمه آن جفت کنید."
   },
   "review_game": {
     "title": "تحدی بازبینی",
@@ -21274,7 +21293,9 @@
     "check_study_extra": "برخی کارت‌ها تطابق مناسبی برای آزمون ندارند. همچنان می‌توانید آن کارت‌ها را مطالعه کنید.",
     "check_open_study": "رفتن به حالت مطالعه",
     "no_score_round": "بدون نمره در این دور",
-    "corrected_check": "این بار درست بود. اشتباه قبلی خود را اصلاح کردید."
+    "corrected_check": "این بار درست بود. اشتباه قبلی خود را اصلاح کردید.",
+    "field_transliteration": "آوانویسی لاتین",
+    "field_vowel_marks": "اعراب‌گذاری"
   },
   "timeline": {
     "title": "ابزار ایجاد دنباله",
@@ -29866,7 +29887,8 @@
     "assessment_package_blocked": "خروجی {format} متوقف شد. پرسش‌های {positions} را برای نبود متن پرسش، گزینه‌ها یا کلید پاسخ بررسی کنید. هیچ بسته نمره‌دهی‌شده‌ای دانلود نشد.",
     "assessment_package_skipped": "{format} از پرسش‌های {positions} رد شد. پیش از وارد کردن، متن پرسش‌ها، گزینه‌ها و کلیدهای پاسخ را بررسی کنید.",
     "assessment_package_summary": "{format} تعداد {emitted} فعالیت تعاملی از مجموع {total} مورد منبع آماده کرد. {omitted} مورد رد شد. پس از وارد کردن، بسته را بررسی کنید.",
-    "h5p_manual_positions": "پرسش‌های H5P شماره {positions} برای حفظ قوانین نمره‌دهی انتخاب‌شده نیاز به بررسی معلم دارند."
+    "h5p_manual_positions": "پرسش‌های H5P شماره {positions} برای حفظ قوانین نمره‌دهی انتخاب‌شده نیاز به بررسی معلم دارند.",
+    "word_list_col_transliteration": "آوانویسی لاتین"
   },
   "export_status": {
     "lib_loading": "در حال بارگذاری کتابخانه فشرده‌سازی...",

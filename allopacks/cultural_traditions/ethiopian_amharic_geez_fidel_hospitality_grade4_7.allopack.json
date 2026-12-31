@@ -1,0 +1,773 @@
+{
+  "allopack": {
+    "spec": "0.1",
+    "title": "Buna, Fidel & Ancient Manuscripts — Amharic Ge'ez Syllabary, Hospitality & Semitic Cousins",
+    "author": "AlloFlow; AI-assisted draft authored for opt-in Grades 4–7 Ethiopian & Horn of Africa cultural and linguistic UDL review (draft — awaiting cultural broker, native translator & educator review)",
+    "license": "CC-BY-4.0",
+    "language": "en",
+    "gradeLevel": "4th–7th Grade",
+    "standards": "NCSS C3 Framework World Cultures & Religious Studies (honoring Ethiopia & Eritrea’s multi-faith Christian, Muslim, Beta Israel/Jewish & indigenous heritage alongside ancient Ge'ez manuscripts); ACTFL World-Readiness Standards (Amharic Fidel syllabary); UDL Guidelines 3.0",
+    "createdAt": "2026-12-31T15:45:46.298Z",
+    "updatedAt": "2026-12-31T15:45:46.298Z",
+    "reviewStatus": "draft-awaiting-cultural-broker-and-translator",
+    "reviewGate": {
+      "status": "awaiting-cultural-broker-and-translator",
+      "label": "Awaiting Cultural Broker & Native Translator Review",
+      "notice": "Draft AlloPack — Awaiting Cultural Broker & Native Translator Review: This AI-assisted draft has not yet been vetted by Ethiopian/Eritrean cultural brokers and a native Amharic translator. Before classroom or community distribution, review cultural framing, Ge'ez Fidel spelling, transliteration, and multi-faith Horn of Africa context with qualified reviewers.",
+      "requiredReviewers": [
+        "Ethiopian / Eritrean Cultural Broker & Community Educator",
+        "Native Amharic Translator & Ge'ez Script Linguist"
+      ],
+      "verificationChecklist": [
+        "Confirm accurate Ge'ez Fidel Unicode spelling and natural Grade 4–7 Amharic glossary definitions.",
+        "Verify respectful representation of Ethiopia and Eritrea’s diverse multi-faith heritage (Orthodox Christian, Muslim, Beta Israel, and indigenous traditions).",
+        "Confirm Semitic cognate comparisons (Selam ሰላም / Shalom / Salam, Tarik ታሪክ / Tārīkh) and coffee-ceremony (Buna) & communal Injera/Gursha accuracy.",
+        "Review upcoming Ethiopian Illuminated Parchment & Tibeb artwork brief before generating illustrations."
+      ]
+    },
+    "audienceNote": "Introduces the extraordinary 2,000-year-old Ge'ez Fidel syllabary (used for Amharic and Tigrinya), Ethiopia’s iconic Buna coffee hospitality, and the astonishing 3-way Semitic linguistic bridge connecting Amharic Selam (ሰላም), Hebrew Shalom (שָׁלוֹם), and Arabic Salam (سَلَام)!",
+    "collection": "cultural-linguistic-religious-studies",
+    "catalogPool": "opt-in-cultural-traditions",
+    "tradition": "Ethiopian & Horn of Africa Ge'ez Script, Manuscript & Hospitality Traditions",
+    "languages": [
+      "English",
+      "Amharic"
+    ],
+    "pedagogicalFraming": "comparative-academic",
+    "artStylePlan": "Ethiopian Illuminated Parchment & Woven Tibeb Border Art (warm parchment ochre, saffron gold, deep lapis blue, crimson, emerald green, crisp diamond tibeb woven borders, zero Ge'ez or English text)",
+    "publicSchoolGuidance": "100% objective cultural, linguistic, and historical study aligned with NCSS C3 World Cultures; celebrates Ethiopia and the Horn of Africa’s indigenous African writing system and multi-faith scholarship."
+  },
+  "sourceTopic": "Buna, Fidel & Ancient Manuscripts: Amharic Ge'ez Syllabary, Hospitality & Semitic Cousins",
+  "history": [
+    {
+      "id": "et-directions",
+      "type": "directions",
+      "title": "Explore Ge'ez Fidel Syllables, Semitic Cousins & Buna Hospitality",
+      "timestamp": "2026-12-31T15:45:46.298Z",
+      "data": {
+        "body": "**Due:** (your teacher will tell you)\n\nDid you know Africa is home to one of the world’s oldest continuous writing systems — the **Ge'ez Fidel** (`ፊደል`), written for over 2,000 years in Ethiopia and Eritrea and used today for **Amharic** and **Tigrinya**? Even better: Amharic completes a remarkable **3-way Semitic family triangle** with Hebrew and Arabic — listen to **Selam** (`ሰላም`), **Shalom**, and **Salam**!\n\n1. Read or listen to **Seven Vowel Shapes, Roasted Coffee & Shared Platters**.\n2. Explore **Amharic & Ge'ez Word Bank** — toggle **Transliteration On/Off**, spot how consonant shapes grow tiny hooks for different vowels, and play **Matching**, **Memory**, **Bingo**, **Word Scramble**, or **Crossword in Amharic**!\n3. Keep **How the Ge'ez Fidel Abugida Works** open as a visual decoder.\n4. Sort the cultural & linguistic examples in **Sort Script, Hospitality & Heritage** and click **Why?**.\n5. Practice **Horn of Africa Linguistics Talk Frames**, try the **Memory Cues**, complete the **Check-In**, and design an **Illuminated Tibeb Heritage Card**!\n\n> **⏳ Draft — Awaiting Cultural Broker & Native Translator Review:** This AlloPack is an AI-assisted draft awaiting verification by Ethiopian/Eritrean cultural brokers and a native Amharic translator before formal classroom or community distribution.",
+        "objectives": [
+          {
+            "id": "et-goal-match",
+            "label": "Win Matching in Amharic or English mode",
+            "kind": "game",
+            "gameType": "matching",
+            "resourceRef": "et-glossary"
+          },
+          {
+            "id": "et-goal-crossword",
+            "label": "Win Crossword with the Word Bank",
+            "kind": "game",
+            "gameType": "crossword",
+            "resourceRef": "et-glossary"
+          },
+          {
+            "id": "et-goal-xp",
+            "label": "Earn 20 XP",
+            "kind": "xp",
+            "amount": 20
+          },
+          {
+            "id": "et-goal-fidel",
+            "label": "I explained how Ge'ez Fidel builds 7 vowel syllables from one base consonant shape",
+            "kind": "manual"
+          }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "et-reading"
+          },
+          {
+            "resourceRef": "et-glossary"
+          },
+          {
+            "resourceRef": "et-anchor"
+          },
+          {
+            "resourceRef": "et-sort"
+          },
+          {
+            "resourceRef": "et-frames"
+          },
+          {
+            "resourceRef": "et-memory"
+          },
+          {
+            "resourceRef": "et-quiz"
+          },
+          {
+            "resourceRef": "et-faq"
+          },
+          {
+            "resourceRef": "et-challenge"
+          },
+          {
+            "resourceRef": "et-udl-advice"
+          }
+        ]
+      },
+      "meta": "Grades 4–7 • Ge'ez Fidel abugida, Amharic & 3-way Semitic cognates"
+    },
+    {
+      "id": "et-reading",
+      "type": "simplified",
+      "title": "Seven Vowel Shapes, Roasted Coffee & Shared Platters",
+      "timestamp": "2026-12-31T15:45:46.298Z",
+      "data": "## Seven Vowel Shapes, Roasted Coffee & Shared Platters\n\nHigh in the cool green highlands of **Ethiopia and Eritrea** — a historic crossroads of Christian, Muslim, Beta Israel (Ethiopian Jewish), and indigenous communities — scribes have copied poetry, astronomy, medicine, and history on hand-bound parchment for more than two thousand years using an indigenous African writing system called **Ge'ez Fidel** (`ፊደል`).\n\n### One Consonant Shape, Seven Singing Vowels\nUnlike the English alphabet, where vowels sit as separate letters, **Ge'ez Fidel** is an **abugida** (syllable script) read from **left to right (→)**! Each base consonant transforms neatly into **seven forms** by adding a small leg, loop, or stroke to show which vowel follows it. Watch the consonant **L (`ለ`)** dance through vowels: `ለ` (*le*), `ሉ` (*lu*), `ሊ` (*li*), `ላ` (*la*), `ሌ` (*lē*), `ል` (*l*), `ሎ` (*lo*)! Look right inside **Selam (`ሰላም`)** — you can spot `ላ` (*la*) right in the middle!\n\n### The Three-Way Semitic Triangle\nLinguists love comparing **Amharic** with **Hebrew** and **Arabic** because all three belong to the ancient **Semitic language family**! Just as Hebrew has **Shalom** (`שָׁלוֹם`) and Arabic has **Salam** (`سَلَام`), Amharic greets neighbors with **Selam** (`ሰላም` — peace, built from the exact same `S-L-M` consonant core)! Similarly, Amharic **Tarik** (`ታሪክ`, history/story) echoes Arabic *Tārīkh* across the Red Sea.\n\n### Buna Coffee & Communal Injera Hospitality\nEthiopia is the birthplace of the coffee plant (*Coffea arabica*)! Welcoming guests with a **Buna** (`ቡና`) ceremony turns hospitality into unhurried art: green beans are washed, roasted over glowing embers so their fragrance fills the room, ground by hand, and brewed in a black clay **jebena** pot over three friendly rounds of conversation. Meals are shared together from one wide circular platter lined with spongy fermented teff flatbread called **Injera** (`እንጀራ`) — and offering a friend a bite by hand (*gursha*) is a cherished sign of trust and affection!",
+      "meta": "Grades 4–7 • Ge'ez Fidel abugida, Semitic cognates & Ethiopian hospitality"
+    },
+    {
+      "id": "et-glossary",
+      "type": "glossary",
+      "title": "Amharic & Ge'ez Word Bank",
+      "timestamp": "2026-12-31T15:45:46.298Z",
+      "data": [
+        {
+          "term": "Selam",
+          "def": "Peace, well-being, and a warm everyday greeting — Amharic’s Southern Semitic cousin of Hebrew Shalom and Arabic Salam!",
+          "tier": "Basic",
+          "pos": "noun",
+          "phoneticSpelling": "seh-LAHM",
+          "syllables": [
+            "seh",
+            "lahm"
+          ],
+          "stressedSyllable": 1,
+          "example": "Greeting neighbors with a warm \"Selam!\" carries wishes of peace across the highlands.",
+          "translations": {
+            "Amharic": {
+              "term": "ሰላም",
+              "definition": "ሰላም፣ ጤና እና ደህንነትን የሚገልጽ ሞቅ ያለ ሰላምታ።",
+              "transliteration": "se-LAAM"
+            }
+          },
+          "etymology": "Shares the ancient Semitic consonant core S-L-M (peace & wholeness) with Hebrew Shalom and Arabic Salam!",
+          "roots": [
+            {
+              "root": "ሰ-ለ-መ (S-L-M)",
+              "lang": "Amharic / Semitic",
+              "meaning": "peace, wholeness, safety"
+            }
+          ]
+        },
+        {
+          "term": "Fidel (Ge'ez Script)",
+          "def": "The ancient Ethiopian & Eritrean abugida syllabary where each consonant symbol modifies cleanly into seven vowel forms.",
+          "tier": "Domain-Specific",
+          "pos": "noun",
+          "phoneticSpelling": "FEE-del",
+          "syllables": [
+            "fee",
+            "del"
+          ],
+          "stressedSyllable": 0,
+          "example": "Students learn the Ge'ez Fidel chart by singing rows of seven rhyming syllables for every consonant.",
+          "translations": {
+            "Amharic": {
+              "term": "ፊደል",
+              "definition": "እያንዳንዱ ፊደል ሰባት የድምፅ ቅርጾች ያሉት ጥንታዊ የኢትዮጵያ ጽሑፍ ሥርዓት።",
+              "transliteration": "FEE-del"
+            }
+          },
+          "etymology": "One of Africa’s oldest continuous indigenous writing systems, actively used in books, newspapers, and keyboards today."
+        },
+        {
+          "term": "Buna (Coffee Hospitality)",
+          "def": "Ethiopian coffee — roasted fresh over embers, brewed in a clay jebena pot, and poured across three unhurried rounds of welcoming conversation.",
+          "tier": "Domain-Specific",
+          "pos": "noun",
+          "phoneticSpelling": "BOO-nah",
+          "syllables": [
+            "boo",
+            "nah"
+          ],
+          "stressedSyllable": 0,
+          "example": "The fragrance of freshly roasted buna invites neighbors to pause, talk, and share news together.",
+          "translations": {
+            "Amharic": {
+              "term": "ቡና",
+              "definition": "በኢትዮጵያ የእንግዳ ተቀባይነትና የማኅበረሰብ አንድነት ምልክት የሆነው ባሕላዊ ቡና።",
+              "transliteration": "BOO-naa"
+            }
+          },
+          "etymology": "Highland Ethiopia (especially Kaffa) is the botanical homeland of Coffea arabica — shaping global coffee culture!"
+        },
+        {
+          "term": "Injera",
+          "def": "A spongy, tangy flatbread made from nutrient-rich Ethiopian teff grain, shared communally from one central platter.",
+          "tier": "Basic",
+          "pos": "noun",
+          "phoneticSpelling": "een-JEH-rah",
+          "syllables": [
+            "een",
+            "jeh",
+            "rah"
+          ],
+          "stressedSyllable": 1,
+          "example": "Everyone scoops spiced lentil stews with pieces of injera from the same platter, symbolizing community unity.",
+          "translations": {
+            "Amharic": {
+              "term": "እንጀራ",
+              "definition": "ከጤፍ የሚጋገርና ሁሉም በአንድ ገበታ የሚካፈለው ባሕላዊ ምግብ።",
+              "transliteration": "in-JE-raa"
+            }
+          },
+          "etymology": "Made from teff, a tiny ancient highland grain domesticated in Ethiopia thousands of years ago."
+        },
+        {
+          "term": "Fikir",
+          "def": "Love, deep affection, and caring solidarity among family, friends, and neighbors.",
+          "tier": "Academic",
+          "pos": "noun",
+          "phoneticSpelling": "FEE-keer",
+          "syllables": [
+            "fee",
+            "keer"
+          ],
+          "stressedSyllable": 0,
+          "example": "An Ethiopian proverb teaches that when spider webs unite with fikir, they can tie up a lion!",
+          "translations": {
+            "Amharic": {
+              "term": "ፍቅር",
+              "definition": "በሰዎች መካከል ያለ ጥልቅ መዋደድ፣ መተሳሰብ እና አንድነት።",
+              "transliteration": "FI-kir"
+            }
+          },
+          "etymology": "Central in Ethiopian music, poetry, and community proverbs celebrating unity and care."
+        },
+        {
+          "term": "Tsehay",
+          "def": "The bright highland sun — symbol of warmth, clarity, and Ethiopia’s famous \"Thirteen Months of Sunshine\" calendar.",
+          "tier": "Basic",
+          "pos": "noun",
+          "phoneticSpelling": "tseh-HY",
+          "syllables": [
+            "tseh",
+            "hy"
+          ],
+          "stressedSyllable": 1,
+          "example": "The Ethiopian calendar has twelve 30-day months plus a tiny 13th month (Pagume) of 5 or 6 sunny days!",
+          "translations": {
+            "Amharic": {
+              "term": "ፀሐይ",
+              "definition": "ምድርን የምታበራና ሙቀት የምትሰጥ ብሩህ ኮከብ።",
+              "transliteration": "tse-HAY"
+            }
+          },
+          "etymology": "Celebrated across highland folklore and Ethiopia’s unique 13-month solar calendar."
+        },
+        {
+          "term": "Ameseginalehu",
+          "def": "Warm, respectful \"Thank you\" in Amharic — expressing genuine appreciation.",
+          "tier": "Basic",
+          "pos": "interjection",
+          "phoneticSpelling": "ah-meh-seh-gee-NAH-leh-hoo",
+          "syllables": [
+            "ah",
+            "meh",
+            "seh",
+            "gee",
+            "nah",
+            "leh",
+            "hoo"
+          ],
+          "stressedSyllable": 4,
+          "example": "Saying \"Ameseginalehu!\" with a slight nod honors the host’s kindness at the end of a buna ceremony.",
+          "translations": {
+            "Amharic": {
+              "term": "አመሰግናለሁ",
+              "definition": "ምስጋናንና አድናቆትን በአክብሮት የሚገልጽ የአማርኛ ቃል።",
+              "transliteration": "a-me-se-gi-NAA-le-hu"
+            }
+          },
+          "etymology": "Built from the Amharic root ም-ስ-ግ-ን (m-s-g-n, to praise/thank), showing how verbs pack subject and action into one word!"
+        },
+        {
+          "term": "Tarik",
+          "def": "History, heritage, and true stories preserved across manuscripts and oral memory.",
+          "tier": "Academic",
+          "pos": "noun",
+          "phoneticSpelling": "taa-REEK",
+          "syllables": [
+            "taa",
+            "reek"
+          ],
+          "stressedSyllable": 1,
+          "example": "Illuminated highland manuscripts preserve centuries of Ethiopian tarik, astronomy, and poetry.",
+          "translations": {
+            "Amharic": {
+              "term": "ታሪክ",
+              "definition": "ከትውልድ ወደ ትውልድ የሚተላለፍ ታሪክና የማኅበረሰብ ትዝታ።",
+              "transliteration": "taa-REEK"
+            }
+          },
+          "etymology": "Connects across Red Sea trade routes with Arabic Tārīkh (history) and Swahili Tarehe (date)!"
+        },
+        {
+          "term": "Hager",
+          "def": "Homeland, country, and the shared community landscape people care for together.",
+          "tier": "Academic",
+          "pos": "noun",
+          "phoneticSpelling": "HAH-ger",
+          "syllables": [
+            "hah",
+            "ger"
+          ],
+          "stressedSyllable": 0,
+          "example": "Songs celebrating hager weave highland mountains, rivers, and neighbors into one musical tapestry.",
+          "translations": {
+            "Amharic": {
+              "term": "ሀገር",
+              "definition": "ሕዝብ በጋራ የሚኖርበትና የሚንከባከበው የትውልድ ምድር።",
+              "transliteration": "HA-ger"
+            }
+          },
+          "etymology": "An ancient Ge'ez and Amharic noun naming both town/city and beloved homeland."
+        },
+        {
+          "term": "Tena (Health & Blessing)",
+          "def": "Health and wholeness — heard in the classic respectful Amharic greeting \"Tena Yistilign\" (\"May health be given to you!\").",
+          "tier": "Academic",
+          "pos": "noun",
+          "phoneticSpelling": "TEH-nah",
+          "syllables": [
+            "teh",
+            "nah"
+          ],
+          "stressedSyllable": 0,
+          "example": "Greeting an elder with \"Tena yistilign\" wishes them lasting strength and well-being.",
+          "translations": {
+            "Amharic": {
+              "term": "ጤና",
+              "definition": "የአካልና የመንፈስ ደህንነት፤ በአክብሮት ሰላምታ ውስጥ የሚነገር ቃል።",
+              "transliteration": "TE-naa"
+            }
+          },
+          "etymology": "Notice the bold Ge'ez ejective consonant ጤ (ṭē) opening the word for health!"
+        }
+      ],
+      "meta": "10 Amharic Ge'ez Fidel terms • 7-vowel abugida & Semitic cognates"
+    },
+    {
+      "id": "et-anchor",
+      "type": "anchor-chart",
+      "title": "How the Ge'ez Fidel Abugida Works",
+      "timestamp": "2026-12-31T15:45:46.298Z",
+      "data": {
+        "chartType": "reference",
+        "title": "GE'EZ FIDEL SYLLABARY & SEMITIC TRIANGLE",
+        "sections": [
+          {
+            "label": "1. READ LEFT TO RIGHT (→) IN SYLLABLE BLOCKS",
+            "bullets": [
+              "Every Ge'ez symbol stands for a Consonant + Vowel pair (an abugida)",
+              "One consonant shape changes smoothly across 7 vowels: ለ (le), ሉ (lu), ሊ (li), ላ (la), ሌ (lē), ል (l), ሎ (lo)"
+            ]
+          },
+          {
+            "label": "2. THE THREE-WAY SEMITIC LANGUAGE TRIANGLE",
+            "bullets": [
+              "Amharic ሰላም (Selam) ↔ Hebrew שָׁלוֹם (Shalom) ↔ Arabic سَلَام (Salam) = Peace & wholeness!",
+              "Amharic ታሪክ (Tarik) ↔ Arabic تَارِيخ (Tārīkh) = History & story"
+            ]
+          },
+          {
+            "label": "3. HIGHLAND HOSPITALITY & CALENDAR",
+            "bullets": [
+              "Buna (fresh-roasted coffee) & shared Injera platters honor unhurried community trust",
+              "The Ethiopian solar calendar counts 12 months of 30 days + a 13th sunny month (Pagume)!"
+            ]
+          }
+        ]
+      },
+      "meta": "3 visual anchors • Ge'ez abugida, 3-way Semitic cognates & calendar"
+    },
+    {
+      "id": "et-sort",
+      "type": "concept-sort",
+      "title": "Sort Script, Hospitality & Heritage (Ethiopia & Horn of Africa)",
+      "timestamp": "2026-12-31T15:45:46.298Z",
+      "data": {
+        "categories": [
+          {
+            "id": "et-cat-script",
+            "label": "Ge'ez Script & Linguistics",
+            "color": "bg-sky-500"
+          },
+          {
+            "id": "et-cat-hosp",
+            "label": "Buna, Injera & Hospitality",
+            "color": "bg-amber-500"
+          },
+          {
+            "id": "et-cat-community",
+            "label": "Peace, Calendar & Heritage",
+            "color": "bg-emerald-500"
+          }
+        ],
+        "items": [
+          {
+            "id": "et-s1",
+            "content": "Modifying one base consonant shape with small strokes to write 7 rhyming syllables (Fidel / ፊደል).",
+            "categoryId": "et-cat-script",
+            "explanation": "Ge'ez Fidel is an abugida where each consonant transforms into 7 vowel orders."
+          },
+          {
+            "id": "et-s2",
+            "content": "Comparing Amharic Selam (ሰላም) with Hebrew Shalom and Arabic Salam to trace Semitic roots.",
+            "categoryId": "et-cat-script",
+            "explanation": "All three Semitic cousins preserve the shared S-L-M root for peace and wholeness."
+          },
+          {
+            "id": "et-s3",
+            "content": "Tracing how Amharic Tarik (ታሪክ) and Arabic Tārīkh crossed Red Sea trade corridors.",
+            "categoryId": "et-cat-script",
+            "explanation": "Red Sea neighbors shared scholarly words for history and timekeeping."
+          },
+          {
+            "id": "et-s4",
+            "content": "Roasting green highland coffee beans over glowing coals and brewing in a clay jebena pot (Buna / ቡና).",
+            "categoryId": "et-cat-hosp",
+            "explanation": "The Ethiopian Buna ceremony turns coffee brewing into warm community hospitality."
+          },
+          {
+            "id": "et-s5",
+            "content": "Sharing spiced stews together on one circular platter of spongy teff flatbread (Injera / እንጀራ).",
+            "categoryId": "et-cat-hosp",
+            "explanation": "Eating Injera from a communal platter celebrates unity and trust."
+          },
+          {
+            "id": "et-s6",
+            "content": "Thanking a generous host with a warm nod and saying Ameseginalehu (አመሰግናለሁ).",
+            "categoryId": "et-cat-hosp",
+            "explanation": "Respectful gratitude closes every welcoming meal and gathering."
+          },
+          {
+            "id": "et-s7",
+            "content": "Wishing an elder lasting health with the respectful greeting Tena Yistilign (ጤና).",
+            "categoryId": "et-cat-community",
+            "explanation": "Tena (\"health\") anchors classic respectful Ethiopian greetings."
+          },
+          {
+            "id": "et-s8",
+            "content": "Counting twelve 30-day months plus a bright 13th month under highland sunshine (Tsehay / ፀሐይ).",
+            "categoryId": "et-cat-community",
+            "explanation": "Ethiopia’s solar calendar features 13 months and rich astronomical history."
+          },
+          {
+            "id": "et-s9",
+            "content": "Uniting neighbors with love and solidarity to care for their shared homeland (Fikir / ፍቅር & Hager / ሀገር).",
+            "categoryId": "et-cat-community",
+            "explanation": "Fikir (love/care) and Hager (homeland) inspire community cooperation."
+          }
+        ]
+      },
+      "meta": "3 comparative categories • 9 cards with built-in Why? explanations"
+    },
+    {
+      "id": "et-frames",
+      "type": "sentence-frames",
+      "title": "Horn of Africa Linguistics Talk Frames",
+      "timestamp": "2026-12-31T15:45:46.298Z",
+      "data": {
+        "mode": "list",
+        "items": [
+          {
+            "text": "Unlike the English alphabet, the Ge'ez Fidel abugida shows vowels by ____.",
+            "studyKey": "fidel-abugida"
+          },
+          {
+            "text": "Comparing Amharic ____ with Hebrew ____ and Arabic ____ proves that all three belong to the ____ family.",
+            "studyKey": "semitic-triangle"
+          },
+          {
+            "text": "During an Ethiopian Buna ceremony or shared Injera meal, community trust is shown when ____.",
+            "studyKey": "hospitality"
+          },
+          {
+            "text": "One surprising fact I learned about Ethiopia’s manuscripts, calendar, or multi-faith history is ____.",
+            "studyKey": "heritage"
+          }
+        ],
+        "rubric": "| Criteria | 1 — Beginning | 3 — Proficient | 5 — Global Linguist |\n|---|---|---|---|\n| Script Insight | Recognizes Ge'ez | Explains consonant+vowel abugida structure | Demonstrates 7-order vowel shape change accurately |\n| Comparative Link | Mentions 1 word | Connects Amharic to Hebrew/Arabic Semitic roots | Integrates linguistics, Red Sea history, and multi-faith respect |"
+      },
+      "meta": "4 Grades 4–7 talk/write frames"
+    },
+    {
+      "id": "et-memory",
+      "type": "memory-aid",
+      "title": "Remember Ge'ez Fidel & the 3-Way Semitic Bridge",
+      "timestamp": "2026-12-31T15:45:46.298Z",
+      "data": {
+        "schemaVersion": 2,
+        "title": "Remember Ge'ez Fidel & the 3-Way Semitic Bridge",
+        "instructions": "Two visual memory tricks for spotting Ge'ez Fidel syllables and Semitic cognates!",
+        "selectionMode": "manual",
+        "selectedTypes": [
+          "chunking",
+          "acronym-acrostic"
+        ],
+        "authorshipMode": "scaffolded",
+        "reflectionLevel": "quick",
+        "reasoningRequired": false,
+        "sourceExcerpt": "Ge'ez Fidel is an indigenous African abugida read left-to-right where each consonant takes 7 vowel shapes. Amharic Selam, Hebrew Shalom, and Arabic Salam share the Semitic S-L-M root.",
+        "lessonRef": {
+          "resourceId": "et-reading",
+          "title": "Seven Vowel Shapes, Roasted Coffee & Shared Platters"
+        },
+        "cards": [
+          {
+            "id": "et-ma-seven",
+            "target": "Remembering how Ge'ez Fidel encodes 7 vowels directly onto each consonant",
+            "essentialFacts": [
+              "Ge'ez reads left-to-right.",
+              "Each base consonant adds small legs/loops for its 7 vowel sounds."
+            ],
+            "factLocked": true,
+            "factVerified": false,
+            "type": "chunking",
+            "mode": "scaffolded",
+            "aiExample": "Picture each Ge'ez consonant like a dancer wearing 7 different hats or shoes — ለ, ሉ, ሊ, ላ, ሌ, ል, ሎ — one body, seven musical vowel steps!",
+            "mapping": "Seeing vowel strokes attached right to the consonant explains abugida design instantly.",
+            "scaffoldStarter": "In Ge'ez Fidel, a single consonant like ለ transforms into ____ vowel syllables by adding ____.",
+            "scaffoldSteps": [
+              "Spot ላ (la) inside ሰላም (Selam).",
+              "Try Matching in Amharic mode with Transliteration Off first!"
+            ],
+            "coachPrompts": [
+              "Which other script in our collection is also an abugida (hint: Devanagari)?"
+            ],
+            "studentPrompt": "Compare one feature of Ge'ez Fidel with Devanagari or Hangul.",
+            "reasoningPrompt": "Why is knowing Ethiopia has a 2,000-year-old indigenous script important for world history?",
+            "hookFact": {
+              "text": "Ge'ez Fidel modifies each consonant into seven vowel forms.",
+              "sourceTitle": "Seven Vowel Shapes, Roasted Coffee & Shared Platters"
+            }
+          },
+          {
+            "id": "et-ma-tri",
+            "target": "Connecting the 3-way Semitic triangle: Selam, Shalom, Salam",
+            "essentialFacts": [
+              "Amharic Selam, Hebrew Shalom, and Arabic Salam share S-L-M.",
+              "Buna and Injera anchor Ethiopian hospitality."
+            ],
+            "factLocked": true,
+            "factVerified": false,
+            "type": "acronym-acrostic",
+            "mode": "scaffolded",
+            "aiExample": "S-B-I: Selam (3-way Semitic peace greeting), Buna (fresh-roasted coffee welcome), Injera (shared teff platter)!",
+            "mapping": "Linking Selam directly to familiar Shalom and Salam builds immediate cross-cultural retention.",
+            "scaffoldStarter": "Amharic ____, Hebrew ____, and Arabic ____ all share the consonant root ____!",
+            "scaffoldSteps": [
+              "Say Selam · Shalom · Salam aloud together.",
+              "Notice how Amharic writes left-to-right while Hebrew & Arabic write right-to-left!"
+            ],
+            "coachPrompts": [
+              "What does that shared triangle show about ancient links between East Africa and Southwest Asia?"
+            ],
+            "studentPrompt": "Draw a tiny triangle labeling Selam, Shalom, and Salam at the three corners.",
+            "reasoningPrompt": "How do shared roots across continents remind us of human connection?",
+            "hookFact": {
+              "text": "Amharic Selam (ሰላም) shares the Semitic S-L-M root with Hebrew Shalom and Arabic Salam.",
+              "sourceTitle": "Seven Vowel Shapes, Roasted Coffee & Shared Platters"
+            }
+          }
+        ]
+      },
+      "meta": "Grades 4–7 • 2 UDL memory cues"
+    },
+    {
+      "id": "et-quiz",
+      "type": "quiz",
+      "title": "Amharic Fidel & Horn of Africa Check-In",
+      "timestamp": "2026-12-31T15:45:46.298Z",
+      "data": {
+        "questions": [
+          {
+            "type": "mcq",
+            "question": "How does the ancient Ethiopian Ge'ez Fidel script (ፊደል) represent vowel sounds?",
+            "options": [
+              "It leaves out all vowels completely so readers memorize every word separately",
+              "Each consonant symbol adds small strokes or loops to create seven distinct consonant+vowel syllable shapes",
+              "It prints vowels upside down in red ink along the bottom margin of the page",
+              "It borrows English A-E-I-O-U letters and inserts them between Ge'ez consonants"
+            ],
+            "correctAnswer": "Each consonant symbol adds small strokes or loops to create seven distinct consonant+vowel syllable shapes",
+            "conceptLabel": "Ge'ez Fidel abugida",
+            "studyKey": "fidel-abugida",
+            "optionFeedback": [
+              "Unlike unvoweled abjads, Ge'ez Fidel builds every vowel right into each syllable glyph!",
+              "Yes! That systematic 7-order syllable chart makes Ge'ez a classic abugida.",
+              "Vowels are integrated cleanly right onto each consonant shape.",
+              "Ge'ez Fidel is an indigenous African script developed over 2,000 years ago."
+            ]
+          },
+          {
+            "type": "mcq",
+            "question": "Which pair of languages shares the Semitic peace root S-L-M directly with Amharic Selam (ሰላም)?",
+            "options": [
+              "Japanese and Korean",
+              "Irish and Old Norse",
+              "Hebrew (Shalom) and Arabic (Salam)",
+              "Mandarin Chinese and Greek"
+            ],
+            "correctAnswer": "Hebrew (Shalom) and Arabic (Salam)",
+            "conceptLabel": "Three-way Semitic cognates",
+            "studyKey": "semitic-triangle",
+            "optionFeedback": [
+              "Japanese and Korean belong to different language families.",
+              "Irish and Old Norse belong to the Indo-European family.",
+              "Yes! Amharic, Hebrew, and Arabic form a famous 3-way Semitic linguistic family!",
+              "Mandarin is Sino-Tibetan and Greek is Indo-European."
+            ]
+          },
+          {
+            "type": "mcq",
+            "question": "What botanical crop originated in the highlands of Ethiopia and anchors the welcoming Buna (ቡና) ceremony?",
+            "options": [
+              "Bamboo shoots grown for woven river lanterns",
+              "Maple syrup tapped from northern winter trees",
+              "Cacao pods harvested in tropical rainforest canopies",
+              "Arabica coffee beans roasted fresh over coals and brewed in a clay jebena"
+            ],
+            "correctAnswer": "Arabica coffee beans roasted fresh over coals and brewed in a clay jebena",
+            "conceptLabel": "Ethiopian coffee heritage",
+            "studyKey": "buna-origin",
+            "optionFeedback": [
+              "Bamboo belongs to East Asian crafts rather than Ethiopia’s Buna ceremony.",
+              "Maple sap is native to northeastern North America.",
+              "Cacao originated in Mesoamerica and South America.",
+              "Yes! Highland Ethiopia is the birthplace of Coffea arabica and the iconic Buna ceremony!"
+            ]
+          },
+          {
+            "type": "mcq",
+            "question": "How does the traditional Ethiopian solar calendar structure its year?",
+            "options": [
+              "Twelve months of 30 days each plus a bright 13th month (Pagume) of 5 or 6 days",
+              "Ten months of 36 days with no leap days ever added",
+              "Six months of 60 days aligned only with ocean low tides",
+              "Fourteen lunar months that move backward through winter every week"
+            ],
+            "correctAnswer": "Twelve months of 30 days each plus a bright 13th month (Pagume) of 5 or 6 days",
+            "conceptLabel": "13-month Ethiopian calendar",
+            "studyKey": "ethiopian-calendar",
+            "optionFeedback": [
+              "Yes! That 12×30 + 5/6 structure gives Ethiopia its famous motto \"Thirteen Months of Sunshine!\"",
+              "The Ethiopian calendar uses 12 thirty-day months plus a 5- or 6-day 13th month.",
+              "Ethiopia is a highland solar-calendar tradition with 13 months.",
+              "It is a solar calendar closely linked to the Alexandrian/Coptic calendar."
+            ]
+          }
+        ],
+        "reflections": [
+          {
+            "text": "How does discovering the 3-way link between Amharic Selam, Hebrew Shalom, and Arabic Salam change how you picture connections between Africa and the Middle East?"
+          }
+        ]
+      },
+      "meta": "4 balanced MCQs + 1 reflection • NCSS C3 comparative check"
+    },
+    {
+      "id": "et-faq",
+      "type": "faq",
+      "title": "Questions Students Ask About Ethiopia, Amharic & Ge'ez",
+      "timestamp": "2026-12-31T15:45:46.298Z",
+      "data": [
+        {
+          "question": "Why does Amharic read left-to-right when its cousins Hebrew and Arabic read right-to-left?",
+          "answer": "Early inscriptions in the Horn of Africa switched from right-to-left to left-to-right around the Aksumite era (almost 2,000 years ago) — proving again that writing direction can evolve independently from spoken language family!"
+        },
+        {
+          "question": "Is Amharic the only language spoken in Ethiopia?",
+          "answer": "Not at all! Ethiopia is wonderfully multilingual, with over 80 living languages including Afaan Oromo, Amharic, Tigrinya, Somali, Sidama, and Wolaytta!"
+        },
+        {
+          "question": "Why is sharing food from one Injera platter considered so meaningful?",
+          "answer": "Sharing one platter shows mutual trust and equality — and offering a guest or friend a gentle bite (*gursha*) expresses warmth, welcome, and friendship."
+        }
+      ],
+      "meta": "3 Horn of Africa linguistic & cultural FAQs"
+    },
+    {
+      "id": "et-challenge",
+      "type": "applied-challenge",
+      "title": "Design a \"Three-Way Semitic Bridge & Fidel\" Parchment Card",
+      "timestamp": "2026-12-31T15:45:46.298Z",
+      "data": {
+        "schemaVersion": 6,
+        "title": "Design a \"Three-Way Semitic Bridge & Fidel\" Parchment Card",
+        "instructions": "Create an illuminated Tibeb-bordered museum card showcasing ONE Amharic Ge'ez term (with accurate Fidel script + transliteration), explaining how Ge'ez builds syllables OR comparing Selam/Shalom/Salam across three scripts.",
+        "selectionMode": "manual",
+        "family": "design",
+        "fitReason": "Highlighting Africa’s indigenous Ge'ez script alongside the 3-way Semitic bridge deepens global literacy and historical accuracy.",
+        "agencyMode": "co-framed",
+        "scope": "compact",
+        "brief": {
+          "family": "design",
+          "context": "Your school library is adding an East Africa & Horn of Africa Manuscripts display to its World Scripts gallery.",
+          "role": "Manuscript & Linguistics Exhibit Designer",
+          "audience": "Grades 4–7 students and families",
+          "drivingQuestion": "How can we celebrate Ge'ez Fidel and Ethiopian hospitality while highlighting Africa’s rich written heritage?",
+          "seedDirection": "Border your card with woven diamond Tibeb patterns, showcase one Amharic word in Fidel + pronunciation, add a 3-way Semitic or abugida mini-diagram, and include one welcoming hospitality note.",
+          "lockedLessonFacts": [
+            "Ge'ez Fidel is an indigenous African abugida used for over 2,000 years.",
+            "Amharic Selam (ሰላም), Hebrew Shalom, and Arabic Salam share the Semitic S-L-M peace root.",
+            "Ethiopia is home to over 80 living languages and diverse Christian, Muslim, Beta Israel, and indigenous traditions."
+          ],
+          "openQuestions": [
+            "How can you visually show one consonant changing through 7 vowels?",
+            "What hospitality custom from Buna or Injera connects to your own family?"
+          ],
+          "stakeholders": [
+            "Students studying world scripts and African history",
+            "Ethiopian and Eritrean heritage families"
+          ],
+          "criteria": [
+            "Accurate Ge'ez Fidel spelling and transliteration",
+            "Explains 1 linguistic insight (abugida or Semitic root)",
+            "Uses respectful multi-faith NCSS C3 framing"
+          ],
+          "constraints": [
+            "One card, digital slide, or short voice recording"
+          ],
+          "deliverable": "One \"Three-Way Semitic Bridge & Fidel\" Parchment Card.",
+          "factLocked": true,
+          "factVerified": false
+        },
+        "supports": {
+          "parallelExample": {
+            "context": "A 6th grader showcased ሰላም (Selam).",
+            "move": "They drew a diamond Tibeb border around a golden triangle linking ሰላም (Amharic, →), שָׁלוֹם (Hebrew, ←), and سَلَام (Arabic, ←), noting how `ላ` carries the `a` vowel built right in.",
+            "whyItHelps": "Classmates immediately appreciate both script mechanics and shared Red Sea history."
+          },
+          "frameStarter": "Written in Ethiopia’s ancient Ge'ez Fidel, ____ (____) connects to ____ and shows how ____.",
+          "frameChoices": [
+            "Selam (ሰላም)",
+            "Buna (ቡና)",
+            "Fidel (ፊደል)"
+          ],
+          "coachPrompts": [
+            "Did you check that Ge'ez reads left-to-right?",
+            "Did you honor Ethiopia’s diverse languages and communities?"
+          ]
+        },
+        "coachHint": "1 Ge'ez Fidel word + Tibeb geometric border + abugida or 3-way Semitic insight!",
+        "sourceExcerpt": "Scribes in Ethiopia and Eritrea have preserved poetry, astronomy, and history using Ge'ez Fidel for more than two thousand years.",
+        "lessonRef": {
+          "resourceId": "et-reading",
+          "title": "Seven Vowel Shapes, Roasted Coffee & Shared Platters"
+        }
+      },
+      "meta": "Grades 4–7 • Illuminated manuscript & linguistics challenge"
+    },
+    {
+      "id": "et-udl-advice",
+      "type": "udl-advice",
+      "title": "NCSS C3 Ethiopian & Horn of Africa UDL Guide",
+      "timestamp": "2026-12-31T15:45:46.298Z",
+      "data": "> **⏳ Review Gate — Awaiting Cultural Broker & Native Translator Review**\n> This AlloPack is an unverified AI-assisted draft awaiting review by **Ethiopian / Eritrean Cultural Broker & Community Educator; Native Amharic Translator & Ge'ez Script Linguist**.\n> **Before classroom use, confirm:**\n> - Confirm accurate Ge'ez Fidel Unicode spelling and natural Grade 4–7 Amharic glossary definitions.\n> - Verify respectful representation of Ethiopia and Eritrea’s diverse multi-faith heritage (Orthodox Christian, Muslim, Beta Israel, and indigenous traditions).\n> - Confirm Semitic cognate comparisons (Selam ሰላም / Shalom / Salam, Tarik ታሪክ / Tārīkh) and coffee-ceremony (Buna) & communal Injera/Gursha accuracy.\n> - Review upcoming Ethiopian Illuminated Parchment & Tibeb artwork brief before generating illustrations.\n\n## Educator Guide — Ethiopian & Horn of Africa Traditions (Grades 4–7)\n\n- **Counter historical erasure:** Emphasize that Ge'ez Fidel is an indigenous African script with 2,000+ years of continuous literary history.\n- **Cross-pack connection:** Pair with our Hebrew and Arabic packs to let students explore the 3-way Semitic bridge (`Selam` / `Shalom` / `Salam`) live across Matching, Bingo, Word Scramble, and Crossword!",
+      "meta": "NCSS C3 + Ge'ez Fidel UDL teacher note"
+    }
+  ]
+}

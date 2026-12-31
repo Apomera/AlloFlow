@@ -1,0 +1,774 @@
+{
+  "allopack": {
+    "spec": "0.1",
+    "title": "Solstice, Storytelling & Sea-Lore — Celtic & Nordic Languages, Calendars & Everyday English Roots",
+    "author": "AlloFlow; AI-assisted draft authored for opt-in Grades 4–7 comparative Celtic & Nordic cultural, linguistic, and astronomical UDL review (draft — awaiting cultural broker, native translator & educator review)",
+    "license": "CC-BY-4.0",
+    "language": "en",
+    "gradeLevel": "4th–7th Grade",
+    "standards": "NCSS C3 Framework World Cultures & History (objective study of Celtic Irish/Scottish/Welsh and Nordic oral literature, solstice architecture, and linguistic history); CCSS ELA L.4-7.4 (Celtic & Old Norse loanwords in English); NGSS Earth’s Place in the Universe (winter solstice astronomy); UDL Guidelines 3.0",
+    "createdAt": "2026-12-31T15:45:46.298Z",
+    "updatedAt": "2026-12-31T15:45:46.298Z",
+    "reviewStatus": "draft-awaiting-cultural-broker-and-translator",
+    "reviewGate": {
+      "status": "awaiting-cultural-broker-and-translator",
+      "label": "Awaiting Cultural Broker & Native Translator Review",
+      "notice": "Draft AlloPack — Awaiting Cultural Broker & Native Translator Review: This AI-assisted draft has not yet been vetted by Irish/Celtic and Nordic cultural brokers and a native Irish (Gaeilge) translator. Before classroom or community distribution, review cultural framing, Irish fada accents, Old Norse etymologies, and historical accuracy with qualified reviewers.",
+      "requiredReviewers": [
+        "Irish / Celtic Cultural Broker & Folklore Educator",
+        "Nordic Studies / Old Norse Cultural & Linguistic Reviewer",
+        "Native Irish (Gaeilge) Translator"
+      ],
+      "verificationChecklist": [
+        "Verify Irish (Gaeilge) spelling, síneadh fada (á é í ó ú) accents, natural Irish definitions, and pronunciation guides.",
+        "Confirm distinct representation of Celtic (Irish, Scottish Gaelic, Welsh) and Nordic (Icelandic, Norwegian, Swedish, Danish) traditions without blending them.",
+        "Verify historical accuracy of Newgrange solstice alignment (~3200 BCE), Seanchaí oral storytelling, Meitheal cooperation, and Old Norse/Celtic loanwords in English.",
+        "Review upcoming Celtic Knotwork & Nordic Woodcut artwork brief (strictly zero runes or text) prior to generation."
+      ]
+    },
+    "audienceNote": "Connects Celtic (Gaeilge / Irish) and Nordic oral storytelling, solstice architecture (Newgrange, 5,200 years old!), cooperative harvest work (Meitheal), and everyday English loanwords from Celtic and Old Norse (galore, bard, slogan, sky, window, saga, Thursday)!",
+    "collection": "cultural-linguistic-religious-studies",
+    "catalogPool": "opt-in-cultural-traditions",
+    "tradition": "Celtic & Nordic Oral Literature, Solstice Calendars & Linguistic Heritage",
+    "languages": [
+      "English",
+      "Irish"
+    ],
+    "pedagogicalFraming": "comparative-academic",
+    "artStylePlan": "Illuminated Celtic Knotwork & Nordic Woodcut Folk-Art (deep mossy emerald, heather indigo, weathered stone slate, sunlit winter-solstice gold, crisp knotwork botanical borders, zero runes or text)",
+    "publicSchoolGuidance": "100% objective historical, astronomical, and linguistic study aligned with NCSS C3 World History, NGSS Solstice Astronomy, and CCSS ELA word etymology."
+  },
+  "sourceTopic": "Solstice, Storytelling & Sea-Lore: Celtic & Nordic Languages, Calendars & Everyday English Roots",
+  "history": [
+    {
+      "id": "cn-directions",
+      "type": "directions",
+      "title": "Explore Celtic & Nordic Folklore, Solstice Astronomy & English Roots",
+      "timestamp": "2026-12-31T15:45:46.298Z",
+      "data": {
+        "body": "**Due:** (your teacher will tell you)\n\nDid you know that every time you say **\"galore,\" \"bard,\" \"sky,\" \"window,\" \"saga,\"** or **\"Thursday,\"** you are speaking living words borrowed centuries ago from **Celtic** and **Old Norse** languages? Across misty Atlantic coasts and northern fjords, **Celtic** and **Nordic** communities built solar-aligned winter solstice chambers, mastered oral storytelling, and invented neighborhood teamwork traditions like Irish **Meitheal**!\n\n1. Read or listen to **Winter Sunbeams, Hearthside Storytellers & Northern Loanwords**.\n2. Explore **Celtic & Nordic Word Bank** — notice the Irish **fada (`á é í ó ú`)** long-vowel marks, toggle **Transliteration On/Off**, and play **Matching**, **Memory**, **Bingo**, **Word Scramble**, or **Crossword in Irish (Gaeilge)**!\n3. Keep **Celtic & Old Norse Roots Inside English** open as a visual helper.\n4. Sort the cultural & linguistic examples in **Sort Solstice Sky, Oral Tales & Community** and click **Why?**.\n5. Practice **Celtic & Nordic Etymology Talk Frames**, try the **Memory Cues**, complete the **Check-In**, and design a **Winter Solstice & Sea-Lore Story Card**!\n\n> **⏳ Draft — Awaiting Cultural Broker & Native Translator Review:** This AlloPack is an AI-assisted draft awaiting verification by Irish/Celtic and Nordic cultural brokers and a native Irish (Gaeilge) translator before formal classroom or community distribution.",
+        "objectives": [
+          {
+            "id": "cn-goal-match",
+            "label": "Win Matching in Irish or English mode",
+            "kind": "game",
+            "gameType": "matching",
+            "resourceRef": "cn-glossary"
+          },
+          {
+            "id": "cn-goal-crossword",
+            "label": "Win Crossword with the Word Bank",
+            "kind": "game",
+            "gameType": "crossword",
+            "resourceRef": "cn-glossary"
+          },
+          {
+            "id": "cn-goal-xp",
+            "label": "Earn 20 XP",
+            "kind": "xp",
+            "amount": 20
+          },
+          {
+            "id": "cn-goal-etym",
+            "label": "I traced at least two everyday English words back to Irish/Celtic or Old Norse roots",
+            "kind": "manual"
+          }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "cn-reading"
+          },
+          {
+            "resourceRef": "cn-glossary"
+          },
+          {
+            "resourceRef": "cn-anchor"
+          },
+          {
+            "resourceRef": "cn-sort"
+          },
+          {
+            "resourceRef": "cn-frames"
+          },
+          {
+            "resourceRef": "cn-memory"
+          },
+          {
+            "resourceRef": "cn-quiz"
+          },
+          {
+            "resourceRef": "cn-faq"
+          },
+          {
+            "resourceRef": "cn-challenge"
+          },
+          {
+            "resourceRef": "cn-udl-advice"
+          }
+        ]
+      },
+      "meta": "Grades 4–7 • Celtic Gaeilge, Old Norse roots & solstice astronomy"
+    },
+    {
+      "id": "cn-reading",
+      "type": "simplified",
+      "title": "Winter Sunbeams, Hearthside Storytellers & Northern Loanwords",
+      "timestamp": "2026-12-31T15:45:46.298Z",
+      "data": "## Winter Sunbeams, Hearthside Storytellers & Northern Loanwords\n\nAcross the stormy North Atlantic — from **Ireland, Scotland, and Wales** (Celtic heritage) to **Iceland, Norway, Sweden, and Denmark** (Nordic heritage) — winter nights grew long, seas demanded skillful navigation, and hearthside storytelling kept communities warm, wise, and united.\n\n### Catching the Shortest Day’s Sunrise (Grianstad / Solstice)\nMore than **5,200 years ago** — centuries older than Stonehenge or the Great Pyramid of Giza! — prehistoric builders in Ireland’s Boyne Valley constructed **Brú na Bóinne (Newgrange)** with a tiny roof-box aligned to one exact moment every year: sunrise on the **winter solstice** (**Grianstad** in Irish, literally *\"sun-standing\"*!). For seventeen unforgettable minutes on December 21, a narrow golden shaft of sunlight illuminates the inner stone chamber, celebrating the turning point when days begin growing brighter again.\n\n### Seanchaí, Bards & Icelandic Sagas\nBefore printing presses reached northern villages, trained **Irish Seanchaí** (traditional oral historians and storytellers) and **Celtic Bards** memorized hundreds of legends, local histories, genealogies, and musical ballads — echoing West African *Jelis*! Meanwhile, medieval **Icelandic Sagas** (from Old Norse *saga*, related to English *\"say\"*) wove epic prose chronicles of voyagers, legal assemblies (*Alþingi*, one of the world’s oldest parliaments!), and sea-lore across the North Atlantic.\n\n### Everyday Celtic & Nordic Words Hiding in Plain Sight\nYou already speak Celtic and Old Norse roots every single day! Irish **go leor** (*\"enough / plenty\"*) became English **galore**, Scottish Gaelic *sluagh-ghairm* (*\"gathering cry\"*) became **slogan**, and Old Norse gave English **sky**, **window** (*vindauga*, literally *\"wind-eye\"*!), **fjord**, and weekday names like **Thursday**! And in rural Ireland, when one neighbor needed help bringing in the harvest or repairing a roof, the whole village gathered in a **Meitheal** — cooperative teamwork directly paralleling East African *Harambee* and Andean Quechua *Ayni*!",
+      "meta": "Grades 4–7 • Newgrange solstice, Seanchaí, Icelandic Sagas & English loanwords"
+    },
+    {
+      "id": "cn-glossary",
+      "type": "glossary",
+      "title": "Celtic & Nordic Word Bank",
+      "timestamp": "2026-12-31T15:45:46.298Z",
+      "data": [
+        {
+          "term": "Seanchaí",
+          "def": "A traditional Irish storyteller and oral historian who memorizes and performs community legends, folklore, and local history.",
+          "tier": "Domain-Specific",
+          "pos": "noun",
+          "phoneticSpelling": "SHAN-ah-khee",
+          "syllables": [
+            "shan",
+            "ah",
+            "khee"
+          ],
+          "stressedSyllable": 0,
+          "example": "Neighbors gathered beside a glowing peat hearth to listen to the seanchaí weave history and humor together.",
+          "translations": {
+            "Irish": {
+              "term": "Seanchaí",
+              "definition": "Scéalaí traidisiúnta Éireannach a chaomhnaíonn béaloideas, stair áitiúil agus finscéalta.",
+              "transliteration": "SHAN-ah-khee"
+            }
+          },
+          "etymology": "Comes from Irish sean (old/ancient) + -chaí (keeper/bearer) — literally \"keeper of old lore!\"",
+          "roots": [
+            {
+              "root": "sean (old/lore)",
+              "lang": "Irish (Gaeilge)",
+              "meaning": "ancient tradition, history, storytelling"
+            }
+          ]
+        },
+        {
+          "term": "Grianstad (Solstice)",
+          "def": "The astronomical summer or winter solstice — literally \"sun-standing,\" when the sun’s rising point pauses along the horizon before reversing course.",
+          "tier": "Academic",
+          "pos": "noun",
+          "phoneticSpelling": "GREE-un-stahd",
+          "syllables": [
+            "gree",
+            "un",
+            "stahd"
+          ],
+          "stressedSyllable": 0,
+          "example": "At Newgrange in Ireland, the winter grianstad sunrise shines directly down a 5,200-year-old stone passage!",
+          "translations": {
+            "Irish": {
+              "term": "Grianstad",
+              "definition": "An lá is giorra nó is faide sa bhliain nuair a stopann cosán na gréine ar an spéirlíne.",
+              "transliteration": "GREE-un-stahd"
+            }
+          },
+          "etymology": "Combines Irish grian (sun) + stad (stop/stand) — mirroring Latin sol-stitium (\"sun stands still\")!",
+          "roots": [
+            {
+              "root": "grian + stad",
+              "lang": "Irish (Gaeilge)",
+              "meaning": "sun + pause/stand → solstice"
+            }
+          ]
+        },
+        {
+          "term": "Fáilte (Welcome)",
+          "def": "Warm, joyful Irish hospitality and welcome — heard in the famous greeting \"Céad Míle Fáilte\" (\"A hundred thousand welcomes!\").",
+          "tier": "Basic",
+          "pos": "noun",
+          "phoneticSpelling": "FAWL-cheh",
+          "syllables": [
+            "fawl",
+            "cheh"
+          ],
+          "stressedSyllable": 0,
+          "example": "A painted sign reading \"Fáilte\" greeted families walking into the community music hall.",
+          "translations": {
+            "Irish": {
+              "term": "Fáilte",
+              "definition": "Fáiltiú croíúil, fáilteachas agus cineáltas d’aíonna agus do chomharsana.",
+              "transliteration": "FAWL-cheh"
+            }
+          },
+          "etymology": "Notice the Irish síneadh fada accent on á stretching the sound to \"aw\" — Fáilte!"
+        },
+        {
+          "term": "Meitheal",
+          "def": "Traditional Irish cooperative teamwork where neighbors pool effort to harvest crops, thatch roofs, or build shared projects without charging pay.",
+          "tier": "Academic",
+          "pos": "noun",
+          "phoneticSpelling": "MEH-hul",
+          "syllables": [
+            "meh",
+            "hul"
+          ],
+          "stressedSyllable": 0,
+          "example": "A neighborhood park clean-up where every family brings tools and shares lunch is a modern meitheal!",
+          "translations": {
+            "Irish": {
+              "term": "Meitheal",
+              "definition": "Comhoibriú pobail ina gcabhraíonn comharsana lena chéile ar obair mhór gan phá.",
+              "transliteration": "MEH-hul"
+            }
+          },
+          "etymology": "A cherished Irish cooperative ethic directly paralleling Swahili Harambee and Quechua Ayni!"
+        },
+        {
+          "term": "Saga (Epic Tale)",
+          "def": "A vivid Old Norse and Icelandic narrative prose chronicle weaving voyages, legal councils, family histories, and courage at sea.",
+          "tier": "Academic",
+          "pos": "noun",
+          "phoneticSpelling": "SAH-gah",
+          "syllables": [
+            "sah",
+            "gah"
+          ],
+          "stressedSyllable": 0,
+          "example": "Medieval Icelandic sagas recorded early North Atlantic voyages across Greenland and North America!",
+          "translations": {
+            "Irish": {
+              "term": "Sága",
+              "definition": "Scéal fada eipiciúil ón traidisiún Lochlannach faoi aistir farraige agus stair teaghlaigh.",
+              "transliteration": "SAA-gah"
+            }
+          },
+          "etymology": "From Old Norse saga (\"what is said/told\"), a direct Germanic cousin of English \"say\"!"
+        },
+        {
+          "term": "Bard (Poet-Scholar)",
+          "def": "A classical Celtic poet, musician, and composer who preserved history, praise poetry, and civic memory in rhythmic verse.",
+          "tier": "Basic",
+          "pos": "noun",
+          "phoneticSpelling": "BARD",
+          "syllables": [
+            "bard"
+          ],
+          "stressedSyllable": 0,
+          "example": "Celtic bards trained for years to compose intricate poems performed alongside harp melodies.",
+          "translations": {
+            "Irish": {
+              "term": "Bard",
+              "definition": "File agus ceoltóir Ceilteach a chum dánta staire, molta agus ceoil.",
+              "transliteration": "BARD"
+            }
+          },
+          "etymology": "Borrowed straight into English from Scottish/Irish Gaelic bàrd and Welsh bardd!"
+        },
+        {
+          "term": "Cairn (Trail Stones)",
+          "def": "A carefully stacked mound of stones built along misty mountain trails or headlands to guide travelers safely home.",
+          "tier": "Basic",
+          "pos": "noun",
+          "phoneticSpelling": "KAIRN",
+          "syllables": [
+            "kairn"
+          ],
+          "stressedSyllable": 0,
+          "example": "Spotting a stone cairn through swirling highland fog reassured hikers they were still on the safe ridge path.",
+          "translations": {
+            "Irish": {
+              "term": "Carn",
+              "definition": "Cruach chloch a thógtar ar shléibhte chun bealach sábháilte a thaispeáint do thaistealaithe.",
+              "transliteration": "KAHRN"
+            }
+          },
+          "etymology": "Entered English directly from Scottish & Irish Gaelic càrn / carn (\"heap of stones\")."
+        },
+        {
+          "term": "Galore (Go Leor)",
+          "def": "In abundance or plenty — an everyday English word borrowed directly from the Irish phrase \"go leor\" (\"enough / plenty\").",
+          "tier": "Basic",
+          "pos": "adverb",
+          "phoneticSpelling": "gah-LOR",
+          "syllables": [
+            "gah",
+            "lor"
+          ],
+          "stressedSyllable": 1,
+          "example": "After our community book swap, there were adventure novels galore on every library shelf!",
+          "translations": {
+            "Irish": {
+              "term": "Go leor",
+              "definition": "Fairsinge, neart nó dóthain — bunús an fhocail Bhéarla \"galore\".",
+              "transliteration": "goh LYOHR"
+            }
+          },
+          "etymology": "One of the most famous Irish Gaeilge phrases adopted warmly into everyday English!"
+        },
+        {
+          "term": "Fjord (Sea Inlet)",
+          "def": "A deep, narrow coastal sea inlet carved by ancient glaciers between steep mountain cliffs — home to Nordic harbors and sea-lore.",
+          "tier": "Domain-Specific",
+          "pos": "noun",
+          "phoneticSpelling": "FYORD",
+          "syllables": [
+            "fyord"
+          ],
+          "stressedSyllable": 0,
+          "example": "Wooden Nordic sailing ships glided quietly through sheltered fjords framed by waterfalls and pine cliffs.",
+          "translations": {
+            "Irish": {
+              "term": "Fiord",
+              "definition": "Cuan cúng domhain farraige idir aillte arda a shnoigh oighearshruthanna fadó.",
+              "transliteration": "FYORD"
+            }
+          },
+          "etymology": "From Old Norse fjǫrðr (related to English \"ford\" and \"fare\" — a watery passage for traveling!)."
+        },
+        {
+          "term": "Aíocht (Hospitality)",
+          "def": "Warm Celtic and Nordic hospitality — offering travelers shelter, warm food, and hearthside kindness out of winter storms.",
+          "tier": "Academic",
+          "pos": "noun",
+          "phoneticSpelling": "EE-ukht",
+          "syllables": [
+            "ee",
+            "ukht"
+          ],
+          "stressedSyllable": 0,
+          "example": "Both ancient Irish law and Nordic proverbs treated aíocht toward weary travelers as a proud civic duty.",
+          "translations": {
+            "Irish": {
+              "term": "Aíocht",
+              "definition": "Fáilteachas traidisiúnta a thugann foscadh, bia agus cairdeas do thaistealaithe.",
+              "transliteration": "EE-ukht"
+            }
+          },
+          "etymology": "Comes from Irish aoi (guest) — connecting directly with Greek Philoxenía, Arabic Ḍiyāfah, and Wolof Teranga!"
+        }
+      ],
+      "meta": "10 Irish (Gaeilge) & Nordic terms • English loanwords & solstice astronomy"
+    },
+    {
+      "id": "cn-anchor",
+      "type": "anchor-chart",
+      "title": "Celtic & Old Norse Roots Inside Everyday English",
+      "timestamp": "2026-12-31T15:45:46.298Z",
+      "data": {
+        "chartType": "reference",
+        "title": "CELTIC & NORDIC ROOTS IN ENGLISH & THE SKY",
+        "sections": [
+          {
+            "label": "1. EVERYDAY ENGLISH WORDS FROM CELTIC & OLD NORSE",
+            "bullets": [
+              "Irish / Scottish Gaelic: go leor → galore · bàrd → bard · càrn → cairn · sluagh-ghairm → slogan",
+              "Old Norse: vindauga (\"wind-eye\") → window · sky · saga · fjord · Thursday!"
+            ]
+          },
+          {
+            "label": "2. WINTER SOLSTICE ASTRONOMY (GRIANSTAD)",
+            "bullets": [
+              "Grian (sun) + stad (stand) = Solstice — honored 5,200 years ago at Ireland’s Newgrange stone chamber",
+              "Every Dec 21 sunrise sends a narrow golden beam straight into the inner chamber!"
+            ]
+          },
+          {
+            "label": "3. DISTINCT CULTURES, SHARED STORYTELLING & TEAMWORK",
+            "bullets": [
+              "Celtic (Irish, Scottish, Welsh) Seanchaí, Bards & Meitheal teamwork",
+              "Nordic (Icelandic, Norwegian, Swedish, Danish) Sagas, Fjords & civic Alþingi councils!"
+            ]
+          }
+        ]
+      },
+      "meta": "3 visual anchors • Loanword bridge, Newgrange solstice & cultural distinction"
+    },
+    {
+      "id": "cn-sort",
+      "type": "concept-sort",
+      "title": "Sort Solstice Sky, Oral Tales & Community (Celtic & Nordic)",
+      "timestamp": "2026-12-31T15:45:46.298Z",
+      "data": {
+        "categories": [
+          {
+            "id": "cn-cat-sky",
+            "label": "Solstice, Sea & Trail Landmarks",
+            "color": "bg-sky-500"
+          },
+          {
+            "id": "cn-cat-tales",
+            "label": "Storytellers, Poets & Loanwords",
+            "color": "bg-amber-500"
+          },
+          {
+            "id": "cn-cat-comm",
+            "label": "Welcome & Cooperative Teamwork",
+            "color": "bg-emerald-500"
+          }
+        ],
+        "items": [
+          {
+            "id": "cn-s1",
+            "content": "Watching December 21 winter sunrise illuminate the 5,200-year-old stone chamber at Newgrange (Grianstad).",
+            "categoryId": "cn-cat-sky",
+            "explanation": "Grianstad (\"sun-standing\") marks the astronomical solstice aligned with Newgrange."
+          },
+          {
+            "id": "cn-s2",
+            "content": "Stacking weathered trail stones along a foggy highland ridge to guide hikers safely home (Cairn / Carn).",
+            "categoryId": "cn-cat-sky",
+            "explanation": "Cairns are traditional highland trail markers built to help travelers navigate mist."
+          },
+          {
+            "id": "cn-s3",
+            "content": "Sailing wooden ships through deep glacier-carved coastal sea cliffs in Norway or Iceland (Fjord).",
+            "categoryId": "cn-cat-sky",
+            "explanation": "Fjords shaped Nordic maritime life, trade, and sea-lore."
+          },
+          {
+            "id": "cn-s4",
+            "content": "Gathering around a warm peat fire as an Irish oral historian shares legends from memory (Seanchaí).",
+            "categoryId": "cn-cat-tales",
+            "explanation": "Seanchaí are treasured keepers of Irish oral history and folklore."
+          },
+          {
+            "id": "cn-s5",
+            "content": "Reading medieval Icelandic chronicles of North Atlantic voyages and civic assemblies (Saga).",
+            "categoryId": "cn-cat-tales",
+            "explanation": "Old Norse sagas preserved epic journeys, family histories, and legal debates."
+          },
+          {
+            "id": "cn-s6",
+            "content": "Spotting Irish go leor inside \"galore\" and Celtic bàrd inside \"bard\" in everyday English (Galore & Bard).",
+            "categoryId": "cn-cat-tales",
+            "explanation": "Celtic languages contributed vibrant everyday words directly to modern English!"
+          },
+          {
+            "id": "cn-s7",
+            "content": "Neighbors pooling effort all weekend to bring in an autumn harvest together without pay (Meitheal).",
+            "categoryId": "cn-cat-comm",
+            "explanation": "Meitheal celebrates Irish cooperative neighborhood teamwork."
+          },
+          {
+            "id": "cn-s8",
+            "content": "Greeting visitors at the door with \"Céad Míle Fáilte\" — a hundred thousand welcomes (Fáilte).",
+            "categoryId": "cn-cat-comm",
+            "explanation": "Fáilte expresses warm, joyful Irish welcome."
+          },
+          {
+            "id": "cn-s9",
+            "content": "Offering weary winter travelers warm soup, dry cloaks, and hearthside shelter (Aíocht).",
+            "categoryId": "cn-cat-comm",
+            "explanation": "Aíocht honors ancient Celtic and Nordic hospitality toward travelers."
+          }
+        ]
+      },
+      "meta": "3 comparative categories • 9 cards with built-in Why? explanations"
+    },
+    {
+      "id": "cn-frames",
+      "type": "sentence-frames",
+      "title": "Celtic & Nordic Etymology Talk Frames",
+      "timestamp": "2026-12-31T15:45:46.298Z",
+      "data": {
+        "mode": "list",
+        "items": [
+          {
+            "text": "I was surprised to learn that the everyday English word ____ actually came from ____, originally meaning ____.",
+            "studyKey": "loanword"
+          },
+          {
+            "text": "Irish Grianstad (\"sun-standing\") connects directly to the astronomy of Newgrange because ____.",
+            "studyKey": "solstice"
+          },
+          {
+            "text": "Irish Meitheal compares closely with cooperative values from other cultures we studied — such as ____ — because ____.",
+            "studyKey": "meitheal-bridge"
+          },
+          {
+            "text": "Although Celtic and Nordic neighbors shared North Atlantic seas, they remained distinct cultures with ____ and ____.",
+            "studyKey": "distinct"
+          }
+        ],
+        "rubric": "| Criteria | 1 — Beginning | 3 — Proficient | 5 — Northern Etymologist |\n|---|---|---|---|\n| Word History | Names 1 loanword | Explains original Celtic or Old Norse root | Connects 2+ loanwords to historical North Atlantic contact |\n| Cultural Accuracy | Mentions 1 tradition | Distinguishes Celtic vs. Nordic accurately | Integrates solstice astronomy, oral tales, and cross-cultural teamwork |"
+      },
+      "meta": "4 Grades 4–7 talk/write frames"
+    },
+    {
+      "id": "cn-memory",
+      "type": "memory-aid",
+      "title": "Remember Celtic & Nordic English Roots",
+      "timestamp": "2026-12-31T15:45:46.298Z",
+      "data": {
+        "schemaVersion": 2,
+        "title": "Remember Celtic & Nordic English Roots",
+        "instructions": "Two quick memory hooks for Irish Gaeilge roots and Old Norse loanwords!",
+        "selectionMode": "manual",
+        "selectedTypes": [
+          "chunking",
+          "acronym-acrostic"
+        ],
+        "authorshipMode": "scaffolded",
+        "reflectionLevel": "quick",
+        "reasoningRequired": false,
+        "sourceExcerpt": "Irish go leor became \"galore\" and grian + stad means solstice (\"sun-standing\"). Old Norse vindauga (\"wind-eye\") became \"window\" and saga relates to \"say.\"",
+        "lessonRef": {
+          "resourceId": "cn-reading",
+          "title": "Winter Sunbeams, Hearthside Storytellers & Northern Loanwords"
+        },
+        "cards": [
+          {
+            "id": "cn-ma-windeye",
+            "target": "Remembering vivid Old Norse & Irish picture-compounds inside English",
+            "essentialFacts": [
+              "Old Norse vindauga (\"wind-eye\") → English window.",
+              "Irish grian (sun) + stad (stand) → solstice; go leor → galore."
+            ],
+            "factLocked": true,
+            "factVerified": false,
+            "type": "chunking",
+            "mode": "scaffolded",
+            "aiExample": "Look out your \"wind-eye\" (Old Norse vindauga → window!) to see the winter sun pause (\"Grianstad\") with stories \"go leor\" (galore)!",
+            "mapping": "Turning loanwords into one playful mini-scene locks all three etymologies in forever.",
+            "scaffoldStarter": "When I look through a ____ (Old Norse \"____\"), I remember that ____ came from Irish ____!",
+            "scaffoldSteps": [
+              "Say go leor (\"galore\") aloud.",
+              "Break Grianstad into grian (sun) + stad (pause)."
+            ],
+            "coachPrompts": [
+              "Which other language packs showed everyday English words borrowed from neighbors (like Arabic Algebra or Greek Symphony)?"
+            ],
+            "studentPrompt": "Pick your favorite Celtic or Old Norse word in English and tell a classmate its origin!",
+            "reasoningPrompt": "Why does English carry words from so many different world languages?",
+            "hookFact": {
+              "text": "English \"window\" grew from Old Norse vindauga (\"wind-eye\") and \"galore\" grew from Irish go leor.",
+              "sourceTitle": "Winter Sunbeams, Hearthside Storytellers & Northern Loanwords"
+            }
+          },
+          {
+            "id": "cn-ma-team",
+            "target": "Connecting Irish Meitheal, Swahili Harambee, and Quechua Ayni as global teamwork cousins",
+            "essentialFacts": [
+              "Meitheal = Irish neighborhood harvest cooperation.",
+              "Seanchaí = Irish oral historian; Saga = Icelandic prose epic."
+            ],
+            "factLocked": true,
+            "factVerified": false,
+            "type": "acronym-acrostic",
+            "mode": "scaffolded",
+            "aiExample": "M-S-F: Meitheal (neighbor teamwork), Seanchaí (hearthside storyteller), Fáilte (hundred thousand welcomes)!",
+            "mapping": "Connecting Irish Meitheal across continents to Harambee and Ayni cements global cultural literacy.",
+            "scaffoldStarter": "Irish Meitheal means ____, which reminds me of ____ from ____!",
+            "scaffoldSteps": [
+              "Connect Meitheal → neighborhood teamwork.",
+              "Contrast Irish Seanchaí with Icelandic Saga clearly!"
+            ],
+            "coachPrompts": [
+              "How do coastal and rural communities around the world invent similar words for pitching in together?"
+            ],
+            "studentPrompt": "Name one real Meitheal teamwork idea for your school.",
+            "reasoningPrompt": "Why do winter solstice festivals worldwide celebrate returning light and warm hospitality?",
+            "hookFact": {
+              "text": "Irish Meitheal describes cooperative neighborhood labor shared freely among neighbors.",
+              "sourceTitle": "Winter Sunbeams, Hearthside Storytellers & Northern Loanwords"
+            }
+          }
+        ]
+      },
+      "meta": "Grades 4–7 • 2 UDL memory cues"
+    },
+    {
+      "id": "cn-quiz",
+      "type": "quiz",
+      "title": "Celtic & Nordic Folklore & Roots Check-In",
+      "timestamp": "2026-12-31T15:45:46.298Z",
+      "data": {
+        "questions": [
+          {
+            "type": "mcq",
+            "question": "What exact astronomical event illuminates the 5,200-year-old stone chamber of Newgrange in Ireland?",
+            "options": [
+              "A midday lunar eclipse visible once every century during August",
+              "Sunrise on the winter solstice (Grianstad — \"sun-standing\") around December 21",
+              "A summer lightning storm striking iron towers built above the ridge",
+              "Moonlight reflecting off frozen glacier lakes in late April"
+            ],
+            "correctAnswer": "Sunrise on the winter solstice (Grianstad — \"sun-standing\") around December 21",
+            "conceptLabel": "Newgrange solstice astronomy",
+            "studyKey": "newgrange-solstice",
+            "optionFeedback": [
+              "Newgrange is aligned with the solar winter solstice every single year, not a rare eclipse.",
+              "Yes! Prehistoric Irish engineers aligned the stone roof-box with pinpoint winter-solstice precision!",
+              "Newgrange is a stone passage monument lit purely by winter-solstice sunlight.",
+              "The golden shaft comes from the rising sun on the shortest day of the year."
+            ]
+          },
+          {
+            "type": "mcq",
+            "question": "Which everyday English word came directly from the Irish (Gaeilge) phrase \"go leor\" (\"plenty / enough\")?",
+            "options": [
+              "Compass",
+              "Telescope",
+              "Galore",
+              "Origami"
+            ],
+            "correctAnswer": "Galore",
+            "conceptLabel": "Irish loanword galore",
+            "studyKey": "galore-etymology",
+            "optionFeedback": [
+              "Compass comes from Latin roots.",
+              "Telescope comes from Greek roots (tēle + skopeîn).",
+              "Yes! Irish go leor (\"plenty\") became English \"galore\"!",
+              "Origami comes from Japanese ori (fold) + kami (paper)."
+            ]
+          },
+          {
+            "type": "mcq",
+            "question": "What vivid picture did the Old Norse compound vindauga (ancestor of English \"window\") literally describe?",
+            "options": [
+              "A carved wooden oar dipped into icy seawater",
+              "A stone trail marker stacked along a misty mountain ridge",
+              "A winter ballad chanted around a banquet table",
+              "A \"wind-eye\" — an opening letting fresh breeze and daylight into a timber hall"
+            ],
+            "correctAnswer": "A \"wind-eye\" — an opening letting fresh breeze and daylight into a timber hall",
+            "conceptLabel": "Old Norse vindauga etymology",
+            "studyKey": "window-norse",
+            "optionFeedback": [
+              "Vindauga specifically combines vindr (wind) + auga (eye).",
+              "A stacked stone trail marker is a Scottish/Irish Cairn!",
+              "Oral narrative chronicles are Nordic Sagas or Celtic Bardic ballads.",
+              "Yes! Old Norse vindr (\"wind\") + auga (\"eye\") → English \"window\"!"
+            ]
+          },
+          {
+            "type": "mcq",
+            "question": "What community tradition does the Irish word Meitheal describe?",
+            "options": [
+              "Neighbors voluntarily pooling effort to bring in a harvest or help with big shared projects",
+              "Charging admission tolls before allowing travelers across coastal stone bridges",
+              "Working completely alone inside a locked courtyard so nobody shares tools",
+              "Recording secret astronomical numbers that only one royal scholar may read"
+            ],
+            "correctAnswer": "Neighbors voluntarily pooling effort to bring in a harvest or help with big shared projects",
+            "conceptLabel": "Irish Meitheal cooperation",
+            "studyKey": "meitheal-meaning",
+            "optionFeedback": [
+              "Yes! Meitheal honors cooperative neighborly help — resonating with Swahili Harambee and Quechua Ayni!",
+              "Meitheal is generous unpaid neighborhood teamwork, never a toll.",
+              "Meitheal brings neighbors together rather than isolating anyone.",
+              "Meitheal is hands-on community cooperation shared freely by everyone."
+            ]
+          }
+        ],
+        "reflections": [
+          {
+            "text": "Across our global packs, we saw Irish Meitheal, Swahili Harambee, Quechua Ayni, and Sikh Sevā all celebrating mutual community help. Why do you think communities on every continent invented special words for pitching in together?"
+          }
+        ]
+      },
+      "meta": "4 balanced MCQs + 1 reflection • NCSS C3 comparative check"
+    },
+    {
+      "id": "cn-faq",
+      "type": "faq",
+      "title": "Questions Students Ask About Celtic & Nordic Languages",
+      "timestamp": "2026-12-31T15:45:46.298Z",
+      "data": [
+        {
+          "question": "Are Irish (Gaeilge) and Old Norse part of the same branch of languages?",
+          "answer": "They are distinct branches of the broader Indo-European family: Irish, Scottish Gaelic, and Welsh belong to the Celtic branch, while Old Norse, Icelandic, Norwegian, Swedish, Danish, and English belong to the Germanic branch — and centuries of North Atlantic neighborly contact enriched English with words from BOTH!"
+        },
+        {
+          "question": "Do people still speak Irish (Gaeilge) and Icelandic today?",
+          "answer": "Yes! Irish (Gaeilge) is Ireland’s first official language taught in schools and spoken daily in Gaeltacht communities and cities, while modern Icelandic stays so close to medieval Old Norse that Icelandic students can still read thousand-year-old Sagas!"
+        },
+        {
+          "question": "What does the slanted accent mark (síneadh fada) on Irish vowels like Fáilte and Seanchaí do?",
+          "answer": "Just like Hawaiian kahakō, the fada (á é í ó ú) lengthens and clarifies the vowel sound — and can change a word’s meaning completely (for example, fear means \"man,\" while féar means \"grass\")!"
+        }
+      ],
+      "meta": "3 Celtic & Nordic linguistic FAQs"
+    },
+    {
+      "id": "cn-challenge",
+      "type": "applied-challenge",
+      "title": "Design a \"Northern Roots & Global Teamwork\" Museum Card",
+      "timestamp": "2026-12-31T15:45:46.298Z",
+      "data": {
+        "schemaVersion": 6,
+        "title": "Design a \"Northern Roots & Global Teamwork\" Museum Card",
+        "instructions": "Create a knotwork-bordered exhibit card tracing ONE Celtic or Old Norse word inside everyday English (like galore, bard, cairn, window, or saga) AND pairing Irish Meitheal or Newgrange Grianstad with one sister concept from another world tradition.",
+        "selectionMode": "manual",
+        "family": "design",
+        "fitReason": "Tracing everyday English roots back to Celtic and Nordic heritage makes etymology tangible while reinforcing comparative global respect.",
+        "agencyMode": "co-framed",
+        "scope": "compact",
+        "brief": {
+          "family": "design",
+          "context": "Your school hallway is completing its 20-pack World Cultures & Languages gallery with a Northern Atlantic panel.",
+          "role": "Etymology & Folklore Curator",
+          "audience": "Grades 4–7 students and families",
+          "drivingQuestion": "How do Celtic and Nordic languages still echo inside our everyday English words and seasonal traditions?",
+          "seedDirection": "Sketch a clean stone-and-knotwork border (no runes), spotlight one Irish Gaeilge word (keeping its fada accent!) + one Old Norse loanword, and draw a bridge linking Meitheal or Grianstad to another culture you studied.",
+          "lockedLessonFacts": [
+            "Newgrange in Ireland is a 5,200-year-old winter solstice (Grianstad) monument.",
+            "Irish go leor → galore, Gaelic bàrd → bard, and Old Norse vindauga → window.",
+            "Celtic (Irish/Scottish/Welsh) and Nordic (Icelandic/Norwegian/Swedish/Danish) are distinct cultures and language branches."
+          ],
+          "openQuestions": [
+            "Which cross-cultural teamwork bridge (Meitheal ↔ Harambee ↔ Ayni) will surprise visitors most?",
+            "How can you illustrate \"wind-eye\" (window) or \"sun-standing\" (Grianstad) without text?"
+          ],
+          "stakeholders": [
+            "Students studying English etymology and world cultures",
+            "Irish, Scottish, Welsh, and Nordic heritage families"
+          ],
+          "criteria": [
+            "Accurately explains 1 Celtic and/or 1 Old Norse root in English",
+            "Distinguishes Celtic vs. Nordic heritage cleanly",
+            "Includes accurate Irish fada accents"
+          ],
+          "constraints": [
+            "One card, digital slide, or short audio museum recording"
+          ],
+          "deliverable": "One \"Northern Roots & Global Teamwork\" Museum Card.",
+          "factLocked": true,
+          "factVerified": false
+        },
+        "supports": {
+          "parallelExample": {
+            "context": "A 6th grader paired Grianstad (winter solstice) with Meitheal.",
+            "move": "They drew a golden sunbeam entering Newgrange’s stone arch, showed go leor → galore and vindauga → window, and connected Irish Meitheal to Kenyan Harambee and Andean Ayni.",
+            "whyItHelps": "Visitors immediately see how northern languages live inside English and connect to worldwide values."
+          },
+          "frameStarter": "The everyday English word ____ grew from ____ (originally meaning \"____\"), while ____ celebrates ____.",
+          "frameChoices": [
+            "Galore (go leor) + Meitheal",
+            "Window (vindauga) + Grianstad",
+            "Bard / Seanchaí + Icelandic Saga"
+          ],
+          "coachPrompts": [
+            "Did you keep Irish fada accents (á, í) intact?",
+            "Did you clearly distinguish Celtic traditions from Nordic traditions?"
+          ]
+        },
+        "coachHint": "1 Celtic/Nordic loanword trace + 1 solstice or teamwork connection + accurate fada accents!",
+        "sourceExcerpt": "Every time you say \"galore,\" \"bard,\" \"sky,\" \"window,\" or \"saga,\" you are speaking living words borrowed centuries ago from Celtic and Old Norse languages.",
+        "lessonRef": {
+          "resourceId": "cn-reading",
+          "title": "Winter Sunbeams, Hearthside Storytellers & Northern Loanwords"
+        }
+      },
+      "meta": "Grades 4–7 • Northern Atlantic etymology & folklore challenge"
+    },
+    {
+      "id": "cn-udl-advice",
+      "type": "udl-advice",
+      "title": "NCSS C3 Celtic & Nordic Comparative UDL Guide",
+      "timestamp": "2026-12-31T15:45:46.298Z",
+      "data": "> **⏳ Review Gate — Awaiting Cultural Broker & Native Translator Review**\n> This AlloPack is an unverified AI-assisted draft awaiting review by **Irish / Celtic Cultural Broker & Folklore Educator; Nordic Studies / Old Norse Cultural & Linguistic Reviewer; Native Irish (Gaeilge) Translator**.\n> **Before classroom use, confirm:**\n> - Verify Irish (Gaeilge) spelling, síneadh fada (á é í ó ú) accents, natural Irish definitions, and pronunciation guides.\n> - Confirm distinct representation of Celtic (Irish, Scottish Gaelic, Welsh) and Nordic (Icelandic, Norwegian, Swedish, Danish) traditions without blending them.\n> - Verify historical accuracy of Newgrange solstice alignment (~3200 BCE), Seanchaí oral storytelling, Meitheal cooperation, and Old Norse/Celtic loanwords in English.\n> - Review upcoming Celtic Knotwork & Nordic Woodcut artwork brief (strictly zero runes or text) prior to generation.\n\n## Educator Guide — Celtic & Nordic Traditions (Grades 4–7)\n\n- **Distinguish Celtic vs. Nordic cleanly:** Clarify that Celtic (Irish/Scottish/Welsh) and Germanic/Nordic (Icelandic/Norwegian/Swedish/Danish) are two distinct language branches and cultural families that interacted across the North Atlantic.\n- **Celebrate global teamwork bridges:** Pair `Meitheal` (Irish) with `Harambee` (Swahili), `Ayni` (Quechua), and `Sevā` (South Asian) for a rich comparative capstone!",
+      "meta": "NCSS C3 + Celtic/Nordic etymology teacher note"
+    }
+  ]
+}

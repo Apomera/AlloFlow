@@ -15889,7 +15889,17 @@
     "study_sheet_fold_note": "અર્થ છુપાવવા માટે પાનાને તૂટક રેખા પરથી પાછળ વાળો. દરેક અર્થ બોલો, પછી તપાસો.",
     "study_sheet_customize_label": "અભ્યાસ શીટ કસ્ટમાઇઝ કરો",
     "study_sheet_customize": "કસ્ટમાઇઝ કરો",
-    "study_sheet_options": "અભ્યાસ શીટ પર બતાવો"
+    "study_sheet_options": "અભ્યાસ શીટ પર બતાવો",
+    "study_sheet_transliteration": "લિપ્યંતરણ",
+    "study_sheet_vowel_marks": "સ્વર ચિહ્નો",
+    "transliteration_label": "લિપ્યંતરણ",
+    "transliteration_edit_aria": "{term} માટે લિપ્યંતરણ",
+    "transliteration_on": "લિપ્યંતરણ: ચાલુ",
+    "transliteration_off": "લિપ્યંતરણ: બંધ",
+    "vowel_marks_on": "સ્વર ચિહ્નો: ચાલુ",
+    "vowel_marks_off": "સ્વર ચિહ્નો: બંધ",
+    "edit_transliteration_lang_aria": "{term} માટે {lang} લિપ્યંતરણ સંપાદિત કરો",
+    "transliteration_placeholder": "ઉચ્ચારણ માર્ગદર્શિકા"
   },
   "text_tools": {
     "click_to_add": "શબ્દાવલિમાં ઉમેરવા માટે ક્લિક કરો",
@@ -16010,7 +16020,9 @@
     "check_study_extra": "કેટલાક કાર્ડ માટે કોઈ યોગ્ય ક્વિઝ મેળ નથી. તમે હજી પણ તે કાર્ડનો અભ્યાસ કરી શકો છો.",
     "check_open_study": "અભ્યાસ મોડ પર જાઓ",
     "no_score_round": "આ રાઉન્ડમાં કોઈ સ્કોર નથી",
-    "corrected_check": "આ વખતે સાચું છે. તમે અગાઉની એક ભૂલ સુધારી લીધી."
+    "corrected_check": "આ વખતે સાચું છે. તમે અગાઉની એક ભૂલ સુધારી લીધી.",
+    "field_transliteration": "લિપ્યંતરણ",
+    "field_vowel_marks": "સ્વર ચિહ્નો"
   },
   "language_selector": {
     "search_placeholder": "ભાષા દાખલ કરો...",
@@ -16307,7 +16319,8 @@
     "picture_print_instructions": "દરેક શબ્દની બાજુમાં મેળ ખાતા ચિત્ર અથવા વ્યાખ્યાનો અક્ષર લખો.",
     "picture_unavailable": "ચિત્ર ઉપલબ્ધ નથી",
     "pictures": "ચિત્રો",
-    "restart_all": "બધી જોડીઓ ફરી શરૂ કરો"
+    "restart_all": "બધી જોડીઓ ફરી શરૂ કરો",
+    "language_instructions": "એક શબ્દ પસંદ કરો, પછી તેને તેના અનુવાદ સાથે જોડો."
   },
   "baking": {
     "title": "બેકિંગ લેબ",
@@ -26425,7 +26438,8 @@
     "assessment_package_blocked": "{format} નિકાસ અટકી ગઈ છે. ખૂટતા પ્રશ્નો, વિકલ્પો અથવા જવાબ કી માટે પ્રશ્નો {positions} ની સમીક્ષા કરો. કોઈ ગ્રેડેડ પેકેજ ડાઉનલોડ થયું નથી.",
     "assessment_package_skipped": "{format} એ પ્રશ્નો {positions} છોડી દીધા. આયાત કરતાં પહેલાં પ્રશ્નો, વિકલ્પો અને જવાબ કી તપાસો.",
     "assessment_package_summary": "{format} એ {total} સ્રોત આઇટમ્સમાંથી {emitted} ઇન્ટરેક્ટિવ પ્રશ્નો તૈયાર કર્યા. {omitted} છોડી દેવામાં આવ્યા. આયાત પછી પેકેજ તપાસો.",
-    "h5p_manual_positions": "પસંદ કરેલા ગ્રેડિંગ નિયમો જાળવી રાખવા માટે H5P પ્રશ્નો {positions} પર શિક્ષકની સમીક્ષા જરૂરી છે."
+    "h5p_manual_positions": "પસંદ કરેલા ગ્રેડિંગ નિયમો જાળવી રાખવા માટે H5P પ્રશ્નો {positions} પર શિક્ષકની સમીક્ષા જરૂરી છે.",
+    "word_list_col_transliteration": "લિપ્યંતરણ"
   },
   "export_status": {
     "lib_loading": "કમ્પ્રેશન લાઇબ્રેરી લોડ થઈ રહી છે...",

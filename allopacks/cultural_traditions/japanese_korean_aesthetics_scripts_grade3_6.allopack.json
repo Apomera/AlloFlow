@@ -1,0 +1,831 @@
+{
+  "allopack": {
+    "spec": "0.1",
+    "title": "Wabi-Sabi, Jeong & Hangul Building Blocks — Japanese & Korean Aesthetics, Seasons & Scripts",
+    "author": "AlloFlow; AI-assisted draft authored for opt-in Grades 3–6 comparative Japanese & Korean cultural and linguistic UDL review (draft — awaiting cultural broker, native translator & educator review)",
+    "license": "CC-BY-4.0",
+    "language": "en",
+    "gradeLevel": "3rd–6th Grade",
+    "standards": "NCSS C3 Framework Comparative Cultural & Religious Studies (honoring distinct Japanese & Korean languages, scripts, seasonal festivals, and craft aesthetics); ACTFL World-Readiness Standards (Japanese Kana/Kanji & Korean Hangul); UDL Guidelines 3.0",
+    "createdAt": "2026-12-31T15:24:35.080Z",
+    "updatedAt": "2026-12-31T15:24:35.080Z",
+    "reviewStatus": "draft-awaiting-cultural-broker-and-translator",
+    "reviewGate": {
+      "status": "awaiting-cultural-broker-and-translator",
+      "label": "Awaiting Cultural Broker & Native Translator Review",
+      "notice": "Draft AlloPack — Awaiting Cultural Broker & Native Translator Review: This AI-assisted draft has not yet been vetted by Japanese and Korean cultural brokers and native Japanese & Korean translators. Before classroom or community distribution, review cultural framing, script accuracy, Romaji/Revised Romanization, and community terminology with qualified reviewers.",
+      "requiredReviewers": [
+        "Japanese Heritage & Cultural Broker / Educator",
+        "Korean Heritage & Cultural Broker / Educator",
+        "Native Japanese & Native Korean Translators"
+      ],
+      "verificationChecklist": [
+        "Confirm distinct, respectful representation of Japanese and Korean traditions without conflating the two cultures.",
+        "Verify Japanese Hiragana/Kanji spelling, natural Grade 3–6 Japanese definitions, and Hepburn Romaji.",
+        "Verify Korean Hangul spelling, natural Grade 3–6 Korean definitions, and Revised Romanization.",
+        "Review upcoming Ukiyo-e & Korean Minhwa folk-painting artwork brief before generating illustrations."
+      ]
+    },
+    "audienceNote": "Compares two distinct East Asian neighbors — Japan and Korea — exploring how thoughtful craftsmanship (Kintsugi, Wabi-Sabi), warm community bonds (Jeong), seasonal poetry (Haiku, Sijo), and ingenious writing systems (Japanese Hiragana/Kanji and King Sejong’s phonetic Korean Hangul!) shape everyday life.",
+    "collection": "cultural-linguistic-religious-studies",
+    "catalogPool": "opt-in-cultural-traditions",
+    "tradition": "Japanese & Korean Cultural, Aesthetic & Linguistic Traditions",
+    "languages": [
+      "English",
+      "Japanese",
+      "Korean"
+    ],
+    "pedagogicalFraming": "comparative-academic",
+    "artStylePlan": "Soft Ukiyo-e Woodblock & Korean Minhwa Folk-Painting (Prussian indigo, persimmon vermilion, warm gold kintsugi veins, misty pine & crane motifs on textured mulberry paper, zero text or characters)",
+    "publicSchoolGuidance": "Objective, descriptive comparative study aligned with NCSS C3 Framework and ACTFL World Languages standards; explicitly honors Japan and Korea as two distinct cultures, histories, and language families."
+  },
+  "sourceTopic": "Wabi-Sabi, Jeong & Hangul Building Blocks: Japanese & Korean Aesthetics, Seasons & Scripts",
+  "history": [
+    {
+      "id": "jk-directions",
+      "type": "directions",
+      "title": "Explore Japanese & Korean Craft, Community & Writing Systems",
+      "timestamp": "2026-12-31T15:24:35.080Z",
+      "data": {
+        "body": "**Due:** (your teacher will tell you)\n\nAcross the sea from each other, **Japan** and **Korea** are two distinct cultures with completely different spoken languages — yet both celebrate seasonal beauty, careful craftsmanship, respectful speech, and ingenious writing systems! In this pack you can switch live between **Japanese** and **Korean** scripts in the Word Bank, Matching, Memory Pairs, Bingo, and Crossword!\n\n1. Read or listen to **Golden Seams, Mouth-Shaped Letters & Seasonal Poetry**.\n2. Explore **Japanese & Korean Word Bank** — switch between **Japanese** and **Korean**, toggle **Transliteration On/Off**, and test **Matching** or **Student Bingo** in either language!\n3. Keep **Two Distinct Scripts: Kana/Kanji & Hangul** open as a visual decoder.\n4. Sort the real-life examples in **Sort Craft, Community & Script Clues** and click **Why?**.\n5. Practice **Japanese & Korean Talk Frames**, try the **Memory Cues**, complete the **Check-In**, and design a **Kintsugi & Hangul Reflection Card**!\n\n> **⏳ Draft — Awaiting Cultural Broker & Native Translator Review:** This AlloPack is an AI-assisted draft awaiting verification by Japanese and Korean cultural brokers and native Japanese & Korean translators before formal classroom or community distribution.",
+        "objectives": [
+          {
+            "id": "jk-goal-match",
+            "label": "Win Matching in Japanese, Korean, or English mode",
+            "kind": "game",
+            "gameType": "matching",
+            "resourceRef": "jk-glossary"
+          },
+          {
+            "id": "jk-goal-xp",
+            "label": "Earn 20 XP",
+            "kind": "xp",
+            "amount": 20
+          },
+          {
+            "id": "jk-goal-script",
+            "label": "I explained one key difference between Japanese Kana/Kanji and Korean Hangul syllable blocks",
+            "kind": "manual"
+          }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "jk-reading"
+          },
+          {
+            "resourceRef": "jk-glossary"
+          },
+          {
+            "resourceRef": "jk-anchor"
+          },
+          {
+            "resourceRef": "jk-sort"
+          },
+          {
+            "resourceRef": "jk-frames"
+          },
+          {
+            "resourceRef": "jk-memory"
+          },
+          {
+            "resourceRef": "jk-quiz"
+          },
+          {
+            "resourceRef": "jk-faq"
+          },
+          {
+            "resourceRef": "jk-challenge"
+          },
+          {
+            "resourceRef": "jk-udl-advice"
+          }
+        ]
+      },
+      "meta": "Grades 3–6 • Dual-script Japanese + Korean UDL pack"
+    },
+    {
+      "id": "jk-reading",
+      "type": "simplified",
+      "title": "Golden Seams, Mouth-Shaped Letters & Seasonal Poetry",
+      "timestamp": "2026-12-31T15:24:35.080Z",
+      "data": "## Golden Seams, Mouth-Shaped Letters & Seasonal Poetry\n\nAlthough **Japan** and **Korea** are geographic neighbors in East Asia, each nation has its own distinct spoken language, music, food, holidays, and history. Exploring them side by side lets us notice both what makes each culture unique and the thoughtful values they share.\n\n### Finding Beauty in Imperfection & Repair (Japan)\nIn traditional Japanese aesthetics, **Wabi-Sabi** (*わびさび*) appreciates quiet simplicity and natural aging — like mossy garden stones or a handmade teacup with slight bumps. When a cherished ceramic bowl cracks, artisans practice **Kintsugi** (*金継ぎ*, literally *\"golden joinery\"*), mending the break with tree lacquer dusted in shimmering gold! Instead of hiding the crack, *Kintsugi* honors repair as part of the bowl’s proud story — a vivid visual cousin to the idea of repair in other world traditions.\n\n### Deep Warmth & Scientific Alphabet Design (Korea)\nIn Korean culture, **Jeong** (*정*) describes a deep, lasting bond of affection, loyalty, and quiet care built over shared meals, kindnesses, and years together — like a neighbor quietly tucking extra fruit into your bag before you head home.\n\nKorea is also famous worldwide for **Hangul** (*한글*), invented in the 1440s under King Sejong the Great so ordinary people — not just wealthy scholars — could learn to read quickly! Linguists marvel at Hangul because its consonant shapes actually mirror the shape of your mouth and tongue when you say the sound (for example, `ㅁ` looks like closed lips for `/m/`, and `ㅇ` looks like an open throat!). Letters stack neatly into square syllable blocks like `한` (`ㅎ + ㅏ + ㄴ`) + `글` (`ㄱ + ㅡ + ㄹ`).\n\n### Distinct Scripts, Shared Respect for Seasons\nWhile Korean stacks phonetic Hangul letters into tidy syllable blocks, Japanese weaves together **Kanji** (meaning characters) with curving phonetic **Hiragana** syllables (like `ありがとう`, *arigatō*). Both traditions also celebrate nature’s changing seasons in concise poetic forms — Japanese **Haiku** (5–7–5 syllables) and Korean **Sijo** (graceful three-line lyrical poems) — and welcome the new year with family foods, elders’ blessings, and respectful gratitude!",
+      "meta": "Grades 3–6 • Comparative Japanese & Korean aesthetics and scripts reading"
+    },
+    {
+      "id": "jk-glossary",
+      "type": "glossary",
+      "title": "Japanese & Korean Word Bank",
+      "timestamp": "2026-12-31T15:24:35.080Z",
+      "data": [
+        {
+          "term": "Kintsugi",
+          "def": "Japanese art of repairing broken pottery with lacquer dusted in gold — treating repair and history as something worthy of honor rather than hiding.",
+          "tier": "Domain-Specific",
+          "pos": "noun",
+          "phoneticSpelling": "keen-TSOO-gee",
+          "syllables": [
+            "keen",
+            "tsoo",
+            "gee"
+          ],
+          "stressedSyllable": 1,
+          "example": "The mended kintsugi tea bowl sparkled with thin golden lines wherever its pieces rejoined.",
+          "translations": {
+            "Japanese": {
+              "term": "金継ぎ",
+              "definition": "割れた器を漆と金粉で美しく修復する日本の伝統工芸。",
+              "transliteration": "kin-tsu-gi"
+            },
+            "Korean": {
+              "term": "킨츠기",
+              "definition": "깨진 도자기를 옻과 금가루로 아름답게 이어 붙이는 일본의 전통 공예.",
+              "transliteration": "kin-cheu-gi"
+            }
+          },
+          "etymology": "Japanese 金 (kin, gold) + 継ぎ (tsugi, joining/mending) — literally \"golden joinery.\"",
+          "roots": [
+            {
+              "root": "金 + 継",
+              "lang": "Japanese",
+              "meaning": "gold + join/mend"
+            }
+          ]
+        },
+        {
+          "term": "Wabi-Sabi",
+          "def": "A Japanese aesthetic outlook that appreciates quiet simplicity, natural imperfection, and the gentle passage of time.",
+          "tier": "Academic",
+          "pos": "noun",
+          "phoneticSpelling": "WAH-bee SAH-bee",
+          "syllables": [
+            "wah",
+            "bee",
+            "sah",
+            "bee"
+          ],
+          "stressedSyllable": 0,
+          "example": "Mossy stepping stones and handmade uneven clay mugs capture the calm warmth of wabi-sabi.",
+          "translations": {
+            "Japanese": {
+              "term": "わびさび",
+              "definition": "素朴さや自然な不完全さ、時間の流れに美しさを見出す日本の美意識。",
+              "transliteration": "wa-bi sa-bi"
+            },
+            "Korean": {
+              "term": "와비사비",
+              "definition": "소박함과 자연스러운 불완전함 속에서 아름다움을 찾는 일본의 미학.",
+              "transliteration": "wa-bi-sa-bi"
+            }
+          },
+          "etymology": "Pairs wabi (quiet simplicity in nature) with sabi (patina and peaceful grace that comes with age)."
+        },
+        {
+          "term": "Jeong",
+          "def": "A cherished Korean concept of deep, lasting warmth, unspoken care, and loyal community attachment built through shared life.",
+          "tier": "Academic",
+          "pos": "noun",
+          "phoneticSpelling": "JUNG",
+          "syllables": [
+            "jung"
+          ],
+          "stressedSyllable": 0,
+          "example": "A neighbor sharing warm homemade soup on a snowy evening shows Korean jeong in everyday life.",
+          "translations": {
+            "Japanese": {
+              "term": "情",
+              "definition": "長い関わりの中で育まれる深い思いやりや心のつながり。",
+              "transliteration": "jō"
+            },
+            "Korean": {
+              "term": "정",
+              "definition": "함께 지내며 자연스럽게 쌓이는 깊은 애정과 따뜻한 마음의 유대감.",
+              "transliteration": "jeong"
+            }
+          },
+          "etymology": "Written in Hangul as a single tidy syllable block 정 (ㅈ + ㅓ + ㅇ), celebrated across Korean family and neighborhood life."
+        },
+        {
+          "term": "Hangul",
+          "def": "Korea’s phonetic writing system created in the 1440s under King Sejong, where consonant shapes model mouth positions and stack into syllable blocks.",
+          "tier": "Domain-Specific",
+          "pos": "noun",
+          "phoneticSpelling": "HAHN-gool",
+          "syllables": [
+            "hahn",
+            "gool"
+          ],
+          "stressedSyllable": 0,
+          "example": "Because Hangul consonant shapes mirror how your lips and tongue move, learners can decode basic blocks quickly.",
+          "translations": {
+            "Japanese": {
+              "term": "ハングル",
+              "definition": "15世紀に世宗大王のもとで作られた、音を表す韓国の文字体系。",
+              "transliteration": "han-gu-ru"
+            },
+            "Korean": {
+              "term": "한글",
+              "definition": "15세기 세종대왕이 백성이 쉽게 읽고 쓰도록 창제한 과학적인 한국 문자.",
+              "transliteration": "han-geul"
+            }
+          },
+          "etymology": "Combines 한 (han, great/Korean) + 글 (geul, writing/script) — celebrated each October 9 on Hangul Day!",
+          "roots": [
+            {
+              "root": "한 + 글",
+              "lang": "Korean",
+              "meaning": "great + writing/script"
+            }
+          ]
+        },
+        {
+          "term": "Origami",
+          "def": "The traditional Japanese craft of folding a single flat sheet of paper into birds, flowers, and geometric forms without cuts or glue.",
+          "tier": "Basic",
+          "pos": "noun",
+          "phoneticSpelling": "or-ee-GAH-mee",
+          "syllables": [
+            "or",
+            "ee",
+            "gah",
+            "mee"
+          ],
+          "stressedSyllable": 2,
+          "example": "Folding a paper crane teaches symmetry, fractions, and patience — and origami math even inspires space telescopes!",
+          "translations": {
+            "Japanese": {
+              "term": "折り紙",
+              "definition": "一枚の紙を折って鶴や花などの形を作る日本の伝統的な遊び・芸術。",
+              "transliteration": "o-ri-ga-mi"
+            },
+            "Korean": {
+              "term": "종이접기",
+              "definition": "종이를 접어 학이나 꽃 등 다양한 모양을 만드는 전통 공예.",
+              "transliteration": "jong-i-jeop-gi"
+            }
+          },
+          "etymology": "Japanese 折り (ori, fold) + 紙 (kami → gami, paper) — literally \"folding paper.\"",
+          "roots": [
+            {
+              "root": "折 + 紙",
+              "lang": "Japanese",
+              "meaning": "fold + paper"
+            }
+          ]
+        },
+        {
+          "term": "Seollal (Lunar New Year)",
+          "def": "Korean Lunar New Year — a joyful three-day family holiday honoring elders with respectful bows (sebae), folk games, and sliced rice-cake soup (tteokguk).",
+          "tier": "Domain-Specific",
+          "pos": "noun",
+          "phoneticSpelling": "SUHL-lahl",
+          "syllables": [
+            "suhl",
+            "lahl"
+          ],
+          "stressedSyllable": 0,
+          "example": "On Seollal morning, families greet elders warmly and share bowls of tteokguk to welcome a fresh year.",
+          "translations": {
+            "Japanese": {
+              "term": "ソルラル",
+              "definition": "家族が集まり目上の人に挨拶してトッククを食べる韓国の旧正月。",
+              "transliteration": "so-ru-ra-ru"
+            },
+            "Korean": {
+              "term": "설날",
+              "definition": "가족이 모여 세배를 나누고 떡국을 먹으며 새해를 맞이하는 한국의 큰 명절.",
+              "transliteration": "seol-lal"
+            }
+          },
+          "etymology": "Native Korean word pairing 설 (seol, new year’s day) + 날 (nal, day)."
+        },
+        {
+          "term": "Harmony (Wa / Hwahap)",
+          "def": "Peaceful cooperation and balanced group harmony — listening carefully so every member’s contribution fits smoothly together.",
+          "tier": "Academic",
+          "pos": "noun",
+          "phoneticSpelling": "WAH / hwah-HAHP",
+          "syllables": [
+            "wah"
+          ],
+          "stressedSyllable": 0,
+          "example": "Both Japanese wa and Korean hwahap encourage teammates to solve disagreements respectfully.",
+          "translations": {
+            "Japanese": {
+              "term": "和",
+              "definition": "互いに尊重し合い、穏やかに調和を保つ心。",
+              "transliteration": "wa"
+            },
+            "Korean": {
+              "term": "화합",
+              "definition": "서로 존중하고 마음을 모아 조화롭게 어울리는 것.",
+              "transliteration": "hwa-hap"
+            }
+          },
+          "etymology": "Uses the classic harmony character 和 (grain + mouth), pronounced wa in Japanese and hwa in Korean!"
+        },
+        {
+          "term": "Haiku",
+          "def": "A short Japanese nature poem capturing one vivid seasonal moment in three brief lines (traditionally a 5–7–5 sound pattern).",
+          "tier": "Basic",
+          "pos": "noun",
+          "phoneticSpelling": "HY-koo",
+          "syllables": [
+            "hy",
+            "koo"
+          ],
+          "stressedSyllable": 0,
+          "example": "A single frog jumping into a quiet pond became one of the most famous Japanese haiku ever written.",
+          "translations": {
+            "Japanese": {
+              "term": "俳句",
+              "definition": "五・七・五の十七音と季語で自然や季節の瞬間を詠む日本の短い詩。",
+              "transliteration": "hai-ku"
+            },
+            "Korean": {
+              "term": "하이쿠",
+              "definition": "계절의 정취를 짧은 세 줄에 담아내는 일본의 전통 시 형식.",
+              "transliteration": "ha-i-ku"
+            }
+          },
+          "etymology": "Developed by Japanese poets such as Matsuo Bashō in the 17th century, always grounded in careful observation of nature."
+        },
+        {
+          "term": "Sijo",
+          "def": "A traditional Korean three-line lyrical poem known for graceful imagery, gentle humor, and a thoughtful twist in its closing line.",
+          "tier": "Domain-Specific",
+          "pos": "noun",
+          "phoneticSpelling": "SHEE-joh",
+          "syllables": [
+            "shee",
+            "joh"
+          ],
+          "stressedSyllable": 0,
+          "example": "Korean sijo poems were originally sung aloud to music, celebrating mountains, seasons, and friendship.",
+          "translations": {
+            "Japanese": {
+              "term": "時調",
+              "definition": "三行の構成で自然と心情を豊かに歌う韓国の伝統定型詩。",
+              "transliteration": "ji-chō"
+            },
+            "Korean": {
+              "term": "시조",
+              "definition": "초장·중장·종장의 세 줄로 자연과 마음을 노래하는 한국의 전통 정형시.",
+              "transliteration": "si-jo"
+            }
+          },
+          "etymology": "Flourished during Korea’s Goryeo and Joseon dynasties and is still written and sung in classrooms today!"
+        },
+        {
+          "term": "Gratitude (Arigatō / Gamsahamnida)",
+          "def": "Polite, heartfelt thankfulness — expressed through respectful speech levels honoring elders, teachers, and friends.",
+          "tier": "Basic",
+          "pos": "noun",
+          "phoneticSpelling": "ah-ree-GAH-toh / gahm-sah-HAHM-nee-dah",
+          "syllables": [
+            "ah",
+            "ree",
+            "gah",
+            "toh"
+          ],
+          "stressedSyllable": 2,
+          "example": "Saying arigatō gozaimasu in Japanese or gamsahamnida in Korean pairs thankfulness with polite respect.",
+          "translations": {
+            "Japanese": {
+              "term": "ありがとう",
+              "definition": "感謝の気持ちを伝える日本語の温かい表現。",
+              "transliteration": "a-ri-ga-tō"
+            },
+            "Korean": {
+              "term": "감사합니다",
+              "definition": "고마운 마음을 정중하게 전하는 한국어 인사 표현.",
+              "transliteration": "gam-sa-ham-ni-da"
+            }
+          },
+          "etymology": "Japanese arigatō originally meant \"rare and precious\" (how special a kindness is!); Korean gamsahamnida pairs gamsa (gratitude) with polite verb endings."
+        }
+      ],
+      "meta": "10 dual-script Japanese & Korean terms • Kana/Kanji + Hangul + transliteration"
+    },
+    {
+      "id": "jk-anchor",
+      "type": "anchor-chart",
+      "title": "Two Distinct Scripts: Japanese Kana/Kanji & Korean Hangul",
+      "timestamp": "2026-12-31T15:24:35.080Z",
+      "data": {
+        "chartType": "reference",
+        "title": "JAPANESE & KOREAN SCRIPTS AT A GLANCE",
+        "sections": [
+          {
+            "label": "1. KOREAN HANGUL: PHONETIC SYLLABLE BLOCKS",
+            "bullets": [
+              "Consonants model mouth/tongue shapes (ㅁ = closed lips /m/, ㅇ = open throat)",
+              "Letters stack neatly into square blocks: ㅎ + ㅏ + ㄴ = 한 (han) · ㄱ + ㅡ + ㄹ = 글 (geul)"
+            ]
+          },
+          {
+            "label": "2. JAPANESE: KANJI + CURVING HIRAGANA",
+            "bullets": [
+              "Kanji carry core meaning (金 gold, 紙 paper, 和 harmony)",
+              "Smooth curving Hiragana spell phonetic syllables (ありがとう = a-ri-ga-tō)"
+            ]
+          },
+          {
+            "label": "3. DISTINCT NEIGHBORS, RESPECTFUL COMPARISON",
+            "bullets": [
+              "Japan and Korea have distinct spoken languages, holidays (Oshōgatsu vs. Seollal), and poetic traditions (Haiku vs. Sijo)",
+              "Both treasure seasonal awareness, craft mastery, and respectful community bonds!"
+            ]
+          }
+        ]
+      },
+      "meta": "3 visual anchors • Hangul blocks, Kana/Kanji & distinct cultural identities"
+    },
+    {
+      "id": "jk-sort",
+      "type": "concept-sort",
+      "title": "Sort Craft, Community & Script Clues (Japan & Korea)",
+      "timestamp": "2026-12-31T15:24:35.080Z",
+      "data": {
+        "categories": [
+          {
+            "id": "jk-cat-craft",
+            "label": "Aesthetics, Craft & Repair",
+            "color": "bg-amber-500"
+          },
+          {
+            "id": "jk-cat-community",
+            "label": "Community, Holidays & Gratitude",
+            "color": "bg-emerald-500"
+          },
+          {
+            "id": "jk-cat-language",
+            "label": "Scripts & Seasonal Poetry",
+            "color": "bg-sky-500"
+          }
+        ],
+        "items": [
+          {
+            "id": "jk-s1",
+            "content": "Mending a chipped ceramic tea bowl with glowing golden lacquer seams (Kintsugi / 金継ぎ).",
+            "categoryId": "jk-cat-craft",
+            "explanation": "Kintsugi celebrates repair and resilience as part of an object’s beauty."
+          },
+          {
+            "id": "jk-s2",
+            "content": "Admiring mossy garden stones and a weathered wooden bench after autumn rain (Wabi-Sabi / わびさび).",
+            "categoryId": "jk-cat-craft",
+            "explanation": "Wabi-Sabi finds quiet beauty in simplicity, nature, and natural aging."
+          },
+          {
+            "id": "jk-s3",
+            "content": "Folding a single square sheet of paper symmetrically into a soaring crane (Origami / 折り紙).",
+            "categoryId": "jk-cat-craft",
+            "explanation": "Origami turns flat paper into geometric sculpture through careful folding."
+          },
+          {
+            "id": "jk-s4",
+            "content": "A neighbor quietly packing extra tangerines and warm soup for a friend heading home (Jeong / 정).",
+            "categoryId": "jk-cat-community",
+            "explanation": "Korean Jeong expresses deep, lasting warmth and thoughtful care built over time."
+          },
+          {
+            "id": "jk-s5",
+            "content": "Families gathering for Korean Lunar New Year bows to elders and sharing tteokguk soup (Seollal / 설날).",
+            "categoryId": "jk-cat-community",
+            "explanation": "Seollal honors family bonds, elders’ blessings, and welcoming a fresh year."
+          },
+          {
+            "id": "jk-s6",
+            "content": "Thanking a teacher warmly with polite bows and listening harmoniously in a group (Arigatō / Gamsahamnida / Wa).",
+            "categoryId": "jk-cat-community",
+            "explanation": "Both Japanese and Korean use polite gratitude expressions and value group harmony."
+          },
+          {
+            "id": "jk-s7",
+            "content": "Stacking consonant and vowel shapes into tidy square syllable blocks like 한글 (Hangul).",
+            "categoryId": "jk-cat-language",
+            "explanation": "Korean Hangul combines mouth-shaped phonetic letters into readable square syllable blocks."
+          },
+          {
+            "id": "jk-s8",
+            "content": "Writing three vivid lines (5–7–5 sounds) about cherry blossoms drifting over a creek (Haiku / 俳句).",
+            "categoryId": "jk-cat-language",
+            "explanation": "Haiku captures a single bright seasonal moment in three crisp lines."
+          },
+          {
+            "id": "jk-s9",
+            "content": "Composing a graceful Korean three-line lyrical poem with a reflective twist in line three (Sijo / 시조).",
+            "categoryId": "jk-cat-language",
+            "explanation": "Sijo is Korea’s classic three-line sung/lyrical poetic tradition."
+          }
+        ]
+      },
+      "meta": "3 comparative categories • 9 cards with built-in Why? explanations"
+    },
+    {
+      "id": "jk-frames",
+      "type": "sentence-frames",
+      "title": "Japanese & Korean Comparative Talk Frames",
+      "timestamp": "2026-12-31T15:24:35.080Z",
+      "data": {
+        "mode": "list",
+        "items": [
+          {
+            "text": "I can tell Korean Hangul apart from Japanese writing because Hangul stacks letters into ____, while Japanese blends ____.",
+            "studyKey": "script-compare"
+          },
+          {
+            "text": "The Japanese art of Kintsugi connects to resilience because instead of hiding a crack, it ____.",
+            "studyKey": "kintsugi"
+          },
+          {
+            "text": "In Korean culture, Jeong shows up in everyday neighborhood life when ____.",
+            "studyKey": "jeong"
+          },
+          {
+            "text": "Comparing Japanese ____ with Korean ____ shows both distinct traditions and shared respect for ____.",
+            "studyKey": "comparative"
+          }
+        ],
+        "rubric": "| Criteria | 1 — Beginning | 3 — Proficient | 5 — Cultural Comparator |\n|---|---|---|---|\n| Cultural Distinction | Names 1 term | Distinguishes Japanese vs. Korean context accurately | Connects script design, craft, and community ethics with zero conflation |\n| Linguistic Observation | Notes 1 letter/word | Explains sound or meaning accurately | Compares Hangul phonetic blocks and Japanese Kana/Kanji clearly |"
+      },
+      "meta": "4 Grades 3–6 talk/write frames"
+    },
+    {
+      "id": "jk-memory",
+      "type": "memory-aid",
+      "title": "Remember Hangul Shapes & Kintsugi Meaning",
+      "timestamp": "2026-12-31T15:24:35.080Z",
+      "data": {
+        "schemaVersion": 2,
+        "title": "Remember Hangul Shapes & Kintsugi Meaning",
+        "instructions": "Two visual hooks for decoding Korean Hangul blocks and Japanese word parts!",
+        "selectionMode": "manual",
+        "selectedTypes": [
+          "chunking",
+          "acronym-acrostic"
+        ],
+        "authorshipMode": "scaffolded",
+        "reflectionLevel": "quick",
+        "reasoningRequired": false,
+        "sourceExcerpt": "Hangul consonants model mouth shapes (ㅁ closed lips /m/, ㅇ open throat) and stack into square syllable blocks. Kintsugi combines kin (gold) + tsugi (joinery).",
+        "lessonRef": {
+          "resourceId": "jk-reading",
+          "title": "Golden Seams, Mouth-Shaped Letters & Seasonal Poetry"
+        },
+        "cards": [
+          {
+            "id": "jk-ma-hangul",
+            "target": "Spotting Korean Hangul instantly by its tidy square syllable blocks and circles (ㅇ)",
+            "essentialFacts": [
+              "Hangul stacks consonant + vowel letters into square blocks.",
+              "Circle ㅇ and square ㅁ mirror open throat and closed lips."
+            ],
+            "factLocked": true,
+            "factVerified": false,
+            "type": "chunking",
+            "mode": "scaffolded",
+            "aiExample": "Look for crisp circles (ㅇ) and neat square blocks like 한글 and 감사합니다 — those circles are your instant Hangul visual fingerprint!",
+            "mapping": "Recognizing circle ㅇ and square block geometry lets learners spot Korean at a glance.",
+            "scaffoldStarter": "I recognize Korean Hangul right away because of the ____ and tidy ____!",
+            "scaffoldSteps": [
+              "Find the circle ㅇ inside 정 (Jeong) and 한글 (Hangul).",
+              "Try Matching in Korean mode with Transliteration Off first!"
+            ],
+            "coachPrompts": [
+              "How does Hangul look different from curving Japanese Hiragana like ありがとう?"
+            ],
+            "studentPrompt": "Say \"mmm\" in a mirror — notice how your closed lips make a square ㅁ!",
+            "reasoningPrompt": "Why was designing letters to match mouth shapes such a breakthrough for literacy?",
+            "hookFact": {
+              "text": "King Sejong’s 15th-century Hangul modeled consonant shapes on mouth and tongue positions.",
+              "sourceTitle": "Golden Seams, Mouth-Shaped Letters & Seasonal Poetry"
+            }
+          },
+          {
+            "id": "jk-ma-gold",
+            "target": "Connecting Kintsugi (gold + join) and Origami (fold + paper) compound roots",
+            "essentialFacts": [
+              "Kin (gold) + tsugi (join) = Kintsugi.",
+              "Ori (fold) + kami (paper) = Origami."
+            ],
+            "factLocked": true,
+            "factVerified": false,
+            "type": "acronym-acrostic",
+            "mode": "scaffolded",
+            "aiExample": "K-O-W: Kintsugi (golden repair), Origami (folded paper), Wabi-Sabi (quiet simplicity in nature)!",
+            "mapping": "Splitting Japanese compounds into two concrete verbs/nouns locks meanings in fast.",
+            "scaffoldStarter": "In Japanese, ____ combines ____ + ____ to mean ____.",
+            "scaffoldSteps": [
+              "Split 金継ぎ into gold + join.",
+              "Split 折り紙 into fold + paper."
+            ],
+            "coachPrompts": [
+              "Which craft word from another tradition also honors repair (like Hebrew Tikkun or Arabic Iṣlāḥ)?"
+            ],
+            "studentPrompt": "Draw a golden crack line across a tiny cup sketch to lock in Kintsugi.",
+            "reasoningPrompt": "How do craft words teach life values without preaching?",
+            "hookFact": {
+              "text": "Kintsugi combines kin (gold) and tsugi (joinery) to celebrate repairing broken pottery.",
+              "sourceTitle": "Golden Seams, Mouth-Shaped Letters & Seasonal Poetry"
+            }
+          }
+        ]
+      },
+      "meta": "Grades 3–6 • 2 UDL memory cues"
+    },
+    {
+      "id": "jk-quiz",
+      "type": "quiz",
+      "title": "Japanese & Korean Craft & Scripts Check-In",
+      "timestamp": "2026-12-31T15:24:35.080Z",
+      "data": {
+        "questions": [
+          {
+            "type": "mcq",
+            "question": "Why do linguists celebrate Korea’s 15th-century Hangul alphabet (한글) as a landmark in reading design?",
+            "options": [
+              "Because it required memorizing ten thousand separate picture stamps before reading",
+              "Because its consonant shapes model mouth and tongue positions and stack into clear syllable blocks",
+              "Because every sentence in Hangul is written in a spiral starting from the page center",
+              "Because it uses only silent vowels so speakers guess every consonant sound aloud"
+            ],
+            "correctAnswer": "Because its consonant shapes model mouth and tongue positions and stack into clear syllable blocks",
+            "conceptLabel": "Hangul phonetic design",
+            "studyKey": "hangul-design",
+            "optionFeedback": [
+              "Hangul was created specifically so everyday people did NOT have to memorize thousands of characters!",
+              "Yes! King Sejong’s scholars designed Hangul’s shapes from speech organs so literacy could spread widely.",
+              "Hangul reads cleanly in horizontal or vertical lines, not spirals.",
+              "Hangul represents both consonants and vowels explicitly inside each syllable block."
+            ]
+          },
+          {
+            "type": "mcq",
+            "question": "What does the Japanese craft of Kintsugi (金継ぎ) do when a ceramic bowl breaks?",
+            "options": [
+              "Throws the clay shards away so nobody remembers the bowl ever cracked",
+              "Paints the entire bowl solid black to disguise every seam underneath",
+              "Mends the pieces with lacquer dusted in gold, honoring repair as part of the bowl’s beauty",
+              "Folds a replacement bowl out of flat colored origami paper instead of clay"
+            ],
+            "correctAnswer": "Mends the pieces with lacquer dusted in gold, honoring repair as part of the bowl’s beauty",
+            "conceptLabel": "Kintsugi meaning",
+            "studyKey": "kintsugi",
+            "optionFeedback": [
+              "Kintsugi cherishes and repairs broken pieces rather than discarding them.",
+              "Rather than hiding cracks, Kintsugi illuminates them proudly with gold!",
+              "Yes! Kin (gold) + tsugi (joinery) transforms repair into shimmering art.",
+              "Paper folding is Origami, while Kintsugi repairs pottery."
+            ]
+          },
+          {
+            "type": "mcq",
+            "question": "What does the Korean concept of Jeong (정) describe in everyday community life?",
+            "options": [
+              "A traditional wooden flute played exclusively during autumn harvest parades",
+              "A five-seven-five syllable nature poem written beside a quiet pond",
+              "A strict architectural rule for curving clay roof tiles on mountain gates",
+              "Deep, lasting warmth, unspoken care, and loyal attachment built through shared kindness"
+            ],
+            "correctAnswer": "Deep, lasting warmth, unspoken care, and loyal attachment built through shared kindness",
+            "conceptLabel": "Korean Jeong",
+            "studyKey": "jeong-meaning",
+            "optionFeedback": [
+              "Jeong is a cherished social and emotional bond, not a musical instrument.",
+              "Three-line 5–7–5 nature poetry describes Japanese Haiku.",
+              "Jeong describes human warmth and loyalty rather than architecture.",
+              "Yes! Jeong captures deep neighborhood warmth and enduring mutual care."
+            ]
+          },
+          {
+            "type": "mcq",
+            "question": "Which statement accurately describes Japan and Korea when studying East Asian traditions?",
+            "options": [
+              "They are two distinct cultures with different spoken languages, scripts, and poetic traditions that also share regional ties",
+              "They share the exact same spoken language and use identical alphabet letters on every street sign",
+              "Both countries banned seasonal poetry and traditional crafts hundreds of years ago",
+              "Neither Japanese nor Korean uses polite expressions for thanking elders or teachers"
+            ],
+            "correctAnswer": "They are two distinct cultures with different spoken languages, scripts, and poetic traditions that also share regional ties",
+            "conceptLabel": "Cultural distinction",
+            "studyKey": "jp-kr-distinct",
+            "optionFeedback": [
+              "Yes! Honoring Japanese and Korean distinctly — from Haiku vs. Sijo to Kana/Kanji vs. Hangul — models true cultural literacy.",
+              "Japanese and Korean are distinct spoken languages with distinct scripts (Kana/Kanji vs. Hangul).",
+              "Both Haiku and Sijo, along with Origami and traditional crafts, remain vibrant living traditions today!",
+              "Both languages have rich, thoughtful polite registers for showing gratitude and respect."
+            ]
+          }
+        ],
+        "reflections": [
+          {
+            "text": "How does the idea of Kintsugi (honoring repair with gold) or Jeong (quiet everyday warmth) connect to your own classroom or community?"
+          }
+        ]
+      },
+      "meta": "4 balanced MCQs + 1 reflection • NCSS C3 comparative check"
+    },
+    {
+      "id": "jk-faq",
+      "type": "faq",
+      "title": "Questions Students Ask About Japanese & Korean Languages",
+      "timestamp": "2026-12-31T15:24:35.080Z",
+      "data": [
+        {
+          "question": "Can a Japanese speaker and a Korean speaker automatically understand each other when speaking?",
+          "answer": "No! Japanese and Korean are completely different spoken languages with different core vocabularies, even though their sentence word orders (Subject–Object–Verb) feel similar and both historically borrowed some scholarly roots from Chinese."
+        },
+        {
+          "question": "Why does Japanese use THREE scripts (Hiragana, Katakana, and Kanji)?",
+          "answer": "Each plays a helpful visual role! Kanji show core meanings quickly (like 金 gold), smooth curving Hiragana handle grammar and native words (ありがとう), and crisp angular Katakana highlight borrowed international words (like ハングル, Hanguru)!"
+        },
+        {
+          "question": "How is Korean Seollal different from Japanese Oshōgatsu (New Year)?",
+          "answer": "Japan adopted the Gregorian calendar for New Year (Oshōgatsu, January 1) in 1873, while Korean Seollal follows the traditional lunisolar calendar (usually late January or February). Both are cherished times for honoring family, enjoying traditional soups, and wishing everyone health!"
+        }
+      ],
+      "meta": "3 comparative linguistic & cultural FAQs"
+    },
+    {
+      "id": "jk-challenge",
+      "type": "applied-challenge",
+      "title": "Design a \"Golden Repair & Script Bridge\" Studio Card",
+      "timestamp": "2026-12-31T15:24:35.080Z",
+      "data": {
+        "schemaVersion": 6,
+        "title": "Design a \"Golden Repair & Script Bridge\" Studio Card",
+        "instructions": "Create a two-panel exhibit card pairing ONE Japanese concept (like Kintsugi, Wabi-Sabi, Origami, or Haiku) with ONE Korean concept (like Jeong, Hangul, Seollal, or Sijo), showing both scripts cleanly and explaining what makes each culture unique.",
+        "selectionMode": "manual",
+        "family": "design",
+        "fitReason": "Pairing one Japanese and one Korean artifact side by side teaches respectful distinction while celebrating shared East Asian artistry.",
+        "agencyMode": "co-framed",
+        "scope": "compact",
+        "brief": {
+          "family": "design",
+          "context": "Your school art & languages hallway is curating a \"Scripts & Craft Around the World\" showcase.",
+          "role": "Cultural Exhibit Designer",
+          "audience": "Grades 3–6 classmates and families",
+          "drivingQuestion": "How can we showcase Japanese and Korean aesthetics and scripts side by side while honoring what makes each distinct?",
+          "seedDirection": "Pick one Japanese word + script and one Korean word + Hangul block, add a short 3-line Haiku or Sijo, and note one everyday classroom connection.",
+          "lockedLessonFacts": [
+            "Japanese and Korean are two distinct cultures and spoken languages.",
+            "Korean Hangul stacks mouth-shaped phonetic letters into square syllable blocks.",
+            "Japanese blends Kanji meaning characters with curving phonetic Hiragana."
+          ],
+          "openQuestions": [
+            "Which script visual landmark will help classmates spot Japanese vs. Korean instantly?",
+            "How could a Kintsugi or Jeong habit make your classroom warmer?"
+          ],
+          "stakeholders": [
+            "Students exploring world scripts",
+            "Japanese and Korean heritage families"
+          ],
+          "criteria": [
+            "Accurately distinguishes Japanese vs. Korean terms and scripts",
+            "Includes both native scripts and pronunciations",
+            "Uses respectful descriptive NCSS C3 language"
+          ],
+          "constraints": [
+            "One folded postcard, digital slide, or short voice note"
+          ],
+          "deliverable": "One two-panel \"Golden Repair & Script Bridge\" Studio Card.",
+          "factLocked": true,
+          "factVerified": false
+        },
+        "supports": {
+          "parallelExample": {
+            "context": "A 4th grader paired Kintsugi (金継ぎ) with Jeong (정).",
+            "move": "They illustrated a gold-mended teacup beside a shared bowl of warm soup, showed how 金+継 means \"gold + join\" while 정 stacks ㅈ+ㅓ+ㅇ, and wrote a 3-line Haiku about kindness.",
+            "whyItHelps": "Visitors immediately see both the script difference and the heartfelt human connection."
+          },
+          "frameStarter": "In Japanese tradition, ____ (____) teaches ____; meanwhile in Korean tradition, ____ (____) celebrates ____.",
+          "frameChoices": [
+            "Kintsugi (金継ぎ) + Jeong (정)",
+            "Haiku (俳句) + Sijo (시조)",
+            "Origami (折り紙) + Hangul (한글)"
+          ],
+          "coachPrompts": [
+            "Did you clearly credit which concept is Japanese and which is Korean?",
+            "Did you include a visual script clue classmates can recognize?"
+          ]
+        },
+        "coachHint": "1 Japanese term + 1 Korean term + distinct scripts + 1 short poem or classroom action!",
+        "sourceExcerpt": "Although Japan and Korea are geographic neighbors, each nation has its own distinct spoken language, writing system, holidays, and craft traditions.",
+        "lessonRef": {
+          "resourceId": "jk-reading",
+          "title": "Golden Seams, Mouth-Shaped Letters & Seasonal Poetry"
+        }
+      },
+      "meta": "Grades 3–6 • Comparative East Asian studio challenge"
+    },
+    {
+      "id": "jk-udl-advice",
+      "type": "udl-advice",
+      "title": "NCSS C3 Japanese & Korean Comparative UDL Guide",
+      "timestamp": "2026-12-31T15:24:35.080Z",
+      "data": "> **⏳ Review Gate — Awaiting Cultural Broker & Native Translator Review**\n> This AlloPack is an unverified AI-assisted draft awaiting review by **Japanese Heritage & Cultural Broker / Educator; Korean Heritage & Cultural Broker / Educator; Native Japanese & Native Korean Translators**.\n> **Before classroom use, confirm:**\n> - Confirm distinct, respectful representation of Japanese and Korean traditions without conflating the two cultures.\n> - Verify Japanese Hiragana/Kanji spelling, natural Grade 3–6 Japanese definitions, and Hepburn Romaji.\n> - Verify Korean Hangul spelling, natural Grade 3–6 Korean definitions, and Revised Romanization.\n> - Review upcoming Ukiyo-e & Korean Minhwa folk-painting artwork brief before generating illustrations.\n\n## Educator Guide — Japanese & Korean Traditions (Grades 3–6)\n\n- **Honor distinct identities:** Explicitly highlight that Japan and Korea have distinct spoken languages, writing systems, New Year dates, and poetic forms.\n- **Dual-Script Games:** Students can switch between **Japanese** and **Korean** live inside Matching, Memory Pairs, Student Bingo, and Crossword — with toggleable transliteration and native pronunciation.",
+      "meta": "NCSS C3 + dual-script UDL teacher note"
+    }
+  ]
+}

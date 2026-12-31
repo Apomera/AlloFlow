@@ -27036,7 +27036,9 @@
     "toggle_images_aria": "Activer/désactiver les cartes avec images",
     "show_images_title": "Afficher les images sur les cartes",
     "hide_images_title": "Masquer les images des cartes",
-    "card_ready_announcement": "Carton de bingo prêt. Sélectionnez une case pour la cocher ou la décocher."
+    "card_ready_announcement": "Carton de bingo prêt. Sélectionnez une case pour la cocher ou la décocher.",
+    "caller_language": "Langue des indices",
+    "card_language": "Langue des cartes"
   },
   "output": {
     "this_activity": "cette activité",
@@ -27947,7 +27949,8 @@
       "word_points": "Points disponibles pour ce mot",
       "correct": "Correct",
       "incorrect": "Incorrect. Réessayez.",
-      "restart_all": "Recommencer tous les mots"
+      "restart_all": "Recommencer tous les mots",
+      "language_label": "Langue des mots"
     },
     "crossword": {
       "title": "Défi de mots croisés",
@@ -28164,7 +28167,8 @@
       "stop_reading": "Arrêter la lecture",
       "title": "Détective des définitions",
       "well_done": "C'est la bonne correspondance !",
-      "your_choice": "Votre choix"
+      "your_choice": "Votre choix",
+      "language_label": "Langue des termes"
     },
     "points_value": "{score} pts",
     "explain_loading_aria": "Chargement de l'explication",
@@ -28223,7 +28227,8 @@
       "title": "Texte à trous",
       "try_again": "Pas tout à fait. Essaie encore.",
       "try_again_show": "Pas tout à fait. Essaie encore ou choisis Afficher la réponse.",
-      "word_bank": "Banque de mots"
+      "word_bank": "Banque de mots",
+      "peek_language": "Indice de traduction"
     },
     "label_fillTheGap": "Texte à trous",
     "ui": {
@@ -35336,7 +35341,10 @@
     "picture_print_instructions": "Écrivez la lettre de l'image ou de la définition correspondante à côté de chaque mot.",
     "picture_unavailable": "Image indisponible",
     "pictures": "Images",
-    "restart_all": "Recommencer toutes les paires"
+    "restart_all": "Recommencer toutes les paires",
+    "mode_smart": "Intelligent (images et définitions)",
+    "mode_mixed": "Défi mixte",
+    "mixed_instructions": "Associez chaque mot à sa définition, son image ou sa traduction."
   },
   "languages_list": {
     "English": "Anglais",

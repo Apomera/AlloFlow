@@ -29,6 +29,9 @@ if (typeof window.fisherYatesShuffle !== 'function') {
   window.fisherYatesShuffle = (arr) => (Array.isArray(arr) ? arr.slice() : arr);
 }
 if (typeof globalThis.t !== 'function') { globalThis.t = (k) => k; window.t = globalThis.t; }
+if (!window.AlloLanguageContext) {
+  window.AlloLanguageContext = React.createContext({ t: (k) => k });
+}
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
 let _loaded = false;
@@ -52,7 +55,7 @@ export function utils() {
  * Mount a registered game, flush effects, and hand back the live container
  * plus an unmount. Caller is responsible for calling unmount().
  */
-export function mountGame(name, props) {
+export function mountGame(name, props, uiContext = null) {
   loadGames();
   const Component = window.AlloModules && window.AlloModules[name];
   if (!Component) throw new Error('games_live_harness: "' + name + '" not registered');
@@ -62,7 +65,15 @@ export function mountGame(name, props) {
   container.className = 'allo-docsuite';
   document.body.appendChild(container);
   const root = ReactDOMClient.createRoot(container);
-  act(() => { root.render(React.createElement(Component, props || {})); });
+  const wrap = (nextProps) => {
+    const el = React.createElement(Component, nextProps || {});
+    if (uiContext && window.AlloLanguageContext) {
+      const ctxVal = { t: (k) => k, ...uiContext };
+      return React.createElement(window.AlloLanguageContext.Provider, { value: ctxVal }, el);
+    }
+    return el;
+  };
+  act(() => { root.render(wrap(props)); });
   return {
     container,
     unmount: () => {
@@ -70,7 +81,7 @@ export function mountGame(name, props) {
       container.remove();
     },
     rerender: (nextProps) => {
-      act(() => { root.render(React.createElement(Component, nextProps || {})); });
+      act(() => { root.render(wrap(nextProps)); });
     }
   };
 }

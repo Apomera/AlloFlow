@@ -1,0 +1,714 @@
+{
+  "schema_version": "1.0",
+  "collection": "cultural-linguistic-religious-studies",
+  "title": "World Cultures, Heritage Languages & Religious Studies (Opt-In Collection)",
+  "pool": "opt-in-cultural-traditions",
+  "excludedFromCorePublicCatalog": true,
+  "framingStandard": "NCSS C3 Framework Religious Studies Companion Document",
+  "governanceDoc": "allopacks/cultural_traditions/README.md",
+  "description": "Separated, opt-in multilingual AlloPack collection exploring diverse world cultural, linguistic, and spiritual/ethical traditions with UDL scaffolds (RTL/LTR, toggleable transliteration, toggleable nikud/harakat vowel marks, target-language Matching/Memory/Crossword/Bingo/Word Scramble modes, varied visual art styles, and morphological roots). Kept outside allopacks/current/ and catalog/index.json to preserve church-state separation in K-12 public schools.",
+  "entries": [
+    {
+      "slug": "light_peace_repair_world_traditions_grade4_7",
+      "path": "allopacks/cultural_traditions/light_peace_repair_world_traditions_grade4_7.allopack.json",
+      "title": "Light, Peace & Repair Across World Traditions — Shared Words, Scripts & Roots",
+      "grade_level": "4-7",
+      "traditionGroup": "cross-cultural",
+      "tradition": "Cross-Cultural & Comparative World Traditions (Jewish, Islamic/Arabic, Dharmic/Indic, East Asian, Classical Greek)",
+      "languages": [
+        "English",
+        "Hebrew",
+        "Arabic",
+        "Hindi",
+        "Chinese (Simplified)",
+        "Greek"
+      ],
+      "scripts": [
+        "Latin",
+        "Hebrew",
+        "Arabic",
+        "Devanagari",
+        "Han (Simplified)",
+        "Greek"
+      ],
+      "artStyle": "Warm Global Storybook Editorial Gouache",
+      "udlFeatures": [
+        "rtl-and-ltr",
+        "nikud-and-harakat-toggle",
+        "5-script-transliteration-toggle",
+        "semitic-cognates",
+        "chinese-radicals",
+        "greek-morphemes",
+        "offline-concept-sort-why"
+      ],
+      "pedagogicalFraming": "comparative-academic",
+      "publicSchoolGuidance": "Aligned with the NCSS C3 Framework Religious Studies Companion Document and Abington School District v. Schempp (1963): objective, pluralistic, academic study ABOUT world scripts, shared ethical vocabulary, and comparative roots — never devotional or proselytizing.",
+      "reviewStatus": "draft-awaiting-cultural-broker-and-translator",
+      "reviewGateLabel": "Awaiting Cultural Broker & Native Translator Review",
+      "requiredReviewers": [
+        "Comparative Religious Studies / NCSS C3 Educator",
+        "Jewish, Muslim/Arabic, Dharmic (Hindu/Buddhist/Jain/Sikh), East Asian & Greek Cultural Brokers",
+        "Native Translators in Hebrew, Arabic, Hindi, Mandarin Chinese & Greek"
+      ]
+    },
+    {
+      "slug": "meet_aleph_bet_sound_families_gradek_2",
+      "path": "allopacks/cultural_traditions/meet_aleph_bet_sound_families_gradek_2.allopack.json",
+      "title": "Meet the Aleph-Bet & Sound Families — First Hebrew Letters, Nikud & Everyday Words",
+      "grade_level": "K-2",
+      "traditionGroup": "hebrew",
+      "tradition": "Jewish & Hebrew Heritage (Early Literacy & Neurodivergent Inclusion)",
+      "languages": [
+        "English",
+        "Hebrew"
+      ],
+      "scripts": [
+        "Latin",
+        "Hebrew"
+      ],
+      "artStyle": "Whimsical Watercolor & Colored-Pencil Picture-Book",
+      "udlFeatures": [
+        "rtl",
+        "nikud-vowel-families",
+        "look-alike-letter-cues",
+        "transliteration-toggle",
+        "dyslexia-friendly-multisensory",
+        "offline-concept-sort-why"
+      ],
+      "pedagogicalFraming": "heritage-supplementary",
+      "publicSchoolGuidance": "Authored for voluntary congregational Hebrew schools, Jewish day schools, inclusive early-childhood programs, and families (Grades K-2). Not intended for public-school core curriculum without adaptation.",
+      "reviewStatus": "draft-awaiting-cultural-broker-and-translator",
+      "reviewGateLabel": "Awaiting Cultural Broker & Native Translator Review",
+      "requiredReviewers": [
+        "Jewish Early-Childhood / Congregational Hebrew Educator & Cultural Broker",
+        "Native Hebrew Speaker / Translator & Hebrew Reading Specialist",
+        "Inclusive / Neurodivergent Special Education Reviewer"
+      ]
+    },
+    {
+      "slug": "welcoming_shabbat_hebrew_roots_grade2_4",
+      "path": "allopacks/cultural_traditions/welcoming_shabbat_hebrew_roots_grade2_4.allopack.json",
+      "title": "Welcoming Shabbat & Jewish Values — Hebrew Words and Roots (Shorashim)",
+      "grade_level": "2-4",
+      "traditionGroup": "hebrew",
+      "tradition": "Jewish & Hebrew Heritage",
+      "languages": [
+        "English",
+        "Hebrew"
+      ],
+      "scripts": [
+        "Latin",
+        "Hebrew"
+      ],
+      "artStyle": "Warm Storybook Editorial Gouache",
+      "udlFeatures": [
+        "rtl",
+        "nikud-toggle",
+        "transliteration-toggle",
+        "shorashim-roots",
+        "offline-concept-sort-why"
+      ],
+      "pedagogicalFraming": "heritage-supplementary",
+      "publicSchoolGuidance": "Authored for opt-in congregational Hebrew schools, Jewish day schools, and families (Grades 2-4). In U.S. public schools, keep separate from required core curricula or adapt strictly for objective academic study about world cultures and languages per NCSS C3 Religious Studies guidance.",
+      "reviewStatus": "draft-awaiting-cultural-broker-and-translator",
+      "reviewGateLabel": "Awaiting Cultural Broker & Native Translator Review",
+      "requiredReviewers": [
+        "Rabbi / Jewish Cultural Broker & Congregational Educator",
+        "Native Hebrew Translator & Linguist",
+        "Inclusive Jewish Special Education Specialist"
+      ]
+    },
+    {
+      "slug": "cycles_jewish_year_roots_grade3_5",
+      "path": "allopacks/cultural_traditions/cycles_jewish_year_roots_grade3_5.allopack.json",
+      "title": "Cycles of the Jewish Year — Seasons, Holidays, Music & Hebrew Roots",
+      "grade_level": "3-5",
+      "traditionGroup": "hebrew",
+      "tradition": "Jewish Calendar, Seasons & Hebrew Roots",
+      "languages": [
+        "English",
+        "Hebrew"
+      ],
+      "scripts": [
+        "Latin",
+        "Hebrew"
+      ],
+      "artStyle": "Vibrant Stained-Glass & Papercut Folk-Art",
+      "udlFeatures": [
+        "rtl",
+        "nikud-toggle",
+        "transliteration-toggle",
+        "shorashim-roots",
+        "lunisolar-stem-bridge",
+        "offline-concept-sort-why"
+      ],
+      "pedagogicalFraming": "comparative-academic-and-heritage",
+      "publicSchoolGuidance": "Uses objective, descriptive third-person framing ('In Jewish tradition...') suitable for supplementary Hebrew schools, Jewish day schools, and opt-in comparative calendar/cultural literacy units aligned with NCSS C3 Religious Studies guidance.",
+      "reviewStatus": "draft-awaiting-cultural-broker-and-translator",
+      "reviewGateLabel": "Awaiting Cultural Broker & Native Translator Review",
+      "requiredReviewers": [
+        "Jewish Cultural Broker / Congregational Educator",
+        "Native Hebrew Translator & Hebrew Morphology Specialist"
+      ]
+    },
+    {
+      "slug": "tikkun_olam_jewish_values_hebrew_roots_grade5_7",
+      "path": "allopacks/cultural_traditions/tikkun_olam_jewish_values_hebrew_roots_grade5_7.allopack.json",
+      "title": "Tikkun Olam & Jewish Civic Values — Responsibility, Inclusion & Hebrew Roots",
+      "grade_level": "5-7",
+      "traditionGroup": "hebrew",
+      "tradition": "Jewish Civic Ethics & Hebrew Linguistics",
+      "languages": [
+        "English",
+        "Hebrew"
+      ],
+      "scripts": [
+        "Latin",
+        "Hebrew"
+      ],
+      "artStyle": "Warm Storybook Editorial Gouache",
+      "udlFeatures": [
+        "rtl",
+        "nikud-toggle",
+        "ktiv-male-bridge",
+        "transliteration-toggle",
+        "shorashim-roots",
+        "offline-concept-sort-why"
+      ],
+      "pedagogicalFraming": "comparative-academic-and-heritage",
+      "publicSchoolGuidance": "Framed descriptively ('In Jewish tradition...') for both voluntary B'nei Mitzvah / heritage inclusion programs and opt-in comparative world ethics or heritage-language study aligned with NCSS C3 Religious Studies guidance (teaching about traditions objectively without devotional instruction).",
+      "reviewStatus": "draft-awaiting-cultural-broker-and-translator",
+      "reviewGateLabel": "Awaiting Cultural Broker & Native Translator Review",
+      "requiredReviewers": [
+        "Jewish Civic Ethics Educator / Rabbi (Cultural Broker)",
+        "Native Hebrew Translator & B'nei Mitzvah / Inclusion Educator"
+      ]
+    },
+    {
+      "slug": "meet_arabic_alphabet_sound_families_gradek_2",
+      "path": "allopacks/cultural_traditions/meet_arabic_alphabet_sound_families_gradek_2.allopack.json",
+      "title": "Meet the Arabic Alphabet & Sound Families — Connected Letters, Harakat & Everyday Words",
+      "grade_level": "K-2",
+      "traditionGroup": "arabic",
+      "tradition": "Arabic Heritage & Early Literacy (Neurodivergent-Friendly Decoding)",
+      "languages": [
+        "English",
+        "Arabic"
+      ],
+      "scripts": [
+        "Latin",
+        "Arabic"
+      ],
+      "artStyle": "Tactile Cut-Paper Collage & Stitched-Felt Picture-Book",
+      "udlFeatures": [
+        "rtl",
+        "harakat-vowel-families",
+        "dot-family-cues",
+        "transliteration-toggle",
+        "dyslexia-friendly-multisensory",
+        "offline-concept-sort-why"
+      ],
+      "pedagogicalFraming": "heritage-supplementary",
+      "publicSchoolGuidance": "Authored for voluntary weekend Arabic schools, dual-language elementary classrooms, and families (Grades K-2). In U.S. public schools, suitable for opt-in World Languages or heritage-language literacy units under local district policy.",
+      "reviewStatus": "draft-awaiting-cultural-broker-and-translator",
+      "reviewGateLabel": "Awaiting Cultural Broker & Native Translator Review",
+      "requiredReviewers": [
+        "Arabic Heritage Educator & Cultural Broker",
+        "Native Arabic Translator & Early-Literacy Phonetics Reviewer"
+      ]
+    },
+    {
+      "slug": "arabic_moons_gardens_stories_grade3_5",
+      "path": "allopacks/cultural_traditions/arabic_moons_gardens_stories_grade3_5.allopack.json",
+      "title": "Crescent Moons, Gardens & Stories — Arabic Seasons, Celebrations & Roots",
+      "grade_level": "3-5",
+      "traditionGroup": "arabic",
+      "tradition": "Arabic & Islamic Lunar Calendar, Storytelling & Garden Heritage",
+      "languages": [
+        "English",
+        "Arabic"
+      ],
+      "scripts": [
+        "Latin",
+        "Arabic"
+      ],
+      "artStyle": "Woodblock & Silkscreen Printmaking",
+      "udlFeatures": [
+        "rtl",
+        "harakat-toggle",
+        "transliteration-toggle",
+        "triliteral-jadhr-roots",
+        "lunar-calendar-stem-bridge",
+        "offline-concept-sort-why"
+      ],
+      "pedagogicalFraming": "comparative-academic-and-heritage",
+      "publicSchoolGuidance": "Uses objective, descriptive third-person framing aligned with NCSS C3 Religious Studies guidance; suitable for opt-in Grades 3-5 comparative world cultures, world languages, or heritage Arabic classrooms.",
+      "reviewStatus": "draft-awaiting-cultural-broker-and-translator",
+      "reviewGateLabel": "Awaiting Cultural Broker & Native Translator Review",
+      "requiredReviewers": [
+        "Arabic & Islamic Heritage Cultural Broker",
+        "Native Arabic Translator & Children's Literature Specialist"
+      ]
+    },
+    {
+      "slug": "arabic_roots_hospitality_knowledge_art_grade4_7",
+      "path": "allopacks/cultural_traditions/arabic_roots_hospitality_knowledge_art_grade4_7.allopack.json",
+      "title": "Hospitality, Knowledge & Geometric Art — Arabic Words and Triliteral Roots (Jadhr)",
+      "grade_level": "4-7",
+      "traditionGroup": "arabic",
+      "tradition": "Arabic & Islamic Cultural & Linguistic Traditions",
+      "languages": [
+        "English",
+        "Arabic"
+      ],
+      "scripts": [
+        "Latin",
+        "Arabic"
+      ],
+      "artStyle": "Mediterranean & Middle-Eastern Illuminated Storybook",
+      "udlFeatures": [
+        "rtl",
+        "harakat-toggle",
+        "transliteration-toggle",
+        "triliteral-jadhr-roots",
+        "offline-concept-sort-why"
+      ],
+      "pedagogicalFraming": "comparative-academic",
+      "publicSchoolGuidance": "Framed objectively and descriptively ('Across Arabic-speaking cultures and Islamic historical traditions...') for opt-in K-12 Social Studies, World Languages, and Comparative Cultural Literacy units aligned with NCSS C3 Religious Studies Companion Framework and ACTFL standards — academic study about culture and language, not devotional instruction.",
+      "reviewStatus": "draft-awaiting-cultural-broker-and-translator",
+      "reviewGateLabel": "Awaiting Cultural Broker & Native Translator Review",
+      "requiredReviewers": [
+        "Arabic & Islamic Studies Cultural Broker",
+        "Native Arabic Translator & Semitic Linguistics Reviewer"
+      ]
+    },
+    {
+      "slug": "arabic_science_math_loanwords_grade5_8",
+      "path": "allopacks/cultural_traditions/arabic_science_math_loanwords_grade5_8.allopack.json",
+      "title": "From Sifr to Algebra — How Arabic Words Shaped Science, Math & Navigation",
+      "grade_level": "5-8",
+      "traditionGroup": "arabic",
+      "tradition": "Arabic & Islamic Scientific, Mathematical & Linguistic History",
+      "languages": [
+        "English",
+        "Arabic"
+      ],
+      "scripts": [
+        "Latin",
+        "Arabic"
+      ],
+      "artStyle": "Mid-Century Modern Geometric Scientific Poster",
+      "udlFeatures": [
+        "rtl",
+        "harakat-toggle",
+        "transliteration-toggle",
+        "triliteral-jadhr-roots",
+        "stem-etymology",
+        "offline-concept-sort-why"
+      ],
+      "pedagogicalFraming": "comparative-academic",
+      "publicSchoolGuidance": "100% objective, secular historical and linguistic study aligned with NCSS C3 World History and NGSS Nature of Science (how scholars across Baghdad, Cordoba, India, Greece, and Europe shared mathematical and scientific vocabulary).",
+      "reviewStatus": "draft-awaiting-cultural-broker-and-translator",
+      "reviewGateLabel": "Awaiting Cultural Broker & Native Translator Review",
+      "requiredReviewers": [
+        "History of Science / Arabic Cultural Broker",
+        "Native Arabic Translator & STEM Etymology Reviewer"
+      ]
+    },
+    {
+      "slug": "dharmic_ahimsa_seva_diwali_sanskrit_roots_grade3_6",
+      "path": "allopacks/cultural_traditions/dharmic_ahimsa_seva_diwali_sanskrit_roots_grade3_6.allopack.json",
+      "title": "Ahimsa, Seva & Festival of Lights — Sanskrit & Hindi Roots in South Asian Traditions",
+      "grade_level": "3-6",
+      "traditionGroup": "south-asian",
+      "tradition": "Dharmic & South Asian Cultural/Linguistic Traditions (Hindu, Buddhist, Jain, Sikh)",
+      "languages": [
+        "English",
+        "Hindi"
+      ],
+      "scripts": [
+        "Latin",
+        "Devanagari"
+      ],
+      "artStyle": "Vibrant Madhubani Folk-Art & Botanical Gouache",
+      "udlFeatures": [
+        "devanagari-shirorekha",
+        "transliteration-toggle",
+        "sanskrit-dhatu-roots",
+        "pluralistic-4-traditions",
+        "offline-concept-sort-why"
+      ],
+      "pedagogicalFraming": "comparative-academic",
+      "publicSchoolGuidance": "Objective, descriptive comparative study aligned with NCSS C3 Religious Studies guidance (teaching ABOUT Hindu, Buddhist, Jain, and Sikh shared South Asian ethical vocabulary and Devanagari script without devotional instruction).",
+      "reviewStatus": "draft-awaiting-cultural-broker-and-translator",
+      "reviewGateLabel": "Awaiting Cultural Broker & Native Translator Review",
+      "requiredReviewers": [
+        "South Asian Cultural Brokers Representing Hindu, Buddhist, Jain & Sikh Communities",
+        "Native Hindi Translator & Sanskrit Etymology Specialist"
+      ]
+    },
+    {
+      "slug": "east_asian_lunar_new_year_radicals_grade2_5",
+      "path": "allopacks/cultural_traditions/east_asian_lunar_new_year_radicals_grade2_5.allopack.json",
+      "title": "Lanterns, Harmony & Character Radicals — Mandarin & East Asian Lunar Traditions",
+      "grade_level": "2-5",
+      "traditionGroup": "east-asian",
+      "tradition": "East Asian Cultural, Philosophical & Linguistic Traditions (Mandarin + Lunar New Year Heritage)",
+      "languages": [
+        "English",
+        "Chinese (Simplified)"
+      ],
+      "scripts": [
+        "Latin",
+        "Han (Simplified)"
+      ],
+      "artStyle": "Delicate Sumi-e Ink Wash & Soft Mineral Watercolor",
+      "udlFeatures": [
+        "chinese-radicals",
+        "pinyin-tone-transliteration",
+        "transliteration-toggle",
+        "offline-concept-sort-why"
+      ],
+      "pedagogicalFraming": "comparative-academic",
+      "publicSchoolGuidance": "Objective, descriptive cultural and linguistic study aligned with NCSS C3 and ACTFL World Languages standards; honors diversity across Chinese Chūnjié, Korean Seollal, Vietnamese Tết, and Japanese traditions.",
+      "reviewStatus": "draft-awaiting-cultural-broker-and-translator",
+      "reviewGateLabel": "Awaiting Cultural Broker & Native Translator Review",
+      "requiredReviewers": [
+        "East Asian Cultural Brokers (Chinese, Korean & Vietnamese Community Perspectives)",
+        "Native Mandarin Chinese Translator & Character-Pedagogy Educator"
+      ]
+    },
+    {
+      "slug": "classical_greek_roots_ethics_music_grade5_8",
+      "path": "allopacks/cultural_traditions/classical_greek_roots_ethics_music_grade5_8.allopack.json",
+      "title": "Philoxenia, Sophia & Harmonia — Greek Roots of Civic Ethics, Hospitality & Music",
+      "grade_level": "5-8",
+      "traditionGroup": "greek",
+      "tradition": "Classical Greek, Hellenistic & Mediterranean Civic/Interfaith Heritage",
+      "languages": [
+        "English",
+        "Greek"
+      ],
+      "scripts": [
+        "Latin",
+        "Greek"
+      ],
+      "artStyle": "Terracotta Ceramic & Aegean Fresco Minimalist",
+      "udlFeatures": [
+        "greek-alphabet-cognates",
+        "transliteration-toggle",
+        "academic-morphemes",
+        "offline-concept-sort-why"
+      ],
+      "pedagogicalFraming": "comparative-academic",
+      "publicSchoolGuidance": "100% objective academic study aligned with NCSS C3 World History, CCSS ELA L.5-8.4 (Greek roots), and comparative cultural literacy.",
+      "reviewStatus": "draft-awaiting-cultural-broker-and-translator",
+      "reviewGateLabel": "Awaiting Cultural Broker & Native Translator Review",
+      "requiredReviewers": [
+        "Greek Heritage Cultural Broker & Classics / Mediterranean History Educator",
+        "Native Greek Translator & Etymology Reviewer"
+      ]
+    },
+    {
+      "slug": "swahili_ubuntu_ujamaa_community_grade3_6",
+      "path": "allopacks/cultural_traditions/swahili_ubuntu_ujamaa_community_grade3_6.allopack.json",
+      "title": "Harambee, Ujamaa & Ubuntu — Swahili Prefixes, Oral Stories & East African Community Traditions",
+      "grade_level": "3-6",
+      "traditionGroup": "african",
+      "tradition": "East African Swahili & Pan-African Ubuntu Community Traditions",
+      "languages": [
+        "English",
+        "Swahili"
+      ],
+      "scripts": [
+        "Latin"
+      ],
+      "artStyle": "Bold East African Tingatinga & Kanga Textile Print",
+      "udlFeatures": [
+        "bantu-u-prefix-morphology",
+        "indian-ocean-arabic-cognates",
+        "call-and-response-storytelling",
+        "offline-concept-sort-why"
+      ],
+      "pedagogicalFraming": "comparative-academic",
+      "publicSchoolGuidance": "Objective, descriptive comparative study aligned with NCSS C3 World Geography/Cultures and ACTFL standards — highlighting Swahili Bantu morphology and Indian Ocean Arabic loanword bridges.",
+      "reviewStatus": "draft-awaiting-cultural-broker-and-translator",
+      "reviewGateLabel": "Awaiting Cultural Broker & Native Translator Review",
+      "requiredReviewers": [
+        "East African / Kiswahili Cultural Broker (Kenyan, Tanzanian & Swahili Coast Perspectives)",
+        "Native Kiswahili Translator & Bantu Linguistics Reviewer"
+      ]
+    },
+    {
+      "slug": "indigenous_stewardship_reciprocity_grade3_6",
+      "path": "allopacks/cultural_traditions/indigenous_stewardship_reciprocity_grade3_6.allopack.json",
+      "title": "Three Sisters, Ayni & Seventh Generation — Indigenous Ecological Stewardship & Reciprocity",
+      "grade_level": "3-6",
+      "traditionGroup": "indigenous",
+      "tradition": "Indigenous Ecological Knowledge & Reciprocity (Haudenosaunee, Andean Quechua & Anishinaabe Nations)",
+      "languages": [
+        "English",
+        "Spanish (Latin America)"
+      ],
+      "scripts": [
+        "Latin"
+      ],
+      "artStyle": "Hand-Printed Botanical Linocut & Natural Earth-Pigment Gouache",
+      "udlFeatures": [
+        "specific-named-living-nations",
+        "bilingual-en-es-latam",
+        "ngss-ecosystem-bridge",
+        "offline-concept-sort-why"
+      ],
+      "pedagogicalFraming": "comparative-academic",
+      "publicSchoolGuidance": "Objective, descriptive comparative study aligned with NCSS C3 Framework and NGSS Interdependent Relationships in Ecosystems; explicitly names specific living Nations (Haudenosaunee, Quechua, Anishinaabe) rather than generalizing Indigenous cultures.",
+      "reviewStatus": "draft-awaiting-cultural-broker-and-translator",
+      "reviewGateLabel": "Awaiting Cultural Broker & Native Translator Review",
+      "requiredReviewers": [
+        "Indigenous Cultural Brokers from Named Living Nations (Haudenosaunee, Andean Quechua & Anishinaabe Consultants)",
+        "Native Latin American Spanish Translator & Culturally Sustaining Science Educator"
+      ]
+    },
+    {
+      "slug": "japanese_korean_aesthetics_scripts_grade3_6",
+      "path": "allopacks/cultural_traditions/japanese_korean_aesthetics_scripts_grade3_6.allopack.json",
+      "title": "Wabi-Sabi, Jeong & Hangul Building Blocks — Japanese & Korean Aesthetics, Seasons & Scripts",
+      "grade_level": "3-6",
+      "traditionGroup": "japanese-korean",
+      "tradition": "Japanese & Korean Cultural, Aesthetic & Linguistic Traditions",
+      "languages": [
+        "English",
+        "Japanese",
+        "Korean"
+      ],
+      "scripts": [
+        "Latin",
+        "Hiragana/Katakana/Kanji",
+        "Hangul"
+      ],
+      "artStyle": "Soft Ukiyo-e Woodblock & Korean Minhwa Folk-Painting",
+      "udlFeatures": [
+        "dual-script-ja-ko",
+        "hangul-phonetic-blocks",
+        "transliteration-toggle",
+        "offline-concept-sort-why"
+      ],
+      "pedagogicalFraming": "comparative-academic",
+      "publicSchoolGuidance": "Objective, descriptive comparative study aligned with NCSS C3 Framework and ACTFL World Languages standards; explicitly honors Japan and Korea as two distinct cultures, histories, and language families.",
+      "reviewStatus": "draft-awaiting-cultural-broker-and-translator",
+      "reviewGateLabel": "Awaiting Cultural Broker & Native Translator Review",
+      "requiredReviewers": [
+        "Japanese Heritage & Cultural Broker / Educator",
+        "Korean Heritage & Cultural Broker / Educator",
+        "Native Japanese & Native Korean Translators"
+      ]
+    },
+    {
+      "slug": "persian_nowruz_poetry_gardens_grade4_7",
+      "path": "allopacks/cultural_traditions/persian_nowruz_poetry_gardens_grade4_7.allopack.json",
+      "title": "Nowruz, Poetry & Paradise Gardens — Persian Spring Equinox, Astronomy & Indo-European Roots",
+      "grade_level": "4-7",
+      "traditionGroup": "persian",
+      "tradition": "Persian & Central Asian Cultural, Poetic & Linguistic Traditions (Nowruz Heritage)",
+      "languages": [
+        "English",
+        "Farsi"
+      ],
+      "scripts": [
+        "Latin",
+        "Perso-Arabic (Farsi)"
+      ],
+      "artStyle": "Illuminated Persian Miniature & Turquoise Lapis Tilework",
+      "udlFeatures": [
+        "rtl",
+        "transliteration-toggle",
+        "indo-european-cognates",
+        "equinox-astronomy-bridge",
+        "offline-concept-sort-why"
+      ],
+      "pedagogicalFraming": "comparative-academic",
+      "publicSchoolGuidance": "100% objective cultural, astronomical, and linguistic study aligned with NCSS C3 World Cultures and NGSS Equinox Astronomy; honors diverse nationalities and faiths celebrating Nowruz across West and Central Asia.",
+      "reviewStatus": "draft-awaiting-cultural-broker-and-translator",
+      "reviewGateLabel": "Awaiting Cultural Broker & Native Translator Review",
+      "requiredReviewers": [
+        "Persian / Iranian, Afghan, Kurdish or Central Asian Cultural Broker",
+        "Native Farsi / Dari Translator & Linguist",
+        "NCSS C3 World Cultures / Astronomy Educator"
+      ]
+    },
+    {
+      "slug": "west_african_sankofa_griots_adinkra_grade3_6",
+      "path": "allopacks/cultural_traditions/west_african_sankofa_griots_adinkra_grade3_6.allopack.json",
+      "title": "Sankofa, Griots & Adinkra — West African Visual Proverbs, Music & Oral History",
+      "grade_level": "3-6",
+      "traditionGroup": "west-african",
+      "tradition": "West African Cultural, Oral Literature & Visual Symbol Traditions (Akan, Ewe, Mandé, Wolof)",
+      "languages": [
+        "English",
+        "French"
+      ],
+      "scripts": [
+        "Latin"
+      ],
+      "artStyle": "Bold West African Adinkra Stamped Cloth & Woven Kente Collage",
+      "udlFeatures": [
+        "specific-named-nations",
+        "bilingual-en-fr",
+        "visual-proverb-literacy",
+        "oral-history-bridge",
+        "offline-concept-sort-why"
+      ],
+      "pedagogicalFraming": "comparative-academic",
+      "publicSchoolGuidance": "100% objective cultural, historical, and literary study aligned with NCSS C3 Framework and CCSS ELA; explicitly credits distinct West African nations and languages rather than treating Africa as one culture.",
+      "reviewStatus": "draft-awaiting-cultural-broker-and-translator",
+      "reviewGateLabel": "Awaiting Cultural Broker & Native Translator Review",
+      "requiredReviewers": [
+        "West African Cultural Brokers (Akan/Ghanaian, Mandé/Malian & Wolof/Senegalese Perspectives)",
+        "Native French Translator (Francophone West African Context) & Oral Literature Educator"
+      ]
+    },
+    {
+      "slug": "ethiopian_amharic_geez_fidel_hospitality_grade4_7",
+      "path": "allopacks/cultural_traditions/ethiopian_amharic_geez_fidel_hospitality_grade4_7.allopack.json",
+      "title": "Buna, Fidel & Ancient Manuscripts — Amharic Ge'ez Syllabary, Hospitality & Semitic Cousins",
+      "grade_level": "4-7",
+      "traditionGroup": "ethiopian",
+      "tradition": "Ethiopian & Horn of Africa Ge'ez Script, Manuscript & Hospitality Traditions",
+      "languages": [
+        "English",
+        "Amharic"
+      ],
+      "scripts": [
+        "Latin",
+        "Ge'ez (Ethiopic Fidel)"
+      ],
+      "artStyle": "Ethiopian Illuminated Parchment & Woven Tibeb Border Art",
+      "udlFeatures": [
+        "geez-fidel-abugida",
+        "3-way-semitic-cognates",
+        "transliteration-toggle",
+        "multi-faith-horn-of-africa",
+        "offline-concept-sort-why"
+      ],
+      "pedagogicalFraming": "comparative-academic",
+      "publicSchoolGuidance": "100% objective cultural, linguistic, and historical study aligned with NCSS C3 World Cultures; celebrates Ethiopia and the Horn of Africa’s indigenous African writing system and multi-faith scholarship.",
+      "reviewStatus": "draft-awaiting-cultural-broker-and-translator",
+      "reviewGateLabel": "Awaiting Cultural Broker & Native Translator Review",
+      "requiredReviewers": [
+        "Ethiopian / Eritrean Cultural Broker & Community Educator",
+        "Native Amharic Translator & Ge'ez Script Linguist"
+      ]
+    },
+    {
+      "slug": "pacific_wayfinding_star_compass_stewardship_grade3_6",
+      "path": "allopacks/cultural_traditions/pacific_wayfinding_star_compass_stewardship_grade3_6.allopack.json",
+      "title": "Star Compasses, Aloha ʻĀina & Ocean Voyaging — Pacific Wayfinding & Ecological Stewardship",
+      "grade_level": "3-6",
+      "traditionGroup": "pacific",
+      "tradition": "Polynesian & Pacific Island Wayfinding, Language & Ecological Traditions (Hawaiian, Māori, Samoan, Tahitian)",
+      "languages": [
+        "English",
+        "Hawaiian"
+      ],
+      "scripts": [
+        "Latin"
+      ],
+      "artStyle": "Pacific Tapa Barkcloth (Kapa) & Star-Chart Indigo Gouache",
+      "udlFeatures": [
+        "okina-and-kahako-diacritics",
+        "star-compass-stem-bridge",
+        "ahupuaa-ecosystem-stewardship",
+        "transliteration-toggle",
+        "offline-concept-sort-why"
+      ],
+      "pedagogicalFraming": "comparative-academic",
+      "publicSchoolGuidance": "100% objective cultural, linguistic, and NGSS earth-and-space science study aligned with NCSS C3 Framework; credits specific Pacific nations (Native Hawaiian, Māori, Samoan, Tahitian, Micronesian) in the present tense.",
+      "reviewStatus": "draft-awaiting-cultural-broker-and-translator",
+      "reviewGateLabel": "Awaiting Cultural Broker & Native Translator Review",
+      "requiredReviewers": [
+        "Native Hawaiian (Kānaka Maoli) & Pacific Voyaging Cultural Broker",
+        "Fluent ʻŌlelo Hawaiʻi (Hawaiian) Translator & Polynesian Linguist"
+      ]
+    },
+    {
+      "slug": "celtic_nordic_folklore_calendars_sealora_grade4_7",
+      "path": "allopacks/cultural_traditions/celtic_nordic_folklore_calendars_sealora_grade4_7.allopack.json",
+      "title": "Solstice, Storytelling & Sea-Lore — Celtic & Nordic Languages, Calendars & Everyday English Roots",
+      "grade_level": "4-7",
+      "traditionGroup": "celtic-nordic",
+      "tradition": "Celtic & Nordic Oral Literature, Solstice Calendars & Linguistic Heritage",
+      "languages": [
+        "English",
+        "Irish"
+      ],
+      "scripts": [
+        "Latin"
+      ],
+      "artStyle": "Illuminated Celtic Knotwork & Nordic Woodcut Folk-Art",
+      "udlFeatures": [
+        "irish-fada-accents",
+        "celtic-old-norse-etymology",
+        "solstice-astronomy-bridge",
+        "transliteration-toggle",
+        "offline-concept-sort-why"
+      ],
+      "pedagogicalFraming": "comparative-academic",
+      "publicSchoolGuidance": "100% objective historical, astronomical, and linguistic study aligned with NCSS C3 World History, NGSS Solstice Astronomy, and CCSS ELA word etymology.",
+      "reviewStatus": "draft-awaiting-cultural-broker-and-translator",
+      "reviewGateLabel": "Awaiting Cultural Broker & Native Translator Review",
+      "requiredReviewers": [
+        "Irish / Celtic Cultural Broker & Folklore Educator",
+        "Nordic Studies / Old Norse Cultural & Linguistic Reviewer",
+        "Native Irish (Gaeilge) Translator"
+      ]
+    }
+  ],
+  "plannedTraditions": [
+    {
+      "tradition": "Southeast Asian Monsoon Calendars, Puppets & Scripts (Vietnamese, Thai, Indonesian)",
+      "languages": [
+        "English",
+        "Vietnamese",
+        "Thai"
+      ],
+      "udlFeatures": [
+        "thai-abugida-script",
+        "vietnamese-tone-diacritics",
+        "shadow-puppetry-storytelling"
+      ],
+      "pedagogicalFraming": "comparative-academic",
+      "proposedTopic": "Tết, Songkran & Shadow Puppets — Southeast Asian Scripts, Tones & River Festivals (Grades 3-6)"
+    },
+    {
+      "tradition": "Slavic & Eastern European Folk Arts, Cyrillic Script & Musical Storytelling",
+      "languages": [
+        "English",
+        "Ukrainian",
+        "Polish"
+      ],
+      "udlFeatures": [
+        "cyrillic-alphabet-bridge",
+        "slavic-root-cognates",
+        "geometric-folk-symmetry"
+      ],
+      "pedagogicalFraming": "comparative-academic",
+      "proposedTopic": "Pysanky, Cyrillic & Folk Songs — Slavic Geometry, Seasons & Alphabet Bridges (Grades 3-6)"
+    },
+    {
+      "tradition": "Mesoamerican & Andean Calendars, Mathematics & Living Indigenous Languages (Quechua, Nahuatl, Maya)",
+      "languages": [
+        "English",
+        "Spanish (Latin America)"
+      ],
+      "udlFeatures": [
+        "base-20-zero-math-bridge",
+        "quipu-knotted-records",
+        "english-loanwords-chocolate-tomato"
+      ],
+      "pedagogicalFraming": "comparative-academic",
+      "proposedTopic": "Quipu Knots, Maya Zero & Living Words — Andean & Mesoamerican Math, Astronomy & Loanwords (Grades 4-7)"
+    }
+  ],
+  "reviewStatus": "draft-awaiting-cultural-broker-and-translator",
+  "reviewGateBanner": "Draft Collection — Awaiting Cultural Broker & Native Translator Review: Every AlloPack in this opt-in collection is an AI-assisted draft that has not yet been vetted by a cultural broker from the represented community or a native speaker/translator of the target language(s). Partner with qualified cultural brokers, native translators, and local educators before classroom or community distribution."
+}
