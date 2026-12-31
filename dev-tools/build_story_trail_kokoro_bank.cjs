@@ -24,8 +24,26 @@ const DI_BANK_FILE = path.join(ROOT, 'audio_bank_di_teach.json');
 const STATIC_CUES_FILE = path.join(__dirname, 'story_trail_static_cues_en.json');
 const COMPANION_CLIPS_FILE = path.join(__dirname, 'story_trail_companion_en.json');
 const BIOME_NOTES_FILE = path.join(__dirname, 'story_trail_biome_notes_en.json');
+const WAVE6_CUES_FILE = path.join(__dirname, 'story_trail_wave6_cues_en.json');
+const WAVE7_CUES_FILE = path.join(__dirname, 'story_trail_wave7_cues_en.json');
+const BADGES_GOALS_FILE = path.join(__dirname, 'story_trail_badges_goals_en.json');
 const READ4_9_FILE = path.join(__dirname, 'story_trail_read4_9_en.json');
+const LISTENING_EXT_MATH_SENT_FILE = path.join(__dirname, 'story_trail_listening_ext_math_sent_en.json');
+const LISTENING_EXT_QUESTIONS_FILE = path.join(__dirname, 'story_trail_listening_ext_questions_en.json');
+const READING_TIPS_FILE = path.join(__dirname, 'story_trail_reading_tips_en.json');
+const BOOK_BLURBS_FILE = path.join(__dirname, 'story_trail_book_blurbs_en.json');
+const COTTAGE_GUIDES_FILE = path.join(__dirname, 'story_trail_cottage_guides_en.json');
 const VOCAB_EXTRA_FILE = path.join(__dirname, 'story_trail_vocab_extra_en.json');
+const VOCAB_APPLY_FILE = path.join(__dirname, 'story_trail_vocab_apply_en.json');
+const COGNATES_FILE = path.join(__dirname, 'story_trail_cognates_en.json');
+const TOOL_COACH_FILE = path.join(__dirname, 'story_trail_tool_coach_en.json');
+const RIDDLES_FILE = path.join(__dirname, 'story_trail_riddles_en.json');
+const GLOSSARY_FILE = path.join(__dirname, 'story_trail_glossary_en.json');
+const MORPHEMES_FILE = path.join(__dirname, 'story_trail_morphemes_en.json');
+const MOUTH_EXT_FILE = path.join(__dirname, 'story_trail_mouth_ext_en.json');
+const SYL_FAMILY_FILE = path.join(__dirname, 'story_trail_syl_family_en.json');
+const STRATEGY_TIPS_FILE = path.join(__dirname, 'story_trail_strategy_tips_en.json');
+const CHEERS_FILE = path.join(__dirname, 'story_trail_cheers_en.json');
 const OUT_FILE = path.join(ROOT, 'packets_story_trail_kokoro_bank.js');
 const dictionary = require('../word_sounds_phonemes_en.js');
 const syllableTable = require('../syllable_table_en.js');
@@ -753,6 +771,33 @@ function buildPayload() {
       missingCompanion.push(k);
     }
   });
+  const rawWave6 = readJson(WAVE6_CUES_FILE);
+  const rawWave6Clips = rawWave6 && rawWave6.clips && typeof rawWave6.clips === 'object' ? rawWave6.clips : {};
+  Object.keys(rawWave6Clips).sort().forEach((k) => {
+    if (isAudioUri(rawWave6Clips[k])) {
+      companion[k] = rawWave6Clips[k].trim();
+    } else {
+      missingCompanion.push(k);
+    }
+  });
+  const rawWave7 = readJson(WAVE7_CUES_FILE);
+  const rawWave7Clips = rawWave7 && rawWave7.clips && typeof rawWave7.clips === 'object' ? rawWave7.clips : {};
+  Object.keys(rawWave7Clips).sort().forEach((k) => {
+    if (isAudioUri(rawWave7Clips[k])) {
+      companion[k] = rawWave7Clips[k].trim();
+    } else {
+      missingCompanion.push(k);
+    }
+  });
+  const rawBadgesGoals = readJson(BADGES_GOALS_FILE);
+  const rawBadgesGoalsClips = rawBadgesGoals && rawBadgesGoals.clips && typeof rawBadgesGoals.clips === 'object' ? rawBadgesGoals.clips : {};
+  Object.keys(rawBadgesGoalsClips).sort().forEach((k) => {
+    if (isAudioUri(rawBadgesGoalsClips[k])) {
+      companion[k] = rawBadgesGoalsClips[k].trim();
+    } else {
+      missingCompanion.push(k);
+    }
+  });
 
   const rawRead49 = readJson(READ4_9_FILE);
   const rawPassages = rawRead49 && rawRead49.passages && typeof rawRead49.passages === 'object' ? rawRead49.passages : {};
@@ -771,6 +816,39 @@ function buildPayload() {
       durationsMs: Array.isArray(entry.durationsMs) ? entry.durationsMs : [],
     };
   }
+  const rawMathSentExt = readJson(LISTENING_EXT_MATH_SENT_FILE);
+  const rawMathSentPassages = rawMathSentExt && rawMathSentExt.passages && typeof rawMathSentExt.passages === 'object' ? rawMathSentExt.passages : {};
+  const expectedMathSentIds = [
+    'math13', 'math14', 'math15', 'math16', 'math17', 'math18',
+    'sentence10', 'sentence11', 'sentence12', 'sentence13', 'sentence14', 'sentence15',
+  ];
+  expectedMathSentIds.forEach((pid) => {
+    const entry = rawMathSentPassages[pid];
+    if (!entry || !Array.isArray(entry.clips) || !entry.clips.length || !entry.clips.every(isAudioUri)) {
+      missingRead49.push(pid);
+      return;
+    }
+    listeningExt[pid] = {
+      clips: entry.clips.map((u) => u.trim()),
+      marks: Array.isArray(entry.marks) ? entry.marks : [],
+      durationsMs: Array.isArray(entry.durationsMs) ? entry.durationsMs : [],
+    };
+  });
+
+  const rawExtQuestions = readJson(LISTENING_EXT_QUESTIONS_FILE);
+  const rawExtQClips = rawExtQuestions && rawExtQuestions.clips && typeof rawExtQuestions.clips === 'object' ? rawExtQuestions.clips : {};
+  const rawExtQMarks = rawExtQuestions && rawExtQuestions.marks && typeof rawExtQuestions.marks === 'object' ? rawExtQuestions.marks : {};
+  const listeningQuestionsExt = {};
+  const listeningQuestionsExtAt = {};
+  const missingExtQ = [];
+  Object.keys(rawExtQClips).forEach((sent) => {
+    if (isAudioUri(rawExtQClips[sent])) {
+      listeningQuestionsExt[sent] = rawExtQClips[sent].trim();
+      if (Array.isArray(rawExtQMarks[sent])) listeningQuestionsExtAt[sent] = rawExtQMarks[sent];
+    } else {
+      missingExtQ.push(sent);
+    }
+  });
 
   const vocabDefs = {};
   const vocabExamples = {};
@@ -814,6 +892,162 @@ function buildPayload() {
     else missingMorph.push(clipKey);
   });
 
+  const rawVocabApply = readJson(VOCAB_APPLY_FILE);
+  const rawVocabApplyClips = rawVocabApply && rawVocabApply.clips && typeof rawVocabApply.clips === 'object' ? rawVocabApply.clips : {};
+  const vocabApply = {};
+  const missingVocabApply = [];
+  Object.keys(rawVocabApplyClips).sort().forEach((k) => {
+    if (isAudioUri(rawVocabApplyClips[k])) {
+      vocabApply[k] = rawVocabApplyClips[k].trim();
+    } else {
+      missingVocabApply.push(k);
+    }
+  });
+  const rawCognates = readJson(COGNATES_FILE);
+  const rawCognateClips = rawCognates && rawCognates.clips && typeof rawCognates.clips === 'object' ? rawCognates.clips : {};
+  const missingCognates = [];
+  Object.keys(rawCognateClips).sort().forEach((k) => {
+    if (isAudioUri(rawCognateClips[k])) {
+      vocabApply[k] = rawCognateClips[k].trim();
+    } else {
+      missingCognates.push(k);
+    }
+  });
+  if (!Object.keys(rawCognateClips).length) missingCognates.push('empty');
+
+  const rawToolCoach = readJson(TOOL_COACH_FILE);
+  const rawToolCoachClips = rawToolCoach && rawToolCoach.clips && typeof rawToolCoach.clips === 'object' ? rawToolCoach.clips : {};
+  const toolCoach = {};
+  const missingToolCoach = [];
+  Object.keys(rawToolCoachClips).sort().forEach((k) => {
+    if (isAudioUri(rawToolCoachClips[k])) {
+      toolCoach[k] = rawToolCoachClips[k].trim();
+    } else {
+      missingToolCoach.push(k);
+    }
+  });
+  if (!Object.keys(rawToolCoachClips).length) missingToolCoach.push('empty');
+
+  const rawRiddles = readJson(RIDDLES_FILE);
+  const rawRiddleClips = rawRiddles && rawRiddles.clips && typeof rawRiddles.clips === 'object' ? rawRiddles.clips : {};
+  const riddles = {};
+  const missingRiddles = [];
+  Object.keys(rawRiddleClips).sort().forEach((k) => {
+    if (isAudioUri(rawRiddleClips[k])) {
+      riddles[k] = rawRiddleClips[k].trim();
+    } else {
+      missingRiddles.push(k);
+    }
+  });
+
+  const rawGlossary = readJson(GLOSSARY_FILE);
+  const rawGlossaryClips = rawGlossary && rawGlossary.clips && typeof rawGlossary.clips === 'object' ? rawGlossary.clips : {};
+  const glossary = {};
+  const missingGlossary = [];
+  Object.keys(rawGlossaryClips).sort().forEach((k) => {
+    if (isAudioUri(rawGlossaryClips[k])) {
+      glossary[k] = rawGlossaryClips[k].trim();
+    } else {
+      missingGlossary.push(k);
+    }
+  });
+  const rawMorphemes = readJson(MORPHEMES_FILE);
+  const rawMorphemeClips = rawMorphemes && rawMorphemes.clips && typeof rawMorphemes.clips === 'object' ? rawMorphemes.clips : {};
+  const missingMorphemes = [];
+  Object.keys(rawMorphemeClips).sort().forEach((k) => {
+    if (isAudioUri(rawMorphemeClips[k])) {
+      glossary[k] = rawMorphemeClips[k].trim();
+    } else {
+      missingMorphemes.push(k);
+    }
+  });
+  if (!Object.keys(rawMorphemeClips).length) missingMorphemes.push('empty');
+  const rawMouthExt = readJson(MOUTH_EXT_FILE);
+  const rawMouthExtClips = rawMouthExt && rawMouthExt.clips && typeof rawMouthExt.clips === 'object' ? rawMouthExt.clips : {};
+  const missingMouthExt = [];
+  Object.keys(rawMouthExtClips).sort().forEach((k) => {
+    if (isAudioUri(rawMouthExtClips[k])) {
+      glossary[k] = rawMouthExtClips[k].trim();
+    } else {
+      missingMouthExt.push(k);
+    }
+  });
+  if (!Object.keys(rawMouthExtClips).length) missingMouthExt.push('empty');
+  const rawSylFamily = readJson(SYL_FAMILY_FILE);
+  const rawSylFamilyClips = rawSylFamily && rawSylFamily.clips && typeof rawSylFamily.clips === 'object' ? rawSylFamily.clips : {};
+  const missingSylFamily = [];
+  Object.keys(rawSylFamilyClips).sort().forEach((k) => {
+    if (isAudioUri(rawSylFamilyClips[k])) {
+      glossary[k] = rawSylFamilyClips[k].trim();
+    } else {
+      missingSylFamily.push(k);
+    }
+  });
+  if (!Object.keys(rawSylFamilyClips).length) missingSylFamily.push('empty');
+
+  const rawReadingTips = readJson(READING_TIPS_FILE);
+  const rawReadingTipClips = rawReadingTips && rawReadingTips.clips && typeof rawReadingTips.clips === 'object' ? rawReadingTips.clips : {};
+  const readingTips = {};
+  const missingReadingTips = [];
+  Object.keys(rawReadingTipClips).sort().forEach((k) => {
+    if (isAudioUri(rawReadingTipClips[k])) {
+      readingTips[k] = rawReadingTipClips[k].trim();
+    } else {
+      missingReadingTips.push(k);
+    }
+  });
+  if (!Object.keys(rawReadingTipClips).length) missingReadingTips.push('empty');
+
+  const rawBookBlurbs = readJson(BOOK_BLURBS_FILE);
+  const rawBookBlurbClips = rawBookBlurbs && rawBookBlurbs.clips && typeof rawBookBlurbs.clips === 'object' ? rawBookBlurbs.clips : {};
+  const bookBlurbs = {};
+  const missingBookBlurbs = [];
+  Object.keys(rawBookBlurbClips).sort().forEach((k) => {
+    if (isAudioUri(rawBookBlurbClips[k])) {
+      bookBlurbs[k] = rawBookBlurbClips[k].trim();
+    } else {
+      missingBookBlurbs.push(k);
+    }
+  });
+  if (!Object.keys(rawBookBlurbClips).length) missingBookBlurbs.push('empty');
+
+  const rawCottageGuides = readJson(COTTAGE_GUIDES_FILE);
+  const rawCottageGuideClips = rawCottageGuides && rawCottageGuides.clips && typeof rawCottageGuides.clips === 'object' ? rawCottageGuides.clips : {};
+  const cottageGuides = {};
+  const missingCottageGuides = [];
+  Object.keys(rawCottageGuideClips).sort().forEach((k) => {
+    if (isAudioUri(rawCottageGuideClips[k])) {
+      cottageGuides[k] = rawCottageGuideClips[k].trim();
+    } else {
+      missingCottageGuides.push(k);
+    }
+  });
+  if (!Object.keys(rawCottageGuideClips).length) missingCottageGuides.push('empty');
+
+  const rawStrategyTips = readJson(STRATEGY_TIPS_FILE);
+  const rawStrategyClips = rawStrategyTips && rawStrategyTips.clips && typeof rawStrategyTips.clips === 'object' ? rawStrategyTips.clips : {};
+  const strategyTips = {};
+  const missingStrategyTips = [];
+  Object.keys(rawStrategyClips).sort().forEach((k) => {
+    if (isAudioUri(rawStrategyClips[k])) {
+      strategyTips[k] = rawStrategyClips[k].trim();
+    } else {
+      missingStrategyTips.push(k);
+    }
+  });
+  const rawCheers = readJson(CHEERS_FILE);
+  const rawCheerClips = rawCheers && rawCheers.clips && typeof rawCheers.clips === 'object' ? rawCheers.clips : {};
+  const cheers = {};
+  const missingCheers = [];
+  Object.keys(rawCheerClips).sort().forEach((k) => {
+    if (isAudioUri(rawCheerClips[k])) {
+      cheers[k] = rawCheerClips[k].trim();
+    } else {
+      missingCheers.push(k);
+    }
+  });
+  if (!Object.keys(rawCheerClips).length) missingCheers.push('empty');
+
   if (missingWords.length) {
     throw new Error('Missing Kokoro word recordings: ' + missingWords.join(', '));
   }
@@ -826,6 +1060,9 @@ function buildPayload() {
   if (missingRead49.length) {
     throw new Error('Missing pre-recorded read4-9 clips: ' + missingRead49.join(', '));
   }
+  if (missingExtQ.length || !Object.keys(listeningQuestionsExt).length) {
+    throw new Error('Missing pre-recorded listeningQuestionsExt clips: ' + (missingExtQ.join(', ') || 'empty'));
+  }
   if (missingVocab.length) {
     throw new Error('Missing pre-recorded vocab clips: ' + missingVocab.join(', '));
   }
@@ -834,6 +1071,45 @@ function buildPayload() {
   }
   if (missingMorph.length) {
     throw new Error('Missing pre-recorded morphology clips: ' + missingMorph.join(', '));
+  }
+  if (missingVocabApply.length || !Object.keys(vocabApply).length) {
+    throw new Error('Missing pre-recorded vocab_apply clips: ' + (missingVocabApply.join(', ') || 'empty'));
+  }
+  if (missingCognates.length) {
+    throw new Error('Missing pre-recorded cognate bridge clips: ' + missingCognates.join(', '));
+  }
+  if (missingToolCoach.length) {
+    throw new Error('Missing pre-recorded toolCoach clips: ' + missingToolCoach.join(', '));
+  }
+  if (missingRiddles.length || !Object.keys(riddles).length) {
+    throw new Error('Missing pre-recorded riddle clips: ' + (missingRiddles.join(', ') || 'empty'));
+  }
+  if (missingGlossary.length || !Object.keys(glossary).length) {
+    throw new Error('Missing pre-recorded glossary clips: ' + (missingGlossary.join(', ') || 'empty'));
+  }
+  if (missingMorphemes.length) {
+    throw new Error('Missing pre-recorded morpheme clips: ' + missingMorphemes.join(', '));
+  }
+  if (missingMouthExt.length) {
+    throw new Error('Missing pre-recorded extended mouth-cue clips: ' + missingMouthExt.join(', '));
+  }
+  if (missingSylFamily.length) {
+    throw new Error('Missing pre-recorded syllable/family clips: ' + missingSylFamily.join(', '));
+  }
+  if (missingStrategyTips.length || !Object.keys(strategyTips).length) {
+    throw new Error('Missing pre-recorded strategyTips clips: ' + (missingStrategyTips.join(', ') || 'empty'));
+  }
+  if (missingCheers.length) {
+    throw new Error('Missing pre-recorded cheer clips: ' + missingCheers.join(', '));
+  }
+  if (missingReadingTips.length) {
+    throw new Error('Missing pre-recorded readingTips clips: ' + missingReadingTips.join(', '));
+  }
+  if (missingBookBlurbs.length) {
+    throw new Error('Missing pre-recorded bookBlurbs clips: ' + missingBookBlurbs.join(', '));
+  }
+  if (missingCottageGuides.length) {
+    throw new Error('Missing pre-recorded cottageGuides clips: ' + missingCottageGuides.join(', '));
   }
 
   const sentences = Object.fromEntries(Object.entries(PHONICS_SENTENCE_CLIPS).map(([w, clip]) => [w, rawDi.metadata[clip].text]));
@@ -855,10 +1131,21 @@ function buildPayload() {
       companion,
       vocabDefs,
       vocabExamples,
+      vocabApply,
+      toolCoach,
+      riddles,
+      glossary,
+      strategyTips,
+      cheers,
       wordSentences,
       morphExplains,
       listening: library.clips,
       listeningExt,
+      listeningQuestionsExt,
+      listeningQuestionsExtAt,
+      readingTips,
+      bookBlurbs,
+      cottageGuides,
       ...readNarration(),
     },
     stats: {
@@ -874,6 +1161,15 @@ function buildPayload() {
       companion: Object.keys(companion).length,
       vocabDefs: Object.keys(vocabDefs).length,
       vocabExamples: Object.keys(vocabExamples).length,
+      vocabApply: Object.keys(vocabApply).length,
+      toolCoach: Object.keys(toolCoach).length,
+      riddles: Object.keys(riddles).length,
+      glossary: Object.keys(glossary).length,
+      strategyTips: Object.keys(strategyTips).length,
+      cheers: Object.keys(cheers).length,
+      readingTips: Object.keys(readingTips).length,
+      bookBlurbs: Object.keys(bookBlurbs).length,
+      cottageGuides: Object.keys(cottageGuides).length,
       wordSentences: Object.keys(wordSentences).length,
       morphExplains: Object.keys(morphExplains).length,
     },
@@ -888,15 +1184,24 @@ function makeBundles(payload, primary, support) {
   const extra = {
     listening: { listening: payload.listening,
       listeningQuestions: payload.listeningQuestions, listeningQuestionsAt: payload.listeningQuestionsAt },
-    listening_ext: { listeningExt: payload.listeningExt },
+    listening_ext: { listeningExt: payload.listeningExt,
+      listeningQuestionsExt: payload.listeningQuestionsExt,
+      listeningQuestionsExtAt: payload.listeningQuestionsExtAt,
+      readingTips: payload.readingTips,
+      bookBlurbs: payload.bookBlurbs,
+      cottageGuides: payload.cottageGuides },
     books: { books: payload.books, booksAt: payload.booksAt,
       questions: payload.questions, questionsAt: payload.questionsAt },
     harbor: { harbor: payload.harbor, harborAt: payload.harborAt },
     readback: { readback: payload.readback, readbackAt: payload.readbackAt },
     sounds: { guides: payload.guides, syllables: payload.syllables },
     companion: { companion: payload.companion },
+    vocab_apply: { vocabApply: payload.vocabApply, toolCoach: payload.toolCoach },
+    riddles: { riddles: payload.riddles },
+    glossary: { glossary: payload.glossary },
     examples: { wordSentences: payload.wordSentences, vocabDefs: payload.vocabDefs,
       vocabExamples: payload.vocabExamples, morphExplains: payload.morphExplains,
+      strategyTips: payload.strategyTips, cheers: payload.cheers,
       moments: payload.moments, momentsAt: payload.momentsAt }
   };
   const trail = require(ENGINE_FILE);

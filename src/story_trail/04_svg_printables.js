@@ -2719,7 +2719,7 @@
     return g;
   }
 
-  function buildVocabScaffoldEl(doc, trial, mode, follow, homeLang) {
+  function buildVocabScaffoldEl(doc, trial, mode, follow, homeLang, playMorpheme, playCognate, playWord) {
     var box = htmlEl(doc, 'div', 'st-vocab-scaffold');
     box.setAttribute('data-st-vocab-scaffold', mode === 'solved' ? 'solved' : 'retry');
     var defTxt = cleanStr(trial && trial.vocabDef, 160);
@@ -2727,14 +2727,8 @@
     if (mode === 'solved') {
       var mParts = MORPH_PARTS_BY_WORD[String(trial && trial.word || '').toLowerCase()];
       if (trial.standardMeaning !== false && mParts && mParts.length) {
-        var mpRow = htmlEl(doc, 'div', 'st-morph-parts');
-        mpRow.setAttribute('data-st-morph-parts', '1');
-        mpRow.appendChild(htmlEl(doc, 'span', 'st-sound-caption', 'Word parts:'));
-        mParts.forEach(function (part, idx) {
-          if (idx > 0) mpRow.appendChild(htmlEl(doc, 'span', 'st-map-sep', '+'));
-          mpRow.appendChild(htmlEl(doc, 'span', 'st-sound-tile', part));
-        });
-        box.appendChild(mpRow);
+        var mpRow = buildInteractiveMorphPartsEl(doc, mParts, playMorpheme ? { playMorpheme: playMorpheme } : undefined);
+        if (mpRow) box.appendChild(mpRow);
       }
       var reading = follow && trial.standardMeaning && vocabularyReading(trial.word);
       if (reading) follow(box, trial, false, reading.meaning, 'Meaning');
@@ -2749,7 +2743,15 @@
         var cogEl = htmlEl(doc, 'p', 'st-bilingual-line st-vocab-cognate', 'Cognate (' + cog.label + '): ' + cog.cognate);
         cogEl.setAttribute('lang', cog.lang);
         cogEl.setAttribute('data-st-vocab-cognate', '1');
+        cogEl.setAttribute('data-st-cognate-word', String(trial && trial.word || '').trim().toLowerCase());
+        var scafCogBtn = buildCognateHearBtn(doc, trial && trial.word, playCognate);
+        if (scafCogBtn) { cogEl.appendChild(doc.createTextNode(' ')); cogEl.appendChild(scafCogBtn); }
         box.appendChild(cogEl);
+      }
+      var wWeb = getVocabWordWeb(trial && trial.word);
+      if (wWeb) {
+        var scafWebEl = buildVocabWordWebEl(doc, wWeb, { playWord: playWord });
+        if (scafWebEl) box.appendChild(scafWebEl);
       }
     } else if (trial && trial.meaningOnly) {
       box.appendChild(htmlEl(doc, 'p', 'st-copy', trial.spellingOnly ?
@@ -6061,6 +6063,49 @@
       blendBtn.setAttribute('data-st-blend-seq', '1');
       blendBtn.addEventListener('click', function () { onBlendAll(word, tileBtns, blendBtn); });
       wrap.appendChild(blendBtn);
+    }
+    if (parts.length >= 2) {
+      var slideTimers = [];
+      function clearSlideTimers() {
+        var wRef = doc.defaultView;
+        while (slideTimers.length) {
+          var tid = slideTimers.pop();
+          if (wRef && typeof wRef.clearTimeout === 'function') wRef.clearTimeout(tid);
+        }
+      }
+      var slideBtn = htmlEl(doc, 'button', 'st-audio-btn st-slide-blend-btn', 'Slide & blend');
+      slideBtn.type = 'button';
+      slideBtn.setAttribute('data-st-slide-blend', '1');
+      slideBtn.setAttribute('aria-label', isTrain ? 'Slide across sound boxes to blend' : ('Slide and blend ' + word));
+      slideBtn.addEventListener('click', function () {
+        clearSlideTimers();
+        var wRef = doc.defaultView;
+        var calmOn = !!(wrap.closest && wrap.closest('[data-st-calm="1"], [data-st-reduced-motion="1"]'));
+        var prefRed = !!(wRef && typeof wRef.matchMedia === 'function' && wRef.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        if (calmOn || prefRed) {
+          tileBtns.forEach(function (t) { t.setAttribute('data-st-box-active', '1'); });
+          wrap.setAttribute('data-st-slide-state', 'blended');
+        } else {
+          tileBtns.forEach(function (t, idx) { t.setAttribute('data-st-box-active', idx === 0 ? '1' : '0'); });
+          wrap.setAttribute('data-st-slide-state', 'sweeping');
+          if (wRef && typeof wRef.setTimeout === 'function') {
+            tileBtns.forEach(function (_, idx) {
+              if (idx === 0) return;
+              var tStep = wRef.setTimeout(function () {
+                if (!wrap.isConnected) return;
+                tileBtns.forEach(function (tb, n) { tb.setAttribute('data-st-box-active', n <= idx ? '1' : '0'); });
+                if (idx === tileBtns.length - 1) wrap.setAttribute('data-st-slide-state', 'blended');
+              }, idx * 170);
+              slideTimers.push(tStep);
+            });
+          } else {
+            tileBtns.forEach(function (t) { t.setAttribute('data-st-box-active', '1'); });
+            wrap.setAttribute('data-st-slide-state', 'blended');
+          }
+        }
+        if (typeof onBlendAll === 'function') onBlendAll(word, tileBtns, slideBtn);
+      });
+      wrap.appendChild(slideBtn);
     }
     var quiet=tiles.filter(function (tile) { return !tile.sounds.length; });
     if (quiet.length) {
@@ -11958,6 +12003,32 @@
     if (c.kind === 'signal') return 'What does the signal mean?';
     return (c.subject === 'phonics' ? 'Word parts' : c.subject === 'vocab' ? 'Word study' : 'Number patterns') + ' · ' + c.word;
   }
+  function getReviewGardenSummary(cottageState) {
+    var rawGarden = cottageState && Array.isArray(cottageState.reviewGarden)
+      ? cottageState.reviewGarden
+      : (Array.isArray(cottageState) ? cottageState : []);
+    var plants = normalizeGarden(rawGarden);
+    var stageCounts = { 0: 0, 1: 0, 2: 0 };
+    var duePlants = [];
+    plants.forEach(function (c) {
+      if (c.stage >= 0 && c.stage <= 2) stageCounts[c.stage] += 1;
+      if (reviewReady(c)) duePlants.push(c);
+    });
+    var previewItems = duePlants.slice(0, 3).map(function (c) {
+      return {
+        id: c.id,
+        subject: c.subject,
+        stage: c.stage,
+        label: reviewLabel(c)
+      };
+    });
+    return {
+      totalCount: plants.length,
+      dueCount: duePlants.length,
+      previewItems: previewItems,
+      stageCounts: stageCounts
+    };
+  }
   function reviewNote(c) {
     var r = c.last;
     if (!r) return 'No later check yet.';
@@ -12389,8 +12460,110 @@
       '</article></main></body></html>';
   }
 
+  var TRAIL_GOALS = [
+    {
+      id: 'sound-check',
+      label: 'Try one tricky sound',
+      celebration: 'You listened closely and tackled tricky sounds on your walk!'
+    },
+    {
+      id: 'visual-helper',
+      label: 'Use a visual helper',
+      celebration: 'You used pictures and visual helpers like a steady problem-solver!'
+    },
+    {
+      id: 'steady-voice',
+      label: 'Read with a steady voice',
+      celebration: 'You kept a calm, steady reading voice all along the trail!'
+    },
+    {
+      id: 'calm-breath',
+      label: 'Take a calm breath when stuck',
+      celebration: 'You paused, breathed, and stayed kind to yourself whenever a step felt tough!'
+    }
+  ];
+  var TRAIL_GOAL_BY_ID = Object.create(null);
+  TRAIL_GOALS.forEach(function (g) { TRAIL_GOAL_BY_ID[g.id] = g; });
+
+  var BADGE_GOAL_AUDIO_LINES = {};
+  STORY_BADGES.forEach(function (b) {
+    if (!b || !b.id) return;
+    var descTxt = String(b.desc || '').trim();
+    var tail = descTxt && !/[.!?]$/.test(descTxt) ? '.' : '';
+    BADGE_GOAL_AUDIO_LINES['badge:' + b.id] = b.label + ' badge! ' + descTxt + tail;
+  });
+  TRAIL_GOALS.forEach(function (g) {
+    if (!g || !g.id) return;
+    var gLbl = String(g.label || '').trim();
+    var gTail = gLbl && !/[.!?]$/.test(gLbl) ? '.' : '';
+    BADGE_GOAL_AUDIO_LINES['goal:' + g.id] = "Today's trail goal: " + gLbl + gTail;
+  });
+
+  function normalizeTrailGoal(raw) {
+    if (typeof raw !== 'string') return '';
+    var k = cleanStr(raw, 32).toLowerCase();
+    return (!k || PROTO_BLOCK[k] || !TRAIL_GOAL_BY_ID[k]) ? '' : k;
+  }
+
+  function getTrailGoalMeta(id) {
+    var k = normalizeTrailGoal(id);
+    return k ? TRAIL_GOAL_BY_ID[k] : null;
+  }
+
+  var BOOK_REACTIONS = [
+    { id: 'loved', label: 'Loved this story', badge: '\u2665 Loved this story' },
+    { id: 'new-word', label: 'Learned a new word', badge: '\u2726 Learned a new word' },
+    { id: 'read-again', label: 'Want to read again', badge: '\u21bb Want to read again' }
+  ];
+  var BOOK_REACTION_BY_ID = Object.create(null);
+  BOOK_REACTIONS.forEach(function (r) { BOOK_REACTION_BY_ID[r.id] = r; });
+
+  function getBookReactionMeta(id) {
+    if (typeof id !== 'string') return null;
+    var k = cleanStr(id, 24).toLowerCase();
+    return (!k || PROTO_BLOCK[k] || !BOOK_REACTION_BY_ID[k]) ? null : BOOK_REACTION_BY_ID[k];
+  }
+
+  function normalizeBookReactions(raw) {
+    var out = Object.create(null);
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+    Object.keys(raw).forEach(function (k) {
+      if (typeof k !== 'string' || PROTO_BLOCK[k]) return;
+      var validKey = false;
+      if (k.indexOf('book:') === 0) validKey = !!storyChoice(k.slice(5));
+      else if (k.indexOf('sound:') === 0) {
+        var sid = k.slice(6);
+        validKey = !PROTO_BLOCK[sid] && Object.prototype.hasOwnProperty.call(SOUND_STORIES, sid) && !!SOUND_STORIES[sid];
+      }
+      if (!validKey) return;
+      var meta = getBookReactionMeta(raw[k]);
+      if (!meta) return;
+      out[k] = meta.id;
+    });
+    return out;
+  }
+
+  function normalizeBookBookmarks(raw) {
+    var out = Object.create(null);
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+    Object.keys(raw).forEach(function (k) {
+      if (typeof k !== 'string' || PROTO_BLOCK[k]) return;
+      var validKey = false;
+      if (k.indexOf('book:') === 0) validKey = !!storyChoice(k.slice(5));
+      else if (k.indexOf('sound:') === 0) {
+        var sid = k.slice(6);
+        validKey = !PROTO_BLOCK[sid] && Object.prototype.hasOwnProperty.call(SOUND_STORIES, sid) && !!SOUND_STORIES[sid];
+      }
+      if (!validKey) return;
+      var pg = Number(raw[k]);
+      if (!isFinite(pg) || Math.floor(pg) !== pg || pg < 0 || pg > 2) return;
+      out[k] = pg;
+    });
+    return out;
+  }
+
   function normalizeCottageObj(parsed) {
-    var empty = { placed: Object.create(null), unlockedIds: [], unlockedRooms: { porch: false, observatory: false }, lifetimeMasteredWords: [], lifetimeSubjects: [], lifetimeVisitors: [], earnedBadgeIds: [], day: 1, log: [], companion: 'pip', accessory: 'none', wallPalette: 'parchment', weatherPref: 'auto', seasonPref: 'auto', seasonsSeen: [], crossovers: [], postcards: [], morphBuilt: [], festivalVisited: false, lastRoute: [], dimmedIds: [], memories: Object.create(null), completedStories: [], visitedStops: Object.create(null), completedRoutes: [], landmarkStats: Object.create(null), progressEntries: [], smoothStars: Object.create(null), dailyCozy: null, branchHistory: [], zines: [], activeSeconds: 0, weeklyLog: Object.create(null) };
+    var empty = { placed: Object.create(null), unlockedIds: [], unlockedRooms: { porch: false, observatory: false }, lifetimeMasteredWords: [], lifetimeSubjects: [], lifetimeVisitors: [], earnedBadgeIds: [], day: 1, log: [], companion: 'pip', accessory: 'none', wallPalette: 'parchment', weatherPref: 'auto', seasonPref: 'auto', seasonsSeen: [], crossovers: [], postcards: [], morphBuilt: [], festivalVisited: false, lastRoute: [], dimmedIds: [], memories: Object.create(null), completedStories: [], visitedStops: Object.create(null), completedRoutes: [], landmarkStats: Object.create(null), progressEntries: [], smoothStars: Object.create(null), bookBookmarks: Object.create(null), bookReactions: Object.create(null), trailGoal: '', moodCheckIn: '', dailyCozy: null, branchHistory: [], zines: [], activeSeconds: 0, weeklyLog: Object.create(null) };
     empty.neighbors = Object.create(null);
     empty.reviewGarden = [];
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return empty;
@@ -12452,7 +12625,8 @@
     var companion = COMPANION_BY_ID[parsed.companion] ? parsed.companion : 'pip';
     var accessory = ACCESSORY_BY_ID[parsed.accessory] ? parsed.accessory : 'none';
     var wallPalette = WALL_BY_ID[parsed.wallPalette] ? parsed.wallPalette : 'parchment';
-    var validSky = WEATHER_MOODS.some(function (m) { return m.id === parsed.weatherPref; });
+    var validSky = (typeof parsed.weatherPref === 'string' && !PROTO_BLOCK[parsed.weatherPref]) &&
+      (WEATHER_MOODS.some(function (m) { return m.id === parsed.weatherPref; }) || !!VALLEY_WEATHER_BY_ID[parsed.weatherPref]);
     var weatherPref = validSky ? parsed.weatherPref : 'auto';
     var seasonPref = (parsed.seasonPref && SEASON_BY_ID[parsed.seasonPref]) ? parsed.seasonPref : 'auto';
     var seasonsSeen = [];
@@ -12619,7 +12793,7 @@
         zines.push(normZ);
       });
     }
-    var outObj = { placed: placed, unlockedIds: unlocked, unlockedRooms: unlockedRooms, lifetimeMasteredWords: lifetimeMasteredWords, lifetimeSubjects: lifetimeSubjects, lifetimeVisitors: lifetimeVisitors, earnedBadgeIds: earnedBadgeIds, day: Math.max(1, Number(parsed.day) || 1), log: log, companion: companion, accessory: accessory, wallPalette: wallPalette, weatherPref: weatherPref, seasonPref: seasonPref, seasonsSeen: seasonsSeen, crossovers: crossovers, postcards: postcards, morphBuilt: morphBuilt, festivalVisited: festivalVisited, lastRoute: lastRoute, dimmedIds: dimmedIds, memories: memories, completedStories: completedStories, visitedStops: visitedStops, completedRoutes: completedRoutes, landmarkStats: landmarkStats, progressEntries: progressEntries, smoothStars: smoothStars, dailyCozy: dailyCozy, branchHistory: branchHistory, zines: zines,
+    var outObj = { placed: placed, unlockedIds: unlocked, unlockedRooms: unlockedRooms, lifetimeMasteredWords: lifetimeMasteredWords, lifetimeSubjects: lifetimeSubjects, lifetimeVisitors: lifetimeVisitors, earnedBadgeIds: earnedBadgeIds, day: Math.max(1, Number(parsed.day) || 1), log: log, companion: companion, accessory: accessory, wallPalette: wallPalette, weatherPref: weatherPref, seasonPref: seasonPref, seasonsSeen: seasonsSeen, crossovers: crossovers, postcards: postcards, morphBuilt: morphBuilt, festivalVisited: festivalVisited, lastRoute: lastRoute, dimmedIds: dimmedIds, memories: memories, completedStories: completedStories, visitedStops: visitedStops, completedRoutes: completedRoutes, landmarkStats: landmarkStats, progressEntries: progressEntries, smoothStars: smoothStars, bookBookmarks: normalizeBookBookmarks(parsed.bookBookmarks), bookReactions: normalizeBookReactions(parsed.bookReactions), trailGoal: normalizeTrailGoal(parsed.trailGoal), moodCheckIn: normalizeMoodCheckIn(parsed.moodCheckIn), dailyCozy: dailyCozy, branchHistory: branchHistory, zines: zines,
       reviewGarden: normalizeGarden(parsed.reviewGarden),
       neighbors: neighborsNorm, earned: normalizeEarnedTrail(parsed.earned),
       activeSeconds: Math.max(0, Math.round(Number(parsed.activeSeconds) || 0)),
@@ -12629,7 +12803,45 @@
     return outObj;
   }
 
-  function getLivingValleyContinuityLine(cottageState, visitorId, sceneId) {
+  var LIVING_VALLEY_AUDIO_LINES = {
+    cora_mina_pennant: 'Cora spotted Mina\u2019s gold pennant gleaming across the bay from the lighthouse gallery!',
+    cora_mina_whistle: 'Cora heard the crisp two-toot reply to Mina\u2019s brass whistle echoing up the cliff!',
+    cora_bram_bell: 'Cora says Bram\u2019s bright harbor bell carried all the way out to the lighthouse point.',
+    oren_bram_chime: 'Oren heard Bram\u2019s gentle meadow chime drifting past the bakery oven while kneading loaves.',
+    oren_bram_bell: 'Oren smiled when Bram\u2019s bright harbor bell rang right as the scones came out warm.',
+    oren_linden: 'Oren tucked a jar of Linden\u2019s golden clover honey right beside today\u2019s warm bread!',
+    tessa_linden: 'Tessa noticed Linden\u2019s meadow bees visiting the moonflower buds after your honey errand.',
+    tessa_oren: 'Tessa shared a slice of Oren\u2019s picnic treat on the greenhouse bench this morning.',
+    linden_tessa: 'Linden admired Tessa\u2019s moonflower ribbons swaying beside the clover hives.',
+    linden_bram: 'Linden says the meadow bees hummed right in time with Bram\u2019s gentle chime.',
+    bram_cora: 'Bram checked the tower clock against Cora\u2019s steady lighthouse signal over the bay.',
+    bram_mina: 'Bram heard Mina\u2019s ferry pull in right on the half hour from the clock tower.',
+    mina_cora_winks: 'Mina\u2019s ferry crew waved back at Cora\u2019s three friendly lighthouse winks along the pier.',
+    mina_cora_sweep: 'Mina says Cora\u2019s starlight lighthouse sweep guided the ferry cleanly into its berth.',
+    mina_bram: 'Mina heard Bram\u2019s bright harbor bell ringing clearly over the misty dock.',
+    branch_blackberry_jam: 'Neighbors along the lane are still talking about Oren\u2019s sweet blackberry jam picnic!',
+    branch_cinnamon_scones: 'A cozy scent of Oren\u2019s cinnamon oat scones still lingers near the village gate.',
+    branch_gold_pennant: 'Sailors down by the harbor still remember your bright gold pennant waving above the mist.',
+    branch_brass_whistle: 'A cheerful memory of Mina\u2019s brass harbor whistle carries along the coastal breeze.',
+    branch_meadow_chime: 'Bram\u2019s gentle meadow chime still rings softly across every cottage rooftop at dusk.',
+    branch_harbor_bell: 'Bram\u2019s gleaming harbor bell greets every ferry crossing the sparkling bay.',
+    branch_moss_ribbon: 'Tessa\u2019s moonflowers look extra bright in the soft moss ribbons you tied.',
+    branch_sketch_tags: 'Neighbors keep stopping to read the moonflower sketch tags you made with Tessa.',
+    branch_clover_crowns: 'Golden honey jars crowned with Linden\u2019s dried clover sprigs sit on cottage shelves across the valley.',
+    branch_beeswax_wraps: 'Linden\u2019s sunny beeswax-wrapped honey jars keep every neighbor\u2019s pantry glowing.',
+    branch_three_winks: 'Boats across the bay still blink back at Cora\u2019s three friendly lighthouse winks.',
+    branch_steady_sweep: 'Cora\u2019s long starlight lighthouse sweep guides travelers cleanly from cliff to shore.',
+    item_porch_lantern: 'Your companion noticed your Harbor Porch Lantern glowing warmly along the cottage steps.',
+    item_brass_telescope: 'Your companion peeked through your Harbor Brass Telescope toward the distant lighthouse beam.',
+    item_copper_kettle: 'Your companion listened to your Copper Tea Kettle singing quietly on the stone hearth.',
+    item_honey_pot: 'Your companion spotted your Clover Honey Pot from Linden\u2019s meadow shining by the hearth.',
+    item_bridge_bell: 'Your companion gave your Timber Bridge Brass Bell a cheerful tap on the porch.',
+    item_beacon_prism: 'Your companion watched twilight rainbows dance across the loft from your Starlight Beacon Prism.',
+    item_mill_clock: 'Your companion checked the cozy tick of your Millwheel Wall Clock before packing the satchel.',
+    item_brass_lamp: 'Your companion trimmed your Brass Reading Lamp so our trail notebook shines brightly.'
+  };
+
+  function lookupLivingValleyContinuity(cottageState, visitorId, sceneId) {
     var st = normalizeCottageObj(cottageState);
     var vid = cleanStr(visitorId || '', 24).toLowerCase();
     var sid = cleanStr(sceneId || '', 24).toLowerCase();
@@ -12641,32 +12853,35 @@
       var rec = st.placed[z];
       if (rec && rec.itemId) placedItems[rec.itemId] = true;
     });
+    function hitByKey(k) {
+      return { key: k, text: LIVING_VALLEY_AUDIO_LINES[k] };
+    }
     if (vid === 'cora' || sid === 'lighthouse') {
-      if (branches['gold-pennant']) return 'Cora spotted Mina\u2019s gold pennant gleaming across the bay from the lighthouse gallery!';
-      if (branches['brass-whistle']) return 'Cora heard the crisp two-toot reply to Mina\u2019s brass whistle echoing up the cliff!';
-      if (branches['harbor-bell']) return 'Cora says Bram\u2019s bright harbor bell carried all the way out to the lighthouse point.';
+      if (branches['gold-pennant']) return hitByKey('cora_mina_pennant');
+      if (branches['brass-whistle']) return hitByKey('cora_mina_whistle');
+      if (branches['harbor-bell']) return hitByKey('cora_bram_bell');
     }
     if (vid === 'oren' || sid === 'brook') {
-      if (branches['meadow-chime']) return 'Oren heard Bram\u2019s gentle meadow chime drifting past the bakery oven while kneading loaves.';
-      if (branches['harbor-bell']) return 'Oren smiled when Bram\u2019s bright harbor bell rang right as the scones came out warm.';
-      if (branches['clover-crowns'] || branches['beeswax-wraps']) return 'Oren tucked a jar of Linden\u2019s golden clover honey right beside today\u2019s warm bread!';
+      if (branches['meadow-chime']) return hitByKey('oren_bram_chime');
+      if (branches['harbor-bell']) return hitByKey('oren_bram_bell');
+      if (branches['clover-crowns'] || branches['beeswax-wraps']) return hitByKey('oren_linden');
     }
     if (vid === 'tessa' || sid === 'garden') {
-      if (branches['clover-crowns'] || branches['beeswax-wraps']) return 'Tessa noticed Linden\u2019s meadow bees visiting the moonflower buds after your honey errand.';
-      if (branches['blackberry-jam'] || branches['cinnamon-scones']) return 'Tessa shared a slice of Oren\u2019s picnic treat on the greenhouse bench this morning.';
+      if (branches['clover-crowns'] || branches['beeswax-wraps']) return hitByKey('tessa_linden');
+      if (branches['blackberry-jam'] || branches['cinnamon-scones']) return hitByKey('tessa_oren');
     }
     if (vid === 'linden' || sid === 'meadow') {
-      if (branches['moss-ribbon'] || branches['sketch-tags']) return 'Linden admired Tessa\u2019s moonflower ribbons swaying beside the clover hives.';
-      if (branches['meadow-chime']) return 'Linden says the meadow bees hummed right in time with Bram\u2019s gentle chime.';
+      if (branches['moss-ribbon'] || branches['sketch-tags']) return hitByKey('linden_tessa');
+      if (branches['meadow-chime']) return hitByKey('linden_bram');
     }
     if (vid === 'bram' || sid === 'bridge') {
-      if (branches['three-winks'] || branches['steady-sweep']) return 'Bram checked the tower clock against Cora\u2019s steady lighthouse signal over the bay.';
-      if (branches['gold-pennant'] || branches['brass-whistle']) return 'Bram heard Mina\u2019s ferry pull in right on the half hour from the clock tower.';
+      if (branches['three-winks'] || branches['steady-sweep']) return hitByKey('bram_cora');
+      if (branches['gold-pennant'] || branches['brass-whistle']) return hitByKey('bram_mina');
     }
     if (vid === 'mina' || sid === 'crates') {
-      if (branches['three-winks']) return 'Mina\u2019s ferry crew waved back at Cora\u2019s three friendly lighthouse winks along the pier.';
-      if (branches['steady-sweep']) return 'Mina says Cora\u2019s starlight lighthouse sweep guided the ferry cleanly into its berth.';
-      if (branches['harbor-bell']) return 'Mina heard Bram\u2019s bright harbor bell ringing clearly over the misty dock.';
+      if (branches['three-winks']) return hitByKey('mina_cora_winks');
+      if (branches['steady-sweep']) return hitByKey('mina_cora_sweep');
+      if (branches['harbor-bell']) return hitByKey('mina_bram');
     }
     var branchOwner = {
       'blackberry-jam': 'oren', 'cinnamon-scones': 'oren',
@@ -12676,38 +12891,106 @@
       'clover-crowns': 'linden', 'beeswax-wraps': 'linden',
       'three-winks': 'cora', 'steady-sweep': 'cora'
     };
-    var genericBranchEcho = {
-      'blackberry-jam': 'Neighbors along the lane are still talking about Oren\u2019s sweet blackberry jam picnic!',
-      'cinnamon-scones': 'A cozy scent of Oren\u2019s cinnamon oat scones still lingers near the village gate.',
-      'gold-pennant': 'Sailors down by the harbor still remember your bright gold pennant waving above the mist.',
-      'brass-whistle': 'A cheerful memory of Mina\u2019s brass harbor whistle carries along the coastal breeze.',
-      'meadow-chime': 'Bram\u2019s gentle meadow chime still rings softly across every cottage rooftop at dusk.',
-      'harbor-bell': 'Bram\u2019s gleaming harbor bell greets every ferry crossing the sparkling bay.',
-      'moss-ribbon': 'Tessa\u2019s moonflowers look extra bright in the soft moss ribbons you tied.',
-      'sketch-tags': 'Neighbors keep stopping to read the moonflower sketch tags you made with Tessa.',
-      'clover-crowns': 'Golden honey jars crowned with Linden\u2019s dried clover sprigs sit on cottage shelves across the valley.',
-      'beeswax-wraps': 'Linden\u2019s sunny beeswax-wrapped honey jars keep every neighbor\u2019s pantry glowing.',
-      'three-winks': 'Boats across the bay still blink back at Cora\u2019s three friendly lighthouse winks.',
-      'steady-sweep': 'Cora\u2019s long starlight lighthouse sweep guides travelers cleanly from cliff to shore.'
+    var branchAudioKey = {
+      'blackberry-jam': 'branch_blackberry_jam',
+      'cinnamon-scones': 'branch_cinnamon_scones',
+      'gold-pennant': 'branch_gold_pennant',
+      'brass-whistle': 'branch_brass_whistle',
+      'meadow-chime': 'branch_meadow_chime',
+      'harbor-bell': 'branch_harbor_bell',
+      'moss-ribbon': 'branch_moss_ribbon',
+      'sketch-tags': 'branch_sketch_tags',
+      'clover-crowns': 'branch_clover_crowns',
+      'beeswax-wraps': 'branch_beeswax_wraps',
+      'three-winks': 'branch_three_winks',
+      'steady-sweep': 'branch_steady_sweep'
     };
     for (var bi = 0; bi < (st.branchHistory || []).length; bi++) {
       var bid = st.branchHistory[bi];
-      if (genericBranchEcho[bid] && branchOwner[bid] !== vid) return genericBranchEcho[bid];
+      if (branchAudioKey[bid] && branchOwner[bid] !== vid) return hitByKey(branchAudioKey[bid]);
     }
     var keepsakeOrder = [
-      ['porch-lantern', compName + ' noticed your Harbor Porch Lantern glowing warmly along the cottage steps.'],
-      ['brass-telescope', compName + ' peeked through your Harbor Brass Telescope toward the distant lighthouse beam.'],
-      ['copper-kettle', compName + ' listened to your Copper Tea Kettle singing quietly on the stone hearth.'],
-      ['honey-pot', compName + ' spotted your Clover Honey Pot from Linden\u2019s meadow shining by the hearth.'],
-      ['bridge-bell', compName + ' gave your Timber Bridge Brass Bell a cheerful tap on the porch.'],
-      ['beacon-prism', compName + ' watched twilight rainbows dance across the loft from your Starlight Beacon Prism.'],
-      ['mill-clock', compName + ' checked the cozy tick of your Millwheel Wall Clock before packing the satchel.'],
-      ['brass-lamp', compName + ' trimmed your Brass Reading Lamp so our trail notebook shines brightly.']
+      ['porch-lantern', 'item_porch_lantern', compName + ' noticed your Harbor Porch Lantern glowing warmly along the cottage steps.'],
+      ['brass-telescope', 'item_brass_telescope', compName + ' peeked through your Harbor Brass Telescope toward the distant lighthouse beam.'],
+      ['copper-kettle', 'item_copper_kettle', compName + ' listened to your Copper Tea Kettle singing quietly on the stone hearth.'],
+      ['honey-pot', 'item_honey_pot', compName + ' spotted your Clover Honey Pot from Linden\u2019s meadow shining by the hearth.'],
+      ['bridge-bell', 'item_bridge_bell', compName + ' gave your Timber Bridge Brass Bell a cheerful tap on the porch.'],
+      ['beacon-prism', 'item_beacon_prism', compName + ' watched twilight rainbows dance across the loft from your Starlight Beacon Prism.'],
+      ['mill-clock', 'item_mill_clock', compName + ' checked the cozy tick of your Millwheel Wall Clock before packing the satchel.'],
+      ['brass-lamp', 'item_brass_lamp', compName + ' trimmed your Brass Reading Lamp so our trail notebook shines brightly.']
     ];
     for (var ki = 0; ki < keepsakeOrder.length; ki++) {
-      if (placedItems[keepsakeOrder[ki][0]]) return keepsakeOrder[ki][1];
+      if (placedItems[keepsakeOrder[ki][0]]) return { key: keepsakeOrder[ki][1], text: keepsakeOrder[ki][2] };
     }
-    return '';
+    return null;
+  }
+
+  function getNextShelfStory(cottageState) {
+    var st = normalizeCottageObj(cottageState);
+    var doneSet = Object.create(null);
+    (st.completedStories || []).forEach(function (k) { if (k) doneSet[k] = true; });
+    var bookmarks = st.bookBookmarks || Object.create(null);
+    var catalog = [];
+    Object.keys(SOUND_STORIES).forEach(function (sid) {
+      var ss = SOUND_STORIES[sid];
+      if (!ss) return;
+      catalog.push({
+        key: 'sound:' + sid,
+        kind: 'sound',
+        id: sid,
+        title: ss.title,
+        subtitle: 'Sound story \u00b7 ' + (ss.skill || 'Sound changes')
+      });
+    });
+    VILLAGE_VISITORS.forEach(function (v) {
+      var ts = TRAIL_STORIES[v.id];
+      catalog.push({
+        key: 'book:' + v.id,
+        kind: 'book',
+        id: v.id,
+        title: (ts && ts.title) || v.name,
+        subtitle: 'Village storybook \u00b7 ' + v.name
+      });
+    });
+    var totalCount = catalog.length;
+    var doneCount = 0;
+    var firstUnread = null;
+    var firstBookmarked = null;
+    for (var i = 0; i < catalog.length; i++) {
+      var item = catalog[i];
+      if (doneSet[item.key]) {
+        doneCount++;
+      } else {
+        if (!firstUnread) firstUnread = item;
+        if (!firstBookmarked && typeof bookmarks[item.key] === 'number') firstBookmarked = item;
+      }
+    }
+    var chosen = firstBookmarked || firstUnread;
+    if (chosen) {
+      return {
+        kind: chosen.kind,
+        id: chosen.id,
+        title: chosen.title,
+        subtitle: chosen.subtitle,
+        doneCount: doneCount,
+        totalCount: totalCount,
+        bookmarkedPage: (firstBookmarked && chosen === firstBookmarked) ? bookmarks[chosen.key] : null
+      };
+    }
+    return {
+      kind: 'complete',
+      id: '',
+      title: 'Bookshelf complete!',
+      subtitle: 'All ' + totalCount + ' sound stories and village books read \u2014 pick any favorite to reread.',
+      doneCount: doneCount,
+      totalCount: totalCount,
+      bookmarkedPage: null
+    };
+  }
+
+  function getLivingValleyContinuityLine(cottageState, visitorId, sceneId) {
+    var hit = lookupLivingValleyContinuity(cottageState, visitorId, sceneId);
+    return hit ? hit.text : '';
   }
 
   function dimmedMapFromIds(ids) {
@@ -12745,13 +13028,16 @@
     try {
       var st = win && win.localStorage;
       if (!st || typeof st.setItem !== 'function') return false;
-      var normalized = normalizeCottageObj(state), cleanPlaced = {}, cleanMemories = {}, cleanVisits = {}, cleanStars = {}, memKeys = Object.keys(normalized.memories), visitKeys = Object.keys(normalized.visitedStops || {}), starKeys = Object.keys(normalized.smoothStars || {});
+      var normalized = normalizeCottageObj(state), cleanPlaced = {}, cleanMemories = {}, cleanVisits = {}, cleanStars = {}, cleanBookmarks = {}, cleanReactions = {}, memKeys = Object.keys(normalized.memories), visitKeys = Object.keys(normalized.visitedStops || {}), starKeys = Object.keys(normalized.smoothStars || {}), bookmarkKeys = Object.keys(normalized.bookBookmarks || {}), reactionKeys = Object.keys(normalized.bookReactions || {});
       Object.keys(normalized.placed).forEach(function (z) { cleanPlaced[z] = normalized.placed[z]; });
       memKeys.forEach(function (k) { cleanMemories[k] = normalized.memories[k]; });
       visitKeys.forEach(function (k) { cleanVisits[k] = normalized.visitedStops[k]; });
       starKeys.forEach(function (k) { cleanStars[k] = normalized.smoothStars[k]; });
+      bookmarkKeys.forEach(function (k) { cleanBookmarks[k] = normalized.bookBookmarks[k]; });
+      reactionKeys.forEach(function (k) { cleanReactions[k] = normalized.bookReactions[k]; });
       var cleanLandmarkStats = serializeLandmarkStats(normalized.landmarkStats);
-      var payload = { placed: cleanPlaced, unlockedIds: normalized.unlockedIds, unlockedRooms: normalized.unlockedRooms, day: normalized.day, log: normalized.log, companion: normalized.companion, accessory: normalized.accessory, wallPalette: normalized.wallPalette, weatherPref: normalized.weatherPref, seasonPref: normalized.seasonPref, lastRoute: normalized.lastRoute };
+      var payload = { placed: cleanPlaced, unlockedIds: normalized.unlockedIds, unlockedRooms: normalized.unlockedRooms, day: normalized.day, log: normalized.log, companion: normalized.companion, accessory: normalized.accessory, wallPalette: normalized.wallPalette, seasonPref: normalized.seasonPref, lastRoute: normalized.lastRoute };
+      if (normalized.weatherPref && normalized.weatherPref !== 'auto') payload.weatherPref = normalized.weatherPref;
       if (normalized.lifetimeMasteredWords && normalized.lifetimeMasteredWords.length) payload.lifetimeMasteredWords = normalized.lifetimeMasteredWords;
       if (normalized.lifetimeSubjects && normalized.lifetimeSubjects.length) payload.lifetimeSubjects = normalized.lifetimeSubjects;
       if (normalized.lifetimeVisitors && normalized.lifetimeVisitors.length) payload.lifetimeVisitors = normalized.lifetimeVisitors;
@@ -12769,6 +13055,10 @@
       if (cleanLandmarkStats) payload.landmarkStats = cleanLandmarkStats;
       if (normalized.progressEntries.length) payload.progressEntries = normalized.progressEntries;
       if (starKeys.length) payload.smoothStars = cleanStars;
+      if (bookmarkKeys.length) payload.bookBookmarks = cleanBookmarks;
+      if (reactionKeys.length) payload.bookReactions = cleanReactions;
+      if (normalized.trailGoal) payload.trailGoal = normalized.trailGoal;
+      if (normalized.moodCheckIn) payload.moodCheckIn = normalized.moodCheckIn;
       if (normalized.dailyCozy) payload.dailyCozy = normalized.dailyCozy;
       if (normalized.branchHistory && normalized.branchHistory.length) payload.branchHistory = normalized.branchHistory;
       if (normalized.zines && normalized.zines.length) payload.zines = normalized.zines;
@@ -12788,13 +13078,16 @@
   }
 
   function exportCottageBackup(cottageState) {
-    var normalized = normalizeCottageObj(cottageState), cleanPlaced = {}, cleanMemories = {}, cleanVisits = {}, cleanStars = {}, memKeys = Object.keys(normalized.memories), visitKeys = Object.keys(normalized.visitedStops || {}), starKeys = Object.keys(normalized.smoothStars || {});
+    var normalized = normalizeCottageObj(cottageState), cleanPlaced = {}, cleanMemories = {}, cleanVisits = {}, cleanStars = {}, cleanBookmarks = {}, cleanReactions = {}, memKeys = Object.keys(normalized.memories), visitKeys = Object.keys(normalized.visitedStops || {}), starKeys = Object.keys(normalized.smoothStars || {}), bookmarkKeys = Object.keys(normalized.bookBookmarks || {}), reactionKeys = Object.keys(normalized.bookReactions || {});
     Object.keys(normalized.placed).forEach(function (z) { cleanPlaced[z] = normalized.placed[z]; });
     memKeys.forEach(function (k) { cleanMemories[k] = normalized.memories[k]; });
     visitKeys.forEach(function (k) { cleanVisits[k] = normalized.visitedStops[k]; });
     starKeys.forEach(function (k) { cleanStars[k] = normalized.smoothStars[k]; });
+    bookmarkKeys.forEach(function (k) { cleanBookmarks[k] = normalized.bookBookmarks[k]; });
+    reactionKeys.forEach(function (k) { cleanReactions[k] = normalized.bookReactions[k]; });
     var cleanLandmarkStats = serializeLandmarkStats(normalized.landmarkStats);
-    var body = { placed: cleanPlaced, unlockedIds: normalized.unlockedIds, unlockedRooms: normalized.unlockedRooms, day: normalized.day, log: normalized.log, companion: normalized.companion, accessory: normalized.accessory || 'none', wallPalette: normalized.wallPalette, weatherPref: normalized.weatherPref, seasonPref: normalized.seasonPref, lastRoute: normalized.lastRoute };
+    var body = { placed: cleanPlaced, unlockedIds: normalized.unlockedIds, unlockedRooms: normalized.unlockedRooms, day: normalized.day, log: normalized.log, companion: normalized.companion, accessory: normalized.accessory || 'none', wallPalette: normalized.wallPalette, seasonPref: normalized.seasonPref, lastRoute: normalized.lastRoute };
+    if (normalized.weatherPref && normalized.weatherPref !== 'auto') body.weatherPref = normalized.weatherPref;
     if (normalized.lifetimeMasteredWords && normalized.lifetimeMasteredWords.length) body.lifetimeMasteredWords = normalized.lifetimeMasteredWords;
     if (normalized.lifetimeSubjects && normalized.lifetimeSubjects.length) body.lifetimeSubjects = normalized.lifetimeSubjects;
     if (normalized.lifetimeVisitors && normalized.lifetimeVisitors.length) body.lifetimeVisitors = normalized.lifetimeVisitors;
@@ -12812,6 +13105,10 @@
     if (cleanLandmarkStats) body.landmarkStats = cleanLandmarkStats;
     if (normalized.progressEntries.length) body.progressEntries = normalized.progressEntries;
     if (starKeys.length) body.smoothStars = cleanStars;
+    if (bookmarkKeys.length) body.bookBookmarks = cleanBookmarks;
+    if (reactionKeys.length) body.bookReactions = cleanReactions;
+    if (normalized.trailGoal) body.trailGoal = normalized.trailGoal;
+    if (normalized.moodCheckIn) body.moodCheckIn = normalized.moodCheckIn;
     if (normalized.dailyCozy) body.dailyCozy = normalized.dailyCozy;
     if (normalized.branchHistory && normalized.branchHistory.length) body.branchHistory = normalized.branchHistory;
     if (normalized.zines && normalized.zines.length) body.zines = normalized.zines;
@@ -13126,6 +13423,108 @@
 
   var VALID_AUDIO_RATES = [0.75, 0.8, 0.85, 1, 1.15];
   var VALID_READ_FONTS = ['sans', 'serif', 'friendly'];
+  var VALID_SCAN_SPEEDS = [1500, 2500, 3500];
+  function normalizeScanSpeed(rawMs) {
+    var n = Number(rawMs);
+    return VALID_SCAN_SPEEDS.indexOf(n) >= 0 ? n : 2500;
+  }
+  var ARTICULATION_CUES = {
+    sh: { key: 'sh', audioKey: 'sh', label: 'SH mouth tip', text: 'Round your lips and blow a quiet, steady stream of air like saying shhh.' },
+    ch: { key: 'ch', audioKey: 'ch', label: 'CH mouth tip', text: 'Press your tongue behind your top teeth, then pop out a quick puff of air like a train.' },
+    th: { key: 'th', audioKey: 'th', label: 'TH mouth tip', text: 'Tuck the tip of your tongue gently between your front teeth and let the air glide out.' },
+    wh: { key: 'wh', audioKey: 'wh', label: 'WH mouth tip', text: 'Round your lips into a small circle and let a smooth breath glide out.' },
+    ng: { key: 'ng', audioKey: 'ng', label: 'NG mouth tip', text: 'Lift the back of your tongue to the soft roof of your mouth and hum through your nose.' },
+    ck: { key: 'ck', audioKey: 'ck', label: 'CK mouth tip', text: 'Lift the back of your tongue and release one quick, quiet puff of air at the back.' },
+    ai: { key: 'ai', audioKey: 'ai', label: 'AI mouth tip', text: 'Start with a wide smile and glide your tongue up smoothly to say the long A name.' },
+    ay: { key: 'ay', audioKey: 'ai', label: 'AY mouth tip', text: 'Start with a wide smile and glide your tongue up smoothly to say the long A name.' },
+    ee: { key: 'ee', audioKey: 'ee', label: 'EE mouth tip', text: 'Stretch your lips into a bright smile with your tongue high in front for a steady long E.' },
+    ea: { key: 'ea', audioKey: 'ee', label: 'EA mouth tip', text: 'Stretch your lips into a bright smile with your tongue high in front for long E.' },
+    oa: { key: 'oa', audioKey: 'oa', label: 'OA mouth tip', text: 'Round your lips into a neat O shape and hold a smooth long O sound.' },
+    oo: { key: 'oo', audioKey: 'oo', label: 'OO mouth tip', text: 'Round your lips forward and check whether it says the moon sound or the book sound.' },
+    ar: { key: 'ar', audioKey: 'ar', label: 'AR mouth tip', text: 'Open your mouth wide, then curl the tip of your tongue gently back for the R glide.' },
+    er: { key: 'er', audioKey: 'er', label: 'ER mouth tip', text: 'Pull the middle of your tongue slightly back with relaxed lips for a smooth er sound.' },
+    ir: { key: 'ir', audioKey: 'ir', label: 'IR mouth tip', text: 'Keep your lips relaxed and bunch the middle of your tongue softly back for the ir sound.' },
+    or: { key: 'or', audioKey: 'or', label: 'OR mouth tip', text: 'Round your lips first, then pull your tongue gently back for the or glide.' },
+    ur: { key: 'ur', audioKey: 'ur', label: 'UR mouth tip', text: 'Relax your lips and lift the back sides of your tongue gently for the smooth ur sound.' },
+    oi: { key: 'oi', audioKey: 'oi', label: 'OI mouth tip', text: 'Start with rounded lips and glide smoothly into a wide smile.' },
+    oy: { key: 'oy', audioKey: 'oi', label: 'OY mouth tip', text: 'Start with rounded lips and glide smoothly into a wide smile.' },
+    ou: { key: 'ou', audioKey: 'ou', label: 'OU mouth tip', text: 'Start with an open mouth and glide your lips into a small round circle.' },
+    ow: { key: 'ow', audioKey: 'ow', label: 'OW mouth tip', text: 'Check whether your mouth glides from open to round, or holds a smooth rounded long O.' },
+    vce: { key: 'vce', audioKey: 'vce', label: 'Silent-e mouth tip', text: 'Let the quiet e at the end signal the first vowel to say its long letter name.' },
+    blend: { key: 'blend', audioKey: 'blend', label: 'Blend mouth tip', text: 'Slide smoothly from the first consonant straight into the second without adding a pause.' }
+  };
+  var ARTICULATION_EXT_CUES = {
+    a: { key: 'a', audioKey: 'a', label: 'Short A mouth tip', text: 'Drop your jaw wide and keep your tongue low and flat in front for a bright short A sound.' },
+    e: { key: 'e', audioKey: 'e', label: 'Short E mouth tip', text: 'Open your mouth a little bit with relaxed lips and let your tongue rest near the middle for short E.' },
+    i: { key: 'i', audioKey: 'i', label: 'Short I mouth tip', text: 'Give a small, relaxed smile with your tongue high near the front for a crisp short I sound.' },
+    o: { key: 'o', audioKey: 'o', label: 'Short O mouth tip', text: 'Open your mouth tall and round with your tongue low in back for a clear short O sound.' },
+    u: { key: 'u', audioKey: 'u', label: 'Short U mouth tip', text: 'Relax your jaw and lips right in the middle of your mouth for a soft short U sound.' },
+    schwa: { key: 'schwa', audioKey: 'schwa', label: 'Schwa mouth tip', text: 'Let your whole mouth stay completely relaxed and say a quick, gentle uh sound.' },
+    b: { key: 'b', audioKey: 'b', label: 'B mouth tip', text: 'Press both lips together, turn your voice on in your throat, and pop the sound out gently.' },
+    c: { key: 'c', audioKey: 'c', label: 'C mouth tip', text: 'Lift the back of your tongue to the soft roof of your mouth and release a quick, quiet puff of air.' },
+    d: { key: 'd', audioKey: 'd', label: 'D mouth tip', text: 'Tap the tip of your tongue right behind your top front teeth with your voice turned on.' },
+    f: { key: 'f', audioKey: 'f', label: 'F mouth tip', text: 'Rest your top front teeth softly on your bottom lip and blow a quiet stream of air.' },
+    g: { key: 'g', audioKey: 'g', label: 'G mouth tip', text: 'Lift the back of your tongue to the soft roof of your mouth and pop the sound out with your voice on.' },
+    h: { key: 'h', audioKey: 'h', label: 'H mouth tip', text: 'Open your mouth gently and let one warm, quiet puff of breath glide straight out.' },
+    j: { key: 'j', audioKey: 'j', label: 'J mouth tip', text: 'Press your tongue behind your top teeth, round your lips slightly, and release the sound with your voice on.' },
+    k: { key: 'k', audioKey: 'k', label: 'K mouth tip', text: 'Touch the back of your tongue to the soft roof of your mouth and release one crisp, quiet puff of air.' },
+    l: { key: 'l', audioKey: 'l', label: 'L mouth tip', text: 'Lift the tip of your tongue behind your top front teeth and let your smooth voice flow around the sides.' },
+    m: { key: 'm', audioKey: 'm', label: 'M mouth tip', text: 'Close both lips gently together and hum a steady, warm sound right through your nose.' },
+    n: { key: 'n', audioKey: 'n', label: 'N mouth tip', text: 'Press the tip of your tongue behind your top front teeth and let a steady hum travel through your nose.' },
+    p: { key: 'p', audioKey: 'p', label: 'P mouth tip', text: 'Press both lips together and pop out a quick, quiet puff of air with your voice turned off.' },
+    q: { key: 'q', audioKey: 'q', label: 'QU mouth tip', text: 'Start with a quick pop at the back of your tongue, then glide right into tightly rounded lips.' },
+    r: { key: 'r', audioKey: 'r', label: 'R mouth tip', text: 'Round your lips slightly and pull the middle of your tongue softly up and back without touching the roof.' },
+    s: { key: 's', audioKey: 's', label: 'S mouth tip', text: 'Bring your teeth close together behind a gentle smile and blow a thin, quiet stream of air.' },
+    t: { key: 't', audioKey: 't', label: 'T mouth tip', text: 'Tap the tip of your tongue behind your top front teeth and let out one crisp, quiet puff of air.' },
+    v: { key: 'v', audioKey: 'v', label: 'V mouth tip', text: 'Rest your top front teeth gently on your bottom lip and turn your voice on to feel a buzz.' },
+    w: { key: 'w', audioKey: 'w', label: 'W mouth tip', text: 'Pucker your lips into a tight small circle, turn your voice on, and glide smoothly open.' },
+    y: { key: 'y', audioKey: 'y', label: 'Y mouth tip', text: 'Lift the middle of your tongue high near the roof of your mouth with a smile and glide your voice smoothly.' },
+    z: { key: 'z', audioKey: 'z', label: 'Z mouth tip', text: 'Keep your teeth close together like an S, then turn your voice on so your tongue and teeth buzz.' },
+    dh: { key: 'dh', audioKey: 'dh', label: 'Voiced TH mouth tip', text: 'Tuck the tip of your tongue gently between your front teeth and turn your voice on for a buzzing glide.' },
+    ph: { key: 'ph', audioKey: 'ph', label: 'PH mouth tip', text: 'Rest your top front teeth lightly on your bottom lip and blow a quiet, steady stream of air.' },
+    zh: { key: 'zh', audioKey: 'zh', label: 'ZH mouth tip', text: 'Round your lips gently as if saying shhh, then turn your voice on for a soft, vibrating hum.' },
+    ie: { key: 'ie', audioKey: 'ie', label: 'IE mouth tip', text: 'Start with your mouth open wide and glide your tongue up into a bright smile to say the long I name.' },
+    ue: { key: 'ue', audioKey: 'ue', label: 'UE mouth tip', text: 'Round your lips forward into a neat circle to hold a smooth, clear long U sound.' },
+    oo_short: { key: 'oo_short', audioKey: 'oo_short', label: 'Short OO mouth tip', text: 'Round your lips loosely and keep your tongue relaxed near the back for the short, cozy oo sound.' },
+    aw: { key: 'aw', audioKey: 'aw', label: 'AW mouth tip', text: 'Drop your jaw low and round your lips slightly at the corners for a smooth, open aw sound.' },
+    air: { key: 'air', audioKey: 'air', label: 'AIR mouth tip', text: 'Begin with a relaxed open smile, then pull the middle of your tongue smoothly back for the R glide.' },
+    ear: { key: 'ear', audioKey: 'ear', label: 'EAR mouth tip', text: 'Start with a bright high smile, then glide the middle of your tongue smoothly back into the R sound.' }
+  };
+  var ARTICULATION_EXT_AUDIO_LINES = {};
+  Object.keys(ARTICULATION_EXT_CUES).forEach(function (ek) {
+    if (PROTO_BLOCK[ek]) return;
+    var entry = ARTICULATION_EXT_CUES[ek];
+    if (!Object.prototype.hasOwnProperty.call(ARTICULATION_CUES, ek)) {
+      ARTICULATION_CUES[ek] = entry;
+    }
+    ARTICULATION_EXT_AUDIO_LINES['mouth:' + ek] = entry.text;
+  });
+  var ARTICULATION_ORDER = ['sh', 'ch', 'th', 'wh', 'ng', 'ck', 'ai', 'ay', 'ee', 'ea', 'oa', 'oo', 'oi', 'oy', 'ou', 'ow', 'ar', 'er', 'ir', 'or', 'ur'];
+  function lookupArticulationCue(word, focusGrapheme) {
+    var g = cleanStr(focusGrapheme || '', 16).toLowerCase().replace(/[^a-z]/g, '');
+    if (g && !PROTO_BLOCK[g] && Object.prototype.hasOwnProperty.call(ARTICULATION_CUES, g)) {
+      var direct = ARTICULATION_CUES[g];
+      return { key: direct.key, audioKey: direct.audioKey, label: direct.label, text: direct.text };
+    }
+    var w = cleanStr(word || '', 32).toLowerCase().replace(/[^a-z]/g, '');
+    if (!w) return null;
+    for (var i = 0; i < ARTICULATION_ORDER.length; i++) {
+      var pat = ARTICULATION_ORDER[i];
+      if (w.indexOf(pat) >= 0) {
+        var hit = ARTICULATION_CUES[pat];
+        return { key: hit.key, audioKey: hit.audioKey, label: hit.label, text: hit.text };
+      }
+    }
+    if (w.length >= 4 && /[aeiou][bcdfghjklmnpqrstvwxyz]e$/.test(w)) {
+      var vce = ARTICULATION_CUES.vce;
+      return { key: vce.key, audioKey: vce.audioKey, label: vce.label, text: vce.text };
+    }
+    if (/(?:bl|br|cl|cr|dr|fl|fr|gl|gr|pl|pr|sc|sk|sl|sm|sn|sp|st|sw|tr|tw|nd|nt|mp|nk|lt|lk|ft|pt)/.test(w)) {
+      var bl = ARTICULATION_CUES.blend;
+      return { key: bl.key, audioKey: bl.audioKey, label: bl.label, text: bl.text };
+    }
+    return null;
+  }
   function normalizeAudioRate(rawRate, legacySlow) {
     var n = Number(rawRate);
     if (n === 0.75 || n === 0.8 || n === 0.85 || n === 1 || n === 1.15) return n;
@@ -13160,15 +13559,21 @@
       focusGuide: src ? !!src.focusGuide : false,
       vowelTint: src ? !!src.vowelTint : false,
       cpaFade: src ? !!src.cpaFade : false,
+      switchScan: src ? !!src.switchScan : false,
+      scanSpeedMs: src ? normalizeScanSpeed(src.scanSpeedMs) : 2500,
       autoAsk: src && typeof src.autoAsk === 'boolean' ? src.autoAsk : null
     };
   }
   function sanitizeDefaultUdl(raw) {
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
     var out = {}, count = 0;
-    ['calm', 'reducedMotion', 'largePrint', 'readAloud', 'slowAudio', 'textSpacing', 'duskMode', 'boardView', 'focusGuide', 'vowelTint', 'cpaFade'].forEach(function (k) {
+    ['calm', 'reducedMotion', 'largePrint', 'readAloud', 'slowAudio', 'textSpacing', 'duskMode', 'boardView', 'focusGuide', 'vowelTint', 'cpaFade', 'switchScan'].forEach(function (k) {
       if (raw[k] === true) { out[k] = true; count++; }
     });
+    if (typeof raw.scanSpeedMs === 'number' && VALID_SCAN_SPEEDS.indexOf(raw.scanSpeedMs) >= 0 && raw.scanSpeedMs !== 2500) {
+      out.scanSpeedMs = raw.scanSpeedMs;
+      count++;
+    }
     if (typeof raw.audioRate === 'number' && VALID_AUDIO_RATES.indexOf(raw.audioRate) >= 0 && raw.audioRate !== 1) {
       out.audioRate = raw.audioRate;
       if (raw.audioRate < 1) out.slowAudio = true;
@@ -13402,20 +13807,100 @@
       var line = TRAIL_LINES[item] ? ('<div class="item-cue">' + escHtml(TRAIL_LINES[item]) + '</div>') : '';
       return '<div class="item' + (isFocus ? ' item-focus' : '') + '"><div class="item-main">' + escHtml(item) + focusBadge + '</div>' + (boxes ? '<div class="boxes" role="img" aria-label="' + sCount + ' sound box' + (sCount === 1 ? '' : 'es') + '">' + boxes + '</div>' : '') + (patLabel ? '<div class="item-note">' + escHtml(patLabel) + '</div>' : '') + line + '</div>';
     }).join('');
-    var prompts = run.subject === 'math'
+    var coachTipTitle = '';
+    var coachTipBody = '';
+    if (run.subject === 'math') {
+      var firstMathTip = '';
+      var firstMathItem = '';
+      for (var mti = 0; mti < words.length; mti++) {
+        var mtCandidate = buildMathStrategyTip(words[mti], 'retry');
+        if (mtCandidate) {
+          firstMathTip = mtCandidate;
+          firstMathItem = words[mti];
+          break;
+        }
+      }
+      if (firstMathTip) {
+        coachTipTitle = 'Math Strategy Tip (' + firstMathItem + ')';
+        coachTipBody = firstMathTip;
+      } else if (words.some(function (it) { return !!trailFraction(it); })) {
+        coachTipTitle = 'Fraction Strategy Tip';
+        coachTipBody = 'Fold a paper strip into equal pieces to compare and rename fractions together.';
+      } else if (words.some(function (it) { return !!trailClock(it); })) {
+        coachTipTitle = 'Clock Strategy Tip';
+        coachTipBody = 'Check the short hour hand first, then skip-count by 5s around the dial for minutes.';
+      } else {
+        coachTipTitle = 'Math Strategy Tip';
+        coachTipBody = 'Act out one fact with spoons, buttons, or a quick sketch before counting.';
+      }
+    } else if (run.subject === 'vocab') {
+      var routineCog = null;
+      var routineCogWord = '';
+      for (var vci = 0; vci < words.length; vci++) {
+        var vw = words[vci];
+        if (fcLang) {
+          var hitCog = lookupVocabCognate(vw, fcLang);
+          if (hitCog) { routineCog = hitCog; routineCogWord = vw; break; }
+        } else {
+          var vwk = String(vw || '').trim().toLowerCase();
+          var rawCog = vwk && !PROTO_BLOCK[vwk] && Object.prototype.hasOwnProperty.call(VOCAB_COGNATES, vwk) ? VOCAB_COGNATES[vwk] : null;
+          if (rawCog && rawCog.es) {
+            routineCog = { lang: 'es', label: (HOME_ENCOURAGEMENT.es && HOME_ENCOURAGEMENT.es.label) || 'Español', cognate: rawCog.es };
+            routineCogWord = vw;
+            break;
+          }
+        }
+      }
+      var starterWord = routineCogWord || words[0] || 'word';
+      if (routineCog) {
+        coachTipTitle = 'Cognate & Sentence Starter';
+        coachTipBody = 'Cognate bridge (' + routineCog.label + '): ' + starterWord + ' \u2194 ' + routineCog.cognate + '. Sentence starter: \u201cIn my own words, ' + starterWord + ' means\u2026\u201d';
+      } else {
+        coachTipTitle = 'Vocabulary Sentence Starter';
+        coachTipBody = 'Try this sentence starter together: \u201cToday I can use the word ' + starterWord + ' when\u2026\u201d';
+      }
+    } else {
+      var firstMouthCue = null;
+      var firstMouthWord = '';
+      for (var pci = 0; pci < words.length; pci++) {
+        var mHit = lookupArticulationCue(words[pci]);
+        if (mHit) { firstMouthCue = mHit; firstMouthWord = words[pci]; break; }
+      }
+      if (firstMouthCue) {
+        coachTipTitle = 'Mouth & Sound Cue (' + firstMouthCue.label + ' \u2014 ' + firstMouthWord + ')';
+        coachTipBody = firstMouthCue.text;
+      } else {
+        coachTipTitle = 'Mouth & Sound Cue';
+        coachTipBody = 'Tap each sound box left to right, then slide a finger across to blend the whole word smoothly.';
+      }
+    }
+    var routineSteps = run.subject === 'math'
       ? [
-          'Pick 2 facts and act them out with spoons, buttons, or folded paper. Ask: "How do you know?"',
-          'Swap the roles: let your learner quiz you on one fact and check your answer with a drawing.'
+          { label: '1. Point & Say', text: 'Point to 2 cards and read each equation aloud together before solving.' },
+          { label: '2. Practice Together', text: 'Strategy check: act out one fact with spoons, buttons, or a sketch, and ask \u201cHow do you know?\u201d' },
+          { label: '3. Retell Together', text: 'Retell today\u2019s story trail using the 4 trail words: First \u00b7 Changed \u00b7 Because \u00b7 Helped.' }
         ]
       : (run.subject === 'vocab'
         ? [
-            'Spot 1 or 2 words during dinner or a walk. Describe the word without saying it and guess together.',
-            'Try using one word in a silly story sentence, then trade sentences with a partner.'
+            { label: '1. Point & Say', text: 'Point to 2 word cards, read each word aloud, and share its meaning in your own words.' },
+            { label: '2. Practice Together', text: 'Meaning in a sentence: trade one real-life or silly sentence using today\u2019s word together.' },
+            { label: '3. Retell Together', text: 'Retell today\u2019s story trail using the 4 trail words: First \u00b7 Changed \u00b7 Because \u00b7 Helped.' }
           ]
         : [
-            'Tap each sound together on the table, then slide a finger across to blend the whole word smoothly.',
-            'Play "I Spy a Sound": find one object at home that shares a sound or rhyme with a card.'
+            { label: '1. Point & Say', text: 'Point to 3 cards, tap each sound box on the table, and blend the whole word smoothly.' },
+            { label: '2. Practice Together', text: 'Sound swap: change the first or last sound on one card and read the brand-new word together.' },
+            { label: '3. Retell Together', text: 'Retell today\u2019s story trail using the 4 trail words: First \u00b7 Changed \u00b7 Because \u00b7 Helped.' }
           ]);
+    var routineLangLine = fcPack
+      ? (run.subject === 'math'
+        ? (fcPack.taskMath || fcPack.retryMath || fcPack.praise || '')
+        : (run.subject === 'vocab'
+          ? (fcPack.taskMeaning || fcPack.retry || fcPack.praise || '')
+          : (fcPack.taskBlend || fcPack.retry || fcPack.praise || '')))
+      : '';
+    var routineLangHtml = (fcPack && routineLangLine)
+      ? ('<p class="routine-lang" data-st-fc-routine-lang="' + escHtml(fcLang) + '" lang="' + escHtml(fcLang) + '" dir="' + escHtml(fcPack.dir || 'ltr') + '"><strong>' + escHtml(fcPack.label) + ':</strong> ' + escHtml(routineLangLine) + '</p>')
+      : '';
     var transfer = transferFor(run);
     var greetHtml = (fcPack && fcPack.greet) ? ('<p class="bilingual-note" lang="' + escHtml(fcLang) + '" dir="' + escHtml(fcPack.dir || 'ltr') + '" data-st-fc-bilingual="' + escHtml(fcLang) + '">' + escHtml(fcPack.greet) + '</p>') : '';
     var praiseHtml = (fcPack && fcPack.praise) ? ('<p class="bilingual-note" lang="' + escHtml(fcLang) + '" dir="' + escHtml(fcPack.dir || 'ltr') + '">' + escHtml(fcPack.praise) + '</p>') : '';
@@ -13427,7 +13912,14 @@
     var fcReadingHtml = fcReadingParts.length
       ? ('<p class="reading-note" data-st-fc-reading="1"><strong>Reading shelf completed:</strong> ' + escHtml(fcReadingParts.join(' & ')) + '</p>')
       : '';
-    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'none\'; img-src \'none\'; connect-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'"><meta name="referrer" content="no-referrer"><title>' + escHtml(run.title || 'Story Trail') + ' — Family At-Home Card</title><style>@page{size:letter;margin:0.45in;}body{font-family:Georgia,serif;color:#2b2118;background:#fff;max-width:740px;margin:0 auto;padding:18px;line-height:1.38;}.sheet{border:2px solid #4a3828;border-radius:10px;padding:18px 20px;background:#fffdf8;}h1{margin:0 0 4px;font-size:1.4rem;}.meta{margin:0 0 8px;font-family:system-ui,sans-serif;font-size:0.84rem;color:#5a4636;}.goal,.reading-note{margin:0 0 10px;font-size:0.95rem;}.reading-note{font-family:system-ui,sans-serif;font-size:0.86rem;color:#146153;}.bilingual-note{display:block;width:fit-content;max-width:100%;margin:6px 0 10px;font-family:system-ui,sans-serif;font-size:0.88rem;font-weight:600;color:#2b2118;background:#f7f2e5;border-inline-start:3px solid #7c5b28;padding:4px 10px;border-radius:4px;}.focus-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0 10px;padding:6px 10px;border:1.5px dashed #8c5a18;border-radius:8px;background:#fcf5e4;font-family:system-ui,sans-serif;font-size:0.84rem;}.focus-chip{border:1px solid #8c5a18;border-radius:999px;padding:1px 8px;background:#fff;font-weight:700;color:#3b281b;}.focus-tag{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:999px;background:#f7dfb0;border:1px solid #8c5a18;font-size:0.68rem;font-weight:700;color:#3b281b;vertical-align:middle;}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0 14px;}.item{border:1.5px solid #6b533b;border-radius:8px;padding:8px 10px;background:#fff;break-inside:avoid;}.item-focus{border-color:#8c5a18;background:#fffaf0;}.item-main{font-family:system-ui,sans-serif;font-size:1.05rem;font-weight:700;margin-bottom:4px;}.item-note{font-family:system-ui,sans-serif;font-size:0.8rem;color:#3b281b;}.item-parts{font-family:system-ui,sans-serif;font-size:0.78rem;font-weight:700;color:#146153;margin-bottom:2px;}.item-cue{font-family:Georgia,serif;font-style:italic;font-size:0.8rem;color:#5a4636;margin-top:3px;}.boxes{display:flex;gap:3px;margin:4px 0;}.box{display:inline-block;width:14px;height:14px;border:1.5px solid #4a3828;border-radius:2px;}.prompts{border:1.5px dashed #7c5b28;border-radius:8px;padding:10px 14px;background:#fbf6ea;break-inside:avoid;}.prompts h2{margin:0 0 6px;font-family:system-ui,sans-serif;font-size:0.95rem;color:#3b281b;}.prompts ul{margin:0;padding-left:18px;font-size:0.88rem;}.prompts li{margin-bottom:4px;}.foot{margin-top:12px;font-family:system-ui,sans-serif;font-size:0.75rem;color:#5a4636;border-top:1px solid #cbbda2;padding-top:6px;}@media screen and (max-width:600px){.grid{grid-template-columns:1fr;}}@media (forced-colors:active){.sheet,.bilingual-note,.focus-bar,.focus-chip,.focus-tag,.item,.box,.prompts{border-color:CanvasText;}.item-focus,.focus-tag{border-width:2px;}}@media print{body{background:#fff;padding:0;max-width:none;}}</style></head><body><main><article class="sheet"><header><h1>Family At-Home Card</h1><p class="meta">' + escHtml(run.title || 'Story Trail Errand') + ' &middot; ' + escHtml(subjLabel) + ' &middot; Day ' + escHtml(st.day) + ' &middot; ' + escHtml(routeText) + '</p></header>' + greetHtml + (run.goal ? '<p class="goal"><strong>This trail goal:</strong> ' + escHtml(run.goal) + '</p>' : '') + fcReadingHtml + fcFocusHtml + '<div class="grid" data-st-fc-grid="1">' + cardsHtml + '</div><section class="prompts"><h2>No-screen kitchen-table ideas (5 minutes)</h2><ul><li>' + escHtml(prompts[0]) + '</li><li>' + escHtml(prompts[1]) + '</li>' + (transfer && transfer.prompt ? '<li><strong>Try together:</strong> ' + escHtml(transfer.prompt) + '</li>' : '') + '</ul></section>' + praiseHtml + '<p class="foot">Practice card made offline with zero AI and zero accounts. No student names are included.</p></article></main></body></html>';
+    var routineHtml = '<section class="prompts routine" data-st-fc-routine="1"><h2>5-Minute Home Coaching Routine</h2>' +
+      '<p class="coach-tip" data-st-fc-coach-tip="1"><strong>' + escHtml(coachTipTitle) + ':</strong> ' + escHtml(coachTipBody) + '</p>' +
+      '<ol class="routine-steps" data-st-fc-steps="1">' +
+      routineSteps.map(function (rs) { return '<li><strong>' + escHtml(rs.label) + ':</strong> ' + escHtml(rs.text) + '</li>'; }).join('') +
+      '</ol>' +
+      (transfer && transfer.prompt ? '<p class="routine-bonus"><strong>Try together:</strong> ' + escHtml(transfer.prompt) + '</p>' : '') +
+      routineLangHtml + '</section>';
+    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'none\'; img-src \'none\'; connect-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'"><meta name="referrer" content="no-referrer"><title>' + escHtml(run.title || 'Story Trail') + ' — Family At-Home Card</title><style>@page{size:letter;margin:0.45in;}body{font-family:Georgia,serif;color:#2b2118;background:#fff;max-width:740px;margin:0 auto;padding:18px;line-height:1.38;}.sheet{border:2px solid #4a3828;border-radius:10px;padding:18px 20px;background:#fffdf8;}h1{margin:0 0 4px;font-size:1.4rem;}.meta{margin:0 0 8px;font-family:system-ui,sans-serif;font-size:0.84rem;color:#5a4636;}.goal,.reading-note{margin:0 0 10px;font-size:0.95rem;}.reading-note{font-family:system-ui,sans-serif;font-size:0.86rem;color:#146153;}.bilingual-note{display:block;width:fit-content;max-width:100%;margin:6px 0 10px;font-family:system-ui,sans-serif;font-size:0.88rem;font-weight:600;color:#2b2118;background:#f7f2e5;border-inline-start:3px solid #7c5b28;padding:4px 10px;border-radius:4px;}.focus-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0 10px;padding:6px 10px;border:1.5px dashed #8c5a18;border-radius:8px;background:#fcf5e4;font-family:system-ui,sans-serif;font-size:0.84rem;}.focus-chip{border:1px solid #8c5a18;border-radius:999px;padding:1px 8px;background:#fff;font-weight:700;color:#3b281b;}.focus-tag{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:999px;background:#f7dfb0;border:1px solid #8c5a18;font-size:0.68rem;font-weight:700;color:#3b281b;vertical-align:middle;}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0 14px;}.item{border:1.5px solid #6b533b;border-radius:8px;padding:8px 10px;background:#fff;break-inside:avoid;}.item-focus{border-color:#8c5a18;background:#fffaf0;}.item-main{font-family:system-ui,sans-serif;font-size:1.05rem;font-weight:700;margin-bottom:4px;}.item-note{font-family:system-ui,sans-serif;font-size:0.8rem;color:#3b281b;}.item-parts{font-family:system-ui,sans-serif;font-size:0.78rem;font-weight:700;color:#146153;margin-bottom:2px;}.item-cue{font-family:Georgia,serif;font-style:italic;font-size:0.8rem;color:#5a4636;margin-top:3px;}.boxes{display:flex;gap:3px;margin:4px 0;}.box{display:inline-block;width:14px;height:14px;border:1.5px solid #4a3828;border-radius:2px;}.prompts{border:1.5px dashed #7c5b28;border-radius:8px;padding:10px 14px;background:#fbf6ea;break-inside:avoid;}.prompts h2{margin:0 0 6px;font-family:system-ui,sans-serif;font-size:0.95rem;color:#3b281b;}.coach-tip{margin:0 0 8px;padding:6px 10px;border-inline-start:3px solid #146153;border-radius:4px;background:#f3f8f5;font-family:system-ui,sans-serif;font-size:0.84rem;color:#1f3b32;}.routine-steps{margin:0;padding-left:18px;font-size:0.88rem;list-style:none;padding-inline-start:0;}.routine-steps li{margin-bottom:4px;}.routine-bonus{margin:6px 0 0;font-size:0.86rem;}.routine-lang{margin:6px 0 0;padding:4px 8px;border-inline-start:3px solid #7c5b28;border-radius:4px;background:#f7f2e5;font-family:system-ui,sans-serif;font-size:0.84rem;color:#2b2118;}.foot{margin-top:12px;font-family:system-ui,sans-serif;font-size:0.75rem;color:#5a4636;border-top:1px solid #cbbda2;padding-top:6px;}@media screen and (max-width:600px){.grid{grid-template-columns:1fr;}}@media (forced-colors:active){.sheet,.bilingual-note,.focus-bar,.focus-chip,.focus-tag,.item,.box,.prompts,.coach-tip,.routine-lang{border-color:CanvasText;}.item-focus,.focus-tag{border-width:2px;}}@media print{body{background:#fff;padding:0;max-width:none;}}</style></head><body><main><article class="sheet"><header><h1>Family At-Home Card</h1><p class="meta">' + escHtml(run.title || 'Story Trail Errand') + ' &middot; ' + escHtml(subjLabel) + ' &middot; Day ' + escHtml(st.day) + ' &middot; ' + escHtml(routeText) + '</p></header>' + greetHtml + (run.goal ? '<p class="goal"><strong>This trail goal:</strong> ' + escHtml(run.goal) + '</p>' : '') + fcReadingHtml + fcFocusHtml + '<div class="grid" data-st-fc-grid="1">' + cardsHtml + '</div>' + routineHtml + praiseHtml + '<p class="foot">Practice card made offline with zero AI and zero accounts. No student names are included.</p></article></main></body></html>';
   }
 
   function buildWeekStripHtml(runCfg, cottageState) {

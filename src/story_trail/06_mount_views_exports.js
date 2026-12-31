@@ -8,13 +8,15 @@
         meta.appendChild(player);
       }
       meta.appendChild(htmlEl(doc, 'span', 'st-pill', 'Day ' + cottage.day));
-      meta.appendChild(htmlEl(doc, 'span', 'st-pill', activeWeather().label));
+      var weatherPill = htmlEl(doc, 'span', 'st-pill', activeWeather().label);
+      weatherPill.setAttribute('data-st-weather-pill', '1');
+      meta.appendChild(weatherPill);
       meta.appendChild(htmlEl(doc, 'span', 'st-pill', 'Satchel: ' + satchel.length));
       topBar.appendChild(meta);
       var toggles = htmlEl(doc, 'div', 'st-hud-toggles');
       wireRovingArrowKeys(toggles, '.st-toggle-btn');
       var primaryPairs = [['sound', 'Sound'], ['readAloud', 'Kokoro voice']];
-      var morePairs = [['calm', 'Calm paper'], ['reducedMotion', 'Reduced motion'], ['largePrint', 'Large print'], ['textSpacing', 'Wide spacing'], ['duskMode', 'Warm dusk'], ['boardView', 'Board view'], ['focusGuide', 'Focus guide'], ['vowelTint', 'Vowel & syllable tint'], ['cpaFade', 'CPA math fade']];
+      var morePairs = [['calm', 'Calm paper'], ['reducedMotion', 'Reduced motion'], ['largePrint', 'Large print'], ['textSpacing', 'Wide spacing'], ['duskMode', 'Warm dusk'], ['boardView', 'Board view'], ['focusGuide', 'Focus guide'], ['vowelTint', 'Vowel & syllable tint'], ['cpaFade', 'CPA math fade'], ['switchScan', 'Switch auto-scan']];
       var moreDetails = doc.createElement('details');
       moreDetails.className = 'st-hud-more';
       moreDetails.open = hudMoreOpen;
@@ -43,6 +45,7 @@
         if (pair[0] === 'focusGuide') btn.title = 'Spotlight the active prompt and dim surrounding clutter';
         if (pair[0] === 'vowelTint') btn.title = 'Tint vowels and alternating syllables for easier decoding';
         if (pair[0] === 'cpaFade') btn.title = 'Fade math visuals from visual model (Stop 1) to strategy clue (Stop 2) to mental check (Stop 3)';
+        if (pair[0] === 'switchScan') btn.title = 'Step a high-contrast scan ring across choices; press Space or Enter to select';
         if (btn.title) btn.setAttribute('aria-label', pair[1] + '. ' + btn.title);
         btn.setAttribute('data-st-udl', pair[0]); btn.setAttribute('aria-pressed', udl[pair[0]] ? 'true' : 'false');
         btn.addEventListener('click', function () {
@@ -53,6 +56,7 @@
           updateMoreLabel();
           applyUdlAttrs();
           announce(pair[1] + (udl[pair[0]] ? ' on' : ' off'));
+          if (pair[0] === 'switchScan') syncSwitchScan();
           if ((pair[0] === 'vowelTint' || pair[0] === 'cpaFade') && view === 'trail' && !solved && !inInterlude) renderTrail();
           if (pair[0] === 'readAloud') {
             if (udl.readAloud) playCueKey('fb_keep_going', btn, 'Voice read aloud is on.');
@@ -62,6 +66,61 @@
         return btn;
       }
       primaryPairs.forEach(function (pair) { toggles.appendChild(makeUdlBtn(pair)); });
+      var profileBar = htmlEl(doc, 'div', 'st-udl-profile-bar');
+      profileBar.setAttribute('data-st-udl-profile-bar', '1');
+      profileBar.setAttribute('role', 'group');
+      profileBar.setAttribute('aria-label', 'Quick display presets');
+      profileBar.appendChild(htmlEl(doc, 'span', 'st-udl-seg-label', 'Presets:'));
+      var profileChips = [];
+      function syncProfileChips() {
+        profileChips.forEach(function (entry) {
+          entry.btn.setAttribute('aria-pressed', (entry.id !== 'default' && activeQuickProfile === entry.id) ? 'true' : 'false');
+        });
+      }
+      applyQuickProfileNow = function (profileId) {
+        var profObj = UDL_QUICK_PROFILE_BY_ID[cleanStr(profileId, 32).toLowerCase()];
+        if (!profObj) return false;
+        var nextUdl = applyUdlQuickProfile(udl, profObj.id);
+        Object.keys(nextUdl).forEach(function (k) { udl[k] = nextUdl[k]; });
+        activeQuickProfile = profObj.id === 'default' ? '' : profObj.id;
+        saveUdlPrefs(storage, udl);
+        if (typeof options.onUdlChange === 'function') options.onUdlChange(normalizeUdlPrefs(udl, initMotion));
+        Array.prototype.forEach.call(topBar.querySelectorAll('[data-st-udl]'), function (tb) {
+          var uk = tb.getAttribute('data-st-udl');
+          if (uk && uk !== 'slowAudio' && Object.prototype.hasOwnProperty.call(udl, uk)) {
+            tb.setAttribute('aria-pressed', udl[uk] ? 'true' : 'false');
+          }
+        });
+        syncRateBtns();
+        syncFontBtns();
+        syncProfileChips();
+        if (scanSpeedBtn) {
+          var curMsNow = normalizeScanSpeed(udl.scanSpeedMs);
+          scanSpeedBtn.setAttribute('data-st-scan-speed', String(curMsNow));
+          scanSpeedBtn.textContent = 'Scan speed: ' + (curMsNow / 1000).toFixed(1) + 's';
+        }
+        updateMoreLabel();
+        applyUdlAttrs();
+        syncSwitchScan();
+        if (view === 'trail' && !solved && !inInterlude) renderTrail();
+        announce(profObj.id === 'default' ? 'Reset display settings to defaults.' : ('Applied ' + profObj.label + ' preset.'));
+        return true;
+      };
+      UDL_QUICK_PROFILES.forEach(function (prof) {
+        var pb = htmlEl(doc, 'button', 'st-udl-profile-chip', prof.label);
+        pb.type = 'button';
+        pb.title = prof.desc;
+        pb.setAttribute('aria-label', prof.label + '. ' + prof.desc);
+        pb.setAttribute('data-st-udl-profile', prof.id);
+        pb.setAttribute('aria-pressed', (prof.id !== 'default' && activeQuickProfile === prof.id) ? 'true' : 'false');
+        pb.addEventListener('click', function () {
+          applyQuickProfileNow(prof.id);
+        });
+        profileChips.push({ id: prof.id, btn: pb });
+        profileBar.appendChild(pb);
+      });
+      wireRovingArrowKeys(profileBar, '.st-udl-profile-chip');
+      morePanel.appendChild(profileBar);
       var rateRow = htmlEl(doc, 'div', 'st-udl-seg-row');
       rateRow.setAttribute('role', 'group');
       rateRow.setAttribute('aria-label', 'Voice speed');
@@ -106,6 +165,161 @@
       syncRateBtns();
       morePanel.appendChild(rateRow);
 
+      var voiceTestRow = htmlEl(doc, 'div', 'st-udl-seg-row');
+      var voiceTestBtn = htmlEl(doc, 'button', 'st-voice-test-btn', 'Test voice & pace');
+      voiceTestBtn.type = 'button';
+      voiceTestBtn.setAttribute('data-st-voice-test', '1');
+      var voiceTestStatus = htmlEl(doc, 'p', 'st-voice-test-status', '');
+      voiceTestStatus.setAttribute('data-st-voice-test-status', '1');
+      voiceTestStatus.setAttribute('role', 'status');
+      voiceTestStatus.setAttribute('aria-live', 'polite');
+      voiceTestBtn.addEventListener('click', function () {
+        if (voiceTestBtn.classList.contains('st-audio-playing')) {
+          stopKokoroVoice(win);
+          voiceTestStatus.textContent = 'Stopped sample.';
+          return;
+        }
+        var curRate = resolveAudioRate(udl);
+        var rateLbl = curRate === 1 ? '1.0' : String(curRate);
+        var msg = 'Playing sample at ' + rateLbl + '\u00d7 pace';
+        voiceTestStatus.textContent = msg;
+        announce(msg);
+        stopKokoroVoice(win);
+        var doneTest = markPlaying(voiceTestBtn);
+        withVoiceBank(function (bank) {
+          var sampleUri = safeAudioUri(bank && bank.companion && bank.companion['greet:pip:0'])
+            || safeAudioUri(bank && bank.cues && bank.cues.fb_nice);
+          if (sampleUri && playRecordedAudioUri(win, sampleUri, function () { doneTest(); }, { rate: curRate })) {
+            return;
+          }
+          doneTest();
+        }, [], function () { doneTest(); }, ['companion']);
+      });
+      voiceTestRow.appendChild(voiceTestBtn);
+      var stretchIdx = 0;
+      var stretchOpen = false;
+      var stretchBtn = htmlEl(doc, 'button', 'st-stretch-btn', 'Eye-rest & stretch break');
+      stretchBtn.type = 'button';
+      stretchBtn.setAttribute('data-st-stretch-break', '1');
+      stretchBtn.setAttribute('aria-expanded', 'false');
+      voiceTestRow.appendChild(stretchBtn);
+      voiceTestRow.appendChild(voiceTestStatus);
+      morePanel.appendChild(voiceTestRow);
+
+      var stretchCard = htmlEl(doc, 'div', 'st-stretch-card');
+      stretchCard.setAttribute('data-st-stretch-card', '1');
+      stretchCard.setAttribute('role', 'region');
+      stretchCard.setAttribute('aria-label', 'Cozy eye-rest and stretch break');
+      stretchCard.hidden = true;
+      var stretchStepLabel = htmlEl(doc, 'strong', 'st-stretch-step-label', '');
+      stretchStepLabel.setAttribute('data-st-stretch-step-label', '1');
+      var stretchStepEl = htmlEl(doc, 'p', 'st-stretch-step', '');
+      stretchStepEl.setAttribute('data-st-stretch-step', '1');
+      stretchStepEl.setAttribute('role', 'status');
+      stretchStepEl.setAttribute('aria-live', 'polite');
+      var stretchActions = htmlEl(doc, 'div', 'st-btn-row');
+      var stretchGuideSlot = htmlEl(doc, 'span', 'st-stretch-guide-slot');
+      stretchGuideSlot.setAttribute('data-st-stretch-guide-slot', '1');
+      var stretchNextBtn = htmlEl(doc, 'button', 'st-btn st-btn-primary', 'Next step');
+      stretchNextBtn.type = 'button';
+      stretchNextBtn.setAttribute('data-st-stretch-next', '1');
+      var stretchCloseBtn = htmlEl(doc, 'button', 'st-btn', 'Close');
+      stretchCloseBtn.type = 'button';
+      stretchCloseBtn.setAttribute('data-st-stretch-close', '1');
+      stretchActions.appendChild(stretchGuideSlot);
+      stretchActions.appendChild(stretchNextBtn);
+      stretchActions.appendChild(stretchCloseBtn);
+      stretchCard.appendChild(stretchStepLabel);
+      stretchCard.appendChild(stretchStepEl);
+      stretchCard.appendChild(stretchActions);
+
+      function renderStretchStep() {
+        var totalSteps = STRETCH_BREAK_STEPS.length;
+        stretchGuideSlot.textContent = '';
+        stretchGuideSlot.removeAttribute('data-st-guide-hook');
+        if (stretchIdx < totalSteps) {
+          var stepTag = 'Step ' + (stretchIdx + 1) + ' of ' + totalSteps;
+          stretchStepLabel.textContent = stepTag;
+          stretchStepEl.textContent = STRETCH_BREAK_STEPS[stretchIdx];
+          stretchCard.setAttribute('data-st-stretch-stage', String(stretchIdx + 1));
+          appendGuideHearHook(stretchGuideSlot, 'guide:stretch:' + stretchIdx, 'Hear step');
+          stretchNextBtn.hidden = false;
+          stretchNextBtn.textContent = (stretchIdx === totalSteps - 1) ? 'Finish break' : 'Next step';
+          announce(stepTag + '. ' + STRETCH_BREAK_STEPS[stretchIdx]);
+        } else {
+          stretchStepLabel.textContent = 'Ready to continue!';
+          stretchStepEl.textContent = 'Ready to continue! Your eyes and hands had a calm reset.';
+          stretchCard.setAttribute('data-st-stretch-stage', 'done');
+          stretchNextBtn.hidden = true;
+          announce('Ready to continue!');
+        }
+      }
+      function closeStretchCard() {
+        stretchOpen = false;
+        stretchIdx = 0;
+        stretchCard.hidden = true;
+        stretchBtn.setAttribute('aria-expanded', 'false');
+        stretchBtn.focus({ preventScroll: true });
+      }
+      stretchBtn.addEventListener('click', function () {
+        if (stretchOpen) {
+          closeStretchCard();
+          return;
+        }
+        stretchOpen = true;
+        stretchIdx = 0;
+        stretchCard.hidden = false;
+        stretchBtn.setAttribute('aria-expanded', 'true');
+        renderStretchStep();
+      });
+      stretchNextBtn.addEventListener('click', function () {
+        if (stretchIdx < STRETCH_BREAK_STEPS.length) {
+          stretchIdx += 1;
+          renderStretchStep();
+        }
+      });
+      stretchCloseBtn.addEventListener('click', closeStretchCard);
+      morePanel.appendChild(stretchCard);
+
+      var weatherStrip = htmlEl(doc, 'div', 'st-weather-strip');
+      weatherStrip.setAttribute('data-st-weather-strip', '1');
+      weatherStrip.setAttribute('role', 'group');
+      weatherStrip.setAttribute('aria-label', 'Valley weather');
+      weatherStrip.appendChild(htmlEl(doc, 'span', 'st-udl-seg-label', 'Weather:'));
+      var weatherChips = [];
+      function syncWeatherChips() {
+        var curW = cottage.weatherPref || 'auto';
+        weatherChips.forEach(function (entry) {
+          var isSel = curW === entry.id || (entry.moodId && curW === entry.moodId);
+          entry.btn.setAttribute('aria-pressed', isSel ? 'true' : 'false');
+        });
+      }
+      VALLEY_WEATHER_CHOICES.forEach(function (wc) {
+        var wb = htmlEl(doc, 'button', 'st-weather-chip', wc.label);
+        wb.type = 'button';
+        wb.setAttribute('data-st-weather-pref', wc.id);
+        wb.addEventListener('click', function () {
+          cottage.weatherPref = wc.id;
+          saveProfile();
+          syncWeatherChips();
+          var effW = activeWeather();
+          var livePill = topBar.querySelector('[data-st-weather-pill="1"]');
+          if (livePill) livePill.textContent = effW.label;
+          companionQuipText = getCompanionWeatherQuip(cottage.companion, effW.moodId || effW.id);
+          companionQuipIdx = 0;
+          companionHopPending = true;
+          announce('Valley weather: ' + effW.label + '.');
+          render();
+          var refocusedW = topBar.querySelector('[data-st-weather-pref="' + wc.id + '"]');
+          if (refocusedW && typeof refocusedW.focus === 'function') refocusedW.focus({ preventScroll: true });
+        });
+        weatherChips.push({ id: wc.id, moodId: wc.moodId, btn: wb });
+        weatherStrip.appendChild(wb);
+      });
+      syncWeatherChips();
+      wireRovingArrowKeys(weatherStrip, '.st-weather-chip');
+      morePanel.appendChild(weatherStrip);
+
       var fontRow = htmlEl(doc, 'div', 'st-udl-seg-row');
       fontRow.setAttribute('role', 'group');
       fontRow.setAttribute('aria-label', 'Reading font');
@@ -145,6 +359,24 @@
       morePanel.appendChild(fontRow);
 
       morePairs.forEach(function (pair) { morePanel.appendChild(makeUdlBtn(pair)); });
+      var scanSpeedBtn = htmlEl(doc, 'button', 'st-toggle-btn', 'Scan speed: ' + (normalizeScanSpeed(udl.scanSpeedMs) / 1000).toFixed(1) + 's');
+      scanSpeedBtn.type = 'button';
+      scanSpeedBtn.setAttribute('data-st-scan-speed', String(normalizeScanSpeed(udl.scanSpeedMs)));
+      scanSpeedBtn.title = 'Cycle switch auto-scan speed between 1.5s, 2.5s, and 3.5s';
+      scanSpeedBtn.setAttribute('aria-label', 'Switch scan speed ' + (normalizeScanSpeed(udl.scanSpeedMs) / 1000).toFixed(1) + ' seconds. Cycle between 1.5s, 2.5s, and 3.5s');
+      scanSpeedBtn.addEventListener('click', function () {
+        var curMs = normalizeScanSpeed(udl.scanSpeedMs);
+        var nextMs = VALID_SCAN_SPEEDS[(VALID_SCAN_SPEEDS.indexOf(curMs) + 1) % VALID_SCAN_SPEEDS.length];
+        udl.scanSpeedMs = nextMs;
+        saveUdlPrefs(storage, udl);
+        if (typeof options.onUdlChange === 'function') options.onUdlChange(normalizeUdlPrefs(udl, initMotion));
+        scanSpeedBtn.setAttribute('data-st-scan-speed', String(nextMs));
+        scanSpeedBtn.textContent = 'Scan speed: ' + (nextMs / 1000).toFixed(1) + 's';
+        scanSpeedBtn.setAttribute('aria-label', 'Switch scan speed ' + (nextMs / 1000).toFixed(1) + ' seconds. Cycle between 1.5s, 2.5s, and 3.5s');
+        if (udl.switchScan) syncSwitchScan();
+        announce('Switch scan speed ' + (nextMs / 1000).toFixed(1) + ' seconds');
+      });
+      morePanel.appendChild(scanSpeedBtn);
       updateMoreLabel();
       moreDetails.appendChild(moreSummary);
       moreDetails.appendChild(morePanel);
@@ -1082,11 +1314,22 @@
         bubble.appendChild(qEl);
       }
       if (!pendingItemId) {
-        var homeValleyEcho = getLivingValleyContinuityLine(cottage, run.visitor && run.visitor.id, '');
-        if (homeValleyEcho) {
-          var homeEchoEl = htmlEl(doc, 'p', 'st-valley-echo', homeValleyEcho);
+        var homeValleyHit = lookupLivingValleyContinuity(cottage, run.visitor && run.visitor.id, '');
+        if (homeValleyHit) {
+          var homeEchoRow = htmlEl(doc, 'div', 'st-valley-echo-row');
+          var homeEchoEl = htmlEl(doc, 'p', 'st-valley-echo', homeValleyHit.text);
           homeEchoEl.setAttribute('data-st-valley-echo', '1');
-          bubble.appendChild(homeEchoEl);
+          homeEchoRow.appendChild(homeEchoEl);
+          var homeEchoBtn = htmlEl(doc, 'button', 'st-audio-btn st-valley-echo-btn', 'Hear echo');
+          homeEchoBtn.type = 'button';
+          homeEchoBtn.setAttribute('data-st-hear-valley-echo', homeValleyHit.key);
+          homeEchoBtn.setAttribute('aria-label', 'Hear valley note');
+          homeEchoBtn.addEventListener('click', function () {
+            if (homeEchoBtn.classList.contains('st-audio-playing')) { stopKokoroVoice(win); return; }
+            playCompanionClip('valley:' + homeValleyHit.key, homeValleyHit.text, homeEchoBtn, true);
+          });
+          homeEchoRow.appendChild(homeEchoBtn);
+          bubble.appendChild(homeEchoRow);
         }
       }
       if (!pendingItemId) appendBilingual(bubble, 'greet');
@@ -1183,7 +1426,60 @@
             dispCard.appendChild(htmlEl(doc, 'h3', 'st-title', dispatch.title));
             dispCard.appendChild(htmlEl(doc, 'p', 'st-copy', dispatch.subtitle));
             var dispLineEls = [];
-            dispatch.lines.forEach(function (dLine) {
+            var dispWordBtns = [];
+            var breakdownBox = htmlEl(doc, 'div', 'st-dispatch-breakdown');
+            breakdownBox.setAttribute('data-st-dispatch-breakdown', '1');
+            breakdownBox.setAttribute('role', 'region');
+            breakdownBox.setAttribute('aria-label', 'Word sound breakdown');
+            breakdownBox.hidden = true;
+            function openWordBreakdown(wordStr, triggerBtn) {
+              var wClean = cleanStr(wordStr, 32);
+              var wLow = wClean.toLowerCase();
+              if (!wLow) return;
+              var sameOpen = !breakdownBox.hidden && breakdownBox.getAttribute('data-st-breakdown-word') === wLow;
+              dispWordBtns.forEach(function (wb) {
+                wb.setAttribute('aria-expanded', String(!sameOpen && wb === triggerBtn));
+              });
+              if (sameOpen) {
+                breakdownBox.hidden = true;
+                breakdownBox.removeAttribute('data-st-breakdown-word');
+                breakdownBox.textContent = '';
+                return;
+              }
+              breakdownBox.hidden = false;
+              breakdownBox.setAttribute('data-st-breakdown-word', wLow);
+              breakdownBox.textContent = '';
+              var bdHead = htmlEl(doc, 'div', 'st-btn-row');
+              bdHead.appendChild(htmlEl(doc, 'strong', '', 'Word check: ' + wClean));
+              var bdClose = htmlEl(doc, 'button', 'st-btn', 'Close');
+              bdClose.type = 'button';
+              bdClose.setAttribute('data-st-breakdown-close', '1');
+              bdClose.addEventListener('click', function () {
+                breakdownBox.hidden = true;
+                breakdownBox.removeAttribute('data-st-breakdown-word');
+                dispWordBtns.forEach(function (wb) { wb.setAttribute('aria-expanded', 'false'); });
+                if (triggerBtn && typeof triggerBtn.focus === 'function') triggerBtn.focus();
+              });
+              bdHead.appendChild(bdClose);
+              breakdownBox.appendChild(bdHead);
+              if (soundTiles(wLow).length) {
+                breakdownBox.appendChild(buildSoundBoxesEl(doc, wLow, 'solved', -1, playPhonemeTile, playPhonemeWave));
+              }
+              var bdSyls = getWordSyllables(wLow);
+              if (Array.isArray(bdSyls) && bdSyls.length >= 2) {
+                var sylNote = htmlEl(doc, 'p', 'st-copy', 'Syllables: ' + bdSyls.join(' \u00b7 '));
+                sylNote.setAttribute('data-st-dispatch-syllables', bdSyls.join('-'));
+                breakdownBox.appendChild(sylNote);
+              }
+              if (VOCAB_BY_WORD[wLow] && VOCAB_BY_WORD[wLow].def) {
+                breakdownBox.appendChild(htmlEl(doc, 'p', 'st-copy', 'Meaning: ' + VOCAB_BY_WORD[wLow].def));
+              }
+              playWordAudio(wClean, '', triggerBtn);
+              announce('Word breakdown for ' + wClean + '.');
+            }
+            dispatch.lines.forEach(function (dLine, lineIdx) {
+              var sentRow = htmlEl(doc, 'div', 'st-dispatch-sentence');
+              sentRow.setAttribute('data-st-dispatch-sentence', String(lineIdx));
               var pEl = htmlEl(doc, 'p', 'st-dispatch-line');
               pEl.setAttribute('data-st-dispatch-word', dLine.word);
               var escW = dLine.word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -1192,22 +1488,57 @@
               if (mW) {
                 if (mW.index > 0) pEl.appendChild(doc.createTextNode(dLine.text.slice(0, mW.index)));
                 var matchedWord = mW[1];
+                var wordBtn = htmlEl(doc, 'button', 'st-dispatch-word-btn');
+                wordBtn.type = 'button';
+                wordBtn.setAttribute('data-st-dispatch-word', dLine.word);
+                wordBtn.setAttribute('aria-expanded', 'false');
+                wordBtn.setAttribute('aria-label', 'Hear and break apart ' + matchedWord);
                 if (dispatch.subject === 'phonics' && dLine.focusPart && dLine.focusIndex >= 0 && dLine.focusIndex + dLine.focusPart.length <= matchedWord.length && dLine.focusPart.length < matchedWord.length) {
-                  var wSpan = htmlEl(doc, 'span', 'st-dispatch-word');
-                  if (dLine.focusIndex > 0) wSpan.appendChild(doc.createTextNode(matchedWord.slice(0, dLine.focusIndex)));
-                  wSpan.appendChild(htmlEl(doc, 'mark', 'st-dispatch-mark', matchedWord.slice(dLine.focusIndex, dLine.focusIndex + dLine.focusPart.length)));
-                  if (dLine.focusIndex + dLine.focusPart.length < matchedWord.length) wSpan.appendChild(doc.createTextNode(matchedWord.slice(dLine.focusIndex + dLine.focusPart.length)));
-                  pEl.appendChild(wSpan);
+                  if (dLine.focusIndex > 0) wordBtn.appendChild(doc.createTextNode(matchedWord.slice(0, dLine.focusIndex)));
+                  wordBtn.appendChild(htmlEl(doc, 'mark', 'st-dispatch-mark', matchedWord.slice(dLine.focusIndex, dLine.focusIndex + dLine.focusPart.length)));
+                  if (dLine.focusIndex + dLine.focusPart.length < matchedWord.length) wordBtn.appendChild(doc.createTextNode(matchedWord.slice(dLine.focusIndex + dLine.focusPart.length)));
                 } else {
-                  pEl.appendChild(htmlEl(doc, 'mark', 'st-dispatch-mark', matchedWord));
+                  wordBtn.appendChild(htmlEl(doc, 'mark', 'st-dispatch-mark', matchedWord));
                 }
+                wordBtn.addEventListener('click', function () { openWordBreakdown(dLine.word, wordBtn); });
+                dispWordBtns.push(wordBtn);
+                pEl.appendChild(wordBtn);
                 if (mW.index + matchedWord.length < dLine.text.length) pEl.appendChild(doc.createTextNode(dLine.text.slice(mW.index + matchedWord.length)));
               } else {
                 pEl.textContent = dLine.text;
               }
+              sentRow.appendChild(pEl);
+              var hearLineBtn = htmlEl(doc, 'button', 'st-audio-btn', 'Hear line');
+              hearLineBtn.type = 'button';
+              hearLineBtn.setAttribute('data-st-dispatch-line', String(lineIdx));
+              hearLineBtn.setAttribute('aria-label', 'Hear sentence ' + (lineIdx + 1));
+              hearLineBtn.addEventListener('click', function () {
+                if (hearLineBtn.classList.contains('st-audio-playing')) { stopKokoroVoice(win); return; }
+                var doneLn = markPlaying(hearLineBtn);
+                var finishedLn = false;
+                var finishLn = function () {
+                  if (finishedLn) return;
+                  finishedLn = true;
+                  if (win && win.__stEndStoryVoice === finishLn) win.__stEndStoryVoice = null;
+                  popEndSequence(win, finishLn);
+                  if (pEl && pEl.classList) pEl.classList.remove('st-line-spoken');
+                  hearLineBtn.textContent = 'Hear line';
+                  doneLn();
+                };
+                if (win) win.__stEndStoryVoice = finishLn;
+                pushEndSequence(win, finishLn);
+                if (pEl && pEl.classList) pEl.classList.add('st-line-spoken');
+                hearLineBtn.textContent = 'Stop';
+                speakWithHeartFast(dLine.text, finishLn, function () {
+                  finishLn();
+                  playWordAudio(dLine.word, '', hearLineBtn);
+                }, pEl);
+              });
+              sentRow.appendChild(hearLineBtn);
               dispLineEls.push(pEl);
-              dispCard.appendChild(pEl);
+              dispCard.appendChild(sentRow);
             });
+            dispCard.appendChild(breakdownBox);
             var hearDispBtn = htmlEl(doc, 'button', 'st-audio-btn', 'Hear dispatch');
             hearDispBtn.type = 'button';
             hearDispBtn.setAttribute('data-st-hear-dispatch', '1');
@@ -1235,11 +1566,61 @@
               }, dispCard);
             });
             dispCard.appendChild(hearDispBtn);
+            var prosodyRow = htmlEl(doc, 'div', 'st-dispatch-prosody');
+            prosodyRow.setAttribute('role', 'group');
+            prosodyRow.setAttribute('aria-label', 'Reading reflection');
+            var prosodyStatus = htmlEl(doc, 'p', 'st-copy');
+            prosodyStatus.setAttribute('role', 'status');
+            prosodyStatus.setAttribute('data-st-prosody-status', '1');
+            var smoothBtn = htmlEl(doc, 'button', 'st-btn', 'Read it smoothly!');
+            smoothBtn.type = 'button';
+            smoothBtn.setAttribute('data-st-prosody', 'smooth');
+            smoothBtn.setAttribute('aria-pressed', 'false');
+            var trickyBtn = htmlEl(doc, 'button', 'st-btn', 'Practice a tricky word');
+            trickyBtn.type = 'button';
+            trickyBtn.setAttribute('data-st-prosody', 'tricky');
+            trickyBtn.setAttribute('aria-pressed', 'false');
+            smoothBtn.addEventListener('click', function () {
+              smoothBtn.setAttribute('aria-pressed', 'true');
+              trickyBtn.setAttribute('aria-pressed', 'false');
+              var msgS = 'Wonderful smooth reading \u2014 your voice carried the dispatch cleanly!';
+              prosodyStatus.textContent = msgS;
+              maybeChime('step');
+              announce(msgS);
+            });
+            trickyBtn.addEventListener('click', function () {
+              trickyBtn.setAttribute('aria-pressed', 'true');
+              smoothBtn.setAttribute('aria-pressed', 'false');
+              var msgT = 'Great spotting! Tap any highlighted word above to hear its sounds and break it apart.';
+              prosodyStatus.textContent = msgT;
+              if (breakdownBox.hidden && dispWordBtns.length) {
+                openWordBreakdown(dispWordBtns[0].getAttribute('data-st-dispatch-word'), dispWordBtns[0]);
+              }
+              announce(msgT);
+            });
+            prosodyRow.appendChild(smoothBtn);
+            prosodyRow.appendChild(trickyBtn);
+            dispCard.appendChild(prosodyRow);
+            dispCard.appendChild(prosodyStatus);
             sumBox.appendChild(dispCard);
           }
         }
         var sumMsg = lastSummary.independentCount + ' on your own before hints or models.';
         sumBox.appendChild(htmlEl(doc, 'span', '', sumMsg));
+        var celebratedGoal = getTrailGoalMeta(cottage.trailGoal);
+        if (celebratedGoal) {
+          var goalBanner = htmlEl(doc, 'p', 'st-goal-celebration', '\u2605 Cozy goal: ' + celebratedGoal.label + ' \u2014 ' + celebratedGoal.celebration);
+          goalBanner.setAttribute('data-st-goal-celebration', '1');
+          goalBanner.setAttribute('data-st-goal-id', celebratedGoal.id);
+          sumBox.appendChild(goalBanner);
+        }
+        var cheerLangs = { es: 1, fr: 1, pt: 1, zh: 1, ar: 1, hi: 1 };
+        var homeLangCode = cleanStr(currentConfig.homeLang || '', 8).toLowerCase();
+        var trailCheerKey = cheerLangs[homeLangCode] ? ('cheer:lang:' + homeLangCode) : 'cheer:effort:final_stop';
+        var trailCheerSlot = htmlEl(doc, 'div', 'st-cheer-slot');
+        trailCheerSlot.setAttribute('data-st-cheer-slot', 'trail-done');
+        appendCheerHearHook(trailCheerSlot, trailCheerKey, 'Hear cheer');
+        sumBox.appendChild(trailCheerSlot);
         if (Array.isArray(lastSummary.graduatedWords) && lastSummary.graduatedWords.length) {
           var gradEl = htmlEl(doc, 'span', 'st-badge-chip st-first-try-badge', 'Graduated from tricky words: ' + lastSummary.graduatedWords.slice(0, 6).join(', '));
           gradEl.setAttribute('data-st-graduated-words', '1');
@@ -1460,6 +1841,26 @@
       if (completedRun) wwBtn.setAttribute('data-st-ww-post-trail', '1');
       wwBtn.addEventListener('click', function () { openWordWallDialog(wwBtn); });
       ctaRow.appendChild(wwBtn);
+      var exploreDock = htmlEl(doc, 'div', 'st-explore-dock');
+      exploreDock.setAttribute('data-st-explore-dock', '1');
+      exploreDock.setAttribute('role', 'group');
+      exploreDock.setAttribute('aria-label', 'Cottage Explorer Rooms');
+      function makeExploreTile(cls, iconName, labelText, actionName, flagAttr, onOpen) {
+        var tileBtn = htmlEl(doc, 'button', 'st-btn ' + cls + ' st-explore-tile');
+        tileBtn.type = 'button';
+        tileBtn.setAttribute('data-st-action', actionName);
+        tileBtn.setAttribute(flagAttr, '1');
+        tileBtn.setAttribute('aria-haspopup', 'dialog');
+        tileBtn.appendChild(buildStoryTrailIconSvg(doc, iconName));
+        tileBtn.appendChild(htmlEl(doc, 'span', 'st-explore-tile-label', labelText));
+        tileBtn.addEventListener('click', function () { onOpen(tileBtn); });
+        return tileBtn;
+      }
+      exploreDock.appendChild(makeExploreTile('st-sound-wall-open-btn', 'sound-wall', 'Sound Wall', 'open-sound-wall', 'data-st-open-sound-wall', openSoundWall));
+      exploreDock.appendChild(makeExploreTile('st-deck-open-btn', 'study-cards', 'Study Cards', 'open-study-deck', 'data-st-open-deck', openQuickStudyDeck));
+      exploreDock.appendChild(makeExploreTile('st-journal-open-btn', 'journal', 'My Trail Journal', 'open-journal-modal', 'data-st-open-journal', openTrailJournal));
+      var sbSummary = getStickerStampbookState(cottage);
+      exploreDock.appendChild(makeExploreTile('st-stampbook-open-btn', 'stampbook', 'Stampbook (' + sbSummary.earnedCount + '/' + sbSummary.totalCount + ')', 'open-stampbook', 'data-st-open-stampbook', openStickerStampbook));
       var crossDoneCount = Array.isArray(cottage.crossovers) ? cottage.crossovers.length : 0;
       var crossBtn = htmlEl(doc, 'button', 'st-btn', 'Neighbor Crossovers (' + crossDoneCount + '/' + CROSSOVER_QUESTS.length + ')');
       crossBtn.type = 'button'; crossBtn.setAttribute('data-st-action', 'open-crossovers'); crossBtn.setAttribute('aria-haspopup', 'dialog');
@@ -1483,6 +1884,130 @@
       }
       if (lastResult && expBtn) expBtn.setAttribute('data-st-action', 'save-result');
       bubble.appendChild(actions);
+      var rhythmGroup = htmlEl(doc, 'div', 'st-rhythm-group');
+      rhythmGroup.setAttribute('data-st-rhythm-group', '1');
+      var goalStrip = htmlEl(doc, 'div', 'st-goal-strip');
+      goalStrip.setAttribute('data-st-trail-goal-strip', '1');
+      goalStrip.setAttribute('role', 'group');
+      goalStrip.setAttribute('aria-label', 'Choose a cozy goal for today\u2019s walk');
+      var goalLbl = htmlEl(doc, 'span', 'st-goal-strip-label');
+      goalLbl.appendChild(buildCardEmblem('goal'));
+      goalLbl.appendChild(doc.createTextNode('Cozy walk goal (optional):'));
+      goalStrip.appendChild(goalLbl);
+      var goalChipBtns = [];
+      var goalHearBtn = htmlEl(doc, 'button', 'st-audio-btn st-goal-hear-btn', 'Hear goal');
+      goalHearBtn.type = 'button';
+      var syncGoalHearAttr = function () {
+        var gid = (cottage.trailGoal && Object.prototype.hasOwnProperty.call(BADGE_GOAL_AUDIO_LINES, 'goal:' + cottage.trailGoal))
+          ? cottage.trailGoal
+          : (TRAIL_GOALS[0] ? TRAIL_GOALS[0].id : 'sound-check');
+        goalHearBtn.setAttribute('data-st-hear-goal', gid);
+        var gm = getTrailGoalMeta(gid);
+        goalHearBtn.setAttribute('aria-label', 'Hear goal: ' + (gm ? gm.label : gid));
+      };
+      syncGoalHearAttr();
+      goalHearBtn.addEventListener('click', function () {
+        if (goalHearBtn.classList.contains('st-audio-playing')) { stopKokoroVoice(win); return; }
+        var gid = goalHearBtn.getAttribute('data-st-hear-goal') || (TRAIL_GOALS[0] ? TRAIL_GOALS[0].id : 'sound-check');
+        var gKey = 'goal:' + gid;
+        var gm = getTrailGoalMeta(gid);
+        var gTxt = (BADGE_GOAL_AUDIO_LINES && BADGE_GOAL_AUDIO_LINES[gKey]) || ('Today\u2019s trail goal: ' + (gm ? gm.label : gid) + '.');
+        playCompanionClip(gKey, gTxt, goalHearBtn, true);
+      });
+      TRAIL_GOALS.forEach(function (goalItem) {
+        var gBtn = htmlEl(doc, 'button', 'st-goal-chip', goalItem.label);
+        gBtn.type = 'button';
+        gBtn.setAttribute('data-st-trail-goal', goalItem.id);
+        gBtn.setAttribute('aria-pressed', cottage.trailGoal === goalItem.id ? 'true' : 'false');
+        gBtn.addEventListener('click', function () {
+          var nextGoal = cottage.trailGoal === goalItem.id ? '' : goalItem.id;
+          cottage.trailGoal = nextGoal;
+          saveProfile();
+          syncGoalHearAttr();
+          goalChipBtns.forEach(function (btnEl) {
+            btnEl.setAttribute('aria-pressed', btnEl.getAttribute('data-st-trail-goal') === nextGoal ? 'true' : 'false');
+          });
+          announce(nextGoal ? ('Cozy walk goal chosen: ' + goalItem.label + '.') : 'Cleared cozy walk goal.');
+          if (lastSummary) {
+            render();
+            var refocused = stage.querySelector('[data-st-trail-goal="' + goalItem.id + '"]');
+            if (refocused && typeof refocused.focus === 'function') refocused.focus({ preventScroll: true });
+          }
+        });
+        goalChipBtns.push(gBtn);
+        goalStrip.appendChild(gBtn);
+      });
+      wireRovingArrowKeys(goalStrip, '.st-goal-chip');
+      goalStrip.appendChild(goalHearBtn);
+      rhythmGroup.appendChild(goalStrip);
+      var moodStrip = htmlEl(doc, 'div', 'st-mood-strip');
+      moodStrip.setAttribute('data-st-mood-strip', '1');
+      moodStrip.setAttribute('role', 'group');
+      moodStrip.setAttribute('aria-label', 'How are you feeling today?');
+      var moodLbl = htmlEl(doc, 'span', 'st-mood-strip-label');
+      moodLbl.appendChild(buildCardEmblem('mood'));
+      moodLbl.appendChild(doc.createTextNode('Check-in (optional):'));
+      moodStrip.appendChild(moodLbl);
+      var moodChipBtns = [];
+      var moodSuggestEl = htmlEl(doc, 'div', 'st-mood-suggest');
+      moodSuggestEl.setAttribute('data-st-mood-suggest', '1');
+      moodSuggestEl.setAttribute('role', 'status');
+      moodSuggestEl.setAttribute('aria-live', 'polite');
+      moodSuggestEl.hidden = true;
+      function syncMoodSuggest() {
+        var curMeta = getMoodCheckInMeta(cottage.moodCheckIn);
+        var sugId = curMeta && curMeta.suggestProfile ? curMeta.suggestProfile : '';
+        var sugProf = sugId ? UDL_QUICK_PROFILE_BY_ID[sugId] : null;
+        moodSuggestEl.textContent = '';
+        if (!sugProf) {
+          moodSuggestEl.hidden = true;
+          return;
+        }
+        moodSuggestEl.hidden = false;
+        moodSuggestEl.appendChild(htmlEl(doc, 'span', 'st-mood-suggest-copy', 'Want a gentle boost? Try ' + sugProf.label + ' (' + sugProf.desc + ').'));
+        var applyBtn = htmlEl(doc, 'button', 'st-btn st-mood-apply-btn', activeQuickProfile === sugProf.id ? ('Using ' + sugProf.label) : ('Try ' + sugProf.label));
+        applyBtn.type = 'button';
+        applyBtn.setAttribute('data-st-mood-apply-profile', sugProf.id);
+        applyBtn.setAttribute('aria-pressed', activeQuickProfile === sugProf.id ? 'true' : 'false');
+        applyBtn.addEventListener('click', function () {
+          if (typeof applyQuickProfileNow === 'function') {
+            applyQuickProfileNow(sugProf.id);
+          } else {
+            var nextUdl = applyUdlQuickProfile(udl, sugProf.id);
+            Object.keys(nextUdl).forEach(function (k) { udl[k] = nextUdl[k]; });
+            activeQuickProfile = sugProf.id;
+            saveUdlPrefs(storage, udl);
+            applyUdlAttrs();
+            announce('Applied ' + sugProf.label + ' preset.');
+          }
+          syncMoodSuggest();
+        });
+        moodSuggestEl.appendChild(applyBtn);
+      }
+      MOOD_CHECKIN_CHOICES.forEach(function (moodItem) {
+        var mBtn = htmlEl(doc, 'button', 'st-mood-chip', moodItem.label);
+        mBtn.type = 'button';
+        mBtn.setAttribute('data-st-mood-choice', moodItem.id);
+        mBtn.setAttribute('aria-pressed', cottage.moodCheckIn === moodItem.id ? 'true' : 'false');
+        mBtn.addEventListener('click', function () {
+          var nextMood = cottage.moodCheckIn === moodItem.id ? '' : moodItem.id;
+          cottage.moodCheckIn = nextMood;
+          saveProfile();
+          moodChipBtns.forEach(function (btnEl) {
+            btnEl.setAttribute('aria-pressed', btnEl.getAttribute('data-st-mood-choice') === nextMood ? 'true' : 'false');
+          });
+          syncMoodSuggest();
+          announce(nextMood ? ('Check-in chosen: ' + moodItem.label + '.') : 'Cleared check-in.');
+        });
+        moodChipBtns.push(mBtn);
+        moodStrip.appendChild(mBtn);
+      });
+      wireRovingArrowKeys(moodStrip, '.st-mood-chip');
+      syncMoodSuggest();
+      rhythmGroup.appendChild(moodStrip);
+      rhythmGroup.appendChild(moodSuggestEl);
+      bubble.appendChild(rhythmGroup);
+      explore.appendChild(exploreDock);
       explore.appendChild(ctaRow);
       if (homeTricky && homeTricky.total > 0 && !showJournal) {
         var homeTrickyFlat = [];
@@ -1559,7 +2084,11 @@
       drawer.appendChild(drawerHeading);
       toolsRow.appendChild(drawer);
       explore.appendChild(toolsRow);
+      explore.appendChild(buildNextShelfCard());
+      explore.appendChild(buildBadgeProgressStrip());
       stage.appendChild(explore);
+      var reviewHomeCard = buildReviewHomeCard();
+      if (reviewHomeCard) stage.appendChild(reviewHomeCard);
       var cozyToday = computeDailyCozyGoals(cottage);
       var cozyCard = htmlEl(doc, 'section', 'st-daily-goals');
       cozyCard.setAttribute('data-st-daily-goals', '1');
@@ -2404,7 +2933,33 @@
         albPcBtn.addEventListener('click', function () { openPostcardCreatorModal(albPcBtn); });
         aHeadRow.appendChild(albPcBtn);
         aBox.appendChild(aHeadRow);
-        if (Array.isArray(cottage.crossovers) && cottage.crossovers.length) {
+        var savedZinesList = Array.isArray(cottage.zines) ? cottage.zines : [];
+        var albumTabSpecs = [
+          { id: 'all', label: 'All rooms' },
+          { id: 'cottage', label: 'Inside Cottage' },
+          { id: 'porch', label: 'Front Porch' },
+          { id: 'observatory', label: 'Attic Observatory' },
+          { id: 'zines', label: 'Saved Zines (' + savedZinesList.length + ')' }
+        ];
+        var albumTabs = htmlEl(doc, 'div', 'st-album-tabs');
+        albumTabs.setAttribute('data-st-album-tabs', '1');
+        albumTabs.setAttribute('role', 'group');
+        albumTabs.setAttribute('aria-label', 'Filter Craft Album');
+        albumTabSpecs.forEach(function (tab) {
+          var tb = htmlEl(doc, 'button', 'st-btn', tab.label);
+          tb.type = 'button';
+          tb.setAttribute('data-st-album-filter', tab.id);
+          tb.setAttribute('aria-pressed', String(albumFilter === tab.id));
+          tb.addEventListener('click', function () {
+            albumFilter = tab.id;
+            announce('Showing ' + tab.label);
+            renderAndRefocus('[data-st-album-filter="' + tab.id + '"]');
+          });
+          albumTabs.appendChild(tb);
+        });
+        wireRovingArrowKeys(albumTabs, 'button');
+        aBox.appendChild(albumTabs);
+        if (Array.isArray(cottage.crossovers) && cottage.crossovers.length && albumFilter !== 'zines') {
           var stampRow = htmlEl(doc, 'div', 'st-badges-row st-crossover-stamps');
           stampRow.setAttribute('data-st-crossover-stamps', '1');
           cottage.crossovers.forEach(function (cid) {
@@ -2413,12 +2968,51 @@
           });
           aBox.appendChild(stampRow);
         }
-        appendBadgeShelf(aBox, false);
+        if (albumFilter !== 'zines') appendBadgeShelf(aBox, false);
+        if (albumFilter === 'zines') {
+          aBox.appendChild(htmlEl(doc, 'p', 'st-album-group-title', 'Saved Retell Zines (' + savedZinesList.length + ')'));
+          if (!savedZinesList.length) {
+            var emptyZ = htmlEl(doc, 'p', 'st-copy', 'No saved retell zines yet. Open a story from My Adventures in Storybooks to stamp and save a 3-panel zine!');
+            emptyZ.setAttribute('data-st-album-zines-empty', '1');
+            aBox.appendChild(emptyZ);
+          } else {
+            var zGrid = htmlEl(doc, 'div', 'st-album-grid');
+            zGrid.setAttribute('data-st-album-zines', '1');
+            savedZinesList.forEach(function (z) {
+              var zCard = htmlEl(doc, 'article', 'st-album-zine-card');
+              zCard.setAttribute('data-st-album-zine-card', z.id);
+              zCard.appendChild(htmlEl(doc, 'strong', '', z.title || 'My Picture-Tile Zine'));
+              zCard.appendChild(htmlEl(doc, 'span', 'hint', 'Day ' + (Number(z.day) || 1)));
+              var zPanelsRow = htmlEl(doc, 'div', 'st-zine-stamps');
+              (Array.isArray(z.panels) ? z.panels : []).forEach(function (p) {
+                var pChip = htmlEl(doc, 'span', 'st-pill');
+                pChip.appendChild(buildZineStampSvg(doc, p.stamp));
+                var stLabel = (ZINE_STAMP_BY_ID[p.stamp] && ZINE_STAMP_BY_ID[p.stamp].label) || p.stamp;
+                var wText = Array.isArray(p.words) && p.words.length ? (' · ' + p.words.join(', ')) : '';
+                pChip.appendChild(doc.createTextNode(' ' + p.stage + ': ' + stLabel + wText));
+                zPanelsRow.appendChild(pChip);
+              });
+              zCard.appendChild(zPanelsRow);
+              var printZBtn = htmlEl(doc, 'button', 'st-btn', 'Print Zine');
+              printZBtn.type = 'button';
+              printZBtn.setAttribute('data-st-album-print-zine', z.id);
+              printZBtn.addEventListener('click', function () {
+                var htmlStr = buildPrintableRetellZineHtml(z, doc);
+                triggerOfflineHtmlDownload(win, doc, 'story-trail-retell-zine.html', htmlStr);
+                announce('Downloaded printable retell zine.');
+              });
+              zCard.appendChild(printZBtn);
+              zGrid.appendChild(zCard);
+            });
+            aBox.appendChild(zGrid);
+          }
+        } else {
         var placedIds = Object.create(null);
         var placedZoneByItemId = Object.create(null);
         Object.keys(cottage.placed || {}).forEach(function (zk) { if (cottage.placed[zk] && cottage.placed[zk].itemId) { placedIds[cottage.placed[zk].itemId] = true; placedZoneByItemId[cottage.placed[zk].itemId] = zk; } });
         var roomMeta = [['cottage', 'Inside Cottage'], ['porch', 'Front Porch'], ['observatory', 'Attic Observatory']];
-        roomMeta.forEach(function (pair) {
+        var visibleRooms = albumFilter === 'all' ? roomMeta : roomMeta.filter(function (pair) { return pair[0] === albumFilter; });
+        visibleRooms.forEach(function (pair) {
           var rKey = pair[0], rLabel = pair[1];
           aBox.appendChild(htmlEl(doc, 'p', 'st-album-group-title', rLabel));
           var grid = htmlEl(doc, 'div', 'st-album-grid');
@@ -2462,6 +3056,7 @@
           });
           aBox.appendChild(grid);
         });
+        }
         stage.appendChild(aBox);
       }
 
@@ -2590,9 +3185,13 @@
           renderAndRefocus('[data-st-zone="' + zoneId + '"]');
         }
       };
-      if (activeRoom === 'observatory' && obsOpen) svgWrap.appendChild(buildObservatorySvg(doc, activeWeather(), cottage.placed, pendingItemId, zoneHandlers, cottage.wallPalette));
-      else if (activeRoom === 'porch' && porchOpen) svgWrap.appendChild(buildPorchSvg(doc, activeWeather(), cottage.placed, pendingItemId, Object.assign({}, zoneHandlers, { seasonId: activeSeason().id })));
-      else svgWrap.appendChild(buildCottageSvg(doc, activeWeather(), cottage.placed, pendingItemId, Object.assign({}, zoneHandlers, { seasonId: activeSeason().id }), cottage.wallPalette));
+      var heroSvg = (activeRoom === 'observatory' && obsOpen)
+        ? buildObservatorySvg(doc, activeWeather(), cottage.placed, pendingItemId, zoneHandlers, cottage.wallPalette)
+        : ((activeRoom === 'porch' && porchOpen)
+          ? buildPorchSvg(doc, activeWeather(), cottage.placed, pendingItemId, Object.assign({}, zoneHandlers, { seasonId: activeSeason().id }))
+          : buildCottageSvg(doc, activeWeather(), cottage.placed, pendingItemId, Object.assign({}, zoneHandlers, { seasonId: activeSeason().id }), cottage.wallPalette));
+      appendWeatherAtmosphereLayer(heroSvg, doc, activeWeather().id);
+      svgWrap.appendChild(heroSvg);
       if (companionHopPending) {
         var hopBadge = svgWrap.querySelector('[data-st-room-companion]');
         if (hopBadge) addSvgClassToken(hopBadge, 'st-companion-hop');
@@ -3563,7 +4162,7 @@
             boxHost.appendChild(buildSoundBoxesEl(doc, String(choiceVal), 'retry', contrastInfo.diffIdx, playPhonemeTile, playPhonemeWave));
             appendRetryPair(boxHost,contrastInfo.pair);
           }
-          else if (run.subject === 'math' && !trial.board) appendMathVisual(doc, boxHost, effScene === 'train' ? chosenStr : trial.word, trial.activity === 'math_missing' ? 'missing' : 'retry', null, trial.missingSlot);
+          else if (run.subject === 'math' && !trial.board) appendMathVisualWithHook(boxHost, effScene === 'train' ? chosenStr : trial.word, trial.activity === 'math_missing' ? 'missing' : (trial.activity === 'math_bridge' ? 'bridge' : 'retry'), null, trial.missingSlot, { bridgeInfo: trial.bridgeInfo, onHopAnnounce: announce });
           else if (run.subject === 'vocab') boxHost.appendChild(buildVocabScaffoldEl(doc, trial, 'retry'));
         }
         if (udl.readAloud) speakPromptOrFeedback(feedbackText, null, pickRetryKey());
@@ -3589,10 +4188,12 @@
             mWrap.appendChild(htmlEl(doc, 'span', 'st-sound-caption', compFirst + ' \u00b7 Step-by-step coach'));
             mWrap.appendChild(htmlEl(doc, 'h3', 'st-title st-micro-model-head', mInfo.heading));
             mWrap.appendChild(htmlEl(doc, 'p', 'st-copy', mInfo.stepTip));
+            var microStratBtn = buildStrategyHearBtn(trial, mInfo.subject, mInfo.stepTip);
+            if (microStratBtn) mWrap.appendChild(microStratBtn);
             if (mInfo.subject === 'phonics' && isPhonicsWord && /^[a-z'-]+$/i.test(chosenStr)) {
               mWrap.appendChild(buildSoundBoxesEl(doc, chosenStr, 'retry', contrastInfo.diffIdx, playPhonemeTile, playPhonemeWave));
             } else if (mInfo.subject === 'math' && mInfo.showMathManipulative && mInfo.factExpr) {
-              appendMathVisual(doc, mWrap, mInfo.factExpr, mInfo.mathVisualMode || 'retry', null, mInfo.missingSlot);
+              appendMathVisualWithHook(mWrap, mInfo.factExpr, mInfo.mathVisualMode || (trial.activity === 'math_bridge' ? 'bridge' : 'retry'), null, mInfo.missingSlot, { bridgeInfo: trial.bridgeInfo, onHopAnnounce: announce });
             } else if (mInfo.subject === 'vocab') {
               if (mInfo.clueText) {
                 var clueP = htmlEl(doc, 'p', 'st-micro-clue');
@@ -3601,13 +4202,16 @@
                 mWrap.appendChild(clueP);
               }
               if (mInfo.morphParts && mInfo.morphParts.length >= 2) {
-                var partsRow = htmlEl(doc, 'div', 'st-morph-parts');
-                partsRow.appendChild(htmlEl(doc, 'span', 'st-sound-caption', 'Word parts:'));
-                mInfo.morphParts.forEach(function (mp) {
-                  partsRow.appendChild(htmlEl(doc, 'span', 'st-syl-scoop', mp));
+                var partsRow = buildInteractiveMorphPartsEl(doc, mInfo.morphParts, {
+                  playMorpheme: playMorphemeClip,
+                  onSelect: function (part, gloss) { if (gloss) announce(gloss); }
                 });
-                mWrap.appendChild(partsRow);
+                if (partsRow) mWrap.appendChild(partsRow);
               }
+            }
+            if (mInfo.subject === 'phonics') {
+              var retryMouth = buildMouthCueEl(trial);
+              if (retryMouth) mWrap.appendChild(retryMouth);
             }
             microHost.appendChild(mWrap);
             var mToggle = stage.querySelector('[data-st-action="show-model"]');
@@ -3629,6 +4233,7 @@
       records[records.length - 1].modelUsed = trialModelUsed;
       solved = true; savePause();
       renderSolved(scene, trial);
+      syncSwitchScan();
     }
 
     function renderSolved(scene, trial) {
@@ -3693,6 +4298,17 @@
         }
         appendSyllableButtons(rewardText, trial.word, trial.audioUri);
         rewardText.appendChild(buildSoundBoxesEl(doc, trial.word, 'solved', -1, playPhonemeTile, playPhonemeWave));
+        var solvedSylTypeEl = buildSyllableTypeStripEl(doc, trial.word);
+        if (solvedSylTypeEl) rewardText.appendChild(solvedSylTypeEl);
+        var solvedRhymes = getWordFamilyFriends(trial.word, 4);
+        if (solvedRhymes) {
+          var solvedRhymeEl = buildWordFamilyStripEl(doc, solvedRhymes, {
+            playWord: function (w, btn) { playWordAudio(w, null, btn); },
+            announce: announce,
+            onFamHook: appendFamHearHook
+          });
+          if (solvedRhymeEl) rewardText.appendChild(solvedRhymeEl);
+        }
         appendReadBack(rewardText, trial);
       }
       var swapPairPlayFn = null;
@@ -3755,15 +4371,17 @@
       else if (trial.board) villageBoard(rewardText,trial,true);
       else if (trial.fraction) fractionBoard(rewardText, trial, true);
       else if (run.subject === 'math') {
-        appendMathVisual(doc, rewardText, trial.word, 'solved');
+        appendMathVisualWithHook(rewardText, trial.word, trial.activity === 'math_bridge' ? 'bridge-solved' : 'solved', null, trial.missingSlot, { bridgeInfo: trial.bridgeInfo, onHopAnnounce: announce });
         var stratTip = buildMathStrategyTip(trial.word, 'solved');
         if (stratTip) {
           var stEl = htmlEl(doc, 'p', 'st-vocab-scaffold st-strategy-tip', stratTip);
           stEl.setAttribute('data-st-strategy-tip', '1');
           rewardText.appendChild(stEl);
         }
+        var ffEl = buildFactFamilyEl(doc, trial.word, { announce: announce });
+        if (ffEl) rewardText.appendChild(ffEl);
       }
-      else if (run.subject === 'vocab') rewardText.appendChild(buildVocabScaffoldEl(doc, trial, 'solved', appendReadBack, currentConfig.homeLang));
+      else if (run.subject === 'vocab') rewardText.appendChild(buildVocabScaffoldEl(doc, trial, 'solved', appendReadBack, currentConfig.homeLang, playMorphemeClip, playCognateClip, function (w, btn) { playWordAudio(w, null, btn); }));
       appendBilingual(rewardText, 'praise');
       var rewardActions = htmlEl(doc, 'div', 'st-btn-row st-reward-actions');
       if (run.subject === 'math' && !trial.fraction && !trial.board) appendFactAudio(rewardActions, trial.word, 'solved');
@@ -4150,10 +4768,39 @@
         box.appendChild(captions);
       }
       box.appendChild(diagram);
+      var clockCounter = null;
+      var rulerCounter = null;
+      var seqCounter = null;
+      if (b.kind === 'bram') {
+        clockCounter = htmlEl(doc, 'p', 'st-clock-counter', 'Tap any clock number to skip-count by 5s');
+        clockCounter.setAttribute('data-st-clock-counter', '1');
+        clockCounter.setAttribute('role', 'status');
+        clockCounter.setAttribute('aria-live', 'polite');
+        box.appendChild(clockCounter);
+      } else if (b.kind === 'tessa') {
+        rulerCounter = htmlEl(doc, 'p', 'st-ruler-counter', 'Tap ruler ticks to count units');
+        rulerCounter.setAttribute('data-st-ruler-counter', '1');
+        rulerCounter.setAttribute('role', 'status');
+        rulerCounter.setAttribute('aria-live', 'polite');
+        box.appendChild(rulerCounter);
+      } else if (b.kind === 'cora') {
+        seqCounter = htmlEl(doc, 'p', 'st-seq-counter', 'Tap any step to trace the pattern jump');
+        seqCounter.setAttribute('data-st-seq-counter', '1');
+        seqCounter.setAttribute('role', 'status');
+        seqCounter.setAttribute('aria-live', 'polite');
+        box.appendChild(seqCounter);
+      }
       var status = htmlEl(doc,'output','st-board-status');
       function paint() {
         diagram.textContent = '';
-        diagram.appendChild(villageDiagram(doc,t,value,answer));
+        var diagOpts = b.kind === 'bram'
+          ? { onClockTick: function (num, skipText) { if (clockCounter) clockCounter.textContent = skipText; announce(skipText); } }
+          : (b.kind === 'tessa'
+            ? { onRulerTick: function (unitVal, rulerNote) { if (rulerCounter) rulerCounter.textContent = rulerNote; announce(rulerNote); } }
+            : (b.kind === 'cora'
+              ? { onSeqNode: function (qIdx, seqDesc) { if (seqCounter) seqCounter.textContent = seqDesc; announce(seqDesc); } }
+              : null));
+        diagram.appendChild(villageDiagram(doc,t,value,answer,diagOpts));
         status.textContent = villageBoardText(t,value);
         if (answer) return;
         check.disabled = !value && b.kind !== 'bram';
@@ -4202,8 +4849,24 @@
       var board = htmlEl(doc, 'div', 'st-fraction-board');
       board.setAttribute('data-st-fraction-board', answer ? 'solution' : 'build');
       var whistle = trial.signalTask === 'brass-whistle';
-      board.appendChild(fractionStrip(doc, f.n, f.d, f.slot === 0 ? 'Tide gauge' :
-        whistle ? 'Length of Mina’s note' : trial.signalTask === 'gold-pennant' ? 'Stripe on the original flag' : 'Reference strip'));
+      var refLabel = f.slot === 0 ? 'Tide gauge' :
+        (whistle ? 'Length of Mina’s note' : trial.signalTask === 'gold-pennant' ? 'Stripe on the original flag' : 'Reference strip');
+      var fracCounter = htmlEl(doc, 'p', 'st-frac-counter', 'Tap strip parts to count');
+      fracCounter.setAttribute('data-st-frac-counter', '1');
+      fracCounter.setAttribute('role', 'status');
+      fracCounter.setAttribute('aria-live', 'polite');
+      board.appendChild(fractionStrip(doc, f.n, f.d, refLabel, {
+        interactive: true,
+        onCountChange: function (counted, total, msg) {
+          fracCounter.textContent = msg;
+          if (counted > 0) announce(msg);
+        }
+      }));
+      board.appendChild(fracCounter);
+      var fracToolSlot = htmlEl(doc, 'div', 'st-tool-hook-slot');
+      fracToolSlot.setAttribute('data-st-tool-slot', 'fraction-strip');
+      appendToolHearHook(fracToolSlot, 'tool:fraction_strip', 'Hear helper tip');
+      board.appendChild(fracToolSlot);
       if (answer && f.slot) board.appendChild(fractionStrip(doc, f.count, f.parts, 'Equivalent strip'));
       if (!answer && f.slot) {
         var builder = htmlEl(doc, 'div', 'st-fraction-strip st-fraction-builder');
@@ -4478,11 +5141,87 @@
         goStop.type = 'button'; goStop.title = 'Shortcut: N'; goStop.setAttribute('aria-keyshortcuts', 'n'); goStop.setAttribute('data-st-action', 'enter-stop');
         appendBilingualAction(goStop, 'next');
         goStop.addEventListener('click', function () {
+          stopCalmBreath();
           if (bSpec && !chosenBranchId) chosenBranchId = bSpec.options[run.seed % bSpec.options.length].id;
           if (bSpec && isHarbor && chosenBranchId === 'brass-whistle' && !getChosenBranch(run, chosenBranchId).custom) maybeChime('signal');
           stopKokoroVoice(win); inInterlude = false; pipPose = 'curious'; trialStartMs = Date.now(); announce('Arrived at ' + scene.title); render();
           focusActiveStop();
         });
+        var breathBox = htmlEl(doc, 'div', 'st-calm-breath');
+        breathBox.setAttribute('data-st-calm-breath-box', '1');
+        var breathBtn = htmlEl(doc, 'button', 'st-btn', 'Take a calm breath');
+        breathBtn.type = 'button';
+        breathBtn.setAttribute('data-st-calm-breath', '1');
+        breathBtn.setAttribute('aria-expanded', 'false');
+        var breathSteps = htmlEl(doc, 'div', 'st-breath-steps');
+        breathSteps.setAttribute('data-st-breath-steps', '1');
+        breathSteps.hidden = true;
+        var breathStatus = htmlEl(doc, 'p', 'st-copy', '');
+        breathStatus.setAttribute('data-st-breath-status', '1');
+        breathStatus.setAttribute('role', 'status');
+        breathStatus.setAttribute('aria-live', 'polite');
+        breathStatus.hidden = true;
+        var breathPhaseIdx = -1;
+        var breathStepBtns = [];
+        function isBreathStatic() {
+          return !!(udl.calm || udl.reducedMotion || (motionQuery && motionQuery.matches));
+        }
+        function activateBreathPhase(idx) {
+          stopCalmBreath();
+          breathPhaseIdx = idx;
+          var ph = CALM_BREATH_PHASES[idx];
+          if (!ph) return;
+          breathStepBtns.forEach(function (sb, si) {
+            var on = si === idx;
+            sb.setAttribute('data-st-breath-active', on ? '1' : '0');
+            if (on) sb.setAttribute('aria-current', 'step');
+            else sb.removeAttribute('aria-current');
+          });
+          breathStatus.hidden = false;
+          breathStatus.textContent = ph.text;
+          announce(ph.text);
+          if (udl.sound) playCompanionClip('breath:' + ph.id, ph.text, breathBtn, true);
+          if (isBreathStatic()) {
+            breathBtn.textContent = idx < CALM_BREATH_PHASES.length - 1 ? 'Next breath step' : 'Take a calm breath again';
+          } else if (idx < CALM_BREATH_PHASES.length - 1) {
+            breathBtn.textContent = 'Next breath step';
+            var schedBreath = (win && typeof win.setTimeout === 'function') ? function (fn, ms) { return win.setTimeout(fn, ms); } : setTimeout;
+            breathTimer = schedBreath(function () {
+              breathTimer = null;
+              activateBreathPhase(idx + 1);
+            }, 2600);
+          } else {
+            breathBtn.textContent = 'Take a calm breath again';
+          }
+        }
+        CALM_BREATH_PHASES.forEach(function (ph, idx) {
+          var sb = htmlEl(doc, 'button', 'st-breath-step', ph.label);
+          sb.type = 'button';
+          sb.setAttribute('data-st-breath-phase', ph.id);
+          sb.setAttribute('data-st-breath-active', '0');
+          sb.addEventListener('click', function () {
+            breathSteps.hidden = false;
+            breathBtn.setAttribute('aria-expanded', 'true');
+            activateBreathPhase(idx);
+          });
+          breathStepBtns.push(sb);
+          breathSteps.appendChild(sb);
+        });
+        breathBtn.addEventListener('click', function () {
+          if (breathSteps.hidden) {
+            breathSteps.hidden = false;
+            breathBtn.setAttribute('aria-expanded', 'true');
+            activateBreathPhase(0);
+          } else if (breathPhaseIdx < CALM_BREATH_PHASES.length - 1) {
+            activateBreathPhase(breathPhaseIdx + 1);
+          } else {
+            activateBreathPhase(0);
+          }
+        });
+        breathBox.appendChild(breathBtn);
+        breathBox.appendChild(breathSteps);
+        breathBox.appendChild(breathStatus);
+        body.appendChild(breathBox);
         body.appendChild(goStop); pauseButton(body); card.appendChild(body);
         card.classList.add('st-harbor-waypoint');
         var cue = chosen && !chosen.custom ? chosenBranchId : '';
@@ -4496,6 +5235,7 @@
         if (question !== goStop && question.tagName !== 'BUTTON') question.tabIndex = -1;
         question.focus({ preventScroll: true });
         if (question.scrollIntoView) question.scrollIntoView({ block: 'center', behavior: 'instant' });
+        syncSwitchScan();
         return;
       }
       stage.appendChild(buildTrailMapRibbon(doc, run.route, sceneIdx, { onOpenWorldMap: openWorldMapDialog }));
@@ -4522,11 +5262,22 @@
         bubble.appendChild(bNote);
       }
       if (trialIdx === 0) {
-        var trailValleyEcho = getLivingValleyContinuityLine(cottage, run.visitor && run.visitor.id, scene.id);
-        if (trailValleyEcho) {
-          var trailEchoEl = htmlEl(doc, 'p', 'st-valley-echo', trailValleyEcho);
+        var trailValleyHit = lookupLivingValleyContinuity(cottage, run.visitor && run.visitor.id, scene.id);
+        if (trailValleyHit) {
+          var trailEchoRow = htmlEl(doc, 'div', 'st-valley-echo-row');
+          var trailEchoEl = htmlEl(doc, 'p', 'st-valley-echo', trailValleyHit.text);
           trailEchoEl.setAttribute('data-st-valley-echo', '1');
-          bubble.appendChild(trailEchoEl);
+          trailEchoRow.appendChild(trailEchoEl);
+          var trailEchoBtn = htmlEl(doc, 'button', 'st-audio-btn st-valley-echo-btn', 'Hear echo');
+          trailEchoBtn.type = 'button';
+          trailEchoBtn.setAttribute('data-st-hear-valley-echo', trailValleyHit.key);
+          trailEchoBtn.setAttribute('aria-label', 'Hear valley note');
+          trailEchoBtn.addEventListener('click', function () {
+            if (trailEchoBtn.classList.contains('st-audio-playing')) { stopKokoroVoice(win); return; }
+            playCompanionClip('valley:' + trailValleyHit.key, trailValleyHit.text, trailEchoBtn, true);
+          });
+          trailEchoRow.appendChild(trailEchoBtn);
+          bubble.appendChild(trailEchoRow);
         }
       }
       if (trial.villageTask) bubble.setAttribute('data-st-village-task',trial.villageTask);
@@ -4572,7 +5323,7 @@
       if (udl.cpaFade && run.subject === 'math' && sceneIdx === 0 && !trial.board && !trial.fraction && effScene !== 'train' && trial.activity !== 'math_missing') {
         var cpaVisWrap = htmlEl(doc, 'div', 'st-cpa-visual');
         cpaVisWrap.setAttribute('data-st-cpa-visual', '1');
-        appendMathVisual(doc, cpaVisWrap, trial.word, 'retry');
+        appendMathVisualWithHook(cpaVisWrap, trial.word, trial.activity === 'math_bridge' ? 'bridge' : 'retry', null, trial.missingSlot, { bridgeInfo: trial.bridgeInfo, onHopAnnounce: announce });
         if (cpaVisWrap.firstChild) bubble.appendChild(cpaVisWrap);
       }
       appendBilingual(bubble, taskSlotForTrial(trial, run.subject, effScene));
@@ -4583,6 +5334,9 @@
           var preCogEl = htmlEl(doc, 'p', 'st-bilingual-line st-vocab-cognate', 'Cognate (' + preCog.label + '): ' + preCog.cognate);
           preCogEl.setAttribute('lang', preCog.lang);
           preCogEl.setAttribute('data-st-vocab-cognate', '1');
+          preCogEl.setAttribute('data-st-cognate-word', String(trial && trial.word || '').trim().toLowerCase());
+          var preCogBtn = buildCognateHearBtn(doc, trial && trial.word, playCognateClip);
+          if (preCogBtn) { preCogEl.appendChild(doc.createTextNode(' ')); preCogEl.appendChild(preCogBtn); }
           bubble.appendChild(preCogEl);
         }
       }
@@ -4840,6 +5594,60 @@
         appendBilingualAction(clueBtn, 'listen');
         clueBtn.addEventListener('click', playSwapClue);
         bubble.appendChild(clueBtn);
+        if (isSwap) {
+          var trailSwapSlotIdx = (typeof trial.swapIdx === 'number' && trial.swapIdx >= 0) ? trial.swapIdx : 0;
+          var trailSwapDesc = 'Sound slot ' + (trailSwapSlotIdx + 1) + ' changes: /' + trial.swapFrom + '/ \u2192 /' + trial.swapTo + '/';
+          var trailSwapCompareOn = false;
+          var trailSwapBtn = htmlEl(doc, 'button', 'st-audio-btn st-swap-compare-btn', 'Compare sounds');
+          trailSwapBtn.type = 'button';
+          trailSwapBtn.setAttribute('data-st-swap-compare', '1');
+          trailSwapBtn.setAttribute('aria-pressed', 'false');
+          var trailSwapNote = htmlEl(doc, 'p', 'st-swap-compare-note', '');
+          trailSwapNote.setAttribute('data-st-swap-compare-note', '1');
+          trailSwapNote.setAttribute('role', 'status');
+          trailSwapNote.setAttribute('aria-live', 'polite');
+          trailSwapNote.hidden = true;
+          var baseSlotWrap = null;
+          var baseSlotTiles = [];
+          if (!swapStepBtns.length) {
+            baseSlotWrap = htmlEl(doc, 'div', 'st-sound-boxes');
+            baseSlotWrap.setAttribute('data-st-swap-slots', '1');
+            baseSlotWrap.setAttribute('role', 'group');
+            baseSlotWrap.setAttribute('aria-label', 'Sound slots for starting word');
+            splitWordGraphemes(trial.clueWord).forEach(function (gPart, gIdx) {
+              var stTile = htmlEl(doc, 'span', 'st-sound-tile', gPart);
+              stTile.setAttribute('data-st-swap-slot-idx', String(gIdx));
+              stTile.setAttribute('data-st-swap-slot-focus', '0');
+              baseSlotTiles.push(stTile);
+              baseSlotWrap.appendChild(stTile);
+            });
+            baseSlotWrap.hidden = true;
+          }
+          trailSwapBtn.addEventListener('click', function () {
+            trailSwapCompareOn = !trailSwapCompareOn;
+            trailSwapBtn.setAttribute('aria-pressed', trailSwapCompareOn ? 'true' : 'false');
+            if (swapStepBtns.length >= 3) {
+              swapStepBtns[1].setAttribute('data-st-swap-slot-focus', trailSwapCompareOn ? '1' : '0');
+              swapStepBtns[2].setAttribute('data-st-swap-slot-focus', trailSwapCompareOn ? '1' : '0');
+            } else if (baseSlotWrap) {
+              baseSlotWrap.hidden = !trailSwapCompareOn;
+              baseSlotTiles.forEach(function (tileEl, gIdx) {
+                tileEl.setAttribute('data-st-swap-slot-focus', (trailSwapCompareOn && gIdx === trailSwapSlotIdx) ? '1' : '0');
+              });
+            }
+            if (trailSwapCompareOn) {
+              trailSwapNote.textContent = trailSwapDesc;
+              trailSwapNote.hidden = false;
+              announce(trailSwapDesc);
+            } else {
+              trailSwapNote.textContent = '';
+              trailSwapNote.hidden = true;
+            }
+          });
+          bubble.appendChild(trailSwapBtn);
+          if (baseSlotWrap) bubble.appendChild(baseSlotWrap);
+          bubble.appendChild(trailSwapNote);
+        }
         if (listenFirst && udl.readAloud) {
           (win && typeof win.setTimeout === 'function' ? win.setTimeout : setTimeout)(playSwapClue, 180);
         }
@@ -4861,6 +5669,41 @@
         appendBilingualAction(fbBlendBtn, 'listen');
         fbBlendBtn.addEventListener('click', function () { playPhonemeSeq(trial.word, fbBlendBtn); });
         bubble.appendChild(fbBlendBtn);
+        if (/^Riddle:/i.test(String(trial.prompt || ''))) {
+          var riddleBtn = htmlEl(doc, 'button', 'st-audio-btn', 'Hear riddle');
+          riddleBtn.type = 'button';
+          riddleBtn.setAttribute('data-st-read-riddle', '1');
+          appendBilingualAction(riddleBtn, 'listen');
+          riddleBtn.addEventListener('click', function () {
+            if (riddleBtn.classList.contains('st-audio-playing')) { stopKokoroVoice(win); return; }
+            var rdKey = getWordClueAudioKey(trial.word);
+            var rdBankNow = getVoiceBank(win);
+            var readyRdUri = rdKey && rdBankNow && rdBankNow.riddles ? safeAudioUri(rdBankNow.riddles[rdKey]) : '';
+            if (readyRdUri) {
+              var doneRdReady = markPlaying(riddleBtn);
+              playRecordedAudioUri(win, readyRdUri, doneRdReady);
+              return;
+            }
+            var isJsdomRd = Boolean(win && win.navigator && /jsdom/i.test(String(win.navigator.userAgent || '')));
+            if (rdKey && (rdBankNow || (!isJsdomRd && !options.offlineStudent))) {
+              var doneRdLoad = markPlaying(riddleBtn);
+              withVoiceBank(function (loadedBank) {
+                var uri = loadedBank && loadedBank.riddles ? safeAudioUri(loadedBank.riddles[rdKey]) : '';
+                if (uri) {
+                  playRecordedAudioUri(win, uri, doneRdLoad);
+                  return;
+                }
+                speakWithHeartFast(trial.prompt, doneRdLoad, null, riddleBtn);
+              }, [], function () {
+                speakWithHeartFast(trial.prompt, doneRdLoad, null, riddleBtn);
+              }, ['riddles']);
+              return;
+            }
+            var doneRdFb = markPlaying(riddleBtn);
+            speakWithHeartFast(trial.prompt, doneRdFb, null, riddleBtn);
+          });
+          bubble.appendChild(riddleBtn);
+        }
       } else if (run.subject === 'phonics' && effScene === 'train' && !trainBoxRef) {
         var blendBtn = htmlEl(doc, 'button', 'st-audio-btn', 'Hear each sound'); blendBtn.type = 'button'; blendBtn.title = 'Shortcut: H'; blendBtn.setAttribute('aria-keyshortcuts', 'h'); blendBtn.setAttribute('data-st-read-clue', '1');
         appendBilingualAction(blendBtn, 'listen');
@@ -4965,23 +5808,49 @@
           pushEndSequence(win, finishRC);
           readChoicesBtn.textContent = 'Stop reading';
           var idxRC = 0;
-          var readNextRC = function () {
+          var readNextRC = function (activeBank) {
             rcTimer = null;
             if (finishedRC || (win && win.__stVoiceSeq !== seqRC) || idxRC >= trial.choices.length) { finishRC(); return; }
             var curIdx = idxRC++;
             focusChoiceRC(curIdx);
-            var line = 'Choice ' + (curIdx + 1) + '. ' + String(trial.choices[curIdx] || '');
+            var choiceText = String(trial.choices[curIdx] || '');
+            var line = 'Choice ' + (curIdx + 1) + '. ' + choiceText;
             var afterLine = function () {
               if (finishedRC || (win && win.__stVoiceSeq !== seqRC)) { finishRC(); return; }
               if (idxRC >= trial.choices.length) { finishRC(); return; }
-              rcTimer = schedRc(readNextRC, 260);
+              rcTimer = schedRc(function () { readNextRC(activeBank); }, 260);
             };
+            var vaKey = getVocabScenarioAudioKey(trial.word, choiceText);
+            var vaUri = vaKey && activeBank && activeBank.vocabApply ? safeAudioUri(activeBank.vocabApply[vaKey]) : '';
+            if (vaUri) {
+              if (!playRecordedAudioUri(win, vaUri, afterLine, { keepSeq: true })) {
+                speakWithHeartFast(line, afterLine, function () {
+                  finishRC();
+                  audioNote.textContent = 'Read the trail notes with a partner.';
+                }, null, true);
+              }
+              return;
+            }
             speakWithHeartFast(line, afterLine, function () {
               finishRC();
               audioNote.textContent = 'Read the trail notes with a partner.';
             }, null, true);
           };
-          readNextRC();
+          var vaBankNow = getVoiceBank(win);
+          var isJsdomRC = Boolean(win && win.navigator && /jsdom/i.test(String(win.navigator.userAgent || '')));
+          if (vaBankNow && vaBankNow.vocabApply) {
+            readNextRC(vaBankNow);
+          } else if (vaBankNow || (!isJsdomRC && !options.offlineStudent)) {
+            withVoiceBank(function (loadedBank) {
+              if (finishedRC || (win && win.__stVoiceSeq !== seqRC)) { finishRC(); return; }
+              readNextRC(loadedBank);
+            }, [], function () {
+              if (finishedRC || (win && win.__stVoiceSeq !== seqRC)) { finishRC(); return; }
+              readNextRC(null);
+            }, ['vocab_apply']);
+          } else {
+            readNextRC(null);
+          }
         });
         bubble.appendChild(readChoicesBtn);
       }
@@ -5076,7 +5945,7 @@
         if (bh) {
           bh.textContent = '';
           if (trial.board) bh.appendChild(htmlEl(doc,'p','st-copy',villageBoardModel(trial).instructions));
-          else if (run.subject === 'math' && effScene !== 'train') appendMathVisual(doc, bh, trial.word, trial.activity === 'math_missing' ? 'missing' : 'retry', null, trial.missingSlot);
+          else if (run.subject === 'math' && effScene !== 'train') appendMathVisualWithHook(bh, trial.word, trial.activity === 'math_missing' ? 'missing' : (trial.activity === 'math_bridge' ? 'bridge' : 'retry'), null, trial.missingSlot, { bridgeInfo: trial.bridgeInfo, onHopAnnounce: announce });
           else if (run.subject === 'math') {
             var testRow = htmlEl(doc, 'div', 'st-btn-row');
             var workspace = htmlEl(doc, 'div', '');
@@ -5092,7 +5961,7 @@
               testBtn.addEventListener('click', function () {
                 testBtns.forEach(function (b) { b.setAttribute('aria-pressed', String(b === testBtn)); });
                 workspace.textContent = '';
-                appendMathVisual(doc, workspace, expr, 'retry');
+                appendMathVisualWithHook(workspace, expr, 'retry');
                 if (!workspace.firstChild) workspace.textContent = 'Try ' + expr + ' on paper and compare it to the engine number.';
                 announce('Showing model for ' + expr);
               });
@@ -5104,6 +5973,12 @@
             var vScaf = buildVocabScaffoldEl(doc, trial, 'retry');
             if (msg.indexOf(vScaf.textContent.trim()) === -1) bh.appendChild(vScaf);
           }
+          else if (run.subject === 'phonics') {
+            var hintMouth = buildMouthCueEl(trial);
+            if (hintMouth) bh.appendChild(hintMouth);
+          }
+          var hintStratBtn = buildStrategyHearBtn(trial, run.subject, trial.hint || '');
+          if (hintStratBtn) bh.appendChild(hintStratBtn);
         }
         var nextFocus = (bh && bh.querySelector('button:not(:disabled)')) || stage.querySelector('.st-choice:not(:disabled), [data-st-action="back-home"]');
         if (nextFocus && typeof nextFocus.focus === 'function') nextFocus.focus({ preventScroll: true });
@@ -5126,7 +6001,9 @@
         exampleBox.appendChild(htmlEl(doc, 'span', 'st-sound-caption', 'Another example'));
         exampleBox.appendChild(htmlEl(doc, 'h3', 'st-title', example.title));
         exampleBox.appendChild(htmlEl(doc, 'p', 'st-copy', example.text));
-        if (example.expr) appendMathVisual(doc, exampleBox, example.expr, 'solved');
+        var modelStratBtn = buildStrategyHearBtn(trial, run.subject, example.text);
+        if (modelStratBtn) exampleBox.appendChild(modelStratBtn);
+        if (example.expr) appendMathVisualWithHook(exampleBox, example.expr, trial.activity === 'math_bridge' ? 'bridge-solved' : 'solved', null, null, { onHopAnnounce: announce });
         announce(example.title + '. ' + example.text);
         if (udl.readAloud) speakPromptOrFeedback(trial.village || trial.harborLabel || trial.harborMeaning || trial.fraction ? example.text : example.title + '. ' + example.text, modelBtn);
       });
@@ -5147,10 +6024,13 @@
           else if (promptEl.scrollIntoView) promptEl.scrollIntoView({ block: 'center' });
         }
       }
+      syncSwitchScan();
     }
 
     function render() {
       if (closePractice) closePractice();
+      stopSwitchScan(false);
+      stopCalmBreath();
       var active = doc.activeElement;
       var key = view === 'cottage' && stage.contains(active) && [
         'action', 'room', 'room-companion', 'wall', 'sky', 'companion', 'companion-greet', 'visitor-greet', 'zone', 'room-hotspot', 'item-interact', 'friend-ep', 'journal-filter', 'badge-btn'
@@ -5171,9 +6051,25 @@
           if (replacement && replacement.focus) replacement.focus({ preventScroll: true });
         }
       }
+      syncSwitchScan();
     }
     function onRootKeyDown(ev) {
       if (closePractice) return;
+      if (udl.switchScan && !ev.defaultPrevented && !ev.ctrlKey && !ev.metaKey && !ev.altKey && (ev.key === ' ' || ev.key === 'Spacebar' || ev.key === 'Enter')) {
+        var scTarget = ev.target;
+        var scTag = scTarget && scTarget.tagName ? String(scTarget.tagName).toLowerCase() : '';
+        var scInField = scTag === 'input' || scTag === 'textarea' || scTag === 'select' || (scTarget && (scTarget.isContentEditable || (scTarget.closest && scTarget.closest('[contenteditable="true"]'))));
+        var scInHud = !!(scTarget && topBar && typeof topBar.contains === 'function' && topBar.contains(scTarget));
+        var scHasDlg = !!(doc && doc.querySelector && doc.querySelector('dialog[open], [role="dialog"]:not([hidden]):not([aria-hidden="true"])'));
+        if (!scInField && !scInHud && !scHasDlg) {
+          var activeScanEl = stage.querySelector('[data-st-scan-active="1"]');
+          if (activeScanEl && !activeScanEl.disabled && !activeScanEl.hidden) {
+            ev.preventDefault();
+            activeScanEl.click();
+            return;
+          }
+        }
+      }
       var openDrawer = stage.querySelector('.st-sound-shelf[open], .st-travel-fold[open], .st-custom-drawer[open]');
       if (ev.key === 'Escape' && openDrawer) {
         ev.preventDefault();
@@ -5383,6 +6279,12 @@
       Object.keys(remote.smoothStars || {}).forEach(function (k) {
         mergedStars[k] = Math.max(Number(mergedStars[k]) || 0, Number(remote.smoothStars[k]) || 0);
       });
+      var mergedBookmarks = Object.create(null);
+      Object.keys(local.bookBookmarks || {}).forEach(function (k) { mergedBookmarks[k] = local.bookBookmarks[k]; });
+      Object.keys(remote.bookBookmarks || {}).forEach(function (k) { mergedBookmarks[k] = remote.bookBookmarks[k]; });
+      var mergedReactions = Object.create(null);
+      Object.keys(local.bookReactions || {}).forEach(function (k) { mergedReactions[k] = local.bookReactions[k]; });
+      Object.keys(remote.bookReactions || {}).forEach(function (k) { mergedReactions[k] = remote.bookReactions[k]; });
       var mergedCozy = remote.dailyCozy || local.dailyCozy || null;
       if (remote.dailyCozy && local.dailyCozy) {
         if (remote.dailyCozy.date === local.dailyCozy.date) {
@@ -5482,7 +6384,7 @@
         companion: remote.companion,
         accessory: remote.accessory,
         wallPalette: remote.wallPalette,
-        weatherPref: remote.weatherPref,
+        weatherPref: (remote.weatherPref && remote.weatherPref !== 'auto') ? remote.weatherPref : (local.weatherPref || 'auto'),
         seasonPref: remote.seasonPref || local.seasonPref,
         seasonsSeen: mergedSeasons,
         crossovers: mergedCross,
@@ -5498,6 +6400,10 @@
         landmarkStats: mergedStats,
         progressEntries: mergedProg,
         smoothStars: mergedStars,
+        bookBookmarks: mergedBookmarks,
+        bookReactions: mergedReactions,
+        trailGoal: remote.trailGoal || local.trailGoal || '',
+        moodCheckIn: remote.moodCheckIn || local.moodCheckIn || '',
         dailyCozy: mergedCozy,
         branchHistory: mergedBranches,
         zines: mergedZines,
@@ -5538,7 +6444,7 @@
       companionQuipText = ''; unlockCelebration = null; justPlacedZoneId = '';
       visitorTipVisible = false; clockNoteText = ''; hotspotNoteId = ''; showPostcardPreview = false;
       itemNoteText = ''; itemNoteId = ''; dimmedItems = dimmedMapFromIds(cottage.dimmedIds);
-      journalFilter = 'all'; journalQuery = ''; selectedFriendId = ''; selectedBadgeId = '';
+      journalFilter = 'all'; journalQuery = ''; albumFilter = 'all'; selectedFriendId = ''; selectedBadgeId = '';
       run = createStoryRun(Object.assign({}, currentConfig, { unlockedIds: cottage.unlockedIds, unlockedRooms: cottage.unlockedRooms, previousRoute: cottage.lastRoute }));
       recoverEarnedTrail();
     }
@@ -5560,6 +6466,8 @@
       if (profile === null || !ev || (ev.key !== UDL_STORE_KEY + profile && ev.key !== null)) return;
       var prevVowelTint = !!udl.vowelTint;
       var prevCpaFade = !!udl.cpaFade;
+      var prevSwitchScan = !!udl.switchScan;
+      var prevScanSpeed = normalizeScanSpeed(udl.scanSpeedMs);
       udl = loadUdlPrefs(storage, initMotion, defaultUdl);
       applyUdlAttrs();
       if (!udl.readAloud) stopKokoroVoice(win);
@@ -5567,6 +6475,7 @@
       if (hudBtns.length) {
         var curR = resolveAudioRate(udl);
         var curF = normalizeReadFont(udl.readFont);
+        var curScanMs = normalizeScanSpeed(udl.scanSpeedMs);
         Array.prototype.forEach.call(hudBtns, function (b) {
           var k = b.getAttribute('data-st-udl');
           if (!k || k === 'slowAudio') return;
@@ -5578,9 +6487,14 @@
         Array.prototype.forEach.call(topBar.querySelectorAll('[data-st-font-choice]'), function (fb) {
           fb.setAttribute('aria-pressed', fb.getAttribute('data-st-font-choice') === curF ? 'true' : 'false');
         });
+        var speedEl = topBar.querySelector('[data-st-scan-speed]');
+        if (speedEl) {
+          speedEl.setAttribute('data-st-scan-speed', String(curScanMs));
+          speedEl.textContent = 'Scan speed: ' + (curScanMs / 1000).toFixed(1) + 's';
+        }
         var moreSummaryEl = topBar.querySelector('[data-st-hud-more="1"]');
         if (moreSummaryEl) {
-          var activeCount = ['calm', 'reducedMotion', 'largePrint', 'textSpacing', 'duskMode', 'boardView', 'focusGuide', 'vowelTint', 'cpaFade']
+          var activeCount = ['calm', 'reducedMotion', 'largePrint', 'textSpacing', 'duskMode', 'boardView', 'focusGuide', 'vowelTint', 'cpaFade', 'switchScan']
             .filter(function (k) { return !!udl[k]; }).length
             + (curR !== 1 ? 1 : 0)
             + (curF !== 'sans' ? 1 : 0);
@@ -5591,6 +6505,7 @@
         renderHud();
       }
       if ((prevVowelTint !== !!udl.vowelTint || prevCpaFade !== !!udl.cpaFade) && view === 'trail' && !solved && !inInterlude) renderTrail();
+      if (prevSwitchScan !== !!udl.switchScan || prevScanSpeed !== normalizeScanSpeed(udl.scanSpeedMs)) syncSwitchScan();
       if (typeof options.onUdlChange === 'function') options.onUdlChange(normalizeUdlPrefs(udl, initMotion));
     }
     function trackAccess(ev) {
@@ -5637,6 +6552,8 @@
         if (!patch || typeof patch !== 'object') return normalizeUdlPrefs(udl, initMotion);
         var prevVowelTint = !!udl.vowelTint;
         var prevCpaFade = !!udl.cpaFade;
+        var prevSwitchScan = !!udl.switchScan;
+        var prevScanSpeed = normalizeScanSpeed(udl.scanSpeedMs);
         var merged = Object.assign({}, udl, patch);
         if (typeof patch.audioRate === 'number' && VALID_AUDIO_RATES.indexOf(patch.audioRate) >= 0) {
           merged.audioRate = patch.audioRate;
@@ -5649,6 +6566,7 @@
         applyUdlAttrs();
         renderHud();
         if ((prevVowelTint !== !!udl.vowelTint || prevCpaFade !== !!udl.cpaFade) && view === 'trail' && !solved && !inInterlude) renderTrail();
+        if (prevSwitchScan !== !!udl.switchScan || prevScanSpeed !== normalizeScanSpeed(udl.scanSpeedMs)) syncSwitchScan();
         if (typeof options.onUdlChange === 'function') options.onUdlChange(normalizeUdlPrefs(udl, initMotion));
         return normalizeUdlPrefs(udl, initMotion);
       },
@@ -5679,6 +6597,8 @@
       getValleyPassportHtml: function () { return buildValleyPassportHtml(cottage, completedRun || run, doc, { weather: activeWeather(), islandTotals: getIslandTotals(), chapter: getCottageChapter(cottage), badges: getEarnedStoryBadges(cottage) }); },
       resetCottage: function () { clearRunHistory(); pauses = []; writePauses(); view = 'cottage'; pendingCottageSync = false; cottage = normalizeCottageObj(null); activeCompanionAccessory = 'none'; saveProfile(); activeRoom = 'cottage'; inInterlude = false; pendingItemId = ''; pendingMeta = null; selectedPlaqueZone = ''; showJournal = false; showAlbum = false; companionQuipText = ''; unlockCelebration = null; justPlacedZoneId = ''; visitorTipVisible = false; clockNoteText = ''; hotspotNoteId = ''; showPostcardPreview = false; itemNoteText = ''; itemNoteId = ''; dimmedItems = Object.create(null); journalFilter = 'all'; journalQuery = ''; selectedFriendId = ''; selectedBadgeId = ''; lastSummary = null; run = createStoryRun(Object.assign({}, currentConfig, { unlockedIds: [] })); render(); },
       destroy: function () {
+        stopSwitchScan(false);
+        stopCalmBreath();
         if (closePractice) closePractice();
         stopKokoroVoice(win);
         if (win) win.__stDefaultAudioRate = 1;
@@ -5714,7 +6634,7 @@
     STORY_BRANCH_CHOICES: STORY_BRANCH_CHOICES, COMPANION_BIOME_NOTES: COMPANION_BIOME_NOTES, BIOME_REWARD_AFFINITY: BIOME_REWARD_AFFINITY,
     normalizeLandmarkStats: normalizeLandmarkStats, landmarkStarTier: landmarkStarTier, computeNextAdventureSuggestion: computeNextAdventureSuggestion,
     COMPANIONS: COMPANIONS, COMPANION_ACCESSORIES: COMPANION_ACCESSORIES, WALL_PALETTES: WALL_PALETTES,
-    HOME_ENCOURAGEMENT: HOME_ENCOURAGEMENT, WEATHER_MOODS: WEATHER_MOODS, VILLAGE_VISITORS: VILLAGE_VISITORS,
+    HOME_ENCOURAGEMENT: HOME_ENCOURAGEMENT, WEATHER_MOODS: WEATHER_MOODS, VALLEY_WEATHER_CHOICES: VALLEY_WEATHER_CHOICES, getEffectiveValleyWeather: getEffectiveValleyWeather, VILLAGE_VISITORS: VILLAGE_VISITORS,
     COTTAGE_CHAPTERS: COTTAGE_CHAPTERS, getCottageChapter: getCottageChapter, getVisitorEpisode: getVisitorEpisode, getVisitorKeepsakeNote: getVisitorKeepsakeNote, ITEM_INTERACTIONS: ITEM_INTERACTIONS, TRAIL_BOOKS: TRAIL_BOOKS, STORY_MOMENTS: STORY_MOMENTS, storyTokens: storyTokens, narrationScripts: narrationScripts,
     storyChoice: storyChoice, storyTitle: function (id) { return storyChoice(id) ? TRAIL_STORIES[id].title : ''; },
     listeningTask: listeningTask, listeningChoice: listeningChoice, listeningIds: listeningIds, isMultiPassageBundle: isMultiPassageBundle, listeningBundleLabel: listeningBundleLabel, listeningBundleKind: listeningBundleKind,
@@ -5727,7 +6647,7 @@
     P11_STUDIO_COPY: P11_STUDIO_COPY, formatAnthologyButtonLabel: formatAnthologyButtonLabel, getAnthologyPackTitle: getAnthologyPackTitle, formatBookStepAnnouncement: formatBookStepAnnouncement, buildPrintableAnthologyHtml: buildPrintableAnthologyHtml, buildPrintAnthologyButton: buildPrintAnthologyButton, buildStorybookStepper: buildStorybookStepper, countSmoothStars: countSmoothStars, applyLivingPorchAccents: applyLivingPorchAccents, applyAmbientBookAccents: applyAmbientBookAccents,
     P12_STUDIO_COPY: P12_STUDIO_COPY, formatSoundStepAnnouncement: formatSoundStepAnnouncement, resolveKaraokeTokenAtTime: resolveKaraokeTokenAtTime, buildSoundStoryStepper: buildSoundStoryStepper, applyAmbientSoundSceneAccents: applyAmbientSoundSceneAccents, buildShortcutsKeyIconSvg: buildShortcutsKeyIconSvg, buildPrintableBookPackHtml: buildPrintableBookPackHtml, buildPrintableSoundPackHtml: buildPrintableSoundPackHtml, buildShortcutsGuideContent: buildShortcutsGuideContent,
     renderKaraokeSentenceContent: renderKaraokeSentenceContent, highlightKaraokeToken: highlightKaraokeToken, clearKaraokeHighlights: clearKaraokeHighlights,
-    COMPANION_WEATHER_QUIPS: COMPANION_WEATHER_QUIPS, getCompanionWeatherQuip: getCompanionWeatherQuip, UDL_STUDIO_COPY: UDL_STUDIO_COPY, STORY_GLOSSARY: STORY_GLOSSARY, lookupStoryGlossaryEntry: lookupStoryGlossaryEntry, collectPassageGlossaryEntries: collectPassageGlossaryEntries, buildPrintablePassageHtml: buildPrintablePassageHtml,
+    COMPANION_WEATHER_QUIPS: COMPANION_WEATHER_QUIPS, getCompanionWeatherQuip: getCompanionWeatherQuip, UDL_STUDIO_COPY: UDL_STUDIO_COPY, STORY_GLOSSARY: STORY_GLOSSARY, STORY_GLOSSARY_AUDIO_LINES: STORY_GLOSSARY_AUDIO_LINES, getStoryGlossaryAudioKey: getStoryGlossaryAudioKey, lookupStoryGlossaryEntry: lookupStoryGlossaryEntry, collectPassageGlossaryEntries: collectPassageGlossaryEntries, buildPrintablePassageHtml: buildPrintablePassageHtml,
     buildPrintableStorybookHtml: buildPrintableStorybookHtml, buildPrintableProgressReportHtml: buildPrintableProgressReportHtml, buildPrintableMathStoryHtml: buildPrintableMathStoryHtml, buildPrintableSentenceHtml: buildPrintableSentenceHtml,
     summarizeLongitudinalProgress: summarizeLongitudinalProgress, appendProgressEntry: appendProgressEntry, computeDailyCozyGoals: computeDailyCozyGoals, markDailyCozyGoal: markDailyCozyGoal,
     isCryptoAvailable: isCryptoAvailable, hashPasscode: hashPasscode, verifyPasscode: verifyPasscode, encryptProgressBackup: encryptProgressBackup, decryptProgressBackup: decryptProgressBackup,
@@ -5736,13 +6656,13 @@
     buildGrowthSparkbarsSvg: buildGrowthSparkbarsSvg, buildSmoothStarSvg: buildSmoothStarSvg, buildPortfolioBadgeSvg: buildPortfolioBadgeSvg,
     SMOOTH_READING_STARS_COPY: SMOOTH_READING_STARS_COPY, PORTFOLIO_COPY: PORTFOLIO_COPY, CUSTOM_LIBRARY_COPY: CUSTOM_LIBRARY_COPY,
     sanitizeCustomPassage: sanitizeCustomPassage, sanitizeCustomPassagesList: sanitizeCustomPassagesList, buildCustomPassageTask: buildCustomPassageTask, buildCustomPassageTasks: buildCustomPassageTasks, passageSentencesOf: passageSentencesOf, collectStandalonePassageTokens: collectStandalonePassageTokens, animateReadingFrame: animateReadingFrame,
-    fillListeningOptions: fillListeningOptions, listeningQuestionScripts: listeningQuestionScripts, LISTENING_TASKS: LISTENING_TASKS, LISTENING_TEXT: LISTENING_TEXT,
-    STORY_BADGES: STORY_BADGES, getEarnedStoryBadges: getEarnedStoryBadges, buildErrandStoryRecap: buildErrandStoryRecap, buildFieldDispatch: buildFieldDispatch,
-    plantReview: plantReview, reviewChallenge: reviewChallenge, VOCAB_SCENARIOS: VOCAB_SCENARIOS,
-    getLivingValleyContinuityLine: getLivingValleyContinuityLine,
+    fillListeningOptions: fillListeningOptions, listeningQuestionScripts: listeningQuestionScripts, LISTENING_TASKS: LISTENING_TASKS, LISTENING_TEXT: LISTENING_TEXT, LISTENING_EXT_MATH_SENT_LINES: LISTENING_EXT_MATH_SENT_LINES, LISTENING_EXT_QUESTION_LINES: LISTENING_EXT_QUESTION_LINES, STRATEGY_TIP_AUDIO_LINES: STRATEGY_TIP_AUDIO_LINES, resolveStrategyTipKey: resolveStrategyTipKey, MORPHEME_GLOSSES: MORPHEME_GLOSSES, lookupMorphemeGloss: lookupMorphemeGloss, MORPHEME_AUDIO_LINES: MORPHEME_AUDIO_LINES, getMorphemeAudioKey: getMorphemeAudioKey, buildInteractiveMorphPartsEl: buildInteractiveMorphPartsEl, classifyMathStoryToken: classifyMathStoryToken, classifyReadingStoryToken: classifyReadingStoryToken, WORD_FAMILY_BANKS: WORD_FAMILY_BANKS, getWordFamilyFriends: getWordFamilyFriends, buildWordFamilyStripEl: buildWordFamilyStripEl, READING_STRATEGY_AUDIO_LINES: READING_STRATEGY_AUDIO_LINES, resolveReadingStrategyKey: resolveReadingStrategyKey, VOCAB_WORD_WEB: VOCAB_WORD_WEB, getVocabWordWeb: getVocabWordWeb, buildVocabWordWebEl: buildVocabWordWebEl, BOOK_BLURB_AUDIO_LINES: BOOK_BLURB_AUDIO_LINES, getBookBlurbAudioKey: getBookBlurbAudioKey, classifySyllableType: classifySyllableType, getWordSyllableAnalysis: getWordSyllableAnalysis, buildSyllableTypeStripEl: buildSyllableTypeStripEl, COTTAGE_GUIDE_AUDIO_LINES: COTTAGE_GUIDE_AUDIO_LINES, buildFactFamilyInfo: buildFactFamilyInfo, buildFactFamilyEl: buildFactFamilyEl, CHEER_MILESTONE_AUDIO_LINES: CHEER_MILESTONE_AUDIO_LINES, buildWordSortChallenge: buildWordSortChallenge, TOOL_COACH_AUDIO_LINES: TOOL_COACH_AUDIO_LINES, buildSentenceFrameChallenge: buildSentenceFrameChallenge, SYL_FAMILY_AUDIO_LINES: SYL_FAMILY_AUDIO_LINES, resolveWordFamilyAudioKey: resolveWordFamilyAudioKey, COGNATE_AUDIO_LINES: COGNATE_AUDIO_LINES, getCognateAudioKey: getCognateAudioKey, ARTICULATION_EXT_AUDIO_LINES: ARTICULATION_EXT_AUDIO_LINES, BADGE_GOAL_AUDIO_LINES: BADGE_GOAL_AUDIO_LINES,
+    STORY_BADGES: STORY_BADGES, getEarnedStoryBadges: getEarnedStoryBadges, getNextBadgeMilestones: getNextBadgeMilestones, buildErrandStoryRecap: buildErrandStoryRecap, buildFieldDispatch: buildFieldDispatch,
+    plantReview: plantReview, reviewChallenge: reviewChallenge, getReviewGardenSummary: getReviewGardenSummary, VOCAB_SCENARIOS: VOCAB_SCENARIOS, VOCAB_SCENARIOS_AUDIO_LINES: VOCAB_SCENARIOS_AUDIO_LINES, getVocabScenarioAudioKey: getVocabScenarioAudioKey, WORD_CLUES_AUDIO_LINES: WORD_CLUES_AUDIO_LINES, getWordClueAudioKey: getWordClueAudioKey,
+    LIVING_VALLEY_AUDIO_LINES: LIVING_VALLEY_AUDIO_LINES, lookupLivingValleyContinuity: lookupLivingValleyContinuity, getLivingValleyContinuityLine: getLivingValleyContinuityLine, getNextShelfStory: getNextShelfStory, TRAIL_GOALS: TRAIL_GOALS, getTrailGoalMeta: getTrailGoalMeta, BOOK_REACTIONS: BOOK_REACTIONS, getBookReactionMeta: getBookReactionMeta,
     ZINE_STAMPS: ZINE_STAMPS, buildZineStampSvg: buildZineStampSvg, buildPrintableRetellZineHtml: buildPrintableRetellZineHtml,
     COTTAGE_ZONES: COTTAGE_ZONES, PORCH_ZONES: PORCH_ZONES, OBSERVATORY_ZONES: OBSERVATORY_ZONES, CRAFT_ITEMS: CRAFT_ITEMS,
-    DEFAULT_PHONICS_WORDS: DEFAULT_PHONICS_WORDS, DEFAULT_MATH_FACTS: DEFAULT_MATH_FACTS, DEFAULT_VOCAB_ENTRIES: DEFAULT_VOCAB_ENTRIES, ACADEMIC_VOCAB_ENTRIES: ACADEMIC_VOCAB_ENTRIES, MORPH_VOCAB_ENTRIES: MORPH_VOCAB_ENTRIES, VOCAB_COGNATES: VOCAB_COGNATES, lookupVocabCognate: lookupVocabCognate, renderTintedText: renderTintedText,
+    DEFAULT_PHONICS_WORDS: DEFAULT_PHONICS_WORDS, DEFAULT_MATH_FACTS: DEFAULT_MATH_FACTS, DEFAULT_VOCAB_ENTRIES: DEFAULT_VOCAB_ENTRIES, ACADEMIC_VOCAB_ENTRIES: ACADEMIC_VOCAB_ENTRIES, MORPH_VOCAB_ENTRIES: MORPH_VOCAB_ENTRIES, VOCAB_COGNATES: VOCAB_COGNATES, lookupVocabCognate: lookupVocabCognate, renderTintedText: renderTintedText, ARTICULATION_CUES: ARTICULATION_CUES, lookupArticulationCue: lookupArticulationCue, SOUND_WALL_GROUPS: SOUND_WALL_GROUPS, STRETCH_BREAK_STEPS: STRETCH_BREAK_STEPS, UDL_QUICK_PROFILES: UDL_QUICK_PROFILES, applyUdlQuickProfile: applyUdlQuickProfile, MOOD_CHECKIN_CHOICES: MOOD_CHECKIN_CHOICES, getMoodCheckInMeta: getMoodCheckInMeta, VILLAGE_STAMPS: VILLAGE_STAMPS, getStickerStampbookState: getStickerStampbookState, buildQuickStudyDeckItems: buildQuickStudyDeckItems, getCottageJournalSummary: getCottageJournalSummary, buildPrintableLearnerJournalHtml: buildPrintableLearnerJournalHtml, VALID_SCAN_SPEEDS: VALID_SCAN_SPEEDS,
     hashSeed: hashSeed, mulberry32: mulberry32, playChime: playChime, speakOfflineText: speakOfflineText,
     ensureKokoroVoices: ensureKokoroVoices, voiceClipsReady: voiceClipsReady, stopKokoroVoice: stopKokoroVoice, playRecordedAudioUri: playRecordedAudioUri, playKokoroSequence: playKokoroSequence,
     lookupKokoroWord: lookupKokoroWord, lookupKokoroPhonemes: lookupKokoroPhonemes, lookupKokoroPhonemeSteps: lookupKokoroPhonemeSteps, resolvePhonemeClips: resolvePhonemeClips, lookupKokoroCue: lookupKokoroCue, lookupVocabDef: lookupVocabDef, lookupVocabExample: lookupVocabExample, lookupWordSentence: lookupWordSentence, lookupMorphExplain: lookupMorphExplain,
@@ -5755,8 +6675,8 @@
     buildSoundScene: buildSoundScene, storyActions: storyActions, SOUND_STORIES: SOUND_STORIES, soundBookChoice: soundBookChoice, soundBookIds: soundBookIds, soundStoryWords: soundStoryWords,
     hasRecording: function (word) { return soundTiles(word).length > 0; }, lessonMedia: lessonMedia, lessonRecordings: lessonRecordings,
     buildMinaHarborScene: buildMinaHarborScene,
-    buildCharmSvg: buildCharmSvg, buildCompanionSvg: buildCompanionSvg, buildPipSvg: buildPipSvg, buildVisitorSvg: buildVisitorSvg, buildMathVisualSvg: buildMathVisualSvg,
-    buildCottageSvg: buildCottageSvg, buildPorchSvg: buildPorchSvg, buildObservatorySvg: buildObservatorySvg, buildStargazerSkySvg: buildStargazerSkySvg, STARGAZER_CONSTELLATIONS: STARGAZER_CONSTELLATIONS, buildPrintableScrapbookHtml: buildPrintableScrapbookHtml, buildSceneBackdropSvg: buildSceneBackdropSvg, buildWorldProgressMapSvg: buildWorldProgressMapSvg,
+    buildCharmSvg: buildCharmSvg, buildCompanionSvg: buildCompanionSvg, buildPipSvg: buildPipSvg, buildVisitorSvg: buildVisitorSvg, buildMathVisualSvg: buildMathVisualSvg, buildBridgeNumberLineSvg: buildBridgeNumberLineSvg,
+    buildCottageSvg: buildCottageSvg, buildPorchSvg: buildPorchSvg, buildObservatorySvg: buildObservatorySvg, buildStargazerSkySvg: buildStargazerSkySvg, STORY_TRAIL_ICON_NAMES: STORY_TRAIL_ICON_NAMES, buildStoryTrailIconSvg: buildStoryTrailIconSvg, appendWeatherAtmosphereLayer: appendWeatherAtmosphereLayer, STARGAZER_CONSTELLATIONS: STARGAZER_CONSTELLATIONS, buildPrintableScrapbookHtml: buildPrintableScrapbookHtml, buildSceneBackdropSvg: buildSceneBackdropSvg, buildWorldProgressMapSvg: buildWorldProgressMapSvg,
     loadCottageState: loadCottageState, saveCottageState: saveCottageState, loadUdlPrefs: loadUdlPrefs, saveUdlPrefs: saveUdlPrefs, VALID_AUDIO_RATES: VALID_AUDIO_RATES, VALID_READ_FONTS: VALID_READ_FONTS, resolveAudioRate: resolveAudioRate, normalizeReadFont: normalizeReadFont, collectCottageWords: collectCottageWords,
     exportCottageBackup: exportCottageBackup, importCottageBackup: importCottageBackup, importPacketResultToCottage: importPacketResultToCottage,
     buildTakeHomeResult: buildTakeHomeResult, buildCottagePostcardHtml: buildCottagePostcardHtml, buildTrailWorksheetHtml: buildTrailWorksheetHtml, buildFamilyCardHtml: buildFamilyCardHtml, buildWeekStripHtml: buildWeekStripHtml, buildCertificateHtml: buildCertificateHtml, buildValleyPassportHtml: buildValleyPassportHtml, buildTeacherPrepHtml: buildTeacherPrepHtml, buildStandaloneStoryTrailHtml: buildStandaloneStoryTrailHtml,

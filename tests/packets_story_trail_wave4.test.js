@@ -702,7 +702,7 @@ describe('Story Trail Wave 4 Phase 2: fluent read4-9 narration, biome note audio
     expect(biomeKeys).toHaveLength(32);
     biomeKeys.forEach((k) => expect(companionPack.companion[k]).toMatch(audioRe));
 
-    expect(Object.keys(extPack.listeningExt || {}).sort()).toEqual(['read4', 'read5', 'read6', 'read7', 'read8', 'read9']);
+    expect(Object.keys(extPack.listeningExt || {})).toEqual(expect.arrayContaining(['read4', 'read5', 'read6', 'read7', 'read8', 'read9']));
     let totalSents = 0;
     for (let i = 4; i <= 9; i++) {
       const id = 'read' + i;

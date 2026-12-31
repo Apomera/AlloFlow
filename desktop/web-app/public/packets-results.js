@@ -4554,6 +4554,555 @@
     add(host, add(scroll, add(table, thead, tbody)));
   }
 
+  function drawGroupStoryTrailSkillGroups() {
+    var viewGroup = $('view-group');
+    if (!viewGroup || !reader || typeof reader.buildStoryTrailSkillGroups !== 'function') return;
+    var host = $('group-story-trail-skill-groups');
+    if (!host) {
+      host = el('section', 'group-story-trail-skill-groups udl-group-card no-print');
+      host.id = 'group-story-trail-skill-groups';
+      host.setAttribute('data-st-skill-groups', '1');
+      var anchor = $('group-adaptive-skills') || $('group-help-needed') || $('group-udl') || null;
+      if (anchor && anchor.parentNode === viewGroup) viewGroup.insertBefore(host, anchor);
+      else viewGroup.appendChild(host);
+    }
+    host.textContent = '';
+    if (!model || !Array.isArray(model.learners) || !model.learners.length) {
+      host.hidden = true;
+      return;
+    }
+    var shown = filteredLearners();
+    var hasFilter = !!(String(state.groupQuery || '').trim() || String(state.groupTier || '').trim());
+    var activeLearners = (hasFilter && shown.length) ? shown : (hasFilter ? [] : model.learners);
+    var allStorySessions = [];
+    activeLearners.forEach(function (lrn) {
+      if (lrn && Array.isArray(lrn.sessions)) lrn.sessions.forEach(function (sess) { allStorySessions.push(sess); });
+    });
+    var stFilt = state.stFilter || { subject: 'all', companion: 'all', days: 'all' };
+    var storySessions = (typeof reader.filterStoryTrailSessions === 'function')
+      ? reader.filterStoryTrailSessions(allStorySessions, stFilt)
+      : allStorySessions;
+    var report = reader.buildStoryTrailSkillGroups(storySessions);
+    if (!report || report.totalSessions < 2 || !Array.isArray(report.groups) || !report.groups.length) {
+      host.hidden = true;
+      return;
+    }
+    host.hidden = false;
+    var heading = el('h4', 'next-practice-title', 'Small-Group Story Trail Grouping');
+    var intro = el('p', 'hint', report.totalSessions + ' Story Trail sessions · ' + report.totalLearners + (report.totalLearners === 1 ? ' student' : ' students') + ' grouped by independent accuracy and support use (zero student names included in launched trails).');
+    var grid = el('div', 'next-practice-links');
+    report.groups.forEach(function (grp) {
+      var card = el('div', 'st-skill-group-card');
+      card.setAttribute('data-st-skill-group', grp.id);
+      var titleRow = el('p', 'st-skill-group-head', '');
+      titleRow.appendChild(el('strong', '', grp.label));
+      titleRow.appendChild(doc.createTextNode(' · ' + grp.learnerCount + (grp.learnerCount === 1 ? ' student' : ' students')));
+      var summaryP = el('p', 'hint', grp.focusSummary);
+      card.appendChild(titleRow);
+      card.appendChild(summaryP);
+      if (Array.isArray(grp.items) && grp.items.length) {
+        var previewText = 'Focus items (' + grp.items.length + '): ' + grp.items.slice(0, 6).join(', ') + (grp.items.length > 6 ? ', …' : '');
+        card.appendChild(el('p', 'hint', previewText));
+      }
+      var wordsParam = grp.draft.subject === 'vocab' ? grp.draft.words.join('\n') : grp.draft.words.join(', ');
+      var fallbackHref = 'packets-story-trail.html#subject=' + encodeURIComponent(grp.draft.subject)
+        + '&title=' + encodeURIComponent(grp.draft.title)
+        + '&seed=' + encodeURIComponent(grp.draft.seed)
+        + '&words=' + encodeURIComponent(wordsParam)
+        + (grp.id === 'foundations' ? '&rate=0.8&classic=1' : '')
+        + (grp.draft.stop3 ? ('&stop3=' + encodeURIComponent(grp.draft.stop3)) : '');
+      var launchBtn = navButton('Launch Group Trail · ' + grp.label, fallbackHref);
+      launchBtn.setAttribute('data-st-group-launch', grp.id);
+      launchBtn.addEventListener('click', function (ev) {
+        if (launchBtn.getAttribute('data-plain-link') === '1') return;
+        var handoff = window.AlloPacketHandoff;
+        if (!handoff || typeof handoff.redirectDraft !== 'function') return;
+        ev.preventDefault();
+        try {
+          Promise.resolve(handoff.redirectDraft(grp.draft, 'packets-story-trail.html', true)).then(function () {
+            say('Opened ' + grp.label + ' in Story Trail (' + grp.learnerCount + (grp.learnerCount === 1 ? ' student' : ' students') + ', ' + grp.draft.words.length + ' items).');
+          }, function () { openAsPlainLink(launchBtn); });
+        } catch (_) { openAsPlainLink(launchBtn); }
+      });
+      card.appendChild(launchBtn);
+      grid.appendChild(card);
+    });
+    var rotActions = null;
+    if (typeof reader.buildPrintableRotationPlanHtml === 'function') {
+      rotActions = el('div', 'next-practice-links');
+      var printRotBtn = button('btn btn-small no-print', 'Print Group Rotation Sheet (.html)');
+      printRotBtn.setAttribute('data-st-print-rotation', '1');
+      printRotBtn.addEventListener('click', function () {
+        var html = reader.buildPrintableRotationPlanHtml(storySessions);
+        var fname = 'Packets-story-trail-rotation-plan-' + today() + '.html';
+        if (saveFile(fname, html, 'text/html;charset=utf-8')) {
+          say('Saved ' + fname + ' (1-page printable small-group rotation sheet, zero student names).');
+        }
+      });
+      rotActions.appendChild(printRotBtn);
+    }
+    add(host, heading, intro, grid);
+    if (rotActions) host.appendChild(rotActions);
+    host.appendChild(newTabHint());
+  }
+
+  function drawGroupStoryTrailMasteryMatrix() {
+    var viewGroup = $('view-group');
+    if (!viewGroup || !reader || typeof reader.buildStoryTrailMasteryMatrix !== 'function') return;
+    var host = $('group-story-trail-mastery-matrix');
+    if (!host) {
+      host = el('section', 'group-story-trail-mastery-matrix udl-group-card no-print');
+      host.id = 'group-story-trail-mastery-matrix';
+      host.setAttribute('data-st-mastery-matrix', '1');
+      var sgNode = $('group-story-trail-skill-groups');
+      if (sgNode && sgNode.parentNode === viewGroup) viewGroup.insertBefore(host, sgNode.nextSibling);
+      else {
+        var anchor = $('group-adaptive-skills') || $('group-help-needed') || $('group-udl') || null;
+        if (anchor && anchor.parentNode === viewGroup) viewGroup.insertBefore(host, anchor);
+        else viewGroup.appendChild(host);
+      }
+    }
+    host.textContent = '';
+    if (!model || !Array.isArray(model.learners) || !model.learners.length) {
+      host.hidden = true;
+      return;
+    }
+    var shown = filteredLearners();
+    var hasFilter = !!(String(state.groupQuery || '').trim() || String(state.groupTier || '').trim());
+    var activeLearners = (hasFilter && shown.length) ? shown : (hasFilter ? [] : model.learners);
+    var allStorySessions = [];
+    activeLearners.forEach(function (lrn) {
+      if (lrn && Array.isArray(lrn.sessions)) lrn.sessions.forEach(function (sess) { allStorySessions.push(sess); });
+    });
+    var totalStoryAll = (typeof reader.filterStoryTrailSessions === 'function')
+      ? reader.filterStoryTrailSessions(allStorySessions, { subject: 'all', companion: 'all', days: 'all' })
+      : allStorySessions;
+    if (!totalStoryAll.length) {
+      host.hidden = true;
+      return;
+    }
+    if (!state.stFilter) state.stFilter = { subject: 'all', companion: 'all', days: 'all' };
+    var stFilt = state.stFilter;
+    var storySessions = (typeof reader.filterStoryTrailSessions === 'function')
+      ? reader.filterStoryTrailSessions(totalStoryAll, stFilt)
+      : totalStoryAll;
+    var matrix = reader.buildStoryTrailMasteryMatrix(storySessions);
+    host.hidden = false;
+    var heading = el('h4', 'next-practice-title', 'Story Trail Skill Mastery Matrix');
+    heading.id = 'group-st-mastery-matrix-heading';
+
+    var filterBar = el('div', 'next-practice-links no-print');
+    filterBar.setAttribute('data-st-results-filter', '1');
+    filterBar.setAttribute('role', 'group');
+    filterBar.setAttribute('aria-label', 'Filter Story Trail sessions');
+    var makeFilterSelect = function (attrName, ariaLabel, options, curVal, onChange) {
+      var sel = doc.createElement('select');
+      sel.className = 'btn btn-small';
+      sel.setAttribute(attrName, '1');
+      sel.setAttribute('aria-label', ariaLabel);
+      options.forEach(function (pair) {
+        var opt = doc.createElement('option');
+        opt.value = pair[0];
+        opt.textContent = pair[1];
+        sel.appendChild(opt);
+      });
+      sel.value = String(curVal || 'all');
+      sel.addEventListener('change', function () {
+        onChange(sel.value);
+        drawGroupStoryTrailSkillGroups();
+        drawGroupStoryTrailMasteryMatrix();
+      });
+      return sel;
+    };
+    filterBar.appendChild(makeFilterSelect('data-st-filter-subject', 'Filter Story Trail by subject', [
+      ['all', 'All subjects'],
+      ['phonics', 'Phonics'],
+      ['vocab', 'Vocabulary'],
+      ['math', 'Math'],
+    ], stFilt.subject, function (v) { stFilt.subject = v; }));
+    filterBar.appendChild(makeFilterSelect('data-st-filter-companion', 'Filter Story Trail by companion', [
+      ['all', 'All companions'],
+      ['pip', 'Pip'],
+      ['mina', 'Mina'],
+      ['bram', 'Bram'],
+      ['cora', 'Cora'],
+      ['tessa', 'Tessa'],
+    ], stFilt.companion, function (v) { stFilt.companion = v; }));
+    filterBar.appendChild(makeFilterSelect('data-st-filter-days', 'Filter Story Trail by date window', [
+      ['all', 'All dates'],
+      ['7', 'Last 7 days'],
+      ['30', 'Last 30 days'],
+    ], stFilt.days, function (v) { stFilt.days = v; }));
+
+    var filterCount = el('span', 'hint', 'Showing ' + storySessions.length + ' of ' + totalStoryAll.length + (totalStoryAll.length === 1 ? ' session' : ' sessions'));
+    filterCount.setAttribute('data-st-filter-count', '1');
+    filterCount.setAttribute('role', 'status');
+    filterCount.setAttribute('aria-live', 'polite');
+    filterBar.appendChild(filterCount);
+
+    var isFiltered = stFilt.subject !== 'all' || stFilt.companion !== 'all' || String(stFilt.days) !== 'all';
+    var resetFilterBtn = button('btn btn-text btn-small no-print', 'Reset');
+    resetFilterBtn.setAttribute('data-st-filter-reset', '1');
+    resetFilterBtn.disabled = !isFiltered;
+    resetFilterBtn.addEventListener('click', function () {
+      state.stFilter = { subject: 'all', companion: 'all', days: 'all' };
+      drawGroupStoryTrailSkillGroups();
+      drawGroupStoryTrailMasteryMatrix();
+      say('Reset Story Trail session filters.');
+    });
+    filterBar.appendChild(resetFilterBtn);
+
+    if (!matrix || matrix.totalSessions < 1 || !Array.isArray(matrix.rows) || !matrix.rows.length) {
+      var emptyMsg = el('p', 'hint', 'No Story Trail sessions match the current filters. Choose Reset to show all ' + totalStoryAll.length + (totalStoryAll.length === 1 ? ' session.' : ' sessions.'));
+      add(host, heading, filterBar, emptyMsg);
+      return;
+    }
+    var visibleRows = matrix.rows.slice(0, 25);
+    var capNote = matrix.rows.length > 25
+      ? ('Showing top 25 priority items of ' + matrix.rows.length + ' total (sorted lowest independent % first).')
+      : (matrix.rows.length + (matrix.rows.length === 1 ? ' item' : ' items') + ' sorted lowest independent % first (zero student names).');
+    var intro = el('p', 'hint', matrix.totalSessions + (matrix.totalSessions === 1 ? ' Story Trail session' : ' Story Trail sessions') + ' · ' + capNote);
+
+    var udlBadges = [];
+    var udl = matrix.udlUsage || {};
+    var udlLabels = [
+      ['readAloud', 'Read aloud'],
+      ['slowAudio', '0.8× pace'],
+      ['cpaFade', 'CPA fade'],
+      ['focusGuide', 'Focus guide'],
+      ['vowelTint', 'Vowel tint'],
+      ['switchScan', 'Switch scan'],
+    ];
+    udlLabels.forEach(function (pair) {
+      var n = Number(udl[pair[0]]) || 0;
+      if (n > 0) udlBadges.push(pair[1] + ': ' + n);
+    });
+
+    var table = el('table', 'results-table');
+    var thead = el('thead');
+    var htr = el('tr');
+    ['Item', 'Subject', 'Strand', 'Attempts', 'Independent', 'Retries', 'Supported', 'Missed', 'Independent %'].forEach(function (col) {
+      var th = el('th', '', col);
+      th.scope = 'col';
+      htr.appendChild(th);
+    });
+    thead.appendChild(htr);
+    var tbody = el('tbody');
+    visibleRows.forEach(function (r) {
+      var tr = el('tr');
+      tr.appendChild(el('td', '', r.item));
+      tr.appendChild(el('td', '', r.subject));
+      tr.appendChild(el('td', '', r.strand));
+      tr.appendChild(el('td', '', String(r.attempts)));
+      tr.appendChild(el('td', '', String(r.independentCount)));
+      tr.appendChild(el('td', '', String(r.retryCount)));
+      tr.appendChild(el('td', '', String(r.supportedCount)));
+      tr.appendChild(el('td', '', String(r.missedCount)));
+      tr.appendChild(el('td', '', r.independentPct + '%'));
+      tbody.appendChild(tr);
+    });
+    table.appendChild(thead);
+    table.appendChild(tbody);
+    var scroll = scrollBox();
+    scroll.setAttribute('aria-labelledby', heading.id);
+    scroll.appendChild(table);
+
+    var actions = el('div', 'next-practice-links st-action-groups no-print');
+    actions.setAttribute('data-st-results-toolbar-groups', '1');
+    function makeActionGroup(groupKey, groupTitle) {
+      var grp = el('div', 'st-action-group');
+      grp.setAttribute('data-st-action-group', groupKey);
+      grp.appendChild(el('span', 'st-action-group-title', groupTitle));
+      var btnWrap = el('div', 'st-action-group-btns');
+      grp.appendChild(btnWrap);
+      return { el: grp, btns: btnWrap };
+    }
+    var dataGrp = makeActionGroup('data', 'Data & MTSS Reports');
+    var instrGrp = makeActionGroup('instruction', 'Small-Group Instruction');
+    var keepsakeGrp = makeActionGroup('keepsakes', 'Student & Family Keepsakes');
+
+    // Data & MTSS Reports (7 buttons)
+    if (typeof reader.buildExecutiveBriefHtml === 'function') {
+      var execBriefBtn = button('btn btn-small no-print', 'Print Executive Brief (.html)');
+      execBriefBtn.setAttribute('data-st-print-exec-brief', '1');
+      execBriefBtn.addEventListener('click', function () {
+        var html = reader.buildExecutiveBriefHtml(storySessions);
+        var fname = 'Packets-story-trail-executive-brief-' + today() + '.html';
+        if (saveFile(fname, html, 'text/html;charset=utf-8')) {
+          say('Saved ' + fname + ' (1-page MTSS/RTI executive data brief, zero student names).');
+        }
+      });
+      dataGrp.btns.appendChild(execBriefBtn);
+    }
+    if (typeof reader.buildPrintableClassOverviewHtml === 'function') {
+      var printOverviewBtn = button('btn btn-small no-print', 'Print Class Overview (.html)');
+      printOverviewBtn.setAttribute('data-st-print-class-overview', '1');
+      printOverviewBtn.addEventListener('click', function () {
+        var html = reader.buildPrintableClassOverviewHtml(storySessions);
+        var fname = 'Packets-story-trail-class-overview-' + today() + '.html';
+        if (saveFile(fname, html, 'text/html;charset=utf-8')) {
+          say('Saved ' + fname + ' (1-page printable whole-class PLC overview, zero student names).');
+        }
+      });
+      dataGrp.btns.appendChild(printOverviewBtn);
+    }
+    if (typeof reader.buildCohortTrendSheetHtml === 'function') {
+      var trendWallBtn = button('btn btn-small no-print', 'Print Trend Wall (.html)');
+      trendWallBtn.setAttribute('data-st-print-trend-wall', '1');
+      trendWallBtn.addEventListener('click', function () {
+        var html = reader.buildCohortTrendSheetHtml(storySessions);
+        var fname = 'Packets-story-trail-trend-wall-' + today() + '.html';
+        if (saveFile(fname, html, 'text/html;charset=utf-8')) {
+          say('Saved ' + fname + ' (1-page cohort RTI sparkline trend wall, zero student names).');
+        }
+      });
+      dataGrp.btns.appendChild(trendWallBtn);
+    }
+    if (typeof reader.buildPrintableUdlSupportsLogHtml === 'function') {
+      var printUdlLogBtn = button('btn btn-small no-print', 'Print UDL Supports Log (.html)');
+      printUdlLogBtn.setAttribute('data-st-print-udl-log', '1');
+      printUdlLogBtn.addEventListener('click', function () {
+        var html = reader.buildPrintableUdlSupportsLogHtml(storySessions);
+        var fname = 'Packets-story-trail-udl-supports-log-' + today() + '.html';
+        if (saveFile(fname, html, 'text/html;charset=utf-8')) {
+          say('Saved ' + fname + ' (1-page printable UDL accommodations & supports log, zero student names).');
+        }
+      });
+      dataGrp.btns.appendChild(printUdlLogBtn);
+    }
+    if (typeof reader.buildPrintableStoryTrailReportHtml === 'function') {
+      var printProgBtn = button('btn btn-small no-print', 'Print Progress Summary (.html)');
+      printProgBtn.setAttribute('data-st-print-progress', '1');
+      printProgBtn.addEventListener('click', function () {
+        var html = reader.buildPrintableStoryTrailReportHtml(storySessions);
+        var fname = 'Packets-story-trail-progress-summary-' + today() + '.html';
+        if (saveFile(fname, html, 'text/html;charset=utf-8')) {
+          say('Saved ' + fname + ' (1-page printable Story Trail progress summary, zero student names).');
+        }
+      });
+      dataGrp.btns.appendChild(printProgBtn);
+    }
+    var csvBtn = button('btn btn-small no-print', 'Download Skill Matrix (.csv)');
+    csvBtn.setAttribute('data-st-export-matrix-csv', '1');
+    csvBtn.addEventListener('click', function () {
+      if (typeof reader.exportStoryTrailMatrixCsv !== 'function') return;
+      var csvText = reader.exportStoryTrailMatrixCsv(matrix);
+      var fname = 'Packets-story-trail-skill-matrix-' + today() + '.csv';
+      if (saveFile(fname, csvText, 'text/csv;charset=utf-8')) {
+        say('Saved ' + fname + ' (' + matrix.rows.length + ' Story Trail items, zero student names).');
+      }
+    });
+    dataGrp.btns.appendChild(csvBtn);
+    if (typeof reader.buildStoryTrailSummaryCsv === 'function') {
+      var sessionsCsvBtn = button('btn btn-small no-print', 'Export Sessions CSV (.csv)');
+      sessionsCsvBtn.setAttribute('data-st-export-sessions-csv', '1');
+      sessionsCsvBtn.addEventListener('click', function () {
+        var csvText = reader.buildStoryTrailSummaryCsv(storySessions);
+        var fname = 'Packets-story-trail-sessions-summary-' + today() + '.csv';
+        if (saveFile(fname, csvText, 'text/csv;charset=utf-8')) {
+          say('Saved ' + fname + ' (' + storySessions.length + ' Story Trail sessions, formula-safe CSV, zero student names).');
+        }
+      });
+      dataGrp.btns.appendChild(sessionsCsvBtn);
+    }
+
+    // Small-Group Instruction (3 buttons)
+    if (typeof reader.buildPrintableRotationPlanHtml === 'function') {
+      var rotToolbarBtn = button('btn btn-small no-print', 'Print Group Rotation Sheet (.html)');
+      rotToolbarBtn.setAttribute('data-st-print-rotation', '1');
+      rotToolbarBtn.addEventListener('click', function () {
+        var html = reader.buildPrintableRotationPlanHtml(storySessions);
+        var fname = 'Packets-story-trail-rotation-plan-' + today() + '.html';
+        if (saveFile(fname, html, 'text/html;charset=utf-8')) {
+          say('Saved ' + fname + ' (1-page printable small-group rotation sheet, zero student names).');
+        }
+      });
+      instrGrp.btns.appendChild(rotToolbarBtn);
+    }
+    if (typeof reader.buildReteachMiniLessonHtml === 'function') {
+      var reteachLessonBtn = button('btn btn-small no-print', 'Print Reteach Mini-Lesson (.html)');
+      reteachLessonBtn.setAttribute('data-st-print-reteach-lesson', '1');
+      reteachLessonBtn.addEventListener('click', function () {
+        var html = reader.buildReteachMiniLessonHtml(storySessions);
+        var fname = 'Packets-story-trail-reteach-lesson-' + today() + '.html';
+        if (saveFile(fname, html, 'text/html;charset=utf-8')) {
+          say('Saved ' + fname + ' (10-minute I Do / We Do / You Do reteach mini-lesson, zero student names).');
+        }
+      });
+      instrGrp.btns.appendChild(reteachLessonBtn);
+    }
+    if (typeof reader.buildPrintableProgressTrackerHtml === 'function') {
+      var trackerBtn = button('btn btn-small no-print', 'Print Mastery Tracker (.html)');
+      trackerBtn.setAttribute('data-st-print-tracker', '1');
+      trackerBtn.addEventListener('click', function () {
+        var html = reader.buildPrintableProgressTrackerHtml(storySessions);
+        var fname = 'Packets-story-trail-mastery-tracker-' + today() + '.html';
+        if (saveFile(fname, html, 'text/html;charset=utf-8')) {
+          say('Saved ' + fname + ' (1-page 4-week skill mastery checkoff tracker, zero student names).');
+        }
+      });
+      instrGrp.btns.appendChild(trackerBtn);
+    }
+
+    // Student & Family Keepsakes (4 buttons)
+    if (typeof reader.buildPrintableCertificateHtml === 'function') {
+      var printCertBtn = button('btn btn-small no-print', 'Print Achievement Certificates (.html)');
+      printCertBtn.setAttribute('data-st-print-certificates', '1');
+      printCertBtn.addEventListener('click', function () {
+        var html = reader.buildPrintableCertificateHtml(storySessions);
+        var fname = 'Packets-story-trail-certificates-' + today() + '.html';
+        if (saveFile(fname, html, 'text/html;charset=utf-8')) {
+          say('Saved ' + fname + ' (printable Story Trail achievement certificates with write-in lines, zero student names).');
+        }
+      });
+      keepsakeGrp.btns.appendChild(printCertBtn);
+    }
+    if (typeof reader.buildPrintableConferenceSheetHtml === 'function') {
+      var printConfBtn = button('btn btn-small no-print', 'Print Conference Cards (.html)');
+      printConfBtn.setAttribute('data-st-print-conference', '1');
+      printConfBtn.addEventListener('click', function () {
+        var html = reader.buildPrintableConferenceSheetHtml(storySessions);
+        var fname = 'Packets-story-trail-conference-cards-' + today() + '.html';
+        if (saveFile(fname, html, 'text/html;charset=utf-8')) {
+          say('Saved ' + fname + ' (printable 1-on-1 student conference cards with write-in lines, zero student names).');
+        }
+      });
+      keepsakeGrp.btns.appendChild(printConfBtn);
+    }
+    if (typeof reader.buildPrintableCaregiverNoteHtml === 'function') {
+      var printCaregiverBtn = button('btn btn-small no-print', 'Print Caregiver Note (.html)');
+      printCaregiverBtn.setAttribute('data-st-print-caregiver', '1');
+      printCaregiverBtn.addEventListener('click', function () {
+        var langSel = $('f-report-lang');
+        var cgLang = (langSel && langSel.value === 'es') ? 'es' : 'en';
+        var html = reader.buildPrintableCaregiverNoteHtml(storySessions, { lang: cgLang });
+        var fname = 'Packets-story-trail-caregiver-note-' + today() + '.html';
+        if (saveFile(fname, html, 'text/html;charset=utf-8')) {
+          say('Saved ' + fname + ' (1-page printable caregiver home-link note, zero student names).');
+        }
+      });
+      keepsakeGrp.btns.appendChild(printCaregiverBtn);
+    }
+    if (typeof reader.buildHomePracticeMenuHtml === 'function') {
+      var homeMenuBtn = button('btn btn-small no-print', 'Print Home-Practice Menu (.html)');
+      homeMenuBtn.setAttribute('data-st-print-home-menu', '1');
+      homeMenuBtn.addEventListener('click', function () {
+        var html = reader.buildHomePracticeMenuHtml(storySessions);
+        var fname = 'Packets-story-trail-home-menu-' + today() + '.html';
+        if (saveFile(fname, html, 'text/html;charset=utf-8')) {
+          say('Saved ' + fname + ' (1-page 3x3 family home-practice choice board, zero student names).');
+        }
+      });
+      keepsakeGrp.btns.appendChild(homeMenuBtn);
+    }
+
+    if (dataGrp.btns.childNodes.length) actions.appendChild(dataGrp.el);
+    if (instrGrp.btns.childNodes.length) actions.appendChild(instrGrp.el);
+    if (keepsakeGrp.btns.childNodes.length) actions.appendChild(keepsakeGrp.el);
+
+    add(host, heading, filterBar, intro);
+    if (typeof reader.buildSkillGrowthComparison === 'function') {
+      var growth = reader.buildSkillGrowthComparison(storySessions);
+      if (growth && growth.multiSessionLearners > 0) {
+        var growthBox = el('div', 'story-trail-growth-snapshot');
+        growthBox.setAttribute('data-st-growth-snapshot', '1');
+        var signedAvg = (growth.avgDeltaPct > 0 ? '+' : '') + growth.avgDeltaPct + ' pts';
+        var growthHead = el('p', 'hint',
+          'First-vs-Latest Growth Snapshot (' + growth.multiSessionLearners + (growth.multiSessionLearners === 1 ? ' multi-session learner' : ' multi-session learners') + '): '
+          + 'Avg independent ' + growth.avgFirstPct + '% → ' + growth.avgLatestPct + '% (' + signedAvg + ') · '
+          + growth.improvedCount + ' improved · ' + growth.steadyCount + ' steady · ' + growth.needsCheckCount + ' check-in.'
+        );
+        growthBox.appendChild(growthHead);
+        var growthList = el('ul', 'story-trail-growth-list');
+        growthList.setAttribute('data-st-growth-rows', '1');
+        growth.rows.slice(0, 6).forEach(function (r) {
+          var sDelta = (r.deltaPct > 0 ? '+' : '') + r.deltaPct + ' pts';
+          var li = el('li', '',
+            r.seatLabel + ': ' + r.firstPct + '% → ' + r.latestPct + '% (' + sDelta + ', hints ' + r.firstHints + ' → ' + r.latestHints + ', ' + r.sessionsCount + ' sessions)'
+          );
+          growthList.appendChild(li);
+        });
+        growthBox.appendChild(growthList);
+        host.appendChild(growthBox);
+      }
+    }
+    if (udlBadges.length) {
+      var udlP = el('p', 'hint', 'UDL supports used across sessions: ' + udlBadges.join(' · '));
+      udlP.setAttribute('data-st-matrix-udl', '1');
+      host.appendChild(udlP);
+    }
+    add(host, scroll, actions);
+
+    if (typeof reader.buildProgressNoteDrafts === 'function') {
+      var noteDrafts = reader.buildProgressNoteDrafts(storySessions);
+      if (Array.isArray(noteDrafts) && noteDrafts.length) {
+        var notesFold = el('details', 'take-more no-print');
+        notesFold.setAttribute('data-st-iep-notes', '1');
+        var notesSummary = el('summary', '', 'Progress / IEP Note Drafts (' + noteDrafts.length + (noteDrafts.length === 1 ? ' zero-PII draft)' : ' zero-PII drafts)'));
+        var notesBody = el('div', 'take-more-body');
+        var notesStatus = el('p', 'hint', '');
+        notesStatus.setAttribute('role', 'status');
+        notesStatus.setAttribute('aria-live', 'polite');
+        notesStatus.setAttribute('data-st-iep-notes-status', '1');
+        var copyNoteOffline = function (copyStr, doneMsg) {
+          var announce = function (ok) {
+            var msg = ok ? doneMsg : 'Clipboard unavailable in this browser — select and copy the draft text directly.';
+            notesStatus.textContent = msg;
+            say(msg);
+          };
+          var execFallback = function () {
+            var ta = doc.createElement('textarea');
+            ta.value = copyStr;
+            ta.setAttribute('readonly', 'readonly');
+            ta.className = 'visually-hidden';
+            doc.body.appendChild(ta);
+            var ok = false;
+            try {
+              ta.select();
+              if (typeof doc.execCommand === 'function') ok = !!doc.execCommand('copy');
+            } catch (_) { ok = false; }
+            finally { ta.remove(); }
+            announce(ok);
+          };
+          if (window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === 'function') {
+            try {
+              window.navigator.clipboard.writeText(copyStr).then(function () { announce(true); }, execFallback);
+              return;
+            } catch (_) {}
+          }
+          execFallback();
+        };
+
+        var notesTopRow = el('div', 'next-practice-links');
+        var copyAllBtn = button('btn btn-small no-print', 'Copy all notes');
+        copyAllBtn.setAttribute('data-st-copy-all-iep-notes', '1');
+        copyAllBtn.addEventListener('click', function () {
+          var combined = noteDrafts.map(function (d) { return d.label + ': ' + d.text; }).join('\n\n');
+          copyNoteOffline(combined, 'Copied all ' + noteDrafts.length + ' strengths-first observation drafts (zero student names).');
+        });
+        notesTopRow.appendChild(copyAllBtn);
+        notesBody.appendChild(notesTopRow);
+
+        noteDrafts.forEach(function (draft) {
+          var itemBox = el('div', 'st-iep-note-item');
+          itemBox.setAttribute('data-st-iep-note-id', draft.id);
+          itemBox.appendChild(el('strong', '', draft.label));
+          itemBox.appendChild(el('p', '', draft.text));
+          var copyOneBtn = button('btn btn-text btn-small no-print', 'Copy note');
+          copyOneBtn.setAttribute('data-st-copy-iep-note', draft.id);
+          copyOneBtn.addEventListener('click', function () {
+            copyNoteOffline(draft.text, 'Copied observation note for ' + draft.label + ' (zero student names).');
+          });
+          itemBox.appendChild(copyOneBtn);
+          notesBody.appendChild(itemBox);
+        });
+        notesBody.appendChild(notesStatus);
+        add(notesFold, notesSummary, notesBody);
+        host.appendChild(notesFold);
+      }
+    }
+  }
+
   function drawGroupAdaptiveSkillGroups() {
     var viewGroup = $('view-group');
     if (!viewGroup) return;
@@ -8023,6 +8572,8 @@
       drawGroupHeatmap();
       drawGroupReadingActionPlan();
       drawGroupMissed();
+      drawGroupStoryTrailSkillGroups();
+      drawGroupStoryTrailMasteryMatrix();
       drawGroupLiteracyWaves();
       drawGroupAdaptiveSkillGroups();
       drawGroupHelpNeeded();
@@ -8166,6 +8717,8 @@
     drawGroupHeatmap();
     drawGroupReadingActionPlan();
     drawGroupMissed();
+    drawGroupStoryTrailSkillGroups();
+    drawGroupStoryTrailMasteryMatrix();
     drawGroupLiteracyWaves();
     drawGroupAdaptiveSkillGroups();
     drawGroupHelpNeeded();

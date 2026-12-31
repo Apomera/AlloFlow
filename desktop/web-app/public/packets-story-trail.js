@@ -875,6 +875,7 @@
     var studentHtmlBtn = document.getElementById('st-export-student-html');
     var trioExportBtn = document.getElementById('st-export-trio');
     var exportSummaryEl = document.getElementById('st-export-summary');
+    var accomPreviewBarEl = document.getElementById('st-accom-preview-bar');
     var preflightEl = document.getElementById('st-preflight-note');
     var postcardBtn = document.getElementById('st-export-postcard');
     var passportBtn = document.getElementById('st-export-passport');
@@ -1145,6 +1146,37 @@
       if (skipped.length) suffix += ' · skipped: ' + skipped.join(', ');
       if (!items.length) suffix += ' · choose a preset or enter at least one valid item';
       wordsCountEl.textContent = '(' + items.length + ' ' + kind + ' ready' + suffix + ')';
+      var importPreviewEl = document.getElementById('st-import-preview');
+      if (!importPreviewEl && wordsCountEl.parentNode) {
+        importPreviewEl = document.createElement('span');
+        importPreviewEl.id = 'st-import-preview';
+        importPreviewEl.className = 'hint';
+        importPreviewEl.setAttribute('data-st-import-preview', '1');
+        importPreviewEl.setAttribute('aria-live', 'polite');
+        wordsCountEl.parentNode.insertBefore(importPreviewEl, wordsCountEl.nextSibling);
+      }
+      if (importPreviewEl) {
+        var rawTokens = subj === 'vocab'
+          ? raw.split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean)
+          : raw.split(/[\r\n,;]+/).map(function (s) { return s.trim(); }).filter(Boolean);
+        var validRawCount = rawTokens.filter(function (tok) {
+          if (subj === 'math') {
+            return !!(api.parseMathFact(tok) || (isFractionList && api.trailFraction(tok)) || (isClockList && api.trailClock(tok)));
+          }
+          if (subj === 'vocab') {
+            var head = tok.split('|')[0].trim();
+            return /[a-z]/i.test(head);
+          }
+          return /[a-z]/i.test(tok);
+        }).length;
+        var dupesTrimmed = Math.max(0, validRawCount - input.length);
+        var previewParts = [items.length + (input.length > 24 ? ('/' + input.length) : '') + ' valid'];
+        if (dupesTrimmed > 0) previewParts.push(dupesTrimmed + (dupesTrimmed === 1 ? ' duplicate trimmed' : ' duplicates trimmed'));
+        if (input.length > 24) previewParts.push('capped at 24');
+        importPreviewEl.setAttribute('data-st-valid-count', String(items.length));
+        importPreviewEl.setAttribute('data-st-dupes-trimmed', String(dupesTrimmed));
+        importPreviewEl.textContent = ' · Quick import: ' + previewParts.join(', ');
+      }
       var vocabHelp = document.getElementById('st-vocab-help');
       if (vocabHelp) vocabHelp.hidden = subj !== 'vocab';
       if (paperChoice) {
@@ -2145,6 +2177,10 @@
       if (prefs.calm) labels.push('Calm paper');
       if (prefs.reducedMotion) labels.push('Less motion');
       if (prefs.duskMode) labels.push('Warm dusk');
+      if (prefs.focusGuide) labels.push('Focus guide');
+      if (prefs.vowelTint) labels.push('Vowel tint');
+      if (prefs.switchScan) labels.push('Switch scan');
+      if (prefs.cpaFade) labels.push('CPA math fade');
       if (prefs.boardView) labels.push('Board view');
       if (prefs.sound === false) labels.push('Quiet sound');
       if (prefs.autoAsk === true) labels.push('Auto-read questions');
@@ -2324,6 +2360,10 @@
     var starterSearch = document.getElementById('st-find-preset');
     var allStarters = document.getElementById('st-show-all');
     var allStartersFold = document.getElementById('st-all-starters');
+    var foundStartersEl = document.getElementById('st-found');
+    if (starterSearch) starterSearch.setAttribute('data-st-preset-search', '1');
+    if (allStarters) allStarters.setAttribute('data-st-preset-search-clear', '1');
+    if (foundStartersEl) foundStartersEl.setAttribute('data-st-preset-search-count', '1');
     function filterStarters() {
       function markMath(str) {
         return String(str || '').toLowerCase()
@@ -2344,12 +2384,16 @@
       var query = normalizeQuery(starterSearch.value).split(/\s+/).filter(Boolean);
       if (query.length && allStartersFold) allStartersFold.open = true;
       var shown = 0;
+      var total = 0;
       Array.prototype.forEach.call(document.querySelectorAll('.st-preset-group'), function (group) {
         var count = 0;
+        var grpHead = group.querySelector('h3, .st-preset-group-label');
+        var grpHeadTxt = grpHead ? grpHead.textContent : '';
         Array.prototype.forEach.call(group.querySelectorAll('[data-st-preset]'), function (button) {
+          total += 1;
           var key = button.getAttribute('data-st-preset');
           var p = PRESETS[key];
-          var rawHay = [group.getAttribute('aria-label'), button.textContent, p.title, p.subject, p.words, STARTER_KEYWORDS[key] || ''].join(' ');
+          var rawHay = [group.getAttribute('aria-label'), grpHeadTxt, key, button.textContent, p ? p.title : '', p ? p.subject : '', p ? p.words : '', STARTER_KEYWORDS[key] || ''].join(' ');
           var haystack = (normalizeText(rawHay) + ' ' + normalizeQuery(rawHay)).trim();
           button.hidden = !query.every(function (part) {
             return part.length === 1 ? (' ' + haystack + ' ').indexOf(' ' + part + ' ') >= 0 : haystack.indexOf(part) >= 0;
@@ -2359,7 +2403,13 @@
         group.hidden = !count;
         shown += count;
       });
-      document.getElementById('st-found').textContent = shown ? shown + (shown === 1 ? ' starter' : ' starters') : 'No match. Try another word or use the list below.';
+      if (foundStartersEl) {
+        foundStartersEl.setAttribute('data-st-preset-shown', String(shown));
+        foundStartersEl.setAttribute('data-st-preset-total', String(total));
+        foundStartersEl.textContent = shown
+          ? (query.length ? (shown + ' of ' + total + (shown === 1 ? ' starter' : ' starters')) : (shown + (shown === 1 ? ' starter' : ' starters')))
+          : 'No match. Try another word or use the list below.';
+      }
       allStarters.disabled = !starterSearch.value;
     }
     if (starterSearch && allStarters) {
@@ -2497,12 +2547,46 @@
     var applyBtn = document.getElementById('st-apply-config');
     if (applyBtn) applyBtn.addEventListener('click', applyForm);
     if (homeLangEl) homeLangEl.addEventListener('change', applyForm);
+    function syncAccomPreviewBar() {
+      if (!accomPreviewBarEl || !trail || typeof trail.getUdlPrefs !== 'function') return;
+      var curP = trail.getUdlPrefs() || {};
+      Array.prototype.forEach.call(accomPreviewBarEl.querySelectorAll('[data-st-accom-toggle]'), function (btn) {
+        var key = btn.getAttribute('data-st-accom-toggle');
+        if (!key) return;
+        btn.setAttribute('aria-pressed', String(!!curP[key]));
+      });
+    }
+    if (accomPreviewBarEl) {
+      wireTeacherRovingKeys(accomPreviewBarEl, '[data-st-accom-toggle]');
+      var ACCOM_LABELS = {
+        calm: 'Calm paper',
+        duskMode: 'Warm Dusk',
+        vowelTint: 'Vowel tint',
+        switchScan: 'Switch auto-scan',
+        cpaFade: 'CPA math fade',
+      };
+      Array.prototype.forEach.call(accomPreviewBarEl.querySelectorAll('[data-st-accom-toggle]'), function (btn) {
+        btn.addEventListener('click', function () {
+          var key = btn.getAttribute('data-st-accom-toggle');
+          if (!key || !trail || typeof trail.getUdlPrefs !== 'function' || typeof trail.setUdlPrefs !== 'function') return;
+          var curP = trail.getUdlPrefs() || {};
+          var nextVal = !curP[key];
+          var patch = {};
+          patch[key] = nextVal;
+          trail.setUdlPrefs(patch);
+          syncAccomPreviewBar();
+          updateExportSummary();
+          setStatus((nextVal ? 'Enabled ' : 'Disabled ') + (ACCOM_LABELS[key] || key) + ' in the student preview.');
+        });
+      });
+    }
     function syncStep3UdlSelects() {
       var curP = (trail && typeof trail.getUdlPrefs === 'function') ? trail.getUdlPrefs() : null;
       if (curP) {
         if (defaultRateEl) defaultRateEl.value = String(typeof curP.audioRate === 'number' ? curP.audioRate : (curP.slowAudio ? 0.8 : 1));
         if (defaultFontEl) defaultFontEl.value = curP.readFont || 'sans';
       }
+      syncAccomPreviewBar();
     }
     if (hashCfg && (hashCfg.rate || hashCfg.font) && trail && typeof trail.setUdlPrefs === 'function') {
       var hashPatch = {};
@@ -3884,6 +3968,1406 @@
         }
         exportTrioNow();
       });
+    }
+
+    function escSlipHtml(v) {
+      return String(v == null ? '' : v)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+    function buildPrintableStationSlipHtml(cfg, runObj) {
+      var c = cfg && typeof cfg === 'object' ? cfg : readConfigFromForm();
+      var r = runObj || (trail && typeof trail.getCurrentRun === 'function' ? trail.getCurrentRun() : null);
+      var csp = "default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'";
+      var titleText = String(c.title || (r && r.title) || 'Story Trail Station').trim() || 'Story Trail Station';
+      var subjLabel = c.skill === 'clock-half-hours' ? 'Clocks & Half-Hours'
+        : c.skill === 'equivalent-fractions' ? 'Equivalent Fractions'
+          : c.subject === 'math' ? 'Math Facts'
+            : c.subject === 'vocab' ? 'Vocabulary' : 'Phonics & Reading';
+      var items = typeof api.lessonItems === 'function' ? api.lessonItems(c.subject || 'phonics', c.words || '') : [];
+      var compMap = { pip: 'Pip the Robin', fern: 'Fern the Fox', moss: 'Moss the Turtle', ember: 'Ember the Owl' };
+      var cottageSt = trail && typeof trail.getCottageState === 'function' ? trail.getCottageState() : null;
+      var compId = String((c.companion || (cottageSt && cottageSt.companion) || 'pip')).toLowerCase();
+      var compLabel = compMap[compId] || 'Pip the Robin';
+      var stopNames = [];
+      if (r && Array.isArray(r.scenes) && r.scenes.length) {
+        stopNames = r.scenes.slice(0, 3).map(function (sc) { return sc && sc.title ? sc.title : ''; }).filter(Boolean);
+      }
+      if (!stopNames.length) {
+        var s1 = SHORT_STOP_LABELS[c.stop1] || 'Stop 1';
+        var s2 = SHORT_STOP_LABELS[c.stop2] || 'Stop 2';
+        var s3 = SHORT_STOP_LABELS[c.stop3] || 'Stop 3';
+        stopNames = [s1, s2, s3];
+      }
+      var activeUdl = formatActiveUdlLabels(c.defaultUdl || (trail && typeof trail.getUdlPrefs === 'function' ? trail.getUdlPrefs() : null));
+      if (c.classicMechanics) activeUdl.push('Classic multiple-choice');
+      var pillsHtml = (activeUdl.length ? activeUdl : ['Standard comfort settings']).map(function (lbl) {
+        return '<span class="pill">' + escSlipHtml(lbl) + '</span>';
+      }).join(' ');
+      var stopsHtml = stopNames.map(function (name, idx) {
+        return '<li><strong>Stop ' + (idx + 1) + ':</strong> ' + escSlipHtml(name) + '</li>';
+      }).join('');
+      return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+        + '<meta http-equiv="Content-Security-Policy" content="' + csp + '">\n'
+        + '<meta name="referrer" content="no-referrer">\n'
+        + '<title>' + escSlipHtml(titleText) + ' — Station Launch Slip</title>\n'
+        + '<style>'
+        + 'body{margin:0;padding:18px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1b2822;background:#f7f4ec;line-height:1.45;}'
+        + '.slip{max-width:660px;margin:0 auto;background:#fffdf9;border:2px solid #1f5c43;border-radius:14px;padding:18px 22px;}'
+        + '.kicker{margin:0;font-size:.78rem;letter-spacing:.07em;text-transform:uppercase;color:#1f5c43;font-weight:700;}'
+        + 'h1{margin:4px 0 6px;font-size:1.35rem;color:#164533;}'
+        + 'h2{margin:12px 0 6px;font-size:.98rem;color:#1f5c43;}'
+        + '.meta{margin:0 0 10px;color:#4f5c52;font-size:.9rem;}'
+        + '.pills{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px;}'
+        + '.pill{background:#eef5f0;border:1px solid #c4dccb;color:#164533;border-radius:999px;padding:3px 10px;font-size:.82rem;font-weight:600;}'
+        + '.box{background:#f7f4ec;border:1px solid #d9d1c0;border-radius:8px;padding:10px 14px;margin:10px 0;}'
+        + 'ol,ul{margin:4px 0 0;padding-left:20px;font-size:.92rem;}'
+        + 'li{margin:4px 0;}'
+        + '.foot{margin:12px 0 0;padding-top:8px;border-top:1px dashed #c7bda7;font-size:.82rem;color:#4f5c52;}'
+        + '@media print{body{background:#fff;padding:0;}.slip{border-color:#164533;}}'
+        + '</style>\n</head>\n<body>\n<main class="slip" data-st-station-slip="1">\n'
+        + '<p class="kicker">Wordwright&rsquo;s Cottage &amp; Story Trail &middot; Station Desk Slip</p>\n'
+        + '<h1>' + escSlipHtml(titleText) + '</h1>\n'
+        + '<p class="meta"><strong>Focus:</strong> ' + escSlipHtml(subjLabel) + ' (' + items.length + (items.length === 1 ? ' item' : ' items') + ') &middot; <strong>Companion:</strong> ' + escSlipHtml(compLabel) + ' &middot; <strong>Mix code:</strong> ' + escSlipHtml(String(c.seed || 'wordwright-1')) + '</p>\n'
+        + '<h2>Active Comfort &amp; Support Settings</h2>\n'
+        + '<div class="pills">' + pillsHtml + '</div>\n'
+        + '<div class="box"><h2>3-Stop Trail Preview</h2><ul>' + stopsHtml + '</ul></div>\n'
+        + '<div class="box"><h2>3 Kid-Friendly Launch Steps</h2><ol>'
+        + '<li>Open Story Trail on your tablet or Chromebook and tap <strong>Start walk</strong>.</li>'
+        + '<li>Tap the speaker button anytime to hear a word, sound tip, or direction read aloud.</li>'
+        + '<li>Complete all 3 stops, then pick a cozy keepsake to place in your cottage!</li>'
+        + '</ol></div>\n'
+        + '<p class="foot">Offline classroom desk slip &middot; Zero student names or logins required.</p>\n'
+        + '</main>\n</body>\n</html>';
+    }
+    window.__stBuildPrintableStationSlipHtml = buildPrintableStationSlipHtml;
+
+    var stationSlipBtn = document.getElementById('st-print-station-slip');
+    if (!stationSlipBtn) {
+      var teacherActionsRow = document.querySelector('.st-teacher-actions');
+      if (teacherActionsRow) {
+        stationSlipBtn = document.createElement('button');
+        stationSlipBtn.type = 'button';
+        stationSlipBtn.id = 'st-print-station-slip';
+        stationSlipBtn.className = 'btn';
+        stationSlipBtn.setAttribute('data-st-print-station-slip', '1');
+        stationSlipBtn.textContent = 'Print Station Slip (.html)';
+        teacherActionsRow.appendChild(stationSlipBtn);
+      }
+    }
+    if (stationSlipBtn) {
+      stationSlipBtn.addEventListener('click', function () {
+        var cfg = readConfigFromForm();
+        if (!checkItems(cfg)) return;
+        if (typeof trail.getUdlPrefs === 'function') cfg.defaultUdl = trail.getUdlPrefs();
+        var slug = String(cfg.title || 'trail').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32) || 'trail';
+        var fname = 'Packets-story-trail-station-slip-' + slug + '-' + todayIso() + '.html';
+        var html = buildPrintableStationSlipHtml(cfg, typeof trail.getCurrentRun === 'function' ? trail.getCurrentRun() : null);
+        var ok = downloadText(fname, html, 'text/html;charset=utf-8');
+        setStatus(ok ? ('Saved printable station desk slip ' + fname + ' (zero student names).') : 'Download unavailable in this browser.');
+      });
+    }
+
+    function buildPrintableWeeklyPlanHtml(cfg, runObj) {
+      var c = cfg && typeof cfg === 'object' ? cfg : readConfigFromForm();
+      var r = runObj || (trail && typeof trail.getCurrentRun === 'function' ? trail.getCurrentRun() : null);
+      var csp = "default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'";
+      var titleText = String(c.title || (r && r.title) || 'Story Trail Weekly Plan').trim() || 'Story Trail Weekly Plan';
+      var subjLabel = c.skill === 'clock-half-hours' ? 'Clocks & Half-Hours'
+        : c.skill === 'equivalent-fractions' ? 'Equivalent Fractions'
+          : c.subject === 'math' ? 'Math Facts'
+            : c.subject === 'vocab' ? 'Vocabulary' : 'Phonics & Reading';
+      var items = typeof api.lessonItems === 'function' ? api.lessonItems(c.subject || 'phonics', c.words || '') : [];
+      var compMap = { pip: 'Pip the Robin', fern: 'Fern the Fox', moss: 'Moss the Turtle', ember: 'Ember the Owl' };
+      var cottageSt = trail && typeof trail.getCottageState === 'function' ? trail.getCottageState() : null;
+      var compId = String((c.companion || (cottageSt && cottageSt.companion) || 'pip')).toLowerCase();
+      var compLabel = compMap[compId] || 'Pip the Robin';
+      var activeUdl = formatActiveUdlLabels(c.defaultUdl || (trail && typeof trail.getUdlPrefs === 'function' ? trail.getUdlPrefs() : null));
+      if (c.classicMechanics) activeUdl.push('Classic multiple-choice');
+      var udlText = activeUdl.length ? activeUdl.join(' · ') : 'Standard comfort settings';
+      var itemPreview = items.length ? (items.slice(0, 12).join(', ') + (items.length > 12 ? ', …' : '')) : 'Selected preset items';
+      var s1Title = (r && r.scenes && r.scenes[0] && r.scenes[0].title) ? r.scenes[0].title : 'Stepping-Stone Brook';
+      var s2Title = (r && r.scenes && r.scenes[1] && r.scenes[1].title) ? r.scenes[1].title : 'Orchard & Practice';
+      var s3Title = (r && r.scenes && r.scenes[2] && r.scenes[2].title) ? r.scenes[2].title : 'Lantern & Transfer';
+
+      var days = [
+        { day: 'Monday', focus: 'Model & ' + s1Title, plan: 'Introduce ' + subjLabel + ' focus together. Model speaker audio, visual scaffolds, and 2 warm-up items before students begin Stop 1.' },
+        { day: 'Tuesday', focus: 'Guided Practice · ' + s2Title, plan: 'Students practice sorting, building, or solving with partner talk. Check Show Me How / strategy tips on tricky items.' },
+        { day: 'Wednesday', focus: 'Independent Check · ' + s3Title, plan: 'Complete Stop 3 transfer check independently. Note missed/supported items for small-group reteach.' },
+        { day: 'Thursday', focus: 'Listening Room & Storybook', plan: 'Echo-read a connected Listening Room passage or Village Storybook. Tap Word Help Deep Panel & Glossary chips to reinforce meaning.' },
+        { day: 'Friday', focus: 'Review Garden & Keepsake Zine', plan: 'Visit Review Garden to bloom planted tricky items, craft a 3-panel Picture-Tile Retell Zine, and celebrate a cottage keepsake!' },
+      ];
+      var rowsHtml = days.map(function (d) {
+        return '<tr data-st-week-day="' + escSlipHtml(d.day.toLowerCase()) + '"><th>' + escSlipHtml(d.day) + '</th><td><strong>' + escSlipHtml(d.focus) + '</strong><br>' + escSlipHtml(d.plan) + '</td></tr>';
+      }).join('');
+
+      return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+        + '<meta http-equiv="Content-Security-Policy" content="' + csp + '">\n'
+        + '<meta name="referrer" content="no-referrer">\n'
+        + '<title>' + escSlipHtml(titleText) + ' — 5-Day Story Trail Plan</title>\n'
+        + '<style>'
+        + 'body{margin:0;padding:18px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1b2822;background:#f7f4ec;line-height:1.45;}'
+        + '.plan{max-width:780px;margin:0 auto;background:#fffdf9;border:2px solid #1f5c43;border-radius:14px;padding:18px 22px;}'
+        + '.kicker{margin:0;font-size:.78rem;letter-spacing:.07em;text-transform:uppercase;color:#1f5c43;font-weight:700;}'
+        + 'h1{margin:4px 0 6px;font-size:1.35rem;color:#164533;}'
+        + '.meta{margin:4px 0 8px;color:#4f5c52;font-size:.88rem;}'
+        + 'table{width:100%;border-collapse:collapse;margin:10px 0;font-size:.9rem;}'
+        + 'th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid #e3dccb;}'
+        + 'th{width:110px;background:#f4f0e6;color:#164533;font-weight:700;}'
+        + '.foot{margin:10px 0 0;padding-top:8px;border-top:1px dashed #c7bda7;font-size:.82rem;color:#4f5c52;}'
+        + '@media print{body{background:#fff;padding:0;}.plan{border-color:#164533;}}'
+        + '</style>\n</head>\n<body>\n<main class="plan" data-st-weekly-plan="1">\n'
+        + '<p class="kicker">Wordwright&rsquo;s Cottage &amp; Story Trail &middot; 5-Day Instructional Plan</p>\n'
+        + '<h1>' + escSlipHtml(titleText) + '</h1>\n'
+        + '<p class="meta"><strong>Focus:</strong> ' + escSlipHtml(subjLabel) + ' (' + items.length + (items.length === 1 ? ' item' : ' items') + ') &middot; <strong>Companion:</strong> ' + escSlipHtml(compLabel) + ' &middot; <strong>UDL Supports:</strong> ' + escSlipHtml(udlText) + '</p>\n'
+        + '<p class="meta"><strong>Target items:</strong> ' + escSlipHtml(itemPreview) + '</p>\n'
+        + '<table><tbody>' + rowsHtml + '</tbody></table>\n'
+        + '<p class="foot">Offline 5-day classroom plan &middot; Zero student names or identifiers.</p>\n'
+        + '</main>\n</body>\n</html>';
+    }
+    window.__stBuildPrintableWeeklyPlanHtml = buildPrintableWeeklyPlanHtml;
+
+    var weeklyPlanBtn = document.getElementById('st-print-weekly-plan');
+    if (!weeklyPlanBtn) {
+      var teacherActionsRowPlan = document.querySelector('.st-teacher-actions');
+      if (teacherActionsRowPlan) {
+        weeklyPlanBtn = document.createElement('button');
+        weeklyPlanBtn.type = 'button';
+        weeklyPlanBtn.id = 'st-print-weekly-plan';
+        weeklyPlanBtn.className = 'btn';
+        weeklyPlanBtn.setAttribute('data-st-print-weekly-plan', '1');
+        weeklyPlanBtn.textContent = 'Print 5-Day Plan (.html)';
+        teacherActionsRowPlan.appendChild(weeklyPlanBtn);
+      }
+    }
+    if (weeklyPlanBtn) {
+      weeklyPlanBtn.addEventListener('click', function () {
+        var cfg = readConfigFromForm();
+        if (!checkItems(cfg)) return;
+        if (typeof trail.getUdlPrefs === 'function') cfg.defaultUdl = trail.getUdlPrefs();
+        var slug = String(cfg.title || 'trail').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32) || 'trail';
+        var fname = 'Packets-story-trail-5-day-plan-' + slug + '-' + todayIso() + '.html';
+        var html = buildPrintableWeeklyPlanHtml(cfg, typeof trail.getCurrentRun === 'function' ? trail.getCurrentRun() : null);
+        var ok = downloadText(fname, html, 'text/html;charset=utf-8');
+        setStatus(ok ? ('Saved printable 5-day weekly plan ' + fname + ' (zero student names).') : 'Download unavailable in this browser.');
+      });
+    }
+
+    function buildPrintableFlashcardsHtml(cfg, runObj) {
+      var c = cfg && typeof cfg === 'object' ? cfg : readConfigFromForm();
+      var r = runObj || (trail && typeof trail.getCurrentRun === 'function' ? trail.getCurrentRun() : null);
+      var csp = "default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'";
+      var titleText = String(c.title || (r && r.title) || 'Story Trail Flashcards').trim() || 'Story Trail Flashcards';
+      var subj = (c.subject === 'math' || c.subject === 'vocab') ? c.subject : 'phonics';
+      var subjLabel = c.skill === 'clock-half-hours' ? 'Clocks & Half-Hours'
+        : c.skill === 'equivalent-fractions' ? 'Equivalent Fractions'
+          : subj === 'math' ? 'Math Facts'
+            : subj === 'vocab' ? 'Vocabulary' : 'Phonics & Reading';
+      var items = typeof api.lessonItems === 'function' ? api.lessonItems(subj, c.words || '') : [];
+      var vocabDefs = Object.create(null);
+      if (subj === 'vocab' && c.words) {
+        String(c.words).split(/\r?\n/).forEach(function (line) {
+          var parts = line.split('|').map(function (p) { return p.trim(); });
+          if (parts[0] && parts[1]) vocabDefs[parts[0].toLowerCase()] = parts[1];
+        });
+      }
+      function backHintFor(item) {
+        var clean = String(item || '').trim();
+        if (subj === 'math') {
+          if (c.skill === 'equivalent-fractions') return 'Shade equal strip parts to find an equivalent fraction.';
+          if (c.skill === 'clock-half-hours') return 'Count by 5s around the clock face to read the hour and minutes.';
+          if (typeof api.buildMathStrategyTip === 'function') {
+            var tip = api.buildMathStrategyTip(clean, 'solved');
+            if (tip) return tip;
+          }
+          return 'Use a ten-frame, array, or open number line to explain your strategy.';
+        }
+        if (subj === 'vocab') {
+          var def = vocabDefs[clean.toLowerCase()];
+          if (def) return 'Meaning: ' + def;
+          if (typeof api.getMorphParts === 'function') {
+            var mp = api.getMorphParts(clean);
+            if (Array.isArray(mp) && mp.length > 1) return 'Word parts: ' + mp.join(' + ');
+          }
+          return 'Use this word in a sentence and point to a meaning clue.';
+        }
+        var hints = [];
+        if (typeof api.getWordSyllables === 'function') {
+          var syl = api.getWordSyllables(clean);
+          if (Array.isArray(syl) && syl.length >= 2) hints.push('Syllables: ' + syl.join(' · '));
+        }
+        if (typeof api.detectPhonicsPattern === 'function') {
+          var pat = api.detectPhonicsPattern(clean);
+          if (pat) hints.push('Pattern: ' + pat);
+        }
+        return hints.length ? hints.join(' · ') : 'Tap each sound slowly, then blend the whole word.';
+      }
+
+      var cardsHtml = items.length
+        ? items.map(function (item, idx) {
+          return '<article class="fc-card" data-st-flashcard="' + (idx + 1) + '">'
+            + '<div class="fc-front">'
+            + '<span class="fc-tag">#' + (idx + 1) + ' &middot; ' + escSlipHtml(subjLabel) + '</span>'
+            + '<p class="fc-term">' + escSlipHtml(item) + '</p>'
+            + '</div>'
+            + '<div class="fc-fold" aria-hidden="true">fold here</div>'
+            + '<div class="fc-back">'
+            + '<span class="fc-tag">Clue / Check</span>'
+            + '<p class="fc-clue">' + escSlipHtml(backHintFor(item)) + '</p>'
+            + '</div>'
+            + '</article>';
+        }).join('\n')
+        : '<article class="fc-card"><p class="fc-clue">Enter words or math facts in Teacher Setup to print cut-and-fold flashcards.</p></article>';
+
+      return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+        + '<meta http-equiv="Content-Security-Policy" content="' + csp + '">\n'
+        + '<meta name="referrer" content="no-referrer">\n'
+        + '<title>' + escSlipHtml(titleText) + ' — Cut-and-Fold Flashcards</title>\n'
+        + '<style>'
+        + 'body{margin:0;padding:16px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1b2822;background:#f7f4ec;line-height:1.4;}'
+        + '.sheet{max-width:820px;margin:0 auto;}'
+        + 'h1{margin:0 0 4px;font-size:1.25rem;color:#164533;}'
+        + '.meta{margin:0 0 12px;color:#4f5c52;font-size:.86rem;}'
+        + '.fc-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}'
+        + '.fc-card{background:#fffdf9;border:2px dashed #5d6f64;border-radius:10px;padding:10px 12px;break-inside:avoid;page-break-inside:avoid;}'
+        + '.fc-tag{display:inline-block;font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:#4f5c52;font-weight:700;}'
+        + '.fc-term{margin:6px 0 8px;font-size:1.35rem;font-weight:700;color:#164533;}'
+        + '.fc-fold{text-align:center;font-size:.7rem;color:#6c7b72;border-top:1px dotted #9aa89f;padding-top:3px;margin:6px 0;}'
+        + '.fc-clue{margin:4px 0 0;font-size:.86rem;color:#27382f;}'
+        + '.foot{margin:12px 0 0;font-size:.8rem;color:#4f5c52;}'
+        + '@media print{body{background:#fff;padding:0;}.fc-card{border-color:#555;}}'
+        + '</style>\n</head>\n<body>\n<main class="sheet" data-st-flashcards-sheet="1">\n'
+        + '<h1>' + escSlipHtml(titleText) + ' — Cut-and-Fold Classroom Flashcards</h1>\n'
+        + '<p class="meta">Cut along dashed borders and fold along the dotted center line &middot; ' + items.length + (items.length === 1 ? ' card' : ' cards') + ' &middot; Zero student names.</p>\n'
+        + '<div class="fc-grid">\n' + cardsHtml + '\n</div>\n'
+        + '<p class="foot">Offline classroom flashcards &middot; Zero student PII.</p>\n'
+        + '</main>\n</body>\n</html>';
+    }
+    window.__stBuildPrintableFlashcardsHtml = buildPrintableFlashcardsHtml;
+
+    var flashcardsSlipBtn = document.getElementById('st-print-flashcards');
+    if (!flashcardsSlipBtn) {
+      var teacherActionsRowFc = document.querySelector('.st-teacher-actions');
+      if (teacherActionsRowFc) {
+        flashcardsSlipBtn = document.createElement('button');
+        flashcardsSlipBtn.type = 'button';
+        flashcardsSlipBtn.id = 'st-print-flashcards';
+        flashcardsSlipBtn.className = 'btn';
+        flashcardsSlipBtn.setAttribute('data-st-print-flashcards', '1');
+        flashcardsSlipBtn.textContent = 'Print Flashcards (.html)';
+        teacherActionsRowFc.appendChild(flashcardsSlipBtn);
+      }
+    }
+    if (flashcardsSlipBtn) {
+      flashcardsSlipBtn.addEventListener('click', function () {
+        var cfg = readConfigFromForm();
+        if (!checkItems(cfg)) return;
+        var slug = String(cfg.title || 'trail').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32) || 'trail';
+        var fname = 'Packets-story-trail-flashcards-' + slug + '-' + todayIso() + '.html';
+        var html = buildPrintableFlashcardsHtml(cfg, typeof trail.getCurrentRun === 'function' ? trail.getCurrentRun() : null);
+        var ok = downloadText(fname, html, 'text/html;charset=utf-8');
+        setStatus(ok ? ('Saved printable cut-and-fold flashcards ' + fname + ' (zero student names).') : 'Download unavailable in this browser.');
+      });
+    }
+
+    function buildPrintableSoundWallPosterHtml(cfg) {
+      var c = cfg && typeof cfg === 'object' ? cfg : readConfigFromForm();
+      var csp = "default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'";
+      var fallbackGroups = [
+        { id: 'short-vowels', title: 'Short Vowels & Schwa', items: [
+          { key: 'a', label: 'a', example: 'apple' }, { key: 'e', label: 'e', example: 'edge' }, { key: 'i', label: 'i', example: 'igloo' },
+          { key: 'o', label: 'o', example: 'otter' }, { key: 'u', label: 'u', example: 'umbrella' }, { key: 'schwa', label: '\u0259', example: 'about' },
+        ] },
+        { id: 'consonants', title: 'Consonants', items: [
+          { key: 'b', label: 'b', example: 'bat' }, { key: 'c', label: 'c', example: 'cat' }, { key: 'd', label: 'd', example: 'dog' },
+          { key: 'f', label: 'f', example: 'fan' }, { key: 'g', label: 'g', example: 'goat' }, { key: 'h', label: 'h', example: 'hat' },
+          { key: 'j', label: 'j', example: 'jam' }, { key: 'k', label: 'k', example: 'kite' }, { key: 'l', label: 'l', example: 'leaf' },
+          { key: 'm', label: 'm', example: 'map' }, { key: 'n', label: 'n', example: 'nest' }, { key: 'p', label: 'p', example: 'pig' },
+          { key: 'q', label: 'qu', example: 'queen' }, { key: 'r', label: 'r', example: 'rain' }, { key: 's', label: 's', example: 'sun' },
+          { key: 't', label: 't', example: 'top' }, { key: 'v', label: 'v', example: 'van' }, { key: 'w', label: 'w', example: 'web' },
+          { key: 'y', label: 'y', example: 'yarn' }, { key: 'z', label: 'z', example: 'zip' },
+        ] },
+        { id: 'digraphs', title: 'Digraphs & Consonant Teams', items: [
+          { key: 'ch', label: 'ch', example: 'chip' }, { key: 'sh', label: 'sh', example: 'ship' }, { key: 'th', label: 'th', example: 'thin' },
+          { key: 'dh', label: 'th (voiced)', example: 'this' }, { key: 'wh', label: 'wh', example: 'whale' }, { key: 'ph', label: 'ph', example: 'phone' },
+          { key: 'ck', label: 'ck', example: 'duck' }, { key: 'ng', label: 'ng', example: 'ring' }, { key: 'zh', label: 'zh', example: 'treasure' },
+        ] },
+        { id: 'long-vowels', title: 'Long Vowels & Vowel Teams', items: [
+          { key: 'ay', label: 'ay', example: 'day' }, { key: 'ee', label: 'ee', example: 'tree' }, { key: 'ie', label: 'ie', example: 'pie' },
+          { key: 'oa', label: 'oa', example: 'boat' }, { key: 'ue', label: 'ue', example: 'blue' }, { key: 'oo', label: 'oo (long)', example: 'moon' },
+          { key: 'oo_short', label: 'oo (short)', example: 'book' }, { key: 'aw', label: 'aw', example: 'paw' }, { key: 'ow', label: 'ow', example: 'cow' },
+          { key: 'oy', label: 'oy', example: 'toy' },
+        ] },
+        { id: 'r-controlled', title: 'R-Controlled Vowels', items: [
+          { key: 'ar', label: 'ar', example: 'star' }, { key: 'er', label: 'er', example: 'fern' }, { key: 'ir', label: 'ir', example: 'bird' },
+          { key: 'or', label: 'or', example: 'fork' }, { key: 'ur', label: 'ur', example: 'surf' }, { key: 'air', label: 'air', example: 'chair' },
+          { key: 'ear', label: 'ear', example: 'deer' },
+        ] },
+      ];
+      var groups = (api && Array.isArray(api.SOUND_WALL_GROUPS) && api.SOUND_WALL_GROUPS.length === 5)
+        ? api.SOUND_WALL_GROUPS
+        : fallbackGroups;
+      var totalSounds = groups.reduce(function (acc, g) { return acc + ((g.items || g.sounds || []).length); }, 0);
+      var subtitle = c && c.title ? ('Classroom Desk Reference · Paired with "' + String(c.title).trim().slice(0, 64) + '"') : 'Classroom Desk Reference · 52 Science-of-Reading Phonemes';
+
+      var groupsHtml = groups.map(function (g) {
+        var list = g.items || g.sounds || [];
+        var tilesHtml = list.map(function (it) {
+          return '<div class="sw-tile" data-st-sw-poster-tile="' + escSlipHtml(it.key) + '">'
+            + '<strong class="sw-spell">' + escSlipHtml(it.label || it.key) + '</strong>'
+            + '<span class="sw-ex">' + escSlipHtml(it.example || '') + '</span>'
+            + '</div>';
+        }).join('');
+        return '<section class="sw-group" data-st-sw-poster-group="' + escSlipHtml(g.id || g.label) + '">'
+          + '<h2>' + escSlipHtml(g.label || g.title || '') + ' (' + list.length + ')</h2>'
+          + '<div class="sw-grid">' + tilesHtml + '</div>'
+          + '</section>';
+      }).join('\n');
+
+      return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+        + '<meta http-equiv="Content-Security-Policy" content="' + csp + '">\n'
+        + '<meta name="referrer" content="no-referrer">\n'
+        + '<title>Wordwright\'s Cottage Sound Wall Desk Reference</title>\n'
+        + '<style>'
+        + 'body{margin:0;padding:14px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1b2822;background:#f7f4ec;line-height:1.35;}'
+        + '.poster{max-width:860px;margin:0 auto;background:#fffdf9;border:2px solid #1f5c43;border-radius:12px;padding:14px 18px;}'
+        + '.kicker{margin:0;font-size:.74rem;letter-spacing:.07em;text-transform:uppercase;color:#1f5c43;font-weight:700;}'
+        + 'h1{margin:3px 0 4px;font-size:1.25rem;color:#164533;}'
+        + '.meta{margin:0 0 10px;font-size:.82rem;color:#4f5c52;}'
+        + '.sw-group{margin:8px 0;break-inside:avoid;page-break-inside:avoid;}'
+        + '.sw-group h2{margin:0 0 5px;font-size:.88rem;color:#1f5c43;border-bottom:1px solid #d9d1c0;padding-bottom:2px;}'
+        + '.sw-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:5px;}'
+        + '.sw-tile{background:#f7f4ec;border:1px solid #c7bda7;border-radius:6px;padding:4px 5px;text-align:center;}'
+        + '.sw-spell{display:block;font-size:.94rem;color:#164533;}'
+        + '.sw-ex{display:block;font-size:.72rem;color:#4f5c52;}'
+        + '.foot{margin:10px 0 0;font-size:.76rem;color:#4f5c52;}'
+        + '@media print{body{background:#fff;padding:0;}.poster{border-color:#164533;padding:10px 12px;}.sw-tile{border-color:#777;}}'
+        + '</style>\n</head>\n<body>\n<main class="poster" data-st-sound-wall-poster="1">\n'
+        + '<p class="kicker">Wordwright&rsquo;s Cottage &amp; Story Trail</p>\n'
+        + '<h1>Wordwright&rsquo;s Cottage Sound Wall Desk Reference</h1>\n'
+        + '<p class="meta">' + escSlipHtml(subtitle) + ' &middot; ' + totalSounds + ' sounds across ' + groups.length + ' families &middot; Zero student names.</p>\n'
+        + groupsHtml + '\n'
+        + '<p class="foot">Offline 1-page classroom sound wall poster &middot; Zero student PII.</p>\n'
+        + '</main>\n</body>\n</html>';
+    }
+    window.__stBuildPrintableSoundWallPosterHtml = buildPrintableSoundWallPosterHtml;
+
+    var soundWallPosterBtn = document.getElementById('st-print-sound-wall');
+    if (!soundWallPosterBtn) {
+      var teacherActionsRowSw = document.querySelector('.st-teacher-actions');
+      if (teacherActionsRowSw) {
+        soundWallPosterBtn = document.createElement('button');
+        soundWallPosterBtn.type = 'button';
+        soundWallPosterBtn.id = 'st-print-sound-wall';
+        soundWallPosterBtn.className = 'btn';
+        soundWallPosterBtn.setAttribute('data-st-print-sound-wall', '1');
+        soundWallPosterBtn.textContent = 'Print Sound Wall Poster (.html)';
+        teacherActionsRowSw.appendChild(soundWallPosterBtn);
+      }
+    }
+    if (soundWallPosterBtn) {
+      soundWallPosterBtn.addEventListener('click', function () {
+        var cfg = readConfigFromForm();
+        var fname = 'Packets-story-trail-sound-wall-poster-' + todayIso() + '.html';
+        var html = buildPrintableSoundWallPosterHtml(cfg);
+        var ok = downloadText(fname, html, 'text/html;charset=utf-8');
+        setStatus(ok ? ('Saved printable 52-sound wall desk poster ' + fname + ' (zero student names).') : 'Download unavailable in this browser.');
+      });
+    }
+
+    function buildPrintableWordRingHtml(cfg, runObj) {
+      var c = cfg && typeof cfg === 'object' ? cfg : readConfigFromForm();
+      var r = runObj || (trail && typeof trail.getCurrentRun === 'function' ? trail.getCurrentRun() : null);
+      var csp = "default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'";
+      var titleText = String(c.title || (r && r.title) || 'Story Trail Word Ring').trim() || 'Story Trail Word Ring';
+      var subj = (c.subject === 'math' || c.subject === 'vocab') ? c.subject : 'phonics';
+      var subjLabel = c.skill === 'clock-half-hours' ? 'Clocks & Half-Hours'
+        : c.skill === 'equivalent-fractions' ? 'Equivalent Fractions'
+          : subj === 'math' ? 'Math Facts'
+            : subj === 'vocab' ? 'Vocabulary' : 'Phonics & Reading';
+      var items = typeof api.lessonItems === 'function' ? api.lessonItems(subj, c.words || '') : [];
+      var vocabDefs = Object.create(null);
+      if (subj === 'vocab' && c.words) {
+        String(c.words).split(/\r?\n/).forEach(function (line) {
+          var parts = line.split('|').map(function (p) { return p.trim(); });
+          if (parts[0] && parts[1]) vocabDefs[parts[0].toLowerCase()] = parts[1];
+        });
+      }
+      function microCueFor(item) {
+        var clean = String(item || '').trim();
+        if (subj === 'math') {
+          if (c.skill === 'equivalent-fractions') return 'Match equal strip parts';
+          if (c.skill === 'clock-half-hours') return 'Hour hand + count by 5s';
+          if (typeof api.buildMathStrategyTip === 'function') {
+            var tip = api.buildMathStrategyTip(clean, 'solved');
+            if (tip) return String(tip).slice(0, 56);
+          }
+          return 'Think: ten-frame or jump line';
+        }
+        if (subj === 'vocab') {
+          var def = vocabDefs[clean.toLowerCase()];
+          if (def) return String(def).slice(0, 56);
+          if (typeof api.getMorphParts === 'function') {
+            var mp = api.getMorphParts(clean);
+            if (Array.isArray(mp) && mp.length > 1) return mp.join(' + ');
+          }
+          return 'Say it · use in a sentence';
+        }
+        var parts = [];
+        if (typeof api.getWordSyllables === 'function') {
+          var syl = api.getWordSyllables(clean);
+          if (Array.isArray(syl) && syl.length >= 2) parts.push(syl.join(' · '));
+        }
+        if (typeof api.detectPhonicsPattern === 'function') {
+          var pat = api.detectPhonicsPattern(clean);
+          if (pat) parts.push(pat);
+        }
+        return parts.length ? parts.join(' · ') : 'Tap each sound & blend';
+      }
+
+      var cardsHtml = items.length
+        ? items.map(function (item, idx) {
+          return '<article class="wr-card" data-st-ring-card="' + (idx + 1) + '">'
+            + '<div class="wr-top">'
+            + '<span class="wr-hole" aria-hidden="true"></span>'
+            + '<span class="wr-num">#' + (idx + 1) + '</span>'
+            + '</div>'
+            + '<p class="wr-word">' + escSlipHtml(item) + '</p>'
+            + '<p class="wr-cue">' + escSlipHtml(microCueFor(item)) + '</p>'
+            + '</article>';
+        }).join('\n')
+        : '<article class="wr-card"><p class="wr-cue">Enter words or math facts in Teacher Setup to print word ring cards.</p></article>';
+
+      return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+        + '<meta http-equiv="Content-Security-Policy" content="' + csp + '">\n'
+        + '<meta name="referrer" content="no-referrer">\n'
+        + '<title>' + escSlipHtml(titleText) + ' — Hole-Punch Word Ring Cards</title>\n'
+        + '<style>'
+        + 'body{margin:0;padding:14px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1b2822;background:#f7f4ec;line-height:1.35;}'
+        + '.sheet{max-width:840px;margin:0 auto;}'
+        + 'h1{margin:0 0 4px;font-size:1.22rem;color:#164533;}'
+        + '.meta{margin:0 0 12px;font-size:.84rem;color:#4f5c52;}'
+        + '.wr-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}'
+        + '.wr-card{background:#fffdf9;border:2px dashed #5d6f64;border-radius:10px;padding:10px 12px;min-height:132px;display:flex;flex-direction:column;justify-content:space-between;break-inside:avoid;page-break-inside:avoid;}'
+        + '.wr-top{display:flex;align-items:center;justify-content:space-between;}'
+        + '.wr-hole{display:inline-block;width:18px;height:18px;border-radius:50%;border:2px solid #4f5c52;background:#fff;}'
+        + '.wr-num{font-size:.72rem;font-weight:700;color:#4f5c52;letter-spacing:.04em;}'
+        + '.wr-word{margin:8px 0;font-size:1.38rem;font-weight:700;text-align:center;color:#164533;word-break:break-word;}'
+        + '.wr-cue{margin:0;padding-top:6px;border-top:1px dotted #c7bda7;font-size:.78rem;text-align:center;color:#4f5c52;}'
+        + '.foot{margin:12px 0 0;font-size:.78rem;color:#4f5c52;}'
+        + '@media print{body{background:#fff;padding:0;}.wr-card{border-color:#555;}.wr-hole{border-color:#333;}}'
+        + '</style>\n</head>\n<body>\n<main class="sheet" data-st-word-ring-sheet="1">\n'
+        + '<h1>' + escSlipHtml(titleText) + ' — Hole-Punch Word &amp; Fact Ring Cards</h1>\n'
+        + '<p class="meta">' + escSlipHtml(subjLabel) + ' &middot; 3&times;4 grid &middot; Cut along dashed lines, punch corner circle, and clip onto a binder ring &middot; ' + items.length + (items.length === 1 ? ' card' : ' cards') + ' &middot; Zero student names.</p>\n'
+        + '<div class="wr-grid">\n' + cardsHtml + '\n</div>\n'
+        + '<p class="foot">Offline classroom word ring cards &middot; Zero student PII.</p>\n'
+        + '</main>\n</body>\n</html>';
+    }
+    window.__stBuildPrintableWordRingHtml = buildPrintableWordRingHtml;
+
+    var wordRingBtn = document.getElementById('st-print-word-ring');
+    if (!wordRingBtn) {
+      var teacherActionsRowWr = document.querySelector('.st-teacher-actions');
+      if (teacherActionsRowWr) {
+        wordRingBtn = document.createElement('button');
+        wordRingBtn.type = 'button';
+        wordRingBtn.id = 'st-print-word-ring';
+        wordRingBtn.className = 'btn';
+        wordRingBtn.setAttribute('data-st-print-word-ring', '1');
+        wordRingBtn.textContent = 'Print Word Ring Cards (.html)';
+        teacherActionsRowWr.appendChild(wordRingBtn);
+      }
+    }
+    if (wordRingBtn) {
+      wordRingBtn.addEventListener('click', function () {
+        var cfg = readConfigFromForm();
+        if (!checkItems(cfg)) return;
+        var slug = String(cfg.title || 'trail').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32) || 'trail';
+        var fname = 'Packets-story-trail-word-ring-' + slug + '-' + todayIso() + '.html';
+        var html = buildPrintableWordRingHtml(cfg, typeof trail.getCurrentRun === 'function' ? trail.getCurrentRun() : null);
+        var ok = downloadText(fname, html, 'text/html;charset=utf-8');
+        setStatus(ok ? ('Saved printable hole-punch word ring cards ' + fname + ' (zero student names).') : 'Download unavailable in this browser.');
+      });
+    }
+
+    function buildPrintableBingoBoardsHtml(cfg, runObj) {
+      var c = cfg && typeof cfg === 'object' ? cfg : readConfigFromForm();
+      var r = runObj || (trail && typeof trail.getCurrentRun === 'function' ? trail.getCurrentRun() : null);
+      var csp = "default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'";
+      var titleText = String(c.title || (r && r.title) || 'Story Trail Practice Bingo').trim() || 'Story Trail Practice Bingo';
+      var subj = (c.subject === 'math' || c.subject === 'vocab') ? c.subject : 'phonics';
+      var subjLabel = c.skill === 'clock-half-hours' ? 'Clocks & Half-Hours'
+        : c.skill === 'equivalent-fractions' ? 'Equivalent Fractions'
+          : subj === 'math' ? 'Math Facts'
+            : subj === 'vocab' ? 'Vocabulary' : 'Phonics & Reading';
+      var rawItems = typeof api.lessonItems === 'function' ? api.lessonItems(subj, c.words || '') : [];
+      var uniqueItems = [];
+      var seenItem = Object.create(null);
+      rawItems.forEach(function (w) {
+        var clean = String(w || '').trim();
+        var key = clean.toLowerCase();
+        if (!clean || seenItem[key]) return;
+        seenItem[key] = true;
+        uniqueItems.push(clean);
+      });
+
+      var is4x4 = uniqueItems.length >= 15;
+      var gridSize = is4x4 ? 4 : 3;
+      var totalCells = gridSize * gridSize;
+      var freeIdx = is4x4 ? 5 : 4;
+      var needCount = totalCells - 1;
+
+      function hashStr(str) {
+        var h = 2166136261 >>> 0;
+        for (var i = 0; i < str.length; i++) {
+          h ^= str.charCodeAt(i);
+          h = Math.imul(h, 16777619) >>> 0;
+        }
+        return h >>> 0;
+      }
+      function makeRng(seedNum) {
+        var a = seedNum >>> 0;
+        return function () {
+          a = (a + 0x6D2B79F5) >>> 0;
+          var t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+      function buildShuffledPool(boardNum, usedSigs) {
+        var baseSeed = String(c.seed || 'wordwright-1') + '|' + titleText + '|bingo-board-' + boardNum;
+        var rng = makeRng(hashStr(baseSeed));
+        var pool = [];
+        if (uniqueItems.length) {
+          var cycle = 0;
+          while (pool.length < needCount) {
+            var copy = uniqueItems.slice();
+            for (var i = copy.length - 1; i > 0; i--) {
+              var j = Math.floor(rng() * (i + 1));
+              var tmp = copy[i];
+              copy[i] = copy[j];
+              copy[j] = tmp;
+            }
+            for (var k = 0; k < copy.length && pool.length < needCount; k++) {
+              pool.push(copy[k]);
+            }
+            cycle += 1;
+            if (cycle > 16) break;
+          }
+          var sig = pool.join('|');
+          if (uniqueItems.length >= 2 && usedSigs[sig]) {
+            var shift = boardNum % pool.length;
+            if (shift === 0) shift = 1;
+            pool = pool.slice(shift).concat(pool.slice(0, shift));
+            sig = pool.join('|');
+          }
+          usedSigs[sig] = true;
+        }
+        return pool;
+      }
+
+      var usedSignatures = Object.create(null);
+      var boardsHtml = '';
+      if (!uniqueItems.length) {
+        boardsHtml = '<section class="bingo-board"><p class="empty-msg">Enter words or math facts in Teacher Setup to generate 4 shuffled Practice Bingo boards.</p></section>';
+      } else {
+        var boardCards = [];
+        for (var b = 1; b <= 4; b++) {
+          var picks = buildShuffledPool(b, usedSignatures);
+          var pickPos = 0;
+          var cellsHtml = '';
+          for (var cell = 0; cell < totalCells; cell++) {
+            if (cell === freeIdx) {
+              cellsHtml += '<div class="bg-cell bg-free" data-st-bingo-free="1">&#9733; Free Space</div>';
+            } else {
+              var val = picks[pickPos++] || '';
+              cellsHtml += '<div class="bg-cell">' + escSlipHtml(val) + '</div>';
+            }
+          }
+          boardCards.push(
+            '<section class="bingo-board" data-st-bingo-board="' + b + '">'
+            + '<div class="bg-head"><h2>Board ' + b + '</h2><span class="bg-sub">' + escSlipHtml(titleText) + '</span></div>'
+            + '<div class="bg-grid bg-grid-' + gridSize + '">' + cellsHtml + '</div>'
+            + '</section>'
+          );
+        }
+        boardsHtml = boardCards.join('\n');
+      }
+
+      var callerHtml = uniqueItems.length
+        ? uniqueItems.map(function (it, idx) {
+          return '<span class="caller-item"><span class="caller-box" aria-hidden="true"></span>' + (idx + 1) + '. ' + escSlipHtml(it) + '</span>';
+        }).join(' ')
+        : '<span class="caller-item">No items configured yet.</span>';
+
+      return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+        + '<meta http-equiv="Content-Security-Policy" content="' + csp + '">\n'
+        + '<meta name="referrer" content="no-referrer">\n'
+        + '<title>' + escSlipHtml(titleText) + ' — Practice Bingo Boards</title>\n'
+        + '<style>'
+        + 'body{margin:0;padding:14px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1b2822;background:#f7f4ec;line-height:1.35;}'
+        + '.sheet{max-width:860px;margin:0 auto;}'
+        + 'h1{margin:0 0 4px;font-size:1.25rem;color:#164533;}'
+        + '.meta{margin:0 0 12px;font-size:.84rem;color:#4f5c52;}'
+        + '.boards{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;}'
+        + '.bingo-board{background:#fffdf9;border:2px solid #1f5c43;border-radius:10px;padding:10px 12px;break-inside:avoid;page-break-inside:avoid;}'
+        + '.bg-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;gap:8px;}'
+        + '.bg-head h2{margin:0;font-size:1rem;color:#164533;}'
+        + '.bg-sub{font-size:.74rem;color:#4f5c52;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:65%;}'
+        + '.bg-grid{display:grid;gap:4px;}'
+        + '.bg-grid-3{grid-template-columns:repeat(3,1fr);}'
+        + '.bg-grid-4{grid-template-columns:repeat(4,1fr);}'
+        + '.bg-cell{border:1px solid #8ea096;border-radius:6px;padding:10px 4px;text-align:center;font-weight:700;font-size:.92rem;min-height:40px;display:flex;align-items:center;justify-content:center;background:#fff;word-break:break-word;}'
+        + '.bg-free{background:#eef6f1;border:1px dashed #1f5c43;color:#164533;font-size:.82rem;}'
+        + '.caller{margin-top:14px;background:#fffdf9;border:2px dashed #5d6f64;border-radius:10px;padding:10px 14px;break-inside:avoid;page-break-inside:avoid;}'
+        + '.caller h2{margin:0 0 6px;font-size:.95rem;color:#164533;}'
+        + '.caller-list{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:.85rem;}'
+        + '.caller-item{display:inline-flex;align-items:center;gap:5px;}'
+        + '.caller-box{display:inline-block;width:11px;height:11px;border:1px solid #4f5c52;border-radius:2px;}'
+        + '.foot{margin:10px 0 0;font-size:.78rem;color:#4f5c52;}'
+        + '@media print{body{background:#fff;padding:0;}.bingo-board{border-color:#164533;}.bg-cell{border-color:#555;}}'
+        + '</style>\n</head>\n<body>\n<main class="sheet" data-st-bingo-sheet="1" data-st-bingo-size="' + gridSize + 'x' + gridSize + '">\n'
+        + '<h1>' + escSlipHtml(titleText) + ' — Practice Bingo Boards</h1>\n'
+        + '<p class="meta">' + escSlipHtml(subjLabel) + ' &middot; 4 deterministically shuffled ' + gridSize + '&times;' + gridSize + ' boards + Teacher Caller Strip &middot; Zero student names.</p>\n'
+        + '<div class="boards">\n' + boardsHtml + '\n</div>\n'
+        + '<section class="caller" data-st-bingo-caller="1">\n'
+        + '<h2>Teacher Caller Strip (check off as called)</h2>\n'
+        + '<div class="caller-list">' + callerHtml + '</div>\n'
+        + '</section>\n'
+        + '<p class="foot">Offline classroom Practice Bingo pack &middot; Zero student PII.</p>\n'
+        + '</main>\n</body>\n</html>';
+    }
+    window.__stBuildPrintableBingoBoardsHtml = buildPrintableBingoBoardsHtml;
+
+    var practiceBingoBtn = document.getElementById('st-print-bingo');
+    if (!practiceBingoBtn) {
+      var teacherActionsRowBg = document.querySelector('.st-teacher-actions');
+      if (teacherActionsRowBg) {
+        practiceBingoBtn = document.createElement('button');
+        practiceBingoBtn.type = 'button';
+        practiceBingoBtn.id = 'st-print-bingo';
+        practiceBingoBtn.className = 'btn';
+        practiceBingoBtn.setAttribute('data-st-print-bingo', '1');
+        practiceBingoBtn.textContent = 'Print Practice Bingo (.html)';
+        teacherActionsRowBg.appendChild(practiceBingoBtn);
+      }
+    }
+    if (practiceBingoBtn) {
+      practiceBingoBtn.addEventListener('click', function () {
+        var cfg = readConfigFromForm();
+        if (!checkItems(cfg)) return;
+        var slug = String(cfg.title || 'trail').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32) || 'trail';
+        var fname = 'Packets-story-trail-bingo-' + slug + '-' + todayIso() + '.html';
+        var html = buildPrintableBingoBoardsHtml(cfg, typeof trail.getCurrentRun === 'function' ? trail.getCurrentRun() : null);
+        var ok = downloadText(fname, html, 'text/html;charset=utf-8');
+        setStatus(ok ? ('Saved printable Practice Bingo boards ' + fname + ' (zero student names).') : 'Download unavailable in this browser.');
+      });
+    }
+
+    function buildPrintableSoundBoxMatHtml(cfg, runObj) {
+      var c = cfg && typeof cfg === 'object' ? cfg : readConfigFromForm();
+      var r = runObj || (trail && typeof trail.getCurrentRun === 'function' ? trail.getCurrentRun() : null);
+      var csp = "default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'";
+      var titleText = String(c.title || (r && r.title) || 'Story Trail Dry-Erase Mat').trim() || 'Story Trail Dry-Erase Mat';
+      var subj = (c.subject === 'math' || c.subject === 'vocab') ? c.subject : 'phonics';
+      var isMath = subj === 'math';
+      var modeKey = isMath ? 'math' : 'literacy';
+      var items = typeof api.lessonItems === 'function' ? api.lessonItems(subj, c.words || '') : [];
+      var bankHtml = items.length
+        ? items.slice(0, 16).map(function (it) { return '<span class="bank-chip">' + escSlipHtml(it) + '</span>'; }).join(' ')
+        : '<span class="bank-chip">Write target items on dry-erase sheet</span>';
+
+      function elkoninRow(n) {
+        var cells = '';
+        for (var i = 0; i < n; i++) {
+          cells += '<div class="elk-cell"><span class="elk-box"></span><span class="elk-dot" aria-hidden="true"></span></div>';
+        }
+        return '<div class="elk-row" data-st-elkonin-row="' + n + '"><span class="row-lbl">' + n + ' sounds</span><div class="elk-boxes">' + cells + '</div></div>';
+      }
+      function tenFrameHtml(num) {
+        var cells = '';
+        for (var i = 0; i < 10; i++) cells += '<span class="tf-cell"></span>';
+        return '<div class="tf-wrap" data-st-ten-frame="' + num + '"><span class="row-lbl">Ten-Frame ' + num + '</span><div class="tf-grid">' + cells + '</div></div>';
+      }
+
+      var workZoneHtml = isMath
+        ? '<section class="zone" data-st-math-ten-frames="1"><h2>1. Dual Ten-Frames (Build It)</h2><div class="tf-pair">' + tenFrameHtml(1) + tenFrameHtml(2) + '</div></section>'
+          + '<section class="zone" data-st-open-number-line="1"><h2>2. Open Number Line (Jump &amp; Count)</h2><div class="nl-track"><span class="nl-tick"></span><span class="nl-tick"></span><span class="nl-tick"></span></div></section>'
+          + '<section class="zone" data-st-part-part-whole="1"><h2>3. Part-Part-Whole Balance Bar</h2><div class="ppw-whole">Whole</div><div class="ppw-parts"><div class="ppw-part">Part 1</div><div class="ppw-part">Part 2</div></div></section>'
+          + '<section class="zone" data-st-mat-bank="1"><h2>Focus Fact Bank</h2><div class="bank">' + bankHtml + '</div></section>'
+        : '<section class="zone" data-st-elkonin-boxes="1"><h2>1. Elkonin Sound Boxes (Tap &amp; Map Each Sound)</h2>' + elkoninRow(3) + elkoninRow(4) + elkoninRow(5) + '</section>'
+          + '<section class="zone" data-st-syllable-scoop="1"><h2>2. Syllable Scoop Strip</h2><div class="scoops"><div class="scoop">Syllable 1</div><div class="scoop">Syllable 2</div><div class="scoop">Syllable 3</div></div></section>'
+          + '<section class="zone" data-st-handwriting-line="1"><h2>3. Write the Whole Word</h2><div class="hw-lines"><div class="hw-top"></div><div class="hw-mid"></div><div class="hw-base"></div></div></section>'
+          + '<section class="zone" data-st-mat-bank="1"><h2>Focus Word Bank</h2><div class="bank">' + bankHtml + '</div></section>';
+
+      return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+        + '<meta http-equiv="Content-Security-Policy" content="' + csp + '">\n'
+        + '<meta name="referrer" content="no-referrer">\n'
+        + '<title>' + escSlipHtml(titleText) + ' — Dry-Erase Practice Work Mat</title>\n'
+        + '<style>'
+        + 'body{margin:0;padding:14px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1b2822;background:#f7f4ec;line-height:1.35;}'
+        + '.mat{max-width:840px;margin:0 auto;background:#fff;border:3px solid #1f5c43;border-radius:14px;padding:14px 18px;}'
+        + '.kicker{margin:0;font-size:.74rem;text-transform:uppercase;letter-spacing:.07em;color:#1f5c43;font-weight:700;}'
+        + 'h1{margin:3px 0 4px;font-size:1.25rem;color:#164533;}'
+        + '.meta{margin:0 0 10px;font-size:.82rem;color:#4f5c52;}'
+        + '.zone{border:1px solid #c9c1b0;border-radius:10px;padding:10px 12px;margin-bottom:10px;break-inside:avoid;page-break-inside:avoid;}'
+        + '.zone h2{margin:0 0 8px;font-size:.9rem;color:#164533;text-transform:uppercase;letter-spacing:.04em;}'
+        + '.row-lbl{display:inline-block;font-size:.76rem;font-weight:700;color:#4f5c52;min-width:74px;}'
+        + '.elk-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;}'
+        + '.elk-boxes{display:flex;gap:8px;flex:1;}'
+        + '.elk-cell{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;}'
+        + '.elk-box{display:block;width:100%;height:56px;border:2.5px solid #164533;border-radius:8px;background:#fff;}'
+        + '.elk-dot{display:block;width:12px;height:12px;border-radius:50%;border:2px solid #1f5c43;background:#eef6f1;}'
+        + '.scoops{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}'
+        + '.scoop{height:44px;border-bottom:3px solid #1f5c43;border-radius:0 0 22px 22px;text-align:center;font-size:.75rem;color:#6c7b72;display:flex;align-items:flex-end;justify-content:center;padding-bottom:4px;}'
+        + '.hw-lines{padding:10px 0;}'
+        + '.hw-top{border-top:2px solid #4f5c52;height:24px;}'
+        + '.hw-mid{border-top:2px dashed #8ea096;height:24px;}'
+        + '.hw-base{border-top:2.5px solid #164533;height:4px;}'
+        + '.tf-pair{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;}'
+        + '.tf-grid{display:grid;grid-template-columns:repeat(5,1fr);border:2.5px solid #164533;margin-top:4px;}'
+        + '.tf-cell{height:44px;border:1px solid #164533;background:#fff;}'
+        + '.nl-track{margin:28px 8px 14px;border-top:3px solid #164533;display:flex;justify-content:space-between;}'
+        + '.nl-tick{display:block;width:3px;height:16px;background:#164533;margin-top:-9px;}'
+        + '.ppw-whole{border:2.5px solid #164533;border-radius:8px;height:44px;display:flex;align-items:flex-start;padding:4px 8px;font-size:.76rem;color:#4f5c52;margin-bottom:6px;}'
+        + '.ppw-parts{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;}'
+        + '.ppw-part{border:2px solid #1f5c43;border-radius:8px;height:44px;display:flex;align-items:flex-start;padding:4px 8px;font-size:.76rem;color:#4f5c52;}'
+        + '.bank{display:flex;flex-wrap:wrap;gap:6px;}'
+        + '.bank-chip{display:inline-block;padding:3px 9px;border-radius:999px;border:1px solid #8ea096;background:#f7f4ec;font-weight:700;font-size:.86rem;color:#164533;}'
+        + '.foot{margin:6px 0 0;font-size:.76rem;color:#4f5c52;}'
+        + '@media print{body{background:#fff;padding:0;}.mat{border-color:#000;padding:10px 14px;}.elk-box,.tf-grid,.tf-cell,.ppw-whole,.ppw-part{border-color:#000;}}'
+        + '</style>\n</head>\n<body>\n<main class="mat" data-st-dry-erase-mat="1" data-st-mat-mode="' + modeKey + '">\n'
+        + '<p class="kicker">Wordwright&rsquo;s Cottage &amp; Story Trail &middot; Slip Into a Clear Sheet Protector</p>\n'
+        + '<h1>' + escSlipHtml(titleText) + ' — Dry-Erase Practice Work Mat</h1>\n'
+        + '<p class="meta">' + (isMath ? 'Math CPA Work Mat (Ten-Frames &middot; Open Number Line &middot; Part-Part-Whole)' : 'Literacy Work Mat (3/4/5 Elkonin Sound Boxes &middot; Syllable Scoops &middot; Handwriting Line)') + ' &middot; Zero student names.</p>\n'
+        + workZoneHtml + '\n'
+        + '<p class="foot">Offline 1-page dry-erase classroom work mat &middot; Zero student PII.</p>\n'
+        + '</main>\n</body>\n</html>';
+    }
+    window.__stBuildPrintableSoundBoxMatHtml = buildPrintableSoundBoxMatHtml;
+
+    var soundBoxMatBtn = document.getElementById('st-print-sound-box-mat');
+    if (!soundBoxMatBtn) {
+      var teacherActionsRowMat = document.querySelector('.st-teacher-actions');
+      if (teacherActionsRowMat) {
+        soundBoxMatBtn = document.createElement('button');
+        soundBoxMatBtn.type = 'button';
+        soundBoxMatBtn.id = 'st-print-sound-box-mat';
+        soundBoxMatBtn.className = 'btn';
+        soundBoxMatBtn.setAttribute('data-st-print-sound-box-mat', '1');
+        soundBoxMatBtn.textContent = 'Print Dry-Erase Mat (.html)';
+        teacherActionsRowMat.appendChild(soundBoxMatBtn);
+      }
+    }
+    if (soundBoxMatBtn) {
+      soundBoxMatBtn.addEventListener('click', function () {
+        var cfg = readConfigFromForm();
+        if (!checkItems(cfg)) return;
+        var slug = String(cfg.title || 'trail').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32) || 'trail';
+        var fname = 'Packets-story-trail-dry-erase-mat-' + slug + '-' + todayIso() + '.html';
+        var html = buildPrintableSoundBoxMatHtml(cfg, typeof trail.getCurrentRun === 'function' ? trail.getCurrentRun() : null);
+        var ok = downloadText(fname, html, 'text/html;charset=utf-8');
+        setStatus(ok ? ('Saved printable dry-erase work mat ' + fname + ' (zero student names).') : 'Download unavailable in this browser.');
+      });
+    }
+
+    function buildPrintableRollAndReadHtml(cfg, runObj) {
+      var c = cfg && typeof cfg === 'object' ? cfg : readConfigFromForm();
+      var r = runObj || (trail && typeof trail.getCurrentRun === 'function' ? trail.getCurrentRun() : null);
+      var csp = "default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'";
+      var titleText = String(c.title || (r && r.title) || 'Story Trail Roll & Read').trim() || 'Story Trail Roll & Read';
+      var subj = (c.subject === 'math' || c.subject === 'vocab') ? c.subject : 'phonics';
+      var subjLabel = c.skill === 'clock-half-hours' ? 'Clocks & Half-Hours'
+        : c.skill === 'equivalent-fractions' ? 'Equivalent Fractions'
+          : subj === 'math' ? 'Math Facts'
+            : subj === 'vocab' ? 'Vocabulary' : 'Phonics & Reading';
+      var rawItems = typeof api.lessonItems === 'function' ? api.lessonItems(subj, c.words || '') : [];
+      var uniqueItems = [];
+      var seen = Object.create(null);
+      rawItems.forEach(function (w) {
+        var clean = String(w || '').trim();
+        var k = clean.toLowerCase();
+        if (!clean || seen[k]) return;
+        seen[k] = true;
+        uniqueItems.push(clean);
+      });
+
+      function hashStr(str) {
+        var h = 2166136261 >>> 0;
+        for (var i = 0; i < str.length; i++) {
+          h ^= str.charCodeAt(i);
+          h = Math.imul(h, 16777619) >>> 0;
+        }
+        return h >>> 0;
+      }
+      function makeRng(seedNum) {
+        var a = seedNum >>> 0;
+        return function () {
+          a = (a + 0x6D2B79F5) >>> 0;
+          var t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      var rng = makeRng(hashStr(String(c.seed || 'wordwright-1') + '|' + titleText + '|roll-and-read'));
+      var pool = [];
+      if (uniqueItems.length) {
+        while (pool.length < 30) {
+          var copy = uniqueItems.slice();
+          for (var i = copy.length - 1; i > 0; i--) {
+            var j = Math.floor(rng() * (i + 1));
+            var tmp = copy[i];
+            copy[i] = copy[j];
+            copy[j] = tmp;
+          }
+          for (var k = 0; k < copy.length && pool.length < 30; k++) {
+            pool.push(copy[k]);
+          }
+        }
+      }
+
+      var diceHeaders = [
+        { n: 1, pip: '&#9856; 1' },
+        { n: 2, pip: '&#9857; 2' },
+        { n: 3, pip: '&#9858; 3' },
+        { n: 4, pip: '&#9859; 4' },
+        { n: 5, pip: '&#9860; 5' },
+        { n: 6, pip: '&#9861; 6' },
+      ];
+      var colsHtml = diceHeaders.map(function (d, cIdx) {
+        var rows = [];
+        for (var row = 0; row < 5; row++) {
+          var itemVal = pool.length ? pool[cIdx * 5 + row] : '—';
+          rows.push('<div class="rr-cell" data-st-roll-cell="' + d.n + '-' + (row + 1) + '">' + escSlipHtml(itemVal) + '</div>');
+        }
+        return '<div class="rr-col" data-st-roll-col="' + d.n + '">'
+          + '<div class="rr-die">' + d.pip + '</div>'
+          + rows.join('')
+          + '</div>';
+      }).join('\n');
+
+      return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+        + '<meta http-equiv="Content-Security-Policy" content="' + csp + '">\n'
+        + '<meta name="referrer" content="no-referrer">\n'
+        + '<title>' + escSlipHtml(titleText) + ' — Roll &amp; Read Partner Game</title>\n'
+        + '<style>'
+        + 'body{margin:0;padding:14px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1b2822;background:#f7f4ec;line-height:1.35;}'
+        + '.sheet{max-width:860px;margin:0 auto;background:#fffdf9;border:2px solid #1f5c43;border-radius:12px;padding:16px 20px;}'
+        + '.kicker{margin:0;font-size:.74rem;text-transform:uppercase;letter-spacing:.07em;color:#1f5c43;font-weight:700;}'
+        + 'h1{margin:4px 0 4px;font-size:1.28rem;color:#164533;}'
+        + '.meta{margin:0 0 10px;font-size:.84rem;color:#4f5c52;}'
+        + '.rules{background:#f2f7f4;border:1px solid #c3d9ce;border-radius:10px;padding:10px 14px;margin:0 0 12px;}'
+        + '.rules h2{margin:0 0 4px;font-size:.88rem;color:#164533;text-transform:uppercase;letter-spacing:.04em;}'
+        + '.rules ol{margin:0;padding-left:18px;font-size:.85rem;}'
+        + '.rules li{margin:2px 0;}'
+        + '.rr-board{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;}'
+        + '.rr-col{display:flex;flex-direction:column;gap:6px;}'
+        + '.rr-die{background:#1f5c43;color:#fff;font-size:1.15rem;font-weight:700;text-align:center;border-radius:8px;padding:7px 4px;}'
+        + '.rr-cell{border:2px solid #8ea096;border-radius:8px;background:#fff;padding:12px 4px;min-height:44px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;font-size:.94rem;color:#164533;word-break:break-word;}'
+        + '.foot{margin:12px 0 0;font-size:.76rem;color:#4f5c52;}'
+        + '@media print{body{background:#fff;padding:0;}.sheet{border-color:#164533;padding:10px 14px;}.rr-die{background:#eef6f1;color:#164533;border:2px solid #164533;}.rr-cell{border-color:#444;}}'
+        + '</style>\n</head>\n<body>\n<main class="sheet" data-st-roll-read-sheet="1">\n'
+        + '<p class="kicker">Wordwright&rsquo;s Cottage &amp; Story Trail &middot; Partner Fluency Center</p>\n'
+        + '<h1>' + escSlipHtml(titleText) + ' — Roll &amp; Read Partner Game</h1>\n'
+        + '<p class="meta">' + escSlipHtml(subjLabel) + ' &middot; 6 Dice Columns &times; 5 Rows &middot; Zero student names.</p>\n'
+        + '<section class="rules" data-st-roll-rules="1">\n'
+        + '<h2>How to Play (3 Easy Steps)</h2>\n'
+        + '<ol>'
+        + '<li>Roll one die and find the matching column (&#9856; 1 through &#9861; 6).</li>'
+        + '<li>' + (subj === 'math' ? 'Solve and explain the next open fact' : 'Read the next open word') + ' in that column aloud to your partner.</li>'
+        + '<li>Color or cover the box with a counter — take turns until any column reaches the top!</li>'
+        + '</ol>\n'
+        + '</section>\n'
+        + '<div class="rr-board">\n' + colsHtml + '\n</div>\n'
+        + '<p class="foot">Offline 1-page Roll &amp; Read fluency center game &middot; Zero student PII.</p>\n'
+        + '</main>\n</body>\n</html>';
+    }
+    window.__stBuildPrintableRollAndReadHtml = buildPrintableRollAndReadHtml;
+
+    var rollReadBtn = document.getElementById('st-print-roll-read');
+    if (!rollReadBtn) {
+      var teacherActionsRowRr = document.querySelector('.st-teacher-actions');
+      if (teacherActionsRowRr) {
+        rollReadBtn = document.createElement('button');
+        rollReadBtn.type = 'button';
+        rollReadBtn.id = 'st-print-roll-read';
+        rollReadBtn.className = 'btn';
+        rollReadBtn.setAttribute('data-st-print-roll-read', '1');
+        rollReadBtn.textContent = 'Print Roll & Read (.html)';
+        teacherActionsRowRr.appendChild(rollReadBtn);
+      }
+    }
+    if (rollReadBtn) {
+      rollReadBtn.addEventListener('click', function () {
+        var cfg = readConfigFromForm();
+        if (!checkItems(cfg)) return;
+        var slug = String(cfg.title || 'trail').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32) || 'trail';
+        var fname = 'Packets-story-trail-roll-and-read-' + slug + '-' + todayIso() + '.html';
+        var html = buildPrintableRollAndReadHtml(cfg, typeof trail.getCurrentRun === 'function' ? trail.getCurrentRun() : null);
+        var ok = downloadText(fname, html, 'text/html;charset=utf-8');
+        setStatus(ok ? ('Saved printable Roll & Read partner game ' + fname + ' (zero student names).') : 'Download unavailable in this browser.');
+      });
+    }
+
+    function buildPrintableWordSortCardsHtml(cfg, runObj) {
+      var c = cfg && typeof cfg === 'object' ? cfg : readConfigFromForm();
+      var r = runObj || (trail && typeof trail.getCurrentRun === 'function' ? trail.getCurrentRun() : null);
+      var csp = "default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'";
+      var titleText = String(c.title || (r && r.title) || 'Story Trail Word Sort').trim() || 'Story Trail Word Sort';
+      var subj = (c.subject === 'math' || c.subject === 'vocab') ? c.subject : 'phonics';
+      var rawItems = typeof api.lessonItems === 'function' ? api.lessonItems(subj, c.words || '') : [];
+      var uniqueItems = [];
+      var seen = Object.create(null);
+      rawItems.forEach(function (w) {
+        var clean = String(w || '').trim();
+        var k = clean.toLowerCase();
+        if (!clean || seen[k]) return;
+        seen[k] = true;
+        uniqueItems.push(clean);
+      });
+
+      var headerA = '1 Syllable';
+      var headerB = '2+ Syllables';
+      var sortPrompt = 'Sort each card into the matching pocket-chart column and read it aloud.';
+      if (subj === 'math') {
+        if (c.skill === 'equivalent-fractions') {
+          headerA = 'Less Than 1/2';
+          headerB = '1/2 or Greater';
+          sortPrompt = 'Compare each fraction to 1/2 and place it under the matching header.';
+        } else if (c.skill === 'clock-half-hours') {
+          headerA = 'O\u2019Clock (:00)';
+          headerB = 'Half-Past (:30)';
+          sortPrompt = 'Sort each time card into O\u2019Clock or Half-Past.';
+        } else {
+          headerA = 'Add / Multiply (+ / \u00D7)';
+          headerB = 'Subtract / Divide (\u2212 / \u00F7)';
+          sortPrompt = 'Sort each math fact card by operation, then solve and explain your strategy.';
+        }
+      } else if (uniqueItems.length >= 2 && typeof api.getWordSyllables === 'function') {
+        var oneSyl = 0, multiSyl = 0;
+        uniqueItems.forEach(function (w) {
+          var s = api.getWordSyllables(w);
+          if (Array.isArray(s) && s.length >= 2) multiSyl += 1;
+          else oneSyl += 1;
+        });
+        if (multiSyl === 0 && typeof api.classifySyllableType === 'function') {
+          var closedCnt = 0, otherCnt = 0;
+          uniqueItems.forEach(function (w) {
+            var res = api.classifySyllableType(w);
+            if (res && res.type === 'closed') closedCnt += 1;
+            else otherCnt += 1;
+          });
+          if (closedCnt > 0 && otherCnt > 0) {
+            headerA = 'Closed (Short Vowel)';
+            headerB = 'Silent-e / Vowel Team';
+            sortPrompt = 'Sort each word card by its vowel syllable pattern, then tap and blend.';
+          }
+        }
+      }
+
+      var cardsHtml = uniqueItems.length
+        ? uniqueItems.map(function (it, idx) {
+          return '<div class="ws-card" data-st-sort-card="' + (idx + 1) + '">'
+            + '<span class="ws-num">#' + (idx + 1) + '</span>'
+            + '<span class="ws-term">' + escSlipHtml(it) + '</span>'
+            + '</div>';
+        }).join('\n')
+        : '<div class="ws-card"><span class="ws-term">Enter words or facts in Teacher Setup to print pocket-chart sort cards.</span></div>';
+
+      return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+        + '<meta http-equiv="Content-Security-Policy" content="' + csp + '">\n'
+        + '<meta name="referrer" content="no-referrer">\n'
+        + '<title>' + escSlipHtml(titleText) + ' — Pocket-Chart Word &amp; Fact Sort Kit</title>\n'
+        + '<style>'
+        + 'body{margin:0;padding:14px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1b2822;background:#f7f4ec;line-height:1.35;}'
+        + '.sheet{max-width:860px;margin:0 auto;}'
+        + 'h1{margin:0 0 4px;font-size:1.25rem;color:#164533;}'
+        + '.meta{margin:0 0 12px;font-size:.84rem;color:#4f5c52;}'
+        + '.hdr-row{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:14px;}'
+        + '.ws-hdr{background:#eef6f1;border:3px dashed #1f5c43;border-radius:10px;padding:12px 14px;text-align:center;break-inside:avoid;page-break-inside:avoid;}'
+        + '.ws-hdr-tag{display:block;font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;font-weight:700;color:#1f5c43;margin-bottom:3px;}'
+        + '.ws-hdr-title{display:block;font-size:1.22rem;font-weight:800;color:#164533;}'
+        + '.ws-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}'
+        + '.ws-card{background:#fffdf9;border:2px dashed #5d6f64;border-radius:8px;padding:14px 10px;min-height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;break-inside:avoid;page-break-inside:avoid;}'
+        + '.ws-num{position:absolute;top:5px;left:8px;font-size:.68rem;font-weight:700;color:#6c7b72;}'
+        + '.ws-term{font-size:1.24rem;font-weight:700;color:#164533;text-align:center;word-break:break-word;}'
+        + '.foot{margin:12px 0 0;font-size:.78rem;color:#4f5c52;}'
+        + '@media print{body{background:#fff;padding:0;}.ws-hdr{border-color:#164533;}.ws-card{border-color:#555;}}'
+        + '</style>\n</head>\n<body>\n<main class="sheet" data-st-word-sort-sheet="1" data-st-sort-subject="' + escSlipHtml(subj) + '">\n'
+        + '<h1>' + escSlipHtml(titleText) + ' — Pocket-Chart Word &amp; Fact Sort Kit</h1>\n'
+        + '<p class="meta">' + escSlipHtml(sortPrompt) + ' &middot; 2 Header Cards + ' + uniqueItems.length + (uniqueItems.length === 1 ? ' Sort Card' : ' Sort Cards') + ' &middot; Zero student names.</p>\n'
+        + '<section class="hdr-row" data-st-sort-headers="1">\n'
+        + '<div class="ws-hdr" data-st-sort-header="A"><span class="ws-hdr-tag">Category A Header (Cut)</span><span class="ws-hdr-title">' + escSlipHtml(headerA) + '</span></div>\n'
+        + '<div class="ws-hdr" data-st-sort-header="B"><span class="ws-hdr-tag">Category B Header (Cut)</span><span class="ws-hdr-title">' + escSlipHtml(headerB) + '</span></div>\n'
+        + '</section>\n'
+        + '<section class="ws-grid" data-st-sort-cards="1">\n' + cardsHtml + '\n</section>\n'
+        + '<p class="foot">Offline pocket-chart sorting kit &middot; Zero student PII.</p>\n'
+        + '</main>\n</body>\n</html>';
+    }
+    window.__stBuildPrintableWordSortCardsHtml = buildPrintableWordSortCardsHtml;
+
+    var wordSortBtn = document.getElementById('st-print-word-sort');
+    if (!wordSortBtn) {
+      var teacherActionsRowWs = document.querySelector('.st-teacher-actions');
+      if (teacherActionsRowWs) {
+        wordSortBtn = document.createElement('button');
+        wordSortBtn.type = 'button';
+        wordSortBtn.id = 'st-print-word-sort';
+        wordSortBtn.className = 'btn';
+        wordSortBtn.setAttribute('data-st-print-word-sort', '1');
+        wordSortBtn.textContent = 'Print Word Sort Cards (.html)';
+        teacherActionsRowWs.appendChild(wordSortBtn);
+      }
+    }
+    if (wordSortBtn) {
+      wordSortBtn.addEventListener('click', function () {
+        var cfg = readConfigFromForm();
+        if (!checkItems(cfg)) return;
+        var slug = String(cfg.title || 'trail').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32) || 'trail';
+        var fname = 'Packets-story-trail-word-sort-' + slug + '-' + todayIso() + '.html';
+        var html = buildPrintableWordSortCardsHtml(cfg, typeof trail.getCurrentRun === 'function' ? trail.getCurrentRun() : null);
+        var ok = downloadText(fname, html, 'text/html;charset=utf-8');
+        setStatus(ok ? ('Saved printable pocket-chart word sort kit ' + fname + ' (zero student names).') : 'Download unavailable in this browser.');
+      });
+    }
+
+    function buildPrintablePracticeLadderHtml(cfg, runObj) {
+      var c = cfg && typeof cfg === 'object' ? cfg : readConfigFromForm();
+      var r = runObj || (trail && typeof trail.getCurrentRun === 'function' ? trail.getCurrentRun() : null);
+      var csp = "default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'";
+      var titleText = String(c.title || (r && r.title) || 'Story Trail Practice Sheet').trim() || 'Story Trail Practice Sheet';
+      var subj = (c.subject === 'math' || c.subject === 'vocab') ? c.subject : 'phonics';
+      var isMath = subj === 'math';
+      var modeKey = isMath ? 'math' : 'literacy';
+      var items = typeof api.lessonItems === 'function' ? api.lessonItems(subj, c.words || '') : [];
+
+      function parseTriangleFact(expr) {
+        var parsed = typeof api.parseMathFact === 'function' ? api.parseMathFact(expr) : null;
+        if (parsed && typeof parsed.a === 'number' && typeof parsed.b === 'number' && typeof parsed.answer === 'number') {
+          var op = parsed.op;
+          if (op === '+') return { top: parsed.answer, left: parsed.a, right: parsed.b, sign: '+ / \u2212' };
+          if (op === '-') return { top: parsed.a, left: parsed.b, right: parsed.answer, sign: '+ / \u2212' };
+          if (op === '*' || op === '\u00D7' || op === 'x') return { top: parsed.answer, left: parsed.a, right: parsed.b, sign: '\u00D7 / \u00F7' };
+          if ((op === '/' || op === '\u00F7') && parsed.b !== 0) return { top: parsed.a, left: parsed.b, right: parsed.answer, sign: '\u00D7 / \u00F7' };
+        }
+        var m = /^\s*(\d+)\s*([+\-*x×/÷-])\s*(\d+)\s*$/.exec(String(expr || ''));
+        if (!m) return null;
+        var a = Number(m[1]), op2 = m[2], b = Number(m[3]);
+        if (op2 === '+') return { top: a + b, left: a, right: b, sign: '+ / \u2212' };
+        if (op2 === '-' && a >= b) return { top: a, left: b, right: a - b, sign: '+ / \u2212' };
+        if (op2 === '*' || op2 === 'x' || op2 === '\u00D7') return { top: a * b, left: a, right: b, sign: '\u00D7 / \u00F7' };
+        if ((op2 === '/' || op2 === '\u00F7') && b > 0 && a % b === 0) return { top: a, left: b, right: a / b, sign: '\u00D7 / \u00F7' };
+        return null;
+      }
+
+      var contentHtml = '';
+      if (isMath) {
+        var tris = [];
+        for (var i = 0; i < 6; i++) {
+          var rawFact = items[i] || '';
+          var f = parseTriangleFact(rawFact);
+          var topTxt = f ? String(f.top) : '?';
+          var leftTxt = f ? String(f.left) : '?';
+          var rightTxt = f ? String(f.right) : '?';
+          var signTxt = f ? f.sign : '+ / \u2212';
+          var ariaLbl = f
+            ? ('Fact-family triangle ' + (i + 1) + ': whole ' + topTxt + ', parts ' + leftTxt + ' and ' + rightTxt)
+            : ('Blank practice fact-family triangle ' + (i + 1));
+          tris.push(
+            '<article class="tri-card" data-st-fact-triangle="' + (i + 1) + '">'
+            + '<svg class="tri-svg" viewBox="0 0 180 148" width="180" height="148" role="img" aria-label="' + escSlipHtml(ariaLbl) + '">'
+            + '<polygon class="tri-poly" points="90,22 26,126 154,126" />'
+            + '<circle class="tri-top-node" cx="90" cy="24" r="19" />'
+            + '<circle class="tri-bot-node" cx="30" cy="124" r="18" />'
+            + '<circle class="tri-bot-node" cx="150" cy="124" r="18" />'
+            + '<text class="tri-num tri-top-txt" x="90" y="30" text-anchor="middle">' + escSlipHtml(topTxt) + '</text>'
+            + '<text class="tri-num" x="30" y="130" text-anchor="middle">' + escSlipHtml(leftTxt) + '</text>'
+            + '<text class="tri-num" x="150" y="130" text-anchor="middle">' + escSlipHtml(rightTxt) + '</text>'
+            + '<text class="tri-sign" x="90" y="92" text-anchor="middle">' + escSlipHtml(signTxt) + '</text>'
+            + '</svg>'
+            + '<div class="tri-lines"><span>____ &nbsp;&#9675;&nbsp; ____ &nbsp;=&nbsp; ____</span><span>____ &nbsp;&#9675;&nbsp; ____ &nbsp;=&nbsp; ____</span></div>'
+            + '</article>'
+          );
+        }
+        contentHtml = '<section class="tri-grid" data-st-triangles-grid="1">\n' + tris.join('\n') + '\n</section>';
+      } else {
+        var rungs = items.length ? items.slice(0, 6) : ['Word 1', 'Word 2', 'Word 3', 'Word 4'];
+        var rungsHtml = rungs.map(function (w, idx) {
+          return '<article class="ldr-rung" data-st-ladder-rung="' + (idx + 1) + '">'
+            + '<div class="ldr-step"><span class="ldr-num">Rung ' + (idx + 1) + '</span><span class="ldr-word">' + escSlipHtml(w) + '</span></div>'
+            + '<div class="ldr-syl"><span class="ldr-syl-lbl">Syllables</span><span class="ldr-syl-box" aria-hidden="true"></span></div>'
+            + '<div class="ldr-sent"><span class="ldr-sent-lbl">Use it in a sentence:</span><span class="ldr-line"></span></div>'
+            + '</article>';
+        }).join('\n');
+        contentHtml = '<section class="ldr-stack" data-st-word-ladder="1">\n' + rungsHtml + '\n</section>';
+      }
+
+      return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+        + '<meta http-equiv="Content-Security-Policy" content="' + csp + '">\n'
+        + '<meta name="referrer" content="no-referrer">\n'
+        + '<title>' + escSlipHtml(titleText) + ' — ' + (isMath ? 'Fact-Family Practice Triangles' : 'Climb-the-Word-Ladder') + '</title>\n'
+        + '<style>'
+        + 'body{margin:0;padding:14px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1b2822;background:#f7f4ec;line-height:1.35;}'
+        + '.sheet{max-width:860px;margin:0 auto;background:#fffdf9;border:2px solid #1f5c43;border-radius:12px;padding:16px 20px;}'
+        + '.kicker{margin:0;font-size:.74rem;text-transform:uppercase;letter-spacing:.07em;color:#1f5c43;font-weight:700;}'
+        + 'h1{margin:4px 0 4px;font-size:1.28rem;color:#164533;}'
+        + '.meta{margin:0 0 12px;font-size:.84rem;color:#4f5c52;}'
+        + '.ldr-stack{display:flex;flex-direction:column;gap:10px;}'
+        + '.ldr-rung{display:grid;grid-template-columns:170px 84px 1fr;gap:10px;align-items:center;background:#fff;border:2px solid #1f5c43;border-radius:10px;padding:10px 12px;break-inside:avoid;page-break-inside:avoid;}'
+        + '.ldr-step{background:#eef6f1;border:1px dashed #1f5c43;border-radius:8px;padding:8px 10px;text-align:center;}'
+        + '.ldr-num{display:block;font-size:.68rem;text-transform:uppercase;letter-spacing:.05em;font-weight:700;color:#4f5c52;}'
+        + '.ldr-word{display:block;font-size:1.2rem;font-weight:800;color:#164533;}'
+        + '.ldr-syl{text-align:center;}'
+        + '.ldr-syl-lbl{display:block;font-size:.7rem;font-weight:700;color:#4f5c52;margin-bottom:4px;}'
+        + '.ldr-syl-box{display:inline-block;width:36px;height:36px;border:2px solid #4f5c52;border-radius:6px;background:#fff;}'
+        + '.ldr-sent{display:flex;flex-direction:column;gap:14px;}'
+        + '.ldr-sent-lbl{font-size:.74rem;font-weight:700;color:#4f5c52;}'
+        + '.ldr-line{display:block;border-bottom:2px solid #6c7b72;height:14px;}'
+        + '.tri-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}'
+        + '.tri-card{background:#fff;border:1.5px solid #8ea096;border-radius:10px;padding:8px 10px;text-align:center;break-inside:avoid;page-break-inside:avoid;}'
+        + '.tri-svg{display:block;margin:0 auto;width:100%;max-width:180px;height:auto;}'
+        + '.tri-poly{fill:#f7f4ec;stroke:#1f5c43;stroke-width:2.5;stroke-linejoin:round;}'
+        + '.tri-top-node{fill:#1f5c43;stroke:#164533;stroke-width:2;}'
+        + '.tri-bot-node{fill:#fff;stroke:#1f5c43;stroke-width:2.2;}'
+        + '.tri-num{font-family:system-ui,sans-serif;font-size:16px;font-weight:800;fill:#164533;}'
+        + '.tri-top-txt{fill:#fff;}'
+        + '.tri-sign{font-family:system-ui,sans-serif;font-size:13px;font-weight:700;fill:#4f5c52;}'
+        + '.tri-lines{display:flex;flex-direction:column;gap:6px;margin-top:6px;font-size:.8rem;color:#4f5c52;}'
+        + '.foot{margin:12px 0 0;font-size:.76rem;color:#4f5c52;}'
+        + '@media print{body{background:#fff;padding:0;}.sheet{border-color:#164533;padding:10px 14px;}.ldr-rung,.tri-card{border-color:#444;}}'
+        + '</style>\n</head>\n<body>\n<main class="sheet" data-st-practice-ladder="1" data-st-ladder-mode="' + modeKey + '">\n'
+        + '<p class="kicker">Wordwright&rsquo;s Cottage &amp; Story Trail &middot; Hands-On Desk Practice</p>\n'
+        + '<h1>' + escSlipHtml(titleText) + ' — ' + (isMath ? 'Fact-Family Practice Triangles' : 'Climb-the-Word-Ladder') + '</h1>\n'
+        + '<p class="meta">' + (isMath ? 'Top circle = whole/product &middot; Bottom circles = parts/factors &middot; Write 2 inverse equations below each triangle.' : 'Read each stepping-stone word, count its syllables, and write a sentence to climb the ladder!') + ' &middot; Zero student names.</p>\n'
+        + contentHtml + '\n'
+        + '<p class="foot">Offline 1-page desk practice sheet &middot; Zero student PII.</p>\n'
+        + '</main>\n</body>\n</html>';
+    }
+    window.__stBuildPrintablePracticeLadderHtml = buildPrintablePracticeLadderHtml;
+
+    var ladderBtn = document.getElementById('st-print-ladder');
+    if (!ladderBtn) {
+      var teacherActionsRowLdr = document.querySelector('.st-teacher-actions');
+      if (teacherActionsRowLdr) {
+        ladderBtn = document.createElement('button');
+        ladderBtn.type = 'button';
+        ladderBtn.id = 'st-print-ladder';
+        ladderBtn.className = 'btn';
+        ladderBtn.setAttribute('data-st-print-ladder', '1');
+        ladderBtn.textContent = 'Print Ladder / Triangles (.html)';
+        teacherActionsRowLdr.appendChild(ladderBtn);
+      }
+    }
+    if (ladderBtn) {
+      ladderBtn.addEventListener('click', function () {
+        var cfg = readConfigFromForm();
+        if (!checkItems(cfg)) return;
+        var slug = String(cfg.title || 'trail').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32) || 'trail';
+        var fname = 'Packets-story-trail-ladder-' + slug + '-' + todayIso() + '.html';
+        var html = buildPrintablePracticeLadderHtml(cfg, typeof trail.getCurrentRun === 'function' ? trail.getCurrentRun() : null);
+        var ok = downloadText(fname, html, 'text/html;charset=utf-8');
+        setStatus(ok ? ('Saved printable ladder / triangles sheet ' + fname + ' (zero student names).') : 'Download unavailable in this browser.');
+      });
+    }
+
+    var teacherActionsContainer = document.querySelector('.st-teacher-actions');
+    if (teacherActionsContainer && !teacherActionsContainer.querySelector('[data-st-setup-print-groups="1"]')) {
+      var setupPrintGroups = document.createElement('div');
+      setupPrintGroups.className = 'st-action-groups';
+      setupPrintGroups.setAttribute('data-st-setup-print-groups', '1');
+      function makeSetupGroup(key, title, buttons) {
+        var grp = document.createElement('div');
+        grp.className = 'st-action-group';
+        grp.setAttribute('data-st-setup-group', key);
+        var lbl = document.createElement('span');
+        lbl.className = 'st-action-group-title';
+        lbl.textContent = title;
+        var row = document.createElement('div');
+        row.className = 'st-action-group-btns';
+        buttons.forEach(function (b) {
+          if (b) row.appendChild(b);
+        });
+        grp.appendChild(lbl);
+        grp.appendChild(row);
+        return grp;
+      }
+      var planningBtns = [stationSlipBtn, weeklyPlanBtn, soundWallPosterBtn, soundBoxMatBtn].filter(Boolean);
+      var centerBtns = [flashcardsSlipBtn, wordRingBtn, practiceBingoBtn, rollReadBtn, wordSortBtn, ladderBtn].filter(Boolean);
+      if (planningBtns.length) {
+        setupPrintGroups.appendChild(makeSetupGroup('planning', 'Planning & Desk Reference', planningBtns));
+      }
+      if (centerBtns.length) {
+        setupPrintGroups.appendChild(makeSetupGroup('centers', 'Centers & Take-Home Practice', centerBtns));
+      }
+      if (setupPrintGroups.childNodes.length) {
+        teacherActionsContainer.appendChild(setupPrintGroups);
+      }
+    }
+
+    var VALID_SETUP_COMPANIONS = { pip: 1, fern: 1, moss: 1, ember: 1 };
+    function stripUnsafeChars(s, maxLen) {
+      return String(s == null ? '' : s).replace(/[<>]/g, '').trim().slice(0, maxLen);
+    }
+    function encodeStoryTrailSetupCode(cfg) {
+      var c = cfg && typeof cfg === 'object' ? cfg : readConfigFromForm();
+      var subj = (c.subject === 'math' || c.subject === 'vocab') ? c.subject : 'phonics';
+      var compRaw = String(c.companion || (trail && typeof trail.getCottageState === 'function' && trail.getCottageState().companion) || 'pip').toLowerCase();
+      var comp = VALID_SETUP_COMPANIONS[compRaw] ? compRaw : 'pip';
+      var rawUdl = (c.defaultUdl && typeof c.defaultUdl === 'object')
+        ? c.defaultUdl
+        : (trail && typeof trail.getUdlPrefs === 'function' ? trail.getUdlPrefs() : {});
+      var udlOut = {};
+      ['readAloud', 'slowAudio', 'calm', 'duskMode', 'largePrint', 'textSpacing', 'reducedMotion', 'focusGuide', 'vowelTint', 'switchScan', 'cpaFade'].forEach(function (k) {
+        if (rawUdl && rawUdl[k]) udlOut[k] = true;
+      });
+      if (rawUdl && (rawUdl.audioRate === 0.75 || rawUdl.audioRate === 0.8 || rawUdl.audioRate === 1 || rawUdl.audioRate === 1.15) && rawUdl.audioRate !== 1) {
+        udlOut.audioRate = rawUdl.audioRate;
+      }
+      if (rawUdl && (rawUdl.readFont === 'serif' || rawUdl.readFont === 'friendly')) {
+        udlOut.readFont = rawUdl.readFont;
+      }
+      var lt = String(c.listening || '');
+      if (lt.indexOf('custom-') === 0) lt = '';
+      var payload = {
+        v: 1,
+        s: subj,
+        t: stripUnsafeChars(c.title || 'Trail Errand', 64),
+        w: stripUnsafeChars(c.words || '', 1200),
+        sd: stripUnsafeChars(c.seed || 'wordwright-1', 40),
+        c: comp,
+      };
+      if (c.story) payload.st = stripUnsafeChars(api.storyChoice(c.story), 24);
+      if (c.soundBook) payload.sb = stripUnsafeChars(api.soundBookChoice(c.soundBook), 24);
+      if (lt) payload.lt = stripUnsafeChars(lt, 32);
+      if (c.classicMechanics) payload.cm = true;
+      if (Object.keys(udlOut).length) payload.u = udlOut;
+      var json = JSON.stringify(payload);
+      var b64 = window.btoa(unescape(encodeURIComponent(json))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      return 'ST1:' + b64;
+    }
+    function decodeStoryTrailSetupCode(rawCode) {
+      if (typeof rawCode !== 'string') return null;
+      var trimmed = rawCode.trim();
+      if (!trimmed || trimmed.length > 4096 || trimmed.indexOf('ST1:') !== 0) return null;
+      var body = trimmed.slice(4);
+      if (!/^[A-Za-z0-9_-]+$/.test(body)) return null;
+      var padded = body.replace(/-/g, '+').replace(/_/g, '/');
+      while (padded.length % 4) padded += '=';
+      var json;
+      try {
+        json = decodeURIComponent(escape(window.atob(padded)));
+      } catch (_) {
+        return null;
+      }
+      if (!json || json.length > 4096 || /<script|javascript:/i.test(json)) return null;
+      var obj;
+      try { obj = JSON.parse(json); } catch (_) { return null; }
+      if (!obj || typeof obj !== 'object' || Array.isArray(obj) || obj.v !== 1) return null;
+      var subj = (obj.s === 'math' || obj.s === 'vocab') ? obj.s : (obj.s === 'phonics' ? 'phonics' : '');
+      if (!subj) return null;
+      var words = stripUnsafeChars(obj.w, 1200);
+      if (!words || (typeof api.lessonItems === 'function' && !api.lessonItems(subj, words).length)) return null;
+      var compRaw = String(obj.c || 'pip').toLowerCase();
+      var comp = VALID_SETUP_COMPANIONS[compRaw] ? compRaw : 'pip';
+      var udlIn = (obj.u && typeof obj.u === 'object' && !Array.isArray(obj.u)) ? obj.u : {};
+      var udlOut = {};
+      ['readAloud', 'slowAudio', 'calm', 'duskMode', 'largePrint', 'textSpacing', 'reducedMotion', 'focusGuide', 'vowelTint', 'switchScan', 'cpaFade'].forEach(function (k) {
+        if (typeof udlIn[k] === 'boolean') udlOut[k] = udlIn[k];
+      });
+      var rNum = Number(udlIn.audioRate);
+      if (rNum === 0.75 || rNum === 0.8 || rNum === 1 || rNum === 1.15) udlOut.audioRate = rNum;
+      if (udlIn.readFont === 'sans' || udlIn.readFont === 'serif' || udlIn.readFont === 'friendly') udlOut.readFont = udlIn.readFont;
+      var lt = stripUnsafeChars(obj.lt || '', 32);
+      if (lt.indexOf('custom-') === 0) lt = '';
+      return {
+        subject: subj,
+        title: stripUnsafeChars(obj.t || 'Trail Errand', 64) || 'Trail Errand',
+        words: words,
+        seed: stripUnsafeChars(obj.sd || 'wordwright-1', 40) || 'wordwright-1',
+        companion: comp,
+        story: obj.st ? api.storyChoice(stripUnsafeChars(obj.st, 24)) : '',
+        soundBook: obj.sb ? api.soundBookChoice(stripUnsafeChars(obj.sb, 24)) : '',
+        listening: lt,
+        classicMechanics: !!obj.cm,
+        defaultUdl: udlOut,
+      };
+    }
+    window.__stEncodeSetupCode = encodeStoryTrailSetupCode;
+    window.__stDecodeSetupCode = decodeStoryTrailSetupCode;
+
+    var setupCodeRow = document.getElementById('st-setup-code-row');
+    if (!setupCodeRow) {
+      var actionsParent = document.querySelector('.st-teacher-actions');
+      if (actionsParent && actionsParent.parentNode) {
+        setupCodeRow = document.createElement('div');
+        setupCodeRow.id = 'st-setup-code-row';
+        setupCodeRow.className = 'btn-row st-setup-code-row';
+        setupCodeRow.setAttribute('data-st-setup-code-bar', '1');
+        var codeInput = document.createElement('input');
+        codeInput.type = 'text';
+        codeInput.id = 'st-setup-code-input';
+        codeInput.className = 'st-setup-code-input';
+        codeInput.placeholder = 'Paste ST1:... setup code';
+        codeInput.setAttribute('aria-label', 'Story Trail setup share code');
+        codeInput.setAttribute('data-st-setup-code-input', '1');
+        var copyCodeBtn = document.createElement('button');
+        copyCodeBtn.type = 'button';
+        copyCodeBtn.id = 'st-copy-setup-code';
+        copyCodeBtn.className = 'btn btn-small';
+        copyCodeBtn.setAttribute('data-st-copy-setup-code', '1');
+        copyCodeBtn.textContent = 'Copy Setup Code';
+        var importCodeBtn = document.createElement('button');
+        importCodeBtn.type = 'button';
+        importCodeBtn.id = 'st-import-setup-code';
+        importCodeBtn.className = 'btn btn-small';
+        importCodeBtn.setAttribute('data-st-import-setup-code', '1');
+        importCodeBtn.textContent = 'Import Setup Code';
+        setupCodeRow.appendChild(copyCodeBtn);
+        setupCodeRow.appendChild(codeInput);
+        setupCodeRow.appendChild(importCodeBtn);
+        actionsParent.parentNode.insertBefore(setupCodeRow, actionsParent.nextSibling);
+
+        copyCodeBtn.addEventListener('click', function () {
+          var cfg = readConfigFromForm();
+          if (!checkItems(cfg)) return;
+          if (typeof trail.getUdlPrefs === 'function') cfg.defaultUdl = trail.getUdlPrefs();
+          var code = encodeStoryTrailSetupCode(cfg);
+          codeInput.value = code;
+          copyCodeBtn.setAttribute('data-st-last-setup-code', code);
+          var ok = copyTextOffline(code);
+          setStatus(ok ? 'Copied zero-PII Story Trail setup code (ST1:...).' : 'Generated setup code in the box — select and copy it.');
+        });
+
+        importCodeBtn.addEventListener('click', function () {
+          var raw = String(codeInput.value || '').trim();
+          var decoded = decodeStoryTrailSetupCode(raw);
+          if (!decoded) {
+            setStatus('Invalid Story Trail setup code. Paste a valid ST1:... code.');
+            return;
+          }
+          if (subjectEl) subjectEl.value = decoded.subject;
+          if (titleEl) titleEl.value = decoded.title;
+          if (wordsEl) wordsEl.value = decoded.words;
+          if (seedEl) seedEl.value = decoded.seed;
+          if (storyEl) storyEl.value = decoded.story || '';
+          if (soundBookEl) soundBookEl.value = decoded.soundBook || '';
+          if (listeningEl) listeningEl.value = decoded.listening || '';
+          if (classicMechEl) classicMechEl.checked = !!decoded.classicMechanics;
+          if (trail && typeof trail.setUdlPrefs === 'function' && decoded.defaultUdl && Object.keys(decoded.defaultUdl).length) {
+            trail.setUdlPrefs(decoded.defaultUdl);
+            if (typeof syncStep3UdlSelects === 'function') syncStep3UdlSelects();
+          }
+          markStarter();
+          applyForm();
+          updateWordCount();
+          updateExportSummary();
+          setStatus('Imported Story Trail setup "' + decoded.title + '" from setup code.');
+        });
+      }
     }
 
     if (postcardBtn) {

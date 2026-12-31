@@ -2457,6 +2457,8 @@
       packetVersion: text(packet.version, 40) || text(data.revision, 40), form: text(packet.form, 40), mode: probe ? 'probe' : 'practice',
       title: text(data.lessonTitle, 80) || text(packet.title, 80), activeS: active === null ? null : whole(active / 1000, 864000),
       trailStep: data.trailMeta && data.trailMeta.step,
+      trailUdl: cleanTrailUdl(data.trailMeta, data.udl || data.udlPrefs),
+      trailCompanion: cleanTrailCompanion(data.trailMeta, data),
       pathwayStep: packet.pathwayStep != null ? packet.pathwayStep : (isMathPathwayJson ? data.currentStep : undefined),
       weeklyGoalMin: topGoal !== null ? topGoal : (whole(data.weeklyGoalMin != null ? data.weeklyGoalMin : packet.weeklyGoalMin, 120) || null),
       pathwayEvidence: data.pathwayEvidence,
@@ -2508,6 +2510,34 @@
     var subject = storySubject(s);
     var n = Number(value);
     return subject && Number.isInteger(n) && n >= 1 && n <= (subject === 'math' ? 17 : 16) ? n : 0;
+  }
+  function cleanTrailCompanion(meta, rootObj) {
+    var m = meta && typeof meta === 'object' ? meta : null;
+    var r = rootObj && typeof rootObj === 'object' ? rootObj : null;
+    var raw = (m && (m.companion || m.visitor)) || (r && (r.trailCompanion || r.companion || r.visitor)) || '';
+    var norm = String(raw).trim().toLowerCase();
+    return /^(?:pip|fern|moss|ember|mina|bram|cora|tessa|oren|linden)$/.test(norm) ? norm : '';
+  }
+  function cleanTrailUdl(meta, udlObj) {
+    var m = meta && typeof meta === 'object' ? meta : null;
+    var u = (udlObj && typeof udlObj === 'object') ? udlObj
+      : (m && m.udl && typeof m.udl === 'object' ? m.udl
+        : (m && m.udlPrefs && typeof m.udlPrefs === 'object' ? m.udlPrefs : null));
+    if (!m && !u) return null;
+    var rate = (u && typeof u.audioRate === 'number') ? u.audioRate
+      : (m && typeof m.audioRate === 'number' ? m.audioRate : 1);
+    var out = {
+      readAloud: !!((u && u.readAloud) || (m && m.readAloud)),
+      slowAudio: !!((u && u.slowAudio) || (m && m.slowAudio) || rate < 1),
+      cpaFade: !!((u && u.cpaFade) || (m && m.cpaFade)),
+      focusGuide: !!((u && u.focusGuide) || (m && m.focusGuide)),
+      vowelTint: !!((u && u.vowelTint) || (m && m.vowelTint)),
+      switchScan: !!((u && u.switchScan) || (m && m.switchScan)),
+      calm: !!((u && u.calm) || (m && m.calm)),
+      duskMode: !!((u && u.duskMode) || (m && m.duskMode)),
+      highContrast: !!((u && (u.highContrast || u.hc)) || (m && (m.highContrast || m.hc))),
+    };
+    return (out.readAloud || out.slowAudio || out.cpaFade || out.focusGuide || out.vowelTint || out.switchScan || out.calm || out.duskMode || out.highContrast) ? out : null;
   }
   function storyTrailReport(s) {
     var subject = storySubject(s);
@@ -2616,6 +2646,2253 @@
       classicMechanics: true,
       source: 'results-reteach',
     };
+  }
+  function buildStoryTrailSkillGroups(sessions, opts) {
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var list = Array.isArray(sessions) ? sessions : (sessions ? [sessions] : []);
+    var maxItems = Math.max(1, Math.min(12, Math.floor(Number(o.maxItems) || 12)));
+    var storySessions = [];
+    var subjCounts = Object.create(null);
+    list.forEach(function (s) {
+      if (!s || typeof s !== 'object') return;
+      var subj = storySubject(s);
+      if (!subj || !Array.isArray(s.items)) return;
+      if (o.subject && o.subject !== subj) return;
+      storySessions.push({ session: s, subject: subj });
+      subjCounts[subj] = (subjCounts[subj] || 0) + 1;
+    });
+    if (!storySessions.length) return null;
+    var primarySubj = Object.keys(subjCounts).sort(function (a, b) {
+      return (subjCounts[b] - subjCounts[a]) || (a < b ? -1 : 1);
+    })[0] || 'phonics';
+
+    var learnersMap = Object.create(null);
+    var learnerOrder = [];
+    var baseLessonTitle = '';
+    storySessions.forEach(function (entry, idx) {
+      var s = entry.session;
+      if (!baseLessonTitle && s.title) baseLessonTitle = text(s.title, 38);
+      var rawLearner = text(s.learner, 60);
+      var lKey = rawLearner ? labelKey(rawLearner) : ('anon:' + idx);
+      var lRec = learnersMap[lKey];
+      if (!lRec) {
+        lRec = learnersMap[lKey] = {
+          key: lKey,
+          code: rawLearner || NO_NAME,
+          sessions: [],
+          totalItems: 0,
+          independentItems: 0,
+          missedItems: 0,
+          retriedItems: 0,
+          helpedItems: 0,
+          strandCounts: Object.create(null),
+          itemStats: Object.create(null),
+          itemOrder: [],
+          subjCounts: Object.create(null),
+        };
+        learnerOrder.push(lRec);
+      }
+      lRec.sessions.push(s);
+      lRec.subjCounts[entry.subject] = (lRec.subjCounts[entry.subject] || 0) + 1;
+      (s.items || []).forEach(function (it) {
+        if (!it || it.attempted === false || it.done === false) return;
+        var sup = parseSecSupports(it.supports);
+        if (it.practice || it.scored === false || sup.firmup) return;
+        var rawWord = text(it.word, 40);
+        var first = it.correct && it.firstTry && !(Number(it.tries || it.attempts) > 1);
+        var helped = !!(sup.hint || sup.model || sup.buildsupport);
+        var independent = first && !helped;
+        lRec.totalItems += 1;
+        if (independent) lRec.independentItems += 1;
+        if (!it.correct) lRec.missedItems += 1;
+        else if (!first) lRec.retriedItems += 1;
+        if (helped) lRec.helpedItems += 1;
+        var actKey = text(it.activity, 40);
+        var strandKey = actKey ? strandOf(actKey) : '';
+        var strandRow = strandKey ? GROUPS.find(function (g) { return g && g[0] === strandKey; }) : null;
+        var strandName = strandRow ? strandRow[1] : '';
+        if (strandName) lRec.strandCounts[strandName] = (lRec.strandCounts[strandName] || 0) + (independent ? 1 : 3);
+        if (rawWord) {
+          var wKey = rawWord.toLowerCase();
+          var wRec = lRec.itemStats[wKey];
+          if (!wRec) {
+            wRec = lRec.itemStats[wKey] = { word: rawWord, missed: 0, retried: 0, helped: 0, total: 0 };
+            lRec.itemOrder.push(wRec);
+          }
+          wRec.total += 1;
+          if (!it.correct) wRec.missed += 1;
+          else if (!first) wRec.retried += 1;
+          if (helped) wRec.helped += 1;
+        }
+      });
+    });
+
+    var buckets = {
+      foundations: { id: 'foundations', learners: [], sessionCount: 0, strandCounts: Object.create(null), itemMap: Object.create(null), itemOrder: [], subjCounts: Object.create(null) },
+      practice: { id: 'practice', learners: [], sessionCount: 0, strandCounts: Object.create(null), itemMap: Object.create(null), itemOrder: [], subjCounts: Object.create(null) },
+      stretch: { id: 'stretch', learners: [], sessionCount: 0, strandCounts: Object.create(null), itemMap: Object.create(null), itemOrder: [], subjCounts: Object.create(null) },
+    };
+
+    learnerOrder.forEach(function (lRec) {
+      if (!lRec.totalItems) return;
+      var indPct = Math.round((lRec.independentItems / lRec.totalItems) * 100);
+      var supPct = Math.round(((lRec.helpedItems + lRec.retriedItems) / lRec.totalItems) * 100);
+      lRec.independentPct = indPct;
+      lRec.supportRatePct = supPct;
+      var bucketId = (lRec.missedItems > 0 || indPct < 75)
+        ? 'foundations'
+        : (indPct >= 95 ? 'stretch' : 'practice');
+      var b = buckets[bucketId];
+      b.learners.push(lRec);
+      b.sessionCount += lRec.sessions.length;
+      Object.keys(lRec.subjCounts).forEach(function (sk) {
+        b.subjCounts[sk] = (b.subjCounts[sk] || 0) + lRec.subjCounts[sk];
+      });
+      Object.keys(lRec.strandCounts).forEach(function (st) {
+        b.strandCounts[st] = (b.strandCounts[st] || 0) + lRec.strandCounts[st];
+      });
+      lRec.itemOrder.forEach(function (wRec) {
+        var wk = wRec.word.toLowerCase();
+        var agg = b.itemMap[wk];
+        if (!agg) {
+          agg = b.itemMap[wk] = { word: wRec.word, missed: 0, retried: 0, helped: 0, total: 0 };
+          b.itemOrder.push(agg);
+        }
+        agg.missed += wRec.missed;
+        agg.retried += wRec.retried;
+        agg.helped += wRec.helped;
+        agg.total += wRec.total;
+      });
+    });
+
+    var groupOrder = ['foundations', 'practice', 'stretch'];
+    var groups = [];
+    groupOrder.forEach(function (gid) {
+      var b = buckets[gid];
+      if (!b.learners.length) return;
+      var gSubj = Object.keys(b.subjCounts).sort(function (a, c) {
+        return (b.subjCounts[c] - b.subjCounts[a]) || (a < c ? -1 : 1);
+      })[0] || primarySubj;
+      var topStrand = Object.keys(b.strandCounts).sort(function (a, c) {
+        return (b.strandCounts[c] - b.strandCounts[a]) || (a < c ? -1 : 1);
+      })[0] || '';
+      var avgInd = Math.round(b.learners.reduce(function (sum, l) { return sum + l.independentPct; }, 0) / b.learners.length);
+      var avgSup = Math.round(b.learners.reduce(function (sum, l) { return sum + l.supportRatePct; }, 0) / b.learners.length);
+
+      var rankedItems;
+      if (gid === 'foundations') {
+        rankedItems = b.itemOrder.filter(function (it) { return it.missed > 0 || it.retried > 0 || it.helped > 0; });
+        if (!rankedItems.length) rankedItems = b.itemOrder.slice();
+        rankedItems.sort(function (a, c) {
+          return (c.missed - a.missed) || ((c.retried + c.helped) - (a.retried + a.helped)) || (c.total - a.total);
+        });
+      } else if (gid === 'practice') {
+        var needed = b.itemOrder.filter(function (it) { return it.retried > 0 || it.helped > 0 || it.missed > 0; });
+        var rest = b.itemOrder.filter(function (it) { return !(it.retried > 0 || it.helped > 0 || it.missed > 0); });
+        needed.sort(function (a, c) {
+          return ((c.retried + c.helped) - (a.retried + a.helped)) || (c.total - a.total);
+        });
+        rankedItems = needed.concat(rest);
+      } else {
+        rankedItems = b.itemOrder.slice().sort(function (a, c) { return c.total - a.total; });
+      }
+      var words = rankedItems.slice(0, maxItems).map(function (it) { return it.word; });
+      var fallbackSubjectTitle = gSubj === 'math' ? 'Math Facts' : (gSubj === 'vocab' ? 'Vocabulary' : 'Phonics');
+      var cleanBase = baseLessonTitle || fallbackSubjectTitle;
+
+      var label, focusSummary, draftTitle, draftExtra;
+      if (gid === 'foundations') {
+        label = gSubj === 'math' ? 'Fact Reteach & Foundations' : (gSubj === 'vocab' ? 'Vocabulary Foundations Reteach' : 'Sound & Decoding Reteach');
+        focusSummary = 'Avg ' + avgInd + '% independent' + (topStrand ? (' · ' + topStrand) : '') + ' · 0.8× guided audio + classic choices on missed items';
+        draftTitle = text('Foundations Reteach: ' + cleanBase, 64);
+        draftExtra = {
+          defaultUdl: { readAloud: true, slowAudio: true, audioRate: 0.8 },
+          classicMechanics: true,
+        };
+      } else if (gid === 'practice') {
+        label = 'Strategy & Meaning Practice';
+        focusSummary = 'Avg ' + avgInd + '% independent' + (avgSup ? (' (' + avgSup + '% with hints/retries)') : '') + (topStrand ? (' · ' + topStrand) : '') + ' · balanced practice on supported items';
+        draftTitle = text('Strategy Practice: ' + cleanBase, 64);
+        draftExtra = {
+          defaultUdl: { readAloud: true, slowAudio: false, audioRate: 1 },
+          classicMechanics: false,
+        };
+      } else {
+        label = 'Ready for Stretch';
+        focusSummary = 'Avg ' + avgInd + '% independent' + (topStrand ? (' · ' + topStrand) : '') + ' · bridge → lighthouse deeper transfer trail';
+        draftTitle = text('Stretch Transfer: ' + cleanBase, 64);
+        draftExtra = {
+          stop1: 'bridge',
+          stop3: 'lighthouse',
+          classicMechanics: false,
+          defaultUdl: { readAloud: false, slowAudio: false, audioRate: 1 },
+        };
+      }
+
+      var draft = Object.assign({
+        kind: 'story_trail',
+        subject: gSubj,
+        words: words,
+        title: draftTitle,
+        seed: 'grp-' + gid.slice(0, 4) + '-' + fnv1a(gid + '|' + gSubj + '|' + words.join(',')).slice(0, 6),
+        groupId: gid,
+        source: 'results-skill-group',
+      }, draftExtra);
+
+      groups.push({
+        id: gid,
+        label: label,
+        subject: gSubj,
+        learnerCount: b.learners.length,
+        sessionCount: b.sessionCount,
+        learnerCodes: b.learners.map(function (l) { return l.code; }),
+        avgIndependentPct: avgInd,
+        supportRatePct: avgSup,
+        topStrand: topStrand,
+        focusSummary: focusSummary,
+        items: words,
+        draft: draft,
+      });
+    });
+
+    if (!groups.length) return null;
+    return {
+      totalSessions: storySessions.length,
+      totalLearners: learnerOrder.filter(function (l) { return l.totalItems > 0; }).length,
+      subject: primarySubj,
+      groups: groups,
+    };
+  }
+  function buildStoryTrailMasteryMatrix(sessions, opts) {
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var list = Array.isArray(sessions) ? sessions : (sessions ? [sessions] : []);
+    var totalSessions = 0;
+    var subjSet = Object.create(null);
+    var subjects = [];
+    var udlUsage = { readAloud: 0, slowAudio: 0, cpaFade: 0, focusGuide: 0, vowelTint: 0, switchScan: 0 };
+    var itemMap = Object.create(null);
+    var itemList = [];
+
+    list.forEach(function (s) {
+      if (!s || typeof s !== 'object') return;
+      var subj = storySubject(s);
+      if (!subj || !Array.isArray(s.items)) return;
+      if (o.subject && o.subject !== subj) return;
+      totalSessions += 1;
+      if (!subjSet[subj]) {
+        subjSet[subj] = true;
+        subjects.push(subj);
+      }
+      var udl = cleanTrailUdl(s.trailUdl || s.trailMeta, s.udl || s.udlPrefs);
+      if (udl) {
+        if (udl.readAloud) udlUsage.readAloud += 1;
+        if (udl.slowAudio) udlUsage.slowAudio += 1;
+        if (udl.cpaFade) udlUsage.cpaFade += 1;
+        if (udl.focusGuide) udlUsage.focusGuide += 1;
+        if (udl.vowelTint) udlUsage.vowelTint += 1;
+        if (udl.switchScan) udlUsage.switchScan += 1;
+      }
+      s.items.forEach(function (it) {
+        if (!it || it.attempted === false || it.done === false) return;
+        var sup = parseSecSupports(it.supports);
+        if (it.practice || it.scored === false || sup.firmup) return;
+        var rawWord = text(it.word, 60);
+        if (!rawWord) return;
+        var key = subj + '|' + rawWord.toLowerCase();
+        var rec = itemMap[key];
+        if (!rec) {
+          rec = itemMap[key] = {
+            item: rawWord,
+            subject: subj,
+            strandCounts: Object.create(null),
+            attempts: 0,
+            independentCount: 0,
+            retryCount: 0,
+            supportedCount: 0,
+            missedCount: 0,
+          };
+          itemList.push(rec);
+        }
+        var first = it.correct && it.firstTry && !(Number(it.tries || it.attempts) > 1);
+        var helped = !!(sup.hint || sup.model || sup.buildsupport);
+        var independent = first && !helped;
+        rec.attempts += 1;
+        if (independent) rec.independentCount += 1;
+        if (!it.correct) rec.missedCount += 1;
+        else if (!first) rec.retryCount += 1;
+        if (helped) rec.supportedCount += 1;
+        var actKey = text(it.activity, 40);
+        var sKey = actKey ? strandOf(actKey) : '';
+        var sRow = sKey ? GROUPS.find(function (g) { return g && g[0] === sKey; }) : null;
+        var sLabel = sRow ? sRow[1] : (subj === 'math' ? 'Math facts' : (subj === 'vocab' ? 'Vocabulary' : 'Reading & sounds'));
+        rec.strandCounts[sLabel] = (rec.strandCounts[sLabel] || 0) + 1;
+      });
+    });
+
+    if (!totalSessions) return null;
+    var rows = itemList.map(function (rec) {
+      var topStrand = Object.keys(rec.strandCounts).sort(function (a, b) {
+        return (rec.strandCounts[b] - rec.strandCounts[a]) || (a < b ? -1 : 1);
+      })[0] || '';
+      var pct = rec.attempts ? Math.round((rec.independentCount / rec.attempts) * 100) : 0;
+      return {
+        item: rec.item,
+        subject: rec.subject,
+        strand: topStrand,
+        attempts: rec.attempts,
+        independentCount: rec.independentCount,
+        retryCount: rec.retryCount,
+        supportedCount: rec.supportedCount,
+        missedCount: rec.missedCount,
+        independentPct: pct,
+      };
+    }).sort(function (a, b) {
+      return (a.independentPct - b.independentPct)
+        || (b.missedCount - a.missedCount)
+        || (b.attempts - a.attempts)
+        || a.item.localeCompare(b.item);
+    });
+
+    return {
+      totalSessions: totalSessions,
+      subjects: subjects,
+      rows: rows,
+      udlUsage: udlUsage,
+    };
+  }
+  function exportStoryTrailMatrixCsv(matrixOrSessions) {
+    var matrix = Array.isArray(matrixOrSessions)
+      ? buildStoryTrailMasteryMatrix(matrixOrSessions)
+      : matrixOrSessions;
+    var headers = ['Item', 'Subject', 'Strand', 'Attempts', 'Independent', 'Retries', 'Supported', 'Missed', 'IndependentPct'];
+    function safeMatrixCsvCell(value) {
+      var str = value == null ? '' : String(value);
+      if (typeof value === 'string' && /^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@]|[\t\r])/.test(str)) {
+        str = "'" + str;
+      }
+      if (/[",\r\n]/.test(str)) {
+        return '"' + str.replace(/"/g, '""') + '"';
+      }
+      return str;
+    }
+    var lines = [headers.join(',')];
+    var rows = matrix && Array.isArray(matrix.rows) ? matrix.rows : [];
+    rows.forEach(function (r) {
+      lines.push([
+        safeMatrixCsvCell(String(r.item || '')),
+        safeMatrixCsvCell(String(r.subject || '')),
+        safeMatrixCsvCell(String(r.strand || '')),
+        safeMatrixCsvCell(Number(r.attempts) || 0),
+        safeMatrixCsvCell(Number(r.independentCount) || 0),
+        safeMatrixCsvCell(Number(r.retryCount) || 0),
+        safeMatrixCsvCell(Number(r.supportedCount) || 0),
+        safeMatrixCsvCell(Number(r.missedCount) || 0),
+        safeMatrixCsvCell(Number(r.independentPct) || 0),
+      ].join(','));
+    });
+    return lines.join('\r\n');
+  }
+  function escStHtml(value) {
+    return String(value == null ? '' : value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+  function storySessionTimestamp(s, fallbackIdx) {
+    if (s && typeof s.start === 'number' && isFinite(s.start) && s.start > 0) {
+      var lbl = (s.date && /^\d{4}-\d{2}-\d{2}/.test(String(s.date))) ? String(s.date).slice(0, 10) : localDate(s.start);
+      return { ms: s.start, label: lbl, idx: fallbackIdx };
+    }
+    var candidates = [];
+    if (s && s.finishedLocal) candidates.push(s.finishedLocal);
+    if (s && s.finishedAt) candidates.push(s.finishedAt);
+    if (s && s.savedAt) candidates.push(s.savedAt);
+    if (s && s.date) candidates.push(s.date);
+    if (s && Array.isArray(s.stamps)) {
+      s.stamps.forEach(function (st) { if (st) candidates.push(st); });
+    }
+    if (s && s.startedLocal) candidates.push(s.startedLocal);
+    if (s && s.startedText) candidates.push(s.startedText);
+    for (var i = 0; i < candidates.length; i++) {
+      var raw = String(candidates[i] || '').trim();
+      if (!raw) continue;
+      var parsed = Date.parse(raw);
+      if (!isNaN(parsed)) return { ms: parsed, label: raw.slice(0, 10), idx: fallbackIdx };
+    }
+    return { ms: null, label: '', idx: fallbackIdx };
+  }
+  function buildStoryTrailTrendSummary(sessions, opts) {
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var list = Array.isArray(sessions) ? sessions : (sessions ? [sessions] : []);
+    var rawEntries = [];
+    list.forEach(function (s, idx) {
+      if (!s || typeof s !== 'object') return;
+      var subj = storySubject(s);
+      if (!subj || !Array.isArray(s.items)) return;
+      if (o.subject && o.subject !== subj) return;
+      var ts = storySessionTimestamp(s, idx);
+      rawEntries.push({ session: s, subject: subj, ms: ts.ms, label: ts.label, idx: idx });
+    });
+    if (!rawEntries.length) return null;
+    rawEntries.sort(function (a, b) {
+      if (a.ms !== null && b.ms !== null && a.ms !== b.ms) return a.ms - b.ms;
+      if (a.ms !== null && b.ms === null) return -1;
+      if (a.ms === null && b.ms !== null) return 1;
+      return a.idx - b.idx;
+    });
+
+    var subjSet = Object.create(null);
+    var subjects = [];
+    var points = [];
+    var itemHistory = Object.create(null);
+    var itemOrder = [];
+
+    rawEntries.forEach(function (entry, seqIdx) {
+      var s = entry.session;
+      var subj = entry.subject;
+      if (!subjSet[subj]) {
+        subjSet[subj] = true;
+        subjects.push(subj);
+      }
+      var attempts = 0, independent = 0, missed = 0, retried = 0, supported = 0;
+      s.items.forEach(function (it) {
+        if (!it || it.attempted === false || it.done === false) return;
+        var sup = parseSecSupports(it.supports);
+        if (it.practice || it.scored === false || sup.firmup) return;
+        var rawWord = text(it.word, 60);
+        var first = it.correct && it.firstTry && !(Number(it.tries || it.attempts) > 1);
+        var helped = !!(sup.hint || sup.model || sup.buildsupport);
+        var isInd = first && !helped;
+        attempts += 1;
+        if (isInd) independent += 1;
+        if (!it.correct) missed += 1;
+        else if (!first) retried += 1;
+        if (helped) supported += 1;
+        if (rawWord) {
+          var key = subj + '|' + rawWord.toLowerCase();
+          var rec = itemHistory[key];
+          if (!rec) {
+            rec = itemHistory[key] = { item: rawWord, subject: subj, firstStruggleSeq: -1, earlierStruggles: 0, laterIndependent: 0 };
+            itemOrder.push(rec);
+          }
+          if (!it.correct || !first) {
+            if (rec.firstStruggleSeq < 0) rec.firstStruggleSeq = seqIdx;
+            rec.earlierStruggles += 1;
+          } else if (isInd && rec.firstStruggleSeq >= 0 && seqIdx > rec.firstStruggleSeq) {
+            rec.laterIndependent += 1;
+          }
+        }
+      });
+      var pct = attempts ? Math.round((independent / attempts) * 100) : 0;
+      points.push({
+        index: seqIdx + 1,
+        label: entry.label || ('Session ' + (seqIdx + 1)),
+        subject: subj,
+        attempts: attempts,
+        independentCount: independent,
+        retryCount: retried,
+        supportedCount: supported,
+        missedCount: missed,
+        independentPct: pct,
+      });
+    });
+
+    var grownItems = itemOrder.filter(function (rec) {
+      return rec.firstStruggleSeq >= 0 && rec.laterIndependent > 0;
+    }).map(function (rec) {
+      return {
+        item: rec.item,
+        subject: rec.subject,
+        earlierStruggles: rec.earlierStruggles,
+        laterIndependent: rec.laterIndependent,
+      };
+    });
+
+    var avgPct = Math.round(points.reduce(function (sum, p) { return sum + p.independentPct; }, 0) / points.length);
+    var latestPct = points[points.length - 1].independentPct;
+    var deltaPct = points.length >= 2 ? (latestPct - points[0].independentPct) : 0;
+
+    return {
+      totalSessions: points.length,
+      subjects: subjects,
+      points: points,
+      averageIndependentPct: avgPct,
+      latestIndependentPct: latestPct,
+      deltaPct: deltaPct,
+      grownItems: grownItems,
+    };
+  }
+  function buildPrintableStoryTrailReportHtml(sessions, opts) {
+    var trend = buildStoryTrailTrendSummary(sessions, opts);
+    var matrix = buildStoryTrailMasteryMatrix(sessions, opts);
+    var skillGroups = buildStoryTrailSkillGroups(sessions, opts);
+    var csp = "default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'";
+
+    var points = trend && Array.isArray(trend.points) ? trend.points : [];
+    var svgW = 360, svgH = 112, padL = 28, padR = 20, padT = 16, padB = 26;
+    var plotW = svgW - padL - padR;
+    var plotH = svgH - padT - padB;
+    var coords = points.map(function (pt, idx) {
+      var x = points.length === 1 ? (padL + plotW / 2) : (padL + (plotW * idx) / (points.length - 1));
+      var clamped = Math.max(0, Math.min(100, Number(pt.independentPct) || 0));
+      var y = padT + plotH - (plotH * clamped) / 100;
+      return { x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10, pct: clamped, label: pt.label };
+    });
+    var polyPts = coords.map(function (c) { return c.x + ',' + c.y; }).join(' ');
+    var sparklineSvg = '<svg viewBox="0 0 ' + svgW + ' ' + svgH + '" width="' + svgW + '" height="' + svgH + '" role="img" aria-label="Story Trail independent accuracy trend across ' + points.length + (points.length === 1 ? ' session' : ' sessions') + '">'
+      + '<rect x="0" y="0" width="' + svgW + '" height="' + svgH + '" rx="8" fill="#f7f4ec" stroke="#d9d1c0" stroke-width="1"/>'
+      + '<line x1="' + padL + '" y1="' + (padT + plotH) + '" x2="' + (svgW - padR) + '" y2="' + (padT + plotH) + '" stroke="#b8ae99" stroke-width="1"/>'
+      + '<line x1="' + padL + '" y1="' + padT + '" x2="' + (svgW - padR) + '" y2="' + padT + '" stroke="#e3dccb" stroke-width="1" stroke-dasharray="3 3"/>'
+      + '<text x="6" y="' + (padT + 4) + '" font-size="9" font-family="system-ui, sans-serif" fill="#4f5c52">100%</text>'
+      + '<text x="12" y="' + (padT + plotH + 3) + '" font-size="9" font-family="system-ui, sans-serif" fill="#4f5c52">0%</text>'
+      + (coords.length >= 2 ? ('<polyline fill="none" stroke="#1f5c43" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="' + polyPts + '"/>') : '')
+      + coords.map(function (c) {
+        return '<circle cx="' + c.x + '" cy="' + c.y + '" r="4" fill="#1f5c43" stroke="#ffffff" stroke-width="1.5"/>'
+          + '<text x="' + c.x + '" y="' + Math.max(12, c.y - 7) + '" text-anchor="middle" font-size="9" font-family="system-ui, sans-serif" fill="#1a2a22">' + c.pct + '%</text>'
+          + '<text x="' + c.x + '" y="' + (svgH - 8) + '" text-anchor="middle" font-size="8" font-family="system-ui, sans-serif" fill="#4f5c52">' + escStHtml(c.label) + '</text>';
+      }).join('')
+      + '</svg>';
+
+    var deltaStr = trend ? ((trend.deltaPct > 0 ? '+' : '') + trend.deltaPct + '%') : '0%';
+    var subjText = trend && trend.subjects.length ? trend.subjects.join(', ') : 'Story Trail';
+    var udlPairs = [];
+    if (matrix && matrix.udlUsage) {
+      var uMap = [
+        ['readAloud', 'Read aloud'],
+        ['slowAudio', '0.8× pace'],
+        ['cpaFade', 'CPA fade'],
+        ['focusGuide', 'Focus guide'],
+        ['vowelTint', 'Vowel tint'],
+        ['switchScan', 'Switch scan'],
+      ];
+      uMap.forEach(function (pair) {
+        var n = Number(matrix.udlUsage[pair[0]]) || 0;
+        if (n > 0) udlPairs.push(pair[1] + ': ' + n);
+      });
+    }
+
+    var groupsHtml = '';
+    if (skillGroups && Array.isArray(skillGroups.groups) && skillGroups.groups.length) {
+      groupsHtml = '<section class="card"><h2>Small-Group Snapshot</h2><ul>'
+        + skillGroups.groups.map(function (g) {
+          return '<li><strong>' + escStHtml(g.label) + '</strong> (' + g.learnerCount + (g.learnerCount === 1 ? ' student' : ' students') + '): ' + escStHtml(g.focusSummary) + '</li>';
+        }).join('')
+        + '</ul></section>';
+    }
+
+    var growthHtml = '<section class="card"><h2>Growth Wins (Missed/Retried &rarr; Independent)</h2>';
+    if (trend && trend.grownItems.length) {
+      growthHtml += '<ul>' + trend.grownItems.slice(0, 12).map(function (g) {
+        return '<li><strong>' + escStHtml(g.item) + '</strong> (' + escStHtml(g.subject) + ') &mdash; solved independently after earlier practice</li>';
+      }).join('') + '</ul>';
+    } else {
+      growthHtml += '<p class="muted">Load multiple chronological sessions to highlight items moving from supported/missed to independent mastery.</p>';
+    }
+    growthHtml += '</section>';
+
+    var topItems = matrix && Array.isArray(matrix.rows) ? matrix.rows.slice(0, 12) : [];
+    var reteachHtml = '<section class="card"><h2>Top Reteach Priority Items</h2>';
+    if (topItems.length) {
+      reteachHtml += '<table><thead><tr><th>Item</th><th>Subject</th><th>Strand</th><th>Attempts</th><th>Independent</th><th>Missed</th><th>Indep. %</th></tr></thead><tbody>'
+        + topItems.map(function (r) {
+          return '<tr><td>' + escStHtml(r.item) + '</td><td>' + escStHtml(r.subject) + '</td><td>' + escStHtml(r.strand) + '</td><td>' + r.attempts + '</td><td>' + r.independentCount + '</td><td>' + r.missedCount + '</td><td>' + r.independentPct + '%</td></tr>';
+        }).join('')
+        + '</tbody></table>';
+    } else {
+      reteachHtml += '<p class="muted">No scored Story Trail items loaded.</p>';
+    }
+    reteachHtml += '</section>';
+
+    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+      + '<meta http-equiv="Content-Security-Policy" content="' + csp + '">\n'
+      + '<meta name="referrer" content="no-referrer">\n'
+      + '<title>Story Trail Progress Summary</title>\n'
+      + '<style>'
+      + 'body{margin:0;padding:18px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1b2822;background:#faf8f3;line-height:1.4;}'
+      + '.page{max-width:780px;margin:0 auto;}'
+      + 'h1{margin:0 0 4px;font-size:1.35rem;color:#164533;}'
+      + 'h2{margin:0 0 8px;font-size:1rem;color:#1f5c43;}'
+      + '.meta,.muted{color:#4f5c52;font-size:.88rem;margin:0 0 10px;}'
+      + '.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0;}'
+      + '.kpi{background:#fff;border:1px solid #d9d1c0;border-radius:8px;padding:8px 10px;}'
+      + '.kpi strong{display:block;font-size:1.15rem;color:#164533;}'
+      + '.kpi span{font-size:.78rem;color:#4f5c52;}'
+      + '.card{background:#fff;border:1px solid #d9d1c0;border-radius:10px;padding:12px 14px;margin:10px 0;break-inside:avoid;}'
+      + 'table{width:100%;border-collapse:collapse;font-size:.86rem;}'
+      + 'th,td{text-align:left;padding:5px 7px;border-bottom:1px solid #e7e1d3;}'
+      + 'th{background:#f4f0e6;color:#1a2a22;}'
+      + 'ul{margin:4px 0 0;padding-left:18px;font-size:.88rem;}'
+      + 'li{margin:3px 0;}'
+      + '.spark{overflow-x:auto;}'
+      + '@media print{body{background:#fff;padding:0;}.card,.kpi{box-shadow:none;border-color:#999;}}'
+      + '</style>\n</head>\n<body>\n<main class="page">\n'
+      + '<h1>Story Trail Longitudinal Progress Summary</h1>\n'
+      + '<p class="meta">Subjects: ' + escStHtml(subjText) + ' &middot; Aggregate RTI summary (zero student names or identifiers).' + (udlPairs.length ? (' UDL supports: ' + escStHtml(udlPairs.join(', ')) + '.') : '') + '</p>\n'
+      + '<div class="kpis">'
+      + '<div class="kpi"><strong>' + (trend ? trend.totalSessions : 0) + '</strong><span>Sessions</span></div>'
+      + '<div class="kpi"><strong>' + (trend ? trend.averageIndependentPct : 0) + '%</strong><span>Avg independent</span></div>'
+      + '<div class="kpi"><strong>' + (trend ? trend.latestIndependentPct : 0) + '%</strong><span>Latest session</span></div>'
+      + '<div class="kpi"><strong>' + escStHtml(deltaStr) + '</strong><span>Trend change</span></div>'
+      + '</div>\n'
+      + '<section class="card"><h2>Independent Accuracy Trend</h2><div class="spark">' + sparklineSvg + '</div></section>\n'
+      + groupsHtml + '\n' + growthHtml + '\n' + reteachHtml + '\n'
+      + '</main>\n</body>\n</html>';
+  }
+  function buildPrintableRotationPlanHtml(sessions, opts) {
+    var report = buildStoryTrailSkillGroups(sessions, opts);
+    var csp = "default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'";
+    var groups = report && Array.isArray(report.groups) ? report.groups : [];
+
+    function udlRecFor(grp) {
+      if (grp.id === 'foundations') return '0.8× pace · Kokoro voice (Read aloud) · Classic multiple-choice';
+      if (grp.id === 'stretch') return '1.0× pace · Bridge → Lighthouse route · Transfer mechanics (Classic off)';
+      return '1.0× pace · Kokoro voice (Read aloud) · Standard trail mechanics';
+    }
+    function scriptFor(grp) {
+      var subj = grp.subject || 'phonics';
+      if (grp.id === 'foundations') {
+        if (subj === 'math') return '1. Model one missed fact visually (ten-frame, array, or open number line). 2. Solve 2 target facts together at 0.8× pace. 3. Check 1 fact independently and ask: "How did you know?"';
+        if (subj === 'vocab') return '1. Say each focus word slowly and clap syllables. 2. Read the sentence aloud and point to the meaning clue. 3. Invite students to explain the word in their own words.';
+        return '1. Tap each sound with sound boxes and review the mouth/airflow cue. 2. Blend 3 missed words together at 0.8× pace. 3. Swap one sound and check independent reading.';
+      }
+      if (grp.id === 'stretch') {
+        if (subj === 'math') return '1. Launch Bridge → Lighthouse for deeper strategy transfer. 2. Ask students to explain two ways to solve a target fact. 3. Have partners invent one related sibling problem.';
+        if (subj === 'vocab') return '1. Launch Bridge → Lighthouse scenario transfer. 2. Discuss why each distractor note does not match the word. 3. Retell a short story using two focus words.';
+        return '1. Launch Bridge → Lighthouse with unseen transfer words. 2. Compare word-family neighbors aloud. 3. Read the Field Dispatch smoothly and retell with First · Changed · Because · Helped.';
+      }
+      if (subj === 'math') return '1. Preview the strategy clue before showing the visual model. 2. Practice 3 retry facts with partner talk. 3. Fade hints on the last 2 items to check independence.';
+      if (subj === 'vocab') return '1. Connect word parts or cognates to each meaning. 2. Compare two example scenarios together. 3. Have each student build a quick spoken sentence with a focus word.';
+      return '1. Spot the target spelling pattern before reading. 2. Warm up retry words without hints. 3. Check smooth reading in a short connected sentence.';
+    }
+
+    var cardsHtml = groups.length
+      ? groups.map(function (grp, idx) {
+        var itemsText = Array.isArray(grp.items) && grp.items.length ? grp.items.slice(0, 12).join(', ') : 'Current trail items';
+        return '<section class="card" data-st-rotation-group="' + escStHtml(grp.id) + '">'
+          + '<div class="card-head"><h2>Group ' + (idx + 1) + ': ' + escStHtml(grp.label) + '</h2>'
+          + '<span class="pill">' + grp.learnerCount + (grp.learnerCount === 1 ? ' student' : ' students') + ' &middot; Avg ' + grp.avgIndependentPct + '% indep.</span></div>'
+          + '<p class="meta"><strong>Focus:</strong> ' + escStHtml(grp.focusSummary) + '</p>'
+          + '<p class="row"><strong>Target items (' + (grp.items ? grp.items.length : 0) + '):</strong> ' + escStHtml(itemsText) + '</p>'
+          + '<p class="row"><strong>Recommended UDL &amp; Trail Settings:</strong> ' + escStHtml(udlRecFor(grp)) + '</p>'
+          + '<p class="script"><strong>5-Minute Teacher-Table Coaching Script:</strong> ' + escStHtml(scriptFor(grp)) + '</p>'
+          + '</section>';
+      }).join('\n')
+      : '<section class="card"><p class="meta">No Story Trail small groups loaded yet. Load Story Trail result files in Results Reader to build a rotation plan.</p></section>';
+
+    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+      + '<meta http-equiv="Content-Security-Policy" content="' + csp + '">\n'
+      + '<meta name="referrer" content="no-referrer">\n'
+      + '<title>Story Trail Small-Group Rotation Sheet</title>\n'
+      + '<style>'
+      + 'body{margin:0;padding:18px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1b2822;background:#faf8f3;line-height:1.42;}'
+      + '.page{max-width:780px;margin:0 auto;}'
+      + 'h1{margin:0 0 4px;font-size:1.35rem;color:#164533;}'
+      + 'h2{margin:0;font-size:1.02rem;color:#1f5c43;}'
+      + '.meta{color:#4f5c52;font-size:.88rem;margin:0 0 8px;}'
+      + '.card{background:#fff;border:1px solid #d9d1c0;border-radius:10px;padding:12px 14px;margin:10px 0;break-inside:avoid;}'
+      + '.card-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:6px;}'
+      + '.pill{background:#eef5f0;border:1px solid #c4dccb;color:#164533;border-radius:999px;padding:2px 9px;font-size:.8rem;font-weight:600;}'
+      + '.row{margin:5px 0;font-size:.9rem;}'
+      + '.script{margin:8px 0 0;padding:8px 10px;background:#f7f4ec;border-left:3px solid #1f5c43;border-radius:4px;font-size:.88rem;}'
+      + '@media print{body{background:#fff;padding:0;}.card{border-color:#999;}.pill{background:#f5f5f5;border-color:#999;}}'
+      + '</style>\n</head>\n<body>\n<main class="page">\n'
+      + '<h1>Story Trail Small-Group Rotation Sheet</h1>\n'
+      + '<p class="meta">' + (report ? (report.totalSessions + (report.totalSessions === 1 ? ' session' : ' sessions') + ' &middot; ' + report.totalLearners + (report.totalLearners === 1 ? ' student' : ' students') + ' &middot; Subject: ' + escStHtml(report.subject)) : 'Aggregate plan') + ' &middot; Zero student names or identifiers.</p>\n'
+      + cardsHtml + '\n'
+      + '</main>\n</body>\n</html>';
+  }
+  function buildPrintableCertificateHtml(sessions, opts) {
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var list = Array.isArray(sessions) ? sessions : (sessions ? [sessions] : []);
+    var csp = "default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'";
+    var groupLabel = o.groupLabel ? text(o.groupLabel, 48) : '';
+
+    var byLearner = Object.create(null);
+    var order = [];
+    list.forEach(function (s, idx) {
+      if (!s || typeof s !== 'object') return;
+      var subj = storySubject(s);
+      if (!subj || !Array.isArray(s.items)) return;
+      var rawLearner = text(s.learner, 60);
+      var key = rawLearner ? labelKey(rawLearner) : ('anon:' + idx);
+      var rec = byLearner[key];
+      if (!rec) {
+        rec = byLearner[key] = {
+          trails: 0,
+          subjects: Object.create(null),
+          titles: [],
+          attempts: 0,
+          independent: 0,
+          correct: 0,
+          highlights: [],
+          seenHighlight: Object.create(null),
+        };
+        order.push(rec);
+      }
+      rec.trails += 1;
+      rec.subjects[subj] = (rec.subjects[subj] || 0) + 1;
+      var cleanTitle = text(s.title, 56);
+      if (cleanTitle && rec.titles.indexOf(cleanTitle) < 0 && rec.titles.length < 3) {
+        rec.titles.push(cleanTitle);
+      }
+      s.items.forEach(function (it) {
+        if (!it || it.attempted === false || it.done === false) return;
+        var sup = parseSecSupports(it.supports);
+        if (it.practice || it.scored === false || sup.firmup) return;
+        var first = it.correct && it.firstTry && !(Number(it.tries || it.attempts) > 1);
+        var helped = !!(sup.hint || sup.model || sup.buildsupport);
+        rec.attempts += 1;
+        if (it.correct) rec.correct += 1;
+        if (first && !helped) {
+          rec.independent += 1;
+          var w = text(it.word, 36);
+          if (w && !rec.seenHighlight[w.toLowerCase()] && rec.highlights.length < 5) {
+            rec.seenHighlight[w.toLowerCase()] = true;
+            rec.highlights.push(w);
+          }
+        }
+      });
+    });
+
+    var sealSvg = '<svg class="cert-seal" viewBox="0 0 80 92" width="76" height="88" role="img" aria-label="Wordwright Cottage achievement ribbon seal">'
+      + '<polygon class="cert-ribbon" points="24,58 14,88 31,79 40,88 40,58"/>'
+      + '<polygon class="cert-ribbon-alt" points="56,58 66,88 49,79 40,88 40,58"/>'
+      + '<circle class="cert-ring-outer" cx="40" cy="36" r="28"/>'
+      + '<circle class="cert-ring-inner" cx="40" cy="36" r="22"/>'
+      + '<polygon class="cert-star" points="40,18 44.8,29.2 57,30.2 47.6,38.1 50.5,50 40,43.6 29.5,50 32.4,38.1 23,30.2 35.2,29.2"/>'
+      + '</svg>';
+
+    var cardsHtml = order.length
+      ? order.map(function (rec, idx) {
+        var topSubj = Object.keys(rec.subjects).sort(function (a, b) {
+          return (rec.subjects[b] - rec.subjects[a]) || (a < b ? -1 : 1);
+        })[0] || 'phonics';
+        var subjName = topSubj === 'math' ? 'Math Trail' : (topSubj === 'vocab' ? 'Vocabulary Trail' : 'Phonics & Reading Trail');
+        var indepPct = rec.attempts ? Math.round((rec.independent / rec.attempts) * 100) : 100;
+        var accPct = rec.attempts ? Math.round((rec.correct / rec.attempts) * 100) : 100;
+        var stars = indepPct >= 90 ? 3 : (indepPct >= 70 ? 2 : 1);
+        var starRow = (stars === 3 ? '★★★' : (stars === 2 ? '★★☆' : '★☆☆')) + ' (' + stars + ' of 3 trail stars)';
+        var focusLabel = rec.titles.length ? rec.titles.join(' · ') : subjName;
+        var seatTag = groupLabel
+          ? (groupLabel + ' · Seat #' + (idx + 1))
+          : ('Explorer #' + (idx + 1) + ' · ' + subjName);
+        var masteredLine = rec.highlights.length
+          ? '<p class="cert-words"><strong>Mastered highlights:</strong> ' + escStHtml(rec.highlights.join(', ')) + '</p>'
+          : '';
+        return '<article class="cert-card" data-st-cert-card="' + (idx + 1) + '">'
+          + '<div class="cert-top">'
+          + '<div>'
+          + '<p class="cert-kicker">Wordwright&rsquo;s Cottage &amp; Story Trail</p>'
+          + '<h2>Certificate of Trail Achievement</h2>'
+          + '<p class="cert-seat">' + escStHtml(seatTag) + '</p>'
+          + '</div>'
+          + sealSvg
+          + '</div>'
+          + '<p class="cert-award-line">Awarded to: <span class="cert-blank">____________________</span></p>'
+          + '<p class="cert-body">For steady effort and growing independence on <strong>' + escStHtml(focusLabel) + '</strong>.</p>'
+          + '<div class="cert-stats">'
+          + '<div class="cert-stat"><strong>' + rec.trails + '</strong><span>' + (rec.trails === 1 ? 'Trail completed' : 'Trails completed') + '</span></div>'
+          + '<div class="cert-stat"><strong>' + accPct + '%</strong><span>Items solved</span></div>'
+          + '<div class="cert-stat"><strong>' + indepPct + '%</strong><span>Independent</span></div>'
+          + '<div class="cert-stat"><strong>' + escStHtml(starRow) + '</strong><span>Effort highlight</span></div>'
+          + '</div>'
+          + masteredLine
+          + '<div class="cert-sign-row">'
+          + '<span>Teacher note: ________________________</span>'
+          + '<span>Date: ____________</span>'
+          + '</div>'
+          + '</article>';
+      }).join('\n')
+      : '<article class="cert-card"><p class="cert-body">No Story Trail sessions loaded yet. Load Story Trail result files in Results Reader to print achievement certificates.</p></article>';
+
+    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+      + '<meta http-equiv="Content-Security-Policy" content="' + csp + '">\n'
+      + '<meta name="referrer" content="no-referrer">\n'
+      + '<title>Story Trail Achievement Certificates</title>\n'
+      + '<style>'
+      + 'body{margin:0;padding:18px;font-family:Georgia,"Times New Roman",serif;color:#1b2822;background:#f7f3e8;line-height:1.45;}'
+      + '.sheet{max-width:780px;margin:0 auto;}'
+      + '.cert-card{background:#fffdf8;border:3px double #1f5c43;border-radius:14px;padding:18px 22px;margin:14px 0;break-inside:avoid;page-break-inside:avoid;}'
+      + '.cert-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;}'
+      + '.cert-kicker{margin:0;font-family:system-ui,-apple-system,sans-serif;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:#1f5c43;font-weight:700;}'
+      + 'h2{margin:4px 0;font-size:1.45rem;color:#164533;}'
+      + '.cert-seat{margin:0;font-family:system-ui,-apple-system,sans-serif;font-size:.84rem;color:#4f5c52;}'
+      + '.cert-award-line{margin:14px 0 8px;font-size:1.12rem;font-weight:600;color:#1a2a22;}'
+      + '.cert-blank{letter-spacing:.04em;color:#4f5c52;}'
+      + '.cert-body{margin:6px 0 12px;font-size:.98rem;color:#27382f;}'
+      + '.cert-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0;font-family:system-ui,-apple-system,sans-serif;}'
+      + '.cert-stat{background:#f3efe3;border:1px solid #d9d1c0;border-radius:8px;padding:7px 9px;text-align:center;}'
+      + '.cert-stat strong{display:block;font-size:.96rem;color:#164533;}'
+      + '.cert-stat span{font-size:.75rem;color:#4f5c52;}'
+      + '.cert-words{margin:8px 0 0;font-family:system-ui,-apple-system,sans-serif;font-size:.86rem;color:#2c3e35;}'
+      + '.cert-sign-row{display:flex;justify-content:space-between;gap:12px;margin-top:14px;padding-top:10px;border-top:1px dashed #c7bda7;font-family:system-ui,-apple-system,sans-serif;font-size:.84rem;color:#4f5c52;}'
+      + '.cert-seal{flex:0 0 auto;}'
+      + '.cert-ribbon{fill:#b85a32;}'
+      + '.cert-ribbon-alt{fill:#8f4120;}'
+      + '.cert-ring-outer{fill:#1f5c43;stroke:#d6a742;stroke-width:3;}'
+      + '.cert-ring-inner{fill:#2a7556;stroke:#f7e2a8;stroke-width:1.5;}'
+      + '.cert-star{fill:#f7d56b;}'
+      + '@media print{body{background:#fff;padding:0;}.cert-card{border-color:#164533;margin:10px 0;}}'
+      + '</style>\n</head>\n<body>\n<main class="sheet">\n'
+      + cardsHtml + '\n'
+      + '</main>\n</body>\n</html>';
+  }
+  function buildProgressNoteDrafts(sessions, opts) {
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var list = Array.isArray(sessions) ? sessions : (sessions ? [sessions] : []);
+    var byLearner = Object.create(null);
+    var order = [];
+    list.forEach(function (s, idx) {
+      if (!s || typeof s !== 'object') return;
+      var subj = storySubject(s);
+      if (!subj || !Array.isArray(s.items)) return;
+      if (o.subject && o.subject !== subj) return;
+      var rawLearner = text(s.learner, 60);
+      var key = rawLearner ? labelKey(rawLearner) : ('anon:' + idx);
+      var rec = byLearner[key];
+      if (!rec) {
+        rec = byLearner[key] = {
+          trails: 0,
+          subjects: Object.create(null),
+          titles: [],
+          attempts: 0,
+          independent: 0,
+          solved: 0,
+          supported: 0,
+          retried: 0,
+          missed: 0,
+          udlFlags: Object.create(null),
+          strengthMap: Object.create(null),
+          strengths: [],
+          nextMap: Object.create(null),
+          nextList: [],
+        };
+        order.push(rec);
+      }
+      rec.trails += 1;
+      rec.subjects[subj] = (rec.subjects[subj] || 0) + 1;
+      var cleanTitle = text(s.title, 56);
+      if (cleanTitle && rec.titles.indexOf(cleanTitle) < 0 && rec.titles.length < 2) {
+        rec.titles.push(cleanTitle);
+      }
+      var udl = cleanTrailUdl(s.trailUdl || s.trailMeta, s.udl || s.udlPrefs);
+      if (udl) {
+        if (udl.readAloud) rec.udlFlags.readAloud = true;
+        if (udl.slowAudio) rec.udlFlags.slowAudio = true;
+        if (udl.cpaFade) rec.udlFlags.cpaFade = true;
+        if (udl.focusGuide) rec.udlFlags.focusGuide = true;
+        if (udl.vowelTint) rec.udlFlags.vowelTint = true;
+        if (udl.switchScan) rec.udlFlags.switchScan = true;
+      }
+      s.items.forEach(function (it) {
+        if (!it || it.attempted === false || it.done === false) return;
+        var sup = parseSecSupports(it.supports);
+        if (it.practice || it.scored === false || sup.firmup) return;
+        var w = text(it.word, 40);
+        var first = it.correct && it.firstTry && !(Number(it.tries || it.attempts) > 1);
+        var helped = !!(sup.hint || sup.model || sup.buildsupport);
+        var isInd = first && !helped;
+        rec.attempts += 1;
+        if (it.correct) rec.solved += 1;
+        if (isInd) rec.independent += 1;
+        if (helped) rec.supported += 1;
+        if (!it.correct) rec.missed += 1;
+        else if (!first) rec.retried += 1;
+        if (w) {
+          var wk = w.toLowerCase();
+          if (isInd) {
+            if (!rec.strengthMap[wk]) {
+              rec.strengthMap[wk] = true;
+              rec.strengths.push(w);
+            }
+          } else {
+            var rank = !it.correct ? 3 : (!first ? 2 : 1);
+            var nRec = rec.nextMap[wk];
+            if (!nRec) {
+              nRec = rec.nextMap[wk] = { word: w, rank: rank, count: 0 };
+              rec.nextList.push(nRec);
+            }
+            if (rank > nRec.rank) nRec.rank = rank;
+            nRec.count += 1;
+          }
+        }
+      });
+    });
+
+    var udlNames = [
+      ['readAloud', 'read-aloud audio'],
+      ['slowAudio', '0.8× slower pacing'],
+      ['cpaFade', 'visual-to-abstract CPA math fade'],
+      ['focusGuide', 'focus guide'],
+      ['vowelTint', 'vowel and syllable tint'],
+      ['switchScan', 'switch auto-scan'],
+    ];
+
+    return order.map(function (rec, idx) {
+      var topSubj = Object.keys(rec.subjects).sort(function (a, b) {
+        return (rec.subjects[b] - rec.subjects[a]) || (a < b ? -1 : 1);
+      })[0] || 'phonics';
+      var subjLabel = topSubj === 'math' ? 'Math' : (topSubj === 'vocab' ? 'Vocabulary' : 'Phonics & Reading');
+      var indepPct = rec.attempts ? Math.round((rec.independent / rec.attempts) * 100) : 100;
+      var solvedPct = rec.attempts ? Math.round((rec.solved / rec.attempts) * 100) : 100;
+      var strengths = rec.strengths.slice(0, 4);
+      var nextSteps = rec.nextList.slice().sort(function (a, b) {
+        return (b.rank - a.rank) || (b.count - a.count);
+      }).slice(0, 4).map(function (x) { return x.word; });
+
+      var supportsUsed = [];
+      udlNames.forEach(function (pair) {
+        if (rec.udlFlags[pair[0]]) supportsUsed.push(pair[1]);
+      });
+      if (rec.supported > 0 && supportsUsed.indexOf('visual/audio hints') < 0) {
+        supportsUsed.push('visual/audio hints');
+      }
+
+      var titlePart = rec.titles.length ? (' (' + rec.titles.join(', ') + ')') : '';
+      var trailWord = rec.trails === 1 ? 'trail' : 'trails';
+      var sentence1 = 'The student completed ' + rec.trails + ' ' + subjLabel + ' ' + trailWord + titlePart
+        + ' with ' + indepPct + '% independent accuracy (' + solvedPct + '% solved overall)'
+        + (strengths.length ? (', demonstrating steady strength on ' + strengths.join(', ') + '.') : '.');
+
+      var sentence2;
+      if (supportsUsed.length && nextSteps.length) {
+        sentence2 = 'The student responded positively to visual/audio supports (' + supportsUsed.join(', ') + ') and is ready for next-step practice on ' + nextSteps.join(', ') + '.';
+      } else if (supportsUsed.length) {
+        sentence2 = 'The student responded positively to visual/audio supports (' + supportsUsed.join(', ') + ') and is ready for stretch transfer practice.';
+      } else if (nextSteps.length) {
+        sentence2 = 'The student engaged steadily with independent practice and is ready for targeted next-step practice on ' + nextSteps.join(', ') + '.';
+      } else {
+        sentence2 = 'The student demonstrated strong independent accuracy and is ready for stretch transfer practice on Bridge → Lighthouse.';
+      }
+
+      return {
+        id: 'st-note-' + (idx + 1),
+        label: 'Explorer #' + (idx + 1) + ' · ' + subjLabel,
+        subject: topSubj,
+        trailsCompleted: rec.trails,
+        independentPct: indepPct,
+        solvedPct: solvedPct,
+        strengths: strengths,
+        nextSteps: nextSteps,
+        supportsUsed: supportsUsed,
+        text: sentence1 + ' ' + sentence2,
+      };
+    });
+  }
+  function buildPrintableCaregiverNoteHtml(sessions, opts) {
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var isEs = String(o.lang || '').toLowerCase() === 'es';
+    var drafts = buildProgressNoteDrafts(sessions, o);
+    var csp = "default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'";
+
+    var homeSvg = '<svg class="cg-emblem" viewBox="0 0 64 56" width="56" height="48" role="img" aria-label="Wordwright Cottage home emblem">'
+      + '<polygon class="cg-roof" points="32,6 6,28 58,28"/>'
+      + '<rect class="cg-wall" x="14" y="28" width="36" height="22" rx="3"/>'
+      + '<rect class="cg-door" x="27" y="34" width="10" height="16" rx="2"/>'
+      + '<circle class="cg-win" cx="21" cy="36" r="3"/>'
+      + '<circle class="cg-win" cx="43" cy="36" r="3"/>'
+      + '</svg>';
+
+    function kitchenTipFor(draft) {
+      var subj = draft.subject || 'phonics';
+      var focusList = (draft.nextSteps && draft.nextSteps.length ? draft.nextSteps : draft.strengths).slice(0, 4);
+      var sampleStr = focusList.length ? focusList.join(', ') : '';
+      if (subj === 'math') {
+        var enMath = 'Pick 2 math facts' + (sampleStr ? (' (such as ' + sampleStr + ')') : '') + ' and talk through how to make a friendly 10 or picture equal groups using coins, pasta, or fingers. Ask: "How did you figure that out?"';
+        if (!isEs) return enMath;
+        return 'En español: Elijan 2 operaciones' + (sampleStr ? (' (como ' + sampleStr + ')') : '') + ' y hablen sobre cómo formar un 10 o hacer grupos iguales con frijoles o monedas. Pregunte: "¿Cómo lo pensaste?" / English: ' + enMath;
+      }
+      if (subj === 'vocab') {
+        var enVoc = 'Choose 1 word' + (sampleStr ? (' (such as ' + sampleStr + ')') : '') + ' during dinner or a walk. Say what it means in your own words and take turns making a playful sentence with it.';
+        if (!isEs) return enVoc;
+        return 'En español: Elijan 1 palabra' + (sampleStr ? (' (como ' + sampleStr + ')') : '') + ' durante la cena o una caminata. Digan qué significa con sus propias palabras e inventen una oración divertida juntos. / English: ' + enVoc;
+      }
+      var enPh = 'Write or point to 2 words' + (sampleStr ? (' (such as ' + sampleStr + ')') : '') + '. Say each sound slowly together, slide the sounds into the word, and celebrate every effort!';
+      if (!isEs) return enPh;
+      return 'En español: Escriban o señalen 2 palabras' + (sampleStr ? (' (como ' + sampleStr + ')') : '') + '. Digan cada sonido despacio juntos, unan los sonidos para leer la palabra y celebren cada intento. / English: ' + enPh;
+    }
+
+    var cardsHtml = drafts.length
+      ? drafts.map(function (d, idx) {
+        var greeting = isEs
+          ? 'Estimada familia de ____________________ / Dear Family of ____________________,'
+          : 'Dear Family of ____________________,';
+        var headerTitle = isEs
+          ? 'Nota para el hogar · Story Trail Home-Link Note'
+          : 'Story Trail Home-Link Note';
+        var strengthLine = d.strengths.length
+          ? ('Your child showed steady strength on ' + d.strengths.join(', ') + ' (' + d.trailsCompleted + (d.trailsCompleted === 1 ? ' trail' : ' trails') + ' completed, ' + d.solvedPct + '% solved).')
+          : ('Your child worked steadily through ' + d.trailsCompleted + (d.trailsCompleted === 1 ? ' Story Trail walk' : ' Story Trail walks') + ' (' + d.solvedPct + '% solved).');
+        var strengthEs = isEs
+          ? ('Su estudiante mostró gran esfuerzo y progreso en ' + d.trailsCompleted + (d.trailsCompleted === 1 ? ' recorrido' : ' recorridos') + ' de Story Trail (' + d.solvedPct + '% completado). ')
+          : '';
+        var tipHeading = isEs
+          ? 'Consejo de 3 minutos en casa / 3-Minute Kitchen-Table Practice Tip'
+          : '3-Minute Kitchen-Table Practice Tip';
+        var focusWords = (d.nextSteps.length ? d.nextSteps : d.strengths).slice(0, 4);
+        var focusLine = focusWords.length
+          ? '<p class="cg-focus"><strong>' + (isEs ? 'Palabras o metas para practicar / Focus items: ' : 'Focus items to practice together: ') + '</strong>' + escStHtml(focusWords.join(', ')) + '</p>'
+          : '';
+        return '<article class="cg-card" data-st-caregiver-card="' + (idx + 1) + '"' + (isEs ? ' data-st-caregiver-lang="es"' : ' data-st-caregiver-lang="en"') + '>'
+          + '<div class="cg-head"><div><p class="cg-kicker">Wordwright&rsquo;s Cottage &amp; Story Trail</p><h2>' + escStHtml(headerTitle) + '</h2></div>' + homeSvg + '</div>'
+          + '<p class="cg-greet">' + escStHtml(greeting) + '</p>'
+          + '<p class="cg-body"><strong>' + (isEs ? 'Logros / Celebrations: ' : 'What we are celebrating: ') + '</strong>' + escStHtml(strengthEs + strengthLine) + '</p>'
+          + '<div class="cg-tip"><h3>' + escStHtml(tipHeading) + '</h3><p>' + escStHtml(kitchenTipFor(d)) + '</p>' + focusLine + '</div>'
+          + '<p class="cg-foot">' + (isEs ? 'Gracias por aprender juntos en casa · Thank you for reading and practicing together! &middot; Date: ____________' : 'Thank you for reading, talking, and celebrating effort at home! &middot; Date: ____________') + '</p>'
+          + '</article>';
+      }).join('\n')
+      : '<article class="cg-card"><p class="cg-body">' + (isEs ? 'Todavía no hay sesiones cargadas. / ' : '') + 'No Story Trail sessions loaded yet. Load Story Trail result files in Results Reader to print caregiver notes.</p></article>';
+
+    return '<!doctype html>\n<html lang="' + (isEs ? 'es' : 'en') + '">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+      + '<meta http-equiv="Content-Security-Policy" content="' + csp + '">\n'
+      + '<meta name="referrer" content="no-referrer">\n'
+      + '<title>Story Trail Caregiver Home-Link Note</title>\n'
+      + '<style>'
+      + 'body{margin:0;padding:18px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1b2822;background:#f7f4ec;line-height:1.46;}'
+      + '.sheet{max-width:760px;margin:0 auto;}'
+      + '.cg-card{background:#fffdf9;border:2px solid #2a6b4f;border-radius:12px;padding:16px 20px;margin:12px 0;break-inside:avoid;page-break-inside:avoid;}'
+      + '.cg-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px;}'
+      + '.cg-kicker{margin:0;font-size:.76rem;letter-spacing:.06em;text-transform:uppercase;color:#1f5c43;font-weight:700;}'
+      + 'h2{margin:3px 0 0;font-size:1.25rem;color:#164533;}'
+      + 'h3{margin:0 0 6px;font-size:.96rem;color:#164533;}'
+      + '.cg-greet{font-size:1.02rem;font-weight:600;margin:8px 0 10px;}'
+      + '.cg-body{margin:6px 0 10px;font-size:.94rem;}'
+      + '.cg-tip{background:#f3efe3;border-left:4px solid #2a6b4f;border-radius:6px;padding:10px 12px;margin:10px 0;}'
+      + '.cg-tip p{margin:4px 0;font-size:.9rem;}'
+      + '.cg-focus{margin:6px 0 0;font-size:.88rem;color:#1a2a22;}'
+      + '.cg-foot{margin:12px 0 0;padding-top:8px;border-top:1px dashed #c7bda7;font-size:.84rem;color:#4f5c52;}'
+      + '.cg-emblem{flex:0 0 auto;}'
+      + '.cg-roof{fill:#b85a32;}'
+      + '.cg-wall{fill:#f3efe3;stroke:#1f5c43;stroke-width:2;}'
+      + '.cg-door{fill:#1f5c43;}'
+      + '.cg-win{fill:#f7d56b;stroke:#1f5c43;stroke-width:1.5;}'
+      + '@media print{body{background:#fff;padding:0;}.cg-card{border-color:#164533;}}'
+      + '</style>\n</head>\n<body>\n<main class="sheet">\n'
+      + cardsHtml + '\n'
+      + '</main>\n</body>\n</html>';
+  }
+  function buildPrintableUdlSupportsLogHtml(sessions, opts) {
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var list = Array.isArray(sessions) ? sessions : (sessions ? [sessions] : []);
+    var csp = "default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'";
+    var programNote = o.programLabel ? text(o.programLabel, 64) : '';
+
+    var supportSpecs = [
+      { key: 'readAloud', label: 'Read-aloud / Kokoro voice' },
+      { key: 'slowAudio', label: '0.8× Slower Pace' },
+      { key: 'cpaFade', label: 'CPA Math Fade' },
+      { key: 'focusGuide', label: 'Focus Reading Guide' },
+      { key: 'vowelTint', label: 'Colorblind-Safe Vowel Tint' },
+      { key: 'switchScan', label: 'Switch Auto-Scan' },
+      { key: 'calmOrDusk', label: 'Warm Dusk / Calm Theme' },
+      { key: 'highContrast', label: 'High Contrast' },
+      { key: 'hintsOrModels', label: 'Show Me How / Hints' },
+    ];
+    var stats = Object.create(null);
+    supportSpecs.forEach(function (sp) { stats[sp.key] = { sessions: 0, pctSum: 0 }; });
+
+    var totalSessions = 0;
+    var subjSet = Object.create(null);
+    var subjects = [];
+    var overallPctSum = 0;
+
+    list.forEach(function (s) {
+      if (!s || typeof s !== 'object') return;
+      var subj = storySubject(s);
+      if (!subj || !Array.isArray(s.items)) return;
+      if (o.subject && o.subject !== subj) return;
+      totalSessions += 1;
+      if (!subjSet[subj]) {
+        subjSet[subj] = true;
+        subjects.push(subj);
+      }
+      var attempts = 0, independent = 0, usedHintOrModel = false;
+      s.items.forEach(function (it) {
+        if (!it || it.attempted === false || it.done === false) return;
+        var sup = parseSecSupports(it.supports);
+        if (it.practice || it.scored === false || sup.firmup) return;
+        var first = it.correct && it.firstTry && !(Number(it.tries || it.attempts) > 1);
+        var helped = !!(sup.hint || sup.model || sup.buildsupport);
+        if (helped) usedHintOrModel = true;
+        attempts += 1;
+        if (first && !helped) independent += 1;
+      });
+      var sessPct = attempts ? Math.round((independent / attempts) * 100) : 100;
+      overallPctSum += sessPct;
+
+      var udl = cleanTrailUdl(s.trailUdl || s.trailMeta, s.udl || s.udlPrefs) || {};
+      var flags = {
+        readAloud: !!udl.readAloud,
+        slowAudio: !!udl.slowAudio,
+        cpaFade: !!udl.cpaFade,
+        focusGuide: !!udl.focusGuide,
+        vowelTint: !!udl.vowelTint,
+        switchScan: !!udl.switchScan,
+        calmOrDusk: !!(udl.duskMode || udl.calm),
+        highContrast: !!udl.highContrast,
+        hintsOrModels: usedHintOrModel,
+      };
+      supportSpecs.forEach(function (sp) {
+        if (flags[sp.key]) {
+          stats[sp.key].sessions += 1;
+          stats[sp.key].pctSum += sessPct;
+        }
+      });
+    });
+
+    var overallMean = totalSessions ? Math.round(overallPctSum / totalSessions) : 0;
+    var bodyHtml = totalSessions
+      ? ('<section class="card"><h2>UDL Accommodations &amp; Supports Usage</h2>'
+        + '<table><thead><tr><th>Support / Accommodation</th><th>Sessions Used</th><th>% of Sessions</th><th>Mean Independent %</th></tr></thead><tbody>'
+        + supportSpecs.map(function (sp) {
+          var st = stats[sp.key];
+          var usePct = Math.round((st.sessions / totalSessions) * 100);
+          var meanPct = st.sessions ? (Math.round(st.pctSum / st.sessions) + '%') : '&mdash;';
+          return '<tr data-st-udl-row="' + escStHtml(sp.key) + '"><td>' + escStHtml(sp.label) + '</td><td>' + st.sessions + ' / ' + totalSessions + '</td><td>' + usePct + '%</td><td>' + meanPct + '</td></tr>';
+        }).join('')
+        + '</tbody></table></section>')
+      : '<section class="card"><p class="meta">No Story Trail sessions loaded yet. Load Story Trail result files in Results Reader to generate a UDL accommodations usage log.</p></section>';
+
+    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+      + '<meta http-equiv="Content-Security-Policy" content="' + csp + '">\n'
+      + '<meta name="referrer" content="no-referrer">\n'
+      + '<title>Story Trail UDL Accommodations &amp; Supports Log</title>\n'
+      + '<style>'
+      + 'body{margin:0;padding:18px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1b2822;background:#faf8f3;line-height:1.42;}'
+      + '.page{max-width:780px;margin:0 auto;}'
+      + 'h1{margin:0 0 4px;font-size:1.35rem;color:#164533;}'
+      + 'h2{margin:0 0 8px;font-size:1rem;color:#1f5c43;}'
+      + '.meta{color:#4f5c52;font-size:.88rem;margin:0 0 10px;}'
+      + '.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0;}'
+      + '.kpi{background:#fff;border:1px solid #d9d1c0;border-radius:8px;padding:8px 10px;}'
+      + '.kpi strong{display:block;font-size:1.1rem;color:#164533;}'
+      + '.kpi span{font-size:.78rem;color:#4f5c52;}'
+      + '.card{background:#fff;border:1px solid #d9d1c0;border-radius:10px;padding:12px 14px;margin:10px 0;break-inside:avoid;}'
+      + 'table{width:100%;border-collapse:collapse;font-size:.88rem;}'
+      + 'th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #e7e1d3;}'
+      + 'th{background:#f4f0e6;color:#1a2a22;}'
+      + '.foot{margin:12px 0 0;font-size:.82rem;color:#4f5c52;}'
+      + '@media print{body{background:#fff;padding:0;}.card,.kpi{border-color:#999;}}'
+      + '</style>\n</head>\n<body>\n<main class="page" data-st-udl-log="1">\n'
+      + '<h1>Story Trail UDL Accommodations &amp; Supports Fidelity Log</h1>\n'
+      + '<p class="meta">' + (programNote ? (escStHtml(programNote) + ' &middot; ') : '') + 'Subjects: ' + escStHtml(subjects.length ? subjects.join(', ') : 'Story Trail') + ' &middot; Aggregate MTSS/IEP documentation (zero student names or identifiers).</p>\n'
+      + '<div class="kpis">'
+      + '<div class="kpi"><strong>' + totalSessions + '</strong><span>Story Trail sessions</span></div>'
+      + '<div class="kpi"><strong>' + overallMean + '%</strong><span>Overall mean independent</span></div>'
+      + '<div class="kpi"><strong>' + supportSpecs.filter(function (sp) { return stats[sp.key].sessions > 0; }).length + ' / ' + supportSpecs.length + '</strong><span>Active UDL supports</span></div>'
+      + '</div>\n'
+      + bodyHtml + '\n'
+      + '<p class="foot">Offline MTSS/IEP UDL fidelity summary &middot; Zero student PII.</p>\n'
+      + '</main>\n</body>\n</html>';
+  }
+  function buildPrintableClassOverviewHtml(sessions, opts) {
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var list = Array.isArray(sessions) ? sessions : (sessions ? [sessions] : []);
+    var csp = "default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'";
+    var meetingLabel = o.meetingLabel ? text(o.meetingLabel, 64) : '';
+    var seatPrefix = o.seatPrefix ? text(o.seatPrefix, 20) : 'Learner';
+
+    var byLearner = Object.create(null);
+    var order = [];
+    list.forEach(function (s, idx) {
+      if (!s || typeof s !== 'object') return;
+      var subj = storySubject(s);
+      if (!subj || !Array.isArray(s.items)) return;
+      if (o.subject && o.subject !== subj) return;
+      var rawLearner = text(s.learner, 60);
+      var key = rawLearner ? labelKey(rawLearner) : ('anon:' + idx);
+      var rec = byLearner[key];
+      if (!rec) {
+        rec = byLearner[key] = {
+          sessions: [],
+          subjects: Object.create(null),
+          attempts: 0,
+          independent: 0,
+          missed: 0,
+          udlSet: Object.create(null),
+        };
+        order.push(rec);
+      }
+      var ts = storySessionTimestamp(s, idx);
+      var sAtt = 0, sInd = 0, sMiss = 0, sHint = false;
+      s.items.forEach(function (it) {
+        if (!it || it.attempted === false || it.done === false) return;
+        var sup = parseSecSupports(it.supports);
+        if (it.practice || it.scored === false || sup.firmup) return;
+        var first = it.correct && it.firstTry && !(Number(it.tries || it.attempts) > 1);
+        var helped = !!(sup.hint || sup.model || sup.buildsupport);
+        if (helped) sHint = true;
+        sAtt += 1;
+        if (first && !helped) sInd += 1;
+        if (!it.correct) sMiss += 1;
+      });
+      var sPct = sAtt ? Math.round((sInd / sAtt) * 100) : 100;
+      rec.sessions.push({ ms: ts.ms, idx: idx, pct: sPct });
+      rec.subjects[subj] = (rec.subjects[subj] || 0) + 1;
+      rec.attempts += sAtt;
+      rec.independent += sInd;
+      rec.missed += sMiss;
+      var udl = cleanTrailUdl(s.trailUdl || s.trailMeta, s.udl || s.udlPrefs) || {};
+      ['readAloud', 'slowAudio', 'cpaFade', 'focusGuide', 'vowelTint', 'switchScan', 'calm', 'duskMode', 'highContrast'].forEach(function (uk) {
+        if (udl[uk]) rec.udlSet[uk] = true;
+      });
+      if (sHint) rec.udlSet.hints = true;
+    });
+
+    var tierCounts = { foundations: 0, practice: 0, stretch: 0 };
+    var totalTrails = 0;
+    var pctSum = 0;
+    var udlSum = 0;
+
+    var learnerRows = order.map(function (rec, idx) {
+      rec.sessions.sort(function (a, b) {
+        if (a.ms !== null && b.ms !== null && a.ms !== b.ms) return a.ms - b.ms;
+        if (a.ms !== null && b.ms === null) return -1;
+        if (a.ms === null && b.ms !== null) return 1;
+        return a.idx - b.idx;
+      });
+      var topSubj = Object.keys(rec.subjects).sort(function (a, b) {
+        return (rec.subjects[b] - rec.subjects[a]) || (a < b ? -1 : 1);
+      })[0] || 'phonics';
+      var subjLabel = topSubj === 'math' ? 'Math' : (topSubj === 'vocab' ? 'Vocabulary' : 'Phonics');
+      var indepPct = rec.attempts ? Math.round((rec.independent / rec.attempts) * 100) : 100;
+      var trendText = 'Baseline';
+      if (rec.sessions.length >= 2) {
+        var delta = rec.sessions[rec.sessions.length - 1].pct - rec.sessions[0].pct;
+        if (delta > 3) trendText = 'Improving (+' + delta + '%)';
+        else if (delta < -3) trendText = 'Needs check (' + delta + '%)';
+        else trendText = 'Steady (' + (delta >= 0 ? '+' : '') + delta + '%)';
+      }
+      var udlCount = Object.keys(rec.udlSet).length;
+      var tierKey = (rec.missed > 0 || indepPct < 75) ? 'foundations' : (indepPct >= 95 ? 'stretch' : 'practice');
+      var tierLabel = tierKey === 'foundations' ? 'Foundations Reteach' : (tierKey === 'stretch' ? 'Stretch Transfer' : 'Strategy Practice');
+      tierCounts[tierKey] += 1;
+      totalTrails += rec.sessions.length;
+      pctSum += indepPct;
+      udlSum += udlCount;
+      return {
+        seat: seatPrefix + ' ' + (idx + 1),
+        trails: rec.sessions.length,
+        subject: subjLabel,
+        indepPct: indepPct,
+        trend: trendText,
+        udlCount: udlCount,
+        tierKey: tierKey,
+        tierLabel: tierLabel,
+      };
+    });
+
+    var classAvgPct = learnerRows.length ? Math.round(pctSum / learnerRows.length) : 0;
+    var avgUdl = learnerRows.length ? (Math.round((udlSum / learnerRows.length) * 10) / 10) : 0;
+
+    var tableHtml = learnerRows.length
+      ? ('<section class="card"><h2>Whole-Class PLC Roster Snapshot (Anonymous Seats)</h2>'
+        + '<table><thead><tr><th>Seat</th><th>Trails</th><th>Primary Subject</th><th>Independent %</th><th>RTI Trend</th><th>Active UDL Supports</th><th>Tier / Group</th></tr></thead><tbody>'
+        + learnerRows.map(function (r, idx) {
+          return '<tr data-st-class-row="' + (idx + 1) + '"><td>' + escStHtml(r.seat) + '</td><td>' + r.trails + '</td><td>' + escStHtml(r.subject) + '</td><td>' + r.indepPct + '%</td><td>' + escStHtml(r.trend) + '</td><td>' + r.udlCount + '</td><td>' + escStHtml(r.tierLabel) + '</td></tr>';
+        }).join('')
+        + '</tbody><tfoot><tr><th>Class Summary (' + learnerRows.length + ')</th><th>' + totalTrails + '</th><th>All loaded</th><th>' + classAvgPct + '% avg</th><th>&mdash;</th><th>' + avgUdl + ' avg</th><th>'
+        + 'Foundations: ' + tierCounts.foundations + ' · Practice: ' + tierCounts.practice + ' · Stretch: ' + tierCounts.stretch
+        + '</th></tr></tfoot></table></section>')
+      : '<section class="card"><p class="meta">No Story Trail sessions loaded yet. Load Story Trail result files in Results Reader to print a whole-class PLC overview.</p></section>';
+
+    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+      + '<meta http-equiv="Content-Security-Policy" content="' + csp + '">\n'
+      + '<meta name="referrer" content="no-referrer">\n'
+      + '<title>Story Trail Whole-Class PLC Overview</title>\n'
+      + '<style>'
+      + 'body{margin:0;padding:18px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1b2822;background:#faf8f3;line-height:1.42;}'
+      + '.page{max-width:820px;margin:0 auto;}'
+      + 'h1{margin:0 0 4px;font-size:1.35rem;color:#164533;}'
+      + 'h2{margin:0 0 8px;font-size:1rem;color:#1f5c43;}'
+      + '.meta{color:#4f5c52;font-size:.88rem;margin:0 0 10px;}'
+      + '.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0;}'
+      + '.kpi{background:#fff;border:1px solid #d9d1c0;border-radius:8px;padding:8px 10px;}'
+      + '.kpi strong{display:block;font-size:1.1rem;color:#164533;}'
+      + '.kpi span{font-size:.78rem;color:#4f5c52;}'
+      + '.card{background:#fff;border:1px solid #d9d1c0;border-radius:10px;padding:12px 14px;margin:10px 0;break-inside:avoid;}'
+      + 'table{width:100%;border-collapse:collapse;font-size:.86rem;}'
+      + 'th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #e7e1d3;}'
+      + 'thead th{background:#f4f0e6;color:#1a2a22;}'
+      + 'tfoot th{background:#eef5f0;color:#164533;border-top:2px solid #1f5c43;}'
+      + '.foot{margin:12px 0 0;font-size:.82rem;color:#4f5c52;}'
+      + '@media print{body{background:#fff;padding:0;}.card,.kpi{border-color:#999;}}'
+      + '</style>\n</head>\n<body>\n<main class="page" data-st-class-overview="1">\n'
+      + '<h1>Story Trail Whole-Class PLC Overview</h1>\n'
+      + '<p class="meta">' + (meetingLabel ? (escStHtml(meetingLabel) + ' &middot; ') : '') + 'Grade-level / PLC data snapshot using anonymous seat numbers (zero student names or identifiers).</p>\n'
+      + '<div class="kpis">'
+      + '<div class="kpi"><strong>' + learnerRows.length + '</strong><span>Learners</span></div>'
+      + '<div class="kpi"><strong>' + totalTrails + '</strong><span>Trails completed</span></div>'
+      + '<div class="kpi"><strong>' + classAvgPct + '%</strong><span>Class mean independent</span></div>'
+      + '<div class="kpi"><strong>' + tierCounts.foundations + ' / ' + tierCounts.practice + ' / ' + tierCounts.stretch + '</strong><span>Found. / Prac. / Stretch</span></div>'
+      + '</div>\n'
+      + tableHtml + '\n'
+      + '<p class="foot">Offline PLC data overview &middot; Zero student PII.</p>\n'
+      + '</main>\n</body>\n</html>';
+  }
+  function buildPrintableConferenceSheetHtml(sessions, opts) {
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var drafts = buildProgressNoteDrafts(sessions, o);
+    var csp = "default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'";
+    var extraPrompt = o.conferenceNote ? text(o.conferenceNote, 120) : '';
+
+    var cardsHtml = drafts.length
+      ? drafts.map(function (d, idx) {
+        var stars = d.independentPct >= 90 ? '★★★ (3 of 3 stars)' : (d.independentPct >= 70 ? '★★☆ (2 of 3 stars)' : '★☆☆ (1 of 3 stars)');
+        var proudList = d.strengths.length
+          ? d.strengths.join(', ')
+          : ('Finishing ' + d.trailsCompleted + (d.trailsCompleted === 1 ? ' trail' : ' trails') + ' with steady effort');
+        var nextList = d.nextSteps.length
+          ? d.nextSteps.join(', ')
+          : 'Ready for a stretch transfer challenge (Bridge → Lighthouse)!';
+        var helpersList = d.supportsUsed.length
+          ? d.supportsUsed.join(', ')
+          : 'Speaker read-aloud, sound boxes / visual helpers, and calm pace';
+        var pageClass = idx < drafts.length - 1 ? 'conf-card conf-break' : 'conf-card';
+        return '<article class="' + pageClass + '" data-st-conference-card="' + (idx + 1) + '">'
+          + '<p class="conf-kicker">Wordwright&rsquo;s Cottage &amp; Story Trail &middot; 1-on-1 Student Conference Card</p>'
+          + '<div class="conf-head"><h2>My Story Trail Check-In</h2><span class="conf-seat">' + escStHtml(d.label) + '</span></div>'
+          + '<p class="conf-name">My Name: ________________ &nbsp;&nbsp; Date: ____________</p>'
+          + (extraPrompt ? ('<p class="conf-note">' + escStHtml(extraPrompt) + '</p>') : '')
+          + '<section class="conf-box"><h3>What I&rsquo;m proud of</h3>'
+          + '<p><strong>Effort highlight:</strong> ' + escStHtml(stars) + ' &middot; ' + d.trailsCompleted + (d.trailsCompleted === 1 ? ' trail' : ' trails') + ' completed (' + d.solvedPct + '% solved)</p>'
+          + '<p><strong>Mastered highlights:</strong> ' + escStHtml(proudList) + '</p></section>'
+          + '<section class="conf-box"><h3>Words or facts to practice next</h3>'
+          + '<p>' + escStHtml(nextList) + '</p></section>'
+          + '<section class="conf-box"><h3>Helpers that work best for me</h3>'
+          + '<p>' + escStHtml(helpersList) + '</p></section>'
+          + '<section class="conf-box"><h3>My goal for next week</h3>'
+          + '<ul class="conf-goals">'
+          + '<li>&#9744; Try one tricky sound, word, or math fact</li>'
+          + '<li>&#9744; Use a visual helper or speaker button when stuck</li>'
+          + '<li>&#9744; Read with a steady, smooth voice</li>'
+          + '<li>&#9744; Take a calm breath and keep going</li>'
+          + '</ul>'
+          + '<p class="conf-write">My own note or goal: ____________________________________________</p></section>'
+          + '</article>';
+      }).join('\n')
+      : '<article class="conf-card"><p>No Story Trail sessions loaded yet. Load Story Trail result files in Results Reader to print 1-on-1 student conference cards.</p></article>';
+
+    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+      + '<meta http-equiv="Content-Security-Policy" content="' + csp + '">\n'
+      + '<meta name="referrer" content="no-referrer">\n'
+      + '<title>Story Trail 1-on-1 Student Conference Cards</title>\n'
+      + '<style>'
+      + 'body{margin:0;padding:18px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1b2822;background:#f7f4ec;line-height:1.45;}'
+      + '.sheet{max-width:740px;margin:0 auto;}'
+      + '.conf-card{background:#fffdf9;border:2px solid #1f5c43;border-radius:14px;padding:18px 22px;margin:14px 0;break-inside:avoid;}'
+      + '.conf-break{break-after:page;page-break-after:always;}'
+      + '.conf-kicker{margin:0;font-size:.76rem;letter-spacing:.06em;text-transform:uppercase;color:#1f5c43;font-weight:700;}'
+      + '.conf-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin:4px 0 8px;}'
+      + 'h2{margin:0;font-size:1.35rem;color:#164533;}'
+      + 'h3{margin:0 0 5px;font-size:.98rem;color:#1f5c43;}'
+      + '.conf-seat{background:#eef5f0;border:1px solid #c4dccb;color:#164533;border-radius:999px;padding:2px 10px;font-size:.8rem;font-weight:600;}'
+      + '.conf-name{font-size:1.05rem;font-weight:600;margin:8px 0 12px;}'
+      + '.conf-note{font-size:.9rem;color:#4f5c52;margin:0 0 10px;}'
+      + '.conf-box{background:#f7f4ec;border:1px solid #d9d1c0;border-radius:8px;padding:10px 14px;margin:9px 0;}'
+      + '.conf-box p{margin:4px 0;font-size:.92rem;}'
+      + '.conf-goals{list-style:none;padding:0;margin:6px 0 8px;font-size:.92rem;}'
+      + '.conf-goals li{margin:5px 0;}'
+      + '.conf-write{margin:8px 0 0;font-size:.9rem;color:#4f5c52;}'
+      + '@media print{body{background:#fff;padding:0;}.conf-card{border-color:#164533;margin:0;}}'
+      + '</style>\n</head>\n<body>\n<main class="sheet">\n'
+      + cardsHtml + '\n'
+      + '</main>\n</body>\n</html>';
+  }
+  function filterStoryTrailSessions(sessions, criteria) {
+    var list = Array.isArray(sessions) ? sessions : (sessions ? [sessions] : []);
+    var c = criteria && typeof criteria === 'object' ? criteria : {};
+    var wantSubj = String(c.subject || 'all').trim().toLowerCase();
+    if (!wantSubj) wantSubj = 'all';
+    var wantComp = String(c.companion || 'all').trim().toLowerCase();
+    if (!wantComp) wantComp = 'all';
+    var daysNum = (c.days === 'all' || c.days === '' || c.days == null) ? 0 : Number(c.days);
+    var hasDays = isFinite(daysNum) && daysNum > 0;
+    var nowMs = (typeof c.nowMs === 'number' && isFinite(c.nowMs)) ? c.nowMs : Date.now();
+    var cutoffMs = hasDays ? (nowMs - daysNum * 86400000) : 0;
+
+    return list.filter(function (s, idx) {
+      if (!s || typeof s !== 'object') return false;
+      var subj = storySubject(s);
+      if (!subj || !Array.isArray(s.items)) return false;
+      if (wantSubj !== 'all' && subj !== wantSubj) return false;
+      if (wantComp !== 'all') {
+        var comp = cleanTrailCompanion(s.trailMeta, s);
+        if (comp !== wantComp) return false;
+      }
+      if (hasDays) {
+        var ts = storySessionTimestamp(s, idx);
+        if (ts.ms === null || ts.ms < cutoffMs) return false;
+      }
+      return true;
+    });
+  }
+  function buildStoryTrailSummaryCsv(sessions, opts) {
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var list = Array.isArray(sessions) ? sessions : (sessions ? [sessions] : []);
+    var headers = ['Learner Seat', 'Date', 'Subject', 'Companion', 'Trail Title', 'Independent %', 'Solved %', 'Hints', 'Models', 'UDL Supports'];
+    function safeCsvCell(value) {
+      var str = value == null ? '' : String(value);
+      if (typeof value === 'string' && /^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@]|[\t\r])/.test(str)) {
+        str = "'" + str;
+      }
+      if (/[",\r\n]/.test(str)) {
+        return '"' + str.replace(/"/g, '""') + '"';
+      }
+      return str;
+    }
+    var seatPrefix = o.seatPrefix ? text(o.seatPrefix, 20) : 'Learner';
+    var seatMap = Object.create(null);
+    var seatCount = 0;
+    var lines = [headers.join(',')];
+
+    list.forEach(function (s, idx) {
+      if (!s || typeof s !== 'object') return;
+      var subj = storySubject(s);
+      if (!subj || !Array.isArray(s.items)) return;
+      if (o.subject && o.subject !== subj) return;
+
+      var rawLearner = text(s.learner, 60);
+      var lKey = rawLearner ? labelKey(rawLearner) : ('anon:' + idx);
+      if (!seatMap[lKey]) {
+        seatCount += 1;
+        seatMap[lKey] = seatPrefix + ' ' + seatCount;
+      }
+      var ts = storySessionTimestamp(s, idx);
+      var dateStr = ts.label || '';
+      var comp = cleanTrailCompanion(s.trailMeta, s) || '';
+      var titleStr = text(s.title, 80) || ('Story Trail ' + subj);
+
+      var attempts = 0, independent = 0, solved = 0, hints = 0, models = 0;
+      s.items.forEach(function (it) {
+        if (!it || it.attempted === false || it.done === false) return;
+        var sup = parseSecSupports(it.supports);
+        if (it.practice || it.scored === false || sup.firmup) return;
+        var first = it.correct && it.firstTry && !(Number(it.tries || it.attempts) > 1);
+        var helped = !!(sup.hint || sup.model || sup.buildsupport);
+        attempts += 1;
+        if (it.correct) solved += 1;
+        if (first && !helped) independent += 1;
+        if (sup.hint) hints += 1;
+        if (sup.model) models += 1;
+      });
+      var indepPct = attempts ? Math.round((independent / attempts) * 100) : 100;
+      var solvedPct = attempts ? Math.round((solved / attempts) * 100) : 100;
+
+      var udl = cleanTrailUdl(s.trailUdl || s.trailMeta, s.udl || s.udlPrefs) || {};
+      var udlList = [];
+      if (udl.readAloud) udlList.push('Read aloud');
+      if (udl.slowAudio) udlList.push('0.8x pace');
+      if (udl.cpaFade) udlList.push('CPA fade');
+      if (udl.focusGuide) udlList.push('Focus guide');
+      if (udl.vowelTint) udlList.push('Vowel tint');
+      if (udl.switchScan) udlList.push('Switch scan');
+      if (udl.calm) udlList.push('Calm theme');
+      if (udl.duskMode) udlList.push('Warm dusk');
+      if (udl.highContrast) udlList.push('High contrast');
+
+      lines.push([
+        safeCsvCell(seatMap[lKey]),
+        safeCsvCell(dateStr),
+        safeCsvCell(subj),
+        safeCsvCell(comp),
+        safeCsvCell(titleStr),
+        safeCsvCell(indepPct),
+        safeCsvCell(solvedPct),
+        safeCsvCell(hints),
+        safeCsvCell(models),
+        safeCsvCell(udlList.join('; ')),
+      ].join(','));
+    });
+    return lines.join('\r\n');
+  }
+  function buildSkillGrowthComparison(sessions) {
+    var list = Array.isArray(sessions) ? sessions : (sessions ? [sessions] : []);
+    var byLearner = Object.create(null);
+    var learnerOrder = [];
+
+    list.forEach(function (s, idx) {
+      if (!s || typeof s !== 'object') return;
+      var subj = storySubject(s);
+      if (!subj || !Array.isArray(s.items)) return;
+      var rawLearner = text(s.learner, 60);
+      var lKey = rawLearner ? labelKey(rawLearner) : ('anon:' + idx);
+      if (!byLearner[lKey]) {
+        learnerOrder.push(lKey);
+        byLearner[lKey] = {
+          seatLabel: 'Learner ' + learnerOrder.length,
+          entries: [],
+        };
+      }
+      var ts = storySessionTimestamp(s, idx);
+      var attempts = 0, independent = 0, hints = 0;
+      s.items.forEach(function (it) {
+        if (!it || it.attempted === false || it.done === false) return;
+        var sup = parseSecSupports(it.supports);
+        if (it.practice || it.scored === false || sup.firmup) return;
+        var first = it.correct && it.firstTry && !(Number(it.tries || it.attempts) > 1);
+        var helped = !!(sup.hint || sup.model || sup.buildsupport);
+        attempts += 1;
+        if (first && !helped) independent += 1;
+        if (sup.hint) hints += 1;
+      });
+      var indepPct = attempts ? Math.round((independent / attempts) * 100) : 100;
+      byLearner[lKey].entries.push({
+        ms: ts.ms != null ? ts.ms : null,
+        dateLabel: ts.label || '',
+        idx: idx,
+        indepPct: indepPct,
+        hints: hints,
+      });
+    });
+
+    var rows = [];
+    var sumFirst = 0, sumLatest = 0, sumDelta = 0;
+    var improvedCount = 0, steadyCount = 0, needsCheckCount = 0;
+
+    learnerOrder.forEach(function (lKey) {
+      var rec = byLearner[lKey];
+      if (!rec || rec.entries.length < 2) return;
+      rec.entries.sort(function (a, b) {
+        var am = a.ms != null ? a.ms : Number.MAX_SAFE_INTEGER;
+        var bm = b.ms != null ? b.ms : Number.MAX_SAFE_INTEGER;
+        return am - bm || a.idx - b.idx;
+      });
+      var first = rec.entries[0];
+      var latest = rec.entries[rec.entries.length - 1];
+      var deltaPct = latest.indepPct - first.indepPct;
+      var hintDelta = latest.hints - first.hints;
+      var status = 'steady';
+      if (deltaPct >= 5 || (deltaPct >= 0 && hintDelta < 0)) {
+        status = 'improved';
+        improvedCount += 1;
+      } else if (deltaPct <= -5) {
+        status = 'needs_check';
+        needsCheckCount += 1;
+      } else {
+        steadyCount += 1;
+      }
+      sumFirst += first.indepPct;
+      sumLatest += latest.indepPct;
+      sumDelta += deltaPct;
+      rows.push({
+        seatLabel: rec.seatLabel,
+        sessionsCount: rec.entries.length,
+        firstDate: first.dateLabel,
+        latestDate: latest.dateLabel,
+        firstPct: first.indepPct,
+        latestPct: latest.indepPct,
+        deltaPct: deltaPct,
+        firstHints: first.hints,
+        latestHints: latest.hints,
+        hintDelta: hintDelta,
+        status: status,
+      });
+    });
+
+    if (!rows.length) {
+      return {
+        multiSessionLearners: 0,
+        avgFirstPct: null,
+        avgLatestPct: null,
+        avgDeltaPct: 0,
+        improvedCount: 0,
+        steadyCount: 0,
+        needsCheckCount: 0,
+        rows: [],
+      };
+    }
+    return {
+      multiSessionLearners: rows.length,
+      avgFirstPct: Math.round(sumFirst / rows.length),
+      avgLatestPct: Math.round(sumLatest / rows.length),
+      avgDeltaPct: Math.round(sumDelta / rows.length),
+      improvedCount: improvedCount,
+      steadyCount: steadyCount,
+      needsCheckCount: needsCheckCount,
+      rows: rows,
+    };
+  }
+  function buildReteachMiniLessonHtml(sessions, opts) {
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var list = Array.isArray(sessions) ? sessions : (sessions ? [sessions] : []);
+    var csp = "default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'";
+    var valid = list.filter(function (s) {
+      return s && typeof s === 'object' && !!storySubject(s) && Array.isArray(s.items);
+    });
+    var subjCounts = { phonics: 0, vocab: 0, math: 0 };
+    valid.forEach(function (s) {
+      var sj = storySubject(s);
+      if (sj && subjCounts[sj] != null) subjCounts[sj] += 1;
+    });
+    var dominantSubj = (o.subject === 'phonics' || o.subject === 'vocab' || o.subject === 'math') ? o.subject : '';
+    var draft = valid.length ? buildStoryTrailReteachDraft(valid, { maxItems: Math.max(1, Math.min(8, Math.floor(Number(o.maxItems) || 6))), subject: dominantSubj || undefined }) : null;
+    if (!dominantSubj) {
+      if (draft && (draft.subject === 'phonics' || draft.subject === 'vocab' || draft.subject === 'math')) {
+        dominantSubj = draft.subject;
+      } else {
+        dominantSubj = ['phonics', 'vocab', 'math'].sort(function (a, b) { return subjCounts[b] - subjCounts[a]; })[0] || 'phonics';
+      }
+    }
+
+    var draftWords = draft && Array.isArray(draft.words) ? draft.words : (draft && Array.isArray(draft.items) ? draft.items : []);
+    var focusItems = draftWords.slice(0, 6);
+    var usedFallbackSample = false;
+    if (!focusItems.length && valid.length) {
+      var seen = Object.create(null);
+      valid.forEach(function (s) {
+        if (storySubject(s) !== dominantSubj) return;
+        (s.items || []).forEach(function (it) {
+          var w = it && text(it.word, 40);
+          if (!w || seen[w.toLowerCase()] || focusItems.length >= 4) return;
+          seen[w.toLowerCase()] = true;
+          focusItems.push(w);
+        });
+      });
+      usedFallbackSample = focusItems.length > 0;
+    }
+
+    var titleBase = o.title ? text(o.title, 72) : (valid[0] && text(valid[0].title, 72)) || 'Story Trail Cohort';
+    var routine = dominantSubj === 'math'
+      ? {
+        badge: 'Math · CPA Visual-to-Abstract Bridge',
+        iDo: 'Model the first fact using Concrete → Representational → Abstract steps (ten-frame, open number line, fraction strip, or area model) while thinking aloud.',
+        weDo: 'Solve the guided facts side-by-side with visual models, then fade to equation recording as students explain their strategy.',
+        youDo: 'Students independently solve 2–3 quick check facts and circle the strategy that helped them most.',
+      }
+      : dominantSubj === 'vocab'
+        ? {
+          badge: 'Vocabulary · Morphology & Context Clues',
+          iDo: 'Break the anchor word into meaningful parts (prefix/root/suffix) or highlight context clues, then share a clear student-friendly meaning plus an example and non-example.',
+          weDo: 'Co-build oral sentences and synonym/antonym links for the guided words using a quick frame ("An example of ___ is ___ because ___").',
+          youDo: 'Students apply 2–3 target words independently in a short written or oral exit check.',
+        }
+        : {
+          badge: 'Phonics · Sound-Boxes & Blending',
+          iDo: 'Tap each phoneme in sound boxes, highlight the target spelling pattern, and slide left-to-right to blend the anchor word aloud.',
+          weDo: 'Practice choral tap-and-blend and quick dry-erase spelling on the guided words with immediate "my turn, your turn" coaching.',
+          youDo: 'Students independently decode and spell 2–3 target words while you observe accuracy and fade prompts.',
+        };
+
+    var bodyHtml = '';
+    if (!valid.length) {
+      bodyHtml = '<section class="card empty" data-st-reteach-empty="1">'
+        + '<h2>Ready for Cohort Results</h2>'
+        + '<p>No Story Trail result files are loaded yet. Load one or more student files in Results Reader to auto-populate a 10-minute I Do → We Do → You Do reteach plan from missed items.</p>'
+        + '</section>';
+    } else {
+      var anchorWord = focusItems[0] || 'your focus item';
+      var guidedList = focusItems.slice(0, 4);
+      var checkList = focusItems.slice(0, 6);
+      var chipsHtml = focusItems.length
+        ? focusItems.map(function (w) { return '<span class="chip">' + escStHtml(w) + '</span>'; }).join(' ')
+        : '<span class="chip">Review current trail target</span>';
+      var focusNote = usedFallbackSample
+        ? 'All loaded items were solved independently — using cohort sample items for a quick fluency warm-up.'
+        : (draftWords.length
+          ? ('Auto-selected from top missed/helped items across ' + valid.length + (valid.length === 1 ? ' session.' : ' sessions.'))
+          : ('Focused on ' + valid.length + (valid.length === 1 ? ' loaded session.' : ' loaded sessions.')));
+
+      bodyHtml = '<section class="focus-bar">'
+        + '<p class="focus-label">Priority Focus Items (' + focusItems.length + ')</p>'
+        + '<div class="chips">' + chipsHtml + '</div>'
+        + '<p class="note">' + escStHtml(focusNote) + '</p>'
+        + '</section>'
+        + '<div class="phases">'
+        + '<section class="card" data-st-reteach-phase="i-do">'
+        + '<p class="tag">Step 1 &middot; I Do (2 min)</p>'
+        + '<h2>Teacher Explicit Model</h2>'
+        + '<p>' + escStHtml(routine.iDo) + '</p>'
+        + '<p class="items-line"><strong>Anchor model item:</strong> ' + escStHtml(anchorWord) + '</p>'
+        + '</section>'
+        + '<section class="card" data-st-reteach-phase="we-do">'
+        + '<p class="tag">Step 2 &middot; We Do (4 min)</p>'
+        + '<h2>Guided Practice Together</h2>'
+        + '<p>' + escStHtml(routine.weDo) + '</p>'
+        + '<p class="items-line"><strong>Guided practice set:</strong> ' + escStHtml(guidedList.join(', ') || anchorWord) + '</p>'
+        + '</section>'
+        + '<section class="card" data-st-reteach-phase="you-do">'
+        + '<p class="tag">Step 3 &middot; You Do (4 min)</p>'
+        + '<h2>Quick Independent Exit Check</h2>'
+        + '<p>' + escStHtml(routine.youDo) + '</p>'
+        + '<p class="items-line"><strong>Check items:</strong> ' + escStHtml(checkList.join(', ') || anchorWord) + '</p>'
+        + '<div class="notes-box">Teacher quick notes / next-step grouping (anonymous): _______________________________________</div>'
+        + '</section>'
+        + '</div>';
+    }
+
+    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+      + '<meta http-equiv="Content-Security-Policy" content="' + csp + '">\n'
+      + '<meta name="referrer" content="no-referrer">\n'
+      + '<title>' + escStHtml(titleBase) + ' — 10-Minute Explicit Reteach Mini-Lesson</title>\n'
+      + '<style>'
+      + 'body{margin:0;padding:16px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1b2822;background:#f7f4ec;line-height:1.45;}'
+      + '.sheet{max-width:780px;margin:0 auto;background:#fffdf9;border:2px solid #1f5c43;border-radius:12px;padding:18px 22px;}'
+      + '.kicker{margin:0;font-size:.75rem;text-transform:uppercase;letter-spacing:.07em;color:#1f5c43;font-weight:700;}'
+      + 'h1{margin:4px 0 4px;font-size:1.3rem;color:#164533;}'
+      + '.meta{margin:0 0 12px;font-size:.86rem;color:#4f5c52;}'
+      + '.focus-bar{background:#f2f7f4;border:1px solid #c3d9ce;border-radius:10px;padding:10px 14px;margin:0 0 14px;}'
+      + '.focus-label{margin:0 0 6px;font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;font-weight:700;color:#1f5c43;}'
+      + '.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px;}'
+      + '.chip{display:inline-block;padding:3px 9px;border-radius:999px;background:#fff;border:1px solid #1f5c43;font-weight:700;font-size:.9rem;color:#164533;}'
+      + '.note{margin:0;font-size:.82rem;color:#4f5c52;}'
+      + '.phases{display:grid;gap:10px;}'
+      + '.card{background:#fff;border:1px solid #cfc6b4;border-radius:10px;padding:12px 14px;break-inside:avoid;page-break-inside:avoid;}'
+      + '.tag{margin:0 0 2px;font-size:.74rem;text-transform:uppercase;letter-spacing:.06em;font-weight:700;color:#1f5c43;}'
+      + 'h2{margin:0 0 6px;font-size:1.02rem;color:#164533;}'
+      + '.card p{margin:4px 0;font-size:.9rem;}'
+      + '.items-line{padding-top:4px;border-top:1px dotted #d7cfc0;}'
+      + '.notes-box{margin-top:8px;padding:8px 10px;border:1px dashed #9aa89f;border-radius:6px;font-size:.82rem;color:#4f5c52;}'
+      + '.foot{margin:12px 0 0;font-size:.78rem;color:#4f5c52;}'
+      + '@media print{body{background:#fff;padding:0;}.sheet{border-color:#164533;padding:12px 16px;}.card{border-color:#777;}}'
+      + '</style>\n</head>\n<body>\n<main class="sheet" data-st-reteach-lesson="1" data-st-reteach-subject="' + escStHtml(dominantSubj) + '">\n'
+      + '<p class="kicker">Wordwright&rsquo;s Cottage &amp; Story Trail &middot; Explicit Small-Group Card</p>\n'
+      + '<h1>10-Minute Explicit Reteach Mini-Lesson: ' + escStHtml(titleBase) + '</h1>\n'
+      + '<p class="meta">' + escStHtml(routine.badge) + ' &middot; I Do (2 min) &rarr; We Do (4 min) &rarr; You Do (4 min) &middot; Zero student names.</p>\n'
+      + bodyHtml + '\n'
+      + '<p class="foot">Offline 1-page reteach mini-lesson card &middot; Zero student PII.</p>\n'
+      + '</main>\n</body>\n</html>';
+  }
+  function buildExecutiveBriefHtml(sessions, opts) {
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var list = Array.isArray(sessions) ? sessions : (sessions ? [sessions] : []);
+    var csp = "default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'";
+    var valid = list.filter(function (s) {
+      return s && typeof s === 'object' && !!storySubject(s) && Array.isArray(s.items);
+    });
+    var titleBase = o.title ? text(o.title, 72) : (valid[0] && text(valid[0].title, 72)) || 'Story Trail Cohort';
+
+    var bodyHtml = '';
+    if (!valid.length) {
+      bodyHtml = '<section class="card empty" data-st-exec-empty="1">'
+        + '<h2>No Story Trail Sessions Loaded</h2>'
+        + '<p>Load one or more offline Story Trail student result files in Results Reader to generate a 1-page zero-PII MTSS / RTI Executive Data Brief.</p>'
+        + '</section>';
+    } else {
+      var learnerSet = Object.create(null);
+      var learnerCount = 0;
+      var sumIndep = 0, sumSolved = 0;
+      var udlLabels = [
+        ['readAloud', 'Read aloud'],
+        ['slowAudio', '0.8x pace'],
+        ['cpaFade', 'CPA fade'],
+        ['focusGuide', 'Focus guide'],
+        ['vowelTint', 'Vowel tint'],
+        ['switchScan', 'Switch scan'],
+        ['calm', 'Calm theme'],
+        ['duskMode', 'Warm dusk'],
+        ['highContrast', 'High contrast'],
+      ];
+      var udlCounts = Object.create(null);
+
+      valid.forEach(function (s, idx) {
+        var rawL = text(s.learner, 60);
+        var lKey = rawL ? labelKey(rawL) : ('anon:' + idx);
+        if (!learnerSet[lKey]) {
+          learnerSet[lKey] = true;
+          learnerCount += 1;
+        }
+        var attempts = 0, indep = 0, solved = 0;
+        (s.items || []).forEach(function (it) {
+          if (!it || it.attempted === false || it.done === false) return;
+          var sup = parseSecSupports(it.supports);
+          if (it.practice || it.scored === false || sup.firmup) return;
+          var first = it.correct && it.firstTry && !(Number(it.tries || it.attempts) > 1);
+          var helped = !!(sup.hint || sup.model || sup.buildsupport);
+          attempts += 1;
+          if (it.correct) solved += 1;
+          if (first && !helped) indep += 1;
+        });
+        sumIndep += attempts ? Math.round((indep / attempts) * 100) : 100;
+        sumSolved += attempts ? Math.round((solved / attempts) * 100) : 100;
+
+        var udl = cleanTrailUdl(s.trailUdl || s.trailMeta, s.udl || s.udlPrefs) || {};
+        udlLabels.forEach(function (pair) {
+          if (udl[pair[0]]) udlCounts[pair[1]] = (udlCounts[pair[1]] || 0) + 1;
+        });
+      });
+
+      var meanIndep = Math.round(sumIndep / valid.length);
+      var meanSolved = Math.round(sumSolved / valid.length);
+
+      var skillGroups = buildStoryTrailSkillGroups(valid);
+      var tierMap = { foundations: null, practice: null, stretch: null };
+      if (skillGroups && Array.isArray(skillGroups.groups)) {
+        skillGroups.groups.forEach(function (g) {
+          if (g && tierMap[g.id] !== undefined) tierMap[g.id] = g;
+        });
+      }
+      var tierRows = [
+        ['Foundations Reteach', tierMap.foundations],
+        ['Strategy Practice', tierMap.practice],
+        ['Stretch Transfer', tierMap.stretch],
+      ].map(function (pair) {
+        var g = pair[1];
+        var cnt = g ? g.learnerCount : 0;
+        var avgStr = g ? (g.avgIndependentPct + '% avg independent') : '0 learners';
+        return '<div class="tier-box"><strong>' + escStHtml(pair[0]) + '</strong><span class="tier-num">' + cnt + (cnt === 1 ? ' learner' : ' learners') + '</span><span class="tier-sub">' + escStHtml(avgStr) + '</span></div>';
+      }).join('');
+
+      var growth = buildSkillGrowthComparison(valid);
+      var growthHtml = growth && growth.multiSessionLearners > 0
+        ? ('<p><strong>' + growth.multiSessionLearners + (growth.multiSessionLearners === 1 ? ' multi-session learner' : ' multi-session learners') + ':</strong> '
+          + 'Mean independent ' + growth.avgFirstPct + '% &rarr; ' + growth.avgLatestPct + '% (' + (growth.avgDeltaPct > 0 ? '+' : '') + growth.avgDeltaPct + ' pts) &middot; '
+          + growth.improvedCount + ' improved &middot; ' + growth.steadyCount + ' steady &middot; ' + growth.needsCheckCount + ' check-in.</p>')
+        : '<p class="muted">Single-session snapshot loaded. Add 2+ chronological sessions per learner to compute longitudinal first-vs-latest growth delta.</p>';
+
+      var reteach = buildStoryTrailReteachDraft(valid, { maxItems: 5 });
+      var reteachItems = reteach && Array.isArray(reteach.words)
+        ? reteach.words.slice(0, 5)
+        : (reteach && Array.isArray(reteach.items) ? reteach.items.slice(0, 5) : []);
+      var reteachHtml = reteachItems.length
+        ? '<div class="chips">' + reteachItems.map(function (it) { return '<span class="chip">' + escStHtml(it) + '</span>'; }).join(' ') + '</div>'
+        : '<p class="muted">No priority reteach misses flagged in loaded sessions.</p>';
+
+      var udlRanked = Object.keys(udlCounts)
+        .map(function (lbl) { return { label: lbl, count: udlCounts[lbl] }; })
+        .sort(function (a, b) { return b.count - a.count || a.label.localeCompare(b.label); })
+        .slice(0, 6);
+      var udlHtml = udlRanked.length
+        ? '<div class="chips">' + udlRanked.map(function (u) {
+          return '<span class="chip chip-soft">' + escStHtml(u.label) + ' (' + u.count + ')</span>';
+        }).join(' ') + '</div>'
+        : '<p class="muted">Standard audio &amp; visual settings across loaded sessions.</p>';
+
+      bodyHtml = '<section class="kpis" data-st-exec-kpis="1">'
+        + '<div class="kpi"><span class="kpi-val">' + learnerCount + '</span><span class="kpi-lbl">Anonymous Learners</span></div>'
+        + '<div class="kpi"><span class="kpi-val">' + valid.length + '</span><span class="kpi-lbl">Sessions Analyzed</span></div>'
+        + '<div class="kpi"><span class="kpi-val">' + meanIndep + '%</span><span class="kpi-lbl">Mean Independent</span></div>'
+        + '<div class="kpi"><span class="kpi-val">' + meanSolved + '%</span><span class="kpi-lbl">Mean Solved</span></div>'
+        + '</section>'
+        + '<section class="card" data-st-exec-tiers="1"><h2>MTSS / RTI Tier Distribution</h2><div class="tiers">' + tierRows + '</div></section>'
+        + '<section class="card" data-st-exec-growth="1"><h2>First-vs-Latest Growth Delta</h2>' + growthHtml + '</section>'
+        + '<div class="two-col">'
+        + '<section class="card" data-st-exec-reteach="1"><h2>Top 5 Reteach Targets</h2>' + reteachHtml + '</section>'
+        + '<section class="card" data-st-exec-udl="1"><h2>Top Utilized UDL Supports</h2>' + udlHtml + '</section>'
+        + '</div>';
+    }
+
+    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+      + '<meta http-equiv="Content-Security-Policy" content="' + csp + '">\n'
+      + '<meta name="referrer" content="no-referrer">\n'
+      + '<title>' + escStHtml(titleBase) + ' — MTSS / RTI Executive Data Brief</title>\n'
+      + '<style>'
+      + 'body{margin:0;padding:14px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1b2822;background:#f7f4ec;line-height:1.4;}'
+      + '.sheet{max-width:820px;margin:0 auto;background:#fffdf9;border:2px solid #1f5c43;border-radius:12px;padding:16px 20px;}'
+      + '.kicker{margin:0;font-size:.74rem;text-transform:uppercase;letter-spacing:.07em;color:#1f5c43;font-weight:700;}'
+      + 'h1{margin:4px 0 4px;font-size:1.28rem;color:#164533;}'
+      + '.meta{margin:0 0 12px;font-size:.84rem;color:#4f5c52;}'
+      + '.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px;}'
+      + '.kpi{background:#f2f7f4;border:1px solid #c3d9ce;border-radius:8px;padding:8px 10px;text-align:center;}'
+      + '.kpi-val{display:block;font-size:1.35rem;font-weight:700;color:#164533;}'
+      + '.kpi-lbl{display:block;font-size:.74rem;color:#4f5c52;}'
+      + '.card{background:#fff;border:1px solid #cfc6b4;border-radius:10px;padding:10px 14px;margin-bottom:10px;break-inside:avoid;page-break-inside:avoid;}'
+      + '.card h2{margin:0 0 6px;font-size:.96rem;color:#164533;}'
+      + '.card p{margin:3px 0;font-size:.88rem;}'
+      + '.muted{color:#4f5c52;}'
+      + '.tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}'
+      + '.tier-box{background:#f7f4ec;border:1px solid #d5ccb9;border-radius:8px;padding:8px 10px;}'
+      + '.tier-box strong{display:block;font-size:.84rem;color:#164533;}'
+      + '.tier-num{display:block;font-size:1.05rem;font-weight:700;margin:2px 0;color:#1f5c43;}'
+      + '.tier-sub{display:block;font-size:.76rem;color:#4f5c52;}'
+      + '.two-col{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}'
+      + '.chips{display:flex;flex-wrap:wrap;gap:6px;}'
+      + '.chip{display:inline-block;padding:3px 9px;border-radius:999px;background:#eef6f1;border:1px solid #1f5c43;font-weight:700;font-size:.84rem;color:#164533;}'
+      + '.chip-soft{background:#f7f4ec;border-color:#9aa89f;font-weight:600;}'
+      + '.foot{margin:8px 0 0;font-size:.76rem;color:#4f5c52;}'
+      + '@media print{body{background:#fff;padding:0;}.sheet{border-color:#164533;padding:10px 14px;}.card{border-color:#777;}}'
+      + '</style>\n</head>\n<body>\n<main class="sheet" data-st-exec-brief="1">\n'
+      + '<p class="kicker">Wordwright&rsquo;s Cottage &amp; Story Trail &middot; Administrator &amp; PLC Summary</p>\n'
+      + '<h1>MTSS / RTI Executive Data Brief: ' + escStHtml(titleBase) + '</h1>\n'
+      + '<p class="meta">1-page offline classroom summary &middot; Informal practice data only &middot; Zero student names.</p>\n'
+      + bodyHtml + '\n'
+      + '<p class="foot">Offline 1-page MTSS / RTI Executive Data Brief &middot; Zero student PII.</p>\n'
+      + '</main>\n</body>\n</html>';
+  }
+  function buildPrintableProgressTrackerHtml(sessions, opts) {
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var list = Array.isArray(sessions) ? sessions : (sessions ? [sessions] : []);
+    var csp = "default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'";
+    var valid = list.filter(function (s) {
+      return s && typeof s === 'object' && !!storySubject(s) && Array.isArray(s.items);
+    });
+    var titleBase = o.title ? text(o.title, 72) : (valid[0] && text(valid[0].title, 72)) || 'Story Trail Group';
+    var maxSkills = Math.max(1, Math.min(6, Math.floor(Number(o.maxSkills) || 5)));
+
+    var bodyHtml = '';
+    if (!valid.length) {
+      bodyHtml = '<section class="card empty" data-st-tracker-empty="1">'
+        + '<h2>No Story Trail Sessions Loaded</h2>'
+        + '<p>Load student Story Trail result files in Results Reader to print a 1-page zero-PII 4-Week Skill Mastery Checkoff Tracker.</p>'
+        + '</section>';
+    } else {
+      var learnerOrder = [];
+      var learnerMap = Object.create(null);
+      var skillOrder = [];
+      var skillMap = Object.create(null);
+
+      valid.forEach(function (s, idx) {
+        var rawL = text(s.learner, 60);
+        var lKey = rawL ? labelKey(rawL) : ('anon:' + idx);
+        if (!learnerMap[lKey]) {
+          learnerOrder.push(lKey);
+          learnerMap[lKey] = {
+            seatLabel: 'Learner ' + learnerOrder.length,
+            bySkill: Object.create(null),
+          };
+        }
+        var lRec = learnerMap[lKey];
+        (s.items || []).forEach(function (it) {
+          if (!it || it.attempted === false || it.done === false) return;
+          var sup = parseSecSupports(it.supports);
+          if (it.practice || it.scored === false || sup.firmup) return;
+          var rawW = text(it.word, 40);
+          if (!rawW) return;
+          var sKey = rawW.toLowerCase();
+          if (!skillMap[sKey]) {
+            skillMap[sKey] = { key: sKey, label: rawW, attempts: 0, misses: 0 };
+            skillOrder.push(skillMap[sKey]);
+          }
+          var first = it.correct && it.firstTry && !(Number(it.tries || it.attempts) > 1);
+          var helped = !!(sup.hint || sup.model || sup.buildsupport);
+          var indep = first && !helped;
+          skillMap[sKey].attempts += 1;
+          if (!indep) skillMap[sKey].misses += 1;
+
+          var cell = lRec.bySkill[sKey];
+          if (!cell) cell = lRec.bySkill[sKey] = { attempts: 0, indep: 0, solved: 0 };
+          cell.attempts += 1;
+          if (indep) cell.indep += 1;
+          if (it.correct) cell.solved += 1;
+        });
+      });
+
+      var topSkills = skillOrder.slice().sort(function (a, b) {
+        return (b.misses - a.misses) || (b.attempts - a.attempts) || a.label.localeCompare(b.label);
+      }).slice(0, maxSkills);
+
+      var skillHeaders = topSkills.map(function (sk) {
+        return '<th>' + escStHtml(sk.label) + '</th>';
+      }).join('');
+
+      var rowsHtml = learnerOrder.map(function (lKey, rIdx) {
+        var lRec = learnerMap[lKey];
+        var skillCells = topSkills.map(function (sk) {
+          var c = lRec.bySkill[sk.key];
+          if (!c || !c.attempts) {
+            return '<td class="st-cell st-none" data-st-status="none">&mdash;</td>';
+          }
+          var pct = Math.round((c.indep / c.attempts) * 100);
+          if (pct >= 80) {
+            return '<td class="st-cell st-m" data-st-status="mastered">&#9733; Mastered</td>';
+          }
+          if (pct >= 50 || (c.solved > 0 && pct >= 34)) {
+            return '<td class="st-cell st-p" data-st-status="practicing">&#9680; Practicing</td>';
+          }
+          return '<td class="st-cell st-r" data-st-status="reteach">&#9675; Reteach</td>';
+        }).join('');
+        var wkCells = [1, 2, 3, 4].map(function (w) {
+          return '<td class="wk-cell" data-st-tracker-wk="' + w + '"><span class="chk-box" aria-hidden="true"></span></td>';
+        }).join('');
+        return '<tr data-st-tracker-row="' + (rIdx + 1) + '"><th scope="row">' + escStHtml(lRec.seatLabel) + '</th>' + skillCells + wkCells + '</tr>';
+      }).join('\n');
+
+      bodyHtml = '<p class="legend"><strong>Status Key:</strong> &#9733; Mastered (&ge;80% indep.) &middot; &#9680; Practicing (50&ndash;79% or with hints) &middot; &#9675; Reteach (&lt;50% indep.) &middot; Check Wk 1&ndash;Wk 4 boxes during clipboard monitoring.</p>\n'
+        + '<table class="grid" data-st-tracker-grid="1">\n'
+        + '<thead><tr><th>Learner Seat</th>' + skillHeaders + '<th>Wk 1</th><th>Wk 2</th><th>Wk 3</th><th>Wk 4</th></tr></thead>\n'
+        + '<tbody>\n' + rowsHtml + '\n</tbody>\n</table>';
+    }
+
+    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+      + '<meta http-equiv="Content-Security-Policy" content="' + csp + '">\n'
+      + '<meta name="referrer" content="no-referrer">\n'
+      + '<title>' + escStHtml(titleBase) + ' — 4-Week Skill Mastery Checkoff Tracker</title>\n'
+      + '<style>'
+      + 'body{margin:0;padding:14px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1b2822;background:#f7f4ec;line-height:1.35;}'
+      + '.sheet{max-width:860px;margin:0 auto;background:#fffdf9;border:2px solid #1f5c43;border-radius:12px;padding:16px 20px;}'
+      + '.kicker{margin:0;font-size:.74rem;text-transform:uppercase;letter-spacing:.07em;color:#1f5c43;font-weight:700;}'
+      + 'h1{margin:4px 0 4px;font-size:1.25rem;color:#164533;}'
+      + '.meta{margin:0 0 10px;font-size:.84rem;color:#4f5c52;}'
+      + '.legend{margin:0 0 10px;padding:8px 10px;background:#f2f7f4;border:1px solid #c3d9ce;border-radius:8px;font-size:.82rem;color:#23352c;}'
+      + '.grid{width:100%;border-collapse:collapse;font-size:.84rem;background:#fff;}'
+      + '.grid th,.grid td{border:1px solid #9aa89f;padding:7px 6px;text-align:center;}'
+      + '.grid thead th{background:#eef6f1;color:#164533;font-weight:700;}'
+      + '.grid tbody th{text-align:left;background:#faf8f2;color:#164533;white-space:nowrap;}'
+      + '.st-m{background:#e8f5ee;color:#164533;font-weight:700;}'
+      + '.st-p{background:#fef7e6;color:#7a4e08;font-weight:600;}'
+      + '.st-r{background:#fdeee9;color:#8c2d19;font-weight:700;}'
+      + '.st-none{color:#6c7b72;}'
+      + '.chk-box{display:inline-block;width:16px;height:16px;border:2px solid #4f5c52;border-radius:3px;background:#fff;}'
+      + '.card.empty{background:#fff;border:1px solid #cfc6b4;border-radius:10px;padding:12px 14px;}'
+      + '.foot{margin:10px 0 0;font-size:.76rem;color:#4f5c52;}'
+      + '@media print{body{background:#fff;padding:0;}.sheet{border-color:#164533;padding:10px 14px;}.grid th,.grid td{border-color:#444;}}'
+      + '</style>\n</head>\n<body>\n<main class="sheet" data-st-progress-tracker="1">\n'
+      + '<p class="kicker">Wordwright&rsquo;s Cottage &amp; Story Trail &middot; Clipboard Progress Monitoring</p>\n'
+      + '<h1>Small-Group Skill Mastery &amp; 4-Week Checkoff Grid: ' + escStHtml(titleBase) + '</h1>\n'
+      + '<p class="meta">1-page offline teacher clipboard tracker &middot; Zero student names.</p>\n'
+      + bodyHtml + '\n'
+      + '<p class="foot">Offline 4-week skill mastery checkoff tracker &middot; Zero student PII.</p>\n'
+      + '</main>\n</body>\n</html>';
+  }
+  function buildCohortTrendSheetHtml(sessions, opts) {
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var list = Array.isArray(sessions) ? sessions : (sessions ? [sessions] : []);
+    var csp = "default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'";
+    var valid = list.filter(function (s) {
+      return s && typeof s === 'object' && !!storySubject(s) && Array.isArray(s.items);
+    });
+    var titleBase = o.title ? text(o.title, 72) : (valid[0] && text(valid[0].title, 72)) || 'Story Trail Cohort';
+
+    var bodyHtml = '';
+    if (!valid.length) {
+      bodyHtml = '<section class="card empty" data-st-trend-empty="1">'
+        + '<h2>No Story Trail Sessions Loaded</h2>'
+        + '<p>Load student Story Trail result files in Results Reader to print a 1-page zero-PII Cohort RTI Sparkline Trend Wall.</p>'
+        + '</section>';
+    } else {
+      var byLearner = Object.create(null);
+      var learnerOrder = [];
+      valid.forEach(function (s, idx) {
+        var rawL = text(s.learner, 60);
+        var lKey = rawL ? labelKey(rawL) : ('anon:' + idx);
+        if (!byLearner[lKey]) {
+          learnerOrder.push(lKey);
+          byLearner[lKey] = {
+            seatLabel: 'Learner ' + learnerOrder.length,
+            entries: [],
+          };
+        }
+        var ts = storySessionTimestamp(s, idx);
+        var attempts = 0, indep = 0;
+        (s.items || []).forEach(function (it) {
+          if (!it || it.attempted === false || it.done === false) return;
+          var sup = parseSecSupports(it.supports);
+          if (it.practice || it.scored === false || sup.firmup) return;
+          var first = it.correct && it.firstTry && !(Number(it.tries || it.attempts) > 1);
+          var helped = !!(sup.hint || sup.model || sup.buildsupport);
+          attempts += 1;
+          if (first && !helped) indep += 1;
+        });
+        var pct = attempts ? Math.round((indep / attempts) * 100) : 100;
+        byLearner[lKey].entries.push({
+          ms: ts.ms != null ? ts.ms : null,
+          dateLabel: ts.label || '',
+          idx: idx,
+          pct: pct,
+        });
+      });
+
+      function sparklineSvg(entries, seatLabel) {
+        var coords = [];
+        var n = entries.length;
+        for (var i = 0; i < n; i++) {
+          var x = n === 1 ? 90 : Math.round(14 + (i / (n - 1)) * 152);
+          var clamped = Math.max(0, Math.min(100, entries[i].pct));
+          var y = Math.round(46 - (clamped / 100) * 38);
+          coords.push({ x: x, y: y, pct: clamped });
+        }
+        var polyPts = n === 1
+          ? ('44,' + coords[0].y + ' 136,' + coords[0].y)
+          : coords.map(function (c) { return c.x + ',' + c.y; }).join(' ');
+        var dotsHtml = coords.map(function (c) {
+          return '<circle class="spark-dot" cx="' + c.x + '" cy="' + c.y + '" r="3.5" />';
+        }).join('');
+        var aria = seatLabel + ' independent accuracy trend: ' + coords.map(function (c) { return c.pct + '%'; }).join(' to ');
+        return '<svg class="spark-svg" viewBox="0 0 180 54" width="180" height="54" role="img" aria-label="' + escStHtml(aria) + '">'
+          + '<line class="spark-goal" x1="8" y1="16" x2="172" y2="16" />'
+          + '<line class="spark-axis" x1="8" y1="46" x2="172" y2="46" />'
+          + '<polyline class="spark-line" fill="none" points="' + polyPts + '" />'
+          + dotsHtml
+          + '</svg>';
+      }
+
+      var cardsHtml = learnerOrder.map(function (lKey, cIdx) {
+        var rec = byLearner[lKey];
+        rec.entries.sort(function (a, b) {
+          var am = a.ms != null ? a.ms : Number.MAX_SAFE_INTEGER;
+          var bm = b.ms != null ? b.ms : Number.MAX_SAFE_INTEGER;
+          return am - bm || a.idx - b.idx;
+        });
+        var first = rec.entries[0];
+        var latest = rec.entries[rec.entries.length - 1];
+        var delta = latest.pct - first.pct;
+        var deltaStr = rec.entries.length >= 2
+          ? (first.pct + '% → ' + latest.pct + '% (' + (delta > 0 ? '+' : '') + delta + ' pts)')
+          : ('Latest ' + latest.pct + '% (1 session)');
+        var tierCls = latest.pct >= 85 ? 'tier-s' : (latest.pct >= 65 ? 'tier-p' : 'tier-f');
+        var tierLbl = latest.pct >= 85 ? 'Stretch Transfer' : (latest.pct >= 65 ? 'Strategy Practice' : 'Foundations Reteach');
+        return '<article class="trend-card" data-st-trend-card="' + (cIdx + 1) + '">'
+          + '<div class="tc-head"><strong>' + escStHtml(rec.seatLabel) + '</strong><span class="tier-pill ' + tierCls + '">' + escStHtml(tierLbl) + '</span></div>'
+          + '<div class="tc-spark">' + sparklineSvg(rec.entries, rec.seatLabel) + '</div>'
+          + '<p class="tc-meta">' + rec.entries.length + (rec.entries.length === 1 ? ' session' : ' sessions') + ' &middot; ' + escStHtml(deltaStr) + '</p>'
+          + '</article>';
+      }).join('\n');
+
+      bodyHtml = '<p class="legend">Dashed line = 80% independent mastery target &middot; Each card shows chronological independent accuracy across loaded sessions.</p>\n'
+        + '<div class="trend-grid" data-st-trend-grid="1">\n' + cardsHtml + '\n</div>';
+    }
+
+    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+      + '<meta http-equiv="Content-Security-Policy" content="' + csp + '">\n'
+      + '<meta name="referrer" content="no-referrer">\n'
+      + '<title>' + escStHtml(titleBase) + ' — Cohort RTI Sparkline Trend Wall</title>\n'
+      + '<style>'
+      + 'body{margin:0;padding:14px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1b2822;background:#f7f4ec;line-height:1.35;}'
+      + '.sheet{max-width:860px;margin:0 auto;background:#fffdf9;border:2px solid #1f5c43;border-radius:12px;padding:16px 20px;}'
+      + '.kicker{margin:0;font-size:.74rem;text-transform:uppercase;letter-spacing:.07em;color:#1f5c43;font-weight:700;}'
+      + 'h1{margin:4px 0 4px;font-size:1.25rem;color:#164533;}'
+      + '.meta{margin:0 0 10px;font-size:.84rem;color:#4f5c52;}'
+      + '.legend{margin:0 0 10px;padding:7px 10px;background:#f2f7f4;border:1px solid #c3d9ce;border-radius:8px;font-size:.82rem;color:#23352c;}'
+      + '.trend-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}'
+      + '.trend-card{background:#fff;border:1px solid #cfc6b4;border-radius:10px;padding:10px 12px;break-inside:avoid;page-break-inside:avoid;}'
+      + '.tc-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px;}'
+      + '.tc-head strong{font-size:.94rem;color:#164533;}'
+      + '.tier-pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.72rem;font-weight:700;border:1px solid #9aa89f;}'
+      + '.tier-s{background:#e8f5ee;color:#164533;border-color:#1f5c43;}'
+      + '.tier-p{background:#fef7e6;color:#7a4e08;border-color:#c99738;}'
+      + '.tier-f{background:#fdeee9;color:#8c2d19;border-color:#c46a4e;}'
+      + '.tc-spark{background:#faf8f2;border:1px solid #e2dac9;border-radius:8px;padding:4px 6px;display:flex;justify-content:center;}'
+      + '.spark-svg{display:block;width:100%;max-width:220px;height:54px;}'
+      + '.spark-goal{stroke:#7aa18e;stroke-width:1.2;stroke-dasharray:4 3;}'
+      + '.spark-axis{stroke:#b8b09e;stroke-width:1.2;}'
+      + '.spark-line{stroke:#1f5c43;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;}'
+      + '.spark-dot{fill:#164533;stroke:#fff;stroke-width:1.2;}'
+      + '.tc-meta{margin:6px 0 0;font-size:.8rem;color:#4f5c52;}'
+      + '.card.empty{background:#fff;border:1px solid #cfc6b4;border-radius:10px;padding:12px 14px;}'
+      + '.foot{margin:10px 0 0;font-size:.76rem;color:#4f5c52;}'
+      + '@media print{body{background:#fff;padding:0;}.sheet{border-color:#164533;padding:10px 14px;}.trend-card{border-color:#555;}}'
+      + '</style>\n</head>\n<body>\n<main class="sheet" data-st-trend-wall="1">\n'
+      + '<p class="kicker">Wordwright&rsquo;s Cottage &amp; Story Trail &middot; RTI / MTSS Progress Wall</p>\n'
+      + '<h1>Cohort RTI Sparkline Trend Wall: ' + escStHtml(titleBase) + '</h1>\n'
+      + '<p class="meta">1-page offline visual progress wall &middot; Zero student names.</p>\n'
+      + bodyHtml + '\n'
+      + '<p class="foot">Offline cohort RTI sparkline trend wall &middot; Zero student PII.</p>\n'
+      + '</main>\n</body>\n</html>';
+  }
+  function buildHomePracticeMenuHtml(sessions, opts) {
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var list = Array.isArray(sessions) ? sessions : (sessions ? [sessions] : []);
+    var csp = "default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'";
+    var valid = list.filter(function (s) {
+      return s && typeof s === 'object' && !!storySubject(s) && Array.isArray(s.items);
+    });
+    var subjCounts = { phonics: 0, vocab: 0, math: 0 };
+    valid.forEach(function (s) {
+      var sj = storySubject(s);
+      if (sj && subjCounts[sj] != null) subjCounts[sj] += 1;
+    });
+    var dominantSubj = (o.subject === 'phonics' || o.subject === 'vocab' || o.subject === 'math')
+      ? o.subject
+      : (['phonics', 'vocab', 'math'].sort(function (a, b) { return subjCounts[b] - subjCounts[a]; })[0] || 'phonics');
+    var titleBase = o.title ? text(o.title, 72) : (valid[0] && text(valid[0].title, 72)) || 'Story Trail Home Practice';
+
+    var bodyHtml = '';
+    if (!valid.length) {
+      bodyHtml = '<section class="card empty" data-st-home-menu-empty="1">'
+        + '<h2>No Story Trail Sessions Loaded</h2>'
+        + '<p>Load student Story Trail result files in Results Reader to print a zero-PII 3&times;3 Family Home-Practice Choice Board tailored to this week&rsquo;s focus items.</p>'
+        + '</section>';
+    } else {
+      var draft = buildStoryTrailReteachDraft(valid, { maxItems: 6, subject: dominantSubj });
+      var focusWords = draft && Array.isArray(draft.words) ? draft.words.slice(0, 6) : [];
+      if (!focusWords.length) {
+        var seen = Object.create(null);
+        valid.forEach(function (s) {
+          if (storySubject(s) !== dominantSubj) return;
+          (s.items || []).forEach(function (it) {
+            var w = it && text(it.word, 40);
+            if (!w || seen[w.toLowerCase()] || focusWords.length >= 6) return;
+            seen[w.toLowerCase()] = true;
+            focusWords.push(w);
+          });
+        });
+      }
+      var w1 = focusWords[0] || (dominantSubj === 'math' ? 'a focus fact' : 'a focus word');
+      var w2 = focusWords[1] || w1;
+      var activities = dominantSubj === 'math'
+        ? [
+          ['1. Snack Ten-Frame', 'Use 10 crackers, coins, or buttons to build ' + w1 + ' and explain your thinking.'],
+          ['2. Number-Line Hop', 'Draw a quick line on scrap paper and hop to solve ' + w2 + ' in 2 easy jumps.'],
+          ['3. Fact-Family Flip', 'Pick 2 focus facts and say all the related addition/subtraction or multiply/divide facts aloud.'],
+          ['4. Kitchen Story', 'Make up a cozy 1-sentence story problem for ' + w1 + ' while setting the table.'],
+          ['5. Free Choice ★', 'Teach a family member your favorite math strategy from this week!'],
+          ['6. Draw an Array', 'Sketch dots in equal rows or groups to prove the answer to a focus fact.'],
+          ['7. Missing Number', 'Cover one number in a fact and ask a helper to guess the hidden part.'],
+          ['8. Calm Beat-the-Beat', 'Read 4 focus facts aloud at a calm, steady pace — zero rush!'],
+          ['9. Real-Life Math', 'Spot numbers on a clock, recipe, or sign and talk about how they add up.'],
+        ]
+        : dominantSubj === 'vocab'
+          ? [
+            ['1. Act It Out', 'Play 2-minute charades for "' + w1 + '" while a family member guesses the word.'],
+            ['2. Quick Sketch', 'Draw a 1-minute doodle showing what "' + w2 + '" means and label your picture.'],
+            ['3. Word Detective', 'Listen for any of this week’s focus words during a book, show, or walk.'],
+            ['4. Synonym Toss', 'Toss a soft ball back and forth naming a word that means almost the same thing.'],
+            ['5. Free Choice ★', 'Teach a family member the meaning of your favorite focus word!'],
+            ['6. Word-Part Snap', 'Look for a prefix, root, or ending inside a focus word and explain how it helps.'],
+            ['7. Dinner Sentence', 'Use "' + w1 + '" in a silly or true sentence at snack or dinner time.'],
+            ['8. Opposite Match', 'Pick 2 focus words and think of an example AND a non-example for each.'],
+            ['9. Mini Story', 'Tell a 3-sentence bedtime story using at least 2 words from the box above.'],
+          ]
+          : [
+            ['1. Tap & Slide', 'Tap one finger for each sound in "' + w1 + '", then slide your finger to blend it.'],
+            ['2. Rainbow Write', 'Write 3 focus words in 2 different colors, underlining the tricky spelling pattern.'],
+            ['3. Clap the Beats', 'Clap and count the syllables in "' + w2 + '" and 3 more focus words.'],
+            ['4. Rhyme Relay', 'Take turns naming 3 rhyming words (real or silly!) for a focus word.'],
+            ['5. Free Choice ★', 'Teach a family member how to sound out your favorite word this week!'],
+            ['6. Kitchen Word Hunt', 'Find 2 objects around home that start or end with the same sound as "' + w1 + '".'],
+            ['7. Paper-Tile Build', 'Write letters on scrap squares and scramble/rebuild 3 focus words.'],
+            ['8. Flashlight Read', 'Read the focus word bank aloud in a cozy spot with a lamp or flashlight.'],
+            ['9. Story Sentence', 'Pick 2 focus words and say one fun sentence out loud together.'],
+          ];
+
+      var focusHtml = focusWords.length
+        ? focusWords.map(function (w) { return '<span class="chip">' + escStHtml(w) + '</span>'; }).join(' ')
+        : '<span class="chip">Review this week&rsquo;s trail list</span>';
+      var cellsHtml = activities.map(function (act, idx) {
+        return '<article class="choice-cell" data-st-choice-cell="' + (idx + 1) + '">'
+          + '<div class="cc-top"><strong>' + escStHtml(act[0]) + '</strong><span class="chk-circle" aria-hidden="true"></span></div>'
+          + '<p>' + escStHtml(act[1]) + '</p>'
+          + '</article>';
+      }).join('\n');
+
+      bodyHtml = '<p class="explorer-line">Explorer: ____________________________________ &nbsp;&nbsp; Week of: ______________________</p>\n'
+        + '<section class="focus-bar"><span class="focus-lbl">This Week&rsquo;s Focus Items:</span> <div class="chips">' + focusHtml + '</div></section>\n'
+        + '<section class="choice-grid" data-st-choice-grid="1">\n' + cellsHtml + '\n</section>';
+    }
+
+    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+      + '<meta http-equiv="Content-Security-Policy" content="' + csp + '">\n'
+      + '<meta name="referrer" content="no-referrer">\n'
+      + '<title>' + escStHtml(titleBase) + ' — Pick Any 3 Family Choice Board</title>\n'
+      + '<style>'
+      + 'body{margin:0;padding:14px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1b2822;background:#f7f4ec;line-height:1.35;}'
+      + '.sheet{max-width:860px;margin:0 auto;background:#fffdf9;border:2px solid #1f5c43;border-radius:12px;padding:16px 20px;}'
+      + '.kicker{margin:0;font-size:.74rem;text-transform:uppercase;letter-spacing:.07em;color:#1f5c43;font-weight:700;}'
+      + 'h1{margin:4px 0 4px;font-size:1.28rem;color:#164533;}'
+      + '.meta{margin:0 0 10px;font-size:.84rem;color:#4f5c52;}'
+      + '.explorer-line{margin:0 0 10px;font-size:.88rem;font-weight:600;color:#164533;}'
+      + '.focus-bar{background:#f2f7f4;border:1px solid #c3d9ce;border-radius:8px;padding:8px 12px;margin-bottom:12px;}'
+      + '.focus-lbl{display:block;font-size:.76rem;text-transform:uppercase;letter-spacing:.05em;font-weight:700;color:#1f5c43;margin-bottom:5px;}'
+      + '.chips{display:flex;flex-wrap:wrap;gap:6px;}'
+      + '.chip{display:inline-block;padding:2px 9px;border-radius:999px;background:#fff;border:1px solid #1f5c43;font-weight:700;font-size:.86rem;color:#164533;}'
+      + '.choice-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}'
+      + '.choice-cell{background:#fff;border:2px solid #8ea096;border-radius:10px;padding:10px 11px;min-height:112px;break-inside:avoid;page-break-inside:avoid;}'
+      + '.cc-top{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:5px;}'
+      + '.cc-top strong{font-size:.88rem;color:#164533;}'
+      + '.chk-circle{display:inline-block;width:16px;height:16px;border-radius:50%;border:2px solid #1f5c43;flex:none;}'
+      + '.choice-cell p{margin:0;font-size:.82rem;color:#27382f;}'
+      + '.card.empty{background:#fff;border:1px solid #cfc6b4;border-radius:10px;padding:12px 14px;}'
+      + '.foot{margin:10px 0 0;font-size:.76rem;color:#4f5c52;}'
+      + '@media print{body{background:#fff;padding:0;}.sheet{border-color:#164533;padding:10px 14px;}.choice-cell{border-color:#444;}}'
+      + '</style>\n</head>\n<body>\n<main class="sheet" data-st-home-menu="1" data-st-home-subject="' + escStHtml(dominantSubj) + '">\n'
+      + '<p class="kicker">Wordwright&rsquo;s Cottage &amp; Story Trail &middot; Screen-Free Family Practice</p>\n'
+      + '<h1>Pick Any 3 This Week! &mdash; ' + escStHtml(titleBase) + '</h1>\n'
+      + '<p class="meta">9 gentle 5-minute activities &middot; Check the circle as you complete any 3 squares &middot; Zero student names pre-filled.</p>\n'
+      + bodyHtml + '\n'
+      + '<p class="foot">Offline 1-page family home-practice choice board &middot; Zero student PII.</p>\n'
+      + '</main>\n</body>\n</html>';
   }
   // Preserve prior responses, but keep known legacy scoring problems out
   // of automatic next steps. Sessions and saved teacher bundles use this path.
@@ -3005,6 +5282,10 @@
         : sessionObj.items.some(function (it) { return /^vocab_/.test(it.activity); }) ? 'vocab' : 'phonics';
     }
     if (storyStep(sessionObj, raw.trailStep)) sessionObj.trailStep = storyStep(sessionObj, raw.trailStep);
+    var finTrailUdl = cleanTrailUdl(raw.trailUdl || raw.trailMeta, raw.udl || raw.udlPrefs);
+    if (finTrailUdl) sessionObj.trailUdl = finTrailUdl;
+    var finTrailComp = cleanTrailCompanion(raw.trailMeta, raw);
+    if (finTrailComp) sessionObj.trailCompanion = finTrailComp;
     if (raw.pathwayDomain === 'math' || raw.pathwayDomain === 'reading' || raw.pathwayDomain === 'typing') sessionObj.pathwayDomain = raw.pathwayDomain;
     if (raw.domain === 'typing' || raw.domain === 'math' || raw.domain === 'reading' || raw.domain === 'stem' || raw.domain === 'mixed') sessionObj.domain = raw.domain;
     var rawMaxPwStep = (raw.pathwayDomain === 'math' || sessionObj.domain === 'math' || /math-pathway/i.test(sessionObj.packetId || '')) ? 20 : 16;
@@ -3202,6 +5483,10 @@
     if (s.trailSubject && storySubject(s)) cleanBase.trailSubject = storySubject(s);
     var step = storyStep(cleanBase, s.trailStep || (s.trailMeta && s.trailMeta.step));
     if (step) cleanBase.trailStep = step;
+    var cleanUdl = cleanTrailUdl(s.trailUdl || s.trailMeta, s.udl || s.udlPrefs);
+    if (cleanUdl) cleanBase.trailUdl = cleanUdl;
+    var cleanComp = cleanTrailCompanion(s.trailMeta, s);
+    if (cleanComp) cleanBase.trailCompanion = cleanComp;
     var cleanMaxPwStep = (s.pathwayDomain === 'math' || cleanBase.domain === 'math' || /math-pathway/i.test(cleanBase.packetId || '')) ? 20 : 16;
     if (whole(s.pathwayStep, cleanMaxPwStep)) cleanBase.pathwayStep = whole(s.pathwayStep, cleanMaxPwStep);
     if (s.pathwayDomain === 'math' || s.pathwayDomain === 'reading' || s.pathwayDomain === 'typing') cleanBase.pathwayDomain = s.pathwayDomain;
@@ -14396,7 +16681,7 @@
     groupLiteracyScaffoldReport: groupLiteracyScaffoldReport, groupLiteracyScaffoldCsv: groupLiteracyScaffoldCsv,
     comprehensionDiReport: comprehensionDiReport, comprehensionDiCsv: comprehensionDiCsv,
     groupComprehensionDiReport: groupComprehensionDiReport, groupComprehensionDiCsv: groupComprehensionDiCsv,
-    secondaryPlacement: secondaryPlacement, storyTrailReport: storyTrailReport, buildStoryTrailReteachDraft: buildStoryTrailReteachDraft,
+    secondaryPlacement: secondaryPlacement, storyTrailReport: storyTrailReport, buildStoryTrailReteachDraft: buildStoryTrailReteachDraft, buildStoryTrailSkillGroups: buildStoryTrailSkillGroups, buildStoryTrailMasteryMatrix: buildStoryTrailMasteryMatrix, exportStoryTrailMatrixCsv: exportStoryTrailMatrixCsv, buildStoryTrailTrendSummary: buildStoryTrailTrendSummary, buildPrintableStoryTrailReportHtml: buildPrintableStoryTrailReportHtml, buildPrintableRotationPlanHtml: buildPrintableRotationPlanHtml, buildPrintableCertificateHtml: buildPrintableCertificateHtml, buildProgressNoteDrafts: buildProgressNoteDrafts, buildPrintableCaregiverNoteHtml: buildPrintableCaregiverNoteHtml, buildPrintableUdlSupportsLogHtml: buildPrintableUdlSupportsLogHtml, buildPrintableClassOverviewHtml: buildPrintableClassOverviewHtml, buildPrintableConferenceSheetHtml: buildPrintableConferenceSheetHtml, filterStoryTrailSessions: filterStoryTrailSessions, buildStoryTrailSummaryCsv: buildStoryTrailSummaryCsv, buildSkillGrowthComparison: buildSkillGrowthComparison, buildReteachMiniLessonHtml: buildReteachMiniLessonHtml, buildExecutiveBriefHtml: buildExecutiveBriefHtml, buildPrintableProgressTrackerHtml: buildPrintableProgressTrackerHtml, buildCohortTrendSheetHtml: buildCohortTrendSheetHtml, buildHomePracticeMenuHtml: buildHomePracticeMenuHtml,
     readingNotices: readingNotices,
     secondaryLiteracyReport: secondaryLiteracyReport, secondaryLiteracyNoteText: secondaryLiteracyNoteText, secondaryLiteracyProfileHtml: secondaryLiteracyProfileHtml,
     groupSecondaryLiteracyReport: groupSecondaryLiteracyReport, groupSecondaryLiteracyCsv: groupSecondaryLiteracyCsv, groupSecondaryLiteracyBriefText: groupSecondaryLiteracyBriefText, groupSecondaryLiteracyPrintHtml: groupSecondaryLiteracyPrintHtml,

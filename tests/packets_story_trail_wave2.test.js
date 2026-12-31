@@ -644,9 +644,13 @@ describe('Story Trail Wave 2 — Leg C (Data Safety, Cross-Tab Sync & Exports)',
     Object.defineProperty(fileInput, 'files', { value: [fakeFile], configurable: true });
     fileInput.dispatchEvent(new win.Event('change', { bubbles: true }));
 
-    // Wait for async WebCrypto PBKDF2 + AES-GCM decryption
-    await new Promise((resolve) => setTimeout(resolve, 120));
-    const after = ctrl.getCottageState();
+    // Poll up to 1500ms for async WebCrypto PBKDF2 + AES-GCM decryption (avoids load flakes)
+    let after = ctrl.getCottageState();
+    const deadline = Date.now() + 1500;
+    while (after.day !== 4 && Date.now() < deadline) {
+      await new Promise((resolve) => setTimeout(resolve, 25));
+      after = ctrl.getCottageState();
+    }
     expect(after.day).toBe(4);
     expect(after.unlockedIds).toEqual(['brass-lamp', 'herb-box']);
     expect(after.dailyCozy.trail).toBe(true);

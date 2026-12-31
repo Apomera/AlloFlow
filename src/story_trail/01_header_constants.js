@@ -382,6 +382,43 @@ function storyTrailModule(root) {
     { id: 'snowy-evening', label: 'Snowy Evening', skyTop: '#334663', skyBot: '#DCE4EC', hillFar: '#93A5B8', hillNear: '#C8D6E3', sunColor: '#F6E8BD', accent: '#3C5473' }
   ];
 
+  var VALLEY_WEATHER_CHOICES = [
+    { id: 'auto', label: 'Season default', moodId: '' },
+    { id: 'sunny', label: 'Sunny Breeze', moodId: 'sunny-meadow' },
+    { id: 'rainy', label: 'Cozy Rain', moodId: 'rainy-window' },
+    { id: 'snowy', label: 'Gentle Snow', moodId: 'snowy-evening' },
+    { id: 'starry', label: 'Starry Dusk', moodId: 'golden-hour' }
+  ];
+  var VALLEY_WEATHER_BY_ID = Object.create(null);
+  VALLEY_WEATHER_CHOICES.forEach(function (w) { VALLEY_WEATHER_BY_ID[w.id] = w; });
+
+  function getEffectiveValleyWeather(cottageState, defaultWeather) {
+    var st = normalizeCottageObj(cottageState);
+    var pref = st.weatherPref || 'auto';
+    if (pref !== 'auto') {
+      if (VALLEY_WEATHER_BY_ID[pref]) {
+        var choice = VALLEY_WEATHER_BY_ID[pref];
+        var mappedMood = WEATHER_MOODS.find(function (m) { return m.id === choice.moodId; }) || WEATHER_MOODS[0];
+        return Object.assign({}, mappedMood, { id: choice.id, label: choice.label, moodId: mappedMood.id });
+      }
+      var directMood = WEATHER_MOODS.find(function (m) { return m.id === pref; });
+      if (directMood) return Object.assign({}, directMood, { moodId: directMood.id });
+    }
+    if (defaultWeather && typeof defaultWeather === 'object' && defaultWeather.label) {
+      return Object.assign({}, defaultWeather, { moodId: defaultWeather.moodId || defaultWeather.id || WEATHER_MOODS[0].id });
+    }
+    if (typeof defaultWeather === 'string' && defaultWeather) {
+      if (VALLEY_WEATHER_BY_ID[defaultWeather] && defaultWeather !== 'auto') {
+        var dc = VALLEY_WEATHER_BY_ID[defaultWeather];
+        var dm = WEATHER_MOODS.find(function (m) { return m.id === dc.moodId; }) || WEATHER_MOODS[0];
+        return Object.assign({}, dm, { id: dc.id, label: dc.label, moodId: dm.id });
+      }
+      var byStr = WEATHER_MOODS.find(function (m) { return m.id === defaultWeather; });
+      if (byStr) return Object.assign({}, byStr, { moodId: byStr.id });
+    }
+    return Object.assign({}, WEATHER_MOODS[0], { moodId: WEATHER_MOODS[0].id });
+  }
+
   var RECORDED_BOOK_IDS = ['oren', 'mina', 'bram', 'tessa'];
   var RECORDED_READ_IDS = ['read1', 'read2', 'read3'];
   var ALL_READ_IDS = ['read1', 'read2', 'read3', 'read4', 'read5', 'read6', 'read7', 'read8', 'read9',
@@ -651,6 +688,7 @@ function storyTrailModule(root) {
   var SENTENCE_SCENE_LINES = [5, 2, 3, 0, 0, 3, 1, 4, 2, 2, 3, 3, 2, 4, 5];
   function isRecordedReadId(id) { return RECORDED_READ_IDS.indexOf(id) >= 0; }
   function isExtendedReadId(id) { return /^read[4-9]$/.test(String(id || '')); }
+  function isExtendedMathSentId(id) { return /^(?:math1[3-8]|sentence1[0-5])$/.test(String(id || '')); }
   // These passages come from other Packets pages, and they play the same
   // recordings. A number is a Pathway mini-book step. A name is a comprehension
   // passage, whose chosen sentences are in packets_story_trail_comp_reads.js.
@@ -3147,6 +3185,20 @@ function storyTrailModule(root) {
     weight: 'how heavy an object feels on a scale'
   };
 
+  var WORD_CLUES_AUDIO_LINES = {};
+  Object.keys(WORD_CLUES).forEach(function (wk) {
+    var clue = String(WORD_CLUES[wk] || '').trim();
+    if (!clue || PROTO_BLOCK[wk]) return;
+    var tail = /[.!?]$/.test(clue) ? '' : '.';
+    WORD_CLUES_AUDIO_LINES['rd:' + wk] = 'Riddle: ' + clue + tail;
+  });
+  function getWordClueAudioKey(word) {
+    var wk = cleanStr(word || '', 32).toLowerCase();
+    if (!wk || PROTO_BLOCK[wk]) return '';
+    var k = 'rd:' + wk;
+    return Object.prototype.hasOwnProperty.call(WORD_CLUES_AUDIO_LINES, k) ? k : '';
+  }
+
   // Short, original read-backs. They are revealed only after the response.
   var TRAIL_LINES = {
     sack:'I put the apples in a sack.',
@@ -4328,6 +4380,7 @@ function storyTrailModule(root) {
     if (!doc || !containerEl) return [];
     while (containerEl.firstChild) containerEl.removeChild(containerEl.firstChild);
     var showDots = !!(opts && opts.syllableDots);
+    var tagReadClues = !!(opts && opts.tagReadClues);
     var text = String(sentenceText == null ? '' : sentenceText);
     var parts = text.split(KARAOKE_WORD_SPLIT_RE);
     var spans = [];
@@ -4342,6 +4395,10 @@ function storyTrailModule(root) {
           sp.className = 'st-read-tok';
           sp.setAttribute('data-st-tok-idx', String(tokIdx));
           sp.setAttribute('data-st-tok-word', norm);
+          if (tagReadClues) {
+            var rTok = classifyReadingStoryToken(part);
+            if (rTok) sp.setAttribute('data-st-read-token', rTok);
+          }
           sp.textContent = showDots ? formatWordWithSyllableDots(part) : part;
           containerEl.appendChild(sp);
           spans.push(sp);
@@ -5117,6 +5174,27 @@ function storyTrailModule(root) {
     return null;
   }
 
+  var STORY_GLOSSARY_AUDIO_LINES = {};
+  Object.keys(STORY_GLOSSARY).forEach(function (wk) {
+    var entry = STORY_GLOSSARY[wk];
+    if (!entry || !entry.def || PROTO_BLOCK[wk]) return;
+    var defTxt = String(entry.def).trim();
+    if (!defTxt) return;
+    var tail = /[.!?]$/.test(defTxt) ? '' : '.';
+    STORY_GLOSSARY_AUDIO_LINES['gl:' + wk] = wk + '. ' + defTxt + tail;
+  });
+  function getStoryGlossaryAudioKey(word) {
+    var clean = normalizeWordToken(word);
+    if (!clean || PROTO_BLOCK[clean]) return '';
+    var direct = 'gl:' + clean;
+    if (Object.prototype.hasOwnProperty.call(STORY_GLOSSARY_AUDIO_LINES, direct)) return direct;
+    var hit = lookupStoryGlossaryEntry(clean);
+    if (hit && hit.word && Object.prototype.hasOwnProperty.call(STORY_GLOSSARY_AUDIO_LINES, 'gl:' + hit.word)) {
+      return 'gl:' + hit.word;
+    }
+    return '';
+  }
+
   function collectPassageGlossaryEntries(sentences, maxCount) {
     var limit = (typeof maxCount === 'number' && maxCount > 0) ? Math.min(10, Math.floor(maxCount)) : 5;
     var list = Array.isArray(sentences) ? sentences : (typeof sentences === 'string' ? [sentences] : []);
@@ -5175,13 +5253,16 @@ function storyTrailModule(root) {
     defP.appendChild(doc.createTextNode(entry.def));
     copyWrap.appendChild(defP);
     card.appendChild(copyWrap);
-    if (typeof o.playPhrase === 'function') {
-      var hearDefBtn = htmlEl(doc, 'button', 'st-audio-btn st-word-helper-hear-def', 'Hear meaning');
+    if (typeof o.playGlossary === 'function' || typeof o.playPhrase === 'function') {
+      var hearDefBtn = htmlEl(doc, 'button', 'st-audio-btn st-word-helper-hear-def st-glossary-hear-btn', 'Hear meaning');
       hearDefBtn.type = 'button';
       hearDefBtn.setAttribute('data-st-practice', 'word-help-hear-def');
+      hearDefBtn.setAttribute('data-st-read-glossary', '1');
+      hearDefBtn.setAttribute('data-st-glossary-key', 'gl:' + entry.word);
       hearDefBtn.setAttribute('aria-label', 'Hear meaning of ' + entry.word);
       hearDefBtn.addEventListener('click', function () {
-        o.playPhrase(entry.def, hearDefBtn);
+        if (typeof o.playGlossary === 'function') o.playGlossary(entry, hearDefBtn);
+        else o.playPhrase(entry.def, hearDefBtn);
       });
       card.appendChild(hearDefBtn);
     }
@@ -5286,7 +5367,76 @@ function storyTrailModule(root) {
       if (Array.isArray(syls) && syls.length >= 2 && typeof o.appendSyllableButtons === 'function') {
         o.appendSyllableButtons(bodyEl, cleanWord);
       }
-      appendWordGlossaryCard(doc, bodyEl, cleanWord, { playPhrase: o.playPhrase });
+      var deepMorph = getMorphParts(cleanWord);
+      var deepLang = typeof o.getHomeLang === 'function' ? cleanStr(o.getHomeLang(), 12).toLowerCase() : cleanStr(o.homeLang || '', 12).toLowerCase();
+      var deepCog = deepLang ? lookupVocabCognate(cleanWord, deepLang) : null;
+      var deepMouth = lookupArticulationCue(cleanWord);
+      var deepRhymes = getWordFamilyFriends(cleanWord, 4);
+      var deepWeb = getVocabWordWeb(cleanWord);
+      var deepSylTypes = getWordSyllableAnalysis(cleanWord);
+      if ((deepMorph && deepMorph.length >= 2) || deepCog || deepMouth || deepRhymes || deepWeb || (deepSylTypes && deepSylTypes.length > 0)) {
+        var deepPanel = htmlEl(doc, 'div', 'st-word-deep-panel');
+        deepPanel.setAttribute('data-st-word-deep', '1');
+        if (deepSylTypes && deepSylTypes.length > 0) {
+          var deepSylTypeEl = buildSyllableTypeStripEl(doc, deepSylTypes);
+          if (deepSylTypeEl) deepPanel.appendChild(deepSylTypeEl);
+        }
+        if (deepMorph && deepMorph.length >= 2) {
+          var morphBox = buildInteractiveMorphPartsEl(doc, deepMorph, {
+            wrapperClass: 'st-word-deep-meta st-morph-parts',
+            wrapperAttr: 'data-st-word-morph',
+            playMorpheme: o.playMorpheme,
+            onSelect: function (part, gloss) {
+              if (typeof o.announce === 'function' && gloss) o.announce(gloss);
+            }
+          });
+          if (morphBox) deepPanel.appendChild(morphBox);
+        }
+        if (deepCog) {
+          var cogChip = htmlEl(doc, 'span', 'st-word-cognate-chip', 'Cognate (' + deepCog.label + '): ' + deepCog.cognate);
+          cogChip.setAttribute('data-st-word-cognate', '1');
+          cogChip.setAttribute('data-st-cognate-word', cleanWord.toLowerCase());
+          cogChip.setAttribute('lang', deepCog.lang);
+          deepPanel.appendChild(cogChip);
+          var deepCogBtn = buildCognateHearBtn(doc, cleanWord, o.playCognate);
+          if (deepCogBtn) deepPanel.appendChild(deepCogBtn);
+        }
+        if (deepMouth) {
+          var mCard = htmlEl(doc, 'div', 'st-mouth-cue');
+          mCard.setAttribute('data-st-mouth-cue', deepMouth.key);
+          mCard.setAttribute('data-st-mouth-audio', deepMouth.audioKey);
+          var mTxt = htmlEl(doc, 'p', 'st-word-deep-meta');
+          mTxt.appendChild(htmlEl(doc, 'strong', '', deepMouth.label + ': '));
+          mTxt.appendChild(doc.createTextNode(deepMouth.text));
+          mCard.appendChild(mTxt);
+          var mBtn = htmlEl(doc, 'button', 'st-audio-btn', 'Hear mouth tip');
+          mBtn.type = 'button';
+          mBtn.setAttribute('data-st-hear-mouth', deepMouth.audioKey);
+          mBtn.addEventListener('click', function () {
+            if (typeof o.playMouthCue === 'function') o.playMouthCue(deepMouth, mBtn);
+            else if (typeof o.playPhrase === 'function') o.playPhrase(deepMouth.text, mBtn);
+          });
+          mCard.appendChild(mBtn);
+          deepPanel.appendChild(mCard);
+        }
+        if (deepRhymes) {
+          var deepRhymeEl = buildWordFamilyStripEl(doc, deepRhymes, {
+            playWord: o.playWord,
+            announce: o.announce,
+            onFamHook: o.onFamHook
+          });
+          if (deepRhymeEl) deepPanel.appendChild(deepRhymeEl);
+        }
+        if (deepWeb) {
+          var deepWebEl = buildVocabWordWebEl(doc, deepWeb, {
+            playWord: o.playWord,
+            announce: o.announce
+          });
+          if (deepWebEl) deepPanel.appendChild(deepWebEl);
+        }
+        bodyEl.appendChild(deepPanel);
+      }
+      appendWordGlossaryCard(doc, bodyEl, cleanWord, { playPhrase: o.playPhrase, playGlossary: o.playGlossary });
       if (!hasAudio) {
         var note = htmlEl(doc, 'p', 'st-word-helper-note st-word-fallback', UDL_STUDIO_COPY.wordHelp.fallbackPrefix + shown + UDL_STUDIO_COPY.wordHelp.fallbackSuffix);
         note.setAttribute('data-st-word-fallback', '1');
@@ -5808,7 +5958,7 @@ function storyTrailModule(root) {
       }
       var syls = typeof o.getWordSyllables === 'function' ? o.getWordSyllables(cleanWord) : null;
       if (Array.isArray(syls) && syls.length >= 2 && typeof o.appendSyllableButtons === 'function') o.appendSyllableButtons(trayBody, cleanWord);
-      appendWordGlossaryCard(doc, trayBody, cleanWord, { playPhrase: o.playPhrase });
+      appendWordGlossaryCard(doc, trayBody, cleanWord, { playPhrase: o.playPhrase, playGlossary: o.playGlossary });
       if (!hasAudio) {
         var note = htmlEl(doc, 'p', 'st-word-helper-note', 'Read \u201C' + (displayWord || cleanWord) + '\u201D together, sound by sound.');
         note.setAttribute('data-st-word-fallback', '1');
@@ -7502,6 +7652,12 @@ function storyTrailModule(root) {
       onBlendAll: o.onBlendAll,
       getWordSyllables: o.getWordSyllables,
       appendSyllableButtons: o.appendSyllableButtons,
+      getHomeLang: o.getHomeLang,
+      homeLang: o.homeLang,
+      playMouthCue: o.playMouthCue,
+      playGlossary: o.playGlossary,
+      playMorpheme: o.playMorpheme,
+      playCognate: o.playCognate,
       wireRovingArrowKeys: o.wireRovingArrowKeys,
       announce: o.announce,
       onToggle: function (on) {
@@ -8992,7 +9148,7 @@ function storyTrailModule(root) {
       id === 'oren' ? b.b + ' + ___ = 10' : clockName(clock.step);
     var diagram = '';
     if (doc && typeof doc.createElementNS === 'function') {
-      var image = villageDiagram(doc,t,clock ? clock.step : 0,!!clock);
+      var image = villageDiagram(doc,t,clock ? clock.step : 0,!!clock,{ staticClock: true, staticRuler: true, staticSeq: true });
       image.setAttribute('width','156');
       image.setAttribute('height',clock ? '84' : '64');
       diagram = sanitizeSvgMarkup(serializeSvgNode(image));
@@ -10503,6 +10659,59 @@ function storyTrailModule(root) {
     return STORY_BADGES.filter(function (b) { return kept[b.id] || b.test(st, total); }).map(function (b) {
       return { id: b.id, label: b.label, desc: b.desc };
     });
+  }
+
+  function getNextBadgeMilestones(cottageState, limit) {
+    var st = normalizeCottageObj(cottageState);
+    var totalPlaced = countAllPlaced(st.placed);
+    var kept = Object.create(null);
+    (st.earnedBadgeIds || []).forEach(function (id) { if (VALID_BADGE_IDS[id]) kept[id] = true; });
+    var maxItems = (typeof limit === 'number' && isFinite(limit)) ? Math.max(0, Math.floor(limit)) : 2;
+    var earnedCount = 0;
+    var unearned = [];
+    STORY_BADGES.forEach(function (b, idx) {
+      var isEarned = !!(kept[b.id] || b.test(st, totalPlaced));
+      if (isEarned) {
+        earnedCount += 1;
+        return;
+      }
+      var progText = typeof b.progress === 'function' ? String(b.progress(st, totalPlaced) || '') : '';
+      var m = progText.match(/(\d+)\s*\/\s*(\d+)/);
+      var done = m ? Math.max(0, Number(m[1]) || 0) : 0;
+      var total = m ? Math.max(1, Number(m[2]) || 1) : 1;
+      if (done > total) done = total;
+      var ratio = done / total;
+      var pct = Math.round(ratio * 100);
+      unearned.push({
+        id: b.id,
+        label: b.label,
+        desc: b.desc,
+        done: done,
+        total: total,
+        pct: pct,
+        _ratio: ratio,
+        _idx: idx
+      });
+    });
+    unearned.sort(function (a, b) {
+      if (b._ratio !== a._ratio) return b._ratio - a._ratio;
+      return a._idx - b._idx;
+    });
+    var next = unearned.slice(0, maxItems).map(function (item) {
+      return {
+        id: item.id,
+        label: item.label,
+        desc: item.desc,
+        done: item.done,
+        total: item.total,
+        pct: item.pct
+      };
+    });
+    return {
+      earnedCount: earnedCount,
+      totalCount: STORY_BADGES.length,
+      next: next
+    };
   }
 
   function buildErrandStoryRecap(summary, runObj, cottageState) {

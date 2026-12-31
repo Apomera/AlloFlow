@@ -338,9 +338,9 @@ describe('Story Trail Wave 3 Phase 2: 139 Gemini Aoede static clips, offline bri
       expect(kokoroBank.cueVoices[k]).toBe('Gemini Aoede');
     });
 
-    // 74 companion/weather/visitor tip clips + 32 biome notes = 106 in lazy pack
-    expect(Object.keys(companionPack.companion || {})).toHaveLength(106);
-    expect(Object.keys(kokoroBank.companion || {})).toHaveLength(106);
+    // 74 companion/weather/visitor tip clips + 32 biome notes + 24 Wave 6 + 38 Wave 7 + 30 Wave 14 = 198 in lazy pack
+    expect(Object.keys(companionPack.companion || {})).toHaveLength(198);
+    expect(Object.keys(kokoroBank.companion || {})).toHaveLength(198);
     ['quip:pip:0', 'quip:barnaby:7', 'weather:pip:sunny-meadow', 'weather:clover:snowy-evening', 'tip:oren:phonics', 'tip:cora:math'].forEach((k) => {
       expect(kokoroBank.companion[k], 'missing companion clip ' + k).toMatch(audioRe);
     });
@@ -427,14 +427,14 @@ describe('Story Trail Wave 3 Phase 2: 139 Gemini Aoede static clips, offline bri
     dirBtn.click();
     expect(played[played.length - 1]).toBe(kokoroBank.cues.st_dir_vocab_build);
 
-    // Standalone HTML subsets ONLY active companion (8 quips + 1 weather) + 1 visitor tip = 10 companion clips,
+    // Standalone HTML subsets ONLY active companion (8 quips + 1 weather + 3 biome) + 1 visitor tip + 4 retell + 3 breath + 3 active visitor valley echoes = 23 companion clips,
     // subject-scoped st_dir_* cues, and active lesson vocabDefs/Examples — zero speechSynthesis tokens
     const standalone = api.buildStandaloneStoryTrailHtml({ subject: 'vocab', words: 'unhappy, microscope', seed: 'w3-sa-sub' });
     expect(/speechSynthesis|SpeechSynthesisUtterance/.test(standalone)).toBe(false);
     const m = standalone.match(/window\.AlloPacketStoryTrailVoices=(\{.*?\});/);
     expect(m).toBeTruthy();
     const emb = JSON.parse(m[1]);
-    expect(Object.keys(emb.companion)).toHaveLength(13);
+    expect(Object.keys(emb.companion)).toHaveLength(23);
     expect(emb.cues.st_dir_vocab_word).toBeTruthy();
     expect(emb.cues.st_bridge_listen).toBeUndefined();
     expect(emb.cues.st_dir_math_missing).toBeUndefined();

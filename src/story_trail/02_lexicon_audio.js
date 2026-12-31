@@ -5,6 +5,9 @@
     sounds: 'packets_story_trail_sounds.js',
     companion: 'packets_story_trail_companion.js',
     examples: 'packets_story_trail_examples.js',
+    vocab_apply: 'packets_story_trail_vocab_apply.js',
+    riddles: 'packets_story_trail_riddles.js',
+    glossary: 'packets_story_trail_glossary.js',
     listening: 'packets_story_trail_listening.js',
     listening_ext: 'packets_story_trail_listening_ext.js',
     books: 'packets_story_trail_books.js',
@@ -7499,3 +7502,1791 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
   };
   var TRAIL_LEXICON = "bat bag cab can cap cat dad fan gap had ham hat jam lab lad lap mad man map mat nap pad pan pat rag ram ran rap rat sad sag sap sat tab tag tan tap van wag yam zap bed beg bet den fed get hen jet led leg let men met net peg pen pet red set ten vet web wet yes bib big bin bit dig dim dip fig fin fit gig hid him hip jig kid kit lid lip lit mix pig pin pit rib rid rig rim rip sip sit six tin tip wig win zip bog box cob cod cot dog dot fog fox got hog hop hot job jog jot log lot mob mop nod not pod pop rob rod rot sob top tot bud bug bun bus cub cup cut dug fun gum hub hug hum hut jug mud mug nut pug pup rub rug run rut sub sum sun tub tug back bang bath buck cash chat check chick chin chip chop chum deck dish dock duck fang fish hang hash hush inch king lack lash lick lock long luck mash math much mush neck pack path peck pick puck quack quick quit quiz rack rang rash rich ring rock rush sack sang sash shed shin ship shock shop shut sick sing sock song such tack tang than that them then thin thing this thud tick tuck wash when which whim whiz wick wing wish with yell batch catch ditch fetch hatch hitch latch match notch patch pitch watch badge bridge dodge edge fudge hedge judge ledge lodge ridge wedge band bend best black blend blob blot brag brim bump camp clam clap clip clog club crab crag crib crop damp dent desk drag drip drop drum dust fast flag flap flat flip flop frog gift glad grab grid grin grip grit gust hand help hint jump lamp land last left lend lift limp list lost lump mask mast melt mend milk mint mist must nest next past plan plop plug plum plus pond post pump ramp rent rest rust sand self send sent silk skim skin skip slam slap sled slid slim slip slop slot slug smog snap snip snug soft spin spot stag stem step stop stub stun swim task tend tent test text tram trap trim trip trot twig twin vast vest went west wind wink wisp zest brick bring brush chest clamp clash cramp crash crisp crust draft drift flash fling flock fresh frost grant grasp plush print scrap scrub shelf shift shrug slant sleep sling smash smell snack spell spend spent spill splash split stack stamp stand stick sting strap strip stuck stump swing thank thick think track trash trick truck trunk trust twist bake base bike bite bone cake came cane cape care case cave code cone cope cube cute date dime dine dive dome doze face fade fake fame fate file fine five game gate gave gaze glide globe grade grape hide hike hive hole home hope hose huge joke kite lake lane late life like lime line live lone made make mane mate maze mile mine mole mope mule mute name nice nine nose note pace page pale pane pave pike pile pine pipe plane plate poke pole pose prize race rake rate rice ride ripe rise robe rode role rope rose rule safe sale same save scrape shade shake shape share shine side site size skate slide slime slope smile smoke snake spade spine spoke stage state stone stove stripe take tale tame tape theme tide tile time tone tote tribe tube tune twine vase vote wade wake wave whale white wide wipe wise woke zone bait bay beach bead beak beam bean beat bee boat boil book boom boot bow boy brain bray broom chain clay cloud clue coal coat coin cook cool couch cow cream day deep deer draw dream eat faint fear feed feel feet float foam food foot gain gray green grow hay head heal heap heat hood hoof hook how jaw jay join joy keep law lay lead leaf leak lean leap load loaf loan look loop loud low mail main may meal mean meat meet mood moon mow nail near neat need noon now oak oat oil out owl pail pain paint paw pay pea peach peak peel peep play pool proud rail rain raw ray reach read real reef road roam roar roof room root row sail saw say sea seal seam seat seed seek seem seen show slow snow soap soar soil soon sound south spray stay steam steep stow straw sway sweet tail tea teach team toad toast tool toy trail train tray treat tree true wait way weak week weep wood wool yawn zoom arch arm art bark barn bird birth born burn car card cart charm chart chirp cord cork corn curb curl dark dart dirt far farm fern firm first fork form fort fur girl hard harp her herd horn jar lark mark marsh north park part perch porch port purr scar scarf shark sharp shirt short sir skirt smart spark sport star start stir stork storm surf tar tart term third thorn torn turn twirl word work worm worn yard yarn".split(' ');
   // END generated sound index
+  var SOUND_WALL_GROUPS = [
+    {
+      id: 'short-vowels',
+      title: 'Short Vowels & Schwa',
+      items: [
+        { key: 'a', label: 'a', example: 'apple' },
+        { key: 'e', label: 'e', example: 'edge' },
+        { key: 'i', label: 'i', example: 'igloo' },
+        { key: 'o', label: 'o', example: 'otter' },
+        { key: 'u', label: 'u', example: 'umbrella' },
+        { key: 'schwa', label: '\u0259', example: 'about' }
+      ]
+    },
+    {
+      id: 'consonants',
+      title: 'Consonants',
+      items: [
+        { key: 'b', label: 'b', example: 'bat' },
+        { key: 'c', label: 'c', example: 'cat' },
+        { key: 'd', label: 'd', example: 'dog' },
+        { key: 'f', label: 'f', example: 'fan' },
+        { key: 'g', label: 'g', example: 'goat' },
+        { key: 'h', label: 'h', example: 'hat' },
+        { key: 'j', label: 'j', example: 'jam' },
+        { key: 'k', label: 'k', example: 'kite' },
+        { key: 'l', label: 'l', example: 'leaf' },
+        { key: 'm', label: 'm', example: 'map' },
+        { key: 'n', label: 'n', example: 'nest' },
+        { key: 'p', label: 'p', example: 'pig' },
+        { key: 'q', label: 'qu', example: 'queen' },
+        { key: 'r', label: 'r', example: 'rain' },
+        { key: 's', label: 's', example: 'sun' },
+        { key: 't', label: 't', example: 'top' },
+        { key: 'v', label: 'v', example: 'van' },
+        { key: 'w', label: 'w', example: 'web' },
+        { key: 'y', label: 'y', example: 'yarn' },
+        { key: 'z', label: 'z', example: 'zip' }
+      ]
+    },
+    {
+      id: 'digraphs',
+      title: 'Digraphs & Consonant Teams',
+      items: [
+        { key: 'ch', label: 'ch', example: 'chip' },
+        { key: 'sh', label: 'sh', example: 'ship' },
+        { key: 'th', label: 'th', example: 'thin' },
+        { key: 'dh', label: 'th (voiced)', example: 'this' },
+        { key: 'wh', label: 'wh', example: 'whale' },
+        { key: 'ph', label: 'ph', example: 'phone' },
+        { key: 'ck', label: 'ck', example: 'duck' },
+        { key: 'ng', label: 'ng', example: 'ring' },
+        { key: 'zh', label: 'zh', example: 'treasure' }
+      ]
+    },
+    {
+      id: 'long-vowels',
+      title: 'Long Vowels & Vowel Teams',
+      items: [
+        { key: 'ay', label: 'ay', example: 'day' },
+        { key: 'ee', label: 'ee', example: 'tree' },
+        { key: 'ie', label: 'ie', example: 'pie' },
+        { key: 'oa', label: 'oa', example: 'boat' },
+        { key: 'ue', label: 'ue', example: 'blue' },
+        { key: 'oo', label: 'oo (long)', example: 'moon' },
+        { key: 'oo_short', label: 'oo (short)', example: 'book' },
+        { key: 'aw', label: 'aw', example: 'paw' },
+        { key: 'ow', label: 'ow', example: 'cow' },
+        { key: 'oy', label: 'oy', example: 'toy' }
+      ]
+    },
+    {
+      id: 'r-controlled',
+      title: 'R-Controlled Vowels',
+      items: [
+        { key: 'ar', label: 'ar', example: 'star' },
+        { key: 'er', label: 'er', example: 'fern' },
+        { key: 'ir', label: 'ir', example: 'bird' },
+        { key: 'or', label: 'or', example: 'fork' },
+        { key: 'ur', label: 'ur', example: 'surf' },
+        { key: 'air', label: 'air', example: 'chair' },
+        { key: 'ear', label: 'ear', example: 'deer' }
+      ]
+    }
+  ];
+  var SOUND_WALL_MOUTH_FALLBACK = { dh: 'th', oo_short: 'oo' };
+  var STRETCH_BREAK_STEPS = [
+    '1. Rest your eyes \u2014 look across the room at something far away for 10 quiet seconds.',
+    '2. Roll your shoulders back and reach both arms up like a tall pine tree.',
+    '3. Shake out your hands gently and take one easy breath before continuing.'
+  ];
+  var UDL_QUICK_PROFILES = [
+    {
+      id: 'dyslexia-focus',
+      label: 'Reading Focus',
+      desc: 'Focus guide, vowel tint, wide spacing, friendly font, and 0.8\u00d7 voice pace',
+      patch: {
+        focusGuide: true,
+        vowelTint: true,
+        textSpacing: true,
+        readFont: 'friendly',
+        audioRate: 0.8,
+        slowAudio: true
+      }
+    },
+    {
+      id: 'calm-low-stim',
+      label: 'Calm & Low-Stim',
+      desc: 'Calm paper, warm dusk, reduced motion, and gentle CPA math fade',
+      patch: {
+        calm: true,
+        duskMode: true,
+        reducedMotion: true,
+        cpaFade: true
+      }
+    },
+    {
+      id: 'high-vis-audio',
+      label: 'Big & Bold Audio',
+      desc: 'Large print, wide spacing, Kokoro read-aloud voice, and sound chimes',
+      patch: {
+        largePrint: true,
+        textSpacing: true,
+        readAloud: true,
+        sound: true
+      }
+    },
+    {
+      id: 'default',
+      label: 'Reset defaults',
+      desc: 'Reset reading and sensory display settings to defaults',
+      patch: {
+        calm: false,
+        reducedMotion: false,
+        largePrint: false,
+        sound: true,
+        readAloud: false,
+        slowAudio: false,
+        audioRate: 1,
+        readFont: 'sans',
+        textSpacing: false,
+        duskMode: false,
+        boardView: false,
+        focusGuide: false,
+        vowelTint: false,
+        cpaFade: false,
+        switchScan: false,
+        scanSpeedMs: 2500
+      }
+    }
+  ];
+  var UDL_QUICK_PROFILE_BY_ID = Object.create(null);
+  UDL_QUICK_PROFILES.forEach(function (p) { UDL_QUICK_PROFILE_BY_ID[p.id] = p; });
+  function applyUdlQuickProfile(udlState, profileId) {
+    var base = normalizeUdlPrefs(udlState, false);
+    if (typeof profileId !== 'string' || PROTO_BLOCK[profileId]) return base;
+    var key = cleanStr(profileId, 32).toLowerCase();
+    var prof = UDL_QUICK_PROFILE_BY_ID[key];
+    if (!prof) return base;
+    if (key === 'default') return normalizeUdlPrefs(prof.patch, false);
+    return normalizeUdlPrefs(Object.assign({}, base, prof.patch), false);
+  }
+  var MOOD_CHECKIN_CHOICES = [
+    { id: 'ready', label: 'Ready to explore', suggestProfile: '' },
+    { id: 'curious', label: 'Feeling curious', suggestProfile: '' },
+    { id: 'steady', label: 'Need a calm pace', suggestProfile: 'calm-low-stim' },
+    { id: 'tired', label: 'Need extra helpers', suggestProfile: 'dyslexia-focus' }
+  ];
+  var MOOD_CHECKIN_BY_ID = Object.create(null);
+  MOOD_CHECKIN_CHOICES.forEach(function (m) { MOOD_CHECKIN_BY_ID[m.id] = m; });
+  function normalizeMoodCheckIn(raw) {
+    if (typeof raw !== 'string') return '';
+    var k = cleanStr(raw, 24).toLowerCase();
+    return (!k || PROTO_BLOCK[k] || !MOOD_CHECKIN_BY_ID[k]) ? '' : k;
+  }
+  function getMoodCheckInMeta(id) {
+    var k = normalizeMoodCheckIn(id);
+    return k ? MOOD_CHECKIN_BY_ID[k] : null;
+  }
+  var VILLAGE_STAMPS = [
+    { id: 'valley-walker', label: 'Valley Walker', icon: 'trail', desc: 'Walked a trail across the valley.' },
+    { id: 'sound-detective', label: 'Sound Detective', icon: 'sound', desc: 'Explored phonics sounds on a trail or Sound Story.' },
+    { id: 'word-collector', label: 'Word Collector', icon: 'word', desc: 'Collected 5 or more words in your cottage bank.' },
+    { id: 'story-reader', label: 'Story Reader', icon: 'book', desc: 'Finished a storybook or sound story from the shelf.' },
+    { id: 'math-builder', label: 'Math Builder', icon: 'math', desc: 'Built number models on a math trail.' },
+    { id: 'garden-tender', label: 'Garden Tender', icon: 'garden', desc: 'Planted or tended words in your Review Garden.' },
+    { id: 'kind-neighbor', label: 'Kind Neighbor', icon: 'neighbor', desc: 'Visited a village neighbor or shared a postcard.' },
+    { id: 'cottage-decorator', label: 'Cottage Decorator', icon: 'cottage', desc: 'Placed a keepsake or unlocked a cottage room.' }
+  ];
+  function getStickerStampbookState(cottageState) {
+    var st = normalizeCottageObj(cottageState);
+    var logArr = Array.isArray(st.log) ? st.log : [];
+    var subjArr = Array.isArray(st.lifetimeSubjects) ? st.lifetimeSubjects : [];
+    var mastered = collectMasteredWords(st);
+    var wordsExplored = Math.max(mastered.length, Array.isArray(st.lifetimeMasteredWords) ? st.lifetimeMasteredWords.length : 0);
+    var soundStoriesDone = countCompletedByPrefix(st, 'sound:');
+    var bookStoriesDone = countCompletedByPrefix(st, 'book:');
+    var earnedMap = {
+      'valley-walker': logArr.length >= 1 || Object.keys(st.visitedStops || {}).length >= 1,
+      'sound-detective': subjArr.indexOf('phonics') >= 0 || logArr.some(function (e) { return e && e.subject === 'phonics'; }) || soundStoriesDone >= 1,
+      'word-collector': wordsExplored >= 5,
+      'story-reader': (bookStoriesDone + soundStoriesDone) >= 1,
+      'math-builder': subjArr.indexOf('math') >= 0 || logArr.some(function (e) { return e && e.subject === 'math'; }),
+      'garden-tender': Array.isArray(st.reviewGarden) && st.reviewGarden.length >= 1,
+      'kind-neighbor': Object.keys(st.neighbors || {}).length >= 1 || (Array.isArray(st.lifetimeVisitors) && st.lifetimeVisitors.length >= 1) || (Array.isArray(st.crossovers) && st.crossovers.length >= 1) || (Array.isArray(st.postcards) && st.postcards.length >= 1),
+      'cottage-decorator': countAllPlaced(st.placed) >= 1 || (Array.isArray(st.unlockedIds) && st.unlockedIds.length >= 1) || isPorchUnlocked(st) || isObservatoryUnlocked(st)
+    };
+    var earnedCount = 0;
+    var stamps = VILLAGE_STAMPS.map(function (item) {
+      var isEarned = !!earnedMap[item.id];
+      if (isEarned) earnedCount += 1;
+      return {
+        id: item.id,
+        label: item.label,
+        desc: item.desc,
+        icon: item.icon,
+        earned: isEarned
+      };
+    });
+    return { earnedCount: earnedCount, totalCount: VILLAGE_STAMPS.length, stamps: stamps };
+  }
+  function buildVillageStampSvg(doc, stampItem, earned) {
+    var icon = (stampItem && stampItem.icon) || 'trail';
+    var svg = svgEl(doc, 'svg', {
+      viewBox: '0 0 64 64',
+      width: '64',
+      height: '64',
+      class: 'st-stamp-svg',
+      'aria-hidden': 'true',
+      focusable: 'false'
+    });
+    var fillBg = earned ? '#F7E7C4' : '#ECE7DC';
+    var strokeInk = earned ? '#2D5A4C' : '#8C8476';
+    var accent = earned ? '#C67D30' : '#A69F92';
+    svg.appendChild(svgEl(doc, 'circle', { cx: 32, cy: 32, r: 29, fill: fillBg, stroke: strokeInk, 'stroke-width': 2.4, class: 'st-stamp-ring' }));
+    svg.appendChild(svgEl(doc, 'circle', { cx: 32, cy: 32, r: 24, fill: 'none', stroke: accent, 'stroke-width': 1.4, 'stroke-dasharray': '3 3', class: 'st-stamp-inner' }));
+    if (icon === 'trail') {
+      svg.appendChild(svgEl(doc, 'path', { d: 'M18 45 C24 38, 28 36, 32 31 C36 26, 40 25, 45 20', fill: 'none', stroke: strokeInk, 'stroke-width': 3, 'stroke-linecap': 'round' }));
+      svg.appendChild(svgEl(doc, 'circle', { cx: 21, cy: 42, r: 3, fill: accent }));
+      svg.appendChild(svgEl(doc, 'circle', { cx: 43, cy: 22, r: 3.5, fill: accent }));
+    } else if (icon === 'sound') {
+      svg.appendChild(svgEl(doc, 'circle', { cx: 26, cy: 34, r: 6, fill: accent, stroke: strokeInk, 'stroke-width': 2 }));
+      svg.appendChild(svgEl(doc, 'path', { d: 'M36 26 Q42 32 36 38 M41 22 Q49 32 41 42', fill: 'none', stroke: strokeInk, 'stroke-width': 2.4, 'stroke-linecap': 'round' }));
+    } else if (icon === 'word') {
+      svg.appendChild(svgEl(doc, 'polygon', { points: '32,16 36,26 47,27 38,34 41,45 32,39 23,45 26,34 17,27 28,26', fill: accent, stroke: strokeInk, 'stroke-width': 1.8, 'stroke-linejoin': 'round' }));
+    } else if (icon === 'book') {
+      svg.appendChild(svgEl(doc, 'path', { d: 'M17 24 Q24 21 32 25 Q40 21 47 24 L47 42 Q40 39 32 43 Q24 39 17 42 Z', fill: '#FFFDF8', stroke: strokeInk, 'stroke-width': 2, 'stroke-linejoin': 'round' }));
+      svg.appendChild(svgEl(doc, 'line', { x1: 32, y1: 25, x2: 32, y2: 43, stroke: accent, 'stroke-width': 2 }));
+    } else if (icon === 'math') {
+      svg.appendChild(svgEl(doc, 'polygon', { points: '32,17 46,43 18,43', fill: '#FFFDF8', stroke: strokeInk, 'stroke-width': 2.2, 'stroke-linejoin': 'round' }));
+      svg.appendChild(svgEl(doc, 'circle', { cx: 32, cy: 25, r: 3, fill: accent }));
+      svg.appendChild(svgEl(doc, 'circle', { cx: 25, cy: 38, r: 3, fill: accent }));
+      svg.appendChild(svgEl(doc, 'circle', { cx: 39, cy: 38, r: 3, fill: accent }));
+    } else if (icon === 'garden') {
+      svg.appendChild(svgEl(doc, 'line', { x1: 32, y1: 45, x2: 32, y2: 26, stroke: strokeInk, 'stroke-width': 2.4, 'stroke-linecap': 'round' }));
+      svg.appendChild(svgEl(doc, 'path', { d: 'M32 36 Q22 35 21 26 Q30 26 32 36 Z', fill: accent, stroke: strokeInk, 'stroke-width': 1.6 }));
+      svg.appendChild(svgEl(doc, 'path', { d: 'M32 32 Q42 31 43 22 Q34 22 32 32 Z', fill: accent, stroke: strokeInk, 'stroke-width': 1.6 }));
+    } else if (icon === 'neighbor') {
+      svg.appendChild(svgEl(doc, 'rect', { x: 25, y: 24, width: 14, height: 18, rx: 4, fill: accent, stroke: strokeInk, 'stroke-width': 2 }));
+      svg.appendChild(svgEl(doc, 'path', { d: 'M27 24 Q32 16 37 24', fill: 'none', stroke: strokeInk, 'stroke-width': 2 }));
+      svg.appendChild(svgEl(doc, 'line', { x1: 23, y1: 42, x2: 41, y2: 42, stroke: strokeInk, 'stroke-width': 2.2, 'stroke-linecap': 'round' }));
+    } else {
+      svg.appendChild(svgEl(doc, 'polygon', { points: '32,17 47,29 17,29', fill: accent, stroke: strokeInk, 'stroke-width': 2, 'stroke-linejoin': 'round' }));
+      svg.appendChild(svgEl(doc, 'rect', { x: 21, y: 29, width: 22, height: 15, fill: '#FFFDF8', stroke: strokeInk, 'stroke-width': 2 }));
+      svg.appendChild(svgEl(doc, 'rect', { x: 29, y: 34, width: 6, height: 10, fill: accent, stroke: strokeInk, 'stroke-width': 1.5 }));
+    }
+    return svg;
+  }
+  function buildQuickStudyDeckItems(runObj, cottageState) {
+    var out = [];
+    var seen = Object.create(null);
+    var st = normalizeCottageObj(cottageState);
+    var subj = (runObj && runObj.subject) || 'phonics';
+
+    function makeCard(rawItem, cardSubj, customDef) {
+      var front = cleanStr(rawItem, 48);
+      if (!front) return;
+      var k = front.toLowerCase();
+      if (PROTO_BLOCK[k] || seen[k] || out.length >= 16) return;
+      seen[k] = true;
+
+      var kind = cardSubj || subj;
+      var pf = parseMathFact(front);
+      if (kind === 'math' || pf || trailFraction(front) || trailClock(front)) {
+        var parts = [];
+        var tip = buildMathStrategyTip(front);
+        if (tip && tip.text) parts.push(tip.text);
+        var ff = buildFactFamilyInfo(front);
+        if (ff && ff.equations && ff.equations.length) {
+          parts.push('Fact family: ' + ff.equations.slice(0, 2).map(function (eq) { return eq.text; }).join(' \u00b7 '));
+        } else if (trailFraction(front)) {
+          parts.push('Compare equal parts on a fraction strip.');
+        } else if (trailClock(front)) {
+          parts.push('Count by 5s around the clock face to read the minutes.');
+        }
+        out.push({
+          front: front,
+          back: parts.length ? parts.join(' \u2014 ') : 'Break the numbers into friendly parts to solve.',
+          audioWord: '',
+          kind: 'math'
+        });
+        return;
+      }
+
+      var backBits = [];
+      var syls = getWordSyllables(front);
+      if (Array.isArray(syls) && syls.length >= 2) backBits.push('Syllables: ' + syls.join(' \u00b7 '));
+      var morph = getMorphParts(front);
+      if (Array.isArray(morph) && morph.length >= 2) backBits.push('Word parts: ' + morph.join(' + '));
+      var def = cleanStr(customDef || lookupVocabDef(front) || '', 140);
+      if (def) {
+        backBits.push(def);
+      } else {
+        var gEntry = lookupStoryGlossaryEntry(front);
+        if (gEntry && gEntry.def) backBits.push(gEntry.def);
+        else if (typeof WORD_CLUES === 'object' && WORD_CLUES && WORD_CLUES[k]) {
+          backBits.push(WORD_CLUES[k]);
+        } else {
+          var tiles = soundTiles(front);
+          if (tiles && tiles.length) backBits.push('Sounds: ' + tiles.map(function (t) { return t.text; }).join(' \u00b7 '));
+        }
+      }
+      out.push({
+        front: front,
+        back: backBits.length ? backBits.join(' \u2014 ') : 'Say each sound smoothly and blend the whole word.',
+        audioWord: k,
+        kind: kind === 'vocab' ? 'vocab' : 'phonics'
+      });
+    }
+
+    var focusWords = (runObj && Array.isArray(runObj.words)) ? runObj.words : [];
+    focusWords.forEach(function (w) { makeCard(w, subj, ''); });
+
+    (st.reviewGarden || []).forEach(function (plant) {
+      if (plant && reviewReady(plant)) makeCard(plant.word, plant.subject, plant.def || '');
+    });
+
+    if (!out.length) {
+      ['ship', 'chip', 'chin', 'shin'].forEach(function (w) { makeCard(w, 'phonics', ''); });
+    }
+    return out;
+  }
+  function lookupSoundWallCue(phonemeKey) {
+    var k = String(phonemeKey || '').trim().toLowerCase();
+    if (!k || PROTO_BLOCK[k]) return null;
+    if (ARTICULATION_CUES[k]) return ARTICULATION_CUES[k];
+    var mapped = SOUND_WALL_MOUTH_FALLBACK[k];
+    return (mapped && ARTICULATION_CUES[mapped]) ? ARTICULATION_CUES[mapped] : null;
+  }
+
+  function getCottageJournalSummary(cottageState) {
+    var st = normalizeCottageObj(cottageState);
+    var trailsWalked = Array.isArray(st.log) ? st.log.length : 0;
+    var mastered = collectMasteredWords(st);
+    var wordsExplored = Math.max(mastered.length, Array.isArray(st.lifetimeMasteredWords) ? st.lifetimeMasteredWords.length : 0);
+    var totalStories = Object.keys(SOUND_STORIES).length + VILLAGE_VISITORS.length;
+    var storiesDone = countCompletedByPrefix(st, 'book:') + countCompletedByPrefix(st, 'sound:');
+    var earnedBadges = getEarnedStoryBadges(st);
+    var roomsUnlocked = 1
+      + (isPorchUnlocked(st) ? 1 : 0)
+      + (isObservatoryUnlocked(st) ? 1 : 0)
+      + (Array.isArray(st.morphBuilt) && st.morphBuilt.length > 0 ? 1 : 0)
+      + (st.festivalVisited ? 1 : 0);
+    var goalMeta = getTrailGoalMeta(st.trailGoal);
+    var favoriteBooks = [];
+    Object.keys(st.bookReactions || {}).forEach(function (key) {
+      var rx = getBookReactionMeta(st.bookReactions[key]);
+      if (!rx) return;
+      var title = '';
+      if (key.indexOf('book:') === 0) {
+        var vid = key.slice(5);
+        title = (TRAIL_STORIES[vid] && TRAIL_STORIES[vid].title) || vid;
+      } else if (key.indexOf('sound:') === 0) {
+        var sid = key.slice(6);
+        title = (SOUND_STORIES[sid] && SOUND_STORIES[sid].title) || sid;
+      }
+      if (title) {
+        favoriteBooks.push({ key: key, title: title, reactionId: rx.id, reactionLabel: rx.label, badge: rx.badge });
+      }
+    });
+    var zinesSaved = Array.isArray(st.zines) ? st.zines.length : 0;
+    var weatherLabel = getEffectiveValleyWeather(st).label;
+    return {
+      trailsWalked: trailsWalked,
+      wordsExplored: wordsExplored,
+      storiesDone: storiesDone,
+      totalStories: totalStories,
+      badgesEarned: earnedBadges.length,
+      totalBadges: STORY_BADGES.length,
+      roomsUnlocked: Math.min(5, roomsUnlocked),
+      totalRooms: 5,
+      activeGoalLabel: goalMeta ? goalMeta.label : '',
+      favoriteBooks: favoriteBooks,
+      zinesSaved: zinesSaved,
+      weatherLabel: weatherLabel
+    };
+  }
+
+  function buildPrintableLearnerJournalHtml(cottageState) {
+    var st = normalizeCottageObj(cottageState);
+    var sum = getCottageJournalSummary(st);
+    var earnedBadges = getEarnedStoryBadges(st);
+    var comp = COMPANION_BY_ID[st.companion] || COMPANIONS[0];
+    var stats = [
+      ['Trails walked', String(sum.trailsWalked)],
+      ['Words explored', String(sum.wordsExplored)],
+      ['Stories finished', sum.storiesDone + ' / ' + sum.totalStories],
+      ['Cottage badges', sum.badgesEarned + ' / ' + sum.totalBadges],
+      ['Spaces unlocked', sum.roomsUnlocked + ' / ' + sum.totalRooms],
+      ['Zines saved', String(sum.zinesSaved)]
+    ];
+    var statsHtml = stats.map(function (pair) {
+      return '<div class="j-stat"><span class="j-stat-val">' + escHtml(pair[1]) + '</span><span class="j-stat-lbl">' + escHtml(pair[0]) + '</span></div>';
+    }).join('');
+    var goalHtml = sum.activeGoalLabel
+      ? '<section class="j-box"><h2>My Cozy Walk Goal</h2><p class="j-goal">\u2605 ' + escHtml(sum.activeGoalLabel) + '</p></section>'
+      : '';
+    var favsHtml = sum.favoriteBooks.length
+      ? '<ul class="j-pills">' + sum.favoriteBooks.slice(0, 8).map(function (b) {
+          return '<li><strong>' + escHtml(b.title) + '</strong> \u00b7 ' + escHtml(b.reactionLabel) + '</li>';
+        }).join('') + '</ul>'
+      : '<p class="j-empty">Read a Storybook or Sound Story and stamp your favorite!</p>';
+    var badgesHtml = earnedBadges.length
+      ? '<ul class="j-pills">' + earnedBadges.slice(0, 12).map(function (b) {
+          return '<li>\u2605 ' + escHtml(b.label) + '</li>';
+        }).join('') + '</ul>'
+      : '<p class="j-empty">Walk your first trail or place a keepsake to earn your first badge!</p>';
+    var recentTitles = (st.log || []).slice(0, 4).map(function (entry) {
+      return '<li>' + escHtml(entry.title || 'Story Trail Walk') + '</li>';
+    }).join('');
+    var recentHtml = recentTitles ? '<section class="j-box"><h2>Recent Trail Walks</h2><ul class="j-pills">' + recentTitles + '</ul></section>' : '';
+    var emblemSvg = '<svg class="j-emblem" width="38" height="38" viewBox="0 0 36 36" aria-hidden="true">' +
+      '<rect x="4" y="6" width="28" height="24" rx="5" fill="#fff7e4" stroke="#0e6f5c" stroke-width="2"/>' +
+      '<path d="M18 8V28M10 13H15M10 18H15M21 13H26M21 18H26" fill="none" stroke="#0e6f5c" stroke-width="2" stroke-linecap="round"/>' +
+      '</svg>';
+    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
+      '<meta name="referrer" content="no-referrer">' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src data:; connect-src \'none\'; object-src \'none\'; form-action \'none\'; base-uri \'none\'">' +
+      '<title>My Wordwright\u2019s Cottage Journal</title><style>' +
+      '@page{margin:0.55in;}*{box-sizing:border-box;}body{margin:0;padding:18px;background:#fffdf8;color:#221c15;font-family:system-ui,-apple-system,Segoe UI,sans-serif;line-height:1.45;}' +
+      '.j-sheet{max-width:740px;margin:0 auto;padding:18px 20px;border:2px solid #0e6f5c;border-radius:16px;background:#fffdf8;}' +
+      '.j-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;border-bottom:1.5px solid #d9ccb2;padding-bottom:10px;margin-bottom:12px;}' +
+      '.j-head-left{display:flex;align-items:center;gap:10px;}' +
+      'h1{margin:0;font-size:1.42rem;color:#0e5245;}h2{margin:0 0 6px;font-size:1rem;color:#0e5245;}' +
+      '.j-meta{font-size:0.86rem;color:#4a3f32;margin:2px 0 0;}.j-explorer{font-size:0.95rem;font-weight:700;margin:8px 0 12px;}' +
+      '.j-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px;}' +
+      '.j-stat{padding:8px 10px;border:1.5px solid #d9ccb2;border-radius:10px;background:#fff8eb;text-align:center;break-inside:avoid;}' +
+      '.j-stat-val{display:block;font-size:1.22rem;font-weight:800;color:#0e5245;}.j-stat-lbl{display:block;font-size:0.8rem;color:#4a3f32;}' +
+      '.j-box{padding:10px 12px;border:1.5px solid #d9ccb2;border-radius:10px;background:#ffffff;margin-bottom:10px;break-inside:avoid;}' +
+      '.j-goal{margin:0;font-weight:700;color:#0e5245;}.j-empty{margin:0;font-size:0.88rem;color:#574b3d;font-style:italic;}' +
+      '.j-pills{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;}' +
+      '.j-pills li{padding:3px 9px;border:1px solid #bda985;border-radius:999px;background:#fff9ec;font-size:0.84rem;}' +
+      '.j-reflect{min-height:84px;border:1.5px dashed #8a7b64;border-radius:10px;padding:10px 12px;margin-top:6px;}' +
+      '.j-line{height:24px;border-bottom:1px solid #d0c3ab;}' +
+      '.j-foot{margin:10px 0 0;font-size:0.76rem;color:#5a4e40;text-align:center;}' +
+      '@media print{body{padding:0;background:#ffffff;}.j-sheet{border-color:#222222;box-shadow:none;}.j-stat,.j-box,.j-pills li{background:#ffffff;border-color:#666666;}}' +
+      '</style></head><body><main class="j-sheet">' +
+      '<header class="j-head"><div class="j-head-left">' + emblemSvg +
+      '<div><h1>My Wordwright\u2019s Cottage Journal</h1>' +
+      '<p class="j-meta">Companion: ' + escHtml(comp.name) + ' \u00b7 Valley weather: ' + escHtml(sum.weatherLabel) + '</p></div></div></header>' +
+      '<p class="j-explorer">Wordwright Explorer: ________________</p>' +
+      '<section class="j-grid" aria-label="Journey stats">' + statsHtml + '</section>' +
+      goalHtml +
+      '<section class="j-box"><h2>Favorite Story Stamps</h2>' + favsHtml + '</section>' +
+      '<section class="j-box"><h2>Earned Cottage Badges</h2>' + badgesHtml + '</section>' +
+      recentHtml +
+      '<section class="j-box"><h2>My favorite word or moment today:</h2>' +
+      '<div class="j-reflect"><div class="j-line"></div><div class="j-line"></div><div class="j-line"></div></div></section>' +
+      '<p class="j-foot">Offline keepsake journal \u2014 zero accounts, zero tracking, zero personal student info.</p>' +
+      '</main></body></html>';
+  }
+  var LISTENING_EXT_MATH_SENT_LINES = {
+    math13: ['A library cart held 20 books.', 'A helper added 15 more books to make 35, and then students checked out 12 books.', 'How many books stay on the cart?'],
+    math14: ['Oren baked 3 trays of 8 rolls (24 rolls), then baked 18 more cinnamon rolls for the morning crowd.', 'How many rolls did Oren bake in all?'],
+    math15: ['The trail crew packed 6 crates of 8 water bottles (48 bottles) and handed out 19 bottles on the ridge.', 'How many water bottles are left?'],
+    math16: ['Builders placed 30 planks on Monday and 24 on Tuesday (54 planks), then added 26 more planks for the skate ramp.', 'How many planks did they use in all?'],
+    math17: ['Two harbor boats unloaded 36 crates and 28 crates (64 crates), and trucks hauled 28 crates away.', 'How many crates are still on the pier?'],
+    math18: ['Tessa sorted 7 torn packets out of 19 so each box held 12 good seed packets.', 'She filled 4 boxes.', 'How many seed packets did Tessa pack?'],
+    sentence10: ['Felt ceiling panels help students hear clearly blank'],
+    sentence11: ['Fine-free rules bring more families in.', 'Clear replacement rules protect small branches.'],
+    sentence12: ['The crew pours smooth concrete.', 'Skaters test the ramps.'],
+    sentence13: ['Oyster reefs protect marshes.'],
+    sentence14: ['The lunch line moves quickly.', 'The crew still cleans every pan after closing.'],
+    sentence15: ['She trained a little longer each week.', 'She finished her first race calmly.']
+  };
+  Object.keys(LISTENING_EXT_MATH_SENT_LINES).forEach(function (ek) {
+    if (!LISTENING_TEXT[ek]) LISTENING_TEXT[ek] = LISTENING_EXT_MATH_SENT_LINES[ek].join(' ');
+  });
+  if (!LISTENING_TEXT.multistep) {
+    LISTENING_TEXT.multistep = 'First find the amount after the first change, then use that bar to solve the second step.';
+  }
+  function listeningExtQuestionScriptsForTask(lt) {
+    if (!lt) return [];
+    var out = [];
+    var seen = Object.create(null);
+    function pushSentence(text) {
+      var clean = String(text || '').trim();
+      if (!clean) return;
+      if (!/[.?!][\u201d"']?$/.test(clean)) clean += '.';
+      sentencesIn(clean).forEach(function (sent) {
+        if (!sent || seen[sent]) return;
+        seen[sent] = true;
+        out.push(sent);
+      });
+    }
+    if (lt.kind === 'read') {
+      pushSentence('Tell it in your own words.');
+      pushSentence('Try another sentence.');
+      (lt.data.questions || []).forEach(function (q) { pushSentence(q[1]); pushSentence(q[2]); pushSentence(q[3]); });
+      pushSentence(lt.data.retell);
+    } else if (lt.kind === 'sentence') {
+      var sd = lt.data;
+      pushSentence(sd[2]); pushSentence(sd[3]); pushSentence(sd[4]); pushSentence(sd[5]); pushSentence('Read the choices again.'); pushSentence(sd[6]);
+      pushSentence(sentenceRetellPrompt(sd[1]));
+    } else if (lt.kind === 'math') {
+      var md = lt.data, mk = md[1], ma = md[2], mop = md[3], mb = md[4], mu = md[5];
+      var mt = mop === '\u00d7' ? ma * mb : mop === '+' ? ma + mb : ma - mb;
+      pushSentence('Which calculation finds the missing amount?');
+      pushSentence(md[8]);
+      if (mk === 'equal_groups') {
+        pushSentence('Draw one group with ' + mb + ' ' + mu + '. How many times do you need that group?');
+      } else {
+        pushSentence('Are there equal groups? ' + md[8] + ' Try a different calculation.');
+        pushSentence(md[8] + (mop === '+' ? ' The result must be more than ' : ' The missing amount is less than ') + ma + '.');
+      }
+      pushSentence(md[9]);
+      pushSentence('Check the number again.');
+      pushSentence('Enter a whole number.');
+      pushSentence('Point to the missing part on the bars. Explain what ' + mt + ' ' + mu + ' means in this story.');
+      if (mk === 'multistep' && LISTENING_TEXT && LISTENING_TEXT.multistep) pushSentence(LISTENING_TEXT.multistep);
+    }
+    return out;
+  }
+  var LISTENING_EXT_QUESTION_LINES = (function () {
+    var baseSet = Object.create(null);
+    listeningQuestionScripts('all').forEach(function (s) { if (s) baseSet[s] = true; });
+    var extIds = ['read4', 'read5', 'read6', 'read7', 'read8', 'read9', 'math13', 'math14', 'math15', 'math16', 'math17', 'math18', 'sentence10', 'sentence11', 'sentence12', 'sentence13', 'sentence14', 'sentence15'];
+    var out = [];
+    var seen = Object.create(null);
+    extIds.forEach(function (id) {
+      listeningExtQuestionScriptsForTask(listeningTask(id)).forEach(function (sent) {
+        if (!sent || baseSet[sent] || seen[sent]) return;
+        seen[sent] = true;
+        out.push(sent);
+      });
+    });
+    return out;
+  })();
+  var STRATEGY_TIP_AUDIO_LINES = {
+    'strat:zero': 'Zero rule: adding or taking away zero leaves the other number the same, and any number times zero is zero.',
+    'strat:make10': 'Make ten: look for two numbers that fill one ten-frame completely to make ten.',
+    'strat:doubles': 'Doubles strategy: picture two equal groups of the same number and add them together.',
+    'strat:near_double': 'Near double: double the smaller number first, then add one more.',
+    'strat:bridge_add': 'Bridge to ten: hop up to reach a friendly ten first, then add the leftover part.',
+    'strat:bridge_sub': 'Bridge back to ten: take away just enough to land on a friendly ten, then take away the rest.',
+    'strat:count_on': 'Count on: start with the bigger number and count forward one step at a time.',
+    'strat:count_back': 'Count back or think addition: start at the known part and count up to the total.',
+    'strat:equal_groups': 'Equal groups: picture rows of the same size and skip-count row by row, or split the array into two easier facts.',
+    'strat:equal_share': 'Equal sharing: deal one dot into each tray at a time until all dots are shared equally.',
+    'strat:missing_part': 'Missing part: compare the whole bar with the known part to find what number completes the balance.',
+    'strat:fraction_parts': 'Fraction strips: check how many equal pieces make one whole, then compare the shaded lengths side by side.',
+    'strat:clock_fives': 'Clock strategy: read the short hour hand first, then skip-count around the numbers by fives for the minutes.',
+    'strat:ruler_units': 'Ruler strategy: count the equal unit spaces from the start mark to the end mark of the strip.',
+    'strat:pattern_jump': 'Pattern jump: find the exact jump between two neighboring numbers, then repeat that same jump to find the next step.',
+    'strat:short_vowel': 'Short vowel tip: tap each letter sound one at a time, then slide them smoothly together.',
+    'strat:silent_e': 'Silent E tip: the final E stays quiet and helps the earlier vowel say its long letter name.',
+    'strat:digraph': 'Digraph tip: two letters team up to make one single sound, so blend them together in one box.',
+    'strat:blend': 'Blend tip: glide smoothly from the first consonant straight into the next without adding a pause.',
+    'strat:vowel_team': 'Vowel team tip: spot the two vowels working side by side to spell one vowel sound.',
+    'strat:r_controlled': 'R-controlled vowel tip: when R follows a vowel, they team up to make one new bossy-R sound.',
+    'strat:soft_cg': 'Soft C and G tip: before E, I, or Y, C often sounds like S and G often sounds like J.',
+    'strat:affix': 'Word parts tip: peel off the prefix or suffix first, read the base word, then put the parts back together.',
+    'strat:syllable_scoop': 'Syllable scoop tip: clap each vowel beat one scoop at a time, then join the syllables smoothly.'
+  };
+  function resolveStrategyTipKey(opts) {
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var act = cleanStr(o.activity || '', 32).toLowerCase();
+    var mode = cleanStr(o.mode || '', 24).toLowerCase();
+    var expr = cleanStr(o.expr || '', 32);
+    if (act === 'math_missing' || mode === 'missing') return 'strat:missing_part';
+    if (act === 'math_fraction' || (expr && trailFraction(expr))) return 'strat:fraction_parts';
+    if (act === 'math_clock' || (expr && trailClock(expr))) return 'strat:clock_fives';
+    if (act === 'math_length') return 'strat:ruler_units';
+    if (act === 'math_sequence') return 'strat:pattern_jump';
+    if (act === 'math_bridge' || mode === 'bridge' || mode === 'bridge-solved') {
+      var bf = parseMathFact(expr);
+      return (bf && bf.op === '-') ? 'strat:bridge_sub' : 'strat:bridge_add';
+    }
+    var f = expr ? parseMathFact(expr) : null;
+    if (f) {
+      if (f.op === '+') {
+        if (f.a === 0 || f.b === 0) return 'strat:zero';
+        if (f.a + f.b === 10) return 'strat:make10';
+        if (f.a === f.b) return 'strat:doubles';
+        if (Math.abs(f.a - f.b) === 1) return 'strat:near_double';
+        if (openLineBridge(f) || computeBridgeToTen(f)) return 'strat:bridge_add';
+        return 'strat:count_on';
+      }
+      if (f.op === '-') {
+        if (f.b === 0 || f.a === f.b) return 'strat:zero';
+        if (f.a === 10 && f.b > 0 && f.b < 10) return 'strat:make10';
+        if (openLineBridge(f) || (f.a > 10 && f.answer < 10 && f.answer >= 0)) return 'strat:bridge_sub';
+        return 'strat:count_back';
+      }
+      if (f.op === '*') {
+        if (f.a === 0 || f.b === 0) return 'strat:zero';
+        if (f.a === 2 || f.b === 2) return 'strat:doubles';
+        return 'strat:equal_groups';
+      }
+      if (f.op === '/') return 'strat:equal_share';
+    }
+    var word = cleanStr(o.word || '', 32);
+    var det = word ? detectPhonicsPattern(word) : '';
+    var combined = (cleanStr(o.pattern || '', 64) + ' ' + det + ' ' + cleanStr(o.clue || '', 160)).toLowerCase();
+    if (act === 'vocab_build' || act === 'orthography' || /prefix|suffix|plural|past ending|affix|word part/.test(combined)) return 'strat:affix';
+    if (/multisyllab|syllable|scoop/.test(combined)) return 'strat:syllable_scoop';
+    if (/silent[- ]?e|vce|magic e/.test(combined)) return 'strat:silent_e';
+    if (/digraph|trigraph|consonant team/.test(combined)) return 'strat:digraph';
+    if (/r[- ]?controlled|bossy[- ]?r/.test(combined)) return 'strat:r_controlled';
+    if (/vowel team|diphthong/.test(combined)) return 'strat:vowel_team';
+    if (/soft [cg]/.test(combined)) return 'strat:soft_cg';
+    if (/blend/.test(combined)) return 'strat:blend';
+    if (/short vowel|cvc|open syllable/.test(combined)) return 'strat:short_vowel';
+    if (word && getMorphParts(word)) return 'strat:affix';
+    if (word && getWordSyllables(word)) return 'strat:syllable_scoop';
+    return '';
+  }
+  var MORPHEME_GLOSSES = {
+    'un-': 'un- means not or the opposite',
+    're-': 're- means again or back',
+    'pre-': 'pre- means before',
+    'dis-': 'dis- means not or the opposite of',
+    'in-': 'in- means not or into',
+    'mis-': 'mis- means wrongly or badly',
+    'trans-': 'trans- means across or through',
+    'sub-': 'sub- means under or below',
+    'bi-': 'bi- means two',
+    'auto-': 'auto- means self',
+    'contra-': 'contra- means against or opposite',
+    '-ful': '-ful means full of',
+    '-less': '-less means without',
+    '-able': '-able means able to be',
+    '-ible': '-ible means able to be',
+    '-ion': '-ion turns an action into a noun (the act or result)',
+    '-ation': '-ation turns an action into a noun (the process or result)',
+    '-ment': '-ment means the state or result of an action',
+    '-ness': '-ness means a state or quality',
+    '-er': '-er means a person or thing that does it (or more)',
+    '-or': '-or means a person or thing that does it',
+    '-ly': '-ly tells how something happens',
+    '-ed': '-ed shows an action happened in the past',
+    '-ing': '-ing shows an action happening now',
+    '-y': '-y means characterized by or the state of',
+    '-ical': '-ical means relating to',
+    '-ial': '-ial means having the nature of or relating to',
+    happy: 'happy is the base word (feeling glad)',
+    care: 'care is the base word (paying gentle attention)',
+    hope: 'hope is the base word (wishing for something good)',
+    view: 'view is the base word (to look or see)',
+    agree: 'agree is the base word (sharing the same idea)',
+    'new': 'new is the base word (fresh or made again)',
+    vis: 'vis is a root meaning to see',
+    micro: 'micro is a root meaning very small',
+    scope: 'scope is a root meaning an instrument for looking',
+    predict: 'predict is the base word (telling what may happen next)',
+    construct: 'construct is the base word (to build)',
+    struct: 'struct is a root meaning to build',
+    port: 'port is a root meaning to carry',
+    bio: 'bio is a root meaning life',
+    graph: 'graph is a root meaning to write or draw',
+    thermo: 'thermo is a root meaning heat or temperature',
+    meter: 'meter is a root meaning to measure',
+    chrono: 'chrono is a root meaning time',
+    log: 'log is a root meaning word, study, or order',
+    bene: 'bene is a root meaning good or well',
+    fic: 'fic is a root meaning to make or do',
+    dict: 'dict is a root meaning to say or speak',
+    spect: 'spect is a root meaning to look or watch',
+    tele: 'tele is a root meaning far away'
+  };
+  function lookupMorphemeGloss(part) {
+    var raw = cleanStr(part || '', 32).toLowerCase();
+    if (!raw || PROTO_BLOCK[raw]) return '';
+    if (Object.prototype.hasOwnProperty.call(MORPHEME_GLOSSES, raw)) return MORPHEME_GLOSSES[raw];
+    if (raw.charAt(raw.length - 1) === '-') return raw + ' is a prefix added to the start of a word';
+    if (raw.charAt(0) === '-') return raw + ' is a suffix added to the end of a word';
+    if (/^[a-z]+$/.test(raw)) return raw + ' is the base word';
+    return '';
+  }
+  var MORPHEME_AUDIO_LINES = {};
+  Object.keys(MORPHEME_GLOSSES).forEach(function (part) {
+    var gloss = String(MORPHEME_GLOSSES[part] || '').trim();
+    if (!gloss || PROTO_BLOCK[part]) return;
+    var spoken = gloss;
+    if (part.charAt(part.length - 1) === '-') {
+      var preBare = part.slice(0, -1);
+      spoken = spoken.indexOf(part) === 0 ? ('Prefix ' + preBare + spoken.slice(part.length)) : ('Prefix ' + preBare + '. ' + spoken);
+    } else if (part.charAt(0) === '-') {
+      var sufBare = part.slice(1);
+      spoken = spoken.indexOf(part) === 0 ? ('Suffix ' + sufBare + spoken.slice(part.length)) : ('Suffix ' + sufBare + '. ' + spoken);
+    } else {
+      spoken = spoken.charAt(0).toUpperCase() + spoken.slice(1);
+    }
+    spoken = spoken.replace(/\s*\(([^)]+)\)/g, ', $1').replace(/\s+/g, ' ').trim();
+    if (!/[.!?]$/.test(spoken)) spoken += '.';
+    MORPHEME_AUDIO_LINES['morph:' + part] = spoken;
+  });
+  function getMorphemeAudioKey(part) {
+    var raw = cleanStr(part || '', 32).toLowerCase();
+    if (!raw || PROTO_BLOCK[raw]) return '';
+    var k = 'morph:' + raw;
+    return Object.prototype.hasOwnProperty.call(MORPHEME_AUDIO_LINES, k) ? k : '';
+  }
+  var MATH_STORY_NUM_WORDS = {
+    zero: true, one: true, two: true, three: true, four: true, five: true,
+    six: true, seven: true, eight: true, nine: true, ten: true, eleven: true,
+    twelve: true, thirteen: true, fourteen: true, fifteen: true, sixteen: true,
+    seventeen: true, eighteen: true, nineteen: true, twenty: true,
+    half: true, quarter: true, 'double': true, twice: true
+  };
+  var MATH_STORY_CUE_WORDS = {
+    altogether: true, total: true, left: true, more: true, fewer: true, less: true,
+    each: true, equal: true, equally: true, shared: true, share: true, groups: true,
+    rows: true, combined: true, remain: true, remaining: true, difference: true,
+    extra: true, away: true, still: true, split: true, times: true, every: true
+  };
+  function classifyMathStoryToken(word) {
+    var raw = cleanStr(word || '', 32).replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9]+$/g, '');
+    if (!raw) return '';
+    if (/^\d+(?:[.,/]\d+)?$/.test(raw)) return 'num';
+    var low = raw.toLowerCase();
+    if (PROTO_BLOCK[low]) return '';
+    if (Object.prototype.hasOwnProperty.call(MATH_STORY_NUM_WORDS, low)) return 'num';
+    if (Object.prototype.hasOwnProperty.call(MATH_STORY_CUE_WORDS, low)) return 'cue';
+    return '';
+  }
+  var READING_STORY_SEQ_WORDS = {
+    first: true, next: true, then: true, later: true, before: true,
+    after: true, finally: true, soon: true, during: true, suddenly: true,
+    once: true, meanwhile: true, last: true, second: true, third: true
+  };
+  var READING_STORY_LINK_WORDS = {
+    because: true, so: true, since: true, therefore: true, however: true,
+    but: true, although: true, instead: true, while: true, unless: true,
+    though: true, yet: true, reason: true, shows: true, suggests: true,
+    evidence: true, result: true, effect: true
+  };
+  function classifyReadingStoryToken(word) {
+    var raw = cleanStr(word || '', 32).replace(/^[^A-Za-z]+|[^A-Za-z]+$/g, '');
+    if (!raw) return '';
+    var low = raw.toLowerCase();
+    if (PROTO_BLOCK[low]) return '';
+    if (Object.prototype.hasOwnProperty.call(READING_STORY_SEQ_WORDS, low)) return 'seq';
+    if (Object.prototype.hasOwnProperty.call(READING_STORY_LINK_WORDS, low)) return 'link';
+    return '';
+  }
+  var WORD_FAMILY_BANKS = {
+    at: ['cat', 'bat', 'hat', 'mat', 'sat', 'rat', 'pat', 'flat', 'chat'],
+    an: ['can', 'fan', 'man', 'pan', 'ran', 'tan', 'van', 'plan', 'than'],
+    ap: ['cap', 'map', 'nap', 'tap', 'lap', 'gap', 'clap', 'flap', 'snap'],
+    ag: ['bag', 'tag', 'rag', 'wag', 'flag', 'drag', 'brag', 'stag'],
+    am: ['ham', 'jam', 'ram', 'yam', 'clam', 'slam', 'swam', 'tram'],
+    ed: ['bed', 'red', 'fed', 'led', 'shed', 'sled', 'fled'],
+    en: ['hen', 'men', 'pen', 'ten', 'den', 'then', 'when', 'wren'],
+    et: ['bet', 'get', 'jet', 'let', 'met', 'net', 'pet', 'set', 'wet'],
+    ig: ['big', 'dig', 'fig', 'pig', 'wig', 'rig', 'twig', 'jig'],
+    in: ['bin', 'fin', 'pin', 'tin', 'win', 'chin', 'shin', 'spin', 'twin'],
+    ip: ['dip', 'hip', 'lip', 'rip', 'sip', 'tip', 'zip', 'chip', 'ship'],
+    it: ['bit', 'fit', 'hit', 'kit', 'lit', 'pit', 'sit', 'grit', 'split'],
+    og: ['bog', 'cog', 'dog', 'fog', 'hog', 'jog', 'log', 'frog', 'clog'],
+    op: ['bop', 'cop', 'hop', 'mop', 'pop', 'top', 'chop', 'drop', 'shop'],
+    ot: ['cot', 'dot', 'got', 'hot', 'jot', 'lot', 'not', 'pot', 'spot'],
+    ug: ['bug', 'dug', 'hug', 'jug', 'mug', 'pug', 'rug', 'tug', 'plug'],
+    un: ['bun', 'fun', 'run', 'sun', 'spun', 'stun', 'pun', 'shun'],
+    ut: ['but', 'cut', 'hut', 'nut', 'rut', 'shut'],
+    ake: ['bake', 'cake', 'fake', 'lake', 'make', 'rake', 'take', 'wake', 'shake'],
+    ate: ['date', 'fate', 'gate', 'late', 'mate', 'rate', 'plate', 'skate'],
+    ide: ['hide', 'ride', 'side', 'tide', 'wide', 'bride', 'glide', 'pride', 'slide'],
+    ine: ['dine', 'fine', 'line', 'mine', 'nine', 'pine', 'vine', 'shine', 'spine'],
+    ope: ['cope', 'hope', 'mope', 'rope', 'slope'],
+    ain: ['gain', 'main', 'pain', 'rain', 'brain', 'chain', 'plain', 'train'],
+    eep: ['deep', 'keep', 'peep', 'weep', 'creep', 'sheep', 'sleep'],
+    ight: ['bright', 'fight', 'flight', 'fright', 'light', 'might', 'night', 'right', 'sight'],
+    ash: ['cash', 'dash', 'hash', 'lash', 'mash', 'rash', 'splash'],
+    ing: ['bring', 'cling', 'fling', 'king', 'ring', 'sing', 'sling', 'spring', 'wing'],
+    ock: ['block', 'clock', 'dock', 'flock', 'knock', 'lock', 'rock', 'shock', 'sock'],
+    ick: ['brick', 'chick', 'click', 'kick', 'lick', 'pick', 'quick', 'stick', 'trick'],
+    ell: ['bell', 'cell', 'fell', 'sell', 'shell', 'smell', 'spell', 'tell', 'well'],
+    all: ['ball', 'call', 'fall', 'hall', 'mall', 'small', 'stall', 'tall', 'wall'],
+    ump: ['bump', 'jump', 'lump', 'pump', 'stump'],
+    ark: ['bark', 'dark', 'lark', 'mark', 'park', 'shark', 'spark']
+  };
+  var WORD_FAMILY_RIME_ORDER = Object.keys(WORD_FAMILY_BANKS).sort(function (a, b) {
+    return b.length - a.length;
+  });
+  var WORD_FAMILY_IRREGULAR = { what: true, put: true, was: true, want: true, done: true, gone: true, some: true, come: true, have: true };
+  function getWordFamilyFriends(word, limit) {
+    var w = cleanStr(word || '', 32).toLowerCase().replace(/[^a-z]/g, '');
+    if (!w || w.length < 2 || PROTO_BLOCK[w] || WORD_FAMILY_IRREGULAR[w]) return null;
+    var cap = (typeof limit === 'number' && limit > 0) ? Math.min(12, Math.floor(limit)) : 4;
+    var matchedRime = '';
+    for (var i = 0; i < WORD_FAMILY_RIME_ORDER.length; i++) {
+      var rk = WORD_FAMILY_RIME_ORDER[i];
+      var bank = WORD_FAMILY_BANKS[rk];
+      if (bank.indexOf(w) >= 0) { matchedRime = rk; break; }
+    }
+    if (!matchedRime) {
+      for (var j = 0; j < WORD_FAMILY_RIME_ORDER.length; j++) {
+        var r2 = WORD_FAMILY_RIME_ORDER[j];
+        if (w.length <= r2.length || w.slice(-r2.length) !== r2) continue;
+        var prevCh = w.charAt(w.length - r2.length - 1);
+        if (/[aeiouy]/.test(prevCh)) continue;
+        if (r2.length === 2 && w.length > 6) continue;
+        if (r2 === 'ing' && w.length > 6) continue;
+        if (r2.length === 3 && w.length > 7) continue;
+        matchedRime = r2;
+        break;
+      }
+    }
+    if (!matchedRime) return null;
+    var list = WORD_FAMILY_BANKS[matchedRime].filter(function (item) { return item !== w; }).slice(0, cap);
+    if (!list.length) return null;
+    return { rime: '-' + matchedRime, friends: list };
+  }
+  function buildWordFamilyStripEl(doc, familyInfo, opts) {
+    if (!doc || !familyInfo || !Array.isArray(familyInfo.friends) || !familyInfo.friends.length) return null;
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var strip = htmlEl(doc, 'div', 'st-rhyme-strip');
+    strip.setAttribute('data-st-rhyme-strip', '1');
+    strip.setAttribute('data-st-rhyme-rime', String(familyInfo.rime || ''));
+    strip.setAttribute('role', 'group');
+    strip.setAttribute('aria-label', 'Rhyming word family ' + String(familyInfo.rime || ''));
+    var lbl = htmlEl(doc, 'span', 'st-rhyme-label', 'Rhyming friends (' + String(familyInfo.rime || '') + '):');
+    strip.appendChild(lbl);
+    familyInfo.friends.forEach(function (fw) {
+      var chip = htmlEl(doc, 'button', 'st-rhyme-chip', fw);
+      chip.type = 'button';
+      chip.setAttribute('data-st-rhyme-word', fw);
+      chip.setAttribute('aria-label', 'Hear rhyming word ' + fw);
+      chip.addEventListener('click', function () {
+        if (typeof o.playWord === 'function') o.playWord(fw, chip);
+        if (typeof o.announce === 'function') o.announce('Rhyming word ' + fw + '.');
+      });
+      strip.appendChild(chip);
+    });
+    var famKey = resolveWordFamilyAudioKey(familyInfo.rime);
+    if (famKey) {
+      strip.setAttribute('data-st-fam-hook', famKey);
+      strip.setAttribute('data-st-fam-label', 'Hear pattern');
+      if (typeof o.onFamHook === 'function') o.onFamHook(strip, famKey, 'Hear pattern');
+    }
+    return strip;
+  }
+  var READING_STRATEGY_AUDIO_LINES = {
+    'rc:main_idea': 'Ask yourself what the whole passage is mostly about, then check which details support that big idea.',
+    'rc:evidence': 'Go back to the passage and put your finger on the exact sentence that proves your answer.',
+    'rc:sequence': 'Watch for time words like first, next, then, and finally to keep the events in clear order.',
+    'rc:cause_effect': 'Look for clue words like because, so, and therefore to see what made something happen and what followed.',
+    'rc:inference': 'Put the author clues together with what you already know to figure out what is true between the lines.',
+    'rc:compare': 'Notice how two ideas or groups are alike, then spot the key detail that makes them different.',
+    'rc:context_clues': 'Read the whole sentence around an unfamiliar word and use nearby clues to unlock its meaning.',
+    'rc:retell': 'Tell the story back in your own words with the beginning, the middle problem or change, and how it ended.',
+    'rc:fluency': 'Read smoothly in natural phrases, pause gently at commas and periods, and match your voice to the meaning.',
+    'rc:combine': 'Join two short ideas with a clear connector like and, but, or while so your sentence flows smoothly.',
+    'rc:expand': 'Stretch a short sentence by adding a vivid detail that tells where, when, how, or why it happened.',
+    'rc:punctuation': 'Let periods, commas, and question marks guide where your voice pauses, rises, or comes to a full stop.',
+    'rc:details': 'Scan the sentences carefully for specific who, what, where, and how facts right in the text.',
+    'rc:character': 'Pay attention to what a character does, says, and feels to understand why they make their choices.',
+    'rc:setting': 'Picture the time and place where the story happens, and notice how the setting shapes the action.',
+    'rc:math_story': 'Read the math story twice, find the numbers and action clues, and match them to the bar model before solving.'
+  };
+  var READING_STRATEGY_BY_TASK_ID = {
+    read1: 'rc:setting',
+    read2: 'rc:cause_effect',
+    read3: 'rc:cause_effect',
+    read4: 'rc:sequence',
+    read5: 'rc:evidence',
+    read6: 'rc:details',
+    read7: 'rc:cause_effect',
+    read8: 'rc:sequence',
+    read9: 'rc:details',
+    read10: 'rc:character',
+    read11: 'rc:setting',
+    read12: 'rc:character',
+    read13: 'rc:details',
+    read14: 'rc:setting',
+    read15: 'rc:sequence',
+    read16: 'rc:cause_effect',
+    read17: 'rc:cause_effect',
+    read18: 'rc:cause_effect',
+    read19: 'rc:inference',
+    read20: 'rc:evidence',
+    read21: 'rc:setting',
+    read22: 'rc:character',
+    read23: 'rc:details',
+    read24: 'rc:cause_effect',
+    read25: 'rc:main_idea',
+    read26: 'rc:sequence',
+    read27: 'rc:main_idea',
+    read28: 'rc:details',
+    read29: 'rc:sequence',
+    read30: 'rc:sequence',
+    sentence1: 'rc:cause_effect',
+    sentence2: 'rc:compare',
+    sentence3: 'rc:cause_effect',
+    sentence4: 'rc:expand',
+    sentence5: 'rc:expand',
+    sentence6: 'rc:cause_effect',
+    sentence7: 'rc:combine',
+    sentence8: 'rc:cause_effect',
+    sentence9: 'rc:compare',
+    sentence10: 'rc:cause_effect',
+    sentence11: 'rc:compare',
+    sentence12: 'rc:sequence',
+    sentence13: 'rc:evidence',
+    sentence14: 'rc:compare',
+    sentence15: 'rc:cause_effect'
+  };
+  var READING_STRATEGY_STEP_MAP = {
+    main_idea: 'rc:main_idea',
+    evidence: 'rc:evidence',
+    find_line: 'rc:evidence',
+    sequence: 'rc:sequence',
+    cause_effect: 'rc:cause_effect',
+    inference: 'rc:inference',
+    compare: 'rc:compare',
+    context: 'rc:context_clues',
+    context_clues: 'rc:context_clues',
+    vocabulary: 'rc:context_clues',
+    retell: 'rc:retell',
+    summary: 'rc:retell',
+    fluency: 'rc:fluency',
+    echo: 'rc:fluency',
+    read_aloud: 'rc:fluency',
+    combine: 'rc:combine',
+    expand: 'rc:expand',
+    punctuation: 'rc:punctuation',
+    details: 'rc:details',
+    character: 'rc:character',
+    setting: 'rc:setting',
+    math_story: 'rc:math_story'
+  };
+  function resolveReadingStrategyKey(opts) {
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var kind = cleanStr(o.kind || '', 24).toLowerCase();
+    var id = cleanStr(o.id || '', 32).toLowerCase();
+    var prompt = cleanStr(o.prompt || '', 180).toLowerCase();
+    var step = cleanStr(o.step || '', 32).toLowerCase().replace(/[\s-]+/g, '_');
+    if (step && !PROTO_BLOCK[step] && Object.prototype.hasOwnProperty.call(READING_STRATEGY_STEP_MAP, step)) {
+      return READING_STRATEGY_STEP_MAP[step];
+    }
+    if (kind === 'math' || /^math\d+$/.test(id)) return 'rc:math_story';
+    if (id && !PROTO_BLOCK[id] && Object.prototype.hasOwnProperty.call(READING_STRATEGY_BY_TASK_ID, id)) {
+      return READING_STRATEGY_BY_TASK_ID[id];
+    }
+    if (prompt) {
+      if (/\bretell|own words|summarize\b/.test(prompt)) return 'rc:retell';
+      if (/\bfluen|smooth|echo|expression|pace\b/.test(prompt)) return 'rc:fluency';
+      if (/\bpunctuation|comma|period|question mark\b/.test(prompt)) return 'rc:punctuation';
+      if (/\bcontext|meaning of|unfamiliar\b/.test(prompt)) return 'rc:context_clues';
+      if (/\bevidence|which sentence|which line|proves\b/.test(prompt)) return 'rc:evidence';
+      if (/\bbecause|why|cause|reason|result|effect|therefore\b/.test(prompt)) return 'rc:cause_effect';
+      if (/\bfirst|next|then|order|before|after|sequence\b/.test(prompt)) return 'rc:sequence';
+      if (/\bcompare|contrast|alike|different|however|although|while\b/.test(prompt)) return 'rc:compare';
+      if (/\bcombine|join\b/.test(prompt)) return 'rc:combine';
+      if (/\bexpand|add a detail|where|when\b/.test(prompt)) return 'rc:expand';
+      if (/\binfer|probably|suggests\b/.test(prompt)) return 'rc:inference';
+      if (/\bcharacter|feel|kind\b/.test(prompt)) return 'rc:character';
+      if (/\bsetting|place\b/.test(prompt)) return 'rc:setting';
+      if (/\bmain idea|mostly about\b/.test(prompt)) return 'rc:main_idea';
+    }
+    if (kind === 'sentence' || /^sentence\d+$/.test(id)) return 'rc:combine';
+    if (kind === 'book' || kind === 'storybook') return 'rc:retell';
+    return 'rc:evidence';
+  }
+  var VOCAB_WORD_WEB = {
+    habitat: { synonyms: ['home', 'environment'], antonyms: [], related: ['forest', 'pond', 'shelter'] },
+    predator: { synonyms: ['hunter'], antonyms: ['prey'], related: ['chase', 'food', 'wild'] },
+    evaporate: { synonyms: ['vanish', 'dry'], antonyms: ['freeze', 'condense'], related: ['steam', 'water', 'sun'] },
+    gravity: { synonyms: ['pull', 'force'], antonyms: [], related: ['fall', 'weight', 'earth'] },
+    magnet: { synonyms: ['attractor'], antonyms: [], related: ['iron', 'metal', 'pull'] },
+    solid: { synonyms: ['firm', 'hard'], antonyms: ['liquid', 'soft'], related: ['shape', 'rock', 'ice'] },
+    liquid: { synonyms: ['fluid', 'runny'], antonyms: ['solid'], related: ['water', 'pour', 'flow'] },
+    weather: { synonyms: ['climate', 'forecast'], antonyms: [], related: ['rain', 'wind', 'sun'] },
+    adapt: { synonyms: ['adjust', 'change'], antonyms: ['resist'], related: ['grow', 'survive', 'habit'] },
+    shelter: { synonyms: ['refuge', 'cover'], antonyms: [], related: ['safe', 'roof', 'home'] },
+    observe: { synonyms: ['watch', 'notice'], antonyms: ['ignore'], related: ['look', 'detail', 'study'] },
+    survive: { synonyms: ['live', 'endure'], antonyms: [], related: ['strong', 'safe', 'adapt'] },
+    predict: { synonyms: ['guess', 'forecast'], antonyms: [], related: ['clue', 'next', 'future'] },
+    compare: { synonyms: ['match', 'weigh'], antonyms: ['contrast'], related: ['alike', 'same', 'check'] },
+    evidence: { synonyms: ['proof', 'facts'], antonyms: ['guess'], related: ['clue', 'text', 'show'] },
+    cautious: { synonyms: ['careful', 'alert'], antonyms: ['careless', 'bold'], related: ['safe', 'watch', 'slow'] },
+    resolve: { synonyms: ['solve', 'settle'], antonyms: ['argue'], related: ['answer', 'peace', 'fix'] },
+    analyze: { synonyms: ['examine', 'study'], antonyms: ['ignore'], related: ['parts', 'check', 'think'] },
+    summarize: { synonyms: ['retell', 'shorten'], antonyms: ['expand'], related: ['main', 'brief', 'ideas'] },
+    justify: { synonyms: ['prove', 'defend'], antonyms: [], related: ['reason', 'fair', 'explain'] },
+    contrast: { synonyms: ['differ', 'separate'], antonyms: ['compare'], related: ['unlike', 'both', 'detail'] },
+    evaluate: { synonyms: ['judge', 'rate'], antonyms: ['guess'], related: ['check', 'score', 'fair'] },
+    unhappy: { synonyms: ['sad', 'upset'], antonyms: ['happy', 'glad'], related: ['frown', 'mood', 'feel'] },
+    careful: { synonyms: ['cautious', 'neat'], antonyms: ['careless', 'rushed'], related: ['safe', 'focus', 'watch'] },
+    hopeless: { synonyms: ['stuck', 'discouraged'], antonyms: ['hopeful', 'bright'], related: ['try', 'help', 'hope'] },
+    preview: { synonyms: ['peek', 'glimpse'], antonyms: ['review'], related: ['before', 'look', 'start'] },
+    disagree: { synonyms: ['differ', 'object'], antonyms: ['agree'], related: ['view', 'choice', 'talk'] },
+    invisible: { synonyms: ['hidden', 'unseen'], antonyms: ['visible', 'clear'], related: ['sight', 'secret', 'glass'] },
+    renewable: { synonyms: ['lasting', 'fresh'], antonyms: ['limited'], related: ['solar', 'wind', 'earth'] },
+    microscope: { synonyms: ['magnifier'], antonyms: [], related: ['lens', 'tiny', 'science'] },
+    unpredictable: { synonyms: ['surprising', 'wild'], antonyms: ['steady', 'expected'], related: ['chance', 'change', 'weather'] },
+    reconstruction: { synonyms: ['rebuilding', 'repair'], antonyms: ['damage'], related: ['build', 'fix', 'bridge'] },
+    transportation: { synonyms: ['travel', 'transit'], antonyms: [], related: ['train', 'boat', 'road'] },
+    disagreement: { synonyms: ['dispute', 'clash'], antonyms: ['agreement', 'peace'], related: ['opinion', 'talk', 'resolve'] },
+    autobiography: { synonyms: ['memoir'], antonyms: [], related: ['author', 'life', 'story'] },
+    thermometer: { synonyms: ['gauge'], antonyms: [], related: ['heat', 'cold', 'measure'] },
+    chronological: { synonyms: ['ordered', 'sequential'], antonyms: ['mixed'], related: ['time', 'first', 'next'] },
+    beneficial: { synonyms: ['helpful', 'good'], antonyms: ['harmful'], related: ['kind', 'useful', 'healthy'] },
+    contradict: { synonyms: ['oppose', 'deny'], antonyms: ['agree', 'confirm'], related: ['claim', 'fact', 'reverse'] }
+  };
+  function getVocabWordWeb(word) {
+    var w = cleanStr(word || '', 36).toLowerCase().replace(/[^a-z]/g, '');
+    if (!w || PROTO_BLOCK[w] || !Object.prototype.hasOwnProperty.call(VOCAB_WORD_WEB, w)) return null;
+    var row = VOCAB_WORD_WEB[w];
+    return {
+      word: w,
+      synonyms: Array.isArray(row.synonyms) ? row.synonyms.slice() : [],
+      antonyms: Array.isArray(row.antonyms) ? row.antonyms.slice() : [],
+      related: Array.isArray(row.related) ? row.related.slice() : []
+    };
+  }
+  function buildVocabWordWebEl(doc, webInfo, opts) {
+    if (!doc || !webInfo || !webInfo.word) return null;
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var groups = [
+      { kind: 'syn', label: 'Same / Similar', items: Array.isArray(webInfo.synonyms) ? webInfo.synonyms : [] },
+      { kind: 'ant', label: 'Opposite', items: Array.isArray(webInfo.antonyms) ? webInfo.antonyms : [] },
+      { kind: 'rel', label: 'Related', items: Array.isArray(webInfo.related) ? webInfo.related : [] }
+    ].filter(function (g) { return g.items.length > 0; });
+    if (!groups.length) return null;
+    var wrap = htmlEl(doc, 'div', 'st-word-web');
+    wrap.setAttribute('data-st-word-web', '1');
+    wrap.setAttribute('data-st-web-word', String(webInfo.word));
+    wrap.setAttribute('role', 'group');
+    wrap.setAttribute('aria-label', 'Word web for ' + String(webInfo.word));
+    groups.forEach(function (grp) {
+      var row = htmlEl(doc, 'div', 'st-web-group');
+      row.setAttribute('data-st-web-group', grp.kind);
+      row.appendChild(htmlEl(doc, 'span', 'st-rhyme-label', grp.label + ':'));
+      grp.items.forEach(function (term) {
+        var chip = htmlEl(doc, 'button', 'st-web-chip', term);
+        chip.type = 'button';
+        chip.setAttribute('data-st-web-kind', grp.kind);
+        chip.setAttribute('data-st-web-term', term);
+        chip.setAttribute('aria-label', 'Hear ' + grp.label.toLowerCase() + ' word ' + term);
+        chip.addEventListener('click', function () {
+          if (typeof o.playWord === 'function') o.playWord(term, chip);
+          if (typeof o.announce === 'function') o.announce(grp.label + ' word: ' + term + '.');
+        });
+        row.appendChild(chip);
+      });
+      wrap.appendChild(row);
+    });
+    return wrap;
+  }
+  var BOOK_BLURB_AUDIO_LINES = {
+    'blurb:sound:pup': 'In A wet pup, swap short vowel sounds with your magic pencil to help a soggy little puppy find a cozy spot.',
+    'blurb:sound:kite': 'In The kite hunt, change ending consonant sounds to follow a runaway kite across the windy hill.',
+    'blurb:sound:chick': 'In The chick on the rock, trade digraph sounds at the bay to rescue a tiny chick stranded near the waves.',
+    'blurb:sound:stage': 'In Shadow play, switch bright rhyming patterns backstage so the evening shadow puppet show can shine.',
+    'blurb:sound:train': 'In The last train home, add and trade vowel team sounds to help a sleepy panda catch the evening train.',
+    'blurb:sound:bay': 'In Sail across the bay, blend beginning consonant teams to guide a clever fox down to the harbor dock by noon.',
+    'blurb:sound:camp': 'In A peep in the dark, build ending consonant blends by lantern light so two rabbits find a cozy camp for the night.',
+    'blurb:sound:parade': 'In The moon parade, add endings to marching words and join the glowing hillside celebration beneath the bright moon.',
+    'blurb:book:oren': 'In The twilight picnic, walk the village trail with Oren the Baker to bring warm bread, jam, and honey up to the hill before starlight.',
+    'blurb:book:mina': 'In The little ferry, join Mina the Harbor Master as rolling fog settles over the cove and help guide the last ferry safely home.',
+    'blurb:book:bram': 'In The silent bell, team up with Bram the Clockmaker to gather missing brass pieces and wake the quiet village bell tower.',
+    'blurb:book:tessa': 'In The moonflower garden, explore the blooming trail with Tessa the Botanist to tend rare silver buds before nightfall.',
+    'blurb:book:linden': 'In The clover harvest, stroll beside Linden the Beekeeper through sunny meadows to gather golden clover honey for the valley.',
+    'blurb:book:cora': 'In The salt-spray lens, climb the coastal path with Cora the Lighthouse Keeper to polish the beacon before ships cross the bay.'
+  };
+  function getBookBlurbAudioKey(storyKey) {
+    var raw = cleanStr(storyKey || '', 48).toLowerCase();
+    if (!raw || PROTO_BLOCK[raw]) return '';
+    var k = raw.indexOf('blurb:') === 0 ? raw : ('blurb:' + raw);
+    return Object.prototype.hasOwnProperty.call(BOOK_BLURB_AUDIO_LINES, k) ? k : '';
+  }
+  var SYLLABLE_TYPE_LABELS = {
+    'consonant-le': 'Consonant + le',
+    vce: 'Silent-e (VCe)',
+    'vowel-team': 'Vowel Team',
+    'r-controlled': 'R-Controlled',
+    open: 'Open (long vowel)',
+    closed: 'Closed (short vowel)'
+  };
+  function classifySyllableType(syl) {
+    var raw = cleanStr(syl || '', 32).trim().toLowerCase();
+    if (!raw || PROTO_BLOCK[raw]) return null;
+    var s = raw.replace(/[^a-z]/g, '');
+    if (!s || PROTO_BLOCK[s]) return null;
+    if (s.length >= 3 && /^[bcdfghjklmnpqrstvwxyz]+le$/.test(s)) {
+      return { type: 'consonant-le', label: SYLLABLE_TYPE_LABELS['consonant-le'] };
+    }
+    var norm = s.replace(/qu/g, 'kw');
+    if (/(?:eigh|ough|igh|ai|ay|ea|ee|ey|ie|oa|oe|oi|oy|oo|ou|ow|ue|ui|au|aw|ew)/.test(norm)) {
+      return { type: 'vowel-team', label: SYLLABLE_TYPE_LABELS['vowel-team'] };
+    }
+    if (norm.length >= 3 && /(?:^|[^aeiou])[aeiou](?:[bcdfghjklmnpqrstvwxyz]|th|dg|ng|st)e$/.test(norm)) {
+      return { type: 'vce', label: SYLLABLE_TYPE_LABELS.vce };
+    }
+    if (/(?:ar|er|ir|or|ur)/.test(norm)) {
+      return { type: 'r-controlled', label: SYLLABLE_TYPE_LABELS['r-controlled'] };
+    }
+    if (/[aeiouy]$/.test(norm)) {
+      return { type: 'open', label: SYLLABLE_TYPE_LABELS.open };
+    }
+    return { type: 'closed', label: SYLLABLE_TYPE_LABELS.closed };
+  }
+  function getWordSyllableAnalysis(word) {
+    var raw = cleanStr(word || '', 40).trim().toLowerCase();
+    if (!raw || PROTO_BLOCK[raw]) return [];
+    var clean = raw.replace(/[^a-z]/g, '');
+    if (!clean || PROTO_BLOCK[clean]) return [];
+    var syls = getWordSyllables(clean);
+    var parts = (Array.isArray(syls) && syls.length >= 1) ? syls : [clean];
+    var out = [];
+    for (var i = 0; i < parts.length; i++) {
+      var p = cleanStr(parts[i] || '', 24).toLowerCase().replace(/[^a-z]/g, '');
+      if (!p) continue;
+      var info = classifySyllableType(p);
+      if (info) out.push({ part: p, type: info.type, label: info.label });
+    }
+    return out;
+  }
+  function buildSyllableTypeStripEl(doc, wordOrList, opts) {
+    if (!doc) return null;
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var items = Array.isArray(wordOrList) ? wordOrList : getWordSyllableAnalysis(wordOrList);
+    if (!items || !items.length) return null;
+    var strip = htmlEl(doc, 'div', 'st-syl-type-strip');
+    strip.setAttribute('data-st-syl-type-strip', '1');
+    strip.setAttribute('role', 'group');
+    strip.setAttribute('aria-label', 'Syllable types');
+    items.forEach(function (it) {
+      var sType = String(it.type || 'closed');
+      var sKey = 'syltype:' + sType;
+      var chip = htmlEl(doc, 'button', 'st-syl-type-chip');
+      chip.type = 'button';
+      chip.setAttribute('data-st-syl-type', sType);
+      chip.setAttribute('data-st-syl-audio-key', sKey);
+      chip.setAttribute('aria-label', 'Hear ' + String(it.label || sType) + ' syllable tip for ' + String(it.part || ''));
+      chip.appendChild(htmlEl(doc, 'strong', '', String(it.part || '')));
+      chip.appendChild(doc.createTextNode(' \u00b7 ' + String(it.label || '')));
+      chip.addEventListener('click', function () {
+        if (typeof o.onPlaySylType === 'function') {
+          o.onPlaySylType(sKey, chip);
+          return;
+        }
+        var w = doc && doc.defaultView;
+        if (!w) return;
+        if (chip.classList && chip.classList.contains('st-audio-playing')) {
+          stopKokoroVoice(w);
+          return;
+        }
+        var doneSt = function () { if (chip.classList) chip.classList.remove('st-audio-playing'); };
+        var curB = getVoiceBank(w);
+        var readySt = curB && curB.glossary ? safeAudioUri(curB.glossary[sKey]) : '';
+        if (readySt) {
+          stopKokoroVoice(w);
+          if (chip.classList) chip.classList.add('st-audio-playing');
+          playRecordedAudioUri(w, readySt, doneSt);
+          return;
+        }
+        var isJsdomSt = Boolean(w.navigator && /jsdom/i.test(String(w.navigator.userAgent || '')));
+        if (curB || !isJsdomSt) {
+          stopKokoroVoice(w);
+          if (chip.classList) chip.classList.add('st-audio-playing');
+          ensureKokoroVoices(doc, w, [], ['glossary']).then(function (loaded) {
+            var uriSt = loaded && loaded.glossary ? safeAudioUri(loaded.glossary[sKey]) : '';
+            if (uriSt) playRecordedAudioUri(w, uriSt, doneSt);
+            else doneSt();
+          });
+        }
+      });
+      strip.appendChild(chip);
+    });
+    return strip;
+  }
+  var COTTAGE_GUIDE_AUDIO_LINES = {
+    'guide:stretch:0': STRETCH_BREAK_STEPS[0],
+    'guide:stretch:1': STRETCH_BREAK_STEPS[1],
+    'guide:stretch:2': STRETCH_BREAK_STEPS[2],
+    'guide:room:hearth': 'Welcome to the Hearth Room, the cozy center of Wordwrights Cottage where your favorite keepsakes glow beside the fire.',
+    'guide:room:porch': 'Step out onto the Porch to watch the valley weather drift by and listen to the breeze over the lantern path.',
+    'guide:room:garden': 'Welcome to the Cottage Garden, where every word and math fact you practice helps new herbs and blossoms grow.',
+    'guide:room:library': 'Welcome to the Cottage Library, filled with sound stories, village storybooks, and quiet shelves waiting for your next adventure.',
+    'guide:room:attic': 'Welcome up to the Starlight Attic Observatory, where you can gaze at constellations and celebrate every milestone you have earned.',
+    'guide:howto:sound_wall': 'Tap any sound tile on the Cottage Sound Wall to hear its phoneme and mouth tip, filter by sound family, or try the Find That Sound listening check.',
+    'guide:howto:review_garden': 'Visit the Review Garden to water words and facts you met on earlier trails, keeping your memory strong with quick, friendly practice.',
+    'guide:howto:trail_journal': 'Open your Trail Journal to see the trails you have walked, badges you have earned, and favorite stories, or print a keepsake page to take home.',
+    'guide:howto:bookshelf': 'Browse the Cottage Bookshelf to hear story previews, read animated sound stories and village books, and pick up right where your bookmark left off.',
+    'guide:cheer:steady': 'You are taking your time and thinking carefully. Every steady step builds stronger reading and math muscles.',
+    'guide:cheer:retry': 'Mistakes are helpful clues on the trail. Pause, listen to the hint or model, and give the next try your calm best.',
+    'guide:cheer:finish': 'Wonderful work finishing your trail today! Take a proud breath and enjoy adding a new memory to your cottage.'
+  };
+  function buildFactFamilyInfo(exprText) {
+    var raw = cleanStr(exprText || '', 48).trim();
+    if (!raw || PROTO_BLOCK[raw.toLowerCase()]) return null;
+    var f = parseMathFact(raw);
+    if (!f || !isFinite(f.a) || !isFinite(f.b) || !isFinite(f.answer)) return null;
+    var eqs = [];
+    var seen = Object.create(null);
+    function pushEq(text, note) {
+      if (!text || seen[text]) return;
+      seen[text] = true;
+      eqs.push({ text: text, note: note });
+    }
+    if (f.op === '+' || f.op === '-') {
+      var partA = f.op === '+' ? f.a : f.b;
+      var partB = f.op === '+' ? f.b : f.answer;
+      var whole = f.op === '+' ? f.answer : f.a;
+      if (partA < 0 || partB < 0 || whole < 0 || partA + partB !== whole) return null;
+      pushEq(partA + ' + ' + partB + ' = ' + whole, 'Putting ' + partA + ' and ' + partB + ' together makes the whole ' + whole + '.');
+      pushEq(partB + ' + ' + partA + ' = ' + whole, 'Turn-around fact: swapping ' + partB + ' and ' + partA + ' still makes ' + whole + '.');
+      pushEq(whole + ' - ' + partA + ' = ' + partB, 'Undo addition: start with the whole ' + whole + ', take away ' + partA + ', and ' + partB + ' is left.');
+      pushEq(whole + ' - ' + partB + ' = ' + partA, 'Undo addition: start with the whole ' + whole + ', take away ' + partB + ', and ' + partA + ' is left.');
+      return {
+        kind: 'add-sub',
+        nums: [partA, partB, whole],
+        equations: eqs,
+        summary: partA + ', ' + partB + ', and ' + whole + ' belong to the same addition and subtraction family.'
+      };
+    }
+    if (f.op === '*' || f.op === '/') {
+      if (f.op === '/' && f.b === 0) return null;
+      var factorA = f.op === '*' ? f.a : f.b;
+      var factorB = f.op === '*' ? f.b : f.answer;
+      var product = f.op === '*' ? f.answer : f.a;
+      if (factorA < 0 || factorB < 0 || product < 0 || factorA * factorB !== product) return null;
+      pushEq(factorA + ' \u00d7 ' + factorB + ' = ' + product, factorA + ' equal groups of ' + factorB + ' make ' + product + ' in all.');
+      pushEq(factorB + ' \u00d7 ' + factorA + ' = ' + product, 'Turn-around fact: ' + factorB + ' equal groups of ' + factorA + ' also make ' + product + '.');
+      if (factorA !== 0) {
+        pushEq(product + ' \u00f7 ' + factorA + ' = ' + factorB, 'Undo multiplication: share ' + product + ' into ' + factorA + ' equal groups to get ' + factorB + ' in each.');
+      }
+      if (factorB !== 0) {
+        pushEq(product + ' \u00f7 ' + factorB + ' = ' + factorA, 'Undo multiplication: share ' + product + ' into ' + factorB + ' equal groups to get ' + factorA + ' in each.');
+      }
+      return {
+        kind: 'mul-div',
+        nums: [factorA, factorB, product],
+        equations: eqs,
+        summary: factorA + ', ' + factorB + ', and ' + product + ' belong to the same multiplication and division family.'
+      };
+    }
+    return null;
+  }
+  function buildFactFamilyEl(doc, exprOrInfo, opts) {
+    if (!doc) return null;
+    var info = (exprOrInfo && typeof exprOrInfo === 'object' && Array.isArray(exprOrInfo.equations))
+      ? exprOrInfo
+      : buildFactFamilyInfo(exprOrInfo);
+    if (!info || !info.equations || !info.equations.length) return null;
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var wrap = htmlEl(doc, 'div', 'st-fact-family');
+    wrap.setAttribute('data-st-fact-family', '1');
+    wrap.setAttribute('data-st-ff-kind', info.kind);
+    wrap.setAttribute('role', 'group');
+    wrap.setAttribute('aria-label', 'Fact family for ' + info.nums.join(', '));
+    var lbl = htmlEl(doc, 'span', 'st-rhyme-label', 'Fact family (' + info.nums.join(', ') + '):');
+    wrap.appendChild(lbl);
+    var noteEl = htmlEl(doc, 'p', 'st-fact-family-note', info.summary);
+    noteEl.setAttribute('data-st-ff-note', '1');
+    noteEl.setAttribute('role', 'status');
+    noteEl.setAttribute('aria-live', 'polite');
+    var eqBtns = [];
+    info.equations.forEach(function (eq) {
+      var btn = htmlEl(doc, 'button', 'st-fact-family-eq', eq.text);
+      btn.type = 'button';
+      btn.setAttribute('data-st-ff-eq', eq.text);
+      btn.setAttribute('aria-pressed', 'false');
+      btn.addEventListener('click', function () {
+        eqBtns.forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
+        noteEl.textContent = eq.text + ' \u2014 ' + eq.note;
+        if (typeof o.announce === 'function') o.announce(eq.text + '. ' + eq.note);
+      });
+      eqBtns.push(btn);
+      wrap.appendChild(btn);
+    });
+    wrap.appendChild(noteEl);
+    return wrap;
+  }
+  var CHEER_MILESTONE_AUDIO_LINES = {
+    'cheer:unlock:hearth': 'Your cozy Hearth Room is ready! Warm firelight welcomes you home after every trail.',
+    'cheer:unlock:porch': 'You unlocked the Cottage Porch! Step outside anytime to watch the valley weather roll by.',
+    'cheer:unlock:garden': 'You unlocked the Cottage Garden! Every word and math fact you grow helps this valley bloom.',
+    'cheer:unlock:library': 'You unlocked the Cottage Library! Shelves of sound stories and village books are waiting for you.',
+    'cheer:unlock:attic': 'You unlocked the Starlight Attic Observatory! Look up at the constellations you earned along the trail.',
+    'cheer:unlock:all_rooms': 'Every room in Wordwrights Cottage is now glowing with light! What a remarkable journey you have built.',
+    'cheer:effort:first_stop': 'Great start on the first stop! You are warmed up and ready for the road ahead.',
+    'cheer:effort:halfway': 'You are halfway along the trail! Your steady thinking is lighting up the whole valley.',
+    'cheer:effort:final_stop': 'You made it all the way to the finish! Celebrate the careful effort you put into every single stop.',
+    'cheer:effort:retry_win': 'Look at that persistence! You used the clue, tried again, and solved it with your own thinking.',
+    'cheer:effort:review_bloom': 'A fresh flower just bloomed in your Review Garden! Coming back to practice makes your memory shine.',
+    'cheer:effort:streak': 'Look at that steady rhythm! Step by step, your hard work is paying off.',
+    'cheer:lang:es': '\u00a1Excelente trabajo! Wonderful job finishing your trail today with steady, thoughtful effort!',
+    'cheer:lang:fr': 'Bravo, magnifique travail! Wonderful job finishing your trail today with steady, thoughtful effort!',
+    'cheer:lang:pt': 'Parab\u00e9ns, \u00f3timo trabalho! Wonderful job finishing your trail today with steady, thoughtful effort!',
+    'cheer:lang:zh': '\u592a\u68d2\u4e86\uff01Tai bang le! Wonderful job finishing your trail today with steady, thoughtful effort!',
+    'cheer:lang:ar': '\u0639\u0645\u0644 \u0631\u0627\u0626\u0639! Amal rai! Wonderful job finishing your trail today with steady, thoughtful effort!',
+    'cheer:lang:hi': '\u0936\u093e\u092c\u093e\u0936, \u092c\u0939\u0941\u0924 \u092c\u0922\u093c\u093f\u092f\u093e! Shabash! Wonderful job finishing your trail today with steady, thoughtful effort!'
+  };
+  var CURATED_WORD_SORT_FALLBACK = [
+    { word: 'cat', col: 'A' },
+    { word: 'cake', col: 'B' },
+    { word: 'ship', col: 'A' },
+    { word: 'rain', col: 'B' },
+    { word: 'frog', col: 'A' },
+    { word: 'boat', col: 'B' }
+  ];
+  function buildWordSortChallenge(words) {
+    var list = Array.isArray(words) ? words : [];
+    var cleanWords = [];
+    var seen = Object.create(null);
+    list.forEach(function (raw) {
+      var s = cleanStr(raw || '', 32).trim().toLowerCase();
+      if (!s || PROTO_BLOCK[s] || !/^[a-z]+$/.test(s) || seen[s]) return;
+      seen[s] = true;
+      cleanWords.push(s);
+    });
+    function interleave(aList, bList, maxPerCol) {
+      var cap = maxPerCol || 4;
+      var aTrim = aList.slice(0, cap);
+      var bTrim = bList.slice(0, cap);
+      var out = [];
+      var n = Math.max(aTrim.length, bTrim.length);
+      for (var i = 0; i < n; i++) {
+        if (i < aTrim.length) out.push({ word: aTrim[i], col: 'A' });
+        if (i < bTrim.length) out.push({ word: bTrim[i], col: 'B' });
+      }
+      return out;
+    }
+    var closedBucket = [];
+    var longTeamBucket = [];
+    cleanWords.forEach(function (w) {
+      var analysis = getWordSyllableAnalysis(w);
+      if (analysis.length === 1) {
+        if (analysis[0].type === 'closed') closedBucket.push(w);
+        else if (analysis[0].type === 'vce' || analysis[0].type === 'vowel-team') longTeamBucket.push(w);
+      }
+    });
+    if (closedBucket.length >= 2 && longTeamBucket.length >= 2) {
+      return {
+        colA: { key: 'closed', label: 'Closed (short vowel)' },
+        colB: { key: 'vce-team', label: 'Silent-e / Vowel Team' },
+        items: interleave(closedBucket, longTeamBucket, 4)
+      };
+    }
+    var oneSyl = [];
+    var multiSyl = [];
+    cleanWords.forEach(function (w) {
+      var syls = getWordSyllables(w);
+      if (Array.isArray(syls) && syls.length >= 2) multiSyl.push(w);
+      else oneSyl.push(w);
+    });
+    if (oneSyl.length >= 2 && multiSyl.length >= 2) {
+      return {
+        colA: { key: '1-syl', label: '1 Syllable' },
+        colB: { key: '2-plus-syl', label: '2+ Syllables' },
+        items: interleave(oneSyl, multiSyl, 4)
+      };
+    }
+    return {
+      colA: { key: 'closed', label: 'Closed (short vowel)' },
+      colB: { key: 'vce-team', label: 'Silent-e / Vowel Team' },
+      items: CURATED_WORD_SORT_FALLBACK.map(function (it) { return { word: it.word, col: it.col }; })
+    };
+  }
+  var TOOL_COACH_AUDIO_LINES = {
+    'tool:ten_frame': 'Tap any dot on the ten frame to count on one by one and see how close you are to ten.',
+    'tool:number_line': 'Tap each hop along the number line to follow the jumps and count your way to the landing spot.',
+    'tool:array': 'Tap each row of the array to skip count equal groups and find the total smoothly.',
+    'tool:div_trays': 'Tap each sharing tray to count how many equal pieces belong inside every group.',
+    'tool:fraction_strip': 'Tap the shaded pieces on the fraction strip to count how many equal parts make the whole.',
+    'tool:clock': 'Tap the numbers around the clock face to skip count by fives and read the minutes clearly.',
+    'tool:ruler': 'Tap along the ruler marks to count each unit step from start to finish.',
+    'tool:balance_bar': 'Tap the whole bar and each part box to see how the parts fit together to balance the total.',
+    'tool:sequence': 'Tap each step in the number pattern to spot the steady rule connecting one number to the next.',
+    'tool:sound_boxes': 'Tap each sound box to hear one phoneme at a time, then press Slide and blend to sweep them together.',
+    'tool:syllable_clap': 'Tap each syllable button to clap the word parts slowly, or press Clap all to hear the whole rhythm.',
+    'tool:morphology': 'Tap any prefix, root, or suffix tile to see what that word part means and how it builds the whole word.',
+    'tool:word_web': 'Tap any similar, opposite, or related word chip to hear it aloud and connect its meaning to your vocabulary word.',
+    'tool:word_family': 'Tap any rhyming friend or sort each word by its vowel and syllable pattern to spot how word families work together.',
+    'tool:study_cards': 'Flip each study card to check your memory, listen to the word aloud, and mark Got it or Practice again at your own pace.',
+    'tool:clue_highlight': 'Turn on the story clue highlighter to box key numbers or time words and underline action or cause clues before you answer.'
+  };
+  var CURATED_SENTENCE_FRAMES = [
+    { word: 'ship', masked: 'The tall wooden ___ sailed safely across the calm harbor bay.' },
+    { word: 'frog', masked: 'A green ___ hopped onto the mossy rock beside the pond.' },
+    { word: 'rain', masked: 'Gentle ___ tapped on the cottage roof all afternoon.' },
+    { word: 'cake', masked: 'Oren baked a warm berry ___ for the village picnic.' },
+    { word: 'planet', masked: 'Through the observatory dome, Maya spotted a bright ___ in the twilight sky.' },
+    { word: 'careful', masked: 'Be ___ when you carry the glowing lantern over the wooden bridge.' }
+  ];
+  var CURATED_SENTENCE_BY_WORD = Object.create(null);
+  CURATED_SENTENCE_FRAMES.forEach(function (fr) { CURATED_SENTENCE_BY_WORD[fr.word] = fr.masked; });
+  function buildSentenceFrameChallenge(words) {
+    var list = Array.isArray(words) ? words : [];
+    var cleanPool = [];
+    var seenPool = Object.create(null);
+    list.forEach(function (raw) {
+      var s = cleanStr(raw || '', 32).trim().toLowerCase();
+      if (!s || PROTO_BLOCK[s] || !/^[a-z]+$/.test(s) || seenPool[s]) return;
+      seenPool[s] = true;
+      cleanPool.push(s);
+    });
+    var rawFrames = [];
+    var usedWords = Object.create(null);
+    function addFrame(w, maskedRaw) {
+      if (!w || usedWords[w] || rawFrames.length >= 6) return;
+      var m = cleanStr(maskedRaw || '', 200).trim();
+      if (!m || m.indexOf('___') < 0) return;
+      m = m.charAt(0).toUpperCase() + m.slice(1);
+      if (!/[.!?]$/.test(m)) m += '.';
+      usedWords[w] = true;
+      rawFrames.push({ word: w, masked: m, full: m.replace('___', w) });
+    }
+    cleanPool.forEach(function (w) {
+      if (rawFrames.length >= 6) return;
+      var vb = VOCAB_BY_WORD && VOCAB_BY_WORD[w];
+      if (vb && vb.blank && String(vb.blank).indexOf('___') >= 0) {
+        addFrame(w, vb.blank);
+      } else if (CURATED_SENTENCE_BY_WORD[w]) {
+        addFrame(w, CURATED_SENTENCE_BY_WORD[w]);
+      } else if (WORD_CLUES && WORD_CLUES[w]) {
+        addFrame(w, 'Use the clue to fill the blank: ___ means ' + WORD_CLUES[w] + '.');
+      }
+    });
+    if (rawFrames.length < 3) {
+      CURATED_SENTENCE_FRAMES.forEach(function (cf) {
+        if (rawFrames.length < 4) addFrame(cf.word, cf.masked);
+      });
+    }
+    var distractorPool = cleanPool.concat(CURATED_SENTENCE_FRAMES.map(function (cf) { return cf.word; }));
+    return rawFrames.map(function (fr) {
+      var opts = [fr.word];
+      for (var i = 0; i < distractorPool.length && opts.length < 3; i++) {
+        var cand = distractorPool[i];
+        if (cand && cand !== fr.word && opts.indexOf(cand) < 0) opts.push(cand);
+      }
+      var ordered = shuffle(opts, mulberry32(hashSeed('sent-build|' + fr.word)));
+      return { word: fr.word, masked: fr.masked, full: fr.full, choices: ordered };
+    });
+  }
+  var SYL_FAMILY_AUDIO_LINES = {
+    'syltype:closed': 'A closed syllable has one vowel closed in by a consonant at the end, so the vowel makes its short sound.',
+    'syltype:open': 'An open syllable ends right on a single vowel with no consonant behind it, so the vowel says its long letter name.',
+    'syltype:vce': 'In a silent e syllable, the quiet e at the end signals the earlier vowel to say its long letter name.',
+    'syltype:r-controlled': 'In an R controlled syllable, the letter R teams up right after the vowel and changes its sound into a smooth R glide.',
+    'syltype:vowel-team': 'In a vowel team syllable, two vowels work side by side to make one long vowel sound or smooth sliding vowel sound.',
+    'syltype:consonant-le': 'A consonant L E syllable comes at the end of a word and blends the consonant smoothly into a gentle ul sound.',
+    'fam:short_a': 'Short A word families like at, an, ap, ag, and am keep the vowel open and bright before the ending consonant.',
+    'fam:short_e': 'Short E word families like ed, en, et, and ell share a relaxed middle vowel sound right before the ending.',
+    'fam:short_i': 'Short I word families like ig, in, ip, it, ick, and ing share a crisp smiling short I sound.',
+    'fam:short_o': 'Short O word families like og, op, ot, and ock keep your mouth tall and round before the ending consonant.',
+    'fam:short_u': 'Short U word families like ug, un, ut, and ump share a soft, relaxed middle vowel sound.',
+    'fam:silent_e': 'Silent e word families like ake, ate, ide, ine, and ope let the quiet final e make the first vowel say its long name.',
+    'fam:digraphs': 'Consonant digraphs like S H, C H, T H, W H, C K, and N G pair two letters to make one single brand new sound.',
+    'fam:blends': 'Consonant blends slide two or three consonant sounds smoothly together while letting you hear every consonant.',
+    'fam:vowel_teams': 'Vowel team word families like ain, eep, and ight combine vowel letters together to spell one clear long vowel sound.',
+    'fam:r_controlled': 'R controlled word families like ark let the letter R guide the vowel into a smooth, steady R sound.',
+    'fam:diphthongs': 'Sliding vowel patterns like O I, O Y, O U, O W, and A L L glide your mouth smoothly from one shape to the next.',
+    'fam:multisyllable': 'Longer multisyllable words break into smaller syllable chunks that you can clap, decode one part at a time, and blend together.'
+  };
+  var WORD_FAMILY_RIME_TO_AUDIO = {
+    at: 'fam:short_a', an: 'fam:short_a', ap: 'fam:short_a', ag: 'fam:short_a', am: 'fam:short_a',
+    ed: 'fam:short_e', en: 'fam:short_e', et: 'fam:short_e', ell: 'fam:short_e',
+    ig: 'fam:short_i', in: 'fam:short_i', ip: 'fam:short_i', it: 'fam:short_i', ick: 'fam:short_i',
+    og: 'fam:short_o', op: 'fam:short_o', ot: 'fam:short_o', ock: 'fam:short_o',
+    ug: 'fam:short_u', un: 'fam:short_u', ut: 'fam:short_u', ump: 'fam:short_u',
+    ake: 'fam:silent_e', ate: 'fam:silent_e', ide: 'fam:silent_e', ine: 'fam:silent_e', ope: 'fam:silent_e',
+    ash: 'fam:digraphs', ing: 'fam:digraphs',
+    ain: 'fam:vowel_teams', eep: 'fam:vowel_teams', ight: 'fam:vowel_teams',
+    ark: 'fam:r_controlled',
+    all: 'fam:diphthongs'
+  };
+  function resolveWordFamilyAudioKey(rime) {
+    var raw = cleanStr(rime || '', 24).trim().toLowerCase();
+    if (!raw || PROTO_BLOCK[raw]) return '';
+    var clean = raw.replace(/^-+/, '').replace(/[^a-z]/g, '');
+    if (!clean || PROTO_BLOCK[clean]) return '';
+    return Object.prototype.hasOwnProperty.call(WORD_FAMILY_RIME_TO_AUDIO, clean) ? WORD_FAMILY_RIME_TO_AUDIO[clean] : '';
+  }
+  var STORY_TRAIL_ICON_NAMES = [
+    'sound-wall', 'study-cards', 'journal', 'stampbook',
+    'bookshelf', 'garden', 'goal', 'mood',
+    'lantern', 'compass', 'sparkles', 'headphones'
+  ];
+  var STORY_TRAIL_ICON_SHAPES = {
+    'sound-wall': [
+      { tag: 'rect', attrs: { x: '3', y: '4', width: '7', height: '7', rx: '1.6' } },
+      { tag: 'rect', attrs: { x: '13', y: '4', width: '8', height: '7', rx: '1.6' } },
+      { tag: 'rect', attrs: { x: '3', y: '13', width: '7', height: '7', rx: '1.6' } },
+      { tag: 'path', attrs: { d: 'M14 15.5a3 3 0 0 1 0 3M17 13.5a6 6 0 0 1 0 7' } }
+    ],
+    'study-cards': [
+      { tag: 'rect', attrs: { x: '3', y: '7', width: '14', height: '12', rx: '2' } },
+      { tag: 'path', attrs: { d: 'M7 7V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-2' } },
+      { tag: 'path', attrs: { d: 'M6.5 12h7M6.5 15h4.5' } }
+    ],
+    journal: [
+      { tag: 'rect', attrs: { x: '5', y: '3', width: '14', height: '18', rx: '2' } },
+      { tag: 'path', attrs: { d: 'M9 3v18M12 8h4.5M12 12h4.5M12 16h3' } }
+    ],
+    stampbook: [
+      { tag: 'circle', attrs: { cx: '12', cy: '11', r: '7' } },
+      { tag: 'path', attrs: { d: 'M12 7.5l1.1 2.2 2.4.35-1.75 1.7.42 2.4L12 13l-2.17 1.15.42-2.4-1.75-1.7 2.4-.35z' } },
+      { tag: 'path', attrs: { d: 'M9 17.5V21l3-1.5L15 21v-3.5' } }
+    ],
+    bookshelf: [
+      { tag: 'path', attrs: { d: 'M3 20h18' } },
+      { tag: 'rect', attrs: { x: '4.5', y: '5', width: '4', height: '15', rx: '0.8' } },
+      { tag: 'rect', attrs: { x: '9.5', y: '7', width: '4', height: '13', rx: '0.8' } },
+      { tag: 'path', attrs: { d: 'M15 6l4 1-2.5 13-3.5-.7z' } }
+    ],
+    garden: [
+      { tag: 'path', attrs: { d: 'M4 20c2.5-2 5.2-3 8-3s5.5 1 8 3' } },
+      { tag: 'path', attrs: { d: 'M12 17V9' } },
+      { tag: 'path', attrs: { d: 'M12 12c-3.8 0-6-2.2-6-5.5 3.3 0 6 1.8 6 5.5z' } },
+      { tag: 'path', attrs: { d: 'M12 10c3.6 0 5.8-2 5.8-5.2-3.2 0-5.8 1.7-5.8 5.2z' } }
+    ],
+    goal: [
+      { tag: 'path', attrs: { d: 'M6 21V4' } },
+      { tag: 'path', attrs: { d: 'M6 5h11l-2.2 3.5L17 12H6' } },
+      { tag: 'path', attrs: { d: 'M3.5 21h6' } }
+    ],
+    mood: [
+      { tag: 'circle', attrs: { cx: '12', cy: '12', r: '8.5' } },
+      { tag: 'path', attrs: { d: 'M9 10h.01M15 10h.01' } },
+      { tag: 'path', attrs: { d: 'M8.5 14.2c1 1.6 2.2 2.3 3.5 2.3s2.5-.7 3.5-2.3' } }
+    ],
+    lantern: [
+      { tag: 'path', attrs: { d: 'M9 4h6M10 4a2 2 0 0 1 4 0' } },
+      { tag: 'rect', attrs: { x: '6.5', y: '7', width: '11', height: '12', rx: '2.5' } },
+      { tag: 'path', attrs: { d: 'M12 10.2c1.2 1.4 1.6 2.4 1.6 3.2a1.6 1.6 0 1 1-3.2 0c0-.8.4-1.8 1.6-3.2z' } },
+      { tag: 'path', attrs: { d: 'M8 21h8' } }
+    ],
+    compass: [
+      { tag: 'circle', attrs: { cx: '12', cy: '12', r: '9' } },
+      { tag: 'path', attrs: { d: 'M15.6 8.4l-2 5.2-5.2 2 2-5.2z' } },
+      { tag: 'circle', attrs: { cx: '12', cy: '12', r: '0.9' } }
+    ],
+    sparkles: [
+      { tag: 'path', attrs: { d: 'M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6z' } },
+      { tag: 'path', attrs: { d: 'M18.5 14.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z' } },
+      { tag: 'path', attrs: { d: 'M5.5 15.5l.6 1.5 1.5.6-1.5.6-.6 1.5-.6-1.5-1.5-.6 1.5-.6z' } }
+    ],
+    headphones: [
+      { tag: 'path', attrs: { d: 'M4 14v-2a8 8 0 0 1 16 0v2' } },
+      { tag: 'rect', attrs: { x: '3', y: '13', width: '4', height: '7', rx: '1.8' } },
+      { tag: 'rect', attrs: { x: '17', y: '13', width: '4', height: '7', rx: '1.8' } }
+    ]
+  };
+  function buildStoryTrailIconSvg(doc, name) {
+    if (!doc) return null;
+    var raw = cleanStr(name || '', 32).trim().toLowerCase();
+    var iconKey = (raw && !PROTO_BLOCK[raw] && Object.prototype.hasOwnProperty.call(STORY_TRAIL_ICON_SHAPES, raw)) ? raw : 'sparkles';
+    var svg = svgEl(doc, 'svg', {
+      class: 'st-tile-icon',
+      viewBox: '0 0 24 24',
+      width: '20',
+      height: '20',
+      'aria-hidden': 'true',
+      focusable: 'false',
+      'data-st-icon': iconKey
+    });
+    var shapes = STORY_TRAIL_ICON_SHAPES[iconKey];
+    shapes.forEach(function (spec) {
+      var attrs = Object.assign({
+        fill: 'none',
+        stroke: 'currentColor',
+        'stroke-width': '1.85',
+        'stroke-linecap': 'round',
+        'stroke-linejoin': 'round'
+      }, spec.attrs);
+      svg.appendChild(svgEl(doc, spec.tag, attrs));
+    });
+    return svg;
+  }
+  function normalizeWeatherFxId(weatherId) {
+    var raw = cleanStr(weatherId || '', 32).trim().toLowerCase();
+    if (!raw || PROTO_BLOCK[raw]) return 'sunny';
+    if (raw.indexOf('rain') >= 0) return 'rainy';
+    if (raw.indexOf('snow') >= 0) return 'snowy';
+    if (raw.indexOf('star') >= 0 || raw.indexOf('dusk') >= 0 || raw.indexOf('evening') >= 0 || raw.indexOf('golden') >= 0 || raw.indexOf('night') >= 0) return 'starry';
+    return 'sunny';
+  }
+  function appendWeatherAtmosphereLayer(svgNode, doc, weatherId) {
+    if (!svgNode || !doc) return null;
+    var prev = svgNode.querySelectorAll ? svgNode.querySelectorAll('.st-weather-layer') : [];
+    for (var i = 0; i < prev.length; i++) {
+      if (prev[i] && prev[i].parentNode) prev[i].parentNode.removeChild(prev[i]);
+    }
+    var fxId = normalizeWeatherFxId(weatherId);
+    var layer = svgEl(doc, 'g', {
+      class: 'st-weather-layer',
+      'data-st-weather-fx': fxId,
+      'aria-hidden': 'true'
+    });
+    if (fxId === 'sunny') {
+      layer.appendChild(svgEl(doc, 'circle', { class: 'st-weather-sunray', cx: '566', cy: '42', r: '18', fill: 'none', stroke: '#f6c760', 'stroke-width': '2', opacity: '0.62' }));
+      [[542, 24, 528, 14], [534, 44, 514, 44], [544, 62, 530, 74], [566, 70, 566, 86], [588, 60, 602, 72]].forEach(function (r) {
+        layer.appendChild(svgEl(doc, 'line', { class: 'st-weather-sunray', x1: String(r[0]), y1: String(r[1]), x2: String(r[2]), y2: String(r[3]), stroke: '#f5c255', 'stroke-width': '2', 'stroke-linecap': 'round', opacity: '0.52' }));
+      });
+      layer.appendChild(svgEl(doc, 'path', { class: 'st-weather-sunray', d: 'M68 42 Q76 30 90 33 Q100 22 114 31 Q126 30 130 42 Z', fill: '#fffaf0', opacity: '0.46' }));
+    } else if (fxId === 'rainy') {
+      [[72, 24], [132, 38], [194, 22], [258, 42], [322, 26], [386, 40], [450, 24], [514, 36], [574, 28], [292, 72]].forEach(function (pt) {
+        layer.appendChild(svgEl(doc, 'line', { class: 'st-weather-drop', x1: String(pt[0]), y1: String(pt[1]), x2: String(pt[0] - 8), y2: String(pt[1] + 20), stroke: '#9ec5dc', 'stroke-width': '1.8', 'stroke-linecap': 'round', opacity: '0.58' }));
+      });
+    } else if (fxId === 'snowy') {
+      [[64, 28, 2.6], [136, 46, 2.2], [212, 26, 2.8], [286, 54, 2.4], [362, 30, 2.6], [438, 48, 2.2], [512, 26, 2.8], [584, 46, 2.4], [320, 82, 2.1]].forEach(function (fl) {
+        layer.appendChild(svgEl(doc, 'circle', { class: 'st-weather-flake', cx: String(fl[0]), cy: String(fl[1]), r: String(fl[2]), fill: '#f4f9ff', opacity: '0.78' }));
+      });
+      [[174, 62], [472, 66]].forEach(function (cr) {
+        var x = cr[0], y = cr[1];
+        layer.appendChild(svgEl(doc, 'path', { class: 'st-weather-flake', d: 'M' + (x - 4) + ' ' + y + 'h8M' + x + ' ' + (y - 4) + 'v8M' + (x - 3) + ' ' + (y - 3) + 'l6 6M' + (x + 3) + ' ' + (y - 3) + 'l-6 6', stroke: '#eef6ff', 'stroke-width': '1.2', 'stroke-linecap': 'round', opacity: '0.7' }));
+      });
+    } else {
+      [[78, 30, 5], [156, 22, 4], [244, 36, 5.5], [336, 20, 4.5], [426, 34, 5], [508, 24, 6], [582, 38, 4.5], [376, 62, 3.8]].forEach(function (st) {
+        var x = st[0], y = st[1], s = st[2], m = (s * 0.28).toFixed(1);
+        var d = 'M' + x + ' ' + (y - s) + 'L' + (x + Number(m)) + ' ' + (y - Number(m)) + 'L' + (x + s) + ' ' + y + 'L' + (x + Number(m)) + ' ' + (y + Number(m)) + 'L' + x + ' ' + (y + s) + 'L' + (x - Number(m)) + ' ' + (y + Number(m)) + 'L' + (x - s) + ' ' + y + 'L' + (x - Number(m)) + ' ' + (y - Number(m)) + 'Z';
+        layer.appendChild(svgEl(doc, 'path', { class: 'st-weather-star', d: d, fill: '#fff2b2', opacity: '0.82' }));
+      });
+    }
+    svgNode.appendChild(layer);
+    return layer;
+  }
+  var COGNATE_LANG_NAMES = { es: 'Spanish', fr: 'French', pt: 'Portuguese' };
+  var COGNATE_AUDIO_LINES = {};
+  Object.keys(VOCAB_COGNATES).forEach(function (wk) {
+    var row = VOCAB_COGNATES[wk];
+    if (!row || PROTO_BLOCK[wk]) return;
+    var parts = [];
+    ['es', 'fr', 'pt'].forEach(function (lg) {
+      if (row[lg]) parts.push(COGNATE_LANG_NAMES[lg] + ' ' + row[lg]);
+    });
+    if (!parts.length) return;
+    var capWord = wk.charAt(0).toUpperCase() + wk.slice(1);
+    var joined = parts.length === 1
+      ? parts[0]
+      : (parts.length === 2 ? (parts[0] + ' and ' + parts[1]) : (parts.slice(0, -1).join(', ') + ', and ' + parts[parts.length - 1]));
+    COGNATE_AUDIO_LINES['cog:' + wk] = capWord + ' connects to ' + joined + '.';
+  });
+  function getCognateAudioKey(word) {
+    var wk = cleanStr(word || '', 32).toLowerCase();
+    if (!wk || PROTO_BLOCK[wk]) return '';
+    var k = 'cog:' + wk;
+    return Object.prototype.hasOwnProperty.call(COGNATE_AUDIO_LINES, k) ? k : '';
+  }
+  function buildCognateHearBtn(doc, word, playCognateFn) {
+    if (!doc) return null;
+    var wk = cleanStr(word || '', 32).toLowerCase();
+    var cKey = getCognateAudioKey(wk);
+    if (!cKey) return null;
+    var btn = htmlEl(doc, 'button', 'st-audio-btn st-cognate-hear-btn', 'Hear bridge');
+    btn.type = 'button';
+    btn.setAttribute('data-st-read-cognate', '1');
+    btn.setAttribute('data-st-cognate-audio-key', cKey);
+    btn.setAttribute('aria-label', 'Hear language bridge for ' + wk);
+    btn.addEventListener('click', function () {
+      if (typeof playCognateFn === 'function') {
+        playCognateFn(wk, btn);
+        return;
+      }
+      var w = doc && doc.defaultView;
+      if (!w) return;
+      if (btn.classList && btn.classList.contains('st-audio-playing')) {
+        stopKokoroVoice(w);
+        return;
+      }
+      var doneCg = function () { if (btn.classList) btn.classList.remove('st-audio-playing'); };
+      var curB = getVoiceBank(w);
+      var readyCg = curB && curB.vocabApply ? safeAudioUri(curB.vocabApply[cKey]) : '';
+      if (readyCg) {
+        stopKokoroVoice(w);
+        if (btn.classList) btn.classList.add('st-audio-playing');
+        playRecordedAudioUri(w, readyCg, doneCg);
+        return;
+      }
+      var isJsdomCg = Boolean(w.navigator && /jsdom/i.test(String(w.navigator.userAgent || '')));
+      if (curB || !isJsdomCg) {
+        stopKokoroVoice(w);
+        if (btn.classList) btn.classList.add('st-audio-playing');
+        ensureKokoroVoices(doc, w, [], ['vocab_apply']).then(function (loaded) {
+          var uriCg = loaded && loaded.vocabApply ? safeAudioUri(loaded.vocabApply[cKey]) : '';
+          if (uriCg) playRecordedAudioUri(w, uriCg, doneCg);
+          else doneCg();
+        });
+      }
+    });
+    return btn;
+  }
+  function buildInteractiveMorphPartsEl(doc, parts, opts) {
+    if (!doc || !Array.isArray(parts) || !parts.length) return null;
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var wrap = htmlEl(doc, 'div', o.wrapperClass || 'st-morph-parts');
+    wrap.setAttribute(o.wrapperAttr || 'data-st-morph-parts', '1');
+    if (o.wrapperAttr && o.wrapperAttr !== 'data-st-morph-parts') wrap.setAttribute('data-st-morph-parts', '1');
+    wrap.appendChild(htmlEl(doc, 'span', 'st-sound-caption', o.label || 'Word parts:'));
+    var meaningEl = htmlEl(doc, 'p', 'st-morph-meaning', '');
+    meaningEl.setAttribute('data-st-morph-meaning', '1');
+    meaningEl.setAttribute('role', 'status');
+    meaningEl.setAttribute('aria-live', 'polite');
+    meaningEl.hidden = true;
+    var chipBtns = [];
+    parts.forEach(function (part, idx) {
+      if (idx > 0) wrap.appendChild(htmlEl(doc, 'span', 'st-map-sep', ' + '));
+      var chip = htmlEl(doc, 'button', 'st-morph-chip', part);
+      chip.type = 'button';
+      chip.setAttribute('data-st-morph-part', part);
+      chip.setAttribute('aria-pressed', 'false');
+      chip.setAttribute('aria-label', 'Show meaning of word part ' + part);
+      var toggleChip = function () {
+        var wasOn = chip.getAttribute('aria-pressed') === 'true';
+        chipBtns.forEach(function (b) { b.setAttribute('aria-pressed', 'false'); });
+        if (wasOn) {
+          meaningEl.textContent = '';
+          meaningEl.removeAttribute('data-st-morph-audio-key');
+          meaningEl.hidden = true;
+          return;
+        }
+        chip.setAttribute('aria-pressed', 'true');
+        var gloss = lookupMorphemeGloss(part);
+        var glossTxt = gloss || (part + ' is a word part');
+        var audioKey = getMorphemeAudioKey(part);
+        meaningEl.textContent = '';
+        meaningEl.appendChild(htmlEl(doc, 'span', 'st-morph-meaning-text', glossTxt));
+        if (audioKey) meaningEl.setAttribute('data-st-morph-audio-key', audioKey);
+        else meaningEl.removeAttribute('data-st-morph-audio-key');
+        if (typeof o.appendHearBtn === 'function' && audioKey) {
+          o.appendHearBtn(meaningEl, part, audioKey, glossTxt);
+        } else if (audioKey) {
+          var hearPartBtn = htmlEl(doc, 'button', 'st-audio-btn st-morph-hear-btn', 'Hear part');
+          hearPartBtn.type = 'button';
+          hearPartBtn.setAttribute('data-st-read-morph', '1');
+          hearPartBtn.setAttribute('data-st-morph-audio-key', audioKey);
+          hearPartBtn.setAttribute('aria-label', 'Hear meaning of word part ' + part);
+          hearPartBtn.addEventListener('click', function () {
+            var spokenText = MORPHEME_AUDIO_LINES[audioKey] || glossTxt;
+            if (typeof o.playMorpheme === 'function') {
+              o.playMorpheme(part, spokenText, hearPartBtn);
+              return;
+            }
+            var w = doc && doc.defaultView;
+            if (!w) return;
+            if (hearPartBtn.classList && hearPartBtn.classList.contains('st-audio-playing')) {
+              stopKokoroVoice(w);
+              return;
+            }
+            var doneMp = function () { if (hearPartBtn.classList) hearPartBtn.classList.remove('st-audio-playing'); };
+            var curB = getVoiceBank(w);
+            var readyMp = curB && curB.glossary ? safeAudioUri(curB.glossary[audioKey]) : '';
+            if (readyMp) {
+              stopKokoroVoice(w);
+              if (hearPartBtn.classList) hearPartBtn.classList.add('st-audio-playing');
+              playRecordedAudioUri(w, readyMp, doneMp);
+              return;
+            }
+            var isJsdomMp = Boolean(w.navigator && /jsdom/i.test(String(w.navigator.userAgent || '')));
+            if (curB || !isJsdomMp) {
+              stopKokoroVoice(w);
+              if (hearPartBtn.classList) hearPartBtn.classList.add('st-audio-playing');
+              ensureKokoroVoices(doc, w, [], ['glossary']).then(function (loaded) {
+                var uriMp = loaded && loaded.glossary ? safeAudioUri(loaded.glossary[audioKey]) : '';
+                if (uriMp) playRecordedAudioUri(w, uriMp, doneMp);
+                else doneMp();
+              });
+            }
+          });
+          meaningEl.appendChild(hearPartBtn);
+        }
+        meaningEl.hidden = false;
+        if (typeof o.onSelect === 'function') o.onSelect(part, glossTxt);
+      };
+      chip.addEventListener('click', toggleChip);
+      chip.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); toggleChip(); }
+      });
+      chipBtns.push(chip);
+      wrap.appendChild(chip);
+    });
+    wrap.appendChild(meaningEl);
+    return wrap;
+  }
