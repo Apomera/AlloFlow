@@ -56,6 +56,8 @@
     "wizard.aria_length_label": "reviewed: ui_strings carries the full label (\"Approximate Length in Words\") while view_sidebar_panels passes an abbreviated fallback",
     "help_mode.activate": "reviewed: main Help Mode button shows the fuller description; PDF audit’s short fallback is only its own button title",
     "help_mode.deactivate": "reviewed: main Help Mode button shows the fuller description; PDF audit’s short fallback is only its own button title",
-    "voice.control_start_failed": "reviewed: six other call sites use the fuller text with the microphone hint"
+    "voice.control_start_failed": "reviewed: six other call sites use the fuller text with the microphone hint",
+    "probability.observed_vs_expected_frequencies": "ui_strings carries the emoji variant",
+    "simplified.udl_goal": "reviewed: view_glossary splits simplified.udl_goal on colon to reuse the translated UDL Goal prefix"
   }
 }

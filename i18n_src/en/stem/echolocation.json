@@ -719,6 +719,10 @@
     "preset_cf": "Horseshoe CF",
     "preset_fm": "Microbat FM",
     "preset_mixed": "Mixed CF-FM",
-    "preset_narrow": "Short Narrow"
+    "preset_narrow": "Short Narrow",
+    "sr_sheet_exported": "Exported printable zero-PII Echolocation Lab Sheet (.html).",
+    "toast_sheet_exported": "Echolocation Lab Sheet (.html) downloaded",
+    "export_lab_sheet_aria": "Export printable zero-PII Echolocation Lab Sheet HTML",
+    "export_lab_sheet": "Lab Sheet (.html)"
   }
 }

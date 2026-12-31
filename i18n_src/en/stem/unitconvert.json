@@ -1211,6 +1211,9 @@
     "study_views": "Unit conversion scale views",
     "study_leg_from": "Starting unit scale",
     "study_leg_to": "Converted unit scale",
-    "study_leg_ptr": "Measured amount"
+    "study_leg_ptr": "Measured amount",
+    "print_sheet_btn": "🖨️ Lab Sheet",
+    "print_sheet_aria": "Download printable Unit Converter lab sheet (.html)",
+    "print_sheet_sr": "Downloaded printable Unit Converter lab sheet."
   }
 }

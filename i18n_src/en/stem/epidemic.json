@@ -466,6 +466,9 @@
     "study_2d": "2D curves",
     "study_views": "SIR epidemic curve views",
     "study_3d": "3D SIR landscape",
-    "study_compare": "Compare"
+    "study_compare": "Compare",
+    "sr_sheet_exported": "Exported printable zero-PII Epidemic Modeling Lab Sheet HTML.",
+    "export_lab_sheet_aria": "Export printable zero-PII Epidemic Modeling Lab Sheet HTML",
+    "export_lab_sheet": "Lab Sheet"
   }
 }

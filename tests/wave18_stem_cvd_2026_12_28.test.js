@@ -133,12 +133,11 @@ describe('Wave 18 STEM Lab Okabe-Ito Colorblind-Safe + Pattern/Non-Color Cues (8
   it('1. microbiology toggles Okabe-Ito Gram stain & colony shape/label cues and announces to SR', () => {
     const lab = loadStemTool('stem_tool_microbiology.js');
     const announceToSR = vi.fn();
-    const { container, unmount } = mountNode(
-      React.createElement(() => lab.renderTool('microbiology', baseCtx({
-        toolData: { microbiology: { tab: 'bacteria' } },
-        announceToSR
-      })))
-    );
+    function MicroHost() {
+      const [td, setTd] = React.useState({ microbiology: { tab: 'bacteria' } });
+      return lab.renderTool('microbiology', baseCtx({ toolData: td, setToolData: setTd, announceToSR }));
+    }
+    const { container, unmount } = mountNode(React.createElement(MicroHost));
     try {
       const cvdBtn = container.querySelector('[data-cvd-toggle="1"]');
       expect(cvdBtn).toBeTruthy();
@@ -203,9 +202,11 @@ describe('Wave 18 STEM Lab Okabe-Ito Colorblind-Safe + Pattern/Non-Color Cues (8
     // Verify legacy direct render() outside React stays safe (no Invalid hook call)
     expect(() => lab._registry.anatomy.render(baseCtx())).not.toThrow();
 
-    const { container, unmount } = mountNode(
-      React.createElement(() => lab.renderTool('anatomy', baseCtx({ announceToSR })))
-    );
+    function AnatomyHost() {
+      const [td, setTd] = React.useState({});
+      return lab.renderTool('anatomy', baseCtx({ toolData: td, setToolData: setTd, announceToSR }));
+    }
+    const { container, unmount } = mountNode(React.createElement(AnatomyHost));
     try {
       const cvdBtn = container.querySelector('[data-cvd-toggle="1"]');
       expect(cvdBtn).toBeTruthy();
@@ -232,9 +233,11 @@ describe('Wave 18 STEM Lab Okabe-Ito Colorblind-Safe + Pattern/Non-Color Cues (8
   it('4. plateTectonics toggles Okabe-Ito boundary colors + dash/arrow cues and announces to SR', () => {
     const lab = loadStemTool('stem_tool_platetectonics.js');
     const announceToSR = vi.fn();
-    const { container, unmount } = mountNode(
-      React.createElement(() => lab.renderTool('plateTectonics', baseCtx({ announceToSR })))
-    );
+    function PlateHost() {
+      const [td, setTd] = React.useState({});
+      return lab.renderTool('plateTectonics', baseCtx({ toolData: td, setToolData: setTd, announceToSR }));
+    }
+    const { container, unmount } = mountNode(React.createElement(PlateHost));
     try {
       const cvdBtn = container.querySelector('[data-cvd-toggle="1"]');
       expect(cvdBtn).toBeTruthy();
@@ -263,9 +266,11 @@ describe('Wave 18 STEM Lab Okabe-Ito Colorblind-Safe + Pattern/Non-Color Cues (8
   it('5. waterCycle toggles Okabe-Ito flux arrows & reservoir states + dash/symbol cues and announces to SR', () => {
     const lab = loadStemTool('stem_tool_watercycle.js');
     const announceToSR = vi.fn();
-    const { container, unmount } = mountNode(
-      React.createElement(() => lab.renderTool('waterCycle', baseCtx({ announceToSR })))
-    );
+    function WaterHost() {
+      const [td, setTd] = React.useState({});
+      return lab.renderTool('waterCycle', baseCtx({ toolData: td, setToolData: setTd, announceToSR }));
+    }
+    const { container, unmount } = mountNode(React.createElement(WaterHost));
     try {
       const cvdBtn = container.querySelector('[data-cvd-toggle="1"]');
       expect(cvdBtn).toBeTruthy();
@@ -355,12 +360,13 @@ describe('Wave 18 STEM Lab Okabe-Ito Colorblind-Safe + Pattern/Non-Color Cues (8
   it('8. funcGrapher toggles Okabe-Ito multi-function curve colors + dash/marker cues and announces to SR', () => {
     const lab = loadStemTool('stem_tool_funcgrapher.js', ['stem_graph_access.js']);
     const announceToSR = vi.fn();
-    const { container, unmount } = mountNode(
-      React.createElement(() => lab.renderTool('funcGrapher', baseCtx({
-        toolData: { funcGrapher: { type: 'quadratic', a: 1, b: 0, c: -1, showDeriv: true, compare: true } },
-        announceToSR
-      })))
-    );
+    function FuncGrapherHost() {
+      const [td, setTd] = React.useState({
+        funcGrapher: { type: 'quadratic', a: 1, b: 0, c: -1, showDeriv: true, compare: true }
+      });
+      return lab.renderTool('funcGrapher', baseCtx({ toolData: td, setToolData: setTd, announceToSR }));
+    }
+    const { container, unmount } = mountNode(React.createElement(FuncGrapherHost));
     try {
       const cvdBtn = container.querySelector('[data-cvd-toggle="1"]');
       expect(cvdBtn).toBeTruthy();

@@ -3040,6 +3040,10 @@
     "key_clim_hot": "Built for heat",
     "key_clim_cool": "Built for cool",
     "key_clim_stressed": "Yellow outline and \"!\": more than 0.20 from the temperature",
-    "key_clim_color": "A creature that matches the sky color is in its comfort zone."
+    "key_clim_color": "A creature that matches the sky color is in its comfort zone.",
+    "cvd_on_sr": "Okabe-Ito colorblind-safe allele and trait curve palette with marker cues enabled.",
+    "cvd_off_sr": "Standard EvoLab curve palette restored.",
+    "cvd_palette_btn": "Colorblind Palette",
+    "cvd_legend_aria": "Okabe-Ito allele and trait curve key with line-dash and shape marker cues"
   }
 }

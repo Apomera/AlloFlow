@@ -384,7 +384,7 @@ describe('structure fixes reach source and built module', () => {
       expect(tag).toContain('shrink-0');
       expect(tag).toContain('overflow-x-auto');
     }
-    expect(read('test_prep_hub_module.js')).toContain('className: "flex shrink-0 gap-1 overflow-x-auto border-b border-slate-200 bg-slate-50 px-3 pt-2", role: "tablist"');
+    expect(read('test_prep_hub_module.js')).toMatch(/className:\s*"flex shrink-0 gap-1 overflow-x-auto border-b border-slate-200 bg-slate-50 px-3 pt-2",\s*role:\s*"tablist"/);
   });
 
   it('Test Prep: a goal card wraps a long exam list instead of cutting it off', () => {

@@ -174,7 +174,9 @@ describe('Phase 13 Wave 3 — Zero-clutter WCAG 2.2 AA & UX fixes', () => {
       expect(h, host).toContain(`role="dialog" aria-modal="true" aria-label={t('output.word_sounds_studio') || 'Word Sounds'}`);
       expect(h, host).toContain(`role="dialog" aria-modal="true" aria-label={t('submit.panel_title') || 'Submit Panel'}`);
       expect(h, host).toContain(`role="dialog" aria-modal="true" aria-label={t('roster.panel_title') || 'Roster Panel'}`);
-      expect(h, host).toContain(`role="dialog" aria-modal="true" aria-label={t('dashboard.teacher_dashboard') || 'Teacher Dashboard'}`);
+      // TeacherDashboard loading shell uses the shared focus-trapped accessible modal gate.
+      expect(h, host).toMatch(/renderGatedView\(\{ \.\.\.props, dashboardData \}, 'TeacherDashboard', '📋',\s*t\('dashboard\.teacher_dashboard'\) \|\| 'Teacher Dashboard',\s*\{ t, onClose: props\.onClose, accessibleModal: true/);
+      expect(h, host).toContain(`role={accessibleModal ? 'dialog' : 'status'} aria-modal={accessibleModal ? true : undefined}`);
     }
   });
 });

@@ -22,6 +22,10 @@
     "evidence_ladder_scale_aria": "Four-rung epistemic confidence scale from Established to Unknown showing claims currently placed",
     "signal_pathway_diagram_aria": "Schematic diagram of six proposed consciousness processing turning points highlighting {name}",
     "temporal_ignition_chart_aria": "Time-series chart of stage activity across {count} steps showing the 50 percent ignition threshold",
-    "masking_timeline_aria": "Visual timeline of the masking trial showing target flash, {delay} ms delay, backward mask, attention condition, and measurement probe"
+    "masking_timeline_aria": "Visual timeline of the masking trial showing target flash, {delay} ms delay, backward mask, attention condition, and measurement probe",
+    "sr_sheet_exported": "Exported printable zero-PII Consciousness Theory Lab Sheet (.html).",
+    "toast_sheet_exported": "Consciousness Lab Sheet (.html) downloaded",
+    "export_lab_sheet_aria": "Export printable zero-PII Consciousness Theory Lab Sheet HTML",
+    "export_lab_sheet": "Lab Sheet (.html)"
   }
 }

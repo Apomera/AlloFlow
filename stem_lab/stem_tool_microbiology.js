@@ -5437,12 +5437,7 @@
       var __alloT = function (k, fb) { var v; try { v = (typeof ctx.t === "function") ? ctx.t(k, fb) : null; } catch (e) { v = null; } return (v == null) ? (fb != null ? fb : k) : v; };
       var React = ctx.React;
       var h = React.createElement;
-      var _mbReactInt = React && (React.__SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED || React.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE);
-      var _mbDispCur = _mbReactInt && ((_mbReactInt.ReactCurrentDispatcher && _mbReactInt.ReactCurrentDispatcher.current) || _mbReactInt.H);
-      var _mbHasDisp = !!(_mbDispCur && typeof _mbDispCur.useState === 'function' && _mbDispCur.useState !== _mbDispCur.useEffect);
-      var _mbCvdState = _mbHasDisp ? React.useState(false) : [false, null];
-      var microCvdSafe = !!(_mbCvdState[0] || (ctx.toolData && ctx.toolData.microbiology && ctx.toolData.microbiology._cvdPalette));
-      var setMicroCvdSafe = _mbCvdState[1];
+      var microCvdSafe = !!(ctx.toolData && ctx.toolData.microbiology && ctx.toolData.microbiology._cvdPalette);
       var announceToSR = ctx.announceToSR;
       var labToolData = ctx.toolData;
       var setLabToolData = ctx.setToolData;
@@ -10534,7 +10529,6 @@
                   'aria-pressed': microCvdSafe ? 'true' : 'false',
                   onClick: function() {
                     var nextCvd = !microCvdSafe;
-                    if (typeof setMicroCvdSafe === 'function') setMicroCvdSafe(nextCvd);
                     upd({ _cvdPalette: nextCvd });
                     if (typeof announceToSR === 'function') {
                       announceToSR(nextCvd
@@ -10577,7 +10571,7 @@
         microCvdSafe && h('div', {
           'data-microbiology-cvd-legend': '1',
           role: 'note',
-          'aria-label': 'Okabe-Ito Gram stain and bacterial colony key with shape and label cues',
+          'aria-label': __alloT('stem.microbiology.cvd_legend_aria', 'Okabe-Ito Gram stain and bacterial colony key with shape and label cues'),
           style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, margin: '8px 16px 0', padding: '6px 10px', borderRadius: 10, background: '#020617', border: '1.5px solid #56B4E9', color: '#f8fafc', fontSize: 11 }
         },
           [

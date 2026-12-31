@@ -478,7 +478,15 @@
       if (mr && typeof mr.renderMathNodes === 'function') {
         try {
           var node = mr.renderMathNodes(doc, text);
-          if (node) { parent.appendChild(node); return; }
+          if (node) {
+            if (parent.tagName === 'BUTTON' && !parent.getAttribute('aria-label')) {
+              var srSpan = node.querySelector && node.querySelector('.sr-only');
+              var spokenLbl = srSpan ? String(srSpan.textContent || '').trim() : '';
+              if (spokenLbl) { parent.setAttribute('aria-label', spokenLbl); srSpan.setAttribute('aria-hidden', 'true'); }
+            }
+            parent.appendChild(node);
+            return;
+          }
         } catch (_) {}
       }
       parent.appendChild(doc.createTextNode(String(text || '')));

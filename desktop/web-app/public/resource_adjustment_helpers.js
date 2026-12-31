@@ -100,8 +100,8 @@ const ResourceAdjustments = (() => {
     return result.length <= 250 ? result : [];
   }
   const fixedInstruction = /!?\[[^\]\n]*\]\([^)]+\)|https?:\/\/[^\s]+|\*\*[^*\n]+\*\*|__[^_\n]+__|\x60[^\x60]+\x60|\{[^}]+\}|_{2,}|[\p{N}]+(?:[.,:/-]\p{N}+)*|[←→↔⇒]/gu;
-  const actionWord = /^(\s*)(read|write|draw|solve|sort|match|listen|explain|compare|find|look|open|check|choose|pick|select|use|create|finish|review|show|tell|ask|discuss|complete|practice|try|circle|underline|highlight|answer|watch|identify|describe|list|share|record|decide|make|take|start|keep|play|lee|escribe|dibuja|resuelve|ordena|escucha|explica|compara|elige|abre|completa|mira|busca|revisa|usa|crea|responde|contesta|marca|subraya|destaca|identifica|describe|comparte|practica|observa|anota|selecciona|escoge|termina|comienza|empieza|muestra|pregunta|comenta|discute|lis|lisez|[eé]cris|[eé]crivez|dessine|dessinez|r[eé]sous|r[eé]solvez|trie|triez|associe|associez|[eé]coute|[eé]coutez|explique|expliquez|compare|comparez|trouve|trouvez|regarde|regardez|ouvre|ouvrez|v[eé]rifie|v[eé]rifiez|choisis|choisissez|utilise|utilisez|cr[eé]e|cr[eé]ez|termine|terminez|r[eé]vise|r[eé]visez|montre|montrez|demande|demandez|discute|discutez|compl[eè]te|compl[eé]tez|entoure|entourez|souligne|soulignez|surligne|surlignez|r[eé]ponds|r[eé]pondez|identifie|identifiez|d[eé]cris|d[eé]crivez|partage|partagez|note|notez|observe|observez|commence|commencez|اقرأ|اكتب|اشرح|اختر|افتح|قارن|أكمل|انظر|ابحث|راجع|استخدم|أنشئ|أجب|حدد|صف|شارك|تدرب|لاحظ|سجل|رتب|ارسم|حل|استمع|ناقش|ابدأ|أنهِ)(?=\s|[.,:!?؛،؟;]|$)/iu;
-  const markAction = s => s.replace(actionWord, '$1**$2**');
+  const actionWord = /^(\s*)(read|write|draw|solve|sort|match|listen|explain|compare|find|look|open|check|choose|pick|select|use|create|finish|review|show|tell|ask|discuss|complete|practice|try|circle|underline|highlight|answer|watch|identify|describe|list|share|record|decide|make|take|start|keep|play|lee|escribe|dibuja|resuelve|ordena|escucha|explica|compara|elige|abre|completa|mira|busca|revisa|usa|crea|responde|contesta|marca|subraya|destaca|identifica|describe|comparte|practica|observa|anota|selecciona|escoge|termina|comienza|empieza|muestra|pregunta|comenta|discute|lis|lisez|[eé]cris|[eé]crivez|dessine|dessinez|r[eé]sous|r[eé]solvez|trie|triez|associe|associez|[eé]coute|[eé]coutez|explique|expliquez|compare|comparez|trouve|trouvez|regarde|regardez|ouvre|ouvrez|v[eé]rifie|v[eé]rifiez|choisis|choisissez|utilise|utilisez|cr[eé]e|cr[eé]ez|termine|terminez|r[eé]vise|r[eé]visez|montre|montrez|demande|demandez|discute|discutez|compl[eè]te|compl[eé]tez|entoure|entourez|souligne|soulignez|surligne|surlignez|r[eé]ponds|r[eé]pondez|identifie|identifiez|d[eé]cris|d[eé]crivez|partage|partagez|note|notez|observe|observez|commence|commencez|leia|escreva|desenhe|resolva|ordene|ou[cç]a|explique|compare|escolha|abra|complete|olhe|procure|revise|use|crie|responda|marque|sublinhe|destaque|identifique|descreva|compartilhe|pratique|observe|anote|selecione|termine|comece|mostre|pergunte|discuta|lies|lesen|schreibe|schreiben|zeichne|l[oö]se|sortiere|h[oö]re|erkl[aä]re|vergleiche|w[aä]hle|[oö]ffne|vervollst[aä]ndige|schaue|finde|suche|pr[uü]fe|nutze|verwende|erstelle|antworte|beantworte|markiere|unterstreiche|identifiziere|beschreibe|teile|notiere|beobachte|beginne|beende|leggi|scrivi|disegna|risolvi|ordina|ascolta|spiega|confronta|scegli|apri|completa|guarda|cerca|controlla|usa|crea|rispondi|sottolinea|evidenzia|identifica|descrivi|condividi|annota|osserva|inizia|finisci|czytaj|napisz|pisz|narysuj|rozwi[aą][zż]|posortuj|dopasuj|s[lł]uchaj|wyja[sś]nij|por[oó]wnaj|wybierz|otw[oó]rz|uzupe[lł]nij|sprawdź|sprawdz|u[zż]yj|utw[oó]rz|odpowiedz|zaznacz|podkre[sś]l|zidentyfikuj|opisz|podziel|zapisz|zacznij|zako[nń]cz|прочитай|читай|напиши|пиши|нарисуй|реши|розв['’]яжи|объясни|поясни|сравни|порівняй|выбери|вибери|открой|відкрий|заполни|заповни|проверь|перевір|используй|використай|создай|створи|ответь|відповідай|подчеркни|підкресли|выдели|виділи|определи|визнач|опиши|поделись|поділися|запиши|начни|почни|закончи|закінчи|đọc|viết|vẽ|giải|sắp xếp|nghe|giải thích|so sánh|chọn|mở|hoàn thành|kiểm tra|dùng|tạo|trả lời|gạch chân|đánh dấu|xác định|mô tả|chia sẻ|ghi lại|bắt đầu|basahin|isulat|iguhit|lutasin|ayusin|makinig|ipaliwanag|ihambing|piliin|buksan|kumpletuhin|suriin|gamitin|lumikha|sagutin|salungguhitan|tukuyin|ilarawan|ibahagi|itala|simulan|li|ekri|desine|rezoud|triye|koute|eksplike|konpare|chwazi|louvri|konplete|tcheke|s[eè]vi|kreye|reponn|souliye|make|idantifye|dekri|pataje|note|k[oò]manse|पढ़ें|लिखें|समझाएँ|پڑھیں|لکھیں|পড়ুন|লিখুন|ਪੜ੍ਹੋ|ਲਿਖੋ|વાંચો|લખો|वाचा|लिहा|படி|எழுது|చదువు|రాయి|ಓದಿ|ಬರೆಯಿರಿ|വായിക്കുക|എഴുതുക|پੜ੍ਹੋ|بخوانید|بنویسید|ولولئ|ولیکئ|קרא|כתוב|อ่าน|เขียน|lees|schrijf|διάβασε|γράψε|citește|scrie|oku|yaz|baca|tulis|អាន|សរសេរ|ອ່ານ|ຂຽນ|ဖတ်|ရေး|nyeem|sau|ဖး|ကွဲး|riit|je|lege|scribe|legu|skribu|akhri|qor|soma|andika|አንብብ|ጻፍ|ኣንብብ|ጽሓፍ|karanta|rubuta|gụọ|dee|ka|kọ|andika|soma|tánga|koma|kwan|coy|rel|caan|aqra|اكتب|اشرح|اختر|افتح|قارن|أكمل|انظر|ابحث|راجع|استخدم|أنشئ|أجب|حدد|صف|شارك|تدرب|لاحظ|سجل|رتب|ارسم|حل|استمع|ناقش|ابدأ|أنهِ|اقرأ)(?=\s|[.,:!?؛،؟;。、]|$)/iu;
+  const markAction = s => /^(?:Li|Ka)\s+(?:is|are|was|means|represents|=)|^Je\s+(?:suis|pense|dois|peux|vais|veux|lis|vois|crois)\b/.test(s.trimStart()) ? s : s.replace(actionWord, '$1**$2**');
   const addDirectionText = opts => changeText(opts) || ['concise', 'independent'].includes(opts.directionMode);
   function projectInstruction(entry, opts) {
     const { text: line } = entry.row;
@@ -271,9 +271,9 @@ const ResourceAdjustments = (() => {
   function suggestTerm(line, terms, used) {
     if (line.term && noteParts(line, line.term)) return line.term;
     const s = line.text;
-    const lead = s.match(/^([^,;.!?،؛؟]{1,55}?)(?:\s+[-–—]\s+|:\s+|\s+(?:is|are|means|refers to|es|son|significan?|se refieren? a|est|sont|signifient?|d[eé]signent?|correspond(?:ent)? [aà]|هو|هي|يعني|تعني)\s+)/iu);
-    if (lead && lead[1].split(/\s+/).length <= 4 && !/\b(?:it|this|they|their|these|what|when|where|how|esto|estos|estas|ellos|ellas|ceci|cela|celui|celle|ceux|elles)\b/i.test(lead[1])) {
-      const phrase = lead[1].replace(/^(?:(?:the|a|an|el|la|los|las|un|una|unos|unas|le|les|des|une)\s+|l['’])/i, '').trim();
+    const lead = s.match(/^([^,;.!?،؛؟。]{1,55}?)(?:\s+[-–—]\s+|:\s+|\s+(?:is|are|means|refers to|es|son|significan?|se refieren? a|est|sont|signifient?|d[eé]signent?|correspond(?:ent)? [aà]|é|s[aã]o|refere-se a|referem-se a|ist|sind|bedeutet|bedeuten|bezeichnet|è|sono|indica|indicano|это|означает|означают|це|означає|означають|oznacza|jest|s[aą]|là|có nghĩa là|ay|nangangahulugang|se|vle di|betekent|zijn|είναι|σημαίνει|înseamnă|demektir|adalah|berarti|คือ|หมายถึง|হয়|মানে|है|हैं|ہے|ہیں|است|یعنی|די|הוא|היא|waa|ni|ነው|እዩ|ne|bụ|jẹ́|ezali|obedo|هو|هي|يعني|تعني)\s+)/iu);
+    if (lead && !(lead[1].trim().toLowerCase() === 'per' && /\bper\s+se\b/i.test(s)) && lead[1].split(/\s+/).length <= 4 && !/\b(?:it|this|they|their|these|what|when|where|how|esto|estos|estas|ellos|ellas|ceci|cela|celui|celle|ceux|elles|isso|isto|eles|elas|dies|das|diese|questo|questa|questi|queste|to|ten|ta|te|đây|nó|ito|iyon|sa|sa a)\b/i.test(lead[1])) {
+      const phrase = lead[1].replace(/^(?:(?:the|a|an|el|la|los|las|un|una|unos|unas|le|les|des|une|o|os|as|um|uma|der|die|das|ein|eine|il|lo|gli|ang|mga|yon|youn)\s+|l['’])/i, '').trim();
       if (phrase && !used.has(normalized(phrase))) return phrase;
     }
     const words = candidateTerms(s);
@@ -285,8 +285,8 @@ const ResourceAdjustments = (() => {
         if (s.includes(phrase) && !used.has(word) && (terms.has(word) || (word.endsWith('s') && terms.has(word.slice(0, -1))))) return phrase;
       }
     }
-    const subject = s.match(/^(?:an?|the|el|la|un|una|le|les|des|une)\s+([\p{L}\p{M}\-]{3,})\s+(?:\p{L}+(?:s|ed)|can|will|has|uses|does|was|would|lost|grew|made)\b/iu)?.[1];
-    const skip = /^(?:the|this|that|these|those|with|from|through|because|between|where|when|which|their|into|they|about|inside|outside|every|often|almost|other|including|roughly|together|different|possible|before|after|against|several|there|instead|nothing|something|anything|everything|neither|sometimes|always|without|during|enough|another|although|nearly|above|below|para|porque|entre|como|donde|nada|siempre|todo|todos|algo|también|pueden|cuando|muchos|dans|pour|avec|sans|comme|parce|toujours|jamais|chaque|plusieurs|aussi|quand|beaucoup|pendant|contre|depuis|avant|apr[eè]s|هذا|هذه|هناك|التي|الذي|دائمًا)$/i;
+    const subject = s.match(/^(?:an?|the|el|la|un|una|le|les|des|une|o|os|as|um|uma|der|die|das|ein|eine|il|lo|gli)\s+([\p{L}\p{M}\-]{3,})\s+(?:\p{L}+(?:s|ed)|can|will|has|uses|does|was|would|lost|grew|made)\b/iu)?.[1];
+    const skip = /^(?:the|this|that|these|those|with|from|through|because|between|where|when|which|their|into|they|about|inside|outside|every|often|almost|other|including|roughly|together|different|possible|before|after|against|several|there|instead|nothing|something|anything|everything|neither|sometimes|always|without|during|enough|another|although|nearly|above|below|para|porque|entre|como|donde|nada|siempre|todo|todos|algo|también|pueden|cuando|muchos|dans|pour|avec|sans|comme|parce|toujours|jamais|chaque|plusieurs|aussi|quand|beaucoup|pendant|contre|depuis|avant|apr[eè]s|com|sem|sobre|quando|sempre|nunca|cada|muito|também|und|oder|aber|weil|wenn|immer|nie|jeder|alle|mit|ohne|für|über|unter|anche|senza|sempre|quando|perch[eé]|molto|tutti|dopo|prima|oraz|alebo|kt[oó]ry|zawsze|nigdy|ka[zż]dy|przez|przed|po|هذا|هذه|هناك|التي|الذي|دائمًا)$/i;
     const score = word => word.length + (word === subject ? 5 : 0) - (skip.test(word) || used.has(normalized(word)) ? 20 : 0) +
       (/^\p{Lu}/u.test(word) && word.length >= 4 ? 2 : 0) + (/(?:tion|ment|ity|sis|ogy|ism|ness|ance|ence)$/i.test(word) ? 2 : 0);
     return words.reduce((best, word) => !best || score(word) >= score(best) ? word : best, '');
@@ -552,9 +552,22 @@ const ResourceAdjustments = (() => {
     for (const key of extra) edit[key] = '';
     return { ...entry, included, extra, edit, locked };
   }
-  const asciiDigits = s => String(s || '').replace(/[\u0660-\u0669\u06f0-\u06f9]/g, ch => {
+  const _digitBases = [
+    [0x0660, 0x0669], [0x06f0, 0x06f9], // Arabic-Indic, Eastern-Arabic
+    [0x0966, 0x096f], [0x09e6, 0x09ef], // Devanagari, Bengali
+    [0x0a66, 0x0a6f], [0x0ae6, 0x0aef], // Gurmukhi, Gujarati
+    [0x0b66, 0x0b6f], [0x0be6, 0x0bef], // Oriya, Tamil
+    [0x0c66, 0x0c6f], [0x0ce6, 0x0cef], // Telugu, Kannada
+    [0x0d66, 0x0d6f], [0x0e50, 0x0e59], // Malayalam, Thai
+    [0x0ed0, 0x0ed9], [0x1040, 0x1049], // Lao, Myanmar
+    [0x17e0, 0x17e9]                    // Khmer
+  ];
+  const asciiDigits = s => String(s || '').replace(/[\u0660-\u0669\u06f0-\u06f9\u0966-\u096f\u09e6-\u09ef\u0a66-\u0a6f\u0ae6-\u0aef\u0b66-\u0b6f\u0be6-\u0bef\u0c66-\u0c6f\u0ce6-\u0cef\u0d66-\u0d6f\u0e50-\u0e59\u0ed0-\u0ed9\u1040-\u1049\u17e0-\u17e9]/g, ch => {
     const code = ch.charCodeAt(0);
-    return String(code >= 0x06f0 ? code - 0x06f0 : code - 0x0660);
+    for (let i = 0; i < _digitBases.length; i++) {
+      if (code >= _digitBases[i][0] && code <= _digitBases[i][1]) return String(code - _digitBases[i][0]);
+    }
+    return ch;
   });
   function keepNumbers(before, after, index) {
     const numbers = value => (asciiDigits(value).match(/\p{N}+(?:[.,]\p{N}+)*/gu) || []).sort().join('|');

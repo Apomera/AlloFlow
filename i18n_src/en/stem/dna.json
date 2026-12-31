@@ -876,6 +876,13 @@
     "model_view": "Model view",
     "flat_ladder": "Flat ladder",
     "helix_3d": "3D helix",
-    "return_station": "Return to station"
+    "return_station": "Return to station",
+    "notebook_exported_sr": "Downloaded printable DNA Lab Notebook (.html).",
+    "notebook_exported_toast": "DNA Lab Notebook (.html) downloaded",
+    "cvd_on_sr": "Okabe-Ito colorblind-safe base-pair palette with shape cues enabled.",
+    "cvd_off_sr": "Standard base-pair palette restored.",
+    "cvd_palette_btn": "Colorblind Palette",
+    "export_notebook_html_aria": "Export DNA Lab Notebook as printable HTML",
+    "export_notebook_html": "Export Lab Notebook (.html)"
   }
 }

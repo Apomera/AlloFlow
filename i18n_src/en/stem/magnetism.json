@@ -519,6 +519,7 @@
     "compass_setup": "Compass at ({x}, {y})",
     "compass_source": "Magnet {number} at ({x}, {y}) · North pole {direction} · Strength {strength}",
     "compass_result": "Field strength {value} relative units · Needle {direction}",
-    "pin_result": "Pinned at ({x}, {y}) · Strength {value} · Needle {direction}"
+    "pin_result": "Pinned at ({x}, {y}) · Strength {value} · Needle {direction}",
+    "cvd_legend_aria": "Okabe-Ito magnetic polarity and field-line key with arrow and symbol cues"
   }
 }

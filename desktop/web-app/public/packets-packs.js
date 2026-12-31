@@ -1558,6 +1558,7 @@
       '<div class="ws-title-row"><h1 class="ws-title">' + escHtml(data.title) + '</h1>' + (badge ? ('<span class="ws-form-badge">' + escHtml(badge) + '</span>') : '') + '</div>',
       '<p class="ws-fields">Name: ________________________ &nbsp;&nbsp; Date: ______________</p>',
       '</header>',
+      '<main>',
       '<p class="ws-dir">' + escHtml(data.directions) + '</p>',
       biHeaderHtml,
       glossBoxHtml,
@@ -1566,6 +1567,7 @@
       selfReflectHtml,
       biFamilyHtml,
       keyHtml,
+      '</main>',
       '</body>',
       '</html>',
     ].join('\n');
@@ -4241,7 +4243,7 @@
           return;
         }
         if (ev && !ev.isComposing && ev.keyCode !== 229 && (ev.key === 'ArrowDown' || (ev.key === 'Enter' && searchEl.value.trim()))) {
-          var firstAction = document.querySelector('#pack-grid .pack-card:not([hidden]) button, #pack-grid .pack-card:not([hidden]) a[href]');
+          var firstAction = document.querySelector('#packs-grid .pack-card:not([hidden]) button, #packs-grid .pack-card:not([hidden]) a[href]');
           if (firstAction && typeof firstAction.focus === 'function') {
             ev.preventDefault();
             firstAction.focus();
@@ -4318,7 +4320,10 @@
             announce('Dismissed status notice.');
             return;
           }
-          var openFold = document.querySelector('#library details[open], #about-page[open]');
+          var activeEl = document.activeElement;
+          var focusedFold = activeEl && activeEl.closest ? activeEl.closest('#library details[open], #about-page[open]') : null;
+          var openFolds = document.querySelectorAll('#library details[open], #about-page[open]');
+          var openFold = focusedFold || (openFolds.length ? openFolds[openFolds.length - 1] : null);
           if (openFold) {
             ev.preventDefault();
             openFold.open = false;

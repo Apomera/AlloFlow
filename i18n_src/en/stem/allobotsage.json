@@ -383,6 +383,10 @@
     "study_views": "Workload balance views",
     "study_leg_good": "High learning / safe",
     "study_leg_risk": "Low learning / risky",
-    "study_leg_cur": "Current setting"
+    "study_leg_cur": "Current setting",
+    "sr_sheet_exported": "Exported printable zero-PII AlloBot Sage Lab Sheet (.html).",
+    "toast_sheet_exported": "AlloBot Sage Lab Sheet (.html) downloaded",
+    "export_lab_sheet_aria": "Export printable zero-PII AlloBot Sage Lab Sheet HTML",
+    "export_lab_sheet": "Lab Sheet (.html)"
   }
 }

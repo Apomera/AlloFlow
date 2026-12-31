@@ -2392,6 +2392,7 @@
     "quick_guide": "Lab guide",
     "trial_flat": "All harmonics are off. The settings change, but the trace stays flat.",
     "trial_control": "Change one value from the frozen wave",
-    "trial_only": "Try one change"
+    "trial_only": "Try one change",
+    "cvd_legend_aria": "Okabe-Ito wave interference and spectrum channel key with dash and marker cues"
   }
 }

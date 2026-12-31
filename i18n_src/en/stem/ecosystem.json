@@ -564,6 +564,10 @@
     "longrun_pick_first": "Pick a prediction to see the longer run",
     "phase_replay_step": "Replay step",
     "longrun_time_aria": "Longer run time",
-    "toast_wolves_already_reintroduced": "Wolves have already been reintroduced."
+    "toast_wolves_already_reintroduced": "Wolves have already been reintroduced.",
+    "cvd_on_sr": "Okabe-Ito colorblind-safe multi-species population palette with line-dash and marker cues enabled.",
+    "cvd_off_sr": "Standard ecosystem population palette restored.",
+    "cvd_palette_btn": "Colorblind Palette",
+    "cvd_legend_aria": "Okabe-Ito multi-species population key with line-dash and marker cues"
   }
 }

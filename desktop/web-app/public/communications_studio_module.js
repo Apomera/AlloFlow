@@ -1270,7 +1270,7 @@ function CsOpenStudio(props) {
   }, [templateId, evidenceText]);
   const readability = React.useMemo(() => draft && template.audience === "family" && templateId !== "report-card" ? csReadability(draft) : null, [draft, template.audience, templateId]);
   const batchLabels = JSON.stringify(rows.map((r) => r.codename));
-  const recipients = React.useMemo(() => rosterCodenames.concat(JSON.parse(batchLabels)), [rosterCodenames, batchLabels]);
+  const recipients = React.useMemo(() => rosterCodenames.concat(JSON.parse(batchLabels, (k, v) => k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v)), [rosterCodenames, batchLabels]);
   const rosterSig = React.useMemo(() => JSON.stringify([rosterCodenames, batchLabels, language]), [rosterCodenames, batchLabels, language]);
   const rowStats = React.useMemo(() => rows.map((r) => csRowStats(r, rosterCodenames, rosterSig, recipients, language)), [rows, rosterCodenames, rosterSig, recipients, language]);
   const batchMode = templateId === "report-card" && rows.length > 0;

@@ -21,7 +21,7 @@ beforeAll(() => {
   React = require(resolve(modulesDir, 'react'));
   ReactDOMClient = require(resolve(modulesDir, 'react-dom/client'));
   act = React.act || require(resolve(modulesDir, 'react-dom/test-utils')).act;
-  axe = require(resolve(modulesDir, 'axe-core'));
+  try { axe = require(resolve(modulesDir, 'axe-core')); } catch (_) { axe = require('axe-core'); }
   global.React = window.React = React;
   global.IS_REACT_ACT_ENVIRONMENT = true;
 

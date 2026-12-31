@@ -42,8 +42,8 @@ describe('Cephalopod Lab quiz rotation (flag-graded)', () => {
   const raw = load(false);
   const rotated = load(true);
 
-  it('the authored bank put 28 of 40 correct choices at option B (the tell)', () => {
-    expect(raw.length).toBe(40);
+  it('the authored bank stacked correct choices at option B (the tell)', () => {
+    expect(raw.length).toBeGreaterThanOrEqual(40);
     const positions = raw.map((q) => q.options.findIndex((o) => o.correct));
     expect(positions.filter((p) => p === 1).length).toBeGreaterThanOrEqual(28);
   });

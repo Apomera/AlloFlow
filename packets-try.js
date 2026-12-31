@@ -1790,9 +1790,17 @@
     syncTryThink();
     if (typeof syncTryDock === 'function') syncTryDock();
   }
+  function isSrQuiet() {
+    try {
+      if (window.AlloPacketUdl && typeof window.AlloPacketUdl.isScreenReaderQuiet === 'function' && window.AlloPacketUdl.isScreenReaderQuiet()) return true;
+      var de = document.documentElement;
+      if (de && de.dataset && (de.dataset.udlSrQuiet === '1' || de.dataset.alloSrQuiet === '1')) return true;
+    } catch (_) {}
+    return false;
+  }
   var tryThinkChimeOn = true;
   function playTryThinkChime() {
-    if (!tryThinkChimeOn) return;
+    if (!tryThinkChimeOn || isSrQuiet()) return;
     if (tryThinkPill) tryThinkPill.setAttribute('data-try-chime-played', '1');
     var AC = window.AudioContext || window.webkitAudioContext;
     if (typeof AC !== 'function') return;

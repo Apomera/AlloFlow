@@ -139,6 +139,10 @@
     "study_views": "Punnett square views",
     "study_leg_dom": "Dominant",
     "study_leg_mid": "Blended / Codominant",
-    "study_leg_rec": "Recessive"
+    "study_leg_rec": "Recessive",
+    "export_lab_sheet_aria": "Export printable zero-PII Punnett Square Lab Sheet HTML",
+    "export_lab_sheet": "Lab Sheet (.html)",
+    "sr_sheet_exported": "Exported printable zero-PII Punnett Square Lab Sheet (.html).",
+    "toast_sheet_exported": "Punnett Lab Sheet (.html) downloaded"
   }
 }

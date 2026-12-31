@@ -840,13 +840,15 @@
         '.deck-qr img{width:176px;height:176px;display:block;margin:0 auto 6px;padding:4px;background:#fff;image-rendering:pixelated}' +
         '.qr-cap{font-size:.82rem;font-weight:700;margin:0;color:#334155}' +
         '.foot{margin:12px 0 0;font-size:.82rem;font-weight:600;color:#475569}' +
-        '@media print{body{margin:0;padding:8px}}</style></head><body>' +
+        '@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}' +
+        '@media (forced-colors:active){body,.goal,.deck-card,.grp-pill{background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important}}' +
+        '@media print{body{margin:0;padding:8px}}</style></head><body><main>' +
         '<p class="kicker">' + escHtml(kicker) + '</p>' +
         '<h1>' + escHtml(deckTitle) + '</h1>' +
         '<p class="goal">' + escHtml(deckSubtitle) + '</p>' +
         '<section class="deck-grid">' + tilesHtml + '</section>' +
         '<p class="foot">When the calm timer finishes, click Turn-in QR or Turn in (.json), then rotate calmly to the next station.</p>' +
-        '</body></html>';
+        '</main></body></html>';
     }
 
     var rel = (stationEl && stationEl.value) || 'packets-typing.html#zen=1&autoStart=next-lesson';
@@ -865,14 +867,16 @@
       '.qr-box{display:inline-block;padding:18px;border:3px solid #0f172a;border-radius:16px;margin-bottom:18px;background:#fff}.qr-box img{width:290px;height:290px;display:block;image-rendering:pixelated}' +
       '.qr-cap{font-size:1.05rem;font-weight:800;margin:10px 0 0}.cues{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:left;margin-top:16px}' +
       '.cue{border:1.5px solid #64748b;border-radius:10px;padding:10px 12px;font-size:.9rem}.cue strong{display:block;margin-bottom:3px;color:#1e3a8a}' +
-      '@media print{body{margin:0;padding:10px}}</style></head><body>' +
+      '@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}' +
+      '@media (forced-colors:active){body,.goal,.qr-box,.cue{background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important}}' +
+      '@media print{body{margin:0;padding:10px}}</style></head><body><main>' +
       '<p class="kicker">' + escHtml(kicker) + '</p>' +
       '<h1>' + escHtml(title) + '</h1>' +
       '<p class="goal">' + escHtml(goal) + '</p>' +
       (qrSrc ? ('<div class="qr-box"><img src="' + escHtml(qrSrc) + '" alt="Station QR code"><p class="qr-cap">' + escHtml(qrCap) + '</p></div>') : '') +
       '<div class="cues">' +
       cues.map(function (c) { return '<div class="cue"><strong>' + escHtml(c.title) + '</strong>' + escHtml(c.body) + '</div>'; }).join('') +
-      '</div></body></html>';
+      '</div></main></body></html>';
   }
 
   function buildSubLaunchSheetHtml() {
@@ -915,7 +919,9 @@
       '.scan-box{border:2px solid #0f172a;border-radius:12px;padding:10px;text-align:center;background:#f8fafc}' +
       '.scan-box img{width:132px;height:132px;display:block;margin:6px auto;background:#fff;padding:4px;image-rendering:pixelated}' +
       '.small{font-size:.78rem;color:#475569;word-break:break-all}' +
-      '@media print{body{margin:0;padding:10px}}</style></head><body>' +
+      '@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}' +
+      '@media (forced-colors:active){body,.banner,.st-card,.scan-box{background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important}}' +
+      '@media print{body{margin:0;padding:10px}}</style></head><body><main>' +
       '<div class="banner"><h1>Guest / Substitute Teacher 1-Page Launch Sheet</h1>' +
       '<p>Zero logins, zero passwords, zero AI. Rotation duration: ' + escHtml(String(mins)) + ' minutes · Goal: ' + escHtml(goal) + '</p></div>' +
       '<h2>1. Student Launch QR Code' + (stations.length > 1 ? 's (Multi-Station Rotation)' : '') + '</h2>' +
@@ -934,7 +940,7 @@
       '<p class="small">Scan on the teacher laptop/tablet to open <code>packets-qr.html#scan</code> (no password needed for Typing &amp; STEM Turn-In QRs).</p>' +
       (scanQr ? ('<img src="' + escHtml(scanQr) + '" alt="Teacher QR scanner link">') : '') +
       '<p class="small">' + escHtml(scanUrl) + '</p>' +
-      '</div></div></body></html>';
+      '</div></div></main></body></html>';
   }
 
   function openHtmlBlobPopup(html, filename, okMsg) {
@@ -988,6 +994,9 @@
   applyHashPrefill();
   resetTimer();
   syncWall();
+  if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+    window.addEventListener('pagehide', stopTimer);
+  }
 
   window.AlloPacketsProjector = {
     buildStationUrl: buildStationUrl,

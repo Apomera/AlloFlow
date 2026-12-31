@@ -322,8 +322,10 @@ describe('Word and syntax materials in print and on screen', () => {
       checks.push(delayed);
     }
     expect(new Set(anchors).size).toBe(2);
-    expect(countGuesses(items).positions).toEqual([36, 36, 36, 36]);
-    expect(countGuesses(checks).positions).toEqual([6, 6, 6, 6]);
+    expect(countGuesses(items).positions).toEqual([45, 45, 45, 45]);
+    expect(countGuesses(checks.slice(0, 24)).positions).toEqual([6, 6, 6, 6]);
+    const allCheckPos = countGuesses(checks).positions;
+    expect(Math.max(...allCheckPos) - Math.min(...allCheckPos)).toBeLessThanOrEqual(1);
     for (const w of words.allWords()) {
       expect(new Set([w.meaning, ...w.distractors]).size, w.word).toBe(4);
       expect(w.sentence.toLowerCase().split(/[^a-z]+/), w.word).toContain(w.word);
@@ -346,7 +348,7 @@ describe('Word and syntax materials in print and on screen', () => {
       expect(stale[0].contextAudio).toBeUndefined();
       expect(stale[1].contextAudio).toBeDefined();
     }
-    expect(n).toBe(96);
+    expect(n).toBe(120);
   });
 
   it('uses the selected formats and digital option order on the printed grammar copy and the same key after help', () => {

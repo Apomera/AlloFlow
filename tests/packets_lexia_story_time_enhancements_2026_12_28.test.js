@@ -575,7 +575,7 @@ describe('Round 17 Lexia / Story Time / Vertex AI Gemini TTS Enhancements', () =
 
     // 3. De-duplicated #empty-guide retains all links and controls; .pw-bilingual-note uses semantic tokens
     const progHtml = fs.readFileSync(path.join(ROOT, 'packets-my-progress.html'), 'utf8');
-    expect(progHtml).toContain('Middle or High School reading tracks');
+    expect(progHtml).toContain('New here? Start in 2 clicks');
     expect(progHtml).toContain('id="btn-start-placement"');
     const pwCss = fs.readFileSync(path.join(ROOT, 'packets-pathway.css'), 'utf8');
     expect(pwCss).toContain('.pw-btn-focus');
@@ -899,7 +899,7 @@ describe('Round 17 Lexia / Story Time / Vertex AI Gemini TTS Enhancements', () =
     expect(fs.readFileSync(path.join(ROOT, 'docs', 'packets-file-formats.md'), 'utf8')).toContain('twenty-one builders');
     const rtiHtml = fs.readFileSync(path.join(ROOT, 'packets-rti.html'), 'utf8');
     expect(rtiHtml).toContain('<details class="proof">');
-    expect(rtiHtml).toContain('twenty-two');
+    expect(rtiHtml).toContain('twenty-three');
 
     // Logical CSS properties, RTL lesson injection, and High Contrast overrides
     expect(fs.readFileSync(path.join(ROOT, 'packets.css'), 'utf8')).toContain('padding-inline-start');
@@ -1273,9 +1273,9 @@ describe('Round 17 Lexia / Story Time / Vertex AI Gemini TTS Enhancements', () =
     expect(fs.readFileSync(path.join(ROOT, 'packets-packs.html'), 'utf8')).toContain('id="packs-device-voice"');
     expect(fs.readFileSync(path.join(ROOT, 'packets-reading-plan.html'), 'utf8')).toContain('id="rp-device-voice"');
 
-    // 3. All 62/62 packets*.css stylesheets have Warm Paper + High Contrast + balanced braces
+    // 3. All 76/76 packets*.css stylesheets have Warm Paper + High Contrast + balanced braces
     const allCss = fs.readdirSync(ROOT).filter((f) => /^packets.*\.css$/i.test(f));
-    expect(allCss).toHaveLength(62);
+    expect(allCss).toHaveLength(76);
     expect(allCss).toEqual(expect.arrayContaining(['packets-typing.css', 'packets-guided-reader.css']));
     for (const file of allCss) {
       const css = fs.readFileSync(path.join(ROOT, file), 'utf8');
@@ -1511,9 +1511,9 @@ describe('Round 17 Lexia / Story Time / Vertex AI Gemini TTS Enhancements', () =
   it('42. Wave 7 Chromebook Startup Lazy-Loading & RUNTIME Subset Parity: 12/17/21 eager scripts on Reading Plan, RTI & Vocab', () => {
     const countEager = (file) => (fs.readFileSync(path.join(ROOT, file), 'utf8').match(/<script\b[^>]*\bsrc="/g) || []).length;
     expect(countEager('packets-reading-plan.html')).toBe(12);
-    expect(countEager('packets-rti.html')).toBe(17);
+    expect(countEager('packets-rti.html')).toBe(18);
     expect(countEager('packets-vocab.html')).toBe(22);
-    expect(fs.readFileSync(path.join(ROOT, 'packets-rti.html'), 'utf8')).toContain('twenty-two');
+    expect(fs.readFileSync(path.join(ROOT, 'packets-rti.html'), 'utf8')).toContain('twenty-three');
 
     const siteBuilder = require(path.join(ROOT, 'dev-tools', 'build_packets_site.cjs'));
     for (const page of ['packets-reading-plan.html', 'packets-rti.html', 'packets-vocab.html']) {
@@ -1576,7 +1576,7 @@ describe('Round 17 Lexia / Story Time / Vertex AI Gemini TTS Enhancements', () =
     expect(fs.readFileSync(path.join(ROOT, 'packets-packs.html'), 'utf8')).toContain('fourteen');
     expect(countEager('packets-present-export.html')).toBe(16);
     expect(fs.readFileSync(path.join(ROOT, 'packets-present-export.html'), 'utf8')).toContain('twenty-one');
-    expect(countEager('packets-class.html')).toBe(34);
+    expect(countEager('packets-class.html')).toBe(35);
 
     const siteBuilder = require(path.join(ROOT, 'dev-tools', 'build_packets_site.cjs'));
     const packsSub = siteBuilder.plan({ pages: ['packets.html', 'packets-packs.html'] });
@@ -1609,7 +1609,7 @@ describe('Round 17 Lexia / Story Time / Vertex AI Gemini TTS Enhancements', () =
         expect(html, file + ' inline <style> tag').not.toMatch(/<style\b/i);
       }
     }
-    expect(strictCount).toBe(65);
+    expect(strictCount).toBe(76);
   });
 
   it('47. Wave 9 Unified Multi-Domain 23-Language Portfolio & CAST UDL 9.3 Reflection: My Progress + Reading Pathway (0 pre-opt-in storage)', () => {

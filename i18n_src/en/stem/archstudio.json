@@ -1034,6 +1034,10 @@
     "choose_material": "Choose material",
     "choose_rotation": "Choose rotation",
     "choose_color": "Choose color",
-    "start_template": "Browse templates"
+    "start_template": "Browse templates",
+    "sr_sheet_exported": "Exported printable zero-PII Architecture Studio Lab Sheet (.html).",
+    "toast_sheet_exported": "Architecture Studio Lab Sheet (.html) downloaded",
+    "export_lab_sheet_aria": "Export printable zero-PII Architecture Studio Lab Sheet HTML",
+    "export_lab_sheet": "Lab Sheet (.html)"
   }
 }

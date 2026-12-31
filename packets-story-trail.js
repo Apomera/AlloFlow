@@ -3367,7 +3367,7 @@
           '<p class="eyebrow">Wordwright\'s Cottage &amp; Story Trail &middot; Teacher Clipboard Index</p>' +
           '<h1 class="roster-title">Saved Station Roster (' + list.length + ' stations)</h1>' +
           '<p class="meta">Print this cover sheet for your clipboard, then post each QR station page around the room. No student names, accounts, or audio files are included.</p>' +
-          '<table class="roster-table"><thead><tr><th scope="col">#</th><th scope="col">Station</th><th scope="col">Subject</th><th scope="col">Route</th><th scope="col">Seed</th><th scope="col">Items</th></tr></thead><tbody>' +
+          '<table class="roster-table" aria-label="Saved station roster"><thead><tr><th scope="col">#</th><th scope="col">Station</th><th scope="col">Subject</th><th scope="col">Route</th><th scope="col">Seed</th><th scope="col">Items</th></tr></thead><tbody>' +
           rosterRows.join('') +
           '</tbody></table>' +
           '<p class="foot">Offline printable station roster made with zero AI and zero student identifiers.</p>' +
@@ -3402,6 +3402,7 @@
       svg.setAttribute('height', String(sizePx));
       svg.setAttribute('class', 'st-qr-svg');
       svg.setAttribute('role', 'img');
+      svg.setAttribute('focusable', 'false');
       svg.setAttribute('aria-label', ariaLabel);
       var bg = document.createElementNS(QR_SVG_NS, 'rect');
       bg.setAttribute('width', String(size));

@@ -7881,6 +7881,7 @@
     "ql_model_fit_excluded": "Excluded from the checked angle fit: depth is below 70 km.",
     "ql_model_signed": "In the graph, negative distances lie left of the zero-distance line; positive distances lie right. Turning the block does not change the recorded distance.",
     "sim_depth_key_heading": "Earthquake depth key",
-    "sim_depth_guide_note": "Dashed lines at 70 and 300 km mark earthquake depth bands. The faint planes extend these reading guides through the block. Textured surfaces show the rock layers."
+    "sim_depth_guide_note": "Dashed lines at 70 and 300 km mark earthquake depth bands. The faint planes extend these reading guides through the block. Textured surfaces show the rock layers.",
+    "cvd_legend_aria": "Plate Boundary Diagram (Okabe-Ito)"
   }
 }

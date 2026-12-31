@@ -1373,7 +1373,7 @@
       return n.text ? '<' + n.tag + a + '>' + escSvg(n.text) + '</' + n.tag + '>' : '<' + n.tag + a + '/>';
     }).join('');
     var cvdAttr = d.cvdPalette ? ' data-cvd-palette="okabe-ito"' : '';
-    return '<svg class="q-visual-svg" viewBox="0 0 ' + d.width + ' ' + d.height + '" width="' + d.width + '" height="' + d.height + '" role="img" aria-label="' + escSvg(d.label) + '" data-cvd-cue="visual-' + escSvg(d.type) + '"' + cvdAttr + '>' + inner + '</svg>';
+    return '<svg class="q-visual-svg" viewBox="0 0 ' + d.width + ' ' + d.height + '" width="' + d.width + '" height="' + d.height + '" role="img" focusable="false" aria-label="' + escSvg(d.label) + '" data-cvd-cue="visual-' + escSvg(d.type) + '"' + cvdAttr + '>' + inner + '</svg>';
   }
 
   function buildVisualSvgNode(doc, spec, opts) {
@@ -1387,6 +1387,7 @@
     svg.setAttribute('width', String(d.width));
     svg.setAttribute('height', String(d.height));
     svg.setAttribute('role', 'img');
+    svg.setAttribute('focusable', 'false');
     svg.setAttribute('aria-label', d.label);
     svg.setAttribute('data-cvd-cue', 'visual-' + d.type);
     if (d.cvdPalette) svg.setAttribute('data-cvd-palette', 'okabe-ito');

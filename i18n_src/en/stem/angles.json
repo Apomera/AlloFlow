@@ -3053,6 +3053,10 @@
     "study_leg_base": "Base ray",
     "study_leg_ray": "Measured ray",
     "study_leg_arc": "Angle sector",
-    "study_leg_right": "Right-angle corner"
+    "study_leg_right": "Right-angle corner",
+    "export_sheet_aria": "Export Angle & Protractor Lab Sheet as printable HTML",
+    "sheet_exported_sr": "Downloaded printable Angle & Protractor Lab Sheet (.html).",
+    "sheet_exported_toast": "Angle Lab Sheet (.html) downloaded",
+    "export_sheet_btn": "Export Lab Sheet (.html)"
   }
 }

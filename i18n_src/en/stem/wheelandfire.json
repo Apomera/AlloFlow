@@ -125,6 +125,12 @@
     "ux_instruments": "Read the diagram and controls",
     "ux_guide": "Studio guide",
     "ux_collapsed": "The form collapsed. Undo the last move and try less pressure.",
-    "ux_restore": "Undo the collapse"
+    "ux_restore": "Undo the collapse",
+    "print_sheet_btn": "🖨️ Lab Sheet",
+    "print_sheet_aria": "Download printable Wheel and Fire Pottery Lab sheet (.html)",
+    "print_sheet_sr": "Downloaded printable Wheel and Fire Pottery Lab sheet.",
+    "show_predicted_profile_aria": "Show predicted profile and clay flow",
+    "show_cross_section_aria": "Show material cross-section + wall-risk scan",
+    "show_touch_forces_aria": "Show touch-force arrows"
   }
 }

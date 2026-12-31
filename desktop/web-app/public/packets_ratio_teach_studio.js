@@ -484,14 +484,17 @@
     return lines.join('\n') + '\n';
   }
 
-  function buildRatioExitCheckHtml(problems, title) {
+  function buildRatioExitCheckHtml(problems, title, opts) {
     var vp = (root && root.AlloPacketMathVisualPractice) || (typeof require === 'function' ? require('./packets_math_visual_practice.js') : null);
     if (!vp || typeof vp.buildHtml !== 'function') return '';
     var list = (Array.isArray(problems) ? problems : []).slice(0, 5);
     if (!list.length) return '';
+    var o = opts && typeof opts === 'object' ? opts : {};
     return vp.buildHtml({
       title: (title || 'Ratios & Double Number Lines') + ' — Exit Check',
+      studioTitle: 'Ratios & Double Number Lines',
       mode: 'check',
+      homeLang: o.homeLang || '',
       items: list.map(function (p, i) {
         return { id: 'rt-ec-' + (i + 1), prompt: 'Solve: ' + p.expr, answer: fmt(p.answerVal), hint: p.cue };
       })
@@ -657,10 +660,11 @@
       host.appendChild(title);
       var tbl = doc.createElement('table');
       tbl.className = 'rt-table';
+      tbl.setAttribute('aria-label', 'Synchronized ratio table');
       var thead = doc.createElement('thead');
       var hr = doc.createElement('tr');
       [prob.topLabel, prob.botLabel].forEach(function (h) {
-        var th = doc.createElement('th'); th.textContent = h; hr.appendChild(th);
+        var th = doc.createElement('th'); th.scope = 'col'; th.textContent = h; hr.appendChild(th);
       });
       thead.appendChild(hr);
       tbl.appendChild(thead);
@@ -853,7 +857,7 @@
     $('rt-setup-docx').addEventListener('click', function () { downloadDocx($('rt-setup-status')); });
     $('rt-done-docx').addEventListener('click', function () { downloadDocx($('rt-done-status')); });
     function downloadExitCheck(statusEl) {
-      var html = buildRatioExitCheckHtml(parseRatioLines($('rt-problems').value), activeTitle);
+      var html = buildRatioExitCheckHtml(parseRatioLines($('rt-problems').value), activeTitle, { homeLang: $('rt-home-lang') ? $('rt-home-lang').value : '' });
       if (html && CORE && typeof CORE.downloadBlob === 'function') { CORE.downloadBlob(doc, win, 'Packets-ratio-exit-check.html', html, 'text/html;charset=utf-8'); if (statusEl) statusEl.textContent = 'Downloaded sealed 5-item Exit Check (.html).'; }
     }
     $('rt-setup-exit-check').addEventListener('click', function () { downloadExitCheck($('rt-setup-status')); });

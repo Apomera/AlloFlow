@@ -32,11 +32,11 @@ const marks = {
   play: '<path d="M7 4v16l13-8z" fill="currentColor"/>'
 };
 function icon(id) {
-  return '<svg class="icon i-' + id + '" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round">' + marks[id] + '</svg>';
+  return '<svg class="icon i-' + id + '" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round">' + marks[id] + '</svg>';
 }
 
 // Portland harbor, drawn once for the welcome and return screens.
-const coast = `<svg class="coast" aria-hidden="true" viewBox="0 0 480 250" fill="none" xmlns="http://www.w3.org/2000/svg">
+const coast = `<svg class="coast" aria-hidden="true" focusable="false" viewBox="0 0 480 250" fill="none" xmlns="http://www.w3.org/2000/svg">
   <path fill="#cfebe4" d="M5 196C22 99 77 37 151 61c71 22 83-75 186-53 76 16 101 88 138 188z"/>
   <circle cx="315" cy="101" r="59" fill="#ffba4c"/>
   <path fill="#fffdf5" d="M33 93h103c-5-16-21-13-24-12-6-33-54-29-56 0-12-2-20 3-23 12Zm293-32h108c-15-16-27-9-31-11-7-26-46-27-50 1-11 0-18 1-27 10Z"/>
@@ -98,7 +98,7 @@ Object.assign(images, { class: images.school, work: images.job, hospital: images
   closed: '<rect x="18" y="29" width="60" height="41" rx="6" fill="#ffc448"/><path d="M30 29V20a18 16 0 0 1 36 0v9M48 45v9" stroke-width="6"/>',
   tomorrow: images.date, emergency: images.exit, floor: images.wait });
 function art(key, label) {
-  return '<svg class="art" ' + (label ? 'role="img" lang="en" aria-label="' + escapeText(label) + '"' : 'aria-hidden="true"') +
+  return '<svg class="art" focusable="false" ' + (label ? 'role="img" lang="en" aria-label="' + escapeText(label) + '"' : 'aria-hidden="true"') +
     ' viewBox="0 0 96 76" fill="none" stroke="#15364a" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">' + images[key] + '</svg>';
 }
 
@@ -125,5 +125,5 @@ function choicePicture(value) {
     const sign = { EXIT: 'exit', OPEN: 'open', STOP: 'stop', CLOSED: 'closed', 'WASH HANDS': 'wash' }[value];
     return sign ? art(sign) : '';
   }
-  return '<svg class="art" aria-hidden="true" dir="ltr" viewBox="0 0 96 96" fill="none" stroke="#123249" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">' + drawing + '</svg>';
+  return '<svg class="art" aria-hidden="true" focusable="false" dir="ltr" viewBox="0 0 96 96" fill="none" stroke="#123249" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">' + drawing + '</svg>';
 }

@@ -11952,7 +11952,8 @@
           buildCrawlNodes();
           applyTransform();
           var syncAmbient = function () {
-            if (!ambientOn || !crawlPlaying) {
+            var quietNow = !!(doc && doc.documentElement && doc.documentElement.getAttribute('data-sr-quiet') === '1');
+            if (!ambientOn || !crawlPlaying || quietNow) {
               if (padNodes && padNodes.gain) { try { padNodes.gain.gain.setTargetAtTime(0, padCtx.currentTime, 0.25); } catch (_) {} }
               return;
             }
@@ -14591,6 +14592,7 @@
         queue();
       } else if (d && !d[0] && p.focus === 3 && !(e.target && (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable))) { moveRuler(rulerY + d[1] * n); }
       else if (d && !d[0] && (p.focus === 1 || p.focus === 2) && text && e.target === text) { at += d[1]; paint(); }
+      else if (!e.repeat && /^Esc/.test(String(e.key || '')) && !panel.hidden) { back(); }
       else if (!e.repeat && /^Esc/.test(String(e.key || '')) && p.lens) { set('lens', 0); if (e.target === grip) aa.focus(); }
       else return;
       e.preventDefault();

@@ -1805,6 +1805,15 @@
       resetBtnEl.addEventListener('click', performReset);
       rowEl.appendChild(resetBtnEl);
       foldEl.append(sum, rowEl);
+      foldEl.addEventListener('keydown', function (ev) {
+        if (!ev || ev.isComposing || ev.keyCode === 229) return;
+        if ((ev.key === 'Escape' || ev.key === 'Esc') && foldEl.open) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          foldEl.open = false;
+          if (sum && typeof sum.focus === 'function') sum.focus();
+        }
+      });
       if (appendInsideHost) {
         host.appendChild(foldEl);
       } else if (host.parentNode) {

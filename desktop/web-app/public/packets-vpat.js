@@ -35,7 +35,7 @@
     if (/<head\b[^>]*>/i.test(src)) {
       return src.replace(/<head\b[^>]*>/i, function (m) { return m + '\n' + FALLBACK_DOC_CSP; });
     }
-    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n' + FALLBACK_DOC_CSP + '\n</head>\n<body>\n' + src + '\n</body>\n</html>';
+    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' + FALLBACK_DOC_CSP + '\n<style>@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}@media (forced-colors:active){body{background:Canvas;color:CanvasText}}</style>\n</head>\n<body>\n' + (/<main\b/i.test(src) ? src : ('<main>\n' + src + '\n</main>')) + '\n</body>\n</html>';
   }
 
   function openOrDownloadHtml(html, filename) {
@@ -289,8 +289,10 @@
       'table{width:100%;border-collapse:collapse;font-size:.86rem;margin:6px 0 12px}th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left}th{background:#f1f5f9}' +
       'ul{margin:6px 0 10px;padding-left:20px}li{margin:3px 0}' +
       '.foot{font-size:.8rem;color:#475569;margin-top:16px;border-top:1px solid #cbd5e1;padding-top:8px}' +
+      '@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}' +
+      '@media (forced-colors:active){body,.kpi,table,th,td{background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important}}' +
       '@media print{body{margin:0;padding:12px}}' +
-      '</style>\n</head>\n<body>\n' +
+      '</style>\n</head>\n<body>\n<main>\n' +
       '<h1>Zero-Cost, Zero-PII Pilot Proposal: AlloFlow Packets</h1>\n' +
       '<p class="sub">Prepared for <strong>' + escHtml(data.district) + '</strong> &middot; Enrollment: ' + data.students.toLocaleString('en-US') + ' students &middot; ' + escHtml(today) + '</p>\n' +
       '<div class="kpis">' +
@@ -301,11 +303,11 @@
       '<h2>1. Why Now: Federal ADA Title II Deadline &amp; Budget Consolidation</h2>\n' +
       '<ul>' +
       '<li><strong>ADA Title II (28 CFR Part 35):</strong> Public school districts serving &ge; 50,000 residents must meet WCAG 2.1 Level AA across web and third-party EdTech tools by <strong>April 26, 2027</strong> (April 26, 2028 for smaller districts; selected tier: <strong>' + escHtml(tierInfo.deadlineLabel) + '</strong>).</li>' +
-      '<li><strong>Verified Accessibility:</strong> AlloFlow Packets ships a complete 50-criterion VPAT 2.5Rev WCAG + WCAG 2.2 AA readiness table and passes live Chromium <code>axe-core 4.12</code> &amp; IBM Equal Access audits (0 WCAG 2.1/2.2 A/AA violations, 0 page errors across 196 Packets states, 23 exported packs, 42 live views, 395 WCAG 2.2 SC 2.5.8 target checks, 7 keyboard SC 2.4.11 focus checks, 5 320px reflow checks &amp; 17 live E2E flows) with motor timing filters, Row-Column Switch Scanning, one-handed Dvorak, Eyes-Free ChromeVox cues, Lexend/Atkinson local fonts, and SETT-framework IEP/504 AT Trial Reports.</li>' +
+      '<li><strong>Verified Accessibility:</strong> AlloFlow Packets ships a complete 50-criterion VPAT 2.5Rev WCAG + WCAG 2.2 AA readiness table and passes live Chromium <code>axe-core 4.12</code> &amp; IBM Equal Access audits (0 WCAG 2.1/2.2 A/AA violations, 0 page errors across 436 Packets states including 4 Arabic RTL states, 23 exported packs, 42 live views, 395 WCAG 2.2 SC 2.5.8 target checks, 7 keyboard SC 2.4.11 focus checks, 5 320px reflow checks &amp; 17 live E2E flows) with Screen Reader Quiet Mode, pure-DOM visual math table disclosures, motor timing filters, Row-Column Switch Scanning, one-handed Dvorak, Eyes-Free ChromeVox cues, Lexend/Atkinson local fonts, and SETT-framework IEP/504 AT Trial Reports.</li>' +
       '<li><strong>Zero-DPA / Zero-PII Architecture:</strong> Browser-enforced CSP (<code>default-src \'none\'; connect-src \'none\'</code> in Mode A air-gapped builds) prevents student data from leaving district Chromebooks. Self-hostable on district servers or offline via Service Worker under AGPL-3.0.</li>' +
       '</ul>\n' +
       '<h2>2. Estimated Subscription Replacement Breakdown</h2>\n' +
-      '<table><thead><tr><th>Category</th><th>Current Est. ($/student)</th><th>District Annual Cost</th><th>AlloFlow Packets Cost</th></tr></thead><tbody>' +
+      '<table aria-label="Estimated subscription replacement breakdown"><thead><tr><th scope="col">Category</th><th scope="col">Current Est. ($/student)</th><th scope="col">District Annual Cost</th><th scope="col">AlloFlow Packets Cost</th></tr></thead><tbody>' +
       '<tr><td>K–12 Keyboarding &amp; CTE Typing</td><td>$' + data.perTyping.toFixed(2) + '</td><td>' + escHtml(formatUsd(data.students * data.perTyping)) + '</td><td>$0 (AGPL-3.0)</td></tr>' +
       '<tr><td>Reading Fluency, Phonics &amp; CBM</td><td>$' + data.perReading.toFixed(2) + '</td><td>' + escHtml(formatUsd(data.students * data.perReading)) + '</td><td>$0 (AGPL-3.0)</td></tr>' +
       '<tr><td>Math Fact Fluency &amp; Manipulatives</td><td>$' + data.perMath.toFixed(2) + '</td><td>' + escHtml(formatUsd(data.students * data.perMath)) + '</td><td>$0 (AGPL-3.0)</td></tr>' +
@@ -320,7 +322,7 @@
       '<li><strong>Week 6 (Evidence Review):</strong> Compile student CSV/QR turn-ins locally in Add Up Results (<code>packets-results.html</code>), review cross-domain SETT IEP/504 AT Trial Reports, and decide on district-wide adoption before renewal deadlines.</li>' +
       '</ul>\n' +
       '<p class="foot">Generated locally in the browser by AlloFlow Packets (AGPL-3.0, zero AI, zero cloud transmission). Use Print (Ctrl+P / Cmd+P) to save as PDF.</p>\n' +
-      '</body>\n</html>';
+      '</main>\n</body>\n</html>';
   }
 
   function applyHashPrefill(hashOverride) {
@@ -582,16 +584,16 @@
       '<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
       '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; form-action \'none\'; base-uri \'none\'">\n' +
       '<title>District IT &amp; Accessibility Approval Sign-Off — ' + escHtml(roi.district) + '</title>\n' +
-      '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:820px;margin:16px auto;padding:20px;color:#0f172a;background:#fff;line-height:1.45;font-size:.9rem}h1{margin:0 0 4px;font-size:1.35rem;color:#1e3a8a}.sub{margin:0 0 12px;color:#475569}.box{padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc;margin-bottom:12px}table{width:100%;border-collapse:collapse;font-size:.82rem;margin:8px 0 14px}th,td{border:1px solid #cbd5e1;padding:5px 7px;text-align:left;vertical-align:top}th{background:#f1f5f9}.sigs{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:26px}.sig{border-top:1.5px solid #475569;padding-top:5px;font-size:.8rem;color:#334155}@media print{body{margin:0;padding:10px}}</style>\n' +
-      '</head>\n<body>\n' +
+      '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:820px;margin:16px auto;padding:20px;color:#0f172a;background:#fff;line-height:1.45;font-size:.9rem}h1{margin:0 0 4px;font-size:1.35rem;color:#1e3a8a}.sub{margin:0 0 12px;color:#475569}.box{padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc;margin-bottom:12px}table{width:100%;border-collapse:collapse;font-size:.82rem;margin:8px 0 14px}th,td{border:1px solid #cbd5e1;padding:5px 7px;text-align:left;vertical-align:top}th{background:#f1f5f9}.sigs{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:26px}.sig{border-top:1.5px solid #475569;padding-top:5px;font-size:.8rem;color:#334155}@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}@media(forced-colors:active){body,.box,table,th,td{background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important}}@media print{body{margin:0;padding:10px}}</style>\n' +
+      '</head>\n<body>\n<main>\n' +
       '<h1>District IT Security &amp; ADA Title II Approval Sign-Off Sheet</h1>\n' +
       '<p class="sub"><strong>Product:</strong> AlloFlow Packets (Zero-AI Standalone Suite, AGPL-3.0, $0/student/yr) &middot; <strong>District:</strong> ' + escHtml(roi.district) + ' &middot; <strong>Date:</strong> ' + escHtml(today) + '</p>\n' +
       '<div class="box"><strong>Live Browser Verification Receipt (' + escHtml(check.checkedAt) + '):</strong> Verified Page: <code>' + escHtml(verifiedPage) + '</code> (current tab scope; verify additional routes via DevTools or <code>packets-verify.html</code>) &middot; External third-party hosts: <strong>' + check.externalHosts.length + '</strong> &middot; Cookies set: <strong>' + check.cookieCount + '</strong> &middot; Strict offline CSP (<code>default-src \'none\'; connect-src \'none\'</code>): <strong>' + (check.strictCsp ? 'PASS' : 'Check') + '</strong></div>\n' +
-      '<table><thead><tr><th>Security / Privacy / Accessibility Review Item</th><th>Verified Status &amp; Evidence</th></tr></thead><tbody>' +
+      '<table aria-label="District IT security and accessibility review checklist"><thead><tr><th scope="col">Security / Privacy / Accessibility Review Item</th><th scope="col">Verified Status &amp; Evidence</th></tr></thead><tbody>' +
       faq.map(function (r) { return '<tr><td><strong>' + escHtml(r.question) + '</strong></td><td>' + escHtml(r.answer) + '</td></tr>'; }).join('') +
       '</tbody></table>\n' +
       '<div class="sigs"><div class="sig">IT Security / Privacy Reviewer &amp; Date</div><div class="sig">Accessibility / SPED Coordinator &amp; Date</div><div class="sig">Curriculum / Building Approver &amp; Date</div></div>\n' +
-      '</body>\n</html>';
+      '</main>\n</body>\n</html>';
   }
 
   function buildAtQaChecklistHtml() {
@@ -613,17 +615,17 @@
       '<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
       '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; form-action \'none\'; base-uri \'none\'">\n' +
       '<title>15-Minute District ChromeVox &amp; AT Manual QA Checklist — ' + escHtml(roi.district) + '</title>\n' +
-      '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:820px;margin:16px auto;padding:20px;color:#0f172a;background:#fff;line-height:1.45;font-size:.88rem}h1{margin:0 0 4px;font-size:1.35rem;color:#1e3a8a}.sub{margin:0 0 12px;color:#475569}.meta-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}.meta-box{border:1px solid #cbd5e1;border-radius:6px;padding:6px 8px;background:#f8fafc;font-size:.8rem}table{width:100%;border-collapse:collapse;font-size:.82rem;margin:8px 0 14px}th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left;vertical-align:top}th{background:#f1f5f9}.chk{white-space:nowrap;font-family:ui-monospace,monospace}.sigs{display:grid;grid-template-columns:repeat(2,1fr);gap:24px;margin-top:24px}.sig{border-top:1.5px solid #475569;padding-top:5px;font-size:.82rem;color:#334155}@media print{body{margin:0;padding:10px}}</style>\n' +
-      '</head>\n<body>\n' +
+      '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:820px;margin:16px auto;padding:20px;color:#0f172a;background:#fff;line-height:1.45;font-size:.88rem}h1{margin:0 0 4px;font-size:1.35rem;color:#1e3a8a}.sub{margin:0 0 12px;color:#475569}.meta-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}.meta-box{border:1px solid #cbd5e1;border-radius:6px;padding:6px 8px;background:#f8fafc;font-size:.8rem}table{width:100%;border-collapse:collapse;font-size:.82rem;margin:8px 0 14px}th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left;vertical-align:top}th{background:#f1f5f9}.chk{white-space:nowrap;font-family:ui-monospace,monospace}.sigs{display:grid;grid-template-columns:repeat(2,1fr);gap:24px;margin-top:24px}.sig{border-top:1.5px solid #475569;padding-top:5px;font-size:.82rem;color:#334155}@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}@media(forced-colors:active){body,.meta-box,table,th,td{background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important}}@media print{body{margin:0;padding:10px}}</style>\n' +
+      '</head>\n<body>\n<main>\n' +
       '<h1>15-Minute District Assistive Technology &amp; ChromeVox QA Checklist</h1>\n' +
       '<p class="sub"><strong>District:</strong> ' + escHtml(roi.district) + ' &middot; <strong>Standard:</strong> ADA Title II / WCAG 2.1 &amp; 2.2 Level AA &middot; <strong>Date:</strong> ' + escHtml(today) + '</p>\n' +
       '<div class="meta-grid"><div class="meta-box"><strong>Device / OS:</strong><br>&nbsp;</div><div class="meta-box"><strong>AT Tested (ChromeVox / NVDA / VO / Switch):</strong><br>&nbsp;</div><div class="meta-box"><strong>Browser Version:</strong><br>&nbsp;</div></div>\n' +
-      '<table><thead><tr><th>Manual Verification Check</th><th>15-Minute Test Protocol</th><th>Result</th><th>Reviewer Notes</th></tr></thead><tbody>' +
+      '<table aria-label="15-minute assistive technology verification checklist"><thead><tr><th scope="col">Manual Verification Check</th><th scope="col">15-Minute Test Protocol</th><th scope="col">Result</th><th scope="col">Reviewer Notes</th></tr></thead><tbody>' +
       rows.map(function (r) { return '<tr><td><strong>' + escHtml(r[0]) + '</strong></td><td>' + escHtml(r[1]) + '</td><td class="chk">[ ] Pass<br>[ ] Issue</td><td>&nbsp;</td></tr>'; }).join('') +
       '</tbody></table>\n' +
       '<p>Companion to automated Chromium <code>axe-core 4.12</code> verification (42 live views, 17 live E2E flows, 395 WCAG 2.2 SC 2.5.8 target checks, 7 keyboard + SC 2.4.11 focus checks, 5 320px reflow checks, 0 violations, 0 page errors). File this completed sheet in your district ADA Title II compliance binder.</p>\n' +
       '<div class="sigs"><div class="sig">AT Specialist / Accessibility Reviewer &amp; Date</div><div class="sig">SPED / IT Approver &amp; Date</div></div>\n' +
-      '</body>\n</html>';
+      '</main>\n</body>\n</html>';
   }
 
   var stateSelectEl = document.getElementById('vpat-state-select');
@@ -634,7 +636,7 @@
     if (VDATA && typeof VDATA.buildSdpcExhibitHtml === 'function') {
       return VDATA.buildSdpcExhibitHtml({ district: roi.district, stateKey: st, audit: check });
     }
-    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>SDPC NDPA v2.2 Exhibit B — ' + escHtml(roi.district) + '</title></head><body><h1>SDPC NDPA v2.2 Zero-PII Exhibit B &amp; AGPL-3.0 Counsel Brief</h1><p>District: ' + escHtml(roi.district) + ' | Zero Student PII collected or transmitted in Mode A.</p></body></html>';
+    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SDPC NDPA v2.2 Exhibit B — ' + escHtml(roi.district) + '</title></head><body><main><h1>SDPC NDPA v2.2 Zero-PII Exhibit B &amp; AGPL-3.0 Counsel Brief</h1><p>District: ' + escHtml(roi.district) + ' | Zero Student PII collected or transmitted in Mode A.</p></main></body></html>';
   }
 
   function handleOpenSdpc() {
@@ -899,6 +901,28 @@
         var d = readRoiInputs();
         window.AlloPacketsFamilyPrivacy.openFamilyPrivacyLetter({ lang: lang, schoolName: d.district, dualLang: dualLang });
         announce('Opened printable Family Privacy & Home Access Letter (' + lang.toUpperCase() + (dualLang && lang !== 'en' ? ' + EN' : '') + ').');
+      }
+    });
+  }
+
+  var moreExportsMenu = document.getElementById('vpat-more-exports');
+  if (moreExportsMenu && !moreExportsMenu.hasAttribute('data-vpat-menu-wired')) {
+    moreExportsMenu.setAttribute('data-vpat-menu-wired', '1');
+    var moreExportsSummary = moreExportsMenu.querySelector('summary');
+    document.addEventListener('keydown', function (ev) {
+      if (!ev || ev.isComposing || ev.keyCode === 229) return;
+      if ((ev.key === 'Escape' || ev.key === 'Esc') && moreExportsMenu.open) {
+        var wasInside = moreExportsMenu.contains(document.activeElement);
+        ev.preventDefault();
+        moreExportsMenu.open = false;
+        if (wasInside && moreExportsSummary && typeof moreExportsSummary.focus === 'function') {
+          moreExportsSummary.focus();
+        }
+      }
+    });
+    document.addEventListener('click', function (ev) {
+      if (moreExportsMenu.open && ev && ev.target && !moreExportsMenu.contains(ev.target)) {
+        moreExportsMenu.open = false;
       }
     });
   }

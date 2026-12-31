@@ -214,6 +214,14 @@
     "w28_atp_forecast_choices_aria": "ATP knockout forecast options",
     "w28_coach_topics_aria": "Offline biology coach quick topics",
     "w28_coach_input_aria": "Ask the offline cell biology coach",
-    "w28_coach_placeholder": "Ask about SA:V, osmosis, ATP, or organelles..."
+    "w28_coach_placeholder": "Ask about SA:V, osmosis, ATP, or organelles...",
+    "cvd_on_sr": "Okabe-Ito colorblind-safe organelle palette with shape cues enabled.",
+    "cvd_off_sr": "Standard organelle palette restored.",
+    "cvd_palette_btn": "Colorblind Palette",
+    "notebook_exported_sr": "Downloaded printable Cell Lab Notebook (.html).",
+    "notebook_exported_toast": "Cell Lab Notebook (.html) downloaded",
+    "export_notebook_html_aria": "Export Cell Lab Notebook as printable HTML",
+    "export_notebook_html": "Export Lab Notebook (.html)",
+    "cvd_legend_aria": "Okabe-Ito colorblind-safe organelle key with non-color shape cues"
   }
 }

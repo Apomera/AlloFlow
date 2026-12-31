@@ -1170,6 +1170,10 @@
     "pen_up": "Try level {n}",
     "pen_title": "Pen Builder — what the fence tells you, and what it does not",
     "start_pen": "The fence goes around the pen and the grass fills it. Build a pen, measure it, change its shape, and watch how the two numbers move.",
-    "pen_about": "The distance around a rectangle is its perimeter, and the space inside is its area. Rectangles with the same perimeter can have different areas, and rectangles with the same area can have different perimeters. Common Core 3.MD.8, 4.MD.3."
+    "pen_about": "The distance around a rectangle is its perimeter, and the space inside is its area. Rectangles with the same perimeter can have different areas, and rectangles with the same area can have different perimeters. Common Core 3.MD.8, 4.MD.3.",
+    "sr_sheet_exported": "Exported printable zero-PII Area Model Lab Sheet (.html).",
+    "toast_sheet_exported": "Area Model Lab Sheet (.html) downloaded",
+    "export_lab_sheet_aria": "Export printable zero-PII Area Model Lab Sheet HTML",
+    "export_lab_sheet": "Lab Sheet (.html)"
   }
 }

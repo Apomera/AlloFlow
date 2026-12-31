@@ -28,11 +28,11 @@
     reportTitle: 'AlloFlow Packets Accessibility Conformance Report (VPAT 2.5Rev WCAG)',
     productName: 'AlloFlow Packets (Zero-AI Standalone K-12 Suite)',
     version: '2026.12 (AGPL-3.0)',
-    reportDate: 'December 28, 2026',
+    reportDate: 'December 31, 2026',
     contact: 'AlloFlow Open-Source Project (https://github.com/Apomera/AlloFlow/issues)',
     license: 'AGPL-3.0',
     costPerStudentUsd: 0,
-    evaluationMethods: 'Automated live Chromium axe-core 4.12 (WCAG 2.0/2.1/2.2 A/AA) and IBM Equal Access sweeps (196 Packets states, 23 exported packs, 42 live Typing/VPAT/Pilot/STEM/Projector/Forced-Colors views, 17 live E2E flows, 395 WCAG 2.2 SC 2.5.8 target checks, 7 keyboard + SC 2.4.11 focus checks, 5 320px reflow checks, 0 violations, 0 page errors), plus 200% zoom and Windows Forced-Colors.',
+    evaluationMethods: 'Automated live Chromium axe-core 4.12 (WCAG 2.0/2.1/2.2 A/AA) and IBM Equal Access sweeps across 436 total browser states covering all 90 Packets pages + PAE Study/Library + AlloPedia K-3 (93 HTML pages with 100% skip-link, <main tabindex="-1">, and table caption/scope parity), all 22 offline packet builders plus standalone Offline Quiz & Visual Math Practice exporters (29 offline High-Contrast states, 15 live-region feedback states, 4 Arabic RTL states across PAE Study, AlloPedia, Offline Quiz & Visual Math, 10 Standalone STEM Labs, 4 RTI role tabs, 12 live visual math studios, 42 live Typing/VPAT/Pilot/STEM/Projector/Forced-Colors views, 17 live E2E flows, 395 WCAG 2.2 SC 2.5.8 target checks, 7 keyboard + SC 2.4.11 focus checks, 5 320px reflow checks, 0 violations, 0 page errors), plus 200% zoom and Windows Forced-Colors.',
     disclaimer: 'This Accessibility Conformance Report is self-prepared using reproducible open-source automated gates and manual keyboard/reflow/Forced-Colors checks; it is not an external third-party certification. Districts requiring independent assistive-technology validation should run the bundled 15-Minute ChromeVox, NVDA, JAWS, VoiceOver, and Switch Scanning QA Checklist on managed hardware.',
     liveAudit: {
       views: 42,
@@ -43,7 +43,13 @@
       targetSizeChecks: 395,
       targetSizePages: 7,
       liveE2eFlows: 17,
-      packetsStates: 196,
+      packetsPages: 90,
+      packetsStates: 436,
+      offlineBuilders: 22,
+      standaloneOfflineExporters: 2,
+      highContrastOfflineStates: 29,
+      liveFeedbackStates: 15,
+      arabicRtlStates: 4,
       exportedPacks: 23,
       auditCommand: 'npm run check:typing-vpat-wcag'
     },
@@ -52,22 +58,22 @@
 
   // Complete 30 WCAG 2.1 Level A criteria (ITI VPAT 2.5Rev WCAG)
   var WCAG_21_LEVEL_A = [
-    ['1.1.1 Non-text Content', 'Supports', 'Decorative SVG icons and visual keyboards carry aria-hidden="true"; instructional diagrams, picture cards, QR codes, and active-key cues provide semantic text equivalents or alt/aria-label text.'],
-    ['1.2.1 Audio-only and Video-only (Prerecorded)', 'Supports', 'Pre-recorded phonics, fluency, and direction audio clips are paired with full on-screen text instructions and visual equivalents; no prerecorded video-only media is required.'],
+    ['1.1.1 Non-text Content', 'Supports', 'Decorative SVG icons and visual keyboards carry aria-hidden="true" and focusable="false" across all 90 HTML pages and offline builders; instructional diagrams, picture cards, QR codes, and active-key cues provide semantic text equivalents, and all 12 visual math studios, Guided Math Pathway plotters, 6 interactive manipulatives, Secondary Math, Math Placement, Offline Quiz, and Visual Math Practice include pure-DOM text/table model disclosures without answer leakage.'],
+    ['1.2.1 Audio-only and Video-only (Prerecorded)', 'Supports', 'Pre-recorded phonics, fluency, AlloPedia K-3 (6,282 6-language studio clips across 104 articles & 7 categories), AAC (166-clip 6-language studio bank), starter read-aloud (475 clips), and Direct Instruction literacy & math (227/227 studio cues across 8 shards) audio clips are paired with full on-screen text instructions, sentence/word pacing, and visual equivalents; no prerecorded video-only media is required.'],
     ['1.2.2 Captions (Prerecorded)', 'Not Applicable', 'AlloFlow Packets ships no synchronized prerecorded video content; spoken read-aloud clips accompany visible on-screen text.'],
     ['1.2.3 Audio Description or Media Alternative (Prerecorded)', 'Not Applicable', 'No synchronized prerecorded video media is present in AlloFlow Packets.'],
     ['1.3.1 Info and Relationships', 'Supports', 'Semantic landmarks (header, nav, main, footer), ordered heading hierarchy, explicit <label for> bindings, fieldset/legend groups, and table caption/scope="col"/"row" markup across tools.'],
     ['1.3.2 Meaningful Sequence', 'Supports', 'DOM reading order matches visual sequence across Light, Dark, High-Contrast, Focus View, and 320px reflow layouts so screen readers traverse content logically.'],
     ['1.3.3 Sensory Characteristics', 'Supports', 'Instructions and typing/STEM cues identify controls by explicit visible text labels, key names, and headings rather than shape, size, color, or visual location alone.'],
     ['1.4.1 Use of Color', 'Supports', 'Feedback, status pills, active keys, and error cues pair text labels, icons, underlines, or dashed outlines with color rather than relying on hue alone.'],
-    ['1.4.2 Audio Control', 'Supports', 'No audio plays automatically on page load; typing sounds are muted by default and all narration/audio clips require explicit user activation with pause/mute controls.'],
+    ['1.4.2 Audio Control', 'Supports', 'No audio plays automatically on page load; typing sounds are muted by default, universal Screen Reader Quiet Mode (data-sr-quiet="1") suppresses automatic spoken prompts, WebAudio chimes, and ambient oscillators across live pages and offline CAT/Sound Check/Read-Along/Pathway files while preserving explicit Replay activation with pause/stop controls.'],
     ['2.1.1 Keyboard', 'Supports', 'All Packets makers, student activities, Typing drills, 10 NGSS STEM Labs, QR Desk Cards, Results dashboards, and VPAT tools are 100% keyboard operable, plus built-in Row-Column Switch Scanning.'],
     ['2.1.2 No Keyboard Trap', 'Supports', 'Full Tab/Shift+Tab traversal is preserved across all tools; active typing drills provide clean Escape exit confirmation dialogs and native <details>/dialog dismiss paths.'],
     ['2.1.4 Character Key Shortcuts', 'Supports', 'Typing drills capture character keys only inside the active typing target surface; outside text entry, shortcuts require modifier keys or function keys (e.g., F2 repeat cue) and never hijack assistive-tech typing.'],
     ['2.2.1 Timing Adjustable', 'Supports', 'Core practice, lessons, passages, STEM labs, and untimed benchmarks have no time limits; opt-in timed tests and fluency checks support clean pause/resume without penalty.'],
     ['2.2.2 Pause, Stop, Hide', 'Supports', 'No auto-advancing carousels or blinking banners; animations respect prefers-reduced-motion: reduce, interactive timers pause cleanly, and Typing includes an explicit Reduce Motion toggle.'],
     ['2.3.1 Three Flashes or Below Threshold', 'Supports', 'No content flashes more than three times per second; calm classroom palettes and reduced-motion modes avoid strobing effects.'],
-    ['2.4.1 Bypass Blocks', 'Supports', 'Every Packets page opens with a visible-on-focus "Skip to the main part" link jumping directly to #main (verified via automated keyboard tab-walk).'],
+    ['2.4.1 Bypass Blocks', 'Supports', 'Every live Packets, PAE, and AlloPedia HTML page (93/93) opens with an RTL-safe clip-path:inset(50%) skip link jumping directly to <main tabindex="-1">, and all standalone offline Pathway, CAT, Sound Skills Check, Quiz, and Visual Math Practice files provide RTL-safe keyboard skip controls targeting the main activity surface (verified via automated keyboard tab-walk).'],
     ['2.4.2 Page Titled', 'Supports', 'Every page sets a unique, descriptive <title> prefixed with product identity via packets-page.js and paired with a matching <h1>.'],
     ['2.4.3 Focus Order', 'Supports', 'Interactive controls follow logical top-to-bottom, left-to-right (or RTL logical) focus order without positive tabindex hijacking.'],
     ['2.4.4 Link Purpose (In Context)', 'Supports', 'Links and action buttons carry descriptive, self-contained labels (e.g., "Open Pre-Populated Typing Demo", "Export VPAT 2.5 Matrix (.csv)").'],
@@ -81,7 +87,7 @@
     ['3.3.1 Error Identification', 'Supports', 'Typing errors, invalid CSV/JSON inputs, and form checks identify errors clearly in text and polite ARIA status regions.'],
     ['3.3.2 Labels or Instructions', 'Supports', 'Every form field, selector, and numeric input includes a visible <label>, constraints, and plain-language guidance.'],
     ['4.1.1 Parsing', 'Supports', 'Valid HTML5 document structure with unique IDs, properly nested elements, and automated axe-core DOM checks (0 violations).'],
-    ['4.1.2 Name, Role, Value', 'Supports', 'Native HTML semantics plus explicit ARIA roles and states (aria-pressed, aria-expanded, aria-current, aria-valuenow) verified across 42 live Chromium views (0 violations).']
+    ['4.1.2 Name, Role, Value', 'Supports', 'Native HTML semantics plus explicit ARIA roles and states (aria-pressed, aria-expanded, aria-current, aria-valuenow, WAI-ARIA roving-tabindex tablists/radiogroups, and deduplicated spoken MathML button aria-labels) verified across all 90 pages, 22+2 offline exporters, and 42 live Chromium views (0 violations).']
   ];
 
   // Complete 20 WCAG 2.1 Level AA criteria (ITI VPAT 2.5Rev WCAG)
@@ -90,7 +96,7 @@
     ['1.2.5 Audio Description (Prerecorded)', 'Not Applicable', 'No synchronized prerecorded video content is included in AlloFlow Packets.'],
     ['1.3.4 Orientation', 'Supports', 'Layouts adapt cleanly to both portrait and landscape orientations on Chromebooks, iPads, and phones without orientation locks.'],
     ['1.3.5 Identify Input Purpose', 'Supports', 'Because AlloFlow Packets uses zero student accounts and collects no personal contact/payment fields, autocomplete/personal input fields are avoided by architecture; optional teacher code-name inputs declare explicit labels and types.'],
-    ['1.4.3 Contrast (Minimum)', 'Supports', 'Text and controls meet >= 4.5:1 contrast across Light, Dark, Warm, Sepia, High-Contrast, and Windows Forced-Colors themes; verified across 196 Packets states, 80 exported theme sweeps, and 42 live Chromium views (0 violations).'],
+    ['1.4.3 Contrast (Minimum)', 'Supports', 'Text and controls meet >= 4.5:1 contrast across Light, Dark, Warm, Sepia, High-Contrast, and Windows Forced-Colors themes; verified across all 90 Packets pages, 29 offline High-Contrast student file states, 10 Standalone STEM Labs, and 42 live Chromium views (0 violations).'],
     ['1.4.4 Resize Text', 'Supports', 'Fluid rem typography supports 200% browser zoom without clipping or loss of functionality, complemented by built-in Large-Key mode and vendored Lexend & Atkinson Hyperlegible fonts.'],
     ['1.4.5 Images of Text', 'Supports', 'All instructional copy, VPAT tables, keyboard keys, and printed packets use real selectable HTML/CSS text rather than rasterized text images (except functional QR codes paired with text URLs).'],
     ['1.4.10 Reflow', 'Supports', 'Responsive layouts reflow cleanly at 320 CSS px and 1366x768 Chromebooks with zero unintended page-level horizontal scroll; wide tables sit inside keyboard-focusable regions (verified on 5 core procurement/classroom pages).'],
@@ -312,17 +318,17 @@
       '<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
       '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; object-src \'none\'; style-src \'unsafe-inline\'; form-action \'none\'; base-uri \'none\'">\n' +
       '<title>15-Minute District ChromeVox &amp; AT Manual QA Checklist — ' + escHtml(district) + '</title>\n' +
-      '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:820px;margin:16px auto;padding:20px;color:#0f172a;background:#fff;line-height:1.45;font-size:.88rem}h1{margin:0 0 4px;font-size:1.35rem;color:#1e3a8a}.sub{margin:0 0 12px;color:#475569}.meta-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}.meta-box{border:1px solid #cbd5e1;border-radius:6px;padding:6px 8px;background:#f8fafc;font-size:.8rem}table{width:100%;border-collapse:collapse;font-size:.82rem;margin:8px 0 14px}th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left;vertical-align:top}th{background:#f1f5f9}.chk{white-space:nowrap;font-family:ui-monospace,monospace}.sigs{display:grid;grid-template-columns:repeat(2,1fr);gap:24px;margin-top:24px}.sig{border-top:1.5px solid #475569;padding-top:5px;font-size:.82rem;color:#334155}@media print{body{margin:0;padding:10px}}</style>\n' +
-      '</head>\n<body>\n' +
+      '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:820px;margin:16px auto;padding:20px;color:#0f172a;background:#fff;line-height:1.45;font-size:.88rem}h1{margin:0 0 4px;font-size:1.35rem;color:#1e3a8a}.sub{margin:0 0 12px;color:#475569}.meta-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}.meta-box{border:1px solid #cbd5e1;border-radius:6px;padding:6px 8px;background:#f8fafc;font-size:.8rem}table{width:100%;border-collapse:collapse;font-size:.82rem;margin:8px 0 14px}th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left;vertical-align:top}th{background:#f1f5f9}.chk{white-space:nowrap;font-family:ui-monospace,monospace}.sigs{display:grid;grid-template-columns:repeat(2,1fr);gap:24px;margin-top:24px}.sig{border-top:1.5px solid #475569;padding-top:5px;font-size:.82rem;color:#334155}@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}@media(forced-colors:active){body,.meta-box,table,th,td{background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important}}@media print{body{margin:0;padding:10px}}</style>\n' +
+      '</head>\n<body>\n<main>\n' +
       '<h1>15-Minute District Assistive Technology &amp; ChromeVox QA Checklist</h1>\n' +
       '<p class="sub"><strong>District:</strong> ' + escHtml(district) + ' &middot; <strong>Standard:</strong> ADA Title II / WCAG 2.1 &amp; 2.2 Level AA &middot; <strong>Date:</strong> ' + escHtml(today) + '</p>\n' +
       '<div class="meta-grid"><div class="meta-box"><strong>Device / OS:</strong><br>&nbsp;</div><div class="meta-box"><strong>AT Tested (ChromeVox / NVDA / VO / Switch):</strong><br>&nbsp;</div><div class="meta-box"><strong>Browser Version:</strong><br>&nbsp;</div></div>\n' +
-      '<table><thead><tr><th>Manual Verification Check</th><th>15-Minute Test Protocol</th><th>Result</th><th>Reviewer Notes</th></tr></thead><tbody>' +
+      '<table aria-label="15-minute assistive technology verification checklist"><thead><tr><th scope="col">Manual Verification Check</th><th scope="col">15-Minute Test Protocol</th><th scope="col">Result</th><th scope="col">Reviewer Notes</th></tr></thead><tbody>' +
       rows.map(function (r) { return '<tr><td><strong>' + escHtml(r[0]) + '</strong></td><td>' + escHtml(r[1]) + '</td><td class="chk">[ ] Pass<br>[ ] Issue</td><td>&nbsp;</td></tr>'; }).join('') +
       '</tbody></table>\n' +
       '<p>Companion to automated Chromium <code>axe-core 4.12</code> verification (<strong>' + META.liveAudit.views + ' live views, ' + META.liveAudit.liveE2eFlows + ' live E2E flows, ' + META.liveAudit.targetSizeChecks + ' WCAG 2.2 SC 2.5.8 target checks, ' + META.liveAudit.violations + ' violations</strong>; reproduce with <code>' + escHtml(META.liveAudit.auditCommand) + '</code>). File this completed sheet in your district ADA Title II compliance binder.</p>\n' +
       '<div class="sigs"><div class="sig">AT Specialist / Accessibility Reviewer &amp; Date</div><div class="sig">SPED / IT Approver &amp; Date</div></div>\n' +
-      '</body>\n</html>';
+      '</main>\n</body>\n</html>';
   }
 
   function buildSdpcExhibitHtml(opts) {
@@ -339,31 +345,31 @@
       '<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
       '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; object-src \'none\'; style-src \'unsafe-inline\'; form-action \'none\'; base-uri \'none\'">\n' +
       '<title>SDPC NDPA v2.2 Exhibit B &amp; AGPL-3.0 Counsel Brief — ' + escHtml(district) + '</title>\n' +
-      '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:860px;margin:16px auto;padding:20px;color:#0f172a;background:#fff;line-height:1.45;font-size:.86rem}h1{margin:0 0 4px;font-size:1.35rem;color:#1e3a8a}h2{margin:16px 0 6px;font-size:1.02rem;border-bottom:1.5px solid #cbd5e1;padding-bottom:3px}.sub{margin:0 0 12px;color:#475569}.box{padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc;margin:10px 0}table{width:100%;border-collapse:collapse;font-size:.8rem;margin:8px 0 12px}th,td{border:1px solid #cbd5e1;padding:5px 7px;text-align:left;vertical-align:top}th{background:#f1f5f9}.sigs{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:22px}.sig{border-top:1.5px solid #475569;padding-top:5px;font-size:.8rem;color:#334155}@media print{body{margin:0;padding:10px}h2{break-after:avoid}}</style>\n' +
-      '</head>\n<body>\n' +
+      '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:860px;margin:16px auto;padding:20px;color:#0f172a;background:#fff;line-height:1.45;font-size:.86rem}h1{margin:0 0 4px;font-size:1.35rem;color:#1e3a8a}h2{margin:16px 0 6px;font-size:1.02rem;border-bottom:1.5px solid #cbd5e1;padding-bottom:3px}.sub{margin:0 0 12px;color:#475569}.box{padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc;margin:10px 0}table{width:100%;border-collapse:collapse;font-size:.8rem;margin:8px 0 12px}th,td{border:1px solid #cbd5e1;padding:5px 7px;text-align:left;vertical-align:top}th{background:#f1f5f9}.sigs{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:22px}.sig{border-top:1.5px solid #475569;padding-top:5px;font-size:.8rem;color:#334155}@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}@media(forced-colors:active){body,.box,table,th,td{background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important}}@media print{body{margin:0;padding:10px}h2{break-after:avoid}}</style>\n' +
+      '</head>\n<body>\n<main>\n' +
       '<h1>SDPC NDPA v2.2 Zero-PII Exhibit B, State Privacy Addendum &amp; AGPL-3.0 Counsel Brief</h1>\n' +
       '<p class="sub"><strong>LEA / District:</strong> ' + escHtml(district) + ' &middot; <strong>Product:</strong> AlloFlow Packets (Mode A Zero-AI Standalone / Air-Gap Build, AGPL-3.0, $0/yr) &middot; <strong>Date:</strong> ' + escHtml(today) + '</p>\n' +
       proofBanner +
       '<div class="box"><strong>Selected Legal Framework: ' + escHtml(st.label) + '</strong> (' + escHtml(st.citation) + ')<br>' + escHtml(st.determination) + '</div>\n' +
       '<h2>1. SDPC NDPA v2.2 Exhibit B — Schedule of Data (Mode A Zero-PII Static Deployment)</h2>\n' +
-      '<table><thead><tr><th>SDPC Data Category</th><th>Collected / Transmitted?</th><th>Technical Architecture Verification</th></tr></thead><tbody>' +
+      '<table aria-label="SDPC NDPA Exhibit B schedule of data"><thead><tr><th scope="col">SDPC Data Category</th><th scope="col">Collected / Transmitted?</th><th scope="col">Technical Architecture Verification</th></tr></thead><tbody>' +
       SDPC_SCHEDULE_B.map(function (r) { return '<tr><td><strong>' + escHtml(r[0]) + '</strong></td><td>' + escHtml(r[1]) + '</td><td>' + escHtml(r[2]) + '</td></tr>'; }).join('') +
       '</tbody></table>\n' +
       '<h2>2. Transparent Deployment Mode Boundary (Mode A vs Optional Mode B / C)</h2>\n' +
-      '<table><thead><tr><th>Deployment Mode</th><th>External Network Calls</th><th>Student PII Custody</th><th>Setup Tool</th></tr></thead><tbody>' +
+      '<table aria-label="Deployment mode privacy and network boundary"><thead><tr><th scope="col">Deployment Mode</th><th scope="col">External Network Calls</th><th scope="col">Student PII Custody</th><th scope="col">Setup Tool</th></tr></thead><tbody>' +
       '<tr><td><strong>Mode A — Air-Gapped / Static Only (Recommended)</strong></td><td>0 external hosts (strict <code>connect-src \'none\'</code> on VPAT/Pilot/Desk Cards/Projector/STEM Suite/IT/Without-AI; Typing &amp; 10 STEM Labs make zero network calls by default and downgrade to strict <code>connect-src \'none\'</code> in <code>--offline-only</code>)</td><td>100% local on Chromebook/iPad; QR/JSON turn-in only</td><td><code>packets-district-setup.html</code> (Mode A)</td></tr>' +
       '<tr><td><strong>Mode B — Optional Mailbox Lite (Domain-Locked Apps Script)</strong></td><td>District\'s own <code>script.google.com</code> mailbox only — AES-256-GCM encrypted Mailbox Lite turn-in (<code>oauthScopes: []</code>, active only when a teacher explicitly attaches <code>#lite-turnin=</code>)</td><td>Stays solely inside District Google Workspace tenant</td><td><code>packets-district-setup.html</code> (Mode B)</td></tr>' +
       '<tr><td><strong>Mode C — Optional Internal OAuth Classroom Import</strong></td><td>Teacher-only Google Classroom code-name import via District OAuth ID</td><td>Zero vendor servers; optional teacher-only voice/lookup pages disabled in Mode A</td><td><code>packets-district-setup.html</code> (Mode C)</td></tr>' +
       '</tbody></table>\n' +
       '<p><strong>Typing &amp; 10 Standalone STEM Labs CSP Disclosure:</strong> ' + escHtml(META.typingCspDisclosure) + '</p>\n' +
       '<h2>3. Plain-English AGPL-3.0 District General Counsel FAQ</h2>\n' +
-      '<table><thead><tr><th>Legal / Procurement Question</th><th>Plain-English Answer</th></tr></thead><tbody>' +
+      '<table aria-label="AGPL-3.0 district counsel FAQ"><thead><tr><th scope="col">Legal / Procurement Question</th><th scope="col">Plain-English Answer</th></tr></thead><tbody>' +
       AGPL_COUNSEL_FAQ.map(function (r) { return '<tr><td><strong>' + escHtml(r[0]) + '</strong></td><td>' + escHtml(r[1]) + '</td></tr>'; }).join('') +
       '</tbody></table>\n' +
       '<h2>4. Shared-Cart &amp; Ephemeral Chromebook Hygiene Note</h2>\n' +
       '<p>On 1:1 Chromebooks, practice state persists in browser <code>localStorage</code> per teacher code name. On shared Chromebook carts with <code>ForceEphemeralProfiles</code> enabled, students save progress at the end of a block via <strong>Turn-in QR</strong> (teacher scans in <code>packets-qr.html</code>) or <strong>Backup (.json)</strong>—zero data remains on the shared device after sign-out.</p>\n' +
       '<div class="sigs"><div class="sig">Data Privacy Officer / CTO &amp; Date</div><div class="sig">District Legal Counsel &amp; Date</div><div class="sig">Curriculum / SPED Sponsor &amp; Date</div></div>\n' +
-      '</body>\n</html>';
+      '</main>\n</body>\n</html>';
   }
 
   function buildVendorMigrationHtml(districtName) {
@@ -375,7 +381,7 @@
       return '<section class="sec"><h2>' + escHtml(pb.title) + '</h2>' +
         '<p class="tag">' + escHtml(pb.savingsTag) + '</p>' +
         '<ol>' + pb.steps.map(function (s) { return '<li><strong>' + escHtml(s[0]) + ':</strong> ' + escHtml(s[1]) + '</li>'; }).join('') + '</ol>' +
-        '<table><thead><tr><th>Evaluation Dimension</th><th>Typical Per-Seat Incumbent</th><th>AlloFlow Packets ($0 AGPL-3.0)</th></tr></thead><tbody>' +
+        '<table aria-label="' + escHtml(pb.title) + ' parity comparison"><thead><tr><th scope="col">Evaluation Dimension</th><th scope="col">Typical Per-Seat Incumbent</th><th scope="col">AlloFlow Packets ($0 AGPL-3.0)</th></tr></thead><tbody>' +
         pb.parityRows.map(function (r) { return '<tr><td><strong>' + escHtml(r[0]) + '</strong></td><td>' + escHtml(r[1]) + '</td><td>' + escHtml(r[2]) + '</td></tr>'; }).join('') +
         '</tbody></table></section>';
     }).join('\n');
@@ -383,12 +389,12 @@
       '<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
       '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; object-src \'none\'; style-src \'unsafe-inline\'; form-action \'none\'; base-uri \'none\'">\n' +
       '<title>Switch in 1 Week: Vendor Migration Playbook — ' + escHtml(district) + '</title>\n' +
-      '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:860px;margin:16px auto;padding:20px;color:#0f172a;background:#fff;line-height:1.45;font-size:.86rem}h1{margin:0 0 4px;font-size:1.38rem;color:#1e3a8a}.sub{margin:0 0 12px;color:#475569}.sec{border:1px solid #cbd5e1;border-radius:10px;padding:12px 14px;margin:12px 0;break-inside:avoid}.sec h2{margin:0 0 4px;font-size:1.05rem;color:#1e3a8a}.tag{margin:0 0 8px;font-weight:700;color:#166534;font-size:.84rem}ol{margin:6px 0 10px;padding-left:20px}li{margin:4px 0}table{width:100%;border-collapse:collapse;font-size:.8rem;margin-top:8px}th,td{border:1px solid #cbd5e1;padding:5px 7px;text-align:left;vertical-align:top}th{background:#f1f5f9}@media print{body{margin:0;padding:10px}}</style>\n' +
-      '</head>\n<body>\n' +
+      '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:860px;margin:16px auto;padding:20px;color:#0f172a;background:#fff;line-height:1.45;font-size:.86rem}h1{margin:0 0 4px;font-size:1.38rem;color:#1e3a8a}.sub{margin:0 0 12px;color:#475569}.sec{border:1px solid #cbd5e1;border-radius:10px;padding:12px 14px;margin:12px 0;break-inside:avoid}.sec h2{margin:0 0 4px;font-size:1.05rem;color:#1e3a8a}.tag{margin:0 0 8px;font-weight:700;color:#166534;font-size:.84rem}ol{margin:6px 0 10px;padding-left:20px}li{margin:4px 0}table{width:100%;border-collapse:collapse;font-size:.8rem;margin-top:8px}th,td{border:1px solid #cbd5e1;padding:5px 7px;text-align:left;vertical-align:top}th{background:#f1f5f9}@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}@media(forced-colors:active){body,.sec,table,th,td{background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important}}@media print{body{margin:0;padding:10px}}</style>\n' +
+      '</head>\n<body>\n<main>\n' +
       '<h1>Switch in 1 Week: K-12 Vendor Migration &amp; Standards Playbook</h1>\n' +
       '<p class="sub"><strong>Prepared for:</strong> ' + escHtml(district) + ' &middot; <strong>Date:</strong> ' + escHtml(today) + ' &middot; Zero Clever/ClassLink Sync &middot; 1-Click Synergy/Canvas/Classroom CSV</p>\n' +
       sections +
-      '</body>\n</html>';
+      '</main>\n</body>\n</html>';
   }
 
   function buildBoardDeckHtml(opts) {
@@ -424,8 +430,10 @@
       'ul{margin:8px 0;padding-left:22px}li{margin:6px 0;font-size:.98rem}' +
       '.motion{border-left:5px solid #1d4ed8;background:#eff6ff;padding:14px 18px;border-radius:8px;font-size:.96rem;margin:12px 0}' +
       '.sfoot{display:flex;justify-content:space-between;font-size:.78rem;color:#475569;border-top:1px solid #e2e8f0;padding-top:8px;margin-top:14px}' +
+      '@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}' +
+      '@media(forced-colors:active){body,.slide,.card,.motion{background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important}}' +
       '@media print{body{background:#fff;padding:0}.slide{margin:0;border:none;border-radius:0;min-height:92vh;max-width:none;padding:24px 32px}}' +
-      '</style>\n</head>\n<body>\n' +
+      '</style>\n</head>\n<body>\n<main>\n' +
       // Slide 1
       '<section class="slide"><div><p class="kicker">School Board Briefing &middot; ' + escHtml(today) + '</p>' +
       '<h1>ADA Title II Compliance &amp; Zero-PII EdTech Consolidation</h1>' +
@@ -483,7 +491,7 @@
       '<li><strong>Weeks 2-5:</strong> Classroom rollout with laminated QR desk cards (zero PD budget; 1-page Substitute Quick-Start).</li>' +
       '<li><strong>Week 6:</strong> Present empirical WPM/accuracy gains, SETT IEP AT Trial Reports, and renewal cancellation savings to the Board.</li></ul>' +
       '</div><div class="sfoot"><span>' + escHtml(district) + ' &middot; Recommended Motion</span><span>Slide 5 of 5</span></div></section>\n' +
-      '</body>\n</html>';
+      '</main>\n</body>\n</html>';
   }
 
   function renderCriteriaTbody(tbody, criteria) {

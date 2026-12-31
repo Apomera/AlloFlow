@@ -158,6 +158,8 @@ window.AlloModules.AltFormatExports = {
   plainText: _altFmtHtmlToPlainText,
   staticReadAlongControls: _alloStaticReadAlongControls,
   validateEpub: validateEpubStructure,
+  ensureAccessibleHtml: _ensureAccessibleExportHtml,
+  announceStatus: _announceDocumentExportStatus,
 };
 // Shared narration semantics for the app and the MCP adapter.
 window.AlloModules.DocumentNarrationExports = {
@@ -339,7 +341,7 @@ function buildNarrationTextModule(src) {
 function buildDocumentExportersModule(src) {
     const helperSource = _collectReachableSource(src, [
         '_buildAccessibleOfficeExport', '_mathmlToOmmlXml', '_rasterizeSvgToPngDataUrl', '_resolveActiveBrandForOffice', '_htmlToDocxSpec',
-        '_buildEpubPackageFiles', '_buildDaisyPackageFiles', '_buildBrailleBrf', '_inspectBrailleExport', '_altFmtHtmlToPlainText', '_alloStaticReadAlongControls', 'validateEpubStructure',
+        '_buildEpubPackageFiles', '_buildDaisyPackageFiles', '_buildBrailleBrf', '_inspectBrailleExport', '_altFmtHtmlToPlainText', '_alloStaticReadAlongControls', 'validateEpubStructure', '_ensureAccessibleExportHtml', '_announceDocumentExportStatus',
         '_audioReadyText', '_srStyleTextFromHtml', '_viewSanitizeMarkupForExport', '_concatAudioBlobs', '_epubCoreAudioBlob', '_buildMoSmil', '_buildMoOpf', '_buildMoNavXhtml',
     ]);
     const transformed = esbuild.transformSync(helperSource, {
@@ -371,6 +373,8 @@ window.AlloModules.AltFormatExports = {
   plainText: _altFmtHtmlToPlainText,
   staticReadAlongControls: _alloStaticReadAlongControls,
   validateEpub: validateEpubStructure,
+  ensureAccessibleHtml: _ensureAccessibleExportHtml,
+  announceStatus: _announceDocumentExportStatus,
 };
 window.AlloModules.DocumentNarrationExports = {
   naturalText: _audioReadyText, accessibleText: _srStyleTextFromHtml,

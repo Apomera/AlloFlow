@@ -160,6 +160,7 @@
     svg.setAttribute('viewBox', '0 0 600 150');
     svg.setAttribute('class', 'wp-diagram-svg');
     svg.setAttribute('role', 'img');
+    svg.setAttribute('focusable', 'false');
     var info = SCHEMA_INFO[entry.schema] || SCHEMA_INFO.total;
     svg.setAttribute('aria-label', info.label + ' bar model');
     if (cvd) svg.setAttribute('data-cvd-palette', 'okabe-ito');
@@ -466,7 +467,7 @@
         ':root[data-cvd-palette="okabe-ito"] .cut{border-top:2px dashed #009E73}'
       : '';
 
-    return '<!doctype html>\n<html lang="en"' + (useCvd ? ' data-cvd-palette="okabe-ito"' : '') + '>\n<head>\n<meta charset="utf-8">\n' +
+    return '<!doctype html>\n<html lang="en"' + (useCvd ? ' data-cvd-palette="okabe-ito"' : '') + '>\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
       '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'">\n' +
       '<meta name="referrer" content="no-referrer">\n' +
       '<title>' + escHtml(title) + '</title>\n' +
@@ -479,15 +480,15 @@
       '@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}}' +
       '@media (forced-colors:active){body,table,th,td,article,section,div{background:Canvas;color:CanvasText;border-color:CanvasText}}' +
       '@media print{body{margin:10px;color:#000;background:#fff}th,td,article,section,div{border-color:#000;background:#fff;color:#000}.cut{page-break-before:always;border-top:none}}</style>\n' +
-      '</head>\n<body>\n' +
+      '</head>\n<body>\n<main>\n' +
       '<h1>' + escHtml(title) + '</h1>\n' +
       '<p class="meta"><strong>Code name:</strong> ______________________ &nbsp;|&nbsp; <strong>Date:</strong> ' + escHtml(todayIso()) + ' &nbsp;|&nbsp; Read &rarr; Map Bar Model &rarr; Write Equation &rarr; Label Answer.</p>\n' +
       blocks + '\n' +
       '<div class="cut"><h2>Teacher Answer Key (Code names: ' + escHtml(learners) + ')</h2>\n' +
-      '<table><thead><tr><th class="num">#</th><th>Schema</th><th>Equation</th><th>Labeled Answer</th></tr></thead><tbody>\n' +
+      '<table aria-label="Word problem schema teacher key"><thead><tr><th scope="col" class="num">#</th><th scope="col">Schema</th><th scope="col">Equation</th><th scope="col">Labeled Answer</th></tr></thead><tbody>\n' +
       keyRows + '\n</tbody></table></div>\n' +
       '<p class="meta">AlloFlow Packets · Offline printable SVG bar-model worksheet · Zero scripts · Code names only.</p>\n' +
-      '</body>\n</html>\n';
+      '</main>\n</body>\n</html>\n';
   }
 
   function downloadBlob(doc, win, fileName, text, mime) { return CORE.downloadBlob(doc, win, fileName, text, mime); }

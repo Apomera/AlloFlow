@@ -445,9 +445,9 @@
     if (hashParams.hub && syncApi && typeof syncApi.createSyncClient === 'function') {
       // Keep a math link's credentials and queue out of the reading hub storage.
       var storageForMath = {
-        getItem: function (k) { return window.sessionStorage.getItem('math/' + k); },
-        setItem: function (k, v) { window.sessionStorage.setItem('math/' + k, v); },
-        removeItem: function (k) { window.sessionStorage.removeItem('math/' + k); },
+        getItem: function (k) { try { return window.sessionStorage.getItem('math/' + k); } catch (_) { return null; } },
+        setItem: function (k, v) { try { window.sessionStorage.setItem('math/' + k, v); } catch (_) {} },
+        removeItem: function (k) { try { window.sessionStorage.removeItem('math/' + k); } catch (_) {} },
       };
       syncClient = syncApi.createSyncClient({ storage: storageForMath });
     }
@@ -1190,6 +1190,7 @@
       svg.setAttribute('viewBox', '0 0 640 120');
       svg.setAttribute('class', 'mpw-world-svg');
       svg.setAttribute('role', 'img');
+      svg.setAttribute('focusable', 'false');
       svg.setAttribute('aria-label', th.label + ' — Step ' + ms.step + ': ' + lit + ' of ' + total + ' math lanterns lit');
       function add(tag, attrs, txt) {
         var n = document.createElementNS(ns, tag);
@@ -2890,6 +2891,103 @@
         ? 'Keyboard: ←/→ move cursor (Shift for 0.5) · Enter/Space set boundary · Backspace clear · Click/tap anywhere on the line.'
         : 'Keyboard: Arrow keys move cursor (Shift for 0.5) · Enter/Space place/toggle point · Backspace remove point · Click/tap grid to plot.'));
 
+      var plotDiscWrap = el('div', 'mpw-plotter-disclosure');
+      card.appendChild(plotDiscWrap);
+
+      function buildPlotterDisclosureEl(wasOpen) {
+        var ptsText = pState.points.length
+          ? pState.points.map(function (pt) { return '(' + fmtCoordNum(pt.x) + ', ' + fmtCoordNum(pt.y) + ')'; }).join(', ')
+          : ('None yet (0 of ' + maxPts + ')');
+        var targetDesc = 'Hidden until Target Overlay is shown';
+        if (pState.showTarget) {
+          if (isNumberLine) {
+            targetDesc = spec.solutionLabel || ('x ' + (spec.direction === 'left' ? (spec.inclusive ? '≤' : '<') : (spec.inclusive ? '≥' : '>')) + ' ' + spec.boundary);
+          } else {
+            var tParts = [];
+            if (spec.solutionLabel) tParts.push(String(spec.solutionLabel));
+            if (Array.isArray(spec.vertex) && spec.vertex.length >= 2) tParts.push('Vertex (' + spec.vertex[0] + ', ' + spec.vertex[1] + ')');
+            if (Array.isArray(spec.targetPoints) && spec.targetPoints.length) {
+              tParts.push('Target points: ' + spec.targetPoints.map(function (tp) { return '(' + tp[0] + ', ' + tp[1] + ')'; }).join(', '));
+            }
+            targetDesc = tParts.length ? tParts.join(' · ') : 'Target overlay shown on graph';
+          }
+        }
+        var rows = isNumberLine ? [
+          ['Axis range', minVal + ' to ' + maxVal + ' (grid snap ' + (pState.stepInc === 0.5 ? '0.5' : '1') + ' unit)'],
+          ['Cursor position', fmtCoordNum(pState.cursorX)],
+          ['Student boundary', pState.boundary != null ? fmtCoordNum(pState.boundary) : 'Not placed yet'],
+          ['Circle type', pState.inclusive ? 'Closed circle (inclusive)' : 'Open circle (exclusive)'],
+          ['Shaded direction', pState.direction === 'left' ? 'Left (less than)' : 'Right (greater than)'],
+          ['Target overlay', targetDesc],
+        ] : [
+          ['Axes range', 'x: ' + minVal + ' to ' + maxVal + ', y: ' + minVal + ' to ' + maxVal + ' (grid snap ' + (pState.stepInc === 0.5 ? '0.5' : '1') + ')'],
+          ['Cursor position', '(' + fmtCoordNum(pState.cursorX) + ', ' + fmtCoordNum(pState.cursorY) + ')'],
+          ['Plotted points', ptsText],
+          ['Target overlay', targetDesc],
+        ];
+        if (!isNumberLine && spec.kind === 'coordinate_line' && pState.points.length >= 2) {
+          rows.splice(3, 0, [
+            'Connecting line',
+            'Line through (' + fmtCoordNum(pState.points[0].x) + ', ' + fmtCoordNum(pState.points[0].y) + ') and (' + fmtCoordNum(pState.points[1].x) + ', ' + fmtCoordNum(pState.points[1].y) + ')',
+          ]);
+        }
+        var summaryText = isNumberLine
+          ? ('Number line from ' + minVal + ' to ' + maxVal + '. Cursor at ' + fmtCoordNum(pState.cursorX) + '. ' + (pState.boundary != null ? ('Boundary at ' + fmtCoordNum(pState.boundary) + ' (' + (pState.inclusive ? 'closed' : 'open') + ' circle), shaded ' + pState.direction + '.') : 'No boundary placed yet.'))
+          : ('Coordinate plane from ' + minVal + ' to ' + maxVal + ' on x and y axes. Cursor at (' + fmtCoordNum(pState.cursorX) + ', ' + fmtCoordNum(pState.cursorY) + '). Plotted points: ' + ptsText + '.');
+        var captionText = isNumberLine ? 'Interactive inequality number line model' : 'Interactive coordinate plane model';
+        var mr = (typeof window !== 'undefined' && window.AlloPacketMathRender) || null;
+        if (mr && typeof mr.createVisualModelDisclosure === 'function') {
+          return mr.createVisualModelDisclosure(document, {
+            kind: isNumberLine ? 'inequality_number_line' : 'coordinate_plotter',
+            caption: captionText,
+            summary: summaryText,
+            headers: ['Feature', 'Current value'],
+            rows: rows,
+          }, { open: wasOpen });
+        }
+        var det = el('details', 'math-model-table-disclosure');
+        det.setAttribute('data-model-kind', isNumberLine ? 'inequality_number_line' : 'coordinate_plotter');
+        if (wasOpen) det.open = true;
+        det.appendChild(el('summary', '', 'Show visual model as text and table'));
+        var body = el('div', 'math-model-table-body');
+        body.appendChild(el('p', 'math-model-text-summary', summaryText));
+        var tbl = el('table', 'math-model-data-table');
+        tbl.appendChild(el('caption', '', captionText));
+        var thead = document.createElement('thead');
+        var htr = document.createElement('tr');
+        ['Feature', 'Current value'].forEach(function (h) {
+          var th = document.createElement('th');
+          th.setAttribute('scope', 'col');
+          th.textContent = h;
+          htr.appendChild(th);
+        });
+        thead.appendChild(htr);
+        tbl.appendChild(thead);
+        var tbody = document.createElement('tbody');
+        rows.forEach(function (r) {
+          var tr = document.createElement('tr');
+          var th = document.createElement('th');
+          th.setAttribute('scope', 'row');
+          th.textContent = r[0];
+          var td = document.createElement('td');
+          td.textContent = r[1];
+          tr.appendChild(th);
+          tr.appendChild(td);
+          tbody.appendChild(tr);
+        });
+        tbl.appendChild(tbody);
+        body.appendChild(tbl);
+        det.appendChild(body);
+        return det;
+      }
+
+      function syncPlotDisclosure() {
+        var prev = plotDiscWrap.querySelector('details.math-model-table-disclosure');
+        var wasOpen = !!(prev && prev.open);
+        clear(plotDiscWrap);
+        plotDiscWrap.appendChild(buildPlotterDisclosureEl(wasOpen));
+      }
+
       function toSvgX(v) {
         return PAD + ((v - minVal) / (maxVal - minVal)) * (W - PAD * 2);
       }
@@ -2979,6 +3077,7 @@
           // Cursor ring
           var curX = toSvgX(pState.cursorX);
           svg.appendChild(svgEl('circle', { cx: curX, cy: axisY, r: 12, class: 'mpw-plot-cursor', 'data-mpw-plot-cursor': fmtCoordNum(pState.cursorX) }));
+          syncPlotDisclosure();
           return;
         }
 
@@ -3097,6 +3196,7 @@
           class: 'mpw-plot-cursor',
           'data-mpw-plot-cursor': fmtCoordNum(pState.cursorX) + ',' + fmtCoordNum(pState.cursorY),
         }));
+        syncPlotDisclosure();
       }
 
       function toggleOrPlaceAtCursor() {
@@ -4563,6 +4663,7 @@
       var svg = document.createElementNS(NS, 'svg');
       svg.setAttribute('viewBox', '0 0 ' + total + ' ' + total);
       svg.setAttribute('role', 'img');
+      svg.setAttribute('focusable', 'false');
       svg.setAttribute('aria-label', ariaLabel || 'Offline vector QR code for Guided Math Pathway');
       svg.setAttribute('shape-rendering', 'crispEdges');
       svg.setAttribute('class', 'pw-assign-qr-svg');

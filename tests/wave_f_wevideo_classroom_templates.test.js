@@ -38,7 +38,7 @@ beforeAll(() => {
   React = require(resolve(moduleDir, 'react'));
   ReactDOMClient = require(resolve(moduleDir, 'react-dom/client'));
   ({ act } = require(resolve(moduleDir, 'react-dom/test-utils')));
-  axe = require(resolve(moduleDir, 'axe-core'));
+  try { axe = require(resolve(moduleDir, 'axe-core')); } catch (_) { axe = require('axe-core'); }
   global.React = window.React = React;
   global.IS_REACT_ACT_ENVIRONMENT = true;
   Object.defineProperty(window, 'indexedDB', { configurable: true, value: undefined });

@@ -4083,6 +4083,8 @@
     "station_browse": "Browse Reference Library",
     "flight_record": "Hawk flight observations",
     "flight_reflect": "Use both readings to support or revise your prediction. What would you measure on a second flight?",
-    "flight_visit_log": "The latest completed study for each question stays in these notes during your visit. Download a copy before leaving."
+    "flight_visit_log": "The latest completed study for each question stays in these notes during your visit. Download a copy before leaving.",
+    "stop_call": "Stop call",
+    "play_call": "Hear call"
   }
 }

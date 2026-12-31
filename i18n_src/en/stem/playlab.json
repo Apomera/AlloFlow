@@ -365,6 +365,10 @@
     "study_leg_off": "Offense / attack",
     "study_leg_def": "Defense",
     "study_leg_route": "Routes / pass",
-    "study_leg_ball": "Target / ball"
+    "study_leg_ball": "Target / ball",
+    "cvd_on_sr": "Colorblind-safe Okabe-Ito sprite and HUD palette enabled with shape cues for hazards, goals, and collectibles.",
+    "cvd_off_sr": "Standard sprite and HUD palette restored.",
+    "cvd_btn": "Colorblind Sprite & HUD",
+    "cvd_legend_aria": "Colorblind-safe Okabe-Ito sprite and HUD shape cues"
   }
 }

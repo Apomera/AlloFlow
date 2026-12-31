@@ -13139,7 +13139,7 @@
           magCvdSafe ? h('div', {
             'data-magnetism-cvd-legend': '1',
             role: 'note',
-            'aria-label': 'Okabe-Ito magnetic polarity and field-line key with arrow and symbol cues',
+            'aria-label': __alloT('stem.magnetism.cvd_legend_aria', 'Okabe-Ito magnetic polarity and field-line key with arrow and symbol cues'),
             style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 8, padding: '6px 10px', borderRadius: 10, background: '#0f172a', border: '1.5px solid #56B4E9', color: '#f8fafc', fontSize: 11 }
           },
             [

@@ -687,7 +687,7 @@ body.pc-on > :not(.pc) { display: none !important; }
 .pc-audio-ceiling { margin: 0; padding: 0.6rem 0.85rem; border-radius: 8px; background: var(--note, #ffffff); border: 1.5px solid var(--accent, #000000); border-inline-start: 4px solid var(--accent, #000000); color: var(--ink, #000000); font-weight: 600; font-size: 0.92rem; }
 .pc-audio-ceiling[hidden] { display: none; }
 /* 2026-12-15: off-screen textarea for the copy fallback (was inline style in packets-print-cards.js). */
-.pc-copy-buffer { position: fixed; top: -9999px; left: -9999px; opacity: 0; }
+.pc-copy-buffer { position: fixed; top: 0; inset-inline-start: 0; width: 1px; height: 1px; clip-path: inset(50%); opacity: 0; }
 
 /* Reading-theme, dark, and high-contrast parity for on-screen customizer, paper preview & audio companion (token-driven, inherited from packets.css) */
 @media screen and (prefers-color-scheme: dark) {

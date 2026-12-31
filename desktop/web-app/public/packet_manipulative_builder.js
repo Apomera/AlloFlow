@@ -183,6 +183,14 @@
     '@media (prefers-reduced-motion:reduce){.nl-marker,.bal-beam{transition:none}}',
     '@media (forced-colors:active){.b10-flat,.b10-rod,.b10-cube,.fb-part[aria-pressed=true],.fb-part.fb-on,.fb-denoms button[aria-pressed=true],.fb-cmp-row button[aria-pressed=true],.fb-side-pill.fb-side-left,.fb-eq-slot[data-filled="true"],.nl-stop[aria-pressed=true],.nl-marker,.bal-xbox,.am-cell[aria-pressed=true]{forced-color-adjust:none;background:Highlight;color:HighlightText;border-color:CanvasText}.fb-strip,.fb-cmp-stage,.fb-eq-chip,.fb-eq-slot,.fb-side-pill.fb-side-right,.b10-col,.b10-delta,.nl-stage,.bal-stage,.bal-pan,.bal-custom-row,.bal-custom-row select,.bal-custom-row input,.clk-stage,.clk-digital,.am-stage,.am-grid,.am-box{border:2px solid CanvasText}.fb-side-pill.fb-side-right,.fb-eq-chip.fb-side-right,.fb-bar-block[data-fb-bar-side="right"]{border-style:dashed}.clk-dial{fill:Canvas;stroke:CanvasText}.clk-mark-hr,.clk-mark-min,.clk-hand-hour{stroke:CanvasText}.clk-hand-min{stroke:Highlight}.clk-num,.clk-pivot{fill:CanvasText}.nl-rail,.nl-stop::before{background:CanvasText}.bal-beam{border-bottom-color:CanvasText}.bal-fulcrum{border-bottom-color:CanvasText}[data-read-aloud-btn][aria-pressed=true]{forced-color-adjust:none;background:Highlight;color:HighlightText;border:2px solid Highlight}}',
     '.mn-read-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}',
+    '.math-model-table-disclosure{margin:4px 0 0;border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--soft);color:var(--ink);font-size:.92rem}',
+    '.math-model-table-disclosure summary{cursor:pointer;font-weight:700;min-height:36px;display:flex;align-items:center;color:var(--ink)}',
+    '.math-model-table-disclosure summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}',
+    '.math-model-text-summary{margin:6px 0;font-weight:600}',
+    '.math-model-data-table{width:100%;border-collapse:collapse;margin-top:6px;font-size:.88rem}',
+    '.math-model-data-table caption{text-align:left;font-weight:700;margin-bottom:4px}',
+    '.math-model-data-table th,.math-model-data-table td{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}',
+    '@media (forced-colors:active){.math-model-table-disclosure,.math-model-data-table th,.math-model-data-table td{background:Canvas;color:CanvasText;border-color:CanvasText}.math-model-table-disclosure summary:focus-visible{outline:3px solid Highlight;outline-offset:2px}}',
     '[data-read-aloud-btn]{min-height:44px;min-width:44px;padding:6px 12px;font-size:.92rem;border-radius:10px}',
     '[data-read-aloud-btn][aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700;outline:none}',
     '[data-read-aloud-btn]:focus-visible{outline:3px solid var(--focus);outline-offset:2px}',
@@ -2108,6 +2116,7 @@
       class: 'clk-svg',
       viewBox: '0 0 220 220',
       role: 'img',
+      focusable: 'false',
       'data-clk-svg': '',
       'aria-label': 'Analog clock face',
     });
@@ -3176,8 +3185,125 @@
   function manipReadAloudWrapper(origRender, activityId) {
     return function (item, ctx) {
       var handle = origRender(item, ctx) || {};
+      var root = ctx && ctx.root;
+      if (root && typeof ctx.el === 'function') {
+        var wrapEl = root.querySelector ? root.querySelector('.mn-wrap') : null;
+        var readoutEl = wrapEl && wrapEl.querySelector ? wrapEl.querySelector('.mn-readout') : null;
+        if (wrapEl && readoutEl && !wrapEl.querySelector('details.math-model-table-disclosure')) {
+          var names = {
+            manip_base_ten: 'Base-Ten Blocks model',
+            manip_fraction_bars: 'Fraction Bars model',
+            manip_number_line: 'Interactive Number Line model',
+            manip_balance_scale: 'Balance-Scale Equation model',
+            manip_clock: 'Analog Clock model',
+            manip_area_model: 'Area Model and Array'
+          };
+          var modelCaption = names[activityId] || 'Interactive visual math model';
+          var det = ctx.el('details', { class: 'math-model-table-disclosure', 'data-model-kind': activityId });
+          det.appendChild(ctx.el('summary', { text: 'Show visual model as text and table' }));
+          var body = ctx.el('div', { class: 'math-model-table-body' });
+          var sumP = ctx.el('p', { class: 'math-model-text-summary' });
+          var tbl = ctx.el('table', { class: 'math-model-data-table' });
+          tbl.appendChild(ctx.el('caption', { text: modelCaption }));
+          tbl.appendChild(ctx.el('thead', {}, [
+            ctx.el('tr', {}, [
+              ctx.el('th', { scope: 'col', text: 'Feature' }),
+              ctx.el('th', { scope: 'col', text: 'Current visual state' })
+            ])
+          ]));
+          var tbody = ctx.el('tbody');
+          tbl.appendChild(tbody);
+          body.appendChild(sumP);
+          body.appendChild(tbl);
+          det.appendChild(body);
+          var syncManipTable = function () {
+            var rows = [];
+            var curRead = String(readoutEl.textContent || '').replace(/\s+/g, ' ').trim();
+            var promptNode = wrapEl.querySelector('[data-mn-prompt]');
+            var promptTxt = promptNode ? String(promptNode.textContent || '').replace(/\s+/g, ' ').trim() : '';
+            if (promptTxt) rows.push(['Prompt', promptTxt]);
+            if (curRead) rows.push(['Current model', curRead]);
+            if (activityId === 'manip_base_ten') {
+              var cols = wrapEl.querySelectorAll('.b10-col');
+              var colParts = [];
+              for (var ci = 0; ci < cols.length; ci++) {
+                var ttl = cols[ci].querySelector('.b10-title');
+                var cnt = cols[ci].querySelector('.b10-count');
+                if (ttl && cnt && !cnt.hidden) colParts.push(String(ttl.textContent || '').trim() + ': ' + String(cnt.textContent || '').trim());
+              }
+              if (colParts.length) rows.push(['Columns shown', colParts.join(' · ')]);
+              var delta = wrapEl.querySelector('[data-b10-delta]');
+              if (delta && !delta.hidden && String(delta.textContent || '').trim()) rows.push(['Changes', String(delta.textContent || '').trim()]);
+            } else if (activityId === 'manip_fraction_bars') {
+              var refs = wrapEl.querySelectorAll('.fb-bar-label');
+              var refTxts = [];
+              for (var ri = 0; ri < refs.length; ri++) {
+                var rt = String(refs[ri].textContent || '').replace(/\s+/g, ' ').trim();
+                if (rt) refTxts.push(rt);
+              }
+              if (refTxts.length) rows.push(['Reference bars', refTxts.join(' · ')]);
+              var parts = wrapEl.querySelectorAll('[data-fb-part]');
+              if (parts.length) {
+                var sh = wrapEl.querySelectorAll('[data-fb-part][aria-pressed="true"]').length;
+                rows.push(['Work bar shading', sh + ' of ' + parts.length + ' equal parts shaded']);
+              }
+            } else if (activityId === 'manip_number_line') {
+              var actStop = wrapEl.querySelector('.nl-stop[aria-pressed="true"]');
+              if (actStop && actStop.getAttribute('aria-label')) rows.push(['Selected position', actStop.getAttribute('aria-label')]);
+            } else if (activityId === 'manip_balance_scale') {
+              var pans = wrapEl.querySelectorAll('.bal-pan');
+              for (var pi = 0; pi < pans.length; pi++) {
+                var pLbl = pans[pi].getAttribute('aria-label') || String(pans[pi].textContent || '').replace(/\s+/g, ' ').trim();
+                if (pLbl) rows.push([pi === 0 ? 'Left pan' : 'Right pan', pLbl]);
+              }
+            } else if (activityId === 'manip_clock') {
+              var clkSvg = wrapEl.querySelector('[data-clk-svg]');
+              if (clkSvg && clkSvg.getAttribute('aria-label')) rows.push(['Clock face', clkSvg.getAttribute('aria-label')]);
+            } else if (activityId === 'manip_area_model') {
+              var eqNode = wrapEl.querySelector('.am-eq');
+              if (eqNode && String(eqNode.textContent || '').trim()) rows.push(['Model equation', String(eqNode.textContent || '').trim()]);
+              var boxTitles = wrapEl.querySelectorAll('.am-box-title');
+              if (boxTitles.length) {
+                var bt = [];
+                for (var bi = 0; bi < boxTitles.length; bi++) {
+                  var txt = String(boxTitles[bi].textContent || '').replace(/\s+/g, ' ').trim();
+                  if (txt) bt.push(txt);
+                }
+                if (bt.length) rows.push(['Partial-product boxes', bt.join(' · ')]);
+              }
+            }
+            if (!rows.length) rows.push(['Model', modelCaption]);
+            sumP.textContent = curRead || modelCaption;
+            while (tbody.firstChild) tbody.removeChild(tbody.firstChild);
+            for (var r = 0; r < rows.length; r++) {
+              tbody.appendChild(ctx.el('tr', {}, [
+                ctx.el('th', { scope: 'row', text: rows[r][0] }),
+                ctx.el('td', { text: rows[r][1] })
+              ]));
+            }
+          };
+          syncManipTable();
+          if (readoutEl.parentNode) readoutEl.parentNode.insertBefore(det, readoutEl.nextSibling);
+          else wrapEl.appendChild(det);
+          var MutObs = (wrapEl.ownerDocument && wrapEl.ownerDocument.defaultView && wrapEl.ownerDocument.defaultView.MutationObserver)
+            || (typeof MutationObserver === 'function' ? MutationObserver : null);
+          if (MutObs) {
+            try {
+              var obs = new MutObs(function () { syncManipTable(); });
+              obs.observe(readoutEl, { childList: true, characterData: true, subtree: true });
+            } catch (_) {}
+          }
+          if (typeof handle.reveal === 'function') {
+            var origReveal = handle.reveal;
+            handle.reveal = function () {
+              var rv = origReveal.apply(this, arguments);
+              syncManipTable();
+              return rv;
+            };
+          }
+        }
+      }
       if (!ctx || typeof ctx.readAloud !== 'function') return handle;
-      var root = ctx.root;
       var L = ctx.L || {};
       return ctx.readAloud({
         handle: handle,

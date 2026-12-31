@@ -227,9 +227,11 @@
       '.hw-mark{font-size:.66em;margin-left:1px;vertical-align:super;font-weight:800}' +
       '.card-foot{font-size:.7rem;color:#444;margin-top:4px}' +
       '.cut{border:0;border-top:2px dashed #555;margin:14px 0 4px}.cut-lbl{margin:0 0 10px;text-align:center;font-size:.74rem;color:#444}' +
+      '@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}' +
+      '@media (forced-colors:active){body,.desk-card,.sw-group,.sw-tile,.hw-chip{background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important}}' +
       '@media print{@page{margin:8mm}body{margin:0;padding:0;max-width:none}.desk-card{border-color:#000}.hw-heart{color:#000}}' +
-      '</style>\n</head>\n<body>\n' +
-      cards.join('\n') + '\n</body>\n</html>\n';
+      '</style>\n</head>\n<body>\n<main>\n' +
+      cards.join('\n') + '\n</main>\n</body>\n</html>\n';
 
     var slug = cleanStr(o.tier ? ('sound-wall-tier-' + o.tier) : 'sound-wall-heart-words-desk-card', 48)
       .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'sound-wall-desk-card';

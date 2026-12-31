@@ -215,6 +215,10 @@
     "parcel_lift_gap": "gap {value1}°C",
     "parcel_lift_again": "Lift the parcel again",
     "parcel_lift_button": "Lift the parcel",
-    "parcel_lift_hint": "Watch the gap between the parcel and its dew point close as it rises and cools."
+    "parcel_lift_hint": "Watch the gap between the parcel and its dew point close as it rises and cools.",
+    "export_lab_sheet_aria": "Export printable zero-PII Weather Systems Lab Sheet HTML",
+    "export_lab_sheet": "Lab Sheet (.html)",
+    "sr_sheet_exported": "Exported printable zero-PII Weather Systems Lab Sheet (.html).",
+    "toast_sheet_exported": "Weather Systems Lab Sheet (.html) downloaded"
   }
 }

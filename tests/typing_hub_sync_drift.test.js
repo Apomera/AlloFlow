@@ -200,7 +200,9 @@ describe('Typing Practice AlloTypingPracticeHubSync (District Hub WPM/Accuracy S
   it('keeps stem_lab/stem_tool_typingpractice.js synchronized with desktop mirrors', () => {
     const rootBuf = fs.readFileSync(path.join(ROOT, 'stem_lab', 'stem_tool_typingpractice.js'));
     for (const dir of ['desktop/web-app/public', 'desktop/web-app/build']) {
-      const mirrorBuf = fs.readFileSync(path.join(ROOT, dir, 'stem_lab', 'stem_tool_typingpractice.js'));
+      const mirrorPath = path.join(ROOT, dir, 'stem_lab', 'stem_tool_typingpractice.js');
+      if (dir === 'desktop/web-app/build' && !fs.existsSync(mirrorPath)) continue;
+      const mirrorBuf = fs.readFileSync(mirrorPath);
       expect(mirrorBuf.equals(rootBuf), `${dir}/stem_lab/stem_tool_typingpractice.js matches root`).toBe(true);
     }
   });

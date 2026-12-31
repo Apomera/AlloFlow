@@ -3057,6 +3057,34 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
   var anatomyProgressTrackingPending = new WeakMap();
   // Only live clipboard requests can finish; persisted tokens never mean a copy is still running.
   var anatomyStudyCopies = new Map();
+  // Stable callback ref keeps bottom inset synced with any floating /app/ banner without calling hooks inside host-inline render().
+  function attachAnatomyInsetRef(el) {
+    if (attachAnatomyInsetRef._cleanup) {
+      try { attachAnatomyInsetRef._cleanup(); } catch (e) {}
+      attachAnatomyInsetRef._cleanup = null;
+    }
+    if (!el || typeof window === 'undefined' || typeof document === 'undefined') return;
+    function syncAnatInset() {
+      var link = document.querySelector('[role=complementary] > a[href="/app/"]');
+      var note = link && link.parentElement;
+      if (!note) {
+        el.removeAttribute('data-anatomy-inset');
+        el.style.paddingBottom = '';
+        return;
+      }
+      var hPx = Math.max(64, Math.ceil(note.getBoundingClientRect().height) + 24);
+      el.style.paddingBottom = hPx + 'px';
+      el.setAttribute('data-anatomy-inset', 'true');
+    }
+    syncAnatInset();
+    var mo = typeof MutationObserver === 'function' && document.body ? new MutationObserver(syncAnatInset) : null;
+    if (mo) mo.observe(document.body, { childList: true, subtree: true });
+    window.addEventListener('resize', syncAnatInset);
+    attachAnatomyInsetRef._cleanup = function () {
+      if (mo) mo.disconnect();
+      window.removeEventListener('resize', syncAnatInset);
+    };
+  }
   window.StemLab.registerTool('anatomy', {
     darkRemap: true, // paints its own dark panels; keeps the hub's dark text remap (WCAG 1.4.3)
     icon: '\uD83E\uDEC0',
@@ -3076,12 +3104,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       var t = function (k, fb) { var v; try { v = (typeof ctx.t === 'function') ? ctx.t(k, fb) : null; } catch (e) { v = null; } return (v == null) ? (fb != null ? fb : k) : v; };
       var React = ctx.React;
       var h = React.createElement;
-      var _anReactInt = React && (React.__SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED || React.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE);
-      var _anDispCur = _anReactInt && ((_anReactInt.ReactCurrentDispatcher && _anReactInt.ReactCurrentDispatcher.current) || _anReactInt.H);
-      var _anHasDisp = !!(_anDispCur && typeof _anDispCur.useState === 'function' && _anDispCur.useState !== _anDispCur.useEffect);
-      var _anCvdState = _anHasDisp ? React.useState(false) : [false, null];
-      var anatCvdSafe = !!(_anCvdState[0] || (ctx.toolData && ctx.toolData.anatomy && ctx.toolData.anatomy._cvdPalette));
-      var setAnatCvdSafe = _anCvdState[1];
+      var anatCvdSafe = !!(ctx.toolData && ctx.toolData.anatomy && ctx.toolData.anatomy._cvdPalette);
       var labToolData = ctx.toolData;
       var _rawSetLabToolData = ctx.setToolData;
       var setLabToolData = function(updater) {
@@ -16210,34 +16233,8 @@ liverRoute(0, 'M389 154 C420 155 449 170 469 183 M430 99 C447 124 467 155 480 17
         // UI RENDER
         // ══════════════════════════════════════
 
-        var anatomyRootRef = React.useRef(null);
-        React.useEffect(function () {
-          var el = anatomyRootRef.current;
-          if (!el || typeof window === 'undefined') return;
-          function syncAnatInset() {
-            var link = document.querySelector('[role=complementary] > a[href="/app/"]');
-            var note = link && link.parentElement;
-            if (!note) {
-              el.removeAttribute('data-anatomy-inset');
-              el.style.paddingBottom = '';
-              return;
-            }
-            var hPx = Math.max(64, Math.ceil(note.getBoundingClientRect().height) + 24);
-            el.style.paddingBottom = hPx + 'px';
-            el.setAttribute('data-anatomy-inset', 'true');
-          }
-          syncAnatInset();
-          var mo = typeof MutationObserver === 'function' && document.body ? new MutationObserver(syncAnatInset) : null;
-          if (mo) mo.observe(document.body, { childList: true, subtree: true });
-          window.addEventListener('resize', syncAnatInset);
-          return function () {
-            if (mo) mo.disconnect();
-            window.removeEventListener('resize', syncAnatInset);
-          };
-        }, []);
-
         return h('div', {
-          ref: anatomyRootRef,
+          ref: attachAnatomyInsetRef,
           className: 'anatomy-tool-shell max-w-6xl mx-auto animate-in fade-in duration-200 outline-none focus:ring-2 focus:ring-violet-400 focus:ring-offset-1',
           'data-anatomy-tool': 'true',
           'data-cvd-palette': anatCvdSafe ? 'okabe-ito' : 'standard',
@@ -16342,7 +16339,6 @@ liverRoute(0, 'M389 154 C420 155 449 170 469 183 M430 99 C447 124 467 155 480 17
               'aria-pressed': anatCvdSafe ? 'true' : 'false',
               onClick: function() {
                 var nextCvd = !anatCvdSafe;
-                if (typeof setAnatCvdSafe === 'function') setAnatCvdSafe(nextCvd);
                 upd('_cvdPalette', nextCvd);
                 if (typeof announceToSR === 'function') {
                   announceToSR(nextCvd
@@ -16359,7 +16355,7 @@ liverRoute(0, 'M389 154 C420 155 449 170 469 183 M430 99 C447 124 467 155 480 17
           anatCvdSafe && h('div', {
             'data-anatomy-cvd-legend': '1',
             role: 'note',
-            'aria-label': 'Okabe-Ito organ system color key with symbol and code cues',
+            'aria-label': __alloT('stem.anatomy.cvd_legend_aria', 'Okabe-Ito organ system color key with symbol and code cues'),
             style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, margin: '0 0 10px', padding: '7px 10px', borderRadius: 10, background: '#0f172a', border: '1.5px solid #56B4E9', color: '#f8fafc', fontSize: 11 }
           },
             [

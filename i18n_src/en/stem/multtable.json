@@ -1152,6 +1152,9 @@
     "pg_new": "New game",
     "nav_game": "Product game",
     "next_game": "Move one marker, find the product, and get four boxes in a row.",
-    "pg_ways_one": "1 way to make it"
+    "pg_ways_one": "1 way to make it",
+    "print_sheet_btn": "🖨️ Lab Sheet",
+    "print_sheet_aria": "Download printable Multiplication Table lab sheet (.html)",
+    "print_sheet_sr": "Downloaded printable Multiplication Table lab sheet."
   }
 }

@@ -113,6 +113,10 @@
     "study_2d": "2D map",
     "study_views": "Cluster embedding views",
     "study_3d": "3D cluster cloud",
-    "study_compare": "Compare"
+    "study_compare": "Compare",
+    "sr_sheet_exported": "Exported printable zero-PII Cell Atlas Lab Sheet (.html).",
+    "toast_sheet_exported": "Cell Atlas Lab Sheet (.html) downloaded",
+    "export_lab_sheet_aria": "Export printable zero-PII Cell Atlas Lab Sheet HTML",
+    "export_lab_sheet": "Lab Sheet (.html)"
   }
 }

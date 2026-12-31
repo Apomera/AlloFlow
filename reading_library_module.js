@@ -4775,14 +4775,15 @@
     var langBadges = (c.languages || []).map(function (l) {
       return '<span class="pill">' + _wcEscHtml(l) + '</span>';
     }).join('');
-    return '<!doctype html>\n' +
-      '<html lang="en" dir="ltr">\n' +
+    return '<!doctype html><html lang="en" dir="ltr">\n' +
       '<head>\n' +
       '<meta charset="utf-8">\n' +
       '<meta name="viewport" content="width=device-width,initial-scale=1">\n' +
       '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src \'none\'; script-src \'none\'; connect-src \'none\'; frame-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\';">\n' +
+      '<meta name="referrer" content="no-referrer">\n' +
       '<title>' + _wcEscHtml(c.name) + ' — World Cultures Fact Sheet</title>\n' +
       '<style>' +
+      ':root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
       '*{box-sizing:border-box}body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#0f172a;background:#ffffff;margin:0;padding:24px;line-height:1.55}' +
       '.sheet{max-width:820px;margin:0 auto;border:1px solid #cbd5e1;border-radius:12px;padding:28px}' +
       '.hdr{display:flex;align-items:center;gap:18px;border-bottom:3px solid #0f766e;padding-bottom:16px;margin-bottom:20px}' +

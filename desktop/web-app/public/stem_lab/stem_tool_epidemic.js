@@ -6052,7 +6052,7 @@ window.StemLab = window.StemLab || {
           document.body.appendChild(a);
           a.click();
           document.body.removeChild(a);
-          URL.revokeObjectURL(url);
+          setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
           announceToSR(__alloT('stem.epidemic.sr_sheet_exported', 'Exported printable zero-PII Epidemic Modeling Lab Sheet HTML.'));
         } catch (_) {}
       };

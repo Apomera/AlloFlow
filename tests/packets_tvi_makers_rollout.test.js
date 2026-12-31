@@ -310,7 +310,11 @@ describe('Universal 1-Click TVI Exports across Core Worksheet Makers', { timeout
     const lpXml = extractDocxXml(await readBlobBytes(win, downloads[0].blob));
     expect(downloads[0].name).toBe('fractions-quick-check-large-print.docx');
     expect(lpXml).toContain('w:sz w:val="40"');
-    expect(lpXml).toContain('What is 3/4 equivalent to?');
+    expect(lpXml).toContain('What is ');
+    expect(lpXml).toContain(' equivalent to?');
+    expect(lpXml).toContain('<m:oMath><m:f>');
+    expect(lpXml).toContain('<m:t xml:space="preserve">3</m:t>');
+    expect(lpXml).toContain('<m:t xml:space="preserve">4</m:t>');
     expect(lpXml).not.toContain('Teacher Answer Key');
     expect(lpXml).not.toContain('Teacher review (short answer)');
     expect($('qe-tvi-status').textContent).toContain('Download started for fractions-quick-check-large-print.docx');

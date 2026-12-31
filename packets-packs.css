@@ -250,5 +250,6 @@ html[data-udl-hc="1"] .packs-pathway-strip {
   line-height: 1.45;
 }
 .packs-pathway-strip a { font-weight: 600; }
+@media screen { .packs-pathway-strip a { padding-block: 0.3rem; } }
 @media (forced-colors: active) { .packs-pathway-strip { border-color: CanvasText; } }
 @media print { .packs-pathway-strip { display: none !important; } }

@@ -258,4 +258,64 @@ describe('District Console Full Class Mailbox Pagination & Mode UI (ported from 
     expect(calls).toEqual([{ a: 'hello' }]);
     expect(d.getElementById('dc-connect-status').textContent).toContain('end-to-end encrypted');
   });
+
+  it('enforces oral-reading/2 clinical verification in buildLocalBoardFromSessions while preserving L1 notes and PowerUp DI routing', () => {
+    const { w } = mountConsole();
+    const board = w.AlloDistrictConsole.buildLocalBoardFromSessions([
+      {
+        learner: 'VerifiedOwl12',
+        title: 'Guided Reading Pathway — Step 12',
+        activeMs: 2800000,
+        items: [
+          {
+            activity: 'pathway_needs_teacher',
+            target: 'step_12:subordinate_clause',
+            word: 'although',
+            correct: false,
+            attempts: 2,
+            l1_transfer: 'Spanish transfer: contrastive clause order.',
+          },
+          {
+            activity: 'pathway_oral_wcpm',
+            word: 'Harbor Bridge',
+            target: 'step_12:oral_wcpm',
+            oral_rule: 'oral-reading/2',
+            oral_use: 'first',
+            oral_confirmed: true,
+            oral_timing: 'timer',
+            oral_seconds: 60,
+            untimed: false,
+            words_read: 122,
+            passage_words: 135,
+            oral_errors: 4,
+            self_corrections: 1,
+            recordedAt: '2026-12-30T14:20:00.000Z',
+            wcpm: 118,
+            accuracy_pct: 97,
+          },
+        ],
+      },
+      {
+        learner: 'LegacyFox12',
+        title: 'Guided Reading Pathway — Step 12',
+        activeMs: 2400000,
+        items: [
+          // Unverified legacy oral WCPM without oral-reading/2 must NOT populate verified latestWcpm
+          { activity: 'pathway_oral_wcpm', word: 'Earlier Check', wcpm: 130, accuracy_pct: 99, correct: true },
+          { activity: 'pathway_step', correct: true, firstTry: true },
+        ],
+      },
+    ]);
+    const cls = board.classDashboards.local_drop;
+    const verified = cls.students.find((s) => s.code === 'VerifiedOwl12');
+    const legacy = cls.students.find((s) => s.code === 'LegacyFox12');
+    expect(verified.latestWcpm).toBe(118);
+    expect(verified.latestOralAccuracy).toBe(97);
+    expect(verified.oralObservations.first).toMatchObject({ rate: 118, accuracy: 97, seconds: 60 });
+    expect(legacy.latestWcpm).toBeNull();
+    expect(legacy.oralObservations).toBeNull();
+    expect(legacy.firstTryPct).toBe(100); // oral item excluded from quiz firstTryPct
+    expect(cls.skillGroups[0].diStudioHref).toContain('packets-grammar-teach.html');
+    expect(cls.skillGroups[0].l1Notes).toEqual(['Spanish transfer: contrastive clause order.']);
+  });
 });

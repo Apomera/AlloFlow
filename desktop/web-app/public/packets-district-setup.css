@@ -44,6 +44,7 @@
 #ds-chromebook-preview { margin-block: .8rem; }
 #ds-chromebook-preview summary { cursor: pointer; padding: .55rem 0; font-weight: 650; }
 #ds-chromebook-steps { word-break: normal; overflow-wrap: anywhere; }
+.actions .btn { max-width: 100%; overflow-wrap: anywhere; }
 .ds-code-box {
   margin: 0.65rem 0;
   padding: 0.85rem 1rem;

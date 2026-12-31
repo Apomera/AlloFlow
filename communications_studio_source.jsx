@@ -1335,7 +1335,7 @@ function CsOpenStudio(props) {
   // Pasted labels are useful for detecting a mix-up even without a loaded
   // class. They never grant access to evidence or exempt a possible real name.
   const batchLabels = JSON.stringify(rows.map(r => r.codename));
-  const recipients = React.useMemo(() => rosterCodenames.concat(JSON.parse(batchLabels)), [rosterCodenames, batchLabels]);
+  const recipients = React.useMemo(() => rosterCodenames.concat(JSON.parse(batchLabels, (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v)), [rosterCodenames, batchLabels]);
   const rosterSig = React.useMemo(() => JSON.stringify([rosterCodenames, batchLabels, language]), [rosterCodenames, batchLabels, language]);
   const rowStats = React.useMemo(() => rows.map(r => csRowStats(r, rosterCodenames, rosterSig, recipients, language)), [rows, rosterCodenames, rosterSig, recipients, language]);
   const batchMode = templateId === 'report-card' && rows.length > 0;

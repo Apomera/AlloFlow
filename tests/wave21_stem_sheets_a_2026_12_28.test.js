@@ -20,7 +20,7 @@ const testUtils = require(path.resolve(MODULES_DIR, 'react-dom/test-utils'));
 const act = typeof React.act === 'function' ? React.act : testUtils.act;
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
-const EXPECTED_CSP = "default-src 'none'; style-src 'unsafe-inline'; img-src data:; script-src 'none'";
+const EXPECTED_CSP = "default-src 'none'; style-src 'unsafe-inline'; img-src data:; script-src 'none'; object-src 'none'";
 const XSS_PAYLOAD = '<img src=x onerror=alert(1)>';
 const XSS_ESCAPED = '&lt;img src=x onerror=alert(1)&gt;';
 

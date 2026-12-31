@@ -1441,6 +1441,10 @@
     "energy_study_leg_ke": "KE (motion)",
     "energy_study_leg_pe": "PE (height)",
     "energy_study_leg_drag": "Drag work (air)",
-    "energy_study_leg_e0": "Initial energy E₀"
+    "energy_study_leg_e0": "Initial energy E₀",
+    "export_sheet_aria": "Export Physics Projectile Lab Sheet as printable HTML",
+    "sheet_exported_sr": "Downloaded printable Physics Projectile Lab Sheet (.html).",
+    "sheet_exported_toast": "Physics Lab Sheet (.html) downloaded",
+    "export_sheet_btn": "Export Lab Sheet (.html)"
   }
 }

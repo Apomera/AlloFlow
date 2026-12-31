@@ -961,7 +961,7 @@
   }
 
   function buildPaperClockSvgHtml(handsMin) {
-    var parts = ['<svg viewBox="0 0 120 120" class="ws-clk-svg" aria-hidden="true">'];
+    var parts = ['<svg viewBox="0 0 120 120" class="ws-clk-svg" aria-hidden="true" focusable="false">'];
     parts.push('<circle cx="60" cy="60" r="54" fill="#ffffff" stroke="#000000" stroke-width="2.5"></circle>');
     for (var i = 0; i < 60; i++) {
       var isHr = i % 5 === 0;
@@ -1061,9 +1061,10 @@
 
       if (prep.activity === 'manip_base_ten') {
         var pv = el('table', 'paper-manip-pv');
+        pv.setAttribute('aria-label', 'Place value chart: hundreds, tens, and ones');
         var pvh = el('thead');
         var hr = el('tr');
-        ['Hundreds (100)', 'Tens (10)', 'Ones (1)'].forEach(function (h) { hr.appendChild(el('th', '', h)); });
+        ['Hundreds (100)', 'Tens (10)', 'Ones (1)'].forEach(function (h) { var th = el('th', '', h); th.scope = 'col'; hr.appendChild(th); });
         pvh.appendChild(hr);
         pv.appendChild(pvh);
         var pvb = el('tbody');
@@ -1164,18 +1165,19 @@
           var aT2 = Math.floor(fa2 / 10) * 10, aO2 = fa2 % 10;
           var bT2 = Math.floor(fb2 / 10) * 10, bO2 = fb2 % 10;
           var p2tbl = el('table', 'paper-manip-pv');
+          p2tbl.setAttribute('aria-label', '2-by-2 partial products area model');
           var p2h = el('thead');
           var p2hr = el('tr');
-          ['\u00d7', String(bT2), String(bO2)].forEach(function (hTxt) { p2hr.appendChild(el('th', '', hTxt)); });
+          ['\u00d7', String(bT2), String(bO2)].forEach(function (hTxt) { var th = el('th', '', hTxt); th.scope = 'col'; p2hr.appendChild(th); });
           p2h.appendChild(p2hr);
           p2tbl.appendChild(p2h);
           var p2b = el('tbody');
           var r1 = el('tr');
-          r1.appendChild(el('th', '', String(aT2)));
+          var thR1 = el('th', '', String(aT2)); thR1.scope = 'row'; r1.appendChild(thR1);
           r1.appendChild(el('td', '', aT2 + ' \u00d7 ' + bT2 + ' = ______'));
           r1.appendChild(el('td', '', aT2 + ' \u00d7 ' + bO2 + ' = ______'));
           var r2 = el('tr');
-          r2.appendChild(el('th', '', String(aO2)));
+          var thR2 = el('th', '', String(aO2)); thR2.scope = 'row'; r2.appendChild(thR2);
           r2.appendChild(el('td', '', aO2 + ' \u00d7 ' + bT2 + ' = ______'));
           r2.appendChild(el('td', '', aO2 + ' \u00d7 ' + bO2 + ' = ______'));
           p2b.appendChild(r1);
@@ -1190,10 +1192,11 @@
           var tp = Math.floor(fa / 10) * 10;
           var op = fa % 10;
           var ptbl = el('table', 'paper-manip-pv');
+          ptbl.setAttribute('aria-label', 'Partial products area model');
           var pth = el('thead');
           var phr = el('tr');
-          phr.appendChild(el('th', '', 'Tens: ' + tp + ' \u00d7 ' + fb));
-          phr.appendChild(el('th', '', 'Ones: ' + op + ' \u00d7 ' + fb));
+          var thPt = el('th', '', 'Tens: ' + tp + ' \u00d7 ' + fb); thPt.scope = 'col'; phr.appendChild(thPt);
+          var thPo = el('th', '', 'Ones: ' + op + ' \u00d7 ' + fb); thPo.scope = 'col'; phr.appendChild(thPo);
           pth.appendChild(phr);
           ptbl.appendChild(pth);
           var ptb = el('tbody');
@@ -1211,6 +1214,7 @@
           var mr = Math.min(10, Math.max(6, tr));
           var mc = Math.min(10, Math.max(6, tc));
           var atbl = el('table', 'paper-manip-pv');
+          atbl.setAttribute('aria-label', 'Multiplication array grid (' + mr + ' by ' + mc + ')');
           var atb = el('tbody');
           for (var ar = 0; ar < mr; ar++) {
             var atr = el('tr');
@@ -1516,7 +1520,7 @@
     prep.items.forEach(function (it, idx) {
       body.push('<article class="ws-card"><p class="ws-prompt">' + (idx + 1) + '. ' + wsEsc(it.prompt || it.word || 'Solve the problem.') + '</p>');
       if (prep.activity === 'manip_base_ten') {
-        body.push('<table class="ws-pv"><thead><tr><th>Hundreds (100)</th><th>Tens (10)</th><th>Ones (1)</th></tr></thead><tbody><tr><td>Draw squares</td><td>Draw rods</td><td>Draw dots</td></tr></tbody></table>');
+        body.push('<table class="ws-pv" aria-label="Place value chart"><thead><tr><th scope="col">Hundreds (100)</th><th scope="col">Tens (10)</th><th scope="col">Ones (1)</th></tr></thead><tbody><tr><td>Draw squares</td><td>Draw rods</td><td>Draw dots</td></tr></tbody></table>');
         body.push('<p class="ws-ans">Hundreds: ____ &nbsp; Tens: ____ &nbsp; Ones: ____ &nbsp; Total = ________</p>');
         var tv = Math.max(0, Math.floor(Number(it.targetValue != null ? it.targetValue : it.target) || 0));
         var hCnt = it.targetBlocks ? Math.floor(Number(it.targetBlocks.hundreds) || 0) : Math.floor(tv / 100);
@@ -1584,7 +1588,7 @@
           var fb2 = Math.max(11, Math.min(99, Math.floor(Number(it.factorB) || 23)));
           var aT2 = Math.floor(fa2 / 10) * 10, aO2 = fa2 % 10;
           var bT2 = Math.floor(fb2 / 10) * 10, bO2 = fb2 % 10;
-          body.push('<table class="ws-am-split"><thead><tr><th>&times;</th><th>' + bT2 + '</th><th>' + bO2 + '</th></tr></thead><tbody><tr><th>' + aT2 + '</th><td>' + aT2 + ' &times; ' + bT2 + ' = ______</td><td>' + aT2 + ' &times; ' + bO2 + ' = ______</td></tr><tr><th>' + aO2 + '</th><td>' + aO2 + ' &times; ' + bT2 + ' = ______</td><td>' + aO2 + ' &times; ' + bO2 + ' = ______</td></tr></tbody></table>');
+          body.push('<table class="ws-am-split" aria-label="2-by-2 partial products area model"><thead><tr><th scope="col">&times;</th><th scope="col">' + bT2 + '</th><th scope="col">' + bO2 + '</th></tr></thead><tbody><tr><th scope="row">' + aT2 + '</th><td>' + aT2 + ' &times; ' + bT2 + ' = ______</td><td>' + aT2 + ' &times; ' + bO2 + ' = ______</td></tr><tr><th scope="row">' + aO2 + '</th><td>' + aO2 + ' &times; ' + bT2 + ' = ______</td><td>' + aO2 + ' &times; ' + bO2 + ' = ______</td></tr></tbody></table>');
           body.push('<p class="ws-ans">' + fa2 + ' &times; ' + fb2 + ' = ______ + ______ + ______ + ______ = ________</p>');
           keyEntries.push('Problem ' + (idx + 1) + ': ' + fa2 + ' \u00d7 ' + fb2 + ' = ' + (aT2 * bT2) + ' + ' + (aT2 * bO2) + ' + ' + (aO2 * bT2) + ' + ' + (aO2 * bO2) + ' = ' + (fa2 * fb2));
         } else if (it.task === 'partial') {
@@ -1592,7 +1596,7 @@
           var fb = Math.max(2, Math.min(9, Math.floor(Number(it.factorB) || 6)));
           var tp = Math.floor(fa / 10) * 10;
           var op = fa % 10;
-          body.push('<table class="ws-am-split"><thead><tr><th>Tens: ' + tp + ' &times; ' + fb + '</th><th>Ones: ' + op + ' &times; ' + fb + '</th></tr></thead><tbody><tr><td>Partial product = ______</td><td>Partial product = ______</td></tr></tbody></table>');
+          body.push('<table class="ws-am-split" aria-label="Tens and ones partial products area model"><thead><tr><th scope="col">Tens: ' + tp + ' &times; ' + fb + '</th><th scope="col">Ones: ' + op + ' &times; ' + fb + '</th></tr></thead><tbody><tr><td>Partial product = ______</td><td>Partial product = ______</td></tr></tbody></table>');
           body.push('<p class="ws-ans">' + fa + ' &times; ' + fb + ' = ______ + ______ = ________</p>');
           keyEntries.push('Problem ' + (idx + 1) + ': ' + fa + ' \u00d7 ' + fb + ' = (' + tp + ' \u00d7 ' + fb + ' = ' + (tp * fb) + ') + (' + op + ' \u00d7 ' + fb + ' = ' + (op * fb) + ') = ' + (fa * fb));
         } else {

@@ -139,6 +139,115 @@ async function makeFiles(dir) {
   // (a regular expression lost its backslashes on the way into the file), so the file opened blank.
   const scB = require(path.join(ROOT, 'packet_sound_check_builder.js'));
   put('sound-check-file', scB.buildOfflineHtml({ form: 'A', startLevel: 3, mode: 'student', studentCode: 'Amber Otter', homeLang: 'es' }), 'Sound Skills Check file (student, Spanish notes)');
+  // 2026-12-30 (Wave 4): Cover the 6 remaining offline student packet builders in the permanent browser gate.
+  const mr = require(path.join(ROOT, 'packets_math_render.js'));
+  const compBank = require(path.join(ROOT, 'packets_comp_passages.js'));
+  const gramBank = require(path.join(ROOT, 'packets_grammar_bank.js'));
+  const morphBank = require(path.join(ROOT, 'packets_morphology_bank.js'));
+  const compB = require(path.join(ROOT, 'packet_comprehension_builder.js'));
+  const gramB = require(path.join(ROOT, 'packet_grammar_builder.js'));
+  const morphB = require(path.join(ROOT, 'packet_morphology_builder.js'));
+  const hsB = require(path.join(ROOT, 'packet_hs_placement_builder.js'));
+  const mpPlaceB = require(path.join(ROOT, 'packet_math_placement_builder.js'));
+  const msB = require(path.join(ROOT, 'packet_math_secondary_builder.js'));
+  const p0 = (compBank.passages ? compBank.passages() : compBank.PASSAGES || [])[0];
+  const g0 = (gramBank.units ? gramBank.units() : gramBank.UNITS || [])[0];
+  const m0 = (morphBank.sets ? morphBank.sets() : morphBank.SETS || [])[0];
+  put('comp-file', compB.buildHtml({ loader, passage: p0, bank: compBank }), 'Guided Comprehension offline student packet');
+  put('grammar-file', gramB.buildHtml({ loader, unit: g0, unitId: g0 && g0.id, bank: gramBank }), 'Grammar & Syntax offline student packet');
+  put('morph-file', morphB.buildHtml({ loader, set: m0, setId: m0 && m0.id, bank: morphBank }), 'Morphology offline student packet');
+  put('hs-place-file', hsB.buildHtml({ loader }), 'Reading Practice-Track Check offline student packet');
+  put('math-place-file', mpPlaceB.buildHtml({ loader, mathRender: mr }), 'Math Practice-Track Check offline student packet');
+  put('math-sec-file', msB.buildHtml({ loader, unitId: 'ms_alg_u1', mathRender: mr }), 'Secondary Math (G6-8) offline student packet');
+  put('math-sec-hs-file', msB.buildHtml({ loader, unitId: 'ms_geo_u9', mathRender: mr }), 'Secondary Math (HS Visual) offline student packet');
+  // 2026-12-30 (Wave 5): Cover the final 2 offline builders (Unit Playlist + Guided Reading Pathway window) for 22/22 builder coverage.
+  const plB = require(path.join(ROOT, 'packet_playlist_builder.js'));
+  const plArc = plB.STARTER_ARCS[0];
+  const plLesson = plB.lessonFromPlaylist({ loader, title: plArc.title, stages: plArc.stages, adapters: swa, choice: chB, manipulatives: mpB, stemLab: stB, lifeSkills: lsB, sel: selB, maze: mzB });
+  put('playlist-file', plB.buildPlaylistPacket({ loader, lesson: plLesson, adapters: swa, choice: chB, manipulatives: mpB, stemLab: stB, lifeSkills: lsB, sel: selB, maze: mzB }), 'Unit Playlist offline student packet');
+  const pwPrev = {
+    window: global.window,
+    AlloReadingPathwayBank: global.AlloReadingPathwayBank,
+    AlloReadingPathwayDeepBanks: global.AlloReadingPathwayDeepBanks,
+    AlloReadingPathwayMiniBooks: global.AlloReadingPathwayMiniBooks,
+    AlloReadingPathwayPowerUp: global.AlloReadingPathwayPowerUp,
+  };
+  try {
+    global.window = global;
+    global.AlloReadingPathwayBank = require(path.join(ROOT, 'packets_pathway_bank.js'));
+    global.AlloReadingPathwayDeepBanks = require(path.join(ROOT, 'packets_pathway_deep_banks.js'));
+    global.AlloReadingPathwayMiniBooks = require(path.join(ROOT, 'packets_pathway_minibooks.js'));
+    global.AlloReadingPathwayPowerUp = require(path.join(ROOT, 'packets_pathway_powerup.js'));
+    const pwB = require(path.join(ROOT, 'packet_pathway_builder.js'));
+    const pwHtml = pwB.buildOfflineWindowHtml({ currentStep: 1, radius: 1, learner: 'Amber Otter' });
+    fs.writeFileSync(path.join(dir, 'pathway-file.html'), pwHtml);
+    out['pathway-file'] = { file: 'pathway-file.html', about: 'Guided Reading Pathway offline window' };
+  } finally {
+    Object.keys(pwPrev).forEach((k) => { if (pwPrev[k] === undefined) delete global[k]; else global[k] = pwPrev[k]; });
+  }
+  // 2026-12-30 (Wave 6): Also cover standalone offline student exporters outside packet_*_builder.js
+  // (Offline Quiz with visual SVG models + Visual Math Practice offline HTML).
+  const qExp = require(path.join(ROOT, 'packets_quiz_export.js'));
+  const vcCore = require(path.join(ROOT, 'packets_verify_core.js'));
+  const qBank = require(path.join(ROOT, 'packets_quiz_bank.js'));
+  const qVisualItems = qExp.parseFormLines([
+    'Look at the fraction strip divided into 4 equal parts with 3 parts shaded. What fraction is shaded? | 1/4 | *3/4 | 3/1 | 4/3',
+    'The number line from 0 to 1 is partitioned into 4 equal intervals. What fraction is marked by the dot? | 1/4 | *3/4 | 2/4 | 3/3',
+  ].join('\n'));
+  const qHtml = qExp.buildOfflineStudentQuizHtml('Visual Fraction Quick Check', qVisualItems, {
+    verifyCore: vcCore, quizBank: qBank, mode: 'practice', readAloud: true, learnerCode: 'Amber Otter',
+  });
+  fs.writeFileSync(path.join(dir, 'quiz-offline-file.html'), qHtml);
+  out['quiz-offline-file'] = { file: 'quiz-offline-file.html', about: 'Standalone Offline Student Quiz with visuals' };
+  const vpExp = require(path.join(ROOT, 'packets_math_visual_practice.js'));
+  const vpHtml = vpExp.buildHtml({
+    mode: 'practice',
+    prefix: 'frac',
+    title: 'Visual Fractions Practice',
+    learner: 'Amber Otter',
+    mathRender: mr,
+    items: [
+      {
+        prompt: 'What fraction of the bar is shaded?',
+        target: '3/4',
+        answerKind: 'fraction',
+        inputMode: 'mc',
+        choices: ['1/4', '2/4', '3/4', '4/4'],
+        svgPrompt: '<svg viewBox="0 0 240 60" width="240" height="60" role="img" focusable="false" aria-label="Fraction bar split into 4 equal parts with 3 shaded"><rect x="10" y="10" width="220" height="40" fill="#fff" stroke="#124e45" stroke-width="2"/><rect x="10" y="10" width="165" height="40" fill="#124e45"/><text x="120" y="36" text-anchor="middle" fill="#111" font-size="14">3 of 4 parts shaded</text></svg>',
+      },
+    ],
+  });
+  fs.writeFileSync(path.join(dir, 'visual-math-file.html'), vpHtml);
+  out['visual-math-file'] = { file: 'visual-math-file.html', about: 'Standalone Offline Visual Math Practice' };
+  // 2026-12-30 (Wave 9): Permanent Arabic RTL offline student files (verifying RTL-safe clip-path skip links + RTL reflow/contrast).
+  const stBi = require(path.join(ROOT, 'packets_station_bilingual.js'));
+  const qArHtml = qExp.buildOfflineStudentQuizHtml('Visual Fraction Quick Check (Arabic)', qVisualItems, {
+    verifyCore: vcCore, quizBank: qBank, mode: 'practice', readAloud: true, learnerCode: 'Amber Otter',
+    homeLang: 'ar', stationBilingual: stBi,
+  });
+  fs.writeFileSync(path.join(dir, 'quiz-offline-arabic.html'), qArHtml);
+  out['quiz-offline-arabic'] = { file: 'quiz-offline-arabic.html', about: 'Standalone Offline Student Quiz with Arabic RTL banner' };
+  const vpArHtml = vpExp.buildHtml({
+    mode: 'practice',
+    prefix: 'frac',
+    title: 'Visual Fractions Practice (Arabic)',
+    learner: 'Amber Otter',
+    homeLang: 'ar',
+    stationBilingual: stBi,
+    mathRender: mr,
+    items: [
+      {
+        prompt: 'What fraction of the bar is shaded?',
+        target: '3/4',
+        answerKind: 'fraction',
+        inputMode: 'mc',
+        choices: ['1/4', '2/4', '3/4', '4/4'],
+        svgPrompt: '<svg viewBox="0 0 240 60" width="240" height="60" role="img" focusable="false" aria-label="Fraction bar split into 4 equal parts with 3 shaded"><rect x="10" y="10" width="220" height="40" fill="#fff" stroke="#124e45" stroke-width="2"/><rect x="10" y="10" width="165" height="40" fill="#124e45"/><text x="120" y="36" text-anchor="middle" fill="#111" font-size="14">3 of 4 parts shaded</text></svg>',
+      },
+    ],
+  });
+  fs.writeFileSync(path.join(dir, 'visual-math-arabic.html'), vpArHtml);
+  out['visual-math-arabic'] = { file: 'visual-math-arabic.html', about: 'Standalone Offline Visual Math Practice with Arabic RTL banner' };
   return out;
 }
 
@@ -183,6 +292,8 @@ function probeControls(selector) {
     if (el.tagName === 'INPUT' && el.type === 'radio' && !el.checked && [...document.querySelectorAll('input[type=radio][name="' + el.name + '"]')][0] !== el) return;
     // 2026-11-27: WAI-ARIA APG roving-tabindex tablist is one tab stop (ArrowLeft/ArrowRight moves between tabs).
     if (el.getAttribute('role') === 'tab' && el.getAttribute('tabindex') === '-1' && el.closest('[role="tablist"]') && el.closest('[role="tablist"]').querySelector('[role="tab"][aria-selected="true"]')) return;
+    // 2026-12-30: WAI-ARIA APG roving-tabindex radiogroup is one tab stop (Arrow keys move between radios).
+    if (el.getAttribute('role') === 'radio' && el.getAttribute('tabindex') === '-1' && el.closest('[role="radiogroup"]') && el.closest('[role="radiogroup"]').querySelector('[role="radio"][tabindex="0"]')) return;
     // An input the page keeps off screen and opens with its own button (input type=file hidden) does not count.
     if (!visible(el) && !(el.tagName === 'INPUT' && !el.disabled && /^(radio|checkbox)$/.test(el.type) && el.closest('label') && visible(el.closest('label')))) return;
     el.setAttribute('data-a11y-n', String(++n));
@@ -431,7 +542,7 @@ const file = {
     await page.waitForSelector('#app h2', { timeout: 8000 });
     const adj = page.locator('#learner-adj');
     const ani = page.locator('#learner-animal');
-    if (await adj.count() && await ani.count()) {
+    if (await adj.count() && await ani.count() && await adj.isVisible() && await ani.isVisible()) {
       await adj.selectOption({ index: 1 });
       await ani.selectOption({ index: 1 });
     } else {
@@ -864,16 +975,17 @@ function siteStates() {
   }, true);
   site('RTI: sample local norms', '/packets-rti.html', async p => {
     await p.click('#demo');
+    await p.click('#rti-tab-norms');
     await p.waitForSelector('#summary table');
   }, true);
   site('RTI: intervention review', '/packets-rti.html', async p => {
     await p.click('#demo');
-    await p.click('[data-step="support"]');
+    await p.click('#rti-tab-interventions');
     await p.waitForSelector('#progress .chart');
   }, true);
   site('RTI: evidence summary', '/packets-rti.html', async p => {
     await p.click('#demo');
-    await p.click('[data-step="evidence"]');
+    await p.click('#rti-tab-exports');
     await p.click('#analyze');
     await p.waitForSelector('#research .chart');
   }, true);
@@ -986,7 +1098,7 @@ site('voice: meanings handed over', '/packets-voice.html#meanings=' + encodeURIC
   // box, on by default for non-reading skills) and the last step (the Show QR code at end switch).
   for (const [label, url] of [['life skills', '/packets-life-skills.html'], ['manipulatives', '/packets-manipulatives.html'], ['stem lab', '/packets-stem-lab.html'], ['choice', '/packets-choice.html']]) {
     // (Choice shows its Practice or check switch only for some activity kinds, so only its last step is opened.)
-    if (label !== 'choice') site(label + ': maker check chosen', url, async (p) => { await p.waitForSelector('#step-1:not([hidden])', { timeout: 15000 }); await p.check('input[name="mode"][value="probe"]'); await p.waitForSelector('#f-check-read-aloud', { state: 'visible', timeout: 8000 }); }, true);
+    if (label !== 'choice') site(label + ': maker check chosen', url, async (p) => { await p.waitForSelector('#step-1:not([hidden])', { timeout: 15000 }); if (label === 'stem lab') { const drawer = p.locator('#stem-teacher-drawer'); if (await drawer.count() && !(await drawer.evaluate((el) => el.open))) await p.click('#stem-teacher-drawer > summary'); } await p.check('input[name="mode"][value="probe"]'); await p.waitForSelector('#f-check-read-aloud', { state: 'visible', timeout: 8000 }); }, true);
     site(label + ': maker last step', url, async (p) => { await p.waitForSelector('#step-1:not([hidden])', { timeout: 15000 }); await p.click('#next-1'); await p.waitForSelector('#step-2:not([hidden])', { timeout: 8000 }); await p.click('#next-2'); await p.waitForSelector('#step-3:not([hidden])', { timeout: 15000 }); await wait(p, 600); }, true);
   }
   site('life skills: step 1', '/packets-life-skills.html', async (p) => { await p.waitForSelector('#step-1:not([hidden])', { timeout: 15000 }); }, true);
@@ -1117,6 +1229,11 @@ site('voice: meanings handed over', '/packets-voice.html#meanings=' + encodeURIC
     await p.click('[data-do="goal:english"]');
     await p.waitForSelector('#stage .bilingual .gloss');
   }, true);
+  site('learning tools: AlloPedia in Arabic', '/allopedia-k3.html', async (p) => {
+    await p.waitForSelector('select[data-setting="lang"]', { timeout: 15000 });
+    await p.selectOption('select[data-setting="lang"]', 'ar');
+    await p.waitForSelector('#allopedia-standalone [dir="rtl"]', { timeout: 8000 });
+  }, true);
   site('learning tools: typing teacher setup', '/packets-typing.html', async (p) => {
     await p.waitForSelector('#tp-teacher-link-builder > summary', { timeout: 15000 });
     await p.click('#tp-teacher-link-builder > summary');
@@ -1235,7 +1352,7 @@ function fileStates(gen) {
       const adj = p.locator('#learner-adj');
       const ani = p.locator('#learner-animal');
       const who = p.locator('#learner-name');
-      if (await adj.count() && await ani.count()) {
+      if (await adj.count() && await ani.count() && await adj.isVisible() && await ani.isVisible()) {
         if (!(await who.count() && await who.inputValue())) {
           await adj.selectOption({ index: 1 });
           await ani.selectOption({ index: 1 });
@@ -1330,6 +1447,75 @@ function fileStates(gen) {
   simpleFile('aac-board', 'aac board');
   simpleFile('sel-toolkit', 'sel toolkit');
   simpleFile('compiled-quiz', 'compiled quiz');
+  // 2026-12-30 (Wave 4): Offline student packets from all 6 remaining builders (start, active, high contrast, visual disclosure open).
+  simpleFile('comp-file', 'offline 90: comprehension');
+  simpleFile('grammar-file', 'offline 90: grammar');
+  simpleFile('morph-file', 'offline 90: morphology');
+  simpleFile('hs-place-file', 'offline 90: hs reading placement');
+  simpleFile('math-place-file', 'offline 90: math placement');
+  f('offline 90: math placement visual table open', 'math-place-file', async (p) => {
+    await file.start(p);
+    await p.evaluate(() => { const d = document.querySelector('details.math-model-table-disclosure'); if (d) d.open = true; });
+    await wait(p, 100);
+  });
+  simpleFile('math-sec-file', 'offline 90: secondary math g6-8');
+  simpleFile('math-sec-hs-file', 'offline 90: secondary math hs visual');
+  f('offline 90: secondary math hs visual table open', 'math-sec-hs-file', async (p) => {
+    await file.start(p);
+    await p.evaluate(() => { const d = document.querySelector('details.math-model-table-disclosure'); if (d) d.open = true; });
+    await wait(p, 100);
+  });
+  simpleFile('playlist-file', 'offline 90: unit playlist');
+  const pwFile = (name, steps) => S.push({ name, url: '/__gen/' + gen.files['pathway-file'].file, steps, isFile: false, dark: true });
+  pwFile('offline 90: guided reading pathway window', async (p) => { await p.waitForSelector('#pw-stage', { timeout: 8000 }); });
+  pwFile('offline 90: guided reading pathway high contrast', async (p) => {
+    await p.waitForSelector('#pw-tools > summary', { timeout: 8000 });
+    await p.click('#pw-tools > summary');
+    await p.click('#pw-hc');
+    await wait(p, 120);
+  });
+  const quizFile = (name, steps) => S.push({ name, url: '/__gen/' + gen.files['quiz-offline-file'].file, steps, isFile: false, dark: true });
+  quizFile('offline 90: standalone quiz visual table open', async (p) => {
+    await p.waitForSelector('details.math-model-table-disclosure', { timeout: 8000 });
+    await p.evaluate(() => { const d = document.querySelector('details.math-model-table-disclosure'); if (d) d.open = true; });
+    await wait(p, 100);
+  });
+  quizFile('offline 90: standalone quiz high contrast', async (p) => {
+    await p.waitForSelector('#q-contrast', { timeout: 8000 });
+    await p.click('#q-contrast');
+    await p.evaluate(() => { const d = document.querySelector('details.math-model-table-disclosure'); if (d) d.open = true; });
+    await wait(p, 100);
+  });
+  const vpFile = (name, steps) => S.push({ name, url: '/__gen/' + gen.files['visual-math-file'].file, steps, isFile: false, dark: true });
+  vpFile('offline 90: visual math practice active + table open', async (p) => {
+    await p.waitForSelector('#vp-start', { timeout: 8000 });
+    await p.click('#vp-start');
+    await p.waitForSelector('#vp-svg-prompt details.math-model-table-disclosure', { timeout: 8000 });
+    await p.evaluate(() => { const d = document.querySelector('#vp-svg-prompt details.math-model-table-disclosure'); if (d) d.open = true; });
+    await wait(p, 100);
+  });
+  vpFile('offline 90: visual math practice high contrast', async (p) => {
+    await p.waitForSelector('#vp-start', { timeout: 8000 });
+    await p.click('#vp-contrast');
+    await p.click('#vp-start');
+    await p.waitForSelector('#vp-svg-prompt details.math-model-table-disclosure', { timeout: 8000 });
+    await p.evaluate(() => { const d = document.querySelector('#vp-svg-prompt details.math-model-table-disclosure'); if (d) d.open = true; });
+    await wait(p, 100);
+  });
+  const quizArFile = (name, steps) => S.push({ name, url: '/__gen/' + gen.files['quiz-offline-arabic'].file, steps, isFile: false, dark: true });
+  quizArFile('offline 90: arabic rtl standalone quiz', async (p) => {
+    await p.waitForSelector('#q-home-banner[dir="rtl"]', { timeout: 8000 });
+    await p.evaluate(() => { const d = document.querySelector('details.math-model-table-disclosure'); if (d) d.open = true; });
+    await wait(p, 100);
+  });
+  const vpArFile = (name, steps) => S.push({ name, url: '/__gen/' + gen.files['visual-math-arabic'].file, steps, isFile: false, dark: true });
+  vpArFile('offline 90: arabic rtl visual math practice', async (p) => {
+    await p.waitForSelector('#vp-home-banner[dir="rtl"]', { timeout: 8000 });
+    await p.click('#vp-start');
+    await p.waitForSelector('#vp-svg-prompt details.math-model-table-disclosure', { timeout: 8000 });
+    await p.evaluate(() => { const d = document.querySelector('#vp-svg-prompt details.math-model-table-disclosure'); if (d) d.open = true; });
+    await wait(p, 100);
+  });
   // 2026-11-29: the Adaptive Word Reading Check file has its own small player (no screen heading that takes the
   // focus, no reading tools), so it is walked the way a page is: its start, a question, and its end with the
   // teacher summary open.

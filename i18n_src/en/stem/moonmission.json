@@ -606,6 +606,10 @@
     "svg_distance_scale": "384,400 km cislunar trajectory",
     "quick_profiles_aria": "Quick mission difficulty profiles",
     "quick_profiles_label": "Flight Profile:",
-    "vt_percent_throttle": "percent throttle"
+    "vt_percent_throttle": "percent throttle",
+    "sr_sheet_exported": "Exported printable zero-PII Apollo Moon Mission Lab Sheet (.html).",
+    "toast_sheet_exported": "Moon Mission Lab Sheet (.html) downloaded",
+    "export_lab_sheet_aria": "Export printable zero-PII Apollo Moon Mission Lab Sheet HTML",
+    "export_lab_sheet": "Lab Sheet (.html)"
   }
 }

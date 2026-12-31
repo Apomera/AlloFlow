@@ -242,6 +242,9 @@
     "observatory_badge": "Deep-Zoom Observatory",
     "metric_observed": "observed",
     "metric_pins": "pins",
-    "metric_notes": "notes"
+    "metric_notes": "notes",
+    "print_sheet_btn": "🖨️ Lab Sheet",
+    "print_sheet_aria": "Download printable Zoom Gallery observation lab sheet (.html)",
+    "print_sheet_sr": "Downloaded printable Zoom Gallery observation lab sheet."
   }
 }

@@ -300,6 +300,9 @@
     "target_kind": "What do you want to find?",
     "group_hours": "Group whole hours",
     "jump_scale": "Each arc is one jump. Read its label for the number of minutes.",
-    "practice_day": "Practice with my schedule"
+    "practice_day": "Practice with my schedule",
+    "print_sheet_btn": "🖨️ Lab Sheet",
+    "print_sheet_aria": "Download printable Time and Schedule Lab sheet (.html)",
+    "print_sheet_sr": "Downloaded printable Time and Schedule Lab sheet."
   }
 }

@@ -1549,6 +1549,9 @@
     "study_slope_3d": "3D slope",
     "leg_pos_area": "f(x) ≥ 0 (+)",
     "leg_neg_area": "f(x) < 0 (−)",
-    "leg_tangent": "Tangent at x₀"
+    "leg_tangent": "Tangent at x₀",
+    "sr_sheet_exported": "Exported printable zero-PII Calculus Explorer Lab Sheet HTML.",
+    "export_lab_sheet_aria": "Export printable zero-PII Calculus Lab Sheet HTML",
+    "export_lab_sheet": "Lab Sheet"
   }
 }

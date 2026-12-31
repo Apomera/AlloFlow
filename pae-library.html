@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; worker-src 'self'; base-uri 'none'; form-action 'none'; media-src 'self' blob:; img-src data:; style-src 'sha256-ampR+SBK+XM0bdpwxeilKMGeGynEu2HXP9TQkNP6Xmc='; script-src 'sha256-3IRfLH6LEUBTLuUuAKoDhpFuajbIdmpHHPg1SP34rlY='">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; media-src 'self' blob:; img-src data:; style-src 'sha256-ampR+SBK+XM0bdpwxeilKMGeGynEu2HXP9TQkNP6Xmc='; script-src 'sha256-WIRt3LFOUhit7L1FgFKeKV2Z9FZFDkX7KRnAqDuIEUA='">
   <meta name="description" content="AlloFlow Full Study Library for adults. Practice English, high school skills, citizenship, digital literacy and workplace skills. Keep your own learning record and share it by choice.">
   <title>My study dashboard · Adult education · AlloFlow</title>
   <style>:root {
@@ -3042,7 +3042,7 @@ body.pw-high-contrast .gr-qj-tab[aria-pressed="true"] {
   <a class="skip" href="#main" data-i18n="skipLink">Skip to study tools</a>
   <header class="mast">
     <div class="brand">
-      <svg viewBox="0 0 34 34" width="34" height="34" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round">
+      <svg viewBox="0 0 34 34" width="34" height="34" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round">
         <path d="M3 7c6-1 10 0 14 4 4-4 8-5 14-4v20c-5-1-10 0-14 3-4-3-9-4-14-3zM17 11v19M7 13l6 2m-6 3 6 2m8-3 2 2 5-6"/>
       </svg>
       <strong>AlloFlow</strong> <span data-i18n="brandSub">Portland Adult Education · Learning Lab</span>
@@ -3208,7 +3208,7 @@ body.pw-high-contrast .gr-qj-tab[aria-pressed="true"] {
             </section>
             <section class="interview" aria-labelledby="interview-title">
               <div class="with-icon">
-                <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+                <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true" focusable="false">
                   <rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1M12 18v4m-4 0h8"/>
                 </svg>
                 <p class="overline">USCIS practice</p>
@@ -3652,26 +3652,26 @@ body.pw-high-contrast .gr-qj-tab[aria-pressed="true"] {
                 </div>
                 <input type="text" id="hiset-calc-display" class="calc-display" value="0" aria-label="Calculator display" autocomplete="off" spellcheck="false">
                 <div class="calc-keys" id="hiset-calc-keys">
-                  <button type="button" data-calc="C">C</button>
-                  <button type="button" data-calc="BS">⌫</button>
-                  <button type="button" data-calc="SQRT">√</button>
-                  <button type="button" data-calc="/">÷</button>
+                  <button type="button" data-calc="C" aria-label="Clear">C</button>
+                  <button type="button" data-calc="BS" aria-label="Backspace">⌫</button>
+                  <button type="button" data-calc="SQRT" aria-label="Square root">√</button>
+                  <button type="button" data-calc="/" aria-label="Divide">÷</button>
                   <button type="button" data-calc="7">7</button>
                   <button type="button" data-calc="8">8</button>
                   <button type="button" data-calc="9">9</button>
-                  <button type="button" data-calc="*">×</button>
+                  <button type="button" data-calc="*" aria-label="Multiply">×</button>
                   <button type="button" data-calc="4">4</button>
                   <button type="button" data-calc="5">5</button>
                   <button type="button" data-calc="6">6</button>
-                  <button type="button" data-calc="-">−</button>
+                  <button type="button" data-calc="-" aria-label="Subtract">−</button>
                   <button type="button" data-calc="1">1</button>
                   <button type="button" data-calc="2">2</button>
                   <button type="button" data-calc="3">3</button>
-                  <button type="button" data-calc="+">+</button>
-                  <button type="button" data-calc="NEG">±</button>
+                  <button type="button" data-calc="+" aria-label="Add">+</button>
+                  <button type="button" data-calc="NEG" aria-label="Toggle plus or minus sign">±</button>
                   <button type="button" data-calc="0">0</button>
-                  <button type="button" data-calc=".">.</button>
-                  <button type="button" class="primary" data-calc="=">=</button>
+                  <button type="button" data-calc="." aria-label="Decimal point">.</button>
+                  <button type="button" class="primary" data-calc="=" aria-label="Equals">=</button>
                 </div>
                 <p id="hiset-calc-note" class="small" role="status"></p>
               </div>
@@ -7054,7 +7054,7 @@ const practiceRecordings = (() => {
       '<meta charset="utf-8">\n' +
       '<meta name="viewport" content="width=device-width,initial-scale=1">\n' +
       '<meta name="referrer" content="no-referrer">\n' +
-      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; connect-src \'none\'; base-uri \'none\'; form-action \'none\'; style-src \'unsafe-inline\'">\n' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; connect-src \'none\'; base-uri \'none\'; form-action \'none\'; object-src \'none\'; style-src \'unsafe-inline\'">\n' +
       '<title>' + escHtml(info.title) + ' · PAE</title>\n' +
       openStyle + css + closeStyle + '\n' +
       '</head>\n' +
@@ -7077,8 +7077,8 @@ const practiceRecordings = (() => {
       '  </section>\n' +
       '  <section aria-label="Study tracker">\n' +
       '    <h2>' + escHtml(info.trackerTitle) + '</h2>\n' +
-      '    <table>\n' +
-      '      <thead><tr><th>Week</th><th>Practice Days</th><th>Total Time</th><th>Topics Practiced</th></tr></thead>\n' +
+      '    <table aria-label="Weekly study tracker">\n' +
+      '      <thead><tr><th scope="col">Week</th><th scope="col">Practice Days</th><th scope="col">Total Time</th><th scope="col">Topics Practiced</th></tr></thead>\n' +
       '      <tbody>' + weekRowsHtml + '</tbody>\n' +
       '    </table>\n' +
       '  </section>\n' +
@@ -9667,7 +9667,7 @@ const practiceRecordings = (() => {
       '<meta charset="utf-8">\n' +
       '<meta name="viewport" content="width=device-width,initial-scale=1">\n' +
       '<meta name="referrer" content="no-referrer">\n' +
-      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; connect-src \'none\'; base-uri \'none\'; form-action \'none\'; style-src \'unsafe-inline\'">\n' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; connect-src \'none\'; base-uri \'none\'; form-action \'none\'; object-src \'none\'; style-src \'unsafe-inline\'">\n' +
       '<title>' + escHtml(s.printProgressSlip) + ' · PAE</title>\n' +
       openStyle + css + closeStyle + '\n' +
       '</head>\n' +
@@ -9688,8 +9688,8 @@ const practiceRecordings = (() => {
       '  </section>\n' +
       '  <section aria-label="Practice lessons">\n' +
       '    <h2>' + escHtml(completedRows.length > 0 ? s.statusCompleted : activeCopy.title) + '</h2>\n' +
-      '    <table>\n' +
-      '      <thead><tr><th lang="en">Day</th><th lang="en">Lesson</th><th>' + escHtml(s.tvmUnitLabel) + '</th></tr></thead>\n' +
+      '    <table aria-label="Guided practice lessons">\n' +
+      '      <thead><tr><th scope="col" lang="en">Day</th><th scope="col" lang="en">Lesson</th><th scope="col">' + escHtml(s.tvmUnitLabel) + '</th></tr></thead>\n' +
       '      <tbody>' + rowsHtml + '</tbody>\n' +
       '    </table>\n' +
       '  </section>\n' +
@@ -11089,7 +11089,7 @@ const practiceRecordings = (() => {
   }
   function csvCell(value) {
     let text = String(value == null ? '' : value).replace(/\r\n|\r|\n/g, ' ');
-    if (/^[\s]*[=+\-@\t\r]/.test(text)) text = "'" + text;
+    if (/^[\s\x00-\x1f\uFEFF]*[=+\-@|\t\r]/.test(text)) text = "'" + text;
     return '"' + text.replace(/"/g, '""') + '"';
   }
   function el(name, text, className) {
@@ -11292,7 +11292,7 @@ const practiceRecordings = (() => {
     const html = '<!doctype html>\n<html lang="' + escHtml(lang) + '" dir="' + (i18n.languages[lang]?.dir === 'rtl' ? 'rtl' : 'ltr') + '">\n<head>\n' +
       '<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n' +
       '<meta name="referrer" content="no-referrer">\n' +
-      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; connect-src \'none\'; base-uri \'none\'; form-action \'none\'; style-src \'unsafe-inline\'">\n' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; connect-src \'none\'; base-uri \'none\'; form-action \'none\'; object-src \'none\'; style-src \'unsafe-inline\'">\n' +
       '<title>' + escHtml(docTitle) + '</title>\n' +
       openStyle + baseCss + extraCss + closeStyle + '\n' +
       '</head>\n<body>\n' + bodyHtml + '\n</body>\n</html>\n';
@@ -12082,14 +12082,14 @@ const practiceRecordings = (() => {
       '<h2>Essay Draft</h2>' +
       '<div class="box"><pre class="draft">' + escHtml(hisetDraft.trim() || '(No draft text entered yet.)') + '</pre></div>' +
       '<h2>Local Structure &amp; Evidence Check (Offline · Zero AI)</h2>' +
-      '<table><tbody>' +
-      '<tr><th>Word count</th><td>' + m.wordCount + ' / ' + m.targetWords + ' target words</td></tr>' +
-      '<tr><th>Paragraph count</th><td>' + m.paragraphCount + '</td></tr>' +
-      '<tr><th>Academic transitions detected</th><td>' + m.transitionCount + (m.matchedTransitions.length ? ' (' + escHtml(m.matchedTransitions.join(', ')) + ')' : '') + '</td></tr>' +
-      '<tr><th>Passage evidence referenced</th><td>Passage A: ' + (m.citesA ? 'Yes' : 'Not yet') + ' · Passage B: ' + (m.citesB ? 'Yes' : 'Not yet') + '</td></tr>' +
+      '<table aria-label="Local structure and evidence check"><tbody>' +
+      '<tr><th scope="row">Word count</th><td>' + m.wordCount + ' / ' + m.targetWords + ' target words</td></tr>' +
+      '<tr><th scope="row">Paragraph count</th><td>' + m.paragraphCount + '</td></tr>' +
+      '<tr><th scope="row">Academic transitions detected</th><td>' + m.transitionCount + (m.matchedTransitions.length ? ' (' + escHtml(m.matchedTransitions.join(', ')) + ')' : '') + '</td></tr>' +
+      '<tr><th scope="row">Passage evidence referenced</th><td>Passage A: ' + (m.citesA ? 'Yes' : 'Not yet') + ' · Passage B: ' + (m.citesB ? 'Yes' : 'Not yet') + '</td></tr>' +
       '</tbody></table>' +
       '<h2>6-Point HiSET Rubric Self-Check (For HiSET Coach Review)</h2>' +
-      '<table><thead><tr><th>Self</th><th>Criterion &amp; Score-6 Indicator</th></tr></thead><tbody>' + rubricRows + '</tbody></table>' +
+      '<table aria-label="6-point HiSET rubric self-check"><thead><tr><th scope="col">Self</th><th scope="col">Criterion &amp; Score-6 Indicator</th></tr></thead><tbody>' + rubricRows + '</tbody></table>' +
       '<p class="meta">Independent practice sheet generated offline with zero scripts or external tracking. Unaffiliated with HiSET / PSI.</p>';
     downloadZeroScriptHtml('PAE-HiSET-Essay-Draft-' + todayIso() + '.html', 'HiSET Essay Draft · ' + activeHisetPrompt.title, body);
   }
@@ -12188,11 +12188,11 @@ const practiceRecordings = (() => {
         '<h2>' + escHtml(q.question) + '</h2>' +
         '<p><strong>Why employers ask:</strong> ' + escHtml(q.whyEmployersAsk) + '</p>' +
         '<p><strong>Maine context tip:</strong> ' + escHtml(q.maineContextTip) + '</p>' +
-        '<table><tbody>' +
-        '<tr><th>Situation</th><td>' + escHtml(st.s || '(Write your notes: ' + q.starGuide.situation + ')') + '</td></tr>' +
-        '<tr><th>Task</th><td>' + escHtml(st.t || '(Write your notes: ' + q.starGuide.task + ')') + '</td></tr>' +
-        '<tr><th>Action</th><td>' + escHtml(st.a || '(Write your notes: ' + q.starGuide.action + ')') + '</td></tr>' +
-        '<tr><th>Result</th><td>' + escHtml(st.r || '(Write your notes: ' + q.starGuide.result + ')') + '</td></tr>' +
+        '<table aria-label="STAR interview notes"><tbody>' +
+        '<tr><th scope="row">Situation</th><td>' + escHtml(st.s || '(Write your notes: ' + q.starGuide.situation + ')') + '</td></tr>' +
+        '<tr><th scope="row">Task</th><td>' + escHtml(st.t || '(Write your notes: ' + q.starGuide.task + ')') + '</td></tr>' +
+        '<tr><th scope="row">Action</th><td>' + escHtml(st.a || '(Write your notes: ' + q.starGuide.action + ')') + '</td></tr>' +
+        '<tr><th scope="row">Result</th><td>' + escHtml(st.r || '(Write your notes: ' + q.starGuide.result + ')') + '</td></tr>' +
         '</tbody></table>' +
         '<p><strong>Key Workplace Vocabulary:</strong></p><ul>' + vocabHtml + '</ul>' +
         '</div>';
@@ -14260,7 +14260,7 @@ const practiceRecordings = (() => {
       '<p class="exam-score"><strong>Overall Score: ' + lastHisetExam.correct + ' / ' + lastHisetExam.total + ' (' + lastHisetExam.percent + '%)</strong> · Time used: ' + escHtml(lastHisetExam.timeUsed) + '</p>' +
       '<p>Practice suggestion · <span class="badge">' + (lastHisetExam.percent >= 80 ? 'Review your work with a teacher' : 'Continue Targeted Subtest Practice') + '</span></p></div>' +
       '<h2>Subtest Breakdown</h2>' +
-      '<table><thead><tr><th>HiSET Subtest</th><th>Correct</th><th>Percent</th><th>Readiness Indicator</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>' +
+      '<table aria-label="HiSET subtest breakdown"><thead><tr><th scope="col">HiSET Subtest</th><th scope="col">Correct</th><th scope="col">Percent</th><th scope="col">Readiness Indicator</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>' +
       '<p class="meta">Independent practice only. Ask your program about testing arrangements.</p>';
     downloadZeroScriptHtml('PAE-HiSET-Readiness-Report-' + todayIso() + '.html', 'HiSET Coach Readiness Report', body);
   }
@@ -14738,7 +14738,7 @@ const practiceRecordings = (() => {
     ).join('');
     const body = '<h1>Portland Survival Bilingual Pocket Study Card</h1>' +
       '<p class="meta">Portland Adult Education · Learning Lab · English ↔ ' + escHtml(langMeta.nativeName + ' (' + langMeta.label + ')') + ' · ' + vis.length + ' phrases · ' + escHtml(todayIso()) + '</p>' +
-      '<table><thead><tr><th>English &amp; Pronunciation Stress</th><th>' + escHtml(langMeta.nativeName) + '</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+      '<table aria-label="Bilingual survival phrasebook"><thead><tr><th scope="col">English &amp; Pronunciation Stress</th><th scope="col">' + escHtml(langMeta.nativeName) + '</th></tr></thead><tbody>' + rows + '</tbody></table>' +
       '<p class="meta">Zero-script printable study card generated offline by AlloFlow PAE Learning Lab.</p>';
     downloadZeroScriptHtml('PAE-Bilingual-Pocket-Card-' + pbLang + '-' + todayIso() + '.html', 'Bilingual Pocket Card · ' + langMeta.label, body);
   }
@@ -16371,7 +16371,7 @@ const practiceRecordings = (() => {
       deltaHtml +
       '<div class="box"><strong>Practice result</strong> · Form ' + (post ? 'B' : 'A') + ' · ' + latest.rawScore + ' of 15 correct</div>' +
       '<h2>5-Strand Breakdown</h2>' +
-      '<table><thead><tr><th>Skill Strand</th><th>Alignment</th><th>Form A Pre</th><th>Form B Post</th></tr></thead><tbody>' + strandRows + '</tbody></table>' +
+      '<table aria-label="Diagnostic 5-strand pre and post breakdown"><thead><tr><th scope="col">Skill Strand</th><th scope="col">Alignment</th><th scope="col">Form A Pre</th><th scope="col">Form B Post</th></tr></thead><tbody>' + strandRows + '</tbody></table>' +
       '<h2>Personalized Study Plan</h2>' + planBlocks +
       '<p class="meta">' + escHtml(diagnosticTvm.disclaimer) + '</p>';
     downloadZeroScriptHtml('PAE-Diagnostic-Growth-Summary-' + todayIso() + '.html', 'PAE Diagnostic Pre/Post Growth Summary', body);
@@ -16572,7 +16572,7 @@ const practiceRecordings = (() => {
       '<p class="meta">AlloFlow · ' + escHtml(code) + ' · ' + escHtml(todayIso()) + '</p>' +
       '<p>' + escHtml(t('practiceOnly')) + '</p>' +
       '<p class="meta">' + escHtml(t('reviewNotice')) + '</p>' +
-      '<table lang="en" dir="ltr"><thead><tr><th>Practice unit and review prompt</th><th>Checklist</th><th>Evidence</th><th>Review note</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>' +
+      '<table aria-label="Teacher review of learner practice" lang="en" dir="ltr"><thead><tr><th scope="col">Practice unit and review prompt</th><th scope="col">Checklist</th><th scope="col">Evidence</th><th scope="col">Review note</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>' +
       '<h2 lang="en">Next practice together</h2><p>_______________________________________________________</p>';
     downloadZeroScriptHtml('AlloFlow-Teacher-Review-' + todayIso() + '.html', t('tvmTitle'), body, '', uiLang);
   }
@@ -16653,7 +16653,7 @@ const practiceRecordings = (() => {
         if (matrix[r][c]) d += 'M' + (c + quiet) + ',' + (r + quiet) + 'h1v1h-1z';
       }
     }
-    return '<svg viewBox="0 0 ' + dim + ' ' + dim + '" width="160" height="160" shape-rendering="crispEdges" role="img" aria-label="Playlist QR code">' +
+    return '<svg viewBox="0 0 ' + dim + ' ' + dim + '" width="160" height="160" shape-rendering="crispEdges" role="img" focusable="false" aria-label="Playlist QR code">' +
       '<rect x="0" y="0" width="' + dim + '" height="' + dim + '" fill="#ffffff"/>' +
       '<path d="' + d + '" fill="#111827"/></svg>';
   }
@@ -16849,7 +16849,7 @@ const practiceRecordings = (() => {
       '<p>' + escHtml(t('practiceOnly')) + ' · ' + escHtml(todayIso()) + '</p>' +
       '<p class="meta">' + escHtml(spec.coachNote) + '</p></div></div>' +
       '<h2>Weekly Learning Lab Checklist</h2>' +
-      '<table><thead><tr><th>Done</th><th>Assigned unit and practice prompt</th></tr></thead><tbody>' + unitRows + '</tbody></table>' +
+      '<table aria-label="Weekly Learning Lab checklist"><thead><tr><th scope="col">Done</th><th scope="col">Assigned unit and practice prompt</th></tr></thead><tbody>' + unitRows + '</tbody></table>' +
       '<p class="meta">Open the study link on Wi-Fi. Download the full library and check that it is ready before leaving.</p>' +
       '</div>';
     downloadZeroScriptHtml('PAE-Assignment-Slip-' + spec.shareCode + '-' + todayIso() + '.html', 'Student Assignment Slip · ' + spec.shareCode, body);

@@ -7609,7 +7609,7 @@
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
-            URL.revokeObjectURL(url);
+            setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
             if (typeof announceToSR === 'function') announceToSR(__alloT('stem.chembalance.sr_sheet_exported', 'Exported printable zero-PII Chemistry Lab Sheet HTML.'));
           } catch (_) {}
         };

@@ -278,9 +278,9 @@ describe('Wave H UX Simplification — RTI 4 Role Tabs & District Console 3 Exec
     expect(rawCss).toContain('.dc-exec-tabs');
 
     const { d, w, $ } = bootDistrictConsole();
-    expect($('file-count').textContent.trim()).toBe('sixteen');
-    expect(d.querySelectorAll('script[src]')).toHaveLength(11);
-    expect(1 + d.querySelectorAll('link[href], script[src]').length).toBe(16);
+    expect($('file-count').textContent.trim()).toBe('eighteen');
+    expect(d.querySelectorAll('script[src]')).toHaveLength(12);
+    expect(1 + d.querySelectorAll('link[href], script[src]').length).toBe(18);
     expect(d.querySelectorAll('[style]')).toHaveLength(0);
 
     // Compact header + #dc-load-demo prominently outside collapsed #dc-source-fold
@@ -290,7 +290,7 @@ describe('Wave H UX Simplification — RTI 4 Role Tabs & District Console 3 Exec
     expect($('dc-title').textContent).toBe('Class progress');
     expect($('dc-file-help').textContent).toContain('No district setup');
     expect($('dc-drop-files').multiple).toBe(true);
-    expect($('dc-drop-files').labels[0].textContent).toMatch(/Open class files/);
+    expect($('dc-import-files-btn').textContent).toMatch(/Open class files/);
     expect($('dc-source-fold').querySelector('a[href="packets-district-setup.html"]')).toBeTruthy();
 
     // 3 Clean Executive Tabs in exact order
@@ -558,7 +558,7 @@ describe('Wave H UX Simplification — RTI 4 Role Tabs & District Console 3 Exec
     expect($('dc-local-exports').hidden).toBe(false);
     expect($('dc-save-snapshot').hidden).toBe(true);
     expect($('dc-handoff-to-results').hidden).toBe(true);
-    expect($('dc-drop-files').labels[0].textContent).toContain('different class');
+    expect($('dc-import-files-btn').textContent).toContain('different class');
     await add('dc-add-files', initial);
     expect($('dc-local-status').textContent).toContain('Loaded 1 session');
     await add('dc-add-files', { ...initial, kind: 'alloflow-math-pathway-backpack', currentStep: 20 });
@@ -568,7 +568,7 @@ describe('Wave H UX Simplification — RTI 4 Role Tabs & District Console 3 Exec
     expect($('dc-local-status').textContent).toContain('Loaded 3 sessions');
     expect($('dc-student-tbody').rows).toHaveLength(2);
     $('dc-load-demo').click();
-    expect($('dc-drop-files').labels[0].textContent).toContain('Open class files');
+    expect($('dc-import-files-btn').textContent).toContain('Open class files');
     expect($('dc-local-exports').hidden).toBe(true);
   });
 

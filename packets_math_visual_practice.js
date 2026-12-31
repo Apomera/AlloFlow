@@ -795,7 +795,32 @@
     };
   }
 
-  function normalizeItem(raw, idx, prefix, isCheck) {
+  function normalizePromptAudioKey(raw) {
+    return String(raw == null ? '' : raw).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  }
+
+  function lookupDiStudioClip(text, diBank, diRefresher) {
+    var s = String(text || '').trim();
+    if (!s) return '';
+    if (diRefresher && typeof diRefresher.findRecordedClipsForTexts === 'function') {
+      try {
+        var found = diRefresher.findRecordedClipsForTexts([s]);
+        if (Array.isArray(found) && found.length === 1 && typeof found[0] === 'string' && found[0].indexOf('data:audio/') === 0 && found[0].length <= 260000) {
+          return found[0];
+        }
+      } catch (_) {}
+    }
+    var bank = diBank && typeof diBank === 'object' ? diBank : null;
+    if (!bank || !bank.directions || !bank.textIndex) return '';
+    var norm = normalizePromptAudioKey(s);
+    if (!norm) return '';
+    var key = bank.textIndex[norm];
+    if (!key) return '';
+    var uri = bank.directions[key];
+    return (typeof uri === 'string' && uri.indexOf('data:audio/') === 0 && uri.length <= 260000) ? uri : '';
+  }
+
+  function normalizeItem(raw, idx, prefix, isCheck, audioLookup) {
     if (!raw || typeof raw !== 'object') return null;
     var prompt = cleanStr(raw.prompt || raw.word || raw.expr || '', 360);
     var target = cleanStr(raw.target != null ? raw.target : (raw.answer != null ? raw.answer : ''), 160);
@@ -809,6 +834,9 @@
     var inputMode = raw.inputMode === 'mc' || raw.inputMode === 'constructed' || raw.inputMode === 'both'
       ? raw.inputMode
       : (choices.length >= 2 && answerKind === 'symbol' ? 'mc' : 'constructed');
+    var itemAudio = (typeof raw.audio === 'string' && /^data:audio\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/=]+$/i.test(raw.audio) && raw.audio.length <= 260000)
+      ? raw.audio
+      : (typeof audioLookup === 'function' ? audioLookup(prompt) : '');
     var base = {
       id: cleanStr(raw.id || (prefix + '-vp-' + String(idx + 1).padStart(2, '0')), 64),
       prompt: prompt,
@@ -822,6 +850,7 @@
       svgPrompt: raw.svgPrompt ? svgToStaticMarkup(raw.svgPrompt) : '',
       tag: cleanStr(raw.tag || '', 80)
     };
+    if (itemAudio) base.audio = itemAudio;
     // Strictly strip all hints, worked solutions, diagnostic coaching, and parallel examples in Check mode.
     if (isCheck) return base;
     var diagHints = Array.isArray(raw.diagHints)
@@ -855,11 +884,18 @@
     var prefix = VALID_PREFIXES[rawPrefix] ? rawPrefix : 'pv';
     var studioTitle = cleanStr(o.studioTitle || (isCheck ? 'Visual Math Check' : 'Visual Math Practice'), 100) || (isCheck ? 'Visual Math Check' : 'Visual Math Practice');
     var title = cleanStr(o.title || (studioTitle + (isCheck ? ' Check' : ' Practice')), 120) || (isCheck ? 'Visual Math Check' : 'Visual Math Practice');
+    var diBank = o.diAudioBank || (root && root.AlloPacketDiAudioBank) || null;
+    var diRefresher = o.diAudioRefresher || (root && root.AlloPacketDiAudioRefresher) || null;
+    var audioLookup = (diBank || diRefresher) ? function (txt) { return lookupDiStudioClip(txt, diBank, diRefresher); } : null;
     var rawItems = Array.isArray(o.items) ? o.items : [];
     var items = [];
+    var hasAudio = false;
     for (var i = 0; i < rawItems.length && items.length < 30; i++) {
-      var norm = normalizeItem(rawItems[i], items.length, prefix, isCheck);
-      if (norm) items.push(norm);
+      var norm = normalizeItem(rawItems[i], items.length, prefix, isCheck, audioLookup);
+      if (norm) {
+        if (norm.audio) hasAudio = true;
+        items.push(norm);
+      }
     }
     if (!items.length) return '';
 
@@ -941,8 +977,9 @@
       'function keypadMeta(k){if(k==="\\u25a1/\\u25a1")return {ins:"()/()",back:4,label:"Fraction template"};if(k==="\\u25a1^\\u25a1")return {ins:"^",back:0,label:"Exponent"};if(k==="\\u221a\\u25a1")return {ins:"\\u221a()",back:1,label:"Square root template"};if(k==="\\u232b")return {ins:"__BS__",back:0,label:"Backspace"};return {ins:k,back:0,label:""};}',
       'function applyKeypadKey(el,k){var v=String(el.value||"");var st=typeof el.selectionStart==="number"?el.selectionStart:v.length;var en=typeof el.selectionEnd==="number"?el.selectionEnd:v.length;var meta=keypadMeta(k);if(meta.ins==="__BS__"){if(en>st){el.value=v.slice(0,st)+v.slice(en);if(typeof el.setSelectionRange==="function")el.setSelectionRange(st,st);}else if(st>0){el.value=v.slice(0,st-1)+v.slice(en);if(typeof el.setSelectionRange==="function")el.setSelectionRange(st-1,st-1);}}else{el.value=v.slice(0,st)+meta.ins+v.slice(en);var pos=st+meta.ins.length-meta.back;if(typeof el.setSelectionRange==="function")el.setSelectionRange(pos,pos);}}',
       'function isMatch(val,it){var list=Array.isArray(it.accepted)&&it.accepted.length?it.accepted:[it.target];var k=String(it.answerKind||"auto").toLowerCase();var mrK=k==="abs"?"auto":k;if(MR&&typeof MR.areEquivalent==="function"){for(var j=0;j<list.length;j++){if(MR.areEquivalent(val,list[j],mrK))return true;if(k==="compound_inequality"&&MR.areEquivalent(val,list[j],"inequality"))return true;}}var nv=normAns(val,k);if(!nv)return false;var itemUnit=it&&it.unit?canonUnit(it.unit):"";for(var i=0;i<list.length;i++){var nt=normAns(list[i],k);if(itemUnit&&nt.indexOf("num:")===0&&nt.indexOf("|u:")<0&&nv.indexOf("|u:")>0){if(nv===nt+"|u:"+itemUnit)return true;continue;}if(normPairEq(nv,nt))return true;}return false;}',
-      'function renderMathInto(host,txt,forceMath){host.replaceChildren();var s=String(txt==null?"":txt);if(!s)return;var looksMath=forceMath||(MR&&typeof MR.hasMathNotation==="function"&&MR.hasMathNotation(s))||/(?:^|[\\s(=])-?\\d+\\s*[+\\-\\u2212\\u00d7\\u00f7=<>\\u2264\\u2265]|\\d+[xyzn]\\b|\\|[^|]+\\||\\d+(?:\\.\\d+)?\\s*(?:[\\u00d7x*]\\s*10\\^|e[+-]?\\d+)|\\b\\d+\\s*:\\s*\\d+\\b/i.test(s);if(MR&&typeof MR.renderMathNodes==="function"&&looksMath){var node=MR.renderMathNodes(document,s,{lang:speechLang});if(node){host.appendChild(node);return;}}host.textContent=s;}',
-      'function mountSvg(host,svgStr){host.replaceChildren();if(!svgStr){host.hidden=true;return;}try{var doc=new DOMParser().parseFromString(svgStr,"text/html");var rootEl=doc&&doc.querySelector("svg");if(!rootEl){host.hidden=true;return;}Array.prototype.forEach.call(rootEl.querySelectorAll("script,foreignObject"),function(n){n.remove();});host.appendChild(document.importNode(rootEl,true));host.hidden=false;}catch(_){host.hidden=true;}}',
+      'function renderMathInto(host,txt,forceMath){host.replaceChildren();var s=String(txt==null?"":txt);if(!s)return;var looksMath=forceMath||(MR&&typeof MR.hasMathNotation==="function"&&MR.hasMathNotation(s))||/(?:^|[\\s(=])-?\\d+\\s*[+\\-\\u2212\\u00d7\\u00f7=<>\\u2264\\u2265]|\\d+[xyzn]\\b|\\|[^|]+\\||\\d+(?:\\.\\d+)?\\s*(?:[\\u00d7x*]\\s*10\\^|e[+-]?\\d+)|\\b\\d+\\s*:\\s*\\d+\\b/i.test(s);if(MR&&typeof MR.renderMathNodes==="function"&&looksMath){var node=MR.renderMathNodes(document,s,{lang:speechLang});if(node){if(host.tagName==="BUTTON"&&!host.getAttribute("aria-label")){var srSpan=node.querySelector&&node.querySelector(".sr-only");var spokenLbl=srSpan?String(srSpan.textContent||"").trim():"";if(spokenLbl){host.setAttribute("aria-label",spokenLbl);srSpan.setAttribute("aria-hidden","true");}}host.appendChild(node);return;}}host.textContent=s;}',
+      'function buildSvgDisclosure(svgNode,wasOpen){var aria=String(svgNode.getAttribute("aria-label")||"").trim();var tEl=svgNode.querySelector("title");var ttl=tEl?String(tEl.textContent||"").trim():"";var sum=aria||ttl;var labs=[],seen={};Array.prototype.forEach.call(svgNode.querySelectorAll("text"),function(tx){var s=String(tx.textContent||"").replace(/\\s+/g," ").trim();if(s&&!seen[s]){seen[s]=1;labs.push(s);}});if(!sum&&!labs.length)return null;var rows=[];if(sum)rows.push(["Visual overview",sum]);if(labs.length)rows.push(["Labels shown",labs.slice(0,24).join(" · ")]);var det=document.createElement("details");det.className="math-model-table-disclosure";det.setAttribute("data-model-kind","visual_math_svg");if(wasOpen)det.open=true;var sm=document.createElement("summary");sm.textContent="Show visual model as text and table";det.appendChild(sm);var bd=document.createElement("div");bd.className="math-model-table-body";var tbl=document.createElement("table");tbl.className="math-model-data-table";var cap=document.createElement("caption");cap.textContent=sum||"Visual math model details";tbl.appendChild(cap);var thd=document.createElement("thead"),hr=document.createElement("tr");["Feature","Shown in visual"].forEach(function(h){var th=document.createElement("th");th.setAttribute("scope","col");th.textContent=h;hr.appendChild(th);});thd.appendChild(hr);tbl.appendChild(thd);var tbd=document.createElement("tbody");rows.forEach(function(r){var tr=document.createElement("tr"),th=document.createElement("th"),td=document.createElement("td");th.setAttribute("scope","row");th.textContent=r[0];td.textContent=r[1];tr.appendChild(th);tr.appendChild(td);tbd.appendChild(tr);});tbl.appendChild(tbd);bd.appendChild(tbl);det.appendChild(bd);return det;}',
+      'function mountSvg(host,svgStr){var wasOpen=!!(host&&host.querySelector&&host.querySelector("details.math-model-table-disclosure[open]"));host.replaceChildren();if(!svgStr){host.hidden=true;return;}try{var doc=new DOMParser().parseFromString(svgStr,"text/html");var rootEl=doc&&doc.querySelector("svg");if(!rootEl){host.hidden=true;return;}Array.prototype.forEach.call(rootEl.querySelectorAll("script,foreignObject"),function(n){n.remove();});rootEl.setAttribute("focusable","false");var imported=document.importNode(rootEl,true);host.appendChild(imported);var disc=buildSvgDisclosure(imported,wasOpen);if(disc)host.appendChild(disc);host.hidden=false;}catch(_){host.hidden=true;}}',
       'function buildSketchPad(){',
       '  var fold=document.createElement("details");fold.className="vp-sketch-fold";fold.setAttribute("data-vp-sketch","1");',
       '  var sum=document.createElement("summary");sum.textContent="Scratch Pad (Draw / Grid)";fold.appendChild(sum);',
@@ -970,9 +1007,15 @@
       '  clBtn.addEventListener("click",function(){strokes=[];redraw();});',
       '  redraw();fold.appendChild(body);return fold;',
       '}',
-      'function speakLocal(txt){if(!window.speechSynthesis||typeof SpeechSynthesisUtterance!=="function")return;try{var vs=typeof window.speechSynthesis.getVoices==="function"?(window.speechSynthesis.getVoices()||[]):[];var loc=vs.filter(function(v){return v&&v.localService===true;});if(typeof window.speechSynthesis.getVoices==="function"&&!loc.length)return;window.speechSynthesis.cancel();var clean=(MR&&typeof MR.toSpokenMath==="function")?MR.toSpokenMath(txt,speechLang).slice(0,500):String(txt||"").replace(/\\|\\s*([^|]+?)\\s*\\|/g," the absolute value of $1 ").replace(/\\u00d7/g," times ").replace(/\\u00f7/g," divided by ").replace(/\\u2212/g," minus ").replace(/<=|\\u2264/g," is less than or equal to ").replace(/>=|\\u2265/g," is greater than or equal to ").replace(/=/g," equals ").replace(/</g," less than ").replace(/>/g," greater than ").slice(0,500);var u=new SpeechSynthesisUtterance(clean);if(loc.length){var pref=speechLang!=="en"?loc.find(function(v){return String(v.lang||"").toLowerCase().indexOf(speechLang)===0;}):null;var en=loc.find(function(v){return /^en\\b/i.test(v.lang||"");});u.voice=pref||en||loc[0];u.lang=u.voice.lang||"en-US";}else{u.lang="en-US";}u.rate=0.95;window.speechSynthesis.speak(u);}catch(_){}}',
-      'window.addEventListener("pagehide",function(){try{if(window.speechSynthesis)window.speechSynthesis.cancel();}catch(_){}});',
+      'var activeAudio=null,speakingBtn=null,speechSeq=0,stopReadBtn=null,srStatus=null;',
+      'function setSpeechNote(msg){if(srStatus)srStatus.textContent=String(msg||"");}',
+      'function stopSpeaking(announce){speechSeq+=1;if(activeAudio){try{activeAudio.onended=activeAudio.onerror=null;activeAudio.pause();activeAudio.currentTime=0;}catch(_){}activeAudio=null;}try{if(window.speechSynthesis&&typeof window.speechSynthesis.cancel==="function")window.speechSynthesis.cancel();}catch(_){}if(speakingBtn){speakingBtn.classList.remove("vp-speaking");speakingBtn.setAttribute("aria-pressed","false");speakingBtn=null;}if(stopReadBtn)stopReadBtn.hidden=true;if(announce)setSpeechNote("Stopped reading aloud.");}',
+      'function speakMathFallback(txt){return String(txt||"").replace(/\\|\\s*([^|]+?)\\s*\\|/g," the absolute value of $1 ").replace(/\\u221a\\s*\\(([^)]+)\\)/g," square root of $1 ").replace(/\\u221a\\s*([A-Za-z0-9.]+)/g," square root of $1 ").replace(/\\u00b2/g," squared ").replace(/\\u00b3/g," cubed ").replace(/\\u00d7/g," times ").replace(/\\u00f7/g," divided by ").replace(/\\u2212/g," minus ").replace(/<=|\\u2264/g," is less than or equal to ").replace(/>=|\\u2265/g," is greater than or equal to ").replace(/!=|\\u2260/g," is not equal to ").replace(/=/g," equals ").replace(/</g," less than ").replace(/>/g," greater than ").replace(/\\s+/g," ").trim();}',
+      'function speakLocal(txt,btn,audioUri){if(btn&&btn===speakingBtn){stopSpeaking(true);return;}stopSpeaking(false);var seq=speechSeq;function finishSpeak(){if(seq!==speechSeq)return;activeAudio=null;if(speakingBtn){speakingBtn.classList.remove("vp-speaking");speakingBtn.setAttribute("aria-pressed","false");speakingBtn=null;}if(stopReadBtn)stopReadBtn.hidden=true;}function runDeviceVoice(){if(seq!==speechSeq)return;if(!window.speechSynthesis||typeof SpeechSynthesisUtterance!=="function"){finishSpeak();setSpeechNote("Read aloud is unavailable on this device.");return;}try{var vs=typeof window.speechSynthesis.getVoices==="function"?(window.speechSynthesis.getVoices()||[]):[];var loc=vs.filter(function(v){return v&&v.localService===true;});if(typeof window.speechSynthesis.getVoices==="function"&&!loc.length){finishSpeak();setSpeechNote("No on-device voice is ready for Read aloud.");return;}var clean=((MR&&typeof MR.toSpokenMath==="function")?MR.toSpokenMath(txt,speechLang):speakMathFallback(txt)).slice(0,500);var u=new SpeechSynthesisUtterance(clean);if(loc.length){var pref=speechLang!=="en"?loc.find(function(v){return String(v.lang||"").toLowerCase().indexOf(speechLang)===0;}):null;var en=loc.find(function(v){return /^en\\b/i.test(v.lang||"");});u.voice=pref||en||loc[0];u.lang=u.voice.lang||"en-US";}else{u.lang="en-US";}u.rate=0.95;speakingBtn=btn||null;if(speakingBtn){speakingBtn.classList.add("vp-speaking");speakingBtn.setAttribute("aria-pressed","true");}if(stopReadBtn)stopReadBtn.hidden=false;u.onend=u.onerror=finishSpeak;window.speechSynthesis.speak(u);}catch(_){finishSpeak();setSpeechNote("Read aloud is unavailable on this device.");}}if(audioUri&&typeof audioUri==="string"&&audioUri.indexOf("data:audio/")===0&&typeof Audio==="function"){try{var a=new Audio(audioUri);activeAudio=a;speakingBtn=btn||null;if(speakingBtn){speakingBtn.classList.add("vp-speaking");speakingBtn.setAttribute("aria-pressed","true");}if(stopReadBtn)stopReadBtn.hidden=false;a.onended=finishSpeak;a.onerror=function(){if(seq!==speechSeq)return;activeAudio=null;runDeviceVoice();};var prm=a.play();if(prm&&typeof prm.catch==="function")prm.catch(function(){if(seq!==speechSeq)return;activeAudio=null;runDeviceVoice();});return;}catch(_){activeAudio=null;}}runDeviceVoice();}',
+      'window.addEventListener("pagehide",function(){stopSpeaking(false);});',
+      'document.addEventListener("keydown",function(ev){if(!ev||ev.repeat||ev.isComposing||ev.ctrlKey||ev.metaKey||ev.altKey)return;if(ev.key==="Escape"&&(speakingBtn||activeAudio||(window.speechSynthesis&&window.speechSynthesis.speaking))){ev.preventDefault();stopSpeaking(true);}});',
       'function relaySave(message){if(win.parent&&win.parent!==win){try{win.parent.postMessage(message,\'*\');return true;}catch(_){}}return false;}',
+      'var skipBtn=document.createElement("button");skipBtn.type="button";skipBtn.className="vp-skip";skipBtn.textContent=(isCheck?"Skip to math check":"Skip to math practice");skipBtn.addEventListener("click",function(){var tgt=(!workSec.hidden?(document.getElementById("vp-prompt")||workSec):document.getElementById("vp-learner")||startSec)||app;if(tgt){if(tgt.tabIndex<0&&!tgt.matches("input,button,select,textarea,a"))tgt.tabIndex=-1;tgt.focus();}});app.appendChild(skipBtn);',
       'var top=document.createElement("div");top.className="vp-top";',
       'var h1=document.createElement("h1");h1.textContent=lesson.title||(isCheck?"Visual Math Check":"Visual Math Practice");top.appendChild(h1);',
       'var tools=document.createElement("div");tools.className="vp-tools";',
@@ -980,7 +1023,9 @@
       'szBtn.addEventListener("click",function(){var on=document.body.classList.toggle("vp-lg");szBtn.setAttribute("aria-pressed",String(on));szBtn.textContent=on?"Normal text (A)":"Larger text (A+)";});',
       'var hcBtn=document.createElement("button");hcBtn.type="button";hcBtn.className="btn";hcBtn.id="vp-contrast";hcBtn.setAttribute("aria-pressed","false");hcBtn.textContent="High contrast";',
       'hcBtn.addEventListener("click",function(){var on=document.body.classList.toggle("vp-hc");hcBtn.setAttribute("aria-pressed",String(on));hcBtn.textContent=on?"Standard contrast":"High contrast";});',
-      'tools.appendChild(szBtn);tools.appendChild(hcBtn);top.appendChild(tools);app.appendChild(top);',
+      'stopReadBtn=document.createElement("button");stopReadBtn.type="button";stopReadBtn.className="btn vp-stop-read";stopReadBtn.id="vp-stop-read";stopReadBtn.hidden=true;stopReadBtn.textContent="Stop reading";stopReadBtn.setAttribute("aria-label","Stop reading aloud");stopReadBtn.addEventListener("click",function(){stopSpeaking(true);});',
+      'tools.appendChild(szBtn);tools.appendChild(hcBtn);tools.appendChild(stopReadBtn);top.appendChild(tools);app.appendChild(top);',
+      'srStatus=document.createElement("p");srStatus.id="vp-sr-status";srStatus.className="sr-only";srStatus.setAttribute("role","status");srStatus.setAttribute("aria-live","polite");srStatus.setAttribute("aria-atomic","true");app.appendChild(srStatus);',
       'var meta=document.createElement("p");meta.className="meta";meta.textContent=(isCheck?"Offline visual math check":"Offline visual math practice")+" · Zero AI · Zero account · Zero network.";app.appendChild(meta);',
       'if(lesson.homeBanner){var hb=document.createElement("div");hb.className="vp-lang";hb.id="vp-home-banner";hb.setAttribute("dir",lesson.homeBanner.dir==="rtl"?"rtl":"ltr");hb.setAttribute("lang",lesson.homeBanner.code||"");if(lesson.homeBanner.text){var hst=document.createElement("strong");hst.textContent=(lesson.homeBanner.heading||lesson.homeBanner.name)+": ";hb.appendChild(hst);hb.appendChild(document.createTextNode(lesson.homeBanner.text+(lesson.homeBanner.badge?(" ("+lesson.homeBanner.badge+")"):"")));}if(!isCheck&&Array.isArray(lesson.homeBanner.glossary)&&lesson.homeBanner.glossary.length){var gl=document.createElement("p");gl.className="vp-gloss";gl.textContent=lesson.homeBanner.glossary.map(function(g){return g.tr?(g.en+" = "+g.tr):g.en;}).join(" · ");hb.appendChild(gl);}app.appendChild(hb);}',
       'var startSec=document.createElement("section");startSec.id="vp-start-sec";startSec.className="vp-card";',
@@ -1004,13 +1049,14 @@
       // Strictly stripped Check runtime: zero hint ladder, zero worked solutions, zero delayed returns.
       scriptLines = scriptLines.concat([
         'function renderTurn(){',
+        '  stopSpeaking(false);',
         '  if(qIdx>=queue.length){renderDone();return;}',
         '  var it=queue[qIdx].item;curTries=0;curAnswered=false;turnStart=Date.now();',
         '  workSec.replaceChildren();',
         '  var head=document.createElement("div");head.className="vp-head";',
         '  var prog=document.createElement("span");prog.className="vp-badge";prog.id="vp-progress";prog.textContent="Problem "+(qIdx+1)+" of "+queue.length;',
         '  head.appendChild(prog);',
-        '  if(window.speechSynthesis&&typeof SpeechSynthesisUtterance==="function"){var sp=document.createElement("button");sp.type="button";sp.className="btn";sp.textContent="Read aloud";sp.addEventListener("click",function(){speakLocal(it.prompt);});head.appendChild(sp);}',
+        '  if(it.audio||(window.speechSynthesis&&typeof SpeechSynthesisUtterance==="function")){var sp=document.createElement("button");sp.type="button";sp.className="btn vp-speak";sp.textContent="Read aloud";sp.setAttribute("aria-pressed","false");sp.setAttribute("aria-label","Read problem "+(qIdx+1)+" aloud");sp.addEventListener("click",function(){speakLocal(it.prompt,sp,it.audio);});head.appendChild(sp);}',
         '  workSec.appendChild(head);',
         '  var pr=document.createElement("h2");pr.className="vp-prompt";pr.id="vp-prompt";renderMathInto(pr,it.prompt,false);workSec.appendChild(pr);',
         '  var visPrompt=document.createElement("div");visPrompt.className="vp-svg-box";visPrompt.id="vp-svg-prompt";mountSvg(visPrompt,it.svgPrompt);workSec.appendChild(visPrompt);',
@@ -1111,6 +1157,7 @@
         '  if(!inField&&!ev.altKey&&!ev.ctrlKey&&!ev.metaKey){ev.preventDefault();activeHintAdvance();}',
         '});',
         'function renderTurn(){',
+        '  stopSpeaking(false);',
         '  activeHintAdvance=null;',
         '  if(qIdx>=queue.length){renderDone();return;}',
         '  var turn=queue[qIdx],it=turn.item;curTries=0;curHintUsed=false;curAutoHintUsed=false;curHintStep=0;curAnswered=false;turnStart=Date.now();',
@@ -1119,7 +1166,7 @@
         '  var prog=document.createElement("span");prog.className="vp-badge";prog.id="vp-progress";prog.textContent="Problem "+(qIdx+1)+" of "+queue.length;',
         '  head.appendChild(prog);',
         '  if(turn.isRecheck){var rt=document.createElement("span");rt.className="vp-badge vp-ret";rt.textContent="Delayed return — try again without a hint";head.appendChild(rt);}',
-        '  if(window.speechSynthesis&&typeof SpeechSynthesisUtterance==="function"){var sp=document.createElement("button");sp.type="button";sp.className="btn";sp.textContent="Read aloud";sp.addEventListener("click",function(){speakLocal(it.prompt);});head.appendChild(sp);}',
+        '  if(it.audio||(window.speechSynthesis&&typeof SpeechSynthesisUtterance==="function")){var sp=document.createElement("button");sp.type="button";sp.className="btn vp-speak";sp.textContent="Read aloud";sp.setAttribute("aria-pressed","false");sp.setAttribute("aria-label","Read problem "+(qIdx+1)+" aloud");sp.addEventListener("click",function(){speakLocal(it.prompt,sp,it.audio);});head.appendChild(sp);}',
         '  workSec.appendChild(head);',
         '  var pr=document.createElement("h2");pr.className="vp-prompt";pr.id="vp-prompt";renderMathInto(pr,it.prompt,false);workSec.appendChild(pr);',
         '  var visPrompt=document.createElement("div");visPrompt.className="vp-svg-box";visPrompt.id="vp-svg-prompt";mountSvg(visPrompt,it.svgPrompt);workSec.appendChild(visPrompt);',
@@ -1134,8 +1181,8 @@
         '  });',
         '  hlTop.appendChild(pillsRow);',
         '  if(window.speechSynthesis&&typeof SpeechSynthesisUtterance==="function"){',
-        '    var readHintBtn=document.createElement("button");readHintBtn.type="button";readHintBtn.className="btn";readHintBtn.id="vp-read-hint";readHintBtn.textContent="Read hint";',
-        '    readHintBtn.addEventListener("click",function(){var st=ladder[curHintStep-1];if(st&&st.text)speakLocal(st.title+". "+st.text);});',
+        '    var readHintBtn=document.createElement("button");readHintBtn.type="button";readHintBtn.className="btn vp-speak";readHintBtn.id="vp-read-hint";readHintBtn.textContent="Read hint";readHintBtn.setAttribute("aria-pressed","false");',
+        '    readHintBtn.addEventListener("click",function(){var st=ladder[curHintStep-1];if(st&&st.text)speakLocal(st.title+". "+st.text,readHintBtn);});',
         '    hlTop.appendChild(readHintBtn);',
         '  }',
         '  hintLadderEl.appendChild(hlTop);',
@@ -1322,7 +1369,7 @@
     var scriptBody = scriptLines.join('\n');
 
     var digest = sha256Text(scriptBody, o.verifyCore);
-    var csp = "default-src 'none'; script-src 'sha256-" + digest.base64 + "'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'";
+    var csp = "default-src 'none'; script-src 'sha256-" + digest.base64 + "'; style-src 'unsafe-inline'; img-src data:;" + (hasAudio ? " media-src data:;" : "") + " connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'";
     var manifest = {
       kind: 'alloflow-packet-manifest',
       version: 1,
@@ -1393,22 +1440,30 @@
       + '.vp-miss{background:#fef2f2;color:#991b1b;border:1.5px solid #dc2626}'
       + '.vp-note{background:#eef2ff;color:#1e3a8a;border:1.5px solid #4338ca}'
       + '.btn{min-height:44px;padding:8px 14px;border-radius:10px;border:2px solid #124e45;background:#fff;color:#124e45;font:inherit;font-weight:700;cursor:pointer}'
-      + '.btn-primary{background:#124e45;color:#fff}.btn:disabled{opacity:.5;cursor:not-allowed}'
-      + '.btn:focus-visible,input:focus-visible{outline:3px solid #124e45;outline-offset:2px}'
+      + '.btn-primary,.vp-speak.vp-speaking{background:#124e45;color:#fff}.btn:disabled{opacity:.5;cursor:not-allowed}'
+      + '.btn:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #124e45;outline-offset:2px}'
+      + '.vp-skip{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}.vp-skip:focus,.vp-skip:focus-visible{position:static;display:inline-block;width:auto;height:auto;margin:0 0 10px;overflow:visible;clip-path:none;white-space:normal;padding:8px 14px;border-radius:10px;background:#124e45;color:#fff;font-weight:700;text-decoration:none;outline:3px solid #124e45;outline-offset:2px}'
+      + '.math-model-table-disclosure{margin-top:8px;text-align:left;border:1.5px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#f8fafc;color:#0f172a;font-size:.9rem}'
+      + '.math-model-table-disclosure summary{cursor:pointer;font-weight:700;min-height:36px;display:flex;align-items:center;color:#124e45}'
+      + '.math-model-data-table{width:100%;border-collapse:collapse;margin-top:6px;font-size:.88rem}.math-model-data-table caption{text-align:left;font-weight:700;margin-bottom:4px}.math-model-data-table th,.math-model-data-table td{border:1px solid #cbd5e1;padding:5px 8px;text-align:left;vertical-align:top}'
       + 'body.vp-lg{font-size:1.24rem}body.vp-lg h2.vp-prompt{font-size:1.65rem}'
-      + 'body.vp-hc{background:#000;color:#fff}body.vp-hc .vp-card,body.vp-hc .vp-lang,body.vp-hc input{background:#000;color:#fff;border-color:#fbbf24}'
-      + 'body.vp-hc h1,body.vp-hc h2.vp-prompt{color:#fde047}body.vp-hc .meta{color:#fff}'
-      + 'body.vp-hc .btn{background:#000;color:#fff;border-color:#fbbf24}body.vp-hc .btn-primary,body.vp-hc .vp-choice[aria-checked="true"],body.vp-hc .vp-choice[aria-pressed="true"]{background:#fbbf24;color:#000;border-color:#fbbf24}'
+      + 'body.vp-hc{background:#000;color:#fff}body.vp-hc .vp-card,body.vp-hc .vp-lang,body.vp-hc input,body.vp-hc .math-model-table-disclosure{background:#000;color:#fff;border-color:#fbbf24}'
+      + 'body.vp-hc .math-model-table-disclosure summary{color:#fde047}body.vp-hc .math-model-data-table th,body.vp-hc .math-model-data-table td{border-color:#fbbf24;color:#fff}'
+      + 'body.vp-hc h1,body.vp-hc h2.vp-prompt{color:#fde047}body.vp-hc .meta,body.vp-hc .vp-gloss,body.vp-hc .vp-unit{color:#fff}'
+      + 'body.vp-hc .btn{background:#000;color:#fff;border-color:#fbbf24}body.vp-hc .btn-primary,body.vp-hc .vp-speak.vp-speaking,body.vp-hc .vp-choice[aria-checked="true"],body.vp-hc .vp-choice[aria-pressed="true"]{background:#fbbf24;color:#000;border-color:#fbbf24}'
+      + 'body.vp-hc .btn:focus-visible,body.vp-hc input:focus-visible,body.vp-hc summary:focus-visible,body.vp-hc .vp-skip:focus-visible{outline:3px solid #fff;outline-offset:2px}'
       + '.vp-sketch-fold{margin:10px 0;padding:8px 12px;border:1.5px solid #94a3b8;border-radius:12px;background:#f8fafc}'
       + '.vp-sketch-fold summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}'
       + '.vp-sketch-body{display:grid;gap:8px;padding-top:8px}.vp-sketch-bar{display:flex;flex-wrap:wrap;gap:6px}'
       + '.vp-sk-btn[aria-pressed="true"]{background:#124e45;color:#fff;border-color:#124e45}'
       + '.vp-sketch-canvas{display:block;width:100%;max-width:520px;height:auto;border:1.5px solid #64748b;border-radius:8px;background:#fff;touch-action:none;cursor:crosshair}'
       + 'body.vp-hc .vp-sketch-fold{background:#000;color:#fff;border-color:#fbbf24}'
-      + '@media (forced-colors:active){.vp-card,.vp-svg-box,.btn,.vp-lang,.vp-sketch-fold{border:2px solid CanvasText}}'
+      + '@media (prefers-color-scheme:dark){body:not(.vp-hc){background:#0f172a;color:#f1f5f9}body:not(.vp-hc) h1{color:#5eead4}body:not(.vp-hc) h2.vp-prompt{color:#f8fafc}body:not(.vp-hc) .meta,body:not(.vp-hc) .vp-gloss,body:not(.vp-hc) .vp-unit{color:#cbd5e1}body:not(.vp-hc) .vp-card{background:#1e293b;border-color:#475569}body:not(.vp-hc) .vp-lang{background:#042f2e;color:#f0fdfa;border-inline-start-color:#2dd4bf}body:not(.vp-hc) .vp-badge{border-color:#5eead4;color:#5eead4}body:not(.vp-hc) .vp-ret{background:#451a03;border-color:#f59e0b;color:#fef3c7}body:not(.vp-hc) .vp-svg-box{background:#fff;border-color:#475569}body:not(.vp-hc) .math-model-table-disclosure{background:#0f172a;color:#f1f5f9;border-color:#475569}body:not(.vp-hc) .math-model-table-disclosure summary{color:#5eead4}body:not(.vp-hc) .math-model-data-table th,body:not(.vp-hc) .math-model-data-table td{border-color:#475569}body:not(.vp-hc) .field input,body:not(.vp-hc) .vp-input{background:#0f172a;color:#f8fafc;border-color:#64748b}body:not(.vp-hc) .btn{background:#1e293b;color:#f1f5f9;border-color:#5eead4}body:not(.vp-hc) .btn-primary,body:not(.vp-hc) .vp-speak.vp-speaking,body:not(.vp-hc) .vp-choice[aria-checked="true"],body:not(.vp-hc) .vp-choice[aria-pressed="true"],body:not(.vp-hc) .vp-sk-btn[aria-pressed="true"]{background:#0f766e;color:#fff;border-color:#2dd4bf}body:not(.vp-hc) .vp-sketch-fold{background:#0f172a;color:#f1f5f9;border-color:#475569}body:not(.vp-hc) .vp-hint-box,body:not(.vp-hc) .vp-hint-ladder,body:not(.vp-hc) .vp-hint-txt{background:#042f2e;color:#f0fdfa;border-color:#2dd4bf}body:not(.vp-hc) .vp-hint-step{background:#0f172a;color:#f1f5f9;border-color:#0f766e}body:not(.vp-hc) .vp-hint-step-title{color:#5eead4}body:not(.vp-hc) .vp-faded{background:#172554;color:#eff6ff;border-color:#60a5fa}body:not(.vp-hc) .vp-faded summary{color:#93c5fd}body:not(.vp-hc) .vp-ok{background:#064e3b;color:#d1fae5;border-color:#34d399}body:not(.vp-hc) .vp-miss{background:#450a0a;color:#fecaca;border-color:#f87171}body:not(.vp-hc) .vp-note{background:#1e1b4b;color:#e0e7ff;border-color:#818cf8}body:not(.vp-hc) .btn:focus-visible,body:not(.vp-hc) input:focus-visible,body:not(.vp-hc) summary:focus-visible,body:not(.vp-hc) .vp-skip:focus-visible{outline-color:#38bdf8}}'
+      + '@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}'
+      + '@media (forced-colors:active){body,.vp-card,.vp-svg-box,.vp-lang,.vp-sketch-fold,.math-model-table-disclosure{background:Canvas!important;color:CanvasText!important;border:2px solid CanvasText!important}.btn{background:ButtonFace!important;color:ButtonText!important;border:2px solid ButtonText!important}.btn-primary,.vp-speak.vp-speaking,.vp-choice[aria-checked="true"],.vp-choice[aria-pressed="true"],.vp-sk-btn[aria-pressed="true"]{forced-color-adjust:none;background:Highlight!important;color:HighlightText!important;border-color:Highlight!important}.btn:focus-visible,input:focus-visible,summary:focus-visible,.vp-skip:focus-visible{outline:3px solid Highlight!important;outline-offset:2px}}'
       + hintCss
       + mathRenderCss
-      + '</style>\n</head>\n<body>\n<main id="app"><p>Open this file in a web browser to begin offline visual math ' + (isCheck ? 'check' : 'practice') + '.</p></main>\n'
+      + '</style>\n</head>\n<body>\n<main id="app" tabindex="-1"><p>Open this file in a web browser to begin offline visual math ' + (isCheck ? 'check' : 'practice') + '.</p></main>\n'
       + '<script type="application/json" id="packet-manifest">' + safeJsonForScriptTag(manifest) + '</script>\n'
       + '<script>' + scriptBody + '</script>\n'
       + '</body>\n</html>\n';

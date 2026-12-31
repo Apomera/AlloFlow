@@ -501,6 +501,10 @@
     "study_trend": "Over many independent trials, the observed share tends toward the model probability. It can move farther away along the way. Try comparing two sample sizes.",
     "study_samples": "The Law of Large Numbers describes how a share settles over many trials. The Central Limit Theorem describes the distribution of averages from many separate samples. Try the Galton Board to explore the bell curve.",
     "study_bars": "Which outcome has the biggest gap between the two bars? Try another batch and check again.",
-    "study_saved": "Snapshot saved!"
+    "study_saved": "Snapshot saved!",
+    "export_lab_sheet_aria": "Export printable zero-PII Probability Lab Sheet HTML",
+    "export_lab_sheet": "Lab Sheet (.html)",
+    "sr_sheet_exported": "Exported printable zero-PII Probability Lab Sheet (.html).",
+    "toast_sheet_exported": "Probability Lab Sheet (.html) downloaded"
   }
 }

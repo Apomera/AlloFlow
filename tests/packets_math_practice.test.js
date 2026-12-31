@@ -25,7 +25,8 @@ const RULE = "default-src 'none'; script-src 'self'; style-src 'self'; img-src '
 // 2026-11-14 (T1/makers2): packets_verify_core.js, packets_reopen.js, packets_handoff.js and packets_zip.js added for reopen & batch .zip.
 // 2026-11-26 (Wave 56): packets_station_bilingual.js added for Station Mode & home-language bridge.
 // 2026-12-28: packets_teacher_drafts.js added for unified teacher draft persistence.
-const SCRIPTS = ['packets-page.js', 'packets_studio_helpers.js', 'packets_teacher_drafts.js', 'word_sounds_take_home_loader.js', 'packet_math_practice_builder.js', 'packets_verify_core.js', 'packets_reopen.js', 'packets_handoff.js', 'packets_zip.js', 'packets_station_bilingual.js', 'packets_print_di_scripts.js', 'packets-math-practice.js'];
+// 2026-12-30: packets_guided_reader.js + packets-guided-reader.css added for Guided Reader / blind a11y.
+const SCRIPTS = ['packets-page.js', 'packets_guided_reader.js', 'packets_studio_helpers.js', 'packets_teacher_drafts.js', 'word_sounds_take_home_loader.js', 'packet_math_practice_builder.js', 'packets_verify_core.js', 'packets_reopen.js', 'packets_handoff.js', 'packets_zip.js', 'packets_station_bilingual.js', 'packets_print_di_scripts.js', 'packets-math-practice.js'];
 const X = String.fromCharCode(0xD7), MINUS = String.fromCharCode(0x2212), DIVIDE = String.fromCharCode(0xF7);
 
 // The loader as a page loads it, the builder, the "Check a file" core and the results reader.
@@ -814,7 +815,7 @@ describe('the page as files', () => {
     expect([...doc.querySelectorAll('script')].map((s) => [s.getAttribute('src'), s.hasAttribute('defer'), s.textContent.trim()])).toEqual(SCRIPTS.map((src) => [src, true, '']));
     // 2026-11-14 (T1/makers2): packets-make.css added alongside packets.css for reopen, code-name and batch .zip controls.
     // 2026-11-19 (Wave 2A): packets-math-practice-print.css added for Step 3 in-page "Print on paper" Cover-Copy-Compare sheet.
-    expect([...doc.querySelectorAll('link')].map((l) => [l.getAttribute('rel'), l.getAttribute('href')])).toEqual([['icon', 'packets-mark.svg'], ['stylesheet', 'packets.css'], ['stylesheet', 'packets-make.css'], ['stylesheet', 'packets-math-practice-print.css'], ['stylesheet', 'packets-print-cards.css']]);
+    expect([...doc.querySelectorAll('link')].map((l) => [l.getAttribute('rel'), l.getAttribute('href')])).toEqual([['icon', 'packets-mark.svg'], ['stylesheet', 'packets.css'], ['stylesheet', 'packets-make.css'], ['stylesheet', 'packets-math-practice-print.css'], ['stylesheet', 'packets-print-cards.css'], ['stylesheet', 'packets-guided-reader.css']]);
     expect(doc.querySelectorAll('style, form, iframe, object, embed, img, audio, video, base')).toHaveLength(0);
     for (const node of doc.querySelectorAll('*')) for (const attribute of node.attributes) expect(/^on|^style$/i.test(attribute.name), node.tagName + ' ' + attribute.name).toBe(false);
     // 2026-11-14 (T1/makers2): #after-save prints the plain site text apomera.github.io/AlloFlow/packets-open.html (no scheme/fetch).
@@ -829,10 +830,10 @@ describe('the page as files', () => {
     const doc = parse(PAGE);
     const loads = 1 + doc.querySelectorAll('link').length + doc.querySelectorAll('script[src]').length;
     // 2026-11-14 (T1/makers2): 12 files; 2026-11-19 (Wave 2A): 13 files; 2026-11-26 (Wave 56): 14 files (page + icon + 3 stylesheets + 9 scripts).
-    // 2026-12-21: 15 files (+packets_studio_helpers.js); 2026-12-28: 16 files (+packets_teacher_drafts.js).
-    expect(loads).toBe(18);
+    // 2026-12-21: 15 files (+packets_studio_helpers.js); 2026-12-28: 16 files (+packets_teacher_drafts.js); +2 Guided Reader CSS/JS -> 20 files.
+    expect(loads).toBe(20);
     const items = [...doc.querySelectorAll('details.proof .proof-body > ul:first-child > li')].map((li) => squash(li.textContent));
-    expect(items[3]).toBe('This page loads eighteen files, all from this site: the page itself, four stylesheets, twelve scripts and the icon in the browser tab. They are the same files whatever you choose, and each is named near the top of the page\'s source. It loads no fonts, no trackers and nothing from another site. Try it opens this site\'s preview page in a new tab.');
+    expect(items[3]).toBe('This page loads twenty files, all from this site: the page itself, five stylesheets, thirteen scripts and the icon in the browser tab. They are the same files whatever you choose, and each is named near the top of the page\'s source. It loads no fonts, no trackers and nothing from another site. Try it opens this site\'s preview page in a new tab.');
     expect(squash(doc.querySelector('.proof-line').textContent)).toBe('This page runs without AI. No account. Nothing you choose leaves your device.');
     expect(squash(doc.querySelector('.foot').textContent)).toBe(squash(parse('packets-check.html').querySelector('.foot').textContent));
     expect(squash(doc.getElementById('when-line').textContent)).toBe('Accuracy first: use cover, copy, compare until the facts are right. Practice for speed comes later.');
@@ -1034,7 +1035,9 @@ describe('the page, run in jsdom with the scripts it names', () => {
     const css = read('packets-math-practice-print.css');
     expect(css).toContain('@media print');
     expect(css).toContain('var(--');
-    expect(css).not.toMatch(/:root|@keyframes|@import|url\(|#[0-9a-f]{3}/i);
+    // Standard print CSS stays strictly token-only; APH Large Print (.print-large-aph) mandates pure #000000/#ffffff ink regardless of screen theme.
+    const nonAphCss = css.replace(/\/\* TVI APH Large Print[\s\S]*?\.print-large-aph \.paper-key[\s\S]*?\}\n/m, '');
+    expect(nonAphCss).not.toMatch(/:root|@keyframes|@import|url\(|#[0-9a-f]{3}/i);
 
     const page = openPage();
     let printed = 0;

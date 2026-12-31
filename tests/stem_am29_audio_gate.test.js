@@ -526,7 +526,7 @@ describe('real hub + real tools: their sound stops on mute and comes back on unm
   });
 
   it('Baking Science: its own new AudioContext per click is born suspended while muted, and the click is dropped', async () => {
-    const bench = () => host.querySelector('[data-baking-kitchen-bench] button');
+    const bench = () => host.querySelector('[data-baking-kitchen-bench] button:not([data-baking-export])');
     await mountHub('stem_tool_bakingscience.js', 'bakingScience', { bakingScience: {} });
     expect(bench(), 'no kitchen bench button').toBeTruthy();
     await React.act(async () => { bench().click(); });

@@ -748,6 +748,7 @@
     "leg_adsr": "ADSR curtain",
     "leg_mod_wave": "Modulated wave",
     "leg_env_guide": "Amplitude guide",
-    "jump_3d_harmonics": "View 3D harmonics ↑"
+    "jump_3d_harmonics": "View 3D harmonics ↑",
+    "bpm_unit": "BPM"
   }
 }

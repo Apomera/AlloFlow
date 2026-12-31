@@ -559,6 +559,10 @@
     "preset_short": "Very Short Cycle",
     "sliders_for_fuel_accumulation_fire_ret_v2": "Explore an arbitrary classroom index built from fuel accumulation, return interval, and drought severity. It is not a fire-behavior or ecosystem forecast.",
     "regime_presets_aria": "Starter fire regime scenarios",
-    "try_scenario": "Try scenario:"
+    "try_scenario": "Try scenario:",
+    "export_lab_sheet_aria": "Export printable zero-PII Fire Ecology Lab Sheet HTML",
+    "export_lab_sheet": "Lab Sheet (.html)",
+    "sr_sheet_exported": "Exported printable zero-PII Fire Ecology Lab Sheet (.html).",
+    "toast_sheet_exported": "Fire Ecology Lab Sheet (.html) downloaded"
   }
 }

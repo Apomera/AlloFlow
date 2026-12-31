@@ -591,6 +591,10 @@
     "predicted_row": "Prediction row",
     "true_rows": "True {count} / {total}",
     "false_rows": "False {count} / {total}",
-    "workspace_summary": "Workspace overview and progress"
+    "workspace_summary": "Workspace overview and progress",
+    "export_lab_sheet_aria": "Export printable zero-PII Logic Lab Sheet HTML",
+    "export_lab_sheet": "Lab Sheet (.html)",
+    "sr_sheet_exported": "Exported printable zero-PII Logic Lab Sheet (.html).",
+    "toast_sheet_exported": "Logic Lab Sheet (.html) downloaded"
   }
 }

@@ -1824,6 +1824,10 @@
     "bank_some_food_k2": "Save food for seeds and grow 10 years",
     "bank_some_carbon": "Bank reproduction carbon and run 10 years",
     "bank_note_k2": "Sets some food aside for new trees, then lets ten years pass.",
-    "bank_note": "Moves a fifth of the budget into reproduction, then advances ten years. You can change it in Grow."
+    "bank_note": "Moves a fifth of the budget into reproduction, then advances ten years. You can change it in Grow.",
+    "export_lab_sheet_aria": "Export printable zero-PII Tree Life Lab Sheet HTML",
+    "export_lab_sheet": "Lab Sheet (.html)",
+    "sr_sheet_exported": "Exported printable zero-PII Tree Life Lab Sheet (.html).",
+    "toast_sheet_exported": "Tree Life Lab Sheet (.html) downloaded"
   }
 }

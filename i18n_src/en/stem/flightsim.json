@@ -1532,6 +1532,10 @@
     "force_drag": "← DRAG",
     "open_flight_calculator": "Open flight calculator",
     "calculator_btn": "Calculator",
-    "listen_journal": "🔊 Listen"
+    "listen_journal": "🔊 Listen",
+    "sr_sheet_exported": "Exported printable zero-PII SkySchool Flight Simulator Lab Sheet (.html).",
+    "toast_sheet_exported": "Flight Simulator Lab Sheet (.html) downloaded",
+    "export_lab_sheet_aria": "Export printable zero-PII SkySchool Flight Simulator Lab Sheet HTML",
+    "export_lab_sheet": "Lab Sheet (.html)"
   }
 }

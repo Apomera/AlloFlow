@@ -277,6 +277,8 @@
       + 'button.btn-primary{background:#13534f;color:#fff;} button.btn:focus-visible,.tile:focus-visible{outline:3px solid #15665e;outline-offset:2px;}\n'
       + '.note{background:#ebf5f2;border-left:4px solid #15665e;padding:10px 14px;border-radius:0 8px 8px 0;font-size:.95rem;}\n'
       + 'input[type="text"]{padding:9px 12px;border:1.5px solid #8ca8a4;border-radius:8px;font-size:1rem;width:240px;max-width:100%;}\n'
+      + '@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}\n'
+      + '@media (forced-colors:active){body,.card,.tile,button.btn,.note,input[type="text"]{background:Canvas;color:CanvasText;border-color:CanvasText}button.btn:focus-visible,.tile:focus-visible{outline:3px solid Highlight}}\n'
       + '</style>\n</head>\n<body>\n<main>\n'
       + '<div class="card">\n'
       + '<p class="eyebrow">Portland\'s Learning Lab &middot; Offline Practice (Zero Internet Needed)</p>\n'
@@ -688,18 +690,23 @@
       if (!btn || btn.dataset.diBankWired === '1') return;
       btn.dataset.diBankWired = '1';
       btn.addEventListener('click', function (ev) {
-        if (btn.getAttribute('aria-pressed') === 'true' && (activeAudioEl || pendingPlayToken > 0)) {
-          pendingPlayToken++;
-          stopAudio();
-          btn.setAttribute('aria-pressed', 'false');
-          ev.stopImmediatePropagation();
-          return;
-        }
         var ids = String(btn.getAttribute('data-speak-targets') || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
         var texts = ids.map(function (id) {
           var el = d.getElementById(id);
           return el && !el.hidden ? String(el.textContent || '').trim() : '';
         }).filter(Boolean);
+        var textSig = texts.join('\n');
+        if (btn.getAttribute('aria-pressed') === 'true' && (activeAudioEl || pendingPlayToken > 0)) {
+          pendingPlayToken++;
+          stopAudio();
+          if (btn.dataset.diSpokenText === textSig) {
+            btn.setAttribute('aria-pressed', 'false');
+            btn.dataset.diSpokenText = '';
+            ev.stopImmediatePropagation();
+            return;
+          }
+        }
+        btn.dataset.diSpokenText = textSig;
         var uris = findRecordedClipsForTexts(texts);
         if (uris.length) {
           ev.stopImmediatePropagation();

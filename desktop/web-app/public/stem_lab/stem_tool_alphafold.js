@@ -1590,7 +1590,7 @@
                   return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>';
                 }).join('');
                 var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
-                  '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'">' +
+                  '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'; object-src \'none\'">' +
                   '<meta name="referrer" content="no-referrer"><title>AlphaFold Explorer Lab Sheet</title>' +
                   '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:780px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#0f766e;margin:0 0 6px;}h2{color:#115e59;margin:18px 0 6px;font-size:16px;}.hdr{display:flex;flex-wrap:wrap;gap:14px;margin:12px 0;font-size:13px;font-weight:600;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#f0fdfa;width:36%;}.box{border:1.5px solid #0d9488;border-radius:8px;padding:12px;background:#f0fdfa;margin-top:14px;}.note{font-size:12px;color:#334155;margin-top:12px;}@media print{body{margin:0;}}@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;}}@media (forced-colors: active){.box,th,td{border-color:CanvasText;}}</style></head><body>' +
                   '<h1>AlloFlow AlphaFold Explorer — Printable Lab Sheet</h1>' +
@@ -1675,11 +1675,11 @@
                   var rightAns = pickedAns === vc.answer;
                   var wtColor = cvdSafe ? '#0072B2' : '#38bdf8';
                   var mutColor = cvdSafe ? '#D55E00' : '#f97316';
-                  return h('figure', { className: 'af-protein-viz', role: 'group', 'data-alphafold-variant-lab': vc.id, 'aria-label': vc.label + ' wild-type vs missense local pLDDT comparison' },
+                  return h('figure', { className: 'af-protein-viz', role: 'group', 'data-alphafold-variant-lab': vc.id, 'aria-label': vc.label + ' ' + __alloT('stem.alphaFold.variant_lab_aria_suffix', 'wild-type vs missense local pLDDT comparison') },
                     h('div', { className: 'af-viz-head' },
                       h('span', { className: 'af-viz-label' }, __alloT('stem.alphaFold.variant_lab_label', 'Wild-Type vs. Missense \u0394pLDDT')),
                       h('span', { className: 'af-viz-acc' }, vc.protein + ' \u00b7 ' + vc.domain)),
-                    h('div', { className: 'af-preset-strip', role: 'group', 'aria-label': 'Missense variant case studies', style: { marginBottom: '8px' } },
+                    h('div', { className: 'af-preset-strip', role: 'group', 'aria-label': __alloT('stem.alphaFold.variant_cases_aria', 'Missense variant case studies'), style: { marginBottom: '8px' } },
                       AF_VARIANT_CASES.map(function (item) {
                         var active = item.id === vc.id;
                         return h('button', {
@@ -1689,7 +1689,7 @@
                           onClick: function () { setVariantCaseId(item.id); if (announceToSR) announceToSR('Loaded variant case ' + item.label); }
                         }, item.label);
                       })),
-                    h('svg', { viewBox: '0 0 540 165', role: 'img', 'aria-label': vc.label + ' wild-type versus missense pLDDT bar chart' },
+                    h('svg', { viewBox: '0 0 540 165', role: 'img', 'aria-label': vc.label + ' ' + __alloT('stem.alphaFold.variant_chart_aria_suffix', 'wild-type versus missense pLDDT bar chart') },
                       h('rect', { x: 4, y: 4, width: 532, height: 157, rx: 10, fill: afTheme === 'contrast' ? '#000000' : '#020617', stroke: afTheme === 'contrast' ? '#ffff00' : 'rgba(56,189,248,0.28)', strokeWidth: 1.2 }),
                       [90, 70, 50].map(function (thr) {
                         var ty = 136 - (thr * 1.1);
@@ -1716,7 +1716,7 @@
                     h('div', { className: 'af-confidence-caution', style: { marginTop: '6px' } }, vc.caution),
                     h('div', { style: { marginTop: '8px' } },
                       h('p', { style: { margin: '0 0 6px', fontSize: '12px', fontWeight: 800, color: '#f8fafc' } }, vc.question),
-                      h('div', { className: 'af-claim-grid', role: 'group', 'aria-label': 'Variant interpretation check' },
+                      h('div', { className: 'af-claim-grid', role: 'group', 'aria-label': __alloT('stem.alphaFold.variant_check_aria', 'Variant interpretation check') },
                         vc.options.map(function (opt) {
                           return h('button', {
                             key: opt.id, type: 'button', className: 'af-claim-choice',

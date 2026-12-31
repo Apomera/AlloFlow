@@ -434,10 +434,12 @@ progress::-moz-progress-bar { background: var(--teal); border-radius: 10px; }
   button, a, .art { border: 1px solid ButtonText; }
   .art, .coast { forced-color-adjust: none; }
 }
+.skip { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.skip:focus, .skip:focus-visible { position: static; display: inline-flex; width: auto; height: auto; margin: .5rem; padding: .6rem 1rem; overflow: visible; clip-path: none; white-space: normal; background: var(--teal); color: white; border-radius: .75rem; font-weight: 700; }
 @media print {
   @page { margin: 15mm; }
   :root, body { background: white; color: black; font-size: 11pt; }
-  #mast, footer, #message, .no-print, button, .sr-only { display: none !important; }
+  #mast, footer, #message, .no-print, button, .sr-only, .skip { display: none !important; }
   main, .compact, #receipt { max-width: none; border: none; padding: 0; margin: 0; }
   .stats { grid-template-columns: repeat(4,minmax(0,1fr)); }
   .stats div { padding: .5rem; border: 1px solid #596565; }

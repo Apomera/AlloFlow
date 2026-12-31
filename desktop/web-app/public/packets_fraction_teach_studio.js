@@ -178,6 +178,7 @@
     svg.setAttribute('viewBox', '0 0 600 185');
     svg.setAttribute('class', 'fr-visual-svg');
     svg.setAttribute('role', 'img');
+    svg.setAttribute('focusable', 'false');
     svg.setAttribute('aria-label', 'Aligned fraction strips and 0 to 1 number line comparing ' + pair.labelA + ' and ' + pair.labelB);
     if (cvd) svg.setAttribute('data-cvd-palette', 'okabe-ito');
 
@@ -412,7 +413,7 @@
         ':root[data-cvd-palette="okabe-ito"] .cut{border-top:2px dashed #D55E00}'
       : '';
 
-    return '<!doctype html>\n<html lang="en"' + (useCvd ? ' data-cvd-palette="okabe-ito"' : '') + '>\n<head>\n<meta charset="utf-8">\n' +
+    return '<!doctype html>\n<html lang="en"' + (useCvd ? ' data-cvd-palette="okabe-ito"' : '') + '>\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
       '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'">\n' +
       '<meta name="referrer" content="no-referrer">\n' +
       '<title>' + escHtml(title) + '</title>\n' +
@@ -425,15 +426,15 @@
       '@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}}' +
       '@media (forced-colors: active){body,table,th,td,article,section,div{background:Canvas;color:CanvasText;border-color:CanvasText}}' +
       '@media print{body{margin:10px;color:#000;background:#fff}th,td,article,section,div{border-color:#000;background:#fff;color:#000}.cut{page-break-before:always;border-top:none}}</style>\n' +
-      '</head>\n<body>\n' +
+      '</head>\n<body>\n<main>\n' +
       '<h1>' + escHtml(title) + '</h1>\n' +
       '<p class="meta"><strong>Code name:</strong> ______________________ &nbsp;|&nbsp; <strong>Date:</strong> ' + escHtml(todayIso()) + ' &nbsp;|&nbsp; Notice both strips represent the exact same 1 whole.</p>\n' +
       blocks + '\n' +
       '<div class="cut"><h2>Teacher Key &amp; Reasoning Proofs (Code names: ' + escHtml(learners) + ')</h2>\n' +
-      '<table><thead><tr><th class="num">#</th><th>Answer</th><th>Strategy</th><th>Justification</th></tr></thead><tbody>\n' +
+      '<table aria-label="Fraction comparison teacher key"><thead><tr><th scope="col" class="num">#</th><th scope="col">Answer</th><th scope="col">Strategy</th><th scope="col">Justification</th></tr></thead><tbody>\n' +
       keyRows + '\n</tbody></table></div>\n' +
       '<p class="meta">AlloFlow Packets · Offline printable fraction-strip worksheet · Zero scripts · Code names only.</p>\n' +
-      '</body>\n</html>\n';
+      '</main>\n</body>\n</html>\n';
   }
 
   function downloadBlob(doc, win, fileName, text, mime) { return CORE.downloadBlob(doc, win, fileName, text, mime); }

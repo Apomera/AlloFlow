@@ -106,7 +106,7 @@ describe('Wave 37 Bug Sweep — Final 5 Clean stem_lab Modules', () => {
   describe('stem_lab/reef_3d_explore.js hardening', () => {
     it('preserves all fragile test anchors while fixing SSR, prototype safety, timers, and disposal', () => {
       const src = fs.readFileSync(path.join(ROOT, 'stem_lab/reef_3d_explore.js'), 'utf8');
-      expect(src).toContain("global.Reef3DExplore = { version: '1.0.0', mount: mount, profileDevice: profileDevice };");
+      expect(src).toContain("global.Reef3DExplore = { version: '1.0.0', mount: mount, profileDevice: profileDevice, shifts: { day: Object.keys(REST), night: Object.keys(WAKE) } };");
       expect(src).toContain('canvas._reef3dExplore = controller;');
       expect(src).toContain('    function localBounds(root) {');
       expect(src).toContain('    function restQuaternion(');
@@ -118,7 +118,7 @@ describe('Wave 37 Bug Sweep — Final 5 Clean stem_lab Modules', () => {
       expect(src).toContain('byUid = Object.create(null)');
       expect(src).toContain('seen = Object.create(null)');
       expect(src).toContain('if (!isFinite(stamp)) stamp = now();');
-      expect(src).toContain('if (disposed || contextLost || !loaded || !isFinite(clientX) || !isFinite(clientY)) return null;');
+      expect(src).toContain('if (disposed || contextLost || !loaded || what || trial || !isFinite(clientX) || !isFinite(clientY)) return null;');
       expect(src).toContain('if (m.uniforms) Object.keys(m.uniforms)');
       expect(src).not.toMatch(/renderer\.forceContextLoss\s*\(/);
     });

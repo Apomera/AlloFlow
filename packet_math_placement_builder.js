@@ -823,14 +823,23 @@
     '.mp-prompt{margin:0;font-size:1.12rem;font-weight:700;line-height:1.5}',
     '.mp-visual{margin:4px 0;text-align:center}',
     '.mp-visual svg{max-width:100%;height:auto;display:block;margin:0 auto}',
+    '.math-model-table-disclosure{margin-top:10px;text-align:start;border:1.5px solid var(--line);border-radius:10px;background:var(--card);padding:6px 10px;color:var(--ink)}',
+    '.math-model-table-disclosure summary{cursor:pointer;font-weight:700;font-size:.9rem;min-height:44px;display:flex;align-items:center;color:var(--ink)}',
+    '.math-model-table-disclosure summary:focus-visible{outline:3px solid var(--focus,var(--accent));outline-offset:2px}',
+    '.math-model-table-body{padding:6px 0 4px;display:grid;gap:8px}',
+    '.math-model-text-summary{margin:0;font-size:.9rem;line-height:1.45;color:var(--ink)}',
+    '.math-model-data-table{width:100%;border-collapse:collapse;font-size:.88rem;background:var(--card);color:var(--ink)}',
+    '.math-model-data-table caption{text-align:start;font-weight:700;padding:0 0 6px;color:var(--ink)}',
+    '.math-model-data-table th,.math-model-data-table td{padding:6px 8px;border:1px solid var(--line);text-align:start}',
+    '.math-model-data-table thead th{background:var(--soft);font-weight:700}',
     '.mp-speak-btn{min-height:44px;padding:6px 12px;border-radius:999px;border:1.5px solid var(--accent);background:var(--card);color:var(--ink);font:inherit;font-size:.86rem;font-weight:700;cursor:pointer}',
     '.mp-speak-btn:focus-visible,.mp-choice:focus-visible,.mp-goal-btn:focus-visible,.mp-hint-btn:focus-visible{outline:3px solid var(--focus,var(--accent));outline-offset:2px}',
     '.mp-choices{display:grid;gap:10px}',
     '.mp-choice{display:flex;align-items:flex-start;gap:10px;width:100%;min-height:48px;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;text-align:start;cursor:pointer;line-height:1.4}',
     '.mp-choice[aria-pressed="true"]{border-color:var(--accent);background:var(--soft);font-weight:700}',
-    '.mp-choice.is-right{border-color:#065f46;background:#ecfdf5;font-weight:700}',
+    '.mp-choice.is-right{border-color:#065f46;background:#ecfdf5;color:#064e3b;font-weight:700}',
     '.mp-choice.is-tried{opacity:.65;border-style:dashed}',
-    '.mp-choice.is-missed{border-color:#991b1b;background:#fef2f2}',
+    '.mp-choice.is-missed{border-color:#991b1b;background:#fef2f2;color:#7f1d1d}',
     '.mp-key{flex:none;width:28px;height:28px;border-radius:999px;background:var(--soft);border:1.5px solid var(--accent);display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:.86rem}',
     '.mp-hint-box{padding:10px 12px;border-radius:10px;border:1.5px solid var(--accent);background:var(--soft);font-size:.92rem;line-height:1.45}',
     '.mp-hint-btn{min-height:44px;padding:6px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:.88rem;font-weight:700;cursor:pointer;justify-self:start}',
@@ -851,7 +860,7 @@
     '.mp-copy-status{margin:0;font-size:.86rem;color:var(--muted)}',
     '.mp-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}',
     '.mp-actions button{min-height:46px}',
-    '@media (forced-colors:active){.mp-strand-card,.mp-bridge-callout,.mp-choice[aria-pressed="true"]{forced-color-adjust:none;border:2px solid Highlight}}',
+    '@media (forced-colors:active){.mp-strand-card,.mp-bridge-callout,.mp-choice[aria-pressed="true"],.math-model-table-disclosure{forced-color-adjust:none;border:2px solid Highlight}}',
     '@media print{.mp-actions,.mp-speak-btn{display:none!important}.mp-strand-card,.mp-bridge-callout{break-inside:avoid}}',
   ].join('\n');
 
@@ -902,8 +911,16 @@
       var wRef = dRef && dRef.defaultView;
       if (wRef && wRef.AlloPacketMathRender && typeof wRef.AlloPacketMathRender.renderMathNodes === 'function') {
         try {
-          parent.appendChild(wRef.AlloPacketMathRender.renderMathNodes(dRef, rawText));
-          return;
+          var mNode = wRef.AlloPacketMathRender.renderMathNodes(dRef, rawText);
+          if (mNode) {
+            if (parent.tagName === 'BUTTON' && !parent.getAttribute('aria-label')) {
+              var srSpan = mNode.querySelector && mNode.querySelector('.sr-only');
+              var spokenLbl = srSpan ? String(srSpan.textContent || '').trim() : '';
+              if (spokenLbl) { parent.setAttribute('aria-label', spokenLbl); srSpan.setAttribute('aria-hidden', 'true'); }
+            }
+            parent.appendChild(mNode);
+            return;
+          }
         } catch (_) {}
       }
       var s = String(rawText || '');
@@ -1101,6 +1118,36 @@
     if (activeItem.visualSvg) {
       var visWrap = el('div', { class: 'mp-visual', 'data-mp-visual': '1' });
       appendStaticSvgDom(visWrap, activeItem.visualSvg);
+      if (activeItem.visualTable && typeof activeItem.visualTable === 'object') {
+        var vt = activeItem.visualTable;
+        var disc = el('details', { class: 'math-model-table-disclosure', 'data-math-model-disclosure': String(vt.kind || 'visual') });
+        disc.appendChild(el('summary', { text: 'Show visual model as text and table' }));
+        var body = el('div', { class: 'math-model-table-body' });
+        if (vt.summary) body.appendChild(el('p', { class: 'math-model-text-summary', text: String(vt.summary) }));
+        var vRows = Array.isArray(vt.rows) ? vt.rows : [];
+        if (vRows.length) {
+          var vHdrs = Array.isArray(vt.headers) && vt.headers.length ? vt.headers : ['Feature', 'Value'];
+          var vTbl = el('table', { class: 'math-model-data-table' });
+          vTbl.appendChild(el('caption', { text: String(vt.caption || 'Visual stimulus data table') }));
+          var vHead = el('thead', {});
+          var vHtr = el('tr', {});
+          vHdrs.forEach(function (hTxt) { vHtr.appendChild(el('th', { scope: 'col', text: String(hTxt == null ? '' : hTxt) })); });
+          vHead.appendChild(vHtr);
+          vTbl.appendChild(vHead);
+          var vBody = el('tbody', {});
+          vRows.forEach(function (rArr) {
+            var vTr = el('tr', {});
+            (Array.isArray(rArr) ? rArr : [rArr]).forEach(function (cellTxt, ci) {
+              vTr.appendChild(el(ci === 0 ? 'th' : 'td', ci === 0 ? { scope: 'row', text: String(cellTxt == null ? '' : cellTxt) } : { text: String(cellTxt == null ? '' : cellTxt) }));
+            });
+            vBody.appendChild(vTr);
+          });
+          vTbl.appendChild(vBody);
+          body.appendChild(vTbl);
+        }
+        disc.appendChild(body);
+        visWrap.appendChild(disc);
+      }
       if (visWrap.childNodes.length) wrap.appendChild(visWrap);
     }
     wrap.appendChild(speechStatus);
@@ -1737,11 +1784,13 @@
       var prefix = STRAND_META[it.strand] ? STRAND_META[it.strand].prefix : 'ms_rat_';
       var rawVisSvg = buildPlacementItemSvg(it);
       var visSvg = rawVisSvg ? rawVisSvg.replace(/\s+xmlns="[^"]*"/gi, '') : '';
+      var visTable = buildPlacementVisualTable(it);
       return Object.assign({}, it, {
         choices: arrangeChoices(it),
         word: prefix + 'z' + it.zone,
         maxAttempts: 1,
         visualSvg: visSvg || undefined,
+        visualTable: visTable || undefined,
       }, extra || {});
     };
     var items;
@@ -2153,6 +2202,112 @@
         'Cylinder with radius 3 cm and height 10 cm');
     }
     return '';
+  }
+
+  function buildPlacementVisualTable(item) {
+    if (!item || typeof item !== 'object') return null;
+    var id = String(item.id || '');
+    var MAP = {
+      ms_rat_1: {
+        kind: 'number-line',
+        caption: 'Open number line stimulus',
+        summary: 'Open number line from -10 to 14 with -7 degrees Celsius marked. No jump or final answer is shown.',
+        headers: ['Feature', 'Shown value'],
+        rows: [['Scale range', '-10 to 14 (step 2)'], ['Marked point', '-7 degrees C'], ['Result', 'Not shown in visual stimulus']],
+      },
+      ms_alg_4: {
+        kind: 'area-box',
+        caption: 'Distributive area box stimulus',
+        summary: 'Two-part distributive area box with outer factor 3 and top terms 2x and -4. Both inner partial products are marked ?.',
+        headers: ['Part', 'Shown label'],
+        rows: [['Outer factor', '3'], ['Top term 1', '2x'], ['Top term 2', '-4'], ['Inner cells', '? and ? (Not shown in visual stimulus)']],
+      },
+      ms_alg_6: {
+        kind: 'scale-bar',
+        caption: 'Map scale bar stimulus',
+        summary: 'Two aligned map scale bars comparing 2 cm equal to 15 km against 7 cm with an unknown distance.',
+        headers: ['Bar', 'Map length', 'Ground distance'],
+        rows: [['Known scale bar', '2 cm', '15 km'], ['Target bar', '7 cm', '? km (Not shown in visual stimulus)']],
+      },
+      ms_alg_8: {
+        kind: 'number-line',
+        caption: 'Blank inequality number line',
+        summary: 'Blank integer number line from -6 to 6 for inequality scratch reasoning.',
+        headers: ['Feature', 'Shown value'],
+        rows: [['Scale range', '-6 to 6 (step 1)'], ['Solution ray', 'Not shown in visual stimulus']],
+      },
+      ms_geo_1: {
+        kind: 'coordinate-grid',
+        caption: 'Coordinate grid points',
+        summary: 'Coordinate grid showing two points on x = 2 connected by a dashed vertical segment.',
+        headers: ['Point', 'Coordinates'],
+        rows: [['Point 1', '(2, -3)'], ['Point 2', '(2, 5)'], ['Distance', 'Not shown in visual stimulus']],
+      },
+      ms_geo_2: {
+        kind: 'triangle-area',
+        caption: 'Triangle base and height stimulus',
+        summary: 'Triangle with base 10 cm and a perpendicular dashed altitude labeled h = 6 cm.',
+        headers: ['Dimension', 'Shown measure'],
+        rows: [['Base', '10 cm'], ['Perpendicular height', '6 cm'], ['Area', 'Not shown in visual stimulus']],
+      },
+      ms_geo_4: {
+        kind: 'triangle-angles',
+        caption: 'Triangle interior angles stimulus',
+        summary: 'Triangle showing two interior angles of 48 degrees and 67 degrees, and one unknown angle marked ?.',
+        headers: ['Angle', 'Shown measure'],
+        rows: [['Angle 1', '48 degrees'], ['Angle 2', '67 degrees'], ['Angle 3', '? (Not shown in visual stimulus)']],
+      },
+      ms_geo_5: {
+        kind: 'rectangular-prism',
+        caption: 'Rectangular prism dimensions',
+        summary: 'Rectangular prism labeled with three edge dimensions: 5 in, 4 in, and 3 in.',
+        headers: ['Dimension', 'Shown measure'],
+        rows: [['Length', '5 in'], ['Width', '4 in'], ['Height', '3 in'], ['Volume', 'Not shown in visual stimulus']],
+      },
+      ms_geo_6: {
+        kind: 'coordinate-grid',
+        caption: 'Linear graph through two points',
+        summary: 'Quadrant 1 coordinate grid with a line drawn through (1, 4) and (5, 16).',
+        headers: ['Point', 'Coordinates'],
+        rows: [['Point 1', '(1, 4)'], ['Point 2', '(5, 16)'], ['Slope', 'Not shown in visual stimulus']],
+      },
+      ms_geo_8: {
+        kind: 'dot-plot',
+        caption: 'Ordered dot plot values',
+        summary: 'Dot plot of seven data points along a number line from 4 to 20. Quartiles are not marked.',
+        headers: ['Feature', 'Shown value'],
+        rows: [['Ordered data points (7)', '4, 6, 8, 10, 12, 16, 20'], ['Quartiles / IQR', 'Not shown in visual stimulus']],
+      },
+      ms_alg_9: {
+        kind: 'systems-graph',
+        caption: 'Two-line systems graph',
+        summary: 'Coordinate graph of two linear equations meeting at an unmarked intersection dot labeled (?, ?).',
+        headers: ['Line', 'Equation shown'],
+        rows: [['Line 1 (solid)', 'x + y = 10'], ['Line 2 (dashed)', 'x - y = 4'], ['Intersection', '(?, ?) (Not shown in visual stimulus)']],
+      },
+      ms_alg_10: {
+        kind: 'parabola-graph',
+        caption: 'Parabola x-intercepts graph',
+        summary: 'Coordinate graph of y = x squared + 5x - 14 with two unmarked x-intercept dots labeled r1 and r2.',
+        headers: ['Feature', 'Shown label'],
+        rows: [['Equation', 'y = x^2 + 5x - 14'], ['x-intercept markers', 'r1 and r2 (values not shown in visual stimulus)']],
+      },
+      ms_geo_9: {
+        kind: 'right-triangle-trig',
+        caption: 'Right triangle trig stimulus',
+        summary: 'Right triangle with legs 6 and 8, hypotenuse 10, and acute angle theta marked opposite the leg of length 6.',
+        headers: ['Side or angle', 'Shown label'],
+        rows: [['Side opposite theta', '6'], ['Side adjacent to theta', '8'], ['Hypotenuse', '10'], ['Trig ratio', 'Not shown in visual stimulus']],
+      },
+      ms_geo_10: {
+        kind: 'cylinder',
+        caption: 'Cylinder dimensions stimulus',
+        summary: 'Cylinder diagram labeled with radius r = 3 cm and height h = 10 cm.',
+        headers: ['Dimension', 'Shown measure'],
+        rows: [['Radius (r)', '3 cm'], ['Height (h)', '10 cm'], ['Volume', 'Not shown in visual stimulus']],
+      },
+    };
+    return Object.prototype.hasOwnProperty.call(MAP, id) ? MAP[id] : null;
   }
 
   function workspaceTypeForPlacementItem(item) {
@@ -2570,6 +2725,7 @@
     routeForPlacementStrand: routeForPlacementStrand,
     computePlacement: computePlacement,
     buildPlacementItemSvg: buildPlacementItemSvg,
+    buildPlacementVisualTable: buildPlacementVisualTable,
     workspaceTypeForPlacementItem: workspaceTypeForPlacementItem,
     buildPlacementDocxModel: buildPlacementDocxModel,
     buildPlacementScoringGuideDocxModel: buildPlacementScoringGuideDocxModel,

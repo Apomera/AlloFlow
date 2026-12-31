@@ -8279,7 +8279,7 @@ function logRun(tele, fun){
   };
   const fast = spot((p, q) => p.v > q.v), last = tele.trace[tele.trace.length - 1], drop = trackAt(track.sCrest).y - fast.y;
   runLog.push({ tele, n: ++runCount, done: tele.status === 'complete', end: { s: last.s, y: last.y, section: rideSectionAt(last.s) },
-    points: JSON.parse(tele.designKey), cars: TRAIN_CARS, mode: design.propulsion.mode, accel: Number(design.propulsion.accel) || 0, friction: tele.fricUsed,
+    points: JSON.parse(tele.designKey, (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v), cars: TRAIN_CARS, mode: design.propulsion.mode, accel: Number(design.propulsion.accel) || 0, friction: tele.fricUsed,
     top: tele.maxV * 3.6, push: tele.maxGV, light: tele.minGV, side: tele.maxLat, air: tele.airtime, time: tele.duration, fun,
     drop, lost: LIFT_V * LIFT_V / (2 * G0) + drop - fast.v * fast.v / (2 * G0), fast, heavy: spot((p, q) => p.g > q.g), soft: spot((p, q) => p.g < q.g) });
   if(runLog.length > RUNS_KEPT) runLog.shift();
@@ -8890,7 +8890,7 @@ function drawTraces(tele){
   const cvH = __clabGet('chH');
   if(cvH && tele.trace[0].y != null){
     const energy = tele.trace.map(p => ({ s: p.s, y: p.y + p.v * p.v / (2 * G0) }));
-    const tallest = tele.trace.reduce((a, b) => b.y > a.y ? b : a), peak = Math.max(...energy.map(p => p.y));
+    const tallest = tele.trace.reduce((a, b) => b.y > a.y ? b : a), peak = energy.reduce((m, p) => (p.y > m ? p.y : m), -Infinity);
     cvH.setAttribute('aria-label', `Track height over the circuit, with total energy height dashed. Highest point ${fmt(tallest.y, 1)} meters. Energy height peaks at ${fmt(peak, 1)} meters and ends at ${fmt(energy[energy.length - 1].y, 1)} meters. Click or drag to inspect; keyboard users can use the ride-position slider.`);
     drawChart(cvH, tele.trace, 'y', 0, Math.ceil(peak) + 2, '#c05fa0', { marks: tele.markSs, ghost: energy, cursorS, cursorValue: cursorPoint ? cursorPoint.y : null, cursorLabel: cursorPoint ? fmt(cursorPoint.y, 1) + ' m' : '', events: [{ s: tallest.s, value: tallest.y, label: fmt(tallest.y, 1) + ' m' }], focusRange });
   }
@@ -10012,7 +10012,7 @@ function updateCurveCircle(){
   lensN.copy(lensU).multiplyScalar(at.kUp / k).addScaledVector(lensS, at.kSide / k).normalize();
   const r = 1 / k;
   lensC.copy(lensP).addScaledVector(lensN, r);
-  curveRing.geometry = curveRings.find(ring => r <= ring.upTo).geo;
+  curveRing.geometry = (curveRings.find(ring => r <= ring.upTo) || curveRings[curveRings.length - 1]).geo;
   curveRing.position.copy(lensC); curveRing.scale.setScalar(r);
   curveRing.quaternion.setFromUnitVectors(LENS_Z, lensS.crossVectors(lensT, lensN).normalize());
   curveSpoke.position.copy(lensP).addScaledVector(lensN, r / 2); curveSpoke.scale.set(1, r, 1);
@@ -11079,7 +11079,7 @@ function answerNext(button){
 }
 let labAnswers = (() => {
   try{
-    const raw = JSON.parse(localStorage.getItem(LAB_KEY) || '{}'), out = {};
+    const raw = JSON.parse(localStorage.getItem(LAB_KEY) || '{}', (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v), out = {};
     for(const { id: q } of [...LAB_QUESTIONS, ...BENCH]) if(raw && typeof raw === 'object' && raw[q] && typeof raw[q] === 'object') {
       out[q] = { matched: raw[q].matched === true, used: raw[q].used === true };
       if(raw[q].again === true) out[q].again = true;
@@ -11112,7 +11112,7 @@ const LAB_REVIEW = {
   ramp: ['Two icy sled runs start and finish at the same places. One is the same slope all the way. The other starts a little steeper and ends flatter. Which is faster?', 'The one that starts steeper', 'The one with the even slope', 'They take the same time', 'It gains speed early and has that speed for the rest of the way, even though its path is longer.']
 };
 const REVIEW_FROM = 3, REVIEW_LONG = 5, review = { list: [], at: -1, right: 0, again: [] };
-const labTitle = id => [...LAB_QUESTIONS, ...BENCH].find(q => q.id === id).title;
+const labTitle = id => ([...LAB_QUESTIONS, ...BENCH].find(q => q.id === id) || {}).title || '';
 function openQuestion(id){
   const card = rootEl.querySelector(`[data-lab-q="${id}"]`);
   card.open = true; showLabResult(card.querySelector('summary'));
@@ -11321,7 +11321,9 @@ function finishQuestion(){
   const q = lab.q, r = lab.results;
   stopRun();
   if(!r) return;
-  const begin = world.g * (analysis.A.h - Math.min(...track.y)) + analysis.A.v ** 2 / 2;
+  let minTrackY = Infinity;
+  for(let i = 0; i < track.y.length; i++) if(track.y[i] < minTrackY) minTrackY = track.y[i];
+  const begin = world.g * (analysis.A.h - minTrackY) + analysis.A.v ** 2 / 2;
   r.lost = r.main.rub / begin;
   const card = rootEl.querySelector(`[data-lab-q="${q.id}"]`), box = card.querySelector('.clab-q-result'), truth = q.truth(r), guess = lab.guess[q.id];
   const matched = guess === truth, g = gText, done = x => x.status === 'complete' ? fmt(x.t, 1) + ' s' : 'got stuck';
@@ -11365,7 +11367,16 @@ let lastRunMotors = null;   // was the last reported ride launched?
 function renderRealCoasters(){
   const box = __clabGet('clab-realBox'), motors = design.propulsion.mode === 'launch';
   const tele = lastTele && lastTele.status === 'complete' && lastTele.designKey === JSON.stringify(design.points) && lastRunMotors === motors ? lastTele : null;
-  const mine = tele && analysis && analysis.B ? { name: 'Your coaster', drop: Math.max(...track.y) - Math.min(...track.y.slice(track.crestIdx)), speed: tele.maxV * 3.6, mine: true, launched: motors } : null;
+  let mineDrop = 0;
+  if(tele && analysis && analysis.B && track && track.y && track.y.length){
+    let maxY = -Infinity, minPostCrestY = Infinity;
+    for(let i = 0; i < track.y.length; i++){
+      if(track.y[i] > maxY) maxY = track.y[i];
+      if(i >= track.crestIdx && track.y[i] < minPostCrestY) minPostCrestY = track.y[i];
+    }
+    mineDrop = maxY - minPostCrestY;
+  }
+  const mine = tele && analysis && analysis.B ? { name: 'Your coaster', drop: mineDrop, speed: tele.maxV * 3.6, mine: true, launched: motors } : null;
   const X = d => 34 + d / 210 * 254, Y = v => 162 - v / 270 * 142;
   let curve = '';
   for(let d = 0; d <= 210; d += 3) curve += (d ? 'L' : 'M') + X(d).toFixed(1) + ' ' + Y(gravityLimit(d)).toFixed(1);
@@ -16410,7 +16421,7 @@ rootEl._lab = {
     const prev = { S: sim.S, cam: camMode };
     sim.S = s; camMode = 'film'; placeTrain(); placeCamera();
     const out = { shot: film.shot, at: camera.position.toArray().map(v => +v.toFixed(2)), near: film.near, fov: camera.fov,
-      room: Math.min(...track.pos.map(p => p.distanceTo(camera.position))) };
+      room: track.pos.reduce((m, p) => { const d = p.distanceTo(camera.position); return d < m ? d : m; }, Infinity) };
     sim.S = prev.S; camMode = prev.cam; placeTrain(); placeCamera();
     return out;
   },

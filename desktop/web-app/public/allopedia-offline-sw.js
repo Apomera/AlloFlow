@@ -13,7 +13,8 @@
   var STUDIO_LANGS = ['en', 'es', 'fr', 'pt', 'ar', 'so'];
   var SUPPORTED_LANGS = ['en', 'es', 'fr', 'pt', 'ar', 'so'];
   var BATCH_SIZE = 6;
-  var MP3_RE = /^allopedia_audio\/([a-z0-9-]+)-(en|es|fr|pt|ar|so)\.mp3$/;
+  var MP3_RE = /^allopedia_audio\/(?:cat-(animals|maine|science|earth-space|biographies|communities|health)-(en|es|fr|pt|ar|so)|([a-z0-9-]+)-(en|es|fr|pt|ar|so)(?:-(title|t[1-4]|g[0-2]|act))?)\.mp3$/;
+  var VALID_CATS = ['animals', 'maine', 'science', 'earth-space', 'biographies', 'communities', 'health'];
   var ID_RE = /^[a-z0-9-]+$/;
 
   var allowedMp3Set = null;
@@ -69,22 +70,48 @@
       byLang[STUDIO_LANGS[i]] = [];
     }
     var set = new Set();
+    var validArticleIds = new Set();
     for (var a = 0; a < manifest.articleIds.length; a++) {
       var id = manifest.articleIds[a];
-      if (typeof id !== 'string' || !ID_RE.test(id)) continue;
-      for (var l = 0; l < STUDIO_LANGS.length; l++) {
-        var code = STUDIO_LANGS[l];
-        var clipKey = id + '-' + code;
-        var fileName = clipKey + '.mp3';
-        if (clips) {
-          if (!own(clips, clipKey)) continue;
-          var entry = clips[clipKey];
-          if (!entry || entry.file !== fileName || entry.articleId !== id || entry.lang !== code) continue;
+      if (typeof id === 'string' && ID_RE.test(id)) validArticleIds.add(id);
+    }
+    if (clips) {
+      var clipKeys = Object.keys(clips);
+      for (var k = 0; k < clipKeys.length; k++) {
+        var entry = clips[clipKeys[k]];
+        if (!entry || typeof entry !== 'object') continue;
+        var eId = entry.articleId;
+        var eCat = entry.category;
+        var eLang = entry.lang;
+        var eFile = entry.file;
+        if (typeof eLang !== 'string' || STUDIO_LANGS.indexOf(eLang) < 0) continue;
+        if (typeof eFile !== 'string') continue;
+        var relPath = 'allopedia_audio/' + eFile;
+        var mFile = MP3_RE.exec(relPath);
+        if (!mFile) continue;
+        if (mFile[1]) {
+          // Category clip: cat-<category>-<lang>.mp3
+          if (typeof eCat !== 'string' || VALID_CATS.indexOf(eCat) < 0 || mFile[1] !== eCat || mFile[2] !== eLang) continue;
+        } else {
+          // Article clip: <articleId>-<lang>(-<section>)?.mp3
+          if (typeof eId !== 'string' || !validArticleIds.has(eId) || mFile[3] !== eId || mFile[4] !== eLang) continue;
         }
-        var rel = 'allopedia_audio/' + fileName;
-        if (!set.has(rel)) {
-          set.add(rel);
-          byLang[code].push(rel);
+        if (!set.has(relPath)) {
+          set.add(relPath);
+          byLang[eLang].push(relPath);
+        }
+      }
+    } else {
+      for (var ai = 0; ai < manifest.articleIds.length; ai++) {
+        var artId = manifest.articleIds[ai];
+        if (typeof artId !== 'string' || !ID_RE.test(artId)) continue;
+        for (var l = 0; l < STUDIO_LANGS.length; l++) {
+          var code = STUDIO_LANGS[l];
+          var rel = 'allopedia_audio/' + artId + '-' + code + '.mp3';
+          if (!set.has(rel)) {
+            set.add(rel);
+            byLang[code].push(rel);
+          }
         }
       }
     }
@@ -171,7 +198,7 @@
           }
           var m = MP3_RE.exec(rel);
           if (m) {
-            var code = m[2];
+            var code = m[2] || m[4];
             audioByLang[code] = (audioByLang[code] || 0) + 1;
           }
         }

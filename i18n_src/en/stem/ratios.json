@@ -1674,6 +1674,10 @@
     "gr_c_out": "Take gear C out",
     "gr_c_in": "Put gear C in",
     "gr_dots_note": "The painted dots are covered while the gears turn. They show again after step 3.",
-    "gr_rule": "Teeth of A × turns of A = teeth of B × turns of B: {ta} × {n} = {tb} × {nb}. The teeth are {p} to {q}, so the turns are {q} to {p}. More teeth, fewer turns."
+    "gr_rule": "Teeth of A × turns of A = teeth of B × turns of B: {ta} × {n} = {tb} × {nb}. The teeth are {p} to {q}, so the turns are {q} to {p}. More teeth, fewer turns.",
+    "export_lab_sheet_aria": "Export printable zero-PII Ratios & Proportions Lab Sheet HTML",
+    "export_lab_sheet": "Lab Sheet (.html)",
+    "sr_sheet_exported": "Exported printable zero-PII Ratios Lab Sheet (.html).",
+    "toast_sheet_exported": "Ratios Lab Sheet (.html) downloaded"
   }
 }

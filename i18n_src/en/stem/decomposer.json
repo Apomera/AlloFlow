@@ -212,6 +212,10 @@
     "study_2d": "2D schematic",
     "study_views": "Molecular structure views",
     "study_3d": "3D molecule",
-    "study_compare": "Compare"
+    "study_compare": "Compare",
+    "export_lab_sheet_aria": "Export printable zero-PII Material Decomposer Lab Sheet HTML",
+    "export_lab_sheet": "Lab Sheet (.html)",
+    "sr_sheet_exported": "Exported printable zero-PII Material Decomposer Lab Sheet (.html).",
+    "toast_sheet_exported": "Material Decomposer Lab Sheet (.html) downloaded"
   }
 }

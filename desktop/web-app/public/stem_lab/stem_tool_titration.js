@@ -7456,7 +7456,7 @@ if (!safetyChecked) {
     return React.createElement("div", {
       "data-titration-cvd-legend": "1",
       role: "note",
-      "aria-label": "Okabe-Ito colorblind-safe pH indicator key with numeric and pattern cues",
+      "aria-label": __alloT('stem.titration.cvd_legend_aria', "Okabe-Ito colorblind-safe pH indicator key with numeric and pattern cues"),
       className: "flex flex-wrap items-center gap-1.5 mt-2 px-3 py-2 rounded-xl border border-sky-400/50 bg-slate-950/80 text-xs"
     },
       React.createElement("span", { className: "font-black text-sky-200 mr-1" },
@@ -8339,7 +8339,7 @@ return React.createElement("div", {
       return React.createElement("div", {
         "data-titration-cvd-legend": "1",
         role: "note",
-        "aria-label": "Okabe-Ito colorblind-safe pH indicator key with numeric and pattern cues",
+        "aria-label": __alloT('stem.titration.cvd_legend_aria', "Okabe-Ito colorblind-safe pH indicator key with numeric and pattern cues"),
         className: "flex flex-wrap items-center gap-1.5 mt-3 pt-2.5 border-t border-sky-400/35 text-xs"
       },
         React.createElement("span", { className: "font-black text-sky-200 mr-1" },

@@ -25683,7 +25683,7 @@
     "copy_draft": "Copier mon brouillon",
     "copy_draft_aria": "Copier mon brouillon terminé",
     "copy_draft_title": "Copier votre texte terminé",
-    "crisis_support": "Si vous traversez une période difficile, parlez à un adulte de confiance ou appelez/textez le 988.",
+    "crisis_support": "Il semble que vous traversiez un moment difficile. Parlez à un adulte de confiance, à un conseiller scolaire, ou appelez/envoyez un SMS au 988 (ligne prévention suicide et crise) ou envoyez HOME par SMS au 741741 (Crisis Text Line).",
     "dictate_response": "Dicter la réponse",
     "draft_copied_sr": "Brouillon copié dans le presse-papiers.",
     "feedback_ai_unavailable": "La rétroaction IA sur le brouillon est indisponible.",

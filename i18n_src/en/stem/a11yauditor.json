@@ -447,6 +447,9 @@
     "read_letter_aloud_aria": "Read barrier notice letter aloud",
     "badges_repair_mastery": "🛠️ Repair Studio Mastery: {done}/{total} WCAG missions repaired",
     "badges_open_repair_studio": "Open Repair Studio",
-    "wcag22_expand": "Expand guide ▾"
+    "wcag22_expand": "Expand guide ▾",
+    "html_report_exported_sr": "Downloaded printable Accessibility Audit Report (.html).",
+    "export_report_html_aria": "Export Accessibility Audit Report as printable HTML",
+    "export_report_html": "Export Report (.html)"
   }
 }

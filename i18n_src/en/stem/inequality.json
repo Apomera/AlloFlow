@@ -494,6 +494,9 @@
     "path_represent": "Represent",
     "path_represent_detail": "Graph boundary and solution region.",
     "path_justify": "Justify",
-    "path_justify_detail": "Explain inclusion and direction."
+    "path_justify_detail": "Explain inclusion and direction.",
+    "sr_sheet_exported": "Exported printable zero-PII Inequality Grapher Lab Sheet HTML.",
+    "export_lab_sheet_aria": "Export printable zero-PII Inequality Lab Sheet HTML",
+    "export_lab_sheet": "Lab Sheet"
   }
 }

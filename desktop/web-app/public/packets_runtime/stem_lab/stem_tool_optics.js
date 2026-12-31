@@ -37058,7 +37058,7 @@ null
     try {
       var s = String(text).replace(/\s+/g, '');
       if (s.length > 12000 || s.slice(0, 4) !== 'LT1.') return null;
-      var raw = _opsPlain(JSON.parse(atob(s.slice(4)))), pieces = optCleanAll(raw.p).slice(0, OPT_MAX_PIECES);
+      var raw = _opsPlain(JSON.parse(atob(s.slice(4)), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; })), pieces = optCleanAll(raw.p).slice(0, OPT_MAX_PIECES);
       return pieces.length ? { pieces: pieces.map(function (p) { p.fixed = false; return p; }), around: ['air', 'water', 'oil'].indexOf(raw.a) !== -1 ? raw.a : 'air', ghosts: raw.g === 1 } : null;
     } catch (e) { return null; }
   }

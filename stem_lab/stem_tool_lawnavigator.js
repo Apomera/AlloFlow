@@ -619,11 +619,41 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('lawNavigator')
       // remount when `view` changes, so a hook placed below the loading / home /
       // compare / doc returns changed the hook count whenever the reader reached
       // or left a section ("Rendered more hooks than during the previous render").
-      // liveCan is the section screen's canLive, derived from the same manifest
-      // entry so the deps keep their meaning. The body runs after render, when
-      // the section branch below has set smeta / liveKey for refreshLive.
-      var liveDocMeta = manifest ? (manifest.documents || []).filter(function(x) { return x.slug === activeSlug; })[0] : null;
-      var liveCan = !!(liveDocMeta && liveDocMeta.cfrPart);
+      // Keep smeta / cachedSec / liveKey / refreshLive / usingLive / sec in scope
+      // above the hooks and readingControls() so they are never referenced before
+      // initialization across early screen returns.
+      var docsMeta = (manifest && Array.isArray(manifest.documents)) ? manifest.documents : [];
+      var smeta = docsMeta.filter(function(x) { return x.slug === activeSlug; })[0];
+      var sdoc2 = activeSlug ? _docs[activeSlug] : null;
+      var cachedSec = sdoc2 ? (sdoc2.sections || []).filter(function(s) { return s.number === activeSection; })[0] : null;
+      var canLive = !!(smeta && smeta.cfrPart);
+      var liveKey = canLive ? (smeta.cfrPart + '#' + activeSection) : '';
+      function refreshLive(force) {
+        if (!canLive || !activeSection) return;
+        var targetSection = activeSection;
+        var reqId = ++liveReqRef.current;
+        if (force) { delete _liveSections[liveKey]; delete _liveFailed[liveKey]; }
+        if (_liveSections[liveKey]) {
+          setLive({ status: 'live', section: targetSection, sec: _liveSections[liveKey], err: '' });
+          return;
+        }
+        if (!force && _liveFailed[liveKey]) {
+          setLive({ status: 'failed', section: targetSection, sec: null, err: _liveFailed[liveKey] });
+          return;
+        }
+        setLive({ status: 'checking', section: targetSection, sec: null, err: '' });
+        fetchLiveSection(smeta.cfrPart, targetSection).then(function(sec) {
+          if (!mountedRef.current || liveReqRef.current !== reqId) return;
+          setLive({ status: 'live', section: targetSection, sec: sec, err: '' });
+          announceToSR(__alloT('stem.lawNav.live_ok_sr', 'Current text loaded from eCFR.'));
+        }).catch(function(e) {
+          _liveFailed[liveKey] = String(e.message || e);
+          if (!mountedRef.current || liveReqRef.current !== reqId) return;
+          setLive({ status: 'failed', section: targetSection, sec: null, err: String(e.message || e) });
+        });
+      }
+      var usingLive = live.status === 'live' && live.section === activeSection && live.sec;
+      var sec = usingLive ? live.sec : cachedSec;
       React.useEffect(function() {
         if (!manifest) return;
         var allDocs = manifest.documents || [];
@@ -637,10 +667,10 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('lawNavigator')
         }
       }, [manifest, view, activeSlug]);
       React.useEffect(function() {
-        if (view !== 'section' || !liveCan || !activeSection) return;
+        if (view !== 'section' || !canLive || !activeSection) return;
         if (live.section === activeSection && (live.status === 'live' || live.status === 'checking')) return;
         refreshLive(false);
-      }, [view, activeSlug, activeSection, liveCan]);
+      }, [view, activeSlug, activeSection, canLive]);
 
       // ── Reading supports ──────────────────────────────────────────────────
       // This is the densest prose in the whole platform and it was the only
@@ -1127,7 +1157,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('lawNavigator')
         );
       }
 
-      var docsMeta = Array.isArray(manifest.documents) ? manifest.documents : [];
+      // docsMeta is hoisted above hooks so smeta/sec/refreshLive stay in scope.
       var federalDocs = docsMeta.filter(function(x) { return x.jurisdiction === 'federal'; });
       var stateDocs = docsMeta.filter(function(x) { return x.jurisdiction !== 'federal'; });
       var baseTelemetryPills = [
@@ -1387,44 +1417,8 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('lawNavigator')
       }
 
       // ─────────────── SECTION (full verbatim text) ───────────────
-      var smeta = docsMeta.filter(function(x) { return x.slug === activeSlug; })[0];
-      var sdoc2 = _docs[activeSlug];
-      var cachedSec = sdoc2 ? (sdoc2.sections || []).filter(function(s) { return s.number === activeSection; })[0] : null;
-
-      // Live-first: if this document is an eCFR part, ask the publisher for
-      // the current text of THIS section. The cached copy renders meanwhile
-      // and remains the fallback if the fetch fails.
-      var canLive = !!(smeta && smeta.cfrPart);
-      var liveKey = canLive ? (smeta.cfrPart + '#' + activeSection) : '';
-      function refreshLive(force) {
-        if (!canLive || !activeSection) return;
-        var targetSection = activeSection;
-        var reqId = ++liveReqRef.current;
-        if (force) { delete _liveSections[liveKey]; delete _liveFailed[liveKey]; }
-        if (_liveSections[liveKey]) {
-          setLive({ status: 'live', section: targetSection, sec: _liveSections[liveKey], err: '' });
-          return;
-        }
-        if (!force && _liveFailed[liveKey]) {
-          setLive({ status: 'failed', section: targetSection, sec: null, err: _liveFailed[liveKey] });
-          return;
-        }
-        setLive({ status: 'checking', section: targetSection, sec: null, err: '' });
-        fetchLiveSection(smeta.cfrPart, targetSection).then(function(sec) {
-          if (!mountedRef.current || liveReqRef.current !== reqId) return;
-          setLive({ status: 'live', section: targetSection, sec: sec, err: '' });
-          announceToSR(__alloT('stem.lawNav.live_ok_sr', 'Current text loaded from eCFR.'));
-        }).catch(function(e) {
-          _liveFailed[liveKey] = String(e.message || e);
-          if (!mountedRef.current || liveReqRef.current !== reqId) return;
-          setLive({ status: 'failed', section: targetSection, sec: null, err: String(e.message || e) });
-        });
-      }
-      // (The effect that calls refreshLive(false) on opening a section sits with
-      // the other hooks above the early returns.)
-
-      var usingLive = live.status === 'live' && live.section === activeSection && live.sec;
-      var sec = usingLive ? live.sec : cachedSec;
+      // smeta, sdoc2, cachedSec, canLive, liveKey, refreshLive, usingLive, and
+      // sec are computed above the hooks / early screen returns.
 
       function explainSection() {
         if (!sec || !callGemini || ai.busy) return;
@@ -1682,7 +1676,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('lawNavigator')
           return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>';
         }).join('');
         var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
-          '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'">' +
+          '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'; object-src \'none\'">' +
           '<meta name="referrer" content="no-referrer"><title>Education Law Navigator Study Sheet</title>' +
           '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:780px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#3730a3;margin:0 0 6px;}h2{color:#4338ca;margin:18px 0 6px;font-size:16px;}.idbar{display:flex;flex-wrap:wrap;gap:14px;border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;margin:12px 0;font-size:13px;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#eef2ff;}.box{border:1.5px solid #4f46e5;border-radius:8px;padding:12px;background:#eef2ff;margin-top:14px;}@media print{body{margin:0;}}@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;}}@media (forced-colors: active){.box,.idbar,th,td{border-color:CanvasText;}}</style></head><body><main>' +
           '<h1>AlloFlow Education Law Navigator Lab Sheet</h1>' +

@@ -145,9 +145,9 @@ describe('Wave 13 Offline AAC static invariants, CSP, a11y, US spelling, and sit
     // Exact file count & MB estimate check
     const refs = [...html.matchAll(/<(?:script|link)\b[^>]*?\s(?:src|href)="([^"]+)"/gi)].map((m) => m[1]);
     const loadedFiles = ['packets-aac.html', ...refs];
-    // 2026-12-28: 18 -> 20 files after adding packets_studio_helpers.js + packets_voice_engine.js
-    expect(loadedFiles.length).toBe(20);
-    expect(html).toContain('<span id="file-count">twenty</span>');
+    // 2026-12-31: 20 -> 23 files after adding packets_guided_reader.js + packets_teacher_drafts.js + packets_aac_audio_bank.js
+    expect(loadedFiles.length).toBe(23);
+    expect(html).toContain('<span id="file-count">twenty-three</span>');
     const totalBytes = loadedFiles.reduce((sum, f) => sum + fs.statSync(path.join(ROOT, f)).size, 0);
     const actualMb = totalBytes / (1024 * 1024);
     const mbMatch = html.match(/about\s+([0-9.]+)\s+MB/i);

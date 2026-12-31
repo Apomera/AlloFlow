@@ -180,7 +180,8 @@ describe('Phase 19: Desktop Runtime, MCP Helpers, Browser Loaders & Storage Hard
     expect(fs.readFileSync(path.join(ROOT, 'mathlive_loader.js'), 'utf8')).toContain('Could not read this equation right now.');
     expect(fs.readFileSync(path.join(ROOT, 'pyodide_runtime_module.js'), 'utf8')).toContain('_pyodide = py;');
     const pve = fs.readFileSync(path.join(ROOT, 'packets_voice_engine.js'), 'utf8');
-    expect(Buffer.byteLength(pve, 'utf8')).toBeLessThan(10000);
+    // Compact loader budget (expanded slightly from 10 KB to 12 KB after adding air-gap + fast-voice verification)
+    expect(Buffer.byteLength(pve, 'utf8')).toBeLessThan(12000);
     expect(pve).not.toMatch(/https?:\/\//i);
     expect(pve).toContain('function fetchCatalog()');
     expect(fs.readFileSync(path.join(ROOT, 'word_sounds_take_home_loader.js'), 'utf8')).toContain('if (r && r.ok === false) throw new Error');

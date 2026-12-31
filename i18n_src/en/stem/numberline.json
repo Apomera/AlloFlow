@@ -1448,6 +1448,10 @@
     "fd_cmp_prompt": "Choose a sign to compare the marker with the second value.",
     "fd_cmp_reveal": "Show the comparison",
     "fd_cmp_shown": "Worked comparison · no points",
-    "fd_cmp_type": "Enter a decimal or a fraction between {min} and {max}, including the endpoints."
+    "fd_cmp_type": "Enter a decimal or a fraction between {min} and {max}, including the endpoints.",
+    "export_sheet_aria": "Export Number Line Lab Sheet as printable HTML",
+    "sheet_exported_sr": "Downloaded printable Number Line Lab Sheet (.html).",
+    "sheet_exported_toast": "Number Line Lab Sheet (.html) downloaded",
+    "export_sheet_btn": "Export Lab Sheet (.html)"
   }
 }

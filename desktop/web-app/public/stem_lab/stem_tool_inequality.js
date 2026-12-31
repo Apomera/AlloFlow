@@ -5655,7 +5655,7 @@ window.StemLab = window.StemLab || {
           document.body.appendChild(a);
           a.click();
           document.body.removeChild(a);
-          URL.revokeObjectURL(url);
+          setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
           if (typeof announceToSR === 'function') announceToSR(__alloT('stem.inequality.sr_sheet_exported', 'Exported printable zero-PII Inequality Grapher Lab Sheet HTML.'));
         } catch (_) {}
       };

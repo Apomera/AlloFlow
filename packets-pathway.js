@@ -1684,6 +1684,7 @@
       icon.setAttribute('width', '18');
       icon.setAttribute('height', '18');
       icon.setAttribute('aria-hidden', 'true');
+      icon.setAttribute('focusable', 'false');
       var path = document.createElementNS(ns, 'path');
       path.setAttribute('fill', 'none');
       path.setAttribute('stroke', 'currentColor');
@@ -3173,6 +3174,7 @@
         icon.setAttribute('class', 'pw-pic-svg pw-extra-picture');
         icon.setAttribute('viewBox', '0 0 100 100');
         icon.setAttribute('aria-hidden', 'true');
+        icon.setAttribute('focusable', 'false');
         var use = document.createElementNS(space, 'use');
         use.setAttribute('href', 'packets_pathway_word_pictures.svg' + '#' + picture);
         use.setAttribute('width', '100');
@@ -3187,6 +3189,7 @@
         svg.setAttribute('viewBox', '0 0 64 64');
         svg.setAttribute('class', 'pw-pic-svg');
         svg.setAttribute('aria-hidden', 'true');
+        svg.setAttribute('focusable', 'false');
         var bgRect = document.createElementNS(ns, 'rect');
         bgRect.setAttribute('width', '64');
         bgRect.setAttribute('height', '64');
@@ -7302,6 +7305,7 @@
       var svg = document.createElementNS(NS, 'svg');
       svg.setAttribute('viewBox', '0 0 ' + total + ' ' + total);
       svg.setAttribute('role', 'img');
+      svg.setAttribute('focusable', 'false');
       svg.setAttribute('aria-label', ariaLabel || 'Offline vector QR code for Guided Reading Pathway');
       svg.setAttribute('shape-rendering', 'crispEdges');
       svg.setAttribute('class', 'pw-assign-qr-svg');

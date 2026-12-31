@@ -110,4 +110,71 @@ describe('STEM focus-indicator contrast', () => {
     }
     expect(failures).toEqual([]);
   });
+
+  it('keeps standalone STEM host Calculus pills readable, hides closed More menus, and enforces WCAG 2.2 target sizes', () => {
+    const utilsCss = readFileSync(resolve(process.cwd(), 'packets-stem-utils.css'), 'utf8');
+    expect(utilsCss).toContain('.bg-white\\/15');
+    expect(utilsCss).toContain('.bg-white\\/20');
+    expect(utilsCss).toContain('.bg-white\\/25');
+    expect(utilsCss).toContain('.bg-white\\/85');
+    expect(utilsCss).toContain('.hover\\:bg-white\\/25:hover');
+    expect(utilsCss).toContain('.border-sky-300\\/60');
+
+    const hostCss = readFileSync(resolve(process.cwd(), 'packets-stem-host.css'), 'utf8');
+    expect(hostCss).toContain('button[class*="bg-white/15"]');
+    expect(hostCss).toMatch(/\.stem-host-more:not\(\[open\]\)\s*>\s*\.stem-host-more-panel\s*\{\s*display:\s*none\b/);
+    expect(hostCss).toContain('inset-inline: 12px;');
+    expect(hostCss).toMatch(/#stem-standalone-root\s+input\[type="range"\]\s*\{[^}]*min-height:\s*2\.25rem/);
+    expect(hostCss).toMatch(/#stem-standalone-root\s+input\[type="checkbox"\][\s\S]*?min-height:\s*24px/);
+    expect(hostCss).toContain('--gc-button-bg: #1e293b;');
+    expect(hostCss).toContain('--gc-accent-soft: #000000;');
+    expect(hostCss).toContain('#dna-reference-summary-label');
+
+    const hostJs = readFileSync(resolve(process.cwd(), 'packets-stem-host.js'), 'utf8');
+    expect(hostJs).toContain("getAttribute('data-udl-hc') === '1'");
+    expect(hostJs).toContain("getAttribute('data-udl-warm') === '1'");
+  });
+
+  it('guards Forced Colors on standalone STEM labs, Dark-OS Warm Paper tokens, and 320px Large+Wide grids', () => {
+    const hostCss = readFileSync(resolve(process.cwd(), 'packets-stem-host.css'), 'utf8');
+    expect(hostCss).toContain('.stem-standalone-stage #stem-standalone-root');
+    expect(hostCss).toContain('background: ButtonFace !important;');
+    expect(hostCss).toContain(':root[data-udl-warm="1"] .stem-host-bar');
+
+    expect(readFileSync(resolve(process.cwd(), 'packets-class.css'), 'utf8')).toContain('minmax(min(100%, 17rem), 1fr)');
+    expect(readFileSync(resolve(process.cwd(), 'packets-my-progress.css'), 'utf8')).toContain('minmax(min(100%, 15.5rem), 1fr)');
+
+    for (const file of [
+      'packets.css', 'packets-reading-plan.css', 'packets-rti.css', 'packets-math-routines.css', 'packets-vpat.css',
+      'packets-coord-teach.css', 'packets-data-teach.css', 'packets-desk-cards.css', 'packets-geom-teach.css',
+      'packets-math-secondary.css', 'packets-ratio-teach.css', 'packets-teach-studio.css',
+    ]) {
+      const css = readFileSync(resolve(process.cwd(), file), 'utf8');
+      expect(css, file).toContain(':not([data-udl-warm="1"]):not([data-udl-hc="1"])');
+    }
+
+    const utilsCss = readFileSync(resolve(process.cwd(), 'packets-stem-utils.css'), 'utf8');
+    expect(utilsCss).toContain(':where(:root[data-udl-warm="1"] #stem-standalone-root) .text-slate-500');
+    expect(readFileSync(resolve(process.cwd(), 'packets-math-pathway.css'), 'utf8')).toContain('.fb-part:focus-visible');
+    expect(readFileSync(resolve(process.cwd(), 'packets-page.js'), 'utf8')).toContain("foldEl.addEventListener('keydown'");
+    expect(readFileSync(resolve(process.cwd(), 'packets-vpat.js'), 'utf8')).toContain('data-vpat-menu-wired');
+
+    // Wave G: Verdana 320px guards, Dark-OS STEM print reset, SR quiet mode, and visual-model disclosures
+    expect(readFileSync(resolve(process.cwd(), 'packets-desk-cards.css'), 'utf8')).toContain('.dc-zen-inline');
+    expect(readFileSync(resolve(process.cwd(), 'packets-district-setup.css'), 'utf8')).toContain('.actions .btn { max-width: 100%; overflow-wrap: anywhere; }');
+    expect(readFileSync(resolve(process.cwd(), 'packets-week-planner.css'), 'utf8')).toContain('#wk-family-lang');
+    expect(hostCss).toContain(':root #stem-standalone-root#stem-standalone-root#stem-standalone-root :not(svg):not(svg *):not(canvas)');
+    for (const file of ['packets-cat.js', 'packets-check.js', 'packets-projector.js', 'packets-qr.js', 'packets-sound-check.js', 'packets-stem-host.js', 'packets-try.js', 'packets-typing.js', 'packets_lesson_block.js']) {
+      expect(readFileSync(resolve(process.cwd(), file), 'utf8'), file).toContain('isScreenReaderQuiet');
+    }
+    expect(readFileSync(resolve(process.cwd(), 'packets_teach_studio_core.js'), 'utf8')).toContain('mountVisualModelDisclosure');
+
+    // Wave H: 90/90 HTML landmark/modal completeness & Word Sounds Escape dismissal
+    const classHtml = readFileSync(resolve(process.cwd(), 'packets-class.html'), 'utf8');
+    expect(classHtml).toContain('<main class="wrap wrap-narrow classroom" id="main" tabindex="-1">');
+    expect(classHtml).toContain('<dialog id="practice-backup" aria-modal="true"');
+    expect(classHtml).toContain('<dialog id="scan" aria-modal="true"');
+    expect(readFileSync(resolve(process.cwd(), 'packets-results.html'), 'utf8')).toContain('<dialog id="results-vault-dialog" aria-modal="true"');
+    expect(readFileSync(resolve(process.cwd(), 'word_sounds_take_home_loader.js'), 'utf8')).toContain("else if (!e.repeat && /^Esc/.test(String(e.key || '')) && !panel.hidden) { back(); }");
+  });
 });

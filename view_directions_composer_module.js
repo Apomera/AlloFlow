@@ -1253,6 +1253,13 @@ function DirectionsSequenceEditor({ sequence, tr, paused, onOrder }) {
       className: "mb-2 block min-h-11 w-full rounded-lg border border-slate-400 bg-white px-2 text-slate-900",
       value: search,
       onChange: (e) => setSearch(e.target.value),
+      onKeyDown: (e) => {
+        if (e.key === "Escape" && search && !e.isComposing) {
+          e.preventDefault();
+          e.stopPropagation();
+          setSearch("");
+        }
+      },
       "aria-label": tr("resource_nav.find_resource", "Find a resource"),
       placeholder: tr("resource_nav.find_resource", "Find a resource")
     }

@@ -320,7 +320,7 @@
     var cue = hasNums
       ? ('Start at ' + String(a).replace('-', MINUS) + ', move ' + (op === 'sub' ? (b >= 0 ? 'left ' + b : 'right ' + Math.abs(b)) : (b >= 0 ? 'right ' + b : 'left ' + Math.abs(b))))
       : (op === 'mul' || op === 'div' ? 'Same signs -> +, different signs -> ' + MINUS : 'Use 0 as your landmark');
-    var out = ['<svg class="aid-svg" viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" role="img" aria-label="Signed integer number line: ' + escHtml(cue) + '">'];
+    var out = ['<svg class="aid-svg" viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" role="img" focusable="false" aria-label="Signed integer number line: ' + escHtml(cue) + '">'];
     out.push('<text x="' + (w / 2).toFixed(1) + '" y="10" text-anchor="middle" font-size="8.2" fill="#000000">' + escHtml(cue) + '</text>');
     out.push('<line x1="' + x0 + '" y1="' + yLine + '" x2="' + x1 + '" y2="' + yLine + '" stroke="#000000" stroke-width="1.4"/>');
     out.push('<path d="M ' + (x0 + 4) + ' ' + (yLine - 3) + ' L ' + x0 + ' ' + yLine + ' L ' + (x0 + 4) + ' ' + (yLine + 3) + '" fill="none" stroke="#000000" stroke-width="1.2"/>');
@@ -354,7 +354,7 @@
     while ((m = re.exec(String(expr || ''))) !== null && fracs.length < 2) {
       fracs.push({ n: Number(m[1].replace(/\u2212/g, '-')), d: Number(m[2]), raw: m[1].replace('-', MINUS) + '/' + m[2] });
     }
-    var out = ['<svg class="aid-svg" viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" role="img" aria-label="Monochrome fraction bar model for ' + escHtml(expr) + '">'];
+    var out = ['<svg class="aid-svg" viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" role="img" focusable="false" aria-label="Monochrome fraction bar model for ' + escHtml(expr) + '">'];
     out.push('<text x="' + (bx + bw / 2).toFixed(1) + '" y="9" text-anchor="middle" font-size="7.8" fill="#000000">1 whole (align equal-size parts)</text>');
     var drawBar = function (y, f) {
       var parts = Math.max(1, Math.min(f.d, 12));
@@ -391,7 +391,7 @@
     ];
     var ox = 22, oy = 16, rowH = 15;
     var totalW = cols.reduce(function (s, c) { return s + c.w; }, 0);
-    var out = ['<svg class="aid-svg" viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" role="img" aria-label="Decimal place-value alignment grid for ' + escHtml(expr) + '">'];
+    var out = ['<svg class="aid-svg" viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" role="img" focusable="false" aria-label="Decimal place-value alignment grid for ' + escHtml(expr) + '">'];
     out.push('<text x="' + (w / 2).toFixed(1) + '" y="10" text-anchor="middle" font-size="8" fill="#000000">Line up decimal points by place value</text>');
     var x = ox;
     for (var ci = 0; ci < cols.length; ci++) {
@@ -417,7 +417,7 @@
     var parts = String(expr || '').split('=');
     var lhs = parts[0] ? parts[0].trim().slice(0, 18) : String(expr || '').trim().slice(0, 18);
     var rhs = parts[1] ? parts[1].trim().slice(0, 18) : '?';
-    var out = ['<svg class="aid-svg" viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" role="img" aria-label="Equation balance scale: ' + escHtml(lhs) + ' equals ' + escHtml(rhs) + '">'];
+    var out = ['<svg class="aid-svg" viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" role="img" focusable="false" aria-label="Equation balance scale: ' + escHtml(lhs) + ' equals ' + escHtml(rhs) + '">'];
     out.push('<text x="' + (w / 2).toFixed(1) + '" y="10" text-anchor="middle" font-size="7.8" fill="#000000">Keep both sides equal to isolate the unknown</text>');
     out.push('<rect x="16" y="16" width="76" height="20" rx="2" fill="#ffffff" stroke="#000000" stroke-width="1.2"/>');
     out.push('<text x="54" y="29" text-anchor="middle" font-size="9.5" font-weight="700" fill="#000000">' + escHtml(lhs) + '</text>');
@@ -2801,6 +2801,7 @@
     }
 
     var table = el('table', 'paper-ccc');
+    table.setAttribute('aria-label', recallSheet ? 'Math recall practice items' : 'Cover, copy, and compare math practice items');
     var thead = el('thead'), headRow = el('tr');
     (recallSheet
       ? [['No.', 'pc-n'], ['Answer from memory', 'pc-try'], ['Write again if needed', 'pc-fix']]
@@ -3363,7 +3364,7 @@
       '<tr><td>Applies the inverse step to only one side of an equation</td><td>Sketch a balance scale, record the same operation under both sides, and substitute the answer back to verify.</td></tr>'
     ) : '';
     var fixTable = '<div class="box" data-routine-fixes><strong>Quick fixes by error pattern</strong>' +
-      '<table class="fix-tbl"><thead><tr><th>If the student...</th><th>What to say and do</th></tr></thead><tbody>' +
+      '<table class="fix-tbl" aria-label="Quick fixes by math error pattern"><thead><tr><th scope="col">If the student...</th><th scope="col">What to say and do</th></tr></thead><tbody>' +
       '<tr><td>Mixes up the sign (adds instead of multiplies, or adds instead of subtracts)</td><td>Point to the sign, name it aloud (&ldquo;times means equal groups&rdquo;), and draw the first group together.</td></tr>' +
       '<tr><td>Is off by 1 while counting</td><td>Slow down; touch each dot or hop once and group dots by 5s before recounting.</td></tr>' +
       '<tr><td>Drifts while skip-counting</td><td>Anchor on a friendly landmark (5 groups or 10 groups) and adjust up or down from there.</td></tr>' +
@@ -3397,7 +3398,7 @@
       : '';
     return '<!doctype html>\n<html lang="en"' + (routineCvd ? ' data-cvd-palette="okabe-ito"' : '') + '>\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
       '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'">\n' +
-      '<title>' + escHtml('Teacher routine: ' + title) + '</title>\n<style>' + css + '</style>\n</head>\n<body>\n' +
+      '<title>' + escHtml('Teacher routine: ' + title) + '</title>\n<style>' + css + '</style>\n</head>\n<body>\n<main>\n' +
       '<h1>Teacher routine for a missed fact</h1>\n' +
       '<p class="sub">' + escHtml(title) + '. For the adult. Not for the student to read.</p>\n' +
       '<p class="screen">To print this page, use Print in your browser&rsquo;s menu.</p>\n' +
@@ -3410,7 +3411,7 @@
       (o.cardOn ? ' Common mistakes get a short explanation. After 3 misses the file models the fact.' : '') + '</p>\n' +
       '<h2>The facts in this file</h2>\n' +
       '<p class="sub">Circle + for an independent answer or \u2212 for a miss. Write P for prompted, C for corrected, R for later recall or T for transfer.</p>\n' +
-      '<ul class="facts" data-routine-facts>\n' + rows.join('\n') + '\n</ul>\n</body>\n</html>\n';
+      '<ul class="facts" data-routine-facts>\n' + rows.join('\n') + '\n</ul>\n</main>\n</body>\n</html>\n';
   }
   window.AlloMathWorksheet.buildMathRoutineHtml = buildMathRoutineHtml;
   window.AlloMathWorksheet.routineFacts = routineFacts;

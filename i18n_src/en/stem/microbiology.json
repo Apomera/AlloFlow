@@ -2153,6 +2153,7 @@
     "study_leg_sens": "Sensitive colony (dome)",
     "study_leg_res": "Resistant colony (crystal)",
     "study_leg_empty": "Unoccupied site",
-    "study_leg_zone": "Exposure zone"
+    "study_leg_zone": "Exposure zone",
+    "cvd_legend_aria": "Okabe-Ito Gram stain and bacterial colony key with shape and label cues"
   }
 }

@@ -1234,6 +1234,10 @@
     "free_board_view_aria": "Board view",
     "free_lab_menu_aria": "Lab menu",
     "free_workspace_aria": "Circuit Builder · Free build",
-    "free_lab_tools_aria": "Lab tools"
+    "free_lab_tools_aria": "Lab tools",
+    "cvd_on_sr": "Okabe-Ito colorblind-safe resistor band and polarity cues enabled.",
+    "cvd_off_sr": "Standard circuit color palette restored.",
+    "cvd_palette_btn": "Colorblind Palette",
+    "cvd_legend_aria": "Okabe-Ito resistor color band digits and polarity symbol key"
   }
 }

@@ -6,12 +6,13 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#f9f8f2">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; worker-src 'self'; base-uri 'none'; frame-src 'none'; form-action 'none'; media-src 'self' blob:; img-src data:; style-src 'sha256-__CSS_HASH__'; script-src 'sha256-__JS_HASH__'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; worker-src 'self'; base-uri 'none'; frame-src 'none'; form-action 'none'; object-src 'none'; media-src 'self' blob:; img-src data:; style-src 'sha256-__CSS_HASH__'; script-src 'sha256-__JS_HASH__'">
   <meta name="description" content="Start learning while you wait. Guided English and adult skills practice in 16 languages, with audio, pictures and optional offline downloads.">
   <title>Start learning while you wait · AlloFlow Learning Lab</title>
   <style>__CSS__</style>
 </head>
 <body>
+  <a class="skip" href="#stage">Skip to main content</a>
   <header id="mast"></header>
   <main id="stage" tabindex="-1">
     <noscript><h1>AlloFlow Learning Lab</h1>Open this page in a browser with JavaScript enabled.</noscript>
@@ -19,7 +20,7 @@
   <footer id="foot"><a href="./pae-library.html">Full study library</a></footer>
   <div id="announcer" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
   <div id="message" role="alert" hidden></div>
-  <input type="file" id="backup-file" accept=".json,application/json" hidden>
+  <input type="file" id="backup-file" accept=".json,application/json" hidden aria-hidden="true" tabindex="-1">
   <script type="application/json" id="lesson-data">__DATA__</script>
   <script>__JS__</script>
 </body>

@@ -396,7 +396,7 @@
       '<meta charset="utf-8">\n' +
       '<meta name="viewport" content="width=device-width,initial-scale=1">\n' +
       '<meta name="referrer" content="no-referrer">\n' +
-      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; connect-src \'none\'; base-uri \'none\'; form-action \'none\'; style-src \'unsafe-inline\'">\n' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; connect-src \'none\'; base-uri \'none\'; form-action \'none\'; object-src \'none\'; style-src \'unsafe-inline\'">\n' +
       '<title>' + escHtml(s.printProgressSlip) + ' · PAE</title>\n' +
       openStyle + css + closeStyle + '\n' +
       '</head>\n' +
@@ -417,8 +417,8 @@
       '  </section>\n' +
       '  <section aria-label="Practice lessons">\n' +
       '    <h2>' + escHtml(completedRows.length > 0 ? s.statusCompleted : activeCopy.title) + '</h2>\n' +
-      '    <table>\n' +
-      '      <thead><tr><th lang="en">Day</th><th lang="en">Lesson</th><th>' + escHtml(s.tvmUnitLabel) + '</th></tr></thead>\n' +
+      '    <table aria-label="Guided practice lessons">\n' +
+      '      <thead><tr><th scope="col" lang="en">Day</th><th scope="col" lang="en">Lesson</th><th scope="col">' + escHtml(s.tvmUnitLabel) + '</th></tr></thead>\n' +
       '      <tbody>' + rowsHtml + '</tbody>\n' +
       '    </table>\n' +
       '  </section>\n' +

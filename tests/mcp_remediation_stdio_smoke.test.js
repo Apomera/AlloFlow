@@ -691,7 +691,16 @@ describe('remediation MCP: direct production parity for deterministic adapters',
 
     expect(readFileSync(contrast.structuredContent.output, 'utf8')).toBe(direct.contrastHtml);
     expect(contrast.structuredContent.styleFixes).toBe(direct.styleFixes);
-    expect(readFileSync(report.structuredContent.output, 'utf8')).toBe(direct.conformance);
+    const ReviewEvidence = requireCjs(resolve(process.cwd(), 'desktop/mcp/remediation_review_evidence.cjs'));
+    const expectedConformance = ReviewEvidence.attach(direct.conformance, {
+      fixResult: {
+        accessibleHtml,
+        axeAudit: { totalViolations: axe.totalViolations, violations: axe.violations || [], score: axe.axeScore },
+        _aiVerificationIncomplete: true,
+      },
+      reportOpts: { veraPdf: vera },
+    });
+    expect(readFileSync(report.structuredContent.output, 'utf8')).toBe(expectedConformance);
     expect(report.structuredContent.pdfUaIncluded).toBe(true);
   }, 60000);
 });

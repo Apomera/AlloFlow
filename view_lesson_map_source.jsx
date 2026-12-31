@@ -15840,7 +15840,7 @@ function LmMapPositionButton({ tx, side, move, buttonRef }) {
     const bar = button.closest('[data-lesson-map-bar]');
     if (!pane || !bar || !button.setPointerCapture) return;
     const escape = key => {
-      if (key.key !== 'Escape') return;
+      if (key.defaultPrevented || key.isComposing || key.key !== 'Escape') return;
       key.preventDefault();
       key.stopPropagation();
       ignoreClick.current = true;

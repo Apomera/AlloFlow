@@ -380,10 +380,12 @@ describe('Wave 21 Bug Sweep Regressions (18 files)', () => {
     expect(clicked).toBe(true);
   });
 
-  it('14. stem_tool_decomposer.js clamps lightenColor 0..255, guards missing icons/callbacks, and stays hookless', () => {
+  it('14. stem_tool_decomposer.js clamps lightenColor 0..255, guards missing icons/callbacks, and keeps render(ctx) hookless', () => {
     const src = readSrc('stem_lab/stem_tool_decomposer.js');
     expect(src).toContain('Math.max(0, Math.min(255,');
-    expect(src).not.toMatch(/\buseState\s*\(|\buseEffect\s*\(|\buseRef\s*\(/);
+    // Child component DecomposerSheetExportBtn is mounted via h(...); render(ctx) itself stays hookless for direct-render safety.
+    const renderBody = src.slice(src.indexOf('render: function(ctx)'));
+    expect(renderBody).not.toMatch(/\buseState\s*\(|\buseEffect\s*\(|\buseRef\s*\(/);
     const { sandbox, win } = makeSandbox();
     vm.runInNewContext(src, sandbox);
     const tool = win.StemLab._registry ? win.StemLab._registry.decomposer : win.StemLab.tools.decomposer;

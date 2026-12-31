@@ -721,6 +721,9 @@
     "study_leg_left": "Reactants pan",
     "study_leg_right": "Products pan",
     "study_leg_bal": "Balanced fulcrum",
-    "study_leg_unbal": "Unbalanced tilt"
+    "study_leg_unbal": "Unbalanced tilt",
+    "sr_sheet_exported": "Exported printable zero-PII Chemistry Lab Sheet HTML.",
+    "export_lab_sheet_aria": "Export printable zero-PII Chemistry Lab Sheet HTML",
+    "export_lab_sheet": "Lab Sheet"
   }
 }

@@ -1190,12 +1190,60 @@ describe('Pick a place without changing the lesson', () => {
     const css = (html.match(/<style>([\s\S]*?)<\/style>/) || [])[1] || '';
     expect(css).toContain('.st-practice-instruction,.st-read-prompt');
     expect(css).toContain('unicode-bidi:plaintext');
+    expect(css).toMatch(/\.st-hud-more:not\(\[open\]\)\s*>\s*\.st-hud-more-panel\s*\{\s*display:\s*none\b/);
+    expect(css).toMatch(/\.st-mini-pill\s*\{[^}]*min-height:\s*2\.35rem/);
   });
 
   it('ships Safari/iPad-safe MP3/WAV audio with zero WebM clips in the base Story Trail bank and syllables pack', () => {
-    const rawBase = fs.readFileSync(path.join(ROOT, 'packets_story_trail_kokoro_bank.js'), 'utf8');
+    const fs = require('node:fs');
+    const path = require('node:path');
+    const rawBase = fs.readFileSync(path.join(process.cwd(), 'packets_story_trail_kokoro_bank.js'), 'utf8');
     expect(rawBase).not.toContain('data:audio/webm');
-    const rawSounds = fs.readFileSync(path.join(ROOT, 'packets_story_trail_sounds.js'), 'utf8');
+    const rawSounds = fs.readFileSync(path.join(process.cwd(), 'packets_story_trail_sounds.js'), 'utf8');
     expect(rawSounds).not.toContain('data:audio/webm');
+  });
+
+  it('hardens Story Trail teacher and student MediaRecorder paths for Safari/iPad MIME selection, WAV fallback, and error cleanup', () => {
+    const fs = require('node:fs');
+    const path = require('node:path');
+    const ctrl = fs.readFileSync(path.join(process.cwd(), 'packets-story-trail.js'), 'utf8');
+    expect(ctrl).toContain('pickPortableRecMime');
+    expect(ctrl).toContain('toPortableAudioBlob');
+    expect(ctrl).toContain('encodeMonoWav16k');
+    expect(ctrl).toContain('rec.onerror');
+    expect(ctrl).toContain('(chunks[0] && chunks[0].type) || rec.mimeType');
+
+    const rt = fs.readFileSync(path.join(process.cwd(), 'packets_story_trail.js'), 'utf8');
+    expect(rt).toContain("var prefs = ['audio/mp4;codecs=mp4a.40.2', 'audio/mp4', 'audio/webm;codecs=opus', 'audio/webm']");
+    expect(rt).toContain('rec.onerror = failEchoRec;');
+    expect(rt).toContain('(chunks[0] && chunks[0].type) || rec.mimeType');
+  });
+
+  it('keeps Story Trail room SVG hotspots, teacher accordions, and file pickers comfortably tappable on 320px phones', () => {
+    const fs = require('node:fs');
+    const path = require('node:path');
+    const css = fs.readFileSync(path.join(process.cwd(), 'packets-story-trail.css'), 'utf8');
+    expect(css).toMatch(/\.st-teacher-fold\s*>\s*summary\s*\{[^}]*min-height:\s*2\.75rem/);
+    expect(css).toMatch(/\.st-preview-fold\s*>\s*summary\s*\{[^}]*min-height:\s*2\.75rem/);
+    expect(css).toMatch(/\.st-import-row\s+input\[type="file"\]\s*\{[^}]*min-height:\s*2\.75rem/);
+
+    const rt = fs.readFileSync(path.join(process.cwd(), 'packets_story_trail.js'), 'utf8');
+    expect((rt.match(/data-st-hitpad/g) || []).length).toBeGreaterThanOrEqual(5);
+    expect(css).toMatch(/\.st-udl-seg-btn\[data-st-rate\]\s*\{[^}]*direction:\s*ltr/);
+  });
+
+  it('closes Story Trail Display & pace menu on Escape with focus return and isolates voice speed buttons LTR', () => {
+    const a = player(lesson);
+    const win = a.window, doc = win.document;
+    const details = a.get('.st-hud-more');
+    const summary = a.get('.st-hud-more > summary');
+    expect(details).toBeTruthy();
+    details.open = true;
+    const rateBtn = a.get('.st-udl-seg-btn[data-st-rate="0.75"]');
+    expect(rateBtn.getAttribute('dir')).toBe('ltr');
+    rateBtn.focus();
+    rateBtn.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(details.open).toBe(false);
+    expect(doc.activeElement).toBe(summary);
   });
 });

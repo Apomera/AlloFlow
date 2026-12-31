@@ -5321,7 +5321,7 @@ window.StemLab = window.StemLab || {
           document.body.appendChild(a);
           a.click();
           document.body.removeChild(a);
-          URL.revokeObjectURL(url);
+          setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
           if (typeof announceToSR === 'function') announceToSR(t('stem.dataplot.sr_sheet_exported', 'Exported printable zero-PII Data Plotter Lab Sheet HTML.'));
           else say(t('stem.dataplot.sr_sheet_exported', 'Exported printable zero-PII Data Plotter Lab Sheet HTML.'));
         } catch (_) {}

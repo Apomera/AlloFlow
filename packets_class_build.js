@@ -1364,6 +1364,7 @@
       '.box{border:1px solid #333;border-radius:6px;padding:8px 10px;margin:10px 0;page-break-inside:avoid}',
       '.di-paper-log{border:1px solid #333;border-radius:6px;padding:7px 10px;margin:10px 0 6px;font-size:.92em;page-break-inside:avoid}',
       '.foot{margin-top:14px;padding-top:8px;border-top:1px solid #666;font-size:.9em;color:#333}',
+      '@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}',
       '@media (forced-colors:active){body,.notice,.group,.box,.di-paper-log,.passage,th,td{background:Canvas;color:CanvasText;border-color:CanvasText}.meta,.foot{color:CanvasText}}',
       '@media print{body{padding:0;color:#000;background:#fff}.meta,.foot{color:#000}.notice,.group,.box,.di-paper-log,.passage,th,td{background:#fff;border-color:#000}}'
     ].join('\n');
@@ -1411,7 +1412,7 @@
       '<p class="notice" data-class-di-pacing="1">Suggested 10-minute huddle pacing: 2 min Model (I Do) &middot; 3 min Guided (We Do) &middot; 3 min Independent (You Do) &middot; 2 min Ask-Again Review.</p>',
       '<p class="notice">For the teacher — keep apart from student copies.</p>',
       '<h2>1. Group routing overview</h2>',
-      '<table><thead><tr><th scope="col">Group</th><th scope="col">Focus &amp; level</th><th scope="col">Code names</th><th scope="col">Items</th></tr></thead><tbody>',
+      '<table aria-label="Class small-group assignment summary"><thead><tr><th scope="col">Group</th><th scope="col">Focus &amp; level</th><th scope="col">Code names</th><th scope="col">Items</th></tr></thead><tbody>',
       summaryRows,
       '</tbody></table>',
       '<h2>2. Group-by-group prompts</h2>',
@@ -1482,6 +1483,7 @@
       '.family-head{margin:0 0 3px;font-weight:700}',
       '.family-keys{margin:3px 0;font-size:.88em;color:#222}',
       '.family-note{margin:3px 0 0}',
+      '@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}',
       '@media (forced-colors:active){body,.card,.badge,.file-name,.family{background:Canvas;color:CanvasText;border-color:CanvasText}.sheet-head p,.card-top,.family-keys{color:CanvasText}}',
       '@media print{body{padding:0;color:#000;background:#fff}.sheet-head{margin-bottom:5mm}.sheet-head p,.card-top,.family-keys{color:#000}.card,.badge,.file-name,.family{background:#fff;border-color:#000}}',
       '@media (max-width:640px){.grid{grid-template-columns:1fr}}'
@@ -1615,6 +1617,7 @@
       '.lang-row{padding:8px 10px;border:1px solid #888;border-radius:8px;background:#fafafa;font-size:.96em}',
       '.lang-row[dir=rtl]{text-align:right}',
       '.foot{margin-top:12px;text-align:center;font-size:.85em;color:#333}',
+      '@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}',
       '@media (forced-colors:active){body,.poster,.pill,.step,.num,.shared,.lang-row{background:Canvas;color:CanvasText;border-color:CanvasText}.foot{color:CanvasText}}',
       '@media print{body{padding:0;color:#000;background:#fff}.foot{color:#000}.poster,.pill,.step,.num,.shared,.lang-row{background:#fff;border-color:#000}}'
     ].join('\n');

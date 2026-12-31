@@ -9,7 +9,34 @@ const root = path.resolve(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, 'allopedia', file), 'utf8').replace(/\r\n?/g, '\n');
 const readJson = file => JSON.parse(read(file + '.json'));
 const hash = source => "'sha256-" + createHash('sha256').update(source).digest('base64') + "'";
-const { ALL_ARTICLE_IDS, SUPPORTED_LANGS } = require('./build_allopedia_audio.cjs');
+const { ALL_ARTICLE_IDS, ALL_CATEGORIES, SUPPORTED_LANGS, ALL_SECTIONS, EXPECTED_OVERVIEW_CLIP_COUNT, EXPECTED_CATEGORY_CLIP_COUNT } = require('./build_allopedia_audio.cjs');
+function detectReadyStudioCapabilities() {
+  try {
+    const manifestPath = path.join(root, 'allopedia_audio', 'manifest.json');
+    if (fs.existsSync(manifestPath)) {
+      const m = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+      let sections = ['t0'];
+      if (Array.isArray(m.sections) && m.sections.length) {
+        sections = m.sections.filter((s) => ALL_SECTIONS.includes(s));
+      } else if (m.clips && typeof m.clips === 'object') {
+        const counts = {};
+        for (const entry of Object.values(m.clips)) {
+          const sec = (entry && entry.section) || 't0';
+          counts[sec] = (counts[sec] || 0) + 1;
+        }
+        const ready = ALL_SECTIONS.filter((s) => (counts[s] || 0) === EXPECTED_OVERVIEW_CLIP_COUNT);
+        if (ready.length) sections = ready;
+      }
+      const catCount = (m.sectionCounts && Number(m.sectionCounts.cat)) || 0;
+      const categories = (m.hasCategoryAudio === true || catCount === EXPECTED_CATEGORY_CLIP_COUNT)
+        ? [...ALL_CATEGORIES]
+        : [];
+      return { sections, categories };
+    }
+  } catch (_) {}
+  return { sections: ['t0'], categories: [] };
+}
+const studioCaps = detectReadyStudioCapabilities();
 const data = {
   index: readJson('index'),
   languages: readJson('interface'),
@@ -18,6 +45,8 @@ const data = {
     base: './allopedia_audio/',
     langs: [...SUPPORTED_LANGS],
     articles: [...ALL_ARTICLE_IDS],
+    categories: studioCaps.categories,
+    sections: studioCaps.sections,
   },
 };
 const ids = Object.keys(data.index);
@@ -65,7 +94,8 @@ const html = [
   '<meta name="description" content="Explore ' + ids.length + ' illustrated articles in six languages. Listen with on-device voices, picture-browse, compare English, and save printable fact sheets. Works offline in this one file.">',
   '</head>',
   '<body class="allopedia-page">',
-  '<main id="allopedia-standalone"><p>AlloPedia needs JavaScript to open the offline reader.</p></main>',
+  '<a class="ap-skip" href="#allopedia-standalone">Skip to AlloPedia reader</a>',
+  '<main id="allopedia-standalone" tabindex="-1"><p>AlloPedia needs JavaScript to open the offline reader.</p></main>',
   '<script>' + script + '</script>',
   '</body>',
   '</html>',

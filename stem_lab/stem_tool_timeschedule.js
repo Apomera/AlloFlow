@@ -2487,7 +2487,7 @@
                   ['Lab Modes Explored', Object.keys(safeModesUsed).length + '/4 modes tried']
                 ];
                 var html = '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n'
-                  + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'">\n'
+                  + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'; object-src \'none\'">\n'
                   + '<meta name="referrer" content="no-referrer">\n'
                   + '<title>Time &amp; Schedule Lab \u2014 Printable Lab Sheet</title>\n<style>'
                   + 'body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#0f172a;background:#fff;margin:0;padding:24px;line-height:1.5}'

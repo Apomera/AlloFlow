@@ -1383,6 +1383,10 @@
     "tutorial_creator": "Select elements to make compounds. Discover all {count} recipes to earn the Master Chemist challenge.",
     "tutorial_build": "Place atoms and connect them. Select a bond to switch between single, double, and triple bonds, or try a random challenge.",
     "tutorial_table": "Choose any of the 118 elements to see its electrons, configuration, and electronegativity. Try the Element Quiz.",
-    "tutorial_reactions": "Balance each equation by changing the coefficients until both sides have the same atom counts. Earn research points for each of the {count} reactions."
+    "tutorial_reactions": "Balance each equation by changing the coefficients until both sides have the same atom counts. Earn research points for each of the {count} reactions.",
+    "export_sheet_aria": "Export Molecule Lab Sheet as printable HTML",
+    "sheet_exported_sr": "Downloaded printable Molecule & Bonding Lab Sheet (.html).",
+    "sheet_exported_toast": "Molecule Lab Sheet (.html) downloaded",
+    "export_sheet_btn": "Export Lab Sheet (.html)"
   }
 }

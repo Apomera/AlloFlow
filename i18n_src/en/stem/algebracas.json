@@ -258,6 +258,10 @@
     "study_leg_x": "x-blocks",
     "study_leg_unit": "Unit weights",
     "study_leg_neg": "Negative weights",
-    "study_leg_beam": "Balanced beam"
+    "study_leg_beam": "Balanced beam",
+    "export_worked_steps_aria": "Export Algebra CAS Worked Steps as printable HTML",
+    "worked_steps_exported_sr": "Downloaded printable Algebra CAS Worked Steps (.html).",
+    "worked_steps_exported_toast": "Worked Steps (.html) downloaded",
+    "export_worked_steps": "Export Worked Steps (.html)"
   }
 }

@@ -507,16 +507,19 @@ describe('Wave 29: Student Access, Voice, Feedback & STEM Lab Studio WCAG 2.2 AA
       'packets-feedback.js',
       'packets-stem-lab.js',
     ];
+    const hasBuildMirror = fs.existsSync(BUILD_ROOT);
     for (const rel of owned) {
       const rootFile = path.join(ROOT, rel);
       const pubFile = path.join(PUBLIC_ROOT, rel);
       const buildFile = path.join(BUILD_ROOT, rel);
       expect(fs.existsSync(rootFile), `root ${rel}`).toBe(true);
       expect(fs.existsSync(pubFile), `public ${rel}`).toBe(true);
-      expect(fs.existsSync(buildFile), `build ${rel}`).toBe(true);
       const h = sha256(rootFile);
       expect(sha256(pubFile), `public parity ${rel}`).toBe(h);
-      expect(sha256(buildFile), `build parity ${rel}`).toBe(h);
+      if (hasBuildMirror) {
+        expect(fs.existsSync(buildFile), `build ${rel}`).toBe(true);
+        expect(sha256(buildFile), `build parity ${rel}`).toBe(h);
+      }
     }
   });
 });

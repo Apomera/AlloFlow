@@ -153,7 +153,7 @@
         + '<strong>2 right</strong> &rarr; Builder Panel (Zone 2) &middot; '
         + '<strong>3 right</strong> &rarr; Stretch Panel (Grades 9\u201312 HS Ceiling). '
         + '<strong>HS Readiness (<code>hsReady</code>):</strong> &ge;50% on attempted HS Ceiling items (<code>ms_rat_9/10</code>, <code>ms_alg_9/10</code>, <code>ms_geo_9/10</code>).</p>'
-        + '<table><thead><tr><th>Strand</th><th>Stage 1 Routing (3)</th><th>Bridge (0\u20131/3)</th><th>Builder (2/3)</th><th>Stretch · HS Ceiling (3/3)</th></tr></thead><tbody>'
+        + '<table aria-label="MST routing key and high school ceiling summary"><thead><tr><th scope="col">Strand</th><th scope="col">Stage 1 Routing (3)</th><th scope="col">Bridge (0\u20131/3)</th><th scope="col">Builder (2/3)</th><th scope="col">Stretch · HS Ceiling (3/3)</th></tr></thead><tbody>'
         + mstRows + '</tbody></table></section>';
     }
 
@@ -169,27 +169,29 @@
       'table{width:100%;border-collapse:collapse;font-size:12px}th,td{border:1px solid #444;padding:4px 6px;text-align:left}th{background:#f1f5f9}',
       largePrint ? 'body{font-size:18pt;line-height:1.55}h1{font-size:22pt}h2{font-size:19pt}.qp,.ch,.fields,.note,.bi{font-size:18pt}.ch{grid-template-columns:1fr;gap:8px}.q-svg svg{max-width:420px}table{font-size:14pt}' : '',
       (mr && typeof mr.MATH_RENDER_CSS === 'string') ? mr.MATH_RENDER_CSS : '',
+      '@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}',
+      '@media(forced-colors:active){body,.note,.bi,table,th,td{background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important}}',
       '@media print{body{padding:0}}',
     ].join('');
 
     return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
       + '<meta http-equiv="Content-Security-Policy" content="' + PAPER_CSP + '">'
       + '<meta name="referrer" content="no-referrer">'
-      + '<title>' + escHtml(title) + '</title><style>' + css + '</style></head><body><div class="wrap">'
+      + '<title>' + escHtml(title) + '</title><style>' + css + '</style></head><body><main class="wrap">'
       + '<h1>' + escHtml(title) + '</h1>'
       + '<p class="fields">Code Name: ________________________ &nbsp;&nbsp; Date: ______________</p>'
       + '<p class="note">Informal practice-track finder only (not a standardized test). Circle one answer for each item. Show scratch work in the margins if helpful.</p>'
       + langBanner
       + qHtml.join('')
-      + '<section class="key-page"><h1>Teacher Answer Key &amp; Per-Strand Placement Rules</h1>'
+      + '<section class="key-page"><h2>Teacher Answer Key &amp; Per-Strand Placement Rules</h2>'
       + mstKeyHtml
       + '<p class="note"><strong>Per-strand placement (score each 8-item section independently):</strong><br>'
       + '&bull; <strong>Bridge Track:</strong> Total &lt; 60% (0\u20134 of 8) OR Zone 1 &lt; 60% (0\u20131 of 3). If Zone 1 &lt; 60%, pair with Visual Math Lessons or foundational Math Checks.<br>'
       + '&bull; <strong>Builder Track:</strong> Total 60%\u201379% (5\u20136 of 8) with Zone 1 &ge; 60%.<br>'
       + '&bull; <strong>Stretch Track:</strong> Total &ge; 80% (7\u20138 of 8) AND Zone 3 &ge; 50% (1\u20132 of 2).</p>'
-      + '<table><thead><tr><th>#</th><th>Item ID</th><th>Zone</th><th>Answer</th><th>Recommended Secondary Unit &amp; Math Studio Skill</th></tr></thead><tbody>'
+      + '<table aria-label="Math placement teacher answer key"><thead><tr><th scope="col">#</th><th scope="col">Item ID</th><th scope="col">Zone</th><th scope="col">Answer</th><th scope="col">Recommended Secondary Unit &amp; Math Studio Skill</th></tr></thead><tbody>'
       + keyRows.join('')
-      + '</tbody></table></section></div></body></html>';
+      + '</tbody></table></section></main></body></html>';
   }
 
   function buildPlacementDocxBytes(builder, docxApi, zipApi, opts, win, doc) {
@@ -441,8 +443,16 @@
       var mr = win.AlloPacketMathRender || (root && root.AlloPacketMathRender) || null;
       if (mr && typeof mr.renderMathNodes === 'function') {
         try {
-          parent.appendChild(mr.renderMathNodes(doc, txt));
-          return;
+          var mNode = mr.renderMathNodes(doc, txt);
+          if (mNode) {
+            if (parent.tagName === 'BUTTON' && !parent.getAttribute('aria-label')) {
+              var srSpan = mNode.querySelector && mNode.querySelector('.sr-only');
+              var spokenLbl = srSpan ? String(srSpan.textContent || '').trim() : '';
+              if (spokenLbl) { parent.setAttribute('aria-label', spokenLbl); srSpan.setAttribute('aria-hidden', 'true'); }
+            }
+            parent.appendChild(mNode);
+            return;
+          }
         } catch (_) {}
       }
       parent.appendChild(doc.createTextNode(String(txt || '')));
@@ -1383,6 +1393,10 @@
         }
       };
       setSafeAttrs(svgEl, openSvg[1]);
+      if (!svgEl.hasAttribute('focusable')) svgEl.setAttribute('focusable', 'false');
+      if (!svgEl.hasAttribute('aria-hidden') && !svgEl.hasAttribute('aria-label') && !svgEl.hasAttribute('aria-labelledby')) {
+        svgEl.setAttribute('aria-hidden', 'true');
+      }
       var inner = openSvg[2];
       var reNode = /<(rect|line|circle|ellipse|polygon|path|text)\b([^>]*?)(?:\/>|>([\s\S]*?)<\/\1>)/gi;
       var nm;

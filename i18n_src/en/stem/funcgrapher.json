@@ -430,6 +430,11 @@
     "study_views": "Function graph views",
     "study_3d_ribbon": "3D ribbon",
     "study_3d_revolve": "Revolve 3D",
-    "study_compare": "Compare"
+    "study_compare": "Compare",
+    "sr_sheet_exported": "Exported printable zero-PII Function Grapher Lab Sheet (.html).",
+    "toast_sheet_exported": "Function Grapher Lab Sheet (.html) downloaded",
+    "export_lab_sheet_aria": "Export printable zero-PII Function Grapher Lab Sheet HTML",
+    "export_lab_sheet": "Lab Sheet (.html)",
+    "cvd_legend_aria": "Okabe-Ito multi-function curve key with dash and marker styles"
   }
 }

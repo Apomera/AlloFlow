@@ -2453,6 +2453,7 @@
     "preset_cold_front": "Cold Front Storm",
     "preset_forested": "Forested Watershed",
     "preset_urban": "Urban Runoff",
-    "preset_balanced": "Balanced Baseline"
+    "preset_balanced": "Balanced Baseline",
+    "cvd_legend_aria": "Okabe-Ito water cycle flux arrows and reservoir states key with dash and symbol cues"
   }
 }

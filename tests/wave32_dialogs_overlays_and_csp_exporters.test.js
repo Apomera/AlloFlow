@@ -668,7 +668,7 @@ describe('Wave 32: Dialogs, Overlays & Zero-CSP Exporters WCAG + Security Audit'
       { file: 'behavior_lens_module.js', src: blSrc, expectedDocs: 9 },
       { file: 'fluency_module.js', src: flSrc, expectedDocs: 1 },
       { file: 'poet_tree_module.js', src: ptSrc, expectedDocs: 2 },
-      { file: 'reading_library_module.js', src: rlSrc, expectedDocs: 1 },
+      { file: 'reading_library_module.js', src: rlSrc, expectedDocs: 2 },
       { file: 'student_analytics_module.js', src: saSrc, expectedDocs: 5 },
     ];
     let totalStaticDocs = 0;
@@ -695,7 +695,7 @@ describe('Wave 32: Dialogs, Overlays & Zero-CSP Exporters WCAG + Security Audit'
         expect(block, `${entry.file} doc #${i + 1} must not have inline onclick=`).not.toMatch(/\bonclick\s*=/i);
       }
     }
-    expect(totalStaticDocs).toBe(18);
+    expect(totalStaticDocs).toBe(19);
 
     // Verify all 4 opener-bound interactive button sets exist after document.close()
     expect(blSrc).toContain("getElementById('bl-report-print-btn')");

@@ -86,6 +86,9 @@
     "summary_predicted_label": "Predicted ",
     "summary_progress_prefix": "Progress: Opened ",
     "summary_protocol": "Protocol: 1. Predict first -> 2. Explore simulation -> 3. Explain & compare with your prediction.",
-    "summary_selected_prefix": "Selected starter: "
+    "summary_selected_prefix": "Selected starter: ",
+    "print_sheet_btn": "Lab Sheet",
+    "print_sheet_aria": "Download printable Sim Shelf POE lab sheet (.html)",
+    "print_sheet_sr": "Downloaded printable Sim Shelf lab sheet."
   }
 }

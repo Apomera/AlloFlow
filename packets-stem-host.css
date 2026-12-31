@@ -124,12 +124,18 @@ a.stem-host-btn {
   content: '▴';
 }
 
+.stem-host-more:not([open]) > .stem-host-more-panel {
+  display: none;
+}
+
 .stem-host-more-panel {
   position: absolute;
-  right: 0;
+  inset-inline-end: 0;
+  inset-inline-start: auto;
   top: calc(100% + 6px);
   z-index: 30;
   min-width: 190px;
+  max-width: calc(100vw - 24px);
   padding: 8px;
   border-radius: 10px;
   border: 1.5px solid var(--line-strong, #64748b);
@@ -138,6 +144,21 @@ a.stem-host-btn {
   display: flex;
   flex-direction: column;
   gap: 6px;
+}
+
+@media (max-width: 640px) {
+  .stem-host-bar {
+    position: relative;
+  }
+  .stem-host-more {
+    position: static;
+  }
+  .stem-host-more-panel {
+    inset-inline: 12px;
+    top: calc(100% + 6px);
+    min-width: 0;
+    max-width: none;
+  }
 }
 
 .stem-host-more-panel .stem-host-btn {
@@ -566,8 +587,22 @@ a.stem-host-btn {
   font-weight: 700;
 }
 
-/* WCAG 2.2 SC 2.5.8 Target Size (Minimum): ensure disclosure summaries inside standalone labs stay >= 28px */
+/* WCAG 2.2 SC 2.5.8 Target Size (Minimum): ensure disclosure summaries, range sliders, and buttons inside standalone labs stay >= 28px */
 #stem-standalone-root summary {
+  min-height: 28px;
+  box-sizing: border-box;
+}
+#stem-standalone-root input[type="range"] {
+  min-height: 2.25rem;
+  cursor: pointer;
+}
+#stem-standalone-root input[type="checkbox"],
+#stem-standalone-root input[type="radio"] {
+  min-width: 24px;
+  min-height: 24px;
+  cursor: pointer;
+}
+:where(#stem-standalone-root) button {
   min-height: 28px;
   box-sizing: border-box;
 }
@@ -610,6 +645,12 @@ a.stem-host-btn {
   color: var(--muted, #475569);
 }
 
+@media screen {
+  .stem-footer-note a {
+    padding-block: 0.3rem;
+  }
+}
+
 .stem-toast-region {
   position: fixed;
   right: 16px;
@@ -640,7 +681,8 @@ body.packets-focus-mode .stem-footer-note {
   color: #020617 !important;
   border-color: #bae6fd !important;
 }
-#stem-standalone-root[data-tool-id="calculus"] button[class*="bg-white/10"] {
+#stem-standalone-root[data-tool-id="calculus"] button[class*="bg-white/10"],
+#stem-standalone-root[data-tool-id="calculus"] button[class*="bg-white/15"] {
   background: #1e293b !important;
   color: #f8fafc !important;
   border-color: #94a3b8 !important;
@@ -1021,6 +1063,148 @@ body.packets-focus-mode .stem-footer-note {
   color: #ffffff !important;
 }
 
+.theme-contrast #stem-standalone-root,
+[data-theme="contrast"] #stem-standalone-root,
+[data-udl-hc="1"] #stem-standalone-root {
+  --allo-stem-canvas: #000000;
+  --allo-stem-panel: #000000;
+  --allo-stem-deeper: #000000;
+  --allo-stem-border: #fbbf24;
+  --allo-stem-accent: #ffff00;
+  --allo-stem-text: #ffffff;
+  --allo-stem-text-soft: #ffff00;
+}
+:is(.theme-contrast, [data-theme="contrast"], [data-udl-hc="1"]) :is(.stem-host-bar, .stem-host-btn:not(.stem-host-btn-primary):not([aria-pressed="true"]), .stem-host-pill, .stem-host-more-panel) {
+  background: #000000 !important;
+  color: #ffffff !important;
+  border-color: #fbbf24 !important;
+}
+.theme-dark #stem-standalone-root[data-tool-id="graphCalc"] .graphcalc-shell,
+[data-theme="dark"] #stem-standalone-root[data-tool-id="graphCalc"] .graphcalc-shell {
+  --gc-panel: #111827;
+  --gc-deeper: #0f172a;
+  --gc-card: #1e293b;
+  --gc-card-strong: #312e81;
+  --gc-button-bg: #1e293b;
+  --gc-button-text: #f8fafc;
+  --gc-text: #f8fafc;
+  --gc-muted: #cbd5e1;
+  --gc-accent: #c7d2fe;
+  --gc-accent-soft: #312e81;
+  --gc-accent-border: #a5b4fc;
+}
+.theme-contrast #stem-standalone-root[data-tool-id="graphCalc"] .graphcalc-shell,
+[data-theme="contrast"] #stem-standalone-root[data-tool-id="graphCalc"] .graphcalc-shell,
+[data-udl-hc="1"] #stem-standalone-root[data-tool-id="graphCalc"] .graphcalc-shell {
+  --gc-panel: #000000;
+  --gc-deeper: #000000;
+  --gc-card: #000000;
+  --gc-card-strong: #000000;
+  --gc-button-bg: #000000;
+  --gc-button-text: #ffffff;
+  --gc-text: #ffffff;
+  --gc-muted: #ffff00;
+  --gc-accent: #ffff00;
+  --gc-accent-soft: #000000;
+  --gc-accent-border: #fbbf24;
+  --gc-border: #fbbf24;
+}
+.theme-dark #stem-standalone-root[data-tool-id="calculus"] .calculus-shell,
+[data-theme="dark"] #stem-standalone-root[data-tool-id="calculus"] .calculus-shell {
+  background-color: #0f172a !important;
+  color: #f8fafc !important;
+}
+.theme-dark #stem-standalone-root[data-tool-id="calculus"] details,
+[data-theme="dark"] #stem-standalone-root[data-tool-id="calculus"] details {
+  background-color: #1e293b !important;
+  color: #f8fafc !important;
+}
+.theme-dark #stem-standalone-root[data-tool-id="calculus"] :is([data-graph-access-point="true"], #calc-ga-integral-help),
+[data-theme="dark"] #stem-standalone-root[data-tool-id="calculus"] :is([data-graph-access-point="true"], #calc-ga-integral-help) {
+  color: #e2e8f0 !important;
+}
+.theme-dark #stem-standalone-root[data-tool-id="calculus"] .calculus-shell button:is(.bg-blue-100, .underline),
+[data-theme="dark"] #stem-standalone-root[data-tool-id="calculus"] .calculus-shell button:is(.bg-blue-100, .underline) {
+  background-color: #1e293b !important;
+  color: #e0f2fe !important;
+  border-color: #64748b !important;
+  opacity: 1 !important;
+}
+.theme-contrast #stem-standalone-root[data-tool-id="calculus"] .calculus-shell,
+[data-theme="contrast"] #stem-standalone-root[data-tool-id="calculus"] .calculus-shell,
+[data-udl-hc="1"] #stem-standalone-root[data-tool-id="calculus"] .calculus-shell {
+  background-color: #000000 !important;
+  color: #ffffff !important;
+}
+.theme-contrast #stem-standalone-root[data-tool-id="calculus"] :is([data-graph-access-point="true"], #calc-ga-integral-help),
+[data-theme="contrast"] #stem-standalone-root[data-tool-id="calculus"] :is([data-graph-access-point="true"], #calc-ga-integral-help),
+[data-udl-hc="1"] #stem-standalone-root[data-tool-id="calculus"] :is([data-graph-access-point="true"], #calc-ga-integral-help) {
+  color: #ffffff !important;
+}
+.theme-dark #stem-standalone-root[data-tool-id="dnaLab"] :is(.bg-white\/80, .bg-white\/70, [data-state="upcoming"], details, summary.text-violet-900, #dna-reference-summary-note, #dna-reference-summary-label),
+[data-theme="dark"] #stem-standalone-root[data-tool-id="dnaLab"] :is(.bg-white\/80, .bg-white\/70, [data-state="upcoming"], details, summary.text-violet-900, #dna-reference-summary-note, #dna-reference-summary-label) {
+  background-color: #1e293b !important;
+  color: #f8fafc !important;
+  border-color: #475569 !important;
+}
+.theme-dark #stem-standalone-root[data-tool-id="dnaLab"] .text-slate-500,
+.theme-dark #stem-standalone-root[data-tool-id="dnaLab"] .dna-achievements > summary :is(span, .dna-achievement-progress),
+[data-theme="dark"] #stem-standalone-root[data-tool-id="dnaLab"] .text-slate-500,
+[data-theme="dark"] #stem-standalone-root[data-tool-id="dnaLab"] .dna-achievements > summary :is(span, .dna-achievement-progress) {
+  color: #e2e8f0 !important;
+}
+:is(.theme-contrast, [data-theme="contrast"], [data-udl-hc="1"]) #stem-standalone-root[data-tool-id="physics"] :is(button.from-amber-700, button.ml-auto, .hover\:border-violet-600.border-2.border-slate-200) {
+  background-image: none !important;
+  background-color: #000000 !important;
+  color: #ffffff !important;
+  border-color: #fbbf24 !important;
+}
+:is(.theme-contrast, [data-theme="contrast"], [data-udl-hc="1"]) #stem-standalone-root[data-tool-id="physics"] .hover\:border-violet-600.border-2.border-slate-200 * {
+  color: #ffffff !important;
+}
+.theme-contrast #stem-standalone-root[data-tool-id="dnaLab"] :is(.bg-white\/80, .bg-white\/70, [data-state="upcoming"]),
+[data-theme="contrast"] #stem-standalone-root[data-tool-id="dnaLab"] :is(.bg-white\/80, .bg-white\/70, [data-state="upcoming"]),
+[data-udl-hc="1"] #stem-standalone-root[data-tool-id="dnaLab"] :is(.bg-white\/80, .bg-white\/70, [data-state="upcoming"]) {
+  background-color: #000000 !important;
+  color: #ffffff !important;
+  border-color: #fbbf24 !important;
+}
+.theme-dark #stem-standalone-root[data-tool-id="punnett"] select.punnett-touch-choice,
+[data-theme="dark"] #stem-standalone-root[data-tool-id="punnett"] select.punnett-touch-choice {
+  background-color: #0f172a !important;
+  color: #f8fafc !important;
+  border-color: #64748b !important;
+}
+.theme-dark #stem-standalone-root[data-tool-id="punnett"] div[aria-live="polite"][aria-atomic="true"],
+[data-theme="dark"] #stem-standalone-root[data-tool-id="punnett"] div[aria-live="polite"][aria-atomic="true"] {
+  background-color: #1e293b !important;
+  border-color: #6366f1 !important;
+  color: #f8fafc !important;
+}
+.theme-dark #stem-standalone-root[data-tool-id="punnett"] div[aria-live="polite"][aria-atomic="true"] p,
+[data-theme="dark"] #stem-standalone-root[data-tool-id="punnett"] div[aria-live="polite"][aria-atomic="true"] p {
+  color: #e2e8f0 !important;
+}
+.theme-dark #stem-standalone-root[data-tool-id="punnett"] :is(summary.text-indigo-800, .punnett-disclosure > summary),
+[data-theme="dark"] #stem-standalone-root[data-tool-id="punnett"] :is(summary.text-indigo-800, .punnett-disclosure > summary) {
+  color: #e0e7ff !important;
+}
+.theme-contrast #stem-standalone-root[data-tool-id="punnett"] select.punnett-touch-choice,
+.theme-contrast #stem-standalone-root[data-tool-id="punnett"] div[aria-live="polite"][aria-atomic="true"],
+[data-theme="contrast"] #stem-standalone-root[data-tool-id="punnett"] select.punnett-touch-choice,
+[data-theme="contrast"] #stem-standalone-root[data-tool-id="punnett"] div[aria-live="polite"][aria-atomic="true"],
+[data-udl-hc="1"] #stem-standalone-root[data-tool-id="punnett"] select.punnett-touch-choice,
+[data-udl-hc="1"] #stem-standalone-root[data-tool-id="punnett"] div[aria-live="polite"][aria-atomic="true"] {
+  background-color: #000000 !important;
+  color: #ffffff !important;
+  border-color: #fbbf24 !important;
+}
+.theme-contrast #stem-standalone-root[data-tool-id="punnett"] summary.text-indigo-800,
+[data-theme="contrast"] #stem-standalone-root[data-tool-id="punnett"] summary.text-indigo-800,
+[data-udl-hc="1"] #stem-standalone-root[data-tool-id="punnett"] summary.text-indigo-800 {
+  color: #ffff00 !important;
+}
+
 @media (forced-colors: active) {
   .stem-host-bar,
   .stem-host-btn,
@@ -1098,10 +1282,44 @@ body.packets-focus-mode .stem-footer-note {
   .stem-dialog {
     display: none !important;
   }
-  .stem-standalone-stage {
-    border: none;
-    box-shadow: none;
-    background: #ffffff;
-    color: #0f172a;
+  .stem-standalone-stage,
+  #stem-standalone-root {
+    border: none !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #0f172a !important;
+    color-scheme: light !important;
+  }
+  :root #stem-standalone-root#stem-standalone-root#stem-standalone-root :not(svg):not(svg *):not(canvas) {
+    background-color: transparent !important;
+    background-image: none !important;
+    color: #0f172a !important;
+    -webkit-text-fill-color: #0f172a !important;
+    border-color: #64748b !important;
+    box-shadow: none !important;
+  }
+}
+
+/* Reading Comfort Warm Paper parity */
+:root[data-udl-warm="1"] .stem-host-bar,
+:root[data-udl-warm="1"] .stem-host-more-panel {
+  background: #fbf6ea;
+  color: #231a0f;
+  border-color: #c8b698;
+}
+
+.stem-host-bar :focus-visible,
+.stem-host-more-panel :focus-visible,
+.stem-dialog :focus-visible {
+  outline: 3px solid #1d4ed8;
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

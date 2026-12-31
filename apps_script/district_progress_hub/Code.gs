@@ -165,6 +165,133 @@ function readingEvidence_(session, items) {
   return { sequence: Number.isSafeInteger(session && session.returnSequence) ? session.returnSequence : null, oral: observations };
 }
 
+function oralSummary_(list, now) {
+  var latest = {}, weeks = [null, null, null, null, null, null], seen = Object.create(null);
+  (list || []).slice().sort(function (a, b) { return a.stamp - b.stamp; }).forEach(function (r) {
+    if (!r || !Number.isFinite(r.stamp) || r.stamp > now || !/^(first|reread|supported|untimed|earlier)$/.test(r.use)) return;
+    var item = Object.assign({}, r);
+    if (item.form && item.use === 'first' && seen[item.form]) {
+      if (seen[item.form + '/' + item.stamp]) return;
+      item.use = 'reread';
+    }
+    if (item.form) { seen[item.form] = true; seen[item.form + '/' + item.stamp] = true; }
+    latest[item.use] = item;
+    var age = Math.floor((now - item.stamp) / (7 * 86400000));
+    if (item.use === 'first' && age >= 0 && age < 6) weeks[5 - age] = item.rate;
+  });
+  return { latest: latest, weeks: weeks };
+}
+
+function sanitizeSessionForSheet_(session) {
+  if (!session || typeof session !== 'object') return {};
+  return safeJsonParse_(JSON.stringify(session, function (k, v) {
+    if (k === 'oralClips' || k === 'writingDrafts' || k === 'cerDrafts') return undefined;
+    if (k === 'dataUrl' && typeof v === 'string' && /^data:audio\//i.test(v)) return undefined;
+    if (k === 'items' && Array.isArray(v)) {
+      return v.map(function (it) {
+        if (!it || typeof it !== 'object') return it;
+        var act = String(it.activity || '');
+        if (act === 'pathway_cer_write' || act === 'comp_reflect') {
+          var slim = Object.assign({}, it);
+          delete slim.text;
+          delete slim.response;
+          delete slim.written;
+          delete slim.draft;
+          delete slim.answer;
+          return slim;
+        }
+        return it;
+      });
+    }
+    return v;
+  }), {});
+}
+
+function buildSheetDashboard_(classIdFilter) {
+  var sh = getSheet_('Sessions', SHEET_TABS.sessions);
+  var rows = sh.getDataRange().getValues();
+  var column = rows.length ? rows[0].indexOf('reading_evidence_json') : -1;
+  var byStudent = Object.create(null);
+  var cutoff = Date.now() - 7 * 86400000;
+  for (var i = 1; i < rows.length; i++) {
+    var row = rows[i];
+    if (classIdFilter && String(row[3]) !== classIdFilter) continue;
+    if (String(row[4]) === 'typing_drill') continue;
+    var code = String(row[1] || '');
+    if (!code) continue;
+    if (!byStudent[code]) {
+      byStudent[code] = {
+        code: code, displayAlias: code, classId: String(row[3]), schoolId: String(row[2]),
+        readingStep: 0, mathStep: 0,
+        readingWeeklyMs: 0, mathWeeklyMs: 0,
+        readingItemsTotal: 0, readingItemsFirstTry: 0,
+        mathItemsTotal: 0, mathItemsFirstTry: 0,
+        alerts: [], oral: []
+      };
+    }
+    var st = byStudent[code];
+    var isMath = isMathMeasure_(row[4]);
+    var stepVal = Number(row[10]) || 1;
+    var ts = Date.parse(String(row[6] || row[12] || '')) || 0;
+    if (isMath) {
+      st.mathStep = Math.max(st.mathStep, stepVal);
+      if (ts >= cutoff) st.mathWeeklyMs += Number(row[7] || 0);
+      st.mathItemsTotal += Number(row[8] || 0);
+      st.mathItemsFirstTry += Number(row[9] || 0);
+    } else {
+      var evidence = column >= 0 ? safeJsonParse_(row[column], null) : null;
+      if (evidence && Array.isArray(evidence.oral)) evidence.oral.forEach(function (v) {
+        if (v && typeof v === 'object') st.oral.push(v);
+      });
+      st.readingStep = Math.max(st.readingStep, stepVal);
+      if (ts >= cutoff) st.readingWeeklyMs += Number(row[7] || 0);
+      st.readingItemsTotal += Number(row[8] || 0);
+      st.readingItemsFirstTry += Number(row[9] || 0);
+    }
+    try {
+      var al = JSON.parse(String(row[11] || '[]'));
+      al.forEach(function (a) { st.alerts.push(a); });
+    } catch (_) {}
+  }
+  var students = Object.keys(byStudent).map(function (k) {
+    var s = byStudent[k];
+    var readingMins = Math.round(s.readingWeeklyMs / 60000);
+    var mathMins = Math.round(s.mathWeeklyMs / 60000);
+    var hasReading = s.readingStep > 0;
+    var primaryMins = hasReading ? readingMins : mathMins;
+    var primaryStep = hasReading ? s.readingStep : (s.mathStep || 1);
+    var primaryItems = hasReading ? s.readingItemsTotal : s.mathItemsTotal;
+    var primaryFirst = hasReading ? s.readingItemsFirstTry : s.mathItemsFirstTry;
+    var spoken = oralSummary_(s.oral, cutoff + 7 * 86400000);
+    return {
+      code: s.code, displayAlias: s.displayAlias, classId: s.classId, schoolId: s.schoolId,
+      currentStep: primaryStep,
+      readingStep: s.readingStep || null,
+      mathStep: s.mathStep || null,
+      weeklyMinutes: primaryMins,
+      readingMinutes: readingMins,
+      mathMinutes: mathMins,
+      weeklyGoalMin: 45,
+      usagePct: Math.min(100, Math.round((primaryMins / 45) * 100)),
+      usageStatus: primaryMins >= 45 ? 'met' : (primaryMins >= 23 ? 'on_track' : 'needs_minutes'),
+      firstTryPct: primaryItems ? Math.round((primaryFirst / primaryItems) * 100) : null,
+      readingFirstTryPct: s.readingItemsTotal ? Math.round((s.readingItemsFirstTry / s.readingItemsTotal) * 100) : null,
+      mathFirstTryPct: s.mathItemsTotal ? Math.round((s.mathItemsFirstTry / s.mathItemsTotal) * 100) : null,
+      latestWcpm: spoken.latest.first ? spoken.latest.first.rate : null,
+      latestOralAccuracy: spoken.latest.first ? spoken.latest.first.accuracy : null,
+      latestUntimedAccuracy: spoken.latest.untimed ? spoken.latest.untimed.accuracy : null,
+      oralObservations: spoken.latest, sixWeekWcpm: spoken.weeks,
+      needsTeacherAlerts: s.alerts
+    };
+  });
+  return {
+    scope: classIdFilter ? 'class' : 'district',
+    studentCount: students.length,
+    students: students,
+    disclaimer: 'District Google Workspace monitoring — criterion-referenced practice progress, not a standardized test or school grade.'
+  };
+}
+
 function readingCounts_(items) {
   var counts = { graded: 0, first: 0 };
   (items || []).forEach(function (it) {
@@ -386,13 +513,17 @@ function verifyStudentSyncToken_(rawToken) {
 }
 
 function isPseudonymousOnly_() {
-  var props = PropertiesService.getScriptProperties();
-  return props.getProperty('PSEUDONYMOUS_ONLY') !== '0';
+  var props = typeof PropertiesService !== 'undefined' && PropertiesService && typeof PropertiesService.getScriptProperties === 'function'
+    ? PropertiesService.getScriptProperties()
+    : null;
+  return !props || props.getProperty('PSEUDONYMOUS_ONLY') !== '0';
 }
 
 function getDistrictName_() {
-  var props = PropertiesService.getScriptProperties();
-  return props.getProperty('DISTRICT_NAME') || 'District Google Workspace Reading Hub';
+  var props = typeof PropertiesService !== 'undefined' && PropertiesService && typeof PropertiesService.getScriptProperties === 'function'
+    ? PropertiesService.getScriptProperties()
+    : null;
+  return (props && props.getProperty('DISTRICT_NAME')) || 'District Google Workspace Reading Hub';
 }
 
 function authActor_(token) {
@@ -2058,39 +2189,54 @@ function doPost(e) {
       }
       var sid = cleanCode_(session.sessionId || (code + '_' + (session.finishedLocal || Date.now())));
 
-      // Ensure student, class, and school exist cleanly in Roster/Classes/Schools
-      var existingSessions = readSessions_();
-      var rosterMap = readRosterMap_(existingSessions);
-      var existingSt = rosterMap[code];
+      // Ensure student, class, and school exist cleanly in Roster/Classes/Schools when separate tabs exist
+      var sh = getSheet_('Sessions', SHEET_TABS.sessions);
+      var schoolsSh = getSheet_('Schools', SHEET_TABS.schools);
+      var multiTab = schoolsSh && schoolsSh !== sh;
+      var existingSt = null;
+      if (multiTab) {
+        var existingSessions = readSessions_();
+        var rosterMap = readRosterMap_(existingSessions);
+        existingSt = rosterMap[code];
+      }
       var schoolId = cleanCode_((existingSt && existingSt.school_id) || body.schoolId || actor.schoolId || 'default_school');
       var classId = cleanCode_((existingSt && existingSt.class_id) || body.classId || (Array.isArray(actor.classIds) ? actor.classIds[0] : '') || 'default_class');
-      if (!existingSt || !existingSt.rowIndex) {
+      if (multiTab && (!existingSt || !existingSt.rowIndex)) {
         upsertSchoolRow_(schoolId, schoolId);
         upsertClassRow_({ id: classId, schoolId: schoolId, name: classId });
         upsertRosterRow_({ code: code, schoolId: schoolId, classId: classId, currentStep: 1 }, true);
       }
 
-      var sh = getSheet_('Sessions', SHEET_TABS.sessions);
       var rows = sh.getDataRange().getValues();
+      var headerRow = rows.length ? rows[0] : [];
+      var evidenceCol = headerRow.indexOf('reading_evidence_json');
+      var payloadCol = headerRow.indexOf('payload_json');
+      var items = Array.isArray(session.items) ? session.items : [];
+      var counts = readingCounts_(items);
+      var evidence = readingEvidence_(session, items);
+      var update = -1;
       for (var i = 1; i < rows.length; i++) {
-        if (cleanCode_(rows[i][0]) === sid) {
+        if (cleanCode_(rows[i][0]) !== sid) continue;
+        if (cleanCode_(rows[i][1]) !== code) {
+          return jsonOut_({ ok: false, error: 'The session and reader do not match.' });
+        }
+        var prior = evidenceCol >= 0 ? (safeJsonParse_(rows[i][evidenceCol], {}) || {}) : {};
+        if (evidence.sequence == null || (Number.isSafeInteger(prior.sequence) && prior.sequence > evidence.sequence)) {
           return jsonOut_({ ok: true, sessionId: sid, deduplicated: true, studentCode: code });
         }
+        update = i;
+        break;
       }
 
-      var items = Array.isArray(session.items) ? session.items : [];
-      var firstTry = 0;
-      for (var j = 0; j < items.length; j++) {
-        var it = items[j] || {};
-        var ok = it.correct === true || it.correct === 1 || String(it.correct).toLowerCase() === 'true';
-        var tries = Number(it.attempts || it.tries || it.steps_seen || 1);
-        if (ok && tries <= 1) firstTry += 1;
+      if (evidenceCol < 0) {
+        evidenceCol = Math.max(headerRow.length, 13);
+        sh.getRange(1, evidenceCol + 1, 1, 1).setValues([['reading_evidence_json']]);
       }
+
       var highestStep = parseStepFromSession_(session);
       var alerts = extractNeedsTeacher_(session);
       var now = new Date().toISOString();
-
-      sh.appendRow([
+      var coreCells = [
         sheetCell_(sid),
         sheetCell_(code),
         sheetCell_(schoolId),
@@ -2099,15 +2245,32 @@ function doPost(e) {
         sheetCell_(cleanText_(session.lessonTitle || session.title || 'Reading session', 140)),
         sheetCell_(cleanText_(session.finishedLocal || now, 40)),
         Math.max(0, Math.round(Number(session.activeMs || session.durationMs) || 0)),
-        items.length,
-        firstTry,
+        counts.graded,
+        counts.first,
         highestStep,
         sheetCell_(JSON.stringify(alerts)),
-        now,
-        sheetCell_(JSON.stringify(session))
-      ]);
+        now
+      ];
+      var evidenceCell = sheetCell_(JSON.stringify(evidence));
+      var sanitizedPayloadCell = payloadCol >= 0 ? sheetCell_(JSON.stringify(sanitizeSessionForSheet_(session))) : '';
 
-      if (highestStep > 0) {
+      if (update < 0) {
+        var newRow = coreCells.slice();
+        var targetLen = Math.max(evidenceCol, payloadCol) + 1;
+        while (newRow.length < targetLen) newRow.push('');
+        if (payloadCol >= 0) newRow[payloadCol] = sanitizedPayloadCell;
+        newRow[evidenceCol] = evidenceCell;
+        sh.appendRow(newRow);
+      } else {
+        // Update the open reading window in place, preserving school, class, and any extra teacher columns.
+        coreCells[2] = sheetCell_(rows[update][2]);
+        coreCells[3] = sheetCell_(rows[update][3]);
+        sh.getRange(update + 1, 1, 1, coreCells.length).setValues([coreCells]);
+        if (payloadCol >= 0) sh.getRange(update + 1, payloadCol + 1, 1, 1).setValues([[sanitizedPayloadCell]]);
+        sh.getRange(update + 1, evidenceCol + 1, 1, 1).setValues([[evidenceCell]]);
+      }
+
+      if (multiTab && highestStep > 0) {
         var curStep = existingSt ? Number(existingSt.current_step || 1) : 1;
         if (highestStep > curStep) {
           updateStudentFields_(code, { currentStep: highestStep });
@@ -2127,8 +2290,8 @@ function doPost(e) {
         overridesApplied = markOverridesApplied_(code, body.appliedOverrideIds);
       }
 
-      logAudit_(actor, 'session_ingest', code, { sessionId: sid, items: items.length, alertsCount: alerts.length, overridesApplied: overridesApplied });
-      return jsonOut_({ ok: true, sessionId: sid, deduplicated: false, studentCode: code, alertsFound: alerts.length, overridesApplied: overridesApplied });
+      logAudit_(actor, update < 0 ? 'session_ingest' : 'session_dedup_update', code, { sessionId: sid, items: items.length, alertsCount: alerts.length, overridesApplied: overridesApplied });
+      return jsonOut_({ ok: true, sessionId: sid, deduplicated: update >= 0, studentCode: code, alertsFound: alerts.length, overridesApplied: overridesApplied });
     }
 
     if (route === 'backpack') {

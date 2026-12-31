@@ -156,12 +156,12 @@
       'Model a reset with a fictional character. Invite students to listen or pass.',
       'Show where to find progress. Check that a shared device opens the right profile.'];
     return '<!doctype html><html lang="en"' + (cvdOn ? ' data-cvd-palette="okabe-ito"' : '') + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
-      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; connect-src \'none\'; base-uri \'none\'; form-action \'none\'">' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; connect-src \'none\'; base-uri \'none\'; form-action \'none\'; object-src \'none\'">' +
       '<title>Chromebook+ · Principal onboarding</title><style>:root{color-scheme:light}@page{size:letter;margin:14mm}body{font:1rem/1.42 system-ui,sans-serif;color:#183342;background:#fff;max-width:46rem;margin:2rem auto;padding:0 1rem;overflow-wrap:anywhere}h1{font-size:1.65em;margin:.1em 0}h2{font-size:1.14em;color:#115e59;margin:1em 0 .3em}p{margin:.45em 0}ol{padding-left:1.45em}li{padding:.35em 0}strong{color:#134e4a}header{border-bottom:3px solid #0f766e}aside{border-left:4px solid #0f766e;padding:.35em 1em;background:#effaf8}' +
       printableA11yCss(cvdOn) +
       '@media print{body{font-size:11pt;margin:0;padding:0;color:#000;background:#fff}h2,strong{color:#000}header,aside{border-color:#000;background:transparent}li{break-inside:avoid}}</style></head><body>' +
       '<header><strong>' + escHtml(policy.districtName) + ' · Principal quick start</strong><h1>Chromebook+ zero-touch onboarding</h1>' +
-      '<p>One classroom · One test Chromebook · About 10 minutes</p></header>' +
+      '<p>One classroom · One test Chromebook · About 10 minutes</p></header><main>' +
       '<h2>Before students arrive</h2><p>Ask IT to apply the bookmarks to a pilot group. Sign in with a managed test profile. Look for <strong>' +
       escHtml(policy.managedBookmarks[0].toplevel_name) + '</strong> on the bookmarks bar. No extension or student installation is needed.</p>' +
       '<h2>Check the six shortcuts</h2><ol>' + rows.map(function (row, i) {
@@ -171,7 +171,7 @@
         'The bookmarks have no Hub connection. Follow your teacher’s local save and return routine.') +
       ' Never project private cards or use a name in place of a code. Sign out between learners.</p></aside>' +
       '<h2>If a shortcut is missing</h2><p>Check the school profile and bookmarks bar, then reopen Chrome. Send IT the shortcut name, building and error message without student details.</p>' +
-      '<p>Building __________________ &nbsp; IT contact __________________ &nbsp; Date __________</p></body></html>';
+      '<p>Building __________________ &nbsp; IT contact __________________ &nbsp; Date __________</p></main></body></html>';
   }
 
   function buildDistrictConfig(fields) {
@@ -440,14 +440,14 @@
       '<h1>AlloFlow Packets — District IT &amp; Privacy Review Brief</h1>',
       '<p class="meta">Prepared for: <strong>' + escHtml(district) + '</strong> · ' + escHtml(new Date().toISOString().slice(0, 10)) + ' · Open-source AGPL-3.0</p>',
       '<h2>1. Architecture &amp; Student Privacy Summary</h2>',
-      '<table><tbody>',
-      '<tr><th>Deployment posture</th><td>' + escHtml(modeLabel) + '</td></tr>',
-      '<tr><th>Vendor server / cloud</th><td><strong>None.</strong> Static files hosted by the district; zero data passes through AlloFlow servers.</td></tr>',
-      '<tr><th>AI at student use time</th><td><strong>None.</strong> Zero generative AI calls, zero student profiling, zero behavioral telemetry.</td></tr>',
-      '<tr><th>Student identity</th><td><strong>Code names only</strong> (real names remain strictly on the teacher device). Offline student files require zero accounts and enforce <code>connect-src \'none\'</code>.</td></tr>',
-      '<tr><th>Mailbox domain lock</th><td>' + escHtml(cfg.allowedMailboxDomain ? ('Locked strictly to ' + cfg.allowedMailboxDomain + ' (/a/macros/' + cfg.allowedMailboxDomain + '/s/.../exec)') : 'Not locked (personal or Workspace /exec URLs allowed)') + '</td></tr>',
-      (result.mode !== 'offline' ? '<tr><th>Zero-scope live option</th><td><strong>Mailbox Lite</strong> (<code>apps-script/mailbox_lite/</code>) runs with <code>"oauthScopes": []</code> (zero Drive, email, or external request scopes) and end-to-end encrypts live session content in the browser.</td></tr>' : ''),
-      '<tr><th>RTI recovery key</th><td>' + escHtml(cfg.rtiDistrictPublicKey ? 'District X25519 public key (AFPK1) embedded; private recovery key held solely in district vault.' : 'Optional (not enabled in this config)') + '</td></tr>',
+      '<table aria-label="Architecture and student privacy summary"><tbody>',
+      '<tr><th scope="row">Deployment posture</th><td>' + escHtml(modeLabel) + '</td></tr>',
+      '<tr><th scope="row">Vendor server / cloud</th><td><strong>None.</strong> Static files hosted by the district; zero data passes through AlloFlow servers.</td></tr>',
+      '<tr><th scope="row">AI at student use time</th><td><strong>None.</strong> Zero generative AI calls, zero student profiling, zero behavioral telemetry.</td></tr>',
+      '<tr><th scope="row">Student identity</th><td><strong>Code names only</strong> (real names remain strictly on the teacher device). Offline student files require zero accounts and enforce <code>connect-src \'none\'</code>.</td></tr>',
+      '<tr><th scope="row">Mailbox domain lock</th><td>' + escHtml(cfg.allowedMailboxDomain ? ('Locked strictly to ' + cfg.allowedMailboxDomain + ' (/a/macros/' + cfg.allowedMailboxDomain + '/s/.../exec)') : 'Not locked (personal or Workspace /exec URLs allowed)') + '</td></tr>',
+      (result.mode !== 'offline' ? '<tr><th scope="row">Zero-scope live option</th><td><strong>Mailbox Lite</strong> (<code>apps-script/mailbox_lite/</code>) runs with <code>"oauthScopes": []</code> (zero Drive, email, or external request scopes) and end-to-end encrypts live session content in the browser.</td></tr>' : ''),
+      '<tr><th scope="row">RTI recovery key</th><td>' + escHtml(cfg.rtiDistrictPublicKey ? 'District X25519 public key (AFPK1) embedded; private recovery key held solely in district vault.' : 'Optional (not enabled in this config)') + '</td></tr>',
       '</tbody></table>',
       '<h2>2. External Network Allowlist</h2>',
       '<ul>' + domains.map(function (d) { return '<li><code>' + escHtml(d) + '</code></li>'; }).join('') + '</ul>',
@@ -970,7 +970,7 @@
             'Confirm personal <code>@gmail.com</code> accounts are denied by Google before the portal runs.'
           ]);
 
-    return '<!doctype html>\n<html lang="en"' + (cvdOn ? ' data-cvd-palette="okabe-ito"' : '') + '>\n<head>\n<meta charset="utf-8">\n' +
+    return '<!doctype html>\n<html lang="en"' + (cvdOn ? ' data-cvd-palette="okabe-ito"' : '') + '>\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
       '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'">\n' +
       '<meta name="referrer" content="no-referrer">\n' +
       '<title>AlloFlow Packets — IT Go-Live &amp; Cutover Runbook (' + escHtml(name) + ')</title>\n' +
@@ -982,7 +982,7 @@
       'code{font-family:ui-monospace,Consolas,monospace;font-size:.88em}' +
       printableA11yCss(cvdOn) +
       '@media print{body{margin:10px;color:#000;background:#fff}h2,strong{color:#000}.box{background:#fff;border-color:#000}}</style>\n' +
-      '</head>\n<body>\n' +
+      '</head>\n<body>\n<main>\n' +
       '<h1>AlloFlow Packets — IT Go-Live &amp; Cutover Runbook</h1>\n' +
       '<p class="meta"><strong>District:</strong> ' + escHtml(name) + ' &nbsp;|&nbsp; <strong>Posture:</strong> ' + escHtml(modeTitle) + '</p>\n' +
       '<div class="box"><strong>Golden Rule:</strong> Upload <em>only</em> the verified <code>site/</code> folder to your static web host. Keep <code>docs/</code>, <code>PRIVATE-RECOVERY-KEY.txt</code>, and <code>IT-RELEASE-SUMMARY.txt</code> strictly inside your IT repository/vault.</div>\n' +
@@ -1012,7 +1012,7 @@
       '<li>&#9744; IT Lead Sign-Off: ___________________________ &nbsp; Date: ______________</li>' +
       '</ul>\n' +
       '<p class="meta">AlloFlow Packets · Zero scripts · Zero vendor backend · Zero student PII.</p>\n' +
-      '</body>\n</html>\n';
+      '</main>\n</body>\n</html>\n';
   }
 
   function formatTeacherRolloutCardHtml(result, opts) {
@@ -1037,7 +1037,7 @@
       ? 'Export 2-up multilingual <strong>Family Practice Notes</strong> (22 languages), printable worksheets, and air-gapped self-grading student quizzes or paper quiz keys in <code>packets-quiz-export.html</code>. Drop returned CSV/JSON files into <code>packets-results.html</code>.'
       : 'Export 2-up multilingual <strong>Family Practice Notes</strong> (22 languages), 1-click <strong>Google Form quizzes, offline student quizzes, or paper quiz backups</strong> (<code>packets-drive.html</code> / <code>packets-quiz-export.html</code>), and send CSV/Docs/Slides directly to your school Google Drive.';
 
-    return '<!doctype html>\n<html lang="en"' + (cvdOn ? ' data-cvd-palette="okabe-ito"' : '') + '>\n<head>\n<meta charset="utf-8">\n' +
+    return '<!doctype html>\n<html lang="en"' + (cvdOn ? ' data-cvd-palette="okabe-ito"' : '') + '>\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
       '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'">\n' +
       '<meta name="referrer" content="no-referrer">\n' +
       '<title>AlloFlow Packets — Teacher Day-1 Quick-Start Card (' + escHtml(district) + ')</title>\n' +
@@ -1049,7 +1049,7 @@
       'code{font-family:ui-monospace,Consolas,monospace;font-size:.86em;background:#f1f5f9;padding:1px 4px;border-radius:4px}' +
       printableA11yCss(cvdOn) +
       '@media print{body{margin:0;color:#000;background:#fff}h2,strong{color:#000}.banner,.card,.keys{background:#fff;border-color:#000}}</style>\n' +
-      '</head>\n<body>\n' +
+      '</head>\n<body>\n<main>\n' +
       '<h1>AlloFlow Packets — Teacher Day-1 Quick-Start Card</h1>\n' +
       '<p class="meta"><strong>School / District:</strong> ' + escHtml(district) + ' &nbsp;|&nbsp; <strong>Posture:</strong> ' + escHtml(modeBadge) + '</p>\n' +
       '<div class="banner"><strong>Bookmark your district Packets site:</strong> <code>' + escHtml(hostOrigin) + '</code><br>' +
@@ -1063,7 +1063,7 @@
       '</div>\n' +
       '<div class="keys"><strong>On-Screen Teaching Studio Shortcuts:</strong> <code>Space</code> next step &nbsp;|&nbsp; <code>V</code> toggle visual scaffold &nbsp;|&nbsp; <code>R</code> reveal answer &nbsp;|&nbsp; <code>G</code> Got it · <code>N</code> Not yet &nbsp;|&nbsp; <code>Z</code> Undo &nbsp;|&nbsp; <code>B</code>/<code>Esc</code> Board mode</div>\n' +
       '<p class="meta">AlloFlow Packets · District Teacher Rollout Handout · Open-source AGPL-3.0 · Zero scripts · Zero tracking.</p>\n' +
-      '</body>\n</html>\n';
+      '</main>\n</body>\n</html>\n';
   }
 
   function resolveDocxLib(opts) {
@@ -1864,20 +1864,20 @@
       '<p class="meta">Prepared for: <strong>' + escHtml(district) + '</strong> &middot; Hosting Path: <strong>' + escHtml(spec.title) + '</strong> &middot; ' + escHtml(new Date().toISOString().slice(0, 10)) + ' &middot; Open-Source AGPL-3.0</p>',
       '<div class="callout"><strong>Executive DPA Summary:</strong> AlloFlow Packets is a zero-vendor, offline-first instructional suite. <strong>Zero student data ever touches AlloFlow servers.</strong> Zero generative AI or LLM calls occur at student use time. No generated tokens, keys, or credentials appear in this document.</div>',
       '<h2>1. Core FERPA, COPPA &amp; Student Privacy Controls</h2>',
-      '<table><tbody>',
-      '<tr><th>Third-party data transfer</th><td><strong>None (0 bytes).</strong> No AlloFlow cloud database, no third-party telemetry, no ad networks, no behavioral profiling, and no vendor student accounts.</td></tr>',
-      '<tr><th>Pseudonymous student codes</th><td>Default <code>PSEUDONYMOUS_ONLY = 1</code> stores only pseudonymous nature codes (e.g., <code>PineFox42</code>) derived deterministically from OneRoster <code>sourcedId</code>. Real student names stay strictly on the teacher\'s offline binder lookup sheet.</td></tr>',
-      '<tr><th>Hashed <code>SyncTokens</code> &amp; RBAC</th><td>Educator tokens scope access strictly by role (<code>district_admin</code>, <code>principal</code>, <code>teacher</code>, <code>specialist</code>). Optional 1-scan student QR sync tokens are stored only as <strong>SHA-256 hashes</strong> (never plaintext), restricted to single-learner ingest-only scope, expire in 1–30 days, are revocable anytime, and are scrubbed from browser history via <code>history.replaceState</code>.</td></tr>',
-      '<tr><th>Strict browser CSP</th><td>Student practice files and the 5-Minute Setup Wizard enforce <code>default-src \'none\'</code> and <code>connect-src \'none\'</code>, with zero inline scripts, <code>X-Frame-Options: DENY</code>, <code>frame-ancestors \'none\'</code>, <code>X-Content-Type-Options: nosniff</code>, and <code>Referrer-Policy: no-referrer</code>.</td></tr>',
-      '<tr><th>Offline-first &amp; zero AI/LLM</th><td><strong>Zero AI / LLM calls</strong> at student use time. All phonics, guided reading pathway, fluency, and math activities run deterministically in the browser with no internet required once loaded.</td></tr>',
-      '<tr><th>Open-source auditability</th><td>Licensed under <strong>GNU AGPL-3.0</strong>. Every district release generates a verifiable <code>packets-site-manifest.json</code> and POSIX <code>SHA256SUMS.txt</code> so IT can inspect and reproduce every file prior to hosting.</td></tr>',
+      '<table aria-label="Core FERPA, COPPA, and student privacy controls"><tbody>',
+      '<tr><th scope="row">Third-party data transfer</th><td><strong>None (0 bytes).</strong> No AlloFlow cloud database, no third-party telemetry, no ad networks, no behavioral profiling, and no vendor student accounts.</td></tr>',
+      '<tr><th scope="row">Pseudonymous student codes</th><td>Default <code>PSEUDONYMOUS_ONLY = 1</code> stores only pseudonymous nature codes (e.g., <code>PineFox42</code>) derived deterministically from OneRoster <code>sourcedId</code>. Real student names stay strictly on the teacher\'s offline binder lookup sheet.</td></tr>',
+      '<tr><th scope="row">Hashed <code>SyncTokens</code> &amp; RBAC</th><td>Educator tokens scope access strictly by role (<code>district_admin</code>, <code>principal</code>, <code>teacher</code>, <code>specialist</code>). Optional 1-scan student QR sync tokens are stored only as <strong>SHA-256 hashes</strong> (never plaintext), restricted to single-learner ingest-only scope, expire in 1–30 days, are revocable anytime, and are scrubbed from browser history via <code>history.replaceState</code>.</td></tr>',
+      '<tr><th scope="row">Strict browser CSP</th><td>Student practice files and the 5-Minute Setup Wizard enforce <code>default-src \'none\'</code> and <code>connect-src \'none\'</code>, with zero inline scripts, <code>X-Frame-Options: DENY</code>, <code>frame-ancestors \'none\'</code>, <code>X-Content-Type-Options: nosniff</code>, and <code>Referrer-Policy: no-referrer</code>.</td></tr>',
+      '<tr><th scope="row">Offline-first &amp; zero AI/LLM</th><td><strong>Zero AI / LLM calls</strong> at student use time. All phonics, guided reading pathway, fluency, and math activities run deterministically in the browser with no internet required once loaded.</td></tr>',
+      '<tr><th scope="row">Open-source auditability</th><td>Licensed under <strong>GNU AGPL-3.0</strong>. Every district release generates a verifiable <code>packets-site-manifest.json</code> and POSIX <code>SHA256SUMS.txt</code> so IT can inspect and reproduce every file prior to hosting.</td></tr>',
       '</tbody></table>',
       '<h2>2. Selected District Hosting Path Details</h2>',
-      '<table><tbody>',
-      '<tr><th>Hosting tier</th><td><strong>' + escHtml(spec.title) + '</strong></td></tr>',
-      '<tr><th>Data residency &amp; storage</th><td>' + escHtml(spec.storage) + '</td></tr>',
-      '<tr><th>External network allowlist</th><td><code>' + escHtml(spec.allowlist) + '</code></td></tr>',
-      '<tr><th>Operational notes</th><td>' + escHtml(spec.notes) + '</td></tr>',
+      '<table aria-label="Selected district hosting path details"><tbody>',
+      '<tr><th scope="row">Hosting tier</th><td><strong>' + escHtml(spec.title) + '</strong></td></tr>',
+      '<tr><th scope="row">Data residency &amp; storage</th><td>' + escHtml(spec.storage) + '</td></tr>',
+      '<tr><th scope="row">External network allowlist</th><td><code>' + escHtml(spec.allowlist) + '</code></td></tr>',
+      '<tr><th scope="row">Operational notes</th><td>' + escHtml(spec.notes) + '</td></tr>',
       '</tbody></table>',
       '<p class="signoff"><strong>DPA / Software Approval Attachment:</strong> District IT Reviewer: ___________________________ &nbsp;&nbsp; Privacy / SpEd Coordinator: ___________________________ &nbsp;&nbsp; Date: ______________</p>',
       '</main>',

@@ -72,21 +72,21 @@ Earlier curated comprehension choices often made the correct answer stand out by
 
 Item nb_q2 in comp_lit_hilo_night_bus. The old key pointed to sneakers. The evidence is how long the walk home would take if the bus were missed. Look for forty-five minutes. The corrected display target is paragraph 1, sentence 4, with anchor nb_q2-proof.
 
-Middle school Bridge, week 8 · oer_ms_t1_w8 · p4e23639f → r2-738e19bd → r3-f7a9f4a5
+Middle school Bridge, week 8 · oer_ms_t1_w8 · p4e23639f → r2-738e19bd → r3-f7a9f4a5 → r3-6c998d38
 
-High school Bridge, week 2 · oer_hs_t1_w2 · p991cf688 → r2-311b67a1 → r3-ed92db35
+High school Bridge, week 2 · oer_hs_t1_w2 · p991cf688 → r2-311b67a1 → r3-ed92db35 → r3-5db311aa
 
 ### The Ledger at Mill Four
 
 Item ms_q2 in comp_lit_hs_mill_shift. The earlier answer showed a single discrepancy in Agnes's pay. The repeated pattern appears where Clara finds fractional yards rounded down on six other looms. The corrected display target is paragraph 2, sentence 3, with anchor ms_q2-proof.
 
-High school Builder, week 5 · oer_hs_t2_w5 · pd5fbe522 → r2-27e693fd → r3-026f7e67
+High school Builder, week 5 · oer_hs_t2_w5 · pd5fbe522 → r2-27e693fd → r3-026f7e67 → r3-78b21789
 
 ### Clearing Above the Ridge
 
 Item of_q2 in comp_lit_hs_observatory_fog. The old key pointed to the speaker's tone. The evidence is the warning that panic reboots erase the diagnostic log. The corrected display target is paragraph 3, sentence 2, with anchor of_q2-proof.
 
-High school Stretch, week 2 · oer_hs_t3_w2 · p7bd4d7d3 → r2-1312c67e → r3-1a4a99a7
+High school Stretch, week 2 · oer_hs_t3_w2 · p7bd4d7d3 → r2-1312c67e → r3-1a4a99a7 → r3-35017546
 
 Paragraph and sentence numbers in this guide start at 1. Exported answer coordinates start at 0. The two numbers can appear unchanged when punctuation is split differently. Match the evidence by its wording and version. The builder now requires a unique matching sentence and stops when a reviewed sentence changes or occurs twice.
 

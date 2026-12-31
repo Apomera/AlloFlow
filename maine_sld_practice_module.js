@@ -1843,7 +1843,7 @@ function MaineSldPracticePanel(props) {
     const onSpeechState = (ev) => {
       const d = ev && ev.detail;
       const reading = speakingRef.current;
-      if (!d || !reading?.player) return;
+      if (!d || !reading) return;
       const st = typeof d.status === "string" ? d.status.toLowerCase() : typeof d.state === "string" ? d.state.toLowerCase() : "";
       const stopped = d.isPlaying === false || d.playing === false || d.speaking === false || st === "idle" || st === "stopped" || st === "ended" || st === "error";
       if (stopped || reading.id != null && d.currentId != null && d.currentId !== reading.id) finishMsldSpeech(reading);

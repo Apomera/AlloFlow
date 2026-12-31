@@ -13328,12 +13328,36 @@ const QuizFollowUpPlanner = ({ item, evidence, students, gradedIds, plan, save, 
     },
     _tdQuizText("open_directions", "Open in Lesson Directions")
   ), /* @__PURE__ */ React.createElement("button", { type: "button", className: button, disabled: !check.reviewed || !canReview, onClick: async () => {
+    const payload = studentCopy.title + "\n\n" + studentCopy.body;
+    let copied = false;
     try {
-      await navigator.clipboard.writeText(studentCopy.title + "\n\n" + studentCopy.body);
-      setNotice(_tdQuizText("copied", "Student directions copied."));
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        await navigator.clipboard.writeText(payload);
+        copied = true;
+      }
     } catch (_) {
-      setNotice(_tdQuizText("copy_manually", "Select the student preview to copy it manually."));
     }
+    if (!copied && typeof window !== "undefined" && typeof window.alloCopyText === "function") {
+      try {
+        copied = !!await window.alloCopyText(payload);
+      } catch (_) {
+      }
+    }
+    if (!copied && typeof document !== "undefined" && typeof document.execCommand === "function" && document.body) {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = payload;
+        ta.setAttribute("readonly", "");
+        ta.style.cssText = "position:fixed;left:-9999px;top:0;opacity:0;";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        copied = !!document.execCommand("copy");
+        ta.remove();
+      } catch (_) {
+      }
+    }
+    setNotice(copied ? _tdQuizText("copied", "Student directions copied.") : _tdQuizText("copy_manually", "Select the student preview to copy it manually."));
   } }, _tdQuizText("copy", "Copy student directions"))), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600" }, _tdQuizText("private_members", "Only the student preview goes into the lesson. Choose who receives it separately.")), /* @__PURE__ */ React.createElement("p", { role: "status", className: "text-sm font-semibold text-teal-900" }, notice)), /* @__PURE__ */ React.createElement("fieldset", { className: "space-y-2 border-t border-slate-300 pt-3" }, /* @__PURE__ */ React.createElement("legend", { className: "font-bold text-indigo-900" }, _tdQuizText("compare", "Check reasoning after teaching")), memberSet.size === 0 ? /* @__PURE__ */ React.createElement("p", null, _tdQuizText("add_members", "Select learners above to record a check.")) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("label", { className: "block font-bold" }, _tdQuizText("check_date", "Check date"), /* @__PURE__ */ React.createElement("input", { className: field, type: "date", value: check.date, onChange: (e) => patch({ date: e.target.value }) })), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600" }, _tdQuizText("locked", "Recording an outcome keeps the question and group together. Start another check to change them.")), people.filter((p) => memberSet.has(p.key)).map((p) => /* @__PURE__ */ React.createElement("label", { key: p.key, className: "block font-bold" }, memberName(p), /* @__PURE__ */ React.createElement("select", { className: field, value: check.outcomes.get(p.key) || "pending", "data-quiz-outcome": p.upload, onChange: (e) => record(p.key, e.target.value) }, ["pending", "independent", "cue", "revisit", "unknown"].map((status) => /* @__PURE__ */ React.createElement("option", { key: status, value: status }, _tdQuizOutcome(status)))))), /* @__PURE__ */ React.createElement("label", { className: "block font-bold" }, _tdQuizText("observation", "What changed in the reasoning? Private notes"), /* @__PURE__ */ React.createElement("textarea", { rows: 2, maxLength: 1200, className: field, "data-quiz-observation": "true", value: check.observation, onChange: (e) => patch({ observation: e.target.value }) })), /* @__PURE__ */ React.createElement("div", { role: "status", className: "rounded-lg bg-indigo-100 p-3 text-indigo-950", "data-quiz-outcome-summary": "true" }, /* @__PURE__ */ React.createElement("p", null, _tdQuizOutcomeSummary(check, check.members)), history.length > 0 && /* @__PURE__ */ React.createElement("p", null, _tdCompareQuizChecks(check, history[0]))), recheck.length > 0 && recheck.length < check.members.length && /* @__PURE__ */ React.createElement(
     "button",
     {
@@ -13467,7 +13491,7 @@ function TeacherReportPreview({ report, onClose, stale, t }) {
     const child = event.currentTarget.contentDocument;
     if (!child?.querySelector("main")) return;
     child.addEventListener("keydown", (e) => {
-      if (e.isComposing) return;
+      if (e.defaultPrevented || e.isComposing) return;
       if (e.key === "Escape") {
         e.preventDefault();
         e.stopPropagation();

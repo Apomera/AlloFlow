@@ -501,9 +501,6 @@
     }
     function editStudent(code) {
       open();
-      if (lesson.includeMathDocx && $('math-docx-handout')) {
-        $('math-docx-handout').checked = true;
-      }
       $('lesson-students').open = true;
       const c = controls.get(code);
       if (!c) return;
@@ -525,9 +522,6 @@
       const row = state.rows.find(s => s.code === code);
       if (row && hasList(row)) return editList(code);
       open();
-      if (lesson.includeMathDocx && $('math-docx-handout')) {
-        $('math-docx-handout').checked = true;
-      }
       if (personal.active() && type !== 'passage' && personal.edit(code)) return;
       $(type).focus();
       $(type).scrollIntoView({block:'center'});

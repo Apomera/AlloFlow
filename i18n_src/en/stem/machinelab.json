@@ -1983,6 +1983,10 @@
     "fig_scale_force": "All arrows use one force scale.",
     "fig_scale_both": "All arrows use one force scale. All lengths use one distance scale.",
     "fig_aria": "Forces drawn to scale. ",
-    "fig_title": "Forces drawn to scale"
+    "fig_title": "Forces drawn to scale",
+    "sr_sheet_exported": "Exported printable zero-PII Machine Lab Sheet (.html).",
+    "toast_sheet_exported": "Machine Lab Sheet (.html) downloaded",
+    "export_lab_sheet_aria": "Export printable zero-PII Machine Lab Sheet HTML",
+    "export_lab_sheet": "Lab Sheet (.html)"
   }
 }

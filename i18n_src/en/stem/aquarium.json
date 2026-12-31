@@ -1214,6 +1214,10 @@
     "aqv_designer_caption": "Everything uses one inch scale: fish at adult length, plants at full height. Stocking compares total fish inches with tank gallons, the rule this designer uses.",
     "aqv_depth_aria": "Ocean zones drawn to depth scale from 0 to {max} m. {rows}.",
     "aqv_depth_caption": "Drawn to scale. The {zone} is {depth} m deep: only {pct}% of the {max} m column.",
-    "aqv_ocean_budget_title": "Where the fish went last year"
+    "aqv_ocean_budget_title": "Where the fish went last year",
+    "export_sheet_aria": "Export Aquarium & Ocean Lab Sheet as printable HTML",
+    "sheet_exported_sr": "Downloaded printable Aquarium & Ocean Lab Sheet (.html).",
+    "sheet_exported_toast": "Aquarium Lab Sheet (.html) downloaded",
+    "export_sheet_btn": "Export Lab Sheet (.html)"
   }
 }

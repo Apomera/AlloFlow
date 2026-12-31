@@ -495,6 +495,9 @@
     "sandbox_struggling_v2": "The average is below 50%. Several subsystems are weak.",
     "sandbox_stable_v2": "Nothing is critical, but the weakest subsystem is under 60% or the average is under 70%. Little margin for surprises.",
     "sandbox_optimal_v2": "🟢 Optimal (every subsystem 60%+)",
-    "sandbox_thriving_v2": "Every subsystem is at least 60% and the average is 85% or more."
+    "sandbox_thriving_v2": "Every subsystem is at least 60% and the average is 85% or more.",
+    "print_sheet_btn": "🖨️ Lab Sheet",
+    "print_sheet_aria": "Download printable Kepler Colony habitat lab sheet (.html)",
+    "print_sheet_sr": "Downloaded printable Kepler Colony lab sheet."
   }
 }

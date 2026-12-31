@@ -565,7 +565,7 @@
           var cspTag = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; form-action \'none\'; base-uri \'none\'">';
           docHtml = /<head[^>]*>/i.test(docHtml)
             ? docHtml.replace(/(<head[^>]*>)/i, '$1' + cspTag)
-            : ('<!doctype html><html lang="en"><head><meta charset="utf-8">' + cspTag + '</head><body>' + docHtml + '</body></html>');
+            : ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' + cspTag + '<style>@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}@media (forced-colors:active){body{background:Canvas;color:CanvasText}}</style></head><body>' + (/<main\b/i.test(docHtml) ? docHtml : ('<main>' + docHtml + '</main>')) + '</body></html>');
         }
         try {
           var blob = new Blob([docHtml], { type: 'text/html;charset=utf-8' });
@@ -914,7 +914,7 @@
           '<div class="url">' + escapeHtml(url) + '</div>' +
           '</article>';
       }).join('');
-      return '<!doctype html><html lang="en"><head><meta charset="utf-8">' +
+      return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
         '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; form-action \'none\'; base-uri \'none\'">' +
         '<title>Accessible Typing Practice — Class QR Launch Sheet</title>' +
         '<style>' +
@@ -1171,17 +1171,17 @@
                 qrData = typeof slipQr === 'string' ? slipQr : ((slipQr && slipQr.url) || '');
               }
             } catch (_) {}
-            var slipHtml = '<!doctype html><html lang="en"><head><meta charset="utf-8">' +
+            var slipHtml = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
               '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; form-action \'none\'; base-uri \'none\'">' +
               '<title>Accessible Typing Practice — Student Launch Slip</title>' +
-              '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:520px;margin:24px auto;padding:20px;color:#0f172a;border:2px solid #0f172a;border-radius:12px}h1{margin:0 0 6px;font-size:1.25rem}p{margin:6px 0;line-height:1.5;font-size:.95rem}.qr{margin:14px 0;text-align:center}.qr img{width:200px;height:200px;image-rendering:pixelated}.url{word-break:break-all;font-family:ui-monospace,monospace;font-size:.8rem;background:#f8fafc;padding:8px;border:1px solid #cbd5e1;border-radius:6px}</style>' +
-              '</head><body><h1>Accessible Typing Practice</h1>' +
+              '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:520px;margin:24px auto;padding:20px;color:#0f172a;border:2px solid #0f172a;border-radius:12px}h1{margin:0 0 6px;font-size:1.25rem}p{margin:6px 0;line-height:1.5;font-size:.95rem}.qr{margin:14px 0;text-align:center}.qr img{width:200px;height:200px;image-rendering:pixelated}.url{word-break:break-all;font-family:ui-monospace,monospace;font-size:.8rem;background:#f8fafc;padding:8px;border:1px solid #cbd5e1;border-radius:6px}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}@media (forced-colors:active){body,.url{background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important}}</style>' +
+              '</head><body><main><h1>Accessible Typing Practice</h1>' +
               '<p><strong>Runs without AI · No account needed</strong></p>' +
               (sVal ? ('<p><strong>Learner code:</strong> ' + escapeHtml(sVal) + '</p>') : '') +
               (pVal ? ('<p><strong>Preset supports:</strong> ' + escapeHtml(pVal) + '</p>') : '') +
               (qrData ? ('<div class="qr"><img src="' + qrData + '" alt="Scannable QR code"></div>') : '') +
               '<div class="url">' + escapeHtml(url) + '</div>' +
-              '</body></html>';
+              '</main></body></html>';
             window.StemLab.openSafePopup(slipHtml, 'typing-practice-student-slip.html', { features: 'width=620,height=720', autoPrint: true });
           });
         });
@@ -1475,6 +1475,22 @@
         }
       });
     }
+    var hostMoreMenu = typeof document !== 'undefined' ? document.getElementById('tp-host-more-menu') : null;
+    if (hostMoreMenu) {
+      document.addEventListener('keydown', function (ev) {
+        if (ev && ev.key === 'Escape' && hostMoreMenu.open) {
+          ev.preventDefault();
+          hostMoreMenu.open = false;
+          var moreSum = hostMoreMenu.querySelector('summary');
+          if (moreSum && typeof moreSum.focus === 'function') { try { moreSum.focus(); } catch (_) {} }
+        }
+      });
+      document.addEventListener('click', function (ev) {
+        if (hostMoreMenu.open && ev && ev.target && !hostMoreMenu.contains(ev.target)) {
+          hostMoreMenu.open = false;
+        }
+      });
+    }
 
     syncHostBar(activeStudent, launch.zen, launch.tts, Array.isArray(initialToolState.sessions) ? initialToolState.sessions.length : 0);
 
@@ -1502,8 +1518,10 @@
           var root = document.documentElement;
           var dt = String((root && (root.getAttribute('data-theme') || root.getAttribute('data-packets-theme'))) || '').toLowerCase();
           var rt = String((root && root.getAttribute('data-reading-theme')) || '').toLowerCase();
+          var udlHc = !!(root && root.getAttribute('data-udl-hc') === '1');
+          var udlWarm = !!(root && root.getAttribute('data-udl-warm') === '1');
           var cls = root && root.classList;
-          if (dt === 'contrast' || dt === 'high-contrast' || rt === 'highcontrast' || rt === 'contrast' || (cls && cls.contains('theme-contrast'))) {
+          if (udlHc || dt === 'contrast' || dt === 'high-contrast' || rt === 'highcontrast' || rt === 'contrast' || (cls && cls.contains('theme-contrast'))) {
             return 'contrast';
           }
           if (dt === 'dark' || dt === 'dim' || rt === 'dark' || (cls && (cls.contains('theme-dark') || cls.contains('dark')))) {
@@ -1515,6 +1533,11 @@
             var ht = String(hp.get('theme') || '').toLowerCase();
             if (ht === 'contrast' || ht === 'high-contrast') return 'contrast';
             if (ht === 'dark' || ht === 'dim') return 'dark';
+            if (ht === 'light' || ht === 'warm' || ht === 'sepia') return 'light';
+          }
+          var explicitLight = udlWarm || dt === 'light' || dt === 'warm' || dt === 'sepia' || rt === 'default' || rt === 'warm' || rt === 'sepia';
+          if (!explicitLight && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            return 'dark';
           }
         } catch (_) {}
         return 'light';
@@ -1530,12 +1553,20 @@
         var mo = null;
         if (typeof MutationObserver !== 'undefined' && document.documentElement) {
           mo = new MutationObserver(syncTheme);
-          mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-packets-theme', 'data-reading-theme', 'class'] });
+          mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-packets-theme', 'data-reading-theme', 'data-udl-hc', 'data-udl-warm', 'class'] });
         }
+        var darkMq = null;
+        try {
+          if (window.matchMedia) {
+            darkMq = window.matchMedia('(prefers-color-scheme: dark)');
+            if (darkMq && darkMq.addEventListener) darkMq.addEventListener('change', syncTheme);
+          }
+        } catch (_) {}
         window.addEventListener('hashchange', syncTheme);
         syncTheme();
         return function () {
           if (mo) mo.disconnect();
+          try { if (darkMq && darkMq.removeEventListener) darkMq.removeEventListener('change', syncTheme); } catch (_) {}
           window.removeEventListener('hashchange', syncTheme);
         };
       }, []);
@@ -1596,6 +1627,7 @@
         var switchDialog = document.getElementById('tp-switch-dialog');
         var switchForm = document.getElementById('tp-switch-form');
         var switchInput = document.getElementById('tp-switch-input');
+        var switchConfirm = document.getElementById('tp-switch-confirm');
         var switchCancel = document.getElementById('tp-switch-cancel');
         var closeSwitchDialog = function (returnFocus) {
           if (switchDialog) switchDialog.hidden = true;
@@ -1638,9 +1670,12 @@
           closeSwitchDialog(true);
         };
         var onSwitchKeyDown = function (ev) {
-          if (ev && ev.key === 'Escape' && switchDialog && !switchDialog.hidden) {
+          if (!ev || !switchDialog || switchDialog.hidden) return;
+          if (ev.key === 'Escape') {
             ev.preventDefault();
             closeSwitchDialog(true);
+          } else if (ev.key === 'Enter' && ev.target === switchInput) {
+            onSwitchSubmit(ev);
           }
         };
         var onBackupClick = function () {
@@ -1721,6 +1756,7 @@
         if (demoBtn) demoBtn.addEventListener('click', onDemoClick);
         if (switchBtn) switchBtn.addEventListener('click', onSwitchClick);
         if (switchForm) switchForm.addEventListener('submit', onSwitchSubmit);
+        if (switchConfirm) switchConfirm.addEventListener('click', onSwitchSubmit);
         if (switchCancel) switchCancel.addEventListener('click', onSwitchCancel);
         if (switchDialog) switchDialog.addEventListener('keydown', onSwitchKeyDown);
         var onUdlSrQuiet = function () {
@@ -1745,6 +1781,7 @@
           if (demoBtn) demoBtn.removeEventListener('click', onDemoClick);
           if (switchBtn) switchBtn.removeEventListener('click', onSwitchClick);
           if (switchForm) switchForm.removeEventListener('submit', onSwitchSubmit);
+          if (switchConfirm) switchConfirm.removeEventListener('click', onSwitchSubmit);
           if (switchCancel) switchCancel.removeEventListener('click', onSwitchCancel);
           if (switchDialog) switchDialog.removeEventListener('keydown', onSwitchKeyDown);
         };

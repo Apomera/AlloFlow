@@ -1437,6 +1437,9 @@
     "study_compare": "Compare",
     "study_views": "Data plot views",
     "study_leg_series": "Data values",
-    "study_leg_out": "Outlier"
+    "study_leg_out": "Outlier",
+    "sr_sheet_exported": "Exported printable zero-PII Data Plotter Lab Sheet HTML.",
+    "export_lab_sheet_aria": "Export printable zero-PII Data Plotter Lab Sheet HTML",
+    "export_lab_sheet": "Lab Sheet"
   }
 }

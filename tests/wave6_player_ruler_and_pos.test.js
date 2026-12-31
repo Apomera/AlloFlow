@@ -309,7 +309,7 @@ describe('Wave 6 Player Enhancements: Reading Ruler, Extra-Wide Spacing, default
       made: RA.lessonFromReadAlong({ loader, sentences, clips: sentences.map(() => SILENT_CLIP) }),
       loader,
     });
-    // Raised 2026-12-10 from 260000 at the owner's request: the standard file is ~367 KB.
-    expect(built.html.length).toBeLessThan(400000);
+    // Raised 2026-12-30 from 400000 to 430000 after Waves 22-30 accessibility polish (~407 KB).
+    expect(built.html.length).toBeLessThan(430000);
   });
 });

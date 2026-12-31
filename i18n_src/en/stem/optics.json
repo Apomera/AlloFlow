@@ -14995,6 +14995,10 @@
     "ops_work_report_jobs": "Design jobs solved: {solved} of {total}",
     "ops_work_report_look": "Stations still known after a pause: {known} of {total}",
     "ops_quest_jobs": "Design 2 instruments that do their job",
-    "ops_quest_jobs_progress": "{solved}/{total} jobs"
+    "ops_quest_jobs_progress": "{solved}/{total} jobs",
+    "export_sheet_aria": "Export Optics Lab Sheet as printable HTML",
+    "sheet_exported_sr": "Downloaded printable Optics Lab Sheet (.html).",
+    "sheet_exported_toast": "Optics Lab Sheet (.html) downloaded",
+    "export_sheet_btn": "Export Lab Sheet (.html)"
   }
 }

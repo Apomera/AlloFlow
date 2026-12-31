@@ -204,11 +204,12 @@ describe('Wave 9: P0 Clinical Accuracy, Security, Broken Prints & XML/SVG Integr
     });
 
     it('escapes IEP goal counts, wraps CSV section banners with csvCell, and sanitizes codename filename', () => {
-      expect(ss).toContain("escHtml(g.currentCount) + '/' + escHtml(g.targetCount)");
+      expect(ss).toContain("escHtml(ok) + ' / ' + escHtml(trials.length)");
       expect(ss).toContain("rows.push(csvCell('--- WORD-LEVEL DATA ---'))");
       expect(ss).toContain("rows.push(csvCell('--- AGGREGATE METRICS ---'))");
       expect(ss).toContain("rows.push(csvCell('--- IEP GOAL TRIALS ---'))");
-      expect(ss).toContain("rows.push(csvCell('--- WISH SEEDS (Communication Intent) ---'))");
+      expect(ss).toContain("rows.push(csvCell('--- ACTIVITY RECORDS ---'))");
+      expect(ss).toContain("rows.push(csvCell('--- WISH WORDS (Planning only) ---'))");
       expect(ss).toContain('_ssOpenPrintHtmlOrDownload');
     });
   });

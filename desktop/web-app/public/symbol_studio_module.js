@@ -773,9 +773,9 @@
     }).join('');
     var goalRows = goals.map(function (g) {
       var trials = Array.isArray(g.trials) ? g.trials : [];
-      var ok = g.currentCount;
+      var ok = Number(g.currentCount) || 0;
       var pct = trials.length ? Math.round((ok / trials.length) * 100) + '%' : 'No trials';
-      return '<tr><td dir="auto">' + escHtml(g.text || '') + '</td><td>' + ok + ' / ' + trials.length + '</td><td><strong>' + pct + '</strong></td></tr>';
+      return '<tr><td dir="auto">' + escHtml(g.text || '') + '</td><td>' + escHtml(ok) + ' / ' + escHtml(trials.length) + '</td><td><strong>' + escHtml(pct) + '</strong></td></tr>';
     }).join('');
     var docLang = escHtml(opts.lang || (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en');
     var docDir = opts.dir === 'rtl' || opts.dir === 'ltr' ? opts.dir : (/^(ar|he|iw|fa|ur|ps|ku|ckb|sd|ug|yi|dv)(?:[-_]|$)/i.test(docLang) ? 'rtl' : 'ltr');
@@ -3341,7 +3341,7 @@
       }).map(function (item) { return Object.assign({}, item, { data: item.data || item.payload }); });
     } else {
       if (!payload || payload.revision !== entry.revision || payload.owner !== id || !payload.body) throw new Error('This copy changed. Review it again.');
-      var parsed = JSON.parse(payload.body);
+      var parsed = JSON.parse(payload.body, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
       if (parsed.schema !== 2 || parsed.owner !== id || !isStoredRecord(parsed.content)) throw new Error('This copy belongs to another learner.');
       content = cleanCloudText(parsed.content);
     }
@@ -6124,7 +6124,7 @@
     return entry;
   }
   async function readBoardSnapshot(owner, entry) {
-    var board = entry.archived ? !_symIsSharedStudent() && JSON.parse(await boardArchive.get(recoveryKey(owner, entry))) : entry.board;
+    var board = entry.archived ? !_symIsSharedStudent() && JSON.parse(await boardArchive.get(recoveryKey(owner, entry)), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) : entry.board;
     if (!isStoredRecord(board) || board.id !== entry.boardId) return null;
     return normalizeStoredRows(STORAGE_BOARDS, [board])[0];
   }
@@ -8052,7 +8052,7 @@
       '<style>@page{size:letter;margin:11mm}body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#0f172a;margin:12px auto;max-width:860px;font-size:12.5px;line-height:1.4}' +
       'h1{font-size:1.3rem;margin:0 0 4px}.meta{font-size:.86rem;color:#334155;margin:0 0 8px}.badge{display:inline-block;border:1px solid #1e3a5f;border-radius:4px;padding:1px 7px;font-weight:700;font-size:.8rem;margin-right:6px}' +
       '.key{border:1.5px solid #0f766e;background:#f0fdfa;border-radius:6px;padding:7px 10px;margin:8px 0;display:flex;flex-wrap:wrap;gap:8px}.pk{font-size:.82rem}' +
-      'table{width:100%;border-collapse:collapse;margin:8px 0}th,td{border:1px solid #334155;padding:6px 7px;vertical-align:middle}th{background:#eef3f8;text-align:left}.c{text-align:center}.code{font-weight:800;font-size:14px;min-width:58px}.sub{font-weight:400;font-size:.76rem;color:#475569}' +
+      'table{width:100%;border-collapse:collapse;margin:8px 0}th,td{border:1px solid #334155;padding:6px 7px;vertical-align:middle}th{text-align:start;background:#eef3f8}.c{text-align:center}.code{font-weight:800;font-size:14px;min-width:58px}.sub{font-weight:400;font-size:.76rem;color:#475569}' +
       '.notes{border:1px solid #94a3b8;border-radius:6px;padding:8px 10px;margin-top:10px;background:#f8fafc;min-height:46px}.foot{margin-top:8px;font-size:.78rem;color:#475569}@media print{body{margin:0}}</style>\n' +
       '</head>\n<body>\n' +
       '<h1>Functional Life-Skills Task-Analysis Data Sheet</h1>\n' +
@@ -8940,7 +8940,7 @@
       var before = savedBoardsRef.current;
       if (value === undefined || owner !== activeProfileIdRef.current) return;
       try {
-        var raw = value === null ? [] : JSON.parse(value);
+        var raw = value === null ? [] : JSON.parse(value, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
         if (!Array.isArray(raw) || !raw.every(isStoredRecord)) return libraryChanged();
         var rows = loadScoped(STORAGE_BOARDS, [], owner, true);
         if (hasStoredMedia(rows)) rows = await getSymbolStudioMediaStore().hydrateValue(rows);
@@ -14407,7 +14407,7 @@
         '\nvar args=' + payload + ';mountQuickActivity(document.getElementById("board"),args[0],args[1],args[2],{});';
       var html = '<!DOCTYPE html><html lang="' + escHtml(model.language) + '" dir="' + model.direction + '"><head>' +
         '<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">' +
-        '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data:; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'">' +
+        '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data:; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; object-src \'none\'">' +
         '<title>' + escHtml(model.title) + ' · AlloFlow</title><style>body{margin:0;font-family:system-ui,sans-serif}#board{height:100vh;height:100dvh}' +
         ':focus-visible{outline:3px solid #facc15;outline-offset:2px}@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}' +
         '.picture-credits{padding:0 14px}#ss-pq{display:none}@media print{#board{display:none}#ss-pq{display:block}}' + QUICK_PAPER_CSS +
@@ -14689,7 +14689,7 @@
         var fresh = boardFromReview(review, copy ? recipients[0].id : null);
         if (copy) {
           var target = profKey(STORAGE_BOARDS, recipients[0].id);
-          var records = JSON.parse(_symStorage().getItem(target) || '[]');
+          var records = JSON.parse(_symStorage().getItem(target) || '[]', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
           if (!Array.isArray(records) || records.some(function (record) { return !isStoredRecord(record); })) return handoffError();
           fresh.title = distinctBoardTitle(fresh.title, normalizeStoredRows(STORAGE_BOARDS, records));
           if (!store(target, [fresh].concat(records))) return handoffError();
@@ -24952,7 +24952,7 @@
             !editingScheduleId && priorLessonRoutineRef.current && priorLessonRoutineRef.current.profileId === activeProfileId &&
               e('button', { type: 'button', onClick: replacePriorRoutine, style: S.btn('#f3f4f6', '#374151', false) },
                 t('symbol_studio.update_steps_in', 'Update steps in') + ' “' + (priorLessonRoutineRef.current.record.title || 'Sequence') + '”…'),
-            editingScheduleId && e('button', { type: 'button', onClick: function () { saveSchedule(true); }, 'aria-label': t('symbol_studio.save_sequence_as_a_copy','Save sequence as a copy'), style: S.btn('#f3f4f6', '#374151', false) }, __alloT('symbol_studio.story_save_copy', 'Save a copy')),
+            editingScheduleId && e('button', { type: 'button', onClick: function () { saveSchedule(true); }, 'aria-label': t('symbol_studio.save_sequence_as_a_copy','Save sequence as a copy'), style: S.btn('#f3f4f6', '#374151', false) }, __alloT('symbol_studio.story_save_copy', 'Save a new copy')),
             e('button', { type: 'button', onClick: function () { printRegion('ss-ps', schedTitle || t('symbol_studio.sequence_print_title', 'Visual Sequence')); }, 'aria-label': t('symbol_studio.print_sequence', 'Print sequence'), style: S.btn('#dbeafe', '#1e40af', false) }, '🖨️ ' + t('symbol_studio.print', 'Print'))
           ),
           savedSchedules.length > 0 && e('button', { type: 'button', onClick: function () { setShowSchedGallery(!showSchedGallery); }, 'aria-label': t('symbol_studio.toggle_saved_sequences','Toggle saved sequences'), style: S.btn(showSchedGallery ? LIGHT_PURPLE : '#f3f4f6', showSchedGallery ? PURPLE : '#374151', false) }, '📂 ' + __alloT('symbol_studio.saved_count', 'Saved ({count})', { count: savedSchedules.length }))
@@ -27442,7 +27442,7 @@
       var count = (opts && opts.count) || 10;
       var preferMastered = (opts && opts.preferMastered) !== false;
       // Filter to phonics-friendly words: short, single-word, alphabetic
-      var candidates = vocab.filter(function (w) { return w.label.length <= maxLen && /^[a-zA-Z]+$/.test(w.label); });
+      var candidates = vocab.filter(function (w) { return w.label.length <= maxLen && /^[\p{L}\p{M}]+$/u.test(w.label); });
       // Prefer frequent recent practice, then sort by the shared activity score.
       candidates.sort(function (a, b) {
         if (preferMastered) { var am = a.isWellPracticed ? 1 : 0; var bm = b.isWellPracticed ? 1 : 0; if (am !== bm) return bm - am; }

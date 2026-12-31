@@ -180,7 +180,7 @@
             <button type="button" class="tp-host-btn" id="tp-host-switch-btn">Switch student</button>
             <button type="button" class="tp-host-btn" id="tp-host-backup-btn">Save backup</button>
             <button type="button" class="tp-host-btn" id="tp-host-restore-btn">Load backup</button>
-            <input type="file" id="tp-host-restore-file" accept=".json,application/json" hidden aria-label="Load saved Typing Practice backup file">
+            <input type="file" id="tp-host-restore-file" accept=".json,application/json" hidden aria-hidden="true" tabindex="-1" aria-label="Load saved Typing Practice backup file">
             <button type="button" class="tp-host-btn" id="tp-host-demo-btn">Sample demo</button>
             <button type="button" class="tp-host-btn" id="tp-host-offline-btn" hidden>Save offline</button>
           </div>
@@ -188,12 +188,12 @@
       </div>
     </section>
 
-    <section class="tp-turnin-qr-panel" id="tp-turnin-qr-panel" role="dialog" aria-labelledby="tp-turnin-qr-title" hidden>
+    <section class="tp-turnin-qr-panel" id="tp-turnin-qr-panel" role="dialog" aria-modal="true" aria-labelledby="tp-turnin-qr-title" hidden>
       <div class="tp-turnin-qr-inner">
         <div id="tp-turnin-qr-host" class="tp-builder-qr-host tp-turnin-qr-host-lg" aria-label="Student Typing Practice result QR code"></div>
         <div class="tp-turnin-qr-copy">
           <div id="tp-turnin-qr-student-code" class="tp-turnin-qr-code-banner" aria-label="Student code name"></div>
-          <h3 id="tp-turnin-qr-title">Show this QR code to your teacher · Muestra este código QR a tu maestro</h3>
+          <h2 id="tp-turnin-qr-title">Show this QR code to your teacher · Muestra este código QR a tu maestro</h2>
           <p id="tp-turnin-qr-summary" class="tp-turnin-qr-summary"></p>
           <p class="tp-turnin-qr-note">Generated 100% locally in your browser — no upload or account needed. Hold screen steady for scanning on Chromebooks or iPads.</p>
           <div class="tp-turnin-qr-actions">
@@ -204,19 +204,19 @@
       </div>
     </section>
 
-    <section class="tp-switch-dialog" id="tp-switch-dialog" role="dialog" aria-labelledby="tp-switch-dialog-title" aria-describedby="tp-switch-dialog-desc" hidden>
-      <form id="tp-switch-form" class="tp-switch-dialog-card">
-        <h3 id="tp-switch-dialog-title">Switch student on this device</h3>
+    <section class="tp-switch-dialog" id="tp-switch-dialog" role="dialog" aria-modal="true" aria-labelledby="tp-switch-dialog-title" aria-describedby="tp-switch-dialog-desc" hidden>
+      <div id="tp-switch-form" class="tp-switch-dialog-card">
+        <h2 id="tp-switch-dialog-title">Switch student on this device</h2>
         <p id="tp-switch-dialog-desc" class="tp-builder-qr-note">Enter a learner code name for this device (leave blank for default local practice). No account or password is created.</p>
         <div class="tp-builder-field">
           <label for="tp-switch-input">Learner code name</label>
           <input id="tp-switch-input" type="text" maxlength="48" autocomplete="off" spellcheck="false" placeholder="e.g., BlueFox">
         </div>
         <div class="tp-switch-dialog-actions">
-          <button type="submit" class="tp-host-btn tp-host-btn-primary" id="tp-switch-confirm">Switch learner</button>
+          <button type="button" class="tp-host-btn tp-host-btn-primary" id="tp-switch-confirm">Switch learner</button>
           <button type="button" class="tp-host-btn" id="tp-switch-cancel">Cancel</button>
         </div>
-      </form>
+      </div>
     </section>
 
     <p class="tp-host-voice-note" id="tp-host-voice-note" hidden>
@@ -355,7 +355,7 @@
             <span id="tp-b-roster-count" class="tp-builder-qr-note" role="status">Paste 2–40 code names (or import a .txt / .csv class list) to print scannable desk cards using the supports selected above.</span>
             <div class="tp-builder-batch-btns">
               <button type="button" class="tp-host-btn" id="tp-b-roster-import-btn">Import .txt / .csv roster</button>
-              <input type="file" id="tp-b-roster-file" accept=".txt,.csv,text/plain,text/csv" hidden aria-label="Import class list of student code names">
+              <input type="file" id="tp-b-roster-file" accept=".txt,.csv,text/plain,text/csv" hidden aria-hidden="true" tabindex="-1" aria-label="Import class list of student code names">
               <button type="button" class="tp-host-btn" id="tp-b-print-class" disabled>Print class QR sheet</button>
             </div>
           </div>

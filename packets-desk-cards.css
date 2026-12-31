@@ -114,6 +114,22 @@
   background: var(--surface, #ffffff);
   color: var(--ink, #0f172a);
   border: 1px solid var(--line-strong, #64748b);
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.dc-zen-inline {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.dc-compact-select {
+  max-width: 100%;
+  min-width: 0;
 }
 
 .dc-tool-count-badge[data-crowded="true"] {
@@ -135,7 +151,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  html:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-theme="contrast"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]):not([data-reading-theme="highContrast"]) .dc-tool-count-badge[data-crowded="true"] {
+  html:not([data-udl-warm="1"]):not([data-udl-hc="1"]):not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-theme="contrast"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]):not([data-reading-theme="highContrast"]) .dc-tool-count-badge[data-crowded="true"] {
     border-color: #f59e0b;
     color: #fde68a;
     background: #451a03;
@@ -424,5 +440,34 @@
     background: #ffffff;
     color: #000000;
     color-scheme: light;
+  }
+}
+
+/* Reading Comfort Warm Paper & High Contrast parity */
+:root[data-udl-warm="1"] .dc-card-panel,
+:root[data-udl-warm="1"] .dc-presets {
+  background: #fbf6ea;
+  color: #231a0f;
+  border-color: #c8b698;
+}
+:root[data-udl-hc="1"] .dc-card-panel,
+:root[data-udl-hc="1"] .dc-presets,
+:root[data-udl-hc="1"] .dc-tool-count-badge {
+  background: #000000;
+  color: #ffffff;
+  border: 2px solid #ffff00;
+}
+
+.dc-card-panel :focus-visible,
+.dc-presets :focus-visible {
+  outline: 3px solid #1d4ed8;
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

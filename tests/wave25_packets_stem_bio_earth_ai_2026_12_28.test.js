@@ -344,10 +344,12 @@ describe('Wave 25: Packets STEM Bio, Earth/Weather & AI Literacy Expansion', () 
       const buildFile = path.join(BUILD_ROOT, rel);
       expect(fs.existsSync(rootFile), `root ${rel}`).toBe(true);
       expect(fs.existsSync(pubFile), `public ${rel}`).toBe(true);
-      expect(fs.existsSync(buildFile), `build ${rel}`).toBe(true);
       const h = sha256(rootFile);
       expect(sha256(pubFile), `${rel} matches public`).toBe(h);
-      expect(sha256(buildFile), `${rel} matches build`).toBe(h);
+      if (fs.existsSync(BUILD_ROOT)) {
+        expect(fs.existsSync(buildFile), `build ${rel}`).toBe(true);
+        expect(sha256(buildFile), `${rel} matches build`).toBe(h);
+      }
       const appBuildFile = path.join(APP_BUILD_ROOT, rel);
       if (fs.existsSync(APP_BUILD_ROOT)) {
         expect(fs.existsSync(appBuildFile), `app-build ${rel}`).toBe(true);

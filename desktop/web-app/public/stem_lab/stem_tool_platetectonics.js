@@ -12166,12 +12166,7 @@ function ptSpeakButton(h, speak, text, what, __alloT, isDark) {
       // Aliases — maps ctx properties to original variable names
       var React = ctx.React;
       var h = React.createElement;
-      var _ptReactInt = React && (React.__SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED || React.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE);
-      var _ptDispCur = _ptReactInt && ((_ptReactInt.ReactCurrentDispatcher && _ptReactInt.ReactCurrentDispatcher.current) || _ptReactInt.H);
-      var _ptHasDisp = !!(_ptDispCur && typeof _ptDispCur.useState === 'function' && _ptDispCur.useState !== _ptDispCur.useEffect);
-      var _ptCvdState = _ptHasDisp ? React.useState(false) : [false, null];
-      var ptCvdSafe = !!(_ptCvdState[0] || (ctx.toolData && ctx.toolData.plateTectonics && ctx.toolData.plateTectonics._cvdPalette));
-      var setPtCvdSafe = _ptCvdState[1];
+      var ptCvdSafe = !!(ctx.toolData && ctx.toolData.plateTectonics && ctx.toolData.plateTectonics._cvdPalette);
       var labToolData = ctx.toolData;
       var setLabToolData = ctx.setToolData;
       var setStemLabTool = ctx.setStemLabTool;
@@ -19277,7 +19272,6 @@ var d = (_rawPt && typeof _rawPt === 'object' && !Array.isArray(_rawPt)) ? _rawP
                       'aria-pressed': ptCvdSafe ? 'true' : 'false',
                       onClick: function() {
                         var nextCvd = !ptCvdSafe;
-                        if (typeof setPtCvdSafe === 'function') setPtCvdSafe(nextCvd);
                         upd({ _cvdPalette: nextCvd });
                         if (typeof announceToSR === 'function') {
                           announceToSR(__alloT('stem.platetectonics.plate_boundary_diagram', 'Plate Boundary Diagram') + ' Okabe-Ito: ' + (nextCvd ? __alloT('stem.platetectonics.sr_on', 'on') : __alloT('stem.platetectonics.sr_off', 'off')));
@@ -19320,7 +19314,7 @@ var d = (_rawPt && typeof _rawPt === 'object' && !Array.isArray(_rawPt)) ? _rawP
                 ptCvdSafe && React.createElement("div", {
                   'data-platetectonics-cvd-legend': '1',
                   role: 'note',
-                  'aria-label': __alloT('stem.platetectonics.plate_boundary_diagram', 'Plate Boundary Diagram') + ' (Okabe-Ito)',
+                  'aria-label': __alloT('stem.platetectonics.cvd_legend_aria', 'Plate Boundary Diagram (Okabe-Ito)'),
                   style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 8, padding: '6px 10px', borderRadius: 10, background: '#0f172a', border: '1.5px solid #56B4E9', color: '#f8fafc', fontSize: 11 }
                 },
                   [

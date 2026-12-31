@@ -338,6 +338,9 @@
     "study_views": "Chart views",
     "study_leg_data": "Data values",
     "study_leg_mean": "Mean / trend",
-    "study_leg_med": "Median"
+    "study_leg_med": "Median",
+    "html_report_exported_sr": "Downloaded printable Data Studio Report (.html).",
+    "export_report_html_aria": "Export Data Studio Report as printable HTML",
+    "export_report_html": "Export Report (.html)"
   }
 }
