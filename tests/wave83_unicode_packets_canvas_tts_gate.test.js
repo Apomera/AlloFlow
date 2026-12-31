@@ -213,8 +213,8 @@ describe('Wave 83 — Non-Latin Unicode Unblocking, Packet Security, Canvas Dial
       expect(nativeConfirmCalls.length).toBe(0);
       expect(vsCodeNoComments).toMatch(/function confirmUnknownOriginSend\(\)[\s\S]{0,1200}vsShowConfirmModal\(/);
 
-      expect(read('export_handlers_module.js')).toMatch(/_alloPrintBlobFallback/);
-      expect(read('export_handlers_module.js')).toMatch(/_alloDirectPrintFallback/);
+      expect(read('export_handlers_module.js')).toMatch(/_alloPrintableDocument/);
+      expect(read('export_handlers_module.js')).toMatch(/_alloSendToPrint[\s\S]*?offerPrintableCopy/);
       expect(read('mind_map_module.js')).toMatch(/throughline-unit-outline\.html/);
       expect(read('view_lesson_teaching_script_source.jsx')).toMatch(/teaching-script-spoken-print\.html/);
       expect(read('view_lesson_plan_source.jsx')).toMatch(/lesson-plan-summary\.html/);

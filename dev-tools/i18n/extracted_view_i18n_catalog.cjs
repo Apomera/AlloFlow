@@ -50,10 +50,21 @@ const DIRECTION_ALIASES = {
   stopListening: 'directions.stop_listening',
 };
 
-const directionKeys = unique(
+const rawDirectionKeys = unique(
   [...directionsSource.matchAll(/\btext\('([^']+)'/g)]
-    .map((match) => DIRECTION_ALIASES[match[1]] || match[1])
-    .filter((key) => !key.includes('.') || key.startsWith('directions.'))
+    .map((match) => DIRECTION_ALIASES[match[1]] || match[1]),
+);
+const resourceNavKeys = rawDirectionKeys.filter((key) => key.startsWith('resource_nav.'));
+for (const key of resourceNavKeys) {
+  const localKey = key.slice('resource_nav.'.length);
+  const value = uiStrings.resource_nav?.[localKey];
+  if (typeof value !== 'string' || !value.trim()) {
+    throw new Error(`Missing English ui_strings.resource_nav source for ${key}`);
+  }
+}
+const directionKeys = unique(
+  rawDirectionKeys
+    .filter((key) => !key.startsWith('resource_nav.'))
     .map((key) => key.startsWith('directions.') ? key : `directions.${key}`),
 );
 
@@ -119,8 +130,10 @@ const directionEnglish = {
 
 for (const key of directionKeys) {
   const localKey = key.slice('directions.'.length);
-  if (!directionEnglish[localKey] && typeof uiStrings.directions?.[localKey] === 'string' && uiStrings.directions[localKey].trim()) {
-    directionEnglish[localKey] = uiStrings.directions[localKey];
+  if (typeof directionEnglish[localKey] === 'string' && directionEnglish[localKey].trim()) continue;
+  const fromUi = uiStrings.directions?.[localKey];
+  if (typeof fromUi === 'string' && fromUi.trim()) {
+    directionEnglish[localKey] = fromUi;
   }
 }
 

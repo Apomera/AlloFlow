@@ -1220,6 +1220,7 @@ describe('the guide for school IT', () => {
       // 2026-12-23: pre-recorded offline narration banks for Grades 6-12 and K-12 Read-Aloud packs.
       + 'Grades 6–12 Comprehension, Grammar, Morphology, Life Skills, Visual Math Manipulatives, STEM Labs, and Focus & UDL Toolkits likewise bundle or fetch pre-recorded narration clips made ahead of time (static MP3/WAV files stored on this site, including packets_comp_audio_shards/, packets_pathway_book_audio/, packets_math_pathway_audio/, packets_gram_audio_shards/, packets_morph_context_audio.js, and packets_read_aloud_*.js) — the built student file embeds its needed clips directly as offline data: audio and runs entirely offline with no network calls when opened. '
       + 'Guided Reading Pathway (packets-pathway.html), Story Trail (packets-story-trail.html) and Guided Math Pathway (packets-math-pathway.html), when included, allow optional Class Mailbox turn-in through script.google.com and script.googleusercontent.com. The District Progress Console (packets-district-console.html) allows those hosts for a district Google Apps Script service and permits local connections to localhost and 127.0.0.1 for a district hub. The first three pages can send work to the selected mailbox. The console can exchange progress records with the configured service. Check the receiving service and its storage before enabling a connection. The offline reading kit needs none of these connections. '
+      + 'The ten standalone STEM Lab pages (packets-algebra.html, packets-calculus.html, packets-chemistry.html, packets-dna.html, packets-genetics.html, packets-graphcalc.html, packets-magnetism.html, packets-optics.html, packets-physics.html, and packets-stats.html) stay strictly dormant by default and allow script.google.com and script.googleusercontent.com only for optional teacher-attached encrypted Mailbox Lite turn-in (#lite-turnin=; stripped in air-gap builds). Accessible Typing Practice (packets-typing.html) likewise stays strictly dormant unless launched with an optional encrypted Mailbox Lite room link (script.google.com and script.googleusercontent.com) or a school-owned District Progress Hub (localhost, 127.0.0.1, or Google Apps Script). '
       + 'Every other page of this site reaches only this site. '
       // 2026-11-13 (teacher-journey pass): the device voice of a vocabulary file is only ever one that runs on the device.
       // 2026-11-23: it also plays the recordings stored in it (words, and meanings where this site has them).
@@ -1237,11 +1238,21 @@ describe('the guide for school IT', () => {
     mailboxPages.push('packets-pathway.html', 'packets-story-trail.html');
     // The optional Guided Math page can be absent in a reading-only checkout.
     if (pages.includes('packets-math-pathway.html')) mailboxPages.push('packets-math-pathway.html');
+    const standaloneStemPages = [
+      'packets-algebra.html', 'packets-calculus.html', 'packets-chemistry.html',
+      'packets-dna.html', 'packets-genetics.html', 'packets-graphcalc.html',
+      'packets-magnetism.html', 'packets-optics.html', 'packets-physics.html', 'packets-stats.html',
+    ].filter((name) => pages.includes(name));
+    mailboxPages.push(...standaloneStemPages);
     const district = 'packets-district-console.html';
     expect(reaches(district)).toEqual(['http://localhost:*', 'http://127.0.0.1:*', 'https://script.google.com', 'https://script.googleusercontent.com']);
+    const typingPage = 'packets-typing.html';
+    if (pages.includes(typingPage)) {
+      expect(reaches(typingPage)).toEqual(['http://localhost:*', 'http://127.0.0.1:*', 'https://script.google.com', 'https://script.googleusercontent.com']);
+    }
     const reading = docOf('packets-reading-plan.html');
     expect(reading.querySelector('meta[http-equiv="Content-Security-Policy"]').content.split('; ')).toEqual(expect.arrayContaining(["connect-src 'none'", "form-action 'none'"]));
-    const connected = new Set([...mailboxPages, district, 'packets-pictures.html', 'packets-vocab-lookup.html',
+    const connected = new Set([...mailboxPages, district, typingPage, 'packets-pictures.html', 'packets-vocab-lookup.html',
       'packets-voice.html', 'packets-read-along.html', 'packets-feedback.html']);
     for (const page of pages.filter(name => !connected.has(name))) expect(reaches(page), page).toEqual([]);
     // 2026-11-23: Send feedback reaches AlloFlow's feedback inbox, and nothing else.

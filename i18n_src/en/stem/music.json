@@ -769,6 +769,7 @@
     "db_svg_aria": "Nyquist frequency ceiling and decibel loudness comparison bar",
     "db_svg_nyq": "NYQUIST (kHz)",
     "db_svg_hint": "Dashed 20 kHz tick = human hearing limit; freeze a baseline to compare ratios.",
-    "percent_valuetext": "{val} percent"
+    "percent_valuetext": "{val} percent",
+    "bpm_unit": "BPM"
   }
 }

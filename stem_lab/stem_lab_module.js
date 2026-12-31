@@ -1061,7 +1061,7 @@
   if (typeof window !== 'undefined' && !window.__alloStemNoticeObserverInit) {
     window.__alloStemNoticeObserverInit = true;
     var _syncAlloNoticeInset = function () {
-      if (typeof document === 'undefined' || !document.body) return;
+      if (typeof document === 'undefined' || !document.body || typeof document.querySelectorAll !== 'function' || typeof document.querySelector !== 'function') return;
       var shells = document.querySelectorAll('[data-stem-tool-shell]');
       if (!shells || !shells.length) return;
       var link = document.querySelector('[role=complementary] > a[href="/app/"]');
@@ -1083,7 +1083,9 @@
       var _noticeMo = new MutationObserver(_syncAlloNoticeInset);
       var _startNoticeMo = function () {
         if (document.body) {
-          _noticeMo.observe(document.body, { childList: true, subtree: true });
+          if (typeof Node === 'undefined' || document.body instanceof Node) {
+            try { _noticeMo.observe(document.body, { childList: true, subtree: true }); } catch (_) {}
+          }
           _syncAlloNoticeInset();
         }
       };

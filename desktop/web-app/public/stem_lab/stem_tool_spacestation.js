@@ -11350,30 +11350,31 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       }
 
       var _rawIss = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToolData)) ? labToolData.spaceStation : null;
-      if (!_rawIss || typeof _rawIss !== 'object' || Array.isArray(_rawIss)) {
-        if (typeof setLabToolData === 'function') {
-          setLabToolData(function (prev) {
-            var basePrev = (prev && typeof prev === 'object' && !Array.isArray(prev)) ? prev : {};
-            return Object.assign({}, basePrev, { spaceStation: {
-            tab: 'map', selModule: 'zarya', dayIdx: 0, sysIdx: 0, sysStep: 0,
-            interiorRoom: 'harmony', interiorDone: {}, interiorSeen: { harmony: true }, interiorChoices: {},
-            interiorInspected: {}, interiorAttempts: {}, interiorDiscovery: null, interiorLog: [],
-            interiorGuided: true, lowGImpulse: 10, lowGMass: 70, lowGTime: 0, lowGResult: null,
-            interiorView: '3d', interiorNav: freshInteriorNavigation(),
-            researchStep: 0, researchFeedback: '', researchErrors: 0, maintenanceChecks: {}, maintenanceReading: null, interiorNotes: {}, cabinStow: {}, cupolaTarget: 'day', cupolaCaptured: false, cupolaShutters: false, cupolaObservation: '',
-            opsMode: 'integrated', opsScenario: 'nominal', opsOrbitMinute: 0, opsPowerReference: true, opsCabinStart: 22, opsThermalReference: true, opsThermalFocus: 'loop', opsFocus: 'all', opsCrew: 7, opsResearch: 60, opsArrayAngle: 86, opsEclipse: 35, opsBattery: 76, opsRecovery: 98, opsScrub: 88, opsAirFlow: 90, opsAirActivity: 1, opsAirStart: 2600, opsAirRestore: false, opsAirRestoreMinute: 45, opsAirReference: true, opsAirFocus: 'zone', opsEclssLab: 'air', opsWaterDay: 0, opsWaterClean: 120, opsWaterWaste: 25, opsWaterThroughput: 36, opsWaterOutage: false, opsWaterOutageStart: 10, opsWaterOutageDays: 6, opsWaterDelivery: false, opsWaterDeliveryDay: 12, opsWaterDeliveryLitres: 100, opsWaterReference: true, opsPressureMinute: 0, opsPressureVolume: 12, opsPressureStart: 101.3, opsPressureCycle: true, opsPressureVent: 3, opsPressureFill: 3, opsPressureLeak: 0, opsPressureVentMinutes: 6, opsPressureHoldMinutes: 4, opsPressureIsolate: false, opsPressureReference: true, opsRadiator: 82, opsCooling: 86, opsCmg: 28, opsAttitudeTorque: .35, opsAttitudeInertia: 80, opsAttitudeDump: false, opsAttitudeBurnMinute: 40, opsAttitudeThrust: 5, opsAttitudeFuel: 1.5, opsAttitudeReference: true, opsMissionDays: 180, opsExercise: 2.5, opsDebrisSize: 1, opsShieldGap: 10, opsDebrisSpeed: 12, opsDebrisBumper: .5, opsDebrisMaterial: 'aluminum', opsDebrisSpread: 10, opsDebrisTime: 0, opsDebrisCompare: true, opsDebrisBaseline: null, opsDebrisVectors: true, opsDebrisProbe: 50, opsDebrisMagnify: false, opsDebrisSweepMetric: 'fluence', opsDebrisSweepLog: true, opsDebrisPairMode: 'contact', opsDebrisDetectorRadius: 10, opsDebrisDetectorOffset: 0, opsDebrisScanMetric: 'energy', opsDebrisScanScale: 'linear', opsDebrisApertureStudy: false, opsDebrisApertureOffset: 0, opsDebrisApertureBasis: 'total', opsDebrisApertureView: 'contact', opsDebrisFlightPanel: 'position', opsDebrisBudgetFocus: 'forward', opsDebrisMotionRadius: 50, opsDebrisMotionDiagram: 'velocity', opsDebrisMotionSteps: false, opsDebrisMotionMark: null, opsDebrisPositionA: null, opsDebrisPositionNotice: '', opsEmergency: 'leak', opsEmergencyResult: '', opsRuns: 0, opsLog: [], opsTrials: [], opsTrialSelected: null, opsTrialCompare: 'current', opsPrediction: '', assemblyIdx: 11,
-            orbitAlt: 420, orbitInc: 51.6,
-            orbitPredictRef: 420, orbitPredictPick: null, orbitPredictAlt: null, orbitPredictLog: [],
-            orbitChallenge: null, orbitChallengePick: null, orbitChallengeDone: {},
-            quizIdx: 0, quizScore: 0, quizPicked: null, quizDone: false, quizResults: {},
-            seenModules: {}, seenHours: {}, orbitTouched: false, quizBest: 0, mapView: 'overview', mapCutaway: false,
-            askInput: '', askAnswer: '', askLoading: false
-          } });
-          });
-        }
-        return h('div', { style: { padding: 24, color: '#475569', backgroundColor: '#ffffff', textAlign: 'center' } }, __alloT('stem.spacestation.initializing', '🛰️ Docking with the station…'));
+      var _hasIss = !!(_rawIss && typeof _rawIss === 'object' && !Array.isArray(_rawIss));
+      var _defaultIss = _hasIss ? _rawIss : {
+        tab: 'map', selModule: 'zarya', dayIdx: 0, sysIdx: 0, sysStep: 0,
+        interiorRoom: 'harmony', interiorDone: {}, interiorSeen: { harmony: true }, interiorChoices: {},
+        interiorInspected: {}, interiorAttempts: {}, interiorDiscovery: null, interiorLog: [],
+        interiorGuided: true, lowGImpulse: 10, lowGMass: 70, lowGTime: 0, lowGResult: null,
+        interiorView: '3d', interiorNav: freshInteriorNavigation(),
+        researchStep: 0, researchFeedback: '', researchErrors: 0, maintenanceChecks: {}, maintenanceReading: null, interiorNotes: {}, cabinStow: {}, cupolaTarget: 'day', cupolaCaptured: false, cupolaShutters: false, cupolaObservation: '',
+        opsMode: 'integrated', opsScenario: 'nominal', opsOrbitMinute: 0, opsPowerReference: true, opsCabinStart: 22, opsThermalReference: true, opsThermalFocus: 'loop', opsFocus: 'all', opsCrew: 7, opsResearch: 60, opsArrayAngle: 86, opsEclipse: 35, opsBattery: 76, opsRecovery: 98, opsScrub: 88, opsAirFlow: 90, opsAirActivity: 1, opsAirStart: 2600, opsAirRestore: false, opsAirRestoreMinute: 45, opsAirReference: true, opsAirFocus: 'zone', opsEclssLab: 'air', opsWaterDay: 0, opsWaterClean: 120, opsWaterWaste: 25, opsWaterThroughput: 36, opsWaterOutage: false, opsWaterOutageStart: 10, opsWaterOutageDays: 6, opsWaterDelivery: false, opsWaterDeliveryDay: 12, opsWaterDeliveryLitres: 100, opsWaterReference: true, opsPressureMinute: 0, opsPressureVolume: 12, opsPressureStart: 101.3, opsPressureCycle: true, opsPressureVent: 3, opsPressureFill: 3, opsPressureLeak: 0, opsPressureVentMinutes: 6, opsPressureHoldMinutes: 4, opsPressureIsolate: false, opsPressureReference: true, opsRadiator: 82, opsCooling: 86, opsCmg: 28, opsAttitudeTorque: .35, opsAttitudeInertia: 80, opsAttitudeDump: false, opsAttitudeBurnMinute: 40, opsAttitudeThrust: 5, opsAttitudeFuel: 1.5, opsAttitudeReference: true, opsMissionDays: 180, opsExercise: 2.5, opsDebrisSize: 1, opsShieldGap: 10, opsDebrisSpeed: 12, opsDebrisBumper: .5, opsDebrisMaterial: 'aluminum', opsDebrisSpread: 10, opsDebrisTime: 0, opsDebrisCompare: true, opsDebrisBaseline: null, opsDebrisVectors: true, opsDebrisProbe: 50, opsDebrisMagnify: false, opsDebrisSweepMetric: 'fluence', opsDebrisSweepLog: true, opsDebrisPairMode: 'contact', opsDebrisDetectorRadius: 10, opsDebrisDetectorOffset: 0, opsDebrisScanMetric: 'energy', opsDebrisScanScale: 'linear', opsDebrisApertureStudy: false, opsDebrisApertureOffset: 0, opsDebrisApertureBasis: 'total', opsDebrisApertureView: 'contact', opsDebrisFlightPanel: 'position', opsDebrisBudgetFocus: 'forward', opsDebrisMotionRadius: 50, opsDebrisMotionDiagram: 'velocity', opsDebrisMotionSteps: false, opsDebrisMotionMark: null, opsDebrisPositionA: null, opsDebrisPositionNotice: '', opsEmergency: 'leak', opsEmergencyResult: '', opsRuns: 0, opsLog: [], opsTrials: [], opsTrialSelected: null, opsTrialCompare: 'current', opsPrediction: '', assemblyIdx: 11,
+        orbitAlt: 420, orbitInc: 51.6,
+        orbitPredictRef: 420, orbitPredictPick: null, orbitPredictAlt: null, orbitPredictLog: [],
+        orbitChallenge: null, orbitChallengePick: null, orbitChallengeDone: {},
+        quizIdx: 0, quizScore: 0, quizPicked: null, quizDone: false, quizResults: {},
+        seenModules: {}, seenHours: {}, orbitTouched: false, quizBest: 0, mapView: 'overview', mapCutaway: false,
+        askInput: '', askAnswer: '', askLoading: false
+      };
+      // Seed defaults without early-returning so hooks below always run in identical order on first mount.
+      if (!_hasIss && typeof setLabToolData === 'function') {
+        setLabToolData(function (prev) {
+          var basePrev = (prev && typeof prev === 'object' && !Array.isArray(prev)) ? prev : {};
+          if (basePrev.spaceStation && typeof basePrev.spaceStation === 'object' && !Array.isArray(basePrev.spaceStation)) return prev;
+          return Object.assign({}, basePrev, { spaceStation: _defaultIss });
+        });
       }
-      var d = _rawIss;
+      var d = _defaultIss;
       function upd(patch) {
         var startsFreshInteriorShift = patch && patch.interiorShiftComplete === false && Array.isArray(patch.interiorLog) && patch.interiorLog.length === 0
           && patch.interiorDone && Object.keys(patch.interiorDone).length === 0

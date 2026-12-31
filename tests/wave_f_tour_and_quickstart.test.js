@@ -12,7 +12,7 @@ const CSS_PATH = resolve(ROOT, 'pps-launch.css');
 const MIRROR_DIRS = [
   ROOT,
   resolve(ROOT, 'desktop', 'web-app', 'public'),
-  resolve(ROOT, 'desktop', 'web-app', 'build')
+  ...(existsSync(resolve(ROOT, 'desktop', 'web-app', 'build')) ? [resolve(ROOT, 'desktop', 'web-app', 'build')] : [])
 ];
 
 const htmlRaw = readFileSync(HTML_PATH, 'utf8');

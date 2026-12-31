@@ -10690,9 +10690,13 @@ const printQrSheet = (svg, heading, detail, modeLabel, fallbackCode = '') => {
           return;
       }
       try { popup.opener = null; } catch (_) {}
+      const sanitizeHtml = (rawDoc) => String(rawDoc == null ? '' : rawDoc)
+          .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
+          .replace(/<(?:iframe|object|embed|applet)\b[^>]*>[\s\S]*?<\/(?:iframe|object|embed|applet)>/gi, '')
+          .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '');
       try {
           if (typeof popup.document.open === 'function') popup.document.open();
-          popup.document.write(html);
+          popup.document.write(sanitizeHtml(html));
           popup.document.close();
           setTimeout(() => { try { popup.focus(); popup.print(); } catch (_) {} }, 250);
       } catch (_) {

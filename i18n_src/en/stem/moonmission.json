@@ -629,6 +629,10 @@
     "dvb_card_dv": "Delta-v (Δv)",
     "dvb_card_prop": "Propellant Fraction",
     "dvb_card_delta": "Delta vs Baseline",
-    "dvb_no_base": "No baseline frozen"
+    "dvb_no_base": "No baseline frozen",
+    "sr_sheet_exported": "Exported printable zero-PII Apollo Moon Mission Lab Sheet (.html).",
+    "toast_sheet_exported": "Moon Mission Lab Sheet (.html) downloaded",
+    "export_lab_sheet_aria": "Export printable zero-PII Apollo Moon Mission Lab Sheet HTML",
+    "export_lab_sheet": "Lab Sheet (.html)"
   }
 }

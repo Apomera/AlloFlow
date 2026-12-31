@@ -142,7 +142,9 @@ describe('PAE 12-Language Phrasebook Gemini TTS Audio Bank', () => {
     // Mirror parity across all existing desktop mirror roots
     const mirrorRoots = ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']
       .filter((dir) => existsSync(resolve(root, dir)));
-    expect(mirrorRoots.length).toBeGreaterThanOrEqual(2);
+    // Fresh worktrees include public. Both CRA output directories are optional
+    // and must pass the same byte checks whenever a build exists.
+    expect(mirrorRoots).toContain('desktop/web-app/public');
 
     const rootManifestBytes = readFileSync(manifestPath);
     for (const dir of mirrorRoots) {
@@ -150,14 +152,10 @@ describe('PAE 12-Language Phrasebook Gemini TTS Audio Bank', () => {
       expect(existsSync(mDest), mDest).toBe(true);
       expect(readFileSync(mDest).equals(rootManifestBytes), mDest).toBe(true);
 
-      // Verify first + last phrase of every language in each mirror
-      for (const lang of catalogData.languages) {
-        for (const id of ['pb-lab-01', 'pb-pol-12']) {
-          const src = resolve(root, 'pae_multilingual_audio', lang, `${id}.mp3`);
-          const dst = resolve(root, dir, 'pae_multilingual_audio', lang, `${id}.mp3`);
-          expect(existsSync(dst), dst).toBe(true);
-          expect(readFileSync(dst).equals(readFileSync(src)), dst).toBe(true);
-        }
+      for (const clip of catalogData.clips) {
+        const dst = resolve(root, dir, 'pae_multilingual_audio', clip.file);
+        expect(existsSync(dst), dst).toBe(true);
+        expect(sha256(readFileSync(dst)), dst).toBe(audioManifest.clips[clip.clipKey].sha256);
       }
     }
   });

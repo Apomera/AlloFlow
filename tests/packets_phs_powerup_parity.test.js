@@ -193,11 +193,11 @@ describe('PHS Lexia PowerUp & Boost Reading 100% Parity — 30 Full-Year Hi-Lo P
     const w = dom.window;
     const doc = w.document;
     try {
-      // Exact 31-file count preserved (optional export/bank scripts lazy-loaded)
+      // Exact 33-file count preserved (+2 for Guided Reader CSS/JS; optional export/bank scripts lazy-loaded)
       const icons = [...doc.querySelectorAll('link[rel="icon"]')];
       const styles = [...doc.querySelectorAll('link[rel="stylesheet"]')];
       const scripts = [...doc.querySelectorAll('script[src]')];
-      expect(1 + icons.length + styles.length + scripts.length).toBe(31);
+      expect(1 + icons.length + styles.length + scripts.length).toBe(33);
       expect(doc.querySelectorAll('[style], [onclick], [onchange], [oninput]')).toHaveLength(0);
 
       for (const sc of scripts) {

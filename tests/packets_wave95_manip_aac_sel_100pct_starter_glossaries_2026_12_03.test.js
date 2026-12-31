@@ -94,7 +94,7 @@ describe('Wave 95: 57/57 (100%) Curated Starter Glossary Parity Across All 7 Ext
 
     const groups = [
       ['manipulatives', ctx.AlloPacketManipulatives.STARTER_SETS, 16],
-      ['aac_starters', ctx.AlloPacketAac.starters(), 5],
+      ['aac_starters', ctx.AlloPacketAac.starters(), 9],
       ['aac_quick_boards', ctx.AlloPacketAac.quickBoards(), 3],
       ['sel_starters', ctx.AlloPacketSel.STARTER_SETS, 6],
       ['sel_quick_boards', ctx.AlloPacketSel.QUICK_BOARDS, 2],
@@ -114,7 +114,7 @@ describe('Wave 95: 57/57 (100%) Curated Starter Glossary Parity Across All 7 Ext
         }
       }
     }
-    expect(total).toBe(32);
+    expect(total).toBe(36);
   });
 
   it('mounts Step 1 cues and 1-click glossary loaders on Manipulatives, AAC, and SEL makers and embeds loaded glossaries into built HTML', async () => {
@@ -137,7 +137,7 @@ describe('Wave 95: 57/57 (100%) Curated Starter Glossary Parity Across All 7 Ext
 
     // 2. Offline AAC Boards (including Quick Board!)
     const aac = mountPage('packets-aac.html');
-    expect(aac.d.querySelectorAll('[data-aac-glossary-cue]')).toHaveLength(8);
+    expect(aac.d.querySelectorAll('[data-aac-glossary-cue]')).toHaveLength(12);
     aac.d.querySelector('[data-starter-id="qb_sensory_needs"]').click();
     aac.d.getElementById('next-1').click();
     const aacBtn = aac.d.getElementById('aac-load-starter-glossary');

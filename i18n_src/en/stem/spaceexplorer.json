@@ -241,6 +241,9 @@
     "study_leg_star": "Central body & drag shell",
     "study_leg_orbit": "Keplerian orbit path",
     "study_leg_peri": "Periapsis (closest)",
-    "study_leg_apo": "Apoapsis (farthest)"
+    "study_leg_apo": "Apoapsis (farthest)",
+    "print_sheet_sr": "Downloaded printable Space Explorer mission lab sheet.",
+    "print_sheet_btn": "🖨️ Lab Sheet",
+    "print_sheet_aria": "Download printable Space Explorer mission lab sheet (.html)"
   }
 }

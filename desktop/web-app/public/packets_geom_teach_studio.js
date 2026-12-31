@@ -401,14 +401,17 @@
     return lines.join('\n') + '\n';
   }
 
-  function buildGeomExitCheckHtml(problems, title) {
+  function buildGeomExitCheckHtml(problems, title, opts) {
     var vp = (root && root.AlloPacketMathVisualPractice) || (typeof require === 'function' ? require('./packets_math_visual_practice.js') : null);
     if (!vp || typeof vp.buildHtml !== 'function') return '';
     var list = (Array.isArray(problems) ? problems : []).slice(0, 5);
     if (!list.length) return '';
+    var o = opts && typeof opts === 'object' ? opts : {};
     return vp.buildHtml({
       title: (title || 'Geometry, Angles & Volume') + ' — Exit Check',
+      studioTitle: 'Geometry, Angles & Volume',
       mode: 'check',
+      homeLang: o.homeLang || '',
       items: list.map(function (p, i) {
         return { id: 'gm-ec-' + (i + 1), prompt: 'Solve: ' + p.expr, answer: fmt(p.answerVal), hint: p.cue };
       })
@@ -743,7 +746,7 @@
     $('gm-setup-docx').addEventListener('click', function () { downloadDocx($('gm-setup-status')); });
     $('gm-done-docx').addEventListener('click', function () { downloadDocx($('gm-done-status')); });
     function downloadExitCheck(statusEl) {
-      var html = buildGeomExitCheckHtml(parseGeomLines($('gm-problems').value), activeTitle);
+      var html = buildGeomExitCheckHtml(parseGeomLines($('gm-problems').value), activeTitle, { homeLang: $('gm-home-lang') ? $('gm-home-lang').value : '' });
       if (html && CORE && typeof CORE.downloadBlob === 'function') { CORE.downloadBlob(doc, win, 'Packets-geom-exit-check.html', html, 'text/html;charset=utf-8'); if (statusEl) statusEl.textContent = 'Downloaded sealed 5-item Exit Check (.html).'; }
     }
     $('gm-setup-exit-check').addEventListener('click', function () { downloadExitCheck($('gm-setup-status')); });

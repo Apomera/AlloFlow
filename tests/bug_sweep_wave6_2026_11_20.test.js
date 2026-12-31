@@ -128,9 +128,9 @@ describe('Bug Sweep Wave 6 (2026-11-20) — 26 Fixes Regression Suite', () => {
 
     it('#9 & #11 export_source: H5P addBlanks uses callback .replace and Storybook callGemini forwards options.signal', () => {
       const src = readSrc('export_source.jsx');
-      // 674ad195a5: split/join (no replacement-pattern expansion at all) replaced the callback replace.
+      // Callback replacer avoids $-pattern expansion while preserving _escapeExportText escaping.
       expect(src).toContain("const blankExpr = '*' + answers.map(_escapeExportText).join('/') + '*';");
-      expect(src).toContain('richText(withToken).split(token).join(blankExpr)');
+      expect(src).toContain('safe.replace(/_{3,}/, () => blankExpr)');
       expect(src).toContain('window.callGemini(prompt, false, false, null, null, options.signal)');
     });
 
@@ -298,8 +298,9 @@ describe('Bug Sweep Wave 6 (2026-11-20) — 26 Fixes Regression Suite', () => {
 
     it('#15 math_helpers & view_math: gates Generate Similar / Edit with AlloBot on AI availability and clears isProcessing in finally', async () => {
       const viewSrc = readSrc('view_math_source.jsx');
-      expect(viewSrc).toContain('{mathProblems.length === 1 && _mathViewAiUsable() && (');
-      expect(viewSrc).toContain('{isTeacherMode && mathProblems.length > 0 && _mathViewAiUsable() && (');
+      expect(viewSrc).toContain('var practiceAI = mathProblems.length > 0 && _mathViewAiUsable();');
+      expect(viewSrc).toContain('{mathProblems.length === 1 && practiceAI && (');
+      expect(viewSrc).toContain('{isTeacherMode && mathProblems.length > 0 && practiceAI && (');
 
       const { handleGenerateSimilar } = window.AlloModules.MathHelpers;
       const busyStates = [];

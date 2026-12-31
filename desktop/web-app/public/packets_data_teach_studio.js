@@ -536,14 +536,17 @@
     return lines.join('\n') + '\n';
   }
 
-  function buildDataExitCheckHtml(problems, title) {
+  function buildDataExitCheckHtml(problems, title, opts) {
     var vp = (root && root.AlloPacketMathVisualPractice) || (typeof require === 'function' ? require('./packets_math_visual_practice.js') : null);
     if (!vp || typeof vp.buildHtml !== 'function') return '';
     var list = (Array.isArray(problems) ? problems : []).slice(0, 5);
     if (!list.length) return '';
+    var o = opts && typeof opts === 'object' ? opts : {};
     return vp.buildHtml({
       title: (title || 'Data, Statistics & Probability') + ' — Exit Check',
+      studioTitle: 'Data, Statistics & Probability',
       mode: 'check',
+      homeLang: o.homeLang || '',
       items: list.map(function (p, i) {
         var promptTxt = p.kind === 'box' ? ('Find the IQR (Q3 − Q1) for: ' + p.values.join(', '))
           : (p.kind === 'mean' ? ('Find the Mean for: ' + p.values.join(', '))
@@ -948,7 +951,7 @@
     $('dt-setup-docx').addEventListener('click', function () { downloadDocx($('dt-setup-status')); });
     $('dt-done-docx').addEventListener('click', function () { downloadDocx($('dt-done-status')); });
     function downloadExitCheck(statusEl) {
-      var html = buildDataExitCheckHtml(parseDataLines($('dt-problems').value), activeTitle);
+      var html = buildDataExitCheckHtml(parseDataLines($('dt-problems').value), activeTitle, { homeLang: $('dt-home-lang') ? $('dt-home-lang').value : '' });
       if (html && CORE && typeof CORE.downloadBlob === 'function') { CORE.downloadBlob(doc, win, 'Packets-data-exit-check.html', html, 'text/html;charset=utf-8'); if (statusEl) statusEl.textContent = 'Downloaded sealed 5-item Exit Check (.html).'; }
     }
     $('dt-setup-exit-check').addEventListener('click', function () { downloadExitCheck($('dt-setup-status')); });

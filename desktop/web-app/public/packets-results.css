@@ -859,7 +859,7 @@ html[data-udl-hc="1"] [data-heatmap-band="gray"] { border-style: dotted; color: 
 [data-heatmap-cell="1"] { cursor: pointer; min-width: 4.25rem; min-height: 2.25rem; text-align: center; }
 #group-heatmap label.session-controls-group { display: inline-flex; align-items: center; gap: 0.45rem; width: auto; cursor: pointer; white-space: nowrap; }
 #heatmap-reteach-only { width: 1.15rem; height: 1.15rem; min-width: 1.15rem; min-height: 1.15rem; margin: 0; flex: 0 0 auto; accent-color: var(--accent); cursor: pointer; }
-.offscreen-copy-area { position: fixed; top: 0; left: -9999px; opacity: 0; }
+.offscreen-copy-area { position: fixed; top: 0; inset-inline-start: 0; width: 1px; height: 1px; clip-path: inset(50%); opacity: 0; }
 .reteach-action-row { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin-top: 0.35rem; margin-inline-start: 0.25rem; }
 .data td .reteach-action-row { margin-top: 0; margin-inline-start: 0; }
 .reteach-action-link { text-decoration: none; min-height: 2.25rem; padding: 0.22rem 0.65rem; font-size: 0.85rem; font-weight: 700; }

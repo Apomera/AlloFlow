@@ -945,6 +945,11 @@
     "mol_tab": "Molecular",
     "print_sheet_btn": "🖨️ Printable Lab Sheet",
     "print_sheet_aria": "Download printable Particle Lab 3D lab sheet (.html)",
-    "print_sheet_sr": "Downloaded printable Particle Lab 3D lab sheet."
+    "print_sheet_sr": "Downloaded printable Particle Lab 3D lab sheet.",
+    "mol_alone_title": "Do ions come out alone?",
+    "mol_alone_sub": "Counted over every ion you pulled",
+    "mol_alone_of": "{n} of {total} alone",
+    "mol_alone_none": "none pulled yet",
+    "mol_alone_note": "An ion can leave its partner only when something else takes the place of the partner. Look at the ends of the solvent molecules around it."
   }
 }

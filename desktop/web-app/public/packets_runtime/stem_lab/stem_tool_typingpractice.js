@@ -7674,7 +7674,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         if (!response.ok) throw new Error();
         return response.json();
       }).then(function (reply) {
-        if (!reply || reply.ok !== true || reply.sessionId !== JSON.parse(request.init.body).session.sessionId) throw new Error();
+        if (!reply || reply.ok !== true || reply.sessionId !== JSON.parse(request.init.body, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }).session.sessionId) throw new Error();
         message[1]('The district Hub confirmed this result.');
       }).catch(function () { message[1]('No confirmation. Keep your local result and ask your teacher to check the Hub.'); })
         .then(function () { busy[1](false); });

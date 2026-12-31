@@ -5670,6 +5670,54 @@ function _getEpubNavMeta(lang, isRtl) {
     dirAttr: matched ? isRtl ? "rtl" : "ltr" : "ltr"
   };
 }
+const _ALLO_DOC_EXPORT_WCAG_CSS = ':focus-visible{outline:3px solid #1d4ed8;outline-offset:2px}@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}}@media (forced-colors: active){:focus-visible{outline:3px solid Highlight!important;outline-offset:2px}a,button,[role="button"]{forced-color-adjust:auto}}';
+function _ensureAccessibleExportHtml(html) {
+  const src = String(html == null ? "" : html);
+  if (!src) return src;
+  if (src.includes('data-allo-wcag-css="1"') || src.includes("prefers-reduced-motion") && src.includes("forced-colors") && src.includes(":focus-visible")) {
+    return src;
+  }
+  const styleTag = '<style type="text/css" data-allo-wcag-css="1">' + _ALLO_DOC_EXPORT_WCAG_CSS + "</style>";
+  if (/<\/head>/i.test(src)) return src.replace(/<\/head>/i, styleTag + "</head>");
+  if (/<head\b[^>]*>/i.test(src)) return src.replace(/<head\b[^>]*>/i, (m) => m + styleTag);
+  if (/<body\b[^>]*>/i.test(src)) return src.replace(/<body\b[^>]*>/i, (m) => "<head>" + styleTag + "</head>" + m);
+  return styleTag + src;
+}
+function _announceDocumentExportStatus(message, level) {
+  const text = String(message == null ? "" : message).trim();
+  if (!text) return "";
+  const lv = level === "warning" || level === "error" ? level : "info";
+  try {
+    if (typeof document !== "undefined" && document && document.body && typeof document.createElement === "function") {
+      let region = document.getElementById("allo-document-export-status");
+      if (!region) {
+        region = document.createElement("div");
+        region.id = "allo-document-export-status";
+        region.setAttribute("role", "status");
+        region.setAttribute("aria-live", "polite");
+        region.setAttribute("aria-atomic", "true");
+        region.style.position = "absolute";
+        region.style.width = "1px";
+        region.style.height = "1px";
+        region.style.overflow = "hidden";
+        region.style.clip = "rect(0, 0, 0, 0)";
+        region.style.whiteSpace = "nowrap";
+        region.style.border = "0";
+        document.body.appendChild(region);
+      }
+      region.setAttribute("data-allo-export-level", lv);
+      region.textContent = text;
+    }
+  } catch (_) {
+  }
+  try {
+    if (typeof window !== "undefined" && window && typeof window.announceToSR === "function") {
+      window.announceToSR(text);
+    }
+  } catch (_) {
+  }
+  return text;
+}
 function _buildMoNavXhtml(title, lang, isRtl, headings) {
   const L = String(lang || "en").trim() || "en";
   const rtl = !!isRtl || /^(?:ar|fa|he|iw|ps|sd|ug|ur|yi)(?:-|$)/i.test(L);
@@ -5703,7 +5751,7 @@ function _buildMoNavXhtml(title, lang, isRtl, headings) {
     }
     return parts.join("");
   })();
-  return '<?xml version="1.0" encoding="utf-8"?>\n<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" lang="' + _expXmlEsc(L) + '" xml:lang="' + _expXmlEsc(L) + '"' + rtlAttr + '><head><title lang="' + langAttr + '" dir="' + dirAttr + '">' + _expXmlEsc(labels.nav) + '</title><style type="text/css">nav li{margin:0.5em 0}nav a{display:inline-block;min-width:24px;min-height:24px}</style></head><body><main><nav epub:type="toc" role="doc-toc"><h1 lang="' + langAttr + '" dir="' + dirAttr + '">' + _expXmlEsc(labels.toc) + "</h1>" + tocOl + '</nav><nav epub:type="landmarks" role="navigation" aria-labelledby="landmarks-heading"><h2 id="landmarks-heading" lang="' + langAttr + '" dir="' + dirAttr + '">' + _expXmlEsc(labels.landmarks) + '</h2><ol><li><a epub:type="bodymatter" href="content.xhtml">' + _expXmlEsc(labels.bodymatter) + "</a></li></ol></nav></main></body></html>";
+  return '<?xml version="1.0" encoding="utf-8"?>\n<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" lang="' + _expXmlEsc(L) + '" xml:lang="' + _expXmlEsc(L) + '"' + rtlAttr + '><head><title lang="' + langAttr + '" dir="' + dirAttr + '">' + _expXmlEsc(labels.nav) + '</title><style type="text/css">nav li{margin:0.5em 0}nav a{display:inline-block;min-width:24px;min-height:24px}' + _ALLO_DOC_EXPORT_WCAG_CSS + '</style></head><body><main><nav epub:type="toc" role="doc-toc"><h1 lang="' + langAttr + '" dir="' + dirAttr + '">' + _expXmlEsc(labels.toc) + "</h1>" + tocOl + '</nav><nav epub:type="landmarks" role="navigation" aria-labelledby="landmarks-heading"><h2 id="landmarks-heading" lang="' + langAttr + '" dir="' + dirAttr + '">' + _expXmlEsc(labels.landmarks) + '</h2><ol><li><a epub:type="bodymatter" href="content.xhtml">' + _expXmlEsc(labels.bodymatter) + "</a></li></ol></nav></main></body></html>";
 }
 function _buildMoOpf(title, lang, segments, totalSec, modifiedIso, ext, mime, hasAudio, contentProperties, opts) {
   const _ext = ext || "mp3";
@@ -6089,6 +6137,7 @@ function _buildEpubPackageFiles(html, opts) {
   if (isRtl && !/^<html\b[^>]*\bdir=/i.test(contentXhtml)) {
     contentXhtml = contentXhtml.replace(/^<html\b/i, '<html dir="rtl"');
   }
+  contentXhtml = _ensureAccessibleExportHtml(contentXhtml);
   const props = [];
   if (/<svg\b/i.test(String(contentXhtml || ""))) props.push("svg");
   if (/<math\b/i.test(String(contentXhtml || ""))) props.push("mathml");
@@ -6242,7 +6291,7 @@ function _buildEpubPackageFiles(html, opts) {
     "META-INF/container.xml": '<?xml version="1.0"?><container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles></container>',
     "OEBPS/content.opf": opf,
     ...chapterEntries ? Object.fromEntries(chapterEntries.map((ch) => ["OEBPS/" + ch.href, ch.doc])) : { "OEBPS/content.xhtml": contentXhtml },
-    "OEBPS/nav.xhtml": '<?xml version="1.0" encoding="UTF-8"?>\n<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" lang="' + _expXmlEsc(lang) + '" xml:lang="' + _expXmlEsc(lang) + '"' + (isRtl ? ' dir="rtl"' : "") + '>\n<head><title lang="' + _navLangAttr + '" dir="' + _navDirAttr + '">' + _expXmlEsc(_navLabels.nav) + '</title><style type="text/css">nav li{margin:0.5em 0}nav a{display:inline-block;min-width:24px;min-height:24px}</style></head>\n<body><main><nav epub:type="toc" role="doc-toc"><h1 lang="' + _navLangAttr + '" dir="' + _navDirAttr + '">' + _expXmlEsc(_navLabels.toc) + "</h1>" + navOl + "</nav>" + landmarksNav + "</main></body>\n</html>"
+    "OEBPS/nav.xhtml": '<?xml version="1.0" encoding="UTF-8"?>\n<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" lang="' + _expXmlEsc(lang) + '" xml:lang="' + _expXmlEsc(lang) + '"' + (isRtl ? ' dir="rtl"' : "") + '>\n<head><title lang="' + _navLangAttr + '" dir="' + _navDirAttr + '">' + _expXmlEsc(_navLabels.nav) + '</title><style type="text/css">nav li{margin:0.5em 0}nav a{display:inline-block;min-width:24px;min-height:24px}' + _ALLO_DOC_EXPORT_WCAG_CSS + '</style></head>\n<body><main><nav epub:type="toc" role="doc-toc"><h1 lang="' + _navLangAttr + '" dir="' + _navDirAttr + '">' + _expXmlEsc(_navLabels.toc) + "</h1>" + navOl + "</nav>" + landmarksNav + "</main></body>\n</html>"
   };
   const binaryFiles = {};
   for (const asset of imageAssets) {
@@ -6255,6 +6304,7 @@ function _buildEpubPackageFiles(html, opts) {
   } catch (_) {
     validation = { valid: false, issues: [{ severity: "error", code: "epub-check-unavailable", message: "The EPUB structural check did not finish." }] };
   }
+  _announceDocumentExportStatus("EPUB export ready for " + title + ".", "info");
   return { files, binaryFiles, title, lang, uid, headings: headingSources.length, images: imageAssets.length, chapters: chapterEntries ? chapterEntries.length : 1, validation, storeFirst: "mimetype" };
 }
 function _buildDaisyPackageFiles(html, opts) {
@@ -6785,6 +6835,11 @@ function _altFmtToBRF(src, opts) {
 function _buildBrailleBrf(html, opts) {
   const text = _altFmtHtmlToPlainText(html, opts);
   const r = _altFmtToBRF(text, Object.assign({ withMeta: true }, opts || {}));
+  if (r.dropped > 0) {
+    _announceDocumentExportStatus("Braille export ready with " + r.dropped + " omitted character" + (r.dropped === 1 ? "" : "s") + ".", "warning");
+  } else {
+    _announceDocumentExportStatus("Braille export ready.", "info");
+  }
   return {
     brf: r.brf,
     dropped: r.dropped,
@@ -27666,6 +27721,8 @@ window.AlloModules.AltFormatExports = {
   plainText: _altFmtHtmlToPlainText,
   staticReadAlongControls: _alloStaticReadAlongControls,
   validateEpub: validateEpubStructure,
+  ensureAccessibleHtml: _ensureAccessibleExportHtml,
+  announceStatus: _announceDocumentExportStatus,
 };
 // Shared narration semantics for the app and the MCP adapter.
 window.AlloModules.DocumentNarrationExports = {

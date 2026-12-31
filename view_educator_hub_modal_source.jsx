@@ -316,7 +316,7 @@ function _educatorExitTicket(tr, topic, evidence) {
 const _educatorTabProgress = new Map();
 function _readEducatorProgress(key, routines) {
   let raw = _educatorTabProgress.get(key);
-  try { if (!raw) raw = JSON.parse(sessionStorage.getItem(key)); } catch (_) {}
+  try { if (!raw) raw = JSON.parse(sessionStorage.getItem(key), (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v); } catch (_) {}
   const done = {};
   for (const routine of routines) {
     const saved = raw?.done?.[routine.id];
@@ -1510,8 +1510,30 @@ function EducatorHubModal(props) { if (props && typeof props.t === 'function') _
   }, [routineProgress.active, hubView]);
   const copyRoutine = async () => {
     const request = ++copyRequest.current;
-    let status = 'copied';
-    try { await navigator.clipboard.writeText(routineText); } catch (_) { status = 'manual'; }
+    let copied = false;
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        await navigator.clipboard.writeText(routineText);
+        copied = true;
+      }
+    } catch (_) {}
+    if (!copied && typeof window !== 'undefined' && typeof window.alloCopyText === 'function') {
+      try { copied = !!(await window.alloCopyText(routineText)); } catch (_) {}
+    }
+    if (!copied && typeof document !== 'undefined' && typeof document.execCommand === 'function' && document.body) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = routineText;
+        ta.setAttribute('readonly', '');
+        ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0;';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        copied = !!document.execCommand('copy');
+        ta.remove();
+      } catch (_) {}
+    }
+    const status = copied ? 'copied' : 'manual';
     if (educatorHubMountedRef.current && request === copyRequest.current) setCopyState(status);
   };
   React.useEffect(() => {

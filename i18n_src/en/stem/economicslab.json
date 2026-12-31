@@ -1525,6 +1525,10 @@
     "study_leg_dwl": "Deadweight loss",
     "key_concepts_expand": "Definitions ▾",
     "advanced_market_lab": "Advanced Market Lab: Externalities, Revenue & Monopoly",
-    "advanced_expand": "Expand controls ▾"
+    "advanced_expand": "Expand controls ▾",
+    "sr_sheet_exported": "Exported printable zero-PII Economics Lab Sheet (.html).",
+    "toast_sheet_exported": "Economics Lab Sheet (.html) downloaded",
+    "export_lab_sheet_aria": "Export printable zero-PII Economics Lab Sheet HTML",
+    "export_lab_sheet": "Lab Sheet (.html)"
   }
 }

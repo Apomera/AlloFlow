@@ -2468,6 +2468,7 @@
     "contrast_scope_note": "Independent qualitative teaching indices (not measured percentages). Compare surface cover or solar energy one shift at a time.",
     "replay_focus_aria": "Replay focus: {stage}",
     "focused_stage_aria": "Focused stage: {stage}",
-    "modeled_driver_aria": "Current modeled driver: {label}. Teaching comparison {val} out of 100. {detail}"
+    "modeled_driver_aria": "Current modeled driver: {label}. Teaching comparison {val} out of 100. {detail}",
+    "cvd_legend_aria": "Okabe-Ito water cycle flux arrows and reservoir states key with dash and symbol cues"
   }
 }

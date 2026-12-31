@@ -482,10 +482,11 @@ describe('Wave 29: Core Packet Creation, Print, QR, Verify & Preview Hubs WCAG 2
       'packets-verify.js',
       'packets-try.js',
     ];
+    const hasBuildMirror = fs.existsSync(BUILD_ROOT);
     for (const file of files) {
       const rootHash = sha256(path.join(ROOT, file));
       expect(sha256(path.join(PUBLIC_ROOT, file)), `${file} public parity`).toBe(rootHash);
-      expect(sha256(path.join(BUILD_ROOT, file)), `${file} build parity`).toBe(rootHash);
+      if (hasBuildMirror) expect(sha256(path.join(BUILD_ROOT, file)), `${file} build parity`).toBe(rootHash);
     }
   });
 });

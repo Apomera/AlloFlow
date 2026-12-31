@@ -593,7 +593,7 @@
         ':root[data-cvd-palette="okabe-ito"] .key{border-top:2px dashed #009E73}'
       : '';
 
-    return '<!doctype html>\n<html lang="en"' + (useCvd ? ' data-cvd-palette="okabe-ito"' : '') + '>\n<head>\n<meta charset="utf-8">\n' +
+    return '<!doctype html>\n<html lang="en"' + (useCvd ? ' data-cvd-palette="okabe-ito"' : '') + '>\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
       '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'">\n' +
       '<meta name="referrer" content="no-referrer">\n' +
       '<title>' + escHtml(title) + '</title>\n' +
@@ -608,13 +608,13 @@
       '@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}}' +
       '@media (forced-colors:active){body,table,th,td,article,section,div{background:Canvas;color:CanvasText;border-color:CanvasText}}' +
       '@media print{body{margin:10px;color:#000;background:#fff}th,td,article,section,div{border-color:#000;background:#fff;color:#000}}</style>\n' +
-      '</head>\n<body>\n' +
+      '</head>\n<body>\n<main>\n' +
       '<h1>' + escHtml(title) + '</h1>\n' +
       '<p class="meta"><strong>Code name(s):</strong> ' + escHtml(learners) + ' &nbsp;|&nbsp; <strong>Date:</strong> ' + escHtml(todayIso()) + ' &nbsp;|&nbsp; Adding moves right (&rarr;); subtracting moves left (&larr;).</p>\n' +
       cards + '\n' +
       '<div class="key"><h2>Teacher Key &amp; Landmark Jumps</h2><ol>\n' + keys + '\n</ol></div>\n' +
       '<p class="meta">AlloFlow Packets · Printable Open Number-Line Worksheet · Zero scripts · Zero AI.</p>\n' +
-      '</body>\n</html>\n';
+      '</main>\n</body>\n</html>\n';
   }
 
   function downloadBlob(doc, win, fileName, text, mime) { return CORE.downloadBlob(doc, win, fileName, text, mime); }

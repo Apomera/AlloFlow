@@ -396,7 +396,7 @@ describe('Upgrades #1, #5, #6a — Graphic Organizers, Synced Read-Aloud, Step-D
     expect(rd.querySelector('[data-cp-ra-play]')).toBeTruthy();
     runDom.window.close();
 
-    // 2. packets-comprehension.html maker UI: 78 passages, Paired Texts filter, #file-count === twenty, organizer checkbox, audio shard graceful fallback
+    // 2. packets-comprehension.html maker UI: 78 passages, Paired Texts filter, #file-count === twenty (with Guided Reader), organizer checkbox, audio shard graceful fallback
     const pageHtml = read('packets-comprehension.html');
     const dom = new JSDOM(pageHtml, {
       url: 'https://packets.test/packets-comprehension.html',

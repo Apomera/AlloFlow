@@ -548,13 +548,13 @@
     var useCvd = !!o.cvdPalette;
 
     var cards = list.map(function (p, i) {
-      var headCols = '<th>&times;</th>' + p.cols.map(function (cv) { return '<th>' + escHtml(cv) + '</th>'; }).join('');
+      var headCols = '<th scope="col">&times;</th>' + p.cols.map(function (cv) { return '<th scope="col">' + escHtml(cv) + '</th>'; }).join('');
       var bodyRows = p.rows.map(function (rv) {
-        return '<tr><th>' + escHtml(rv) + '</th>' + p.cols.map(function () { return '<td class="box"></td>'; }).join('') + '</tr>';
+        return '<tr><th scope="row">' + escHtml(rv) + '</th>' + p.cols.map(function () { return '<td class="box"></td>'; }).join('') + '</tr>';
       }).join('');
       return '<div class="card">' +
         '<p class="prob"><strong>' + (i + 1) + '.</strong> &nbsp; <span class="eq">' + escHtml(p.expr) + ' = ______</span> &nbsp; <span class="exp">(' + escHtml(p.distributive) + ')</span></p>' +
-        '<table><thead><tr>' + headCols + '</tr></thead><tbody>' + bodyRows + '</tbody></table>' +
+        '<table aria-label="Partial products area model grid"><thead><tr>' + headCols + '</tr></thead><tbody>' + bodyRows + '</tbody></table>' +
         '<p class="q">Add partial products: ___________________________________________ = ________</p>' +
         '</div>';
     }).join('\n');
@@ -572,7 +572,7 @@
         ':root[data-cvd-palette="okabe-ito"] .key{border-top:2px dashed #009E73}'
       : '';
 
-    return '<!doctype html>\n<html lang="en"' + (useCvd ? ' data-cvd-palette="okabe-ito"' : '') + '>\n<head>\n<meta charset="utf-8">\n' +
+    return '<!doctype html>\n<html lang="en"' + (useCvd ? ' data-cvd-palette="okabe-ito"' : '') + '>\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
       '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'">\n' +
       '<meta name="referrer" content="no-referrer">\n' +
       '<title>' + escHtml(title) + '</title>\n' +
@@ -588,13 +588,13 @@
       '@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}}' +
       '@media (forced-colors:active){body,table,th,td,article,section,div{background:Canvas;color:CanvasText;border-color:CanvasText}}' +
       '@media print{body{margin:10px;color:#000;background:#fff}th,td,article,section,div{border-color:#000;background:#fff;color:#000}}</style>\n' +
-      '</head>\n<body>\n' +
+      '</head>\n<body>\n<main>\n' +
       '<h1>' + escHtml(title) + '</h1>\n' +
       '<p class="meta"><strong>Code name(s):</strong> ' + escHtml(learners) + ' &nbsp;|&nbsp; <strong>Date:</strong> ' + escHtml(todayIso()) + ' &nbsp;|&nbsp; Multiply every row part by every column part, then add all boxes.</p>\n' +
       cards + '\n' +
       '<div class="key"><h2>Teacher Key &amp; Partial Products</h2><ol>\n' + keys + '\n</ol></div>\n' +
       '<p class="meta">AlloFlow Packets · Printable Area-Model Worksheet · Zero scripts · Zero AI.</p>\n' +
-      '</body>\n</html>\n';
+      '</main>\n</body>\n</html>\n';
   }
 
   function downloadBlob(doc, win, fileName, text, mime) { return CORE.downloadBlob(doc, win, fileName, text, mime); }

@@ -607,7 +607,7 @@ progress::-moz-progress-bar { background: var(--teal); border-radius: 10px; }
 @media print {
   @page { size: letter portrait; margin: 12mm; }
   :root, :root[data-night="true"], body { background: white !important; color: black !important; font-size: 11pt; --paper: #ffffff; --ink: #000000; --muted: #222222; --line: #596565; --wash: #ffffff; --deep: #000000; --teal: #000000; }
-  #mast, footer, #message, .no-print, button, .sr-only { display: none !important; }
+  #mast, footer, #message, .no-print, button, .sr-only, .skip { display: none !important; }
   main, .compact, #receipt, :root[data-night="true"] #receipt { max-width: none; border: none; padding: 0; margin: 0; background: white !important; color: black !important; }
   :root[data-night="true"] .stats div, :root[data-night="true"] .worked-example, :root[data-night="true"] .milestones li, :root[data-night="true"] .milestones .met { background: white !important; color: black !important; border: 1px solid #596565 !important; }
   body[data-screen=record] #receipt { break-inside: avoid; }

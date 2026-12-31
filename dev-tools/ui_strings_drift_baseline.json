@@ -46,7 +46,7 @@
     "dictation.draft_placeholder": "shared key: speech_setup_source.jsx uses the full prompt while quickstart_source.jsx uses a shorter fallback",
     "schoolrewards.open_recognition": "shared key: udl_chat_source.jsx uses \"Open School Store\" while school_rewards_source.jsx uses \"Open recognition\"",
     "glossary.phonetic_spelling": "also called with no fallback elsewhere (\"Phonetic Spelling\"), so a wording change here changes those screens too",
-    "simplified.udl_goal": "reviewed: ui_strings value is intentional",
+    "simplified.udl_goal": "reviewed: view_glossary splits simplified.udl_goal on colon to reuse the translated UDL Goal prefix",
     "history.minimize": "also called with no fallback elsewhere (\"Minimize History\" paired with \"Maximize History\")",
     "visuals.picture_added": "reviewed: ui_strings value is intentional",
     "visuals.worksheet_mode": "shared key: called with no fallback in sidebar (\"Student Worksheet Mode\") and different fallbacks in image/lesson-map views",
@@ -57,6 +57,8 @@
     "wizard.aria_length_label": "reviewed: ui_strings carries the full label (\"Approximate Length in Words\") while view_sidebar_panels passes an abbreviated fallback",
     "input.dictate_or_record": "shared key: quickstart uses \"Dictate or record\" while sidebar uses \"Dictate\"",
     "errors.load_failed": "also called with no fallback elsewhere, so a wording change here changes those screens too; needs the owning session to confirm",
-    "voice.control_start_failed": "reviewed: six other call sites use the fuller text with the microphone hint"
+    "voice.control_start_failed": "reviewed: six other call sites use the fuller text with the microphone hint",
+    "migration.focus_species": "shared key: its call sites carry different wording (\"Species\" vs \"Focus species\"), so the registry text cannot follow one of them; the owning session must split the key",
+    "probability.observed_vs_expected_frequencies": "ui_strings carries the emoji variant"
   }
 }

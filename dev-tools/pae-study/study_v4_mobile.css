@@ -1598,4 +1598,22 @@ body.pae-audio-bar-active {
     outline: 3px solid Highlight;
     outline-offset: -3px;
   }
+  .pae-gp-path-card.is-selected,
+  .pae-gp-path-card.is-selected .pae-gp-level-badge,
+  .pae-gp-path-card.is-selected .pae-gp-path-title,
+  .pae-gp-path-card.is-selected .pae-gp-path-summary,
+  .pae-gp-path-card.is-selected .pae-gp-path-progress,
+  .pae-mobile-audio-bar,
+  .pae-mobile-audio-bar .pae-mobile-audio-title,
+  .pae-mobile-audio-bar .pae-mobile-audio-state,
+  .pae-casas-topbar,
+  .pae-cred-topbar,
+  .pae-casas-topbar .pae-timer-pill,
+  .pae-cred-topbar .pae-timer-pill,
+  .pae-casas-topbar .pae-progress-pill,
+  .pae-cred-topbar .pae-progress-pill {
+    background: Canvas;
+    color: CanvasText;
+    border-color: CanvasText;
+  }
 }

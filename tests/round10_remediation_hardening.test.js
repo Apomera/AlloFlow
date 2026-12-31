@@ -132,7 +132,7 @@ describe('Round 10 — Keyless Host-Agent Semantic Review, Cryptographic HTML Bi
 
       const agentStart = tools.find((t) => t.name === 'pdf_remediate_agent_start');
       expect(agentStart.inputSchema.properties).toHaveProperty('edited_html_path');
-      expect(agentStart.description).toMatch(/edited-HTML semantic review/i);
+      expect(agentStart.description).toMatch(/Keyless AI remediation\/review.*edited_html_path/i);
 
       const finTool = tools.find((t) => t.name === 'pdf_finalize_edited_html');
       expect(finTool.description).toMatch(/pdf_remediate_agent_start/);

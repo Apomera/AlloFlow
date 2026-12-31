@@ -24163,17 +24163,17 @@
       "wikisource": "Wikisource"
     },
     "cinematic_studio_title": "Cinematic Studio",
-    "submission_inbox_title": "တၢ်ဆှၢနုာ်တၢ်မၤအတလါ",
-    "reading_no_match": "ယတထံၣ်န့ၢ်တၢ်ဘၣ်လိာ်လၢအဂၢၢ်အကျၢၤဒံးဘၣ်",
-    "reading_match": "ယထံၣ်န့ၢ်တၢ်ဘၣ်လိာ်လၢအဂ့ၤတခါလံ",
+    "submission_inbox_title": "Submission inbox",
+    "reading_no_match": "I could not find a strong match yet",
+    "reading_match": "I found a good match",
     "reading_index_loading": "လံာ်ရိဒၢးအစရီတၢ်ဘျးစဲတၢ်ပနီၣ်အိၣ်တ့ၢ်ဒံးလၢတၢ်ဝံထီၣ်အပူၤ. မၤကွၢ်တၢ်ဂ့ၢ်ခိၣ်တီန့ၣ်ကဒီးတစိၢ်ဖိဝံၤ.",
-    "stem_named_unavailable": "တၢ်တ့ထီၣ်အံၤတသုးလီၤတဲာ်ဆူတၢ်ပီးတၢ်လီလၢဘၣ်တၢ်ယုၢ်အမံၤအအိၣ်န့ၢ်ဘၣ်.",
-    "stem_name_prompt": "ယုၢ်တၢ်ပီးတၢ်လီတခါအမံၤဒီးယလဲၤတဲာ်ဆူအအိၣ်သ့.",
-    "stem_catalog_unavailable": "တၢ်ပီးတၢ်လီအစရီတအိၣ်ဘၣ်, အဃိကွၢ်သမံသမိးစရီဖဲအံၤ.",
-    "word_sounds_goal_request": "အိးထီၣ် တၢ်ကတိၤအသီၣ်တဖၣ် ဃုာ်ဒီးနတၢ်ပညိၣ်တဖၣ်လၢ «ပာ်ဖျါနတၢ်ပညိၣ်တဖၣ်» အပူၤ. ဆီၣ်လီၤ «ဟ့ၣ်ကူၣ်တၢ်မၤလိတခါ», ဝံၤဒီးကွၢ်သမံသမိးအီၤတချုးသူအီၤ.",
-    "canvas_setup_request": "အိးထီၣ် AI တၢ်ရဲၣ်ကျဲၤ. ခး(ဒ်)အဆိကတၢၢ်ရှဲပၠးတၢ်သူ AlloFlow လၢ Gemini Canvas အပူၤလၢတလိၣ်တၢ်ရဲၣ်ကျဲၤနီတမံၤဘၣ်.",
-    "block_suggestions_request": "အိးထီၣ် တၢ်တ့ထီၣ်လံာ်. ဃု «တၢ်ဟ့ၣ်ကူၣ်အကူာ်တဖၣ်» လၢဘ့ၣ်လၢတၢ်ပနီၣ်ပာ်အီၤဘူးဒီးအထိၣ်.",
-    "poll_review_before_broadcast": "ကွၢ်သမံသမိးအီၤတချုးနရၤလီၤ. တၢ်တဆှၢထီၣ်နီတမံၤဒံးဘၣ်."
+    "stem_named_unavailable": "This build cannot jump straight to a named tool.",
+    "stem_name_prompt": "Name a tool and I can go straight to it.",
+    "stem_catalog_unavailable": "The tool catalog was not available, so browse the list.",
+    "word_sounds_goal_request": "Opening Word Sounds with your goals in Describe your goals. Press Suggest a lesson, then review it before using it.",
+    "canvas_setup_request": "Opening AI setup. The first card explains using AlloFlow inside Gemini Canvas with no setup.",
+    "block_suggestions_request": "Opening Document Builder. Look for Block suggestions in the highlighted panel near the top.",
+    "poll_review_before_broadcast": "Review it before you broadcast. Nothing has been sent."
   },
   "palette": {
     "aria": "AlloFlow တၢ်ပၢအလီၢ်",

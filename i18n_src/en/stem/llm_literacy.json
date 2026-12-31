@@ -863,6 +863,7 @@
     "download_rubric_btn": "Verification Rubric (.html)",
     "citation_sandbox_title": "Claim & Citation Verification Sandbox",
     "citation_sandbox_desc": "Compare each AI-drafted claim against the primary-source check below and classify the verification verdict.",
-    "verdict_group_aria": "Verification verdict for {id}"
+    "verdict_group_aria": "Verification verdict for {id}",
+    "verification_verdict_for": "Verification verdict for"
   }
 }

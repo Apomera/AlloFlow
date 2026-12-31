@@ -373,7 +373,7 @@ const _educatorTabProgress = /* @__PURE__ */ new Map();
 function _readEducatorProgress(key, routines) {
   let raw = _educatorTabProgress.get(key);
   try {
-    if (!raw) raw = JSON.parse(sessionStorage.getItem(key));
+    if (!raw) raw = JSON.parse(sessionStorage.getItem(key), (k, v) => k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v);
   } catch (_) {
   }
   const done = {};
@@ -1715,12 +1715,35 @@ function EducatorHubModal(props) {
   }, [routineProgress.active, hubView]);
   const copyRoutine = async () => {
     const request = ++copyRequest.current;
-    let status = "copied";
+    let copied = false;
     try {
-      await navigator.clipboard.writeText(routineText);
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        await navigator.clipboard.writeText(routineText);
+        copied = true;
+      }
     } catch (_) {
-      status = "manual";
     }
+    if (!copied && typeof window !== "undefined" && typeof window.alloCopyText === "function") {
+      try {
+        copied = !!await window.alloCopyText(routineText);
+      } catch (_) {
+      }
+    }
+    if (!copied && typeof document !== "undefined" && typeof document.execCommand === "function" && document.body) {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = routineText;
+        ta.setAttribute("readonly", "");
+        ta.style.cssText = "position:fixed;left:-9999px;top:0;opacity:0;";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        copied = !!document.execCommand("copy");
+        ta.remove();
+      } catch (_) {
+      }
+    }
+    const status = copied ? "copied" : "manual";
     if (educatorHubMountedRef.current && request === copyRequest.current) setCopyState(status);
   };
   React.useEffect(() => {
@@ -3494,12 +3517,37 @@ function EducatorOutput({ tr, title, text, html, name, preset, allowRefine = tru
   const copy = async () => {
     const token = ++version.current;
     setManual(false);
+    let ok = false;
     try {
-      if (typeof navigator.clipboard?.writeText !== "function") throw new Error();
-      await navigator.clipboard.writeText(activeText);
-      if (token === version.current) setNotice(tr("educator_hub.task_copied", "Copied."));
+      if (typeof navigator.clipboard?.writeText === "function") {
+        await navigator.clipboard.writeText(activeText);
+        ok = true;
+      }
     } catch (_) {
-      if (token === version.current) {
+    }
+    if (!ok && typeof window !== "undefined" && typeof window.alloCopyText === "function") {
+      try {
+        ok = !!await window.alloCopyText(activeText);
+      } catch (_) {
+      }
+    }
+    if (!ok && typeof document !== "undefined" && typeof document.execCommand === "function" && document.body) {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = activeText;
+        ta.setAttribute("readonly", "");
+        ta.style.cssText = "position:fixed;left:-9999px;top:0;opacity:0;";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        ok = !!document.execCommand("copy");
+        ta.remove();
+      } catch (_) {
+      }
+    }
+    if (token === version.current) {
+      if (ok) setNotice(tr("educator_hub.task_copied", "Copied."));
+      else {
         setManual(true);
         setNotice(tr("educator_hub.manual_copy", "Copy the selected text using your device controls."));
       }
@@ -3509,6 +3557,7 @@ function EducatorOutput({ tr, title, text, html, name, preset, allowRefine = tru
     const token = ++version.current;
     setManual(false);
     const richHtml = activeHtml || _ehBuildGoogleDocsHtml(title, activeText);
+    let ok = false;
     try {
       if (typeof navigator.clipboard?.write === "function" && typeof ClipboardItem === "function") {
         await navigator.clipboard.write([
@@ -3517,16 +3566,37 @@ function EducatorOutput({ tr, title, text, html, name, preset, allowRefine = tru
             "text/plain": new Blob([activeText], { type: "text/plain" })
           })
         ]);
+        ok = true;
       } else if (typeof navigator.clipboard?.writeText === "function") {
         await navigator.clipboard.writeText(activeText);
-      } else {
-        throw new Error();
-      }
-      if (token === version.current) {
-        setNotice(tr("educator_hub.copied_google_docs", "Copied formatted for Google Docs. Paste directly into a Google Doc."));
+        ok = true;
       }
     } catch (_) {
-      if (token === version.current) {
+    }
+    if (!ok && typeof window !== "undefined" && typeof window.alloCopyText === "function") {
+      try {
+        ok = !!await window.alloCopyText(activeText);
+      } catch (_) {
+      }
+    }
+    if (!ok && typeof document !== "undefined" && typeof document.execCommand === "function" && document.body) {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = activeText;
+        ta.setAttribute("readonly", "");
+        ta.style.cssText = "position:fixed;left:-9999px;top:0;opacity:0;";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        ok = !!document.execCommand("copy");
+        ta.remove();
+      } catch (_) {
+      }
+    }
+    if (token === version.current) {
+      if (ok) {
+        setNotice(tr("educator_hub.copied_google_docs", "Copied formatted for Google Docs. Paste directly into a Google Doc."));
+      } else {
         setManual(true);
         setNotice(tr("educator_hub.manual_copy", "Copy the selected text using your device controls."));
       }

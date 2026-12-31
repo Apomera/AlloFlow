@@ -997,6 +997,9 @@
   applyHashPrefill();
   resetTimer();
   syncWall();
+  if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+    window.addEventListener('pagehide', stopTimer);
+  }
 
   window.AlloPacketsProjector = {
     buildStationUrl: buildStationUrl,

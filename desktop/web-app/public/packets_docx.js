@@ -208,14 +208,14 @@
   function resolveDensity(raw) {
     var key = String(raw == null ? 'standard' : raw).trim().toLowerCase().replace(/[\s-]+/g, '_');
     if (key === 'compact' || key === 'tight') return DENSITY.compact;
+    if (key === 'large_print' || key === 'largeprint' || key === 'low_vision' || key === '18pt') return DENSITY.large_print;
+    if (key === 'primary' || key === 'large' || key === 'k1') return DENSITY.primary;
     if (key === 'largeprintaph' || key === 'large_print_aph' || key === 'large-print-aph' || key === 'aph' || key === 'aph_large_print' || key === 'aph-large-print') {
       return DENSITY.largePrintAPH;
     }
     if (key === 'brailleprep' || key === 'braille_prep' || key === 'braille-prep' || key === 'braille' || key === 'dbt' || key === 'brailleblaster') {
       return DENSITY.braillePrep;
     }
-    if (key === 'large_print' || key === 'largeprint' || key === 'low_vision' || key === '18pt') return DENSITY.large_print;
-    if (key === 'primary' || key === 'large' || key === 'k1') return DENSITY.primary;
     return DENSITY.standard;
   }
 
@@ -5433,7 +5433,7 @@
       answer: ans,
       hint: String(raw.hint || '').trim(),
       aidUri: typeof raw.aidUri === 'string' ? raw.aidUri.trim() : (typeof raw.imageUri === 'string' ? raw.imageUri.trim() : ''),
-      aidLabel: String(raw.aidLabel || raw.visualAid || raw.graphicDescription || raw.imageAlt || raw.diagramAlt || '').trim(),
+      aidLabel: String(raw.aidLabel || raw.imageAlt || raw.diagramAlt || raw.visualAid || raw.graphicDescription || '').trim(),
       diagramUri: typeof raw.diagramUri === 'string' ? raw.diagramUri.trim() : '',
       essentialVisual: !!raw.essentialVisual,
       workspaceType: String(raw.workspaceType || '').trim(),
@@ -5619,31 +5619,9 @@
     });
     var hasWorkspaces = subsetItems.some(function (it) { return !!(it.workspaceType || defaultWorkspace); });
     var maxExprLen = subsetItems.reduce(function (mx, it) { return Math.max(mx, it.expr.length); }, 0);
-    if (d && d.linearUnboxed) {
-      var linearOut = [];
-      subsetItems.forEach(function (it) {
-        var tag = it.practice ? 'Practice:' : (it.numLabel + '.');
-        var eqText = it.isPair
-          ? (it.left + ' or ' + it.right)
-          : ((it.hasEquals || it.hasBlank) ? it.expr : (it.expr + ' = ____'));
-        var runs = [rXml(tag + ' ', { bold: true, sz: d.bodyHp, color: '000000' })];
-        if (!it.isPair && typeof buildOmmlEquationXml === 'function') runs.push(buildOmmlEquationXml(eqText));
-        else runs.push(rXml(eqText, { sz: d.bodyHp, color: '000000' }));
-        linearOut.push(pXml(runs, { style: 'Normal', before: 60, after: 60 }));
-        if (!isProbeMath && (it.aidUri || it.aidLabel || it.diagramUri)) {
-          linearOut.push(pXml([rXml('[Graphic description: ' + String(it.aidLabel || ('Visual model for ' + it.expr)) + ']', { sz: d.bodyHp, color: '000000' })], { style: 'Normal', before: 20, after: 60 }));
-        }
-        if (it.hint && !isProbeMath) {
-          linearOut.push(pXml([rXml('Hint: ' + it.hint, { sz: d.bodyHp, color: '000000' })], { style: 'Normal', before: 20, after: 60 }));
-        }
-      });
-      return linearOut.join('\n');
-    }
     var explicitCols = Number(cfg.explicitCols) || 0;
     var cols;
-    if (d && d.singleColumn) {
-      cols = 1;
-    } else if (explicitCols >= 1 && explicitCols <= 4) {
+    if (explicitCols >= 1 && explicitCols <= 4) {
       cols = Math.floor(explicitCols);
     } else if (hasVisualAids || hasWorkspaces) {
       cols = maxExprLen > 48 ? 1 : 2;
@@ -5937,6 +5915,26 @@
 
     if (!items.length) {
       body.push(pXml([rXml('No math problems are available yet.', { italic: true, sz: d.bodyHp })], { before: 120, after: 120 }));
+    } else if (d && d.linearUnboxed) {
+      items.forEach(function (it) {
+        var tag = it.practice ? 'Practice:' : (it.numLabel + '.');
+        var eqText = it.isPair
+          ? (it.left + ' or ' + it.right)
+          : ((it.hasEquals || it.hasBlank) ? it.expr : (it.expr + ' = ____'));
+        var runs = [rXml(tag + ' ', { bold: true, sz: d.bodyHp, color: '000000' })];
+        if (!it.isPair) {
+          runs.push(buildOmmlEquationXml(eqText));
+        } else {
+          runs.push(rXml(eqText, { sz: d.bodyHp, color: '000000' }));
+        }
+        body.push(pXml(runs, { style: 'Normal', before: 60, after: 60 }));
+        if (!isProbeMath && (it.aidUri || it.aidLabel)) {
+          body.push(pXml([rXml('[Graphic description: ' + String(it.aidLabel || ('Visual model for ' + it.expr)) + ']', { sz: d.bodyHp, color: '000000' })], { style: 'Normal', before: 20, after: 60 }));
+        }
+        if (it.hint && !isProbeMath) {
+          body.push(pXml([rXml('Hint: ' + it.hint, { sz: d.bodyHp, color: '000000' })], { style: 'Normal', before: 20, after: 60 }));
+        }
+      });
     } else if (practiceItems.length > 0 && separatePractice) {
       var pracHeading = String(o.practiceHeading || m.practiceHeading || 'Practice \u2014 These do not count.').trim();
       body.push(sectionHeadXml(pracHeading, '', d, false));

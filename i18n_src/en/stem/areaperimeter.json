@@ -1206,6 +1206,10 @@
     "study_leg_tile": "Counted area tile",
     "study_leg_grid": "Uncounted square",
     "study_leg_fence": "Perimeter fence",
-    "rearrange_valuetext": "{pct}% rearranged"
+    "rearrange_valuetext": "{pct}% rearranged",
+    "sr_sheet_exported": "Exported printable zero-PII Area and Perimeter Lab Sheet (.html).",
+    "toast_sheet_exported": "Area & Perimeter Lab Sheet (.html) downloaded",
+    "export_lab_sheet_aria": "Export printable zero-PII Area and Perimeter Lab Sheet HTML",
+    "export_lab_sheet": "Lab Sheet (.html)"
   }
 }

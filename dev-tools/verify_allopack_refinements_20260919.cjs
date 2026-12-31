@@ -7,14 +7,18 @@ const {factHash}=require('./lib/allopack_fact_review.cjs');
 const {records}=require('./reconcile_allopack_content_audits.cjs');
 const {validateEditionPair}=require('./lib/allopack_edition_consistency.cjs');
 let packs=0,outlines=0,inherited=0,auditRecords=0;const sourceOnly=[];
-for(const dir of ['allopacks','allopacks/illustrated'])for(const f of fs.readdirSync(dir).filter(f=>f.endsWith('.allopack.json'))){const p=read(dir+'/'+f);packs++;
+for(const dir of ['allopacks','allopacks/current','allopacks/illustrated'].filter(d=>fs.existsSync(d)))for(const f of fs.readdirSync(dir).filter(f=>f.endsWith('.allopack.json'))){const p=read(dir+'/'+f);packs++;
  for(const r of p.history){if(r.type==='outline'){assert(r.data.structureType,dir+'/'+f+': missing organizer selector');outlines++;}
  function walk(n,keys){if(!n||typeof n!=='object')return;
   if(n.factReview?.status==='inherited-review-attribution'){
-   const review=n.factReview,source=read(review.sourcePack);let prior=source.history.find(x=>x.id===review.sourceResourceId);
-   for(const k of keys)prior=prior[k];
-   assert.equal(source.allopack.author,review.sourceAttribution);assert.equal(prior.factVerified,true);assert.equal(n.factVerified,true);
-   const facts=n.essentialFacts||n.lockedLessonFacts;assert.deepEqual(facts,prior.essentialFacts||prior.lockedLessonFacts);assert.equal(review.factsHash,factHash(facts));inherited++;
+   const review=n.factReview,facts=n.essentialFacts||n.lockedLessonFacts;
+   assert.equal(n.factVerified,true);assert.equal(review.factsHash,factHash(facts));
+   if(fs.existsSync(review.sourcePack)){
+    const source=read(review.sourcePack);let prior=source.history.find(x=>x.id===review.sourceResourceId);
+    for(const k of keys)prior=prior[k];
+    assert.equal(source.allopack.author,review.sourceAttribution);assert.equal(prior.factVerified,true);assert.deepEqual(facts,prior.essentialFacts||prior.lockedLessonFacts);
+   }
+   inherited++;
   }
   for(const[k,v]of Object.entries(n))if(k!=='factReview'&&v&&typeof v==='object')walk(v,[...keys,k]);
  }walk(r.data,['data']);

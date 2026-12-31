@@ -1717,7 +1717,7 @@
             type: 'button',
             'data-timeline-export': 'download',
             onClick: function () {
-              var extractedNow = extractPassageDates(sourceText);
+              var extractedNow = (typeof extractPassageDates === 'function') ? extractPassageDates(sourceText) : { events: [], undatedClaims: [] };
               var activeEvents = (_data.current && Array.isArray(_data.current.events) && _data.current.events.length)
                 ? _data.current.events.map(function (ev) {
                     var yr = ev && ev.start_date && ev.start_date.year != null ? String(ev.start_date.year) : 'Undated';
@@ -1764,7 +1764,7 @@
             label: __alloT('stem.timeline.print_sheet_btn', '🖨️ Lab Sheet'),
             ariaLabel: __alloT('stem.timeline.print_sheet_aria', 'Download printable Timeline Studio chronology lab sheet (.html)'),
             onExport: function () {
-              var extractedNow = extractPassageDates(sourceText);
+              var extractedNow = (typeof extractPassageDates === 'function') ? extractPassageDates(sourceText) : { events: [], undatedClaims: [] };
               var eventCount = (_data.current && Array.isArray(_data.current.events) && _data.current.events.length)
                 ? _data.current.events.length
                 : (extractedNow.events ? extractedNow.events.length : 0);
@@ -1778,7 +1778,7 @@
                 ['Coach Mode', aiOn ? 'AI chronology extraction enabled' : 'Offline manual chronology mode']
               ];
               var html = '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n'
-                + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'">\n'
+                + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'; object-src \'none\'">\n'
                 + '<meta name="referrer" content="no-referrer">\n'
                 + '<title>Timeline Studio \u2014 Printable Lab Sheet</title>\n<style>'
                 + 'body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#0f172a;background:#fff;margin:0;padding:24px;line-height:1.5}'

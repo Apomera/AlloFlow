@@ -5,6 +5,7 @@ const {createHash}=require('node:crypto');
 const {readSingleFile}=require('./remediation_delivery_files.cjs');
 const {compareReport}=require('./remediation_delivery_qa.cjs');
 const digest=b=>b?.length?createHash('sha256').update(b).digest('hex'):null;
+const safeJsonReviver=(k,v)=>(k==='__proto__'||k==='constructor'||k==='prototype')?undefined:v;
 const safe=x=>String(x??'').replace(/[<>&"']/g,m=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[m]));
 const number=x=>Number.isSafeInteger(x)&&x>=0?x:null;
 const count=x=>Array.isArray(x)?x.length:number(x);
@@ -49,7 +50,7 @@ function stored(html){
  const encoded=/<meta name="allo-review-scope" content="([a-zA-Z0-9+/=]{1,3000})"/.exec(html)?.[1];
  if(!encoded)return null;
  try{
-  const s=JSON.parse(Buffer.from(encoded,'base64').toString('utf8'));
+  const s=JSON.parse(Buffer.from(encoded,'base64').toString('utf8'),safeJsonReviver);
   const hash=h=>typeof h==='string'&&/^[0-9a-f]{64}$/.test(h)?h:null;
   return {pdfHash:hash(s.pdfHash),webHash:hash(s.webHash),pdfFailed:number(s.pdfFailed),axe:number(s.axe),ibm:number(s.ibm),
    ai:['reported complete','incomplete','skipped'].includes(s.ai)?s.ai:'no recorded result'};

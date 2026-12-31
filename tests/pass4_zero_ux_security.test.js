@@ -106,7 +106,7 @@ describe('Pass-4 F-34: SEL _lsKey allowlist and aiKeyDestination binding', () =>
 
   it('enforces SEL-only _lsKey allowlist in AlloFlowANTI.txt _alloApplyCanvasSelAuthoringState', () => {
     const anti = read('AlloFlowANTI.txt');
-    const fnSrc = sliceBetween(anti, 'const _alloApplyCanvasSelAuthoringState = (candidate) => {', '\nconst ');
+    const fnSrc = sliceBetween(anti, 'const _alloApplyCanvasSelAuthoringState = (', '\nconst ');
     const fakeStorage = new Map([
       ['alloflow_educator_access_code_v1', 'keep-pin'],
       ['alloSelOldKey', 'old'],
@@ -117,6 +117,7 @@ describe('Pass-4 F-34: SEL _lsKey allowlist and aiKeyDestination binding', () =>
       removeItem: (k) => fakeStorage.delete(k),
     };
     const fakeWindow = {
+      localStorage: localStorageStub,
       __alloflowSelToolData: {
         priorEvil: { _lsKey: 'alloflow_educator_access_code_v1' },
         priorSel: { _lsKey: 'alloSelOldKey' },
@@ -759,7 +760,7 @@ describe('Pass-4 F-55 & F-56: Session mailbox SSRF/rate-limit, sw.js window chec
     expect(sw).toContain("const isTrustedTopWindow = (e) => Boolean(e && e.source && e.source.frameType === 'top-level' && typeof e.source.url === 'string' && e.source.url.startsWith(self.location.origin + '/'))");
     expect(sw).toContain('if (isTrustedTopWindow(event)) self.skipWaiting()');
     expect(sw).toContain("event.data.type === 'ALLOFLOW_PURGE_RUNTIME_CACHE'");
-    expect(sw).toContain('if (isTrustedTopWindow(event)) event.waitUntil(caches.delete(CACHE_NAME))');
+    expect(sw).toMatch(/if\s*\(isTrustedTopWindow\(event\)\)\s*event\.waitUntil\([\s\S]{0,80}caches\.delete\(CACHE_NAME\)/);
   });
 
   it('passes isEvalSupported: false in every pdfjsLib/lib.getDocument call across mcp-testing/tools', () => {

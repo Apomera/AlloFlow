@@ -2520,6 +2520,7 @@ window.StemLab = window.StemLab || {
       comparison && comparison.panel
     );
   }
+  var _llFormulaHintSeq = 0;
   window.StemLab.registerTool('logicLab', {
     icon: '\u2234',
     label: 'Logic Lab',
@@ -2605,7 +2606,9 @@ window.StemLab = window.StemLab || {
       var nextCaret = React.useRef(null);
       var formulaSelection = React.useRef(null);
       var formulaDrag = React.useRef(null);
-      var formulaHintId = typeof React.useId === 'function' ? React.useId() : 'll-formula-help';
+      var formulaHintIdRef = React.useRef(null);
+      if (!formulaHintIdRef.current) formulaHintIdRef.current = 'll-formula-help-' + (++_llFormulaHintSeq);
+      var formulaHintId = formulaHintIdRef.current;
       var pendingExplanation = React.useRef(null);
       var rowList = React.useRef(null);
       var practicePanel = React.useRef(null);
@@ -4489,7 +4492,7 @@ window.StemLab = window.StemLab || {
                         return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>';
                       }).join('');
                       var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
-                        '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'">' +
+                        '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'; object-src \'none\'">' +
                         '<meta name="referrer" content="no-referrer"><title>Logic Lab Sheet</title>' +
                         '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:780px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#5b21b6;margin:0 0 6px;}h2{color:#4c1d95;margin:18px 0 6px;font-size:16px;}.hdr{display:flex;flex-wrap:wrap;gap:14px;margin:12px 0;font-size:13px;font-weight:600;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#f5f3ff;width:36%;}.box{border:1.5px solid #6d28d9;border-radius:8px;padding:12px;background:#f5f3ff;margin-top:14px;}.note{font-size:12px;color:#334155;margin-top:12px;}@media print{body{margin:0;}}@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;}}@media (forced-colors: active){.box,th,td{border-color:CanvasText;}}</style></head><body>' +
                         '<h1>AlloFlow Logic Lab — Printable Lab Sheet</h1>' +

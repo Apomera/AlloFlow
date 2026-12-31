@@ -690,18 +690,23 @@
       if (!btn || btn.dataset.diBankWired === '1') return;
       btn.dataset.diBankWired = '1';
       btn.addEventListener('click', function (ev) {
-        if (btn.getAttribute('aria-pressed') === 'true' && (activeAudioEl || pendingPlayToken > 0)) {
-          pendingPlayToken++;
-          stopAudio();
-          btn.setAttribute('aria-pressed', 'false');
-          ev.stopImmediatePropagation();
-          return;
-        }
         var ids = String(btn.getAttribute('data-speak-targets') || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
         var texts = ids.map(function (id) {
           var el = d.getElementById(id);
           return el && !el.hidden ? String(el.textContent || '').trim() : '';
         }).filter(Boolean);
+        var textSig = texts.join('\n');
+        if (btn.getAttribute('aria-pressed') === 'true' && (activeAudioEl || pendingPlayToken > 0)) {
+          pendingPlayToken++;
+          stopAudio();
+          if (btn.dataset.diSpokenText === textSig) {
+            btn.setAttribute('aria-pressed', 'false');
+            btn.dataset.diSpokenText = '';
+            ev.stopImmediatePropagation();
+            return;
+          }
+        }
+        btn.dataset.diSpokenText = textSig;
         var uris = findRecordedClipsForTexts(texts);
         if (uris.length) {
           ev.stopImmediatePropagation();

@@ -519,6 +519,9 @@
     "eb_card_water": "Makeup Water Needed",
     "eb_card_o2pv": "O₂ & 100 m² PV Array",
     "eb_card_ratio": "Scaling vs Baseline",
-    "eb_no_base": "No baseline frozen"
+    "eb_no_base": "No baseline frozen",
+    "print_sheet_btn": "🖨️ Lab Sheet",
+    "print_sheet_aria": "Download printable Kepler Colony habitat lab sheet (.html)",
+    "print_sheet_sr": "Downloaded printable Kepler Colony lab sheet."
   }
 }

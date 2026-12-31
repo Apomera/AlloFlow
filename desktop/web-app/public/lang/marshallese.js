@@ -24143,17 +24143,17 @@
       "wikisource": "Wikisource"
     },
     "cinematic_studio_title": "Cinematic Studio",
-    "submission_inbox_title": "Bo̧o̧k in bōk jerbal",
-    "reading_no_match": "Ijjañin lo juon ekkar eṃṃan",
-    "reading_match": "Eṃōj aō lo juon ekkar eṃṃan",
+    "submission_inbox_title": "Submission inbox",
+    "reading_no_match": "I could not find a strong match yet",
+    "reading_match": "I found a good match",
     "reading_index_loading": "Laajrak in bok ko ej jañin dedeļo̧k an uwe. Kajjion̄ bar unin kōnono eo tokālik jidik.",
-    "stem_named_unavailable": "Kōṃṃan in ejab maron̄ kōļļo̧k kajju ñan juon kein jerbal eṃōj ņa etan.",
-    "stem_name_prompt": "Ba etan juon kein jerbal im imaroñ etal kajju ñan e.",
-    "stem_catalog_unavailable": "Laajrak in kein jerbal ko ear jab pād, kōn menin lale laajrak eo.",
-    "word_sounds_goal_request": "Ej kōpeļļo̧k Ainikien Naan ko kōn kōttōpar ko am̧ ilo «Kōmeļeļeik kōttōpar ko am̧». Jiped «Jiroñ juon katak», innem etale m̧okta jān kōjerbale.",
-    "canvas_setup_request": "Ej kōpeļļo̧k kōjāān in AI. Kaat eo m̧oktata ej kōmeļeļeik kōjerbal AlloFlow ilowaan Gemini Canvas ilo an ejjeļo̧k kōjāān.",
-    "block_suggestions_request": "Ej kōpeļļo̧k Ri-Kōm̧m̧an Peba. Pukot «Naan in jiroñ ñan m̧ōttan ko» ilo pānel eo ekaļļe epaake itulōñ.",
-    "poll_review_before_broadcast": "Etale m̧okta jān am̧ jilkinļo̧k ñan aolep. Ejjeļo̧k men eṃōj jilkinļo̧k."
+    "stem_named_unavailable": "This build cannot jump straight to a named tool.",
+    "stem_name_prompt": "Name a tool and I can go straight to it.",
+    "stem_catalog_unavailable": "The tool catalog was not available, so browse the list.",
+    "word_sounds_goal_request": "Opening Word Sounds with your goals in Describe your goals. Press Suggest a lesson, then review it before using it.",
+    "canvas_setup_request": "Opening AI setup. The first card explains using AlloFlow inside Gemini Canvas with no setup.",
+    "block_suggestions_request": "Opening Document Builder. Look for Block suggestions in the highlighted panel near the top.",
+    "poll_review_before_broadcast": "Review it before you broadcast. Nothing has been sent."
   },
   "palette": {
     "aria": "AlloFlow command palette",

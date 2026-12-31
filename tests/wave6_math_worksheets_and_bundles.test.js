@@ -198,8 +198,10 @@ describe('Wave 6 Math Fact Practice Worksheet Builder (window.AlloMathWorksheet)
     const rows = [...wsDoc.querySelectorAll('.ws-item')].map((el) => el.textContent.trim());
     expect(rows[0]).toContain('7 ' + X + ' 8 =');
     expect(rows[1]).toContain('15 ' + MINUS + ' 6 =');
-    // Missing-number form preserved cleanly without duplicate "="
-    expect(rows[2]).toBe('3.___ + 7 = 15');
+    // Missing-number form preserved cleanly as an accessible blank span without duplicate "="
+    const itemEls = [...wsDoc.querySelectorAll('.ws-item')];
+    expect(itemEls[2].querySelector('.ws-blank[aria-label="blank"]')).toBeTruthy();
+    expect(rows[2]).toBe('3. + 7 = 15');
   });
 });
 

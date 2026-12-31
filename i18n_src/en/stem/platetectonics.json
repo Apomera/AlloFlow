@@ -7904,6 +7904,7 @@
     "rate_sr_freeze": "Baseline plate rate frozen at {v} cm/yr ({km} km over {t} Ma).",
     "rate_sr_restore": "Restored baseline plate rate {v} cm/yr.",
     "rate_sr_set": "Plate velocity set to {v} cm/yr: {km} km over {t} Ma.",
-    "plate_boundary_okabe_ito_aria": "{title} (Okabe-Ito)"
+    "plate_boundary_okabe_ito_aria": "{title} (Okabe-Ito)",
+    "cvd_legend_aria": "Plate Boundary Diagram (Okabe-Ito)"
   }
 }

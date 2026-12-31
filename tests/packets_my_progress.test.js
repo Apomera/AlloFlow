@@ -105,13 +105,13 @@ describe('My Reading Progress — static HTML, CSS, and JS hygiene', () => {
     expect(cssSrc).not.toContain('AlloFlow Packets');
     expect(jsSrc).not.toContain('AlloFlow Packets');
 
-    // Exact asset list & closed .proof with accurate #file-count word
+    // Exact asset list & closed .proof with accurate #file-count word (+2 Guided Reader CSS/JS)
     const scripts = [...doc.querySelectorAll('script[src]')].map((s) => s.getAttribute('src'));
-    expect(scripts).toEqual(['packets-page.js', 'packets_runtime/packets_results_reader.js', 'packets_handoff.js', 'packets-my-progress.js']);
+    expect(scripts).toEqual(['packets-page.js', 'packets_guided_reader.js', 'packets_runtime/packets_results_reader.js', 'packets_handoff.js', 'packets-my-progress.js']);
     const icons = [...doc.querySelectorAll('link[rel="icon"]')];
     const styles = [...doc.querySelectorAll('link[rel="stylesheet"]')];
     const expectedCount = 1 + icons.length + styles.length + scripts.length;
-    expect(expectedCount).toBe(8);
+    expect(expectedCount).toBe(10);
     const proof = doc.querySelector('details.proof');
     expect(proof).toBeTruthy();
     expect(proof.hasAttribute('open')).toBe(false);

@@ -146,6 +146,7 @@
     manip_clock: ['Analog Clock & Elapsed Time', 'visual_math'],
     manip_area_model: ['Area Model & Partial Products', 'visual_math'],
     math_studio_worksheet: ['Math Intervention Studio Worksheet', 'visual_math'],
+    math_visual_routine: ['Visual Math Lesson', 'visual_math'],
     math_pathway: ['Guided Math Pathway', 'visual_math'],
     guided_math_pathway: ['Guided Math Pathway', 'visual_math'],
     math_pathway_story: ['Math story problem', 'visual_math'],
@@ -620,7 +621,7 @@
     var pathway = activity === 'pathway_step' || activity === 'pathway_needs_teacher' || observation;
     var answerMax = ticket ? 240 : activity === 'read_along' ? 260 : (pathway ? 200 : 40);
     // Math worksheets use the word column for a complete problem, including story questions.
-    var promptMax = ticket ? 500 : activity === 'math_studio_worksheet' ? 160 : (pathway ? 200 : 40);
+    var promptMax = ticket ? 500 : (activity === 'math_studio_worksheet' || activity === 'math_visual_routine') ? 160 : (pathway ? 200 : 40);
     var responses = (Array.isArray(raw.responses) ? raw.responses : []).slice(0, 8).map(function (r) { return text(r, answerMax); }).filter(Boolean);
     if (writing || reflection) {
       var answer = Array.isArray(raw.responses) && raw.responses.length ? raw.responses[0] : raw.readingRecord && raw.readingRecord.response;
@@ -4006,7 +4007,7 @@
       var lessonId = s.form === 'math-routine' && /^math-([a-z][a-z0-9-]{0,57})$/.exec(s.packetId || '');
       // A mixed review can revisit several lessons, including two or
       // three problems from the same lesson. Keep one group per skill.
-      var mixed = lessonId && /^mix-([abc])-(?:0[1-9]|1[0-9]|20)(?:-(?:0[1-9]|1[0-9]|20)){0,2}$/.exec(lessonId[1]);
+      var mixed = lessonId && /^mix-([abc])-(?:0[1-9]|1[0-9]|2[0-3])(?:-(?:0[1-9]|1[0-9]|2[0-3])){0,2}$/.exec(lessonId[1]);
       var sessionLessons = Object.create(null);
       var original = Object.create(null);
       var isFracTeachSess = String(s.form || '').toLowerCase() === 'fraction-teach';
@@ -4045,7 +4046,8 @@
             var entry = { outcome: outcome, helped: mathAssisted(bag), label: String(it.word || it.target || it.activityTitle || '').trim() };
             checks.push(entry);
             if (id) original[id] = entry;
-            var problemId = lessonId && act === 'math_studio_worksheet' && (mixed ?
+            var isRoutineAct = act === 'math_visual_routine' || (act === 'math_studio_worksheet' && !!lessonId);
+            var problemId = lessonId && isRoutineAct && (mixed ?
               /^([a-z][a-z0-9-]{0,57})-(1[5-9]|2[0-3])$/.exec(id) : /^(.+)-([3-9]|10|13|14)$/.exec(id));
             if (problemId && (mixed ? it.n >= 1 && it.n <= 3 && Number(problemId[2]) === 14 + 3 * 'abc'.indexOf(mixed[1]) + it.n :
                 problemId[1] === lessonId[1])) {
@@ -4065,8 +4067,8 @@
                 var given = it.helpMode === 'practice' && Array.isArray(it.responses) ? it.responses : [];
                 var firstAnswer = String(given[0] || '');
                 var latestAnswer = given.length > 1 ? String(given[given.length - 1]) : '';
-                var responseNote = /^[\d.,% /]{1,18}$/.test(firstAnswer) ? 'First response ' + firstAnswer : '';
-                if (responseNote && /^[\d.,% /]{1,18}$/.test(latestAnswer)) responseNote += ' · Last response ' + latestAnswer;
+                var responseNote = /^[\d.,% /\-\u2212]{1,18}$/.test(firstAnswer) ? 'First response ' + firstAnswer : '';
+                if (responseNote && /^[\d.,% /\-\u2212]{1,18}$/.test(latestAnswer)) responseNote += ' · Last response ' + latestAnswer;
                 // This form allows one return. A corrected return was unaided,
                 // so any scored help in these two tries was on the first one.
                 if (outcome === 'corrected' && bag.math_corrected && bag.math_hint && it.tries === 2 && it.flag === 'return') {
@@ -9576,7 +9578,7 @@
       var poly = pts.map(function (p) { return p.x + ',' + p.y; }).join(' ');
       var dots = pts.map(function (p) { return '<circle cx="' + p.x + '" cy="' + p.y + '" r="3" fill="#1d4ed8"/>'; }).join('');
       var aria = label + ' multi-session accuracy trend: ' + series.map(function (p) { return p.pct + '%'; }).join(' to ');
-      return '<svg class="spark" viewBox="0 0 ' + w + ' ' + h + '" width="180" height="40" role="img" aria-label="' + esc(aria) + '">'
+      return '<svg class="spark" viewBox="0 0 ' + w + ' ' + h + '" width="180" height="40" role="img" focusable="false" aria-label="' + esc(aria) + '">'
         + '<line x1="' + pad + '" y1="' + (h - pad) + '" x2="' + (w - pad) + '" y2="' + (h - pad) + '" stroke="#cbd5e1" stroke-width="1"/>'
         + '<polyline fill="none" stroke="#1d4ed8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="' + poly + '"/>'
         + dots + '</svg>';

@@ -171,7 +171,8 @@ describe('Track 4 Pass 8 security, FERPA, and supply-chain hardening (2026-11-19
     expect(csSafeDriveUrl('javascript:alert(1)')).toBe('');
     expect(csSafeDriveUrl('https://evil.example/doc')).toBe('');
     expect(csSafeDriveUrl('https://docs.google.com/document/d/abc/edit')).toBe('https://docs.google.com/document/d/abc/edit');
-    expect(csSrc).toContain('setDriveLink(csSafeDriveUrl(reply && reply.url))');
+    expect(csSrc).toContain('csSafeDriveUrl(reply && reply.url)');
+    expect(csSrc).toMatch(/setDriveLink\(\s*(?:\{\s*key:\s*sentKey,\s*url:\s*)?csSafeDriveUrl\(reply && reply\.url\)/);
     expect(csSrc).toContain('CS_LANGUAGES.includes(prefs.language)');
   });
 
@@ -337,7 +338,9 @@ describe('Track 4 Pass 8 security, FERPA, and supply-chain hardening (2026-11-19
     expect(readRepo('report_writer_module.js')).toContain('SensitiveWorkspace?.registerDetachedWindow');
 
     const mb = readRepo('apps_script/session_mailbox/Code.gs');
-    expect(mb).toContain('tokenFile.setSharing(DriveApp.Access.PRIVATE, DriveApp.Permission.NONE)');
+    // Upgraded from broad DriveApp to narrow drive.file REST scope with mbPrivateItem_ enforcement and opt-in recovery notes.
+    expect(mb).toContain('function mbPrivateItem_(meta, parent, folder)');
+    expect(mb).toContain('Signing in must not create a copy of the teacher credential in Drive.');
   });
 
   it('sanitizes raw MathML pass-through in sre_loader.js and pins Math/PDF/Chart/Timeline/OSD/Mol* SRI (F-120, F-122, F-123, F-124)', async () => {
@@ -567,7 +570,7 @@ describe('Track 4 Pass 8 security, FERPA, and supply-chain hardening (2026-11-19
     expect(vep).toContain('frame,frameset,noscript,template,svg,math,xmp,noembed,noframes,plaintext');
 
     const hh = readRepo('host_handlers_module.js');
-    expect(hh).toMatch(/storedUrl\s*&&\s*storedUrl\s*===\s*execUrl/);
+    expect(hh).toMatch(/(?:storedUrl\s*&&\s*storedUrl|savedUrl)\s*===\s*execUrl/);
     expect(hh).toContain('/^https?:$/i.test(parsedUrl.protocol)');
 
     for (const hostFile of ['AlloFlowANTI.txt', 'desktop/web-app/src/AlloFlowANTI.txt', 'desktop/web-app/src/App.jsx']) {
@@ -794,7 +797,7 @@ describe('Track 4 Pass 8 security, FERPA, and supply-chain hardening (2026-11-19
     expect(er).toContain('!_aiUsable(\'text\', callGemini)');
 
     const cg = readRepo('concept_graph_3d_module.js');
-    expect(cg).toContain('window.__alloLoadOptionalScript(\'three-core\')');
+    expect(cg).toContain("window.__alloLoadOptionalScript('three-core'");
     expect(cg).toContain('window.__alloConfigureTrustedScript(s, url)');
     expect(cg).toContain('_cg3dFenceUntrusted(\'CONCEPT_A\'');
 
@@ -1090,9 +1093,9 @@ describe('Track 4 Pass 8 security, FERPA, and supply-chain hardening (2026-11-19
     const mbGs = readRepo('apps_script/session_mailbox/Code.gs');
     expect(mbGs).toContain("return out({ ok: false, e: 'server' });");
     expect(mbGs).not.toContain("return out({ ok: false, e: 'server', d:");
-    expect(mbGs).toContain('function mbMakeDriveItemPrivate_(item)');
-    expect(mbGs).toContain('mbMakeDriveItemPrivate_(folder)');
-    expect(mbGs).toContain('mbMakeDriveItemPrivate_(file)');
+    expect(mbGs).toContain('function mbPrivateItem_(meta, parent, folder)');
+    expect(mbGs).toContain('mbPrivateItem_(folder, id, true)');
+    expect(mbGs).toContain('mbPrivateItem_(created, parent, false)');
 
     const geo = readRepo('stem_lab/stem_tool_geosandbox.js');
     expect(geo).toContain("JSON.parse(reader.result,function(k,v){return(k==='__proto__'||k==='constructor'||k==='prototype')?undefined:v;})");

@@ -505,6 +505,10 @@
     "gb_card_speed": "Speed @ 80 rpm",
     "gb_card_ratio": "Gear Ratio & Torque",
     "gb_card_delta": "Scaling vs Baseline",
-    "gb_no_base": "No baseline frozen"
+    "gb_no_base": "No baseline frozen",
+    "sr_sheet_exported": "Exported printable zero-PII BikeLab Lab Sheet (.html).",
+    "toast_sheet_exported": "BikeLab Lab Sheet (.html) downloaded",
+    "export_lab_sheet_aria": "Export printable zero-PII BikeLab Lab Sheet HTML",
+    "export_lab_sheet": "Lab Sheet (.html)"
   }
 }

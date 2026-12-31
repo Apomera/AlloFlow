@@ -310,6 +310,7 @@
       'th,td{border:1px solid #333;padding:6px 8px;text-align:left;vertical-align:top}',
       'th{background:#f0f0f0;font-size:.92em}',
       '.note{margin:8px 0 0;font-size:.86em;color:#444}',
+      '@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}',
       '@media (forced-colors:active){body,.strip,th,td{background:Canvas;color:CanvasText;border-color:CanvasText}.meta,.note{color:CanvasText}}',
       '@media print{body{padding:0;color:#000;background:#fff}.meta,.note{color:#000}.strip,th,td{background:#fff;border-color:#000}}',
       '</style>',
@@ -319,7 +320,7 @@
       '<h1>' + escHtml(title) + '</h1>',
       '<p class="meta">' + escHtml(summary.totalGoals + (summary.totalGoals === 1 ? ' language goal' : ' language goals') + ' · ' + summary.totalChecks + (summary.totalChecks === 1 ? ' check-in' : ' check-ins') + (dateStr ? ' · ' + dateStr : '')) + '</p>',
       domainBits.length ? ('<p class="strip">' + escHtml(domainBits.join(' | ')) + '</p>') : '',
-      '<table>',
+      '<table aria-label="Language goals progress log">',
       '<thead><tr><th scope="col">Student code</th><th scope="col">Domain &amp; use</th><th scope="col">Language goal</th><th scope="col">Check-ins</th><th scope="col">Progress</th><th scope="col">Latest observation</th></tr></thead>',
       '<tbody>',
       rowsHtml,
@@ -709,10 +710,13 @@
       host.appendChild(filterRow);
 
       var tbl = el('table', 'results-table');
+      tbl.setAttribute('aria-label', 'Student language goals and check-in progress');
       var thead = doc.createElement('thead');
       var htr = doc.createElement('tr');
       ['Student', 'Domain & use', 'Language goal', 'Check-ins', 'Progress', 'Action'].forEach(function (h) {
-        htr.appendChild(el('th', '', h));
+        var th = el('th', '', h);
+        th.scope = 'col';
+        htr.appendChild(th);
       });
       thead.appendChild(htr);
       tbl.appendChild(thead);

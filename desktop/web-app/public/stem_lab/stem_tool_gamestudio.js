@@ -3018,7 +3018,7 @@ window.StemLab = window.StemLab || {
   function GsRealtimePlayCanvas(props) {
     var React = props.React;
     var h = React.createElement;
-    var __alloT = function (k, fb) { var v; try { v = (props && typeof props.t === 'function') ? props.t(k, fb) : null; } catch (_e) { v = null; } return (v == null) ? (fb != null ? fb : k) : v; };
+    var __alloT = function (k, fb) { var v; try { v = (typeof props.t === 'function') ? props.t(k, fb) : null; } catch (e) { v = null; } return (v == null) ? (fb != null ? fb : k) : v; };
     // The engine's message code in the student's words.
     var msgText = function(m) {
       if (!m) return '';

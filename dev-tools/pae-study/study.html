@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; worker-src 'self'; base-uri 'none'; form-action 'none'; media-src 'self' blob:; img-src data:; style-src 'sha256-__CSS_HASH__'; script-src 'sha256-__JS_HASH__'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; media-src 'self' blob:; img-src data:; style-src 'sha256-__CSS_HASH__'; script-src 'sha256-__JS_HASH__'">
   <meta name="description" content="AlloFlow Full Study Library for adults. Practice English, high school skills, citizenship, digital literacy and workplace skills. Keep your own learning record and share it by choice.">
   <title>My study dashboard · Adult education · AlloFlow</title>
   <style>__CSS__</style>
@@ -14,7 +14,7 @@
   <a class="skip" href="#main" data-i18n="skipLink">Skip to study tools</a>
   <header class="mast">
     <div class="brand">
-      <svg viewBox="0 0 34 34" width="34" height="34" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round">
+      <svg viewBox="0 0 34 34" width="34" height="34" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round">
         <path d="M3 7c6-1 10 0 14 4 4-4 8-5 14-4v20c-5-1-10 0-14 3-4-3-9-4-14-3zM17 11v19M7 13l6 2m-6 3 6 2m8-3 2 2 5-6"/>
       </svg>
       <strong>AlloFlow</strong> <span data-i18n="brandSub">Portland Adult Education · Learning Lab</span>
@@ -273,7 +273,7 @@
             </section>
             <section class="interview" aria-labelledby="interview-title">
               <div class="with-icon">
-                <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+                <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true" focusable="false">
                   <rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1M12 18v4m-4 0h8"/>
                 </svg>
                 <p class="overline" lang="en" dir="ltr">USCIS practice</p>
@@ -871,26 +871,26 @@
                 </div>
                 <input type="text" id="hiset-calc-display" class="calc-display" value="0" aria-label="Calculator display" autocomplete="off" spellcheck="false">
                 <div class="calc-keys" id="hiset-calc-keys">
-                  <button type="button" data-calc="C">C</button>
-                  <button type="button" data-calc="BS">⌫</button>
-                  <button type="button" data-calc="SQRT">√</button>
-                  <button type="button" data-calc="/">÷</button>
+                  <button type="button" data-calc="C" aria-label="Clear">C</button>
+                  <button type="button" data-calc="BS" aria-label="Backspace">⌫</button>
+                  <button type="button" data-calc="SQRT" aria-label="Square root">√</button>
+                  <button type="button" data-calc="/" aria-label="Divide">÷</button>
                   <button type="button" data-calc="7">7</button>
                   <button type="button" data-calc="8">8</button>
                   <button type="button" data-calc="9">9</button>
-                  <button type="button" data-calc="*">×</button>
+                  <button type="button" data-calc="*" aria-label="Multiply">×</button>
                   <button type="button" data-calc="4">4</button>
                   <button type="button" data-calc="5">5</button>
                   <button type="button" data-calc="6">6</button>
-                  <button type="button" data-calc="-">−</button>
+                  <button type="button" data-calc="-" aria-label="Subtract">−</button>
                   <button type="button" data-calc="1">1</button>
                   <button type="button" data-calc="2">2</button>
                   <button type="button" data-calc="3">3</button>
-                  <button type="button" data-calc="+">+</button>
-                  <button type="button" data-calc="NEG">±</button>
+                  <button type="button" data-calc="+" aria-label="Add">+</button>
+                  <button type="button" data-calc="NEG" aria-label="Toggle plus or minus sign">±</button>
                   <button type="button" data-calc="0">0</button>
-                  <button type="button" data-calc=".">.</button>
-                  <button type="button" class="primary" data-calc="=">=</button>
+                  <button type="button" data-calc="." aria-label="Decimal point">.</button>
+                  <button type="button" class="primary" data-calc="=" aria-label="Equals">=</button>
                 </div>
                 <p id="hiset-calc-note" class="small" role="status"></p>
               </div>

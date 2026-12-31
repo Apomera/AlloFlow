@@ -28,7 +28,7 @@
     reportTitle: 'AlloFlow Packets Accessibility Conformance Report (VPAT 2.5Rev WCAG)',
     productName: 'AlloFlow Packets (Zero-AI Standalone K-12 Suite)',
     version: '2026.12 (AGPL-3.0)',
-    reportDate: 'December 30, 2026',
+    reportDate: 'December 31, 2026',
     contact: 'AlloFlow Open-Source Project (https://github.com/Apomera/AlloFlow/issues)',
     license: 'AGPL-3.0',
     costPerStudentUsd: 0,
@@ -59,7 +59,7 @@
   // Complete 30 WCAG 2.1 Level A criteria (ITI VPAT 2.5Rev WCAG)
   var WCAG_21_LEVEL_A = [
     ['1.1.1 Non-text Content', 'Supports', 'Decorative SVG icons and visual keyboards carry aria-hidden="true" and focusable="false" across all 90 HTML pages and offline builders; instructional diagrams, picture cards, QR codes, and active-key cues provide semantic text equivalents, and all 12 visual math studios, Guided Math Pathway plotters, 6 interactive manipulatives, Secondary Math, Math Placement, Offline Quiz, and Visual Math Practice include pure-DOM text/table model disclosures without answer leakage.'],
-    ['1.2.1 Audio-only and Video-only (Prerecorded)', 'Supports', 'Pre-recorded phonics, fluency, and direction audio clips are paired with full on-screen text instructions and visual equivalents; no prerecorded video-only media is required.'],
+    ['1.2.1 Audio-only and Video-only (Prerecorded)', 'Supports', 'Pre-recorded phonics, fluency, AlloPedia K-3 (6,282 6-language studio clips across 104 articles & 7 categories), AAC (166-clip 6-language studio bank), starter read-aloud (475 clips), and Direct Instruction literacy & math (227/227 studio cues across 8 shards) audio clips are paired with full on-screen text instructions, sentence/word pacing, and visual equivalents; no prerecorded video-only media is required.'],
     ['1.2.2 Captions (Prerecorded)', 'Not Applicable', 'AlloFlow Packets ships no synchronized prerecorded video content; spoken read-aloud clips accompany visible on-screen text.'],
     ['1.2.3 Audio Description or Media Alternative (Prerecorded)', 'Not Applicable', 'No synchronized prerecorded video media is present in AlloFlow Packets.'],
     ['1.3.1 Info and Relationships', 'Supports', 'Semantic landmarks (header, nav, main, footer), ordered heading hierarchy, explicit <label for> bindings, fieldset/legend groups, and table caption/scope="col"/"row" markup across tools.'],

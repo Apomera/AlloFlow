@@ -174,7 +174,7 @@ describe('Reading Wave C — Boost CBM 18 Seasonal ORF Benchmarks + Private In-M
       // Copy & CSP checks on packets-literacy-cbm.{html,js}
       const cbmHtml = read('packets-literacy-cbm.html');
       expect(cbmHtml).toContain("connect-src 'none'");
-      expect(cbmHtml).toContain("media-src 'self' blob:");
+      expect(cbmHtml).toMatch(/media-src 'self'(?: data:)? blob:/);
       expect(cbmHtml).not.toMatch(/<script(?![^>]*\bsrc=)|<style\b|\son[a-z]+\s*=|\sstyle\s*=/i);
       expect(cbmHtml).not.toMatch(/https?:\/\//i);
       expect(read('packets-literacy-cbm.js')).not.toMatch(UNSAFE_SINK_RE);
@@ -403,7 +403,7 @@ describe('Reading Wave C — Full-Year PHS PowerUp 30 Hi-Lo Passages (90 Items) 
       const icons = [...doc.querySelectorAll('link[rel="icon"]')];
       const styles = [...doc.querySelectorAll('link[rel="stylesheet"]')];
       const scripts = [...doc.querySelectorAll('script[src]')];
-      expect(1 + icons.length + styles.length + scripts.length).toBe(31);
+      expect(1 + icons.length + styles.length + scripts.length).toBe(33);
       expect(doc.querySelectorAll('[style], [onclick], [onchange], [oninput]')).toHaveLength(0);
 
       for (const sc of scripts) w.eval(read(sc.getAttribute('src')));

@@ -40399,7 +40399,10 @@
       "read_letter_aloud_aria": "Read barrier notice letter aloud",
       "badges_repair_mastery": "🛠️ Repair Studio Mastery: {done}/{total} WCAG missions repaired",
       "badges_open_repair_studio": "Open Repair Studio",
-      "wcag22_expand": "Expand guide ▾"
+      "wcag22_expand": "Expand guide ▾",
+      "html_report_exported_sr": "Downloaded printable Accessibility Audit Report (.html).",
+      "export_report_html_aria": "Export Accessibility Audit Report as printable HTML",
+      "export_report_html": "Export Report (.html)"
     },
     "ai": {
       "get_hint": "Get a hint"
@@ -41053,7 +41056,11 @@
       "study_views": "Workload balance views",
       "study_leg_good": "High learning / safe",
       "study_leg_risk": "Low learning / risky",
-      "study_leg_cur": "Current setting"
+      "study_leg_cur": "Current setting",
+      "sr_sheet_exported": "Exported printable zero-PII AlloBot Sage Lab Sheet (.html).",
+      "toast_sheet_exported": "AlloBot Sage Lab Sheet (.html) downloaded",
+      "export_lab_sheet_aria": "Export printable zero-PII AlloBot Sage Lab Sheet HTML",
+      "export_lab_sheet": "Lab Sheet (.html)"
     },
     "anatomy": {
       "a11y_review": "Review {value1}: {value2}",
@@ -44019,7 +44026,8 @@
       "phys_no_base": "Freeze baseline to compare",
       "phys_base_prefix": "Base: ",
       "phys_o2_est": "Est. O₂ delivery: ",
-      "system_progress_aria": "{name} system progress"
+      "system_progress_aria": "{name} system progress",
+      "cvd_legend_aria": "Okabe-Ito organ system color key with symbol and code cues"
     },
     "angles": {
       "tab_measure_angles": "Measure angles",
@@ -47084,7 +47092,11 @@
       "complement_to_90": "complement {deg}° to 90°; ",
       "at_or_above_90": "at or above 90°; ",
       "supplement_to_180": "supplement {deg}° to 180°; ",
-      "at_or_above_180": "at or above 180°; "
+      "at_or_above_180": "at or above 180°; ",
+      "export_sheet_aria": "Export Angle & Protractor Lab Sheet as printable HTML",
+      "sheet_exported_sr": "Downloaded printable Angle & Protractor Lab Sheet (.html).",
+      "sheet_exported_toast": "Angle Lab Sheet (.html) downloaded",
+      "export_sheet_btn": "Export Lab Sheet (.html)"
     },
     "applab": {
       "sr_generation_cancelled": "Generation cancelled",
@@ -50949,7 +50961,11 @@
       "proof_law_base10": "Base-10 link: at x = 10, {f1}{f2} equals {s1} × {s2} = {p} = {a} + {b} + {c}.",
       "proof_law_coef": "Coefficient sum: at x = 1, the product equals A + B + C = {a} + {b} + {c} = {p}.",
       "proof_law_swap": "Commutative invariance: swapping left and top factors keeps the exact same expanded area (1.00×).",
-      "proof_law_custom": "Comparing live polynomial area against your frozen baseline."
+      "proof_law_custom": "Comparing live polynomial area against your frozen baseline.",
+      "sr_sheet_exported": "Exported printable zero-PII Area Model Lab Sheet (.html).",
+      "toast_sheet_exported": "Area Model Lab Sheet (.html) downloaded",
+      "export_lab_sheet_aria": "Export printable zero-PII Area Model Lab Sheet HTML",
+      "export_lab_sheet": "Lab Sheet (.html)"
     },
     "areaperimeter": {
       "a": "A: ",
@@ -52158,7 +52174,11 @@
       "study_leg_tile": "Counted area tile",
       "study_leg_grid": "Uncounted square",
       "study_leg_fence": "Perimeter fence",
-      "rearrange_valuetext": "{pct}% rearranged"
+      "rearrange_valuetext": "{pct}% rearranged",
+      "sr_sheet_exported": "Exported printable zero-PII Area and Perimeter Lab Sheet (.html).",
+      "toast_sheet_exported": "Area & Perimeter Lab Sheet (.html) downloaded",
+      "export_lab_sheet_aria": "Export printable zero-PII Area and Perimeter Lab Sheet HTML",
+      "export_lab_sheet": "Lab Sheet (.html)"
     },
     "artstudio": {
       "webgl_lost_restart": "Restart 3D view",
@@ -63097,7 +63117,11 @@
       "gb_card_speed": "Speed @ 80 rpm",
       "gb_card_ratio": "Gear Ratio & Torque",
       "gb_card_delta": "Scaling vs Baseline",
-      "gb_no_base": "No baseline frozen"
+      "gb_no_base": "No baseline frozen",
+      "sr_sheet_exported": "Exported printable zero-PII BikeLab Lab Sheet (.html).",
+      "toast_sheet_exported": "BikeLab Lab Sheet (.html) downloaded",
+      "export_lab_sheet_aria": "Export printable zero-PII BikeLab Lab Sheet HTML",
+      "export_lab_sheet": "Lab Sheet (.html)"
     },
     "birdlab": {
       "a11y_3d_graphics_quality": "3D graphics quality",
@@ -71147,7 +71171,11 @@
       "route_signal_copy": "Catch a ball, read a word, or touch a hot pan, and see where the signal goes at each moment.",
       "journey_hero_title": "Follow a signal through the brain",
       "journey_hero_hint": "Choose an everyday moment and go from stop to stop. Then switch to guessing and find the next stop yourself.",
-      "scene_note_simple": "This picture is simplified for learning and cannot diagnose anyone."
+      "scene_note_simple": "This picture is simplified for learning and cannot diagnose anyone.",
+      "export_study_sheet_aria": "Export Brain Atlas Study Sheet as printable HTML",
+      "study_sheet_exported_sr": "Downloaded printable Brain Atlas Study Sheet (.html).",
+      "study_sheet_exported_toast": "Brain Atlas Study Sheet (.html) downloaded",
+      "export_study_sheet": "Export Study Sheet (.html)"
     },
     "bridgelab": {
       "a11y_square_millimeters": "{areaMm2} square millimeters",
@@ -83244,7 +83272,10 @@
       "study_leg_fast": "O(1) / O(log n)",
       "study_leg_mid": "O(n) / O(n²)",
       "study_leg_exp": "O(2ⁿ) exponential",
-      "study_leg_cur": "Your estimate"
+      "study_leg_cur": "Your estimate",
+      "sr_sheet_exported": "Exported printable zero-PII Coding Playground Lab Sheet HTML.",
+      "export_lab_sheet_aria": "Export printable zero-PII Coding Lab Sheet HTML",
+      "export_lab_sheet": "Lab Sheet"
     },
     "common": {
       "u2b50": "⭐ +",
@@ -88302,7 +88333,10 @@
       "sr_outlier_injected": "High outlier injected. Compare how much the mean moved versus the median.",
       "sr_shift_applied": "Added 5 to every y value. Compare how center shifted while spread stayed invariant.",
       "sr_outlier_restored": "Baseline dataset restored.",
-      "mean_median_shift_aria": "Mean moved from {baseMean} to {curMean}; median moved from {baseMed} to {curMed}"
+      "mean_median_shift_aria": "Mean moved from {baseMean} to {curMean}; median moved from {baseMed} to {curMed}",
+      "sr_sheet_exported": "Exported printable zero-PII Data Plotter Lab Sheet HTML.",
+      "export_lab_sheet_aria": "Export printable zero-PII Data Plotter Lab Sheet HTML",
+      "export_lab_sheet": "Lab Sheet"
     },
     "datastudio": {
       "mode_regression_fitting": "Regression & curve fitting",
@@ -88666,7 +88700,10 @@
       "sb_card_center": "Mean vs Median",
       "sb_card_spread": "Spread (Range)",
       "sb_card_delta": "Shift vs Baseline",
-      "sb_no_base": "No baseline frozen"
+      "sb_no_base": "No baseline frozen",
+      "html_report_exported_sr": "Downloaded printable Data Studio Report (.html).",
+      "export_report_html_aria": "Export Data Studio Report as printable HTML",
+      "export_report_html": "Export Report (.html)"
     },
     "decomposer": {
       "element_tile_aria": "{name}, atomic number {num}, {count} atoms",
@@ -93128,7 +93165,14 @@
       "chargaff_hb_card": "Total Hydrogen Bonds",
       "chargaff_tm_card": "Est. Melting Temp (Tₘ)",
       "helix_hbond_summary_aria": "Current helix: {at} A-T pairs (2 H-bonds each) and {gc} G-C pairs (3 H-bonds each), total {hb} hydrogen bonds, estimated Tm {tm} degrees Celsius.",
-      "helix_baseline_summary_aria": " Wild-type baseline: {hb} hydrogen bonds, Tm {tm} degrees Celsius."
+      "helix_baseline_summary_aria": " Wild-type baseline: {hb} hydrogen bonds, Tm {tm} degrees Celsius.",
+      "notebook_exported_sr": "Downloaded printable DNA Lab Notebook (.html).",
+      "notebook_exported_toast": "DNA Lab Notebook (.html) downloaded",
+      "cvd_on_sr": "Okabe-Ito colorblind-safe base-pair palette with shape cues enabled.",
+      "cvd_off_sr": "Standard base-pair palette restored.",
+      "cvd_palette_btn": "Colorblind Palette",
+      "export_notebook_html_aria": "Export DNA Lab Notebook as printable HTML",
+      "export_notebook_html": "Export Lab Notebook (.html)"
     },
     "echolocation": {
       "a11y_energy": "Energy: {value1}%",
@@ -93873,7 +93917,11 @@
       "sb_card_dist": "Target Range (d = cΔt/2)",
       "sb_card_lam": "Wavelength (λ = c/f)",
       "sb_card_ratio": "Scaling vs Baseline",
-      "sb_no_base": "No baseline frozen"
+      "sb_no_base": "No baseline frozen",
+      "sr_sheet_exported": "Exported printable zero-PII Echolocation Lab Sheet (.html).",
+      "toast_sheet_exported": "Echolocation Lab Sheet (.html) downloaded",
+      "export_lab_sheet_aria": "Export printable zero-PII Echolocation Lab Sheet HTML",
+      "export_lab_sheet": "Lab Sheet (.html)"
     },
     "echotrainer": {
       "back_to_stem_lab": "Back to STEAM Lab",
@@ -96360,7 +96408,11 @@
       "study_leg_dwl": "Deadweight loss",
       "key_concepts_expand": "Definitions ▾",
       "advanced_market_lab": "Advanced Market Lab: Externalities, Revenue & Monopoly",
-      "advanced_expand": "Expand controls ▾"
+      "advanced_expand": "Expand controls ▾",
+      "sr_sheet_exported": "Exported printable zero-PII Economics Lab Sheet (.html).",
+      "toast_sheet_exported": "Economics Lab Sheet (.html) downloaded",
+      "export_lab_sheet_aria": "Export printable zero-PII Economics Lab Sheet HTML",
+      "export_lab_sheet": "Lab Sheet (.html)"
     },
     "ecosystem": {
       "inspect_checkpoint_aria": "Inspect {label}, time {time}. Baseline {baseline}, experiment {experiment}, difference {delta} biomass index. {prompt}",
@@ -109894,7 +109946,11 @@
       "toast_discovery_complete_xp": "🎉 Discovery complete! +20 XP",
       "toast_discovery_complete": "🎉 Discovery complete!",
       "toast_snapshot_saved": "📸 Snapshot saved!",
-      "prover_read_challenge_aria": "Read geometry challenge aloud"
+      "prover_read_challenge_aria": "Read geometry challenge aloud",
+      "sr_sheet_exported": "Exported printable zero-PII Geography Lab Sheet (.html).",
+      "toast_sheet_exported": "Geography Lab Sheet (.html) downloaded",
+      "export_lab_sheet_aria": "Export printable zero-PII Geography Lab Sheet HTML",
+      "export_lab_sheet": "Lab Sheet (.html)"
     },
     "geology": {
       "fp_on": "First-person mode on. W A S D or arrow keys to fly, Q and E for up and down, I J K L or drag to look, Escape to exit.",
@@ -119749,7 +119805,8 @@
       "download_rubric_btn": "Verification Rubric (.html)",
       "citation_sandbox_title": "Claim & Citation Verification Sandbox",
       "citation_sandbox_desc": "Compare each AI-drafted claim against the primary-source check below and classify the verification verdict.",
-      "verdict_group_aria": "Verification verdict for {id}"
+      "verdict_group_aria": "Verification verdict for {id}",
+      "verification_verdict_for": "Verification verdict for"
     },
     "logiclab": {
       "map_read": "Choose a pair. Read the result with {letter} off, then on.",
@@ -120368,7 +120425,11 @@
       "law_card_equiv": "Equivalence vs Baseline",
       "law_equiv_yes": "Equivalent (0 counterexamples)",
       "law_equiv_no": "Not equivalent ({env})",
-      "law_no_base": "Freeze baseline to test"
+      "law_no_base": "Freeze baseline to test",
+      "export_lab_sheet_aria": "Export printable zero-PII Logic Lab Sheet HTML",
+      "export_lab_sheet": "Lab Sheet (.html)",
+      "sr_sheet_exported": "Exported printable zero-PII Logic Lab Sheet (.html).",
+      "toast_sheet_exported": "Logic Lab Sheet (.html) downloaded"
     },
     "lumen": {
       "quick_launch_expand": "Choose sample ▾",
@@ -130244,7 +130305,11 @@
       "dvb_card_dv": "Delta-v (Δv)",
       "dvb_card_prop": "Propellant Fraction",
       "dvb_card_delta": "Delta vs Baseline",
-      "dvb_no_base": "No baseline frozen"
+      "dvb_no_base": "No baseline frozen",
+      "sr_sheet_exported": "Exported printable zero-PII Apollo Moon Mission Lab Sheet (.html).",
+      "toast_sheet_exported": "Moon Mission Lab Sheet (.html) downloaded",
+      "export_lab_sheet_aria": "Export printable zero-PII Apollo Moon Mission Lab Sheet HTML",
+      "export_lab_sheet": "Lab Sheet (.html)"
     },
     "mult_table": {
       "value": "Value...",
@@ -131424,7 +131489,10 @@
       "dist_card_split": "Distributive Parts",
       "dist_card_ratio": "Ratio vs Baseline",
       "dist_twin_tag": "Commutative twin",
-      "dist_no_base": "Freeze baseline to test"
+      "dist_no_base": "Freeze baseline to test",
+      "print_sheet_btn": "🖨️ Lab Sheet",
+      "print_sheet_aria": "Download printable Multiplication Table lab sheet (.html)",
+      "print_sheet_sr": "Downloaded printable Multiplication Table lab sheet."
     },
     "music": {
       "transpose_cue": "Previewing new pitches. Your melody stays unchanged.",
@@ -132196,7 +132264,8 @@
       "db_svg_aria": "Nyquist frequency ceiling and decibel loudness comparison bar",
       "db_svg_nyq": "NYQUIST (kHz)",
       "db_svg_hint": "Dashed 20 kHz tick = human hearing limit; freeze a baseline to compare ratios.",
-      "percent_valuetext": "{val} percent"
+      "percent_valuetext": "{val} percent",
+      "bpm_unit": "BPM"
     },
     "numberline": {
       "first_mark": "First Mark",
@@ -133668,7 +133737,11 @@
       "dist_rule_opposites": "Additive inverses: opposites sit equal distances from 0, so A + B = 0 and midpoint is 0.",
       "dist_rule_cross": "Crossing zero adds distances from 0: |{a}| + |{b}| = {d}.",
       "dist_rule_swap": "Distance symmetry: swapping A and B flips the signed jump direction while keeping |B − A| identical.",
-      "dist_rule_same": "Same side of zero: distance is the positive difference |B − A|."
+      "dist_rule_same": "Same side of zero: distance is the positive difference |B − A|.",
+      "export_sheet_aria": "Export Number Line Lab Sheet as printable HTML",
+      "sheet_exported_sr": "Downloaded printable Number Line Lab Sheet (.html).",
+      "sheet_exported_toast": "Number Line Lab Sheet (.html) downloaded",
+      "export_sheet_btn": "Export Lab Sheet (.html)"
     },
     "nutritionlab": {
       "a11y_energy_after_meal_from_1_to_10": "Energy after meal, from 1 to 10",
@@ -150208,7 +150281,11 @@
       "study_leg_wave": "Voice prosody",
       "study_leg_peaks": "Stress peaks",
       "study_leg_base": "Baseline pitch",
-      "slp_privacy_summary": "Tier 1 Classroom & Local Audio Privacy Note ▾"
+      "slp_privacy_summary": "Tier 1 Classroom & Local Audio Privacy Note ▾",
+      "sr_sheet_exported": "Exported printable zero-PII Oratory Lab Sheet (.html).",
+      "toast_sheet_exported": "Oratory Lab Sheet (.html) downloaded",
+      "export_lab_sheet_aria": "Export printable zero-PII Oratory Lab Sheet HTML",
+      "export_lab_sheet": "Lab Sheet (.html)"
     },
     "periodic": {
       "correct": "✅ Correct!",
@@ -159834,7 +159911,8 @@
       "rate_sr_freeze": "Baseline plate rate frozen at {v} cm/yr ({km} km over {t} Ma).",
       "rate_sr_restore": "Restored baseline plate rate {v} cm/yr.",
       "rate_sr_set": "Plate velocity set to {v} cm/yr: {km} km over {t} Ma.",
-      "plate_boundary_okabe_ito_aria": "{title} (Okabe-Ito)"
+      "plate_boundary_okabe_ito_aria": "{title} (Okabe-Ito)",
+      "cvd_legend_aria": "Plate Boundary Diagram (Okabe-Ito)"
     },
     "playlab": {
       "scenario_aria": "{label} scenario: {teach}",
@@ -172738,7 +172816,11 @@
       "lln_prompt": "try +10, then +100, then +500 to watch the gap shrink.",
       "model_prob_aria": "Model probability {pct}%. ",
       "observed_gap_aria": "Observed {obs}% across {n} trials; gap {gap} percentage points.",
-      "no_trials_yet_aria": "No trials run yet."
+      "no_trials_yet_aria": "No trials run yet.",
+      "export_lab_sheet_aria": "Export printable zero-PII Probability Lab Sheet HTML",
+      "export_lab_sheet": "Lab Sheet (.html)",
+      "sr_sheet_exported": "Exported printable zero-PII Probability Lab Sheet (.html).",
+      "toast_sheet_exported": "Probability Lab Sheet (.html) downloaded"
     },
     "punnett": {
       "w42_chi2_n_vt": "{n} offspring",
@@ -186927,7 +187009,10 @@
       "study_leg_calm": "Calm / trigger",
       "study_leg_rise": "Rising / peak",
       "study_leg_rec": "De-escalate / recover",
-      "study_leg_cur": "Current phase"
+      "study_leg_cur": "Current phase",
+      "print_sheet_btn": "🖨️ Printable Lab Sheet",
+      "print_sheet_aria": "Download printable School Behavior Toolkit practice sheet (.html)",
+      "print_sheet_sr": "Downloaded printable School Behavior Toolkit lab sheet."
     },
     "semiconductor": {
       "sr_wafer_fabrication_walkthrough_complete": "Wafer fabrication walkthrough complete",
@@ -194037,7 +194122,10 @@
       "eb_card_water": "Makeup Water Needed",
       "eb_card_o2pv": "O₂ & 100 m² PV Array",
       "eb_card_ratio": "Scaling vs Baseline",
-      "eb_no_base": "No baseline frozen"
+      "eb_no_base": "No baseline frozen",
+      "print_sheet_btn": "🖨️ Lab Sheet",
+      "print_sheet_aria": "Download printable Kepler Colony habitat lab sheet (.html)",
+      "print_sheet_sr": "Downloaded printable Kepler Colony lab sheet."
     },
     "spaceexplorer": {
       "steps_span": "Step {n} · {a}–{b} s",
@@ -194281,7 +194369,10 @@
       "study_leg_star": "Central body & drag shell",
       "study_leg_orbit": "Keplerian orbit path",
       "study_leg_peri": "Periapsis (closest)",
-      "study_leg_apo": "Apoapsis (farthest)"
+      "study_leg_apo": "Apoapsis (farthest)",
+      "print_sheet_sr": "Downloaded printable Space Explorer mission lab sheet.",
+      "print_sheet_btn": "🖨️ Lab Sheet",
+      "print_sheet_aria": "Download printable Space Explorer mission lab sheet (.html)"
     },
     "statslab": {
       "boot_dropped_note": "{dropped} of {requested} resamples were dropped because {stat} is undefined in them (for example, every resampled x value was the same). The interval uses the other {kept}.",
@@ -200077,7 +200168,10 @@
       "scale_card_factor": "Unit Factor (k)",
       "scale_card_rule": "Inverse Size Rule",
       "scale_card_ratio": "Ratio vs Baseline",
-      "scale_no_base": "Freeze baseline to test"
+      "scale_no_base": "Freeze baseline to test",
+      "print_sheet_btn": "🖨️ Lab Sheet",
+      "print_sheet_aria": "Download printable Unit Converter lab sheet (.html)",
+      "print_sheet_sr": "Downloaded printable Unit Converter lab sheet."
     },
     "universe": {
       "a11y_open": "Open {label}",
@@ -203328,7 +203422,8 @@
       "contrast_scope_note": "Independent qualitative teaching indices (not measured percentages). Compare surface cover or solar energy one shift at a time.",
       "replay_focus_aria": "Replay focus: {stage}",
       "focused_stage_aria": "Focused stage: {stage}",
-      "modeled_driver_aria": "Current modeled driver: {label}. Teaching comparison {val} out of 100. {detail}"
+      "modeled_driver_aria": "Current modeled driver: {label}. Teaching comparison {val} out of 100. {detail}",
+      "cvd_legend_aria": "Okabe-Ito water cycle flux arrows and reservoir states key with dash and symbol cues"
     },
     "wave": {
       "change_medium": "Change medium ▾",
@@ -215855,7 +215950,9 @@
       "variant_lab_figure_aria": "{label} wild-type vs missense local pLDDT comparison",
       "variant_cases_aria": "Missense variant case studies",
       "variant_chart_aria": "{label} wild-type versus missense pLDDT bar chart",
-      "variant_check_aria": "Variant interpretation check"
+      "variant_check_aria": "Variant interpretation check",
+      "variant_lab_aria_suffix": "wild-type vs missense local pLDDT comparison",
+      "variant_chart_aria_suffix": "wild-type versus missense pLDDT bar chart"
     },
     "magnetism": {
       "a11y_quest_to_do_opens_station": "To do: {label}. Opens the {tab} station.",
@@ -216736,7 +216833,10 @@
       "observatory_badge": "Deep-Zoom Observatory",
       "metric_observed": "observed",
       "metric_pins": "pins",
-      "metric_notes": "notes"
+      "metric_notes": "notes",
+      "print_sheet_btn": "🖨️ Lab Sheet",
+      "print_sheet_aria": "Download printable Zoom Gallery observation lab sheet (.html)",
+      "print_sheet_sr": "Downloaded printable Zoom Gallery observation lab sheet."
     },
     "circuitShelf": {
       "popup_blocked": "The Circuit Shelf window was blocked. Allow pop-ups for this page, then try again.",
@@ -221187,7 +221287,11 @@
       "fee_btn_6": "Add larger starting fee",
       "fee_k_bars_title": "Unit-rate check across rows (y ÷ x)",
       "fee_k_bars_const": "Every row reaches the same constant rate k = {k}.",
-      "fee_k_bars_shift": "Adding a starting fee shifts y ÷ x from row to row — breaking proportionality."
+      "fee_k_bars_shift": "Adding a starting fee shifts y ÷ x from row to row — breaking proportionality.",
+      "export_lab_sheet_aria": "Export printable zero-PII Ratios & Proportions Lab Sheet HTML",
+      "export_lab_sheet": "Lab Sheet (.html)",
+      "sr_sheet_exported": "Exported printable zero-PII Ratios Lab Sheet (.html).",
+      "toast_sheet_exported": "Ratios Lab Sheet (.html) downloaded"
     },
     "timeschedule": {
       "analog_clock_read_it": "Analog clock: what time does it show?",
@@ -221490,7 +221594,10 @@
       "target_kind": "What do you want to find?",
       "group_hours": "Group whole hours",
       "jump_scale": "Each arc is one jump. Read its label for the number of minutes.",
-      "practice_day": "Practice with my schedule"
+      "practice_day": "Practice with my schedule",
+      "print_sheet_btn": "🖨️ Lab Sheet",
+      "print_sheet_aria": "Download printable Time and Schedule Lab sheet (.html)",
+      "print_sheet_sr": "Downloaded printable Time and Schedule Lab sheet."
     },
     "parentingLab": {
       "audience_students": "Students: read \"your child\" as \"a child\". This is the research on how children grow and what helps them, useful for babysitting, helping with siblings, psychology or child-development class, understanding your own family, and someday your own kids. The IEP and 504 module explains rights you have too.",
@@ -233743,7 +233850,12 @@
       "mol_tab": "Molecular",
       "print_sheet_btn": "🖨️ Printable Lab Sheet",
       "print_sheet_aria": "Download printable Particle Lab 3D lab sheet (.html)",
-      "print_sheet_sr": "Downloaded printable Particle Lab 3D lab sheet."
+      "print_sheet_sr": "Downloaded printable Particle Lab 3D lab sheet.",
+      "mol_alone_title": "Do ions come out alone?",
+      "mol_alone_sub": "Counted over every ion you pulled",
+      "mol_alone_of": "{n} of {total} alone",
+      "mol_alone_none": "none pulled yet",
+      "mol_alone_note": "An ion can leave its partner only when something else takes the place of the partner. Look at the ends of the solvent molecules around it."
     },
     "geometryworld_builder": {
       "a11y_inspect_piece": "Inspect piece {value1}",
@@ -236739,7 +236851,11 @@
       "shock_gap": "Gap exposed",
       "next_step_lbl": "Concrete next step: ",
       "fin_note_lbl": "Sam Rivera Financial Next-Step Note (practice only — no real account numbers)",
-      "fin_note_ph": "Example: Build a 1-month emergency buffer first, then send $100/mo extra toward the highest-APR credit card."
+      "fin_note_ph": "Example: Build a 1-month emergency buffer first, then send $100/mo extra toward the highest-APR credit card.",
+      "sr_sheet_exported": "Exported printable zero-PII PaperTrail Lab Sheet (.html).",
+      "toast_sheet_exported": "PaperTrail Lab Sheet (.html) downloaded",
+      "export_lab_sheet_aria": "Export printable zero-PII PaperTrail Lab Sheet HTML",
+      "export_lab_sheet": "Lab Sheet (.html)"
     },
     "solarSystem": {
       "a11y_hohmann_transfer_mission_planner_svg": "Hohmann transfer orbit diagram showing Sun, departure orbit, target orbit, transfer ellipse, burn impulses, and launch lead phase angle",

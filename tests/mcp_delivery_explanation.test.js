@@ -234,11 +234,8 @@ describe('deliveryExplanation', () => {
   });
 
   it('is written onto every report', () => {
-    // Only image/layout review reasons, coverage-release data, and the person-edit freshness note may sit between them:
-    // the explanation must read the final evidence before the report is written.
-    expect(SERVER).toMatch(
-      /applyPdfDeliveryEvidence\(summary, pdfEvidence\);\s*for \(const review of \[out\.imageReview, out\.layoutReview\]\.filter\(Boolean\)\) \{[^}]*\}\s*if \(Verification\.isPersonReleasableHold\(out\.taggedPdfError\)\) \{[^}]*\}\s*if \(personEdit\) \{[^}]*\}\s*summary\.deliveryExplanation = Verification\.explainDelivery\(summary\);/
-    );
+    // Only image/layout review reasons, coverage-release data, and personEdit freshness note may sit between them: the explanation must read the final evidence.
+    expect(SERVER).toMatch(/applyPdfDeliveryEvidence\(summary, pdfEvidence\);\s*(?:for \(const review of \[out\.imageReview, out\.layoutReview\]\.filter\(Boolean\)\) \{[^}]*\}\s*)?if \(Verification\.isPersonReleasableHold\(out\.taggedPdfError\)\) \{[^}]*\}\s*(?:if \(personEdit\) \{[^}]*\}\s*)?summary\.deliveryExplanation = Verification\.explainDelivery\(summary\);/);
   });
 });
 

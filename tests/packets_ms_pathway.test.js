@@ -35,17 +35,17 @@ const starterPacks = require('../packets_starter_packs.js');
 
 describe('Middle School Reading Pathway (Grades 6-8) — Comprehension Bank, 36 Playlists (Sem 1 & 2), 6 Track ZIPs & Switcher UI', () => {
   it('ships 54 comprehension passages (270 items) with all 18 Middle School passages strictly in bounds and zero prose duplication', () => {
-    expect(compBank.PASSAGES).toHaveLength(54);
-    expect(compBank.ZONES.map((z) => z.id)).toEqual(['hilo', 'ms', 'hs']);
+    expect(compBank.PASSAGES).toHaveLength(78);
+    expect(compBank.ZONES.map((z) => z.id)).toEqual(['elem_23', 'elem_45', 'hilo', 'ms', 'hs']);
 
     const mazeLinked = compBank.PASSAGES.filter((p) => !!p.mazePassageId);
     const literary = compBank.PASSAGES.filter((p) => p.genre === 'literary');
     const argumentative = compBank.PASSAGES.filter((p) => p.genre === 'argumentative');
     const paired = compBank.PASSAGES.filter((p) => p.genre === 'paired_synthesis');
-    expect(mazeLinked).toHaveLength(28);
-    expect(literary).toHaveLength(11);
+    expect(mazeLinked).toHaveLength(44);
+    expect(literary).toHaveLength(15);
     expect(argumentative).toHaveLength(9);
-    expect(paired).toHaveLength(6);
+    expect(paired).toHaveLength(10);
 
     const msPassages = compBank.filterPassages({ zone: 'ms' });
     expect(msPassages).toHaveLength(18);
@@ -98,7 +98,7 @@ describe('Middle School Reading Pathway (Grades 6-8) — Comprehension Bank, 36 
         }
       }
     }
-    expect(totalItems).toBe(270);
+    expect(totalItems).toBe(390);
 
     // Every new MS comprehension passage compiles cleanly with strict CSP and zero grade labels.
     for (const p of msPassages) {
@@ -234,10 +234,10 @@ describe('Middle School Reading Pathway (Grades 6-8) — Comprehension Bank, 36 
     await new Promise(resolve => w.setTimeout(resolve, 10));
     expect(d.activeElement.getAttribute('data-ms-unit-try')).toBe('oer_ms_t3_w9');
 
-    // Exact 23 assets unchanged in packets-packs.html
+    // Exact 14 initial assets in packets-packs.html (builders lazy-loaded on demand + Guided Reader CSS/JS)
     const assetCount = 1 + d.querySelectorAll('link[rel="icon"], link[rel="stylesheet"], script[src]').length;
-    expect(assetCount).toBe(23);
-    expect(d.getElementById('file-count').textContent.trim()).toBe('twenty-three');
+    expect(assetCount).toBe(14);
+    expect(d.getElementById('file-count').textContent.trim()).toBe('fourteen');
 
     expect(d.getElementById('scope-pathways').open).toBe(true);
     const panel = d.getElementById('hs-reading-pathway');

@@ -1083,22 +1083,22 @@
     var el = document.documentElement;
     var dataTheme = String((el && el.getAttribute('data-theme')) || '').toLowerCase();
     var readTheme = String((el && el.getAttribute('data-reading-theme')) || '').toLowerCase();
+    var udlHc = !!(el && el.getAttribute('data-udl-hc') === '1');
+    var udlWarm = !!(el && el.getAttribute('data-udl-warm') === '1');
     var prefersDark = false;
     var reduceMotion = false;
     try {
       prefersDark = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
       reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     } catch (_) {}
-    var udlHc = !!(el && el.getAttribute('data-udl-hc') === '1');
-    var udlWarm = !!(el && el.getAttribute('data-udl-warm') === '1');
-    var appliedTheme = String((el && el.getAttribute('data-stem-applied-theme')) || '');
-    var manualContrastClass = !!(el && el.classList.contains('theme-contrast') && appliedTheme !== 'contrast');
-    var manualDarkClass = !!(el && el.classList.contains('theme-dark') && appliedTheme !== 'dark');
-    var isContrast = dataTheme === 'contrast' || readTheme === 'highcontrast' || udlHc || manualContrastClass;
+    var classContrast = !!(el && el.classList.contains('theme-contrast') && el.getAttribute('data-stem-hc-source') !== 'udl');
+    var explicitContrast = dataTheme === 'contrast' || readTheme === 'highcontrast' || classContrast;
+    var isContrast = udlHc || explicitContrast;
     var explicitLight = udlWarm || dataTheme === 'light' || dataTheme === 'warm' || dataTheme === 'sepia' || dataTheme === 'dim' || readTheme === 'default' || readTheme === 'warm' || readTheme === 'sepia' || readTheme === 'dim';
-    var isDark = !isContrast && (dataTheme === 'dark' || readTheme === 'dark' || manualDarkClass || (!explicitLight && prefersDark));
+    var isDark = !isContrast && (dataTheme === 'dark' || readTheme === 'dark' || (!!(el && el.classList.contains('theme-dark')) && !udlWarm) || (!explicitLight && prefersDark));
     return {
       isContrast: isContrast,
+      fromUdlHc: udlHc && !explicitContrast,
       isDark: isDark,
       reduceMotion: reduceMotion,
       theme: isContrast ? 'contrast' : (isDark ? 'dark' : 'light'),
@@ -1108,9 +1108,10 @@
   function syncThemeDom(rootEl, state) {
     var el = document.documentElement;
     if (!el || !state) return;
+    if (state.isContrast && state.fromUdlHc) el.setAttribute('data-stem-hc-source', 'udl');
+    else if (!state.isContrast) el.removeAttribute('data-stem-hc-source');
     el.classList.toggle('theme-contrast', !!state.isContrast);
     el.classList.toggle('theme-dark', !!state.isDark);
-    el.setAttribute('data-stem-applied-theme', state.theme);
     el.setAttribute('data-stem-theme', state.theme);
     if (rootEl) rootEl.setAttribute('data-stem-theme', state.theme);
   }
@@ -1651,7 +1652,7 @@
         var mo = null;
         if (typeof MutationObserver === 'function' && document.documentElement) {
           mo = new MutationObserver(updateTheme);
-          mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-reading-theme', 'data-udl-hc', 'data-udl-warm', 'class'] });
+          mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-reading-theme', 'data-udl-hc', 'class'] });
         }
         window.addEventListener('alloflow:udl-change', updateTheme);
         window.addEventListener('alloflow-udl-change', updateTheme);

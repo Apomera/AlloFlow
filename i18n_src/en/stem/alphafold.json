@@ -244,6 +244,8 @@
     "variant_lab_figure_aria": "{label} wild-type vs missense local pLDDT comparison",
     "variant_cases_aria": "Missense variant case studies",
     "variant_chart_aria": "{label} wild-type versus missense pLDDT bar chart",
-    "variant_check_aria": "Variant interpretation check"
+    "variant_check_aria": "Variant interpretation check",
+    "variant_lab_aria_suffix": "wild-type vs missense local pLDDT comparison",
+    "variant_chart_aria_suffix": "wild-type versus missense pLDDT bar chart"
   }
 }

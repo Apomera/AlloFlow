@@ -1682,6 +1682,10 @@
     "fee_btn_6": "Add larger starting fee",
     "fee_k_bars_title": "Unit-rate check across rows (y ÷ x)",
     "fee_k_bars_const": "Every row reaches the same constant rate k = {k}.",
-    "fee_k_bars_shift": "Adding a starting fee shifts y ÷ x from row to row — breaking proportionality."
+    "fee_k_bars_shift": "Adding a starting fee shifts y ÷ x from row to row — breaking proportionality.",
+    "export_lab_sheet_aria": "Export printable zero-PII Ratios & Proportions Lab Sheet HTML",
+    "export_lab_sheet": "Lab Sheet (.html)",
+    "sr_sheet_exported": "Exported printable zero-PII Ratios Lab Sheet (.html).",
+    "toast_sheet_exported": "Ratios Lab Sheet (.html) downloaded"
   }
 }

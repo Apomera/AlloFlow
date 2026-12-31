@@ -604,8 +604,8 @@ describe('Wave 4: Standalone HTML exports, dynamic lang/dir & Markdown fidelity'
     const faqSrc = fs.readFileSync(path.join(ROOT, 'view_faq_source.jsx'), 'utf8');
     const simpSrc = fs.readFileSync(path.join(ROOT, 'view_simplified_source.jsx'), 'utf8');
 
-    // Run directionsBuildChecklistHtml from view_directions_result_source.jsx (pure JS prefix before JSX component)
-    const dirPrefix = dirSrc.slice(0, indexOfOrThrow(dirSrc, 'function DirectionsResultView'));
+    // Run directionsBuildChecklistHtml from view_directions_result_source.jsx (pure JS prefix before JSX components)
+    const dirPrefix = dirSrc.slice(0, indexOfOrThrow(dirSrc, 'function DirectionsBoardCheck'));
     const dirCtx = vm.createContext({ document: { documentElement: { lang: 'en' } }, Date, Math, Array, Object, String, Number, Boolean, RegExp });
     vm.runInContext(dirPrefix, dirCtx);
     const dirHtml = dirCtx.directionsBuildChecklistHtml({

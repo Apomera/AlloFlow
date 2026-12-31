@@ -310,7 +310,7 @@
     const weekRowsHtml = info.weekLabels
       .map(label => (
         '<tr>' +
-        '<th>' + escHtml(label) + '</th>' +
+        '<th scope="row">' + escHtml(label) + '</th>' +
         '<td class="days">[ ] M &nbsp;[ ] T &nbsp;[ ] W &nbsp;[ ] Th &nbsp;[ ] F &nbsp;[ ] Sa &nbsp;[ ] Su</td>' +
         '<td>_____ min</td>' +
         '<td></td>' +
@@ -333,7 +333,7 @@
       '<meta charset="utf-8">\n' +
       '<meta name="viewport" content="width=device-width,initial-scale=1">\n' +
       '<meta name="referrer" content="no-referrer">\n' +
-      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; connect-src \'none\'; base-uri \'none\'; form-action \'none\'; style-src \'unsafe-inline\'">\n' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; connect-src \'none\'; base-uri \'none\'; form-action \'none\'; object-src \'none\'; style-src \'unsafe-inline\'">\n' +
       '<title>' + escHtml(info.title) + ' · PAE</title>\n' +
       openStyle + css + closeStyle + '\n' +
       '</head>\n' +
@@ -356,8 +356,8 @@
       '  </section>\n' +
       '  <section aria-label="Study tracker">\n' +
       '    <h2>' + escHtml(info.trackerTitle) + '</h2>\n' +
-      '    <table>\n' +
-      '      <thead><tr><th>Week</th><th>Practice Days</th><th>Total Time</th><th>Topics Practiced</th></tr></thead>\n' +
+      '    <table aria-label="Weekly study tracker">\n' +
+      '      <thead><tr><th scope="col">Week</th><th scope="col">Practice Days</th><th scope="col">Total Time</th><th scope="col">Topics Practiced</th></tr></thead>\n' +
       '      <tbody>' + weekRowsHtml + '</tbody>\n' +
       '    </table>\n' +
       '  </section>\n' +

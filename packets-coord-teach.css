@@ -223,9 +223,18 @@ body.cp-text-lg .cp-expr-display {
   color: #ffffff;
   border: 2px solid #ffff00;
 }
+
 .cp-stage-tools :focus-visible,
 .cp-live-controls :focus-visible,
 .cp-visual-host :focus-visible {
-  outline: 3px solid var(--accent, #1d4ed8);
+  outline: 3px solid #1d4ed8;
   outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

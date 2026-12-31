@@ -613,7 +613,7 @@
         'td[data-cvd-cue="block"]{border-left:4px dashed var(--cvd-vermillion)}.cue{font-weight:700;font-size:.76rem;color:var(--cvd-blue)}'
       : '.cue{font-weight:700;font-size:.76rem;color:#333}';
 
-    return '<!doctype html>\n<html lang="en"' + (cvdOn ? ' data-cvd-palette="okabe-ito"' : '') + '>\n<head>\n<meta charset="utf-8">\n' +
+    return '<!doctype html>\n<html lang="en"' + (cvdOn ? ' data-cvd-palette="okabe-ito"' : '') + '>\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
       '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'">\n' +
       '<meta name="referrer" content="no-referrer">\n' +
       '<title>' + escHtml(p.title) + '</title>\n' +
@@ -626,13 +626,13 @@
       '@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.001ms!important;transition-duration:0.001ms!important;scroll-behavior:auto!important}}' +
       '@media (forced-colors:active){th,td{border-color:CanvasText}}' +
       '@media print{body{margin:0;color:#000;background:#fff}.meta,.sub,.codes,.chk,.cue{color:#000}th{background:#fff;color:#000}th,td{border-color:#000}}' +
-      '</style>\n</head>\n<body>\n' +
+      '</style>\n</head>\n<body>\n<main>\n' +
       '<h1>' + escHtml(p.title) + '</h1>\n' +
       '<p class="meta"><strong>Generated:</strong> ' + escHtml(todayIso(o.now)) + ' &nbsp;|&nbsp; Sub-ready small-group intervention schedule · Code names only · Zero AI · Zero scripts.</p>\n' +
-      '<table><thead><tr><th scope="col">Small Group &amp; Code Names</th><th scope="col">Monday</th><th scope="col">Tuesday</th><th scope="col">Wednesday</th><th scope="col">Thursday</th><th scope="col">Friday</th></tr></thead><tbody>\n' +
+      '<table aria-label="Weekly small-group intervention schedule"><thead><tr><th scope="col">Small Group &amp; Code Names</th><th scope="col">Monday</th><th scope="col">Tuesday</th><th scope="col">Wednesday</th><th scope="col">Thursday</th><th scope="col">Friday</th></tr></thead><tbody>\n' +
       bodyRows + '\n</tbody></table>\n' +
       '<p class="meta">AlloFlow Packets · Open <code>packets-week-planner.html</code> or <code>packets-lesson-block.html</code> to launch any day’s studio live.</p>\n' +
-      '</body>\n</html>\n';
+      '</main>\n</body>\n</html>\n';
   }
 
   function buildWeeklyScheduleDocx(plan, opts) {
@@ -985,6 +985,7 @@
 
       var table = doc.createElement('table');
       table.className = 'wk-table';
+      table.setAttribute('aria-label', 'Weekly small-group lesson schedule');
       var thead = doc.createElement('thead');
       var hRow = doc.createElement('tr');
       var thG = doc.createElement('th');

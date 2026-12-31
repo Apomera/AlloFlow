@@ -151,8 +151,8 @@ describe('Wave 26: Standalone companion JS security, deflate bounds & clipboard 
     }
 
     const catSrc = fs.readFileSync(path.join(ROOT, 'packets-cat.js'), 'utf8');
-    expect(catSrc).toMatch(/f\.size\s*>\s*50\s*\*\s*1024\s*\*\s*1024/);
-    expect(catSrc).toMatch(/JSON\.parse\(txt,\s*function\s*\(k,\s*v\)[\s\S]{0,120}__proto__/);
+    expect(catSrc).toMatch(/(?:f\.size\s*>\s*50\s*\*\s*1024\s*\*\s*1024|isFileWithinLimit\s*\(\s*f\s*,\s*50\s*\*\s*1024\s*\*\s*1024\s*\))/);
+    expect(catSrc).toMatch(/(?:JSON\.parse\(txt,\s*function\s*\(k,\s*v\)[\s\S]{0,120}__proto__|safeJsonParse\s*\(\s*txt\b[\s\S]*__proto__|__proto__[\s\S]*safeJsonParse\s*\(\s*txt\b)/);
 
     const makeSrc = fs.readFileSync(path.join(ROOT, 'packets-make.js'), 'utf8');
     expect(makeSrc).toMatch(/JSON\.parse\(String\(reader\.result \|\| ''\),\s*function\s*\(k,\s*v\)[\s\S]{0,120}__proto__/);

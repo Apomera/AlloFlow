@@ -41,7 +41,8 @@ describe('page-image codec', () => {
   });
 
   it('no longer hardcodes image/png anywhere in the page-image path', () => {
-    expect(SRC).not.toContain("toDataURL('image/png')");
+    // Full-page vision renders use canvas.toDataURL(mimeType, quality); figure-crop review cards may encode small lossless PNG crops with JPEG fallback.
+    expect(SRC).not.toContain("canvas.toDataURL('image/png')");
     expect(SRC).not.toContain("mime_type: 'image/png'");
   });
 

@@ -4315,14 +4315,23 @@
     '.ms-perf-task{padding:12px;border:2px solid var(--accent);border-radius:12px;background:var(--card);display:grid;gap:12px;min-width:0;max-width:100%;box-sizing:border-box}',
     '.ms-perf-scenario{margin:0;padding:10px 12px;border-radius:8px;border:1.5px solid var(--line);background:var(--soft);font-size:.96rem;line-height:1.45}',
     '.ms-perf-part{padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);display:grid;gap:6px}',
-    '.ms-perf-part.is-right{border-color:#065f46;background:#ecfdf5}',
-    '.ms-perf-part.is-wrong{border-color:#991b1b;background:#fef2f2}',
+    '.ms-perf-part.is-right{border-color:#065f46;background:#ecfdf5;color:#064e3b}',
+    '.ms-perf-part.is-wrong{border-color:#991b1b;background:#fef2f2;color:#7f1d1d}',
+    '.math-model-table-disclosure{margin-top:10px;text-align:start;border:1.5px solid var(--line);border-radius:10px;background:var(--card);padding:6px 10px;color:var(--ink)}',
+    '.math-model-table-disclosure summary{cursor:pointer;font-weight:700;font-size:.9rem;min-height:44px;display:flex;align-items:center;color:var(--ink)}',
+    '.math-model-table-disclosure summary:focus-visible{outline:3px solid var(--focus,var(--accent));outline-offset:2px}',
+    '.math-model-table-body{padding:6px 0 4px;display:grid;gap:8px}',
+    '.math-model-text-summary{margin:0;font-size:.9rem;line-height:1.45;color:var(--ink)}',
+    '.math-model-data-table{width:100%;border-collapse:collapse;font-size:.88rem;background:var(--card);color:var(--ink)}',
+    '.math-model-data-table caption{text-align:start;font-weight:700;padding:0 0 6px;color:var(--ink)}',
+    '.math-model-data-table th,.math-model-data-table td{padding:6px 8px;border:1px solid var(--line);text-align:start}',
+    '.math-model-data-table thead th{background:var(--soft);font-weight:700}',
     '.ms-perf-part-label{margin:0;font-weight:700;font-size:.95rem;line-height:1.4}',
     '.ms-perf-part-status{margin:0;font-size:.88rem;font-weight:700}',
     '.ms-perf-score{margin:0;font-size:.96rem;font-weight:800;color:var(--ink)}',
     '.ms-svg-hit{cursor:pointer}',
     '.ms-svg-hit:focus{outline:2px solid var(--accent)}',
-    '@media (forced-colors:active){.ms-step-box,.ms-rescue,.ms-choice,.ms-ray-btn[aria-pressed="true"],.ms-widget-btn[aria-pressed="true"],.ms-area-cell,.ms-worked-panel,.ms-error-analysis,.ms-ea-feedback{forced-color-adjust:none;border:2px solid Highlight}}',
+    '@media (forced-colors:active){.ms-step-box,.ms-rescue,.ms-choice,.ms-ray-btn[aria-pressed="true"],.ms-widget-btn[aria-pressed="true"],.ms-area-cell,.ms-worked-panel,.ms-error-analysis,.ms-ea-feedback,.math-model-table-disclosure{forced-color-adjust:none;border:2px solid Highlight}}',
     '@media print{.ms-actions,.ms-keypad,.ms-speak-btn,.ms-widget-bar,.ms-scratch-fold{display:none!important}.ms-visual,.ms-rescue,.ms-worked-panel{break-inside:avoid}}',
   ].join('\n');
 
@@ -4375,8 +4384,16 @@
     function appendMathText(parent, rawText) {
       if (winRef && winRef.AlloPacketMathRender && typeof winRef.AlloPacketMathRender.renderMathNodes === 'function') {
         try {
-          parent.appendChild(winRef.AlloPacketMathRender.renderMathNodes(doc, rawText));
-          return;
+          var mNode = winRef.AlloPacketMathRender.renderMathNodes(doc, rawText);
+          if (mNode) {
+            if (parent.tagName === 'BUTTON' && !parent.getAttribute('aria-label')) {
+              var srSpan = mNode.querySelector && mNode.querySelector('.sr-only');
+              var spokenLbl = srSpan ? String(srSpan.textContent || '').trim() : '';
+              if (spokenLbl) { parent.setAttribute('aria-label', spokenLbl); srSpan.setAttribute('aria-hidden', 'true'); }
+            }
+            parent.appendChild(mNode);
+            return;
+          }
         } catch (_) {}
       }
       var s = String(rawText || '');
@@ -4700,6 +4717,37 @@
     wrap.appendChild(promptP);
 
     var diagBox = el('p', { class: 'ms-diag-note', role: 'status', hidden: '' });
+    function appendVisualModelDisclosure(parent, spec) {
+      if (!parent || !spec || typeof spec !== 'object') return null;
+      var disc = el('details', { class: 'math-model-table-disclosure', 'data-math-model-disclosure': String(spec.kind || 'visual') });
+      disc.appendChild(el('summary', { text: 'Show visual model as text and table' }));
+      var body = el('div', { class: 'math-model-table-body' });
+      if (spec.summary) body.appendChild(el('p', { class: 'math-model-text-summary', text: String(spec.summary) }));
+      var rows = Array.isArray(spec.rows) ? spec.rows : [];
+      if (rows.length) {
+        var hdrs = Array.isArray(spec.headers) && spec.headers.length ? spec.headers : ['Feature', 'Shown value'];
+        var tbl = el('table', { class: 'math-model-data-table' });
+        tbl.appendChild(el('caption', { text: String(spec.caption || 'Visual model data table') }));
+        var thead = el('thead', {});
+        var htr = el('tr', {});
+        hdrs.forEach(function (hTxt) { htr.appendChild(el('th', { scope: 'col', text: String(hTxt == null ? '' : hTxt) })); });
+        thead.appendChild(htr);
+        tbl.appendChild(thead);
+        var tbody = el('tbody', {});
+        rows.forEach(function (rArr) {
+          var tr = el('tr', {});
+          (Array.isArray(rArr) ? rArr : [rArr]).forEach(function (cellTxt, ci) {
+            tr.appendChild(el(ci === 0 ? 'th' : 'td', ci === 0 ? { scope: 'row', text: String(cellTxt == null ? '' : cellTxt) } : { text: String(cellTxt == null ? '' : cellTxt) }));
+          });
+          tbody.appendChild(tr);
+        });
+        tbl.appendChild(tbody);
+        body.appendChild(tbl);
+      }
+      disc.appendChild(body);
+      parent.appendChild(disc);
+      return disc;
+    }
     function showDiag(code, msg) {
       if (code) ctx.support(code);
       if (!isCheck && msg) {
@@ -4712,7 +4760,7 @@
     if (item.kind === 'number_line_signed' && item.nl) {
       var nl = item.nl;
       var vBox = el('div', { class: 'ms-visual' });
-      var svg = svgNode('svg', { viewBox: '0 0 380 86', width: '380', height: '86', role: 'img', 'aria-label': nl.label || 'Open number line' });
+      var svg = svgNode('svg', { viewBox: '0 0 380 86', width: '380', height: '86', role: 'img', focusable: 'false', 'aria-label': nl.label || 'Open number line' });
       svg.appendChild(svgNode('line', { x1: '24', y1: '54', x2: '356', y2: '54', stroke: 'currentColor', 'stroke-width': '2.5' }));
       var span = Math.max(1, (nl.max - nl.min));
       var xOf = function (v) { return 28 + ((v - nl.min) / span) * 324; };
@@ -4728,6 +4776,13 @@
       svg.appendChild(svgNode('circle', { cx: sx.toFixed(1), cy: '54', r: '6', fill: '#124e45' }));
       svg.appendChild(svgNode('text', { x: '190', y: '22', 'text-anchor': 'middle', 'font-size': '13', 'font-weight': '700', fill: 'currentColor' }, nl.label || ''));
       vBox.appendChild(svg);
+      appendVisualModelDisclosure(vBox, {
+        kind: 'number-line',
+        caption: nl.label || 'Open number line stimulus',
+        summary: 'Open number line from ' + nl.min + ' to ' + nl.max + ' starting at ' + nl.start + '. Result is not shown in the visual.',
+        headers: ['Feature', 'Shown value'],
+        rows: [['Scale range', nl.min + ' to ' + nl.max], ['Starting mark', String(nl.start)], ['Label', nl.label || 'Open number line']],
+      });
       wrap.appendChild(vBox);
 
       // Clickable Two-Color Zero-Pair Chips Mat (+1 yellow, -1 red, zero-pair cancellation)
@@ -4735,7 +4790,7 @@
       var chipNeg = 0;
       var chipCancelled = 0;
       var chipsMat = el('div', { class: 'ms-chips-mat', 'data-ms-chips-mat': '1' });
-      var chipsSvg = svgNode('svg', { viewBox: '0 0 380 94', width: '380', height: '94', role: 'group', 'aria-label': 'Interactive two-color integer chips mat' });
+      var chipsSvg = svgNode('svg', { viewBox: '0 0 380 94', width: '380', height: '94', role: 'group', focusable: 'false', 'aria-label': 'Interactive two-color integer chips mat' });
       var chipsReadout = el('p', { class: 'ms-widget-readout', role: 'status', 'aria-live': 'polite', 'data-ms-chips-readout': '1', text: 'Chips mat: 0 positive (+1), 0 negative (-1), net value 0.' });
       function drawChips() {
         while (chipsSvg.firstChild) chipsSvg.removeChild(chipsSvg.firstChild);
@@ -4818,7 +4873,7 @@
 
       if (!isCheck && basePair) {
         var curScale = 1;
-        var ratioSvg = svgNode('svg', { viewBox: '0 0 360 76', width: '360', height: '76', role: 'group', 'aria-label': 'Proportional double number line for ratio scaling' });
+        var ratioSvg = svgNode('svg', { viewBox: '0 0 360 76', width: '360', height: '76', role: 'group', focusable: 'false', 'aria-label': 'Proportional double number line for ratio scaling' });
         var ratioReadout = el('p', { class: 'ms-widget-readout', role: 'status', 'aria-live': 'polite', 'data-ratio-readout': '1', text: 'Tap a multiplier or unit-rate button to scale the base pair (' + basePair[0] + ', ' + basePair[1] + ').' });
         var fmtRatioNum = function (x) { var r = Math.round(x * 1000) / 1000; return Number.isInteger(r) ? String(r) : String(r); };
         function drawRatioScale(labelText) {
@@ -4883,7 +4938,7 @@
       var plotY = g.y1;
       var hasCustomPt = false;
       var gBox = el('div', { class: 'ms-visual', 'data-coord-plane': '1' });
-      var gSvg = svgNode('svg', { viewBox: '0 0 320 220', width: '320', height: '220', role: 'group', 'aria-label': 'Interactive coordinate plane showing points (' + g.x1 + ',' + g.y1 + ') and (' + g.x2 + ',' + g.y2 + ')' });
+      var gSvg = svgNode('svg', { viewBox: '0 0 320 220', width: '320', height: '220', role: 'group', focusable: 'false', 'aria-label': 'Interactive coordinate plane showing points (' + g.x1 + ',' + g.y1 + ') and (' + g.x2 + ',' + g.y2 + ')' });
       var gx = function (v) { return 36 + ((v - minX) / Math.max(1, maxX - minX)) * 256; };
       var gy = function (v) { return 190 - ((v - minY) / Math.max(1, maxY - minY)) * 164; };
       var yStep = (maxY - minY) > 12 ? 2 : 1;
@@ -4976,6 +5031,13 @@
       gBox.appendChild(gSvg);
       gBox.appendChild(el('div', { class: 'ms-widget-bar' }, [triToggleBtn, xDecBtn, xIncBtn, yDecBtn, yIncBtn, clearPtBtn]));
       gBox.appendChild(coordReadout);
+      appendVisualModelDisclosure(gBox, {
+        kind: 'coordinate-plane',
+        caption: 'Coordinate plane given points',
+        summary: 'Coordinate plane from x = ' + minX + '..' + maxX + ', y = ' + minY + '..' + maxY + ' showing a line through (' + g.x1 + ', ' + g.y1 + ') and (' + g.x2 + ', ' + g.y2 + ').',
+        headers: ['Point', 'x', 'y'],
+        rows: [['Point 1', String(g.x1), String(g.y1)], ['Point 2', String(g.x2), String(g.y2)]],
+      });
       wrap.appendChild(gBox);
     }
 
@@ -4985,7 +5047,7 @@
       var hvBox = el('div', { class: 'ms-visual ms-hs-visual', 'data-ms-hs-visual': hk });
       var hvSvg = null;
       if (hk === 'exp_scale') {
-        hvSvg = svgNode('svg', { viewBox: '0 0 340 128', width: '340', height: '128', role: 'img', 'aria-label': hv.caption || 'Powers of 10 place-shift visual' });
+        hvSvg = svgNode('svg', { viewBox: '0 0 340 128', width: '340', height: '128', role: 'img', focusable: 'false', 'aria-label': hv.caption || 'Powers of 10 place-shift visual' });
         var loE = Number.isFinite(Number(hv.minExp)) ? Number(hv.minExp) : -4;
         var hiE = Number.isFinite(Number(hv.maxExp)) ? Number(hv.maxExp) : 4;
         if (hiE <= loE) { loE = -4; hiE = 4; }
@@ -5008,7 +5070,7 @@
         }
         if (hv.subLabel) hvSvg.appendChild(svgNode('text', { x: '170', y: '119', 'text-anchor': 'middle', 'font-size': '11', 'font-weight': '600', fill: 'currentColor' }, hv.subLabel));
       } else if (hk === 'radical_square') {
-        hvSvg = svgNode('svg', { viewBox: '0 0 320 152', width: '320', height: '152', role: 'img', 'aria-label': hv.caption || 'Radical factor-tree and perfect-square model' });
+        hvSvg = svgNode('svg', { viewBox: '0 0 320 152', width: '320', height: '152', role: 'img', focusable: 'false', 'aria-label': hv.caption || 'Radical factor-tree and perfect-square model' });
         hvSvg.appendChild(svgNode('rect', { x: '96', y: '10', width: '128', height: '32', rx: '6', fill: '#f8fafc', stroke: 'currentColor', 'stroke-width': '1.8' }));
         hvSvg.appendChild(svgNode('text', { x: '160', y: '31', 'text-anchor': 'middle', 'font-size': '13.5', 'font-weight': '700', fill: 'currentColor' }, hv.topLabel || '\u221a(n)'));
         hvSvg.appendChild(svgNode('line', { x1: '138', y1: '42', x2: '86', y2: '68', stroke: 'currentColor', 'stroke-width': '1.8' }));
@@ -5021,7 +5083,7 @@
         hvSvg.appendChild(svgNode('text', { x: '234', y: '116', 'text-anchor': 'middle', 'font-size': '12.5', 'font-weight': '700', fill: 'currentColor' }, hv.leftoverVal || '\u221ab'));
         if (hv.caption) hvSvg.appendChild(svgNode('text', { x: '160', y: '146', 'text-anchor': 'middle', 'font-size': '10.5', 'font-weight': '600', fill: 'currentColor' }, hv.caption));
       } else if (hk === 'systems_graph') {
-        hvSvg = svgNode('svg', { viewBox: '0 0 300 190', width: '300', height: '190', role: 'img', 'aria-label': 'Two-line systems intersection graph' });
+        hvSvg = svgNode('svg', { viewBox: '0 0 300 190', width: '300', height: '190', role: 'img', focusable: 'false', 'aria-label': 'Two-line systems intersection graph' });
         var sxLo = Number.isFinite(Number(hv.minX)) ? Number(hv.minX) : -2;
         var sxHi = Number.isFinite(Number(hv.maxX)) ? Number(hv.maxX) : 12;
         var syLo = Number.isFinite(Number(hv.minY)) ? Number(hv.minY) : -2;
@@ -5052,7 +5114,7 @@
         if (hv.label1) hvSvg.appendChild(svgNode('text', { x: '98', y: '20', 'text-anchor': 'middle', 'font-size': '11', 'font-weight': '700', fill: '#1d4ed8' }, hv.label1));
         if (hv.label2) hvSvg.appendChild(svgNode('text', { x: '214', y: '20', 'text-anchor': 'middle', 'font-size': '11', 'font-weight': '700', fill: '#0f766e' }, hv.label2));
       } else if (hk === 'quadratic_box') {
-        hvSvg = svgNode('svg', { viewBox: '0 0 320 156', width: '320', height: '156', role: 'img', 'aria-label': hv.caption || 'Quadratic factoring box or parabola graph' });
+        hvSvg = svgNode('svg', { viewBox: '0 0 320 156', width: '320', height: '156', role: 'img', focusable: 'false', 'aria-label': hv.caption || 'Quadratic factoring box or parabola graph' });
         if (hv.mode === 'parabola') {
           hvSvg.appendChild(svgNode('text', { x: '160', y: '16', 'text-anchor': 'middle', 'font-size': '11.5', 'font-weight': '700', fill: 'currentColor' }, hv.caption || 'y = ax\u00b2 + bx + c'));
           hvSvg.appendChild(svgNode('line', { x1: '36', y1: '108', x2: '284', y2: '108', stroke: 'currentColor', 'stroke-width': '2' }));
@@ -5080,7 +5142,7 @@
           if (hv.subLabel) hvSvg.appendChild(svgNode('text', { x: '160', y: '148', 'text-anchor': 'middle', 'font-size': '10.5', 'font-weight': '600', fill: 'currentColor' }, hv.subLabel));
         }
       } else if (hk === 'trig_triangle') {
-        hvSvg = svgNode('svg', { viewBox: '0 0 290 156', width: '290', height: '156', role: 'img', 'aria-label': hv.caption || 'Labeled right triangle with Opp, Adj, Hyp, and angle theta' });
+        hvSvg = svgNode('svg', { viewBox: '0 0 290 156', width: '290', height: '156', role: 'img', focusable: 'false', 'aria-label': hv.caption || 'Labeled right triangle with Opp, Adj, Hyp, and angle theta' });
         if (hv.caption) hvSvg.appendChild(svgNode('text', { x: '145', y: '16', 'text-anchor': 'middle', 'font-size': '11.5', 'font-weight': '700', fill: 'currentColor' }, hv.caption));
         hvSvg.appendChild(svgNode('polygon', { points: '68,124 68,30 232,124', fill: 'rgba(29,78,216,0.06)', stroke: 'currentColor', 'stroke-width': '2.2' }));
         hvSvg.appendChild(svgNode('rect', { x: '68', y: '110', width: '14', height: '14', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.6' }));
@@ -5090,7 +5152,7 @@
         hvSvg.appendChild(svgNode('text', { x: '150', y: '144', 'text-anchor': 'middle', 'font-size': '12', 'font-weight': '700', fill: 'currentColor' }, hv.adj || 'Adj'));
         hvSvg.appendChild(svgNode('text', { x: '168', y: '68', 'text-anchor': 'middle', 'font-size': '12', 'font-weight': '700', fill: '#1d4ed8' }, hv.hyp || 'Hyp'));
       } else if (hk === 'solid_3d') {
-        hvSvg = svgNode('svg', { viewBox: '0 0 270 152', width: '270', height: '152', role: 'img', 'aria-label': hv.caption || 'Labeled 3D cylinder or circle diagram' });
+        hvSvg = svgNode('svg', { viewBox: '0 0 270 152', width: '270', height: '152', role: 'img', focusable: 'false', 'aria-label': hv.caption || 'Labeled 3D cylinder or circle diagram' });
         if (hv.shape === 'circle') {
           hvSvg.appendChild(svgNode('circle', { cx: '135', cy: '72', r: '48', fill: 'rgba(29,78,216,0.08)', stroke: 'currentColor', 'stroke-width': '2.2' }));
           hvSvg.appendChild(svgNode('circle', { cx: '135', cy: '72', r: '3', fill: 'currentColor' }));
@@ -5109,7 +5171,7 @@
           hvSvg.appendChild(svgNode('text', { x: '135', y: '144', 'text-anchor': 'middle', 'font-size': '11', 'font-weight': '700', fill: 'currentColor' }, hv.caption || 'Cylinder \u00b7 V = \u03c0r\u00b2h'));
         }
       } else if (hk === 'exp_growth_curve') {
-        hvSvg = svgNode('svg', { viewBox: '0 0 320 158', width: '320', height: '158', role: 'img', 'aria-label': hv.caption || 'Exponential growth or decay curve' });
+        hvSvg = svgNode('svg', { viewBox: '0 0 320 158', width: '320', height: '158', role: 'img', focusable: 'false', 'aria-label': hv.caption || 'Exponential growth or decay curve' });
         hvSvg.appendChild(svgNode('text', { x: '160', y: '16', 'text-anchor': 'middle', 'font-size': '11.5', 'font-weight': '700', fill: 'currentColor' }, hv.caption || 'Exponential Growth / Decay'));
         hvSvg.appendChild(svgNode('line', { x1: '36', y1: '124', x2: '286', y2: '124', stroke: 'currentColor', 'stroke-width': '2' }));
         hvSvg.appendChild(svgNode('line', { x1: '86', y1: '26', x2: '86', y2: '140', stroke: 'currentColor', 'stroke-width': '2' }));
@@ -5118,7 +5180,7 @@
         hvSvg.appendChild(svgNode('text', { x: '122', y: hv.decay ? '54' : '106', 'text-anchor': 'middle', 'font-size': '10.5', 'font-weight': '700', fill: '#0f766e' }, hv.yIntLabel || '(0, a)'));
         if (hv.subLabel) hvSvg.appendChild(svgNode('text', { x: '160', y: '148', 'text-anchor': 'middle', 'font-size': '10.5', 'font-weight': '600', fill: 'currentColor' }, hv.subLabel));
       } else if (hk === 'rational_asymptote') {
-        hvSvg = svgNode('svg', { viewBox: '0 0 320 160', width: '320', height: '160', role: 'img', 'aria-label': hv.caption || 'Rational function and asymptote diagram' });
+        hvSvg = svgNode('svg', { viewBox: '0 0 320 160', width: '320', height: '160', role: 'img', focusable: 'false', 'aria-label': hv.caption || 'Rational function and asymptote diagram' });
         hvSvg.appendChild(svgNode('text', { x: '160', y: '16', 'text-anchor': 'middle', 'font-size': '11.5', 'font-weight': '700', fill: 'currentColor' }, hv.caption || 'Rational Function & Domain'));
         hvSvg.appendChild(svgNode('line', { x1: '32', y1: '92', x2: '288', y2: '92', stroke: 'currentColor', 'stroke-width': '1.8' }));
         hvSvg.appendChild(svgNode('line', { x1: '146', y1: '24', x2: '146', y2: '142', stroke: 'currentColor', 'stroke-width': '1.8' }));
@@ -5129,7 +5191,7 @@
         hvSvg.appendChild(svgNode('text', { x: '234', y: '42', 'text-anchor': 'middle', 'font-size': '10.5', 'font-weight': '700', fill: '#0f766e' }, hv.asymptoteLabel || 'denom = 0'));
         if (hv.subLabel) hvSvg.appendChild(svgNode('text', { x: '160', y: '152', 'text-anchor': 'middle', 'font-size': '10.5', 'font-weight': '600', fill: 'currentColor' }, hv.subLabel));
       } else if (hk === 'normal_curve') {
-        hvSvg = svgNode('svg', { viewBox: '0 0 340 158', width: '340', height: '158', role: 'img', 'aria-label': hv.caption || 'Normal distribution 68-95-99.7 empirical bell curve' });
+        hvSvg = svgNode('svg', { viewBox: '0 0 340 158', width: '340', height: '158', role: 'img', focusable: 'false', 'aria-label': hv.caption || 'Normal distribution 68-95-99.7 empirical bell curve' });
         hvSvg.appendChild(svgNode('text', { x: '170', y: '16', 'text-anchor': 'middle', 'font-size': '11.5', 'font-weight': '700', fill: 'currentColor' }, hv.caption || 'Normal Distribution (68\u201395\u201399.7%)'));
         hvSvg.appendChild(svgNode('line', { x1: '24', y1: '114', x2: '316', y2: '114', stroke: 'currentColor', 'stroke-width': '2' }));
         hvSvg.appendChild(svgNode('path', { d: 'M32 113 C86 112 116 90 140 54 C152 36 161 28 170 28 C179 28 188 36 200 54 C224 90 254 112 308 113', fill: 'rgba(15,118,110,0.16)', stroke: '#1d4ed8', 'stroke-width': '2.3' }));
@@ -5144,6 +5206,51 @@
       }
       if (hvSvg) {
         hvBox.appendChild(hvSvg);
+        var hvRows = [];
+        if (hv.caption) hvRows.push(['Diagram', String(hv.caption)]);
+        if (hk === 'exp_scale') {
+          hvRows.push(['Exponent range', String(hv.minExp != null ? hv.minExp : -4) + ' to ' + String(hv.maxExp != null ? hv.maxExp : 4)]);
+          if (hv.fromExp != null || hv.toExp != null) hvRows.push(['Marked shift', String(hv.fromExp) + ' to ' + String(hv.toExp) + (hv.shiftLabel ? ' (' + hv.shiftLabel + ')' : '')]);
+        } else if (hk === 'radical_square') {
+          if (hv.topLabel) hvRows.push(['Expression', String(hv.topLabel)]);
+          hvRows.push([String(hv.squareLabel || 'Perfect Square'), String(hv.rootLabel || 'a x a')]);
+          hvRows.push([String(hv.leftoverLabel || 'Leftover'), String(hv.leftoverVal || 'sqrt(b)')]);
+        } else if (hk === 'systems_graph') {
+          if (hv.label1) hvRows.push(['Line 1 (solid)', String(hv.label1)]);
+          if (hv.label2) hvRows.push(['Line 2 (dashed)', String(hv.label2)]);
+          hvRows.push(['Intersection marker', String(hv.intersectionLabel || '(x, y) = ?')]);
+        } else if (hk === 'quadratic_box') {
+          if (hv.mode === 'parabola') {
+            hvRows.push(['Root labels', String(hv.root1Label || 'r1') + ', ' + String(hv.root2Label || 'r2')]);
+          } else {
+            hvRows.push(['Top factors', String(hv.top1 || 'x') + ', ' + String(hv.top2 || '?')]);
+            hvRows.push(['Left factors', String(hv.left1 || 'x') + ', ' + String(hv.left2 || '?')]);
+            hvRows.push(['Box cells', String(hv.tl || 'x^2') + ', ' + String(hv.tr || '?x') + ', ' + String(hv.bl || '?x') + ', ' + String(hv.br || 'c')]);
+          }
+        } else if (hk === 'trig_triangle') {
+          hvRows.push(['Opposite', String(hv.opp || 'Opp')]);
+          hvRows.push(['Adjacent', String(hv.adj || 'Adj')]);
+          hvRows.push(['Hypotenuse', String(hv.hyp || 'Hyp')]);
+        } else if (hk === 'solid_3d') {
+          hvRows.push(['Shape', hv.shape === 'circle' ? 'Circle' : 'Cylinder']);
+          hvRows.push(['Radius', String(hv.r || 'r')]);
+          if (hv.shape !== 'circle') hvRows.push(['Height', String(hv.h || 'h')]);
+        } else if (hk === 'exp_growth_curve') {
+          hvRows.push(['Behavior', hv.decay ? 'Exponential decay' : 'Exponential growth']);
+          hvRows.push(['y-intercept', String(hv.yIntLabel || '(0, a)')]);
+        } else if (hk === 'rational_asymptote') {
+          hvRows.push(['Asymptote / exclusion', String(hv.asymptoteLabel || 'denom = 0')]);
+        } else if (hk === 'normal_curve') {
+          hvRows.push(['Empirical rule', '68% (+/-1 SD), 95% (+/-2 SD), 99.7% (+/-3 SD)']);
+        }
+        if (hv.subLabel) hvRows.push(['Note', String(hv.subLabel)]);
+        appendVisualModelDisclosure(hvBox, {
+          kind: 'hs-' + hk,
+          caption: String(hv.caption || 'Secondary math visual model'),
+          summary: String(hv.caption || 'Visual diagram') + (hv.subLabel ? ' — ' + String(hv.subLabel) : ''),
+          headers: ['Feature', 'Shown label'],
+          rows: hvRows,
+        });
         wrap.appendChild(hvBox);
       }
     }
@@ -5359,7 +5466,7 @@
     if (item.kind === 'geometry_visual' && item.geo) {
       var geo = item.geo;
       var geoBox = el('div', { class: 'ms-visual', 'data-ms-geo-explorer': '1' });
-      var geoSvg = svgNode('svg', { viewBox: '0 0 320 186', width: '320', height: '186', role: 'group', 'aria-label': 'Interactive geometry explorer for ' + (geo.shape || 'shape') });
+      var geoSvg = svgNode('svg', { viewBox: '0 0 320 186', width: '320', height: '186', role: 'group', focusable: 'false', 'aria-label': 'Interactive geometry explorer for ' + (geo.shape || 'shape') });
       var geoFocus = 'none';
       var pythHighlight = 'all';
       var pythMode = 'hyp';
@@ -5517,6 +5624,23 @@
         geoBox.appendChild(el('div', { class: 'ms-widget-bar' }, [fVolBtn, fSaBtn]));
         geoBox.appendChild(geoReadout);
       }
+      var geoRows = [['Shape', String(geo.shape || 'figure').replace(/_/g, ' ')]];
+      if (geo.a) geoRows.push(['Label a', String(geo.a)]);
+      if (geo.b) geoRows.push(['Label b', String(geo.b)]);
+      if (geo.c) geoRows.push(['Label c', String(geo.c)]);
+      if (geo.base) geoRows.push(['Base', String(geo.base)]);
+      if (geo.height) geoRows.push(['Height', String(geo.height)]);
+      if (geo.l) geoRows.push(['Length', String(geo.l)]);
+      if (geo.w) geoRows.push(['Width', String(geo.w)]);
+      if (geo.h) geoRows.push(['Height', String(geo.h)]);
+      if (geo.r) geoRows.push(['Radius', String(geo.r)]);
+      appendVisualModelDisclosure(geoBox, {
+        kind: 'geometry-' + String(geo.shape || 'shape'),
+        caption: 'Geometry diagram measurements',
+        summary: 'Geometry figure (' + String(geo.shape || 'shape').replace(/_/g, ' ') + ') showing only the given stimulus labels.',
+        headers: ['Part', 'Shown measure'],
+        rows: geoRows,
+      });
       wrap.appendChild(geoBox);
     }
 
@@ -5540,7 +5664,7 @@
 
       var dBox = el('div', { class: 'ms-visual', 'data-ms-data-sorter': '1' });
       var orderStrip = el('p', { class: 'ms-widget-readout', 'data-data-order-list': '1', text: (isSorted ? 'Sorted data (least to greatest): ' : 'Unsorted data: ') + (isSorted ? sortedVals : rawVals).join(', ') });
-      var dSvg = svgNode('svg', { viewBox: '0 0 360 124', width: '360', height: '124', role: 'group', 'aria-label': pl.showBox ? 'Interactive box-plot and dot-plot of data set' : 'Interactive dot-plot of data set' });
+      var dSvg = svgNode('svg', { viewBox: '0 0 360 124', width: '360', height: '124', role: 'group', focusable: 'false', 'aria-label': pl.showBox ? 'Interactive box-plot and dot-plot of data set' : 'Interactive dot-plot of data set' });
       var dx = function (v) { return 30 + ((v - dMin) / dSpan) * 300; };
       var dataReadout = el('p', {
         class: 'ms-widget-readout',
@@ -5642,6 +5766,17 @@
       }
       dBox.appendChild(el('div', { class: 'ms-widget-bar' }, dataBtns));
       dBox.appendChild(dataReadout);
+      appendVisualModelDisclosure(dBox, {
+        kind: pl.showBox ? 'box-and-dot-plot' : 'dot-plot',
+        caption: 'Data plot values table',
+        summary: 'Data plot with ' + nVals + ' values ranging from ' + dMin + ' to ' + dMax + '.',
+        headers: ['Feature', 'Shown value'],
+        rows: [
+          ['Values (' + nVals + ')', (isSorted ? sortedVals : rawVals).join(', ')],
+          ['Plot range', dMin + ' to ' + dMax],
+          ['Summary statistics', isCheck ? 'Not shown in check visual' : 'Use Min/Q1/Median/Q3/Max buttons above to explore'],
+        ],
+      });
       wrap.appendChild(dBox);
     }
 
@@ -5771,7 +5906,7 @@
     if (item.kind === 'area_box' && item.areaBox) {
       var ab = item.areaBox;
       var areaWrap = el('div', { class: 'ms-visual', 'data-area-box': '1' });
-      var aSvg = svgNode('svg', { viewBox: '0 0 320 120', width: '320', height: '120', role: 'group', 'aria-label': 'Interactive distributive area-model box for ' + ab.outer + ' times ' + ab.top1 + ' and ' + ab.top2 });
+      var aSvg = svgNode('svg', { viewBox: '0 0 320 120', width: '320', height: '120', role: 'group', focusable: 'false', 'aria-label': 'Interactive distributive area-model box for ' + ab.outer + ' times ' + ab.top1 + ' and ' + ab.top2 });
       aSvg.appendChild(svgNode('text', { x: '32', y: '74', 'text-anchor': 'middle', 'font-size': '14', 'font-weight': '800', fill: 'currentColor' }, ab.outer));
       aSvg.appendChild(svgNode('text', { x: '122', y: '24', 'text-anchor': 'middle', 'font-size': '14', 'font-weight': '800', fill: 'currentColor' }, ab.top1));
       aSvg.appendChild(svgNode('text', { x: '242', y: '24', 'text-anchor': 'middle', 'font-size': '14', 'font-weight': '800', fill: 'currentColor' }, ab.top2));
@@ -5829,6 +5964,13 @@
         areaWrap.appendChild(el('div', { class: 'ms-widget-bar' }, [areaCheckBtn]));
         areaWrap.appendChild(areaNote);
       }
+      appendVisualModelDisclosure(areaWrap, {
+        kind: 'area-box',
+        caption: 'Distributive area box stimulus',
+        summary: 'Area model multiplying outer factor ' + ab.outer + ' by ' + ab.top1 + ' and ' + ab.top2 + '.',
+        headers: ['Part', 'Shown label'],
+        rows: [['Outer factor', String(ab.outer)], ['Top term 1', String(ab.top1)], ['Top term 2', String(ab.top2)], ['Partial boxes', 'Entered by student']],
+      });
       wrap.appendChild(areaWrap);
     }
 
@@ -5838,7 +5980,7 @@
       var ray = item.ray;
       rayState = { circle: 'open', dir: 'right', val: 0 };
       var rBox = el('div', { class: 'ms-visual', 'data-inequality-plotter': '1' });
-      var rSvg = svgNode('svg', { viewBox: '0 0 380 86', width: '380', height: '86', role: 'group', 'aria-label': 'Interactive inequality ray plotter — tap any tick to place boundary' });
+      var rSvg = svgNode('svg', { viewBox: '0 0 380 86', width: '380', height: '86', role: 'group', focusable: 'false', 'aria-label': 'Interactive inequality ray plotter — tap any tick to place boundary' });
       var rSpan = Math.max(1, ray.max - ray.min);
       var rxOf = function (v) { return 28 + ((v - ray.min) / rSpan) * 324; };
       var syncRayBtns = null;
@@ -5913,6 +6055,13 @@
       valInp.addEventListener('input', function () { var n = Number(valInp.value); if (isFinite(n)) { rayState.val = n; syncRayBtns(); } });
       stepControls.push(openBtn, closedBtn, leftBtn, rightBtn, stepLeftBtn, stepRightBtn, valInp);
       rBox.appendChild(el('div', { class: 'ms-ray-controls' }, [openBtn, closedBtn, leftBtn, rightBtn, stepLeftBtn, stepRightBtn, valInp]));
+      appendVisualModelDisclosure(rBox, {
+        kind: 'inequality-ray',
+        caption: 'Inequality number line range',
+        summary: 'Interactive inequality number line spanning from ' + ray.min + ' to ' + ray.max + '. Use the boundary and direction buttons above to plot your ray.',
+        headers: ['Feature', 'Shown value'],
+        rows: [['Scale range', ray.min + ' to ' + ray.max], ['Controls', 'Open/closed circle, Shade left/right, Boundary value']],
+      });
       wrap.appendChild(rBox);
     }
 
@@ -7144,7 +7293,7 @@
           return '<tr><td>' + (i + 1) + '</td><td>' + renderPrompt(aIt.prompt || '') + ' &mdash; <strong>' + renderPrompt(aIt.target || '') + '</strong></td><td>' + renderPrompt(bIt.prompt || '') + ' &mdash; <strong>' + renderPrompt(bIt.target || '') + '</strong></td></tr>';
         }).join('');
         abBlock = '<div class="ab-ref"><h3>Parallel Form A / Form B Quick-Reference Targets</h3>'
-          + '<div class="tbl-wrap"><table class="ab-tbl"><thead><tr><th scope="col">#</th><th scope="col">Form A Target</th><th scope="col">Form B Target</th></tr></thead><tbody>' + abRows + '</tbody></table></div></div>';
+          + '<div class="tbl-wrap"><table class="ab-tbl" aria-label="Form A and Form B target comparison"><thead><tr><th scope="col">#</th><th scope="col">Form A Target</th><th scope="col">Form B Target</th></tr></thead><tbody>' + abRows + '</tbody></table></div></div>';
       }
       return '<section class="sec"><h2>' + escHtml((les && les.title) || 'Math Practice') + '</h2><ol class="list">' + rows + '</ol>' + eaBlock + abBlock + '</section>';
     }).join('');
@@ -7160,11 +7309,13 @@
       + '.tbl-wrap{overflow-x:auto;max-width:100%}.ab-tbl{width:100%;border-collapse:collapse;font-size:12.5px;background:#fff}'
       + '.ab-tbl th,.ab-tbl td{border:1px solid #333;padding:5px 7px;text-align:left;vertical-align:top;overflow-wrap:anywhere}.ab-tbl th{background:#e2e8f0}'
       + extraMrCss
-      + '@media print{body{padding:0}}</style></head><body><div class="wrap">'
+      + '@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}'
+      + '@media (forced-colors:active){body,.item,.ea-watch,.ab-ref,.ab-tbl,.ab-tbl th,.ab-tbl td{background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important}}'
+      + '@media print{body{padding:0}}</style></head><body><main class="wrap" tabindex="-1">'
       + '<h1>' + escHtml(title || 'Secondary Math Teacher Answer Key') + '</h1>'
       + '<p class="note">For educator use &mdash; keep separate from student copies. Informal practice key (zero AI, offline).</p>'
       + sections
-      + '</div></body></html>';
+      + '</main></body></html>';
   }
 
   function buildHsVisualSvg(spec) {
@@ -7173,8 +7324,9 @@
     var escS = function (v) {
       return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     };
-    var frame = function (w, h, body) {
-      return '<svg xmlns="' + SVG_NS + '" viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" role="img" aria-label="Math visual model" focusable="false">'
+    var frame = function (w, h, body, ariaLabel) {
+      var lbl = ariaLabel || spec.ariaLabel || spec.alt || spec.caption || ('High school math diagram: ' + String(spec.kind || 'visual').replace(/_/g, ' '));
+      return '<svg xmlns="' + SVG_NS + '" viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" role="img" focusable="false" aria-label="' + escS(lbl) + '">'
         + '<rect x="0" y="0" width="' + w + '" height="' + h + '" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>'
         + body + '</svg>';
     };
@@ -7694,7 +7846,7 @@
           + (wm.tip ? '<p class="tip">' + escHtml(wm.tip) + '</p>' : '') + '</div>';
       }).join('');
       return '<section class="sec"><h2>' + escHtml(sec.heading) + '</h2>'
-        + '<div class="tbl-wrap"><table class="ftbl"><thead><tr><th scope="col">Concept</th><th scope="col">Formula / Rule</th><th scope="col">Key Reminder</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
+        + '<div class="tbl-wrap"><table class="ftbl" aria-label="' + escHtml(sec.heading) + ' formulas"><thead><tr><th scope="col">Concept</th><th scope="col">Formula / Rule</th><th scope="col">Key Reminder</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
         + models + '</section>';
     }).join('');
 
@@ -7721,12 +7873,14 @@
       + '.tip{margin:6px 0 0;font-size:12.5px;color:#222;font-style:italic}'
       + '.tr-row{margin-top:4px;display:flex;flex-wrap:wrap;gap:6px}.tr-tag{display:inline-block;padding:2px 6px;border:1px solid #666;border-radius:4px;font-size:12px}'
       + extraMrCss
-      + '@media print{body{padding:0}.sec,.wm{break-inside:avoid}}</style></head><body><main class="wrap">'
+      + '@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}'
+      + '@media (forced-colors:active){body,.ftbl,.ftbl th,.ftbl td,.wm,.tr-tag{background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important}}'
+      + '@media print{body{padding:0}.sec,.wm{break-inside:avoid}}</style></head><body><main class="wrap" tabindex="-1">'
       + '<h1>' + escHtml(title) + '</h1>'
       + '<p class="sub">Calm offline reference for student study and review. Formulas, worked models, and key vocabulary across all three math strands (zero AI, zero network).</p>'
       + strandHtml
       + '<section class="sec"><h2>Key Math Vocabulary &amp; Home-Language Glossary</h2>'
-      + '<div class="tbl-wrap"><table class="ftbl"><thead><tr><th scope="col">Term</th><th scope="col">Meaning &amp; Home-Language Words</th></tr></thead><tbody>' + glossRows + '</tbody></table></div></section>'
+      + '<div class="tbl-wrap"><table class="ftbl" aria-label="Key math vocabulary and home-language glossary"><thead><tr><th scope="col">Term</th><th scope="col">Meaning &amp; Home-Language Words</th></tr></thead><tbody>' + glossRows + '</tbody></table></div></section>'
       + '</main></body></html>';
   }
 

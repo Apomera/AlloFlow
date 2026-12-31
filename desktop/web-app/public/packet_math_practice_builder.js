@@ -981,16 +981,60 @@
       if (!ctx || typeof ctx.readAloud !== 'function') return handle;
       var root = ctx.root;
       var speakMath = function (raw) {
-        return String(raw == null ? '' : raw)
-          .replace(/->/g, ' becomes ')
+        var FRACS = {
+          '1/2': 'one half', '1/3': 'one third', '2/3': 'two thirds',
+          '1/4': 'one fourth', '3/4': 'three fourths',
+          '1/5': 'one fifth', '2/5': 'two fifths', '3/5': 'three fifths', '4/5': 'four fifths',
+          '1/6': 'one sixth', '5/6': 'five sixths',
+          '1/8': 'one eighth', '3/8': 'three eighths', '5/8': 'five eighths', '7/8': 'seven eighths',
+          '1/10': 'one tenth', '3/10': 'three tenths', '7/10': 'seven tenths', '9/10': 'nine tenths',
+          '1/12': 'one twelfth', '5/12': 'five twelfths', '7/12': 'seven twelfths', '11/12': 'eleven twelfths'
+        };
+        var fracWord = function (n, d) {
+          var key = String(n) + '/' + String(d);
+          return Object.prototype.hasOwnProperty.call(FRACS, key) ? FRACS[key] : (n + ' over ' + d);
+        };
+        var s = String(raw == null ? '' : raw);
+        s = s.replace(/\|([^\s|](?:[^|\n]{0,40}[^\s|])?)\|/g, function (_, inner) {
+          return ' the absolute value of ' + speakMath(inner) + ' ';
+        });
+        s = s
+          .replace(/\u221A\s*\(([^)]+)\)/g, ' square root of $1 ')
+          .replace(/\u221A\s*([A-Za-z0-9.]+)/g, ' square root of $1 ')
+          .replace(/->|\u2192/g, ' becomes ')
+          .replace(/(\d+)\s+(\d+)\s*\/\s*(\d+)(?![A-Za-z0-9]|\.\d)/g, function (_, w, n, d) {
+            return w + ' and ' + fracWord(n, d);
+          })
+          .replace(/(^|[^A-Za-z0-9.])(\d+)\s*\/\s*(\d+)(?![A-Za-z0-9]|\.\d)/g, function (_, pre, n, d) {
+            return pre + fracWord(n, d);
+          })
+          .replace(/\u00B2/g, ' squared ')
+          .replace(/\u00B3/g, ' cubed ')
+          .replace(/\^\s*2(?![0-9])/g, ' squared ')
+          .replace(/\^\s*3(?![0-9])/g, ' cubed ')
+          .replace(/\^\s*(-?\d+)/g, function (_, e) {
+            return e.charAt(0) === '-' ? (' to the power of negative ' + e.slice(1) + ' ') : (' to the power of ' + e + ' ');
+          })
+          .replace(/(\bratio\s+\d+)\s*:\s*(\d+)/gi, '$1 to $2')
+          .replace(/<=|\u2264/g, ' is less than or equal to ')
+          .replace(/>=|\u2265/g, ' is greater than or equal to ')
+          .replace(/!=|\u2260/g, ' is not equal to ')
+          .replace(/</g, ' is less than ')
+          .replace(/>/g, ' is greater than ')
+          .replace(/([0-9)\u00B2\u00B3])\s*[\-\u2212]\s*([0-9(a-z])/gi, '$1 minus $2')
+          .replace(/\b([a-z])\s+[\-\u2212]\s+([0-9(a-z])/gi, '$1 minus $2')
+          .replace(/(^|[\s(=,+\u00D7\u00F7<>\[{])[\-\u2212]\s*(\d+(?:\.\d+)?)/g, '$1negative $2')
+          .replace(/\u2212/g, ' minus ')
+          .replace(/\u00B1/g, ' plus or minus ')
           .replace(/\u00D7/g, ' times ')
           .replace(/\u00F7/g, ' divided by ')
-          .replace(/\u2212/g, ' minus ')
-          .replace(/(\d)\s*-\s*(\d)/g, '$1 minus $2')
+          .replace(/\u03C0/g, ' pi ')
+          .replace(/(\d)\s*%/g, '$1 percent')
           .replace(/\+/g, ' plus ')
           .replace(/=/g, ' equals ')
           .replace(/\s+/g, ' ')
           .trim();
+        return s;
       };
       return ctx.readAloud({
         handle: handle,
@@ -1007,7 +1051,7 @@
           var slotVal = slotEl ? String(slotEl.textContent || '').trim() : '';
           var answerShown = !!(slotEl && slotEl.style && slotEl.style.borderStyle === 'solid' && slotVal && slotVal !== '?');
           if (factRaw) {
-            add(speakMath(factRaw) + (answerShown ? (' equals ' + slotVal) : ' equals what?'));
+            add(speakMath(factRaw) + (answerShown ? (' equals ' + speakMath(slotVal)) : ' equals what?'));
           }
           var sayEl = root && root.querySelector('[data-say]');
           if (sayEl && !sayEl.hidden && sayEl.textContent) add(speakMath(sayEl.textContent));

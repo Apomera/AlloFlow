@@ -44,9 +44,18 @@ body.gm-text-lg .gm-expr-display { font-size: 2.4rem; }
   color: #ffffff;
   border: 2px solid #ffff00;
 }
+
 .gm-stage-tools :focus-visible,
 .gm-live-controls :focus-visible,
 .gm-visual-host :focus-visible {
-  outline: 3px solid var(--accent, #1d4ed8);
+  outline: 3px solid #1d4ed8;
   outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

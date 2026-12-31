@@ -88,7 +88,7 @@ function createSwHarness({ baseUrl = 'https://alloflow.pps.example/allopedia-off
     if (u.pathname.endsWith('/allopedia_audio/manifest.json')) {
       return Promise.resolve(makeResponse(manifestRaw));
     }
-    if (/\/allopedia_audio\/[a-z0-9-]+-(en|es|fr|pt|ar|so)\.mp3$/.test(u.pathname)) {
+    if (/\/allopedia_audio\/(?:cat-[a-z0-9-]+-(en|es|fr|pt|ar|so)|[a-z0-9-]+-(en|es|fr|pt|ar|so)(?:-(title|t[1-4]|g[0-2]|act))?)\.mp3$/.test(u.pathname)) {
       return Promise.resolve(makeResponse('ID3-MP3-DATA'));
     }
     return Promise.resolve(makeResponse('Not Found', { ok: false, status: 404 }));
@@ -191,7 +191,7 @@ describe('Wave G — AlloPedia K–3 Opt-In Offline Home Service Worker', () => 
     expect(sw.stores.has('unrelated-app-cache-v1')).toBe(true);
   });
 
-  it('CACHE_ALLOPEDIA_LANG caches ONLY the selected language (104 MP3s) in batches of <=6, supports adding a 2nd language, handles Somali (so) gracefully, and clears cleanly', async () => {
+  it('CACHE_ALLOPEDIA_LANG caches ONLY the selected language (1,047 MP3s across all 10 article sections + 7 categories) in batches of <=6, supports adding a 2nd language, handles Somali (so) gracefully, and clears cleanly', async () => {
     let inFlight = 0;
     let maxInFlight = 0;
     const sw = createSwHarness({
@@ -213,45 +213,45 @@ describe('Wave G — AlloPedia K–3 Opt-In Offline Home Service Worker', () => 
       },
     });
 
-    // 1. Cache English only
+    // 1. Cache English only (104 × 10 article sections + 7 categories = 1,047 MP3s)
     const enMsgs = await sw.dispatchMessage({ type: 'CACHE_ALLOPEDIA_LANG', lang: 'en' });
     expect(maxInFlight).toBeGreaterThan(0);
     expect(maxInFlight).toBeLessThanOrEqual(6);
 
     const enProgress = enMsgs.filter((m) => m.type === 'ALLOPEDIA_OFFLINE_PROGRESS');
-    expect(enProgress.length).toBeGreaterThanOrEqual(18); // initial + ceil(104/6)=18 batches
+    expect(enProgress.length).toBeGreaterThanOrEqual(175); // initial + ceil(1047/6)=175 batches
     const enReady = enMsgs.find((m) => m.type === 'ALLOPEDIA_OFFLINE_READY');
     expect(enReady).toBeTruthy();
     expect(enReady.lang).toBe('en');
-    expect(enReady.audioCount).toBe(104);
-    expect(enReady.cached).toBe(106);
-    expect(enReady.total).toBe(106);
+    expect(enReady.audioCount).toBe(1047);
+    expect(enReady.cached).toBe(1049);
+    expect(enReady.total).toBe(1049);
     expect(enReady.cachedLanguages).toEqual(['en']);
     expect(enReady.hasHtml).toBe(true);
 
     // Ensure ZERO non-English MP3s were fetched
     const fetchedUrls = sw.fetchMock.mock.calls.map(([r]) => String(typeof r === 'string' ? r : r.url));
     const fetchedMp3s = fetchedUrls.filter((u) => u.endsWith('.mp3'));
-    expect(fetchedMp3s).toHaveLength(104);
-    expect(fetchedMp3s.every((u) => u.endsWith('-en.mp3'))).toBe(true);
+    expect(fetchedMp3s).toHaveLength(1047);
+    expect(fetchedMp3s.every((u) => /-en(?:-(?:title|t[1-4]|g[0-2]|act))?\.mp3$/.test(u))).toBe(true);
 
-    // 2. Switch to Spanish and add Spanish (104 MP3s) alongside English
+    // 2. Switch to Spanish and add Spanish (1,047 MP3s) alongside English
     const esMsgs = await sw.dispatchMessage({ type: 'CACHE_ALLOPEDIA_LANG', lang: 'es' });
     const esReady = esMsgs.find((m) => m.type === 'ALLOPEDIA_OFFLINE_READY');
     expect(esReady.lang).toBe('es');
-    expect(esReady.audioCount).toBe(104);
+    expect(esReady.audioCount).toBe(1047);
     expect(esReady.cachedLanguages).toEqual(['en', 'es']);
-    expect(esReady.audioByLang).toEqual({ en: 104, es: 104 });
+    expect(esReady.audioByLang).toEqual({ en: 1047, es: 1047 });
 
     // 3. CHECK_ALLOPEDIA_OFFLINE reports exact cached count & languages
     const checkMsgs = await sw.dispatchMessage({ type: 'CHECK_ALLOPEDIA_OFFLINE' });
     expect(checkMsgs).toHaveLength(1);
     expect(checkMsgs[0]).toMatchObject({
       type: 'ALLOPEDIA_OFFLINE_STATUS',
-      cachedCount: 210, // html + manifest + 104 en + 104 es
+      cachedCount: 2096, // html + manifest + 1047 en + 1047 es
       cachedLanguages: ['en', 'es'],
       hasHtml: true,
-      audioByLang: { en: 104, es: 104 },
+      audioByLang: { en: 1047, es: 1047 },
     });
 
     // 4. CLEAR_ALLOPEDIA_OFFLINE wipes cache completely
@@ -264,24 +264,24 @@ describe('Wave G — AlloPedia K–3 Opt-In Offline Home Service Worker', () => 
     });
     expect(sw.stores.has('alloflow-allopedia-offline-v1')).toBe(false);
 
-    // 5. Somali (so) now caches allopedia-k3.html + manifest.json + all 104 Somali studio MP3s
+    // 5. Somali (so) caches allopedia-k3.html + manifest.json + all 1,047 Somali studio MP3s
     sw.fetchMock.mockClear();
     const soMsgs = await sw.dispatchMessage({ type: 'CACHE_ALLOPEDIA_LANG', lang: 'so' });
     const soReady = soMsgs.find((m) => m.type === 'ALLOPEDIA_OFFLINE_READY');
     expect(soReady).toMatchObject({
       type: 'ALLOPEDIA_OFFLINE_READY',
-      cached: 106,
-      total: 106,
+      cached: 1049,
+      total: 1049,
       lang: 'so',
-      audioCount: 104,
+      audioCount: 1047,
       hasHtml: true,
       cachedLanguages: ['so'],
-      audioByLang: { so: 104 },
+      audioByLang: { so: 1047 },
     });
     const soFetchedUrls = sw.fetchMock.mock.calls.map(([r]) => String(typeof r === 'string' ? r : r.url));
     const soFetchedMp3s = soFetchedUrls.filter((u) => u.endsWith('.mp3'));
-    expect(soFetchedMp3s).toHaveLength(104);
-    expect(soFetchedMp3s.every((u) => u.endsWith('-so.mp3'))).toBe(true);
+    expect(soFetchedMp3s).toHaveLength(1047);
+    expect(soFetchedMp3s.every((u) => /-so(?:-(?:title|t[1-4]|g[0-2]|act))?\.mp3$/.test(u))).toBe(true);
 
     // 6. Cross-origin message is silently ignored
     const evilMsgs = await sw.dispatchMessage(
@@ -523,8 +523,10 @@ describe('Wave G — AlloPedia K–3 Opt-In Offline Home Service Worker', () => 
       }
     }
 
-    // Confirm 624 studio MP3s in manifest match expected 6x104 (en, es, fr, pt, ar, so)
-    expect(manifestObj.clipCount).toBe(624);
+    // Confirm 6,282 studio MP3s in manifest match expected 6 × (104 × 10 + 7) across en, es, fr, pt, ar, so
+    expect(manifestObj.clipCount).toBe(6282);
+    expect(manifestObj.hasCategoryAudio).toBe(true);
+    expect(manifestObj.sections).toEqual(['t0', 'title', 't1', 't2', 't3', 't4', 'g0', 'g1', 'g2', 'act']);
     expect(manifestObj.articleIds).toHaveLength(104);
     expect(manifestObj.supportedLanguages).toEqual(['en', 'es', 'fr', 'pt', 'ar', 'so']);
   });

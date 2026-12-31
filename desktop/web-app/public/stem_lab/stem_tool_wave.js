@@ -1570,7 +1570,8 @@ window.StemLab = window.StemLab || {
       expGroup: typeof src.expGroup === 'string' || src.expGroup === null ? src.expGroup : undefined,
       discoverWave: discoverWave,
       standingHunt: standingHunt,
-      waveMastery: (src.waveMastery && typeof src.waveMastery === 'object' && !Array.isArray(src.waveMastery)) ? src.waveMastery : {}
+      waveMastery: (src.waveMastery && typeof src.waveMastery === 'object' && !Array.isArray(src.waveMastery)) ? src.waveMastery : {},
+      _cvdPalette: !!src._cvdPalette
     };
     if (normalized.stringMechanics && normalized.waveMode === 'standing' && normalized.standingBoundary === 'bothFixed') {
       normalized.waveSpeed = waveComputeStringSpeed(normalized.stringTension, normalized.stringDensityGm);
@@ -3140,12 +3141,7 @@ window.StemLab = window.StemLab || {
       // Aliases — maps ctx properties to original variable names
       var React = ctx.React;
       var h = React.createElement;
-      var _wvReactInt = React && (React.__SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED || React.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE);
-      var _wvDispCur = _wvReactInt && ((_wvReactInt.ReactCurrentDispatcher && _wvReactInt.ReactCurrentDispatcher.current) || _wvReactInt.H);
-      var _wvHasDisp = !!(_wvDispCur && typeof _wvDispCur.useState === 'function' && _wvDispCur.useState !== _wvDispCur.useEffect);
-      var _wvCvdState = _wvHasDisp ? React.useState(false) : [false, null];
-      var waveCvdSafe = !!(_wvCvdState[0] || (ctx.toolData && ctx.toolData.wave && ctx.toolData.wave._cvdPalette));
-      var setWaveCvdSafe = _wvCvdState[1];
+      var waveCvdSafe = !!(ctx.toolData && ctx.toolData.wave && ctx.toolData.wave._cvdPalette);
       var labToolData = ctx.toolData;
       var setLabToolData = ctx.setToolData;
       var setStemLabTool = ctx.setStemLabTool;
@@ -7936,7 +7932,6 @@ window.StemLab = window.StemLab || {
                       'aria-pressed': waveCvdSafe ? 'true' : 'false',
                       onClick: function() {
                         var nextCvd = !waveCvdSafe;
-                        if (typeof setWaveCvdSafe === 'function') setWaveCvdSafe(nextCvd);
                         upd('_cvdPalette', nextCvd);
                         if (typeof announceToSR === 'function') {
                           announceToSR(nextCvd

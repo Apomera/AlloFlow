@@ -419,6 +419,9 @@
     "study_leg_calm": "Calm / trigger",
     "study_leg_rise": "Rising / peak",
     "study_leg_rec": "De-escalate / recover",
-    "study_leg_cur": "Current phase"
+    "study_leg_cur": "Current phase",
+    "print_sheet_btn": "🖨️ Printable Lab Sheet",
+    "print_sheet_aria": "Download printable School Behavior Toolkit practice sheet (.html)",
+    "print_sheet_sr": "Downloaded printable School Behavior Toolkit lab sheet."
   }
 }

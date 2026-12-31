@@ -6880,33 +6880,36 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       var _astroAiUsable = !(typeof window !== 'undefined' && typeof window.__alloAiUsable === 'function' && !window.__alloAiUsable('text', ctx.callGemini));
       var callGemini = (ctx.aiAvailable !== false && !_astroAiBlocked && _astroAiUsable && typeof ctx.callGemini === 'function' && !ctx.callGemini._alloQrBlocked) ? ctx.callGemini : null;
 
-      // State init
-      if (!labToolData || !labToolData.astronomy) {
-        setLabToolData(function(prev) {
-          var safeP = (prev && typeof prev === 'object' && !Array.isArray(prev)) ? prev : {};
-          return Object.assign({}, safeP, { astronomy: {
-            tab: 'tonight',
-            selectedConstellation: null,
-            moonPhaseIdx: 0,
-            seasonMonth: 6, // June
-            selectedPlanet: 'earth',
-            selectedStarType: 'G',
-            selectedTradition: 'wabanaki',
-            quizIdx: 0,
-            quizAnswers: [],
-            quizSubmitted: false,
-            quizCorrect: 0,
-            askInput: '',
-            askResponse: '',
-            askLoading: false,
-            observingList: [],
-            currentDate: null
-          }});
-        });
-        return h('div', { style: { padding: 24, color: '#475569', backgroundColor: '#ffffff', textAlign: 'center' } }, __alloT('stem.astronomy.initializing_night_sky_lab', '🔭 Initializing Night Sky Lab...'));
+      // State init — seed defaults without early-returning so hooks below always run in identical order on first mount.
+      var _defaultAstro = {
+        tab: 'tonight',
+        selectedConstellation: null,
+        moonPhaseIdx: 0,
+        seasonMonth: 6, // June
+        selectedPlanet: 'earth',
+        selectedStarType: 'G',
+        selectedTradition: 'wabanaki',
+        quizIdx: 0,
+        quizAnswers: [],
+        quizSubmitted: false,
+        quizCorrect: 0,
+        askInput: '',
+        askResponse: '',
+        askLoading: false,
+        observingList: [],
+        currentDate: null
+      };
+      var _rawAstro = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToolData)) ? labToolData.astronomy : null;
+      if (!_rawAstro || typeof _rawAstro !== 'object' || Array.isArray(_rawAstro)) {
+        if (typeof setLabToolData === 'function') {
+          setLabToolData(function(prev) {
+            var safeP = (prev && typeof prev === 'object' && !Array.isArray(prev)) ? prev : {};
+            if (safeP.astronomy && typeof safeP.astronomy === 'object' && !Array.isArray(safeP.astronomy)) return prev;
+            return Object.assign({}, safeP, { astronomy: _defaultAstro });
+          });
+        }
       }
-      var _rawAstro = labToolData && labToolData.astronomy;
-      var d = unifySkyState((_rawAstro && typeof _rawAstro === 'object' && !Array.isArray(_rawAstro)) ? _rawAstro : {});
+      var d = unifySkyState((_rawAstro && typeof _rawAstro === 'object' && !Array.isArray(_rawAstro)) ? _rawAstro : _defaultAstro);
       var isAstroLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
       var observingList = Array.isArray(d.observingList) ? d.observingList.reduce(function(validIds, rawId) {
         if (typeof rawId !== 'string') return validIds;

@@ -3059,6 +3059,7 @@ function _handleUdlChatKeyDown(e) {
 
   // Escape: stop active chat response/plan or close UDL chat panel.
   if (e.key === 'Escape' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    if (e.defaultPrevented || e.isComposing) return false;
     if (!root) return false;
     var focusEl = target || activeEl;
     if (focusEl && typeof focusEl.closest === 'function') {

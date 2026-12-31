@@ -282,7 +282,7 @@ describe('Wave 10: Offline Submission Inbox gradebook search, queue triage filte
       groupBy: 'student',
       exportedAt: '2026-12-03',
     });
-    expect(studentHtml).toContain('Avg of Avgs');
+    expect(studentHtml).toMatch(/Average score|Avg of Avgs/);
     expect(studentHtml).toContain('Needs support');
     expect(studentHtml).toContain('On track');
   });

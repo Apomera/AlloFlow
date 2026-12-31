@@ -46,6 +46,16 @@ const FN_TYPES = new Set(['FunctionExpression', 'ArrowFunctionExpression']);
 const HANDLER_RE = /^(on[A-Z]|ref$|key$|render$|component$|children$)/;
 // Names that mark an object as tool DATA — the shape that gets persisted.
 const DATA_KEY_RE = /^(id|type|question|answer|choices|options|val|value|label|prompt|correct|items|n|d|low|high|exact|text|title|name)$/;
+// React inline-style object properties — keys like `text: { color, fontSize }` in a
+// style-sheet factory (e.g. aqLabStyles) are CSS style rules, not persisted data fields.
+const CSS_STYLE_KEY_RE = /^(color|background|backgroundColor|border|borderColor|borderBottom|borderTop|borderRadius|margin|marginTop|marginBottom|marginLeft|marginRight|padding|paddingTop|paddingBottom|paddingLeft|paddingRight|fontSize|fontWeight|lineHeight|display|width|maxWidth|minWidth|height|minHeight|maxHeight|textAlign|boxSizing|cursor|opacity|resize|gap|alignItems|justifyContent|flexDirection|overflow|position|zIndex)$/;
+function isStyleObjectExpr(v) {
+  return !!v && v.type === 'ObjectExpression' && v.properties.length >= 2 && v.properties.every((p) => {
+    if (p.type !== 'Property' || p.computed) return false;
+    const k = p.key && (p.key.name || p.key.value);
+    return !!k && CSS_STYLE_KEY_RE.test(k);
+  });
+}
 const ELEMENT_FNS = new Set(['createElement', 'h', 'H', 'el', 'e']);
 // Calls that persist tool state (and therefore JSON round-trip it).
 const STATE_WRITERS = new Set(['upd', 'updMulti', 'update', 'updateMulti', 'setToolData', 'setLabToolData', 'setStemLabTool']);
@@ -195,7 +205,7 @@ function scanFile(file) {
         if (p.type !== 'Property' || p.computed) continue;
         const key = p.key && (p.key.name || p.key.value);
         if (!key) continue;
-        if (DATA_KEY_RE.test(key)) dataKeys.push(key);
+        if (DATA_KEY_RE.test(key) && !isStyleObjectExpr(p.value)) dataKeys.push(key);
         if (p.value && FN_TYPES.has(p.value.type) && !HANDLER_RE.test(key)) fnProps.push(key);
         // `{ labelOf: labelOf }` — a bare identifier that names a local function
         // is the Fractions shape, so treat a non-handler shorthand as suspect

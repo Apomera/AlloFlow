@@ -4486,6 +4486,8 @@
       '.chk-col { width: 17%; }',
       '.chk { display: block; margin: 2px 0; font-size: 0.88em; }',
       '.foot { margin-top: 8px; font-size: 0.85em; color: #333333; }',
+      '@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }',
+      '@media (forced-colors: active) { body, .meta, .calm-note, .step0, table, th, td { background: Canvas; color: CanvasText; border-color: CanvasText; } }',
       '@media print { body { padding: 0; } }',
     ].join('\n');
 
@@ -4500,7 +4502,7 @@
       + '<div class="meta"><span><strong>Student code name:</strong> ________________________</span><span><strong>Start date:</strong> _______________</span><span><strong>Track:</strong> ' + escPacingHtml(track.shortLabel) + '</span></div>\n'
       + '<p class="calm-note"><strong>Calm self-paced practice note:</strong> Informal practice and self-paced checks only (not a standardized exam or school grade). Every file runs offline with zero AI, zero accounts, and zero internet connections. Work steadily, use the 3-stage worked models whenever helpful, and save your CSV at the end of each week.</p>\n'
       + '<p class="step0"><strong>Week 0 Starting Check:</strong> <code>00-Math-Placement-Check.html</code> (~10\u201312 min across Rational Numbers, Proportions &amp; Algebra, and Linear, Geometry &amp; Data) &nbsp; &#9744; Completed &nbsp; &#9744; CSV saved</p>\n'
-      + '<table><thead><tr><th>Week</th><th>Focus &amp; 3-Strand Units</th><th>Files in Bundle</th><th>Progress</th></tr></thead><tbody>\n'
+      + '<table aria-label="Weekly 3-strand starter pack schedule"><thead><tr><th scope="col">Week</th><th scope="col">Focus &amp; 3-Strand Units</th><th scope="col">Files in Bundle</th><th scope="col">Progress</th></tr></thead><tbody>\n'
       + rows + '\n</tbody></table>\n'
       + '<p class="foot">AlloFlow Packets \u00b7 Calm printable 8-week pacing guide \u00b7 Drop weekly CSVs onto <code>packets-my-progress.html</code> or <code>packets-results.html</code> \u00b7 Zero scripts, zero AI, offline.</p>\n'
       + '</main>\n</body>\n</html>\n';

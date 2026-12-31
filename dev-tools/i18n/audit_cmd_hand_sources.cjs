@@ -220,7 +220,22 @@ const records = [];
 const sourceStats = {};
 const errors = [];
 
+// Navigation *_done toast keys intentionally retired in staging's allo_commands_source.jsx
+// refactor (2026-12-30). Keeping their positional slots intact in cmd_delta_hand_20260816/17*
+// preserves historical reviewed translations without breaking slot-length validation.
+const RETIRED_HAND_KEYS = new Set([
+  'cmd.open_learning_web_explorer_done',
+  'cmd.use_gemini_canvas_done',
+  'cmd.open_brainstorm_modes_done',
+  'cmd.open_discussion_builder_done',
+  'cmd.open_jigsaw_builder_done',
+  'cmd.jump_to_lesson_plan_done',
+  'cmd.open_block_suggestions_done',
+  'cmd.open_leadership_hub_done',
+]);
+
 function addRecord(source, slug, key, value) {
+  if (RETIRED_HAND_KEYS.has(key)) return;
   records.push({ source: source.id, slug, key, value });
 }
 

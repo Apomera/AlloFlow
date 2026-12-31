@@ -616,6 +616,10 @@
     "law_card_equiv": "Equivalence vs Baseline",
     "law_equiv_yes": "Equivalent (0 counterexamples)",
     "law_equiv_no": "Not equivalent ({env})",
-    "law_no_base": "Freeze baseline to test"
+    "law_no_base": "Freeze baseline to test",
+    "export_lab_sheet_aria": "Export printable zero-PII Logic Lab Sheet HTML",
+    "export_lab_sheet": "Lab Sheet (.html)",
+    "sr_sheet_exported": "Exported printable zero-PII Logic Lab Sheet (.html).",
+    "toast_sheet_exported": "Logic Lab Sheet (.html) downloaded"
   }
 }

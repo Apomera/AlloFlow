@@ -35,11 +35,12 @@ describe('Dynamic check can be found from the pages a teacher starts on', () => 
     expect([...first.querySelectorAll('a.goal-pack')].map((a) => [a.textContent, a.getAttribute('href')])).toEqual([
       ['Or start from a ready pack', 'packets-packs.html#pack=oer_phonics_cvc_k2'],
       ['Or teach on a miss: Dynamic check with a Teacher script', DEEP_LINK], // 2026-12-09: Dynamic check name (owner)
-      ['Play Story Trail in the village, at the beach, under the ocean, in space or in a cave', 'packets-story-trail.html'],
+      ['Play Story Trail · Choose from nine settings, from the beach to dinosaur country and outer space', 'packets-story-trail.html'],
     ]);
     // Still nine goals: the link sits inside the Word Sounds goal, in the style the other goals already use.
     expect(doc.querySelectorAll('.goal-picker > .goal-grid > .goal-item')).toHaveLength(9);
-    expect(squash(doc.querySelector('.door-results-main p').textContent)).toContain('After Dynamic check, it also shows which sounds held and which to teach again.'); // 2026-12-09: Dynamic check name (owner)
+    expect(squash(doc.querySelector('.door-results-main').textContent)).toContain('Add up results');
+    expect(squash(doc.querySelector('.door-results-main').textContent)).toContain('group students by skill');
     // 2026-12-09: Dynamic check name (owner)
     expect(squash(doc.getElementById('today').textContent)).toContain('Phonics and sound practice (with Dynamic check, which teaches on a miss, and a printable Teacher script)'); // 2026-12-09: plain wording (owner)
   });
@@ -150,8 +151,8 @@ describe('Dynamic check can be found from the pages a teacher starts on', () => 
         const [target, anchor] = href.split('#');
         const page = target || file;
         expect(existsSync(path.join(ROOT, page)), file + ' -> ' + href).toBe(true);
-        // The three goal cards open a subject picker via the hub script. Check the rendered destination.
-        if (file === HUB && a.matches('.guide-choice')) {
+        // The goal cards that open a subject picker via the hub script use #hash links. Check their rendered destination.
+        if (file === HUB && a.matches('.guide-choice') && href.startsWith('#')) {
           const dom = new JSDOM(read(HUB), { url: 'https://packets.test/' + HUB + href, runScripts: 'outside-only' });
           try {
             dom.window.eval(read('packets-page.js'));

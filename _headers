@@ -283,7 +283,6 @@
   Content-Security-Policy: frame-ancestors 'none'; object-src 'none'; base-uri 'none'
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), hid=(), bluetooth=(), midi=(), magnetometer=(), gyroscope=(), accelerometer=(), display-capture=(), xr-spatial-tracking=(), browsing-topics=()
   Cache-Control: no-cache
-  Access-Control-Allow-Origin: *
 /pae-study.html
   ! Referrer-Policy
   ! Permissions-Policy
@@ -293,7 +292,6 @@
   Content-Security-Policy: frame-ancestors 'none'; object-src 'none'; base-uri 'none'
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), hid=(), bluetooth=(), midi=(), magnetometer=(), gyroscope=(), accelerometer=(), display-capture=(), xr-spatial-tracking=(), browsing-topics=()
   Cache-Control: no-cache
-  Access-Control-Allow-Origin: *
 /pae-library
   ! Referrer-Policy
   ! Permissions-Policy

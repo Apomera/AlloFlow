@@ -1192,6 +1192,10 @@
     "proof_law_base10": "Base-10 link: at x = 10, {f1}{f2} equals {s1} × {s2} = {p} = {a} + {b} + {c}.",
     "proof_law_coef": "Coefficient sum: at x = 1, the product equals A + B + C = {a} + {b} + {c} = {p}.",
     "proof_law_swap": "Commutative invariance: swapping left and top factors keeps the exact same expanded area (1.00×).",
-    "proof_law_custom": "Comparing live polynomial area against your frozen baseline."
+    "proof_law_custom": "Comparing live polynomial area against your frozen baseline.",
+    "sr_sheet_exported": "Exported printable zero-PII Area Model Lab Sheet (.html).",
+    "toast_sheet_exported": "Area Model Lab Sheet (.html) downloaded",
+    "export_lab_sheet_aria": "Export printable zero-PII Area Model Lab Sheet HTML",
+    "export_lab_sheet": "Lab Sheet (.html)"
   }
 }

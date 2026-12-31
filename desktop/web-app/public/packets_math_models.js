@@ -2107,5 +2107,17 @@
   var HS_KINDS = ['exp_scale', 'radical_square', 'systems_graph', 'quadratic_box', 'trig_triangle', 'solid_3d', 'exp_growth_curve', 'rational_asymptote', 'normal_curve'];
   var KINDS = ['frame', 'pairs', 'line', 'groups', 'bars', 'grid', 'story', 'reverse', 'ratio', 'balance', 'coordinate', 'inequality', 'chips', 'distributive', 'data_plot', 'pythagorean'].concat(HS_KINDS);
   var SECONDARY_KINDS = ['ratio', 'balance', 'coordinate', 'inequality', 'chips', 'distributive', 'data_plot', 'pythagorean'].concat(HS_KINDS);
-  return { task: task, firstMove: firstMove, matPage: matPage, piecesPage: piecesPage, describeTableModel: describeTableModel, createModelTableDisclosure: createModelTableDisclosure, createEquationMath: createEquationMath, hsVisualSvg: hsVisualSvg, kinds: KINDS, secondaryKinds: SECONDARY_KINDS, hsKinds: HS_KINDS };
+  return {
+    task: task,
+    firstMove: firstMove,
+    matPage: matPage,
+    piecesPage: piecesPage,
+    hsVisualSvg: hsVisualSvg,
+    kinds: KINDS,
+    secondaryKinds: SECONDARY_KINDS,
+    hsKinds: HS_KINDS,
+    describeTableModel: describeTableModel,
+    createModelTableDisclosure: createModelTableDisclosure,
+    createEquationMath: createEquationMath
+  };
 });

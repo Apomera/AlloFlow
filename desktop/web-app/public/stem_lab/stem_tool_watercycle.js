@@ -8147,12 +8147,7 @@ if (typeof window !== 'undefined') window.WaterCycleAirProfile = wcPrecipAirProf
     render:function(ctx){
       var __alloT = function (k, fb) { var v; try { v = (typeof ctx.t === "function") ? ctx.t(k, fb) : null; } catch (e) { v = null; } return (v == null) ? (fb != null ? fb : k) : v; };
       var React=ctx.React; var h=React.createElement;
-      var _wcReactInt = React && (React.__SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED || React.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE);
-      var _wcDispCur = _wcReactInt && ((_wcReactInt.ReactCurrentDispatcher && _wcReactInt.ReactCurrentDispatcher.current) || _wcReactInt.H);
-      var _wcHasDisp = !!(_wcDispCur && typeof _wcDispCur.useState === 'function' && _wcDispCur.useState !== _wcDispCur.useEffect);
-      var _wcCvdState = _wcHasDisp ? React.useState(false) : [false, null];
-      var wcCvdSafe = !!(_wcCvdState[0] || (ctx.toolData && ctx.toolData.waterCycle && ctx.toolData.waterCycle._cvdPalette));
-      var setWcCvdSafe = _wcCvdState[1];
+      var wcCvdSafe = !!(ctx.toolData && ctx.toolData.waterCycle && ctx.toolData.waterCycle._cvdPalette);
       var labToolData=ctx.toolData; var setLabToolData=ctx.setToolData;
       var setStemLabTool=ctx.setStemLabTool;
       var toolSnapshots=ctx.toolSnapshots; var setToolSnapshots=ctx.setToolSnapshots;
@@ -42290,7 +42285,6 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                   "aria-pressed": wcCvdSafe ? "true" : "false",
                   onClick: function() {
                     var nextCvd = !wcCvdSafe;
-                    if (typeof setWcCvdSafe === 'function') setWcCvdSafe(nextCvd);
                     upd('_cvdPalette', nextCvd);
                     if (typeof announceToSR === 'function') {
                       announceToSR(nextCvd
@@ -42307,7 +42301,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
               wcCvdSafe && React.createElement("div", {
                 "data-watercycle-cvd-legend": "1",
                 role: "note",
-                "aria-label": 'Okabe-Ito water cycle flux arrows and reservoir states key with dash and symbol cues',
+                "aria-label": __alloT('stem.watercycle.cvd_legend_aria', 'Okabe-Ito water cycle flux arrows and reservoir states key with dash and symbol cues'),
                 style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 8, padding: '6px 10px', borderRadius: 10, background: '#0f172a', border: '1.5px solid #56B4E9', color: '#f8fafc', fontSize: 11 }
               },
                 [

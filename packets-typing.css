@@ -436,6 +436,7 @@ html[data-packets-theme="dark"] .tp-standalone-stage {
   max-width: 30rem;
 }
 
+.tp-switch-dialog-card h2,
 .tp-switch-dialog-card h3 {
   margin: 0;
   font-size: 1rem;
@@ -528,6 +529,7 @@ html[data-packets-theme="dark"] .tp-standalone-stage {
   overflow-wrap: anywhere;
 }
 
+.tp-turnin-qr-copy h2,
 .tp-turnin-qr-copy h3 {
   margin: 0 0 8px;
   font-size: 1.05rem;

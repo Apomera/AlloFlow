@@ -24226,17 +24226,17 @@
       "wikisource": "Wikisource"
     },
     "cinematic_studio_title": "Cinematic Studio",
-    "submission_inbox_title": "Apnak kuang",
-    "reading_no_match": "Aa tlak ṭhami ka hmu rih lo",
-    "reading_match": "Aa tlak ṭhami pakhat ka hmuh cang",
+    "submission_inbox_title": "Submission inbox",
+    "reading_no_match": "I could not find a strong match yet",
+    "reading_match": "I found a good match",
     "reading_index_loading": "Cauk cazin khawmhmi cu a thun lio a si rih. Cu tlangtar cu chikkhat hnu ah hneksak ṭhan.",
-    "stem_named_unavailable": "Hi sermi nih min bunhmi hmanrua ah tlangtlan in a kal kho lo.",
-    "stem_name_prompt": "Hmanrua pakhat min chim law tlangtlan in ka kal khawh lai.",
-    "stem_catalog_unavailable": "Hmanrua cazin a um lo caah cazin hi zoh.",
-    "word_sounds_goal_request": "Na tinhmi pawl he «Na tinhmi pawl fianter» chungah Biafang Aw Hna on a si. «Cawnnak pakhat ruahnak cheu» hmet law hman hlanah zohfel ta.",
-    "canvas_setup_request": "AI remhnak on a si. Hmasa bik card nih remhnak zeihmanh hau loin Gemini Canvas chungah AlloFlow hman ning a fianter.",
-    "block_suggestions_request": "Ca Sertu on a si. A lu lei pawng i langhtermi kuang chungah «Tlang ruahnak cheuhnak pawl» kawl.",
-    "poll_review_before_broadcast": "Thlah hlanah zohfel ta. Zeihmanh thlah a si rih lo."
+    "stem_named_unavailable": "This build cannot jump straight to a named tool.",
+    "stem_name_prompt": "Name a tool and I can go straight to it.",
+    "stem_catalog_unavailable": "The tool catalog was not available, so browse the list.",
+    "word_sounds_goal_request": "Opening Word Sounds with your goals in Describe your goals. Press Suggest a lesson, then review it before using it.",
+    "canvas_setup_request": "Opening AI setup. The first card explains using AlloFlow inside Gemini Canvas with no setup.",
+    "block_suggestions_request": "Opening Document Builder. Look for Block suggestions in the highlighted panel near the top.",
+    "poll_review_before_broadcast": "Review it before you broadcast. Nothing has been sent."
   },
   "palette": {
     "aria": "AlloFlow command palette",

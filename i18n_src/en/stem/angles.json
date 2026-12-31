@@ -3062,6 +3062,10 @@
     "complement_to_90": "complement {deg}° to 90°; ",
     "at_or_above_90": "at or above 90°; ",
     "supplement_to_180": "supplement {deg}° to 180°; ",
-    "at_or_above_180": "at or above 180°; "
+    "at_or_above_180": "at or above 180°; ",
+    "export_sheet_aria": "Export Angle & Protractor Lab Sheet as printable HTML",
+    "sheet_exported_sr": "Downloaded printable Angle & Protractor Lab Sheet (.html).",
+    "sheet_exported_toast": "Angle Lab Sheet (.html) downloaded",
+    "export_sheet_btn": "Export Lab Sheet (.html)"
   }
 }

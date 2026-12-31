@@ -1469,6 +1469,10 @@
     "dist_rule_opposites": "Additive inverses: opposites sit equal distances from 0, so A + B = 0 and midpoint is 0.",
     "dist_rule_cross": "Crossing zero adds distances from 0: |{a}| + |{b}| = {d}.",
     "dist_rule_swap": "Distance symmetry: swapping A and B flips the signed jump direction while keeping |B − A| identical.",
-    "dist_rule_same": "Same side of zero: distance is the positive difference |B − A|."
+    "dist_rule_same": "Same side of zero: distance is the positive difference |B − A|.",
+    "export_sheet_aria": "Export Number Line Lab Sheet as printable HTML",
+    "sheet_exported_sr": "Downloaded printable Number Line Lab Sheet (.html).",
+    "sheet_exported_toast": "Number Line Lab Sheet (.html) downloaded",
+    "export_sheet_btn": "Export Lab Sheet (.html)"
   }
 }

@@ -577,16 +577,19 @@ describe('Wave 31: Shared Packets Helpers, Reading Download & Tool-Page WCAG 2.2
       'packets-math-studio.js',
       'packets-reading-download.js',
     ];
+    const hasBuildMirror = fs.existsSync(BUILD_ROOT);
     for (const rel of mirrored) {
       const rootFile = path.join(ROOT, rel);
       const pubFile = path.join(PUBLIC_ROOT, rel);
       const buildFile = path.join(BUILD_ROOT, rel);
       expect(fs.existsSync(rootFile), `root ${rel}`).toBe(true);
       expect(fs.existsSync(pubFile), `public ${rel}`).toBe(true);
-      expect(fs.existsSync(buildFile), `build ${rel}`).toBe(true);
       const h = sha256(rootFile);
       expect(sha256(pubFile), `public parity ${rel}`).toBe(h);
-      expect(sha256(buildFile), `build parity ${rel}`).toBe(h);
+      if (hasBuildMirror) {
+        expect(fs.existsSync(buildFile), `build ${rel}`).toBe(true);
+        expect(sha256(buildFile), `build parity ${rel}`).toBe(h);
+      }
     }
 
     expect(fs.existsSync(path.join(ROOT, 'tool-page.js'))).toBe(true);

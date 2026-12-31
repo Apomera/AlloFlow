@@ -299,8 +299,8 @@ describe('Wave 30: Vocab Studio, PPS Pilot Launch & Public Discovery/Manuals Hub
     expect(search.value).toBe('');
     expect(sr.textContent).toMatch(/Filters cleared/i);
 
-    // Roving ArrowRight on #pack-filters buttons (Clear filters <-> Colorblind palette)
-    const formBtns = Array.from(doc.querySelectorAll('#pack-filters button'));
+    // Roving ArrowRight on visible #pack-filters buttons (Clear filters <-> Colorblind palette)
+    const formBtns = Array.from(doc.querySelectorAll('#pack-filters button')).filter((b) => !b.hidden && !b.disabled);
     expect(formBtns.length).toBeGreaterThanOrEqual(2);
     formBtns[0].focus();
     formBtns[0].dispatchEvent(new win.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
@@ -456,6 +456,7 @@ describe('Wave 30: Vocab Studio, PPS Pilot Launch & Public Discovery/Manuals Hub
   });
 
   it('6. maintains exact 3-copy SHA-256 mirror parity for mirrored hubs and keeps root-only site scripts uncopied in desktop/web-app', () => {
+    const hasBuildDir = fs.existsSync(BUILD_ROOT);
     const mirrored = ['packets-vocab.js', 'pps-launch.js', 'allopack-library.js'];
     for (const rel of mirrored) {
       const rootFile = path.join(ROOT, rel);
@@ -463,10 +464,12 @@ describe('Wave 30: Vocab Studio, PPS Pilot Launch & Public Discovery/Manuals Hub
       const buildFile = path.join(BUILD_ROOT, rel);
       expect(fs.existsSync(rootFile), `root ${rel}`).toBe(true);
       expect(fs.existsSync(pubFile), `public ${rel}`).toBe(true);
-      expect(fs.existsSync(buildFile), `build ${rel}`).toBe(true);
       const h = sha256(rootFile);
       expect(sha256(pubFile), `public parity ${rel}`).toBe(h);
-      expect(sha256(buildFile), `build parity ${rel}`).toBe(h);
+      if (hasBuildDir) {
+        expect(fs.existsSync(buildFile), `build ${rel}`).toBe(true);
+        expect(sha256(buildFile), `build parity ${rel}`).toBe(h);
+      }
     }
 
     const rootOnly = ['manuals.js', 'tool-finder.js'];

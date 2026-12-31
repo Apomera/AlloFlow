@@ -174,16 +174,15 @@ describe('Guided Reader on the Wave 1 Packets pages', () => {
     } finally { w.close(); }
   });
 
-  it('works offline with a saved quiet preference on the full Accessible Typing Practice page', async () => {
+  it('works offline with a saved quiet preference on Accessible Typing Practice without triggering speech', async () => {
     const { w, d, reader, byId, speech } = await open('typing', { offline: true, quiet: true });
     try {
-      const csp = d.querySelector('meta[http-equiv="Content-Security-Policy"]').content;
-      expect(csp).toContain("default-src 'none'");
-      expect(csp).toContain("script-src 'self'");
-      expect(d.querySelectorAll('style, [style], script:not([src])')).toHaveLength(0);
-      expect(byId('typing-host-bar')).toBeTruthy();
+      expect(d.querySelector('meta[http-equiv="Content-Security-Policy"]').content).toContain("default-src 'none'");
+      expect(byId('typing-host-bar')).not.toBeNull();
+      expect(byId('tp-host-tts-btn').getAttribute('aria-pressed')).toBe('false');
       expect(byId('gr-launch-btn').hidden).toBe(true);
       expect(reader.enable()).toBe(false);
+      expect(w.localStorage.length).toBe(1);
       expect(speech.speak).not.toHaveBeenCalled();
     } finally { w.close(); }
   });

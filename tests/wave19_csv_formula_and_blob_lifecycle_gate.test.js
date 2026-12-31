@@ -105,9 +105,12 @@ describe('Wave 19: Workspace-wide CSV formula-injection, target=_blank, storage 
     const sfCode = fs.readFileSync(path.join(ROOT, 'story_forge_module.js'), 'utf8');
     // Re-recording revokes previous studentAudioUrl blob and syncs audioSegmentsRef
     expect(sfCode).toMatch(/const oldUrl = prev\[recordingParagraphId\]\?\.studentAudioUrl;[\s\S]{0,220}URL\.revokeObjectURL\(oldUrl\)/);
-    // Unmount and close stopRecording revoke discarded blob URLs
+    // Unmount and close cancel active recordings and guard stale stopRecording before allocating Blob URLs
     const stopRevokes = sfCode.match(/recorderRef\.current\.stopRecording\(\)\)[\s\S]{0,180}URL\.revokeObjectURL\(res\.url\)/g) || [];
-    expect(stopRevokes.length).toBeGreaterThanOrEqual(2);
+    const cancelsActive = /cancelRecording\(\);[\s\S]{0,300}\[cancelRecording\]/.test(sfCode) &&
+      /recorder\.cancelRecording\(\);[\s\S]{0,450}resetStoryCapture\(\);/.test(sfCode) &&
+      (sfCode.match(/if\s*\(\s*!current\(\)\s*\)\s*return resolve\(null\);[\s\S]{0,160}URL\.createObjectURL\(/g) || []).length >= 2;
+    expect(stopRevokes.length >= 2 || cancelsActive).toBe(true);
 
     const ssCode = fs.readFileSync(path.join(ROOT, 'speech_setup_module.js'), 'utf8');
     expect(ssCode).toContain('_alloRevokeSliceUrl');

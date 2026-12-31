@@ -512,6 +512,10 @@
     "lln_prompt": "try +10, then +100, then +500 to watch the gap shrink.",
     "model_prob_aria": "Model probability {pct}%. ",
     "observed_gap_aria": "Observed {obs}% across {n} trials; gap {gap} percentage points.",
-    "no_trials_yet_aria": "No trials run yet."
+    "no_trials_yet_aria": "No trials run yet.",
+    "export_lab_sheet_aria": "Export printable zero-PII Probability Lab Sheet HTML",
+    "export_lab_sheet": "Lab Sheet (.html)",
+    "sr_sheet_exported": "Exported printable zero-PII Probability Lab Sheet (.html).",
+    "toast_sheet_exported": "Probability Lab Sheet (.html) downloaded"
   }
 }

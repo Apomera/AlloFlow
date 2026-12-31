@@ -84,10 +84,11 @@ describe('Wave 13: Per-template CSP, no-referrer, and opener-isolation security 
     const lines = built.split('\n');
     const preopenLines = [];
     lines.forEach((line, idx) => {
-      if (/_preopenedPrintWindow\s*=\s*window\.open\s*\(/.test(line)) {
+      const pair = lines.slice(idx, idx + 2).join(' ');
+      if (/_preopenedPrintWindow\s*=/.test(line) && /window\.open\s*\(/.test(pair)) {
         preopenLines.push(idx);
-        const nextTwo = lines.slice(idx, idx + 3).join(' ');
-        expect(nextTwo).toContain('_preopenedPrintWindow.opener = null');
+        const nextThree = lines.slice(idx, idx + 4).join(' ');
+        expect(nextThree).toContain('_preopenedPrintWindow.opener = null');
       }
     });
     expect(preopenLines.length).toBeGreaterThanOrEqual(2);

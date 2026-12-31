@@ -8261,7 +8261,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
                 // BPM
                 React.createElement("div", { className: "flex items-center gap-1" },
                   React.createElement("span", { className: "text-[0.6875rem] font-bold text-slate-600" }, "BPM"),
-                  React.createElement("input", { type: "range", 'aria-label': __alloT('stem.music.sequencer_bpm', 'Sequencer BPM'), 'aria-valuetext': ((d.seqBPM || 120) + ' BPM'), min: BPM_MIN, max: BPM_MAX, step: 1, value: tempoBPM, onChange: function (e) { upd('seqBPM', safeBPM(e.target.value)); }, className: "w-20 accent-purple-600" }),
+                  React.createElement("input", { type: "range", 'aria-label': __alloT('stem.music.sequencer_bpm', 'Sequencer BPM'), 'aria-valuetext': ((d.seqBPM || 120) + ' ' + __alloT('stem.music.bpm_unit', 'BPM')), min: BPM_MIN, max: BPM_MAX, step: 1, value: tempoBPM, onChange: function (e) { upd('seqBPM', safeBPM(e.target.value)); }, className: "w-20 accent-purple-600" }),
                   React.createElement("span", { className: "text-xs font-bold text-purple-700 w-8 text-center" }, d.seqBPM || 120)
                 ),
                 // Tap Tempo

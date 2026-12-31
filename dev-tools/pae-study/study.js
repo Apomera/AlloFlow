@@ -501,7 +501,7 @@
   }
   function csvCell(value) {
     let text = String(value == null ? '' : value).replace(/\r\n|\r|\n/g, ' ');
-    if (/^[\s]*[=+\-@\t\r]/.test(text)) text = "'" + text;
+    if (/^[\s\x00-\x1f\uFEFF]*[=+\-@|\t\r]/.test(text)) text = "'" + text;
     return '"' + text.replace(/"/g, '""') + '"';
   }
   function el(name, text, className) {
@@ -886,7 +886,7 @@
     const html = '<!doctype html>\n<html lang="' + escHtml(lang) + '" dir="' + (i18n.languages[lang]?.dir === 'rtl' ? 'rtl' : 'ltr') + '">\n<head>\n' +
       '<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n' +
       '<meta name="referrer" content="no-referrer">\n' +
-      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; connect-src \'none\'; base-uri \'none\'; form-action \'none\'; style-src \'unsafe-inline\'">\n' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; connect-src \'none\'; base-uri \'none\'; form-action \'none\'; object-src \'none\'; style-src \'unsafe-inline\'">\n' +
       '<title>' + escHtml(docTitle) + '</title>\n' +
       openStyle + baseCss + extraCss + closeStyle + '\n' +
       '</head>\n<body>\n' + bodyHtml + '\n</body>\n</html>\n';
@@ -2768,14 +2768,14 @@
       '<h2>Essay Draft</h2>' +
       '<div class="box"><pre class="draft">' + escHtml(hisetDraft.trim() || '(No draft text entered yet.)') + '</pre></div>' +
       '<h2>Local Structure &amp; Evidence Check (Offline · Zero AI)</h2>' +
-      '<table><tbody>' +
-      '<tr><th>Word count</th><td>' + m.wordCount + ' / ' + m.targetWords + ' target words</td></tr>' +
-      '<tr><th>Paragraph count</th><td>' + m.paragraphCount + '</td></tr>' +
-      '<tr><th>Academic transitions detected</th><td>' + m.transitionCount + (m.matchedTransitions.length ? ' (' + escHtml(m.matchedTransitions.join(', ')) + ')' : '') + '</td></tr>' +
-      '<tr><th>Passage evidence referenced</th><td>Passage A: ' + (m.citesA ? 'Yes' : 'Not yet') + ' · Passage B: ' + (m.citesB ? 'Yes' : 'Not yet') + '</td></tr>' +
+      '<table aria-label="Local structure and evidence check"><tbody>' +
+      '<tr><th scope="row">Word count</th><td>' + m.wordCount + ' / ' + m.targetWords + ' target words</td></tr>' +
+      '<tr><th scope="row">Paragraph count</th><td>' + m.paragraphCount + '</td></tr>' +
+      '<tr><th scope="row">Academic transitions detected</th><td>' + m.transitionCount + (m.matchedTransitions.length ? ' (' + escHtml(m.matchedTransitions.join(', ')) + ')' : '') + '</td></tr>' +
+      '<tr><th scope="row">Passage evidence referenced</th><td>Passage A: ' + (m.citesA ? 'Yes' : 'Not yet') + ' · Passage B: ' + (m.citesB ? 'Yes' : 'Not yet') + '</td></tr>' +
       '</tbody></table>' +
       '<h2>6-Point HiSET Rubric Self-Check (For HiSET Coach Review)</h2>' +
-      '<table><thead><tr><th>Self</th><th>Criterion &amp; Score-6 Indicator</th></tr></thead><tbody>' + rubricRows + '</tbody></table>' +
+      '<table aria-label="6-point HiSET rubric self-check"><thead><tr><th scope="col">Self</th><th scope="col">Criterion &amp; Score-6 Indicator</th></tr></thead><tbody>' + rubricRows + '</tbody></table>' +
       '<p class="meta">Independent practice sheet generated offline with zero scripts or external tracking. Unaffiliated with HiSET / PSI.</p>';
     downloadZeroScriptHtml('PAE-HiSET-Essay-Draft-' + todayIso() + '.html', 'HiSET Essay Draft · ' + activeHisetPrompt.title, body);
   }
@@ -2876,11 +2876,11 @@
         '<h2>' + escHtml(q.question) + '</h2>' +
         '<p><strong>Why employers ask:</strong> ' + escHtml(q.whyEmployersAsk) + '</p>' +
         '<p><strong>Maine context tip:</strong> ' + escHtml(q.maineContextTip) + '</p>' +
-        '<table><tbody>' +
-        '<tr><th>Situation</th><td>' + escHtml(st.s || '(Write your notes: ' + q.starGuide.situation + ')') + '</td></tr>' +
-        '<tr><th>Task</th><td>' + escHtml(st.t || '(Write your notes: ' + q.starGuide.task + ')') + '</td></tr>' +
-        '<tr><th>Action</th><td>' + escHtml(st.a || '(Write your notes: ' + q.starGuide.action + ')') + '</td></tr>' +
-        '<tr><th>Result</th><td>' + escHtml(st.r || '(Write your notes: ' + q.starGuide.result + ')') + '</td></tr>' +
+        '<table aria-label="STAR interview notes"><tbody>' +
+        '<tr><th scope="row">Situation</th><td>' + escHtml(st.s || '(Write your notes: ' + q.starGuide.situation + ')') + '</td></tr>' +
+        '<tr><th scope="row">Task</th><td>' + escHtml(st.t || '(Write your notes: ' + q.starGuide.task + ')') + '</td></tr>' +
+        '<tr><th scope="row">Action</th><td>' + escHtml(st.a || '(Write your notes: ' + q.starGuide.action + ')') + '</td></tr>' +
+        '<tr><th scope="row">Result</th><td>' + escHtml(st.r || '(Write your notes: ' + q.starGuide.result + ')') + '</td></tr>' +
         '</tbody></table>' +
         '<p><strong>Key Workplace Vocabulary:</strong></p><ul>' + vocabHtml + '</ul>' +
         '</div>';
@@ -5688,7 +5688,7 @@
       '<p class="exam-score"><strong>Overall Score: ' + lastHisetExam.correct + ' / ' + lastHisetExam.total + ' (' + lastHisetExam.percent + '%)</strong> · Time used: ' + escHtml(lastHisetExam.timeUsed) + '</p>' +
       '<p>Practice suggestion · <span class="badge">' + (lastHisetExam.percent >= 80 ? 'Review your work with a teacher' : 'Continue Targeted Subtest Practice') + '</span></p></div>' +
       '<h2>Subtest Breakdown</h2>' +
-      '<table><thead><tr><th>HiSET Subtest</th><th>Correct</th><th>Percent</th><th>Readiness Indicator</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>' +
+      '<table aria-label="HiSET subtest breakdown"><thead><tr><th scope="col">HiSET Subtest</th><th scope="col">Correct</th><th scope="col">Percent</th><th scope="col">Readiness Indicator</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>' +
       '<p class="meta">Independent practice only. Ask your program about testing arrangements.</p>';
     downloadZeroScriptHtml('PAE-HiSET-Readiness-Report-' + todayIso() + '.html', 'HiSET Coach Readiness Report', body);
   }
@@ -6206,7 +6206,7 @@
     ).join('');
     const body = '<h1>Portland Survival Bilingual Pocket Study Card</h1>' +
       '<p class="meta">Portland Adult Education · Learning Lab · English ↔ ' + escHtml(langMeta.nativeName + ' (' + langMeta.label + ')') + ' · ' + vis.length + ' phrases · ' + escHtml(todayIso()) + '</p>' +
-      '<table><thead><tr><th>English &amp; Pronunciation Stress</th><th>' + escHtml(langMeta.nativeName) + '</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+      '<table aria-label="Bilingual survival phrasebook"><thead><tr><th scope="col">English &amp; Pronunciation Stress</th><th scope="col">' + escHtml(langMeta.nativeName) + '</th></tr></thead><tbody>' + rows + '</tbody></table>' +
       '<p class="meta">Zero-script printable study card generated offline by AlloFlow PAE Learning Lab.</p>';
     downloadZeroScriptHtml('PAE-Bilingual-Pocket-Card-' + pbLang + '-' + todayIso() + '.html', 'Bilingual Pocket Card · ' + langMeta.label, body);
   }
@@ -8138,7 +8138,7 @@
       deltaHtml +
       '<div class="box"><strong>Practice result</strong> · Form ' + (post ? 'B' : 'A') + ' · ' + latest.rawScore + ' of 15 correct</div>' +
       '<h2>5-Strand Breakdown</h2>' +
-      '<table><thead><tr><th>Skill Strand</th><th>Alignment</th><th>Form A Pre</th><th>Form B Post</th></tr></thead><tbody>' + strandRows + '</tbody></table>' +
+      '<table aria-label="Diagnostic 5-strand pre and post breakdown"><thead><tr><th scope="col">Skill Strand</th><th scope="col">Alignment</th><th scope="col">Form A Pre</th><th scope="col">Form B Post</th></tr></thead><tbody>' + strandRows + '</tbody></table>' +
       '<h2>Personalized Study Plan</h2>' + planBlocks +
       '<p class="meta">' + escHtml(diagnosticTvm.disclaimer) + '</p>';
     downloadZeroScriptHtml('PAE-Diagnostic-Growth-Summary-' + todayIso() + '.html', 'PAE Diagnostic Pre/Post Growth Summary', body);
@@ -8345,7 +8345,7 @@
       '<p class="meta">AlloFlow · ' + escHtml(code) + ' · ' + escHtml(todayIso()) + '</p>' +
       '<p>' + escHtml(t('practiceOnly')) + '</p>' +
       '<p class="meta">' + escHtml(t('reviewNotice')) + '</p>' +
-      '<table lang="en" dir="ltr"><thead><tr><th>Practice unit and review prompt</th><th>Checklist</th><th>Evidence</th><th>Review note</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>' +
+      '<table aria-label="Teacher review of learner practice" lang="en" dir="ltr"><thead><tr><th scope="col">Practice unit and review prompt</th><th scope="col">Checklist</th><th scope="col">Evidence</th><th scope="col">Review note</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>' +
       '<h2 lang="en">Next practice together</h2><p>_______________________________________________________</p>';
     downloadZeroScriptHtml('AlloFlow-Teacher-Review-' + todayIso() + '.html', t('tvmTitle'), body, '', uiLang);
   }
@@ -8426,7 +8426,7 @@
         if (matrix[r][c]) d += 'M' + (c + quiet) + ',' + (r + quiet) + 'h1v1h-1z';
       }
     }
-    return '<svg viewBox="0 0 ' + dim + ' ' + dim + '" width="160" height="160" shape-rendering="crispEdges" role="img" aria-label="Playlist QR code">' +
+    return '<svg viewBox="0 0 ' + dim + ' ' + dim + '" width="160" height="160" shape-rendering="crispEdges" role="img" focusable="false" aria-label="Playlist QR code">' +
       '<rect x="0" y="0" width="' + dim + '" height="' + dim + '" fill="#ffffff"/>' +
       '<path d="' + d + '" fill="#111827"/></svg>';
   }
@@ -8638,7 +8638,7 @@
       '<p>' + escHtml(t('practiceOnly')) + ' · ' + escHtml(todayIso()) + '</p>' +
       '<p class="meta">' + escHtml(spec.coachNote) + '</p></div></div>' +
       '<h2>Weekly Learning Lab Checklist</h2>' +
-      '<table><thead><tr><th>Done</th><th>Assigned unit and practice prompt</th></tr></thead><tbody>' + unitRows + '</tbody></table>' +
+      '<table aria-label="Weekly Learning Lab checklist"><thead><tr><th scope="col">Done</th><th scope="col">Assigned unit and practice prompt</th></tr></thead><tbody>' + unitRows + '</tbody></table>' +
       '<p class="meta">Open the study link on Wi-Fi. Download the full library and check that it is ready before leaving.</p>' +
       '</div>';
     downloadZeroScriptHtml('PAE-Assignment-Slip-' + spec.shareCode + '-' + todayIso() + '.html', 'Student Assignment Slip · ' + spec.shareCode, body);

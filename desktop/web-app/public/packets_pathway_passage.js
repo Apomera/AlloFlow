@@ -388,5 +388,8 @@
     }
   }
 
+  if (root && typeof root.addEventListener === 'function') {
+    root.addEventListener('pagehide', stop);
+  }
   root.AlloPathwayPassage = { mount: mount, stop: stop };
 })(typeof window === 'object' ? window : globalThis);

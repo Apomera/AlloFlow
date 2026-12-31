@@ -54,8 +54,8 @@ function findUntaggedJsSvgs(src, fileName) {
     if (lineText.startsWith('//') || lineText.startsWith('*')) continue;
     // Namespace probe: DOMParser().parseFromString('<svg></svg>', 'text/html')
     if (/parseFromString\s*\(\s*['"]<svg><\/svg>['"]/.test(lineText)) continue;
-    // String prefix/replace helpers that operate on an already-tagged SVG or user upload
-    if (/\.replace\s*\(\s*(?:['"]<svg|\/[^/]*<[^/]*svg)/i.test(lineText) || /\.indexOf\s*\(\s*['"]<svg/.test(lineText)) continue;
+    // String/regex prefix-replace helpers that inject xmlns or width/height onto an already-tagged SVG
+    if (/\.replace\s*\(\s*(?:['"]<svg|\/\^?(?:\\s\*)?<(?:\\s\*)?svg\\b\/[a-z]*\s*,)/.test(lineText) || /\.indexOf\s*\(\s*['"]<svg/.test(lineText)) continue;
     if (fileName === 'packets_my_words.js' && /ensureSvgXmlns/.test(lines.slice(Math.max(0, ln - 5), ln + 1).join('\n'))) continue;
     if (/^['"`]<svg\s*['"`]/.test(full)) continue;
     if (/^['"`]<svg\/>['"`]/.test(full)) continue;

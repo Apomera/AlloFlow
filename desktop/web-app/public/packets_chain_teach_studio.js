@@ -298,7 +298,7 @@
         ':root[data-cvd-palette="okabe-ito"] .diff-tag{color:#D55E00;font-weight:800}'
       : '';
 
-    return '<!doctype html>\n<html lang="en"' + (useCvd ? ' data-cvd-palette="okabe-ito"' : '') + '>\n<head>\n<meta charset="utf-8">\n' +
+    return '<!doctype html>\n<html lang="en"' + (useCvd ? ' data-cvd-palette="okabe-ito"' : '') + '>\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
       '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'">\n' +
       '<meta name="referrer" content="no-referrer">\n' +
       '<title>' + escHtml(title) + '</title>\n' +
@@ -312,15 +312,15 @@
       '@media (forced-colors: active){body,table,th,td,article,section,div,span{background:Canvas;color:CanvasText;border-color:CanvasText}}' +
       '@media (forced-colors:active){:focus-visible{outline:3px solid Highlight;outline-offset:2px}}' +
       '@media print{body{margin:10px;color:#000;background:#fff}th,td,article,section,div,.cut-tile{border-color:#000;background:#fff;color:#000}}</style>\n' +
-      '</head>\n<body>\n' +
+      '</head>\n<body>\n<main>\n' +
       '<h1>' + escHtml(title) + '</h1>\n' +
       '<p class="meta"><strong>Code names:</strong> ' + escHtml(learners) + ' &nbsp;|&nbsp; <strong>Chain length:</strong> ' + list.length + ' words &nbsp;|&nbsp; <strong>Date:</strong> ' + escHtml(todayIso()) + '</p>\n' +
-      '<table><thead><tr><th class="num">#</th><th>Word</th><th>Grapheme Tiles</th><th>Teacher Say-the-Swap Cue</th></tr></thead><tbody>\n' +
+      '<table aria-label="Word chaining teacher cue sheet"><thead><tr><th scope="col" class="num">#</th><th scope="col">Word</th><th scope="col">Grapheme Tiles</th><th scope="col">Teacher Say-the-Swap Cue</th></tr></thead><tbody>\n' +
       rowsHtml + '\n</tbody></table>\n' +
       '<h2>Cut-Apart Grapheme Tiles Needed for This Chain</h2>\n' +
       '<div class="tiles">' + tilesHtml + '</div>\n' +
       '<p class="meta">AlloFlow Packets · Offline printable word-chaining script &amp; tiles · Zero scripts · Code names only.</p>\n' +
-      '</body>\n</html>\n';
+      '</main>\n</body>\n</html>\n';
   }
 
   function downloadBlob(doc, win, fileName, text, mime) { return CORE.downloadBlob(doc, win, fileName, text, mime); }

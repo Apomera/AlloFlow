@@ -644,6 +644,7 @@
 :where(#stem-standalone-root) .active\:scale-\[0\.97\]:active { transform: scale(0.97); }
 :where(#stem-standalone-root) .hover\:bg-white\/20:hover { background-color: rgba(255, 255, 255, 0.20); }
 :where(#stem-standalone-root) .hover\:bg-white\/25:hover { background-color: rgba(255, 255, 255, 0.25); }
+:where(#stem-standalone-root) .hover\:bg-white\/25:hover { background-color: rgba(255, 255, 255, 0.25); }
 :where(#stem-standalone-root) .hover\:bg-slate-50:hover { background-color: #f8fafc; }
 :where(#stem-standalone-root) .hover\:bg-slate-100:hover { background-color: #f1f5f9; }
 :where(#stem-standalone-root) .hover\:bg-slate-200:hover { background-color: #e2e8f0; }
@@ -753,7 +754,8 @@
 :where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .bg-cyan-50,
 :where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .bg-sky-50,
 :where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .bg-sky-100,
-:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .bg-blue-50 { background-color: #0c4a6e; }
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .bg-blue-50,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .bg-blue-100 { background-color: #0c4a6e; }
 :where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .bg-indigo-50,
 :where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .bg-indigo-50\/60,
 :where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .bg-indigo-100,
@@ -938,6 +940,7 @@
 :where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .bg-sky-50,
 :where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .bg-sky-100,
 :where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .bg-blue-50,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .bg-blue-100,
 :where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .bg-indigo-50,
 :where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .bg-indigo-50\/60,
 :where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .bg-indigo-100,

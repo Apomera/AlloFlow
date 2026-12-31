@@ -447,6 +447,10 @@
     "study_leg_wave": "Voice prosody",
     "study_leg_peaks": "Stress peaks",
     "study_leg_base": "Baseline pitch",
-    "slp_privacy_summary": "Tier 1 Classroom & Local Audio Privacy Note ▾"
+    "slp_privacy_summary": "Tier 1 Classroom & Local Audio Privacy Note ▾",
+    "sr_sheet_exported": "Exported printable zero-PII Oratory Lab Sheet (.html).",
+    "toast_sheet_exported": "Oratory Lab Sheet (.html) downloaded",
+    "export_lab_sheet_aria": "Export printable zero-PII Oratory Lab Sheet HTML",
+    "export_lab_sheet": "Lab Sheet (.html)"
   }
 }

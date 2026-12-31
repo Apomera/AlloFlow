@@ -1458,6 +1458,9 @@
     "sr_outlier_injected": "High outlier injected. Compare how much the mean moved versus the median.",
     "sr_shift_applied": "Added 5 to every y value. Compare how center shifted while spread stayed invariant.",
     "sr_outlier_restored": "Baseline dataset restored.",
-    "mean_median_shift_aria": "Mean moved from {baseMean} to {curMean}; median moved from {baseMed} to {curMed}"
+    "mean_median_shift_aria": "Mean moved from {baseMean} to {curMean}; median moved from {baseMed} to {curMed}",
+    "sr_sheet_exported": "Exported printable zero-PII Data Plotter Lab Sheet HTML.",
+    "export_lab_sheet_aria": "Export printable zero-PII Data Plotter Lab Sheet HTML",
+    "export_lab_sheet": "Lab Sheet"
   }
 }

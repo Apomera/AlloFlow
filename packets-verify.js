@@ -347,8 +347,9 @@
     add(list, row);
   }
   // A table whose rows fold into labelled blocks on a narrow screen.
-  function table(className, heads, rows) {
+  function table(className, heads, rows, label) {
     var grid = el('table', 'grid ' + className);
+    grid.setAttribute('aria-label', label || (String(className || '').replace(/^grid-/, '').replace(/-/g, ' ') + ' verification table').trim());
     var head = el('tr');
     heads.forEach(function (text) { var cell = el('th', '', text); cell.scope = 'col'; add(head, cell); });
     add(grid, add(el('thead'), head));

@@ -742,6 +742,10 @@
     "sb_card_dist": "Target Range (d = cΔt/2)",
     "sb_card_lam": "Wavelength (λ = c/f)",
     "sb_card_ratio": "Scaling vs Baseline",
-    "sb_no_base": "No baseline frozen"
+    "sb_no_base": "No baseline frozen",
+    "sr_sheet_exported": "Exported printable zero-PII Echolocation Lab Sheet (.html).",
+    "toast_sheet_exported": "Echolocation Lab Sheet (.html) downloaded",
+    "export_lab_sheet_aria": "Export printable zero-PII Echolocation Lab Sheet HTML",
+    "export_lab_sheet": "Lab Sheet (.html)"
   }
 }

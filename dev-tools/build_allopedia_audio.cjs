@@ -4,12 +4,13 @@
 /**
  * AlloPedia K–3 — Build-Time Studio Multilingual Audio Generator & Verifier
  *
- * Generates 624 compact, loudness-normalized mono MP3 read-aloud clips
- * (all 104 K–3 articles × all 6 PPS languages: en, es, fr, pt, ar via
- * Google Cloud TTS Chirp3-HD, plus Somali `so` via Vertex AI Gemini TTS
- * `gemini-3.8-flash-tts` for 100% 6-language studio audio parity)
- * into `allopedia_audio/`, writes `allopedia_audio/manifest.json` with
- * SHA-256 integrity hashes, and mirrors deliverables 3-way into
+ * Generates compact, loudness-normalized mono MP3 read-aloud clips for all 104
+ * K–3 articles × all 6 PPS languages (en, es, fr, pt, ar, so) across all 9
+ * article audio sections (t0 overview, t1–t4 tabs, g0–g2 glossary terms, act
+ * hands-on activity = 5,616 studio clips) using Vertex AI Gemini 3.8 Flash TTS
+ * (`gemini-3.8-flash-tts`) with shared cross-process Vertex TTS pacing
+ * (`os.tmpdir()/alloflow-vertex-tts-pace`), writes `allopedia_audio/manifest.json`
+ * with SHA-256 integrity hashes, and mirrors deliverables 3-way into
  * `desktop/web-app/public/allopedia_audio/` and
  * `desktop/web-app/build/allopedia_audio/` via `dev-tools/mirror_deliverables.cjs`.
  *
@@ -21,12 +22,13 @@
  * - `--check` mode performs zero network/API calls and needs no credentials.
  *
  * Usage:
- *   node dev-tools/build_allopedia_audio.cjs                  # generate missing/changed + mirror
- *   node dev-tools/build_allopedia_audio.cjs --check          # offline verify 624 MP3s + manifest + 3-way mirror parity
- *   node dev-tools/build_allopedia_audio.cjs --mirror         # mirror allopedia_audio/ 3-way without synthesizing
- *   node dev-tools/build_allopedia_audio.cjs --force          # regenerate all 624 clips
- *   node dev-tools/build_allopedia_audio.cjs --concurrency 3  # set parallel synthesis workers (1-8)
- *   node dev-tools/build_allopedia_audio.cjs --no-mirror      # skip mirroring to desktop/
+ *   node dev-tools/build_allopedia_audio.cjs                        # generate missing/changed + mirror
+ *   node dev-tools/build_allopedia_audio.cjs --sections t1,t2,t3,t4 # generate specific sections only
+ *   node dev-tools/build_allopedia_audio.cjs --check                # offline verify MP3s + manifest + 3-way mirror parity
+ *   node dev-tools/build_allopedia_audio.cjs --mirror               # mirror allopedia_audio/ 3-way without synthesizing
+ *   node dev-tools/build_allopedia_audio.cjs --force                # regenerate all targeted clips
+ *   node dev-tools/build_allopedia_audio.cjs --concurrency 2        # set parallel synthesis workers (1-8)
+ *   node dev-tools/build_allopedia_audio.cjs --no-mirror            # skip mirroring to desktop/
  */
 
 const crypto = require('node:crypto');
@@ -76,21 +78,24 @@ const ALL_ARTICLE_IDS = Object.freeze(
 const CORE_ARTICLE_IDS = ALL_ARTICLE_IDS;
 
 // Multilingual studio TTS mapping across all 6 PPS languages:
-// - en, es, fr, pt, ar: Google Cloud TTS Chirp3-HD
-// - so (Somali): Vertex AI Gemini TTS (gemini-3.8-flash-tts)
+// Unified Vertex AI Gemini 3.8 Flash TTS (`gemini-3.8-flash-tts`) across all 6 PPS languages
+// for uniform K–3 storybook warmth and seamless timbre across Tabs 0–4, Glossary, and Activity.
 const LANGUAGE_TTS_CONFIG = Object.freeze({
-  en: { provider: 'google-cloud-tts', languageCode: 'en-US', tier: 'Chirp3-HD', fallbacks: ['en-US-Neural2-F', 'en-US-Wavenet-F', 'en-US-Standard-F'] },
-  es: { provider: 'google-cloud-tts', languageCode: 'es-US', tier: 'Chirp3-HD', fallbacks: ['es-US-Neural2-A', 'es-US-Wavenet-A', 'es-US-Standard-A'] },
-  fr: { provider: 'google-cloud-tts', languageCode: 'fr-FR', tier: 'Chirp3-HD', fallbacks: ['fr-FR-Neural2-A', 'fr-FR-Wavenet-A', 'fr-FR-Standard-A'] },
-  pt: { provider: 'google-cloud-tts', languageCode: 'pt-BR', tier: 'Chirp3-HD', fallbacks: ['pt-BR-Neural2-A', 'pt-BR-Wavenet-A', 'pt-BR-Standard-A'] },
-  ar: { provider: 'google-cloud-tts', languageCode: 'ar-XA', tier: 'Chirp3-HD', fallbacks: ['ar-XA-Wavenet-A', 'ar-XA-Standard-A'] },
+  en: { provider: 'vertex-gemini', languageCode: 'en-US', model: VERTEX_TTS_MODEL, tier: 'Gemini-3.8-Flash-TTS', fallbacks: [] },
+  es: { provider: 'vertex-gemini', languageCode: 'es-US', model: VERTEX_TTS_MODEL, tier: 'Gemini-3.8-Flash-TTS', fallbacks: [] },
+  fr: { provider: 'vertex-gemini', languageCode: 'fr-FR', model: VERTEX_TTS_MODEL, tier: 'Gemini-3.8-Flash-TTS', fallbacks: [] },
+  pt: { provider: 'vertex-gemini', languageCode: 'pt-BR', model: VERTEX_TTS_MODEL, tier: 'Gemini-3.8-Flash-TTS', fallbacks: [] },
+  ar: { provider: 'vertex-gemini', languageCode: 'ar-XA', model: VERTEX_TTS_MODEL, tier: 'Gemini-3.8-Flash-TTS', fallbacks: [] },
   so: { provider: 'vertex-gemini', languageCode: 'so-SO', model: VERTEX_TTS_MODEL, tier: 'Gemini-3.8-Flash-TTS', fallbacks: [] },
 });
 
 const SUPPORTED_LANGS = Object.freeze(Object.keys(LANGUAGE_TTS_CONFIG));
 const UNSUPPORTED_LANGS = Object.freeze({});
+// Article sections (10 × 104 × 6 = 6,240) plus 7 category tile names (7 × 6 = 42) = 6,282 clips.
+const ALL_SECTIONS = Object.freeze(['t0', 'title', 't1', 't2', 't3', 't4', 'g0', 'g1', 'g2', 'act']);
+const SYNTH_SECTION_ORDER = Object.freeze(['cat', 'title', 't1', 't2', 't3', 't4', 'g0', 'g1', 'g2', 'act', 't0']);
 
-// Warm, clear narrator casting by category across Chirp3-HD (en/es/fr/pt/ar) and Gemini 3.8 Flash TTS (so).
+// Warm, clear narrator casting by category across Gemini 3.8 Flash TTS (all 6 PPS languages).
 const CATEGORY_VOICE_ACTOR = Object.freeze({
   maine: 'Leda',
   animals: 'Aoede',
@@ -100,8 +105,12 @@ const CATEGORY_VOICE_ACTOR = Object.freeze({
   communities: 'Zephyr',
   health: 'Leda',
 });
+const ALL_CATEGORIES = Object.freeze(Object.keys(CATEGORY_VOICE_ACTOR));
 
-const EXPECTED_CLIP_COUNT = ALL_ARTICLE_IDS.length * SUPPORTED_LANGS.length; // 104 × 6 = 624
+const EXPECTED_OVERVIEW_CLIP_COUNT = ALL_ARTICLE_IDS.length * SUPPORTED_LANGS.length; // 104 × 6 = 624
+const EXPECTED_CATEGORY_CLIP_COUNT = ALL_CATEGORIES.length * SUPPORTED_LANGS.length; // 7 × 6 = 42
+const EXPECTED_ARTICLE_CLIP_COUNT = ALL_ARTICLE_IDS.length * SUPPORTED_LANGS.length * ALL_SECTIONS.length; // 104 × 6 × 10 = 6240
+const EXPECTED_CLIP_COUNT = EXPECTED_ARTICLE_CLIP_COUNT + EXPECTED_CATEGORY_CLIP_COUNT; // 6282
 
 function sha256Hex(data) {
   return crypto.createHash('sha256').update(data).digest('hex');
@@ -185,17 +194,52 @@ function computeSourceHash(clip) {
   ].join('\n'));
 }
 
-function buildNarrationText(article) {
-  const title = String(article.title || '').trim().replace(/[.!?؟]+$/u, '');
-  const body = String((article.tabs && article.tabs[0]) || '').trim();
-  if (!title || !body) {
-    throw new Error('Missing title or overview text for narration');
+function buildNarrationText(article, section = 't0') {
+  if (section === 'title') {
+    const title = String(article.title || '').trim();
+    if (!title) throw new Error('Missing title for narration');
+    return title;
   }
-  return `${title}. ${body}`;
+  if (section === 't0') {
+    const title = String(article.title || '').trim().replace(/[.!?؟]+$/u, '');
+    const body = String((article.tabs && article.tabs[0]) || '').trim();
+    if (!title || !body) {
+      throw new Error('Missing title or overview text for narration');
+    }
+    return `${title}. ${body}`;
+  }
+  if (/^t[1-4]$/.test(section)) {
+    const idx = Number(section.slice(1));
+    const body = String((article.tabs && article.tabs[idx]) || '').trim();
+    if (!body) throw new Error(`Missing tab ${idx} text for narration`);
+    return body;
+  }
+  if (/^g[0-2]$/.test(section)) {
+    const idx = Number(section.slice(1));
+    const pair = article.glossary && article.glossary[idx];
+    if (!Array.isArray(pair) || pair.length < 2) throw new Error(`Missing glossary ${idx} for narration`);
+    const word = String(pair[0] || '').trim().replace(/[.!?؟]+$/u, '');
+    const def = String(pair[1] || '').trim();
+    if (!word || !def) throw new Error(`Incomplete glossary ${idx} for narration`);
+    return `${word}. ${def}`;
+  }
+  if (section === 'act') {
+    const body = String(article.activity || '').trim();
+    if (!body) throw new Error('Missing hands-on activity text for narration');
+    return body;
+  }
+  throw new Error(`Unknown AlloPedia audio section: ${section}`);
 }
 
-function buildClipCatalog() {
+function buildClipCatalog(sectionsArg) {
+  const validTokens = [...ALL_SECTIONS, 'cat'];
+  const requested = Array.isArray(sectionsArg) && sectionsArg.length
+    ? sectionsArg.filter((s) => validTokens.includes(s))
+    : [...ALL_SECTIONS, 'cat'];
+  const includeCategories = requested.includes('cat');
+  const sections = requested.filter((s) => ALL_SECTIONS.includes(s));
   const index = JSON.parse(fs.readFileSync(path.join(SOURCE_DIR, 'index.json'), 'utf8'));
+  const iface = JSON.parse(fs.readFileSync(path.join(SOURCE_DIR, 'interface.json'), 'utf8'));
   const editions = {};
   for (const lang of SUPPORTED_LANGS) {
     editions[lang] = JSON.parse(fs.readFileSync(path.join(SOURCE_DIR, `${lang}.json`), 'utf8'));
@@ -204,47 +248,89 @@ function buildClipCatalog() {
   const clips = [];
   const seenIds = new Set();
 
-  for (const articleId of ALL_ARTICLE_IDS) {
-    const meta = index[articleId];
-    if (!meta) {
-      throw new Error(`Article not found in allopedia/index.json: ${articleId}`);
-    }
-    const actor = CATEGORY_VOICE_ACTOR[meta.category] || 'Leda';
-    for (const lang of SUPPORTED_LANGS) {
-      const cfg = LANGUAGE_TTS_CONFIG[lang];
-      const article = editions[lang][articleId];
-      if (!article) {
-        throw new Error(`Missing ${lang} edition for article: ${articleId}`);
+  if (includeCategories) {
+    for (const cat of ALL_CATEGORIES) {
+      const actor = CATEGORY_VOICE_ACTOR[cat] || 'Leda';
+      for (const lang of SUPPORTED_LANGS) {
+        const cfg = LANGUAGE_TTS_CONFIG[lang];
+        const catTitle = String((iface[lang] && iface[lang].categories && iface[lang].categories[cat]) || '').trim();
+        if (!catTitle) {
+          throw new Error(`Missing ${lang} category title for: ${cat}`);
+        }
+        const audioId = `cat-${cat}-${lang}`;
+        if (seenIds.has(audioId)) {
+          throw new Error(`Duplicate audioId in catalog: ${audioId}`);
+        }
+        seenIds.add(audioId);
+        const voice = `${cfg.languageCode}-${cfg.tier}-${actor}`;
+        const clip = {
+          audioId,
+          file: `${audioId}.mp3`,
+          articleId: null,
+          category: cat,
+          lang,
+          section: 'cat',
+          provider: cfg.provider,
+          model: cfg.model || '',
+          languageCode: cfg.languageCode,
+          voiceActor: actor,
+          voice,
+          fallbacks: cfg.fallbacks,
+          text: catTitle,
+          textSha256: sha256Hex(catTitle),
+        };
+        clip.sourceHash = computeSourceHash(clip);
+        clips.push(clip);
       }
-      const audioId = `${articleId}-${lang}`;
-      if (seenIds.has(audioId)) {
-        throw new Error(`Duplicate audioId in catalog: ${audioId}`);
-      }
-      seenIds.add(audioId);
-      const voice = `${cfg.languageCode}-${cfg.tier}-${actor}`;
-      const text = buildNarrationText(article);
-      const clip = {
-        audioId,
-        file: `${audioId}.mp3`,
-        articleId,
-        category: meta.category,
-        lang,
-        provider: cfg.provider,
-        model: cfg.model || '',
-        languageCode: cfg.languageCode,
-        voiceActor: actor,
-        voice,
-        fallbacks: cfg.fallbacks,
-        text,
-        textSha256: sha256Hex(text),
-      };
-      clip.sourceHash = computeSourceHash(clip);
-      clips.push(clip);
     }
   }
 
-  if (clips.length !== EXPECTED_CLIP_COUNT) {
-    throw new Error(`Expected ${EXPECTED_CLIP_COUNT} clips, got ${clips.length}.`);
+  for (const section of sections) {
+    for (const articleId of ALL_ARTICLE_IDS) {
+      const meta = index[articleId];
+      if (!meta) {
+        throw new Error(`Article not found in allopedia/index.json: ${articleId}`);
+      }
+      const actor = CATEGORY_VOICE_ACTOR[meta.category] || 'Leda';
+      for (const lang of SUPPORTED_LANGS) {
+        const cfg = LANGUAGE_TTS_CONFIG[lang];
+        const article = editions[lang][articleId];
+        if (!article) {
+          throw new Error(`Missing ${lang} edition for article: ${articleId}`);
+        }
+        const audioId = section === 't0' ? `${articleId}-${lang}` : `${articleId}-${lang}-${section}`;
+        if (seenIds.has(audioId)) {
+          throw new Error(`Duplicate audioId in catalog: ${audioId}`);
+        }
+        seenIds.add(audioId);
+        const voice = `${cfg.languageCode}-${cfg.tier}-${actor}`;
+        const text = buildNarrationText(article, section);
+        const clip = {
+          audioId,
+          file: `${audioId}.mp3`,
+          articleId,
+          category: meta.category,
+          lang,
+          section,
+          provider: cfg.provider,
+          model: cfg.model || '',
+          languageCode: cfg.languageCode,
+          voiceActor: actor,
+          voice,
+          fallbacks: cfg.fallbacks,
+          text,
+          textSha256: sha256Hex(text),
+        };
+        clip.sourceHash = computeSourceHash(clip);
+        clips.push(clip);
+      }
+    }
+  }
+
+  const expectedForSections = (ALL_ARTICLE_IDS.length * SUPPORTED_LANGS.length * sections.length)
+    + (includeCategories ? EXPECTED_CATEGORY_CLIP_COUNT : 0);
+  if (clips.length !== expectedForSections) {
+    throw new Error(`Expected ${expectedForSections} clips, got ${clips.length}.`);
   }
   return clips;
 }
@@ -485,7 +571,8 @@ async function synthesizeCloudTtsWav(sa, clip, voiceName) {
         status === 503 ||
         status === 504 ||
         (err && err.code === 'NO_AUDIO') ||
-        /timeout|aborted|ECONNRESET|ETIMEDOUT|EAI_AGAIN|socket|fetch failed|terminated/i.test(msg);
+        (err && err.name === 'AbortError') ||
+        /timeout|timed out|aborted|ECONNRESET|ETIMEDOUT|EAI_AGAIN|socket|fetch failed|terminated/i.test(msg);
       if (!retryable || attempt >= 6) {
         throw err;
       }
@@ -504,12 +591,71 @@ async function synthesizeCloudTtsWav(sa, clip, voiceName) {
   throw lastErr;
 }
 
-// Smooth adaptive pacer + shared 429 cooldown for Vertex AI Gemini TTS
-// so parallel workers share Vertex AI quota cleanly with sibling builders.
+// Smooth adaptive cross-process pacer + shared 429 cooldown for Vertex AI Gemini TTS
+// shares os.tmpdir()/alloflow-vertex-tts-pace with sibling Vertex TTS builders so
+// parallel agents never burst quota or collide on 429 windows.
+const SHARED_PACE_DIR = path.join(os.tmpdir(), 'alloflow-vertex-tts-pace');
+const SHARED_PACE_LOCK = path.join(SHARED_PACE_DIR, 'pace.lock');
+const SHARED_PACE_STATE = path.join(SHARED_PACE_DIR, 'pace-state.json');
+const STALE_PACE_LOCK_MS = 90000;
 let vertexPacerNextAllowedMs = 0;
 let vertexPacerChain = Promise.resolve();
-let vertexPaceIntervalMs = 1400;
+let vertexPaceIntervalMs = Math.max(800, Number(process.env.ALLOFLOW_VERTEX_TTS_MIN_INTERVAL_MS) || 1400);
 let vertexConsecutiveOk = 0;
+
+function isPidAlive(pid) {
+  const n = Number(pid);
+  if (!Number.isSafeInteger(n) || n <= 0) return false;
+  try { process.kill(n, 0); return true; }
+  catch (err) { return Boolean(err && err.code === 'EPERM'); }
+}
+
+function readSharedNextAllowed() {
+  try {
+    const raw = fs.readFileSync(SHARED_PACE_STATE, 'utf8');
+    const parsed = JSON.parse(raw);
+    return Number.isFinite(Number(parsed && parsed.nextAllowedAtMs)) ? Number(parsed.nextAllowedAtMs) : 0;
+  } catch (_) { return 0; }
+}
+
+function writeSharedNextAllowed(ts) {
+  try {
+    fs.mkdirSync(SHARED_PACE_DIR, { recursive: true });
+    writeAtomic(SHARED_PACE_STATE, JSON.stringify({ nextAllowedAtMs: ts, updatedAt: new Date().toISOString(), pid: process.pid }));
+  } catch (_) {}
+}
+
+async function acquireSharedLock() {
+  fs.mkdirSync(SHARED_PACE_DIR, { recursive: true });
+  const deadline = Date.now() + 90000;
+  while (true) {
+    try {
+      const fd = fs.openSync(SHARED_PACE_LOCK, fs.constants.O_CREAT | fs.constants.O_EXCL | fs.constants.O_WRONLY, 0o600);
+      fs.writeSync(fd, JSON.stringify({ pid: process.pid, acquiredAt: Date.now() }));
+      fs.closeSync(fd);
+      return;
+    } catch (err) {
+      if (!err || err.code !== 'EEXIST') return;
+      try {
+        const st = fs.lstatSync(SHARED_PACE_LOCK);
+        let holderPid = null;
+        try { holderPid = JSON.parse(fs.readFileSync(SHARED_PACE_LOCK, 'utf8')).pid; } catch (_) {}
+        if ((Date.now() - st.mtimeMs) > STALE_PACE_LOCK_MS || (holderPid && !isPidAlive(holderPid))) {
+          try { fs.unlinkSync(SHARED_PACE_LOCK); } catch (_) {}
+          continue;
+        }
+      } catch (e2) {
+        if (e2 && e2.code === 'ENOENT') continue;
+      }
+      if (Date.now() >= deadline) return;
+      await sleep(70 + Math.floor(Math.random() * 60));
+    }
+  }
+}
+
+function releaseSharedLock() {
+  try { fs.unlinkSync(SHARED_PACE_LOCK); } catch (_) {}
+}
 
 function acquireVertexPaceSlot() {
   const prev = vertexPacerChain;
@@ -517,9 +663,17 @@ function acquireVertexPaceSlot() {
   vertexPacerChain = new Promise((r) => { release = r; });
   return prev.then(async () => {
     try {
-      const wait = vertexPacerNextAllowedMs - Date.now();
-      if (wait > 0) await sleep(wait);
-      vertexPacerNextAllowedMs = Math.max(vertexPacerNextAllowedMs, Date.now()) + vertexPaceIntervalMs;
+      await acquireSharedLock();
+      try {
+        const target = Math.max(vertexPacerNextAllowedMs, readSharedNextAllowed());
+        const wait = target - Date.now();
+        if (wait > 0) await sleep(wait);
+        const nextTs = Math.max(target, Date.now()) + vertexPaceIntervalMs;
+        vertexPacerNextAllowedMs = nextTs;
+        writeSharedNextAllowed(nextTs);
+      } finally {
+        releaseSharedLock();
+      }
     } finally {
       release();
     }
@@ -528,17 +682,19 @@ function acquireVertexPaceSlot() {
 
 function recordVertexPacerSuccess() {
   vertexConsecutiveOk += 1;
-  if (vertexConsecutiveOk >= 6 && vertexPaceIntervalMs > 900) {
-    vertexPaceIntervalMs = Math.max(900, Math.round(vertexPaceIntervalMs * 0.9));
+  const floorMs = Math.max(900, Number(process.env.ALLOFLOW_VERTEX_TTS_MIN_INTERVAL_MS) || 1200);
+  if (vertexConsecutiveOk >= 8 && vertexPaceIntervalMs > floorMs) {
+    vertexPaceIntervalMs = Math.max(floorMs, Math.round(vertexPaceIntervalMs * 0.92));
     vertexConsecutiveOk = 0;
   }
 }
 
 function recordVertexGlobalCooldown(ms) {
   vertexConsecutiveOk = 0;
-  vertexPaceIntervalMs = Math.min(3500, Math.round(vertexPaceIntervalMs * 1.25));
+  vertexPaceIntervalMs = Math.min(4000, Math.round(vertexPaceIntervalMs * 1.25));
   const until = Date.now() + Math.max(3000, Math.min(60000, Number(ms) || 15000));
   if (until > vertexPacerNextAllowedMs) vertexPacerNextAllowedMs = until;
+  if (until > readSharedNextAllowed()) writeSharedNextAllowed(until);
 }
 
 async function synthesizeVertexGeminiWav(sa, clip) {
@@ -560,7 +716,7 @@ async function synthesizeVertexGeminiWav(sa, clip) {
       },
     };
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(new Error('Vertex Gemini TTS request timed out')), 60000);
+    const timer = setTimeout(() => controller.abort(new Error('Vertex Gemini TTS request timed out')), 90000);
     try {
       const res = await fetch(url, {
         method: 'POST',
@@ -589,7 +745,9 @@ async function synthesizeVertexGeminiWav(sa, clip) {
       const parts = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
       const audioPart = parts.find((p) => p && p.inlineData && typeof p.inlineData.data === 'string' && p.inlineData.data);
       if (!audioPart) {
-        const err = new Error('Vertex Gemini TTS returned no audio inlineData.');
+        const fin = (data && data.candidates && data.candidates[0] && data.candidates[0].finishReason) || (data && data.promptFeedback && data.promptFeedback.blockReason) || 'unknown';
+        const txtPart = parts.find((p) => p && typeof p.text === 'string' && p.text);
+        const err = new Error(`Vertex Gemini TTS returned no audio inlineData (finishReason=${fin}${txtPart ? ', text=' + txtPart.text.slice(0, 60) : ''}).`);
         err.code = 'NO_AUDIO';
         throw err;
       }
@@ -609,16 +767,24 @@ async function synthesizeVertexGeminiWav(sa, clip) {
 
   let lastErr = null;
   for (let attempt = 1; attempt <= 16; attempt += 1) {
-    // Gemini TTS speaks the input text directly in natural Somali without reading English prefixes aloud.
-    const promptText = (attempt >= 4 && lastErr && lastErr.code === 'NO_AUDIO')
-      ? `${clip.text} `
-      : clip.text;
+    // Gemini TTS speaks the input text directly; on repeated NO_AUDIO, vary punctuation/casing or add a neutral read-aloud cue.
+    let promptText = clip.text;
+    if (lastErr && lastErr.code === 'NO_AUDIO') {
+      const cap = clip.text ? clip.text[0].toUpperCase() + clip.text.slice(1) : clip.text;
+      if (attempt === 2) promptText = cap;
+      else if (attempt === 3) promptText = cap.replace(/\.\s+/, ' — ');
+      else if (attempt === 4) promptText = `Read the following sentence aloud:\n${cap}`;
+      else if (attempt >= 5) promptText = `Speak this educational glossary entry clearly:\n${cap.replace(/\.\s+/, ': ')}`;
+    }
     try {
       return await requestOnce(promptText);
     } catch (err) {
       lastErr = err;
       const status = err && err.status;
       const msg = String((err && err.message) || err);
+      if (err && err.code === 'NO_AUDIO') {
+        console.warn(`  [WARN] ${clip.audioId} attempt ${attempt}/16: ${msg}`);
+      }
       const retryable =
         status === 429 ||
         status === 500 ||
@@ -626,7 +792,8 @@ async function synthesizeVertexGeminiWav(sa, clip) {
         status === 503 ||
         status === 504 ||
         (err && err.code === 'NO_AUDIO') ||
-        /timeout|aborted|ECONNRESET|ETIMEDOUT|EAI_AGAIN|socket|fetch failed|terminated/i.test(msg);
+        (err && err.name === 'AbortError') ||
+        /timeout|timed out|aborted|ECONNRESET|ETIMEDOUT|EAI_AGAIN|socket|fetch failed|terminated/i.test(msg);
       if (!retryable || attempt >= 16) {
         throw err;
       }
@@ -648,34 +815,48 @@ async function synthesizeVertexGeminiWav(sa, clip) {
 async function encodeNormalizedMp3(wavBuf, tmpDir, audioId) {
   const inWav = path.join(tmpDir, `${audioId}.wav`);
   const outMp3 = path.join(tmpDir, `${audioId}.mp3`);
-  fs.writeFileSync(inWav, wavBuf);
-  try {
-    await execFileAsync(
-      'ffmpeg',
-      [
-        '-y',
-        '-loglevel', 'error',
-        '-nostdin',
-        '-i', inWav,
-        '-af', LOUDNORM_FILTER,
-        '-map_metadata', '-1',
-        '-id3v2_version', '0',
-        '-ac', '1',
-        '-ar', String(SAMPLE_RATE),
-        '-codec:a', 'libmp3lame',
-        '-b:a', BITRATE,
-        outMp3,
-      ],
-      { windowsHide: true, maxBuffer: 4 * 1024 * 1024 }
-    );
-    const mp3Buf = fs.readFileSync(outMp3);
-    if (!isValidMp3Buffer(mp3Buf)) {
-      throw new Error(`Encoded MP3 failed validity check for ${audioId} (${mp3Buf.length} bytes).`);
+  for (let attempt = 1; attempt <= 3; attempt += 1) {
+    try {
+      fs.mkdirSync(tmpDir, { recursive: true });
+      fs.writeFileSync(inWav, wavBuf);
+      await execFileAsync(
+        'ffmpeg',
+        [
+          '-y',
+          '-loglevel', 'error',
+          '-nostdin',
+          '-i', inWav,
+          '-af', LOUDNORM_FILTER,
+          '-map_metadata', '-1',
+          '-id3v2_version', '0',
+          '-ac', '1',
+          '-ar', String(SAMPLE_RATE),
+          '-codec:a', 'libmp3lame',
+          '-b:a', BITRATE,
+          outMp3,
+        ],
+        { windowsHide: true, maxBuffer: 4 * 1024 * 1024 }
+      );
+      const mp3Buf = fs.readFileSync(outMp3);
+      if (!isValidMp3Buffer(mp3Buf)) {
+        throw new Error(`Encoded MP3 failed validity check for ${audioId} (${mp3Buf.length} bytes).`);
+      }
+      return mp3Buf;
+    } catch (err) {
+      const msg = String((err && err.message) || err);
+      const isNoSpace = (err && err.code === 'ENOSPC') || /No space left on device|ENOSPC/i.test(msg);
+      try { fs.unlinkSync(inWav); } catch (_) {}
+      try { fs.unlinkSync(outMp3); } catch (_) {}
+      if (isNoSpace && attempt < 3) {
+        console.warn(`  [WARN] Temporary disk-full during ffmpeg for ${audioId} (attempt ${attempt}/3) — retrying in 15s...`);
+        await sleep(15000);
+        continue;
+      }
+      throw err;
+    } finally {
+      try { fs.unlinkSync(inWav); } catch (_) {}
+      try { fs.unlinkSync(outMp3); } catch (_) {}
     }
-    return mp3Buf;
-  } finally {
-    try { fs.unlinkSync(inWav); } catch (_) {}
-    try { fs.unlinkSync(outMp3); } catch (_) {}
   }
 }
 
@@ -692,6 +873,7 @@ function buildManifestObject(catalog, clipMetaMap) {
   const clipsObj = {};
   const byArticle = {};
   const categoryCounts = {};
+  const sectionCounts = {};
   let totalBytes = 0;
   const voices = new Set();
 
@@ -699,11 +881,13 @@ function buildManifestObject(catalog, clipMetaMap) {
     const meta = clipMetaMap.get(clip.audioId);
     if (!meta) continue;
     const actualVoice = meta.voice || clip.voice;
+    const sec = clip.section || 't0';
     clipsObj[clip.audioId] = {
       file: clip.file,
-      articleId: clip.articleId,
+      articleId: clip.articleId || null,
       category: clip.category,
       lang: clip.lang,
+      section: sec,
       languageCode: clip.languageCode,
       voice: actualVoice,
       textSha256: clip.textSha256,
@@ -711,24 +895,31 @@ function buildManifestObject(catalog, clipMetaMap) {
       bytes: meta.bytes,
       sha256: meta.sha256,
     };
-    if (!byArticle[clip.articleId]) {
-      byArticle[clip.articleId] = [];
-      categoryCounts[clip.category] = (categoryCounts[clip.category] || 0) + 1;
+    if (clip.articleId) {
+      if (!byArticle[clip.articleId]) {
+        byArticle[clip.articleId] = [];
+        categoryCounts[clip.category] = (categoryCounts[clip.category] || 0) + 1;
+      }
+      if (sec === 't0' && !byArticle[clip.articleId].includes(clip.lang)) {
+        byArticle[clip.articleId].push(clip.lang);
+      }
     }
-    byArticle[clip.articleId].push(clip.lang);
+    sectionCounts[sec] = (sectionCounts[sec] || 0) + 1;
     totalBytes += meta.bytes;
     voices.add(actualVoice);
   }
 
+  const completedSections = ALL_SECTIONS.filter((sec) => (sectionCounts[sec] || 0) === EXPECTED_OVERVIEW_CLIP_COUNT);
+  const hasCategoryAudio = (sectionCounts.cat || 0) === EXPECTED_CATEGORY_CLIP_COUNT;
+
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     generator: 'dev-tools/build_allopedia_audio.cjs',
-    provider: 'google-cloud-tts+vertex-gemini',
+    provider: 'vertex-gemini',
     providers: {
-      'en,es,fr,pt,ar': 'google-cloud-tts (Chirp3-HD)',
-      so: `vertex-gemini (${VERTEX_TTS_MODEL})`,
+      'en,es,fr,pt,ar,so': `vertex-gemini (${VERTEX_TTS_MODEL})`,
     },
-    voiceTier: 'Chirp3-HD + Gemini-3.8-Flash-TTS',
+    voiceTier: 'Gemini-3.8-Flash-TTS',
     audioFormat: {
       codec: 'mp3',
       bitrate: BITRATE,
@@ -739,6 +930,10 @@ function buildManifestObject(catalog, clipMetaMap) {
     generatedAt: new Date().toISOString(),
     supportedLanguages: [...SUPPORTED_LANGS],
     unsupportedLanguages: { ...UNSUPPORTED_LANGS },
+    sections: completedSections,
+    hasCategoryAudio,
+    categories: [...ALL_CATEGORIES],
+    sectionCounts,
     articleIds: [...ALL_ARTICLE_IDS],
     categoryCounts,
     clipCount: Object.keys(clipsObj).length,
@@ -876,37 +1071,75 @@ function runCheck(catalog) {
   );
 }
 
-async function runGenerate(catalog, { force = false, concurrency = CONCURRENCY, mirror = true } = {}) {
+async function runGenerate(fullCatalog, { force = false, concurrency = CONCURRENCY, mirror = true, targetSections = null } = {}) {
   fs.mkdirSync(AUDIO_DIR, { recursive: true });
   const existingManifest = readExistingManifest();
   const clipMetaMap = new Map();
+  const targetSectionSet = new Set(Array.isArray(targetSections) && targetSections.length ? targetSections : SYNTH_SECTION_ORDER);
   const toGenerate = [];
 
-  for (const clip of catalog) {
+  for (const clip of fullCatalog) {
     const mp3Path = path.join(AUDIO_DIR, clip.file);
     const prev = existingManifest && existingManifest.clips && existingManifest.clips[clip.audioId];
-    if (!force && prev && prev.sourceHash === clip.sourceHash && fs.existsSync(mp3Path)) {
+    const inTarget = targetSectionSet.has(clip.section);
+    if (fs.existsSync(mp3Path)) {
       const buf = fs.readFileSync(mp3Path);
       const actualSha = sha256Hex(buf);
-      if (isValidMp3Buffer(buf) && prev.sha256 === actualSha && prev.bytes === buf.length) {
-        clipMetaMap.set(clip.audioId, {
-          bytes: buf.length,
-          sha256: actualSha,
-          voice: prev.voice || clip.voice,
-          sourceHash: prev.sourceHash,
-          cached: true,
-        });
-        continue;
+      if (isValidMp3Buffer(buf)) {
+        if (prev && prev.sha256 === actualSha && prev.bytes === buf.length) {
+          clipMetaMap.set(clip.audioId, {
+            bytes: buf.length,
+            sha256: actualSha,
+            voice: prev.voice || clip.voice,
+            sourceHash: prev.sourceHash,
+            cached: true,
+          });
+          if (!inTarget || (!force && prev.sourceHash === clip.sourceHash)) {
+            continue;
+          }
+        } else if (!prev && !force && clip.section !== 't0') {
+          // Recover valid newly-synthesized non-t0 MP3s written right before an interrupted run.
+          clipMetaMap.set(clip.audioId, {
+            bytes: buf.length,
+            sha256: actualSha,
+            voice: clip.voice,
+            sourceHash: clip.sourceHash,
+            cached: true,
+          });
+          continue;
+        } else if (!prev && clip.section === 't0') {
+          // Preserve existing valid on-disk t0 clip in manifest until its Gemini upgrade completes.
+          clipMetaMap.set(clip.audioId, {
+            bytes: buf.length,
+            sha256: actualSha,
+            voice: clip.voice,
+            sourceHash: 'legacy-on-disk-t0',
+            cached: true,
+          });
+        }
       }
     }
-    toGenerate.push(clip);
+    if (inTarget) toGenerate.push(clip);
   }
 
+  // Synthesize in preferred section order (Tabs 1–4 -> Glossary -> Activity -> Tab 0 upgrade last)
+  const orderIdx = (sec) => {
+    const i = SYNTH_SECTION_ORDER.indexOf(sec);
+    return i >= 0 ? i : 99;
+  };
+  toGenerate.sort((a, b) => orderIdx(a.section) - orderIdx(b.section));
+
   console.log(
-    `AlloPedia Audio Build: ${catalog.length} total clips (${ALL_ARTICLE_IDS.length} articles × ${SUPPORTED_LANGS.length} langs) | ` +
+    `AlloPedia Audio Build: ${fullCatalog.length} catalog clips (${ALL_ARTICLE_IDS.length} articles × ${SUPPORTED_LANGS.length} langs × ${ALL_SECTIONS.length} sections) | ` +
     `${clipMetaMap.size} valid cached | ${toGenerate.length} to synthesize ` +
-    `(bitrate=${BITRATE}, concurrency=${concurrency})`
+    `(sections=[${[...targetSectionSet].join(',')}], bitrate=${BITRATE}, concurrency=${concurrency})`
   );
+
+  const flushManifest = () => {
+    const partialManifest = buildManifestObject(fullCatalog, clipMetaMap);
+    writeAtomic(MANIFEST_PATH, JSON.stringify(partialManifest, null, 2) + '\n');
+    return partialManifest;
+  };
 
   if (toGenerate.length > 0) {
     const sa = loadServiceAccount();
@@ -917,6 +1150,12 @@ async function runGenerate(catalog, { force = false, concurrency = CONCURRENCY, 
     let cursor = 0;
     let completed = 0;
     const t0 = Date.now();
+    const onSignal = () => {
+      try { flushManifest(); } catch (_) {}
+      process.exit(130);
+    };
+    process.once('SIGINT', onSignal);
+    process.once('SIGTERM', onSignal);
 
     try {
       async function worker() {
@@ -949,12 +1188,13 @@ async function runGenerate(catalog, { force = false, concurrency = CONCURRENCY, 
             cached: false,
           });
           completed += 1;
-          // Persist progress after every completed clip so interrupted runs resume cleanly
-          const partialManifest = buildManifestObject(catalog, clipMetaMap);
-          writeAtomic(MANIFEST_PATH, JSON.stringify(partialManifest, null, 2) + '\n');
-          if (completed === 1 || completed % 10 === 0 || completed === toGenerate.length) {
+          if (completed % 10 === 0 || completed === toGenerate.length) {
+            flushManifest();
+          }
+          if (completed === 1 || completed % 20 === 0 || completed === toGenerate.length) {
             const elapsedSec = ((Date.now() - t0) / 1000).toFixed(1);
-            console.log(`  [${completed}/${toGenerate.length}] ${clip.audioId} (${chosenVoice}, ${(mp3Buf.length / 1024).toFixed(1)} KB, ${elapsedSec}s)`);
+            const rate = (completed / Math.max(0.1, (Date.now() - t0) / 1000)).toFixed(2);
+            console.log(`  [${completed}/${toGenerate.length}] ${clip.audioId} (${chosenVoice}, ${(mp3Buf.length / 1024).toFixed(1)} KB, ${elapsedSec}s, ${rate}/s)`);
           }
         }
       }
@@ -962,30 +1202,44 @@ async function runGenerate(catalog, { force = false, concurrency = CONCURRENCY, 
       const workerCount = Math.min(Math.max(1, concurrency), toGenerate.length);
       await Promise.all(Array.from({ length: workerCount }, () => worker()));
     } finally {
+      process.removeListener('SIGINT', onSignal);
+      process.removeListener('SIGTERM', onSignal);
+      try { flushManifest(); } catch (_) {}
       try { fs.rmSync(tmpDir, { recursive: true, force: true }); } catch (_) {}
     }
   }
 
-  const finalManifest = buildManifestObject(catalog, clipMetaMap);
-  writeAtomic(MANIFEST_PATH, JSON.stringify(finalManifest, null, 2) + '\n');
+  const finalManifest = flushManifest();
 
   if (mirror) {
-    mirrorAudioDeliverables(catalog);
+    const presentClips = fullCatalog.filter((c) => clipMetaMap.has(c.audioId));
+    mirrorAudioDeliverables(presentClips);
   }
 
   const totalMB = (finalManifest.totalBytes / (1024 * 1024)).toFixed(2);
-  console.log(`Done: ${finalManifest.clipCount} clips (${totalMB} MB), ${finalManifest.voicesUsed.length} voices`);
+  console.log(`Done: ${finalManifest.clipCount} clips (${totalMB} MB), sections=[${(finalManifest.sections || []).join(',')}], ${finalManifest.voicesUsed.length} voices`);
 }
 
 function parseArgs(argv) {
-  const opts = { check: false, mirrorOnly: false, force: false, mirror: true, concurrency: CONCURRENCY };
+  const opts = { check: false, mirrorOnly: false, force: false, mirror: true, concurrency: CONCURRENCY, targetSections: null };
   for (let i = 0; i < argv.length; i += 1) {
     const a = argv[i];
     if (a === '--check') opts.check = true;
     else if (a === '--mirror') opts.mirrorOnly = true;
     else if (a === '--force') opts.force = true;
     else if (a === '--no-mirror') opts.mirror = false;
-    else if (a === '--concurrency' && argv[i + 1]) {
+    else if (a === '--sections' && argv[i + 1]) {
+      const raw = String(argv[i + 1]).trim();
+      const validTokens = [...ALL_SECTIONS, 'cat'];
+      const expanded = raw === 'tabs' ? ['t1', 't2', 't3', 't4']
+        : raw === 'glossary' ? ['g0', 'g1', 'g2']
+        : raw === 'activity' ? ['act']
+        : raw === 'titles' ? ['cat', 'title']
+        : raw === 'all' ? [...ALL_SECTIONS, 'cat']
+        : raw.split(',').map((s) => s.trim()).filter((s) => validTokens.includes(s));
+      if (expanded.length) opts.targetSections = expanded;
+      i += 1;
+    } else if (a === '--concurrency' && argv[i + 1]) {
       const n = Number(argv[i + 1]);
       if (Number.isInteger(n) && n >= 1 && n <= 8) opts.concurrency = n;
       i += 1;
@@ -1002,7 +1256,11 @@ async function main() {
     return;
   }
   if (opts.mirrorOnly) {
-    mirrorAudioDeliverables(catalog);
+    const manifest = readExistingManifest();
+    const present = manifest && manifest.clips
+      ? catalog.filter((c) => Boolean(manifest.clips[c.audioId]))
+      : catalog;
+    mirrorAudioDeliverables(present);
     return;
   }
   await runGenerate(catalog, opts);
@@ -1022,8 +1280,13 @@ module.exports = {
   buildClipCatalog,
   ALL_ARTICLE_IDS,
   CORE_ARTICLE_IDS,
+  ALL_CATEGORIES,
+  ALL_SECTIONS,
   SUPPORTED_LANGS,
   UNSUPPORTED_LANGS,
+  EXPECTED_OVERVIEW_CLIP_COUNT,
+  EXPECTED_CATEGORY_CLIP_COUNT,
+  EXPECTED_ARTICLE_CLIP_COUNT,
   EXPECTED_CLIP_COUNT,
   CONCURRENCY,
   BITRATE,

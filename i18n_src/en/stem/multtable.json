@@ -1173,6 +1173,9 @@
     "dist_card_split": "Distributive Parts",
     "dist_card_ratio": "Ratio vs Baseline",
     "dist_twin_tag": "Commutative twin",
-    "dist_no_base": "Freeze baseline to test"
+    "dist_no_base": "Freeze baseline to test",
+    "print_sheet_btn": "🖨️ Lab Sheet",
+    "print_sheet_aria": "Download printable Multiplication Table lab sheet (.html)",
+    "print_sheet_sr": "Downloaded printable Multiplication Table lab sheet."
   }
 }

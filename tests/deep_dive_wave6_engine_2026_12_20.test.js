@@ -123,9 +123,12 @@ describe('Wave 6 engine wiring & integrity coverage', () => {
 
   it('wires source masthead hook in remediation_headless_driver.cjs with ALLOFLOW_DISABLE_SOURCE_MASTHEAD=1 opt-out', () => {
     const driverSrc = fs.readFileSync(path.join(ROOT, 'desktop', 'mcp', 'remediation_headless_driver.cjs'), 'utf8');
+    const mastheadSrc = fs.readFileSync(path.join(ROOT, 'desktop', 'mcp', 'source_masthead_extractor.cjs'), 'utf8');
     expect(driverSrc).toContain("require('./source_masthead_extractor.cjs')");
     expect(driverSrc).toContain("process.env.ALLOFLOW_DISABLE_SOURCE_MASTHEAD !== '1'");
-    expect(driverSrc).toContain('extractMastheadFn: SourceMasthead.extractPage1MastheadFn.toString()');
-    expect(driverSrc).toContain('applyMastheadFn: SourceMasthead.applySourceMastheadToHtml.toString()');
+    expect(driverSrc).toContain('SourceMasthead.preparePageMasthead(page,');
+    expect(driverSrc).toContain('window.__mcpApplySourceMasthead(workingHtml)');
+    expect(mastheadSrc).toContain('page.evaluate(extractPage1MastheadFn, input)');
+    expect(mastheadSrc).toContain("page.exposeFunction('__mcpApplySourceMasthead', html => applySourceMastheadToHtml(html, image))");
   });
 });

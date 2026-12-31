@@ -615,13 +615,21 @@ a.stem-host-btn {
 #stem-standalone-root[data-tool-id="opticsLab"] [data-op-tab-value][aria-selected="false"] {
   color: #7dd3fc !important;
 }
+#stem-standalone-root[data-tool-id="opticsLab"]:not([data-stem-theme="contrast"]) .opticslab-tool-shell .op-topic-shortcuts-expand {
+  color: #7dd3fc !important;
+}
 
 #stem-standalone-root[data-tool-id="magnetism"] {
   --allo-stem-text-soft: #cbd5e1;
 }
 
-:root:not(.theme-dark):not(.theme-contrast):not([data-theme="dark"]):not([data-theme="contrast"]):not([data-udl-hc="1"]) #stem-standalone-root[data-tool-id="magnetism"] .mag-field-station > div:nth-child(4) > div {
+#stem-standalone-root[data-tool-id="magnetism"]:not([data-stem-theme="dark"]):not([data-stem-theme="contrast"]) .mag-field-station > div:nth-child(4) > div {
   color: #334155 !important;
+}
+.theme-contrast #stem-standalone-root[data-tool-id="magnetism"] .mag-field-station > div:nth-child(4) > div,
+[data-theme="contrast"] #stem-standalone-root[data-tool-id="magnetism"] .mag-field-station > div:nth-child(4) > div,
+[data-udl-hc="1"] #stem-standalone-root[data-tool-id="magnetism"] .mag-field-station > div:nth-child(4) > div {
+  color: #ffffff !important;
 }
 
 .stem-standalone-loading {
@@ -731,6 +739,22 @@ body.packets-focus-mode .stem-footer-note {
 [data-theme="dark"] #stem-standalone-root[data-tool-id="calculus"] .calculus-shell :is(.text-emerald-500, .text-emerald-600) {
   color: #6ee7b7 !important;
 }
+.theme-dark #stem-standalone-root[data-tool-id="calculus"] .calculus-shell,
+[data-theme="dark"] #stem-standalone-root[data-tool-id="calculus"] .calculus-shell {
+  background-color: #0f172a !important;
+  color: #f8fafc !important;
+}
+.theme-dark #stem-standalone-root[data-tool-id="calculus"] details[data-calculus-presets="true"],
+[data-theme="dark"] #stem-standalone-root[data-tool-id="calculus"] details[data-calculus-presets="true"] {
+  background-color: #1e293b !important;
+  border-color: #475569 !important;
+  color: #f8fafc !important;
+}
+.theme-dark #stem-standalone-root[data-tool-id="calculus"] .calculus-shell button.underline,
+[data-theme="dark"] #stem-standalone-root[data-tool-id="calculus"] .calculus-shell button.underline {
+  background-color: transparent !important;
+  color: #e2e8f0 !important;
+}
 
 /* Punnett Square / Genetics Lab Dark & High-Contrast header & hero banner fixes:
    overrides inline white #ffffff fills so title, subtitle, and Punnett Cross banner achieve >= 9:1. */
@@ -762,6 +786,30 @@ body.packets-focus-mode .stem-footer-note {
 .theme-dark #stem-standalone-root[data-tool-id="punnett"] [data-punnett-shell="hero"] p,
 [data-theme="dark"] #stem-standalone-root[data-tool-id="punnett"] [data-punnett-shell="hero"] p {
   color: #e2e8f0 !important;
+}
+.theme-dark #stem-standalone-root[data-tool-id="punnett"] :is(select, input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea),
+[data-theme="dark"] #stem-standalone-root[data-tool-id="punnett"] :is(select, input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea) {
+  background-color: #0f172a !important;
+  color: #f8fafc !important;
+  border-color: #64748b !important;
+}
+.theme-dark #stem-standalone-root[data-tool-id="punnett"] [aria-live="polite"][style*="238, 242, 255"],
+[data-theme="dark"] #stem-standalone-root[data-tool-id="punnett"] [aria-live="polite"][style*="238, 242, 255"] {
+  background: #1e1b4b !important;
+  border-color: #6366f1 !important;
+  color: #f8fafc !important;
+}
+.theme-dark #stem-standalone-root[data-tool-id="punnett"] [aria-live="polite"][style*="238, 242, 255"] p,
+[data-theme="dark"] #stem-standalone-root[data-tool-id="punnett"] [aria-live="polite"][style*="238, 242, 255"] p {
+  color: #f8fafc !important;
+}
+.theme-dark #stem-standalone-root[data-tool-id="punnett"] [aria-live="polite"][style*="238, 242, 255"] .text-indigo-700,
+[data-theme="dark"] #stem-standalone-root[data-tool-id="punnett"] [aria-live="polite"][style*="238, 242, 255"] .text-indigo-700 {
+  color: #c7d2fe !important;
+}
+.theme-dark #stem-standalone-root[data-tool-id="punnett"] .punnett-disclosure summary,
+[data-theme="dark"] #stem-standalone-root[data-tool-id="punnett"] .punnett-disclosure summary {
+  color: #ddd6fe !important;
 }
 .theme-contrast #stem-standalone-root[data-tool-id="punnett"] .punnett-topbar,
 .theme-contrast #stem-standalone-root[data-tool-id="punnett"] [data-punnett-shell="hero"],
@@ -887,6 +935,30 @@ body.packets-focus-mode .stem-footer-note {
   border-color: #475569 !important;
   color: #f8fafc !important;
 }
+.theme-dark #stem-standalone-root[data-tool-id="dnaLab"] [data-dna-tool] :is([data-dna-recommendation], [data-dna-guided], .bg-white\/60, .bg-white\/70, .bg-white\/80, .bg-white\/90, .bg-indigo-50\/60, .bg-violet-50\/60),
+[data-theme="dark"] #stem-standalone-root[data-tool-id="dnaLab"] [data-dna-tool] :is([data-dna-recommendation], [data-dna-guided], .bg-white\/60, .bg-white\/70, .bg-white\/80, .bg-white\/90, .bg-indigo-50\/60, .bg-violet-50\/60) {
+  background-color: #1e293b !important;
+  color: #f8fafc !important;
+}
+.theme-dark #stem-standalone-root[data-tool-id="dnaLab"] [data-dna-tool] :is([data-dna-recommendation], [data-dna-guided], [data-dna-scenario-steps]) .text-slate-500,
+[data-theme="dark"] #stem-standalone-root[data-tool-id="dnaLab"] [data-dna-tool] :is([data-dna-recommendation], [data-dna-guided], [data-dna-scenario-steps]) .text-slate-500 {
+  color: #cbd5e1 !important;
+}
+.theme-dark #stem-standalone-root[data-tool-id="dnaLab"] .dna-reference-library,
+[data-theme="dark"] #stem-standalone-root[data-tool-id="dnaLab"] .dna-reference-library {
+  background-color: #1e293b !important;
+  border-color: #475569 !important;
+  color: #f8fafc !important;
+}
+.theme-dark #stem-standalone-root[data-tool-id="dnaLab"] #dna-reference-summary,
+[data-theme="dark"] #stem-standalone-root[data-tool-id="dnaLab"] #dna-reference-summary {
+  background-color: #1e293b !important;
+  color: #f8fafc !important;
+}
+.theme-dark #stem-standalone-root[data-tool-id="dnaLab"] #dna-reference-summary-note,
+[data-theme="dark"] #stem-standalone-root[data-tool-id="dnaLab"] #dna-reference-summary-note {
+  color: #cbd5e1 !important;
+}
 
 .theme-contrast #stem-standalone-root[data-tool-id="dnaLab"] .dna-command-header,
 .theme-contrast #stem-standalone-root[data-tool-id="dnaLab"] .dna-grade-bar,
@@ -923,6 +995,23 @@ body.packets-focus-mode .stem-footer-note {
   background: #fbbf24 !important;
   color: #000000 !important;
   border-color: #ffffff !important;
+}
+
+/* Shared standalone STEM Dark Mode CSS tokens (ensures GraphCalc --gc-panel/--gc-deeper and
+   Algebra CAS / graph-access helpers resolve to dark surfaces whenever OS or UDL dark mode is active). */
+.theme-dark #stem-standalone-root,
+[data-theme="dark"] #stem-standalone-root {
+  --allo-stem-canvas: #0f172a;
+  --allo-stem-panel: #1e293b;
+  --allo-stem-deeper: #0f172a;
+  --allo-stem-border: #475569;
+  --allo-stem-accent: #a5b4fc;
+  --allo-stem-text: #f8fafc;
+  --allo-stem-text-soft: #cbd5e1;
+}
+.theme-dark .stem-standalone-stage #stem-standalone-root :is([data-graph-access-point="true"], [data-graph-access-point="true"] *, [id$="-help"]),
+[data-theme="dark"] .stem-standalone-stage #stem-standalone-root :is([data-graph-access-point="true"], [data-graph-access-point="true"] *, [id$="-help"]) {
+  color: #e2e8f0 !important;
 }
 
 /* Algebra CAS Lab Dark & High-Contrast CSS token & control overrides */
@@ -967,17 +1056,13 @@ body.packets-focus-mode .stem-footer-note {
   border-color: #fbbf24;
 }
 
-/* Shared standalone STEM Dark & High-Contrast token bridge (Graphing Calculator, Calculus, DNA, Genetics, Magnetism) */
-.theme-dark #stem-standalone-root,
-[data-theme="dark"] #stem-standalone-root {
-  --allo-stem-canvas: #0f172a;
-  --allo-stem-panel: #1e293b;
-  --allo-stem-deeper: #0b1120;
-  --allo-stem-border: #475569;
-  --allo-stem-accent: #a5b4fc;
-  --allo-stem-text: #f8fafc;
-  --allo-stem-text-soft: #cbd5e1;
+/* High-Contrast inline-style safety for graph-access & magnetism cards */
+.theme-contrast .stem-standalone-stage #stem-standalone-root :is([data-graph-access-point="true"], [id$="-help"], .mag-field-station, .mag-field-station div, .mag-field-station span, .mag-field-station p),
+[data-theme="contrast"] .stem-standalone-stage #stem-standalone-root :is([data-graph-access-point="true"], [id$="-help"], .mag-field-station, .mag-field-station div, .mag-field-station span, .mag-field-station p),
+[data-udl-hc="1"] .stem-standalone-stage #stem-standalone-root :is([data-graph-access-point="true"], [id$="-help"], .mag-field-station, .mag-field-station div, .mag-field-station span, .mag-field-station p) {
+  color: #ffffff !important;
 }
+
 .theme-contrast #stem-standalone-root,
 [data-theme="contrast"] #stem-standalone-root,
 [data-udl-hc="1"] #stem-standalone-root {
@@ -1222,4 +1307,19 @@ body.packets-focus-mode .stem-footer-note {
   background: #fbf6ea;
   color: #231a0f;
   border-color: #c8b698;
+}
+
+.stem-host-bar :focus-visible,
+.stem-host-more-panel :focus-visible,
+.stem-dialog :focus-visible {
+  outline: 3px solid #1d4ed8;
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

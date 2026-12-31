@@ -7456,7 +7456,7 @@ if (!safetyChecked) {
     return React.createElement("div", {
       "data-titration-cvd-legend": "1",
       role: "note",
-      "aria-label": __alloT('stem.titration.cvd_legend_aria', 'Okabe-Ito colorblind-safe pH indicator key with numeric and pattern cues'),
+      "aria-label": __alloT('stem.titration.cvd_legend_aria', "Okabe-Ito colorblind-safe pH indicator key with numeric and pattern cues"),
       className: "flex flex-wrap items-center gap-1.5 mt-2 px-3 py-2 rounded-xl border border-sky-400/50 bg-slate-950/80 text-xs"
     },
       React.createElement("span", { className: "font-black text-sky-200 mr-1" },
@@ -7473,7 +7473,7 @@ if (!safetyChecked) {
   return React.createElement("div", {
     "data-titration-instance": "safety",
     "data-cvd-palette": titrCvdSafe ? "okabe-ito" : "standard",
-    className: "space-y-2 w-full max-w-full overflow-x-hidden mx-auto",
+    className: "space-y-2 w-full mx-auto",
     // The drill countdown is a window-level setInterval started and stopped DURING
     // render. That is fine while the gate keeps rendering, and a leak the moment it
     // stops: start a drill, navigate to another tool, and nothing ever runs the stop
@@ -8082,7 +8082,7 @@ function renderTitrationTopic() {
 return React.createElement("div", {
   id: "titration-lab-root", "data-titration-instance": "lab",
   "data-cvd-palette": titrCvdSafe ? "okabe-ito" : "standard",
-  className: "space-y-3 max-w-5xl max-w-full overflow-x-hidden mx-auto",
+  className: "space-y-4 max-w-5xl mx-auto",
   style: { animation:'safetyFadeUp 0.4s ease' },
   role: "region",
   "aria-label": __alloT('stem.titration.titration_lab_keyboard_shortcuts_1_thr', "Titration Lab. Keyboard shortcuts: 1 through 6 switch tabs."),
@@ -8226,7 +8226,7 @@ return React.createElement("div", {
 
   React.createElement("div", {
 
-    className: "titr-heading rounded-2xl p-3.5 border shadow-lg",
+    className: "titr-heading rounded-2xl p-5 border shadow-lg",
 
     style: Object.assign({}, glass, { background: 'linear-gradient(135deg, #021a2b 0%, #0a2540 50%, #0c1e35 100%)', borderColor: 'rgba(6,182,212,0.32)' })
 
@@ -8339,7 +8339,7 @@ return React.createElement("div", {
       return React.createElement("div", {
         "data-titration-cvd-legend": "1",
         role: "note",
-        "aria-label": __alloT('stem.titration.cvd_legend_aria', 'Okabe-Ito colorblind-safe pH indicator key with numeric and pattern cues'),
+        "aria-label": __alloT('stem.titration.cvd_legend_aria', "Okabe-Ito colorblind-safe pH indicator key with numeric and pattern cues"),
         className: "flex flex-wrap items-center gap-1.5 mt-3 pt-2.5 border-t border-sky-400/35 text-xs"
       },
         React.createElement("span", { className: "font-black text-sky-200 mr-1" },
@@ -9268,99 +9268,7 @@ return React.createElement("div", {
 
   ),
 
-  // ── Track 8: Stoichiometric Landmark & Buffer-Slope Proof Bench (Titrate tab only — never on Challenge) ──
-  labTab === 'titrate' && (function () {
-    var cb = (_safeOwnGet(d, '_curveBench', null) && typeof d._curveBench === 'object') ? d._curveBench : {};
-    var cBase = (cb.base && typeof cb.base === 'object') ? cb.base : null;
-    var spanMin = isPotentiometric ? 0.4 : 0;
-    var spanMax = isPotentiometric ? 1.6 : 14;
-    var xScale = function (v) { return 72 + Math.max(0, Math.min(1, (v - spanMin) / Math.max(0.01, spanMax - spanMin))) * 290; };
-    var vLow = Math.max(0, volumeAdded - 0.5);
-    var vHigh = Math.min(150, volumeAdded + 0.5);
-    var localSlope = (yAxis.at(vHigh) - yAxis.at(vLow)) / Math.max(0.01, vHigh - vLow);
-    var eqFrac = Veq > 0 ? (volumeAdded / Veq) : 0;
-    var dY = cBase ? (currentY - cBase.y) : 0;
-    var curX = xScale(currentY);
-    var baseX = cBase ? xScale(cBase.y) : null;
-    var winLoX = !isPotentiometric ? xScale(indicator.low) : null;
-    var winHiX = !isPotentiometric ? xScale(indicator.high) : null;
-    var halfV = +(Veq * 0.5).toFixed(1);
-    var nearV = +Math.max(0, Veq - 1).toFixed(1);
-    var eqV = +Veq.toFixed(1);
-    var pastV = +Math.min(150, Veq + 5).toFixed(1);
-    var freezeCurve = function () {
-      upd('_curveBench', Object.assign({}, cb, { base: { vol: volumeAdded, y: currentY, slope: localSlope, presetId: presetId } }));
-      if (typeof announceToSR === 'function') announceToSR('Frozen titration baseline at ' + volumeAdded.toFixed(1) + ' mL, ' + yAxis.readout(currentY) + yAxis.unit + '.');
-    };
-    var restoreCurve = function () {
-      if (!cBase) return;
-      updMulti({ volumeAdded: cBase.vol, _prevVolume: cBase.vol, additionAnimating: false, _curveBench: Object.assign({}, cb, { trial: null }) });
-      if (typeof announceToSR === 'function') announceToSR('Restored baseline titration volume ' + cBase.vol.toFixed(1) + ' mL.');
-    };
-    var clearCurve = function () { upd('_curveBench', {}); };
-    var jumpLandmark = function (id, targetV) {
-      updMulti({ volumeAdded: targetV, _prevVolume: targetV, additionAnimating: false, _curveBench: Object.assign({}, cb, { trial: id }) });
-      if (typeof announceToSR === 'function') announceToSR('Moved burette to ' + targetV.toFixed(1) + ' mL, ' + yAxis.readout(yAxis.at(targetV)) + yAxis.unit + '.');
-    };
-    var whyText = Math.abs(volumeAdded - eqV) <= 0.25
-      ? 'At equivalence (1.00 × Veq), moles of titrant match moles of analyte exactly — notice the steep local slope where one drop swings the signal.'
-      : Math.abs(volumeAdded - halfV) <= 0.4
-        ? 'At half-equivalence (0.50 × Veq), [HA] = [A⁻] maximizes buffer capacity and pins weak-acid pH to pKa (flat local slope).'
-        : volumeAdded > eqV + 0.25
-          ? 'Beyond equivalence (V > Veq), excess titrant controls the flask reading and the curve flattens again.'
-          : 'At 0.0 mL, only the analyte is in the flask. Freeze this point, then jump to Half-Equiv (½ Veq) and Equivalence (Veq) to compare slope and indicator change.';
-    var btnCls = function (active) {
-      return 'min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 ' +
-        (active ? 'bg-cyan-700 text-white border-cyan-400' : 'bg-slate-900/80 text-slate-100 border-slate-600 hover:bg-slate-800');
-    };
-    return React.createElement("section", {
-      "data-titr-curve-bench": "true",
-      "aria-label": "Stoichiometric landmark and buffer slope proof bench",
-      className: "rounded-2xl p-3.5 border space-y-2.5 max-w-full min-w-0",
-      style: Object.assign({}, glass, { background: 'rgba(8,28,44,0.88)', borderColor: 'rgba(56,189,248,0.38)' })
-    },
-      React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-2" },
-        React.createElement("div", { className: "text-sm font-black text-cyan-200" }, "\uD83E\uDDEA Stoichiometric landmark & buffer-slope proof"),
-        React.createElement("div", { className: "flex flex-wrap gap-1.5" },
-          React.createElement("button", { type: "button", "data-titr-curve-freeze": "true", onClick: freezeCurve, className: "min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-bold bg-cyan-700 text-white hover:bg-cyan-800 border border-cyan-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300" }, "\uD83D\uDCCC Freeze point"),
-          cBase && React.createElement("button", { type: "button", "data-titr-curve-restore": "true", onClick: restoreCurve, className: btnCls(false) }, "\u21BA Restore baseline"),
-          cBase && React.createElement("button", { type: "button", "data-titr-curve-clear": "true", onClick: clearCurve, className: btnCls(false) }, "Clear")
-        )
-      ),
-      React.createElement("div", { role: "group", "aria-label": "Stoichiometric titration landmarks", className: "flex flex-wrap gap-1.5" },
-        React.createElement("button", { type: "button", "data-titr-curve-trial": "initial", "aria-pressed": volumeAdded === 0 ? "true" : "false", onClick: function () { jumpLandmark('initial', 0); }, className: btnCls(volumeAdded === 0) }, "Initial (0 mL)"),
-        React.createElement("button", { type: "button", "data-titr-curve-trial": "half", "aria-pressed": Math.abs(volumeAdded - halfV) < 0.05 ? "true" : "false", onClick: function () { jumpLandmark('half', halfV); }, className: btnCls(Math.abs(volumeAdded - halfV) < 0.05) }, "Half-Equiv (\u00BD Veq)"),
-        React.createElement("button", { type: "button", "data-titr-curve-trial": "near", "aria-pressed": Math.abs(volumeAdded - nearV) < 0.05 ? "true" : "false", onClick: function () { jumpLandmark('near', nearV); }, className: btnCls(Math.abs(volumeAdded - nearV) < 0.05) }, "Near Jump (Veq \u2212 1)"),
-        React.createElement("button", { type: "button", "data-titr-curve-trial": "equiv", "aria-pressed": Math.abs(volumeAdded - eqV) < 0.05 ? "true" : "false", onClick: function () { jumpLandmark('equiv', eqV); }, className: btnCls(Math.abs(volumeAdded - eqV) < 0.05) }, "Equivalence (Veq)"),
-        React.createElement("button", { type: "button", "data-titr-curve-trial": "past", "aria-pressed": Math.abs(volumeAdded - pastV) < 0.05 ? "true" : "false", onClick: function () { jumpLandmark('past', pastV); }, className: btnCls(Math.abs(volumeAdded - pastV) < 0.05) }, "Past Equiv (+5 mL)")
-      ),
-      React.createElement("svg", { "data-titr-curve-svg": "true", viewBox: "0 0 460 66", role: "img", "aria-label": 'Titration readout meter at ' + volumeAdded.toFixed(1) + ' milliliters: ' + (isPotentiometric ? '' : 'pH ') + yAxis.readout(currentY) + yAxis.unit + ' with equivalence at ' + eqV.toFixed(1) + ' milliliters', style: { width: '100%', maxWidth: 580, height: 'auto', display: 'block', background: '#071422', borderRadius: 10, border: '1px solid #334155', forcedColorAdjust: 'none' } },
-        React.createElement("text", { x: 10, y: 23, fontSize: 11, fontWeight: 700, fill: "#7dd3fc" }, isPotentiometric ? "E (V)" : "pH 0–14"),
-        React.createElement("rect", { x: 72, y: 12, width: 290, height: 15, rx: 4, fill: "rgba(148,163,184,0.16)", stroke: "#475569", strokeWidth: 1 }),
-        !isPotentiometric && React.createElement("rect", { x: winLoX, y: 12, width: Math.max(4, winHiX - winLoX), height: 15, fill: "rgba(250,204,21,0.28)" }),
-        React.createElement("rect", { x: 72, y: 14, width: Math.max(6, Math.min(290, curX - 72)), height: 11, rx: 3, fill: "#38bdf8" }),
-        baseX != null && React.createElement("line", { x1: baseX, y1: 8, x2: baseX, y2: 31, stroke: "#fbbf24", strokeWidth: 2, strokeDasharray: "4 2" }),
-        React.createElement("text", { x: 370, y: 23, fontSize: 11, fontWeight: 800, fill: "#f8fafc" }, (isPotentiometric ? '' : 'pH ') + yAxis.readout(currentY) + yAxis.unit),
-        React.createElement("text", { x: 10, y: 52, fontSize: 10, fontWeight: 600, fill: "#cbd5e1" }, "Cyan: live pH \u00B7 Dashed gold: baseline \u00B7 Band: indicator range")
-      ),
-      React.createElement("div", { "data-titr-curve-delta": "true", className: "grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs" },
-        React.createElement("div", { className: "rounded-lg p-2.5 border border-slate-700 bg-slate-950/75" },
-          React.createElement("div", { className: "text-[10.5px] font-bold uppercase text-slate-400" }, "Volume & V / Veq"),
-          React.createElement("div", { className: "font-black font-mono text-white mt-0.5" }, cBase ? (cBase.vol.toFixed(1) + ' \u2192 ' + volumeAdded.toFixed(1) + ' mL') : (volumeAdded.toFixed(1) + ' mL')),
-          React.createElement("div", { className: "text-[11px] font-mono text-cyan-200 mt-0.5" }, eqFrac.toFixed(2) + ' \u00D7 Veq (' + eqV.toFixed(1) + ' mL)')
-        ),
-        React.createElement("div", { className: "rounded-lg p-2.5 border border-slate-700 bg-slate-950/75" },
-          React.createElement("div", { className: "text-[10.5px] font-bold uppercase text-slate-400" }, "Live readout & slope"),
-          React.createElement("div", { className: "font-black font-mono text-white mt-0.5" }, cBase ? (yAxis.readout(cBase.y) + ' \u2192 ' + yAxis.readout(currentY) + yAxis.unit) : ((isPotentiometric ? '' : 'pH ') + yAxis.readout(currentY) + yAxis.unit)),
-          React.createElement("div", { className: "text-[11px] font-mono text-amber-200 mt-0.5" }, (cBase ? ('\u0394 ' + (dY >= 0 ? '+' : '') + dY.toFixed(2) + ' \u00B7 ') : '') + 'slope ' + Math.abs(localSlope).toFixed(2) + '/mL')
-        ),
-        React.createElement("div", { className: "rounded-lg p-2.5 border border-slate-700 bg-slate-950/75" },
-          React.createElement("div", { className: "text-[10.5px] font-bold uppercase text-slate-400" }, "Stoichiometric region"),
-          React.createElement("div", { className: "text-slate-100 leading-snug mt-0.5" }, whyText)
-        )
-      )
-    );
-  })(),
+
 
   // ── Educational Panel ──
 
@@ -10455,10 +10363,11 @@ return React.createElement("div", {
             role: benchReady ? "img" : undefined,
             tabIndex: benchReady ? 0 : undefined,
             "aria-label": !benchReady ? undefined :
-              __alloT('stem.titration.glassware_bench_intro_aria', 'Six vessels side by side, each drawn at its true bore with a one millilitre slice to scale. ') +
+              'Six vessels side by side, each drawn at its true bore with a one millilitre slice to scale. ' +
               GLASSWARE.map(function (g) {
-                return __alloT('stem.titration.glassware_vessel_item_aria', '{label}, bore {bore} millimetres, one millilitre stands {height} millimetres tall').replace('{label}', g.label).replace('{bore}', g.boreMm).replace('{height}', mlHeightMm(g.boreMm).toFixed(1));
-              }).join('. ') + __alloT('stem.titration.glassware_bench_keys_aria', '. Arrow keys orbit, 0 resets.'),
+                return g.label + ', bore ' + g.boreMm + ' millimetres, one millilitre stands ' +
+                  mlHeightMm(g.boreMm).toFixed(1) + ' millimetres tall';
+              }).join('. ') + '. Arrow keys orbit, 0 resets.',
             onPointerDown: function (ev) {
               benchDrag.current = { x: ev.clientX, y: ev.clientY, rotY: bRot.rotY, rotX: bRot.rotX };
               try { ev.currentTarget.setPointerCapture(ev.pointerId); } catch (e) {}
@@ -10671,7 +10580,7 @@ return React.createElement("div", {
               type: "range", min: 0.01, max: 18, step: 0.01, value: molarityCalcC1,
               onChange: function(e) { var nextC1 = parseFloat(e.target.value); updMulti({ molarityC1: nextC1, molarityC2: Math.min(molarityCalcC2, nextC1) }); },
               'aria-label': __alloT('stem.titration.stock_solution_concentration', 'Stock solution concentration'),
-              'aria-valuetext': __alloT('stem.titration.molar_valuetext', '{val} molar').replace('{val}', molarityCalcC1.toFixed(2)),
+              'aria-valuetext': molarityCalcC1.toFixed(2) + ' molar',
               className: "flex-1 min-h-[44px] accent-violet-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 rounded"
             }),
             React.createElement("span", { className: "text-xs font-mono font-bold text-violet-300 w-16 text-right" }, molarityCalcC1.toFixed(2) + " M")
@@ -10695,7 +10604,7 @@ return React.createElement("div", {
               type: "range", min: 0.001, max: molarityCalcC1, step: 0.001, value: dilutionC2,
               onChange: function(e) { upd('molarityC2', parseFloat(e.target.value)); },
               'aria-label': __alloT('stem.titration.target_concentration', 'Target concentration'),
-              'aria-valuetext': __alloT('stem.titration.molar_valuetext', '{val} molar').replace('{val}', dilutionC2.toFixed(3)),
+              'aria-valuetext': dilutionC2.toFixed(3) + ' molar',
               className: "flex-1 min-h-[44px] accent-cyan-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 rounded"
             }),
             React.createElement("span", { className: "text-xs font-mono font-bold text-cyan-300 w-16 text-right" }, dilutionC2.toFixed(3) + " M")
@@ -10708,7 +10617,7 @@ return React.createElement("div", {
               type: "range", min: 1, max: 1000, step: 1, value: molarityCalcV1,
               onChange: function(e) { upd('molarityV1', parseFloat(e.target.value)); },
               'aria-label': __alloT('stem.titration.final_volume', 'Final volume'),
-              'aria-valuetext': __alloT('stem.titration.milliliters_valuetext', '{val} milliliters').replace('{val}', molarityCalcV1.toFixed(0)),
+              'aria-valuetext': molarityCalcV1.toFixed(0) + ' milliliters',
               className: "flex-1 min-h-[44px] accent-cyan-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 rounded"
             }),
             React.createElement("span", { className: "text-xs font-mono font-bold text-cyan-300 w-16 text-right" }, molarityCalcV1.toFixed(0) + " mL")

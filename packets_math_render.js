@@ -1,14 +1,14 @@
-// AlloFlow Packets: Shared Accessible Math Renderer, Spoken-Math Normalizer & Equivalence Engine (2026-12-25).
-// Plain UMD (window.AlloPacketMathRender / module.exports), zero innerHTML, zero external dependencies,
-// strict CSP and offline packet verification compatible.
+// AlloFlow Packets: Unified Accessible Math Renderer, Semantic MathML, Spoken-Math Normalizer,
+// Visual Model Table Disclosures & Equivalence Engine (2026-12-30).
+// Plain UMD (window.AlloPacketMathRender / module.exports), pure DOM, zero inline styles,
+// zero external URLs, strict CSP and offline packet verification compatible.
 (function (root, factory) {
   'use strict';
   var api = factory(root, null);
   api.embedSource = function (opts) {
     var o = opts && typeof opts === 'object' ? opts : {};
-    var varName = (typeof o.varName === 'string' && /^[A-Za-z_$][A-Za-z0-9_$]*$/.test(o.varName))
-      ? o.varName
-      : 'AlloPacketMathRender';
+    var hasExplicitVar = (typeof o.varName === 'string' && /^[A-Za-z_$][A-Za-z0-9_$]*$/.test(o.varName));
+    var varName = hasExplicitVar ? o.varName : 'AlloPacketMathRender';
     var defaultOpsArg = 'null';
     if (o.ops && typeof o.ops === 'object') {
       var cleanOps = {};
@@ -124,11 +124,22 @@
       }
       src = out;
     }
-    return 'var ' + varName + '=(' + src + ')(typeof window!=="undefined"?window:(typeof globalThis!=="undefined"?globalThis:null),' + defaultOpsArg + ');' + varName + ';';
+
+    if (!o.compact) {
+      src = src.replace(/^[ \t]*\/\/[^\n]*\n/gm, '').replace(/\n +/g, '\n');
+    }
+    if (hasExplicitVar) {
+      return 'var ' + varName + '=(' + src + ')(typeof window!=="undefined"?window:null,' + defaultOpsArg + ');';
+    }
+    return '(function(w){var a=(' + src + ')(w,' + defaultOpsArg + ');if(w&&typeof w==="object"){w.AlloPacketMathRender=a;}return a;})(typeof window==="object"?window:globalThis)';
   };
   if (root) root.AlloPacketMathRender = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof window !== 'undefined' ? window : this), function createMathRender(rootRef, defaultOps) {
+  'use strict';
+
+  function createProseEquivRuntime(rootRef, defaultOps) {
+
   'use strict';
 
   var VERSION = '1.0';
@@ -2277,6 +2288,22 @@
     return null;
   }
 
+  return {
+    VERSION: VERSION,
+    MATH_RENDER_CSS: MATH_RENDER_CSS,
+    EN_SPOKEN_OPS: EN_SPOKEN_OPS,
+    renderMathNodes: renderMathNodes,
+    renderMathHtml: renderMathHtml,
+    toSpokenMath: toSpokenMath,
+    areEquivalent: areEquivalent,
+    hasMathNotation: hasMathNotation,
+    parseExactRational: parseExactRational,
+    ratEqual: ratEqual,
+    checkAnswerFormMismatch: checkAnswerFormMismatch
+  };
+
+  }
+
   function createMathRenderRuntime(hostRoot) {
     var MATHML_NS = ['http:', '', 'www.w3.org', '1998', 'Math', 'MathML'].join('/');
     var INVISIBLE_TIMES = '\u2062';
@@ -3359,53 +3386,60 @@
     return api;
   }
 
-  function embedSource() {
-    var runtime = createMathRenderRuntime.toString()
-      .replace(/^[ \t]*\/\/[^\n]*\n/gm, '')
-      .replace(/\n +/g, '\n');
-    return '(function(w){return(' + runtime + ')(w)})(typeof window==="object"?window:globalThis)';
+  var proseApi = createProseEquivRuntime(rootRef, defaultOps);
+  var mathmlApi = createMathRenderRuntime(rootRef);
+
+  var MATH_IDENT_RE = /^(?:sqrt|cbrt|sin|cos|tan|sec|csc|cot|asin|acos|atan|sinh|cosh|tanh|log|ln|exp|abs|mod|pi|tau|phi|lim|max|min|gcd|lcm|deg|rad|inf|nan|or|and|not)$/i;
+
+  function looksLikeProseSentence(raw) {
+    var stripped = String(raw || '').replace(/\\[A-Za-z]+/g, ' ');
+    var words = stripped.match(/[A-Za-z]{2,}/g);
+    if (!words || !words.length) return false;
+    for (var i = 0; i < words.length; i++) {
+      if (!MATH_IDENT_RE.test(words[i])) return true;
+    }
+    return false;
   }
 
-
-  var mmlApi = createMathRenderRuntime(rootRef);
-  var localizedToSpokenMath = toSpokenMath;
   function unifiedToSpokenMath(exprText, langCode, stationBilingual) {
     var raw = String(exprText == null ? '' : exprText).trim();
     if (!raw) return '';
-    var isObjOpt = langCode && typeof langCode === 'object';
-    var lang = isObjOpt ? String(langCode.lang || 'en').toLowerCase() : String(langCode || 'en').toLowerCase();
-    var hasStageOnly = !!stationBilingual || (lang && lang !== 'en' && lang !== 'en-us')
-      || /\d[eE][+-]?\d|10\s*\^|\||\$|%|\d\s*:\s*\d|\\(?:d|t)?frac\b/.test(raw)
-      || /\b(?!sqrt\b|cbrt\b|sin\b|cos\b|tan\b|log\b|ln\b|pi\b)[A-Za-z]{4,}\b/.test(raw);
-    if (!hasStageOnly && mmlApi && typeof mmlApi.toSpokenMath === 'function') {
-      return mmlApi.toSpokenMath(raw, isObjOpt ? langCode : undefined);
+    var lc = typeof langCode === 'string' ? langCode.trim().toLowerCase().split(/[-_]/)[0] : '';
+    var useMultilingual = !!(defaultOps || stationBilingual || (lc && lc !== 'en'));
+    if (useMultilingual || looksLikeProseSentence(raw)) {
+      return proseApi.toSpokenMath(raw, langCode, stationBilingual);
     }
-    return localizedToSpokenMath(raw, isObjOpt ? langCode.lang : langCode, stationBilingual);
+    return mathmlApi.toSpokenMath(raw);
   }
-  var apiOut = {
-    VERSION: VERSION,
-    MATH_RENDER_CSS: MATH_RENDER_CSS,
-    EN_SPOKEN_OPS: EN_SPOKEN_OPS,
-    renderMathNodes: renderMathNodes,
-    renderMathHtml: renderMathHtml,
+
+  var combined = {
+    VERSION: proseApi.VERSION,
+    MATH_RENDER_CSS: proseApi.MATH_RENDER_CSS,
+    EN_SPOKEN_OPS: proseApi.EN_SPOKEN_OPS,
+    renderMathNodes: proseApi.renderMathNodes,
+    renderMathHtml: proseApi.renderMathHtml,
+    areEquivalent: proseApi.areEquivalent,
+    hasMathNotation: proseApi.hasMathNotation,
+    parseExactRational: proseApi.parseExactRational,
+    ratEqual: proseApi.ratEqual,
+    checkAnswerFormMismatch: proseApi.checkAnswerFormMismatch,
+    MATHML_NS: mathmlApi.MATHML_NS,
+    parseMathExpr: mathmlApi.parseMathExpr,
+    createMathMLElement: mathmlApi.createMathMLElement,
+    createMathMLString: mathmlApi.createMathMLString,
     toSpokenMath: unifiedToSpokenMath,
-    areEquivalent: areEquivalent,
-    hasMathNotation: hasMathNotation,
-    parseExactRational: parseExactRational,
-    ratEqual: ratEqual,
-    checkAnswerFormMismatch: checkAnswerFormMismatch,
-    MATHML_NS: mmlApi.MATHML_NS,
-    parseMathExpr: mmlApi.parseMathExpr,
-    createMathMLElement: mmlApi.createMathMLElement,
-    createMathMLString: mmlApi.createMathMLString,
-    toSpokenMathAsync: mmlApi.toSpokenMathAsync,
-    renderMathInto: mmlApi.renderMathInto,
-    hasDoubleReadDuplicate: mmlApi.hasDoubleReadDuplicate,
-    normalizeModelSpec: mmlApi.normalizeModelSpec,
-    createVisualModelDisclosure: mmlApi.createVisualModelDisclosure,
-    visualModelDisclosureHtml: mmlApi.visualModelDisclosureHtml,
-    embedSource: embedSource
+    toSpokenMathAsync: mathmlApi.toSpokenMathAsync,
+    toSpokenMathProse: proseApi.toSpokenMath,
+    toSpokenMathAst: mathmlApi.toSpokenMath,
+    renderMathInto: mathmlApi.renderMathInto,
+    hasDoubleReadDuplicate: mathmlApi.hasDoubleReadDuplicate,
+    normalizeModelSpec: mathmlApi.normalizeModelSpec,
+    createVisualModelDisclosure: mathmlApi.createVisualModelDisclosure,
+    visualModelDisclosureHtml: mathmlApi.visualModelDisclosureHtml
   };
-  if (rootRef && typeof rootRef === 'object') rootRef.AlloPacketMathRender = apiOut;
-  return apiOut;
+
+  if (rootRef && typeof rootRef === 'object') {
+    rootRef.AlloPacketMathRender = combined;
+  }
+  return combined;
 });

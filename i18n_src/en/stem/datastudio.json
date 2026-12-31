@@ -361,6 +361,9 @@
     "sb_card_center": "Mean vs Median",
     "sb_card_spread": "Spread (Range)",
     "sb_card_delta": "Shift vs Baseline",
-    "sb_no_base": "No baseline frozen"
+    "sb_no_base": "No baseline frozen",
+    "html_report_exported_sr": "Downloaded printable Data Studio Report (.html).",
+    "export_report_html_aria": "Export Data Studio Report as printable HTML",
+    "export_report_html": "Export Report (.html)"
   }
 }

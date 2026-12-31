@@ -3744,16 +3744,19 @@
     var doc = opts.doc;
     var el = typeof opts.el === 'function' ? opts.el : function (tag, attrs, kids) {
       var n = doc.createElement(tag);
-      if (attrs) Object.keys(attrs).forEach(function (k) {
-        var v = attrs[k];
-        if (k === 'text') n.textContent = v == null ? '' : String(v);
-        else if (k === 'hidden') n.hidden = !!v;
-        else if (k === 'on' && v) Object.keys(v).forEach(function (ev) { n.addEventListener(ev, v[ev]); });
-        else if (v != null && v !== false) n.setAttribute(k, v === true ? '' : String(v));
-      });
-      if (kids) kids.forEach(function (c) {
-        if (c != null && c !== false) n.appendChild(typeof c === 'string' ? doc.createTextNode(c) : c);
-      });
+      if (attrs && typeof attrs === 'object') {
+        Object.keys(attrs).forEach(function (k) {
+          var v = attrs[k];
+          if (k === 'text') n.textContent = v == null ? '' : String(v);
+          else if (k === 'hidden') n.hidden = !!v;
+          else if (v != null && v !== false) n.setAttribute(k, v === true ? '' : String(v));
+        });
+      }
+      if (Array.isArray(kids)) {
+        kids.forEach(function (c) {
+          if (c != null && c !== false) n.appendChild(typeof c === 'string' ? doc.createTextNode(c) : c);
+        });
+      }
       return n;
     };
     var data = (opts.lesson && opts.lesson.bilingual) || opts.data || {};

@@ -17009,8 +17009,31 @@ const QuizFollowUpPlanner = ({ item, evidence, students, gradedIds, plan, save, 
           {typeof onPlanQuizFollowUp === 'function' && <button type="button" className="min-h-11 rounded-lg bg-indigo-700 px-3 py-2 font-bold text-white hover:bg-indigo-800 disabled:opacity-50" disabled={!check.reviewed || !canReview} data-quiz-plan-directions="true"
             onClick={() => onPlanQuizFollowUp(studentCopy)}>{_tdQuizText('open_directions', 'Open in Lesson Directions')}</button>}
           <button type="button" className={button} disabled={!check.reviewed || !canReview} onClick={async () => {
-            try { await navigator.clipboard.writeText(studentCopy.title + '\n\n' + studentCopy.body); setNotice(_tdQuizText('copied', 'Student directions copied.')); }
-            catch (_) { setNotice(_tdQuizText('copy_manually', 'Select the student preview to copy it manually.')); }
+            const payload = studentCopy.title + '\n\n' + studentCopy.body;
+            let copied = false;
+            try {
+              if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                await navigator.clipboard.writeText(payload);
+                copied = true;
+              }
+            } catch (_) {}
+            if (!copied && typeof window !== 'undefined' && typeof window.alloCopyText === 'function') {
+              try { copied = !!(await window.alloCopyText(payload)); } catch (_) {}
+            }
+            if (!copied && typeof document !== 'undefined' && typeof document.execCommand === 'function' && document.body) {
+              try {
+                const ta = document.createElement('textarea');
+                ta.value = payload;
+                ta.setAttribute('readonly', '');
+                ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0;';
+                document.body.appendChild(ta);
+                ta.focus();
+                ta.select();
+                copied = !!document.execCommand('copy');
+                ta.remove();
+              } catch (_) {}
+            }
+            setNotice(copied ? _tdQuizText('copied', 'Student directions copied.') : _tdQuizText('copy_manually', 'Select the student preview to copy it manually.'));
           }}>{_tdQuizText('copy', 'Copy student directions')}</button>
         </div>
         <p className="text-xs text-slate-600">{_tdQuizText('private_members', 'Only the student preview goes into the lesson. Choose who receives it separately.')}</p>
@@ -17215,7 +17238,7 @@ function TeacherReportPreview({ report, onClose, stale, t }) {
     const child = event.currentTarget.contentDocument;
     if (!child?.querySelector('main')) return;
     child.addEventListener('keydown', e => {
-      if (e.isComposing) return;
+      if (e.defaultPrevented || e.isComposing) return;
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); onClose(); }
       else if (e.key === 'Tab') {
         // No links or other controls remain in the static report.

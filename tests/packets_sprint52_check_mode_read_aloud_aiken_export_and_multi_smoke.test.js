@@ -114,13 +114,16 @@ describe('Sprint 52: Offline Quiz Check Mode, Local Read-Aloud, Aiken/CSV Export
     expect(doc.getElementById('q-reset')).toBeNull();
     expect(doc.getElementById('q-check').textContent).toBe('Submit my answers');
 
-    // Clicking Read aloud uses ONLY localService voice
+    // Clicking Read aloud uses ONLY localService voice with semantic spoken math
     const speakBtns = doc.querySelectorAll('button.q-speak');
     expect(speakBtns.length).toBe(2);
     speakBtns[0].click();
     expect(spoken.length).toBe(1);
     expect(spoken[0].voice.localService).toBe(true);
-    expect(spoken[0].text).toContain('What is 3/4 equal to?');
+    expect(spoken[0].text).toContain('What is three fourths equal to?');
+    expect(spoken[0].text).toContain('one half');
+    expect(spoken[0].text).toContain('6 over 8');
+    expect(spoken[0].text).toContain('two thirds');
 
     // Pick wrong answer on Q1 (1/2) and right answer on Q2 (7), submit
     doc.querySelector('input[type="radio"][value="1/2"]').checked = true;

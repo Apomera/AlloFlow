@@ -20,7 +20,7 @@ narrative lives in `FEATURE_INVENTORY.md`; this file is the count-and-name layer
 | appsScripts | 8 |
 | modules | 246 |
 | langPacks | 63 |
-| unitTestFiles | 11525 |
+| unitTestFiles | 11567 |
 | e2eSpecs | 2006 |
 
 ## Command palette
@@ -907,5 +907,5 @@ accessibility_evidence_module.js, accessibility_lab_module.js, adaptive_controll
 
 ## Tests
 
-- Unit test files: 11525
+- Unit test files: 11567
 - End-to-end specs: 2006

@@ -257,8 +257,8 @@ describe('Wave 18 Bug Sweep — Pass 2 (6 Core, AAC & Educator Modules)', () => 
 
     const src = read('communications_studio_module.js');
     expect(src).toMatch(/mountedRef\.current\s*=\s*true/);
-    // 87e4562163: the close effect is now an if-block that aborts and stops speech.
-    expect(src).toMatch(/props\.isOpen\s*===\s*false\)\s*\{\s*if\s*\(abortRef\.current\)\s*abortRef\.current\.abort\(\)/);
+    // 87e4562163+: the close effect clears SR announcements, aborts pending work, and stops speech.
+    expect(src).toMatch(/props\.isOpen\s*===\s*false\)\s*\{[\s\S]{0,80}if\s*\(abortRef\.current\)\s*abortRef\.current\.abort\(\)/);
     expect(src).toMatch(/Object\.create\(null\)/);
   });
 
