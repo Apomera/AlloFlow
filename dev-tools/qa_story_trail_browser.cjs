@@ -6,7 +6,7 @@ const path = require('node:path');
 const http = require('node:http');
 
 const ROOT = path.resolve(__dirname, '..');
-const DEFAULT_SCREENSHOT_DIR = 'C:\\Users\\cabba\\.gemini\\antigravity\\brain\\57b14328-1447-4995-91f4-034a837c9ded\\scratch\\qa_wave28';
+const DEFAULT_SCREENSHOT_DIR = 'C:\\Users\\cabba\\.gemini\\antigravity\\brain\\57b14328-1447-4995-91f4-034a837c9ded\\scratch\\qa_wave30';
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -412,6 +412,56 @@ async function runBrowserQa(opts = {}) {
           await page.keyboard.press('Escape');
           await page.waitForTimeout(60);
 
+          // Wave 29 + 30: Story Garden Modal (6 plots, plant starter seed LIVE, Craft Shelf 3 recipes, Hear guide pill)
+          await page.locator('[data-st-open-story-garden="1"]').first().click();
+          await page.waitForSelector('[data-st-story-garden="1"]', { timeout: 10000 });
+          await page.waitForTimeout(80);
+          const gardenPlots = await page.locator('[data-st-story-garden="1"] [data-st-plot-idx]').count();
+          const gardenSvgs = await page.locator('[data-st-story-garden="1"] svg.st-plot-svg').count();
+          const plot0Box = await isVisibleBox(page, '[data-st-story-garden="1"] [data-st-plot-idx="0"] svg.st-plot-svg');
+          const craftShelfVis = await isVisibleBox(page, '[data-st-craft-shelf="1"]');
+          const craftCardCount = await page.locator('[data-st-craft-shelf="1"] [data-st-craft-id]').count();
+          const gardenHowtoVis = await isVisibleBox(page, '[data-st-hear-garden="garden:howto"]');
+          await page.locator('[data-st-story-garden="1"] [data-st-plot-idx="0"]').first().click();
+          await page.waitForTimeout(100);
+          const plot0StageAfter = await page.evaluate(() => {
+            const svg = document.querySelector('[data-st-story-garden="1"] [data-st-plot-idx="0"] svg.st-plot-svg');
+            return svg ? svg.getAttribute('data-st-plot-stage') : null;
+          });
+          const sgMetrics = await inspectPageMetrics(page);
+          pushCheck(`story-trail/${vp.id}:modal-story-garden-plant`, gardenPlots === 6 && gardenSvgs === 6 && plot0Box.visible && plot0StageAfter === '0' && craftShelfVis.visible && craftCardCount === 3 && gardenHowtoVis.visible && sgMetrics.overflowPx <= 1 && sgMetrics.svgInlineStyleCount === 0, {
+            gardenPlots, gardenSvgs, plot0Visible: plot0Box.visible, plot0StageAfter,
+            craftShelfVisible: craftShelfVis.visible, craftCardCount, gardenHowtoVisible: gardenHowtoVis.visible,
+            overflowPx: sgMetrics.overflowPx, svgInlineStyleCount: sgMetrics.svgInlineStyleCount,
+          });
+          if (vp.id === 'desktop-1280') {
+            const outGarden = path.join(screenshotDir, 'story_garden_desktop.png');
+            await page.screenshot({ path: outGarden, fullPage: false });
+            screenshots.push(outGarden);
+          }
+          await page.keyboard.press('Escape');
+          await page.waitForTimeout(60);
+
+          // Wave 29 + 30: Village Notice Board Modal (3 neighbor favor cards + Hear guide pill, zero overflow, zero SVG inline styles)
+          await page.locator('[data-st-open-notice-board="1"]').first().click();
+          await page.waitForSelector('[data-st-notice-board="1"]', { timeout: 10000 });
+          await page.waitForTimeout(80);
+          const noticeCards = await page.locator('[data-st-notice-board="1"] [data-st-notice-id]').count();
+          const firstNoticeBox = await isVisibleBox(page, '[data-st-notice-board="1"] [data-st-notice-id]');
+          const noticeHowtoVis = await isVisibleBox(page, '[data-st-hear-garden="garden:notice_howto"]');
+          const nbMetrics = await inspectPageMetrics(page);
+          pushCheck(`story-trail/${vp.id}:modal-notice-board`, noticeCards === 3 && firstNoticeBox.visible && noticeHowtoVis.visible && nbMetrics.overflowPx <= 1 && nbMetrics.svgInlineStyleCount === 0, {
+            noticeCards, firstNoticeVisible: firstNoticeBox.visible, noticeHowtoVisible: noticeHowtoVis.visible,
+            overflowPx: nbMetrics.overflowPx, svgInlineStyleCount: nbMetrics.svgInlineStyleCount,
+          });
+          if (vp.id === 'desktop-1280') {
+            const outNotice = path.join(screenshotDir, 'notice_board_desktop.png');
+            await page.screenshot({ path: outNotice, fullPage: false });
+            screenshots.push(outNotice);
+          }
+          await page.keyboard.press('Escape');
+          await page.waitForTimeout(60);
+
           // Teacher Setup Grade-Band Quick-Start & Collapsible Printables Drawer (Wave 27) + Grouped Printable Toolbars
           await page.evaluate(() => {
             const det = document.getElementById('st-teacher-setup');
@@ -420,12 +470,17 @@ async function runBrowserQa(opts = {}) {
           await page.waitForTimeout(80);
           const qsBarVis = await isVisibleBox(page, '[data-st-grade-quickstart="1"]');
           const qsBandCount = await page.locator('[data-st-grade-quickstart="1"] [data-st-qs-band]').count();
+          const cozyToggleVis = await isVisibleBox(page, '[data-st-toggle-cozy-garden="1"]');
+          const cozyToggleChecked = await page.evaluate(() => {
+            const el = document.querySelector('[data-st-toggle-cozy-garden="1"]');
+            return !!(el && el.checked);
+          });
           const drawerStartsClosed = await page.evaluate(() => {
             const dr = document.querySelector('[data-st-printables-drawer="1"]');
             return !!(dr && !dr.open);
           });
-          pushCheck(`story-trail/${vp.id}:teacher-setup-quickstart-and-drawer`, qsBarVis.visible && qsBandCount === 4 && drawerStartsClosed, {
-            qsVisible: qsBarVis.visible, qsBandCount, drawerStartsClosed,
+          pushCheck(`story-trail/${vp.id}:teacher-setup-quickstart-and-drawer`, qsBarVis.visible && qsBandCount === 4 && cozyToggleVis.visible && cozyToggleChecked && drawerStartsClosed, {
+            qsVisible: qsBarVis.visible, qsBandCount, cozyToggleVisible: cozyToggleVis.visible, cozyToggleChecked, drawerStartsClosed,
           });
           if (vp.id === 'desktop-1280') {
             await page.locator('#st-teacher-setup').scrollIntoViewIfNeeded();

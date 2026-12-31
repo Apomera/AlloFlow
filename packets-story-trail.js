@@ -876,6 +876,20 @@
     var trioExportBtn = document.getElementById('st-export-trio');
     var exportSummaryEl = document.getElementById('st-export-summary');
     var accomPreviewBarEl = document.getElementById('st-accom-preview-bar');
+    var cozyGardenToggleEl = document.getElementById('st-toggle-cozy-garden');
+    if (!cozyGardenToggleEl && accomPreviewBarEl) {
+      var cozyWrap = document.createElement('label');
+      cozyWrap.className = 'st-cozy-garden-opt';
+      cozyWrap.setAttribute('data-st-cozy-garden-opt', '1');
+      cozyGardenToggleEl = document.createElement('input');
+      cozyGardenToggleEl.type = 'checkbox';
+      cozyGardenToggleEl.id = 'st-toggle-cozy-garden';
+      cozyGardenToggleEl.checked = true;
+      cozyGardenToggleEl.setAttribute('data-st-toggle-cozy-garden', '1');
+      cozyWrap.appendChild(cozyGardenToggleEl);
+      cozyWrap.appendChild(document.createTextNode(' Include Cozy Garden & Notice Board'));
+      accomPreviewBarEl.appendChild(cozyWrap);
+    }
     var preflightEl = document.getElementById('st-preflight-note');
     var postcardBtn = document.getElementById('st-export-postcard');
     var passportBtn = document.getElementById('st-export-passport');
@@ -2153,7 +2167,8 @@
         stop1: rSpec ? rSpec.stop1 : '',
         stop2: rSpec ? rSpec.stop2 : '',
         stop3: rSpec ? rSpec.stop3 : hashStop3,
-        classicMechanics: !!(classicMechEl && classicMechEl.checked)
+        classicMechanics: !!(classicMechEl && classicMechEl.checked),
+        hideCozyGarden: !!(cozyGardenToggleEl && !cozyGardenToggleEl.checked)
       };
       cfg.adventure = adventureEditor ? adventureEditor.get() : startAdventure;
       cfg.skill = subj === 'math' && api.fractionList(cfg.words).length ? 'equivalent-fractions' :
@@ -5299,6 +5314,7 @@
       if (c.soundBook) payload.sb = stripUnsafeChars(api.soundBookChoice(c.soundBook), 24);
       if (lt) payload.lt = stripUnsafeChars(lt, 32);
       if (c.classicMechanics) payload.cm = true;
+      if (c.hideCozyGarden) payload.hcg = true;
       if (Object.keys(udlOut).length) payload.u = udlOut;
       var json = JSON.stringify(payload);
       var b64 = window.btoa(unescape(encodeURIComponent(json))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -5348,6 +5364,7 @@
         soundBook: obj.sb ? api.soundBookChoice(stripUnsafeChars(obj.sb, 24)) : '',
         listening: lt,
         classicMechanics: !!obj.cm,
+        hideCozyGarden: !!obj.hcg,
         defaultUdl: udlOut,
       };
     }
@@ -5412,6 +5429,7 @@
           if (soundBookEl) soundBookEl.value = decoded.soundBook || '';
           if (listeningEl) listeningEl.value = decoded.listening || '';
           if (classicMechEl) classicMechEl.checked = !!decoded.classicMechanics;
+          if (cozyGardenToggleEl) cozyGardenToggleEl.checked = !decoded.hideCozyGarden;
           if (trail && typeof trail.setUdlPrefs === 'function' && decoded.defaultUdl && Object.keys(decoded.defaultUdl).length) {
             trail.setUdlPrefs(decoded.defaultUdl);
             if (typeof syncStep3UdlSelects === 'function') syncStep3UdlSelects();
@@ -5423,6 +5441,13 @@
           setStatus('Imported Story Trail setup "' + decoded.title + '" from setup code.');
         });
       }
+    }
+    if (cozyGardenToggleEl) {
+      cozyGardenToggleEl.addEventListener('change', function () {
+        applyForm();
+        updateExportSummary();
+        setStatus(cozyGardenToggleEl.checked ? 'Cozy Garden & Notice Board enabled for students.' : 'Distraction-free mode: Cozy Garden & Notice Board hidden.');
+      });
     }
 
     if (postcardBtn) {

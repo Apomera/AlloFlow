@@ -12566,6 +12566,7 @@
     var empty = { placed: Object.create(null), unlockedIds: [], unlockedRooms: { porch: false, observatory: false }, lifetimeMasteredWords: [], lifetimeSubjects: [], lifetimeVisitors: [], earnedBadgeIds: [], day: 1, log: [], companion: 'pip', accessory: 'none', wallPalette: 'parchment', weatherPref: 'auto', seasonPref: 'auto', seasonsSeen: [], crossovers: [], postcards: [], morphBuilt: [], festivalVisited: false, lastRoute: [], dimmedIds: [], memories: Object.create(null), completedStories: [], visitedStops: Object.create(null), completedRoutes: [], landmarkStats: Object.create(null), progressEntries: [], smoothStars: Object.create(null), bookBookmarks: Object.create(null), bookReactions: Object.create(null), trailGoal: '', moodCheckIn: '', homeFocused: false, welcomeDismissed: false, dailyCozy: null, branchHistory: [], zines: [], activeSeconds: 0, weeklyLog: Object.create(null) };
     empty.neighbors = Object.create(null);
     empty.reviewGarden = [];
+    empty.storyGarden = normalizeStoryGarden(null);
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return empty;
     var placed = Object.create(null);
     if (parsed.placed && typeof parsed.placed === 'object') {
@@ -12795,6 +12796,7 @@
     }
     var outObj = { placed: placed, unlockedIds: unlocked, unlockedRooms: unlockedRooms, lifetimeMasteredWords: lifetimeMasteredWords, lifetimeSubjects: lifetimeSubjects, lifetimeVisitors: lifetimeVisitors, earnedBadgeIds: earnedBadgeIds, day: Math.max(1, Number(parsed.day) || 1), log: log, companion: companion, accessory: accessory, wallPalette: wallPalette, weatherPref: weatherPref, seasonPref: seasonPref, seasonsSeen: seasonsSeen, crossovers: crossovers, postcards: postcards, morphBuilt: morphBuilt, festivalVisited: festivalVisited, lastRoute: lastRoute, dimmedIds: dimmedIds, memories: memories, completedStories: completedStories, visitedStops: visitedStops, completedRoutes: completedRoutes, landmarkStats: landmarkStats, progressEntries: progressEntries, smoothStars: smoothStars, bookBookmarks: normalizeBookBookmarks(parsed.bookBookmarks), bookReactions: normalizeBookReactions(parsed.bookReactions), trailGoal: normalizeTrailGoal(parsed.trailGoal), moodCheckIn: normalizeMoodCheckIn(parsed.moodCheckIn), homeFocused: !!parsed.homeFocused, welcomeDismissed: !!parsed.welcomeDismissed, dailyCozy: dailyCozy, branchHistory: branchHistory, zines: zines,
       reviewGarden: normalizeGarden(parsed.reviewGarden),
+      storyGarden: normalizeStoryGarden(parsed.storyGarden),
       neighbors: neighborsNorm, earned: normalizeEarnedTrail(parsed.earned),
       activeSeconds: Math.max(0, Math.round(Number(parsed.activeSeconds) || 0)),
       weeklyLog: normalizeStoryWeeklyLog(parsed.weeklyLog) };
@@ -13067,6 +13069,7 @@
       if (Object.keys(normalized.neighbors).length) payload.neighbors = normalized.neighbors;
       if (normalized.earned) payload.earned = normalized.earned;
       if (normalized.reviewGarden.length) payload.reviewGarden = normalized.reviewGarden;
+      if (normalized.storyGarden && !isStoryGardenDefault(normalized.storyGarden)) payload.storyGarden = normalized.storyGarden;
       if (normalized.activeSeconds > 0) payload.activeSeconds = normalized.activeSeconds;
       var wlKeys = Object.keys(normalized.weeklyLog || {});
       if (wlKeys.length) {
@@ -13118,6 +13121,7 @@
     if (normalized.zines && normalized.zines.length) body.zines = normalized.zines;
     if (Object.keys(normalized.neighbors).length) body.neighbors = normalized.neighbors;
     if (normalized.reviewGarden.length) body.reviewGarden = normalized.reviewGarden;
+    if (normalized.storyGarden && !isStoryGardenDefault(normalized.storyGarden)) body.storyGarden = normalized.storyGarden;
     if (normalized.earned) body.earned = normalized.earned;
     return { kind: 'alloflow-story-trail-cottage-save', schemaVersion: 1, exportedAt: new Date().toISOString(), cottage: body };
   }

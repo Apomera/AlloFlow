@@ -1634,6 +1634,40 @@
         trailCheerSlot.setAttribute('data-st-cheer-slot', 'trail-done');
         appendCheerHearHook(trailCheerSlot, trailCheerKey, 'Hear cheer');
         sumBox.appendChild(trailCheerSlot);
+        if (!isCozyGardenHidden()) {
+          var walkInfo = lastSummary.gardenWalk || (cottage.storyGarden && cottage.storyGarden.lastWalkSummary) || { wateredCount: 0, readyToHarvestCount: 0, seedsEarned: [] };
+          var readyNoticeCount = getVillageNotices(cottage).filter(function (n) { return n.ready && !n.claimed; }).length;
+          var hearthBox = htmlEl(doc, 'section', 'st-hearth-summary');
+          hearthBox.setAttribute('data-st-hearth-summary', '1');
+          hearthBox.setAttribute('aria-label', 'End-of-walk hearth summary');
+          hearthBox.appendChild(htmlEl(doc, 'strong', 'st-hearth-title', 'Fireside Hearth Summary'));
+          var hearthStats = htmlEl(doc, 'div', 'st-hearth-stat-row');
+          hearthStats.appendChild(htmlEl(doc, 'span', 'st-pill', (walkInfo.wateredCount || 0) + ' plots watered'));
+          if ((walkInfo.readyToHarvestCount || 0) > 0) {
+            hearthStats.appendChild(htmlEl(doc, 'span', 'st-pill', walkInfo.readyToHarvestCount + ' ready to harvest'));
+          }
+          if (Array.isArray(walkInfo.seedsEarned) && walkInfo.seedsEarned.length) {
+            var earnedNames = walkInfo.seedsEarned.map(function (cid) { return (GARDEN_CROP_BY_ID[cid] && GARDEN_CROP_BY_ID[cid].label) || cid; });
+            hearthStats.appendChild(htmlEl(doc, 'span', 'st-pill', '+' + earnedNames.length + ' seed: ' + earnedNames.join(', ')));
+          }
+          if (readyNoticeCount > 0) {
+            hearthStats.appendChild(htmlEl(doc, 'span', 'st-pill', readyNoticeCount + ' notice' + (readyNoticeCount === 1 ? '' : 's') + ' ready'));
+          }
+          hearthBox.appendChild(hearthStats);
+          var hearthActs = htmlEl(doc, 'div', 'st-btn-row');
+          var hearthGardenBtn = htmlEl(doc, 'button', 'st-btn', 'Visit Story Garden');
+          hearthGardenBtn.type = 'button';
+          hearthGardenBtn.setAttribute('data-st-hearth-open-garden', '1');
+          hearthGardenBtn.addEventListener('click', function () { openStoryGarden(hearthGardenBtn); });
+          hearthActs.appendChild(hearthGardenBtn);
+          var hearthNoticeBtn = htmlEl(doc, 'button', 'st-btn', 'Check Notice Board');
+          hearthNoticeBtn.type = 'button';
+          hearthNoticeBtn.setAttribute('data-st-hearth-open-notices', '1');
+          hearthNoticeBtn.addEventListener('click', function () { openNoticeBoard(hearthNoticeBtn); });
+          hearthActs.appendChild(hearthNoticeBtn);
+          hearthBox.appendChild(hearthActs);
+          sumBox.appendChild(hearthBox);
+        }
         sumBox.insertBefore(buildStorybookFlourishSvg(doc, 'top'), sumBox.firstChild);
         sumBox.appendChild(buildStorybookFlourishSvg(doc, 'bottom'));
         if (Array.isArray(lastSummary.graduatedWords) && lastSummary.graduatedWords.length) {
@@ -1863,6 +1897,23 @@
       if (completedRun) wwBtn.setAttribute('data-st-ww-post-trail', '1');
       wwBtn.addEventListener('click', function () { openWordWallDialog(wwBtn); });
       ctaRow.appendChild(wwBtn);
+      if (!isCozyGardenHidden()) {
+        var sgBtn = htmlEl(doc, 'button', 'st-btn st-garden-open-btn', 'Story Garden');
+        sgBtn.type = 'button';
+        sgBtn.setAttribute('data-st-action', 'open-story-garden');
+        sgBtn.setAttribute('data-st-open-story-garden', '1');
+        sgBtn.setAttribute('aria-haspopup', 'dialog');
+        syncStoryGardenBadge(sgBtn);
+        sgBtn.addEventListener('click', function () { openStoryGarden(sgBtn); });
+        ctaRow.appendChild(sgBtn);
+        var nbBtn = htmlEl(doc, 'button', 'st-btn st-notice-open-btn', 'Notice Board');
+        nbBtn.type = 'button';
+        nbBtn.setAttribute('data-st-action', 'open-notice-board');
+        nbBtn.setAttribute('data-st-open-notice-board', '1');
+        nbBtn.setAttribute('aria-haspopup', 'dialog');
+        nbBtn.addEventListener('click', function () { openNoticeBoard(nbBtn); });
+        ctaRow.appendChild(nbBtn);
+      }
       var exploreDock = htmlEl(doc, 'div', 'st-explore-dock');
       exploreDock.setAttribute('data-st-explore-dock', '1');
       exploreDock.setAttribute('role', 'group');
@@ -4076,6 +4127,17 @@
       pendingMeta.summary = lastSummary;
       cottage.earned = pendingMeta;
       plantReview(cottage, run, initial);
+      var gardenWaterRes = waterGardenAfterTrail(cottage.storyGarden, {
+        companionId: cottage.companion,
+        seasonId: activeSeason().id,
+        bonusSeed: firstOk === initial.length && initial.length > 0
+      });
+      cottage.storyGarden = gardenWaterRes.garden;
+      lastSummary.gardenWalk = {
+        wateredCount: gardenWaterRes.wateredCount,
+        readyToHarvestCount: gardenWaterRes.readyToHarvestCount,
+        seedsEarned: gardenWaterRes.seedsEarned.slice()
+      };
       cottage.lastRoute = run.route.slice();
       if (saveProfile() || profile === null) forgetPause(sessionId);
       activeRoom = run.reward.room || 'cottage'; view = 'cottage'; inInterlude = false; pipPose = 'cheering'; satchel = []; satchelSet = Object.create(null); maybeChime('complete');
@@ -6573,6 +6635,7 @@
         zines: mergedZines,
         neighbors: mergedNeighbors,
         reviewGarden: mergedGarden,
+        storyGarden: mergeStoryGardens(local.storyGarden, remote.storyGarden),
         earned: local.earned || remote.earned || null,
         activeSeconds: Math.max(Number(local.activeSeconds) || 0, Number(remote.activeSeconds) || 0),
         weeklyLog: mergedWeekly
@@ -6840,7 +6903,7 @@
     hasRecording: function (word) { return soundTiles(word).length > 0; }, lessonMedia: lessonMedia, lessonRecordings: lessonRecordings,
     buildMinaHarborScene: buildMinaHarborScene,
     buildCharmSvg: buildCharmSvg, buildCompanionSvg: buildCompanionSvg, buildPipSvg: buildPipSvg, buildVisitorSvg: buildVisitorSvg, buildMathVisualSvg: buildMathVisualSvg, buildBridgeNumberLineSvg: buildBridgeNumberLineSvg,
-    buildCottageSvg: buildCottageSvg, buildPorchSvg: buildPorchSvg, buildObservatorySvg: buildObservatorySvg, buildStargazerSkySvg: buildStargazerSkySvg, STORY_TRAIL_ICON_NAMES: STORY_TRAIL_ICON_NAMES, buildStoryTrailIconSvg: buildStoryTrailIconSvg, appendWeatherAtmosphereLayer: appendWeatherAtmosphereLayer, buildCompanionPortraitFrameSvg: buildCompanionPortraitFrameSvg, buildStopLandmarkCrestSvg: buildStopLandmarkCrestSvg, buildStorybookFlourishSvg: buildStorybookFlourishSvg, computeAdaptiveScaffoldPlan: computeAdaptiveScaffoldPlan, buildBonusStretchChallenge: buildBonusStretchChallenge, buildBadgeEmblemSvg: buildBadgeEmblemSvg, getPlainStopInstruction: getPlainStopInstruction, buildSolveBurstSvg: buildSolveBurstSvg, STARGAZER_CONSTELLATIONS: STARGAZER_CONSTELLATIONS, buildPrintableScrapbookHtml: buildPrintableScrapbookHtml, buildSceneBackdropSvg: buildSceneBackdropSvg, buildWorldProgressMapSvg: buildWorldProgressMapSvg,
+    buildCottageSvg: buildCottageSvg, buildPorchSvg: buildPorchSvg, buildObservatorySvg: buildObservatorySvg, buildStargazerSkySvg: buildStargazerSkySvg, STORY_TRAIL_ICON_NAMES: STORY_TRAIL_ICON_NAMES, buildStoryTrailIconSvg: buildStoryTrailIconSvg, appendWeatherAtmosphereLayer: appendWeatherAtmosphereLayer, buildCompanionPortraitFrameSvg: buildCompanionPortraitFrameSvg, buildStopLandmarkCrestSvg: buildStopLandmarkCrestSvg, buildStorybookFlourishSvg: buildStorybookFlourishSvg, computeAdaptiveScaffoldPlan: computeAdaptiveScaffoldPlan, buildBonusStretchChallenge: buildBonusStretchChallenge, buildBadgeEmblemSvg: buildBadgeEmblemSvg, getPlainStopInstruction: getPlainStopInstruction, GARDEN_CROPS: GARDEN_CROPS, GARDEN_CRAFT_RECIPES: GARDEN_CRAFT_RECIPES, normalizeStoryGarden: normalizeStoryGarden, plantGardenSeed: plantGardenSeed, waterGardenAfterTrail: waterGardenAfterTrail, harvestGardenPlot: harvestGardenPlot, giftHarvestToNeighbor: giftHarvestToNeighbor, getVillageNotices: getVillageNotices, claimVillageNotice: claimVillageNotice, craftGardenKeepsake: craftGardenKeepsake, getStoryGardenReadyCounts: getStoryGardenReadyCounts, GARDEN_AUDIO_LINES: GARDEN_AUDIO_LINES, buildGardenPlotSvg: buildGardenPlotSvg, buildSolveBurstSvg: buildSolveBurstSvg, STARGAZER_CONSTELLATIONS: STARGAZER_CONSTELLATIONS, buildPrintableScrapbookHtml: buildPrintableScrapbookHtml, buildSceneBackdropSvg: buildSceneBackdropSvg, buildWorldProgressMapSvg: buildWorldProgressMapSvg,
     loadCottageState: loadCottageState, saveCottageState: saveCottageState, loadUdlPrefs: loadUdlPrefs, saveUdlPrefs: saveUdlPrefs, VALID_AUDIO_RATES: VALID_AUDIO_RATES, VALID_READ_FONTS: VALID_READ_FONTS, resolveAudioRate: resolveAudioRate, normalizeReadFont: normalizeReadFont, collectCottageWords: collectCottageWords,
     exportCottageBackup: exportCottageBackup, importCottageBackup: importCottageBackup, importPacketResultToCottage: importPacketResultToCottage,
     buildTakeHomeResult: buildTakeHomeResult, buildCottagePostcardHtml: buildCottagePostcardHtml, buildTrailWorksheetHtml: buildTrailWorksheetHtml, buildFamilyCardHtml: buildFamilyCardHtml, buildWeekStripHtml: buildWeekStripHtml, buildCertificateHtml: buildCertificateHtml, buildValleyPassportHtml: buildValleyPassportHtml, buildTeacherPrepHtml: buildTeacherPrepHtml, buildStandaloneStoryTrailHtml: buildStandaloneStoryTrailHtml,

@@ -33,6 +33,7 @@ const LISTENING_EXT_QUESTIONS_FILE = path.join(__dirname, 'story_trail_listening
 const READING_TIPS_FILE = path.join(__dirname, 'story_trail_reading_tips_en.json');
 const BOOK_BLURBS_FILE = path.join(__dirname, 'story_trail_book_blurbs_en.json');
 const COTTAGE_GUIDES_FILE = path.join(__dirname, 'story_trail_cottage_guides_en.json');
+const GARDEN_AUDIO_FILE = path.join(__dirname, 'story_trail_garden_en.json');
 const VOCAB_EXTRA_FILE = path.join(__dirname, 'story_trail_vocab_extra_en.json');
 const VOCAB_APPLY_FILE = path.join(__dirname, 'story_trail_vocab_apply_en.json');
 const COGNATES_FILE = path.join(__dirname, 'story_trail_cognates_en.json');
@@ -1024,6 +1025,19 @@ function buildPayload() {
   });
   if (!Object.keys(rawCottageGuideClips).length) missingCottageGuides.push('empty');
 
+  const rawGardenAudio = readJson(GARDEN_AUDIO_FILE);
+  const rawGardenAudioClips = rawGardenAudio && rawGardenAudio.clips && typeof rawGardenAudio.clips === 'object' ? rawGardenAudio.clips : {};
+  const gardenAudio = {};
+  const missingGardenAudio = [];
+  Object.keys(rawGardenAudioClips).sort().forEach((k) => {
+    if (isAudioUri(rawGardenAudioClips[k])) {
+      gardenAudio[k] = rawGardenAudioClips[k].trim();
+    } else {
+      missingGardenAudio.push(k);
+    }
+  });
+  if (!Object.keys(rawGardenAudioClips).length) missingGardenAudio.push('empty');
+
   const rawStrategyTips = readJson(STRATEGY_TIPS_FILE);
   const rawStrategyClips = rawStrategyTips && rawStrategyTips.clips && typeof rawStrategyTips.clips === 'object' ? rawStrategyTips.clips : {};
   const strategyTips = {};
@@ -1111,6 +1125,9 @@ function buildPayload() {
   if (missingCottageGuides.length) {
     throw new Error('Missing pre-recorded cottageGuides clips: ' + missingCottageGuides.join(', '));
   }
+  if (missingGardenAudio.length) {
+    throw new Error('Missing pre-recorded gardenAudio clips: ' + missingGardenAudio.join(', '));
+  }
 
   const sentences = Object.fromEntries(Object.entries(PHONICS_SENTENCE_CLIPS).map(([w, clip]) => [w, rawDi.metadata[clip].text]));
   return {
@@ -1146,6 +1163,7 @@ function buildPayload() {
       readingTips,
       bookBlurbs,
       cottageGuides,
+      gardenAudio,
       ...readNarration(),
     },
     stats: {
@@ -1170,6 +1188,7 @@ function buildPayload() {
       readingTips: Object.keys(readingTips).length,
       bookBlurbs: Object.keys(bookBlurbs).length,
       cottageGuides: Object.keys(cottageGuides).length,
+      gardenAudio: Object.keys(gardenAudio).length,
       wordSentences: Object.keys(wordSentences).length,
       morphExplains: Object.keys(morphExplains).length,
     },
@@ -1189,7 +1208,8 @@ function makeBundles(payload, primary, support) {
       listeningQuestionsExtAt: payload.listeningQuestionsExtAt,
       readingTips: payload.readingTips,
       bookBlurbs: payload.bookBlurbs,
-      cottageGuides: payload.cottageGuides },
+      cottageGuides: payload.cottageGuides,
+      gardenAudio: payload.gardenAudio },
     books: { books: payload.books, booksAt: payload.booksAt,
       questions: payload.questions, questionsAt: payload.questionsAt },
     harbor: { harbor: payload.harbor, harborAt: payload.harborAt },

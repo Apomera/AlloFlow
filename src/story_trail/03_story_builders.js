@@ -6344,7 +6344,8 @@
         Array.isArray(cfg.phrases) ? cfg.phrases.slice(0, 3) : [], classicMechanics, normalizeAdventure(cfg.adventure)]))),
       contentKey: hashSeed(JSON.stringify(lessonContent(subject, cfg.words || cfg.items, sourceItems))),
       route: [routeStop1, routeStop2, routeStop3], scenes: scenes, homeLang: HOME_ENCOURAGEMENT[cfg.homeLang] ? cfg.homeLang : '',
-      classicMechanics: classicMechanics
+      classicMechanics: classicMechanics,
+      hideCozyGarden: Boolean(cfg.hideCozyGarden)
     };
   }
 

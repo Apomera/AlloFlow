@@ -9490,6 +9490,414 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
     if (act === 'plank_build' || act === 'orthography') return 'Build the word by matching each sound and spelling.';
     return 'Listen to the word, then pick the matching stone.';
   }
+  var GARDEN_CROPS = [
+    { id: 'clover', label: 'Clover Blossom', favoriteOf: 'tessa', season: 'spring' },
+    { id: 'honeybell', label: 'Honeybell Herb', favoriteOf: 'oren', season: 'summer' },
+    { id: 'lantern-fern', label: 'Lantern Fern', favoriteOf: 'linden', season: 'autumn' },
+    { id: 'starberry', label: 'Starberry Vine', favoriteOf: 'bram', season: 'winter' },
+    { id: 'sea-thrift', label: 'Harbor Sea-Thrift', favoriteOf: 'mina', season: 'summer' },
+    { id: 'velvet-sage', label: 'Velvet Sage', favoriteOf: 'cora', season: 'autumn' }
+  ];
+  var GARDEN_CROP_BY_ID = Object.create(null);
+  GARDEN_CROPS.forEach(function (c) { GARDEN_CROP_BY_ID[c.id] = c; });
+  var GARDEN_NEIGHBOR_NAMES = {
+    tessa: 'Tessa', oren: 'Oren', linden: 'Linden', bram: 'Bram', mina: 'Mina', cora: 'Cora', pip: 'Pip'
+  };
+  var GARDEN_NOTICE_IDS = { 'trail-favor': true, 'garden-favor': true, 'friend-favor': true };
+  var GARDEN_CRAFT_RECIPES = [
+    { id: 'pressed-garland', label: 'Pressed Flower Garland', cost: 2, desc: 'A bright garland of pressed blooms for your cottage mantle.' },
+    { id: 'herbal-kettle', label: 'Herbal Tea Kettle', cost: 2, desc: 'A warm copper kettle steeped with fresh valley herbs.' },
+    { id: 'starlight-bouquet', label: 'Starlight Lantern Bouquet', cost: 3, desc: 'A glowing centerpiece of valley flowers for the hearth.' }
+  ];
+  var GARDEN_CRAFT_BY_ID = Object.create(null);
+  GARDEN_CRAFT_RECIPES.forEach(function (r) { GARDEN_CRAFT_BY_ID[r.id] = r; });
+  function normalizeStoryGarden(raw) {
+    var hasRaw = !!(raw && typeof raw === 'object' && !Array.isArray(raw));
+    var seeds = {};
+    if (hasRaw && raw.seeds && typeof raw.seeds === 'object' && !Array.isArray(raw.seeds)) {
+      Object.keys(raw.seeds).forEach(function (k) {
+        if (!PROTO_BLOCK[k] && GARDEN_CROP_BY_ID[k]) {
+          var n = Math.min(99, Math.max(0, Math.floor(Number(raw.seeds[k]) || 0)));
+          if (n > 0) seeds[k] = n;
+        }
+      });
+    } else if (!hasRaw || raw.seeds === undefined) {
+      seeds.clover = 1;
+      seeds.honeybell = 1;
+    }
+    var plots = [null, null, null, null, null, null];
+    if (hasRaw && Array.isArray(raw.plots)) {
+      for (var i = 0; i < 6; i++) {
+        var p = raw.plots[i];
+        if (p && typeof p === 'object' && !Array.isArray(p)) {
+          var cid = cleanStr(p.cropId || '', 32).trim().toLowerCase();
+          if (cid && !PROTO_BLOCK[cid] && GARDEN_CROP_BY_ID[cid]) {
+            var stg = Math.max(0, Math.min(3, Math.floor(Number(p.stage) || 0)));
+            plots[i] = { cropId: cid, stage: stg };
+          }
+        }
+      }
+    }
+    var harvested = {};
+    if (hasRaw && raw.harvested && typeof raw.harvested === 'object' && !Array.isArray(raw.harvested)) {
+      Object.keys(raw.harvested).forEach(function (k) {
+        if (!PROTO_BLOCK[k] && GARDEN_CROP_BY_ID[k]) {
+          var hn = Math.min(99, Math.max(0, Math.floor(Number(raw.harvested[k]) || 0)));
+          if (hn > 0) harvested[k] = hn;
+        }
+      });
+    }
+    var hearts = {};
+    if (hasRaw && raw.hearts && typeof raw.hearts === 'object' && !Array.isArray(raw.hearts)) {
+      Object.keys(raw.hearts).forEach(function (nk) {
+        if (!PROTO_BLOCK[nk] && Object.prototype.hasOwnProperty.call(GARDEN_NEIGHBOR_NAMES, nk)) {
+          var hv = Math.min(10, Math.max(0, Math.floor(Number(raw.hearts[nk]) || 0)));
+          if (hv > 0) hearts[nk] = hv;
+        }
+      });
+    }
+    var noticesClaimed = [];
+    var nSeen = Object.create(null);
+    if (hasRaw && Array.isArray(raw.noticesClaimed)) {
+      raw.noticesClaimed.forEach(function (nid) {
+        var cleanN = cleanStr(nid || '', 32).trim().toLowerCase();
+        if (cleanN && !PROTO_BLOCK[cleanN] && GARDEN_NOTICE_IDS[cleanN] && !nSeen[cleanN]) {
+          nSeen[cleanN] = true;
+          noticesClaimed.push(cleanN);
+        }
+      });
+    }
+    var crafted = [];
+    var cSeen = Object.create(null);
+    if (hasRaw && Array.isArray(raw.crafted)) {
+      raw.crafted.forEach(function (rid) {
+        var cleanR = cleanStr(rid || '', 32).trim().toLowerCase();
+        if (cleanR && !PROTO_BLOCK[cleanR] && GARDEN_CRAFT_BY_ID[cleanR] && !cSeen[cleanR]) {
+          cSeen[cleanR] = true;
+          crafted.push(cleanR);
+        }
+      });
+    }
+    var lastWalkSummary = null;
+    if (hasRaw && raw.lastWalkSummary && typeof raw.lastWalkSummary === 'object' && !Array.isArray(raw.lastWalkSummary)) {
+      var lws = raw.lastWalkSummary;
+      var earnedArr = Array.isArray(lws.seedsEarned)
+        ? lws.seedsEarned.filter(function (s) { return typeof s === 'string' && !PROTO_BLOCK[s] && !!GARDEN_CROP_BY_ID[s]; }).slice(0, 4)
+        : [];
+      lastWalkSummary = {
+        wateredCount: Math.max(0, Math.min(6, Math.floor(Number(lws.wateredCount) || 0))),
+        readyToHarvestCount: Math.max(0, Math.min(6, Math.floor(Number(lws.readyToHarvestCount) || 0))),
+        seedsEarned: earnedArr
+      };
+    }
+    return {
+      seeds: seeds,
+      plots: plots,
+      harvested: harvested,
+      hearts: hearts,
+      noticesClaimed: noticesClaimed,
+      crafted: crafted,
+      lastWalkSummary: lastWalkSummary
+    };
+  }
+  function isStoryGardenDefault(raw) {
+    var g = normalizeStoryGarden(raw);
+    var seedKeys = Object.keys(g.seeds).sort();
+    if (seedKeys.length !== 2 || seedKeys[0] !== 'clover' || seedKeys[1] !== 'honeybell') return false;
+    if (g.seeds.clover !== 1 || g.seeds.honeybell !== 1) return false;
+    for (var i = 0; i < 6; i++) { if (g.plots[i]) return false; }
+    if (Object.keys(g.harvested).length > 0) return false;
+    if (Object.keys(g.hearts).length > 0) return false;
+    if (g.noticesClaimed.length > 0) return false;
+    if (g.crafted.length > 0) return false;
+    if (g.lastWalkSummary) return false;
+    return true;
+  }
+  function mergeStoryGardens(localRaw, remoteRaw) {
+    var loc = normalizeStoryGarden(localRaw);
+    var rem = normalizeStoryGarden(remoteRaw);
+    if (isStoryGardenDefault(loc) && !isStoryGardenDefault(rem)) return rem;
+    if (isStoryGardenDefault(rem) && !isStoryGardenDefault(loc)) return loc;
+    var seeds = {};
+    GARDEN_CROPS.forEach(function (c) {
+      var v = Math.max(loc.seeds[c.id] || 0, rem.seeds[c.id] || 0);
+      if (v > 0) seeds[c.id] = v;
+    });
+    var plots = [null, null, null, null, null, null];
+    for (var i = 0; i < 6; i++) {
+      var lp = loc.plots[i], rp = rem.plots[i];
+      if (lp && rp) plots[i] = rp.stage >= lp.stage ? { cropId: rp.cropId, stage: rp.stage } : { cropId: lp.cropId, stage: lp.stage };
+      else plots[i] = rp ? { cropId: rp.cropId, stage: rp.stage } : (lp ? { cropId: lp.cropId, stage: lp.stage } : null);
+    }
+    var harvested = {};
+    GARDEN_CROPS.forEach(function (c) {
+      var h = Math.max(loc.harvested[c.id] || 0, rem.harvested[c.id] || 0);
+      if (h > 0) harvested[c.id] = h;
+    });
+    var hearts = {};
+    Object.keys(GARDEN_NEIGHBOR_NAMES).forEach(function (nk) {
+      var hv = Math.min(10, Math.max(loc.hearts[nk] || 0, rem.hearts[nk] || 0));
+      if (hv > 0) hearts[nk] = hv;
+    });
+    var claimed = [];
+    loc.noticesClaimed.concat(rem.noticesClaimed).forEach(function (nid) {
+      if (claimed.indexOf(nid) < 0) claimed.push(nid);
+    });
+    var mergedCrafted = [];
+    loc.crafted.concat(rem.crafted).forEach(function (rid) {
+      if (mergedCrafted.indexOf(rid) < 0) mergedCrafted.push(rid);
+    });
+    return {
+      seeds: seeds,
+      plots: plots,
+      harvested: harvested,
+      hearts: hearts,
+      noticesClaimed: claimed,
+      crafted: mergedCrafted,
+      lastWalkSummary: rem.lastWalkSummary || loc.lastWalkSummary || null
+    };
+  }
+  function getStoryGardenReadyCounts(garden) {
+    var g = normalizeStoryGarden(garden);
+    var readyPlots = 0, plantedPlots = 0;
+    for (var i = 0; i < 6; i++) {
+      if (g.plots[i]) {
+        plantedPlots += 1;
+        if (g.plots[i].stage === 3) readyPlots += 1;
+      }
+    }
+    var totalHarvested = Object.keys(g.harvested).reduce(function (acc, k) { return acc + (g.harvested[k] || 0); }, 0);
+    return {
+      readyPlots: readyPlots,
+      plantedPlots: plantedPlots,
+      totalHarvested: totalHarvested,
+      craftedCount: g.crafted.length
+    };
+  }
+  function craftGardenKeepsake(garden, recipeId) {
+    var g = normalizeStoryGarden(garden);
+    var rid = cleanStr(recipeId || '', 32).trim().toLowerCase();
+    var recipe = (rid && !PROTO_BLOCK[rid] && GARDEN_CRAFT_BY_ID[rid]) ? GARDEN_CRAFT_BY_ID[rid] : null;
+    if (!recipe || g.crafted.indexOf(rid) >= 0) return { ok: false, recipe: recipe, garden: g };
+    var totalBlooms = Object.keys(g.harvested).reduce(function (acc, k) { return acc + (g.harvested[k] || 0); }, 0);
+    if (totalBlooms < recipe.cost) return { ok: false, recipe: recipe, garden: g };
+    var need = recipe.cost;
+    for (var i = 0; i < GARDEN_CROPS.length && need > 0; i++) {
+      var cid = GARDEN_CROPS[i].id;
+      var avail = g.harvested[cid] || 0;
+      if (avail <= 0) continue;
+      var take = Math.min(avail, need);
+      g.harvested[cid] = avail - take;
+      if (g.harvested[cid] <= 0) delete g.harvested[cid];
+      need -= take;
+    }
+    g.crafted.push(rid);
+    return { ok: true, recipe: recipe, garden: g };
+  }
+  var GARDEN_AUDIO_LINES = {
+    'garden:gift:tessa': 'Tessa beams! Clover Blossom is my absolute favorite! Thank you for growing something so bright.',
+    'garden:gift:oren': 'Oren laughs warmly! Fresh Honeybell Herb smells wonderful beside the bakery oven. Thank you, friend!',
+    'garden:gift:linden': 'Linden smiles! A glowing Lantern Fern makes the meadow bees hum with joy. Thank you so much!',
+    'garden:gift:bram': 'Bram tips his cap! Starberry Vine is my favorite winter treasure for the clock tower shelf. Thank you!',
+    'garden:gift:mina': 'Mina cheers! Harbor Sea-Thrift reminds me of sunny mornings on the ferry dock. Thank you, captain!',
+    'garden:gift:cora': 'Cora grins! Velvet Sage is my favorite cozy scent up in the lighthouse gallery. Thank you!',
+    'garden:howto': 'Pick a seed from your pouch and tap any empty soil plot to plant it. Every trail walk waters your garden until your flowers bloom.',
+    'garden:planted': 'Nice planting! Your seed is tucked safely in the warm soil and ready to grow on your next trail walk.',
+    'garden:watered': 'Gentle valley rain watered your garden after your walk! Check your plots to see how much your plants grew.',
+    'garden:harvest': 'Wonderful harvest! Your blooming flower is in your basket, ready to share with a neighbor or craft into a keepsake.',
+    'garden:notice_howto': 'Check the Village Notice Board for calm, no-rush favors from your neighbors. Claim ready favors to earn bonus seeds for your garden.',
+    'garden:notice_claim': 'Favor complete! Your neighbor tucked a fresh bonus seed right into your Story Garden pouch.'
+  };
+  function plantGardenSeed(garden, plotIdx, cropId) {
+    var g = normalizeStoryGarden(garden);
+    var idx = Math.floor(Number(plotIdx));
+    var cid = cleanStr(cropId || '', 32).trim().toLowerCase();
+    if (!isFinite(idx) || idx < 0 || idx >= 6 || g.plots[idx] !== null) return { ok: false, garden: g };
+    if (!cid || PROTO_BLOCK[cid] || !GARDEN_CROP_BY_ID[cid] || !(g.seeds[cid] >= 1)) return { ok: false, garden: g };
+    g.seeds[cid] = g.seeds[cid] - 1;
+    if (g.seeds[cid] <= 0) delete g.seeds[cid];
+    g.plots[idx] = { cropId: cid, stage: 0 };
+    return { ok: true, garden: g };
+  }
+  function waterGardenAfterTrail(garden, opts) {
+    var g = normalizeStoryGarden(garden);
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var wateredCount = 0;
+    var readyToHarvestCount = 0;
+    for (var i = 0; i < 6; i++) {
+      var p = g.plots[i];
+      if (!p) continue;
+      if (p.stage < 3) {
+        p.stage += 1;
+        wateredCount += 1;
+      }
+      if (p.stage === 3) readyToHarvestCount += 1;
+    }
+    var seasonKey = cleanStr(o.seasonId || '', 16).trim().toLowerCase();
+    var compKey = cleanStr(o.companionId || '', 16).trim().toLowerCase();
+    var totalSeeds = Object.keys(g.seeds).reduce(function (acc, k) { return acc + (g.seeds[k] || 0); }, 0);
+    var totalHarv = Object.keys(g.harvested).reduce(function (acc, k) { return acc + (g.harvested[k] || 0); }, 0);
+    var seedCursor = (totalSeeds + totalHarv + wateredCount + readyToHarvestCount + g.noticesClaimed.length) % GARDEN_CROPS.length;
+    var primaryCrop = GARDEN_CROPS.find(function (c) { return compKey && c.favoriteOf === compKey; })
+      || GARDEN_CROPS.find(function (c) { return seasonKey && c.season === seasonKey; })
+      || GARDEN_CROPS[seedCursor];
+    var seedsEarned = [primaryCrop.id];
+    g.seeds[primaryCrop.id] = Math.min(99, (g.seeds[primaryCrop.id] || 0) + 1);
+    if (o.bonusSeed) {
+      var bonusCrop = GARDEN_CROPS[(GARDEN_CROPS.indexOf(primaryCrop) + 1 + seedCursor) % GARDEN_CROPS.length];
+      seedsEarned.push(bonusCrop.id);
+      g.seeds[bonusCrop.id] = Math.min(99, (g.seeds[bonusCrop.id] || 0) + 1);
+    }
+    g.lastWalkSummary = {
+      wateredCount: wateredCount,
+      readyToHarvestCount: readyToHarvestCount,
+      seedsEarned: seedsEarned.slice()
+    };
+    return {
+      ok: true,
+      wateredCount: wateredCount,
+      readyToHarvestCount: readyToHarvestCount,
+      seedsEarned: seedsEarned,
+      garden: g
+    };
+  }
+  function harvestGardenPlot(garden, plotIdx) {
+    var g = normalizeStoryGarden(garden);
+    var idx = Math.floor(Number(plotIdx));
+    if (!isFinite(idx) || idx < 0 || idx >= 6) return { ok: false, cropId: '', garden: g };
+    var p = g.plots[idx];
+    if (!p || p.stage !== 3 || !GARDEN_CROP_BY_ID[p.cropId]) return { ok: false, cropId: '', garden: g };
+    var cid = p.cropId;
+    g.harvested[cid] = Math.min(99, (g.harvested[cid] || 0) + 1);
+    g.plots[idx] = null;
+    return { ok: true, cropId: cid, garden: g };
+  }
+  function giftHarvestToNeighbor(garden, neighborId, cropId) {
+    var g = normalizeStoryGarden(garden);
+    var nid = cleanStr(neighborId || '', 24).trim().toLowerCase();
+    var cid = cleanStr(cropId || '', 32).trim().toLowerCase();
+    if (!nid || PROTO_BLOCK[nid] || !Object.prototype.hasOwnProperty.call(GARDEN_NEIGHBOR_NAMES, nid)) {
+      return { ok: false, isFavorite: false, hearts: 0, reply: '', garden: g };
+    }
+    if (!cid || PROTO_BLOCK[cid] || !GARDEN_CROP_BY_ID[cid] || !(g.harvested[cid] >= 1)) {
+      return { ok: false, isFavorite: false, hearts: g.hearts[nid] || 0, reply: '', garden: g };
+    }
+    g.harvested[cid] = g.harvested[cid] - 1;
+    if (g.harvested[cid] <= 0) delete g.harvested[cid];
+    var crop = GARDEN_CROP_BY_ID[cid];
+    var isFav = crop.favoriteOf === nid;
+    var nextHearts = Math.min(10, (g.hearts[nid] || 0) + (isFav ? 2 : 1));
+    g.hearts[nid] = nextHearts;
+    var nName = GARDEN_NEIGHBOR_NAMES[nid];
+    var reply = isFav
+      ? (nName + ' beams! \u201c' + crop.label + ' is my absolute favorite! Thank you, friend!\u201d')
+      : (nName + ' smiles warmly. \u201cWhat a lovely ' + crop.label + '! I will place it right by the window.\u201d');
+    return { ok: true, isFavorite: isFav, hearts: nextHearts, reply: reply, garden: g };
+  }
+  function getVillageNotices(cottageState) {
+    var raw = cottageState && typeof cottageState === 'object' ? cottageState : {};
+    var g = normalizeStoryGarden(raw.storyGarden);
+    var claimedSet = Object.create(null);
+    g.noticesClaimed.forEach(function (id) { claimedSet[id] = true; });
+    var trailsStat = raw.stats && typeof raw.stats === 'object' ? Number(raw.stats.trails) || 0 : 0;
+    var logCount = Array.isArray(raw.log) ? raw.log.length : 0;
+    var trailsDone = Math.max(trailsStat, logCount);
+    var hasGardenActivity = g.plots.some(Boolean) || Object.keys(g.harvested).length > 0 || Object.keys(g.hearts).length > 0 || !!(g.lastWalkSummary && (g.lastWalkSummary.wateredCount > 0 || g.lastWalkSummary.readyToHarvestCount > 0));
+    var storiesDone = Array.isArray(raw.completedStories) ? raw.completedStories.length : 0;
+    var hasHeart = Object.keys(g.hearts).some(function (k) { return (g.hearts[k] || 0) >= 1; });
+    return [
+      {
+        id: 'trail-favor',
+        neighborId: 'oren',
+        title: 'Walk a Story Trail',
+        detail: 'Complete any trail walk to earn a fresh pouch of valley seeds.',
+        ready: trailsDone >= 1,
+        claimed: !!claimedSet['trail-favor'],
+        rewardCropId: 'honeybell'
+      },
+      {
+        id: 'garden-favor',
+        neighborId: 'tessa',
+        title: 'Plant or harvest in your Story Garden',
+        detail: 'Tuck a starter seed into a garden plot or harvest a full bloom.',
+        ready: hasGardenActivity,
+        claimed: !!claimedSet['garden-favor'],
+        rewardCropId: 'clover'
+      },
+      {
+        id: 'friend-favor',
+        neighborId: 'mina',
+        title: 'Read a story or gift a bloom to a neighbor',
+        detail: 'Finish a book on your shelf or share a harvested flower with a villager.',
+        ready: storiesDone >= 1 || hasHeart,
+        claimed: !!claimedSet['friend-favor'],
+        rewardCropId: 'sea-thrift'
+      }
+    ];
+  }
+  function claimVillageNotice(cottageState, noticeId) {
+    var cleanId = cleanStr(noticeId || '', 32).trim().toLowerCase();
+    var raw = cottageState && typeof cottageState === 'object' ? cottageState : {};
+    var notices = getVillageNotices(raw);
+    var hit = notices.find(function (n) { return n.id === cleanId; });
+    var g = normalizeStoryGarden(raw.storyGarden);
+    if (!hit || !hit.ready || hit.claimed) {
+      return { ok: false, rewardCropId: '', storyGarden: g, cottage: Object.assign({}, raw, { storyGarden: g }) };
+    }
+    g.noticesClaimed.push(hit.id);
+    g.seeds[hit.rewardCropId] = Math.min(99, (g.seeds[hit.rewardCropId] || 0) + 1);
+    return {
+      ok: true,
+      rewardCropId: hit.rewardCropId,
+      storyGarden: g,
+      cottage: Object.assign({}, raw, { storyGarden: g })
+    };
+  }
+  function buildGardenPlotSvg(doc, plot) {
+    if (!doc) return null;
+    var hasPlot = !!(plot && typeof plot === 'object' && plot.cropId && GARDEN_CROP_BY_ID[plot.cropId]);
+    var stageVal = hasPlot ? Math.max(0, Math.min(3, Math.floor(Number(plot.stage) || 0))) : -1;
+    var stageStr = hasPlot ? String(stageVal) : 'empty';
+    var attrs = {
+      class: 'st-plot-svg',
+      viewBox: '0 0 64 64',
+      width: '56',
+      height: '56',
+      'aria-hidden': 'true',
+      focusable: 'false',
+      'data-st-plot-stage': stageStr
+    };
+    if (hasPlot) attrs['data-st-plot-crop'] = String(plot.cropId);
+    var svg = svgEl(doc, 'svg', attrs);
+    svg.appendChild(svgEl(doc, 'ellipse', { class: 'st-plot-soil', cx: '32', cy: '52', rx: '22', ry: '6' }));
+    svg.appendChild(svgEl(doc, 'path', { class: 'st-plot-soil', d: 'M16 52c4-3 10-4 16-4s12 1 16 4', fill: 'none', 'stroke-width': '1.6', 'stroke-linecap': 'round' }));
+    if (!hasPlot) {
+      svg.appendChild(svgEl(doc, 'circle', { class: 'st-plot-soil', cx: '32', cy: '44', r: '4', fill: 'none', 'stroke-width': '1.5', 'stroke-dasharray': '2 2' }));
+    } else if (stageVal === 0) {
+      svg.appendChild(svgEl(doc, 'ellipse', { class: 'st-plot-stem', cx: '32', cy: '46', rx: '4.5', ry: '3' }));
+      svg.appendChild(svgEl(doc, 'circle', { class: 'st-plot-leaf', cx: '32', cy: '38', r: '1.8' }));
+    } else if (stageVal === 1) {
+      svg.appendChild(svgEl(doc, 'path', { class: 'st-plot-stem', d: 'M32 49V34', fill: 'none', 'stroke-width': '2.4', 'stroke-linecap': 'round' }));
+      svg.appendChild(svgEl(doc, 'path', { class: 'st-plot-leaf', d: 'M32 39c-6-1-9-4-9-8 4 0 8 2 9 8z' }));
+      svg.appendChild(svgEl(doc, 'path', { class: 'st-plot-leaf', d: 'M32 37c6-1 9-4 9-8-4 0-8 2-9 8z' }));
+    } else if (stageVal === 2) {
+      svg.appendChild(svgEl(doc, 'path', { class: 'st-plot-stem', d: 'M32 49V24', fill: 'none', 'stroke-width': '2.6', 'stroke-linecap': 'round' }));
+      svg.appendChild(svgEl(doc, 'path', { class: 'st-plot-leaf', d: 'M32 40c-8-1-12-5-12-10 6 0 11 3 12 10z' }));
+      svg.appendChild(svgEl(doc, 'path', { class: 'st-plot-leaf', d: 'M32 36c8-1 12-5 12-10-6 0-11 3-12 10z' }));
+      svg.appendChild(svgEl(doc, 'ellipse', { class: 'st-plot-bloom', cx: '32', cy: '20', rx: '5', ry: '6.5' }));
+    } else {
+      svg.appendChild(svgEl(doc, 'path', { class: 'st-plot-stem', d: 'M32 49V22', fill: 'none', 'stroke-width': '2.8', 'stroke-linecap': 'round' }));
+      svg.appendChild(svgEl(doc, 'path', { class: 'st-plot-leaf', d: 'M32 42c-9-1-13-5-13-10 6 0 11 3 13 10z' }));
+      svg.appendChild(svgEl(doc, 'path', { class: 'st-plot-leaf', d: 'M32 38c9-1 13-5 13-10-6 0-11 3-13 10z' }));
+      svg.appendChild(svgEl(doc, 'circle', { class: 'st-plot-bloom', cx: '32', cy: '13', r: '4.5' }));
+      svg.appendChild(svgEl(doc, 'circle', { class: 'st-plot-bloom', cx: '24.5', cy: '18', r: '4.5' }));
+      svg.appendChild(svgEl(doc, 'circle', { class: 'st-plot-bloom', cx: '39.5', cy: '18', r: '4.5' }));
+      svg.appendChild(svgEl(doc, 'circle', { class: 'st-plot-bloom', cx: '27', cy: '25', r: '4.2' }));
+      svg.appendChild(svgEl(doc, 'circle', { class: 'st-plot-bloom', cx: '37', cy: '25', r: '4.2' }));
+      svg.appendChild(svgEl(doc, 'circle', { class: 'st-plot-stem', cx: '32', cy: '19.5', r: '3.4' }));
+    }
+    return svg;
+  }
   function buildSolveBurstSvg(doc) {
     if (!doc) return null;
     var svg = svgEl(doc, 'svg', {

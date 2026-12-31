@@ -18437,6 +18437,912 @@ body.st-page:has(.st-shell[data-st-calm="1"]) .udl-comfort-bar {
   color: #c5ded3;
 }
 
+/* ==========================================================================
+   Wave 29: Stardew-Inspired Story Garden, Harvest Basket & Neighbor Hearts,
+   Village Notice Board & End-of-Walk Hearth Summary
+   ========================================================================== */
+@keyframes st-garden-ready-glow {
+  0%, 100% {
+    box-shadow: 0 0 0 2px rgba(217, 146, 32, 0.34), 0 6px 16px rgba(196, 127, 23, 0.18);
+  }
+  50% {
+    box-shadow: 0 0 0 4px rgba(231, 185, 82, 0.56), 0 8px 20px rgba(196, 127, 23, 0.28);
+  }
+}
+
+/* 1. Story Garden Open Button, Dialog, Seed Pouch & 6-Plot Tactile Grid */
+.st-garden-open-btn,
+.st-notice-open-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.48rem 0.92rem;
+  border-radius: 999px;
+  border: 1.5px solid #c5b089;
+  background: linear-gradient(180deg, #fffdf8 0%, #f7efe0 100%);
+  color: #1f352d;
+  font-size: 0.92rem;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(34, 49, 41, 0.08);
+  transition: transform 0.14s ease, border-color 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease;
+  box-sizing: border-box;
+  max-width: 100%;
+}
+.st-garden-open-btn:hover,
+.st-notice-open-btn:hover {
+  border-color: #2c6f52;
+  background: #f2f9f4;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(34, 49, 41, 0.12);
+}
+.st-garden-open-btn:focus-visible,
+.st-notice-open-btn:focus-visible,
+.st-seed-chip:focus-visible,
+.st-garden-plot:focus-visible,
+.st-gift-btn:focus-visible,
+.st-notice-card [data-st-claim-notice]:focus-visible {
+  outline: 3px solid #1c5743;
+  outline-offset: 2px;
+}
+
+.st-story-garden-dialog,
+.st-notice-board-dialog {
+  display: grid;
+  gap: 0.95rem;
+  padding: 1.05rem 1.15rem;
+  border-radius: 18px;
+  border: 1.5px solid #d5c19c;
+  border-top: 5px solid #2c6f52;
+  background: linear-gradient(180deg, #fffdf8 0%, #f8f1e3 100%);
+  color: #1e332c;
+  box-shadow: 0 8px 24px rgba(32, 46, 38, 0.1);
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
+}
+.st-notice-board-dialog {
+  border-top-color: #b67628;
+}
+
+.st-seed-pouch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.65rem 0.78rem;
+  border-radius: 14px;
+  border: 1px solid #dccaa6;
+  background: #fbf6ea;
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
+}
+.st-seed-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.4rem 0.8rem;
+  border-radius: 999px;
+  border: 1.5px solid #cab58d;
+  background: #fffdf8;
+  color: #263b32;
+  font-size: 0.88rem;
+  font-weight: 650;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.14s ease, box-shadow 0.14s ease;
+  box-sizing: border-box;
+  max-width: 100%;
+}
+.st-seed-chip:hover:not(:disabled) {
+  border-color: #2c6f52;
+  background: #eef7f1;
+}
+.st-seed-chip[aria-pressed="true"] {
+  border-color: #1f5c43;
+  background: #236449;
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(35, 100, 73, 0.24);
+}
+.st-seed-chip:disabled {
+  opacity: 0.58;
+  cursor: not-allowed;
+}
+
+.st-garden-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  width: 100%;
+  box-sizing: border-box;
+  min-width: 0;
+}
+.st-garden-plot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.42rem;
+  min-height: 132px;
+  min-width: 0;
+  width: 100%;
+  padding: 0.75rem 0.6rem;
+  border-radius: 16px;
+  border: 2px solid #b59268;
+  background: linear-gradient(180deg, #faf3e4 0%, #efe2ca 64%, #e2cfb0 100%);
+  color: #2a241b;
+  font-size: 0.86rem;
+  font-weight: 650;
+  line-height: 1.28;
+  text-align: center;
+  cursor: pointer;
+  box-shadow: inset 0 -3px 0 rgba(124, 86, 56, 0.18), 0 2px 6px rgba(56, 40, 22, 0.08);
+  transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+}
+.st-garden-plot:hover {
+  border-color: #7c5638;
+  transform: translateY(-2px);
+  box-shadow: inset 0 -3px 0 rgba(124, 86, 56, 0.24), 0 6px 14px rgba(56, 40, 22, 0.13);
+}
+.st-garden-plot[data-st-plot-ready="1"] {
+  border-color: #c98216;
+  background: linear-gradient(180deg, #fffbe8 0%, #faecc4 66%, #eed69c 100%);
+  color: #3a2709;
+  box-shadow: 0 0 0 2px rgba(217, 146, 32, 0.36), 0 6px 16px rgba(196, 127, 23, 0.2);
+  animation: st-garden-ready-glow 2.8s ease-in-out infinite;
+}
+
+/* Plot SVG: zero inline styles, crisp earthy botanical fills/strokes */
+.st-plot-svg {
+  display: block;
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  overflow: visible;
+}
+.st-plot-svg .st-plot-soil {
+  fill: #8c6342;
+  stroke: #5f4027;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+.st-plot-svg[data-st-plot-stage="empty"] .st-plot-soil {
+  fill: #a37b58;
+  stroke: #755336;
+}
+.st-plot-svg .st-plot-stem {
+  fill: none;
+  stroke: #2c7a4b;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.st-plot-svg .st-plot-leaf {
+  fill: #459b62;
+  stroke: #1f5e39;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+.st-plot-svg .st-plot-bloom {
+  fill: #e89b24;
+  stroke: #9e5a0c;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+.st-plot-svg[data-st-plot-stage="3"] .st-plot-bloom,
+.st-garden-plot[data-st-plot-ready="1"] .st-plot-svg .st-plot-bloom {
+  fill: #f4b63d;
+  stroke: #995308;
+}
+
+/* 2. Harvest Basket & Neighbor Favorite-Gift Hearts */
+.st-gift-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  padding-top: 0.35rem;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+}
+.st-gift-bar > .st-harvest-basket,
+.st-gift-bar > :not(.st-neighbor-heart-card) {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+.st-neighbor-hearts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.68rem;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+.st-neighbor-heart-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 0.65rem;
+  row-gap: 0.45rem;
+  padding: 0.75rem 0.85rem;
+  border-radius: 15px;
+  border: 1.5px solid #d9c7a6;
+  background: #fffdf8;
+  color: #20342c;
+  box-shadow: 0 2px 6px rgba(34, 49, 41, 0.06);
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+}
+.st-neighbor-heart-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.18rem;
+  min-width: 0;
+}
+.st-neighbor-heart-card strong {
+  display: block;
+  line-height: 1.22;
+}
+.st-neighbor-heart-info .st-copy {
+  display: block;
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.28;
+}
+.st-neighbor-heart-card .st-gift-btn {
+  grid-column: 1 / -1;
+  width: 100%;
+}
+.st-hearts-display {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.14rem;
+  font-size: 0.98rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #b8423a;
+  line-height: 1.2;
+}
+.st-gift-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.44rem 0.82rem;
+  border-radius: 12px;
+  border: 1.5px solid #25684d;
+  background: #e9f6ef;
+  color: #164433;
+  font-size: 0.86rem;
+  font-weight: 700;
+  line-height: 1.22;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.14s ease;
+  box-sizing: border-box;
+  max-width: 100%;
+}
+.st-gift-btn:hover:not(:disabled) {
+  background: #25684d;
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+.st-gift-btn:disabled {
+  opacity: 0.56;
+  cursor: not-allowed;
+}
+
+/* 3. Village Notice Board */
+.st-notice-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.78rem;
+  width: 100%;
+  box-sizing: border-box;
+  min-width: 0;
+}
+.st-notice-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.52rem;
+  padding: 0.88rem 0.92rem;
+  border-radius: 15px;
+  border: 1.5px solid #d5be95;
+  border-top: 5px solid #c6862e;
+  background: linear-gradient(180deg, #fffdf6 0%, #f8eed9 100%);
+  color: #292319;
+  box-shadow: 0 3px 9px rgba(56, 40, 22, 0.08);
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+}
+.st-notice-card[data-st-notice-done="1"] {
+  border-color: #8fbc9f;
+  border-top-color: #2a7253;
+  background: linear-gradient(180deg, #f4fbf6 0%, #e7f4ec 100%);
+  color: #19372a;
+}
+.st-notice-card [data-st-claim-notice] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.46rem 0.88rem;
+  border-radius: 12px;
+  border: 1.5px solid #a86b1a;
+  background: #fff3d1;
+  color: #4a2e07;
+  font-size: 0.88rem;
+  font-weight: 700;
+  line-height: 1.22;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.14s ease;
+  box-sizing: border-box;
+  max-width: 100%;
+}
+.st-notice-card [data-st-claim-notice]:hover:not(:disabled) {
+  background: #c6862e;
+  border-color: #9e6314;
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+/* 4. End-of-Walk Hearth Summary */
+.st-hearth-summary {
+  display: grid;
+  gap: 0.62rem;
+  margin-top: 0.72rem;
+  padding: 0.88rem 1rem;
+  border-radius: 16px;
+  border: 1.5px solid #d9b88c;
+  border-left: 5px solid #c6762c;
+  background: linear-gradient(180deg, #fffaf0 0%, #faeed9 100%);
+  color: #2e2418;
+  box-shadow: 0 3px 10px rgba(82, 51, 20, 0.08);
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
+}
+.st-hearth-stat-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  max-width: 100%;
+}
+.st-hearth-stat-row > span,
+.st-hearth-stat-row > strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.28rem 0.66rem;
+  border-radius: 999px;
+  border: 1px solid #dcc49d;
+  background: #fffdf8;
+  color: #3a2a16;
+  font-size: 0.86rem;
+  font-weight: 650;
+  line-height: 1.25;
+}
+
+/* Wave 29 Warm Dusk Theme */
+.st-shell[data-st-dusk="1"] .st-garden-open-btn,
+.st-shell[data-st-dusk="1"] .st-notice-open-btn {
+  background: linear-gradient(180deg, #1b2f28 0%, #14231e 100%);
+  border-color: #4a6d60;
+  color: #e6f2ec;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+}
+.st-shell[data-st-dusk="1"] .st-garden-open-btn:hover,
+.st-shell[data-st-dusk="1"] .st-notice-open-btn:hover {
+  border-color: #7ccca4;
+  background: #223b32;
+}
+.st-shell[data-st-dusk="1"] .st-garden-open-btn:focus-visible,
+.st-shell[data-st-dusk="1"] .st-notice-open-btn:focus-visible,
+.st-shell[data-st-dusk="1"] .st-seed-chip:focus-visible,
+.st-shell[data-st-dusk="1"] .st-garden-plot:focus-visible,
+.st-shell[data-st-dusk="1"] .st-gift-btn:focus-visible,
+.st-shell[data-st-dusk="1"] .st-notice-card [data-st-claim-notice]:focus-visible {
+  outline-color: #f0c467;
+}
+.st-shell[data-st-dusk="1"] .st-story-garden-dialog,
+.st-shell[data-st-dusk="1"] .st-notice-board-dialog {
+  background: linear-gradient(180deg, #172822 0%, #12201b 100%);
+  border-color: #3f5f53;
+  border-top-color: #6cc399;
+  color: #ebf5f0;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.36);
+}
+.st-shell[data-st-dusk="1"] .st-notice-board-dialog {
+  border-top-color: #e2b154;
+}
+.st-shell[data-st-dusk="1"] .st-seed-pouch {
+  background: #101e19;
+  border-color: #39574c;
+}
+.st-shell[data-st-dusk="1"] .st-seed-chip {
+  background: #1a2d26;
+  border-color: #496b5e;
+  color: #e2f1ea;
+}
+.st-shell[data-st-dusk="1"] .st-seed-chip:hover:not(:disabled) {
+  border-color: #7ccca4;
+  background: #233c33;
+}
+.st-shell[data-st-dusk="1"] .st-seed-chip[aria-pressed="true"] {
+  background: #5cb88a;
+  border-color: #8ee0b7;
+  color: #0e1d17;
+  box-shadow: 0 2px 10px rgba(92, 184, 138, 0.28);
+}
+.st-shell[data-st-dusk="1"] .st-garden-plot {
+  background: linear-gradient(180deg, #1f3129 0%, #1a2820 65%, #242118 100%);
+  border-color: #5b6d5a;
+  color: #e8f3ed;
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.34), 0 2px 8px rgba(0, 0, 0, 0.26);
+}
+.st-shell[data-st-dusk="1"] .st-garden-plot:hover {
+  border-color: #8eb596;
+}
+.st-shell[data-st-dusk="1"] .st-garden-plot[data-st-plot-ready="1"] {
+  background: linear-gradient(180deg, #2d2b1a 0%, #242315 100%);
+  border-color: #e8ba55;
+  color: #fff3d1;
+  box-shadow: 0 0 0 2px rgba(232, 186, 85, 0.44), 0 6px 18px rgba(0, 0, 0, 0.36);
+}
+.st-shell[data-st-dusk="1"] .st-plot-svg .st-plot-soil {
+  fill: #8d6746;
+  stroke: #c79f78;
+}
+.st-shell[data-st-dusk="1"] .st-plot-svg[data-st-plot-stage="empty"] .st-plot-soil {
+  fill: #6e5037;
+  stroke: #a68262;
+}
+.st-shell[data-st-dusk="1"] .st-plot-svg .st-plot-stem {
+  stroke: #6fd19b;
+}
+.st-shell[data-st-dusk="1"] .st-plot-svg .st-plot-leaf {
+  fill: #54b882;
+  stroke: #a8e8c3;
+}
+.st-shell[data-st-dusk="1"] .st-plot-svg .st-plot-bloom {
+  fill: #f4c459;
+  stroke: #ffe4a1;
+}
+.st-shell[data-st-dusk="1"] .st-neighbor-heart-card {
+  background: #182b24;
+  border-color: #3f6054;
+  color: #e8f3ee;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+.st-shell[data-st-dusk="1"] .st-hearts-display {
+  color: #f5959b;
+}
+.st-shell[data-st-dusk="1"] .st-gift-btn {
+  background: #1f3c31;
+  border-color: #6cc399;
+  color: #dcf5e8;
+}
+.st-shell[data-st-dusk="1"] .st-gift-btn:hover:not(:disabled) {
+  background: #6cc399;
+  color: #0e1e18;
+}
+.st-shell[data-st-dusk="1"] .st-notice-card {
+  background: linear-gradient(180deg, #1d2d26 0%, #17241e 100%);
+  border-color: #4d675b;
+  border-top-color: #e2b154;
+  color: #ebf4ef;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28);
+}
+.st-shell[data-st-dusk="1"] .st-notice-card[data-st-notice-done="1"] {
+  background: linear-gradient(180deg, #163228 0%, #122820 100%);
+  border-color: #5ea885;
+  border-top-color: #77cfa5;
+  color: #e2f6ec;
+}
+.st-shell[data-st-dusk="1"] .st-notice-card [data-st-claim-notice] {
+  background: #2f2816;
+  border-color: #e2b154;
+  color: #fde9b8;
+}
+.st-shell[data-st-dusk="1"] .st-notice-card [data-st-claim-notice]:hover:not(:disabled) {
+  background: #e2b154;
+  color: #16140c;
+}
+.st-shell[data-st-dusk="1"] .st-hearth-summary {
+  background: linear-gradient(180deg, #24251a 0%, #1c2017 100%);
+  border-color: #6e6344;
+  border-left-color: #e4a94d;
+  color: #f4ebd8;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+.st-shell[data-st-dusk="1"] .st-hearth-stat-row > span,
+.st-shell[data-st-dusk="1"] .st-hearth-stat-row > strong {
+  background: #17221d;
+  border-color: #576759;
+  color: #f1e6ce;
+}
+
+/* Wave 29 Calm & Reduced Motion (strictly static, soft neutral surfaces) */
+.st-shell[data-st-calm="1"] .st-garden-open-btn,
+.st-shell[data-st-calm="1"] .st-notice-open-btn,
+.st-shell[data-st-calm="1"] .st-story-garden-dialog,
+.st-shell[data-st-calm="1"] .st-notice-board-dialog,
+.st-shell[data-st-calm="1"] .st-seed-pouch,
+.st-shell[data-st-calm="1"] .st-seed-chip,
+.st-shell[data-st-calm="1"] .st-garden-plot,
+.st-shell[data-st-calm="1"] .st-neighbor-heart-card,
+.st-shell[data-st-calm="1"] .st-notice-card,
+.st-shell[data-st-calm="1"] .st-hearth-summary,
+.st-shell[data-st-calm="1"] .st-hearth-stat-row > span,
+.st-shell[data-st-calm="1"] .st-hearth-stat-row > strong {
+  background: #f2f0e9;
+  border-color: #c2beb2;
+  color: #32312c;
+  box-shadow: none;
+}
+.st-shell[data-st-calm="1"] .st-seed-chip[aria-pressed="true"] {
+  background: #4d5d54;
+  border-color: #3c4a42;
+  color: #ffffff;
+}
+.st-shell[data-st-calm="1"] .st-garden-plot[data-st-plot-ready="1"] {
+  background: #f3eedf;
+  border-color: #7c6c4a;
+  color: #312c20;
+  box-shadow: none;
+}
+.st-shell[data-st-calm="1"] .st-notice-card[data-st-notice-done="1"] {
+  background: #ebf1ec;
+  border-color: #8ca393;
+  border-top-color: #567360;
+}
+.st-shell[data-st-calm="1"] .st-hearts-display {
+  color: #7d4745;
+}
+.st-shell[data-st-calm="1"] .st-gift-btn,
+.st-shell[data-st-calm="1"] .st-notice-card [data-st-claim-notice] {
+  background: #eae7de;
+  border-color: #8c887d;
+  color: #2f2e29;
+}
+.st-shell[data-st-calm="1"] :is(.st-garden-open-btn, .st-notice-open-btn, .st-seed-chip, .st-garden-plot, .st-garden-plot[data-st-plot-ready="1"], .st-gift-btn, .st-notice-card, .st-notice-card [data-st-claim-notice]),
+.st-shell[data-st-reduced-motion="1"] :is(.st-garden-open-btn, .st-notice-open-btn, .st-seed-chip, .st-garden-plot, .st-garden-plot[data-st-plot-ready="1"], .st-gift-btn, .st-notice-card, .st-notice-card [data-st-claim-notice]) {
+  animation: none !important;
+  transition: none !important;
+  transform: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .st-garden-open-btn,
+  .st-notice-open-btn,
+  .st-seed-chip,
+  .st-garden-plot,
+  .st-garden-plot[data-st-plot-ready="1"],
+  .st-gift-btn,
+  .st-notice-card,
+  .st-notice-card [data-st-claim-notice] {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+/* Wave 29 Mobile 390px Responsive Safety (2-column garden grid, zero horizontal overflow) */
+@media (max-width: 560px) {
+  .st-story-garden-dialog,
+  .st-notice-board-dialog {
+    padding: 0.78rem 0.72rem;
+    gap: 0.75rem;
+  }
+  .st-garden-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.55rem;
+  }
+  .st-garden-plot {
+    min-height: 118px;
+    padding: 0.6rem 0.45rem;
+    font-size: 0.82rem;
+  }
+  .st-gift-bar,
+  .st-neighbor-hearts-grid,
+  .st-notice-list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.6rem;
+  }
+  .st-seed-pouch {
+    padding: 0.55rem;
+    gap: 0.4rem;
+  }
+  .st-hearth-summary {
+    padding: 0.74rem 0.78rem;
+  }
+  .st-hearth-stat-row {
+    gap: 0.4rem;
+  }
+}
+
+/* ==========================================================================
+   Wave 30: Live Harvest-Ready Badge, Farm-to-Cottage Craft Shelf &
+   Garden / Neighbor Gift Audio Pill
+   ========================================================================== */
+@keyframes st-ready-badge-glow {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(217, 146, 32, 0.34);
+  }
+  50% {
+    box-shadow: 0 0 0 4px rgba(231, 185, 82, 0.42);
+  }
+}
+
+/* 1. Live Harvest-Ready Badge inside .st-garden-open-btn */
+.st-garden-ready-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  padding: 0.14rem 0.52rem;
+  border-radius: 999px;
+  border: 1.5px solid #b87412;
+  background: linear-gradient(180deg, #fff4c8 0%, #f7da84 100%);
+  color: #4a2d04;
+  font-size: 0.78rem;
+  font-weight: 800;
+  line-height: 1.15;
+  white-space: nowrap;
+  animation: st-ready-badge-glow 2.6s ease-in-out infinite;
+}
+
+/* 2. Farm-to-Cottage Craft Shelf & 3-Column Recipe Grid */
+.st-craft-shelf {
+  display: grid;
+  gap: 0.68rem;
+  padding: 0.88rem 0.95rem;
+  border-radius: 16px;
+  border: 1.5px solid #d7c097;
+  border-top: 4px solid #9f6724;
+  background: linear-gradient(180deg, #fffdf7 0%, #f7eedc 100%);
+  color: #262219;
+  box-shadow: 0 3px 10px rgba(60, 42, 20, 0.07);
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+.st-craft-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.7rem;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+.st-craft-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.48rem;
+  padding: 0.78rem 0.82rem;
+  border-radius: 14px;
+  border: 1.5px solid #d8c4a0;
+  background: #fffdf9;
+  color: #24332b;
+  box-shadow: 0 2px 6px rgba(34, 49, 41, 0.06);
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.st-craft-card[data-st-crafted="1"] {
+  border-color: #c88922;
+  background: linear-gradient(180deg, #fffbe8 0%, #f8ecc7 100%);
+  color: #3a2709;
+  box-shadow: 0 0 0 2px rgba(217, 146, 32, 0.24), 0 4px 10px rgba(159, 103, 36, 0.12);
+}
+.st-craft-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 44px;
+  min-width: 44px;
+  width: 100%;
+  padding: 0.46rem 0.78rem;
+  border-radius: 12px;
+  border: 1.5px solid #9f6724;
+  background: #fff4d6;
+  color: #4a2d05;
+  font-size: 0.86rem;
+  font-weight: 700;
+  line-height: 1.22;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.14s ease;
+  box-sizing: border-box;
+  max-width: 100%;
+}
+.st-craft-btn:hover:not(:disabled) {
+  background: #b67628;
+  border-color: #8f5714;
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+.st-craft-btn:disabled {
+  opacity: 0.72;
+  cursor: default;
+}
+.st-craft-card[data-st-crafted="1"] .st-craft-btn {
+  border-color: #2c7253;
+  background: #e8f5ee;
+  color: #184734;
+  opacity: 1;
+}
+.st-craft-btn:focus-visible,
+.st-garden-hear-btn:focus-visible {
+  outline: 3px solid #1c5743;
+  outline-offset: 2px;
+}
+
+/* 3. Garden & Neighbor Gift Inline Audio Pill */
+.st-garden-hear-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.32rem;
+  min-height: 36px;
+  padding: 0.32rem 0.72rem;
+  border-radius: 999px;
+  border: 1.5px solid #2c6f52;
+  background: #eef8f2;
+  color: #184634;
+  font-size: 0.84rem;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.14s ease;
+  box-sizing: border-box;
+  max-width: 100%;
+}
+.st-garden-hear-btn:hover:not(:disabled) {
+  background: #25684d;
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+.st-garden-hear-btn[aria-pressed="true"] {
+  background: #1c5743;
+  border-color: #133f30;
+  color: #ffffff;
+}
+
+/* Wave 30 Warm Dusk Theme */
+.st-shell[data-st-dusk="1"] .st-garden-ready-badge {
+  background: linear-gradient(180deg, #3c3318 0%, #2d2612 100%);
+  border-color: #ecc05b;
+  color: #ffeab0;
+}
+.st-shell[data-st-dusk="1"] .st-craft-shelf {
+  background: linear-gradient(180deg, #1b2a23 0%, #14201b 100%);
+  border-color: #486357;
+  border-top-color: #e2b154;
+  color: #ebf4ef;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+}
+.st-shell[data-st-dusk="1"] .st-craft-card {
+  background: #172721;
+  border-color: #3f5e52;
+  color: #e7f3ed;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.24);
+}
+.st-shell[data-st-dusk="1"] .st-craft-card[data-st-crafted="1"] {
+  background: linear-gradient(180deg, #2d2a19 0%, #232114 100%);
+  border-color: #e8ba55;
+  color: #fff2cf;
+  box-shadow: 0 0 0 2px rgba(232, 186, 85, 0.34), 0 4px 12px rgba(0, 0, 0, 0.32);
+}
+.st-shell[data-st-dusk="1"] .st-craft-btn {
+  background: #2f2816;
+  border-color: #e2b154;
+  color: #fde9b8;
+}
+.st-shell[data-st-dusk="1"] .st-craft-btn:hover:not(:disabled) {
+  background: #e2b154;
+  color: #16140c;
+}
+.st-shell[data-st-dusk="1"] .st-craft-card[data-st-crafted="1"] .st-craft-btn {
+  background: #19382c;
+  border-color: #6cc399;
+  color: #daf5e8;
+}
+.st-shell[data-st-dusk="1"] .st-garden-hear-btn {
+  background: #1c362c;
+  border-color: #6cc399;
+  color: #dcf5e8;
+}
+.st-shell[data-st-dusk="1"] .st-garden-hear-btn:hover:not(:disabled),
+.st-shell[data-st-dusk="1"] .st-garden-hear-btn[aria-pressed="true"] {
+  background: #6cc399;
+  border-color: #9be2be;
+  color: #0e1e18;
+}
+.st-shell[data-st-dusk="1"] .st-craft-btn:focus-visible,
+.st-shell[data-st-dusk="1"] .st-garden-hear-btn:focus-visible {
+  outline-color: #f0c467;
+}
+
+/* Wave 30 Calm & Reduced Motion (strictly static) */
+.st-shell[data-st-calm="1"] .st-garden-ready-badge {
+  background: #f2ecdc;
+  border-color: #8b7b56;
+  color: #362f20;
+  box-shadow: none;
+}
+.st-shell[data-st-calm="1"] .st-craft-shelf,
+.st-shell[data-st-calm="1"] .st-craft-card {
+  background: #f2f0e9;
+  border-color: #c2beb2;
+  color: #32312c;
+  box-shadow: none;
+}
+.st-shell[data-st-calm="1"] .st-craft-card[data-st-crafted="1"] {
+  background: #f1ede0;
+  border-color: #7c6c4a;
+  color: #312c20;
+  box-shadow: none;
+}
+.st-shell[data-st-calm="1"] .st-craft-btn,
+.st-shell[data-st-calm="1"] .st-garden-hear-btn {
+  background: #eae7de;
+  border-color: #8c887d;
+  color: #2f2e29;
+  box-shadow: none;
+}
+.st-shell[data-st-calm="1"] :is(.st-garden-ready-badge, .st-craft-btn, .st-garden-hear-btn),
+.st-shell[data-st-reduced-motion="1"] :is(.st-garden-ready-badge, .st-craft-btn, .st-garden-hear-btn) {
+  animation: none !important;
+  transition: none !important;
+  transform: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .st-garden-ready-badge,
+  .st-craft-btn,
+  .st-garden-hear-btn {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+/* Wave 30 Mobile 390px Responsive Safety (1-column craft shelf, zero overflow) */
+@media (max-width: 560px) {
+  .st-craft-shelf {
+    padding: 0.72rem 0.7rem;
+  }
+  .st-craft-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.58rem;
+  }
+}
+
 @media (forced-colors: active) {
   .st-field-dispatch,
   .st-aac-retell,
@@ -18578,8 +19484,70 @@ body.st-page:has(.st-shell[data-st-calm="1"]) .udl-comfort-bar {
   .st-cottage-tray .st-daily-goals,
   .st-cottage-tray .st-cozy-goals,
   .st-comfort-info,
-  .st-reading-comfort-pill {
+  .st-reading-comfort-pill,
+  .st-garden-open-btn,
+  .st-story-garden-dialog,
+  .st-seed-pouch,
+  .st-seed-chip,
+  .st-garden-plot,
+  .st-gift-bar,
+  .st-neighbor-heart-card,
+  .st-gift-btn,
+  .st-notice-open-btn,
+  .st-notice-board-dialog,
+  .st-notice-card,
+  .st-notice-card [data-st-claim-notice],
+  .st-hearth-summary,
+  .st-hearth-stat-row > span,
+  .st-hearth-stat-row > strong,
+  .st-garden-ready-badge,
+  .st-craft-shelf,
+  .st-craft-card,
+  .st-craft-btn,
+  .st-garden-hear-btn {
     border-color: CanvasText;
+  }
+  .st-garden-ready-badge {
+    border: 2px solid Highlight;
+    animation: none !important;
+  }
+  .st-craft-card[data-st-crafted="1"] {
+    border: 3px solid Highlight;
+  }
+  .st-garden-hear-btn[aria-pressed="true"] {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+  .st-seed-chip[aria-pressed="true"] {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+  .st-garden-plot[data-st-plot-ready="1"] {
+    border: 3px solid Highlight;
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+    animation: none !important;
+  }
+  .st-notice-card[data-st-notice-done="1"] {
+    border-top-width: 5px;
+    border-top-color: Highlight;
+  }
+  .st-hearts-display {
+    color: Highlight;
+  }
+  .st-plot-svg .st-plot-soil,
+  .st-plot-svg .st-plot-leaf {
+    fill: Canvas;
+    stroke: CanvasText;
+  }
+  .st-plot-svg .st-plot-stem {
+    stroke: CanvasText;
+  }
+  .st-plot-svg .st-plot-bloom {
+    fill: Highlight;
+    stroke: CanvasText;
   }
   .st-bar-divider {
     background: CanvasText;
@@ -18821,6 +19789,14 @@ body.st-page:has(.st-shell[data-st-calm="1"]) .udl-comfort-bar {
   .st-shell .st-home-focus-btn,
   .st-shell .st-stretch-bonus-btn,
   .st-shell .st-welcome-dismiss,
+  .st-shell .st-garden-open-btn,
+  .st-shell .st-seed-chip,
+  .st-shell .st-garden-plot,
+  .st-shell .st-gift-btn,
+  .st-shell .st-notice-open-btn,
+  .st-shell .st-notice-card [data-st-claim-notice],
+  .st-shell .st-craft-btn,
+  .st-shell .st-garden-hear-btn,
   .st-qs-btn {
     display: inline-flex;
     align-items: center;
@@ -19096,11 +20072,29 @@ body.st-page:has(.st-shell[data-st-calm="1"]) .udl-comfort-bar {
     color: #11241e !important;
   }
   body.st-page:has(.st-shell[data-st-dusk="1"]) .st-adv-editor,
-  .st-shell[data-st-dusk="1"] :is(.st-cottage-header, .st-dialog, .st-choice, .st-btn, .st-pill, .st-room-tab, .st-reward-box, .st-plaque, .st-journal, .st-album, .st-model, .st-feedback, .st-vocab-scaffold, .st-math-visual, .st-trail-map, .st-chapter-bar, .st-unlock-banner, .st-companion-quip, .st-visitor-tip, .st-clock-note, .st-crate-card, .st-masked-word, .st-bilingual-line, .st-bilingual-greet, .st-companion-greet-btn, .st-mastered-box, .st-tricky-box, .st-home-tricky-strip, .st-mastered-chip, .st-tricky-chip, .st-badge-chip, .st-badge-btn, .st-friend-btn, .st-word-chip, .st-mini-pill, .st-interlude-box, .st-listen-progress, .st-cover-done, .st-door-count, .st-story-done-chip, .st-world-card, .st-world-summary, .st-world-detail, .st-world-detail-visits, .st-world-island-card, .st-world-island-count, .st-world-mini-island, .st-world-landmark-btn, .st-plank-builder, .st-plank-slots, .st-plank-slot, .st-meadow-anchor, .st-beacon-card, .st-world-subj-stamp, .st-world-draft-chip, .st-world-new-badge, .st-pathway-ledger, .st-pathway-ledger-col, .st-pathway-ledger-item, .st-next-adventure, .st-companion-biome-note, .st-echo-word-line, .st-echo-slash-tip, .st-map-reading-card, .st-map-smooth-pill, .st-map-band-badge, .st-map-all-read-badge, .st-book-stepper, .st-book-step-btn, .st-shortcuts-card, .st-kbd, .st-word-helper-meaning, .st-udl-seg-row, .st-tried-tag, .st-clue-mark, .st-stargazer-detail, .st-stargazer-chip, .st-daily-goals, .st-daily-complete-pill, .st-daily-goal-btn, .st-map-wing-pill, .st-math-helper-pad, .st-math-jump-chip, .st-ww-filter-btn, .st-flashcard, .st-fc-mastered, .st-fc-tricky, .st-ww-session-pill, .st-ww-gotit-btn, .st-ww-again-btn, .st-listen-search, .st-listen-unread-btn, .st-listen-empty, .st-ww-mode-btn, .st-ww-quiz-clue, .st-ww-quiz-opt, .st-ww-quiz-feedback, .st-listen-surprise-btn, .st-ww-match-card, .st-ww-match-footer, .st-ww-build-slots, .st-ww-build-slot, .st-ww-tile-btn, .st-wordwall-prints, .st-field-observation, .st-field-dispatch, .st-dispatch-mark, .st-aac-retell, .st-aac-chip, .st-focus-line, .st-retell-zine, .st-zine-panel, .st-zine-stamp-btn, .st-valley-echo, .st-cpa-badge, .st-mouth-cue, .st-dispatch-sentence, .st-dispatch-word-btn, .st-dispatch-breakdown, .st-word-deep-panel, .st-word-cognate-chip, .st-ww-search, .st-album-zine-card, .st-frac-counter, .st-next-story-card, .st-clock-counter, .st-story-glossary-strip, .st-story-glossary-chip, .st-ruler-counter, .st-goal-celebration, .st-seq-counter, .st-syl-clap-counter, .st-shelf-reaction-badge, .st-morph-chip, .st-morph-meaning, .st-badge-progress-strip, .st-badge-milestone-row, .st-swap-compare-note, .st-math-clue-legend, .st-sound-wall, .st-sound-wall-group, .st-sound-wall-tile, .st-sound-wall-detail, .st-read-clue-legend, .st-rhyme-strip, .st-rhyme-chip, .st-rc-tip-box, .st-journal-dialog, .st-journal-stat, .st-word-web, .st-web-chip, .st-syl-type-strip, .st-syl-type-chip, .st-fact-family, .st-fact-family-eq, .st-fact-family-note, .st-flip-card, .st-word-sort, .st-sort-card, .st-sort-feedback, .st-sent-build, .st-sent-prompt, .st-sent-feedback, .st-stampbook-dialog, .st-stamp-card, .st-card-emblem, .st-companion-crest, .st-stop-crest, .st-hero-frame, .st-study-deck, .st-cottage-tray, .st-adaptive-banner, .st-stretch-bonus-card, .st-badge-emblem, .st-q-pill, .st-stop-helper-bar, .st-next-steps-card, .st-next-step-row) {
+  .st-shell[data-st-dusk="1"] :is(.st-cottage-header, .st-dialog, .st-choice, .st-btn, .st-pill, .st-room-tab, .st-reward-box, .st-plaque, .st-journal, .st-album, .st-model, .st-feedback, .st-vocab-scaffold, .st-math-visual, .st-trail-map, .st-chapter-bar, .st-unlock-banner, .st-companion-quip, .st-visitor-tip, .st-clock-note, .st-crate-card, .st-masked-word, .st-bilingual-line, .st-bilingual-greet, .st-companion-greet-btn, .st-mastered-box, .st-tricky-box, .st-home-tricky-strip, .st-mastered-chip, .st-tricky-chip, .st-badge-chip, .st-badge-btn, .st-friend-btn, .st-word-chip, .st-mini-pill, .st-interlude-box, .st-listen-progress, .st-cover-done, .st-door-count, .st-story-done-chip, .st-world-card, .st-world-summary, .st-world-detail, .st-world-detail-visits, .st-world-island-card, .st-world-island-count, .st-world-mini-island, .st-world-landmark-btn, .st-plank-builder, .st-plank-slots, .st-plank-slot, .st-meadow-anchor, .st-beacon-card, .st-world-subj-stamp, .st-world-draft-chip, .st-world-new-badge, .st-pathway-ledger, .st-pathway-ledger-col, .st-pathway-ledger-item, .st-next-adventure, .st-companion-biome-note, .st-echo-word-line, .st-echo-slash-tip, .st-map-reading-card, .st-map-smooth-pill, .st-map-band-badge, .st-map-all-read-badge, .st-book-stepper, .st-book-step-btn, .st-shortcuts-card, .st-kbd, .st-word-helper-meaning, .st-udl-seg-row, .st-tried-tag, .st-clue-mark, .st-stargazer-detail, .st-stargazer-chip, .st-daily-goals, .st-daily-complete-pill, .st-daily-goal-btn, .st-map-wing-pill, .st-math-helper-pad, .st-math-jump-chip, .st-ww-filter-btn, .st-flashcard, .st-fc-mastered, .st-fc-tricky, .st-ww-session-pill, .st-ww-gotit-btn, .st-ww-again-btn, .st-listen-search, .st-listen-unread-btn, .st-listen-empty, .st-ww-mode-btn, .st-ww-quiz-clue, .st-ww-quiz-opt, .st-ww-quiz-feedback, .st-listen-surprise-btn, .st-ww-match-card, .st-ww-match-footer, .st-ww-build-slots, .st-ww-build-slot, .st-ww-tile-btn, .st-wordwall-prints, .st-field-observation, .st-field-dispatch, .st-dispatch-mark, .st-aac-retell, .st-aac-chip, .st-focus-line, .st-retell-zine, .st-zine-panel, .st-zine-stamp-btn, .st-valley-echo, .st-cpa-badge, .st-mouth-cue, .st-dispatch-sentence, .st-dispatch-word-btn, .st-dispatch-breakdown, .st-word-deep-panel, .st-word-cognate-chip, .st-ww-search, .st-album-zine-card, .st-frac-counter, .st-next-story-card, .st-clock-counter, .st-story-glossary-strip, .st-story-glossary-chip, .st-ruler-counter, .st-goal-celebration, .st-seq-counter, .st-syl-clap-counter, .st-shelf-reaction-badge, .st-morph-chip, .st-morph-meaning, .st-badge-progress-strip, .st-badge-milestone-row, .st-swap-compare-note, .st-math-clue-legend, .st-sound-wall, .st-sound-wall-group, .st-sound-wall-tile, .st-sound-wall-detail, .st-read-clue-legend, .st-rhyme-strip, .st-rhyme-chip, .st-rc-tip-box, .st-journal-dialog, .st-journal-stat, .st-word-web, .st-web-chip, .st-syl-type-strip, .st-syl-type-chip, .st-fact-family, .st-fact-family-eq, .st-fact-family-note, .st-flip-card, .st-word-sort, .st-sort-card, .st-sort-feedback, .st-sent-build, .st-sent-prompt, .st-sent-feedback, .st-stampbook-dialog, .st-stamp-card, .st-card-emblem, .st-companion-crest, .st-stop-crest, .st-hero-frame, .st-study-deck, .st-cottage-tray, .st-adaptive-banner, .st-stretch-bonus-card, .st-badge-emblem, .st-q-pill, .st-stop-helper-bar, .st-next-steps-card, .st-next-step-row, .st-story-garden-dialog, .st-garden-plot, .st-neighbor-heart-card, .st-notice-board-dialog, .st-notice-card, .st-hearth-summary, .st-hearth-stat-row, .st-craft-shelf, .st-craft-card) {
     background: #fff !important;
     color: #11241e !important;
     border-color: #55665d !important;
     box-shadow: none !important;
+  }
+  .st-story-garden-dialog,
+  .st-garden-plot,
+  .st-neighbor-heart-card,
+  .st-notice-board-dialog,
+  .st-notice-card,
+  .st-hearth-summary,
+  .st-hearth-stat-row > span,
+  .st-hearth-stat-row > strong,
+  .st-craft-shelf,
+  .st-craft-card {
+    background: #fff !important;
+    color: #11241e !important;
+    border-color: #55665d !important;
+    box-shadow: none !important;
+  }
+  .st-hearts-display {
+    color: #11241e !important;
   }
   .st-companion-crest,
   .st-stop-crest {
@@ -19209,7 +20203,12 @@ body.st-page:has(.st-shell[data-st-calm="1"]) .udl-comfort-bar {
   .st-sound-wall-group,
   .st-sound-wall-detail,
   .st-journal-stat,
-  .st-stamp-card {
+  .st-stamp-card,
+  .st-garden-plot,
+  .st-neighbor-heart-card,
+  .st-notice-card,
+  .st-hearth-summary,
+  .st-craft-card {
     break-inside: avoid;
     box-shadow: none !important;
   }
@@ -19279,7 +20278,16 @@ body.st-page:has(.st-shell[data-st-calm="1"]) .udl-comfort-bar {
   .st-welcome-dismiss,
   .st-kbd-hint,
   .st-qs-bar,
-  .st-printables-drawer {
+  .st-printables-drawer,
+  .st-garden-open-btn,
+  .st-seed-pouch,
+  .st-gift-btn,
+  .st-notice-open-btn,
+  .st-notice-card [data-st-claim-notice],
+  .st-hearth-summary button,
+  .st-garden-ready-badge,
+  .st-craft-btn,
+  .st-garden-hear-btn {
     display: none !important;
   }
   .st-weather-sunray,
@@ -19287,6 +20295,8 @@ body.st-page:has(.st-shell[data-st-calm="1"]) .udl-comfort-bar {
   .st-weather-flake,
   .st-weather-star,
   .st-solve-burst,
+  .st-garden-plot[data-st-plot-ready="1"],
+  .st-garden-ready-badge,
   [data-st-celebrating="1"] {
     animation: none !important;
     transition: none !important;
@@ -21926,11 +22936,66 @@ body.st-page:has(.st-shell[data-st-dusk="1"]) .st-adv-editor {
   color: #ffff00;
   border-bottom-color: #fbbf24;
 }
-:root[data-udl-hc="1"] .st-shell :is(.st-field-dispatch, .st-aac-retell, .st-aac-chip, .st-retell-zine, .st-zine-panel, .st-zine-stamp-btn, .st-zine-words button, .st-valley-echo, .st-cpa-badge, .st-scan-bar, .st-mouth-cue, .st-dispatch-sentence, .st-dispatch-word-btn, .st-dispatch-breakdown, .st-word-deep-panel, .st-word-cognate-chip, .st-calm-breath, .st-breath-step, .st-ww-search, .st-album-tabs button, .st-album-zine-card, .st-frac-counter, .st-next-story-card, .st-clock-counter, .st-bookmark-btn, .st-story-glossary-strip, .st-story-glossary-chip, .st-glossary-hear-btn, .st-ruler-counter, .st-goal-strip, .st-goal-chip, .st-goal-celebration, .st-seq-counter, .st-review-home-card, .st-review-home-btn, .st-syl-clap-counter, .st-clap-all-btn, .st-strategy-hear-btn, .st-book-reaction-bar, .st-book-reaction-chip, .st-shelf-reaction-badge, .st-morph-chip, .st-morph-meaning, .st-slide-blend-btn, .st-badge-progress-strip, .st-badge-milestone-row, .st-badge-meter, .st-badge-hear-btn, .st-goal-hear-btn, .st-morph-hear-btn, .st-swap-compare-btn, .st-swap-compare-note, .st-voice-test-btn, .st-weather-strip, .st-weather-chip, .st-cognate-hear-btn, .st-math-clue-btn, .st-math-clue-legend, .st-sound-wall-open-btn, .st-sound-wall, .st-sound-wall-group, .st-sound-wall-tile, .st-sound-wall-detail, .st-read-clue-btn, .st-read-clue-legend, .st-sw-filter-chip, .st-sw-quiz-btn, .st-sw-quiz-bar, .st-rhyme-strip, .st-rhyme-chip, .st-rc-tip-box, .st-rc-tip-btn, .st-journal-open-btn, .st-journal-dialog, .st-journal-stat, .st-word-web, .st-web-chip, .st-blurb-hear-btn, .st-stretch-btn, .st-stretch-card, .st-stretch-step, .st-syl-type-strip, .st-syl-type-chip, .st-udl-profile-bar, .st-udl-profile-chip, .st-guide-hear-btn, .st-fact-family, .st-fact-family-eq, .st-fact-family-note, .st-deck-open-btn, .st-flip-card, .st-cheer-hear-btn, .st-sort-open-btn, .st-word-sort, .st-sort-card, .st-sort-col-btn, .st-sort-feedback, .st-mood-strip, .st-mood-chip, .st-mood-suggest, .st-tool-hear-btn, .st-sent-open-btn, .st-sent-build, .st-sent-prompt, .st-sent-choice-btn, .st-sent-feedback, .st-stampbook-open-btn, .st-stampbook-dialog, .st-stamp-card, .st-fam-hear-btn, .st-explore-tile, .st-card-emblem, .st-companion-crest, .st-stop-crest, .st-hero-frame, .st-study-deck, .st-cottage-tray, .st-home-focus-btn, .st-adaptive-banner, .st-stretch-bonus-card, .st-badge-emblem, .st-more-rooms-tray, .st-welcome-strip, .st-q-pill, .st-stop-helper-bar, .st-kbd-hint) {
+:root[data-udl-hc="1"] .st-shell :is(.st-field-dispatch, .st-aac-retell, .st-aac-chip, .st-retell-zine, .st-zine-panel, .st-zine-stamp-btn, .st-zine-words button, .st-valley-echo, .st-cpa-badge, .st-scan-bar, .st-mouth-cue, .st-dispatch-sentence, .st-dispatch-word-btn, .st-dispatch-breakdown, .st-word-deep-panel, .st-word-cognate-chip, .st-calm-breath, .st-breath-step, .st-ww-search, .st-album-tabs button, .st-album-zine-card, .st-frac-counter, .st-next-story-card, .st-clock-counter, .st-bookmark-btn, .st-story-glossary-strip, .st-story-glossary-chip, .st-glossary-hear-btn, .st-ruler-counter, .st-goal-strip, .st-goal-chip, .st-goal-celebration, .st-seq-counter, .st-review-home-card, .st-review-home-btn, .st-syl-clap-counter, .st-clap-all-btn, .st-strategy-hear-btn, .st-book-reaction-bar, .st-book-reaction-chip, .st-shelf-reaction-badge, .st-morph-chip, .st-morph-meaning, .st-slide-blend-btn, .st-badge-progress-strip, .st-badge-milestone-row, .st-badge-meter, .st-badge-hear-btn, .st-goal-hear-btn, .st-morph-hear-btn, .st-swap-compare-btn, .st-swap-compare-note, .st-voice-test-btn, .st-weather-strip, .st-weather-chip, .st-cognate-hear-btn, .st-math-clue-btn, .st-math-clue-legend, .st-sound-wall-open-btn, .st-sound-wall, .st-sound-wall-group, .st-sound-wall-tile, .st-sound-wall-detail, .st-read-clue-btn, .st-read-clue-legend, .st-sw-filter-chip, .st-sw-quiz-btn, .st-sw-quiz-bar, .st-rhyme-strip, .st-rhyme-chip, .st-rc-tip-box, .st-rc-tip-btn, .st-journal-open-btn, .st-journal-dialog, .st-journal-stat, .st-word-web, .st-web-chip, .st-blurb-hear-btn, .st-stretch-btn, .st-stretch-card, .st-stretch-step, .st-syl-type-strip, .st-syl-type-chip, .st-udl-profile-bar, .st-udl-profile-chip, .st-guide-hear-btn, .st-fact-family, .st-fact-family-eq, .st-fact-family-note, .st-deck-open-btn, .st-flip-card, .st-cheer-hear-btn, .st-sort-open-btn, .st-word-sort, .st-sort-card, .st-sort-col-btn, .st-sort-feedback, .st-mood-strip, .st-mood-chip, .st-mood-suggest, .st-tool-hear-btn, .st-sent-open-btn, .st-sent-build, .st-sent-prompt, .st-sent-choice-btn, .st-sent-feedback, .st-stampbook-open-btn, .st-stampbook-dialog, .st-stamp-card, .st-fam-hear-btn, .st-explore-tile, .st-card-emblem, .st-companion-crest, .st-stop-crest, .st-hero-frame, .st-study-deck, .st-cottage-tray, .st-home-focus-btn, .st-adaptive-banner, .st-stretch-bonus-card, .st-badge-emblem, .st-more-rooms-tray, .st-welcome-strip, .st-q-pill, .st-stop-helper-bar, .st-kbd-hint, .st-garden-open-btn, .st-story-garden-dialog, .st-seed-pouch, .st-seed-chip, .st-garden-plot, .st-neighbor-heart-card, .st-gift-btn, .st-notice-open-btn, .st-notice-board-dialog, .st-notice-card, .st-notice-card [data-st-claim-notice], .st-hearth-summary, .st-hearth-stat-row > span, .st-hearth-stat-row > strong, .st-garden-ready-badge, .st-craft-shelf, .st-craft-card, .st-craft-btn, .st-garden-hear-btn) {
   background: #000000;
   color: #ffffff;
   border: 2px solid #fbbf24;
   box-shadow: none;
+}
+:root[data-udl-hc="1"] .st-shell .st-garden-ready-badge {
+  background: #ffff00;
+  color: #000000;
+  border: 2px solid #ffff00;
+  box-shadow: none;
+  animation: none !important;
+}
+:root[data-udl-hc="1"] .st-shell .st-craft-card[data-st-crafted="1"] {
+  background: #000000;
+  color: #ffff00;
+  border: 3px solid #ffff00;
+  box-shadow: none;
+}
+:root[data-udl-hc="1"] .st-shell .st-garden-hear-btn[aria-pressed="true"] {
+  background: #ffff00;
+  color: #000000;
+  border: 2px solid #ffff00;
+  box-shadow: none;
+}
+:root[data-udl-hc="1"] .st-shell .st-seed-chip[aria-pressed="true"] {
+  background: #ffff00;
+  color: #000000;
+  border: 2px solid #ffff00;
+  box-shadow: none;
+}
+:root[data-udl-hc="1"] .st-shell .st-garden-plot[data-st-plot-ready="1"] {
+  background: #000000;
+  color: #ffff00;
+  border: 3px solid #ffff00;
+  box-shadow: none;
+  animation: none !important;
+}
+:root[data-udl-hc="1"] .st-shell .st-notice-card[data-st-notice-done="1"] {
+  border-color: #ffff00;
+  border-top: 5px solid #ffff00;
+  color: #ffff00;
+}
+:root[data-udl-hc="1"] .st-shell .st-hearts-display {
+  color: #ffff00;
+}
+:root[data-udl-hc="1"] .st-shell .st-plot-svg .st-plot-soil {
+  fill: #222222;
+  stroke: #fbbf24;
+}
+:root[data-udl-hc="1"] .st-shell .st-plot-svg .st-plot-stem {
+  stroke: #7dff9b;
+}
+:root[data-udl-hc="1"] .st-shell .st-plot-svg .st-plot-leaf {
+  fill: #000000;
+  stroke: #7dff9b;
+}
+:root[data-udl-hc="1"] .st-shell .st-plot-svg .st-plot-bloom {
+  fill: #ffff00;
+  stroke: #ffffff;
 }
 :root[data-udl-hc="1"] .st-shell .st-more-rooms-summary {
   color: #ffff00;
