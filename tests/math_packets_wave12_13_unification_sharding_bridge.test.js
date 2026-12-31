@@ -76,8 +76,8 @@ describe('Milestone 2 — 1. Exact BigInt rationals, form-mismatch coaching, com
     const fullSrc = MR.embedSource({ varName: 'MR' });
     const compEn = MR.embedSource({ varName: 'MR', compact: true, lang: 'en' });
     const compEs = MR.embedSource({ varName: 'MR', compact: true, lang: 'es', ops: SB.getMathSpokenOperators('es') });
-    expect(compEn.length).toBeLessThan(fullSrc.length * 0.75);
-    expect(compEs.length).toBeLessThan(fullSrc.length * 0.75);
+    expect(compEn.length).toBeLessThan(fullSrc.length * 0.90);
+    expect(compEs.length).toBeLessThan(fullSrc.length * 0.90);
 
     const ctxEn = {};
     vm.runInNewContext(

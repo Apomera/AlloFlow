@@ -95,6 +95,9 @@ const RUNTIME = [
   { from: 'packets-pathway.js', how: 'reads one group of local mini-book pages on the first request for narration', files: [
     'packets_pathway_book_audio/steps_01_04.js', 'packets_pathway_book_audio/steps_05_08.js',
     'packets_pathway_book_audio/steps_09_12.js', 'packets_pathway_book_audio/steps_13_16.js'] },
+  { from: 'packets-pathway.js', how: 'lazy-loads pathway audio shards on demand', files: [
+    'packets_pathway_audio_shards/core_rules.js', 'packets_pathway_audio_shards/powerup_rules.js',
+    'packets_pathway_audio_shards/minibooks.js', 'packets_pathway_audio_shards/dictation_soundwall.js'] },
   { from: 'packets-math-pathway.js', how: 'loads one local step-range shard of Vertex AI Gemini prompt recordings on demand', files: [
     'packets_math_pathway_audio/common.js', 'packets_math_pathway_audio/steps_01_05.js',
     'packets_math_pathway_audio/steps_06_10.js', 'packets_math_pathway_audio/steps_11_14.js',
@@ -139,7 +142,7 @@ const RUNTIME = [
     'packets_story_trail_sounds.js', 'packets_story_trail_companion.js', 'packets_story_trail_examples.js',
     'packets_story_trail_vocab_apply.js', 'packets_story_trail_riddles.js', 'packets_story_trail_glossary.js', 'packets_story_trail_listening.js', 'packets_story_trail_listening_ext.js', 'packets_story_trail_passages_ext.js',
     'packets_story_trail_books.js', 'packets_story_trail_readback.js',
-    'packets_story_trail_harbor.js', 'packets_story_trail_worlds.js', 'packets_story_trail_companion.js',
+    'packets_story_trail_harbor.js', 'packets_story_trail_companion.js',
     'packets_story_trail_oren.js', 'packets_story_trail_oren_phonics.js', 'packets_story_trail_oren_vocab.js', 'packets_story_trail_oren_math.js',
     'packets_story_trail_bram.js', 'packets_story_trail_bram_phonics.js', 'packets_story_trail_bram_vocab.js', 'packets_story_trail_bram_math.js',
     'packets_story_trail_tessa.js', 'packets_story_trail_tessa_phonics.js', 'packets_story_trail_tessa_vocab.js', 'packets_story_trail_tessa_math.js',

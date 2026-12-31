@@ -23,6 +23,7 @@
   var MILESTONES = [
     {
       step: 1,
+      prereqs: [],
       name: 'Make-10 & Early Number Jumps',
       strand: 'number_place_value',
       studioHref: 'packets-math-teach.html',
@@ -47,6 +48,7 @@
     },
     {
       step: 2,
+      prereqs: [1],
       name: 'Tens, Ones & Place-Value Trading',
       strand: 'number_place_value',
       studioHref: 'packets-place-value-teach.html',
@@ -71,6 +73,7 @@
     },
     {
       step: 3,
+      prereqs: [1],
       name: 'Open Number-Line Addition & Subtraction',
       strand: 'measurement_number_line',
       studioHref: 'packets-number-line-teach.html',
@@ -95,6 +98,7 @@
     },
     {
       step: 4,
+      prereqs: [2],
       name: 'Three-Digit Place Value & Hundreds Trading',
       strand: 'number_place_value',
       studioHref: 'packets-place-value-teach.html',
@@ -119,6 +123,7 @@
     },
     {
       step: 5,
+      prereqs: [2],
       name: 'Multiplication Arrays & Equal Groups',
       strand: 'operations_fluency',
       studioHref: 'packets-area-model-teach.html',
@@ -143,6 +148,7 @@
     },
     {
       step: 6,
+      prereqs: [5],
       name: 'Partial Products & Area Models',
       strand: 'operations_fluency',
       studioHref: 'packets-area-model-teach.html',
@@ -167,6 +173,7 @@
     },
     {
       step: 7,
+      prereqs: [2],
       name: 'Unit Fractions & Equivalent Fraction Bars',
       strand: 'fractions_equivalence',
       studioHref: 'packets-fraction-teach.html',
@@ -191,6 +198,7 @@
     },
     {
       step: 8,
+      prereqs: [7],
       name: 'Comparing & Adding Fractions Visually',
       strand: 'fractions_equivalence',
       studioHref: 'packets-fraction-teach.html',
@@ -215,6 +223,7 @@
     },
     {
       step: 9,
+      prereqs: [3],
       name: 'Analog Clocks, Elapsed Time & Fraction Lines',
       strand: 'measurement_number_line',
       studioHref: 'packets-time-teach.html',
@@ -239,6 +248,7 @@
     },
     {
       step: 10,
+      prereqs: [5],
       name: 'Balance-Scale 1- & 2-Step Equations',
       strand: 'algebraic_thinking',
       studioHref: 'packets-balance-teach.html',
@@ -263,6 +273,7 @@
     },
     {
       step: 11,
+      prereqs: [3],
       name: 'HS RTI 1: Signed Integers & Rational Fractions',
       strand: 'measurement_number_line',
       hsDomainId: 'hs_signed_rationals',
@@ -290,6 +301,7 @@
     },
     {
       step: 12,
+      prereqs: [6, 8],
       name: 'HS RTI 2: Expressions, Order of Operations & Distributive Property',
       strand: 'operations_fluency',
       hsDomainId: 'hs_expressions_distributive',
@@ -317,6 +329,7 @@
     },
     {
       step: 13,
+      prereqs: [10, 11],
       name: 'HS RTI 3: Multi-Step Linear Equations',
       strand: 'algebraic_thinking',
       hsDomainId: 'hs_linear_equations',
@@ -344,6 +357,7 @@
     },
     {
       step: 14,
+      prereqs: [6, 8],
       name: 'HS RTI 4: Slope, Intercepts & Linear Graphing',
       strand: 'algebraic_thinking',
       hsDomainId: 'hs_slope_linear_graphing',
@@ -366,6 +380,7 @@
     },
     {
       step: 15,
+      prereqs: [11, 14],
       name: 'HS RTI 5: Systems of Linear Equations',
       strand: 'algebraic_thinking',
       hsDomainId: 'hs_systems_equations',
@@ -388,6 +403,7 @@
     },
     {
       step: 16,
+      prereqs: [6, 12],
       name: 'HS RTI 6: Exponents, Radicals & Scientific Notation',
       strand: 'operations_fluency',
       hsDomainId: 'hs_exponents_radicals_scinot',
@@ -410,6 +426,7 @@
     },
     {
       step: 17,
+      prereqs: [8, 12],
       name: 'HS RTI 7: Quadratics, Factoring & Vertex/Roots',
       strand: 'algebraic_thinking',
       hsDomainId: 'hs_quadratics_factoring',
