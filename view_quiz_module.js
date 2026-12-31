@@ -19318,6 +19318,27 @@ function QuizViewContent(props) {
   var reviewProgress = draftNamespace ? _quizBuildAttemptProgress(assessmentData, _quizReadWorkingDraft(draftNamespace)) : null;
   var studentFeedbackCopy = gradedMode || deliverySettings.feedbackTiming === 'teacher-graded' ? quizT('quiz.graded.feedback_note', 'Graded: answer feedback is withheld until your teacher checks your work.') : quickCheckActive && deliverySettings.feedbackTiming === 'teacher-release' ? 'Quick check mode: answer feedback stays hidden until you submit and your teacher releases it.' : quickCheckActive ? quizT('quiz.quick_check.feedback_note', 'Quick check mode: answer feedback stays hidden until you submit.') : deliverySettings.feedbackTiming === 'immediate' ? quizCopy('quiz.feedback_immediate', 'Immediate practice feedback') : deliverySettings.feedbackTiming === 'teacher-release' ? 'Answer feedback stays hidden until you submit and your teacher releases it.' : 'Answer feedback stays hidden until you submit the assessment.';
   var stepperItems = reviewProgress && Array.isArray(reviewProgress.items) ? reviewProgress.items : [];
+  var quizProgressPct = reviewProgress && reviewProgress.total > 0 ? Math.round(reviewProgress.answered / reviewProgress.total * 100) : 0;
+  var jumpToNextFlagged = function () {
+    var flaggedList = stepperItems.filter(function (it) {
+      return it && it.flagged;
+    });
+    if (!flaggedList.length) return;
+    var nextItem = flaggedList.find(function (it) {
+      return it.questionIdx > currentQuestionIdx;
+    }) || flaggedList[0];
+    goToAssessmentQuestion(nextItem.questionIdx);
+  };
+  var jumpToNextUnanswered = function () {
+    var unansweredList = stepperItems.filter(function (it) {
+      return it && !it.answered;
+    });
+    if (!unansweredList.length) return;
+    var nextItem = unansweredList.find(function (it) {
+      return it.questionIdx > currentQuestionIdx;
+    }) || unansweredList[0];
+    goToAssessmentQuestion(nextItem.questionIdx);
+  };
   // Leave clearance for the floating Student Tools launcher on phones.
   // The header-docked variant doesn't cover either navigation row.
   function skipToAssessmentQuestions(event) {
